@@ -61,7 +61,7 @@ class BulkheadFactoryTest {
                 .run(context -> {
                     Environment environment = context.getEnvironment();
                     assertThat(concurrencyLimit(bulkheadFor(environment, "mail"))).isEqualTo(4);
-                    assertThat(concurrencyLimit(bulkheadFor(environment, "whatsapp-meta"))).isEqualTo(4);
+                    assertThat(concurrencyLimit(bulkheadFor(environment, "whatsapp-provider"))).isEqualTo(4);
                     assertThat(concurrencyLimit(bulkheadFor(environment, "mercadopago"))).isEqualTo(4);
                     assertThat(concurrencyLimit(bulkheadFor(environment, "google"))).isEqualTo(8);
                     assertThat(org.springframework.boot.context.properties.bind.Binder.get(environment)
