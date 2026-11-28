@@ -35,7 +35,7 @@ class CommissionClosureReopenerTest {
     @Test
     void reopeningFlagsTheGraduationRequestOfEveryProgramEnrollmentAsOutdated() {
         CommissionClosure closure = CommissionClosure.builder().id(9L).status(ClosureStatus.CLOSED).build();
-        when(closureRepository.findBySectionKindAndSectionId(SectionKind.PROGRAM, 5L)).thenReturn(Optional.of(closure));
+        when(closureRepository.findIdBySectionKindAndSectionId(SectionKind.PROGRAM, 5L)).thenReturn(Optional.of(9L));
         when(closureRepository.findByIdForUpdate(9L)).thenReturn(Optional.of(closure));
         when(locker.programEnrollmentIdsOf(5L)).thenReturn(List.of(71L, 72L));
 
