@@ -24,7 +24,7 @@ public class ListStaffService implements ListStaffUseCase {
     }
 
     @Override
-    public List<Person> list(ListStaffCommand command) {
+    public List<StaffUseCaseResult> list(ListStaffCommand command) {
         Set<String> visibleRoles = staffRoleAssignmentPolicy.visibleRolesForCurrentActor();
 
         if (command.roleFilter() != null && !command.roleFilter().isBlank()) {
@@ -40,6 +40,8 @@ public class ListStaffService implements ListStaffUseCase {
                 .and(PersonSpecifications.withStatus(effectiveStatus))
                 .and(PersonSpecifications.withSearch(command.search()));
 
-        return personRepository.findAllWithRoles(spec, Sort.by("lastname", "name"));
+        return personRepository.findAllWithRoles(spec, Sort.by("lastname", "name")).stream()
+                .map(person -> new StaffUseCaseResult(person, staffRoleAssignmentPolicy.resolveStaffRole(person)))
+                .toList();
     }
 }
