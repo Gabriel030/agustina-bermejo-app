@@ -1,0 +1,30 @@
+services:
+  ddns:
+    profiles: ["ddns"]
+    build:
+      context: ./deploy/ddns
+    image: agustina-bermejo/ddns:local
+    pull_policy: never
+    restart: unless-stopped
+    environment:
+      DDNS_DOMAIN: ${DDNS_DOMAIN:-}
+      DDNS_INTERVAL_SECONDS: ${DDNS_INTERVAL_SECONDS:-300}
+      DDNS_UPDATE_URL: ${DDNS_UPDATE_URL:-https://update.dedyn.io/}
+    secrets:
+      - ddns_token
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    deploy:
+      resources:
+        limits:
+          memory: 32m
+          cpus: "0.1"
+
+secrets:
+  ddns_token:
+    file: ${DDNS_TOKEN_FILE:-./deploy/ddns/token}

@@ -30,6 +30,7 @@ services:
     build:
       context: ./backend
     image: ${BACKEND_IMAGE:-agustina-bermejo-backend:${APP_VERSION:-local}}
+    pull_policy: never
     restart: unless-stopped
     env_file:
       - path: ${ENV_FILE:-deploy/.env}
@@ -72,6 +73,7 @@ services:
         VITE_SENTRY_DSN: ${VITE_SENTRY_DSN:-}
         APP_VERSION: ${APP_VERSION:-}
     image: ${FRONTEND_IMAGE:-agustina-bermejo-frontend:${APP_VERSION:-local}}
+    pull_policy: never
     restart: unless-stopped
     environment:
       SITE_ADDRESS: ${SITE_ADDRESS:-:80}
