@@ -1,6 +1,7 @@
 package com.red_escuela.backend.enrollment.repository;
 
 import com.red_escuela.backend.enrollment.entity.EnrollmentStatus;
+import com.red_escuela.backend.enrollment.entity.FinalGradeType;
 import com.red_escuela.backend.enrollment.entity.SubjectSectionEnrollment;
 import jakarta.persistence.LockModeType;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -22,6 +23,9 @@ public interface SubjectSectionEnrollmentRepository extends JpaRepository<Subjec
     int deleteByIdIn(@Param("ids") Collection<Long> ids);
 
     long countBySubjectSectionIdAndStatusIn(Long sectionId, List<EnrollmentStatus> statuses);
+
+    List<SubjectSectionEnrollment> findByProgramEnrollmentIdAndStatusAndFinalGradeType(
+            Long programEnrollmentId, EnrollmentStatus status, FinalGradeType finalGradeType);
 
     List<SubjectSectionEnrollment> findByProgramEnrollmentId(Long programEnrollmentId);
 

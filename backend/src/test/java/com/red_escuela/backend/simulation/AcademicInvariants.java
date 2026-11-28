@@ -25,6 +25,8 @@ public final class AcademicInvariants {
     public static final String FOREIGN_KEY_ORPHAN = "FOREIGN_KEY_ORPHAN";
     public static final String APPROVAL_PENDING_WITH_REQUIREMENTS_MET = "APPROVAL_PENDING_WITH_REQUIREMENTS_MET";
 
+    public static final String GRADUATION_REQUEST_BEFORE_CLOSURE = "GRADUATION_REQUEST_BEFORE_CLOSURE";
+
     private static final String OCCUPYING = "('ENROLLED','IN_PROGRESS','REGULAR','APPROVAL_PENDING')";
     private static final String ACTIVE_ENROLLMENT = "('ENROLLED','IN_PROGRESS','REGULAR','APPROVED','FAILED')";
 
@@ -242,6 +244,20 @@ public final class AcademicInvariants {
                                 select 1 from subject_equivalence eq
                                 where eq.program_enrollment_id = sse.program_enrollment_id
                                   and eq.subject_id = pps.subject_id and eq.status = 'ACTIVE')))
+                    """),
+            new AcademicInvariant(GRADUATION_REQUEST_BEFORE_CLOSURE, """
+                    select cast(:today as date) as fact_day, pe.student_id as student_id,
+                           'graduation_request ' || gr.id || ' requested ' || gr.requested_at::date || ' before the acta of section ' || sse.program_section_id || ' was closed' as detail
+                    from graduation_request gr
+                    join program_enrollment pe on pe.id = gr.program_enrollment_id
+                    join subject_section_enrollment sse on sse.program_enrollment_id = pe.id
+                    where gr.status <> 'REJECTED'
+                      and sse.status = 'APPROVED' and sse.final_grade_type = 'PROMOTION'
+                      and not exists (select 1 from commission_closure cc
+                                      join commission_closure_audit audit on audit.closure_id = cc.id
+                                      where cc.section_kind = 'PROGRAM' and cc.section_id = sse.program_section_id
+                                        and audit.action in ('CLOSED', 'CLOSED_WITHOUT_TEACHER_CONFIRMATION', 'CLOSED_AUTOMATICALLY')
+                                        and audit.occurred_at::date <= gr.requested_at::date)
                     """),
             new AcademicInvariant(SECTION_WITHOUT_APPROVED_CYCLE, """
                     select ss.created_at::date as fact_day, cast(null as bigint) as student_id,
