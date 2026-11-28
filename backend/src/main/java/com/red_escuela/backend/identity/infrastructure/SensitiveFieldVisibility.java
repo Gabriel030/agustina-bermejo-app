@@ -1,4 +1,4 @@
-package com.red_escuela.backend.identity.specialist;
+package com.red_escuela.backend.identity.infrastructure;
 
 import com.red_escuela.backend.shared.permission.PermissionGate;
 import org.springframework.security.core.Authentication;

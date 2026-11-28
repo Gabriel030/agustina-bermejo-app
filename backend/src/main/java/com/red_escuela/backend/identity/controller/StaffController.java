@@ -19,7 +19,7 @@ import com.red_escuela.backend.identity.usecase.staff.WithdrawStaffUseCase;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import com.red_escuela.backend.shared.permission.RequiresPermission;
-import com.red_escuela.backend.identity.specialist.SensitiveFieldVisibility;
+import com.red_escuela.backend.identity.infrastructure.SensitiveFieldVisibility;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -44,7 +44,6 @@ public class StaffController {
     private final ReactivateStaffUseCase reactivateStaffUseCase;
     private final ResetStaffPasswordUseCase resetStaffPasswordUseCase;
     private final StaffRoleAssignmentPolicy staffRoleAssignmentPolicy;
-    private final SensitiveFieldVisibility sensitiveFieldVisibility;
 
     public StaffController(CreateStaffUseCase createStaffUseCase,
                            UpdateStaffUseCase updateStaffUseCase,
@@ -53,8 +52,7 @@ public class StaffController {
                            WithdrawStaffUseCase withdrawStaffUseCase,
                            ReactivateStaffUseCase reactivateStaffUseCase,
                            ResetStaffPasswordUseCase resetStaffPasswordUseCase,
-                           StaffRoleAssignmentPolicy staffRoleAssignmentPolicy,
-                           SensitiveFieldVisibility sensitiveFieldVisibility) {
+                           StaffRoleAssignmentPolicy staffRoleAssignmentPolicy) {
         this.createStaffUseCase = createStaffUseCase;
         this.updateStaffUseCase = updateStaffUseCase;
         this.listStaffUseCase = listStaffUseCase;
@@ -63,7 +61,6 @@ public class StaffController {
         this.reactivateStaffUseCase = reactivateStaffUseCase;
         this.resetStaffPasswordUseCase = resetStaffPasswordUseCase;
         this.staffRoleAssignmentPolicy = staffRoleAssignmentPolicy;
-        this.sensitiveFieldVisibility = sensitiveFieldVisibility;
     }
 
     @PostMapping
@@ -97,7 +94,11 @@ public class StaffController {
     @RequiresPermission(code = "identity.read_staff", legacyRoles = "ROLE_ADMINISTRATIVO,ROLE_DIRECTOR")
     public StaffRecordResponse getRecord(@PathVariable Long id) {
         var person = getStaffRecordUseCase.getRecord(id);
-        return StaffRecordResponse.from(person, staffRoleAssignmentPolicy.resolveStaffRole(person), sensitiveFieldVisibility.currentActorSeesStaffFailedLoginAttempts());
+        return StaffRecordResponse.from(person, staffRoleAssignmentPolicy.resolveStaffRole(person), seesFailedLoginAttempts());
+    }
+
+    private boolean seesFailedLoginAttempts() {
+        return sensitiveFieldVisibility.currentActorSeesStaffFailedLoginAttempts();
     }
 
     @PostMapping("/{id}/withdraw")
@@ -120,4 +121,7 @@ public class StaffController {
     public void resetPassword(@PathVariable Long id) {
         resetStaffPasswordUseCase.resetPassword(id);
     }
+
+    @org.springframework.beans.factory.annotation.Autowired
+    private SensitiveFieldVisibility sensitiveFieldVisibility;
 }

@@ -21,7 +21,7 @@ import com.red_escuela.backend.identity.usecase.student.WithdrawStudentUseCase;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import com.red_escuela.backend.shared.permission.RequiresPermission;
-import com.red_escuela.backend.identity.specialist.SensitiveFieldVisibility;
+import com.red_escuela.backend.identity.infrastructure.SensitiveFieldVisibility;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
