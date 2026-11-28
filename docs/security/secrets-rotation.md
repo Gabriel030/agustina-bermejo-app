@@ -189,7 +189,6 @@ staging con cuentas de prueba (B4 del estado de auditoría).
 
 ## Otros secretos opcionales
 
-  prueba, revocar el viejo.
 - `ACTUATOR_PASSWORD`: la usa el backend (`dc up -d backend`) y el monitoreo (Prometheus, `dcm up -d prometheus`); cambiar
   ambos seguidos, porque el scraping falla entre uno y otro.
 - `GRAFANA_ADMIN_PASSWORD`: **si no está definida, Grafana arranca con usuario y contraseña `admin`**: definirla siempre. Solo

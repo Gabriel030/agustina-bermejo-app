@@ -66,9 +66,9 @@ class BrevoWhatsAppTranslatorTest {
 
     @Test
     void clientErrorWithUnreadableBodyFallsBackToTheHttpStatusCode() {
-        assertThatThrownBy(() -> translator.toReceipt(new BrevoRawResponse(401, "<html>")))
+        assertThatThrownBy(() -> translator.toReceipt(new BrevoRawResponse(404, "<html>")))
                 .isInstanceOfSatisfying(WhatsAppProviderRejectedException.class,
-                        rejection -> assertThat(rejection.errorCode()).isEqualTo("HTTP_401"));
+                        rejection -> assertThat(rejection.errorCode()).isEqualTo("HTTP_404"));
     }
 
     @Test
@@ -76,6 +76,24 @@ class BrevoWhatsAppTranslatorTest {
         assertThatThrownBy(() -> translator.toReceipt(new BrevoRawResponse(429, "{\"code\":\"x\"}")))
                 .isInstanceOf(WhatsAppProviderUnavailableException.class);
         assertThatThrownBy(() -> translator.toReceipt(new BrevoRawResponse(503, "")))
+                .isInstanceOf(WhatsAppProviderUnavailableException.class);
+    }
+
+    @Test
+    void unauthorizedIsUnavailableSoTheCircuitOpensWithAnExpiredKey() {
+        assertThatThrownBy(() -> translator.toReceipt(new BrevoRawResponse(401, "{\"code\":\"unauthorized\"}")))
+                .isInstanceOf(WhatsAppProviderUnavailableException.class);
+    }
+
+    @Test
+    void forbiddenIsUnavailableSoTheCircuitOpensWithARevokedKey() {
+        assertThatThrownBy(() -> translator.toReceipt(new BrevoRawResponse(403, "{\"code\":\"permission_denied\"}")))
+                .isInstanceOf(WhatsAppProviderUnavailableException.class);
+    }
+
+    @Test
+    void requestTimeoutIsUnavailableSoTheDeliveryIsRetried() {
+        assertThatThrownBy(() -> translator.toReceipt(new BrevoRawResponse(408, "")))
                 .isInstanceOf(WhatsAppProviderUnavailableException.class);
     }
 
