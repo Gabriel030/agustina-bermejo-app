@@ -20,19 +20,19 @@
     {
       "id": "E2",
       "name": "E2",
-      "total": 11,
+      "total": 12,
       "done_at_baseline": 2,
-      "done_at_seed": 7,
+      "done_at_seed": 11,
       "total_estimated": true,
-      "next_step": ""
+      "next_step": "No se cierra: suma E2-R1 «Cursos para vos» en Inicio (mockup). Los 11 paquetes de la spec están hechos según la nota del 28-nov (~95 %); 12 = 11 + R1"
     },
     {
       "id": "E3",
       "name": "E3",
-      "total": 6,
+      "total": 7,
       "done_at_baseline": 5,
-      "done_at_seed": 5,
-      "next_step": ""
+      "done_at_seed": 6,
+      "next_step": "Cierra con el renombre de pestañas de Tomar asistencia (E3-R1, #1240). Fases 1 a 6 hechas según la nota del 28-nov; 7 = 6 + R1"
     },
     {
       "id": "E4",
@@ -48,7 +48,7 @@
       "total": 8,
       "done_at_baseline": 6,
       "done_at_seed": 7,
-      "next_step": ""
+      "next_step": "Proveedor de WhatsApp: Brevo (hoy la integración habla con Meta Cloud API directo). Las rebanadas se van a redefinir; total sin tocar hasta entonces"
     },
     {
       "id": "E6",
@@ -88,7 +88,7 @@
       "total": null,
       "done_at_baseline": 0,
       "done_at_seed": 0,
-      "next_step": ""
+      "next_step": "Diferida (decisión del 28-nov); la nota propone 7 rebanadas, total sin definir"
     },
     {
       "id": "E13",
@@ -96,31 +96,31 @@
       "total": null,
       "done_at_baseline": 0,
       "done_at_seed": 0,
-      "next_step": ""
+      "next_step": "Diferida (decisión del 28-nov); la nota propone 8 rebanadas, total sin definir"
     },
     {
       "id": "E14",
       "name": "E14",
-      "total": null,
+      "total": 6,
       "done_at_baseline": 0,
-      "done_at_seed": 0,
-      "next_step": ""
+      "done_at_seed": 6,
+      "next_step": "Completa (decisión del 28-nov): cumplida con el registro institucional directo (E2 2.4b, #1336). RPL de E16 entra acá como otro origen de solicitud. 6 = paquetes hechos de la nota"
     },
     {
       "id": "E15",
       "name": "E15",
-      "total": null,
+      "total": 3,
       "done_at_baseline": 0,
       "done_at_seed": 0,
-      "next_step": ""
+      "next_step": "Se hace solo R1 (E15-0 a E15-2); el resto espera. Deserción: baja con motivo ABANDONO o 2 cuatrimestres sin inscripción. Real ~8 % de la épica (solo la base), 0 de los 3 paquetes de R1"
     },
     {
       "id": "E16",
       "name": "E16",
-      "total": null,
+      "total": 1,
       "done_at_baseline": 0,
       "done_at_seed": 0,
-      "next_step": ""
+      "next_step": "Versionado y egreso salen (hechos, E34-B y E34-A/E21); micro-credenciales y CBE descartadas; RPL pasa a E14. Queda el workflow de cambios curriculares (diferido): total 1"
     },
     {
       "id": "E17",
@@ -143,8 +143,8 @@
       "name": "E19",
       "total": 11,
       "done_at_baseline": 6,
-      "done_at_seed": 7,
-      "next_step": ""
+      "done_at_seed": 9,
+      "next_step": "9 de 11 paquetes hechos según la nota del 28-nov (~65 % por peso). Ahora solo S9 (versión por instituto) y S10 (aprovisionar instituto); el corte E19-10 (S1 a S8) espera instituto y contador"
     },
     {
       "id": "E20",
@@ -152,7 +152,7 @@
       "total": 4,
       "done_at_baseline": 0,
       "done_at_seed": 0,
-      "next_step": ""
+      "next_step": "En espera de instituto y contador (decisión del 28-nov); 0 % real, solo existe el FeatureCode"
     },
     {
       "id": "E21",
@@ -198,28 +198,27 @@
     {
       "id": "E25",
       "name": "E25",
-      "total": 20,
+      "total": 19,
       "done_at_baseline": 4,
-      "done_at_seed": 6,
+      "done_at_seed": 14,
       "total_estimated": true,
-      "next_step": ""
+      "next_step": "Total 19 (los de la nota). Hecho ~76 % = 13 hechos + 3 parciales a medias sobre 19, redondeado a 14; faltan B4 y la corrida real de A5"
     },
     {
       "id": "E26",
       "name": "E26",
-      "total": 32,
+      "total": 13,
       "done_at_baseline": 6,
-      "done_at_seed": 25,
-      "total_estimated": true,
-      "next_step": ""
+      "done_at_seed": 13,
+      "next_step": "Cerrada (decisión del 28-nov): fases 26.A a 26.E y #1317 mergeados, 13 = paquetes contables de la nota; lo visual continúa en E36. Cerrar #1317 y #1124"
     },
     {
       "id": "E27",
       "name": "E27",
-      "total": 9,
+      "total": 7,
       "done_at_baseline": 7,
       "done_at_seed": 7,
-      "next_step": ""
+      "next_step": "Total 7 lotes (L1 a L7); L8 y L9 y AD-14 a AD-16 diferidos con billing (#1603)"
     },
     {
       "id": "E28",
@@ -274,8 +273,8 @@
       "name": "E34-A integridad académica #1638",
       "total": 17,
       "done_at_baseline": null,
-      "done_at_seed": 12,
-      "next_step": "Requisitos de aprobación (H10/H15): 5 rebanadas nuevas aprobadas el 28-nov (refactor #1739, cierre con APPROVAL_PENDING, término y egreso, exposición, vencimiento)",
+      "done_at_seed": 13,
+      "next_step": "Rebanadas 1 a 4 mergeadas (#1652, #1743, #1755, #1761); falta la 5 (vencimiento). done_at_seed 13 suma #1652, que no lleva etiqueta epic:E34-A; #1743, #1755 y #1761 las cuenta el tablero",
       "refs": [
         "e34-a"
       ],
@@ -393,7 +392,7 @@
       "done_at_baseline": null,
       "done_at_seed": 0,
       "total_estimated": true,
-      "next_step": "Auditoría A en #1731; decisiones de Gabriel pendientes (tipografía, duraciones, hover, radios, GlassCard a Card)",
+      "next_step": "E36-0 hecho (#1763); siguen B1 tokens y D1",
       "refs": [
         "e36",
         "restyling"
@@ -405,10 +404,10 @@
     {
       "id": "P1108",
       "name": "Roles y permisos #1108",
-      "total": 42,
+      "total": 48,
       "done_at_baseline": null,
       "done_at_seed": 31,
-      "next_step": "",
+      "next_step": "Suma la migración completa a la grilla: test de paridad de la matriz, ENFORCE por defecto y borrado de legacyRoles. Total provisorio: 42 + 6 = 48",
       "refs": [
         "p1108"
       ],
