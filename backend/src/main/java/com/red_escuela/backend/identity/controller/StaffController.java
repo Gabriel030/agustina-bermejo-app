@@ -19,7 +19,7 @@ import com.red_escuela.backend.identity.usecase.staff.WithdrawStaffUseCase;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import com.red_escuela.backend.shared.permission.RequiresPermission;
-import org.springframework.security.core.context.SecurityContextHolder;
+import com.red_escuela.backend.identity.specialist.SensitiveFieldVisibility;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -44,6 +44,7 @@ public class StaffController {
     private final ReactivateStaffUseCase reactivateStaffUseCase;
     private final ResetStaffPasswordUseCase resetStaffPasswordUseCase;
     private final StaffRoleAssignmentPolicy staffRoleAssignmentPolicy;
+    private final SensitiveFieldVisibility sensitiveFieldVisibility;
 
     public StaffController(CreateStaffUseCase createStaffUseCase,
                            UpdateStaffUseCase updateStaffUseCase,
@@ -52,7 +53,8 @@ public class StaffController {
                            WithdrawStaffUseCase withdrawStaffUseCase,
                            ReactivateStaffUseCase reactivateStaffUseCase,
                            ResetStaffPasswordUseCase resetStaffPasswordUseCase,
-                           StaffRoleAssignmentPolicy staffRoleAssignmentPolicy) {
+                           StaffRoleAssignmentPolicy staffRoleAssignmentPolicy,
+                           SensitiveFieldVisibility sensitiveFieldVisibility) {
         this.createStaffUseCase = createStaffUseCase;
         this.updateStaffUseCase = updateStaffUseCase;
         this.listStaffUseCase = listStaffUseCase;
@@ -61,6 +63,7 @@ public class StaffController {
         this.reactivateStaffUseCase = reactivateStaffUseCase;
         this.resetStaffPasswordUseCase = resetStaffPasswordUseCase;
         this.staffRoleAssignmentPolicy = staffRoleAssignmentPolicy;
+        this.sensitiveFieldVisibility = sensitiveFieldVisibility;
     }
 
     @PostMapping
@@ -94,12 +97,7 @@ public class StaffController {
     @RequiresPermission(code = "identity.read_staff", legacyRoles = "ROLE_ADMINISTRATIVO,ROLE_DIRECTOR")
     public StaffRecordResponse getRecord(@PathVariable Long id) {
         var person = getStaffRecordUseCase.getRecord(id);
-        return StaffRecordResponse.from(person, staffRoleAssignmentPolicy.resolveStaffRole(person), isDirector());
-    }
-
-    private boolean isDirector() {
-        return SecurityContextHolder.getContext().getAuthentication().getAuthorities().stream()
-                .anyMatch(authority -> "ROLE_DIRECTOR".equals(authority.getAuthority()));
+        return StaffRecordResponse.from(person, staffRoleAssignmentPolicy.resolveStaffRole(person), sensitiveFieldVisibility.currentActorSeesStaffFailedLoginAttempts());
     }
 
     @PostMapping("/{id}/withdraw")
