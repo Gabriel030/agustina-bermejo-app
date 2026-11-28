@@ -28,6 +28,7 @@ class BillingRoleDecisionClassificationTest {
             "authorization/service/AuthorizationCallerAccess.java",
             "authorization/service/DirectorAuthorizationHandler.java",
             "configuration/service/BillingActorResolver.java",
+            "configuration/usecase/CancelScheduledConfigurationVersionService.java",
             "discount/service/DiscountActorResolver.java",
             "note/service/CreditNoteActorResolver.java",
             "payment/service/PaymentActorResolver.java");
