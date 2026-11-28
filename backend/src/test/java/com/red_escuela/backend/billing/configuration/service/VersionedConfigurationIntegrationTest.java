@@ -16,11 +16,14 @@ import com.red_escuela.backend.billing.configuration.domain.ConfigurationTopic;
 import com.red_escuela.backend.billing.configuration.domain.ConfigurationVersion;
 import com.red_escuela.backend.billing.configuration.domain.ConfigurationVersionStatus;
 import com.red_escuela.backend.billing.configuration.domain.IrregularTermTypes;
+import com.red_escuela.backend.billing.configuration.exception.CancellationReasonRequiredException;
 import com.red_escuela.backend.billing.configuration.exception.ChangeReasonRequiredException;
 import com.red_escuela.backend.billing.configuration.exception.ProposalAlreadyOpenException;
 import com.red_escuela.backend.billing.configuration.exception.ProposalExpiredException;
 import com.red_escuela.backend.billing.configuration.exception.RetroactiveEffectiveDateException;
+import com.red_escuela.backend.billing.configuration.exception.VersionAlreadyEffectiveException;
 import com.red_escuela.backend.billing.configuration.repository.ConfigurationVersionRepository;
+import com.red_escuela.backend.billing.configuration.usecase.CancelScheduledConfigurationVersionUseCase;
 import com.red_escuela.backend.billing.configuration.usecase.ListConfigurationVersionHistoryUseCase;
 import com.red_escuela.backend.billing.configuration.usecase.ProposeBillingConfigurationChangeUseCase;
 import com.red_escuela.backend.billing.configuration.usecase.ValidateBillingConfigurationChangeUseCase;
@@ -43,6 +46,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.authentication.TestingAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.test.context.ActiveProfiles;
@@ -73,6 +77,8 @@ class VersionedConfigurationIntegrationTest extends AbstractIntegrationTest {
     private ProposeBillingConfigurationChangeUseCase propose;
     @Autowired
     private ValidateBillingConfigurationChangeUseCase validate;
+    @Autowired
+    private CancelScheduledConfigurationVersionUseCase cancel;
     @Autowired
     private ListConfigurationVersionHistoryUseCase history;
     @Autowired
@@ -276,11 +282,37 @@ class VersionedConfigurationIntegrationTest extends AbstractIntegrationTest {
 
     @Test
     @Tag("D-110")
-    void administrativeCannotApproveItsOwnProposal() {
+    void administrativeCannotApproveItsOwnProposalNorCancelAScheduledVersion() {
         authenticateAs(administrative);
         Long requestId = propose(ALLOCATION, false, DECEMBER_FIRST);
         assertThatThrownBy(() -> approveRequest.approve(requestId, "me apruebo")).isInstanceOf(AuthorizationRequestAccessDeniedException.class);
+        assertThatThrownBy(() -> cancel.cancelScheduledVersion(versionOf(requestId).getId(), "x")).isInstanceOf(AccessDeniedException.class);
         assertThat(versionOf(requestId).getStatus()).isEqualTo(ConfigurationVersionStatus.PROPOSED);
+    }
+
+    @Test
+    @Tag("D-115")
+    void directorCancelsAnApprovedChangeBeforeItStartsButNotOnceItStarted() {
+        authenticateAs(administrative);
+        Long requestId = propose(ALLOCATION, false, DECEMBER_FIRST);
+        authenticateAs(director);
+        publish(IRREGULAR, true, DECEMBER_FIRST);
+        approveRequest.approve(requestId, "ok");
+        Long versionId = versionOf(requestId).getId();
+
+        assertThatThrownBy(() -> cancel.cancelScheduledVersion(versionId, " ")).isInstanceOf(CancellationReasonRequiredException.class);
+        cancel.cancelScheduledVersion(versionId, "error de carga");
+
+        ConfigurationVersion cancelled = versionRepository.findById(versionId).orElseThrow();
+        assertThat(cancelled.getStatus()).isEqualTo(ConfigurationVersionStatus.CANCELLED);
+        assertThat(cancelled.getCancellationReason()).isEqualTo("error de carga");
+        assertThat(cancelled.getCancelledById()).isEqualTo(director.getId());
+        await().until(() -> count("select count(*) from notification where recipient_id = ? and type = 'CONFIGURATION_VERSION_CANCELLED'", administrative.getId()) == 1);
+
+        ConfigurationVersion scheduled = publish(ALLOCATION, true, DECEMBER_FIRST);
+        MutableClock.INSTANCE.setDate(DECEMBER_FIRST);
+        assertThatThrownBy(() -> cancel.cancelScheduledVersion(scheduled.getId(), "tarde")).isInstanceOf(VersionAlreadyEffectiveException.class);
+        assertThat(versionRepository.findById(scheduled.getId()).orElseThrow().getStatus()).isEqualTo(ConfigurationVersionStatus.SCHEDULED);
     }
 
     @Test
