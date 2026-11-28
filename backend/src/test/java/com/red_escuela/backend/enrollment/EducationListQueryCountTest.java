@@ -27,7 +27,6 @@ import com.red_escuela.backend.identity.entity.Person;
 import com.red_escuela.backend.identity.entity.Student;
 import com.red_escuela.backend.identity.entity.StudentOnboardingStatus;
 import com.red_escuela.backend.identity.repository.RoleRepository;
-import com.red_escuela.backend.identity.specialist.StaffRoleAssignmentPolicy;
 import com.red_escuela.backend.identity.usecase.staff.ListStaffCommand;
 import com.red_escuela.backend.identity.usecase.staff.ListStaffUseCase;
 import com.red_escuela.backend.identity.usecase.student.ListStudentsCommand;
@@ -75,9 +74,6 @@ class EducationListQueryCountTest extends AbstractIntegrationTest {
 
     @Autowired
     private ListStaffUseCase listStaffUseCase;
-
-    @Autowired
-    private StaffRoleAssignmentPolicy staffRoleAssignmentPolicy;
 
     @Autowired
     private MeEnrollmentController meEnrollmentController;
@@ -181,7 +177,7 @@ class EducationListQueryCountTest extends AbstractIntegrationTest {
 
         List<StaffResponse> responses = QueryCountAssertions.assertAtMostQueries(entityManagerFactory, STAFF_LIST_QUERIES,
                 () -> listStaffUseCase.list(new ListStaffCommand(null, null, null)).stream()
-                        .map(person -> StaffResponse.from(person, staffRoleAssignmentPolicy.resolveStaffRole(person))).toList());
+                        .map(result -> StaffResponse.from(result.person(), result.role())).toList());
 
         assertThat(responses).hasSize(MANY);
         assertThat(responses).allSatisfy(response -> assertThat(response.role()).isEqualTo("DOCENTE"));
