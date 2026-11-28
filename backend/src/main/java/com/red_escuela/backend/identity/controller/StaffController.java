@@ -5,7 +5,6 @@ import com.red_escuela.backend.identity.dto.CreateStaffRequest;
 import com.red_escuela.backend.identity.dto.StaffRecordResponse;
 import com.red_escuela.backend.identity.dto.StaffResponse;
 import com.red_escuela.backend.identity.dto.UpdateStaffRequest;
-import com.red_escuela.backend.identity.specialist.StaffRoleAssignmentPolicy;
 import com.red_escuela.backend.identity.usecase.staff.CreateStaffUseCase;
 import com.red_escuela.backend.identity.usecase.staff.GetStaffRecordUseCase;
 import com.red_escuela.backend.identity.usecase.staff.ListStaffCommand;
@@ -43,7 +42,6 @@ public class StaffController {
     private final WithdrawStaffUseCase withdrawStaffUseCase;
     private final ReactivateStaffUseCase reactivateStaffUseCase;
     private final ResetStaffPasswordUseCase resetStaffPasswordUseCase;
-    private final StaffRoleAssignmentPolicy staffRoleAssignmentPolicy;
     private final SensitiveFieldVisibility sensitiveFieldVisibility;
 
     public StaffController(CreateStaffUseCase createStaffUseCase,
@@ -53,7 +51,6 @@ public class StaffController {
                            WithdrawStaffUseCase withdrawStaffUseCase,
                            ReactivateStaffUseCase reactivateStaffUseCase,
                            ResetStaffPasswordUseCase resetStaffPasswordUseCase,
-                           StaffRoleAssignmentPolicy staffRoleAssignmentPolicy,
                            SensitiveFieldVisibility sensitiveFieldVisibility) {
         this.createStaffUseCase = createStaffUseCase;
         this.updateStaffUseCase = updateStaffUseCase;
@@ -62,7 +59,6 @@ public class StaffController {
         this.withdrawStaffUseCase = withdrawStaffUseCase;
         this.reactivateStaffUseCase = reactivateStaffUseCase;
         this.resetStaffPasswordUseCase = resetStaffPasswordUseCase;
-        this.staffRoleAssignmentPolicy = staffRoleAssignmentPolicy;
         this.sensitiveFieldVisibility = sensitiveFieldVisibility;
     }
 
@@ -89,15 +85,15 @@ public class StaffController {
             @RequestParam(required = false) String search) {
         return listStaffUseCase.list(new ListStaffCommand(role, status, search))
                 .stream()
-                .map(p -> StaffResponse.from(p, staffRoleAssignmentPolicy.resolveStaffRole(p)))
+                .map(result -> StaffResponse.from(result.person(), result.role()))
                 .toList();
     }
 
     @GetMapping("/{id}")
     @RequiresPermission(code = "identity.read_staff", legacyRoles = "ROLE_ADMINISTRATIVO,ROLE_DIRECTOR")
     public StaffRecordResponse getRecord(@PathVariable Long id) {
-        var person = getStaffRecordUseCase.getRecord(id);
-        return StaffRecordResponse.from(person, staffRoleAssignmentPolicy.resolveStaffRole(person), sensitiveFieldVisibility.currentActorSeesStaffFailedLoginAttempts());
+        var result = getStaffRecordUseCase.getRecord(id);
+        return StaffRecordResponse.from(result.person(), result.role(), sensitiveFieldVisibility.currentActorSeesStaffFailedLoginAttempts());
     }
 
     @PostMapping("/{id}/withdraw")
