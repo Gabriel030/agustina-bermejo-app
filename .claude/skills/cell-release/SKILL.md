@@ -1,15 +1,15 @@
 ---
 name: cell-release
-description: Abrir y mergear un release de develop a master (líder técnico, con el coordinador). Fija el orden: cadencia y puerta de despliegue, rama release/<n>-rc cortada en un SHA verde de develop, dossier (commits, migraciones, smoke con Flyway, contrato, riesgos, rollback, variables), etiqueta contract-break-approved, merge y verificación del backport. Usar en "abrí el release", "cortá el release", "mergeá el release", "cell-release".
+description: Abrir y mergear un release de develop a master (líder técnico, con el coordinador). Fija el orden: cadencia, rama release/<n>-rc cortada en un SHA verde de develop, dossier (commits, migraciones, smoke con Flyway, contrato, riesgos, rollback, variables), etiqueta contract-break-approved, merge y verificación del backport. Usar en "abrí el release", "cortá el release", "mergeá el release", "cell-release".
 ---
 
 # cell-release (líder técnico; la etiqueta y los avisos los maneja el coordinador)
 
-Entrada: develop acumuló trabajo desde el último release. Salida: un PR `release/<n>-rc` contra `master` con dossier, mergeado con CI verde. Abrir o mergear NO despliega: el despliegue es de Gabriel. Marco general en `docs/context/workflow.md` §6 y puerta de despliegue en `docs/context/cell.md` regla 17.
+Entrada: develop acumuló trabajo desde el último release. Salida: un PR `release/<n>-rc` contra `master` con dossier, mergeado con CI verde. Abrir o mergear NO despliega: el despliegue es de Gabriel. Marco general en `docs/context/workflow.md` §6. Por la regla 17 de `docs/context/cell.md`, un release no espera a que el anterior esté desplegado.
 
-## 1. Condición de cadencia y puerta de despliegue
+## 1. Condición de cadencia
 1. Cadencia (`workflow.md` §6): 15 PRs mergeados a `develop` desde el último release, o al cierre de la jornada con al menos 5, o antes de abrir una ventana de migraciones. Contar: `git fetch origin && git log --first-parent --oneline origin/master..origin/develop | wc -l`.
-2. Puerta de despliegue (`cell.md` regla 17): si el release anterior no está desplegado, NO abrir uno nuevo, salvo decisión expresa de Gabriel (pedirla al coordinador y dejarla escrita en el PR). Un feature de backend sin pantalla ni uso real no cuenta como entregado.
+2. No hace falta que el release anterior esté desplegado (`cell.md` regla 17).
 3. Antes de seguir: `gh pr list --state open --base master --json number,title,headRefName` (no puede haber otro release abierto sin cerrar) y `git worktree list`.
 
 ## 2. Elegir el SHA verde y cortar la rama
@@ -54,4 +54,4 @@ Entrada: develop acumuló trabajo desde el último release. Salida: un PR `relea
 
 ## 7. Después del merge
 1. Verificar que no se disparó un backport indebido: `gh run list --workflow backport.yml --limit 3` debe mostrar el run en verde con el log "Merge de una rama release (release/<n>-rc)", y `gh pr list --base develop --state open --json number,title,headRefName` no debe tener un PR `backport/*` nuevo. Si apareció, cerrarlo y avisar al coordinador (la rama no empezaba con `release/`).
-2. Avisar al coordinador (formato de `cell-report`): release mergeado, SHA, migraciones incluidas y que falta el despliegue de Gabriel. El siguiente release arranca desde `develop` (nuevo SHA verde), respetando la puerta de despliegue del paso 1.
+2. Avisar al coordinador (formato de `cell-report`): release mergeado, SHA, migraciones incluidas y que falta el despliegue de Gabriel. El siguiente release arranca desde `develop` (nuevo SHA verde).
