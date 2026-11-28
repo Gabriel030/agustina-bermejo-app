@@ -37,6 +37,15 @@ class ClosureWorkbookWriterTest {
     }
 
     @Test
+    void aConditionalPromotionShowsPromotedAndTheMissingSubjects() throws IOException {
+        var sheet = ClosureSheetFixtures.sheetWithApprovalPending(List.of("Didáctica General", "Psicología Educacional"));
+
+        List<String> cells = cellsOf(writer.write(sheet, ClosureViewerProfile.STAFF));
+
+        assertThat(cells).contains("Promocionada, falta: Didáctica General, Psicología Educacional");
+    }
+
+    @Test
     void aDraftCarriesTheDraftLegendAndAClosedActaCarriesItsNumberInstead() throws IOException {
         List<String> draft = cellsOf(writer.write(ClosureSheetFixtures.sheetOf(ClosureStatus.TEACHER_CONFIRMED, true), ClosureViewerProfile.STAFF));
         List<String> closed = cellsOf(writer.write(ClosureSheetFixtures.sheetOf(ClosureStatus.CLOSED, true), ClosureViewerProfile.STAFF));

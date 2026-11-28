@@ -2,6 +2,8 @@ package com.red_escuela.backend.evaluation.specialist;
 
 import com.red_escuela.backend.enrollment.entity.EnrollmentStatus;
 import com.red_escuela.backend.evaluation.api.PaymentsStanding;
+import com.red_escuela.backend.evaluation.api.ApprovalPendingLabel;
+import com.red_escuela.backend.evaluation.domain.ClosureSuggestedResult;
 import com.red_escuela.backend.evaluation.domain.ClosureViewerProfile;
 import com.red_escuela.backend.evaluation.dto.ClosureSheetColumnResponse;
 import com.red_escuela.backend.evaluation.dto.ClosureSheetGradeResponse;
@@ -86,10 +88,16 @@ public class ClosureWorkbookWriter {
         return headers;
     }
 
+    private String conditionOf(ClosureSheetStudentResponse student) {
+        boolean approvalPending = student.suggestedResult() == ClosureSuggestedResult.PROMOTION_CONDITIONAL
+                && !student.pendingRequirements().isEmpty();
+        return approvalPending ? ApprovalPendingLabel.of(student.pendingRequirements()) : student.suggestedResult().displayName();
+    }
+
     private List<String> rowOf(int number, ClosureSheetStudentResponse student, List<ClosureSheetColumnResponse> columns,
             boolean staff, boolean withdrawn) {
         List<String> cells = new ArrayList<>(List.of(String.valueOf(number), student.lastname(), student.name(),
-                valueOrDash(student.dni()), withdrawn ? "Baja" : student.suggestedResult().displayName()));
+                valueOrDash(student.dni()), withdrawn ? "Baja" : conditionOf(student)));
         for (ClosureSheetColumnResponse column : columns) {
             ClosureSheetGradeResponse grade = gradeOf(student, column);
             cells.add(effectiveScoreOf(grade));

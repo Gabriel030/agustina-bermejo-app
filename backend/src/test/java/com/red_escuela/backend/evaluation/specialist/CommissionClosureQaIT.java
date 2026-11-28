@@ -1,7 +1,9 @@
 package com.red_escuela.backend.evaluation.specialist;
 
 import com.red_escuela.backend.testsupport.ApprovedSectionConfigFixture;
+import com.red_escuela.backend.evaluation.api.ClosureNotificationTargetsFinder;
 import com.red_escuela.backend.evaluation.api.ClosureReportNumberAllocator;
+import com.red_escuela.backend.evaluation.api.ClosureStudentNotificationTarget;
 import com.jayway.jsonpath.JsonPath;
 import com.red_escuela.backend.academicstructure.domain.InstructorRole;
 import com.red_escuela.backend.academicstructure.domain.RequirementType;
@@ -155,6 +157,8 @@ class CommissionClosureQaIT extends AbstractIntegrationTest {
     private ClosureConfirmationReminderJob reminderJob;
     @Autowired
     private CommissionClosureAuditRepository auditRepository;
+    @Autowired
+    private ClosureNotificationTargetsFinder notificationTargetsFinder;
 
     private int sequence = 84000000;
     private int labelSequence = 0;
@@ -538,6 +542,8 @@ class CommissionClosureQaIT extends AbstractIntegrationTest {
         String before = sheetOf(director, commission);
         assertThat(rowField(before, commission.enrollmentIds().get(0), "suggestedResult")).isEqualTo("PROMOTION_CONDITIONAL");
         assertThat(rowField(before, commission.enrollmentIds().get(0), "alerts")).contains("UNMET_PREREQUISITE");
+        assertThat(rowField(before, commission.enrollmentIds().get(0), "pendingRequirements")).isEqualTo("[\"" + prerequisite.getName() + "\"]");
+        assertThat(rowField(before, commission.enrollmentIds().get(1), "pendingRequirements")).isEqualTo("[]");
         assertThat(rowField(before, commission.enrollmentIds().get(1), "suggestedResult")).isEqualTo("PROMOTES");
 
         Person directorPerson = entityManager.find(Person.class, director);
@@ -576,6 +582,23 @@ class CommissionClosureQaIT extends AbstractIntegrationTest {
         assertThat(pending.hasRegularCoursework()).isFalse();
         SubjectSectionEnrollment approved = entityManager.find(SubjectSectionEnrollment.class, commission.enrollmentIds().get(1));
         assertThat(approved.getStatus()).isEqualTo(EnrollmentStatus.APPROVED);
+
+        String grid = call(commission.teacherPersonId(), get("/program-sections/" + commission.sectionId() + "/grade-grid"))
+                .getResponse().getContentAsString();
+        assertThat(gridField(grid, commission.enrollmentIds().get(0), "condition")).isEqualTo("APPROVAL_PENDING");
+        assertThat(gridField(grid, commission.enrollmentIds().get(0), "pendingRequirements")).isEqualTo("[\"" + prerequisite.getName() + "\"]");
+        assertThat(gridField(grid, commission.enrollmentIds().get(1), "condition")).isEqualTo("APPROVED");
+        assertThat(gridField(grid, commission.enrollmentIds().get(1), "pendingRequirements")).isEqualTo("[]");
+
+        Long closureId = jdbc.queryForObject("select id from commission_closure where section_id = ?", Long.class, commission.sectionId());
+        List<String> labels = notificationTargetsFinder.findClosureTargets(closureId).students().stream()
+                .map(ClosureStudentNotificationTarget::resultLabel).toList();
+        assertThat(labels).contains("Promocionada, falta: " + prerequisite.getName(), "Promociona");
+    }
+
+    private String gridField(String grid, Long enrollmentId, String field) {
+        List<Object> values = JsonPath.read(grid, "$.students[?(@.enrollmentId==" + enrollmentId + ")]." + field);
+        return values.isEmpty() ? null : String.valueOf(values.get(0));
     }
 
     @Test

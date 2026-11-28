@@ -3847,6 +3847,12 @@
           "name" : {
             "type" : "string"
           },
+          "pendingRequirements" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          },
           "promotionExempted" : {
             "type" : "boolean"
           },
@@ -3865,7 +3871,7 @@
             "type" : [ "string", "null" ]
           }
         },
-        "required" : [ "administrative", "alerts", "dni", "enrollmentId", "enrollmentStatus", "exempted", "grades", "lastname", "name", "promotionExempted", "requirements", "retakesUsed", "suggestedResult" ],
+        "required" : [ "administrative", "alerts", "dni", "enrollmentId", "enrollmentStatus", "exempted", "grades", "lastname", "name", "pendingRequirements", "promotionExempted", "requirements", "retakesUsed", "suggestedResult" ],
         "type" : "object"
       },
       "ClosureSheetSummaryResponse" : {
@@ -8475,7 +8481,7 @@
       "GradeGridStudentResponse" : {
         "properties" : {
           "condition" : {
-            "enum" : [ "IN_PROGRESS", "REGULAR", "FREE", "APPROVED", "FAILED" ],
+            "enum" : [ "IN_PROGRESS", "REGULAR", "FREE", "APPROVED", "FAILED", "APPROVAL_PENDING" ],
             "type" : "string"
           },
           "dni" : {
@@ -8502,9 +8508,15 @@
           },
           "name" : {
             "type" : "string"
+          },
+          "pendingRequirements" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
           }
         },
-        "required" : [ "condition", "dni", "enrollmentId", "finalEnabled", "grades", "lastname", "name" ],
+        "required" : [ "condition", "dni", "enrollmentId", "finalEnabled", "grades", "lastname", "name", "pendingRequirements" ],
         "type" : "object"
       },
       "GradeItemAuditResponse" : {

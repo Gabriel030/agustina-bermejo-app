@@ -36,6 +36,24 @@ class ClosureActaPdfWriterTest {
     }
 
     @Test
+    void aConditionalPromotionShowsPromotedAndTheMissingSubjects() throws IOException {
+        var sheet = ClosureSheetFixtures.sheetWithApprovalPending(java.util.List.of("Didáctica General", "Psicología Educacional"));
+
+        String text = textOf(writer.write(sheet));
+
+        assertThat(text).contains("Promocionada, falta: Didáctica General, Psicología Educacional");
+    }
+
+    @Test
+    void aConditionalPromotionWithoutMissingSubjectsKeepsGoingToFinal() throws IOException {
+        var sheet = ClosureSheetFixtures.sheetWithApprovalPending(java.util.List.of());
+
+        String text = textOf(writer.write(sheet));
+
+        assertThat(text).contains("Va a final").doesNotContain("Promocionada");
+    }
+
+    @Test
     void aLongStudentListSpillsOverToAnotherPageKeepingTheHeaderAndTheSignatureBlock() throws IOException {
         var sheet = ClosureSheetFixtures.sheetOf(ClosureStatus.CLOSED, true);
         var many = new java.util.ArrayList<>(sheet.students());
