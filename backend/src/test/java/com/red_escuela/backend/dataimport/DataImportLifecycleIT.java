@@ -253,6 +253,17 @@ class DataImportLifecycleIT extends AbstractIntegrationTest {
     }
 
     @Test
+    void fileOverTheConfiguredLimitIsRejectedWithPayloadTooLarge() throws Exception {
+        long batchId = createBatch();
+        byte[] oversized = new byte[5 * 1024 * 1024 + 1];
+
+        mockMvc.perform(multipart("/data-imports/" + batchId + "/files/SUBJECTS")
+                .file(new MockMultipartFile("file", "SUBJECTS.csv", "text/csv", oversized))
+                .header("Authorization", bearer())).andExpect(status().isPayloadTooLarge())
+                .andExpect(jsonPath("$.code").value("IMPORT_FILE_TOO_LARGE"));
+    }
+
+    @Test
     void batchNotYetCommittedCannotBeSealedOrRolledBack() throws Exception {
         long batchId = createBatch();
         postWithConfirmation(batchId, "seal", "CERRAR").andExpect(status().isConflict());

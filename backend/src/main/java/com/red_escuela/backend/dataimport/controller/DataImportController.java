@@ -17,9 +17,7 @@ import com.red_escuela.backend.dataimport.dto.CreateImportBatchRequest;
 import com.red_escuela.backend.dataimport.dto.ImportBatchResponse;
 import com.red_escuela.backend.dataimport.dto.ImportRowErrorResponse;
 import com.red_escuela.backend.dataimport.domain.ImportEntityType;
-import com.red_escuela.backend.dataimport.exception.ImportFileTooLargeException;
-import com.red_escuela.backend.dataimport.exception.ImportFileUnreadableException;
-import com.red_escuela.backend.dataimport.specialist.ImportFileStager;
+import com.red_escuela.backend.dataimport.specialist.ImportUploadContentReader;
 import com.red_escuela.backend.dataimport.usecase.CommitImportBatchUseCase;
 import com.red_escuela.backend.dataimport.usecase.CreateImportBatchUseCase;
 import com.red_escuela.backend.dataimport.usecase.GetImportBatchUseCase;
@@ -61,6 +59,7 @@ public class DataImportController {
     private final PreviewImportRollbackUseCase previewImportRollbackUseCase;
     private final DownloadImportReportUseCase downloadImportReportUseCase;
     private final DownloadImportTemplateUseCase downloadImportTemplateUseCase;
+    private final ImportUploadContentReader uploadContentReader;
 
     public DataImportController(CreateImportBatchUseCase createImportBatchUseCase,
             UploadImportFileUseCase uploadImportFileUseCase, ValidateImportBatchUseCase validateImportBatchUseCase,
@@ -70,7 +69,8 @@ public class DataImportController {
             RollbackImportBatchUseCase rollbackImportBatchUseCase,
             PreviewImportRollbackUseCase previewImportRollbackUseCase,
             DownloadImportReportUseCase downloadImportReportUseCase,
-            DownloadImportTemplateUseCase downloadImportTemplateUseCase) {
+            DownloadImportTemplateUseCase downloadImportTemplateUseCase,
+            ImportUploadContentReader uploadContentReader) {
         this.createImportBatchUseCase = createImportBatchUseCase;
         this.uploadImportFileUseCase = uploadImportFileUseCase;
         this.validateImportBatchUseCase = validateImportBatchUseCase;
@@ -84,6 +84,7 @@ public class DataImportController {
         this.previewImportRollbackUseCase = previewImportRollbackUseCase;
         this.downloadImportReportUseCase = downloadImportReportUseCase;
         this.downloadImportTemplateUseCase = downloadImportTemplateUseCase;
+        this.uploadContentReader = uploadContentReader;
     }
 
     @PostMapping
@@ -108,16 +109,10 @@ public class DataImportController {
     @PostMapping(value = "/{id}/files/{entityType}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @RequiresPermission(code = "dataimport.upload", legacyRoles = "ROLE_DIRECTOR")
     public ImportBatchResponse uploadFile(@PathVariable Long id, @PathVariable ImportEntityType entityType,
-            @RequestParam("file") MultipartFile file) {
-        if (file.getSize() > ImportFileStager.MAX_FILE_BYTES) {
-            throw new ImportFileTooLargeException(ImportFileStager.MAX_FILE_BYTES);
-        }
-        try {
-            String name = file.getOriginalFilename() == null ? "archivo.csv" : file.getOriginalFilename();
-            return uploadImportFileUseCase.upload(new UploadImportFileCommand(id, entityType, name, file.getBytes()));
-        } catch (IOException e) {
-            throw new ImportFileUnreadableException();
-        }
+            @RequestParam("file") MultipartFile file) throws IOException {
+        byte[] content = uploadContentReader.read(file.getInputStream());
+        String name = file.getOriginalFilename() == null ? "archivo.csv" : file.getOriginalFilename();
+        return uploadImportFileUseCase.upload(new UploadImportFileCommand(id, entityType, name, content));
     }
 
     @PostMapping("/{id}/validate")
