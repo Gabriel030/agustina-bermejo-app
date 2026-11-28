@@ -44,6 +44,7 @@ function student(enrollmentId, lastname, name, overrides = {}) {
     exempted: false,
     teacherObservation: null,
     promotionExempted: false,
+    pendingRequirements: [],
     ...overrides,
   };
 }

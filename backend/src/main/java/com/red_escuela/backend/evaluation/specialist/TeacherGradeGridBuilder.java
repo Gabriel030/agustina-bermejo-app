@@ -6,6 +6,9 @@ import com.red_escuela.backend.academicstructure.domain.SectionKind;
 import com.red_escuela.backend.academicstructure.entity.CourseSubjectSection;
 import com.red_escuela.backend.academicstructure.entity.SubjectSection;
 import com.red_escuela.backend.attendance.api.SectionFreeByAbsencesFinder;
+import com.red_escuela.backend.enrollment.api.PrerequisiteBatchQuery;
+import com.red_escuela.backend.enrollment.api.PrerequisiteBatchResult;
+import com.red_escuela.backend.enrollment.api.ProgramPrerequisiteBatchEvaluator;
 import com.red_escuela.backend.enrollment.api.SectionEnrollmentFinder;
 import com.red_escuela.backend.enrollment.entity.CourseSubjectSectionEnrollment;
 import com.red_escuela.backend.enrollment.entity.EnrollmentStatus;
@@ -58,6 +61,7 @@ public class TeacherGradeGridBuilder {
     private final GradeItemAuditRepository auditRepository;
     private final SectionTermEndFinder sectionTermEndFinder;
     private final ApprovedCourseworkCountFinder courseworkCountFinder;
+    private final ProgramPrerequisiteBatchEvaluator prerequisiteBatchEvaluator;
 
     public TeacherGradeGridBuilder(SectionTeachingFinder sectionTeachingFinder,
                                    SectionEnrollmentFinder sectionEnrollmentFinder,
@@ -68,7 +72,9 @@ public class TeacherGradeGridBuilder {
                                    GradeItemAuditRepository auditRepository,
                                    SectionTermEndFinder sectionTermEndFinder,
                                    ApprovedCourseworkCountFinder courseworkCountFinder, SectionEvaluationSchemeLoader schemeLoader,
-                                   SectionWithSchemeLoader sectionWithSchemeLoader) {
+                                   SectionWithSchemeLoader sectionWithSchemeLoader,
+                                   ProgramPrerequisiteBatchEvaluator prerequisiteBatchEvaluator) {
+        this.prerequisiteBatchEvaluator = prerequisiteBatchEvaluator;
         this.schemeLoader = schemeLoader;
         this.sectionWithSchemeLoader = sectionWithSchemeLoader;
         this.sectionTeachingFinder = sectionTeachingFinder;
@@ -116,14 +122,28 @@ public class TeacherGradeGridBuilder {
         Set<Long> freeEnrollmentIds = sectionFreeByAbsencesFinder
                 .findProgramEnrollmentIdsFreeByAbsences(sectionId, section.getMaxAbsenceRate());
         Optional<SectionEvaluationConfig> config = configRepository.findBySubjectSectionId(sectionId);
+        Map<Long, List<String>> pendingRequirements = pendingRequirementsOf(enrollments);
         Map<String, LocalDateTime> publications = publicationsOf(SectionKind.PROGRAM, sectionId);
         Set<Long> correctedItemIds = correctedItemIdsOf(SectionKind.PROGRAM, sectionId);
         List<GradeGridStudentResponse> students = enrollments.stream()
                 .map(enrollment -> studentRow(enrollment.getId(), enrollment.getStudent().getPerson(), enrollment.getStatus(),
-                        enrollment.getFinalScore(), itemsByEnrollment, freeEnrollmentIds, publications, correctedItemIds))
+                        enrollment.getFinalScore(), itemsByEnrollment, freeEnrollmentIds, publications, correctedItemIds,
+                        pendingRequirements.getOrDefault(enrollment.getId(), List.of())))
                 .sorted(byName())
                 .toList();
         return response(SectionKind.PROGRAM, sectionId, schemeLoader.ofProgramSection(section), config.orElse(null), students, publications);
+    }
+
+    private Map<Long, List<String>> pendingRequirementsOf(List<SubjectSectionEnrollment> enrollments) {
+        List<PrerequisiteBatchQuery> queries = enrollments.stream()
+                .filter(enrollment -> enrollment.getStatus() == EnrollmentStatus.APPROVAL_PENDING)
+                .map(enrollment -> new PrerequisiteBatchQuery(
+                        enrollment.getId(), enrollment.getProgramEnrollment().getId(), enrollment.subjectId()))
+                .toList();
+        Map<Long, List<String>> pendingRequirements = new HashMap<>();
+        Map<Long, PrerequisiteBatchResult> results = prerequisiteBatchEvaluator.assessAll(queries);
+        results.forEach((enrollmentId, result) -> pendingRequirements.put(enrollmentId, result.unmetSubjectNames()));
+        return pendingRequirements;
     }
 
     private TeacherGradeGridResponse courseGrid(CourseSubjectSection section) {
@@ -139,7 +159,8 @@ public class TeacherGradeGridBuilder {
         Set<Long> correctedItemIds = correctedItemIdsOf(SectionKind.COURSE, sectionId);
         List<GradeGridStudentResponse> students = enrollments.stream()
                 .map(enrollment -> studentRow(enrollment.getId(), enrollment.getStudent().getPerson(), enrollment.getStatus(),
-                        enrollment.getFinalScore(), itemsByEnrollment, freeEnrollmentIds, publications, correctedItemIds))
+                        enrollment.getFinalScore(), itemsByEnrollment, freeEnrollmentIds, publications, correctedItemIds,
+                        List.of()))
                 .sorted(byName())
                 .toList();
         return response(SectionKind.COURSE, sectionId, schemeLoader.ofCourseSection(section), null, students, publications);
@@ -172,7 +193,8 @@ public class TeacherGradeGridBuilder {
 
     private GradeGridStudentResponse studentRow(Long enrollmentId, Person person, EnrollmentStatus status, Grade finalScore,
                                                 Map<Long, List<GradeItem>> itemsByEnrollment, Set<Long> freeEnrollmentIds,
-                                                Map<String, LocalDateTime> publications, Set<Long> correctedItemIds) {
+                                                Map<String, LocalDateTime> publications, Set<Long> correctedItemIds,
+                                                List<String> pendingRequirements) {
         List<GradeItem> items = itemsByEnrollment.getOrDefault(enrollmentId, List.of());
         boolean hasLoadedFinal = items.stream().anyMatch(item -> item.getType() == GradeItemType.FINAL);
         List<GradeGridCellResponse> cells = items.stream()
@@ -189,7 +211,8 @@ public class TeacherGradeGridBuilder {
                 GradeGridCondition.of(status, freeEnrollmentIds.contains(enrollmentId)),
                 finalScore,
                 status == EnrollmentStatus.REGULAR || hasLoadedFinal,
-                cells);
+                cells,
+                pendingRequirements);
     }
 
     private Comparator<GradeGridStudentResponse> byName() {

@@ -8,6 +8,7 @@ import com.red_escuela.backend.academicstructure.entity.AcademicOfferingCycle;
 import com.red_escuela.backend.academicstructure.entity.CourseSubjectSection;
 import com.red_escuela.backend.academicstructure.entity.SubjectSection;
 import com.red_escuela.backend.attendance.api.SectionPresencePercentFinder;
+import com.red_escuela.backend.enrollment.api.PrerequisiteBatchResult;
 import com.red_escuela.backend.enrollment.api.PrerequisiteOutcome;
 import com.red_escuela.backend.enrollment.api.SectionEnrollmentFinder;
 import com.red_escuela.backend.enrollment.api.StudentDocumentsStanding;
@@ -145,7 +146,7 @@ public class ClosureSheetAssembler {
                 new ClosureSheetRequirementsResponse(null, null, null, null),
                 new ClosureSheetAdministrativeResponse(PaymentsStanding.NOT_VERIFIED, false,
                         viewer.seesAdministrativeDetail() ? List.of() : null),
-                List.of(), false, null, false);
+                List.of(), false, null, false, List.of());
     }
 
     private ClosureSheetAvailabilityResponse availabilityOf(CommissionClosure closure,
@@ -204,7 +205,15 @@ public class ClosureSheetAssembler {
                 administrativeOf(assessment, documents, viewer), alertsOf(assessment, context.scheme(), context.courseworkCountExpected(), items, coursework),
                 assessment.prerequisites().map(prerequisites -> prerequisites.outcome() == PrerequisiteOutcome.WAIVED)
                         .orElse(false),
-                snapshot == null ? null : snapshot.getTeacherObservation(), promotionExempted);
+                snapshot == null ? null : snapshot.getTeacherObservation(), promotionExempted,
+                pendingRequirementsOf(assessment, result));
+    }
+
+    private List<String> pendingRequirementsOf(ClosureStudentAssessment assessment, ClosureSuggestedResult result) {
+        if (result != ClosureSuggestedResult.PROMOTION_CONDITIONAL) {
+            return List.of();
+        }
+        return assessment.prerequisites().map(PrerequisiteBatchResult::unmetSubjectNames).orElse(List.of());
     }
 
     private ClosureSheetAdministrativeResponse administrativeOf(ClosureStudentAssessment assessment,

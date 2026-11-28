@@ -10,7 +10,13 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { useCorrectGradeItem } from '../hooks/useGradeCorrection';
 import { CORRECTION_REASON_MAX, CORRECTION_REASON_MIN, correctionDifference, correctionErrorOutcome, correctionFormState } from '../lib/gradeCorrection';
-import { GRID_CONDITION, formatScore, gradeColumnLabel } from '../lib/gradeGrid';
+import { GRID_CONDITION, formatScore, gradeColumnLabel, pendingRequirementsText } from '../lib/gradeGrid';
+
+function conditionTodayOf(student) {
+  const label = GRID_CONDITION[student.condition]?.label ?? '—';
+  const pending = pendingRequirementsText(student.pendingRequirements);
+  return pending ? `${label} (${pending})` : label;
+}
 
 const STEPS = [
   { key: 'data', label: 'Datos' },
@@ -50,7 +56,7 @@ export function GradeCorrectionSteps({ student, column, cell, sectionId, kind, o
 
   const rows = [
     { key: 'score', label, today: formatScore(cell.score), next: formatScore(form.value), difference: step === 'confirm' ? correctionDifference(cell.score, form.value) : '' },
-    { key: 'condition', label: 'Condición', today: GRID_CONDITION[student.condition]?.label ?? '—', next: 'Se recalcula', difference: '—', unchanged: true },
+    { key: 'condition', label: 'Condición', today: conditionTodayOf(student), next: 'Se recalcula', difference: '—', unchanged: true },
   ];
 
   return (

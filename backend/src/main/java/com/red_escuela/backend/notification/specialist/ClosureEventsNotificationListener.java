@@ -59,7 +59,8 @@ public class ClosureEventsNotificationListener {
                     List.of(personRecipient(student.personId())), CLOSURE_ENTITY_TYPE, event.closureId())));
             eventPublisher.publishEvent(new ClosureNotification(NotificationType.CLOSURE_APPROVED_SUMMARY,
                     "Se cerró el acta " + event.reportNumber() + " de " + targets.sectionLabel() + ": " + targets.promoted()
-                            + " promocionan y " + targets.goingToFinal() + " van a final.",
+                            + " promocionan, " + targets.goingToFinal() + " van a final y "
+                            + targets.promotedPendingRequirements() + " promocionadas con correlativa pendiente.",
                     personRecipients(targets.instructorPersonIds()), CLOSURE_ENTITY_TYPE, event.closureId()));
         });
     }
