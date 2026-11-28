@@ -13356,6 +13356,9 @@
           "description" : {
             "type" : "string"
           },
+          "directorIrrevocable" : {
+            "type" : "boolean"
+          },
           "fixedToDirector" : {
             "type" : "boolean"
           },
@@ -13363,7 +13366,7 @@
             "type" : "boolean"
           }
         },
-        "required" : [ "code", "description", "fixedToDirector", "sensitive" ],
+        "required" : [ "code", "description", "directorIrrevocable", "fixedToDirector", "sensitive" ],
         "type" : "object"
       },
       "PersonResponse" : {

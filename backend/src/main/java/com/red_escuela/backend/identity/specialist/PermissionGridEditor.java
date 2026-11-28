@@ -74,7 +74,7 @@ public class PermissionGridEditor {
                 throw new DuplicatePermissionGridChangeException(change.role(), change.permissionCode());
             }
             boolean targetsDirector = PermissionGridRoles.DIRECTOR.equals(change.role());
-            if (targetsDirector && permission.isFixedToDirector() && !change.granted()) {
+            if (targetsDirector && (permission.isFixedToDirector() || permission.isDirectorIrrevocable()) && !change.granted()) {
                 throw new DirectorFixedPermissionNotRevocableException(permission.getCode());
             }
             if (!targetsDirector && permission.isFixedToDirector() && change.granted()) {

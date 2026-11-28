@@ -232,6 +232,27 @@ class PermissionGridIT extends AbstractIntegrationTest {
         assertThat(directorGrantsOf(fixedCode)).isEqualTo(1);
     }
 
+@Test
+void theReadPermissionsTheFixedPermissionsDependOnCannotBeRevokedFromTheDirector() throws Exception {
+    List<String> irrevocableCodes = List.of("billing.read_authorization_requests", "billing.read_billing_runs", "billing.read_late_payment_settings",
+            "billing.read_prices", "billing.read_year_billing_templates", "billing.read_annual_upfront_terms_versions", "billing.read_discounts");
+    assertThat(jdbcTemplate.queryForList("select code from permission where director_irrevocable", String.class)).containsExactlyInAnyOrderElementsOf(irrevocableCodes);
+    for (String code : irrevocableCodes) {
+        mockMvc.perform(put("/permissions/grid").with(user("director-it").roles("DIRECTOR")).contentType(APPLICATION_JSON)
+                        .content(body("DIRECTOR", false, code, "Quitar lectura al Director")))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("DIRECTOR_FIXED_PERMISSION_NOT_REVOCABLE"));
+        assertThat(directorGrantsOf(code)).as(code).isEqualTo(1);
+    }
+}
+
+@Test
+void anIrrevocableReadPermissionCanStillBeDelegatedToAnotherRole() throws Exception {
+    assertThat(updateGrid(body("PRECEPTOR", true, "billing.read_prices", "Delegar lectura de precios"))).isEqualTo(200);
+    jdbcTemplate.update("delete from role_permission where role = 'PRECEPTOR' and permission_id = (select id from permission where code = 'billing.read_prices')");
+    cache.invalidate();
+}
+
     @Test
     void everyPermissionFixedToTheDirectorIsSeededToHimSoItCanNeverBeLockedOut() {
         Integer fixedWithoutDirector = jdbcTemplate.queryForObject(

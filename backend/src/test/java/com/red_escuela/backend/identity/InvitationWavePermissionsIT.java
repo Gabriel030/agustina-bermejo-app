@@ -47,16 +47,16 @@ class InvitationWavePermissionsIT extends AbstractIntegrationTest {
     }
 
     @Test
-    void directorIsNotGrantedInvitationWavePermissionsBecauseLegacyDeniesThem() {
+    void directorIsGrantedAllInvitationWavePermissions() {
         permissionSnapshotCache.invalidate();
         PermissionSnapshot snapshot = permissionSnapshotCache.current();
 
-        CODES.forEach(code -> assertThat(snapshot.grants("DIRECTOR", code)).as(code).isFalse());
+        CODES.forEach(code -> assertThat(snapshot.grants("DIRECTOR", code)).as(code).isTrue());
     }
 
     @Test
-    void noOtherRoleReceivesInvitationWavePermissionsThroughTheMigration() {
-        assertThat(rolesHolding()).containsOnlyKeys("ADMINISTRATIVO");
+    void onlyAdministrativeAndDirectorReceiveInvitationWavePermissionsThroughTheMigrations() {
+        assertThat(rolesHolding()).containsOnlyKeys("ADMINISTRATIVO", "DIRECTOR");
     }
 
     @Test
