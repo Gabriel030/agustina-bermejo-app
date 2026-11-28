@@ -20,11 +20,11 @@
     {
       "id": "E2",
       "name": "E2",
-      "total": 12,
+      "total": 11,
       "done_at_baseline": 2,
       "done_at_seed": 11,
       "total_estimated": true,
-      "next_step": "No se cierra: suma E2-R1 «Cursos para vos» en Inicio (mockup). Los 11 paquetes de la spec están hechos según la nota del 28-nov (~95 %); 12 = 11 + R1"
+      "next_step": "Completa: cerrar la épica"
     },
     {
       "id": "E3",
@@ -404,10 +404,10 @@
     {
       "id": "P1108",
       "name": "Roles y permisos #1108",
-      "total": 48,
+      "total": 56,
       "done_at_baseline": null,
       "done_at_seed": 31,
-      "next_step": "Suma la migración completa a la grilla: test de paridad de la matriz, ENFORCE por defecto y borrado de legacyRoles. Total provisorio: 42 + 6 = 48",
+      "next_step": "Migración completa a la grilla: bloqueantes #1216 #1228 #1246 #1254 en curso; después paridad, ENFORCE por defecto y borrado de legacyRoles (spec P1108 - Cierre, 28-nov)",
       "refs": [
         "p1108"
       ],
