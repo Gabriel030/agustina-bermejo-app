@@ -26,7 +26,6 @@ import com.red_escuela.backend.testsupport.TermFixtures;
 import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -155,7 +154,6 @@ class CommissionClosureApprovalConcurrencyIT extends AbstractIntegrationTest {
     }
 
     @Test
-    @Disabled("bug real #1608: el perdedor recibe ObjectOptimisticLockingFailureException en vez de ClosureAlreadyClosedException")
     void theLoserOfTwoSimultaneousApprovalsSeesTheClosureAlreadyClosed() throws Exception {
         List<ConcurrentRace.Outcome<Void>> outcomes = ConcurrentRace.run(List.of(approval(), approval()));
 
