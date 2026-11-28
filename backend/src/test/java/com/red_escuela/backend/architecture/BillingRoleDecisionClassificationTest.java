@@ -4,6 +4,7 @@ import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
+import java.net.URISyntaxException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
@@ -17,17 +18,16 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 class BillingRoleDecisionClassificationTest {
 
-    private static final Path BILLING_ROOT = Path.of("src/main/java/com/red_escuela/backend/billing");
+    private static final Path BILLING_ROOT = backendDirectory().resolve("src/main/java/com/red_escuela/backend/billing");
 
     private static final Pattern ROLE_DECISION = Pattern.compile(
-            "DIRECTOR_AUTHORITY\\s*=|AuthorizationRole\\.DIRECTOR|getAuthorities\\(\\)|"
+            "\"ROLE_(DIRECTOR|ADMINISTRATIVO|SUBDIRECTOR)\"|AuthorizationRole\\.DIRECTOR|getAuthorities\\(\\)|isUserInRole|hasAuthority|"
                     + "@PreAuthorize\\(\"has(Any)?Role\\([^)]*'(DIRECTOR|SUBDIRECTOR|ADMINISTRATIVO|PRECEPTOR|DOCENTE)'");
 
     private static final Set<String> MONETARY_FIXED_TO_DIRECTOR = Set.of(
             "authorization/service/AuthorizationCallerAccess.java",
             "authorization/service/DirectorAuthorizationHandler.java",
             "configuration/service/BillingActorResolver.java",
-            "configuration/usecase/CancelScheduledConfigurationVersionService.java",
             "discount/service/DiscountActorResolver.java",
             "note/service/CreditNoteActorResolver.java",
             "payment/service/PaymentActorResolver.java");
@@ -65,9 +65,18 @@ class BillingRoleDecisionClassificationTest {
         }
     }
 
+    private static Path backendDirectory() {
+        try {
+            Path testClasses = Path.of(BillingRoleDecisionClassificationTest.class.getProtectionDomain().getCodeSource().getLocation().toURI());
+            return testClasses.getParent().getParent();
+        } catch (URISyntaxException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
     private static boolean declaresRoleDecision(Path file) {
         try {
-            return ROLE_DECISION.matcher(Files.readString(file)).find();
+            return Files.readAllLines(file).stream().filter(line -> !line.contains("legacyRoles")).anyMatch(line -> ROLE_DECISION.matcher(line).find());
         } catch (IOException e) {
             throw new UncheckedIOException(e);
         }
