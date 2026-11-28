@@ -5,6 +5,6 @@
  *
  * <p><b>No hacer</b>: dejar salir tipos del proveedor ni loguear credenciales.
  *
- * <p><b>Ejemplo</b>: {@code BrevoTransactionalEmailGateway}.
+ * <p><b>Ejemplo</b>: {@code BrevoWhatsAppProvider}.
  */
 package com.red_escuela.backend.notification.delivery.infrastructure;
