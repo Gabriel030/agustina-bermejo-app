@@ -83,7 +83,6 @@ institucional.
 | `POSTGRES_PASSWORD` (= `DB_PASSWORD` en el backend, `PGPASSWORD` en el backup) | Sí (`docker-compose.prod.yml` falla sin ella) | Contenedor `postgres`, backend y servicio `backup` | 12 meses y ante baja de quien la conocía |
 | `BREVO_SMTP_KEY` / `BREVO_API_KEY` | Opcionales (con proveedor `mock` no se usan; `BREVO_API_KEY` es obligatoria con `TRANSACTIONAL_MAIL_PROVIDER=brevo`) | `spring.mail.password` y cliente HTTP de Brevo | 6 meses o ante fuga |
 | `MP_ACCESS_TOKEN`, `MP_WEBHOOK_SECRET` | No mientras billing y la pasarela estén apagados (D-226) | Pasarela de Mercado Pago | Solo documentado |
-| `WHATSAPP_META_ACCESS_TOKEN` | Obligatoria solo con `BROADCAST_WHATSAPP_PROVIDER=meta` | Proveedor WhatsApp (Meta) | Según la política del token en Meta (no verificada); mientras tanto, 6 meses |
 | `ACTUATOR_PASSWORD` | Opcional para el backend; **obligatoria para el perfil de monitoreo** (Prometheus falla sin ella) | `/actuator` y el scraping de Prometheus | 12 meses |
 | `app.platform-admin.username` / `.email` / `.password` | Opcionales (`@ConditionalOnProperty`) | `PlatformAdminProvisioner` | Ver su sección |
 | `ALERT_WEBHOOK_URL`, `ALERT_TELEGRAM_BOT_TOKEN` | Opcionales | Servicio `backup`, `uptime-check`, `alertmanager` | 12 meses o ante fuga |
@@ -190,7 +189,6 @@ staging con cuentas de prueba (B4 del estado de auditoría).
 
 ## Otros secretos opcionales
 
-- `WHATSAPP_META_ACCESS_TOKEN`: generar el token nuevo en Meta, editar `.env`, `dc up -d backend`, enviar una comunicación de
   prueba, revocar el viejo.
 - `ACTUATOR_PASSWORD`: la usa el backend (`dc up -d backend`) y el monitoreo (Prometheus, `dcm up -d prometheus`); cambiar
   ambos seguidos, porque el scraping falla entre uno y otro.

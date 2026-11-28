@@ -5,6 +5,6 @@
  *
  * <p><b>No hacer</b>: dejar salir tipos del proveedor ni loguear credenciales.
  *
- * <p><b>Ejemplo</b>: {@code MetaCloudWhatsAppProvider}.
+ * <p><b>Ejemplo</b>: {@code BrevoTransactionalEmailGateway}.
  */
 package com.red_escuela.backend.notification.delivery.infrastructure;
