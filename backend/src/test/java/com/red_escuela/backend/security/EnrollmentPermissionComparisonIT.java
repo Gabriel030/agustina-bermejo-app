@@ -71,9 +71,6 @@ class EnrollmentPermissionComparisonIT extends AuthorizationMatrixSupport {
             assertThat(endpoints.get(row.key())).as(row.key()).isNotNull();
             for (MatrixRole role : MatrixRole.values()) {
                 boolean expectedDenied = row.byRole().get(role) == AccessExpectation.DENY;
-                if ("ENFORCE".equals(mode) && role == MatrixRole.DIRECTOR) {
-                    expectedDenied = false;
-                }
                 if (isForbiddenByTheGate(endpoints, row, role) != expectedDenied) {
                     mismatches.add(mode + " " + role + " " + row.key() + " expected denied=" + expectedDenied);
                 }
@@ -132,7 +129,7 @@ class EnrollmentPermissionComparisonIT extends AuthorizationMatrixSupport {
     }
 
     @Test
-    void enforceModeLetsTheDirectorThroughTheEndpointsThatLegacyDeniesHim() throws Exception {
+    void enforceModeKeepsDeniedToTheDirectorTheEndpointsThatLegacyDeniesHim() throws Exception {
         setModuleMode("ENFORCE");
         Map<String, MappedEndpoint> endpoints = endpointsByKey();
         List<String> deniedToTheDirectorInLegacy = enrollmentRows().stream()
@@ -142,7 +139,7 @@ class EnrollmentPermissionComparisonIT extends AuthorizationMatrixSupport {
         assertThat(deniedToTheDirectorInLegacy).contains("POST /program-enrollments/{id}/advance-billing-year", "POST /program-enrollments/{id}/invoices/ad-hoc", "GET /program-enrollment-applications", "POST /director-approval-requests");
         for (AuthorizationMatrixRow row : enrollmentRows()) {
             if (deniedToTheDirectorInLegacy.contains(row.key())) {
-                assertThat(isForbiddenByTheGate(endpoints, row, MatrixRole.DIRECTOR)).as(row.key()).isFalse();
+                assertThat(isForbiddenByTheGate(endpoints, row, MatrixRole.DIRECTOR)).as(row.key()).isTrue();
             }
         }
     }

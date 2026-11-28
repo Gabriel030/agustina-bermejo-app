@@ -47,11 +47,11 @@ class InvitationWavePermissionsIT extends AbstractIntegrationTest {
     }
 
     @Test
-    void directorIsGrantedAllInvitationWavePermissions() {
+    void directorIsNotGrantedInvitationWavePermissionsBecauseLegacyDeniesThem() {
         permissionSnapshotCache.invalidate();
         PermissionSnapshot snapshot = permissionSnapshotCache.current();
 
-        CODES.forEach(code -> assertThat(snapshot.grants("DIRECTOR", code)).as(code).isTrue());
+        CODES.forEach(code -> assertThat(snapshot.grants("DIRECTOR", code)).as(code).isFalse());
     }
 
     @Test

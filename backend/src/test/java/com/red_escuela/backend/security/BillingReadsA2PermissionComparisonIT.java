@@ -44,6 +44,7 @@ class BillingReadsA2PermissionComparisonIT extends AuthorizationMatrixSupport {
         jdbcTemplate.update("delete from role_permission where permission_id in (select id from permission where code in " + A2_CODES_SQL + ")");
         jdbcTemplate.update("insert into role_permission (role, permission_id) select 'ADMINISTRATIVO', id from permission where code in " + A2_CODES_SQL
                 + " and code not in ('billing.preview_approval_revocation', 'billing.read_annual_upfront_terms_versions')");
+        jdbcTemplate.update("insert into role_permission (role, permission_id) select 'DIRECTOR', id from permission where code in " + A2_CODES_SQL);
         cache.invalidate();
     }
 
@@ -92,9 +93,6 @@ class BillingReadsA2PermissionComparisonIT extends AuthorizationMatrixSupport {
             assertThat(endpoints.get(row.key())).as(row.key()).isNotNull();
             for (MatrixRole role : MatrixRole.values()) {
                 boolean expectedDenied = row.byRole().get(role) == AccessExpectation.DENY;
-                if ("ENFORCE".equals(mode) && role == MatrixRole.DIRECTOR) {
-                    expectedDenied = false;
-                }
                 if (isForbiddenByTheGate(endpoints, row, role) != expectedDenied) {
                     mismatches.add(mode + " " + role + " " + row.key() + " expected denied=" + expectedDenied);
                 }

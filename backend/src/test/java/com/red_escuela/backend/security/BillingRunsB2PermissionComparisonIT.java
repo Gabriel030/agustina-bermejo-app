@@ -47,6 +47,7 @@ class BillingRunsB2PermissionComparisonIT extends AuthorizationMatrixSupport {
         for (String code : ADMINISTRATIVE_CODES) {
             jdbcTemplate.update("insert into role_permission (role, permission_id) select 'ADMINISTRATIVO', id from permission where code = ?", code);
         }
+        jdbcTemplate.update("insert into role_permission (role, permission_id) select 'DIRECTOR', id from permission where code in (" + placeholders() + ")", b2Codes().toArray());
         jdbcTemplate.update("delete from role_permission where role = 'ALUMNO' and permission_id in (select id from permission where module = 'billing')");
         cache.invalidate();
     }
@@ -116,9 +117,6 @@ class BillingRunsB2PermissionComparisonIT extends AuthorizationMatrixSupport {
             assertThat(endpoints.get(row.key())).as(row.key()).isNotNull();
             for (MatrixRole role : MatrixRole.values()) {
                 boolean expectedDenied = row.byRole().get(role) == AccessExpectation.DENY;
-                if ("ENFORCE".equals(mode) && role == MatrixRole.DIRECTOR) {
-                    expectedDenied = false;
-                }
                 if (isForbiddenByTheGate(endpoints, row, role) != expectedDenied) {
                     mismatches.add(mode + " " + role + " " + row.key() + " expected denied=" + expectedDenied);
                 }
@@ -155,11 +153,11 @@ class BillingRunsB2PermissionComparisonIT extends AuthorizationMatrixSupport {
     }
 
     @Test
-    void everyPermissionOfTheBatchIsSensitiveAndOnlyTheAdministrativeOnesAreSeeded() {
+    void everyPermissionOfTheBatchIsSensitiveAndOnlyTheAdministrativeOnesAreSeededBesidesTheDirector() {
         List<String> sensitive = jdbcTemplate.queryForList("select code from permission where sensitive and code in (" + placeholders() + ")", String.class, b2Codes().toArray());
         assertThat(sensitive).containsExactlyInAnyOrderElementsOf(b2Codes());
         List<String> seeded = jdbcTemplate.queryForList(
-                "select p.code from role_permission rp join permission p on p.id = rp.permission_id where p.code in (" + placeholders() + ")", String.class, b2Codes().toArray());
+                "select p.code from role_permission rp join permission p on p.id = rp.permission_id where rp.role <> 'DIRECTOR' and p.code in (" + placeholders() + ")", String.class, b2Codes().toArray());
         assertThat(seeded).containsExactlyInAnyOrderElementsOf(ADMINISTRATIVE_CODES);
     }
 

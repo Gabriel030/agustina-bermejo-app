@@ -44,6 +44,8 @@ class PermissionGridIT extends AbstractIntegrationTest {
         jdbcTemplate.update("delete from permission where code = 'announcement.fixed_probe'");
         jdbcTemplate.update("delete from role_permission where role = 'DOCENTE' and permission_id = (select id from permission where code = 'announcement.create')");
         jdbcTemplate.update("insert into role_permission (role, permission_id) select 'DOCENTE', id from permission where code = 'announcement.create'");
+        jdbcTemplate.update("delete from role_permission where role = 'DIRECTOR' and permission_id = (select id from permission where code = 'announcement.create')");
+        jdbcTemplate.update("insert into role_permission (role, permission_id) select 'DIRECTOR', id from permission where code = 'announcement.create'");
         cache.invalidate();
     }
 
@@ -101,8 +103,14 @@ class PermissionGridIT extends AbstractIntegrationTest {
     }
 
     @Test
-    void enforceModeStillGrantsTheDirectorEveryPermission() throws Exception {
+    void enforceModeFollowsTheGridForTheDirectorToo() throws Exception {
         setMode("DIRECTOR", "ENFORCE");
+        assertThat(callCreateAs("DIRECTOR")).isEqualTo(200);
+
+        assertThat(updateGrid(body("DIRECTOR", false, "announcement.create", "Quitar permiso al Director"))).isEqualTo(200);
+        assertThat(callCreateAs("DIRECTOR")).isEqualTo(403);
+
+        assertThat(updateGrid(body("DIRECTOR", true, "announcement.create", "Devolver permiso al Director"))).isEqualTo(200);
         assertThat(callCreateAs("DIRECTOR")).isEqualTo(200);
     }
 
@@ -214,8 +222,26 @@ class PermissionGridIT extends AbstractIntegrationTest {
     }
 
     @Test
-    void directorRowCannotBeEdited() throws Exception {
-        assertThat(updateGrid(body("DIRECTOR", false, "announcement.create", "Quitar al Director"))).isEqualTo(422);
+    void aPermissionFixedToTheDirectorCannotBeRevokedFromHimAndTheGridDoesNotChange() throws Exception {
+        String fixedCode = "billing.run_billing";
+        assertThat(directorGrantsOf(fixedCode)).isEqualTo(1);
+        mockMvc.perform(put("/permissions/grid").with(user("director-it").roles("DIRECTOR")).contentType(APPLICATION_JSON)
+                        .content(body("DIRECTOR", false, fixedCode, "Quitar permiso de plata al Director")))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("DIRECTOR_FIXED_PERMISSION_NOT_REVOCABLE"));
+        assertThat(directorGrantsOf(fixedCode)).isEqualTo(1);
+    }
+
+    @Test
+    void everyPermissionFixedToTheDirectorIsSeededToHimSoItCanNeverBeLockedOut() {
+        Integer fixedWithoutDirector = jdbcTemplate.queryForObject(
+                "select count(*) from permission p where p.fixed_to_director and not exists (select 1 from role_permission rp where rp.permission_id = p.id and rp.role = 'DIRECTOR')", Integer.class);
+        assertThat(fixedWithoutDirector).isZero();
+    }
+
+    private Integer directorGrantsOf(String code) {
+        return jdbcTemplate.queryForObject(
+                "select count(*) from role_permission rp join permission p on p.id = rp.permission_id where rp.role = 'DIRECTOR' and p.code = ?", Integer.class, code);
     }
 
     @Test
@@ -254,7 +280,7 @@ class PermissionGridIT extends AbstractIntegrationTest {
         mockMvc.perform(get("/permissions/grid").with(user("director-it").roles("DIRECTOR")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.editable").value(true))
-                .andExpect(jsonPath("$.roles[?(@.role=='DIRECTOR')].permissionCodes.length()").value(org.hamcrest.Matchers.contains(jdbcTemplate.queryForObject("select count(*) from permission", Integer.class))))
+                .andExpect(jsonPath("$.roles[?(@.role=='DIRECTOR')].permissionCodes.length()").value(org.hamcrest.Matchers.contains(jdbcTemplate.queryForObject("select count(*) from role_permission where role = 'DIRECTOR'", Integer.class))))
                 .andExpect(jsonPath("$.roles[?(@.role=='ADMINISTRATIVO')].permissionCodes").isNotEmpty());
     }
 

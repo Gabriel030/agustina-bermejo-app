@@ -69,9 +69,6 @@ class AcademicStructurePermissionComparisonIT extends AuthorizationMatrixSupport
             assertThat(endpoints.get(row.key())).as(row.key()).isNotNull();
             for (MatrixRole role : MatrixRole.values()) {
                 boolean expectedDenied = row.byRole().get(role) == AccessExpectation.DENY;
-                if ("ENFORCE".equals(mode) && role == MatrixRole.DIRECTOR) {
-                    expectedDenied = false;
-                }
                 if (isForbiddenByTheGate(endpoints, row, role) != expectedDenied) {
                     mismatches.add(mode + " " + role + " " + row.key() + " expected denied=" + expectedDenied);
                 }
@@ -130,7 +127,7 @@ class AcademicStructurePermissionComparisonIT extends AuthorizationMatrixSupport
     }
 
     @Test
-    void enforceModeLetsTheDirectorThroughTheEndpointsThatLegacyDeniesHim() throws Exception {
+    void enforceModeKeepsDeniedToTheDirectorTheEndpointsThatLegacyDeniesHim() throws Exception {
         setModuleMode("ENFORCE");
         Map<String, MappedEndpoint> endpoints = endpointsByKey();
         List<String> deniedToTheDirectorInLegacy = academicstructureRows().stream()
@@ -140,7 +137,7 @@ class AcademicStructurePermissionComparisonIT extends AuthorizationMatrixSupport
         assertThat(deniedToTheDirectorInLegacy).contains("POST /programs", "POST /courses", "POST /holidays", "POST /classrooms", "POST /subject-sections/{id}/modification-request");
         for (AuthorizationMatrixRow row : academicstructureRows()) {
             if (deniedToTheDirectorInLegacy.contains(row.key())) {
-                assertThat(isForbiddenByTheGate(endpoints, row, MatrixRole.DIRECTOR)).as(row.key()).isFalse();
+                assertThat(isForbiddenByTheGate(endpoints, row, MatrixRole.DIRECTOR)).as(row.key()).isTrue();
             }
         }
     }
