@@ -1,8 +1,9 @@
 # Despliegue de producción
 
 Un despliegue por instituto, con el mismo código. Funciona en cualquier servidor con Docker y
-Docker Compose v2 (un VPS de cualquier proveedor) y las imágenes son estándar, así que también
-sirven en plataformas de contenedores.
+Docker Compose v2. El modelo decidido es un **servidor Linux propio, todo autohosteado**: las
+imágenes se construyen en el propio servidor (sin registro de imágenes) y el dominio es gratis con
+DNS dinámico (ver «DNS dinámico (deSEC)»).
 
 ## Cómo está armado
 
@@ -34,10 +35,13 @@ GlitchTip: `deploy/glitchtip/docker-compose.glitchtip.yml`.
 
 ## Antes de empezar (una sola vez por instituto)
 
-1. Un servidor con Docker (`docker --version` y `docker compose version` tienen que andar) y los
-   puertos 80 y 443 abiertos.
-2. Un dominio con un registro DNS tipo A (y AAAA si hay IPv6) apuntando al servidor. Caddy no
-   puede sacar el certificado hasta que el DNS resuelva.
+1. Un servidor Linux con Docker (`docker --version` y `docker compose version` tienen que andar),
+   con IP local fija y los puertos 80 y 443 del router reenviados a él. El 80 es necesario: el
+   certificado se saca con el desafío HTTP-01 de Let's Encrypt. Si la IP del router no es pública
+   (CGNAT), HTTP-01 no llega: hay que pedirle al proveedor una IP pública.
+2. Un subdominio gratis de deSEC (`<nombre>.dedyn.io`) con el token de actualización, y el servicio
+   `ddns` de este repo corriendo (sección «DNS dinámico (deSEC)»). Caddy no puede sacar el
+   certificado hasta que el DNS resuelva a la IP pública.
 3. Credenciales de los servicios externos: Brevo (SMTP), Google Cloud (Client ID de OAuth, con el
    dominio como origen de JavaScript autorizado) y Mercado Pago (access token y secreto del
    webhook). Los dos últimos son opcionales si todavía no se usan.
@@ -46,7 +50,7 @@ GlitchTip: `deploy/glitchtip/docker-compose.glitchtip.yml`.
 
 ```bash
 git clone <repo> agustina-bermejo-app && cd agustina-bermejo-app
-git checkout master            # o la etiqueta de release que se quiera desplegar
+git fetch --tags && git checkout <tag>   # siempre un tag de git, no una rama
 cp deploy/.env.example deploy/.env
 chmod 600 deploy/.env
 ```
@@ -55,6 +59,7 @@ Editar `deploy/.env`. Las que no se pueden dejar con el valor de ejemplo:
 
 | Variable | Qué poner |
 |---|---|
+| `APP_VERSION` | El tag que se despliega, igual al de `git checkout` (por ejemplo `v1.4.0`). Etiqueta las imágenes locales y es lo que permite volver atrás sin reconstruir |
 | `SITE_ADDRESS` | El dominio, sin `https://` |
 | `CORS_ALLOWED_ORIGINS`, `FRONTEND_BASE_URL` | `https://<dominio>` |
 | `BACKEND_BASE_URL` | `https://<dominio>/api` |
@@ -70,11 +75,13 @@ Editar `deploy/.env`. Las que no se pueden dejar con el valor de ejemplo:
 Después:
 
 ```bash
-docker compose --env-file deploy/.env -f docker-compose.prod.yml up -d --build
+docker compose --env-file deploy/.env -f docker-compose.prod.yml build
+docker compose --env-file deploy/.env -f docker-compose.prod.yml up -d --no-build
 docker compose --env-file deploy/.env -f docker-compose.prod.yml ps
 ```
 
-La primera vez construye las imágenes (varios minutos) y Flyway crea todas las tablas en la base
+Los servicios llevan `pull_policy: never`: `BACKEND_IMAGE` y `FRONTEND_IMAGE` no pueden apuntar a un registro. El build y el arranque van separados a propósito (ver «Actualizar a una versión nueva»). El build
+(varios minutos) y Flyway crea todas las tablas en la base
 vacía (330 migraciones hasta la V484 en `develop`). Cuando `ps` muestre los tres servicios `healthy`, verificar:
 
 ```bash
@@ -105,21 +112,35 @@ irreversibles hacia atrás, por eso se hace copia antes.
    ```bash
    dc exec -T postgres sh -c 'pg_dump -U "$POSTGRES_USER" -Fc "$POSTGRES_DB"' > backup-$(date +%F-%H%M).dump
    ```
-   Guardarla fuera del servidor. (Los backups programados tienen su propio runbook: [backup-and-restore.md](backup-and-restore.md).)
-2. Anotar la versión actual para poder volver: `git rev-parse --short HEAD`.
-3. Traer y desplegar:
+   Guardarla en el segundo disco interno (fuera del volumen de Docker). (Los backups programados tienen su propio runbook: [backup-and-restore.md](backup-and-restore.md).)
+2. Anotar el tag actual para poder volver: `grep ^APP_VERSION deploy/.env` (o `git describe --tags`).
+3. Traer el tag y **construir** las imágenes. El build es lo caro (Maven y Vite) y compite por
+   memoria con la app que está sirviendo, así que se hace antes de la ventana de corte:
    ```bash
-   git fetch --tags && git checkout <tag-o-commit>
-   export APP_VERSION=$(git rev-parse --short HEAD)
-   dc up -d --build
+   git fetch --tags && git checkout <tag>
+   export APP_VERSION=<tag>
+   dc build
    ```
-   Con `APP_VERSION` las imágenes quedan etiquetadas por versión y se pueden volver a usar.
-4. Mirar el arranque del backend (ahí aparece Flyway):
+   Las imágenes quedan con tag local por versión (`agustina-bermejo-backend:<tag>` y
+   `agustina-bermejo-frontend:<tag>`) y las versiones anteriores siguen en el servidor. Poner el
+   mismo valor en `APP_VERSION` de `deploy/.env` para que un `up` posterior no cambie de versión.
+4. **Arrancar** sin reconstruir (la ventana de corte son los segundos del recreado):
+   ```bash
+   dc up -d --no-build
+   ```
+   Si la imagen del tag no existe, el `up` falla en vez de construir o bajar algo de un registro.
+5. Mirar el arranque del backend (ahí aparece Flyway):
    ```bash
    dc logs -f --tail=100 backend
    ```
    Esperar `Started BackendApplication` y que `dc ps` muestre `healthy`.
-5. Correr la prueba posterior al despliegue (ver la sección siguiente) y entrar a la app.
+6. Correr la prueba posterior al despliegue (ver la sección siguiente) y entrar a la app.
+7. Podar imágenes viejas conservando las 3 últimas versiones: borrar a mano con
+   `docker image rm agustina-bermejo-backend:<tag-viejo> agustina-bermejo-frontend:<tag-viejo>`.
+   No usar `docker system prune -a`: se llevaría las imágenes del rollback.
+
+Las imágenes se construyen siempre en el servidor (arquitectura `amd64` probable), nunca se copian
+de otra máquina; en una Mac con Apple Silicon saldrían `arm64`.
 
 ## Prueba posterior al despliegue
 
@@ -152,13 +173,18 @@ se avisa ahí.
 
 ## Rollback
 
-**Solo código (sin migraciones nuevas):** volver al commit anterior y reconstruir.
+**Solo código (sin migraciones nuevas):** volver a la imagen del tag anterior, **sin reconstruir**.
+Las imágenes de cada versión siguen en el servidor con su tag local:
 
 ```bash
-git checkout <commit-anterior>
-export APP_VERSION=<commit-anterior-corto>
-dc up -d --build
+docker image ls 'agustina-bermejo-*'        # confirmar que existen los dos tags anteriores
+export APP_VERSION=<tag-anterior>
+dc up -d --no-build
 ```
+
+Poner también `APP_VERSION=<tag-anterior>` en `deploy/.env`. Ojo: un build con `APP_VERSION=local` (el valor por defecto) pisa el tag `local` de la imagen anterior, así que `local` no sirve como versión de rollback; usar siempre un tag de git. Si el tag ya fue podado, hay que
+reconstruirlo (`git checkout <tag-anterior>`, `dc build`, `dc up -d --no-build`), lo que necesita
+conexión a Maven Central y npm.
 
 **Con migraciones nuevas:** Flyway no deshace migraciones. El camino seguro es volver al commit
 anterior Y restaurar la copia hecha antes de actualizar (se pierde lo cargado desde entonces):
@@ -167,13 +193,72 @@ anterior Y restaurar la copia hecha antes de actualizar (se pierde lo cargado de
 dc stop caddy backend
 dc exec -T postgres sh -c 'dropdb -U "$POSTGRES_USER" --force "$POSTGRES_DB" && createdb -U "$POSTGRES_USER" "$POSTGRES_DB"'
 dc exec -T postgres sh -c 'pg_restore -U "$POSTGRES_USER" -d "$POSTGRES_DB" --no-owner' < backup-AAAA-MM-DD-HHMM.dump
-git checkout <commit-anterior>
-export APP_VERSION=<commit-anterior-corto>
-dc up -d --build
+export APP_VERSION=<tag-anterior>
+dc up -d --no-build
 ```
 
-Si se trabaja con un registro de imágenes, el rollback es poner en `deploy/.env` las
-`BACKEND_IMAGE` y `FRONTEND_IMAGE` de la versión anterior y correr `dc pull && dc up -d`.
+## DNS dinámico (deSEC)
+
+Decisión: dominio gratis `<nombre>.dedyn.io` de deSEC, certificado de Let's Encrypt por HTTP-01 con
+el Caddy estándar de la imagen del front (sin plugins de DNS), y un contenedor liviano que mantiene
+el registro A apuntando a la IP pública del servidor. Es opcional: vive en el perfil `ddns` de
+`deploy/ddns/docker-compose.ddns.yml` y no corre salvo que se lo pida.
+
+**Qué hace** (`deploy/ddns/update.sh`, imagen `alpine` con `curl` y `bash`): cada 5 minutos
+(`DDNS_INTERVAL_SECONDS`) consulta la IP pública a **dos fuentes** (`api.ipify.org` y
+`ifconfig.me/ip`); si no coinciden o no responden, no actualiza. Si la IP es igual a la última que
+se envió, no llama a deSEC. Si cambió, hace un `GET` a `https://update.dedyn.io/` con
+`hostname` y `myipv4`. El token no se imprime en los logs.
+
+**Token como secreto.** Se crea en deSEC (token propio del dispositivo, idealmente con política
+que limite la escritura a ese subdominio) y se guarda en un archivo de una línea fuera del repo:
+
+```bash
+umask 077
+printf '%s' '<token>' > deploy/ddns/token       # deploy/ddns/token* está en .gitignore
+sudo chown 10001:10001 deploy/ddns/token && sudo chmod 400 deploy/ddns/token
+```
+
+Compose (sin swarm) monta el archivo como un bind mount en `/run/secrets/ddns_token`, **con el dueño
+y los permisos del host**, y no pasa por `environment`. El contenedor corre como uid/gid `10001`
+(`user:` en el overlay y en el `Dockerfile`), así que el archivo del host debe ser de ese uid o
+legible por su grupo (por ejemplo `chown root:10001` y `chmod 440`). Si no se puede leer, el script
+corta al arrancar con un mensaje que lo dice (no manda un token vacío a deSEC). El token viaja a
+`curl` por stdin (`--config -`), no en los argumentos del proceso.
+
+**El overlay solo funciona combinado con `docker-compose.prod.yml`** y corrido desde la raíz del repo
+(el `build.context` y la ruta del secreto son relativos a ella); por eso el alias `dcd` pasa los dos `-f`.
+Variables nuevas de `deploy/.env` (todas opcionales salvo `DDNS_DOMAIN` si se usa el perfil):
+
+| Variable | Qué es |
+|---|---|
+| `DDNS_DOMAIN` | El subdominio completo, por ejemplo `escuela.dedyn.io` |
+| `DDNS_TOKEN_FILE` | Ruta al archivo del token (por defecto `./deploy/ddns/token`) |
+| `DDNS_INTERVAL_SECONDS` | Intervalo entre consultas (por defecto `300`) |
+| `DDNS_UPDATE_URL` | Endpoint de actualización (por defecto `https://update.dedyn.io/`) |
+
+```bash
+alias dcd='docker compose --env-file deploy/.env -f docker-compose.prod.yml -f deploy/ddns/docker-compose.ddns.yml --profile ddns'
+dcd build ddns && dcd up -d --no-build ddns
+dcd logs --tail=20 ddns          # "IP actualizada de ... a ..." la primera vez y cuando cambie
+```
+
+**Verificado contra la documentación de deSEC** (<https://desec.readthedocs.io/en/latest/dyndns/update-api.html>
+y <https://desec.readthedocs.io/en/latest/auth/tokens.html>, leídas el 28-nov-2026): endpoint
+`GET update.dedyn.io` por HTTPS; autenticación con `Authorization: Token <secreto>` (o Basic con el
+token como contraseña); parámetros `hostname` y `myipv4`; éxito con HTTP 200 y cuerpo `good`; 401 si
+falla la autenticación; el token son 28 caracteres en base58 URL-safe (los viejos de 40 hex siguen
+válidos); los registros llevan TTL de 60 segundos.
+
+**No verificado:**
+- Los límites de frecuencia de actualización de deSEC (su página de rate limits no se leyó); el
+  script solo llama a deSEC cuando cambia la IP, lo que lo mantiene lejos de cualquier límite razonable.
+- Que `api.ipify.org` y `ifconfig.me/ip` devuelvan solo la IP en texto plano (son servicios de
+  terceros, no se consultaron). Se pueden cambiar con `DDNS_IP_SOURCE_1` y `DDNS_IP_SOURCE_2`.
+- Que la IP elegida sea la que ve internet si hay IPv6 o un proxy; el script solo maneja IPv4. Si el
+  dominio tiene un registro AAAA viejo, hay que borrarlo en deSEC.
+- El comportamiento real del contenedor: el archivo compose se validó con `docker compose config`
+  y el script con `bash -n`, pero el contenedor no se construyó ni corrió contra deSEC.
 
 ## Rotación de secretos
 
@@ -188,10 +273,11 @@ Todos viven en `deploy/.env`. Después de cambiar uno: `dc up -d` (recrea solo l
 | `BREVO_SMTP_KEY` | Sin efecto si se cambia a la vez en Brevo | Crear la clave nueva en Brevo, editar `.env`, `dc up -d backend`, revocar la vieja |
 | `MP_ACCESS_TOKEN`, `MP_WEBHOOK_SECRET` | Los cobros online usan el nuevo apenas reinicia | Cambiarlos en el panel de Mercado Pago y en `.env`, `dc up -d backend` |
 | `ACTUATOR_PASSWORD` | Solo afecta al monitoreo | Cambiar en `.env` y en el monitoreo |
+| Token de deSEC (`deploy/ddns/token`) | Sin efecto hasta que expire el viejo; si se pierde, el dominio queda con la última IP | Crear un token nuevo en deSEC, reemplazar el archivo, `dcd up -d --force-recreate ddns`, borrar el viejo en deSEC |
 | `GLITCHTIP_SECRET_KEY` | Cierra las sesiones de la interfaz de GlitchTip; no afecta los DSN | Cambiar en `.env` y recrear `glitchtip` con el overlay (`docs/deploy/glitchtip.md`) |
 
 `GOOGLE_OAUTH_CLIENT_ID` / `VITE_GOOGLE_CLIENT_ID` no son secretos, pero el segundo se fija al
-construir: si cambia, `dc up -d --build`.
+construir: si cambia, `dc build` y `dc up -d --no-build`.
 
 ## Ver logs y estado
 
