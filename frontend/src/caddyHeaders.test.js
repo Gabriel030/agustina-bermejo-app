@@ -16,8 +16,12 @@ function headerValue(name) {
   return line.slice(name.length).trim().replace(/^"|"$/g, '');
 }
 
-function cspDirective(name) {
-  const directives = headerValue('Content-Security-Policy').split(';').map((entry) => entry.trim());
+function cspDirectives(header) {
+  return headerValue(header).split(';').map((entry) => entry.trim());
+}
+
+function cspDirective(name, header = 'Content-Security-Policy') {
+  const directives = cspDirectives(header);
   const directive = directives.find((entry) => entry.startsWith(`${name} `));
   return directive.slice(name.length).trim().split(/\s+/);
 }
@@ -72,6 +76,16 @@ describe('Caddyfile security headers', () => {
     const policy = headerValue('Content-Security-Policy');
     expect(policy.match(/unsafe-inline/g)).toHaveLength(1);
     expect(cspDirective('style-src')).toContain("'unsafe-inline'");
+  });
+
+  it('reportsTheEnforcedPolicyDirectiveByDirectiveWithoutUnsafeInlineInStyleSrc', () => {
+    const enforced = cspDirectives('Content-Security-Policy');
+    const reportOnly = cspDirectives('Content-Security-Policy-Report-Only');
+    const enforcedWithoutUnsafeInline = enforced.map((directive) =>
+      directive.startsWith('style-src ') ? directive.replace(" 'unsafe-inline'", '') : directive,
+    );
+    expect(reportOnly).toEqual(enforcedWithoutUnsafeInline);
+    expect(cspDirective('style-src', 'Content-Security-Policy-Report-Only')).not.toContain("'unsafe-inline'");
   });
 
   it('keepsConnectSrcWithoutAnyMonitoringProviderHostBecauseTheTunnelIsSameOrigin', () => {
