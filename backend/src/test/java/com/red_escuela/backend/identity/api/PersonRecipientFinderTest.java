@@ -27,4 +27,37 @@ class PersonRecipientFinderTest {
         assertThat(finder.findByRoleName("TEACHER")).isEmpty();
         verify(personRepository, never()).findByRolesName("STUDENT");
     }
+
+    @Test
+    void findsSubdirectorsWhenTheRequestedRoleIsAdministrative() {
+        Person administrative = personWithId(1L);
+        Person subdirector = personWithId(2L);
+        when(personRepository.findByRolesName("ADMINISTRATIVO")).thenReturn(List.of(administrative));
+        when(personRepository.findByRolesName("SUBDIRECTOR")).thenReturn(List.of(subdirector));
+
+        assertThat(finder.findByRoleName("ADMINISTRATIVO")).containsExactlyInAnyOrder(administrative, subdirector);
+    }
+
+    @Test
+    void findsPersonHoldingBothAdministrativeAndSubdirectorRolesOnce() {
+        Person both = personWithId(3L);
+        when(personRepository.findByRolesName("ADMINISTRATIVO")).thenReturn(List.of(both));
+        when(personRepository.findByRolesName("SUBDIRECTOR")).thenReturn(List.of(both));
+
+        assertThat(finder.findByRoleName("ADMINISTRATIVO")).containsExactly(both);
+    }
+
+    @Test
+    void doesNotFindAdministrativesWhenTheRequestedRoleIsSubdirector() {
+        when(personRepository.findByRolesName("ADMINISTRATIVO")).thenReturn(List.of(personWithId(1L)));
+        when(personRepository.findByRolesName("SUBDIRECTOR")).thenReturn(List.of());
+
+        assertThat(finder.findByRoleName("SUBDIRECTOR")).isEmpty();
+    }
+
+    private static Person personWithId(Long id) {
+        Person person = new Person();
+        person.setId(id);
+        return person;
+    }
 }
