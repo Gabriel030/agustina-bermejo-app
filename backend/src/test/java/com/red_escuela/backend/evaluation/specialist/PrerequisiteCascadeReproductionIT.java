@@ -138,7 +138,7 @@ class PrerequisiteCascadeReproductionIT extends AbstractIntegrationTest {
         Chain chain = chain("78000001");
         loadAndPublishPromotingExams(chain);
         entityManager.refresh(chain.second());
-        assertThat(chain.second().getStatus()).isEqualTo(EnrollmentStatus.REGULAR);
+        assertThat(chain.second().getStatus()).isEqualTo(EnrollmentStatus.APPROVAL_PENDING);
         ExamBoard board = boardWithRegistration(chain);
 
         loadFirstFinal(chain, board, 8.0, null);
