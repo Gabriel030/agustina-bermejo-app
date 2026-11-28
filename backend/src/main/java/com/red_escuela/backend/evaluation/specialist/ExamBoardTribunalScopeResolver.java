@@ -3,6 +3,7 @@ package com.red_escuela.backend.evaluation.specialist;
 import com.red_escuela.backend.academicstructure.api.CurrentInstructorIdFinder;
 import com.red_escuela.backend.evaluation.entity.ExamBoard;
 import com.red_escuela.backend.evaluation.entity.ExamBoardStatus;
+import com.red_escuela.backend.evaluation.exception.NotExamBoardTribunalMemberException;
 import com.red_escuela.backend.shared.permission.PermissionGate;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -27,24 +28,31 @@ public class ExamBoardTribunalScopeResolver {
         this.examBoardManager = examBoardManager;
     }
 
-    public Optional<Long> restrictedInstructorIdOfCurrentUser() {
-        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        if (permissionGate.allows(authentication, READ_ALL_PERMISSION, READ_ALL_LEGACY_ROLES)) {
+    public Optional<Long> restrictedInstructorIdOfCurrentUser(Long examBoardId) {
+        if (currentUserReadsAllExamBoards()) {
             return Optional.empty();
         }
-        return Optional.of(currentInstructorIdFinder.currentInstructorId());
+        Long instructorId = currentInstructorIdFinder.findCurrentInstructorId()
+                .orElseThrow(() -> new NotExamBoardTribunalMemberException(examBoardId));
+        return Optional.of(instructorId);
     }
 
     public List<ExamBoard> listVisibleToCurrentUser(ExamBoardStatus status) {
-        Optional<Long> restrictedInstructorId = restrictedInstructorIdOfCurrentUser();
-        if (restrictedInstructorId.isEmpty()) {
+        if (currentUserReadsAllExamBoards()) {
             return examBoardManager.list(status);
         }
-        return examBoardManager.listForTribunalMember(restrictedInstructorId.get(), status);
+        return currentInstructorIdFinder.findCurrentInstructorId()
+                .map(instructorId -> examBoardManager.listForTribunalMember(instructorId, status))
+                .orElse(List.of());
     }
 
     public void requireCurrentUserCanSee(Long examBoardId) {
-        restrictedInstructorIdOfCurrentUser()
+        restrictedInstructorIdOfCurrentUser(examBoardId)
                 .ifPresent(instructorId -> examBoardManager.requireTribunalMember(examBoardId, instructorId));
+    }
+
+    private boolean currentUserReadsAllExamBoards() {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        return permissionGate.allows(authentication, READ_ALL_PERMISSION, READ_ALL_LEGACY_ROLES);
     }
 }

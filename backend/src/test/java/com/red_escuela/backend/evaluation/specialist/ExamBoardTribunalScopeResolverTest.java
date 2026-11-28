@@ -32,6 +32,7 @@ class ExamBoardTribunalScopeResolverTest {
     private static final Map<String, Set<String>> GRANTS = Map.of(
             "DOCENTE", Set.of("evaluation.read_exam_boards"),
             "PRECEPTOR", Set.of("evaluation.read_exam_boards", "evaluation.read_all_exam_boards"),
+            "DIRECTOR", Set.of("evaluation.read_exam_boards", "evaluation.read_all_exam_boards"),
             "COORDINADOR", Set.of("evaluation.read_exam_boards", "evaluation.read_all_exam_boards"),
             "ADMINISTRATIVO", Set.of("evaluation.read_exam_boards"));
 
@@ -55,7 +56,7 @@ class ExamBoardTribunalScopeResolverTest {
 
     private Optional<Long> restrictedAs(ExamBoardTribunalScopeResolver resolver, String... roles) {
         authenticateWith(roles);
-        return resolver.restrictedInstructorIdOfCurrentUser();
+        return resolver.restrictedInstructorIdOfCurrentUser(BOARD_ID);
     }
 
     private List<ExamBoard> listAs(ExamBoardTribunalScopeResolver resolver, String... roles) {
@@ -72,7 +73,7 @@ class ExamBoardTribunalScopeResolverTest {
     }
 
     private ExamBoardTribunalScopeResolver resolverOver(PermissionGate gate) {
-        when(instructorIdFinder.currentInstructorId()).thenReturn(TEACHER_INSTRUCTOR_ID);
+        when(instructorIdFinder.findCurrentInstructorId()).thenReturn(Optional.of(TEACHER_INSTRUCTOR_ID));
         return new ExamBoardTribunalScopeResolver(gate, instructorIdFinder, examBoardManager);
     }
 
@@ -197,6 +198,31 @@ class ExamBoardTribunalScopeResolverTest {
         teacherIsNotInTheTribunal();
 
         assertThatThrownBy(() -> requireCanSeeAs(resolver, "ROLE_DOCENTE", "ROLE_ALUMNO"))
+                .isInstanceOf(NotExamBoardTribunalMemberException.class);
+    }
+
+    @Test
+    void givenEnforceAndDirectorWithReadAllGrant_whenRequireVisible_thenNoTribunalCheck() {
+        ExamBoardTribunalScopeResolver resolver = enforcingResolver("DIRECTOR");
+        teacherIsNotInTheTribunal();
+
+        assertThatCode(() -> requireCanSeeAs(resolver, "ROLE_DIRECTOR")).doesNotThrowAnyException();
+    }
+
+    @Test
+    void givenEnforceAndStaffWithoutReadAllAndNotInstructor_whenListVisible_thenEmpty() {
+        ExamBoardTribunalScopeResolver resolver = enforcingResolver("ADMINISTRATIVO");
+        when(instructorIdFinder.findCurrentInstructorId()).thenReturn(Optional.empty());
+
+        assertThat(listAs(resolver, "ROLE_ADMINISTRATIVO")).isEmpty();
+    }
+
+    @Test
+    void givenEnforceAndStaffWithoutReadAllAndNotInstructor_whenRequireVisible_thenNotTribunalMember() {
+        ExamBoardTribunalScopeResolver resolver = enforcingResolver("ADMINISTRATIVO");
+        when(instructorIdFinder.findCurrentInstructorId()).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> requireCanSeeAs(resolver, "ROLE_ADMINISTRATIVO"))
                 .isInstanceOf(NotExamBoardTribunalMemberException.class);
     }
 }

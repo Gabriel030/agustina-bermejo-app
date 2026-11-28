@@ -18,7 +18,7 @@ public class GenerateExamBoardActaService implements GenerateExamBoardActaUseCas
 
     @Override
     public ExamBoardActaFile generate(GenerateExamBoardActaCommand command) {
-        Long requiredTribunalInstructorId = tribunalScopeResolver.restrictedInstructorIdOfCurrentUser().orElse(null);
+        Long requiredTribunalInstructorId = tribunalScopeResolver.restrictedInstructorIdOfCurrentUser(command.examBoardId()).orElse(null);
         return exporter.export(command.examBoardId(), requiredTribunalInstructorId);
     }
 }

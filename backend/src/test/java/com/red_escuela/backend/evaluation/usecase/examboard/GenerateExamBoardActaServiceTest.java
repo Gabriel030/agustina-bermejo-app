@@ -15,6 +15,7 @@ import org.springframework.security.core.context.SecurityContextHolder;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -42,7 +43,7 @@ class GenerateExamBoardActaServiceTest {
     }
 
     private GenerateExamBoardActaService serviceOver(PermissionGate gate) {
-        when(instructorIdFinder.currentInstructorId()).thenReturn(TEACHER_INSTRUCTOR_ID);
+        when(instructorIdFinder.findCurrentInstructorId()).thenReturn(Optional.of(TEACHER_INSTRUCTOR_ID));
         when(exporter.export(BOARD_ID, TEACHER_INSTRUCTOR_ID)).thenReturn(teacherScopedActa);
         when(exporter.export(BOARD_ID, null)).thenReturn(fullActa);
         ExamBoardTribunalScopeResolver resolver = new ExamBoardTribunalScopeResolver(gate, instructorIdFinder, mock(ExamBoardManager.class));

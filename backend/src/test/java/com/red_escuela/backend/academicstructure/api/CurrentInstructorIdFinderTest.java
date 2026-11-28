@@ -46,6 +46,22 @@ class CurrentInstructorIdFinderTest {
     }
 
     @Test
+    void findCurrentInstructorIdIsEmptyWhenTheAuthenticatedPersonIsNotAnInstructor() {
+        when(instructorRepository.findByPerson_Id(9L)).thenReturn(Optional.empty());
+
+        assertThat(new CurrentInstructorIdFinder(instructorRepository).findCurrentInstructorId()).isEmpty();
+    }
+
+    @Test
+    void findCurrentInstructorIdReturnsTheIdOfTheInstructorOfTheAuthenticatedPerson() {
+        Instructor instructor = new Instructor();
+        instructor.setId(7L);
+        when(instructorRepository.findByPerson_Id(9L)).thenReturn(Optional.of(instructor));
+
+        assertThat(new CurrentInstructorIdFinder(instructorRepository).findCurrentInstructorId()).contains(7L);
+    }
+
+    @Test
     void throwsInstructorNotFoundWhenTheAuthenticatedPersonIsNotAnInstructor() {
         when(instructorRepository.findByPerson_Id(9L)).thenReturn(Optional.empty());
 
