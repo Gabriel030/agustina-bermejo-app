@@ -39,17 +39,31 @@
   --sh-sticky-left: 6px 0 8px -6px color-mix(in oklch, var(--ink) 25%, transparent);
   --sh-sticky-right: -6px 0 8px -6px color-mix(in oklch, var(--ink) 25%, transparent);
   --sh-highlight-row: inset 3px 0 0 var(--accent), inset -3px 0 0 var(--accent);
-  --r-sm: 0.375rem;
-  --r-md: 0.5rem;
-  --r-lg: 0.5rem;
-  --r-xl: 0.75rem;
-  --r-2xl: 0.5rem;
-  --r-control: 0.5rem;
-  --r-card: 0.75rem;
+  --dur-fast: 120ms;
+  --dur-base: 200ms;
+  --dur-slow: 300ms;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --r-small: 0.375rem;
+  --r-medium: 0.5rem;
+  --r-large: 0.75rem;
+  --fs-12: 12px;
+  --fs-13: 13px;
+  --fs-14: 14px;
+  --fs-16: 16px;
+  --fs-20: 20px;
+  --fs-page-title: 24px;
+  --fs-greeting: 36px;
+  --r-sm: var(--r-small);
+  --r-md: var(--r-medium);
+  --r-lg: var(--r-medium);
+  --r-xl: var(--r-large);
+  --r-2xl: var(--r-medium);
+  --r-control: var(--r-medium);
+  --r-card: var(--r-large);
   --r-dialog: 1rem;
-  --r-btn-primary: 0.5rem;
-  --r-seg: 0.5rem;
-  --r-seg-indicator: 0.375rem;
+  --r-btn-primary: var(--r-medium);
+  --r-seg: var(--r-medium);
+  --r-seg-indicator: var(--r-small);
   --sh-card: none;
   --ring-surface: var(--border);
   --page-bg: var(--bg1);
@@ -65,7 +79,7 @@
   --seg-active-fg: var(--on-accent);
   --control-bg: var(--surface);
   --table-head-bg: var(--table-head);
-  --table-head-size: 12px;
+  --table-head-size: var(--fs-12);
   --pill-success-fg: var(--success-ink);
   --pill-warning-fg: var(--warning-ink);
   --pill-danger-fg: var(--danger-ink);
@@ -77,6 +91,12 @@
   --disabled-fg: oklch(60% 0.02 270);
   --disabled-bg: oklch(94.2% 0.007 261);
   --popover-edge: oklch(66% 0.015 265);
+}
+
+@media (min-width: 768px) {
+  :root {
+    --fs-page-title: 28px;
+  }
 }
 
 :root[data-theme='dark'] {
