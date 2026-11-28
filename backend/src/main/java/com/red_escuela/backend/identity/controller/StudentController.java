@@ -21,7 +21,7 @@ import com.red_escuela.backend.identity.usecase.student.WithdrawStudentUseCase;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import com.red_escuela.backend.shared.permission.RequiresPermission;
-import org.springframework.security.core.context.SecurityContextHolder;
+import com.red_escuela.backend.identity.infrastructure.SensitiveFieldVisibility;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -41,16 +41,19 @@ public class StudentController {
     private final ResetStudentPasswordUseCase resetStudentPasswordUseCase;
     private final ReactivateStudentUseCase reactivateStudentUseCase;
     private final UpdateStudentUseCase updateStudentUseCase;
+    private final SensitiveFieldVisibility sensitiveFieldVisibility;
 
     public StudentController(ListStudentsUseCase listStudentsUseCase, GetStudentRecordUseCase getStudentRecordUseCase,
                               WithdrawStudentUseCase withdrawStudentUseCase, ResetStudentPasswordUseCase resetStudentPasswordUseCase,
-                              ReactivateStudentUseCase reactivateStudentUseCase, UpdateStudentUseCase updateStudentUseCase) {
+                              ReactivateStudentUseCase reactivateStudentUseCase, UpdateStudentUseCase updateStudentUseCase,
+                              SensitiveFieldVisibility sensitiveFieldVisibility) {
         this.listStudentsUseCase = listStudentsUseCase;
         this.getStudentRecordUseCase = getStudentRecordUseCase;
         this.withdrawStudentUseCase = withdrawStudentUseCase;
         this.resetStudentPasswordUseCase = resetStudentPasswordUseCase;
         this.reactivateStudentUseCase = reactivateStudentUseCase;
         this.updateStudentUseCase = updateStudentUseCase;
+        this.sensitiveFieldVisibility = sensitiveFieldVisibility;
     }
 
     @GetMapping
@@ -61,19 +64,19 @@ public class StudentController {
             @RequestParam(required = false) String search,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "25") int size) {
-        return listStudentsUseCase.list(new ListStudentsCommand(status, onboardingStatus == null ? null : onboardingStatus.name(), search, page, size, seesWithdrawalReason()));
+        return listStudentsUseCase.list(new ListStudentsCommand(status, onboardingStatus == null ? null : onboardingStatus.name(), search, page, size, sensitiveFieldVisibility.currentActorSeesStudentWithdrawalReason()));
     }
 
     @GetMapping("/{id}")
     @RequiresPermission(code = "identity.read_students", legacyRoles = "ROLE_PRECEPTOR,ROLE_ADMINISTRATIVO,ROLE_DIRECTOR")
     public StudentRecordResponse getRecord(@PathVariable Long id) {
-        return StudentRecordResponse.from(getStudentRecordUseCase.getRecord(id), seesWithdrawalReason());
+        return StudentRecordResponse.from(getStudentRecordUseCase.getRecord(id), sensitiveFieldVisibility.currentActorSeesStudentWithdrawalReason());
     }
 
     @PutMapping("/{id}")
     @RequiresPermission(code = "identity.withdraw_student", legacyRoles = "ROLE_ADMINISTRATIVO,ROLE_DIRECTOR")
     public StudentRecordResponse update(@PathVariable Long id, @Valid @RequestBody UpdateStudentRequest request) {
-        return updateStudentUseCase.update(new UpdateStudentCommand(id, request, seesWithdrawalReason()));
+        return updateStudentUseCase.update(new UpdateStudentCommand(id, request, sensitiveFieldVisibility.currentActorSeesStudentWithdrawalReason()));
     }
 
     @PostMapping("/{id}/withdraw")
@@ -97,11 +100,4 @@ public class StudentController {
         resetStudentPasswordUseCase.resetPassword(id);
     }
 
-    private boolean seesWithdrawalReason() {
-        var authorities = SecurityContextHolder.getContext().getAuthentication().getAuthorities();
-        boolean isDirector = authorities.stream().anyMatch(authority -> "ROLE_DIRECTOR".equals(authority.getAuthority()));
-        boolean isAdministrative = authorities.stream().anyMatch(authority -> "ROLE_ADMINISTRATIVO".equals(authority.getAuthority()));
-        boolean isDeputyDirector = authorities.stream().anyMatch(authority -> "ROLE_SUBDIRECTOR".equals(authority.getAuthority()));
-        return isDirector || (isAdministrative && !isDeputyDirector);
-    }
 }

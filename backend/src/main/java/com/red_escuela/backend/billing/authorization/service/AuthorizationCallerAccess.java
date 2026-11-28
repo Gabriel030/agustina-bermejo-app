@@ -7,6 +7,7 @@ import com.red_escuela.backend.billing.authorization.domain.AuthorizationRequest
 import com.red_escuela.backend.billing.authorization.domain.OwnAuthorizationRequestDecisionException;
 import com.red_escuela.backend.billing.operation.AuthorizationRole;
 import com.red_escuela.backend.identity.entity.Person;
+import com.red_escuela.backend.shared.permission.PermissionGate;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -17,15 +18,22 @@ import java.util.stream.Collectors;
 
 @Component
 public class AuthorizationCallerAccess {
-    private static final String ADMINISTRATIVE_ROLE = "ADMINISTRATIVO";
+    private static final String READ_PERMISSION = "billing.read_authorization_requests";
+    private static final String READ_LEGACY_ROLES = "ROLE_ADMINISTRATIVO,ROLE_DIRECTOR";
+
+    private final PermissionGate permissionGate;
+
+    public AuthorizationCallerAccess(PermissionGate permissionGate) {
+        this.permissionGate = permissionGate;
+    }
 
     public InboxScope scopeOfCurrentCaller() {
-        Set<String> roles = currentRoleNames();
-        if (AuthorizationRole.DIRECTOR.isSatisfiedByAnyOf(roles)) {
+        if (AuthorizationRole.DIRECTOR.isSatisfiedByAnyOf(currentRoleNames())) {
             return InboxScope.everyRequest();
         }
-        if (roles.contains(ADMINISTRATIVE_ROLE)) {
-            return InboxScope.requestsOf(Long.valueOf(SecurityContextHolder.getContext().getAuthentication().getName()));
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        if (permissionGate.allows(authentication, READ_PERMISSION, READ_LEGACY_ROLES)) {
+            return InboxScope.requestsOf(Long.valueOf(authentication.getName()));
         }
         throw new AuthorizationInboxAccessDeniedException();
     }
