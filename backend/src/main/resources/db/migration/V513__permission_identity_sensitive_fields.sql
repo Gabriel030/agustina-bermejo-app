@@ -5,6 +5,8 @@ insert into permission (code, module, description, fixed_to_director, sensitive)
 insert into role_permission (role, permission_id)
 select grants.role, permission.id
 from (values
-    ('ADMINISTRATIVO', 'identity.read_student_withdrawal_reason')
+    ('ADMINISTRATIVO', 'identity.read_student_withdrawal_reason'),
+    ('DIRECTOR', 'identity.read_student_withdrawal_reason'),
+    ('DIRECTOR', 'identity.read_staff_failed_login_attempts')
 ) as grants (role, code)
 join permission on permission.code = grants.code;

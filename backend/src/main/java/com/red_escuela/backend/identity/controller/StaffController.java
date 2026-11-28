@@ -44,6 +44,7 @@ public class StaffController {
     private final ReactivateStaffUseCase reactivateStaffUseCase;
     private final ResetStaffPasswordUseCase resetStaffPasswordUseCase;
     private final StaffRoleAssignmentPolicy staffRoleAssignmentPolicy;
+    private final SensitiveFieldVisibility sensitiveFieldVisibility;
 
     public StaffController(CreateStaffUseCase createStaffUseCase,
                            UpdateStaffUseCase updateStaffUseCase,
@@ -52,7 +53,8 @@ public class StaffController {
                            WithdrawStaffUseCase withdrawStaffUseCase,
                            ReactivateStaffUseCase reactivateStaffUseCase,
                            ResetStaffPasswordUseCase resetStaffPasswordUseCase,
-                           StaffRoleAssignmentPolicy staffRoleAssignmentPolicy) {
+                           StaffRoleAssignmentPolicy staffRoleAssignmentPolicy,
+                           SensitiveFieldVisibility sensitiveFieldVisibility) {
         this.createStaffUseCase = createStaffUseCase;
         this.updateStaffUseCase = updateStaffUseCase;
         this.listStaffUseCase = listStaffUseCase;
@@ -61,6 +63,7 @@ public class StaffController {
         this.reactivateStaffUseCase = reactivateStaffUseCase;
         this.resetStaffPasswordUseCase = resetStaffPasswordUseCase;
         this.staffRoleAssignmentPolicy = staffRoleAssignmentPolicy;
+        this.sensitiveFieldVisibility = sensitiveFieldVisibility;
     }
 
     @PostMapping
@@ -94,11 +97,7 @@ public class StaffController {
     @RequiresPermission(code = "identity.read_staff", legacyRoles = "ROLE_ADMINISTRATIVO,ROLE_DIRECTOR")
     public StaffRecordResponse getRecord(@PathVariable Long id) {
         var person = getStaffRecordUseCase.getRecord(id);
-        return StaffRecordResponse.from(person, staffRoleAssignmentPolicy.resolveStaffRole(person), seesFailedLoginAttempts());
-    }
-
-    private boolean seesFailedLoginAttempts() {
-        return sensitiveFieldVisibility.currentActorSeesStaffFailedLoginAttempts();
+        return StaffRecordResponse.from(person, staffRoleAssignmentPolicy.resolveStaffRole(person), sensitiveFieldVisibility.currentActorSeesStaffFailedLoginAttempts());
     }
 
     @PostMapping("/{id}/withdraw")
@@ -121,7 +120,4 @@ public class StaffController {
     public void resetPassword(@PathVariable Long id) {
         resetStaffPasswordUseCase.resetPassword(id);
     }
-
-    @org.springframework.beans.factory.annotation.Autowired
-    private SensitiveFieldVisibility sensitiveFieldVisibility;
 }

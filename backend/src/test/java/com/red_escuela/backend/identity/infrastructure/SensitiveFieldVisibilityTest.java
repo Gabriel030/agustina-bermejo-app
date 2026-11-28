@@ -148,6 +148,15 @@ class SensitiveFieldVisibilityTest {
     }
 
     @Test
+    void givenEnforceMode_whenDirectorIsSeededInTheGridWithoutImplicitCodes_thenDirectorSeesBothFields() {
+        gridIs(PermissionMode.ENFORCE, Map.of("DIRECTOR", ALL_CODES));
+        actAs("DIRECTOR");
+
+        assertThat(visibility.currentActorSeesStudentWithdrawalReason()).isTrue();
+        assertThat(visibility.currentActorSeesStaffFailedLoginAttempts()).isTrue();
+    }
+
+    @Test
     void givenNoAuthentication_whenAsked_thenSeesNeitherField() {
         gridIs(PermissionMode.ENFORCE, Map.of());
 
