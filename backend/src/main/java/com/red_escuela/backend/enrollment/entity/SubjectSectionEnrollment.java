@@ -86,6 +86,13 @@ public class SubjectSectionEnrollment {
     @Column(name = "final_score_date")
     private LocalDate finalScoreDate;
 
+    @Column(name = "promotion_expired_on")
+    private LocalDate promotionExpiredOn;
+
+    public boolean isPromotionExpired() {
+        return promotionExpiredOn != null;
+    }
+
     public boolean hasRegularCoursework() {
         return status == EnrollmentStatus.REGULAR;
     }

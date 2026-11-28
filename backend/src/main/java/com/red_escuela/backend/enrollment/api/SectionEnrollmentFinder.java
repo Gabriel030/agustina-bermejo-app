@@ -92,6 +92,11 @@ public class SectionEnrollmentFinder {
                 .orElseThrow(() -> new SectionEnrollmentNotFoundException(id));
     }
 
+    public List<Long> findPendingPromotionIdsGradedBefore(java.time.LocalDate gradedBefore) {
+        return programEnrollmentRepository.findIdsByStatusAndFinalGradeTypeGradedBefore(
+                EnrollmentStatus.APPROVAL_PENDING, FinalGradeType.PROMOTION, gradedBefore);
+    }
+
     public List<Long> findPromotedSectionIds(Long programEnrollmentId) {
         return programEnrollmentRepository.findByProgramEnrollmentIdAndStatusAndFinalGradeType(
                         programEnrollmentId, EnrollmentStatus.APPROVED, FinalGradeType.PROMOTION).stream()

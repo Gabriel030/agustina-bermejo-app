@@ -1632,4 +1632,131 @@ class GradeItemRecorderTest extends AbstractIntegrationTest {
 
         assertThat(graduationRequestsOf(pending)).isEqualTo(1);
     }
+
+    @Autowired
+    private ExpireApprovalPendingPromotionsJob expireApprovalPendingPromotionsJob;
+
+    private static final LocalDate JOB_DAY = LocalDate.of(2031, 6, 15);
+
+    private void gradedOn(PendingPromotion pending, LocalDate gradedOn) {
+        pending.enrollment().setFinalScoreDate(gradedOn);
+        entityManager.flush();
+    }
+
+    private void configureApprovalPendingValidityYears(int years) {
+        entityManager.createQuery("select i from Institution i", Institution.class).getResultList()
+                .forEach(institution -> institution.setApprovalPendingValidityYears(years));
+        entityManager.flush();
+    }
+
+    private long systemRevertsOf(PendingPromotion pending) {
+        entityManager.flush();
+        return entityManager.createQuery(
+                        "select count(a) from GradeItemAudit a where a.enrollmentId = :id and a.kind = :kind", Long.class)
+                .setParameter("id", pending.enrollment().getId())
+                .setParameter("kind", GradeItemAuditKind.SYSTEM_REVERT)
+                .getSingleResult();
+    }
+
+    @Test
+    void givenDefaultValidity_whenGradedExactlyFiveYearsAgo_thenPendingPromotionDoesNotExpire() {
+        PendingPromotion pending = promotedWithUnmetPrerequisite("71000301");
+        gradedOn(pending, JOB_DAY.minusYears(5));
+
+        int expired = expireApprovalPendingPromotionsJob.expireDuePromotionsOn(JOB_DAY);
+        entityManager.flush();
+        entityManager.refresh(pending.enrollment());
+
+        assertThat(expired).isZero();
+        assertThat(pending.enrollment().getStatus()).isEqualTo(EnrollmentStatus.APPROVAL_PENDING);
+    }
+
+    @Test
+    void givenDefaultValidity_whenGradedOneDayMoreThanFiveYearsAgo_thenPendingPromotionExpiresToRegularLosingThePromotion() {
+        PendingPromotion pending = promotedWithUnmetPrerequisite("71000311");
+        gradedOn(pending, JOB_DAY.minusYears(5).minusDays(1));
+
+        int expired = expireApprovalPendingPromotionsJob.expireDuePromotionsOn(JOB_DAY);
+        entityManager.flush();
+        entityManager.refresh(pending.enrollment());
+
+        assertThat(expired).isEqualTo(1);
+        assertThat(pending.enrollment().getStatus()).isEqualTo(EnrollmentStatus.REGULAR);
+        assertThat(pending.enrollment().getFinalScore()).isNull();
+        assertThat(pending.enrollment().getFinalGradeType()).isNull();
+        assertThat(pending.enrollment().getFinalScoreDate()).isNull();
+        assertThat(pending.enrollment().getPromotionExpiredOn()).isEqualTo(JOB_DAY);
+        assertThat(systemRevertsOf(pending)).isEqualTo(1);
+    }
+
+    @Test
+    void givenConfiguredValidityOfTwoYears_whenGradedThreeYearsAgo_thenPendingPromotionExpires() {
+        PendingPromotion pending = promotedWithUnmetPrerequisite("71000321");
+        configureApprovalPendingValidityYears(2);
+        gradedOn(pending, JOB_DAY.minusYears(3));
+
+        int expired = expireApprovalPendingPromotionsJob.expireDuePromotionsOn(JOB_DAY);
+        entityManager.flush();
+        entityManager.refresh(pending.enrollment());
+
+        assertThat(expired).isEqualTo(1);
+        assertThat(pending.enrollment().getStatus()).isEqualTo(EnrollmentStatus.REGULAR);
+    }
+
+    @Test
+    void givenConfiguredValidityOfEightYears_whenGradedSixYearsAgo_thenPendingPromotionDoesNotExpire() {
+        PendingPromotion pending = promotedWithUnmetPrerequisite("71000331");
+        configureApprovalPendingValidityYears(8);
+        gradedOn(pending, JOB_DAY.minusYears(6));
+
+        int expired = expireApprovalPendingPromotionsJob.expireDuePromotionsOn(JOB_DAY);
+        entityManager.flush();
+        entityManager.refresh(pending.enrollment());
+
+        assertThat(expired).isZero();
+        assertThat(pending.enrollment().getStatus()).isEqualTo(EnrollmentStatus.APPROVAL_PENDING);
+    }
+
+    @Test
+    void givenAnExpiredPendingPromotion_whenTheJobRunsTwice_thenTheSecondRunChangesNothing() {
+        PendingPromotion pending = promotedWithUnmetPrerequisite("71000341");
+        gradedOn(pending, JOB_DAY.minusYears(6));
+
+        int firstRun = expireApprovalPendingPromotionsJob.expireDuePromotionsOn(JOB_DAY);
+        int secondRun = expireApprovalPendingPromotionsJob.expireDuePromotionsOn(JOB_DAY.plusDays(1));
+        entityManager.flush();
+        entityManager.refresh(pending.enrollment());
+
+        assertThat(firstRun).isEqualTo(1);
+        assertThat(secondRun).isZero();
+        assertThat(pending.enrollment().getPromotionExpiredOn()).isEqualTo(JOB_DAY);
+        assertThat(systemRevertsOf(pending)).isEqualTo(1);
+    }
+
+    @Test
+    void givenAPendingPromotionApprovedBeforeItsExpiry_whenTheJobRuns_thenTheApprovedSubjectIsUntouched() {
+        PendingPromotion pending = promotedWithUnmetPrerequisite("71000351");
+        changePrerequisiteStatus(pending, EnrollmentStatus.APPROVED, true);
+        gradedOn(pending, JOB_DAY.minusYears(6));
+
+        int expired = expireApprovalPendingPromotionsJob.expireDuePromotionsOn(JOB_DAY);
+        entityManager.flush();
+        entityManager.refresh(pending.enrollment());
+
+        assertThat(expired).isZero();
+        assertThat(pending.enrollment().getStatus()).isEqualTo(EnrollmentStatus.APPROVED);
+        assertThat(pending.enrollment().getFinalGradeType()).isEqualTo(FinalGradeType.PROMOTION);
+    }
+
+    @Test
+    void givenAnExpiredPromotion_whenThePrerequisiteIsApprovedLater_thenTheSubjectStaysRegularAndMustTakeTheFinal() {
+        PendingPromotion pending = promotedWithUnmetPrerequisite("71000361");
+        gradedOn(pending, JOB_DAY.minusYears(6));
+        expireApprovalPendingPromotionsJob.expireDuePromotionsOn(JOB_DAY);
+
+        changePrerequisiteStatus(pending, EnrollmentStatus.APPROVED, true);
+
+        assertThat(pending.enrollment().getStatus()).isEqualTo(EnrollmentStatus.REGULAR);
+        assertThat(pending.enrollment().getFinalScore()).isNull();
+    }
 }

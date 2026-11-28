@@ -29,6 +29,16 @@ public interface SubjectSectionEnrollmentRepository extends JpaRepository<Subjec
 
     List<SubjectSectionEnrollment> findByProgramEnrollmentId(Long programEnrollmentId);
 
+    @Query("""
+            select e.id from SubjectSectionEnrollment e
+            where e.status = :status and e.finalGradeType = :finalGradeType
+            and e.finalScoreDate is not null and e.finalScoreDate < :gradedBefore
+            order by e.id
+            """)
+    List<Long> findIdsByStatusAndFinalGradeTypeGradedBefore(
+            @Param("status") EnrollmentStatus status, @Param("finalGradeType") FinalGradeType finalGradeType,
+            @Param("gradedBefore") java.time.LocalDate gradedBefore);
+
     List<SubjectSectionEnrollment> findByProgramEnrollmentIdAndStatusIn(Long programEnrollmentId, List<EnrollmentStatus> statuses);
 
     List<SubjectSectionEnrollment> findByStudentId(Long studentId);

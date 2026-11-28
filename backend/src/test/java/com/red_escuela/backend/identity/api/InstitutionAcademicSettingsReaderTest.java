@@ -21,7 +21,7 @@ class InstitutionAcademicSettingsReaderTest {
 
         assertThat(reader.read()).isEqualTo(InstitutionAcademicSettings.DEFAULTS);
         assertThat(InstitutionAcademicSettings.DEFAULTS)
-                .isEqualTo(new InstitutionAcademicSettings(5, 15, false));
+                .isEqualTo(new InstitutionAcademicSettings(5, 15, false, 5));
     }
 
     @Test
@@ -32,7 +32,7 @@ class InstitutionAcademicSettingsReaderTest {
         institution.setAnnouncementEmailEnabled(true);
         when(repository.findAll()).thenReturn(List.of(institution));
 
-        assertThat(reader.read()).isEqualTo(new InstitutionAcademicSettings(3, 30, true));
+        assertThat(reader.read()).isEqualTo(new InstitutionAcademicSettings(3, 30, true, 5));
     }
 
     @Test
@@ -40,7 +40,8 @@ class InstitutionAcademicSettingsReaderTest {
         Institution institution = new Institution();
 
         assertThat(new InstitutionAcademicSettings(
-                institution.getJustificationDeadlineBusinessDays(), institution.getEvaluationConfigDueDays(), institution.isAnnouncementEmailEnabled()))
+                institution.getJustificationDeadlineBusinessDays(), institution.getEvaluationConfigDueDays(), institution.isAnnouncementEmailEnabled(),
+                institution.getApprovalPendingValidityYears()))
                 .isEqualTo(InstitutionAcademicSettings.DEFAULTS);
     }
 }
