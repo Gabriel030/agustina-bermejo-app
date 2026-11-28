@@ -7,6 +7,7 @@ import org.apache.pdfbox.text.PDFTextStripper;
 import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
+import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -37,20 +38,21 @@ class ClosureActaPdfWriterTest {
 
     @Test
     void aConditionalPromotionShowsPromotedAndTheMissingSubjects() throws IOException {
-        var sheet = ClosureSheetFixtures.sheetWithApprovalPending(java.util.List.of("Didáctica General", "Psicología Educacional"));
+        var sheet = ClosureSheetFixtures.sheetWithApprovalPending(List.of("Didáctica General", "Psicología Educacional"));
 
         String text = textOf(writer.write(sheet));
 
-        assertThat(text).contains("Promocionada, falta: Didáctica General, Psicología Educacional");
+        assertThat(text).contains("Promocionada, falta: Didáctica General, Psicología Educacional",
+                "Total que van a final: 0", "Promocionadas, falta correlativa: 1");
     }
 
     @Test
-    void aConditionalPromotionWithoutMissingSubjectsKeepsGoingToFinal() throws IOException {
-        var sheet = ClosureSheetFixtures.sheetWithApprovalPending(java.util.List.of());
+    void aReprintedActaWhoseMissingSubjectWasApprovedLaterStillSaysPromotedAndNeverGoesToFinal() throws IOException {
+        var sheet = ClosureSheetFixtures.sheetWithApprovalPending(List.of());
 
         String text = textOf(writer.write(sheet));
 
-        assertThat(text).contains("Va a final").doesNotContain("Promocionada");
+        assertThat(text).contains("Promocionada").doesNotContain("Promocionada, falta", "Va a final");
     }
 
     @Test

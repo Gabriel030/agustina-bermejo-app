@@ -176,7 +176,7 @@ public class ClosureActaPdfWriter {
     private String conditionOf(ClosureSheetStudentResponse student) {
         return switch (student.suggestedResult()) {
             case PROMOTES -> "Promociona";
-            case PROMOTION_CONDITIONAL -> student.pendingRequirements().isEmpty() ? "Va a final" : "Promocionada";
+            case PROMOTION_CONDITIONAL -> "Promocionada";
             case GOES_TO_FINAL -> "Va a final";
             default -> student.suggestedResult().displayName();
         };
@@ -224,7 +224,8 @@ public class ClosureActaPdfWriter {
     private void drawFooter(PDPageContentStream content, PDFont font, PDRectangle size, ClosureSheetResponse sheet, float y)
             throws IOException {
         text(content, font, 10f, MARGIN, y, "Total de promociones: " + sheet.summary().promote()
-                + " · Total que van a final: " + sheet.summary().goToFinal());
+                + " · Total que van a final: " + sheet.summary().goToFinal()
+                + " · Promocionadas, falta correlativa: " + sheet.summary().conditional());
         float lineY = y - 50f;
         float half = (size.getWidth() - 2 * MARGIN) / 2;
         content.moveTo(MARGIN + 20f, lineY);

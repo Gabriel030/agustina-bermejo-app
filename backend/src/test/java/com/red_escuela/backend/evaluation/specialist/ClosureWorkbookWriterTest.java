@@ -46,6 +46,15 @@ class ClosureWorkbookWriterTest {
     }
 
     @Test
+    void aClosedActaWhoseMissingSubjectWasApprovedLaterStillSaysPromotedAndCountsItApart() throws IOException {
+        var sheet = ClosureSheetFixtures.sheetWithApprovalPending(List.of());
+
+        List<String> cells = cellsOf(writer.write(sheet, ClosureViewerProfile.STAFF));
+
+        assertThat(cells).contains("Promocionada", "Promocionadas, falta correlativa").doesNotContain("Promoción condicionada");
+    }
+
+    @Test
     void aDraftCarriesTheDraftLegendAndAClosedActaCarriesItsNumberInstead() throws IOException {
         List<String> draft = cellsOf(writer.write(ClosureSheetFixtures.sheetOf(ClosureStatus.TEACHER_CONFIRMED, true), ClosureViewerProfile.STAFF));
         List<String> closed = cellsOf(writer.write(ClosureSheetFixtures.sheetOf(ClosureStatus.CLOSED, true), ClosureViewerProfile.STAFF));

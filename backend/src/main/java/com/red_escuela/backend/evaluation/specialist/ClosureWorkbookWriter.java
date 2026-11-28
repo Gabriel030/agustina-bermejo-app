@@ -6,6 +6,7 @@ import com.red_escuela.backend.evaluation.api.ApprovalPendingLabel;
 import com.red_escuela.backend.evaluation.domain.ClosureSuggestedResult;
 import com.red_escuela.backend.evaluation.domain.ClosureViewerProfile;
 import com.red_escuela.backend.evaluation.dto.ClosureSheetColumnResponse;
+import com.red_escuela.backend.evaluation.entity.ClosureStatus;
 import com.red_escuela.backend.evaluation.dto.ClosureSheetGradeResponse;
 import com.red_escuela.backend.evaluation.dto.ClosureSheetResponse;
 import com.red_escuela.backend.evaluation.dto.ClosureSheetStudentResponse;
@@ -42,7 +43,8 @@ public class ClosureWorkbookWriter {
             int number = 1;
             for (ClosureSheetStudentResponse student : sheet.students()) {
                 boolean withdrawn = student.enrollmentStatus() == EnrollmentStatus.WITHDRAWN;
-                writeRow(worksheet, rowIndex++, rowOf(number++, student, sheet.columns(), staff, withdrawn), withdrawn ? struck : null);
+                writeRow(worksheet, rowIndex++, rowOf(number++, student, sheet.columns(), staff, withdrawn,
+                        sheet.status() == ClosureStatus.CLOSED), withdrawn ? struck : null);
             }
             writeSummary(worksheet, rowIndex + 1, sheet, bold);
             ByteArrayOutputStream out = new ByteArrayOutputStream();
@@ -88,16 +90,20 @@ public class ClosureWorkbookWriter {
         return headers;
     }
 
-    private String conditionOf(ClosureSheetStudentResponse student) {
-        boolean approvalPending = student.suggestedResult() == ClosureSuggestedResult.PROMOTION_CONDITIONAL
-                && !student.pendingRequirements().isEmpty();
-        return approvalPending ? ApprovalPendingLabel.of(student.pendingRequirements()) : student.suggestedResult().displayName();
+    private String conditionOf(ClosureSheetStudentResponse student, boolean closed) {
+        if (student.suggestedResult() != ClosureSuggestedResult.PROMOTION_CONDITIONAL) {
+            return student.suggestedResult().displayName();
+        }
+        if (!student.pendingRequirements().isEmpty()) {
+            return ApprovalPendingLabel.of(student.pendingRequirements());
+        }
+        return closed ? "Promocionada" : student.suggestedResult().displayName();
     }
 
     private List<String> rowOf(int number, ClosureSheetStudentResponse student, List<ClosureSheetColumnResponse> columns,
-            boolean staff, boolean withdrawn) {
+            boolean staff, boolean withdrawn, boolean closed) {
         List<String> cells = new ArrayList<>(List.of(String.valueOf(number), student.lastname(), student.name(),
-                valueOrDash(student.dni()), withdrawn ? "Baja" : conditionOf(student)));
+                valueOrDash(student.dni()), withdrawn ? "Baja" : conditionOf(student, closed)));
         for (ClosureSheetColumnResponse column : columns) {
             ClosureSheetGradeResponse grade = gradeOf(student, column);
             cells.add(effectiveScoreOf(grade));
@@ -122,7 +128,8 @@ public class ClosureWorkbookWriter {
 
     private void writeSummary(XSSFSheet worksheet, int rowIndex, ClosureSheetResponse sheet, CellStyle bold) {
         writeRow(worksheet, rowIndex++, List.of("Total de promociones", String.valueOf(sheet.summary().promote())), bold);
-        writeRow(worksheet, rowIndex, List.of("Total que van a final", String.valueOf(sheet.summary().goToFinal())), bold);
+        writeRow(worksheet, rowIndex++, List.of("Total que van a final", String.valueOf(sheet.summary().goToFinal())), bold);
+        writeRow(worksheet, rowIndex, List.of("Promocionadas, falta correlativa", String.valueOf(sheet.summary().conditional())), bold);
     }
 
     private ClosureSheetGradeResponse gradeOf(ClosureSheetStudentResponse student, ClosureSheetColumnResponse column) {

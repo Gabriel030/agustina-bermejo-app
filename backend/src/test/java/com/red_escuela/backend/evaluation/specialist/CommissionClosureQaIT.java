@@ -2,6 +2,13 @@ package com.red_escuela.backend.evaluation.specialist;
 
 import com.red_escuela.backend.testsupport.ApprovedSectionConfigFixture;
 import com.red_escuela.backend.evaluation.api.ClosureNotificationTargetsFinder;
+import com.red_escuela.backend.evaluation.domain.ClosureExportFormat;
+import com.red_escuela.backend.evaluation.domain.ClosureViewerProfile;
+import org.apache.pdfbox.Loader;
+import org.apache.pdfbox.pdmodel.PDDocument;
+import org.apache.pdfbox.text.PDFTextStripper;
+import org.apache.poi.xssf.usermodel.XSSFWorkbook;
+import java.io.ByteArrayInputStream;
 import com.red_escuela.backend.evaluation.api.ClosureReportNumberAllocator;
 import com.red_escuela.backend.evaluation.api.ClosureStudentNotificationTarget;
 import com.jayway.jsonpath.JsonPath;
@@ -159,6 +166,8 @@ class CommissionClosureQaIT extends AbstractIntegrationTest {
     private CommissionClosureAuditRepository auditRepository;
     @Autowired
     private ClosureNotificationTargetsFinder notificationTargetsFinder;
+    @Autowired
+    private ClosureExporter closureExporter;
 
     private int sequence = 84000000;
     private int labelSequence = 0;
@@ -594,6 +603,30 @@ class CommissionClosureQaIT extends AbstractIntegrationTest {
         List<String> labels = notificationTargetsFinder.findClosureTargets(closureId).students().stream()
                 .map(ClosureStudentNotificationTarget::resultLabel).toList();
         assertThat(labels).contains("Promocionada, falta: " + prerequisite.getName(), "Promociona");
+        var targets = notificationTargetsFinder.findClosureTargets(closureId);
+        assertThat((long) targets.promotedPendingRequirements())
+                .isEqualTo(labels.stream().filter(label -> label.startsWith("Promocionada, falta")).count());
+        assertThat((long) targets.goingToFinal()).isEqualTo(labels.stream().filter("Va a final"::equals).count());
+
+        studentTook(commission, 0, prerequisite, EnrollmentStatus.APPROVED);
+        entityManager.flush();
+        entityManager.clear();
+        Long reprintedEnrollment = commission.enrollmentIds().get(0);
+        String reprintedSheet = sheetOf(admin, commission);
+        assertThat(rowField(reprintedSheet, reprintedEnrollment, "suggestedResult")).isEqualTo("PROMOTION_CONDITIONAL");
+        assertThat(rowField(reprintedSheet, reprintedEnrollment, "pendingRequirements")).isEqualTo("[]");
+        byte[] pdf = closureExporter.export(closureId, ClosureExportFormat.PDF, ClosureViewerProfile.STAFF, null).content();
+        try (PDDocument document = Loader.loadPDF(pdf)) {
+            String text = new PDFTextStripper().getText(document);
+            assertThat(text).contains("Sí Sí Sí Promocionada\n");
+            assertThat(text.split("Va a final", -1).length - 1).isEqualTo(targets.goingToFinal());
+        }
+        byte[] workbook = closureExporter.export(closureId, ClosureExportFormat.XLSX, ClosureViewerProfile.STAFF, null).content();
+        try (XSSFWorkbook book = new XSSFWorkbook(new ByteArrayInputStream(workbook))) {
+            List<String> cells = new ArrayList<>();
+            book.getSheetAt(0).forEach(row -> row.forEach(cell -> cells.add(cell.getStringCellValue())));
+            assertThat(cells).contains("Promocionada").doesNotContain("Promoción condicionada");
+        }
     }
 
     private String gridField(String grid, Long enrollmentId, String field) {

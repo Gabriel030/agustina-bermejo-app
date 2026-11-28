@@ -51,7 +51,7 @@ final class ClosureSheetFixtures {
                         pendingRequirements));
         return new ClosureSheetResponse(base.closureId(), base.sectionId(), base.sectionName(), base.subjectName(),
                 base.programName(), base.termLabel(), base.termEndDate(), base.instructors(), base.status(), base.availability(),
-                base.scheme(), base.columns(), students, base.summary(), base.reportNumber(), base.closedAt(),
+                base.scheme(), base.columns(), students, new ClosureSheetSummaryResponse(0, 0, 0, 0, 0, 1), base.reportNumber(), base.closedAt(),
                 base.reportVersion(), base.book(), base.folio());
     }
 

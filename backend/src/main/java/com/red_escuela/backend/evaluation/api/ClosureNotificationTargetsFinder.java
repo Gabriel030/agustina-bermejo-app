@@ -55,6 +55,7 @@ public class ClosureNotificationTargetsFinder {
         Map<Long, List<String>> pendingRequirements = pendingRequirementsOf(kind, closure.getSectionId(), closureStudents);
         int promoted = 0;
         int goingToFinal = 0;
+        int promotedPendingRequirements = 0;
         for (CommissionClosureStudent row : closureStudents) {
             Long personId = personByEnrollment.get(row.getEnrollmentId());
             if (personId == null || row.getFinalCondition() == null) {
@@ -64,10 +65,12 @@ public class ClosureNotificationTargetsFinder {
             students.add(new ClosureStudentNotificationTarget(personId, resultLabelOf(condition,
                     pendingRequirements.getOrDefault(row.getEnrollmentId(), List.of()))));
             promoted += condition == ClosureFinalCondition.PROMOTES ? 1 : 0;
-            goingToFinal += isGoingToFinal(condition) ? 1 : 0;
+            goingToFinal += condition == ClosureFinalCondition.GOES_TO_FINAL ? 1 : 0;
+            promotedPendingRequirements += condition == ClosureFinalCondition.PROMOTION_CONDITIONAL ? 1 : 0;
         }
         return new ClosureNotificationTargets(findSectionLabel(kind, closure.getSectionId()), closure.getReportNumber(),
-                closure.getReportVersion(), findInstructorPersonIds(kind, closure.getSectionId()), students, promoted, goingToFinal);
+                closure.getReportVersion(), findInstructorPersonIds(kind, closure.getSectionId()), students, promoted, goingToFinal,
+                promotedPendingRequirements);
     }
 
     public String findSectionLabel(SectionKind kind, Long sectionId) {
@@ -98,10 +101,6 @@ public class ClosureNotificationTargetsFinder {
                     .forEach(enrollment -> persons.put(enrollment.getId(), enrollment.getStudent().getPerson().getId()));
         }
         return persons;
-    }
-
-    private boolean isGoingToFinal(ClosureFinalCondition condition) {
-        return condition == ClosureFinalCondition.GOES_TO_FINAL || condition == ClosureFinalCondition.PROMOTION_CONDITIONAL;
     }
 
     private Map<Long, List<String>> pendingRequirementsOf(SectionKind kind, Long sectionId,
