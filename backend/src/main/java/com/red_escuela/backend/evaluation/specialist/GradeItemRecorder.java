@@ -297,21 +297,13 @@ public class GradeItemRecorder {
             sectionEnrollmentOutcomeRecorder.recordProgramOutcome(
                     enrollmentId, result.status(), result.finalScore(), result.finalGradeType(), finalCorrection || rebuild);
             if (result.status() == EnrollmentStatus.APPROVED) {
-                requestGraduationUnlessProvisional(enrollment, result);
+                graduationRequestTrigger.requestGraduationIfEligible(programEnrollmentId);
             } else if (losesApproval) {
                 graduationRequestTrigger.flagGraduationRequestOutdated(programEnrollmentId);
             }
             if (wasApproved != (result.status() == EnrollmentStatus.APPROVED)) {
                 publishApprovalStandingChanged(enrollment, result.status() == EnrollmentStatus.APPROVED);
             }
-        }
-    }
-
-    private void requestGraduationUnlessProvisional(SubjectSectionEnrollment enrollment, CourseworkOutcome approved) {
-        boolean provisionalPromotion = approved.isPromotion()
-                && !sectionClosureGuard.isClosed(SectionKind.PROGRAM, enrollment.getSubjectSection().getId());
-        if (!provisionalPromotion) {
-            graduationRequestTrigger.requestGraduationIfEligible(enrollment.getProgramEnrollment().getId());
         }
     }
 

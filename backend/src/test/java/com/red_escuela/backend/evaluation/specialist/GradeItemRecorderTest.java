@@ -62,6 +62,13 @@ import org.springframework.beans.factory.annotation.Autowired;
 import com.red_escuela.backend.evaluation.dto.CorrectGradeItemRequest;
 import com.red_escuela.backend.evaluation.dto.GradeItemAuditResponse;
 import com.red_escuela.backend.evaluation.entity.GradeItemAuditKind;
+import com.red_escuela.backend.academicstructure.domain.SectionKind;
+import com.red_escuela.backend.enrollment.entity.FinalGradeType;
+import com.red_escuela.backend.evaluation.api.GraduationRequestTriggerPort;
+import com.red_escuela.backend.evaluation.entity.ClosureStatus;
+import com.red_escuela.backend.evaluation.entity.CommissionClosure;
+import com.red_escuela.backend.evaluation.events.SubjectApprovalStandingChangedEvent;
+import com.red_escuela.backend.testsupport.TestCurriculumPlans;
 import com.red_escuela.backend.evaluation.events.GradeCorrectedEvent;
 import com.red_escuela.backend.evaluation.events.GradesPublishedEvent;
 import com.red_escuela.backend.evaluation.exception.GradeCorrectionNoChangeException;
@@ -844,7 +851,7 @@ class GradeItemRecorderTest extends AbstractIntegrationTest {
         entityManager.refresh(enrollment);
         assertThat(enrollment.getStatus()).isEqualTo(EnrollmentStatus.APPROVAL_PENDING);
         assertThat(enrollment.getFinalScore().value()).isEqualByComparingTo("8.5");
-        assertThat(enrollment.getFinalGradeType()).isEqualTo(com.red_escuela.backend.enrollment.entity.FinalGradeType.PROMOTION);
+        assertThat(enrollment.getFinalGradeType()).isEqualTo(FinalGradeType.PROMOTION);
     }
 
     @Test
@@ -1533,22 +1540,22 @@ class GradeItemRecorderTest extends AbstractIntegrationTest {
         pending.prerequisiteEnrollment().setStatus(status);
         entityManager.flush();
         dependentSubjectApprovalReviewer.onSubjectApprovalStandingChanged(
-                com.red_escuela.backend.evaluation.events.SubjectApprovalStandingChangedEvent.changedFor(
+                SubjectApprovalStandingChangedEvent.changedFor(
                         pending.enrollment().getProgramEnrollment().getId(),
-                        com.red_escuela.backend.testsupport.TestCurriculumPlans.planOf(pending.program()).getId(),
+                        TestCurriculumPlans.planOf(pending.program()).getId(),
                         pending.prerequisiteEnrollment().subjectId(), approved));
         entityManager.flush();
         entityManager.refresh(pending.enrollment());
     }
 
-    private void persistClosure(PendingPromotion pending, com.red_escuela.backend.evaluation.entity.ClosureStatus status) {
-        entityManager.persist(com.red_escuela.backend.evaluation.entity.CommissionClosure.builder()
-                .sectionKind(com.red_escuela.backend.academicstructure.domain.SectionKind.PROGRAM)
+    private void persistClosure(PendingPromotion pending, ClosureStatus status) {
+        entityManager.persist(CommissionClosure.builder()
+                .sectionKind(SectionKind.PROGRAM)
                 .sectionId(pending.section().getId())
                 .status(status)
                 .reportNumber("1")
                 .closedAt(LocalDateTime.now())
-                .closedAutomatically(status == com.red_escuela.backend.evaluation.entity.ClosureStatus.CLOSED)
+                .closedAutomatically(status == ClosureStatus.CLOSED)
                 .build());
         entityManager.flush();
     }
@@ -1570,7 +1577,7 @@ class GradeItemRecorderTest extends AbstractIntegrationTest {
         changePrerequisiteStatus(pending, EnrollmentStatus.APPROVED, true);
 
         assertThat(pending.enrollment().getStatus()).isEqualTo(EnrollmentStatus.APPROVED);
-        assertThat(pending.enrollment().getFinalGradeType()).isEqualTo(com.red_escuela.backend.enrollment.entity.FinalGradeType.PROMOTION);
+        assertThat(pending.enrollment().getFinalGradeType()).isEqualTo(FinalGradeType.PROMOTION);
         assertThat(pending.enrollment().getFinalScore().value()).isEqualByComparingTo("8.5");
         assertThat(graduationRequestsOf(pending)).isZero();
 
@@ -1583,7 +1590,7 @@ class GradeItemRecorderTest extends AbstractIntegrationTest {
     @Test
     void approvalPendingEnrollmentOfAClosedActaRequestsGraduationWhenItApprovesItself() {
         PendingPromotion pending = promotedWithUnmetPrerequisite("71000211");
-        persistClosure(pending, com.red_escuela.backend.evaluation.entity.ClosureStatus.CLOSED);
+        persistClosure(pending, ClosureStatus.CLOSED);
 
         changePrerequisiteStatus(pending, EnrollmentStatus.APPROVED, true);
 
@@ -1594,7 +1601,7 @@ class GradeItemRecorderTest extends AbstractIntegrationTest {
     @Test
     void correctingTheGradeOfAnApprovalPendingEnrollmentOfAReopenedActaRebuildsItsCondition() {
         PendingPromotion pending = promotedWithUnmetPrerequisite("71000221");
-        persistClosure(pending, com.red_escuela.backend.evaluation.entity.ClosureStatus.REOPENED);
+        persistClosure(pending, ClosureStatus.REOPENED);
         GradeItem secondExam = gradeItemRepository.findByProgramSubjectSectionEnrollmentId(pending.enrollment().getId()).stream()
                 .filter(item -> item.getSequenceNumber() == 2).findFirst().orElseThrow();
 
@@ -1602,7 +1609,27 @@ class GradeItemRecorderTest extends AbstractIntegrationTest {
         entityManager.flush();
         entityManager.refresh(pending.enrollment());
 
-        assertThat(pending.enrollment().getStatus()).isNotEqualTo(EnrollmentStatus.APPROVAL_PENDING);
+        assertThat(pending.enrollment().getStatus()).isEqualTo(EnrollmentStatus.REGULAR);
         assertThat(pending.enrollment().getFinalScore()).isNull();
+    }
+
+    @Autowired
+    private GraduationRequestTriggerPort graduationRequestTrigger;
+
+    @Test
+    void graduationIsNotRequestedWhileAnyPromotedSubjectHasAnOpenActaEvenIfAnotherTriggerFires() {
+        PendingPromotion pending = promotedWithUnmetPrerequisite("71000231");
+        changePrerequisiteStatus(pending, EnrollmentStatus.APPROVED, true);
+        Long programEnrollmentId = pending.enrollment().getProgramEnrollment().getId();
+
+        graduationRequestTrigger.requestGraduationIfEligible(programEnrollmentId);
+
+        assertThat(pending.enrollment().getStatus()).isEqualTo(EnrollmentStatus.APPROVED);
+        assertThat(graduationRequestsOf(pending)).isZero();
+
+        persistClosure(pending, ClosureStatus.CLOSED);
+        graduationRequestTrigger.requestGraduationIfEligible(programEnrollmentId);
+
+        assertThat(graduationRequestsOf(pending)).isEqualTo(1);
     }
 }

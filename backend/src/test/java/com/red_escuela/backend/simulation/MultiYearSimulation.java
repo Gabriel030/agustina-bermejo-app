@@ -376,7 +376,7 @@ public class MultiYearSimulation {
                 """, Long.class, sectionId, (Object) deferringProgramEnrollmentIds());
         for (long enrollmentId : enrollmentIds) {
             api.put(DemoPersona.DIRECTOR, "/program-sections/" + sectionId + "/closure/students/" + enrollmentId + "/exception",
-                    Map.of("reason", "Documentación pendiente de entrega, correlativa a rendir final"));
+                    Map.of("reason", "Correlativa pendiente de final, la materia queda promocionada hasta que se apruebe"));
             report.count("closureExceptions");
         }
     }

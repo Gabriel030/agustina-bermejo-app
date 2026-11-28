@@ -247,14 +247,17 @@ public final class AcademicInvariants {
                     """),
             new AcademicInvariant(GRADUATION_REQUEST_BEFORE_CLOSURE, """
                     select cast(:today as date) as fact_day, pe.student_id as student_id,
-                           'graduation_request ' || gr.id || ' with enrollment ' || sse.id || ' promoted in section ' || sse.program_section_id || ' whose acta is not closed' as detail
+                           'graduation_request ' || gr.id || ' requested ' || gr.requested_at::date || ' before the acta of section ' || sse.program_section_id || ' was closed' as detail
                     from graduation_request gr
                     join program_enrollment pe on pe.id = gr.program_enrollment_id
                     join subject_section_enrollment sse on sse.program_enrollment_id = pe.id
-                    where gr.status <> 'REJECTED' and gr.outdated_at is null
+                    where gr.status <> 'REJECTED'
                       and sse.status = 'APPROVED' and sse.final_grade_type = 'PROMOTION'
                       and not exists (select 1 from commission_closure cc
-                                      where cc.section_kind = 'PROGRAM' and cc.section_id = sse.program_section_id and cc.status = 'CLOSED')
+                                      join commission_closure_audit audit on audit.closure_id = cc.id
+                                      where cc.section_kind = 'PROGRAM' and cc.section_id = sse.program_section_id
+                                        and audit.action in ('CLOSED', 'CLOSED_WITHOUT_TEACHER_CONFIRMATION', 'CLOSED_AUTOMATICALLY')
+                                        and audit.occurred_at::date <= gr.requested_at::date)
                     """),
             new AcademicInvariant(SECTION_WITHOUT_APPROVED_CYCLE, """
                     select ss.created_at::date as fact_day, cast(null as bigint) as student_id,

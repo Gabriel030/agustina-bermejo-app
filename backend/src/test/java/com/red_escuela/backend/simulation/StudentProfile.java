@@ -15,7 +15,8 @@ public enum StudentProfile {
     public static final int RETAKE_SUBJECT_INDEX = 0;
     public static final int FREE_SUBJECT_INDEX = 0;
     public static final int FINAL_SUBJECT_INDEX = 1;
-    public static final int DEFERRED_FINAL_SUBJECT_INDEX = 4;    public static final BigDecimal RECOVERY_SCORE = BigDecimal.valueOf(5);
+    public static final int DEFERRED_FINAL_SUBJECT_INDEX = 4;
+    public static final BigDecimal RECOVERY_SCORE = BigDecimal.valueOf(5);
     public static final BigDecimal FINAL_SCORE = BigDecimal.valueOf(8);
 
     private static final BigDecimal PASSING = BigDecimal.valueOf(9);
