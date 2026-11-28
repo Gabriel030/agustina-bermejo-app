@@ -80,7 +80,7 @@ docker compose --env-file deploy/.env -f docker-compose.prod.yml up -d --no-buil
 docker compose --env-file deploy/.env -f docker-compose.prod.yml ps
 ```
 
-El build y el arranque van separados a propósito (ver «Actualizar a una versión nueva»). El build
+Los servicios llevan `pull_policy: never`: `BACKEND_IMAGE` y `FRONTEND_IMAGE` no pueden apuntar a un registro. El build y el arranque van separados a propósito (ver «Actualizar a una versión nueva»). El build
 (varios minutos) y Flyway crea todas las tablas en la base
 vacía (330 migraciones hasta la V484 en `develop`). Cuando `ps` muestre los tres servicios `healthy`, verificar:
 
@@ -182,7 +182,7 @@ export APP_VERSION=<tag-anterior>
 dc up -d --no-build
 ```
 
-Poner también `APP_VERSION=<tag-anterior>` en `deploy/.env`. Si el tag ya fue podado, hay que
+Poner también `APP_VERSION=<tag-anterior>` en `deploy/.env`. Ojo: un build con `APP_VERSION=local` (el valor por defecto) pisa el tag `local` de la imagen anterior, así que `local` no sirve como versión de rollback; usar siempre un tag de git. Si el tag ya fue podado, hay que
 reconstruirlo (`git checkout <tag-anterior>`, `dc build`, `dc up -d --no-build`), lo que necesita
 conexión a Maven Central y npm.
 
@@ -215,10 +215,19 @@ que limite la escritura a ese subdominio) y se guarda en un archivo de una líne
 
 ```bash
 umask 077
-printf '%s' '<token>' > deploy/ddns/token       # deploy/ddns/token está en .gitignore
+printf '%s' '<token>' > deploy/ddns/token       # deploy/ddns/token* está en .gitignore
+sudo chown 10001:10001 deploy/ddns/token && sudo chmod 400 deploy/ddns/token
 ```
 
-Compose lo monta como secreto de Docker en `/run/secrets/ddns_token`; no pasa por `environment`.
+Compose (sin swarm) monta el archivo como un bind mount en `/run/secrets/ddns_token`, **con el dueño
+y los permisos del host**, y no pasa por `environment`. El contenedor corre como uid/gid `10001`
+(`user:` en el overlay y en el `Dockerfile`), así que el archivo del host debe ser de ese uid o
+legible por su grupo (por ejemplo `chown root:10001` y `chmod 440`). Si no se puede leer, el script
+corta al arrancar con un mensaje que lo dice (no manda un token vacío a deSEC). El token viaja a
+`curl` por stdin (`--config -`), no en los argumentos del proceso.
+
+**El overlay solo funciona combinado con `docker-compose.prod.yml`** y corrido desde la raíz del repo
+(el `build.context` y la ruta del secreto son relativos a ella); por eso el alias `dcd` pasa los dos `-f`.
 Variables nuevas de `deploy/.env` (todas opcionales salvo `DDNS_DOMAIN` si se usa el perfil):
 
 | Variable | Qué es |

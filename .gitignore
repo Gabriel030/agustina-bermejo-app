@@ -24,4 +24,4 @@ __pycache__/
 *.pyc
 .claude/worktrees/
 
-deploy/ddns/token
+deploy/ddns/token*
