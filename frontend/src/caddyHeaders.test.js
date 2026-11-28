@@ -74,6 +74,13 @@ describe('Caddyfile security headers', () => {
     expect(cspDirective('style-src')).toContain("'unsafe-inline'");
   });
 
+  it('reportsTheStrictStylePolicyWithoutUnsafeInlineAlongsideTheEnforcedOne', () => {
+    const reportOnly = headerValue('Content-Security-Policy-Report-Only');
+    expect(reportOnly).not.toContain('unsafe-inline');
+    expect(reportOnly).toContain("style-src 'self' https://accounts.google.com/gsi/style");
+    expect(headerValue('Content-Security-Policy')).toContain("'unsafe-inline'");
+  });
+
   it('keepsConnectSrcWithoutAnyMonitoringProviderHostBecauseTheTunnelIsSameOrigin', () => {
     expect(cspDirective('connect-src')).toEqual(["'self'", 'https://accounts.google.com/gsi/']);
   });
