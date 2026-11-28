@@ -90,4 +90,6 @@ public interface PersonRepository extends JpaRepository<Person, Long>, JpaSpecif
     Optional<Person> findByGoogleSubjectId(String googleSubjectId);
 
     List<Person> findByRolesName(String roleName);
+
+    List<Person> findByRolesNameIn(Collection<String> roleNames);
 }

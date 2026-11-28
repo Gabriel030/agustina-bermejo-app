@@ -7,10 +7,9 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
-import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Map;
-import java.util.Set;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 @Component
 public class PersonRecipientFinder {
@@ -22,15 +21,11 @@ public class PersonRecipientFinder {
 
     @Transactional(readOnly = true)
     public List<Person> findByRoleName(String roleName) {
-        Set<String> inheritors = RoleInheritance.inheritors(roleName);
-        if (inheritors.isEmpty()) {
-            return personRepository.findByRolesName(roleName);
-        }
-        Map<Long, Person> peopleById = new LinkedHashMap<>();
         List<String> effectiveRoleNames = new ArrayList<>(List.of(roleName));
-        effectiveRoleNames.addAll(inheritors);
-        effectiveRoleNames.forEach(name -> personRepository.findByRolesName(name)
-                .forEach(person -> peopleById.putIfAbsent(person.getId(), person)));
-        return List.copyOf(peopleById.values());
+        effectiveRoleNames.addAll(RoleInheritance.inheritors(roleName));
+        List<Person> people = personRepository.findByRolesNameIn(effectiveRoleNames);
+        return List.copyOf(people.stream()
+                .collect(Collectors.toMap(Person::getId, Function.identity(), (first, second) -> first))
+                .values());
     }
 }
