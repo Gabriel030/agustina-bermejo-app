@@ -33,6 +33,12 @@ describe('reduced motion', () => {
     expect(block).toMatch(/transition-duration:\s*0\.01ms\s*!important/);
   });
 
+  it('globalGuardZeroesDelaysSoStaggeredContentIsNotHeldAtOpacityZero', () => {
+    const block = reducedMotionBlock(indexCss);
+    expect(block).toMatch(/animation-delay:\s*0(\.01)?m?s\s*!important/);
+    expect(block).toMatch(/transition-delay:\s*0(\.01)?m?s\s*!important/);
+  });
+
   it('everyStylesheetDeclaringKeyframesIsCoveredByTheGlobalGuard', () => {
     const withKeyframes = Object.entries(stylesheets)
       .filter(([, css]) => css.includes('@keyframes'))
