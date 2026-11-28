@@ -44,7 +44,8 @@ public class SectionEnrollmentOutcomeRecorder {
         if (finalScore != null) {
             enrollment.setFinalScore(finalScore);
             enrollment.setFinalGradeType(finalGradeType);
-            if (status == EnrollmentStatus.APPROVED && enrollment.getFinalScoreDate() == null) {
+            boolean scoreObtained = status == EnrollmentStatus.APPROVED || status == EnrollmentStatus.APPROVAL_PENDING;
+            if (scoreObtained && enrollment.getFinalScoreDate() == null) {
                 enrollment.setFinalScoreDate(ApplicationTime.today());
             }
         } else if (clearFinalWhenAbsent) {

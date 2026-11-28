@@ -2,6 +2,7 @@ package com.red_escuela.backend.enrollment.api;
 
 import com.red_escuela.backend.enrollment.entity.CourseSubjectSectionEnrollment;
 import com.red_escuela.backend.enrollment.entity.EnrollmentStatus;
+import com.red_escuela.backend.enrollment.entity.FinalGradeType;
 import com.red_escuela.backend.enrollment.entity.SubjectSectionEnrollment;
 import com.red_escuela.backend.enrollment.exception.SectionEnrollmentNotFoundException;
 import com.red_escuela.backend.enrollment.repository.CourseSubjectSectionEnrollmentRepository;
@@ -25,6 +26,7 @@ public class SectionEnrollmentFinder {
             EnrollmentStatus.ENROLLED,
             EnrollmentStatus.IN_PROGRESS,
             EnrollmentStatus.REGULAR,
+            EnrollmentStatus.APPROVAL_PENDING,
             EnrollmentStatus.APPROVED,
             EnrollmentStatus.FAILED);
 
@@ -88,6 +90,13 @@ public class SectionEnrollmentFinder {
     public SubjectSectionEnrollment findProgramEnrollment(Long id) {
         return programEnrollmentRepository.findById(id)
                 .orElseThrow(() -> new SectionEnrollmentNotFoundException(id));
+    }
+
+    public List<Long> findPromotedSectionIds(Long programEnrollmentId) {
+        return programEnrollmentRepository.findByProgramEnrollmentIdAndStatusAndFinalGradeType(
+                        programEnrollmentId, EnrollmentStatus.APPROVED, FinalGradeType.PROMOTION).stream()
+                .map(SubjectSectionEnrollment::subjectSectionId)
+                .toList();
     }
 
     public java.util.List<SubjectSectionEnrollment> findProgramEnrollmentsOfSubject(

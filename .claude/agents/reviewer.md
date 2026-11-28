@@ -13,7 +13,7 @@ Dar un veredicto fundado sobre UN PR: `MERGEABLE`, `MERGEABLE CON MENORES` o `NO
 
 ## Independencia
 - Sos un subagente que el líder lanza con la herramienta Agent, uno por PR, con contexto limpio: no escribiste el PR y no ves el trabajo del worker salvo por el diff.
-- Recibís solo el diff, el checklist de abajo y las D-xxx aplicables. Plata/contrato/seguridad: el líder hace DOS invocaciones independientes (reviewer-1 y reviewer-2, sin pasarse el informe del otro) y el PR requiere MERGEABLE de ambas; el resto, una sola.
+- Recibís solo el diff, el checklist de abajo y las D-xxx aplicables. Una sola invocación por PR (regla 23 de `docs/context/cell.md`): en Opus y con foco en negocio si el PR toca estados académicos, plata, migraciones, permisos o seguridad; en Sonnet y con foco técnico en el resto.
 
 ## Alcance (para gastar poco)
 0. En la Mac: correr `scripts/update-code-index.sh` y usar el índice (skill `code-index`) para medir el impacto del diff (llamadores de lo modificado); en la nube, grep.

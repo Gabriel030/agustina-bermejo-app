@@ -9,7 +9,9 @@ import com.red_escuela.backend.evaluation.events.SubjectApprovalRevertedEvent;
 import com.red_escuela.backend.evaluation.events.SubjectApprovalStandingChangedEvent;
 import com.red_escuela.backend.identity.entity.Person;
 import org.springframework.context.ApplicationEventPublisher;
-import com.red_escuela.backend.evaluation.domain.PrerequisiteGatedOutcome;
+import com.red_escuela.backend.evaluation.domain.ApprovalRequirementContext;
+import com.red_escuela.backend.evaluation.domain.RequirementGatedOutcome;
+import com.red_escuela.backend.evaluation.domain.UnmetApprovalRequirements;
 import com.red_escuela.backend.evaluation.policy.CourseworkOutcomeCalculator;
 import com.red_escuela.backend.evaluation.dto.CreateGradeItemRequest;
 import com.red_escuela.backend.enrollment.api.ProgramPrerequisiteEvaluator;
@@ -49,6 +51,7 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.function.BooleanSupplier;
+import java.util.function.Supplier;
 import com.red_escuela.backend.evaluation.api.GraduationRequestTriggerPort;
 
 @Service
@@ -79,6 +82,7 @@ public class GradeItemRecorder {
     private final SectionClosureGuard sectionClosureGuard;
     private final ApprovedCourseworkCountFinder courseworkCountFinder;
     private final GradeItemSlotValidator slotValidator;
+    private final ApprovalRequirementsEvaluator approvalRequirementsEvaluator;
 
     public GradeItemRecorder(
             GradeItemRepository gradeItemRepository,
@@ -102,7 +106,9 @@ public class GradeItemRecorder {
             ProgramPrerequisiteEvaluator programPrerequisiteEvaluator,
             SectionClosureGuard sectionClosureGuard,
             ApprovedCourseworkCountFinder courseworkCountFinder,
-            GradeItemSlotValidator slotValidator, SectionEvaluationSchemeLoader schemeLoader) {
+            GradeItemSlotValidator slotValidator, SectionEvaluationSchemeLoader schemeLoader,
+            ApprovalRequirementsEvaluator approvalRequirementsEvaluator) {
+        this.approvalRequirementsEvaluator = approvalRequirementsEvaluator;
         this.schemeLoader = schemeLoader;
         this.gradeItemRepository = gradeItemRepository;
         this.sectionEnrollmentFinder = sectionEnrollmentFinder;
@@ -261,21 +267,21 @@ public class GradeItemRecorder {
         var current = rebuild ? EnrollmentStatus.ENROLLED : enrollment.statusAssumingRegularWhen(finalCorrection);
         BooleanSupplier prerequisitesMet = () -> programPrerequisiteEvaluator.areAllApprovedOrWaivedOrSubjectOutsidePlan(
                 enrollment.getProgramEnrollment().getId(), enrollment.subjectId());
+        Supplier<UnmetApprovalRequirements> unmetApprovalRequirements = () -> approvalRequirementsEvaluator.evaluate(
+                new ApprovalRequirementContext(prerequisitesMet));
         Long programEnrollmentId = enrollment.getProgramEnrollment().getId();
         int courseworkCount = courseworkCountFinder.findExpectedCount(SectionKind.PROGRAM, enrollment.getSubjectSection().getId());
         boolean wasApproved = enrollment.getStatus() == EnrollmentStatus.APPROVED;
-        if (rebuildFromItems && isApprovedByFinalExam(enrollment)) {
-            PrerequisiteGatedOutcome gated = outcomeCalculator.promotionPolicy().restrictApprovalWhenPrerequisitesUnmet(
-                    outcomeCalculator.calculate(scheme, courseworkCount, items, EnrollmentStatus.REGULAR, maxFinalExamAttempts),
-                    prerequisitesMet);
-            if (gated.forcedFinalCondition().isPresent()) {
-                revertApprovalLosingPrerequisites(enrollment);
-            }
+        if (rebuildFromItems && isFinalExamBased(enrollment)) {
+            reevaluateFinalExamApproval(enrollment, scheme, courseworkCount, items, maxFinalExamAttempts, unmetApprovalRequirements);
             return;
         }
-        Optional<CourseworkOutcome> calculated = outcomeCalculator.promotionPolicy().restrictApprovalWhenPrerequisitesUnmet(
-                outcomeCalculator.calculate(scheme, courseworkCount, items, current, maxFinalExamAttempts), prerequisitesMet)
-                .outcome();
+        Optional<CourseworkOutcome> calculatedOutcome =
+                outcomeCalculator.calculate(scheme, courseworkCount, items, current, maxFinalExamAttempts);
+        RequirementGatedOutcome gated =
+                outcomeCalculator.promotionPolicy().holdApprovalUntilRequirementsMet(calculatedOutcome, unmetApprovalRequirements);
+        Optional<CourseworkOutcome> calculated =
+                outcomeCalculator.promotionPolicy().keepPromotionAwaitingRequirements(calculatedOutcome, gated);
         CourseworkOutcome result = outcomeCalculator.regularityPolicy().holdWhileFree(
                 calculated,
                 current, () -> absenceFreeStatusChecker.isProgramEnrollmentFreeByAbsences(enrollmentId)).orElse(null);
@@ -301,13 +307,35 @@ public class GradeItemRecorder {
         }
     }
 
+    private void reevaluateFinalExamApproval(
+            SubjectSectionEnrollment enrollment, EvaluationScheme scheme, int courseworkCount, List<GradeItem> items,
+            Integer maxFinalExamAttempts, Supplier<UnmetApprovalRequirements> unmetApprovalRequirements) {
+        RequirementGatedOutcome gated = outcomeCalculator.promotionPolicy().holdApprovalUntilRequirementsMet(
+                outcomeCalculator.calculate(scheme, courseworkCount, items, EnrollmentStatus.REGULAR, maxFinalExamAttempts),
+                unmetApprovalRequirements);
+        boolean pending = enrollment.getStatus() == EnrollmentStatus.APPROVAL_PENDING;
+        if (gated.forcedFinalCondition().isPresent()) {
+            if (!pending) {
+                holdFinalExamApprovalLosingRequirements(enrollment);
+            }
+            return;
+        }
+        boolean approvedAgain = gated.outcome().filter(outcome -> outcome.status() == EnrollmentStatus.APPROVED).isPresent();
+        if (pending && approvedAgain) {
+            sectionEnrollmentOutcomeRecorder.recordProgramOutcome(
+                    enrollment.getId(), EnrollmentStatus.APPROVED, enrollment.getFinalScore(), FinalGradeType.FINAL_EXAM, true);
+            graduationRequestTrigger.requestGraduationIfEligible(enrollment.getProgramEnrollment().getId());
+            publishApprovalStandingChanged(enrollment, true);
+        }
+    }
+
     private void publishApprovalStandingChanged(SubjectSectionEnrollment enrollment, boolean approved) {
         eventPublisher.publishEvent(SubjectApprovalStandingChangedEvent.changedFor(
                 enrollment.getProgramEnrollment().getId(), enrollment.getProgramEnrollment().getPlan().getId(),
                 enrollment.subjectId(), approved));
     }
 
-    private void revertApprovalLosingPrerequisites(SubjectSectionEnrollment enrollment) {
+    private void holdFinalExamApprovalLosingRequirements(SubjectSectionEnrollment enrollment) {
         Long programEnrollmentId = enrollment.getProgramEnrollment().getId();
         if (graduationRequestTrigger.isGraduationFinalized(programEnrollmentId)) {
             graduationRequestTrigger.flagGraduationRequestOutdated(programEnrollmentId);
@@ -325,7 +353,8 @@ public class GradeItemRecorder {
                 lastFinal.map(GradeItem::getId).orElse(null), lastFinal.map(GradeItem::getSequenceNumber).orElse(null),
                 enrollment.getFinalScore(), "Sistema: correlativa sin aprobar (" + unmet + ")", SectionKind.PROGRAM,
                 enrollment.getSubjectSection().getId(), enrollment.getId());
-        sectionEnrollmentOutcomeRecorder.recordProgramOutcome(enrollment.getId(), EnrollmentStatus.REGULAR, null, null, true);
+        sectionEnrollmentOutcomeRecorder.recordProgramOutcome(
+                enrollment.getId(), EnrollmentStatus.APPROVAL_PENDING, enrollment.getFinalScore(), FinalGradeType.FINAL_EXAM, true);
         graduationRequestTrigger.flagGraduationRequestOutdated(programEnrollmentId);
         publishApprovalStandingChanged(enrollment, false);
         Person student = enrollment.getStudent().getPerson();
@@ -494,8 +523,10 @@ public class GradeItemRecorder {
         finalGradeRevertAuditor.recordRevert(existing, newScore, request.reason(), kind, sectionId, enrollmentId, actorPersonId);
     }
 
-    private static boolean isApprovedByFinalExam(SubjectSectionEnrollment enrollment) {
-        return enrollment.getStatus() == EnrollmentStatus.APPROVED && enrollment.getFinalGradeType() == FinalGradeType.FINAL_EXAM;
+    private static boolean isFinalExamBased(SubjectSectionEnrollment enrollment) {
+        boolean approvedOrPending = enrollment.getStatus() == EnrollmentStatus.APPROVED
+                || enrollment.getStatus() == EnrollmentStatus.APPROVAL_PENDING;
+        return approvedOrPending && enrollment.getFinalGradeType() == FinalGradeType.FINAL_EXAM;
     }
 
     private boolean isFinalCorrection(GradeItem existing, CreateGradeItemRequest request) {
