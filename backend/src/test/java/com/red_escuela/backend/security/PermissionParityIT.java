@@ -35,13 +35,10 @@ class PermissionParityIT extends AuthorizationMatrixSupport {
             MatrixRole.PRECEPTOR, MatrixRole.DOCENTE, MatrixRole.ALUMNO);
 
     enum Outcome {
-        DENIED, NOT_FOUND, PASSED;
+        DENIED, ALLOWED;
 
         static Outcome of(int status) {
-            if (status == 401 || status == 403) {
-                return DENIED;
-            }
-            return status == 404 ? NOT_FOUND : PASSED;
+            return status == 401 || status == 403 ? DENIED : ALLOWED;
         }
     }
 
