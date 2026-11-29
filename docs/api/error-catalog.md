@@ -803,6 +803,7 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `INTERNAL_ERROR` | no | `InvoiceStatusInconsistentWithAmountsException` | billing |
 | `INTERNAL_ERROR` | no | `PaymentSourceIntegrityException` | billing |
 | `INTERNAL_ERROR` | no | `UnsupportedGatewayOperationException` | billing |
+| `INTERNAL_ERROR` | no | `WhatsAppProviderCredentialsRejectedException` | notification |
 | `INTERNAL_ERROR` | no | `WhatsAppProviderRejectedException` | notification |
 | `INTERNAL_ERROR` | no | `WhatsAppProviderUnavailableException` | notification |
 
