@@ -1,10 +1,9 @@
 import { precacheAndRoute, cleanupOutdatedCaches, matchPrecache } from 'workbox-precaching'
 import { NavigationRoute, registerRoute } from 'workbox-routing'
-import { CacheFirst, NetworkFirst } from 'workbox-strategies'
+import { CacheFirst, NetworkOnly } from 'workbox-strategies'
 import { ExpirationPlugin } from 'workbox-expiration'
 import { CacheableResponsePlugin } from 'workbox-cacheable-response'
 import {
-  NAVIGATION_CACHE,
   NAVIGATION_DENYLIST,
   NAVIGATION_NETWORK_TIMEOUT_SECONDS,
   STATIC_ASSET_CACHE,
@@ -13,15 +12,11 @@ import {
 } from './pwa/swMessages'
 
 cleanupOutdatedCaches()
-precacheAndRoute(self.__WB_MANIFEST)
+precacheAndRoute(self.__WB_MANIFEST, { directoryIndex: null })
 
-const navigationHandler = new NetworkFirst({
-  cacheName: NAVIGATION_CACHE,
+const navigationHandler = new NetworkOnly({
   networkTimeoutSeconds: NAVIGATION_NETWORK_TIMEOUT_SECONDS,
-  plugins: [
-    { cacheKeyWillBeUsed: async () => '/index.html' },
-    { handlerDidError: async () => matchPrecache('/index.html') },
-  ],
+  plugins: [{ handlerDidError: async () => matchPrecache('/index.html') }],
 })
 
 registerRoute(new NavigationRoute(navigationHandler, { denylist: NAVIGATION_DENYLIST }))

@@ -8,3 +8,8 @@ export function resolveApiOrigin(apiBaseUrl) {
 export function extractInlineScripts(html) {
   return [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((match) => match[1])
 }
+
+export function replaceCspMetaWithNonceTemplate(html) {
+  const nonceMeta = '\n    <meta name="csp-nonce" content="{{placeholder "http.request.uuid"}}" />'
+  return html.replace(/\s*<meta http-equiv="Content-Security-Policy"[^>]*>/, nonceMeta)
+}

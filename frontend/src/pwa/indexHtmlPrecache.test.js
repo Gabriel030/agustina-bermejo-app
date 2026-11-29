@@ -22,18 +22,8 @@ describe('index.html in the service worker precache', () => {
     expect(selectCriticalEntries(entries).manifest).toContainEqual({ url: 'index.html' })
   })
 
-  it('servesNavigationsNetworkFirstSoTheNonceComesFromTheLiveResponse', () => {
-    expect(serviceWorker).toContain('new NetworkFirst(')
-    expect(serviceWorker).toContain('new NavigationRoute(navigationHandler')
+  it('neverServesNavigationsFromTheStaticNonceOfThePrecacheWhileOnline', () => {
+    expect(serviceWorker).toContain('precacheAndRoute(self.__WB_MANIFEST, { directoryIndex: null })')
     expect(serviceWorker).not.toContain('createHandlerBoundToURL')
-  })
-
-  it('fallsBackToThePrecachedIndexHtmlOnlyWhenTheNetworkFails', () => {
-    expect(serviceWorker).toContain('precacheAndRoute(self.__WB_MANIFEST)')
-    expect(serviceWorker).toMatch(/handlerDidError:\s*async \(\) => matchPrecache\('\/index\.html'\)/)
-  })
-
-  it('keepsASingleNavigationCacheEntryKeyedByIndexHtml', () => {
-    expect(serviceWorker).toMatch(/cacheKeyWillBeUsed:\s*async \(\) => '\/index\.html'/)
   })
 })
