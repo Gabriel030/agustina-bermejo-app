@@ -16,6 +16,6 @@ public class CreateExamBoardService implements CreateExamBoardUseCase {
 
     @Override
     public ExamBoardResponse create(CreateExamBoardRequest request) {
-        return ExamBoardResponse.from(examBoardManager.create(request));
+        return ExamBoardResponse.from(examBoardManager.createWithTribunal(request));
     }
 }

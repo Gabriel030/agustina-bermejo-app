@@ -5374,9 +5374,16 @@
           "termId" : {
             "format" : "int64",
             "type" : "integer"
+          },
+          "tribunalInstructorIds" : {
+            "items" : {
+              "format" : "int64",
+              "type" : "integer"
+            },
+            "type" : "array"
           }
         },
-        "required" : [ "classroom", "courseSubjectId", "examDate", "registrationEnd", "registrationStart", "subjectId", "termId" ],
+        "required" : [ "classroom", "courseSubjectId", "examDate", "registrationEnd", "registrationStart", "subjectId", "termId", "tribunalInstructorIds" ],
         "type" : "object"
       },
       "CreateGradeItemRequest" : {

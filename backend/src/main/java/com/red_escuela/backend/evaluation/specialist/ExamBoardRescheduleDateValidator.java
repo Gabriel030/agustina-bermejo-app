@@ -21,10 +21,14 @@ public class ExamBoardRescheduleDateValidator {
         this.clock = clock;
     }
 
-    public void require(LocalDateTime examDate) {
+    public void requireNotInPast(LocalDateTime examDate) {
         if (examDate.isBefore(LocalDateTime.now(clock))) {
             throw new ExamBoardDateInPastException(examDate);
         }
+    }
+
+    public void require(LocalDateTime examDate) {
+        requireNotInPast(examDate);
         if (WEEKEND.contains(examDate.getDayOfWeek())) {
             throw new ExamBoardDateOnWeekendException(examDate.toLocalDate());
         }
