@@ -150,7 +150,7 @@ class CreateExamBoardHttpIT extends AbstractIntegrationTest {
     }
 
     private int tribunalCount() {
-        return jdbc.queryForObject("select count(*) from exam_board_instructor", Integer.class);
+        return jdbc.queryForObject("select count(*) from exam_board_instructor where exam_board_id in (select id from exam_board where subject_id = ?)", Integer.class, subjectId);
     }
 
     @Test
