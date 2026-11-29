@@ -17,7 +17,7 @@ import com.red_escuela.backend.dataimport.dto.CreateImportBatchRequest;
 import com.red_escuela.backend.dataimport.dto.ImportBatchResponse;
 import com.red_escuela.backend.dataimport.dto.ImportRowErrorResponse;
 import com.red_escuela.backend.dataimport.domain.ImportEntityType;
-import com.red_escuela.backend.dataimport.specialist.ImportUploadContentReader;
+import com.red_escuela.backend.dataimport.exception.ImportFileUnreadableException;
 import com.red_escuela.backend.dataimport.usecase.CommitImportBatchUseCase;
 import com.red_escuela.backend.dataimport.usecase.CreateImportBatchUseCase;
 import com.red_escuela.backend.dataimport.usecase.GetImportBatchUseCase;
@@ -30,7 +30,6 @@ import com.red_escuela.backend.shared.pagination.PageResponse;
 import com.red_escuela.backend.shared.permission.RequiresPermission;
 import jakarta.validation.Valid;
 import java.io.IOException;
-import java.util.List;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -59,7 +58,6 @@ public class DataImportController {
     private final PreviewImportRollbackUseCase previewImportRollbackUseCase;
     private final DownloadImportReportUseCase downloadImportReportUseCase;
     private final DownloadImportTemplateUseCase downloadImportTemplateUseCase;
-    private final ImportUploadContentReader uploadContentReader;
 
     public DataImportController(CreateImportBatchUseCase createImportBatchUseCase,
             UploadImportFileUseCase uploadImportFileUseCase, ValidateImportBatchUseCase validateImportBatchUseCase,
@@ -69,8 +67,7 @@ public class DataImportController {
             RollbackImportBatchUseCase rollbackImportBatchUseCase,
             PreviewImportRollbackUseCase previewImportRollbackUseCase,
             DownloadImportReportUseCase downloadImportReportUseCase,
-            DownloadImportTemplateUseCase downloadImportTemplateUseCase,
-            ImportUploadContentReader uploadContentReader) {
+            DownloadImportTemplateUseCase downloadImportTemplateUseCase) {
         this.createImportBatchUseCase = createImportBatchUseCase;
         this.uploadImportFileUseCase = uploadImportFileUseCase;
         this.validateImportBatchUseCase = validateImportBatchUseCase;
@@ -84,7 +81,6 @@ public class DataImportController {
         this.previewImportRollbackUseCase = previewImportRollbackUseCase;
         this.downloadImportReportUseCase = downloadImportReportUseCase;
         this.downloadImportTemplateUseCase = downloadImportTemplateUseCase;
-        this.uploadContentReader = uploadContentReader;
     }
 
     @PostMapping
@@ -96,8 +92,9 @@ public class DataImportController {
 
     @GetMapping
     @RequiresPermission(code = "dataimport.read", legacyRoles = "ROLE_DIRECTOR")
-    public List<ImportBatchResponse> listBatches() {
-        return listImportBatchesUseCase.list();
+    public PageResponse<ImportBatchResponse> listBatches(@RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size) {
+        return listImportBatchesUseCase.list(page, size);
     }
 
     @GetMapping("/{id}")
@@ -109,10 +106,13 @@ public class DataImportController {
     @PostMapping(value = "/{id}/files/{entityType}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @RequiresPermission(code = "dataimport.upload", legacyRoles = "ROLE_DIRECTOR")
     public ImportBatchResponse uploadFile(@PathVariable Long id, @PathVariable ImportEntityType entityType,
-            @RequestParam("file") MultipartFile file) throws IOException {
-        byte[] content = uploadContentReader.read(file.getInputStream());
+            @RequestParam("file") MultipartFile file) {
         String name = file.getOriginalFilename() == null ? "archivo.csv" : file.getOriginalFilename();
-        return uploadImportFileUseCase.upload(new UploadImportFileCommand(id, entityType, name, content));
+        try {
+            return uploadImportFileUseCase.upload(new UploadImportFileCommand(id, entityType, name, file.getInputStream()));
+        } catch (IOException e) {
+            throw new ImportFileUnreadableException();
+        }
     }
 
     @PostMapping("/{id}/validate")

@@ -264,6 +264,28 @@ class DataImportLifecycleIT extends AbstractIntegrationTest {
     }
 
     @Test
+    void batchListIsPagedNewestFirstAndBoundsTheSize() throws Exception {
+        long first = createBatch();
+        long second = createBatch();
+        long third = createBatch();
+
+        mockMvc.perform(get("/data-imports?page=0&size=2").header("Authorization", bearer()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.items.length()").value(2))
+                .andExpect(jsonPath("$.items[0].id").value(third))
+                .andExpect(jsonPath("$.items[1].id").value(second))
+                .andExpect(jsonPath("$.page").value(0))
+                .andExpect(jsonPath("$.size").value(2));
+        mockMvc.perform(get("/data-imports?page=1&size=2").header("Authorization", bearer()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.items[?(@.id == " + first + ")]").exists())
+                .andExpect(jsonPath("$.items[?(@.id == " + third + ")]").doesNotExist());
+        mockMvc.perform(get("/data-imports?size=100000").header("Authorization", bearer()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.size").value(100));
+    }
+
+    @Test
     void batchNotYetCommittedCannotBeSealedOrRolledBack() throws Exception {
         long batchId = createBatch();
         postWithConfirmation(batchId, "seal", "CERRAR").andExpect(status().isConflict());
