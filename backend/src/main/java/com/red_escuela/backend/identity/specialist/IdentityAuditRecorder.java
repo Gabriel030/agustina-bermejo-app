@@ -44,6 +44,11 @@ public class IdentityAuditRecorder {
         return "personId=" + assignment.getPersonId() + ";" + section;
     }
 
+    public void recordStaffRoleChanged(Person person, String previousRole, String newRole, String reason) {
+        auditTrail.record(new AuditRecord(AuditAction.STAFF_ROLE_CHANGED, AuditEntityType.PERSON,
+                person.getId(), previousRole, newRole, reason));
+    }
+
     public void recordStaffCreated(Person person, String initialRole) {
         auditTrail.record(new AuditRecord(AuditAction.STAFF_CREATED, AuditEntityType.PERSON,
                 person.getId(), null, initialRole, null));

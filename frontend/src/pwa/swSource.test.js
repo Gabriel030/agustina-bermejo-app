@@ -9,9 +9,9 @@ const source = readFileSync(resolve(cwd(), 'src/sw.js'), 'utf8')
 const isCachedNavigation = (path) => !NAVIGATION_DENYLIST.some((pattern) => pattern.test(path))
 
 describe('sw.js', () => {
-  it('precachesTheBuildManifestAndRoutesNavigationsToTheShell', () => {
-    expect(source).toContain('precacheAndRoute(self.__WB_MANIFEST)')
-    expect(source).toContain("createHandlerBoundToURL('/index.html')")
+  it('precachesTheBuildManifestAndRoutesNavigationsNetworkFirstWithTheShellAsOfflineFallback', () => {
+    expect(source).toContain('precacheAndRoute(self.__WB_MANIFEST')
+    expect(source).toContain("matchPrecache('/index.html')")
     expect(source).toContain('NavigationRoute')
   })
 
