@@ -44,7 +44,7 @@ class SensitiveFieldVisibilityTest {
                 "SUBDIRECTOR|identity", mode,
                 "PRECEPTOR|identity", mode,
                 "DIRECTOR|identity", mode);
-        store.replace(new PermissionSnapshot(grants, modes, ALL_CODES));
+        store.replace(new PermissionSnapshot(grants, modes));
     }
 
     @Test
@@ -139,16 +139,7 @@ class SensitiveFieldVisibilityTest {
     }
 
     @Test
-    void givenEnforceMode_whenDirectorAsks_thenSeesBothFieldsBecauseDirectorHoldsEveryPermission() {
-        gridIs(PermissionMode.ENFORCE, Map.of());
-        actAs("DIRECTOR");
-
-        assertThat(visibility.currentActorSeesStudentWithdrawalReason()).isTrue();
-        assertThat(visibility.currentActorSeesStaffFailedLoginAttempts()).isTrue();
-    }
-
-    @Test
-    void givenEnforceMode_whenDirectorIsSeededInTheGridWithoutImplicitCodes_thenDirectorSeesBothFields() {
+    void givenEnforceMode_whenDirectorIsGrantedBothCodesInTheGrid_thenDirectorSeesBothFields() {
         gridIs(PermissionMode.ENFORCE, Map.of("DIRECTOR", ALL_CODES));
         actAs("DIRECTOR");
 
