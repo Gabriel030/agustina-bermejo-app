@@ -103,6 +103,50 @@ alias dc='docker compose --env-file deploy/.env'
 
 El resto de este documento usa `dc` para abreviar.
 
+## Aprovisionar un instituto nuevo (script)
+
+`deploy/provision-institute.sh <slug> <dominio>` arma el `.env` de un instituto a partir de
+`deploy/.env.example`: fija `COMPOSE_PROJECT_NAME` (el slug), el dominio y las URL derivadas
+(`SITE_ADDRESS`, `CORS_ALLOWED_ORIGINS`, `FRONTEND_BASE_URL`, `BACKEND_BASE_URL`,
+`MAIL_FROM_ADDRESS`) y genera con `openssl` los secretos: `POSTGRES_PASSWORD`, `JWT_SECRET`,
+`BROADCAST_UNSUBSCRIBE_SECRET`, `ACTUATOR_USER`/`ACTUATOR_PASSWORD` y las claves de GlitchTip.
+
+```bash
+deploy/provision-institute.sh escuela-norte escuela-norte.dedyn.io            # escribe deploy/.env
+deploy/provision-institute.sh escuela-norte escuela-norte.dedyn.io --output deploy/instances/escuela-norte.env
+```
+
+- **No pisa nada**: si el archivo de salida ya existe, termina con error y no lo toca. Para
+  regenerarlo hay que borrarlo a propósito.
+- El archivo queda con permisos `600`. No se sube al repo (`deploy/.env` está en `.gitignore`;
+  si se usa `--output` en otra carpeta, asegurarse de que también lo esté).
+- **No genera credenciales de terceros.** Quedan vacías y se completan a mano: `APP_VERSION`,
+  Brevo (`BREVO_SMTP_USERNAME`, `BREVO_SMTP_KEY`, `BREVO_API_KEY`), Google (`GOOGLE_OAUTH_CLIENT_ID`
+  y `VITE_GOOGLE_CLIENT_ID`) y, si se usan, Mercado Pago.
+- Para varios institutos en un mismo servidor, un archivo por instituto y se elige con
+  `--env-file` y `ENV_FILE` (ver «Primer despliegue»).
+
+Después sigue el «Primer despliegue» de arriba.
+
+## Versión desplegada
+
+Cada despliegue informa qué versión corre:
+
+- **Backend**: `GET /api/actuator/info` devuelve `app.version`, `app.commit` y `app.built-at`. Pide
+  las credenciales de actuator (`ACTUATOR_USER` / `ACTUATOR_PASSWORD`, autenticación básica) y Caddy
+  lo bloquea hacia afuera, así que se consulta desde el servidor:
+  `docker compose --env-file deploy/.env -f docker-compose.prod.yml exec backend wget -qO- --user "$ACTUATOR_USER" --password "$ACTUATOR_PASSWORD" http://127.0.0.1:8080/actuator/info`.
+- **Front**: el pie de la pantalla del Director muestra `Versión <tag> · <sha> · <fecha>`.
+- Los valores se hornean al construir las imágenes. `APP_VERSION` sale de `deploy/.env`; el sha y la
+  fecha los pasa quien construye:
+
+```bash
+GIT_SHA=$(git rev-parse --short HEAD) BUILD_TIME=$(date -u +%Y-%m-%dT%H:%M:%SZ) \
+  docker compose --env-file deploy/.env -f docker-compose.prod.yml build
+```
+
+Sin `GIT_SHA` y `BUILD_TIME` el backend informa `unknown` y el front muestra solo el tag.
+
 ## Actualizar a una versión nueva (con migraciones)
 
 Las migraciones de base de datos (Flyway) corren solas al arrancar el backend nuevo. Son
