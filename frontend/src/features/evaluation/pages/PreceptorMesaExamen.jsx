@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { ChevronsUpDownIcon } from 'lucide-react';
+import { ChevronsUpDownIcon, Plus } from 'lucide-react';
+import { Link, useSearchParams } from 'react-router-dom';
 import { toast } from 'sonner';
 import { PageContainer } from '@/components/PageContainer';
 import { GlassCard } from '@/components/GlassCard';
@@ -14,6 +15,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from '@/components/ui/command';
+import { useRoleBasePath } from '@/features/academic-structure';
 import { saveBlob } from '@/lib/saveBlob';
 import { formatearFecha } from '@/lib/comisiones';
 import { ReprogramarMesaDialog } from '@/features/evaluation/components/ReprogramarMesaDialog';
@@ -21,6 +23,7 @@ import { CancelarMesaDialog } from '@/features/evaluation/components/CancelarMes
 import { boardRoleCaps } from '@/features/evaluation/lib/examBoardGrades';
 import { ExamBoardGradesSection } from '@/features/evaluation/components/ExamBoardGradesSection';
 import { ExamCertificatesSection } from '@/features/evaluation/components/ExamCertificatesSection';
+import { canCreateExamBoard } from '@/features/evaluation/lib/examBoardForm';
 import { certificateCaps } from '@/features/evaluation/lib/examCertificates';
 import { useMesas, useMesa, useAnotados, useInstructores, useAsignarTribunal, useCerrarActa, useDarDeBajaInscripcion, useReprogramarMesa, useCancelarMesa, useDescargarActaMesa } from '@/features/evaluation/hooks/useMesasDeExamen';
 
@@ -364,7 +367,9 @@ function BuscadorMesas({ mesas, mesaId, onElegir }) {
 
 export function PreceptorMesaExamen({ role = 'preceptor' }) {
   const [tab, setTab] = useState('SCHEDULED');
-  const [mesaId, setMesaId] = useState(null);
+  const basePath = useRoleBasePath();
+  const [searchParams] = useSearchParams();
+  const [mesaId, setMesaId] = useState(() => searchParams.get('mesa'));
   const { data: mesas, isLoading } = useMesas(tab);
 
   function cambiarTab(nuevoTab) {
@@ -379,6 +384,14 @@ export function PreceptorMesaExamen({ role = 'preceptor' }) {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="font-heading text-2xl font-bold text-ink">Mesa de examen</h1>
         <div className="flex flex-wrap items-center gap-3">
+          {canCreateExamBoard(role) && (
+            <Button asChild variant="primary" className="min-h-11 md:min-h-8">
+              <Link to={`${basePath}/mesas-de-examen/nuevo`}>
+                <Plus aria-hidden="true" />
+                Nuevo llamado
+              </Link>
+            </Button>
+          )}
           <Tabs value={tab} onValueChange={cambiarTab}>
             <TabsList variant="line">
               <TabsTrigger value="SCHEDULED">Agendadas</TabsTrigger>
