@@ -523,11 +523,12 @@ export const handlers = [
   ),
   http.get(`${API}/staff/role-change-impact`, ({ request }) => {
     const url = new URL(request.url);
-    return HttpResponse.json(staffRoleChangeImpact({ fromRole: url.searchParams.get('fromRole'), toRole: url.searchParams.get('toRole') }));
+    const overrides = Object.fromEntries(['fromRole', 'toRole'].filter((name) => url.searchParams.get(name)).map((name) => [name, url.searchParams.get(name)]));
+    return HttpResponse.json(staffRoleChangeImpact(overrides));
   }),
   http.put(`${API}/staff/:id/role`, async ({ params, request }) => {
-    const body = await request.json();
-    return HttpResponse.json(staffMember({ id: Number(params.id), role: body.role }));
+    const body = await request.json().catch(() => ({}));
+    return HttpResponse.json(staffMember({ id: Number(params.id), role: body.role ?? 'PRECEPTOR' }));
   }),
   http.put(`${API}/cohorts/:id/responsible-preceptors`, async ({ request }) => {
     const body = await request.json().catch(() => ({ responsiblePreceptorIds: [] }));
