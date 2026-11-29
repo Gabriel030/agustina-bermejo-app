@@ -5383,7 +5383,7 @@
             "type" : "array"
           }
         },
-        "required" : [ "classroom", "courseSubjectId", "examDate", "registrationEnd", "registrationStart", "subjectId", "termId", "tribunalInstructorIds" ],
+        "required" : [ "classroom", "courseSubjectId", "examDate", "registrationEnd", "registrationStart", "subjectId", "termId" ],
         "type" : "object"
       },
       "CreateGradeItemRequest" : {
