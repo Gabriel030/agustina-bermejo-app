@@ -24,6 +24,7 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.transaction.support.TransactionTemplate;
 
 import java.time.Clock;
+import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneOffset;
@@ -88,7 +89,7 @@ class WhatsAppDeliveryStatusJobIT extends AbstractIntegrationTest {
             requestedOffsets.add(offset);
             return feedAnswer.apply(fromDate, offset);
         };
-        return new WhatsAppDeliveryStatusJob(feed, eventRecorder, cursorKeeper, Clock.fixed(NOW, ZoneOffset.UTC));
+        return new WhatsAppDeliveryStatusJob(feed, eventRecorder, cursorKeeper, Clock.fixed(NOW, ZoneOffset.UTC), Duration.ofHours(2));
     }
 
     private Long sentDeliveryWithMessageId(String messageId) {
@@ -218,6 +219,43 @@ class WhatsAppDeliveryStatusJobIT extends AbstractIntegrationTest {
         job().updateDeliveryStatuses();
 
         assertThat(requestedFromDates).containsExactly(LocalDate.of(2026, 3, 9));
+        assertThat(reload(id).getStatus()).isEqualTo(DeliveryStatus.DELIVERED);
+    }
+
+    @Test
+    void eventOfAMessageNotYetPersistedIsRecoveredOnTheNextRunThanksToTheMargin() {
+        feedAnswer = (fromDate, offset) -> List.of(event("wamid-race", WhatsAppDeliveryEventType.DELIVERED, DELIVERED_AT));
+        WhatsAppDeliveryStatusJob job = job();
+
+        int firstRun = job.updateDeliveryStatuses();
+        Long id = sentDeliveryWithMessageId("wamid-race");
+        int secondRun = job.updateDeliveryStatuses();
+
+        assertThat(firstRun).isZero();
+        assertThat(secondRun).isEqualTo(1);
+        assertThat(reload(id).getStatus()).isEqualTo(DeliveryStatus.DELIVERED);
+    }
+
+    @Test
+    void eventsOlderThanTheCursorMinusTheMarginAreNotReprocessed() {
+        Long id = sentDeliveryWithMessageId("wamid-too-old");
+        cursorKeeper.advanceTo(READ_AT);
+        feedAnswer = (fromDate, offset) -> List.of(event("wamid-too-old", WhatsAppDeliveryEventType.DELIVERED, READ_AT.minus(Duration.ofHours(2)).minusSeconds(1)));
+
+        int changed = job().updateDeliveryStatuses();
+
+        assertThat(changed).isZero();
+        assertThat(reload(id).getStatus()).isEqualTo(DeliveryStatus.SENT);
+    }
+
+    @Test
+    void eventExactlyAtTheMarginBoundaryIsStillProcessed() {
+        Long id = sentDeliveryWithMessageId("wamid-boundary");
+        cursorKeeper.advanceTo(READ_AT);
+        feedAnswer = (fromDate, offset) -> List.of(event("wamid-boundary", WhatsAppDeliveryEventType.DELIVERED, READ_AT.minus(Duration.ofHours(2))));
+
+        job().updateDeliveryStatuses();
+
         assertThat(reload(id).getStatus()).isEqualTo(DeliveryStatus.DELIVERED);
     }
 

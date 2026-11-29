@@ -2,6 +2,7 @@ package com.red_escuela.backend.notification.delivery.infrastructure;
 
 import com.red_escuela.backend.notification.delivery.domain.WhatsAppDeliveryEvent;
 import com.red_escuela.backend.notification.delivery.domain.WhatsAppDeliveryEventType;
+import com.red_escuela.backend.notification.delivery.specialist.WhatsAppProviderCredentialsRejectedException;
 import com.red_escuela.backend.notification.delivery.specialist.WhatsAppProviderUnavailableException;
 import com.sun.net.httpserver.HttpServer;
 import org.junit.jupiter.api.AfterEach;
@@ -132,10 +133,24 @@ class BrevoWhatsAppDeliveryEventFeedTest {
     }
 
     @Test
-    void rejectedCredentialsAreReportedAsUnavailable() {
+    void rejectedCredentialsAreReportedWithTheirOwnExceptionDistinctFromAnOutage() {
         respond(401, "{\"code\":\"unauthorized\"}");
 
-        assertThatThrownBy(this::fetch).isInstanceOf(WhatsAppProviderUnavailableException.class);
+        assertThatThrownBy(this::fetch).isInstanceOf(WhatsAppProviderCredentialsRejectedException.class);
+    }
+
+    @Test
+    void forbiddenCredentialsAreReportedWithTheirOwnException() {
+        respond(403, "{}");
+
+        assertThatThrownBy(this::fetch).isInstanceOf(WhatsAppProviderCredentialsRejectedException.class);
+    }
+
+    @Test
+    void aServiceOutageIsNotReportedAsRejectedCredentials() {
+        respond(503, "{}");
+
+        assertThatThrownBy(this::fetch).isNotInstanceOf(WhatsAppProviderCredentialsRejectedException.class);
     }
 
     @Test

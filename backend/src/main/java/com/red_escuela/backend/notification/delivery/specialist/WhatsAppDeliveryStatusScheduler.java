@@ -24,7 +24,7 @@ public class WhatsAppDeliveryStatusScheduler {
     }
 
     @Scheduled(cron = "0 */5 * * * *", zone = "${app.timezone}")
-    @SchedulerLock(name = "WhatsAppDeliveryStatusJob", lockAtMostFor = "PT10M", lockAtLeastFor = "PT30S")
+    @SchedulerLock(name = "WhatsAppDeliveryStatusJob", lockAtMostFor = "PT30M", lockAtLeastFor = "PT30S")
     public void wakeUpStatusJob() {
         try {
             statusJob.updateDeliveryStatuses();

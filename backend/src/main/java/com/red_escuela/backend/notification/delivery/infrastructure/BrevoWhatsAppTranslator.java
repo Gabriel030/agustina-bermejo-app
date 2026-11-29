@@ -3,6 +3,8 @@ package com.red_escuela.backend.notification.delivery.infrastructure;
 import com.red_escuela.backend.notification.delivery.domain.ProviderReceipt;
 import com.red_escuela.backend.notification.delivery.domain.WhatsAppDeliveryEvent;
 import com.red_escuela.backend.notification.delivery.domain.WhatsAppDeliveryEventType;
+import com.red_escuela.backend.notification.delivery.specialist.WhatsAppProviderCredentialsRejectedException;
+import com.red_escuela.backend.notification.delivery.specialist.WhatsAppProviderCredentialsRejectedException;
 import com.red_escuela.backend.notification.delivery.specialist.WhatsAppProviderRejectedException;
 import com.red_escuela.backend.notification.delivery.specialist.WhatsAppProviderUnavailableException;
 import org.slf4j.Logger;
@@ -69,6 +71,10 @@ public class BrevoWhatsAppTranslator {
     }
 
     List<WhatsAppDeliveryEvent> toDeliveryEvents(BrevoRawResponse response) {
+        if (response.status() == UNAUTHORIZED || response.status() == FORBIDDEN) {
+            log.error("Brevo refused the credentials of the WhatsApp events query status={}", response.status());
+            throw new WhatsAppProviderCredentialsRejectedException(response.status());
+        }
         if (response.status() < 200 || response.status() >= 300) {
             throw new WhatsAppProviderUnavailableException("Brevo failed listing the WhatsApp events with status " + response.status(), null);
         }

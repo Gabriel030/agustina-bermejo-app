@@ -3,10 +3,12 @@ package com.red_escuela.backend.notification.delivery.specialist;
 import com.red_escuela.backend.notification.delivery.domain.WhatsAppDeliveryEvent;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Component;
 
 import java.time.Clock;
+import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneOffset;
@@ -28,9 +30,12 @@ public class WhatsAppDeliveryStatusJob {
     private final WhatsAppDeliveryEventRecorder eventRecorder;
     private final WhatsAppEventCursorKeeper cursorKeeper;
     private final Clock clock;
+    private final Duration cursorMargin;
 
     public WhatsAppDeliveryStatusJob(WhatsAppDeliveryEventFeed eventFeed, WhatsAppDeliveryEventRecorder eventRecorder,
-                                     WhatsAppEventCursorKeeper cursorKeeper, Clock clock) {
+                                     WhatsAppEventCursorKeeper cursorKeeper, Clock clock,
+                                     @Value("${app.broadcast.providers.whatsapp.status-cursor-margin:PT2H}") Duration cursorMargin) {
+        this.cursorMargin = cursorMargin;
         this.eventFeed = eventFeed;
         this.eventRecorder = eventRecorder;
         this.cursorKeeper = cursorKeeper;
@@ -40,6 +45,7 @@ public class WhatsAppDeliveryStatusJob {
     public int updateDeliveryStatuses() {
         LocalDate today = LocalDate.now(clock.withZone(ZoneOffset.UTC));
         LocalDate fromDate = firstDateToFetch(today);
+        Optional<Instant> ignoreEventsBefore = cursorKeeper.findLastEventAt().map(lastEventAt -> lastEventAt.minus(cursorMargin));
         int changed = 0;
         Optional<Instant> newestEventAt = Optional.empty();
         int offset = 0;
@@ -47,8 +53,11 @@ public class WhatsAppDeliveryStatusJob {
         do {
             page = eventFeed.fetchEventsOldestFirst(fromDate, today, PAGE_SIZE, offset);
             for (WhatsAppDeliveryEvent event : page) {
-                changed += eventRecorder.recordEvent(event);
                 newestEventAt = newerOf(newestEventAt, event.occurredAt());
+                if (isOlderThanMargin(event, ignoreEventsBefore)) {
+                    continue;
+                }
+                changed += eventRecorder.recordEvent(event);
             }
             offset += page.size();
         } while (page.size() == PAGE_SIZE);
@@ -63,6 +72,10 @@ public class WhatsAppDeliveryStatusJob {
                 .orElse(today.minusDays(FIRST_RUN_LOOKBACK_DAYS));
         LocalDate oldestAllowed = today.minusDays(MAX_LOOKBACK_DAYS);
         return candidate.isBefore(oldestAllowed) ? oldestAllowed : candidate;
+    }
+
+    private boolean isOlderThanMargin(WhatsAppDeliveryEvent event, Optional<Instant> ignoreEventsBefore) {
+        return ignoreEventsBefore.isPresent() && event.occurredAt().isBefore(ignoreEventsBefore.get());
     }
 
     private Optional<Instant> newerOf(Optional<Instant> newestSoFar, Instant eventAt) {
