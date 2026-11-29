@@ -21,12 +21,12 @@ public class ExamBoardRescheduler {
     private final HolidayFinder holidayFinder;
     private final ExamBoardChangeChecker participants;
     private final ExamBoardWindowValidator windowValidator;
-    private final ExamBoardRescheduleDateValidator dateValidator;
+    private final ExamBoardDateValidator dateValidator;
     private final ApplicationEventPublisher eventPublisher;
 
     public ExamBoardRescheduler(ExamBoardRepository examBoardRepository, HolidayFinder holidayFinder,
                                 ExamBoardChangeChecker participants, ExamBoardWindowValidator windowValidator,
-                                ExamBoardRescheduleDateValidator dateValidator,
+                                ExamBoardDateValidator dateValidator,
                                 ApplicationEventPublisher eventPublisher) {
         this.examBoardRepository = examBoardRepository;
         this.holidayFinder = holidayFinder;
