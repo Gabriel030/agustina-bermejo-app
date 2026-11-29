@@ -27,8 +27,9 @@ public final class PermissionGateFixture {
         for (String role : roles) {
             modes.put(PermissionSnapshot.modeKey(role, "evaluation"), PermissionMode.ENFORCE);
         }
-        Set<String> allCodes = Set.of("evaluation.read_all_exam_boards", "evaluation.read_exam_boards");
-        return gateWith(new PermissionSnapshot(permissionsByRole, modes, allCodes));
+        Map<String, Set<String>> grants = new HashMap<>(permissionsByRole);
+        grants.putIfAbsent("DIRECTOR", Set.of("evaluation.read_all_exam_boards", "evaluation.read_exam_boards"));
+        return gateWith(new PermissionSnapshot(grants, modes));
     }
 
     private static PermissionGate gateWith(PermissionSnapshot snapshot) {

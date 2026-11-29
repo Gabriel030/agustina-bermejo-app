@@ -9,16 +9,21 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 class PermissionSnapshotTest {
 
-    private static final Set<String> ALL = Set.of("announcement.create", "billing.refund");
-
     private final PermissionSnapshot snapshot = new PermissionSnapshot(
-            Map.of("DOCENTE", Set.of("announcement.create", "billing.refund"), "DIRECTOR", Set.of()),
-            Map.of(), ALL);
+            Map.of("DOCENTE", Set.of("announcement.create", "billing.refund"), "DIRECTOR", Set.of("announcement.create")),
+            Map.of());
 
     @Test
-    void directorAlwaysHoldsEveryPermissionEvenWithoutGrantRows() {
+    void directorHoldsOnlyThePermissionsGrantedToHimInTheGrid() {
         assertThat(snapshot.grants("DIRECTOR", "announcement.create")).isTrue();
-        assertThat(snapshot.grants("DIRECTOR", "billing.refund")).isTrue();
+        assertThat(snapshot.grants("DIRECTOR", "billing.refund")).isFalse();
+    }
+
+    @Test
+    void directorWithoutGrantRowsHoldsNothing() {
+        PermissionSnapshot withoutDirectorRows = new PermissionSnapshot(Map.of("DOCENTE", Set.of("announcement.create")), Map.of());
+
+        assertThat(withoutDirectorRows.grants("DIRECTOR", "announcement.create")).isFalse();
     }
 
     @Test

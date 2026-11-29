@@ -4,7 +4,7 @@ import com.red_escuela.backend.identity.dto.PermissionGridChange;
 import com.red_escuela.backend.identity.dto.UpdatePermissionGridRequest;
 import com.red_escuela.backend.identity.entity.Permission;
 import com.red_escuela.backend.identity.entity.RolePermission;
-import com.red_escuela.backend.identity.exception.DirectorPermissionsNotEditableException;
+import com.red_escuela.backend.identity.exception.DirectorFixedPermissionNotRevocableException;
 import com.red_escuela.backend.identity.exception.DuplicatePermissionGridChangeException;
 import com.red_escuela.backend.identity.exception.FixedToDirectorPermissionNotEditableException;
 import com.red_escuela.backend.identity.exception.PermissionGridForbiddenException;
@@ -73,10 +73,11 @@ public class PermissionGridEditor {
             if (!seen.add(change.role() + "|" + change.permissionCode())) {
                 throw new DuplicatePermissionGridChangeException(change.role(), change.permissionCode());
             }
-            if (PermissionGridRoles.DIRECTOR.equals(change.role())) {
-                throw new DirectorPermissionsNotEditableException();
+            boolean targetsDirector = PermissionGridRoles.DIRECTOR.equals(change.role());
+            if (targetsDirector && (permission.isFixedToDirector() || permission.isDirectorIrrevocable()) && !change.granted()) {
+                throw new DirectorFixedPermissionNotRevocableException(permission.getCode());
             }
-            if (permission.isFixedToDirector() && change.granted()) {
+            if (!targetsDirector && permission.isFixedToDirector() && change.granted()) {
                 throw new FixedToDirectorPermissionNotEditableException(permission.getCode());
             }
             if (permission.isSensitive() && !sensitiveConfirmed) {

@@ -2,6 +2,7 @@ const ACTIONS = {
   STAFF_WITHDRAWN: ['Baja de personal', 'danger'],
   STAFF_REACTIVATED: ['Reactivación de personal', 'success'],
   STAFF_CREATED: ['Alta de personal', 'success'],
+  STAFF_ROLE_CHANGED: ['Cambio de rol del personal', 'warning'],
   PASSWORD_RESET_REQUESTED: ['Reseteo de clave solicitado', 'warning'],
   PASSWORD_RESET_COMPLETED: ['Reseteo de clave completado', 'warning'],
   PASSWORD_CHANGED: ['Cambio de clave', 'warning'],
