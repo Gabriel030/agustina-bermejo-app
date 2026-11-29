@@ -17,6 +17,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 @Component
 public class ImportTemplateReader {
+    private static final long TEMPLATE_AUDIT_ENTITY_ID = 0L;
     private static final byte[] BOM = "﻿".getBytes(StandardCharsets.UTF_8);
 
     private final AuditTrail auditTrail;
@@ -34,7 +35,7 @@ public class ImportTemplateReader {
             System.arraycopy(body, 0, content, BOM.length, body.length);
             String fileName = "plantilla-" + type.name().toLowerCase(Locale.ROOT).replace('_', '-') + ".csv";
             auditTrail.record(new AuditRecord(AuditAction.DATA_IMPORT_TEMPLATE_DOWNLOADED, AuditEntityType.DATA_IMPORT_TEMPLATE,
-                    type.ordinal() + 1L, null, fileName, null));
+                    TEMPLATE_AUDIT_ENTITY_ID, null, fileName, null));
             return new ImportFileDownload(fileName, content);
         } catch (IOException e) {
             throw new ImportFileUnreadableException();
