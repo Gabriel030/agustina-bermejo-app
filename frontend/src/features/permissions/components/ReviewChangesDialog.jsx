@@ -6,6 +6,8 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Textarea } from '@/components/ui/textarea';
+import { AffectedPeopleNotice } from '@/features/permissions/components/AffectedPeopleNotice';
+import { describeModeNotes } from '@/features/permissions/lib/roleChange';
 import {
   MAX_REASON_LENGTH,
   MIN_REASON_LENGTH,
@@ -52,7 +54,7 @@ function ChangesTable({ changes, catalogIndex, grid }) {
   );
 }
 
-export function ReviewChangesDialog({ open, onClose, changes, catalogIndex, grid, saving, error, onConfirm }) {
+export function ReviewChangesDialog({ open, onClose, changes, catalogIndex, grid, peopleByRole, saving, error, onConfirm }) {
   const [reason, setReason] = useState('');
   const [touched, setTouched] = useState(false);
   const [sensitiveAcknowledged, setSensitiveAcknowledged] = useState(false);
@@ -62,6 +64,8 @@ export function ReviewChangesDialog({ open, onClose, changes, catalogIndex, grid
   const regularChanges = changes.filter((change) => !catalogIndex.get(change.permissionCode)?.sensitive);
   const hasSensitive = sensitiveChanges.length > 0;
   const hasActiveModule = changes.some((change) => modeFor(grid, change.role, catalogIndex.get(change.permissionCode)?.module) === 'ENFORCE');
+  const changedRoles = [...new Set(changes.map((change) => change.role))];
+  const modulesByRole = (roleId) => [...new Set(changes.filter((change) => change.role === roleId).map((change) => catalogIndex.get(change.permissionCode)?.module).filter(Boolean))];
   const sensitiveTitle = `Confirmación reforzada: ${sensitiveChanges.length} ${sensitiveChanges.length === 1 ? 'permiso sensible' : 'permisos sensibles'}`;
 
   return (
@@ -92,6 +96,9 @@ export function ReviewChangesDialog({ open, onClose, changes, catalogIndex, grid
               </label>
             </section>
           )}
+          {changedRoles.map((roleId) => (
+            <AffectedPeopleNotice key={roleId} roleId={roleId} people={peopleByRole.get(roleId) ?? []} notes={describeModeNotes(roleId, modulesByRole(roleId), grid, modeFor)} />
+          ))}
           <div className="flex flex-col gap-1.5">
             <div className="flex justify-between gap-2 text-size-13 font-bold text-ink">
               <label htmlFor="permission-change-reason">{hasSensitive ? 'Motivo del cambio (obligatorio)' : 'Motivo del cambio'}</label>
@@ -110,7 +117,7 @@ export function ReviewChangesDialog({ open, onClose, changes, catalogIndex, grid
               aria-describedby="permission-change-reason-hint"
             />
             <p id="permission-change-reason-hint" className="text-size-12 text-ink-faint">
-              Mínimo {MIN_REASON_LENGTH} caracteres.
+              Obligatorio, mínimo {MIN_REASON_LENGTH} caracteres.
             </p>
             {touched && reasonTooShort && <p className="text-size-12 font-semibold text-danger-ink">Escribí un motivo de al menos {MIN_REASON_LENGTH} caracteres.</p>}
           </div>

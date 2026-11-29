@@ -32,7 +32,7 @@ function ModeIndicator({ mode, role, module, onChangeMode }) {
   );
 }
 
-export function PermissionModuleSection({ module, grid, roles, permissions, open, editable, highlighted, discrepancyCount, onToggleOpen, onChangeMode, draft }) {
+export function PermissionModuleSection({ module, grid, roles, permissions, open, editable, highlighted, discrepancyCount, onToggleOpen, onChangeMode, draft, personRole }) {
   const total = module.permissions.length;
   const sensitiveCount = module.permissions.filter((permission) => permission.sensitive).length;
   const panelId = `permission-module-${module.module}`;
@@ -68,7 +68,7 @@ export function PermissionModuleSection({ module, grid, roles, permissions, open
             const granted = module.permissions.filter((permission) => draft.isGranted(role.id, permission.code)).length;
             const changed = module.permissions.some((permission) => draft.hasChanged(role.id, permission.code));
             return (
-              <div key={role.id} className="flex items-center gap-1.5 md:flex-col md:gap-1 md:py-1.5">
+              <div key={role.id} className={cn('flex items-center gap-1.5 md:flex-col md:gap-1 md:py-1.5', role.id === personRole && 'rounded-control bg-accent-soft')}>
                 <span className="text-size-12 text-ink-soft md:hidden">{role.label}</span>
                 <span className={cn('text-size-13 font-bold tabular-nums', changed && 'text-brand')}>
                   {granted}

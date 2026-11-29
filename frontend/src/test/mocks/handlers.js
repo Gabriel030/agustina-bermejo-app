@@ -22,6 +22,7 @@ import { termClosureHandlers } from '@/test/mocks/termClosureHandlers';
 import { invitationWaveHandlers } from '@/test/mocks/invitationWaveHandlers';
 import { informativeSessionHandlers } from '@/test/mocks/informativeSessionHandlers';
 
+import { staffMember, staffRoleChangeImpact } from '@/test/fixtures/staffRoleChange';
 import { permissionCatalog, permissionDiscrepancy, permissionDiscrepancySummary, permissionGrid } from '@/test/fixtures/permissions';
 
 const API = 'http://localhost:8080';
@@ -520,6 +521,14 @@ export const handlers = [
       { id: 36, nombre: 'Nicolás', apellido: 'Ramos', dni: '20111227', email: 'nicolas.ramos@demo.test', role: 'PRECEPTOR', status: 'ACTIVE', telefono: null, username: 'nramos' },
     ]),
   ),
+  http.get(`${API}/staff/role-change-impact`, ({ request }) => {
+    const url = new URL(request.url);
+    return HttpResponse.json(staffRoleChangeImpact({ fromRole: url.searchParams.get('fromRole'), toRole: url.searchParams.get('toRole') }));
+  }),
+  http.put(`${API}/staff/:id/role`, async ({ params, request }) => {
+    const body = await request.json();
+    return HttpResponse.json(staffMember({ id: Number(params.id), role: body.role }));
+  }),
   http.put(`${API}/cohorts/:id/responsible-preceptors`, async ({ request }) => {
     const body = await request.json().catch(() => ({ responsiblePreceptorIds: [] }));
     return HttpResponse.json(body.responsiblePreceptorIds.map((id) => ({ id, name: `Preceptor ${id}` })));

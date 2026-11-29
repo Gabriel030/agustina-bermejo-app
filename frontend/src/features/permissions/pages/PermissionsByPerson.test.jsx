@@ -1,0 +1,256 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { http, HttpResponse } from 'msw';
+import { errorBody } from '@/test/fixtures/errors';
+import { permissionCatalog, permissionGrid, permissionGridReadOnly } from '@/test/fixtures/permissions';
+import { staffMember, staffRoleChangeImpact } from '@/test/fixtures/staffRoleChange';
+import { server } from '@/test/mocks/server';
+import { renderWithProviders } from '@/test/renderWithProviders';
+import { restoreViewport, useCompactViewport } from '@/test/compactViewport';
+import { PermissionsPage } from './PermissionsPage';
+
+const toastMock = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn() }));
+vi.mock('sonner', async (importOriginal) => ({ ...(await importOriginal()), toast: toastMock }));
+
+const API = 'http://localhost:8080';
+const VALID_REASON = 'Pasa a trabajar en administración';
+
+const staffList = [
+  staffMember(),
+  staffMember({ id: 32, nombre: 'Julián', apellido: 'Ferreyra', dni: '20111223', role: 'PRECEPTOR' }),
+  staffMember({ id: 10, nombre: 'Ana', apellido: 'Directora', dni: '20111000', role: 'DIRECTOR' }),
+];
+
+function serveStaff(list = staffList) {
+  server.use(http.get(`${API}/staff`, () => HttpResponse.json(list)));
+}
+
+async function openPersonTab(user) {
+  await user.click(await screen.findByRole('tab', { name: 'Por persona' }));
+}
+
+async function openRoleChange(user, name = 'Cambiar rol de Quiroga, Marcela') {
+  await openPersonTab(user);
+  await user.click(await screen.findByRole('button', { name }));
+  return screen.findByRole('dialog');
+}
+
+async function goToConfirmStep(user, dialog, roleName = 'Administrativo') {
+  await user.click(within(dialog).getByRole('radio', { name: roleName }));
+  await user.click(within(dialog).getByRole('button', { name: 'Continuar' }));
+}
+
+describe('PermissionsPage by person tab', () => {
+  beforeEach(() => {
+    toastMock.success.mockClear();
+    restoreViewport();
+    serveStaff();
+  });
+
+  it('lists the staff with their role and locks the Director with a tooltip', async () => {
+    const user = userEvent.setup();
+    renderWithProviders(<PermissionsPage />);
+    await openPersonTab(user);
+
+    expect(await screen.findByText('Quiroga, Marcela')).toBeInTheDocument();
+    const lockedRole = screen.getByLabelText(/El rol del Director no se puede cambiar\. Rol bloqueado/);
+    expect(lockedRole).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Cambiar rol de Directora, Ana' })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Ver permisos de Directora, Ana' })).toBeInTheDocument();
+  });
+
+  it('searches the staff on the server with the typed term', async () => {
+    const user = userEvent.setup();
+    const searches = [];
+    server.use(
+      http.get(`${API}/staff`, ({ request }) => {
+        searches.push(new URL(request.url).searchParams.get('search'));
+        return HttpResponse.json(staffList);
+      }),
+    );
+    renderWithProviders(<PermissionsPage />);
+    await openPersonTab(user);
+    await user.type(await screen.findByRole('searchbox', { name: 'Buscar personas' }), 'Quir');
+
+    await vi.waitFor(() => expect(searches).toContain('Quir'));
+  });
+
+  it('shows an empty state when the search finds nobody', async () => {
+    const user = userEvent.setup();
+    serveStaff([]);
+    renderWithProviders(<PermissionsPage />);
+    await openPersonTab(user);
+
+    expect(await screen.findByText('Todavía no hay personal cargado')).toBeInTheDocument();
+  });
+
+  it('shows an error state with retry when the staff cannot be loaded', async () => {
+    const user = userEvent.setup();
+    server.use(http.get(`${API}/staff`, () => HttpResponse.json(errorBody('INTERNAL_ERROR'), { status: 500 })));
+    renderWithProviders(<PermissionsPage />);
+    await openPersonTab(user);
+
+    expect(await screen.findByRole('button', { name: /Reintentar/ })).toBeInTheDocument();
+  });
+
+  it('hides the change role action from a read-only viewer', async () => {
+    const user = userEvent.setup();
+    server.use(http.get(`${API}/permissions/grid`, () => HttpResponse.json(permissionGridReadOnly())));
+    renderWithProviders(<PermissionsPage />);
+    await openPersonTab(user);
+
+    expect(await screen.findByText('Quiroga, Marcela')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Cambiar rol de/ })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Ver permisos de Quiroga, Marcela' })).toBeInTheDocument();
+  });
+
+  it('changes the role in two steps and sends the reason', async () => {
+    const user = userEvent.setup();
+    const bodies = [];
+    server.use(
+      http.put(`${API}/staff/:id/role`, async ({ request }) => {
+        bodies.push(await request.json());
+        return HttpResponse.json(staffMember({ role: 'ADMINISTRATIVO' }));
+      }),
+    );
+    renderWithProviders(<PermissionsPage />);
+    const dialog = await openRoleChange(user);
+
+    expect(within(dialog).getByText('Paso 1 de 2')).toBeInTheDocument();
+    expect(within(dialog).getByRole('button', { name: 'Continuar' })).toBeDisabled();
+    await goToConfirmStep(user, dialog);
+
+    expect(await within(dialog).findByText('Paso 2 de 2')).toBeInTheDocument();
+    expect(await within(dialog).findByText('Gana 1 permiso')).toBeInTheDocument();
+    expect(within(dialog).getByText('Pierde 1 permiso')).toBeInTheDocument();
+    expect(within(dialog).getByText(/pierde la sesión abierta/)).toBeInTheDocument();
+
+    await user.click(within(dialog).getByRole('button', { name: 'Confirmar cambio' }));
+    expect(bodies).toHaveLength(0);
+    const reasonField = within(dialog).getByLabelText('Motivo del cambio (obligatorio)');
+    expect(reasonField).toHaveAccessibleDescription(/Escribí un motivo de al menos 10 caracteres\./);
+
+    await user.type(reasonField, VALID_REASON);
+    await user.click(within(dialog).getByRole('button', { name: 'Confirmar cambio' }));
+
+    await vi.waitFor(() => expect(bodies).toEqual([{ role: 'ADMINISTRATIVO', reason: VALID_REASON }]));
+    await vi.waitFor(() => expect(toastMock.success).toHaveBeenCalledWith('Quiroga, Marcela ahora es Administrativo.'));
+  });
+
+  it('blocks the confirmation when the teacher has active teaching assignments', async () => {
+    const user = userEvent.setup();
+    serveStaff([staffMember({ role: 'DOCENTE' })]);
+    server.use(
+      http.get(`${API}/staff/role-change-impact`, () =>
+        HttpResponse.json(
+          staffRoleChangeImpact({
+            fromRole: 'DOCENTE',
+            teachingAssignmentCount: 2,
+            teachingAssignments: [
+              { kind: 'COMMISSION', label: 'Matemática I - Comisión A', referenceId: 5 },
+              { kind: 'EXAM_BOARD', label: 'Mesa de diciembre', referenceId: 9 },
+            ],
+          }),
+        ),
+      ),
+    );
+    renderWithProviders(<PermissionsPage />);
+    const dialog = await openRoleChange(user);
+    await goToConfirmStep(user, dialog, 'Preceptor');
+
+    expect(await within(dialog).findByText(/No se puede cambiar el rol: tiene 2 asignaciones docentes\./)).toBeInTheDocument();
+    expect(within(dialog).getByText(/Comisión: Matemática I - Comisión A/)).toBeInTheDocument();
+    expect(within(dialog).getByText(/Mesa de examen: Mesa de diciembre/)).toBeInTheDocument();
+    expect(within(dialog).getByRole('button', { name: 'Confirmar cambio' })).toBeDisabled();
+  });
+
+  it('shows the translated message when the backend rejects the change with a conflict', async () => {
+    const user = userEvent.setup();
+    server.use(http.put(`${API}/staff/:id/role`, () => HttpResponse.json(errorBody('STAFF_HAS_ACTIVE_TEACHING_ASSIGNMENTS'), { status: 409 })));
+    renderWithProviders(<PermissionsPage />);
+    const dialog = await openRoleChange(user);
+    await goToConfirmStep(user, dialog);
+    await within(dialog).findByText('Gana 1 permiso');
+    await user.type(within(dialog).getByLabelText('Motivo del cambio (obligatorio)'), VALID_REASON);
+    await user.click(within(dialog).getByRole('button', { name: 'Confirmar cambio' }));
+
+    expect(await within(dialog).findByRole('alert')).toHaveTextContent('La persona tiene clases, actas o mesas asignadas');
+    expect(toastMock.success).not.toHaveBeenCalled();
+  });
+
+  it('shows a retry state when the impact cannot be calculated', async () => {
+    const user = userEvent.setup();
+    server.use(http.get(`${API}/staff/role-change-impact`, () => HttpResponse.json(errorBody('INTERNAL_ERROR'), { status: 500 })));
+    renderWithProviders(<PermissionsPage />);
+    const dialog = await openRoleChange(user);
+    await goToConfirmStep(user, dialog);
+
+    expect(await within(dialog).findByText('No pudimos calcular el impacto')).toBeInTheDocument();
+    expect(within(dialog).getByRole('button', { name: 'Confirmar cambio' })).toBeDisabled();
+  });
+
+  it('opens the role change in a bottom sheet on a compact viewport', async () => {
+    const user = userEvent.setup();
+    useCompactViewport();
+    renderWithProviders(<PermissionsPage />);
+    const sheet = await openRoleChange(user);
+
+    expect(sheet).toHaveAttribute('data-slot', 'sheet-content');
+    expect(within(sheet).getByText('Paso 1 de 2')).toBeInTheDocument();
+    restoreViewport();
+  });
+});
+
+describe('PermissionsPage filtered by person', () => {
+  beforeEach(() => {
+    restoreViewport();
+    serveStaff();
+    server.use(http.get(`${API}/staff/31`, () => HttpResponse.json(staffMember())));
+  });
+
+  it('shows the banner and marks the role column of the person', async () => {
+    renderWithProviders(<PermissionsPage />, { route: '/director/permisos?persona=31' });
+
+    const banner = await screen.findByRole('region', { name: 'Filtro por persona' });
+    expect(within(banner).getByText('Quiroga, Marcela')).toBeInTheDocument();
+    expect(within(banner).getByRole('button', { name: 'Cambiar rol' })).toBeInTheDocument();
+    expect(await screen.findByText('Su rol')).toBeInTheDocument();
+  });
+
+  it('removes the banner when the filter is cleared', async () => {
+    const user = userEvent.setup();
+    renderWithProviders(<PermissionsPage />, { route: '/director/permisos?persona=31' });
+
+    await user.click(await screen.findByRole('button', { name: 'Quitar filtro' }));
+
+    expect(screen.queryByRole('region', { name: 'Filtro por persona' })).not.toBeInTheDocument();
+    expect(screen.queryByText('Su rol')).not.toBeInTheDocument();
+  });
+
+  it('warns that editing a permission changes the role for everyone who has it', async () => {
+    const user = userEvent.setup();
+    renderWithProviders(<PermissionsPage />, { route: '/director/permisos?persona=31' });
+    await user.click(await screen.findByRole('button', { name: /^Avisos/ }));
+    await user.click(await screen.findByRole('checkbox', { name: 'Crear avisos — Preceptor' }));
+
+    const notice = await screen.findByRole('region', { name: 'Personas afectadas: Preceptor' });
+    expect(notice).toHaveTextContent('Este cambio afecta a las 2 personas con rol Preceptor');
+  });
+
+  it('always lists the affected people in the review, noting the module mode', async () => {
+    const user = userEvent.setup();
+    server.use(
+      http.get(`${API}/permissions/catalog`, () => HttpResponse.json(permissionCatalog())),
+      http.get(`${API}/permissions/grid`, () => HttpResponse.json(permissionGrid())),
+    );
+    renderWithProviders(<PermissionsPage />);
+    await user.click(await screen.findByRole('button', { name: /^Avisos/ }));
+    await user.click(await screen.findByRole('checkbox', { name: 'Crear avisos — Administrativo' }));
+    await user.click(screen.getByRole('button', { name: 'Revisar y guardar' }));
+
+    const dialog = await screen.findByRole('dialog');
+    const notice = await within(dialog).findByRole('region', { name: 'Personas afectadas: Administrativo' });
+    expect(notice).toHaveTextContent('Avisos: se registra, no se aplica');
+  });
+});
