@@ -17,7 +17,7 @@ import java.util.List;
 public class SharedDailyEmailQuota {
 
     private static final long SENDING_TURN_LOCK_KEY = 933_004L;
-    private static final List<DeliveryStatus> SENT = List.of(DeliveryStatus.SENT, DeliveryStatus.SENT_SIMULATED);
+    private static final List<DeliveryStatus> SENT = DeliveryStatus.LEFT_THE_PROVIDER;
 
     private final NotificationDeliveryRepository deliveryRepository;
     private final Clock clock;

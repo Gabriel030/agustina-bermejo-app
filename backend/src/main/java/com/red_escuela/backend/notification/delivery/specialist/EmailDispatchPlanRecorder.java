@@ -34,7 +34,7 @@ public class EmailDispatchPlanRecorder {
 
     private static final Logger log = LoggerFactory.getLogger(EmailDispatchPlanRecorder.class);
     private static final List<DeliveryStatus> WAITING = List.of(DeliveryStatus.QUEUED, DeliveryStatus.DEFERRED);
-    private static final List<DeliveryStatus> SENT = List.of(DeliveryStatus.SENT, DeliveryStatus.SENT_SIMULATED);
+    private static final List<DeliveryStatus> SENT = DeliveryStatus.LEFT_THE_PROVIDER;
     private static final LocalDate NEVER_DUE = LocalDate.of(9999, 12, 31);
 
     private final NotificationDeliveryRepository deliveryRepository;

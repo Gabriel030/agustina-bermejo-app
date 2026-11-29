@@ -8,5 +8,8 @@ public enum DeliveryEvent {
     SEND_VIA_SIMULATOR,
     DEFER,
     DISCARD,
-    GIVE_UP
+    GIVE_UP,
+    CONFIRM_DELIVERY,
+    CONFIRM_READ,
+    REPORT_DELIVERY_FAILURE
 }
