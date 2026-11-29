@@ -1,5 +1,6 @@
 package com.red_escuela.backend.announcement.controller;
 
+import com.red_escuela.backend.announcement.dto.AnnouncementRecipientPage;
 import com.red_escuela.backend.announcement.dto.AnnouncementResponse;
 import com.red_escuela.backend.announcement.dto.AudiencePreviewResponse;
 import com.red_escuela.backend.announcement.dto.AnnouncementRecipientResponse;
@@ -9,6 +10,7 @@ import com.red_escuela.backend.announcement.dto.CreateAnnouncementRequest;
 import com.red_escuela.backend.announcement.dto.UpdateAnnouncementRequest;
 import com.red_escuela.backend.announcement.entity.Announcement;
 import com.red_escuela.backend.announcement.entity.SectionType;
+import com.red_escuela.backend.announcement.dto.RecipientPageQuery;
 import com.red_escuela.backend.announcement.usecase.broadcast.AnnouncementReadCount;
 import com.red_escuela.backend.announcement.usecase.broadcast.CountAnnouncementReadsUseCase;
 import com.red_escuela.backend.announcement.usecase.broadcast.CreateAnnouncementCommand;
@@ -25,8 +27,12 @@ import com.red_escuela.backend.announcement.usecase.audience.PreviewAudienceComm
 import com.red_escuela.backend.announcement.usecase.audience.PreviewAudienceUseCase;
 import com.red_escuela.backend.shared.permission.PermissionGate;
 import com.red_escuela.backend.shared.permission.RequiresPermission;
+import io.swagger.v3.oas.annotations.headers.Header;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -34,6 +40,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -160,12 +167,23 @@ public class AnnouncementController {
     }
 
     @GetMapping("/announcements/{id}/recipients")
+    @ApiResponse(responseCode = "200", description = "Destinatarios ordenados por nombre; sin page ni size devuelve la primera pagina de 200; el total sin paginar viaja en el header X-Total-Count",
+            headers = @Header(name = "X-Total-Count", description = "Cantidad total de destinatarios que cumplen la busqueda, sin paginar", schema = @Schema(type = "integer", format = "int64")))
     @RequiresPermission(code = "announcement.view_recipients", legacyRoles = "ROLE_DOCENTE,ROLE_PRECEPTOR,ROLE_DIRECTOR")
-    public List<AnnouncementRecipientResponse> recipients(@PathVariable Long id) {
+    public ResponseEntity<List<AnnouncementRecipientResponse>> recipients(@PathVariable Long id,
+                                                                          @RequestParam(required = false) String search,
+                                                                          @RequestParam(required = false) Integer page,
+                                                                          @RequestParam(required = false) Integer size) {
+        RecipientPageQuery query = RecipientPageQuery.of(search, page, size);
+        AnnouncementRecipientPage recipients = findRecipientPage(id, query);
+        return ResponseEntity.ok().header("X-Total-Count", Long.toString(recipients.totalElements())).body(recipients.items());
+    }
+
+    private AnnouncementRecipientPage findRecipientPage(Long id, RecipientPageQuery query) {
         if (!canViewReadReceipts()) {
-            return listAnnouncementRecipients.list(id);
+            return listAnnouncementRecipients.list(id, query);
         }
-        return isLegacyStaff() ? listAnnouncementReadReceipts.list(id) : listAnnouncementReadReceipts.listAsSectionInstructor(id);
+        return isLegacyStaff() ? listAnnouncementReadReceipts.list(id, query) : listAnnouncementReadReceipts.listAsSectionInstructor(id, query);
     }
 
     @DeleteMapping("/announcements/{id}")
