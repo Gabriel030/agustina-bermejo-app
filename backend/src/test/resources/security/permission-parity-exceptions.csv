@@ -43,6 +43,7 @@ DIRECTOR,POST /course-sections/{id}/grade-items/publish,DENIED,NOT_FOUND,#1216
 DIRECTOR,POST /course-sections/{id}/instructors,DENIED,NOT_FOUND,#1216
 DIRECTOR,POST /course-subjects/{id}/activate,DENIED,NOT_FOUND,#1216
 DIRECTOR,POST /course-subjects/{id}/deactivate,DENIED,NOT_FOUND,#1216
+DIRECTOR,POST /courses,DENIED,NOT_FOUND,#1216
 DIRECTOR,POST /courses,DENIED,PASSED,#1216
 DIRECTOR,POST /courses/{id}/activate,DENIED,NOT_FOUND,#1216
 DIRECTOR,POST /courses/{id}/deactivate,DENIED,NOT_FOUND,#1216
@@ -50,6 +51,7 @@ DIRECTOR,POST /courses/{id}/subjects,DENIED,NOT_FOUND,#1216
 DIRECTOR,POST /curriculum-plans/{id}/activate,DENIED,NOT_FOUND,#1216
 DIRECTOR,POST /curriculum-plans/{id}/expire,DENIED,NOT_FOUND,#1216
 DIRECTOR,POST /curriculum-plans/{id}/subjects,DENIED,NOT_FOUND,#1216
+DIRECTOR,POST /director-approval-requests,DENIED,NOT_FOUND,#1216
 DIRECTOR,POST /director-approval-requests,DENIED,PASSED,#1216
 DIRECTOR,POST /elective-groups,DENIED,PASSED,#1216
 DIRECTOR,POST /exam-board-registrations/{id}/withdraw,DENIED,NOT_FOUND,#1216
