@@ -173,6 +173,8 @@ export const DOMAIN_ERROR_MESSAGES = {
   INVALID_SECTION_OVERRIDES: 'Los ajustes de la comisión no son válidos.',
   INVALID_SHIFT_RANGES: 'Los horarios de los turnos no son válidos.',
   INVALID_STAFF_ROLE: 'Ese rol no se puede asignar al personal.',
+  DIRECTOR_ROLE_NOT_CHANGEABLE: 'El rol del Director no se puede cambiar.',
+  STAFF_ROLE_UNCHANGED: 'La persona ya tiene ese rol.',
   TERM_YEAR_MISMATCH: 'El año del cuatrimestre no coincide con su fecha de inicio.',
   TERM_ENROLLMENT_WINDOW_OUTSIDE_TERM: 'La inscripción no puede cerrar después de que termina el cuatrimestre.',
   SUBJECT_IS_PREREQUISITE_OF_ACTIVE_SUBJECT: 'La materia es correlativa de otra que sigue activa: quitá la correlatividad antes de desactivarla.',
