@@ -39,4 +39,7 @@ public class Permission {
 
     @Column(name = "sensitive", nullable = false)
     private boolean sensitive;
+
+    @Column(name = "director_irrevocable", nullable = false)
+    private boolean directorIrrevocable;
 }
