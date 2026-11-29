@@ -9,17 +9,42 @@ last_review: 2026-11-28
 
 ## Para qué sirve
 
+Dar de baja a un alumno de una materia, un módulo, un curso o una carrera, o pasarlo de comisión.
 
 ## Quién puede
 
+- **Preceptor, Administrativo, Subdirector y Director:** dan de baja desde el legajo.
+- **Alumno:** se da de baja de una materia desde su detalle y pide el cambio de comisión desde **Trámites**.
 
 ## Pasos
 
+Dar de baja (personal):
+
+1. Abrí el legajo del alumno, pestaña **Académico**.
+2. En el menú de acciones de la fila elegí **Dar de baja de la materia**, **del módulo**, **del curso** o **de la carrera**.
+3. Escribí el motivo. Si querés, cambiá la fecha de baja (por defecto es hoy).
+4. Para curso o carrera, escribí la palabra que pide el cuadro para confirmar.
+5. Confirmá.
+
+Darse de baja de una materia (alumno): en el detalle de la materia, tocá **Darme de baja** y confirmá.
+
+Cambiar de comisión (alumno):
+
+1. En **Mis carreras**, pestaña **Trámites**, elegí **Cambio de comisión**.
+2. Elegí la materia y la nueva comisión y confirmá.
 
 ## Reglas
 
+- Dar de baja de una materia libera el lugar y conserva el historial de asistencia y notas. Se avisa al alumno y al docente.
+- Dar de baja de un curso o de una carrera da de baja todos sus módulos o cursadas en curso. Conserva el historial académico.
+- Si estaba en lista de espera, sale de ella.
+- Al cambiar de comisión perdés tu lugar actual. Si la nueva se llena, no se te puede reservar.
 
 ## Qué pasa después
 
+- El lugar queda libre y puede tomarlo la lista de espera.
 
 ## Errores comunes
+
+- Dejar el motivo vacío o no escribir la palabra de confirmación.
+
