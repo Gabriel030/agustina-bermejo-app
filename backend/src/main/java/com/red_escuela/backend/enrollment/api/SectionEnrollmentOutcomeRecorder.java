@@ -14,6 +14,7 @@ import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDate;
 import java.util.Objects;
 
 @Component
@@ -60,6 +61,26 @@ public class SectionEnrollmentOutcomeRecorder {
             eventPublisher.publishEvent(ProgramSectionStatusChangedEvent.changed(
                     enrollment.getProgramEnrollment().getId(), enrollmentId, previousStatus != status, approvedOutcomeChanged));
         }
+    }
+
+    @Transactional
+    public boolean expirePendingPromotion(Long enrollmentId, LocalDate expiredOn) {
+        SubjectSectionEnrollment enrollment = programEnrollmentRepository.findById(enrollmentId)
+                .orElseThrow(() -> new SectionEnrollmentNotFoundException(enrollmentId));
+        boolean pendingPromotion = enrollment.getStatus() == EnrollmentStatus.APPROVAL_PENDING
+                && enrollment.getFinalGradeType() == FinalGradeType.PROMOTION;
+        if (!pendingPromotion) {
+            return false;
+        }
+        enrollment.setStatus(EnrollmentStatus.REGULAR);
+        enrollment.setFinalScore(null);
+        enrollment.setFinalGradeType(null);
+        enrollment.setFinalScoreDate(null);
+        enrollment.setPromotionExpiredOn(expiredOn);
+        programEnrollmentRepository.save(enrollment);
+        eventPublisher.publishEvent(ProgramSectionStatusChangedEvent.changed(
+                enrollment.getProgramEnrollment().getId(), enrollmentId, true, false));
+        return true;
     }
 
     @Transactional

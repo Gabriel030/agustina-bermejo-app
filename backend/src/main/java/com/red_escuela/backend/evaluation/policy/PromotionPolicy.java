@@ -59,6 +59,13 @@ public final class PromotionPolicy {
         return RequirementGatedOutcome.restrictedToFinal(new CourseworkOutcome(EnrollmentStatus.REGULAR, null, null), pendingRequirements);
     }
 
+    public Optional<CourseworkOutcome> discardExpiredPromotion(Optional<CourseworkOutcome> calculated, boolean promotionExpired) {
+        if (!promotionExpired || calculated.filter(CourseworkOutcome::isPromotion).isEmpty()) {
+            return calculated;
+        }
+        return Optional.of(new CourseworkOutcome(EnrollmentStatus.REGULAR, null, null));
+    }
+
     public Optional<CourseworkOutcome> keepPromotionAwaitingRequirements(
             Optional<CourseworkOutcome> calculated, RequirementGatedOutcome gated) {
         boolean awaitingRequirements = !gated.pendingRequirements().isEmpty();

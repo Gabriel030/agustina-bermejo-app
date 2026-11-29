@@ -276,8 +276,8 @@ public class GradeItemRecorder {
             reevaluateFinalExamApproval(enrollment, scheme, courseworkCount, items, maxFinalExamAttempts, unmetApprovalRequirements);
             return;
         }
-        Optional<CourseworkOutcome> calculatedOutcome =
-                outcomeCalculator.calculate(scheme, courseworkCount, items, current, maxFinalExamAttempts);
+        Optional<CourseworkOutcome> calculatedOutcome = outcomeCalculator.promotionPolicy().discardExpiredPromotion(
+                outcomeCalculator.calculate(scheme, courseworkCount, items, current, maxFinalExamAttempts), enrollment.isPromotionExpired());
         RequirementGatedOutcome gated =
                 outcomeCalculator.promotionPolicy().holdApprovalUntilRequirementsMet(calculatedOutcome, unmetApprovalRequirements);
         Optional<CourseworkOutcome> calculated =

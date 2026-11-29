@@ -530,4 +530,31 @@ class CommissionClosureApprovalIT extends AbstractIntegrationTest {
     private Clock fixedClock(int year, int month, int day) {
         return Clock.fixed(LocalDate.of(year, month, day).atStartOfDay().toInstant(ZoneOffset.UTC), ZoneOffset.UTC);
     }
+
+    @Test
+    void givenAnExpiredPromotion_whenTheClosureIsReopenedAndApproved_thenTheStudentGoesToFinalInsteadOfBeingPromotedAgain() {
+        confirmedSection();
+        approver.approveClosure(ClosureSectionKind.PROGRAM, sectionId, "Libro 3", "Folio 12", false);
+        flushAndClear();
+        actAs(directorPersonId());
+        reopener.reopenClosure(ClosureSectionKind.PROGRAM, sectionId, "Se reabre para revisar la sección");
+        flushAndClear();
+        jdbcTemplate.update("update subject_section_enrollment set promotion_expired_on = ? where id = ?",
+                LocalDate.of(2026, 12, 21), enrollments.get(0));
+
+        sheetReader.readSheet(ClosureSectionKind.PROGRAM, sectionId, ClosureViewerProfile.STAFF, null);
+        flushAndClear();
+
+        assertThat(closureStudentRepository.findByClosureId(closure().getId()))
+                .filteredOn(row -> row.getEnrollmentId().equals(enrollments.get(0)))
+                .extracting(row -> row.getFinalCondition())
+                .containsExactly(ClosureFinalCondition.GOES_TO_FINAL);
+        actAs(teacherPersonId);
+        teacherConfirmer.confirmClosure(ClosureSectionKind.PROGRAM, sectionId, teacherInstructorId);
+        actAs(directorPersonId());
+        approver.approveClosure(ClosureSectionKind.PROGRAM, sectionId, "Libro 3", "Folio 13", false);
+        flushAndClear();
+        assertThat(enrollment(0).getStatus()).isEqualTo(EnrollmentStatus.REGULAR);
+        assertThat(enrollment(0).getFinalScore()).isNull();
+    }
 }
