@@ -133,7 +133,6 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `IDEMPOTENCY_KEY_INVALID` | no | `IdempotencyKeyInvalidException` | billing |
 | `IMPORT_CONFIRMATION_INVALID` | no | `ImportConfirmationInvalidException` | dataimport |
 | `IMPORT_FILE_INVALID_HEADER` | no | `ImportFileInvalidHeaderException` | dataimport |
-| `IMPORT_FILE_TOO_LARGE` | no | `ImportFileTooLargeException` | dataimport |
 | `IMPORT_FILE_UNREADABLE` | no | `ImportFileUnreadableException` | dataimport |
 | `IMPORT_TOO_MANY_ROWS` | no | `ImportTooManyRowsException` | dataimport |
 | `INCOMPLETE_SUBJECT` | no | `IncompleteSubjectException` | academicstructure |
@@ -734,6 +733,12 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `WHATSAPP_TEMPLATE_MAPPING_ALREADY_EXISTS` | no | `WhatsappTemplateMappingAlreadyExistsException` | notification |
 | `WHATSAPP_TEMPLATE_NOT_APPROVED` | no | `WhatsappTemplateNotApprovedException` | notification |
 | `WITHDRAWAL_REDUCTION_REJECTED` | no | `WithdrawalReductionRejectedException` | billing |
+
+### HTTP 413
+
+| Código | Reintentable | Excepción | Módulo |
+|---|---|---|---|
+| `IMPORT_FILE_TOO_LARGE` | no | `ImportFileTooLargeException` | dataimport |
 
 ### HTTP 422
 
