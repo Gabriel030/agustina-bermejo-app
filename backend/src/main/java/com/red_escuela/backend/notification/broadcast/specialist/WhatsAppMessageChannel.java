@@ -16,7 +16,7 @@ import org.springframework.stereotype.Component;
 import java.util.Optional;
 
 @Component
-public class WhatsAppCloudMessageChannel implements MessageChannel {
+public class WhatsAppMessageChannel implements MessageChannel {
 
     private static final ChannelCapabilities CAPABILITIES = new ChannelCapabilities(false, true, true, 1024);
 
@@ -27,7 +27,7 @@ public class WhatsAppCloudMessageChannel implements MessageChannel {
     private final WhatsAppTemplateResolver templateResolver;
     private final WhatsAppDeliverySender deliverySender;
 
-    public WhatsAppCloudMessageChannel(PersonContactFinder personContactFinder, ContactConsentLedger contactConsentLedger,
+    public WhatsAppMessageChannel(PersonContactFinder personContactFinder, ContactConsentLedger contactConsentLedger,
                                        PolicySet<BroadcastDeliveryContext> broadcastDeliveryPolicySet, BroadcastChannelGate channelGate,
                                        WhatsAppTemplateResolver templateResolver, WhatsAppDeliverySender deliverySender) {
         this.personContactFinder = personContactFinder;

@@ -38,7 +38,7 @@ import java.util.Optional;
 @Component
 public class WhatsAppDeliverySender {
 
-    public static final String CIRCUIT_NAME = "whatsapp-meta";
+    public static final String CIRCUIT_NAME = "whatsapp-provider";
     static final String RELATED_ENTITY_TYPE = "BROADCAST";
     static final int DISPATCH_PRIORITY = 5;
 

@@ -12,17 +12,25 @@
   --text-size-10-5: 10.5px;
   --text-size-11: 11px;
   --text-size-11-5: 11.5px;
-  --text-size-12: 12px;
+  --text-size-12: var(--fs-12);
   --text-size-12-5: 12.5px;
-  --text-size-13: 13px;
+  --text-size-13: var(--fs-13);
   --text-size-13-5: 13.5px;
-  --text-size-14: 14px;
+  --text-size-14: var(--fs-14);
   --text-size-14-5: 14.5px;
   --text-size-15: 15px;
-  --text-size-16: 16px;
+  --text-size-16: var(--fs-16);
   --text-size-17: 17px;
   --text-size-22: 22px;
   --text-size-26: 26px;
+  --text-size-20: var(--fs-20);
+  --text-size-page-title: var(--fs-page-title);
+  --text-size-greeting: var(--fs-greeting);
+
+  --duration-fast: var(--dur-fast);
+  --duration-base: var(--dur-base);
+  --duration-slow: var(--dur-slow);
+  --ease-standard: var(--ease-out);
 
   --color-background: var(--bg1);
   --color-foreground: var(--ink);
@@ -85,6 +93,9 @@
   --radius-lg: var(--r-lg);
   --radius-xl: var(--r-xl);
   --radius-2xl: var(--r-2xl);
+  --radius-small: var(--r-small);
+  --radius-medium: var(--r-medium);
+  --radius-large: var(--r-large);
   --radius-control: var(--r-control);
   --radius-card: var(--r-card);
   --radius-dialog: var(--r-dialog);

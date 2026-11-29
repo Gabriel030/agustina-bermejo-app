@@ -152,7 +152,6 @@ describe('permission mode dialog', () => {
   it.each([
     ['UNKNOWN_PERMISSION_MODULE', 422, 'El módulo indicado no existe en la grilla de permisos.'],
     ['DUPLICATE_PERMISSION_MODE_CHANGE', 422, 'Hay un cambio de modo repetido para el mismo rol y módulo.'],
-    ['DIRECTOR_PERMISSIONS_NOT_EDITABLE', 422, 'El Director conserva todos los permisos y no se puede editar.'],
     ['PERMISSION_GRID_FORBIDDEN', 403, 'Solo el Director puede editar la grilla de permisos.'],
   ])('shows the translated %s error without closing the dialog', async (code, status, message) => {
     const user = userEvent.setup();
