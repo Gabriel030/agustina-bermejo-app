@@ -1,0 +1,61 @@
+package com.red_escuela.backend.identity.service;
+
+import com.red_escuela.backend.identity.dto.PermissionResponse;
+import com.red_escuela.backend.identity.dto.StaffRoleChangeImpactResponse;
+import com.red_escuela.backend.identity.entity.Permission;
+import com.red_escuela.backend.identity.entity.RolePermission;
+import com.red_escuela.backend.identity.exception.InvalidStaffRoleException;
+import com.red_escuela.backend.identity.repository.PermissionRepository;
+import com.red_escuela.backend.identity.specialist.StaffRoleAssignmentPolicy;
+import com.red_escuela.backend.identity.repository.RolePermissionRepository;
+import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.Comparator;
+import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
+
+@Component
+public class StaffRoleChangeImpactReader {
+    private final PermissionRepository permissionRepository;
+    private final RolePermissionRepository rolePermissionRepository;
+
+    public StaffRoleChangeImpactReader(PermissionRepository permissionRepository,
+                                       RolePermissionRepository rolePermissionRepository) {
+        this.permissionRepository = permissionRepository;
+        this.rolePermissionRepository = rolePermissionRepository;
+    }
+
+    @Transactional(readOnly = true)
+    public StaffRoleChangeImpactResponse read(String fromRole, String toRole) {
+        requireStaffRole(fromRole);
+        requireStaffRole(toRole);
+        Set<Long> fromIds = grantedPermissionIds(fromRole);
+        Set<Long> toIds = grantedPermissionIds(toRole);
+        List<PermissionResponse> gained = permissionsOf(toIds, fromIds);
+        List<PermissionResponse> lost = permissionsOf(fromIds, toIds);
+        return new StaffRoleChangeImpactResponse(fromRole, toRole, gained, lost);
+    }
+
+    private void requireStaffRole(String role) {
+        if (!StaffRoleAssignmentPolicy.STAFF_ROLES.contains(role)) {
+            throw new InvalidStaffRoleException(role);
+        }
+    }
+
+    private Set<Long> grantedPermissionIds(String role) {
+        return rolePermissionRepository.findByRole(role).stream()
+                .map(RolePermission::getPermissionId)
+                .collect(Collectors.toSet());
+    }
+
+    private List<PermissionResponse> permissionsOf(Set<Long> included, Set<Long> excluded) {
+        return permissionRepository.findAllById(included).stream()
+                .filter(permission -> !excluded.contains(permission.getId()))
+                .sorted(Comparator.comparing(Permission::getModule).thenComparing(Permission::getCode))
+                .map(permission -> new PermissionResponse(permission.getCode(), permission.getDescription(),
+                        permission.isFixedToDirector(), permission.isSensitive()))
+                .toList();
+    }
+}
