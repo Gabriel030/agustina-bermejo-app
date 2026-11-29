@@ -145,7 +145,12 @@ GIT_SHA=$(git rev-parse --short HEAD) BUILD_TIME=$(date -u +%Y-%m-%dT%H:%M:%SZ) 
   docker compose --env-file deploy/.env -f docker-compose.prod.yml build
 ```
 
-Sin `GIT_SHA` y `BUILD_TIME` el backend informa `unknown` y el front muestra solo el tag.
+Sin `GIT_SHA` y `BUILD_TIME` el backend informa `unknown` y el front muestra solo el tag. Sin
+`APP_VERSION` real (build vacío) el pie del front no se muestra: nunca se muestra un timestamp como versión.
+
+La versión, el sha y la fecha viajan dentro del bundle público del front: cualquiera que abra la
+página puede leerlos. Que solo el Director vea el pie es un filtro visual, no un control de acceso;
+no hay que tratar esos datos como secretos.
 
 ## Actualizar a una versión nueva (con migraciones)
 

@@ -1,7 +1,3 @@
-const BUILD_VERSION = import.meta.env.VITE_APP_VERSION;
-const BUILD_SHA = import.meta.env.VITE_BUILD_SHA;
-const BUILD_TIME = import.meta.env.VITE_BUILD_TIME;
-
 export function formatVersionLabel(version, sha, builtAt) {
   if (!version) return '';
   const parts = [`Versión ${version}`];
@@ -10,7 +6,11 @@ export function formatVersionLabel(version, sha, builtAt) {
   return parts.join(' · ');
 }
 
-export function VersionLabel({ version = BUILD_VERSION, sha = BUILD_SHA, builtAt = BUILD_TIME }) {
+export function VersionLabel({
+  version = import.meta.env.VITE_BUILD_VERSION,
+  sha = import.meta.env.VITE_BUILD_SHA,
+  builtAt = import.meta.env.VITE_BUILD_TIME,
+}) {
   const label = formatVersionLabel(version, sha, builtAt);
   if (!label) return null;
   return (
