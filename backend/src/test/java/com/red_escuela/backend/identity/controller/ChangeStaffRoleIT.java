@@ -220,6 +220,18 @@ class ChangeStaffRoleIT extends AbstractIntegrationTest {
     }
 
     @Test
+    void changeStaffRolePermissionIsFixedToDirectorAndGrantedOnlyToTheDirectorRow() {
+        assertThat(jdbc.queryForObject("select fixed_to_director from permission where code = 'identity.change_staff_role'",
+                Boolean.class)).isTrue();
+        assertThat(grantedRoles("identity.change_staff_role")).containsExactly("DIRECTOR");
+    }
+
+    private List<String> grantedRoles(String permissionCode) {
+        return jdbc.queryForList("select rp.role from role_permission rp join permission p on p.id = rp.permission_id where p.code = ?",
+                String.class, permissionCode);
+    }
+
+    @Test
     void repeatingTheSameChangeReturnsConflict() throws Exception {
         Person director = person("DIRECTOR");
         Person target = person("ADMINISTRATIVO");

@@ -76,7 +76,7 @@ public class StaffRoleChangeImpactReader {
                 .filter(permission -> !excluded.contains(permission.getId()))
                 .sorted(Comparator.comparing(Permission::getModule).thenComparing(Permission::getCode))
                 .map(permission -> new PermissionResponse(permission.getCode(), permission.getDescription(),
-                        permission.isFixedToDirector(), permission.isSensitive()))
+                        permission.isFixedToDirector(), permission.isDirectorIrrevocable(), permission.isSensitive()))
                 .toList();
     }
 }

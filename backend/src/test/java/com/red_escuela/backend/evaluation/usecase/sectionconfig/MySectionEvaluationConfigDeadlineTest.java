@@ -30,7 +30,7 @@ class MySectionEvaluationConfigDeadlineTest {
 
     @Test
     void useCaseAppliesTheInstitutionDueDaysToTheResponse() {
-        when(reader.read()).thenReturn(new InstitutionAcademicSettings(5, 40, false));
+        when(reader.read()).thenReturn(new InstitutionAcademicSettings(5, 40, false, 5));
         var finder = mock(SectionEvaluationConfigFinder.class);
         var assembler = mock(SectionEvaluationConfigResponseAssembler.class);
         var config = mock(SectionEvaluationConfig.class);

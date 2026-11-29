@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Link, Route, Routes } from 'react-router-dom';
@@ -7,8 +7,10 @@ import { renderWithProviders } from '@/test/renderWithProviders';
 import { ThemeProvider } from '@/context/ThemeContext';
 import { RoleShell } from '@/layouts/RoleShell';
 
+const session = vi.hoisted(() => ({ roles: ['DIRECTOR'] }));
+
 vi.mock('@/context/AuthContext', () => ({
-  useAuth: () => ({ usuario: { nombre: 'Ana', apellido: 'Perez', roles: ['DIRECTOR'] }, roles: ['DIRECTOR'], logout: vi.fn() }),
+  useAuth: () => ({ usuario: { nombre: 'Ana', apellido: 'Perez', roles: session.roles }, roles: session.roles, logout: vi.fn() }),
 }));
 
 const ITEMS = [{ to: '/director/inicio', label: 'Inicio', icon: Home }];
@@ -23,6 +25,36 @@ function renderShell(route = '/director/inicio') {
 }
 
 describe('RoleShell', () => {
+  afterEach(() => {
+    session.roles = ['DIRECTOR'];
+    vi.unstubAllEnvs();
+  });
+
+  it('director sees the version label when the build has a version', () => {
+    vi.stubEnv('VITE_BUILD_VERSION', 'v1.4.0');
+
+    renderShell();
+
+    expect(screen.getByTestId('version-label')).toHaveTextContent('Versión v1.4.0');
+  });
+
+  it('director sees no version label when the build has no version', () => {
+    vi.stubEnv('VITE_BUILD_VERSION', '');
+
+    renderShell();
+
+    expect(screen.queryByTestId('version-label')).not.toBeInTheDocument();
+  });
+
+  it('non director never sees the version label', () => {
+    vi.stubEnv('VITE_BUILD_VERSION', 'v1.4.0');
+    session.roles = ['DOCENTE'];
+
+    renderShell();
+
+    expect(screen.queryByTestId('version-label')).not.toBeInTheDocument();
+  });
+
   it('shell wrapper reads the spacing variables', () => {
     const { container } = renderShell();
 

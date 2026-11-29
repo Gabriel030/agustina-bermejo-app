@@ -53,9 +53,7 @@ public class PermissionGridReader {
         }
         List<RolePermissionsResponse> roleRows = new ArrayList<>();
         for (String role : roles) {
-            List<String> codes = PermissionGridRoles.DIRECTOR.equals(role)
-                    ? permissions.stream().map(Permission::getCode).sorted().toList()
-                    : List.copyOf(grantedByRole.getOrDefault(role, new TreeSet<>()));
+            List<String> codes = List.copyOf(grantedByRole.getOrDefault(role, new TreeSet<>()));
             roleRows.add(new RolePermissionsResponse(role, codes));
         }
         Map<String, PermissionModuleMode> storedModes = new HashMap<>();

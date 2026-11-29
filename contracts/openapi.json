@@ -68,6 +68,12 @@
           "announcementEmailEnabled" : {
             "type" : "boolean"
           },
+          "approvalPendingValidityYears" : {
+            "format" : "int32",
+            "maximum" : 20,
+            "minimum" : 1,
+            "type" : "integer"
+          },
           "evaluationConfigDueDays" : {
             "format" : "int32",
             "maximum" : 120,
@@ -89,6 +95,10 @@
           "announcementEmailEnabled" : {
             "type" : "boolean"
           },
+          "approvalPendingValidityYears" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
           "evaluationConfigDueDays" : {
             "format" : "int32",
             "type" : "integer"
@@ -98,7 +108,7 @@
             "type" : "integer"
           }
         },
-        "required" : [ "announcementEmailEnabled", "evaluationConfigDueDays", "justificationDeadlineBusinessDays" ],
+        "required" : [ "announcementEmailEnabled", "approvalPendingValidityYears", "evaluationConfigDueDays", "justificationDeadlineBusinessDays" ],
         "type" : "object"
       },
       "AccountCreationConsentChoice" : {
@@ -13372,6 +13382,9 @@
           "description" : {
             "type" : "string"
           },
+          "directorIrrevocable" : {
+            "type" : "boolean"
+          },
           "fixedToDirector" : {
             "type" : "boolean"
           },
@@ -13379,7 +13392,7 @@
             "type" : "boolean"
           }
         },
-        "required" : [ "code", "description", "fixedToDirector", "sensitive" ],
+        "required" : [ "code", "description", "directorIrrevocable", "fixedToDirector", "sensitive" ],
         "type" : "object"
       },
       "PersonResponse" : {
