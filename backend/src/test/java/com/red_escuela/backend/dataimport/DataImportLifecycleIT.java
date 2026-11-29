@@ -362,6 +362,36 @@ class DataImportLifecycleIT extends AbstractIntegrationTest {
     }
 
     @Test
+    void reportDownloadIsAuditedWithActorAndFileName() throws Exception {
+        long batchId = createBatch();
+
+        mockMvc.perform(get("/data-imports/" + batchId + "/report.csv").header("Authorization", bearer()))
+                .andExpect(status().isOk());
+
+        assertThat(jdbc.queryForObject("select after_value from audit_log where action = 'DATA_IMPORT_REPORT_DOWNLOADED' and entity_id = ? and actor_person_id is not null",
+                String.class, batchId)).isEqualTo("reporte-importacion-" + batchId + ".csv");
+    }
+
+    @Test
+    void templateDownloadIsAuditedWithActorAndFileName() throws Exception {
+        long before = jdbc.queryForObject("select count(*) from audit_log where action = 'DATA_IMPORT_TEMPLATE_DOWNLOADED'", Long.class);
+
+        mockMvc.perform(get("/data-imports/templates/PERSONS").header("Authorization", bearer()))
+                .andExpect(status().isOk());
+
+        assertThat(jdbc.queryForObject("select count(*) from audit_log where action = 'DATA_IMPORT_TEMPLATE_DOWNLOADED'", Long.class)).isEqualTo(before + 1);
+        assertThat(jdbc.queryForObject("select after_value from audit_log where action = 'DATA_IMPORT_TEMPLATE_DOWNLOADED' order by id desc limit 1",
+                String.class)).isEqualTo("plantilla-persons.csv");
+        assertThat(jdbc.queryForObject("select count(*) from audit_log where action = 'DATA_IMPORT_TEMPLATE_DOWNLOADED' and actor_person_id is not null and actor_role = 'DIRECTOR'",
+                Long.class)).isEqualTo(before + 1);
+    }
+
+    @Test
+    void downloadPermissionIsMarkedSensitive() {
+        assertThat(jdbc.queryForObject("select sensitive from permission where code = 'dataimport.download'", Boolean.class)).isTrue();
+    }
+
+    @Test
     void newEndpointsAreReservedForDirectors() throws Exception {
         long batchId = createBatch();
         String studentToken = tokenFor("ALUMNO");
