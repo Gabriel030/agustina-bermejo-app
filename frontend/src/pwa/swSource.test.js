@@ -9,9 +9,9 @@ const source = readFileSync(resolve(cwd(), 'src/sw.js'), 'utf8')
 const isCachedNavigation = (path) => !NAVIGATION_DENYLIST.some((pattern) => pattern.test(path))
 
 describe('sw.js', () => {
-  it('precachesTheBuildManifestAndRoutesNavigationsToTheShell', () => {
+  it('precachesTheBuildManifestAndRoutesNavigationsNetworkFirstWithTheShellAsOfflineFallback', () => {
     expect(source).toContain('precacheAndRoute(self.__WB_MANIFEST)')
-    expect(source).toContain("createHandlerBoundToURL('/index.html')")
+    expect(source).toContain("matchPrecache('/index.html')")
     expect(source).toContain('NavigationRoute')
   })
 
@@ -21,9 +21,9 @@ describe('sw.js', () => {
     expect(source).toMatch(/if \(isSkipWaitingMessage\(event\.data\)\) self\.skipWaiting\(\)/)
   })
 
-  it('declaresRuntimeCachingOnlyForHashedStaticAssets', () => {
+  it('declaresRuntimeCachingForHashedStaticAssetsAndNetworkFirstOnlyForNavigations', () => {
     expect(source).not.toContain('StaleWhileRevalidate')
-    expect(source).not.toContain('NetworkFirst')
+    expect(source.match(/new NetworkFirst/g)).toHaveLength(1)
     expect(source).not.toContain('fetch')
     expect(source.match(/new CacheFirst/g)).toHaveLength(1)
     expect(source).toContain('isStaticAssetRequest(url, self.location.origin)')

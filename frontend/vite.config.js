@@ -28,7 +28,10 @@ export default defineConfig(({ mode }) => ({
         const env = loadEnv(mode, '.', 'VITE_')
         const withOrigin = html.replace('__API_ORIGIN__', resolveApiOrigin(env.VITE_API_BASE_URL))
         if (!cspInHeader(env)) return withOrigin
-        return withOrigin.replace(/\s*<meta http-equiv="Content-Security-Policy"[^>]*>/, '')
+        return withOrigin.replace(
+          /\s*<meta http-equiv="Content-Security-Policy"[^>]*>/,
+          '\n    <meta name="csp-nonce" content="{{placeholder "http.request.uuid"}}" />',
+        )
       },
     },
     {
