@@ -1,4 +1,6 @@
+import { Buscador } from '@/components/Buscador';
 import { EmptyState } from '@/components/EmptyState';
+import { Paginador } from '@/components/Paginador';
 import { Skeleton } from '@/components/Skeleton';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { nombreDeInstancia } from '@/lib/avisos';
@@ -14,7 +16,7 @@ function columnasDeNotas(destinatarios, segmentKey) {
   return [...numeros].sort((a, b) => a - b).map((numero) => ({ numero, campo, label: nombreDeInstancia(segmentKey, numero) }));
 }
 
-export function RosterSegmento({ abierto, titulo, descripcion, destinatarios, segmentKey, isLoading, isError, onClose }) {
+export function RosterSegmento({ abierto, titulo, descripcion, destinatarios, segmentKey, isLoading, isError, onClose, paginacion }) {
   const lista = destinatarios ?? [];
   const columnas = columnasDeNotas(lista, segmentKey);
 
@@ -26,11 +28,24 @@ export function RosterSegmento({ abierto, titulo, descripcion, destinatarios, se
           {descripcion && <DialogDescription>{descripcion}</DialogDescription>}
         </DialogHeader>
 
+        {paginacion && (
+          <Buscador
+            value={paginacion.termino}
+            onChange={paginacion.onBuscar}
+            placeholder="Buscar por nombre o legajo"
+            ariaLabel="Buscar destinatario"
+          />
+        )}
+
         {isLoading && <Skeleton className="h-32" />}
 
         {isError && <EmptyState icon="⚠️" title="No pudimos cargar los destinatarios" />}
 
-        {!isLoading && !isError && lista.length === 0 && (
+        {!isLoading && !isError && lista.length === 0 && paginacion?.termino && (
+          <EmptyState title="Ningún destinatario coincide con la búsqueda" />
+        )}
+
+        {!isLoading && !isError && lista.length === 0 && !paginacion?.termino && (
           <EmptyState
             title="Todavía no hay destinatarios"
             description="El grupo se calcula en el momento del envío."
@@ -77,6 +92,10 @@ export function RosterSegmento({ abierto, titulo, descripcion, destinatarios, se
               </TableBody>
             </Table>
           </div>
+        )}
+
+        {paginacion && (
+          <Paginador page={paginacion.pagina} totalPages={paginacion.totalPaginas} onChange={paginacion.onCambiarPagina} />
         )}
       </DialogContent>
     </Dialog>

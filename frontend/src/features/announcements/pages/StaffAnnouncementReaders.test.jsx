@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { Routes, Route } from 'react-router-dom';
 import { errorBody } from '@/test/fixtures/errors';
+import { fakeRecipients, recipientsPageResponse } from '@/test/mocks/announcementRecipientsHandler';
 import { server } from '@/test/mocks/server';
 import { renderWithProviders } from '@/test/renderWithProviders';
 import { StaffAnnouncementReaders } from './StaffAnnouncementReaders';
@@ -77,6 +78,14 @@ describe('StaffAnnouncementReaders', () => {
     await userEvent.clear(search);
     await userEvent.type(search, 'zzz');
     expect(screen.getByText('Sin resultados')).toBeInTheDocument();
+  });
+
+  it('loads every batch of recipients so the unopened and opened tabs count everybody', async () => {
+    mockBackend();
+    server.use(http.get(`${API}/announcements/:id/recipients`, ({ request }) => recipientsPageResponse(request, fakeRecipients(1200))));
+    renderReaders();
+
+    expect(await screen.findByRole('tab', { name: /Sin abrir/ })).toHaveTextContent('1200');
   });
 
   it('paginates ten recipients per page', async () => {
