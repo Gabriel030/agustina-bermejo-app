@@ -14,7 +14,7 @@ Dar de baja a un alumno de una materia, un módulo, un curso o una carrera, o pa
 ## Quién puede
 
 - **Preceptor, Administrativo, Subdirector y Director:** dan de baja desde el legajo.
-- **Alumno:** pide el cambio de comisión desde **Trámites**.
+- **Alumno:** se da de baja de una materia desde su detalle y pide el cambio de comisión desde **Trámites**.
 
 ## Pasos
 
@@ -25,6 +25,8 @@ Dar de baja (personal):
 3. Escribí el motivo. Si querés, cambiá la fecha de baja (por defecto es hoy).
 4. Para curso o carrera, escribí la palabra que pide el cuadro para confirmar.
 5. Confirmá.
+
+Darse de baja de una materia (alumno): en el detalle de la materia, tocá **Darme de baja** y confirmá.
 
 Cambiar de comisión (alumno):
 
@@ -46,4 +48,3 @@ Cambiar de comisión (alumno):
 
 - Dejar el motivo vacío o no escribir la palabra de confirmación.
 
-Pendiente de verificar: si el alumno puede darse de baja por sí mismo; en el código revisado solo se vio el cambio de comisión.

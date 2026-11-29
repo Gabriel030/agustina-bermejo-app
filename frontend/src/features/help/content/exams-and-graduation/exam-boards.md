@@ -48,4 +48,4 @@ En **Mesa de examen** se ven los llamados a final, se gestiona el tribunal, se c
 - «Hay alumnos con nota final cargada: no se puede reprogramar ni cancelar la mesa».
 - «La fecha elegida es feriado o no es un día hábil».
 
-Pendiente de verificar: no encontré en el código revisado un botón para crear una mesa nueva ni cómo se arma el llamado; confirmar desde dónde se crea.
+La pantalla de mesas no tiene un botón para crear una mesa nueva: el servicio existe pero no hay pantalla que lo use. Pendiente de verificar: cómo se abre hoy un llamado.

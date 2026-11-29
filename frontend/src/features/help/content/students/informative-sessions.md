@@ -33,4 +33,4 @@ Conocer la oferta con quienes la dictan y reservar tu lugar.
 
 - «Todavía no hay reuniones programadas»: cuando se programe una, aparece acá.
 
-Pendiente de verificar: si se puede cancelar la reserva.
+La reserva no se puede cancelar desde la app. Si no podés asistir, avisá a Secretaría.
