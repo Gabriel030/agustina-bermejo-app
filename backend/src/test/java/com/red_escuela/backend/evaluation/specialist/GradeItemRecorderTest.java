@@ -1759,4 +1759,20 @@ class GradeItemRecorderTest extends AbstractIntegrationTest {
         assertThat(pending.enrollment().getStatus()).isEqualTo(EnrollmentStatus.REGULAR);
         assertThat(pending.enrollment().getFinalScore()).isNull();
     }
+
+    @Test
+    void givenAnOldApprovalPendingByFinalExam_whenTheJobRuns_thenItIsNotTouched() {
+        PendingPromotion pending = promotedWithUnmetPrerequisite("71000371");
+        pending.enrollment().setFinalGradeType(FinalGradeType.FINAL_EXAM);
+        gradedOn(pending, JOB_DAY.minusYears(9));
+
+        int expired = expireApprovalPendingPromotionsJob.expireDuePromotionsOn(JOB_DAY);
+        entityManager.flush();
+        entityManager.refresh(pending.enrollment());
+
+        assertThat(expired).isZero();
+        assertThat(pending.enrollment().getStatus()).isEqualTo(EnrollmentStatus.APPROVAL_PENDING);
+        assertThat(pending.enrollment().getFinalGradeType()).isEqualTo(FinalGradeType.FINAL_EXAM);
+        assertThat(pending.enrollment().getFinalScore()).isNotNull();
+    }
 }

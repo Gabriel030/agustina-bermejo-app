@@ -11,6 +11,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 
@@ -92,7 +93,7 @@ public class SectionEnrollmentFinder {
                 .orElseThrow(() -> new SectionEnrollmentNotFoundException(id));
     }
 
-    public List<Long> findPendingPromotionIdsGradedBefore(java.time.LocalDate gradedBefore) {
+    public List<Long> findPendingPromotionIdsGradedBefore(LocalDate gradedBefore) {
         return programEnrollmentRepository.findIdsByStatusAndFinalGradeTypeGradedBefore(
                 EnrollmentStatus.APPROVAL_PENDING, FinalGradeType.PROMOTION, gradedBefore);
     }
