@@ -5375,11 +5375,11 @@
       "CreateExamBoardRequest" : {
         "properties" : {
           "classroom" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "courseSubjectId" : {
             "format" : "int64",
-            "type" : "integer"
+            "type" : [ "integer", "null" ]
           },
           "examDate" : {
             "format" : "date-time",
@@ -5387,22 +5387,29 @@
           },
           "registrationEnd" : {
             "format" : "date-time",
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "registrationStart" : {
             "format" : "date-time",
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "subjectId" : {
             "format" : "int64",
-            "type" : "integer"
+            "type" : [ "integer", "null" ]
           },
           "termId" : {
             "format" : "int64",
             "type" : "integer"
+          },
+          "tribunalInstructorIds" : {
+            "items" : {
+              "format" : "int64",
+              "type" : "integer"
+            },
+            "type" : [ "array", "null" ]
           }
         },
-        "required" : [ "classroom", "courseSubjectId", "examDate", "registrationEnd", "registrationStart", "subjectId", "termId" ],
+        "required" : [ "examDate", "termId" ],
         "type" : "object"
       },
       "CreateGradeItemRequest" : {
