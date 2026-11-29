@@ -1,7 +1,13 @@
 package com.red_escuela.backend.identity.controller;
 
 import com.red_escuela.backend.academicstructure.CycleTestFixtures;
+import com.red_escuela.backend.academicstructure.domain.SectionKind;
 import com.red_escuela.backend.academicstructure.entity.Instructor;
+import com.red_escuela.backend.evaluation.entity.ClosureStatus;
+import com.red_escuela.backend.evaluation.entity.CommissionClosure;
+import com.red_escuela.backend.evaluation.entity.ExamBoard;
+import com.red_escuela.backend.evaluation.entity.ExamBoardInstructor;
+import com.red_escuela.backend.evaluation.entity.ExamBoardStatus;
 import com.red_escuela.backend.academicstructure.entity.SubjectSection;
 import com.red_escuela.backend.config.AbstractIntegrationTest;
 import com.red_escuela.backend.identity.entity.Person;
@@ -23,6 +29,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -101,6 +108,105 @@ class ChangeStaffRoleIT extends AbstractIntegrationTest {
                 .andExpect(jsonPath("$.teachingAssignments[0].referenceId").value(section.getId()));
 
         assertThat(roleNames(teacher)).containsExactly("DOCENTE");
+    }
+
+    @Test
+    void teacherWithOpenClosureReportOfAnInactiveCommissionCannotChangeRole() throws Exception {
+        Person director = person("DIRECTOR");
+        Person teacher = person("DOCENTE");
+        SubjectSection section = assignToInactiveSection(teacher);
+        CommissionClosure closure = persistClosure(section, ClosureStatus.REOPENED);
+
+        mockMvc.perform(changeRole(director, teacher.getId(), "PRECEPTOR", "Pase a preceptoría"))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("STAFF_HAS_ACTIVE_TEACHING_ASSIGNMENTS"));
+        mockMvc.perform(impactOf(director, teacher))
+                .andExpect(jsonPath("$.teachingAssignmentCount").value(1))
+                .andExpect(jsonPath("$.teachingAssignments[0].kind").value("OPEN_CLOSURE_REPORT"))
+                .andExpect(jsonPath("$.teachingAssignments[0].referenceId").value(closure.getId()));
+    }
+
+    @Test
+    void teacherInTheTribunalOfAFutureExamBoardCannotChangeRole() throws Exception {
+        Person director = person("DIRECTOR");
+        Person teacher = person("DOCENTE");
+        ExamBoard board = persistBoardWithTribunal(teacher, LocalDateTime.now().plusDays(10));
+
+        mockMvc.perform(changeRole(director, teacher.getId(), "PRECEPTOR", "Pase a preceptoría"))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("STAFF_HAS_ACTIVE_TEACHING_ASSIGNMENTS"));
+        mockMvc.perform(impactOf(director, teacher))
+                .andExpect(jsonPath("$.teachingAssignmentCount").value(1))
+                .andExpect(jsonPath("$.teachingAssignments[0].kind").value("EXAM_BOARD"))
+                .andExpect(jsonPath("$.teachingAssignments[0].referenceId").value(board.getId()));
+    }
+
+    @Test
+    void closedClosureReportAndPastExamBoardDoNotBlockTheChange() throws Exception {
+        Person director = person("DIRECTOR");
+        Person teacher = person("DOCENTE");
+        SubjectSection section = assignToInactiveSection(teacher);
+        persistClosure(section, ClosureStatus.CLOSED);
+        persistBoardWithTribunal(teacher, LocalDateTime.now().minusDays(10));
+
+        mockMvc.perform(impactOf(director, teacher))
+                .andExpect(jsonPath("$.teachingAssignmentCount").value(0));
+        mockMvc.perform(changeRole(director, teacher.getId(), "PRECEPTOR", "Pase a preceptoría"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.role").value("PRECEPTOR"));
+    }
+
+    private MockHttpServletRequestBuilder impactOf(Person actor, Person teacher) {
+        return get("/staff/role-change-impact").param("fromRole", "DOCENTE").param("toRole", "PRECEPTOR")
+                .param("personId", teacher.getId().toString()).header("Authorization", bearer(actor));
+    }
+
+    private Instructor instructorOf(Person teacher) {
+        List<Instructor> existing = entityManager
+                .createQuery("select i from Instructor i where i.person.id = :personId", Instructor.class)
+                .setParameter("personId", teacher.getId()).getResultList();
+        if (!existing.isEmpty()) {
+            return existing.get(0);
+        }
+        Instructor instructor = new Instructor();
+        instructor.setPerson(teacher);
+        entityManager.persist(instructor);
+        return instructor;
+    }
+
+    private SubjectSection assignToInactiveSection(Person teacher) {
+        CycleTestFixtures fixtures = new CycleTestFixtures(entityManager);
+        SubjectSection section = fixtures.section(fixtures.subject(), fixtures.term(2060 + (int) (System.nanoTime() % 30)),
+                StatusType.INACTIVE, null);
+        fixtures.assignLead(section, instructorOf(teacher));
+        entityManager.flush();
+        return section;
+    }
+
+    private CommissionClosure persistClosure(SubjectSection section, ClosureStatus closureStatus) {
+        CommissionClosure closure = CommissionClosure.builder().sectionKind(SectionKind.PROGRAM)
+                .sectionId(section.getId()).status(closureStatus)
+                .reportNumber("ACTA-1").book("Libro 1").folio("1").closedById(person("DIRECTOR").getId())
+                .closedAt(LocalDateTime.now()).build();
+        entityManager.persist(closure);
+        entityManager.flush();
+        return closure;
+    }
+
+    private ExamBoard persistBoardWithTribunal(Person teacher, LocalDateTime examDate) {
+        CycleTestFixtures fixtures = new CycleTestFixtures(entityManager);
+        ExamBoard board = new ExamBoard();
+        board.setSubject(fixtures.subject());
+        board.setTerm(fixtures.term(2060 + (int) (System.nanoTime() % 30)));
+        board.setExamDate(examDate);
+        board.setStatus(ExamBoardStatus.SCHEDULED);
+        entityManager.persist(board);
+        ExamBoardInstructor member = new ExamBoardInstructor();
+        member.setExamBoard(board);
+        member.setInstructor(instructorOf(teacher));
+        entityManager.persist(member);
+        entityManager.flush();
+        return board;
     }
 
     @Test

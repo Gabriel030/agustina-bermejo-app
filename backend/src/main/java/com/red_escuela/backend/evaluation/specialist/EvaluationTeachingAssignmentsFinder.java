@@ -39,7 +39,7 @@ public class EvaluationTeachingAssignmentsFinder implements StaffTeachingAssignm
     public List<TeachingAssignmentView> findActiveTeachingAssignments(Long personId) {
         LocalDateTime now = LocalDateTime.now(clock);
         Stream<TeachingAssignmentView> openClosureReports = instructorActiveSectionsFinder
-                .findActiveSectionsOfPerson(personId, now).stream()
+                .findAllSectionsOfPerson(personId).stream()
                 .flatMap(this::openClosureReportOf);
         Stream<TeachingAssignmentView> scheduledBoards = examBoardRepository
                 .findScheduledBoardsOfTribunalMember(personId, now).stream()

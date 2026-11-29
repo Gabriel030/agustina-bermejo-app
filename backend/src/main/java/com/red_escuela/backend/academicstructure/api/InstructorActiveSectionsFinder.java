@@ -38,6 +38,24 @@ public class InstructorActiveSectionsFinder {
                 .orElse(List.of());
     }
 
+    public List<CycleSectionRef> findAllSectionsOfPerson(Long personId) {
+        return instructorRepository.findByPerson_Id(personId)
+                .map(this::allSectionsOf)
+                .orElse(List.of());
+    }
+
+    private List<CycleSectionRef> allSectionsOf(Instructor instructor) {
+        Stream<CycleSectionRef> programSections = programInstructorRepository
+                .findDetailedByInstructorId(instructor.getId()).stream()
+                .map(assignment -> new CycleSectionRef(SectionKind.PROGRAM, assignment.getSection().getId(),
+                        assignment.getSection().getName(), null));
+        Stream<CycleSectionRef> courseSections = courseInstructorRepository
+                .findDetailedByInstructorId(instructor.getId()).stream()
+                .map(assignment -> new CycleSectionRef(SectionKind.COURSE, assignment.getSection().getId(),
+                        assignment.getSection().getName(), null));
+        return Stream.concat(programSections, courseSections).toList();
+    }
+
     private List<CycleSectionRef> activeSectionsOf(Instructor instructor, LocalDateTime now) {
         Stream<CycleSectionRef> programSections = programInstructorRepository
                 .findDetailedByInstructorId(instructor.getId()).stream()
