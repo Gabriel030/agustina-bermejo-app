@@ -86,14 +86,20 @@ class ChangeStaffRoleIT extends AbstractIntegrationTest {
     }
 
     @Test
-    void roleOutsideTheHierarchyReturnsForbidden() throws Exception {
+    void directorChangesAnyStaffRoleIncludingTeacherAndPreceptor() throws Exception {
         Person director = person("DIRECTOR");
-        Person target = person("ADMINISTRATIVO");
+        Person administrative = person("ADMINISTRATIVO");
+        Person preceptor = person("PRECEPTOR");
 
-        mockMvc.perform(changeRole(director, target.getId(), "DOCENTE", "Pase a docencia"))
-                .andExpect(status().isForbidden());
+        mockMvc.perform(changeRole(director, administrative.getId(), "DOCENTE", "Pase a docencia"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.role").value("DOCENTE"));
+        mockMvc.perform(changeRole(director, preceptor.getId(), "ADMINISTRATIVO", "Ascenso"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.role").value("ADMINISTRATIVO"));
 
-        assertThat(roleNames(target)).containsExactly("ADMINISTRATIVO");
+        assertThat(roleNames(administrative)).containsExactly("DOCENTE");
+        assertThat(roleNames(preceptor)).containsExactly("ADMINISTRATIVO");
     }
 
     @Test

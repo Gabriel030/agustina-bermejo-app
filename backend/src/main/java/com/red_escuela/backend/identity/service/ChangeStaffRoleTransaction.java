@@ -12,6 +12,7 @@ import com.red_escuela.backend.identity.repository.PersonRepository;
 import com.red_escuela.backend.identity.repository.RoleRepository;
 import com.red_escuela.backend.identity.specialist.IdentityAuditRecorder;
 import com.red_escuela.backend.identity.specialist.SessionRevoker;
+import com.red_escuela.backend.identity.specialist.StaffInstructorProfileCreator;
 import com.red_escuela.backend.identity.specialist.StaffRoleAssignmentPolicy;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -25,10 +26,13 @@ public class ChangeStaffRoleTransaction {
     private final StaffRoleAssignmentPolicy staffRoleAssignmentPolicy;
     private final SessionRevoker sessionRevoker;
     private final IdentityAuditRecorder identityAuditRecorder;
+    private final StaffInstructorProfileCreator staffInstructorProfileCreator;
 
     public ChangeStaffRoleTransaction(PersonRepository personRepository, RoleRepository roleRepository,
                                       StaffRoleAssignmentPolicy staffRoleAssignmentPolicy,
-                                      SessionRevoker sessionRevoker, IdentityAuditRecorder identityAuditRecorder) {
+                                      SessionRevoker sessionRevoker, IdentityAuditRecorder identityAuditRecorder,
+                                      StaffInstructorProfileCreator staffInstructorProfileCreator) {
+        this.staffInstructorProfileCreator = staffInstructorProfileCreator;
         this.personRepository = personRepository;
         this.roleRepository = roleRepository;
         this.staffRoleAssignmentPolicy = staffRoleAssignmentPolicy;
@@ -49,8 +53,6 @@ public class ChangeStaffRoleTransaction {
         if (!StaffRoleAssignmentPolicy.STAFF_ROLES.contains(newRole)) {
             throw new InvalidStaffRoleException(newRole);
         }
-        staffRoleAssignmentPolicy.requireCanAssign(previousRole);
-        staffRoleAssignmentPolicy.requireCanAssign(newRole);
         if (previousRole.equals(newRole)) {
             throw new StaffRoleUnchangedException(newRole);
         }
@@ -59,6 +61,9 @@ public class ChangeStaffRoleTransaction {
         person.getRoles().removeIf(current -> previousRole.equals(current.getName()));
         person.getRoles().add(role);
         personRepository.save(person);
+        if ("DOCENTE".equals(newRole)) {
+            staffInstructorProfileCreator.createInstructorProfileFor(person);
+        }
         sessionRevoker.revokeAllSessions(person);
         identityAuditRecorder.recordStaffRoleChanged(person, previousRole, newRole, request.reason());
         return new UpdatedStaff(person, newRole);
