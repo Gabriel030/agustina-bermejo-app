@@ -20,6 +20,7 @@ import com.red_escuela.backend.identity.usecase.staff.StaffUseCaseResult;
 import com.red_escuela.backend.identity.usecase.staff.UpdateStaffCommand;
 import com.red_escuela.backend.identity.usecase.staff.UpdateStaffUseCase;
 import com.red_escuela.backend.identity.usecase.staff.WithdrawStaffUseCase;
+import io.swagger.v3.oas.annotations.Operation;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import com.red_escuela.backend.shared.permission.RequiresPermission;
@@ -122,6 +123,7 @@ public class StaffController {
     }
 
     @PutMapping("/{id}/role")
+    @Operation(description = "Repetir el mismo cambio responde 409 STAFF_ROLE_UNCHANGED; un Docente con comisiones, actas o mesas vigentes responde 409 STAFF_HAS_ACTIVE_TEACHING_ASSIGNMENTS")
     @RequiresPermission(code = "identity.change_staff_role", legacyRoles = "ROLE_DIRECTOR")
     public StaffResponse changeRole(@PathVariable Long id, @Valid @RequestBody ChangeStaffRoleRequest request) {
         StaffUseCaseResult result = changeStaffRoleUseCase.changeRole(new ChangeStaffRoleCommand(id, request));
@@ -130,8 +132,9 @@ public class StaffController {
 
     @GetMapping("/role-change-impact")
     @RequiresPermission(code = "identity.change_staff_role", legacyRoles = "ROLE_DIRECTOR")
-    public StaffRoleChangeImpactResponse getRoleChangeImpact(@RequestParam String fromRole, @RequestParam String toRole) {
-        return getStaffRoleChangeImpactUseCase.get(fromRole, toRole);
+    public StaffRoleChangeImpactResponse getRoleChangeImpact(@RequestParam String fromRole, @RequestParam String toRole,
+                                                             @RequestParam(required = false) Long personId) {
+        return getStaffRoleChangeImpactUseCase.get(fromRole, toRole, personId);
     }
 
     @PostMapping("/{id}/reset-password")

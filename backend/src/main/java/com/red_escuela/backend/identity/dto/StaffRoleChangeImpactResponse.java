@@ -6,5 +6,7 @@ public record StaffRoleChangeImpactResponse(
         String fromRole,
         String toRole,
         List<PermissionResponse> gainedPermissions,
-        List<PermissionResponse> lostPermissions) {
+        List<PermissionResponse> lostPermissions,
+        int teachingAssignmentCount,
+        List<StaffTeachingAssignmentResponse> teachingAssignments) {
 }

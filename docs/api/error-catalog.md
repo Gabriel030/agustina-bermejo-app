@@ -690,6 +690,7 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `SESSION_FULL` | no | `SessionFullException` | enrollment |
 | `SIGNATORY_INACTIVE` | no | `SignatoryInactiveException` | graduation |
 | `SIGNATORY_NOT_ALLOWED_FOR_DOCUMENT_TYPE` | no | `SignatoryNotAllowedForDocumentTypeException` | graduation |
+| `STAFF_HAS_ACTIVE_TEACHING_ASSIGNMENTS` | no | `StaffHasActiveTeachingAssignmentsException` | identity |
 | `STAFF_PASSWORD_RESET_BLOCKED` | no | `StaffPasswordResetBlockedException` | identity |
 | `STAFF_ROLE_UNCHANGED` | no | `StaffRoleUnchangedException` | identity |
 | `STALE_EDIT` | no | `StaleEditException` | evaluation |

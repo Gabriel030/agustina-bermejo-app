@@ -1,5 +1,8 @@
 package com.red_escuela.backend.identity.controller;
 
+import com.red_escuela.backend.academicstructure.CycleTestFixtures;
+import com.red_escuela.backend.academicstructure.entity.Instructor;
+import com.red_escuela.backend.academicstructure.entity.SubjectSection;
 import com.red_escuela.backend.config.AbstractIntegrationTest;
 import com.red_escuela.backend.identity.entity.Person;
 import com.red_escuela.backend.identity.infrastructure.JwtService;
@@ -72,6 +75,53 @@ class ChangeStaffRoleIT extends AbstractIntegrationTest {
         assertThat(jdbc.queryForObject("select count(*) from refresh_token where person_id = ? and revoked = false",
                 Long.class, target.getId())).isZero();
         assertThat(tokenVersion(target)).isGreaterThan(tokenVersionBefore);
+    }
+
+    @Test
+    void teacherWithActiveCommissionCannotChangeRoleAndImpactListsTheAssignment() throws Exception {
+        Person director = person("DIRECTOR");
+        Person teacher = person("DOCENTE");
+        CycleTestFixtures fixtures = new CycleTestFixtures(entityManager);
+        Instructor instructor = new Instructor();
+        instructor.setPerson(teacher);
+        entityManager.persist(instructor);
+        SubjectSection section = fixtures.section(fixtures.subject(), fixtures.term(2060 + (int) (System.nanoTime() % 30)),
+                StatusType.ACTIVE, null);
+        fixtures.assignLead(section, instructor);
+        entityManager.flush();
+
+        mockMvc.perform(changeRole(director, teacher.getId(), "PRECEPTOR", "Pase a preceptoría"))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("STAFF_HAS_ACTIVE_TEACHING_ASSIGNMENTS"));
+        mockMvc.perform(get("/staff/role-change-impact").param("fromRole", "DOCENTE").param("toRole", "PRECEPTOR")
+                        .param("personId", teacher.getId().toString()).header("Authorization", bearer(director)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.teachingAssignmentCount").value(1))
+                .andExpect(jsonPath("$.teachingAssignments[0].kind").value("COMMISSION"))
+                .andExpect(jsonPath("$.teachingAssignments[0].referenceId").value(section.getId()));
+
+        assertThat(roleNames(teacher)).containsExactly("DOCENTE");
+    }
+
+    @Test
+    void teacherWithoutAssignmentsChangesRole() throws Exception {
+        Person director = person("DIRECTOR");
+        Person teacher = person("DOCENTE");
+
+        mockMvc.perform(changeRole(director, teacher.getId(), "PRECEPTOR", "Pase a preceptoría"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.role").value("PRECEPTOR"));
+    }
+
+    @Test
+    void repeatingTheSameChangeReturnsConflict() throws Exception {
+        Person director = person("DIRECTOR");
+        Person target = person("ADMINISTRATIVO");
+
+        mockMvc.perform(changeRole(director, target.getId(), "SUBDIRECTOR", "Primero")).andExpect(status().isOk());
+        mockMvc.perform(changeRole(director, target.getId(), "SUBDIRECTOR", "Repetido"))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("STAFF_ROLE_UNCHANGED"));
     }
 
     @Test

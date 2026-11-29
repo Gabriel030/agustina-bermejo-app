@@ -17368,11 +17368,38 @@
             },
             "type" : "array"
           },
+          "teachingAssignmentCount" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "teachingAssignments" : {
+            "items" : {
+              "$ref" : "#/components/schemas/StaffTeachingAssignmentResponse"
+            },
+            "type" : "array"
+          },
           "toRole" : {
             "type" : "string"
           }
         },
-        "required" : [ "fromRole", "gainedPermissions", "lostPermissions", "toRole" ],
+        "required" : [ "fromRole", "gainedPermissions", "lostPermissions", "teachingAssignmentCount", "teachingAssignments", "toRole" ],
+        "type" : "object"
+      },
+      "StaffTeachingAssignmentResponse" : {
+        "properties" : {
+          "kind" : {
+            "enum" : [ "COMMISSION", "OPEN_CLOSURE_REPORT", "EXAM_BOARD" ],
+            "type" : "string"
+          },
+          "label" : {
+            "type" : "string"
+          },
+          "referenceId" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "kind", "label", "referenceId" ],
         "type" : "object"
       },
       "StatusChangeResponse" : {
@@ -101915,6 +101942,14 @@
           "schema" : {
             "type" : "string"
           }
+        }, {
+          "in" : "query",
+          "name" : "personId",
+          "required" : false,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
         } ],
         "responses" : {
           "200" : {
@@ -102670,6 +102705,7 @@
     },
     "/staff/{id}/role" : {
       "put" : {
+        "description" : "Repetir el mismo cambio responde 409 STAFF_ROLE_UNCHANGED; un Docente con comisiones, actas o mesas vigentes responde 409 STAFF_HAS_ACTIVE_TEACHING_ASSIGNMENTS",
         "operationId" : "Staff_changeRole",
         "parameters" : [ {
           "in" : "path",

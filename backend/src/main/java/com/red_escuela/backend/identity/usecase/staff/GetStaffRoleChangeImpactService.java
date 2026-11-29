@@ -13,7 +13,7 @@ public class GetStaffRoleChangeImpactService implements GetStaffRoleChangeImpact
     }
 
     @Override
-    public StaffRoleChangeImpactResponse get(String fromRole, String toRole) {
-        return staffRoleChangeImpactReader.read(fromRole, toRole);
+    public StaffRoleChangeImpactResponse get(String fromRole, String toRole, Long personId) {
+        return staffRoleChangeImpactReader.read(fromRole, toRole, personId);
     }
 }
