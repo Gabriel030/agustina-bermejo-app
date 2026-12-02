@@ -2,9 +2,9 @@
 title: Ingresar y activar la cuenta
 section: first-day
 roles: [alumno, docente, preceptor, administrativo, subdirector, director, platform_admin]
-status: borrador
+status: publicado
 screens: ["/login", "/registrarse", "/activar", "/verificar-email", "/no-autorizado"]
-last_review: 2026-11-28
+last_review: 2026-12-02
 ---
 
 ## Para qué sirve

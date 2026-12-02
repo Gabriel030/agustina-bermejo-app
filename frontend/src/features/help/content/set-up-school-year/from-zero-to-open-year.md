@@ -2,9 +2,9 @@
 title: Armar el año de cero hasta tenerlo abierto
 section: set-up-school-year
 roles: [preceptor, administrativo, subdirector, director]
-status: borrador
+status: publicado
 screens: ["gestion-academica", "periodos", "feriados", "oferta-academica", "aprobaciones/oferta-academica"]
-last_review: 2026-11-28
+last_review: 2026-12-02
 ---
 
 ## Para qué sirve

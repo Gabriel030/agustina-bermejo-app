@@ -2,9 +2,9 @@
 title: Consultar el padrón y el legajo del alumno
 section: students
 roles: [preceptor, administrativo, subdirector, director]
-status: borrador
+status: publicado
 screens: ["alumnos", "alumnos/:id", "alumnos/nuevo", "oferta-academica/ciclos/:cycleId/comisiones/:sectionId/inscriptos"]
-last_review: 2026-11-28
+last_review: 2026-12-02
 ---
 
 ## Para qué sirve

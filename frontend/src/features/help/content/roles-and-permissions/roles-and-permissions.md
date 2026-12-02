@@ -2,9 +2,9 @@
 title: Asignar roles y permisos
 section: roles-and-permissions
 roles: [director, subdirector]
-status: borrador
+status: publicado
 screens: ["permisos"]
-last_review: 2026-11-28
+last_review: 2026-12-02
 ---
 
 ## Para qué sirve

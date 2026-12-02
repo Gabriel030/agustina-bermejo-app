@@ -2,9 +2,9 @@
 title: Deshacer una importación
 section: data-import
 roles: [director]
-status: borrador
+status: publicado
 screens: ["importacion-inicial/:id/deshacer"]
-last_review: 2026-11-28
+last_review: 2026-12-02
 ---
 
 ## Para qué sirve

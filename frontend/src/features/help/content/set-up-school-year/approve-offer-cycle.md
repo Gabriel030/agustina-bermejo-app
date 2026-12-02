@@ -2,9 +2,9 @@
 title: Aprobar la oferta del ciclo
 section: set-up-school-year
 roles: [director]
-status: borrador
+status: publicado
 screens: ["aprobaciones/oferta-academica", "aprobaciones/oferta-academica/:id"]
-last_review: 2026-11-28
+last_review: 2026-12-02
 ---
 
 ## Para qué sirve

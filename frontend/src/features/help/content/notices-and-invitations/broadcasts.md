@@ -2,9 +2,9 @@
 title: Enviar una comunicación
 section: notices-and-invitations
 roles: [administrativo, subdirector, director]
-status: borrador
+status: publicado
 screens: ["comunicaciones", "comunicaciones/nuevo", "comunicaciones/:broadcastId", "/baja"]
-last_review: 2026-11-28
+last_review: 2026-12-02
 ---
 
 ## Para qué sirve

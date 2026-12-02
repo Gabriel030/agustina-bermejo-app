@@ -2,9 +2,9 @@
 title: Revisar la oferta académica
 section: set-up-school-year
 roles: [preceptor, director]
-status: borrador
+status: publicado
 screens: ["oferta-academica", "oferta-academica/carreras/:programaId", "oferta-academica/calendario"]
-last_review: 2026-11-28
+last_review: 2026-12-02
 ---
 
 ## Para qué sirve

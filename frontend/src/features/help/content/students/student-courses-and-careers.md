@@ -2,9 +2,9 @@
 title: Ver mis cursos, carreras y calendario
 section: students
 roles: [alumno]
-status: borrador
+status: publicado
 screens: ["calendario", "mis-cursos", "mis-cursos/:id", "mis-carreras", "mis-carreras/materias/:id"]
-last_review: 2026-11-28
+last_review: 2026-12-02
 ---
 
 ## Para qué sirve

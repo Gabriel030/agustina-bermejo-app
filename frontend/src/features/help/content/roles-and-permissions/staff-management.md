@@ -2,9 +2,9 @@
 title: Dar de alta y gestionar al personal
 section: roles-and-permissions
 roles: [administrativo, subdirector, director]
-status: borrador
+status: publicado
 screens: ["personal", "personal/:id"]
-last_review: 2026-11-28
+last_review: 2026-12-02
 ---
 
 ## Para qué sirve

@@ -2,9 +2,9 @@
 title: Tomar asistencia
 section: students
 roles: [docente]
-status: borrador
+status: publicado
 screens: ["tomar-asistencia"]
-last_review: 2026-11-28
+last_review: 2026-12-02
 ---
 
 ## Para qué sirve
