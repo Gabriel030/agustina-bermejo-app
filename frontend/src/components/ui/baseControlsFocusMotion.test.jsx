@@ -101,23 +101,27 @@ describe('base controls focus and motion', () => {
 });
 
 describe('Button size and touch target', () => {
-  it('default, large and icon sizes are 40px tall', () => {
+  it('keeps the original heights', () => {
     render(
       <>
         <Button>Normal</Button>
         <Button size="lg">Grande</Button>
+        <Button size="sm">Chico</Button>
+        <Button size="xs">Mínimo</Button>
         <Button size="icon" aria-label="Icono" />
       </>,
     );
-    expect(screen.getByRole('button', { name: 'Normal' })).toHaveClass('h-10');
-    expect(screen.getByRole('button', { name: 'Grande' })).toHaveClass('h-10');
-    expect(screen.getByRole('button', { name: 'Icono' })).toHaveClass('size-10');
+    expect(screen.getByRole('button', { name: 'Normal' })).toHaveClass('h-8');
+    expect(screen.getByRole('button', { name: 'Grande' })).toHaveClass('h-9');
+    expect(screen.getByRole('button', { name: 'Chico' })).toHaveClass('h-7');
+    expect(screen.getByRole('button', { name: 'Mínimo' })).toHaveClass('h-6');
+    expect(screen.getByRole('button', { name: 'Icono' })).toHaveClass('size-8');
   });
 
-  it('every fixed size extends its touch target to 44px on mobile', () => {
+  it('default and larger sizes extend the touch target to 44px on mobile', () => {
     render(
       <>
-        {['default', 'xs', 'sm', 'lg', 'icon', 'icon-xs', 'icon-sm', 'icon-lg'].map((size) => (
+        {['default', 'lg', 'icon', 'icon-lg'].map((size) => (
           <Button key={size} size={size}>{size}</Button>
         ))}
       </>,
@@ -126,18 +130,31 @@ describe('Button size and touch target', () => {
       expect(button).toHaveClass('relative', 'max-md:after:min-h-11', 'max-md:after:min-w-11');
     }
   });
+
+  it('small sizes do not enlarge their target so they never overlap neighbours', () => {
+    render(
+      <>
+        {['xs', 'sm', 'icon-xs', 'icon-sm'].map((size) => (
+          <Button key={size} size={size}>{size}</Button>
+        ))}
+      </>,
+    );
+    for (const button of screen.getAllByRole('button')) {
+      expect(button.className).not.toContain('after:min-h-11');
+    }
+  });
 });
 
 describe('field sizes and targets', () => {
-  it('text fields and selects are 40px tall', () => {
+  it('text fields and selects keep the 32px height', () => {
     render(
       <>
         <Input aria-label="Nombre" />
         <NativeSelect aria-label="Turno" />
       </>,
     );
-    expect(screen.getByLabelText('Nombre')).toHaveClass('h-10');
-    expect(screen.getByLabelText('Turno')).toHaveClass('h-10');
+    expect(screen.getByLabelText('Nombre')).toHaveClass('h-8');
+    expect(screen.getByLabelText('Turno')).toHaveClass('h-8');
   });
 
   it('checkbox and radio extend their target to 44px around the 16px box', () => {
@@ -161,6 +178,7 @@ describe('field sizes and targets', () => {
     const toggle = screen.getByRole('button', { name: 'Mostrar contraseña' });
     expect(toggle).not.toHaveAttribute('tabindex', '-1');
     expect(toggle).toHaveAttribute('aria-pressed', 'false');
+    expect(toggle).toHaveClass('max-md:min-w-11', 'max-md:after:-inset-y-1.5');
   });
 
   it('label keeps its disabled styling bound to the peer control', () => {

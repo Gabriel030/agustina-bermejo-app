@@ -37,7 +37,7 @@ function isDisabled(action) {
 function SecondaryButton({ action }) {
   const { label, icon: Icon, onSelect, variant = 'outline', className, disabled, 'aria-disabled': ariaDisabled } = action;
   return (
-    <Button type="button" variant={variant} className={className} onClick={onSelect} disabled={disabled} aria-disabled={ariaDisabled}>
+    <Button type="button" variant={variant} className={cn('min-h-11', className)} onClick={onSelect} disabled={disabled} aria-disabled={ariaDisabled}>
       {Icon && <Icon aria-hidden="true" />}
       {label}
     </Button>
@@ -51,7 +51,7 @@ function PrimaryButton({ action, describedBy }) {
     <Button
       type="button"
       variant="primary"
-      className={className}
+      className={cn('min-h-11', className)}
       loading={loading}
       aria-describedby={disabled && describedBy ? describedBy : undefined}
       {...rest}
@@ -65,7 +65,7 @@ function MoreMenu({ actions, label }) {
   return (
     <DropdownMenu modal={false}>
       <DropdownMenuTrigger asChild>
-        <Button type="button" variant="outline" size="icon" className="shrink-0" aria-label={label}>
+        <Button type="button" variant="outline" size="icon" className="size-11 shrink-0" aria-label={label}>
           <Ellipsis aria-hidden="true" />
         </Button>
       </DropdownMenuTrigger>

@@ -32,19 +32,19 @@ const buttonVariants = cva(
       },
       size: {
         default:
-          "max-md:after:absolute max-md:after:top-1/2 max-md:after:left-1/2 max-md:after:min-h-11 max-md:after:min-w-11 max-md:after:-translate-x-1/2 max-md:after:-translate-y-1/2 max-md:after:content-[''] h-10 gap-1.5 px-2.5 has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2",
-        xs: "max-md:after:absolute max-md:after:top-1/2 max-md:after:left-1/2 max-md:after:min-h-11 max-md:after:min-w-11 max-md:after:-translate-x-1/2 max-md:after:-translate-y-1/2 max-md:after:content-[''] h-6 gap-1 rounded-[min(var(--radius-md),10px)] px-2 text-xs in-data-[slot=button-group]:rounded-lg has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 [&_svg:not([class*='size-'])]:size-3",
-        sm: "max-md:after:absolute max-md:after:top-1/2 max-md:after:left-1/2 max-md:after:min-h-11 max-md:after:min-w-11 max-md:after:-translate-x-1/2 max-md:after:-translate-y-1/2 max-md:after:content-[''] h-8 gap-1 rounded-[min(var(--radius-md),12px)] px-2.5 text-[0.8rem] in-data-[slot=button-group]:rounded-lg has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 [&_svg:not([class*='size-'])]:size-3.5",
-        lg: "max-md:after:absolute max-md:after:top-1/2 max-md:after:left-1/2 max-md:after:min-h-11 max-md:after:min-w-11 max-md:after:-translate-x-1/2 max-md:after:-translate-y-1/2 max-md:after:content-[''] h-10 gap-1.5 px-2.5 has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2",
+          "max-md:after:absolute max-md:after:top-1/2 max-md:after:left-1/2 max-md:after:min-h-11 max-md:after:min-w-11 max-md:after:-translate-x-1/2 max-md:after:-translate-y-1/2 max-md:after:content-[''] h-8 gap-1.5 px-2.5 has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2",
+        xs: "h-6 gap-1 rounded-[min(var(--radius-md),10px)] px-2 text-xs in-data-[slot=button-group]:rounded-lg has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 [&_svg:not([class*='size-'])]:size-3",
+        sm: "h-7 gap-1 rounded-[min(var(--radius-md),12px)] px-2.5 text-[0.8rem] in-data-[slot=button-group]:rounded-lg has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 [&_svg:not([class*='size-'])]:size-3.5",
+        lg: "max-md:after:absolute max-md:after:top-1/2 max-md:after:left-1/2 max-md:after:min-h-11 max-md:after:min-w-11 max-md:after:-translate-x-1/2 max-md:after:-translate-y-1/2 max-md:after:content-[''] h-9 gap-1.5 px-2.5 has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2",
         inline:
           "h-auto gap-1 rounded-sm border-0 p-0 text-[1em] font-[weight:inherit] whitespace-normal",
         row: "h-auto w-full justify-between gap-4 px-4 py-3 text-left text-[1em] font-[weight:inherit] whitespace-normal",
-        icon: "max-md:after:absolute max-md:after:top-1/2 max-md:after:left-1/2 max-md:after:min-h-11 max-md:after:min-w-11 max-md:after:-translate-x-1/2 max-md:after:-translate-y-1/2 max-md:after:content-[''] size-10",
+        icon: "max-md:after:absolute max-md:after:top-1/2 max-md:after:left-1/2 max-md:after:min-h-11 max-md:after:min-w-11 max-md:after:-translate-x-1/2 max-md:after:-translate-y-1/2 max-md:after:content-[''] size-8",
         "icon-xs":
-          "max-md:after:absolute max-md:after:top-1/2 max-md:after:left-1/2 max-md:after:min-h-11 max-md:after:min-w-11 max-md:after:-translate-x-1/2 max-md:after:-translate-y-1/2 max-md:after:content-[''] size-6 rounded-[min(var(--radius-md),10px)] in-data-[slot=button-group]:rounded-lg [&_svg:not([class*='size-'])]:size-3",
+          "size-6 rounded-[min(var(--radius-md),10px)] in-data-[slot=button-group]:rounded-lg [&_svg:not([class*='size-'])]:size-3",
         "icon-sm":
-          "max-md:after:absolute max-md:after:top-1/2 max-md:after:left-1/2 max-md:after:min-h-11 max-md:after:min-w-11 max-md:after:-translate-x-1/2 max-md:after:-translate-y-1/2 max-md:after:content-[''] size-8 rounded-[min(var(--radius-md),12px)] in-data-[slot=button-group]:rounded-lg",
-        "icon-lg": "max-md:after:absolute max-md:after:top-1/2 max-md:after:left-1/2 max-md:after:min-h-11 max-md:after:min-w-11 max-md:after:-translate-x-1/2 max-md:after:-translate-y-1/2 max-md:after:content-[''] size-10",
+          "size-7 rounded-[min(var(--radius-md),12px)] in-data-[slot=button-group]:rounded-lg",
+        "icon-lg": "max-md:after:absolute max-md:after:top-1/2 max-md:after:left-1/2 max-md:after:min-h-11 max-md:after:min-w-11 max-md:after:-translate-x-1/2 max-md:after:-translate-y-1/2 max-md:after:content-[''] size-9",
       },
     },
     defaultVariants: {
