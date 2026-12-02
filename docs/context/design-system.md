@@ -85,4 +85,6 @@ El petróleo de la app (`--accent`) pasó de `#0F6E8C` al de la paleta A del moc
 | `#0F6E8C` (anterior) | 5,79:1 | 5,33:1 | cumple |
 | `#0B5D69` (vigente, paleta A) | 7,54:1 | 6,95:1 | cumple (también AAA) |
 
+Variantes del petróleo: `--accent-soft` es `oklch(94.3% 0.020 197)` en claro y `oklch(28.5% 0.038 204)` en oscuro; `--accent-ink` es `oklch(39.3% 0.064 210)` en claro y `oklch(82.9% 0.076 203)` en oscuro (antes alias de `--accent`). El peor par de texto es `--ink-faint` sobre `--accent-soft`: 4,81:1 en claro y 4,74:1 en oscuro, por eso `--accent-soft` no debe aclararse en oscuro ni oscurecerse en claro sin repetir `tokens.test.js`.
+
 El coral (`--highlight`, `--highlight-bg`, `--highlight-ink`, `--on-highlight`) parte de `#C2552C` (claro) y `#F0956E` (oscuro). `#C2552C` rinde 4,54:1 sobre blanco pero 4,18:1 sobre `--bg1`, por eso se usa como relleno/marca y el texto coral usa `--highlight-ink` (más oscuro, ≥ 5,6:1 sobre `--highlight-bg`).
