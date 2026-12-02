@@ -39,6 +39,11 @@ Punto de entrada: [README.md](../README.md) (qué es, cómo levantarlo) y [CLAUD
 | [plans/1103.md](cell/plans/1103.md) | Lo entregado de #1103: M1-b, plantilla publicada en los documentos (T1d) y excepción por deuda (D1c), con cobertura y pendientes | vigente |
 | [handoffs/1103-piloto.md](cell/handoffs/1103-piloto.md) | Handoff del piloto por capas de #1103: horas de merge de P0 a P15, denegaciones del clasificador, choques y qué queda | vigente |
 | [plans/e22-11-12.md](cell/plans/e22-11-12.md) | E22 22.11 y 22.12: eventos síncronos entre módulos (síncronos a propósito, probados; billing con compuerta) | vigente |
+| [plans/1746.md](cell/plans/1746.md) | Plan de #1746: asignar preceptor en comisiones de curso y aviso del 409 de aprobación | vigente |
+| [plans/1747.md](cell/plans/1747.md) | Plan de #1747: botón «Nuevo envío» en la lista de Comunicaciones | vigente |
+| [plans/1748.md](cell/plans/1748.md) | Plan de #1748: pantalla de versiones de los planes de estudio | vigente |
+| [plans/1749.md](cell/plans/1749.md) | Plan de #1749: asignar roles a personas desde «Roles y permisos» | vigente |
+| [plans/1777.md](cell/plans/1777.md) | Plan de #1777: pantalla para crear un llamado de mesa de examen | vigente |
 | [reports/e18-violaciones.md](cell/reports/e18-violaciones.md) | E18 M0: violaciones de Modulith medidas, ciclos, dependencias hacia arriba y procesos a cortar | vigente |
 | [reports/e18-m5-billing.md](cell/reports/e18-m5-billing.md) | E18 M5: plan por etapas para bajar billing→enrollment y billing→academicstructure, con medición y primera rebanada | vigente |
 | [reports/e25-b2-invariantes.md](cell/reports/e25-b2-invariantes.md) | E25 B2 S1: invariantes que solo protege el código, candidatas a único parcial o CHECK, con queries de verificación | vigente |
