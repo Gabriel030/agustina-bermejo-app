@@ -93,7 +93,7 @@ export function FilaAviso({ aviso, scrollerRef, soloLectura, onEditar, onElimina
           <Button
             type="button"
             variant="ghost"
-            className="h-auto cursor-pointer rounded-full border-0 p-0 font-normal transition hover:bg-transparent hover:brightness-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+            className="h-auto cursor-pointer rounded-full border-0 p-0 font-normal transition hover:bg-transparent hover:brightness-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--focus-ring)"
             aria-label={`Ver destinatarios: ${aviso.audienceLabel}`}
             onClick={(e) => {
               e.stopPropagation();

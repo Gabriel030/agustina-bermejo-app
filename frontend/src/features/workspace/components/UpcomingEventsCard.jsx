@@ -67,7 +67,7 @@ function UpcomingEventRow({ event }) {
   }
   return (
     <li>
-      <Link to={event.to} className={cn(EVENT_ROW_CLASS, 'rounded-control transition-colors hover:bg-neutral-bg/60 focus-visible:outline-2 focus-visible:outline-primary')}>
+      <Link to={event.to} className={cn(EVENT_ROW_CLASS, 'rounded-control transition-colors hover:bg-neutral-bg/60 focus-visible:outline-2 focus-visible:outline-(--focus-ring)')}>
         <EventRowContent event={event} />
       </Link>
     </li>
