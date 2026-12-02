@@ -17,6 +17,8 @@ export const DOMAIN_ERROR_MESSAGES = {
   CERTIFICATE_EXCEPTION_REASON_INVALID: 'El motivo de la excepción debe tener entre 20 y 1000 caracteres.',
   CHANNEL_NOT_AVAILABLE: 'El canal de envío no está disponible.',
   CHANNEL_NOT_ENABLED: 'El canal de envío no está habilitado. El Director puede habilitarlo desde Configuración, en la sección Notificaciones.',
+  EXAM_BOARD_TRIBUNAL_INSTRUCTOR_INACTIVE: 'El docente está dado de baja y no puede integrar el tribunal.',
+  EXAM_BOARD_TRIBUNAL_INSTRUCTOR_NOT_QUALIFIED: 'El docente no dicta la materia de la mesa, por eso no puede integrar el tribunal.',
   EXCEPTION_ALREADY_CONSUMED: 'La excepción ya fue usada para emitir un certificado.',
   EXCEPTION_NOT_APPROVED: 'La excepción no está aprobada o ya venció.',
   EXCEPTION_TARGET_MISMATCH: 'La excepción no corresponde a este alumno o inscripción.',

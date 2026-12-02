@@ -3,7 +3,9 @@ package com.red_escuela.backend.evaluation.specialist;
 import com.red_escuela.backend.testsupport.TermFixtures;
 import com.red_escuela.backend.academicstructure.entity.Course;
 import com.red_escuela.backend.academicstructure.entity.CourseSubject;
+import com.red_escuela.backend.academicstructure.domain.InstructorRole;
 import com.red_escuela.backend.academicstructure.entity.CourseSubjectSection;
+import com.red_escuela.backend.academicstructure.entity.CourseSubjectSectionInstructor;
 import com.red_escuela.backend.academicstructure.entity.Instructor;
 import com.red_escuela.backend.academicstructure.entity.Term;
 import com.red_escuela.backend.config.AbstractIntegrationTest;
@@ -23,6 +25,8 @@ import com.red_escuela.backend.evaluation.exception.ExamBoardRegistrationNotFoun
 import com.red_escuela.backend.evaluation.exception.ExamBoardRegistrationNotWithdrawableException;
 import com.red_escuela.backend.evaluation.exception.ExamBoardRegistrationWindowClosedException;
 import com.red_escuela.backend.evaluation.exception.ExamBoardSubjectMismatchException;
+import com.red_escuela.backend.evaluation.exception.ExamBoardTribunalInstructorInactiveException;
+import com.red_escuela.backend.evaluation.exception.ExamBoardTribunalInstructorNotQualifiedException;
 import com.red_escuela.backend.evaluation.exception.MaxExamAttemptsExceededException;
 import com.red_escuela.backend.evaluation.exception.NotExamBoardTribunalMemberException;
 import com.red_escuela.backend.evaluation.exception.StudentNotRegularException;
@@ -83,6 +87,17 @@ class CourseExamBoardRegistrationAndTribunalTest extends AbstractIntegrationTest
         Instructor instructor = new Instructor();
         instructor.setPerson(persistPerson("Docente"));
         entityManager.persist(instructor);
+        return instructor;
+    }
+
+    private Instructor persistTeachingInstructor(World w) {
+        Instructor instructor = persistInstructor();
+        CourseSubjectSectionInstructor assignment = new CourseSubjectSectionInstructor();
+        assignment.setSection(w.section());
+        assignment.setInstructor(instructor);
+        assignment.setRole(InstructorRole.LEAD);
+        entityManager.persist(assignment);
+        entityManager.flush();
         return instructor;
     }
 
@@ -335,7 +350,7 @@ class CourseExamBoardRegistrationAndTribunalTest extends AbstractIntegrationTest
     void assigningTheSameInstructorToTheTribunalTwiceKeepsASingleMembership() {
         World w = world(null);
         ExamBoard board = scheduledBoard(w);
-        Instructor instructor = persistInstructor();
+        Instructor instructor = persistTeachingInstructor(w);
 
         addToTribunal(board, instructor);
         addToTribunal(board, instructor);
@@ -348,12 +363,46 @@ class CourseExamBoardRegistrationAndTribunalTest extends AbstractIntegrationTest
     }
 
     @Test
+    void assigningAnInstructorWhoDoesNotTeachTheSubjectIsRejected() {
+        World w = world(null);
+        ExamBoard board = scheduledBoard(w);
+        Instructor outsider = persistInstructor();
+        entityManager.flush();
+
+        assertThatThrownBy(() -> examBoardService.assignTribunal(board.getId(), outsider.getId()))
+                .isInstanceOf(ExamBoardTribunalInstructorNotQualifiedException.class);
+    }
+
+    @Test
+    void assigningAnInstructorWhoTeachesAnotherSubjectIsRejected() {
+        World w = world(null);
+        World other = world(null);
+        ExamBoard board = scheduledBoard(w);
+        Instructor ofOtherSubject = persistTeachingInstructor(other);
+
+        assertThatThrownBy(() -> examBoardService.assignTribunal(board.getId(), ofOtherSubject.getId()))
+                .isInstanceOf(ExamBoardTribunalInstructorNotQualifiedException.class);
+    }
+
+    @Test
+    void assigningAnInactiveInstructorIsRejectedEvenIfHeTeachesTheSubject() {
+        World w = world(null);
+        ExamBoard board = scheduledBoard(w);
+        Instructor instructor = persistTeachingInstructor(w);
+        instructor.getPerson().setStatus(StatusType.INACTIVE);
+        entityManager.flush();
+
+        assertThatThrownBy(() -> examBoardService.assignTribunal(board.getId(), instructor.getId()))
+                .isInstanceOf(ExamBoardTribunalInstructorInactiveException.class);
+    }
+
+    @Test
     void anInstructorOnlyListsTheExamBoardsWhereHeIsATribunalMember() {
         World w = world(null);
         ExamBoard mine = scheduledBoard(w);
         ExamBoard notMine = scheduledBoard(w);
         ExamBoard closedMine = persistBoard(w, ExamBoardStatus.CLOSED, null);
-        Instructor instructor = persistInstructor();
+        Instructor instructor = persistTeachingInstructor(w);
         addToTribunal(mine, instructor);
         addToTribunal(closedMine, instructor);
 
@@ -377,7 +426,7 @@ class CourseExamBoardRegistrationAndTribunalTest extends AbstractIntegrationTest
     void requiringTribunalMembershipRejectsAnInstructorOutsideTheTribunal() {
         World w = world(null);
         ExamBoard board = scheduledBoard(w);
-        Instructor member = persistInstructor();
+        Instructor member = persistTeachingInstructor(w);
         Instructor outsider = persistInstructor();
         addToTribunal(board, member);
 
