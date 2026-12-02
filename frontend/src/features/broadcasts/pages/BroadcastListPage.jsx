@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Plus } from 'lucide-react';
+import { Link, useNavigate } from 'react-router-dom';
 import { PageContainer } from '@/components/PageContainer';
 import { GlassCard } from '@/components/GlassCard';
 import { ChoiceChip } from '@/components/ChoiceChip';
@@ -7,6 +8,7 @@ import { EmptyState } from '@/components/EmptyState';
 import { Paginador } from '@/components/Paginador';
 import { StatusPill } from '@/components/StatusPill';
 import { DataTable } from '@/components/table/DataTable';
+import { Button } from '@/components/ui/button';
 import { formatDateTime } from '@/lib/billing';
 import { useBroadcastList } from '../hooks/useBroadcasts';
 import { BROADCAST_STATUS, CATEGORY_LABEL, CHANNEL_LABEL, STATUS_FILTERS } from '../lib/broadcastLabels';
@@ -33,11 +35,22 @@ const COLUMNS = [
   },
 ];
 
+function NewBroadcastButton() {
+  return (
+    <Button asChild variant="primary" className="min-h-11 md:min-h-8">
+      <Link to="nuevo">
+        <Plus aria-hidden="true" />
+        Nuevo envío
+      </Link>
+    </Button>
+  );
+}
+
 export function BroadcastListPage() {
   const navigate = useNavigate();
   const [status, setStatus] = useState(null);
   const [page, setPage] = useState(1);
-  const { data, isLoading, isError, refetch } = useBroadcastList(status, page);
+  const { data, isLoading, isError, error, refetch } = useBroadcastList(status, page);
   const totalPages = Math.max(1, Math.ceil((data?.totalElements ?? 0) / PAGE_SIZE));
 
   function selectStatus(next) {
@@ -45,8 +58,22 @@ export function BroadcastListPage() {
     setPage(1);
   }
 
+  if (error?.status === 403) {
+    return (
+      <PageContainer title="Comunicaciones" description="Registro de envíos masivos.">
+        <GlassCard className="flex flex-1 flex-col p-8 sm:p-12" role="note">
+          <EmptyState
+            icon="🔒"
+            title="No tenés acceso a Comunicaciones"
+            description="Tu usuario no puede enviar ni ver comunicaciones. Pedí el permiso a Dirección."
+          />
+        </GlassCard>
+      </PageContainer>
+    );
+  }
+
   return (
-    <PageContainer title="Comunicaciones" description="Registro de envíos masivos.">
+    <PageContainer title="Comunicaciones" description="Registro de envíos masivos." action={<NewBroadcastButton />}>
       <div className="flex flex-wrap gap-2" role="group" aria-label="Filtrar por estado">
         <ChoiceChip selected={status === null} onClick={() => selectStatus(null)}>Todos</ChoiceChip>
         {STATUS_FILTERS.map((value) => (
@@ -70,6 +97,7 @@ export function BroadcastListPage() {
               icon="📨"
               title="Todavía no hay comunicaciones"
               description="Cuando crees un envío masivo, vas a ver acá su estado y avance."
+              action={<NewBroadcastButton />}
             />
           }
         />
