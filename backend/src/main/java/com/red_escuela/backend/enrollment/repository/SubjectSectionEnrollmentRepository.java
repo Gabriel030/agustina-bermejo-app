@@ -59,6 +59,7 @@ public interface SubjectSectionEnrollmentRepository extends JpaRepository<Subjec
             join fetch e.subjectSection ss join fetch ss.subject
             left join fetch ss.instructors i left join fetch i.instructor ins left join fetch ins.person
             where e.student.id = :studentId
+            order by e.id
             """)
     List<SubjectSectionEnrollment> findDetailedByStudentId(@Param("studentId") Long studentId);
 
