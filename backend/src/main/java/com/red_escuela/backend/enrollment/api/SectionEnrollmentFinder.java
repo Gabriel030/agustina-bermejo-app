@@ -19,17 +19,9 @@ import java.util.Optional;
 @Transactional(readOnly = true)
 public class SectionEnrollmentFinder {
 
-    private static final List<EnrollmentStatus> ACTIVE_STATUSES = List.of(
-            EnrollmentStatus.ENROLLED,
-            EnrollmentStatus.IN_PROGRESS);
+    private static final List<EnrollmentStatus> ACTIVE_STATUSES = EnrollmentStatus.attending();
 
-    private static final List<EnrollmentStatus> MEMBER_STATUSES = List.of(
-            EnrollmentStatus.ENROLLED,
-            EnrollmentStatus.IN_PROGRESS,
-            EnrollmentStatus.REGULAR,
-            EnrollmentStatus.APPROVAL_PENDING,
-            EnrollmentStatus.APPROVED,
-            EnrollmentStatus.FAILED);
+    private static final List<EnrollmentStatus> MEMBER_STATUSES = EnrollmentStatus.occupyingOrGraded();
 
     private final SubjectSectionEnrollmentRepository programEnrollmentRepository;
     private final CourseSubjectSectionEnrollmentRepository courseEnrollmentRepository;

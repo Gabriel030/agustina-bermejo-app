@@ -141,7 +141,7 @@ public class SubjectSectionEnrollmentService {
         List<SubjectSectionEnrollment> activasMismaMateria = subjectSectionEnrollmentRepository
                 .findByProgramEnrollmentIdAndSubjectSection_Subject_IdAndStatusIn(
                         programEnrollmentId, subjectId,
-                        List.of(EnrollmentStatus.ENROLLED, EnrollmentStatus.IN_PROGRESS, EnrollmentStatus.WAITLISTED));
+                        EnrollmentStatus.attendingOrWaitlisted());
         if (!activasMismaMateria.isEmpty()) {
             throw new AlreadyEnrolledInSubjectException(programEnrollmentId, subjectId);
         }
@@ -379,7 +379,7 @@ public class SubjectSectionEnrollmentService {
     private int countOccupiedSeats(Long sectionId) {
         return (int) subjectSectionEnrollmentRepository
                 .countBySubjectSectionIdAndStatusIn(sectionId,
-                        List.of(EnrollmentStatus.ENROLLED, EnrollmentStatus.IN_PROGRESS, EnrollmentStatus.REGULAR, EnrollmentStatus.APPROVAL_PENDING));
+                        EnrollmentStatus.occupyingSeat());
     }
 
     private int capacityOf(ProgramSectionView section) {

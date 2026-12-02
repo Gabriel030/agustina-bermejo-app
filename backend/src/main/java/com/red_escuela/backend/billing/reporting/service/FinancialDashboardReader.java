@@ -23,7 +23,7 @@ import java.util.Set;
 
 @Component
 public class FinancialDashboardReader {
-    private static final List<EnrollmentStatus> ACTIVE_COURSE_STATUSES = List.of(EnrollmentStatus.ENROLLED, EnrollmentStatus.IN_PROGRESS);
+    private static final List<EnrollmentStatus> ACTIVE_COURSE_STATUSES = EnrollmentStatus.attending();
     private static final List<ProgramEnrollmentStatus> ACTIVE_PROGRAM_STATUSES = List.of(ProgramEnrollmentStatus.ENROLLED, ProgramEnrollmentStatus.PAUSED);
 
     private final InvoiceRepository invoiceRepository;

@@ -13,9 +13,7 @@ import java.util.List;
 @Component
 public class SubjectEquivalenceEligibilityGuard {
 
-    private static final List<EnrollmentStatus> BLOCKING_STATUSES = List.of(
-            EnrollmentStatus.APPROVED, EnrollmentStatus.REGULAR, EnrollmentStatus.APPROVAL_PENDING, EnrollmentStatus.ENROLLED,
-            EnrollmentStatus.IN_PROGRESS);
+    private static final List<EnrollmentStatus> BLOCKING_STATUSES = EnrollmentStatus.occupyingSeatOrApproved();
 
     private final SubjectSectionEnrollmentRepository subjectSectionEnrollmentRepository;
 
