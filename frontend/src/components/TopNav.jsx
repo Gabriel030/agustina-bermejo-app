@@ -125,7 +125,7 @@ export function TopNav({ titulo, items, groups, breakpoint = TOP_NAV_BREAKPOINTS
       <Link
         to={items[0]?.to ?? '/'}
         aria-label="Ir al inicio"
-        className="mr-3 shrink-0 rounded-control py-2 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring"
+        className="mr-3 shrink-0 rounded-control py-2 focus-visible:ring-0 focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-(--focus-ring)"
       >
         <InstitutionBrand layout="horizontal" size="md" className={breakpoint.brandCollapsed} />
       </Link>
