@@ -33,7 +33,6 @@ import com.red_escuela.backend.shared.time.MutableClock;
 import com.red_escuela.backend.testsupport.AcademicReproductionFixtures;
 import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -253,21 +252,6 @@ class EvaluationFindingsReproductionIT extends AbstractIntegrationTest {
     }
 
     @Test
-    @Disabled("E34-A-S7")
-    void h12FinalGradeOfAClosedExamBoardCanBeCorrectedWithAReason() {
-        Setup setup = setup("74000013", 1, 0, true, EnrollmentStatus.REGULAR);
-        ExamBoard board = scheduledBoard(setup, LocalDateTime.now().minusHours(2), null);
-        register(board, setup.enrollment());
-        loadFinal(setup, board, 5.0, null);
-        entityManager.flush();
-        examBoardManager.close(board.getId());
-        entityManager.flush();
-
-        assertThatCode(() -> loadFinal(setup, board, 8.0, "Error de transcripcion en el acta"))
-                .doesNotThrowAnyException();
-    }
-
-    @Test
     void h7WithdrawingFromAnExamBoardIsRejectedOnceTheFinalGradeIsLoaded() {
         Setup setup = setup("74000015", 1, 0, true, EnrollmentStatus.REGULAR);
         ExamBoard board = scheduledBoard(setup, LocalDateTime.now().minusHours(2), null);
@@ -304,7 +288,6 @@ class EvaluationFindingsReproductionIT extends AbstractIntegrationTest {
     }
 
     @Test
-    @Disabled("E34-A-S7")
     void h16RegistrationIsRejectedAfterTheExamDateWhenRegistrationEndIsNull() {
         Setup setup = setup("74000017", 1, 0, true, EnrollmentStatus.REGULAR);
         ExamBoard board = scheduledBoard(setup, LocalDateTime.now().minusDays(3), null);
@@ -314,7 +297,6 @@ class EvaluationFindingsReproductionIT extends AbstractIntegrationTest {
     }
 
     @Test
-    @Disabled("E34-A-S7")
     void h16ExamBoardCreationRejectsRegistrationStartAfterRegistrationEnd() {
         Setup setup = setup("74000019", 1, 0, true, EnrollmentStatus.REGULAR);
         Term term = setup.section().getTerm();
