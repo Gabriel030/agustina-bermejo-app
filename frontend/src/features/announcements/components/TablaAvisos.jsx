@@ -13,7 +13,7 @@ import {
 } from '@/components/ui/dialog';
 import { FilaAviso } from './FilaAviso';
 import { RosterSegmento } from './RosterSegmento';
-import { useDestinatariosDeAviso } from '../hooks/useAvisos';
+import { useRosterDeAviso } from '../hooks/useAvisos';
 import { Table, TableBody, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 
 const COLUMNAS = ['Aviso', 'Categoría', 'Audiencia', 'Estado', 'Leído por', 'Creado', 'Envío', 'Vence'];
@@ -141,7 +141,8 @@ export function TablaAvisos({ avisos, isLoading, isError, onReintentar, soloLect
 }
 
 function RosterDeAvisoEnviado({ aviso, onClose }) {
-  const { data: destinatarios, isLoading, isError } = useDestinatariosDeAviso(aviso?.id);
+  const { query, paginacion } = useRosterDeAviso(aviso?.id);
+  const { data: destinatarios, isLoading, isError } = query;
   const programado = aviso?.status === 'SCHEDULED';
 
   return (
@@ -151,9 +152,10 @@ function RosterDeAvisoEnviado({ aviso, onClose }) {
       descripcion={
         programado
           ? 'Todavía no se envió, así que no hay destinatarios: el grupo se calcula en el momento del envío.'
-          : `Les llegó a ${destinatarios?.length ?? '—'} alumnos cuando se envió el aviso.`
+          : `Les llegó a ${destinatarios?.total ?? '—'} alumnos cuando se envió el aviso.`
       }
-      destinatarios={destinatarios}
+      destinatarios={destinatarios?.items}
+      paginacion={paginacion}
       isLoading={isLoading}
       isError={isError}
       onClose={onClose}

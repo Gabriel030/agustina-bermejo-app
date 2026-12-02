@@ -21,6 +21,7 @@ import { subjectEquivalenceHandlers } from '@/test/mocks/subjectEquivalenceHandl
 import { termClosureHandlers } from '@/test/mocks/termClosureHandlers';
 import { invitationWaveHandlers } from '@/test/mocks/invitationWaveHandlers';
 import { informativeSessionHandlers } from '@/test/mocks/informativeSessionHandlers';
+import { recipientsPageResponse } from '@/test/mocks/announcementRecipientsHandler';
 
 import { staffMember, staffRoleChangeImpact } from '@/test/fixtures/staffRoleChange';
 import { permissionCatalog, permissionDiscrepancy, permissionDiscrepancySummary, permissionGrid } from '@/test/fixtures/permissions';
@@ -733,7 +734,7 @@ export const handlers = [
     return HttpResponse.json(sectionEnrollment({ id: Number(params.id), sectionId: newSectionId ?? 1 }));
   }),
   http.get(`${API}/billing/configuration-alerts`, () => HttpResponse.json([])),
-  http.get(`${API}/announcements/:id/recipients`, () => HttpResponse.json([])),
+  http.get(`${API}/announcements/:id/recipients`, ({ request }) => recipientsPageResponse(request, [])),
   http.post(`${API}/me/notifications/:id/read`, () => new HttpResponse(null, { status: 200 })),
   http.post(`${API}/students/:id/refund-requests/preview`, () =>
     HttpResponse.json({ allowed: true, blockedBy: null, parts: [] }),

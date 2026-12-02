@@ -19,8 +19,8 @@ import java.util.stream.Stream;
 @Component
 public class NotificationDataRetentionJob {
 
-    private static final String TERMINAL_DELIVERY_STATUSES = Stream.of(DeliveryStatus.SENT, DeliveryStatus.SENT_SIMULATED,
-                    DeliveryStatus.SUPPRESSED, DeliveryStatus.DISCARDED, DeliveryStatus.FAILED)
+    private static final String TERMINAL_DELIVERY_STATUSES = Stream.concat(DeliveryStatus.LEFT_THE_PROVIDER.stream(), Stream.of(
+                    DeliveryStatus.SUPPRESSED, DeliveryStatus.DISCARDED, DeliveryStatus.FAILED))
             .map(status -> "'" + status.name() + "'")
             .collect(Collectors.joining(", "));
     private static final String COLLECTION_REMINDER = "'" + DeliveryCategory.COLLECTION_REMINDER.name() + "'";
