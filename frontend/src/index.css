@@ -31,6 +31,7 @@
   --duration-base: var(--dur-base);
   --duration-slow: var(--dur-slow);
   --ease-standard: var(--ease-out);
+  --ease-exit: var(--ease-in);
 
   --color-background: var(--bg1);
   --color-foreground: var(--ink);
@@ -78,6 +79,26 @@
   --color-neutral-bg: var(--neutral-bg);
   --color-neutral-ink: var(--neutral-ink);
   --color-dialog-bg: var(--dialog-bg);
+  --color-highlight: var(--highlight);
+  --color-highlight-bg: var(--highlight-bg);
+  --color-highlight-ink: var(--highlight-ink);
+  --color-on-highlight: var(--on-highlight);
+  --color-accent-ink: var(--accent-ink);
+  --color-tone-neutral-bg: var(--tone-neutral-bg);
+  --color-tone-neutral-fg: var(--tone-neutral-fg);
+  --color-tone-neutral-mark: var(--tone-neutral-mark);
+  --color-tone-accent-bg: var(--tone-accent-bg);
+  --color-tone-accent-fg: var(--tone-accent-fg);
+  --color-tone-accent-mark: var(--tone-accent-mark);
+  --color-tone-success-bg: var(--tone-success-bg);
+  --color-tone-success-fg: var(--tone-success-fg);
+  --color-tone-success-mark: var(--tone-success-mark);
+  --color-tone-warning-bg: var(--tone-warning-bg);
+  --color-tone-warning-fg: var(--tone-warning-fg);
+  --color-tone-warning-mark: var(--tone-warning-mark);
+  --color-tone-danger-bg: var(--tone-danger-bg);
+  --color-tone-danger-fg: var(--tone-danger-fg);
+  --color-tone-danger-mark: var(--tone-danger-mark);
 
   --color-on-accent: var(--on-accent);
   --color-on-overlay: var(--on-overlay);

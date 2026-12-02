@@ -23,6 +23,9 @@ Hay un único diseño: la dirección B (plana). No hay registro de diseños ni s
 ## Variables (resumen)
 
 - Color: `--page-bg`, `--bg1..3`, `--surface`, `--control-bg`, `--border`, `--ink`, `--ink-soft`, `--ink-faint`, `--accent`, `--accent-soft`, `--success|warning|danger` (+ `-bg`, `-ink`), `--neutral-bg`, `--neutral-ink`, `--dialog-bg`, `--on-accent` (texto sobre acento y rellenos de estado), `--on-overlay` (texto sobre scrim), `--overlay-bg`, `--overlay-bg-sheet`, `--overlay-bg-menu`, `--disabled-fg`, `--disabled-bg`.
+- Paleta A «Petróleo y coral»: el acento sigue siendo el petróleo (`--accent`, `--accent-soft`, `--accent-ink` para texto de acento sobre fondo claro); el coral es el único resaltado (`--highlight`, `--highlight-bg`, `--highlight-ink`, `--on-highlight`), para «lo más urgente» y similares. Utilidades: `bg-highlight`, `text-highlight-ink`, `text-accent-ink`.
+- Conjunto cerrado de 5 tonos de etiqueta (neutro, acento, éxito, aviso, peligro): `--tone-<tono>-bg`, `--tone-<tono>-fg` (texto, AA sobre el fondo) y `--tone-<tono>-mark` (ícono, punto, borde; 3:1). Utilidades: `bg-tone-success-bg`, `text-tone-success-fg`, `text-tone-success-mark`. Son alias de los tokens por estado existentes; todo estado se expresa con uno de los 5 tonos, con ícono o texto además del color.
+- Movimiento: `--dur-fast` 120 ms (hover, foco, menús), `--dur-base` 200 ms (entradas, diálogos), `--dur-slow` 300 ms (indicadores, progreso); `--ease-out` (`ease-standard`) para todo lo que entra o se mueve; `--ease-in` (`ease-exit`) solo para salidas; `--stagger-step` 40 ms y `--stagger-max` 6 (aparición escalonada, máximo 240 ms); `--enter-distance` 8 px. Ninguna duración supera 300 ms; `prefers-reduced-motion` lo neutraliza el bloque global de `index.css`.
 - Forma: `--r-*` (radios), `--row-h`, `--shell-pad`, `--shell-gap`, `--card-lift-y`, `--btn-lift-y`.
 - Sombras: `--sh-card`, `--sh-overlay`, `--sh-dialog`, `--sh-popover`, `--sh-sticky-left`, `--sh-sticky-right`, `--sh-highlight-row`, `--btn-primary-shadow*`, `--seg-indicator-shadow`.
 - Botón primario, segmentado, navegación, tabla y pills: `--btn-*`, `--seg-*`, `--nav-*`, `--table-head*`, `--pill-*-fg`, `--row-*`.
@@ -72,3 +75,14 @@ Objetivo: saber que un componente se usa en N lugares y que cambiarlo aplica a t
 ## Nota sobre `components/ui/`
 
 Vienen del CLI de shadcn con modificaciones locales para leer variables. Un `npx shadcn add` sobre un archivo existente las pisa: revisar el diff antes de aceptar.
+
+## Pendiente de decisión: petróleo #0F6E8C vs #0B5D69
+
+El petróleo vigente del repo (`--accent`, `#0F6E8C`) difiere del de la paleta A del mockup aprobado (`#0B5D69`). No se cambió: la decisión es de Gabriel. Contraste WCAG como texto/relleno sobre blanco (`--surface`) y sobre `--bg1` (claro):
+
+| Petróleo | Sobre blanco | Sobre bg (`#F4F6F5`) | AA texto (4,5:1) |
+|---|---|---|---|
+| `#0F6E8C` (repo) | 5,79:1 | 5,33:1 | cumple |
+| `#0B5D69` (paleta A) | 7,54:1 | 6,95:1 | cumple (también AAA) |
+
+El coral (`--highlight`, `--highlight-bg`, `--highlight-ink`, `--on-highlight`) parte de `#C2552C` (claro) y `#F0956E` (oscuro). `#C2552C` rinde 4,54:1 sobre blanco pero 4,18:1 sobre `--bg1`, por eso se usa como relleno/marca y el texto coral usa `--highlight-ink` (más oscuro, ≥ 5,6:1 sobre `--highlight-bg`).
