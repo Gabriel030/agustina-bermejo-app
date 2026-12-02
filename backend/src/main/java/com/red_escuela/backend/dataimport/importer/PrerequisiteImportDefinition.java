@@ -10,9 +10,7 @@ import com.red_escuela.backend.dataimport.specialist.ImportReference;
 import com.red_escuela.backend.dataimport.specialist.ImportRowReader;
 import com.red_escuela.backend.dataimport.specialist.ImportValueParser;
 import java.math.BigDecimal;
-import java.util.ArrayDeque;
 import java.util.ArrayList;
-import java.util.Deque;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -88,13 +86,15 @@ public class PrerequisiteImportDefinition implements ImportEntityDefinition {
             graphByProgram.computeIfAbsent(clean(payload, "programName"), key -> new HashMap<>())
                     .computeIfAbsent(clean(payload, "subjectCode"), key -> new HashSet<>()).add(clean(payload, "prerequisiteCode"));
         }
+        Map<String, PrerequisiteCycleComponents> componentsByProgram = new HashMap<>();
+        graphByProgram.forEach((program, graph) -> componentsByProgram.put(program, PrerequisiteCycleComponents.of(graph)));
         Map<Integer, List<ImportRowError>> errors = new HashMap<>();
         for (int index = 0; index < payloads.size(); index++) {
             Map<String, String> payload = payloads.get(index);
-            Map<String, Set<String>> graph = graphByProgram.get(clean(payload, "programName"));
+            PrerequisiteCycleComponents components = componentsByProgram.get(clean(payload, "programName"));
             String subject = clean(payload, "subjectCode");
             String prerequisite = clean(payload, "prerequisiteCode");
-            if (!subject.equals(prerequisite) && reaches(graph, prerequisite, subject)) {
+            if (!subject.equals(prerequisite) && components.areInTheSameCycle(subject, prerequisite)) {
                 errors.computeIfAbsent(index, key -> new ArrayList<>()).add(new ImportRowError("prerequisiteCode",
                         "PREREQUISITE_CYCLE", "Las correlativas forman un ciclo"));
             }
@@ -117,21 +117,6 @@ public class PrerequisiteImportDefinition implements ImportEntityDefinition {
         return recorder.recordPrerequisite(new HistoricalPrerequisite(reader.text("programName"), reader.text("subjectCode"),
                 reader.text("prerequisiteCode"), reader.enumValue("requirementType", RequirementType.class, true).orElseThrow(),
                 reader.decimal("minGrade", false)));
-    }
-
-    private static boolean reaches(Map<String, Set<String>> graph, String from, String target) {
-        Deque<String> pending = new ArrayDeque<>(List.of(from));
-        Set<String> visited = new HashSet<>();
-        while (!pending.isEmpty()) {
-            String current = pending.pop();
-            if (current.equals(target)) {
-                return true;
-            }
-            if (visited.add(current)) {
-                pending.addAll(graph.getOrDefault(current, Set.of()));
-            }
-        }
-        return false;
     }
 
     private static String clean(Map<String, String> payload, String column) {

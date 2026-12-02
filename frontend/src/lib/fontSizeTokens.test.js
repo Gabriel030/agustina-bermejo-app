@@ -4,7 +4,7 @@ import { FONT_SIZE_TOKENS, cn } from './utils';
 
 describe('font size tokens', () => {
   it('everyTokenDeclaredInTheThemeIsKnownToTheClassMerger', () => {
-    const declared = [...css.matchAll(/--text-(size-[\d-]+):/g)].map((match) => match[1]);
+    const declared = [...css.matchAll(/--text-(size-[\w-]+):/g)].map((match) => match[1]);
     expect([...declared].sort()).toEqual([...FONT_SIZE_TOKENS].sort());
   });
 

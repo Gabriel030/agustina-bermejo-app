@@ -14,5 +14,6 @@ public record GradeGridStudentResponse(
         GradeGridCondition condition,
         @Schema(requiredMode = Schema.RequiredMode.NOT_REQUIRED, nullable = true) Grade finalScore,
         boolean finalEnabled,
-        List<GradeGridCellResponse> grades) {
+        List<GradeGridCellResponse> grades,
+        List<String> pendingRequirements) {
 }

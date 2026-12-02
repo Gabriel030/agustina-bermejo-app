@@ -6,12 +6,13 @@ import com.red_escuela.backend.academicstructure.api.PrerequisiteView;
 import com.red_escuela.backend.academicstructure.api.ProgramCurriculumFinder;
 import com.red_escuela.backend.academicstructure.api.ProgramSubjectView;
 import com.red_escuela.backend.academicstructure.domain.RequirementType;
+import com.red_escuela.backend.academicstructure.entity.CurriculumPlan;
 import com.red_escuela.backend.academicstructure.entity.Program;
 import com.red_escuela.backend.enrollment.entity.EnrollmentStatus;
 import com.red_escuela.backend.enrollment.entity.ExceptionType;
 import com.red_escuela.backend.enrollment.entity.ProgramEnrollment;
 import com.red_escuela.backend.enrollment.entity.SubjectSectionEnrollment;
-import com.red_escuela.backend.enrollment.exception.ProgramEnrollmentNotFoundException;
+import com.red_escuela.backend.enrollment.api.ProgramEnrollmentNotFoundException;
 import com.red_escuela.backend.enrollment.exception.SubjectNotInProgramPlanException;
 import com.red_escuela.backend.enrollment.policy.PrerequisiteStanding;
 import com.red_escuela.backend.enrollment.repository.DirectorApprovalRequestRepository;
@@ -42,6 +43,7 @@ class ProgramPrerequisiteEvaluatorTest {
 
     private static final Long ENROLLMENT_ID = 5L;
     private static final Long PROGRAM_ID = 9L;
+    private static final Long PLAN_ID = 17L;
     private static final Long SUBJECT_ID = 30L;
     private static final Long PROGRAM_SUBJECT_ID = 300L;
 
@@ -61,10 +63,13 @@ class ProgramPrerequisiteEvaluatorTest {
         when(sectionRepository.findPrerequisiteStatusRows(any(), any(), any())).thenReturn(studentRows);
         ProgramEnrollment enrollment = mock(ProgramEnrollment.class);
         Program program = mock(Program.class);
+        CurriculumPlan plan = mock(CurriculumPlan.class);
         when(enrollmentRepository.findById(ENROLLMENT_ID)).thenReturn(Optional.of(enrollment));
         when(enrollment.getProgram()).thenReturn(program);
+        when(enrollment.getPlan()).thenReturn(plan);
+        when(plan.getId()).thenReturn(PLAN_ID);
         when(program.getId()).thenReturn(PROGRAM_ID);
-        when(curriculumFinder.findProgramSubject(PROGRAM_ID, SUBJECT_ID)).thenReturn(Optional.of(
+        when(curriculumFinder.findProgramSubjectOfPlan(PLAN_ID, SUBJECT_ID)).thenReturn(Optional.of(
                 new ProgramSubjectView(PROGRAM_SUBJECT_ID, SUBJECT_ID, "Algebra II", 4, 1, null, null)));
     }
 
@@ -73,8 +78,10 @@ class ProgramPrerequisiteEvaluatorTest {
     }
 
     private void studentApprovedWithScore(Long prerequisiteSubjectId, String... scores) {
+        java.util.concurrent.atomic.AtomicInteger order = new java.util.concurrent.atomic.AtomicInteger();
         Arrays.stream(scores).map(score -> {
             PrerequisiteStatusRow row = mock(PrerequisiteStatusRow.class);
+            when(row.getFinalScoreDate()).thenReturn(java.time.LocalDate.of(2026, 1, 1).plusDays(order.incrementAndGet()));
             when(row.getProgramEnrollmentId()).thenReturn(ENROLLMENT_ID);
             when(row.getSubjectId()).thenReturn(prerequisiteSubjectId);
             when(row.getStatus()).thenReturn(EnrollmentStatus.APPROVED);
@@ -171,7 +178,7 @@ class ProgramPrerequisiteEvaluatorTest {
 
     @Test
     void aSubjectOutsideThePlanDoesNotBlockApproval() {
-        when(curriculumFinder.findProgramSubject(PROGRAM_ID, 99L)).thenReturn(Optional.empty());
+        when(curriculumFinder.findProgramSubjectOfPlan(PLAN_ID, 99L)).thenReturn(Optional.empty());
 
         assertThat(evaluator.areAllApprovedOrWaivedOrSubjectOutsidePlan(ENROLLMENT_ID, 99L)).isTrue();
     }
@@ -185,7 +192,7 @@ class ProgramPrerequisiteEvaluatorTest {
 
     @Test
     void aSubjectOutsideThePlanIsRejectedEvenWhenAWaiverExists() {
-        when(curriculumFinder.findProgramSubject(PROGRAM_ID, 99L)).thenReturn(Optional.empty());
+        when(curriculumFinder.findProgramSubjectOfPlan(PLAN_ID, 99L)).thenReturn(Optional.empty());
         when(approvalRepository.hasApproved(ENROLLMENT_ID, 99L, ExceptionType.PREREQUISITE_WAIVER)).thenReturn(true);
 
         assertThatThrownBy(() -> evaluator.assess(ENROLLMENT_ID, 99L)).isInstanceOf(SubjectNotInProgramPlanException.class);
@@ -216,7 +223,7 @@ class ProgramPrerequisiteEvaluatorTest {
 
     @Test
     void allMetIsTrueForASubjectOutsideThePlan() {
-        when(curriculumFinder.findProgramSubject(PROGRAM_ID, 99L)).thenReturn(Optional.empty());
+        when(curriculumFinder.findProgramSubjectOfPlan(PLAN_ID, 99L)).thenReturn(Optional.empty());
 
         assertThat(evaluator.areAllMetOrSubjectOutsidePlan(ENROLLMENT_ID, 99L)).isTrue();
     }
@@ -244,7 +251,7 @@ class ProgramPrerequisiteEvaluatorTest {
 
     @Test
     void unmetForApprovalIsEmptyWhenTheSubjectIsOutsideThePlan() {
-        when(curriculumFinder.findProgramSubject(PROGRAM_ID, 99L)).thenReturn(Optional.empty());
+        when(curriculumFinder.findProgramSubjectOfPlan(PLAN_ID, 99L)).thenReturn(Optional.empty());
 
         assertThat(evaluator.findUnmetForApprovalOrEmptyOutsidePlan(ENROLLMENT_ID, 99L)).isEmpty();
     }
@@ -280,13 +287,13 @@ class ProgramPrerequisiteEvaluatorTest {
     }
 
     @Test
-    void bestScoreAmongSeveralApprovedAttemptsDecides() {
+    void mostRecentApprovedAttemptDecides() {
         prerequisites(prerequisiteWithMinimum(RequirementType.APPROVED, "6"));
         studentApprovedWithScore(10L, "4", "7", "5");
 
         assertThat(evaluator.assess(ENROLLMENT_ID, SUBJECT_ID)).singleElement().satisfies(assessment -> {
-            assertThat(assessment.met()).isTrue();
-            assertThat(assessment.approvedScore()).isEqualTo(Grade.of(new BigDecimal("7")));
+            assertThat(assessment.met()).isFalse();
+            assertThat(assessment.approvedScore()).isEqualTo(Grade.of(new BigDecimal("5")));
         });
     }
 
@@ -435,7 +442,7 @@ class ProgramPrerequisiteEvaluatorTest {
 
     @Test
     void finalExamIsEmptyWhenTheSubjectIsOutsideThePlan() {
-        when(curriculumFinder.findProgramSubject(PROGRAM_ID, 99L)).thenReturn(Optional.empty());
+        when(curriculumFinder.findProgramSubjectOfPlan(PLAN_ID, 99L)).thenReturn(Optional.empty());
 
         assertThat(evaluator.findUnmetForFinalExamOrEmptyOutsidePlan(ENROLLMENT_ID, 99L)).isEmpty();
     }

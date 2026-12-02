@@ -66,13 +66,14 @@ class IdentityPermissionComparisonIT extends AuthorizationMatrixSupport {
     private void assertDecisionsMatchLegacy(String mode) throws Exception {
         List<AuthorizationMatrixRow> rows = identityRows();
         Map<String, MappedEndpoint> endpoints = endpointsByKey();
-        assertThat(rows).hasSize(16);
+        assertThat(rows).hasSize(18);
         List<String> mismatches = new ArrayList<>();
         for (AuthorizationMatrixRow row : rows) {
             assertThat(endpoints.get(row.key())).as(row.key()).isNotNull();
             for (MatrixRole role : MatrixRole.values()) {
                 boolean expectedDenied = row.byRole().get(role) == AccessExpectation.DENY;
-                if ("ENFORCE".equals(mode) && role == MatrixRole.DIRECTOR) {
+                boolean directorHasEverythingInEnforce = "ENFORCE".equals(mode) && role == MatrixRole.DIRECTOR;
+                if (directorHasEverythingInEnforce) {
                     expectedDenied = false;
                 }
                 if (isForbiddenByTheGate(endpoints, row, role) != expectedDenied) {

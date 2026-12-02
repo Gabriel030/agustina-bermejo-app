@@ -1,5 +1,5 @@
-import { describe, expect, it, vi } from 'vitest';
-import { screen, waitFor } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Link, Route, Routes } from 'react-router-dom';
 import { Home } from 'lucide-react';
@@ -7,8 +7,10 @@ import { renderWithProviders } from '@/test/renderWithProviders';
 import { ThemeProvider } from '@/context/ThemeContext';
 import { RoleShell } from '@/layouts/RoleShell';
 
+const session = vi.hoisted(() => ({ roles: ['DIRECTOR'] }));
+
 vi.mock('@/context/AuthContext', () => ({
-  useAuth: () => ({ usuario: { nombre: 'Ana', apellido: 'Perez', roles: ['DIRECTOR'] }, roles: ['DIRECTOR'], logout: vi.fn() }),
+  useAuth: () => ({ usuario: { nombre: 'Ana', apellido: 'Perez', roles: session.roles }, roles: session.roles, logout: vi.fn() }),
 }));
 
 const ITEMS = [{ to: '/director/inicio', label: 'Inicio', icon: Home }];
@@ -23,6 +25,36 @@ function renderShell(route = '/director/inicio') {
 }
 
 describe('RoleShell', () => {
+  afterEach(() => {
+    session.roles = ['DIRECTOR'];
+    vi.unstubAllEnvs();
+  });
+
+  it('director sees the version label when the build has a version', () => {
+    vi.stubEnv('VITE_BUILD_VERSION', 'v1.4.0');
+
+    renderShell();
+
+    expect(screen.getByTestId('version-label')).toHaveTextContent('Versión v1.4.0');
+  });
+
+  it('director sees no version label when the build has no version', () => {
+    vi.stubEnv('VITE_BUILD_VERSION', '');
+
+    renderShell();
+
+    expect(screen.queryByTestId('version-label')).not.toBeInTheDocument();
+  });
+
+  it('non director never sees the version label', () => {
+    vi.stubEnv('VITE_BUILD_VERSION', 'v1.4.0');
+    session.roles = ['DOCENTE'];
+
+    renderShell();
+
+    expect(screen.queryByTestId('version-label')).not.toBeInTheDocument();
+  });
+
   it('shell wrapper reads the spacing variables', () => {
     const { container } = renderShell();
 
@@ -32,7 +64,7 @@ describe('RoleShell', () => {
   it('main carries its own padding', () => {
     renderShell();
 
-    expect(screen.getByRole('main')).toHaveClass('px-4', 'py-5', 'sm:px-8', 'sm:py-6');
+    expect(screen.getByRole('main')).toHaveClass('px-4', 'py-5', 'sm:py-6');
   });
 
   it('main reserves scroll padding so focused fields stay clear of the sticky action bar', () => {
@@ -61,12 +93,13 @@ describe('RoleShell', () => {
     expect(title).toBeDefined();
   });
 
-  it('theme toggle moves into the drawer on mobile', async () => {
+  it('keeps the theme toggle out of the drawer', async () => {
     renderShell();
 
     await userEvent.click(screen.getByRole('button', { name: 'Abrir menú' }));
 
-    expect(await screen.findByRole('button', { name: 'Tema oscuro' })).toBeInTheDocument();
+    expect(await screen.findByRole('dialog')).toBeInTheDocument();
+    expect(within(screen.getByRole('dialog')).queryByRole('button', { name: /Tema/ })).not.toBeInTheDocument();
   });
 
   it('moves focus to the page heading after navigating', async () => {
@@ -86,5 +119,68 @@ describe('RoleShell', () => {
 
     const heading = await screen.findByRole('heading', { name: 'Alumnos' });
     await waitFor(() => expect(heading).toHaveFocus());
+  });
+  it('uses the side menu by default', () => {
+    renderShell();
+
+    expect(screen.queryByRole('navigation', { name: 'Principal' })).not.toBeInTheDocument();
+    expect(screen.getAllByRole('navigation').length).toBeGreaterThan(0);
+  });
+
+  it('replaces the side menu with the top bar when the role asks for it', () => {
+    const { container } = renderWithProviders(
+      <ThemeProvider>
+        <RoleShell titulo="Director" items={ITEMS} topNav />
+      </ThemeProvider>,
+      { route: '/director/inicio' },
+    );
+
+    expect(screen.getByRole('navigation', { name: 'Principal' })).toBeInTheDocument();
+    expect(container.firstChild).not.toHaveClass('lg:flex-row');
+    expect(screen.getByRole('button', { name: 'Abrir menú' })).toBeInTheDocument();
+  });
+
+  describe('top bar width option', () => {
+    function renderTopBar(topNav) {
+      return renderWithProviders(
+        <ThemeProvider>
+          <RoleShell titulo="Preceptor" items={ITEMS} topNav={topNav} />
+        </ThemeProvider>,
+        { route: '/director/inicio' },
+      );
+    }
+
+    it('standard top bar appears from lg and the drawer header disappears from lg', () => {
+      renderTopBar(true);
+
+      expect(screen.getByRole('navigation', { name: 'Principal' }).parentElement).toHaveClass('lg:flex');
+      expect(screen.getByRole('button', { name: 'Abrir menú' })).toHaveClass('lg:hidden');
+    });
+
+    it('wide top bar appears from 1220px and keeps the drawer header until then', () => {
+      renderTopBar('wide');
+
+      const bar = screen.getByRole('navigation', { name: 'Principal' }).parentElement;
+      expect(bar).toHaveClass('min-[1220px]:flex');
+      expect(bar).not.toHaveClass('lg:flex');
+      const trigger = screen.getByRole('button', { name: 'Abrir menú' });
+      expect(trigger).toHaveClass('min-[1220px]:hidden');
+      expect(trigger).not.toHaveClass('lg:hidden');
+      expect(trigger.closest('.pt-4.px-4')).toHaveClass('min-[1220px]:hidden');
+    });
+
+    it('wide top bar collapses the brand text and the user name until 2xl', () => {
+      renderTopBar('wide');
+
+      const bar = screen.getByRole('navigation', { name: 'Principal' }).parentElement;
+      expect(bar.querySelector('[class*="max-2xl"]')).not.toBeNull();
+      expect(within(bar).getAllByText('Ana Perez').some((node) => node.className.includes('2xl:inline'))).toBe(true);
+    });
+
+    it('exposes a single main navigation', () => {
+      renderTopBar('wide');
+
+      expect(screen.getAllByRole('navigation', { name: 'Principal' })).toHaveLength(1);
+    });
   });
 });

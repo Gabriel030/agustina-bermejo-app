@@ -79,6 +79,8 @@ class DataImportLifecycleIT extends AbstractIntegrationTest {
 
     private String directorToken;
     private String suffix;
+    private String partialSubjectCode;
+    private String importedSubjectCode;
     private String studentDni;
     private String teacherDni;
 
@@ -88,6 +90,8 @@ class DataImportLifecycleIT extends AbstractIntegrationTest {
         snapshotHolder.refresh();
         cleanImportTables();
         suffix = UUID.randomUUID().toString().substring(0, 8);
+        partialSubjectCode = freeSubjectCode("P");
+        importedSubjectCode = freeSubjectCode("H");
         studentDni = uniqueDni();
         teacherDni = uniqueDni();
         transactions.executeWithoutResult(status -> {
@@ -249,6 +253,39 @@ class DataImportLifecycleIT extends AbstractIntegrationTest {
     }
 
     @Test
+    void fileOverTheConfiguredLimitIsRejectedWithPayloadTooLarge() throws Exception {
+        long batchId = createBatch();
+        byte[] oversized = new byte[5 * 1024 * 1024 + 1];
+
+        mockMvc.perform(multipart("/data-imports/" + batchId + "/files/SUBJECTS")
+                .file(new MockMultipartFile("file", "SUBJECTS.csv", "text/csv", oversized))
+                .header("Authorization", bearer())).andExpect(status().isPayloadTooLarge())
+                .andExpect(jsonPath("$.code").value("IMPORT_FILE_TOO_LARGE"));
+    }
+
+    @Test
+    void batchListIsPagedNewestFirstAndBoundsTheSize() throws Exception {
+        long first = createBatch();
+        long second = createBatch();
+        long third = createBatch();
+
+        mockMvc.perform(get("/data-imports?page=0&size=2").header("Authorization", bearer()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.items.length()").value(2))
+                .andExpect(jsonPath("$.items[0].id").value(third))
+                .andExpect(jsonPath("$.items[1].id").value(second))
+                .andExpect(jsonPath("$.page").value(0))
+                .andExpect(jsonPath("$.size").value(2));
+        mockMvc.perform(get("/data-imports?page=1&size=2").header("Authorization", bearer()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.items[?(@.id == " + first + ")]").exists())
+                .andExpect(jsonPath("$.items[?(@.id == " + third + ")]").doesNotExist());
+        mockMvc.perform(get("/data-imports?size=100000").header("Authorization", bearer()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.size").value(100));
+    }
+
+    @Test
     void batchNotYetCommittedCannotBeSealedOrRolledBack() throws Exception {
         long batchId = createBatch();
         postWithConfirmation(batchId, "seal", "CERRAR").andExpect(status().isConflict());
@@ -267,14 +304,14 @@ class DataImportLifecycleIT extends AbstractIntegrationTest {
         upload(batchId, "PERSONS", PERSON_HEADER + student(blockerDni, "Ana", "ana." + suffix)
                 + student(teacherDni, "Beto", "beto." + suffix));
         upload(batchId, "SUBJECTS", "subjectCode,name,weeklyHours,gradeMode,maxFinalExamAttempts,status\n"
-                + "P" + suffix.substring(0, 3) + ",Materia parcial " + suffix + ",4,NUMERIC,3,ACTIVE\n");
+                + partialSubjectCode + ",Materia parcial " + suffix + ",4,NUMERIC,3,ACTIVE\n");
         validate(batchId).andExpect(jsonPath("$.status").value("VALIDATED"));
         commit(blocker).andExpect(jsonPath("$.status").value("COMMITTED"));
 
         commit(batchId).andExpect(status().isOk()).andExpect(jsonPath("$.status").value("PARTIAL"));
         assertThat(rowStatuses(batchId, "PERSONS")).containsExactly("FAILED", "FAILED");
         assertThat(rowStatuses(batchId, "SUBJECTS")).containsExactly("COMMITTED");
-        assertThat(subjectCount("P" + suffix.substring(0, 3))).isEqualTo(1);
+        assertThat(subjectCount(partialSubjectCode)).isEqualTo(1);
 
         mockMvc.perform(get("/data-imports/" + batchId + "/report.csv").header("Authorization", bearer()))
                 .andExpect(status().isOk()).andExpect(content().contentTypeCompatibleWith("text/csv"))
@@ -286,13 +323,13 @@ class DataImportLifecycleIT extends AbstractIntegrationTest {
         mockMvc.perform(post("/data-imports/" + batchId + "/retry").header("Authorization", bearer()))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.status").value("PARTIAL"));
         assertThat(rowStatuses(batchId, "PERSONS")).containsExactly("FAILED", "FAILED");
-        assertThat(subjectCount("P" + suffix.substring(0, 3))).isEqualTo(1);
+        assertThat(subjectCount(partialSubjectCode)).isEqualTo(1);
 
         postWithConfirmation(blocker, "rollback", "DESHACER").andExpect(status().isOk());
         mockMvc.perform(post("/data-imports/" + batchId + "/retry").header("Authorization", bearer()))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.status").value("COMMITTED"));
         assertThat(rowStatuses(batchId, "PERSONS")).containsExactly("COMMITTED", "COMMITTED");
-        assertThat(subjectCount("P" + suffix.substring(0, 3))).isEqualTo(1);
+        assertThat(subjectCount(partialSubjectCode)).isEqualTo(1);
         assertThat(jdbc.queryForObject("select count(*) from person where dni in (?, ?)", Integer.class, blockerDni, teacherDni)).isEqualTo(2);
         assertThat(jdbc.queryForObject("select count(*) from import_batch_event where batch_id = ? and type = 'RETRIED'", Integer.class, batchId)).isEqualTo(2);
 
@@ -322,6 +359,36 @@ class DataImportLifecycleIT extends AbstractIntegrationTest {
 
         assertThat(lines).hasSize(14);
         assertThat(Arrays.stream(lines).skip(1).allMatch(line -> line.contains(",COMMITTED,") && !line.endsWith(","))).isTrue();
+    }
+
+    @Test
+    void reportDownloadIsAuditedWithActorAndFileName() throws Exception {
+        long batchId = createBatch();
+
+        mockMvc.perform(get("/data-imports/" + batchId + "/report.csv").header("Authorization", bearer()))
+                .andExpect(status().isOk());
+
+        assertThat(jdbc.queryForObject("select after_value from audit_log where action = 'DATA_IMPORT_REPORT_DOWNLOADED' and entity_id = ? and actor_person_id is not null",
+                String.class, batchId)).isEqualTo("reporte-importacion-" + batchId + ".csv");
+    }
+
+    @Test
+    void templateDownloadIsAuditedWithActorAndFileName() throws Exception {
+        long before = jdbc.queryForObject("select count(*) from audit_log where action = 'DATA_IMPORT_TEMPLATE_DOWNLOADED'", Long.class);
+
+        mockMvc.perform(get("/data-imports/templates/PERSONS").header("Authorization", bearer()))
+                .andExpect(status().isOk());
+
+        assertThat(jdbc.queryForObject("select count(*) from audit_log where action = 'DATA_IMPORT_TEMPLATE_DOWNLOADED'", Long.class)).isEqualTo(before + 1);
+        assertThat(jdbc.queryForObject("select after_value from audit_log where action = 'DATA_IMPORT_TEMPLATE_DOWNLOADED' order by id desc limit 1",
+                String.class)).isEqualTo("plantilla-persons.csv");
+        assertThat(jdbc.queryForObject("select count(*) from audit_log where action = 'DATA_IMPORT_TEMPLATE_DOWNLOADED' and actor_person_id is not null and actor_role = 'DIRECTOR'",
+                Long.class)).isEqualTo(before + 1);
+    }
+
+    @Test
+    void downloadPermissionIsMarkedSensitive() {
+        assertThat(jdbc.queryForObject("select sensitive from permission where code = 'dataimport.download'", Boolean.class)).isTrue();
     }
 
     @Test
@@ -474,7 +541,7 @@ class DataImportLifecycleIT extends AbstractIntegrationTest {
         upload(batchId, "PERSONS", PERSON_HEADER + student(studentDni, "Ana", "ana." + suffix)
                 + "DNI," + teacherDni + ",Marta,Ríos,INSTRUCTOR,F,1978-11-30,marta." + suffix + "@example.com,3511112233,Argentina,Belgrano 77,Carlos Paz,Córdoba,5152,,,ACTIVE,,,,,,,,,,,,\n");
         upload(batchId, "SUBJECTS", "subjectCode,name,weeklyHours,gradeMode,maxFinalExamAttempts,status\n"
-                + "H" + suffix.substring(0, 3) + ",Materia " + suffix + ",4,NUMERIC,3,ACTIVE\n");
+                + importedSubjectCode + ",Materia " + suffix + ",4,NUMERIC,3,ACTIVE\n");
         validate(batchId).andExpect(jsonPath("$.status").value("VALIDATED"));
         commit(batchId).andExpect(status().isOk()).andExpect(jsonPath("$.status").value("COMMITTED"));
         return batchId;
@@ -510,8 +577,8 @@ class DataImportLifecycleIT extends AbstractIntegrationTest {
 
     private long importFullHistory(String key, String studentDocument, String teacherDocument, int year) throws Exception {
         String program = "Tecnicatura " + key;
-        String subject = "H" + key.substring(0, 3);
-        String second = "J" + key.substring(0, 3);
+        String subject = freeSubjectCode("H");
+        String second = freeSubjectCode("J");
         String section = "SEC-" + key;
         long batchId = createBatch();
         upload(batchId, "PERSONS", PERSON_HEADER + student(studentDocument, "Ana", "ana." + key)
@@ -561,6 +628,14 @@ class DataImportLifecycleIT extends AbstractIntegrationTest {
 
     private List<String> rowStatuses(long batchId, String type) {
         return jdbc.queryForList("select status from import_row where batch_id = ? and entity_type = ? order by row_number", String.class, batchId, type);
+    }
+
+    private String freeSubjectCode(String prefix) {
+        String code;
+        do {
+            code = prefix + UUID.randomUUID().toString().substring(0, 3);
+        } while (subjectCount(code) > 0);
+        return code;
     }
 
     private int subjectCount(String code) {

@@ -7,5 +7,6 @@ import jakarta.validation.constraints.Min;
 public record AcademicSettingsRequest(
         @Min(0) @Max(60) int justificationDeadlineBusinessDays,
         @Min(1) @Max(120) int evaluationConfigDueDays,
-        @Schema(requiredMode = Schema.RequiredMode.NOT_REQUIRED) Boolean announcementEmailEnabled) {
+        @Schema(requiredMode = Schema.RequiredMode.NOT_REQUIRED) Boolean announcementEmailEnabled,
+        @Min(1) @Max(20) @Schema(requiredMode = Schema.RequiredMode.NOT_REQUIRED) Integer approvalPendingValidityYears) {
 }

@@ -7,4 +7,14 @@ public record PrerequisiteBatchResult(PrerequisiteOutcome outcome, List<Prerequi
     public boolean met() {
         return outcome != PrerequisiteOutcome.UNMET;
     }
+
+    public List<String> unmetSubjectNames() {
+        if (outcome != PrerequisiteOutcome.UNMET) {
+            return List.of();
+        }
+        return details.stream()
+                .filter(detail -> !detail.metForApproval())
+                .map(PrerequisiteDetail::subjectName)
+                .toList();
+    }
 }

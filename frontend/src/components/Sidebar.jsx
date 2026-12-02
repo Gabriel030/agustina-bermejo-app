@@ -14,7 +14,7 @@ import { useSlidingIndicator } from '@/hooks/useSlidingIndicator';
 // `nav-item-activo` es solo un marcador para que el indicador sepa a qué
 // elemento seguir — no aplica ningún estilo por sí solo.
 const NAV_ITEM_BASE =
-  'relative z-10 flex min-h-10 shrink-0 items-center gap-2.5 rounded-control px-3 py-0 text-sm font-medium transition-colors duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]';
+  'relative z-10 flex min-h-10 shrink-0 items-center gap-2.5 rounded-control px-3 py-0 text-sm font-medium transition-colors duration-(--dur-fast) ease-standard';
 const NAV_ITEM_ACTIVO =
   "nav-item-activo text-(--nav-active-fg) font-bold before:absolute before:inset-y-2 before:left-0 before:w-[3px] before:rounded-r-[3px] before:bg-(color:--accent) before:content-['']";
 const NAV_ITEM_INACTIVO = 'text-ink-soft hover:bg-neutral-bg hover:text-ink';
@@ -37,11 +37,6 @@ export function Sidebar({ titulo, items, groups }) {
   const { usuario, logout } = useAuth();
   const { canSwitch } = useActiveRole();
   const { containerRef, rect } = useSlidingIndicator('.nav-item-activo');
-
-  // "Opciones" se separa del resto de la navegación de contenido y se agrupa
-  // visualmente junto a "Cerrar sesión" (pedido explícito del usuario) — el
-  // resto de los roles que no tienen ese ítem no se ven afectados.
-  const principales = items.filter((item) => item.label !== 'Opciones');
 
   return (
     // hidden lg:flex: en base/md este layout colapsa al menú hamburguesa
@@ -68,14 +63,14 @@ export function Sidebar({ titulo, items, groups }) {
         {rect && (
           <div
             aria-hidden="true"
-            className="absolute left-0 z-0 rounded-control bg-(--nav-indicator-bg) transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
+            className="absolute left-0 z-0 rounded-control bg-(--nav-indicator-bg) transition-transform duration-(--dur-slow) ease-standard"
             style={{ transform: `translateY(${rect.top}px)`, width: rect.width, height: rect.height }}
           />
         )}
         {groups ? (
           <NavGroups groups={groups} renderItem={(item) => <ItemNav {...item} />} />
         ) : (
-          principales.map((item) => <ItemNav key={item.to} {...item} />)
+          items.map((item) => <ItemNav key={item.to} {...item} />)
         )}
       </nav>
 

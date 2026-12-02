@@ -34,6 +34,21 @@ class ActuatorEndpointsTest extends AbstractIntegrationTest {
     }
 
     @Test
+    void infoRequiresCredentials() throws Exception {
+        mockMvc.perform(get("/actuator/info"))
+                .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void infoWithCredentialsExposesVersionCommitAndBuildTime() throws Exception {
+        mockMvc.perform(get("/actuator/info").with(httpBasic("scraper", "local-test")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.app.version").value("unknown"))
+                .andExpect(jsonPath("$.app.commit").value("unknown"))
+                .andExpect(jsonPath("$.app['built-at']").value("unknown"));
+    }
+
+    @Test
     void prometheusRequiresCredentials() throws Exception {
         mockMvc.perform(get("/actuator/prometheus"))
                 .andExpect(status().isUnauthorized());

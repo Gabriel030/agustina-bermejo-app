@@ -83,7 +83,7 @@ function TableRow({
     <tr
       data-slot="table-row"
       className={cn(
-        "border-b transition-colors hover:bg-accent-soft has-aria-expanded:bg-accent-soft data-[state=selected]:bg-accent-soft",
+        "border-b transition-colors duration-(--dur-fast) ease-(--ease-out) hover:bg-accent-soft has-aria-expanded:bg-accent-soft data-[state=selected]:bg-accent-soft",
         className
       )}
       {...props} />

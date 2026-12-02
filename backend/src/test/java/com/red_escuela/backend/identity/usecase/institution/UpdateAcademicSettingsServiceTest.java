@@ -27,9 +27,9 @@ class UpdateAcademicSettingsServiceTest {
         Institution institution = new Institution();
         when(repository.findAll()).thenReturn(List.of(institution));
 
-        AcademicSettingsResponse response = service.update(new AcademicSettingsRequest(7, 40, true));
+        AcademicSettingsResponse response = service.update(new AcademicSettingsRequest(7, 40, true, null));
 
-        assertThat(response).isEqualTo(new AcademicSettingsResponse(7, 40, true));
+        assertThat(response).isEqualTo(new AcademicSettingsResponse(7, 40, true, 5));
         assertThat(institution.isAnnouncementEmailEnabled()).isTrue();
         assertThat(institution.getJustificationDeadlineBusinessDays()).isEqualTo(7);
         assertThat(institution.getEvaluationConfigDueDays()).isEqualTo(40);
@@ -40,7 +40,7 @@ class UpdateAcademicSettingsServiceTest {
     void updateFailsWhenThereIsNoInstitution() {
         when(repository.findAll()).thenReturn(List.of());
 
-        assertThatThrownBy(() -> service.update(new AcademicSettingsRequest(7, 40, null)))
+        assertThatThrownBy(() -> service.update(new AcademicSettingsRequest(7, 40, null, null)))
                 .isInstanceOf(InstitutionNotFoundException.class);
     }
 
@@ -50,9 +50,31 @@ class UpdateAcademicSettingsServiceTest {
         institution.setAnnouncementEmailEnabled(true);
         when(repository.findAll()).thenReturn(List.of(institution));
 
-        AcademicSettingsResponse response = service.update(new AcademicSettingsRequest(7, 40, null));
+        AcademicSettingsResponse response = service.update(new AcademicSettingsRequest(7, 40, null, null));
 
         assertThat(response.announcementEmailEnabled()).isTrue();
         assertThat(institution.isAnnouncementEmailEnabled()).isTrue();
+    }
+
+    @Test
+    void updateStoresApprovalPendingValidityYearsWhenProvided() {
+        Institution institution = new Institution();
+        when(repository.findAll()).thenReturn(List.of(institution));
+
+        AcademicSettingsResponse response = service.update(new AcademicSettingsRequest(7, 40, null, 8));
+
+        assertThat(response.approvalPendingValidityYears()).isEqualTo(8);
+        assertThat(institution.getApprovalPendingValidityYears()).isEqualTo(8);
+    }
+
+    @Test
+    void updateWithoutApprovalPendingValidityYearsKeepsTheStoredValue() {
+        Institution institution = new Institution();
+        institution.setApprovalPendingValidityYears(3);
+        when(repository.findAll()).thenReturn(List.of(institution));
+
+        AcademicSettingsResponse response = service.update(new AcademicSettingsRequest(7, 40, null, null));
+
+        assertThat(response.approvalPendingValidityYears()).isEqualTo(3);
     }
 }

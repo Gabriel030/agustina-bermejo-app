@@ -1,12 +1,14 @@
 package com.red_escuela.backend.evaluation.specialist;
 
-import com.red_escuela.backend.academicstructure.api.SectionFinder;
 import com.red_escuela.backend.academicstructure.api.SectionTeachingFinder;
 import com.red_escuela.backend.academicstructure.api.SectionTermEndFinder;
 import com.red_escuela.backend.academicstructure.domain.SectionKind;
 import com.red_escuela.backend.academicstructure.entity.CourseSubjectSection;
 import com.red_escuela.backend.academicstructure.entity.SubjectSection;
 import com.red_escuela.backend.attendance.api.SectionFreeByAbsencesFinder;
+import com.red_escuela.backend.enrollment.api.PrerequisiteBatchQuery;
+import com.red_escuela.backend.enrollment.api.PrerequisiteBatchResult;
+import com.red_escuela.backend.enrollment.api.ProgramPrerequisiteBatchEvaluator;
 import com.red_escuela.backend.enrollment.api.SectionEnrollmentFinder;
 import com.red_escuela.backend.enrollment.entity.CourseSubjectSectionEnrollment;
 import com.red_escuela.backend.enrollment.entity.EnrollmentStatus;
@@ -48,7 +50,8 @@ import java.util.stream.Collectors;
 @Service
 public class TeacherGradeGridBuilder {
 
-    private final SectionFinder sectionFinder;
+    private final SectionEvaluationSchemeLoader schemeLoader;
+    private final SectionWithSchemeLoader sectionWithSchemeLoader;
     private final SectionTeachingFinder sectionTeachingFinder;
     private final SectionEnrollmentFinder sectionEnrollmentFinder;
     private final SectionFreeByAbsencesFinder sectionFreeByAbsencesFinder;
@@ -57,17 +60,23 @@ public class TeacherGradeGridBuilder {
     private final SectionGradeItemPublicationRepository publicationRepository;
     private final GradeItemAuditRepository auditRepository;
     private final SectionTermEndFinder sectionTermEndFinder;
+    private final ApprovedCourseworkCountFinder courseworkCountFinder;
+    private final ProgramPrerequisiteBatchEvaluator prerequisiteBatchEvaluator;
 
-    public TeacherGradeGridBuilder(SectionFinder sectionFinder,
-                                   SectionTeachingFinder sectionTeachingFinder,
+    public TeacherGradeGridBuilder(SectionTeachingFinder sectionTeachingFinder,
                                    SectionEnrollmentFinder sectionEnrollmentFinder,
                                    SectionFreeByAbsencesFinder sectionFreeByAbsencesFinder,
                                    GradeItemRepository gradeItemRepository,
                                    SectionEvaluationConfigRepository configRepository,
                                    SectionGradeItemPublicationRepository publicationRepository,
                                    GradeItemAuditRepository auditRepository,
-                                   SectionTermEndFinder sectionTermEndFinder) {
-        this.sectionFinder = sectionFinder;
+                                   SectionTermEndFinder sectionTermEndFinder,
+                                   ApprovedCourseworkCountFinder courseworkCountFinder, SectionEvaluationSchemeLoader schemeLoader,
+                                   SectionWithSchemeLoader sectionWithSchemeLoader,
+                                   ProgramPrerequisiteBatchEvaluator prerequisiteBatchEvaluator) {
+        this.prerequisiteBatchEvaluator = prerequisiteBatchEvaluator;
+        this.schemeLoader = schemeLoader;
+        this.sectionWithSchemeLoader = sectionWithSchemeLoader;
         this.sectionTeachingFinder = sectionTeachingFinder;
         this.sectionEnrollmentFinder = sectionEnrollmentFinder;
         this.sectionFreeByAbsencesFinder = sectionFreeByAbsencesFinder;
@@ -76,30 +85,31 @@ public class TeacherGradeGridBuilder {
         this.publicationRepository = publicationRepository;
         this.auditRepository = auditRepository;
         this.sectionTermEndFinder = sectionTermEndFinder;
+        this.courseworkCountFinder = courseworkCountFinder;
     }
 
     @Transactional(readOnly = true)
     public TeacherGradeGridResponse buildForProgramSection(Long sectionId, Long instructorId) {
-        SubjectSection section = sectionFinder.findProgramSectionWithSchemeAndTerms(sectionId);
+        SubjectSection section = sectionWithSchemeLoader.loadProgramSection(sectionId);
         sectionTeachingFinder.requireTeaches(SectionKind.PROGRAM, sectionId, instructorId);
         return programGrid(section);
     }
 
     @Transactional(readOnly = true)
     public TeacherGradeGridResponse buildForProgramSectionAsStaff(Long sectionId) {
-        return programGrid(sectionFinder.findProgramSectionWithSchemeAndTerms(sectionId));
+        return programGrid(sectionWithSchemeLoader.loadProgramSection(sectionId));
     }
 
     @Transactional(readOnly = true)
     public TeacherGradeGridResponse buildForCourseSection(Long sectionId, Long instructorId) {
-        CourseSubjectSection section = sectionFinder.findCourseSectionWithSchemeAndTerms(sectionId);
+        CourseSubjectSection section = sectionWithSchemeLoader.loadCourseSection(sectionId);
         sectionTeachingFinder.requireTeaches(SectionKind.COURSE, sectionId, instructorId);
         return courseGrid(section);
     }
 
     @Transactional(readOnly = true)
     public TeacherGradeGridResponse buildForCourseSectionAsStaff(Long sectionId) {
-        return courseGrid(sectionFinder.findCourseSectionWithSchemeAndTerms(sectionId));
+        return courseGrid(sectionWithSchemeLoader.loadCourseSection(sectionId));
     }
 
     private TeacherGradeGridResponse programGrid(SubjectSection section) {
@@ -112,14 +122,28 @@ public class TeacherGradeGridBuilder {
         Set<Long> freeEnrollmentIds = sectionFreeByAbsencesFinder
                 .findProgramEnrollmentIdsFreeByAbsences(sectionId, section.getMaxAbsenceRate());
         Optional<SectionEvaluationConfig> config = configRepository.findBySubjectSectionId(sectionId);
+        Map<Long, List<String>> pendingRequirements = pendingRequirementsOf(enrollments);
         Map<String, LocalDateTime> publications = publicationsOf(SectionKind.PROGRAM, sectionId);
         Set<Long> correctedItemIds = correctedItemIdsOf(SectionKind.PROGRAM, sectionId);
         List<GradeGridStudentResponse> students = enrollments.stream()
                 .map(enrollment -> studentRow(enrollment.getId(), enrollment.getStudent().getPerson(), enrollment.getStatus(),
-                        enrollment.getFinalScore(), itemsByEnrollment, freeEnrollmentIds, publications, correctedItemIds))
+                        enrollment.getFinalScore(), itemsByEnrollment, freeEnrollmentIds, publications, correctedItemIds,
+                        pendingRequirements.getOrDefault(enrollment.getId(), List.of())))
                 .sorted(byName())
                 .toList();
-        return response(SectionKind.PROGRAM, sectionId, section.getEvaluationScheme(), config.orElse(null), students, publications);
+        return response(SectionKind.PROGRAM, sectionId, schemeLoader.ofProgramSection(section), config.orElse(null), students, publications);
+    }
+
+    private Map<Long, List<String>> pendingRequirementsOf(List<SubjectSectionEnrollment> enrollments) {
+        List<PrerequisiteBatchQuery> queries = enrollments.stream()
+                .filter(enrollment -> enrollment.getStatus() == EnrollmentStatus.APPROVAL_PENDING)
+                .map(enrollment -> new PrerequisiteBatchQuery(
+                        enrollment.getId(), enrollment.getProgramEnrollment().getId(), enrollment.subjectId()))
+                .toList();
+        Map<Long, List<String>> pendingRequirements = new HashMap<>();
+        Map<Long, PrerequisiteBatchResult> results = prerequisiteBatchEvaluator.assessAll(queries);
+        results.forEach((enrollmentId, result) -> pendingRequirements.put(enrollmentId, result.unmetSubjectNames()));
+        return pendingRequirements;
     }
 
     private TeacherGradeGridResponse courseGrid(CourseSubjectSection section) {
@@ -135,10 +159,11 @@ public class TeacherGradeGridBuilder {
         Set<Long> correctedItemIds = correctedItemIdsOf(SectionKind.COURSE, sectionId);
         List<GradeGridStudentResponse> students = enrollments.stream()
                 .map(enrollment -> studentRow(enrollment.getId(), enrollment.getStudent().getPerson(), enrollment.getStatus(),
-                        enrollment.getFinalScore(), itemsByEnrollment, freeEnrollmentIds, publications, correctedItemIds))
+                        enrollment.getFinalScore(), itemsByEnrollment, freeEnrollmentIds, publications, correctedItemIds,
+                        List.of()))
                 .sorted(byName())
                 .toList();
-        return response(SectionKind.COURSE, sectionId, section.getEvaluationScheme(), null, students, publications);
+        return response(SectionKind.COURSE, sectionId, schemeLoader.ofCourseSection(section), null, students, publications);
     }
 
     private Map<String, LocalDateTime> publicationsOf(SectionKind kind, Long sectionId) {
@@ -168,7 +193,8 @@ public class TeacherGradeGridBuilder {
 
     private GradeGridStudentResponse studentRow(Long enrollmentId, Person person, EnrollmentStatus status, Grade finalScore,
                                                 Map<Long, List<GradeItem>> itemsByEnrollment, Set<Long> freeEnrollmentIds,
-                                                Map<String, LocalDateTime> publications, Set<Long> correctedItemIds) {
+                                                Map<String, LocalDateTime> publications, Set<Long> correctedItemIds,
+                                                List<String> pendingRequirements) {
         List<GradeItem> items = itemsByEnrollment.getOrDefault(enrollmentId, List.of());
         boolean hasLoadedFinal = items.stream().anyMatch(item -> item.getType() == GradeItemType.FINAL);
         List<GradeGridCellResponse> cells = items.stream()
@@ -185,7 +211,8 @@ public class TeacherGradeGridBuilder {
                 GradeGridCondition.of(status, freeEnrollmentIds.contains(enrollmentId)),
                 finalScore,
                 status == EnrollmentStatus.REGULAR || hasLoadedFinal,
-                cells);
+                cells,
+                pendingRequirements);
     }
 
     private Comparator<GradeGridStudentResponse> byName() {
@@ -205,14 +232,20 @@ public class TeacherGradeGridBuilder {
                 scheme.getMinRegularGrade(),
                 scheme.getMinApprovalGrade(),
                 scheme.getPromotionMinGrade(),
-                columns(scheme, config, publications), students, correctionDeadline);
+                columns(scheme, tpColumnCount(kind, scheme, config), config, publications), students, correctionDeadline);
     }
 
-    private List<GradeGridColumnResponse> columns(EvaluationScheme scheme, SectionEvaluationConfig config,
+    private int tpColumnCount(SectionKind kind, EvaluationScheme scheme, SectionEvaluationConfig config) {
+        if (kind == SectionKind.PROGRAM) {
+            return courseworkCountFinder.expectedCountOf(config);
+        }
+        return scheme.getTpCountExpected() == null ? 0 : scheme.getTpCountExpected();
+    }
+
+    private List<GradeGridColumnResponse> columns(EvaluationScheme scheme, int tps, SectionEvaluationConfig config,
                                                   Map<String, LocalDateTime> publications) {
         List<GradeGridColumnResponse> columns = new ArrayList<>();
         int exams = scheme.getExamCountExpected() == null ? 0 : scheme.getExamCountExpected();
-        int tps = scheme.getTpCountExpected() == null ? 0 : scheme.getTpCountExpected();
         for (int sequence = 1; sequence <= exams; sequence++) {
             columns.add(column(GradeItemType.EXAM, sequence, examDate(config, sequence), publications));
         }

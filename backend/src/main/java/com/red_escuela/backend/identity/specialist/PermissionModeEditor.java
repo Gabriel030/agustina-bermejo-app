@@ -4,7 +4,6 @@ import com.red_escuela.backend.identity.domain.PermissionModuleMode;
 import com.red_escuela.backend.identity.dto.PermissionModeChange;
 import com.red_escuela.backend.identity.dto.UpdatePermissionModesRequest;
 import com.red_escuela.backend.identity.entity.PermissionModuleModeSetting;
-import com.red_escuela.backend.identity.exception.DirectorPermissionsNotEditableException;
 import com.red_escuela.backend.identity.exception.DuplicatePermissionModeChangeException;
 import com.red_escuela.backend.identity.exception.PermissionGridForbiddenException;
 import com.red_escuela.backend.identity.exception.UnknownPermissionModuleException;
@@ -63,9 +62,6 @@ public class PermissionModeEditor {
             }
             if (!seen.add(change.role() + "|" + change.module())) {
                 throw new DuplicatePermissionModeChangeException(change.role(), change.module());
-            }
-            if (PermissionGridRoles.DIRECTOR.equals(change.role())) {
-                throw new DirectorPermissionsNotEditableException();
             }
         }
     }

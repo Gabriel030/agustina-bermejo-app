@@ -23,6 +23,15 @@ public interface ExamBoardRepository extends JpaRepository<ExamBoard, Long> {
     Optional<ExamBoard> findByIdForUpdate(@Param("id") Long id);
 
     @Query("""
+            select distinct b from ExamBoard b join b.tribunal t
+            where t.instructor.person.id = :personId
+              and b.status = com.red_escuela.backend.evaluation.entity.ExamBoardStatus.SCHEDULED
+              and b.examDate >= :now
+            order by b.examDate, b.id
+            """)
+    List<ExamBoard> findScheduledBoardsOfTribunalMember(@Param("personId") Long personId, @Param("now") LocalDateTime now);
+
+    @Query("""
             select b from ExamBoard b join fetch b.subject s
             where b.status = com.red_escuela.backend.evaluation.entity.ExamBoardStatus.SCHEDULED
               and b.examDate >= :start and b.examDate < :endExclusive
@@ -52,9 +61,13 @@ public interface ExamBoardRepository extends JpaRepository<ExamBoard, Long> {
             @Param("start") LocalDateTime start, @Param("endExclusive") LocalDateTime endExclusive,
             @Param("now") LocalDateTime now);
 
+    List<ExamBoard> findByExamDateGreaterThanEqualAndExamDateLessThan(java.time.LocalDateTime start, java.time.LocalDateTime endExclusive);
+
     List<ExamBoard> findBySubjectIdAndTermId(Long subjectId, Long termId);
 
     List<ExamBoard> findByCourseSubjectIdAndTermId(Long courseSubjectId, Long termId);
+
+    List<ExamBoard> findByStatusAndExamDateLessThanOrderByExamDate(ExamBoardStatus status, java.time.LocalDateTime before);
 
     List<ExamBoard> findBySubjectIdAndStatus(Long subjectId, ExamBoardStatus status);
 

@@ -21,7 +21,7 @@ public class GetStaffRecordService implements GetStaffRecordUseCase {
     }
 
     @Override
-    public Person getRecord(Long personId) {
+    public StaffUseCaseResult getRecord(Long personId) {
         Person person = personRepository.findById(personId)
                 .orElseThrow(() -> new PersonNotFoundException(personId));
         Set<String> visibleRoles = staffRoleAssignmentPolicy.visibleRolesForCurrentActor();
@@ -31,6 +31,6 @@ public class GetStaffRecordService implements GetStaffRecordUseCase {
         if (!isVisibleStaff) {
             throw new PersonNotFoundException(personId);
         }
-        return person;
+        return new StaffUseCaseResult(person, staffRoleAssignmentPolicy.resolveStaffRole(person));
     }
 }

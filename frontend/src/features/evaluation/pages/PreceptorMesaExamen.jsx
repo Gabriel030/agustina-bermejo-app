@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { ChevronsUpDownIcon } from 'lucide-react';
+import { ChevronsUpDownIcon, Plus } from 'lucide-react';
+import { Link, useSearchParams } from 'react-router-dom';
 import { toast } from 'sonner';
 import { PageContainer } from '@/components/PageContainer';
 import { GlassCard } from '@/components/GlassCard';
@@ -14,14 +15,17 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from '@/components/ui/command';
+import { useRoleBasePath } from '@/features/academic-structure';
+import { saveBlob } from '@/lib/saveBlob';
 import { formatearFecha } from '@/lib/comisiones';
 import { ReprogramarMesaDialog } from '@/features/evaluation/components/ReprogramarMesaDialog';
 import { CancelarMesaDialog } from '@/features/evaluation/components/CancelarMesaDialog';
 import { boardRoleCaps } from '@/features/evaluation/lib/examBoardGrades';
 import { ExamBoardGradesSection } from '@/features/evaluation/components/ExamBoardGradesSection';
 import { ExamCertificatesSection } from '@/features/evaluation/components/ExamCertificatesSection';
+import { canCreateExamBoard } from '@/features/evaluation/lib/examBoardForm';
 import { certificateCaps } from '@/features/evaluation/lib/examCertificates';
-import { useMesas, useMesa, useAnotados, useInstructores, useAsignarTribunal, useCerrarActa, useDarDeBajaInscripcion, useReprogramarMesa, useCancelarMesa } from '@/features/evaluation/hooks/useMesasDeExamen';
+import { useMesas, useMesa, useAnotados, useInstructores, useAsignarTribunal, useCerrarActa, useDarDeBajaInscripcion, useReprogramarMesa, useCancelarMesa, useDescargarActaMesa } from '@/features/evaluation/hooks/useMesasDeExamen';
 
 const ESTADO_MESA = {
   SCHEDULED: { label: 'Agendada', tone: 'accent' }, CLOSED: { label: 'Cerrada', tone: 'neutral' },
@@ -90,7 +94,7 @@ function ModalAsignarTribunal({ open, onClose, onAsignar, asignando }) {
           <DialogDescription>Elegí un docente para sumarlo al tribunal de esta mesa.</DialogDescription>
         </DialogHeader>
         <Select value={instructorId} onValueChange={setInstructorId}>
-          <SelectTrigger className="w-full"><SelectValue placeholder="Elegí un docente" /></SelectTrigger>
+          <SelectTrigger><SelectValue placeholder="Elegí un docente" /></SelectTrigger>
           <SelectContent>
             {(instructores ?? []).map((i) => <SelectItem key={i.id} value={String(i.id)}>{i.name}</SelectItem>)}
           </SelectContent>
@@ -124,6 +128,7 @@ function DetalleMesa({ mesaId, role, onBack }) {
   const darDeBaja = useDarDeBajaInscripcion(mesaId);
   const reprogramar = useReprogramarMesa(mesaId);
   const cancelar = useCancelarMesa(mesaId);
+  const descargarActa = useDescargarActaMesa(mesaId);
 
   const [modalTribunal, setModalTribunal] = useState(false);
   const [confirmarCierre, setConfirmarCierre] = useState(false);
@@ -169,6 +174,15 @@ function DetalleMesa({ mesaId, role, onBack }) {
     } finally {
       setConfirmarCierre(false);
       setCerrando(false);
+    }
+  }
+
+  async function descargarActaPdf() {
+    try {
+      const { blob, filename } = await descargarActa.mutateAsync();
+      saveBlob(blob, filename === 'archivo' ? 'acta-mesa-de-examen.pdf' : filename);
+    } catch (e) {
+      toast.error(mensajeErrorMesa(e));
     }
   }
 
@@ -230,20 +244,27 @@ function DetalleMesa({ mesaId, role, onBack }) {
       <GlassCard className="flex flex-col gap-3 p-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="font-heading text-size-16 font-semibold text-ink">Alumnos anotados</div>
-          {gestiona && <div className="flex flex-wrap gap-2">
-            <Button variant="outline" size="sm" className="min-h-11 md:min-h-8" disabled={!modificable || conNotaFinal} onClick={() => setReprogramando(true)}>
-              Reprogramar
-            </Button>
-            <Button variant="outline" size="sm" className="min-h-11 md:min-h-8 text-danger" disabled={!modificable || conNotaFinal} onClick={() => setCancelando(true)}>
-              Cancelar mesa
-            </Button>
-            <Button variant="outline" size="sm" className="min-h-11 md:min-h-8" disabled={soloLectura} onClick={() => setModalTribunal(true)}>
-              Asignar tribunal
-            </Button>
-            <Button variant="primary" size="sm" className="min-h-11 md:min-h-8" disabled={soloLectura || cerrando || examenPendiente} onClick={() => setConfirmarCierre(true)}>
-              Cerrar acta
-            </Button>
-          </div>}
+          <div className="flex flex-wrap gap-2">
+            {!cancelada && (
+              <Button variant="outline" size="sm" className="min-h-11 md:min-h-8" disabled={descargarActa.isPending} onClick={descargarActaPdf}>
+                Descargar acta
+              </Button>
+            )}
+            {gestiona && <>
+              <Button variant="outline" size="sm" className="min-h-11 md:min-h-8" disabled={!modificable || conNotaFinal} onClick={() => setReprogramando(true)}>
+                Reprogramar
+              </Button>
+              <Button variant="outline" size="sm" className="min-h-11 md:min-h-8 text-danger" disabled={!modificable || conNotaFinal} onClick={() => setCancelando(true)}>
+                Cancelar mesa
+              </Button>
+              <Button variant="outline" size="sm" className="min-h-11 md:min-h-8" disabled={soloLectura} onClick={() => setModalTribunal(true)}>
+                Asignar tribunal
+              </Button>
+              <Button variant="primary" size="sm" className="min-h-11 md:min-h-8" disabled={soloLectura || cerrando || examenPendiente} onClick={() => setConfirmarCierre(true)}>
+                Cerrar acta
+              </Button>
+            </>}
+          </div>
         </div>
         {gestiona && modificable && conNotaFinal && (
           <div className="text-size-12 font-semibold text-danger" role="alert">
@@ -346,7 +367,9 @@ function BuscadorMesas({ mesas, mesaId, onElegir }) {
 
 export function PreceptorMesaExamen({ role = 'preceptor' }) {
   const [tab, setTab] = useState('SCHEDULED');
-  const [mesaId, setMesaId] = useState(null);
+  const basePath = useRoleBasePath();
+  const [searchParams] = useSearchParams();
+  const [mesaId, setMesaId] = useState(() => searchParams.get('mesa'));
   const { data: mesas, isLoading } = useMesas(tab);
 
   function cambiarTab(nuevoTab) {
@@ -361,8 +384,16 @@ export function PreceptorMesaExamen({ role = 'preceptor' }) {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="font-heading text-2xl font-bold text-ink">Mesa de examen</h1>
         <div className="flex flex-wrap items-center gap-3">
+          {canCreateExamBoard(role) && (
+            <Button asChild variant="primary" className="min-h-11 md:min-h-8">
+              <Link to={`${basePath}/mesas-de-examen/nuevo`}>
+                <Plus aria-hidden="true" />
+                Nuevo llamado
+              </Link>
+            </Button>
+          )}
           <Tabs value={tab} onValueChange={cambiarTab}>
-            <TabsList variant="segmented">
+            <TabsList variant="line">
               <TabsTrigger value="SCHEDULED">Agendadas</TabsTrigger>
               <TabsTrigger value="CLOSED">Cerradas</TabsTrigger>
               <TabsTrigger value="CANCELED">Canceladas</TabsTrigger>

@@ -15,7 +15,7 @@ import com.red_escuela.backend.academicstructure.service.TermDeactivation;
 import com.red_escuela.backend.enrollment.dto.ChangeSectionRequest;
 import com.red_escuela.backend.enrollment.dto.CreateSectionEnrollmentRequest;
 import com.red_escuela.backend.shared.domain.Address;
-import com.red_escuela.backend.billing.entity.CohortIntake;
+import com.red_escuela.backend.academicstructure.domain.CohortIntake;
 import com.red_escuela.backend.academicstructure.domain.CurricularTerm;
 import com.red_escuela.backend.academicstructure.domain.RequirementType;
 import com.red_escuela.backend.academicstructure.entity.ProgramSubjectPrerequisite;
@@ -27,7 +27,7 @@ import com.red_escuela.backend.billing.invoice.domain.Invoice;
 import com.red_escuela.backend.billing.invoice.domain.InvoicePaymentStatus;
 import com.red_escuela.backend.identity.entity.Person;
 import com.red_escuela.backend.academicstructure.entity.Program;
-import com.red_escuela.backend.billing.entity.ProgramCohort;
+import com.red_escuela.backend.academicstructure.entity.ProgramCohort;
 import com.red_escuela.backend.enrollment.entity.ProgramEnrollment;
 import com.red_escuela.backend.enrollment.entity.ProgramEnrollmentStatus;
 import com.red_escuela.backend.academicstructure.entity.ProgramSubject;
@@ -43,8 +43,15 @@ import com.red_escuela.backend.academicstructure.entity.Term;
 import com.red_escuela.backend.academicstructure.entity.TermEnrollmentOverride;
 import com.red_escuela.backend.enrollment.exception.EnrollmentFeeNotPaidException;
 import com.red_escuela.backend.identity.exception.StudentNotActiveException;
-import com.red_escuela.backend.enrollment.exception.SubjectNotInProgramPlanException;
+import com.red_escuela.backend.enrollment.exception.SubjectNotInEnrollmentPlanException;
 import com.red_escuela.backend.enrollment.exception.TermEnrollmentOverrideClosedException;
+import com.red_escuela.backend.academicstructure.entity.Instructor;
+import com.red_escuela.backend.attendance.entity.Attendance;
+import com.red_escuela.backend.attendance.entity.AttendanceStatus;
+import com.red_escuela.backend.attendance.repository.AttendanceRepository;
+import com.red_escuela.backend.evaluation.entity.GradeItem;
+import com.red_escuela.backend.evaluation.entity.GradeItemType;
+import com.red_escuela.backend.evaluation.repository.GradeItemRepository;
 import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
@@ -61,6 +68,7 @@ import java.time.YearMonth;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.assertj.core.api.Assertions.tuple;
 import com.red_escuela.backend.enrollment.exception.EnrollmentWindowClosedException;
 import static com.red_escuela.backend.shared.domain.TestMoney.ars;
 
@@ -85,6 +93,12 @@ class SubjectSectionEnrollmentServiceTest extends AbstractIntegrationTest {
 
     @Autowired
     private EntityManager entityManager;
+
+    @Autowired
+    private GradeItemRepository gradeItemRepository;
+
+    @Autowired
+    private AttendanceRepository attendanceRepository;
 
     private Institution persistInstitution() {
         Institution institution = new Institution();
@@ -134,6 +148,7 @@ class SubjectSectionEnrollmentServiceTest extends AbstractIntegrationTest {
     private ProgramSubject persistProgramSubject(Program program, Subject subject) {
         ProgramSubject ps = new ProgramSubject();
         ps.setProgram(program);
+        ps.setPlan(com.red_escuela.backend.testsupport.TestCurriculumPlans.planOf(program));
         ps.setSubject(subject);
         ps.setCredits(10);
         ps.setCurricularYear(1);
@@ -196,7 +211,7 @@ class SubjectSectionEnrollmentServiceTest extends AbstractIntegrationTest {
 
         assertThatThrownBy(() -> subjectSectionEnrollmentService.enroll(
                 enrollment.getId(), new CreateSectionEnrollmentRequest(section.getId())))
-                .isInstanceOf(SubjectNotInProgramPlanException.class);
+                .isInstanceOf(SubjectNotInEnrollmentPlanException.class);
     }
 
     private void persistSeatHolder(String dni, Institution institution, Program program, SubjectSection section, EnrollmentStatus status) {
@@ -600,6 +615,7 @@ class SubjectSectionEnrollmentServiceTest extends AbstractIntegrationTest {
         persistProgramSubject(program, subject);
         LocalDateTime now = LocalDateTime.now();
         Term term = persistTerm(now.minusDays(20), now.minusDays(10));
+        term.setEndDate(now.plusDays(30));
         term.setEnrollmentOverride(TermEnrollmentOverride.OPEN);
         SubjectSection section = persistSubjectSection(subject, term, null);
         ProgramEnrollment enrollment = persistProgramEnrollment(student, program, ProgramEnrollmentStatus.ENROLLED);
@@ -650,7 +666,10 @@ class SubjectSectionEnrollmentServiceTest extends AbstractIntegrationTest {
         com.red_escuela.backend.billing.planning.TestTemplateTerms.publish(entityManager, template);
 
         ProgramCohort cohort = new ProgramCohort();
-        cohort.setTemplate(template);
+        cohort.markOpened(java.time.LocalDateTime.of(2000, 1, 1, 0, 0));
+        cohort.setTemplateId(template.getId());
+        cohort.setProgramId(template.programId());
+        cohort.setTermId(template.termId());
         cohort.setIntake(CohortIntake.FIRST);
         cohort.setAdmissionStart(LocalDate.now().minusDays(60));
         cohort.setAdmissionEnd(LocalDate.now().minusDays(1));
@@ -818,7 +837,7 @@ class SubjectSectionEnrollmentServiceTest extends AbstractIntegrationTest {
     }
 
     @Test
-    void withdrawingTheProgramEnrollmentKeepsRegularApprovedAndFailedSectionEnrollmentsAsHistory() {
+    void withdrawingTheProgramEnrollmentWithdrawsRegularAndKeepsApprovedAndFailedSectionEnrollmentsAsHistory() {
         Institution institution = persistInstitution();
         Program program = persistProgram("CarreraHistoria");
         Term term = persistTerm(null, null);
@@ -833,7 +852,7 @@ class SubjectSectionEnrollmentServiceTest extends AbstractIntegrationTest {
         programEnrollmentService.withdrawForNonpayment(enrollment.getId());
 
         assertThat(rows).extracting(row -> subjectSectionEnrollmentService.get(row.getId()).getStatus())
-                .containsExactly(EnrollmentStatus.REGULAR, EnrollmentStatus.APPROVED, EnrollmentStatus.FAILED);
+                .containsExactly(EnrollmentStatus.WITHDRAWN, EnrollmentStatus.APPROVED, EnrollmentStatus.FAILED);
     }
 
     private SubjectSectionEnrollment persistSectionEnrollment(ProgramEnrollment enrollment, Student student, Program program,
@@ -1032,5 +1051,88 @@ class SubjectSectionEnrollmentServiceTest extends AbstractIntegrationTest {
         termDeactivation.deactivate(term.getId());
 
         assertThat(term.getStatus()).isEqualTo(StatusType.INACTIVE);
+    }
+
+    @Test
+    void changeSectionMidTermKeepsGradesAndAttendanceOfTheOriginSectionReadable() {
+        Institution institution = persistInstitution();
+        Student student = persistStudent("66400001", StatusType.ACTIVE, institution);
+        Subject subject = persistSubject("MateriaCambioMitadDeCuatrimestre");
+        Program program = persistProgram("CarreraCambioMitadDeCuatrimestre");
+        persistProgramSubject(program, subject);
+        Term term = persistTerm(null, null);
+        SubjectSection sectionA = persistSubjectSection(subject, term, null);
+        SubjectSection sectionB = persistSubjectSection(subject, term, null);
+        ProgramEnrollment programEnrollment = persistProgramEnrollment(student, program, ProgramEnrollmentStatus.ENROLLED);
+        Instructor instructor = persistInstructor("66400002");
+        entityManager.flush();
+        SubjectSectionEnrollment origin = subjectSectionEnrollmentService.enroll(
+                programEnrollment.getId(), new CreateSectionEnrollmentRequest(sectionA.getId()));
+        GradeItem firstExam = persistExamGrade(origin, 1, "7.5");
+        GradeItem secondExam = persistExamGrade(origin, 2, "9.0");
+        Attendance present = persistAttendance(origin, instructor, LocalDate.of(2026, 4, 6), AttendanceStatus.PRESENT);
+        Attendance absent = persistAttendance(origin, instructor, LocalDate.of(2026, 4, 8), AttendanceStatus.ABSENT);
+        entityManager.flush();
+
+        SubjectSectionEnrollment destination = subjectSectionEnrollmentService.changeSection(
+                origin.getId(), new ChangeSectionRequest(sectionB.getId()),
+                EnrollmentChange.byStaff("Cambio de turno solicitado por el alumno", instructor.getPerson().getId()));
+        entityManager.flush();
+        entityManager.clear();
+
+        assertThat(destination.getId()).isNotEqualTo(origin.getId());
+        assertThat(destination.getSubjectSection().getId()).isEqualTo(sectionB.getId());
+        assertThat(entityManager.find(SubjectSectionEnrollment.class, origin.getId()).getStatus()).isEqualTo(EnrollmentStatus.WITHDRAWN);
+        assertThat(gradeItemRepository.findByProgramSubjectSectionEnrollmentId(origin.getId()))
+                .extracting(GradeItem::getId, item -> item.getScore().value().doubleValue())
+                .containsExactlyInAnyOrder(
+                        tuple(firstExam.getId(), 7.5),
+                        tuple(secondExam.getId(), 9.0));
+        assertThat(attendanceRepository.findByProgramSubjectSectionEnrollmentId(origin.getId()))
+                .extracting(Attendance::getId, Attendance::getStatus)
+                .containsExactlyInAnyOrder(
+                        tuple(present.getId(), AttendanceStatus.PRESENT),
+                        tuple(absent.getId(), AttendanceStatus.ABSENT));
+        assertThat(gradeItemRepository.findByProgramSubjectSectionEnrollmentId(destination.getId())).isEmpty();
+        assertThat(attendanceRepository.findByProgramSubjectSectionEnrollmentId(destination.getId())).isEmpty();
+    }
+
+    private Instructor persistInstructor(String dni) {
+        Address address = new Address();
+        entityManager.persist(address);
+        Person person = new Person();
+        person.setName("Docente");
+        person.setLastname(dni);
+        person.setDni(dni);
+        person.setUsername(dni);
+        person.setEmail(dni + "@example.com");
+        person.setAddress(address);
+        person.setStatus(StatusType.ACTIVE);
+        entityManager.persist(person);
+        Instructor instructor = new Instructor();
+        instructor.setPerson(person);
+        entityManager.persist(instructor);
+        return instructor;
+    }
+
+    private GradeItem persistExamGrade(SubjectSectionEnrollment enrollment, int sequence, String score) {
+        GradeItem item = new GradeItem();
+        item.setProgramSubjectSectionEnrollment(enrollment);
+        item.setType(GradeItemType.EXAM);
+        item.setSequenceNumber(sequence);
+        item.setDate(LocalDateTime.of(2026, 4, 10, 10, 0));
+        item.setScore(Grade.of(new BigDecimal(score)));
+        entityManager.persist(item);
+        return item;
+    }
+
+    private Attendance persistAttendance(SubjectSectionEnrollment enrollment, Instructor instructor, LocalDate classDate, AttendanceStatus status) {
+        Attendance attendance = new Attendance();
+        attendance.setProgramSubjectSectionEnrollment(enrollment);
+        attendance.setClassDate(classDate);
+        attendance.setStatus(status);
+        attendance.setRecordedBy(instructor);
+        entityManager.persist(attendance);
+        return attendance;
     }
 }

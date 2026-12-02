@@ -2,6 +2,7 @@ const ACTIONS = {
   STAFF_WITHDRAWN: ['Baja de personal', 'danger'],
   STAFF_REACTIVATED: ['Reactivación de personal', 'success'],
   STAFF_CREATED: ['Alta de personal', 'success'],
+  STAFF_ROLE_CHANGED: ['Cambio de rol del personal', 'warning'],
   PASSWORD_RESET_REQUESTED: ['Reseteo de clave solicitado', 'warning'],
   PASSWORD_RESET_COMPLETED: ['Reseteo de clave completado', 'warning'],
   PASSWORD_CHANGED: ['Cambio de clave', 'warning'],
@@ -16,6 +17,7 @@ const ACTIONS = {
   DATA_IMPORT_ROLLED_BACK: ['Importación revertida', 'danger'],
   DATA_IMPORT_ROLLBACK_BLOCKED: ['Reversión bloqueada', 'warning'],
   DATA_IMPORT_REPORT_DOWNLOADED: ['Reporte descargado', 'neutral'],
+  DATA_IMPORT_TEMPLATE_DOWNLOADED: ['Plantilla descargada', 'neutral'],
   CONTACT_CONSENT_GRANTED: ['Consentimiento otorgado', 'success'],
   CONTACT_CONSENT_REVOKED: ['Consentimiento revocado', 'warning'],
   WAITLIST_PROMOTED_AUTOMATICALLY: ['Promovido de lista de espera (auto)', 'success'],
@@ -23,6 +25,7 @@ const ACTIONS = {
   WAITLIST_PRIORITIZED_BY_STAFF: ['Priorizado en lista de espera', 'accent'],
   WAITLIST_REMOVED_BY_STAFF: ['Quitado de lista de espera', 'danger'],
   WAITLIST_EXPIRED: ['Lista de espera vencida', 'neutral'],
+  APPROVAL_PENDING: ['Promocionada · falta aprobar', 'warning'],
   BROADCAST_CONFIRMED: ['Difusión confirmada', 'success'],
   BROADCAST_CANCELLED: ['Difusión cancelada', 'danger'],
   BROADCAST_RECIPIENT_DATA_ANONYMIZED: ['Datos de destinatarios anonimizados', 'warning'],
@@ -67,6 +70,9 @@ const ACTIONS = {
   DOCUMENT_DEBT_EXC_DOWNLOADED: ['Documento por excepción descargado por Administración', 'warning'],
   SUBJECT_EQUIVALENCE_RECORDED: ['Equivalencia de materia registrada', 'accent'],
   SUBJECT_EQUIVALENCE_VOIDED: ['Equivalencia de materia anulada', 'warning'],
+  ATTENDANCE_CHANGE_DECISION_REVERTED: ['Decisión de asistencia revertida', 'warning'],
+  PRECEPTOR_ASSIGNED: ['Preceptor asignado a una comisión', 'accent'],
+  PRECEPTOR_UNASSIGNED: ['Preceptor quitado de una comisión', 'warning'],
   DOCUMENT_SETTINGS_CHANGED: ['Configuración de emisión de documentos modificada', 'accent'],
 };
 
@@ -78,6 +84,7 @@ const ENTITIES = {
   PROGRAM_ENROLLMENT: 'Inscripción a carrera',
   COURSE_ENROLLMENT: 'Inscripción a cursada',
   DATA_IMPORT_BATCH: 'Lote de importación',
+  DATA_IMPORT_TEMPLATE: 'Plantilla de importación',
   BROADCAST: 'Difusión',
   INSTITUTE_SETTING: 'Configuración del instituto',
   INVOICE: 'Factura',
@@ -92,6 +99,8 @@ const ENTITIES = {
   EXAM_CERTIFICATE: 'Constancia de examen',
   DOCUMENT_DEBT_EXCEPTION: 'Excepción de deuda de documento',
   SUBJECT_EQUIVALENCE: 'Equivalencia de materia',
+  ATTENDANCE_CHANGE_REQUEST: 'Solicitud de cambio de asistencia',
+  PRECEPTOR_ASSIGNMENT: 'Asignación de preceptor',
 };
 
 const ROLES = {

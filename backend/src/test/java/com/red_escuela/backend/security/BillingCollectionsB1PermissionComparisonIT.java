@@ -89,7 +89,8 @@ class BillingCollectionsB1PermissionComparisonIT extends AuthorizationMatrixSupp
             assertThat(endpoints.get(row.key())).as(row.key()).isNotNull();
             for (MatrixRole role : MatrixRole.values()) {
                 boolean expectedDenied = row.byRole().get(role) == AccessExpectation.DENY;
-                if ("ENFORCE".equals(mode) && role == MatrixRole.DIRECTOR) {
+                boolean directorHasEverythingInEnforce = "ENFORCE".equals(mode) && role == MatrixRole.DIRECTOR;
+                if (directorHasEverythingInEnforce) {
                     expectedDenied = false;
                 }
                 if (isForbiddenByTheGate(endpoints, row, role) != expectedDenied) {
