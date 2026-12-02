@@ -81,7 +81,8 @@ public class CycleApproval {
         var courseSections = courseSectionRepository.findByAcademicOfferingCycleId(cycleId);
         var sectionsWithoutPreceptor = courseReadinessChecker.sectionsWithoutPreceptor(courseSections);
         if (!sectionsWithoutPreceptor.isEmpty()) {
-            throw new CourseCycleNotReadyException(cycleId, List.of(CourseReadinessItemCode.SECTION_PRECEPTORS.name()), sectionsWithoutPreceptor);
+            throw new CourseCycleNotReadyException(cycleId, List.of(CourseReadinessItemCode.SECTION_PRECEPTORS.name()), sectionsWithoutPreceptor,
+                    courseReadinessChecker.sectionRefsWithoutPreceptor(courseSections));
         }
         for (var section : courseSections) {
             for (var slot : slotRepository.findByCourseSectionId(section.getId())) {

@@ -7,6 +7,7 @@ import com.red_escuela.backend.academicstructure.domain.InstructorRole;
 import com.red_escuela.backend.academicstructure.dto.CourseReadinessItemResponse;
 import com.red_escuela.backend.academicstructure.dto.CourseReadinessResponse;
 import com.red_escuela.backend.academicstructure.entity.CourseSubjectSection;
+import com.red_escuela.backend.academicstructure.exception.CycleSectionWithoutPreceptor;
 import com.red_escuela.backend.academicstructure.entity.SectionScheduleSlot;
 import com.red_escuela.backend.academicstructure.repository.CourseRepository;
 import com.red_escuela.backend.academicstructure.repository.CourseSubjectSectionRepository;
@@ -17,6 +18,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -56,11 +58,23 @@ public class CourseReadinessChecker {
     }
 
     public List<String> sectionsWithoutPreceptor(Collection<CourseSubjectSection> sections) {
+        return sectionsMissingPreceptor(sections).stream()
+                .map(section -> label(section) + ": sin preceptor")
+                .toList();
+    }
+
+    public List<CycleSectionWithoutPreceptor> sectionRefsWithoutPreceptor(Collection<CourseSubjectSection> sections) {
+        return sectionsMissingPreceptor(sections).stream()
+                .map(section -> new CycleSectionWithoutPreceptor(section.getId(), label(section)))
+                .toList();
+    }
+
+    private List<CourseSubjectSection> sectionsMissingPreceptor(Collection<CourseSubjectSection> sections) {
         Set<Long> sectionIds = sections.stream().map(CourseSubjectSection::getId).collect(Collectors.toUnmodifiableSet());
         Set<Long> withPreceptor = preceptorScopeFinder.courseSectionIdsWithPreceptor(sectionIds);
         return sections.stream()
                 .filter(section -> !withPreceptor.contains(section.getId()))
-                .map(section -> label(section) + ": sin preceptor")
+                .sorted(Comparator.comparing(CourseSubjectSection::getId))
                 .toList();
     }
 

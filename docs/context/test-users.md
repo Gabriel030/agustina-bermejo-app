@@ -11,6 +11,7 @@ Credenciales **solo de desarrollo local** (nunca prod/staging). El campo de logi
 | Alumno | `alumno.demo` | `alumno.demo@demo.local` | `/alumno/inicio` |
 | Docente | `docente.demo` | `docente.demo@demo.local` | `/docente/inicio` |
 | Preceptor | `preceptor.demo` | `preceptor.demo@demo.local` | `/preceptor/inicio` |
+| Preceptor (solo cursos) | `preceptor2.demo` | `preceptor2.demo@demo.local` | `/preceptor/inicio` |
 | Administrativo | `administrativo.demo` | `administrativo.demo@demo.local` | `/administrativo/inicio` |
 | Director | `director.demo` | `director.demo@demo.local` | `/director/inicio` |
 
