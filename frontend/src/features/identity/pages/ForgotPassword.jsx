@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { m } from 'motion/react';
 import { GlassCard } from '@/components/GlassCard';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -116,7 +115,7 @@ export function ForgotPassword() {
 
             {error && <div className="rounded-lg bg-danger-bg px-3 py-2 text-xs font-medium text-danger">{error}</div>}
 
-            <m.div whileHover={{ y: -2, scale: 1.01 }} whileTap={{ scale: 0.98 }}>
+            <div>
               <Button
                 type="submit"
                 disabled={enviando}
@@ -125,7 +124,7 @@ export function ForgotPassword() {
               >
                 {enviando ? 'Enviando…' : 'Enviar código de recuperación'}
               </Button>
-            </m.div>
+            </div>
 
             <div className="mt-2 text-center text-xs text-ink-faint">
               <Link to="/login" className="font-semibold text-brand">
@@ -155,7 +154,7 @@ export function ForgotPassword() {
 
             {error && <div className="rounded-lg bg-danger-bg px-3 py-2 text-xs font-medium text-danger">{error}</div>}
 
-            <m.div whileHover={{ y: -2, scale: 1.01 }} whileTap={{ scale: 0.98 }}>
+            <div>
               <Button
                 type="submit"
                 disabled={enviando}
@@ -164,7 +163,7 @@ export function ForgotPassword() {
               >
                 {enviando ? 'Verificando…' : 'Continuar'}
               </Button>
-            </m.div>
+            </div>
 
             <Button
               variant="text"
@@ -262,7 +261,7 @@ function NuevaPasswordForm({ resetToken }) {
 
       {error && <div className="rounded-lg bg-danger-bg px-3 py-2 text-xs font-medium text-danger">{error}</div>}
 
-      <m.div whileHover={{ y: -2, scale: 1.01 }} whileTap={{ scale: 0.98 }}>
+      <div>
         <Button
           type="submit"
           disabled={enviando}
@@ -270,7 +269,7 @@ function NuevaPasswordForm({ resetToken }) {
         >
           {enviando ? 'Guardando…' : 'Cambiar contraseña'}
         </Button>
-      </m.div>
+      </div>
     </form>
   );
 }

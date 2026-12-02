@@ -65,7 +65,7 @@ export function NotificationBell() {
                 ? `Notificaciones, ${noLeidas} sin leer`
                 : 'Notificaciones'
           }
-          className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-border bg-surface text-ink-faint transition-transform hover:scale-105"
+          className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-border bg-surface text-ink-faint transition-colors hover:bg-neutral-bg"
         >
           <Bell aria-hidden="true" className="h-[17px] w-[17px]" />
           {badgeFailed && (

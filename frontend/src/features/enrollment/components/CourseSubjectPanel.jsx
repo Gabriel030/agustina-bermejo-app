@@ -167,7 +167,7 @@ export function CourseSubjectPanel({ subject, open, onOpenChange }) {
         <h2>
           <CollapsibleTrigger
             id={triggerId}
-            className="flex min-h-14 w-full items-center gap-3 px-4 py-3.5 text-left transition-colors hover:bg-neutral-bg focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand sm:px-5"
+            className="flex min-h-14 w-full items-center gap-3 px-4 py-3.5 text-left transition-colors hover:bg-neutral-bg focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-(--focus-ring) sm:px-5"
           >
             <span className="min-w-0 flex-1">
               <span className="block font-heading text-size-15 font-semibold text-ink">{subjectName}</span>
