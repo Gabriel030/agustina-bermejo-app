@@ -27,26 +27,38 @@ describe('overlay and navigation motion scale', () => {
     expect(source).not.toMatch(/duration-\[/);
     expect(source).not.toMatch(/ease-\[/);
     expect(source).not.toMatch(/duration-(100|150|200|300|500)\b/);
+    expect(source).not.toMatch(/duration-(fast|base|slow)\b/);
   });
 
   it.each(['ui/dialog.jsx', 'ui/alert-dialog.jsx', 'ui/sheet.jsx'])('%s enters at base and exits at fast', (file) => {
     const source = read(file);
-    expect(source).toContain('duration-base');
-    expect(source).toContain('data-closed:duration-fast');
+    expect(source).toContain('duration-(--dur-base)');
+    expect(source).toContain('data-closed:duration-(--dur-fast)');
     expect(source).toContain('data-closed:ease-exit');
   });
 
   it.each(['ui/popover.jsx', 'ui/dropdown-menu.jsx'])('%s opens at fast', (file) => {
-    expect(read(file)).toContain('duration-fast');
+    expect(read(file)).toContain('duration-(--dur-fast)');
+    expect(read(file)).toContain('data-closed:ease-exit');
   });
 
   it('sidebar indicator slides at slow without bounce', () => {
     const source = read('Sidebar.jsx');
-    expect(source).toContain('transition-transform duration-slow ease-standard');
+    expect(source).toContain('transition-transform duration-(--dur-slow) ease-standard');
     expect(source).not.toMatch(/1\.56/);
   });
 
-  it.each(['MobileMenu.jsx', 'MobileDrawerLevel.jsx', 'RoleSwitcher.jsx', 'PublicTopBar.jsx', 'TopNav.jsx'])(
+  it('skip link focus uses the focus token', () => {
+    const source = read('SkipToContent.jsx');
+    expect(source).not.toMatch(/ring-ring/);
+    expect(source).toContain('outline-(--focus-ring)');
+  });
+
+  it('hamburger icon exits at fast', () => {
+    expect(read('MobileMenu.jsx')).toContain('transition-transform duration-(--dur-fast) ease-exit');
+  });
+
+  it.each(['MobileMenu.jsx', 'MobileDrawerLevel.jsx', 'RoleSwitcher.jsx', 'PublicTopBar.jsx', 'TopNav.jsx', 'TopNavMenu.jsx', 'topNavGridStyles.js'])(
     '%s focus ring uses the focus token',
     (file) => {
       const source = read(file);

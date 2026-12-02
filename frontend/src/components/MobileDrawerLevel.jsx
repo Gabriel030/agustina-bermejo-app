@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button';
 import { containsTarget, countLinks } from '@/routes/navModel';
 
 export const DRAWER_ROW =
-  'flex min-h-12 w-full items-center gap-3 rounded-control px-3 text-left text-sm font-medium text-ink transition-colors duration-fast ease-standard hover:bg-(--row-hover) focus-visible:ring-0 focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-(--focus-ring)';
+  'flex min-h-12 w-full items-center gap-3 rounded-control px-3 text-left text-sm font-medium text-ink transition-colors duration-(--dur-fast) ease-standard hover:bg-(--row-hover) focus-visible:ring-0 focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-(--focus-ring)';
 const DRAWER_ROW_CURRENT = 'bg-accent-soft font-semibold text-(--accent) hover:bg-accent-soft';
 
 function CurrentMark() {

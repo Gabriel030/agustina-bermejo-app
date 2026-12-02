@@ -7,12 +7,12 @@ import { Button } from '@/components/ui/button';
 const FOCUSABLE = 'a[href], button:not([disabled])';
 
 export const TOP_NAV_BUTTON =
-  'relative inline-flex min-h-11 items-center gap-1.5 whitespace-nowrap rounded-control px-2.5 text-size-13 font-semibold text-ink-soft transition-colors duration-fast ease-standard hover:bg-neutral-bg hover:text-ink focus-visible:ring-0 focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-(--focus-ring)';
+  'relative inline-flex min-h-11 items-center gap-1.5 whitespace-nowrap rounded-control px-2.5 text-size-13 font-semibold text-ink-soft transition-colors duration-(--dur-fast) ease-standard hover:bg-neutral-bg hover:text-ink focus-visible:ring-0 focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-(--focus-ring)';
 export const TOP_NAV_BUTTON_ACTIVE =
   'rounded-none text-(--accent) border-b-[3px] border-b-(--accent) hover:text-(--accent)';
 
 export const MENU_ROW =
-  'flex min-h-11 w-full items-center justify-start gap-2 rounded-control px-3 text-left text-size-13 font-semibold text-ink transition-colors duration-fast ease-standard hover:bg-neutral-bg focus-visible:ring-0 focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-(--focus-ring)';
+  'flex min-h-11 w-full items-center justify-start gap-2 rounded-control px-3 text-left text-size-13 font-semibold text-ink transition-colors duration-(--dur-fast) ease-standard hover:bg-neutral-bg focus-visible:ring-0 focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-(--focus-ring)';
 export const MENU_ROW_ACTIVE = 'bg-accent-soft text-(--accent)';
 
 export function MenuLink({ item, menus }) {
