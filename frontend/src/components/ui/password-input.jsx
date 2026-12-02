@@ -20,7 +20,7 @@ function PasswordInput({ className, disabled, ...props }) {
       <Input
         type={visible ? "text" : "password"}
         disabled={disabled}
-        className={cn("pr-8", className)}
+        className={cn("pr-8 max-md:pr-11", className)}
         {...props}
       />
       <button

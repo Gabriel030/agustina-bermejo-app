@@ -181,6 +181,11 @@ describe('field sizes and targets', () => {
     expect(toggle).toHaveClass('max-md:min-w-11', 'max-md:after:-inset-y-1.5');
   });
 
+  it('password input reserves room for the 44px eye button on mobile', () => {
+    render(<PasswordInput aria-label="Clave" />);
+    expect(screen.getByLabelText('Clave')).toHaveClass('pr-8', 'max-md:pr-11');
+  });
+
   it('label keeps its disabled styling bound to the peer control', () => {
     render(<Label htmlFor="x">Nombre</Label>);
     expect(screen.getByText('Nombre')).toHaveClass('peer-disabled:text-(--disabled-fg)');
