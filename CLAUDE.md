@@ -54,6 +54,9 @@ y `~/.claude/instructions/workflow-git.md`):
   dispara un PR automático "Backport" (rama `backport/*`, cherry-pick) hacia `develop`, salvo que venga de una rama `release/*`. No existe un PR
   automático develop → master.
 - **Mockups: siempre como Artifact** (skill `mockup-direccion-b`), nunca un `.html` suelto.
+- **Evento de GitHub o PR mergeado** (wake `external-event`, reporte de un subagente): skill `cell-on-pr-event`.
+- **Decisiones y autorizaciones de Gabriel**: skill `cell-decisions` (cuestionario con AskUserQuestion); antes de preguntar, buscar en `docs/cell/decisions.md`.
+- **Retomar tras compactar o en sesión nueva**: skill `cell-resume` (el hook SessionStart corre `scripts/cell-session-start.sh`).
 
 ## Qué leer según la tarea
 
