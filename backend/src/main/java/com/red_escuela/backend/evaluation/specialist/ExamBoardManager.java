@@ -38,7 +38,7 @@ public class ExamBoardManager {
     private final GradeItemRepository gradeItemRepository;
     private final ExamBoardRegistrationSummaryBuilder summaryBuilder;
     private final ExamBoardWindowValidator windowValidator;
-    private final ExamBoardRescheduleDateValidator rescheduleDateValidator;
+    private final ExamBoardDateValidator rescheduleDateValidator;
     private final Clock clock;
 
     public ExamBoardManager(ExamBoardRepository examBoardRepository,
@@ -49,7 +49,7 @@ public class ExamBoardManager {
             GradeItemRepository gradeItemRepository,
             ExamBoardRegistrationSummaryBuilder summaryBuilder,
             ExamBoardWindowValidator windowValidator,
-            ExamBoardRescheduleDateValidator rescheduleDateValidator,
+            ExamBoardDateValidator rescheduleDateValidator,
             Clock clock) {
         this.rescheduleDateValidator = rescheduleDateValidator;
         this.holidayFinder = holidayFinder;

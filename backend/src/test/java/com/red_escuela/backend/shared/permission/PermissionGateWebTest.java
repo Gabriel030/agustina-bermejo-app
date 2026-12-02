@@ -41,7 +41,6 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
         GateProbeService.class, GateProbeController.class, PermissionGateWebTest.ProbeConfig.class})
 class PermissionGateWebTest {
 
-    static final Set<String> ALL_CODES = Set.of("probe.read", "probe.single", "probe.usecase", "probe.meta", "probe.other", "probe.noinherit");
 
     record Discrepancy(String role, String permission, boolean legacy, boolean table) {
     }
@@ -129,8 +128,7 @@ class PermissionGateWebTest {
     private void configure(PermissionMode mode, String role, String module, String... permissions) {
         store.replace(new PermissionSnapshot(
                 Map.of(role, Set.of(permissions)),
-                Map.of(PermissionSnapshot.modeKey(role, module), mode),
-                ALL_CODES));
+                Map.of(PermissionSnapshot.modeKey(role, module), mode)));
         cache.invalidate();
     }
 
@@ -244,7 +242,7 @@ class PermissionGateWebTest {
     void staleSnapshotServedWithinTtlUntilInvalidated() throws Exception {
         configure(PermissionMode.ENFORCE, "DOCENTE", "probe", "probe.read");
         mockMvc.perform(get("/probe/controller")).andExpect(status().isOk());
-        store.replace(new PermissionSnapshot(Map.of("DOCENTE", Set.of()), Map.of(PermissionSnapshot.modeKey("DOCENTE", "probe"), PermissionMode.ENFORCE), ALL_CODES));
+        store.replace(new PermissionSnapshot(Map.of("DOCENTE", Set.of()), Map.of(PermissionSnapshot.modeKey("DOCENTE", "probe"), PermissionMode.ENFORCE)));
         mockMvc.perform(get("/probe/controller")).andExpect(status().isOk());
         cache.invalidate();
         mockMvc.perform(get("/probe/controller")).andExpect(status().isForbidden());
@@ -287,8 +285,7 @@ class PermissionGateWebTest {
         store.replace(new PermissionSnapshot(
                 Map.of("ADMINISTRATIVO", Set.of("probe.noinherit"), "SUBDIRECTOR", Set.of()),
                 Map.of(PermissionSnapshot.modeKey("ADMINISTRATIVO", "probe"), PermissionMode.ENFORCE,
-                        PermissionSnapshot.modeKey("SUBDIRECTOR", "probe"), PermissionMode.ENFORCE),
-                ALL_CODES));
+                        PermissionSnapshot.modeKey("SUBDIRECTOR", "probe"), PermissionMode.ENFORCE)));
         cache.invalidate();
         mockMvc.perform(get("/probe/no-inheritance")).andExpect(status().isForbidden());
     }

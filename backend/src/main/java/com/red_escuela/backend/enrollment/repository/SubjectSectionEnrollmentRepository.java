@@ -12,6 +12,7 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.time.LocalDateTime;
+import java.time.LocalDate;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
@@ -28,6 +29,16 @@ public interface SubjectSectionEnrollmentRepository extends JpaRepository<Subjec
             Long programEnrollmentId, EnrollmentStatus status, FinalGradeType finalGradeType);
 
     List<SubjectSectionEnrollment> findByProgramEnrollmentId(Long programEnrollmentId);
+
+    @Query("""
+            select e.id from SubjectSectionEnrollment e
+            where e.status = :status and e.finalGradeType = :finalGradeType
+            and e.finalScoreDate is not null and e.finalScoreDate < :gradedBefore
+            order by e.id
+            """)
+    List<Long> findIdsByStatusAndFinalGradeTypeGradedBefore(
+            @Param("status") EnrollmentStatus status, @Param("finalGradeType") FinalGradeType finalGradeType,
+            @Param("gradedBefore") LocalDate gradedBefore);
 
     List<SubjectSectionEnrollment> findByProgramEnrollmentIdAndStatusIn(Long programEnrollmentId, List<EnrollmentStatus> statuses);
 

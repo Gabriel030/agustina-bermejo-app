@@ -161,6 +161,31 @@ public class NotificationDelivery {
         this.sentAt = now;
     }
 
+    public boolean confirmDelivery() {
+        if (status != DeliveryStatus.SENT) {
+            return false;
+        }
+        moveTo(DeliveryEvent.CONFIRM_DELIVERY, null);
+        return true;
+    }
+
+    public boolean confirmRead() {
+        if (status != DeliveryStatus.SENT && status != DeliveryStatus.DELIVERED) {
+            return false;
+        }
+        moveTo(DeliveryEvent.CONFIRM_READ, null);
+        return true;
+    }
+
+    public boolean reportDeliveryFailure(String reason, String providerErrorCode) {
+        if (status != DeliveryStatus.SENT) {
+            return false;
+        }
+        moveTo(DeliveryEvent.REPORT_DELIVERY_FAILURE, reason);
+        this.providerErrorCode = providerErrorCode;
+        return true;
+    }
+
     public void failForGood(String reason, String providerErrorCode) {
         this.providerErrorCode = providerErrorCode;
         recordFailedAttempt(reason, 1);

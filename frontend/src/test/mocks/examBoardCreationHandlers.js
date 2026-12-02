@@ -5,10 +5,8 @@ import { examBoardFixture, examBoardSubjectFixture, examBoardTermFixture } from 
 
 const API = 'http://localhost:8080';
 
-const OPTIONAL_FIELDS_GAP = { 'POST /exam-boards': { source: 'app-request', reason: 'CreateExamBoardRequest declares its optional fields as required non-nullable' } };
-
 export function createExamBoardHandler(resolver) {
-  return withContract(http.post(`${API}/exam-boards`, resolver), { apiBase: API, baseline: OPTIONAL_FIELDS_GAP });
+  return withContract(http.post(`${API}/exam-boards`, resolver), { apiBase: API });
 }
 
 export const examBoardCreationHandlers = [

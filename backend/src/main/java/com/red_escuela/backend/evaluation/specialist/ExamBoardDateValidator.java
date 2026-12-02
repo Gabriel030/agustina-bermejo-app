@@ -11,13 +11,13 @@ import java.util.EnumSet;
 import java.util.Set;
 
 @Component
-public class ExamBoardRescheduleDateValidator {
+public class ExamBoardDateValidator {
 
     private static final Set<DayOfWeek> WEEKEND = EnumSet.of(DayOfWeek.SATURDAY, DayOfWeek.SUNDAY);
 
     private final Clock clock;
 
-    public ExamBoardRescheduleDateValidator(Clock clock) {
+    public ExamBoardDateValidator(Clock clock) {
         this.clock = clock;
     }
 

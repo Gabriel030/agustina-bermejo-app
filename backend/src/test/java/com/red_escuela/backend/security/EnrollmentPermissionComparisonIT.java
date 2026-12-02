@@ -71,7 +71,8 @@ class EnrollmentPermissionComparisonIT extends AuthorizationMatrixSupport {
             assertThat(endpoints.get(row.key())).as(row.key()).isNotNull();
             for (MatrixRole role : MatrixRole.values()) {
                 boolean expectedDenied = row.byRole().get(role) == AccessExpectation.DENY;
-                if ("ENFORCE".equals(mode) && role == MatrixRole.DIRECTOR) {
+                boolean directorHasEverythingInEnforce = "ENFORCE".equals(mode) && role == MatrixRole.DIRECTOR;
+                if (directorHasEverythingInEnforce) {
                     expectedDenied = false;
                 }
                 if (isForbiddenByTheGate(endpoints, row, role) != expectedDenied) {
@@ -132,7 +133,7 @@ class EnrollmentPermissionComparisonIT extends AuthorizationMatrixSupport {
     }
 
     @Test
-    void enforceModeLetsTheDirectorThroughTheEndpointsThatLegacyDeniesHim() throws Exception {
+    void directorHasEverythingInEnforceEvenOnTheEndpointsThatLegacyDeniesHim() throws Exception {
         setModuleMode("ENFORCE");
         Map<String, MappedEndpoint> endpoints = endpointsByKey();
         List<String> deniedToTheDirectorInLegacy = enrollmentRows().stream()

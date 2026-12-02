@@ -1,7 +1,12 @@
 package com.red_escuela.backend.identity.controller;
 
 import com.red_escuela.backend.shared.domain.StatusType;
+import com.red_escuela.backend.identity.dto.ChangeStaffRoleRequest;
 import com.red_escuela.backend.identity.dto.CreateStaffRequest;
+import com.red_escuela.backend.identity.dto.StaffRoleChangeImpactResponse;
+import com.red_escuela.backend.identity.usecase.staff.ChangeStaffRoleCommand;
+import com.red_escuela.backend.identity.usecase.staff.ChangeStaffRoleUseCase;
+import com.red_escuela.backend.identity.usecase.staff.GetStaffRoleChangeImpactUseCase;
 import com.red_escuela.backend.identity.dto.StaffRecordResponse;
 import com.red_escuela.backend.identity.dto.StaffResponse;
 import com.red_escuela.backend.identity.dto.UpdateStaffRequest;
@@ -15,6 +20,7 @@ import com.red_escuela.backend.identity.usecase.staff.StaffUseCaseResult;
 import com.red_escuela.backend.identity.usecase.staff.UpdateStaffCommand;
 import com.red_escuela.backend.identity.usecase.staff.UpdateStaffUseCase;
 import com.red_escuela.backend.identity.usecase.staff.WithdrawStaffUseCase;
+import io.swagger.v3.oas.annotations.Operation;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import com.red_escuela.backend.shared.permission.RequiresPermission;
@@ -42,6 +48,8 @@ public class StaffController {
     private final WithdrawStaffUseCase withdrawStaffUseCase;
     private final ReactivateStaffUseCase reactivateStaffUseCase;
     private final ResetStaffPasswordUseCase resetStaffPasswordUseCase;
+    private final ChangeStaffRoleUseCase changeStaffRoleUseCase;
+    private final GetStaffRoleChangeImpactUseCase getStaffRoleChangeImpactUseCase;
     private final SensitiveFieldVisibility sensitiveFieldVisibility;
 
     public StaffController(CreateStaffUseCase createStaffUseCase,
@@ -51,7 +59,11 @@ public class StaffController {
                            WithdrawStaffUseCase withdrawStaffUseCase,
                            ReactivateStaffUseCase reactivateStaffUseCase,
                            ResetStaffPasswordUseCase resetStaffPasswordUseCase,
+                           ChangeStaffRoleUseCase changeStaffRoleUseCase,
+                           GetStaffRoleChangeImpactUseCase getStaffRoleChangeImpactUseCase,
                            SensitiveFieldVisibility sensitiveFieldVisibility) {
+        this.changeStaffRoleUseCase = changeStaffRoleUseCase;
+        this.getStaffRoleChangeImpactUseCase = getStaffRoleChangeImpactUseCase;
         this.createStaffUseCase = createStaffUseCase;
         this.updateStaffUseCase = updateStaffUseCase;
         this.listStaffUseCase = listStaffUseCase;
@@ -108,6 +120,21 @@ public class StaffController {
     @RequiresPermission(code = "identity.reactivate_staff", legacyRoles = "ROLE_ADMINISTRATIVO,ROLE_DIRECTOR")
     public void reactivate(@PathVariable Long id) {
         reactivateStaffUseCase.reactivate(id);
+    }
+
+    @PutMapping("/{id}/role")
+    @Operation(description = "Repetir el mismo cambio responde 409 STAFF_ROLE_UNCHANGED; un Docente con comisiones, actas o mesas vigentes responde 409 STAFF_HAS_ACTIVE_TEACHING_ASSIGNMENTS")
+    @RequiresPermission(code = "identity.change_staff_role", legacyRoles = "ROLE_DIRECTOR")
+    public StaffResponse changeRole(@PathVariable Long id, @Valid @RequestBody ChangeStaffRoleRequest request) {
+        StaffUseCaseResult result = changeStaffRoleUseCase.changeRole(new ChangeStaffRoleCommand(id, request));
+        return StaffResponse.from(result.person(), result.role());
+    }
+
+    @GetMapping("/role-change-impact")
+    @RequiresPermission(code = "identity.change_staff_role", legacyRoles = "ROLE_DIRECTOR")
+    public StaffRoleChangeImpactResponse getRoleChangeImpact(@RequestParam String fromRole, @RequestParam String toRole,
+                                                             @RequestParam(required = false) Long personId) {
+        return getStaffRoleChangeImpactUseCase.get(fromRole, toRole, personId);
     }
 
     @PostMapping("/{id}/reset-password")

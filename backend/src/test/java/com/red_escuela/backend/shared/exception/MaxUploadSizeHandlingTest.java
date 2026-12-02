@@ -42,7 +42,7 @@ class MaxUploadSizeHandlingTest {
         ResponseEntity<ErrorCodeResponse> response = handler.handleMaxUploadSize(
                 new MaxUploadSizeExceededException(5L * 1024 * 1024), new MockHttpServletRequest("POST", "/data-imports/12/files/PERSONS"));
 
-        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.PAYLOAD_TOO_LARGE);
         assertThat(response.getBody().code()).isEqualTo("IMPORT_FILE_TOO_LARGE");
     }
 }

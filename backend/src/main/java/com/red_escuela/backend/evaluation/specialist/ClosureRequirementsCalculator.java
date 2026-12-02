@@ -101,7 +101,7 @@ public class ClosureRequirementsCalculator {
                 .toList());
         List<EnrollmentRow> rows = enrollments.stream()
                 .map(enrollment -> new EnrollmentRow(enrollment.getId(), enrollment.getStudent().getId(),
-                        enrollment.getStatus(), enrollment.getFinalGradeType()))
+                        enrollment.getStatus(), enrollment.getFinalGradeType(), enrollment.isPromotionExpired()))
                 .toList();
         return assess(rows, SectionKind.PROGRAM, sectionId, schemeLoader.ofProgramSection(section),
                 section.getSubject().getMaxFinalExamAttempts(), items, free, prerequisites);
@@ -117,7 +117,7 @@ public class ClosureRequirementsCalculator {
         Set<Long> free = sectionFreeByAbsencesFinder.findCourseEnrollmentIdsFreeByAbsences(sectionId, section.getMaxAbsenceRate());
         List<EnrollmentRow> rows = enrollments.stream()
                 .map(enrollment -> new EnrollmentRow(enrollment.getId(), enrollment.getStudent().getId(),
-                        enrollment.getStatus(), enrollment.getFinalGradeType()))
+                        enrollment.getStatus(), enrollment.getFinalGradeType(), false))
                 .toList();
         return assess(rows, SectionKind.COURSE, sectionId, schemeLoader.ofCourseSection(section),
                 section.getCourseSubject().getMaxFinalExamAttempts(), items, free, Map.of());
@@ -151,7 +151,8 @@ public class ClosureRequirementsCalculator {
         EnrollmentStatus current = CourseworkOutcomeCalculator.isRebuildable(row.status(), row.finalGradeType())
                 ? EnrollmentStatus.ENROLLED : row.status();
         Optional<CourseworkOutcome> calculated = scheme == null ? Optional.empty()
-                : outcomeCalculator.calculate(scheme, courseworkCount, items, current, maxFinalExamAttempts);
+                : outcomeCalculator.promotionPolicy().discardExpiredPromotion(
+                        outcomeCalculator.calculate(scheme, courseworkCount, items, current, maxFinalExamAttempts), row.promotionExpired());
         RequirementGatedOutcome gated = outcomeCalculator.promotionPolicy()
                 .holdApprovalUntilRequirementsMet(calculated, () -> approvalRequirementsEvaluator.evaluate(
                         new ApprovalRequirementContext(() -> prerequisitesMet)));
@@ -178,6 +179,7 @@ public class ClosureRequirementsCalculator {
         return byEnrollment;
     }
 
-    private record EnrollmentRow(Long enrollmentId, Long studentId, EnrollmentStatus status, FinalGradeType finalGradeType) {
+    private record EnrollmentRow(Long enrollmentId, Long studentId, EnrollmentStatus status, FinalGradeType finalGradeType,
+                                boolean promotionExpired) {
     }
 }

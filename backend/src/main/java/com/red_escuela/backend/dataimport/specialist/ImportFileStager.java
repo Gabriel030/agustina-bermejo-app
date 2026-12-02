@@ -28,7 +28,6 @@ import org.springframework.transaction.annotation.Transactional;
 
 @Component
 public class ImportFileStager {
-    public static final long MAX_FILE_BYTES = 5L * 1024 * 1024;
     public static final int MAX_ROWS_PER_FILE = 50_000;
     private static final int MAX_NATURAL_KEY = 255;
 
@@ -38,16 +37,18 @@ public class ImportFileStager {
     private final ImportBatchEventRepository eventRepository;
     private final ImportCsvParser parser;
     private final ImportDefinitionRegistry registry;
+    private final DataImportProperties properties;
 
     public ImportFileStager(ImportBatchRepository batchRepository, ImportFileRepository fileRepository,
             ImportRowRepository rowRepository, ImportBatchEventRepository eventRepository, ImportCsvParser parser,
-            ImportDefinitionRegistry registry) {
+            ImportDefinitionRegistry registry, DataImportProperties properties) {
         this.batchRepository = batchRepository;
         this.fileRepository = fileRepository;
         this.rowRepository = rowRepository;
         this.eventRepository = eventRepository;
         this.parser = parser;
         this.registry = registry;
+        this.properties = properties;
     }
 
     @Transactional
@@ -57,8 +58,8 @@ public class ImportFileStager {
         if (!batch.acceptsFiles()) {
             throw new ImportBatchStateInvalidException("subir archivos a", batch.getStatus().name());
         }
-        if (content.length > MAX_FILE_BYTES) {
-            throw new ImportFileTooLargeException(MAX_FILE_BYTES);
+        if (content.length > properties.maxFileBytes()) {
+            throw new ImportFileTooLargeException(properties.maxFileBytes());
         }
         ImportEntityDefinition definition = registry.definitionFor(type);
         ImportCsvParser.ParsedCsv parsed = parser.parse(new ByteArrayInputStream(content), MAX_ROWS_PER_FILE);
