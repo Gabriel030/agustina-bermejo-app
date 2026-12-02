@@ -352,6 +352,7 @@ agregar animación nueva "porque se puede".
 
 ## Ver también
 
+- `frontend/src/features/help/content/README.md` — manual de usuario de `/ayuda`: una pantalla nueva del menú exige su tarea (lo hace cumplir `helpContent.test.js`).
 - [docs/context/testing.md](testing.md) — cómo testear todo lo de acá.
 - Skill `design-patterns` — para elegir un patrón GoF/táctico en un caso puntual
   que no esté ya cubierto por las reglas de arriba.
