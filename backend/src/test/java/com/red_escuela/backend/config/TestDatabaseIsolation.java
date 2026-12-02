@@ -124,22 +124,28 @@ public final class TestDatabaseIsolation implements AfterAllCallback {
     }
 
     private static void restoreSeededState() {
-        try (Connection connection = dataSource.getConnection(); Statement statement = connection.createStatement()) {
-            statement.execute("SET session_replication_role = replica");
-            StringBuilder tables = new StringBuilder();
-            for (String table : mutableTables) {
-                if (tables.length() > 0) {
-                    tables.append(", ");
+        try (Connection connection = dataSource.getConnection()) {
+            connection.setAutoCommit(false);
+            try (Statement statement = connection.createStatement()) {
+                statement.execute("SET LOCAL session_replication_role = replica");
+                StringBuilder tables = new StringBuilder();
+                for (String table : mutableTables) {
+                    if (tables.length() > 0) {
+                        tables.append(", ");
+                    }
+                    tables.append("public.\"").append(table).append('"');
                 }
-                tables.append("public.\"").append(table).append('"');
+                statement.execute("TRUNCATE " + tables + " CASCADE");
+                for (String table : seededTables) {
+                    statement.execute("INSERT INTO public.\"" + table + "\" OVERRIDING SYSTEM VALUE SELECT * FROM "
+                            + BASELINE_SCHEMA + ".\"" + table + "\"");
+                }
+                statement.execute("UPDATE shedlock SET lock_until = TIMESTAMP '1970-01-01 00:00:00'");
+                connection.commit();
+            } catch (SQLException exception) {
+                connection.rollback();
+                throw exception;
             }
-            statement.execute("TRUNCATE " + tables + " CASCADE");
-            for (String table : seededTables) {
-                statement.execute("INSERT INTO public.\"" + table + "\" OVERRIDING SYSTEM VALUE SELECT * FROM "
-                        + BASELINE_SCHEMA + ".\"" + table + "\"");
-            }
-            statement.execute("UPDATE shedlock SET lock_until = TIMESTAMP '1970-01-01 00:00:00'");
-            statement.execute("SET session_replication_role = DEFAULT");
         } catch (SQLException exception) {
             throw new IllegalStateException("Could not restore the seeded test data", exception);
         }
