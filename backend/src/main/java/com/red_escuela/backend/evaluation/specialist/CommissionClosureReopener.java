@@ -58,8 +58,8 @@ public class CommissionClosureReopener {
         if (trimmedReason.length() < MINIMUM_REASON_LENGTH) {
             throw new InvalidClosureReopenReasonException(MINIMUM_REASON_LENGTH);
         }
-        Long closureId = closureRepository.findBySectionKindAndSectionId(kind, sectionId)
-                .orElseThrow(() -> new ClosureNotAvailableException(sectionId)).getId();
+        Long closureId = closureRepository.findIdBySectionKindAndSectionId(kind, sectionId)
+                .orElseThrow(() -> new ClosureNotAvailableException(sectionId));
         CommissionClosure closure = closureRepository.findByIdForUpdate(closureId).orElseThrow();
         if (closure.getStatus() != ClosureStatus.CLOSED) {
             throw new ClosureNotReopenableException(closureId);

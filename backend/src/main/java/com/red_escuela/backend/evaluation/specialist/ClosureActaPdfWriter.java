@@ -1,6 +1,8 @@
 package com.red_escuela.backend.evaluation.specialist;
 
 import com.red_escuela.backend.enrollment.entity.EnrollmentStatus;
+import com.red_escuela.backend.evaluation.api.ApprovalPendingLabel;
+import com.red_escuela.backend.evaluation.domain.ClosureSuggestedResult;
 import com.red_escuela.backend.evaluation.dto.ClosureSheetColumnResponse;
 import com.red_escuela.backend.evaluation.dto.ClosureSheetGradeResponse;
 import com.red_escuela.backend.evaluation.dto.ClosureSheetResponse;
@@ -44,7 +46,11 @@ public class ClosureActaPdfWriter {
             float y = drawHeading(content, font, size, sheet);
             y = drawRow(content, font, headers, widths, y, false);
             int number = 1;
+            List<TableRow> tableRows = new ArrayList<>();
             for (ClosureSheetStudentResponse student : sheet.students()) {
+                tableRows.addAll(rowsOf(number++, student, sheet, font, widths));
+            }
+            for (TableRow tableRow : tableRows) {
                 if (y < MARGIN + ROW_HEIGHT) {
                     content.close();
                     page = new PDPage(size);
@@ -53,8 +59,7 @@ public class ClosureActaPdfWriter {
                     y = size.getHeight() - MARGIN;
                     y = drawRow(content, font, headers, widths, y, false);
                 }
-                y = drawRow(content, font, rowOf(number++, student, sheet), widths, y,
-                        student.enrollmentStatus() == EnrollmentStatus.WITHDRAWN);
+                y = drawRow(content, font, tableRow.cells(), tableRow.widths(), y, tableRow.struck());
             }
             if (y < MARGIN + FOOTER_BLOCK) {
                 content.close();
@@ -100,6 +105,46 @@ public class ClosureActaPdfWriter {
         return headers;
     }
 
+    private List<TableRow> rowsOf(int number, ClosureSheetStudentResponse student, ClosureSheetResponse sheet, PDFont font,
+            float[] widths) throws IOException {
+        boolean withdrawn = student.enrollmentStatus() == EnrollmentStatus.WITHDRAWN;
+        List<TableRow> rows = new ArrayList<>();
+        rows.add(new TableRow(rowOf(number, student, sheet), widths, withdrawn));
+        if (isApprovalPending(student) && !withdrawn) {
+            float total = 0f;
+            for (float width : widths) {
+                total += width;
+            }
+            for (String line : wrap(font, ApprovalPendingLabel.of(student.pendingRequirements()), total - 4f)) {
+                rows.add(new TableRow(List.of(line), new float[] {total}, false));
+            }
+        }
+        return rows;
+    }
+
+    private boolean isApprovalPending(ClosureSheetStudentResponse student) {
+        return student.suggestedResult() == ClosureSuggestedResult.PROMOTION_CONDITIONAL && !student.pendingRequirements().isEmpty();
+    }
+
+    private List<String> wrap(PDFont font, String value, float maxWidth) throws IOException {
+        List<String> lines = new ArrayList<>();
+        StringBuilder line = new StringBuilder();
+        for (String word : encodable(font, value).split(" ")) {
+            String candidate = line.isEmpty() ? word : line + " " + word;
+            if (!line.isEmpty() && font.getStringWidth(candidate) / 1000 * BODY_SIZE > maxWidth) {
+                lines.add(line.toString());
+                line = new StringBuilder(word);
+            } else {
+                line = new StringBuilder(candidate);
+            }
+        }
+        lines.add(line.toString());
+        return lines;
+    }
+
+    private record TableRow(List<String> cells, float[] widths, boolean struck) {
+    }
+
     private List<String> rowOf(int number, ClosureSheetStudentResponse student, ClosureSheetResponse sheet) {
         boolean withdrawn = student.enrollmentStatus() == EnrollmentStatus.WITHDRAWN;
         List<String> cells = new ArrayList<>(List.of(String.valueOf(number), student.lastname() + ", " + student.name(),
@@ -131,7 +176,8 @@ public class ClosureActaPdfWriter {
     private String conditionOf(ClosureSheetStudentResponse student) {
         return switch (student.suggestedResult()) {
             case PROMOTES -> "Promociona";
-            case PROMOTION_CONDITIONAL, GOES_TO_FINAL -> "Va a final";
+            case PROMOTION_CONDITIONAL -> "Promocionada";
+            case GOES_TO_FINAL -> "Va a final";
             default -> student.suggestedResult().displayName();
         };
     }
@@ -178,7 +224,8 @@ public class ClosureActaPdfWriter {
     private void drawFooter(PDPageContentStream content, PDFont font, PDRectangle size, ClosureSheetResponse sheet, float y)
             throws IOException {
         text(content, font, 10f, MARGIN, y, "Total de promociones: " + sheet.summary().promote()
-                + " · Total que van a final: " + sheet.summary().goToFinal());
+                + " · Total que van a final: " + sheet.summary().goToFinal()
+                + " · Promocionadas, falta correlativa: " + sheet.summary().conditional());
         float lineY = y - 50f;
         float half = (size.getWidth() - 2 * MARGIN) / 2;
         content.moveTo(MARGIN + 20f, lineY);

@@ -1,8 +1,10 @@
 package com.red_escuela.backend.announcement.usecase.broadcast;
 
+import com.red_escuela.backend.announcement.dto.AnnouncementRecipientPage;
 import com.red_escuela.backend.announcement.dto.AnnouncementRecipientResponse;
 import com.red_escuela.backend.announcement.specialist.AnnouncementReadReceiptReader;
-import com.red_escuela.backend.announcement.specialist.AnnouncementRecipientReader;
+import com.red_escuela.backend.announcement.dto.RecipientPageQuery;
+import com.red_escuela.backend.announcement.specialist.RecipientSummaryPage;
 import com.red_escuela.backend.shared.UseCase;
 
 import java.util.List;
@@ -17,19 +19,20 @@ public class ListAnnouncementReadReceiptsService implements ListAnnouncementRead
     }
 
     @Override
-    public List<AnnouncementRecipientResponse> list(Long announcementId) {
-        return toResponses(receiptReader.listReceipts(announcementId));
+    public AnnouncementRecipientPage list(Long announcementId, RecipientPageQuery query) {
+        return toPage(receiptReader.listReceipts(announcementId, query.likePattern(), query.toPageable()));
     }
 
     @Override
-    public List<AnnouncementRecipientResponse> listAsSectionInstructor(Long announcementId) {
-        return toResponses(receiptReader.listReceiptsForSectionInstructor(announcementId));
+    public AnnouncementRecipientPage listAsSectionInstructor(Long announcementId, RecipientPageQuery query) {
+        return toPage(receiptReader.listReceiptsForSectionInstructor(announcementId, query.likePattern(), query.toPageable()));
     }
 
-    private static List<AnnouncementRecipientResponse> toResponses(List<AnnouncementRecipientReader.RecipientSummary> recipients) {
-        return recipients.stream()
+    private static AnnouncementRecipientPage toPage(RecipientSummaryPage page) {
+        List<AnnouncementRecipientResponse> items = page.items().stream()
                 .map(recipient -> new AnnouncementRecipientResponse(recipient.studentId(), recipient.file(),
                         recipient.fullName(), recipient.readAt()))
                 .toList();
+        return new AnnouncementRecipientPage(items, page.totalElements());
     }
 }

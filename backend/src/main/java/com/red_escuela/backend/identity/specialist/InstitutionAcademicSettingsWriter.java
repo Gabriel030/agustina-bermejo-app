@@ -7,6 +7,8 @@ import com.red_escuela.backend.identity.repository.InstitutionRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.Optional;
+
 @Service
 public class InstitutionAcademicSettingsWriter {
 
@@ -18,7 +20,7 @@ public class InstitutionAcademicSettingsWriter {
 
     @Transactional
     public InstitutionAcademicSettings write(int justificationDeadlineBusinessDays, int evaluationConfigDueDays,
-                                          Boolean announcementEmailEnabled) {
+                                          Boolean announcementEmailEnabled, Integer approvalPendingValidityYears) {
         Institution institution = institutionRepository.findAll().stream().findFirst()
                 .orElseThrow(InstitutionNotFoundException::new);
         institution.setJustificationDeadlineBusinessDays(justificationDeadlineBusinessDays);
@@ -26,8 +28,9 @@ public class InstitutionAcademicSettingsWriter {
         if (announcementEmailEnabled != null) {
             institution.setAnnouncementEmailEnabled(announcementEmailEnabled);
         }
+        Optional.ofNullable(approvalPendingValidityYears).ifPresent(institution::setApprovalPendingValidityYears);
         institutionRepository.save(institution);
         return new InstitutionAcademicSettings(justificationDeadlineBusinessDays, evaluationConfigDueDays,
-                institution.isAnnouncementEmailEnabled());
+                institution.isAnnouncementEmailEnabled(), institution.getApprovalPendingValidityYears());
     }
 }

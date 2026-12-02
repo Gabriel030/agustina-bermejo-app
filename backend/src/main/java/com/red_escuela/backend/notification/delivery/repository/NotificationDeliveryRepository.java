@@ -29,6 +29,8 @@ public interface NotificationDeliveryRepository extends JpaRepository<Notificati
 
     Optional<NotificationDelivery> findByDedupKeyAndChannel(String dedupKey, DeliveryChannel channel);
 
+    List<NotificationDelivery> findByChannelAndProviderMessageId(DeliveryChannel channel, String providerMessageId);
+
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @QueryHints(@QueryHint(name = "jakarta.persistence.lock.timeout", value = SKIP_LOCKED_TIMEOUT))
     @Query("select d from NotificationDelivery d where d.id = :id")

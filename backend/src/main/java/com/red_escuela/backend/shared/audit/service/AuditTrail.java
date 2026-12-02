@@ -5,6 +5,7 @@ import com.red_escuela.backend.shared.audit.AuditEntityType;
 import com.red_escuela.backend.shared.audit.AuditLogEntry;
 import com.red_escuela.backend.shared.audit.AuditLogRepository;
 import com.red_escuela.backend.shared.audit.AuditRecord;
+import com.red_escuela.backend.shared.permission.RoleInheritance;
 
 import org.springframework.security.authentication.AnonymousAuthenticationToken;
 import org.springframework.security.core.Authentication;
@@ -16,6 +17,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Clock;
 import java.time.LocalDateTime;
+import java.util.List;
 
 @Component
 public class AuditTrail {
@@ -62,10 +64,12 @@ public class AuditTrail {
     }
 
     private static String actorRole(Authentication authentication) {
-        return authentication.getAuthorities().stream()
+        List<String> roles = authentication.getAuthorities().stream()
                 .map(GrantedAuthority::getAuthority)
                 .filter(authority -> authority.startsWith(ROLE_PREFIX))
                 .map(authority -> authority.substring(ROLE_PREFIX.length()))
+                .toList();
+        return RoleInheritance.withoutInheritedRoles(roles).stream()
                 .sorted()
                 .findFirst()
                 .orElse(null);

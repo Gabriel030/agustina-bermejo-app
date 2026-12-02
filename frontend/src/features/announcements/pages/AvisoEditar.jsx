@@ -16,7 +16,7 @@ import { SeccionMensaje } from '../components/SeccionMensaje';
 import { EnvioYCaducidad } from '../components/EnvioYCaducidad';
 import { TiraDeConsecuencias } from '../components/TiraDeConsecuencias';
 import { RosterSegmento } from '../components/RosterSegmento';
-import { useAvisos, useDestinatariosDeAviso } from '../hooks/useAvisos';
+import { useAvisos, useRosterDeAviso } from '../hooks/useAvisos';
 import { useSegmentosDeAudiencia } from '../hooks/useSegmentosDeAudiencia';
 import { usePreviewDeAudiencia } from '../hooks/usePreviewDeAudiencia';
 import { useAnnouncementEmailSetting } from '@/features/institution';
@@ -51,7 +51,7 @@ export function AvisoEditar() {
   );
   const { data: preview, recalculando } = usePreviewDeAudiencia(sectionId, tipo, programado ? spec : SPEC_INICIAL);
   const emailEnabled = useAnnouncementEmailSetting();
-  const destinatarios = useDestinatariosDeAviso(programado ? undefined : avisoId);
+  const { query: destinatarios, paginacion } = useRosterDeAviso(programado ? undefined : avisoId);
   const editarAviso = useEditarAviso(sectionId, tipo, avisoId);
 
   const cambios = aviso && valores ? cambiosQueMerecenAviso(desdeAviso(aviso), valores) : [];
@@ -161,7 +161,7 @@ export function AvisoEditar() {
         valores={valores}
         onChange={setValores}
         mostrarHintPrivacidad={!esCurso && aviso.audienceLabel !== 'Toda la comisión'}
-        alcanzados={programado ? preview?.count ?? 0 : destinatarios.data?.length ?? 0}
+        alcanzados={programado ? preview?.count ?? 0 : destinatarios.data?.total ?? 0}
         programado={programado}
       >
         <div className="h-px bg-border" />
@@ -193,8 +193,8 @@ export function AvisoEditar() {
           </div>
         )}
         <TiraDeConsecuencias
-          alcanzados={programado ? preview?.count ?? 0 : destinatarios.data?.length ?? 0}
-          total={preview?.totalInSection ?? destinatarios.data?.length ?? 0}
+          alcanzados={programado ? preview?.count ?? 0 : destinatarios.data?.total ?? 0}
+          total={preview?.totalInSection ?? destinatarios.data?.total ?? 0}
           sinCorregir={!!preview?.hasUngradedInstances}
           scheduledFor={valores.cuando === 'programar' ? valores.scheduledFor : null}
           reNotifica={!programado && notificar}
@@ -224,7 +224,7 @@ export function AvisoEditar() {
           <DialogHeader>
             <DialogTitle>Volver a notificar</DialogTitle>
             <DialogDescription>
-              Al guardar se volverá a notificar a todos los destinatarios ({destinatarios.data?.length ?? '—'} alumnos).
+              Al guardar se volverá a notificar a todos los destinatarios ({destinatarios.data?.total ?? '—'} alumnos).
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>
@@ -244,9 +244,10 @@ export function AvisoEditar() {
         descripcion={
           programado
             ? `Hoy serían ${preview?.count ?? 0} alumnos; el grupo se calcula al enviarse.`
-            : `Les llegó a ${destinatarios.data?.length ?? '—'} alumnos.`
+            : `Les llegó a ${destinatarios.data?.total ?? '—'} alumnos.`
         }
-        destinatarios={programado ? preview?.students : destinatarios.data}
+        destinatarios={programado ? preview?.students : destinatarios.data?.items}
+        paginacion={programado ? undefined : paginacion}
         segmentKey={programado ? spec.key : null}
         isLoading={!programado && destinatarios.isLoading}
         isError={!programado && destinatarios.isError}

@@ -44,6 +44,8 @@ class PermissionGridIT extends AbstractIntegrationTest {
         jdbcTemplate.update("delete from permission where code = 'announcement.fixed_probe'");
         jdbcTemplate.update("delete from role_permission where role = 'DOCENTE' and permission_id = (select id from permission where code = 'announcement.create')");
         jdbcTemplate.update("insert into role_permission (role, permission_id) select 'DOCENTE', id from permission where code = 'announcement.create'");
+        jdbcTemplate.update("delete from role_permission where role = 'DIRECTOR' and permission_id = (select id from permission where code = 'announcement.create')");
+        jdbcTemplate.update("insert into role_permission (role, permission_id) select 'DIRECTOR', id from permission where code = 'announcement.create'");
         cache.invalidate();
     }
 
@@ -101,8 +103,14 @@ class PermissionGridIT extends AbstractIntegrationTest {
     }
 
     @Test
-    void enforceModeStillGrantsTheDirectorEveryPermission() throws Exception {
+    void enforceModeFollowsTheGridForTheDirectorToo() throws Exception {
         setMode("DIRECTOR", "ENFORCE");
+        assertThat(callCreateAs("DIRECTOR")).isEqualTo(200);
+
+        assertThat(updateGrid(body("DIRECTOR", false, "announcement.create", "Quitar permiso al Director"))).isEqualTo(200);
+        assertThat(callCreateAs("DIRECTOR")).isEqualTo(403);
+
+        assertThat(updateGrid(body("DIRECTOR", true, "announcement.create", "Devolver permiso al Director"))).isEqualTo(200);
         assertThat(callCreateAs("DIRECTOR")).isEqualTo(200);
     }
 
@@ -198,7 +206,7 @@ class PermissionGridIT extends AbstractIntegrationTest {
 
     @Test
     void theSeededSensitivePermissionsAreExactlyTheCriticalOnesOfEachMigratedModule() throws Exception {
-        assertThat(jdbcTemplate.queryForList("select code from permission where sensitive", String.class)).containsExactlyInAnyOrder("attendance.cancel_class_session", "attendance.justify", "attendance.review_change_request", "attendance.review_justification", "audit.read", "dataimport.commit", "dataimport.rollback", "dataimport.seal", "identity.create_staff", "identity.update_staff", "identity.withdraw_staff", "identity.reactivate_staff", "identity.reset_staff_password", "identity.withdraw_student", "identity.reactivate_student", "identity.reset_student_password", "platform.change_payment_methods", "platform.change_whatsapp_settings", "notification.confirm_broadcast", "notification.cancel_broadcast", "notification.send_invitation_wave", "document.debt-exception.issue", "notification.create_message_template", "notification.update_message_template", "notification.deactivate_message_template", "notification.create_whatsapp_template", "notification.update_whatsapp_template", "graduation.approve_request", "graduation.reject_request", "graduation.reissue_certificate", "graduation.review_imported_certificate", "certificate.revoke", "certificate.issue", "certificate.templates_manage", "certificate.signers_manage", "certificate.document_settings_manage", "certificate.regular_settings_manage", "certificate.exceptions_create_direct", "certificate.exceptions_approve", "certificate.exceptions_reject", "certificate.exam_issue_batch", "enrollment.change_subject_section", "enrollment.withdraw_subject", "enrollment.withdraw_enrollment", "enrollment.advance_billing_year", "enrollment.create_ad_hoc_invoice", "enrollment.grant_enrollment_fee_exemption", "enrollment.revoke_enrollment_fee_exemption", "enrollment.manage_waitlist", "enrollment.review_program_application", "enrollment.record_subject_equivalence", "enrollment.void_subject_equivalence", "evaluation.review_section_evaluation_config", "evaluation.publish_grades", "evaluation.record_exam_recovery", "evaluation.correct_published_grade", "evaluation.close_exam_board", "evaluation.record_exam_board_final_grades", "evaluation.confirm_commission_closure", "evaluation.approve_commission_closure", "evaluation.reopen_commission_closure", "evaluation.reopen_exam_board", "evaluation.manage_closure_exceptions", "evaluation.cancel_exam_board", "academicstructure.review_offering_cycle", "academicstructure.review_section_modification", "academicstructure.change_program_status", "academicstructure.change_course_status", "academicstructure.change_catalog_visibility", "academicstructure.delete_holiday", "academicstructure.review_subject", "academicstructure.change_subject_status", "academicstructure.change_section_status", "academicstructure.remove_section_instructor", "academicstructure.change_term_status", "academicstructure.manage_term_enrollment_window", "billing.register_cash_payment", "billing.register_annual_upfront_cash_payment", "billing.submit_bank_transfer_receipt", "billing.review_bank_transfer_receipt", "billing.revoke_payment_approval", "billing.register_chargeback", "billing.reverse_chargeback", "billing.request_refund", "billing.complete_refund", "billing.fail_refund", "billing.issue_credit_note", "billing.cancel_invoice", "billing.allocate_account_credit", "billing.run_billing", "billing.issue_monthly_invoices_manually", "billing.retry_draft_invoice_items", "billing.approve_draft_invoices", "billing.discard_draft_invoices", "billing.manage_discount_definition", "billing.grant_student_discount", "billing.revoke_student_discount", "billing.manage_promotion", "billing.propose_price_change", "billing.cancel_price_version", "billing.manage_payment_plan_options", "billing.manage_year_billing_template", "billing.manage_year_billing_cohorts", "billing.set_late_payment_settings", "billing.manage_payment_gateway", "billing.decide_authorization_request", "billing.withdraw_authorization_request", "billing.request_advance_enrollment_fee", "billing.publish_annual_upfront_terms");
+        assertThat(jdbcTemplate.queryForList("select code from permission where sensitive", String.class)).containsExactlyInAnyOrder("attendance.cancel_class_session", "attendance.justify", "attendance.review_change_request", "attendance.review_justification", "audit.read", "dataimport.commit", "dataimport.download", "dataimport.rollback", "dataimport.seal", "identity.create_staff", "identity.update_staff", "identity.withdraw_staff", "identity.reactivate_staff", "identity.reset_staff_password", "identity.withdraw_student", "identity.reactivate_student", "identity.reset_student_password", "identity.read_student_withdrawal_reason", "identity.read_staff_failed_login_attempts", "identity.change_staff_role", "platform.change_payment_methods", "platform.change_whatsapp_settings", "notification.confirm_broadcast", "notification.cancel_broadcast", "notification.send_invitation_wave", "document.debt-exception.issue", "notification.create_message_template", "notification.update_message_template", "notification.deactivate_message_template", "notification.create_whatsapp_template", "notification.update_whatsapp_template", "graduation.approve_request", "graduation.reject_request", "graduation.reissue_certificate", "graduation.review_imported_certificate", "certificate.revoke", "certificate.issue", "certificate.templates_manage", "certificate.signers_manage", "certificate.document_settings_manage", "certificate.regular_settings_manage", "certificate.exceptions_create_direct", "certificate.exceptions_approve", "certificate.exceptions_reject", "certificate.exam_issue_batch", "enrollment.change_subject_section", "enrollment.withdraw_subject", "enrollment.withdraw_enrollment", "enrollment.advance_billing_year", "enrollment.create_ad_hoc_invoice", "enrollment.grant_enrollment_fee_exemption", "enrollment.revoke_enrollment_fee_exemption", "enrollment.manage_waitlist", "enrollment.review_program_application", "enrollment.record_subject_equivalence", "enrollment.void_subject_equivalence", "evaluation.review_section_evaluation_config", "evaluation.publish_grades", "evaluation.record_exam_recovery", "evaluation.correct_published_grade", "evaluation.close_exam_board", "evaluation.record_exam_board_final_grades", "evaluation.confirm_commission_closure", "evaluation.approve_commission_closure", "evaluation.reopen_commission_closure", "evaluation.reopen_exam_board", "evaluation.manage_closure_exceptions", "evaluation.cancel_exam_board", "academicstructure.review_offering_cycle", "academicstructure.review_section_modification", "academicstructure.change_program_status", "academicstructure.change_course_status", "academicstructure.change_catalog_visibility", "academicstructure.delete_holiday", "academicstructure.review_subject", "academicstructure.change_subject_status", "academicstructure.change_section_status", "academicstructure.remove_section_instructor", "academicstructure.change_term_status", "academicstructure.manage_term_enrollment_window", "billing.register_cash_payment", "billing.register_annual_upfront_cash_payment", "billing.submit_bank_transfer_receipt", "billing.review_bank_transfer_receipt", "billing.revoke_payment_approval", "billing.register_chargeback", "billing.reverse_chargeback", "billing.request_refund", "billing.complete_refund", "billing.fail_refund", "billing.issue_credit_note", "billing.cancel_invoice", "billing.allocate_account_credit", "billing.run_billing", "billing.issue_monthly_invoices_manually", "billing.retry_draft_invoice_items", "billing.approve_draft_invoices", "billing.discard_draft_invoices", "billing.manage_discount_definition", "billing.grant_student_discount", "billing.revoke_student_discount", "billing.manage_promotion", "billing.propose_price_change", "billing.cancel_price_version", "billing.manage_payment_plan_options", "billing.manage_year_billing_template", "billing.manage_year_billing_cohorts", "billing.set_late_payment_settings", "billing.manage_payment_gateway", "billing.decide_authorization_request", "billing.withdraw_authorization_request", "billing.request_advance_enrollment_fee", "billing.publish_annual_upfront_terms");
         mockMvc.perform(get("/permissions/catalog").with(user("director-it").roles("DIRECTOR")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.modules[?(@.module=='audit')].permissions[0].sensitive").value(org.hamcrest.Matchers.hasItem(true)))
@@ -214,8 +222,47 @@ class PermissionGridIT extends AbstractIntegrationTest {
     }
 
     @Test
-    void directorRowCannotBeEdited() throws Exception {
-        assertThat(updateGrid(body("DIRECTOR", false, "announcement.create", "Quitar al Director"))).isEqualTo(422);
+    void aPermissionFixedToTheDirectorCannotBeRevokedFromHimAndTheGridDoesNotChange() throws Exception {
+        String fixedCode = "billing.run_billing";
+        assertThat(directorGrantsOf(fixedCode)).isEqualTo(1);
+        mockMvc.perform(put("/permissions/grid").with(user("director-it").roles("DIRECTOR")).contentType(APPLICATION_JSON)
+                        .content(body("DIRECTOR", false, fixedCode, "Quitar permiso de plata al Director")))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("DIRECTOR_FIXED_PERMISSION_NOT_REVOCABLE"));
+        assertThat(directorGrantsOf(fixedCode)).isEqualTo(1);
+    }
+
+@Test
+void theReadPermissionsTheFixedPermissionsDependOnCannotBeRevokedFromTheDirector() throws Exception {
+    List<String> irrevocableCodes = List.of("billing.read_authorization_requests", "billing.read_billing_runs", "billing.read_late_payment_settings",
+            "billing.read_prices", "billing.read_year_billing_templates", "billing.read_annual_upfront_terms_versions", "billing.read_discounts");
+    assertThat(jdbcTemplate.queryForList("select code from permission where director_irrevocable", String.class)).containsExactlyInAnyOrderElementsOf(irrevocableCodes);
+    for (String code : irrevocableCodes) {
+        mockMvc.perform(put("/permissions/grid").with(user("director-it").roles("DIRECTOR")).contentType(APPLICATION_JSON)
+                        .content(body("DIRECTOR", false, code, "Quitar lectura al Director")))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("DIRECTOR_FIXED_PERMISSION_NOT_REVOCABLE"));
+        assertThat(directorGrantsOf(code)).as(code).isEqualTo(1);
+    }
+}
+
+@Test
+void anIrrevocableReadPermissionCanStillBeDelegatedToAnotherRole() throws Exception {
+    assertThat(updateGrid(body("PRECEPTOR", true, "billing.read_prices", "Delegar lectura de precios"))).isEqualTo(200);
+    jdbcTemplate.update("delete from role_permission where role = 'PRECEPTOR' and permission_id = (select id from permission where code = 'billing.read_prices')");
+    cache.invalidate();
+}
+
+    @Test
+    void everyPermissionFixedToTheDirectorIsSeededToHimSoItCanNeverBeLockedOut() {
+        Integer fixedWithoutDirector = jdbcTemplate.queryForObject(
+                "select count(*) from permission p where p.fixed_to_director and not exists (select 1 from role_permission rp where rp.permission_id = p.id and rp.role = 'DIRECTOR')", Integer.class);
+        assertThat(fixedWithoutDirector).isZero();
+    }
+
+    private Integer directorGrantsOf(String code) {
+        return jdbcTemplate.queryForObject(
+                "select count(*) from role_permission rp join permission p on p.id = rp.permission_id where rp.role = 'DIRECTOR' and p.code = ?", Integer.class, code);
     }
 
     @Test
@@ -254,7 +301,7 @@ class PermissionGridIT extends AbstractIntegrationTest {
         mockMvc.perform(get("/permissions/grid").with(user("director-it").roles("DIRECTOR")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.editable").value(true))
-                .andExpect(jsonPath("$.roles[?(@.role=='DIRECTOR')].permissionCodes.length()").value(org.hamcrest.Matchers.contains(jdbcTemplate.queryForObject("select count(*) from permission", Integer.class))))
+                .andExpect(jsonPath("$.roles[?(@.role=='DIRECTOR')].permissionCodes.length()").value(org.hamcrest.Matchers.contains(jdbcTemplate.queryForObject("select count(*) from role_permission where role = 'DIRECTOR'", Integer.class))))
                 .andExpect(jsonPath("$.roles[?(@.role=='ADMINISTRATIVO')].permissionCodes").isNotEmpty());
     }
 

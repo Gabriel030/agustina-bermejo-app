@@ -101,6 +101,17 @@ const TEXT_PAIRS = [
   ['--ink-soft', '--table-head-bg'],
   ['--ink-soft', '--accent-soft'],
   ['--seg-active-fg', '--seg-indicator-bg'],
+  ['--highlight-ink', '--surface'],
+  ['--highlight-ink', '--bg1'],
+  ['--highlight-ink', '--highlight-bg'],
+  ['--on-highlight', '--highlight'],
+  ['--accent-ink', '--surface'],
+  ['--accent-ink', '--accent-soft'],
+  ['--tone-neutral-fg', '--tone-neutral-bg'],
+  ['--tone-accent-fg', '--tone-accent-bg'],
+  ['--tone-success-fg', '--tone-success-bg'],
+  ['--tone-warning-fg', '--tone-warning-bg'],
+  ['--tone-danger-fg', '--tone-danger-bg'],
 ];
 
 const NON_TEXT_PAIRS = [
@@ -119,6 +130,14 @@ const NON_TEXT_PAIRS = [
   ['--ink-faint', '--neutral-bg'],
   ['--ink-soft', '--neutral-bg'],
   ['--ink-faint', '--control-bg'],
+  ['--highlight', '--surface'],
+  ['--highlight', '--bg1'],
+  ['--highlight', '--highlight-bg'],
+  ['--tone-neutral-mark', '--tone-neutral-bg'],
+  ['--tone-accent-mark', '--tone-accent-bg'],
+  ['--tone-success-mark', '--tone-success-bg'],
+  ['--tone-warning-mark', '--tone-warning-bg'],
+  ['--tone-danger-mark', '--tone-danger-bg'],
 ];
 
 const DISTINCT_PAIRS = [
@@ -179,6 +198,27 @@ describe('design tokens', () => {
       .filter(([, l, c, h]) => !isInSrgbGamut(Number(l) / 100, Number(c), Number(h)))
       .map(([whole]) => whole);
     expect(outOfGamut).toEqual([]);
+  });
+
+  it('the closed set of five tones defines background, text and mark for each tone', () => {
+    const tones = ['neutral', 'accent', 'success', 'warning', 'danger'];
+    const missing = tones.flatMap((tone) =>
+      ['bg', 'fg', 'mark'].map((part) => `--tone-${tone}-${part}`).filter((name) => !(name in lightTokens)),
+    );
+    const declared = Object.keys(lightTokens).filter((name) => name.startsWith('--tone-'));
+    expect(missing).toEqual([]);
+    expect(declared).toHaveLength(tones.length * 3);
+  });
+
+  it('the motion scale declares durations, curves, stagger and enter distance', () => {
+    expect(lightTokens['--dur-fast']).toBe('120ms');
+    expect(lightTokens['--dur-base']).toBe('200ms');
+    expect(lightTokens['--dur-slow']).toBe('300ms');
+    expect(lightTokens['--ease-out']).toBeDefined();
+    expect(lightTokens['--ease-in']).toBeDefined();
+    expect(lightTokens['--stagger-step']).toBe('40ms');
+    expect(lightTokens['--stagger-max']).toBe('6');
+    expect(lightTokens['--enter-distance']).toBe('8px');
   });
 
   it('the dialog shadow variable is declared', () => {

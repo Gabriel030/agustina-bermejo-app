@@ -68,6 +68,7 @@ Revisar también los PRs abiertos que agreguen migraciones (`gh pr list --state 
 - Tras abrirlo, monitorear con `gh pr checks <n> --watch` hasta que termine, y avisar verde o rojo. No pedir merge con checks pendientes o en rojo.
 - Al cerrar una fase: reporte de QA en Obsidian, linkeado desde el PR (ver [testing.md](testing.md)).
 - Verificar al cierre de cada fase que toda rama pusheada tenga su PR abierto o mergeado.
+- Todo PR que cambia una pantalla o su flujo actualiza su tarea del manual en `frontend/src/features/help/content/` (o la crea como `borrador`). Si agrega una entrada a `roleMenu.js`, el test `helpContent.test.js` falla hasta que alguna tarea de ese rol la cubra en `screens`.
 
 ## 6. Releases, hotfixes y Backport
 

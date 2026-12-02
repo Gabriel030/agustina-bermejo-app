@@ -80,8 +80,8 @@ public class CommissionClosureApprover {
             boolean closeWithoutTeacherConfirmation) {
         SectionKind kind = sectionKind.toSectionKind();
         sectionFinder.requireExists(kind, sectionId);
-        Long closureId = closureRepository.findBySectionKindAndSectionId(kind, sectionId)
-                .orElseThrow(() -> new ClosureNotAvailableException(sectionId)).getId();
+        Long closureId = closureRepository.findIdBySectionKindAndSectionId(kind, sectionId)
+                .orElseThrow(() -> new ClosureNotAvailableException(sectionId));
         CommissionClosure closure = closureRepository.findByIdForUpdate(closureId).orElseThrow();
         boolean withoutConfirmation = closure.getStatus() != ClosureStatus.TEACHER_CONFIRMED;
         requireApprovable(closure, withoutConfirmation && !closeWithoutTeacherConfirmation);

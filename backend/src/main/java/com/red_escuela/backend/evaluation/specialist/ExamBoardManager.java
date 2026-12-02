@@ -38,6 +38,7 @@ public class ExamBoardManager {
     private final GradeItemRepository gradeItemRepository;
     private final ExamBoardRegistrationSummaryBuilder summaryBuilder;
     private final ExamBoardWindowValidator windowValidator;
+    private final ExamBoardDateValidator rescheduleDateValidator;
     private final Clock clock;
 
     public ExamBoardManager(ExamBoardRepository examBoardRepository,
@@ -48,7 +49,9 @@ public class ExamBoardManager {
             GradeItemRepository gradeItemRepository,
             ExamBoardRegistrationSummaryBuilder summaryBuilder,
             ExamBoardWindowValidator windowValidator,
+            ExamBoardDateValidator rescheduleDateValidator,
             Clock clock) {
+        this.rescheduleDateValidator = rescheduleDateValidator;
         this.holidayFinder = holidayFinder;
         this.gradeItemRepository = gradeItemRepository;
         this.examBoardRepository = examBoardRepository;
@@ -87,6 +90,15 @@ public class ExamBoardManager {
         examBoard.setClassroom(request.classroom());
         examBoard.setStatus(ExamBoardStatus.SCHEDULED);
         return examBoardRepository.save(examBoard);
+    }
+
+    @Transactional
+    public ExamBoard createWithTribunal(CreateExamBoardRequest request) {
+        rescheduleDateValidator.requireNotInPast(request.examDate());
+        ExamBoard examBoard = create(request);
+        request.tribunalInstructorIdsOrEmpty()
+                .forEach(instructorId -> assignTribunal(examBoard.getId(), instructorId));
+        return examBoard;
     }
 
     public List<ExamBoard> listAvailableBySubject(Long subjectId) {

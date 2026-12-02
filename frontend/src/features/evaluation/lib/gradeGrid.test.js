@@ -12,6 +12,8 @@ import {
   hasInvalidDraft,
   isValidScore,
   parseScore,
+  pendingRequirementsText,
+  GRID_CONDITION,
   patchDraft,
   scoreTextState,
   settleDraft,
@@ -177,5 +179,20 @@ describe('findSavedCell equivalence with the linear lookup', () => {
     const student = { grades };
     columns.forEach((column) => findSavedCell(student, column));
     expect(iterations).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('approval pending condition', () => {
+  it('has its own badge', () => {
+    expect(GRID_CONDITION.APPROVAL_PENDING).toEqual({ label: 'Promocionada · falta aprobar', tone: 'warning' });
+  });
+
+  it('lists the missing subjects after falta', () => {
+    expect(pendingRequirementsText(['Didáctica', 'Lingüística'])).toBe('falta: Didáctica, Lingüística');
+  });
+
+  it('is empty without missing subjects', () => {
+    expect(pendingRequirementsText([])).toBe('');
+    expect(pendingRequirementsText(undefined)).toBe('');
   });
 });

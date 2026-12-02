@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { extractInlineScripts, resolveApiOrigin } from '../csp.js';
+import { extractInlineScripts, replaceCspMetaWithNonceTemplate, resolveApiOrigin } from '../csp.js';
 
 const html = readFileSync('index.html', 'utf8');
 
@@ -53,5 +53,17 @@ describe('extractInlineScripts', () => {
     const scripts = extractInlineScripts(html);
     expect(scripts).toHaveLength(1);
     expect(scripts[0]).toContain('dataset.theme');
+  });
+});
+
+describe('csp nonce meta template', () => {
+  it('replacesTheCspMetaWithTheCaddyNonceTemplate', () => {
+    const output = replaceCspMetaWithNonceTemplate(html);
+    expect(output).toContain('<meta name="csp-nonce" content="{{placeholder "http.request.uuid"}}" />');
+    expect(output).not.toContain('http-equiv="Content-Security-Policy"');
+  });
+
+  it('leavesTheHtmlUntouchedWhenThereIsNoCspMeta', () => {
+    expect(replaceCspMetaWithNonceTemplate('<head></head>')).toBe('<head></head>');
   });
 });

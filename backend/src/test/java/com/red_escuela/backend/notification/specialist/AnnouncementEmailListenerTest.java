@@ -48,7 +48,7 @@ class AnnouncementEmailListenerTest {
             ((Runnable) call.getArgument(2)).run();
             return true;
         });
-        when(settings.read()).thenReturn(new InstitutionAcademicSettings(5, 15, false));
+        when(settings.read()).thenReturn(new InstitutionAcademicSettings(5, 15, false, 5));
         when(preferences.isEnabled(any(), any(), any())).thenReturn(true);
     }
 
@@ -99,7 +99,7 @@ class AnnouncementEmailListenerTest {
 
     @Test
     void nonUrgentSentWhenSwitchOn() {
-        when(settings.read()).thenReturn(new InstitutionAcademicSettings(5, 15, true));
+        when(settings.read()).thenReturn(new InstitutionAcademicSettings(5, 15, true, 5));
 
         listener.emailAnnouncementPublished(published(false, 1L));
 
@@ -109,7 +109,7 @@ class AnnouncementEmailListenerTest {
 
     @Test
     void nonUrgentRespectsEmailPreference() {
-        when(settings.read()).thenReturn(new InstitutionAcademicSettings(5, 15, true));
+        when(settings.read()).thenReturn(new InstitutionAcademicSettings(5, 15, true, 5));
         when(preferences.isEnabled(2L, NotificationEvent.INSTITUTIONAL_NOTICE, NotificationChannel.EMAIL)).thenReturn(false);
 
         listener.emailAnnouncementPublished(published(false, 1L, 2L, 3L));
