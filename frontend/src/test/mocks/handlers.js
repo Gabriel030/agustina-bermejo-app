@@ -23,6 +23,7 @@ import { invitationWaveHandlers } from '@/test/mocks/invitationWaveHandlers';
 import { informativeSessionHandlers } from '@/test/mocks/informativeSessionHandlers';
 import { recipientsPageResponse } from '@/test/mocks/announcementRecipientsHandler';
 
+import { staffMember, staffRoleChangeImpact } from '@/test/fixtures/staffRoleChange';
 import { permissionCatalog, permissionDiscrepancy, permissionDiscrepancySummary, permissionGrid } from '@/test/fixtures/permissions';
 
 const API = 'http://localhost:8080';
@@ -521,6 +522,15 @@ export const handlers = [
       { id: 36, nombre: 'Nicolás', apellido: 'Ramos', dni: '20111227', email: 'nicolas.ramos@demo.test', role: 'PRECEPTOR', status: 'ACTIVE', telefono: null, username: 'nramos' },
     ]),
   ),
+  http.get(`${API}/staff/role-change-impact`, ({ request }) => {
+    const url = new URL(request.url);
+    const overrides = Object.fromEntries(['fromRole', 'toRole'].filter((name) => url.searchParams.get(name)).map((name) => [name, url.searchParams.get(name)]));
+    return HttpResponse.json(staffRoleChangeImpact(overrides));
+  }),
+  http.put(`${API}/staff/:id/role`, async ({ params, request }) => {
+    const body = await request.json().catch(() => ({}));
+    return HttpResponse.json(staffMember({ id: Number(params.id), role: body.role ?? 'PRECEPTOR' }));
+  }),
   http.put(`${API}/cohorts/:id/responsible-preceptors`, async ({ request }) => {
     const body = await request.json().catch(() => ({ responsiblePreceptorIds: [] }));
     return HttpResponse.json(body.responsiblePreceptorIds.map((id) => ({ id, name: `Preceptor ${id}` })));

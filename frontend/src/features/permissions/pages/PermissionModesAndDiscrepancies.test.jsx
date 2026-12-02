@@ -342,7 +342,7 @@ describe('permission discrepancies tab', () => {
     const [showInGrid] = await screen.findAllByRole('button', { name: 'Ver en la grilla' });
     await user.click(showInGrid);
 
-    expect(screen.getByRole('tab', { name: 'Permisos' })).toHaveAttribute('aria-selected', 'true');
+    expect(screen.getByRole('tab', { name: 'Por rol' })).toHaveAttribute('aria-selected', 'true');
     expect(screen.getByRole('button', { name: /^Avisos/ })).toHaveAttribute('aria-expanded', 'true');
     expect(document.getElementById('permission-section-announcement')).toHaveClass('outline-brand');
   });

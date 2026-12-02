@@ -78,6 +78,32 @@ describe('LegajoPersonal', () => {
     expect(screen.getByRole('button', { name: 'Dar de baja' })).toBeInTheDocument();
   });
 
+it('links the director to the permissions grid filtered by the person', async () => {
+  auth.roles = ['DIRECTOR'];
+  server.use(http.get(`${API}/staff/89`, () => HttpResponse.json(record('DOCENTE'))));
+  mount();
+
+  expect(await screen.findByRole('link', { name: 'Ver permisos' })).toHaveAttribute('href', '/director/permisos?persona=89');
+});
+
+it('does not offer the permissions link to a subdirector', async () => {
+  auth.roles = ['SUBDIRECTOR'];
+  server.use(http.get(`${API}/staff/89`, () => HttpResponse.json(record('PRECEPTOR'))));
+  mount();
+
+  await screen.findByRole('heading', { name: /Paz, Pedro/ });
+  expect(screen.queryByRole('link', { name: 'Ver permisos' })).not.toBeInTheDocument();
+});
+
+it('does not offer the permissions link to an administrative user', async () => {
+  auth.roles = ['ADMINISTRATIVO'];
+  server.use(http.get(`${API}/staff/89`, () => HttpResponse.json(record('PRECEPTOR'))));
+  mount();
+
+  expect(await screen.findByRole('button', { name: 'Editar datos' })).toBeInTheDocument();
+  expect(screen.queryByRole('link', { name: 'Ver permisos' })).not.toBeInTheDocument();
+});
+
   it('explains an invalid email instead of leaving the edit dialog silently open', async () => {
     auth.roles = ['ADMINISTRATIVO'];
     server.use(
