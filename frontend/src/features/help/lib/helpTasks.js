@@ -38,6 +38,7 @@ export function parseHelpTask(path, source) {
     sectionLabel: sectionLabelOf(section),
     roles: Array.isArray(data.roles) ? data.roles : [],
     status: data.status ?? 'borrador',
+    screens: Array.isArray(data.screens) ? data.screens : [],
     lastReview: data.last_review ?? null,
     blocks,
     text: plainText(blocks),
