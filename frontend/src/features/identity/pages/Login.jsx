@@ -145,16 +145,14 @@ export function Login() {
           )}
           {error && <div className="rounded-lg bg-danger-bg px-3 py-2 text-xs font-medium text-danger">{error}</div>}
 
-          <div>
-            <Button
-              type="submit"
-              variant="primary"
-              disabled={enviando || cooldown.active}
-              className="w-full rounded-2xl py-6 text-size-14-5 font-bold"
-            >
-              {enviando ? 'Ingresando…' : cooldown.active ? `Reintentar en ${cooldown.secondsLeft} s` : 'Ingresar'}
-            </Button>
-          </div>
+          <Button
+            type="submit"
+            variant="primary"
+            disabled={enviando || cooldown.active}
+            className="w-full rounded-2xl py-6 text-size-14-5 font-bold"
+          >
+            {enviando ? 'Ingresando…' : cooldown.active ? `Reintentar en ${cooldown.secondsLeft} s` : 'Ingresar'}
+          </Button>
 
           <div className="my-2 flex items-center gap-3">
             <div className="h-px flex-1 bg-border" />

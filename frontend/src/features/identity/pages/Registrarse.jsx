@@ -265,17 +265,15 @@ export function Registrarse() {
             {acceptedInstitutionalNotices ? '' : 'Marcá la casilla de aceptación para crear la cuenta.'}
           </p>
 
-          <div>
-            <Button
-              type="submit"
-              disabled={enviando || !institutionId || !acceptedInstitutionalNotices}
-              aria-describedby="register-submit-hint"
-              variant="primary"
-              className="w-full rounded-2xl py-6 text-size-14-5 font-bold"
-            >
-              {enviando ? 'Creando cuenta…' : 'Crear cuenta'}
-            </Button>
-          </div>
+          <Button
+            type="submit"
+            disabled={enviando || !institutionId || !acceptedInstitutionalNotices}
+            aria-describedby="register-submit-hint"
+            variant="primary"
+            className="w-full rounded-2xl py-6 text-size-14-5 font-bold"
+          >
+            {enviando ? 'Creando cuenta…' : 'Crear cuenta'}
+          </Button>
 
           <div className="-mt-1 text-center text-size-11-5 text-ink-faint">
             Al crear tu cuenta entrás directo — todavía no hay verificación de email.

@@ -115,16 +115,14 @@ export function ForgotPassword() {
 
             {error && <div className="rounded-lg bg-danger-bg px-3 py-2 text-xs font-medium text-danger">{error}</div>}
 
-            <div>
-              <Button
-                type="submit"
-                disabled={enviando}
-                variant="primary"
-                className="w-full rounded-2xl py-6 text-size-14-5 font-bold"
-              >
-                {enviando ? 'Enviando…' : 'Enviar código de recuperación'}
-              </Button>
-            </div>
+            <Button
+              type="submit"
+              disabled={enviando}
+              variant="primary"
+              className="w-full rounded-2xl py-6 text-size-14-5 font-bold"
+            >
+              {enviando ? 'Enviando…' : 'Enviar código de recuperación'}
+            </Button>
 
             <div className="mt-2 text-center text-xs text-ink-faint">
               <Link to="/login" className="font-semibold text-brand">
@@ -154,16 +152,14 @@ export function ForgotPassword() {
 
             {error && <div className="rounded-lg bg-danger-bg px-3 py-2 text-xs font-medium text-danger">{error}</div>}
 
-            <div>
-              <Button
-                type="submit"
-                disabled={enviando}
-                variant="primary"
-                className="w-full rounded-2xl py-6 text-size-14-5 font-bold"
-              >
-                {enviando ? 'Verificando…' : 'Continuar'}
-              </Button>
-            </div>
+            <Button
+              type="submit"
+              disabled={enviando}
+              variant="primary"
+              className="w-full rounded-2xl py-6 text-size-14-5 font-bold"
+            >
+              {enviando ? 'Verificando…' : 'Continuar'}
+            </Button>
 
             <Button
               variant="text"
@@ -261,15 +257,13 @@ function NuevaPasswordForm({ resetToken }) {
 
       {error && <div className="rounded-lg bg-danger-bg px-3 py-2 text-xs font-medium text-danger">{error}</div>}
 
-      <div>
-        <Button
-          type="submit"
-          disabled={enviando}
-          className="w-full rounded-2xl bg-brand py-6 text-size-14-5 font-bold text-on-accent"
-        >
-          {enviando ? 'Guardando…' : 'Cambiar contraseña'}
-        </Button>
-      </div>
+      <Button
+        type="submit"
+        disabled={enviando}
+        className="w-full rounded-2xl bg-brand py-6 text-size-14-5 font-bold text-on-accent"
+      >
+        {enviando ? 'Guardando…' : 'Cambiar contraseña'}
+      </Button>
     </form>
   );
 }
