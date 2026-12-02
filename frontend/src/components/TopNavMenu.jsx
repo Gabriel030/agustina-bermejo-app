@@ -7,12 +7,12 @@ import { Button } from '@/components/ui/button';
 const FOCUSABLE = 'a[href], button:not([disabled])';
 
 export const TOP_NAV_BUTTON =
-  'relative inline-flex min-h-11 items-center gap-1.5 whitespace-nowrap rounded-control px-2.5 text-size-13 font-semibold text-ink-soft transition-colors motion-reduce:transition-none hover:bg-neutral-bg hover:text-ink focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring';
+  'relative inline-flex min-h-11 items-center gap-1.5 whitespace-nowrap rounded-control px-2.5 text-size-13 font-semibold text-ink-soft transition-colors duration-(--dur-fast) ease-standard hover:bg-neutral-bg hover:text-ink focus-visible:ring-0 focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-(--focus-ring)';
 export const TOP_NAV_BUTTON_ACTIVE =
   'rounded-none text-(--accent) border-b-[3px] border-b-(--accent) hover:text-(--accent)';
 
 export const MENU_ROW =
-  'flex min-h-11 w-full items-center justify-start gap-2 rounded-control px-3 text-left text-size-13 font-semibold text-ink transition-colors motion-reduce:transition-none hover:bg-neutral-bg focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring';
+  'flex min-h-11 w-full items-center justify-start gap-2 rounded-control px-3 text-left text-size-13 font-semibold text-ink transition-colors duration-(--dur-fast) ease-standard hover:bg-neutral-bg focus-visible:ring-0 focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-(--focus-ring)';
 export const MENU_ROW_ACTIVE = 'bg-accent-soft text-(--accent)';
 
 export function MenuLink({ item, menus }) {
@@ -129,7 +129,7 @@ export function TopNavMenu({ id, active, open, menus, wide = false, align = 'sta
         {trigger}
         <ChevronDown
           aria-hidden="true"
-          className={cn('h-3.5 w-3.5 shrink-0 transition-transform motion-reduce:transition-none', open && 'rotate-180')}
+          className={cn('h-3.5 w-3.5 shrink-0 transition-transform', open && 'rotate-180')}
         />
       </Button>
       <div
