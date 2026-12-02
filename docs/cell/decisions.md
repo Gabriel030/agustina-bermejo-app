@@ -11,38 +11,6 @@ Formato de las secciones (el script lee los títulos `### P-` de «Pendientes»;
 
 Sembradas el 2-dic-2026 desde los docs del repo, sin inventar. Su vigencia se confirma al abrirlas: algunas pueden haberse resuelto en una conversación que no quedó escrita. Al preguntarlas, agrupar de a 4 con `AskUserQuestion` (skill `cell-decisions`).
 
-### P-01 · Escala de duraciones de movimiento
-- Pregunta: ¿120, 200 y 300 ms es la escala única de animaciones, sin ninguna por encima de 300 ms?
-- Opciones: A) Sí (Recomendado) · B) Otra escala (cuál)
-- Recomendación: A; ya está en los tokens, falta confirmarla como regla.
-- Contexto: `docs/cell/handoffs/2026-12-02/restyling-auditoria-movimiento.md` §6 decisión 1 (E36-C).
-
-### P-02 · Retirar hover con desplazamiento y rebote del tema
-- Pregunta: ¿se retira el hover con desplazamiento de Login, Registro y Recuperar contraseña y el rebote del interruptor de tema?
-- Opciones: A) Retirar (Recomendado) · B) Mantener
-- Recomendación: A; es coherente con «sobrio». Es un cambio visible.
-- Contexto: mismo doc, §6 decisión 2.
-
-### P-03 · Paso activo del Stepper
-- Pregunta: ¿el paso activo del `Stepper` deja de latir y se distingue por tono y marca?
-- Opciones: A) Sí (Recomendado) · B) Sigue latiendo
-- Contexto: mismo doc, §6 decisión 3.
-
-### P-04 · Entrada escalonada en el Inicio
-- Pregunta: ¿el Inicio puede tener `enter` escalonado en las tarjetas (hasta 6) y el resto de las pantallas de trabajo no?
-- Opciones: A) Sí, solo en el Inicio (Recomendado) · B) En ninguna pantalla
-- Contexto: mismo doc, §6 decisión 4.
-
-### P-05 · Spinner con reducción de movimiento
-- Pregunta: con `prefers-reduced-motion`, ¿el spinner muestra texto «Cargando…» más pulso lento de opacidad, o solo texto?
-- Opciones: A) Texto y pulso lento (Recomendado) · B) Solo texto
-- Contexto: mismo doc, §6 decisión 5.
-
-### P-06 · Escala tipográfica del re-styling
-- Pregunta: ¿piso de 12 px y seis tamaños (caption, label, body, subtitle, title, display)? Subir lo que hoy es 10 a 11 px cambia la densidad en grillas.
-- Opciones: A) Sí, con excepción para la grilla de notas si no entra (Recomendado) · B) No tocar la escala
-- Contexto: `docs/cell/handoffs/2026-11-28/restyling-auditoria-reglas-movimiento.md` §6.1. Relacionada con la decisión resuelta DC-04 (altura de controles).
-
 ### P-07 · Radios del re-styling
 - Pregunta: ¿se colapsan los radios a control, card, dialog y full (`xl` pasa a `card`, `2xl` a `control`)?
 - Opciones: A) Sí (Recomendado) · B) Mantener los actuales
@@ -97,3 +65,9 @@ Sembradas el 2-dic-2026 desde los docs del repo, sin inventar. Su vigencia se co
 | DC-13 | 2-dic-2026 | #1749 aprobado con todas las recomendaciones: se mantiene el nombre; el Director NO pasa a Docente/Preceptor; el Subdirector NO ve «Por persona»; se cierra al llegar a master | Gabriel | Conversación del 2-dic |
 | DC-14 | 2-dic-2026 | #1777 aprobado con todas las recomendaciones: se cierra al llegar a master con el manual actualizado; aviso «sin acceso» al docente en la ruta de alta | Gabriel | Conversación del 2-dic |
 | DC-15 | 2-dic-2026 | Las correcciones de manual de #1749, #1777 y #1747 se hacen y Gabriel las lee en el PR | Gabriel | Conversación del 2-dic |
+| DC-16 | 2-dic-2026 | Escala de movimiento única de 120, 200 y 300 ms, sin ninguna animación por encima de 300 ms (P-01) | Gabriel | Conversación del 2-dic; `docs/cell/handoffs/2026-12-02/restyling-auditoria-movimiento.md` §6 decisión 1 (E36-C) |
+| DC-17 | 2-dic-2026 | Se retira el hover con desplazamiento de Login, Registro y Recuperar contraseña y el rebote del interruptor de tema (P-02) | Gabriel | Conversación del 2-dic; `docs/cell/handoffs/2026-12-02/restyling-auditoria-movimiento.md` §6 decisión 2 |
+| DC-18 | 2-dic-2026 | El paso activo del `Stepper` deja de latir y se distingue por tono y marca (P-03) | Gabriel | Conversación del 2-dic; `docs/cell/handoffs/2026-12-02/restyling-auditoria-movimiento.md` §6 decisión 3 |
+| DC-19 | 2-dic-2026 | Entrada escalonada (`enter`, hasta 6 tarjetas) solo en el Inicio; el resto de las pantallas de trabajo no (P-04) | Gabriel | Conversación del 2-dic; `docs/cell/handoffs/2026-12-02/restyling-auditoria-movimiento.md` §6 decisión 4 |
+| DC-20 | 2-dic-2026 | Spinner con `prefers-reduced-motion`: texto «Cargando…» más pulso lento de opacidad (P-05) | Gabriel | Conversación del 2-dic; `docs/cell/handoffs/2026-12-02/restyling-auditoria-movimiento.md` §6 decisión 5 |
+| DC-21 | 2-dic-2026 | Escala tipográfica del re-styling: piso de 12 px y seis tamaños (caption, label, body, subtitle, title, display); excepción para la grilla de notas si no entra (P-06) | Gabriel | Conversación del 2-dic; `docs/cell/handoffs/2026-11-28/restyling-auditoria-reglas-movimiento.md` §6.1 |
