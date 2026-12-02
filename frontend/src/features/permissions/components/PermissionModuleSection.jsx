@@ -98,7 +98,7 @@ export function PermissionModuleSection({ module, grid, roles, permissions, open
                   {permission.sensitive && (
                     <Tooltip>
                         <TooltipTrigger asChild>
-                          <span tabIndex={0} aria-label={SENSITIVE_TOOLTIP} className="rounded-full outline-none focus-visible:ring-2 focus-visible:ring-ring">
+                          <span tabIndex={0} aria-label={SENSITIVE_TOOLTIP} className="rounded-full focus-visible:ring-0 focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-(--focus-ring)">
                             <StatusPill tone="warning" icon={AlertTriangle}> Sensible
                             </StatusPill>
                           </span>
