@@ -15,7 +15,7 @@ function DayNumber({ dateKey, todayKey, selected, events, onSelectDay, className
       aria-pressed={selected}
       onClick={() => onSelectDay(dateKey)}
       className={cn(
-        'flex size-7 items-center justify-center rounded-full text-size-13 font-semibold tabular-nums focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand',
+        'flex size-7 items-center justify-center rounded-full text-size-13 font-semibold tabular-nums focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-(--focus-ring)',
         isToday ? 'bg-brand text-on-accent' : 'text-ink hover:bg-neutral-bg',
         className,
       )}
@@ -45,7 +45,7 @@ export function CalendarDayCell({ dateKey, todayKey, inMonth, selected, events, 
       {hidden > 0 && (
         <Button variant="ghost" size="inline"
           onClick={() => onSelectDay(dateKey)}
-          className="justify-start rounded-control px-1.5 text-left text-size-12 font-medium text-brand hover:underline focus-visible:outline-2 focus-visible:outline-brand"
+          className="justify-start rounded-control px-1.5 text-left text-size-12 font-medium text-brand hover:underline focus-visible:outline-2 focus-visible:outline-(--focus-ring)"
         >
           +{hidden} más
         </Button>
@@ -65,7 +65,7 @@ export function CalendarCompactDayCell({ dateKey, todayKey, inMonth, selected, e
       aria-pressed={selected}
       onClick={() => onSelectDay(dateKey)}
       className={cn(
-        'flex min-h-11 min-w-0 flex-col items-center justify-center gap-1 border py-1 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand',
+        'flex min-h-11 min-w-0 flex-col items-center justify-center gap-1 border py-1 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-(--focus-ring)',
         inMonth ? 'border-border' : 'border-dashed border-border opacity-60',
         hasHoliday && 'bg-warning-bg',
         selected && 'outline-2 -outline-offset-2 outline-brand',

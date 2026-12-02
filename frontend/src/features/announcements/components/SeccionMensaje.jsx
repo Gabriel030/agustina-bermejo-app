@@ -41,7 +41,7 @@ export function SeccionMensaje({ valores, onChange, mostrarHintPrivacidad, alcan
           variant="ghost"
           aria-pressed={valores.urgent}
           onClick={() => onChange({ ...valores, urgent: !valores.urgent })}
-          className={`h-auto rounded-xl border px-3.5 py-2 text-size-12-5 font-bold transition-[color,background-color,border-color,opacity] duration-(--dur-fast) ease-standard focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand ${
+          className={`h-auto rounded-xl border px-3.5 py-2 text-size-12-5 font-bold transition-[color,background-color,border-color,opacity] duration-(--dur-fast) ease-standard focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--focus-ring) ${
             valores.urgent
               ? 'border-transparent bg-brand text-on-accent hover:bg-brand hover:text-on-accent'
               : 'border-border text-ink-soft hover:border-brand hover:text-ink'

@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
+import { Routes, Route } from 'react-router-dom';
 import { server } from '@/test/mocks/server';
 import { renderWithProviders } from '@/test/renderWithProviders';
 import { toast } from 'sonner';
@@ -101,6 +102,28 @@ describe('BroadcastWizard', () => {
     expect(await screen.findByText('Envío confirmado')).toBeInTheDocument();
     expect(created).toMatchObject({ name: 'Mesas', channel: 'EMAIL', category: 'INSTITUTIONAL', subject: 'Hola' });
     expect(confirmedId).toBe('1');
+  });
+
+  it('returns to the broadcast list with a notice after confirming', async () => {
+    mockBackend();
+    renderWithProviders(
+      <Routes>
+        <Route path="/director">
+          <Route path="comunicaciones/nuevo" element={<BroadcastWizard />} />
+          <Route path="comunicaciones" element={<h1>Lista de comunicaciones</h1>} />
+        </Route>
+      </Routes>,
+      { route: '/director/comunicaciones/nuevo' },
+    );
+    await reachReview();
+    await userEvent.click(await screen.findByRole('button', { name: 'Confirmar envío' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Enviar' }));
+
+    expect(screen.queryByRole('button', { name: 'Volver al inicio' })).not.toBeInTheDocument();
+    await userEvent.click(await screen.findByRole('button', { name: 'Ver comunicaciones' }));
+
+    expect(await screen.findByRole('heading', { name: 'Lista de comunicaciones' })).toBeInTheDocument();
+    expect(toast.success).toHaveBeenCalledWith('Envío confirmado');
   });
 
   it('requires a subject for email', async () => {
