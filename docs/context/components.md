@@ -84,7 +84,7 @@ Leyenda: **[ui]** = `components/ui/` (shadcn, agregar con `npx shadcn add`) · *
 | Componente | Uso | API relevante |
 |---|---|---|
 | `ChoiceChip` [shared] | Botón de selección tipo chip/segmento (`aria-pressed`): Actuales/Anteriores, Carrera/Curso, días, turnos. Antes se reescribía a mano en cada pantalla | `selected`, `onClick`, `shape` (`pill`/`rounded`), `size` (`xs`/`sm`/`md`/`lg`), `tone` (`soft`/`solid`/`text`), `strong` (peso medio también sin seleccionar), `className` |
-| `Button` [ui] | Toda acción | `variant`: `default` `outline` `secondary` `ghost` `destructive` `link` (subrayado al hover) `text` (texto de acento sin subrayado) `subtle` (volver / acción discreta) `ghost-destructive` (ícono que se vuelve rojo) `row` / `row-card` (fila clicable, con `size="row"`) `primary` (CTA primario, 1 por vista); `size`: `default` `xs` `sm` `lg` `icon` `icon-xs` `icon-sm` `inline` (texto en línea, sin alto ni padding); `loading`; `asChild` (sin `loading`) |
+| `Button` [ui] | Toda acción (40 px de alto visual en `default`, `lg` e `icon`; en móvil todos los tamaños con alto fijo extienden el área clicable a 44 px; foco con contorno de 2 px `--focus-ring`; sin desplazamiento ni escala en hover/active) | `variant`: `default` `outline` `secondary` `ghost` `destructive` `link` (subrayado al hover) `text` (texto de acento sin subrayado) `subtle` (volver / acción discreta) `ghost-destructive` (ícono que se vuelve rojo) `row` / `row-card` (fila clicable, con `size="row"`) `primary` (CTA primario, 1 por vista); `size`: `default` `xs` `sm` `lg` `icon` `icon-xs` `icon-sm` `inline` (texto en línea, sin alto ni padding); `loading`; `asChild` (sin `loading`) |
 | `ThemeToggle` [shared] | Switch claro/oscuro | — |
 
 ## 5. Feedback y estados

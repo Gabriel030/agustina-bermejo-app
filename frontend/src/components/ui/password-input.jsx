@@ -25,12 +25,11 @@ function PasswordInput({ className, disabled, ...props }) {
       />
       <button
         type="button"
-        tabIndex={-1}
         disabled={disabled}
         aria-label={visible ? "Ocultar contraseña" : "Mostrar contraseña"}
         aria-pressed={visible}
         onClick={() => setVisible((v) => !v)}
-        className="absolute inset-y-0 right-2 flex items-center text-ink-faint transition-colors hover:text-ink-soft disabled:pointer-events-none disabled:text-(--disabled-fg)"
+        className="absolute inset-y-0 right-2 flex items-center rounded-control px-1 text-ink-faint transition-colors duration-(--dur-fast) ease-standard focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--focus-ring) hover:text-ink-soft disabled:pointer-events-none disabled:text-(--disabled-fg)"
       >
         {visible ? <EyeOff size={16} /> : <Eye size={16} />}
       </button>
