@@ -92,7 +92,7 @@
         "hooks": [
           {
             "type": "command",
-            "timeout": 10,
+            "timeout": 25,
             "statusMessage": "Cargando estado de la célula...",
             "command": "bash \"$CLAUDE_PROJECT_DIR/scripts/cell-session-start.sh\" || true"
           }

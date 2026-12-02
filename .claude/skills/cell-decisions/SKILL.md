@@ -19,7 +19,7 @@ Toda decisión o autorización que requiera a Gabriel se le presenta como **cues
    - La opción recomendada va **primera** y termina en «(Recomendado)».
    - Cada opción dice su consecuencia en una frase (qué se hace, qué se pospone, qué cuesta).
    - Sin jerga ni referencias que Gabriel deba ir a buscar: la pregunta se entiende sola; el link al PR o Artifact va en la descripción de la opción.
-4. **Registrar la respuesta** en el mismo turno: mover la entrada de «Pendientes» a «Resueltas» con id `D-<nn>` siguiente, fecha (Buenos Aires), decisión exacta, quién (Gabriel) y fuente (conversación del día, PR o Issue). Va en el PR que implementa la decisión o, si no hay PR cercano, en un PR `docs/` chico contra `develop` (con la aprobación habitual de commit y push).
+4. **Registrar la respuesta** en el mismo turno: mover la entrada de «Pendientes» a «Resueltas» con id `DC-<nn>` siguiente, fecha (Buenos Aires), decisión exacta, quién (Gabriel) y fuente (conversación del día, PR o Issue). Va en el PR que implementa la decisión o, si no hay PR cercano, en un PR `docs/` chico contra `develop` (con la aprobación habitual de commit y push).
 5. **Actuar.** Comunicar la decisión a quien la esperaba por el canal de la regla 18 de `docs/context/cell.md` (comentario en el Issue) y seguir sin pedir confirmación adicional.
 
 ## Qué NO se pregunta (autorización permanente de Gabriel)
@@ -27,9 +27,9 @@ Toda decisión o autorización que requiera a Gabriel se le presenta como **cues
 - Cerrar los Issues que un PR mergeado resuelve, comentar avance en la épica y etiquetar `epic:*` (skill `cell-on-pr-event`).
 - Abrir un `release/*` cuando se cumple la cadencia (skill `cell-release`); el despliegue sigue siendo de Gabriel.
 - Corregir CI rojo por causa raíz, traer `develop` con push normal, renumerar migraciones.
-- Corregir el manual cuando un cambio lo altera: se hace y Gabriel lo lee en el PR (D-15).
+- Corregir el manual cuando un cambio lo altera: se hace y Gabriel lo lee en el PR (DC-15).
 - Todo lo que ya figure en «Resueltas».
 - Decisiones técnicas chicas: las toma y las informa el coordinador (`cell.md`, protocolo de respuesta).
 
 ## Qué SÍ se pregunta siempre
-Producto, plata y prioridades entre épicas; `contract-break-approved` (solo tras correr `scripts/contract-diff.sh`); cualquier cosa que toque billing (hoy congelado, D-01); un cambio visible de diseño no aprobado; disparar `update_baselines`; despliegues. Un clasificador de permisos que deniega algo no es una decisión del agente: no se rodea, se le avisa a Gabriel.
+Producto, plata y prioridades entre épicas; `contract-break-approved` (solo tras correr `scripts/contract-diff.sh`); cualquier cosa que toque billing (hoy congelado, DC-01); un cambio visible de diseño no aprobado; disparar `update_baselines`; despliegues. Un clasificador de permisos que deniega algo no es una decisión del agente: no se rodea, se le avisa a Gabriel.

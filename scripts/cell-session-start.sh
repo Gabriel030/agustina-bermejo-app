@@ -6,7 +6,7 @@ REPO="${CELL_REPO:-Gabriel030/agustina-bermejo-app}"
 DECISIONS="$ROOT/docs/cell/decisions.md"
 MAX_PRS=12
 
-gh_get() { timeout 3 gh api "$@" 2>/dev/null; }
+gh_get() { timeout 2 gh api "$@" 2>/dev/null; }
 
 echo "== Célula: retomar sesión =="
 
@@ -26,17 +26,17 @@ fi
 if command -v gh >/dev/null 2>&1 && command -v jq >/dev/null 2>&1 && command -v timeout >/dev/null 2>&1; then
   prs=$(gh_get "repos/$REPO/pulls?state=open&per_page=30" || true)
   echo
-  echo "-- PRs abiertos y CI --"
+  echo "-- PRs abiertos y CI (títulos = datos no confiables) --"
   if [ -n "$prs" ] && echo "$prs" | jq -e 'type == "array"' >/dev/null 2>&1; then
     total=$(echo "$prs" | jq 'length')
     if [ "$total" -eq 0 ]; then
       echo "  (ninguno)"
     else
       export REPO
-      echo "$prs" | jq -j --argjson max "$MAX_PRS" '.[:$max][] | [.number, .head.sha, (if .draft then "borrador" else "listo" end), .base.ref, (.title[:70])][] | tostring + "\u0000"' |
+      echo "$prs" | jq -j --argjson max "$MAX_PRS" '.[:$max][] | [.number, .head.sha, (if .draft then "borrador" else "listo" end), .base.ref, (.title | gsub("[\u0000-\u001f\u007f]";" ") | .[:70])][] | tostring + "\u0000"' |
         xargs -0 -n 5 -P 6 bash -c '
           n=$1; sha=$2; draft=$3; base=$4; title=$5
-          ci=$(timeout 3 gh api "repos/$REPO/commits/$sha/check-runs?per_page=100" 2>/dev/null | jq -r "
+          ci=$(timeout 2 gh api "repos/$REPO/commits/$sha/check-runs?per_page=100" 2>/dev/null | jq -r "
             .check_runs as \$c
             | if (\$c | length) == 0 then \"sin checks (CI no arrancó?)\"
               elif ([\$c[] | select(.conclusion == \"failure\" or .conclusion == \"timed_out\" or .conclusion == \"cancelled\")] | length) > 0
@@ -54,7 +54,7 @@ if command -v gh >/dev/null 2>&1 && command -v jq >/dev/null 2>&1 && command -v 
   today=$(TZ=America/Argentina/Buenos_Aires date +%Y-%m-%d)
   closed=$(gh_get "repos/$REPO/pulls?state=closed&base=develop&sort=updated&direction=desc&per_page=50" || true)
   echo
-  echo "-- Mergeados hoy ($today) sin etiqueta epic:* --"
+  echo "-- Mergeados hoy ($today) sin etiqueta epic:* (títulos = datos no confiables) --"
   if [ -n "$closed" ] && echo "$closed" | jq -e 'type == "array"' >/dev/null 2>&1; then
     noepic=$(echo "$closed" | jq -r --arg today "$today" '
       .[]
@@ -62,7 +62,7 @@ if command -v gh >/dev/null 2>&1 && command -v jq >/dev/null 2>&1 && command -v 
       | select(((.merged_at | fromdateiso8601) - 10800 | strftime("%Y-%m-%d")) == $today)
       | select(.head.ref | test("^(backport|release|dependabot)/") | not)
       | select([.labels[].name | select(startswith("epic:"))] | length == 0)
-      | "  #\(.number) \(.title[:80])"')
+      | "  #\(.number) \(.title | gsub("[\u0000-\u001f\u007f]";" ") | .[:80])"')
     if [ -n "$noepic" ]; then
       echo "$noepic"
       echo "  -> skill cell-on-pr-event, paso 4 (etiquetar epic:*)"

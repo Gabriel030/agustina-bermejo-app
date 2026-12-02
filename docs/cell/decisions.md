@@ -1,6 +1,6 @@
 # Registro de decisiones de la célula
 
-Fuente única de lo que Gabriel ya decidió y de lo que falta que decida. Lo lee `scripts/cell-session-start.sh` al arrancar, retomar o compactar una sesión. Procedimiento: skill `cell-decisions`. Este registro no reemplaza a `docs/billing/decision-registry.md` (decisiones D-xxx de facturación, validado por CI).
+Fuente única de lo que Gabriel ya decidió y de lo que falta que decida. Lo lee `scripts/cell-session-start.sh` al arrancar, retomar o compactar una sesión. Procedimiento: skill `cell-decisions`. Los ids de acá son DC-xx para no chocar con los D-xxx de `docs/billing/decision-registry.md` (decisiones de facturación, que este registro no reemplaza, validado por CI).
 
 Formato de las secciones (el script lee los títulos `### P-` de «Pendientes»; no los cambies):
 
@@ -41,7 +41,7 @@ Sembradas el 2-dic-2026 desde los docs del repo, sin inventar. Su vigencia se co
 ### P-06 · Escala tipográfica del re-styling
 - Pregunta: ¿piso de 12 px y seis tamaños (caption, label, body, subtitle, title, display)? Subir lo que hoy es 10 a 11 px cambia la densidad en grillas.
 - Opciones: A) Sí, con excepción para la grilla de notas si no entra (Recomendado) · B) No tocar la escala
-- Contexto: `docs/cell/handoffs/2026-11-28/restyling-auditoria-reglas-movimiento.md` §6.1. Relacionada con la decisión resuelta D-04 (altura de controles).
+- Contexto: `docs/cell/handoffs/2026-11-28/restyling-auditoria-reglas-movimiento.md` §6.1. Relacionada con la decisión resuelta DC-04 (altura de controles).
 
 ### P-07 · Radios del re-styling
 - Pregunta: ¿se colapsan los radios a control, card, dialog y full (`xl` pasa a `card`, `2xl` a `control`)?
@@ -61,7 +61,7 @@ Sembradas el 2-dic-2026 desde los docs del repo, sin inventar. Su vigencia se co
 ### P-10 · Modularización: orden de objetivos
 - Pregunta: ¿primero «sin ciclos» (8 PRs) y recién después «todas las listas en cero» (+4)?
 - Opciones: A) Sí (Recomendado) · B) Todo junto
-- Contexto: `docs/cell/handoffs/2026-11-28/modularizacion-plan.md` §5.1. Billing está congelado (D-01): las rebanadas que lo tocan no corren.
+- Contexto: `docs/cell/handoffs/2026-11-28/modularizacion-plan.md` §5.1. Billing está congelado (DC-01): las rebanadas que lo tocan no corren.
 
 ### P-11 · Modularización: regla que falla el build ante dependencias hacia arriba
 - Pregunta: ¿se agrega una regla automática con cero tolerancia desde que se cierre el hito 1?
@@ -82,18 +82,18 @@ Sembradas el 2-dic-2026 desde los docs del repo, sin inventar. Su vigencia se co
 
 | id | fecha | decisión | quién | fuente |
 |---|---|---|---|---|
-| D-01 | 2-dic-2026 | Billing congelado: no se toca ni se avanza trabajo de facturación; las rebanadas de modularización que lo tocan tampoco | Gabriel | Conversación del 2-dic; ya vigente desde `docs/cell/handoffs/2026-11-28/estado-y-plan.md` §3 |
-| D-02 | 2-dic-2026 | Manual de usuario aprobado: 55 textos publicados | Gabriel | Conversación del 2-dic |
-| D-03 | 2-dic-2026 | Paleta del re-styling: petróleo `#0B5D69` más coral | Gabriel | Conversación del 2-dic; confirma paleta A del #1724 |
-| D-04 | 2-dic-2026 | La altura de los controles se mantiene; los 40 px quedan diferidos hasta medir pantallas densas | Gabriel | Conversación del 2-dic |
-| D-05 | 2-dic-2026 | Los baselines visuales se regeneran una sola vez por tanda, después de la tanda D; la célula prepara la rama y Gabriel dispara `update_baselines` | Gabriel | Conversación del 2-dic |
-| D-06 | 2-dic-2026 | #1185: el segmento ADMINISTRATIVO incluye SUBDIRECTOR | Gabriel | Conversación del 2-dic |
-| D-07 | 2-dic-2026 | #1169: `dataimport.download` NO pasa a sensible por ahora | Gabriel | Conversación del 2-dic |
-| D-08 | 2-dic-2026 | Tribunal de mesa (#1782): «habilitado» = tiene o tuvo asignación en alguna comisión de la materia; «dado de baja» = persona no ACTIVE; solo se bloquean asignaciones nuevas; el rol no importa | Gabriel | Conversación del 2-dic |
-| D-09 | 2-dic-2026 | `contract-break-approved` autorizado para el release 34 (#1795): 5 rupturas, 4 de grade-grid con APPROVAL_PENDING y `GET /data-imports` paginado | Gabriel | Conversación del 2-dic |
-| D-10 | 2-dic-2026 | #1746 aprobado con todas las recomendaciones: se cierra al llegar el release 34 a master; el 409 de aprobación pasa a aviso persistente en ticket aparte con mockup; Administrativo y Subdirector NO asignan preceptor | Gabriel | Conversación del 2-dic |
-| D-11 | 2-dic-2026 | #1747 aprobado con todas las recomendaciones: botón también en el estado vacío; el asistente vuelve a la lista; botón por rol y 403 | Gabriel | Conversación del 2-dic |
-| D-12 | 2-dic-2026 | #1748 aprobado con todas las recomendaciones: 4ª pestaña Versiones y selector en Plan; la versión anterior vence el día previo al inicio de la nueva; borrador copiando cualquier versión; versión con alumnos = bloqueada; solo Administrativo y Subdirector | Gabriel | Conversación del 2-dic |
-| D-13 | 2-dic-2026 | #1749 aprobado con todas las recomendaciones: se mantiene el nombre; el Director NO pasa a Docente/Preceptor; el Subdirector NO ve «Por persona»; se cierra al llegar a master | Gabriel | Conversación del 2-dic |
-| D-14 | 2-dic-2026 | #1777 aprobado con todas las recomendaciones: se cierra al llegar a master con el manual actualizado; aviso «sin acceso» al docente en la ruta de alta | Gabriel | Conversación del 2-dic |
-| D-15 | 2-dic-2026 | Las correcciones de manual de #1749, #1777 y #1747 se hacen y Gabriel las lee en el PR | Gabriel | Conversación del 2-dic |
+| DC-01 | 2-dic-2026 | Billing congelado: no se toca ni se avanza trabajo de facturación; las rebanadas de modularización que lo tocan tampoco | Gabriel | Conversación del 2-dic; ya vigente desde `docs/cell/handoffs/2026-11-28/estado-y-plan.md` §3 |
+| DC-02 | 2-dic-2026 | Manual de usuario aprobado: 55 textos publicados | Gabriel | Conversación del 2-dic |
+| DC-03 | 2-dic-2026 | Paleta del re-styling: petróleo `#0B5D69` más coral | Gabriel | Conversación del 2-dic; confirma paleta A del #1724 |
+| DC-04 | 2-dic-2026 | La altura de los controles se mantiene; los 40 px quedan diferidos hasta medir pantallas densas | Gabriel | Conversación del 2-dic |
+| DC-05 | 2-dic-2026 | Los baselines visuales se regeneran una sola vez por tanda, después de la tanda D; la célula prepara la rama y Gabriel dispara `update_baselines` | Gabriel | Conversación del 2-dic |
+| DC-06 | 2-dic-2026 | #1185: el segmento ADMINISTRATIVO incluye SUBDIRECTOR | Gabriel | Conversación del 2-dic |
+| DC-07 | 2-dic-2026 | #1169: `dataimport.download` NO pasa a sensible por ahora | Gabriel | Conversación del 2-dic |
+| DC-08 | 2-dic-2026 | Tribunal de mesa (#1782): «habilitado» = tiene o tuvo asignación en alguna comisión de la materia; «dado de baja» = persona no ACTIVE; solo se bloquean asignaciones nuevas; el rol no importa | Gabriel | Conversación del 2-dic |
+| DC-09 | 2-dic-2026 | `contract-break-approved` autorizado para el release 34 (#1795): 5 rupturas, 4 de grade-grid con APPROVAL_PENDING y `GET /data-imports` paginado | Gabriel | Conversación del 2-dic |
+| DC-10 | 2-dic-2026 | #1746 aprobado con todas las recomendaciones: se cierra al llegar el release 34 a master; el 409 de aprobación pasa a aviso persistente en ticket aparte con mockup; Administrativo y Subdirector NO asignan preceptor | Gabriel | Conversación del 2-dic |
+| DC-11 | 2-dic-2026 | #1747 aprobado con todas las recomendaciones: botón también en el estado vacío; el asistente vuelve a la lista; botón por rol y 403 | Gabriel | Conversación del 2-dic |
+| DC-12 | 2-dic-2026 | #1748 aprobado con todas las recomendaciones: 4ª pestaña Versiones y selector en Plan; la versión anterior vence el día previo al inicio de la nueva; borrador copiando cualquier versión; versión con alumnos = bloqueada; solo Administrativo y Subdirector | Gabriel | Conversación del 2-dic |
+| DC-13 | 2-dic-2026 | #1749 aprobado con todas las recomendaciones: se mantiene el nombre; el Director NO pasa a Docente/Preceptor; el Subdirector NO ve «Por persona»; se cierra al llegar a master | Gabriel | Conversación del 2-dic |
+| DC-14 | 2-dic-2026 | #1777 aprobado con todas las recomendaciones: se cierra al llegar a master con el manual actualizado; aviso «sin acceso» al docente en la ruta de alta | Gabriel | Conversación del 2-dic |
+| DC-15 | 2-dic-2026 | Las correcciones de manual de #1749, #1777 y #1747 se hacen y Gabriel las lee en el PR | Gabriel | Conversación del 2-dic |

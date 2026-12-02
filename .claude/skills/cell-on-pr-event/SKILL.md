@@ -27,7 +27,7 @@ gh api $R/pulls/N -q '{state, merged, draft, mergeable_state, head: .head.sha, b
 | `mergeable_state: dirty` | D. Conflicto |
 | el head no tiene check-runs ni run de `ci.yml` pasados unos minutos | E. CI que no arranca |
 
-Si no entra en ninguno (p. ej. `clean` y verde): mergear según las reglas 22 y 23 de `cell.md`, y volver al caso A.
+Si no entra en ninguno (p. ej. `clean` y verde): mergear según las reglas 22 y 23 de `cell.md`, y volver al caso A. Nunca mergear sin check-runs completados en success sobre el head actual.
 
 ## A. Mergeado
 1. **Conciliar el tablero.** Si existe `scripts/cell-reconcile.sh` (viene de la rama `chore/epic-board-reconcile`), correrlo: `bash scripts/cell-reconcile.sh`. Si todavía no está en `develop`, usar `bash scripts/epic-board.sh` y revisar a mano las etiquetas (paso 4) y el comentario ESTADO VIVO del Issue de la épica.
