@@ -146,6 +146,28 @@ class CoursePreceptorReadinessIT extends AbstractIntegrationTest {
     }
 
     @Test
+    void notReadyConflictListsOnlyCommissionsWithoutPreceptorWithIdAndNameInStableOrder() {
+        Course course = persistCourse();
+        AcademicOfferingCycle cycle = pendingCycle(course);
+        CourseSubjectSection first = persistSection(course, cycle);
+        CourseSubjectSection withPreceptor = persistSection(course, cycle);
+        CourseSubjectSection last = persistSection(course, cycle);
+        assignments.save(PreceptorAssignment.builder()
+                .personId(preceptors.createPreceptorId()).courseSectionId(withPreceptor.getId()).createdBy(actor.getId()).build());
+        entityManager.flush();
+
+        assertThatThrownBy(() -> cycleApproval.approve(cycle.getId(), "course-approval-sections"))
+                .isInstanceOfSatisfying(CourseCycleNotReadyException.class, exception -> {
+                    assertThat(exception.details().get("sections")).isEqualTo(List.of(
+                            java.util.Map.of("id", first.getId(), "name", "Modulo (" + first.getName() + ")"),
+                            java.util.Map.of("id", last.getId(), "name", "Modulo (" + last.getName() + ")")));
+                    assertThat(exception.details().get("reasons")).isEqualTo(List.of(
+                            "Modulo (" + first.getName() + "): sin preceptor",
+                            "Modulo (" + last.getName() + "): sin preceptor"));
+                });
+    }
+
+    @Test
     void approvingACourseCycleSucceedsOnceEveryCommissionHasAPreceptorEvenWithoutCourseResponsible() {
         Course course = persistCourse();
         AcademicOfferingCycle cycle = pendingCycle(course);
