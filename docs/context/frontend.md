@@ -278,8 +278,8 @@ agregan desde ahí, nunca al revés):
   contenido sin romper el layout general. El valor de `min-w` se ajusta al ancho
   mínimo razonable de la tabla en cada pantalla (típico: 480-720px).
 
-Para el patrón "card centrada" seguí `docs/context/design-system.md` y los
-tokens de `frontend/src/theme/tokens.css` (Vidrio Líquido está retirado).
+Para el patrón "card centrada" la referencia es `frontend/src/features/identity/pages/Login.jsx`; tokens en `docs/context/design-system.md` y
+`frontend/src/theme/tokens.css` (Vidrio Líquido está retirado).
 
 ## Tabs / navegación secundaria por pestañas
 

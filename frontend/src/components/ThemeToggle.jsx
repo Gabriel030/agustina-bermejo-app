@@ -10,11 +10,11 @@ export function ThemeToggle() {
       type="button"
       onClick={alternarTema}
       aria-pressed={oscuro}
-      aria-label={oscuro ? "Cambiar a modo claro" : "Cambiar a modo oscuro"}
+      aria-label="Modo oscuro"
       className="flex h-11 w-14 shrink-0 items-center justify-center max-lg:hidden"
     >
       <span
-        className={`relative h-8 w-14 rounded-full border border-border transition-colors duration-(--dur-fast) ${
+        className={`relative h-8 w-14 rounded-full border border-border transition-colors duration-(--dur-base) ${
           oscuro ? "bg-(--btn-primary-bg)" : "bg-neutral-bg"
         }`}
       >

@@ -10,7 +10,7 @@ Método: `grep -rEn` sobre `frontend/src` sin tests, `test/` ni `mocks/`. Los n�
 
 | Punto | 28-nov (825a6f587) | Hoy (49477729b) | Consecuencia |
 |---|---|---|---|
-| Tokens de movimiento | 0 definiciones (`--dur-*`, `--ease-*`) | `--dur-fast` 120 ms, `--dur-base` 200 ms, `--dur-slow` 300 ms y `--ease-out` en `theme/tokens.css:42-45`; mapeados en `index.css:30-33` como `--duration-*` y `ease-standard`; la clase `ease-standard` existe, pero `duration-fast/base/slow` NO generan CSS en Tailwind v4 (`--duration-*` no es un namespace de utilidades): se usa `duration-(--dur-fast)`, `duration-(--dur-base)` y `duration-(--dur-slow)` | La escala existe pero **no tiene ningún consumidor**: 0 usos de `duration-fast`, `duration-base`, `duration-slow`, `ease-standard` ni `var(--dur-*)` fuera de la definición |
+| Tokens de movimiento | 0 definiciones (`--dur-*`, `--ease-*`) | `--dur-fast` 120 ms, `--dur-base` 200 ms, `--dur-slow` 300 ms y `--ease-out` en `theme/tokens.css:42-45`; `index.css:30-31` solo mapea `--ease-standard` y `--ease-exit`; la clase `ease-standard` existe, pero `duration-fast/base/slow` NO generan CSS en Tailwind v4 (`--duration-*` no es un namespace de utilidades): se usa `duration-(--dur-fast)`, `duration-(--dur-base)` y `duration-(--dur-slow)` | La escala existe pero **no tiene ningún consumidor**: 0 usos de `duration-fast`, `duration-base`, `duration-slow`, `ease-standard` ni `var(--dur-*)` fuera de la definición |
 | `animation-delay` bajo reducción | Hipótesis abierta (M9): el bloque global no lo tocaba | `index.css:133-141` fija `animation-delay: 0s` y `transition-delay: 0s`; `reducedMotion.test.js` lo comprueba (`globalGuardZeroesDelaysSoStaggeredContentIsNotHeldAtOpacityZero`) | M9 queda **resuelto en CSS**; falta verificar en navegador (sección 3) |
 | Resto de M1 a M14 | Abiertos | Siguen abiertos: 117 líneas `transition` en 89 archivos, `whileHover` con desplazamiento en 5 sitios, rebote en `ThemeToggle`, `pop-in` y `pulse-ring` en `Stepper`, `Stagger` sin tope | Se mantienen las prioridades de la auditoría del 28-nov |
 
@@ -98,7 +98,7 @@ Principios: el movimiento informa un cambio de estado, no decora; ninguna animac
 
 ### 4.1 Tokens
 
-Nota: en Tailwind v4 `duration-fast/base/slow` no generan CSS; la utilidad correcta es `duration-(--dur-fast|base|slow)`. `ease-standard` sí funciona.
+Nota: `index.css` no define `--duration-*`, por eso en Tailwind v4 `duration-fast/base/slow` no generan CSS; la utilidad correcta es `duration-(--dur-fast|base|slow)`. `ease-standard` sí funciona (`index.css:30`).
 
 | Token (ya en `tokens.css`) | Utilidad Tailwind (ya en `index.css`) | Valor | Se usa para |
 |---|---|---|---|

@@ -9,35 +9,48 @@ const stylesheets = import.meta.glob('/src/**/*.css', { query: '?raw', import: '
 const indexCss = stylesheets['/src/index.css'];
 const appSource = sources['/src/App.jsx'];
 
-const EXCEPTIONS_CEILING = 48;
-
 const RULES = {
   noTransitionAll: { scope: 'js', pattern: /(?<![\w-])transition-all(?![\w-])/, exceptions: [
       '/src/features/announcements/components/EnvioYCaducidad.jsx',
       '/src/features/announcements/components/ParametrosDeSegmento.jsx',
       '/src/features/announcements/components/SeccionMensaje.jsx',
       '/src/features/notifications/components/NotificationBell.jsx',
-    ] },
+    ],
+    ceiling: 4 },
   noBareTransition: { scope: 'js', pattern: /(?<![\w-:])transition(?=[\s"'`])/, exceptions: [
       '/src/features/announcements/components/FilaAviso.jsx',
-    ] },
-  noLiteralDurationOrEase: { scope: 'js', pattern: /(?<![\w-])(duration|ease)-\[/, exceptions: [] },
+    ],
+    ceiling: 1 },
+  noLiteralDurationOrEase: { scope: 'js', pattern: /(?<![\w-])(duration|ease)-\[/, exceptions: [],
+    ceiling: 0 },
   noLiteralCubicBezier: { scope: 'all', pattern: /cubic-bezier\(/, exceptions: [
       '/src/index.css',
-    ] },
-  noOvershootCurve: { scope: 'all', pattern: /1\.56/, exceptions: [] },
+    ],
+    ceiling: 1 },
+  noOvershootCurve: { scope: 'all', pattern: /cubic-bezier\([^)]*1\.56/, exceptions: [],
+    ceiling: 0 },
   noNumericDurationClass: { scope: 'js', pattern: /(?<![\w-])duration-(75|100|150|200|300|500|700|1000)(?![\w-])/, exceptions: [
       '/src/features/notifications/components/NotificationBell.jsx',
-    ] },
-  noDeadDurationAlias: { scope: 'js', pattern: /(?<![\w-])duration-(fast|base|slow)(?![\w-])/, exceptions: [] },
-  noTailwindDefaultEase: { scope: 'js', pattern: /(?<![\w-])ease-(in|out|in-out|linear)(?![\w-])/, exceptions: [] },
+    ],
+    ceiling: 1 },
+  noDeadDurationAlias: { scope: 'js', pattern: /(?<![\w-])duration-(fast|base|slow)(?![\w-])/, exceptions: [],
+    ceiling: 0 },
+  noTailwindDefaultEase: { scope: 'js', pattern: /(?<![\w-])ease-(in|out|in-out|linear)(?![\w-])/, exceptions: [],
+    ceiling: 0 },
+  noArbitraryAnimation: {
+    scope: 'js',
+    pattern: /(?<![\w-])animate-\[|(?<![\w-])infinite(?![\w-])|animation:\s*['"`]?[\w-]+\s+[\d.]+m?s/,
+    exceptions: ['/src/features/workspace/pages/AlumnoInicio.jsx'],
+    ceiling: 1,
+  },
   noDecorativeLoopAnimation: { scope: 'js', pattern: /animate-(pulse|bounce|ping)/, exceptions: [
       '/src/features/billing/monthly-run/RunProgressCard.jsx',
       '/src/features/data-import/components/ImportProgressPanel.jsx',
-    ] },
+    ],
+    ceiling: 2 },
   noHoverTransformOrScale: {
     scope: 'js',
-    pattern: /whileHover|whileTap|(?<![\w-])(hover|active):-?(translate|scale)(?!-([xy]-)?0(?![\w.-]))/,
+    pattern: /whileHover|whileTap|(?<![\w-])((group|peer)-)?(hover|active):-?(translate|scale)(?!-([xy]-)?0(?![\w.-]))/,
     exceptions: [
       '/src/components/GlassCard.jsx',
       '/src/features/identity/pages/ForgotPassword.jsx',
@@ -45,6 +58,7 @@ const RULES = {
       '/src/features/identity/pages/Registrarse.jsx',
       '/src/features/notifications/components/NotificationBell.jsx',
     ],
+    ceiling: 5,
   },
   focusOutlineUsesFocusRingToken: {
     scope: 'js',
@@ -63,10 +77,11 @@ const RULES = {
       '/src/features/workspace/components/calendar/CalendarEventButton.jsx',
       '/src/features/workspace/components/calendar/CalendarGrid.jsx',
     ],
+    ceiling: 12,
   },
   noFocusRingUtilityOutsideUi: {
     scope: 'js',
-    pattern: /(?<![\w-])focus(-visible)?:ring-[1-9]/,
+    pattern: /(?<![\w-])((group|peer)-)?focus(-visible)?:(ring-([1-9]|\[)|ring-offset-)/,
     exceptions: [
       '/src/components/KpiFilterChip.jsx',
       '/src/components/charts/InfoTip.jsx',
@@ -91,6 +106,7 @@ const RULES = {
       '/src/features/workspace/components/CurriculumMap.jsx',
       '/src/features/workspace/pages/StaffSectionRoster.jsx',
     ],
+    ceiling: 22,
     skip: (path) => path.startsWith('/src/components/ui/'),
   },
 };
@@ -125,9 +141,8 @@ describe('motion and focus guards', () => {
     });
   });
 
-  it('exceptionListsCanOnlyShrink', () => {
-    const total = Object.values(RULES).reduce((sum, rule) => sum + rule.exceptions.length, 0);
-    expect(total).toBeLessThanOrEqual(EXCEPTIONS_CEILING);
+  it.each(Object.entries(RULES))('%s exceptionsNeverExceedTheirCeiling', (name, rule) => {
+    expect(rule.exceptions.length).toBeLessThanOrEqual(rule.ceiling);
   });
 
   it('theRulesFlagTheirTargetPatterns', () => {
@@ -151,10 +166,19 @@ describe('motion and focus guards', () => {
     expect(RULES.focusOutlineUsesFocusRingToken.pattern.test('focus-visible:outline-2 focus-visible:outline-(--focus-ring)')).toBe(false);
     expect(RULES.noFocusRingUtilityOutsideUi.pattern.test('focus-visible:ring-2')).toBe(true);
     expect(RULES.noFocusRingUtilityOutsideUi.pattern.test('focus-visible:ring-0')).toBe(false);
+    expect(RULES.noFocusRingUtilityOutsideUi.pattern.test('group-focus-visible:ring-[3px]')).toBe(true);
+    expect(RULES.noFocusRingUtilityOutsideUi.pattern.test('focus-visible:ring-offset-2')).toBe(true);
+    expect(RULES.noHoverTransformOrScale.pattern.test('group-hover:translate-x-1')).toBe(true);
+    expect(RULES.noArbitraryAnimation.pattern.test('animate-[pulse-ring_1.8s_ease-in-out_infinite]')).toBe(true);
+    expect(RULES.noArbitraryAnimation.pattern.test("animation: 'tab-in 0.28s ease'")).toBe(true);
+    expect(RULES.noArbitraryAnimation.pattern.test('animate-spin')).toBe(false);
+    expect(RULES.noOvershootCurve.pattern.test('cubic-bezier(0.34,1.56,0.64,1)')).toBe(true);
+    expect(RULES.noOvershootCurve.pattern.test('size-1.56')).toBe(false);
   });
 
   it('appKeepsMotionConfigReducedMotionUser', () => {
     expect(appSource).toMatch(/<MotionConfig reducedMotion="user">/);
+    expect(indexCss).toMatch(/prefers-reduced-motion:\s*reduce/);
   });
 
   it('everyDurationAndEaseInTokensCssComesFromTheScale', () => {
