@@ -31,17 +31,6 @@ describe('token scales', () => {
     expect(off.map((match) => match[0])).toEqual([]);
   });
 
-  it('tailwindDurationsPointToTheScaleTokens', () => {
-    const durations = [...themeBlock(indexCss).matchAll(/(--duration-[\w-]+)\s*:\s*([^;]+);/g)];
-    expect(durations.map((match) => match[1]).sort()).toEqual([
-      '--duration-base',
-      '--duration-fast',
-      '--duration-slow',
-    ]);
-    const off = durations.filter((match) => !/^var\(--dur-(fast|base|slow)\)$/.test(match[2].trim()));
-    expect(off.map((match) => match[0])).toEqual([]);
-  });
-
   it('fontSizeTokensRespectTheTwelvePixelFloor', () => {
     const sizes = [...tokensCss.matchAll(/(--(?:fs|table-head-size)[\w-]*)\s*:\s*([\d.]+)px\s*;/g)];
     expect(sizes.length).toBeGreaterThan(0);

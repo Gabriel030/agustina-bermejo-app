@@ -27,9 +27,6 @@
   --text-size-page-title: var(--fs-page-title);
   --text-size-greeting: var(--fs-greeting);
 
-  --duration-fast: var(--dur-fast);
-  --duration-base: var(--dur-base);
-  --duration-slow: var(--dur-slow);
   --ease-standard: var(--ease-out);
   --ease-exit: var(--ease-in);
 

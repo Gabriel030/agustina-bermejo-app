@@ -10,7 +10,7 @@ Método: `grep -rEn` sobre `frontend/src` sin tests, `test/` ni `mocks/`. Los n�
 
 | Punto | 28-nov (825a6f587) | Hoy (49477729b) | Consecuencia |
 |---|---|---|---|
-| Tokens de movimiento | 0 definiciones (`--dur-*`, `--ease-*`) | `--dur-fast` 120 ms, `--dur-base` 200 ms, `--dur-slow` 300 ms y `--ease-out` en `theme/tokens.css:42-45`; mapeados en `index.css:30-33` como `duration-fast/base/slow` y `ease-standard` | La escala existe pero **no tiene ningún consumidor**: 0 usos de `duration-fast`, `duration-base`, `duration-slow`, `ease-standard` ni `var(--dur-*)` fuera de la definición |
+| Tokens de movimiento | 0 definiciones (`--dur-*`, `--ease-*`) | `--dur-fast` 120 ms, `--dur-base` 200 ms, `--dur-slow` 300 ms y `--ease-out` en `theme/tokens.css:42-45`; mapeados en `index.css:30-33` como `--duration-*` y `ease-standard`; la clase `ease-standard` existe, pero `duration-fast/base/slow` NO generan CSS en Tailwind v4 (`--duration-*` no es un namespace de utilidades): se usa `duration-(--dur-fast)`, `duration-(--dur-base)` y `duration-(--dur-slow)` | La escala existe pero **no tiene ningún consumidor**: 0 usos de `duration-fast`, `duration-base`, `duration-slow`, `ease-standard` ni `var(--dur-*)` fuera de la definición |
 | `animation-delay` bajo reducción | Hipótesis abierta (M9): el bloque global no lo tocaba | `index.css:133-141` fija `animation-delay: 0s` y `transition-delay: 0s`; `reducedMotion.test.js` lo comprueba (`globalGuardZeroesDelaysSoStaggeredContentIsNotHeldAtOpacityZero`) | M9 queda **resuelto en CSS**; falta verificar en navegador (sección 3) |
 | Resto de M1 a M14 | Abiertos | Siguen abiertos: 117 líneas `transition` en 89 archivos, `whileHover` con desplazamiento en 5 sitios, rebote en `ThemeToggle`, `pop-in` y `pulse-ring` en `Stepper`, `Stagger` sin tope | Se mantienen las prioridades de la auditoría del 28-nov |
 
@@ -98,11 +98,13 @@ Principios: el movimiento informa un cambio de estado, no decora; ninguna animac
 
 ### 4.1 Tokens
 
+Nota: en Tailwind v4 `duration-fast/base/slow` no generan CSS; la utilidad correcta es `duration-(--dur-fast|base|slow)`. `ease-standard` sí funciona.
+
 | Token (ya en `tokens.css`) | Utilidad Tailwind (ya en `index.css`) | Valor | Se usa para |
 |---|---|---|---|
-| `--dur-fast` | `duration-fast` | 120 ms | Hover y foco (color, fondo, borde), chevrons, tooltips, menús desplegables, popovers, selects |
-| `--dur-base` | `duration-base` | 200 ms | Entrada de contenido (`enter`), pestañas, diálogos, hojas, menú móvil, indicador del filtro segmentado, transición de ruta |
-| `--dur-slow` | `duration-slow` | 300 ms | Indicador deslizante del menú lateral, barras de progreso, gráficos (hoy 500 y 700 ms), cambios de layout amplios |
+| `--dur-fast` | `duration-(--dur-fast)` | 120 ms | Hover y foco (color, fondo, borde), chevrons, tooltips, menús desplegables, popovers, selects |
+| `--dur-base` | `duration-(--dur-base)` | 200 ms | Entrada de contenido (`enter`), pestañas, diálogos, hojas, menú móvil, indicador del filtro segmentado, transición de ruta |
+| `--dur-slow` | `duration-(--dur-slow)` | 300 ms | Indicador deslizante del menú lateral, barras de progreso, gráficos (hoy 500 y 700 ms), cambios de layout amplios |
 | `--ease-out` | `ease-standard` | `cubic-bezier(0.22, 1, 0.36, 1)` | Todo lo que entra o se mueve (curva de desaceleración, sin sobreimpulso) |
 | Falta: `--ease-in` | `ease-exit` | `cubic-bezier(0.4, 0, 1, 1)` (propuesta) | Solo salidas (cierre de overlays), con `fast` |
 | Falta: `--stagger-step` y `--stagger-max` | n/a | 40 ms y 6 elementos | `Stagger` |
@@ -122,7 +124,7 @@ Ninguna duración supera 300 ms. Las duraciones de salida son iguales o más cor
 | `tab-in` 280 ms / `stagger-in` 400 ms / `AlumnoInicio.jsx:83` 300 ms | `enter` |
 | `duration-300` (9) en `Sidebar`, `MobileMenu`, `GlassCard`, `ThemeToggle` | `slow` solo el indicador del menú lateral; el resto `fast` (color) o `base` |
 | `duration-500` (`ProgressBar`, `Stepper`) y 700 ms (gráficos) | `slow` |
-| `transition` sin `duration-*` (150 ms por defecto) | `transition-colors duration-fast` |
+| `transition` sin `duration-*` (150 ms por defecto) | `transition-colors duration-(--dur-fast)` |
 | Rebote del `ThemeToggle`, `pop-in`, `pulse-ring`, `whileHover y/scale` | Se retiran |
 
 ### 4.3 Qué se anima y qué no
