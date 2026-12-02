@@ -1,5 +1,6 @@
 package com.red_escuela.backend.evaluation.specialist;
 
+import com.red_escuela.backend.enrollment.entity.EnrollmentStatus;
 import com.red_escuela.backend.evaluation.domain.ClosureSectionKind;
 import com.red_escuela.backend.evaluation.domain.ClosureStatusFact;
 import com.red_escuela.backend.evaluation.domain.CommissionClosureListFilter;
@@ -7,7 +8,6 @@ import com.red_escuela.backend.evaluation.dto.CommissionClosureCountsResponse;
 import com.red_escuela.backend.evaluation.dto.CommissionClosureListItemResponse;
 import com.red_escuela.backend.evaluation.dto.CommissionClosurePageResponse;
 import com.red_escuela.backend.evaluation.entity.ClosureStatus;
-import com.red_escuela.backend.enrollment.entity.EnrollmentStatus;
 import com.red_escuela.backend.evaluation.repository.CommissionClosureListRepository;
 import com.red_escuela.backend.evaluation.repository.CommissionClosureListRow;
 import com.red_escuela.backend.evaluation.repository.CommissionClosureStatusCount;

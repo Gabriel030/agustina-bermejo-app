@@ -11,7 +11,7 @@ import java.util.List;
 public final class PrerequisiteRequirementPolicy {
 
     public List<EnrollmentStatus> relevantStatuses() {
-        return List.of(EnrollmentStatus.REGULAR, EnrollmentStatus.APPROVAL_PENDING, EnrollmentStatus.APPROVED);
+        return EnrollmentStatus.coursePassed();
     }
 
     public PrerequisiteStanding standingOf(Collection<EnrollmentStatus> studentStatuses) {
