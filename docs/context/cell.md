@@ -225,6 +225,19 @@ Las sesiones cloud de Claude Code bloquean GraphQL (HTTP 403 "GitHub GraphQL is 
 | Pasar a ready / volver a borrador | `POST $R/pulls/N/ccr/ready_for_review` y `POST $R/pulls/N/ccr/convert_to_draft` | SIN VALIDAR |
 | Crear issue | `gh api $R/issues -f title=... -F body=@archivo.md -f 'labels[]=cell'` | SIN VALIDAR |
 
+## Automatización del coordinador
+
+El proceso del coordinador no depende de la memoria de la sesión: vive en estas piezas versionadas (2-dic-2026).
+
+| Pieza | Qué hace |
+|---|---|
+| `docs/cell/decisions.md` | Registro de decisiones: «Pendientes» (pregunta cerrada, opciones, recomendación) y «Resueltas» (id, fecha, decisión, quién, fuente). Se consulta antes de preguntarle algo a Gabriel |
+| Skill `cell-decisions` | Toda decisión a Gabriel va como cuestionario cerrado con `AskUserQuestion` (máx. 4 preguntas, recomendada primera); busca antes en el registro y registra la respuesta |
+| Skill `cell-on-pr-event` | Qué hacer ante un evento de GitHub o un merge: clasificar, conciliar el tablero, cerrar Issues por REST, comentar la épica, etiquetar `epic:*`, avisar migraciones en #1393, cadencia de release, registrar decisiones; CI rojo, review, conflicto y CI que no arranca |
+| Skill `cell-resume` | Cómo retomar tras una compactación, un relevo o una sesión nueva |
+| `scripts/cell-session-start.sh` | Imprime decisiones pendientes, PRs abiertos con su CI, PRs mergeados hoy sin épica y un recordatorio de 5 líneas; sin `gh` o sin red imprime solo lo local y sale 0 |
+| Hook `SessionStart` (`startup`, `resume`, `compact`) en `.claude/settings.json` | Corre el script anterior al arrancar, retomar o compactar |
+
 ## Qué leer
 
 - Reglas de código y proceso: `CLAUDE.md`, `docs/context/workflow.md`, `docs/context/testing.md`.
