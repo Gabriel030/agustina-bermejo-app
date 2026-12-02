@@ -21391,6 +21391,29 @@
             "format" : "int64",
             "type" : "integer"
           }
+        }, {
+          "in" : "query",
+          "name" : "search",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        }, {
+          "in" : "query",
+          "name" : "size",
+          "required" : false,
+          "schema" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
         } ],
         "responses" : {
           "200" : {
@@ -21404,7 +21427,17 @@
                 }
               }
             },
-            "description" : "OK"
+            "description" : "Destinatarios ordenados por nombre; sin page ni size devuelve todos los destinatarios; el total sin paginar viaja en el header X-Total-Count",
+            "headers" : {
+              "X-Total-Count" : {
+                "description" : "Cantidad total de destinatarios que cumplen la busqueda, sin paginar",
+                "schema" : {
+                  "format" : "int64",
+                  "type" : "integer"
+                },
+                "style" : "simple"
+              }
+            }
           },
           "400" : {
             "content" : {
