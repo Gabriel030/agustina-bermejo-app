@@ -101,6 +101,26 @@ class CourseExamBoardRegistrationAndTribunalTest extends AbstractIntegrationTest
         return instructor;
     }
 
+    private CourseSubjectSection persistExtraSection(World w) {
+        CourseSubjectSection section = new CourseSubjectSection();
+        section.setName("Otra comision de mesas");
+        section.setCourseSubject(w.courseSubject());
+        section.setTerm(w.term());
+        section.setStatus(StatusType.ACTIVE);
+        entityManager.persist(section);
+        return section;
+    }
+
+    private void assignToSection(CourseSubjectSection section, Instructor instructor, LocalDateTime endAt) {
+        CourseSubjectSectionInstructor assignment = new CourseSubjectSectionInstructor();
+        assignment.setSection(section);
+        assignment.setInstructor(instructor);
+        assignment.setRole(InstructorRole.ASSISTANT);
+        assignment.setEndAt(endAt);
+        entityManager.persist(assignment);
+        entityManager.flush();
+    }
+
     private record World(Term term, Course course, CourseSubject courseSubject, CourseSubjectSection section) {
     }
 
@@ -394,6 +414,56 @@ class CourseExamBoardRegistrationAndTribunalTest extends AbstractIntegrationTest
 
         assertThatThrownBy(() -> examBoardService.assignTribunal(board.getId(), instructor.getId()))
                 .isInstanceOf(ExamBoardTribunalInstructorInactiveException.class);
+    }
+
+    @Test
+    void creatingACourseSubjectBoardWithTribunalStoresOnlyQualifiedInstructors() {
+        World w = world(null);
+        Instructor teacher = persistTeachingInstructor(w);
+        Instructor outsider = persistInstructor();
+        entityManager.flush();
+        LocalDateTime examDate = LocalDateTime.now().with(java.time.temporal.TemporalAdjusters.next(java.time.DayOfWeek.WEDNESDAY)).plusWeeks(2);
+        CreateExamBoardRequest valid = new CreateExamBoardRequest(null, w.courseSubject().getId(), w.term().getId(),
+                examDate, null, null, null, List.of(teacher.getId()));
+        CreateExamBoardRequest invalid = new CreateExamBoardRequest(null, w.courseSubject().getId(), w.term().getId(),
+                examDate, null, null, null, List.of(teacher.getId(), outsider.getId()));
+
+        ExamBoard created = examBoardService.createWithTribunal(valid);
+        entityManager.flush();
+
+        assertThatCode(() -> examBoardService.requireTribunalMember(created.getId(), teacher.getId()))
+                .doesNotThrowAnyException();
+        assertThatThrownBy(() -> examBoardService.createWithTribunal(invalid))
+                .isInstanceOf(ExamBoardTribunalInstructorNotQualifiedException.class);
+    }
+
+    @Test
+    void anInstructorOfAnySectionOfTheSubjectIsAccepted() {
+        World w = world(null);
+        CourseSubjectSection another = persistExtraSection(w);
+        ExamBoard board = scheduledBoard(w);
+        Instructor ofAnotherSection = persistInstructor();
+        assignToSection(another, ofAnotherSection, null);
+
+        examBoardService.assignTribunal(board.getId(), ofAnotherSection.getId());
+        entityManager.flush();
+
+        assertThatCode(() -> examBoardService.requireTribunalMember(board.getId(), ofAnotherSection.getId()))
+                .doesNotThrowAnyException();
+    }
+
+    @Test
+    void anInstructorWithOnlyPastAssignmentHistoryIsAccepted() {
+        World w = world(null);
+        ExamBoard board = scheduledBoard(w);
+        Instructor formerTeacher = persistInstructor();
+        assignToSection(w.section(), formerTeacher, LocalDateTime.now().minusYears(1));
+
+        examBoardService.assignTribunal(board.getId(), formerTeacher.getId());
+        entityManager.flush();
+
+        assertThatCode(() -> examBoardService.requireTribunalMember(board.getId(), formerTeacher.getId()))
+                .doesNotThrowAnyException();
     }
 
     @Test
