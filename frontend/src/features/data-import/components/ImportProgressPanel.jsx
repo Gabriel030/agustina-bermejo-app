@@ -9,7 +9,7 @@ export function ImportProgressPanel({ batch }) {
   return (
     <GlassCard className="flex flex-col gap-4 p-5" aria-live="polite">
       <div className="flex items-center gap-2">
-        <Hourglass className="size-5 shrink-0 text-brand motion-safe:animate-pulse" aria-hidden="true" />
+        <Hourglass className="size-5 shrink-0 text-brand" aria-hidden="true" />
         <span className="font-heading text-3xl font-bold text-ink tabular-nums" data-testid="import-progress-done">
           {done.toLocaleString('es-AR')}
         </span>
