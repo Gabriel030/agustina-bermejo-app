@@ -52,3 +52,12 @@ describe('ChoiceChip', () => {
     expect(screen.getByRole('button', { name: 'Curso' })).toHaveClass('font-medium');
   });
 });
+
+describe('ChoiceChip motion', () => {
+  it('animates only colors with the fast token', () => {
+    render(<ChoiceChip selected={false} onClick={() => {}}>Todos</ChoiceChip>);
+    const chip = screen.getByRole('button', { name: 'Todos' });
+    expect(chip).toHaveClass('transition-colors', 'duration-(--dur-fast)');
+    expect(chip.className).not.toMatch(/transition-all/);
+  });
+});

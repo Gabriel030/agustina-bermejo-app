@@ -90,3 +90,12 @@ describe('Table', () => {
     expect(header.closest('thead')).toHaveClass('bg-(--table-head-bg)');
   });
 });
+
+describe('Table row motion', () => {
+  it('animates only colors with the fast token', () => {
+    renderTable()
+    const row = screen.getByText('Pagado').closest('tr')
+    expect(row).toHaveClass('transition-colors', 'duration-(--dur-fast)')
+    expect(row.className).not.toMatch(/transition-all/)
+  })
+})

@@ -14,6 +14,13 @@ function renderLine() {
 }
 
 describe('Tabs', () => {
+  it('default trigger animates only colors with the fast token', () => {
+    render(<Tabs defaultValue="a"><TabsList><TabsTrigger value="a">Uno</TabsTrigger></TabsList></Tabs>);
+    const trigger = screen.getByRole('tab', { name: 'Uno' });
+    expect(trigger).toHaveClass('transition-colors', 'duration-(--dur-fast)');
+    expect(trigger.className).not.toMatch(/transition-all/);
+  });
+
   it('line list is a bordered strip with no filled background', () => {
     renderLine();
     expect(screen.getByRole('tablist')).toHaveClass('border-b', 'border-border', 'bg-transparent', 'rounded-none');
