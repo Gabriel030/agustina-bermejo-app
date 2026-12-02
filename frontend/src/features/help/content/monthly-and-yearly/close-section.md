@@ -2,9 +2,9 @@
 title: Cerrar una comisión
 section: monthly-and-yearly
 roles: [docente, preceptor, administrativo, subdirector, director]
-status: borrador
+status: publicado
 screens: ["mis-comisiones/:sectionId/cierre", "cierre-de-comision/:sectionId", "cierres-de-comision"]
-last_review: 2026-11-28
+last_review: 2026-12-02
 ---
 
 ## Para qué sirve

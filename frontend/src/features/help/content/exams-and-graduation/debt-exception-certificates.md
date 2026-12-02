@@ -2,9 +2,9 @@
 title: Emitir una constancia por excepción de deuda
 section: exams-and-graduation
 roles: [administrativo, director]
-status: borrador
+status: publicado
 screens: ["constancias-por-excepcion", "constancias/excepciones/:id", "aprobaciones/excepciones-por-reclamo", "aprobaciones/excepciones-por-reclamo/:id"]
-last_review: 2026-11-28
+last_review: 2026-12-02
 ---
 
 ## Para qué sirve

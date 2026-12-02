@@ -2,9 +2,9 @@
 title: Inscribirse a una mesa de examen
 section: exams-and-graduation
 roles: [alumno]
-status: borrador
+status: publicado
 screens: []
-last_review: 2026-11-28
+last_review: 2026-12-02
 ---
 
 ## Para qué sirve

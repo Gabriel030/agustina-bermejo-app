@@ -2,9 +2,9 @@
 title: Crear una materia y un curso
 section: set-up-school-year
 roles: [administrativo, subdirector, director]
-status: borrador
+status: publicado
 screens: ["gestion-academica", "gestion-academica/nueva", "gestion-academica/:id", "gestion-academica/cursos/nueva", "gestion-academica/cursos/:id", "gestion-academica/cursos/:id/editar"]
-last_review: 2026-11-28
+last_review: 2026-12-02
 ---
 
 ## Para qué sirve
