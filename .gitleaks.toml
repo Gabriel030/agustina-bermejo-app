@@ -5,7 +5,10 @@ useDefault = true
 
 [allowlist]
 description = "Contrasena de las cuentas demo y fixtures de test con valores ficticios; los secretos reales no viven ahi"
-regexes = ['''Test1234''']
+regexes = [
+  '''Test1234''',
+  '''cambiar-por-una-clave-aleatoria-de-48-caracteres-o-mas''',
+]
 paths = [
   '''(^|/)backend/src/test/''',
   '''(^|/)frontend/src/.*\.test\.jsx?$''',
