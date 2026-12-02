@@ -7,8 +7,12 @@ import org.junit.jupiter.api.Test;
 class RecipientPageQueryTest {
 
     @Test
-    void missingParametersFallBackToTheFirstPageOfTheDefaultSize() {
+    void missingParametersFallBackToTheFirstPageOfTheDefaultSizeWithoutPaging() {
         RecipientPageQuery query = RecipientPageQuery.of(null, null, null);
+
+        assertThat(query.toPageable().isUnpaged()).isTrue();
+        assertThat(RecipientPageQuery.of(null, 0, null).toPageable().isUnpaged()).isFalse();
+        assertThat(RecipientPageQuery.of(null, null, 5).toPageable().isUnpaged()).isFalse();
 
         assertThat(query.page()).isZero();
         assertThat(query.size()).isEqualTo(RecipientPageQuery.DEFAULT_SIZE);

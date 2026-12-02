@@ -21186,7 +21186,7 @@
                 }
               }
             },
-            "description" : "Destinatarios ordenados por nombre; sin page ni size devuelve la primera pagina de 200; el total sin paginar viaja en el header X-Total-Count",
+            "description" : "Destinatarios ordenados por nombre; sin page ni size devuelve todos los destinatarios; el total sin paginar viaja en el header X-Total-Count",
             "headers" : {
               "X-Total-Count" : {
                 "description" : "Cantidad total de destinatarios que cumplen la busqueda, sin paginar",

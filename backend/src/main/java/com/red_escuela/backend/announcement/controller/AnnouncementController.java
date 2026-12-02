@@ -167,7 +167,7 @@ public class AnnouncementController {
     }
 
     @GetMapping("/announcements/{id}/recipients")
-    @ApiResponse(responseCode = "200", description = "Destinatarios ordenados por nombre; sin page ni size devuelve la primera pagina de 200; el total sin paginar viaja en el header X-Total-Count",
+    @ApiResponse(responseCode = "200", description = "Destinatarios ordenados por nombre; sin page ni size devuelve todos los destinatarios; el total sin paginar viaja en el header X-Total-Count",
             headers = @Header(name = "X-Total-Count", description = "Cantidad total de destinatarios que cumplen la busqueda, sin paginar", schema = @Schema(type = "integer", format = "int64")))
     @RequiresPermission(code = "announcement.view_recipients", legacyRoles = "ROLE_DOCENTE,ROLE_PRECEPTOR,ROLE_DIRECTOR")
     public ResponseEntity<List<AnnouncementRecipientResponse>> recipients(@PathVariable Long id,

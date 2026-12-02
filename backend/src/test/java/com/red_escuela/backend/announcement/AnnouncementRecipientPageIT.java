@@ -140,7 +140,7 @@ class AnnouncementRecipientPageIT extends AbstractIntegrationTest {
     }
 
     @Test
-    void missingPageAndSizeReturnTheWholeSortedListWhenItFitsInTheDefaultPage() {
+    void missingPageAndSizeReturnTheWholeSortedList() {
         RecipientSummaryPage page = listPage(announcementId, RecipientPageQuery.of(null, null, null));
 
         assertThat(surnamesOf(page)).containsExactly("Alvarez", "Benitez", "Cabrera", "Dominguez", "Echeverria");
@@ -174,5 +174,42 @@ class AnnouncementRecipientPageIT extends AbstractIntegrationTest {
 
         assertThat(surnamesOf(page)).containsExactly("Aaron");
         assertThat(page.totalElements()).isEqualTo(1);
+    }
+
+    @Test
+    void missingPageAndSizeReturnEveryRecipientBeyondTheDefaultPageSizeSameAsPagingThroughAll() {
+        int total = RecipientPageQuery.DEFAULT_SIZE + 57;
+        Long bigAnnouncementId = seedRecipients(total);
+
+        RecipientSummaryPage all = listPage(bigAnnouncementId, RecipientPageQuery.of(null, null, null));
+
+        List<RecipientSummary> pagedThroughAll = new java.util.ArrayList<>();
+        for (int page = 0; pagedThroughAll.size() < total; page++) {
+            pagedThroughAll.addAll(listPage(bigAnnouncementId, RecipientPageQuery.of(null, page, 50)).items());
+        }
+        assertThat(all.totalElements()).isEqualTo(total);
+        assertThat(all.items()).hasSize(total);
+        assertThat(all.items()).extracting(RecipientSummary::studentId)
+                .containsExactlyElementsOf(pagedThroughAll.stream().map(RecipientSummary::studentId).toList());
+        assertThat(all.items()).extracting(RecipientSummary::studentId).doesNotHaveDuplicates();
+    }
+
+    private Long seedRecipients(int total) {
+        return transactionTemplate.execute(status -> {
+            CycleTestFixtures fixtures = new CycleTestFixtures(entityManager);
+            var term = fixtures.term(2100 + (int) (System.nanoTime() % 800));
+            var cycle = fixtures.programCycle(fixtures.program(), term, AcademicOfferingCycleStatus.APPROVED);
+            SubjectSection section = fixtures.section(fixtures.subject(), term, StatusType.ACTIVE, cycle);
+            Institution institution = new Institution();
+            institution.setName("Instituto grande");
+            entityManager.persist(institution);
+            Announcement big = announcement(fixtures, section);
+            for (int index = 0; index < total; index++) {
+                Student student = student(fixtures, institution, "Apellido" + String.format("%04d", index), "BIG-" + index);
+                entityManager.persist(AnnouncementRecipient.builder().announcement(big).student(student).build());
+            }
+            entityManager.flush();
+            return big.getId();
+        });
     }
 }
