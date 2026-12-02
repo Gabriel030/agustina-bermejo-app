@@ -754,6 +754,8 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `DUPLICATE_PERMISSION_MODE_CHANGE` | no | `DuplicatePermissionModeChangeException` | identity |
 | `EQUIVALENCE_DOCUMENT_INVALID` | no | `EquivalenceDocumentInvalidException` | enrollment |
 | `EQUIVALENCE_REASON_INVALID` | no | `EquivalenceReasonInvalidException` | enrollment |
+| `EXAM_BOARD_TRIBUNAL_INSTRUCTOR_INACTIVE` | no | `ExamBoardTribunalInstructorInactiveException` | evaluation |
+| `EXAM_BOARD_TRIBUNAL_INSTRUCTOR_NOT_QUALIFIED` | no | `ExamBoardTribunalInstructorNotQualifiedException` | evaluation |
 | `EXAM_CERTIFICATE_BOARD_NOT_HELD` | no | `ExamCertificateBoardNotHeldException` | graduation |
 | `EXAM_CERTIFICATE_REGISTRATION_NOT_ELIGIBLE` | no | `ExamCertificateRegistrationNotEligibleException` | graduation |
 | `FIXED_TO_DIRECTOR_PERMISSION_NOT_EDITABLE` | no | `FixedToDirectorPermissionNotEditableException` | identity |

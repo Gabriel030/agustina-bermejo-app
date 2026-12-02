@@ -24,6 +24,8 @@ public interface InstructorRepository extends JpaRepository<Instructor, Long> {
 
     Optional<Instructor> findByPerson_DniAndPerson_Status(String dni, StatusType status);
 
+    boolean existsByIdAndPersonStatus(Long id, StatusType status);
+
     Optional<Instructor> findByPerson_File(String file);
 
     @Modifying
