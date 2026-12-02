@@ -589,7 +589,7 @@ PUT,/institute-settings/notifications/whatsapp,DENY,DENY,DENY,DENY,DENY,DENY,ALL
 GET,/institute-settings/audit,DENY,DENY,DENY,DENY,DENY,DENY,ALLOW,DENY,,
 GET,/me/payment-methods,DENY,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,
 GET,/program-sections/{id}/closure-sheet,DENY,DENY,OWNER,ALLOW,ALLOW,ALLOW,ALLOW,DENY,section-instructor,
-GET,/course-sections/{id}/closure-sheet,DENY,DENY,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,
+GET,/course-sections/{id}/closure-sheet,DENY,DENY,OWNER,ALLOW,ALLOW,ALLOW,ALLOW,DENY,course-section-instructor,
 GET,/commission-closures,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
 GET,/commission-closures/pending-term-closures,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
 POST,/program-sections/{id}/closure/confirm,DENY,DENY,OWNER,DENY,DENY,DENY,DENY,DENY,section-instructor,
