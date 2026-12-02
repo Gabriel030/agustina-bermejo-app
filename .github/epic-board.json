@@ -2,7 +2,7 @@
   "board_label": "cell:epic-board",
   "board_title": "Tablero de épicas",
   "baseline_date": "2026-11-14",
-  "since": "2026-11-24T21:00:00Z",
+  "since": "2026-12-02T00:00:00Z",
   "ignored_head_prefixes": [
     "backport/",
     "release/",
@@ -63,8 +63,9 @@
       "name": "E7",
       "total": 4,
       "done_at_baseline": 3,
-      "done_at_seed": 3,
-      "next_step": ""
+      "done_at_seed": 5,
+      "next_step": "",
+      "total_estimated": true
     },
     {
       "id": "E9",
@@ -135,7 +136,7 @@
       "name": "E18",
       "total": 172,
       "done_at_baseline": 139,
-      "done_at_seed": 144,
+      "done_at_seed": 157,
       "next_step": ""
     },
     {
@@ -159,9 +160,9 @@
       "name": "E21",
       "total": 14,
       "done_at_baseline": 3,
-      "done_at_seed": 14,
+      "done_at_seed": 15,
       "total_estimated": true,
-      "next_step": "Completa: PDF del certificado aprobado por Gabriel el 28-nov (D5). Cerrar #1609",
+      "next_step": "Completa: PDF del certificado aprobado por Gabriel el 28-nov (D5). Issue #1609 cerrado",
       "issues": [
         1609
       ]
@@ -171,7 +172,7 @@
       "name": "E22",
       "total": 15,
       "done_at_baseline": 7,
-      "done_at_seed": 10,
+      "done_at_seed": 15,
       "next_step": ""
     },
     {
@@ -179,9 +180,9 @@
       "name": "E23",
       "total": 11,
       "done_at_baseline": 5,
-      "done_at_seed": 6,
+      "done_at_seed": 11,
       "total_estimated": true,
-      "next_step": "PDF de R1 y N1 aprobados por Gabriel el 28-nov; cierra con #1742 (requests de Bruno, Fixes #1523)",
+      "next_step": "PDF de R1 y N1 aprobados por Gabriel el 28-nov; #1742 (requests de Bruno, Fixes #1523) ya está en develop: falta cerrar el Issue #1523 a mano porque develop no es la rama por defecto",
       "issues": [
         1523
       ]
@@ -191,7 +192,7 @@
       "name": "E24",
       "total": 11,
       "done_at_baseline": 5,
-      "done_at_seed": 9,
+      "done_at_seed": 14,
       "total_estimated": true,
       "next_step": ""
     },
@@ -200,7 +201,7 @@
       "name": "E25",
       "total": 19,
       "done_at_baseline": 4,
-      "done_at_seed": 14,
+      "done_at_seed": 19,
       "total_estimated": true,
       "next_step": "Total 19 (los de la nota). Hecho ~76 % = 13 hechos + 3 parciales a medias sobre 19, redondeado a 14; faltan B4 y la corrida real de A5"
     },
@@ -209,8 +210,9 @@
       "name": "E26",
       "total": 13,
       "done_at_baseline": 6,
-      "done_at_seed": 13,
-      "next_step": "Cerrada (decisión del 28-nov): fases 26.A a 26.E y #1317 mergeados, 13 = paquetes contables de la nota; lo visual continúa en E36. Cerrar #1317 y #1124"
+      "done_at_seed": 14,
+      "next_step": "Cerrada (decisión del 28-nov): fases 26.A a 26.E y #1317 mergeados, 13 = paquetes contables de la nota; lo visual continúa en E36. Cerrar #1317 y #1124",
+      "total_estimated": true
     },
     {
       "id": "E27",
@@ -225,15 +227,16 @@
       "name": "E28",
       "total": 11,
       "done_at_baseline": 8,
-      "done_at_seed": 10,
-      "next_step": ""
+      "done_at_seed": 18,
+      "next_step": "",
+      "total_estimated": true
     },
     {
       "id": "E29",
       "name": "E29",
       "total": 71,
       "done_at_baseline": 30,
-      "done_at_seed": 44,
+      "done_at_seed": 56,
       "next_step": ""
     },
     {
@@ -249,7 +252,7 @@
       "name": "E31",
       "total": 3,
       "done_at_baseline": 0,
-      "done_at_seed": 1,
+      "done_at_seed": 3,
       "next_step": ""
     },
     {
@@ -257,7 +260,7 @@
       "name": "E32",
       "total": null,
       "done_at_baseline": 0,
-      "done_at_seed": 0,
+      "done_at_seed": 2,
       "next_step": ""
     },
     {
@@ -265,22 +268,24 @@
       "name": "E33",
       "total": 6,
       "done_at_baseline": 0,
-      "done_at_seed": 5,
-      "next_step": ""
+      "done_at_seed": 7,
+      "next_step": "",
+      "total_estimated": true
     },
     {
       "id": "E34-A",
       "name": "E34-A integridad académica #1638",
       "total": 17,
       "done_at_baseline": null,
-      "done_at_seed": 13,
-      "next_step": "Rebanadas 1 a 4 mergeadas (#1652, #1743, #1755, #1761); falta la 5 (vencimiento). done_at_seed 13 suma #1652, que no lleva etiqueta epic:E34-A; #1743, #1755 y #1761 las cuenta el tablero",
+      "done_at_seed": 18,
+      "next_step": "Rebanadas 1 a 4 mergeadas (#1652, #1743, #1755, #1761); falta la 5 (vencimiento). El seed del 2-dic suma los PRs con etiqueta epic:E34-A mergeados hasta el 1-dic",
       "refs": [
         "e34-a"
       ],
       "issues": [
         1638
-      ]
+      ],
+      "total_estimated": true
     },
     {
       "id": "E34-B",
@@ -288,7 +293,7 @@
       "total": 10,
       "done_at_baseline": null,
       "done_at_seed": 10,
-      "next_step": "Cerrar el Issue #1643 (P0 a P8 y aviso D7 en develop)",
+      "next_step": "Issue #1643 cerrado (P0 a P8 y aviso D7 en develop)",
       "refs": [
         "e34-b"
       ],
@@ -316,8 +321,8 @@
       "name": "E19-A cohortes sin facturación #1606",
       "total": 5,
       "done_at_baseline": null,
-      "done_at_seed": 4,
-      "next_step": "Cerrar el Issue #1606 (S5 mergeada en #1732)",
+      "done_at_seed": 5,
+      "next_step": "Issue #1606 cerrado (S5 mergeada en #1732)",
       "refs": [
         "e19-a"
       ],
@@ -330,9 +335,9 @@
       "name": "E28-F cierre de la épica 28 #1607",
       "total": 9,
       "done_at_baseline": null,
-      "done_at_seed": 8,
+      "done_at_seed": 9,
       "total_estimated": true,
-      "next_step": "S0 verificada (P28-24 ya estaba hecho; S7 descartada por Gabriel el 28-nov). Falta S6, botón del acta (#1744); después cerrar el Issue #1607",
+      "next_step": "S0 verificada (P28-24 ya estaba hecho; S7 descartada por Gabriel el 28-nov). S6, botón del acta, mergeada en #1744. Issue #1607 cerrado",
       "refs": [
         "e28-f"
       ],
@@ -346,7 +351,7 @@
       "total": 2,
       "done_at_baseline": null,
       "done_at_seed": 2,
-      "next_step": "Cerrar el Issue #1696 (S6-1 y S6-2 en develop)",
+      "next_step": "Issue #1696 cerrado (S6-1 y S6-2 en develop)",
       "refs": [
         "e18-s6"
       ],
@@ -360,7 +365,7 @@
       "total": 2,
       "done_at_baseline": null,
       "done_at_seed": 2,
-      "next_step": "Cerrar el Issue #1697 (S3 solo si hubiera hallazgo)",
+      "next_step": "Issue #1697 cerrado (S3 solo si hubiera hallazgo)",
       "refs": [
         "e24-4b"
       ],
@@ -373,7 +378,7 @@
       "name": "E35 Manual de usuario dentro de la app #1721",
       "total": 11,
       "done_at_baseline": null,
-      "done_at_seed": 1,
+      "done_at_seed": 8,
       "total_estimated": true,
       "next_step": "Página /ayuda #1737 y contenido E, F, G y J en PR; faltan H e I (después de #1638), D (test de cobertura) y K (capturas)",
       "refs": [
@@ -390,7 +395,7 @@
       "name": "E36 Re-styling de toda la app #1724",
       "total": 10,
       "done_at_baseline": null,
-      "done_at_seed": 0,
+      "done_at_seed": 3,
       "total_estimated": true,
       "next_step": "E36-0 hecho (#1763); siguen B1 tokens y D1",
       "refs": [
@@ -406,7 +411,7 @@
       "name": "Roles y permisos #1108",
       "total": 56,
       "done_at_baseline": null,
-      "done_at_seed": 31,
+      "done_at_seed": 34,
       "next_step": "Migración completa a la grilla: bloqueantes #1216 #1228 #1246 #1254 en curso; después paridad, ENFORCE por defecto y borrado de legacyRoles (spec P1108 - Cierre, 28-nov)",
       "refs": [
         "p1108"
@@ -416,5 +421,5 @@
       ]
     }
   ],
-  "seed_date": "2026-11-24"
+  "seed_date": "2026-12-02"
 }
