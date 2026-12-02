@@ -278,9 +278,8 @@ agregan desde ahí, nunca al revés):
   contenido sin romper el layout general. El valor de `min-w` se ajusta al ancho
   mínimo razonable de la tabla en cada pantalla (típico: 480-720px).
 
-Mockup de referencia del patrón "card centrada": ver `Login (mobile)` en
-[[Diseño UI - Vidrio Líquido]] (Obsidian) antes de implementar cualquier
-pantalla de ese tipo.
+Para el patrón "card centrada" seguí `docs/context/design-system.md` y los
+tokens de `frontend/src/theme/tokens.css` (Vidrio Líquido está retirado).
 
 ## Tabs / navegación secundaria por pestañas
 

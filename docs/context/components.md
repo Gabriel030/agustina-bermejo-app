@@ -48,7 +48,7 @@ Leyenda: **[ui]** = `components/ui/` (shadcn, agregar con `npx shadcn add`) · *
 | `HelpTaskArticle` [dominio help] | Artículo de una tarea de ayuda: título, píldoras de sección, roles y borrador, y el cuerpo renderizado por `HelpMarkdown` | `task`, `headingRef` |
 | `HelpToc` [dominio help] | Índice «En esta tarea» (desplegable en móvil, lateral fijo en escritorio) | `headings`, `onSelect` |
 | `EstadoSolicitudBadge` [shared] | `StatusPill` ya mapeado para estados de solicitud | `status` |
-| `Badge` [ui] | Sin uso hoy; preferir `StatusPill` | variantes `default` `secondary` `destructive` `outline` `ghost` `link` y los 5 tonos `neutral` `accent` `success` `warning` `danger` (tokens `--tone-*`; ícono automático solo en warning y danger); prop opcional `icon` |
+| `Badge` [ui] | Sin uso hoy; preferir `StatusPill` | variantes `default` `secondary` `destructive` `outline` `ghost` `link` y los 5 tonos `neutral` `accent` `success` `warning` `danger` (tokens `--tone-*`; ícono automático solo en warning y danger); prop opcional `icon` (con `asChild` el `icon` se ignora: el hijo aporta su propio contenido) |
 | `DataTable` [shared: `components/table/`] | Tabla con `@tanstack/react-table` v8: orden por encabezado, filtro estilo Excel, filas expandibles, estados cargando/vacío/error y cards bajo 768px. Las columnas son definiciones de TanStack; `meta`: `filterable`, `filterTitle`, `filterLabel(valor)`, `align: 'right'`, `hideInCard`, `cardTitle` (encabezado de la tarjeta, sin etiqueta), `cardBlock` (etiqueta arriba y valor a la izquierda) | `columns`, `data`, `getRowId`, `isLoading`, `isError`, `onRetry`, `errorMessage`, `emptyState`, `renderExpanded(row)`, `expandLabel`, `onRowClick(item)` (clic en la fila fuera de enlaces/botones; el acceso por teclado va con un enlace en la celda), `initialSorting`, `minWidth`, `mobileLayout` (`'cards'` por defecto; `'scroll'` mantiene la tabla con scroll horizontal bajo 768px ; en cards hay barra "Ordenar por" y filtros, y las columnas con header vacío van al pie de la tarjeta) |
 | `ColumnFilter` [shared: `components/table/`] | Filtro multi-selección (Popover + `Checkbox`) con los valores presentes en los datos; lo usa `DataTable` cuando la columna tiene `meta.filterable` | `label`, `options` (`{ value, label, count }`), `selected`, `onChange` |
 | `RefundsSection` [domain: billing] | Reembolsos de un alumno (pedidos agrupados, partes expandibles, "Marcar como hecho" / "No se pudo"); vive en el Financiero de la ficha del alumno | `studentId` |
@@ -110,7 +110,7 @@ Leyenda: **[ui]** = `components/ui/` (shadcn, agregar con `npx shadcn add`) · *
 |---|---|
 | `Stagger` [shared] | Entrada escalonada de hijos de listas/grillas de cards (`delayStep`) |
 | `useSlidingIndicator` (hook) | Fondo deslizante sobre el ítem activo (Sidebar, MobileMenu, Tabs) — reusar, no reimplementar |
-| Clases de `index.css` | `skeleton-shimmer`, `scroll-fade-y`, keyframes `stagger-in` `tab-in` `badge-pulse` |
+| Clases de `index.css` | `skeleton-shimmer`, `scroll-fade-y`, keyframes `stagger-in` `tab-in` |
 | Clases de `index.css` (no-motion) | `card-avisos`, `tabla-avisos`, `nota-fila` — composición opaca de la columna fija de la tabla de avisos (`features/avisos`). No se puede expresar con utilidades: apila `--surface` sobre `--bg1` y mete el tinte de fila como una capa aparte vía `--capa-fila`, porque el shorthand `background` destruiría esa composición |
 
 ## 7. Componentes de dominio (no reusar fuera de su dominio)

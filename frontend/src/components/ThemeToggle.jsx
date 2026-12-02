@@ -14,12 +14,12 @@ export function ThemeToggle() {
       className="flex h-11 w-14 shrink-0 items-center justify-center max-lg:hidden"
     >
       <span
-        className={`relative h-8 w-14 rounded-full border border-border transition-colors duration-300 ${
+        className={`relative h-8 w-14 rounded-full border border-border transition-colors duration-(--dur-fast) ${
           oscuro ? "bg-(--btn-primary-bg)" : "bg-neutral-bg"
         }`}
       >
         <span
-          className={`absolute top-1 left-1 flex h-6 w-6 items-center justify-center rounded-full bg-surface shadow-sm transition-transform duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] ${
+          className={`absolute top-1 left-1 flex h-6 w-6 items-center justify-center rounded-full bg-surface shadow-sm transition-transform duration-(--dur-base) ease-standard ${
             oscuro ? "translate-x-6" : "translate-x-0"
           }`}
         >
