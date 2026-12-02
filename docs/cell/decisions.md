@@ -46,6 +46,11 @@ Sembradas el 2-dic-2026 desde los docs del repo, sin inventar. Su vigencia se co
 - Opciones: A) `true` en este release y `false` en el siguiente, como dice el README (Recomendado) · B) `false` ya, aceptando desloguear a todos unos 15 minutos
 - Contexto: `docs/cell/handoffs/2026-11-28/release-32-dossier.md` (riesgos de despliegue). El despliegue es de Gabriel; confirmar si el release 32 ya se desplegó antes de preguntar.
 
+### P-14 · Pantalla de gestión de charlas para Director y Preceptor
+- Pregunta: ¿se hace la pantalla de gestión de charlas para Director y Preceptor? Hay endpoints, no UI.
+- Opciones: A) Hacerla con mockup (Recomendado) · B) No hacerla
+- Contexto: conversación del 2-dic-2026.
+
 ## Resueltas
 
 | id | fecha | decisión | quién | fuente |
@@ -71,3 +76,5 @@ Sembradas el 2-dic-2026 desde los docs del repo, sin inventar. Su vigencia se co
 | DC-19 | 2-dic-2026 | Entrada escalonada (`enter`, hasta 6 tarjetas) solo en el Inicio; el resto de las pantallas de trabajo no (P-04) | Gabriel | Conversación del 2-dic; `docs/cell/handoffs/2026-12-02/restyling-auditoria-movimiento.md` §6 decisión 4 |
 | DC-20 | 2-dic-2026 | Spinner con `prefers-reduced-motion`: texto «Cargando…» más pulso lento de opacidad (P-05) | Gabriel | Conversación del 2-dic; `docs/cell/handoffs/2026-12-02/restyling-auditoria-movimiento.md` §6 decisión 5 |
 | DC-21 | 2-dic-2026 | Escala tipográfica del re-styling: piso de 12 px y seis tamaños (caption, label, body, subtitle, title, display); excepción para la grilla de notas si no entra (P-06) | Gabriel | Conversación del 2-dic; `docs/cell/handoffs/2026-11-28/restyling-auditoria-reglas-movimiento.md` §6.1 |
+| DC-22 | 2-dic-2026 | #1570 E7-A: el hero rotativo (S4) SÍ se hace, con mockup, `ux-advisor` y OK de Gabriel antes de codificar | Gabriel | Conversación del 2-dic |
+| DC-23 | 2-dic-2026 | DC-10, DC-13 y DC-14 («se cierra al llegar a master») quedaron cumplidas al mergearse el release 34 en master | Célula | Merge del release 34 en master (c77b590a) |
