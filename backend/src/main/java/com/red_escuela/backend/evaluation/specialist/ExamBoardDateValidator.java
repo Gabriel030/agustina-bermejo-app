@@ -11,20 +11,24 @@ import java.util.EnumSet;
 import java.util.Set;
 
 @Component
-public class ExamBoardRescheduleDateValidator {
+public class ExamBoardDateValidator {
 
     private static final Set<DayOfWeek> WEEKEND = EnumSet.of(DayOfWeek.SATURDAY, DayOfWeek.SUNDAY);
 
     private final Clock clock;
 
-    public ExamBoardRescheduleDateValidator(Clock clock) {
+    public ExamBoardDateValidator(Clock clock) {
         this.clock = clock;
     }
 
-    public void require(LocalDateTime examDate) {
+    public void requireNotInPast(LocalDateTime examDate) {
         if (examDate.isBefore(LocalDateTime.now(clock))) {
             throw new ExamBoardDateInPastException(examDate);
         }
+    }
+
+    public void require(LocalDateTime examDate) {
+        requireNotInPast(examDate);
         if (WEEKEND.contains(examDate.getDayOfWeek())) {
             throw new ExamBoardDateOnWeekendException(examDate.toLocalDate());
         }

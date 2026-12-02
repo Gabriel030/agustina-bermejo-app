@@ -20,6 +20,7 @@ import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
+import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
@@ -50,8 +51,12 @@ public class ImportBatchReader {
         return describe(batchRepository.findById(batchId).orElseThrow(() -> new ImportBatchNotFoundException(batchId)));
     }
 
-    public List<ImportBatchResponse> list() {
-        return batchRepository.findAllByOrderByIdDesc().stream().map(this::describe).toList();
+    public PageResponse<ImportBatchResponse> list(int page, int size) {
+        int boundedPage = Math.max(page, 0);
+        int boundedSize = Math.min(Math.max(size, 1), PageResponse.MAX_SIZE);
+        Page<ImportBatch> batches = batchRepository.findAllByOrderByIdDesc(PageRequest.of(boundedPage, boundedSize));
+        List<ImportBatchResponse> items = batches.getContent().stream().map(this::describe).toList();
+        return new PageResponse<>(items, boundedPage, boundedSize, batches.getTotalElements());
     }
 
     public PageResponse<ImportRowErrorResponse> errors(Long batchId, int page, int size) {

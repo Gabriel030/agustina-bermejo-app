@@ -1,12 +1,11 @@
 package com.red_escuela.backend.announcement.usecase.broadcast;
 
-import com.red_escuela.backend.announcement.dto.AnnouncementRecipientResponse;
-
-import java.util.List;
+import com.red_escuela.backend.announcement.dto.AnnouncementRecipientPage;
+import com.red_escuela.backend.announcement.dto.RecipientPageQuery;
 
 public interface ListAnnouncementReadReceiptsUseCase {
 
-    List<AnnouncementRecipientResponse> list(Long announcementId);
+    AnnouncementRecipientPage list(Long announcementId, RecipientPageQuery query);
 
-    List<AnnouncementRecipientResponse> listAsSectionInstructor(Long announcementId);
+    AnnouncementRecipientPage listAsSectionInstructor(Long announcementId, RecipientPageQuery query);
 }

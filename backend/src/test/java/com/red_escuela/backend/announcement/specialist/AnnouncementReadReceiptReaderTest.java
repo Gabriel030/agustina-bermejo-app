@@ -9,6 +9,8 @@ import com.red_escuela.backend.announcement.repository.AnnouncementRepository;
 import com.red_escuela.backend.announcement.specialist.AnnouncementRecipientReader.RecipientSummary;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -24,6 +26,8 @@ import static org.mockito.Mockito.when;
 
 class AnnouncementReadReceiptReaderTest {
 
+    private static final String PATTERN = "%";
+    private static final Pageable PAGE = PageRequest.of(0, 200);
     private static final LocalDateTime READ_AT = LocalDateTime.of(2026, 11, 6, 9, 30);
 
     private final AnnouncementRepository announcementRepository = mock(AnnouncementRepository.class);
@@ -44,9 +48,9 @@ class AnnouncementReadReceiptReaderTest {
     @Test
     void checksSectionMembershipBeforeListingReceiptsForAnInstructor() {
         when(announcementRepository.findById(7L)).thenReturn(Optional.of(announcement));
-        when(recipientReader.listRecipients(7L)).thenReturn(List.of(new RecipientSummary(1L, "A-1", "Ana Paz", READ_AT)));
+        when(recipientReader.listRecipients(7L, PATTERN, PAGE)).thenReturn(new RecipientSummaryPage(List.of(new RecipientSummary(1L, "A-1", "Ana Paz", READ_AT)), 1));
 
-        assertThat(reader.listReceiptsForSectionInstructor(7L)).singleElement()
+        assertThat(reader.listReceiptsForSectionInstructor(7L, PATTERN, PAGE).items()).singleElement()
                 .satisfies(recipient -> assertThat(recipient.readAt()).isEqualTo(READ_AT));
         verify(sectionMembership).requireCurrentInstructorOf(SectionType.PROGRAM, 30L);
     }
@@ -57,7 +61,7 @@ class AnnouncementReadReceiptReaderTest {
         doThrow(new NotSectionInstructorException(30L)).when(sectionMembership)
                 .requireCurrentInstructorOf(SectionType.PROGRAM, 30L);
 
-        assertThatThrownBy(() -> reader.listReceiptsForSectionInstructor(7L)).isInstanceOf(NotSectionInstructorException.class);
+        assertThatThrownBy(() -> reader.listReceiptsForSectionInstructor(7L, PATTERN, PAGE)).isInstanceOf(NotSectionInstructorException.class);
         verifyNoInteractions(recipientReader);
     }
 
@@ -65,7 +69,7 @@ class AnnouncementReadReceiptReaderTest {
     void rejectsReceiptsForAnAnnouncementThatDoesNotExist() {
         when(announcementRepository.findById(7L)).thenReturn(Optional.empty());
 
-        assertThatThrownBy(() -> reader.listReceiptsForSectionInstructor(7L)).isInstanceOf(AnnouncementNotFoundException.class);
+        assertThatThrownBy(() -> reader.listReceiptsForSectionInstructor(7L, PATTERN, PAGE)).isInstanceOf(AnnouncementNotFoundException.class);
         verifyNoInteractions(sectionMembership, recipientReader);
     }
 }

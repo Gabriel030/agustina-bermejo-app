@@ -1,13 +1,14 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { Plus } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import { EmptyState } from '@/components/EmptyState';
 import { PageContainer } from '@/components/PageContainer';
+import { Paginador } from '@/components/Paginador';
 import { StatusPill } from '@/components/StatusPill';
 import { DataTable } from '@/components/table/DataTable';
 import { Button } from '@/components/ui/button';
 import { formatDate } from '@/lib/billing';
-import { useDataImports } from '../hooks/useDataImports';
+import { LIST_PAGE_SIZE, useDataImports } from '../hooks/useDataImports';
 import { BATCH_STATUS_LABELS, BATCH_STATUS_TONES, contentSummary } from '../importLabels';
 
 const BASE_PATH = '/director/importacion-inicial';
@@ -44,9 +45,11 @@ const COLUMNS = [
 
 export function DataImportListPage() {
   const navigate = useNavigate();
-  const query = useDataImports();
+  const [page, setPage] = useState(1);
+  const query = useDataImports(page);
   const columns = useMemo(() => COLUMNS, []);
-  const batches = query.data ?? [];
+  const batches = query.data?.items ?? [];
+  const totalPages = Math.max(1, Math.ceil((query.data?.totalElements ?? 0) / LIST_PAGE_SIZE));
 
   return (
     <PageContainer
@@ -73,6 +76,7 @@ export function DataImportListPage() {
         onRowClick={(batch) => navigate(`${BASE_PATH}/${batch.id}`)}
         minWidth={640}
       />
+      <Paginador page={page} totalPages={totalPages} onChange={setPage} />
     </PageContainer>
   );
 }

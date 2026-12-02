@@ -253,6 +253,39 @@ class DataImportLifecycleIT extends AbstractIntegrationTest {
     }
 
     @Test
+    void fileOverTheConfiguredLimitIsRejectedWithPayloadTooLarge() throws Exception {
+        long batchId = createBatch();
+        byte[] oversized = new byte[5 * 1024 * 1024 + 1];
+
+        mockMvc.perform(multipart("/data-imports/" + batchId + "/files/SUBJECTS")
+                .file(new MockMultipartFile("file", "SUBJECTS.csv", "text/csv", oversized))
+                .header("Authorization", bearer())).andExpect(status().isPayloadTooLarge())
+                .andExpect(jsonPath("$.code").value("IMPORT_FILE_TOO_LARGE"));
+    }
+
+    @Test
+    void batchListIsPagedNewestFirstAndBoundsTheSize() throws Exception {
+        long first = createBatch();
+        long second = createBatch();
+        long third = createBatch();
+
+        mockMvc.perform(get("/data-imports?page=0&size=2").header("Authorization", bearer()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.items.length()").value(2))
+                .andExpect(jsonPath("$.items[0].id").value(third))
+                .andExpect(jsonPath("$.items[1].id").value(second))
+                .andExpect(jsonPath("$.page").value(0))
+                .andExpect(jsonPath("$.size").value(2));
+        mockMvc.perform(get("/data-imports?page=1&size=2").header("Authorization", bearer()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.items[?(@.id == " + first + ")]").exists())
+                .andExpect(jsonPath("$.items[?(@.id == " + third + ")]").doesNotExist());
+        mockMvc.perform(get("/data-imports?size=100000").header("Authorization", bearer()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.size").value(100));
+    }
+
+    @Test
     void batchNotYetCommittedCannotBeSealedOrRolledBack() throws Exception {
         long batchId = createBatch();
         postWithConfirmation(batchId, "seal", "CERRAR").andExpect(status().isConflict());
@@ -326,6 +359,36 @@ class DataImportLifecycleIT extends AbstractIntegrationTest {
 
         assertThat(lines).hasSize(14);
         assertThat(Arrays.stream(lines).skip(1).allMatch(line -> line.contains(",COMMITTED,") && !line.endsWith(","))).isTrue();
+    }
+
+    @Test
+    void reportDownloadIsAuditedWithActorAndFileName() throws Exception {
+        long batchId = createBatch();
+
+        mockMvc.perform(get("/data-imports/" + batchId + "/report.csv").header("Authorization", bearer()))
+                .andExpect(status().isOk());
+
+        assertThat(jdbc.queryForObject("select after_value from audit_log where action = 'DATA_IMPORT_REPORT_DOWNLOADED' and entity_id = ? and actor_person_id is not null",
+                String.class, batchId)).isEqualTo("reporte-importacion-" + batchId + ".csv");
+    }
+
+    @Test
+    void templateDownloadIsAuditedWithActorAndFileName() throws Exception {
+        long before = jdbc.queryForObject("select count(*) from audit_log where action = 'DATA_IMPORT_TEMPLATE_DOWNLOADED'", Long.class);
+
+        mockMvc.perform(get("/data-imports/templates/PERSONS").header("Authorization", bearer()))
+                .andExpect(status().isOk());
+
+        assertThat(jdbc.queryForObject("select count(*) from audit_log where action = 'DATA_IMPORT_TEMPLATE_DOWNLOADED'", Long.class)).isEqualTo(before + 1);
+        assertThat(jdbc.queryForObject("select after_value from audit_log where action = 'DATA_IMPORT_TEMPLATE_DOWNLOADED' order by id desc limit 1",
+                String.class)).isEqualTo("plantilla-persons.csv");
+        assertThat(jdbc.queryForObject("select count(*) from audit_log where action = 'DATA_IMPORT_TEMPLATE_DOWNLOADED' and actor_person_id is not null and actor_role = 'DIRECTOR'",
+                Long.class)).isEqualTo(before + 1);
+    }
+
+    @Test
+    void downloadPermissionIsMarkedSensitive() {
+        assertThat(jdbc.queryForObject("select sensitive from permission where code = 'dataimport.download'", Boolean.class)).isTrue();
     }
 
     @Test

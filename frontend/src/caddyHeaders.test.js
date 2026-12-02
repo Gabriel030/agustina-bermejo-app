@@ -82,10 +82,24 @@ describe('Caddyfile security headers', () => {
     const enforced = cspDirectives('Content-Security-Policy');
     const reportOnly = cspDirectives('Content-Security-Policy-Report-Only');
     const enforcedWithoutUnsafeInline = enforced.map((directive) =>
-      directive.startsWith('style-src ') ? directive.replace(" 'unsafe-inline'", '') : directive,
+      directive.startsWith('style-src ') ? directive.replace(" 'unsafe-inline'", " 'nonce-{http.request.uuid}'") : directive,
     );
     expect(reportOnly).toEqual(enforcedWithoutUnsafeInline);
     expect(cspDirective('style-src', 'Content-Security-Policy-Report-Only')).not.toContain("'unsafe-inline'");
+  });
+
+  it('putsAPerRequestNonceInTheReportOnlyStyleSrcAndNotInTheEnforcedPolicy', () => {
+    expect(cspDirective('style-src', 'Content-Security-Policy-Report-Only')).toContain("'nonce-{http.request.uuid}'");
+    expect(headerValue('Content-Security-Policy')).not.toContain('nonce-');
+    expect(cspDirective('style-src')).toEqual(["'self'", "'unsafe-inline'", 'https://accounts.google.com/gsi/style']);
+  });
+
+  it('rendersTheTemplatedIndexHtmlOnlyOnTheFallbackHandleAndNotOnAssets', () => {
+    const siteBlock = caddyfile.slice(caddyfile.indexOf('{$SITE_ADDRESS'));
+    const assetsHandle = siteBlock.match(/handle \/assets\/\* \{[\s\S]*?\n\t\}/)[0];
+    const fallbackHandle = siteBlock.slice(siteBlock.lastIndexOf('\thandle {'));
+    expect(assetsHandle).not.toContain('templates');
+    expect(fallbackHandle).toMatch(/try_files \{path\} \/index\.html\s+templates \{\s+mime text\/html\s+\}/);
   });
 
   it('keepsConnectSrcWithoutAnyMonitoringProviderHostBecauseTheTunnelIsSameOrigin', () => {

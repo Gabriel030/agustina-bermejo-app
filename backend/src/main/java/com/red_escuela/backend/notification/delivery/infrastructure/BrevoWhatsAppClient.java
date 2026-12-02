@@ -8,6 +8,7 @@ import org.springframework.web.client.RestClient;
 
 import java.net.http.HttpClient;
 import java.time.Duration;
+import java.time.LocalDate;
 import java.util.Map;
 
 @Component
@@ -15,6 +16,7 @@ import java.util.Map;
 public class BrevoWhatsAppClient {
 
     private static final String SEND_MESSAGE_PATH = "/v3/whatsapp/sendMessage";
+    private static final String STATISTICS_EVENTS_PATH = "/v3/whatsapp/statistics/events";
     private static final String API_KEY_HEADER = "api-key";
 
     private final RestClient restClient;
@@ -28,6 +30,19 @@ public class BrevoWhatsAppClient {
                 .requestFactory(requestFactory)
                 .defaultHeader(API_KEY_HEADER, properties.apiKey())
                 .build();
+    }
+
+    BrevoRawResponse getStatisticsEvents(LocalDate startDate, LocalDate endDate, int limit, int offset) {
+        return restClient.get()
+                .uri(uriBuilder -> uriBuilder.path(STATISTICS_EVENTS_PATH)
+                        .queryParam("startDate", startDate)
+                        .queryParam("endDate", endDate)
+                        .queryParam("limit", limit)
+                        .queryParam("offset", offset)
+                        .queryParam("sort", "asc")
+                        .build())
+                .accept(MediaType.APPLICATION_JSON)
+                .exchange((request, response) -> new BrevoRawResponse(response.getStatusCode().value(), response.bodyTo(String.class)));
     }
 
     BrevoRawResponse postSendMessage(Map<String, Object> requestBody) {

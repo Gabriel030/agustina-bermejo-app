@@ -133,7 +133,6 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `IDEMPOTENCY_KEY_INVALID` | no | `IdempotencyKeyInvalidException` | billing |
 | `IMPORT_CONFIRMATION_INVALID` | no | `ImportConfirmationInvalidException` | dataimport |
 | `IMPORT_FILE_INVALID_HEADER` | no | `ImportFileInvalidHeaderException` | dataimport |
-| `IMPORT_FILE_TOO_LARGE` | no | `ImportFileTooLargeException` | dataimport |
 | `IMPORT_FILE_UNREADABLE` | no | `ImportFileUnreadableException` | dataimport |
 | `IMPORT_TOO_MANY_ROWS` | no | `ImportTooManyRowsException` | dataimport |
 | `INCOMPLETE_SUBJECT` | no | `IncompleteSubjectException` | academicstructure |
@@ -479,6 +478,7 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `DIRECTOR_ALREADY_EXISTS` | no | `DirectorAlreadyExistsException` | identity |
 | `DIRECTOR_APPROVAL_REQUEST_ALREADY_ACTIVE` | no | `DirectorApprovalRequestAlreadyActiveException` | enrollment |
 | `DIRECTOR_FIXED_PERMISSION_NOT_REVOCABLE` | no | `DirectorFixedPermissionNotRevocableException` | identity |
+| `DIRECTOR_ROLE_NOT_CHANGEABLE` | no | `DirectorRoleNotChangeableException` | identity |
 | `DISCOUNT_DEFINITION_CLOSED` | no | `DiscountDefinitionClosedException` | billing |
 | `DISCOUNT_EXCEEDS_LINE_AMOUNT` | no | `DiscountExceedsLineAmountException` | billing |
 | `DISCOUNT_INVOICE_TYPE_MISMATCH` | no | `DiscountInvoiceTypeMismatchException` | billing |
@@ -690,7 +690,9 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `SESSION_FULL` | no | `SessionFullException` | enrollment |
 | `SIGNATORY_INACTIVE` | no | `SignatoryInactiveException` | graduation |
 | `SIGNATORY_NOT_ALLOWED_FOR_DOCUMENT_TYPE` | no | `SignatoryNotAllowedForDocumentTypeException` | graduation |
+| `STAFF_HAS_ACTIVE_TEACHING_ASSIGNMENTS` | no | `StaffHasActiveTeachingAssignmentsException` | identity |
 | `STAFF_PASSWORD_RESET_BLOCKED` | no | `StaffPasswordResetBlockedException` | identity |
+| `STAFF_ROLE_UNCHANGED` | no | `StaffRoleUnchangedException` | identity |
 | `STALE_EDIT` | no | `StaleEditException` | evaluation |
 | `STALE_FEATURE_VERSION` | no | `StaleFeatureVersionException` | platform |
 | `STALE_INSTITUTE_SETTING_VERSION` | no | `StaleInstituteSettingVersionException` | platform |
@@ -735,6 +737,12 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `WHATSAPP_TEMPLATE_MAPPING_ALREADY_EXISTS` | no | `WhatsappTemplateMappingAlreadyExistsException` | notification |
 | `WHATSAPP_TEMPLATE_NOT_APPROVED` | no | `WhatsappTemplateNotApprovedException` | notification |
 | `WITHDRAWAL_REDUCTION_REJECTED` | no | `WithdrawalReductionRejectedException` | billing |
+
+### HTTP 413
+
+| Código | Reintentable | Excepción | Módulo |
+|---|---|---|---|
+| `IMPORT_FILE_TOO_LARGE` | no | `ImportFileTooLargeException` | dataimport |
 
 ### HTTP 422
 
@@ -795,6 +803,7 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `INTERNAL_ERROR` | no | `InvoiceStatusInconsistentWithAmountsException` | billing |
 | `INTERNAL_ERROR` | no | `PaymentSourceIntegrityException` | billing |
 | `INTERNAL_ERROR` | no | `UnsupportedGatewayOperationException` | billing |
+| `INTERNAL_ERROR` | no | `WhatsAppProviderCredentialsRejectedException` | notification |
 | `INTERNAL_ERROR` | no | `WhatsAppProviderRejectedException` | notification |
 | `INTERNAL_ERROR` | no | `WhatsAppProviderUnavailableException` | notification |
 

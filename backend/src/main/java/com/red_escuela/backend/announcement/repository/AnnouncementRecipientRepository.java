@@ -1,6 +1,8 @@
 package com.red_escuela.backend.announcement.repository;
 
 import com.red_escuela.backend.announcement.entity.AnnouncementRecipient;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
@@ -36,6 +38,24 @@ public interface AnnouncementRecipientRepository extends JpaRepository<Announcem
     List<ReadTime> findReadTimes(@Param("studentId") Long studentId, @Param("ids") Collection<Long> ids);
 
     List<AnnouncementRecipient> findByAnnouncementId(Long announcementId);
+
+    @Query(value = """
+            select r from AnnouncementRecipient r
+            join fetch r.student s join fetch s.person p
+            where r.announcement.id = :announcementId
+              and (lower(concat(p.name, ' ', p.lastname)) like :pattern escape '\\'
+                   or lower(coalesce(p.file, '')) like :pattern escape '\\')
+            order by concat(p.name, ' ', p.lastname), r.id
+            """,
+            countQuery = """
+            select count(r) from AnnouncementRecipient r
+            join r.student s join s.person p
+            where r.announcement.id = :announcementId
+              and (lower(concat(p.name, ' ', p.lastname)) like :pattern escape '\\'
+                   or lower(coalesce(p.file, '')) like :pattern escape '\\')
+            """)
+    Page<AnnouncementRecipient> findPageByAnnouncementIdAndSearch(@Param("announcementId") Long announcementId,
+                                                                  @Param("pattern") String pattern, Pageable pageable);
 
     boolean existsByAnnouncementIdAndStudentId(Long announcementId, Long studentId);
 
