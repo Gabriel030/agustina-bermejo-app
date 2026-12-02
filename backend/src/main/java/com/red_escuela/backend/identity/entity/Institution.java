@@ -45,4 +45,7 @@ public class Institution {
 
     @Column(name = "announcement_email_enabled", nullable = false)
     private boolean announcementEmailEnabled = false;
+
+    @Column(name = "approval_pending_validity_years", nullable = false)
+    private int approvalPendingValidityYears = 5;
 }

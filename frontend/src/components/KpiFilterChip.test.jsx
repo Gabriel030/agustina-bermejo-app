@@ -48,3 +48,12 @@ describe('KpiFilterChip', () => {
     expect(screen.getByText('6')).not.toHaveClass('text-danger');
   });
 });
+
+describe('KpiFilterChip motion', () => {
+  it('animates only colors with the fast token', () => {
+    render(<KpiFilterChip label="Abiertos" count={3} pressed={false} onClick={() => {}} />);
+    const chip = screen.getByRole('button');
+    expect(chip).toHaveClass('transition-colors', 'duration-(--dur-fast)');
+    expect(chip.className).not.toMatch(/transition-all/);
+  });
+});

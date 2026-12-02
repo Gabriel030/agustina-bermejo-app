@@ -50,7 +50,7 @@ class CommissionClosureApproverTest {
 
     private CommissionClosure closureIn(ClosureStatus status) {
         CommissionClosure closure = CommissionClosure.builder().id(9L).status(status).build();
-        when(closureRepository.findBySectionKindAndSectionId(SectionKind.PROGRAM, 5L)).thenReturn(Optional.of(closure));
+        when(closureRepository.findIdBySectionKindAndSectionId(SectionKind.PROGRAM, 5L)).thenReturn(Optional.of(9L));
         when(closureRepository.findByIdForUpdate(9L)).thenReturn(Optional.of(closure));
         when(columnsFinder.allPublished(any())).thenReturn(true);
         when(actorFinder.currentPersonId()).thenReturn(1L);

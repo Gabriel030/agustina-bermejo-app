@@ -2,6 +2,7 @@ package com.red_escuela.backend.enrollment.api;
 
 import com.red_escuela.backend.enrollment.entity.CourseSubjectSectionEnrollment;
 import com.red_escuela.backend.enrollment.entity.EnrollmentStatus;
+import com.red_escuela.backend.enrollment.entity.FinalGradeType;
 import com.red_escuela.backend.enrollment.entity.SubjectSectionEnrollment;
 import com.red_escuela.backend.enrollment.exception.SectionEnrollmentNotFoundException;
 import com.red_escuela.backend.enrollment.repository.CourseSubjectSectionEnrollmentRepository;
@@ -10,6 +11,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 
@@ -17,16 +19,9 @@ import java.util.Optional;
 @Transactional(readOnly = true)
 public class SectionEnrollmentFinder {
 
-    private static final List<EnrollmentStatus> ACTIVE_STATUSES = List.of(
-            EnrollmentStatus.ENROLLED,
-            EnrollmentStatus.IN_PROGRESS);
+    private static final List<EnrollmentStatus> ACTIVE_STATUSES = EnrollmentStatus.attending();
 
-    private static final List<EnrollmentStatus> MEMBER_STATUSES = List.of(
-            EnrollmentStatus.ENROLLED,
-            EnrollmentStatus.IN_PROGRESS,
-            EnrollmentStatus.REGULAR,
-            EnrollmentStatus.APPROVED,
-            EnrollmentStatus.FAILED);
+    private static final List<EnrollmentStatus> MEMBER_STATUSES = EnrollmentStatus.occupyingOrGraded();
 
     private final SubjectSectionEnrollmentRepository programEnrollmentRepository;
     private final CourseSubjectSectionEnrollmentRepository courseEnrollmentRepository;
@@ -73,9 +68,39 @@ public class SectionEnrollmentFinder {
         courseEnrollmentRepository.findByIdForUpdate(id).orElseThrow(() -> new SectionEnrollmentNotFoundException(id));
     }
 
+    public List<ActiveEnrollmentLimitView> findActiveProgramLimitsByStudents(java.util.Collection<Long> studentIds) {
+        return programEnrollmentRepository.findActiveLimitRowsByStudentIdIn(studentIds, ACTIVE_STATUSES).stream()
+                .map(row -> new ActiveEnrollmentLimitView(row.enrollmentId(), row.studentId(), row.maxAbsenceRate()))
+                .toList();
+    }
+
+    public List<ActiveEnrollmentLimitView> findActiveCourseLimitsByStudents(java.util.Collection<Long> studentIds) {
+        return courseEnrollmentRepository.findActiveLimitRowsByStudentIdIn(studentIds, ACTIVE_STATUSES).stream()
+                .map(row -> new ActiveEnrollmentLimitView(row.enrollmentId(), row.studentId(), row.maxAbsenceRate()))
+                .toList();
+    }
+
     public SubjectSectionEnrollment findProgramEnrollment(Long id) {
         return programEnrollmentRepository.findById(id)
                 .orElseThrow(() -> new SectionEnrollmentNotFoundException(id));
+    }
+
+    public List<Long> findPendingPromotionIdsGradedBefore(LocalDate gradedBefore) {
+        return programEnrollmentRepository.findIdsByStatusAndFinalGradeTypeGradedBefore(
+                EnrollmentStatus.APPROVAL_PENDING, FinalGradeType.PROMOTION, gradedBefore);
+    }
+
+    public List<Long> findPromotedSectionIds(Long programEnrollmentId) {
+        return programEnrollmentRepository.findByProgramEnrollmentIdAndStatusAndFinalGradeType(
+                        programEnrollmentId, EnrollmentStatus.APPROVED, FinalGradeType.PROMOTION).stream()
+                .map(SubjectSectionEnrollment::subjectSectionId)
+                .toList();
+    }
+
+    public java.util.List<SubjectSectionEnrollment> findProgramEnrollmentsOfSubject(
+            Long programEnrollmentId, Long subjectId, java.util.List<com.red_escuela.backend.enrollment.entity.EnrollmentStatus> statuses) {
+        return programEnrollmentRepository.findByProgramEnrollmentIdAndSubjectSection_Subject_IdAndStatusIn(
+                programEnrollmentId, subjectId, statuses);
     }
 
     public java.util.List<SubjectSectionEnrollment> findProgramEnrollmentsWithSection(java.util.Collection<Long> ids) {

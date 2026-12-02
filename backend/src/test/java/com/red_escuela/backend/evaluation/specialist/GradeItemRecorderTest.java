@@ -1,5 +1,6 @@
 package com.red_escuela.backend.evaluation.specialist;
 
+import com.red_escuela.backend.testsupport.ApprovedSectionConfigFixture;
 import com.red_escuela.backend.testsupport.TermFixtures;
 import com.red_escuela.backend.evaluation.entity.ExamBoardStatus;
 import com.red_escuela.backend.evaluation.entity.ExamBoardRegistrationStatus;
@@ -61,6 +62,13 @@ import org.springframework.beans.factory.annotation.Autowired;
 import com.red_escuela.backend.evaluation.dto.CorrectGradeItemRequest;
 import com.red_escuela.backend.evaluation.dto.GradeItemAuditResponse;
 import com.red_escuela.backend.evaluation.entity.GradeItemAuditKind;
+import com.red_escuela.backend.academicstructure.domain.SectionKind;
+import com.red_escuela.backend.enrollment.entity.FinalGradeType;
+import com.red_escuela.backend.evaluation.api.GraduationRequestTriggerPort;
+import com.red_escuela.backend.evaluation.entity.ClosureStatus;
+import com.red_escuela.backend.evaluation.entity.CommissionClosure;
+import com.red_escuela.backend.evaluation.events.SubjectApprovalStandingChangedEvent;
+import com.red_escuela.backend.testsupport.TestCurriculumPlans;
 import com.red_escuela.backend.evaluation.events.GradeCorrectedEvent;
 import com.red_escuela.backend.evaluation.events.GradesPublishedEvent;
 import com.red_escuela.backend.evaluation.exception.GradeCorrectionNoChangeException;
@@ -127,6 +135,9 @@ class GradeItemRecorderTest extends AbstractIntegrationTest {
 
     @Autowired
     private EntityManager entityManager;
+
+    @Autowired
+    private com.red_escuela.backend.academicstructure.service.SubjectSectionService subjectSectionService;
 
     @Autowired
     private EvaluationSchemeManager evaluationSchemeService;
@@ -249,9 +260,10 @@ class GradeItemRecorderTest extends AbstractIntegrationTest {
         section.setName(subject.getName() + " - Com A");
         section.setSubject(subject);
         section.setTerm(term);
-        section.setEvaluationScheme(scheme);
+        section.setEvaluationSchemeId(scheme == null ? null : scheme.getId());
         section.setStatus(StatusType.ACTIVE);
         entityManager.persist(section);
+        ApprovedSectionConfigFixture.persistWhenSchemeExpectsCoursework(entityManager, section);
         return section;
     }
 
@@ -701,6 +713,66 @@ class GradeItemRecorderTest extends AbstractIntegrationTest {
         assertThat(enrollment.getStatus()).isEqualTo(EnrollmentStatus.APPROVED);
     }
 
+    private SubjectSectionEnrollment regularFinalEnrollment(String studentDni, Instructor instructor, String suffix) {
+        Student student = persistStudent(studentDni, persistInstitution());
+        SubjectSection section = persistSection(persistSubject("MateriaFinalEvento" + suffix), persistTerm(), persistScheme(0, 0, true));
+        assignInstructor(section, instructor);
+        SubjectSectionEnrollment enrollment = persistEnrollment(
+                student, persistProgramEnrollment(student, persistProgram("CarreraFinalEvento" + suffix)), section);
+        enrollment.setStatus(EnrollmentStatus.REGULAR);
+        entityManager.flush();
+        return enrollment;
+    }
+
+    private GradeItem resaveFinal(GradeItem saved, SubjectSectionEnrollment enrollment, Instructor instructor, double score, String reason) {
+        return gradeItemService.loadProgramEnrollmentGrade(enrollment.getId(), instructor.getId(),
+                new CreateGradeItemRequest(GradeItemType.FINAL, saved.getSequenceNumber(), null, LocalDateTime.now(),
+                        BigDecimal.valueOf(score), null, saved.getExamBoard().getId(), reason));
+    }
+
+    @Test
+    void savingAFinalGradePublishesItOnceForTheStudent() {
+        Instructor instructor = persistInstructor("71000602");
+        SubjectSectionEnrollment enrollment = regularFinalEnrollment("71000601", instructor, "A");
+
+        loadFinalThroughBoard(enrollment, instructor, 1, 7.0);
+
+        var events = applicationEvents.stream(GradesPublishedEvent.class).toList();
+        assertThat(events).hasSize(1);
+        assertThat(events.get(0).sectionId()).isEqualTo(enrollment.getSubjectSection().getId());
+        assertThat(events.get(0).gradeTypeLabel()).isEqualTo(GradeItemType.FINAL.displayName());
+        assertThat(events.get(0).studentPersonIds()).containsExactly(enrollment.getStudent().getPerson().getId());
+        assertThat(applicationEvents.stream(GradeCorrectedEvent.class)).isEmpty();
+    }
+
+    @Test
+    void resavingAFinalGradeWithoutChangeEmitsNothingMore() {
+        Instructor instructor = persistInstructor("71000604");
+        SubjectSectionEnrollment enrollment = regularFinalEnrollment("71000603", instructor, "B");
+        GradeItem saved = loadFinalThroughBoard(enrollment, instructor, 1, 7.0);
+
+        resaveFinal(saved, enrollment, instructor, 7.0, null);
+
+        assertThat(applicationEvents.stream(GradesPublishedEvent.class)).hasSize(1);
+        assertThat(applicationEvents.stream(GradeCorrectedEvent.class)).isEmpty();
+    }
+
+    @Test
+    void correctingASavedFinalGradeNotifiesTheChangeWithItsReason() {
+        Instructor instructor = persistInstructor("71000606");
+        SubjectSectionEnrollment enrollment = regularFinalEnrollment("71000605", instructor, "C");
+        GradeItem saved = loadFinalThroughBoard(enrollment, instructor, 1, 7.0);
+
+        resaveFinal(saved, enrollment, instructor, 8.0, "Error de carga en el acta");
+
+        assertThat(applicationEvents.stream(GradesPublishedEvent.class)).hasSize(1);
+        var corrections = applicationEvents.stream(GradeCorrectedEvent.class).toList();
+        assertThat(corrections).hasSize(1);
+        assertThat(corrections.get(0).reason()).isEqualTo("Error de carga en el acta");
+        assertThat(corrections.get(0).studentPersonId()).isEqualTo(enrollment.getStudent().getPerson().getId());
+        assertThat(corrections.get(0).gradeItemId()).isEqualTo(saved.getId());
+    }
+
     @Test
     void bothExamsAbovePromotionGradePromotesWithoutFinal() {
         Institution institution = persistInstitution();
@@ -742,6 +814,7 @@ class GradeItemRecorderTest extends AbstractIntegrationTest {
     private ProgramSubject persistProgramSubject(Program program, Subject subject) {
         ProgramSubject programSubject = new ProgramSubject();
         programSubject.setProgram(program);
+        programSubject.setPlan(com.red_escuela.backend.testsupport.TestCurriculumPlans.planOf(program));
         programSubject.setSubject(subject);
         programSubject.setCredits(10);
         programSubject.setCurricularYear(1);
@@ -776,9 +849,9 @@ class GradeItemRecorderTest extends AbstractIntegrationTest {
         publishLoadedItems(enrollment, instructor);
         entityManager.flush();
         entityManager.refresh(enrollment);
-        assertThat(enrollment.getStatus()).isEqualTo(EnrollmentStatus.REGULAR);
-        assertThat(enrollment.getFinalScore()).isNull();
-        assertThat(enrollment.getFinalGradeType()).isNull();
+        assertThat(enrollment.getStatus()).isEqualTo(EnrollmentStatus.APPROVAL_PENDING);
+        assertThat(enrollment.getFinalScore().value()).isEqualByComparingTo("8.5");
+        assertThat(enrollment.getFinalGradeType()).isEqualTo(FinalGradeType.PROMOTION);
     }
 
     @Test
@@ -971,7 +1044,7 @@ class GradeItemRecorderTest extends AbstractIntegrationTest {
         entityManager.flush();
 
         assertThatThrownBy(() -> gradeItemService.loadProgramEnrollmentGrade(enrollment.getId(), instructor.getId(),
-                new CreateGradeItemRequest(GradeItemType.TP, 3, null, LocalDateTime.now(), BigDecimal.valueOf(15.0), null, null, null)))
+                new CreateGradeItemRequest(GradeItemType.TP, 1, null, LocalDateTime.now(), BigDecimal.valueOf(15.0), null, null, null)))
                 .isInstanceOf(InvalidGradeException.class);
         assertThat(gradeItemService.listByProgramEnrollment(enrollment.getId())).isEmpty();
     }
@@ -1095,6 +1168,50 @@ class GradeItemRecorderTest extends AbstractIntegrationTest {
 
         assertThatThrownBy(() -> loadFinalThroughBoard(enrollment, instructor, 1, 8.0))
                 .isInstanceOf(FinalExamBlockedByAbsencesException.class);
+    }
+
+    @Test
+    void changingTheEvaluationSchemeOfASectionWithPublishedGradesIsRejectedAndKeepsTheHistoricalFinalScore() {
+        Institution institution = persistInstitution();
+        Student student = persistStudent("71000091", institution);
+        Instructor instructor = persistInstructor("71000092");
+        Subject subject = persistSubject("MateriaCambioDeEsquema");
+        Term term = persistTerm();
+        EvaluationScheme promotionScheme = persistScheme(2, 0, true, 7.0);
+        SubjectSection section = persistSection(subject, term, promotionScheme);
+        assignInstructor(section, instructor);
+        Program program = persistProgram("CarreraCambioDeEsquema");
+        ProgramEnrollment programEnrollment = persistProgramEnrollment(student, program);
+        SubjectSectionEnrollment enrollment = persistEnrollment(student, programEnrollment, section);
+        entityManager.flush();
+        gradeItemService.loadProgramEnrollmentGrade(enrollment.getId(), instructor.getId(),
+                new CreateGradeItemRequest(GradeItemType.EXAM, 1, null, LocalDateTime.now(), BigDecimal.valueOf(8.0), null, null, null));
+        gradeItemService.loadProgramEnrollmentGrade(enrollment.getId(), instructor.getId(),
+                new CreateGradeItemRequest(GradeItemType.EXAM, 2, null, LocalDateTime.now(), BigDecimal.valueOf(7.0), null, null, null));
+        publishLoadedItems(enrollment, instructor);
+        entityManager.refresh(enrollment);
+        Grade historicalFinalScore = enrollment.getFinalScore();
+        EnrollmentStatus historicalStatus = enrollment.getStatus();
+        com.red_escuela.backend.enrollment.entity.FinalGradeType historicalFinalGradeType = enrollment.getFinalGradeType();
+        EvaluationScheme stricterScheme = persistScheme(2, 0, true, 9.5);
+        entityManager.flush();
+
+        org.assertj.core.api.Assertions.assertThatThrownBy(() -> subjectSectionService.update(section.getId(),
+                new com.red_escuela.backend.academicstructure.dto.UpdateSectionRequest(null, null, null, stricterScheme.getId())))
+                .isInstanceOf(com.red_escuela.backend.academicstructure.exception.SectionEvaluationSchemeLockedException.class);
+        entityManager.flush();
+        entityManager.clear();
+
+        SubjectSectionEnrollment reloaded = entityManager.find(SubjectSectionEnrollment.class, enrollment.getId());
+        assertThat(historicalFinalScore).isEqualTo(Grade.of(BigDecimal.valueOf(7.5)));
+        assertThat(historicalStatus).isEqualTo(EnrollmentStatus.APPROVED);
+        assertThat(reloaded.getSubjectSection().getEvaluationSchemeId()).isEqualTo(promotionScheme.getId());
+        assertThat(reloaded.getFinalScore()).isEqualTo(historicalFinalScore);
+        assertThat(reloaded.getStatus()).isEqualTo(historicalStatus);
+        assertThat(reloaded.getFinalGradeType()).isEqualTo(historicalFinalGradeType);
+        assertThat(gradeItemRepository.findByProgramSubjectSectionEnrollmentId(enrollment.getId()))
+                .extracting(item -> item.getScore().value().doubleValue())
+                .containsExactlyInAnyOrder(8.0, 7.0);
     }
 
     private void publishLoadedItems(SubjectSectionEnrollment enrollment, Instructor instructor) {
@@ -1243,6 +1360,7 @@ class GradeItemRecorderTest extends AbstractIntegrationTest {
         assertThat(events).hasSize(1);
         assertThat(events.get(0).studentPersonId()).isEqualTo(item.getProgramSubjectSectionEnrollment().getStudent().getPerson().getId());
         assertThat(events.get(0).gradeTypeLabel()).isEqualTo("Parcial");
+        assertThat(events.get(0).reason()).isEqualTo("Error de carga del docente");
     }
 
     @Test
@@ -1382,5 +1500,279 @@ class GradeItemRecorderTest extends AbstractIntegrationTest {
         entityManager.refresh(draft.enrollment());
 
         assertThat(draft.enrollment().getStatus()).isEqualTo(EnrollmentStatus.IN_PROGRESS);
+    }
+
+    @Autowired
+    private DependentSubjectApprovalReviewer dependentSubjectApprovalReviewer;
+
+    private record PendingPromotion(
+            SubjectSectionEnrollment enrollment, SubjectSectionEnrollment prerequisiteEnrollment, SubjectSection section,
+            Instructor instructor, Program program) {
+    }
+
+    private PendingPromotion promotedWithUnmetPrerequisite(String dni) {
+        Institution institution = persistInstitution();
+        Student student = persistStudent(dni, institution);
+        Instructor instructor = persistInstructor(dni + "9");
+        Subject subject = persistSubject("MateriaPendiente" + dni);
+        Subject prerequisiteSubject = persistSubject("CorrelativaPendiente" + dni);
+        Term term = persistTerm();
+        SubjectSection section = persistSection(subject, term, persistScheme(2, 0, true, 7.0));
+        SubjectSection prerequisiteSection = persistSection(prerequisiteSubject, term, persistScheme(2, 0, true, 7.0));
+        assignInstructor(section, instructor);
+        Program program = persistProgram("CarreraPendiente" + dni);
+        program.setTotalCreditsRequired(20);
+        persistProgramSubjectWithUnmetPrerequisite(program, subject, prerequisiteSubject);
+        ProgramEnrollment programEnrollment = persistProgramEnrollment(student, program);
+        SubjectSectionEnrollment enrollment = persistEnrollment(student, programEnrollment, section);
+        SubjectSectionEnrollment prerequisiteEnrollment = persistEnrollment(student, programEnrollment, prerequisiteSection);
+        prerequisiteEnrollment.setStatus(EnrollmentStatus.REGULAR);
+        entityManager.flush();
+        loadExam(enrollment, instructor, 1, 8.0);
+        loadExam(enrollment, instructor, 2, 9.0);
+        publishLoadedItems(enrollment, instructor);
+        entityManager.flush();
+        entityManager.refresh(enrollment);
+        return new PendingPromotion(enrollment, prerequisiteEnrollment, section, instructor, program);
+    }
+
+    private void changePrerequisiteStatus(PendingPromotion pending, EnrollmentStatus status, boolean approved) {
+        pending.prerequisiteEnrollment().setStatus(status);
+        entityManager.flush();
+        dependentSubjectApprovalReviewer.onSubjectApprovalStandingChanged(
+                SubjectApprovalStandingChangedEvent.changedFor(
+                        pending.enrollment().getProgramEnrollment().getId(),
+                        TestCurriculumPlans.planOf(pending.program()).getId(),
+                        pending.prerequisiteEnrollment().subjectId(), approved));
+        entityManager.flush();
+        entityManager.refresh(pending.enrollment());
+    }
+
+    private void persistClosure(PendingPromotion pending, ClosureStatus status) {
+        entityManager.persist(CommissionClosure.builder()
+                .sectionKind(SectionKind.PROGRAM)
+                .sectionId(pending.section().getId())
+                .status(status)
+                .reportNumber("1")
+                .closedAt(LocalDateTime.now())
+                .closedAutomatically(status == ClosureStatus.CLOSED)
+                .build());
+        entityManager.flush();
+    }
+
+    private long graduationRequestsOf(PendingPromotion pending) {
+        entityManager.flush();
+        return entityManager.createQuery(
+                        "select count(e) from GraduationRequest e where e.programEnrollment.id = :id", Long.class)
+                .setParameter("id", pending.enrollment().getProgramEnrollment().getId())
+                .getSingleResult();
+    }
+
+    @Test
+    void promotionWithPendingPrerequisiteApprovesItselfWhenThePrerequisiteIsApprovedAndRevertsWhenItIsLost() {
+        PendingPromotion pending = promotedWithUnmetPrerequisite("71000201");
+        assertThat(pending.enrollment().getStatus()).isEqualTo(EnrollmentStatus.APPROVAL_PENDING);
+        assertThat(graduationRequestsOf(pending)).isZero();
+
+        changePrerequisiteStatus(pending, EnrollmentStatus.APPROVED, true);
+
+        assertThat(pending.enrollment().getStatus()).isEqualTo(EnrollmentStatus.APPROVED);
+        assertThat(pending.enrollment().getFinalGradeType()).isEqualTo(FinalGradeType.PROMOTION);
+        assertThat(pending.enrollment().getFinalScore().value()).isEqualByComparingTo("8.5");
+        assertThat(graduationRequestsOf(pending)).isZero();
+
+        changePrerequisiteStatus(pending, EnrollmentStatus.REGULAR, false);
+
+        assertThat(pending.enrollment().getStatus()).isEqualTo(EnrollmentStatus.APPROVAL_PENDING);
+        assertThat(pending.enrollment().getFinalScore().value()).isEqualByComparingTo("8.5");
+    }
+
+    @Test
+    void approvalPendingEnrollmentOfAClosedActaRequestsGraduationWhenItApprovesItself() {
+        PendingPromotion pending = promotedWithUnmetPrerequisite("71000211");
+        persistClosure(pending, ClosureStatus.CLOSED);
+
+        changePrerequisiteStatus(pending, EnrollmentStatus.APPROVED, true);
+
+        assertThat(pending.enrollment().getStatus()).isEqualTo(EnrollmentStatus.APPROVED);
+        assertThat(graduationRequestsOf(pending)).isEqualTo(1);
+    }
+
+    @Test
+    void correctingTheGradeOfAnApprovalPendingEnrollmentOfAReopenedActaRebuildsItsCondition() {
+        PendingPromotion pending = promotedWithUnmetPrerequisite("71000221");
+        persistClosure(pending, ClosureStatus.REOPENED);
+        GradeItem secondExam = gradeItemRepository.findByProgramSubjectSectionEnrollmentId(pending.enrollment().getId()).stream()
+                .filter(item -> item.getSequenceNumber() == 2).findFirst().orElseThrow();
+
+        correct(secondExam, 3.0, "Error de carga");
+        entityManager.flush();
+        entityManager.refresh(pending.enrollment());
+
+        assertThat(pending.enrollment().getStatus()).isEqualTo(EnrollmentStatus.REGULAR);
+        assertThat(pending.enrollment().getFinalScore()).isNull();
+    }
+
+    @Autowired
+    private GraduationRequestTriggerPort graduationRequestTrigger;
+
+    @Test
+    void graduationIsNotRequestedWhileAnyPromotedSubjectHasAnOpenActaEvenIfAnotherTriggerFires() {
+        PendingPromotion pending = promotedWithUnmetPrerequisite("71000231");
+        changePrerequisiteStatus(pending, EnrollmentStatus.APPROVED, true);
+        Long programEnrollmentId = pending.enrollment().getProgramEnrollment().getId();
+
+        graduationRequestTrigger.requestGraduationIfEligible(programEnrollmentId);
+
+        assertThat(pending.enrollment().getStatus()).isEqualTo(EnrollmentStatus.APPROVED);
+        assertThat(graduationRequestsOf(pending)).isZero();
+
+        persistClosure(pending, ClosureStatus.CLOSED);
+        graduationRequestTrigger.requestGraduationIfEligible(programEnrollmentId);
+
+        assertThat(graduationRequestsOf(pending)).isEqualTo(1);
+    }
+
+    @Autowired
+    private ExpireApprovalPendingPromotionsJob expireApprovalPendingPromotionsJob;
+
+    private static final LocalDate JOB_DAY = LocalDate.of(2031, 6, 15);
+
+    private void gradedOn(PendingPromotion pending, LocalDate gradedOn) {
+        pending.enrollment().setFinalScoreDate(gradedOn);
+        entityManager.flush();
+    }
+
+    private void configureApprovalPendingValidityYears(int years) {
+        entityManager.createQuery("select i from Institution i", Institution.class).getResultList()
+                .forEach(institution -> institution.setApprovalPendingValidityYears(years));
+        entityManager.flush();
+    }
+
+    private long systemRevertsOf(PendingPromotion pending) {
+        entityManager.flush();
+        return entityManager.createQuery(
+                        "select count(a) from GradeItemAudit a where a.enrollmentId = :id and a.kind = :kind", Long.class)
+                .setParameter("id", pending.enrollment().getId())
+                .setParameter("kind", GradeItemAuditKind.SYSTEM_REVERT)
+                .getSingleResult();
+    }
+
+    @Test
+    void givenDefaultValidity_whenGradedExactlyFiveYearsAgo_thenPendingPromotionDoesNotExpire() {
+        PendingPromotion pending = promotedWithUnmetPrerequisite("71000301");
+        gradedOn(pending, JOB_DAY.minusYears(5));
+
+        int expired = expireApprovalPendingPromotionsJob.expireDuePromotionsOn(JOB_DAY);
+        entityManager.flush();
+        entityManager.refresh(pending.enrollment());
+
+        assertThat(expired).isZero();
+        assertThat(pending.enrollment().getStatus()).isEqualTo(EnrollmentStatus.APPROVAL_PENDING);
+    }
+
+    @Test
+    void givenDefaultValidity_whenGradedOneDayMoreThanFiveYearsAgo_thenPendingPromotionExpiresToRegularLosingThePromotion() {
+        PendingPromotion pending = promotedWithUnmetPrerequisite("71000311");
+        gradedOn(pending, JOB_DAY.minusYears(5).minusDays(1));
+
+        int expired = expireApprovalPendingPromotionsJob.expireDuePromotionsOn(JOB_DAY);
+        entityManager.flush();
+        entityManager.refresh(pending.enrollment());
+
+        assertThat(expired).isEqualTo(1);
+        assertThat(pending.enrollment().getStatus()).isEqualTo(EnrollmentStatus.REGULAR);
+        assertThat(pending.enrollment().getFinalScore()).isNull();
+        assertThat(pending.enrollment().getFinalGradeType()).isNull();
+        assertThat(pending.enrollment().getFinalScoreDate()).isNull();
+        assertThat(pending.enrollment().getPromotionExpiredOn()).isEqualTo(JOB_DAY);
+        assertThat(systemRevertsOf(pending)).isEqualTo(1);
+    }
+
+    @Test
+    void givenConfiguredValidityOfTwoYears_whenGradedThreeYearsAgo_thenPendingPromotionExpires() {
+        PendingPromotion pending = promotedWithUnmetPrerequisite("71000321");
+        configureApprovalPendingValidityYears(2);
+        gradedOn(pending, JOB_DAY.minusYears(3));
+
+        int expired = expireApprovalPendingPromotionsJob.expireDuePromotionsOn(JOB_DAY);
+        entityManager.flush();
+        entityManager.refresh(pending.enrollment());
+
+        assertThat(expired).isEqualTo(1);
+        assertThat(pending.enrollment().getStatus()).isEqualTo(EnrollmentStatus.REGULAR);
+    }
+
+    @Test
+    void givenConfiguredValidityOfEightYears_whenGradedSixYearsAgo_thenPendingPromotionDoesNotExpire() {
+        PendingPromotion pending = promotedWithUnmetPrerequisite("71000331");
+        configureApprovalPendingValidityYears(8);
+        gradedOn(pending, JOB_DAY.minusYears(6));
+
+        int expired = expireApprovalPendingPromotionsJob.expireDuePromotionsOn(JOB_DAY);
+        entityManager.flush();
+        entityManager.refresh(pending.enrollment());
+
+        assertThat(expired).isZero();
+        assertThat(pending.enrollment().getStatus()).isEqualTo(EnrollmentStatus.APPROVAL_PENDING);
+    }
+
+    @Test
+    void givenAnExpiredPendingPromotion_whenTheJobRunsTwice_thenTheSecondRunChangesNothing() {
+        PendingPromotion pending = promotedWithUnmetPrerequisite("71000341");
+        gradedOn(pending, JOB_DAY.minusYears(6));
+
+        int firstRun = expireApprovalPendingPromotionsJob.expireDuePromotionsOn(JOB_DAY);
+        int secondRun = expireApprovalPendingPromotionsJob.expireDuePromotionsOn(JOB_DAY.plusDays(1));
+        entityManager.flush();
+        entityManager.refresh(pending.enrollment());
+
+        assertThat(firstRun).isEqualTo(1);
+        assertThat(secondRun).isZero();
+        assertThat(pending.enrollment().getPromotionExpiredOn()).isEqualTo(JOB_DAY);
+        assertThat(systemRevertsOf(pending)).isEqualTo(1);
+    }
+
+    @Test
+    void givenAPendingPromotionApprovedBeforeItsExpiry_whenTheJobRuns_thenTheApprovedSubjectIsUntouched() {
+        PendingPromotion pending = promotedWithUnmetPrerequisite("71000351");
+        changePrerequisiteStatus(pending, EnrollmentStatus.APPROVED, true);
+        gradedOn(pending, JOB_DAY.minusYears(6));
+
+        int expired = expireApprovalPendingPromotionsJob.expireDuePromotionsOn(JOB_DAY);
+        entityManager.flush();
+        entityManager.refresh(pending.enrollment());
+
+        assertThat(expired).isZero();
+        assertThat(pending.enrollment().getStatus()).isEqualTo(EnrollmentStatus.APPROVED);
+        assertThat(pending.enrollment().getFinalGradeType()).isEqualTo(FinalGradeType.PROMOTION);
+    }
+
+    @Test
+    void givenAnExpiredPromotion_whenThePrerequisiteIsApprovedLater_thenTheSubjectStaysRegularAndMustTakeTheFinal() {
+        PendingPromotion pending = promotedWithUnmetPrerequisite("71000361");
+        gradedOn(pending, JOB_DAY.minusYears(6));
+        expireApprovalPendingPromotionsJob.expireDuePromotionsOn(JOB_DAY);
+
+        changePrerequisiteStatus(pending, EnrollmentStatus.APPROVED, true);
+
+        assertThat(pending.enrollment().getStatus()).isEqualTo(EnrollmentStatus.REGULAR);
+        assertThat(pending.enrollment().getFinalScore()).isNull();
+    }
+
+    @Test
+    void givenAnOldApprovalPendingByFinalExam_whenTheJobRuns_thenItIsNotTouched() {
+        PendingPromotion pending = promotedWithUnmetPrerequisite("71000371");
+        pending.enrollment().setFinalGradeType(FinalGradeType.FINAL_EXAM);
+        gradedOn(pending, JOB_DAY.minusYears(9));
+
+        int expired = expireApprovalPendingPromotionsJob.expireDuePromotionsOn(JOB_DAY);
+        entityManager.flush();
+        entityManager.refresh(pending.enrollment());
+
+        assertThat(expired).isZero();
+        assertThat(pending.enrollment().getStatus()).isEqualTo(EnrollmentStatus.APPROVAL_PENDING);
+        assertThat(pending.enrollment().getFinalGradeType()).isEqualTo(FinalGradeType.FINAL_EXAM);
+        assertThat(pending.enrollment().getFinalScore()).isNotNull();
     }
 }

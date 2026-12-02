@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { Lock, SearchX } from 'lucide-react';
 import { toast } from 'sonner';
 import { describeMutationFailure } from '@/api/mutationErrorPolicy';
@@ -9,9 +9,15 @@ import { LoadErrorState } from '@/components/LoadErrorState';
 import { PageContainer } from '@/components/PageContainer';
 import { Skeleton } from '@/components/Skeleton';
 import { TabCount } from '@/components/TabCount';
+import { StatusPill } from '@/components/StatusPill';
+import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { TooltipProvider } from '@/components/ui/tooltip';
+import { ChangeStaffRoleDialog } from '@/features/permissions/components/ChangeStaffRoleDialog';
+import { AffectedPeopleNotice } from '@/features/permissions/components/AffectedPeopleNotice';
+import { PermissionsByPersonTab } from '@/features/permissions/components/PermissionsByPersonTab';
+import { PersonFilterBanner } from '@/features/permissions/components/PersonFilterBanner';
 import { PermissionDiscrepanciesTab } from '@/features/permissions/components/PermissionDiscrepanciesTab';
 import { PermissionModeDialog } from '@/features/permissions/components/PermissionModeDialog';
 import { PendingChangesBar } from '@/features/permissions/components/PendingChangesBar';
@@ -22,7 +28,9 @@ import { ReviewChangesDialog } from '@/features/permissions/components/ReviewCha
 import { usePermissionCatalog, usePermissionGridData } from '@/features/permissions/hooks/usePermissionGrid';
 import { usePermissionDiscrepancySummary } from '@/features/permissions/hooks/usePermissionDiscrepancies';
 import { usePermissionDraft } from '@/features/permissions/hooks/usePermissionDraft';
+import { useStaffDirectory, useStaffPerson } from '@/features/permissions/hooks/useStaffDirectory';
 import { useSavePermissionChanges } from '@/features/permissions/hooks/useSavePermissionChanges';
+import { peopleByRole } from '@/features/permissions/lib/roleChange';
 import { DIRECTOR_ROLE, GRID_FORBIDDEN_CODE, describeChangeCount, discrepancyCountFor, modeFor, permissionMatches, rolesPresentIn } from '@/features/permissions/lib/permissionGrid';
 
 const PAGE_TITLE = 'Roles y permisos';
@@ -57,6 +65,14 @@ function PermissionsGrid({ catalog, grid }) {
   const [tab, setTab] = useState('grid');
   const [modeTarget, setModeTarget] = useState(null);
   const [highlighted, setHighlighted] = useState(null);
+  const [roleChangeTarget, setRoleChangeTarget] = useState(null);
+  const [searchParams, setSearchParams] = useSearchParams();
+  const personId = searchParams.get('persona');
+  const editable = grid.editable !== false;
+  const personQuery = useStaffPerson(editable ? personId : null);
+  const person = editable && personId ? personQuery.data : null;
+  const staffQuery = useStaffDirectory({ enabled: editable });
+  const staffByRole = useMemo(() => peopleByRole(staffQuery.data), [staffQuery.data]);
   const draft = usePermissionDraft(grid);
   const save = useSavePermissionChanges();
 
@@ -66,7 +82,6 @@ function PermissionsGrid({ catalog, grid }) {
   const gridRoles = useMemo(() => rolesPresentIn(grid), [grid]);
   const filterableRoles = gridRoles.filter((role) => role.id !== DIRECTOR_ROLE);
   const roles = roleFilter.length ? gridRoles.filter((role) => roleFilter.includes(role.id)) : gridRoles;
-  const editable = grid.editable !== false;
   const summaryQuery = usePermissionDiscrepancySummary({ enabled: editable });
   const summary = summaryQuery.data;
   const totalOccurrences = summary?.modules.reduce((sum, entry) => sum + entry.total, 0) ?? 0;
@@ -77,6 +92,13 @@ function PermissionsGrid({ catalog, grid }) {
     const timer = setTimeout(() => setHighlighted(null), 3000);
     return () => clearTimeout(timer);
   }, [highlighted]);
+
+  const viewPermissionsOf = (target) => {
+    setSearchParams({ persona: String(target.id) });
+    setTab('grid');
+  };
+  const clearPersonFilter = () => setSearchParams({});
+  const personRoleChanged = person ? draft.changes.some((change) => change.role === person.role) : false;
 
   const showModuleInGrid = (module) => {
     setQuery('');
@@ -150,15 +172,16 @@ function PermissionsGrid({ catalog, grid }) {
     <>
       <TooltipProvider>
       <Tabs value={tab} onValueChange={setTab} className="gap-4">
-        {editable && (
-          <TabsList variant="segmented">
-            <TabsTrigger value="grid">Permisos</TabsTrigger>
+        <TabsList variant="line">
+          <TabsTrigger value="grid">Por rol</TabsTrigger>
+          {editable && <TabsTrigger value="person">Por persona</TabsTrigger>}
+          {editable && (
             <TabsTrigger value="discrepancies">
               Discrepancias
               <TabCount count={totalOccurrences} />
             </TabsTrigger>
-          </TabsList>
-        )}
+          )}
+        </TabsList>
         <TabsContent value="grid" forceMount className="flex flex-col gap-4 data-[state=inactive]:hidden">
           {!editable && (
             <div role="status" className="flex items-start gap-2.5 rounded-card bg-warning-bg px-3.5 py-3 text-size-13 text-warning-ink">
@@ -168,6 +191,8 @@ function PermissionsGrid({ catalog, grid }) {
               </p>
             </div>
           )}
+          {person && <PersonFilterBanner person={person} editable={editable} onChangeRole={setRoleChangeTarget} onClearFilter={clearPersonFilter} />}
+          {person && personRoleChanged && <AffectedPeopleNotice roleId={person.role} people={staffByRole.get(person.role) ?? []} />}
           <PermissionModeLegend />
           <PermissionToolbar
             modules={catalog.modules}
@@ -188,8 +213,9 @@ function PermissionsGrid({ catalog, grid }) {
             <div className={`hidden border-b border-border bg-table-head text-size-12 font-bold text-ink-soft ${GRID_COLUMNS}`}>
               <div className="px-4 py-2.5">Módulo y permiso</div>
               {roles.map((role) => (
-                <div key={role.id} className="px-2 py-2.5 text-center">
+                <div key={role.id} className={cn('px-2 py-2.5 text-center', role.id === person?.role && 'bg-accent-soft text-ink')}>
                   {role.label}
+                  {role.id === person?.role && <StatusPill tone="accent" className="mt-1 block">Su rol</StatusPill>}
                 </div>
               ))}
             </div>
@@ -208,6 +234,7 @@ function PermissionsGrid({ catalog, grid }) {
                   onToggleOpen={() => toggleOpen(module.module)}
                   onChangeMode={(role, target) => setModeTarget({ role, module: target })}
                   draft={draft}
+                  personRole={person?.role}
                 />
               ))
             ) : (
@@ -225,6 +252,11 @@ function PermissionsGrid({ catalog, grid }) {
             )}
           </GlassCard>
         </TabsContent>
+        {editable && (
+          <TabsContent value="person">
+            <PermissionsByPersonTab editable={editable} onChangeRole={setRoleChangeTarget} onViewPermissions={viewPermissionsOf} />
+          </TabsContent>
+        )}
         {editable && (
           <TabsContent value="discrepancies">
             {summaryQuery.isLoading ? (
@@ -260,11 +292,13 @@ function PermissionsGrid({ catalog, grid }) {
           changes={draft.changes}
           catalogIndex={catalogIndex}
           grid={grid}
+          peopleByRole={staffByRole}
           saving={save.isPending}
           error={saveError}
           onConfirm={confirmSave}
         />
       )}
+      {editable && roleChangeTarget && <ChangeStaffRoleDialog person={roleChangeTarget} grid={grid} onClose={() => setRoleChangeTarget(null)} />}
     </>
   );
 }
@@ -307,7 +341,7 @@ export function PermissionsPage() {
   } else if (!catalogQuery.data.modules.length) {
     body = (
       <GlassCard className="flex flex-1 flex-col p-12">
-        <EmptyState icon="🗂️" title="Todavía no hay permisos cargados" description="El catálogo de permisos está vacío. Cuando el sistema lo cargue, vas a poder asignarlos desde acá." />
+        <EmptyState icon="🗂️" title="Todavía no hay permisos cargados" description="El catálogo de permisos está vacío. Cuando el sistema lo cargue, vas a poder asignar permisos a cada rol desde esta pantalla, en la pestaña «Por rol»." />
       </GlassCard>
     );
   } else {

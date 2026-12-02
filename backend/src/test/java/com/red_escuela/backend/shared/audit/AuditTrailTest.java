@@ -62,6 +62,16 @@ class AuditTrailTest {
     }
 
     @Test
+    void recordStoresSubdirectorAsActorRoleWhenAdministrativeAuthorityIsInherited() {
+        SecurityContextHolder.getContext().setAuthentication(new UsernamePasswordAuthenticationToken(
+                "42", null, AuthorityUtils.createAuthorityList("ROLE_SUBDIRECTOR", "ROLE_ADMINISTRATIVO")));
+
+        auditTrail.record(withdrawal());
+
+        assertThat(savedEntry().getActorRole()).isEqualTo("SUBDIRECTOR");
+    }
+
+    @Test
     void occurredAtFollowsTheZoneOfTheInjectedClock() {
         Clock buenosAires = Clock.fixed(Instant.parse("2026-11-14T15:30:00Z"), ZoneId.of("America/Argentina/Buenos_Aires"));
 

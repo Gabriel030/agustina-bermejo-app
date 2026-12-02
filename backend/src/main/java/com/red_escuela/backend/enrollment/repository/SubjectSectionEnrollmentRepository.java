@@ -1,6 +1,7 @@
 package com.red_escuela.backend.enrollment.repository;
 
 import com.red_escuela.backend.enrollment.entity.EnrollmentStatus;
+import com.red_escuela.backend.enrollment.entity.FinalGradeType;
 import com.red_escuela.backend.enrollment.entity.SubjectSectionEnrollment;
 import jakarta.persistence.LockModeType;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -11,6 +12,7 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.time.LocalDateTime;
+import java.time.LocalDate;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
@@ -23,7 +25,20 @@ public interface SubjectSectionEnrollmentRepository extends JpaRepository<Subjec
 
     long countBySubjectSectionIdAndStatusIn(Long sectionId, List<EnrollmentStatus> statuses);
 
+    List<SubjectSectionEnrollment> findByProgramEnrollmentIdAndStatusAndFinalGradeType(
+            Long programEnrollmentId, EnrollmentStatus status, FinalGradeType finalGradeType);
+
     List<SubjectSectionEnrollment> findByProgramEnrollmentId(Long programEnrollmentId);
+
+    @Query("""
+            select e.id from SubjectSectionEnrollment e
+            where e.status = :status and e.finalGradeType = :finalGradeType
+            and e.finalScoreDate is not null and e.finalScoreDate < :gradedBefore
+            order by e.id
+            """)
+    List<Long> findIdsByStatusAndFinalGradeTypeGradedBefore(
+            @Param("status") EnrollmentStatus status, @Param("finalGradeType") FinalGradeType finalGradeType,
+            @Param("gradedBefore") LocalDate gradedBefore);
 
     List<SubjectSectionEnrollment> findByProgramEnrollmentIdAndStatusIn(Long programEnrollmentId, List<EnrollmentStatus> statuses);
 
@@ -44,6 +59,7 @@ public interface SubjectSectionEnrollmentRepository extends JpaRepository<Subjec
             join fetch e.subjectSection ss join fetch ss.subject
             left join fetch ss.instructors i left join fetch i.instructor ins left join fetch ins.person
             where e.student.id = :studentId
+            order by e.id
             """)
     List<SubjectSectionEnrollment> findDetailedByStudentId(@Param("studentId") Long studentId);
 
@@ -94,11 +110,18 @@ public interface SubjectSectionEnrollmentRepository extends JpaRepository<Subjec
         EnrollmentStatus getStatus();
 
         com.red_escuela.backend.shared.domain.Grade getFinalScore();
+
+        Long getTermId();
+
+        java.time.LocalDate getFinalScoreDate();
+
+        Long getEnrollmentId();
     }
 
     @Query("""
             select e.programEnrollment.id as programEnrollmentId, e.subjectSection.subject.id as subjectId, e.status as status,
-            e.finalScore as finalScore
+            e.finalScore as finalScore, e.subjectSection.term.id as termId, e.finalScoreDate as finalScoreDate,
+            e.id as enrollmentId
             from SubjectSectionEnrollment e
             where e.programEnrollment.id in :programEnrollmentIds and e.subjectSection.subject.id in :subjectIds
             and e.status in :statuses
@@ -116,10 +139,13 @@ public interface SubjectSectionEnrollmentRepository extends JpaRepository<Subjec
         EnrollmentStatus getStatus();
 
         com.red_escuela.backend.shared.domain.Grade getFinalScore();
+
+        java.time.LocalDate getFinalScoreDate();
     }
 
     @Query("""
-            select e.id as enrollmentId, e.subjectSection.subject.id as subjectId, e.status as status, e.finalScore as finalScore
+            select e.id as enrollmentId, e.subjectSection.subject.id as subjectId, e.status as status, e.finalScore as finalScore,
+            e.finalScoreDate as finalScoreDate
             from SubjectSectionEnrollment e
             where e.programEnrollment.id = :programEnrollmentId
             """)
@@ -208,4 +234,7 @@ public interface SubjectSectionEnrollmentRepository extends JpaRepository<Subjec
 
     @Query("select e.id from SubjectSectionEnrollment e where e.status = :waiting and e.waitlistExpiryRemindedAt is null and e.subjectSection.term.enrollmentEnd > :now and e.subjectSection.term.enrollmentEnd <= :until and (e.subjectSection.term.enrollmentOverride is null or e.subjectSection.term.enrollmentOverride <> com.red_escuela.backend.academicstructure.entity.TermEnrollmentOverride.CLOSED) order by e.id")
     List<Long> findWaitlistedIdsToRemind(@Param("now") LocalDateTime now, @Param("until") LocalDateTime until, @Param("waiting") EnrollmentStatus waiting);
+
+    @Query("select new com.red_escuela.backend.enrollment.repository.ActiveEnrollmentLimitRow(e.id, e.student.id, e.subjectSection.maxAbsenceRate) from SubjectSectionEnrollment e where e.student.id in :studentIds and e.status in :statuses")
+    List<ActiveEnrollmentLimitRow> findActiveLimitRowsByStudentIdIn(@Param("studentIds") java.util.Collection<Long> studentIds, @Param("statuses") java.util.Collection<EnrollmentStatus> statuses);
 }

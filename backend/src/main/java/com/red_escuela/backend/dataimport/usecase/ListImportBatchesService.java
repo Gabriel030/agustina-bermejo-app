@@ -3,7 +3,7 @@ package com.red_escuela.backend.dataimport.usecase;
 import com.red_escuela.backend.dataimport.dto.ImportBatchResponse;
 import com.red_escuela.backend.dataimport.specialist.ImportBatchReader;
 import com.red_escuela.backend.shared.UseCase;
-import java.util.List;
+import com.red_escuela.backend.shared.pagination.PageResponse;
 
 @UseCase
 public class ListImportBatchesService implements ListImportBatchesUseCase {
@@ -14,7 +14,7 @@ public class ListImportBatchesService implements ListImportBatchesUseCase {
     }
 
     @Override
-    public List<ImportBatchResponse> list() {
-        return batchReader.list();
+    public PageResponse<ImportBatchResponse> list(int page, int size) {
+        return batchReader.list(page, size);
     }
 }

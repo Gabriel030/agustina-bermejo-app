@@ -20,7 +20,7 @@ function bigCatalog(count) {
     modules: [
       {
         module: 'announcement',
-        permissions: Array.from({ length: count }, (_, index) => ({ code: `announcement.perm${index}`, description: `Permiso ${index}`, fixedToDirector: false, sensitive: false })),
+        permissions: Array.from({ length: count }, (_, index) => ({ code: `announcement.perm${index}`, description: `Permiso ${index}`, fixedToDirector: false, directorIrrevocable: false, sensitive: false })),
       },
     ],
   };

@@ -7,7 +7,7 @@ import com.red_escuela.backend.enrollment.entity.SubjectEquivalence;
 import com.red_escuela.backend.enrollment.entity.SubjectEquivalenceStatus;
 import com.red_escuela.backend.enrollment.events.SubjectEquivalenceVoidedEvent;
 import com.red_escuela.backend.enrollment.exception.EquivalenceAlreadyVoidedException;
-import com.red_escuela.backend.enrollment.exception.ProgramEnrollmentNotFoundException;
+import com.red_escuela.backend.enrollment.api.ProgramEnrollmentNotFoundException;
 import com.red_escuela.backend.enrollment.exception.SubjectEquivalenceNotFoundException;
 import com.red_escuela.backend.enrollment.policy.SubjectEquivalencePolicy;
 import com.red_escuela.backend.enrollment.repository.ProgramEnrollmentRepository;
@@ -49,18 +49,19 @@ public class VoidSubjectEquivalenceTransaction {
     }
 
     private String subjectNameOf(ProgramEnrollment enrollment, Long subjectId) {
-        return programCurriculumFinder.findProgramSubject(enrollment.getProgram().getId(), subjectId)
+        return programCurriculumFinder.findProgramSubjectOfPlan(enrollment.getPlan().getId(), subjectId)
                 .map(ProgramSubjectView::subjectName)
                 .orElse(null);
     }
 
     @Transactional
     public void voidEquivalence(Long programEnrollmentId, Long equivalenceId, String rawReason) {
-        ProgramEnrollment enrollment = programEnrollmentRepository.findById(programEnrollmentId)
+        ProgramEnrollment enrollment = programEnrollmentRepository.findByIdForUpdate(programEnrollmentId)
                 .orElseThrow(() -> new ProgramEnrollmentNotFoundException(programEnrollmentId));
         SubjectEquivalence equivalence = subjectEquivalenceRepository.findById(equivalenceId)
                 .filter(found -> found.getProgramEnrollment().getId().equals(programEnrollmentId))
                 .orElseThrow(() -> new SubjectEquivalenceNotFoundException(equivalenceId));
+        SubjectEquivalencePolicy.requireActiveEnrollment(programEnrollmentId, enrollment.getStatus());
         SubjectEquivalencePolicy.requireActive(equivalence);
         String reason = SubjectEquivalencePolicy.normalizeReason(rawReason);
         equivalence.setStatus(SubjectEquivalenceStatus.VOIDED);

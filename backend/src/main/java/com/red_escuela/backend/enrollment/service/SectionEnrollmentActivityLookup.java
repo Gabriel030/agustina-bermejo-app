@@ -13,8 +13,7 @@ import java.util.List;
 @Transactional(readOnly = true)
 public class SectionEnrollmentActivityLookup implements SectionEnrollmentActivityPort {
 
-    private static final List<EnrollmentStatus> LIVE_STATUSES = List.of(
-            EnrollmentStatus.ENROLLED, EnrollmentStatus.IN_PROGRESS, EnrollmentStatus.REGULAR, EnrollmentStatus.WAITLISTED);
+    private static final List<EnrollmentStatus> LIVE_STATUSES = EnrollmentStatus.occupyingSeatOrWaitlisted();
 
     private final SubjectSectionEnrollmentRepository programRepository;
     private final CourseSubjectSectionEnrollmentRepository courseRepository;

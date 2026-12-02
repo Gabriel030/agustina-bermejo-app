@@ -16,9 +16,7 @@ import java.util.Set;
 @Transactional(readOnly = true)
 public class CourseSectionOutcomeFinder {
 
-    private static final Set<EnrollmentStatus> COUNTED_STATUSES = Set.of(
-            EnrollmentStatus.ENROLLED, EnrollmentStatus.IN_PROGRESS, EnrollmentStatus.REGULAR,
-            EnrollmentStatus.APPROVED, EnrollmentStatus.FAILED);
+    private static final Set<EnrollmentStatus> COUNTED_STATUSES = Set.copyOf(EnrollmentStatus.occupyingOrGraded());
 
     private final CourseSubjectSectionEnrollmentRepository repository;
     private final CourseSectionTermEndResolver courseSectionTermEndResolver;

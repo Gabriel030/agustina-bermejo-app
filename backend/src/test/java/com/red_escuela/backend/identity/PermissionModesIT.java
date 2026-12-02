@@ -142,6 +142,12 @@ class PermissionModesIT extends AbstractIntegrationTest {
     }
 
     @Test
+    void directorModeIsEditableLikeAnyOtherRole() throws Exception {
+        putModes(modes("Director por la grilla", change("DIRECTOR", "announcement", "ENFORCE"))).andExpect(status().isOk())
+                .andExpect(jsonPath("$.modes[?(@.role=='DIRECTOR' && @.module=='announcement')].mode").value(contains("ENFORCE")));
+    }
+
+    @Test
     void invalidModeChangesAreRejectedWith422AndNothingIsSaved() throws Exception {
         putModes(modes("Rol inexistente", change("NOPE", "announcement", "SHADOW")))
                 .andExpect(status().isUnprocessableEntity()).andExpect(jsonPath("$.code").value("UNKNOWN_PERMISSION_ROLE"));
@@ -149,8 +155,6 @@ class PermissionModesIT extends AbstractIntegrationTest {
                 .andExpect(status().isUnprocessableEntity()).andExpect(jsonPath("$.code").value("UNKNOWN_PERMISSION_MODULE"));
         putModes(modes("Duplicado", change("DOCENTE", "announcement", "SHADOW"), change("DOCENTE", "announcement", "ENFORCE")))
                 .andExpect(status().isUnprocessableEntity()).andExpect(jsonPath("$.code").value("DUPLICATE_PERMISSION_MODE_CHANGE"));
-        putModes(modes("Director", change("DIRECTOR", "announcement", "LEGACY")))
-                .andExpect(status().isUnprocessableEntity()).andExpect(jsonPath("$.code").value("DIRECTOR_PERMISSIONS_NOT_EDITABLE"));
         putModes(modes("Válido y luego inválido", change("PRECEPTOR", "announcement", "SHADOW"), change("NOPE", "announcement", "SHADOW")))
                 .andExpect(status().isUnprocessableEntity());
         assertThat(jdbcTemplate.queryForObject("select count(*) from permission_module_mode where not (role = 'SUBDIRECTOR' and module = 'document')", Integer.class)).isZero();

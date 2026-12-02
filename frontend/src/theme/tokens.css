@@ -8,9 +8,14 @@
   --ink: oklch(23.3% 0.024 274);
   --ink-soft: oklch(44.8% 0.034 270);
   --ink-faint: oklch(51.5% 0.033 270);
-  --accent: oklch(50.2% 0.092 226);
-  --accent-soft: oklch(94.8% 0.018 218);
+  --accent: oklch(44.0% 0.073 211);
+  --accent-soft: oklch(94.3% 0.020 197);
   --on-accent: oklch(100% 0 0);
+  --highlight: oklch(58.2% 0.150 40);
+  --highlight-bg: oklch(95.0% 0.018 40);
+  --highlight-ink: oklch(49.4% 0.128 40);
+  --on-highlight: oklch(100% 0 0);
+  --accent-ink: oklch(39.3% 0.064 210);
   --success: oklch(51.8% 0.110 158);
   --success-bg: oklch(95.2% 0.022 160);
   --success-ink: oklch(40.8% 0.082 160);
@@ -39,17 +44,35 @@
   --sh-sticky-left: 6px 0 8px -6px color-mix(in oklch, var(--ink) 25%, transparent);
   --sh-sticky-right: -6px 0 8px -6px color-mix(in oklch, var(--ink) 25%, transparent);
   --sh-highlight-row: inset 3px 0 0 var(--accent), inset -3px 0 0 var(--accent);
-  --r-sm: 0.375rem;
-  --r-md: 0.5rem;
-  --r-lg: 0.5rem;
-  --r-xl: 0.75rem;
-  --r-2xl: 0.5rem;
-  --r-control: 0.5rem;
-  --r-card: 0.75rem;
+  --dur-fast: 120ms;
+  --dur-base: 200ms;
+  --dur-slow: 300ms;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in: cubic-bezier(0.4, 0, 1, 1);
+  --stagger-step: 40ms;
+  --stagger-max: 6;
+  --enter-distance: 8px;
+  --r-small: 0.375rem;
+  --r-medium: 0.5rem;
+  --r-large: 0.75rem;
+  --fs-12: 12px;
+  --fs-13: 13px;
+  --fs-14: 14px;
+  --fs-16: 16px;
+  --fs-20: 20px;
+  --fs-page-title: 24px;
+  --fs-greeting: 36px;
+  --r-sm: var(--r-small);
+  --r-md: var(--r-medium);
+  --r-lg: var(--r-medium);
+  --r-xl: var(--r-large);
+  --r-2xl: var(--r-medium);
+  --r-control: var(--r-medium);
+  --r-card: var(--r-large);
   --r-dialog: 1rem;
-  --r-btn-primary: 0.5rem;
-  --r-seg: 0.5rem;
-  --r-seg-indicator: 0.375rem;
+  --r-btn-primary: var(--r-medium);
+  --r-seg: var(--r-medium);
+  --r-seg-indicator: var(--r-small);
   --sh-card: none;
   --ring-surface: var(--border);
   --page-bg: var(--bg1);
@@ -65,11 +88,26 @@
   --seg-active-fg: var(--on-accent);
   --control-bg: var(--surface);
   --table-head-bg: var(--table-head);
-  --table-head-size: 12px;
+  --table-head-size: var(--fs-12);
   --pill-success-fg: var(--success-ink);
   --pill-warning-fg: var(--warning-ink);
   --pill-danger-fg: var(--danger-ink);
   --pill-neutral-fg: var(--neutral-ink);
+  --tone-neutral-bg: var(--neutral-bg);
+  --tone-neutral-fg: var(--neutral-ink);
+  --tone-neutral-mark: var(--ink-faint);
+  --tone-accent-bg: var(--accent-soft);
+  --tone-accent-fg: var(--accent-ink);
+  --tone-accent-mark: var(--accent);
+  --tone-success-bg: var(--success-bg);
+  --tone-success-fg: var(--success-ink);
+  --tone-success-mark: var(--success);
+  --tone-warning-bg: var(--warning-bg);
+  --tone-warning-fg: var(--warning-ink);
+  --tone-warning-mark: var(--warning);
+  --tone-danger-bg: var(--danger-bg);
+  --tone-danger-fg: var(--danger-ink);
+  --tone-danger-mark: var(--danger);
   --row-h: 48px;
   --shell-pad: 0px;
   --shell-gap: 0px;
@@ -77,6 +115,12 @@
   --disabled-fg: oklch(60% 0.02 270);
   --disabled-bg: oklch(94.2% 0.007 261);
   --popover-edge: oklch(66% 0.015 265);
+}
+
+@media (min-width: 768px) {
+  :root {
+    --fs-page-title: 28px;
+  }
 }
 
 :root[data-theme='dark'] {
@@ -89,9 +133,14 @@
   --ink: oklch(94.9% 0.008 271);
   --ink-soft: oklch(78.7% 0.023 272);
   --ink-faint: oklch(67.1% 0.029 272);
-  --accent: oklch(76.9% 0.104 218);
-  --accent-soft: oklch(30.0% 0.037 222);
+  --accent: oklch(75.8% 0.094 204);
+  --accent-soft: oklch(28.5% 0.038 204);
   --on-accent: oklch(19.2% 0.015 272);
+  --highlight: oklch(75.5% 0.122 44);
+  --highlight-bg: oklch(30.0% 0.040 44);
+  --highlight-ink: var(--highlight);
+  --on-highlight: oklch(19.2% 0.015 272);
+  --accent-ink: oklch(82.9% 0.076 203);
   --success: oklch(76.1% 0.135 157);
   --success-bg: oklch(28.3% 0.045 154);
   --success-ink: var(--success);

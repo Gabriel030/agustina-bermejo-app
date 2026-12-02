@@ -26,6 +26,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.transaction.support.TransactionTemplate;
@@ -185,7 +186,7 @@ class AnnouncementReadReceiptIT extends AbstractIntegrationTest {
     void listsTheReadTimeOfEachRecipientForStaff() {
         readRecorder.recordRead(sentId, readerId);
 
-        assertThat(receiptReader.listReceipts(sentId))
+        assertThat(receiptReader.listReceipts(sentId, "%", PageRequest.of(0, 200)).items())
                 .extracting(AnnouncementRecipientReader.RecipientSummary::studentId, AnnouncementRecipientReader.RecipientSummary::readAt)
                 .containsExactlyInAnyOrder(
                         org.assertj.core.groups.Tuple.tuple(readerId, readAtOf(sentId, readerId)),
@@ -194,7 +195,7 @@ class AnnouncementReadReceiptIT extends AbstractIntegrationTest {
 
     @Test
     void answersNotFoundWhenStaffAsksForAnAnnouncementThatDoesNotExist() {
-        assertThatThrownBy(() -> receiptReader.listReceipts(-1L)).isInstanceOf(AnnouncementNotFoundException.class);
+        assertThatThrownBy(() -> receiptReader.listReceipts(-1L, "%", PageRequest.of(0, 200))).isInstanceOf(AnnouncementNotFoundException.class);
     }
 
     @Test

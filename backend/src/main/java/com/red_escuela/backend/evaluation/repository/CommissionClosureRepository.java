@@ -21,6 +21,9 @@ public interface CommissionClosureRepository extends JpaRepository<CommissionClo
 
     Optional<CommissionClosure> findBySectionKindAndSectionId(SectionKind sectionKind, Long sectionId);
 
+    @Query("select c.id from CommissionClosure c where c.sectionKind = :kind and c.sectionId = :sectionId")
+    Optional<Long> findIdBySectionKindAndSectionId(@Param("kind") SectionKind kind, @Param("sectionId") Long sectionId);
+
     @Query(value = "select nextval('closure_report_number_seq')", nativeQuery = true)
     long nextReportSequence();
 

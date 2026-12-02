@@ -1,10 +1,17 @@
 package com.red_escuela.backend.evaluation.specialist;
 
+import com.red_escuela.backend.academicstructure.api.SectionClosureGuard;
 import com.red_escuela.backend.evaluation.domain.CourseworkOutcome;
+import com.red_escuela.backend.evaluation.entity.SectionGradeItemPublication;
+import com.red_escuela.backend.evaluation.events.GradeCorrectedEvent;
+import com.red_escuela.backend.evaluation.events.GradesPublishedEvent;
 import com.red_escuela.backend.evaluation.events.SubjectApprovalRevertedEvent;
+import com.red_escuela.backend.evaluation.events.SubjectApprovalStandingChangedEvent;
 import com.red_escuela.backend.identity.entity.Person;
 import org.springframework.context.ApplicationEventPublisher;
-import com.red_escuela.backend.evaluation.domain.PrerequisiteGatedOutcome;
+import com.red_escuela.backend.evaluation.domain.ApprovalRequirementContext;
+import com.red_escuela.backend.evaluation.domain.RequirementGatedOutcome;
+import com.red_escuela.backend.evaluation.domain.UnmetApprovalRequirements;
 import com.red_escuela.backend.evaluation.policy.CourseworkOutcomeCalculator;
 import com.red_escuela.backend.evaluation.dto.CreateGradeItemRequest;
 import com.red_escuela.backend.enrollment.api.ProgramPrerequisiteEvaluator;
@@ -44,11 +51,13 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.function.BooleanSupplier;
+import java.util.function.Supplier;
 import com.red_escuela.backend.evaluation.api.GraduationRequestTriggerPort;
 
 @Service
 public class GradeItemRecorder {
 
+    private final SectionEvaluationSchemeLoader schemeLoader;
     private final CourseworkOutcomeCalculator outcomeCalculator = new CourseworkOutcomeCalculator();
 
     private final GradeItemRepository gradeItemRepository;
@@ -70,6 +79,10 @@ public class GradeItemRecorder {
     private final ExamBoardTakenChecker examBoardTakenChecker;
     private final CourseworkApprovalChecker courseworkApprovalChecker;
     private final ProgramPrerequisiteEvaluator programPrerequisiteEvaluator;
+    private final SectionClosureGuard sectionClosureGuard;
+    private final ApprovedCourseworkCountFinder courseworkCountFinder;
+    private final GradeItemSlotValidator slotValidator;
+    private final ApprovalRequirementsEvaluator approvalRequirementsEvaluator;
 
     public GradeItemRecorder(
             GradeItemRepository gradeItemRepository,
@@ -90,7 +103,13 @@ public class GradeItemRecorder {
             AcademicReferenceFinder academicReferenceFinder,
             ExamBoardTakenChecker examBoardTakenChecker,
             CourseworkApprovalChecker courseworkApprovalChecker,
-            ProgramPrerequisiteEvaluator programPrerequisiteEvaluator) {
+            ProgramPrerequisiteEvaluator programPrerequisiteEvaluator,
+            SectionClosureGuard sectionClosureGuard,
+            ApprovedCourseworkCountFinder courseworkCountFinder,
+            GradeItemSlotValidator slotValidator, SectionEvaluationSchemeLoader schemeLoader,
+            ApprovalRequirementsEvaluator approvalRequirementsEvaluator) {
+        this.approvalRequirementsEvaluator = approvalRequirementsEvaluator;
+        this.schemeLoader = schemeLoader;
         this.gradeItemRepository = gradeItemRepository;
         this.sectionEnrollmentFinder = sectionEnrollmentFinder;
         this.sectionEnrollmentOutcomeRecorder = sectionEnrollmentOutcomeRecorder;
@@ -110,6 +129,15 @@ public class GradeItemRecorder {
         this.examBoardTakenChecker = examBoardTakenChecker;
         this.courseworkApprovalChecker = courseworkApprovalChecker;
         this.programPrerequisiteEvaluator = programPrerequisiteEvaluator;
+        this.sectionClosureGuard = sectionClosureGuard;
+        this.courseworkCountFinder = courseworkCountFinder;
+        this.slotValidator = slotValidator;
+    }
+
+    private void requireSectionNotClosedUnlessFinal(CreateGradeItemRequest request, SectionKind kind, Long sectionId) {
+        if (request.type() != GradeItemType.FINAL) {
+            sectionClosureGuard.requireNotClosed(kind, sectionId);
+        }
     }
 
     @Transactional
@@ -118,7 +146,9 @@ public class GradeItemRecorder {
         requireFinalFromExamBoard(request);
         sectionEnrollmentFinder.lockProgramEnrollment(enrollmentId);
         SubjectSectionEnrollment enrollment = sectionEnrollmentFinder.findProgramEnrollment(enrollmentId);
-        EvaluationScheme scheme = enrollment.getSubjectSection().getEvaluationScheme();
+        enrollment.getProgramEnrollment().requireActive();
+        requireSectionNotClosedUnlessFinal(request, SectionKind.PROGRAM, enrollment.getSubjectSection().getId());
+        EvaluationScheme scheme = schemeLoader.ofProgramSection(enrollment.getSubjectSection());
         ExamBoard examBoard = validateGradeSource(
                 request.examBoardId(), instructorId,
                 () -> sectionTeachingFinder
@@ -132,6 +162,8 @@ public class GradeItemRecorder {
         if (scheme == null) {
             throw new NoEvaluationSchemeException(enrollment.getSubjectSection().getId());
         }
+        slotValidator.requireWithinConfiguredSlots(
+                SectionKind.PROGRAM, enrollment.getSubjectSection().getId(), scheme, request.type(), request.sequenceNumber());
         publicationLock.requireUnlocked(
                 SectionKind.PROGRAM, enrollment.getSubjectSection().getId(), request.type(), request.sequenceNumber());
         if (request.type() == GradeItemType.EXAM) {
@@ -148,10 +180,14 @@ public class GradeItemRecorder {
         requirePrerequisitesApprovedForFinalExam(request, enrollment, correction);
         auditFinalRevert(gradeItem, request, correction, instructorId, SectionKind.PROGRAM,
                 enrollment.getSubjectSection().getId(), enrollmentId);
+        Grade previousScore = gradeItem.getScore();
         gradeItem.setProgramSubjectSectionEnrollment(enrollment);
         applyData(gradeItem, request, examBoard);
         gradeItem = gradeItemRepository.save(gradeItem);
         applyProgramEnrollmentCondition(enrollment, correction, false);
+        announceFinalSaved(gradeItem, previousScore, correction, request.reason(),
+                enrollment.getSubjectSection().getId(), enrollment.getSubjectSection().getName(),
+                enrollment.getStudent().getPerson().getId());
         return gradeItem;
     }
 
@@ -202,7 +238,7 @@ public class GradeItemRecorder {
     @Transactional
     public void recalculateProgramEnrollmentCondition(Long enrollmentId) {
         sectionEnrollmentFinder.findProgramEnrollmentIfPresent(enrollmentId)
-                .filter(enrollment -> enrollment.getSubjectSection().getEvaluationScheme() != null)
+                .filter(enrollment -> schemeLoader.ofProgramSection(enrollment.getSubjectSection()) != null)
                 .ifPresent(enrollment -> {
                     sectionEnrollmentFinder.lockProgramEnrollment(enrollmentId);
                     applyProgramEnrollmentCondition(enrollment, false, true);
@@ -212,7 +248,7 @@ public class GradeItemRecorder {
     @Transactional
     public void recalculateCourseEnrollmentCondition(Long enrollmentId) {
         sectionEnrollmentFinder.findCourseEnrollmentIfPresent(enrollmentId)
-                .filter(enrollment -> enrollment.getCourseSubjectSection().getEvaluationScheme() != null)
+                .filter(enrollment -> schemeLoader.ofCourseSection(enrollment.getCourseSubjectSection()) != null)
                 .ifPresent(enrollment -> {
                     sectionEnrollmentFinder.lockCourseEnrollment(enrollmentId);
                     applyCourseEnrollmentCondition(enrollment, false, true);
@@ -222,7 +258,7 @@ public class GradeItemRecorder {
     private void applyProgramEnrollmentCondition(
             SubjectSectionEnrollment enrollment, boolean finalCorrection, boolean rebuildFromItems) {
         Long enrollmentId = enrollment.getId();
-        EvaluationScheme scheme = enrollment.getSubjectSection().getEvaluationScheme();
+        EvaluationScheme scheme = schemeLoader.ofProgramSection(enrollment.getSubjectSection());
         List<GradeItem> items = publishedGradeItemSelector.selectPublished(
                 SectionKind.PROGRAM, enrollment.getSubjectSection().getId(),
                 gradeItemRepository.findByProgramSubjectSectionEnrollmentId(enrollmentId));
@@ -231,19 +267,21 @@ public class GradeItemRecorder {
         var current = rebuild ? EnrollmentStatus.ENROLLED : enrollment.statusAssumingRegularWhen(finalCorrection);
         BooleanSupplier prerequisitesMet = () -> programPrerequisiteEvaluator.areAllApprovedOrWaivedOrSubjectOutsidePlan(
                 enrollment.getProgramEnrollment().getId(), enrollment.subjectId());
+        Supplier<UnmetApprovalRequirements> unmetApprovalRequirements = () -> approvalRequirementsEvaluator.evaluate(
+                new ApprovalRequirementContext(prerequisitesMet));
         Long programEnrollmentId = enrollment.getProgramEnrollment().getId();
+        int courseworkCount = courseworkCountFinder.findExpectedCount(SectionKind.PROGRAM, enrollment.getSubjectSection().getId());
         boolean wasApproved = enrollment.getStatus() == EnrollmentStatus.APPROVED;
-        if (rebuildFromItems && isApprovedByFinalExam(enrollment)) {
-            PrerequisiteGatedOutcome gated = outcomeCalculator.promotionPolicy().restrictApprovalWhenPrerequisitesUnmet(
-                    outcomeCalculator.calculate(scheme, items, EnrollmentStatus.REGULAR, maxFinalExamAttempts), prerequisitesMet);
-            if (gated.forcedFinalCondition().isPresent()) {
-                revertApprovalLosingPrerequisites(enrollment);
-            }
+        if (rebuildFromItems && isFinalExamBased(enrollment)) {
+            reevaluateFinalExamApproval(enrollment, scheme, courseworkCount, items, maxFinalExamAttempts, unmetApprovalRequirements);
             return;
         }
-        Optional<CourseworkOutcome> calculated = outcomeCalculator.promotionPolicy().restrictApprovalWhenPrerequisitesUnmet(
-                outcomeCalculator.calculate(scheme, items, current, maxFinalExamAttempts), prerequisitesMet)
-                .outcome();
+        Optional<CourseworkOutcome> calculatedOutcome = outcomeCalculator.promotionPolicy().discardExpiredPromotion(
+                outcomeCalculator.calculate(scheme, courseworkCount, items, current, maxFinalExamAttempts), enrollment.isPromotionExpired());
+        RequirementGatedOutcome gated =
+                outcomeCalculator.promotionPolicy().holdApprovalUntilRequirementsMet(calculatedOutcome, unmetApprovalRequirements);
+        Optional<CourseworkOutcome> calculated =
+                outcomeCalculator.promotionPolicy().keepPromotionAwaitingRequirements(calculatedOutcome, gated);
         CourseworkOutcome result = outcomeCalculator.regularityPolicy().holdWhileFree(
                 calculated,
                 current, () -> absenceFreeStatusChecker.isProgramEnrollmentFreeByAbsences(enrollmentId)).orElse(null);
@@ -263,10 +301,41 @@ public class GradeItemRecorder {
             } else if (losesApproval) {
                 graduationRequestTrigger.flagGraduationRequestOutdated(programEnrollmentId);
             }
+            if (wasApproved != (result.status() == EnrollmentStatus.APPROVED)) {
+                publishApprovalStandingChanged(enrollment, result.status() == EnrollmentStatus.APPROVED);
+            }
         }
     }
 
-    private void revertApprovalLosingPrerequisites(SubjectSectionEnrollment enrollment) {
+    private void reevaluateFinalExamApproval(
+            SubjectSectionEnrollment enrollment, EvaluationScheme scheme, int courseworkCount, List<GradeItem> items,
+            Integer maxFinalExamAttempts, Supplier<UnmetApprovalRequirements> unmetApprovalRequirements) {
+        RequirementGatedOutcome gated = outcomeCalculator.promotionPolicy().holdApprovalUntilRequirementsMet(
+                outcomeCalculator.calculate(scheme, courseworkCount, items, EnrollmentStatus.REGULAR, maxFinalExamAttempts),
+                unmetApprovalRequirements);
+        boolean pending = enrollment.getStatus() == EnrollmentStatus.APPROVAL_PENDING;
+        if (gated.forcedFinalCondition().isPresent()) {
+            if (!pending) {
+                holdFinalExamApprovalLosingRequirements(enrollment);
+            }
+            return;
+        }
+        boolean approvedAgain = gated.outcome().filter(outcome -> outcome.status() == EnrollmentStatus.APPROVED).isPresent();
+        if (pending && approvedAgain) {
+            sectionEnrollmentOutcomeRecorder.recordProgramOutcome(
+                    enrollment.getId(), EnrollmentStatus.APPROVED, enrollment.getFinalScore(), FinalGradeType.FINAL_EXAM, true);
+            graduationRequestTrigger.requestGraduationIfEligible(enrollment.getProgramEnrollment().getId());
+            publishApprovalStandingChanged(enrollment, true);
+        }
+    }
+
+    private void publishApprovalStandingChanged(SubjectSectionEnrollment enrollment, boolean approved) {
+        eventPublisher.publishEvent(SubjectApprovalStandingChangedEvent.changedFor(
+                enrollment.getProgramEnrollment().getId(), enrollment.getProgramEnrollment().getPlan().getId(),
+                enrollment.subjectId(), approved));
+    }
+
+    private void holdFinalExamApprovalLosingRequirements(SubjectSectionEnrollment enrollment) {
         Long programEnrollmentId = enrollment.getProgramEnrollment().getId();
         if (graduationRequestTrigger.isGraduationFinalized(programEnrollmentId)) {
             graduationRequestTrigger.flagGraduationRequestOutdated(programEnrollmentId);
@@ -284,8 +353,10 @@ public class GradeItemRecorder {
                 lastFinal.map(GradeItem::getId).orElse(null), lastFinal.map(GradeItem::getSequenceNumber).orElse(null),
                 enrollment.getFinalScore(), "Sistema: correlativa sin aprobar (" + unmet + ")", SectionKind.PROGRAM,
                 enrollment.getSubjectSection().getId(), enrollment.getId());
-        sectionEnrollmentOutcomeRecorder.recordProgramOutcome(enrollment.getId(), EnrollmentStatus.REGULAR, null, null, true);
+        sectionEnrollmentOutcomeRecorder.recordProgramOutcome(
+                enrollment.getId(), EnrollmentStatus.APPROVAL_PENDING, enrollment.getFinalScore(), FinalGradeType.FINAL_EXAM, true);
         graduationRequestTrigger.flagGraduationRequestOutdated(programEnrollmentId);
+        publishApprovalStandingChanged(enrollment, false);
         Person student = enrollment.getStudent().getPerson();
         eventPublisher.publishEvent(SubjectApprovalRevertedEvent.revertedFor(
                 student.getId(), enrollment.getSubjectSection().getSubject().getName(), unmetNames));
@@ -297,7 +368,8 @@ public class GradeItemRecorder {
         requireFinalFromExamBoard(request);
         sectionEnrollmentFinder.lockCourseEnrollment(enrollmentId);
         CourseSubjectSectionEnrollment enrollment = sectionEnrollmentFinder.findCourseEnrollment(enrollmentId);
-        EvaluationScheme scheme = enrollment.getCourseSubjectSection().getEvaluationScheme();
+        requireSectionNotClosedUnlessFinal(request, SectionKind.COURSE, enrollment.getCourseSubjectSection().getId());
+        EvaluationScheme scheme = schemeLoader.ofCourseSection(enrollment.getCourseSubjectSection());
         ExamBoard examBoard = validateGradeSource(
                 request.examBoardId(), instructorId,
                 () -> sectionTeachingFinder
@@ -312,6 +384,8 @@ public class GradeItemRecorder {
         if (scheme == null) {
             throw new NoEvaluationSchemeException(enrollment.getCourseSubjectSection().getId());
         }
+        slotValidator.requireWithinConfiguredSlots(
+                SectionKind.COURSE, enrollment.getCourseSubjectSection().getId(), scheme, request.type(), request.sequenceNumber());
         publicationLock.requireUnlocked(
                 SectionKind.COURSE, enrollment.getCourseSubjectSection().getId(), request.type(), request.sequenceNumber());
         if (request.type() == GradeItemType.EXAM) {
@@ -327,17 +401,21 @@ public class GradeItemRecorder {
         requireEligibleForFinalExam(request, correction, () -> finalExamEligibilityEvaluator.requireEligibleToLoad(enrollment));
         auditFinalRevert(gradeItem, request, correction, instructorId, SectionKind.COURSE,
                 enrollment.getCourseSubjectSection().getId(), enrollmentId);
+        Grade previousScore = gradeItem.getScore();
         gradeItem.setCourseSubjectSectionEnrollment(enrollment);
         applyData(gradeItem, request, examBoard);
         gradeItem = gradeItemRepository.save(gradeItem);
         applyCourseEnrollmentCondition(enrollment, correction, false);
+        announceFinalSaved(gradeItem, previousScore, correction, request.reason(),
+                enrollment.getCourseSubjectSection().getId(), enrollment.getCourseSubjectSection().getName(),
+                enrollment.getStudent().getPerson().getId());
         return gradeItem;
     }
 
     private void applyCourseEnrollmentCondition(
             CourseSubjectSectionEnrollment enrollment, boolean finalCorrection, boolean rebuildFromItems) {
         Long enrollmentId = enrollment.getId();
-        EvaluationScheme scheme = enrollment.getCourseSubjectSection().getEvaluationScheme();
+        EvaluationScheme scheme = schemeLoader.ofCourseSection(enrollment.getCourseSubjectSection());
         List<GradeItem> items = publishedGradeItemSelector.selectPublished(
                 SectionKind.COURSE, enrollment.getCourseSubjectSection().getId(),
                 gradeItemRepository.findByCourseSubjectSectionEnrollmentId(enrollmentId));
@@ -345,7 +423,7 @@ public class GradeItemRecorder {
         boolean rebuild = rebuildFromItems && isRebuildable(enrollment.getStatus(), enrollment.getFinalGradeType());
         var current = rebuild ? EnrollmentStatus.ENROLLED : enrollment.statusAssumingRegularWhen(finalCorrection);
         CourseworkOutcome result = outcomeCalculator.regularityPolicy().holdWhileFree(
-                outcomeCalculator.calculate(scheme, items, current, maxFinalExamAttempts),
+                outcomeCalculator.calculate(scheme, 0, items, current, maxFinalExamAttempts),
                 current, () -> absenceFreeStatusChecker.isCourseEnrollmentFreeByAbsences(enrollmentId)).orElse(null);
         if (result == null && (finalCorrection || rebuild)) {
             result = new CourseworkOutcome(current, null, null);
@@ -445,8 +523,10 @@ public class GradeItemRecorder {
         finalGradeRevertAuditor.recordRevert(existing, newScore, request.reason(), kind, sectionId, enrollmentId, actorPersonId);
     }
 
-    private static boolean isApprovedByFinalExam(SubjectSectionEnrollment enrollment) {
-        return enrollment.getStatus() == EnrollmentStatus.APPROVED && enrollment.getFinalGradeType() == FinalGradeType.FINAL_EXAM;
+    private static boolean isFinalExamBased(SubjectSectionEnrollment enrollment) {
+        boolean approvedOrPending = enrollment.getStatus() == EnrollmentStatus.APPROVED
+                || enrollment.getStatus() == EnrollmentStatus.APPROVAL_PENDING;
+        return approvedOrPending && enrollment.getFinalGradeType() == FinalGradeType.FINAL_EXAM;
     }
 
     private boolean isFinalCorrection(GradeItem existing, CreateGradeItemRequest request) {
@@ -464,6 +544,23 @@ public class GradeItemRecorder {
     private void requireEligibleForFinalExam(CreateGradeItemRequest request, boolean correction, Runnable eligibilityCheck) {
         if (request.type() == GradeItemType.FINAL && !correction) {
             eligibilityCheck.run();
+        }
+    }
+
+    private void announceFinalSaved(GradeItem gradeItem, Grade previousScore, boolean correction, String reason,
+                                    Long sectionId, String sectionName, Long studentPersonId) {
+        if (gradeItem.getType() != GradeItemType.FINAL) {
+            return;
+        }
+        int sequence = SectionGradeItemPublication.sequenceKey(gradeItem.getSequenceNumber());
+        if (!correction) {
+            eventPublisher.publishEvent(GradesPublishedEvent.publishedFor(
+                    sectionId, sectionName, gradeItem.getType().displayName(), sequence, List.of(studentPersonId)));
+            return;
+        }
+        if (!gradeItem.getScore().equals(previousScore)) {
+            eventPublisher.publishEvent(GradeCorrectedEvent.correctedFor(
+                    gradeItem.getId(), studentPersonId, sectionName, gradeItem.getType().displayName(), sequence, reason));
         }
     }
 

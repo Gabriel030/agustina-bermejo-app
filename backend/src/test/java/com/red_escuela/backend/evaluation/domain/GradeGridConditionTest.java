@@ -16,6 +16,12 @@ class GradeGridConditionTest {
     }
 
     @Test
+    void approvalPendingHasItsOwnCondition() {
+        assertThat(GradeGridCondition.of(EnrollmentStatus.APPROVAL_PENDING, false)).isEqualTo(GradeGridCondition.APPROVAL_PENDING);
+        assertThat(GradeGridCondition.of(EnrollmentStatus.APPROVAL_PENDING, true)).isEqualTo(GradeGridCondition.APPROVAL_PENDING);
+    }
+
+    @Test
     void enrolledAndInProgressAreFreeOnlyWhenOverTheAbsenceLimit() {
         assertThat(GradeGridCondition.of(EnrollmentStatus.ENROLLED, true)).isEqualTo(GradeGridCondition.FREE);
         assertThat(GradeGridCondition.of(EnrollmentStatus.IN_PROGRESS, true)).isEqualTo(GradeGridCondition.FREE);

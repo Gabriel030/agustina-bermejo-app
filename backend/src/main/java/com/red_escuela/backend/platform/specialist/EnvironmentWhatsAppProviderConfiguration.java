@@ -10,23 +10,22 @@ public class EnvironmentWhatsAppProviderConfiguration implements WhatsAppProvide
 
     private static final String NONE = "none";
 
-    private static final String META = "meta";
+    private static final String BREVO = "brevo";
 
     private final String provider;
-    private final boolean metaCredentialsComplete;
+    private final boolean brevoCredentialsComplete;
 
     public EnvironmentWhatsAppProviderConfiguration(
             @Value("${app.broadcast.providers.whatsapp.provider:none}") String provider,
-            @Value("${app.broadcast.providers.whatsapp.meta.phone-number-id:}") String phoneNumberId,
-            @Value("${app.broadcast.providers.whatsapp.meta.business-account-id:}") String businessAccountId,
-            @Value("${app.broadcast.providers.whatsapp.meta.access-token:}") String accessToken) {
+            @Value("${app.broadcast.providers.whatsapp.brevo.api-key:}") String apiKey,
+            @Value("${app.broadcast.providers.whatsapp.brevo.sender-number:}") String senderNumber) {
         this.provider = provider == null || provider.isBlank() ? NONE : provider.strip().toLowerCase(Locale.ROOT);
-        this.metaCredentialsComplete = !isBlank(phoneNumberId) && !isBlank(businessAccountId) && !isBlank(accessToken);
+        this.brevoCredentialsComplete = !isBlank(apiKey) && !isBlank(senderNumber);
     }
 
     @Override
     public boolean isConfigured() {
-        return META.equals(provider) && metaCredentialsComplete;
+        return BREVO.equals(provider) && brevoCredentialsComplete;
     }
 
     private static boolean isBlank(String value) {

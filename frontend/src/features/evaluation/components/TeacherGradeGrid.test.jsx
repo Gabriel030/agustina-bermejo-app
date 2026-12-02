@@ -32,6 +32,7 @@ const grid = {
       dni: '42007315',
       condition: 'REGULAR',
       finalEnabled: true,
+      pendingRequirements: [],
       grades: [{ gradeItemId: 1, type: 'EXAM', sequenceNumber: 1, score: 7, date: '2026-09-16T10:00:00', comments: null, published: false, corrected: false, version: 0 }],
     },
     {
@@ -41,6 +42,7 @@ const grid = {
       dni: '40118992',
       condition: 'FREE',
       finalEnabled: false,
+      pendingRequirements: [],
       grades: [],
     },
   ],
@@ -78,6 +80,19 @@ describe('TeacherGradeGrid', () => {
     expect(screen.getAllByLabelText('Se carga desde la mesa de examen')).toHaveLength(2);
     const rows = screen.getAllByRole('row');
     expect(within(rows[1]).getByText('Acosta, Joaquín')).toBeInTheDocument();
+  });
+
+  it('shows the approval pending badge and the missing subjects under the student', async () => {
+    const pendingGrid = {
+      ...grid,
+      students: [{ ...grid.students[0], condition: 'APPROVAL_PENDING', pendingRequirements: ['Didáctica General', 'Psicología'] }],
+    };
+    useGrid(pendingGrid);
+    renderWithProviders(<TeacherGradeGrid sectionId="7" kind="PROGRAM" />);
+
+    await screen.findByLabelText('Parcial 1 de Benítez, Lucía');
+    expect(screen.getAllByText('Promocionada · falta aprobar').length).toBeGreaterThan(0);
+    expect(screen.getByText('falta: Didáctica General, Psicología')).toBeInTheDocument();
   });
 
   it('shows the overflow indicator on the right only while the grid is wider than its container', async () => {

@@ -1,6 +1,16 @@
 package com.red_escuela.backend.evaluation.specialist;
 
+import com.red_escuela.backend.testsupport.ApprovedSectionConfigFixture;
+import com.red_escuela.backend.evaluation.api.ClosureNotificationTargetsFinder;
+import com.red_escuela.backend.evaluation.domain.ClosureExportFormat;
+import com.red_escuela.backend.evaluation.domain.ClosureViewerProfile;
+import org.apache.pdfbox.Loader;
+import org.apache.pdfbox.pdmodel.PDDocument;
+import org.apache.pdfbox.text.PDFTextStripper;
+import org.apache.poi.xssf.usermodel.XSSFWorkbook;
+import java.io.ByteArrayInputStream;
 import com.red_escuela.backend.evaluation.api.ClosureReportNumberAllocator;
+import com.red_escuela.backend.evaluation.api.ClosureStudentNotificationTarget;
 import com.jayway.jsonpath.JsonPath;
 import com.red_escuela.backend.academicstructure.domain.InstructorRole;
 import com.red_escuela.backend.academicstructure.domain.RequirementType;
@@ -154,6 +164,10 @@ class CommissionClosureQaIT extends AbstractIntegrationTest {
     private ClosureConfirmationReminderJob reminderJob;
     @Autowired
     private CommissionClosureAuditRepository auditRepository;
+    @Autowired
+    private ClosureNotificationTargetsFinder notificationTargetsFinder;
+    @Autowired
+    private ClosureExporter closureExporter;
 
     private int sequence = 84000000;
     private int labelSequence = 0;
@@ -236,6 +250,7 @@ class CommissionClosureQaIT extends AbstractIntegrationTest {
         entityManager.persist(subject);
         ProgramSubject entry = new ProgramSubject();
         entry.setProgram(program);
+        entry.setPlan(com.red_escuela.backend.testsupport.TestCurriculumPlans.planOf(program));
         entry.setSubject(subject);
         entry.setCredits(4);
         entry.setStatus(StatusType.ACTIVE);
@@ -262,8 +277,9 @@ class CommissionClosureQaIT extends AbstractIntegrationTest {
         section.setTerm(term);
         section.setMaxAbsenceRate(Percentage.ofPoints(BigDecimal.valueOf(25)));
         section.setStatus(StatusType.ACTIVE);
-        section.setEvaluationScheme(scheme);
+        section.setEvaluationSchemeId(scheme == null ? null : scheme.getId());
         entityManager.persist(section);
+        ApprovedSectionConfigFixture.persistWhenSchemeExpectsCoursework(entityManager, section);
         Person teacherPerson = persistPerson("Docente", "Zoé", "DOCENTE");
         Instructor teacher = new Instructor();
         teacher.setPerson(teacherPerson);
@@ -473,6 +489,7 @@ class CommissionClosureQaIT extends AbstractIntegrationTest {
         entityManager.persist(prerequisite);
         ProgramSubject prerequisiteEntry = new ProgramSubject();
         prerequisiteEntry.setProgram(commission.program());
+        prerequisiteEntry.setPlan(com.red_escuela.backend.testsupport.TestCurriculumPlans.planOf(commission.program()));
         prerequisiteEntry.setSubject(prerequisite);
         prerequisiteEntry.setCredits(4);
         prerequisiteEntry.setStatus(StatusType.ACTIVE);
@@ -498,7 +515,7 @@ class CommissionClosureQaIT extends AbstractIntegrationTest {
         pastSection.setTerm(past);
         pastSection.setMaxAbsenceRate(Percentage.ofPoints(BigDecimal.valueOf(25)));
         pastSection.setStatus(StatusType.ACTIVE);
-        pastSection.setEvaluationScheme(commission.scheme());
+        pastSection.setEvaluationSchemeId(commission.scheme().getId());
         entityManager.persist(pastSection);
         SubjectSectionEnrollment enrollment = new SubjectSectionEnrollment();
         enrollment.setStudent(commission.students().get(studentIndex));
@@ -532,8 +549,10 @@ class CommissionClosureQaIT extends AbstractIntegrationTest {
                 approvedEnrollment, subjectId, commission.enrollmentIds().get(1))).doesNotThrowAnyException();
         MutableClock.INSTANCE.setDate(LocalDate.of(2026, 12, 20));
         String before = sheetOf(director, commission);
-        assertThat(rowField(before, commission.enrollmentIds().get(0), "suggestedResult")).isEqualTo("GOES_TO_FINAL");
+        assertThat(rowField(before, commission.enrollmentIds().get(0), "suggestedResult")).isEqualTo("PROMOTION_CONDITIONAL");
         assertThat(rowField(before, commission.enrollmentIds().get(0), "alerts")).contains("UNMET_PREREQUISITE");
+        assertThat(rowField(before, commission.enrollmentIds().get(0), "pendingRequirements")).isEqualTo("[\"" + prerequisite.getName() + "\"]");
+        assertThat(rowField(before, commission.enrollmentIds().get(1), "pendingRequirements")).isEqualTo("[]");
         assertThat(rowField(before, commission.enrollmentIds().get(1), "suggestedResult")).isEqualTo("PROMOTES");
 
         Person directorPerson = entityManager.find(Person.class, director);
@@ -548,6 +567,71 @@ class CommissionClosureQaIT extends AbstractIntegrationTest {
                 regularEnrollment, subjectId, commission.enrollmentIds().get(0))).doesNotThrowAnyException();
         String after = sheetOf(director, commission);
         assertThat(rowField(after, commission.enrollmentIds().get(0), "suggestedResult")).isEqualTo("PROMOTES");
+    }
+
+    @Test
+    void aPromotedStudentWithAnUnmetPrerequisiteIsClosedAsApprovalPendingKeepingThePromotionGradeAndNeverAsRegular() throws Exception {
+        Commission commission = commission(TERM_END_2026);
+        Subject prerequisite = addPrerequisite(commission);
+        studentTook(commission, 0, prerequisite, EnrollmentStatus.REGULAR);
+        studentTook(commission, 1, prerequisite, EnrollmentStatus.APPROVED);
+        entityManager.flush();
+        Long admin = personWithRole("ADMINISTRATIVO");
+        MutableClock.INSTANCE.setDate(LocalDate.of(2026, 12, 20));
+        confirmAsTeacher(commission);
+
+        approveAs(admin, commission, APPROVE_BODY);
+        entityManager.flush();
+        entityManager.clear();
+
+        SubjectSectionEnrollment pending = entityManager.find(SubjectSectionEnrollment.class, commission.enrollmentIds().get(0));
+        assertThat(pending.getStatus()).isEqualTo(EnrollmentStatus.APPROVAL_PENDING);
+        assertThat(pending.getFinalGradeType()).isEqualTo(FinalGradeType.PROMOTION);
+        assertThat(pending.getFinalScore()).isEqualTo(Grade.of(new BigDecimal("8.50")));
+        assertThat(pending.hasRegularCoursework()).isFalse();
+        SubjectSectionEnrollment approved = entityManager.find(SubjectSectionEnrollment.class, commission.enrollmentIds().get(1));
+        assertThat(approved.getStatus()).isEqualTo(EnrollmentStatus.APPROVED);
+
+        String grid = call(commission.teacherPersonId(), get("/program-sections/" + commission.sectionId() + "/grade-grid"))
+                .getResponse().getContentAsString();
+        assertThat(gridField(grid, commission.enrollmentIds().get(0), "condition")).isEqualTo("APPROVAL_PENDING");
+        assertThat(gridField(grid, commission.enrollmentIds().get(0), "pendingRequirements")).isEqualTo("[\"" + prerequisite.getName() + "\"]");
+        assertThat(gridField(grid, commission.enrollmentIds().get(1), "condition")).isEqualTo("APPROVED");
+        assertThat(gridField(grid, commission.enrollmentIds().get(1), "pendingRequirements")).isEqualTo("[]");
+
+        Long closureId = jdbc.queryForObject("select id from commission_closure where section_id = ?", Long.class, commission.sectionId());
+        List<String> labels = notificationTargetsFinder.findClosureTargets(closureId).students().stream()
+                .map(ClosureStudentNotificationTarget::resultLabel).toList();
+        assertThat(labels).contains("Promocionada, falta: " + prerequisite.getName(), "Promociona");
+        var targets = notificationTargetsFinder.findClosureTargets(closureId);
+        assertThat((long) targets.promotedPendingRequirements())
+                .isEqualTo(labels.stream().filter(label -> label.startsWith("Promocionada, falta")).count());
+        assertThat((long) targets.goingToFinal()).isEqualTo(labels.stream().filter("Va a final"::equals).count());
+
+        studentTook(commission, 0, prerequisite, EnrollmentStatus.APPROVED);
+        entityManager.flush();
+        entityManager.clear();
+        Long reprintedEnrollment = commission.enrollmentIds().get(0);
+        String reprintedSheet = sheetOf(admin, commission);
+        assertThat(rowField(reprintedSheet, reprintedEnrollment, "suggestedResult")).isEqualTo("PROMOTION_CONDITIONAL");
+        assertThat(rowField(reprintedSheet, reprintedEnrollment, "pendingRequirements")).isEqualTo("[]");
+        byte[] pdf = closureExporter.export(closureId, ClosureExportFormat.PDF, ClosureViewerProfile.STAFF, null).content();
+        try (PDDocument document = Loader.loadPDF(pdf)) {
+            String text = new PDFTextStripper().getText(document);
+            assertThat(text).contains("Sí Sí Sí Promocionada\n");
+            assertThat(text.split("Va a final", -1).length - 1).isEqualTo(targets.goingToFinal());
+        }
+        byte[] workbook = closureExporter.export(closureId, ClosureExportFormat.XLSX, ClosureViewerProfile.STAFF, null).content();
+        try (XSSFWorkbook book = new XSSFWorkbook(new ByteArrayInputStream(workbook))) {
+            List<String> cells = new ArrayList<>();
+            book.getSheetAt(0).forEach(row -> row.forEach(cell -> cells.add(cell.getStringCellValue())));
+            assertThat(cells).contains("Promocionada").doesNotContain("Promoción condicionada");
+        }
+    }
+
+    private String gridField(String grid, Long enrollmentId, String field) {
+        List<Object> values = JsonPath.read(grid, "$.students[?(@.enrollmentId==" + enrollmentId + ")]." + field);
+        return values.isEmpty() ? null : String.valueOf(values.get(0));
     }
 
     @Test

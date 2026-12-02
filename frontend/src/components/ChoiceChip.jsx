@@ -28,7 +28,7 @@ const TONE = {
   },
 };
 
-const chipBase = cva('transition-colors', {
+const chipBase = cva('transition-colors duration-(--dur-fast) ease-(--ease-out)', {
   variants: {
     shape: SHAPE,
     size: SIZE,

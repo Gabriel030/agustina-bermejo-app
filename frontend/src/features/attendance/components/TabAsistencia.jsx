@@ -20,6 +20,7 @@ const ESTADO_PILL = {
   IN_PROGRESS: { label: 'En curso', tone: 'accent' },
   WAITLISTED: { label: 'En lista de espera', tone: 'warning' },
   WAITLIST_EXPIRED: { label: 'Lista de espera vencida', tone: 'neutral' },
+  APPROVAL_PENDING: { label: 'Promocionada · falta aprobar', tone: 'warning' },
   ENROLLED: { label: 'Inscripto', tone: 'accent' },
   APPROVED: { label: 'Aprobada', tone: 'success' },
   FAILED: { label: 'Desaprobada', tone: 'danger' },
@@ -63,7 +64,7 @@ export function TabAsistencia({ carreraId }) {
   return (
     <div className="flex flex-col gap-4">
       <Tabs value={subTab} onValueChange={cambiarSubTab}>
-        <TabsList variant="segmented">
+        <TabsList variant="line">
           {SUB_TABS.map(({ id, label }) => (
             <TabsTrigger key={id} value={id}>{label}</TabsTrigger>
           ))}

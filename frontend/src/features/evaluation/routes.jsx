@@ -1,5 +1,6 @@
 import { lazyPage } from '@/routes/lazyPage';
 const PreceptorMesaExamen = lazyPage(() => import('@/features/evaluation/pages/PreceptorMesaExamen'), 'PreceptorMesaExamen');
+const NuevoLlamadoMesa = lazyPage(() => import('@/features/evaluation/pages/NuevoLlamadoMesa'), 'NuevoLlamadoMesa');
 const DirectorAprobacionesConfigEvaluacion = lazyPage(() => import('@/features/evaluation/pages/DirectorAprobacionesConfigEvaluacion'), 'DirectorAprobacionesConfigEvaluacion');
 const DirectorEsquemasEvaluacion = lazyPage(() => import('@/features/evaluation/pages/DirectorEsquemasEvaluacion'), 'DirectorEsquemasEvaluacion');
 const DirectorRevisarConfiguracion = lazyPage(() => import('@/features/evaluation/pages/DirectorRevisarConfiguracion'), 'DirectorRevisarConfiguracion');
@@ -16,6 +17,10 @@ export const routes = {
     { roles: ['administrativo'], path: 'mesas-de-examen', element: <PreceptorMesaExamen role="administrativo" /> },
     { roles: ['docente'], path: 'mesas-de-examen', element: <PreceptorMesaExamen role="docente" /> },
     { roles: ['director'], path: 'mesas-de-examen', element: <PreceptorMesaExamen role="director" /> },
+    { roles: ['preceptor'], path: 'mesas-de-examen/nuevo', element: <NuevoLlamadoMesa role="preceptor" /> },
+    { roles: ['administrativo'], path: 'mesas-de-examen/nuevo', element: <NuevoLlamadoMesa role="administrativo" /> },
+    { roles: ['director'], path: 'mesas-de-examen/nuevo', element: <NuevoLlamadoMesa role="director" /> },
+    { roles: ['docente'], path: 'mesas-de-examen/nuevo', element: <NuevoLlamadoMesa role="docente" /> },
     { roles: ['docente'], path: 'mis-comisiones/:sectionId/cierre', element: <DocenteClosureSheet /> },
     { roles: ['preceptor'], path: 'cierre-de-comision/:sectionId', element: <StaffClosureSheet role="preceptor" /> },
     { roles: ['administrativo'], path: 'cierre-de-comision/:sectionId', element: <StaffClosureSheet role="administrativo" /> },

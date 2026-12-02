@@ -1,5 +1,6 @@
 package com.red_escuela.backend.evaluation.specialist;
 
+import com.red_escuela.backend.testsupport.ApprovedSectionConfigFixture;
 import com.red_escuela.backend.evaluation.api.ClosureReportNumberAllocator;
 import tools.jackson.databind.ObjectMapper;
 import com.red_escuela.backend.evaluation.domain.ClosureExportFormat;
@@ -139,6 +140,7 @@ class CommissionClosureApprovalIT extends AbstractIntegrationTest {
         entityManager.persist(subject);
         ProgramSubject entry = new ProgramSubject();
         entry.setProgram(program);
+        entry.setPlan(com.red_escuela.backend.testsupport.TestCurriculumPlans.planOf(program));
         entry.setSubject(subject);
         entry.setCredits(4);
         entry.setStatus(StatusType.ACTIVE);
@@ -165,8 +167,9 @@ class CommissionClosureApprovalIT extends AbstractIntegrationTest {
         section.setTerm(term);
         section.setMaxAbsenceRate(Percentage.ofPoints(BigDecimal.valueOf(25)));
         section.setStatus(StatusType.ACTIVE);
-        section.setEvaluationScheme(scheme);
+        section.setEvaluationSchemeId(scheme == null ? null : scheme.getId());
         entityManager.persist(section);
+        ApprovedSectionConfigFixture.persistWhenSchemeExpectsCoursework(entityManager, section);
         Person teacherPerson = persistPerson();
         teacherPersonId = teacherPerson.getId();
         Instructor teacher = persistInstructor(teacherPerson);
@@ -526,5 +529,32 @@ class CommissionClosureApprovalIT extends AbstractIntegrationTest {
 
     private Clock fixedClock(int year, int month, int day) {
         return Clock.fixed(LocalDate.of(year, month, day).atStartOfDay().toInstant(ZoneOffset.UTC), ZoneOffset.UTC);
+    }
+
+    @Test
+    void givenAnExpiredPromotion_whenTheClosureIsReopenedAndApproved_thenTheStudentGoesToFinalInsteadOfBeingPromotedAgain() {
+        confirmedSection();
+        approver.approveClosure(ClosureSectionKind.PROGRAM, sectionId, "Libro 3", "Folio 12", false);
+        flushAndClear();
+        actAs(directorPersonId());
+        reopener.reopenClosure(ClosureSectionKind.PROGRAM, sectionId, "Se reabre para revisar la sección");
+        flushAndClear();
+        jdbcTemplate.update("update subject_section_enrollment set promotion_expired_on = ? where id = ?",
+                LocalDate.of(2026, 12, 21), enrollments.get(0));
+
+        sheetReader.readSheet(ClosureSectionKind.PROGRAM, sectionId, ClosureViewerProfile.STAFF, null);
+        flushAndClear();
+
+        assertThat(closureStudentRepository.findByClosureId(closure().getId()))
+                .filteredOn(row -> row.getEnrollmentId().equals(enrollments.get(0)))
+                .extracting(row -> row.getFinalCondition())
+                .containsExactly(ClosureFinalCondition.GOES_TO_FINAL);
+        actAs(teacherPersonId);
+        teacherConfirmer.confirmClosure(ClosureSectionKind.PROGRAM, sectionId, teacherInstructorId);
+        actAs(directorPersonId());
+        approver.approveClosure(ClosureSectionKind.PROGRAM, sectionId, "Libro 3", "Folio 13", false);
+        flushAndClear();
+        assertThat(enrollment(0).getStatus()).isEqualTo(EnrollmentStatus.REGULAR);
+        assertThat(enrollment(0).getFinalScore()).isNull();
     }
 }

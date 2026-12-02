@@ -30,7 +30,6 @@ import com.red_escuela.backend.shared.pagination.PageResponse;
 import com.red_escuela.backend.shared.permission.RequiresPermission;
 import jakarta.validation.Valid;
 import java.io.IOException;
-import java.util.List;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -93,8 +92,9 @@ public class DataImportController {
 
     @GetMapping
     @RequiresPermission(code = "dataimport.read", legacyRoles = "ROLE_DIRECTOR")
-    public List<ImportBatchResponse> listBatches() {
-        return listImportBatchesUseCase.list();
+    public PageResponse<ImportBatchResponse> listBatches(@RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size) {
+        return listImportBatchesUseCase.list(page, size);
     }
 
     @GetMapping("/{id}")
@@ -107,9 +107,9 @@ public class DataImportController {
     @RequiresPermission(code = "dataimport.upload", legacyRoles = "ROLE_DIRECTOR")
     public ImportBatchResponse uploadFile(@PathVariable Long id, @PathVariable ImportEntityType entityType,
             @RequestParam("file") MultipartFile file) {
+        String name = file.getOriginalFilename() == null ? "archivo.csv" : file.getOriginalFilename();
         try {
-            String name = file.getOriginalFilename() == null ? "archivo.csv" : file.getOriginalFilename();
-            return uploadImportFileUseCase.upload(new UploadImportFileCommand(id, entityType, name, file.getBytes()));
+            return uploadImportFileUseCase.upload(new UploadImportFileCommand(id, entityType, name, file.getInputStream()));
         } catch (IOException e) {
             throw new ImportFileUnreadableException();
         }
