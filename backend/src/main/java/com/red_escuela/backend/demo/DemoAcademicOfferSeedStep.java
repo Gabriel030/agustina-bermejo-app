@@ -62,6 +62,10 @@ public class DemoAcademicOfferSeedStep implements DemoSeedStep {
         return jdbcTemplate.queryForObject("select id from person where username = 'preceptor.demo'", Long.class);
     }
 
+    private long findCoursePreceptorId() {
+        return jdbcTemplate.queryForObject("select id from person where username = 'preceptor2.demo'", Long.class);
+    }
+
     private long findLeadTeacherId() {
         for (JsonNode instructor : session.api().get(DemoPersona.ADMIN, "/instructors")) {
             if (DemoPersona.TEACHER_FULL_NAME.equals(instructor.path("name").asString(""))) {
@@ -235,7 +239,7 @@ public class DemoAcademicOfferSeedStep implements DemoSeedStep {
         course.put("price", Map.of("amount", spec.price().toPlainString(), "currency", "ARS"));
         course.put("durationMonths", spec.durationMonths());
         course.put("teachingMode", spec.teachingMode());
-        long preceptorId = findPreceptorId();
+        long preceptorId = findCoursePreceptorId();
         course.put("responsiblePreceptorIds", List.of(preceptorId));
         long courseId = session.api().post(DemoPersona.ADMIN, "/courses", course).get("id").asLong();
         session.courseIdsByName().put(spec.name(), courseId);
