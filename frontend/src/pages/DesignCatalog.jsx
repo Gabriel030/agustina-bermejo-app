@@ -29,7 +29,7 @@ import { ThemeToggle } from '@/components/ThemeToggle';
 const BUTTON_VARIANTS = ['default', 'outline', 'secondary', 'ghost', 'destructive', 'link', 'text', 'subtle', 'ghost-destructive', 'primary'];
 const BUTTON_SIZES = ['default', 'sm', 'lg'];
 const PILL_TONES = ['success', 'warning', 'danger', 'accent', 'neutral'];
-const BADGE_VARIANTS = ['default', 'secondary', 'destructive', 'outline', 'ghost'];
+const BADGE_VARIANTS = ['default', 'secondary', 'destructive', 'outline', 'ghost', 'neutral', 'accent', 'success', 'warning', 'danger'];
 const PROGRESS_TONES = ['accent', 'success', 'danger'];
 const STEPS = [
   { key: 'data', label: 'Datos' },
@@ -210,6 +210,13 @@ export function DesignCatalog() {
             <TabsTrigger value="archive" disabled>Archivo</TabsTrigger>
           </TabsList>
         </Tabs>
+        <Tabs defaultValue="all">
+          <TabsList variant="segmented" aria-label="Filtro por estado">
+            <TabsTrigger value="all">Todos</TabsTrigger>
+            <TabsTrigger value="open">Abiertos</TabsTrigger>
+            <TabsTrigger value="closed">Cerrados</TabsTrigger>
+          </TabsList>
+        </Tabs>
       </Section>
 
       <Section id="inputs" title="Campos">
@@ -289,8 +296,8 @@ export function DesignCatalog() {
       </Section>
 
       <Section id="table" title="Tabla">
-        <GlassCard className="overflow-hidden">
-          <Table>
+        <GlassCard className="overflow-hidden max-[719px]:p-3">
+          <Table mobileCards>
             <TableHeader>
               <TableRow>
                 <TableHead>Alumno</TableHead>
@@ -301,9 +308,9 @@ export function DesignCatalog() {
             <TableBody>
               {TABLE_ROWS.map((row) => (
                 <TableRow key={row.id} data-state={row.id === 2 ? 'selected' : undefined}>
-                  <TableCell>{row.student}</TableCell>
-                  <TableCell>{row.career}</TableCell>
-                  <TableCell>
+                  <TableCell label="Alumno">{row.student}</TableCell>
+                  <TableCell label="Carrera">{row.career}</TableCell>
+                  <TableCell label="Estado">
                     <StatusPill tone={row.status}>{row.label}</StatusPill>
                   </TableCell>
                 </TableRow>

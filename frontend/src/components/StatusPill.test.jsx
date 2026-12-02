@@ -7,7 +7,7 @@ describe('StatusPill', () => {
   it('warning tone uses the readable pill foreground token', () => {
     render(<StatusPill tone="warning">Pendiente</StatusPill>);
     const pill = screen.getByText('Pendiente');
-    expect(pill).toHaveClass('text-pill-warning');
+    expect(pill).toHaveClass('text-tone-warning-fg', 'bg-tone-warning-bg');
     expect(pill).not.toHaveClass('text-warning');
   });
 
@@ -23,7 +23,7 @@ describe('StatusPill', () => {
   });
 
   it('renders a decorative icon before the text only when given', () => {
-    const { container, rerender } = render(<StatusPill tone="success">Activo</StatusPill>);
+    const { container, rerender } = render(<StatusPill tone="success" icon={null}>Activo</StatusPill>);
     expect(container.querySelector('svg')).toBeNull();
     rerender(
       <StatusPill tone="success" icon={Check}>
@@ -46,9 +46,15 @@ describe('StatusPill', () => {
     expect(container.querySelector('svg')).toHaveClass('lucide-circle-x');
   });
 
-  it.each(['success', 'accent', 'neutral'])('%s tone has no automatic icon', (tone) => {
+  it.each(['neutral', 'accent', 'success', 'warning', 'danger'])('%s tone always pairs a decorative icon with its text', (tone) => {
     const { container } = render(<StatusPill tone={tone}>Estado</StatusPill>);
-    expect(container.querySelector('svg')).toBeNull();
+    expect(container.querySelector('svg')).toHaveAttribute('aria-hidden', 'true');
+    expect(screen.getByText('Estado')).toBeInTheDocument();
+  });
+
+  it.each(['neutral', 'accent', 'success', 'warning', 'danger'])('%s tone uses its tone tokens and no raw colors', (tone) => {
+    render(<StatusPill tone={tone}>Estado</StatusPill>);
+    expect(screen.getByText('Estado')).toHaveClass(`bg-tone-${tone}-bg`, `text-tone-${tone}-fg`);
   });
 
   it('explicit icon wins over the tone default', () => {

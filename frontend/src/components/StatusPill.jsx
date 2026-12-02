@@ -1,36 +1,36 @@
-import { AlertTriangle, XCircle } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, Circle, Info, XCircle } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
-// Pill de estado con color semántico — antes reescrito a mano en cada pantalla
-// (EstadoSolicitudBadge, el estado de pago de Inicio, el badge de materias en
-// curso y la condición de "alumno regular" en Mis carreras). `tone` decide el
-// color; `dot` agrega el puntito antes del texto (usado en Inicio para el
-// estado de pago, no en el resto).
 const TONOS = {
-  success: 'bg-success-bg text-pill-success',
-  warning: 'bg-warning-bg text-pill-warning',
-  danger: 'bg-danger-bg text-pill-danger',
-  accent: 'bg-accent-soft text-primary',
-  neutral: 'bg-neutral-bg text-pill-neutral',
+  success: 'bg-tone-success-bg text-tone-success-fg',
+  warning: 'bg-tone-warning-bg text-tone-warning-fg',
+  danger: 'bg-tone-danger-bg text-tone-danger-fg',
+  accent: 'bg-tone-accent-bg text-tone-accent-fg',
+  neutral: 'bg-tone-neutral-bg text-tone-neutral-fg',
 };
 
 const COLOR_DOT = {
-  success: 'bg-success',
-  warning: 'bg-warning',
-  danger: 'bg-danger',
-  accent: 'bg-brand',
-  neutral: 'bg-neutral-ink',
+  success: 'bg-tone-success-mark',
+  warning: 'bg-tone-warning-mark',
+  danger: 'bg-tone-danger-mark',
+  accent: 'bg-tone-accent-mark',
+  neutral: 'bg-tone-neutral-mark',
 };
 
 const ICONO_POR_TONO = {
+  success: CheckCircle2,
   warning: AlertTriangle,
   danger: XCircle,
+  accent: Info,
+  neutral: Circle,
 };
 
 export function StatusPill({ tone = 'neutral', dot = false, icon, className, children }) {
   const Icon = icon === undefined ? (dot ? null : ICONO_POR_TONO[tone]) : icon;
   return (
     <span
+      data-slot="status-pill"
+      data-tone={tone}
       className={cn(
         'inline-flex w-fit items-center gap-1.5 rounded-full px-3 py-1 text-size-11 font-bold',
         TONOS[tone],
