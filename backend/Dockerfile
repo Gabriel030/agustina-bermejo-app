@@ -18,7 +18,13 @@ RUN addgroup -S app && adduser -S -G app -h /app app \
 WORKDIR /app
 COPY --from=build --chown=app:app /out/app.jar /app/app.jar
 USER app
-ENV SPRING_PROFILES_ACTIVE=prod \
+ARG APP_VERSION=unknown
+ARG GIT_SHA=unknown
+ARG BUILD_TIME=unknown
+ENV APP_VERSION=$APP_VERSION \
+    GIT_SHA=$GIT_SHA \
+    BUILD_TIME=$BUILD_TIME \
+    SPRING_PROFILES_ACTIVE=prod \
     JAVA_OPTS="-XX:MaxRAMPercentage=75 -XX:+ExitOnOutOfMemoryError" \
     UPLOADS_DIR=/data/uploads \
     CERTIFICATES_DIR=/data/certificates \

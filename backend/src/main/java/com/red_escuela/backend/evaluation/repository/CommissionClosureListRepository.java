@@ -6,6 +6,7 @@ import org.springframework.data.repository.Repository;
 import org.springframework.data.repository.query.Param;
 
 import java.time.LocalDateTime;
+import java.util.Collection;
 import java.util.List;
 
 @org.springframework.stereotype.Repository
@@ -82,10 +83,10 @@ public interface CommissionClosureListRepository extends Repository<CommissionCl
                    case p.section_kind
                        when 'PROGRAM' then (
                            select count(*) from subject_section_enrollment e
-                           where e.program_section_id = p.section_id and e.status in ('ENROLLED', 'IN_PROGRESS', 'REGULAR', 'APPROVED', 'FAILED'))
+                           where e.program_section_id = p.section_id and e.status in (:countedStatuses))
                        else (
                            select count(*) from course_section_enrollment e
-                           where e.course_section_id = p.section_id and e.status in ('ENROLLED', 'IN_PROGRESS', 'REGULAR', 'APPROVED', 'FAILED'))
+                           where e.course_section_id = p.section_id and e.status in (:countedStatuses))
                    end as studentCount,
                    (select count(*) from commission_closure_student s where s.closure_id = p.closure_id) as snapshotCount,
                    (select count(*) from commission_closure_student s
@@ -106,5 +107,6 @@ public interface CommissionClosureListRepository extends Repository<CommissionCl
             """, nativeQuery = true)
     List<CommissionClosureListRow> findPage(@Param("now") LocalDateTime now, @Param("termId") Long termId,
             @Param("pattern") String pattern, @Param("status") String status, @Param("limit") int limit,
-            @Param("offset") long offset);
+            @Param("offset") long offset,
+            @Param("countedStatuses") Collection<String> countedStatuses);
 }

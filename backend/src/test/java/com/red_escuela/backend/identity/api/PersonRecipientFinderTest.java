@@ -8,8 +8,6 @@ import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 class PersonRecipientFinderTest {
@@ -19,12 +17,42 @@ class PersonRecipientFinderTest {
 
     @Test
     void findsPeopleHoldingTheRequestedRole() {
-        Person director = new Person();
-        when(personRepository.findByRolesName("DIRECTOR")).thenReturn(List.of(director));
-        when(personRepository.findByRolesName("TEACHER")).thenReturn(List.of());
+        Person director = personWithId(1L);
+        when(personRepository.findByRolesNameIn(List.of("DIRECTOR"))).thenReturn(List.of(director));
+        when(personRepository.findByRolesNameIn(List.of("TEACHER"))).thenReturn(List.of());
 
         assertThat(finder.findByRoleName("DIRECTOR")).containsExactly(director);
         assertThat(finder.findByRoleName("TEACHER")).isEmpty();
-        verify(personRepository, never()).findByRolesName("STUDENT");
+    }
+
+    @Test
+    void findsSubdirectorsWhenTheRequestedRoleIsAdministrative() {
+        Person administrative = personWithId(1L);
+        Person subdirector = personWithId(2L);
+        when(personRepository.findByRolesNameIn(List.of("ADMINISTRATIVO", "SUBDIRECTOR"))).thenReturn(List.of(administrative, subdirector));
+
+        assertThat(finder.findByRoleName("ADMINISTRATIVO")).containsExactlyInAnyOrder(administrative, subdirector);
+    }
+
+    @Test
+    void findsPersonHoldingBothAdministrativeAndSubdirectorRolesOnce() {
+        Person both = personWithId(3L);
+        when(personRepository.findByRolesNameIn(List.of("ADMINISTRATIVO", "SUBDIRECTOR"))).thenReturn(List.of(both, both));
+
+        assertThat(finder.findByRoleName("ADMINISTRATIVO")).containsExactly(both);
+    }
+
+    @Test
+    void doesNotSearchAdministrativesWhenTheRequestedRoleIsSubdirector() {
+        Person subdirector = personWithId(2L);
+        when(personRepository.findByRolesNameIn(List.of("SUBDIRECTOR"))).thenReturn(List.of(subdirector));
+
+        assertThat(finder.findByRoleName("SUBDIRECTOR")).containsExactly(subdirector);
+    }
+
+    private static Person personWithId(Long id) {
+        Person person = new Person();
+        person.setId(id);
+        return person;
     }
 }

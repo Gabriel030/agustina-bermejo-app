@@ -10,7 +10,7 @@ Prerrequisito: leíste `.claude/agents/reviewer.md`.
 ## Flujo
 0. Primer paso (en la Mac): correr `scripts/update-code-index.sh` y usar el índice de código (skill `code-index`) para medir el impacto del diff; en la nube, grep.
 1. Independencia: sos un subagente con contexto limpio que el líder lanza por PR; recibís solo diff + checklist + D-xxx. Si el autor del PR es tu misma sesión, `BLOQUEADO: autor = revisor`.
-2. Tipo de PR: ¿plata, contrato o seguridad? Si sí, el líder hace dos invocaciones independientes (reviewer-1 y reviewer-2, sin ver el informe del otro) y leés `docs/billing/decision-registry.md` por las D-xxx del PR.
+2. Tipo de PR: ¿plata, contrato o seguridad? Si sí (o toca estados académicos, migraciones o permisos), la revisión es una sola y de negocio, en Opus (regla 23 de `docs/context/cell.md`), y leés `docs/billing/decision-registry.md` por las D-xxx del PR.
 3. `gh pr diff N` y `gh pr view N --json files,body`. Leé solo lo que el diff obliga. Segunda ronda: solo el diff nuevo.
 4. Aplicar el checklist de `reviewer.md`. Verificá con datos (grep, lectura de archivos); lo que no pudiste comprobar va en "No verificado".
 5. Emitir el informe con este formato fijo:

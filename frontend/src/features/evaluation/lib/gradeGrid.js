@@ -6,7 +6,12 @@ export const GRID_CONDITION = {
   FREE: { tone: 'danger', label: 'Libre por inasistencias' },
   APPROVED: { tone: 'success', label: 'Aprobado' },
   FAILED: { tone: 'danger', label: 'Desaprobado' },
+  APPROVAL_PENDING: { label: 'Promocionada · falta aprobar', tone: 'warning' },
 };
+
+export function pendingRequirementsText(pendingRequirements) {
+  return pendingRequirements?.length ? `falta: ${pendingRequirements.join(', ')}` : '';
+}
 
 export function gradeColumnKey(type, sequenceNumber) {
   return `${type}-${sequenceNumber}`;

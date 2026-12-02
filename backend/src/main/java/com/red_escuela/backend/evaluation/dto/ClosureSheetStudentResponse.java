@@ -25,5 +25,6 @@ public record ClosureSheetStudentResponse(
         List<ClosureAlert> alerts,
         boolean exempted,
         @Schema(requiredMode = Schema.RequiredMode.NOT_REQUIRED, nullable = true) String teacherObservation,
-        boolean promotionExempted) {
+        boolean promotionExempted,
+        List<String> pendingRequirements) {
 }

@@ -7,11 +7,13 @@ public enum GradeGridCondition {
     REGULAR,
     FREE,
     APPROVED,
-    FAILED;
+    FAILED,
+    APPROVAL_PENDING;
 
     public static GradeGridCondition of(EnrollmentStatus status, boolean freeByAbsences) {
         return switch (status) {
             case REGULAR -> REGULAR;
+            case APPROVAL_PENDING -> APPROVAL_PENDING;
             case APPROVED -> APPROVED;
             case FAILED -> FAILED;
             case ENROLLED, IN_PROGRESS -> freeByAbsences ? FREE : IN_PROGRESS;

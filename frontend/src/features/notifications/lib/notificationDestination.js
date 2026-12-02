@@ -74,6 +74,7 @@ export const NOTIFICATION_DESTINATIONS = {
   SECTION_CHANGED_TEACHER: [TEACHER_SECTIONS],
   REGULAR_CERTIFICATE_READY: [alumno('/alumno/mis-carreras?tab=tramites')],
   GRADUATION_CERTIFICATE_ISSUED: [alumno('/alumno/mis-carreras?tab=tramites')],
+  EXAM_CERTIFICATE_ISSUED: [alumno('/alumno/mis-carreras?tab=tramites')],
   GRADUATION_CERTIFICATE_REVOKED: [alumno('/alumno/mis-carreras?tab=tramites')],
   GRADUATION_CERTIFICATE_REISSUED: [alumno('/alumno/mis-carreras?tab=tramites')],
   REGULAR_CERTIFICATE_REJECTED: [alumno('/alumno/mis-carreras?tab=tramites')],
@@ -146,6 +147,9 @@ export const NOTIFICATION_DESTINATIONS = {
   CLOSURE_EXCEPTION_GRANTED: [SUBJECTS_TAB],
   CLOSURE_EXCEPTION_GRANTED_TEACHER: [TEACHER_SECTIONS],
   CLOSURE_CONFIRMATION_REMINDER: [TEACHER_SECTIONS, CLOSURES],
+  TERM_CLOSURE_OVERDUE: [CLOSURES],
+  EXAM_BOARD_AUTO_CLOSED: [staff(STAFF_BILLING, 'mesas-de-examen')],
+  CERTIFICATE_INVALIDATED: [alumno('/alumno/mis-carreras?tab=tramites')],
 };
 
 export function notificationDestination(notification, activeRole) {

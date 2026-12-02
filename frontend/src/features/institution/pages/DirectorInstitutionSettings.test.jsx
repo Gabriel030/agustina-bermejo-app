@@ -13,7 +13,7 @@ const URL = `${API}/institution/academic-settings`;
 const toast = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn() }));
 vi.mock('sonner', async (importOriginal) => ({ ...(await importOriginal()), toast }));
 
-const SAVED = { justificationDeadlineBusinessDays: 5, evaluationConfigDueDays: 30, announcementEmailEnabled: false };
+const SAVED = { justificationDeadlineBusinessDays: 5, evaluationConfigDueDays: 30, announcementEmailEnabled: false, approvalPendingValidityYears: 5 };
 
 async function openScreen() {
   server.use(http.get(URL, () => HttpResponse.json(SAVED)));
@@ -129,7 +129,7 @@ describe('DirectorInstitutionSettings', () => {
 
     await user.click(screen.getByRole('button', { name: 'Confirmar y guardar' }));
     await waitFor(() => expect(toast.success).toHaveBeenCalledWith('Ajustes guardados'));
-    expect(sent).toEqual({ justificationDeadlineBusinessDays: 8, evaluationConfigDueDays: 30, announcementEmailEnabled: true });
+    expect(sent).toEqual({ justificationDeadlineBusinessDays: 8, evaluationConfigDueDays: 30, announcementEmailEnabled: true, approvalPendingValidityYears: 5 });
     expect(await screen.findByText('Sin cambios por guardar')).toBeInTheDocument();
     expect(screen.getByLabelText('Plazo para justificar inasistencias')).toHaveValue('8');
     expect(screen.getByLabelText('Plazo para justificar inasistencias')).toHaveFocus();

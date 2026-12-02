@@ -11,7 +11,7 @@ Todas las propiedades se pueden sobrescribir por variable de entorno; los defaul
 
 Despliegue típico: `FORWARD_HEADERS_STRATEGY=native` y `TRUSTED_PROXIES_REGEX` con la IP (o red) del proxy del instituto. Poner `native` sin acotar la regex a los proxies reales permite falsificar la IP.
 
-**Verificación pública de certificados (`GET /public/certificates/{code}`):** el límite por IP usa `request.getRemoteAddr()` (IPv6 agrupado por /64). Sin `FORWARD_HEADERS_STRATEGY=native` y un `TRUSTED_PROXIES_REGEX` exacto a la IP del proxy, todos los visitantes comparten la IP del proxy y comparten un único bucket: un atacante lo agota y nadie puede verificar (DoS). Con la regex demasiado amplia se puede falsificar la IP y esquivar el límite. Es requisito de despliegue de esta ruta. Los logs de acceso de Tomcat y del proxy registran la URL con el código (es una credencial): desactivarlos o enmascararlos para `/public/certificates/` y `/verificar/`.
+**Verificación pública de certificados (`GET /public/documents/{code}`):** el límite por IP usa `request.getRemoteAddr()` (IPv6 agrupado por /64). Sin `FORWARD_HEADERS_STRATEGY=native` y un `TRUSTED_PROXIES_REGEX` exacto a la IP del proxy, todos los visitantes comparten la IP del proxy y comparten un único bucket: un atacante lo agota y nadie puede verificar (DoS). Con la regex demasiado amplia se puede falsificar la IP y esquivar el límite. Es requisito de despliegue de esta ruta. Los logs de acceso de Tomcat y del proxy registran la URL con el código (es una credencial): desactivarlos o enmascararlos para `/public/documents/` y `/verificar/`.
 
 ## Rate limit (en la app, buckets en memoria por instancia)
 
@@ -70,7 +70,7 @@ Propiedades por nombre: `resilience.<nombre>.window`, `failure-threshold`, `wait
 | `mercadopago` | `RESILIENCE_MERCADOPAGO_WINDOW` (10), `_FAILURE_THRESHOLD` (5), `_WAIT_OPEN` (30s) | `MPException` (red/timeout) y `MPApiException` 5xx o 429; los 4xx no cuentan | `503 EXTERNAL_SERVICE_UNAVAILABLE` + `Retry-After` |
 | `google` | `RESILIENCE_GOOGLE_WINDOW` (10), `_FAILURE_THRESHOLD` (5), `_WAIT_OPEN` (30s) | `IOException` al verificar el token (`502 GOOGLE_SERVICE_UNAVAILABLE`); un token inválido no cuenta | `503 EXTERNAL_SERVICE_UNAVAILABLE` + `Retry-After` |
 | `mail` | Sin propiedades propias (hereda `resilience.default.*`) | Fallo de envío por SMTP o por la API HTTP de Brevo (red/timeout/5xx) | `503 EXTERNAL_SERVICE_UNAVAILABLE` + `Retry-After`; en jobs de notificación el envío queda para reintento |
-| `whatsapp-meta` | `RESILIENCE_WHATSAPP_META_WINDOW` (10), `_FAILURE_THRESHOLD` (5), `_WAIT_OPEN` (30s) | Red/timeout y 5xx o 429 de la API de Meta; los 4xx no cuentan | `503 EXTERNAL_SERVICE_UNAVAILABLE` + `Retry-After`; los envíos quedan para reintento |
+| `whatsapp-provider` | `RESILIENCE_WHATSAPP_WINDOW` (10), `_FAILURE_THRESHOLD` (5), `_WAIT_OPEN` (30s) | Red/timeout y 5xx o 429 de la API del proveedor de WhatsApp; los 4xx no cuentan | `503 EXTERNAL_SERVICE_UNAVAILABLE` + `Retry-After`; los envíos quedan para reintento |
 
 ## Bulkhead
 
@@ -81,7 +81,7 @@ Propiedades por nombre: `resilience.<nombre>.max-concurrent` y `resilience.<nomb
 | Nombre | Variable | Default |
 |---|---|---|
 | `mail` | `RESILIENCE_MAIL_MAX_CONCURRENT` | 4 |
-| `whatsapp-meta` | `RESILIENCE_WHATSAPP_META_MAX_CONCURRENT` | 4 |
+| `whatsapp-provider` | `RESILIENCE_WHATSAPP_MAX_CONCURRENT` | 4 |
 | `mercadopago` | `RESILIENCE_MERCADOPAGO_MAX_CONCURRENT` | 4 |
 | `google` | `RESILIENCE_GOOGLE_MAX_CONCURRENT` | 8 |
 | resto (`default`) | `RESILIENCE_MAX_CONCURRENT` / `RESILIENCE_MAX_WAIT` | 8 / 200ms |
@@ -96,7 +96,7 @@ Dónde está aplicado (S3-d):
 |---|---|
 | `EmailDeliveryChannel.dispatchDelivery` (API HTTP de Brevo, nombre `mail`) | La entrega queda `QUEUED`/diferida sin consumir intento, igual que con el circuito abierto |
 | `CircuitBreakingMailSender` (SMTP, `BrevoEmailService`, nombre `mail`) | `CircuitOpenException` => `503` + `Retry-After`; no toca SMTP ni cuenta como fallo |
-| `WhatsAppDeliverySender.sendQueued` (`whatsapp-meta`) | La entrega queda sin consumir intento |
+| `WhatsAppDeliverySender.sendQueued` (`whatsapp-provider`) | La entrega queda sin consumir intento |
 | `GoogleIdTokenService.verify` (`google`, `POST /auth/google`) | `503 EXTERNAL_SERVICE_UNAVAILABLE` + `Retry-After` (el mapeo de `CircuitOpenException` lo cubre `GlobalExceptionHandlerTest`; no hay MockMvc propio de `/auth/google` para no sumar un contexto de Spring); un token inválido sigue sin contar como fallo del circuito (`countsAsFailure`) |
 | `SdkMercadoPagoPaymentFetcher.fetchApproved` (`mercadopago`) | `CircuitOpenException`; solo el fetcher de pagos, `createPreference` queda fuera (B4, D-226). El webhook (`MercadoPagoWebhookRegistration.register`, llamado desde `MpWebhookController`) no captura la excepción: sale como `503` + `Retry-After` y no se registra ningún pago, igual que con el circuito abierto; Mercado Pago reintenta las notificaciones que no reciben `2xx`, y el registro es idempotente por `mpPaymentId` |
 

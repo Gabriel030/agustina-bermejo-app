@@ -3,8 +3,10 @@ package com.red_escuela.backend.notification.broadcast.audience.specialist;
 import com.red_escuela.backend.identity.api.PersonAudienceFinder;
 import com.red_escuela.backend.notification.broadcast.audience.domain.SegmentKey;
 import com.red_escuela.backend.notification.broadcast.audience.exception.InvalidSegmentCriterionException;
+import com.red_escuela.backend.shared.permission.RoleInheritance;
 import org.springframework.stereotype.Component;
 
+import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
@@ -39,6 +41,8 @@ public class StaffRoleSegmentStrategy implements SegmentStrategy {
         if (value == null || !STAFF_ROLES.contains(value)) {
             throw new InvalidSegmentCriterionException(SegmentKey.STAFF_ROLE);
         }
-        return finder.personIdsByRoleName(value);
+        Set<Long> personIds = new HashSet<>(finder.personIdsByRoleName(value));
+        RoleInheritance.inheritors(value).forEach(inheritor -> personIds.addAll(finder.personIdsByRoleName(inheritor)));
+        return personIds;
     }
 }

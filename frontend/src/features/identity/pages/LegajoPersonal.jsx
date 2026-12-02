@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useParams } from 'react-router-dom';
+import { Link, useParams } from 'react-router-dom';
 import { toast } from 'sonner';
 import { PageContainer } from '@/components/PageContainer';
 import { GlassCard } from '@/components/GlassCard';
@@ -64,6 +64,7 @@ export function LegajoPersonal() {
   const resetMutation = useResetPersonalPassword(id);
   const editarMutation = useEditarPersonal(id);
 
+  const permissionsPath = usuario?.roles?.includes('DIRECTOR') ? '/director/permisos' : null;
   const badge = legajo ? ESTADO_BADGE[legajo.status] : null;
   const nombre = legajo ? `${legajo.apellido}, ${legajo.nombre}` : '';
   const puedeGestionarBaja = puedeAccionar && legajo?.status === 'ACTIVE';
@@ -94,11 +95,18 @@ export function LegajoPersonal() {
                   )}
                   {pendingEmail && <StatusPill tone="warning">Cambio de email enviado a confirmar</StatusPill>}
                 </div>
-                {puedeAccionar && (
-                  <Button variant="outline" size="sm" onClick={() => setEditarOpen(true)}>
-                    Editar datos
-                  </Button>
-                )}
+                <div className="flex flex-wrap items-center gap-2">
+                  {permissionsPath && (
+                    <Button asChild variant="outline" size="sm">
+                      <Link to={`${permissionsPath}?persona=${legajo.id}`}>Ver permisos</Link>
+                    </Button>
+                  )}
+                  {puedeAccionar && (
+                    <Button variant="outline" size="sm" onClick={() => setEditarOpen(true)}>
+                      Editar datos
+                    </Button>
+                  )}
+                </div>
               </div>
 
               {pendingEmail && (

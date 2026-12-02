@@ -11,7 +11,7 @@ import { TabCount } from '@/components/TabCount';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { DataTable } from '@/components/table/DataTable';
 import { formatearFechaHora } from '@/lib/avisos';
-import { useDestinatariosDeAviso, useReadReceiptsDeSeccion } from '../hooks/useAvisos';
+import { useTodosLosDestinatariosDeAviso, useReadReceiptsDeSeccion } from '../hooks/useAvisos';
 import { useStaffSectionContext } from '../hooks/useStaffSectionContext';
 import { canInspectReaders, dispatchDate, matchesRecipient, splitRecipients } from '../lib/readReceipts';
 
@@ -64,7 +64,7 @@ export function StaffAnnouncementReaders() {
   const { basePath, sectionType, sectionLabel, announcementsPath, breadcrumb } = useStaffSectionContext(cycleId, sectionId);
   const announcementsQuery = useReadReceiptsDeSeccion(sectionId, sectionType);
   const announcement = announcementsQuery.data?.find((candidate) => String(candidate.id) === String(announcementId));
-  const recipientsQuery = useDestinatariosDeAviso(announcement && canInspectReaders(announcement) ? announcementId : undefined);
+  const recipientsQuery = useTodosLosDestinatariosDeAviso(announcement && canInspectReaders(announcement) ? announcementId : undefined);
   const { unread, read } = useMemo(() => splitRecipients(recipientsQuery.data ?? []), [recipientsQuery.data]);
   const tab = chosenTab ?? (unread.length ? 'unread' : 'read');
   const visible = (tab === 'unread' ? unread : read).filter((recipient) => matchesRecipient(recipient, search));
@@ -117,7 +117,7 @@ export function StaffAnnouncementReaders() {
     body = (
       <GlassCard className="flex flex-col gap-3 p-3 md:p-5">
         <Tabs value={tab} onValueChange={changeTab}>
-          <TabsList variant="segmented" className="w-full px-1 sm:w-fit">
+          <TabsList variant="line">
             <TabsTrigger value="unread" className="flex-1">
               Sin abrir
               <TabCount count={unread.length} />
