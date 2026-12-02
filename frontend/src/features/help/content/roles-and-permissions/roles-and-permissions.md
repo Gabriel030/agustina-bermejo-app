@@ -11,12 +11,12 @@ last_review: 2026-12-02
 
 Para definir qué puede hacer cada rol en cada módulo del sistema, desde la pantalla «Roles y permisos». Es una grilla: en las filas están los permisos agrupados por módulo y en las columnas, los roles.
 
-Esta pantalla no le asigna un rol a una persona. Los roles de las personas se asignan al darlas de alta (ver «Dar de alta y gestionar al personal»).
+También permite cambiar el rol de una persona, desde la pestaña «Por persona» (solo el Director). El rol inicial de cada persona se define al darla de alta (ver «Dar de alta y gestionar al personal»).
 
 ## Quién puede
 
 - Director: ve y modifica la grilla.
-- Subdirector: la ve en modo lectura. No puede modificarla.
+- Subdirector: la ve en modo lectura (solo la pestaña «Por rol»). No puede modificarla ni cambiar roles de personas.
 
 ## Pasos
 
@@ -55,6 +55,7 @@ Esta pantalla no le asigna un rol a una persona. Los roles de las personas se as
 
 - La grilla muestra 5 roles: Director, Subdirector, Administrativo, Preceptor y Docente. Alumno y Admin de plataforma no aparecen.
 - El Director siempre tiene todos los permisos: su columna dice «Todo» y no se edita.
+- Desde «Por persona», el Director no puede pasar a una persona a Docente ni a Preceptor.
 - Algunos permisos son exclusivos del Director. Aparecen con un guion y no se pueden delegar.
 - El motivo del cambio tiene entre 10 y 500 caracteres. Todo cambio queda en la auditoría.
 - Los modos significan:

@@ -19,7 +19,7 @@ En **Mesa de examen** se ven los llamados a final, se gestiona el tribunal, se c
 
 ## Pasos
 
-1. Entrá a **Mesa de examen**. Las pestañas son **Agendadas**, **Cerradas** y **Canceladas**.
+1. Entrá a **Mesa de examen**. Las pestañas son **Agendadas**, **Cerradas** y **Canceladas**. Para abrir un llamado nuevo, tocá **Nuevo llamado** (lo ven Preceptor, Administrativo y Subdirector; el Docente no).
 2. Buscá la mesa por materia y elegila. Ves fecha, aula, ventana de inscripción (Abierta o Cerrada) y los **Alumnos anotados**.
 3. **Asignar tribunal**: elegí un docente y tocá **Agregar al tribunal**.
 4. **Reprogramar**: elegí la nueva fecha, aula y ventana de inscripción, revisá los cambios y tocá **Confirmar reprogramación**.
@@ -48,4 +48,4 @@ En **Mesa de examen** se ven los llamados a final, se gestiona el tribunal, se c
 - «Hay alumnos con nota final cargada: no se puede reprogramar ni cancelar la mesa».
 - «La fecha elegida es feriado o no es un día hábil».
 
-La pantalla de mesas no tiene un botón para crear una mesa nueva: el servicio existe pero no hay pantalla que lo use. Pendiente de verificar: cómo se abre hoy un llamado.
+Si un Docente entra a la pantalla de alta de un llamado, ve el aviso «No tenés acceso a esta pantalla»: crear llamados es tarea de Preceptoría y Administración.
