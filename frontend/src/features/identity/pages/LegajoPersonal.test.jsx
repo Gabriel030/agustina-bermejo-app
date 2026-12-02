@@ -86,6 +86,15 @@ it('links the director to the permissions grid filtered by the person', async ()
   expect(await screen.findByRole('link', { name: 'Ver permisos' })).toHaveAttribute('href', '/director/permisos?persona=89');
 });
 
+it('does not offer the permissions link to a subdirector', async () => {
+  auth.roles = ['SUBDIRECTOR'];
+  server.use(http.get(`${API}/staff/89`, () => HttpResponse.json(record('PRECEPTOR'))));
+  mount();
+
+  await screen.findByRole('heading', { name: /Paz, Pedro/ });
+  expect(screen.queryByRole('link', { name: 'Ver permisos' })).not.toBeInTheDocument();
+});
+
 it('does not offer the permissions link to an administrative user', async () => {
   auth.roles = ['ADMINISTRATIVO'];
   server.use(http.get(`${API}/staff/89`, () => HttpResponse.json(record('PRECEPTOR'))));

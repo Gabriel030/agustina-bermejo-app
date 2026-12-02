@@ -3,7 +3,7 @@ import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { errorBody } from '@/test/fixtures/errors';
-import { permissionCatalog, permissionGrid, permissionGridReadOnly } from '@/test/fixtures/permissions';
+import { permissionCatalog, permissionGrid } from '@/test/fixtures/permissions';
 import { staffMember, staffRoleChangeImpact } from '@/test/fixtures/staffRoleChange';
 import { server } from '@/test/mocks/server';
 import { renderWithProviders } from '@/test/renderWithProviders';
@@ -92,17 +92,6 @@ describe('PermissionsPage by person tab', () => {
     await openPersonTab(user);
 
     expect(await screen.findByRole('button', { name: /Reintentar/ })).toBeInTheDocument();
-  });
-
-  it('hides the change role action from a read-only viewer', async () => {
-    const user = userEvent.setup();
-    server.use(http.get(`${API}/permissions/grid`, () => HttpResponse.json(permissionGridReadOnly())));
-    renderWithProviders(<PermissionsPage />);
-    await openPersonTab(user);
-
-    expect(await screen.findByText('Quiroga, Marcela')).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: /Cambiar rol de/ })).not.toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Ver permisos de Quiroga, Marcela' })).toBeInTheDocument();
   });
 
   it('changes the role in two steps and sends the reason', async () => {

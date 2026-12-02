@@ -41,4 +41,34 @@ describe('PermissionsPage for a subdirector (read-only grid)', () => {
     expect(screen.queryByRole('tab', { name: /Discrepancias/ })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Revisar y guardar' })).not.toBeInTheDocument();
   });
+
+  it('hides the by person tab and never requests staff data', async () => {
+    serveReadOnlyGrid();
+    const staffRequests = [];
+    server.events.on('request:start', ({ request }) => {
+      if (new URL(request.url).pathname.startsWith('/staff')) staffRequests.push(request.url);
+    });
+    renderWithProviders(<PermissionsPage />);
+
+    await screen.findByText('Estás viendo la grilla en modo lectura.');
+    expect(screen.queryByRole('tab', { name: 'Por persona' })).not.toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: 'Por rol' })).toHaveAttribute('aria-selected', 'true');
+    expect(staffRequests).toEqual([]);
+    server.events.removeAllListeners();
+  });
+
+  it('falls back to the by role tab without staff requests when a person is in the url', async () => {
+    serveReadOnlyGrid();
+    const staffRequests = [];
+    server.events.on('request:start', ({ request }) => {
+      if (new URL(request.url).pathname.startsWith('/staff')) staffRequests.push(request.url);
+    });
+    renderWithProviders(<PermissionsPage />, { route: '/subdirector/permisos?persona=31' });
+
+    await screen.findByText('Estás viendo la grilla en modo lectura.');
+    expect(screen.getByRole('tab', { name: 'Por rol' })).toHaveAttribute('aria-selected', 'true');
+    expect(screen.queryByText('Su rol')).not.toBeInTheDocument();
+    expect(staffRequests).toEqual([]);
+    server.events.removeAllListeners();
+  });
 });

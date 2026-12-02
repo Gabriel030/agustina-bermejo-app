@@ -68,9 +68,10 @@ function PermissionsGrid({ catalog, grid }) {
   const [roleChangeTarget, setRoleChangeTarget] = useState(null);
   const [searchParams, setSearchParams] = useSearchParams();
   const personId = searchParams.get('persona');
-  const personQuery = useStaffPerson(personId);
-  const person = personId ? personQuery.data : null;
-  const staffQuery = useStaffDirectory();
+  const editable = grid.editable !== false;
+  const personQuery = useStaffPerson(editable ? personId : null);
+  const person = editable && personId ? personQuery.data : null;
+  const staffQuery = useStaffDirectory({ enabled: editable });
   const staffByRole = useMemo(() => peopleByRole(staffQuery.data), [staffQuery.data]);
   const draft = usePermissionDraft(grid);
   const save = useSavePermissionChanges();
@@ -81,7 +82,6 @@ function PermissionsGrid({ catalog, grid }) {
   const gridRoles = useMemo(() => rolesPresentIn(grid), [grid]);
   const filterableRoles = gridRoles.filter((role) => role.id !== DIRECTOR_ROLE);
   const roles = roleFilter.length ? gridRoles.filter((role) => roleFilter.includes(role.id)) : gridRoles;
-  const editable = grid.editable !== false;
   const summaryQuery = usePermissionDiscrepancySummary({ enabled: editable });
   const summary = summaryQuery.data;
   const totalOccurrences = summary?.modules.reduce((sum, entry) => sum + entry.total, 0) ?? 0;
@@ -174,7 +174,7 @@ function PermissionsGrid({ catalog, grid }) {
       <Tabs value={tab} onValueChange={setTab} className="gap-4">
         <TabsList variant="line">
           <TabsTrigger value="grid">Por rol</TabsTrigger>
-          <TabsTrigger value="person">Por persona</TabsTrigger>
+          {editable && <TabsTrigger value="person">Por persona</TabsTrigger>}
           {editable && (
             <TabsTrigger value="discrepancies">
               Discrepancias
@@ -252,9 +252,11 @@ function PermissionsGrid({ catalog, grid }) {
             )}
           </GlassCard>
         </TabsContent>
-        <TabsContent value="person">
-          <PermissionsByPersonTab editable={editable} onChangeRole={setRoleChangeTarget} onViewPermissions={viewPermissionsOf} />
-        </TabsContent>
+        {editable && (
+          <TabsContent value="person">
+            <PermissionsByPersonTab editable={editable} onChangeRole={setRoleChangeTarget} onViewPermissions={viewPermissionsOf} />
+          </TabsContent>
+        )}
         {editable && (
           <TabsContent value="discrepancies">
             {summaryQuery.isLoading ? (
@@ -339,7 +341,7 @@ export function PermissionsPage() {
   } else if (!catalogQuery.data.modules.length) {
     body = (
       <GlassCard className="flex flex-1 flex-col p-12">
-        <EmptyState icon="🗂️" title="Todavía no hay permisos cargados" description="El catálogo de permisos está vacío. Cuando el sistema lo cargue, vas a poder asignarlos desde acá." />
+        <EmptyState icon="🗂️" title="Todavía no hay permisos cargados" description="El catálogo de permisos está vacío. Cuando el sistema lo cargue, vas a poder asignar permisos a cada rol desde esta pantalla, en la pestaña «Por rol»." />
       </GlassCard>
     );
   } else {

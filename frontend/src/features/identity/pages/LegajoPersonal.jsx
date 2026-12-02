@@ -64,7 +64,7 @@ export function LegajoPersonal() {
   const resetMutation = useResetPersonalPassword(id);
   const editarMutation = useEditarPersonal(id);
 
-  const permissionsPath = usuario?.roles?.includes('DIRECTOR') ? '/director/permisos' : usuario?.roles?.includes('SUBDIRECTOR') ? '/subdirector/permisos' : null;
+  const permissionsPath = usuario?.roles?.includes('DIRECTOR') ? '/director/permisos' : null;
   const badge = legajo ? ESTADO_BADGE[legajo.status] : null;
   const nombre = legajo ? `${legajo.apellido}, ${legajo.nombre}` : '';
   const puedeGestionarBaja = puedeAccionar && legajo?.status === 'ACTIVE';
