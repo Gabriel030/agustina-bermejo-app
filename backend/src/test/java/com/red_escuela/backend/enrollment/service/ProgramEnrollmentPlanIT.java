@@ -6,6 +6,7 @@ import com.red_escuela.backend.academicstructure.domain.CurricularTerm;
 import com.red_escuela.backend.academicstructure.domain.CurriculumPlanNotOpenForNewStudentsException;
 import com.red_escuela.backend.academicstructure.dto.CreateCurriculumPlanRequest;
 import com.red_escuela.backend.academicstructure.dto.CreateProgramSubjectRequest;
+import com.red_escuela.backend.academicstructure.dto.ActivateCurriculumPlanRequest;
 import com.red_escuela.backend.academicstructure.dto.CurriculumPlanResponse;
 import com.red_escuela.backend.academicstructure.entity.Program;
 import com.red_escuela.backend.academicstructure.entity.ProgramCohort;
@@ -148,7 +149,7 @@ class ProgramEnrollmentPlanIT extends AbstractIntegrationTest {
     private CurriculumPlanResponse activateNewPlanVersion(Program program, Long copyFromPlanId) {
         CurriculumPlanResponse draft = createCurriculumPlanUseCase.createDraftVersion(program.getId(),
                 new CreateCurriculumPlanRequest("Plan nuevo", LocalDate.now(clock), null, null, null, copyFromPlanId));
-        activateCurriculumPlanUseCase.activate(draft.id());
+        activateCurriculumPlanUseCase.activate(draft.id(), ActivateCurriculumPlanRequest.empty());
         entityManager.flush();
         return draft;
     }

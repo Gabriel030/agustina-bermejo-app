@@ -30,6 +30,7 @@ import com.red_escuela.backend.academicstructure.domain.CurricularTerm;
 import com.red_escuela.backend.academicstructure.domain.CurriculumPlanNotOpenForNewStudentsException;
 import com.red_escuela.backend.academicstructure.dto.CreateCurriculumPlanRequest;
 import com.red_escuela.backend.academicstructure.dto.CreateProgramSubjectRequest;
+import com.red_escuela.backend.academicstructure.dto.ActivateCurriculumPlanRequest;
 import com.red_escuela.backend.academicstructure.dto.CurriculumPlanResponse;
 import com.red_escuela.backend.academicstructure.entity.Program;
 import com.red_escuela.backend.academicstructure.entity.ProgramCohort;
@@ -183,7 +184,7 @@ class PlanOfEnrollmentReadersIT extends AbstractIntegrationTest {
     private CurriculumPlanResponse activateNewPlanVersion(Program program, Long copyFromPlanId) {
         CurriculumPlanResponse draft = createCurriculumPlanUseCase.createDraftVersion(program.getId(),
                 new CreateCurriculumPlanRequest("Plan nuevo", LocalDate.now(clock), null, null, null, copyFromPlanId));
-        activateCurriculumPlanUseCase.activate(draft.id());
+        activateCurriculumPlanUseCase.activate(draft.id(), ActivateCurriculumPlanRequest.empty());
         entityManager.flush();
         return draft;
     }
@@ -203,7 +204,7 @@ class PlanOfEnrollmentReadersIT extends AbstractIntegrationTest {
         if (droppedSubject != null) {
             programSubjectService.deactivate(programCurriculumFinder.findProgramSubjectOfPlan(draft.id(), droppedSubject.getId()).orElseThrow().id());
         }
-        activateCurriculumPlanUseCase.activate(draft.id());
+        activateCurriculumPlanUseCase.activate(draft.id(), ActivateCurriculumPlanRequest.empty());
         entityManager.flush();
     }
 
@@ -228,7 +229,7 @@ class PlanOfEnrollmentReadersIT extends AbstractIntegrationTest {
         Subject chemistry = persistSubject("Química");
         programSubjectService.addSubjectToPlan(draft.id(), new CreateProgramSubjectRequest(
                 chemistry.getId(), ProgramSubjectCategory.MANDATORY, 1, CurricularTerm.FIRST, 10, null, null, null));
-        activateCurriculumPlanUseCase.activate(draft.id());
+        activateCurriculumPlanUseCase.activate(draft.id(), ActivateCurriculumPlanRequest.empty());
         entityManager.flush();
         return chemistry;
     }
@@ -274,7 +275,7 @@ class PlanOfEnrollmentReadersIT extends AbstractIntegrationTest {
         Long algebraEntryInNewPlan = programCurriculumFinder.findProgramSubjectOfPlan(draft.id(), algebra.getId()).orElseThrow().id();
         programSubjectService.addPrerequisite(newEntry.getId(),
                 new AddPrerequisiteRequest(algebraEntryInNewPlan, RequirementType.APPROVED, null, null));
-        activateCurriculumPlanUseCase.activate(draft.id());
+        activateCurriculumPlanUseCase.activate(draft.id(), ActivateCurriculumPlanRequest.empty());
         entityManager.flush();
 
         PrerequisiteBatchResult result = prerequisiteBatchEvaluator.assessAll(

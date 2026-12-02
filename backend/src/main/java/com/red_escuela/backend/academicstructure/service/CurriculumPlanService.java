@@ -1,8 +1,10 @@
 package com.red_escuela.backend.academicstructure.service;
 
+import com.red_escuela.backend.academicstructure.api.CurriculumPlanEnrollmentActivityPort;
 import com.red_escuela.backend.academicstructure.domain.CurriculumPlanNotFoundException;
 import com.red_escuela.backend.academicstructure.domain.CurriculumPlanWithoutSubjectsException;
 import com.red_escuela.backend.academicstructure.domain.ProgramNotFoundException;
+import com.red_escuela.backend.academicstructure.dto.ActivateCurriculumPlanRequest;
 import com.red_escuela.backend.academicstructure.dto.CreateCurriculumPlanRequest;
 import com.red_escuela.backend.academicstructure.dto.CreateProgramSubjectRequest;
 import com.red_escuela.backend.academicstructure.dto.CurriculumPlanResponse;
@@ -39,6 +41,7 @@ public class CurriculumPlanService {
     private final ProgramSubjectCorequisiteRepository corequisiteRepository;
     private final CurriculumPlanEditPolicy editPolicy;
     private final ProgramSubjectService programSubjectService;
+    private final CurriculumPlanEnrollmentActivityPort enrollmentActivityPort;
     private final Clock clock;
 
     public CurriculumPlanService(ProgramRepository programRepository,
@@ -48,6 +51,7 @@ public class CurriculumPlanService {
                                  ProgramSubjectCorequisiteRepository corequisiteRepository,
                                  CurriculumPlanEditPolicy editPolicy,
                                  ProgramSubjectService programSubjectService,
+                                 CurriculumPlanEnrollmentActivityPort enrollmentActivityPort,
                                  Clock clock) {
         this.programRepository = programRepository;
         this.curriculumPlanRepository = curriculumPlanRepository;
@@ -56,6 +60,7 @@ public class CurriculumPlanService {
         this.corequisiteRepository = corequisiteRepository;
         this.editPolicy = editPolicy;
         this.programSubjectService = programSubjectService;
+        this.enrollmentActivityPort = enrollmentActivityPort;
         this.clock = clock;
     }
 
@@ -74,7 +79,7 @@ public class CurriculumPlanService {
                 Optional.ofNullable(request.totalCreditsRequired()).or(() -> source.map(CurriculumPlan::getTotalCreditsRequired)).orElse(null),
                 Optional.ofNullable(request.totalHoursRequired()).or(() -> source.map(CurriculumPlan::getTotalHoursRequired)).orElse(null)));
         source.ifPresent(plan -> copyEntries(plan, draft));
-        return CurriculumPlanResponse.from(draft);
+        return toResponse(draft);
     }
 
     private void requireSameProgram(CurriculumPlan source, Long programId) {
@@ -131,11 +136,11 @@ public class CurriculumPlanService {
         }
         Optional.ofNullable(request.name()).ifPresent(plan::setName);
         plan.reschedule(request.validFrom(), request.graduationDeadline());
-        return CurriculumPlanResponse.from(curriculumPlanRepository.save(plan));
+        return toResponse(curriculumPlanRepository.save(plan));
     }
 
     @Transactional
-    public CurriculumPlanResponse activate(Long planId) {
+    public CurriculumPlanResponse activate(Long planId, ActivateCurriculumPlanRequest request) {
         CurriculumPlan plan = curriculumPlanRepository.findByIdForUpdate(planId)
                 .orElseThrow(() -> new CurriculumPlanNotFoundException(planId));
         programRepository.findByIdForUpdate(plan.getProgram().getId());
@@ -145,13 +150,15 @@ public class CurriculumPlanService {
         }
         LocalDate today = LocalDate.now(clock);
         curriculumPlanRepository.findActiveByProgramId(plan.getProgram().getId()).ifPresent(previous -> {
-            previous.expire(today.isBefore(previous.getValidFrom()) ? previous.getValidFrom() : today, null);
+            LocalDate expiresOn = Optional.ofNullable(request.previousExpiresOn())
+                    .orElseGet(() -> defaultPreviousExpiration(plan, previous, today));
+            previous.expire(expiresOn, request.previousGraduationDeadline());
             curriculumPlanRepository.saveAndFlush(previous);
         });
         plan.activate();
         curriculumPlanRepository.saveAndFlush(plan);
         plan.getProgram().adoptCurriculumTotals(plan);
-        return CurriculumPlanResponse.from(plan);
+        return toResponse(plan);
     }
 
     @Transactional
@@ -159,18 +166,18 @@ public class CurriculumPlanService {
         CurriculumPlan plan = curriculumPlanRepository.findByIdForUpdate(planId)
                 .orElseThrow(() -> new CurriculumPlanNotFoundException(planId));
         plan.expire(request.expiresOn(), request.graduationDeadline());
-        return CurriculumPlanResponse.from(curriculumPlanRepository.save(plan));
+        return toResponse(curriculumPlanRepository.save(plan));
     }
 
     @Transactional(readOnly = true)
     public CurriculumPlanResponse get(Long planId) {
-        return CurriculumPlanResponse.from(findOrThrow(planId));
+        return toResponse(findOrThrow(planId));
     }
 
     @Transactional(readOnly = true)
     public List<CurriculumPlanResponse> listByProgram(Long programId) {
         return curriculumPlanRepository.findByProgramIdOrderByVersionNumberAsc(programId).stream()
-                .map(CurriculumPlanResponse::from).toList();
+                .map(this::toResponse).toList();
     }
 
     @Transactional
@@ -181,6 +188,16 @@ public class CurriculumPlanService {
     @Transactional(readOnly = true)
     public List<ProgramSubjectResponse> listSubjects(Long planId) {
         return programSubjectService.listByPlan(planId).stream().map(ProgramSubjectResponse::from).toList();
+    }
+
+    private LocalDate defaultPreviousExpiration(CurriculumPlan activating, CurriculumPlan previous, LocalDate today) {
+        LocalDate expiresOn = activating.getValidFrom().isAfter(today) ? activating.getValidFrom().minusDays(1) : today;
+        return expiresOn.isBefore(previous.getValidFrom()) ? previous.getValidFrom() : expiresOn;
+    }
+
+    private CurriculumPlanResponse toResponse(CurriculumPlan plan) {
+        int enrolledStudentCount = plan.isDraft() ? 0 : enrollmentActivityPort.countEnrolledStudentsInPlan(plan.getId());
+        return CurriculumPlanResponse.from(plan, enrolledStudentCount);
     }
 
     private void adoptTotalsIfCurrent(CurriculumPlan plan) {
