@@ -207,6 +207,8 @@ describe('DataImportDetailPage', () => {
     );
     renderDetail();
     expect(await screen.findByTestId('import-progress-done')).toHaveTextContent('60');
+    expect(screen.getByText('Procesando…')).toBeInTheDocument();
+    expect(screen.getByTestId('import-progress-done').closest('[aria-busy="true"]')).not.toBeNull();
     expect(screen.getByRole('progressbar', { name: 'Personas' })).toHaveAttribute('aria-valuenow', '50');
   });
 });
