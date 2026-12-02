@@ -13,21 +13,18 @@ function Table({
   className,
   containerClassName,
   containerLabel = "Tabla con desplazamiento horizontal",
-  mobileCards = false,
   ...props
 }) {
   const containerRef = React.useRef(null)
   const fadeEnabled = !containerClassName?.includes("overflow-visible")
   const { overflow, maskImage } = useScrollEdgeMask(containerRef, fadeEnabled)
   const scrollable = fadeEnabled && (overflow.start || overflow.end)
-  const stacked = mobileCards ? "max-[719px]:overflow-visible" : ""
   return (
     <div
       ref={containerRef}
       data-slot="table-container"
       className={cn(
         "relative w-full overflow-x-auto",
-        stacked,
         scrollable && "focus-visible:outline-2 focus-visible:outline-solid focus-visible:-outline-offset-2 focus-visible:outline-(--focus-ring)",
         containerClassName
       )}
@@ -36,8 +33,7 @@ function Table({
       {...(scrollable ? { tabIndex: 0, role: "region", "aria-label": containerLabel } : {})}>
       <table
         data-slot="table"
-        data-mobile-cards={mobileCards ? "true" : undefined}
-        className={cn("group/table w-full caption-bottom text-sm", mobileCards && "max-[719px]:block", className)}
+        className={cn("w-full caption-bottom text-sm", className)}
         {...props} />
     </div>
   );
@@ -50,7 +46,7 @@ function TableHeader({
   return (
     <thead
       data-slot="table-header"
-      className={cn("sticky top-0 z-10 bg-(--table-head-bg) group-data-[mobile-cards=true]/table:max-[719px]:sr-only [&_tr]:border-b", className)}
+      className={cn("sticky top-0 z-10 bg-(--table-head-bg) [&_tr]:border-b", className)}
       {...props} />
   );
 }
@@ -62,7 +58,7 @@ function TableBody({
   return (
     <tbody
       data-slot="table-body"
-      className={cn("[&_tr:last-child]:border-0 group-data-[mobile-cards=true]/table:max-[719px]:flex group-data-[mobile-cards=true]/table:max-[719px]:flex-col group-data-[mobile-cards=true]/table:max-[719px]:gap-3", className)}
+      className={cn("[&_tr:last-child]:border-0", className)}
       {...props} />
   );
 }
@@ -87,7 +83,7 @@ function TableRow({
     <tr
       data-slot="table-row"
       className={cn(
-        "border-b transition-colors duration-fast ease-standard hover:bg-accent-soft has-aria-expanded:bg-accent-soft data-[state=selected]:bg-accent-soft group-data-[mobile-cards=true]/table:max-[719px]:flex group-data-[mobile-cards=true]/table:max-[719px]:flex-col group-data-[mobile-cards=true]/table:max-[719px]:gap-1 group-data-[mobile-cards=true]/table:max-[719px]:rounded-card group-data-[mobile-cards=true]/table:max-[719px]:border! group-data-[mobile-cards=true]/table:max-[719px]:bg-card group-data-[mobile-cards=true]/table:max-[719px]:p-3",
+        "border-b transition-colors duration-(--dur-fast) ease-(--ease-out) hover:bg-accent-soft has-aria-expanded:bg-accent-soft data-[state=selected]:bg-accent-soft",
         className
       )}
       {...props} />
@@ -111,15 +107,13 @@ function TableHead({
 
 function TableCell({
   className,
-  label,
   ...props
 }) {
   return (
     <td
       data-slot="table-cell"
-      data-label={label}
       className={cn(
-        "p-2 align-middle whitespace-nowrap [&:has([role=checkbox])]:pr-0 group-data-[mobile-cards=true]/table:max-[719px]:flex group-data-[mobile-cards=true]/table:max-[719px]:items-center group-data-[mobile-cards=true]/table:max-[719px]:justify-between group-data-[mobile-cards=true]/table:max-[719px]:gap-3 group-data-[mobile-cards=true]/table:max-[719px]:whitespace-normal group-data-[mobile-cards=true]/table:max-[719px]:px-0 group-data-[mobile-cards=true]/table:max-[719px]:py-1 group-data-[mobile-cards=true]/table:max-[719px]:before:text-size-11 group-data-[mobile-cards=true]/table:max-[719px]:before:font-bold group-data-[mobile-cards=true]/table:max-[719px]:before:uppercase group-data-[mobile-cards=true]/table:max-[719px]:before:text-muted-foreground group-data-[mobile-cards=true]/table:max-[719px]:before:content-[attr(data-label)]",
+        "p-2 align-middle whitespace-nowrap [&:has([role=checkbox])]:pr-0",
         className
       )}
       {...props} />

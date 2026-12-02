@@ -30,7 +30,7 @@ export function ProgressBar({ value, label, tone = 'accent', showValue = true, c
         className="h-2 w-full overflow-hidden rounded-full bg-neutral-bg"
       >
         <div
-          className={cn('h-full rounded-full transition-[width] duration-slow ease-standard', TONE_CLASSES[tone] ?? TONE_CLASSES.accent)}
+          className={cn('h-full rounded-full transition-[width] duration-(--dur-slow) ease-(--ease-out)', TONE_CLASSES[tone] ?? TONE_CLASSES.accent)}
           style={{ width: `${clamped}%` }}
         />
       </div>

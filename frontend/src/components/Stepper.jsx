@@ -57,7 +57,7 @@ export function Stepper({
               <div
                 aria-hidden="true"
                 className={cn(
-                  'flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-size-13 font-bold transition-colors duration-base ease-standard',
+                  'flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-size-13 font-bold transition-colors duration-(--dur-base) ease-(--ease-out)',
                   state === 'valid' && 'bg-success text-on-accent',
                   state === 'active' && 'bg-brand text-on-accent ring-4 ring-accent-soft',
                   state === 'invalid' && 'bg-danger text-on-accent',
@@ -85,7 +85,7 @@ export function Stepper({
               <div className="mx-2 h-[2px] flex-1 -translate-y-2.5 overflow-hidden rounded-full bg-neutral-bg">
                 <div
                   className={cn(
-                    'h-full bg-success transition-[width] duration-slow ease-standard',
+                    'h-full bg-success transition-[width] duration-(--dur-slow) ease-(--ease-out)',
                     connectorFilled(paso, i) ? 'w-full' : 'w-0',
                   )}
                 />

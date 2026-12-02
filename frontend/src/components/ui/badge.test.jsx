@@ -3,11 +3,19 @@ import { describe, expect, it } from 'vitest';
 import { Badge } from './badge';
 
 describe('Badge', () => {
-  it.each(['neutral', 'accent', 'success', 'warning', 'danger'])('%s tone pairs an icon with its text and uses tone tokens', (tone) => {
+  it.each(['neutral', 'accent', 'success', 'warning', 'danger'])('%s tone uses tone tokens', (tone) => {
     render(<Badge variant={tone}>Estado</Badge>);
-    const badge = screen.getByText('Estado');
-    expect(badge.querySelector('svg')).toHaveAttribute('aria-hidden', 'true');
-    expect(badge).toHaveClass(`bg-tone-${tone}-bg`, `text-tone-${tone}-fg`);
+    expect(screen.getByText('Estado')).toHaveClass(`bg-tone-${tone}-bg`, `text-tone-${tone}-fg`);
+  });
+
+  it.each(['warning', 'danger'])('%s tone shows a decorative icon before the text', (tone) => {
+    render(<Badge variant={tone}>Estado</Badge>);
+    expect(screen.getByText('Estado').querySelector('svg')).toHaveAttribute('aria-hidden', 'true');
+  });
+
+  it.each(['neutral', 'accent', 'success'])('%s tone has no icon unless asked', (tone) => {
+    render(<Badge variant={tone}>Estado</Badge>);
+    expect(screen.getByText('Estado').querySelector('svg')).toBeNull();
   });
 
   it('keeps the legacy variants without an automatic icon', () => {

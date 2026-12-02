@@ -11,7 +11,7 @@ describe('ProgressBar', () => {
   it('animates width with the slow scale token and the standard curve', () => {
     render(<ProgressBar value={40} />);
     const fill = screen.getByRole('progressbar').firstChild;
-    expect(fill).toHaveClass('transition-[width]', 'duration-slow', 'ease-standard');
+    expect(fill).toHaveClass('transition-[width]', 'duration-(--dur-slow)', 'ease-(--ease-out)');
     expect(fill.className).not.toMatch(/transition-all|duration-500/);
   });
 });

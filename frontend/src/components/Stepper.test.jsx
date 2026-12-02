@@ -28,6 +28,6 @@ describe('Stepper', () => {
 
   it('animates the connector width with the slow token', () => {
     const { container } = render(<Stepper pasos={pasos} pasoActual="b" />);
-    expect(container.querySelector('.bg-success.h-full')).toHaveClass('duration-slow', 'ease-standard');
+    expect(container.querySelector('.bg-success.h-full')).toHaveClass('duration-(--dur-slow)', 'ease-(--ease-out)');
   });
 });

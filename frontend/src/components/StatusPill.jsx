@@ -1,4 +1,4 @@
-import { AlertTriangle, CheckCircle2, Circle, Info, XCircle } from 'lucide-react';
+import { AlertTriangle, XCircle } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 const TONOS = {
@@ -18,11 +18,8 @@ const COLOR_DOT = {
 };
 
 const ICONO_POR_TONO = {
-  success: CheckCircle2,
   warning: AlertTriangle,
   danger: XCircle,
-  accent: Info,
-  neutral: Circle,
 };
 
 export function StatusPill({ tone = 'neutral', dot = false, icon, className, children }) {

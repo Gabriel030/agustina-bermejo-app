@@ -91,44 +91,11 @@ describe('Table', () => {
   });
 });
 
-describe('Table mobile cards', () => {
-  function renderCards(props) {
-    return render(
-      <Table {...props}>
-        <TableHeader>
-          <TableRow><TableHead>Estado</TableHead></TableRow>
-        </TableHeader>
-        <TableBody>
-          <TableRow><TableCell label="Estado">Pagado</TableCell></TableRow>
-        </TableBody>
-      </Table>
-    )
-  }
-
-  it('is off by default so the desktop table is untouched', () => {
-    renderCards()
-    expect(document.querySelector('table')).not.toHaveAttribute('data-mobile-cards')
-    expect(document.querySelector('table').className).not.toMatch(/max-\[719px\]/)
-  })
-
-  it('turns rows into cards below 720px and exposes the column label on each cell', () => {
-    renderCards({ mobileCards: true })
-    expect(document.querySelector('table')).toHaveAttribute('data-mobile-cards', 'true')
-    expect(document.querySelector('table')).toHaveClass('max-[719px]:block')
-    expect(screen.getByText('Pagado')).toHaveAttribute('data-label', 'Estado')
-    expect(screen.getByText('Pagado').closest('tr').className).toMatch(/max-\[719px\]:rounded-card/)
-  })
-
-  it('keeps the header reachable for screen readers in card mode', () => {
-    renderCards({ mobileCards: true })
-    expect(screen.getByRole('columnheader', { name: 'Estado' })).toBeInTheDocument()
-    expect(document.querySelector('thead').className).toMatch(/max-\[719px\]:sr-only/)
-  })
-
-  it('rows animate only colors with scale tokens', () => {
-    renderCards()
+describe('Table row motion', () => {
+  it('animates only colors with the fast token', () => {
+    renderTable()
     const row = screen.getByText('Pagado').closest('tr')
+    expect(row).toHaveClass('transition-colors', 'duration-(--dur-fast)')
     expect(row.className).not.toMatch(/transition-all/)
-    expect(row).toHaveClass('duration-fast')
   })
 })

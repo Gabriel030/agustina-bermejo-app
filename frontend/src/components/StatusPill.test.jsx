@@ -23,7 +23,7 @@ describe('StatusPill', () => {
   });
 
   it('renders a decorative icon before the text only when given', () => {
-    const { container, rerender } = render(<StatusPill tone="success" icon={null}>Activo</StatusPill>);
+    const { container, rerender } = render(<StatusPill tone="success">Activo</StatusPill>);
     expect(container.querySelector('svg')).toBeNull();
     rerender(
       <StatusPill tone="success" icon={Check}>
@@ -46,10 +46,9 @@ describe('StatusPill', () => {
     expect(container.querySelector('svg')).toHaveClass('lucide-circle-x');
   });
 
-  it.each(['neutral', 'accent', 'success', 'warning', 'danger'])('%s tone always pairs a decorative icon with its text', (tone) => {
+  it.each(['neutral', 'accent', 'success'])('%s tone has no automatic icon', (tone) => {
     const { container } = render(<StatusPill tone={tone}>Estado</StatusPill>);
-    expect(container.querySelector('svg')).toHaveAttribute('aria-hidden', 'true');
-    expect(screen.getByText('Estado')).toBeInTheDocument();
+    expect(container.querySelector('svg')).toBeNull();
   });
 
   it.each(['neutral', 'accent', 'success', 'warning', 'danger'])('%s tone uses its tone tokens and no raw colors', (tone) => {
