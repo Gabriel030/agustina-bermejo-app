@@ -11,9 +11,9 @@
   --accent: oklch(50.2% 0.092 226);
   --accent-soft: oklch(94.8% 0.018 218);
   --on-accent: oklch(100% 0 0);
-  --highlight: oklch(52.0% 0.160 33);
-  --highlight-bg: oklch(95.4% 0.020 40);
-  --highlight-ink: oklch(46.0% 0.150 33);
+  --highlight: oklch(58.2% 0.150 40);
+  --highlight-bg: oklch(95.0% 0.018 40);
+  --highlight-ink: oklch(49.4% 0.128 40);
   --on-highlight: oklch(100% 0 0);
   --accent-ink: oklch(44.0% 0.075 226);
   --success: oklch(51.8% 0.110 158);
@@ -136,8 +136,8 @@
   --accent: oklch(76.9% 0.104 218);
   --accent-soft: oklch(30.0% 0.037 222);
   --on-accent: oklch(19.2% 0.015 272);
-  --highlight: oklch(76.0% 0.125 35);
-  --highlight-bg: oklch(28.5% 0.050 33);
+  --highlight: oklch(75.5% 0.122 44);
+  --highlight-bg: oklch(30.0% 0.040 44);
   --highlight-ink: var(--highlight);
   --on-highlight: oklch(19.2% 0.015 272);
   --accent-ink: var(--accent);

@@ -131,6 +131,8 @@ const NON_TEXT_PAIRS = [
   ['--ink-soft', '--neutral-bg'],
   ['--ink-faint', '--control-bg'],
   ['--highlight', '--surface'],
+  ['--highlight', '--bg1'],
+  ['--highlight', '--highlight-bg'],
   ['--tone-neutral-mark', '--tone-neutral-bg'],
   ['--tone-accent-mark', '--tone-accent-bg'],
   ['--tone-success-mark', '--tone-success-bg'],

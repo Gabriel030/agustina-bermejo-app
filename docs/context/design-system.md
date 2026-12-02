@@ -75,3 +75,14 @@ Objetivo: saber que un componente se usa en N lugares y que cambiarlo aplica a t
 ## Nota sobre `components/ui/`
 
 Vienen del CLI de shadcn con modificaciones locales para leer variables. Un `npx shadcn add` sobre un archivo existente las pisa: revisar el diff antes de aceptar.
+
+## Pendiente de decisión: petróleo #0F6E8C vs #0B5D69
+
+El petróleo vigente del repo (`--accent`, `#0F6E8C`) difiere del de la paleta A del mockup aprobado (`#0B5D69`). No se cambió: la decisión es de Gabriel. Contraste WCAG como texto/relleno sobre blanco (`--surface`) y sobre `--bg1` (claro):
+
+| Petróleo | Sobre blanco | Sobre bg (`#F4F6F5`) | AA texto (4,5:1) |
+|---|---|---|---|
+| `#0F6E8C` (repo) | 5,79:1 | 5,33:1 | cumple |
+| `#0B5D69` (paleta A) | 7,54:1 | 6,95:1 | cumple (también AAA) |
+
+El coral (`--highlight`, `--highlight-bg`, `--highlight-ink`, `--on-highlight`) parte de `#C2552C` (claro) y `#F0956E` (oscuro). `#C2552C` rinde 4,54:1 sobre blanco pero 4,18:1 sobre `--bg1`, por eso se usa como relleno/marca y el texto coral usa `--highlight-ink` (más oscuro, ≥ 5,6:1 sobre `--highlight-bg`).
