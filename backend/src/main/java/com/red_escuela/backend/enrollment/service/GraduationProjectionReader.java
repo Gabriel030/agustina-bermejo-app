@@ -22,8 +22,7 @@ import java.util.List;
 @Transactional(readOnly = true)
 public class GraduationProjectionReader {
 
-    private static final List<EnrollmentStatus> ATTEMPT_STATUSES = List.of(EnrollmentStatus.ENROLLED,
-            EnrollmentStatus.IN_PROGRESS, EnrollmentStatus.REGULAR, EnrollmentStatus.APPROVAL_PENDING, EnrollmentStatus.APPROVED, EnrollmentStatus.FAILED);
+    private static final List<EnrollmentStatus> ATTEMPT_STATUSES = EnrollmentStatus.occupyingOrGraded();
 
     private final GraduationProjectionPolicy projectionPolicy = new GraduationProjectionPolicy();
     private final ProgramEnrollmentRepository programEnrollmentRepository;

@@ -85,11 +85,11 @@ public class ProgramProgressReader {
         List<ProgramSubjectView> entries = programCurriculumFinder.findActiveProgramSubjectsOfPlan(plan.getId());
         if (entries.isEmpty()
                 || subjectSectionEnrollmentRepository.existsByProgramEnrollmentIdAndStatusIn(
-                        programEnrollmentId, List.of(EnrollmentStatus.ENROLLED, EnrollmentStatus.IN_PROGRESS))) {
+                        programEnrollmentId, EnrollmentStatus.attending())) {
             return false;
         }
         Set<Long> coursedSubjectIds = subjectIdsMatching(
-                standingsOf(programEnrollmentId, entries, List.of(EnrollmentStatus.APPROVED, EnrollmentStatus.REGULAR, EnrollmentStatus.APPROVAL_PENDING)),
+                standingsOf(programEnrollmentId, entries, EnrollmentStatus.coursePassed()),
                 SubjectStanding::isApprovedOrRegular);
         List<ProgramSubjectView> coursed = entriesOfSubjects(entries, coursedSubjectIds);
         boolean mandatoryPending = entries.stream()
@@ -104,7 +104,7 @@ public class ProgramProgressReader {
     public boolean hasActiveCoursework(Long programEnrollmentId) {
         return subjectSectionEnrollmentRepository.existsByProgramEnrollmentIdAndStatusIn(
                 programEnrollmentId,
-                List.of(EnrollmentStatus.ENROLLED, EnrollmentStatus.IN_PROGRESS, EnrollmentStatus.REGULAR, EnrollmentStatus.APPROVAL_PENDING));
+                EnrollmentStatus.occupyingSeat());
     }
 
     public List<ProgramSubjectView> listApprovedSubjects(Long programEnrollmentId) {

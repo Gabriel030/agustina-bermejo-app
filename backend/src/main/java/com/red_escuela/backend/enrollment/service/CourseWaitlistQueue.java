@@ -24,7 +24,7 @@ import java.util.stream.Collectors;
 @Transactional
 public class CourseWaitlistQueue implements WaitlistQueue {
 
-    private static final List<EnrollmentStatus> OCCUPYING = List.of(EnrollmentStatus.ENROLLED, EnrollmentStatus.IN_PROGRESS);
+    private static final List<EnrollmentStatus> OCCUPYING = EnrollmentStatus.attending();
 
     private final CourseEnrollmentRepository repository;
     private final CourseCatalogFinder courseCatalogFinder;
