@@ -52,8 +52,7 @@ public class TablePermissionPolicyStore implements PermissionPolicyStore {
         for (PermissionModuleModeSetting setting : modeRepository.findAll()) {
             modes.put(PermissionSnapshot.modeKey(setting.getRole(), setting.getModule()), PermissionMode.valueOf(setting.getMode()));
         }
-        Set<String> allCodes = permissions.stream().map(Permission::getCode).collect(Collectors.toUnmodifiableSet());
-        return new PermissionSnapshot(Map.copyOf(permissionsByRole), Map.copyOf(modes), allCodes);
+        return new PermissionSnapshot(Map.copyOf(permissionsByRole), Map.copyOf(modes));
     }
 
 }

@@ -41,6 +41,7 @@ export function toDraft(settings) {
     justificationDeadlineBusinessDays: String(settings.justificationDeadlineBusinessDays),
     evaluationConfigDueDays: String(settings.evaluationConfigDueDays),
     announcementEmailEnabled: settings.announcementEmailEnabled === true,
+    approvalPendingValidityYears: settings.approvalPendingValidityYears,
   };
 }
 
@@ -64,6 +65,7 @@ export function toPayload(draft) {
     justificationDeadlineBusinessDays: Number(draft.justificationDeadlineBusinessDays),
     evaluationConfigDueDays: Number(draft.evaluationConfigDueDays),
     announcementEmailEnabled: draft.announcementEmailEnabled,
+    approvalPendingValidityYears: draft.approvalPendingValidityYears,
   };
 }
 

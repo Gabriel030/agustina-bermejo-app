@@ -18,6 +18,7 @@ import org.springframework.security.core.context.SecurityContextHolder;
 
 import java.time.Clock;
 import java.util.Arrays;
+import java.util.HashMap;
 import java.util.Map;
 import java.util.Set;
 
@@ -48,7 +49,9 @@ class AuthorizationCallerAccessTest {
                 PermissionSnapshot.modeKey("DIRECTOR", "billing"), mode,
                 PermissionSnapshot.modeKey("ADMINISTRATIVO", "billing"), mode,
                 PermissionSnapshot.modeKey("PRECEPTOR", "billing"), mode);
-        store.replace(new PermissionSnapshot(grantsByRole, modes, Set.of(READ, DECIDE)));
+        Map<String, Set<String>> grants = new HashMap<>(grantsByRole);
+        grants.putIfAbsent("DIRECTOR", Set.of(READ, DECIDE));
+        store.replace(new PermissionSnapshot(grants, modes));
     }
 
     private void callerWithRoles(String... roles) {

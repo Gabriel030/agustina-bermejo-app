@@ -15,6 +15,7 @@ import { SystemBar } from '@/pwa/SystemBar';
 import { LegalNoticeBanner } from '@/features/identity';
 import { useAuth } from '@/context/AuthContext';
 import { readLastRole } from '@/lib/activeRole';
+import { VersionLabel } from '@/components/VersionLabel';
 
 const HEADING_WAIT_MS = 2000;
 
@@ -64,6 +65,7 @@ export function RoleShell({ titulo, items, groups, topNav = false }) {
   const breadcrumbItems = useBreadcrumb();
   const mainRef = useRef(null);
   const { usuario } = useAuth();
+  const isDirector = Boolean(usuario?.roles?.includes('DIRECTOR'));
   const [arrivedFromOtherRole] = useState(() => {
     const segment = location.pathname.split('/')[1]?.toUpperCase();
     const lastRole = usuario ? readLastRole(usuario.id) : null;
@@ -143,6 +145,7 @@ export function RoleShell({ titulo, items, groups, topNav = false }) {
             </m.div>
           </AnimatePresence>
         </main>
+        {isDirector && <VersionLabel />}
       </div>
     </div>
   );

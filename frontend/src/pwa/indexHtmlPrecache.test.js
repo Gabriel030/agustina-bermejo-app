@@ -22,8 +22,8 @@ describe('index.html in the service worker precache', () => {
     expect(selectCriticalEntries(entries).manifest).toContainEqual({ url: 'index.html' })
   })
 
-  it('servesEveryNavigationFromThePrecachedIndexHtml', () => {
-    expect(serviceWorker).toContain('precacheAndRoute(self.__WB_MANIFEST)')
-    expect(serviceWorker).toContain("createHandlerBoundToURL('/index.html')")
+  it('neverServesNavigationsFromTheStaticNonceOfThePrecacheWhileOnline', () => {
+    expect(serviceWorker).toContain('precacheAndRoute(self.__WB_MANIFEST, { directoryIndex: null })')
+    expect(serviceWorker).not.toContain('createHandlerBoundToURL')
   })
 })

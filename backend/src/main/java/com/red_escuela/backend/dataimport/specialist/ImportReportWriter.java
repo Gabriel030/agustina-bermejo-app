@@ -45,9 +45,10 @@ public class ImportReportWriter {
             rows.forEach(row -> appendRow(csv, row));
             rows = rowRepository.findByBatchIdOrderByEntityTypeAscRowNumberAsc(batchId, PageRequest.of(++page, PAGE_SIZE));
         }
+        String fileName = "reporte-importacion-" + batchId + ".csv";
         auditTrail.record(new AuditRecord(AuditAction.DATA_IMPORT_REPORT_DOWNLOADED, AuditEntityType.DATA_IMPORT_BATCH, batchId,
-                null, null, null));
-        return new ImportFileDownload("reporte-importacion-" + batchId + ".csv", csv.toString().getBytes(StandardCharsets.UTF_8));
+                null, fileName, null));
+        return new ImportFileDownload(fileName, csv.toString().getBytes(StandardCharsets.UTF_8));
     }
 
     private void appendRow(StringBuilder csv, ImportRow row) {

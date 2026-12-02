@@ -29,6 +29,10 @@ services:
   backend:
     build:
       context: ./backend
+      args:
+        APP_VERSION: ${APP_VERSION:-unknown}
+        GIT_SHA: ${GIT_SHA:-unknown}
+        BUILD_TIME: ${BUILD_TIME:-unknown}
     image: ${BACKEND_IMAGE:-agustina-bermejo-backend:${APP_VERSION:-local}}
     pull_policy: never
     restart: unless-stopped
@@ -72,6 +76,8 @@ services:
         VITE_GOOGLE_CLIENT_ID: ${VITE_GOOGLE_CLIENT_ID:-}
         VITE_SENTRY_DSN: ${VITE_SENTRY_DSN:-}
         APP_VERSION: ${APP_VERSION:-}
+        GIT_SHA: ${GIT_SHA:-}
+        BUILD_TIME: ${BUILD_TIME:-}
     image: ${FRONTEND_IMAGE:-agustina-bermejo-frontend:${APP_VERSION:-local}}
     pull_policy: never
     restart: unless-stopped

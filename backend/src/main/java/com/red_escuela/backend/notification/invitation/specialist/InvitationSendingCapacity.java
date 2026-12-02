@@ -17,7 +17,7 @@ import java.util.List;
 @Component
 public class InvitationSendingCapacity {
 
-    private static final List<DeliveryStatus> SENT = List.of(DeliveryStatus.SENT, DeliveryStatus.SENT_SIMULATED);
+    private static final List<DeliveryStatus> SENT = DeliveryStatus.LEFT_THE_PROVIDER;
 
     private final NotificationDeliveryRepository deliveryRepository;
     private final SharedDailyEmailQuota sharedQuota;

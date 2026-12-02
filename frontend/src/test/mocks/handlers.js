@@ -334,6 +334,7 @@ export const handlers = [
     HttpResponse.json({
       announcementEmailEnabled: false,
       evaluationConfigDueDays: 30,
+      approvalPendingValidityYears: 5,
       justificationDeadlineBusinessDays: 5,
     }),
   ),
