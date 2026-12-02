@@ -3,6 +3,7 @@ package com.red_escuela.backend.academicstructure.service;
 import com.red_escuela.backend.academicstructure.api.CurriculumPlanEnrollmentActivityPort;
 import com.red_escuela.backend.academicstructure.domain.CurriculumPlanNotFoundException;
 import com.red_escuela.backend.academicstructure.domain.CurriculumPlanWithoutSubjectsException;
+import com.red_escuela.backend.academicstructure.domain.InvalidCurriculumPlanDatesException;
 import com.red_escuela.backend.academicstructure.domain.ProgramNotFoundException;
 import com.red_escuela.backend.academicstructure.dto.ActivateCurriculumPlanRequest;
 import com.red_escuela.backend.academicstructure.dto.CreateCurriculumPlanRequest;
@@ -24,7 +25,6 @@ import com.red_escuela.backend.academicstructure.repository.ProgramSubjectReposi
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.time.Clock;
 import java.time.LocalDate;
 import java.util.HashMap;
 import java.util.List;
@@ -42,7 +42,6 @@ public class CurriculumPlanService {
     private final CurriculumPlanEditPolicy editPolicy;
     private final ProgramSubjectService programSubjectService;
     private final CurriculumPlanEnrollmentActivityPort enrollmentActivityPort;
-    private final Clock clock;
 
     public CurriculumPlanService(ProgramRepository programRepository,
                                  CurriculumPlanRepository curriculumPlanRepository,
@@ -51,8 +50,7 @@ public class CurriculumPlanService {
                                  ProgramSubjectCorequisiteRepository corequisiteRepository,
                                  CurriculumPlanEditPolicy editPolicy,
                                  ProgramSubjectService programSubjectService,
-                                 CurriculumPlanEnrollmentActivityPort enrollmentActivityPort,
-                                 Clock clock) {
+                                 CurriculumPlanEnrollmentActivityPort enrollmentActivityPort) {
         this.programRepository = programRepository;
         this.curriculumPlanRepository = curriculumPlanRepository;
         this.programSubjectRepository = programSubjectRepository;
@@ -61,7 +59,6 @@ public class CurriculumPlanService {
         this.editPolicy = editPolicy;
         this.programSubjectService = programSubjectService;
         this.enrollmentActivityPort = enrollmentActivityPort;
-        this.clock = clock;
     }
 
     @Transactional
@@ -148,10 +145,10 @@ public class CurriculumPlanService {
         if (programSubjectRepository.findByPlanIdOrderById(planId).isEmpty()) {
             throw new CurriculumPlanWithoutSubjectsException(planId);
         }
-        LocalDate today = LocalDate.now(clock);
         curriculumPlanRepository.findActiveByProgramId(plan.getProgram().getId()).ifPresent(previous -> {
             LocalDate expiresOn = Optional.ofNullable(request.previousExpiresOn())
-                    .orElseGet(() -> defaultPreviousExpiration(plan, previous, today));
+                    .orElseGet(() -> plan.getValidFrom().minusDays(1));
+            requireExpirationBeforeStartOf(plan, expiresOn);
             previous.expire(expiresOn, request.previousGraduationDeadline());
             curriculumPlanRepository.saveAndFlush(previous);
         });
@@ -190,9 +187,10 @@ public class CurriculumPlanService {
         return programSubjectService.listByPlan(planId).stream().map(ProgramSubjectResponse::from).toList();
     }
 
-    private LocalDate defaultPreviousExpiration(CurriculumPlan activating, CurriculumPlan previous, LocalDate today) {
-        LocalDate expiresOn = activating.getValidFrom().isAfter(today) ? activating.getValidFrom().minusDays(1) : today;
-        return expiresOn.isBefore(previous.getValidFrom()) ? previous.getValidFrom() : expiresOn;
+    private void requireExpirationBeforeStartOf(CurriculumPlan activating, LocalDate previousExpiresOn) {
+        if (!previousExpiresOn.isBefore(activating.getValidFrom())) {
+            throw new InvalidCurriculumPlanDatesException("el vencimiento de la versión anterior debe ser anterior al inicio de la nueva");
+        }
     }
 
     private CurriculumPlanResponse toResponse(CurriculumPlan plan) {

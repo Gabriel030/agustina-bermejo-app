@@ -77,11 +77,21 @@ class CurriculumPlanTest {
     }
 
     @Test
-    void expiredPlanRejectsNewStudents() {
+    void expiredPlanRejectsNewStudentsAfterItsLastDay() {
         CurriculumPlan plan = planWithStatus(CurriculumPlanStatus.ACTIVE);
         plan.expire(TODAY, null);
 
-        assertThatThrownBy(() -> plan.requireOpenForNewStudents(TODAY)).isInstanceOf(CurriculumPlanNotOpenForNewStudentsException.class);
+        assertThatThrownBy(() -> plan.requireOpenForNewStudents(TODAY.plusDays(1))).isInstanceOf(CurriculumPlanNotOpenForNewStudentsException.class);
+    }
+
+    @Test
+    void expiredPlanStillAdmitsNewStudentsUntilItsLastDay() {
+        CurriculumPlan plan = planWithStatus(CurriculumPlanStatus.ACTIVE);
+        plan.expire(TODAY.plusDays(10), null);
+
+        assertThatCode(() -> plan.requireOpenForNewStudents(TODAY)).doesNotThrowAnyException();
+        assertThatCode(() -> plan.requireOpenForNewStudents(TODAY.plusDays(10))).doesNotThrowAnyException();
+        assertThatThrownBy(() -> plan.requireOpenForNewStudents(TODAY.plusDays(11))).isInstanceOf(CurriculumPlanNotOpenForNewStudentsException.class);
     }
 
     @Test

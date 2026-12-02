@@ -24,7 +24,8 @@ public class CurrentCurriculumPlanProvider {
     }
 
     public CurriculumPlan currentPlanOf(Program program) {
-        return curriculumPlanRepository.findCurrentByProgramId(program.getId())
+        return curriculumPlanRepository.findOpenForNewStudentsByProgramId(program.getId(), LocalDate.now(clock))
+                .or(() -> curriculumPlanRepository.findCurrentByProgramId(program.getId()))
                 .orElseGet(() -> curriculumPlanRepository.save(CurriculumPlan.initialVersionOf(program, LocalDate.now(clock))));
     }
 

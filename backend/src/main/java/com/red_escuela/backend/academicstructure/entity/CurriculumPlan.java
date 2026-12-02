@@ -148,7 +148,8 @@ public class CurriculumPlan {
     public void requireOpenForNewStudents(LocalDate today) {
         boolean notStartedYet = validFrom != null && today.isBefore(validFrom);
         boolean pastValidity = validUntil != null && today.isAfter(validUntil);
-        if (status != CurriculumPlanStatus.ACTIVE || notStartedYet || pastValidity) {
+        boolean admitsAdmissions = status == CurriculumPlanStatus.ACTIVE || status == CurriculumPlanStatus.EXPIRED;
+        if (!admitsAdmissions || notStartedYet || pastValidity) {
             throw new CurriculumPlanNotOpenForNewStudentsException(id);
         }
     }

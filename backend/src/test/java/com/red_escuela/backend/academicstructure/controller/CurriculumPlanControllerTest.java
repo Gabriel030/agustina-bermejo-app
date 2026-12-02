@@ -22,7 +22,9 @@ import com.red_escuela.backend.shared.domain.StatusType;
 import com.red_escuela.backend.academicstructure.entity.CurriculumPlan;
 import com.red_escuela.backend.academicstructure.repository.CurriculumPlanRepository;
 import jakarta.persistence.EntityManager;
+import java.time.Clock;
 import java.time.LocalDate;
+import org.springframework.test.web.servlet.ResultMatcher;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -30,6 +32,7 @@ import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 import org.springframework.transaction.annotation.Transactional;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -59,7 +62,7 @@ class CurriculumPlanControllerTest extends AbstractIntegrationTest {
     @Autowired
     private CurriculumPlanRepository curriculumPlanRepository;
     @Autowired
-    private java.time.Clock clock;
+    private Clock clock;
 
     private String administrativeToken() {
         return tokenWithRole("ADMINISTRATIVO");
@@ -189,8 +192,8 @@ class CurriculumPlanControllerTest extends AbstractIntegrationTest {
         return draftId;
     }
 
-    private void activate(String token, long planId, String body, org.springframework.test.web.servlet.ResultMatcher expected) throws Exception {
-        var request = post("/curriculum-plans/{id}/activate", planId).header("Authorization", token);
+    private void activate(String token, long planId, String body, ResultMatcher expected) throws Exception {
+        MockHttpServletRequestBuilder request = post("/curriculum-plans/{id}/activate", planId).header("Authorization", token);
         if (body != null) {
             request = request.contentType(MediaType.APPLICATION_JSON).content(body);
         }
@@ -243,18 +246,52 @@ class CurriculumPlanControllerTest extends AbstractIntegrationTest {
                 .andExpect(jsonPath("$.enrolledStudentCount").value(0));
     }
 
+    private void startPlanEarlier(Long planId) {
+        CurriculumPlan plan = curriculumPlanRepository.findById(planId).orElseThrow();
+        plan.setValidFrom(plan.getValidFrom().minusDays(60));
+        entityManager.flush();
+    }
+
     @Test
-    void activatingWithoutBodyExpiresThePreviousPlanTodayWhenTheNewOneStartsToday() throws Exception {
+    void activatingWithoutBodyExpiresThePreviousPlanTheDayBeforeANewOneStartingToday() throws Exception {
         String token = administrativeToken();
         Program program = persistProgram();
         Long previousId = entryOf(program).getPlan().getId();
+        startPlanEarlier(previousId);
         long draftId = draftWithSubjects(token, program, today().toString());
 
         activate(token, draftId, null, status().isOk());
 
         CurriculumPlan previous = curriculumPlanRepository.findById(previousId).orElseThrow();
-        assertThat(previous.getValidUntil()).isEqualTo(today());
+        assertThat(previous.getValidUntil()).isEqualTo(today().minusDays(1));
         assertThat(previous.getGraduationDeadline()).isNull();
+    }
+
+    @Test
+    void activatingWithoutBodyWhenThePreviousStartsOnOrAfterTheNewOneReturns400() throws Exception {
+        String token = administrativeToken();
+        Program program = persistProgram();
+        entryOf(program);
+        long draftId = draftWithSubjects(token, program, today().toString());
+
+        activate(token, draftId, null, status().isBadRequest());
+    }
+
+    @Test
+    void activatingWithPreviousExpirationOnTheStartOfTheNewPlanReturns400() throws Exception {
+        String token = administrativeToken();
+        Program program = persistProgram();
+        Long previousId = entryOf(program).getPlan().getId();
+        startPlanEarlier(previousId);
+        LocalDate start = today().plusDays(30);
+        long draftId = draftWithSubjects(token, program, start.toString());
+
+        mockMvc.perform(post("/curriculum-plans/{id}/activate", draftId)
+                        .contentType(MediaType.APPLICATION_JSON).header("Authorization", token)
+                        .content("{\"previousExpiresOn\":\"" + start + "\"}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("INVALID_CURRICULUM_PLAN_DATES"));
+        activate(token, draftId, "{\"previousExpiresOn\":\"" + start.minusDays(1) + "\"}", status().isOk());
     }
 
     @Test
@@ -326,7 +363,9 @@ class CurriculumPlanControllerTest extends AbstractIntegrationTest {
         long draftId = draftWithSubjects(token, program, today().plusDays(30).toString());
 
         activate(token, draftId, null, status().isOk());
-        activate(token, draftId, null, status().isConflict());
+        mockMvc.perform(post("/curriculum-plans/{id}/activate", draftId).header("Authorization", token))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("INVALID_CURRICULUM_PLAN_TRANSITION"));
     }
 
     @Test
@@ -337,5 +376,14 @@ class CurriculumPlanControllerTest extends AbstractIntegrationTest {
 
         activate(tokenWithRole("PRECEPTOR"), draftId, null, status().isForbidden());
         activate(tokenWithRole("SUBDIRECTOR"), draftId, null, status().isOk());
+    }
+
+    @Test
+    void directorIsForbiddenFromActivating() throws Exception {
+        Program program = persistProgram();
+        entryOf(program);
+        long draftId = draftWithSubjects(administrativeToken(), program, today().plusDays(30).toString());
+
+        activate(tokenWithRole("DIRECTOR"), draftId, null, status().isForbidden());
     }
 }

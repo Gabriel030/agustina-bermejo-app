@@ -4,6 +4,7 @@ import com.red_escuela.backend.academicstructure.api.ProgramCohortRecorder;
 import com.red_escuela.backend.academicstructure.api.ProgramCurriculumFinder;
 import com.red_escuela.backend.academicstructure.domain.RequirementType;
 import com.red_escuela.backend.academicstructure.dto.AddPrerequisiteRequest;
+import com.red_escuela.backend.academicstructure.entity.CurriculumPlan;
 import com.red_escuela.backend.academicstructure.entity.ProgramSubject;
 import com.red_escuela.backend.enrollment.api.PrerequisiteBatchQuery;
 import com.red_escuela.backend.enrollment.api.PrerequisiteBatchResult;
@@ -181,8 +182,16 @@ class PlanOfEnrollmentReadersIT extends AbstractIntegrationTest {
         return programCohortRecorder.save(cohort);
     }
 
+
+    private Program startedEarlier(Program program) {
+        entityManager.createQuery("select p from CurriculumPlan p where p.program.id = :id", CurriculumPlan.class)
+                .setParameter("id", program.getId()).getResultList()
+                .forEach(plan -> plan.setValidFrom(plan.getValidFrom().minusDays(60)));
+            return program;
+    }
+
     private CurriculumPlanResponse activateNewPlanVersion(Program program, Long copyFromPlanId) {
-        CurriculumPlanResponse draft = createCurriculumPlanUseCase.createDraftVersion(program.getId(),
+        CurriculumPlanResponse draft = createCurriculumPlanUseCase.createDraftVersion(startedEarlier(program).getId(),
                 new CreateCurriculumPlanRequest("Plan nuevo", LocalDate.now(clock), null, null, null, copyFromPlanId));
         activateCurriculumPlanUseCase.activate(draft.id(), ActivateCurriculumPlanRequest.empty());
         entityManager.flush();
@@ -195,7 +204,7 @@ class PlanOfEnrollmentReadersIT extends AbstractIntegrationTest {
     }
 
     private void startNewPlanVersionWithout(Program program, Long copyFromPlanId, Subject droppedSubject, Subject droppedPrerequisiteOwner) {
-        CurriculumPlanResponse draft = createCurriculumPlanUseCase.createDraftVersion(program.getId(),
+        CurriculumPlanResponse draft = createCurriculumPlanUseCase.createDraftVersion(startedEarlier(program).getId(),
                 new CreateCurriculumPlanRequest("Plan nuevo", LocalDate.now(clock), null, null, null, copyFromPlanId));
         if (droppedPrerequisiteOwner != null) {
             Long entryId = programCurriculumFinder.findProgramSubjectOfPlan(draft.id(), droppedPrerequisiteOwner.getId()).orElseThrow().id();
@@ -224,7 +233,7 @@ class PlanOfEnrollmentReadersIT extends AbstractIntegrationTest {
     }
 
     private Subject activateNewPlanWithoutTheSubjects(Program program) {
-        CurriculumPlanResponse draft = createCurriculumPlanUseCase.createDraftVersion(program.getId(),
+        CurriculumPlanResponse draft = createCurriculumPlanUseCase.createDraftVersion(startedEarlier(program).getId(),
                 new CreateCurriculumPlanRequest("Plan sin materias previas", LocalDate.now(clock), null, null, null, null));
         Subject chemistry = persistSubject("Química");
         programSubjectService.addSubjectToPlan(draft.id(), new CreateProgramSubjectRequest(
@@ -268,7 +277,7 @@ class PlanOfEnrollmentReadersIT extends AbstractIntegrationTest {
         ProgramEnrollment enrollment = programEnrollmentService.enroll(student.getId(),
                 new CreateProgramEnrollmentRequest(program.getId(), cohort.getId()));
         Subject onlyInNewPlan = persistSubject("Estadística");
-        CurriculumPlanResponse draft = createCurriculumPlanUseCase.createDraftVersion(program.getId(),
+        CurriculumPlanResponse draft = createCurriculumPlanUseCase.createDraftVersion(startedEarlier(program).getId(),
                 new CreateCurriculumPlanRequest("Plan nuevo", LocalDate.now(clock), null, null, null, cohort.getPlan().getId()));
         ProgramSubject newEntry = programSubjectService.addSubjectToPlan(draft.id(), new CreateProgramSubjectRequest(
                 onlyInNewPlan.getId(), ProgramSubjectCategory.MANDATORY, 2, CurricularTerm.FIRST, 10, null, null, null));

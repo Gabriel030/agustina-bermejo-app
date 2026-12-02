@@ -8,6 +8,7 @@ import com.red_escuela.backend.academicstructure.dto.CreateCurriculumPlanRequest
 import com.red_escuela.backend.academicstructure.dto.CreateProgramSubjectRequest;
 import com.red_escuela.backend.academicstructure.dto.ActivateCurriculumPlanRequest;
 import com.red_escuela.backend.academicstructure.dto.CurriculumPlanResponse;
+import com.red_escuela.backend.academicstructure.entity.CurriculumPlan;
 import com.red_escuela.backend.academicstructure.entity.Program;
 import com.red_escuela.backend.academicstructure.entity.ProgramCohort;
 import com.red_escuela.backend.academicstructure.entity.ProgramSubjectCategory;
@@ -146,12 +147,73 @@ class ProgramEnrollmentPlanIT extends AbstractIntegrationTest {
         return programCohortRecorder.save(cohort);
     }
 
+
+    private Program startedEarlier(Program program) {
+        entityManager.createQuery("select p from CurriculumPlan p where p.program.id = :id", CurriculumPlan.class)
+                .setParameter("id", program.getId()).getResultList()
+                .forEach(plan -> plan.setValidFrom(plan.getValidFrom().minusDays(60)));
+            return program;
+    }
+
     private CurriculumPlanResponse activateNewPlanVersion(Program program, Long copyFromPlanId) {
-        CurriculumPlanResponse draft = createCurriculumPlanUseCase.createDraftVersion(program.getId(),
+        CurriculumPlanResponse draft = createCurriculumPlanUseCase.createDraftVersion(startedEarlier(program).getId(),
                 new CreateCurriculumPlanRequest("Plan nuevo", LocalDate.now(clock), null, null, null, copyFromPlanId));
         activateCurriculumPlanUseCase.activate(draft.id(), ActivateCurriculumPlanRequest.empty());
         entityManager.flush();
         return draft;
+    }
+
+    private CurriculumPlanResponse activateFuturePlanVersion(Program program, Long copyFromPlanId, LocalDate validFrom) {
+        CurriculumPlanResponse draft = createCurriculumPlanUseCase.createDraftVersion(startedEarlier(program).getId(),
+                new CreateCurriculumPlanRequest("Plan futuro", validFrom, null, null, null, copyFromPlanId));
+        activateCurriculumPlanUseCase.activate(draft.id(), ActivateCurriculumPlanRequest.empty());
+        entityManager.flush();
+        return draft;
+    }
+
+    @Test
+    void newStudentCanStillEnrollInThePreviousPlanWhileTheFuturePlanHasNotStarted() {
+        Program program = persistProgram("Carrera con plan futuro");
+        addSubject(program, persistSubject("Histología"));
+        ProgramCohort cohort = persistOpenCohort(program);
+        Long previousPlanId = cohort.getPlan().getId();
+        activateFuturePlanVersion(program, previousPlanId, LocalDate.now(clock).plusDays(10));
+        Student student = persistStudent("71000010");
+        entityManager.flush();
+
+        ProgramEnrollment enrollment = programEnrollmentService.enroll(student.getId(),
+                new CreateProgramEnrollmentRequest(program.getId(), cohort.getId()));
+
+        assertThat(enrollment.getPlan().getId()).isEqualTo(previousPlanId);
+    }
+
+    @Test
+    void cohortCreatedBeforeTheFuturePlanStartsTakesThePreviousPlan() {
+        Program program = persistProgram("Carrera con cohorte previa al plan futuro");
+        addSubject(program, persistSubject("Embriología"));
+        Long previousPlanId = persistOpenCohort(program).getPlan().getId();
+        CurriculumPlanResponse future = activateFuturePlanVersion(program, previousPlanId, LocalDate.now(clock).plusDays(10));
+
+        ProgramCohort cohortInTheGap = persistOpenCohort(program);
+
+        assertThat(cohortInTheGap.getPlan().getId()).isEqualTo(previousPlanId).isNotEqualTo(future.id());
+    }
+
+    @Test
+    void fromTheStartOfTheNewPlanNewCohortsTakeItAndThePreviousPlanNoLongerAdmits() {
+        Program program = persistProgram("Carrera con plan que ya empezo");
+        addSubject(program, persistSubject("Patología"));
+        ProgramCohort oldCohort = persistOpenCohort(program);
+        CurriculumPlanResponse current = activateFuturePlanVersion(program, oldCohort.getPlan().getId(), LocalDate.now(clock));
+        Student student = persistStudent("71000011");
+        entityManager.flush();
+
+        ProgramCohort newCohort = persistOpenCohort(program);
+
+        assertThat(newCohort.getPlan().getId()).isEqualTo(current.id());
+        assertThatThrownBy(() -> programEnrollmentService.enroll(student.getId(),
+                new CreateProgramEnrollmentRequest(program.getId(), oldCohort.getId())))
+                .isInstanceOf(CurriculumPlanNotOpenForNewStudentsException.class);
     }
 
     @Test
