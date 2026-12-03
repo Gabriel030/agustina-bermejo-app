@@ -64,7 +64,7 @@ public class GraduationProjectionReader {
         CurriculumProgressView progress = curriculumProgressReader.readProgress(enrollment.getId());
         CurriculumProgressView.Summary summary = progress.summary();
         return projectionPolicy.project(new GraduationProjectionInput(enrollment.getId(), enrollment.getStatus(),
-                enrollment.getProgram().getTotalYears(), projectionPolicy.closedPeriodsBetween(firstCourseStart, today),
+                enrollment.getPlan().getTotalYears(), projectionPolicy.closedPeriodsBetween(firstCourseStart, today),
                 today, summary.accumulatedCredits(), summary.requiredCredits(), summary.remainingCredits(),
                 summary.mandatoryTotal(), summary.mandatoryApproved(), summary.counts().approved(),
                 progress.warnings().stream().anyMatch(warning -> "PLAN_CHANGED_AFTER_ENROLLMENT".equals(warning.code())),
