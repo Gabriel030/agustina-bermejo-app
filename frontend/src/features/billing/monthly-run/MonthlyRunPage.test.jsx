@@ -85,7 +85,9 @@ describe('MonthlyRunPage', () => {
 
     await screen.findByText('En curso');
     expect(screen.getByRole('button', { name: 'Simular emisión' })).toBeDisabled();
-    expect(screen.getByRole('progressbar', { name: 'Avance de la corrida' })).toBeInTheDocument();
+    expect(screen.queryByRole('progressbar')).not.toBeInTheDocument();
+    expect(screen.getByText('Procesando…')).toBeInTheDocument();
+    expect(screen.getByTestId('run-progress-processed').closest('[aria-busy="true"]')).not.toBeNull();
     expect(screen.getByTestId('run-progress-processed')).toHaveTextContent('449');
     expect(screen.queryByTestId('counter-issued')).not.toBeInTheDocument();
   });

@@ -29,7 +29,7 @@ function GradeWithCorrection({ score, correction }) {
       <TooltipProvider>
         <Tooltip>
           <TooltipTrigger asChild>
-            <span tabIndex={0} className="w-fit rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+            <span tabIndex={0} className="w-fit rounded-full focus-visible:ring-0 focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-(--focus-ring)">
               <StatusPill tone="accent">Corregida</StatusPill>
             </span>
           </TooltipTrigger>

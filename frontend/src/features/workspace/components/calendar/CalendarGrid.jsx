@@ -60,7 +60,7 @@ export function CalendarWeekColumns({ days, eventsByDay, todayKey, selectedKey, 
               aria-current={isToday ? 'date' : undefined}
               aria-pressed={dateKey === selectedKey}
               onClick={() => onSelectDay(dateKey)}
-              className="flex items-center justify-start gap-1.5 rounded-control text-left focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand"
+              className="flex items-center justify-start gap-1.5 rounded-control text-left focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-(--focus-ring)"
             >
               <span className="text-size-12 font-semibold text-ink-soft">{WEEKDAY_INITIALS[(parseDateKey(dateKey).getDay() + 6) % 7]}</span>
               <span

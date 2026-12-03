@@ -80,7 +80,7 @@ function AvisoItem({ aviso, expandidoPorUrl, refProp, onAbrir }) {
       data-aviso-id={aviso.id}
       tabIndex={expandidoPorUrl ? -1 : undefined}
       aria-current={expandidoPorUrl ? 'true' : undefined}
-      className={`rounded-card px-3 py-3 transition-colors outline-none ${expandidoPorUrl ? 'animate-[stagger-in_0.3s_ease-out_both] bg-accent-soft/40' : ''}`}
+      className={`rounded-card px-3 py-3 transition-colors outline-none ${expandidoPorUrl ? 'bg-accent-soft/40' : ''}`}
     >
       <div className="flex items-start justify-between gap-2 flex-wrap">
         <div className="flex flex-wrap items-center gap-1.5">

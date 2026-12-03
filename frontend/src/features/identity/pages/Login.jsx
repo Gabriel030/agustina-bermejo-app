@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import { postLoginPathFor } from '@/lib/activeRole';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { m } from 'motion/react';
 import { GoogleLogin } from '@react-oauth/google';
 import { GlassCard } from '@/components/GlassCard';
 import { Button } from '@/components/ui/button';
@@ -146,16 +145,14 @@ export function Login() {
           )}
           {error && <div className="rounded-lg bg-danger-bg px-3 py-2 text-xs font-medium text-danger">{error}</div>}
 
-          <m.div whileHover={{ y: -2, scale: 1.01 }} whileTap={{ scale: 0.98 }}>
-            <Button
-              type="submit"
-              variant="primary"
-              disabled={enviando || cooldown.active}
-              className="w-full rounded-2xl py-6 text-size-14-5 font-bold"
-            >
-              {enviando ? 'Ingresando…' : cooldown.active ? `Reintentar en ${cooldown.secondsLeft} s` : 'Ingresar'}
-            </Button>
-          </m.div>
+          <Button
+            type="submit"
+            variant="primary"
+            disabled={enviando || cooldown.active}
+            className="w-full rounded-2xl py-6 text-size-14-5 font-bold"
+          >
+            {enviando ? 'Ingresando…' : cooldown.active ? `Reintentar en ${cooldown.secondsLeft} s` : 'Ingresar'}
+          </Button>
 
           <div className="my-2 flex items-center gap-3">
             <div className="h-px flex-1 bg-border" />
