@@ -127,6 +127,12 @@ public class Program {
     @Column(name = "version")
     private Long version;
 
+    public boolean hasCurriculumTotalsOf(CurriculumPlan plan) {
+        return java.util.Objects.equals(totalYears, plan.getTotalYears())
+                && java.util.Objects.equals(totalCreditsRequired, plan.getTotalCreditsRequired())
+                && java.util.Objects.equals(totalHoursRequired, plan.getTotalHoursRequired());
+    }
+
     public void adoptCurriculumTotals(CurriculumPlan plan) {
         this.totalYears = plan.getTotalYears();
         this.totalCreditsRequired = plan.getTotalCreditsRequired();

@@ -42,18 +42,20 @@ public interface CurriculumPlanRepository extends JpaRepository<CurriculumPlan, 
             where cp.program.id = :programId
             and cp.status <> com.red_escuela.backend.academicstructure.entity.CurriculumPlanStatus.DRAFT
             order by cp.versionNumber desc
-            limit 1
             """)
-    Optional<CurriculumPlan> findCurrentByProgramId(@Param("programId") Long programId);
+    List<CurriculumPlan> findPublishedByProgramId(@Param("programId") Long programId);
 
     @Query("""
             select cp from CurriculumPlan cp
-            where cp.program.id = :programId
-            and cp.status <> com.red_escuela.backend.academicstructure.entity.CurriculumPlanStatus.DRAFT
+            where cp.status <> com.red_escuela.backend.academicstructure.entity.CurriculumPlanStatus.DRAFT
             and cp.validFrom <= :today
-            and (cp.validUntil is null or cp.validUntil >= :today)
             order by cp.versionNumber desc
-            limit 1
             """)
-    Optional<CurriculumPlan> findOpenForNewStudentsByProgramId(@Param("programId") Long programId, @Param("today") LocalDate today);
+    List<CurriculumPlan> findPublishedPlansStartedOn(@Param("today") LocalDate today);
+
+    default Optional<CurriculumPlan> findCurrentByProgramId(Long programId, LocalDate today) {
+        List<CurriculumPlan> published = findPublishedByProgramId(programId);
+        return published.stream().filter(plan -> plan.isOpenForNewStudents(today)).findFirst()
+                .or(() -> published.stream().findFirst());
+    }
 }

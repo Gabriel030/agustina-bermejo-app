@@ -91,7 +91,7 @@ public class ProgramService {
         Optional.ofNullable(request.getTotalCreditsRequired()).ifPresent(program::setTotalCreditsRequired);
         applyClearable(request.getTotalHoursRequired(), program::setTotalHoursRequired);
         if (currentPlan != null) {
-            currentPlan.changeTotals(program.getTotalYears(), program.getTotalCreditsRequired(), program.getTotalHoursRequired());
+            currentPlan.mirrorTotalsOf(program);
         }
         applyClearable(request.getTeachingMode(), program::setTeachingMode);
         applyClearable(request.getLevel(), program::setLevel);

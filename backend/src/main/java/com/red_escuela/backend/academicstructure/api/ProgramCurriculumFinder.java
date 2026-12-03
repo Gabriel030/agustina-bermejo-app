@@ -24,19 +24,24 @@ public class ProgramCurriculumFinder {
     private final ProgramSubjectPrerequisiteRepository prerequisiteRepository;
     private final ProgramElectiveGroupRepository electiveGroupRepository;
     private final ProgramSubjectCorequisiteRepository corequisiteRepository;
+    private final CurrentCurriculumPlanProvider currentPlanProvider;
 
     public ProgramCurriculumFinder(ProgramSubjectRepository programSubjectRepository,
                                    ProgramSubjectPrerequisiteRepository prerequisiteRepository,
                                    ProgramElectiveGroupRepository electiveGroupRepository,
-                                   ProgramSubjectCorequisiteRepository corequisiteRepository) {
+                                   ProgramSubjectCorequisiteRepository corequisiteRepository,
+                                   CurrentCurriculumPlanProvider currentPlanProvider) {
         this.programSubjectRepository = programSubjectRepository;
         this.prerequisiteRepository = prerequisiteRepository;
         this.electiveGroupRepository = electiveGroupRepository;
         this.corequisiteRepository = corequisiteRepository;
+        this.currentPlanProvider = currentPlanProvider;
     }
 
     public List<ProgramSubjectView> findProgramSubjects(Long programId) {
-        return programSubjectRepository.findByProgramId(programId).stream()
+        return currentPlanProvider.findCurrentPlanOf(programId)
+                .map(plan -> programSubjectRepository.findByPlanIdOrderById(plan.getId()))
+                .orElseGet(List::of).stream()
                 .map(this::toProgramSubjectView)
                 .toList();
     }
@@ -91,7 +96,9 @@ public class ProgramCurriculumFinder {
     }
 
     public List<ProgramCurriculumEntryView> findActiveCurriculumEntries(Long programId) {
-        return programSubjectRepository.findActiveByProgramId(programId).stream()
+        return currentPlanProvider.findCurrentPlanOf(programId)
+                .map(plan -> programSubjectRepository.findActiveByPlanId(plan.getId()))
+                .orElseGet(List::of).stream()
                 .map(this::toCurriculumEntryView)
                 .toList();
     }

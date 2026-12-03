@@ -1,6 +1,7 @@
 package com.red_escuela.backend.academicstructure.service;
 
 import com.red_escuela.backend.academicstructure.domain.TermType;
+import com.red_escuela.backend.academicstructure.api.CurrentCurriculumPlanProvider;
 import com.red_escuela.backend.academicstructure.entity.ProgramSubject;
 import com.red_escuela.backend.academicstructure.entity.Subject;
 import com.red_escuela.backend.academicstructure.entity.SubjectRecurrence;
@@ -16,13 +17,18 @@ public class SubjectOfferingGuard {
 
     private final ProgramSubjectRepository programSubjectRepository;
 
-    public SubjectOfferingGuard(ProgramSubjectRepository programSubjectRepository) {
+    private final CurrentCurriculumPlanProvider currentPlanProvider;
+
+    public SubjectOfferingGuard(ProgramSubjectRepository programSubjectRepository,
+                                CurrentCurriculumPlanProvider currentPlanProvider) {
         this.programSubjectRepository = programSubjectRepository;
+        this.currentPlanProvider = currentPlanProvider;
     }
 
     public void requireOfferableInProgram(Long programId, Subject subject, Term term) {
         subject.requireOpenableForSections();
-        ProgramSubject planEntry = programSubjectRepository.findByProgramIdAndSubjectId(programId, subject.getId())
+        ProgramSubject planEntry = currentPlanProvider.findCurrentPlanOf(programId)
+                .flatMap(plan -> programSubjectRepository.findByPlanIdAndSubjectId(plan.getId(), subject.getId()))
                 .filter(entry -> entry.getStatus() == null || entry.getStatus() == StatusType.ACTIVE)
                 .orElseThrow(() -> new SubjectNotOfferableInProgramPlanException(subject.getId(), programId));
         requireRecurrenceCompatible(subject, planEntry.getSubjectRecurrence(), term.getType());
