@@ -10,7 +10,7 @@ export function InfoTip({ children, label = 'Más información', className }) {
           type="button"
           aria-label={label}
           className={cn(
-            'inline-flex size-5 shrink-0 items-center justify-center rounded-full text-ink-soft hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+            'relative inline-flex size-5 shrink-0 max-md:before:absolute max-md:before:-inset-3 items-center justify-center rounded-full text-ink-soft hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
             className,
           )}
         >

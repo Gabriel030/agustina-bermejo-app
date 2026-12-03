@@ -1,0 +1,98 @@
+import { Link } from 'react-router-dom';
+import { ArrowRight, Check, CircleCheck } from 'lucide-react';
+import { PageContainer } from '@/components/PageContainer';
+import { Stagger } from '@/components/Stagger';
+import { LoadErrorState } from '@/components/LoadErrorState';
+import { Button } from '@/components/ui/button';
+import { useAuth } from '@/context/AuthContext';
+import { HomeTaskCard, ComingSoonCard } from '@/features/workspace/components/HomeTaskCard';
+import { HomeSummary } from '@/features/workspace/components/HomeSummary';
+import { UpcomingEventsCard } from '@/features/workspace/components/UpcomingEventsCard';
+import { splitCards, summarizePending, urgentCard } from '@/features/workspace/lib/homeCards';
+
+const AT_RISK_TIP = 'Se calcula con la analítica de asistencia. Lo vamos a habilitar cuando esté lista.';
+
+function gridItemClass(child) {
+  return child.props.card?.wide ? '*:h-full sm:col-span-2' : '*:h-full';
+}
+
+function AllClearState() {
+  return (
+    <div className="flex flex-col items-center gap-2 rounded-card border border-border bg-surface px-6 py-12 text-center">
+      <span className="grid size-14 place-items-center rounded-full bg-success-bg text-success-ink">
+        <Check className="size-7" aria-hidden="true" />
+      </span>
+      <h2 className="font-heading text-size-16 font-semibold text-ink">Todo al día</h2>
+      <p className="text-size-14 text-ink-faint">No tenés nada pendiente hoy.</p>
+    </div>
+  );
+}
+
+export function DirectorHome({ cards, upcoming }) {
+  const { usuario } = useAuth();
+  const firstName = usuario?.nombre ?? '';
+  const forbidden = cards.find((card) => card.forbidden);
+
+  if (forbidden) {
+    return (
+      <PageContainer>
+        <LoadErrorState bare distinguishForbidden error={{ status: 403 }} />
+      </PageContainer>
+    );
+  }
+
+  const { pending, unsettled, clear, allClear } = splitCards(cards);
+  const urgent = urgentCard(pending);
+  const summary = summarizePending(cards);
+
+  return (
+    <PageContainer>
+      <div className="flex flex-wrap items-end justify-between gap-4 max-sm:items-stretch">
+        <div className="flex min-w-0 flex-col gap-1.5">
+          <span className="text-size-13 font-semibold text-ink-faint">Director</span>
+          <h1 className="font-heading text-size-greeting font-semibold leading-tight tracking-tight text-ink max-sm:text-size-page-title">
+            {firstName ? `Hola, ${firstName}` : 'Hola'}
+          </h1>
+          <HomeSummary summary={summary} />
+        </div>
+        {urgent && (
+          <Button asChild variant="primary" className="max-sm:w-full">
+            <Link to={urgent.to}>
+              Empezar por lo más urgente
+              <ArrowRight className="size-4" aria-hidden="true" />
+            </Link>
+          </Button>
+        )}
+      </div>
+
+      {allClear ? (
+        <AllClearState />
+      ) : (
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <Stagger className={gridItemClass}>
+            {[...pending, ...unsettled].map((card) => (
+              <HomeTaskCard key={card.id} card={card} highlighted={card === urgent} />
+            ))}
+            <ComingSoonCard key="at-risk" title="Alumnos en riesgo" tip={AT_RISK_TIP} />
+          </Stagger>
+        </div>
+      )}
+
+      {!allClear && clear.length > 0 && (
+        <div className="flex flex-wrap items-center gap-2 text-size-13 font-semibold text-success-ink">
+          <span className="mr-1 text-size-12 font-bold uppercase tracking-wide text-ink-faint">Al día</span>
+          <CircleCheck className="size-4" aria-hidden="true" />
+          {clear.map((card) => card.title).join(' · ')}: sin pendientes
+        </div>
+      )}
+
+      <UpcomingEventsCard card={upcoming} />
+
+      {allClear && (
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <ComingSoonCard title="Alumnos en riesgo" tip={AT_RISK_TIP} />
+        </div>
+      )}
+    </PageContainer>
+  );
+}

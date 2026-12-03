@@ -87,12 +87,98 @@ describe('StaffHome', () => {
     expect(within(approvals).getByText('4')).toBeInTheDocument();
     expect(within(approvals).getByRole('link', { name: 'Otras aprobaciones' })).toHaveAttribute('href', '/director/aprobaciones');
     expect(within(approvals).getByRole('link', { name: /Egresos/ })).toHaveAttribute('href', '/director/aprobaciones/egresos');
-    expect(within(approvals).getByText('Más antiguo: hace 9 días')).toBeInTheDocument();
+    expect(within(approvals).queryByText(/Más antiguo/)).not.toBeInTheDocument();
     expect(within(await readyCard('Excepciones elevadas')).getByRole('link', { name: 'Excepciones elevadas' })).toHaveAttribute('href', '/director/aprobaciones/excepciones?status=PENDING');
     expect(within(await readyCard('Cierres sin acta')).getByText('Más antiguo: hace 6 días')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Empezar por lo más urgente' })).toHaveAttribute('href', '/director/aprobaciones');
     expect(screen.getByText('Alumnos en riesgo')).toBeInTheDocument();
     expect(screen.getByText('Próximamente')).toBeInTheDocument();
+  });
+
+  it('summary adds up pending counts and shows the oldest wait, leaving exam boards out', async () => {
+    serve();
+    renderWithAppCache(<DirectorInicio />, { route: '/director/inicio' });
+    await readyCard('Otras aprobaciones');
+    await readyCard('Mesas de examen');
+    await readyCard('Facturación por autorizar');
+    const summary = screen.getByRole('status');
+    expect(summary).toHaveTextContent('7 pendientes');
+    expect(summary).toHaveTextContent('lo más antiguo espera hace 9 días');
+  });
+
+  it('summary omits the oldest wait when a card cannot tell its age', async () => {
+    serve({ billing: 'OFF' });
+    server.use(
+      http.get(`${API}/commission-closures`, () =>
+        HttpResponse.json({ ...contractList('/commission-closures', [{ statusDate: daysAgo(6) }]), totalElements: 15 }),
+      ),
+    );
+    renderWithAppCache(<DirectorInicio />, { route: '/director/inicio' });
+    await readyCard('Cierres sin acta');
+    await readyCard('Otras aprobaciones');
+    await readyCard('Excepciones elevadas');
+    const summary = await screen.findByText(/20 pendientes/);
+    expect(summary.closest('[role="status"]')).not.toHaveTextContent('lo más antiguo');
+  });
+
+  it('highlights only the most urgent card, without an age footer', async () => {
+    serve();
+    renderWithAppCache(<DirectorInicio />, { route: '/director/inicio' });
+    const approvals = await readyCard('Otras aprobaciones');
+    expect(approvals.className).toContain('border-highlight');
+    const closures = await readyCard('Cierres sin acta');
+    expect(closures.className).not.toContain('border-highlight');
+    expect(within(closures).getByText('Más antiguo: hace 6 días')).toBeInTheDocument();
+    expect(screen.queryByText('Lo más urgente')).not.toBeInTheDocument();
+  });
+
+  it('partial state says at least N and counts the cards that did not load', async () => {
+    serve({ failing: ['/commission-closures'] });
+    renderWithAppCache(<DirectorInicio />, { route: '/director/inicio' });
+    await screen.findByRole('alert');
+    await readyCard('Otras aprobaciones');
+    await readyCard('Excepciones elevadas');
+    await readyCard('Facturación por autorizar');
+    const summary = screen.getByRole('status');
+    await waitFor(() => expect(summary).toHaveTextContent('Al menos 6 pendientes'));
+    expect(summary).toHaveTextContent('1 tarjeta sin cargar');
+    expect(summary).not.toHaveTextContent('lo más antiguo');
+  });
+
+  it('error card keeps the danger color in text only, not in the border', async () => {
+    serve({ failing: ['/commission-closures'] });
+    renderWithAppCache(<DirectorInicio />, { route: '/director/inicio' });
+    const alert = await screen.findByRole('alert');
+    expect(alert.closest('article').className).not.toContain('border-danger');
+    expect(alert.className).toContain('text-danger-ink');
+  });
+
+  it('loading state shows card skeletons and no call to action', async () => {
+    serve();
+    renderWithAppCache(<DirectorInicio />, { route: '/director/inicio' });
+    expect(screen.getByRole('article', { name: 'Cierres sin acta' }).querySelector('[aria-busy]')).not.toBeNull();
+    expect(screen.queryByRole('link', { name: 'Empezar por lo más urgente' })).not.toBeInTheDocument();
+    expect(screen.queryByText('Todo al día')).not.toBeInTheDocument();
+    await readyCard('Cierres sin acta');
+  });
+
+  it('all clear state says it once without repeating zeros', async () => {
+    serve({ empty: true });
+    renderWithAppCache(<DirectorInicio />, { route: '/director/inicio' });
+    expect(await screen.findByText('Todo al día')).toBeInTheDocument();
+    expect(screen.getByRole('status')).toHaveTextContent('Sin pendientes');
+    expect(screen.queryByText('0')).not.toBeInTheDocument();
+    expect(screen.queryByRole('article', { name: 'Cierres sin acta' })).not.toBeInTheDocument();
+    expect(screen.getByText('Alumnos en riesgo')).toBeInTheDocument();
+  });
+
+  it('forbidden response replaces the whole page with an access message', async () => {
+    serve();
+    server.use(http.get(`${API}/commission-closures`, () => HttpResponse.json(errorBody('ACCESS_DENIED'), { status: 403 })));
+    renderWithAppCache(<DirectorInicio />, { route: '/director/inicio' });
+    expect(await screen.findByText('No tenés acceso a esta pantalla')).toBeInTheDocument();
+    expect(screen.queryByRole('article', { name: 'Cierres sin acta' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Empezar por lo más urgente' })).not.toBeInTheDocument();
   });
 
   it('billing cards hidden when billing is off', async () => {

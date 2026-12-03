@@ -1,8 +1,8 @@
 import { Link } from 'react-router-dom';
-import { ChevronRight, ClipboardCheck, FileText, GraduationCap, Inbox, Info, Lock, Receipt, RefreshCw, TriangleAlert, UserCheck, UserPlus, UserX, Wallet, CalendarClock } from 'lucide-react';
+import { ChevronRight, ClipboardCheck, FileText, GraduationCap, Inbox, Lock, Receipt, RefreshCw, TriangleAlert, UserCheck, UserPlus, UserX, Wallet, CalendarClock } from 'lucide-react';
 import { Skeleton } from '@/components/Skeleton';
 import { Button } from '@/components/ui/button';
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
+import { InfoTip } from '@/components/charts/InfoTip';
 import { cn } from '@/lib/utils';
 import { ageText, ageTone } from '@/features/workspace/lib/homeCards';
 
@@ -25,6 +25,7 @@ const ICON_TONE = {
   danger: 'bg-danger-bg text-danger-ink',
   warning: 'bg-warning-bg text-warning-ink',
   neutral: 'bg-neutral-bg text-neutral-ink',
+  highlight: 'bg-highlight-bg text-highlight-ink',
 };
 
 const FOOT_TONE = {
@@ -33,26 +34,13 @@ const FOOT_TONE = {
   neutral: 'text-ink-faint',
 };
 
-export function InfoTip({ text }) {
-  return (
-    <Tooltip>
-      <TooltipTrigger asChild>
-        <Button type="button" variant="subtle" aria-label="Qué significa" className="relative z-10 h-9 w-9 p-0">
-          <Info className="h-4 w-4" />
-        </Button>
-      </TooltipTrigger>
-      <TooltipContent>{text}</TooltipContent>
-    </Tooltip>
-  );
-}
-
 export function CardFrame({ card, tone, children, className }) {
   const Icon = ICONS[card.icon];
   return (
     <article
       aria-label={card.title}
       className={cn(
-        'relative grid grid-cols-[auto_minmax(0,1fr)_auto] items-start gap-x-3 rounded-card border border-border bg-surface p-4',
+        'relative grid grid-cols-[auto_minmax(0,1fr)_auto] content-start items-start gap-x-3 rounded-card border border-border bg-surface p-4',
         card.wide && 'sm:col-span-2',
         className,
       )}
@@ -79,10 +67,10 @@ function LoadingCard({ card }) {
 
 function ErrorCard({ card }) {
   return (
-    <CardFrame card={card} tone="neutral" className="border-danger">
+    <CardFrame card={card} tone="neutral">
       <div className="col-span-2 flex flex-col gap-2">
-        <h3 className="flex min-h-9 items-center font-heading text-size-15 font-semibold text-ink">{card.title}</h3>
-        <div role="alert" className="flex items-center gap-2 text-size-13-5 font-semibold text-danger-ink">
+        <h3 className="flex min-h-9 items-center font-heading text-size-16 font-semibold text-ink">{card.title}</h3>
+        <div role="alert" className="flex items-center gap-2 text-size-14 font-semibold text-danger-ink">
           <TriangleAlert className="h-[18px] w-[18px]" />
           <span>No pudimos cargar esta tarjeta</span>
         </div>
@@ -101,7 +89,7 @@ function BreakdownRows({ rows }) {
   return (
     <div className="relative z-10 col-span-3 mt-3 flex flex-col">
       {rows.map((row) => (
-        <Link key={row.to} to={row.to} className="flex min-h-10 items-center justify-between gap-2 border-t border-border px-1 text-size-13-5 font-medium text-ink hover:bg-neutral-bg/60">
+        <Link key={row.to} to={row.to} className="flex min-h-11 items-center justify-between gap-2 border-t border-border px-1 text-size-14 font-medium text-ink hover:bg-neutral-bg/60">
           <span>{row.label}</span>
           <span className="flex items-center gap-1 font-semibold tabular-nums text-ink-soft">
             {row.count}
@@ -113,32 +101,39 @@ function BreakdownRows({ rows }) {
   );
 }
 
-export function HomeTaskCard({ card }) {
+export function HomeTaskCard({ card, highlighted = false }) {
   if (card.state === 'loading') return <LoadingCard card={card} />;
   if (card.state === 'error') return <ErrorCard card={card} />;
   const tone = card.tone ?? ageTone(card.ageDays);
-  const foot = card.foot ?? ageText(card.ageDays);
+  const foot = highlighted ? null : (card.foot ?? ageText(card.ageDays));
   return (
-    <CardFrame card={card} tone={tone} className="transition-colors focus-within:border-primary hover:border-primary">
+    <CardFrame
+      card={card}
+      tone={highlighted ? 'highlight' : tone}
+      className={cn(
+        'transition-colors duration-(--dur-fast)',
+        highlighted ? 'border-2 border-highlight p-[15px] has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-2 has-[a:focus-visible]:outline-(--focus-ring)' : 'focus-within:border-primary hover:border-primary',
+      )}
+    >
       <div className="flex min-w-0 flex-col gap-2">
-        <h3 className="flex min-h-9 items-center font-heading text-size-15 font-semibold leading-tight text-ink">
+        <h3 className="flex min-h-9 items-center font-heading text-size-16 font-semibold leading-tight text-ink">
           <Link to={card.to} className="after:absolute after:inset-0 after:rounded-card focus-visible:outline-none">
             {card.title}
           </Link>
         </h3>
         <div className="flex min-h-8 items-baseline gap-1.5">
-          <span className="font-heading text-3xl font-semibold leading-none tabular-nums text-ink">{card.count}</span>
+          <span className="font-heading text-size-greeting font-semibold leading-none tabular-nums text-ink">{card.count}</span>
           <span className="text-size-13 text-ink-faint">{card.unit}</span>
         </div>
         {foot && (
-          <div className={cn('flex items-center gap-1.5 text-size-12-5 font-semibold', FOOT_TONE[tone])}>
+          <div className={cn('flex items-center gap-1.5 text-size-12 font-semibold', FOOT_TONE[tone])}>
             <span className="h-1.5 w-1.5 rounded-full bg-current" />
             {foot}
           </div>
         )}
       </div>
       <div className="col-start-3 flex h-9 items-center">
-        <InfoTip text={card.tip} />
+        <InfoTip label={`Qué significa ${card.title}`} className="z-10">{card.tip}</InfoTip>
       </div>
       {card.rows && <BreakdownRows rows={card.rows} />}
     </CardFrame>
@@ -149,11 +144,11 @@ export function ComingSoonCard({ title, tip }) {
   return (
     <CardFrame card={{ icon: 'risk' }} tone="neutral" className="border-dashed bg-transparent">
       <div className="flex min-w-0 flex-col gap-2">
-        <h3 className="flex min-h-9 items-center font-heading text-size-15 font-semibold text-ink">{title}</h3>
+        <h3 className="flex min-h-9 items-center font-heading text-size-16 font-semibold text-ink">{title}</h3>
         <div className="flex min-h-8 items-baseline text-sm text-ink-faint">Próximamente</div>
       </div>
       <div className="col-start-3 flex h-9 items-center">
-        <InfoTip text={tip} />
+        <InfoTip label={`Qué significa ${title}`} className="z-10">{tip}</InfoTip>
       </div>
     </CardFrame>
   );

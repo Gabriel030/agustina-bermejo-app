@@ -5,7 +5,8 @@ import { StatusPill } from '@/components/StatusPill';
 import { Button } from '@/components/ui/button';
 import { parsearFecha } from '@/lib/comisiones';
 import { cn } from '@/lib/utils';
-import { CardFrame, InfoTip } from '@/features/workspace/components/HomeTaskCard';
+import { InfoTip } from '@/components/charts/InfoTip';
+import { CardFrame } from '@/features/workspace/components/HomeTaskCard';
 
 const UPCOMING_TIP = 'Lo que viene en el calendario: mesas de examen, feriados, cierres de período e inscripciones.';
 
@@ -34,8 +35,8 @@ function EventDateBlock({ isoDate }) {
   const { day, weekdayMonth } = eventDateParts(isoDate);
   return (
     <time dateTime={isoDate} className="grid h-11 w-14 place-items-center rounded-control bg-neutral-bg text-center leading-tight">
-      <span className="font-heading text-size-15 font-bold tabular-nums text-ink">{day}</span>
-      <span className="text-size-10 font-extrabold uppercase text-ink-faint">{weekdayMonth}</span>
+      <span className="font-heading text-size-16 font-bold tabular-nums text-ink">{day}</span>
+      <span className="text-size-12 font-bold uppercase text-ink-faint">{weekdayMonth}</span>
     </time>
   );
 }
@@ -46,7 +47,7 @@ function EventRowContent({ event }) {
     <>
       <EventDateBlock isoDate={event.date} />
       <span className="min-w-0">
-        <span className="block truncate text-size-13-5 font-semibold text-ink">{event.title}</span>
+        <span className="block truncate text-size-14 font-semibold text-ink">{event.title}</span>
         {event.subtitle && <span className="block truncate text-size-12 text-ink-faint tabular-nums">{event.subtitle}</span>}
       </span>
       <StatusPill tone={pill.tone} className="max-[520px]:sr-only min-[521px]:not-sr-only">
@@ -79,7 +80,7 @@ function UpcomingEventsLoading({ card }) {
     <CardFrame card={card} tone="neutral">
       <div className="col-span-2 flex flex-col" role="status" aria-busy="true">
         <span className="sr-only">Cargando próximos eventos</span>
-        <h3 className="flex min-h-9 items-center font-heading text-size-15 font-semibold text-ink">{card.title}</h3>
+        <h3 className="flex min-h-9 items-center font-heading text-size-16 font-semibold text-ink">{card.title}</h3>
         {[0, 1, 2].map((row) => (
           <div key={row} className={EVENT_ROW_CLASS}>
             <Skeleton className="h-11 w-14 rounded-control" />
@@ -88,7 +89,7 @@ function UpcomingEventsLoading({ card }) {
         ))}
       </div>
       <div className="col-start-3 flex h-9 items-center">
-        <InfoTip text={UPCOMING_TIP} />
+        <InfoTip label={`Qué significa ${card.title}`}>{UPCOMING_TIP}</InfoTip>
       </div>
     </CardFrame>
   );
@@ -96,10 +97,10 @@ function UpcomingEventsLoading({ card }) {
 
 function UpcomingEventsError({ card }) {
   return (
-    <CardFrame card={card} tone="neutral" className="border-danger">
+    <CardFrame card={card} tone="neutral">
       <div className="col-span-2 flex flex-col gap-2">
-        <h3 className="flex min-h-9 items-center font-heading text-size-15 font-semibold text-ink">{card.title}</h3>
-        <div role="alert" className="flex items-center gap-2 text-size-13-5 font-semibold text-danger-ink">
+        <h3 className="flex min-h-9 items-center font-heading text-size-16 font-semibold text-ink">{card.title}</h3>
+        <div role="alert" className="flex items-center gap-2 text-size-14 font-semibold text-danger-ink">
           <TriangleAlert className="h-[18px] w-[18px]" />
           <span>No pudimos cargar los próximos eventos</span>
         </div>
@@ -118,7 +119,7 @@ function UpcomingEventsReady({ card }) {
   return (
     <CardFrame card={card} tone="neutral">
       <div className="col-span-2 flex min-w-0 flex-col">
-        <h3 className="flex min-h-9 items-center font-heading text-size-15 font-semibold leading-tight text-ink">{card.title}</h3>
+        <h3 className="flex min-h-9 items-center font-heading text-size-16 font-semibold leading-tight text-ink">{card.title}</h3>
         {card.events.length === 0 ? (
           <div className="flex flex-col items-center gap-1 py-6 text-center">
             <p className="font-semibold text-ink">No hay eventos próximos</p>
@@ -133,7 +134,7 @@ function UpcomingEventsReady({ card }) {
         )}
       </div>
       <div className="col-start-3 flex h-9 items-center">
-        <InfoTip text={UPCOMING_TIP} />
+        <InfoTip label={`Qué significa ${card.title}`}>{UPCOMING_TIP}</InfoTip>
       </div>
     </CardFrame>
   );
