@@ -128,7 +128,7 @@ export function NotificationBell() {
                   <div className="flex items-center gap-2">
                     <span
                       aria-hidden="true"
-                      className={`h-1.5 w-1.5 shrink-0 rounded-full bg-brand transition-all duration-300 ${
+                      className={`h-1.5 w-1.5 shrink-0 rounded-full bg-brand transition-[scale,opacity] duration-(--dur-slow) ease-standard ${
                         n.read ? 'scale-0 opacity-0' : 'scale-100 opacity-100'
                       }`}
                     />

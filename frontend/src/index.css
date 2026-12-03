@@ -165,7 +165,7 @@
   }
 
   [data-slot="tabs-content"][data-state="active"] {
-    animation: tab-in 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation: tab-in var(--dur-base) var(--ease-out) both;
   }
 
   /* Scrollbar nativa fina y discreta en vez del track gris sólido por default

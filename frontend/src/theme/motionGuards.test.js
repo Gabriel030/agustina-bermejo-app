@@ -10,29 +10,18 @@ const indexCss = stylesheets['/src/index.css'];
 const appSource = sources['/src/App.jsx'];
 
 const RULES = {
-  noTransitionAll: { scope: 'js', pattern: /(?<![\w-])transition-all(?![\w-])/, exceptions: [
-      '/src/features/announcements/components/EnvioYCaducidad.jsx',
-      '/src/features/announcements/components/ParametrosDeSegmento.jsx',
-      '/src/features/announcements/components/SeccionMensaje.jsx',
-      '/src/features/notifications/components/NotificationBell.jsx',
-    ],
-    ceiling: 4 },
-  noBareTransition: { scope: 'js', pattern: /(?<![\w-:])transition(?=[\s"'`])/, exceptions: [
-      '/src/features/announcements/components/FilaAviso.jsx',
-    ],
-    ceiling: 1 },
+  noTransitionAll: { scope: 'js', pattern: /(?<![\w-])transition-all(?![\w-])/, exceptions: [],
+    ceiling: 0 },
+  noBareTransition: { scope: 'js', pattern: /(?<![\w-:])transition(?=[\s"'`])/, exceptions: [],
+    ceiling: 0 },
   noLiteralDurationOrEase: { scope: 'js', pattern: /(?<![\w-])(duration|ease)-\[/, exceptions: [],
     ceiling: 0 },
-  noLiteralCubicBezier: { scope: 'all', pattern: /cubic-bezier\(/, exceptions: [
-      '/src/index.css',
-    ],
-    ceiling: 1 },
+  noLiteralCubicBezier: { scope: 'all', pattern: /cubic-bezier\(/, exceptions: [],
+    ceiling: 0 },
   noOvershootCurve: { scope: 'all', pattern: /cubic-bezier\([^)]*1\.56/, exceptions: [],
     ceiling: 0 },
-  noNumericDurationClass: { scope: 'js', pattern: /(?<![\w-])duration-(75|100|150|200|300|500|700|1000)(?![\w-])/, exceptions: [
-      '/src/features/notifications/components/NotificationBell.jsx',
-    ],
-    ceiling: 1 },
+  noNumericDurationClass: { scope: 'js', pattern: /(?<![\w-])duration-(75|100|150|200|300|500|700|1000)(?![\w-])/, exceptions: [],
+    ceiling: 0 },
   noDeadDurationAlias: { scope: 'js', pattern: /(?<![\w-])duration-(fast|base|slow)(?![\w-])/, exceptions: [],
     ceiling: 0 },
   noTailwindDefaultEase: { scope: 'js', pattern: /(?<![\w-])ease-(in|out|in-out|linear)(?![\w-])/, exceptions: [],
@@ -40,14 +29,11 @@ const RULES = {
   noArbitraryAnimation: {
     scope: 'js',
     pattern: /(?<![\w-])animate-\[|(?<![\w-])infinite(?![\w-])|animation:\s*['"`]?[\w-]+\s+[\d.]+m?s/,
-    exceptions: ['/src/features/workspace/pages/AlumnoInicio.jsx'],
-    ceiling: 1,
+    exceptions: [],
+    ceiling: 0,
   },
-  noDecorativeLoopAnimation: { scope: 'js', pattern: /animate-(pulse|bounce|ping)/, exceptions: [
-      '/src/features/billing/monthly-run/RunProgressCard.jsx',
-      '/src/features/data-import/components/ImportProgressPanel.jsx',
-    ],
-    ceiling: 2 },
+  noDecorativeLoopAnimation: { scope: 'js', pattern: /animate-(pulse|bounce|ping)/, exceptions: [],
+    ceiling: 0 },
   noHoverTransformOrScale: {
     scope: 'js',
     pattern: /whileHover|whileTap|(?<![\w-])((group|peer)-)?(hover|active):-?(translate|scale)(?!-([xy]-)?0(?![\w.-]))/,
