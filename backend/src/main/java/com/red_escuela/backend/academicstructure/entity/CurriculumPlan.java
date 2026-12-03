@@ -145,6 +145,16 @@ public class CurriculumPlan {
         }
     }
 
+    public void mirrorTotalsOf(Program source) {
+        totalYears = source.getTotalYears();
+        totalCreditsRequired = source.getTotalCreditsRequired();
+        totalHoursRequired = source.getTotalHoursRequired();
+    }
+
+    public boolean isNotExpiredBefore(LocalDate day) {
+        return validUntil == null || !validUntil.isBefore(day);
+    }
+
     public boolean isOpenForNewStudents(LocalDate today) {
         boolean notStartedYet = validFrom != null && today.isBefore(validFrom);
         boolean pastValidity = validUntil != null && today.isAfter(validUntil);

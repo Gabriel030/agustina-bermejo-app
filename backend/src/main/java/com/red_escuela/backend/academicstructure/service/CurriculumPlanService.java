@@ -25,8 +25,10 @@ import com.red_escuela.backend.academicstructure.repository.ProgramSubjectReposi
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Clock;
 import java.time.LocalDate;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -42,6 +44,7 @@ public class CurriculumPlanService {
     private final CurriculumPlanEditPolicy editPolicy;
     private final ProgramSubjectService programSubjectService;
     private final CurriculumPlanEnrollmentActivityPort enrollmentActivityPort;
+    private final Clock clock;
 
     public CurriculumPlanService(ProgramRepository programRepository,
                                  CurriculumPlanRepository curriculumPlanRepository,
@@ -50,7 +53,8 @@ public class CurriculumPlanService {
                                  ProgramSubjectCorequisiteRepository corequisiteRepository,
                                  CurriculumPlanEditPolicy editPolicy,
                                  ProgramSubjectService programSubjectService,
-                                 CurriculumPlanEnrollmentActivityPort enrollmentActivityPort) {
+                                 CurriculumPlanEnrollmentActivityPort enrollmentActivityPort,
+                                 Clock clock) {
         this.programRepository = programRepository;
         this.curriculumPlanRepository = curriculumPlanRepository;
         this.programSubjectRepository = programSubjectRepository;
@@ -59,6 +63,7 @@ public class CurriculumPlanService {
         this.editPolicy = editPolicy;
         this.programSubjectService = programSubjectService;
         this.enrollmentActivityPort = enrollmentActivityPort;
+        this.clock = clock;
     }
 
     @Transactional
@@ -154,8 +159,25 @@ public class CurriculumPlanService {
         });
         plan.activate();
         curriculumPlanRepository.saveAndFlush(plan);
-        plan.getProgram().adoptCurriculumTotals(plan);
+        adoptTotalsIfCurrent(plan);
         return toResponse(plan);
+    }
+
+    @Transactional
+    public int adoptTotalsOfStartedPlans(LocalDate today) {
+        Map<Long, CurriculumPlan> openPlanByProgramId = new LinkedHashMap<>();
+        curriculumPlanRepository.findOpenCandidatesOn(today).stream()
+                .filter(plan -> plan.isOpenForNewStudents(today))
+                .forEach(plan -> openPlanByProgramId.putIfAbsent(plan.getProgram().getId(), plan));
+        int adopted = 0;
+        for (CurriculumPlan plan : openPlanByProgramId.values()) {
+            Program program = programRepository.findByIdForUpdate(plan.getProgram().getId()).orElseThrow();
+            if (!program.hasCurriculumTotalsOf(plan)) {
+                program.adoptCurriculumTotals(plan);
+                adopted++;
+            }
+        }
+        return adopted;
     }
 
     @Transactional
@@ -199,7 +221,7 @@ public class CurriculumPlanService {
     }
 
     private void adoptTotalsIfCurrent(CurriculumPlan plan) {
-        curriculumPlanRepository.findCurrentByProgramId(plan.getProgram().getId())
+        curriculumPlanRepository.findCurrentByProgramId(plan.getProgram().getId(), LocalDate.now(clock))
                 .filter(current -> current.getId().equals(plan.getId()))
                 .ifPresent(current -> plan.getProgram().adoptCurriculumTotals(plan));
     }
