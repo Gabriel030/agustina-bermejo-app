@@ -66,13 +66,33 @@ describe('CarreraDetalle versions tab and selector', () => {
     expect(await screen.findByText('Versiones del plan')).toBeInTheDocument();
   });
 
-  it('shows the current plan by default through the program subjects endpoint', async () => {
+  it('shows the current plan by default through its own curriculum plan endpoint and writes it to ?version=', async () => {
     const hits = mockProgram();
     mount();
 
-    expect(await screen.findByText('Anatomía')).toBeInTheDocument();
+    expect(await screen.findByText('Materia del plan 12')).toBeInTheDocument();
     expect(screen.getByLabelText('Versión')).toHaveValue('12');
-    expect(hits.plan).not.toContain('13');
+    await waitFor(() => expect(screen.getByTestId('search')).toHaveTextContent('version=12'));
+    expect(hits.program).toBe(0);
+  });
+
+  it('shows the latest started version read-only with a notice when none is open today', async () => {
+    mockProgram({ plans: PLAN_VERSIONS.filter((plan) => plan.id !== 12) });
+    mount();
+
+    expect(await screen.findByText(/No hay una versión vigente/)).toBeInTheDocument();
+    expect(screen.getByLabelText('Versión')).toHaveValue('11');
+    expect(screen.queryByRole('button', { name: 'Agregar materia' })).not.toBeInTheDocument();
+  });
+
+  it('treats an expired version that is still open today as the one in view, read-only', async () => {
+    const expiring = { ...PLAN_VERSIONS[1], status: 'EXPIRED', validUntil: '2099-02-28', locked: false };
+    mockProgram({ plans: [PLAN_VERSIONS[0], expiring] });
+    mount();
+
+    expect(await screen.findByText(/Vence el 28\/02 · Solo lectura/)).toBeInTheDocument();
+    expect(screen.getByLabelText('Versión')).toHaveValue('12');
+    expect(screen.queryByRole('button', { name: 'Agregar materia' })).not.toBeInTheDocument();
   });
 
   it('lists the subjects of the chosen draft from the curriculum plan endpoint and keeps it in ?version=', async () => {
@@ -88,7 +108,7 @@ describe('CarreraDetalle versions tab and selector', () => {
     expect(screen.getAllByRole('button', { name: 'Agregar materia' }).length).toBeGreaterThan(0);
   });
 
-  it('drops ?version= when the current plan is picked again', async () => {
+  it('keeps ?version= when the current plan is picked again', async () => {
     mockProgram();
     const user = userEvent.setup();
     mount('?tab=plan&version=13');
@@ -96,7 +116,8 @@ describe('CarreraDetalle versions tab and selector', () => {
     await screen.findByText('Materia del plan 13');
     await user.selectOptions(screen.getByLabelText('Versión'), '12');
 
-    await waitFor(() => expect(screen.getByTestId('search')).not.toHaveTextContent('version'));
+    expect(await screen.findByText('Materia del plan 12')).toBeInTheDocument();
+    expect(screen.getByTestId('search')).toHaveTextContent('version=12');
   });
 
   it('shows a locked version as read-only with a link to Versiones and no edit actions', async () => {

@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useParams, useNavigate, useSearchParams, Link } from 'react-router-dom';
 import { ChevronLeft, Lock, Pencil as PencilLine, Plus, GitBranch, Globe, GlobeOff, Pencil, Power, PowerOff, Trash2, RotateCcw } from 'lucide-react';
 import { toast } from 'sonner';
@@ -25,7 +25,9 @@ import { useCurriculumPlanSubjects, useCurriculumPlans } from '@/features/academ
 import { PlanVersionsTab } from '@/features/academic-structure/components/plan-versions/PlanVersionsTab';
 import {
   canEditSubjects,
-  currentPlanOf,
+  defaultPlanOf,
+  derivePlanStatus,
+  isOpenToday,
   lockedLine,
   planOptionLabel,
 } from '@/features/academic-structure/lib/curriculumPlans';
@@ -127,6 +129,11 @@ function SubjectRow({ ps, onCorrelativas, onRemove, onRestore, isRestoring, read
   );
 }
 
+function readOnlyExpiredTitle(plan, today) {
+  const status = derivePlanStatus(plan, today);
+  return status.key === 'EXPIRING' ? `${status.label} · Solo lectura` : 'Versión vencida';
+}
+
 function yearBlockTitle(year, totalYears) {
   if (year === 0) return 'Sin año asignado';
   if (year > totalYears) return `${year}.° año (fuera de la duración de la carrera)`;
@@ -189,27 +196,41 @@ export function CarreraDetalle() {
     error: programError,
     refetch: refetchProgram,
   } = useProgram(id);
+  const { data: plans, isLoading: loadingPlans } = useCurriculumPlans(id);
+  const today = todayIsoDate();
+  const planList = plans ?? [];
+  const defaultPlan = defaultPlanOf(planList, today);
+  const requestedVersion = Number(searchParams.get('version'));
+  const shownPlan = planList.find((plan) => plan.id === requestedVersion) ?? defaultPlan;
   const {
     data: subjects,
     isLoading: loadingSubjects,
     isError: subjectsFailed,
     error: subjectsError,
     refetch: refetchSubjects,
-  } = useProgramSubjects(id);
-  const { data: plans } = useCurriculumPlans(id);
-  const today = todayIsoDate();
-  const planList = plans ?? [];
-  const currentPlan = currentPlanOf(planList, today);
-  const requestedVersion = Number(searchParams.get('version'));
-  const requestedPlan = planList.find((plan) => plan.id === requestedVersion) ?? null;
-  const selectedPlan = requestedPlan && requestedPlan.id !== currentPlan?.id ? requestedPlan : null;
-  const shownPlan = selectedPlan ?? currentPlan;
-  const planSubjectsQuery = useCurriculumPlanSubjects(selectedPlan?.id);
-  const shownSubjects = selectedPlan ? planSubjectsQuery : { data: subjects, isLoading: loadingSubjects, isError: subjectsFailed, error: subjectsError, refetch: refetchSubjects };
+  } = useProgramSubjects(loadingPlans || shownPlan ? null : id);
+  const planSubjectsQuery = useCurriculumPlanSubjects(shownPlan?.id);
+  const shownSubjects = shownPlan
+    ? planSubjectsQuery
+    : { data: subjects, isLoading: loadingSubjects, isError: subjectsFailed, error: subjectsError, refetch: refetchSubjects };
   const subjectsUnavailable = shownSubjects.isError && !shownSubjects.data;
+  const noOpenPlan = planList.length > 0 && !planList.some((plan) => isOpenToday(plan, today));
   const planEditable = canEditSubjects(shownPlan);
   const tabsListRef = useRef(null);
   const { maskImage: tabsMask } = useScrollEdgeMask(tabsListRef);
+  const shownPlanId = shownPlan?.id;
+
+  useEffect(() => {
+    if (activeTab !== 'plan' || !shownPlanId || requestedVersion === shownPlanId) return;
+    setSearchParams(
+      (previous) => {
+        const next = new URLSearchParams(previous);
+        next.set('version', String(shownPlanId));
+        return next;
+      },
+      { replace: true },
+    );
+  }, [activeTab, shownPlanId, requestedVersion, setSearchParams]);
   const deactivateProgram = useDeactivateProgram();
   const activateProgram = useActivateProgram();
   const setCatalogVisibility = useSetProgramCatalogVisibility();
@@ -228,15 +249,11 @@ export function CarreraDetalle() {
 
   function handleSelectVersion(value) {
     const planId = Number(value);
-    const next = { tab: 'plan' };
-    if (planId !== currentPlan?.id) next.version = String(planId);
-    setSearchParams(next, { replace: true });
+    setSearchParams({ tab: 'plan', version: String(planId) }, { replace: true });
   }
 
   function handleViewPlanSubjects(planId) {
-    const next = { tab: 'plan' };
-    if (planId !== currentPlan?.id) next.version = String(planId);
-    setSearchParams(next);
+    setSearchParams({ tab: 'plan', version: String(planId) });
   }
 
   function handleAgregar(year) {
@@ -462,7 +479,7 @@ export function CarreraDetalle() {
               <div className="flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
                 <h2 className="text-size-11 font-bold uppercase tracking-widest text-ink-faint">Plan de estudios</h2>
                 <div className="flex flex-wrap items-center gap-2 md:justify-end">
-                  {planList.length > 0 && (
+                  {planList.length > 0 && shownPlan && (
                     <div className="flex w-full items-center gap-2 md:w-auto">
                       <label htmlFor="plan-version-select" className="text-size-12 font-medium uppercase tracking-wide text-ink-faint">
                         Versión
@@ -497,11 +514,11 @@ export function CarreraDetalle() {
                   <Lock className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
                   <span>
                     <b>
-                      {shownPlan.status === 'EXPIRED' ? 'Versión vencida' : 'Solo lectura'}
+                      {shownPlan.status === 'EXPIRED' ? readOnlyExpiredTitle(shownPlan, today) : 'Solo lectura'}
                       {shownPlan.locked ? ` · ${lockedLine(shownPlan)}` : ''}
                     </b>
                     <br />
-                    No se pueden cambiar sus materias. Para modificar el plan, creá una versión nueva desde{' '}
+                    {noOpenPlan ? 'No hay una versión vigente. ' : ''}No se pueden cambiar sus materias. Para modificar el plan, creá una versión nueva desde{' '}
                     <Link to={versionsTabLink} className="font-bold text-brand underline">
                       Versiones
                     </Link>
@@ -522,7 +539,7 @@ export function CarreraDetalle() {
                 </Notice>
               )}
 
-              {shownSubjects.isLoading ? (
+              {loadingPlans || shownSubjects.isLoading ? (
                 <Skeleton className="h-24 w-full" />
               ) : subjectsUnavailable ? (
                 <LoadErrorState error={shownSubjects.error} onRetry={shownSubjects.refetch} resource="el plan de estudios" />
@@ -578,7 +595,7 @@ export function CarreraDetalle() {
         open={panelOpen}
         onClose={() => setPanelOpen(false)}
         programId={id}
-        planId={selectedPlan?.id ?? null}
+        planId={shownPlan?.id ?? null}
         defaultYear={panelYear}
         totalYears={program.totalYears}
       />
@@ -587,7 +604,7 @@ export function CarreraDetalle() {
         open={correlativasOpen}
         onClose={() => setCorrelativasOpen(false)}
         programId={id}
-        planId={selectedPlan?.id ?? null}
+        planId={shownPlan?.id ?? null}
         programSubjectId={correlativaPs?.id}
         subjectName={correlativaPs?.subjectName}
       />

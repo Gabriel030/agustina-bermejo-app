@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { toast } from 'sonner';
 import { describeMutationFailure } from '@/api/mutationErrorPolicy';
-import { StatusPill } from '@/components/StatusPill';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { NativeSelect } from '@/components/ui/native-select';
@@ -12,6 +11,12 @@ import { useCreateCurriculumPlan, useCurriculumPlanSubjects } from '@/features/a
 import { classifyPlanFailure, derivePlanStatus, planLabel } from '@/features/academic-structure/lib/curriculumPlans';
 
 const ACTION_BUTTON = 'min-h-11 md:min-h-8';
+
+function sourceSummary(query) {
+  if (query.isError) return 'No pudimos contar las materias';
+  if (!query.data) return 'Contando materias';
+  return `${query.data.length} materias`;
+}
 
 export function CreatePlanVersionDialog({ programId, plans, today, initialSourceId, onClose, onRefresh }) {
   const createPlan = useCreateCurriculumPlan(programId);
@@ -83,16 +88,9 @@ export function CreatePlanVersionDialog({ programId, plans, today, initialSource
           <option value="">Sin copiar (en blanco)</option>
         </NativeSelect>
       </FormField>
-      <div className="flex flex-wrap gap-2" aria-live="polite">
-        {source ? (
-          <>
-            <StatusPill>{sourceSubjects.data ? `${sourceSubjects.data.length} materias` : 'Contando materias'}</StatusPill>
-            <StatusPill>{`Se copian desde v${source.versionNumber}`}</StatusPill>
-          </>
-        ) : (
-          <StatusPill>0 materias</StatusPill>
-        )}
-      </div>
+      <p className="text-size-13 tabular-nums text-ink-soft" aria-live="polite">
+        {source ? `${sourceSummary(sourceSubjects)} · Se copian desde v${source.versionNumber}` : '0 materias'}
+      </p>
       <PlanFailureNotice failure={failure} onRefresh={onRefresh} />
     </PlanVersionDialogShell>
   );

@@ -6,6 +6,8 @@ import {
   canEditSubjects,
   classifyPlanFailure,
   currentPlanOf,
+  defaultPlanOf,
+  hasOtherOpenPlan,
   dayBefore,
   derivePlanStatus,
   validateActivationDates,
@@ -91,12 +93,46 @@ describe('curriculum plan rules', () => {
     const rows = buildExpirationRows({ plan, expiresOn: TODAY, graduationDeadline: '', hasOtherCurrent: false, today: TODAY });
 
     expect(rows.find((row) => row.key === 'cohorts').difference).toBe('Queda sin plan');
-    expect(rows.find((row) => row.key === 'status').difference).toBe('Pasa a vencida');
+    expect(rows.find((row) => row.key === 'status').difference).toBe('Vence hoy');
   });
 
   it('classifies 403 as forbidden and a transition conflict as stale', () => {
     expect(classifyPlanFailure({ status: 403 }, 'x').kind).toBe('forbidden');
     expect(classifyPlanFailure({ status: 409, code: 'INVALID_CURRICULUM_PLAN_TRANSITION' }, 'x').kind).toBe('stale');
     expect(classifyPlanFailure({ status: 409, code: 'CURRICULUM_PLAN_WITHOUT_SUBJECTS' }, 'sin materias')).toEqual({ kind: 'other', message: 'sin materias' });
+  });
+
+  it('shows Vence el dd/mm for an expired version whose expiry is today or later, and Vencida once it passed', () => {
+    const expiring = curriculumPlanFixture({ status: 'EXPIRED', validUntil: '2027-02-28' });
+    const lastDay = curriculumPlanFixture({ status: 'EXPIRED', validUntil: TODAY });
+    const past = curriculumPlanFixture({ status: 'EXPIRED', validUntil: '2026-12-02' });
+
+    expect(derivePlanStatus(expiring, TODAY)).toMatchObject({ key: 'EXPIRING', label: 'Vence el 28/02' });
+    expect(derivePlanStatus(lastDay, TODAY).key).toBe('EXPIRING');
+    expect(derivePlanStatus(past, TODAY)).toMatchObject({ key: 'EXPIRED', label: 'Vencida' });
+  });
+
+  it('treats an expired version still open today as the current plan, like the backend', () => {
+    const expiring = curriculumPlanFixture({ id: 1, versionNumber: 1, status: 'EXPIRED', validUntil: '2027-02-28' });
+    const scheduled = curriculumPlanFixture({ id: 2, versionNumber: 2, validFrom: '2027-03-01' });
+
+    expect(currentPlanOf([expiring, scheduled], TODAY).id).toBe(1);
+  });
+
+  it('falls back to the latest started non-draft version when none is open today', () => {
+    const older = curriculumPlanFixture({ id: 1, versionNumber: 1, status: 'EXPIRED', validUntil: '2023-02-28' });
+    const newer = curriculumPlanFixture({ id: 2, versionNumber: 2, status: 'EXPIRED', validFrom: '2023-03-01', validUntil: '2026-06-30' });
+    const draft = curriculumPlanFixture({ id: 3, versionNumber: 3, status: 'DRAFT', validFrom: '2027-03-01' });
+
+    expect(currentPlanOf([older, newer, draft], TODAY).id).toBe(2);
+    expect(defaultPlanOf([draft], TODAY).id).toBe(3);
+  });
+
+  it('counts an expired version that is still open as another open plan when expiring', () => {
+    const plan = curriculumPlanFixture({ id: 1 });
+    const expiring = curriculumPlanFixture({ id: 2, status: 'EXPIRED', validUntil: '2027-02-28' });
+
+    expect(hasOtherOpenPlan([plan, expiring], plan, TODAY)).toBe(true);
+    expect(hasOtherOpenPlan([plan, expiring], plan, '2027-03-05')).toBe(false);
   });
 });

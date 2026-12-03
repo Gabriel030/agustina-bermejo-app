@@ -14,6 +14,7 @@ import {
   PLAN_VERSION_STEPS,
   buildExpirationRows,
   classifyPlanFailure,
+  hasOtherOpenPlan,
   planLabel,
   validateExpirationDates,
   validateGraduationDeadline,
@@ -30,7 +31,7 @@ export function ExpirePlanVersionDialog({ programId, plan, plans, today, onClose
   const [failure, setFailure] = useState(null);
   const expiryError = validateExpirationDates({ plan, expiresOn, today });
   const deadlineError = validateGraduationDeadline({ deadline: graduationDeadline, expiresOn });
-  const hasOtherCurrent = plans.some((candidate) => candidate.id !== plan.id && candidate.status === 'ACTIVE');
+  const hasOtherCurrent = hasOtherOpenPlan(plans, plan, expiresOn || today);
 
   function goToConfirm() {
     setTouched(true);

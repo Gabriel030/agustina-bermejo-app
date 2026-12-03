@@ -46,6 +46,19 @@ describe('PlanVersionsTab states', () => {
     expect(within(await rowOf('Plan 2099')).getByText('Borrador')).toBeInTheDocument();
   });
 
+  it('shows Vence el dd/mm for an expired version that still admits admissions, and Vencida once past', async () => {
+    mockPlans({ plans: [
+      curriculumPlanFixture({ id: 12, versionNumber: 2, name: 'Plan por vencer', status: 'EXPIRED', validUntil: '2099-02-28' }),
+      curriculumPlanFixture({ id: 11, versionNumber: 1, name: 'Plan viejo', status: 'EXPIRED', validUntil: '2023-02-28' }),
+    ] });
+    mount();
+
+    const expiring = await rowOf('Plan por vencer');
+    expect(within(expiring).getByText('Vence el 28/02')).toBeInTheDocument();
+    expect(within(expiring).getByText('Admite ingresos hasta el 28/02/2099')).toBeInTheDocument();
+    expect(within(await rowOf('Plan viejo')).getByText('Vencida')).toBeInTheDocument();
+  });
+
   it('shows Programada for an active version that starts in the future', async () => {
     mockPlans({ plans: [curriculumPlanFixture({ id: 12, name: 'Plan futuro', validFrom: '2099-03-01' })] });
     mount();
@@ -93,6 +106,7 @@ describe('PlanVersionsTab rules', () => {
     expect(within(current).getByText('Bloqueada: 124 alumnos')).toBeInTheDocument();
     expect(within(current).getByRole('button', { name: 'Crear versión nueva a partir de esta' })).toBeInTheDocument();
     expect(within(current).getByRole('button', { name: 'Vencer' })).toBeInTheDocument();
+    expect(within(current).getByRole('button', { name: 'Ver materias' })).toBeInTheDocument();
     const draft = await rowOf('Plan 2099');
     expect(within(draft).queryByText(/Bloqueada/)).not.toBeInTheDocument();
     expect(within(draft).queryByRole('button', { name: 'Crear versión nueva a partir de esta' })).not.toBeInTheDocument();

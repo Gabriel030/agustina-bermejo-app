@@ -28,18 +28,45 @@ export function isScheduled(plan, today) {
   return plan.status === 'ACTIVE' && plan.validFrom > today;
 }
 
+function shortDate(iso) {
+  const [, month, day] = iso.split('-');
+  return `${day}/${month}`;
+}
+
+export function isOpenToday(plan, today) {
+  return plan.status !== 'DRAFT' && plan.validFrom <= today && (!plan.validUntil || plan.validUntil >= today);
+}
+
 export function derivePlanStatus(plan, today) {
   if (plan.status === 'DRAFT') return { key: 'DRAFT', label: 'Borrador', tone: 'neutral' };
-  if (plan.status === 'EXPIRED') return { key: 'EXPIRED', label: 'Vencida', tone: 'neutral' };
+  if (plan.status === 'EXPIRED') {
+    if (plan.validUntil && plan.validUntil >= today) return { key: 'EXPIRING', label: `Vence el ${shortDate(plan.validUntil)}`, tone: 'warning' };
+    return { key: 'EXPIRED', label: 'Vencida', tone: 'neutral' };
+  }
   if (isScheduled(plan, today)) return { key: 'SCHEDULED', label: 'Programada', tone: 'accent' };
   return { key: 'CURRENT', label: 'Vigente', tone: 'success' };
 }
 
+function highestVersion(plans) {
+  return plans.reduce((best, plan) => (best === null || plan.versionNumber > best.versionNumber ? plan : best), null);
+}
+
 export function currentPlanOf(plans, today) {
-  const active = plans.filter((plan) => plan.status === 'ACTIVE');
-  const started = active.filter((plan) => plan.validFrom <= today);
-  const pool = started.length > 0 ? started : active;
-  return pool.reduce((best, plan) => (best === null || plan.versionNumber > best.versionNumber ? plan : best), null);
+  const open = highestVersion(plans.filter((plan) => isOpenToday(plan, today)));
+  if (open) return open;
+  return highestVersion(plans.filter((plan) => plan.status !== 'DRAFT' && plan.validFrom <= today));
+}
+
+export function defaultPlanOf(plans, today) {
+  return currentPlanOf(plans, today) ?? highestVersion(plans);
+}
+
+export function hasOtherOpenPlan(plans, plan, expiresOn) {
+  return plans.some(
+    (candidate) =>
+      candidate.id !== plan.id &&
+      (candidate.status === 'ACTIVE' || (candidate.status === 'EXPIRED' && candidate.validUntil && candidate.validUntil >= expiresOn)),
+  );
 }
 
 export function canEditSubjects(plan) {
@@ -97,8 +124,14 @@ export function validateGraduationDeadline({ deadline, expiresOn }) {
   return null;
 }
 
+function expiryNext(expiresOn, today) {
+  if (expiresOn < today) return `Hasta el ${formatDate(expiresOn)}`;
+  return `Hasta el ${formatDate(expiresOn)}; admite ingresos hasta ese día`;
+}
+
 function expiryDifference(expiresOn, today) {
-  if (expiresOn <= today) return 'Pasa a vencida';
+  if (expiresOn < today) return 'Pasa a vencida';
+  if (expiresOn === today) return 'Vence hoy';
   const days = daysBetween(today, expiresOn);
   return `Vence en ${days} ${days === 1 ? 'día' : 'días'}`;
 }
@@ -128,7 +161,7 @@ export function buildActivationRows({ plan, previous, previousExpiresOn, previou
       key: 'previous-validity',
       label: `Vigencia de v${previous.versionNumber}`,
       today: `Desde el ${formatDate(previous.validFrom)}, sin vencimiento`,
-      next: `Hasta el ${formatDate(previousExpiresOn)}`,
+      next: expiryNext(previousExpiresOn, today),
       difference: expiryDifference(previousExpiresOn, today),
     },
     {
@@ -160,20 +193,19 @@ export function buildActivationRows({ plan, previous, previousExpiresOn, previou
 }
 
 export function buildExpirationRows({ plan, expiresOn, graduationDeadline, hasOtherCurrent, today }) {
-  const expiredNow = expiresOn <= today;
   return [
     {
       key: 'status',
       label: `Estado de v${plan.versionNumber}`,
       today: 'Vigente',
-      next: expiredNow ? 'Vencida' : `Vigente hasta el ${formatDate(expiresOn)}`,
+      next: expiresOn < today ? 'Vencida' : `Vence el ${formatDate(expiresOn)}; admite ingresos hasta ese día`,
       difference: expiryDifference(expiresOn, today),
     },
     {
       key: 'admission',
       label: 'Ingreso de alumnos nuevos',
       today: 'Abierto',
-      next: `Cierra el ${formatDate(expiresOn)}`,
+      next: `Abierto hasta el ${formatDate(expiresOn)}`,
       difference: 'Se cierra',
     },
     {

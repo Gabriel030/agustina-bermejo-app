@@ -5,7 +5,7 @@ import { derivePlanStatus, lockedLine } from '@/features/academic-structure/lib/
 
 export function PlanVersionStatusCell({ plan, today }) {
   const status = derivePlanStatus(plan, today);
-  const hint = status.key === 'CURRENT' && plan.validUntil ? `Vence el ${formatDate(plan.validUntil)}` : null;
+  const hint = status.key === 'EXPIRING' ? `Admite ingresos hasta el ${formatDate(plan.validUntil)}` : null;
   return (
     <div className="flex flex-col items-start gap-1">
       <StatusPill tone={status.tone}>{status.label}</StatusPill>

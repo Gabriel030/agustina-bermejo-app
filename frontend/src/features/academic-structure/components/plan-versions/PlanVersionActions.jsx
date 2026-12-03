@@ -33,6 +33,11 @@ export function PlanVersionActions({ plan, subjectCount, onActivate, onExpire, o
 
   if (plan.status !== 'DRAFT' && plan.locked) {
     actions.push(
+      <Button key="subjects" type="button" variant="outline" size="sm" className={buttonClass} onClick={() => onViewSubjects(plan)}>
+        Ver materias
+      </Button>,
+    );
+    actions.push(
       <Button key="create-from" type="button" variant="outline" size="sm" className={buttonClass} onClick={() => onCreateFrom(plan)}>
         Crear versión nueva a partir de esta
       </Button>,
