@@ -1,0 +1,142 @@
+import { describe, expect, it, vi } from 'vitest';
+import { screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { http, HttpResponse } from 'msw';
+import { Routes, Route, useLocation } from 'react-router-dom';
+import { server } from '@/test/mocks/server';
+import { renderWithProviders } from '@/test/renderWithProviders';
+import { PLAN_VERSIONS } from '@/test/fixtures/curriculumPlans';
+import { CarreraDetalle } from './CarreraDetalle';
+
+vi.setConfig({ testTimeout: 20000 });
+
+const API = 'http://localhost:8080';
+
+function CurrentSearch() {
+  return <span data-testid="search">{useLocation().search}</span>;
+}
+
+function subject(id, name) {
+  return { id, programId: 9, subjectId: id, subjectCode: `S${id}`, subjectName: name, category: 'MANDATORY', curricularTerm: 'FIRST', curricularYear: 1, credits: 6, status: 'ACTIVE' };
+}
+
+function mockProgram({ plans = PLAN_VERSIONS } = {}) {
+  const hits = { program: 0, plan: [] };
+  server.use(
+    http.get(`${API}/programs/9`, () => HttpResponse.json({ id: 9, name: 'Enfermería', status: 'ACTIVE', totalYears: 3, visibleInCatalog: true })),
+    http.get(`${API}/programs/9/subjects`, () => {
+      hits.program += 1;
+      return HttpResponse.json([subject(1, 'Anatomía')]);
+    }),
+    http.get(`${API}/programs/9/curriculum-plans`, () => HttpResponse.json(plans)),
+    http.get(`${API}/curriculum-plans/:id/subjects`, ({ params }) => {
+      hits.plan.push(params.id);
+      return HttpResponse.json([subject(50 + Number(params.id), `Materia del plan ${params.id}`)]);
+    }),
+  );
+  return hits;
+}
+
+function mount(search = '') {
+  return renderWithProviders(
+    <>
+      <Routes>
+        <Route path="/administrativo/gestion-academica/carreras/:id" element={<CarreraDetalle />} />
+      </Routes>
+      <CurrentSearch />
+    </>,
+    { route: `/administrativo/gestion-academica/carreras/9${search}` },
+  );
+}
+
+describe('CarreraDetalle versions tab and selector', () => {
+  it('adds a Versiones tab as the second tab', async () => {
+    mockProgram();
+    mount();
+
+    const tabs = await screen.findAllByRole('tab');
+    expect(tabs.map((tab) => tab.textContent)).toEqual(['Plan de estudios', 'Versiones', 'Años lectivos', 'Cohortes']);
+  });
+
+  it('opens the versions tab from the URL', async () => {
+    mockProgram();
+    mount('?tab=versiones');
+
+    expect(await screen.findByRole('tab', { name: 'Versiones' })).toHaveAttribute('aria-selected', 'true');
+    expect(await screen.findByText('Versiones del plan')).toBeInTheDocument();
+  });
+
+  it('shows the current plan by default through the program subjects endpoint', async () => {
+    const hits = mockProgram();
+    mount();
+
+    expect(await screen.findByText('Anatomía')).toBeInTheDocument();
+    expect(screen.getByLabelText('Versión')).toHaveValue('12');
+    expect(hits.plan).not.toContain('13');
+  });
+
+  it('lists the subjects of the chosen draft from the curriculum plan endpoint and keeps it in ?version=', async () => {
+    mockProgram();
+    const user = userEvent.setup();
+    mount();
+
+    await user.selectOptions(await screen.findByLabelText('Versión'), '13');
+
+    expect(await screen.findByText('Materia del plan 13')).toBeInTheDocument();
+    expect(screen.getByTestId('search')).toHaveTextContent('version=13');
+    expect(screen.getByText(/se puede editar/)).toBeInTheDocument();
+    expect(screen.getAllByRole('button', { name: 'Agregar materia' }).length).toBeGreaterThan(0);
+  });
+
+  it('drops ?version= when the current plan is picked again', async () => {
+    mockProgram();
+    const user = userEvent.setup();
+    mount('?tab=plan&version=13');
+
+    await screen.findByText('Materia del plan 13');
+    await user.selectOptions(screen.getByLabelText('Versión'), '12');
+
+    await waitFor(() => expect(screen.getByTestId('search')).not.toHaveTextContent('version'));
+  });
+
+  it('shows a locked version as read-only with a link to Versiones and no edit actions', async () => {
+    mockProgram();
+    mount();
+
+    expect(await screen.findByText(/Solo lectura · Bloqueada: 124 alumnos/)).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Agregar materia' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Quitar/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Correlativas/ })).not.toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Versiones' })).toHaveAttribute('href', '/administrativo/gestion-academica/carreras/9?tab=versiones');
+  });
+
+  it('shows an expired version as read-only', async () => {
+    mockProgram();
+    mount('?tab=plan&version=11');
+
+    expect(await screen.findByText(/Versión vencida/)).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Agregar materia' })).not.toBeInTheDocument();
+  });
+
+  it('keeps editing available when the versions request fails', async () => {
+    mockProgram();
+    server.use(http.get(`${API}/programs/9/curriculum-plans`, () => HttpResponse.json({ code: 'INTERNAL_ERROR', requestId: 'r', retryable: false, violations: [] }, { status: 500 })));
+    mount();
+
+    expect(await screen.findByText('Anatomía')).toBeInTheDocument();
+    expect(screen.getAllByRole('button', { name: 'Agregar materia' }).length).toBeGreaterThan(0);
+    expect(screen.queryByLabelText('Versión')).not.toBeInTheDocument();
+  });
+
+  it('jumps from Editar materias in the versions tab to the draft in the plan tab', async () => {
+    mockProgram();
+    const user = userEvent.setup();
+    mount('?tab=versiones');
+
+    const row = (await screen.findByText('Plan 2099', { selector: 'td span' })).closest('tr');
+    await user.click(within(row).getByRole('button', { name: 'Editar materias' }));
+
+    expect(await screen.findByText('Materia del plan 13')).toBeInTheDocument();
+    expect(screen.getByTestId('search')).toHaveTextContent('tab=plan&version=13');
+  });
+});
