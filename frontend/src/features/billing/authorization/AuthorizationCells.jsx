@@ -9,7 +9,7 @@ export function SubjectCell({ request, roleBase }) {
   const primary = request.studentName ?? request.summary;
   return (
     <div className="flex min-w-0 flex-col">
-      <Link to={detailPath(roleBase, request.id)} className="font-semibold text-ink hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+      <Link to={detailPath(roleBase, request.id)} className="font-semibold text-ink hover:text-primary focus-visible:ring-0 focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-(--focus-ring)">
         {primary}
       </Link>
       {request.studentName && <span className="text-xs text-ink-faint">{request.summary}</span>}
