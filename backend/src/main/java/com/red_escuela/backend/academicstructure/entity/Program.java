@@ -1,5 +1,6 @@
 package com.red_escuela.backend.academicstructure.entity;
 
+import java.util.Objects;
 import com.red_escuela.backend.academicstructure.domain.CatalogArea;
 import org.springframework.modulith.NamedInterface;
 import jakarta.persistence.*;
@@ -126,6 +127,12 @@ public class Program {
     @Version
     @Column(name = "version")
     private Long version;
+
+    public boolean hasCurriculumTotalsOf(CurriculumPlan plan) {
+        return Objects.equals(totalYears, plan.getTotalYears())
+                && Objects.equals(totalCreditsRequired, plan.getTotalCreditsRequired())
+                && Objects.equals(totalHoursRequired, plan.getTotalHoursRequired());
+    }
 
     public void adoptCurriculumTotals(CurriculumPlan plan) {
         this.totalYears = plan.getTotalYears();

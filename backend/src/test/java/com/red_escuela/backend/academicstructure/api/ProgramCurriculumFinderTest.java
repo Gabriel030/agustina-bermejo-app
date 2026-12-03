@@ -2,6 +2,7 @@ package com.red_escuela.backend.academicstructure.api;
 
 import com.red_escuela.backend.academicstructure.domain.CurricularTerm;
 import com.red_escuela.backend.academicstructure.domain.RequirementType;
+import com.red_escuela.backend.academicstructure.entity.CurriculumPlan;
 import com.red_escuela.backend.academicstructure.entity.ElectiveGroup;
 import com.red_escuela.backend.academicstructure.entity.ProgramElectiveGroup;
 import com.red_escuela.backend.academicstructure.entity.ProgramSubject;
@@ -33,6 +34,8 @@ class ProgramCurriculumFinderTest {
     private ProgramSubjectPrerequisiteRepository prerequisiteRepository;
     @Mock
     private ProgramElectiveGroupRepository electiveGroupRepository;
+    @Mock
+    private CurrentCurriculumPlanProvider currentPlanProvider;
     @InjectMocks
     private ProgramCurriculumFinder finder;
 
@@ -42,7 +45,10 @@ class ProgramCurriculumFinderTest {
         mandatory.setCurricularYear(1);
         mandatory.setCurricularTerm(CurricularTerm.values()[0]);
         var elective = entry(2L, 11L, "Arte", 4, 77L);
-        when(programSubjectRepository.findByProgramId(5L)).thenReturn(List.of(mandatory, elective));
+        var plan = new CurriculumPlan();
+        plan.setId(17L);
+        when(currentPlanProvider.findCurrentPlanOf(5L)).thenReturn(Optional.of(plan));
+        when(programSubjectRepository.findByPlanIdOrderById(17L)).thenReturn(List.of(mandatory, elective));
 
         var views = finder.findProgramSubjects(5L);
 

@@ -593,6 +593,29 @@ select 'AUDIT', id from commission_closure_audit where actor_person_id is null
 order by 1, 2;
 \endif
 
+select :current_version < 522 as run_block \gset
+\if :run_block
+\echo
+\echo [PLAN-TOTALES] Carreras cuyos totales (anios, creditos, horas) difieren de los de su plan abierto hoy (la version mas reciente no borrador, ACTIVE o EXPIRED, ya iniciada y no vencida); esperado: 0 filas; no depende de una migracion: correrlo siempre antes de desplegar la version con AdoptStartedCurriculumPlanTotalsJob, aunque el bloque quede omitido por la version de la base; cada fila se revisa con Direccion antes del release (no se corrige sola: el job de adopcion tomara los totales del plan):
+select p.id as program_id, p.name, cp.id as plan_id, cp.version_number,
+       p.total_years as program_total_years, cp.total_years as plan_total_years,
+       p.total_credits_required as program_total_credits, cp.total_credits_required as plan_total_credits,
+       p.total_hours_required as program_total_hours, cp.total_hours_required as plan_total_hours
+from program p
+join curriculum_plan cp on cp.program_id = p.id
+where cp.status in ('ACTIVE', 'EXPIRED')
+  and cp.valid_from <= current_date
+  and (cp.valid_until is null or cp.valid_until >= current_date)
+  and cp.version_number = (select max(open_plan.version_number) from curriculum_plan open_plan
+                           where open_plan.program_id = p.id and open_plan.status in ('ACTIVE', 'EXPIRED')
+                             and open_plan.valid_from <= current_date
+                             and (open_plan.valid_until is null or open_plan.valid_until >= current_date))
+  and (p.total_years is distinct from cp.total_years
+       or coalesce(p.total_credits_required, 0) <> cp.total_credits_required
+       or p.total_hours_required is distinct from cp.total_hours_required)
+order by p.id;
+\endif
+
 \echo
 \echo [V470] Franjas de aula solapadas (misma aula, mismo dia y hora, periodos de termino que se pisan, ambas de comisiones ACTIVE); V470 ABORTA al crear el EXCLUDE si hay filas (corregir antes: mover una franja a otra aula u horario o desactivar la comision; no se borran datos):
 with active_slots as (

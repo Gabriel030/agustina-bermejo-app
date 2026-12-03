@@ -161,4 +161,17 @@ class CurriculumPlanTest {
         assertThat(plan.getTotalCreditsRequired()).isEqualTo(120);
         assertThat(plan.getTotalHoursRequired()).isEqualTo(900);
     }
+
+    @Test
+    void mirroringProgramTotalsAlsoClearsTheHoursTheProgramNoLongerRequires() {
+        CurriculumPlan plan = planWithStatus(CurriculumPlanStatus.ACTIVE);
+        plan.changeTotals(3, 120, 900);
+        Program program = Program.builder().id(1L).totalYears(4).totalCreditsRequired(150).totalHoursRequired(null).build();
+
+        plan.mirrorTotalsOf(program);
+
+        assertThat(plan.getTotalYears()).isEqualTo(4);
+        assertThat(plan.getTotalCreditsRequired()).isEqualTo(150);
+        assertThat(plan.getTotalHoursRequired()).isNull();
+    }
 }
