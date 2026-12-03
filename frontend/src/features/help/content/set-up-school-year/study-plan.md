@@ -4,22 +4,22 @@ section: set-up-school-year
 roles: [administrativo, subdirector]
 status: publicado
 screens: ["gestion-academica/carreras/:id"]
-last_review: 2026-12-02
+last_review: 2026-12-03
 ---
 
 ## Para qué sirve
 
-El plan de estudios es la lista de materias de una carrera, ordenadas por año y cuatrimestre, con sus correlativas. Cada cohorte cursa con un plan. Esta tarea explica cómo armar y mantener esa lista.
+El plan de estudios es la lista de materias de una carrera, ordenadas por año y cuatrimestre, con sus correlativas. Cada cohorte cursa con un plan. Esta tarea explica cómo armar esa lista y cómo crear, activar y vencer versiones del plan.
 
 ## Quién puede
 
-Administrativo y Subdirector. Entran desde «Gestión académica», solapa «Carreras», abriendo la carrera. El plan está en la solapa «Plan de estudios».
+Administrativo y Subdirector. Entran desde «Gestión académica», solapa «Carreras», abriendo la carrera. Las materias están en la solapa «Plan de estudios» y las versiones del plan, en la solapa «Versiones».
 
 ## Pasos
 
 Agregar una materia al plan:
 
-1. Abrí la carrera. En «Plan de estudios» hay un bloque por año.
+1. Abrí la carrera. En «Plan de estudios» hay un bloque por año. Arriba, el selector «Versión» muestra la vigente; para cargar materias en un borrador, elegí el borrador. Las versiones vencidas o bloqueadas se ven en solo lectura.
 2. Tocá «Agregar materia», arriba o dentro del año que corresponda.
 3. En el panel «Agregar materia», buscá la materia en «Buscar materia activa…» y elegila.
 4. Elegí la «Categoría»: Obligatoria, Obligatoria adicional o Electiva.
@@ -36,6 +36,25 @@ Definir correlativas:
 
 Quitar una materia: en su fila tocá «Quitar del plan» y confirmá con «Quitar del plan». La materia queda inactiva en el plan. Para recuperarla, usá «Volver a agregar al plan».
 
+Crear una versión nueva del plan:
+
+1. En la carrera, abrí la solapa «Versiones» y tocá «Crear versión».
+2. Escribí el «Nombre», el «Inicio de vigencia» y elegí en «Copiar de» la versión de la que querés partir (aparece elegida la vigente) o «Sin copiar (en blanco)».
+3. Tocá «Crear borrador». La versión queda como «Borrador». Cargale las materias desde «Plan de estudios», eligiéndola en «Versión».
+4. Si la versión actual tiene alumnos, aparece «Bloqueada: N alumnos» y no se puede editar. Tocá «Crear versión nueva a partir de esta» para armar una copia.
+
+Activar una versión:
+
+1. En la fila del borrador tocá «Activar». Si no tiene materias, el botón está deshabilitado y dice «Agregá materias para activar».
+2. En el paso «Cambios» indicá cuándo vence la versión vigente (se propone el día previo al inicio de la nueva) y, si querés, la «Fecha límite de egreso».
+3. Tocá «Continuar», revisá la tabla «Hoy», «Nuevo» y «Diferencia» y tocá «Activar versión». Si empieza más adelante, queda «Programada» hasta su fecha de inicio.
+
+Vencer una versión:
+
+1. En la fila de la versión vigente tocá «Vencer».
+2. En «Cambios» indicá la fecha de vencimiento (hoy o futura) y, si querés, la fecha límite de egreso.
+3. Tocá «Continuar», revisá la tabla y tocá «Vencer versión».
+
 ## Reglas
 
 - Solo se agregan materias activas del banco. Una materia que el director todavía no aprobó no entra al plan.
@@ -45,6 +64,8 @@ Quitar una materia: en su fila tocá «Quitar del plan» y confirmá con «Quita
 - Los créditos son obligatorios al agregar la materia.
 - Una materia no se puede desactivar mientras sea correlativa de otra que sigue activa. Primero se quita la correlatividad.
 - Una cohorte solo se puede abrir si su plan de estudios está vigente.
+- Una versión con alumnos matriculados no se edita. Los alumnos de una versión vencida siguen en ella hasta egresar.
+- Activar una versión vence la vigente anterior. Esta pantalla no pasa alumnos de una versión a otra.
 - El plan de una cohorte se fija al crearla. La pantalla de cohortes no permite cambiarlo.
 
 ## Qué pasa después
@@ -57,5 +78,5 @@ Las materias del primer año del plan son las que se controlan al abrir una coho
 - «Esa materia ya forma parte del plan de esta carrera».
 - «Faltan datos que exige la categoría elegida»: completá año, cuatrimestre o grupo según la categoría.
 - «La materia es correlativa de otra que sigue activa»: quitá primero la correlatividad.
-
-**Pendiente de verificar:** la versión del plan de estudios (crear una versión nueva, su vigencia y su cierre). El sistema tiene esas funciones, pero la app no tiene pantalla ni botón de «nueva versión». Cuando un plan tiene alumnos matriculados no se puede editar y el sistema indica «Creá una versión nueva del plan». Falta definir con Gabriel cómo se explica o si hay que pedirlo a soporte. Por eso el título habla de versionar y el contenido todavía no lo cubre.
+- «Otra persona ya cambió esta versión»: tocá «Actualizar» para ver el estado actual de las versiones.
+- «El plan de estudios no tiene materias»: agregá al menos una materia al borrador antes de activarlo.
