@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { XCircle } from 'lucide-react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { toast } from 'sonner';
 import { PageContainer } from '@/components/PageContainer';
@@ -138,19 +139,20 @@ function NotReadyNotice({ pending, sections, courseId, basePath }) {
       ref={noticeRef}
       tabIndex={-1}
       role="alert"
-      className="flex flex-col gap-2 rounded-2xl border border-danger/30 bg-danger-bg px-4 py-3 text-danger"
+      className="flex flex-col gap-2 rounded-2xl border border-danger/30 bg-danger-bg px-4 py-3"
     >
-      <div className="font-heading text-size-14 font-semibold">
+      <div className="flex items-center gap-2 font-heading text-size-14 font-semibold text-danger-ink">
+        <XCircle aria-hidden="true" className="size-4 shrink-0" />
         {pending.length === 1 ? 'No se puede aprobar: 1 comisión sin preceptor' : `No se puede aprobar: ${pending.length} comisiones sin preceptor`}
       </div>
-      <ul className="flex flex-col gap-2">
+      <ul className="flex flex-col">
         {pending.map((section) => (
-          <li key={section.id} className="flex flex-wrap items-center justify-between gap-2 text-size-13 text-ink">
+          <li key={section.id} className="flex flex-wrap items-center justify-between gap-2 border-t border-danger/30 py-2 text-size-13 text-ink">
             <span>
               <b className="font-semibold">Comisión {section.name}</b>
               {subjectBySectionId.get(section.id) && <span className="text-ink-soft"> · {subjectBySectionId.get(section.id)}</span>}
             </span>
-            <Button variant="outline" size="sm" asChild>
+            <Button variant="outline" size="sm" className="max-sm:h-11 max-sm:w-full" asChild>
               <Link to={`${basePath}/oferta-academica/cursos/${courseId}`} aria-label={`Asignar preceptor a la comisión ${section.name}`}>
                 Asignar preceptor
               </Link>
