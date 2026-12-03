@@ -20,13 +20,13 @@ function ClosureCard({ item, role }) {
   const report = reportLabel(item);
   const incomplete = item.promoteCount == null || item.toReviewCount == null;
   return (
-    <article className="relative flex flex-col gap-3 rounded-(--r-card) border border-border bg-surface p-4 transition-colors duration-(--dur-fast) ease-(--ease-out) focus-within:border-primary hover:border-primary hover:bg-(--row-hover)">
+    <article className="relative flex flex-col gap-3 rounded-(--r-card) border border-border bg-surface p-4 transition-colors duration-(--dur-fast) ease-(--ease-out) focus-within:border-primary has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-(--focus-ring) hover:border-primary hover:bg-(--row-hover)">
       <div className="flex items-start justify-between gap-2">
         <div className="flex min-w-0 flex-col">
           <Link
             to={closureSheetPath(role, item)}
             aria-label={closureSheetLinkLabel(item)}
-            className="text-size-16 font-bold text-ink after:absolute after:inset-0 after:rounded-(--r-card) after:content-[''] focus-visible:outline-none"
+            className="text-size-16 font-bold text-ink after:absolute after:inset-0 after:rounded-(--r-card) after:content-[''] focus-visible:underline focus-visible:outline-none"
           >
             {item.subjectName}
           </Link>
