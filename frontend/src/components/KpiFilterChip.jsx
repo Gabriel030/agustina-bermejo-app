@@ -2,18 +2,21 @@ import { cva } from 'class-variance-authority';
 import { cn } from '@/lib/utils';
 
 const chip = cva(
-  'flex min-h-11 items-baseline gap-2 text-left transition-colors duration-(--dur-fast) ease-(--ease-out) focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+  'flex min-h-11 gap-2 text-left transition-colors duration-(--dur-fast) ease-(--ease-out) focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
   {
     variants: {
       variant: {
-        card: 'rounded-xl border border-border bg-surface px-3.5 py-2 hover:bg-neutral-bg',
-        inline: 'rounded-lg border border-transparent px-3 py-1.5 hover:bg-neutral-bg/60',
+        card: 'items-baseline rounded-xl border border-border bg-surface px-3.5 py-2 hover:bg-neutral-bg',
+        inline: 'items-baseline rounded-lg border border-transparent px-3 py-1.5 hover:bg-neutral-bg/60',
+        segmented: 'relative z-10 items-center rounded-(--r-seg-indicator) px-3.5 font-semibold duration-(--dur-base) max-sm:justify-between',
       },
       pressed: { true: '', false: '' },
     },
     compoundVariants: [
       { variant: 'card', pressed: true, className: 'border-primary bg-accent-soft ring-1 ring-primary hover:bg-accent-soft' },
       { variant: 'inline', pressed: true, className: 'border-border bg-surface ring-2 ring-primary' },
+      { variant: 'segmented', pressed: true, className: 'text-(--seg-active-fg)' },
+      { variant: 'segmented', pressed: false, className: 'text-ink-soft hover:bg-(--row-hover)' },
     ],
     defaultVariants: { variant: 'card', pressed: false },
   },
@@ -22,21 +25,27 @@ const chip = cva(
 const COUNT = {
   card: 'text-size-22 leading-tight font-bold tabular-nums text-ink',
   inline: 'font-heading text-xl font-bold tabular-nums text-ink',
+  segmented: 'font-heading text-size-16 font-bold tabular-nums',
 };
 
 export function KpiFilterChip({ label, count, pressed, onClick, variant = 'card', ariaLabel, tone }) {
   const isCard = variant === 'card';
+  const isSegmented = variant === 'segmented';
+  const countClass = cn(COUNT[variant], isSegmented && !pressed && 'text-ink', tone === 'danger' && !pressed && 'text-danger');
   return (
     <button
       type="button"
       aria-pressed={pressed}
       aria-label={ariaLabel}
+      data-state={isSegmented ? (pressed ? 'on' : 'off') : undefined}
       onClick={onClick}
       className={chip({ variant, pressed: !!pressed })}
     >
-      {isCard ? <b className={cn(COUNT.card, tone === 'danger' && 'text-danger')}>{count}</b> : <span className={cn(COUNT.inline, tone === 'danger' && 'text-danger')}>{count}</span>}
+      {isCard ? <b className={countClass}>{count}</b> : isSegmented ? null : <span className={countClass}>{count}</span>}
       {isCard && ' '}
-      <span className={cn('text-sm text-ink-soft', isCard && pressed && 'font-semibold text-primary')}>{label}</span>
+      <span className={cn(isSegmented ? 'text-size-14' : 'text-sm text-ink-soft', isCard && pressed && 'font-semibold text-primary')}>{label}</span>
+      {isSegmented && ' '}
+      {isSegmented && <b className={countClass}>{count}</b>}
     </button>
   );
 }

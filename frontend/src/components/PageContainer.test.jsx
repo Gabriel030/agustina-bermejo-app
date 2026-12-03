@@ -35,3 +35,16 @@ describe('PageContainer', () => {
     expect(screen.queryByRole('heading')).not.toBeInTheDocument();
   });
 });
+
+describe('PageContainer title help', () => {
+  it('rendersTheHelpControlBesideTheHeadingWithoutPuttingItInsideTheHeadingName', () => {
+    render(
+      <PageContainer title="Cierres de comisión" titleHelp={<button type="button">Qué es esta pantalla</button>}>
+        <p>contenido</p>
+      </PageContainer>,
+    );
+
+    expect(screen.getByRole('heading', { name: 'Cierres de comisión' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Qué es esta pantalla' })).toBeInTheDocument();
+  });
+});

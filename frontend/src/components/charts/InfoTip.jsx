@@ -10,14 +10,14 @@ export function InfoTip({ children, label = 'Más información', className }) {
           type="button"
           aria-label={label}
           className={cn(
-            'inline-flex size-5 shrink-0 items-center justify-center rounded-full text-ink-soft hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+            'relative inline-flex size-5 shrink-0 max-md:before:absolute max-md:before:-inset-3 max-md:before:content-[""] items-center justify-center rounded-full text-ink-soft hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
             className,
           )}
         >
           <Info className="size-3.5" />
         </button>
       </PopoverTrigger>
-      <PopoverContent className="w-64 bg-dialog-bg p-3 text-xs text-ink-soft text-pretty">{children}</PopoverContent>
+      <PopoverContent collisionPadding={16} className="w-64 max-w-[min(256px,calc(100vw-32px))] bg-dialog-bg p-3 text-xs text-ink-soft text-pretty">{children}</PopoverContent>
     </Popover>
   );
 }
