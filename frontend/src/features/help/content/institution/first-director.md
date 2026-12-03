@@ -2,9 +2,9 @@
 title: Crear el primer director
 section: institution
 roles: [platform_admin]
-status: borrador
+status: publicado
 screens: ["primer-director", "inicio"]
-last_review: 2026-11-28
+last_review: 2026-12-02
 ---
 
 ## Para qué sirve

@@ -62,6 +62,8 @@ public interface ProgramEnrollmentRepository extends JpaRepository<ProgramEnroll
 
     boolean existsByPlanIdAndStatusIn(Long planId, Collection<ProgramEnrollmentStatus> statuses);
 
+    long countByPlanIdAndStatusIn(Long planId, Collection<ProgramEnrollmentStatus> statuses);
+
     boolean existsByStudentIdAndStatusIn(Long studentId, Collection<ProgramEnrollmentStatus> statuses);
 
     List<ProgramEnrollment> findByStudentId(Long studentId);

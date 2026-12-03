@@ -2,9 +2,9 @@
 title: Cambiar de rol
 section: first-day
 roles: [alumno, docente, preceptor, administrativo, subdirector, director, platform_admin]
-status: borrador
+status: publicado
 screens: ["Selector de rol (barra superior)"]
-last_review: 2026-11-28
+last_review: 2026-12-02
 ---
 
 ## Para qué sirve

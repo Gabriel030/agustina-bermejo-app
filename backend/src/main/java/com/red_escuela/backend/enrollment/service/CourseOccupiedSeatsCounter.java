@@ -13,7 +13,7 @@ import java.util.List;
 public class CourseOccupiedSeatsCounter implements CourseOccupiedSeatsPort {
 
     private static final List<EnrollmentStatus> OCCUPYING_STATUSES =
-            List.of(EnrollmentStatus.ENROLLED, EnrollmentStatus.IN_PROGRESS);
+            EnrollmentStatus.attending();
 
     private final CourseEnrollmentRepository courseEnrollmentRepository;
 

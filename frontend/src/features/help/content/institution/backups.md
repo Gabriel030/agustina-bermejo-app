@@ -2,9 +2,9 @@
 title: Revisar el estado de los backups
 section: institution
 roles: [director, platform_admin]
-status: borrador
+status: publicado
 screens: ["backups"]
-last_review: 2026-11-28
+last_review: 2026-12-02
 ---
 
 ## Para qué sirve

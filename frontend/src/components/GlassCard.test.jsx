@@ -8,9 +8,10 @@ describe('GlassCard', () => {
     expect(screen.getByTestId('card')).toHaveClass('rounded-card', 'bg-surface', 'shadow-card');
   });
 
-  it('interactive variant adds the lift hover class', () => {
+  it('interactive variant changes border color on hover without lifting', () => {
     render(<GlassCard data-testid="card" interactive />);
-    expect(screen.getByTestId('card')).toHaveClass('hover:translate-y-(--card-lift-y)');
+    expect(screen.getByTestId('card')).toHaveClass('hover:border-brand/40');
+    expect(screen.getByTestId('card').className).not.toContain('translate');
   });
 
   it('does not set an inline box shadow', () => {

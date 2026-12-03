@@ -2,9 +2,9 @@
 title: Verificar un egreso
 section: exams-and-graduation
 roles: [administrativo, subdirector]
-status: borrador
+status: publicado
 screens: ["egresos-por-verificar", "egresos-por-verificar/:id"]
-last_review: 2026-11-28
+last_review: 2026-12-02
 ---
 
 ## Para qué sirve

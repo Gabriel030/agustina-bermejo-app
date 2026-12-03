@@ -86,6 +86,17 @@
             "command": "bash \"$CLAUDE_PROJECT_DIR/scripts/update-code-index.sh\" || true"
           }
         ]
+      },
+      {
+        "matcher": "startup|resume|compact",
+        "hooks": [
+          {
+            "type": "command",
+            "timeout": 25,
+            "statusMessage": "Cargando estado de la célula...",
+            "command": "bash \"$CLAUDE_PROJECT_DIR/scripts/cell-session-start.sh\" || true"
+          }
+        ]
       }
     ]
   }

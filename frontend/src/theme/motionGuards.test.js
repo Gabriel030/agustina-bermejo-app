@@ -1,0 +1,135 @@
+import { describe, expect, it } from 'vitest';
+
+const sources = import.meta.glob(['/src/**/*.js', '/src/**/*.jsx', '!/src/**/*.test.*', '!/src/test/**', '!/src/mocks/**'], {
+  query: '?raw',
+  import: 'default',
+  eager: true,
+});
+const stylesheets = import.meta.glob('/src/**/*.css', { query: '?raw', import: 'default', eager: true });
+const indexCss = stylesheets['/src/index.css'];
+const appSource = sources['/src/App.jsx'];
+
+const RULES = {
+  noTransitionAll: { scope: 'js', pattern: /(?<![\w-])transition-all(?![\w-])/, exceptions: [],
+    ceiling: 0 },
+  noBareTransition: { scope: 'js', pattern: /(?<![\w-:])transition(?=[\s"'`])/, exceptions: [],
+    ceiling: 0 },
+  noLiteralDurationOrEase: { scope: 'js', pattern: /(?<![\w-])(duration|ease)-\[/, exceptions: [],
+    ceiling: 0 },
+  noLiteralCubicBezier: { scope: 'all', pattern: /cubic-bezier\(/, exceptions: [],
+    ceiling: 0 },
+  noOvershootCurve: { scope: 'all', pattern: /cubic-bezier\([^)]*1\.56/, exceptions: [],
+    ceiling: 0 },
+  noNumericDurationClass: { scope: 'js', pattern: /(?<![\w-])duration-(75|100|150|200|300|500|700|1000)(?![\w-])/, exceptions: [],
+    ceiling: 0 },
+  noDeadDurationAlias: { scope: 'js', pattern: /(?<![\w-])duration-(fast|base|slow)(?![\w-])/, exceptions: [],
+    ceiling: 0 },
+  noTailwindDefaultEase: { scope: 'js', pattern: /(?<![\w-])ease-(in|out|in-out|linear)(?![\w-])/, exceptions: [],
+    ceiling: 0 },
+  noArbitraryAnimation: {
+    scope: 'js',
+    pattern: /(?<![\w-])animate-\[|(?<![\w-])infinite(?![\w-])|animation:\s*['"`]?[\w-]+\s+[\d.]+m?s/,
+    exceptions: [],
+    ceiling: 0,
+  },
+  noDecorativeLoopAnimation: { scope: 'js', pattern: /animate-(pulse|bounce|ping)/, exceptions: [],
+    ceiling: 0 },
+  noHoverTransformOrScale: {
+    scope: 'js',
+    pattern: /whileHover|whileTap|(?<![\w-])((group|peer)-)?(hover|active):-?(translate|scale)(?!-([xy]-)?0(?![\w.-]))/,
+    exceptions: [],
+    ceiling: 0,
+  },
+  focusOutlineUsesFocusRingToken: {
+    scope: 'js',
+    pattern: /^(?!.*outline-\(--focus-ring\)).*focus-visible:outline-2/,
+    exceptions: [],
+    ceiling: 0,
+  },
+  noFocusRingUtilityOutsideUi: {
+    scope: 'js',
+    pattern: /(?<![\w-])((group|peer)-)?focus(-visible)?:(ring-([1-9]|\[)|ring-offset-)/,
+    exceptions: [],
+    ceiling: 0,
+    skip: (path) => path.startsWith('/src/components/ui/'),
+  },
+};
+
+const TOKENS_CSS = '/src/theme/tokens.css';
+
+function filesFor(scope) {
+  const entries = Object.entries(sources);
+  if (scope === 'js') return entries;
+  return [...entries, ...Object.entries(stylesheets).filter(([path]) => path !== TOKENS_CSS)];
+}
+
+function offendingFiles(rule) {
+  return filesFor(rule.scope)
+    .filter(([path]) => !(rule.skip?.(path) ?? false))
+    .filter(([, text]) => text.split('\n').some((line) => rule.pattern.test(line)))
+    .map(([path]) => path)
+    .sort();
+}
+
+describe('motion and focus guards', () => {
+  describe.each(Object.entries(RULES))('%s', (name, rule) => {
+    it('noFileOutsideTheExceptionListBreaksTheRule', () => {
+      const offenders = offendingFiles(rule).filter((path) => !rule.exceptions.includes(path));
+      expect(offenders).toEqual([]);
+    });
+
+    it('everyListedExceptionStillBreaksTheRule', () => {
+      const offenders = offendingFiles(rule);
+      const stale = rule.exceptions.filter((path) => !offenders.includes(path));
+      expect(stale).toEqual([]);
+    });
+  });
+
+  it.each(Object.entries(RULES))('%s exceptionsNeverExceedTheirCeiling', (name, rule) => {
+    expect(rule.exceptions.length).toBeLessThanOrEqual(rule.ceiling);
+  });
+
+  it('theRulesFlagTheirTargetPatterns', () => {
+    expect(RULES.noTransitionAll.pattern.test('transition-all duration-300')).toBe(true);
+    expect(RULES.noTransitionAll.pattern.test('transition-colors')).toBe(false);
+    expect(RULES.noBareTransition.pattern.test('rounded transition hover:bg-x')).toBe(true);
+    expect(RULES.noBareTransition.pattern.test('transition-colors duration-(--dur-fast)')).toBe(false);
+    expect(RULES.noLiteralDurationOrEase.pattern.test('ease-[cubic-bezier(0.2,0,0,1)]')).toBe(true);
+    expect(RULES.noNumericDurationClass.pattern.test('duration-300')).toBe(true);
+    expect(RULES.noNumericDurationClass.pattern.test('duration-(--dur-base)')).toBe(false);
+    expect(RULES.noDeadDurationAlias.pattern.test('duration-fast')).toBe(true);
+    expect(RULES.noDeadDurationAlias.pattern.test('duration-(--dur-fast)')).toBe(false);
+    expect(RULES.noTailwindDefaultEase.pattern.test('ease-in-out')).toBe(true);
+    expect(RULES.noTailwindDefaultEase.pattern.test('ease-(--ease-out) ease-standard ease-exit')).toBe(false);
+    expect(RULES.noHoverTransformOrScale.pattern.test('<m.div whileHover={{ y: -2 }}>')).toBe(true);
+    expect(RULES.noHoverTransformOrScale.pattern.test('hover:scale-105')).toBe(true);
+    expect(RULES.noHoverTransformOrScale.pattern.test('hover:bg-accent-soft')).toBe(false);
+    expect(RULES.noHoverTransformOrScale.pattern.test('active:translate-y-0')).toBe(false);
+    expect(RULES.noHoverTransformOrScale.pattern.test('aria-disabled:hover:translate-y-0')).toBe(false);
+    expect(RULES.focusOutlineUsesFocusRingToken.pattern.test('focus-visible:outline-2 focus-visible:outline-brand')).toBe(true);
+    expect(RULES.focusOutlineUsesFocusRingToken.pattern.test('focus-visible:outline-2 focus-visible:outline-(--focus-ring)')).toBe(false);
+    expect(RULES.noFocusRingUtilityOutsideUi.pattern.test('focus-visible:ring-2')).toBe(true);
+    expect(RULES.noFocusRingUtilityOutsideUi.pattern.test('focus-visible:ring-0')).toBe(false);
+    expect(RULES.noFocusRingUtilityOutsideUi.pattern.test('group-focus-visible:ring-[3px]')).toBe(true);
+    expect(RULES.noFocusRingUtilityOutsideUi.pattern.test('focus-visible:ring-offset-2')).toBe(true);
+    expect(RULES.noHoverTransformOrScale.pattern.test('group-hover:translate-x-1')).toBe(true);
+    expect(RULES.noArbitraryAnimation.pattern.test('animate-[pulse-ring_1.8s_ease-in-out_infinite]')).toBe(true);
+    expect(RULES.noArbitraryAnimation.pattern.test("animation: 'tab-in 0.28s ease'")).toBe(true);
+    expect(RULES.noArbitraryAnimation.pattern.test('animate-spin')).toBe(false);
+    expect(RULES.noOvershootCurve.pattern.test('cubic-bezier(0.34,1.56,0.64,1)')).toBe(true);
+    expect(RULES.noOvershootCurve.pattern.test('size-1.56')).toBe(false);
+  });
+
+  it('appKeepsMotionConfigReducedMotionUser', () => {
+    expect(appSource).toMatch(/<MotionConfig reducedMotion="user">/);
+    expect(indexCss).toMatch(/prefers-reduced-motion:\s*reduce/);
+  });
+
+  it('everyDurationAndEaseInTokensCssComesFromTheScale', () => {
+    const tokens = stylesheets[TOKENS_CSS];
+    expect(tokens).toMatch(/--dur-fast:\s*120ms/);
+    expect(tokens).toMatch(/--dur-base:\s*200ms/);
+    expect(tokens).toMatch(/--dur-slow:\s*300ms/);
+    expect(indexCss).toMatch(/--ease-standard:\s*var\(--ease-out\)/);
+  });
+});

@@ -25,14 +25,14 @@ export function PublicTopBar() {
         <Link
           to={homePath}
           aria-label="Ir al inicio"
-          className="min-w-0 shrink rounded-control py-2 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring"
+          className="min-w-0 shrink rounded-control py-2 focus-visible:ring-0 focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-(--focus-ring)"
         >
           <InstitutionBrand layout="horizontal" className="max-sm:[&>div:last-child]:hidden" />
         </Link>
         {actions.length > 0 && (
           <div className="flex shrink-0 items-center gap-2">
             {actions.map((action) => (
-              <Button key={action.to} asChild variant={action.variant} className="h-11 motion-reduce:transition-none">
+              <Button key={action.to} asChild variant={action.variant} className="h-11">
                 <Link to={action.to}>{action.label}</Link>
               </Button>
             ))}

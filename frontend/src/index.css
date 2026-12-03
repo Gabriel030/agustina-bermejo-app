@@ -27,9 +27,6 @@
   --text-size-page-title: var(--fs-page-title);
   --text-size-greeting: var(--fs-greeting);
 
-  --duration-fast: var(--dur-fast);
-  --duration-base: var(--dur-base);
-  --duration-slow: var(--dur-slow);
   --ease-standard: var(--ease-out);
   --ease-exit: var(--ease-in);
 
@@ -140,17 +137,6 @@
   to { opacity: 1; transform: translateY(0); }
 }
 
-@keyframes pop-in {
-  0% { transform: scale(0.4); opacity: 0; }
-  60% { transform: scale(1.15); opacity: 1; }
-  100% { transform: scale(1); }
-}
-
-@keyframes pulse-ring {
-  0%, 100% { box-shadow: 0 0 0 4px color-mix(in oklch, var(--accent) 25%, transparent); }
-  50% { box-shadow: 0 0 0 8px color-mix(in oklch, var(--accent) 8%, transparent); }
-}
-
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
@@ -179,7 +165,7 @@
   }
 
   [data-slot="tabs-content"][data-state="active"] {
-    animation: tab-in 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation: tab-in var(--dur-base) var(--ease-out) both;
   }
 
   /* Scrollbar nativa fina y discreta en vez del track gris sólido por default

@@ -159,7 +159,8 @@ public class HistoricalProgramRecorder {
         if (program.isEmpty() || subject.isEmpty()) {
             return Optional.empty();
         }
-        return programSubjectRepository.findByProgramIdAndSubjectId(program.get().getId(), subject.get().getId());
+        return currentPlanProvider.findCurrentPlanOf(program.get().getId())
+                .flatMap(plan -> programSubjectRepository.findByPlanIdAndSubjectId(plan.getId(), subject.get().getId()));
     }
 
     private ProgramSubject requirePlanEntry(String programName, String subjectCode) {

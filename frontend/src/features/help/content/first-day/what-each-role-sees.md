@@ -2,9 +2,9 @@
 title: Entender qué ve cada rol
 section: first-day
 roles: [alumno, docente, preceptor, administrativo, subdirector, director, platform_admin]
-status: borrador
+status: publicado
 screens: ["inicio"]
-last_review: 2026-11-28
+last_review: 2026-12-02
 ---
 
 ## Para qué sirve

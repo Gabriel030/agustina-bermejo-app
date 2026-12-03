@@ -2,9 +2,9 @@
 title: Inscribirse desde el catálogo
 section: students
 roles: [alumno]
-status: borrador
+status: publicado
 screens: ["/catalogo", "/catalogo/carreras/:id", "/catalogo/carreras/:id/inscribirme", "/catalogo/cursos/:id", "/catalogo/cursos/:id/inscribirme", "/mis-solicitudes", "/mis-solicitudes/:id"]
-last_review: 2026-11-28
+last_review: 2026-12-02
 ---
 
 ## Para qué sirve

@@ -176,9 +176,11 @@ public class ProgramSubjectService {
     }
 
     public List<ProgramSubject> listByProgram(Long programId, StatusType status) {
-        return status == null
-                ? programSubjectRepository.findByProgramId(programId)
-                : programSubjectRepository.findByProgramIdAndStatus(programId, status);
+        return currentPlanProvider.findCurrentPlanOf(programId)
+                .map(plan -> status == null
+                        ? programSubjectRepository.findByPlanIdOrderById(plan.getId())
+                        : programSubjectRepository.findByPlanIdAndStatusOrderById(plan.getId(), status))
+                .orElseGet(List::of);
     }
 
     public List<ProgramSubject> listByPlan(Long planId) {

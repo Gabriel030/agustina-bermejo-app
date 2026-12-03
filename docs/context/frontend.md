@@ -278,9 +278,8 @@ agregan desde ahí, nunca al revés):
   contenido sin romper el layout general. El valor de `min-w` se ajusta al ancho
   mínimo razonable de la tabla en cada pantalla (típico: 480-720px).
 
-Mockup de referencia del patrón "card centrada": ver `Login (mobile)` en
-[[Diseño UI - Vidrio Líquido]] (Obsidian) antes de implementar cualquier
-pantalla de ese tipo.
+Para el patrón "card centrada" la referencia es `frontend/src/features/identity/pages/Login.jsx`; tokens en `docs/context/design-system.md` y
+`frontend/src/theme/tokens.css` (Vidrio Líquido está retirado).
 
 ## Tabs / navegación secundaria por pestañas
 
@@ -345,7 +344,7 @@ Dirección B (plana), aprobada con mockup antes de codificar. La fuente de verda
 
 ## Motion / animación
 
-Base: spring `cubic-bezier(0.22,1,0.36,1)`. Las cards interactivas y el botón primario se elevan al hover según `--card-lift-y` y `--btn-lift-y` (en B valen 0px). Las animaciones propias son solo estas: `skeleton-shimmer`, `stagger-in` (vía `<Stagger>`), `tab-in` (pestaña `segmented`), `pop-in` (tilde del Stepper) y `pulse-ring` (paso activo), keyframes en `index.css`; además, la hamburguesa animada
+Base: spring `cubic-bezier(0.22,1,0.36,1)`. Las cards interactivas y el botón primario se elevan al hover según `--card-lift-y` y `--btn-lift-y` (en B valen 0px). Las animaciones propias son solo estas: `skeleton-shimmer`, `stagger-in` (vía `<Stagger>`), y `tab-in` (contenido de pestaña), keyframes en `index.css`; además, la hamburguesa animada
 (transforms en `MobileMenu.jsx`) y el stagger de ítems del drawer (`tw-animate-css`).
 `index.css` tiene una regla global `prefers-reduced-motion` que las desactiva. No
 agregar animación nueva "porque se puede".

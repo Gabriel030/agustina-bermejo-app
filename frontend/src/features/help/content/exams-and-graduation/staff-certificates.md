@@ -2,9 +2,9 @@
 title: Emitir constancias
 section: exams-and-graduation
 roles: [administrativo, subdirector, director]
-status: borrador
+status: publicado
 screens: ["constancias"]
-last_review: 2026-11-28
+last_review: 2026-12-02
 ---
 
 ## Para qué sirve

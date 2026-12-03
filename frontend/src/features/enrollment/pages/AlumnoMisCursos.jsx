@@ -30,7 +30,7 @@ function CourseCard({ enrollment }) {
   return (
     <Link
       to={`/alumno/mis-cursos/${enrollment.id}`}
-      className="block rounded-card focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+      className="block rounded-card focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--focus-ring)"
     >
     <GlassCard interactive className="flex h-full flex-col gap-4 p-5">
       <div className="flex items-center justify-between gap-3">

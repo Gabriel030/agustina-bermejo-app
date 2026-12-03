@@ -39,6 +39,7 @@ public class ExamBoardManager {
     private final ExamBoardRegistrationSummaryBuilder summaryBuilder;
     private final ExamBoardWindowValidator windowValidator;
     private final ExamBoardDateValidator rescheduleDateValidator;
+    private final ExamBoardTribunalMemberValidator tribunalMemberValidator;
     private final Clock clock;
 
     public ExamBoardManager(ExamBoardRepository examBoardRepository,
@@ -50,7 +51,9 @@ public class ExamBoardManager {
             ExamBoardRegistrationSummaryBuilder summaryBuilder,
             ExamBoardWindowValidator windowValidator,
             ExamBoardDateValidator rescheduleDateValidator,
+            ExamBoardTribunalMemberValidator tribunalMemberValidator,
             Clock clock) {
+        this.tribunalMemberValidator = tribunalMemberValidator;
         this.rescheduleDateValidator = rescheduleDateValidator;
         this.holidayFinder = holidayFinder;
         this.gradeItemRepository = gradeItemRepository;
@@ -112,6 +115,7 @@ public class ExamBoardManager {
         if (examBoardInstructorRepository.existsByExamBoardIdAndInstructorId(examBoardId, instructorId)) {
             return;
         }
+        tribunalMemberValidator.require(examBoard, instructorId);
         ExamBoardInstructor assignment = new ExamBoardInstructor();
         assignment.setExamBoard(examBoard);
         assignment.setInstructor(instructor);

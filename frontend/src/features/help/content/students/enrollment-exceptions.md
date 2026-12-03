@@ -2,9 +2,9 @@
 title: Resolver excepciones de inscripción
 section: students
 roles: [director]
-status: borrador
+status: publicado
 screens: ["aprobaciones/excepciones", "aprobaciones/excepciones/:id"]
-last_review: 2026-11-28
+last_review: 2026-12-02
 ---
 
 ## Para qué sirve

@@ -2,9 +2,9 @@
 title: Emitir egresos y certificados
 section: exams-and-graduation
 roles: [administrativo, subdirector, director]
-status: borrador
+status: publicado
 screens: ["egresos", "aprobaciones/egresos", "aprobaciones/egresos/:id"]
-last_review: 2026-11-28
+last_review: 2026-12-02
 ---
 
 ## Para qué sirve

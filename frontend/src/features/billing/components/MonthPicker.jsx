@@ -68,7 +68,7 @@ function StepButton({ label, reason, onClick, children }) {
         aria-disabled={reason ? 'true' : undefined}
         onClick={reason ? undefined : onClick}
         className={cn(
-          'flex h-10 w-11 max-md:h-11 items-center justify-center rounded-[10px] text-ink-soft transition-colors hover:bg-accent-soft hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+          'flex h-10 w-11 max-md:h-11 items-center justify-center rounded-[10px] text-ink-soft transition-colors hover:bg-accent-soft hover:text-ink focus-visible:ring-0 focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-(--focus-ring)',
           'aria-disabled:cursor-not-allowed aria-disabled:text-(--disabled-fg) aria-disabled:hover:bg-transparent aria-disabled:hover:text-(--disabled-fg)',
         )}
       >
@@ -91,7 +91,7 @@ function Cell({ label, name, reason, selected, current, focusable, cellRef, onSe
         tabIndex={focusable ? 0 : -1}
         onClick={reason ? undefined : onSelect}
         className={cn(
-          'relative h-11 rounded-xl border-[1.5px] border-transparent text-sm font-bold lowercase tabular-nums transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+          'relative h-11 rounded-xl border-[1.5px] border-transparent text-sm font-bold lowercase tabular-nums transition-colors focus-visible:ring-0 focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-(--focus-ring)',
           !selected && !reason && 'hover:bg-accent-soft',
           current && !selected && 'border-primary',
           selected && 'bg-brand text-on-accent',
@@ -264,7 +264,7 @@ export function MonthPicker({ value, onChange, minMonth, maxMonth, currentMonth,
                     setView('years');
                     refocus.current = true;
                   }}
-                  className="inline-flex h-10 max-md:h-11 items-center gap-1.5 rounded-[10px] border-[1.5px] border-border px-3 font-heading text-base font-bold tabular-nums hover:bg-accent-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  className="inline-flex h-10 max-md:h-11 items-center gap-1.5 rounded-[10px] border-[1.5px] border-border px-3 font-heading text-base font-bold tabular-nums hover:bg-accent-soft focus-visible:ring-0 focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-(--focus-ring)"
                 >
                   {year}
                   <ChevronDown className="size-4 opacity-60" />

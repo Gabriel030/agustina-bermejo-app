@@ -2,9 +2,9 @@
 title: Enviar una comunicación
 section: notices-and-invitations
 roles: [administrativo, subdirector, director]
-status: borrador
+status: publicado
 screens: ["comunicaciones", "comunicaciones/nuevo", "comunicaciones/:broadcastId", "/baja"]
-last_review: 2026-11-28
+last_review: 2026-12-02
 ---
 
 ## Para qué sirve
@@ -20,7 +20,7 @@ Administrativo, Subdirector y Director. Se entra desde el menú Personas, en «C
 ## Pasos
 
 1. En «Comunicaciones» podés filtrar la lista por estado: «Todos», «Borrador», «Confirmado», «Enviando», «Completado» o «Cancelado».
-2. Para armar un envío nuevo, abrí el asistente «Nuevo envío». Tiene cuatro pasos: «Canal y categoría», «Destinatarios», «Mensaje» y «Revisión».
+2. Para armar un envío nuevo, tocá «Nuevo envío», arriba a la derecha de la lista (si la lista está vacía, también aparece en el centro). Se abre el asistente. Tiene cuatro pasos: «Canal y categoría», «Destinatarios», «Mensaje» y «Revisión».
 3. En «Canal y categoría», escribí un «Nombre interno» (solo lo ves vos) y elegí el canal: «Correo» o «WhatsApp manual». La categoría es «Institucional».
 4. En «Destinatarios», elegí al menos un criterio: «Carrera», «Materia», «Estado de cursada», o «Personal» (Dirección, Administración, Preceptoría, Docencia). Si aparece la opción, también podés marcar «Con deuda vencida».
 5. A la derecha ves cuántas personas «Reciben» y cuántas quedan «Excluidos», con el motivo. Tocá un motivo para ver quiénes son. Tocá «Siguiente».
@@ -29,7 +29,7 @@ Administrativo, Subdirector y Director. Se entra desde el menú Personas, en «C
 8. Elegí en «Vista previa para» a una persona y mirá cómo le llega.
 9. Si cambiaste el texto de una plantilla, podés tocar «Guardar como nueva» o «Sobrescribir plantilla». Sobrescribir cambia el texto de los envíos futuros que la usen.
 10. En «Revisión» controlá los datos y tocá «Confirmar envío». Se abre una ventana que dice a cuántas personas se envía y en cuántos días. Tocá «Enviar».
-11. Para seguirlo, volvé a «Comunicaciones» y abrí el envío. Ves cuántos fueron «Enviados», «Fallidos», «Excluidos» y «Pendientes», y la lista de destinatarios con su estado.
+11. Al confirmar, tocá «Ver comunicaciones» para volver a la lista. Para seguir el envío, abrilo desde ahí: ves cuántos fueron «Enviados», «Fallidos», «Excluidos» y «Pendientes», y la lista de destinatarios con su estado.
 12. Para frenar un envío, abrilo y tocá «Cancelar envío». Escribí el motivo (mínimo 10 caracteres) y confirmá.
 
 ## Reglas
@@ -62,6 +62,5 @@ Administrativo, Subdirector y Director. Se entra desde el menú Personas, en «C
 
 **Pendiente de verificar:**
 
-- La lista «Comunicaciones» no tiene un botón visible para abrir «Nuevo envío»; la pantalla existe en la ruta «comunicaciones/nuevo». Falta confirmar con Gabriel desde dónde debe abrirse.
 - La opción «Con deuda vencida» y los criterios de «Personal» solo aparecen si el servidor los ofrece; no está confirmado cuándo.
 - Si el Subdirector entra por la misma pantalla que el Administrativo se ve en el código, pero no se probó en pantalla.

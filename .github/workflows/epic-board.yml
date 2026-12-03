@@ -23,6 +23,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
+          ref: develop
           persist-credentials: false
       - name: Create epic labels
         if: github.event_name == 'workflow_dispatch'

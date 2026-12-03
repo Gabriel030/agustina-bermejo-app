@@ -166,7 +166,7 @@ public class CourseEnrollmentService {
 
         List<CourseEnrollment> activas = courseEnrollmentRepository.findByStudentIdAndCourseIdAndStatusIn(
                 student.getId(), courseId,
-                List.of(EnrollmentStatus.ENROLLED, EnrollmentStatus.IN_PROGRESS, EnrollmentStatus.WAITLISTED));
+                EnrollmentStatus.attendingOrWaitlisted());
         if (!activas.isEmpty()) {
             throw new AlreadyEnrolledInCourseException(student.getId(), courseId);
         }
@@ -235,13 +235,13 @@ public class CourseEnrollmentService {
 
     public long countOccupiedSeats(Long courseId) {
         return courseEnrollmentRepository.countByCourseIdAndStatusIn(
-                courseId, List.of(EnrollmentStatus.ENROLLED, EnrollmentStatus.IN_PROGRESS));
+                courseId, EnrollmentStatus.attending());
     }
 
     private EnrollmentStatus calculateStatusByCapacity(CourseSectionView section) {
         int ocupadas = courseSubjectSectionEnrollmentRepository
                 .findByCourseSubjectSectionIdAndStatusIn(section.id(),
-                        List.of(EnrollmentStatus.ENROLLED, EnrollmentStatus.IN_PROGRESS, EnrollmentStatus.REGULAR, EnrollmentStatus.APPROVAL_PENDING))
+                        EnrollmentStatus.occupyingSeat())
                 .size();
         return section.capacity() == null || ocupadas < section.capacity()
                 ? EnrollmentStatus.ENROLLED : EnrollmentStatus.WAITLISTED;

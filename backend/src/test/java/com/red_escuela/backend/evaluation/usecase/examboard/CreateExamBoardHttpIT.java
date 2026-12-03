@@ -7,7 +7,10 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.red_escuela.backend.academicstructure.entity.Instructor;
+import com.red_escuela.backend.academicstructure.domain.InstructorRole;
 import com.red_escuela.backend.academicstructure.entity.Subject;
+import com.red_escuela.backend.academicstructure.entity.SubjectSection;
+import com.red_escuela.backend.academicstructure.entity.SubjectSectionInstructor;
 import com.red_escuela.backend.academicstructure.entity.Term;
 import com.red_escuela.backend.config.AbstractIntegrationTest;
 import com.red_escuela.backend.config.TestSubjectCodes;
@@ -63,6 +66,8 @@ class CreateExamBoardHttpIT extends AbstractIntegrationTest {
     private Long termId;
     private Long firstInstructorId;
     private Long secondInstructorId;
+    private Long outsiderInstructorId;
+    private Long inactiveInstructorId;
     private String subdirectorToken;
 
     @BeforeEach
@@ -82,16 +87,39 @@ class CreateExamBoardHttpIT extends AbstractIntegrationTest {
             termId = term.getId();
             firstInstructorId = persistInstructor();
             secondInstructorId = persistInstructor();
+            outsiderInstructorId = persistInstructor();
+            inactiveInstructorId = persistInstructor();
+            SubjectSection section = new SubjectSection();
+            section.setName("ComisionAltaMesa");
+            section.setSubject(subject);
+            section.setTerm(term);
+            section.setStatus(StatusType.ACTIVE);
+            entityManager.persist(section);
+            teach(section, firstInstructorId);
+            teach(section, secondInstructorId);
+            teach(section, inactiveInstructorId);
+            entityManager.flush();
+            jdbc.update("update person set status = 'INACTIVE' where id = (select person_id from instructor where id = ?)", inactiveInstructorId);
             subdirectorToken = jwtService.generateAccessToken(persistSubdirector());
         });
     }
 
     @AfterEach
     void cleanUp() {
-        jdbc.update("delete from exam_board_instructor");
+        jdbc.update("delete from exam_board_instructor where exam_board_id in (select id from exam_board where subject_id = ?)", subjectId);
         jdbc.update("delete from exam_board where subject_id = ?", subjectId);
-        jdbc.update("delete from instructor where id in (?, ?)", firstInstructorId, secondInstructorId);
+        jdbc.update("delete from subject_section_instructor where program_section_id in (select id from subject_section where subject_id = ?)", subjectId);
+        jdbc.update("delete from subject_section where subject_id = ?", subjectId);
+        jdbc.update("delete from instructor where id in (?, ?, ?, ?)", firstInstructorId, secondInstructorId, outsiderInstructorId, inactiveInstructorId);
         jdbc.update("delete from subject where id = ?", subjectId);
+    }
+
+    private void teach(SubjectSection section, Long instructorId) {
+        SubjectSectionInstructor assignment = new SubjectSectionInstructor();
+        assignment.setSection(section);
+        assignment.setInstructor(entityManager.getReference(Instructor.class, instructorId));
+        assignment.setRole(InstructorRole.LEAD);
+        entityManager.persist(assignment);
     }
 
     private Person persistSubdirector() {
@@ -208,5 +236,38 @@ class CreateExamBoardHttpIT extends AbstractIntegrationTest {
         createBoard(bearer(subdirectorToken), WEDNESDAY_EXAM, List.of(firstInstructorId)).andExpect(status().isCreated());
 
         assertThat(tribunalCount()).isEqualTo(1);
+    }
+
+    @Test
+    void givenInstructorWhoDoesNotTeachTheSubject_whenCreatingExamBoardWithTribunal_thenRejectedAndNothingIsStored() throws Exception {
+        createBoard(ADMINISTRATIVO, WEDNESDAY_EXAM, List.of(firstInstructorId, outsiderInstructorId))
+                .andExpect(status().isUnprocessableEntity())
+                .andExpect(jsonPath("$.code").value("EXAM_BOARD_TRIBUNAL_INSTRUCTOR_NOT_QUALIFIED"));
+
+        assertThat(boardCount()).isZero();
+        assertThat(tribunalCount()).isZero();
+    }
+
+    @Test
+    void givenInactiveInstructor_whenCreatingExamBoardWithTribunal_thenRejectedAndNothingIsStored() throws Exception {
+        createBoard(ADMINISTRATIVO, WEDNESDAY_EXAM, List.of(inactiveInstructorId))
+                .andExpect(status().isUnprocessableEntity())
+                .andExpect(jsonPath("$.code").value("EXAM_BOARD_TRIBUNAL_INSTRUCTOR_INACTIVE"));
+
+        assertThat(boardCount()).isZero();
+    }
+
+    @Test
+    void givenInstructorWhoDoesNotTeachTheSubject_whenAssigningTribunalToExistingBoard_thenRejected() throws Exception {
+        createBoard(ADMINISTRATIVO, WEDNESDAY_EXAM, null).andExpect(status().isCreated());
+        Long boardId = jdbc.queryForObject("select id from exam_board where subject_id = ?", Long.class, subjectId);
+
+        mockMvc.perform(post("/exam-boards/" + boardId + "/tribunal").with(ADMINISTRATIVO)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"instructorId\":" + outsiderInstructorId + "}"))
+                .andExpect(status().isUnprocessableEntity())
+                .andExpect(jsonPath("$.code").value("EXAM_BOARD_TRIBUNAL_INSTRUCTOR_NOT_QUALIFIED"));
+
+        assertThat(tribunalCount()).isZero();
     }
 }

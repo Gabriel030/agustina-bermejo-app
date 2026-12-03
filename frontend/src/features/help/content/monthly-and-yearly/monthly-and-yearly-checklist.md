@@ -2,9 +2,9 @@
 title: Revisar lo que se hace cada mes y cada año
 section: monthly-and-yearly
 roles: [preceptor, administrativo, subdirector, director, docente]
-status: borrador
+status: publicado
 screens: []
-last_review: 2026-11-28
+last_review: 2026-12-02
 ---
 
 ## Para qué sirve

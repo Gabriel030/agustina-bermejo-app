@@ -14,7 +14,7 @@ import { useActiveRole } from '@/hooks/useActiveRole';
 import { roleLabel } from '@/lib/activeRole';
 
 const ROLES_LEVEL_ID = 'role-switch';
-const LEVEL_MOTION = 'animate-in fade-in-0 duration-150 motion-reduce:animate-none';
+const LEVEL_MOTION = 'animate-in fade-in-0 duration-(--dur-base) ease-standard';
 
 // Botón hamburguesa cuyas 3 líneas giran y forman una X, en vez de cambiar de
 // ícono (Menu → X) en seco.
@@ -23,17 +23,17 @@ function HamburgerIcon({ open }) {
     <span className="flex h-4 w-5 shrink-0 flex-col items-center justify-center gap-[5px]">
       <span
         className={cn(
-          'h-0.5 w-5 rounded-full bg-current transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]',
-          open && 'translate-y-[6.5px] rotate-45',
+          'h-0.5 w-5 rounded-full bg-current transition-transform duration-(--dur-fast) ease-exit',
+          open && 'duration-(--dur-base) ease-standard translate-y-[6.5px] rotate-45',
         )}
       />
       <span
-        className={cn('h-0.5 w-5 rounded-full bg-current transition-opacity duration-200', open && 'opacity-0')}
+        className={cn('h-0.5 w-5 rounded-full bg-current transition-opacity duration-(--dur-fast) ease-exit', open && 'duration-(--dur-base) ease-standard opacity-0')}
       />
       <span
         className={cn(
-          'h-0.5 w-5 rounded-full bg-current transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]',
-          open && '-translate-y-[6.5px] -rotate-45',
+          'h-0.5 w-5 rounded-full bg-current transition-transform duration-(--dur-fast) ease-exit',
+          open && 'duration-(--dur-base) ease-standard -translate-y-[6.5px] -rotate-45',
         )}
       />
     </span>
@@ -103,7 +103,7 @@ export function MobileMenu({ titulo, items, groups, hiddenFrom = 'lg:hidden' }) 
         </button>
       </DialogPrimitive.Trigger>
       <DialogPrimitive.Portal>
-        <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-(--overlay-bg-menu) duration-150 data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0" />
+        <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-(--overlay-bg-menu) duration-(--dur-base) ease-standard data-closed:duration-(--dur-fast) data-closed:ease-exit data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0" />
         <DialogPrimitive.Content
           ref={contentRef}
           aria-describedby={undefined}
@@ -111,12 +111,12 @@ export function MobileMenu({ titulo, items, groups, hiddenFrom = 'lg:hidden' }) 
             event.preventDefault();
             contentRef.current?.querySelector('[data-row-id]')?.focus();
           }}
-          className="fixed inset-y-0 left-0 z-50 flex h-dvh w-[min(340px,88vw)] flex-col border-r border-border bg-surface shadow-overlay duration-200 data-open:animate-in data-open:slide-in-from-left data-closed:animate-out data-closed:slide-out-to-left"
+          className="fixed inset-y-0 left-0 z-50 flex h-dvh w-[min(340px,88vw)] flex-col border-r border-border bg-surface shadow-overlay duration-(--dur-base) ease-standard data-closed:duration-(--dur-fast) data-closed:ease-exit data-open:animate-in data-open:slide-in-from-left data-closed:animate-out data-closed:slide-out-to-left"
         >
           <div className="flex shrink-0 items-center justify-between gap-3 border-b border-border px-4 py-3">
             <InstitutionBrand layout="horizontal" />
             <DialogPrimitive.Close asChild>
-              <button type="button" aria-label="Cerrar menú" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-control p-0 text-ink-faint hover:text-ink focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring">
+              <button type="button" aria-label="Cerrar menú" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-control p-0 text-ink-faint hover:text-ink focus-visible:ring-0 focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-(--focus-ring)">
                 <X aria-hidden="true" className="h-5 w-5" />
               </button>
             </DialogPrimitive.Close>

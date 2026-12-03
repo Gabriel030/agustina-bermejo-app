@@ -17,6 +17,8 @@ public interface SubjectSectionInstructorRepository extends JpaRepository<Subjec
 
     List<SubjectSectionInstructor> findByInstructorId(Long instructorId);
 
+    boolean existsByInstructorIdAndSectionSubjectId(Long instructorId, Long subjectId);
+
     boolean existsBySectionIdAndInstructorId(Long sectionId, Long instructorId);
 
     boolean existsBySectionIdAndInstructorIdAndRole(Long sectionId, Long instructorId, InstructorRole role);

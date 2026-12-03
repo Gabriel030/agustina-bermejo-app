@@ -13,10 +13,10 @@ import {
 } from '@/components/ui/dropdown-menu';
 
 const ITEM_BASE =
-  'flex min-h-11 items-center justify-between gap-2 rounded-control px-3 text-sm font-medium text-ink-soft transition-colors hover:bg-neutral-bg hover:text-ink';
+  'flex min-h-11 items-center justify-between gap-2 rounded-control px-3 text-sm font-medium text-ink-soft transition-colors duration-(--dur-fast) ease-standard hover:bg-neutral-bg hover:text-ink';
 
 const LIST_ROW =
-  'flex min-h-12 items-center justify-between gap-2 rounded-control px-3 text-sm font-medium text-ink transition-colors hover:bg-(--row-hover)';
+  'flex min-h-12 items-center justify-between gap-2 rounded-control px-3 text-sm font-medium text-ink transition-colors duration-(--dur-fast) ease-standard hover:bg-(--row-hover)';
 
 function RoleLinks({ choices, activeRole, onNavigate, asMenuItem, listRows }) {
   return choices.map((role) => {
@@ -54,7 +54,7 @@ function MenuSwitcher({ choices, activeRole }) {
         <button
           type="button"
           aria-label={`Rol activo: ${roleLabel(activeRole)}. Cambiar de rol`}
-          className="mt-1 inline-flex min-h-8 items-center gap-1.5 rounded-control border border-border px-2.5 text-size-13 font-semibold text-ink-soft transition-colors hover:bg-neutral-bg hover:text-ink focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring"
+          className="mt-1 inline-flex min-h-11 md:min-h-8 items-center gap-1.5 rounded-control border border-border px-2.5 text-size-13 font-semibold text-ink-soft transition-colors duration-(--dur-fast) ease-standard hover:bg-neutral-bg hover:text-ink focus-visible:ring-0 focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-(--focus-ring)"
         >
           <span>{roleLabel(activeRole)}</span>
           <ChevronDown aria-hidden="true" className="h-3.5 w-3.5" />

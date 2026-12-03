@@ -246,6 +246,8 @@ Mide líneas y ramas reales del backend (no reemplaza a PIT, que solo cubre domi
 
 ## Frontend (Vitest + RTL + MSW, instalado desde la Fase 1)
 
+Guardas de movimiento y foco: `frontend/src/theme/motionGuards.test.js`. Cada regla lleva su lista `exceptions` (archivos con deuda) y su `ceiling`. Las listas solo pueden achicarse: al sacar un archivo se baja el `ceiling` de esa regla en el mismo commit; el test falla si una lista supera su `ceiling`, si un archivo listado ya cumple o si aparece un incumplimiento nuevo.
+
 Stack propuesto: **Vitest** (nativo de Vite, mismo config/transform que el build,
 sin duplicar setup) + **React Testing Library** (testea comportamiento visible al
 usuario, no detalles de implementación) + **MSW (Mock Service Worker)** para

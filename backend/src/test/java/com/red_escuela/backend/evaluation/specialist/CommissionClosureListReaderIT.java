@@ -338,6 +338,21 @@ class CommissionClosureListReaderIT extends AbstractIntegrationTest {
     }
 
     @Test
+    void studentCountIncludesExactlyTheOccupyingOrGradedStatuses() {
+        Term term = persistTerm("counted statuses", PAST);
+        SubjectSection section = persistProgramSection(term, "Counted statuses", "A");
+        EnrollmentStatus.occupyingOrGraded().forEach(status -> persistEnrollment(section, status));
+        persistEnrollment(section, EnrollmentStatus.WAITLISTED);
+        persistEnrollment(section, EnrollmentStatus.WITHDRAWN);
+        persistEnrollment(section, EnrollmentStatus.WAITLIST_EXPIRED);
+
+        CommissionClosureListItemResponse item = list(null, term, null, 0, 10).items().get(0);
+
+        assertThat(EnrollmentStatus.occupyingOrGraded()).hasSize(6);
+        assertThat(item.studentCount()).isEqualTo(6);
+    }
+
+    @Test
     void studentPromoteAndReviewCountsComeFromTheSnapshotAndSkipWithdrawn() {
         Term term = persistTerm("snapshot", PAST);
         SubjectSection section = persistProgramSection(term, "Snapshot", "A");

@@ -2,9 +2,9 @@
 title: Abrir el ciclo lectivo
 section: set-up-school-year
 roles: [preceptor, administrativo, subdirector, director]
-status: borrador
+status: publicado
 screens: ["periodos", "periodos/nuevo", "periodos/:termId/editar", "financiero/anios-lectivos"]
-last_review: 2026-11-28
+last_review: 2026-12-02
 ---
 
 ## Para qué sirve

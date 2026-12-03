@@ -42,7 +42,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 @NightlyTest(reason = "Seeds the demo dataset through the real HTTP API; guards demo data only, not product behavior")
 @SlowTest(reason = "Seeds the demo academic base through the real HTTP API of a started application")
 class DemoSeedIT extends AbstractIntegrationTest {
-    private static final List<String> DEMO_USERS = List.of("alumno.demo", "docente.demo", "preceptor.demo", "administrativo.demo", "director.demo");
+    private static final List<String> DEMO_USERS = List.of("alumno.demo", "docente.demo", "preceptor.demo", "preceptor2.demo", "administrativo.demo", "director.demo");
 
     @LocalServerPort
     private int port;
@@ -122,7 +122,7 @@ class DemoSeedIT extends AbstractIntegrationTest {
     }
 
     @Test
-    void seedCreatesAllFiveDemoUsersWithKnownPassword() {
+    void seedCreatesAllSixDemoUsersWithKnownPassword() {
         for (String username : DEMO_USERS) {
             assertThat(api.get(username, "/me").path("roles")).isNotEmpty();
         }
@@ -232,6 +232,17 @@ class DemoSeedIT extends AbstractIntegrationTest {
                     "insert into preceptor_assignment (id, person_id, program_cohort_id, created_by) values (?, ?, ?, ?)",
                     row.get("id"), row.get("person_id"), row.get("program_cohort_id"), row.get("created_by")));
         }
+    }
+
+    @Test
+    void secondPreceptorDemoIsAssignedOnlyToCourseSectionsAndNotToProgramSections() {
+        Integer courseAssignments = jdbcTemplate.queryForObject("select count(*) from preceptor_assignment pa join person p on p.id = pa.person_id "
+                + "where p.username = 'preceptor2.demo' and pa.course_section_id is not null", Integer.class);
+        Integer programAssignments = jdbcTemplate.queryForObject("select count(*) from preceptor_assignment pa join person p on p.id = pa.person_id "
+                + "where p.username = 'preceptor2.demo' and (pa.subject_section_id is not null or pa.program_cohort_id is not null)", Integer.class);
+
+        assertThat(courseAssignments).isPositive();
+        assertThat(programAssignments).isZero();
     }
 
     private Long attendanceIdOfSection(boolean assignedToPreceptorDemo) {

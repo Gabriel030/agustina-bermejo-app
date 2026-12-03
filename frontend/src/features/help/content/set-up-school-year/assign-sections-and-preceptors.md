@@ -2,9 +2,9 @@
 title: Crear comisiones y asignar preceptores
 section: set-up-school-year
 roles: [preceptor, director]
-status: borrador
+status: publicado
 screens: ["oferta-academica/nuevo-ciclo", "oferta-academica/carreras/:programaId", "oferta-academica/cursos/:cursoId"]
-last_review: 2026-11-28
+last_review: 2026-12-02
 ---
 
 ## Para qué sirve

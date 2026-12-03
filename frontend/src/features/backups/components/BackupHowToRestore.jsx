@@ -53,7 +53,7 @@ function RestoreSection({ title, subtitle, defaultOpen, children }) {
   return (
     <Collapsible defaultOpen={defaultOpen} asChild>
       <GlassCard className="overflow-hidden p-0">
-        <CollapsibleTrigger className="group flex w-full items-center justify-between gap-3 px-5 py-4 text-left focus-visible:outline-2 focus-visible:-outline-offset-3 focus-visible:outline-brand">
+        <CollapsibleTrigger className="group flex w-full items-center justify-between gap-3 px-5 py-4 text-left focus-visible:outline-2 focus-visible:-outline-offset-3 focus-visible:outline-(--focus-ring)">
           <span>
             <span className="block font-heading text-size-16 font-bold text-ink">{title}</span>
             <span className="mt-0.5 block text-size-12-5 text-ink-soft">{subtitle}</span>

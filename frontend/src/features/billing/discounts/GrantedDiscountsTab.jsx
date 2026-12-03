@@ -28,7 +28,7 @@ function buildColumns(roleBase) {
         <div className="flex min-w-0 flex-col text-left">
           <Link
             to={`/${roleBase}/alumnos/${row.original.studentId}?view=financiero`}
-            className="font-semibold text-ink hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="font-semibold text-ink hover:underline focus-visible:ring-0 focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-(--focus-ring)"
           >
             {row.original.studentName ?? `Alumno ${row.original.studentId}`}
           </Link>
