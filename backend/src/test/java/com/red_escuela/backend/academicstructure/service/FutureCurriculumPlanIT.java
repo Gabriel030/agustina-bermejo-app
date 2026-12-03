@@ -36,8 +36,10 @@ import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.aop.support.AopUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.authentication.TestingAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.test.context.ActiveProfiles;
@@ -77,7 +79,7 @@ class FutureCurriculumPlanIT extends AbstractIntegrationTest {
     @Autowired
     private AdoptStartedCurriculumPlanTotalsOnStartup adoptStartedCurriculumPlanTotalsOnStartup;
     @Autowired
-    private org.springframework.jdbc.core.JdbcTemplate jdbc;
+    private JdbcTemplate jdbc;
     @Autowired
     private SubjectOfferingGuard subjectOfferingGuard;
     @Autowired
@@ -318,7 +320,7 @@ class FutureCurriculumPlanIT extends AbstractIntegrationTest {
 
     @Test
     void startupRunsTheJobThroughItsShedLockProxyWhenTheApplicationIsReady() {
-        assertThat(org.springframework.aop.support.AopUtils.isAopProxy(adoptStartedCurriculumPlanTotalsJob)).isTrue();
+        assertThat(AopUtils.isAopProxy(adoptStartedCurriculumPlanTotalsJob)).isTrue();
         assertThat(jdbc.queryForObject("select count(*) from shedlock where name = 'AdoptStartedCurriculumPlanTotalsJob'",
                 Integer.class)).isEqualTo(1);
         assertThatCode(adoptStartedCurriculumPlanTotalsOnStartup::adoptTotalsOnStartup).doesNotThrowAnyException();
@@ -348,7 +350,8 @@ class FutureCurriculumPlanIT extends AbstractIntegrationTest {
         Term yearAfter = persistTerm(LocalDate.of(2027, 3, 1), LocalDate.of(2027, 12, 15));
         Term secondHalf = persistTerm(LocalDate.of(2027, 7, 1), LocalDate.of(2027, 12, 15));
         Term touchingStart = persistTerm(LocalDate.of(2026, 12, 1), LocalDate.of(2027, 1, 31));
-        Term endingAtStartMidnight = persistTerm(LocalDate.of(2026, 10, 1), LocalDate.of(2027, 1, 1));
+        Term endingTheDayBefore = persistTerm(LocalDate.of(2026, 10, 1), LocalDate.of(2026, 12, 31));
+        Term endingOnTheStartDay = persistTerm(LocalDate.of(2026, 10, 1), LocalDate.of(2027, 1, 1));
 
         assertThatThrownBy(() -> subjectOfferingGuard.requireOfferableInProgram(id, onlyInFirst, yearAfter))
                 .isInstanceOf(SubjectNotOfferableInProgramPlanException.class);
@@ -357,9 +360,10 @@ class FutureCurriculumPlanIT extends AbstractIntegrationTest {
                 .isInstanceOf(SubjectNotOfferableInProgramPlanException.class);
         assertThatCode(() -> subjectOfferingGuard.requireOfferableInProgram(id, onlyInThird, secondHalf)).doesNotThrowAnyException();
         assertThatCode(() -> subjectOfferingGuard.requireOfferableInProgram(id, onlyInSecond, touchingStart)).doesNotThrowAnyException();
-        assertThatCode(() -> subjectOfferingGuard.requireOfferableInProgram(id, onlyInFirst, endingAtStartMidnight)).doesNotThrowAnyException();
-        assertThatThrownBy(() -> subjectOfferingGuard.requireOfferableInProgram(id, onlyInSecond, endingAtStartMidnight))
+        assertThatCode(() -> subjectOfferingGuard.requireOfferableInProgram(id, onlyInFirst, endingTheDayBefore)).doesNotThrowAnyException();
+        assertThatThrownBy(() -> subjectOfferingGuard.requireOfferableInProgram(id, onlyInSecond, endingTheDayBefore))
                 .isInstanceOf(SubjectNotOfferableInProgramPlanException.class);
+        assertThatCode(() -> subjectOfferingGuard.requireOfferableInProgram(id, onlyInSecond, endingOnTheStartDay)).doesNotThrowAnyException();
     }
 
     private void activateOnlyWith(Program program, LocalDate start, Subject subject) {

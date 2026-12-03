@@ -52,7 +52,7 @@ public class SubjectOfferingGuard {
             return List.of();
         }
         LocalDate firstTermDay = term.getStartDate().toLocalDate();
-        LocalDate lastTermDay = term.getEndDate().minusNanos(1).toLocalDate();
+        LocalDate lastTermDay = term.getEndDate().toLocalDate();
         List<CurriculumPlan> plans = new ArrayList<>();
         plans.add(current.get());
         plans.addAll(curriculumPlanRepository.findPublishedAfterVersionStartingBy(
