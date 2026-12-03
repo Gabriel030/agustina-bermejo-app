@@ -33,6 +33,14 @@ public class CurrentCurriculumPlanProvider {
         return curriculumPlanRepository.findCurrentByProgramId(programId, LocalDate.now(clock));
     }
 
+    public CurriculumPlan currentPlanOfAdoptingItsTotals(Program program) {
+        CurriculumPlan plan = currentPlanOf(program);
+        if (plan.isOpenForNewStudents(LocalDate.now(clock)) && !program.hasCurriculumTotalsOf(plan)) {
+            program.adoptCurriculumTotals(plan);
+        }
+        return plan;
+    }
+
     public CurriculumPlan currentPlanOfProgramId(Long programId) {
         return currentPlanOf(programRepository.getReferenceById(programId));
     }

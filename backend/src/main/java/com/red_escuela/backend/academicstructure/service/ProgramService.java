@@ -81,7 +81,7 @@ public class ProgramService {
         Optional.ofNullable(request.getName()).ifPresent(program::setName);
         boolean changesTotals = request.getTotalYears() != null || request.getTotalCreditsRequired() != null
                 || request.getTotalHoursRequired() != null;
-        CurriculumPlan currentPlan = changesTotals ? currentPlanProvider.currentPlanOf(program) : null;
+        CurriculumPlan currentPlan = changesTotals ? currentPlanProvider.currentPlanOfAdoptingItsTotals(program) : null;
         if (currentPlan != null) {
             currentPlan = editPolicy.lockEditableStructureOf(currentPlan.getId());
         }

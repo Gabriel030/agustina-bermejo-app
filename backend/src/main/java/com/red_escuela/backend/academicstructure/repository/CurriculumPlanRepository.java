@@ -47,15 +47,30 @@ public interface CurriculumPlanRepository extends JpaRepository<CurriculumPlan, 
 
     @Query("""
             select cp from CurriculumPlan cp
-            where cp.status <> com.red_escuela.backend.academicstructure.entity.CurriculumPlanStatus.DRAFT
+            where cp.status in (com.red_escuela.backend.academicstructure.entity.CurriculumPlanStatus.ACTIVE,
+                                com.red_escuela.backend.academicstructure.entity.CurriculumPlanStatus.EXPIRED)
             and cp.validFrom <= :today
+            and (cp.validUntil is null or cp.validUntil >= :today)
             order by cp.versionNumber desc
             """)
-    List<CurriculumPlan> findPublishedPlansStartedOn(@Param("today") LocalDate today);
+    List<CurriculumPlan> findOpenCandidatesOn(@Param("today") LocalDate today);
+
+    @Query("""
+            select cp from CurriculumPlan cp
+            where cp.program.id = :programId
+            and cp.status <> com.red_escuela.backend.academicstructure.entity.CurriculumPlanStatus.DRAFT
+            and cp.versionNumber > :versionNumber
+            and cp.validFrom <= :termEnd
+            order by cp.versionNumber
+            """)
+    List<CurriculumPlan> findPublishedAfterVersionStartingBy(@Param("programId") Long programId,
+                                                             @Param("versionNumber") int versionNumber,
+                                                             @Param("termEnd") LocalDate termEnd);
 
     default Optional<CurriculumPlan> findCurrentByProgramId(Long programId, LocalDate today) {
         List<CurriculumPlan> published = findPublishedByProgramId(programId);
         return published.stream().filter(plan -> plan.isOpenForNewStudents(today)).findFirst()
+                .or(() -> published.stream().filter(plan -> !plan.getValidFrom().isAfter(today)).findFirst())
                 .or(() -> published.stream().findFirst());
     }
 }

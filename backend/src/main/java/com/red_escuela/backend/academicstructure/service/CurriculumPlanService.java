@@ -166,7 +166,7 @@ public class CurriculumPlanService {
     @Transactional
     public int adoptTotalsOfStartedPlans(LocalDate today) {
         Map<Long, CurriculumPlan> openPlanByProgramId = new LinkedHashMap<>();
-        curriculumPlanRepository.findPublishedPlansStartedOn(today).stream()
+        curriculumPlanRepository.findOpenCandidatesOn(today).stream()
                 .filter(plan -> plan.isOpenForNewStudents(today))
                 .forEach(plan -> openPlanByProgramId.putIfAbsent(plan.getProgram().getId(), plan));
         int adopted = 0;
