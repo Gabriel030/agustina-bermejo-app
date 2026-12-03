@@ -182,12 +182,11 @@ class PlanOfEnrollmentReadersIT extends AbstractIntegrationTest {
         return programCohortRecorder.save(cohort);
     }
 
-
     private Program startedEarlier(Program program) {
         entityManager.createQuery("select p from CurriculumPlan p where p.program.id = :id", CurriculumPlan.class)
                 .setParameter("id", program.getId()).getResultList()
                 .forEach(plan -> plan.setValidFrom(plan.getValidFrom().minusDays(60)));
-            return program;
+        return program;
     }
 
     private CurriculumPlanResponse activateNewPlanVersion(Program program, Long copyFromPlanId) {
