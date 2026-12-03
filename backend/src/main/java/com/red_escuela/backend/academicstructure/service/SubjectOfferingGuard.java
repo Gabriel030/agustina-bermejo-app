@@ -14,6 +14,7 @@ import com.red_escuela.backend.academicstructure.repository.ProgramSubjectReposi
 import com.red_escuela.backend.shared.domain.StatusType;
 import org.springframework.stereotype.Component;
 
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -50,11 +51,13 @@ public class SubjectOfferingGuard {
         if (current.isEmpty()) {
             return List.of();
         }
+        LocalDate firstTermDay = term.getStartDate().toLocalDate();
+        LocalDate lastTermDay = term.getEndDate().minusNanos(1).toLocalDate();
         List<CurriculumPlan> plans = new ArrayList<>();
         plans.add(current.get());
         plans.addAll(curriculumPlanRepository.findPublishedAfterVersionStartingBy(
-                programId, current.get().getVersionNumber(), term.getEndDate().toLocalDate()));
-        return plans;
+                programId, current.get().getVersionNumber(), lastTermDay));
+        return plans.stream().filter(plan -> plan.isNotExpiredBefore(firstTermDay)).toList();
     }
 
     private void requireRecurrenceCompatible(Subject subject, SubjectRecurrence recurrence, TermType termType) {

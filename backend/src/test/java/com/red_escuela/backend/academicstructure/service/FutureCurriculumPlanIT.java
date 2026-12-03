@@ -75,6 +75,10 @@ class FutureCurriculumPlanIT extends AbstractIntegrationTest {
     @Autowired
     private AdoptStartedCurriculumPlanTotalsJob adoptStartedCurriculumPlanTotalsJob;
     @Autowired
+    private AdoptStartedCurriculumPlanTotalsOnStartup adoptStartedCurriculumPlanTotalsOnStartup;
+    @Autowired
+    private org.springframework.jdbc.core.JdbcTemplate jdbc;
+    @Autowired
     private SubjectOfferingGuard subjectOfferingGuard;
     @Autowired
     private Clock clock;
@@ -310,5 +314,59 @@ class FutureCurriculumPlanIT extends AbstractIntegrationTest {
                 .isInstanceOf(SubjectNotOfferableInProgramPlanException.class);
         MutableClock.INSTANCE.setDate(start.plusDays(1));
         assertThatCode(() -> subjectOfferingGuard.requireOfferableInProgram(program.getId(), added, beginsAfterStart)).doesNotThrowAnyException();
+    }
+
+    @Test
+    void startupRunsTheJobThroughItsShedLockProxyWhenTheApplicationIsReady() {
+        assertThat(org.springframework.aop.support.AopUtils.isAopProxy(adoptStartedCurriculumPlanTotalsJob)).isTrue();
+        assertThat(jdbc.queryForObject("select count(*) from shedlock where name = 'AdoptStartedCurriculumPlanTotalsJob'",
+                Integer.class)).isEqualTo(1);
+        assertThatCode(adoptStartedCurriculumPlanTotalsOnStartup::adoptTotalsOnStartup).doesNotThrowAnyException();
+    }
+
+    @Test
+    void programWithoutAnyStartedPlanTakesTheLatestPublishedAsCurrent() {
+        Program program = persistProgramWithStartedPlan("Carrera Sin Plan Iniciado");
+        Long planId = initialPlanIdOf(program);
+        entityManager.createQuery("select p from CurriculumPlan p where p.id = :id", CurriculumPlan.class)
+                .setParameter("id", planId).getSingleResult().setValidFrom(today().plusDays(5));
+        entityManager.flush();
+
+        assertThat(curriculumPlanRepository.findCurrentByProgramId(program.getId(), today()).orElseThrow().getId()).isEqualTo(planId);
+    }
+
+    @Test
+    void offeringRuleFollowsThePlansInEffectDuringTheTerm() {
+        MutableClock.INSTANCE.setDate(LocalDate.of(2026, 12, 3));
+        Subject onlyInFirst = persistSubject("Solo v1");
+        Subject onlyInSecond = persistSubject("Solo v2");
+        Subject onlyInThird = persistSubject("Solo v3");
+        Program program = persistProgramWithStartedPlan("Carrera Regla de Oferta", onlyInFirst);
+        activateOnlyWith(program, LocalDate.of(2027, 1, 1), onlyInSecond);
+        activateOnlyWith(program, LocalDate.of(2027, 4, 1), onlyInThird);
+        Long id = program.getId();
+        Term yearAfter = persistTerm(LocalDate.of(2027, 3, 1), LocalDate.of(2027, 12, 15));
+        Term secondHalf = persistTerm(LocalDate.of(2027, 7, 1), LocalDate.of(2027, 12, 15));
+        Term touchingStart = persistTerm(LocalDate.of(2026, 12, 1), LocalDate.of(2027, 1, 31));
+        Term endingAtStartMidnight = persistTerm(LocalDate.of(2026, 10, 1), LocalDate.of(2027, 1, 1));
+
+        assertThatThrownBy(() -> subjectOfferingGuard.requireOfferableInProgram(id, onlyInFirst, yearAfter))
+                .isInstanceOf(SubjectNotOfferableInProgramPlanException.class);
+        assertThatCode(() -> subjectOfferingGuard.requireOfferableInProgram(id, onlyInSecond, yearAfter)).doesNotThrowAnyException();
+        assertThatThrownBy(() -> subjectOfferingGuard.requireOfferableInProgram(id, onlyInSecond, secondHalf))
+                .isInstanceOf(SubjectNotOfferableInProgramPlanException.class);
+        assertThatCode(() -> subjectOfferingGuard.requireOfferableInProgram(id, onlyInThird, secondHalf)).doesNotThrowAnyException();
+        assertThatCode(() -> subjectOfferingGuard.requireOfferableInProgram(id, onlyInSecond, touchingStart)).doesNotThrowAnyException();
+        assertThatCode(() -> subjectOfferingGuard.requireOfferableInProgram(id, onlyInFirst, endingAtStartMidnight)).doesNotThrowAnyException();
+        assertThatThrownBy(() -> subjectOfferingGuard.requireOfferableInProgram(id, onlyInSecond, endingAtStartMidnight))
+                .isInstanceOf(SubjectNotOfferableInProgramPlanException.class);
+    }
+
+    private void activateOnlyWith(Program program, LocalDate start, Subject subject) {
+        CurriculumPlanResponse draft = createCurriculumPlanUseCase.createDraftVersion(program.getId(),
+                new CreateCurriculumPlanRequest("Plan " + start, start, null, null, null, null));
+        programSubjectService.addSubjectToPlan(draft.id(), subjectRequest(subject));
+        activateCurriculumPlanUseCase.activate(draft.id(), ActivateCurriculumPlanRequest.empty());
+        entityManager.flush();
     }
 }

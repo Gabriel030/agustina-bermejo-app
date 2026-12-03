@@ -151,6 +151,14 @@ public class CurriculumPlan {
         totalHoursRequired = source.getTotalHoursRequired();
     }
 
+    public boolean isNotExpiredBefore(LocalDate day) {
+        return validUntil == null || !validUntil.isBefore(day);
+    }
+
+    public boolean startsOnOrBefore(LocalDate day) {
+        return validFrom != null && !validFrom.isAfter(day);
+    }
+
     public boolean isOpenForNewStudents(LocalDate today) {
         boolean notStartedYet = validFrom != null && today.isBefore(validFrom);
         boolean pastValidity = validUntil != null && today.isAfter(validUntil);

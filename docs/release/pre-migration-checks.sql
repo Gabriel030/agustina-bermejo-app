@@ -593,10 +593,10 @@ select 'AUDIT', id from commission_closure_audit where actor_person_id is null
 order by 1, 2;
 \endif
 
-select :current_version < 521 as run_block \gset
+select :current_version < 522 as run_block \gset
 \if :run_block
 \echo
-\echo [V521] Carreras cuyos totales (anios, creditos, horas) difieren de los de su plan abierto hoy (la version mas reciente no borrador, ACTIVE o EXPIRED, ya iniciada y no vencida); esperado: 0 filas; cada fila se revisa con Direccion antes del release (no se corrige sola: el job de adopcion tomara los totales del plan):
+\echo [PLAN-TOTALES] Carreras cuyos totales (anios, creditos, horas) difieren de los de su plan abierto hoy (la version mas reciente no borrador, ACTIVE o EXPIRED, ya iniciada y no vencida); esperado: 0 filas; no depende de una migracion: correrlo siempre antes de desplegar la version con AdoptStartedCurriculumPlanTotalsJob, aunque el bloque quede omitido por la version de la base; cada fila se revisa con Direccion antes del release (no se corrige sola: el job de adopcion tomara los totales del plan):
 select p.id as program_id, p.name, cp.id as plan_id, cp.version_number,
        p.total_years as program_total_years, cp.total_years as plan_total_years,
        p.total_credits_required as program_total_credits, cp.total_credits_required as plan_total_credits,
