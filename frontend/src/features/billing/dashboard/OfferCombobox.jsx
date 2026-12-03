@@ -71,7 +71,7 @@ export function OfferCombobox({ value, onChange, programs, courses, selectedName
         <TooltipProvider>
           <Tooltip>
             <TooltipTrigger asChild>
-              <Button variant="subtle" size="inline" type="button" aria-label="Qué limita la oferta" className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+              <Button variant="subtle" size="inline" type="button" aria-label="Qué limita la oferta" className="focus-visible:ring-0 focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-(--focus-ring)">
                 <Info className="size-3.5" />
               </Button>
             </TooltipTrigger>

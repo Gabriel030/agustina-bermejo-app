@@ -59,7 +59,7 @@ function StatusCell({ mail }) {
           variant="subtle"
           size="inline"
           aria-label={`${DELIVERY_STATUS_LABELS[mail.status] ?? mail.status}: ver el motivo`}
-          className="relative rounded-full text-current max-md:after:absolute max-md:after:-inset-y-2.5 max-md:after:inset-x-0 transition-none hover:text-current focus-visible:ring-2 focus-visible:ring-ring active:not-aria-[haspopup]:translate-y-0"
+          className="relative rounded-full text-current max-md:after:absolute max-md:after:-inset-y-2.5 max-md:after:inset-x-0 transition-none hover:text-current focus-visible:ring-0 focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-(--focus-ring) active:not-aria-[haspopup]:translate-y-0"
         >
           {pill}
         </Button>

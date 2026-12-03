@@ -2,7 +2,7 @@ import { cva } from 'class-variance-authority';
 import { cn } from '@/lib/utils';
 
 const chip = cva(
-  'flex min-h-11 gap-2 text-left transition-colors duration-(--dur-fast) ease-(--ease-out) focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+  'flex min-h-11 gap-2 text-left transition-colors duration-(--dur-fast) ease-(--ease-out) focus-visible:ring-0 focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-(--focus-ring)',
   {
     variants: {
       variant: {
