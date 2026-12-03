@@ -145,10 +145,15 @@ public class CurriculumPlan {
         }
     }
 
-    public void requireOpenForNewStudents(LocalDate today) {
+    public boolean isOpenForNewStudents(LocalDate today) {
         boolean notStartedYet = validFrom != null && today.isBefore(validFrom);
         boolean pastValidity = validUntil != null && today.isAfter(validUntil);
-        if (status != CurriculumPlanStatus.ACTIVE || notStartedYet || pastValidity) {
+        boolean admitsAdmissions = status == CurriculumPlanStatus.ACTIVE || status == CurriculumPlanStatus.EXPIRED;
+        return admitsAdmissions && !notStartedYet && !pastValidity;
+    }
+
+    public void requireOpenForNewStudents(LocalDate today) {
+        if (!isOpenForNewStudents(today)) {
             throw new CurriculumPlanNotOpenForNewStudentsException(id);
         }
     }

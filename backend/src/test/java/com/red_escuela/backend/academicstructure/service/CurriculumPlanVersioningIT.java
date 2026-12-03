@@ -8,6 +8,7 @@ import com.red_escuela.backend.academicstructure.dto.AddCorequisiteRequest;
 import com.red_escuela.backend.academicstructure.dto.AddPrerequisiteRequest;
 import com.red_escuela.backend.academicstructure.dto.CreateCurriculumPlanRequest;
 import com.red_escuela.backend.academicstructure.dto.CreateProgramSubjectRequest;
+import com.red_escuela.backend.academicstructure.dto.ActivateCurriculumPlanRequest;
 import com.red_escuela.backend.academicstructure.dto.CurriculumPlanResponse;
 import com.red_escuela.backend.academicstructure.dto.ExpireCurriculumPlanRequest;
 import com.red_escuela.backend.academicstructure.dto.UpdateCurriculumPlanRequest;
@@ -148,7 +149,7 @@ class CurriculumPlanVersioningIT extends AbstractIntegrationTest {
         CurriculumPlanResponse draft = createCurriculumPlanUseCase.createDraftVersion(program.getId(), draftRequest(currentPlanId));
 
         updateCurriculumPlanUseCase.update(draft.id(), new UpdateCurriculumPlanRequest(null, null, null, 4, 150, null));
-        activateCurriculumPlanUseCase.activate(draft.id());
+        activateCurriculumPlanUseCase.activate(draft.id(), ActivateCurriculumPlanRequest.empty());
         entityManager.flush();
         entityManager.clear();
 
@@ -172,7 +173,7 @@ class CurriculumPlanVersioningIT extends AbstractIntegrationTest {
 
         assertThat(expired.status()).isEqualTo(CurriculumPlanStatus.EXPIRED);
         assertThat(expired.graduationDeadline()).isEqualTo(LocalDate.of(2030, 12, 31));
-        assertThatThrownBy(() -> activateCurriculumPlanUseCase.activate(planId))
+        assertThatThrownBy(() -> activateCurriculumPlanUseCase.activate(planId, ActivateCurriculumPlanRequest.empty()))
                 .isInstanceOf(InvalidCurriculumPlanTransitionException.class);
     }
 
@@ -229,7 +230,7 @@ class CurriculumPlanVersioningIT extends AbstractIntegrationTest {
         Long previousId = entry.getPlan().getId();
         CurriculumPlanResponse draft = createCurriculumPlanUseCase.createDraftVersion(program.getId(), draftRequest(previousId));
 
-        activateCurriculumPlanUseCase.activate(draft.id());
+        activateCurriculumPlanUseCase.activate(draft.id(), ActivateCurriculumPlanRequest.empty());
         entityManager.flush();
 
         assertThat(curriculumPlanRepository.findActiveByProgramId(program.getId()).orElseThrow().getId()).isEqualTo(draft.id());

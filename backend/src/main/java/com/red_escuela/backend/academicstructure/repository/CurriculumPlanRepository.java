@@ -9,6 +9,7 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
+import java.time.LocalDate;
 import java.util.Optional;
 
 @Repository
@@ -44,4 +45,15 @@ public interface CurriculumPlanRepository extends JpaRepository<CurriculumPlan, 
             limit 1
             """)
     Optional<CurriculumPlan> findCurrentByProgramId(@Param("programId") Long programId);
+
+    @Query("""
+            select cp from CurriculumPlan cp
+            where cp.program.id = :programId
+            and cp.status <> com.red_escuela.backend.academicstructure.entity.CurriculumPlanStatus.DRAFT
+            and cp.validFrom <= :today
+            and (cp.validUntil is null or cp.validUntil >= :today)
+            order by cp.versionNumber desc
+            limit 1
+            """)
+    Optional<CurriculumPlan> findOpenForNewStudentsByProgramId(@Param("programId") Long programId, @Param("today") LocalDate today);
 }

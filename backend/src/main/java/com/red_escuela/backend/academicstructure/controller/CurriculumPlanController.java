@@ -1,5 +1,6 @@
 package com.red_escuela.backend.academicstructure.controller;
 
+import com.red_escuela.backend.academicstructure.dto.ActivateCurriculumPlanRequest;
 import com.red_escuela.backend.academicstructure.dto.CreateCurriculumPlanRequest;
 import com.red_escuela.backend.academicstructure.dto.CreateProgramSubjectRequest;
 import com.red_escuela.backend.academicstructure.dto.CurriculumPlanResponse;
@@ -26,6 +27,7 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
+import java.util.Optional;
 
 @RestController
 public class CurriculumPlanController {
@@ -82,8 +84,9 @@ public class CurriculumPlanController {
 
     @PostMapping("/curriculum-plans/{id}/activate")
     @RequiresPermission(code = "academicstructure.change_program_status", legacyRoles = "ROLE_ADMINISTRATIVO")
-    public CurriculumPlanResponse activate(@PathVariable Long id) {
-        return activateCurriculumPlanUseCase.activate(id);
+    public CurriculumPlanResponse activate(@PathVariable Long id, @Valid @RequestBody(required = false) ActivateCurriculumPlanRequest request) {
+        return activateCurriculumPlanUseCase.activate(id,
+                Optional.ofNullable(request).orElseGet(ActivateCurriculumPlanRequest::empty));
     }
 
     @PostMapping("/curriculum-plans/{id}/expire")
