@@ -28,7 +28,9 @@ import com.red_escuela.backend.shared.domain.Grade;
 import com.red_escuela.backend.shared.domain.StatusType;
 import com.red_escuela.backend.enrollment.entity.ProgramEnrollmentStatus;
 import com.red_escuela.backend.evaluation.entity.GradeItemAuditKind;
+import com.red_escuela.backend.enrollment.entity.FinalGradeType;
 import com.red_escuela.backend.evaluation.events.SubjectApprovalRevertedEvent;
+import com.red_escuela.backend.evaluation.events.SubjectApprovalStandingChangedEvent;
 import com.red_escuela.backend.evaluation.repository.GradeItemAuditRepository;
 import com.red_escuela.backend.graduation.entity.GraduationRequest;
 import com.red_escuela.backend.graduation.entity.GraduationRequestStatus;
@@ -42,6 +44,7 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
@@ -87,7 +90,7 @@ class FinalExamApprovedPrerequisitesTest extends ExamBoardChangeFixture {
         ExamBoard board = examBoard(subject, term, examDate);
         Instructor tribunal = tribunalMember(board, dni);
         SubjectSectionEnrollment enrollment = regularEnrollment(subject, term, dni + "1", "Carrera " + dni);
-        enrollment.getSubjectSection().setEvaluationScheme(scheme(dni));
+        enrollment.getSubjectSection().setEvaluationSchemeId(scheme(dni).getId());
         Program program = enrollment.getProgramEnrollment().getProgram();
         Subject prerequisite = subject(PREREQUISITE_NAME, null);
         ProgramSubject target = programSubject(program, subject);
@@ -120,6 +123,7 @@ class FinalExamApprovedPrerequisitesTest extends ExamBoardChangeFixture {
     private ProgramSubject programSubject(Program program, Subject subject) {
         ProgramSubject programSubject = new ProgramSubject();
         programSubject.setProgram(program);
+        programSubject.setPlan(com.red_escuela.backend.testsupport.TestCurriculumPlans.planOf(program));
         programSubject.setSubject(subject);
         programSubject.setCredits(10);
         programSubject.setCurricularYear(1);
@@ -323,7 +327,7 @@ class FinalExamApprovedPrerequisitesTest extends ExamBoardChangeFixture {
 
         gradeItemRecorder.recalculateProgramEnrollmentCondition(setup.enrollment().getId());
 
-        assertThat(statusOf(setup)).isEqualTo(EnrollmentStatus.REGULAR);
+        assertThat(statusOf(setup)).isEqualTo(EnrollmentStatus.APPROVAL_PENDING);
         assertThat(gradeItemRecorder.listByProgramEnrollment(setup.enrollment().getId())).hasSize(1);
     }
 
@@ -338,14 +342,14 @@ class FinalExamApprovedPrerequisitesTest extends ExamBoardChangeFixture {
     }
 
     @Test
-    void repeatedRecalculationKeepsTheEnrollmentRegularWhileAnApprovingFinalExistsAndPrerequisitesAreUnmet() {
+    void repeatedRecalculationKeepsTheEnrollmentApprovalPendingWhileAnApprovingFinalExistsAndPrerequisitesAreUnmet() {
         Setup setup = setup("75000101", EnrollmentStatus.APPROVED, LocalDateTime.now().minusDays(1));
         loadFinal(setup, registration(setup.board(), setup.enrollment()), "8");
         losePrerequisite(setup);
         gradeItemRecorder.recalculateProgramEnrollmentCondition(setup.enrollment().getId());
         gradeItemRecorder.recalculateProgramEnrollmentCondition(setup.enrollment().getId());
 
-        assertThat(statusOf(setup)).isEqualTo(EnrollmentStatus.REGULAR);
+        assertThat(statusOf(setup)).isEqualTo(EnrollmentStatus.APPROVAL_PENDING);
     }
 
     private GraduationRequest graduationRequest(Setup setup, GraduationRequestStatus status) {
@@ -370,13 +374,46 @@ class FinalExamApprovedPrerequisitesTest extends ExamBoardChangeFixture {
     }
 
     @Test
+    void approvalPendingByFinalApprovesAgainWithTheSameGradeAndRequestsGraduationWhenThePrerequisiteIsRecovered() {
+        Setup setup = approvedByFinalThenLosingPrerequisite("75000171");
+        setup.enrollment().getProgramEnrollment().getPlan().setTotalCreditsRequired(20);
+        gradeItemRecorder.recalculateProgramEnrollmentCondition(setup.enrollment().getId());
+        entityManager.flush();
+        entityManager.refresh(setup.enrollment());
+        LocalDate scoreDate = setup.enrollment().getFinalScoreDate();
+        assertThat(setup.enrollment().getStatus()).isEqualTo(EnrollmentStatus.APPROVAL_PENDING);
+        assertThat(graduationRequestsOf(setup)).isZero();
+
+        setup.prerequisiteTaken().setStatus(EnrollmentStatus.APPROVED);
+        entityManager.flush();
+        gradeItemRecorder.recalculateProgramEnrollmentCondition(setup.enrollment().getId());
+        entityManager.flush();
+        entityManager.refresh(setup.enrollment());
+
+        assertThat(setup.enrollment().getStatus()).isEqualTo(EnrollmentStatus.APPROVED);
+        assertThat(setup.enrollment().getFinalGradeType()).isEqualTo(FinalGradeType.FINAL_EXAM);
+        assertThat(setup.enrollment().getFinalScore().value()).isEqualByComparingTo("8");
+        assertThat(setup.enrollment().getFinalScoreDate()).isEqualTo(scoreDate);
+        assertThat(graduationRequestsOf(setup)).isEqualTo(1);
+        assertThat(applicationEvents.stream(SubjectApprovalStandingChangedEvent.class))
+                .anyMatch(event -> event.approved() && event.subjectId().equals(setup.subject().getId()));
+    }
+
+    private long graduationRequestsOf(Setup setup) {
+        entityManager.flush();
+        return entityManager.createQuery("select count(e) from GraduationRequest e where e.programEnrollment.id = :id", Long.class)
+                .setParameter("id", setup.enrollment().getProgramEnrollment().getId())
+                .getSingleResult();
+    }
+
+    @Test
     void recalculationRevertsWithASystemAuditRowAndFlagsAPendingGraduationRequest() {
         Setup setup = approvedByFinalThenLosingPrerequisite("75000111");
         graduationRequest(setup, GraduationRequestStatus.REQUESTED);
 
         gradeItemRecorder.recalculateProgramEnrollmentCondition(setup.enrollment().getId());
 
-        assertThat(statusOf(setup)).isEqualTo(EnrollmentStatus.REGULAR);
+        assertThat(statusOf(setup)).isEqualTo(EnrollmentStatus.APPROVAL_PENDING);
         assertThat(outdatedEvents()).isEqualTo(1);
         assertThat(auditRepository.findAll()).filteredOn(audit -> audit.getKind() == GradeItemAuditKind.SYSTEM_REVERT)
                 .singleElement().satisfies(audit -> {

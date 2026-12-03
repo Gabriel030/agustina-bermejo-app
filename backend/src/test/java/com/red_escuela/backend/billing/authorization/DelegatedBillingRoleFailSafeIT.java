@@ -72,6 +72,7 @@ class DelegatedBillingRoleFailSafeIT extends AbstractIntegrationTest {
     private Person director;
     private Person administrative;
     private Person preceptor;
+    private Person subdirector;
 
     @BeforeEach
     void setUp() {
@@ -79,11 +80,12 @@ class DelegatedBillingRoleFailSafeIT extends AbstractIntegrationTest {
         director = persistPerson("failsafe.director", "DIRECTOR");
         administrative = persistPerson("failsafe.administrative", "ADMINISTRATIVO");
         preceptor = persistPerson("failsafe.preceptor", "PRECEPTOR");
+        subdirector = persistPerson("failsafe.subdirector", "SUBDIRECTOR");
     }
 
     @AfterEach
     void tearDown() {
-        String people = director.getId() + "," + administrative.getId() + "," + preceptor.getId();
+        String people = director.getId() + "," + administrative.getId() + "," + preceptor.getId() + "," + subdirector.getId();
         jdbc.execute("alter table discount_definition_status_change disable trigger trg_discount_definition_status_change_append_only");
         try {
             jdbc.update("delete from discount_definition_status_change where discount_definition_id in (select id from discount_definition where created_by_id in (" + people + "))");
@@ -94,7 +96,7 @@ class DelegatedBillingRoleFailSafeIT extends AbstractIntegrationTest {
         jdbc.update("delete from authorization_request_status_change where authorization_request_id in (select id from authorization_request where requested_by_id in (" + people + "))");
         jdbc.update("delete from authorization_request where requested_by_id in (" + people + ")");
         jdbc.update("delete from permission_module_mode where module = 'billing'");
-        jdbc.update("delete from role_permission where role = 'PRECEPTOR' and permission_id in (select id from permission where code in (?, ?, 'announcement.read', 'billing.run_billing'))", MANAGE_DEFINITION, DECIDE_REQUEST);
+        jdbc.update("delete from role_permission where role = 'PRECEPTOR' and permission_id in (select id from permission where code in (?, ?, 'announcement.read', 'billing.run_billing', 'billing.read_authorization_requests'))", MANAGE_DEFINITION, DECIDE_REQUEST);
         cache.invalidate();
     }
 
@@ -178,7 +180,12 @@ class DelegatedBillingRoleFailSafeIT extends AbstractIntegrationTest {
             postJson(DEFINITIONS, preceptor, annualUpfront(mode + " delegado")).andExpect(status().isForbidden());
         }
 
+        Long subdirectorRequestId = pendingRequestIdOf(postJson(DEFINITIONS, subdirector, annualUpfront(mode + " subdirector")));
+        assertThat(definitionsNamed(mode + " subdirector")).isZero();
+
         Map<String, Object> decision = Map.of("decisionReason", "de acuerdo");
+        postJson("/authorization-requests/" + subdirectorRequestId + "/approve", subdirector, decision).andExpect(status().isForbidden());
+        assertThat(statusOfRequest(subdirectorRequestId)).isEqualTo("PENDING");
         postJson("/authorization-requests/" + administrativeRequestId + "/approve", administrative, decision).andExpect(status().isForbidden());
         postJson("/authorization-requests/" + administrativeRequestId + "/approve", preceptor, decision).andExpect(status().isForbidden());
         assertThat(statusOfRequest(administrativeRequestId)).isEqualTo("PENDING");
@@ -196,6 +203,29 @@ class DelegatedBillingRoleFailSafeIT extends AbstractIntegrationTest {
     @Test
     void inEnforceADelegatedRoleActsLikeAnAdministrativeAndNeverAppliesDirectly() throws Exception {
         assertEveryRoleBehavesFailSafe("ENFORCE");
+    }
+
+    @Test
+    void inEnforceADelegatedReaderSeesOnlyItsOwnRequestsInTheInbox() throws Exception {
+        useMode("ENFORCE");
+        delegateToPreceptor("billing.read_authorization_requests");
+        delegateToPreceptor(MANAGE_DEFINITION);
+        Long delegatedRequestId = pendingRequestIdOf(postJson(DEFINITIONS, preceptor, annualUpfront("inbox delegado")));
+        pendingRequestIdOf(postJson(DEFINITIONS, administrative, annualUpfront("inbox administrativo")));
+
+        String inbox = mockMvc.perform(get("/authorization-requests").header("Authorization", "Bearer " + jwtService.generateAccessToken(preceptor)))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+
+        List<Long> visibleIds = objectMapper.readTree(inbox).get("items").valueStream().map(entry -> entry.get("id").asLong()).toList();
+        assertThat(visibleIds).containsExactly(delegatedRequestId);
+    }
+
+    @Test
+    void inLegacyADelegatedReaderIsDeniedTheInbox() throws Exception {
+        useMode("LEGACY");
+        delegateToPreceptor("billing.read_authorization_requests");
+
+        mockMvc.perform(get("/authorization-requests").header("Authorization", "Bearer " + jwtService.generateAccessToken(preceptor))).andExpect(status().isForbidden());
     }
 
     @ParameterizedTest

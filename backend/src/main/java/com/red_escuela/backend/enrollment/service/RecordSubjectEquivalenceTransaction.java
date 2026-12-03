@@ -10,7 +10,7 @@ import com.red_escuela.backend.enrollment.entity.SubjectEquivalenceStatus;
 import com.red_escuela.backend.enrollment.events.SubjectEquivalenceRecordedEvent;
 import com.red_escuela.backend.enrollment.exception.EquivalenceAlreadyActiveException;
 import com.red_escuela.backend.enrollment.exception.EquivalenceDocumentInvalidException;
-import com.red_escuela.backend.enrollment.exception.ProgramEnrollmentNotFoundException;
+import com.red_escuela.backend.enrollment.api.ProgramEnrollmentNotFoundException;
 import com.red_escuela.backend.enrollment.exception.SubjectNotInPlanException;
 import com.red_escuela.backend.enrollment.policy.SubjectEquivalencePolicy;
 import com.red_escuela.backend.enrollment.repository.ProgramEnrollmentRepository;
@@ -63,12 +63,13 @@ public class RecordSubjectEquivalenceTransaction {
 
     @Transactional
     public Long record(Long programEnrollmentId, RecordSubjectEquivalenceRequest request) {
-        ProgramEnrollment enrollment = programEnrollmentRepository.findById(programEnrollmentId)
+        ProgramEnrollment enrollment = programEnrollmentRepository.findByIdForUpdate(programEnrollmentId)
                 .orElseThrow(() -> new ProgramEnrollmentNotFoundException(programEnrollmentId));
         SubjectEquivalencePolicy.requireActiveEnrollment(programEnrollmentId, enrollment.getStatus());
         Long subjectId = request.subjectId();
         Long programId = enrollment.getProgram().getId();
-        ProgramCurriculumEntryView planEntry = programCurriculumFinder.findActiveCurriculumEntries(programId).stream()
+        ProgramCurriculumEntryView planEntry = programCurriculumFinder
+                .findActiveCurriculumEntriesOfPlan(enrollment.getPlan().getId()).stream()
                 .filter(entry -> entry.subjectId().equals(subjectId))
                 .findFirst()
                 .orElseThrow(() -> new SubjectNotInPlanException(subjectId, programId));

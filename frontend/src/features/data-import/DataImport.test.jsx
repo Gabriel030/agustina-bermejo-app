@@ -61,7 +61,7 @@ describe('DataImportListPage', () => {
   it('lists imports with a readable status and content summary', async () => {
     server.use(
       http.get(`${API}/data-imports`, () =>
-        HttpResponse.json([batch({ status: 'VALIDATION_FAILED', files: [PERSONS_FILE] })]),
+        HttpResponse.json({ items: [batch({ status: 'VALIDATION_FAILED', files: [PERSONS_FILE] })], page: 0, size: 20, totalElements: 1 }),
       ),
     );
     renderWithProviders(<DataImportListPage />, { route: '/director/importacion-inicial' });
@@ -71,8 +71,24 @@ describe('DataImportListPage', () => {
     expect(screen.getByRole('link', { name: /Nueva importación/ })).toHaveAttribute('href', '/director/importacion-inicial/nueva');
   });
 
+  it('requests the next page when the user moves forward', async () => {
+    const requestedPages = [];
+    server.use(
+      http.get(`${API}/data-imports`, ({ request }) => {
+        const page = Number(new URL(request.url).searchParams.get('page'));
+        requestedPages.push(page);
+        return HttpResponse.json({ items: [batch({ name: `Lote ${page}` })], page, size: 20, totalElements: 45 });
+      }),
+    );
+    renderWithProviders(<DataImportListPage />, { route: '/director/importacion-inicial' });
+    expect(await screen.findByText('Lote 0')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: /Siguiente/ }));
+    expect(await screen.findByText('Lote 1')).toBeInTheDocument();
+    expect(requestedPages).toEqual([0, 1]);
+  });
+
   it('shows an empty state when there are no imports', async () => {
-    server.use(http.get(`${API}/data-imports`, () => HttpResponse.json([])));
+    server.use(http.get(`${API}/data-imports`, () => HttpResponse.json({ items: [], page: 0, size: 20, totalElements: 0 })));
     renderWithProviders(<DataImportListPage />, { route: '/director/importacion-inicial' });
     expect(await screen.findByText('Todavía no hay importaciones')).toBeInTheDocument();
   });
@@ -191,6 +207,8 @@ describe('DataImportDetailPage', () => {
     );
     renderDetail();
     expect(await screen.findByTestId('import-progress-done')).toHaveTextContent('60');
+    expect(screen.getByText('Procesando…')).toBeInTheDocument();
+    expect(screen.getByTestId('import-progress-done').closest('[aria-busy="true"]')).not.toBeNull();
     expect(screen.getByRole('progressbar', { name: 'Personas' })).toHaveAttribute('aria-valuenow', '50');
   });
 });

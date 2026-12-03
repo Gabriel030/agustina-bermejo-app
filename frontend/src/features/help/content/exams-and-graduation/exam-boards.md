@@ -1,0 +1,51 @@
+---
+title: Crear y gestionar mesas de examen
+section: exams-and-graduation
+roles: [docente, preceptor, administrativo, subdirector, director]
+status: publicado
+screens: ["mesas-de-examen"]
+last_review: 2026-12-02
+---
+
+## Para qué sirve
+
+En **Mesa de examen** se ven los llamados a final, se gestiona el tribunal, se cargan las notas y se cierra el acta.
+
+## Quién puede
+
+- **Docente:** ve solo las mesas donde es tribunal. Carga las notas del final.
+- **Preceptor y Administrativo:** gestionan la mesa (reprogramar, cancelar, asignar tribunal, cerrar el acta).
+- **Subdirector y Director:** consultan la mesa.
+
+## Pasos
+
+1. Entrá a **Mesa de examen**. Las pestañas son **Agendadas**, **Cerradas** y **Canceladas**. Para abrir un llamado nuevo, tocá **Nuevo llamado** (lo ven Preceptor, Administrativo y Subdirector; el Docente no).
+2. Buscá la mesa por materia y elegila. Ves fecha, aula, ventana de inscripción (Abierta o Cerrada) y los **Alumnos anotados**.
+3. **Asignar tribunal**: elegí un docente y tocá **Agregar al tribunal**.
+4. **Reprogramar**: elegí la nueva fecha, aula y ventana de inscripción, revisá los cambios y tocá **Confirmar reprogramación**.
+5. **Cancelar mesa**: escribí el motivo y confirmá.
+6. Después del examen, el docente del tribunal carga las notas (de 1 a 10, admite coma; la letra A marca Ausente), toca **Revisar y guardar** y confirma. Se guardan todas juntas: si una falla, no se guarda ninguna.
+7. **Descargar acta** baja el acta de la mesa.
+8. Cuando está todo cargado, tocá **Cerrar acta** y confirmá.
+
+## Reglas
+
+- La carga de notas se habilita después de la fecha del examen. El acta también se cierra después de esa fecha.
+- Con alumnos con nota final cargada no se puede reprogramar ni cancelar la mesa.
+- No se puede elegir un feriado ni un día no hábil como fecha de examen.
+- Un acta cerrada es de solo lectura: no se asigna tribunal ni se modifican inscriptos. No se puede deshacer.
+- Una nota firme (acta cerrada) no se corrige; si hay un error, se habla con Dirección.
+- Quien no es tribunal de una mesa no la ve.
+
+## Qué pasa después
+
+- Al cerrar el acta, la mesa pasa a **Cerradas**. En ella, Administración puede emitir las constancias de examen de los presentes (ver «Emitir constancias»).
+- Al cancelar, los alumnos anotados ven la mesa como cancelada.
+
+## Errores comunes
+
+- «Todavía no se tomó el examen: el acta se cierra después de la fecha de la mesa».
+- «Hay alumnos con nota final cargada: no se puede reprogramar ni cancelar la mesa».
+- «La fecha elegida es feriado o no es un día hábil».
+
+Si un Docente entra a la pantalla de alta de un llamado, ve el aviso «No tenés acceso a esta pantalla»: crear llamados es tarea de Preceptoría y Administración.

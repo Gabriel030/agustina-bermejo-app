@@ -1,4 +1,4 @@
-import { Check, Minus } from 'lucide-react';
+import { Check, Lock, Minus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { DIRECTOR_ROLE, roleLabel } from '@/features/permissions/lib/permissionGrid';
@@ -6,10 +6,10 @@ import { DIRECTOR_ROLE, roleLabel } from '@/features/permissions/lib/permissionG
 export function PermissionCell({ permission, role, granted, changed, editable, onToggle }) {
   const label = `${permission.description} — ${roleLabel(role)}`;
   let control;
-  if (role === DIRECTOR_ROLE) {
+  if (role === DIRECTOR_ROLE && (permission.fixedToDirector || permission.directorIrrevocable)) {
     control = (
-      <span role="img" aria-label={`${label}: el Director siempre tiene este permiso`} title="El Director siempre tiene todos los permisos" className="grid min-h-11 min-w-11 place-items-center text-ink-soft">
-        <Check className="size-4" aria-hidden="true" />
+      <span role="img" aria-label={`${label}: no se le puede quitar al Director`} title="No se le puede quitar al Director: evita que quede sin acceso" className="grid min-h-11 min-w-11 place-items-center text-ink-soft">
+        <Lock className="size-4" aria-hidden="true" />
       </span>
     );
   } else if (permission.fixedToDirector) {

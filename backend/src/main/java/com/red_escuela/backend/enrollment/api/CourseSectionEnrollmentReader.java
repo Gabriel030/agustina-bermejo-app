@@ -17,10 +17,7 @@ import java.util.List;
 @Transactional(readOnly = true)
 public class CourseSectionEnrollmentReader {
 
-    private static final List<EnrollmentStatus> SCHEDULE_STATUSES = List.of(
-            EnrollmentStatus.ENROLLED,
-            EnrollmentStatus.IN_PROGRESS,
-            EnrollmentStatus.REGULAR);
+    private static final List<EnrollmentStatus> SCHEDULE_STATUSES = EnrollmentStatus.occupyingSeat();
 
     private final CourseSubjectSectionEnrollmentRepository courseEnrollmentRepository;
     private final SectionInstructorFinder sectionInstructorFinder;

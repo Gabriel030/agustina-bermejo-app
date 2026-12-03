@@ -3,6 +3,7 @@ import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { Routes, Route } from 'react-router-dom';
+import { errorBody } from '@/test/fixtures/errors';
 import { server } from '@/test/mocks/server';
 import { renderWithProviders } from '@/test/renderWithProviders';
 import { BroadcastListPage } from './BroadcastListPage';
@@ -23,12 +24,13 @@ const SENDING_BROADCAST = {
   recipientCounts: { SENT: 120, QUEUED: 370, FAILED: 10, EXCLUDED: 3 },
 };
 
-function renderList() {
+function renderList(role = 'director') {
   return renderWithProviders(
     <Routes>
-      <Route path="/director/comunicaciones" element={<BroadcastListPage />} />
+      <Route path={`/${role}/comunicaciones`} element={<BroadcastListPage />} />
+      <Route path={`/${role}/comunicaciones/nuevo`} element={<h1>Asistente de envío</h1>} />
     </Routes>,
-    { route: '/director/comunicaciones' },
+    { route: `/${role}/comunicaciones` },
   );
 }
 
@@ -80,6 +82,39 @@ describe('BroadcastListPage', () => {
     await userEvent.click(await screen.findByRole('button', { name: 'Cancelado' }));
     await waitFor(() => expect(requested).toContain('CANCELLED'));
     expect(await screen.findByText('Todavía no hay comunicaciones')).toBeInTheDocument();
+  });
+});
+
+describe('BroadcastListPage new broadcast button', () => {
+  it.each(['director', 'administrativo', 'subdirector'])('%s reaches the wizard from the header button', async (role) => {
+    renderList(role);
+    await screen.findByText('Aviso de inicio de clases');
+    await userEvent.click(screen.getByRole('link', { name: 'Nuevo envío' }));
+    expect(await screen.findByRole('heading', { name: 'Asistente de envío' })).toBeInTheDocument();
+  });
+
+  it('shows one button with data and the same action inside the empty state', async () => {
+    server.use(http.get(`${API}/broadcasts`, () => HttpResponse.json({ items: [], page: 0, size: 20, totalElements: 0 })));
+    renderList();
+    expect(await screen.findByText('Todavía no hay comunicaciones')).toBeInTheDocument();
+    const links = screen.getAllByRole('link', { name: 'Nuevo envío' });
+    expect(links).toHaveLength(2);
+    links.forEach((link) => expect(link).toHaveAttribute('href', '/director/comunicaciones/nuevo'));
+  });
+
+  it('keeps the button while loading and after an error', async () => {
+    server.use(http.get(`${API}/broadcasts`, () => HttpResponse.json(errorBody('INTERNAL_ERROR'), { status: 500 })));
+    renderList();
+    expect(screen.getByRole('link', { name: 'Nuevo envío' })).toBeInTheDocument();
+    expect(await screen.findByText(/No pudimos cargar las comunicaciones/)).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Nuevo envío' })).toBeInTheDocument();
+  });
+
+  it('shows the no access notice without the button when the server answers 403', async () => {
+    server.use(http.get(`${API}/broadcasts`, () => HttpResponse.json(errorBody('FORBIDDEN'), { status: 403 })));
+    renderList();
+    expect(await screen.findByText('No tenés acceso a Comunicaciones')).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Nuevo envío' })).not.toBeInTheDocument();
   });
 });
 

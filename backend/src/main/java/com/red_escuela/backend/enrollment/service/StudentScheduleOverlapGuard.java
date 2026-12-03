@@ -27,7 +27,7 @@ import java.util.stream.Collectors;
 @Transactional(readOnly = true)
 public class StudentScheduleOverlapGuard {
 
-    private static final List<EnrollmentStatus> ATTENDING_STATUSES = List.of(EnrollmentStatus.ENROLLED, EnrollmentStatus.IN_PROGRESS);
+    private static final List<EnrollmentStatus> ATTENDING_STATUSES = EnrollmentStatus.attending();
     private static final Locale SPANISH = Locale.forLanguageTag("es-AR");
     private static final DateTimeFormatter TIME = DateTimeFormatter.ofPattern("HH:mm");
 

@@ -249,7 +249,7 @@ class WhatsAppApiBroadcastIT extends AbstractIntegrationTest {
         Person person = persistPerson();
         Long deliveryId = queueOne(person);
         when(provider.sendTemplate(anyString(), anyString(), anyString(), anyList()))
-                .thenThrow(new CircuitOpenException("whatsapp-meta", Duration.ofSeconds(30)));
+                .thenThrow(new CircuitOpenException("whatsapp-provider", Duration.ofSeconds(30)));
 
         jobWith(300).dispatchPendingBroadcastWhatsApp();
 

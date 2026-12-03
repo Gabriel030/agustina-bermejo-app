@@ -9,7 +9,7 @@ export function CalendarEventButton({ event, onSelectEvent, showTime = true }) {
       aria-label={eventAriaLabel(event)}
       onClick={() => onSelectEvent(event)}
       className={cn(
-        'flex w-full min-w-0 flex-col items-start justify-start gap-0 rounded-control border-l-[3px] bg-neutral-bg/60 px-1.5 py-0.5 text-left text-size-12 text-ink hover:bg-neutral-bg focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand',
+        'flex w-full min-w-0 flex-col items-start justify-start gap-0 rounded-control border-l-[3px] bg-neutral-bg/60 px-1.5 py-0.5 text-left text-size-12 text-ink hover:bg-neutral-bg focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-(--focus-ring)',
         meta.bar,
       )}
     >

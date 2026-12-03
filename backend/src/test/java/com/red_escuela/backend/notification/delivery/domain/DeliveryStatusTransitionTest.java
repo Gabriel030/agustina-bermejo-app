@@ -33,6 +33,8 @@ class DeliveryStatusTransitionTest {
     private static final DeliveryContent EMAIL = DeliveryContent.forEmail("Asunto", "Texto", "<p>Texto</p>");
 
     private static final Map<DeliveryStatus, Map<DeliveryEvent, DeliveryStatus>> ALLOWED = Map.of(
+            SENT, Map.of(CONFIRM_DELIVERY, DELIVERED, CONFIRM_READ, READ, REPORT_DELIVERY_FAILURE, FAILED),
+            DELIVERED, Map.of(CONFIRM_READ, READ),
             QUEUED, Map.of(SEND_VIA_PROVIDER, SENT, SEND_VIA_SIMULATOR, SENT_SIMULATED, SUPPRESS, SUPPRESSED, DEFER, DEFERRED, DISCARD, DISCARDED, GIVE_UP, FAILED),
             DEFERRED, Map.of(SEND_VIA_PROVIDER, SENT, SEND_VIA_SIMULATOR, SENT_SIMULATED, SUPPRESS, SUPPRESSED, DEFER, DEFERRED, DISCARD, DISCARDED, GIVE_UP, FAILED));
     private static final Map<DeliveryEvent, DeliveryStatus> INITIAL = Map.of(QUEUE_FOR_DISPATCH, QUEUED, DELIVER_IN_APP, SENT, SUPPRESS, SUPPRESSED);
@@ -62,6 +64,14 @@ class DeliveryStatusTransitionTest {
             }
             case SENT -> delivery = NotificationDelivery.deliveredInApp(ENVELOPE, DeliveryContent.forInApp("Mensaje"), NOW);
             case SENT_SIMULATED -> delivery.markSent("mock-1", true, NOW);
+            case DELIVERED -> {
+                delivery.markSent("wamid-1", false, NOW);
+                delivery.confirmDelivery();
+            }
+            case READ -> {
+                delivery.markSent("wamid-1", false, NOW);
+                delivery.confirmRead();
+            }
             case SUPPRESSED -> delivery = NotificationDelivery.suppressedEmail(ENVELOPE, EMAIL, "OPTED_OUT", NOW);
             case DEFERRED -> delivery.defer("DAILY_CAP", NOW);
             case DISCARDED -> delivery.discard("NO_LONGER_TIMELY");
@@ -96,8 +106,8 @@ class DeliveryStatusTransitionTest {
     }
 
     @Test
-    void theTableListsOnlyTheFifteenAllowedTransitions() {
-        assertThat(DeliveryStatusStateMachine.TRANSITIONS.listAllowedTransitions()).hasSize(15);
+    void theTableListsOnlyTheNineteenAllowedTransitions() {
+        assertThat(DeliveryStatusStateMachine.TRANSITIONS.listAllowedTransitions()).hasSize(19);
     }
 
     @Test

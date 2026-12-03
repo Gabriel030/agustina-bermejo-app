@@ -1,5 +1,6 @@
 package com.red_escuela.backend.demo;
 
+import com.red_escuela.backend.identity.api.CohortResponsibleAssigner;
 import com.red_escuela.backend.demo.infrastructure.DemoHttpClient;
 import com.red_escuela.backend.config.AbstractIntegrationTest;
 import com.red_escuela.backend.config.DemoEducationalSeedRunner;
@@ -41,7 +42,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 @NightlyTest(reason = "Seeds the demo dataset through the real HTTP API; guards demo data only, not product behavior")
 @SlowTest(reason = "Seeds the demo academic base through the real HTTP API of a started application")
 class DemoSeedIT extends AbstractIntegrationTest {
-    private static final List<String> DEMO_USERS = List.of("alumno.demo", "docente.demo", "preceptor.demo", "administrativo.demo", "director.demo");
+    private static final List<String> DEMO_USERS = List.of("alumno.demo", "docente.demo", "preceptor.demo", "preceptor2.demo", "administrativo.demo", "director.demo");
 
     @LocalServerPort
     private int port;
@@ -51,6 +52,8 @@ class DemoSeedIT extends AbstractIntegrationTest {
     private ApplicationContext context;
     @Autowired
     private JdbcTemplate jdbcTemplate;
+    @Autowired
+    private CohortResponsibleAssigner preceptorAssigner;
     @Autowired
     private PersonRepository personRepository;
     @Autowired
@@ -82,7 +85,7 @@ class DemoSeedIT extends AbstractIntegrationTest {
         LocalSeedRunner localSeedRunner = new LocalSeedRunner(personRepository, roleRepository, personFactory, passwordEncoder);
         new DemoLearnerAccountsSeeder(localSeedRunner, personRepository, roleRepository, personFactory, passwordEncoder,
                 institutionRepository, studentRepository, instructorProfileCreationPort).run(new DefaultApplicationArguments());
-        new DemoEducationalSeedRunner(environment, jdbcTemplate).seedThroughPort(port);
+        new DemoEducationalSeedRunner(environment, jdbcTemplate, preceptorAssigner).seedThroughPort(port);
         long startedAt = System.currentTimeMillis();
         demoSeedRunner.seedThroughPort(port);
         seedMillis = System.currentTimeMillis() - startedAt;
@@ -119,7 +122,7 @@ class DemoSeedIT extends AbstractIntegrationTest {
     }
 
     @Test
-    void seedCreatesAllFiveDemoUsersWithKnownPassword() {
+    void seedCreatesAllSixDemoUsersWithKnownPassword() {
         for (String username : DEMO_USERS) {
             assertThat(api.get(username, "/me").path("roles")).isNotEmpty();
         }
@@ -180,14 +183,14 @@ class DemoSeedIT extends AbstractIntegrationTest {
     }
 
     @Test
-    void seededGradesAndAttendanceFollowTheAcademicProfileOfTheFirstStudent() {
+    void seededGradesAndAttendanceFollowTheAcademicProfileOfEachEnrollment() {
         String username = DemoPeopleSeedStep.studentUsername(0);
         long programEnrollmentId = api.get(username, "/me/program-enrollments").get(0).get("id").asLong();
         JsonNode sectionEnrollments = api.get(DemoPersona.ADMIN, "/program-enrollments/" + programEnrollmentId + "/section-enrollments");
         assertThat(sectionEnrollments).hasSize(DemoEnrollmentSeedStep.SECTIONS_PER_STUDENT);
         for (int sectionPosition = 0; sectionPosition < sectionEnrollments.size(); sectionPosition++) {
             long enrollmentId = sectionEnrollments.get(sectionPosition).get("id").asLong();
-            DemoAcademicProfile profile = DemoAcademicProfile.of(0, sectionPosition);
+            DemoAcademicProfile profile = DemoAcademicProfile.of(enrollmentId);
             assertThat(api.get(DemoPersona.ADMIN, "/section-enrollments/" + enrollmentId + "/grade-items"))
                     .hasSize(profile.examScores().size());
             JsonNode attendance = api.get(username, "/me/section-enrollments/" + enrollmentId + "/attendance");
@@ -200,6 +203,59 @@ class DemoSeedIT extends AbstractIntegrationTest {
     @Test
     void educationalSeedLeavesAJustificationPendingWithRealDates() {
         assertThat(api.get(DemoPersona.ADMIN, "/attendance/justifications")).isNotEmpty();
+    }
+
+    @Test
+    void preceptorDemoSeesOnlyTheChangeRequestsOfTheCommissionsAssignedToThem() {
+        Long assignedAttendanceId = attendanceIdOfSection(true);
+        Long foreignAttendanceId = attendanceIdOfSection(false);
+        long ownRequestId = api.post(DemoPersona.TEACHER, "/attendance/" + assignedAttendanceId + "/change-requests",
+                java.util.Map.of("requestedStatus", "PRESENT", "reason", "El alumno estaba presente")).get("id").asLong();
+        long foreignRequestId = api.post(DemoPersona.TEACHER, "/attendance/" + foreignAttendanceId + "/change-requests",
+                java.util.Map.of("requestedStatus", "PRESENT", "reason", "El alumno estaba presente")).get("id").asLong();
+
+        assertThat(requestIds(api.get(DemoPersona.DIRECTOR, "/attendance/change-requests?status=PENDING")))
+                .contains(ownRequestId, foreignRequestId);
+        assertThat(requestIds(api.get("preceptor.demo", "/attendance/change-requests?status=PENDING")))
+                .contains(ownRequestId, foreignRequestId);
+
+        List<java.util.Map<String, Object>> cohortAssignments = jdbcTemplate.queryForList(
+                "select pa.id, pa.person_id, pa.program_cohort_id, pa.created_by from preceptor_assignment pa join person p on p.id = pa.person_id "
+                        + "where p.username = 'preceptor.demo' and pa.program_cohort_id is not null");
+        jdbcTemplate.update("delete from preceptor_assignment where id in (select pa.id from preceptor_assignment pa join person p on p.id = pa.person_id "
+                + "where p.username = 'preceptor.demo' and pa.program_cohort_id is not null)");
+        try {
+            assertThat(requestIds(api.get("preceptor.demo", "/attendance/change-requests?status=PENDING")))
+                    .contains(ownRequestId).doesNotContain(foreignRequestId);
+        } finally {
+            cohortAssignments.forEach(row -> jdbcTemplate.update(
+                    "insert into preceptor_assignment (id, person_id, program_cohort_id, created_by) values (?, ?, ?, ?)",
+                    row.get("id"), row.get("person_id"), row.get("program_cohort_id"), row.get("created_by")));
+        }
+    }
+
+    @Test
+    void secondPreceptorDemoIsAssignedOnlyToCourseSectionsAndNotToProgramSections() {
+        Integer courseAssignments = jdbcTemplate.queryForObject("select count(*) from preceptor_assignment pa join person p on p.id = pa.person_id "
+                + "where p.username = 'preceptor2.demo' and pa.course_section_id is not null", Integer.class);
+        Integer programAssignments = jdbcTemplate.queryForObject("select count(*) from preceptor_assignment pa join person p on p.id = pa.person_id "
+                + "where p.username = 'preceptor2.demo' and (pa.subject_section_id is not null or pa.program_cohort_id is not null)", Integer.class);
+
+        assertThat(courseAssignments).isPositive();
+        assertThat(programAssignments).isZero();
+    }
+
+    private Long attendanceIdOfSection(boolean assignedToPreceptorDemo) {
+        String condition = assignedToPreceptorDemo ? "in" : "not in";
+        return jdbcTemplate.queryForObject("select a.id from attendance a join subject_section_enrollment e on e.id = a.program_section_enrollment_id "
+                + "where a.status = 'ABSENT' and e.program_section_id " + condition + " (select pa.subject_section_id from preceptor_assignment pa join person p on p.id = pa.person_id "
+                + "where p.username = 'preceptor.demo' and pa.subject_section_id is not null) order by a.id limit 1", Long.class);
+    }
+
+    private static java.util.Set<Long> requestIds(JsonNode requests) {
+        java.util.Set<Long> ids = new java.util.HashSet<>();
+        requests.forEach(request -> ids.add(request.get("id").asLong()));
+        return ids;
     }
 
     @Test

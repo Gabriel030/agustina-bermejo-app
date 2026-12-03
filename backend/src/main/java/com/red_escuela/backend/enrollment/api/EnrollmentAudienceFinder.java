@@ -15,7 +15,7 @@ import java.util.Set;
 @Transactional(readOnly = true)
 public class EnrollmentAudienceFinder {
 
-    private static final List<EnrollmentStatus> IN_COURSE = List.of(EnrollmentStatus.ENROLLED, EnrollmentStatus.IN_PROGRESS);
+    private static final List<EnrollmentStatus> IN_COURSE = EnrollmentStatus.attending();
 
     private final ProgramEnrollmentRepository programEnrollmentRepository;
     private final SubjectSectionEnrollmentRepository sectionEnrollmentRepository;

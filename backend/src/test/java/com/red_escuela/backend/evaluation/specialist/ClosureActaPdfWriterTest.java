@@ -7,6 +7,7 @@ import org.apache.pdfbox.text.PDFTextStripper;
 import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
+import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -33,6 +34,25 @@ class ClosureActaPdfWriterTest {
 
         assertThat(text).contains("ACTA-2026-0042", "versión 1", "Libro 3", "Folio 12", "Total de promociones: 1", "Firma del docente")
                 .doesNotContain("Pagos", "Legajo", "Documentos");
+    }
+
+    @Test
+    void aConditionalPromotionShowsPromotedAndTheMissingSubjects() throws IOException {
+        var sheet = ClosureSheetFixtures.sheetWithApprovalPending(List.of("Didáctica General", "Psicología Educacional"));
+
+        String text = textOf(writer.write(sheet));
+
+        assertThat(text).contains("Promocionada, falta: Didáctica General, Psicología Educacional",
+                "Total que van a final: 0", "Promocionadas, falta correlativa: 1");
+    }
+
+    @Test
+    void aReprintedActaWhoseMissingSubjectWasApprovedLaterStillSaysPromotedAndNeverGoesToFinal() throws IOException {
+        var sheet = ClosureSheetFixtures.sheetWithApprovalPending(List.of());
+
+        String text = textOf(writer.write(sheet));
+
+        assertThat(text).contains("Promocionada").doesNotContain("Promocionada, falta", "Va a final");
     }
 
     @Test

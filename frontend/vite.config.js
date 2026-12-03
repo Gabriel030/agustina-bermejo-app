@@ -8,7 +8,7 @@ import { VitePWA } from 'vite-plugin-pwa'
 import { manifest } from './pwa.manifest.js'
 import { selectCriticalEntries } from './pwa.precache.js'
 import { readFileSync } from 'node:fs'
-import { extractInlineScripts, resolveApiOrigin } from './csp.js'
+import { extractInlineScripts, replaceCspMetaWithNonceTemplate, resolveApiOrigin } from './csp.js'
 
 const cspInHeader = (env) => env.VITE_CSP_IN_HEADER === 'true'
 
@@ -16,6 +16,9 @@ const cspInHeader = (env) => env.VITE_CSP_IN_HEADER === 'true'
 export default defineConfig(({ mode }) => ({
   define: {
     'import.meta.env.VITE_APP_VERSION': JSON.stringify(process.env.GITHUB_SHA || Date.now().toString()),
+    'import.meta.env.VITE_BUILD_VERSION': JSON.stringify(process.env.GITHUB_SHA ?? ''),
+    'import.meta.env.VITE_BUILD_SHA': JSON.stringify(process.env.VITE_BUILD_SHA ?? ''),
+    'import.meta.env.VITE_BUILD_TIME': JSON.stringify(process.env.VITE_BUILD_TIME ?? ''),
     'import.meta.env.VITE_SENTRY_DSN': JSON.stringify(loadEnv(mode, '.', 'VITE_').VITE_SENTRY_DSN ?? ''),
   },
   plugins: [
@@ -25,7 +28,7 @@ export default defineConfig(({ mode }) => ({
         const env = loadEnv(mode, '.', 'VITE_')
         const withOrigin = html.replace('__API_ORIGIN__', resolveApiOrigin(env.VITE_API_BASE_URL))
         if (!cspInHeader(env)) return withOrigin
-        return withOrigin.replace(/\s*<meta http-equiv="Content-Security-Policy"[^>]*>/, '')
+        return replaceCspMetaWithNonceTemplate(withOrigin)
       },
     },
     {

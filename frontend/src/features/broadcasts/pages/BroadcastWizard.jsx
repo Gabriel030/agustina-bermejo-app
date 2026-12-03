@@ -109,6 +109,11 @@ export function BroadcastWizard() {
     goTo(2);
   }
 
+  function backToList() {
+    navigate('../comunicaciones');
+    toast.success('Envío confirmado');
+  }
+
   if (created) {
     return (
       <PageContainer>
@@ -116,8 +121,8 @@ export function BroadcastWizard() {
           <CheckCircle2 size={40} className="text-success" />
           <h1 className="font-heading text-2xl font-bold text-ink">Envío confirmado</h1>
           <p className="text-size-13 text-ink-soft">Los correos empiezan a salir hoy. Podés cancelar los pendientes desde el detalle del envío.</p>
-          <Button variant="outline" onClick={() => navigate('/')}>
-            Volver al inicio
+          <Button variant="primary" className="min-h-11 md:min-h-8" onClick={backToList}>
+            Ver comunicaciones
           </Button>
         </GlassCard>
       </PageContainer>

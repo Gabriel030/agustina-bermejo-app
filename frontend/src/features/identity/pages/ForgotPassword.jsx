@@ -1,8 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { m } from 'motion/react';
 import { GlassCard } from '@/components/GlassCard';
-import { InstitutionBrand } from '@/components/InstitutionBrand';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { PasswordInput } from '@/components/ui/password-input';
@@ -93,8 +91,9 @@ export function ForgotPassword() {
   return (
     <div className="flex min-h-screen items-center justify-center px-4 py-8">
       <GlassCard className="w-full max-w-[436px] p-6 pb-7 sm:p-10 sm:pb-9">
-        <div className="mb-7">
-          <InstitutionBrand titulo={titulo} subtitulo={subtitulo} />
+        <div className="mb-7 text-center">
+          <h1 className="font-heading text-lg font-bold tracking-tight text-ink">{titulo}</h1>
+          {subtitulo && <p className="mt-0.5 text-sm text-ink-faint">{subtitulo}</p>}
         </div>
 
         {resetToken ? (
@@ -116,16 +115,14 @@ export function ForgotPassword() {
 
             {error && <div className="rounded-lg bg-danger-bg px-3 py-2 text-xs font-medium text-danger">{error}</div>}
 
-            <m.div whileHover={{ y: -2, scale: 1.01 }} whileTap={{ scale: 0.98 }}>
-              <Button
-                type="submit"
-                disabled={enviando}
-                variant="primary"
-                className="w-full rounded-2xl py-6 text-size-14-5 font-bold"
-              >
-                {enviando ? 'Enviando…' : 'Enviar código de recuperación'}
-              </Button>
-            </m.div>
+            <Button
+              type="submit"
+              disabled={enviando}
+              variant="primary"
+              className="w-full rounded-2xl py-6 text-size-14-5 font-bold"
+            >
+              {enviando ? 'Enviando…' : 'Enviar código de recuperación'}
+            </Button>
 
             <div className="mt-2 text-center text-xs text-ink-faint">
               <Link to="/login" className="font-semibold text-brand">
@@ -155,16 +152,14 @@ export function ForgotPassword() {
 
             {error && <div className="rounded-lg bg-danger-bg px-3 py-2 text-xs font-medium text-danger">{error}</div>}
 
-            <m.div whileHover={{ y: -2, scale: 1.01 }} whileTap={{ scale: 0.98 }}>
-              <Button
-                type="submit"
-                disabled={enviando}
-                variant="primary"
-                className="w-full rounded-2xl py-6 text-size-14-5 font-bold"
-              >
-                {enviando ? 'Verificando…' : 'Continuar'}
-              </Button>
-            </m.div>
+            <Button
+              type="submit"
+              disabled={enviando}
+              variant="primary"
+              className="w-full rounded-2xl py-6 text-size-14-5 font-bold"
+            >
+              {enviando ? 'Verificando…' : 'Continuar'}
+            </Button>
 
             <Button
               variant="text"
@@ -262,15 +257,13 @@ function NuevaPasswordForm({ resetToken }) {
 
       {error && <div className="rounded-lg bg-danger-bg px-3 py-2 text-xs font-medium text-danger">{error}</div>}
 
-      <m.div whileHover={{ y: -2, scale: 1.01 }} whileTap={{ scale: 0.98 }}>
-        <Button
-          type="submit"
-          disabled={enviando}
-          className="w-full rounded-2xl bg-brand py-6 text-size-14-5 font-bold text-on-accent"
-        >
-          {enviando ? 'Guardando…' : 'Cambiar contraseña'}
-        </Button>
-      </m.div>
+      <Button
+        type="submit"
+        disabled={enviando}
+        className="w-full rounded-2xl bg-brand py-6 text-size-14-5 font-bold text-on-accent"
+      >
+        {enviando ? 'Guardando…' : 'Cambiar contraseña'}
+      </Button>
     </form>
   );
 }

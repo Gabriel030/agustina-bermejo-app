@@ -79,7 +79,7 @@ class ListStaffServiceIntegrationTest extends AbstractIntegrationTest {
 
     private List<String> lastnames(ListStaffCommand command) {
         return listStaffUseCase.list(command).stream()
-                .map(Person::getLastname)
+                .map(result -> result.person().getLastname())
                 .filter(lastname -> lastname.startsWith(MARK))
                 .toList();
     }

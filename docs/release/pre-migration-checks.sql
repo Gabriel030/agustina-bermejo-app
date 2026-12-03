@@ -213,11 +213,12 @@ begin
       ('configuration_version_status_change', 'event', array['APPROVE_FOR_FUTURE', 'APPROVE_FOR_TODAY', 'CANCEL', 'EXPIRE', 'PROPOSE', 'PUBLISH_FOR_FUTURE', 'PUBLISH_FOR_TODAY', 'REACH_START', 'REJECT', 'SUPERSEDE', 'WITHDRAW']),
       ('configuration_version_status_change', 'from_status', array['CANCELLED', 'EFFECTIVE', 'EXPIRED', 'PROPOSED', 'REJECTED', 'SCHEDULED', 'SUPERSEDED', 'WITHDRAWN']),
       ('configuration_version_status_change', 'to_status', array['CANCELLED', 'EFFECTIVE', 'EXPIRED', 'PROPOSED', 'REJECTED', 'SCHEDULED', 'SUPERSEDED', 'WITHDRAWN']),
+      ('course', 'catalog_area', array['BUSINESS_ADMINISTRATION', 'DESIGN', 'HEALTH', 'LANGUAGES_AND_COMMUNICATION', 'SOCIAL_SCIENCES', 'TECHNOLOGY']),
       ('course', 'status', array['ACTIVE', 'DELETED', 'INACTIVE']),
       ('course', 'teaching_mode', array['HYBRID', 'IN_PERSON', 'ONLINE']),
-      ('course_enrollment', 'status', array['APPROVED', 'ENROLLED', 'FAILED', 'IN_PROGRESS', 'REGULAR', 'WAITLISTED', 'WAITLIST_EXPIRED', 'WITHDRAWN']),
+      ('course_enrollment', 'status', array['APPROVAL_PENDING', 'APPROVED', 'ENROLLED', 'FAILED', 'IN_PROGRESS', 'REGULAR', 'WAITLISTED', 'WAITLIST_EXPIRED', 'WITHDRAWN']),
       ('course_section', 'status', array['ACTIVE', 'DELETED', 'INACTIVE']),
-      ('course_section_enrollment', 'status', array['APPROVED', 'ENROLLED', 'FAILED', 'IN_PROGRESS', 'REGULAR', 'WAITLISTED', 'WAITLIST_EXPIRED', 'WITHDRAWN']),
+      ('course_section_enrollment', 'status', array['APPROVAL_PENDING', 'APPROVED', 'ENROLLED', 'FAILED', 'IN_PROGRESS', 'REGULAR', 'WAITLISTED', 'WAITLIST_EXPIRED', 'WITHDRAWN']),
       ('course_section_instructor', 'role', array['ASSISTANT', 'GUEST', 'LAB', 'LEAD', 'PRACTICAL']),
       ('course_subject', 'curricular_term', array['ANNUAL', 'FIRST', 'SECOND']),
       ('course_subject', 'status', array['ACTIVE', 'DELETED', 'INACTIVE']),
@@ -233,6 +234,7 @@ begin
       ('current_account_entry', 'amount_currency', array['ARS', 'USD']),
       ('current_account_entry', 'currency', array['ARS', 'USD']),
       ('current_account_entry', 'running_balance_amount_currency', array['ARS', 'USD']),
+      ('curriculum_plan', 'status', array['ACTIVE', 'DRAFT', 'EXPIRED']),
       ('director_approval_request', 'status', array['APPROVED', 'REJECTED', 'REQUESTED']),
       ('director_approval_request', 'type', array['LATE_EXAM', 'PREREQUISITE_WAIVER']),
       ('discount_definition_status_change', 'event', array['DEFINITION_CLOSED', 'DEFINITION_CREATED']),
@@ -256,6 +258,7 @@ begin
       ('graduation_request', 'certificate_review_status', array['DISABLED', 'ENABLED', 'NOT_REQUIRED', 'PENDING_REVIEW']),
       ('graduation_request', 'status', array['ADMIN_VERIFIED', 'APPROVED', 'REJECTED', 'REQUESTED']),
       ('holiday', 'type', array['BRIDGE', 'MUNICIPAL', 'NATIONAL', 'NON_WORKING_DAY', 'OTHER', 'PROVINCIAL']),
+      ('holiday', 'scope', array['BILLING', 'BOTH', 'CLASSES']),
       ('identity_contact_change_log', 'change_type', array['DOCUMENT_CHANGED', 'EMAIL_CHANGE_CONFIRMED', 'EMAIL_CHANGE_REQUESTED']),
       ('import_batch', 'status', array['COMMITTED', 'COMMITTING', 'DRAFT', 'FAILED', 'FILES_UPLOADED', 'PARTIAL', 'ROLLED_BACK', 'ROLLING_BACK', 'SEALED', 'VALIDATED', 'VALIDATING', 'VALIDATION_FAILED']),
       ('import_batch_event', 'type', array['COMMITTED', 'CREATED', 'FILE_UPLOADED', 'RETRIED', 'ROLLBACK_BLOCKED', 'ROLLED_BACK', 'SEALED', 'VALIDATED']),
@@ -285,7 +288,8 @@ begin
       ('legal_acceptance', 'document_type', array['PRIVACY', 'TERMS']),
       ('legal_document_publication', 'document_type', array['PRIVACY', 'TERMS']),
       ('monthly_invoice_simulation_line', 'total_currency', array['ARS', 'USD']),
-      ('notification', 'type', array['ANNOUNCEMENT_PUBLISHED', 'ANNOUNCEMENT_UPDATED', 'ATTENDANCE_CHANGE_REQUEST_APPROVED', 'ATTENDANCE_CHANGE_REQUEST_REJECTED', 'ATTENDANCE_JUSTIFICATION_APPROVED', 'ATTENDANCE_JUSTIFICATION_REJECTED', 'AUTHORIZATION_REQUESTED', 'AUTHORIZATION_REQUEST_EXPIRED', 'CERTIFICATE_EXCEPTION_DECIDED', 'CERTIFICATE_EXCEPTION_DIRECT_CREATED', 'CERTIFICATE_EXCEPTION_REQUESTED', 'CLOSURE_APPROVED', 'CLOSURE_APPROVED_SUMMARY', 'CLOSURE_CONFIRMATION_REMINDER', 'CLOSURE_EXCEPTION_GRANTED', 'CLOSURE_EXCEPTION_GRANTED_TEACHER', 'CLOSURE_REOPENED', 'COLLECTION_REMINDER', 'CONFIGURATION_CHANGE_APPROVED', 'CONFIGURATION_CHANGE_REJECTED', 'CONFIGURATION_VERSION_CANCELLED', 'COURSE_WAITLIST_EXPIRED', 'CREDIT_NOTE_ISSUED', 'DIRECTOR_APPROVAL_REQUEST_APPROVED', 'DIRECTOR_APPROVAL_REQUEST_REJECTED', 'DISCOUNT_QUOTA_EXHAUSTED', 'DRAFT_INVOICES_AWAITING_REVIEW', 'ENROLLMENT_FEE_EXEMPTION_GRANTED', 'ENROLLMENT_FEE_EXEMPTION_REVOKED', 'EXAM_BOARD_CANCELED', 'EXAM_BOARD_RESCHEDULED', 'EXAM_CERTIFICATE_ISSUED', 'GATEWAY_PAYMENT_WITH_GATEWAY_OFF', 'GRADES_PUBLISHED', 'GRADE_CORRECTED', 'GRADUATION_CERTIFICATE_ISSUED', 'GRADUATION_CERTIFICATE_REISSUED', 'GRADUATION_CERTIFICATE_REVOKED', 'GRADUATION_REQUEST_APPROVED', 'GRADUATION_REQUEST_CREATED', 'GRADUATION_REQUEST_DEBT_BLOCKED', 'GRADUATION_REQUEST_OUTDATED', 'GRADUATION_REQUEST_PENDING_REVIEW', 'GRADUATION_REQUEST_REJECTED', 'GRADUATION_REQUEST_VERIFIED', 'HOLIDAYS_MISSING_FOR_NEXT_YEAR', 'INCONSISTENT_ACCOUNT_DETECTED', 'LATE_FEE_CORRECTION_AFTER_FISCAL_WINDOW', 'LATE_FEE_ISSUED', 'LATE_FEE_ISSUED_AFTER_FISCAL_WINDOW', 'LATE_PAYMENT_SETTINGS_CREATED', 'MONTHLY_INVOICE_ITEM_RETRIES_EXHAUSTED', 'MONTHLY_INVOICE_RUN_MISSED', 'NIGHTLY_RUN_COMPLETED_WITH_ERRORS', 'NIGHTLY_RUN_FAILED', 'NIGHTLY_RUN_MISSED', 'OFFER_CYCLE_APPROVED', 'OFFER_CYCLE_REJECTED', 'OFFER_CYCLE_SUBMITTED', 'OVERDUE_CONTACT_LIST_UPDATED', 'PAYMENT_CHARGED_BACK', 'PAYMENT_LEFT_AS_ACCOUNT_CREDIT', 'PAYMENT_RECEIPT_APPLIED_TO_OLDER_DEBT', 'PAYMENT_RECEIPT_APPROVED', 'PAYMENT_RECEIPT_REJECTED', 'PAYMENT_RECEIPT_REVIEW_OVERDUE', 'PRICE_CHANGE_APPROVED', 'PRICE_CHANGE_REJECTED', 'PROGRAM_APPLICATION_APPROVED', 'PROGRAM_APPLICATION_RECEIVED', 'PROGRAM_ENROLLMENT_STALLED', 'REGULAR_CERTIFICATE_READY', 'REGULAR_CERTIFICATE_REJECTED', 'SECTION_CHANGED', 'SECTION_CHANGED_TEACHER', 'SECTION_EVAL_CONFIG_APPROVED', 'SECTION_EVAL_CONFIG_PROPOSED', 'SECTION_EVAL_CONFIG_REJECTED', 'SECTION_EVAL_CONFIG_REMINDER', 'SECTION_MODIFICATION_APPROVED', 'SECTION_MODIFICATION_REJECTED', 'SECTION_MODIFICATION_REQUESTED', 'STUDENT_REACTIVATED', 'SUBJECT_APPROVAL_REVERTED', 'SUBJECT_EQUIVALENCE_RECORDED', 'SUBJECT_EQUIVALENCE_VOIDED', 'SUBJECT_WITHDRAWN', 'SUBJECT_WITHDRAWN_TEACHER', 'SUSPENSION_LIFTED', 'WAITLIST_ENTRY_EXPIRED', 'WAITLIST_EXPIRING_SOON', 'WAITLIST_PAUSED_BY_SCHEDULE_OVERLAP', 'WAITLIST_PROMOTED', 'WAITLIST_REMOVED_BY_STAFF']),
+      ('notification', 'type', array['ANNOUNCEMENT_PUBLISHED', 'ANNOUNCEMENT_UPDATED', 'ATTENDANCE_CHANGE_REQUEST_APPROVED', 'ATTENDANCE_CHANGE_REQUEST_REJECTED', 'ATTENDANCE_JUSTIFICATION_APPROVED', 'ATTENDANCE_JUSTIFICATION_REJECTED', 'AUTHORIZATION_REQUESTED', 'AUTHORIZATION_REQUEST_EXPIRED', 'CERTIFICATE_EXCEPTION_DECIDED', 'CERTIFICATE_EXCEPTION_DIRECT_CREATED', 'CERTIFICATE_EXCEPTION_REQUESTED', 'CERTIFICATE_INVALIDATED', 'CLOSURE_APPROVED', 'CLOSURE_APPROVED_SUMMARY', 'CLOSURE_CONFIRMATION_REMINDER', 'CLOSURE_EXCEPTION_GRANTED', 'CLOSURE_EXCEPTION_GRANTED_TEACHER', 'CLOSURE_REOPENED', 'COLLECTION_REMINDER', 'CONFIGURATION_CHANGE_APPROVED', 'CONFIGURATION_CHANGE_REJECTED', 'CONFIGURATION_VERSION_CANCELLED', 'COURSE_WAITLIST_EXPIRED', 'CREDIT_NOTE_ISSUED', 'DIRECTOR_APPROVAL_REQUEST_APPROVED', 'DIRECTOR_APPROVAL_REQUEST_REJECTED', 'DISCOUNT_QUOTA_EXHAUSTED', 'DRAFT_INVOICES_AWAITING_REVIEW', 'ENROLLMENT_FEE_EXEMPTION_GRANTED', 'ENROLLMENT_FEE_EXEMPTION_REVOKED', 'EXAM_BOARD_AUTO_CLOSED', 'EXAM_BOARD_CANCELED', 'EXAM_BOARD_RESCHEDULED', 'EXAM_CERTIFICATE_ISSUED', 'GATEWAY_PAYMENT_WITH_GATEWAY_OFF', 'GRADES_PUBLISHED', 'GRADE_CORRECTED', 'GRADUATION_CERTIFICATE_ISSUED', 'GRADUATION_CERTIFICATE_REISSUED', 'GRADUATION_CERTIFICATE_REVOKED', 'GRADUATION_REQUEST_APPROVED', 'GRADUATION_REQUEST_CREATED', 'GRADUATION_REQUEST_DEBT_BLOCKED', 'GRADUATION_REQUEST_OUTDATED', 'GRADUATION_REQUEST_PENDING_REVIEW', 'GRADUATION_REQUEST_REJECTED', 'GRADUATION_REQUEST_VERIFIED', 'HOLIDAYS_MISSING_FOR_NEXT_YEAR', 'INCONSISTENT_ACCOUNT_DETECTED', 'LATE_FEE_CORRECTION_AFTER_FISCAL_WINDOW', 'LATE_FEE_ISSUED', 'LATE_FEE_ISSUED_AFTER_FISCAL_WINDOW', 'LATE_PAYMENT_SETTINGS_CREATED', 'MONTHLY_INVOICE_ITEM_RETRIES_EXHAUSTED', 'MONTHLY_INVOICE_RUN_MISSED', 'NIGHTLY_RUN_COMPLETED_WITH_ERRORS', 'NIGHTLY_RUN_FAILED', 'NIGHTLY_RUN_MISSED', 'OFFER_CYCLE_APPROVED', 'OFFER_CYCLE_REJECTED', 'OFFER_CYCLE_SUBMITTED', 'OVERDUE_CONTACT_LIST_UPDATED', 'PAYMENT_CHARGED_BACK', 'PAYMENT_LEFT_AS_ACCOUNT_CREDIT', 'PAYMENT_RECEIPT_APPLIED_TO_OLDER_DEBT', 'PAYMENT_RECEIPT_APPROVED', 'PAYMENT_RECEIPT_REJECTED', 'PAYMENT_RECEIPT_REVIEW_OVERDUE', 'PRICE_CHANGE_APPROVED', 'PRICE_CHANGE_REJECTED', 'PROGRAM_APPLICATION_APPROVED', 'PROGRAM_APPLICATION_RECEIVED', 'PROGRAM_ENROLLMENT_STALLED', 'REGULAR_CERTIFICATE_READY', 'REGULAR_CERTIFICATE_REJECTED', 'SECTION_CHANGED', 'SECTION_CHANGED_TEACHER', 'SECTION_EVAL_CONFIG_APPROVED', 'SECTION_EVAL_CONFIG_PROPOSED', 'SECTION_EVAL_CONFIG_REJECTED', 'SECTION_EVAL_CONFIG_REMINDER', 'SECTION_MODIFICATION_APPROVED', 'SECTION_MODIFICATION_REJECTED', 'SECTION_MODIFICATION_REQUESTED', 'STUDENT_REACTIVATED', 'SUBJECT_APPROVAL_REVERTED', 'SUBJECT_EQUIVALENCE_RECORDED', 'SUBJECT_EQUIVALENCE_VOIDED', 'SUBJECT_WITHDRAWN', 'SUBJECT_WITHDRAWN_TEACHER', 'SUSPENSION_LIFTED', 'TERM_CLOSURE_OVERDUE', 'WAITLIST_ENTRY_EXPIRED', 'WAITLIST_EXPIRING_SOON', 'WAITLIST_PAUSED_BY_SCHEDULE_OVERLAP', 'WAITLIST_PROMOTED', 'WAITLIST_REMOVED_BY_STAFF']),
+      ('notification_delivery', 'status', array['DEFERRED', 'DELIVERED', 'DISCARDED', 'FAILED', 'QUEUED', 'READ', 'SENT', 'SENT_SIMULATED', 'SUPPRESSED']),
       ('notification_delivery', 'pricing_category', array['MARKETING', 'UTILITY']),
       ('notification_preference', 'channel', array['APP', 'EMAIL']),
       ('notification_preference', 'event', array['ACCOUNT_CREATED', 'EXAM_BOARD_REGISTERED', 'GRADE_POSTED', 'HOLIDAY_CALENDAR_REMINDER', 'INSTITUTIONAL_NOTICE', 'INVOICE_GENERATED', 'PAYMENT_DUE_SOON', 'SUBJECT_ENROLLMENT']),
@@ -302,7 +306,8 @@ begin
       ('price_version_status_change', 'event', array['APPROVE_FOR_FUTURE', 'APPROVE_FOR_TODAY', 'CANCEL', 'EXPIRE', 'PROPOSE', 'PUBLISH_FOR_FUTURE', 'PUBLISH_FOR_TODAY', 'REACH_START', 'REJECT', 'SUPERSEDE', 'WITHDRAW']),
       ('price_version_status_change', 'from_status', array['CANCELLED', 'EFFECTIVE', 'EXPIRED', 'PROPOSED', 'REJECTED', 'SCHEDULED', 'SUPERSEDED', 'WITHDRAWN']),
       ('price_version_status_change', 'to_status', array['CANCELLED', 'EFFECTIVE', 'EXPIRED', 'PROPOSED', 'REJECTED', 'SCHEDULED', 'SUPERSEDED', 'WITHDRAWN']),
-      ('program', 'level', array['DIPLOMA', 'EXTENSION', 'GRADUATE', 'UNDERGRADUATE']),
+      ('program', 'catalog_area', array['BUSINESS_ADMINISTRATION', 'DESIGN', 'HEALTH', 'LANGUAGES_AND_COMMUNICATION', 'SOCIAL_SCIENCES', 'TECHNOLOGY']),
+      ('program', 'level', array['BACHELOR', 'DIPLOMA', 'EXTENSION', 'GRADUATE', 'UNDERGRADUATE']),
       ('program', 'status', array['ACTIVE', 'DELETED', 'INACTIVE']),
       ('program', 'teaching_mode', array['HYBRID', 'IN_PERSON', 'ONLINE']),
       ('program_cohort', 'intake', array['FIRST', 'SECOND']),
@@ -341,7 +346,9 @@ begin
       ('subject', 'status', array['ACTIVE', 'DRAFT', 'INACTIVE', 'PENDING_APPROVAL', 'REJECTED']),
       ('subject_equivalence', 'status', array['ACTIVE', 'VOIDED']),
       ('subject_section', 'status', array['ACTIVE', 'DELETED', 'INACTIVE']),
-      ('subject_section_enrollment', 'status', array['APPROVED', 'ENROLLED', 'FAILED', 'IN_PROGRESS', 'REGULAR', 'WAITLISTED', 'WAITLIST_EXPIRED', 'WITHDRAWN']),
+      ('subject_section_enrollment', 'status', array['APPROVAL_PENDING', 'APPROVED', 'ENROLLED', 'FAILED', 'IN_PROGRESS', 'REGULAR', 'WAITLISTED', 'WAITLIST_EXPIRED', 'WITHDRAWN']),
+      ('informative_session', 'modality', array['IN_PERSON', 'ONLINE']),
+      ('informative_session', 'status', array['CANCELLED', 'COMPLETED', 'SCHEDULED']),
       ('subject_section_instructor', 'role', array['ASSISTANT', 'GUEST', 'LAB', 'LEAD', 'PRACTICAL']),
       ('term', 'enrollment_override', array['CLOSED', 'OPEN']),
       ('term', 'status', array['ACTIVE', 'DELETED', 'INACTIVE']),
@@ -500,6 +507,90 @@ from program_enrollment where status = 'WITHDRAWN' and withdrawal_effective_date
 union all
 select 'program_enrollment COMPLETED sin completion_date', count(*), min(id)
 from program_enrollment where status = 'COMPLETED' and completion_date is null;
+\endif
+
+select :current_version < 478 as run_block \gset
+\if :run_block
+\echo
+\echo [V478] Inscripciones a comision cuyo alumno difiere del de su inscripcion padre (la FK compuesta se crea NOT VALID y no aborta; corregir antes de ejecutar VALIDATE CONSTRAINT fk_subject_section_enrollment_parent_student / fk_course_section_enrollment_parent_student; no se borran datos):
+select 'subject_section_enrollment' as tbl, count(*) as violating_rows, min(sse.id) as first_id
+from subject_section_enrollment sse join program_enrollment pe on pe.id = sse.program_enrollment_id
+where sse.student_id <> pe.student_id
+union all
+select 'course_section_enrollment', count(*), min(cse.id)
+from course_section_enrollment cse join course_enrollment ce on ce.id = cse.course_enrollment_id
+where cse.student_id <> ce.student_id;
+\endif
+
+select :current_version < 479 as run_block \gset
+\if :run_block
+\echo
+\echo [V479] Bajas de curso registradas (withdrawal_registered_on no nula) sin fecha efectiva (la migracion NO aborta: el CHECK queda NOT VALID; la validacion posterior ABORTA si quedan filas; las bajas de lista de espera por staff no tienen registered_on y no cuentan; la correccion afecta recargos y resumen post-baja y es decision de producto):
+select count(*) as violating_rows, min(id) as first_id
+from course_enrollment
+where status = 'WITHDRAWN' and withdrawal_registered_on is not null and withdrawal_effective_date is null;
+\endif
+
+select :current_version < 487 as run_block \gset
+\if :run_block
+\echo
+\echo [V487] Ciclos de oferta no rechazados repetidos para el mismo programa o curso y termino (V487 ABORTA al crear los unicos parciales uk_cycle_program_term_active / uk_cycle_course_term_active si hay filas; corregir antes rechazando o eliminando el ciclo sobrante; no se borran datos):
+select 'program' as owner_kind, program_id as owner_id, term_id, count(*) as live_cycles, min(id) as first_id
+from academic_offering_cycle
+where status <> 'REJECTED' and program_id is not null
+group by program_id, term_id
+having count(*) > 1
+union all
+select 'course', course_id, term_id, count(*), min(id)
+from academic_offering_cycle
+where status <> 'REJECTED' and course_id is not null
+group by course_id, term_id
+having count(*) > 1;
+\endif
+
+\echo [V494] Datos que hacen fallar el VALIDATE de V494 (capacidad <= 0, attempt_number < 1, inscripciones cuyo estudiante no coincide con la inscripcion padre); debe devolver 0 filas:
+select 'subject_section' as tabla, id from subject_section where capacity <= 0
+union all select 'course_section', id from course_section where capacity <= 0
+union all select 'course', id from course where capacity <= 0
+union all select 'classroom', id from classroom where capacity <= 0
+union all select 'subject_section_enrollment.attempt_number', id from subject_section_enrollment where attempt_number < 1
+union all select 'course_section_enrollment.attempt_number', id from course_section_enrollment where attempt_number < 1
+union all select 'subject_section_enrollment.parent_student', e.id from subject_section_enrollment e
+    join program_enrollment p on p.id = e.program_enrollment_id where p.student_id <> e.student_id
+union all select 'course_section_enrollment.parent_student', e.id from course_section_enrollment e
+    join course_enrollment c on c.id = e.course_enrollment_id where c.student_id <> e.student_id;
+
+select :current_version < 495 as run_block \gset
+\if :run_block
+\echo
+\echo [V495] Matriculas cuya cohorte es de otra carrera (V495 les copiaria el plan de la cohorte ajena; corregir antes alineando la cohorte o la carrera de la matricula; no se borran datos):
+select pe.id as enrollment_id, pe.program_id as enrollment_program_id, pe.program_cohort_id, pc.program_id as cohort_program_id
+from program_enrollment pe
+join program_cohort pc on pc.id = pe.program_cohort_id
+where pc.program_id <> pe.program_id
+order by pe.id;
+\endif
+
+select :current_version < 495 as run_block \gset
+\if :run_block
+\echo [V495] Cohortes y matriculas cuya carrera no tiene un plan no-DRAFT (V495 ABORTA al validar program_cohort_plan_required y program_enrollment_plan_required; si V490 todavia no corrio, curriculum_plan no existe y esta consulta falla: ignorar el error, V490 crea el plan v1 ACTIVE de cada carrera):
+select 'COHORT' as origin, pc.id as row_id, pc.program_id from program_cohort pc
+where not exists (select 1 from curriculum_plan cp where cp.program_id = pc.program_id and cp.status <> 'DRAFT')
+union all
+select 'ENROLLMENT', pe.id, pe.program_id from program_enrollment pe
+where not exists (select 1 from curriculum_plan cp where cp.program_id = pe.program_id and cp.status <> 'DRAFT')
+order by 1, 2;
+\endif
+
+select :current_version < 508 as run_block \gset
+\if :run_block
+\echo
+\echo [V507/V508] Cierres CLOSED que no cumplen el CHECK nuevo (V508 ABORTA al validar ck_commission_closure_closed_has_report si hay filas; no se borran datos: completar libro, folio y quien cerro antes) y auditorias sin actor (V508 valida ck_commission_closure_audit_actor_required); debe devolver 0 filas:
+select 'CLOSURE' as origin, id as row_id from commission_closure
+where status = 'CLOSED' and (report_number is null or closed_at is null or book is null or folio is null or closed_by_id is null)
+union all
+select 'AUDIT', id from commission_closure_audit where actor_person_id is null
+order by 1, 2;
 \endif
 
 \echo

@@ -65,7 +65,7 @@ export function NotificationBell() {
                 ? `Notificaciones, ${noLeidas} sin leer`
                 : 'Notificaciones'
           }
-          className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-border bg-surface text-ink-faint transition-transform hover:scale-105"
+          className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-border bg-surface text-ink-faint transition-colors duration-(--dur-fast) ease-standard hover:bg-neutral-bg"
         >
           <Bell aria-hidden="true" className="h-[17px] w-[17px]" />
           {badgeFailed && (
@@ -128,7 +128,7 @@ export function NotificationBell() {
                   <div className="flex items-center gap-2">
                     <span
                       aria-hidden="true"
-                      className={`h-1.5 w-1.5 shrink-0 rounded-full bg-brand transition-all duration-300 ${
+                      className={`h-1.5 w-1.5 shrink-0 rounded-full bg-brand transition-[scale,opacity] duration-(--dur-slow) ease-standard ${
                         n.read ? 'scale-0 opacity-0' : 'scale-100 opacity-100'
                       }`}
                     />

@@ -130,9 +130,12 @@ class GraduationCertificateReviewMigrationTest {
                     "select fixed_to_director, sensitive from permission where code = 'graduation.review_imported_certificate'"))
                     .containsEntry("fixed_to_director", true)
                     .containsEntry("sensitive", true);
-            assertThat(jdbc.queryForObject(
-                    "select count(*) from role_permission rp join permission p on p.id = rp.permission_id where p.code = 'graduation.review_imported_certificate'",
-                    Integer.class)).isZero();
+            assertThat(jdbc.queryForList(
+                    "select role from role_permission rp join permission p on p.id = rp.permission_id where p.code = 'graduation.review_imported_certificate' and rp.role <> 'DIRECTOR'",
+                    String.class)).isEmpty();
+            assertThat(jdbc.queryForList(
+                    "select role from role_permission rp join permission p on p.id = rp.permission_id where p.code = 'graduation.review_imported_certificate' and rp.role = 'DIRECTOR'",
+                    String.class)).containsExactly("DIRECTOR");
             assertThat(jdbc.update(
                     "insert into audit_log (occurred_at, action, entity_type, entity_id) values (now(), 'GRADUATION_CERTIFICATE_REVIEW_DISABLED', 'GRADUATION_REQUEST', 1)"))
                     .isEqualTo(1);

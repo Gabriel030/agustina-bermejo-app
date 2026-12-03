@@ -1,10 +1,10 @@
-import { AlertTriangle, ChevronDown, ChevronRight, Info, Shield } from 'lucide-react';
+import { AlertTriangle, ChevronDown, ChevronRight, Info } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { StatusPill } from '@/components/StatusPill';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { cn } from '@/lib/utils';
 import { PermissionCell } from '@/features/permissions/components/PermissionCell';
-import { DIRECTOR_ROLE, PERMISSION_MODES, SENSITIVE_TOOLTIP, modeFor, moduleLabel, pluralize, roleLabel } from '@/features/permissions/lib/permissionGrid';
+import { PERMISSION_MODES, SENSITIVE_TOOLTIP, modeFor, moduleLabel, pluralize, roleLabel } from '@/features/permissions/lib/permissionGrid';
 
 export const GRID_COLUMNS = 'md:grid md:grid-cols-[minmax(260px,1fr)_repeat(var(--role-count),108px)] md:items-center';
 
@@ -32,7 +32,7 @@ function ModeIndicator({ mode, role, module, onChangeMode }) {
   );
 }
 
-export function PermissionModuleSection({ module, grid, roles, permissions, open, editable, highlighted, discrepancyCount, onToggleOpen, onChangeMode, draft }) {
+export function PermissionModuleSection({ module, grid, roles, permissions, open, editable, highlighted, discrepancyCount, onToggleOpen, onChangeMode, draft, personRole }) {
   const total = module.permissions.length;
   const sensitiveCount = module.permissions.filter((permission) => permission.sensitive).length;
   const panelId = `permission-module-${module.module}`;
@@ -65,18 +65,10 @@ export function PermissionModuleSection({ module, grid, roles, permissions, open
         </Button>
         <div className="flex flex-wrap gap-x-4 gap-y-1.5 pb-3 pl-12 pr-3 md:contents">
           {roles.map((role) => {
-            if (role.id === DIRECTOR_ROLE) {
-              return (
-                <div key={role.id} className="flex items-center gap-1.5 text-size-12 text-ink-faint md:justify-center">
-                  <span className="md:hidden">{role.label}</span>
-                  <Shield className="size-3.5" aria-hidden="true" /> Todo
-                </div>
-              );
-            }
             const granted = module.permissions.filter((permission) => draft.isGranted(role.id, permission.code)).length;
             const changed = module.permissions.some((permission) => draft.hasChanged(role.id, permission.code));
             return (
-              <div key={role.id} className="flex items-center gap-1.5 md:flex-col md:gap-1 md:py-1.5">
+              <div key={role.id} className={cn('flex items-center gap-1.5 md:flex-col md:gap-1 md:py-1.5', role.id === personRole && 'rounded-control bg-accent-soft')}>
                 <span className="text-size-12 text-ink-soft md:hidden">{role.label}</span>
                 <span className={cn('text-size-13 font-bold tabular-nums', changed && 'text-brand')}>
                   {granted}

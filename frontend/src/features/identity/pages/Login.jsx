@@ -1,10 +1,8 @@
 import { useEffect, useState } from 'react';
 import { postLoginPathFor } from '@/lib/activeRole';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { m } from 'motion/react';
 import { GoogleLogin } from '@react-oauth/google';
 import { GlassCard } from '@/components/GlassCard';
-import { InstitutionBrand } from '@/components/InstitutionBrand';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { PasswordInput } from '@/components/ui/password-input';
@@ -111,9 +109,7 @@ export function Login() {
   return (
     <div className="flex min-h-screen items-center justify-center px-4">
       <GlassCard className="w-full max-w-[436px] p-10 pb-9">
-        <div className="mb-7">
-          <InstitutionBrand subtitulo="Ingresá a tu cuenta" />
-        </div>
+        <h1 className="mb-7 text-center font-heading text-lg font-bold tracking-tight text-ink">Ingresá a tu cuenta</h1>
 
         <form onSubmit={handleSubmit} className="flex flex-col gap-3.5">
           <div>
@@ -149,16 +145,14 @@ export function Login() {
           )}
           {error && <div className="rounded-lg bg-danger-bg px-3 py-2 text-xs font-medium text-danger">{error}</div>}
 
-          <m.div whileHover={{ y: -2, scale: 1.01 }} whileTap={{ scale: 0.98 }}>
-            <Button
-              type="submit"
-              variant="primary"
-              disabled={enviando || cooldown.active}
-              className="w-full rounded-2xl py-6 text-size-14-5 font-bold"
-            >
-              {enviando ? 'Ingresando…' : cooldown.active ? `Reintentar en ${cooldown.secondsLeft} s` : 'Ingresar'}
-            </Button>
-          </m.div>
+          <Button
+            type="submit"
+            variant="primary"
+            disabled={enviando || cooldown.active}
+            className="w-full rounded-2xl py-6 text-size-14-5 font-bold"
+          >
+            {enviando ? 'Ingresando…' : cooldown.active ? `Reintentar en ${cooldown.secondsLeft} s` : 'Ingresar'}
+          </Button>
 
           <div className="my-2 flex items-center gap-3">
             <div className="h-px flex-1 bg-border" />

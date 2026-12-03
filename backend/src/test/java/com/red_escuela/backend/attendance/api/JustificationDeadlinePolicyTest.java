@@ -28,7 +28,7 @@ public class JustificationDeadlinePolicyTest {
         BusinessDayCalendar calendar = day -> day.getDayOfWeek() != DayOfWeek.SATURDAY
                 && day.getDayOfWeek() != DayOfWeek.SUNDAY && !closed.contains(day);
         InstitutionAcademicSettingsReader reader = mock(InstitutionAcademicSettingsReader.class);
-        when(reader.read()).thenReturn(new InstitutionAcademicSettings(businessDays, 15, false));
+        when(reader.read()).thenReturn(new InstitutionAcademicSettings(businessDays, 15, false, 5));
         Clock clock = Clock.fixed(today.atStartOfDay().toInstant(ZoneOffset.UTC), ZoneOffset.UTC);
         return new JustificationDeadlinePolicy(reader, calendar, clock);
     }

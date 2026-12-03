@@ -99,6 +99,9 @@ public class GlobalExceptionHandler {
         if ("PUT".equals(request.getMethod()) && request.getRequestURI().matches(".*/certificate-signatories/[^/]+/signature")) {
             return ResponseEntity.status(HttpStatus.UNPROCESSABLE_ENTITY).body(new ErrorCodeResponse("SIGNATORY_SIGNATURE_INVALID"));
         }
+        if ("POST".equals(request.getMethod()) && request.getRequestURI().matches(".*/data-imports/[^/]+/files/[^/]+")) {
+            return ResponseEntity.status(HttpStatus.PAYLOAD_TOO_LARGE).body(new ErrorCodeResponse("IMPORT_FILE_TOO_LARGE"));
+        }
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(ErrorCodeResponse.of(exception));
     }
 
@@ -141,6 +144,12 @@ public class GlobalExceptionHandler {
         ErrorCodeResponse response = ErrorCodeResponse.of(exception);
         log.warn("Conflicto {} [{}]: {} violaciones={}", response.code(), correlation(), LogSanitizer.sanitize(exception.getMessage()), response.violations().stream().map(v -> v.code()).toList());
         return response;
+    }
+
+    @ExceptionHandler(PayloadTooLargeException.class)
+    @ResponseStatus(HttpStatus.PAYLOAD_TOO_LARGE)
+    public ErrorCodeResponse handlePayloadTooLarge(PayloadTooLargeException exception) {
+        return ErrorCodeResponse.of(exception);
     }
 
     @ExceptionHandler(ForbiddenException.class)

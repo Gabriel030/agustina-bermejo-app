@@ -25,7 +25,7 @@ public class BroadcastWhatsAppDispatchJob {
 
     private static final Logger log = LoggerFactory.getLogger(BroadcastWhatsAppDispatchJob.class);
     private static final List<DeliveryStatus> WAITING = List.of(DeliveryStatus.QUEUED, DeliveryStatus.DEFERRED);
-    private static final List<DeliveryStatus> SENT = List.of(DeliveryStatus.SENT, DeliveryStatus.SENT_SIMULATED);
+    private static final List<DeliveryStatus> SENT = DeliveryStatus.LEFT_THE_PROVIDER;
 
     private final NotificationDeliveryRepository deliveryRepository;
     private final WhatsAppDeliverySender sender;

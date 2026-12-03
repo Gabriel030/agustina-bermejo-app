@@ -50,11 +50,11 @@ class ClosureEventsNotificationListenerTest {
         when(entityManager.getReference(Person.class, 78L)).thenReturn(person(78L));
         when(entityManager.getReference(Person.class, 88L)).thenReturn(person(88L));
         when(targetsFinder.findClosureTargets(6L)).thenReturn(new ClosureNotificationTargets("Historia · B", "ACTA-2026-0043", 1, List.of(88L),
-                List.of(new ClosureStudentNotificationTarget(13L, "Promociona")), 1, 0));
+                List.of(new ClosureStudentNotificationTarget(13L, "Promociona")), 1, 0, 0));
         when(targetsFinder.findClosureTargets(7L)).thenReturn(new ClosureNotificationTargets("Teorías · C", "ACTA-2026-0044", 1, List.of(77L, 78L),
-                List.of(new ClosureStudentNotificationTarget(11L, "Promociona")), 1, 0));
+                List.of(new ClosureStudentNotificationTarget(11L, "Promociona")), 1, 0, 0));
         when(targetsFinder.findClosureTargets(5L)).thenReturn(new ClosureNotificationTargets("Teorías · A", "ACTA-2026-0042", 1, List.of(77L),
-                List.of(new ClosureStudentNotificationTarget(11L, "Promociona"), new ClosureStudentNotificationTarget(12L, "Va a final")), 1, 1));
+                List.of(new ClosureStudentNotificationTarget(11L, "Promociona"), new ClosureStudentNotificationTarget(12L, "Va a final")), 1, 1, 2));
     }
 
     private Person person(Long id) {
@@ -79,7 +79,7 @@ class ClosureEventsNotificationListenerTest {
         assertThat(notifications.get(0).message()).contains("«Promociona»").doesNotContain("Va a final");
         assertThat(notifications.get(1).message()).contains("«Va a final»");
         assertThat(notifications.get(0).recipients()).hasSize(1);
-        assertThat(notifications.get(2).message()).contains("ACTA-2026-0042", "1 promocionan", "1 van a final");
+        assertThat(notifications.get(2).message()).contains("ACTA-2026-0042", "1 promocionan", "1 van a final", "2 promocionadas con correlativa pendiente");
         assertThat(notifications.get(2).recipients()).extracting(recipient -> ((PersonRecipient) recipient).person().getId()).containsExactly(77L);
     }
 
