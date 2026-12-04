@@ -1,9 +1,13 @@
 import { useState } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
+import { RefreshCw } from 'lucide-react';
 import { toast } from 'sonner';
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { LoadErrorState } from '@/components/LoadErrorState';
+import { Notice } from '@/components/Notice';
+import { DOMAIN_ERROR_MESSAGES } from '@/api/domainErrorMessages';
 import { useSubjects } from '@/features/academic-structure/hooks/useSubjects';
 import {
   useAddProgramSubject,
@@ -99,6 +103,8 @@ export function PanelAgregarMateria({ open, onClose, programId, planId = null, d
   const [credits, setCredits] = useState('');
   const [electiveGroupId, setElectiveGroupId] = useState('');
   const [error, setError] = useState(null);
+  const [planLocked, setPlanLocked] = useState(false);
+  const queryClient = useQueryClient();
 
   const filtered = (subjects ?? []).filter((s) => {
     if (!search) return true;
@@ -119,6 +125,11 @@ export function PanelAgregarMateria({ open, onClose, programId, planId = null, d
     onClose();
   }
 
+  function refreshPlan() {
+    queryClient.invalidateQueries({ queryKey: ['curriculum-plans'] });
+    handleClose();
+  }
+
   async function handleAgregar() {
     const form = { selectedSubjectId, category, curricularYear, curricularTerm, credits, electiveGroupId, totalYears };
     const invalid = validationError(form);
@@ -127,11 +138,16 @@ export function PanelAgregarMateria({ open, onClose, programId, planId = null, d
       return;
     }
     setError(null);
+    setPlanLocked(false);
     try {
       await addSubject.mutateAsync(buildBody(form));
       toast.success('Materia agregada al plan');
       handleClose();
     } catch (err) {
+      if (err?.code === 'CURRICULUM_PLAN_LOCKED') {
+        setPlanLocked(true);
+        return;
+      }
       setError(ADD_ERROR_MESSAGES[err?.code] ?? 'No se pudo agregar la materia. Revisá los datos e intentá de nuevo.');
     }
   }
@@ -273,6 +289,17 @@ export function PanelAgregarMateria({ open, onClose, programId, planId = null, d
               ))}
 
             {error && <p className="text-size-13 text-danger">{error}</p>}
+            {planLocked && (
+              <Notice tone="danger" role="alert">
+                {DOMAIN_ERROR_MESSAGES.CURRICULUM_PLAN_LOCKED}
+                <div className="mt-2">
+                  <Button type="button" variant="outline" size="sm" className="min-h-11 md:min-h-8" onClick={refreshPlan}>
+                    <RefreshCw className="mr-1.5 size-3.5" aria-hidden="true" />
+                    Actualizar
+                  </Button>
+                </div>
+              </Notice>
+            )}
 
             <div className="flex justify-end gap-2">
               <Button variant="outline" onClick={handleClose}>

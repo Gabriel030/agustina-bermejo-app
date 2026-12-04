@@ -5,6 +5,8 @@ import { http, HttpResponse } from 'msw';
 import { Routes, Route, useLocation } from 'react-router-dom';
 import { server } from '@/test/mocks/server';
 import { renderWithProviders } from '@/test/renderWithProviders';
+import { errorBody } from '@/test/fixtures/errors';
+import { subjectFixture } from '@/test/fixtures/subjects';
 import { PLAN_VERSIONS } from '@/test/fixtures/curriculumPlans';
 import { CarreraDetalle } from './CarreraDetalle';
 
@@ -159,5 +161,36 @@ describe('CarreraDetalle versions tab and selector', () => {
 
     expect(await screen.findByText('Materia del plan 13')).toBeInTheDocument();
     expect(screen.getByTestId('search')).toHaveTextContent('tab=plan&version=13');
+  });
+
+  it('tells the user the plan got locked while adding a subject and refreshes the plan on Actualizar', async () => {
+    mockProgram();
+    let planListHits = 0;
+    server.use(
+      http.get(`${API}/programs/9/curriculum-plans`, () => {
+        planListHits += 1;
+        return HttpResponse.json(PLAN_VERSIONS);
+      }),
+      http.get(`${API}/subjects`, () => HttpResponse.json([subjectFixture({ id: 20, code: 'S020', name: 'Microbiología', status: 'ACTIVE' })])),
+      http.post(`${API}/curriculum-plans/13/subjects`, () => HttpResponse.json(errorBody('CURRICULUM_PLAN_LOCKED'), { status: 409 })),
+    );
+    const user = userEvent.setup();
+    mount();
+    await user.selectOptions(await screen.findByLabelText('Versión'), '13');
+    await screen.findByText('Materia del plan 13');
+
+    await user.click(screen.getAllByRole('button', { name: 'Agregar materia' })[0]);
+    await user.click(await screen.findByRole('button', { name: /Microbiología/ }));
+    await user.selectOptions(screen.getByLabelText('Categoría *'), 'ADDITIONAL_MANDATORY');
+    await user.type(screen.getByLabelText('Créditos *'), '4');
+    await user.click(screen.getByRole('button', { name: 'Agregar' }));
+
+    const alert = await screen.findByRole('alert');
+    expect(alert).toHaveTextContent('tiene alumnos matriculados y no se puede editar');
+    const hitsBefore = planListHits;
+    await user.click(within(alert).getByRole('button', { name: 'Actualizar' }));
+
+    await waitFor(() => expect(planListHits).toBeGreaterThan(hitsBefore));
+    await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Agregar materia' })).not.toBeInTheDocument());
   });
 });

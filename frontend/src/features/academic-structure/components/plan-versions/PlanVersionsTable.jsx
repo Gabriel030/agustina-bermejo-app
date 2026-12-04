@@ -3,7 +3,7 @@ import { PlanVersionActions } from '@/features/academic-structure/components/pla
 import { PlanVersionStatusCell } from '@/features/academic-structure/components/plan-versions/PlanVersionStatusCell';
 import { describeGraduationDeadline, describeValidity } from '@/features/academic-structure/lib/curriculumPlans';
 
-export function PlanVersionsTable({ plans, subjectCounts, today, actions }) {
+export function PlanVersionsTable({ plans, today, actions }) {
   return (
     <Table className="table-fixed">
       <colgroup>
@@ -27,9 +27,7 @@ export function PlanVersionsTable({ plans, subjectCounts, today, actions }) {
         </TableRow>
       </TableHeader>
       <TableBody>
-        {plans.map((plan) => {
-          const count = subjectCounts.get(plan.id);
-          return (
+        {plans.map((plan) => (
             <TableRow key={plan.id} className="align-top">
               <TableCell className="whitespace-normal">
                 <span className="block font-semibold text-ink">{plan.name}</span>
@@ -41,17 +39,16 @@ export function PlanVersionsTable({ plans, subjectCounts, today, actions }) {
               <TableCell className="whitespace-normal tabular-nums">{describeValidity(plan)}</TableCell>
               <TableCell className="whitespace-normal tabular-nums">{describeGraduationDeadline(plan)}</TableCell>
               <TableCell className="whitespace-normal tabular-nums">
-                {count ?? '—'}
-                {count === 0 && <span className="block text-size-12 text-ink-faint">Sin materias</span>}
+                {plan.subjectCount}
+                {plan.subjectCount === 0 && <span className="block text-size-12 text-ink-faint">Sin materias</span>}
               </TableCell>
               <TableCell className="whitespace-normal">
                 <div className="flex flex-wrap items-start justify-end gap-2">
-                  <PlanVersionActions plan={plan} subjectCount={count} {...actions} />
+                  <PlanVersionActions plan={plan} subjectCount={plan.subjectCount} {...actions} />
                 </div>
               </TableCell>
             </TableRow>
-          );
-        })}
+        ))}
       </TableBody>
     </Table>
   );
