@@ -1,4 +1,6 @@
-export { REASON_MAX, REASON_MIN } from '@/features/billing';
+import { REASON_MAX, REASON_MIN } from '@/features/billing';
+
+export { REASON_MAX, REASON_MIN };
 
 export const WHATSAPP_API_CODE = 'WHATSAPP_API';
 
@@ -53,7 +55,7 @@ export function buildChangeRows(setting) {
       label: 'Envío por WhatsApp',
       today: stateLabel(setting.enabled),
       next: stateLabel(next),
-      difference: next ? 'Se activa' : 'Se detiene',
+      difference: next ? 'Se activa' : 'Se detienen los envíos',
       unchanged: false,
     },
     {
@@ -82,6 +84,7 @@ export function isPermanentFailure(error) {
 export function whatsAppErrorMessage(error) {
   if (isAlreadyInRequestedState(error)) return 'Ya estaba en ese estado: otra persona lo cambió antes. Recargá para ver cómo quedó; tu motivo se conserva.';
   if (isProviderNotConfigured(error)) return 'El proveedor de WhatsApp todavía no está configurado, por eso no se puede habilitar el canal.';
+  if (error?.code === 'FEATURE_CHANGE_REASON_INVALID') return `El motivo debe tener entre ${REASON_MIN} y ${REASON_MAX} caracteres.`;
   if (error?.status === 403) return 'No tenés permiso para cambiar esta configuración. Consultá con Administración.';
   return error?.message || 'No pudimos guardar el cambio. Probá de nuevo.';
 }

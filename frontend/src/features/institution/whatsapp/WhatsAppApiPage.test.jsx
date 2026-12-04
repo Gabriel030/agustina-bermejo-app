@@ -92,7 +92,7 @@ describe('WhatsAppApiPage', () => {
     const toggle = await screen.findByRole('switch', { name: 'Envío por WhatsApp' });
     expect(toggle).not.toBeChecked();
     expect(toggle).toBeEnabled();
-    expect(screen.getByText('Los avisos masivos salen solo por correo.')).toBeInTheDocument();
+    expect(screen.getByText('Los envíos masivos por WhatsApp están detenidos. El correo sigue igual.')).toBeInTheDocument();
     expect(screen.getByText('Tope diario')).toBeInTheDocument();
     expect(screen.getByText('250')).toBeInTheDocument();
     expect(await screen.findByText('2 de 4')).toBeInTheDocument();
@@ -312,8 +312,8 @@ describe('WhatsAppApiPage', () => {
       const dialog = await openDialog(user);
 
       expect(within(dialog).getByText('Apagar WhatsApp')).toBeInTheDocument();
-      expect(within(dialog).getByText('Se detiene')).toBeInTheDocument();
-      expect(within(dialog).getByText('Los avisos nuevos salen solo por correo.')).toBeInTheDocument();
+      expect(within(dialog).getByText('Se detienen los envíos')).toBeInTheDocument();
+      expect(within(dialog).getByText(/quedan retenidos y salen si lo volvés a encender/)).toBeInTheDocument();
       expect(within(dialog).getByRole('button', { name: 'Apagar' })).toBeInTheDocument();
     });
 
@@ -394,6 +394,19 @@ describe('WhatsAppApiPage', () => {
 
       expect(await within(dialog).findByText(/No tenés permiso para cambiar esta configuración/)).toBeInTheDocument();
       expect(within(dialog).getByRole('button', { name: 'Encender' })).toBeDisabled();
+    });
+
+    it('explainsTheReasonRangeWhenTheBackendRejectsTheReason', async () => {
+      serve();
+      server.use(http.put(SETTING_URL, rejectWith(422, { code: 'FEATURE_CHANGE_REASON_INVALID' })));
+      const user = userEvent.setup();
+      renderWithProviders(<WhatsAppApiPage />);
+
+      const dialog = await openDialog(user);
+      await user.type(within(dialog).getByLabelText('Motivo'), 'Prueba controlada');
+      await user.click(within(dialog).getByRole('button', { name: 'Encender' }));
+
+      expect(await within(dialog).findByText('El motivo debe tener entre 5 y 500 caracteres.')).toBeInTheDocument();
     });
 
     it('closesWithoutSavingOnCancel', async () => {

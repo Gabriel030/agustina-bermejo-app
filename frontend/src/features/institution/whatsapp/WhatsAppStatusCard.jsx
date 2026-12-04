@@ -12,7 +12,7 @@ const AUDIENCE_TIP = 'Salen solo a quienes aceptaron recibir WhatsApp y con una 
 
 function statusLine(setting) {
   if (isUnavailable(setting)) return 'No se puede encender todavía.';
-  return setting.enabled ? 'Los avisos masivos salen también por WhatsApp.' : 'Los avisos masivos salen solo por correo.';
+  return setting.enabled ? 'Los avisos masivos salen también por WhatsApp.' : 'Los envíos masivos por WhatsApp están detenidos. El correo sigue igual.';
 }
 
 function iconTone(setting) {

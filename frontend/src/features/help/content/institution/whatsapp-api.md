@@ -35,7 +35,7 @@ Solo el Director. Se entra desde el menú Institución, en «WhatsApp».
 ## Qué pasa después
 
 - Encendido: los avisos masivos salen también por WhatsApp.
-- Apagado: los avisos nuevos salen solo por correo.
+- Apagado: los envíos por WhatsApp se detienen. Los mensajes que ya estaban en cola quedan retenidos y salen si lo volvés a encender. No hay reenvío automático por correo y los avisos masivos nuevos por WhatsApp se rechazan mientras esté apagado.
 
 ## Errores comunes
 
