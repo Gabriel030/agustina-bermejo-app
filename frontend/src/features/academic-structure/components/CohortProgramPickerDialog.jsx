@@ -30,7 +30,7 @@ export function CohortProgramPickerDialog({ open, programs, onClose, onPick }) {
           <div className="flex flex-col gap-1">
             <label
               htmlFor="cohort-program-picker"
-              className="text-size-11 font-bold uppercase tracking-widest text-ink-faint"
+              className="text-size-12 font-bold uppercase tracking-widest text-ink-faint"
             >
               Carrera
             </label>

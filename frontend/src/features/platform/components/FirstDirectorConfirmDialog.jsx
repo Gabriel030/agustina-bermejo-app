@@ -5,7 +5,7 @@ import { documentLabel } from '@/lib/documentType';
 function SummaryItem({ label, children }) {
   return (
     <div>
-      <dt className="text-xs font-extrabold uppercase tracking-wide text-ink-faint">{label}</dt>
+      <dt className="text-size-12 font-extrabold uppercase tracking-wide text-ink-faint">{label}</dt>
       <dd className="mt-0.5 break-words font-bold text-ink">{children}</dd>
     </div>
   );
@@ -28,7 +28,7 @@ export function FirstDirectorConfirmDialog({ open, onOpenChange, form, onConfirm
       confirmVariant="primary"
       onConfirm={onConfirm}
     >
-      <dl className="grid gap-2.5 text-sm">
+      <dl className="grid gap-2.5 text-size-14">
         <SummaryItem label="Institución">{form.institutionName.trim()}</SummaryItem>
         <SummaryItem label="Director">
           {form.firstName.trim()} {form.lastName.trim()} · <span className="tabular-nums">{documentLabel(form.documentType)} {form.documentNumber.trim()}</span>

@@ -3,6 +3,7 @@ import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Notice } from '@/components/Notice';
 
 const MOTIVOS = {
   ABANDONO: 'Abandono',
@@ -62,9 +63,9 @@ export function DarDeBajaModal({ open, onClose, onConfirmar, isPending, error })
         </div>
 
         {error && (
-          <div role="alert" className="rounded-xl bg-danger-bg px-4 py-2 text-size-13 font-semibold text-danger">
+          <Notice tone="danger" role="alert" className="font-semibold">
             {error}
-          </div>
+          </Notice>
         )}
 
         <DialogFooter>

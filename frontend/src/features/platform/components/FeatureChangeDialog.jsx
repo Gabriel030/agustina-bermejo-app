@@ -1,3 +1,5 @@
+import { ChangesTable } from '@/components/ChangesTable';
+import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { useState } from 'react';
 import ConfirmActionDialog from '@/components/ConfirmActionDialog';
 import { Textarea } from '@/components/ui/textarea';
@@ -9,6 +11,7 @@ import { usePreviewFeatureChange } from '@/features/platform/hooks/usePreviewFea
 import { useCountdown } from '@/features/platform/hooks/useCountdown';
 import { FeatureImpactStep } from '@/features/platform/components/FeatureImpactStep';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { Notice } from '@/components/Notice';
 
 const REASON_MIN = 5;
 const REASON_MAX = 500;
@@ -20,10 +23,14 @@ function titleOf(code, target) {
 }
 
 function DiffTable({ rows }) {
+  const isCompactViewport = useMediaQuery('(max-width: 767px)');
+  if (isCompactViewport) {
+    return <ChangesTable rows={rows.map((row) => ({ key: row.label, label: row.label, today: row.today, next: row.next, difference: row.diff }))} />;
+  }
   return (
-    <Table className="w-full text-left text-sm">
+    <Table className="w-full text-left text-size-14">
       <TableHeader>
-        <TableRow className="text-xs text-ink-faint">
+        <TableRow className="text-size-12 text-ink-faint">
           <TableHead scope="col" className="py-1 pr-2 font-semibold"><span className="sr-only">Concepto</span></TableHead>
           <TableHead scope="col" className="py-1 pr-2 font-semibold">Hoy</TableHead>
           <TableHead scope="col" className="py-1 pr-2 font-semibold">Nuevo</TableHead>
@@ -33,7 +40,7 @@ function DiffTable({ rows }) {
       <TableBody>
         {rows.map((row) => (
           <TableRow key={row.label} className="border-t border-line">
-            <TableHead scope="row" className="h-auto py-1.5 pr-2 text-sm font-medium normal-case tracking-normal text-ink whitespace-normal">{row.label}</TableHead>
+            <TableHead scope="row" className="h-auto py-1.5 pr-2 text-size-14 font-medium normal-case tracking-normal text-ink whitespace-normal">{row.label}</TableHead>
             <TableCell className="py-1.5 pr-2 text-ink-soft">{row.today}</TableCell>
             <TableCell className="py-1.5 pr-2 font-semibold text-ink">{row.next}</TableCell>
             <TableCell className="py-1.5 text-ink-soft">{row.diff}</TableCell>
@@ -123,21 +130,21 @@ export function FeatureChangeDialog({ change, features, onClose, onRefresh }) {
     >
       <div className="flex flex-col gap-3">
         {stale && (
-          <div role="alert" className="rounded-xl bg-warning-bg p-3 text-sm text-warning">
+          <Notice tone="warning" role="alert">
             <b>{featureErrorMessage(mutation.error)}</b> Recargá para ver cómo quedó; tu motivo se conserva.
-          </div>
+          </Notice>
         )}
         {alreadyThere && (
-          <div role="status" className="rounded-xl bg-accent-soft p-3 text-sm text-primary">
+          <Notice tone="accent" role="status">
             <b>Ya estaba así.</b> No hace falta confirmar.
-          </div>
+          </Notice>
         )}
         {onImpactStep && !alreadyThere && (
           <FeatureImpactStep query={preview} secondsLeft={secondsLeft} onRecalculate={backToImpact} />
         )}
         {!onImpactStep && !alreadyThere && <DiffTable rows={changeRows(code, current, target)} />}
         {!onImpactStep && !alreadyThere && FEATURE_CATALOG[code].paymentMethod && target.enabled && (
-          <p className="rounded-xl bg-accent-soft p-3 text-sm text-primary">Esto lo habilita para el instituto. El Director decide si lo prende.</p>
+          <Notice tone="accent">Esto lo habilita para el instituto. El Director decide si lo prende.</Notice>
         )}
         {!onImpactStep && (
           <div className="flex flex-col gap-1.5">
@@ -150,13 +157,13 @@ export function FeatureChangeDialog({ change, features, onClose, onRefresh }) {
               rows={3}
               aria-describedby="feature-change-reason-help"
             />
-            <div id="feature-change-reason-help" className="flex justify-between text-xs text-ink-faint">
+            <div id="feature-change-reason-help" className="flex justify-between text-size-12 text-ink-faint">
               <span>Entre {REASON_MIN} y {REASON_MAX} caracteres. Queda en el historial.</span>
               <span>{reason.length}/{REASON_MAX}</span>
             </div>
           </div>
         )}
-        {failure && <div role="alert" className="text-sm font-semibold text-danger">{failure}</div>}
+        {failure && <div role="alert" className="text-size-14 font-semibold text-danger">{failure}</div>}
       </div>
     </ConfirmActionDialog>
   );

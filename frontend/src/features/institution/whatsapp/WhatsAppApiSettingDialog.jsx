@@ -14,6 +14,7 @@ import {
   whatsAppErrorMessage,
 } from './whatsAppApi';
 import { useChangeWhatsAppSetting } from './useWhatsApp';
+import { Notice } from '@/components/Notice';
 
 function Consequences({ turningOn, dailyLimit }) {
   if (!turningOn) {
@@ -44,10 +45,10 @@ function Consequences({ turningOn, dailyLimit }) {
 
 function DialogAlert({ children }) {
   return (
-    <div role="alert" className="flex items-start gap-2 rounded-xl bg-danger-bg p-3 text-size-13 text-ink">
+    <Notice tone="danger" role="alert" className="flex items-start gap-2">
       <TriangleAlert className="mt-0.5 size-4 shrink-0 text-danger-ink" aria-hidden="true" />
       <span>{children}</span>
-    </div>
+    </Notice>
   );
 }
 
