@@ -22,7 +22,7 @@ const DIRECTOR_SCREENS = [
   'financiero', 'alumnos', 'listas-de-espera', 'periodos', 'oferta-academica', 'oferta-academica/calendario',
   'gestion-academica', 'aprobaciones', 'cierres-de-comision', 'mesas-de-examen', 'esquemas-evaluacion',
   'financiero/anios-lectivos', 'facturacion', 'precios', 'descuentos', 'corridas-de-facturacion',
-  'constancias', 'personal', 'importacion-inicial', 'ajustes-del-instituto',
+  'constancias', 'personal', 'importacion-inicial', 'ajustes-del-instituto', 'whatsapp',
 ];
 
 const EMPTY_LISTS = [
@@ -55,6 +55,10 @@ describe('director screens request profile', () => {
     server.use(
       http.get(`${API}/me`, () => HttpResponse.json(profileFixture({ roles: ['DIRECTOR'] }))),
       ...EMPTY_LISTS.map((path) => http.get(`${API}${path}`, () => HttpResponse.json(contractList(path, [])))),
+      http.get(`${API}/institute-settings/notifications/whatsapp`, () => HttpResponse.json({ enabled: false, providerConfigured: true, dailyLimit: 250, pendingRequirements: [], version: 1 })),
+      http.get(`${API}/institute-settings/notifications/whatsapp/templates`, () => HttpResponse.json([])),
+      http.get(`${API}/message-templates`, () => HttpResponse.json([])),
+      http.get(`${API}/institute-settings/audit`, () => HttpResponse.json({ content: [], totalElements: 0 })),
       http.get(`${API}/financial-dashboard`, () => HttpResponse.json({ studentsInDebt: 0, studentsUpToDate: 0, totalsByCurrency: [{ totalDebt: { amount: '0.00', currency: 'ARS' }, monthlyProjected: { amount: '0.00', currency: 'ARS' }, monthlyCollected: { amount: '0.00', currency: 'ARS' }, monthlyDebt: { amount: '0.00', currency: 'ARS' } }] })),
       http.get(`${API}/financial-dashboard/debtors/page`, () => HttpResponse.json({ items: [], page: 0, size: 25, totalElements: 0 })),
       http.get(`${API}/billing/metrics/first-month`, () => HttpResponse.json({ month: null })),

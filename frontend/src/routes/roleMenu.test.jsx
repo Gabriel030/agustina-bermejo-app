@@ -140,7 +140,7 @@ describe('role menu manifest', () => {
     const institution = groups.find((group) => group.id === 'institution');
     expect(institution.sections).toBeUndefined();
     expect(institution.items.map((item) => item.to.replace('/director/', ''))).toEqual([
-      'ajustes-del-instituto', 'importacion-inicial', 'auditoria', 'permisos', 'backups',
+      'ajustes-del-instituto', 'whatsapp', 'importacion-inicial', 'auditoria', 'permisos', 'backups',
     ]);
   });
 
