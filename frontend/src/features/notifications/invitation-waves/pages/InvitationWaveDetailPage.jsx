@@ -1,10 +1,11 @@
-import { ArrowLeft } from 'lucide-react';
-import { Link, useParams, useSearchParams } from 'react-router-dom';
+import { useParams, useSearchParams } from 'react-router-dom';
 import { EmptyState } from '@/components/EmptyState';
 import { GlassCard } from '@/components/GlassCard';
 import { KpiFilterChip } from '@/components/KpiFilterChip';
 import { LoadErrorState } from '@/components/LoadErrorState';
+import { KpiSegmentedGroup } from '@/components/KpiSegmentedGroup';
 import { PageContainer } from '@/components/PageContainer';
+import { PageTitle } from '@/components/PageTitle';
 import { Paginador } from '@/components/Paginador';
 import { Skeleton } from '@/components/Skeleton';
 import { Button } from '@/components/ui/button';
@@ -37,23 +38,12 @@ const COUNT_FIELD = {
   ACTIVATED: 'activatedTotal',
 };
 
-function BackLink({ to }) {
-  return (
-    <Button asChild variant="text" className="min-h-11 w-fit px-0 md:min-h-8">
-      <Link to={to}>
-        <ArrowLeft aria-hidden="true" />
-        Volver a Invitaciones
-      </Link>
-    </Button>
-  );
-}
-
 function WaveHeader({ wave, controller }) {
   return (
     <div className="flex flex-wrap items-start justify-between gap-3">
       <div className="flex min-w-0 flex-col gap-1.5">
-        <h1 className="font-heading text-2xl font-bold tracking-tight text-ink">{wave.name}</h1>
-        <p className="text-sm text-ink-soft">
+        <PageTitle>{wave.name}</PageTitle>
+        <p className="text-size-14 text-ink-soft">
           Lote: {wave.importBatchName ?? '—'} · Creada el {formatInstantDate(wave.createdAt)}
         </p>
         <WaveStatusPill status={wave.status} />
@@ -80,12 +70,13 @@ function WaveSummary({ wave }) {
 
 function StatusFilters({ wave, status, onChange }) {
   return (
-    <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-6" role="group" aria-label="Filtrar destinatarios por estado">
+    <KpiSegmentedGroup label="Filtrar destinatarios por estado">
       {RECIPIENT_STATUS_ORDER.map((key) => {
         const count = wave[COUNT_FIELD[key]] ?? 0;
         return (
           <KpiFilterChip
             key={key}
+            variant="segmented"
             label={RECIPIENT_STATUS[key].plural}
             count={formatDecimal(count)}
             pressed={status === key}
@@ -94,7 +85,7 @@ function StatusFilters({ wave, status, onChange }) {
           />
         );
       })}
-    </div>
+    </KpiSegmentedGroup>
   );
 }
 
@@ -106,7 +97,7 @@ function RecipientsSection({ wave, settings, status, page, onStatusChange, onPag
   return (
     <GlassCard className="flex flex-col gap-3 p-3 sm:p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="font-heading text-base font-semibold text-ink">
+        <h2 className="font-heading text-size-16 font-semibold text-ink">
           Destinatarios{total != null ? ` · ${formatDecimal(total)}` : ''}
           {filterLabel ? ` ${filterLabel}` : ''}
         </h2>
@@ -154,6 +145,7 @@ export function InvitationWaveDetailPage() {
   const [params, setParams] = useSearchParams();
   const status = RECIPIENT_STATUS_ORDER.includes(params.get('status')) ? params.get('status') : null;
   const page = Math.max(1, Number(params.get('page')) || 1);
+  const backLink = { to: basePath, label: 'Volver a Invitaciones' };
   const waveQuery = useInvitationWave(waveId, { enabled: access.read });
   const settings = useInvitationWaveSettings({ enabled: access.read });
 
@@ -166,17 +158,15 @@ export function InvitationWaveDetailPage() {
 
   if (!access.read || waveQuery.error?.status === 403) {
     return (
-      <PageContainer>
-        <BackLink to={basePath} />
-        <NoAccessState permission={READ_PERMISSION} />
+      <PageContainer back={backLink}>
+                <NoAccessState permission={READ_PERMISSION} />
       </PageContainer>
     );
   }
   if (waveQuery.isLoading) {
     return (
-      <PageContainer>
-        <BackLink to={basePath} />
-        <div role="status" aria-label="Cargando" className="flex flex-col gap-4">
+      <PageContainer back={backLink}>
+                <div role="status" aria-label="Cargando" className="flex flex-col gap-4">
           <Skeleton className="h-8 w-64" />
           <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-6">
             {Array.from({ length: 6 }, (_, index) => (
@@ -191,17 +181,15 @@ export function InvitationWaveDetailPage() {
   if (waveQuery.error?.code === 'INVITATION_WAVE_NOT_FOUND') return <WaveNotFound error={waveQuery.error} basePath={basePath} />;
   if (waveQuery.isError) {
     return (
-      <PageContainer>
-        <BackLink to={basePath} />
-        <LoadErrorState error={waveQuery.error} onRetry={waveQuery.refetch} resource="la oleada" />
+      <PageContainer back={backLink}>
+                <LoadErrorState error={waveQuery.error} onRetry={waveQuery.refetch} resource="la oleada" />
       </PageContainer>
     );
   }
 
   return (
-    <PageContainer>
-      <BackLink to={basePath} />
-      <WaveContent
+    <PageContainer back={backLink}>
+            <WaveContent
         wave={waveQuery.data}
         settings={settings.data}
         access={access}

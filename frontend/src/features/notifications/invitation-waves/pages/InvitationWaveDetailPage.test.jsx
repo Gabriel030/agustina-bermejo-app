@@ -96,7 +96,7 @@ describe('InvitationWaveDetailPage recipients', () => {
 
     const filters = await screen.findByRole('group', { name: 'Filtrar destinatarios por estado' });
     const labels = within(filters).getAllByRole('button').map((button) => button.textContent);
-    expect(labels).toEqual(['28 Pendientes', '15 En cola', '40 Enviados', '6 Fallidos', '22 Excluidos', '29 Activaron']);
+    expect(labels).toEqual(['Pendientes 28', 'En cola 15', 'Enviados 40', 'Fallidos 6', 'Excluidos 22', 'Activaron 29']);
   });
 
   it('filtersTheRecipientsByStatusAndKeepsItInTheUrl', async () => {
@@ -104,10 +104,10 @@ describe('InvitationWaveDetailPage recipients', () => {
     await screen.findByText('Apellido4001, Nombre4001');
     expect(screen.getByText('Apellido4004, Nombre4004')).toBeInTheDocument();
 
-    await userEvent.click(screen.getByRole('button', { name: '6 Fallidos' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Fallidos 6' }));
 
     expect(await screen.findByRole('heading', { level: 2, name: /Destinatarios · 1 fallidos/ })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: '6 Fallidos' })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByRole('button', { name: 'Fallidos 6' })).toHaveAttribute('aria-pressed', 'true');
     expect(screen.queryByText('Apellido4001, Nombre4001')).not.toBeInTheDocument();
     expect(container).toBeTruthy();
 
@@ -120,7 +120,7 @@ describe('InvitationWaveDetailPage recipients', () => {
 
     expect(await screen.findByText('Apellido4003, Nombre4003')).toBeInTheDocument();
     expect(screen.queryByText('Apellido4001, Nombre4001')).not.toBeInTheDocument();
-    expect(screen.getByRole('button', { name: '40 Enviados' })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByRole('button', { name: 'Enviados 40' })).toHaveAttribute('aria-pressed', 'true');
   });
 
   it('explainsEachStatusInTheDetailColumn', async () => {

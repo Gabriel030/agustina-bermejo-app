@@ -28,14 +28,14 @@ function PendingCounter({ query, count }) {
   if (query.isLoading) {
     return <Skeleton className="h-8 w-12" />;
   }
-  return <div className="font-heading text-2xl font-bold text-ink">{query.isError ? '—' : (count ?? (query.data ?? []).length)}</div>;
+  return <div className="font-heading text-size-22 font-bold text-ink">{query.isError ? '—' : (count ?? (query.data ?? []).length)}</div>;
 }
 
 function PreviewRow({ to, title, dateLabel, date }) {
   return (
     <Link
       to={to}
-      className="flex items-center justify-between gap-4 rounded-2xl px-4 py-2.5 transition-colors hover:bg-neutral-bg/60"
+      className="flex items-center justify-between gap-4 rounded-2xl px-4 py-2.5 transition-colors hover:bg-(--row-hover)"
     >
       <div className="text-size-13-5 font-semibold text-ink">{title}</div>
       <div className="text-size-12 text-ink-faint">{dateLabel} {formatearFecha(date) ?? '—'} · {ageLabel(date)}</div>
@@ -50,7 +50,7 @@ function SeccionPreview({ titulo, ruta, cargando, fallo, items, tituloVacio, ren
     <GlassCard className="flex flex-col gap-1 p-4">
       <Link
         to={ruta}
-        className="flex items-center justify-between rounded-xl px-2 pb-2 transition-colors hover:bg-neutral-bg/40"
+        className="flex items-center justify-between rounded-xl px-2 pb-2 transition-colors hover:bg-(--row-hover)"
       >
         <div className="font-heading text-size-14-5 font-semibold text-ink">{titulo}</div>
         <div className="flex items-center gap-1 text-size-12-5 font-semibold text-primary">
@@ -86,11 +86,7 @@ export function DirectorAprobaciones() {
   const listaBillingPendientes = billingQuery.data?.items ?? [];
 
   return (
-    <PageContainer>
-      <div>
-        <h1 className="font-heading text-2xl font-bold text-ink">Aprobaciones</h1>
-        <p className="mt-0.5 text-sm text-ink-soft">Trámites esperando tu decisión</p>
-      </div>
+    <PageContainer title="Aprobaciones" description="Trámites esperando tu decisión">
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
         <Link to="/director/aprobaciones/egresos" className="block rounded-[inherit]">
@@ -135,7 +131,7 @@ export function DirectorAprobaciones() {
           <Link
             key={r.id}
             to="/director/aprobaciones/facturacion"
-            className="flex items-center justify-between gap-4 rounded-2xl px-4 py-2.5 transition-colors hover:bg-neutral-bg/60"
+            className="flex items-center justify-between gap-4 rounded-2xl px-4 py-2.5 transition-colors hover:bg-(--row-hover)"
           >
             <div className="text-size-13-5 font-semibold text-ink">
               {r.operationLabel} · {r.studentName ?? r.summary}

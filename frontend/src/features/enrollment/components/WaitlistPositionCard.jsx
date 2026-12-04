@@ -51,9 +51,9 @@ export function WaitlistPositionCard({ entry, showName = true }) {
         </div>
       )}
       <div className="flex flex-col gap-0.5">
-        <span className="text-size-11 font-semibold uppercase tracking-wide text-ink-faint">Tu lugar</span>
+        <span className="text-size-12 font-semibold uppercase tracking-wide text-ink-faint">Tu lugar</span>
         <span className="flex items-baseline gap-2">
-          <span className="font-heading text-4xl font-bold tabular-nums text-ink">{position}</span>
+          <span className="font-heading text-size-26 font-bold tabular-nums text-ink">{position}</span>
           <span className="text-size-13 tabular-nums text-ink-soft">de {totalWaiting}</span>
         </span>
       </div>

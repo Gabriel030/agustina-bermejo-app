@@ -173,6 +173,26 @@ describe('SolicitudesDeIngreso', () => {
     await waitFor(() => expect(requests.at(-1)).toBe('page=0&size=10&search=valen'));
   });
 
+  it('filters the history by state with a segmented chip that sends the status to the server', async () => {
+    mockPending();
+    const requests = [];
+    server.use(
+      http.get(`${API}/program-enrollment-applications/history`, ({ request }) => {
+        requests.push(new URL(request.url).searchParams.toString());
+        return HttpResponse.json({ items: [application({ id: 40, status: 'REJECTED' })], totalElements: 1 });
+      }),
+    );
+    renderList('/preceptor/solicitudes-de-ingreso?tab=historial');
+    await screen.findByText('Rechazada');
+    expect(screen.getByRole('button', { name: 'Todos los estados' })).toHaveAttribute('aria-pressed', 'true');
+
+    await userEvent.click(screen.getByRole('button', { name: 'Rechazadas' }));
+
+    await waitFor(() => expect(requests.at(-1)).toBe('page=0&size=10&status=REJECTED'));
+    expect(screen.getByRole('button', { name: 'Rechazadas' })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByRole('button', { name: 'Todos los estados' })).toHaveAttribute('aria-pressed', 'false');
+  });
+
   it('distinguishes an empty history from a search without matches', async () => {
     mockPending();
     server.use(http.get(`${API}/program-enrollment-applications/history`, () => HttpResponse.json({ items: [], totalElements: 0 })));

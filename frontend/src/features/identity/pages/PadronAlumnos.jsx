@@ -4,7 +4,8 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Search, ChevronRight, MailWarning, FileWarning, CalendarX, MessageSquareText } from 'lucide-react';
 import { PageContainer } from '@/components/PageContainer';
 import { GlassCard } from '@/components/GlassCard';
-import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
+import { KpiFilterChip } from '@/components/KpiFilterChip';
+import { KpiSegmentedGroup } from '@/components/KpiSegmentedGroup';
 import { Input } from '@/components/ui/input';
 import { Skeleton } from '@/components/Skeleton';
 import { EmptyState } from '@/components/EmptyState';
@@ -92,7 +93,7 @@ function FilaAlumno({ alumno, onClick, withdrawn }) {
       <div className="flex shrink-0 items-center gap-3">
         <div className="flex flex-col items-end gap-0.5">
           <span className="font-mono text-size-13 text-ink-soft">{alumno.dni}</span>
-          <span className="text-size-11 text-ink-faint">
+          <span className="text-size-12 text-ink-faint">
             {ESTADO_ONBOARDING[alumno.onboardingStatus] ?? alumno.onboardingStatus}
           </span>
         </div>
@@ -225,69 +226,65 @@ export function PadronAlumnos() {
   const totalPages = alumnosPage ? Math.max(1, Math.ceil(alumnosPage.totalElements / alumnosPage.size)) : 1;
 
   return (
-    <PageContainer>
-      <div className="flex flex-col gap-4">
-        <div className="flex items-center justify-between">
-          <h1 className="font-heading text-xl font-bold text-ink">Padrón de alumnos</h1>
-          {STAFF_REGISTRATION_ROLES.includes(rolBase) && (
-            <Button variant="primary" onClick={() => navigate(`/${rolBase}/alumnos/nuevo`)}>Nuevo alumno</Button>
-          )}
+    <PageContainer
+      title="Padrón de alumnos"
+      action={
+        STAFF_REGISTRATION_ROLES.includes(rolBase) ? (
+          <Button variant="primary" onClick={() => navigate(`/${rolBase}/alumnos/nuevo`)}>Nuevo alumno</Button>
+        ) : null
+      }
+    >
+      <KpiSegmentedGroup label="Filtrar por estado">
+        {TABS.map((tab) => (
+          <KpiFilterChip
+            key={tab.id}
+            variant="segmented"
+            label={tab.label}
+            pressed={tabActivo === tab.id}
+            onClick={() => handleTabChange(tab.id)}
+          />
+        ))}
+      </KpiSegmentedGroup>
+
+      <GlassCard className="flex flex-col gap-3 p-4">
+        <div className="relative">
+          <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-ink-faint" />
+          <Input
+            placeholder="Buscar por nombre, apellido, DNI o legajo…"
+            value={searchInput}
+            onChange={(e) => {
+              setSearchInput(e.target.value);
+              setPage(0);
+            }}
+            className="pl-9"
+          />
         </div>
 
-        <GlassCard className="flex flex-col gap-3 p-4">
-          <div className="relative">
-            <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-ink-faint" />
-            <Input
-              placeholder="Buscar por nombre, apellido, DNI o legajo…"
-              value={searchInput}
-              onChange={(e) => {
-                setSearchInput(e.target.value);
-                setPage(0);
-              }}
-              className="pl-9"
+        {tabActivo === 'prospectos' ? (
+          <ListaProspectos
+            search={searchDebounced}
+            page={page}
+            onPageChange={setPage}
+            navigate={navigate}
+            rolBase={rolBase}
+            tabActivo={tabActivo}
+          />
+        ) : (
+          <>
+            <ListaAlumnos
+              alumnos={alumnos}
+              isLoading={isLoading}
+              isError={isError}
+              error={error}
+              onRetry={refetch}
+              navigate={navigate}
+              rolBase={rolBase}
+              tabActivo={tabActivo}
             />
-          </div>
-
-          <Tabs value={tabActivo} onValueChange={handleTabChange}>
-            <TabsList variant="line">
-              {TABS.map((tab) => (
-                <TabsTrigger key={tab.id} value={tab.id} className="flex-1">
-                  {tab.label}
-                </TabsTrigger>
-              ))}
-            </TabsList>
-
-            {TABS.map((tab) => (
-              <TabsContent key={tab.id} value={tab.id} className="mt-2">
-                {tab.id === 'prospectos' ? (
-                  <ListaProspectos
-                    search={searchDebounced}
-                    page={page}
-                    onPageChange={setPage}
-                    navigate={navigate}
-                    rolBase={rolBase}
-                    tabActivo={tabActivo}
-                  />
-                ) : (
-                  <>
-                    <ListaAlumnos
-                      alumnos={alumnos}
-                      isLoading={isLoading}
-                      isError={isError}
-                      error={error}
-                      onRetry={refetch}
-                      navigate={navigate}
-                      rolBase={rolBase}
-                      tabActivo={tabActivo}
-                    />
-                    <Paginador page={page + 1} totalPages={totalPages} onChange={(next) => setPage(next - 1)} />
-                  </>
-                )}
-              </TabsContent>
-            ))}
-          </Tabs>
-        </GlassCard>
-      </div>
+            <Paginador page={page + 1} totalPages={totalPages} onChange={(next) => setPage(next - 1)} />
+          </>
+        )}
+      </GlassCard>
     </PageContainer>
   );
 }
