@@ -129,7 +129,7 @@ describe('ProgressBar', () => {
 
 describe('library and theme guardrails', () => {
   it('pins recharts to an exact version', () => {
-    expect(JSON.parse(packageJson).dependencies.recharts).toBe('3.8.0');
+    expect(JSON.parse(packageJson).dependencies.recharts).toBe('3.11.3');
   });
 
   it('draws series only from design tokens defined for light and dark', () => {
