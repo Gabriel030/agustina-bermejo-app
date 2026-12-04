@@ -67,14 +67,13 @@ function AvatarTribunal({ tribunal }) {
       {visibles.map((t, i) => (
         <div
           key={t.id}
-          className="flex h-8 w-8 items-center justify-center rounded-control border-2 border-surface bg-brand text-size-12 font-bold text-on-accent"
-          style={{ marginLeft: i === 0 ? 0 : -8 }}
+          className={`flex h-8 w-8 items-center justify-center rounded-control border-2 border-surface bg-brand text-size-12 font-bold text-on-accent ${i === 0 ? '' : '-ml-1.5'}`}
         >
           {iniciales(t.name)}
         </div>
       ))}
       {restantes > 0 && (
-        <div className="flex h-8 w-8 items-center justify-center rounded-control border-2 border-surface bg-neutral-ink text-size-12 font-bold text-on-accent" style={{ marginLeft: -8 }}>
+        <div className="flex h-8 w-8 items-center justify-center rounded-control border-2 border-surface -ml-1.5 bg-neutral-ink text-size-12 font-bold text-on-accent">
           +{restantes}
         </div>
       )}

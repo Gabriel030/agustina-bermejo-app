@@ -37,6 +37,12 @@ describe('MonthGrid', () => {
     expect(screen.getByRole('button', { name: '3 de noviembre, sin feriado' })).toBeInTheDocument();
   });
 
+  it('keeps a holiday cell background on hover and focus instead of the button defaults', () => {
+    render(<Harness />);
+    const cell = screen.getByRole('button', { name: '25 de noviembre: Navidad adelantada, Nacional' });
+    expect(cell).toHaveClass('hover:bg-transparent', 'bg-accent-soft', 'focus-visible:border-transparent');
+  });
+
   it('selects the day on click', async () => {
     const onSelect = vi.fn();
     render(<Harness onSelect={onSelect} />);
