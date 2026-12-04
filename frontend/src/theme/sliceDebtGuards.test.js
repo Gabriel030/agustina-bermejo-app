@@ -44,15 +44,15 @@ const RULES = {
     detect: (text) => /<h1(?=[\s>])/.test(text),
   },
   noHandMadeNoticeBox: {
-    ceiling: 100,
+    ceiling: 85,
     detect: (text) => anyLine(text, new RegExp(`(?=.*${HAND_MADE_NOTICE_BACKGROUND.source})(?=.*${ROUNDED_BOX.source})`)),
   },
   noTailwindTextScale: {
-    ceiling: 189,
+    ceiling: 174,
     detect: (text) => anyLine(text, TAILWIND_TEXT_SCALE),
   },
   noSubFloorTextSize: {
-    ceiling: 87,
+    ceiling: 80,
     detect: (text) => anyLine(text, SUB_FLOOR_TEXT_SIZE),
   },
   dataTableNeedsEmptyState: {

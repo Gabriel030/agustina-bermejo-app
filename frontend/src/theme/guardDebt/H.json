@@ -4,50 +4,9 @@
     "/src/features/platform/components/FeatureChangeDialog.jsx"
   ],
   "noHandMadeNoticeBox": [
-    "/src/features/academic-structure/components/NuevaCohortDialog.jsx",
-    "/src/features/academic-structure/components/TermActionDialog.jsx",
-    "/src/features/attendance/components/ExportAttendanceDialog.jsx",
-    "/src/features/attendance/components/JustificarAusenciaDialog.jsx",
-    "/src/features/attendance/components/JustificarFaltaDialog.jsx",
-    "/src/features/attendance/components/ModalSolicitarModificacion.jsx",
     "/src/features/audit/components/AuditDetailSheet.jsx",
     "/src/features/evaluation/components/ClosurePrerequisitesSheet.jsx",
-    "/src/features/evaluation/components/ExamBoardCorrectionSheet.jsx",
-    "/src/features/identity/components/DarDeBajaModal.jsx",
-    "/src/features/identity/components/ResetPasswordModal.jsx",
-    "/src/features/institution/whatsapp/WhatsAppApiSettingDialog.jsx",
-    "/src/features/permissions/components/ChangeStaffRoleDialog.jsx",
-    "/src/features/permissions/components/PermissionModeDialog.jsx",
     "/src/features/permissions/components/ReviewChangesDialog.jsx",
-    "/src/features/platform/components/FeatureChangeDialog.jsx",
-    "/src/features/platform/components/FirstDirectorConfirmDialog.jsx",
-    "/src/features/workspace/components/EquivalenceRecordDialog.jsx",
-    "/src/features/workspace/components/EquivalenceVoidDialog.jsx"
-  ],
-  "noSubFloorTextSize": [
-    "/src/features/academic-structure/components/CohortProgramPickerDialog.jsx",
-    "/src/features/academic-structure/components/NuevaCohortDialog.jsx",
-    "/src/features/academic-structure/components/SectionScheduleRequestSheet.jsx",
-    "/src/features/evaluation/components/ReprogramarMesaDialog.jsx",
-    "/src/features/permissions/components/ReviewChangesDialog.jsx",
-    "/src/features/workspace/components/EquivalenceDetailSheet.jsx",
-    "/src/features/workspace/components/SubjectDetailSheet.jsx"
-  ],
-  "noTailwindTextScale": [
-    "/src/features/academic-structure/components/TermActionDialog.jsx",
-    "/src/features/attendance/components/JustificarFaltaDialog.jsx",
-    "/src/features/audit/components/AuditDetailSheet.jsx",
-    "/src/features/data-import/components/TypedConfirmDialog.jsx",
-    "/src/features/evaluation/components/ClosureApproveDialog.jsx",
-    "/src/features/evaluation/components/ClosurePrerequisitesSheet.jsx",
-    "/src/features/evaluation/components/ExamBoardCorrectionSheet.jsx",
-    "/src/features/evaluation/components/GradeCorrectionSheet.jsx",
-    "/src/features/evaluation/components/GradeStudentSheet.jsx",
-    "/src/features/evaluation/components/ReprogramarMesaDialog.jsx",
-    "/src/features/identity/components/WithdrawEnrollmentDialog.jsx",
-    "/src/features/platform/components/FeatureChangeDialog.jsx",
-    "/src/features/platform/components/FirstDirectorConfirmDialog.jsx",
-    "/src/features/workspace/components/EquivalenceRecordDialog.jsx",
-    "/src/features/workspace/components/EquivalenceVoidDialog.jsx"
+    "/src/features/platform/components/FirstDirectorConfirmDialog.jsx"
   ]
 }
