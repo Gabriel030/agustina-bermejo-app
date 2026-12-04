@@ -243,6 +243,57 @@ describe('HeroSlider', () => {
     expect(activeTitle()).toBe('Título 1');
   });
 
+  it('moves focus to the new slide when an arrow key is pressed inside a slide', () => {
+    renderSlider(3);
+    const link = screen.getByRole('link', { name: 'Acción 1' });
+    link.focus();
+
+    fireEvent.keyDown(link, { key: 'ArrowRight' });
+
+    const slides = screen.getAllByRole('group', { hidden: true });
+    expect(slides[1]).toHaveFocus();
+    expect(document.body).not.toHaveFocus();
+  });
+
+  it('keeps focus on the control when an arrow key is pressed on it', () => {
+    renderSlider(3);
+    const next = screen.getByRole('button', { name: 'Diapositiva siguiente' });
+    next.focus();
+
+    fireEvent.keyDown(next, { key: 'ArrowRight' });
+
+    expect(activeTitle()).toBe('Título 2');
+    expect(next).toHaveFocus();
+  });
+
+  it('forgets a swipe that the browser cancels', () => {
+    renderSlider(3);
+    const track = screen.getAllByRole('group', { hidden: true })[0].parentElement;
+
+    fireEvent.pointerDown(track, { pointerType: 'touch', clientX: 200 });
+    fireEvent.pointerCancel(track, { pointerType: 'touch' });
+    fireEvent.pointerUp(track, { pointerType: 'touch', clientX: 100 });
+
+    expect(activeTitle()).toBe('Título 1');
+  });
+
+  it('does not follow the link of a call to action under a swipe', () => {
+    renderSlider(3);
+    const track = screen.getAllByRole('group', { hidden: true })[0].parentElement;
+    const link = screen.getByRole('link', { name: 'Acción 1' });
+
+    fireEvent.pointerDown(link, { pointerType: 'touch', clientX: 200 });
+    fireEvent.pointerUp(link, { pointerType: 'touch', clientX: 100 });
+    const swipeClick = fireEvent.click(link);
+
+    expect(activeTitle()).toBe('Título 2');
+    expect(swipeClick).toBe(false);
+    expect(track).toBeInTheDocument();
+
+    const tapClick = fireEvent.click(screen.getByRole('link', { name: 'Acción 2' }));
+    expect(tapClick).toBe(true);
+  });
+
   describe('with reduced motion', () => {
     beforeEach(() => stubMedia({ reducedMotion: true }));
 

@@ -151,8 +151,13 @@ describe('Catalogo hero', () => {
     const hero = await screen.findByRole('region', HERO_NAME);
     expect(within(hero).getByText('Completa')).toBeInTheDocument();
     const cta = within(hero).getByRole('button', { name: 'Reservar mi lugar' });
-    expect(cta).toBeDisabled();
+    expect(cta).toHaveAttribute('aria-disabled', 'true');
+    expect(cta).not.toBeDisabled();
     expect(cta).toHaveAccessibleDescription('Esta charla ya no tiene lugares.');
+    cta.focus();
+    expect(cta).toHaveFocus();
+    await userEvent.click(cta);
+    expect(window.location.pathname).not.toBe('/alumno/reuniones-informativas');
     expect(within(hero).queryByRole('link')).not.toBeInTheDocument();
   });
 
@@ -230,8 +235,33 @@ describe('Catalogo hero', () => {
     expect(screen.queryByRole('region', HERO_NAME)).not.toBeInTheDocument();
   });
 
-  it('shows a loading placeholder while the sources load', async () => {
+  it('reserves no height while loading when no slide is guaranteed', async () => {
     serve({ programs: [closingProgram] });
+    server.use(http.get(`${API}/programs/:id/cohorts`, () => new Promise(() => {})));
+    renderCatalogo();
+
+    await screen.findByText('Licenciatura en Administración');
+    expect(screen.queryByRole('status', { name: 'Cargando novedades' })).not.toBeInTheDocument();
+  });
+
+  it('does not retry the cohorts so a failure ends the loading state', async () => {
+    const served = { cohortCalls: 0 };
+    serve({ programs: [closingProgram], sessions: [upcomingSession] });
+    server.use(
+      http.get(`${API}/programs/:id/cohorts`, () => {
+        served.cohortCalls += 1;
+        return HttpResponse.json(errorBody('INTERNAL_ERROR'), { status: 500 });
+      }),
+    );
+    renderCatalogo();
+
+    const hero = await screen.findByRole('region', HERO_NAME);
+    expect(within(hero).getByText('Diseño: salida laboral')).toBeInTheDocument();
+    expect(served.cohortCalls).toBe(1);
+  });
+
+  it('shows a loading placeholder while the sources load when the session is guaranteed', async () => {
+    serve({ programs: [closingProgram], sessions: [upcomingSession] });
     server.use(http.get(`${API}/programs/:id/cohorts`, () => new Promise(() => {})));
     renderCatalogo();
 

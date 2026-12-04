@@ -159,23 +159,47 @@ export function HeroSlider({ label, slides }) {
   const count = slides.length;
   const state = useHeroSliderState(count);
   const swipeStartX = useRef(null);
-  if (count === 0) return null;
+  const swipeHappened = useRef(false);
+  const slideRefs = useRef([]);
+  const focusSlideOnChange = useRef(false);
   const { current, playing, goTo } = state;
   const carousel = count > 1;
 
+  useEffect(() => {
+    if (!focusSlideOnChange.current) return;
+    focusSlideOnChange.current = false;
+    slideRefs.current[current]?.focus();
+  }, [current]);
+
+  if (count === 0) return null;
+
   const onKeyDown = (event) => {
     if (!carousel) return;
-    if (event.key === 'ArrowLeft') goTo(current - 1);
-    else if (event.key === 'ArrowRight') goTo(current + 1);
+    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+    focusSlideOnChange.current = slideRefs.current.some((slide) => slide?.contains(event.target));
+    goTo(event.key === 'ArrowLeft' ? current - 1 : current + 1);
   };
   const onPointerDown = (event) => {
+    swipeHappened.current = false;
     if (event.pointerType === 'touch') swipeStartX.current = event.clientX;
   };
   const onPointerUp = (event) => {
     if (swipeStartX.current === null) return;
     const delta = event.clientX - swipeStartX.current;
     swipeStartX.current = null;
-    if (Math.abs(delta) > SWIPE_THRESHOLD_PX) goTo(delta < 0 ? current + 1 : current - 1);
+    if (Math.abs(delta) > SWIPE_THRESHOLD_PX) {
+      swipeHappened.current = true;
+      goTo(delta < 0 ? current + 1 : current - 1);
+    }
+  };
+  const onPointerCancel = () => {
+    swipeStartX.current = null;
+  };
+  const onClickCapture = (event) => {
+    if (!swipeHappened.current) return;
+    swipeHappened.current = false;
+    event.preventDefault();
+    event.stopPropagation();
   };
   const onBlur = (event) => {
     if (!event.currentTarget.contains(event.relatedTarget)) state.onFocusOut();
@@ -198,12 +222,18 @@ export function HeroSlider({ label, slides }) {
         aria-live={carousel && !playing ? 'polite' : 'off'}
         onPointerDown={carousel ? onPointerDown : undefined}
         onPointerUp={carousel ? onPointerUp : undefined}
+        onPointerCancel={carousel ? onPointerCancel : undefined}
+        onClickCapture={carousel ? onClickCapture : undefined}
       >
         {slides.map((slide, position) => {
           const active = position === current;
           return (
             <div
               key={slide.key}
+              ref={(node) => {
+                slideRefs.current[position] = node;
+              }}
+              tabIndex={-1}
               role={carousel ? 'group' : undefined}
               aria-roledescription={carousel ? 'diapositiva' : undefined}
               aria-label={carousel ? `${position + 1} de ${count}` : undefined}
@@ -211,7 +241,7 @@ export function HeroSlider({ label, slides }) {
               inert={!active}
               data-active={active}
               className={cn(
-                'col-start-1 row-start-1 transition-[opacity,visibility] duration-(--dur-base) ease-standard motion-reduce:transition-none',
+                'col-start-1 row-start-1 outline-none transition-[opacity,visibility] duration-(--dur-base) ease-standard motion-reduce:transition-none',
                 TONE_CLASSES[slide.tone] ?? TONE_CLASSES.surface,
                 active ? 'visible opacity-100' : 'invisible opacity-0',
               )}
