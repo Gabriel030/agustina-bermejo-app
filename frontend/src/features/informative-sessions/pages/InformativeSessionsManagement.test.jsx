@@ -314,6 +314,20 @@ describe('InformativeSessionsManagement create and edit', () => {
     expect(saved.body).toBeNull();
   });
 
+  it('rejectsAPastDateWhenEditingAnUpcomingSessionAndSendsNothing', async () => {
+    const user = userEvent.setup();
+    stubSessions();
+    const saved = captureBody('PUT', '/informative-sessions/1');
+    renderWithProviders(<InformativeSessionsManagement />);
+
+    const dialog = await openEditorFor(user, 'Charla de Administración');
+    fireEvent.change(within(dialog).getByLabelText('Fecha'), { target: { value: '2020-01-01' } });
+    await user.click(within(dialog).getByRole('button', { name: 'Guardar cambios' }));
+
+    expect(await within(dialog).findByText('Elegí una fecha futura.')).toBeInTheDocument();
+    expect(saved.body).toBeNull();
+  });
+
   it('warnsThatReservationsAreKeptOnlyAfterChangingTheDate', async () => {
     const user = userEvent.setup();
     stubSessions();
