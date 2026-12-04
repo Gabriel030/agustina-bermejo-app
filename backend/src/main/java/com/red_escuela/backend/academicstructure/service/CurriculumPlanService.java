@@ -32,6 +32,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 @Service
 public class CurriculumPlanService {
@@ -195,8 +196,14 @@ public class CurriculumPlanService {
 
     @Transactional(readOnly = true)
     public List<CurriculumPlanResponse> listByProgram(Long programId) {
-        return curriculumPlanRepository.findByProgramIdOrderByVersionNumberAsc(programId).stream()
-                .map(this::toResponse).toList();
+        List<CurriculumPlan> plans = curriculumPlanRepository.findByProgramIdOrderByVersionNumberAsc(programId);
+        Map<Long, Integer> subjectCountsByPlanId = programSubjectRepository
+                .countByPlanIds(plans.stream().map(CurriculumPlan::getId).toList()).stream()
+                .collect(Collectors.toMap(ProgramSubjectRepository.PlanSubjectCount::getPlanId,
+                        count -> (int) count.getSubjectCount()));
+        return plans.stream()
+                .map(plan -> toResponse(plan, subjectCountsByPlanId.getOrDefault(plan.getId(), 0)))
+                .toList();
     }
 
     @Transactional
@@ -216,8 +223,12 @@ public class CurriculumPlanService {
     }
 
     private CurriculumPlanResponse toResponse(CurriculumPlan plan) {
+        return toResponse(plan, programSubjectRepository.countByPlanId(plan.getId()));
+    }
+
+    private CurriculumPlanResponse toResponse(CurriculumPlan plan, int subjectCount) {
         int enrolledStudentCount = plan.isDraft() ? 0 : enrollmentActivityPort.countEnrolledStudentsInPlan(plan.getId());
-        return CurriculumPlanResponse.from(plan, enrolledStudentCount);
+        return CurriculumPlanResponse.from(plan, enrolledStudentCount, subjectCount);
     }
 
     private void adoptTotalsIfCurrent(CurriculumPlan plan) {

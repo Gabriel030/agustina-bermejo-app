@@ -13,10 +13,10 @@ function seedPlans() {
   const base = [['Programación I', 1], ['Análisis Matemático', 1], ['Programación II', 2], ['Base de Datos I', 2], ['Redes', 3]];
   return {
     plans: [
-      { id: 11, programId: 1, versionNumber: 1, name: 'Plan 2018', status: 'EXPIRED', validFrom: '2018-03-01', validUntil: '2023-02-28', graduationDeadline: '2026-12-31', totalYears: 3, totalCreditsRequired: 0, totalHoursRequired: null, locked: true, enrolledStudentCount: 9 },
-      { id: 12, programId: 1, versionNumber: 2, name: 'Plan 2023', status: 'ACTIVE', validFrom: '2023-03-01', validUntil: null, graduationDeadline: null, totalYears: 3, totalCreditsRequired: 0, totalHoursRequired: null, locked: true, enrolledStudentCount: 124 },
-      { id: 13, programId: 1, versionNumber: 3, name: 'Plan 2027', status: 'DRAFT', validFrom: '2027-03-01', validUntil: null, graduationDeadline: null, totalYears: 3, totalCreditsRequired: 0, totalHoursRequired: null, locked: false, enrolledStudentCount: 0 },
-      { id: 14, programId: 1, versionNumber: 4, name: 'Plan 2028 (en blanco)', status: 'DRAFT', validFrom: '2028-03-01', validUntil: null, graduationDeadline: null, totalYears: 3, totalCreditsRequired: 0, totalHoursRequired: null, locked: false, enrolledStudentCount: 0 },
+      { id: 11, programId: 1, versionNumber: 1, name: 'Plan 2018', status: 'EXPIRED', validFrom: '2018-03-01', validUntil: '2023-02-28', graduationDeadline: '2026-12-31', totalYears: 3, totalCreditsRequired: 0, totalHoursRequired: null, locked: true, enrolledStudentCount: 9, subjectCount: 4 },
+      { id: 12, programId: 1, versionNumber: 2, name: 'Plan 2023', status: 'ACTIVE', validFrom: '2023-03-01', validUntil: null, graduationDeadline: null, totalYears: 3, totalCreditsRequired: 0, totalHoursRequired: null, locked: true, enrolledStudentCount: 124, subjectCount: 5 },
+      { id: 13, programId: 1, versionNumber: 3, name: 'Plan 2027', status: 'DRAFT', validFrom: '2027-03-01', validUntil: null, graduationDeadline: null, totalYears: 3, totalCreditsRequired: 0, totalHoursRequired: null, locked: false, enrolledStudentCount: 0, subjectCount: 6 },
+      { id: 14, programId: 1, versionNumber: 4, name: 'Plan 2028 (en blanco)', status: 'DRAFT', validFrom: '2028-03-01', validUntil: null, graduationDeadline: null, totalYears: 3, totalCreditsRequired: 0, totalHoursRequired: null, locked: false, enrolledStudentCount: 0, subjectCount: 0 },
     ],
     subjects: {
       11: base.slice(0, 4).map(([name, year], index) => subject(100 + index, name, year, 11)),
@@ -48,6 +48,7 @@ export function buildCurriculumPlanBrowserHandlers() {
         versionNumber: Math.max(...state.plans.map((candidate) => candidate.versionNumber)) + 1,
         name: body.name, status: 'DRAFT', validFrom: body.validFrom, validUntil: null, graduationDeadline: null,
         totalYears: 3, totalCreditsRequired: 0, totalHoursRequired: null, locked: false, enrolledStudentCount: 0,
+        subjectCount: (state.subjects[body.copyFromPlanId] ?? []).length,
       };
       state.plans.push(plan);
       state.subjects[plan.id] = (state.subjects[body.copyFromPlanId] ?? []).map((item) => ({ ...item, id: item.id + 1000, planId: plan.id }));

@@ -246,6 +246,50 @@ class CurriculumPlanControllerTest extends AbstractIntegrationTest {
                 .andExpect(jsonPath("$.enrolledStudentCount").value(0));
     }
 
+    @Test
+    void listingReportsTheSubjectCountOfEachVersionAndZeroForAnEmptyDraft() throws Exception {
+        String token = administrativeToken();
+        Program program = persistProgram();
+        entryOf(program);
+        entryOf(program);
+        entryOf(program);
+        long emptyDraftId = createDraftId(token, program.getId(), "{\"name\":\"Vacío\",\"validFrom\":\"2028-03-01\"}");
+        long filledDraftId = draftWithSubjects(token, program, "2029-03-01");
+
+        mockMvc.perform(get("/programs/{id}/curriculum-plans", program.getId()).header("Authorization", token))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].subjectCount").value(3))
+                .andExpect(jsonPath("$[1].id").value(emptyDraftId))
+                .andExpect(jsonPath("$[1].subjectCount").value(0))
+                .andExpect(jsonPath("$[2].id").value(filledDraftId))
+                .andExpect(jsonPath("$[2].subjectCount").value(1));
+        mockMvc.perform(get("/curriculum-plans/{id}", emptyDraftId).header("Authorization", token))
+                .andExpect(jsonPath("$.subjectCount").value(0));
+    }
+
+    @Test
+    void copiedVersionHasTheSameSubjectCountAsItsSource() throws Exception {
+        String token = administrativeToken();
+        Program program = persistProgram();
+        Long sourceId = entryOf(program).getPlan().getId();
+        entryOf(program);
+        entryOf(program);
+        entityManager.flush();
+
+        String response = mockMvc.perform(post("/programs/{id}/curriculum-plans", program.getId())
+                        .contentType(MediaType.APPLICATION_JSON).header("Authorization", token)
+                        .content("{\"name\":\"Copia\",\"validFrom\":\"2028-03-01\",\"copyFromPlanId\":" + sourceId + "}"))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.subjectCount").value(3))
+                .andReturn().getResponse().getContentAsString();
+        long copyId = objectMapper.readTree(response).get("id").asLong();
+
+        mockMvc.perform(get("/programs/{id}/curriculum-plans", program.getId()).header("Authorization", token))
+                .andExpect(jsonPath("$[0].subjectCount").value(3))
+                .andExpect(jsonPath("$[1].id").value(copyId))
+                .andExpect(jsonPath("$[1].subjectCount").value(3));
+    }
+
     private void startPlanEarlier(Long planId) {
         CurriculumPlan plan = curriculumPlanRepository.findById(planId).orElseThrow();
         plan.setValidFrom(plan.getValidFrom().minusDays(60));
