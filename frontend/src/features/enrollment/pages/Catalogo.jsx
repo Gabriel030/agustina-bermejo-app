@@ -2,7 +2,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { Breadcrumb } from '@/components/Breadcrumb';
 import { PageContainer } from '@/components/PageContainer';
 import { Button } from '@/components/ui/button';
-import { NextInformativeSessionStrip } from '@/features/enrollment/components/NextInformativeSessionStrip';
+import { CatalogHero } from '@/features/enrollment/components/CatalogHero';
 import { OfferingResults } from '@/features/enrollment/components/OfferingResults';
 import { TabMisSolicitudes } from '@/features/enrollment/components/TabMisSolicitudes';
 import { useCatalogOffering, useProgramAdmissionBadges } from '@/features/enrollment/hooks/useCatalogOffering';
@@ -48,7 +48,7 @@ function OfferingView({ filters }) {
           <Link to={`${CATALOG_PATH}?tab=${MY_APPLICATIONS_TAB}`}>Mis solicitudes</Link>
         </Button>
       </div>
-      {!filtered && status === 'ready' && <NextInformativeSessionStrip />}
+      {!filtered && status === 'ready' && <CatalogHero items={items} />}
       <OfferingResults
         status={status}
         items={items}

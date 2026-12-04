@@ -6250,6 +6250,10 @@
             "enum" : [ "DRAFT", "ACTIVE", "EXPIRED" ],
             "type" : "string"
           },
+          "subjectCount" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
           "totalCreditsRequired" : {
             "format" : "int32",
             "type" : "integer"
@@ -6275,7 +6279,7 @@
             "type" : "integer"
           }
         },
-        "required" : [ "enrolledStudentCount", "graduationDeadline", "id", "locked", "name", "programId", "status", "totalCreditsRequired", "totalHoursRequired", "totalYears", "validFrom", "validUntil", "versionNumber" ],
+        "required" : [ "enrolledStudentCount", "graduationDeadline", "id", "locked", "name", "programId", "status", "subjectCount", "totalCreditsRequired", "totalHoursRequired", "totalYears", "validFrom", "validUntil", "versionNumber" ],
         "type" : "object"
       },
       "CurriculumProgressResponse" : {
