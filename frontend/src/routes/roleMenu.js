@@ -21,6 +21,7 @@ const financial ={ slug: 'financiero', label: 'Financiero', icon: BarChart2 };
 const certificates = { slug: 'constancias', label: 'Constancias', icon: FileText };
 const debtExceptionCertificates = { slug: 'constancias-por-excepcion', label: 'Emitir por excepción', icon: FileKey };
 const enrollmentApplications = { slug: 'solicitudes-de-ingreso', label: 'Solicitudes de ingreso', icon: UserPlus };
+const informativeSessionsManagement = { slug: 'reuniones-informativas', label: 'Reuniones informativas', icon: CalendarClock };
 const waitlists = { slug: 'inscripciones/listas-de-espera', label: 'Listas de espera', icon: ListOrdered };
 const graduationVerification = { slug: 'egresos-por-verificar', label: 'Egresos por verificar', icon: ShieldCheck };
 const graduationCertificates = { slug: 'egresos', label: 'Egresos', icon: GraduationCap };
@@ -88,6 +89,7 @@ export const ROLE_MENU = {
     alumnos,
     enrollmentApplications,
     waitlists,
+    informativeSessionsManagement,
     academicOffering,
     { slug: 'mesas-de-examen', label: 'Mesas de examen', icon: FileCheck2 },
     solicitudes,
@@ -99,6 +101,7 @@ export const ROLE_MENU = {
     inicio,
     alumnos,
     waitlists,
+    informativeSessionsManagement,
     broadcasts,
     invitations,
     academicOffering,
@@ -197,6 +200,7 @@ const MENU_GROUPS = {
     { id: 'main', label: null, slugs: ['inicio'] },
     { id: 'people', label: 'Personas', slugs: ['alumnos', 'personal', 'comunicaciones', 'invitaciones'] },
     { id: 'waitlists', label: null, slugs: ['inscripciones/listas-de-espera'] },
+    { id: 'informative-sessions', label: null, slugs: ['reuniones-informativas'] },
     {
       id: 'academic',
       label: 'Académico',

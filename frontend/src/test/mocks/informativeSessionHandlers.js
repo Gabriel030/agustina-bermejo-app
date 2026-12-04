@@ -42,8 +42,13 @@ export const registerInformativeSessionError = (sessionId) => {
 };
 
 export const informativeSessionHandlers = [
-  http.get(`${API}/informative-sessions`, () =>
-    HttpResponse.json([
+  http.get(`${API}/informative-sessions`, ({ request }) => {
+    if (new URL(request.url).searchParams.get('status') === 'CANCELLED') {
+      return HttpResponse.json([
+        informativeSession({ id: INFORMATIVE_SESSION_IDS.cancelled, title: 'Charla sobre Finanzas', status: 'CANCELLED', registrationCount: 3 }),
+      ]);
+    }
+    return HttpResponse.json([
       informativeSession(),
       informativeSession({
         id: INFORMATIVE_SESSION_IDS.almostFull,
@@ -54,8 +59,8 @@ export const informativeSessionHandlers = [
         capacity: 20,
         registrationCount: 19,
       }),
-    ]),
-  ),
+    ]);
+  }),
   http.post(`${API}/informative-sessions`, async ({ request }) => {
     const body = await request.json().catch(() => ({}));
     return HttpResponse.json(informativeSession({ ...body, id: 100, registrationCount: 0, status: 'SCHEDULED' }), {

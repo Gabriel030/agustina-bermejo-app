@@ -16,6 +16,7 @@ import { routes as audit } from '@/features/audit/routes';
 import { routes as permissions } from '@/features/permissions/routes';
 import { routes as backups } from '@/features/backups/routes';
 import { routes as help } from '@/features/help/routes';
+import { routes as informativeSessions } from '@/features/informative-sessions/routes';
 
 export const FEATURE_ROUTES = {
   identity,
@@ -36,6 +37,7 @@ export const FEATURE_ROUTES = {
   permissions,
   backups,
   help,
+  'informative-sessions': informativeSessions,
 };
 
 const collect = (kind) => Object.values(FEATURE_ROUTES).flatMap((featureRoutes) => featureRoutes[kind]);

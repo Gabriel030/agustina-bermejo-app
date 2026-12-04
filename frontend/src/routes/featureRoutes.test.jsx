@@ -26,6 +26,7 @@ describe('feature routes', () => {
         'graduation',
         'help',
         'identity',
+        'informative-sessions',
         'institution',
         'notifications',
         'permissions',

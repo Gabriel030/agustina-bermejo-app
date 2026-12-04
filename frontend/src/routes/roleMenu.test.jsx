@@ -116,7 +116,7 @@ describe('role menu manifest', () => {
 
   it('orders the director groups as defined with the approvals entry after the institution group', () => {
     const groups = groupMenuItems('director', menuItemsFor('director'));
-    expect(groups.map((group) => group.id)).toEqual(['main', 'people', 'waitlists', 'academic', 'billing', 'institution', 'approvals']);
+    expect(groups.map((group) => group.id)).toEqual(['main', 'people', 'waitlists', 'informative-sessions', 'academic', 'billing', 'institution', 'approvals']);
     expect(groups.find((group) => group.id === 'people').items.map((item) => item.label)).toEqual(['Alumnos', 'Personal', 'Comunicaciones', 'Invitaciones']);
   });
 
@@ -251,6 +251,7 @@ describe('role menu manifest', () => {
       'Alumnos',
       'Solicitudes de ingreso',
       'Listas de espera',
+      'Reuniones informativas',
       'Oferta académica',
       'Mesas de examen',
       'Solicitudes de asistencia',
