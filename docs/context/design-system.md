@@ -58,6 +58,10 @@ Hay un único diseño: la dirección B (plana). No hay registro de diseños ni s
 
 Estructura y layout (orden y agrupación de ítems del menú, qué se muestra o se oculta por pantalla, grillas, anchos máximos), tipografía por pantalla (`text-size-13` y similares, tokens de tamaño en `index.css`: son tamaños, no color) y los textos. Cambiar eso es trabajo de componente, no de tokens.
 
+## Título de página
+
+Todo `<h1>` de pantalla usa el token `--fs-page-title` (24 px en móvil, 28 px desde 768 px; utilidad `text-size-page-title`) a través de `PageTitle`: lo dibujan `PageContainer` (pantallas con sesión, con `back` para detalles) y `AuthCardTitle` (pantallas públicas). No se escribe un `<h1>` a mano con `text-2xl`, `text-lg` ni `text-size-22`. El hero y el saludo del Inicio tienen su propio token (`--fs-greeting`).
+
 ## Cuántos usos tiene cada componente
 
 Objetivo: saber que un componente se usa en N lugares y que cambiarlo aplica a todos.
