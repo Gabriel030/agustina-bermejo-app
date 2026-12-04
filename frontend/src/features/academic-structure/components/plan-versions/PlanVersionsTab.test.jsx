@@ -12,17 +12,16 @@ vi.setConfig({ testTimeout: 20000 });
 
 const API = 'http://localhost:8080';
 
-function subjectsOf(count) {
-  return Array.from({ length: count }, (_, index) => ({ id: index + 1, subjectName: `Materia ${index + 1}`, status: 'ACTIVE' }));
-}
-
-const SUBJECT_COUNTS = { 11: 6, 12: 11, 13: 12, 14: 0 };
-
-function mockPlans({ plans = PLAN_VERSIONS, counts = SUBJECT_COUNTS } = {}) {
+function mockPlans({ plans = PLAN_VERSIONS } = {}) {
+  const hits = { subjects: 0 };
   server.use(
     http.get(`${API}/programs/9/curriculum-plans`, () => HttpResponse.json(plans)),
-    http.get(`${API}/curriculum-plans/:id/subjects`, ({ params }) => HttpResponse.json(subjectsOf(counts[params.id] ?? 0))),
+    http.get(`${API}/curriculum-plans/:id/subjects`, () => {
+      hits.subjects += 1;
+      return HttpResponse.json([]);
+    }),
   );
+  return hits;
 }
 
 function mount(onViewSubjects = vi.fn()) {
@@ -44,6 +43,17 @@ describe('PlanVersionsTab states', () => {
     expect(within(current).getByText('Vigente')).toBeInTheDocument();
     expect(within(await rowOf('Plan 2018')).getByText('Vencida')).toBeInTheDocument();
     expect(within(await rowOf('Plan 2099')).getByText('Borrador')).toBeInTheDocument();
+  });
+
+  it('shows the subject count of each version from the plan itself without fetching subjects', async () => {
+    const hits = mockPlans();
+    mount();
+
+    const current = await rowOf('Plan 2023');
+    expect(within(current).getByText('5')).toBeInTheDocument();
+    expect(within(await rowOf('Plan 2018')).getByText('4')).toBeInTheDocument();
+    expect(within(await rowOf('Plan 2100')).getByText('Sin materias')).toBeInTheDocument();
+    expect(hits.subjects).toBe(0);
   });
 
   it('shows Vence el dd/mm for an expired version that still admits admissions, and Vencida once past', async () => {
@@ -117,7 +127,7 @@ describe('PlanVersionsTab rules', () => {
     mount();
 
     const empty = await rowOf('Plan 2100');
-    await waitFor(() => expect(within(empty).getByText('Agregá materias para activar')).toBeInTheDocument());
+    expect(within(empty).getByText('Agregá materias para activar')).toBeInTheDocument();
     const activate = within(empty).getByRole('button', { name: 'Activar' });
     expect(activate).toBeDisabled();
     expect(activate).toHaveAccessibleDescription('Agregá materias para activar');
@@ -187,6 +197,22 @@ describe('create version dialog', () => {
     await user.click(within(await rowOf('Plan 2018')).getByRole('button', { name: 'Crear versión nueva a partir de esta' }));
 
     expect(await screen.findByLabelText('Copiar de')).toHaveValue('11');
+    expect(screen.getByText('4 materias · Se copian desde v1')).toBeInTheDocument();
+  });
+
+  it('updates the copy summary from the chosen version without fetching its subjects', async () => {
+    const hits = mockPlans();
+    const user = userEvent.setup();
+    mount();
+
+    await user.click(within(await rowOf('Plan 2023')).getByRole('button', { name: 'Crear versión nueva a partir de esta' }));
+    expect(await screen.findByText('5 materias · Se copian desde v2')).toBeInTheDocument();
+    await user.selectOptions(screen.getByLabelText('Copiar de'), '11');
+
+    expect(screen.getByText('4 materias · Se copian desde v1')).toBeInTheDocument();
+    await user.selectOptions(screen.getByLabelText('Copiar de'), '');
+    expect(screen.getByText('0 materias')).toBeInTheDocument();
+    expect(hits.subjects).toBe(0);
   });
 
   it('shows the permission notice when the server answers 403', async () => {
