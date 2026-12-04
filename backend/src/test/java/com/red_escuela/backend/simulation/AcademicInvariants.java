@@ -198,7 +198,7 @@ public final class AcademicInvariants {
                     join program_enrollment pe on pe.id = gr.program_enrollment_id
                     join program_subject ps on ps.program_id = pe.program_id and ps.plan_id = pe.plan_id
                     join subject sub on sub.id = ps.subject_id
-                    where gr.status <> 'REJECTED' and gr.outdated_at is null and ps.category in ('MANDATORY', 'ADDITIONAL_MANDATORY') and ps.status = 'ACTIVE'
+                    where gr.status <> 'REJECTED' and gr.outdated_at is null and ps.status = 'ACTIVE'
                       and ps.elective_group_id is null
                       and not exists (select 1 from subject_section_enrollment sse
                                       join subject_section ss on ss.id = sse.program_section_id

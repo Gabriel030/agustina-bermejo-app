@@ -4,9 +4,13 @@ import com.red_escuela.backend.academicstructure.CycleTestFixtures;
 import com.red_escuela.backend.academicstructure.entity.Program;
 import com.red_escuela.backend.academicstructure.entity.ProgramSubject;
 import com.red_escuela.backend.academicstructure.entity.Subject;
+import com.red_escuela.backend.academicstructure.entity.SubjectSection;
+import com.red_escuela.backend.academicstructure.entity.Term;
 import com.red_escuela.backend.config.AbstractIntegrationTest;
+import com.red_escuela.backend.enrollment.entity.EnrollmentStatus;
 import com.red_escuela.backend.enrollment.entity.ProgramEnrollment;
 import com.red_escuela.backend.enrollment.entity.ProgramEnrollmentStatus;
+import com.red_escuela.backend.enrollment.entity.SubjectSectionEnrollment;
 import com.red_escuela.backend.graduation.repository.GraduationRequestRepository;
 import com.red_escuela.backend.identity.entity.Institution;
 import com.red_escuela.backend.identity.entity.Person;
@@ -18,6 +22,7 @@ import com.red_escuela.backend.identity.repository.RoleRepository;
 import com.red_escuela.backend.shared.domain.StatusType;
 import com.red_escuela.backend.testsupport.TestCurriculumPlans;
 import jakarta.persistence.EntityManager;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -51,6 +56,8 @@ class GraduationRequestNotEligibleIT extends AbstractIntegrationTest {
     private GraduationRequestRepository graduationRequestRepository;
 
     private Long enrollmentId;
+    private Long studentId;
+    private Long subjectId;
     private String studentToken;
 
     @BeforeEach
@@ -86,8 +93,16 @@ class GraduationRequestNotEligibleIT extends AbstractIntegrationTest {
             entityManager.persist(enrollment);
             entityManager.flush();
             enrollmentId = enrollment.getId();
+            studentId = student.getId();
+            subjectId = subject.getId();
             studentToken = jwtService.generateAccessToken(person);
         });
+    }
+
+    @AfterEach
+    void deleteCreatedGraduationRequests() {
+        transactions.executeWithoutResult(status ->
+                entityManager.createQuery("delete from GraduationRequest").executeUpdate());
     }
 
     @Test
@@ -98,5 +113,36 @@ class GraduationRequestNotEligibleIT extends AbstractIntegrationTest {
                 .andExpect(jsonPath("$.code").value("NOT_ELIGIBLE_FOR_GRADUATION"));
 
         assertThat(graduationRequestRepository.findAll()).isEmpty();
+    }
+
+    @Test
+    void requestingGraduationAfterApprovingThePendingMandatorySubjectCreatesTheRequest() throws Exception {
+        approvePendingSubject();
+
+        mockMvc.perform(post("/me/program-enrollments/" + enrollmentId + "/graduation-request")
+                        .header("Authorization", "Bearer " + studentToken))
+                .andExpect(status().is2xxSuccessful());
+
+        assertThat(graduationRequestRepository.findAll()).hasSize(1);
+    }
+
+    private void approvePendingSubject() {
+        transactions.executeWithoutResult(status -> {
+            Term term = new CycleTestFixtures(entityManager).term(2026);
+            SubjectSection section = new SubjectSection();
+            section.setName("Comision de prueba");
+            section.setSubject(entityManager.getReference(Subject.class, subjectId));
+            section.setTerm(term);
+            section.setStatus(StatusType.ACTIVE);
+            entityManager.persist(section);
+            SubjectSectionEnrollment passed = new SubjectSectionEnrollment();
+            passed.setStudent(entityManager.getReference(Student.class, studentId));
+            passed.setProgramEnrollment(entityManager.getReference(ProgramEnrollment.class, enrollmentId));
+            passed.setSubjectSection(section);
+            passed.setStatus(EnrollmentStatus.APPROVED);
+            passed.setEnrolledAt(LocalDateTime.now());
+            passed.setAttemptNumber(1);
+            entityManager.persist(passed);
+        });
     }
 }
