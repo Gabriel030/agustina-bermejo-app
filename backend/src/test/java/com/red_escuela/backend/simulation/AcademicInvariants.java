@@ -199,9 +199,12 @@ public final class AcademicInvariants {
                     join program_subject ps on ps.program_id = pe.program_id and ps.plan_id = pe.plan_id
                     join subject sub on sub.id = ps.subject_id
                     where gr.status <> 'REJECTED' and gr.outdated_at is null and ps.category in ('MANDATORY', 'ADDITIONAL_MANDATORY') and ps.status = 'ACTIVE'
+                      and ps.elective_group_id is null
                       and not exists (select 1 from subject_section_enrollment sse
                                       join subject_section ss on ss.id = sse.program_section_id
                                       where sse.program_enrollment_id = pe.id and ss.subject_id = ps.subject_id and sse.status = 'APPROVED')
+                      and not exists (select 1 from subject_equivalence se
+                                      where se.program_enrollment_id = pe.id and se.subject_id = ps.subject_id and se.status = 'ACTIVE')
                     """),
             new AcademicInvariant(ENROLLMENT_STUDENT_MISMATCH, """
                     select sse.enrolled_at::date as fact_day, sse.student_id as student_id,
