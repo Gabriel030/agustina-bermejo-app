@@ -25,7 +25,13 @@ export function ageText(ageDays) {
 
 export function toCard(definition, queries, build) {
   if (queries.some((query) => query.isError)) {
-    return { ...definition, state: 'error', retry: () => queries.filter((query) => query.isError).forEach((query) => query.refetch()) };
+    const forbidden = queries.some((query) => query.isError && query.error?.status === 403);
+    return {
+      ...definition,
+      state: forbidden ? 'forbidden' : 'error',
+      forbidden,
+      retry: () => queries.filter((query) => query.isError).forEach((query) => query.refetch()),
+    };
   }
   if (queries.some((query) => query.isLoading)) return { ...definition, state: 'loading' };
   return { ...definition, state: 'ready', ...build() };
@@ -46,9 +52,29 @@ export function splitCards(cards) {
   const ready = cards.filter((card) => card.state === 'ready');
   const pending = ready
     .filter((card) => card.count > 0)
-    .sort((a, b) => (b.ageDays ?? -1) - (a.ageDays ?? -1) || b.count - a.count);
-  const unsettled = cards.filter((card) => card.state !== 'ready');
+    .sort((a, b) => Number(a.agenda ?? false) - Number(b.agenda ?? false) || (b.ageDays ?? -1) - (a.ageDays ?? -1) || b.count - a.count);
+  const unsettled = cards.filter((card) => card.state !== 'ready' && card.state !== 'forbidden');
+  const forbidden = cards.filter((card) => card.state === 'forbidden');
   const clear = ready.filter((card) => card.count === 0);
   const allClear = unsettled.length === 0 && pending.length === 0;
-  return { pending, unsettled, clear, allClear };
+  return { pending, unsettled, forbidden, clear, allClear };
+}
+
+export function urgentCard(pending) {
+  const first = pending[0];
+  return first && !first.agenda ? first : null;
+}
+
+export function summarizePending(cards) {
+  const { pending, unsettled, allClear } = splitCards(cards);
+  const counted = pending.filter((card) => !card.agenda);
+  const ages = counted.map((card) => card.ageDays);
+  const everyAgeKnown = ages.length > 0 && ages.every((age) => age !== null && age !== undefined);
+  return {
+    total: counted.reduce((sum, card) => sum + card.count, 0),
+    oldestAgeDays: everyAgeKnown ? Math.max(...ages) : null,
+    unsettledCount: unsettled.length,
+    loading: cards.length > 0 && cards.every((card) => card.state === 'loading'),
+    allClear,
+  };
 }

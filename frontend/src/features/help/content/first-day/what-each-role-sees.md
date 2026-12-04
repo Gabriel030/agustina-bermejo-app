@@ -45,7 +45,7 @@ Todos los roles: Alumno, Docente, Preceptor, Administrativo, Subdirector, Direct
 - Docente: abre directo en «Mis comisiones». No tiene pantalla de inicio propia.
 - Preceptor: abre directo en «Alumnos». No tiene pantalla de inicio propia.
 - Administrativo y Subdirector: «Hola» y tu nombre, con tarjetas de lo pendiente: «Egresos por verificar», «Constancias solicitadas», «Solicitudes de ingreso», «Justificaciones», «Cambios de asistencia» y «Cierres a aprobar». Arriba aparece «Empezar por lo más urgente». Si no hay nada, ves «Todo al día».
-- Director: «Hola» y tu nombre, con tarjetas como «Otras aprobaciones», «Cierres sin acta», «Excepciones elevadas», «Mesas de examen» y, si el módulo de facturación está activo, «Facturación por autorizar».
+- Director: «Hola» y tu nombre, con un resumen de cuántos trámites esperan y desde hace cuánto, y el botón «Empezar por lo más urgente». Abajo, tarjetas como «Otras aprobaciones», «Cierres sin acta», «Excepciones elevadas», «Mesas de examen» y, si el módulo de facturación está activo, «Facturación por autorizar».
 - Admin de plataforma: abre en «Primer director».
 
 **Menú por rol**
