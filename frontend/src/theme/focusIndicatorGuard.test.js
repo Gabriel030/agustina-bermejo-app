@@ -20,6 +20,7 @@ const PROGRAMMATIC_FOCUS_TARGETS = [
   '/src/features/identity/pages/ReviewEmailChangePage.jsx',
   '/src/features/workspace/pages/AlumnoInicio.jsx',
   '/src/features/workspace/components/HomeTaskCard.jsx',
+  '/src/components/HeroSlider.jsx',
 ];
 
 function offendingLines(text) {
