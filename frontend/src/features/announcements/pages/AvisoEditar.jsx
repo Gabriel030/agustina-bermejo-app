@@ -120,7 +120,7 @@ export function AvisoEditar() {
   return (
     <PageContainer
       title="Editar aviso"
-      titleHelp={
+      description={
         programado ? (
           <StatusPill tone="warning">Programado</StatusPill>
         ) : (
