@@ -60,7 +60,7 @@ Estructura y layout (orden y agrupación de ítems del menú, qué se muestra o 
 
 ## Título de página
 
-Todo `<h1>` de pantalla usa el token `--fs-page-title` (24 px en móvil, 28 px desde 768 px; utilidad `text-size-page-title`) a través de `PageTitle`: lo dibujan `PageContainer` (pantallas con sesión, con `back` para detalles) y `AuthCardTitle` (pantallas públicas). No se escribe un `<h1>` a mano con `text-2xl`, `text-lg` ni `text-size-22`. El hero y el saludo del Inicio tienen su propio token (`--fs-greeting`).
+El token `--fs-page-title` (24 px en móvil, 28 px desde 768 px; utilidad `text-size-page-title`) lo aplica `PageTitle`, que dibujan `PageContainer` (pantallas con sesión) y `AuthCardTitle` (pantallas públicas, todavía sin usos). Los `<h1>` escritos a mano con `text-2xl`, `text-lg` o `text-size-22` son deuda a migrar en las rebanadas E36-F a I; durante la transición conviven tamaños. El hero y el saludo del Inicio tienen su propio token (`--fs-greeting`). El subtítulo de `AuthCardTitle` usa `ink-faint` sobre `surface`, par ya cubierto por `TEXT_PAIRS` en claro y oscuro.
 
 ## Cuántos usos tiene cada componente
 

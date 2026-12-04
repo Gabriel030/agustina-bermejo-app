@@ -1,3 +1,4 @@
+import { createRef } from 'react';
 import { describe, expect, it } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import { PageContainer } from '@/components/PageContainer';
@@ -72,7 +73,7 @@ describe('PageContainer title size and back link', () => {
       </MemoryRouter>,
     );
 
-    const link = screen.getByRole('link', { name: /Egresos/ });
+    const link = screen.getByRole('link', { name: 'Egresos' });
     expect(link).toHaveAttribute('href', '/director/egresos');
     expect(link.compareDocumentPosition(screen.getByRole('heading', { name: 'Ana Pérez' }))).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
   });
@@ -85,5 +86,32 @@ describe('PageContainer title size and back link', () => {
     );
 
     expect(screen.queryByRole('link')).not.toBeInTheDocument();
+  });
+});
+
+describe('PageContainer back navigation and title props', () => {
+  it('wrapsTheBackLinkInARouteNavigationWithATouchSizedTarget', () => {
+    render(
+      <MemoryRouter>
+        <PageContainer title="Ana Pérez" back={{ to: '/director/egresos', label: 'Egresos' }}>
+          <p>contenido</p>
+        </PageContainer>
+      </MemoryRouter>,
+    );
+
+    expect(screen.getByRole('navigation', { name: 'Ruta' })).toContainElement(screen.getByRole('link', { name: 'Egresos' }));
+    expect(screen.getByRole('link', { name: 'Egresos' })).toHaveClass('min-h-11');
+  });
+
+  it('forwardsTitlePropsToTheHeadingForFocusManagement', () => {
+    const headingRef = createRef();
+    render(
+      <PageContainer title="Ana Pérez" titleProps={{ ref: headingRef, tabIndex: -1 }}>
+        <p>contenido</p>
+      </PageContainer>,
+    );
+
+    expect(headingRef.current).toBe(screen.getByRole('heading', { name: 'Ana Pérez' }));
+    expect(headingRef.current).toHaveAttribute('tabindex', '-1');
   });
 });

@@ -1,17 +1,21 @@
+import { ArrowLeft } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { PageTitle } from '@/components/PageTitle';
 import { cn } from '@/lib/utils';
 
 const ANCHO_MAXIMO = 'max-w-[1248px]';
 
-export function PageContainer({ children, className, title, titleHelp, description, action, back }) {
-  const heading = title && <PageTitle>{title}</PageTitle>;
+export function PageContainer({ children, className, title, titleHelp, description, action, back, titleProps }) {
+  const heading = title && <PageTitle {...titleProps}>{title}</PageTitle>;
   return (
     <div className={cn('mx-auto flex min-w-0 w-full flex-1 flex-col gap-6', ANCHO_MAXIMO, className)}>
       {back && (
-        <Link to={back.to} className="flex w-fit items-center gap-1.5 text-size-13 font-semibold text-ink-soft hover:text-ink">
-          ← {back.label}
-        </Link>
+        <nav aria-label="Ruta">
+          <Link to={back.to} className="inline-flex min-h-11 w-fit items-center gap-1.5 text-size-13 font-semibold text-primary hover:underline">
+            <ArrowLeft className="size-4" aria-hidden="true" />
+            {back.label}
+          </Link>
+        </nav>
       )}
       {(title || description || action) && (
         <div className="flex flex-wrap items-start justify-between gap-3 sm:items-center">
