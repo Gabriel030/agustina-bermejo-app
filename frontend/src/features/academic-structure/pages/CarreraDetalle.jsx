@@ -1,11 +1,13 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useParams, useNavigate, useSearchParams, Link } from 'react-router-dom';
-import { ChevronLeft, Plus, GitBranch, Globe, GlobeOff, Pencil, Power, PowerOff, Trash2, RotateCcw } from 'lucide-react';
+import { ChevronLeft, Lock, Pencil as PencilLine, Plus, GitBranch, Globe, GlobeOff, Pencil, Power, PowerOff, Trash2, RotateCcw } from 'lucide-react';
 import { toast } from 'sonner';
 import { PageContainer } from '@/components/PageContainer';
 import { GlassCard } from '@/components/GlassCard';
 import { StatusPill } from '@/components/StatusPill';
 import { Skeleton } from '@/components/Skeleton';
+import { Notice } from '@/components/Notice';
+import { NativeSelect } from '@/components/ui/native-select';
 import { LoadErrorState } from '@/components/LoadErrorState';
 import { EmptyState } from '@/components/EmptyState';
 import { Button } from '@/components/ui/button';
@@ -19,6 +21,18 @@ import {
   useDeactivateProgramSubject,
   useActivateProgramSubject,
 } from '@/features/academic-structure/hooks/usePrograms';
+import { useCurriculumPlanSubjects, useCurriculumPlans } from '@/features/academic-structure/hooks/useCurriculumPlans';
+import { PlanVersionsTab } from '@/features/academic-structure/components/plan-versions/PlanVersionsTab';
+import {
+  canEditSubjects,
+  defaultPlanOf,
+  derivePlanStatus,
+  isOpenToday,
+  lockedLine,
+  planOptionLabel,
+} from '@/features/academic-structure/lib/curriculumPlans';
+import { useScrollEdgeMask } from '@/hooks/useScrollEdgeMask';
+import { todayIsoDate } from '@/lib/billing';
 import { PanelAgregarMateria } from './PanelAgregarMateria';
 import { PanelCorrelativas } from './PanelCorrelativas';
 import { AniosLectivosSection } from '@/features/academic-structure/components/AniosLectivosSection';
@@ -56,7 +70,7 @@ const PS_STATUS_CONFIG = {
   INACTIVE: { label: 'Inactiva', tone: 'neutral' },
 };
 
-function SubjectRow({ ps, onCorrelativas, onRemove, onRestore, isRestoring }) {
+function SubjectRow({ ps, onCorrelativas, onRemove, onRestore, isRestoring, readOnly }) {
   const cfg = PS_STATUS_CONFIG[ps.status] ?? { label: ps.status, tone: 'neutral' };
   const meta = [
     ps.curricularTerm ? TERM_LABELS[ps.curricularTerm] : null,
@@ -76,7 +90,7 @@ function SubjectRow({ ps, onCorrelativas, onRemove, onRestore, isRestoring }) {
         <span className="block truncate text-size-14 font-medium text-ink">{ps.subjectName}</span>
         {meta && <span className="text-size-12 text-ink-faint">{meta}</span>}
       </div>
-      <div className="flex shrink-0 items-center gap-1">
+      {!readOnly && <div className="flex shrink-0 items-center gap-1">
         <Button
           variant="ghost"
           size="xs"
@@ -110,9 +124,14 @@ function SubjectRow({ ps, onCorrelativas, onRemove, onRestore, isRestoring }) {
             <Trash2 className="h-3.5 w-3.5" />
           </Button>
         )}
-      </div>
+      </div>}
     </div>
   );
+}
+
+function readOnlyExpiredTitle(plan, today) {
+  const status = derivePlanStatus(plan, today);
+  return status.key === 'EXPIRING' ? `${status.label} · Solo lectura` : 'Versión vencida';
 }
 
 function yearBlockTitle(year, totalYears) {
@@ -121,7 +140,7 @@ function yearBlockTitle(year, totalYears) {
   return `${year}.° año`;
 }
 
-function YearBlock({ year, totalYears, subjects, onAgregar, onCorrelativas, onRemove, onRestore, isRestoring }) {
+function YearBlock({ year, totalYears, subjects, onAgregar, onCorrelativas, onRemove, onRestore, isRestoring, readOnly }) {
   const outOfRange = year > totalYears;
   return (
     <GlassCard className="p-4" data-year-block={year}>
@@ -129,7 +148,7 @@ function YearBlock({ year, totalYears, subjects, onAgregar, onCorrelativas, onRe
         <h3 className={`text-size-11 font-bold uppercase tracking-widest ${outOfRange ? 'text-danger' : 'text-ink-faint'}`}>
           {yearBlockTitle(year, totalYears)}
         </h3>
-        {!outOfRange && (
+        {!outOfRange && !readOnly && (
           <Button variant="outline" size="xs" onClick={() => onAgregar(year)}>
             <Plus className="mr-1 h-3 w-3" />
             Agregar materia
@@ -153,6 +172,7 @@ function YearBlock({ year, totalYears, subjects, onAgregar, onCorrelativas, onRe
               onRemove={onRemove}
               onRestore={onRestore}
               isRestoring={isRestoring}
+              readOnly={readOnly}
             />
           ))}
         </div>
@@ -161,7 +181,7 @@ function YearBlock({ year, totalYears, subjects, onAgregar, onCorrelativas, onRe
   );
 }
 
-const DETAIL_TABS = ['plan', 'anios', 'cohortes'];
+const DETAIL_TABS = ['plan', 'versiones', 'anios', 'cohortes'];
 
 export function CarreraDetalle() {
   const { id } = useParams();
@@ -176,14 +196,41 @@ export function CarreraDetalle() {
     error: programError,
     refetch: refetchProgram,
   } = useProgram(id);
+  const { data: plans, isLoading: loadingPlans } = useCurriculumPlans(id);
+  const today = todayIsoDate();
+  const planList = plans ?? [];
+  const defaultPlan = defaultPlanOf(planList, today);
+  const requestedVersion = Number(searchParams.get('version'));
+  const shownPlan = planList.find((plan) => plan.id === requestedVersion) ?? defaultPlan;
   const {
     data: subjects,
     isLoading: loadingSubjects,
     isError: subjectsFailed,
     error: subjectsError,
     refetch: refetchSubjects,
-  } = useProgramSubjects(id);
-  const subjectsUnavailable = subjectsFailed && !subjects;
+  } = useProgramSubjects(loadingPlans || shownPlan ? null : id);
+  const planSubjectsQuery = useCurriculumPlanSubjects(shownPlan?.id);
+  const shownSubjects = shownPlan
+    ? planSubjectsQuery
+    : { data: subjects, isLoading: loadingSubjects, isError: subjectsFailed, error: subjectsError, refetch: refetchSubjects };
+  const subjectsUnavailable = shownSubjects.isError && !shownSubjects.data;
+  const noOpenPlan = planList.length > 0 && !planList.some((plan) => isOpenToday(plan, today));
+  const planEditable = canEditSubjects(shownPlan);
+  const tabsListRef = useRef(null);
+  const { maskImage: tabsMask } = useScrollEdgeMask(tabsListRef);
+  const shownPlanId = shownPlan?.id;
+
+  useEffect(() => {
+    if (activeTab !== 'plan' || !shownPlanId || requestedVersion === shownPlanId) return;
+    setSearchParams(
+      (previous) => {
+        const next = new URLSearchParams(previous);
+        next.set('version', String(shownPlanId));
+        return next;
+      },
+      { replace: true },
+    );
+  }, [activeTab, shownPlanId, requestedVersion, setSearchParams]);
   const deactivateProgram = useDeactivateProgram();
   const activateProgram = useActivateProgram();
   const setCatalogVisibility = useSetProgramCatalogVisibility();
@@ -197,6 +244,17 @@ export function CarreraDetalle() {
   const [confirmAction, setConfirmAction] = useState(null);
   const [correlativasOpen, setCorrelativasOpen] = useState(false);
   const [correlativaPs, setCorrelativaPs] = useState(null);
+
+  const versionsTabLink = '?tab=versiones';
+
+  function handleSelectVersion(value) {
+    const planId = Number(value);
+    setSearchParams({ tab: 'plan', version: String(planId) }, { replace: true });
+  }
+
+  function handleViewPlanSubjects(planId) {
+    setSearchParams({ tab: 'plan', version: String(planId) });
+  }
 
   function handleAgregar(year) {
     setPanelYear(year === 0 ? null : year);
@@ -291,7 +349,7 @@ export function CarreraDetalle() {
     program.totalCreditsRequired ? `${program.totalCreditsRequired} créditos` : null,
   ].filter(Boolean);
 
-  const allSubjects = subjects ?? [];
+  const allSubjects = shownSubjects.data ?? [];
 
   const subjectsByYear = allSubjects.reduce((acc, ps) => {
     const year = ps.curricularYear ?? 0;
@@ -405,28 +463,86 @@ export function CarreraDetalle() {
         )}
 
         <Tabs value={activeTab} onValueChange={(tab) => setSearchParams({ tab }, { replace: true })}>
-          <TabsList variant="line">
+          <TabsList
+            ref={tabsListRef}
+            variant="line"
+            style={tabsMask ? { maskImage: tabsMask, WebkitMaskImage: tabsMask } : undefined}
+          >
             <TabsTrigger value="plan">Plan de estudios</TabsTrigger>
+            <TabsTrigger value="versiones">Versiones</TabsTrigger>
             <TabsTrigger value="anios">Años lectivos</TabsTrigger>
             <TabsTrigger value="cohortes">Cohortes</TabsTrigger>
           </TabsList>
 
           <TabsContent value="plan">
             <div className="flex flex-col gap-4 pt-2">
-              <div className="flex items-center justify-between">
+              <div className="flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
                 <h2 className="text-size-11 font-bold uppercase tracking-widest text-ink-faint">Plan de estudios</h2>
-                {!subjectsUnavailable && (
-                  <Button variant="primary" size="sm" onClick={() => handleAgregar(1)}>
-                    <Plus className="mr-1.5 h-3.5 w-3.5" />
-                    Agregar materia
-                  </Button>
-                )}
+                <div className="flex flex-wrap items-center gap-2 md:justify-end">
+                  {planList.length > 0 && shownPlan && (
+                    <div className="flex w-full items-center gap-2 md:w-auto">
+                      <label htmlFor="plan-version-select" className="text-size-12 font-medium uppercase tracking-wide text-ink-faint">
+                        Versión
+                      </label>
+                      <NativeSelect
+                        id="plan-version-select"
+                        className="min-w-0 flex-1 md:w-auto md:min-w-56 md:flex-none"
+                        value={shownPlan?.id ?? ''}
+                        onChange={(event) => handleSelectVersion(event.target.value)}
+                      >
+                        {[...planList]
+                          .sort((a, b) => b.versionNumber - a.versionNumber)
+                          .map((plan) => (
+                            <option key={plan.id} value={plan.id}>
+                              {planOptionLabel(plan, today)}
+                            </option>
+                          ))}
+                      </NativeSelect>
+                    </div>
+                  )}
+                  {!subjectsUnavailable && planEditable && (
+                    <Button variant="primary" size="sm" onClick={() => handleAgregar(1)}>
+                      <Plus className="mr-1.5 h-3.5 w-3.5" />
+                      Agregar materia
+                    </Button>
+                  )}
+                </div>
               </div>
 
-              {loadingSubjects ? (
-                <Skeleton rows={4} />
+              {shownPlan && !planEditable && (
+                <Notice tone="neutral" className="flex items-start gap-2">
+                  <Lock className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+                  <span>
+                    <b>
+                      {shownPlan.status === 'EXPIRED' ? readOnlyExpiredTitle(shownPlan, today) : 'Solo lectura'}
+                      {shownPlan.locked ? ` · ${lockedLine(shownPlan)}` : ''}
+                    </b>
+                    <br />
+                    {noOpenPlan ? 'No hay una versión vigente. ' : ''}No se pueden cambiar sus materias. Para modificar el plan, creá una versión nueva desde{' '}
+                    <Link to={versionsTabLink} className="font-bold text-brand underline">
+                      Versiones
+                    </Link>
+                    .
+                  </span>
+                </Notice>
+              )}
+              {shownPlan && shownPlan.status === 'DRAFT' && (
+                <Notice tone="accent" className="flex items-start gap-2">
+                  <PencilLine className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+                  <span>
+                    <b>Borrador</b> · se puede editar. Activalo desde{' '}
+                    <Link to={versionsTabLink} className="font-bold text-brand underline">
+                      Versiones
+                    </Link>{' '}
+                    cuando esté listo.
+                  </span>
+                </Notice>
+              )}
+
+              {loadingPlans || shownSubjects.isLoading ? (
+                <Skeleton className="h-24 w-full" />
               ) : subjectsUnavailable ? (
-                <LoadErrorState error={subjectsError} onRetry={refetchSubjects} resource="el plan de estudios" />
+                <LoadErrorState error={shownSubjects.error} onRetry={shownSubjects.refetch} resource="el plan de estudios" />
               ) : (
                 <div className="flex flex-col gap-3">
                   {yearBlocks.map((y) => (
@@ -440,6 +556,7 @@ export function CarreraDetalle() {
                       onRemove={setSubjectToRemove}
                       onRestore={handleRestore}
                       isRestoring={activateProgramSubject.isPending}
+                      readOnly={!planEditable}
                     />
                   ))}
                   {yearBlocks.length === 0 && (
@@ -453,6 +570,10 @@ export function CarreraDetalle() {
                 </div>
               )}
             </div>
+          </TabsContent>
+
+          <TabsContent value="versiones">
+            <PlanVersionsTab programId={id} onViewSubjects={handleViewPlanSubjects} />
           </TabsContent>
 
           <TabsContent value="anios">
@@ -474,6 +595,7 @@ export function CarreraDetalle() {
         open={panelOpen}
         onClose={() => setPanelOpen(false)}
         programId={id}
+        planId={shownPlan?.id ?? null}
         defaultYear={panelYear}
         totalYears={program.totalYears}
       />
@@ -482,6 +604,7 @@ export function CarreraDetalle() {
         open={correlativasOpen}
         onClose={() => setCorrelativasOpen(false)}
         programId={id}
+        planId={shownPlan?.id ?? null}
         programSubjectId={correlativaPs?.id}
         subjectName={correlativaPs?.subjectName}
       />

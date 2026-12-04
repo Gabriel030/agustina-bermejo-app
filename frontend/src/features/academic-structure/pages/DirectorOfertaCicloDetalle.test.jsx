@@ -209,4 +209,88 @@ describe('DirectorOfertaCicloDetalle', () => {
     expect(await screen.findByText('No pudimos comprobar los cruces de aulas y docentes.')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Aprobar ciclo' })).toBeEnabled();
   });
+
+  describe('when approving fails because commissions have no preceptor', () => {
+    const courseCycle = { ...cycle, programId: null, programName: null, courseId: 5, courseName: 'Marketing Digital' };
+
+    function notReadyResponse(sectionsMissing) {
+      return HttpResponse.json(
+        errorBody('COURSE_CYCLE_NOT_READY', { details: { sections: sectionsMissing, reasons: [], missingItems: [] } }),
+        { status: 409 },
+      );
+    }
+
+    async function tryApprove(user) {
+      await user.click(await screen.findByRole('button', { name: 'Aprobar ciclo' }));
+      await user.click(screen.getByRole('button', { name: 'Confirmar aprobación' }));
+    }
+
+    it('shows a persistent alert listing each commission with a link to assign the preceptor', async () => {
+      useBackend({ cycleBody: courseCycle });
+      server.use(http.post(`${API}/academic-offering-cycles/7/approve`, () => notReadyResponse([{ id: 11, name: 'A' }, { id: 12, name: 'B' }])));
+      const user = userEvent.setup();
+      renderDetail();
+
+      await tryApprove(user);
+
+      const alert = await screen.findByRole('alert');
+      expect(alert).toHaveTextContent('No se puede aprobar: 2 comisiones sin preceptor');
+      const links = screen.getAllByRole('link', { name: /Asignar preceptor/ });
+      expect(links.map((link) => link.getAttribute('href'))).toEqual([
+        '/director/oferta-academica/cursos/5',
+        '/director/oferta-academica/cursos/5',
+      ]);
+      expect(links[0]).toHaveAccessibleName('Asignar preceptor a la comisión A');
+      expect(screen.getByRole('button', { name: 'Aprobar ciclo' })).toBeEnabled();
+      expect(screen.queryByRole('button', { name: 'Cerrar' })).not.toBeInTheDocument();
+    });
+
+    it('moves focus to the alert when it appears', async () => {
+      useBackend({ cycleBody: courseCycle });
+      server.use(http.post(`${API}/academic-offering-cycles/7/approve`, () => notReadyResponse([{ id: 11, name: 'A' }])));
+      const user = userEvent.setup();
+      renderDetail();
+
+      await tryApprove(user);
+
+      const alert = await screen.findByRole('alert');
+      expect(alert).toHaveTextContent('1 comisión sin preceptor');
+      await waitFor(() => expect(alert).toHaveFocus());
+    });
+
+    it('replaces the alert with the new list when approving is retried', async () => {
+      useBackend({ cycleBody: courseCycle });
+      let attempts = 0;
+      server.use(
+        http.post(`${API}/academic-offering-cycles/7/approve`, () => {
+          attempts += 1;
+          return attempts === 1 ? notReadyResponse([{ id: 11, name: 'A' }, { id: 12, name: 'B' }]) : notReadyResponse([{ id: 12, name: 'B' }]);
+        }),
+      );
+      const user = userEvent.setup();
+      renderDetail();
+
+      await tryApprove(user);
+      expect(await screen.findByText('No se puede aprobar: 2 comisiones sin preceptor')).toBeInTheDocument();
+      await tryApprove(user);
+
+      expect(await screen.findByText('No se puede aprobar: 1 comisión sin preceptor')).toBeInTheDocument();
+      expect(screen.getAllByRole('link', { name: /Asignar preceptor/ })).toHaveLength(1);
+      expect(screen.getAllByRole('alert')).toHaveLength(1);
+    });
+
+    it('shows each commission preceptor, or a pill when it has none', async () => {
+      server.use(
+        http.get(`${API}/academic-offering-cycles/7`, () => HttpResponse.json(courseCycle)),
+        http.get(`${API}/academic-offering-cycles/7/sections`, () =>
+          HttpResponse.json([{ ...sections[0], preceptors: [{ assignmentId: 1, personId: 9, personName: 'Sofía Navarro', pendingRequestCount: 0 }] }, sections[1]]),
+        ),
+        http.get(`${API}/academic-offering-cycles/7/conflicts`, () => HttpResponse.json({ hasConflicts: false, conflicts: [] })),
+      );
+      renderDetail();
+
+      expect(await screen.findByText('Sofía Navarro')).toBeInTheDocument();
+      expect(screen.getAllByText('Sin preceptor')).toHaveLength(1);
+    });
+  });
 });

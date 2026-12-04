@@ -3,6 +3,7 @@ const TIME_ZONE = 'America/Argentina/Buenos_Aires';
 const DAY_FORMAT = new Intl.DateTimeFormat('es-AR', { day: '2-digit', timeZone: TIME_ZONE });
 const MONTH_SHORT_FORMAT = new Intl.DateTimeFormat('es-AR', { month: 'short', timeZone: TIME_ZONE });
 const MONTH_LONG_FORMAT = new Intl.DateTimeFormat('es-AR', { month: 'long', timeZone: TIME_ZONE });
+const WEEKDAY_SHORT_FORMAT = new Intl.DateTimeFormat('es-AR', { weekday: 'short', timeZone: TIME_ZONE });
 const TIME_FORMAT = new Intl.DateTimeFormat('es-AR', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: TIME_ZONE });
 
 export const ALL_PROGRAMS_LABEL = 'Todas las carreras';
@@ -13,6 +14,7 @@ export function describeSessionDate(scheduledAt) {
   return {
     day,
     monthShort: MONTH_SHORT_FORMAT.format(date).replace('.', ''),
+    weekdayShort: WEEKDAY_SHORT_FORMAT.format(date).replace('.', ''),
     accessibleLabel: `${Number(day)} de ${MONTH_LONG_FORMAT.format(date)}`,
     time: `${TIME_FORMAT.format(date)} h`,
   };

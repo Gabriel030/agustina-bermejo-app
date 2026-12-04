@@ -21,7 +21,7 @@ public class CurriculumPlanFinder {
     }
 
     public Optional<CurriculumPlanView> findCurrentPlanOfProgram(Long programId) {
-        return curriculumPlanRepository.findCurrentByProgramId(programId).map(CurriculumPlanFinder::toView);
+        return curriculumPlanRepository.findCurrentByProgramId(programId, LocalDate.now(clock)).map(CurriculumPlanFinder::toView);
     }
 
     public CurriculumPlanView findOrThrow(Long planId) {

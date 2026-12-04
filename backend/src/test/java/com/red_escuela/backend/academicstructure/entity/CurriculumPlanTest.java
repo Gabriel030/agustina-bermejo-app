@@ -77,11 +77,21 @@ class CurriculumPlanTest {
     }
 
     @Test
-    void expiredPlanRejectsNewStudents() {
+    void expiredPlanRejectsNewStudentsAfterItsLastDay() {
         CurriculumPlan plan = planWithStatus(CurriculumPlanStatus.ACTIVE);
         plan.expire(TODAY, null);
 
-        assertThatThrownBy(() -> plan.requireOpenForNewStudents(TODAY)).isInstanceOf(CurriculumPlanNotOpenForNewStudentsException.class);
+        assertThatThrownBy(() -> plan.requireOpenForNewStudents(TODAY.plusDays(1))).isInstanceOf(CurriculumPlanNotOpenForNewStudentsException.class);
+    }
+
+    @Test
+    void expiredPlanStillAdmitsNewStudentsUntilItsLastDay() {
+        CurriculumPlan plan = planWithStatus(CurriculumPlanStatus.ACTIVE);
+        plan.expire(TODAY.plusDays(10), null);
+
+        assertThatCode(() -> plan.requireOpenForNewStudents(TODAY)).doesNotThrowAnyException();
+        assertThatCode(() -> plan.requireOpenForNewStudents(TODAY.plusDays(10))).doesNotThrowAnyException();
+        assertThatThrownBy(() -> plan.requireOpenForNewStudents(TODAY.plusDays(11))).isInstanceOf(CurriculumPlanNotOpenForNewStudentsException.class);
     }
 
     @Test
@@ -150,5 +160,18 @@ class CurriculumPlanTest {
         assertThat(plan.getTotalYears()).isEqualTo(3);
         assertThat(plan.getTotalCreditsRequired()).isEqualTo(120);
         assertThat(plan.getTotalHoursRequired()).isEqualTo(900);
+    }
+
+    @Test
+    void mirroringProgramTotalsAlsoClearsTheHoursTheProgramNoLongerRequires() {
+        CurriculumPlan plan = planWithStatus(CurriculumPlanStatus.ACTIVE);
+        plan.changeTotals(3, 120, 900);
+        Program program = Program.builder().id(1L).totalYears(4).totalCreditsRequired(150).totalHoursRequired(null).build();
+
+        plan.mirrorTotalsOf(program);
+
+        assertThat(plan.getTotalYears()).isEqualTo(4);
+        assertThat(plan.getTotalCreditsRequired()).isEqualTo(150);
+        assertThat(plan.getTotalHoursRequired()).isNull();
     }
 }

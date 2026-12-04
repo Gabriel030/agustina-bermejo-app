@@ -192,6 +192,8 @@ jobs:
           restore-keys: |
             maven-${{ runner.os }}-
 
+      - uses: ./.github/actions/prefetch-maven-wrapper
+
       - name: Compile and run the shard
         working-directory: backend
         env:
@@ -284,6 +286,8 @@ jobs:
           restore-keys: |
             maven-${{ runner.os }}-
 
+      - uses: ./.github/actions/prefetch-maven-wrapper
+
       - name: Download the JaCoCo execution data of the shards
         uses: actions/download-artifact@v8
         with:
@@ -340,6 +344,8 @@ jobs:
           key: maven-${{ runner.os }}-${{ hashFiles('backend/pom.xml') }}
           restore-keys: |
             maven-${{ runner.os }}-
+
+      - uses: ./.github/actions/prefetch-maven-wrapper
 
       - name: Run the tests the verifying pull request skipped
         working-directory: backend
@@ -503,6 +509,8 @@ jobs:
           key: maven-${{ runner.os }}-${{ hashFiles('backend/pom.xml') }}
           restore-keys: |
             maven-${{ runner.os }}-
+
+      - uses: ./.github/actions/prefetch-maven-wrapper
 
       - name: Run the demo seed tests that the shards skip
         working-directory: backend

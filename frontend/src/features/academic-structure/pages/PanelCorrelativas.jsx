@@ -15,6 +15,7 @@ import {
   useRemoveCorequisite,
   useProgramSubjects,
 } from '@/features/academic-structure/hooks/usePrograms';
+import { useCurriculumPlanSubjects } from '@/features/academic-structure/hooks/useCurriculumPlans';
 import { NativeSelect } from '@/components/ui/native-select';
 
 const REQUIREMENT_TYPE_OPTIONS = [
@@ -38,8 +39,11 @@ const COREQUISITE_ERROR_MESSAGES = {
   COREQUISITE_ALREADY_EXISTS: 'Ese co-requisito ya está cargado.',
 };
 
-function PlanSubjectPicker({ programId, excludeId, selected, onSelect }) {
-  const { data: planSubjects, isLoading, isError, error, refetch } = useProgramSubjects(programId, 'ACTIVE');
+function PlanSubjectPicker({ programId, planId, excludeId, selected, onSelect }) {
+  const programQuery = useProgramSubjects(planId ? null : programId, 'ACTIVE');
+  const planQuery = useCurriculumPlanSubjects(planId);
+  const { data: rawSubjects, isLoading, isError, error, refetch } = planId ? planQuery : programQuery;
+  const planSubjects = planId ? rawSubjects?.filter((subject) => subject.status === 'ACTIVE') : rawSubjects;
   const [search, setSearch] = useState('');
 
   if (selected) {
@@ -112,7 +116,7 @@ function CampoSelect({ label, value, onChange, options }) {
   );
 }
 
-function FormAgregarCorrelativa({ programId, programSubjectId, onCancel }) {
+function FormAgregarCorrelativa({ programId, planId, programSubjectId, onCancel }) {
   const [selected, setSelected] = useState(null);
   const [requirementType, setRequirementType] = useState('APPROVED');
   const [minGrade, setMinGrade] = useState('');
@@ -145,6 +149,7 @@ function FormAgregarCorrelativa({ programId, programSubjectId, onCancel }) {
         <span className="text-size-12 font-medium uppercase tracking-wide text-ink-faint">Materia correlativa *</span>
         <PlanSubjectPicker
           programId={programId}
+          planId={planId}
           excludeId={programSubjectId}
           selected={selected}
           onSelect={setSelected}
@@ -187,7 +192,7 @@ function FormAgregarCorrelativa({ programId, programSubjectId, onCancel }) {
   );
 }
 
-function FormAgregarCorequisito({ programId, programSubjectId, onCancel }) {
+function FormAgregarCorequisito({ programId, planId, programSubjectId, onCancel }) {
   const [selected, setSelected] = useState(null);
   const [error, setError] = useState(null);
   const addCorequisite = useAddCorequisite(programSubjectId);
@@ -214,6 +219,7 @@ function FormAgregarCorequisito({ programId, programSubjectId, onCancel }) {
         <span className="text-size-12 font-medium uppercase tracking-wide text-ink-faint">Materia co-requisito *</span>
         <PlanSubjectPicker
           programId={programId}
+          planId={planId}
           excludeId={programSubjectId}
           selected={selected}
           onSelect={setSelected}
@@ -237,7 +243,7 @@ function FormAgregarCorequisito({ programId, programSubjectId, onCancel }) {
   );
 }
 
-export function PanelCorrelativas({ open, onClose, programId, programSubjectId, subjectName }) {
+export function PanelCorrelativas({ open, onClose, programId, planId = null, programSubjectId, subjectName }) {
   const { data: prerequisites, isLoading, isError, error, refetch } = usePrerequisites(programSubjectId);
   const {
     data: corequisites,
@@ -334,6 +340,7 @@ export function PanelCorrelativas({ open, onClose, programId, programSubjectId, 
         {showForm ? (
           <FormAgregarCorrelativa
             programId={programId}
+            planId={planId}
             programSubjectId={programSubjectId}
             onCancel={() => setShowForm(false)}
           />
@@ -389,6 +396,7 @@ export function PanelCorrelativas({ open, onClose, programId, programSubjectId, 
         {showCoreqForm ? (
           <FormAgregarCorequisito
             programId={programId}
+            planId={planId}
             programSubjectId={programSubjectId}
             onCancel={() => setShowCoreqForm(false)}
           />

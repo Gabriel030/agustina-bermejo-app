@@ -10,6 +10,7 @@ import {
   useElectiveGroups,
   useProgramElectiveGroups,
 } from '@/features/academic-structure/hooks/usePrograms';
+import { useAddCurriculumPlanSubject } from '@/features/academic-structure/hooks/useCurriculumPlans';
 import { NativeSelect } from '@/components/ui/native-select';
 
 const CATEGORY_OPTIONS = [
@@ -77,7 +78,7 @@ function buildBody({ selectedSubjectId, category, curricularYear, curricularTerm
   return body;
 }
 
-export function PanelAgregarMateria({ open, onClose, programId, defaultYear, totalYears }) {
+export function PanelAgregarMateria({ open, onClose, programId, planId = null, defaultYear, totalYears }) {
   const { data: subjects, isError: subjectsFailed, error: subjectsError, refetch: refetchSubjects } = useSubjects('ACTIVE');
   const { data: electiveGroups, isError: groupsFailed, refetch: refetchGroups } = useElectiveGroups();
   const {
@@ -87,6 +88,8 @@ export function PanelAgregarMateria({ open, onClose, programId, defaultYear, tot
   } = useProgramElectiveGroups(programId);
   const electiveGroupsFailed = groupsFailed || programGroupsFailed;
   const addProgramSubject = useAddProgramSubject(programId);
+  const addPlanSubject = useAddCurriculumPlanSubject(planId);
+  const addSubject = planId ? addPlanSubject : addProgramSubject;
 
   const [search, setSearch] = useState('');
   const [selectedSubjectId, setSelectedSubjectId] = useState(null);
@@ -125,7 +128,7 @@ export function PanelAgregarMateria({ open, onClose, programId, defaultYear, tot
     }
     setError(null);
     try {
-      await addProgramSubject.mutateAsync(buildBody(form));
+      await addSubject.mutateAsync(buildBody(form));
       toast.success('Materia agregada al plan');
       handleClose();
     } catch (err) {
@@ -277,7 +280,7 @@ export function PanelAgregarMateria({ open, onClose, programId, defaultYear, tot
               </Button>
               <Button
                 variant="primary"
-                loading={addProgramSubject.isPending}
+                loading={addSubject.isPending}
                 disabled={electiveWithoutGroups || (category === 'ELECTIVE' && electiveGroupsFailed)}
                 onClick={handleAgregar}
               >

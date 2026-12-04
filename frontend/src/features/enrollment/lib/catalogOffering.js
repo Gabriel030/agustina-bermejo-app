@@ -60,6 +60,8 @@ function programItem(program) {
     area: program.area ?? null,
     level: program.level ?? null,
     typeLabel: LEVEL_LABELS[program.level] ?? PROGRAM_FALLBACK_LABEL,
+    totalYears: program.totalYears ?? null,
+    catalogPublishedAt: program.catalogPublishedAt ?? null,
     duration: program.totalYears ? `${program.totalYears} ${program.totalYears === 1 ? 'año' : 'años'}` : null,
     modality: TEACHING_MODE_LABELS[program.teachingMode] ?? null,
     to: `${CATALOG_PATH}/carreras/${program.id}`,
@@ -129,6 +131,10 @@ export function describeOfferingView({ area, level, q }) {
 function dayNumber(isoDate) {
   const [year, month, day] = isoDate.split('-').map(Number);
   return Date.UTC(year, month - 1, day) / 86400000;
+}
+
+export function daysUntilIsoDate(isoDate, todayIso) {
+  return dayNumber(isoDate) - dayNumber(todayIso);
 }
 
 export function todayIsoDate(date = new Date()) {

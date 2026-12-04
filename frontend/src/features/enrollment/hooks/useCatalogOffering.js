@@ -42,8 +42,7 @@ export function useCatalogOffering({ area, level }) {
   };
 }
 
-export function useProgramAdmissionBadges(items) {
-  const [todayIso] = useState(() => todayIsoDate());
+export function useProgramCohorts(items) {
   const programIds = items.filter((item) => item.kind === 'program').map((item) => item.id);
   const results = useQueries({
     queries: programIds.map((id) => ({
@@ -52,19 +51,31 @@ export function useProgramAdmissionBadges(items) {
     })),
   });
   return Object.fromEntries(
-    programIds.map((id, index) => {
-      const result = results[index];
-      return [`program-${id}`, result.isLoading ? null : admissionBadge(result.data, todayIso)];
-    }),
+    programIds.map((id, index) => [id, { isLoading: results[index].isLoading, cohorts: results[index].data ?? null }]),
   );
 }
 
-export function useNextInformativeSession() {
+export function useProgramAdmissionBadges(items) {
+  const [todayIso] = useState(() => todayIsoDate());
+  const cohortsByProgram = useProgramCohorts(items);
+  return Object.fromEntries(
+    Object.entries(cohortsByProgram).map(([id, { isLoading, cohorts }]) => [
+      `program-${id}`,
+      isLoading ? null : admissionBadge(cohorts, todayIso),
+    ]),
+  );
+}
+
+export function useNextInformativeSession({ enabled = true } = {}) {
   const [clock] = useState(() => new Date());
   const query = useQuery({
     queryKey: ['informative-sessions', 'upcoming', todayIsoDate(clock)],
     queryFn: () => apiFetch(`/informative-sessions?status=SCHEDULED&from=${todayIsoDate(clock)}`),
     retry: false,
+    enabled,
   });
-  return query.isSuccess ? nextInformativeSession(query.data, clock) : null;
+  return {
+    session: query.isSuccess ? nextInformativeSession(query.data, clock) : null,
+    isLoading: enabled && query.isLoading,
+  };
 }
