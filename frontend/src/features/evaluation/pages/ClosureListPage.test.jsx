@@ -41,32 +41,32 @@ afterEach(() => {
 });
 
 describe('ClosureListPage', () => {
-  it('showsBackendCountsInTheKpiCardsAndOnePillPerRow', async () => {
+  it('showsBackendCountsInTheSegmentedFilterAndOnePillPerRow', async () => {
     mockClosureList(server, () => closureListPage(threeItems(), { counts: { all: 14, teacherConfirmed: 4, draftAvailable: 6, closed: 3, reopened: 1 } }));
     renderList();
 
-    expect(await screen.findByRole('button', { name: '14 Todas' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: '4 Para aprobar' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: '6 Pendientes' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: '3 Cerradas' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: '1 Reabiertas' })).toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: 'Todas 14' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Para aprobar 4' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Pendientes 6' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Cerradas 3' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Reabiertas 1' })).toBeInTheDocument();
     const row = screen.getByRole('rowheader', { name: /Teorías Socioculturales/ }).closest('tr');
     expect(within(row).getAllByText('Confirmada por el docente')).toHaveLength(1);
     expect(within(row).getByText('1.er cuatrimestre 2026')).toBeInTheDocument();
   });
 
-  it('choosingAKpiCardFiltersByStatusThroughTheUrlAndTogglesBack', async () => {
+  it('choosingASegmentFiltersByStatusThroughTheUrlAndTogglesBack', async () => {
     const requests = mockClosureList(server, () => closureListPage(threeItems()));
     renderList();
-    await screen.findByRole('button', { name: '3 Todas' });
+    await screen.findByRole('button', { name: 'Todas 3' });
 
-    await userEvent.click(screen.getByRole('button', { name: '1 Cerradas' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Cerradas 1' }));
 
     await waitFor(() => expect(requests.at(-1)).toMatchObject({ status: 'CLOSED', page: '0', size: '10' }));
     expect(screen.getByTestId('location')).toHaveTextContent('?status=CLOSED');
-    expect(screen.getByRole('button', { name: '1 Cerradas' })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByRole('button', { name: 'Cerradas 1' })).toHaveAttribute('aria-pressed', 'true');
 
-    await userEvent.click(screen.getByRole('button', { name: '1 Cerradas' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Cerradas 1' }));
 
     await waitFor(() => expect(requests.at(-1)).not.toHaveProperty('status'));
     expect(screen.getByTestId('location')).not.toHaveTextContent('status');
@@ -76,17 +76,17 @@ describe('ClosureListPage', () => {
     const requests = mockClosureList(server, () => closureListPage(threeItems()));
     renderList('/administrativo/cierres-de-comision?status=REOPENED&termId=5&q=salud&page=2');
 
-    await screen.findByRole('button', { name: '3 Todas' });
+    await screen.findByRole('button', { name: 'Todas 3' });
 
     expect(requests[0]).toEqual({ status: 'REOPENED', termId: '5', q: 'salud', page: '1', size: '10' });
-    expect(screen.getByRole('button', { name: '0 Reabiertas' })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByRole('button', { name: 'Reabiertas 0' })).toHaveAttribute('aria-pressed', 'true');
     expect(screen.getByRole('searchbox')).toHaveValue('salud');
   });
 
   it('choosingATermFiltersByItAndResetsThePage', async () => {
     const requests = mockClosureList(server, () => closureListPage(threeItems(), { totalElements: 25 }));
     renderList('/administrativo/cierres-de-comision?page=3');
-    await screen.findByRole('button', { name: '3 Todas' });
+    await screen.findByRole('button', { name: 'Todas 3' });
     await screen.findByRole('option', { name: '1.er cuatrimestre 2026' });
 
     await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Término' }), '5');
@@ -97,7 +97,7 @@ describe('ClosureListPage', () => {
   it('searchingByTextSendsTheQueryAndClearFiltersRestoresTheList', async () => {
     const requests = mockClosureList(server, () => closureListPage(threeItems()));
     renderList();
-    await screen.findByRole('button', { name: '3 Todas' });
+    await screen.findByRole('button', { name: 'Todas 3' });
     expect(screen.queryByRole('button', { name: 'Limpiar filtros' })).not.toBeInTheDocument();
 
     await userEvent.type(screen.getByRole('searchbox'), 'ética');
@@ -109,15 +109,30 @@ describe('ClosureListPage', () => {
     expect(screen.getByRole('searchbox')).toHaveValue('');
   });
 
-  it('rendersOneCardPerRowOnMobileWithStatusAndTheSheetLink', async () => {
+  it('rendersOneCardPerRowOnMobileWithStatusStatsAndTheSheetLink', async () => {
     vi.spyOn(window, 'matchMedia').mockImplementation(() => ({ matches: true, addEventListener() {}, removeEventListener() {} }));
-    mockClosureList(server, () => closureListPage(threeItems()));
+    mockClosureList(server, () => closureListPage([...threeItems()]));
     renderList();
 
     await screen.findByRole('link', { name: 'Abrir planilla de Teorías Socioculturales, Comisión A · Mañana' });
     expect(screen.queryByRole('table')).not.toBeInTheDocument();
-    expect(screen.getAllByText('Estado').length).toBeGreaterThanOrEqual(3);
-    expect(screen.getAllByRole('link', { name: /Abrir planilla|Ver acta/ })).toHaveLength(3);
+    expect(screen.getAllByRole('article')).toHaveLength(3);
+    expect(screen.getAllByText('Alumnos')).toHaveLength(3);
+    expect(screen.getAllByText('Promocionan')).toHaveLength(3);
+    expect(screen.getAllByText('A revisar')).toHaveLength(3);
+    expect(screen.getAllByRole('link')).toHaveLength(3);
+  });
+
+  it('explainsTheDashesOnceInTheMobileCardOfAPendingClosure', async () => {
+    vi.spyOn(window, 'matchMedia').mockImplementation(() => ({ matches: true, addEventListener() {}, removeEventListener() {} }));
+    mockClosureList(server, () => closureListPage([pendingClosureListItem()]));
+    renderList();
+
+    const card = (await screen.findByRole('article'));
+
+    expect(within(card).getAllByText('—')).toHaveLength(2);
+    expect(within(card).getAllByText('— se completa cuando el docente entrega la planilla.')).toHaveLength(1);
+    expect(within(card).getByText('Pendiente del docente')).toBeInTheDocument();
   });
 
   it('doesNotForceAHorizontalMinimumWidthOnDesktop', async () => {
@@ -139,17 +154,69 @@ describe('ClosureListPage', () => {
     expect(await screen.findByText('Página 2 de 3')).toBeInTheDocument();
   });
 
-  it('linksEachRowToItsSheetWithTheSectionKindAndShowsViewReportOnClosedRows', async () => {
+  it('linksTheSubjectToItsSheetAndLabelsClosedRowsAsReportAndHasNoPerRowActionButtons', async () => {
     mockClosureList(server, () => closureListPage(threeItems()));
     renderList('/director/cierres-de-comision', 'director');
 
     const open = await screen.findByRole('link', { name: 'Abrir planilla de Teorías Socioculturales, Comisión A · Mañana' });
     expect(open).toHaveAttribute('href', '/director/cierre-de-comision/101?type=PROGRAM');
-    const viewReport = screen.getByRole('link', { name: /Ver acta de Ética Profesional/ });
+    const viewReport = screen.getByRole('link', { name: /Abrir acta de Ética Profesional/ });
     expect(viewReport).toHaveAttribute('href', '/director/cierre-de-comision/109?type=PROGRAM');
+    expect(screen.queryByRole('link', { name: /^Ver acta/ })).not.toBeInTheDocument();
+    expect(screen.queryByText('Abrir planilla')).not.toBeInTheDocument();
     const closedRow = screen.getByRole('rowheader', { name: /Ética Profesional/ }).closest('tr');
     expect(within(closedRow).getByText('ACTA-2026-0042')).toBeInTheDocument();
     expect(within(closedRow).getByText('Libro L28 · Folio 93')).toBeInTheDocument();
+  });
+
+  it('clickingAnywhereOnARowOpensItsSheet', async () => {
+    mockClosureList(server, () => closureListPage(threeItems()));
+    server.use(http.get('http://localhost:8080/terms', () => HttpResponse.json([])));
+    renderWithProviders(
+      <>
+        <Routes>
+          <Route path="/:role/cierres-de-comision" element={<ClosureListPage role="director" />} />
+          <Route path="/:role/cierre-de-comision/:id" element={<LocationProbe />} />
+        </Routes>
+      </>,
+      { route: '/director/cierres-de-comision' },
+    );
+    const row = (await screen.findByRole('rowheader', { name: /Psicología Social/ })).closest('tr');
+
+    await userEvent.click(within(row).getByText('Pendiente del docente'));
+
+    expect(await screen.findByTestId('location')).toHaveTextContent('/director/cierre-de-comision/106?type=PROGRAM');
+  });
+
+  it('showsRelativeDatesWithTheFullDateInTheTitle', async () => {
+    const yesterday = new Date(Date.now() - 86400000);
+    const iso = `${yesterday.getFullYear()}-${String(yesterday.getMonth() + 1).padStart(2, '0')}-${String(yesterday.getDate()).padStart(2, '0')}T10:00:00`;
+    mockClosureList(server, () => closureListPage([closureListItem({ statusDate: iso })]));
+    renderList();
+
+    const news = await screen.findByText('ayer');
+
+    expect(news.tagName).toBe('TIME');
+    expect(news).toHaveAttribute('title', expect.stringMatching(/ de \d{4} a las 10:00 h$/));
+  });
+
+  it('showsTheForbiddenMessageWithoutRetryWhenTheServerAnswers403', async () => {
+    server.use(http.get(closureListPath, () => new HttpResponse(null, { status: 403 })));
+    renderList();
+
+    expect(await screen.findByText('No tenés acceso a esta pantalla')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Reintentar' })).not.toBeInTheDocument();
+  });
+
+  it('keepsThePageDescriptionAndSortNoteInsideTheTitleHelpInsteadOfInline', async () => {
+    mockClosureList(server, () => closureListPage(threeItems()));
+    renderList();
+    await screen.findByRole('button', { name: 'Todas 3' });
+
+    expect(screen.queryByText(/Ordenadas/)).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Qué es esta pantalla' }));
+
+    expect(await screen.findByText(/Ordenadas: las confirmadas por el docente primero/)).toBeInTheDocument();
   });
 
   it('showsDashesForPendingRowsWithoutSnapshotAndTheFirstInstructorWithTheRest', async () => {
@@ -171,6 +238,7 @@ describe('ClosureListPage', () => {
     renderList('/administrativo/cierres-de-comision?q=zzz');
 
     expect(await screen.findByText('Ninguna comisión coincide con la búsqueda.')).toBeInTheDocument();
+    expect(screen.getAllByRole('button', { name: 'Limpiar filtros' })).toHaveLength(1);
   });
 
   it('showsTheLoadErrorWithRetry', async () => {

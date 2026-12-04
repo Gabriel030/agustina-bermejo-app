@@ -1,9 +1,16 @@
 import { Link } from 'react-router-dom';
-import { StatusPill } from '@/components/StatusPill';
-import { Button } from '@/components/ui/button';
+import { ChevronRight } from 'lucide-react';
 import { InfoTip } from '@/components/charts/InfoTip';
-import { formatearFecha } from '@/lib/comisiones';
-import { CLOSURE_LIST_STATUS, CLOSURE_STATUS_FACT, closureSheetPath, firstInstructorLabel, reportLabel } from '../lib/closureList';
+import { ClosureStatusPill } from './ClosureStatusPill';
+import {
+  CLOSURE_NO_DATE_TITLE,
+  CLOSURE_STATUS_FACT,
+  closureSheetLinkLabel,
+  closureSheetPath,
+  firstInstructorLabel,
+  relativeStatusDate,
+  reportLabel,
+} from '../lib/closureList';
 
 const EMPTY = <span className="text-ink-faint">—</span>;
 
@@ -17,10 +24,14 @@ export function buildClosureListColumns(role) {
       id: 'subject',
       header: 'Materia',
       enableSorting: false,
-      meta: { sticky: true, rowHeader: true, cardTitle: true },
+      meta: { rowHeader: true, headerClassName: 'w-[22%]' },
       cell: ({ row }) => (
-        <div className="flex min-w-36 max-w-56 flex-col whitespace-normal">
-          <Link to={closureSheetPath(role, row.original)} className="font-semibold text-ink hover:underline">
+        <div className="flex min-w-0 flex-col whitespace-normal">
+          <Link
+            to={closureSheetPath(role, row.original)}
+            aria-label={closureSheetLinkLabel(row.original)}
+            className="font-bold text-ink hover:underline"
+          >
             {row.original.subjectName}
           </Link>
           <span className="text-xs text-ink-soft">{row.original.sectionName}</span>
@@ -32,8 +43,9 @@ export function buildClosureListColumns(role) {
       id: 'instructor',
       header: 'Docente',
       enableSorting: false,
+      meta: { headerClassName: 'w-[12%]' },
       cell: ({ row }) => (
-        <span className="block max-w-36 truncate" title={row.original.instructorNames.join(', ')}>
+        <span className="block truncate" title={row.original.instructorNames.join(', ')}>
           {firstInstructorLabel(row.original.instructorNames)}
         </span>
       ),
@@ -42,14 +54,14 @@ export function buildClosureListColumns(role) {
       id: 'students',
       header: 'Alumnos',
       enableSorting: false,
-      meta: { align: 'right' },
+      meta: { align: 'right', headerClassName: 'w-[8%]' },
       cell: ({ row }) => <span className="tabular-nums">{row.original.studentCount}</span>,
     },
     {
       id: 'promote',
       header: 'Promocionan',
       enableSorting: false,
-      meta: { align: 'right' },
+      meta: { align: 'right', headerClassName: 'w-[10%]' },
       cell: ({ row }) => <span className="tabular-nums">{countOrDash(row.original.promoteCount)}</span>,
     },
     {
@@ -63,7 +75,7 @@ export function buildClosureListColumns(role) {
         </span>
       ),
       enableSorting: false,
-      meta: { align: 'right' },
+      meta: { align: 'right', headerClassName: 'w-[9%]' },
       cell: ({ row }) => {
         const value = row.original.toReviewCount;
         if (value == null) return EMPTY;
@@ -74,35 +86,42 @@ export function buildClosureListColumns(role) {
       id: 'status',
       header: 'Estado',
       enableSorting: false,
-      cell: ({ row }) => {
-        const status = CLOSURE_LIST_STATUS[row.original.status];
-        return (
-          <StatusPill tone={status.tone} dot={status.dot}>
-            {status.label}
-          </StatusPill>
-        );
-      },
+      meta: { headerClassName: 'w-[17%]' },
+      cell: ({ row }) => <ClosureStatusPill status={row.original.status} />,
     },
     {
       id: 'lastNews',
       header: 'Última novedad',
       enableSorting: false,
-      cell: ({ row }) => (
-        <div className="flex flex-col">
-          <span>{formatearFecha(row.original.statusDate) ?? '—'}</span>
-          <span className="text-xs text-ink-faint">{CLOSURE_STATUS_FACT[row.original.statusFact]}</span>
-        </div>
-      ),
+      meta: { headerClassName: 'w-[11%]' },
+      cell: ({ row }) => {
+        const news = relativeStatusDate(row.original.statusDate);
+        return (
+          <div className="flex flex-col">
+            {news ? (
+              <time dateTime={row.original.statusDate} title={news.fullDate} className="font-semibold">
+                {news.text}
+              </time>
+            ) : (
+              <span title={CLOSURE_NO_DATE_TITLE} className="text-ink-faint">
+                —
+              </span>
+            )}
+            <span className="text-xs text-ink-faint">{CLOSURE_STATUS_FACT[row.original.statusFact]}</span>
+          </div>
+        );
+      },
     },
     {
       id: 'report',
       header: 'Acta',
       enableSorting: false,
+      meta: { headerClassName: 'w-[9%]' },
       cell: ({ row }) => {
         const report = reportLabel(row.original);
         if (!report) return EMPTY;
         return (
-          <div className="flex flex-col">
+          <div className="flex flex-col whitespace-normal">
             <span>{report.number}</span>
             <span className="text-xs text-ink-soft">{report.location}</span>
           </div>
@@ -110,19 +129,11 @@ export function buildClosureListColumns(role) {
       },
     },
     {
-      id: 'actions',
+      id: 'open',
       header: '',
       enableSorting: false,
-      cell: ({ row }) => {
-        const label = row.original.status === 'CLOSED' ? 'Ver acta' : 'Abrir planilla';
-        return (
-          <Button asChild variant="outline" size="sm" className="min-h-11 md:min-h-7">
-            <Link to={closureSheetPath(role, row.original)} aria-label={`${label} de ${row.original.subjectName}, ${row.original.sectionName}`}>
-              {label}
-            </Link>
-          </Button>
-        );
-      },
+      meta: { align: 'right', headerClassName: 'w-[2%]' },
+      cell: () => <ChevronRight aria-hidden="true" className="size-4 text-ink-faint" />,
     },
   ];
 }

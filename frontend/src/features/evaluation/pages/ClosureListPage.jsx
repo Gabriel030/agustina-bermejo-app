@@ -1,8 +1,10 @@
 import { useRef, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { PageContainer } from '@/components/PageContainer';
 import { GlassCard } from '@/components/GlassCard';
 import { KpiFilterChip } from '@/components/KpiFilterChip';
+import { KpiSegmentedGroup } from '@/components/KpiSegmentedGroup';
+import { InfoTip } from '@/components/charts/InfoTip';
 import { Buscador } from '@/components/Buscador';
 import { Paginador } from '@/components/Paginador';
 import { LoadErrorState } from '@/components/LoadErrorState';
@@ -10,9 +12,11 @@ import { Button } from '@/components/ui/button';
 import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select';
 import { DataTable } from '@/components/table/DataTable';
 import { EmptyState } from '@/components/EmptyState';
+import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { useClosureList, useClosureTerms } from '../hooks/useClosureList';
 import { buildClosureListColumns } from '../components/closureListColumns';
-import { CLOSURE_KPIS, CLOSURE_LIST_PAGE_SIZE, CLOSURE_LIST_STATUS } from '../lib/closureList';
+import { ClosureCardList } from '../components/ClosureCardList';
+import { CLOSURE_KPIS, CLOSURE_LIST_PAGE_SIZE, CLOSURE_LIST_STATUS, closureSheetPath } from '../lib/closureList';
 
 function readFilters(searchParams) {
   const status = searchParams.get('status');
@@ -40,11 +44,19 @@ function useClosureFilters() {
   return { filters, update };
 }
 
+const PAGE_HELP = (
+  <InfoTip label="Qué es esta pantalla">
+    Aprobá el acta de cada comisión cuando el docente confirmó la planilla. Ordenadas: las confirmadas por el docente primero.
+  </InfoTip>
+);
+
 export function ClosureListPage({ role }) {
+  const navigate = useNavigate();
+  const isMobile = useMediaQuery('(max-width: 767px)');
   const { filters, update } = useClosureFilters();
   const [searchText, setSearchText] = useState(filters.q);
   const searchTimer = useRef(null);
-  const { data, isLoading, isError, refetch } = useClosureList(filters);
+  const { data, isLoading, isError, error, refetch } = useClosureList(filters);
   const { data: terms = [] } = useClosureTerms();
 
   const changeSearch = (text) => {
@@ -62,8 +74,8 @@ export function ClosureListPage({ role }) {
 
   if (isError && !data) {
     return (
-      <PageContainer title="Cierres de comisión">
-        <LoadErrorState resource="los cierres de comisión" onRetry={refetch} />
+      <PageContainer title="Cierres de comisión" titleHelp={PAGE_HELP}>
+        <LoadErrorState error={error} resource="los cierres de comisión" onRetry={refetch} distinguishForbidden />
       </PageContainer>
     );
   }
@@ -72,18 +84,19 @@ export function ClosureListPage({ role }) {
   const totalPages = Math.max(1, Math.ceil(total / CLOSURE_LIST_PAGE_SIZE));
 
   return (
-    <PageContainer title="Cierres de comisión" description="Aprobá el acta de cada comisión cuando el docente confirmó la planilla.">
-      <div role="group" aria-label="Filtrar por estado del cierre" className="flex flex-wrap gap-2">
+    <PageContainer title="Cierres de comisión" titleHelp={PAGE_HELP}>
+      <KpiSegmentedGroup label="Filtrar por estado del cierre">
         {CLOSURE_KPIS.map((kpi) => (
           <KpiFilterChip
             key={kpi.countKey}
+            variant="segmented"
             label={kpi.label}
             count={data ? data.counts[kpi.countKey] : '–'}
             pressed={filters.status === kpi.status}
             onClick={() => update({ status: filters.status === kpi.status ? null : kpi.status })}
           />
         ))}
-      </div>
+      </KpiSegmentedGroup>
       <GlassCard className="flex flex-col gap-3 p-4">
         <div className="flex flex-wrap items-center gap-3">
           <Buscador value={searchText} onChange={changeSearch} placeholder="Buscar por materia o comisión" />
@@ -100,7 +113,7 @@ export function ClosureListPage({ role }) {
               </NativeSelectOption>
             ))}
           </NativeSelect>
-          {hasFilters && (
+          {hasFilters && Boolean(data?.items?.length) && (
             <Button variant="link" type="button" onClick={clearFilters}>
               Limpiar filtros
             </Button>
@@ -109,21 +122,26 @@ export function ClosureListPage({ role }) {
             {data ? `${total} ${total === 1 ? 'comisión' : 'comisiones'}` : ''}
           </span>
         </div>
-        <DataTable
-          columns={buildClosureListColumns(role)}
-          data={data?.items}
-          getRowId={(item) => `${item.sectionKind}-${item.sectionId}`}
-          isLoading={isLoading}
-          minWidth={0}
-          emptyState={
-            <EmptyState
-              title="Ninguna comisión coincide con la búsqueda."
-              description="Probá con otro nombre o quitá los filtros."
-              action={hasFilters ? <Button variant="outline" onClick={clearFilters} className="min-h-11 md:min-h-8">Limpiar filtros</Button> : null}
-            />
-          }
-        />
-        <p className="text-xs text-ink-soft">Ordenadas: las confirmadas por el docente primero.</p>
+        {isMobile && data?.items?.length ? (
+          <ClosureCardList items={data.items} role={role} />
+        ) : (
+          <DataTable
+            columns={buildClosureListColumns(role)}
+            data={data?.items}
+            getRowId={(item) => `${item.sectionKind}-${item.sectionId}`}
+            isLoading={isLoading}
+            minWidth={1040}
+            className="table-fixed"
+            onRowClick={(item) => navigate(closureSheetPath(role, item))}
+            emptyState={
+              <EmptyState
+                title="Ninguna comisión coincide con la búsqueda."
+                description="Probá con otro nombre o quitá los filtros."
+                action={hasFilters ? <Button variant="outline" onClick={clearFilters} className="min-h-11 md:min-h-8">Limpiar filtros</Button> : null}
+              />
+            }
+          />
+        )}
         <Paginador page={filters.page} totalPages={totalPages} onChange={(page) => update({ page })} />
       </GlassCard>
     </PageContainer>
