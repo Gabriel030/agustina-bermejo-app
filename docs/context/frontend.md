@@ -279,7 +279,7 @@ agregan desde ahí, nunca al revés):
   mínimo razonable de la tabla en cada pantalla (típico: 480-720px).
 
 Para el patrón "card centrada" la referencia es `frontend/src/features/identity/pages/Login.jsx`; tokens en `docs/context/design-system.md` y
-`frontend/src/theme/tokens.css` (Vidrio Líquido está retirado).
+`frontend/src/theme/tokens.css`.
 
 ## Tabs / navegación secundaria por pestañas
 
