@@ -280,6 +280,7 @@ export function DataTable({
   onColumnFiltersChange,
   pageSize,
   className,
+  caption,
 }) {
   'use no memo';
   const isCompactViewport = useMediaQuery('(max-width: 767px)');
@@ -394,6 +395,7 @@ export function DataTable({
       containerClassName={compact ? 'overflow-visible' : undefined}
       style={{ minWidth }}
     >
+      {caption && <caption className="sr-only">{caption}</caption>}
       <TableHeader className={compact ? 'bg-dialog-bg' : undefined}>
         {table.getHeaderGroups().map((headerGroup) => (
           <TableRow key={headerGroup.id}>

@@ -180,7 +180,7 @@ describe('TopNav', () => {
 
     const nav = screen.getByRole('navigation', { name: 'Principal' });
     const order = [...nav.children].map((node) => (node.matches('a') ? node : node.querySelector('button')).textContent);
-    expect(order).toEqual(['Inicio', 'Personas', 'Listas de espera', 'Académico', 'Facturación', 'Institución', 'Aprobaciones']);
+    expect(order).toEqual(['Inicio', 'Personas', 'Inscripciones', 'Académico', 'Facturación', 'Institución', 'Aprobaciones']);
   });
 
   it('opensTheDirectorAcademicGridWithThreeSectionsAndTwelveItems', async () => {

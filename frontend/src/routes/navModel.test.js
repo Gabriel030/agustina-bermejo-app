@@ -18,8 +18,7 @@ const EXPECTED_TOP_ENTRIES = {
   ],
   preceptor: [
     "link|/preceptor/alumnos|Alumnos|/preceptor/alumnos",
-    "link|/preceptor/solicitudes-de-ingreso|Solicitudes de ingreso|/preceptor/solicitudes-de-ingreso",
-    "link|/preceptor/inscripciones/listas-de-espera|Listas de espera|/preceptor/inscripciones/listas-de-espera",
+    "group|enrollment|Inscripciones|/preceptor/solicitudes-de-ingreso,/preceptor/inscripciones/listas-de-espera,/preceptor/reuniones-informativas",
     "link|/preceptor/oferta-academica|Oferta académica|/preceptor/oferta-academica",
     "link|/preceptor/mesas-de-examen|Mesas de examen|/preceptor/mesas-de-examen",
     "link|/preceptor/solicitudes-de-asistencia|Solicitudes de asistencia|/preceptor/solicitudes-de-asistencia",
@@ -45,7 +44,7 @@ const EXPECTED_TOP_ENTRIES = {
   director: [
     "link|/director/inicio|Inicio|/director/inicio",
     "group|people|Personas|/director/alumnos,/director/personal,/director/comunicaciones,/director/invitaciones",
-    "link|/director/inscripciones/listas-de-espera|Listas de espera|/director/inscripciones/listas-de-espera",
+    "group|enrollment|Inscripciones|/director/inscripciones/listas-de-espera,/director/reuniones-informativas",
     "group|academic|Académico|wide|offering=/director/oferta-academica,/director/gestion-academica,/director/esquemas-evaluacion,/director/periodos;coursework=/director/mesas-de-examen,/director/cierres-de-comision,/director/solicitudes-de-asistencia;graduation=/director/egresos,/director/plantilla-de-certificados,/director/firmantes,/director/constancias,/director/constancias-por-excepcion",
     "group|billing|Facturación|/director/facturacion,/director/emision-mensual,/director/recordatorios-de-pago,/director/medios-de-pago,/director/terminos-del-pago-anual,/director/precios,/director/descuentos,/director/financiero",
     "group|institution|Institución|/director/ajustes-del-instituto,/director/whatsapp,/director/importacion-inicial,/director/auditoria,/director/permisos,/director/backups",
@@ -74,8 +73,7 @@ const EXPECTED_DRAWER_ENTRIES = {
   ],
   preceptor: [
     "link|/preceptor/alumnos|Alumnos",
-    "link|/preceptor/solicitudes-de-ingreso|Solicitudes de ingreso",
-    "link|/preceptor/inscripciones/listas-de-espera|Listas de espera",
+    "group|enrollment|Inscripciones{link|/preceptor/solicitudes-de-ingreso|Solicitudes de ingreso;link|/preceptor/inscripciones/listas-de-espera|Listas de espera;link|/preceptor/reuniones-informativas|Reuniones informativas}",
     "link|/preceptor/oferta-academica|Oferta académica",
     "link|/preceptor/mesas-de-examen|Mesas de examen",
     "link|/preceptor/solicitudes-de-asistencia|Solicitudes de asistencia",
@@ -101,7 +99,7 @@ const EXPECTED_DRAWER_ENTRIES = {
   director: [
     "link|/director/inicio|Inicio",
     "group|people|Personas{link|/director/alumnos|Alumnos;link|/director/personal|Personal;link|/director/comunicaciones|Comunicaciones;link|/director/invitaciones|Invitaciones}",
-    "link|/director/inscripciones/listas-de-espera|Listas de espera",
+    "group|enrollment|Inscripciones{link|/director/inscripciones/listas-de-espera|Listas de espera;link|/director/reuniones-informativas|Reuniones informativas}",
     "group|academic|Académico{group|academic/offering|Oferta y períodos|count{link|/director/oferta-academica|Oferta académica;link|/director/gestion-academica|Gestión académica;link|/director/esquemas-evaluacion|Esquemas de evaluación;link|/director/periodos|Períodos};group|academic/coursework|Cursada|count{link|/director/mesas-de-examen|Mesas de examen;link|/director/cierres-de-comision|Cierres de comisión;link|/director/solicitudes-de-asistencia|Solicitudes de asistencia};group|academic/graduation|Egresos y certificados|count{link|/director/egresos|Egresos;link|/director/plantilla-de-certificados|Plantilla de certificados;link|/director/firmantes|Firmantes;link|/director/constancias|Constancias;link|/director/constancias-por-excepcion|Emitir por excepción}}",
     "group|billing|Facturación{link|/director/facturacion|Facturación;link|/director/emision-mensual|Emisión mensual;link|/director/recordatorios-de-pago|Recordatorios de pago;link|/director/medios-de-pago|Medios de pago;link|/director/terminos-del-pago-anual|Términos del pago anual;link|/director/precios|Precios;link|/director/descuentos|Descuentos;link|/director/financiero|Financiero}",
     "group|institution|Institución{link|/director/ajustes-del-instituto|Ajustes del instituto;link|/director/whatsapp|WhatsApp;link|/director/importacion-inicial|Importación inicial;link|/director/auditoria|Auditoría;link|/director/permisos|Roles y permisos;link|/director/backups|Backups}",
