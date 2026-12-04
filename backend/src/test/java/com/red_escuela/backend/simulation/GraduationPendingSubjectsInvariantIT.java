@@ -6,6 +6,7 @@ import com.red_escuela.backend.academicstructure.entity.AcademicOfferingCycleSta
 import com.red_escuela.backend.academicstructure.entity.ElectiveGroup;
 import com.red_escuela.backend.academicstructure.entity.Program;
 import com.red_escuela.backend.academicstructure.entity.ProgramSubject;
+import com.red_escuela.backend.academicstructure.entity.ProgramSubjectCategory;
 import com.red_escuela.backend.academicstructure.entity.Subject;
 import com.red_escuela.backend.academicstructure.entity.SubjectSection;
 import com.red_escuela.backend.academicstructure.entity.Term;
@@ -123,6 +124,16 @@ class GraduationPendingSubjectsInvariantIT extends AbstractIntegrationTest {
         assertThat(violations()).isEmpty();
     }
 
+    @Test
+    void pendingSubjectTypedAsElectiveWithoutGroupIsAViolation() {
+        Subject orphanElective = curriculumSubject(null, ProgramSubjectCategory.ELECTIVE);
+        courseworkEnrollment(orphanElective, EnrollmentStatus.FAILED);
+        graduationRequest();
+
+        assertThat(violations()).hasSize(1);
+        assertThat(violations().get(0).detail()).contains(orphanElective.getName());
+    }
+
     private List<InvariantViolation> violations() {
         entityManager.flush();
         InvariantChecker checker = new InvariantChecker(new NamedParameterJdbcTemplate(jdbcTemplate));
@@ -132,6 +143,10 @@ class GraduationPendingSubjectsInvariantIT extends AbstractIntegrationTest {
     }
 
     private Subject curriculumSubject(ElectiveGroup group) {
+        return curriculumSubject(group, ProgramSubjectCategory.MANDATORY);
+    }
+
+    private Subject curriculumSubject(ElectiveGroup group, ProgramSubjectCategory category) {
         Subject subject = fixtures.subject();
         ProgramSubject entry = new ProgramSubject();
         entry.setProgram(program);
@@ -141,6 +156,7 @@ class GraduationPendingSubjectsInvariantIT extends AbstractIntegrationTest {
         entry.setCurricularYear(1);
         entry.setStatus(StatusType.ACTIVE);
         entry.setElectiveGroup(group);
+        entry.setCategory(category);
         entityManager.persist(entry);
         return subject;
     }
