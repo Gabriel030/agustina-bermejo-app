@@ -45,6 +45,18 @@ describe('DataTable', () => {
     expect(bodyNames()).toEqual(['Beta', 'Alfa', 'Gamma']);
   });
 
+  it('names the table with a screen reader only caption when one is given', () => {
+    render(<DataTable columns={columns} data={data} getRowId={(row) => String(row.id)} caption="Personas" />);
+
+    expect(screen.getByRole('table', { name: 'Personas' })).toBeInTheDocument();
+  });
+
+  it('renders no caption when none is given', () => {
+    render(<DataTable columns={columns} data={data} getRowId={(row) => String(row.id)} />);
+
+    expect(screen.getByRole('table').querySelector('caption')).toBeNull();
+  });
+
   it('sorts by a sortable column when its header is clicked', async () => {
     const user = userEvent.setup();
     renderTable();

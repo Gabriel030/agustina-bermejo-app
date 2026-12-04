@@ -1,6 +1,7 @@
 import { http, HttpResponse } from 'msw';
 import { handlers } from '@/test/mocks/handlers';
 import { mockProfileFor } from '@/mocks/mockRoles';
+import { informativeSession } from '@/test/mocks/informativeSessionHandlers';
 import { buildCurriculumPlanBrowserHandlers } from '@/mocks/curriculumPlanBrowserHandlers';
 
 const API = 'http://localhost:8080';
@@ -67,11 +68,34 @@ function courseCycleHandlers() {
   ];
 }
 
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+function daysFromNow(days, hour) {
+  const date = new Date(Date.now() + days * DAY_MS);
+  return `${date.toISOString().slice(0, 10)}T${String(hour).padStart(2, '0')}:00:00`;
+}
+
+function informativeSessionBrowserHandlers() {
+  const scheduled = [
+    informativeSession({ id: 1, title: 'Charla Tecnicatura en Administración', scheduledAt: daysFromNow(8, 10), modality: 'IN_PERSON', meetingUrl: null, location: 'Sede Centro · Aula 3', capacity: 30, registrationCount: 18 }),
+    informativeSession({ id: 2, title: 'Conocé las diplomaturas', scheduledAt: daysFromNow(12, 19), capacity: 30, registrationCount: 30 }),
+    informativeSession({ id: 3, title: 'Licenciatura en Diseño: cómo es cursar', scheduledAt: daysFromNow(14, 18), capacity: null, registrationCount: 7 }),
+    informativeSession({ id: 4, title: 'Puertas abiertas de noviembre', scheduledAt: daysFromNow(-20, 10), modality: 'IN_PERSON', meetingUrl: null, location: 'Sede Centro · Patio', capacity: 80, registrationCount: 61 }),
+  ];
+  const cancelled = [informativeSession({ id: 5, title: 'Charla Diplomatura en Finanzas', scheduledAt: daysFromNow(5, 19), status: 'CANCELLED', capacity: 25, registrationCount: 12 })];
+  return [
+    http.get(`${API}/informative-sessions`, ({ request }) =>
+      HttpResponse.json(new URL(request.url).searchParams.get('status') === 'CANCELLED' ? cancelled : scheduled),
+    ),
+  ];
+}
+
 export function buildBrowserHandlers(roleKey) {
   return [
     http.get(`${API}/me`, () => HttpResponse.json(mockProfileFor(roleKey))),
     ...buildCurriculumPlanBrowserHandlers(),
     ...courseCycleHandlers(),
+    ...informativeSessionBrowserHandlers(),
     ...handlers,
     http.get(`${API}/*`, ({ request }) => {
       console.warn(`[msw] GET sin handler, responde []: ${new URL(request.url).pathname}`);

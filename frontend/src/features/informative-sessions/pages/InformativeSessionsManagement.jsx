@@ -14,9 +14,9 @@ import { useManagedInformativeSessions } from '@/features/informative-sessions/h
 import { useCatalogPrograms } from '@/hooks/useCatalogo';
 
 const TABS = [
-  { value: 'upcoming', label: 'Próximas' },
-  { value: 'past', label: 'Realizadas' },
-  { value: 'cancelled', label: 'Canceladas' },
+  { value: 'upcoming', label: 'Próximas', caption: 'Reuniones próximas' },
+  { value: 'past', label: 'Realizadas', caption: 'Reuniones realizadas' },
+  { value: 'cancelled', label: 'Canceladas', caption: 'Reuniones canceladas' },
 ];
 
 const EMPTY_COPY = {
@@ -77,6 +77,7 @@ export function InformativeSessionsManagement() {
       <SessionsList
         sessions={items}
         programNames={programNames}
+        caption={TABS.find((candidate) => candidate.value === value).caption}
         showFullPill={value === 'upcoming'}
         descending={value === 'past'}
         onOpen={openSession}

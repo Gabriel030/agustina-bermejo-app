@@ -20,7 +20,7 @@ export function SessionCancelDialog({ session, hasUnsavedChanges, pending, error
       open
       onOpenChange={(next) => !next && onClose()}
       title="¿Cancelar esta reunión?"
-      description={`${session.title} · ${schedule.weekdayLabel}, ${schedule.time}`}
+      description={`${session.title} · ${schedule.weekdayLabel}, ${schedule.time}. La reunión deja de verse para el alumnado y queda en «Canceladas».`}
       confirmLabel="Cancelar reunión"
       cancelLabel="Volver"
       pending={pending}
@@ -46,9 +46,7 @@ export function SessionCancelDialog({ session, hasUnsavedChanges, pending, error
         {hasUnsavedChanges && (
           <NoticeWithIcon icon={Info}>Tenés cambios sin guardar en el formulario; se descartan.</NoticeWithIcon>
         )}
-        <p className="text-size-12 text-ink-soft">
-          La reunión deja de verse para el alumnado y queda en «Canceladas». No se puede deshacer.
-        </p>
+        <p className="text-size-12 text-ink-soft">No se puede deshacer.</p>
         {errorMessage && (
           <Notice tone="danger" role="alert">
             {errorMessage}

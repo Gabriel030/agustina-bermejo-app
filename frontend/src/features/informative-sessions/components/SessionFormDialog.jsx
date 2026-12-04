@@ -139,13 +139,13 @@ export function SessionFormDialog({ session, programs, onClose }) {
                 onValueChange={(next) => setValue('modality', next, { shouldDirty: true })}
                 className="flex flex-wrap gap-5"
               >
-                <div className="flex min-h-8 items-center gap-2">
+                <div className="flex min-h-8 items-center gap-2 max-md:min-h-11">
                   <RadioGroupItem id="session-modality-online" value="ONLINE" />
                   <Label htmlFor="session-modality-online" className="text-size-14 font-normal">
                     Online
                   </Label>
                 </div>
-                <div className="flex min-h-8 items-center gap-2">
+                <div className="flex min-h-8 items-center gap-2 max-md:min-h-11">
                   <RadioGroupItem id="session-modality-in-person" value="IN_PERSON" />
                   <Label htmlFor="session-modality-in-person" className="text-size-14 font-normal">
                     Presencial

@@ -82,6 +82,18 @@ describe('InformativeSessionsManagement list', () => {
     expect(await screen.findByRole('button', { name: 'Charla de Finanzas' })).toBeInTheDocument();
   });
 
+  it('namesEachTabTableForScreenReaders', async () => {
+    const user = userEvent.setup();
+    stubSessions();
+    renderWithProviders(<InformativeSessionsManagement />);
+
+    expect(await screen.findByRole('table', { name: 'Reuniones próximas' })).toBeInTheDocument();
+    await user.click(screen.getByRole('tab', { name: 'Realizadas' }));
+    expect(await screen.findByRole('table', { name: 'Reuniones realizadas' })).toBeInTheDocument();
+    await user.click(screen.getByRole('tab', { name: 'Canceladas' }));
+    expect(await screen.findByRole('table', { name: 'Reuniones canceladas' })).toBeInTheDocument();
+  });
+
   it('showsTheProgramNameSeatsAndFullPillOnlyForFullUpcomingSessions', async () => {
     stubSessions();
     renderWithProviders(<InformativeSessionsManagement />);
@@ -340,6 +352,19 @@ describe('InformativeSessionsManagement create and edit', () => {
     expect(await within(dialog).findByText(/las 18 reservas se mantienen/)).toBeInTheDocument();
   });
 
+  it('givesTheModalityRadiosATouchSizedRowOnNarrowScreens', async () => {
+    const user = userEvent.setup();
+    stubSessions();
+    renderWithProviders(<InformativeSessionsManagement />);
+
+    await user.click(await screen.findByRole('button', { name: 'Nueva reunión' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Nueva reunión' });
+
+    ['Online', 'Presencial'].forEach((name) => {
+      expect(within(dialog).getByRole('radio', { name }).parentElement).toHaveClass('max-md:min-h-11');
+    });
+  });
+
   it('usesABottomSheetOnNarrowScreens', async () => {
     useCompactViewport();
     const user = userEvent.setup();
@@ -371,6 +396,8 @@ describe('InformativeSessionsManagement cancel', () => {
     expect(within(confirmation).getByText('18')).toBeInTheDocument();
     expect(within(confirmation).getByText('personas con lugar reservado')).toBeInTheDocument();
     expect(within(confirmation).getByText(/No se envía aviso automático/)).toBeInTheDocument();
+    expect(within(confirmation).getByText('No se puede deshacer.')).toBeInTheDocument();
+    expect(confirmation).toHaveTextContent('La reunión deja de verse para el alumnado y queda en «Canceladas».');
     await user.click(within(confirmation).getByRole('button', { name: 'Volver' }));
 
     await waitFor(() => expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument());

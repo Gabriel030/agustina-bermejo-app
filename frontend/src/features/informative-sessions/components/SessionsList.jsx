@@ -66,7 +66,7 @@ function buildColumns({ programNames, showFullPill, onOpen }) {
   ];
 }
 
-export function SessionsList({ sessions, programNames, showFullPill = false, descending = false, onOpen }) {
+export function SessionsList({ sessions, programNames, caption, showFullPill = false, descending = false, onOpen }) {
   const compact = useMediaQuery('(max-width: 767px)');
   const columns = useMemo(() => buildColumns({ programNames, showFullPill, onOpen }), [programNames, showFullPill, onOpen]);
 
@@ -96,6 +96,7 @@ export function SessionsList({ sessions, programNames, showFullPill = false, des
         minWidth={720}
         onRowClick={onOpen}
         className="table-fixed"
+        caption={caption}
       />
     </GlassCard>
   );
