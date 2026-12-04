@@ -4,9 +4,7 @@ const sources = import.meta.glob('/src/**/*.{js,jsx}', { query: '?raw', import: 
 
 const EXEMPT_PATHS = [/^\/src\/theme\//, /^\/src\/components\/ui\//, /^\/src\/test\//, /\.test\.jsx?$/];
 
-const ALLOWED = {
-  '/src/features/evaluation/components/CalendarioConfiguracion.jsx': ['arbitrary pixel font size'],
-};
+const ALLOWED = {};
 
 const RULES = [
   { name: 'hex color', pattern: /#[0-9a-fA-F]{3,8}\b/g },

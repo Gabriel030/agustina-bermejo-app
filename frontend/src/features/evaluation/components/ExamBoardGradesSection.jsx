@@ -55,7 +55,7 @@ function ReviewSheet({ open, changes, failure, saving, onClose, onConfirm, onDro
           <SheetDescription>Se guardan todas las notas juntas. Si alguna falla, no se guarda ninguna.</SheetDescription>
         </SheetHeader>
         {failure && (
-          <div role="alert" className="flex flex-col items-start gap-2 rounded-xl bg-danger-bg px-3 py-2.5 text-size-13 text-pill-danger">
+          <Notice tone="danger" role="alert" className="flex flex-col items-start gap-2 text-size-13">
             <span className="font-semibold">{failure.message}</span>
             <span>Tus cambios siguen acá.</span>
             {failure.registrationId != null && failure.student && (
@@ -63,7 +63,7 @@ function ReviewSheet({ open, changes, failure, saving, onClose, onConfirm, onDro
                 Quitar a {failure.student} y revisar el resto
               </Button>
             )}
-          </div>
+          </Notice>
         )}
         <ChangesTable rows={changes} />
         <SheetFooter className="mt-auto flex-row justify-end gap-2 p-0">

@@ -9,7 +9,7 @@ export function ExamBoardSummary({ rows, errorMessage }) {
           {rows.map((row) => (
             <div key={row.key} className="contents">
               <dt className="text-size-13 font-medium text-ink-faint">{row.label}</dt>
-              <dd className="text-sm text-ink">{row.value}</dd>
+              <dd className="text-size-14 text-ink">{row.value}</dd>
             </div>
           ))}
         </dl>

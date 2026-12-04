@@ -49,7 +49,7 @@ export function ExamBoardStudentCell({ row }) {
           </TooltipProvider>
         )}
       </span>
-      <span className="text-size-11 font-normal text-ink-faint">
+      <span className="text-size-12 font-normal text-ink-faint">
         DNI {row.dni} · {row.attemptNumber}.º intento
       </span>
     </div>
@@ -58,9 +58,9 @@ export function ExamBoardStudentCell({ row }) {
 
 export function ExamBoardGradeCell({ row, draft, mode, lockedReason, error, onChange }) {
   if (!isGradableRow(row)) {
-    return <span className="text-sm font-semibold text-ink">{row.finalScore == null ? '—' : formatScore(row.finalScore)}</span>;
+    return <span className="text-size-14 font-semibold text-ink">{row.finalScore == null ? '—' : formatScore(row.finalScore)}</span>;
   }
-  if (mode === 'read') return <span className="text-sm text-ink-faint">—</span>;
+  if (mode === 'read') return <span className="text-size-14 text-ink-faint">—</span>;
 
   const locked = mode === 'locked';
   const absent = draft ? draft.absent : row.status === 'ABSENT';
@@ -100,7 +100,7 @@ export function ExamBoardGradeCell({ row, draft, mode, lockedReason, error, onCh
           disabled={locked || absent}
           onChange={(event) => onChange(row, { text: event.target.value, absent: false })}
           onKeyDown={handleKeyDown}
-          className="h-10 w-20 px-1.5 text-center text-sm font-semibold"
+          className="h-10 w-20 px-1.5 text-center text-size-14 font-semibold"
         />
         <Toggle
           variant="outline"

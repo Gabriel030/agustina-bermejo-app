@@ -36,7 +36,7 @@ export function ExamBoardForm({ values, onChange, errors, warnings, options }) {
   return (
     <GlassCard className="flex flex-col gap-5 p-4 sm:p-6">
       <div className="flex flex-col gap-1.5">
-        <span id="exam-board-kind-label" className="text-sm font-medium text-ink">
+        <span id="exam-board-kind-label" className="text-size-14 font-medium text-ink">
           Tipo de materia
         </span>
         <ToggleGroup
@@ -118,7 +118,7 @@ export function ExamBoardForm({ values, onChange, errors, warnings, options }) {
       </div>
 
       <div className="flex flex-col gap-2">
-        <span id="exam-board-tribunal-label" className="text-sm font-medium text-ink">
+        <span id="exam-board-tribunal-label" className="text-size-14 font-medium text-ink">
           Tribunal <span className="font-normal text-ink-faint">(opcional)</span>
         </span>
         <div role="group" aria-labelledby="exam-board-tribunal-label" className="flex flex-wrap gap-2">

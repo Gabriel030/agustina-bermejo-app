@@ -4,6 +4,7 @@ import { toast } from 'sonner';
 import { CheckCircle2 } from 'lucide-react';
 import { Notice } from '@/components/Notice';
 import { PageContainer } from '@/components/PageContainer';
+import { PageTitle } from '@/components/PageTitle';
 import { GlassCard } from '@/components/GlassCard';
 import { Stepper } from '@/components/Stepper';
 import { Button } from '@/components/ui/button';
@@ -119,7 +120,7 @@ export function BroadcastWizard() {
       <PageContainer>
         <GlassCard className="flex flex-col items-center gap-3 p-8 text-center">
           <CheckCircle2 size={40} className="text-success" />
-          <h1 className="font-heading text-2xl font-bold text-ink">Envío confirmado</h1>
+          <PageTitle>Envío confirmado</PageTitle>
           <p className="text-size-13 text-ink-soft">Los correos empiezan a salir hoy. Podés cancelar los pendientes desde el detalle del envío.</p>
           <Button variant="primary" className="min-h-11 md:min-h-8" onClick={backToList}>
             Ver comunicaciones
@@ -130,8 +131,7 @@ export function BroadcastWizard() {
   }
 
   return (
-    <PageContainer>
-      <h1 className="font-heading text-2xl font-bold text-ink">Nuevo envío</h1>
+    <PageContainer title="Nuevo envío">
       <GlassCard className="p-5">
         <Stepper pasos={STEPS} pasoActual={state.step} pasosVisitados={visited} onStepClick={goTo} />
       </GlassCard>

@@ -21,7 +21,7 @@ function DiaCelda({ dia, eventos, feriado }) {
     return (
       <div
         title={eventos.map((e) => e.etiqueta).join(', ')}
-        className={`flex aspect-square items-center justify-center rounded-full text-size-10 font-bold ${TONO_BG[evento.tono]}`}
+        className={`flex aspect-square items-center justify-center rounded-full text-size-12 font-bold ${TONO_BG[evento.tono]}`}
       >
         {dia}
       </div>
@@ -29,12 +29,12 @@ function DiaCelda({ dia, eventos, feriado }) {
   }
   if (feriado) {
     return (
-      <div title="Feriado" className="flex aspect-square items-center justify-center rounded bg-neutral-bg text-size-10 text-ink-faint line-through">
+      <div title="Feriado" className="flex aspect-square items-center justify-center rounded bg-muted text-size-12 text-ink-faint line-through">
         {dia}
       </div>
     );
   }
-  return <div className="flex aspect-square items-center justify-center text-size-10 text-ink-faint">{dia}</div>;
+  return <div className="flex aspect-square items-center justify-center text-size-12 text-ink-faint">{dia}</div>;
 }
 
 export function CalendarioConfiguracion({ config, form, feriados }) {
@@ -43,7 +43,7 @@ export function CalendarioConfiguracion({ config, form, feriados }) {
   const [pagina, setPagina] = useState(() => Math.floor(indiceDelMesActual(meses) / MESES_POR_PAGINA));
 
   if (meses.length === 0) {
-    return <div className="text-sm text-ink-faint">No hay fechas de cuatrimestre cargadas todavía.</div>;
+    return <div className="text-size-14 text-ink-faint">No hay fechas de cuatrimestre cargadas todavía.</div>;
   }
 
   const totalPaginas = Math.ceil(meses.length / MESES_POR_PAGINA);
@@ -53,7 +53,7 @@ export function CalendarioConfiguracion({ config, form, feriados }) {
   return (
     <div className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-4 text-size-10-5 font-semibold text-ink-faint">
+        <div className="flex flex-wrap items-center gap-4 text-size-12 font-semibold text-ink-faint">
           <span className="flex items-center gap-1.5">
             <span className="h-2 w-2 rounded-full bg-success" /> Apertura/cierre
           </span>
@@ -67,7 +67,7 @@ export function CalendarioConfiguracion({ config, form, feriados }) {
             <span className="h-2 w-2 rounded-full bg-brand" /> Llamado a final
           </span>
           <span className="flex items-center gap-1.5">
-            <span className="h-2 w-2 rounded bg-neutral-bg" /> Feriado
+            <span className="h-2 w-2 rounded bg-muted" /> Feriado
           </span>
         </div>
         {totalPaginas > 1 && (
@@ -81,7 +81,7 @@ export function CalendarioConfiguracion({ config, form, feriados }) {
               className="size-11 md:size-7 text-ink-faint disabled:text-(--disabled-fg)">
               <ChevronLeft className="h-3.5 w-3.5" />
             </Button>
-            <span className="text-size-11 font-semibold text-ink-faint">
+            <span className="text-size-12 font-semibold text-ink-faint">
               {mesesVisibles[0]?.anio} · página {paginaActual + 1}/{totalPaginas}
             </span>
             <Button
@@ -101,8 +101,8 @@ export function CalendarioConfiguracion({ config, form, feriados }) {
           const grilla = construirGrillaDeMes(anio, mes);
           return (
             <div key={clave} className="rounded-2xl border border-border bg-surface p-2.5">
-              <div className="mb-1.5 text-center text-size-11 font-bold text-ink">{grilla.nombre}</div>
-              <div className="grid grid-cols-7 gap-0.5 text-center text-[7.5px] font-bold text-ink-faint">
+              <div className="mb-1.5 text-center text-size-12 font-bold text-ink">{grilla.nombre}</div>
+              <div className="grid grid-cols-7 gap-0.5 text-center text-size-12 font-bold text-ink-faint">
                 {NOMBRES_DIA_SEMANA.map((d) => (
                   <div key={d}>{d}</div>
                 ))}
