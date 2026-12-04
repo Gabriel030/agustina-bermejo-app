@@ -48,6 +48,7 @@ export function useProgramCohorts(items) {
     queries: programIds.map((id) => ({
       queryKey: ['programa', id, 'cohorts'],
       queryFn: () => apiFetch(`/programs/${id}/cohorts`),
+      retry: false,
     })),
   });
   return Object.fromEntries(

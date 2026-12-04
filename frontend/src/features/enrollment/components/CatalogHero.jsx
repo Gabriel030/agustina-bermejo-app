@@ -16,6 +16,8 @@ export const INFORMATIVE_SESSIONS_PATH = '/alumno/reuniones-informativas';
 
 const SESSION_MODALITY_LABELS = { ONLINE: 'Online', IN_PERSON: 'Presencial' };
 const HIDDEN_LEVEL = 'UNDERGRADUATE';
+const DISABLED_CTA_CLASS =
+  'cursor-not-allowed border-border bg-(--disabled-bg) text-(--disabled-fg) shadow-none hover:bg-(--disabled-bg) hover:shadow-none';
 const CTA_CLASS = 'mt-1.5 max-sm:h-11 max-sm:w-full';
 
 const TONE_STYLES = {
@@ -128,7 +130,14 @@ function SessionCta({ session, full }) {
   if (full) {
     return (
       <div className="mt-1.5 flex flex-col items-start gap-1.5 max-sm:w-full">
-        <Button variant="primary" size="lg" disabled aria-describedby={reasonId} className="max-sm:h-11 max-sm:w-full">
+        <Button
+          variant="primary"
+          size="lg"
+          aria-disabled="true"
+          aria-describedby={reasonId}
+          onClick={(event) => event.preventDefault()}
+          className={`${DISABLED_CTA_CLASS} max-sm:h-11 max-sm:w-full`}
+        >
           Reservar mi lugar
         </Button>
         <span id={reasonId} className="text-size-13 font-semibold text-danger-ink">
@@ -195,8 +204,8 @@ function HeroSkeleton() {
 }
 
 export function CatalogHero({ items }) {
-  const { slides, isLoading } = useCatalogHero(items);
-  if (isLoading) return <HeroSkeleton />;
+  const { slides, isLoading, hasSession } = useCatalogHero(items);
+  if (isLoading) return hasSession ? <HeroSkeleton /> : null;
   return (
     <HeroSlider
       label="Novedades de la oferta académica"

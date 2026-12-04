@@ -11,7 +11,7 @@ import { ExpirePlanVersionDialog } from '@/features/academic-structure/component
 import { PlanVersionCards } from '@/features/academic-structure/components/plan-versions/PlanVersionCards';
 import { PlanVersionsHelpTip } from '@/features/academic-structure/components/plan-versions/PlanVersionsHelpTip';
 import { PlanVersionsTable } from '@/features/academic-structure/components/plan-versions/PlanVersionsTable';
-import { useCurriculumPlanSubjectCounts, useCurriculumPlans } from '@/features/academic-structure/hooks/useCurriculumPlans';
+import { useCurriculumPlans } from '@/features/academic-structure/hooks/useCurriculumPlans';
 import { currentPlanOf } from '@/features/academic-structure/lib/curriculumPlans';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { todayIsoDate } from '@/lib/billing';
@@ -22,7 +22,6 @@ export function PlanVersionsTab({ programId, onViewSubjects }) {
   const [dialog, setDialog] = useState(null);
   const today = todayIsoDate();
   const plans = data ? [...data].sort((a, b) => b.versionNumber - a.versionNumber) : [];
-  const subjectCounts = useCurriculumPlanSubjectCounts(plans);
   const closeDialog = () => setDialog(null);
   const refresh = () => {
     closeDialog();
@@ -65,11 +64,11 @@ export function PlanVersionsTab({ programId, onViewSubjects }) {
       </GlassCard>
     );
   } else if (compact) {
-    body = <PlanVersionCards plans={plans} subjectCounts={subjectCounts} today={today} actions={actions} />;
+    body = <PlanVersionCards plans={plans} today={today} actions={actions} />;
   } else {
     body = (
       <GlassCard className="p-1">
-        <PlanVersionsTable plans={plans} subjectCounts={subjectCounts} today={today} actions={actions} />
+        <PlanVersionsTable plans={plans} today={today} actions={actions} />
       </GlassCard>
     );
   }

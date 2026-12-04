@@ -7,16 +7,10 @@ import { NativeSelect } from '@/components/ui/native-select';
 import { FormField } from '@/features/academic-structure/components/FormField';
 import { PlanFailureNotice } from '@/features/academic-structure/components/plan-versions/PlanFailureNotice';
 import { PlanVersionDialogShell } from '@/features/academic-structure/components/plan-versions/PlanVersionDialogShell';
-import { useCreateCurriculumPlan, useCurriculumPlanSubjects } from '@/features/academic-structure/hooks/useCurriculumPlans';
+import { useCreateCurriculumPlan } from '@/features/academic-structure/hooks/useCurriculumPlans';
 import { classifyPlanFailure, derivePlanStatus, planLabel } from '@/features/academic-structure/lib/curriculumPlans';
 
 const ACTION_BUTTON = 'min-h-11 md:min-h-8';
-
-function sourceSummary(query) {
-  if (query.isError) return 'No pudimos contar las materias';
-  if (!query.data) return 'Contando materias';
-  return `${query.data.length} materias`;
-}
 
 export function CreatePlanVersionDialog({ programId, plans, today, initialSourceId, onClose, onRefresh }) {
   const createPlan = useCreateCurriculumPlan(programId);
@@ -25,7 +19,6 @@ export function CreatePlanVersionDialog({ programId, plans, today, initialSource
   const [sourceId, setSourceId] = useState(initialSourceId ? String(initialSourceId) : '');
   const [touched, setTouched] = useState(false);
   const [failure, setFailure] = useState(null);
-  const sourceSubjects = useCurriculumPlanSubjects(sourceId ? Number(sourceId) : null);
   const source = plans.find((plan) => String(plan.id) === sourceId);
   const nameError = touched && !name.trim() ? 'Poné un nombre para la versión.' : null;
   const validFromError = touched && !validFrom ? 'Indicá desde cuándo rige.' : null;
@@ -89,7 +82,7 @@ export function CreatePlanVersionDialog({ programId, plans, today, initialSource
         </NativeSelect>
       </FormField>
       <p className="text-size-13 tabular-nums text-ink-soft" aria-live="polite">
-        {source ? `${sourceSummary(sourceSubjects)} · Se copian desde v${source.versionNumber}` : '0 materias'}
+        {source ? `${source.subjectCount} materias · Se copian desde v${source.versionNumber}` : '0 materias'}
       </p>
       <PlanFailureNotice failure={failure} onRefresh={onRefresh} />
     </PlanVersionDialogShell>

@@ -65,6 +65,7 @@ Carpetas en inglés (kebab-case) por regla de nombres de archivo. Equivalencia c
 | `institution/backups.md` | Hacer y restaurar backups | Director, Admin de plataforma | J |
 | `institution/platform-modules.md` | Activar módulos de la plataforma | Admin de plataforma | J |
 | `institution/first-director.md` | Crear el primer director | Admin de plataforma | J |
+| `institution/whatsapp-api.md` | Encender o apagar WhatsApp | Director | J |
 | `billing/billing-pending-redesign.md` | Cobranza (pendiente de rediseño) | Alumno, Administrativo, Subdirector, Director | J |
 
 ## 2. Pantallas y rutas reales (tabla principal)
@@ -97,6 +98,7 @@ Una fila por ruta. «En menú de» indica roles donde la ruta aparece como entra
 | `/verificar-email` | todos | — | first-day/sign-in-and-activate | E | Entrada por enlace del correo |
 | `/verificar/:code` | todos | — | exams-and-graduation/student-certificates | I | Entrada pública por código QR |
 | `ajustes-del-instituto` | director | director | institution/institution-settings | J |  |
+| `whatsapp` | director | director | institution/whatsapp-api | J |  |
 | `alumnos` | preceptor, administrativo, subdirector, director | preceptor, administrativo, subdirector, director | students/student-registry | H |  |
 | `alumnos/:id` | preceptor, administrativo, subdirector, director | — | students/student-registry | H |  |
 | `alumnos/:id/descuentos/nuevo` | administrativo, subdirector, director | — | billing/billing-pending-redesign | J |  |

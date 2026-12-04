@@ -3,12 +3,10 @@ import { PlanVersionActions } from '@/features/academic-structure/components/pla
 import { PlanVersionStatusCell } from '@/features/academic-structure/components/plan-versions/PlanVersionStatusCell';
 import { describeGraduationDeadline, describeValidity } from '@/features/academic-structure/lib/curriculumPlans';
 
-export function PlanVersionCards({ plans, subjectCounts, today, actions }) {
+export function PlanVersionCards({ plans, today, actions }) {
   return (
     <ul className="flex flex-col gap-3">
-      {plans.map((plan) => {
-        const count = subjectCounts.get(plan.id);
-        return (
+      {plans.map((plan) => (
           <li key={plan.id}>
             <GlassCard className="flex flex-col gap-3 p-4">
               <div className="flex items-start justify-between gap-3">
@@ -24,15 +22,14 @@ export function PlanVersionCards({ plans, subjectCounts, today, actions }) {
                 <dt className="text-ink-faint">Límite de egreso</dt>
                 <dd className="tabular-nums text-ink">{describeGraduationDeadline(plan)}</dd>
                 <dt className="text-ink-faint">Materias</dt>
-                <dd className="tabular-nums text-ink">{count ?? '—'}</dd>
+                <dd className="tabular-nums text-ink">{plan.subjectCount}</dd>
               </dl>
               <div className="flex flex-col gap-2">
-                <PlanVersionActions plan={plan} subjectCount={count} stacked {...actions} />
+                <PlanVersionActions plan={plan} subjectCount={plan.subjectCount} stacked {...actions} />
               </div>
             </GlassCard>
           </li>
-        );
-      })}
+      ))}
     </ul>
   );
 }
