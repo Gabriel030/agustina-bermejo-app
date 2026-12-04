@@ -8,7 +8,6 @@ import { PageContainer } from '@/components/PageContainer';
 import { PageTitle } from '@/components/PageTitle';
 import { Paginador } from '@/components/Paginador';
 import { Skeleton } from '@/components/Skeleton';
-import { Button } from '@/components/ui/button';
 import { formatDecimal } from '@/lib/formatNumber';
 import { formatInstantDate, totalPagesOf } from '../lib/invitationWaveMath';
 import { RECIPIENT_STATUS, RECIPIENT_STATUS_ORDER, lacksPersonalData } from '../lib/invitationWaveLabels';
@@ -89,24 +88,17 @@ function StatusFilters({ wave, status, onChange }) {
   );
 }
 
-function RecipientsSection({ wave, settings, status, page, onStatusChange, onPageChange }) {
+function RecipientsSection({ wave, settings, status, page, onPageChange }) {
   const recipients = useInvitationWaveRecipients(wave.id, { status, page, size: PAGE_SIZE, live: wave.status === 'RUNNING' });
   const rows = recipients.data?.items ?? [];
   const total = recipients.data?.totalElements;
   const filterLabel = status ? RECIPIENT_STATUS[status].plural.toLowerCase() : null;
   return (
     <GlassCard className="flex flex-col gap-3 p-3 sm:p-4">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="font-heading text-size-16 font-semibold text-ink">
-          Destinatarios{total != null ? ` · ${formatDecimal(total)}` : ''}
-          {filterLabel ? ` ${filterLabel}` : ''}
-        </h2>
-        {status && (
-          <Button type="button" variant="ghost" className="min-h-11 md:min-h-8" onClick={() => onStatusChange(null)}>
-            Quitar filtro
-          </Button>
-        )}
-      </div>
+      <h2 className="font-heading text-size-16 font-semibold text-ink">
+        Destinatarios{total != null ? ` · ${formatDecimal(total)}` : ''}
+        {filterLabel ? ` ${filterLabel}` : ''}
+      </h2>
       {lacksPersonalData(rows) && <PersonalDataNotice />}
       <RecipientsTable
         rows={rows}
@@ -131,7 +123,7 @@ function WaveContent({ wave, settings, access, status, page, onStatusChange, onP
       <WaveBanner wave={wave} sendWindow={settings?.sendWindow} />
       <WaveSummary wave={wave} />
       <StatusFilters wave={wave} status={status} onChange={onStatusChange} />
-      <RecipientsSection wave={wave} settings={settings} status={status} page={page} onStatusChange={onStatusChange} onPageChange={onPageChange} />
+      <RecipientsSection wave={wave} settings={settings} status={status} page={page} onPageChange={onPageChange} />
       <WaveMobileBar controller={controller} />
       <WaveActionDialog controller={controller} settings={settings} />
     </>
@@ -159,14 +151,14 @@ export function InvitationWaveDetailPage() {
   if (!access.read || waveQuery.error?.status === 403) {
     return (
       <PageContainer back={backLink}>
-                <NoAccessState permission={READ_PERMISSION} />
+        <NoAccessState permission={READ_PERMISSION} />
       </PageContainer>
     );
   }
   if (waveQuery.isLoading) {
     return (
       <PageContainer back={backLink}>
-                <div role="status" aria-label="Cargando" className="flex flex-col gap-4">
+        <div role="status" aria-label="Cargando" className="flex flex-col gap-4">
           <Skeleton className="h-8 w-64" />
           <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-6">
             {Array.from({ length: 6 }, (_, index) => (
@@ -182,14 +174,14 @@ export function InvitationWaveDetailPage() {
   if (waveQuery.isError) {
     return (
       <PageContainer back={backLink}>
-                <LoadErrorState error={waveQuery.error} onRetry={waveQuery.refetch} resource="la oleada" />
+        <LoadErrorState error={waveQuery.error} onRetry={waveQuery.refetch} resource="la oleada" />
       </PageContainer>
     );
   }
 
   return (
     <PageContainer back={backLink}>
-            <WaveContent
+      <WaveContent
         wave={waveQuery.data}
         settings={settings.data}
         access={access}

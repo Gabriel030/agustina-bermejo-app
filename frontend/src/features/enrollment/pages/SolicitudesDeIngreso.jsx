@@ -290,7 +290,6 @@ function HistoryList({ basePath }) {
   return (
     <div className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center gap-3">
-        <Buscador value={searchInput} onChange={setSearchInput} placeholder="Buscar por alumno o DNI" ariaLabel="Buscar por alumno o DNI" className="min-h-11 flex-1 md:flex-none" />
         <KpiSegmentedGroup label="Filtrar por estado">
           {HISTORY_STATUS_OPTIONS.map((option) => (
             <KpiFilterChip
@@ -305,6 +304,7 @@ function HistoryList({ basePath }) {
             />
           ))}
         </KpiSegmentedGroup>
+        <Buscador value={searchInput} onChange={setSearchInput} placeholder="Buscar por alumno o DNI" ariaLabel="Buscar por alumno o DNI" className="min-h-11 flex-1 md:flex-none" />
       </div>
       <DataTable
         columns={columns}

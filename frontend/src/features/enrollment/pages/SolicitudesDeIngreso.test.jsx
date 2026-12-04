@@ -184,13 +184,13 @@ describe('SolicitudesDeIngreso', () => {
     );
     renderList('/preceptor/solicitudes-de-ingreso?tab=historial');
     await screen.findByText('Rechazada');
-    expect(screen.getByRole('button', { name: 'Todos los estados' })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByRole('button', { name: 'Todas' })).toHaveAttribute('aria-pressed', 'true');
 
     await userEvent.click(screen.getByRole('button', { name: 'Rechazadas' }));
 
     await waitFor(() => expect(requests.at(-1)).toBe('page=0&size=10&status=REJECTED'));
     expect(screen.getByRole('button', { name: 'Rechazadas' })).toHaveAttribute('aria-pressed', 'true');
-    expect(screen.getByRole('button', { name: 'Todos los estados' })).toHaveAttribute('aria-pressed', 'false');
+    expect(screen.getByRole('button', { name: 'Todas' })).toHaveAttribute('aria-pressed', 'false');
   });
 
   it('distinguishes an empty history from a search without matches', async () => {

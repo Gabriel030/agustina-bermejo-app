@@ -87,7 +87,6 @@ export function DirectorAprobaciones() {
 
   return (
     <PageContainer title="Aprobaciones" description="Trámites esperando tu decisión">
-
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
         <Link to="/director/aprobaciones/egresos" className="block rounded-[inherit]">
           <StatCard label="Egresos por aprobar">

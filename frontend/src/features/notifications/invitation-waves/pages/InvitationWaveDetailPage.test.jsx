@@ -111,7 +111,9 @@ describe('InvitationWaveDetailPage recipients', () => {
     expect(screen.queryByText('Apellido4001, Nombre4001')).not.toBeInTheDocument();
     expect(container).toBeTruthy();
 
-    await userEvent.click(screen.getByRole('button', { name: 'Quitar filtro' }));
+    expect(screen.queryByRole('button', { name: 'Quitar filtro' })).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Fallidos 6' }));
+    expect(screen.getByRole('button', { name: 'Fallidos 6' })).toHaveAttribute('aria-pressed', 'false');
     expect(await screen.findByText('Apellido4001, Nombre4001')).toBeInTheDocument();
   });
 
