@@ -48,7 +48,7 @@ function LoadingWhatsApp() {
 function ForbiddenWhatsApp() {
   return (
     <GlassCard role="alert" className="py-10">
-      <EmptyState icon={<Lock className="mx-auto size-6 text-ink-faint" aria-hidden="true" />} title="No tenés permiso para ver esto" description="Pedile acceso al director." />
+      <EmptyState icon={<Lock className="mx-auto size-6 text-ink-faint" aria-hidden="true" />} title="No tenés permiso para ver esto." description="Si lo necesitás, pedí que te habiliten el permiso." />
     </GlassCard>
   );
 }

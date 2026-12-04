@@ -55,7 +55,7 @@ export function buildChangeRows(setting) {
       label: 'Envío por WhatsApp',
       today: stateLabel(setting.enabled),
       next: stateLabel(next),
-      difference: next ? 'Se activa' : 'Se detienen los envíos',
+      difference: next ? 'Se activa' : 'Se detienen',
       unchanged: false,
     },
     {

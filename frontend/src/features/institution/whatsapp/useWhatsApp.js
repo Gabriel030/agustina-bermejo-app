@@ -37,6 +37,7 @@ export function useWhatsAppAudit() {
 export function useChangeWhatsAppSetting() {
   const queryClient = useQueryClient();
   return useMutation({
+    meta: { handlesOwnError: true },
     mutationFn: (request) => apiFetch(WHATSAPP_URL, { method: 'PUT', body: JSON.stringify(request) }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: WHATSAPP_SETTING_KEY });

@@ -11,7 +11,7 @@ import { isUnavailable, stateLabel } from './whatsAppApi';
 const AUDIENCE_TIP = 'Salen solo a quienes aceptaron recibir WhatsApp y con una plantilla aprobada. El correo no cambia.';
 
 function statusLine(setting) {
-  if (isUnavailable(setting)) return 'No se puede encender todavía.';
+  if (isUnavailable(setting)) return setting.enabled ? 'Encendido, pero no está saliendo nada.' : 'No se puede encender todavía.';
   return setting.enabled ? 'Los avisos masivos salen también por WhatsApp.' : 'Los envíos masivos por WhatsApp están detenidos. El correo sigue igual.';
 }
 
@@ -58,7 +58,7 @@ export function WhatsAppStatusCard({ setting, readOnly, approvedTemplates, onTog
             <span aria-hidden="true" className="text-size-13 font-semibold text-ink-soft">
               {stateLabel(setting.enabled)}
             </span>
-            <Switch checked={setting.enabled} disabled={unavailable} aria-label="Envío por WhatsApp" onCheckedChange={onToggle} />
+            <Switch checked={setting.enabled} disabled={unavailable && !setting.enabled} aria-label="Envío por WhatsApp" onCheckedChange={onToggle} />
           </div>
         )}
       </div>
@@ -68,7 +68,7 @@ export function WhatsAppStatusCard({ setting, readOnly, approvedTemplates, onTog
           <span>Solo lectura. Los cambios los hace el director.</span>
         </Notice>
       )}
-      {unavailable && (
+      {unavailable && !setting.enabled && (
         <Notice tone="warning" role="status" className="flex items-start gap-2.5 text-size-13">
           <TriangleAlert className="mt-0.5 size-4 shrink-0 text-warning-ink" aria-hidden="true" />
           <div className="flex flex-col gap-1.5">
@@ -83,6 +83,14 @@ export function WhatsAppStatusCard({ setting, readOnly, approvedTemplates, onTog
             </ul>
             <span className="text-size-12 text-ink-faint">Se configura en el servidor, no desde esta pantalla.</span>
           </div>
+        </Notice>
+      )}
+      {unavailable && setting.enabled && (
+        <Notice tone="danger" role="alert" className="flex items-start gap-2.5 text-size-13">
+          <TriangleAlert className="mt-0.5 size-4 shrink-0 text-danger-ink" aria-hidden="true" />
+          <span>
+            <b className="font-bold">El proveedor no está disponible.</b> Por ahora no sale ningún mensaje por WhatsApp, pero podés apagarlo.
+          </span>
         </Notice>
       )}
       {withoutTemplates && (

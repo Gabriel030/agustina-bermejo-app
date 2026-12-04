@@ -30,7 +30,7 @@ function Consequences({ turningOn, dailyLimit }) {
     <ul className="flex flex-col gap-2 text-size-13 text-ink">
       <li className="flex items-start gap-2.5">
         <UserRound className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" />
-        <span>Les llega a quienes aceptaron recibir WhatsApp.</span>
+        <span>Les llega a quienes aceptaron recibir WhatsApp. Lo que quedó retenido sale al encender.</span>
       </li>
       <li className="flex items-start gap-2.5">
         <Wallet className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" />

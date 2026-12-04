@@ -2,6 +2,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
+import { QueryClientProvider } from '@tanstack/react-query';
+import { render } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
+import { createQueryClient } from '@/api/queryClient';
 import { resetCircuits, setRetrySleep } from '@/api/client';
 import { axe } from '@/test/axe';
 import { restoreViewport, useCompactViewport } from '@/test/compactViewport';
@@ -203,8 +207,8 @@ describe('WhatsAppApiPage', () => {
     server.use(http.get(SETTING_URL, rejectWith(403, { code: 'FORBIDDEN' })));
     renderWithProviders(<WhatsAppApiPage />);
 
-    expect(await screen.findByText('No tenés permiso para ver esto')).toBeInTheDocument();
-    expect(screen.getByText('Pedile acceso al director.')).toBeInTheDocument();
+    expect(await screen.findByText('No tenés permiso para ver esto.')).toBeInTheDocument();
+    expect(screen.getByText('Si lo necesitás, pedí que te habiliten el permiso.')).toBeInTheDocument();
     expect(screen.queryByRole('switch')).not.toBeInTheDocument();
   });
 
@@ -224,6 +228,29 @@ describe('WhatsAppApiPage', () => {
     expect(await screen.findByText('Solo lectura. Los cambios los hace el director.')).toBeInTheDocument();
     expect(screen.queryByRole('switch')).not.toBeInTheDocument();
     expect(screen.getByText('Encendido')).toBeInTheDocument();
+  });
+
+  it('keepsTheSwitchOperableToTurnItOffWhenTheProviderIsDownWhileOn', async () => {
+    serve({ current: setting({ enabled: true, providerConfigured: false, pendingRequirements: PENDING }) });
+    renderWithProviders(<WhatsAppApiPage />);
+
+    const toggle = await screen.findByRole('switch', { name: 'Envío por WhatsApp' });
+    expect(toggle).toBeChecked();
+    expect(toggle).toBeEnabled();
+    expect(screen.getByText(/podés apagarlo/)).toBeInTheDocument();
+    expect(screen.queryByText('Para encenderlo falta')).not.toBeInTheDocument();
+  });
+
+  it('doesNotClaimThereAreNoChangesWhenTheHistoryWasTruncated', async () => {
+    serve({ audit: [AUDIT[0]] });
+    server.use(http.get(AUDIT_URL, () => HttpResponse.json(auditPage([AUDIT[0]], 340))));
+    const user = userEvent.setup();
+    renderWithProviders(<WhatsAppApiPage />);
+
+    await user.click(await screen.findByRole('tab', { name: /Historial/ }));
+
+    expect(await screen.findByText('No hay cambios de WhatsApp entre los últimos 100 de auditoría')).toBeInTheDocument();
+    expect(screen.queryByText('Sin cambios todavía')).not.toBeInTheDocument();
   });
 
   describe('change dialog', () => {
@@ -312,7 +339,7 @@ describe('WhatsAppApiPage', () => {
       const dialog = await openDialog(user);
 
       expect(within(dialog).getByText('Apagar WhatsApp')).toBeInTheDocument();
-      expect(within(dialog).getByText('Se detienen los envíos')).toBeInTheDocument();
+      expect(within(dialog).getByText('Se detienen')).toBeInTheDocument();
       expect(within(dialog).getByText(/quedan retenidos y salen si lo volvés a encender/)).toBeInTheDocument();
       expect(within(dialog).getByRole('button', { name: 'Apagar' })).toBeInTheDocument();
     });
@@ -407,6 +434,27 @@ describe('WhatsAppApiPage', () => {
       await user.click(within(dialog).getByRole('button', { name: 'Encender' }));
 
       expect(await within(dialog).findByText('El motivo debe tener entre 5 y 500 caracteres.')).toBeInTheDocument();
+    });
+
+    it('showsTheFailureOnlyInTheDialogWithoutAGlobalToast', async () => {
+      serve();
+      server.use(http.put(SETTING_URL, rejectWith(409, { code: 'WHATSAPP_PROVIDER_NOT_CONFIGURED' })));
+      toast.error.mockClear();
+      const user = userEvent.setup();
+      render(
+        <QueryClientProvider client={createQueryClient()}>
+          <MemoryRouter>
+            <WhatsAppApiPage />
+          </MemoryRouter>
+        </QueryClientProvider>,
+      );
+
+      const dialog = await openDialog(user);
+      await user.type(within(dialog).getByLabelText('Motivo'), 'Prueba controlada');
+      await user.click(within(dialog).getByRole('button', { name: 'Encender' }));
+
+      expect(await within(dialog).findByText(/El proveedor de WhatsApp todavía no está configurado/)).toBeInTheDocument();
+      expect(toast.error).not.toHaveBeenCalled();
     });
 
     it('closesWithoutSavingOnCancel', async () => {

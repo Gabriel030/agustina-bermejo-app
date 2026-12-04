@@ -12,6 +12,17 @@ export function WhatsAppHistoryPanel({ query }) {
   if (query.isPending) return <GlassCard className="h-40" aria-busy="true" aria-label="Cargando historial" />;
   const changes = whatsAppChanges(query.data.content);
   const truncated = query.data.totalElements > AUDIT_FETCH_SIZE;
+  if (changes.length === 0 && truncated) {
+    return (
+      <GlassCard>
+        <EmptyState
+          icon={<History className="mx-auto size-6 text-ink-faint" aria-hidden="true" />}
+          title={`No hay cambios de WhatsApp entre los últimos ${AUDIT_FETCH_SIZE} de auditoría`}
+          description="Puede haber cambios anteriores que no se muestran acá."
+        />
+      </GlassCard>
+    );
+  }
   if (changes.length === 0) {
     return (
       <GlassCard>
