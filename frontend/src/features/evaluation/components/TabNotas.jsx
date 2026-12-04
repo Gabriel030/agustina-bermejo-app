@@ -24,7 +24,7 @@ function GradeWithCorrection({ score, correction }) {
   return (
     <div className="flex flex-col items-start gap-0.5">
       <span>
-        {String(score).replace('.', ',')} <span className="text-xs font-normal text-ink-faint">{`antes ${previous}`}</span>
+        {String(score).replace('.', ',')} <span className="text-size-12 font-normal text-ink-faint">{`antes ${previous}`}</span>
       </span>
       <TooltipProvider>
         <Tooltip>
@@ -178,7 +178,7 @@ export function TabNotas({ carreraId }) {
                             {pill.label}
                           </StatusPill>
                           {fila.estado === 'aprobada' && fila.inscripcion?.finalGradeType && (
-                            <span className="text-size-11 text-ink-faint">{FINAL_GRADE_TYPE_LABEL[fila.inscripcion.finalGradeType]}</span>
+                            <span className="text-size-12 text-ink-faint">{FINAL_GRADE_TYPE_LABEL[fila.inscripcion.finalGradeType]}</span>
                           )}
                         </div>
                       </TableCell>

@@ -30,7 +30,7 @@ function ClosureCard({ item, role }) {
           >
             {item.subjectName}
           </Link>
-          <span className="text-xs text-ink-soft">
+          <span className="text-size-12 text-ink-soft">
             {item.sectionName}
             {item.termLabel && ` · ${item.termLabel}`}
           </span>
@@ -41,23 +41,23 @@ function ClosureCard({ item, role }) {
       <span className="text-size-13 text-ink-soft">{firstInstructorLabel(item.instructorNames)}</span>
       <dl className="grid grid-cols-3 gap-2 border-y border-border py-2.5">
         <div className="flex flex-col gap-0.5">
-          <dt className="text-xs font-semibold text-ink-faint">Alumnos</dt>
+          <dt className="text-size-12 font-semibold text-ink-faint">Alumnos</dt>
           <dd className="font-heading text-size-20 font-bold tabular-nums">{item.studentCount}</dd>
         </div>
         <div className="flex flex-col gap-0.5">
-          <dt className="text-xs font-semibold text-ink-faint">Promocionan</dt>
+          <dt className="text-size-12 font-semibold text-ink-faint">Promocionan</dt>
           <dd className="font-heading text-size-20 font-bold tabular-nums">
             <StatValue value={item.promoteCount} />
           </dd>
         </div>
         <div className="flex flex-col gap-0.5">
-          <dt className="text-xs font-semibold text-ink-faint">A revisar</dt>
+          <dt className="text-size-12 font-semibold text-ink-faint">A revisar</dt>
           <dd className="font-heading text-size-20 font-bold tabular-nums">
             <StatValue value={item.toReviewCount} />
           </dd>
         </div>
       </dl>
-      {incomplete && <p className="text-xs text-ink-faint">{CLOSURE_PENDING_NOTE}</p>}
+      {incomplete && <p className="text-size-12 text-ink-faint">{CLOSURE_PENDING_NOTE}</p>}
       <div className="flex flex-wrap justify-between gap-x-3 gap-y-1 text-size-13 text-ink-soft">
         <span>
           {news && (

@@ -25,7 +25,7 @@ export function DirectorAniosLectivos() {
       ) : (
         <div className="flex flex-col gap-4">
           <div className="flex flex-col gap-1">
-            <label htmlFor="anios-carrera" className="text-size-11 font-bold uppercase tracking-widest text-ink-faint">Carrera</label>
+            <label htmlFor="anios-carrera" className="text-size-12 font-bold uppercase tracking-widest text-ink-faint">Carrera</label>
             <NativeSelect className="max-w-md" id="anios-carrera" value={programId} onChange={(e) => setProgramId(e.target.value)}>
               <option value="">Elegí una carrera</option>
               {(programs ?? []).map((p) => <option key={p.id} value={String(p.id)}>{p.name}</option>)}

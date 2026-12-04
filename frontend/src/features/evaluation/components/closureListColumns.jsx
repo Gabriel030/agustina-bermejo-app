@@ -34,8 +34,8 @@ export function buildClosureListColumns(role) {
           >
             {row.original.subjectName}
           </Link>
-          <span className="text-xs text-ink-soft">{row.original.sectionName}</span>
-          {row.original.termLabel && <span className="text-xs text-ink-faint">{row.original.termLabel}</span>}
+          <span className="text-size-12 text-ink-soft">{row.original.sectionName}</span>
+          {row.original.termLabel && <span className="text-size-12 text-ink-faint">{row.original.termLabel}</span>}
         </div>
       ),
     },
@@ -107,7 +107,7 @@ export function buildClosureListColumns(role) {
                 —
               </span>
             )}
-            <span className="text-xs text-ink-faint">{CLOSURE_STATUS_FACT[row.original.statusFact]}</span>
+            <span className="text-size-12 text-ink-faint">{CLOSURE_STATUS_FACT[row.original.statusFact]}</span>
           </div>
         );
       },
@@ -123,7 +123,7 @@ export function buildClosureListColumns(role) {
         return (
           <div className="flex flex-col whitespace-normal">
             <span>{report.number}</span>
-            <span className="text-xs text-ink-soft">{report.location}</span>
+            <span className="text-size-12 text-ink-soft">{report.location}</span>
           </div>
         );
       },

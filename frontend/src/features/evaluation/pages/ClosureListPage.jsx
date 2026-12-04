@@ -118,7 +118,7 @@ export function ClosureListPage({ role }) {
               Limpiar filtros
             </Button>
           )}
-          <span role="status" aria-live="polite" className="text-sm text-ink-soft sm:ml-auto">
+          <span role="status" aria-live="polite" className="text-size-14 text-ink-soft sm:ml-auto">
             {data ? `${total} ${total === 1 ? 'comisión' : 'comisiones'}` : ''}
           </span>
         </div>

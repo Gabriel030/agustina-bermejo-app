@@ -67,14 +67,14 @@ function AvatarTribunal({ tribunal }) {
       {visibles.map((t, i) => (
         <div
           key={t.id}
-          className="flex h-8 w-8 items-center justify-center rounded-[10px] border-2 border-surface bg-brand text-size-11 font-bold text-on-accent"
+          className="flex h-8 w-8 items-center justify-center rounded-control border-2 border-surface bg-brand text-size-12 font-bold text-on-accent"
           style={{ marginLeft: i === 0 ? 0 : -8 }}
         >
           {iniciales(t.name)}
         </div>
       ))}
       {restantes > 0 && (
-        <div className="flex h-8 w-8 items-center justify-center rounded-[10px] border-2 border-surface bg-neutral-ink text-size-11 font-bold text-on-accent" style={{ marginLeft: -8 }}>
+        <div className="flex h-8 w-8 items-center justify-center rounded-control border-2 border-surface bg-neutral-ink text-size-12 font-bold text-on-accent" style={{ marginLeft: -8 }}>
           +{restantes}
         </div>
       )}
@@ -210,8 +210,8 @@ function DetalleMesa({ mesaId, role, onBack }) {
     <div className="flex flex-col gap-4 pt-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="font-heading text-xl font-bold text-ink">Mesa de examen · {materia}</h2>
-          <p className="mt-0.5 text-sm text-ink-soft">{formatearFecha(mesa.examDate)}</p>
+          <h2 className="font-heading text-size-20 font-bold text-ink">Mesa de examen · {materia}</h2>
+          <p className="mt-0.5 text-size-14 text-ink-soft">{formatearFecha(mesa.examDate)}</p>
           {mesa.rescheduledFrom && (
             <p className="mt-0.5 text-size-12-5 text-ink-faint">Reprogramada · estaba fijada para el {formatearFecha(mesa.rescheduledFrom)}</p>
           )}
@@ -222,20 +222,20 @@ function DetalleMesa({ mesaId, role, onBack }) {
       {cancelada && (
         <GlassCard className="flex flex-col gap-1 p-4" role="status">
           <div className="text-size-13 font-bold uppercase tracking-wide text-danger">Mesa cancelada</div>
-          <div className="text-sm text-ink">{mesa.cancelReason}</div>
+          <div className="text-size-14 text-ink">{mesa.cancelReason}</div>
           {mesa.canceledAt && <div className="text-size-12-5 text-ink-faint">Cancelada el {formatearFecha(mesa.canceledAt)}</div>}
         </GlassCard>
       )}
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
         <StatCard label="Inscriptos">
-          <div className="font-heading text-2xl font-bold text-ink">{inscriptos}</div>
+          <div className="font-heading text-size-22 font-bold text-ink">{inscriptos}</div>
         </StatCard>
         <StatCard label="Tribunal">
           <AvatarTribunal tribunal={mesa.tribunal} />
         </StatCard>
         <StatCard label="Ventana de inscripción">
-          <div className="font-heading text-lg font-bold text-ink">
+          <div className="font-heading text-size-17 font-bold text-ink">
             {ventanaAbierta == null ? '-' : ventanaAbierta ? 'Abierta' : 'Cerrada'}
           </div>
         </StatCard>
@@ -308,7 +308,7 @@ function DetalleMesa({ mesaId, role, onBack }) {
               Una vez cerrada, la mesa queda de solo lectura: no se puede volver a asignar tribunal ni modificar inscriptos. Esta acción no se puede deshacer.
             </DialogDescription>
           {sinNota > 0 && (
-            <p className="text-sm font-semibold text-danger" role="alert">
+            <p className="text-size-14 font-semibold text-danger" role="alert">
               {sinNota === 1 ? 'Hay 1 alumno anotado sin nota.' : `Hay ${sinNota} alumnos anotados sin nota.`} Al cerrar el acta {sinNota === 1 ? 'queda' : 'quedan'} como Ausente.
             </p>
           )}
@@ -380,9 +380,9 @@ export function PreceptorMesaExamen({ role = 'preceptor' }) {
   const lista = mesas ?? [];
 
   return (
-    <PageContainer>
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="font-heading text-2xl font-bold text-ink">Mesa de examen</h1>
+    <PageContainer
+      title="Mesa de examen"
+      action={
         <div className="flex flex-wrap items-center gap-3">
           {canCreateExamBoard(role) && (
             <Button asChild variant="primary" className="min-h-11 md:min-h-8">
@@ -403,8 +403,8 @@ export function PreceptorMesaExamen({ role = 'preceptor' }) {
             <BuscadorMesas mesas={lista} mesaId={mesaId} onElegir={setMesaId} />
           )}
         </div>
-      </div>
-
+      }
+    >
       {isLoading ? (
         <Skeleton className="h-40" />
       ) : lista.length === 0 ? (

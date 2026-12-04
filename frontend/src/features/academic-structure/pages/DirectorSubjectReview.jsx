@@ -24,7 +24,7 @@ function SubjectReviewRow({ subject, onApprove, onReject, isActing }) {
     >
       <div className="min-w-0 sm:flex-1">
         <div className="flex items-center gap-2">
-          <span className="text-size-11 font-bold uppercase tracking-widest text-ink-faint">{subject.code}</span>
+          <span className="text-size-12 font-bold uppercase tracking-widest text-ink-faint">{subject.code}</span>
         </div>
         <span className="block text-size-14 font-medium text-ink sm:truncate">{subject.name}</span>
         {subject.gradeMode && (
@@ -110,7 +110,7 @@ export function DirectorSubjectReview() {
         </div>
 
         <div className="mb-3 px-4">
-          <h2 className="text-size-11 font-bold uppercase tracking-widest text-ink-faint">
+          <h2 className="text-size-12 font-bold uppercase tracking-widest text-ink-faint">
             Pendientes de aprobación
           </h2>
         </div>

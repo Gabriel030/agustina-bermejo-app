@@ -9,6 +9,7 @@ import { Skeleton } from '@/components/Skeleton';
 import { StickyActionBar } from '@/components/StickyActionBar';
 import { ModalMotivo } from '@/components/ModalMotivo';
 import { Button } from '@/components/ui/button';
+import { EmptyState } from '@/components/EmptyState';
 import { DataTable } from '@/components/table/DataTable';
 import { UnavailableRequestState } from '@/components/director/UnavailableRequestState';
 import { formatearFecha } from '@/lib/comisiones';
@@ -297,6 +298,7 @@ export function DirectorOfertaCicloDetalle() {
           onRetry={sectionsQuery.refetch}
           errorMessage="No pudimos cargar las comisiones."
           minWidth={760}
+          emptyState={<EmptyState title="El ciclo todavía no tiene comisiones" />}
         />
       </GlassCard>
 

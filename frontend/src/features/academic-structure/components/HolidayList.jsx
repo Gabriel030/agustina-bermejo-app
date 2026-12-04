@@ -22,7 +22,7 @@ function HolidayRow({ holiday, selected, onSelect }) {
     >
       <span className="flex w-10 flex-none flex-col tabular-nums">
         <span className="font-heading text-size-17 font-bold leading-tight text-ink">{isoDay(holiday.date)}</span>
-        <span className="text-size-11 uppercase tracking-wider text-ink-faint">{weekdayShort(holiday.date)}</span>
+        <span className="text-size-12 uppercase tracking-wider text-ink-faint">{weekdayShort(holiday.date)}</span>
       </span>
       <span className="flex min-w-0 flex-1 flex-col items-start gap-1">
         <span className="w-full truncate text-size-13-5 font-medium text-ink" title={holiday.name}>{holiday.name}</span>
@@ -60,7 +60,7 @@ export function HolidayList({ holidays, year, loading, scopeMonth, selectedId, o
       )}
       {!loading && groups.map((group) => (
         <section key={group.month} aria-label={monthName(group.month)} className="flex flex-col gap-1">
-          <h3 className="sticky top-0 z-[1] bg-popover px-3 pb-1 pt-3 text-size-11 font-bold uppercase tracking-widest text-ink-faint">
+          <h3 className="sticky top-0 z-[1] bg-popover px-3 pb-1 pt-3 text-size-12 font-bold uppercase tracking-widest text-ink-faint">
             {monthName(group.month)}
           </h3>
           {group.holidays.map((holiday) => (
