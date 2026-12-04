@@ -34,7 +34,7 @@ export function AuditDetailSheet({ event, onClose }) {
               <SheetDescription className="sr-only">Detalle del evento de auditoría</SheetDescription>
             </SheetHeader>
             <div className="flex flex-col gap-4 px-4 pb-6">
-              <dl className="grid grid-cols-[7rem_1fr] gap-x-3 gap-y-2 text-sm">
+              <dl className="grid grid-cols-[7rem_1fr] gap-x-3 gap-y-2 text-size-14">
                 <dt className="text-ink-faint">Fecha y hora</dt>
                 <dd className="tabular-nums">{formatDateTime(event.occurredAt)} h</dd>
                 <dt className="text-ink-faint">Actor</dt>

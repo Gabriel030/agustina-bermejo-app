@@ -32,14 +32,14 @@ function SheetRow({ student, column, draft, saved, onPatch }) {
       <div className="flex items-center justify-between gap-2">
         <Label htmlFor={`${id}-score`}>{label}</Label>
         {locked ? (
-          <span className="text-sm text-ink" aria-label={`Nota de ${label}: ${scoreText || 'sin nota'}, publicada`}>
+          <span className="text-size-14 text-ink" aria-label={`Nota de ${label}: ${scoreText || 'sin nota'}, publicada`}>
             {scoreText || '—'} · Publicada
           </span>
         ) : disabled ? (
           <TooltipProvider>
             <Tooltip>
               <TooltipTrigger asChild>
-                <span className="text-xs text-ink-faint" tabIndex={0}>
+                <span className="text-size-12 text-ink-faint" tabIndex={0}>
                   {FINAL_DISABLED_REASON}
                 </span>
               </TooltipTrigger>

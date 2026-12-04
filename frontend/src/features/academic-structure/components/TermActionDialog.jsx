@@ -11,6 +11,7 @@ import {
 } from '@/components/ui/dialog';
 import { useTermAction } from '@/features/academic-structure/hooks/useTerms';
 import { TERM_ACTIONS, termErrorMessage } from '@/features/academic-structure/lib/terms';
+import { Notice } from '@/components/Notice';
 
 export function TermActionDialog({ term, action, onClose }) {
   const termAction = useTermAction();
@@ -40,9 +41,9 @@ export function TermActionDialog({ term, action, onClose }) {
           <DialogDescription>{definition.description(term)}</DialogDescription>
         </DialogHeader>
         {errorMessage && (
-          <p role="alert" className="rounded-xl bg-danger-bg px-4 py-3 text-sm text-danger">
+          <Notice tone="danger" role="alert">
             {errorMessage}
-          </p>
+          </Notice>
         )}
         <DialogFooter>
           <Button type="button" variant="outline" onClick={onClose}>

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { AlertTriangle } from 'lucide-react';
 import { StatusPill } from '@/components/StatusPill';
 import { Button } from '@/components/ui/button';
@@ -16,8 +17,39 @@ import {
   modeFor,
   roleLabel,
 } from '@/features/permissions/lib/permissionGrid';
+import { Notice } from '@/components/Notice';
+
+function ChangeEffect({ change, mode }) {
+  return (
+    <span className="flex flex-wrap items-center gap-1.5">
+      <StatusPill tone={change.granted ? 'neutral' : 'success'}>{change.granted ? 'Sin permiso' : 'Con permiso'}</StatusPill>
+      <span aria-hidden="true">→</span>
+      <StatusPill tone={change.granted ? 'success' : 'danger'}>{change.granted ? 'Con permiso' : 'Sin permiso'}</StatusPill>
+      <span className="text-size-12 text-ink-soft">{mode.effect}</span>
+    </span>
+  );
+}
 
 function ChangesTable({ changes, catalogIndex, grid }) {
+  const isCompactViewport = useMediaQuery('(max-width: 767px)');
+  if (isCompactViewport) {
+    return (
+      <ul className="flex flex-col gap-2.5 text-size-13">
+        {changes.map((change) => {
+          const permission = catalogIndex.get(change.permissionCode);
+          const mode = PERMISSION_MODES[modeFor(grid, change.role, permission?.module)];
+          return (
+            <li key={`${change.role}|${change.permissionCode}`} className="flex flex-col gap-1 rounded-control border border-border p-3">
+              <span className="font-semibold text-ink">{permission?.description ?? change.permissionCode}</span>
+              <code className="text-size-12 text-ink-faint">{change.permissionCode}</code>
+              <span className="text-ink-soft">{roleLabel(change.role)}</span>
+              <ChangeEffect change={change} mode={mode} />
+            </li>
+          );
+        })}
+      </ul>
+    );
+  }
   return (
     <Table className="text-size-13">
       <TableHeader>
@@ -35,16 +67,11 @@ function ChangesTable({ changes, catalogIndex, grid }) {
             <TableRow key={`${change.role}|${change.permissionCode}`} className="align-top">
               <TableCell className="whitespace-normal">
                 <span className="block font-semibold text-ink">{permission?.description ?? change.permissionCode}</span>
-                <code className="text-size-11 text-ink-faint">{change.permissionCode}</code>
+                <code className="text-size-12 text-ink-faint">{change.permissionCode}</code>
               </TableCell>
               <TableCell className="whitespace-normal">{roleLabel(change.role)}</TableCell>
               <TableCell className="whitespace-normal">
-                <span className="flex flex-wrap items-center gap-1.5">
-                  <StatusPill tone={change.granted ? 'neutral' : 'success'}>{change.granted ? 'Sin permiso' : 'Con permiso'}</StatusPill>
-                  <span aria-hidden="true">→</span>
-                  <StatusPill tone={change.granted ? 'success' : 'danger'}>{change.granted ? 'Con permiso' : 'Sin permiso'}</StatusPill>
-                  <span className="text-size-12 text-ink-soft">{mode.effect}</span>
-                </span>
+                <ChangeEffect change={change} mode={mode} />
               </TableCell>
             </TableRow>
           );
@@ -77,9 +104,9 @@ export function ReviewChangesDialog({ open, onClose, changes, catalogIndex, grid
         </DialogHeader>
         <div className="flex min-h-0 flex-col gap-3.5 overflow-auto">
           {hasActiveModule && (
-            <div className="rounded-control bg-warning-bg px-3.5 py-3 text-size-13 text-warning-ink">
+            <Notice tone="warning">
               Hay cambios en módulos en modo <b>Activo</b>: se aplican apenas guardes y afectan a personas reales.
-            </div>
+            </Notice>
           )}
           {regularChanges.length > 0 && <ChangesTable changes={regularChanges} catalogIndex={catalogIndex} grid={grid} />}
           {hasSensitive && (
@@ -122,9 +149,9 @@ export function ReviewChangesDialog({ open, onClose, changes, catalogIndex, grid
             {touched && reasonTooShort && <p className="text-size-12 font-semibold text-danger-ink">Escribí un motivo de al menos {MIN_REASON_LENGTH} caracteres.</p>}
           </div>
           {error && (
-            <div role="alert" className="rounded-control bg-danger-bg px-3.5 py-3 text-size-13 text-danger-ink">
+            <Notice tone="danger" role="alert">
               <b>{error.title}</b> {error.message}
-            </div>
+            </Notice>
           )}
         </div>
         <DialogFooter>

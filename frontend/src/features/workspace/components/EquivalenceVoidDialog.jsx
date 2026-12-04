@@ -11,6 +11,7 @@ import { EquivalenceFormField } from '@/features/workspace/components/Equivalenc
 import { equivalenceTitle } from '@/features/workspace/lib/subjectEquivalences';
 import { REASON_MAX_LENGTH, REASON_MIN_LENGTH, voidFormSchema } from '@/features/workspace/lib/equivalenceForm';
 import { useEquivalenceAccess, useVoidSubjectEquivalence } from '@/features/enrollment';
+import { Notice } from '@/components/Notice';
 
 const DENIED_MESSAGE = 'No tenés permiso para anular equivalencias.';
 
@@ -59,7 +60,7 @@ export function EquivalenceVoidDialog({ request, programEnrollmentId, onClose, o
     <Dialog open onOpenChange={(next) => !next && requestClose()}>
       <DialogContent showCloseButton={false} onCloseAutoFocus={onCloseAutoFocus} className="max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-md">
         <div className="flex flex-col gap-1 pr-12">
-          <DialogTitle className="font-heading text-base font-medium">Anular equivalencia</DialogTitle>
+          <DialogTitle className="font-heading text-size-16 font-medium">Anular equivalencia</DialogTitle>
           <DialogDescription>{equivalenceTitle(equivalence)}</DialogDescription>
         </div>
         <Button type="button" variant="ghost" size="icon" className="absolute top-2 right-2 size-11" disabled={pending} onClick={requestClose}>
@@ -67,9 +68,9 @@ export function EquivalenceVoidDialog({ request, programEnrollmentId, onClose, o
           <span className="sr-only">Cerrar ventana</span>
         </Button>
         <form noValidate onSubmit={handleSubmit(submit)} className="flex flex-col gap-4">
-          <p className="rounded-xl bg-warning-bg px-3 py-2.5 text-size-13 text-ink">
+          <Notice tone="warning">
             Al anularla, la materia vuelve a su estado anterior. Las materias dependientes en curso o aprobadas no se modifican.
-          </p>
+          </Notice>
           <fieldset disabled={pending} className="m-0 min-w-0 border-0 p-0">
             <EquivalenceFormField
               name="reason"
@@ -84,9 +85,9 @@ export function EquivalenceVoidDialog({ request, programEnrollmentId, onClose, o
             {pending ? 'Guardando…' : ''}
           </span>
           {alertMessage && (
-            <div role="alert" className="rounded-xl bg-danger-bg px-3 py-2.5 text-size-13 font-semibold text-ink">
+            <Notice tone="danger" role="alert" className="font-semibold">
               {alertMessage}
-            </div>
+            </Notice>
           )}
           {conflict ? (
             <div className="flex justify-end">

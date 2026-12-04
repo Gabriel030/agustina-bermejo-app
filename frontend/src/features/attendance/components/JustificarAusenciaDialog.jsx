@@ -5,6 +5,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { ReceiptDropzone } from '@/components/ReceiptDropzone';
 import { describeError } from '@/api/describeError';
 import { useAdjuntarComprobanteDeJustificacion } from '@/features/attendance/hooks/useDocenteAsistencia';
+import { Notice } from '@/components/Notice';
 
 const MAX_PROOF_BYTES = 5 * 1024 * 1024;
 const ACCEPTED_PROOF_TYPES = ['application/pdf', 'image/jpeg'];
@@ -72,9 +73,9 @@ export function JustificarAusenciaDialog({ type, sectionId, absence, onClose }) 
         />
         <p className="text-size-13 text-ink-faint">Queda pendiente de revisión del preceptor. Mientras tanto la inasistencia sigue contando.</p>
         {submitError && (
-          <div role="alert" className="rounded-xl bg-danger-bg px-4 py-2 text-size-13 font-semibold text-danger">
+          <Notice tone="danger" role="alert" className="font-semibold">
             {submitError}
-          </div>
+          </Notice>
         )}
         <DialogFooter>
           <Button variant="outline" onClick={onClose}>Cancelar</Button>

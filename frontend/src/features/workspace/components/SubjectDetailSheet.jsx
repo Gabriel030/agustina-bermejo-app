@@ -21,7 +21,7 @@ import { formatDate } from '@/lib/billing';
 function DetailSection({ title, children }) {
   return (
     <section className="flex flex-col gap-2">
-      <h3 className="text-size-11 font-bold tracking-wide text-ink-faint uppercase">{title}</h3>
+      <h3 className="text-size-12 font-bold tracking-wide text-ink-faint uppercase">{title}</h3>
       {children}
     </section>
   );

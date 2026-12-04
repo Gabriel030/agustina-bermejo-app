@@ -5,6 +5,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { useSolicitarModificacion } from '@/features/attendance/hooks/useDocenteAsistencia';
 import { MARKABLE_STATUSES, STATUS_BY_VALUE } from '@/features/attendance/lib/attendanceStatuses';
+import { Notice } from '@/components/Notice';
 
 function requestErrorMessage(err) {
   if (err.status === 403) return 'No tenés permiso para pedir la modificación en esta comisión.';
@@ -44,7 +45,7 @@ export function ModalSolicitarModificacion({ attendanceId, estadoActual, onClose
             </SelectContent>
           </Select>
           <Textarea placeholder="Motivo de la modificación..." value={motivo} onChange={(e) => setMotivo(e.target.value)} />
-          {error && <div className="rounded-xl bg-danger-bg px-4 py-2 text-size-13 font-semibold text-danger">{error}</div>}
+          {error && <Notice tone="danger" role="alert" className="font-semibold">{error}</Notice>}
         </div>
         <DialogFooter>
           <Button variant="outline" onClick={onClose}>Cancelar</Button>

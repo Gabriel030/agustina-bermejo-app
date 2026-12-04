@@ -105,7 +105,7 @@ export function WithdrawEnrollmentDialog({ target, onClose, onConfirm, pending, 
             placeholder="Motivo de la baja"
             aria-invalid={reasonShown && !!localReasonError}
           />
-          <div className="text-right text-xs tabular-nums text-ink-faint" aria-live="polite">
+          <div className="text-right text-size-12 tabular-nums text-ink-faint" aria-live="polite">
             <span className="mr-2">{`mínimo ${REASON_MIN_LENGTH}`}</span>
             <span>
               {reason.length}/{REASON_MAX_LENGTH}

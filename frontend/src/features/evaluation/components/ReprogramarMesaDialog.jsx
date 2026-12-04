@@ -96,12 +96,12 @@ export function ReprogramarMesaDialog({ open, onClose, mesa, onConfirmar, envian
               </div>
             </div>
             {ventanaInvalida && (
-              <p className="text-sm font-semibold text-danger" role="alert">El fin de la inscripción no puede ser anterior al inicio.</p>
+              <p className="text-size-14 font-semibold text-danger" role="alert">El fin de la inscripción no puede ser anterior al inicio.</p>
             )}
           </div>
         ) : (
           <div className="flex flex-col gap-1">
-            <div className="grid grid-cols-[1.4fr_1.2fr_1.2fr_1fr] gap-2 border-b border-border px-1 pb-2 text-size-11 font-bold uppercase tracking-wide text-ink-faint">
+            <div className="grid grid-cols-[1.4fr_1.2fr_1.2fr_1fr] gap-2 border-b border-border px-1 pb-2 text-size-12 font-bold uppercase tracking-wide text-ink-faint">
               <div>Dato</div><div>Hoy</div><div>Nuevo</div><div>Diferencia</div>
             </div>
             {filas.map((f) => (
