@@ -92,6 +92,8 @@ jobs:
           restore-keys: |
             maven-${{ runner.os }}-
 
+      - uses: ./.github/actions/prefetch-maven-wrapper
+
       - name: Run the shard with the nightly tier, migration and docs included
         working-directory: backend
         run: ./mvnw -B test "-Dtest=$(python3 ../.github/scripts/test-shards.py select ${{ matrix.shard }} 8)" -Dsurefire.failIfNoSpecifiedTests=false -Darchunit.freeze.store.default.allowStoreUpdate=false -Dtest.exploration=nightly -Dtest.excludedGroups=none
@@ -140,6 +142,8 @@ jobs:
           key: maven-${{ runner.os }}-${{ hashFiles('backend/pom.xml') }}
           restore-keys: |
             maven-${{ runner.os }}-
+
+      - uses: ./.github/actions/prefetch-maven-wrapper
 
       - name: Seed the demo with the ci dataset, the educational seed and the full dataset
         working-directory: backend
