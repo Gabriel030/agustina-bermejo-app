@@ -187,6 +187,8 @@ describe('CarreraDetalle versions tab and selector', () => {
 
     const alert = await screen.findByRole('alert');
     expect(alert).toHaveTextContent('tiene alumnos matriculados y no se puede editar');
+    expect(alert).toHaveTextContent('desde la pestaña Versiones');
+    expect(screen.getByRole('button', { name: 'Agregar' })).toBeDisabled();
     const hitsBefore = planListHits;
     await user.click(within(alert).getByRole('button', { name: 'Actualizar' }));
 

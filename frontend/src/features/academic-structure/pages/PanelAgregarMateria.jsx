@@ -1,12 +1,11 @@
 import { useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
-import { RefreshCw } from 'lucide-react';
 import { toast } from 'sonner';
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { LoadErrorState } from '@/components/LoadErrorState';
-import { Notice } from '@/components/Notice';
+import { PlanFailureNotice } from '@/features/academic-structure/components/plan-versions/PlanFailureNotice';
 import { DOMAIN_ERROR_MESSAGES } from '@/api/domainErrorMessages';
 import { useSubjects } from '@/features/academic-structure/hooks/useSubjects';
 import {
@@ -36,6 +35,11 @@ const ADD_ERROR_MESSAGES = {
   ELECTIVE_GROUP_NOT_ASSIGNED: 'El grupo electivo no está asignado a esta carrera.',
   PROGRAM_SUBJECT_ALREADY_EXISTS: 'Esa materia ya forma parte del plan de esta carrera.',
   SUBJECT_NOT_ASSIGNABLE_TO_PLAN: 'La materia todavía no está aprobada y no se puede agregar al plan.',
+};
+
+const PLAN_LOCKED_FAILURE = {
+  kind: 'stale',
+  message: `${DOMAIN_ERROR_MESSAGES.CURRICULUM_PLAN_LOCKED} Podés hacerlo desde la pestaña Versiones.`,
 };
 
 function CampoSelect({ id, label, value, onChange, options, required }) {
@@ -289,17 +293,7 @@ export function PanelAgregarMateria({ open, onClose, programId, planId = null, d
               ))}
 
             {error && <p className="text-size-13 text-danger">{error}</p>}
-            {planLocked && (
-              <Notice tone="danger" role="alert">
-                {DOMAIN_ERROR_MESSAGES.CURRICULUM_PLAN_LOCKED}
-                <div className="mt-2">
-                  <Button type="button" variant="outline" size="sm" className="min-h-11 md:min-h-8" onClick={refreshPlan}>
-                    <RefreshCw className="mr-1.5 size-3.5" aria-hidden="true" />
-                    Actualizar
-                  </Button>
-                </div>
-              </Notice>
-            )}
+            {planLocked && <PlanFailureNotice failure={PLAN_LOCKED_FAILURE} onRefresh={refreshPlan} />}
 
             <div className="flex justify-end gap-2">
               <Button variant="outline" onClick={handleClose}>
@@ -308,7 +302,7 @@ export function PanelAgregarMateria({ open, onClose, programId, planId = null, d
               <Button
                 variant="primary"
                 loading={addSubject.isPending}
-                disabled={electiveWithoutGroups || (category === 'ELECTIVE' && electiveGroupsFailed)}
+                disabled={planLocked || electiveWithoutGroups || (category === 'ELECTIVE' && electiveGroupsFailed)}
                 onClick={handleAgregar}
               >
                 Agregar
