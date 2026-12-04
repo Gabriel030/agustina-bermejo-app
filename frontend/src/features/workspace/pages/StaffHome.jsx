@@ -17,7 +17,7 @@ const AT_RISK_TIP = 'Se calcula con la analítica de asistencia. Lo vamos a habi
 
 function StaffHome({ roleLabel, cards, upcoming }) {
   const { usuario } = useAuth();
-  const { pending, unsettled, clear, allClear } = splitCards(cards);
+  const { pending, unsettled, forbidden, clear, allClear } = splitCards(cards);
   const firstName = usuario?.nombre ?? '';
 
   return (
@@ -45,7 +45,7 @@ function StaffHome({ roleLabel, cards, upcoming }) {
           </div>
         ) : (
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {[...pending, ...unsettled].map((card) => (
+            {[...pending, ...unsettled, ...forbidden].map((card) => (
               <HomeTaskCard key={card.id} card={card} />
             ))}
           </div>

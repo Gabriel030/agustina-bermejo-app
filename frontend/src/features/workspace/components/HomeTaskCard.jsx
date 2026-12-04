@@ -85,6 +85,20 @@ function ErrorCard({ card }) {
   );
 }
 
+function ForbiddenCard({ card }) {
+  return (
+    <CardFrame card={card} tone="neutral">
+      <div className="col-span-2 flex flex-col gap-2">
+        <h3 className="flex min-h-9 items-center font-heading text-size-16 font-semibold text-ink">{card.title}</h3>
+        <div className="flex items-center gap-2 text-size-14 font-semibold text-ink-faint">
+          <Lock className="h-[18px] w-[18px]" />
+          <span>No tenés acceso a esto</span>
+        </div>
+      </div>
+    </CardFrame>
+  );
+}
+
 function BreakdownRows({ rows }) {
   return (
     <div className="relative z-10 col-span-3 mt-3 flex flex-col">
@@ -103,6 +117,7 @@ function BreakdownRows({ rows }) {
 
 export function HomeTaskCard({ card, highlighted = false }) {
   if (card.state === 'loading') return <LoadingCard card={card} />;
+  if (card.state === 'forbidden') return <ForbiddenCard card={card} />;
   if (card.state === 'error') return <ErrorCard card={card} />;
   const tone = card.tone ?? ageTone(card.ageDays);
   const foot = highlighted ? null : (card.foot ?? ageText(card.ageDays));

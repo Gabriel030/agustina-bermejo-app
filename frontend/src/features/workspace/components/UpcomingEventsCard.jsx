@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { ChevronRight, RefreshCw, TriangleAlert } from 'lucide-react';
+import { ChevronRight, Lock, RefreshCw, TriangleAlert } from 'lucide-react';
 import { Skeleton } from '@/components/Skeleton';
 import { StatusPill } from '@/components/StatusPill';
 import { Button } from '@/components/ui/button';
@@ -115,6 +115,20 @@ function UpcomingEventsError({ card }) {
   );
 }
 
+function UpcomingEventsForbidden({ card }) {
+  return (
+    <CardFrame card={card} tone="neutral">
+      <div className="col-span-2 flex flex-col gap-2">
+        <h3 className="flex min-h-9 items-center font-heading text-size-16 font-semibold text-ink">{card.title}</h3>
+        <div className="flex items-center gap-2 text-size-14 font-semibold text-ink-faint">
+          <Lock className="h-[18px] w-[18px]" />
+          <span>No tenés acceso a esto</span>
+        </div>
+      </div>
+    </CardFrame>
+  );
+}
+
 function UpcomingEventsReady({ card }) {
   return (
     <CardFrame card={card} tone="neutral">
@@ -142,6 +156,7 @@ function UpcomingEventsReady({ card }) {
 
 export function UpcomingEventsCard({ card }) {
   if (card.state === 'loading') return <UpcomingEventsLoading card={card} />;
+  if (card.state === 'forbidden') return <UpcomingEventsForbidden card={card} />;
   if (card.state === 'error') return <UpcomingEventsError card={card} />;
   return <UpcomingEventsReady card={card} />;
 }

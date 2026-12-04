@@ -31,9 +31,9 @@ function AllClearState() {
 export function DirectorHome({ cards, upcoming }) {
   const { usuario } = useAuth();
   const firstName = usuario?.nombre ?? '';
-  const forbidden = cards.find((card) => card.forbidden);
+  const everyCardForbidden = cards.length > 0 && cards.every((card) => card.forbidden);
 
-  if (forbidden) {
+  if (everyCardForbidden) {
     return (
       <PageContainer>
         <LoadErrorState bare distinguishForbidden error={{ status: 403 }} />
@@ -41,7 +41,7 @@ export function DirectorHome({ cards, upcoming }) {
     );
   }
 
-  const { pending, unsettled, clear, allClear } = splitCards(cards);
+  const { pending, unsettled, forbidden, clear, allClear } = splitCards(cards);
   const urgent = urgentCard(pending);
   const summary = summarizePending(cards);
 
@@ -70,7 +70,7 @@ export function DirectorHome({ cards, upcoming }) {
       ) : (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           <Stagger className={gridItemClass}>
-            {[...pending, ...unsettled].map((card) => (
+            {[...pending, ...unsettled, ...forbidden].map((card) => (
               <HomeTaskCard key={card.id} card={card} highlighted={card === urgent} />
             ))}
             <ComingSoonCard key="at-risk" title="Alumnos en riesgo" tip={AT_RISK_TIP} />

@@ -25,10 +25,11 @@ export function ageText(ageDays) {
 
 export function toCard(definition, queries, build) {
   if (queries.some((query) => query.isError)) {
+    const forbidden = queries.some((query) => query.isError && query.error?.status === 403);
     return {
       ...definition,
-      state: 'error',
-      forbidden: queries.some((query) => query.isError && query.error?.status === 403),
+      state: forbidden ? 'forbidden' : 'error',
+      forbidden,
       retry: () => queries.filter((query) => query.isError).forEach((query) => query.refetch()),
     };
   }
@@ -52,10 +53,11 @@ export function splitCards(cards) {
   const pending = ready
     .filter((card) => card.count > 0)
     .sort((a, b) => Number(a.agenda ?? false) - Number(b.agenda ?? false) || (b.ageDays ?? -1) - (a.ageDays ?? -1) || b.count - a.count);
-  const unsettled = cards.filter((card) => card.state !== 'ready');
+  const unsettled = cards.filter((card) => card.state !== 'ready' && card.state !== 'forbidden');
+  const forbidden = cards.filter((card) => card.state === 'forbidden');
   const clear = ready.filter((card) => card.count === 0);
   const allClear = unsettled.length === 0 && pending.length === 0;
-  return { pending, unsettled, clear, allClear };
+  return { pending, unsettled, forbidden, clear, allClear };
 }
 
 export function urgentCard(pending) {

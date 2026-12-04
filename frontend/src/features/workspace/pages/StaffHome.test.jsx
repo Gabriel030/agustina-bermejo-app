@@ -172,13 +172,34 @@ describe('StaffHome', () => {
     expect(screen.getByText('Alumnos en riesgo')).toBeInTheDocument();
   });
 
-  it('forbidden response replaces the whole page with an access message', async () => {
+  it('every card forbidden replaces the whole page with an access message', async () => {
+    serve();
+    server.use(...Object.keys(SOURCES).map((path) => http.get(`${API}${path}`, () => HttpResponse.json(errorBody('ACCESS_DENIED'), { status: 403 }))));
+    renderWithAppCache(<DirectorInicio />, { route: '/director/inicio' });
+    expect(await screen.findByText('No tenés acceso a esta pantalla')).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Empezar por lo más urgente' })).not.toBeInTheDocument();
+  });
+
+  it('one forbidden card keeps the page and does not count as unloaded or urgent', async () => {
     serve();
     server.use(http.get(`${API}/commission-closures`, () => HttpResponse.json(errorBody('ACCESS_DENIED'), { status: 403 })));
     renderWithAppCache(<DirectorInicio />, { route: '/director/inicio' });
-    expect(await screen.findByText('No tenés acceso a esta pantalla')).toBeInTheDocument();
-    expect(screen.queryByRole('article', { name: 'Cierres sin acta' })).not.toBeInTheDocument();
-    expect(screen.queryByRole('link', { name: 'Empezar por lo más urgente' })).not.toBeInTheDocument();
+    await screen.findByRole('article', { name: 'Cierres sin acta' });
+    await waitFor(() => expect(within(screen.getByRole('article', { name: 'Cierres sin acta' })).getByText('No tenés acceso a esto')).toBeInTheDocument());
+    const card = screen.getByRole('article', { name: 'Cierres sin acta' });
+    expect(screen.queryByText('No tenés acceso a esta pantalla')).not.toBeInTheDocument();
+    expect(within(card).queryByRole('button', { name: /Reintentar/ })).not.toBeInTheDocument();
+    await waitFor(() => expect(screen.queryByText(/sin cargar/i)).not.toBeInTheDocument());
+    expect(await screen.findByRole('link', { name: 'Empezar por lo más urgente' })).toBeInTheDocument();
+  });
+
+  it('forbidden upcoming events keeps the page', async () => {
+    serve();
+    server.use(http.get(`${API}/holidays`, () => HttpResponse.json(errorBody('ACCESS_DENIED'), { status: 403 })));
+    renderWithAppCache(<DirectorInicio />, { route: '/director/inicio' });
+    await screen.findByRole('article', { name: 'Próximos eventos' });
+    await waitFor(() => expect(within(screen.getByRole('article', { name: 'Próximos eventos' })).getByText('No tenés acceso a esto')).toBeInTheDocument());
+    expect(screen.queryByText('No tenés acceso a esta pantalla')).not.toBeInTheDocument();
   });
 
   it('billing cards hidden when billing is off', async () => {
