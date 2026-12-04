@@ -46,10 +46,10 @@ Sembradas el 2-dic-2026 desde los docs del repo, sin inventar. Su vigencia se co
 - Opciones: A) `true` en este release y `false` en el siguiente, como dice el README (Recomendado) · B) `false` ya, aceptando desloguear a todos unos 15 minutos
 - Contexto: `docs/cell/handoffs/2026-11-28/release-32-dossier.md` (riesgos de despliegue). El despliegue es de Gabriel; confirmar si el release 32 ya se desplegó antes de preguntar.
 
-### P-14 · Pantalla de gestión de charlas para Director y Preceptor
-- Pregunta: ¿se hace la pantalla de gestión de charlas para Director y Preceptor? Hay endpoints, no UI.
-- Opciones: A) Hacerla con mockup (Recomendado) · B) No hacerla
-- Contexto: conversación del 2-dic-2026.
+### P-15 · Reuniones informativas: listado de inscriptos, exportación y motivo de cancelación (S6b)
+- Pregunta: ¿se hacen en un backend aparte (S6b) el listado de inscriptos, la exportación CSV y el motivo de cancelación con aviso a los inscriptos, dado que implican datos personales (posibles menores) y el permiso `manage` quizá no baste?
+- Opciones: A) Hacerlos aparte como S6b, tras definir la privacidad (Recomendado) · B) No hacerlos
+- Contexto: Issue de S6b (refs #1570). Pantalla de Reuniones informativas aprobada el 4-dic-2026 (DC-24).
 
 ## Resueltas
 
@@ -78,3 +78,6 @@ Sembradas el 2-dic-2026 desde los docs del repo, sin inventar. Su vigencia se co
 | DC-21 | 2-dic-2026 | Escala tipográfica del re-styling: piso de 12 px y seis tamaños (caption, label, body, subtitle, title, display); excepción para la grilla de notas si no entra (P-06) | Gabriel | Conversación del 2-dic; `docs/cell/handoffs/2026-11-28/restyling-auditoria-reglas-movimiento.md` §6.1 |
 | DC-22 | 2-dic-2026 | #1570 E7-A: el hero rotativo (S4) SÍ se hace, con mockup, `ux-advisor` y OK de Gabriel antes de codificar | Gabriel | Conversación del 2-dic |
 | DC-23 | 2-dic-2026 | DC-10, DC-13 y DC-14 («se cierra al llegar a master») quedaron cumplidas al mergearse el release 34 en master | Célula | Merge del release 34 en master (c77b590a) |
+| DC-24 | 4-dic-2026 | Resuelve P-14: se hace la pantalla de Reuniones informativas (#1570) con el mockup aprobado. Tarjeta móvil propia con fecha destacada (componente nuevo); entrada de menú de primer nivel «Reuniones informativas» con ícono CalendarClock solo para Director y Preceptor; pestañas Tabs line Próximas / Realizadas / Canceladas; cancelar solo desde el diálogo de edición; «Realizadas» = SCHEDULED con fecha pasada. Quedan fuera el listado de inscriptos, la exportación y el motivo de cancelación: van a S6b (P-15) | Gabriel | Conversación del 4-dic; mockup https://claude.ai/artifact/U7BKq3B1ATQ3Ry2YAcGPAb; PRs de implementación: pendientes, se enlazan al abrirlos |
+| DC-25 | 4-dic-2026 | WhatsApp por API del Director (#995, pieza 4): pantalla propia «WhatsApp» en el grupo Institución (`/director/whatsapp`), solo Director. Encender sin plantillas aprobadas = advertir con costo y exigir motivo, sin bloquear; motivo obligatorio de 5 a 500 caracteres; diálogo de confirmación hermano en vez de generalizar `SettingChangeDialog`; plantillas solo lectura; sin estimación de costo hasta que haya precio por mensaje; excepción para interruptores: un solo diálogo de confirmación; `StatCard` a 11 px sin variante (subir a 12 px sería ticket aparte) | Gabriel | Conversación del 4-dic; mockup https://claude.ai/artifact/GisqyenPHdrKc67LB6mpwt |
+| DC-26 | 4-dic-2026 | «Pregrado» (UNDERGRADUATE) se deja como está | Gabriel | Conversación del 4-dic |
