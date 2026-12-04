@@ -1,5 +1,6 @@
 package com.red_escuela.backend.academicstructure.usecase.curriculumplan;
 
+import com.red_escuela.backend.academicstructure.dto.ActivateCurriculumPlanRequest;
 import com.red_escuela.backend.academicstructure.dto.CurriculumPlanResponse;
 import com.red_escuela.backend.academicstructure.service.CurriculumPlanService;
 import com.red_escuela.backend.shared.UseCase;
@@ -14,7 +15,7 @@ public class ActivateCurriculumPlanService implements ActivateCurriculumPlanUseC
     }
 
     @Override
-    public CurriculumPlanResponse activate(Long planId) {
-        return curriculumPlanService.activate(planId);
+    public CurriculumPlanResponse activate(Long planId, ActivateCurriculumPlanRequest request) {
+        return curriculumPlanService.activate(planId, request);
     }
 }

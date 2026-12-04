@@ -150,6 +150,19 @@
         "required" : [ "newPassword", "token" ],
         "type" : "object"
       },
+      "ActivateCurriculumPlanRequest" : {
+        "properties" : {
+          "previousExpiresOn" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "previousGraduationDeadline" : {
+            "format" : "date",
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
       "ActivationInstitutionContact" : {
         "properties" : {
           "email" : {
@@ -6211,6 +6224,10 @@
       },
       "CurriculumPlanResponse" : {
         "properties" : {
+          "enrolledStudentCount" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
           "graduationDeadline" : {
             "format" : "date",
             "type" : [ "string", "null" ]
@@ -6218,6 +6235,9 @@
           "id" : {
             "format" : "int64",
             "type" : "integer"
+          },
+          "locked" : {
+            "type" : "boolean"
           },
           "name" : {
             "type" : "string"
@@ -6229,6 +6249,10 @@
           "status" : {
             "enum" : [ "DRAFT", "ACTIVE", "EXPIRED" ],
             "type" : "string"
+          },
+          "subjectCount" : {
+            "format" : "int32",
+            "type" : "integer"
           },
           "totalCreditsRequired" : {
             "format" : "int32",
@@ -6255,7 +6279,7 @@
             "type" : "integer"
           }
         },
-        "required" : [ "graduationDeadline", "id", "name", "programId", "status", "totalCreditsRequired", "totalHoursRequired", "totalYears", "validFrom", "validUntil", "versionNumber" ],
+        "required" : [ "enrolledStudentCount", "graduationDeadline", "id", "locked", "name", "programId", "status", "subjectCount", "totalCreditsRequired", "totalHoursRequired", "totalYears", "validFrom", "validUntil", "versionNumber" ],
         "type" : "object"
       },
       "CurriculumProgressResponse" : {
@@ -49433,6 +49457,15 @@
             "type" : "integer"
           }
         } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ActivateCurriculumPlanRequest"
+              }
+            }
+          }
+        },
         "responses" : {
           "200" : {
             "content" : {

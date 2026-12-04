@@ -45,7 +45,7 @@ function ItemRow({ column, cell, highlighted, periodEnded, onHistory, onCorrect 
           <TooltipProvider>
             <Tooltip>
               <TooltipTrigger asChild>
-                <span tabIndex={0} className="inline-flex rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+                <span tabIndex={0} className="inline-flex rounded-md focus-visible:ring-0 focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-(--focus-ring)">
                   <Button type="button" variant="outline" size="sm" disabled aria-label={`Corregir ${label}`} className="min-h-11 md:min-h-7">
                     Corregir
                   </Button>

@@ -30,6 +30,7 @@ Pedir tu inscripción a una carrera o a un curso desde el **Catálogo**.
 - Si el curso no tiene cupos, al enviar el comprobante quedás en lista de espera.
 - Si ya cursás la carrera o ya tenés una solicitud pendiente, el detalle te lo dice y te lleva a **Mis carreras** o a la solicitud.
 - Si no hay cohortes abiertas, no podés solicitar todavía.
+- Arriba de la lista, sin búsqueda ni filtros, el catálogo muestra un carrusel con hasta cuatro novedades: inscripciones que cierran en 14 días o menos, la próxima charla informativa (solo para alumnos) y una carrera nueva de los últimos 7 días. Rota solo cada 6 segundos; con el botón de pausa, las flechas o los puntos se detiene hasta que lo reanudes.
 
 ## Qué pasa después
 

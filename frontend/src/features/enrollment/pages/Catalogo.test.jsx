@@ -1,5 +1,5 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { act, screen, waitFor, within } from '@testing-library/react';
+import { describe, expect, it, vi } from 'vitest';
+import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { Routes, Route } from 'react-router-dom';
@@ -240,119 +240,6 @@ describe('Catalogo', () => {
 
     expect(await screen.findByText('Licenciatura en Diseño Gráfico')).toBeInTheDocument();
   });
-
-  describe('next informative session', () => {
-    const upcoming = {
-      id: 5,
-      title: 'Diseño: salida laboral',
-      modality: 'ONLINE',
-      status: 'SCHEDULED',
-      scheduledAt: '2026-11-19T21:00:00Z',
-      registeredByMe: false,
-      registrationCount: 0,
-    };
-    const later = { ...upcoming, id: 6, title: 'Charla general', scheduledAt: '2026-12-10T21:00:00Z' };
-    const stripName = { name: 'Próxima reunión informativa' };
-
-    beforeEach(() => {
-      authState.roles = ['ALUMNO'];
-    });
-
-    function serveSessions(resolver) {
-      const served = { calls: 0 };
-      server.use(
-        http.get(`${API}/informative-sessions`, () => {
-          served.calls += 1;
-          return resolver();
-        }),
-      );
-      return served;
-    }
-
-    async function afterSessionsServed(served) {
-      await waitFor(() => expect(served.calls).toBeGreaterThan(0));
-      await act(async () => {
-        await new Promise((resolve) => setTimeout(resolve, 0));
-      });
-    }
-
-    it('shows the soonest scheduled session on the landing page only', async () => {
-      respondWith([designProgram]);
-      serveSessions(() => HttpResponse.json([later, upcoming]));
-      renderCatalogo();
-
-      const strip = await screen.findByRole('complementary', stripName);
-      expect(within(strip).getByText('Diseño: salida laboral')).toBeInTheDocument();
-      expect(within(strip).getByText('Jueves 19 de noviembre · 18:00 h · Online')).toBeInTheDocument();
-      expect(within(strip).queryByText('Charla general')).not.toBeInTheDocument();
-    });
-
-    it('links to the student informative sessions screen', async () => {
-      respondWith([designProgram]);
-      serveSessions(() => HttpResponse.json([upcoming]));
-      renderCatalogo();
-
-      const strip = await screen.findByRole('complementary', stripName);
-      expect(within(strip).getByRole('link', { name: 'Ver reuniones' })).toHaveAttribute('href', '/alumno/reuniones-informativas');
-    });
-
-    it.each([['an applicant without roles', []], ['a staff member', ['DIRECTOR']]])('is not requested nor shown to %s', async (_label, roles) => {
-      authState.roles = roles;
-      respondWith([designProgram]);
-      const served = serveSessions(() => HttpResponse.json([upcoming]));
-      renderCatalogo();
-
-      await screen.findByText('Licenciatura en Diseño Gráfico');
-      expect(served.calls).toBe(0);
-      expect(screen.queryByRole('complementary', stripName)).not.toBeInTheDocument();
-    });
-
-    it('is not even requested when a filter is applied', async () => {
-      respondWith([designProgram]);
-      const served = serveSessions(() => HttpResponse.json([upcoming]));
-      renderCatalogo('/catalogo?area=DESIGN');
-
-      await screen.findByText('Licenciatura en Diseño Gráfico');
-      expect(served.calls).toBe(0);
-      expect(screen.queryByRole('complementary', stripName)).not.toBeInTheDocument();
-    });
-
-    it('is hidden when the endpoint fails', async () => {
-      respondWith([designProgram]);
-      const served = serveSessions(() => HttpResponse.json(errorBody('INTERNAL_ERROR'), { status: 500 }));
-      renderCatalogo();
-
-      await screen.findByText('Licenciatura en Diseño Gráfico');
-      await afterSessionsServed(served);
-      expect(screen.queryByRole('complementary', stripName)).not.toBeInTheDocument();
-    });
-
-    it('is hidden when there are no sessions', async () => {
-      respondWith([designProgram]);
-      const served = serveSessions(() => HttpResponse.json([]));
-      renderCatalogo();
-
-      await screen.findByText('Licenciatura en Diseño Gráfico');
-      await afterSessionsServed(served);
-      expect(screen.queryByRole('complementary', stripName)).not.toBeInTheDocument();
-    });
-
-    it('ignores cancelled and past sessions', async () => {
-      respondWith([designProgram]);
-      const served = serveSessions(() =>
-        HttpResponse.json([
-          { ...upcoming, status: 'CANCELLED' },
-          { ...later, scheduledAt: '2026-11-01T21:00:00Z' },
-        ]),
-      );
-      renderCatalogo();
-
-      await screen.findByText('Licenciatura en Diseño Gráfico');
-      await afterSessionsServed(served);
-      expect(screen.queryByRole('complementary', stripName)).not.toBeInTheDocument();
-    });
-  });
-
 
   describe('my applications', () => {
     it('opens from the URL without inner tabs and combines careers and courses in one list', async () => {

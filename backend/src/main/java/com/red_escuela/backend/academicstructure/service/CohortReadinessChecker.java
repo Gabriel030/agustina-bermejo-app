@@ -9,7 +9,6 @@ import com.red_escuela.backend.academicstructure.domain.CohortReadinessItemCode;
 import com.red_escuela.backend.academicstructure.domain.InstructorRole;
 import com.red_escuela.backend.academicstructure.dto.CohortReadinessItemResponse;
 import com.red_escuela.backend.academicstructure.dto.CohortReadinessResponse;
-import com.red_escuela.backend.academicstructure.entity.CurriculumPlanStatus;
 import com.red_escuela.backend.academicstructure.entity.ProgramCohort;
 import com.red_escuela.backend.academicstructure.entity.SubjectSection;
 import com.red_escuela.backend.academicstructure.repository.HolidayRepository;
@@ -24,6 +23,7 @@ import com.red_escuela.backend.shared.module.CurrentBillingModePort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Clock;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
@@ -46,11 +46,13 @@ public class CohortReadinessChecker {
     private final HolidayRepository holidayRepository;
     private final TermRepository termRepository;
     private final CurrentBillingModePort billingMode;
+    private final Clock clock;
 
     public CohortReadinessChecker(ProgramCohortRepository cohortRepository, ProgramCurriculumFinder curriculumFinder,
                                   SubjectSectionRepository sectionRepository, SectionScheduleSlotRepository slotRepository,
                                   SectionEvaluationApprovalPort evaluationApprovalPort, PreceptorScopeFinder preceptorScopeFinder,
-                                  HolidayRepository holidayRepository, TermRepository termRepository, CurrentBillingModePort billingMode) {
+                                  HolidayRepository holidayRepository, TermRepository termRepository, CurrentBillingModePort billingMode,
+                                  Clock clock) {
         this.cohortRepository = cohortRepository;
         this.curriculumFinder = curriculumFinder;
         this.sectionRepository = sectionRepository;
@@ -60,6 +62,7 @@ public class CohortReadinessChecker {
         this.holidayRepository = holidayRepository;
         this.termRepository = termRepository;
         this.billingMode = billingMode;
+        this.clock = clock;
     }
 
     public CohortReadinessResponse check(Long cohortId) {
@@ -95,7 +98,7 @@ public class CohortReadinessChecker {
     }
 
     private CohortReadinessItemResponse currentPlanItem(ProgramCohort cohort) {
-        boolean fulfilled = cohort.getPlan().getStatus() == CurriculumPlanStatus.ACTIVE;
+        boolean fulfilled = cohort.getPlan().isOpenForNewStudents(LocalDate.now(clock));
         return item(CohortReadinessItemCode.CURRENT_PLAN, fulfilled, fulfilled ? List.of() : List.of("El plan de estudios de la cohorte no está vigente"));
     }
 

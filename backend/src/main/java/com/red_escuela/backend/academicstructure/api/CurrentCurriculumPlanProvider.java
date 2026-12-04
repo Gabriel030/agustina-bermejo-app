@@ -8,6 +8,7 @@ import org.springframework.stereotype.Component;
 
 import java.time.Clock;
 import java.time.LocalDate;
+import java.util.Optional;
 
 @Component
 public class CurrentCurriculumPlanProvider {
@@ -24,8 +25,20 @@ public class CurrentCurriculumPlanProvider {
     }
 
     public CurriculumPlan currentPlanOf(Program program) {
-        return curriculumPlanRepository.findCurrentByProgramId(program.getId())
+        return findCurrentPlanOf(program.getId())
                 .orElseGet(() -> curriculumPlanRepository.save(CurriculumPlan.initialVersionOf(program, LocalDate.now(clock))));
+    }
+
+    public Optional<CurriculumPlan> findCurrentPlanOf(Long programId) {
+        return curriculumPlanRepository.findCurrentByProgramId(programId, LocalDate.now(clock));
+    }
+
+    public CurriculumPlan currentPlanOfAdoptingItsTotals(Program program) {
+        CurriculumPlan plan = currentPlanOf(program);
+        if (plan.isOpenForNewStudents(LocalDate.now(clock)) && !program.hasCurriculumTotalsOf(plan)) {
+            program.adoptCurriculumTotals(plan);
+        }
+        return plan;
     }
 
     public CurriculumPlan currentPlanOfProgramId(Long programId) {

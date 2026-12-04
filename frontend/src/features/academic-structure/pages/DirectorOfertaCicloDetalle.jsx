@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { XCircle } from 'lucide-react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { toast } from 'sonner';
 import { PageContainer } from '@/components/PageContainer';
@@ -20,6 +21,7 @@ import {
   conflictDetail,
   conflictTitle,
   conflictedSectionIds,
+  courseSectionsWithoutPreceptor,
   cycleTargetKind,
   cycleTargetName,
   leadInstructorName,
@@ -27,6 +29,10 @@ import {
   sortedSlots,
 } from '@/features/academic-structure/lib/offerApproval';
 import { shiftLabel } from '@/features/academic-structure/lib/shifts';
+
+function preceptorNames(section) {
+  return (section.preceptors ?? []).map((preceptor) => preceptor.personName).join(', ') || 'Sin preceptor';
+}
 
 function buildSectionColumns(conflicted) {
   return [
@@ -83,6 +89,18 @@ function buildSectionColumns(conflicted) {
       ),
     },
     {
+      id: 'preceptor',
+      header: 'Preceptor',
+      accessorFn: preceptorNames,
+      meta: { filterable: true, filterTitle: 'Preceptor', cardBlock: true },
+      cell: ({ row }) =>
+        row.original.preceptors?.length ? (
+          <span className="whitespace-normal text-size-13 text-ink">{preceptorNames(row.original)}</span>
+        ) : (
+          <StatusPill tone="warning">Sin preceptor</StatusPill>
+        ),
+    },
+    {
       id: 'capacity',
       header: 'Cupo',
       accessorFn: (section) => section.capacity ?? 0,
@@ -103,6 +121,42 @@ function ConflictsNotice({ conflicts }) {
           <li key={`${conflict.type}-${conflict.ownSection.sectionId}-${conflict.otherSection.sectionId}-${index}`} className="text-size-13 text-ink">
             <b className="font-semibold">{conflictTitle(conflict)}</b>
             <span className="block">{conflictDetail(conflict)}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+function NotReadyNotice({ pending, sections, courseId, basePath }) {
+  const noticeRef = useRef(null);
+  useEffect(() => {
+    noticeRef.current?.focus();
+  }, [pending]);
+  const subjectBySectionId = new Map(sections.map((section) => [section.id, section.subjectName]));
+  return (
+    <div
+      ref={noticeRef}
+      tabIndex={-1}
+      role="alert"
+      className="flex flex-col gap-2 rounded-2xl border border-danger/30 bg-danger-bg px-4 py-3"
+    >
+      <div className="flex items-center gap-2 font-heading text-size-14 font-semibold text-danger-ink">
+        <XCircle aria-hidden="true" className="size-4 shrink-0" />
+        {pending.length === 1 ? 'No se puede aprobar: 1 comisión sin preceptor' : `No se puede aprobar: ${pending.length} comisiones sin preceptor`}
+      </div>
+      <ul className="flex flex-col">
+        {pending.map((section) => (
+          <li key={section.id} className="flex flex-wrap items-center justify-between gap-2 border-t border-danger/30 py-2 text-size-13 text-ink">
+            <span>
+              <b className="font-semibold">Comisión {section.name}</b>
+              {subjectBySectionId.get(section.id) && <span className="text-ink-soft"> · {subjectBySectionId.get(section.id)}</span>}
+            </span>
+            <Button variant="outline" size="sm" className="max-sm:h-11 max-sm:w-full" asChild>
+              <Link to={`${basePath}/oferta-academica/cursos/${courseId}`} aria-label={`Asignar preceptor a la comisión ${section.name}`}>
+                Asignar preceptor
+              </Link>
+            </Button>
           </li>
         ))}
       </ul>
@@ -142,6 +196,7 @@ export function DirectorOfertaCicloDetalle() {
   const [confirming, setConfirming] = useState(false);
   const [rejecting, setRejecting] = useState(false);
   const [alreadyDecided, setAlreadyDecided] = useState(false);
+  const [sectionsWithoutPreceptor, setSectionsWithoutPreceptor] = useState([]);
 
   if (cycleQuery.isError) {
     return <UnavailableRequestState error={cycleQuery.error} backTo={OFFER_APPROVALS_PATH} backLabel="Oferta por aprobar" onRetry={cycleQuery.refetch} />;
@@ -162,6 +217,12 @@ export function DirectorOfertaCicloDetalle() {
   const deciding = approve.isPending || reject.isPending;
 
   function handleFailure(failure) {
+    const missingPreceptor = courseSectionsWithoutPreceptor(failure);
+    setSectionsWithoutPreceptor(missingPreceptor);
+    if (missingPreceptor.length > 0) {
+      setConfirming(false);
+      return;
+    }
     toast.error(decisionErrorMessage(failure));
     if (isAlreadyDecided(failure)) {
       setAlreadyDecided(true);
@@ -214,6 +275,9 @@ export function DirectorOfertaCicloDetalle() {
 
       {!pending && <DecidedNotice cycle={cycle} alreadyDecided={alreadyDecided} />}
 
+      {pending && sectionsWithoutPreceptor.length > 0 && (
+        <NotReadyNotice pending={sectionsWithoutPreceptor} sections={sections} courseId={cycle.courseId} basePath="/director" />
+      )}
       {pending && conflicts.length > 0 && <ConflictsNotice conflicts={conflicts} />}
       {pending && conflictsQuery.isError && (
         <div role="alert" className="flex flex-wrap items-center gap-3 rounded-2xl bg-warning-bg px-4 py-3 text-size-13 text-ink">

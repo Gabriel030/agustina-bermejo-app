@@ -78,6 +78,10 @@ class CreateCycleSectionServiceTest {
     @Mock
     private com.red_escuela.backend.academicstructure.repository.ProgramSubjectRepository programSubjectRepository;
     @Mock
+    private com.red_escuela.backend.academicstructure.api.CurrentCurriculumPlanProvider currentPlanProvider;
+    @Mock
+    private com.red_escuela.backend.academicstructure.repository.CurriculumPlanRepository curriculumPlanRepository;
+    @Mock
     private CourseSubjectRepository courseSubjectRepository;
     @Mock
     private SubjectSectionRepository subjectSectionRepository;
@@ -107,8 +111,12 @@ class CreateCycleSectionServiceTest {
                 subjectSectionRepository, courseSectionRepository, classroomRepository, slotRepository, conflictChecker,
                 new CycleSectionAbsenceLimitAssigner(), identityAssigner, shiftSlotGuard,
                 new com.red_escuela.backend.academicstructure.service.TermOfferingGuard(java.time.Clock.systemDefaultZone()), evaluationSetupPort,
-                new com.red_escuela.backend.academicstructure.service.SubjectOfferingGuard(programSubjectRepository)));
-        org.mockito.Mockito.lenient().when(programSubjectRepository.findByProgramIdAndSubjectId(any(), any()))
+                new com.red_escuela.backend.academicstructure.service.SubjectOfferingGuard(programSubjectRepository, currentPlanProvider, curriculumPlanRepository)));
+        com.red_escuela.backend.academicstructure.entity.CurriculumPlan currentPlan = new com.red_escuela.backend.academicstructure.entity.CurriculumPlan();
+        currentPlan.setId(50L);
+        currentPlan.setVersionNumber(1);
+        org.mockito.Mockito.lenient().when(currentPlanProvider.findCurrentPlanOf(any())).thenReturn(Optional.of(currentPlan));
+        org.mockito.Mockito.lenient().when(programSubjectRepository.findByPlanIdAndSubjectId(any(), any()))
                 .thenReturn(Optional.of(new com.red_escuela.backend.academicstructure.entity.ProgramSubject()));
         term = TermFixtures.newTerm();
         term.setStatus(com.red_escuela.backend.shared.domain.StatusType.ACTIVE);

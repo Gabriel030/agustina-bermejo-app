@@ -25,4 +25,9 @@ public class CurriculumPlanEnrollmentActivityLookup implements CurriculumPlanEnr
     public boolean hasEnrolledStudentsInPlan(Long planId) {
         return programEnrollmentRepository.existsByPlanIdAndStatusIn(planId, STATUSES_BOUND_TO_PLAN);
     }
+
+    @Override
+    public int countEnrolledStudentsInPlan(Long planId) {
+        return Math.toIntExact(programEnrollmentRepository.countByPlanIdAndStatusIn(planId, STATUSES_BOUND_TO_PLAN));
+    }
 }

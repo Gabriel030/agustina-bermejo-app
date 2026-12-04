@@ -92,7 +92,10 @@ export function useUpdateProgramSubject() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: ({ id, ...body }) => apiFetch(`/program-subjects/${id}`, { method: 'PUT', body: JSON.stringify(body) }),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['program-subjects'] }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['program-subjects'] });
+      queryClient.invalidateQueries({ queryKey: ['curriculum-plan-subjects'] });
+    },
   });
 }
 
@@ -100,7 +103,10 @@ export function useDeactivateProgramSubject() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (id) => apiFetch(`/program-subjects/${id}/deactivate`, { method: 'POST' }),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['program-subjects'] }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['program-subjects'] });
+      queryClient.invalidateQueries({ queryKey: ['curriculum-plan-subjects'] });
+    },
   });
 }
 
@@ -108,7 +114,10 @@ export function useActivateProgramSubject() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (id) => apiFetch(`/program-subjects/${id}/activate`, { method: 'POST' }),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['program-subjects'] }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['program-subjects'] });
+      queryClient.invalidateQueries({ queryKey: ['curriculum-plan-subjects'] });
+    },
   });
 }
 

@@ -8,6 +8,7 @@ import com.red_escuela.backend.academicstructure.dto.AddCorequisiteRequest;
 import com.red_escuela.backend.academicstructure.dto.AddPrerequisiteRequest;
 import com.red_escuela.backend.academicstructure.dto.CreateCurriculumPlanRequest;
 import com.red_escuela.backend.academicstructure.dto.CreateProgramSubjectRequest;
+import com.red_escuela.backend.academicstructure.dto.ActivateCurriculumPlanRequest;
 import com.red_escuela.backend.academicstructure.dto.CurriculumPlanResponse;
 import com.red_escuela.backend.academicstructure.dto.ExpireCurriculumPlanRequest;
 import com.red_escuela.backend.academicstructure.dto.UpdateCurriculumPlanRequest;
@@ -27,6 +28,7 @@ import com.red_escuela.backend.academicstructure.usecase.curriculumplan.ExpireCu
 import com.red_escuela.backend.academicstructure.usecase.curriculumplan.UpdateCurriculumPlanUseCase;
 import com.red_escuela.backend.config.AbstractIntegrationTest;
 import com.red_escuela.backend.config.TestSubjectCodes;
+import com.red_escuela.backend.shared.time.MutableClock;
 import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -67,6 +69,8 @@ class CurriculumPlanVersioningIT extends AbstractIntegrationTest {
     private java.time.Clock clock;
     @Autowired
     private EntityManager entityManager;
+    @Autowired
+    private AdoptStartedCurriculumPlanTotalsJob adoptStartedCurriculumPlanTotalsJob;
 
     private Program persistProgram(String name) {
         Program program = new Program();
@@ -111,11 +115,11 @@ class CurriculumPlanVersioningIT extends AbstractIntegrationTest {
         entityManager.flush();
         entityManager.clear();
 
-        CurriculumPlan current = curriculumPlanRepository.findCurrentByProgramId(program.getId()).orElseThrow();
+        CurriculumPlan current = curriculumPlanRepository.findCurrentByProgramId(program.getId(), LocalDate.now(clock)).orElseThrow();
         assertThat(current.getId()).isEqualTo(currentPlanId);
         assertThat(current.getStatus()).isEqualTo(CurriculumPlanStatus.ACTIVE);
         assertThat(current.getTotalCreditsRequired()).isEqualTo(100);
-        assertThat(programSubjectRepository.findByProgramId(program.getId()))
+        assertThat(programSubjectService.listByProgram(program.getId(), null))
                 .extracting(ProgramSubject::getId).containsExactly(first.getId(), second.getId());
         assertThat(draft.status()).isEqualTo(CurriculumPlanStatus.DRAFT);
         assertThat(draft.versionNumber()).isEqualTo(2);
@@ -144,15 +148,16 @@ class CurriculumPlanVersioningIT extends AbstractIntegrationTest {
     void draftPlanTotalsCanBeEditedAndActivationMakesItTheCurrentPlan() {
         Program program = persistProgram("Tecnicatura Activación");
         addSubject(program, persistSubject("Biología"), 1);
-        Long currentPlanId = curriculumPlanRepository.findCurrentByProgramId(program.getId()).orElseThrow().getId();
-        CurriculumPlanResponse draft = createCurriculumPlanUseCase.createDraftVersion(program.getId(), draftRequest(currentPlanId));
+        Long currentPlanId = curriculumPlanRepository.findCurrentByProgramId(program.getId(), LocalDate.now(clock)).orElseThrow().getId();
+        CurriculumPlanResponse draft = createCurriculumPlanUseCase.createDraftVersion(startedEarlier(program).getId(),
+                new CreateCurriculumPlanRequest("Plan hoy", LocalDate.now(clock), null, null, null, currentPlanId));
 
         updateCurriculumPlanUseCase.update(draft.id(), new UpdateCurriculumPlanRequest(null, null, null, 4, 150, null));
-        activateCurriculumPlanUseCase.activate(draft.id());
+        activateCurriculumPlanUseCase.activate(draft.id(), ActivateCurriculumPlanRequest.empty());
         entityManager.flush();
         entityManager.clear();
 
-        CurriculumPlan current = curriculumPlanRepository.findCurrentByProgramId(program.getId()).orElseThrow();
+        CurriculumPlan current = curriculumPlanRepository.findCurrentByProgramId(program.getId(), LocalDate.now(clock)).orElseThrow();
         assertThat(current.getId()).isEqualTo(draft.id());
         assertThat(current.getTotalYears()).isEqualTo(4);
         CurriculumPlan previous = curriculumPlanRepository.findById(currentPlanId).orElseThrow();
@@ -165,14 +170,14 @@ class CurriculumPlanVersioningIT extends AbstractIntegrationTest {
     void expiredPlanCannotBeActivatedAndRecordsGraduationDeadline() {
         Program program = persistProgram("Tecnicatura Vencida");
         addSubject(program, persistSubject("Física"), 1);
-        Long planId = curriculumPlanRepository.findCurrentByProgramId(program.getId()).orElseThrow().getId();
+        Long planId = curriculumPlanRepository.findCurrentByProgramId(program.getId(), LocalDate.now(clock)).orElseThrow().getId();
 
         CurriculumPlanResponse expired = expireCurriculumPlanUseCase.expire(planId,
                 new ExpireCurriculumPlanRequest(LocalDate.of(2027, 12, 31), LocalDate.of(2030, 12, 31)));
 
         assertThat(expired.status()).isEqualTo(CurriculumPlanStatus.EXPIRED);
         assertThat(expired.graduationDeadline()).isEqualTo(LocalDate.of(2030, 12, 31));
-        assertThatThrownBy(() -> activateCurriculumPlanUseCase.activate(planId))
+        assertThatThrownBy(() -> activateCurriculumPlanUseCase.activate(planId, ActivateCurriculumPlanRequest.empty()))
                 .isInstanceOf(InvalidCurriculumPlanTransitionException.class);
     }
 
@@ -229,10 +234,113 @@ class CurriculumPlanVersioningIT extends AbstractIntegrationTest {
         Long previousId = entry.getPlan().getId();
         CurriculumPlanResponse draft = createCurriculumPlanUseCase.createDraftVersion(program.getId(), draftRequest(previousId));
 
-        activateCurriculumPlanUseCase.activate(draft.id());
+        activateCurriculumPlanUseCase.activate(draft.id(), ActivateCurriculumPlanRequest.empty());
         entityManager.flush();
 
         assertThat(curriculumPlanRepository.findActiveByProgramId(program.getId()).orElseThrow().getId()).isEqualTo(draft.id());
         assertThat(curriculumPlanFinder.allowsExistingStudentsToContinue(previousId)).isTrue();
+    }
+
+    private Program startedEarlier(Program program) {
+        entityManager.createQuery("select p from CurriculumPlan p where p.program.id = :id", CurriculumPlan.class)
+                .setParameter("id", program.getId()).getResultList()
+                .forEach(plan -> plan.setValidFrom(plan.getValidFrom().minusDays(60)));
+        return program;
+    }
+
+    private Long currentPlanIdOf(Program program) {
+        return curriculumPlanFinder.findCurrentPlanOfProgram(program.getId()).orElseThrow().id();
+    }
+
+    private Integer totalCreditsOf(Program program) {
+        entityManager.flush();
+        entityManager.clear();
+        return entityManager.find(Program.class, program.getId()).getTotalCreditsRequired();
+    }
+
+    private CurriculumPlanResponse activateVersionStartingOn(Program program, Long copyFromPlanId, LocalDate validFrom, int credits) {
+        CurriculumPlanResponse draft = createCurriculumPlanUseCase.createDraftVersion(program.getId(),
+                new CreateCurriculumPlanRequest("Plan " + credits, validFrom, null, null, null, copyFromPlanId));
+        updateCurriculumPlanUseCase.update(draft.id(), new UpdateCurriculumPlanRequest(null, null, null, null, credits, null));
+        activateCurriculumPlanUseCase.activate(draft.id(), ActivateCurriculumPlanRequest.empty());
+        entityManager.flush();
+        return draft;
+    }
+
+    @Test
+    void futurePlanIsNotTheCurrentPlanNorAdoptsTotalsUntilItsStartDate() {
+        Program program = persistProgram("Tecnicatura Plan Futuro");
+        ProgramSubject entry = addSubject(program, persistSubject("Patología"), 1);
+        startedEarlier(program);
+        Long previousId = entry.getPlan().getId();
+        LocalDate start = LocalDate.now(clock).plusDays(10);
+
+        CurriculumPlanResponse future = activateVersionStartingOn(program, previousId, start, 150);
+
+        assertThat(currentPlanIdOf(program)).isEqualTo(previousId);
+        assertThat(totalCreditsOf(program)).isEqualTo(100);
+        assertThat(programSubjectService.listByProgram(program.getId(), null)).extracting(ProgramSubject::getId)
+                .containsExactly(entry.getId());
+        adoptStartedCurriculumPlanTotalsJob.adoptTotalsOfStartedPlansOn(LocalDate.now(clock));
+        assertThat(totalCreditsOf(program)).isEqualTo(100);
+        assertThat(curriculumPlanFinder.allowsExistingStudentsToContinue(previousId)).isTrue();
+
+        MutableClock.INSTANCE.setDate(start);
+
+        assertThat(currentPlanIdOf(program)).isEqualTo(future.id());
+        assertThat(programSubjectService.listByProgram(program.getId(), null)).extracting(ProgramSubject::getId)
+                .doesNotContain(entry.getId());
+        adoptStartedCurriculumPlanTotalsJob.adoptTotalsOfStartedPlansOn(LocalDate.now(clock));
+        assertThat(totalCreditsOf(program)).isEqualTo(150);
+        assertThat(adoptStartedCurriculumPlanTotalsJob.adoptTotalsOfStartedPlansOn(LocalDate.now(clock))).isZero();
+        assertThat(curriculumPlanFinder.allowsExistingStudentsToContinue(previousId)).isTrue();
+        assertThat(curriculumPlanRepository.findById(previousId).orElseThrow().getStatus()).isEqualTo(CurriculumPlanStatus.EXPIRED);
+    }
+
+    @Test
+    void planActivatedWithStartDatePastAdoptsTotalsImmediately() {
+        Program program = persistProgram("Tecnicatura Plan Vigente");
+        Long previousId = addSubject(program, persistSubject("Genética"), 1).getPlan().getId();
+        startedEarlier(program);
+
+        CurriculumPlanResponse started = activateVersionStartingOn(program, previousId, LocalDate.now(clock), 160);
+
+        assertThat(currentPlanIdOf(program)).isEqualTo(started.id());
+        assertThat(totalCreditsOf(program)).isEqualTo(160);
+    }
+
+    @Test
+    void withTwoFutureVersionsEachOneBecomesCurrentOnItsOwnStartDate() {
+        Program program = persistProgram("Tecnicatura Dos Futuras");
+        Long firstId = addSubject(program, persistSubject("Virología"), 1).getPlan().getId();
+        startedEarlier(program);
+        LocalDate secondStart = LocalDate.now(clock).plusDays(10);
+        LocalDate thirdStart = LocalDate.now(clock).plusDays(20);
+        CurriculumPlanResponse second = activateVersionStartingOn(program, firstId, secondStart, 150);
+        CurriculumPlanResponse third = activateVersionStartingOn(program, second.id(), thirdStart, 170);
+
+        assertThat(currentPlanIdOf(program)).isEqualTo(firstId);
+        MutableClock.INSTANCE.setDate(secondStart);
+        assertThat(currentPlanIdOf(program)).isEqualTo(second.id());
+        adoptStartedCurriculumPlanTotalsJob.adoptTotalsOfStartedPlansOn(LocalDate.now(clock));
+        assertThat(totalCreditsOf(program)).isEqualTo(150);
+        MutableClock.INSTANCE.setDate(thirdStart);
+        assertThat(currentPlanIdOf(program)).isEqualTo(third.id());
+        adoptStartedCurriculumPlanTotalsJob.adoptTotalsOfStartedPlansOn(LocalDate.now(clock));
+        assertThat(totalCreditsOf(program)).isEqualTo(170);
+    }
+
+    @Test
+    void expiredPlanWithoutReplacementStaysCurrentAndKeepsItsTotals() {
+        Program program = persistProgram("Tecnicatura Sin Reemplazo");
+        Long planId = addSubject(program, persistSubject("Parasitología"), 1).getPlan().getId();
+        startedEarlier(program);
+        expireCurriculumPlanUseCase.expire(planId,
+                new ExpireCurriculumPlanRequest(LocalDate.now(clock).minusDays(1), LocalDate.now(clock).plusYears(2)));
+        entityManager.flush();
+
+        assertThat(currentPlanIdOf(program)).isEqualTo(planId);
+        adoptStartedCurriculumPlanTotalsJob.adoptTotalsOfStartedPlansOn(LocalDate.now(clock));
+        assertThat(totalCreditsOf(program)).isEqualTo(100);
     }
 }
