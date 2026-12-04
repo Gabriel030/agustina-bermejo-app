@@ -11,7 +11,7 @@ const MAX_FIELD_LENGTH = 50;
 function Totals({ sheet }) {
   const totals = approvalTotals(sheet);
   return (
-    <ul className="flex flex-col gap-1 text-sm text-ink">
+    <ul className="flex flex-col gap-1 text-size-14 text-ink">
       <li>
         <b>{totals.promote}</b> promocionan
       </li>

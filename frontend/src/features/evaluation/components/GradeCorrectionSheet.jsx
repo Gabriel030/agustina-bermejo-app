@@ -25,9 +25,9 @@ function ItemRow({ column, cell, highlighted, periodEnded, onHistory, onCorrect 
   return (
     <div className={cn('flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-border p-3', highlighted && 'bg-accent-soft')}>
       <div className="min-w-[96px] flex-1">
-        <b className="text-sm text-ink">{label}</b>
+        <b className="text-size-14 text-ink">{label}</b>
       </div>
-      <span className="min-w-10 text-right font-heading text-lg font-bold tabular-nums text-ink" aria-label={`Nota de ${label}: ${cell?.score == null ? 'sin nota' : formatScore(cell.score)}`}>
+      <span className="min-w-10 text-right font-heading text-size-17 font-bold tabular-nums text-ink" aria-label={`Nota de ${label}: ${cell?.score == null ? 'sin nota' : formatScore(cell.score)}`}>
         {cell?.score == null ? '—' : formatScore(cell.score)}
       </span>
       <StatusPill tone={status.tone}>{status.label}</StatusPill>

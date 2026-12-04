@@ -6,6 +6,7 @@ import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrig
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { EXPORT_SCOPES } from '@/features/attendance/lib/exportScopes';
 import { useAttendanceExport } from '@/features/attendance/hooks/useAttendanceExport';
+import { Notice } from '@/components/Notice';
 
 const FORMATS = [
   { value: 'pdf', label: 'PDF' },
@@ -77,11 +78,11 @@ export function ExportAttendanceDialog({ scope, type, sectionId, classDates, onC
         </div>
 
         {exportForm.errorMessage && (
-          <div role="alert" className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-card border border-danger bg-danger-bg px-4 py-3 text-size-13 font-semibold text-danger-ink">
+          <Notice tone="danger" role="alert" className="flex flex-wrap items-center gap-x-3 gap-y-2 font-semibold">
             <AlertTriangle className="size-4 shrink-0" aria-hidden="true" />
             <span className="min-w-0 flex-1 basis-40">{exportForm.errorMessage}</span>
             <Button type="button" variant="outline" className="min-h-11" onClick={exportForm.submit} disabled={pending}>Reintentar</Button>
-          </div>
+          </Notice>
         )}
 
         <DialogFooter>

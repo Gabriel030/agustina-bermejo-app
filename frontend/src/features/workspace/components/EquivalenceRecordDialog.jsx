@@ -26,6 +26,7 @@ import {
 } from '@/features/workspace/lib/equivalenceForm';
 import { useEquivalenceAccess, useRecordSubjectEquivalence, useStaffCurriculumProgress } from '@/features/enrollment';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
+import { Notice } from '@/components/Notice';
 
 const STEPS = [
   { key: 'changes', label: 'Cambios' },
@@ -189,9 +190,9 @@ export function EquivalenceRecordDialog({ request, studentId, programEnrollmentI
         {pending ? 'Guardando…' : ''}
       </span>
       {alertMessage && (
-        <div role="alert" className="rounded-xl bg-danger-bg px-3 py-2.5 text-size-13 font-semibold text-ink">
+        <Notice tone="danger" role="alert" className="font-semibold">
           {alertMessage}
-        </div>
+        </Notice>
       )}
       <RecordFooter
         step={step}
@@ -228,7 +229,7 @@ export function EquivalenceRecordDialog({ request, studentId, programEnrollmentI
         <Dialog open onOpenChange={(next) => !next && requestClose()}>
           <DialogContent {...contentProps} className="max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-xl">
             <div className="flex flex-col gap-1 pr-12">
-              <DialogTitle className="font-heading text-base font-medium">{title}</DialogTitle>
+              <DialogTitle className="font-heading text-size-16 font-medium">{title}</DialogTitle>
               <DialogDescription>{description}</DialogDescription>
             </div>
             <CloseButton disabled={pending} onClick={requestClose} />

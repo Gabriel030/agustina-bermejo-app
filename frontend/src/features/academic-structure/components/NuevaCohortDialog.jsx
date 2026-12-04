@@ -13,6 +13,7 @@ import { useTerminos } from '@/features/academic-structure/hooks/useTerminos';
 import { NativeSelect } from '@/components/ui/native-select';
 import { Input } from '@/components/ui/input';
 import { PreceptorMultiSelect } from '@/components/PreceptorMultiSelect';
+import { Notice } from '@/components/Notice';
 
 const INTAKE_LABELS = {
   FIRST: '1er semestre',
@@ -99,14 +100,14 @@ export function NuevaCohortDialog({ open, onClose, programId }) {
 
         <form onSubmit={handleSubmit} className="flex flex-col gap-3">
           {missingTemplates && (
-            <p className="rounded-xl bg-warning-bg px-3 py-2 text-size-13 text-ink">
+            <Notice tone="warning">
               Esta carrera todavía no tiene un año lectivo configurado, que define cuántas cuotas se facturan en el año.
               Dirección tiene que cargarla antes de abrir una cohorte.
-            </p>
+            </Notice>
           )}
 
           <div className="flex flex-col gap-1">
-            <label className="text-size-11 font-bold uppercase tracking-widest text-ink-faint">
+            <label className="text-size-12 font-bold uppercase tracking-widest text-ink-faint">
               Año lectivo
             </label>
             <NativeSelect
@@ -124,7 +125,7 @@ export function NuevaCohortDialog({ open, onClose, programId }) {
           </div>
 
           <div className="flex flex-col gap-1">
-            <label className="text-size-11 font-bold uppercase tracking-widest text-ink-faint">
+            <label className="text-size-12 font-bold uppercase tracking-widest text-ink-faint">
               Semestre de ingreso
             </label>
             <NativeSelect
@@ -143,7 +144,7 @@ export function NuevaCohortDialog({ open, onClose, programId }) {
 
           <div className="grid grid-cols-2 gap-3">
             <div className="flex flex-col gap-1">
-              <label className="text-size-11 font-bold uppercase tracking-widest text-ink-faint">
+              <label className="text-size-12 font-bold uppercase tracking-widest text-ink-faint">
                 Inicio admisión
               </label>
               <Input
@@ -154,7 +155,7 @@ export function NuevaCohortDialog({ open, onClose, programId }) {
               />
             </div>
             <div className="flex flex-col gap-1">
-              <label className="text-size-11 font-bold uppercase tracking-widest text-ink-faint">
+              <label className="text-size-12 font-bold uppercase tracking-widest text-ink-faint">
                 Fin admisión
               </label>
               <Input
@@ -167,7 +168,7 @@ export function NuevaCohortDialog({ open, onClose, programId }) {
           </div>
 
           <div className="flex flex-col gap-1">
-            <label className="text-size-11 font-bold uppercase tracking-widest text-ink-faint">
+            <label className="text-size-12 font-bold uppercase tracking-widest text-ink-faint">
               Inicio de cursada
             </label>
             <Input
@@ -194,7 +195,7 @@ export function NuevaCohortDialog({ open, onClose, programId }) {
           <div className="flex flex-col gap-1">
             <label
               htmlFor="cohort-entry-fee-discount"
-              className="text-size-11 font-bold uppercase tracking-widest text-ink-faint"
+              className="text-size-12 font-bold uppercase tracking-widest text-ink-faint"
             >
               Descuento de la matrícula de ingreso (%)
             </label>

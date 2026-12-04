@@ -5,7 +5,6 @@ import { describeError } from '@/api/describeError';
 import { describeMutationFailure } from '@/api/mutationErrorPolicy';
 import { ChangesTable } from '@/components/ChangesTable';
 import { EmptyState } from '@/components/EmptyState';
-import { Notice } from '@/components/Notice';
 import { Skeleton } from '@/components/Skeleton';
 import { Stepper } from '@/components/Stepper';
 import { Button } from '@/components/ui/button';
@@ -21,6 +20,7 @@ import { MAX_REASON_LENGTH, MIN_REASON_LENGTH, roleLabel } from '@/features/perm
 import { ASSIGNABLE_ROLES, ROLE_CHANGE_STEPS, TEACHING_KIND_LABELS, buildRoleChangeRows, staffFullName } from '@/features/permissions/lib/roleChange';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { cn } from '@/lib/utils';
+import { Notice } from '@/components/Notice';
 
 const ACTION_BUTTON = 'min-h-11 md:min-h-8';
 const REASON_ID = 'staff-role-change-reason';
@@ -145,9 +145,9 @@ function ConfirmStep({ person, toRole, grid, impactQuery, reason, onReasonChange
         )}
       </div>
       {serverError && (
-        <div role="alert" className="rounded-control bg-danger-bg px-3.5 py-3 text-size-13 text-danger-ink">
+        <Notice tone="danger" role="alert">
           {serverError}
-        </div>
+        </Notice>
       )}
     </div>
   );

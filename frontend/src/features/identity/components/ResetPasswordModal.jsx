@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { describeError } from '@/api/describeError';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Notice } from '@/components/Notice';
 
 export function ResetPasswordModal({ open, onClose, email, onConfirmar, isPending }) {
   const [enviado, setEnviado] = useState(false);
@@ -38,9 +39,9 @@ export function ResetPasswordModal({ open, onClose, email, onConfirmar, isPendin
         </DialogHeader>
 
         {errorMessage && (
-          <div role="alert" className="rounded-xl bg-danger-bg px-4 py-2 text-size-13 font-semibold text-danger">
+          <Notice tone="danger" role="alert" className="font-semibold">
             {errorMessage}
-          </div>
+          </Notice>
         )}
 
         {!enviado && (
