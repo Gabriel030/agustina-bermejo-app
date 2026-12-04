@@ -5,6 +5,7 @@ import { GlassCard } from '@/components/GlassCard';
 import { Skeleton } from '@/components/Skeleton';
 import { EmptyState } from '@/components/EmptyState';
 import { OfflineAwareButton } from '@/components/offline/OfflineAwareButton';
+import { Notice } from '@/components/Notice';
 import { useMateriasDelPlan } from '@/hooks/useMateriasDelPlan';
 import {
   useMisInscripciones,
@@ -129,7 +130,7 @@ export function InscripcionMaterias({ carreraId, onCerrar }) {
                 >
                   <div>
                     <div className="text-size-13-5 font-semibold text-ink">{fila.subjectName}</div>
-                    <div className="text-xs text-ink-faint">{fila.curricularYear ? `${fila.curricularYear}° año` : ''}</div>
+                    <div className="text-size-12 text-ink-faint">{fila.curricularYear ? `${fila.curricularYear}° año` : ''}</div>
                   </div>
                   <ChevronRight className="h-4 w-4 text-ink-faint" />
                 </Button>
@@ -145,9 +146,9 @@ export function InscripcionMaterias({ carreraId, onCerrar }) {
           <div className="flex items-center justify-between">
             <div>
               <div className="font-heading text-size-15 font-semibold text-ink">{materiaSeleccionada.subjectName}</div>
-              <div className="text-xs text-ink-faint">Elegí una comisión</div>
+              <div className="text-size-12 text-ink-faint">Elegí una comisión</div>
             </div>
-            <Button variant="link" size="inline" type="button" onClick={volverAMaterias} className="text-xs font-bold">
+            <Button variant="link" size="inline" type="button" onClick={volverAMaterias} className="text-size-12 font-bold">
               Cambiar materia
             </Button>
           </div>
@@ -183,10 +184,10 @@ export function InscripcionMaterias({ carreraId, onCerrar }) {
                   >
                     <div className="flex items-center justify-between">
                       <span className="text-size-13-5 font-semibold text-ink">{comision.name}</span>
-                      <span className="text-xs font-semibold text-ink-faint">{horario.label}</span>
+                      <span className="text-size-12 font-semibold text-ink-faint">{horario.label}</span>
                     </div>
                     {conflicto && (
-                      <div className="flex items-center gap-1.5 text-xs font-semibold text-danger">
+                      <div className="flex items-center gap-1.5 text-size-12 font-semibold text-danger">
                         <AlertTriangle className="h-3.5 w-3.5" />
                         Se pisa con {conflicto.subjectName} ({conflicto.sectionName}, {conflicto.label})
                       </div>
@@ -202,9 +203,9 @@ export function InscripcionMaterias({ carreraId, onCerrar }) {
           )}
 
           {inscribirme.isError && !matriculaRechazada && (
-            <div className="rounded-lg bg-danger-bg px-3 py-2 text-xs font-medium text-danger">
+            <Notice tone="danger" role="alert">
               No pudimos completar la inscripción. Probá de nuevo.
-            </div>
+            </Notice>
           )}
 
           <OfflineAwareButton variant="primary" disabled={!comisionSeleccionada || inscribirme.isPending} onClick={confirmar} className="self-start">

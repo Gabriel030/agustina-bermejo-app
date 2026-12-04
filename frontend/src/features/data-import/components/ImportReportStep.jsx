@@ -100,7 +100,7 @@ export function ImportReportStep({ batch }) {
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         {REPORT_STATUSES.map((status) => (
           <StatCard key={status} label={ROW_STATUS_LABELS[status]}>
-            <span className="font-heading text-3xl font-bold text-ink" data-testid={`report-${status}`}>
+            <span className="font-heading text-size-26 font-bold text-ink" data-testid={`report-${status}`}>
               {countOf(batch.counters, status).toLocaleString('es-AR')}
             </span>
           </StatCard>
@@ -119,7 +119,7 @@ export function ImportReportStep({ batch }) {
           {batch.counters.map((block) => (
             <li key={block.entityType} className="flex flex-wrap items-center justify-between gap-2 px-4 py-3">
               <span className="font-semibold text-ink">{blockLabel(block.entityType)}</span>
-              <span className="text-sm text-ink-soft tabular-nums">
+              <span className="text-size-14 text-ink-soft tabular-nums">
                 {(block.rowsByStatus.COMMITTED ?? 0).toLocaleString('es-AR')} importadas
                 {failed > 0 && ` · ${(block.rowsByStatus.FAILED ?? 0).toLocaleString('es-AR')} fallaron`}
               </span>
@@ -129,11 +129,11 @@ export function ImportReportStep({ batch }) {
       </GlassCard>
       {canRollback && (
         <GlassCard className="flex flex-col gap-2 p-4">
-          <h2 className="font-heading text-base font-semibold text-ink">Mientras no la cierres</h2>
-          <p className="text-sm text-ink-soft">
+          <h2 className="font-heading text-size-16 font-semibold text-ink">Mientras no la cierres</h2>
+          <p className="text-size-14 text-ink-soft">
             Podés deshacer lo que importó. Las carreras, materias, plan y correlativas se conservan. Si alguien ya trabajó sobre los datos importados, no se puede deshacer y te mostramos qué lo impide.
           </p>
-          <Link to={`/director/importacion-inicial/${batch.id}/deshacer`} className="w-fit text-sm font-semibold text-primary hover:underline">
+          <Link to={`/director/importacion-inicial/${batch.id}/deshacer`} className="w-fit text-size-14 font-semibold text-primary hover:underline">
             Deshacer esta importación…
           </Link>
         </GlassCard>
@@ -158,7 +158,7 @@ export function ImportReportStep({ batch }) {
         pending={seal.isPending}
         onConfirm={handleSeal}
       >
-        <ul className="list-disc space-y-1 pl-5 text-sm text-ink-soft">
+        <ul className="list-disc space-y-1 pl-5 text-size-14 text-ink-soft">
           <li>{countOf(batch.counters, 'COMMITTED').toLocaleString('es-AR')} registros importados.</li>
           <li>El reporte descargado queda como constancia.</li>
         </ul>

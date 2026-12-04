@@ -1,4 +1,5 @@
 import { StatusPill } from '@/components/StatusPill';
+import { Notice } from '@/components/Notice';
 import { RejectionReasonNotice } from '@/features/academic-structure/components/RejectionReasonNotice';
 import { buildScheduleRows, formatRequestedDate } from '@/features/academic-structure/lib/sectionScheduleRequest';
 
@@ -8,7 +9,7 @@ export function SectionPendingScheduleNotice({ section }) {
   if (pending) {
     const rows = buildScheduleRows(section.slots ?? [], pending.slots);
     return (
-      <div className="mt-3 flex flex-col gap-2 rounded-2xl bg-warning-bg px-4 py-3">
+      <Notice tone="warning" className="mt-3 flex flex-col gap-2 px-4 py-3">
         <div className="flex flex-wrap items-center gap-2">
           <StatusPill tone="warning">Cambio de horario pendiente de aprobación</StatusPill>
           <span className="text-size-12 text-ink-soft">
@@ -30,7 +31,7 @@ export function SectionPendingScheduleNotice({ section }) {
         <p className="text-size-12 text-ink-faint">
           Mientras tanto sigue vigente el horario actual. Solo puede haber un pedido abierto por comisión.
         </p>
-      </div>
+      </Notice>
     );
   }
 

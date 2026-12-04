@@ -179,9 +179,9 @@ export function PanelAgregarMateria({ open, onClose, programId, planId = null, d
                   type="button"
                   variant="ghost"
                   onClick={() => setSelectedSubjectId(s.id)}
-                  className="h-auto min-h-11 flex-col items-stretch justify-start gap-0.5 rounded-xl border-0 px-3 py-2 text-left font-normal whitespace-normal hover:bg-neutral-bg/60 dark:hover:bg-neutral-bg/60 active:not-aria-[haspopup]:translate-y-0 md:min-h-0"
+                  className="h-auto min-h-11 flex-col items-stretch justify-start gap-0.5 rounded-xl border-0 px-3 py-2 text-left font-normal whitespace-normal hover:bg-muted/60 dark:hover:bg-muted/60 active:not-aria-[haspopup]:translate-y-0 md:min-h-0"
                 >
-                  <span className="text-size-11 font-bold uppercase tracking-widest text-ink-faint">{s.code}</span>
+                  <span className="text-size-12 font-bold uppercase tracking-widest text-ink-faint">{s.code}</span>
                   <span className="text-size-13-5 font-medium text-ink">{s.name}</span>
                 </Button>
               ))}
@@ -192,9 +192,9 @@ export function PanelAgregarMateria({ open, onClose, programId, planId = null, d
           </div>
         ) : (
           <div className="flex flex-col gap-4">
-            <div className="flex items-start justify-between rounded-xl bg-neutral-bg/60 px-3 py-2">
+            <div className="flex items-start justify-between rounded-xl bg-muted/60 px-3 py-2">
               <div>
-                <span className="text-size-11 font-bold uppercase tracking-widest text-ink-faint">
+                <span className="text-size-12 font-bold uppercase tracking-widest text-ink-faint">
                   {selectedSubject.code}
                 </span>
                 <p className="text-size-13-5 font-medium text-ink">{selectedSubject.name}</p>
