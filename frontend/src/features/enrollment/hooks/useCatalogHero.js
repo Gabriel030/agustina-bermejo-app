@@ -14,5 +14,5 @@ export function useCatalogHero(items) {
   const slides = isLoading
     ? []
     : buildHeroSlides({ programs, cohortsByProgram, session, now, todayIso: todayIsoDate(now) });
-  return { slides, isLoading, hasSession: !sessionLoading && Boolean(session) };
+  return { slides, isLoading, hasSession: sessionLoading || Boolean(session) };
 }

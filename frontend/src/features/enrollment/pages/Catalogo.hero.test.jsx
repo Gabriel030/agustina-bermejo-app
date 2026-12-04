@@ -236,6 +236,7 @@ describe('Catalogo hero', () => {
   });
 
   it('reserves no height while loading when no slide is guaranteed', async () => {
+    authState.roles = ['VISITANTE'];
     serve({ programs: [closingProgram] });
     server.use(http.get(`${API}/programs/:id/cohorts`, () => new Promise(() => {})));
     renderCatalogo();
@@ -258,6 +259,29 @@ describe('Catalogo hero', () => {
     const hero = await screen.findByRole('region', HERO_NAME);
     expect(within(hero).getByText('Diseño: salida laboral')).toBeInTheDocument();
     expect(served.cohortCalls).toBe(1);
+  });
+
+  it('shows a loading placeholder while the session loads and retires it when nothing is left to show', async () => {
+    let releaseSessions;
+    serve({ programs: [closingProgram], cohorts: { 1: [] } });
+    server.use(
+      http.get(
+        `${API}/informative-sessions`,
+        () =>
+          new Promise((resolve) => {
+            releaseSessions = () => resolve(HttpResponse.json([]));
+          }),
+      ),
+    );
+    renderCatalogo();
+
+    await screen.findByText('Licenciatura en Administración');
+    expect(await screen.findByRole('status', { name: 'Cargando novedades' })).toBeInTheDocument();
+    expect(screen.queryByRole('region', HERO_NAME)).not.toBeInTheDocument();
+
+    releaseSessions();
+    await waitFor(() => expect(screen.queryByRole('status', { name: 'Cargando novedades' })).not.toBeInTheDocument());
+    expect(screen.queryByRole('region', HERO_NAME)).not.toBeInTheDocument();
   });
 
   it('shows a loading placeholder while the sources load when the session is guaranteed', async () => {

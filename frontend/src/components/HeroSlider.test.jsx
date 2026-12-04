@@ -266,6 +266,18 @@ describe('HeroSlider', () => {
     expect(next).toHaveFocus();
   });
 
+  it('follows the link of a call to action activated by keyboard after a swipe', () => {
+    renderSlider(3);
+    const swiped = screen.getByRole('link', { name: 'Acción 1' });
+
+    fireEvent.pointerDown(swiped, { pointerType: 'touch', clientX: 200 });
+    fireEvent.pointerUp(swiped, { pointerType: 'touch', clientX: 100 });
+    const link = screen.getByRole('link', { name: 'Acción 2' });
+    fireEvent.keyDown(link, { key: 'Enter' });
+
+    expect(fireEvent.click(link)).toBe(true);
+  });
+
   it('forgets a swipe that the browser cancels', () => {
     renderSlider(3);
     const track = screen.getAllByRole('group', { hidden: true })[0].parentElement;

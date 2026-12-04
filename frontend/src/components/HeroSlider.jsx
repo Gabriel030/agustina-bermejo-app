@@ -174,6 +174,7 @@ export function HeroSlider({ label, slides }) {
   if (count === 0) return null;
 
   const onKeyDown = (event) => {
+    swipeHappened.current = false;
     if (!carousel) return;
     if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
     focusSlideOnChange.current = slideRefs.current.some((slide) => slide?.contains(event.target));
