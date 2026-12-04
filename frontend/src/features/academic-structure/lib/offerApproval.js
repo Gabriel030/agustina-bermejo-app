@@ -66,3 +66,10 @@ export function conflictedSectionIds(conflicts) {
 export function approvalSummary(count) {
   return count === 1 ? 'Se activa 1 comisión' : `Se activan ${count} comisiones`;
 }
+
+export function courseSectionsWithoutPreceptor(failure) {
+  if (failure?.code !== 'COURSE_CYCLE_NOT_READY' || !Array.isArray(failure.details?.sections)) {
+    return [];
+  }
+  return failure.details.sections.filter((section) => section?.id != null);
+}

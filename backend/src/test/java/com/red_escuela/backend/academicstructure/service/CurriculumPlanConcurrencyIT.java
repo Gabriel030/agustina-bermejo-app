@@ -4,6 +4,7 @@ import com.red_escuela.backend.academicstructure.domain.CurricularTerm;
 import com.red_escuela.backend.academicstructure.domain.InvalidCurriculumPlanTransitionException;
 import com.red_escuela.backend.academicstructure.dto.CreateCurriculumPlanRequest;
 import com.red_escuela.backend.academicstructure.dto.CreateProgramSubjectRequest;
+import com.red_escuela.backend.academicstructure.dto.ActivateCurriculumPlanRequest;
 import com.red_escuela.backend.academicstructure.dto.CurriculumPlanResponse;
 import com.red_escuela.backend.academicstructure.dto.ExpireCurriculumPlanRequest;
 import com.red_escuela.backend.academicstructure.entity.CurriculumPlan;
@@ -91,7 +92,7 @@ class CurriculumPlanConcurrencyIT extends AbstractIntegrationTest {
     @RepeatedTest(3)
     void concurrentDoubleActivationOfTheSameDraftActivatesItOnceAndRejectsTheOther() throws Exception {
         givenProgramWithCurrentPlanAndDraftCopy();
-        Callable<Object> activate = () -> activateCurriculumPlanUseCase.activate(draftPlanId);
+        Callable<Object> activate = () -> activateCurriculumPlanUseCase.activate(draftPlanId, ActivateCurriculumPlanRequest.empty());
 
         List<Outcome<Object>> outcomes = ConcurrentRace.run(List.of(activate, activate));
 
@@ -106,7 +107,7 @@ class CurriculumPlanConcurrencyIT extends AbstractIntegrationTest {
     @RepeatedTest(3)
     void activatingTheDraftWhileExpiringTheCurrentPlanLeavesASingleActivePlan() throws Exception {
         givenProgramWithCurrentPlanAndDraftCopy();
-        Callable<Object> activateDraft = () -> activateCurriculumPlanUseCase.activate(draftPlanId);
+        Callable<Object> activateDraft = () -> activateCurriculumPlanUseCase.activate(draftPlanId, ActivateCurriculumPlanRequest.empty());
         Callable<Object> expireCurrent = () -> expireCurriculumPlanUseCase.expire(currentPlanId,
                 new ExpireCurriculumPlanRequest(LocalDate.now(), null));
 

@@ -6,7 +6,7 @@ export function Stagger({ children, as: Component = 'div', className, delayStep 
       {Children.map(children, (child, index) => (
         <Component
           key={child?.key ?? index}
-          className={className}
+          className={typeof className === 'function' ? className(child, index) : className}
           style={{
             animation: 'stagger-in var(--dur-base) var(--ease-out) both',
             animationDelay: `${Math.min(index, maxItems - 1) * delayStep}ms`,

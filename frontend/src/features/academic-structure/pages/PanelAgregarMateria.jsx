@@ -1,15 +1,19 @@
 import { useState } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { LoadErrorState } from '@/components/LoadErrorState';
+import { PlanFailureNotice } from '@/features/academic-structure/components/plan-versions/PlanFailureNotice';
+import { DOMAIN_ERROR_MESSAGES } from '@/api/domainErrorMessages';
 import { useSubjects } from '@/features/academic-structure/hooks/useSubjects';
 import {
   useAddProgramSubject,
   useElectiveGroups,
   useProgramElectiveGroups,
 } from '@/features/academic-structure/hooks/usePrograms';
+import { useAddCurriculumPlanSubject } from '@/features/academic-structure/hooks/useCurriculumPlans';
 import { NativeSelect } from '@/components/ui/native-select';
 
 const CATEGORY_OPTIONS = [
@@ -31,6 +35,11 @@ const ADD_ERROR_MESSAGES = {
   ELECTIVE_GROUP_NOT_ASSIGNED: 'El grupo electivo no está asignado a esta carrera.',
   PROGRAM_SUBJECT_ALREADY_EXISTS: 'Esa materia ya forma parte del plan de esta carrera.',
   SUBJECT_NOT_ASSIGNABLE_TO_PLAN: 'La materia todavía no está aprobada y no se puede agregar al plan.',
+};
+
+const PLAN_LOCKED_FAILURE = {
+  kind: 'stale',
+  message: `${DOMAIN_ERROR_MESSAGES.CURRICULUM_PLAN_LOCKED} Podés hacerlo desde la pestaña Versiones.`,
 };
 
 function CampoSelect({ id, label, value, onChange, options, required }) {
@@ -77,7 +86,7 @@ function buildBody({ selectedSubjectId, category, curricularYear, curricularTerm
   return body;
 }
 
-export function PanelAgregarMateria({ open, onClose, programId, defaultYear, totalYears }) {
+export function PanelAgregarMateria({ open, onClose, programId, planId = null, defaultYear, totalYears }) {
   const { data: subjects, isError: subjectsFailed, error: subjectsError, refetch: refetchSubjects } = useSubjects('ACTIVE');
   const { data: electiveGroups, isError: groupsFailed, refetch: refetchGroups } = useElectiveGroups();
   const {
@@ -87,6 +96,8 @@ export function PanelAgregarMateria({ open, onClose, programId, defaultYear, tot
   } = useProgramElectiveGroups(programId);
   const electiveGroupsFailed = groupsFailed || programGroupsFailed;
   const addProgramSubject = useAddProgramSubject(programId);
+  const addPlanSubject = useAddCurriculumPlanSubject(planId);
+  const addSubject = planId ? addPlanSubject : addProgramSubject;
 
   const [search, setSearch] = useState('');
   const [selectedSubjectId, setSelectedSubjectId] = useState(null);
@@ -96,6 +107,8 @@ export function PanelAgregarMateria({ open, onClose, programId, defaultYear, tot
   const [credits, setCredits] = useState('');
   const [electiveGroupId, setElectiveGroupId] = useState('');
   const [error, setError] = useState(null);
+  const [planLocked, setPlanLocked] = useState(false);
+  const queryClient = useQueryClient();
 
   const filtered = (subjects ?? []).filter((s) => {
     if (!search) return true;
@@ -116,6 +129,11 @@ export function PanelAgregarMateria({ open, onClose, programId, defaultYear, tot
     onClose();
   }
 
+  function refreshPlan() {
+    queryClient.invalidateQueries({ queryKey: ['curriculum-plans'] });
+    handleClose();
+  }
+
   async function handleAgregar() {
     const form = { selectedSubjectId, category, curricularYear, curricularTerm, credits, electiveGroupId, totalYears };
     const invalid = validationError(form);
@@ -124,11 +142,16 @@ export function PanelAgregarMateria({ open, onClose, programId, defaultYear, tot
       return;
     }
     setError(null);
+    setPlanLocked(false);
     try {
-      await addProgramSubject.mutateAsync(buildBody(form));
+      await addSubject.mutateAsync(buildBody(form));
       toast.success('Materia agregada al plan');
       handleClose();
     } catch (err) {
+      if (err?.code === 'CURRICULUM_PLAN_LOCKED') {
+        setPlanLocked(true);
+        return;
+      }
       setError(ADD_ERROR_MESSAGES[err?.code] ?? 'No se pudo agregar la materia. Revisá los datos e intentá de nuevo.');
     }
   }
@@ -270,6 +293,7 @@ export function PanelAgregarMateria({ open, onClose, programId, defaultYear, tot
               ))}
 
             {error && <p className="text-size-13 text-danger">{error}</p>}
+            {planLocked && <PlanFailureNotice failure={PLAN_LOCKED_FAILURE} onRefresh={refreshPlan} />}
 
             <div className="flex justify-end gap-2">
               <Button variant="outline" onClick={handleClose}>
@@ -277,8 +301,8 @@ export function PanelAgregarMateria({ open, onClose, programId, defaultYear, tot
               </Button>
               <Button
                 variant="primary"
-                loading={addProgramSubject.isPending}
-                disabled={electiveWithoutGroups || (category === 'ELECTIVE' && electiveGroupsFailed)}
+                loading={addSubject.isPending}
+                disabled={planLocked || electiveWithoutGroups || (category === 'ELECTIVE' && electiveGroupsFailed)}
                 onClick={handleAgregar}
               >
                 Agregar

@@ -1,0 +1,44 @@
+---
+title: Encender o apagar WhatsApp
+section: institution
+roles: [director]
+status: borrador
+screens: ["whatsapp"]
+last_review: 2026-12-04
+---
+
+## Para qué sirve
+
+Para decidir si los avisos masivos también salen por WhatsApp, además del correo. Desde la misma pantalla ves el tope diario, las plantillas y el historial de cambios.
+
+## Quién puede
+
+Solo el Director. Se entra desde el menú Institución, en «WhatsApp».
+
+## Pasos
+
+1. Entrá a «WhatsApp». Arriba ves si el envío está «Encendido» o «Apagado».
+2. Tocá el interruptor «Envío por WhatsApp».
+3. En el paso de confirmación mirá la tabla «Hoy / Nuevo / Diferencia» y lo que implica el cambio.
+4. Escribí el motivo, de 5 a 500 caracteres. Queda en el historial con tu nombre.
+5. Tocá «Encender» o «Apagar».
+6. Revisá la solapa «Historial» para ver quién lo cambió y por qué.
+
+## Reglas
+
+- El interruptor está bloqueado mientras falte el proveedor de WhatsApp, el número verificado con Meta o las plantillas aprobadas. La pantalla lista lo que falta.
+- Los mensajes salen solo a quienes aceptaron recibir WhatsApp y con una plantilla aprobada. El correo no cambia.
+- Cada mensaje enviado tiene costo con el proveedor. El tope diario limita cuántos salen por día.
+- Si encendés sin ninguna plantilla aprobada, la app te avisa que cuesta y no sale ningún mensaje, y te pide el motivo igual.
+- Las plantillas se ven en solo lectura: las vincula soporte.
+
+## Qué pasa después
+
+- Encendido: los avisos masivos salen también por WhatsApp.
+- Apagado: los envíos por WhatsApp se detienen. Los mensajes que ya estaban en cola quedan retenidos y salen si lo volvés a encender. No hay reenvío automático por correo y los avisos masivos nuevos por WhatsApp se rechazan mientras esté apagado.
+
+## Errores comunes
+
+- «Ya estaba en ese estado»: otra persona lo cambió antes. Tocá «Recargar y reintentar»; el motivo se conserva.
+- «El proveedor de WhatsApp todavía no está configurado»: hay que configurarlo en el servidor antes de encenderlo.
+- «No tenés permiso»: pedile acceso al director.

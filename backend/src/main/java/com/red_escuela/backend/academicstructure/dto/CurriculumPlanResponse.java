@@ -17,12 +17,17 @@ public record CurriculumPlanResponse(
         @Schema(nullable = true) LocalDate graduationDeadline,
         @Schema(nullable = true) Integer totalYears,
         Integer totalCreditsRequired,
-        @Schema(nullable = true) Integer totalHoursRequired) {
+        @Schema(nullable = true) Integer totalHoursRequired,
+        boolean locked,
+        int enrolledStudentCount,
+        int subjectCount) {
 
-    public static CurriculumPlanResponse from(CurriculumPlan plan) {
+    public static CurriculumPlanResponse from(CurriculumPlan plan, int enrolledStudentCount,
+        int subjectCount) {
         return new CurriculumPlanResponse(plan.getId(), plan.getProgram().getId(), plan.getVersionNumber(),
                 plan.getName(), plan.getStatus(), plan.getValidFrom(), plan.getValidUntil(),
                 plan.getGraduationDeadline(), plan.getTotalYears(), plan.getTotalCreditsRequired(),
-                plan.getTotalHoursRequired());
+                plan.getTotalHoursRequired(), !plan.isDraft() && enrolledStudentCount > 0, enrolledStudentCount,
+                subjectCount);
     }
 }
