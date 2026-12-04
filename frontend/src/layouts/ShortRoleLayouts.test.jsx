@@ -39,12 +39,12 @@ describe('short role layouts', () => {
     expect(barLinks()).toEqual(['Mis comisiones', 'Tomar asistencia', 'Mesas de examen']);
   });
 
-  it('shows the preceptor entries as plain links in the top bar', () => {
+  it('shows the preceptor enrollment entries under one Inscripciones group in the top bar', () => {
     renderLayout(PreceptorLayout, 'PRECEPTOR', '/preceptor/inicio');
 
-    const labels = barLinks();
-    expect(labels).toEqual(expect.arrayContaining(['Alumnos', 'Mesas de examen']));
-    expect(new Set(labels).size).toBe(labels.length);
+    const bar = screen.getByRole('navigation', { name: 'Principal' });
+    const labels = [...bar.children].map((node) => (node.matches('a') ? node : node.querySelector('button')).textContent);
+    expect(labels).toEqual(['Alumnos', 'Inscripciones', 'Oferta académica', 'Mesas de examen', 'Solicitudes de asistencia', 'Períodos']);
   });
 
   it('shows the platform admin entries as plain links in the top bar without home', () => {

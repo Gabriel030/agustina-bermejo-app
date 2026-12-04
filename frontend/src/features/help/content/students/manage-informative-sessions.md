@@ -18,7 +18,7 @@ Programar las reuniones informativas que el alumnado ve en **Reuniones informati
 
 ## Pasos
 
-1. Entrá a **Reuniones informativas** y tocá **Nueva reunión**.
+1. Entrá a **Inscripciones › Reuniones informativas** y tocá **Nueva reunión**.
 2. Completá título, fecha, hora (formato 24 h, por ejemplo 18:30) y modalidad. Online pide el enlace y Presencial el lugar.
 3. Si querés, elegí una carrera y un tope de lugares. Vacío significa sin tope.
 4. Tocá **Crear reunión**. Para cambiar una reunión próxima, tocá su fila, editá y **Guardar cambios**.

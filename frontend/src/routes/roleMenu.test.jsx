@@ -116,7 +116,7 @@ describe('role menu manifest', () => {
 
   it('orders the director groups as defined with the approvals entry after the institution group', () => {
     const groups = groupMenuItems('director', menuItemsFor('director'));
-    expect(groups.map((group) => group.id)).toEqual(['main', 'people', 'waitlists', 'informative-sessions', 'academic', 'billing', 'institution', 'approvals']);
+    expect(groups.map((group) => group.id)).toEqual(['main', 'people', 'enrollment', 'academic', 'billing', 'institution', 'approvals']);
     expect(groups.find((group) => group.id === 'people').items.map((item) => item.label)).toEqual(['Alumnos', 'Personal', 'Comunicaciones', 'Invitaciones']);
   });
 
@@ -185,10 +185,10 @@ describe('role menu manifest', () => {
     expect(academic.items.map((item) => item.to)).toContain('/director/solicitudes-de-asistencia');
   });
 
-  it('menu entry is a standalone link for the director', () => {
-    const enrollment = groupMenuItems('director', menuItemsFor('director')).find((group) => group.id === 'waitlists');
-    expect(enrollment.label).toBeNull();
-    expect(enrollment.items.map((item) => item.to)).toEqual(['/director/inscripciones/listas-de-espera']);
+  it('groups the waitlists and the informative sessions under Inscripciones for the director', () => {
+    const enrollment = groupMenuItems('director', menuItemsFor('director')).find((group) => group.id === 'enrollment');
+    expect(enrollment.label).toBe('Inscripciones');
+    expect(enrollment.items.map((item) => item.to)).toEqual(['/director/inscripciones/listas-de-espera', '/director/reuniones-informativas']);
     expect(roleRoutesFor('director').map((route) => route.path)).toContain('inscripciones/listas-de-espera');
     expect(pagesFor('director')).not.toContain('listas-de-espera');
   });
@@ -238,7 +238,7 @@ describe('role menu manifest', () => {
     expect(noAcademic.map((group) => group.id)).toEqual(['main', 'approvals']);
   });
 
-  it.each(['docente', 'preceptor', 'platform_admin'])('keeps %s as a flat list without groups and with unique entries', (role) => {
+  it.each(['docente', 'platform_admin'])('keeps %s as a flat list without groups and with unique entries', (role) => {
     const items = menuItemsFor(role);
 
     expect(groupMenuItems(role, items)).toBeNull();

@@ -186,7 +186,18 @@ const subdirectorGroups = [
   { id: 'permissions', label: null, slugs: ['permisos'] },
 ];
 
+const preceptorGroups = [
+  { id: 'main', label: null, slugs: ['inicio', 'alumnos'] },
+  {
+    id: 'enrollment',
+    label: 'Inscripciones',
+    slugs: ['solicitudes-de-ingreso', 'inscripciones/listas-de-espera', 'reuniones-informativas'],
+  },
+  { id: 'offering', label: null, slugs: ['oferta-academica', 'mesas-de-examen', 'solicitudes-de-asistencia', 'periodos'] },
+];
+
 const MENU_GROUPS = {
+  preceptor: preceptorGroups,
   administrativo: administrativeGroups,
   subdirector: subdirectorGroups,
   alumno: [
@@ -199,8 +210,7 @@ const MENU_GROUPS = {
   director: [
     { id: 'main', label: null, slugs: ['inicio'] },
     { id: 'people', label: 'Personas', slugs: ['alumnos', 'personal', 'comunicaciones', 'invitaciones'] },
-    { id: 'waitlists', label: null, slugs: ['inscripciones/listas-de-espera'] },
-    { id: 'informative-sessions', label: null, slugs: ['reuniones-informativas'] },
+    { id: 'enrollment', label: 'Inscripciones', slugs: ['inscripciones/listas-de-espera', 'reuniones-informativas'] },
     {
       id: 'academic',
       label: 'Académico',
