@@ -8,7 +8,7 @@ export const APPLICATION_STATUS = {
 };
 
 export const HISTORY_STATUS_OPTIONS = [
-  { value: 'ALL', label: 'Todos los estados' },
+  { value: 'ALL', label: 'Todas' },
   { value: 'APPROVED', label: 'Aprobadas' },
   { value: 'REJECTED', label: 'Rechazadas' },
   { value: 'EXPIRED', label: 'Vencidas' },

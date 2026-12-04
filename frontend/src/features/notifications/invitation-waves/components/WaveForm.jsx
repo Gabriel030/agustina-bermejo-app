@@ -179,10 +179,10 @@ export function WaveForm({ settings, batches, pending, onSubmit, onCancel }) {
             </Field>
           </div>
 
-          <p className="rounded-xl bg-neutral-bg px-3 py-2.5 text-size-13 text-ink" aria-live="polite">
+          <Notice role="status" aria-live="polite" className="text-size-13">
             Se enviarán hasta {Number(values.batchSize) || 0} mails cada {Number(values.intervalMinutes) || 0} minutos, con un máximo de {Number(values.dailyCap) || 0} por día.
             {open && ` Los mails salen entre las ${open.replace(' a ', ' y las ')}.`}
-          </p>
+          </Notice>
 
           <div className="hidden justify-end gap-2 md:flex">
             <Button type="button" variant="outline" className="md:min-h-8" disabled={pending} onClick={onCancel}>
