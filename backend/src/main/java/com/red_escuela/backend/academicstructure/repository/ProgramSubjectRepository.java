@@ -8,6 +8,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 
@@ -25,6 +26,21 @@ public interface ProgramSubjectRepository extends JpaRepository<ProgramSubject, 
 
     @EntityGraph(attributePaths = "subject")
     List<ProgramSubject> findByPlanIdOrderById(Long planId);
+
+    int countByPlanId(Long planId);
+
+    @Query("""
+            select ps.plan.id as planId, count(ps) as subjectCount from ProgramSubject ps
+            where ps.plan.id in :planIds
+            group by ps.plan.id
+            """)
+    List<PlanSubjectCount> countByPlanIds(@Param("planIds") Collection<Long> planIds);
+
+    interface PlanSubjectCount {
+        Long getPlanId();
+
+        long getSubjectCount();
+    }
 
     List<ProgramSubject> findByPlanIdAndStatusOrderById(Long planId, StatusType status);
 

@@ -19,12 +19,15 @@ public record CurriculumPlanResponse(
         Integer totalCreditsRequired,
         @Schema(nullable = true) Integer totalHoursRequired,
         boolean locked,
-        int enrolledStudentCount) {
+        int enrolledStudentCount,
+        int subjectCount) {
 
-    public static CurriculumPlanResponse from(CurriculumPlan plan, int enrolledStudentCount) {
+    public static CurriculumPlanResponse from(CurriculumPlan plan, int enrolledStudentCount,
+        int subjectCount) {
         return new CurriculumPlanResponse(plan.getId(), plan.getProgram().getId(), plan.getVersionNumber(),
                 plan.getName(), plan.getStatus(), plan.getValidFrom(), plan.getValidUntil(),
                 plan.getGraduationDeadline(), plan.getTotalYears(), plan.getTotalCreditsRequired(),
-                plan.getTotalHoursRequired(), !plan.isDraft() && enrolledStudentCount > 0, enrolledStudentCount);
+                plan.getTotalHoursRequired(), !plan.isDraft() && enrolledStudentCount > 0, enrolledStudentCount,
+                subjectCount);
     }
 }
