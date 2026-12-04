@@ -10,10 +10,10 @@ export function InscripcionCurso() {
   const { data: pricing } = useCursoPricing(id, { enabled: billingEnabled });
 
   if (isError) {
-    return <div className="p-6 text-sm text-danger">No pudimos cargar el curso. Probá recargar la página.</div>;
+    return <div className="p-6 text-size-14 text-danger">No pudimos cargar el curso. Probá recargar la página.</div>;
   }
   if (isLoading || !curso) {
-    return <div className="p-6 text-sm text-ink-faint">Cargando…</div>;
+    return <div className="p-6 text-size-14 text-ink-faint">Cargando…</div>;
   }
 
   return (

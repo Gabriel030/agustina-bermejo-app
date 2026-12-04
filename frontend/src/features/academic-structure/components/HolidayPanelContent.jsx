@@ -12,7 +12,7 @@ import { HOLIDAY_ALREADY_EXISTS, HOLIDAY_TYPES, formatLongDate } from '@/feature
 
 function FieldLabel({ htmlFor, children }) {
   return (
-    <Label htmlFor={htmlFor} className="text-size-11 font-bold uppercase tracking-widest text-ink-faint">
+    <Label htmlFor={htmlFor} className="text-size-12 font-bold uppercase tracking-widest text-ink-faint">
       {children}
     </Label>
   );
@@ -118,7 +118,7 @@ export function HolidayPanelContent({ holiday, initialDate, findByDate, titleId,
           {errors.name && <FieldError id="holiday-name-error">{errors.name}</FieldError>}
         </div>
         <fieldset>
-          <legend className="text-size-11 font-bold uppercase tracking-widest text-ink-faint">Tipo</legend>
+          <legend className="text-size-12 font-bold uppercase tracking-widest text-ink-faint">Tipo</legend>
           <RadioGroup value={type} onValueChange={setType} className="mt-1.5 grid grid-cols-2 gap-2">
             {HOLIDAY_TYPES.map((option) => (
               <Label

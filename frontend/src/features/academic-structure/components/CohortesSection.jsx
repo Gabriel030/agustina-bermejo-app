@@ -35,7 +35,7 @@ function ReadinessChecklist({ items, canManage, onCompleteResponsible }) {
   const fulfilledCount = items.filter((item) => item.fulfilled).length;
 
   return (
-    <section aria-label="Para abrir la cohorte" className="mt-3 rounded-xl bg-warning-bg px-4 py-3">
+    <Notice tone="warning" role="region" aria-label="Para abrir la cohorte" className="mt-3 px-4 py-3 text-size-13">
       <div className="flex flex-wrap items-center gap-3 text-size-13 text-ink">
         <span className="font-bold">Para abrir</span>
         <span className="tabular-nums">
@@ -69,7 +69,7 @@ function ReadinessChecklist({ items, canManage, onCompleteResponsible }) {
         ))}
       </ul>
       <p className="mt-2 text-size-12 text-ink-soft">«Abrir» se habilita sola al completar todo.</p>
-    </section>
+    </Notice>
   );
 }
 
@@ -173,7 +173,7 @@ export function CohortesSection({ programId, canManage = true }) {
   return (
     <div className="flex flex-col gap-4">
       <div className="flex items-center justify-between">
-        <h2 className="text-size-11 font-bold uppercase tracking-widest text-ink-faint">Cohortes de ingreso</h2>
+        <h2 className="text-size-12 font-bold uppercase tracking-widest text-ink-faint">Cohortes de ingreso</h2>
         {canManage && (
           <Button variant="primary" size="sm" disabled={isError} onClick={() => setDialogOpen(true)}>
             <Plus className="mr-1.5 h-3.5 w-3.5" />

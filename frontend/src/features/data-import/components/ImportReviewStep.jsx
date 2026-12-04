@@ -62,7 +62,7 @@ function ReviewSummary({ counters }) {
     <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
       {cards.map(({ status, tone }) => (
         <StatCard key={status} label={ROW_STATUS_LABELS[status]}>
-          <span className={`font-heading text-3xl font-bold ${tone}`} data-testid={`count-${status}`}>
+          <span className={`font-heading text-size-26 font-bold ${tone}`} data-testid={`count-${status}`}>
             {countOf(counters, status).toLocaleString('es-AR')}
           </span>
         </StatCard>
@@ -79,7 +79,7 @@ function BlockResults({ counters }) {
         {counters.map((block) => (
           <li key={block.entityType} className="flex flex-wrap items-center justify-between gap-2 px-4 py-3">
             <span className="font-semibold text-ink">{blockLabel(block.entityType)}</span>
-            <span className="text-sm text-ink-soft tabular-nums">
+            <span className="text-size-14 text-ink-soft tabular-nums">
               {totalRows(block).toLocaleString('es-AR')} filas · {(block.rowsByStatus.VALID ?? 0).toLocaleString('es-AR')} correctas ·{' '}
               {(block.rowsByStatus.ERROR ?? 0).toLocaleString('es-AR')} con error
             </span>
@@ -131,7 +131,7 @@ export function ImportReviewStep({ batch, onBackToFiles, onCommitting }) {
       {errorCount > 0 && (
         <GlassCard className="flex flex-col gap-3 p-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="font-heading text-base font-semibold text-ink">Qué corregir</h2>
+            <h2 className="font-heading text-size-16 font-semibold text-ink">Qué corregir</h2>
             <Button className="min-h-11 md:min-h-8" type="button" variant="outline" size="sm" onClick={handleDownloadErrors} disabled={items.length === 0}>
               <Download className="size-4" aria-hidden="true" />
               Descargar errores
@@ -149,7 +149,7 @@ export function ImportReviewStep({ batch, onBackToFiles, onCommitting }) {
             pageSize={PAGE_SIZE}
             minWidth={720}
           />
-          <div className="flex flex-wrap items-center justify-between gap-2 px-1 text-sm text-ink-soft">
+          <div className="flex flex-wrap items-center justify-between gap-2 px-1 text-size-14 text-ink-soft">
             <span>
               Mostrando {items.length} de {total}
             </span>
@@ -182,7 +182,7 @@ export function ImportReviewStep({ batch, onBackToFiles, onCommitting }) {
         pending={commit.isPending}
         onConfirm={handleCommit}
       >
-        <ul className="list-disc space-y-1 pl-5 text-sm text-ink-soft">
+        <ul className="list-disc space-y-1 pl-5 text-size-14 text-ink-soft">
           <li>La facturación no se toca: tiene que estar apagada.</li>
           <li>No se envía ningún aviso ni mail.</li>
           <li>Se importa por partes y no se puede pausar.</li>

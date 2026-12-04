@@ -160,7 +160,7 @@ function FieldGroup({ label, required, children, hint, htmlFor }) {
         {required && <span className="ml-1 text-danger">*</span>}
       </label>
       {children}
-      {hint && <p className="text-size-11 text-ink-faint">{hint}</p>}
+      {hint && <p className="text-size-12 text-ink-faint">{hint}</p>}
     </div>
   );
 }

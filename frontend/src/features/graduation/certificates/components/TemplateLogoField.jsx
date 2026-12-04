@@ -35,7 +35,7 @@ export function TemplateLogoField({ templateKey, logoImageId, readOnly, onChange
     <div className="flex flex-col gap-2">
       <span className="text-size-13 font-semibold text-ink-soft">Logo del instituto</span>
       <div className="flex flex-wrap items-center gap-3">
-        <div className="flex h-16 w-28 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-dashed border-border bg-neutral-bg text-ink-faint">
+        <div className="flex h-16 w-28 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-dashed border-border bg-muted text-ink-faint">
           {!hasLogo && (
             <img src={defaultLogoUrl} alt="Logo del instituto por defecto" className="h-14 w-auto object-contain" />
           )}

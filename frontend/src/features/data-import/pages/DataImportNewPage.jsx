@@ -29,13 +29,13 @@ export function DataImportNewPage() {
 
   return (
     <PageContainer title="Nueva importación" description="Ponele un nombre para reconocerla después, por ejemplo «Carga inicial 2026».">
-      <Link to={LIST_PATH} className="w-fit text-sm font-semibold text-primary hover:underline">
+      <Link to={LIST_PATH} className="w-fit text-size-14 font-semibold text-primary hover:underline">
         Volver a Importación inicial
       </Link>
       <GlassCard className="max-w-xl p-5">
         <form onSubmit={handleSubmit} className="flex flex-col gap-4">
           <div className="flex flex-col gap-1.5">
-            <label htmlFor="import-name" className="text-sm font-medium text-ink">
+            <label htmlFor="import-name" className="text-size-14 font-medium text-ink">
               Nombre
             </label>
             <Input id="import-name" value={name} maxLength={MAX_NAME_LENGTH} autoFocus onChange={(event) => setName(event.target.value)} />

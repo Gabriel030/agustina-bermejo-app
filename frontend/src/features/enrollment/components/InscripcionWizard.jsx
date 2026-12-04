@@ -23,6 +23,8 @@ import {
 import { BankAccountDetails } from './BankAccountDetails';
 import { BankTransferReceiptFields } from '@/components/billing/BankTransferReceiptFields';
 import { useReceiptFields } from '@/components/billing/useReceiptFields';
+import { Notice } from '@/components/Notice';
+import { StatusPill } from '@/components/StatusPill';
 import { buildCourseEnrollmentBody, receiptFormErrors, receiptSubmissionFailure, todayIsoDate } from '@/lib/bankTransferReceipt';
 import { formatDate } from '@/lib/billing';
 import { formatMoney, moneyValue, cn } from '@/lib/utils';
@@ -69,7 +71,7 @@ const datosSchema = z
 function ErrorDeCampo({ error }) {
   if (!error) return null;
   return (
-    <p role="alert" className="mt-1 text-size-11-5 font-medium text-danger">
+    <p role="alert" className="mt-1 text-size-12 font-medium text-danger">
       {error.message}
     </p>
   );
@@ -78,7 +80,7 @@ function ErrorDeCampo({ error }) {
 function MotivoDeshabilitado({ id, faltantes, visible }) {
   if (!visible || faltantes.length === 0) return null;
   return (
-    <p id={id} aria-live="polite" className="text-right text-xs text-ink-faint">
+    <p id={id} aria-live="polite" className="text-right text-size-12 text-ink-faint">
       Para continuar falta: {faltantes.join(', ')}.
     </p>
   );
@@ -337,7 +339,7 @@ export function InscripcionWizard({ tipo, target, cohorts, pricing, volverA, cur
         <div className="flex h-16 w-16 items-center justify-center rounded-full bg-success-bg text-success">
           <CircleCheck size={36} />
         </div>
-        <div className="font-heading text-xl font-bold text-ink">Solicitud enviada</div>
+        <div className="font-heading text-size-20 font-bold text-ink">Solicitud enviada</div>
         <div className="max-w-[420px] text-size-13-5 text-ink-soft">
           {tipo === 'carrera'
             ? `Tu solicitud para ${target.name} quedó en revisión${billingEnabled ? ` y no se te cobró nada. Si la aprueban, te vamos a emitir la factura de la matrícula de ingreso${formatMoney(montoAPagar) ? ` (${formatMoney(montoAPagar)})` : ''} y vas a tener un plazo para pagarla: recién con ese pago queda confirmada tu inscripción.` : '.'} Te avisamos cuando haya novedades.`
@@ -367,8 +369,8 @@ export function InscripcionWizard({ tipo, target, cohorts, pricing, volverA, cur
       </Button>
 
       <div>
-        <div className="font-heading text-xl font-bold tracking-tight text-ink">Inscribirme</div>
-        <div className="mt-1 text-sm text-ink-faint">{target.name}</div>
+        <div className="font-heading text-size-20 font-bold tracking-tight text-ink">Inscribirme</div>
+        <div className="mt-1 text-size-14 text-ink-faint">{target.name}</div>
       </div>
 
       <Stepper
@@ -382,14 +384,14 @@ export function InscripcionWizard({ tipo, target, cohorts, pricing, volverA, cur
         <GlassCard className="flex flex-col gap-3 p-5">
           <div className="text-size-13 text-ink-soft">Elegí la cohorte a la que te querés inscribir.</div>
           {tipo === 'carrera' && billingEnabled && (
-            <div className="text-xs text-ink-faint">
+            <div className="text-size-12 text-ink-faint">
               No se te cobra nada al enviar la solicitud. Si la aprueban, vas a recibir la factura de la matrícula y vas a tener un plazo para pagarla.
             </div>
           )}
           {cohorts?.length === 0 && (
-            <div className="rounded-lg bg-warning-bg px-3 py-2 text-xs font-medium text-warning">
+            <Notice tone="warning">
               Todavía no hay cohortes abiertas para esta carrera.
-            </div>
+            </Notice>
           )}
           {cohorts?.map((cohort) => (
             <Button
@@ -404,9 +406,9 @@ export function InscripcionWizard({ tipo, target, cohorts, pricing, volverA, cur
               )}
             >
               <span className="text-size-13-5 font-bold text-ink">{cohort.label ?? `Cohorte ${cohort.ordenEnAnio}`}</span>
-              <span className="text-xs text-ink-faint">Inicio de cursada: {cohort.cursadaStart}</span>
+              <span className="text-size-12 text-ink-faint">Inicio de cursada: {cohort.cursadaStart}</span>
               {billingEnabled && (
-                <span className="mt-1 text-xs font-semibold text-ink">
+                <span className="mt-1 text-size-12 font-semibold text-ink">
                   Matrícula: {formatMoney(cohort.ordenEnAnio === 2 ? pricing?.matriculaCohorte2 : pricing?.matriculaCohorte1) || 'A definir'}
                 </span>
               )}
@@ -419,28 +421,28 @@ export function InscripcionWizard({ tipo, target, cohorts, pricing, volverA, cur
         <GlassCard className="flex flex-col gap-5 p-5">
           <div>
             <div className="font-heading text-size-15 font-semibold text-ink">Datos personales</div>
-            <div className="mt-1 text-xs text-ink-faint">Confirmá o completá los datos que no pediste en el registro.</div>
+            <div className="mt-1 text-size-12 text-ink-faint">Confirmá o completá los datos que no pediste en el registro.</div>
           </div>
 
           <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
             <div>
-              <div className="mb-1.5 text-xs font-semibold text-ink-soft">Nombre</div>
+              <div className="mb-1.5 text-size-12 font-semibold text-ink-soft">Nombre</div>
               <Input value={usuario?.nombre ?? ''} disabled />
             </div>
             <div>
-              <div className="mb-1.5 text-xs font-semibold text-ink-soft">Apellido</div>
+              <div className="mb-1.5 text-size-12 font-semibold text-ink-soft">Apellido</div>
               <Input value={usuario?.apellido ?? ''} disabled />
             </div>
           </div>
 
           <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
             <div>
-              <div className="mb-1.5 text-xs font-semibold text-ink-soft">Email</div>
+              <div className="mb-1.5 text-size-12 font-semibold text-ink-soft">Email</div>
               <Input type="email" placeholder="tu@email.com" aria-invalid={!!errors.email} {...register('email')} />
               <ErrorDeCampo error={errors.email} />
             </div>
             <div>
-              <div className="mb-1.5 text-xs font-semibold text-ink-soft">Documento</div>
+              <div className="mb-1.5 text-size-12 font-semibold text-ink-soft">Documento</div>
               <Controller
                 control={control}
                 name="documentType"
@@ -466,33 +468,33 @@ export function InscripcionWizard({ tipo, target, cohorts, pricing, volverA, cur
 
           <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-[2fr_1fr_1fr]">
             <div>
-              <div className="mb-1.5 text-xs font-semibold text-ink-soft">Calle</div>
+              <div className="mb-1.5 text-size-12 font-semibold text-ink-soft">Calle</div>
               <Input aria-invalid={!!errors.street} {...register('street')} />
               <ErrorDeCampo error={errors.street} />
             </div>
             <div>
-              <div className="mb-1.5 text-xs font-semibold text-ink-soft">Número</div>
+              <div className="mb-1.5 text-size-12 font-semibold text-ink-soft">Número</div>
               <Input aria-invalid={!!errors.number} {...register('number')} />
               <ErrorDeCampo error={errors.number} />
             </div>
             <div>
-              <div className="mb-1.5 text-xs font-semibold text-ink-soft">Piso/Depto</div>
+              <div className="mb-1.5 text-size-12 font-semibold text-ink-soft">Piso/Depto</div>
               <Input maxLength={255} {...register('floor')} />
             </div>
           </div>
 
           <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-3">
             <div>
-              <div className="mb-1.5 text-xs font-semibold text-ink-soft">Ciudad</div>
+              <div className="mb-1.5 text-size-12 font-semibold text-ink-soft">Ciudad</div>
               <Input aria-invalid={!!errors.city} {...register('city')} />
               <ErrorDeCampo error={errors.city} />
             </div>
             <div>
-              <div className="mb-1.5 text-xs font-semibold text-ink-soft">Provincia</div>
+              <div className="mb-1.5 text-size-12 font-semibold text-ink-soft">Provincia</div>
               <Input maxLength={255} {...register('state')} />
             </div>
             <div>
-              <div className="mb-1.5 text-xs font-semibold text-ink-soft">Código postal</div>
+              <div className="mb-1.5 text-size-12 font-semibold text-ink-soft">Código postal</div>
               <Input maxLength={255} {...register('postalCode')} />
             </div>
           </div>
@@ -501,7 +503,7 @@ export function InscripcionWizard({ tipo, target, cohorts, pricing, volverA, cur
             <div className="flex flex-col gap-3">
               <div>
                 <div className="font-heading text-size-15 font-semibold text-ink">Documentación</div>
-                <div className="mt-1 text-xs text-ink-faint">Subí una foto o escaneo de cada documento.</div>
+                <div className="mt-1 text-size-12 text-ink-faint">Subí una foto o escaneo de cada documento.</div>
               </div>
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                 {DOCUMENTOS_CARRERA.map((doc) => {
@@ -510,17 +512,17 @@ export function InscripcionWizard({ tipo, target, cohorts, pricing, volverA, cur
                     <label
                       key={doc.tipo}
                       className={cn(
-                        'flex cursor-pointer flex-col items-center justify-center gap-1.5 rounded-xl border border-dashed px-3 py-5 text-center transition-colors hover:bg-neutral-bg',
+                        'flex cursor-pointer flex-col items-center justify-center gap-1.5 rounded-xl border border-dashed px-3 py-5 text-center transition-colors hover:bg-muted',
                         archivo ? 'border-success bg-success-bg' : 'border-border',
                       )}
                     >
                       <span className="text-size-12-5 font-semibold text-ink">{doc.label}</span>
                       {archivo ? (
-                        <span className="flex items-center gap-1 text-size-11 font-semibold text-success">
+                        <span className="flex items-center gap-1 text-size-12 font-semibold text-success">
                           <CircleCheck className="h-3.5 w-3.5" /> Cargado correctamente
                         </span>
                       ) : (
-                        <span className="text-size-11 text-ink-faint">Tocá para subir o sacar una foto</span>
+                        <span className="text-size-12 text-ink-faint">Tocá para subir o sacar una foto</span>
                       )}
                       <input
                         type="file"
@@ -537,7 +539,7 @@ export function InscripcionWizard({ tipo, target, cohorts, pricing, volverA, cur
           )}
 
           {tipo === 'carrera' && state.error && (
-            <div className="rounded-lg bg-danger-bg px-3 py-2 text-xs font-medium text-danger">{state.error}</div>
+            <Notice tone="danger" role="alert">{state.error}</Notice>
           )}
 
           <MotivoDeshabilitado id="motivo-documentacion" faltantes={faltantesDeDocumentacion()} visible={tocado || isDirty} />
@@ -578,50 +580,49 @@ export function InscripcionWizard({ tipo, target, cohorts, pricing, volverA, cur
       {state.paso === 'pago' && (
         <GlassCard className="flex flex-col gap-4 p-5">
           {billingEnabled && (
-            <div className="rounded-xl bg-neutral-bg px-4 py-3">
-              <div className="text-xs text-ink-faint">Monto a pagar</div>
-              <div className="font-heading text-xl font-bold text-ink">{formatMoney(montoAPagar) || 'A definir'}</div>
-              <div className="mt-1 text-xs text-ink-faint">{tipo === 'carrera' ? 'Matrícula' : 'Primera cuota'}</div>
+            <div className="rounded-xl bg-muted px-4 py-3">
+              <div className="text-size-12 text-ink-faint">Monto a pagar</div>
+              <div className="font-heading text-size-20 font-bold text-ink">{formatMoney(montoAPagar) || 'A definir'}</div>
+              <div className="mt-1 text-size-12 text-ink-faint">{tipo === 'carrera' ? 'Matrícula' : 'Primera cuota'}</div>
             </div>
           )}
           {tipo === 'curso' && cursoLleno && (
-            <p className="rounded-lg bg-warning-bg px-3 py-2 text-xs font-medium text-warning">
+            <Notice tone="warning">
               Este curso no tiene cupos disponibles. Si enviás el comprobante, quedás en lista de espera.
-            </p>
+            </Notice>
           )}
 
           <div>
-            <div className="mb-2 text-xs font-semibold text-ink-soft">Elegí el método de pago</div>
+            <div className="mb-2 text-size-12 font-semibold text-ink-soft">Elegí el método de pago</div>
             {/* Único método disponible por ahora — se muestra como selector (no
                 como texto fijo) para que agregar otro método el día de mañana no
                 implique rediseñar este paso. */}
             <div className="flex items-center gap-3 rounded-xl border border-brand bg-accent-soft px-4 py-3">
-              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-brand text-sm text-on-accent">
+              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-brand text-size-14 text-on-accent">
                 ✓
               </div>
               <div>
                 <div className="text-size-13-5 font-bold text-ink">Transferencia bancaria</div>
-                <div className="text-xs text-ink-faint">Transferí y subí el comprobante de pago.</div>
+                <div className="text-size-12 text-ink-faint">Transferí y subí el comprobante de pago.</div>
               </div>
             </div>
           </div>
 
           <BankAccountDetails />
 
-          {state.error && <div className="rounded-lg bg-danger-bg px-3 py-2 text-xs font-medium text-danger">{state.error}</div>}
+          {state.error && <Notice tone="danger" role="alert">{state.error}</Notice>}
 
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="font-heading text-sm font-bold text-ink">Datos del comprobante</h2>
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-neutral-bg px-3 py-1 text-xs font-semibold text-ink-soft">
-              <Clock className="size-3.5" aria-hidden="true" />
+            <h2 className="font-heading text-size-14 font-bold text-ink">Datos del comprobante</h2>
+            <StatusPill tone="neutral" icon={Clock}>
               Transferencia de hoy, {formatDate(hoy)}
-            </span>
+            </StatusPill>
           </div>
           <BankTransferReceiptFields
             fields={comprobante}
             errors={{ ...erroresDeComprobante, ...(comprobante.fileError ? { file: comprobante.fileError } : {}) }}
           />
-          <p className="text-xs text-ink-faint">Si transferiste otro día, avisale a Secretaría.</p>
+          <p className="text-size-12 text-ink-faint">Si transferiste otro día, avisale a Secretaría.</p>
 
           <MotivoDeshabilitado id="motivo-solicitud" faltantes={faltantesDeSolicitud()} visible={tocado || isDirty} />
           <div className="flex justify-between gap-3">
@@ -644,7 +645,7 @@ export function InscripcionWizard({ tipo, target, cohorts, pricing, volverA, cur
       <Dialog open={modalConfirmarAbierto} onOpenChange={setModalConfirmarAbierto}>
         <DialogContent className="max-w-sm rounded-xl border border-border bg-surface p-6 text-ink">
           <DialogHeader>
-            <div className="font-heading text-base font-bold text-ink">Confirmar solicitud</div>
+            <div className="font-heading text-size-16 font-bold text-ink">Confirmar solicitud</div>
           </DialogHeader>
           <div className="text-size-13 text-ink-soft">
             Vas a enviar tu solicitud para <strong className="text-ink">{target.name}</strong>.

@@ -52,7 +52,7 @@ function formDesdeEsquema(esquema) {
 function Campo({ label, htmlFor, children }) {
   return (
     <div className="flex flex-col gap-1.5">
-      <label htmlFor={htmlFor} className="text-xs font-semibold text-ink-soft">{label}</label>
+      <label htmlFor={htmlFor} className="text-size-12 font-semibold text-ink-soft">{label}</label>
       {children}
     </div>
   );
@@ -130,15 +130,13 @@ export function DirectorEsquemasEvaluacion() {
   }
 
   return (
-    <PageContainer>
-      <div>
-        <h1 className="font-heading text-2xl font-bold text-ink">Esquemas de evaluación</h1>
-        <p className="mt-0.5 text-sm text-ink-soft">Política institucional: mínimos, promoción y régimen — se asignan a las comisiones al crearlas</p>
-      </div>
-
+    <PageContainer
+      title="Esquemas de evaluación"
+      description="Política institucional: mínimos, promoción y régimen — se asignan a las comisiones al crearlas"
+    >
       <div className="flex flex-col gap-5 lg:flex-row">
         <GlassCard className="flex-[1.4] p-2">
-          <div className="grid grid-cols-2 gap-3 border-b border-border px-4 py-2.5 text-size-10-5 font-bold uppercase tracking-wide text-ink-faint md:grid-cols-5">
+          <div className="grid grid-cols-2 gap-3 border-b border-border px-4 py-2.5 text-size-12 font-bold uppercase tracking-wide text-ink-faint md:grid-cols-5">
             <div>Nombre</div>
             <div>Cursada regular</div>
             <div>Aprobar</div>
@@ -172,7 +170,7 @@ export function DirectorEsquemasEvaluacion() {
               </div>
             ))
           )}
-          <div className="px-4 py-3 text-size-11-5 text-ink-faint">
+          <div className="px-4 py-3 text-size-12 text-ink-faint">
             Un esquema &ldquo;En uso&rdquo; ya está asignado a alguna comisión y no se puede editar más — creá uno nuevo si cambia la normativa.
           </div>
         </GlassCard>
@@ -231,8 +229,8 @@ export function DirectorEsquemasEvaluacion() {
             </div>
           </Campo>
 
-          {problema && <div className="text-sm font-semibold text-danger">{problema}</div>}
-          {error && <div className="text-sm font-semibold text-danger">{error}</div>}
+          {problema && <div className="text-size-14 font-semibold text-danger">{problema}</div>}
+          {error && <div className="text-size-14 font-semibold text-danger">{error}</div>}
 
           <div className="flex flex-wrap gap-2">
             {editando && (

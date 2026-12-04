@@ -6,6 +6,7 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { NativeSelect } from '@/components/ui/native-select';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Notice } from '@/components/Notice';
 import { useMessageTemplates, useRenderPreview, useSaveMessageTemplate } from '../hooks/useBroadcasts';
 import { TEMPLATE_VARIABLES, validateMessage } from '../lib/broadcastWizard';
 
@@ -85,7 +86,7 @@ export function MessageStep({ state, onChange, preview, onExcludeMissing }) {
           </div>
         </div>
         {missing > 0 && (
-          <div role="status" className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-warning-bg px-3 py-2 text-size-13 text-ink">
+          <Notice tone="warning" role="status" className="flex flex-wrap items-center justify-between gap-2 py-2 text-size-13">
             <span>
               {missing === 1 ? 'A 1 destinatario le falta un dato del mensaje.' : `A ${missing} destinatarios les falta un dato del mensaje.`}
             </span>
@@ -96,7 +97,7 @@ export function MessageStep({ state, onChange, preview, onExcludeMissing }) {
                 {`Excluir a esos ${missing}`}
               </Button>
             )}
-          </div>
+          </Notice>
         )}
         {templateDirty && (
           <div className="flex flex-wrap gap-2">
@@ -128,7 +129,7 @@ export function MessageStep({ state, onChange, preview, onExcludeMissing }) {
           </p>
         )}
         {rendered.data && (
-          <div className="flex flex-col gap-2 rounded-xl bg-neutral-bg/60 p-3 text-size-13 text-ink">
+          <div className="flex flex-col gap-2 rounded-xl bg-muted/60 p-3 text-size-13 text-ink">
             {state.channel === 'EMAIL' && <p className="font-semibold">{rendered.data.subject}</p>}
             <p className="whitespace-pre-wrap">{rendered.data.body}</p>
           </div>
