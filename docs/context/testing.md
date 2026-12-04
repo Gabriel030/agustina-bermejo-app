@@ -290,6 +290,21 @@ sistema (`backend/src/test/.../testsupport/system/SystemTestApplication`, con
 (login y ruteo por rol, sesión) y `@flow` (flujos de dinero). Corre solo en local, nunca
 en Actions.
 
+### Guardas con deuda por rebanada (E36-D2)
+
+`frontend/src/theme/sliceDebtGuards.test.js` escanea las fuentes de `src/` (sin `components/`, `theme/`, `test/`, `mocks/`, tests ni billing, DC-01) con siete reglas: `noHandWrittenPageHeading` (`<h1>` a mano en vez de `PageContainer title`), `noHandMadeNoticeBox` (`bg-*-bg` con `rounded` en vez de `Notice`), `noTailwindTextScale` (`text-xs/sm/base/lg/xl/2xl/3xl` en vez de `text-size-*`), `noSubFloorTextSize` (`text-size-10/10-5/11/11-5`, bajo el piso de 12 px de DC-21), `dataTableNeedsEmptyState`, `noDataTableScrollOrTableLayout` e `noDirectUiTableImport` (`ui/table` directa sin versión móvil).
+
+La deuda vive en un JSON por rebanada, `frontend/src/theme/guardDebt/<F1|F2|F3|G|H|I>.json` (más `E.json` para el inicio por rol y `J.json` para lo que no tenía dueño), con la forma `{ "<regla>": ["/src/ruta/Archivo.jsx"] }`. Cada rebanada edita solo su JSON, así no chocan al mergear. El test falla si:
+
+- un archivo rompe una regla y ningún JSON lo declara (código nuevo y rebanadas posteriores quedan protegidos);
+- un archivo declarado ya no rompe la regla (hay que sacarlo del JSON: la deuda solo se achica);
+- un archivo figura en dos JSON;
+- la suma de archivos declarados de una regla supera su `ceiling` en el test (subirlo es una decisión visible en la revisión).
+
+Cada rebanada corrige sus pantallas y, en el mismo PR, borra esas rutas de su JSON. Para agregar una regla: detector + `ceiling` en `RULES`, un test del detector con fixture que viole a propósito y la deuda inicial repartida por JSON.
+
+Reglas que NO se automatizaron (falsos positivos altos o necesitan juicio visual) y quedan en el checklist del `ux-advisor`: fila clickeable con el patrón de `frontend.md`, estado vacío con `EmptyState` en vez de texto suelto, `StatusPill` en vez de spans con color, targets táctiles de 44 px, un solo control por función (regla 1 de `ux-usabilidad`), justificación de un `mobileLayout` distinto de `cards`, y estados cargando/error/sin permiso/sin resultados.
+
 ### Modo MSW de navegador (desarrollo sin backend y capturas)
 
 `cd frontend && npm run dev:mock` (equivale a `VITE_ENABLE_MSW=true vite`) levanta la app con los handlers de `src/test/mocks/` corriendo en un Service Worker de MSW, sin backend. La sesión es simulada: `/auth/refresh` y `/me` responden según el rol elegido con `?mockRole=director|subdirector|administrativo|preceptor|docente|alumno|platformadmin (o VITE_MOCK_ROLE)` (sin parámetro se reusa el último rol guardado en `localStorage.mockRole`; por defecto `director`). Ejemplo: `http://localhost:5173/?role=alumno`. Los GET sin handler devuelven `[]`.

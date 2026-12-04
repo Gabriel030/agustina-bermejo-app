@@ -1,0 +1,20 @@
+{
+  "dataTableNeedsEmptyState": [
+    "/src/features/informative-sessions/components/SessionsList.jsx"
+  ],
+  "noHandMadeNoticeBox": [
+    "/src/pwa/SystemBar.jsx"
+  ],
+  "noTailwindTextScale": [
+    "/src/features/informative-sessions/components/SessionFormDialog.jsx",
+    "/src/pages/DesignCatalog.jsx",
+    "/src/pwa/InstallPrompt.jsx",
+    "/src/pwa/SystemBar.jsx"
+  ],
+  "noDirectUiTableImport": [
+    "/src/pages/DesignCatalog.jsx"
+  ],
+  "noHandWrittenPageHeading": [
+    "/src/pages/DesignCatalog.jsx"
+  ]
+}

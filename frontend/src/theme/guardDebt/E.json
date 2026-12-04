@@ -1,0 +1,13 @@
+{
+  "noHandMadeNoticeBox": [
+    "/src/features/workspace/components/UpcomingEventsCard.jsx"
+  ],
+  "noHandWrittenPageHeading": [
+    "/src/features/workspace/pages/DirectorHome.jsx",
+    "/src/features/workspace/pages/StaffHome.jsx"
+  ],
+  "noTailwindTextScale": [
+    "/src/features/workspace/components/HomeTaskCard.jsx",
+    "/src/features/workspace/pages/StaffHome.jsx"
+  ]
+}
