@@ -60,7 +60,7 @@ for (const design of DESIGNS) {
             await page.goto(path);
             await expect(page.getByRole('main')).toBeVisible();
             await page.evaluate(() => document.fonts.ready);
-            await expect(page).toHaveScreenshot([variant, `shell-${role}.png`], { mask: [page.getByRole('main')] });
+            await expect(page).toHaveScreenshot([variant, `shell-${role}.png`], { mask: [page.getByRole('main'), page.getByTestId('version-label')] });
           });
         }
 
@@ -72,7 +72,7 @@ for (const design of DESIGNS) {
               await page.getByRole('button', { name: 'Abrir menú' }).click();
               await expect(page.getByRole('dialog')).toBeVisible();
               await page.evaluate(() => document.fonts.ready);
-              await expect(page).toHaveScreenshot([variant, `drawer-${role}.png`], { mask: [page.getByRole('main')] });
+              await expect(page).toHaveScreenshot([variant, `drawer-${role}.png`], { mask: [page.getByRole('main'), page.getByTestId('version-label')] });
             });
           }
         }
