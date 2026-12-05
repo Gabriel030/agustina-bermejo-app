@@ -4,6 +4,7 @@ import { toast } from 'sonner';
 import { useAuth } from '@/context/AuthContext';
 import { SEX_LABEL } from '@/features/identity/lib/person';
 import { DocumentField } from '@/components/DocumentField';
+import { Notice } from '@/components/Notice';
 import { PageContainer } from '@/components/PageContainer';
 import { GlassCard } from '@/components/GlassCard';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
@@ -118,7 +119,7 @@ function AvatarUpload() {
         {avatarUrl ? (
           <img src={avatarUrl} alt="Avatar" className="h-full w-full object-cover" />
         ) : (
-          <div className="flex h-full w-full items-center justify-center bg-brand font-heading text-xl font-bold text-on-accent">
+          <div className="flex h-full w-full items-center justify-center bg-brand font-heading text-size-20 font-bold text-on-accent">
             {iniciales(perfil?.nombre, perfil?.apellido)}
           </div>
         )}
@@ -128,8 +129,8 @@ function AvatarUpload() {
       </Button>
       <div>
         <p className="text-size-13 font-medium text-ink">Foto de perfil</p>
-        <p className="text-size-11 text-ink-faint">JPG o PNG, máx. 5 MB</p>
-        {subir.isPending && <p className="text-size-11 text-ink-faint">Subiendo...</p>}
+        <p className="text-size-12 text-ink-faint">JPG o PNG, máx. 5 MB</p>
+        {subir.isPending && <p className="text-size-12 text-ink-faint">Subiendo...</p>}
       </div>
       <input
         ref={fileRef}
@@ -292,7 +293,7 @@ function TabDatosPropiosForm({ perfil }) {
   return (
     <form onSubmit={guardar} className="flex flex-col gap-5">
       {pendingEmail && (
-        <div role="status" className="flex flex-col gap-2 rounded-xl bg-warning-bg px-3 py-2.5 text-size-12-5 text-warning">
+        <Notice tone="warning" role="status" className="flex flex-col gap-2">
           <p>
             <b>Te enviamos un enlace a {pendingEmail.email};</b> hasta confirmarlo seguís usando el actual. Vence en 48 h ({pendingEmail.deadline}). Si guardás otro email, reemplaza este pedido.
           </p>
@@ -306,7 +307,7 @@ function TabDatosPropiosForm({ perfil }) {
           {resendOpen && (
             <div className="flex flex-wrap items-end gap-2">
               <div className="min-w-[200px] flex-1">
-                <label htmlFor="resend-password" className="mb-1 block text-size-11 font-semibold uppercase tracking-wider text-ink-faint">
+                <label htmlFor="resend-password" className="mb-1 block text-size-12 font-semibold uppercase tracking-wider text-ink-faint">
                   Contraseña actual
                 </label>
                 <InputContrasena
@@ -328,12 +329,12 @@ function TabDatosPropiosForm({ perfil }) {
               </Button>
             </div>
           )}
-        </div>
+        </Notice>
       )}
       <AvatarUpload />
       {perfil?.legajo && (
         <div className="flex items-center gap-2">
-          <span className="text-size-11 font-medium uppercase tracking-wider text-ink-faint">Legajo</span>
+          <span className="text-size-12 font-medium uppercase tracking-wider text-ink-faint">Legajo</span>
           <span className="rounded-full bg-accent-soft px-3 py-0.5 text-size-13 font-semibold text-brand">
             #{perfil.legajo}
           </span>
@@ -450,11 +451,11 @@ function TabDatosPropiosForm({ perfil }) {
       {guardado && <p className="text-size-13 text-success">Datos guardados.</p>}
 
       {confirmRows ? (
-        <div className="flex flex-col gap-3 rounded-2xl border border-border bg-neutral-bg/30 p-4">
+        <GlassCard className="flex flex-col gap-3 bg-neutral-bg/30 p-4 shadow-none">
           <h3 className="font-heading text-size-15 font-semibold text-ink">Confirmá los cambios sensibles</h3>
           <ChangeDiffTable rows={confirmRows} />
           <div>
-            <label htmlFor="current-password" className="mb-1 block text-size-11 font-semibold uppercase tracking-wider text-ink-faint">
+            <label htmlFor="current-password" className="mb-1 block text-size-12 font-semibold uppercase tracking-wider text-ink-faint">
               Contraseña actual
             </label>
             <InputContrasena
@@ -487,7 +488,7 @@ function TabDatosPropiosForm({ perfil }) {
               {actualizar.isPending ? 'Guardando...' : 'Confirmar cambios'}
             </Button>
           </div>
-        </div>
+        </GlassCard>
       ) : (
         <div className="flex justify-end">
           <Button type="submit" disabled={actualizar.isPending}>
@@ -560,7 +561,7 @@ export function TabSeguridad() {
                 onChange={(e) => setPass((p) => ({ ...p, nueva: e.target.value }))}
                 required
               />
-              <span className="text-size-11-5 text-ink-faint">Mínimo 8 caracteres, con una mayúscula y un número.</span>
+              <span className="text-size-12 text-ink-faint">Mínimo 8 caracteres, con una mayúscula y un número.</span>
             </CampoFormulario>
             <CampoFormulario label="Confirmar nueva contraseña">
               <InputContrasena
@@ -596,7 +597,7 @@ export function TabSeguridad() {
                   <div className="text-size-13 font-medium text-ink">
                     Sesión #{s.id}
                   </div>
-                  <div className="text-size-11 text-ink-faint">
+                  <div className="text-size-12 text-ink-faint">
                     Iniciada: {new Date(s.createdAt).toLocaleString('es-AR')}
                   </div>
                 </div>
@@ -626,12 +627,7 @@ export function TabSeguridad() {
 
 export function MiPerfil() {
   return (
-    <PageContainer>
-      <div>
-        <h1 className="font-heading text-2xl font-bold tracking-tight text-ink">Mi perfil</h1>
-        <p className="mt-1 text-size-13 text-ink-faint">Administrá tus datos personales, seguridad y notificaciones.</p>
-      </div>
-
+    <PageContainer title="Mi perfil" description="Administrá tus datos personales, seguridad y notificaciones.">
       <InstallPrompt />
 
       <GlassCard className="flex flex-col gap-6 p-5 sm:p-7">
