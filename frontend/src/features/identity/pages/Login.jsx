@@ -2,7 +2,9 @@ import { useEffect, useState } from 'react';
 import { postLoginPathFor } from '@/lib/activeRole';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { GoogleLogin } from '@react-oauth/google';
+import { AuthCardTitle } from '@/components/AuthCardTitle';
 import { GlassCard } from '@/components/GlassCard';
+import { Notice } from '@/components/Notice';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { PasswordInput } from '@/components/ui/password-input';
@@ -109,11 +111,11 @@ export function Login() {
   return (
     <div className="flex min-h-screen items-center justify-center px-4">
       <GlassCard className="w-full max-w-[436px] p-10 pb-9">
-        <h1 className="mb-7 text-center font-heading text-lg font-bold tracking-tight text-ink">Ingresá a tu cuenta</h1>
+        <AuthCardTitle title="Ingresá a tu cuenta" />
 
         <form onSubmit={handleSubmit} className="flex flex-col gap-3.5">
           <div>
-            <div className="mb-1.5 text-xs font-semibold text-ink-soft">Usuario</div>
+            <div className="mb-1.5 text-size-12 font-semibold text-ink-soft">Usuario</div>
             <Input
               autoFocus
               value={username}
@@ -123,7 +125,7 @@ export function Login() {
             />
           </div>
           <div>
-            <div className="mb-1.5 text-xs font-semibold text-ink-soft">Contraseña</div>
+            <div className="mb-1.5 text-size-12 font-semibold text-ink-soft">Contraseña</div>
             <PasswordInput
               value={password}
               onChange={(e) => setPassword(e.target.value)}
@@ -133,17 +135,17 @@ export function Login() {
           </div>
 
           <div className="-mt-1 flex justify-end">
-            <Link to="/olvide-mi-contrasena" className="text-xs font-semibold text-brand">
+            <Link to="/olvide-mi-contrasena" className="text-size-12 font-semibold text-brand">
               ¿Olvidaste tu contraseña?
             </Link>
           </div>
 
           {sessionExpired && !error && (
-            <div role="status" className="rounded-lg bg-warning-bg px-3 py-2 text-xs font-medium text-ink">
+            <Notice tone="warning" role="status">
               {SESSION_EXPIRED_MESSAGE}
-            </div>
+            </Notice>
           )}
-          {error && <div className="rounded-lg bg-danger-bg px-3 py-2 text-xs font-medium text-danger">{error}</div>}
+          {error && <Notice tone="danger" role="alert">{error}</Notice>}
 
           <Button
             type="submit"
@@ -156,7 +158,7 @@ export function Login() {
 
           <div className="my-2 flex items-center gap-3">
             <div className="h-px flex-1 bg-border" />
-            <div className="text-xs font-medium text-ink-faint">o continuá con</div>
+            <div className="text-size-12 font-medium text-ink-faint">o continuá con</div>
             <div className="h-px flex-1 bg-border" />
           </div>
 
@@ -193,13 +195,13 @@ export function Login() {
           )}
         </form>
 
-        <div className="mt-6 text-center text-xs text-ink-faint">
+        <div className="mt-6 text-center text-size-12 text-ink-faint">
           ¿No tenés cuenta?{' '}
           <Link to="/registrarse" className="font-semibold text-brand">
             Registrate
           </Link>
         </div>
-        <div className="mt-2 text-center text-xs text-ink-faint">
+        <div className="mt-2 text-center text-size-12 text-ink-faint">
           ¿Problemas para ingresar? Consultá en Secretaría.
         </div>
       </GlassCard>

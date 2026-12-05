@@ -7,7 +7,7 @@ export function ResumenStep({ alumno, esAnonimo }) {
 
   return (
     <div className="flex flex-col gap-6">
-      <h2 className="text-base font-semibold text-ink">Resumen</h2>
+      <h2 className="text-size-16 font-semibold text-ink">Resumen</h2>
 
       <div className="rounded-lg border border-border p-4 flex flex-col gap-3">
         <p className="text-size-12 font-semibold uppercase tracking-wide text-muted-foreground">Datos personales</p>

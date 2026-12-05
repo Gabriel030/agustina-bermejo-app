@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { CheckCircle2, Loader2, XCircle } from 'lucide-react';
+import { AuthCardTitle } from '@/components/AuthCardTitle';
 import { GlassCard } from '@/components/GlassCard';
 import { describeError } from '@/api/describeError';
 import { useConfirmGuardian } from '@/features/identity/hooks/useLegal';
@@ -37,7 +38,7 @@ export function ConfirmarResponsable() {
               <div className="flex h-16 w-16 items-center justify-center rounded-full bg-success-bg">
                 <CheckCircle2 size={36} className="text-success" aria-hidden="true" />
               </div>
-              <h1 className="font-heading text-lg font-bold text-ink">Confirmación registrada</h1>
+              <AuthCardTitle title="Confirmación registrada" className="mb-0" />
               <p className="text-size-13 text-ink-soft">
                 Gracias. Ya registramos tu confirmación: la persona menor a tu cargo puede usar el sistema.
               </p>
@@ -51,7 +52,7 @@ export function ConfirmarResponsable() {
               <div className="flex h-16 w-16 items-center justify-center rounded-full bg-danger-bg">
                 <XCircle size={36} className="text-danger" aria-hidden="true" />
               </div>
-              <h1 className="font-heading text-lg font-bold text-ink">No pudimos confirmar</h1>
+              <AuthCardTitle title="No pudimos confirmar" className="mb-0" />
               <p role="alert" className="text-size-13 text-ink-soft">
                 {errorMessage}
               </p>
