@@ -49,7 +49,7 @@ public final class ArchitectureRules {
             "(?i).*(amount|price|fee|debt|balance|total|monto|cuota|matricula|percent|percentage|rate|grade|score|nota|promedio).*";
 
     static final String[] FEATURE_PACKAGES = {
-            ROOT + ".academicrecord..", ROOT + ".academicstructure..", ROOT + ".announcement..",
+            ROOT + ".academicrecord..", ROOT + ".academicstructure..", ROOT + ".analytics..", ROOT + ".announcement..",
             ROOT + ".attendance..", ROOT + ".billing..", ROOT + ".enrollment..", ROOT + ".evaluation..",
             ROOT + ".dataimport..", ROOT + ".graduation..", ROOT + ".identity..", ROOT + ".notification.."
     };

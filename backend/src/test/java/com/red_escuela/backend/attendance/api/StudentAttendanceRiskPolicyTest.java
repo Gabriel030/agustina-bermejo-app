@@ -1,6 +1,5 @@
-package com.red_escuela.backend.attendance.policy;
+package com.red_escuela.backend.attendance.api;
 
-import com.red_escuela.backend.attendance.api.AttendanceStanding;
 import com.red_escuela.backend.identity.api.StudentAttendanceRisk;
 import com.red_escuela.backend.shared.domain.Percentage;
 import org.junit.jupiter.api.Test;
