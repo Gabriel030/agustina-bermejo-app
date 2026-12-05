@@ -62,6 +62,8 @@ Estructura y layout (orden y agrupación de ítems del menú, qué se muestra o 
 
 El token `--fs-page-title` (24 px en móvil, 28 px desde 768 px; utilidad `text-size-page-title`) lo aplica `PageTitle`, que dibujan `PageContainer` (pantallas con sesión) y `AuthCardTitle` (pantallas públicas, todavía sin usos). Los `<h1>` escritos a mano con `text-2xl`, `text-lg` o `text-size-22` son deuda a migrar en las rebanadas E36-F a I; durante la transición conviven tamaños. El hero y el saludo del Inicio tienen su propio token (`--fs-greeting`). El subtítulo de `AuthCardTitle` usa `ink-faint` sobre `surface`, par ya cubierto por `TEXT_PAIRS` en claro y oscuro.
 
+Piso de 12 px (DC-21): `StatusPill` ya usa `text-size-12`. `StatCard` sigue a 11 px por DC-25 (WhatsApp, «sin variante»; subirlo es ticket aparte). `LEGACY_SUB_FLOOR_TEXT_SIZES` en `scales.test.js` no se puede borrar mientras queden usos de `text-size-10`, `text-size-10-5`, `text-size-11` y `text-size-11-5` en componentes y pantallas.
+
 ## Cuántos usos tiene cada componente
 
 Objetivo: saber que un componente se usa en N lugares y que cambiarlo aplica a todos.

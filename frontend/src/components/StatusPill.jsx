@@ -29,7 +29,7 @@ export function StatusPill({ tone = 'neutral', dot = false, icon, className, chi
       data-slot="status-pill"
       data-tone={tone}
       className={cn(
-        'inline-flex w-fit items-center gap-1.5 rounded-full px-3 py-1 text-size-11 font-bold',
+        'inline-flex w-fit items-center gap-1.5 rounded-full px-3 py-1 text-size-12 font-bold',
         TONOS[tone],
         className,
       )}

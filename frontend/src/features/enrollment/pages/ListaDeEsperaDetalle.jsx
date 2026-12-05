@@ -45,7 +45,7 @@ function buildColumns(nextPosition, queue, canAct) {
       enableSorting: false,
       cell: ({ row }) => (
         <span className="inline-flex items-center gap-2">
-          <StatusPill tone="neutral" className="min-w-9 justify-center text-size-12">
+          <StatusPill tone="neutral" className="min-w-9 justify-center">
             {row.original.position}
           </StatusPill>
           {row.original.position === nextPosition && <StatusPill tone="accent">Próximo</StatusPill>}

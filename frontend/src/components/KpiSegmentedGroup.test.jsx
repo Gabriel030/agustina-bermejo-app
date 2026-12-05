@@ -48,4 +48,12 @@ describe('KpiSegmentedGroup', () => {
     expect(indicator).toHaveClass('duration-(--dur-base)');
     expect(indicator.className).not.toMatch(/transition-all/);
   });
+
+  it('spans the last odd chip across both mobile columns so it is not orphaned', () => {
+    render(<Harness />);
+
+    expect(screen.getByRole('group', { name: 'Filtrar por estado' }).className).toContain(
+      'max-sm:[&>button:last-of-type:nth-of-type(odd)]:col-span-2',
+    );
+  });
 });
