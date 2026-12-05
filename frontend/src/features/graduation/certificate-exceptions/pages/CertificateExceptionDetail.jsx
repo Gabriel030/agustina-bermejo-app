@@ -121,14 +121,15 @@ export function CertificateExceptionDetail() {
   }
 
   return (
-    <PageContainer>
-      <div className="flex flex-wrap items-center gap-3">
-        <div className="flex min-w-0 flex-col gap-0.5">
-          <h1 className="font-heading text-2xl font-bold tracking-tight text-ink">{exception.studentName}</h1>
-          <p className="text-sm text-ink-soft">{exception.programName}</p>
-        </div>
-        <ExceptionStatusPill status={exception.status} validUntil={exception.validUntil} />
-      </div>
+    <PageContainer
+      title={exception.studentName}
+      description={
+        <span className="flex flex-col items-start gap-1.5">
+          <span>{exception.programName}</span>
+          <ExceptionStatusPill status={exception.status} validUntil={exception.validUntil} />
+        </span>
+      }
+    >
       <StatusBanner exception={exception} />
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <SectionCard title="Pedido">

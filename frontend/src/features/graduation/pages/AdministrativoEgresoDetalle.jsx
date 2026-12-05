@@ -4,6 +4,7 @@ import { toast } from 'sonner';
 import { PageContainer } from '@/components/PageContainer';
 import { GlassCard } from '@/components/GlassCard';
 import { StatusPill } from '@/components/StatusPill';
+import { Notice } from '@/components/Notice';
 import { Skeleton } from '@/components/Skeleton';
 import { Button } from '@/components/ui/button';
 import { ModalMotivo } from '@/components/ModalMotivo';
@@ -36,14 +37,14 @@ function Field({ label, children }) {
 function ResultBanner({ outcome, summary, studentId }) {
   if (outcome === 'verified') {
     return (
-      <div className="rounded-2xl bg-success-bg px-4 py-3 text-size-13-5 font-medium text-success-ink">
+      <Notice tone="success" className="rounded-2xl px-4 py-3 text-size-13-5 font-medium">
         <b>Deuda verificada.</b> La solicitud pasó al Director para su decisión.
-      </div>
+      </Notice>
     );
   }
   if (outcome === 'debt') {
     return (
-      <div className="flex flex-wrap items-center gap-3 rounded-2xl bg-danger-bg px-4 py-3 text-size-13-5 font-medium text-danger-ink">
+      <Notice tone="danger" className="flex flex-wrap items-center gap-3 rounded-2xl px-4 py-3 text-size-13-5 font-medium">
         <span>
           <b>No se puede verificar:</b> el alumno tiene deuda pendiente
           {summary?.totalDue ? ` por ${formatMoney(summary.totalDue)}` : ''}. La solicitud sigue por verificar.
@@ -51,7 +52,7 @@ function ResultBanner({ outcome, summary, studentId }) {
         <Button asChild size="sm" variant="outline">
           <Link to={`/administrativo/alumnos/${studentId}?view=financiero`}>Ir al Financiero del alumno</Link>
         </Button>
-      </div>
+      </Notice>
     );
   }
   return null;
@@ -129,30 +130,24 @@ export function AdministrativoEgresoDetalle() {
   }
 
   return (
-    <PageContainer>
-      <Link
-        to={GRADUATION_VERIFICATION_TRAY}
-        className="flex w-fit items-center gap-1.5 text-size-13 font-semibold text-ink-soft hover:text-ink"
-      >
-        ← Volver a Egresos por verificar
-      </Link>
-
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h1 className="font-heading text-2xl font-bold text-ink">{graduation.studentName}</h1>
-          <p className="mt-0.5 text-sm text-ink-soft">{graduation.programName}</p>
-        </div>
-        <StatusPill tone={pill.tone}>{pill.label}</StatusPill>
-      </div>
-
+    <PageContainer
+      back={{ to: GRADUATION_VERIFICATION_TRAY, label: 'Egresos por verificar' }}
+      title={graduation.studentName}
+      description={
+        <span className="flex flex-col items-start gap-1.5">
+          <span>{graduation.programName}</span>
+          <StatusPill tone={pill.tone}>{pill.label}</StatusPill>
+        </span>
+      }
+    >
       <div role="status" aria-live="polite">
         <ResultBanner outcome={outcome} summary={summaryQuery.data} studentId={graduation.studentId} />
       </div>
 
       {isActionable && summaryQuery.data && !summaryQuery.data.mustCheckDebt && (
-        <div className="rounded-2xl bg-neutral-bg px-4 py-3 text-size-13-5 font-medium text-neutral-ink">
+        <Notice tone="neutral" className="rounded-2xl px-4 py-3 text-size-13-5 font-medium">
           El control de deuda está desactivado en este instituto: la verificación no revisa cuotas.
-        </div>
+        </Notice>
       )}
 
       <GlassCard className="p-4">

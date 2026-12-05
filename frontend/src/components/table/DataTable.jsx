@@ -218,7 +218,7 @@ function RowCard({ row, renderExpanded, expandLabel, onRowClick, expandOnRowClic
   'use no memo';
   const cells = row.getVisibleCells().filter((cell) => cell.column.id !== EXPANDER_COLUMN_ID);
   const titleCells = cells.filter((cell) => cell.column.columnDef.meta?.cardTitle);
-  const isActionCell = (cell) => cell.column.columnDef.header === '';
+  const isActionCell = (cell) => cell.column.columnDef.header === '' || cell.column.columnDef.meta?.cardAction === true;
   const fieldCells = cells.filter((cell) => !cell.column.columnDef.meta?.cardTitle && !isActionCell(cell));
   const actionCells = cells.filter(isActionCell);
   return (

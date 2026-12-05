@@ -19,6 +19,7 @@ const PROGRAMMATIC_FOCUS_TARGETS = [
   '/src/components/ui/popover.jsx',
   '/src/features/identity/pages/ReviewEmailChangePage.jsx',
   '/src/features/identity/pages/ActivateAccount.jsx',
+  '/src/features/enrollment/pages/SolicitudDeIngresoDetalle.jsx',
   '/src/features/workspace/pages/AlumnoInicio.jsx',
   '/src/features/workspace/components/HomeTaskCard.jsx',
   '/src/components/HeroSlider.jsx',

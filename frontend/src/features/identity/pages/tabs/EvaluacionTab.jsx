@@ -26,6 +26,7 @@ const GRADE_COLUMNS = [
     id: 'item',
     header: 'Ítem',
     enableSorting: false,
+    meta: { cardTitle: true },
     cell: ({ row }) => <b className="font-semibold text-ink">{gradeItemLabel(row.original.type)}</b>,
   },
   { id: 'sequence', header: 'N.º', enableSorting: false, meta: { align: 'right' }, cell: ({ row }) => row.original.sequenceNumber },
@@ -79,7 +80,6 @@ function GradesPanel({ kind, section }) {
         isError={grades.isError}
         onRetry={() => grades.refetch()}
         errorMessage="No se pudieron cargar las notas."
-        mobileLayout="table"
         minWidth={0}
         emptyState={<EmptyState icon="📝" title="Sin notas cargadas" description="Esta cursada todavía no tiene notas." />}
       />

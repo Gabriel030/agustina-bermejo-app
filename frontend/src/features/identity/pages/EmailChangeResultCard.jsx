@@ -14,7 +14,7 @@ export function EmailChangeResultCard({ tone, icon: Icon, title, description, ac
         <Icon size={32} aria-hidden="true" />
       </div>
       <div>
-        <p className="font-heading text-lg font-bold text-ink">{title}</p>
+        <p className="font-heading text-size-17 font-bold text-ink">{title}</p>
         {description && <p className="mt-1 text-size-13 leading-snug text-ink-soft">{description}</p>}
       </div>
       {action}

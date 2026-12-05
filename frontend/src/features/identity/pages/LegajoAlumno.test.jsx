@@ -46,11 +46,42 @@ describe('LegajoAlumno — load failure', () => {
 
     expect(await screen.findByRole('alert')).toHaveTextContent('No pudimos cargar el legajo');
     expect(screen.queryByRole('tab', { name: 'Datos personales' })).not.toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1, name: 'Legajo del alumno' })).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Reintentar' }));
 
     expect(await screen.findByText('Pérez, Lucía')).toBeInTheDocument();
     expect(screen.getByRole('tab', { name: 'Datos personales' })).toBeInTheDocument();
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  });
+
+  it('showsTheStudentNameAsThePageTitleWithDniAndStatusAndTheEnrollAction', async () => {
+    server.use(http.get(`${API}/students/9`, () => HttpResponse.json(STUDENT)), http.get(`${API}/*`, () => HttpResponse.json([])));
+    renderWithProviders(
+      <Routes>
+        <Route path="/:rol/alumnos/:id" element={<LegajoAlumno />} />
+      </Routes>,
+      { route: '/preceptor/alumnos/9' },
+    );
+
+    expect(await screen.findByRole('heading', { level: 1, name: 'Pérez, Lucía' })).toBeInTheDocument();
+    expect(screen.getByText('DNI 30111222')).toBeInTheDocument();
+    expect(screen.getByText('Activo')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Inscribir' })).toHaveAttribute('href', '/preceptor/alumnos/9/inscribir');
+    screen.getAllByRole('tab').forEach((tab) => expect(tab).not.toHaveClass('flex-1'));
+  });
+
+  it('showsNoTitleAndNoEnrollActionForAWithdrawnStudent', async () => {
+    server.use(http.get(`${API}/students/9`, () => HttpResponse.json({ ...STUDENT, status: 'DELETED' })), http.get(`${API}/*`, () => HttpResponse.json([])));
+    renderWithProviders(
+      <Routes>
+        <Route path="/:rol/alumnos/:id" element={<LegajoAlumno />} />
+      </Routes>,
+      { route: '/preceptor/alumnos/9' },
+    );
+
+    expect(await screen.findByText('Dado de baja')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1, name: 'Pérez, Lucía' })).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Inscribir' })).not.toBeInTheDocument();
   });
 
   it('shows the minor indicator, the guardian and the emergency contact in the personal data tab', async () => {

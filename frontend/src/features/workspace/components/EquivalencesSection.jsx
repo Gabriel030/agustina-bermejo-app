@@ -151,7 +151,7 @@ function EquivalenceCards({ equivalences, onOpen }) {
   return (
     <ul className="flex flex-col gap-2.5">
       {equivalences.map((equivalence) => (
-        <li key={equivalence.id} className="flex flex-col gap-2 rounded-xl bg-neutral-bg/60 p-3 text-size-13">
+        <li key={equivalence.id} className="flex flex-col gap-2 rounded-xl border border-border bg-surface p-3 text-size-13">
           <SubjectLabel equivalence={equivalence} />
           <div className="text-ink-soft">
             {equivalence.originSubjectName} · <span className="tabular-nums">{equivalence.resolutionNumber}</span>
@@ -198,7 +198,7 @@ export function EquivalencesSection({ programEnrollmentId, readOnlyNotice = fals
       className="flex flex-col gap-3 p-4 focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-(--focus-ring)"
     >
       <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
-        <h2 id="equivalences-title" className="font-heading text-base font-bold text-ink">
+        <h2 id="equivalences-title" className="font-heading text-size-16 font-bold text-ink">
           Equivalencias
         </h2>
         {readOnlyNotice && <StatusPill tone="neutral" icon={Eye}>Solo lectura</StatusPill>}
