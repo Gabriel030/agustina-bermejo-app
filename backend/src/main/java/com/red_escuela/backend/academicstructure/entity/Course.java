@@ -144,7 +144,7 @@ public class Course {
         if (waitlistDeadlineOffsetDays == null) {
             return term.getEndDate() != null && today.isAfter(term.getEndDate().toLocalDate());
         }
-        return !today.isBefore(waitlistDeadline());
+        return today.isAfter(waitlistDeadline());
     }
 
     @Column(name = "duration_hours")
