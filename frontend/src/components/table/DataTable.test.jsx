@@ -228,6 +228,29 @@ describe('DataTable', () => {
     expect(within(footer).getByRole('button', { name: 'Ver partes' })).toBeInTheDocument();
   });
 
+  it('moves a column marked as cardAction to the card footer even with a function header', () => {
+    vi.spyOn(window, 'matchMedia').mockImplementation(() => ({ matches: true, addEventListener() {}, removeEventListener() {} }));
+    const withAction = [
+      ...columns,
+      { id: 'actions', header: () => <span className="sr-only">Acciones</span>, enableSorting: false, meta: { cardAction: true }, cell: () => <a href="/x">Abrir</a> },
+    ];
+    renderTable({ columns: withAction, renderExpanded: () => <p>Detalle</p>, expandLabel: 'Ver partes' });
+
+    const footer = screen.getAllByRole('link', { name: 'Abrir' })[0].closest('.border-t');
+    expect(within(footer).getByRole('button', { name: 'Ver partes' })).toBeInTheDocument();
+  });
+
+  it('keeps a function header column without cardAction as a loose field in the card', () => {
+    vi.spyOn(window, 'matchMedia').mockImplementation(() => ({ matches: true, addEventListener() {}, removeEventListener() {} }));
+    const withAction = [
+      ...columns,
+      { id: 'actions', header: () => <span className="sr-only">Acciones</span>, enableSorting: false, cell: () => <a href="/x">Abrir</a> },
+    ];
+    renderTable({ columns: withAction, renderExpanded: () => <p>Detalle</p>, expandLabel: 'Ver partes' });
+
+    expect(screen.getAllByRole('link', { name: 'Abrir' })[0].closest('.border-t')).toBeNull();
+  });
+
   it('capitalizes the filter label in the mobile toolbar', () => {
     vi.spyOn(window, 'matchMedia').mockImplementation(() => ({ matches: true, addEventListener() {}, removeEventListener() {} }));
     renderTable();

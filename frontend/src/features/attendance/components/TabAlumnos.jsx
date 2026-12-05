@@ -40,6 +40,7 @@ const COLUMNS = [
     id: 'studentName',
     header: 'Alumno',
     accessorKey: 'studentName',
+    meta: { cardTitle: true },
     sortingFn: (a, b) => a.original.studentName.localeCompare(b.original.studentName, 'es'),
     cell: ({ row }) => <span className="font-semibold text-ink">{row.original.studentName}</span>,
   },

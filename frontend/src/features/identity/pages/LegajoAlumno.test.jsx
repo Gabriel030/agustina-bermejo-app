@@ -46,6 +46,7 @@ describe('LegajoAlumno — load failure', () => {
 
     expect(await screen.findByRole('alert')).toHaveTextContent('No pudimos cargar el legajo');
     expect(screen.queryByRole('tab', { name: 'Datos personales' })).not.toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1, name: 'Legajo del alumno' })).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Reintentar' }));
 
     expect(await screen.findByText('Pérez, Lucía')).toBeInTheDocument();
@@ -66,6 +67,7 @@ describe('LegajoAlumno — load failure', () => {
     expect(screen.getByText('DNI 30111222')).toBeInTheDocument();
     expect(screen.getByText('Activo')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Inscribir' })).toHaveAttribute('href', '/preceptor/alumnos/9/inscribir');
+    screen.getAllByRole('tab').forEach((tab) => expect(tab).not.toHaveClass('flex-1'));
   });
 
   it('showsNoTitleAndNoEnrollActionForAWithdrawnStudent', async () => {
@@ -78,6 +80,7 @@ describe('LegajoAlumno — load failure', () => {
     );
 
     expect(await screen.findByText('Dado de baja')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1, name: 'Pérez, Lucía' })).toBeInTheDocument();
     expect(screen.queryByRole('link', { name: 'Inscribir' })).not.toBeInTheDocument();
   });
 

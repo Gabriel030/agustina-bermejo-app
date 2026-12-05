@@ -86,7 +86,7 @@ export function LegajoAlumno() {
 
   return (
     <PageContainer
-      title={isReady ? `${legajo.apellido}, ${legajo.nombre}` : undefined}
+      title={isReady ? `${legajo.apellido}, ${legajo.nombre}` : 'Legajo del alumno'}
       description={
         isReady ? (
           <span className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
@@ -115,19 +115,19 @@ export function LegajoAlumno() {
           {!isError && (
           <Tabs value={activeTab} onValueChange={setActiveTab}>
             <TabsList variant="line">
-              <TabsTrigger value="datos-personales" className="flex-1">
+              <TabsTrigger value="datos-personales">
                 Datos personales
               </TabsTrigger>
-              <TabsTrigger value="academico" className="flex-1">
+              <TabsTrigger value="academico">
                 Académico
               </TabsTrigger>
-              <TabsTrigger value="evaluacion" className="flex-1">
+              <TabsTrigger value="evaluacion">
                 Evaluación
               </TabsTrigger>
-              <TabsTrigger value="plan-de-estudio" className="flex-1">
+              <TabsTrigger value="plan-de-estudio">
                 Plan de estudio
               </TabsTrigger>
-              <TabsTrigger value="financiero" className="flex-1">
+              <TabsTrigger value="financiero">
                 Financiero
               </TabsTrigger>
             </TabsList>

@@ -139,7 +139,7 @@ function buildSubjectColumns(permissions, onAction) {
       id: 'actions',
       header: () => <span className="sr-only">Acciones</span>,
       enableSorting: false,
-      meta: { align: 'right' },
+      meta: { align: 'right', cardAction: true },
       cell: ({ row }) => (
         <EnrollmentActionsMenu
           actions={sectionActionsOf(row.original, permissions)}

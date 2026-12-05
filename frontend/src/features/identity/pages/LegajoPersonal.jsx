@@ -74,7 +74,7 @@ export function LegajoPersonal() {
 
   return (
     <PageContainer
-      title={isReady ? nombre : undefined}
+      title={isReady ? nombre : 'Legajo de personal'}
       description={
         isReady ? (
           <span className="flex flex-wrap items-center gap-x-3 gap-y-1.5">

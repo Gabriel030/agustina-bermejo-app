@@ -107,7 +107,7 @@ export function TabAsistencia({ carreraId }) {
                   <span className="text-size-13 font-semibold text-ink-faint">{inscripcion.subjectCode ?? '—'}</span>
                   <span className="flex-1 text-size-13-5 font-semibold text-ink">{inscripcion.subjectName}</span>
                   {inscripcion.curricularYear != null && (
-                    <span className="hidden text-xs text-ink-faint sm:inline">{inscripcion.curricularYear}° año</span>
+                    <span className="hidden text-size-12 text-ink-faint sm:inline">{inscripcion.curricularYear}° año</span>
                   )}
                   <StatusPill tone={pill.tone}>{pill.label}</StatusPill>
                 </Button>
