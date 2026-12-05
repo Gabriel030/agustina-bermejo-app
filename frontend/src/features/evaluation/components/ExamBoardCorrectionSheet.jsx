@@ -12,6 +12,7 @@ import { cn } from '@/lib/utils';
 import { CORRECTION_REASON_MAX, CORRECTION_REASON_MIN } from '../lib/gradeCorrection';
 import { boardCorrectionForm, correctionChangeRows } from '../lib/examBoardGrades';
 import { formatScore } from '../lib/gradeGrid';
+import { Notice } from '@/components/Notice';
 
 const STEPS = [
   { key: 'data', label: 'Datos' },
@@ -30,9 +31,9 @@ function CorrectionSteps({ row, saving, failure, onClose, onConfirm }) {
     <div className="flex flex-col gap-4">
       <Stepper pasos={STEPS} pasoActual={step} pasosVisitados={step === 'confirm' ? ['data', 'confirm'] : ['data']} />
       {failure && (
-        <p role="alert" className="rounded-xl bg-danger-bg px-3 py-2.5 text-size-13 font-semibold text-pill-danger">
+        <Notice tone="danger" role="alert" className="font-semibold">
           {failure}
-        </p>
+        </Notice>
       )}
       {step === 'data' ? (
         <>
@@ -69,9 +70,9 @@ function CorrectionSteps({ row, saving, failure, onClose, onConfirm }) {
           >
             {absent ? 'Ausente ✓' : 'Marcar Ausente'}
           </Toggle>
-          {form.scoreInvalid && <p className="text-xs text-danger">Ingresá una nota de 1 a 10 con hasta dos decimales.</p>}
-          {form.unchanged && <p className="text-xs text-danger">La nota nueva es igual a la actual.</p>}
-          {absent && <p className="text-xs text-ink-soft">Se quita la nota y queda en el historial. Después solo se puede volver a cargar una nota.</p>}
+          {form.scoreInvalid && <p className="text-size-12 text-danger">Ingresá una nota de 1 a 10 con hasta dos decimales.</p>}
+          {form.unchanged && <p className="text-size-12 text-danger">La nota nueva es igual a la actual.</p>}
+          {absent && <p className="text-size-12 text-ink-soft">Se quita la nota y queda en el historial. Después solo se puede volver a cargar una nota.</p>}
           <div className="flex flex-col gap-1.5">
             <Label htmlFor="board-correction-reason">Motivo</Label>
             <Textarea
@@ -82,7 +83,7 @@ function CorrectionSteps({ row, saving, failure, onClose, onConfirm }) {
               aria-invalid={counterBad || undefined}
               onChange={(event) => setReasonText(event.target.value)}
             />
-            <span className={cn('text-right text-xs', counterBad ? 'text-danger' : 'text-ink-faint')}>{`${reasonText.length}/${CORRECTION_REASON_MAX} · mínimo ${CORRECTION_REASON_MIN}`}</span>
+            <span className={cn('text-right text-size-12', counterBad ? 'text-danger' : 'text-ink-faint')}>{`${reasonText.length}/${CORRECTION_REASON_MAX} · mínimo ${CORRECTION_REASON_MIN}`}</span>
           </div>
           <div className="flex justify-end gap-2">
             <Button type="button" variant="outline" onClick={onClose} className="min-h-11 md:min-h-8">
@@ -97,7 +98,7 @@ function CorrectionSteps({ row, saving, failure, onClose, onConfirm }) {
         <>
           <ChangesTable rows={correctionChangeRows(row, form)} />
           <div className="flex flex-col gap-1">
-            <span className="text-xs font-semibold text-ink-soft">Motivo</span>
+            <span className="text-size-12 font-semibold text-ink-soft">Motivo</span>
             <p className="whitespace-pre-wrap border-l-[3px] border-primary pl-3 text-size-13 text-ink-soft">{form.reason}</p>
           </div>
           <p className="border-l-[3px] border-border pl-3 text-size-12-5 leading-relaxed text-ink-soft">

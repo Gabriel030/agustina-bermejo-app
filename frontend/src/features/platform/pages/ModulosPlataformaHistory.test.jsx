@@ -8,6 +8,7 @@ import { server } from '@/test/mocks/server';
 import { renderWithProviders } from '@/test/renderWithProviders';
 import { ModulosPlataforma } from './ModulosPlataforma';
 import { installFixedClock } from '@/test/fixedClock';
+import { restoreViewport, useCompactViewport } from '@/test/compactViewport';
 
 const API = 'http://localhost:8080';
 const FEATURES_URL = `${API}/platform/features`;
@@ -100,6 +101,21 @@ describe('ModulosPlataforma history and previous check', () => {
     expect(within(rows[1]).getByText('Prueba de cálculo')).toBeInTheDocument();
     expect(within(rows[2]).getByText('Habilitado')).toBeInTheDocument();
     expect(within(rows[2]).getByText('Deshabilitado')).toBeInTheDocument();
+  });
+
+  it('showsTheChangesAsCardsWithoutATableOnNarrowScreens', async () => {
+    useCompactViewport();
+    server.use(
+      http.get(FEATURES_URL, () => HttpResponse.json(features())),
+      http.get(`${FEATURES_URL}/changes`, () => HttpResponse.json(page([change(1)]))),
+    );
+    renderWithProviders(<ModulosPlataforma />);
+
+    const section = await screen.findByRole('region', { name: 'Historial de cambios' });
+    expect(await within(section).findByText('Prueba de cálculo')).toBeInTheDocument();
+    expect(within(section).queryByRole('table')).not.toBeInTheDocument();
+    expect(within(section).getByText('Plataforma Admin')).toBeInTheDocument();
+    restoreViewport();
   });
 
   it('filtersByModuleAndPagesWithTheRequestedParameters', async () => {

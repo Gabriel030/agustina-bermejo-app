@@ -2,7 +2,7 @@
 
 Fuente: `frontend/src/routes/roleMenu.js` (menús por rol) y `frontend/src/features/*/routes.jsx` (rutas reales), base `origin/develop` 79885507, 28-nov-2026. Subdirector hereda las rutas de Administrativo salvo las marcadas `excludeSubdirector` (`frontend/src/routes/featureRoutes.jsx`). Una entrada de menú solo se muestra si tiene pantalla real (`frontend/src/routes/menuAccess.js`).
 
-Cifras: 146 rutas únicas (públicas y por rol), 114 entradas de menú entre los 7 roles, 55 tareas en el esqueleto.
+Cifras: 146 rutas únicas (públicas y por rol), 114 entradas de menú entre los 7 roles, 56 tareas en el esqueleto.
 
 Carpetas en inglés (kebab-case) por regla de nombres de archivo. Equivalencia con el Issue: primer-dia → `first-day`, permisos-y-roles → `roles-and-permissions`, armar-el-anio → `set-up-school-year`, mes-y-anio → `monthly-and-yearly`, alumnos → `students`, mesas-y-egreso → `exams-and-graduation`, importacion → `data-import`, avisos-e-invitaciones → `notices-and-invitations`, institucion → `institution`, cobranza → `billing`.
 
@@ -45,6 +45,7 @@ Carpetas en inglés (kebab-case) por regla de nombres de archivo. Equivalencia c
 | `students/withdraw-and-change-section.md` | Dar de baja una inscripción o cambiar de comisión | Alumno, Preceptor, Administrativo, Subdirector, Director | H |
 | `students/enrollment-exceptions.md` | Resolver excepciones de inscripción | Director | H |
 | `students/informative-sessions.md` | Reuniones informativas | Alumno | H |
+| `students/manage-informative-sessions.md` | Programar reuniones informativas | Preceptor, Director | H |
 | `exams-and-graduation/exam-boards.md` | Crear y gestionar mesas de examen | Docente, Preceptor, Administrativo, Subdirector, Director | I |
 | `exams-and-graduation/exam-registration.md` | Inscribirse a una mesa de examen | Alumno | I |
 | `exams-and-graduation/verify-graduation.md` | Verificar un egreso | Administrativo, Subdirector | I |
@@ -64,6 +65,7 @@ Carpetas en inglés (kebab-case) por regla de nombres de archivo. Equivalencia c
 | `institution/backups.md` | Hacer y restaurar backups | Director, Admin de plataforma | J |
 | `institution/platform-modules.md` | Activar módulos de la plataforma | Admin de plataforma | J |
 | `institution/first-director.md` | Crear el primer director | Admin de plataforma | J |
+| `institution/whatsapp-api.md` | Encender o apagar WhatsApp | Director | J |
 | `billing/billing-pending-redesign.md` | Cobranza (pendiente de rediseño) | Alumno, Administrativo, Subdirector, Director | J |
 
 ## 2. Pantallas y rutas reales (tabla principal)
@@ -96,6 +98,7 @@ Una fila por ruta. «En menú de» indica roles donde la ruta aparece como entra
 | `/verificar-email` | todos | — | first-day/sign-in-and-activate | E | Entrada por enlace del correo |
 | `/verificar/:code` | todos | — | exams-and-graduation/student-certificates | I | Entrada pública por código QR |
 | `ajustes-del-instituto` | director | director | institution/institution-settings | J |  |
+| `whatsapp` | director | director | institution/whatsapp-api | J |  |
 | `alumnos` | preceptor, administrativo, subdirector, director | preceptor, administrativo, subdirector, director | students/student-registry | H |  |
 | `alumnos/:id` | preceptor, administrativo, subdirector, director | — | students/student-registry | H |  |
 | `alumnos/:id/descuentos/nuevo` | administrativo, subdirector, director | — | billing/billing-pending-redesign | J |  |
@@ -211,7 +214,7 @@ Una fila por ruta. «En menú de» indica roles donde la ruta aparece como entra
 | `primer-director` | platform_admin | platform_admin | institution/first-director | J |  |
 | `recordatorios-de-pago` | administrativo, subdirector, director | administrativo, subdirector, director | billing/billing-pending-redesign | J |  |
 | `recordatorios-de-pago/mails-simulados` | administrativo, subdirector, director | — | billing/billing-pending-redesign | J |  |
-| `reuniones-informativas` | alumno | alumno | students/informative-sessions | H |  |
+| `reuniones-informativas` | alumno, preceptor, director | alumno, preceptor, director | students/informative-sessions, students/manage-informative-sessions | H |  |
 | `revisar-configuracion/:sectionId` | director | — | students/grades-and-evaluation | H |  |
 | `solicitudes-de-asistencia` | preceptor, administrativo, subdirector, director | preceptor, administrativo, subdirector, director | students/attendance-requests | H |  |
 | `solicitudes-de-ingreso` | preceptor, administrativo, subdirector | preceptor, administrativo, subdirector | students/enrollment-applications | H |  |

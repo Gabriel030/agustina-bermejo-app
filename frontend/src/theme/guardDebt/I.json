@@ -1,0 +1,71 @@
+{
+  "noDirectUiTableImport": [
+    "/src/features/help/components/HelpMarkdown.jsx",
+    "/src/features/identity/components/NotificationMatrix.jsx",
+    "/src/features/identity/legal/legalContent.jsx",
+    "/src/features/identity/pages/EmailChangeComparisonTable.jsx",
+    "/src/features/workspace/components/EquivalenceComparisonTable.jsx",
+    "/src/features/workspace/components/EquivalencesSection.jsx",
+    "/src/features/workspace/components/TabPlanDeEstudio.jsx"
+  ],
+  "noHandMadeNoticeBox": [
+    "/src/features/academic-structure/pages/CarreraDetalle.jsx",
+    "/src/features/academic-structure/pages/CursoDetalle.jsx",
+    "/src/features/academic-structure/pages/DirectorOfertaCicloDetalle.jsx",
+    "/src/features/attendance/components/SeccionAsistencia.jsx",
+    "/src/features/enrollment/components/InformativeSessionCard.jsx",
+    "/src/features/graduation/pages/AdministrativoEgresosPorVerificar.jsx",
+    "/src/features/graduation/pages/DirectorAprobacionesEgresos.jsx",
+    "/src/features/graduation/procedures/components/ProcedureDetail.jsx",
+    "/src/features/help/components/HelpMarkdown.jsx",
+    "/src/features/identity/components/ContactConsentMatrix.jsx",
+    "/src/features/identity/components/NotificationMatrix.jsx",
+    "/src/features/identity/consent/FirstLoginConsentGate.jsx",
+    "/src/features/identity/legal/LegalDocumentPage.jsx",
+    "/src/features/identity/steps/GuardianStep.jsx"
+  ],
+  "noHandWrittenPageHeading": [
+    "/src/features/academic-structure/pages/CarreraDetalle.jsx",
+    "/src/features/academic-structure/pages/CursoDetalle.jsx",
+    "/src/features/academic-structure/pages/DirectorOfertaCicloDetalle.jsx",
+    "/src/features/identity/consent/FirstLoginConsentGate.jsx",
+    "/src/features/identity/legal/GuardianWaitingScreen.jsx",
+    "/src/features/identity/legal/LegalDocumentPage.jsx",
+    "/src/pages/RolePicker.jsx"
+  ],
+  "noSubFloorTextSize": [
+    "/src/features/academic-structure/components/plan-versions/PlanVersionsTab.jsx",
+    "/src/features/academic-structure/pages/CarreraDetalle.jsx",
+    "/src/features/academic-structure/pages/CursoDetalle.jsx",
+    "/src/features/enrollment/components/InformativeSessionCard.jsx",
+    "/src/features/enrollment/components/TopNavCatalogPanel.jsx",
+    "/src/features/help/components/HelpToc.jsx",
+    "/src/features/help/pages/HelpPage.jsx",
+    "/src/features/identity/components/EditStudentPersonalDataForm.jsx",
+    "/src/features/identity/components/EnrollmentPicker.jsx",
+    "/src/features/identity/legal/LegalAcceptancesTab.jsx"
+  ],
+  "noTailwindTextScale": [
+    "/src/features/academic-structure/components/HolidayCalendar.jsx",
+    "/src/features/academic-structure/pages/CarreraDetalle.jsx",
+    "/src/features/academic-structure/pages/CursoDetalle.jsx",
+    "/src/features/academic-structure/pages/DirectorOfertaCicloDetalle.jsx",
+    "/src/features/broadcasts/pages/BroadcastDetailPage.jsx",
+    "/src/features/data-import/pages/DataImportDetailPage.jsx",
+    "/src/features/enrollment/components/InformativeSessionCard.jsx",
+    "/src/features/graduation/procedures/components/ProcedureDetail.jsx",
+    "/src/features/help/components/HelpMarkdown.jsx",
+    "/src/features/help/components/HelpTaskArticle.jsx",
+    "/src/features/identity/components/ChangeDiffTable.jsx",
+    "/src/features/identity/components/ContactConsentMatrix.jsx",
+    "/src/features/identity/components/EnrollmentActionsMenu.jsx",
+    "/src/features/identity/components/NotificationMatrix.jsx",
+    "/src/features/identity/components/RoleEntryPreference.jsx",
+    "/src/features/identity/consent/FirstLoginConsentGate.jsx",
+    "/src/features/identity/legal/GuardianWaitingScreen.jsx",
+    "/src/features/identity/legal/LegalDocumentPage.jsx",
+    "/src/features/identity/steps/GuardianStep.jsx",
+    "/src/pages/NoAutorizado.jsx",
+    "/src/pages/RolePicker.jsx"
+  ]
+}

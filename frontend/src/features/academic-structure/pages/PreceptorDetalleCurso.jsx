@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import { useNavigate, useParams, Link } from 'react-router-dom';
 import { useRoleBasePath } from '@/features/academic-structure/hooks/useRoleBasePath';
-import { ChevronLeft, Users, MapPin, Clock, ClipboardList, Pencil, Plus } from 'lucide-react';
+import { Users, MapPin, Clock, ClipboardList, Pencil, Plus } from 'lucide-react';
 import { PageContainer } from '@/components/PageContainer';
 import { GlassCard } from '@/components/GlassCard';
 import { StatusPill } from '@/components/StatusPill';
@@ -170,7 +170,7 @@ function SeccionDetalle({ ciclo }) {
 function Campo({ label, valor }) {
   return (
     <div>
-      <div className="text-size-11 font-medium uppercase tracking-wide text-ink-faint">{label}</div>
+      <div className="text-size-12 font-medium uppercase tracking-wide text-ink-faint">{label}</div>
       <div className="mt-0.5 text-size-13-5 text-ink">{valor}</div>
     </div>
   );
@@ -222,27 +222,19 @@ export function PreceptorDetalleCurso() {
   }
 
   return (
-    <PageContainer>
+    <PageContainer
+      title={curso?.name}
+      description={formatCourseDuration(curso?.durationMonths)}
+      back={{ to: `${basePath}/oferta-academica?tab=cursos`, label: 'Oferta académica' }}
+      action={
+        basePath !== '/director' && (
+          <Button variant="primary" onClick={() => navigate(`${basePath}/oferta-academica/nuevo-ciclo`)}>
+            Iniciar alta de ciclo
+          </Button>
+        )
+      }
+    >
       <div className="flex flex-col gap-4">
-        <div>
-          <Link
-            to={`${basePath}/oferta-academica?tab=cursos`}
-            className="mb-1 flex items-center gap-1 text-size-12 text-ink-faint hover:text-ink"
-          >
-            <ChevronLeft className="h-3.5 w-3.5" />
-            Oferta académica
-          </Link>
-          <div className="flex items-center justify-between">
-            <h1 className="font-heading text-xl font-bold text-ink">{curso?.name}</h1>
-            {basePath !== '/director' && (
-              <Button variant="primary" onClick={() => navigate(`${basePath}/oferta-academica/nuevo-ciclo`)}>
-                Iniciar alta de ciclo
-              </Button>
-            )}
-          </div>
-          <div className="mt-0.5 text-size-13 text-ink-faint">{formatCourseDuration(curso?.durationMonths)}</div>
-        </div>
-
         {loadingCiclos ? (
           <Skeleton className="h-[200px] w-full rounded-2xl" />
         ) : ciclosFailed ? (

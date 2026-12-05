@@ -1,0 +1,42 @@
+---
+title: Programar reuniones informativas
+section: students
+roles: [preceptor, director]
+status: publicado
+screens: ["reuniones-informativas"]
+last_review: 2026-12-04
+---
+
+## Para qué sirve
+
+Programar las reuniones informativas que el alumnado ve en **Reuniones informativas** y reservar su lugar.
+
+## Quién puede
+
+- **Preceptor y Director:** crean, editan y cancelan reuniones si tienen el permiso para gestionarlas.
+- Sin ese permiso la pantalla se ve, pero al guardar o cancelar aparece un aviso y los datos quedan en el formulario.
+
+## Pasos
+
+1. Entrá a **Inscripciones › Reuniones informativas** y tocá **Nueva reunión**.
+2. Completá título, fecha, hora (formato 24 h, por ejemplo 18:30) y modalidad. Online pide el enlace y Presencial el lugar.
+3. Si querés, elegí una carrera y un tope de lugares. Vacío significa sin tope.
+4. Tocá **Crear reunión**. Para cambiar una reunión próxima, tocá su fila, editá y **Guardar cambios**.
+5. Para cancelarla, abrila y tocá **Cancelar reunión**; confirmá en el aviso.
+
+## Reglas
+
+- Las solapas separan **Próximas**, **Realizadas** y **Canceladas**.
+- «Realizadas» son las programadas cuya fecha ya pasó: se ven pero no se editan.
+- La capacidad no puede ser menor a los lugares ya reservados.
+
+## Qué pasa después
+
+- El alumnado ve la reunión en su pantalla y puede reservar lugar.
+- Al cancelar, la reunión deja de verse para el alumnado y queda en **Canceladas**. No se puede deshacer.
+
+## Errores comunes
+
+- «La capacidad no puede ser menor a los lugares ya reservados»: subí el tope o dejalo vacío.
+- «La charla ya comenzó» o «La charla no está programada»: la reunión cambió de estado; recargá la lista.
+- Al cancelar o cambiar fecha o modalidad no se envía aviso automático: avisá a quienes reservaron por otro medio.

@@ -6,7 +6,6 @@ import { Label } from '@/components/ui/label';
 import { NativeSelect } from '@/components/ui/native-select';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { Stepper } from '@/components/Stepper';
-import { Notice } from '@/components/Notice';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { describeError } from '@/api/describeError';
 import { cn } from '@/lib/utils';
@@ -24,6 +23,7 @@ import {
   shiftForSection,
   slotsToDrafts,
 } from '@/features/academic-structure/lib/sectionScheduleRequest';
+import { Notice } from '@/components/Notice';
 
 const STEPS = [
   { key: 'edit', label: 'Horario nuevo' },
@@ -172,7 +172,7 @@ export function SectionScheduleRequestSheet({ section, cycleId, open, onClose })
               Pedí un cambio de día, hora o aula. El Director lo tiene que aprobar antes de que se aplique.
             </p>
             <div className="rounded-2xl bg-surface/50 px-4 py-3">
-              <p className="text-size-11 font-medium uppercase tracking-wide text-ink-faint">Horario actual</p>
+              <p className="text-size-12 font-medium uppercase tracking-wide text-ink-faint">Horario actual</p>
               <ul className="mt-1 flex flex-col gap-0.5 text-size-13 text-ink">
                 {(section.slots ?? []).map((slot, index) => (
                   <li key={index}>{formatSlot(slot)}</li>

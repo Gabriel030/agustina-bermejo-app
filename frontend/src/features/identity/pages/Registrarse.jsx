@@ -1,7 +1,10 @@
 import { useEffect, useState } from 'react';
 import { postLoginPathFor } from '@/lib/activeRole';
 import { Link, useNavigate } from 'react-router-dom';
+import { CircleAlert } from 'lucide-react';
+import { AuthCardTitle } from '@/components/AuthCardTitle';
 import { GlassCard } from '@/components/GlassCard';
+import { Notice } from '@/components/Notice';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { PasswordInput } from '@/components/ui/password-input';
@@ -114,15 +117,16 @@ export function Registrarse() {
   return (
     <div className="flex min-h-screen items-center justify-center px-4 py-8">
       <GlassCard className="w-full max-w-[480px] p-6 pb-7 sm:p-10 sm:pb-8">
-        <div className="mb-6 text-center">
-          <h1 className="font-heading text-lg font-bold tracking-tight text-ink">Creá tu cuenta</h1>
-          <p className="mt-0.5 text-sm text-ink-faint">Registrate para solicitar una carrera o anotarte a un curso</p>
-        </div>
+        <AuthCardTitle
+          title="Creá tu cuenta"
+          subtitle="Registrate para solicitar una carrera o anotarte a un curso"
+          className="mb-6"
+        />
 
         <form onSubmit={handleSubmit} className="flex flex-col gap-3.5">
           <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
             <div>
-              <div className="mb-1.5 text-xs font-semibold text-ink-soft">Nombre</div>
+              <div className="mb-1.5 text-size-12 font-semibold text-ink-soft">Nombre</div>
               <Input
                 autoFocus
                 placeholder="Nombre"
@@ -133,7 +137,7 @@ export function Registrarse() {
               />
             </div>
             <div>
-              <div className="mb-1.5 text-xs font-semibold text-ink-soft">Apellido</div>
+              <div className="mb-1.5 text-size-12 font-semibold text-ink-soft">Apellido</div>
               <Input
                 placeholder="Apellido"
                 value={apellido}
@@ -145,7 +149,7 @@ export function Registrarse() {
           </div>
 
           <div>
-            <div className="mb-1.5 text-xs font-semibold text-ink-soft">Email</div>
+            <div className="mb-1.5 text-size-12 font-semibold text-ink-soft">Email</div>
             <Input
               type="email"
               placeholder="tu@email.com"
@@ -154,12 +158,12 @@ export function Registrarse() {
               required
               disabled={enviando}
             />
-            <div className="mt-1 text-size-11-5 text-ink-faint">Este email va a ser tu usuario para ingresar.</div>
+            <div className="mt-1 text-size-12 text-ink-faint">Este email va a ser tu usuario para ingresar.</div>
           </div>
 
           <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
             <div>
-              <div className="mb-1.5 text-xs font-semibold text-ink-soft">Contraseña</div>
+              <div className="mb-1.5 text-size-12 font-semibold text-ink-soft">Contraseña</div>
               <PasswordInput
                 placeholder="Contraseña"
                 value={password}
@@ -169,7 +173,7 @@ export function Registrarse() {
               />
             </div>
             <div>
-              <div className="mb-1.5 text-xs font-semibold text-ink-soft">Repetir contraseña</div>
+              <div className="mb-1.5 text-size-12 font-semibold text-ink-soft">Repetir contraseña</div>
               <PasswordInput
                 placeholder="Repetir contraseña"
                 value={repetirPassword}
@@ -179,10 +183,10 @@ export function Registrarse() {
               />
             </div>
           </div>
-          <div className="-mt-1.5 text-size-11-5 text-ink-faint">Mínimo {PASSWORD_MIN_LENGTH} caracteres, con una mayúscula y un número.</div>
+          <div className="-mt-1.5 text-size-12 text-ink-faint">Mínimo {PASSWORD_MIN_LENGTH} caracteres, con una mayúscula y un número.</div>
 
           <div>
-            <label htmlFor="birth-date" className="mb-1.5 block text-xs font-semibold text-ink-soft">
+            <label htmlFor="birth-date" className="mb-1.5 block text-size-12 font-semibold text-ink-soft">
               Fecha de nacimiento
             </label>
             <Input
@@ -200,7 +204,7 @@ export function Registrarse() {
             <fieldset className="flex flex-col gap-3.5 rounded-lg border border-border p-3">
               <legend className="px-1.5 text-size-13 font-bold text-ink">Responsable (obligatorio para menores de 18)</legend>
               <div>
-                <label htmlFor="guardian-name" className="mb-1.5 block text-xs font-semibold text-ink-soft">
+                <label htmlFor="guardian-name" className="mb-1.5 block text-size-12 font-semibold text-ink-soft">
                   Nombre del responsable
                 </label>
                 <Input
@@ -213,7 +217,7 @@ export function Registrarse() {
                 />
               </div>
               <div>
-                <label htmlFor="guardian-email" className="mb-1.5 block text-xs font-semibold text-ink-soft">
+                <label htmlFor="guardian-email" className="mb-1.5 block text-size-12 font-semibold text-ink-soft">
                   Correo del responsable
                 </label>
                 <Input
@@ -227,7 +231,7 @@ export function Registrarse() {
                 />
               </div>
               <div>
-                <label htmlFor="guardian-relationship" className="mb-1.5 block text-xs font-semibold text-ink-soft">
+                <label htmlFor="guardian-relationship" className="mb-1.5 block text-size-12 font-semibold text-ink-soft">
                   Vínculo con el responsable
                 </label>
                 <Input
@@ -240,7 +244,7 @@ export function Registrarse() {
                   disabled={enviando}
                 />
               </div>
-              <p className="text-size-11-5 text-ink-faint">
+              <p className="text-size-12 text-ink-faint">
                 La aceptación de los documentos la confirma tu responsable desde el correo que le enviamos.
               </p>
             </fieldset>
@@ -255,11 +259,16 @@ export function Registrarse() {
           />
 
           {errorInstitucion && (
-            <div className="rounded-lg bg-danger-bg px-3 py-2 text-xs font-medium text-danger">
+            <Notice tone="danger" role="alert">
               No pudimos preparar el registro. Probá de nuevo más tarde o consultá en Secretaría.
-            </div>
+            </Notice>
           )}
-          {error && <div className="rounded-lg bg-danger-bg px-3 py-2 text-xs font-medium text-danger">{error}</div>}
+          {error && (
+            <Notice tone="danger" role="alert" className="flex items-start gap-2">
+              <CircleAlert className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+              <span>{error}</span>
+            </Notice>
+          )}
 
           <p id="register-submit-hint" className="text-size-12 text-ink-soft empty:hidden">
             {acceptedInstitutionalNotices ? '' : 'Marcá la casilla de aceptación para crear la cuenta.'}
@@ -275,12 +284,12 @@ export function Registrarse() {
             {enviando ? 'Creando cuenta…' : 'Crear cuenta'}
           </Button>
 
-          <div className="-mt-1 text-center text-size-11-5 text-ink-faint">
+          <div className="-mt-1 text-center text-size-12 text-ink-faint">
             Al crear tu cuenta entrás directo — todavía no hay verificación de email.
           </div>
         </form>
 
-        <div className="mt-6 text-center text-xs text-ink-faint">
+        <div className="mt-6 text-center text-size-12 text-ink-faint">
           ¿Ya tenés cuenta?{' '}
           <Link to="/login" className="font-semibold text-brand">
             Ingresá

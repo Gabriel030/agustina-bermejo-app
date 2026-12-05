@@ -11,7 +11,7 @@ export function DocumentosStep({ documentosSubidos, onFileSelected, isUploading,
 
   return (
     <div className="flex flex-col gap-4">
-      <h2 className="text-base font-semibold text-ink">Documentos</h2>
+      <h2 className="text-size-16 font-semibold text-ink">Documentos</h2>
       <p className="text-size-13 text-muted-foreground">
         Son opcionales: si faltan, el alumno queda con documentación pendiente y podés cargarlos después.{' '}
         <span className="text-ink-soft">{subidos}/{TIPOS.length} subidos</span>

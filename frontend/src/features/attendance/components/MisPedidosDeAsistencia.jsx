@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { GlassCard } from '@/components/GlassCard';
 import { EmptyState } from '@/components/EmptyState';
+import { Notice } from '@/components/Notice';
 import { StatusPill } from '@/components/StatusPill';
 import { DataTable } from '@/components/table/DataTable';
 import { formatDate } from '@/lib/billing';
@@ -24,18 +25,18 @@ function RequestDetail({ request, sections }) {
   return (
     <div className="grid max-w-3xl gap-3 sm:grid-cols-2">
       <div>
-        <div className="text-size-11 font-bold uppercase tracking-wide text-ink-faint">Tu motivo</div>
+        <div className="text-size-12 font-bold uppercase tracking-wide text-ink-faint">Tu motivo</div>
         <p className="break-words text-size-13 text-ink">{request.reason}</p>
       </div>
       <div>
-        <div className="text-size-11 font-bold uppercase tracking-wide text-ink-faint">Pedido #{request.id}</div>
+        <div className="text-size-12 font-bold uppercase tracking-wide text-ink-faint">Pedido #{request.id}</div>
         <p className="text-size-13 text-ink">
           {formatDate(request.classDate)} · de {statusLabelOf(request.previousStatus)} a {statusLabelOf(request.requestedStatus)}
         </p>
       </div>
       {request.status === 'REJECTED' && (
-        <div className="rounded-xl bg-danger-bg px-3 py-2.5 sm:col-span-2">
-          <div className="text-size-11 font-bold uppercase tracking-wide text-danger">Motivo del rechazo</div>
+        <Notice tone="danger" className="sm:col-span-2">
+          <div className="text-size-12 font-bold uppercase tracking-wide text-danger">Motivo del rechazo</div>
           {rejectionReason ? (
             <p className="break-words text-size-13 text-ink">{rejectionReason}</p>
           ) : (
@@ -47,17 +48,17 @@ function RequestDetail({ request, sections }) {
           >
             Volver a pedir en Tomar asistencia · clase del {formatDate(request.classDate)}
           </Link>
-        </div>
+        </Notice>
       )}
       {request.status === 'APPROVED' && (
-        <div className="rounded-xl bg-success-bg px-3 py-2.5 text-size-13 font-semibold text-success sm:col-span-2">
+        <Notice tone="success" className="text-size-13 font-semibold sm:col-span-2">
           El cambio ya figura en la asistencia de esa clase.
-        </div>
+        </Notice>
       )}
       {request.status === 'PENDING' && (
-        <div className="rounded-xl bg-warning-bg px-3 py-2.5 text-size-13 font-semibold text-warning sm:col-span-2">
+        <Notice tone="warning" className="text-size-13 font-semibold sm:col-span-2">
           Esperando la respuesta de preceptoría.
-        </div>
+        </Notice>
       )}
     </div>
   );
@@ -79,7 +80,7 @@ function buildColumns() {
       cell: ({ row }) => (
         <div className="flex flex-col">
           <span className="font-semibold text-ink">{row.original.subjectName}</span>
-          <span className="text-xs text-ink-faint">{row.original.sectionName}</span>
+          <span className="text-size-12 text-ink-faint">{row.original.sectionName}</span>
         </div>
       ),
       meta: { filterable: true, filterTitle: 'comisión', cardTitle: true },

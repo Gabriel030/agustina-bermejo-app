@@ -289,7 +289,9 @@ barra superior aprobada (26-nov y 27-nov, Gabriel): pestaña activa con subrayad
 acento de 3 px y texto `--accent`, hover `--neutral-bg`, foco visible discreto, sin
 relleno de color, tira con borde inferior y scroll horizontal sin barra. Nunca un
 grupo de `<button>` hecho a mano, aunque sea "solo para filtrar una lista". La
-variante `segmented` (píldora con indicador deslizante) fue eliminada; no se reintroduce.
+variante `segmented` de `Tabs` (píldora con indicador deslizante) fue eliminada y no vuelve como pestañas. Por decisión de Gabriel del 3-dic
+se reintroduce SOLO como variante `segmented` de `KpiFilterChip` (con su grupo `KpiSegmentedGroup`): es el filtro de estado de un listado
+(cifra + etiqueta, `aria-pressed`, estado en la URL) y reemplaza a la variante `card` en Cierres de comisión; no sirve para separar paneles.
 
 Aplica tanto si las pestañas separan paneles distintos como si solo cambian el
 filtro de una misma lista — visualmente es la misma interacción.

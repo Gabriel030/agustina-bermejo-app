@@ -48,9 +48,9 @@ function PlanSubjectPicker({ programId, planId, excludeId, selected, onSelect })
 
   if (selected) {
     return (
-      <div className="flex items-start justify-between rounded-xl bg-neutral-bg/60 px-3 py-2">
+      <div className="flex items-start justify-between rounded-xl bg-muted/60 px-3 py-2">
         <div>
-          <span className="text-size-11 font-bold uppercase tracking-widest text-ink-faint">{selected.subjectCode}</span>
+          <span className="text-size-12 font-bold uppercase tracking-widest text-ink-faint">{selected.subjectCode}</span>
           <p className="text-size-13-5 font-medium text-ink">{selected.subjectName}</p>
         </div>
         <Button
@@ -86,7 +86,7 @@ function PlanSubjectPicker({ programId, planId, excludeId, selected, onSelect })
             onClick={() => onSelect(ps)}
             className="flex-col items-start justify-start gap-0.5 rounded-xl px-3 py-2 transition-colors"
           >
-            <span className="text-size-11 font-bold uppercase tracking-widest text-ink-faint">{ps.subjectCode}</span>
+            <span className="text-size-12 font-bold uppercase tracking-widest text-ink-faint">{ps.subjectCode}</span>
             <span className="text-size-13-5 font-medium text-ink">{ps.subjectName}</span>
           </Button>
         ))}
@@ -143,7 +143,7 @@ function FormAgregarCorrelativa({ programId, planId, programSubjectId, onCancel 
   }
 
   return (
-    <div className="flex flex-col gap-3 rounded-xl border border-surface-border bg-neutral-bg/30 p-3">
+    <div className="flex flex-col gap-3 rounded-xl border border-surface-border bg-muted/30 p-3">
       <p className="text-size-12 font-semibold uppercase tracking-wide text-ink-faint">Nueva correlativa</p>
       <div className="flex flex-col gap-1.5">
         <span className="text-size-12 font-medium uppercase tracking-wide text-ink-faint">Materia correlativa *</span>
@@ -213,7 +213,7 @@ function FormAgregarCorequisito({ programId, planId, programSubjectId, onCancel 
   }
 
   return (
-    <div className="flex flex-col gap-3 rounded-xl border border-surface-border bg-neutral-bg/30 p-3">
+    <div className="flex flex-col gap-3 rounded-xl border border-surface-border bg-muted/30 p-3">
       <p className="text-size-12 font-semibold uppercase tracking-wide text-ink-faint">Nuevo co-requisito</p>
       <div className="flex flex-col gap-1.5">
         <span className="text-size-12 font-medium uppercase tracking-wide text-ink-faint">Materia co-requisito *</span>
@@ -224,7 +224,7 @@ function FormAgregarCorequisito({ programId, planId, programSubjectId, onCancel 
           selected={selected}
           onSelect={setSelected}
         />
-        <p className="text-size-11 text-ink-faint">
+        <p className="text-size-12 text-ink-faint">
           El vínculo no es simétrico: si querés bloqueo mutuo, agregalo desde la otra materia también.
         </p>
       </div>
@@ -295,8 +295,8 @@ export function PanelCorrelativas({ open, onClose, programId, planId = null, pro
         )}
 
         <div className="flex flex-col gap-1">
-          <p className="text-size-11 font-bold uppercase tracking-widest text-ink-faint">Correlativas</p>
-          <p className="text-size-11 text-ink-faint">Condición previa para cursar esta materia.</p>
+          <p className="text-size-12 font-bold uppercase tracking-widest text-ink-faint">Correlativas</p>
+          <p className="text-size-12 text-ink-faint">Condición previa para cursar esta materia.</p>
         </div>
 
         {isLoading && <Skeleton rows={3} />}
@@ -312,7 +312,7 @@ export function PanelCorrelativas({ open, onClose, programId, planId = null, pro
             {prerequisites.map((p) => (
               <div key={p.id} className="flex items-center justify-between gap-3 py-2">
                 <div className="min-w-0">
-                  <span className="block text-size-11 font-bold uppercase tracking-widest text-ink-faint">
+                  <span className="block text-size-12 font-bold uppercase tracking-widest text-ink-faint">
                     {p.prerequisiteSubjectCode}
                   </span>
                   <span className="block truncate text-size-13-5 font-medium text-ink">
@@ -353,8 +353,8 @@ export function PanelCorrelativas({ open, onClose, programId, planId = null, pro
         <div className="my-1 border-t border-neutral-bg" />
 
         <div className="flex flex-col gap-1">
-          <p className="text-size-11 font-bold uppercase tracking-widest text-ink-faint">Co-requisitos</p>
-          <p className="text-size-11 text-ink-faint">Materia que debe cursarse simultáneamente.</p>
+          <p className="text-size-12 font-bold uppercase tracking-widest text-ink-faint">Co-requisitos</p>
+          <p className="text-size-12 text-ink-faint">Materia que debe cursarse simultáneamente.</p>
         </div>
 
         {loadingCorequisites && <Skeleton rows={2} />}
@@ -372,7 +372,7 @@ export function PanelCorrelativas({ open, onClose, programId, planId = null, pro
             {corequisites.map((c) => (
               <div key={c.id} className="flex items-center justify-between gap-3 py-2">
                 <div className="min-w-0">
-                  <span className="block text-size-11 font-bold uppercase tracking-widest text-ink-faint">
+                  <span className="block text-size-12 font-bold uppercase tracking-widest text-ink-faint">
                     {c.corequisiteSubjectCode}
                   </span>
                   <span className="block truncate text-size-13-5 font-medium text-ink">

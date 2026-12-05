@@ -1,4 +1,4 @@
-import { PenLine, Megaphone, History, BadgeDollarSign, BellRing, BookMarked, BookOpen, CalendarCheck, CalendarClock, CalendarDays, CalendarRange, CheckCircle2, ClipboardCheck, ClipboardList, CreditCard, FileCheck2, FileSignature, FileText, GraduationCap, Home, LayoutGrid, Receipt, ShieldCheck, Tag, UserCog, UserPlus, Users, BarChart2, Puzzle, SlidersHorizontal, Wallet, ScrollText, Upload, ListOrdered, DatabaseBackup, KeyRound, Award, FileKey, MailPlus } from 'lucide-react';
+import { PenLine, Megaphone, History, BadgeDollarSign, BellRing, BookMarked, BookOpen, CalendarCheck, CalendarClock, CalendarDays, CalendarRange, CheckCircle2, ClipboardCheck, ClipboardList, CreditCard, FileCheck2, FileSignature, FileText, GraduationCap, Home, LayoutGrid, Receipt, ShieldCheck, Tag, UserCog, UserPlus, Users, BarChart2, Puzzle, SlidersHorizontal, Wallet, ScrollText, Upload, ListOrdered, DatabaseBackup, KeyRound, Award, FileKey, MailPlus, MessageCircle } from 'lucide-react';
 
 const inicio = { slug: 'inicio', label: 'Inicio', icon: Home };
 const alumnos = { slug: 'alumnos', label: 'Alumnos', icon: Users };
@@ -21,6 +21,7 @@ const financial ={ slug: 'financiero', label: 'Financiero', icon: BarChart2 };
 const certificates = { slug: 'constancias', label: 'Constancias', icon: FileText };
 const debtExceptionCertificates = { slug: 'constancias-por-excepcion', label: 'Emitir por excepción', icon: FileKey };
 const enrollmentApplications = { slug: 'solicitudes-de-ingreso', label: 'Solicitudes de ingreso', icon: UserPlus };
+const informativeSessionsManagement = { slug: 'reuniones-informativas', label: 'Reuniones informativas', icon: CalendarClock };
 const waitlists = { slug: 'inscripciones/listas-de-espera', label: 'Listas de espera', icon: ListOrdered };
 const graduationVerification = { slug: 'egresos-por-verificar', label: 'Egresos por verificar', icon: ShieldCheck };
 const graduationCertificates = { slug: 'egresos', label: 'Egresos', icon: GraduationCap };
@@ -88,6 +89,7 @@ export const ROLE_MENU = {
     alumnos,
     enrollmentApplications,
     waitlists,
+    informativeSessionsManagement,
     academicOffering,
     { slug: 'mesas-de-examen', label: 'Mesas de examen', icon: FileCheck2 },
     solicitudes,
@@ -99,6 +101,7 @@ export const ROLE_MENU = {
     inicio,
     alumnos,
     waitlists,
+    informativeSessionsManagement,
     broadcasts,
     invitations,
     academicOffering,
@@ -113,6 +116,7 @@ export const ROLE_MENU = {
     closures,
     solicitudes,
     { slug: 'ajustes-del-instituto', label: 'Ajustes del instituto', icon: SlidersHorizontal },
+    { slug: 'whatsapp', label: 'WhatsApp', icon: MessageCircle },
     { slug: 'importacion-inicial', label: 'Importación inicial', icon: Upload },
     audit,
     permissions,
@@ -183,7 +187,18 @@ const subdirectorGroups = [
   { id: 'permissions', label: null, slugs: ['permisos'] },
 ];
 
+const preceptorGroups = [
+  { id: 'main', label: null, slugs: ['inicio', 'alumnos'] },
+  {
+    id: 'enrollment',
+    label: 'Inscripciones',
+    slugs: ['solicitudes-de-ingreso', 'inscripciones/listas-de-espera', 'reuniones-informativas'],
+  },
+  { id: 'offering', label: null, slugs: ['oferta-academica', 'mesas-de-examen', 'solicitudes-de-asistencia', 'periodos'] },
+];
+
 const MENU_GROUPS = {
+  preceptor: preceptorGroups,
   administrativo: administrativeGroups,
   subdirector: subdirectorGroups,
   alumno: [
@@ -196,7 +211,7 @@ const MENU_GROUPS = {
   director: [
     { id: 'main', label: null, slugs: ['inicio'] },
     { id: 'people', label: 'Personas', slugs: ['alumnos', 'personal', 'comunicaciones', 'invitaciones'] },
-    { id: 'waitlists', label: null, slugs: ['inscripciones/listas-de-espera'] },
+    { id: 'enrollment', label: 'Inscripciones', slugs: ['inscripciones/listas-de-espera', 'reuniones-informativas'] },
     {
       id: 'academic',
       label: 'Académico',
@@ -224,7 +239,7 @@ const MENU_GROUPS = {
         'financiero',
       ],
     },
-    { id: 'institution', label: 'Institución', slugs: ['ajustes-del-instituto', 'importacion-inicial', 'auditoria', 'permisos', 'backups'] },
+    { id: 'institution', label: 'Institución', slugs: ['ajustes-del-instituto', 'whatsapp', 'importacion-inicial', 'auditoria', 'permisos', 'backups'] },
     { id: 'approvals', label: null, slugs: ['aprobaciones'] },
   ],
 };

@@ -15,6 +15,7 @@ import {
   countRemainingChars,
   formatIsoDate,
 } from '@/features/attendance/lib/absenceRows';
+import { Notice } from '@/components/Notice';
 
 export function JustificarFaltaDialog({ sectionEnrollmentId, absence, studentName, subjectLabel, computedAbsences, authorName, onClose }) {
   const [reason, setReason] = useState('');
@@ -57,9 +58,9 @@ export function JustificarFaltaDialog({ sectionEnrollmentId, absence, studentNam
           </DialogDescription>
         </DialogHeader>
         {expired ? (
-          <div className="rounded-xl bg-warning-bg px-4 py-2 text-size-13 text-warning-ink">
+          <Notice tone="warning">
             <b>Plazo vencido el {formatIsoDate(absence.justificationDeadline)}.</b> Podés justificarla como excepción: explicá por qué.
-          </div>
+          </Notice>
         ) : (
           <div className="flex items-center gap-2 text-size-13 text-ink-soft">
             <StatusPill tone="success">Dentro de plazo</StatusPill>
@@ -67,9 +68,9 @@ export function JustificarFaltaDialog({ sectionEnrollmentId, absence, studentNam
           </div>
         )}
         {absence.justificationRejectionReason && (
-          <div className="rounded-xl bg-danger-bg px-4 py-2 text-size-13 text-danger">
+          <Notice tone="danger">
             Justificación rechazada antes: {absence.justificationRejectionReason}
-          </div>
+          </Notice>
         )}
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="justify-reason">Motivo</Label>
@@ -81,20 +82,20 @@ export function JustificarFaltaDialog({ sectionEnrollmentId, absence, studentNam
             <Textarea id="justify-exception" value={exceptionReason} onChange={(event) => setExceptionReason(event.target.value)} />
           </div>
         )}
-        <div className={`flex justify-between text-xs ${remaining < 0 ? 'text-danger' : 'text-ink-faint'}`}>
+        <div className={`flex justify-between text-size-12 ${remaining < 0 ? 'text-danger' : 'text-ink-faint'}`}>
           <span aria-live="polite">
             {reason.length + sentException.length} de {MAX_JUSTIFICATION_CHARS} caracteres
           </span>
           <span>{remaining < 0 ? `Te pasaste ${-remaining}` : `Quedan ${remaining}`}</span>
         </div>
-        <p className="text-xs text-ink-faint">Esta justificación queda sin adjunto: el comprobante lo carga el alumno o el docente.</p>
+        <p className="text-size-12 text-ink-faint">Esta justificación queda sin adjunto: el comprobante lo carga el alumno o el docente.</p>
         <ChangesTable rows={buildJustificationImpact(computedAbsences)} />
-        <div className="rounded-xl bg-warning-bg px-4 py-2 text-size-13 text-warning-ink">No se puede deshacer desde esta pantalla.</div>
-        {authorName && <p className="text-xs text-ink-faint">Queda registrado a nombre de {authorName}.</p>}
+        <Notice tone="warning">No se puede deshacer desde esta pantalla.</Notice>
+        {authorName && <p className="text-size-12 text-ink-faint">Queda registrado a nombre de {authorName}.</p>}
         {submitError && (
-          <div role="alert" className="rounded-xl bg-danger-bg px-4 py-2 text-size-13 font-semibold text-danger">
+          <Notice tone="danger" role="alert" className="font-semibold">
             {submitError}
-          </div>
+          </Notice>
         )}
         <DialogFooter>
           <Button variant="outline" onClick={onClose}>

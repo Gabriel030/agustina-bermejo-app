@@ -32,7 +32,7 @@ function TimelineStep({ index, state, title, detail, pill }) {
 function SummaryItem({ label, children }) {
   return (
     <div>
-      <dt className="text-xs font-extrabold uppercase tracking-wide text-ink-faint">{label}</dt>
+      <dt className="text-size-12 font-extrabold uppercase tracking-wide text-ink-faint">{label}</dt>
       <dd className="mt-0.5 break-words font-bold text-ink">{children}</dd>
     </div>
   );

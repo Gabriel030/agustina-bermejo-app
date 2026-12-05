@@ -1,5 +1,7 @@
 import { StatusPill } from '@/components/StatusPill';
 
+const VALUE_CHIP = 'min-w-0 justify-start rounded-control px-1.5 py-0.5 text-left text-size-13 font-normal break-words whitespace-normal tabular-nums';
+
 function changeCountLabel(count) {
   if (count === 0) return 'Sin cambios en los campos';
   if (count === 1) return '1 campo cambió';
@@ -15,8 +17,8 @@ export function AuditChangeSummary({ changes }) {
           {changes.changes.map((change) => (
             <li key={change.field} className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-x-2 gap-y-0.5 rounded-control border border-border p-2">
               <span className="col-span-2 break-words font-semibold text-ink-soft">{change.field}</span>
-              <span className="min-w-0 break-words rounded-control bg-neutral-bg px-1.5 py-0.5 tabular-nums">{change.before}</span>
-              <span className="min-w-0 break-words rounded-control bg-warning-bg px-1.5 py-0.5 font-semibold text-warning-ink tabular-nums">{change.after}</span>
+              <StatusPill tone="neutral" icon={null} className={VALUE_CHIP}>{change.before}</StatusPill>
+              <StatusPill tone="warning" icon={null} className={VALUE_CHIP}>{change.after}</StatusPill>
             </li>
           ))}
         </ul>

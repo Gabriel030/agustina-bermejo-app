@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import { toast } from 'sonner';
 import { PageContainer } from '@/components/PageContainer';
 import { GlassCard } from '@/components/GlassCard';
@@ -96,41 +96,35 @@ export function DirectorEgresoDetalle() {
   }
 
   return (
-    <PageContainer>
-      <Link
-        to={GRADUATIONS_TRAY}
-        className="flex w-fit items-center gap-1.5 text-size-13 font-semibold text-ink-soft hover:text-ink"
-      >
-        ← Egresos
-      </Link>
-
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="font-heading text-2xl font-bold text-ink">{egreso.studentName}</h1>
-          <p className="mt-0.5 text-sm text-ink-soft">{egreso.programName} · Solicitado {formatearFecha(egreso.requestedAt) ?? '—'}</p>
-        </div>
-        {soloLectura && <StatusPill tone={pillEstadoTramite.tone}>{pillEstadoTramite.label}</StatusPill>}
-      </div>
-
+    <PageContainer
+      back={{ to: GRADUATIONS_TRAY, label: 'Egresos' }}
+      title={egreso.studentName}
+      description={
+        <span className="flex flex-col items-start gap-1.5">
+          <span>{egreso.programName} · Solicitado {formatearFecha(egreso.requestedAt) ?? '—'}</span>
+          {soloLectura && <StatusPill tone={pillEstadoTramite.tone}>{pillEstadoTramite.label}</StatusPill>}
+        </span>
+      }
+    >
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-4">
         <StatCard label="Créditos">
-          <div className="font-heading text-2xl font-bold text-ink">
+          <div className="font-heading text-size-22 font-bold text-ink">
             {cargandoProgreso ? '—' : `${progreso?.creditosAcumulados ?? 0} / ${progreso?.creditosRequeridos ?? 0}`}
           </div>
         </StatCard>
         <StatCard label="Promedio general">
-          <div className="font-heading text-2xl font-bold text-ink">
+          <div className="font-heading text-size-22 font-bold text-ink">
             {cargandoProgreso || progreso?.promedioGeneral == null ? '—' : progreso.promedioGeneral.toFixed(2)}
           </div>
         </StatCard>
         <StatCard label="Materias obligatorias pendientes">
-          <div className="font-heading text-2xl font-bold text-ink">
+          <div className="font-heading text-size-22 font-bold text-ink">
             {cargandoProgreso ? '—' : missingMandatorySubjects.length}
           </div>
         </StatCard>
         <StatCard label="Estado de facturación">
           <div className="mt-1">
-            {pillPago ? <StatusPill tone={pillPago.tone}>{pillPago.label}</StatusPill> : <span className="text-sm text-ink-faint">—</span>}
+            {pillPago ? <StatusPill tone={pillPago.tone}>{pillPago.label}</StatusPill> : <span className="text-size-14 text-ink-faint">—</span>}
           </div>
         </StatCard>
       </div>
@@ -151,11 +145,11 @@ export function DirectorEgresoDetalle() {
         {cargandoAsistencia ? (
           <Skeleton className="h-24" />
         ) : (asistencia ?? []).length === 0 ? (
-          <div className="text-sm text-ink-faint">Sin cursadas registradas.</div>
+          <div className="text-size-14 text-ink-faint">Sin cursadas registradas.</div>
         ) : (
           <div className="flex flex-col gap-1">
             {asistencia.map((a) => (
-              <div key={a.subjectName} className="flex items-center justify-between rounded-xl px-3 py-2 hover:bg-neutral-bg/40">
+              <div key={a.subjectName} className="flex items-center justify-between rounded-xl px-3 py-2 hover:bg-accent-soft">
                 <div className="text-size-13-5 text-ink">{a.subjectName}</div>
                 <div className="text-size-13-5 font-semibold text-ink">
                   {a.attendancePercent == null ? '—' : `${Math.round(a.attendancePercent)}%`}

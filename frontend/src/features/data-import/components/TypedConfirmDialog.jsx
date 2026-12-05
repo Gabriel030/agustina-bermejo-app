@@ -24,7 +24,7 @@ export function TypedConfirmDialog({ open, onOpenChange, title, description, wor
     >
       {children}
       <div className="flex flex-col gap-1.5">
-        <label htmlFor="import-confirm-word" className="text-sm font-semibold text-ink">
+        <label htmlFor="import-confirm-word" className="text-size-14 font-semibold text-ink">
           Para confirmar, escribí {word}
         </label>
         <Input id="import-confirm-word" autoComplete="off" value={typed} onChange={(event) => setTyped(event.target.value)} />

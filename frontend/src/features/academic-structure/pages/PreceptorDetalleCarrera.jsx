@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import { useNavigate, useParams, Link } from 'react-router-dom';
-import { ChevronLeft, ChevronRight, Users, Calendar, ClipboardList, Pencil, Plus } from 'lucide-react';
+import { ChevronRight, Users, Calendar, ClipboardList, Pencil, Plus } from 'lucide-react';
 import { PageContainer } from '@/components/PageContainer';
 import { GlassCard } from '@/components/GlassCard';
 import { StatusPill } from '@/components/StatusPill';
@@ -67,9 +67,7 @@ function FilaSeccion({ seccion, ciclo, editingId, onEdit, onCloseEdit }) {
             <span className="font-heading text-size-13-5 font-semibold text-ink">{seccion.subjectName}</span>
             <span className="text-size-12 text-ink-faint">· {seccion.name}</span>
             {seccion.pendingApproval && (
-              <span className="rounded-full bg-accent-soft px-2 py-0.5 text-size-11 font-medium text-brand">
-                Modificación pendiente
-              </span>
+              <StatusPill tone="accent" className="text-size-12">Modificación pendiente</StatusPill>
             )}
           </div>
           {titular && (
@@ -241,29 +239,19 @@ export function PreceptorDetalleCarrera() {
   }
 
   return (
-    <PageContainer>
+    <PageContainer
+      title={programa?.name}
+      description={`${programa?.totalYears} ${programa?.totalYears === 1 ? 'año' : 'años'}`}
+      back={{ to: `${basePath}/oferta-academica?tab=carreras`, label: 'Oferta académica' }}
+      action={
+        basePath !== '/director' && (
+          <Button variant="primary" onClick={() => navigate(`${basePath}/oferta-academica/nuevo-ciclo`)}>
+            Iniciar alta de ciclo
+          </Button>
+        )
+      }
+    >
       <div className="flex flex-col gap-4">
-        <div>
-          <Link
-            to={`${basePath}/oferta-academica?tab=carreras`}
-            className="mb-1 flex items-center gap-1 text-size-12 text-ink-faint hover:text-ink"
-          >
-            <ChevronLeft className="h-3.5 w-3.5" />
-            Oferta académica
-          </Link>
-          <div className="flex items-center justify-between">
-            <h1 className="font-heading text-xl font-bold text-ink">{programa?.name}</h1>
-            {basePath !== '/director' && (
-              <Button variant="primary" onClick={() => navigate(`${basePath}/oferta-academica/nuevo-ciclo`)}>
-                Iniciar alta de ciclo
-              </Button>
-            )}
-          </div>
-          <div className="mt-0.5 text-size-13 text-ink-faint">
-            {programa?.totalYears} {programa?.totalYears === 1 ? 'año' : 'años'}
-          </div>
-        </div>
-
         <div className="flex gap-2 border-b border-surface-border pb-2">
           <ChoiceChip tone="text" selected={!verAnteriores} onClick={() => setVerAnteriores(false)}>
             Actuales

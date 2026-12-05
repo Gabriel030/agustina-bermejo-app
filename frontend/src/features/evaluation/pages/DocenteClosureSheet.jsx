@@ -1,7 +1,6 @@
 import { useCallback, useState } from 'react';
-import { Link, useParams, useSearchParams } from 'react-router-dom';
+import { useParams, useSearchParams } from 'react-router-dom';
 import { toast } from 'sonner';
-import { ArrowLeft } from 'lucide-react';
 import { PageContainer } from '@/components/PageContainer';
 import { GlassCard } from '@/components/GlassCard';
 import { Skeleton } from '@/components/Skeleton';
@@ -26,7 +25,7 @@ function ConfirmBar({ sheet, onConfirm, pending }) {
     <GlassCard className="flex flex-wrap items-center justify-between gap-3 p-4">
       <div className="min-w-0 flex-1 basis-64">
         <h2 className="font-heading text-size-15 font-semibold text-ink">Confirmar el cierre</h2>
-        <p id="closure-confirm-hint" className="mt-1 text-xs text-ink-soft">
+        <p id="closure-confirm-hint" className="mt-1 text-size-12 text-ink-soft">
           {reason ?? 'Confirmás que revisaste notas, asistencia y resultado sugerido. El Administrativo aprueba y emite el acta.'}
         </p>
       </div>
@@ -96,23 +95,13 @@ export function DocenteClosureSheet() {
   const showDraftBanner = pendingColumns.length > 0 && sheet.status !== 'CLOSED';
 
   return (
-    <PageContainer>
-      <div className="flex flex-col gap-2">
-        <Button asChild variant="ghost" className="min-h-11 md:min-h-8 w-fit px-0">
-          <Link to={back}>
-            <ArrowLeft className="size-4" /> Volver a la comisión
-          </Link>
-        </Button>
-        <div className="flex flex-wrap items-center gap-3">
-          <h1 className="font-heading text-2xl font-bold text-ink">Cierre de comisión</h1>
-          <StatusPill tone={status.tone}>{status.label}</StatusPill>
-        </div>
-        <p className="text-sm text-ink-soft">
-          {[sheet.subjectName, sheet.sectionName, sheet.programName, sheet.termLabel].filter(Boolean).join(' · ')}
-          {sheet.termEndDate ? ` (cierra ${formatearFecha(sheet.termEndDate)})` : ''}
-        </p>
-        <p className="text-xs text-ink-faint">{status.description}</p>
-      </div>
+    <PageContainer
+      title="Cierre de comisión"
+      titleHelp={<StatusPill tone={status.tone}>{status.label}</StatusPill>}
+      back={{ to: back, label: 'Volver a la comisión' }}
+      description={`${[sheet.subjectName, sheet.sectionName, sheet.programName, sheet.termLabel].filter(Boolean).join(' · ')}${sheet.termEndDate ? ` (cierra ${formatearFecha(sheet.termEndDate)})` : ''}`}
+    >
+      <p className="text-size-12 text-ink-faint">{status.description}</p>
 
       {showDraftBanner && (
         <Notice tone="warning" title={`Falta publicar: ${pendingColumns.map(columnLabel).join(', ')}.`}>
@@ -123,7 +112,7 @@ export function DocenteClosureSheet() {
       {sheet.status !== 'CLOSED' && <ClosureNoAbsenceLimitNotice sheet={sheet} />}
 
       <div className="flex flex-col gap-2">
-        <p className="text-xs text-ink-faint">
+        <p className="text-size-12 text-ink-faint">
           Resumen sobre los {activeStudents(sheet).length} alumnos activos de la comisión ({bajas} {bajas === 1 ? 'baja no cuenta' : 'bajas no cuentan'}). Tocá una tarjeta para filtrar la planilla.
         </p>
         <ClosureSummaryCards
@@ -143,8 +132,8 @@ export function DocenteClosureSheet() {
           onColumnFiltersChange={setColumnFilters}
           onOpenPrerequisites={setPrerequisitesFor}
         />
-        <p className="text-xs text-ink-faint md:hidden">Deslizá para ver más columnas. El nombre queda fijo. El guion (—) en una nota significa sin publicar o sin recuperatorio.</p>
-        <p className="text-xs text-ink-faint">
+        <p className="text-size-12 text-ink-faint md:hidden">Deslizá para ver más columnas. El nombre queda fijo. El guion (—) en una nota significa sin publicar o sin recuperatorio.</p>
+        <p className="text-size-12 text-ink-faint">
           Pagos y legajo se muestran solo como Sí o No. Para regularizar, el alumno consulta en Administración. Nunca se muestran importes.
         </p>
       </GlassCard>

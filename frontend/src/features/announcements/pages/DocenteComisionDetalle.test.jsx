@@ -169,6 +169,21 @@ describe('DocenteComisionDetalle', () => {
     expect(screen.getByText('La clase del jueves se dicta en el Aula 204.')).toBeInTheDocument();
   });
 
+  it('the row toggle is a keyboard button that reports whether the notice is expanded', async () => {
+    mockearConfig();
+    mockearAvisos([unAviso()]);
+    const user = userEvent.setup();
+    montar(`/docente/mis-comisiones/${SECTION_ID}?tab=avisos`);
+
+    const toggle = await screen.findByRole('button', { name: 'Ver detalle: Cambio de aula del jueves' });
+    expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    toggle.focus();
+    await user.keyboard('{Enter}');
+
+    expect(await screen.findByRole('button', { name: 'Ver detalle: Cambio de aula del jueves', expanded: true })).toBeInTheDocument();
+    expect(screen.getByText('Mensaje')).toBeInTheDocument();
+  });
+
   it('un aviso programado avisa que el segmento se calcula al enviarlo', async () => {
     mockearConfig();
     mockearAvisos([unAviso({ status: 'SCHEDULED', sentAt: null, scheduledFor: '2026-12-01T08:00:00' })]);

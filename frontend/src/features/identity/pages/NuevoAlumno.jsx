@@ -7,6 +7,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { validateDocument } from '@/lib/documentType';
 import { toast } from 'sonner';
+import { Notice } from '@/components/Notice';
 import { PageContainer } from '@/components/PageContainer';
 import { GlassCard } from '@/components/GlassCard';
 import { Button } from '@/components/ui/button';
@@ -222,12 +223,7 @@ function RegistrationWizard({ onRegisterAnother }) {
   }
 
   return (
-    <PageContainer>
-      <div>
-        <h1 className="font-heading text-2xl font-bold text-ink">Alta de alumno</h1>
-        <p className="mt-0.5 text-sm text-ink-soft">Registrá un nuevo alumno en el sistema</p>
-      </div>
-
+    <PageContainer title="Alta de alumno" description="Registrá un nuevo alumno en el sistema">
       <GlassCard className="p-6 flex flex-col gap-6">
         <Stepper
           pasos={registrationSteps(minor)}
@@ -268,9 +264,9 @@ function RegistrationWizard({ onRegisterAnother }) {
         </form>
 
         {submitError && (
-          <p role="alert" className="rounded-lg border border-danger/40 bg-danger-bg p-3 text-size-13 text-danger">
+          <Notice tone="danger" role="alert">
             {submitError}
-          </p>
+          </Notice>
         )}
 
         {currentStep < LAST_STEP && (

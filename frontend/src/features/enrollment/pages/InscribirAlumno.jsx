@@ -1,12 +1,13 @@
 import { useState } from 'react';
 import { useActiveRole } from '@/hooks/useActiveRole';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import { PageContainer } from '@/components/PageContainer';
 import { GlassCard } from '@/components/GlassCard';
 import { Skeleton } from '@/components/Skeleton';
 import { EmptyState } from '@/components/EmptyState';
 import { LoadErrorState } from '@/components/LoadErrorState';
 import { ChangesTable } from '@/components/ChangesTable';
+import { Notice } from '@/components/Notice';
 import { StatusPill } from '@/components/StatusPill';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -103,18 +104,18 @@ function ProgramPicker({ query, programId, cohortId, onProgramChange, onCohortCh
 
   return (
     <>
-      <div className="font-heading text-sm font-semibold text-ink">1 · Elegí la carrera</div>
+      <div className="font-heading text-size-14 font-semibold text-ink">1 · Elegí la carrera</div>
       <OfferRadioGroup label="Carrera" value={programId} onValueChange={(next) => onProgramChange(Number(next))}>
         {visible.map((program) => (
           <OptionCard key={program.id} value={program.id}>
             <span className="font-medium text-ink">{program.name}</span>
-            {program.totalYears != null && <span className="text-xs text-ink-faint">{program.totalYears} años</span>}
+            {program.totalYears != null && <span className="text-size-12 text-ink-faint">{program.totalYears} años</span>}
           </OptionCard>
         ))}
       </OfferRadioGroup>
       {programId && (
         <>
-          <div className="mt-2 font-heading text-sm font-semibold text-ink">2 · Elegí la cohorte</div>
+          <div className="mt-2 font-heading text-size-14 font-semibold text-ink">2 · Elegí la cohorte</div>
           {cohorts.isLoading && <Skeleton className="h-16 w-full" />}
           {cohorts.isError && <LoadErrorState error={cohorts.error} onRetry={cohorts.refetch} resource="las cohortes" bare />}
           {cohorts.data && cohorts.data.length === 0 && (
@@ -126,7 +127,7 @@ function ProgramPicker({ query, programId, cohortId, onProgramChange, onCohortCh
                 <OptionCard key={cohort.id} value={cohort.id}>
                   <span className="font-medium text-ink">{cohort.label}</span>
                   {cohort.cursadaStart && (
-                    <span className="text-xs text-ink-faint">
+                    <span className="text-size-12 text-ink-faint">
                       Inicio de cursada: {cohort.cursadaStart.split('-').reverse().join('/')}
                     </span>
                   )}
@@ -157,18 +158,18 @@ function CoursePicker({ query, courseId, modulesState, overrides, onCourseChange
 
   return (
     <>
-      <div className="font-heading text-sm font-semibold text-ink">1 · Elegí el curso</div>
+      <div className="font-heading text-size-14 font-semibold text-ink">1 · Elegí el curso</div>
       <OfferRadioGroup label="Curso" value={courseId} onValueChange={(next) => onCourseChange(Number(next))}>
         {visible.map((course) => (
           <OptionCard key={course.id} value={course.id}>
             <span className="font-medium text-ink">{course.name}</span>
-            {course.schedule && <span className="text-xs text-ink-faint">{course.schedule}</span>}
+            {course.schedule && <span className="text-size-12 text-ink-faint">{course.schedule}</span>}
           </OptionCard>
         ))}
       </OfferRadioGroup>
       {courseId && (
         <>
-          <div className="mt-2 font-heading text-sm font-semibold text-ink">2 · Elegí la comisión de cada módulo</div>
+          <div className="mt-2 font-heading text-size-14 font-semibold text-ink">2 · Elegí la comisión de cada módulo</div>
           {modulesState.isLoading && <Skeleton className="h-24 w-full" />}
           {modulesState.isError && (
             <LoadErrorState error={modulesState.error} onRetry={modulesState.refetch} resource="las comisiones" bare />
@@ -193,13 +194,13 @@ function SuccessScreen({ student, offerLabel, waitlisted, rolBase, studentId, au
   const navigate = useNavigate();
   return (
     <GlassCard className="flex flex-col items-center gap-3 p-6 text-center">
-      <div className="text-3xl" aria-hidden="true">✓</div>
-      <h2 className="font-heading text-lg font-bold text-ink">
+      <div className="text-size-26" aria-hidden="true">✓</div>
+      <h2 className="font-heading text-size-17 font-bold text-ink">
         {waitlisted ? `${student} quedó en lista de espera` : `${student} quedó inscripto/a`}
       </h2>
-      <p className="text-sm text-ink-soft">{offerLabel}</p>
+      <p className="text-size-14 text-ink-soft">{offerLabel}</p>
       {waitlisted && <StatusPill tone="warning">En lista de espera</StatusPill>}
-      {auditName && <p className="text-xs text-ink-faint">Inscripción registrada por {auditName}</p>}
+      {auditName && <p className="text-size-12 text-ink-faint">Inscripción registrada por {auditName}</p>}
       <div className="flex flex-wrap justify-center gap-2">
         <Button variant="outline" onClick={() => navigate(`/${rolBase}/alumnos/nuevo`)}>Dar de alta a otro alumno</Button>
         <Button variant="primary" onClick={() => navigate(`/${rolBase}/alumnos/${studentId}`)}>Ir al legajo</Button>
@@ -316,15 +317,11 @@ export function InscribirAlumno() {
     );
   }
 
-  const header = (
-    <div className="flex flex-col gap-1">
-      <Link to={`/${rolBase}/alumnos/${id}`} className="text-sm text-ink-soft hover:text-ink">← Volver al legajo</Link>
-      <h1 className="font-heading text-xl font-bold text-ink">
-        {studentName ? `Inscribir a ${studentName}` : 'Inscribir alumno'}
-      </h1>
-      {legajo.data?.dni && <span className="text-size-13 text-ink-faint">DNI {legajo.data.dni}</span>}
-    </div>
-  );
+  const pageHeader = {
+    back: { to: `/${rolBase}/alumnos/${id}`, label: 'Volver al legajo' },
+    title: studentName ? `Inscribir a ${studentName}` : 'Inscribir alumno',
+    description: legajo.data?.dni ? `DNI ${legajo.data.dni}` : undefined,
+  };
 
   if (legajo.isError) {
     return (
@@ -336,9 +333,8 @@ export function InscribirAlumno() {
 
   if (result) {
     return (
-      <PageContainer>
+      <PageContainer {...pageHeader}>
         <div className="flex flex-col gap-4">
-          {header}
           <SuccessScreen
             student={studentName}
             offerLabel={result.offerLabel}
@@ -369,19 +365,18 @@ export function InscribirAlumno() {
         : [];
 
   return (
-    <PageContainer>
+    <PageContainer {...pageHeader}>
       <div className="flex flex-col gap-4">
-        {header}
         {banner && (
-          <div role="alert" className="rounded-xl border border-danger/30 bg-danger-bg p-3 text-sm text-danger">
+          <Notice tone="danger" role="alert">
             {banner}
-          </div>
+          </Notice>
         )}
         {reviewing ? (
           <GlassCard className="flex flex-col gap-4 p-5">
-            <h2 className="font-heading text-base font-semibold text-ink">Revisar inscripción</h2>
+            <h2 className="font-heading text-size-16 font-semibold text-ink">Revisar inscripción</h2>
             <ChangesTable rows={rows} />
-            {auditName && <p className="text-xs text-ink-faint">Se registra a nombre de {auditName}</p>}
+            {auditName && <p className="text-size-12 text-ink-faint">Se registra a nombre de {auditName}</p>}
             <div className="flex flex-wrap justify-between gap-2">
               <Button variant="ghost" disabled={isBusy} onClick={() => setReviewing(false)}>Volver a editar</Button>
               <Button variant="primary" disabled={isBusy} onClick={confirm}>
@@ -428,8 +423,8 @@ export function InscribirAlumno() {
               )}
             </GlassCard>
             <GlassCard className="flex h-fit flex-col gap-3 p-5">
-              <h2 className="font-heading text-sm font-semibold text-ink">Resumen</h2>
-              <dl className="flex flex-col gap-1 text-sm">
+              <h2 className="font-heading text-size-14 font-semibold text-ink">Resumen</h2>
+              <dl className="flex flex-col gap-1 text-size-14">
                 <div className="flex justify-between gap-2"><dt className="text-ink-faint">Alumno</dt><dd className="text-ink">{studentName || '—'}</dd></div>
                 <div className="flex justify-between gap-2"><dt className="text-ink-faint">{tab === 'career' ? 'Carrera' : 'Curso'}</dt><dd className="text-ink">{offerName ?? '—'}</dd></div>
                 {tab === 'career' && (

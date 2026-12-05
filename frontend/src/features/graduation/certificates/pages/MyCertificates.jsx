@@ -36,11 +36,11 @@ function OwnCertificateCard({ certificate, busyId, onPreview, onDownload }) {
         <div className="flex flex-wrap items-start justify-between gap-2.5">
           <div>
             <p className="text-size-13 text-ink-faint">{ownCertificateKindLabel(certificate.kind)}</p>
-            <h2 className="font-heading text-base font-semibold text-ink">{certificate.titleName}</h2>
+            <h2 className="font-heading text-size-16 font-semibold text-ink">{certificate.titleName}</h2>
           </div>
           <StatusPill tone={pill.tone}>{pill.label}</StatusPill>
         </div>
-        <dl className="grid grid-cols-1 gap-2 text-sm sm:grid-cols-3">
+        <dl className="grid grid-cols-1 gap-2 text-size-14 sm:grid-cols-3">
           <Field label="Egreso">{formatearFechaCorta(certificate.graduationDate)}</Field>
           <Field label="Emitido">{formatearFechaCorta(certificate.issuedAt)}</Field>
           <Field label="Número de registro">{certificate.registryNumber ?? '—'}</Field>
@@ -152,11 +152,7 @@ export function MyCertificates() {
   }
 
   return (
-    <PageContainer>
-      <div>
-        <h1 className="font-heading text-2xl font-bold tracking-tight text-ink">Mis certificados</h1>
-        <p className="mt-1 text-size-13 text-ink-faint">Tus certificados de egreso, con su estado.</p>
-      </div>
+    <PageContainer title="Mis certificados" description="Tus certificados de egreso, con su estado.">
       {actionError && (
         <p role="alert" className="text-size-14 font-medium text-danger">
           {actionError}

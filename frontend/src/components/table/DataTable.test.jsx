@@ -45,6 +45,18 @@ describe('DataTable', () => {
     expect(bodyNames()).toEqual(['Beta', 'Alfa', 'Gamma']);
   });
 
+  it('names the table with a screen reader only caption when one is given', () => {
+    render(<DataTable columns={columns} data={data} getRowId={(row) => String(row.id)} caption="Personas" />);
+
+    expect(screen.getByRole('table', { name: 'Personas' })).toBeInTheDocument();
+  });
+
+  it('renders no caption when none is given', () => {
+    render(<DataTable columns={columns} data={data} getRowId={(row) => String(row.id)} />);
+
+    expect(screen.getByRole('table').querySelector('caption')).toBeNull();
+  });
+
   it('sorts by a sortable column when its header is clicked', async () => {
     const user = userEvent.setup();
     renderTable();
@@ -114,6 +126,43 @@ describe('DataTable', () => {
     expect(screen.getByText('Detalle de Beta')).toBeInTheDocument();
   });
 
+  it('expands a row when its cell is clicked and expandOnRowClick is set', async () => {
+    const user = userEvent.setup();
+    renderTable({ renderExpanded: (row) => <p>Detalle de {row.original.name}</p>, expandOnRowClick: true });
+
+    await user.click(screen.getByText('Beta'));
+
+    expect(screen.getByText('Detalle de Beta')).toBeInTheDocument();
+    expect(screen.getAllByRole('button', { name: 'Ver detalle' })[0]).toHaveAttribute('aria-expanded', 'true');
+  });
+
+  it('does not expand on row click without expandOnRowClick', async () => {
+    const user = userEvent.setup();
+    renderTable({ renderExpanded: (row) => <p>Detalle de {row.original.name}</p> });
+
+    await user.click(screen.getByText('Beta'));
+
+    expect(screen.queryByText('Detalle de Beta')).not.toBeInTheDocument();
+  });
+
+  it('keeps clicks inside the expanded detail from collapsing the row on mobile', async () => {
+    vi.spyOn(window, 'matchMedia').mockImplementation(() => ({ matches: true, addEventListener() {}, removeEventListener() {} }));
+    const user = userEvent.setup();
+    renderTable({ renderExpanded: (row) => <p>Detalle de {row.original.name}</p>, expandOnRowClick: true });
+
+    await user.click(screen.getByText('Beta'));
+    await user.click(screen.getByText('Detalle de Beta'));
+
+    expect(screen.getByText('Detalle de Beta')).toBeInTheDocument();
+  });
+
+  it('names each expand button with expandLabel when it is a function', () => {
+    renderTable({ renderExpanded: () => <p>Detalle</p>, expandLabel: (item) => `Ver detalle: ${item.name}` });
+
+    expect(screen.getByRole('button', { name: 'Ver detalle: Beta' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Ver detalle: Gamma' })).toBeInTheDocument();
+  });
+
   it('renders cards instead of a table on mobile', () => {
     vi.spyOn(window, 'matchMedia').mockImplementation(() => ({ matches: true, addEventListener() {}, removeEventListener() {} }));
     renderTable();
@@ -177,6 +226,29 @@ describe('DataTable', () => {
 
     const footer = screen.getAllByRole('link', { name: 'Abrir' })[0].closest('.border-t');
     expect(within(footer).getByRole('button', { name: 'Ver partes' })).toBeInTheDocument();
+  });
+
+  it('moves a column marked as cardAction to the card footer even with a function header', () => {
+    vi.spyOn(window, 'matchMedia').mockImplementation(() => ({ matches: true, addEventListener() {}, removeEventListener() {} }));
+    const withAction = [
+      ...columns,
+      { id: 'actions', header: () => <span className="sr-only">Acciones</span>, enableSorting: false, meta: { cardAction: true }, cell: () => <a href="/x">Abrir</a> },
+    ];
+    renderTable({ columns: withAction, renderExpanded: () => <p>Detalle</p>, expandLabel: 'Ver partes' });
+
+    const footer = screen.getAllByRole('link', { name: 'Abrir' })[0].closest('.border-t');
+    expect(within(footer).getByRole('button', { name: 'Ver partes' })).toBeInTheDocument();
+  });
+
+  it('keeps a function header column without cardAction as a loose field in the card', () => {
+    vi.spyOn(window, 'matchMedia').mockImplementation(() => ({ matches: true, addEventListener() {}, removeEventListener() {} }));
+    const withAction = [
+      ...columns,
+      { id: 'actions', header: () => <span className="sr-only">Acciones</span>, enableSorting: false, cell: () => <a href="/x">Abrir</a> },
+    ];
+    renderTable({ columns: withAction, renderExpanded: () => <p>Detalle</p>, expandLabel: 'Ver partes' });
+
+    expect(screen.getAllByRole('link', { name: 'Abrir' })[0].closest('.border-t')).toBeNull();
   });
 
   it('capitalizes the filter label in the mobile toolbar', () => {

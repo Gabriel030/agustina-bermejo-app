@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
+import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
@@ -9,6 +10,7 @@ import { renderWithProviders } from '@/test/renderWithProviders';
 import { ListasDeEspera } from '@/features/enrollment/pages/ListasDeEspera';
 
 vi.mock('@/hooks/useActiveRole', async () => await import('@/test/activeRoleFromUrl'));
+vi.mock('@/hooks/useMediaQuery', () => ({ useMediaQuery: vi.fn(() => false) }));
 
 const API = 'http://localhost:8080';
 
@@ -28,6 +30,18 @@ function renderList() {
 }
 
 describe('ListasDeEspera', () => {
+  it('shows each queue as a card with the name as title on a phone', async () => {
+    vi.mocked(useMediaQuery).mockReturnValue(true);
+    server.use(http.get(`${API}/waitlists`, () => HttpResponse.json({ items: queues, page: 0, size: 20, totalElements: 2 })));
+
+    renderList();
+
+    expect(await screen.findByText('Programación II, Comisión A')).toBeInTheDocument();
+    expect(screen.queryByRole('table')).not.toBeInTheDocument();
+    expect(screen.getAllByText('Cupo')).toHaveLength(2);
+    vi.mocked(useMediaQuery).mockReturnValue(false);
+  });
+
   it('shows every queue with its seats and waiting count', async () => {
     server.use(http.get(`${API}/waitlists`, () => HttpResponse.json({ items: queues, page: 0, size: 20, totalElements: 2 })));
 

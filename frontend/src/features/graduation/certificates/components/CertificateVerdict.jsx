@@ -1,5 +1,6 @@
 import { Ban, CircleAlert, CircleCheck, CircleHelp, Hourglass, WifiOff } from 'lucide-react';
 import { StatusPill } from '@/components/StatusPill';
+import { PageTitle } from '@/components/PageTitle';
 import { cn } from '@/lib/utils';
 
 const ICONS = { ok: CircleCheck, alert: CircleAlert, ban: Ban, unknown: CircleHelp, wait: Hourglass, offline: WifiOff };
@@ -19,7 +20,7 @@ export function CertificateVerdict({ icon, tone, badge, title, message, role = '
         <Icon className="size-4" strokeWidth={2.4} aria-hidden="true" />
         {badge}
       </StatusPill>
-      <h1 ref={headingRef} tabIndex={-1} className="font-heading text-size-22 font-bold text-balance text-ink">{title}</h1>
+      <PageTitle ref={headingRef} tabIndex={-1} className="text-balance">{title}</PageTitle>
       <p className="text-size-14 text-ink">{message}</p>
       {children}
     </div>

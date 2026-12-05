@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { AuthCardTitle } from '@/components/AuthCardTitle';
 import { GlassCard } from '@/components/GlassCard';
+import { Notice } from '@/components/Notice';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { PasswordInput } from '@/components/ui/password-input';
@@ -91,17 +93,14 @@ export function ForgotPassword() {
   return (
     <div className="flex min-h-screen items-center justify-center px-4 py-8">
       <GlassCard className="w-full max-w-[436px] p-6 pb-7 sm:p-10 sm:pb-9">
-        <div className="mb-7 text-center">
-          <h1 className="font-heading text-lg font-bold tracking-tight text-ink">{titulo}</h1>
-          {subtitulo && <p className="mt-0.5 text-sm text-ink-faint">{subtitulo}</p>}
-        </div>
+        <AuthCardTitle title={titulo} subtitle={subtitulo} />
 
         {resetToken ? (
           <NuevaPasswordForm resetToken={resetToken} />
         ) : !codigoPedido ? (
           <form onSubmit={handlePedirCodigo} className="flex flex-col gap-3.5">
             <div>
-              <div className="mb-1.5 text-xs font-semibold text-ink-soft">Email</div>
+              <div className="mb-1.5 text-size-12 font-semibold text-ink-soft">Email</div>
               <Input
                 autoFocus
                 type="email"
@@ -113,7 +112,7 @@ export function ForgotPassword() {
               />
             </div>
 
-            {error && <div className="rounded-lg bg-danger-bg px-3 py-2 text-xs font-medium text-danger">{error}</div>}
+            {error && <Notice tone="danger" role="alert">{error}</Notice>}
 
             <Button
               type="submit"
@@ -124,7 +123,7 @@ export function ForgotPassword() {
               {enviando ? 'Enviando…' : 'Enviar código de recuperación'}
             </Button>
 
-            <div className="mt-2 text-center text-xs text-ink-faint">
+            <div className="mt-2 text-center text-size-12 text-ink-faint">
               <Link to="/login" className="font-semibold text-brand">
                 ← Volver a ingresar
               </Link>
@@ -132,12 +131,10 @@ export function ForgotPassword() {
           </form>
         ) : (
           <form onSubmit={handleVerificarCodigo} className="flex flex-col gap-3.5">
-            <div className="rounded-lg bg-success-bg px-3 py-2 text-xs font-medium text-success">
-              Si existe una cuenta con ese email, te mandamos un código.
-            </div>
+            <Notice tone="success">Si existe una cuenta con ese email, te mandamos un código.</Notice>
 
             <div>
-              <div className="mb-1.5 text-xs font-semibold text-ink-soft">Código</div>
+              <div className="mb-1.5 text-size-12 font-semibold text-ink-soft">Código</div>
               <Input
                 autoFocus
                 inputMode="numeric"
@@ -150,7 +147,7 @@ export function ForgotPassword() {
               />
             </div>
 
-            {error && <div className="rounded-lg bg-danger-bg px-3 py-2 text-xs font-medium text-danger">{error}</div>}
+            {error && <Notice tone="danger" role="alert">{error}</Notice>}
 
             <Button
               type="submit"
@@ -167,11 +164,11 @@ export function ForgotPassword() {
               type="button"
               onClick={handleReenviarCodigo}
               disabled={segundosParaReenviar > 0 || enviando}
-              className="mt-1 text-center text-xs font-semibold text-brand disabled:cursor-not-allowed disabled:text-ink-faint disabled:hover:text-ink-faint">
+              className="mt-1 text-center text-size-12 font-semibold text-brand disabled:cursor-not-allowed disabled:text-ink-faint disabled:hover:text-ink-faint">
               {segundosParaReenviar > 0 ? `Reenviar código (${segundosParaReenviar}s)` : 'Reenviar código'}
             </Button>
 
-            <div className="mt-1 text-center text-xs text-ink-faint">
+            <div className="mt-1 text-center text-size-12 text-ink-faint">
               <Link to="/login" className="font-semibold text-brand">
                 ← Volver a ingresar
               </Link>
@@ -223,9 +220,9 @@ function NuevaPasswordForm({ resetToken }) {
   if (listo) {
     return (
       <div className="flex flex-col gap-4 text-center">
-        <div className="rounded-lg bg-success-bg px-3 py-3 text-sm font-medium text-success">
+        <Notice tone="success" role="status">
           Contraseña actualizada. Te llevamos a Login…
-        </div>
+        </Notice>
       </div>
     );
   }
@@ -233,7 +230,7 @@ function NuevaPasswordForm({ resetToken }) {
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-3.5">
       <div>
-        <div className="mb-1.5 text-xs font-semibold text-ink-soft">Nueva contraseña</div>
+        <div className="mb-1.5 text-size-12 font-semibold text-ink-soft">Nueva contraseña</div>
         <PasswordInput
           autoFocus
           placeholder="Nueva contraseña"
@@ -244,7 +241,7 @@ function NuevaPasswordForm({ resetToken }) {
         />
       </div>
       <div>
-        <div className="mb-1.5 text-xs font-semibold text-ink-soft">Repetir contraseña</div>
+        <div className="mb-1.5 text-size-12 font-semibold text-ink-soft">Repetir contraseña</div>
         <PasswordInput
           placeholder="Repetir contraseña"
           value={repetirPassword}
@@ -253,9 +250,9 @@ function NuevaPasswordForm({ resetToken }) {
           disabled={enviando}
         />
       </div>
-      <div className="-mt-1.5 text-size-11-5 text-ink-faint">Mínimo {PASSWORD_MIN_LENGTH} caracteres, con una mayúscula y un número.</div>
+      <div className="-mt-1.5 text-size-12 text-ink-faint">Mínimo {PASSWORD_MIN_LENGTH} caracteres, con una mayúscula y un número.</div>
 
-      {error && <div className="rounded-lg bg-danger-bg px-3 py-2 text-xs font-medium text-danger">{error}</div>}
+      {error && <Notice tone="danger" role="alert">{error}</Notice>}
 
       <Button
         type="submit"

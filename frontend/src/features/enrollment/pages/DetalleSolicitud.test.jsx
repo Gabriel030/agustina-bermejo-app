@@ -111,7 +111,8 @@ describe('DetalleSolicitud', () => {
     );
     renderDetalle('999');
 
-    expect(await screen.findByText('Solicitud no encontrada')).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { level: 1, name: 'Solicitud no encontrada' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /Mis solicitudes/ })).toHaveAttribute('href', '/catalogo?tab=mis-solicitudes');
   });
 
   // Auditoría 2026-09-04 (calidad de tests): el handler devolvía siempre 201 sin mirar el

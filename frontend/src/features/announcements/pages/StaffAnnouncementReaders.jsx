@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { PageContainer } from '@/components/PageContainer';
+import { PageTitle } from '@/components/PageTitle';
 import { GlassCard } from '@/components/GlassCard';
 import { Skeleton } from '@/components/Skeleton';
 import { EmptyState } from '@/components/EmptyState';
@@ -73,7 +74,7 @@ export function StaffAnnouncementReaders() {
   const header = (
     <div className="flex flex-col gap-1.5">
       <Breadcrumb items={[...breadcrumb, { label: 'Avisos', to: announcementsPath }, { label: 'Quién lo abrió' }]} />
-      <h1 className="font-heading text-xl font-bold text-ink md:text-2xl">{announcement?.title ?? 'Quién lo abrió'}</h1>
+      <PageTitle>{announcement?.title ?? 'Quién lo abrió'}</PageTitle>
       {sectionLabel && <p className="text-size-12-5 text-ink-faint">{sectionLabel}</p>}
       {announcement && recipientsQuery.data && (
         <p className="text-size-12-5 text-ink-faint">

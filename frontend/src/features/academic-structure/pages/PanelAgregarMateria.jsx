@@ -1,9 +1,12 @@
 import { useState } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { LoadErrorState } from '@/components/LoadErrorState';
+import { PlanFailureNotice } from '@/features/academic-structure/components/plan-versions/PlanFailureNotice';
+import { DOMAIN_ERROR_MESSAGES } from '@/api/domainErrorMessages';
 import { useSubjects } from '@/features/academic-structure/hooks/useSubjects';
 import {
   useAddProgramSubject,
@@ -32,6 +35,11 @@ const ADD_ERROR_MESSAGES = {
   ELECTIVE_GROUP_NOT_ASSIGNED: 'El grupo electivo no está asignado a esta carrera.',
   PROGRAM_SUBJECT_ALREADY_EXISTS: 'Esa materia ya forma parte del plan de esta carrera.',
   SUBJECT_NOT_ASSIGNABLE_TO_PLAN: 'La materia todavía no está aprobada y no se puede agregar al plan.',
+};
+
+const PLAN_LOCKED_FAILURE = {
+  kind: 'stale',
+  message: `${DOMAIN_ERROR_MESSAGES.CURRICULUM_PLAN_LOCKED} Podés hacerlo desde la pestaña Versiones.`,
 };
 
 function CampoSelect({ id, label, value, onChange, options, required }) {
@@ -99,6 +107,8 @@ export function PanelAgregarMateria({ open, onClose, programId, planId = null, d
   const [credits, setCredits] = useState('');
   const [electiveGroupId, setElectiveGroupId] = useState('');
   const [error, setError] = useState(null);
+  const [planLocked, setPlanLocked] = useState(false);
+  const queryClient = useQueryClient();
 
   const filtered = (subjects ?? []).filter((s) => {
     if (!search) return true;
@@ -119,6 +129,11 @@ export function PanelAgregarMateria({ open, onClose, programId, planId = null, d
     onClose();
   }
 
+  function refreshPlan() {
+    queryClient.invalidateQueries({ queryKey: ['curriculum-plans'] });
+    handleClose();
+  }
+
   async function handleAgregar() {
     const form = { selectedSubjectId, category, curricularYear, curricularTerm, credits, electiveGroupId, totalYears };
     const invalid = validationError(form);
@@ -127,11 +142,16 @@ export function PanelAgregarMateria({ open, onClose, programId, planId = null, d
       return;
     }
     setError(null);
+    setPlanLocked(false);
     try {
       await addSubject.mutateAsync(buildBody(form));
       toast.success('Materia agregada al plan');
       handleClose();
     } catch (err) {
+      if (err?.code === 'CURRICULUM_PLAN_LOCKED') {
+        setPlanLocked(true);
+        return;
+      }
       setError(ADD_ERROR_MESSAGES[err?.code] ?? 'No se pudo agregar la materia. Revisá los datos e intentá de nuevo.');
     }
   }
@@ -159,9 +179,9 @@ export function PanelAgregarMateria({ open, onClose, programId, planId = null, d
                   type="button"
                   variant="ghost"
                   onClick={() => setSelectedSubjectId(s.id)}
-                  className="h-auto min-h-11 flex-col items-stretch justify-start gap-0.5 rounded-xl border-0 px-3 py-2 text-left font-normal whitespace-normal hover:bg-neutral-bg/60 dark:hover:bg-neutral-bg/60 active:not-aria-[haspopup]:translate-y-0 md:min-h-0"
+                  className="h-auto min-h-11 flex-col items-stretch justify-start gap-0.5 rounded-xl border-0 px-3 py-2 text-left font-normal whitespace-normal hover:bg-muted/60 dark:hover:bg-muted/60 active:not-aria-[haspopup]:translate-y-0 md:min-h-0"
                 >
-                  <span className="text-size-11 font-bold uppercase tracking-widest text-ink-faint">{s.code}</span>
+                  <span className="text-size-12 font-bold uppercase tracking-widest text-ink-faint">{s.code}</span>
                   <span className="text-size-13-5 font-medium text-ink">{s.name}</span>
                 </Button>
               ))}
@@ -172,9 +192,9 @@ export function PanelAgregarMateria({ open, onClose, programId, planId = null, d
           </div>
         ) : (
           <div className="flex flex-col gap-4">
-            <div className="flex items-start justify-between rounded-xl bg-neutral-bg/60 px-3 py-2">
+            <div className="flex items-start justify-between rounded-xl bg-muted/60 px-3 py-2">
               <div>
-                <span className="text-size-11 font-bold uppercase tracking-widest text-ink-faint">
+                <span className="text-size-12 font-bold uppercase tracking-widest text-ink-faint">
                   {selectedSubject.code}
                 </span>
                 <p className="text-size-13-5 font-medium text-ink">{selectedSubject.name}</p>
@@ -273,6 +293,7 @@ export function PanelAgregarMateria({ open, onClose, programId, planId = null, d
               ))}
 
             {error && <p className="text-size-13 text-danger">{error}</p>}
+            {planLocked && <PlanFailureNotice failure={PLAN_LOCKED_FAILURE} onRefresh={refreshPlan} />}
 
             <div className="flex justify-end gap-2">
               <Button variant="outline" onClick={handleClose}>
@@ -281,7 +302,7 @@ export function PanelAgregarMateria({ open, onClose, programId, planId = null, d
               <Button
                 variant="primary"
                 loading={addSubject.isPending}
-                disabled={electiveWithoutGroups || (category === 'ELECTIVE' && electiveGroupsFailed)}
+                disabled={planLocked || electiveWithoutGroups || (category === 'ELECTIVE' && electiveGroupsFailed)}
                 onClick={handleAgregar}
               >
                 Agregar

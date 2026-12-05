@@ -11,7 +11,7 @@ function ReasonLine({ reason, carreraId, billingEnabled, onShowApproved }) {
   const Icon = informative ? CalendarClock : TriangleAlert;
   const action = reasonActionOf(reason, { carreraId, billingEnabled });
   return (
-    <span className={`flex flex-wrap items-center gap-1.5 text-sm ${informative ? 'text-ink-soft' : 'font-semibold text-warning'}`}>
+    <span className={`flex flex-wrap items-center gap-1.5 text-size-14 ${informative ? 'text-ink-soft' : 'font-semibold text-warning'}`}>
       <Icon aria-hidden="true" className="size-3.5 shrink-0" />
       <span>{reason.message}</span>
       {action?.to && (
@@ -46,15 +46,15 @@ export function ProcedureRow({ procedure, carreraId, onOpen, onShowApproved }) {
   return (
     <li className="flex flex-wrap items-center gap-3 px-4 py-3.5">
       <span
-        className={`grid size-9 shrink-0 place-items-center rounded-xl ${eligible ? 'bg-accent-soft text-brand' : 'bg-neutral-bg text-ink-faint'}`}
+        className={`grid size-9 shrink-0 place-items-center rounded-xl ${eligible ? 'bg-accent-soft text-brand' : 'bg-muted text-ink-faint'}`}
       >
         <Icon aria-hidden="true" className="size-[18px]" />
       </span>
       <div className="flex min-w-[200px] flex-1 flex-col gap-0.5">
         <span className="font-semibold text-ink">{procedure.title}</span>
-        <span className="text-sm text-ink-soft">{eligible && data.summary ? data.summary : procedure.description}</span>
+        <span className="text-size-14 text-ink-soft">{eligible && data.summary ? data.summary : procedure.description}</span>
         {isError && (
-          <span className="flex flex-wrap items-center gap-1.5 text-sm font-semibold text-warning">
+          <span className="flex flex-wrap items-center gap-1.5 text-size-14 font-semibold text-warning">
             <TriangleAlert aria-hidden="true" className="size-3.5" />
             No pudimos revisar si podés generarla.
             <Button variant="text" size="inline" className="font-semibold" onClick={() => refetch()}>

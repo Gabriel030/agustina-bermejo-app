@@ -35,7 +35,7 @@ export function CalendarNoEnrollmentsBanner() {
     <GlassCard className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between" role="status">
       <div className="flex flex-col gap-0.5">
         <p className="font-heading text-size-15 font-semibold text-ink">Todavía no estás inscripto a ninguna materia</p>
-        <p className="text-sm text-ink-soft">
+        <p className="text-size-14 text-ink-soft">
           Por ahora ves solo los feriados. Cuando te inscribas, vas a ver acá tus clases y mesas de examen.
         </p>
       </div>

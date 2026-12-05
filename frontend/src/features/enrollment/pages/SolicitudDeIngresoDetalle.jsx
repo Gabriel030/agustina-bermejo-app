@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { toast } from 'sonner';
-import { ArrowLeft, CheckCircle2, FileText, ShieldCheck, TriangleAlert, User } from 'lucide-react';
+import { CheckCircle2, FileText, ShieldCheck, TriangleAlert, User } from 'lucide-react';
 import { PageContainer } from '@/components/PageContainer';
 import { GlassCard } from '@/components/GlassCard';
 import { StatusPill } from '@/components/StatusPill';
@@ -366,33 +366,23 @@ export function SolicitudDeIngresoDetalle() {
   const cohort = cohortLabel(application.programCohortName);
 
   return (
-    <PageContainer>
-      <nav aria-label="Ruta">
-        <Link
-          to={listPath}
-          className="inline-flex min-h-11 w-fit items-center gap-1.5 text-size-13 font-semibold text-primary hover:underline"
-        >
-          <ArrowLeft className="size-4" aria-hidden="true" />
-          Solicitudes de ingreso
-        </Link>
-      </nav>
-
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h1 ref={headingRef} tabIndex={-1} className="font-heading text-2xl font-bold text-ink outline-none">
-            {application.studentFullName ?? 'Solicitud de ingreso'}
-          </h1>
-          <p className="mt-0.5 text-sm text-ink-faint">
+    <PageContainer
+      back={{ to: listPath, label: 'Solicitudes de ingreso' }}
+      title={application.studentFullName ?? 'Solicitud de ingreso'}
+      titleProps={{ ref: headingRef, tabIndex: -1, className: 'outline-none' }}
+      description={
+        <span className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+          <span>
             {application.programName}
             {cohort ? ` · ${cohort}` : ''}
-          </p>
-        </div>
-        <StatusPill tone={awaitingRefresh ? 'neutral' : status.tone}>{awaitingRefresh ? 'Estado actualizado' : status.label}</StatusPill>
-      </div>
-
+          </span>
+          <StatusPill tone={awaitingRefresh ? 'neutral' : status.tone}>{awaitingRefresh ? 'Estado actualizado' : status.label}</StatusPill>
+        </span>
+      }
+    >
       <div role="status" aria-live="polite">
         {conflict && (
-          <div className="flex flex-wrap items-center gap-3 rounded-card border border-warning bg-warning-bg px-4 py-3 text-size-13-5 font-medium text-warning-ink">
+          <Notice tone="warning" className="flex flex-wrap items-center gap-3 border border-warning px-4 py-3 text-size-13-5 font-medium">
             <TriangleAlert className="size-[18px] shrink-0" aria-hidden="true" />
             <span>
               <b>Otra persona ya resolvió esta solicitud.</b> No se hizo ningún cambio.
@@ -400,7 +390,7 @@ export function SolicitudDeIngresoDetalle() {
             <Button asChild variant="outline" className="min-h-11 px-4 font-bold">
               <Link to={listPath}>Volver a la bandeja</Link>
             </Button>
-          </div>
+          </Notice>
         )}
       </div>
 
@@ -476,13 +466,13 @@ export function SolicitudDeIngresoDetalle() {
         pending={approve.isPending}
         onConfirm={handleApprove}
       >
-        <ul className="flex list-disc flex-col gap-1.5 pl-5 text-sm text-ink">
+        <ul className="flex list-disc flex-col gap-1.5 pl-5 text-size-14 text-ink">
           <li>Se genera la factura de matrícula de ingreso de {application.programName}.</li>
           <li>Obtiene acceso como alumno y ve su carrera en “Mis carreras”.</li>
           <li>Recibe un aviso de la aprobación.</li>
         </ul>
         {nextId && (
-          <div className="flex items-center gap-2 text-sm text-ink">
+          <div className="flex items-center gap-2 text-size-14 text-ink">
             <Checkbox
               id="open-next-application"
               checked={openNext}

@@ -56,7 +56,7 @@ function DiskCard({ disk, isPlatformAdmin }) {
         <span>
           Usado {formatBytes(disk.totalBytes - disk.freeBytes)} de {formatBytes(disk.totalBytes)}
         </span>
-        {isPlatformAdmin && disk.path && <span className="font-mono text-size-11-5 break-all">{disk.path}</span>}
+        {isPlatformAdmin && disk.path && <span className="font-mono text-size-12 break-all">{disk.path}</span>}
       </div>
     </StatCard>
   );

@@ -95,7 +95,7 @@ export function DetalleCurso() {
         <CatalogBlock query={pricingQuery} resource="los precios">
           <GlassCard className="flex flex-wrap gap-6 p-5">
             <div>
-              <div className="text-xs text-ink-faint">Cuota mensual</div>
+              <div className="text-size-12 text-ink-faint">Cuota mensual</div>
               <div className="text-size-15 font-bold text-ink">{formatMoney(pricingQuery.data?.cuotaMensual) || 'A definir'}</div>
             </div>
           </GlassCard>
@@ -105,7 +105,7 @@ export function DetalleCurso() {
       <h2 className="font-heading text-size-15 font-semibold text-ink-soft">Temario</h2>
       <CatalogBlock query={syllabusQuery} resource="el temario" skeletonClassName="h-40">
         {syllabusQuery.data?.length === 0 && (
-          <GlassCard className="p-6 text-sm text-ink-faint">Todavía no se cargó el temario de este curso.</GlassCard>
+          <GlassCard className="p-6 text-size-14 text-ink-faint">Todavía no se cargó el temario de este curso.</GlassCard>
         )}
         {syllabusQuery.data?.length > 0 && (
           <CatalogItemList

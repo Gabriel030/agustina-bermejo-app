@@ -95,10 +95,12 @@ describe('AlumnoInicio — Mis materias', () => {
   });
 
   it('rendersTheSameSubjectsAsCardsForNarrowScreens', async () => {
+    vi.spyOn(window, 'matchMedia').mockImplementation(() => ({ matches: true, addEventListener() {}, removeEventListener() {} }));
     mountHome(...studentHomeHandlers({ sectionEnrollments: [sectionEnrollment()] }));
-    const cards = (await screen.findAllByRole('link', { name: 'Bases de Datos', hidden: true })).map((link) => link.closest('li'));
-    expect(cards.filter(Boolean)).toHaveLength(1);
-    expect(within(cards.find(Boolean)).getByText('Docente · Marcos Giménez')).toBeInTheDocument();
+    expect(await screen.findByRole('link', { name: 'Bases de Datos' })).toBeInTheDocument();
+    expect(screen.queryByRole('table')).not.toBeInTheDocument();
+    expect(screen.getByText('Marcos Giménez')).toBeInTheDocument();
+    expect(screen.getByText('Docente')).toBeInTheDocument();
   });
 
   it('showsAnEmptyStateWithAPathToTheStudyPlan', async () => {

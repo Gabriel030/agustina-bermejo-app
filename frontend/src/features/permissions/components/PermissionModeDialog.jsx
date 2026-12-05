@@ -10,6 +10,7 @@ import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Textarea } from '@/components/ui/textarea';
 import { useChangePermissionMode } from '@/features/permissions/hooks/useChangePermissionMode';
 import { MAX_REASON_LENGTH, MIN_REASON_LENGTH, MODE_OPTIONS, PERMISSION_MODES, moduleLabel, pluralize, roleLabel } from '@/features/permissions/lib/permissionGrid';
+import { Notice } from '@/components/Notice';
 
 export function PermissionModeDialog({ role, module, currentMode, discrepancyCount, discrepancyStatus, onRetryDiscrepancies, hasUnsavedChanges, onClose }) {
   const [selected, setSelected] = useState(currentMode);
@@ -70,7 +71,7 @@ export function PermissionModeDialog({ role, module, currentMode, discrepancyCou
             ))}
           </RadioGroup>
           {selected === 'ENFORCE' && (
-            <div className="flex items-start gap-2.5 rounded-control bg-warning-bg px-3.5 py-3 text-size-13 text-warning-ink">
+            <Notice tone="warning" className="flex items-start gap-2.5">
               <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
               <p>
                 Al pasar a Activo, {roleName} solo va a poder lo que la grilla le dé.
@@ -81,10 +82,10 @@ export function PermissionModeDialog({ role, module, currentMode, discrepancyCou
                   </>
                 )}
               </p>
-            </div>
+            </Notice>
           )}
           {verifying && (
-            <div role={discrepancyStatus === 'error' ? 'alert' : 'status'} className="flex flex-wrap items-center gap-2.5 rounded-control bg-warning-bg px-3.5 py-3 text-size-13 text-warning-ink">
+            <Notice tone="warning" role={discrepancyStatus === 'error' ? 'alert' : 'status'} className="flex flex-wrap items-center gap-2.5">
               <AlertTriangle className="size-4 shrink-0" aria-hidden="true" />
               <p className="flex-1">
                 {discrepancyStatus === 'error' ? 'No pudimos verificar las discrepancias. Reintentá antes de pasar a Activo.' : 'Estamos verificando las discrepancias de este módulo…'}
@@ -94,13 +95,13 @@ export function PermissionModeDialog({ role, module, currentMode, discrepancyCou
                   Reintentar
                 </Button>
               )}
-            </div>
+            </Notice>
           )}
           {hasUnsavedChanges && (
-            <div className="flex items-start gap-2.5 rounded-control bg-warning-bg px-3.5 py-3 text-size-13 text-warning-ink">
+            <Notice tone="warning" className="flex items-start gap-2.5">
               <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
               <p>Tenés cambios sin guardar de este rol en este módulo. Guardalos primero para ver cómo cambia su efecto.</p>
-            </div>
+            </Notice>
           )}
           {needsAcknowledgement && (
             <label className="flex min-h-11 cursor-pointer items-center gap-2.5 rounded-control bg-surface px-3 text-size-13 text-ink">
@@ -133,9 +134,9 @@ export function PermissionModeDialog({ role, module, currentMode, discrepancyCou
             {touched && reasonTooShort && <p className="text-size-12 font-semibold text-danger-ink">Escribí un motivo de al menos {MIN_REASON_LENGTH} caracteres.</p>}
           </div>
           {error && (
-            <div role="alert" className="rounded-control bg-danger-bg px-3.5 py-3 text-size-13 text-danger-ink">
+            <Notice tone="danger" role="alert">
               <b>No pudimos cambiar el modo.</b> {error}
-            </div>
+            </Notice>
           )}
         </div>
         <DialogFooter>

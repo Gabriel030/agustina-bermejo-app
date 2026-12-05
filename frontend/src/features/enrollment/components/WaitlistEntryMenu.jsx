@@ -3,6 +3,7 @@ import { ArrowUpToLine, MoreHorizontal, Trash2, UserCheck } from 'lucide-react';
 import { toast } from 'sonner';
 import { describeError } from '@/api/describeError';
 import { Button } from '@/components/ui/button';
+import { Notice } from '@/components/Notice';
 import ConfirmActionDialog from '@/components/ConfirmActionDialog';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
@@ -90,17 +91,17 @@ export function WaitlistEntryMenu({ queue, entry }) {
         pending={promote.isPending}
         onConfirm={() => run(promote, undefined, 'Persona promovida.', 'No pudimos promover a la persona. Probá de nuevo.')}
       >
-        <div className="flex items-center justify-center gap-4 rounded-md bg-neutral-bg px-4 py-3" aria-label="Cupo antes y después">
+        <Notice role="group" className="flex items-center justify-center gap-4 px-4 py-3" aria-label="Cupo antes y después">
           <div className="flex flex-col items-center">
             <span className="text-size-12 text-ink-faint">Cupo antes</span>
-            <span className="font-heading text-xl font-bold tabular-nums text-ink">{formatSeats(queue.occupied, queue.capacity)}</span>
+            <span className="font-heading text-size-20 font-bold tabular-nums text-ink">{formatSeats(queue.occupied, queue.capacity)}</span>
           </div>
           <span aria-hidden="true">→</span>
           <div className="flex flex-col items-center">
             <span className="text-size-12 text-ink-faint">Cupo después</span>
-            <span className="font-heading text-xl font-bold tabular-nums text-primary">{formatSeats(queue.occupied + 1, queue.capacity)}</span>
+            <span className="font-heading text-size-20 font-bold tabular-nums text-primary">{formatSeats(queue.occupied + 1, queue.capacity)}</span>
           </div>
-        </div>
+        </Notice>
       </ConfirmActionDialog>
 
       <WaitlistActionDialog

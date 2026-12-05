@@ -25,7 +25,7 @@ function buildColumns() {
             {cycleTargetName(row.original)}
             <ChevronRight aria-hidden="true" className="size-4 text-ink-faint" />
           </Link>
-          <span className="text-xs text-ink-faint">{cycleTargetKind(row.original)}</span>
+          <span className="text-size-12 text-ink-faint">{cycleTargetKind(row.original)}</span>
         </div>
       ),
     },
@@ -57,7 +57,7 @@ function buildColumns() {
       cell: ({ row }) => (
         <div className="flex flex-col">
           <span className="tabular-nums text-ink">{formatearFecha(row.original.submittedAt) ?? '—'}</span>
-          <span className="text-xs text-ink-faint">{ageLabel(row.original.submittedAt)}</span>
+          <span className="text-size-12 text-ink-faint">{ageLabel(row.original.submittedAt)}</span>
         </div>
       ),
     },
@@ -71,17 +71,11 @@ export function DirectorOfertaPorAprobar() {
   const { data, isLoading, isError, refetch } = usePendingOfferCycles();
 
   return (
-    <PageContainer>
-      <Link
-        to="/director/aprobaciones"
-        className="flex w-fit items-center gap-1.5 text-size-13 font-semibold text-ink-soft hover:text-ink"
-      >
-        ← Volver a Aprobaciones
-      </Link>
-      <div>
-        <h1 className="font-heading text-2xl font-bold text-ink">Oferta por aprobar</h1>
-        <p className="mt-0.5 text-sm text-ink-soft">Ciclos de oferta académica enviados por Preceptoría.</p>
-      </div>
+    <PageContainer
+      title="Oferta por aprobar"
+      description="Ciclos de oferta académica enviados por Preceptoría."
+      back={{ to: '/director/aprobaciones', label: 'Volver a Aprobaciones' }}
+    >
       <GlassCard className="p-2">
         <DataTable
           columns={COLUMNS}

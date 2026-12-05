@@ -42,7 +42,7 @@ function ProjectionCallToAction({ projection, audience, onViewAvailableSubjects 
 function ProjectionBody({ projection, audience }) {
   if (projection.status === 'REQUIREMENTS_MET') {
     return (
-      <p className="text-sm text-ink">
+      <p className="text-size-14 text-ink">
         {audience === 'staff' ? 'Ya cumple los requisitos del plan para egresar.' : 'Ya cumplís los requisitos del plan para egresar.'}
       </p>
     );
@@ -50,7 +50,7 @@ function ProjectionBody({ projection, audience }) {
 
   if (projection.status === 'NOT_PROJECTABLE') {
     return (
-      <ul className="flex flex-col gap-1 text-sm text-ink-soft">
+      <ul className="flex flex-col gap-1 text-size-14 text-ink-soft">
         {projection.reasons.map((reason) => (
           <li key={reason}>{describeProjectionReason(reason, audience)}</li>
         ))}
@@ -61,7 +61,7 @@ function ProjectionBody({ projection, audience }) {
 
   const periodsLabel = describePeriodUnit(projection.periodUnit, projection.estimatedPeriods);
   if (projection.estimatedPeriods == null || !periodsLabel) {
-    return <p className="text-sm text-ink-soft">{describeProjectionReason(null, audience)}</p>;
+    return <p className="text-size-14 text-ink-soft">{describeProjectionReason(null, audience)}</p>;
   }
 
   const confidence = PROJECTION_CONFIDENCE[projection.confidence];
@@ -71,8 +71,8 @@ function ProjectionBody({ projection, audience }) {
   return (
     <div className="flex flex-col gap-2">
       <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
-        <span className="font-heading text-2xl font-bold tabular-nums text-ink">{projection.estimatedPeriods}</span>
-        <span className="text-sm text-ink-soft">{periodsLabel}</span>
+        <span className="font-heading text-size-22 font-bold tabular-nums text-ink">{projection.estimatedPeriods}</span>
+        <span className="text-size-14 text-ink-soft">{periodsLabel}</span>
         {confidence && <StatusPill tone={confidence.tone}>{confidence.label}</StatusPill>}
       </div>
       {range && <div className="text-size-13 text-ink-soft">{range}</div>}
@@ -143,7 +143,7 @@ export function GraduationProjectionCard({ carreraId, collapsible = false, audie
     return (
       <GlassCard role="region" className="@container p-4" aria-labelledby="graduation-projection-title">
         <Collapsible>
-          <h2 id="graduation-projection-title" className="font-heading text-base font-bold text-ink">
+          <h2 id="graduation-projection-title" className="font-heading text-size-16 font-bold text-ink">
             <CollapsibleTrigger className="group flex min-h-11 w-full items-center justify-between gap-2 text-left">
               <span className="flex items-center gap-1.5">
                 <CalendarClock className="h-4 w-4 text-ink-faint" aria-hidden="true" />
@@ -160,7 +160,7 @@ export function GraduationProjectionCard({ carreraId, collapsible = false, audie
 
   return (
     <GlassCard role="region" className="@container flex flex-col gap-2 p-4" aria-labelledby="graduation-projection-title">
-      <h2 id="graduation-projection-title" className="flex items-center gap-1.5 font-heading text-base font-bold text-ink">
+      <h2 id="graduation-projection-title" className="flex items-center gap-1.5 font-heading text-size-16 font-bold text-ink">
         <CalendarClock className="h-4 w-4 text-ink-faint" aria-hidden="true" />
         Proyección de egreso
       </h2>

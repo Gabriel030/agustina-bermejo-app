@@ -10,7 +10,7 @@ export function EquivalenceReview({ effect }) {
         <EquivalenceComparisonTable effect={effect} />
       </div>
       <section className="flex flex-col gap-2" aria-labelledby="equivalence-unlocked-title">
-        <h3 id="equivalence-unlocked-title" className="text-size-11 font-bold tracking-wide text-ink-faint uppercase">
+        <h3 id="equivalence-unlocked-title" className="text-size-12 font-bold tracking-wide text-ink-faint uppercase">
           Materias que se desbloquean
         </h3>
         {effect.unlocked.length > 0 ? (

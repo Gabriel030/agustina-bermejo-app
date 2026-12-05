@@ -1,0 +1,12 @@
+{
+  "noDirectUiTableImport": [
+    "/src/features/permissions/components/ReviewChangesDialog.jsx",
+    "/src/features/platform/components/FeatureChangeDialog.jsx"
+  ],
+  "noHandMadeNoticeBox": [
+    "/src/features/audit/components/AuditDetailSheet.jsx",
+    "/src/features/evaluation/components/ClosurePrerequisitesSheet.jsx",
+    "/src/features/permissions/components/ReviewChangesDialog.jsx",
+    "/src/features/platform/components/FirstDirectorConfirmDialog.jsx"
+  ]
+}

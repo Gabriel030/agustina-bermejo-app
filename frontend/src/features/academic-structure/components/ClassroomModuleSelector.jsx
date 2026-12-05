@@ -48,7 +48,7 @@ export function ClassroomModuleSelector({ shift, selection, onChange }) {
               <span className="opacity-80">
                 {module.startTime}–{module.endTime}
               </span>
-              {module.recessAfter && <span className="text-size-10 opacity-60">recreo después</span>}
+              {module.recessAfter && <span className="text-size-12 opacity-60">recreo después</span>}
             </Button>
           );
         })}

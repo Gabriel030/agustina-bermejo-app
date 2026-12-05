@@ -13,7 +13,7 @@ import { formatDate, formatDateTime } from '@/lib/billing';
 function DetailSection({ title, rows }) {
   return (
     <section className="flex flex-col gap-2">
-      <h3 className="text-size-11 font-bold tracking-wide text-ink-faint uppercase">{title}</h3>
+      <h3 className="text-size-12 font-bold tracking-wide text-ink-faint uppercase">{title}</h3>
       <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1.5 text-size-13">
         {rows.map(([label, value]) => (
           <div key={label} className="col-span-2 grid grid-cols-subgrid">

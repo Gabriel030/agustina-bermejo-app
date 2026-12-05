@@ -1,3 +1,4 @@
+import { Notice } from '@/components/Notice';
 import { Label } from '@/components/ui/label';
 import { equivalenceFieldId } from '@/features/workspace/lib/equivalenceForm';
 
@@ -31,7 +32,7 @@ export function EquivalenceErrorSummary({ errors, fieldLabels, fieldOrder }) {
   const entries = fieldOrder.filter((name) => errors[name]).map((name) => ({ name, label: fieldLabels[name], message: errors[name].message }));
   if (entries.length === 0) return null;
   return (
-    <div role="alert" className="rounded-xl bg-danger-bg px-3 py-2.5 text-size-13 text-ink">
+    <Notice tone="danger" role="alert" className="text-size-13">
       <p className="font-bold">Revisá {entries.length === 1 ? 'este dato' : 'estos datos'} para continuar</p>
       <ul className="mt-1 flex flex-col gap-0.5">
         {entries.map(({ name, label, message }) => (
@@ -50,6 +51,6 @@ export function EquivalenceErrorSummary({ errors, fieldLabels, fieldOrder }) {
           </li>
         ))}
       </ul>
-    </div>
+    </Notice>
   );
 }

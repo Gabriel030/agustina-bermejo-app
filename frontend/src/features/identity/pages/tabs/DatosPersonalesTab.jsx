@@ -36,7 +36,7 @@ function Campo({ label, value }) {
   if (!value) return null;
   return (
     <div className="flex flex-col gap-1">
-      <span className="text-size-11 font-medium uppercase tracking-wider text-ink-faint">{label}</span>
+      <span className="text-size-12 font-medium uppercase tracking-wider text-ink-faint">{label}</span>
       <Input value={value} readOnly className="cursor-default" />
     </div>
   );
@@ -46,7 +46,7 @@ function Seccion({ titulo, accion, children }) {
   return (
     <div className="flex flex-col gap-4">
       <div className="flex items-center justify-between gap-3">
-        <h3 className="text-size-11 font-semibold uppercase tracking-wider text-ink-faint">{titulo}</h3>
+        <h3 className="text-size-12 font-semibold uppercase tracking-wider text-ink-faint">{titulo}</h3>
         {accion}
       </div>
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">{children}</div>
@@ -59,7 +59,7 @@ function DocumentosSection({ studentId }) {
 
   return (
     <div className="flex flex-col gap-4">
-      <h3 className="text-size-11 font-semibold uppercase tracking-wider text-ink-faint">Documentos</h3>
+      <h3 className="text-size-12 font-semibold uppercase tracking-wider text-ink-faint">Documentos</h3>
       {isLoading ? (
         <Skeleton className="h-16 w-full" />
       ) : isError ? (
@@ -169,7 +169,7 @@ export function DatosPersonalesTab({ legajo, puedeAccionar, puedeDarDeBaja, pued
 
       {(puedeAccionar || puedeDarDeBaja || puedeReactivar) && (
         <div className="flex flex-col gap-4">
-          <h3 className="text-size-11 font-semibold uppercase tracking-wider text-ink-faint">Acciones</h3>
+          <h3 className="text-size-12 font-semibold uppercase tracking-wider text-ink-faint">Acciones</h3>
           <div className="flex flex-col divide-y divide-border rounded-lg border border-border">
             {puedeAccionar && (
               <div className="flex items-center justify-between gap-4 px-4 py-3">

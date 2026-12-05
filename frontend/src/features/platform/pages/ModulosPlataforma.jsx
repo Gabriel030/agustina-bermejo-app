@@ -65,7 +65,7 @@ export function ModulosPlataforma() {
             <section key={group.id} aria-labelledby={`group-${group.id}`} className="flex flex-col gap-3">
               <h2 id={`group-${group.id}`} className="font-heading text-size-16 font-semibold text-ink">
                 {group.title}
-                <span className="ml-2 text-xs font-medium text-ink-faint">{active} activos</span>
+                <span className="ml-2 text-size-12 font-medium text-ink-faint">{active} activos</span>
               </h2>
               {group.codes.includes(BILLING_CODE) && billing && (
                 <BillingModePanel billing={billing} onSelectMode={(mode) => setPending({ code: BILLING_CODE, target: { mode } })} />

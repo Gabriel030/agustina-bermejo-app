@@ -24,7 +24,7 @@ function GradeWithCorrection({ score, correction }) {
   return (
     <div className="flex flex-col items-start gap-0.5">
       <span>
-        {String(score).replace('.', ',')} <span className="text-xs font-normal text-ink-faint">{`antes ${previous}`}</span>
+        {String(score).replace('.', ',')} <span className="text-size-12 font-normal text-ink-faint">{`antes ${previous}`}</span>
       </span>
       <TooltipProvider>
         <Tooltip>
@@ -55,6 +55,11 @@ const ESTADO_PILL = {
 // materia) — decisión de UX explícita del usuario: mezclar "ver notas" con
 // "navegar a un detalle" generaba una navegación confusa. Mismos filtros
 // (estado, año) que TabMaterias — pedido explícito del usuario.
+function ariaSortOf(sortState) {
+  if (!sortState) return undefined;
+  return sortState.direccion === 'asc' ? 'ascending' : 'descending';
+}
+
 export function TabNotas({ carreraId }) {
   const { pagina, page, setPage, totalPages, cargando, fallo, recargar, estado, cambiarEstado, anio, cambiarAnio, anios, toggleOrden, estadoDe, hayOrdenExplicito } =
     useGrillaDeMaterias(carreraId);
@@ -85,10 +90,10 @@ export function TabNotas({ carreraId }) {
           <TableHeader>
             <TableRow>
               <TableHead>Código</TableHead>
-              <TableHead>
+              <TableHead aria-sort={ariaSortOf(estadoDe('subjectName'))}>
                 <SortableColumnHeader label="Materia" sortId="subjectName" sortState={estadoDe('subjectName')} onToggle={toggleOrden} />
               </TableHead>
-              <TableHead>
+              <TableHead aria-sort={ariaSortOf(estadoDe('curricularYear'))}>
                 <SortableColumnHeader
                   label="Año"
                   sortId="curricularYear"
@@ -100,7 +105,7 @@ export function TabNotas({ carreraId }) {
               {COLUMNAS_NOTAS.map((columna) => (
                 <TableHead key={columna.key}>{columna.label}</TableHead>
               ))}
-              <TableHead>
+              <TableHead aria-sort={ariaSortOf(estadoDe('estado'))}>
                 <SortableColumnHeader
                   label="Estado"
                   sortId="estado"
@@ -178,7 +183,7 @@ export function TabNotas({ carreraId }) {
                             {pill.label}
                           </StatusPill>
                           {fila.estado === 'aprobada' && fila.inscripcion?.finalGradeType && (
-                            <span className="text-size-11 text-ink-faint">{FINAL_GRADE_TYPE_LABEL[fila.inscripcion.finalGradeType]}</span>
+                            <span className="text-size-12 text-ink-faint">{FINAL_GRADE_TYPE_LABEL[fila.inscripcion.finalGradeType]}</span>
                           )}
                         </div>
                       </TableCell>

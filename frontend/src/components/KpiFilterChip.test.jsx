@@ -57,3 +57,22 @@ describe('KpiFilterChip motion', () => {
     expect(chip.className).not.toMatch(/transition-all/);
   });
 });
+
+describe('KpiFilterChip segmented', () => {
+  it('exposesLabelThenCountWithItsPressedState', () => {
+    render(<KpiFilterChip variant="segmented" label="Cerradas" count={4} pressed onClick={() => {}} />);
+
+    const chip = screen.getByRole('button', { name: 'Cerradas 4' });
+    expect(chip).toHaveAttribute('aria-pressed', 'true');
+    expect(chip).toHaveAttribute('data-state', 'on');
+    expect(chip).not.toHaveClass('bg-accent-soft');
+  });
+
+  it('marksTheInactiveChipAsOffAndKeepsTheFastColorTransitionOnly', () => {
+    render(<KpiFilterChip variant="segmented" label="Cerradas" count={4} pressed={false} onClick={() => {}} />);
+
+    const chip = screen.getByRole('button', { name: 'Cerradas 4' });
+    expect(chip).toHaveAttribute('data-state', 'off');
+    expect(chip.className).not.toMatch(/transition-all/);
+  });
+});

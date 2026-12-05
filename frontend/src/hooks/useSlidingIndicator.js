@@ -28,6 +28,7 @@ export function useSlidingIndicator(activeSelector) {
       }
     }
 
+    resizeObserver?.observe(container);
     medir();
     const observer = new MutationObserver(medir);
     observer.observe(container, { attributes: true, attributeFilter: ['class', 'data-state'], subtree: true });

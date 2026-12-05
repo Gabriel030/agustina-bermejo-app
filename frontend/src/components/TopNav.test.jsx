@@ -180,7 +180,7 @@ describe('TopNav', () => {
 
     const nav = screen.getByRole('navigation', { name: 'Principal' });
     const order = [...nav.children].map((node) => (node.matches('a') ? node : node.querySelector('button')).textContent);
-    expect(order).toEqual(['Inicio', 'Personas', 'Listas de espera', 'Académico', 'Facturación', 'Institución', 'Aprobaciones']);
+    expect(order).toEqual(['Inicio', 'Personas', 'Inscripciones', 'Académico', 'Facturación', 'Institución', 'Aprobaciones']);
   });
 
   it('opensTheDirectorAcademicGridWithThreeSectionsAndTwelveItems', async () => {
@@ -207,7 +207,7 @@ describe('TopNav', () => {
       'Facturación', 'Emisión mensual', 'Recordatorios de pago', 'Medios de pago', 'Términos del pago anual', 'Precios', 'Descuentos', 'Financiero',
     ]);
     await user.click(trigger('Institución'));
-    expect(within(screen.getByRole('list', { name: 'Institución' })).getAllByRole('link')).toHaveLength(5);
+    expect(within(screen.getByRole('list', { name: 'Institución' })).getAllByRole('link')).toHaveLength(6);
   });
 
   it('closesTheMenuWhenAnItemIsChosen', async () => {

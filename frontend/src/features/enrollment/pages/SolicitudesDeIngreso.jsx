@@ -10,7 +10,8 @@ import { Paginador } from '@/components/Paginador';
 import { TabCount } from '@/components/TabCount';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { KpiFilterChip } from '@/components/KpiFilterChip';
+import { KpiSegmentedGroup } from '@/components/KpiSegmentedGroup';
 import { DataTable } from '@/components/table/DataTable';
 import { ColumnFilter } from '@/components/table/ColumnFilter';
 import { LoadErrorState } from '@/components/LoadErrorState';
@@ -289,25 +290,21 @@ function HistoryList({ basePath }) {
   return (
     <div className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center gap-3">
+        <KpiSegmentedGroup label="Filtrar por estado">
+          {HISTORY_STATUS_OPTIONS.map((option) => (
+            <KpiFilterChip
+              key={option.value}
+              variant="segmented"
+              label={option.label}
+              pressed={status === option.value}
+              onClick={() => {
+                setStatus(option.value);
+                setPage(1);
+              }}
+            />
+          ))}
+        </KpiSegmentedGroup>
         <Buscador value={searchInput} onChange={setSearchInput} placeholder="Buscar por alumno o DNI" ariaLabel="Buscar por alumno o DNI" className="min-h-11 flex-1 md:flex-none" />
-        <Select
-          value={status}
-          onValueChange={(next) => {
-            setStatus(next);
-            setPage(1);
-          }}
-        >
-          <SelectTrigger aria-label="Filtrar por estado" className="min-h-11 w-auto min-w-44">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            {HISTORY_STATUS_OPTIONS.map((option) => (
-              <SelectItem key={option.value} value={option.value}>
-                {option.label}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
       </div>
       <DataTable
         columns={columns}

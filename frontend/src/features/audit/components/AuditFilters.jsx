@@ -27,7 +27,7 @@ function MultiFilter({ label, options, selected, onChange }) {
         selected={selected ?? undefined}
         onChange={(next) => onChange(next ?? null)}
       />
-      {selected && <span className="rounded-full bg-primary px-1.5 text-size-11 text-primary-foreground">{selected.length}</span>}
+      {selected && <span className="rounded-full bg-primary px-1.5 text-size-12 text-primary-foreground">{selected.length}</span>}
     </span>
   );
 }
@@ -86,7 +86,7 @@ export function AuditFilters({ filters, onChange, onClear }) {
         )}
       </div>
       {isAuditRangeInvalid(filters) && (
-        <p role="alert" className="text-sm font-semibold text-danger">La fecha «Desde» no puede ser posterior a «Hasta».</p>
+        <p role="alert" className="text-size-14 font-semibold text-danger">La fecha «Desde» no puede ser posterior a «Hasta».</p>
       )}
     </section>
   );

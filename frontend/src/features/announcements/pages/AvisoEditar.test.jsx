@@ -138,6 +138,16 @@ describe('AvisoEditar', () => {
     };
   }
 
+  it('showsSentStatusPillBelowTheHeadingInsteadOfBesideIt', async () => {
+    montar([aviso()]);
+
+    const heading = await screen.findByRole('heading', { level: 1, name: 'Editar aviso' });
+    const pill = await screen.findByText(/Enviado el 03\/10\/2026/);
+
+    expect(heading.nextElementSibling).toContainElement(pill);
+    expect(pill.closest('p')).not.toBeNull();
+  });
+
   it('editar un aviso enviado no notifica por defecto y guarda sin confirmación', async () => {
     const bodies = [];
     const user = userEvent.setup();

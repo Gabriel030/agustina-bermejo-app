@@ -12,7 +12,7 @@ export function FormField({ id, label, required, error, hint, children }) {
         )}
       </label>
       {children}
-      {hint && !error && <p className="text-size-11 text-ink-faint">{hint}</p>}
+      {hint && !error && <p className="text-size-12 text-ink-faint">{hint}</p>}
       {error && (
         <p id={`${id}-error`} role="alert" className="text-size-12-5 text-danger">
           {error}

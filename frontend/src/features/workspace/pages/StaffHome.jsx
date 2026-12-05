@@ -11,12 +11,13 @@ import { UpcomingEventsCard } from '@/features/workspace/components/UpcomingEven
 import { splitCards } from '@/features/workspace/lib/homeCards';
 import { useAdministrativoHomeCards, useDirectorHomeCards } from '@/features/workspace/hooks/useStaffHomeCards';
 import { useUpcomingEvents } from '@/features/workspace/hooks/useUpcomingEvents';
+import { DirectorHome } from '@/features/workspace/pages/DirectorHome';
 
 const AT_RISK_TIP = 'Se calcula con la analítica de asistencia. Lo vamos a habilitar cuando esté lista.';
 
 function StaffHome({ roleLabel, cards, upcoming }) {
   const { usuario } = useAuth();
-  const { pending, unsettled, clear, allClear } = splitCards(cards);
+  const { pending, unsettled, forbidden, clear, allClear } = splitCards(cards);
   const firstName = usuario?.nombre ?? '';
 
   return (
@@ -25,7 +26,7 @@ function StaffHome({ roleLabel, cards, upcoming }) {
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
             <h1 className="font-heading text-2xl font-semibold text-ink">{firstName ? `Hola, ${firstName}` : 'Hola'}</h1>
-            <p className="mt-0.5 text-size-13-5 font-medium text-ink-faint">{roleLabel}</p>
+            <p className="mt-0.5 text-size-14 font-medium text-ink-faint">{roleLabel}</p>
           </div>
           {pending.length > 0 && (
             <Button asChild variant="primary">
@@ -44,7 +45,7 @@ function StaffHome({ roleLabel, cards, upcoming }) {
           </div>
         ) : (
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {[...pending, ...unsettled].map((card) => (
+            {[...pending, ...unsettled, ...forbidden].map((card) => (
               <HomeTaskCard key={card.id} card={card} />
             ))}
           </div>
@@ -52,7 +53,7 @@ function StaffHome({ roleLabel, cards, upcoming }) {
 
         {!allClear && clear.length > 0 && (
           <div className="flex flex-wrap items-center gap-2 text-size-13 font-semibold text-success-ink">
-            <span className="mr-1 text-size-11 font-bold uppercase tracking-wide text-ink-faint">Al día</span>
+            <span className="mr-1 text-size-12 font-bold uppercase tracking-wide text-ink-faint">Al día</span>
             <CheckCircle2 className="h-4 w-4" />
             {clear.map((card) => card.title).join(' · ')}: sin pendientes
           </div>
@@ -69,7 +70,7 @@ function StaffHome({ roleLabel, cards, upcoming }) {
 }
 
 export function DirectorInicio() {
-  return <StaffHome roleLabel="Director" cards={useDirectorHomeCards()} upcoming={useUpcomingEvents('director')} />;
+  return <DirectorHome cards={useDirectorHomeCards()} upcoming={useUpcomingEvents('director')} />;
 }
 
 export function AdministrativoInicio() {

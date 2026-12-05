@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { m } from 'motion/react';
+import { AuthCardTitle } from '@/components/AuthCardTitle';
 import { CheckCircle2, Clock, Mail, Shield, TriangleAlert, WifiOff, XCircle } from 'lucide-react';
 import { GlassCard } from '@/components/GlassCard';
 import { Skeleton } from '@/components/Skeleton';
@@ -162,7 +163,7 @@ export function ReviewEmailChangePage({ mode = 'review' }) {
             <>
               <StepDots current={1} />
               <div>
-                <h1 className="font-heading text-lg font-bold text-ink">¿Cambiamos tu email?</h1>
+                <AuthCardTitle title="¿Cambiamos tu email?" className="mb-0" />
                 <p className="mt-1 text-size-13 leading-snug text-ink-soft">
                   Lo pidió {roleLabel(preview.requestedByRole)} el {requestedMoment(preview.requestedAt)}.
                   <br />

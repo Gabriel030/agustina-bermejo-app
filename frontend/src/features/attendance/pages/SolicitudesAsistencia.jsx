@@ -325,11 +325,10 @@ export function SolicitudesAsistencia() {
   const resolvedEmpty = RESOLVED_EMPTY[resolvedFilter];
 
   return (
-    <PageContainer>
-      <div>
-        <h1 className="font-heading text-2xl font-bold text-ink">Solicitudes de asistencia</h1>
-        <p className="mt-0.5 text-sm text-ink-soft">Correcciones pedidas por docentes y justificaciones de inasistencia</p>
-      </div>
+    <PageContainer
+      title="Solicitudes de asistencia"
+      description="Correcciones pedidas por docentes y justificaciones de inasistencia"
+    >
 
       <Tabs value={section} onValueChange={setSection}>
         <TabsList variant="line">

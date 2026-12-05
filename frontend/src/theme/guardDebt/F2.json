@@ -1,0 +1,13 @@
+{
+  "noDataTableScrollOrTableLayout": [
+    "/src/features/evaluation/components/ClosureSheetTable.jsx"
+  ],
+  "noDirectUiTableImport": [
+    "/src/features/evaluation/components/GradeGridTable.jsx",
+    "/src/features/evaluation/components/TabNotas.jsx"
+  ],
+  "noSubFloorTextSize": [
+    "/src/features/evaluation/components/GradeEntryCell.jsx",
+    "/src/features/evaluation/components/GradeGridTable.jsx"
+  ]
+}

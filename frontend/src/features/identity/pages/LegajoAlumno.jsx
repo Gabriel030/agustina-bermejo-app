@@ -82,51 +82,52 @@ export function LegajoAlumno() {
   };
 
   const badge = ESTADO_STATUS_BADGE[legajo?.status];
+  const isReady = !!legajo && !isLoading && !isError;
 
   return (
-    <PageContainer>
+    <PageContainer
+      title={isReady ? `${legajo.apellido}, ${legajo.nombre}` : 'Legajo del alumno'}
+      description={
+        isReady ? (
+          <span className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+            {legajo.dni && <span>DNI {legajo.dni}</span>}
+            {badge && <StatusPill tone={badge.tone}>{badge.label}</StatusPill>}
+            {legajo.minor && <StatusPill tone="accent">Menor de edad</StatusPill>}
+          </span>
+        ) : undefined
+      }
+      action={
+        isReady && legajo.status !== 'DELETED' ? (
+          <Button asChild variant="primary">
+            <Link to={`/${rolBase}/alumnos/${id}/inscribir`}>Inscribir</Link>
+          </Button>
+        ) : undefined
+      }
+    >
       <div className="flex flex-col gap-4">
         <GlassCard className="flex flex-col gap-4 p-5">
           {isLoading ? (
             <Skeleton className="h-10 w-64" />
           ) : isError ? (
             <LoadErrorState error={error} onRetry={refetch} resource="el legajo" bare />
-          ) : (
-            <div className="flex items-center gap-3">
-              <div>
-                <h1 className="font-heading text-xl font-bold text-ink">
-                  {legajo.apellido}, {legajo.nombre}
-                </h1>
-                {legajo.dni && <p className="text-size-13 text-ink-faint">DNI {legajo.dni}</p>}
-              </div>
-              {badge && (
-                <StatusPill tone={badge.tone}>{badge.label}</StatusPill>
-              )}
-              {legajo.minor && <StatusPill tone="accent">Menor de edad</StatusPill>}
-              {legajo.status !== 'DELETED' && (
-                <Button asChild variant="primary" className="ml-auto">
-                  <Link to={`/${rolBase}/alumnos/${id}/inscribir`}>Inscribir</Link>
-                </Button>
-              )}
-            </div>
-          )}
+          ) : null}
 
           {!isError && (
           <Tabs value={activeTab} onValueChange={setActiveTab}>
             <TabsList variant="line">
-              <TabsTrigger value="datos-personales" className="flex-1">
+              <TabsTrigger value="datos-personales">
                 Datos personales
               </TabsTrigger>
-              <TabsTrigger value="academico" className="flex-1">
+              <TabsTrigger value="academico">
                 Académico
               </TabsTrigger>
-              <TabsTrigger value="evaluacion" className="flex-1">
+              <TabsTrigger value="evaluacion">
                 Evaluación
               </TabsTrigger>
-              <TabsTrigger value="plan-de-estudio" className="flex-1">
+              <TabsTrigger value="plan-de-estudio">
                 Plan de estudio
               </TabsTrigger>
-              <TabsTrigger value="financiero" className="flex-1">
+              <TabsTrigger value="financiero">
                 Financiero
               </TabsTrigger>
             </TabsList>

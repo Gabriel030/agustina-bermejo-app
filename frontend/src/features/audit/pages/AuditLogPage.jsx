@@ -148,7 +148,13 @@ export function AuditLogPage({ endpoint, deniedAudience }) {
   } else {
     body = (
       <>
-        <DataTable columns={COLUMNS} data={events} getRowId={(event) => String(event.id)} onRowClick={setSelected} minWidth={880} />
+        <DataTable
+          columns={COLUMNS}
+          data={events}
+          getRowId={(event) => String(event.id)} onRowClick={setSelected}
+          minWidth={880}
+          emptyState={<EmptyState icon="🗂️" title="Todavía no hay actividad registrada" />}
+        />
         <p className="px-4 pb-2 text-size-12 text-ink-faint">
           {query.data.totalElements} {query.data.totalElements === 1 ? 'evento' : 'eventos'}
         </p>

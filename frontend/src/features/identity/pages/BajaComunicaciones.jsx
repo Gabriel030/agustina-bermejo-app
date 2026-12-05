@@ -1,7 +1,9 @@
 import { useSearchParams, Link } from 'react-router-dom';
 import { m } from 'motion/react';
 import { CheckCircle2, XCircle, Loader2, AlertTriangle } from 'lucide-react';
+import { AuthCardTitle } from '@/components/AuthCardTitle';
 import { GlassCard } from '@/components/GlassCard';
+import { Notice } from '@/components/Notice';
 import { Button } from '@/components/ui/button';
 import { useConfirmUnsubscribe, useUnsubscribeLink } from '@/features/identity/hooks/useUnsubscribeLink';
 import { CONSENT_CATEGORY_PLURAL_LABELS, CONSENT_CHANNEL_LABELS } from '@/features/identity/lib/contactConsentLabels';
@@ -36,19 +38,18 @@ export function BajaComunicaciones() {
 
           {state === 'ready' && (
             <>
-              <div>
-                <h1 className="font-heading text-lg font-bold text-ink">Darte de baja</h1>
-                <p className="mt-1 text-size-13 text-ink-soft">
-                  Vas a dejar de recibir comunicaciones {categoryLabel} por {channelLabel}.
-                </p>
-              </div>
+              <AuthCardTitle
+                title="Darte de baja"
+                subtitle={`Vas a dejar de recibir comunicaciones ${categoryLabel} por ${channelLabel}.`}
+                className="mb-0"
+              />
               {isInstitutional && (
-                <div role="alert" className="flex items-start gap-2 rounded-xl bg-warning-bg px-3 py-2 text-left text-size-13 text-ink">
+                <Notice tone="warning" role="alert" className="flex items-start gap-2 text-left text-size-13">
                   <AlertTriangle size={18} className="mt-0.5 shrink-0 text-warning" />
                   <span>
                     Dejarías de recibir los avisos institucionales. La cobranza y los avisos obligatorios siguen llegando.
                   </span>
-                </div>
+                </Notice>
               )}
               {confirm.isError && (
                 <p role="alert" className="text-size-13 text-danger">
@@ -66,12 +67,11 @@ export function BajaComunicaciones() {
               <div className="flex h-16 w-16 items-center justify-center rounded-full bg-success-bg">
                 <CheckCircle2 size={36} className="text-success" />
               </div>
-              <div>
-                <h1 className="font-heading text-lg font-bold text-ink">Listo, te diste de baja</h1>
-                <p className="mt-1 text-size-13 text-ink-soft">
-                  Podés volver a activarlo cuando quieras desde Mi perfil.
-                </p>
-              </div>
+              <AuthCardTitle
+                title="Listo, te diste de baja"
+                subtitle="Podés volver a activarlo cuando quieras desde Mi perfil."
+                className="mb-0"
+              />
               <Link to="/perfil" className="text-size-13 font-semibold text-brand">
                 Ir a Mi perfil
               </Link>
@@ -83,12 +83,11 @@ export function BajaComunicaciones() {
               <div className="flex h-16 w-16 items-center justify-center rounded-full bg-danger-bg">
                 <XCircle size={36} className="text-danger" />
               </div>
-              <div>
-                <h1 className="font-heading text-lg font-bold text-ink">Este enlace no es válido</h1>
-                <p className="mt-1 text-size-13 text-ink-soft">
-                  Si querés cambiar tus preferencias de contacto, entrá a Mi perfil.
-                </p>
-              </div>
+              <AuthCardTitle
+                title="Este enlace no es válido"
+                subtitle="Si querés cambiar tus preferencias de contacto, entrá a Mi perfil."
+                className="mb-0"
+              />
               <Link to="/perfil" className="text-size-13 font-semibold text-brand">
                 Ir a Mi perfil
               </Link>

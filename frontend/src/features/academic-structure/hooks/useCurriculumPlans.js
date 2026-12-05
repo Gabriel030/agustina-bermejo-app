@@ -1,4 +1,4 @@
-import { useMutation, useQueries, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { apiFetch } from '@/api/client';
 
 function invalidatePlanData(queryClient, programId) {
@@ -26,13 +26,6 @@ function planSubjectsQuery(planId) {
 
 export function useCurriculumPlanSubjects(planId) {
   return useQuery(planSubjectsQuery(planId));
-}
-
-export function useCurriculumPlanSubjectCounts(plans) {
-  return useQueries({
-    queries: plans.map((plan) => planSubjectsQuery(plan.id)),
-    combine: (results) => new Map(plans.map((plan, index) => [plan.id, results[index].data ? results[index].data.length : null])),
-  });
 }
 
 export function useAddCurriculumPlanSubject(planId) {

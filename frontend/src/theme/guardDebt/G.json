@@ -1,0 +1,5 @@
+{
+  "noDirectUiTableImport": [
+    "/src/features/institution/whatsapp/WhatsAppTemplatesPanel.jsx"
+  ]
+}

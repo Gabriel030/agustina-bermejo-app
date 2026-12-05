@@ -16,7 +16,7 @@ import { BROADCAST_STATUS, CATEGORY_LABEL, CHANNEL_LABEL, STATUS_FILTERS } from 
 const PAGE_SIZE = 20;
 
 const COLUMNS = [
-  { accessorKey: 'name', header: 'Comunicación', meta: { stickyStart: true } },
+  { accessorKey: 'name', header: 'Comunicación', meta: { stickyStart: true, cardTitle: true } },
   { id: 'channel', header: 'Canal', cell: ({ row }) => CHANNEL_LABEL[row.original.channel] ?? row.original.channel },
   { id: 'category', header: 'Categoría', cell: ({ row }) => CATEGORY_LABEL[row.original.category] ?? row.original.category },
   {

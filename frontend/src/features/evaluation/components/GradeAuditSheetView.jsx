@@ -22,7 +22,7 @@ export function GradeAuditSheetView({ student, column, cell, onBack }) {
         {`← ${student.lastname}, ${student.name}`}
       </Button>
       <div>
-        <h3 className="font-heading text-lg font-semibold text-ink">{`Historial · ${label}`}</h3>
+        <h3 className="font-heading text-size-17 font-semibold text-ink">{`Historial · ${label}`}</h3>
         <p className="text-size-12-5 text-ink-faint">Correcciones de esta nota</p>
       </div>
       {isLoading ? (
@@ -47,7 +47,7 @@ export function GradeAuditSheetView({ student, column, cell, onBack }) {
                   <span>{formatAuditDate(entry.changedAt)}</span>
                   <span>Dirección</span>
                 </div>
-                <div className="text-sm font-semibold text-ink">{`${formatScore(entry.previousScore)} → ${formatScore(entry.newScore)}`}</div>
+                <div className="text-size-14 font-semibold text-ink">{`${formatScore(entry.previousScore)} → ${formatScore(entry.newScore)}`}</div>
                 <p className="whitespace-pre-wrap text-size-13 text-ink-soft">{entry.reason}</p>
               </li>
             ))}

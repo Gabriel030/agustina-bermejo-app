@@ -7,7 +7,7 @@ export function RegistrationDoneStep({ fullName, email, missingDocuments, onOpen
     <div className="flex flex-col gap-6">
       <div className="flex items-center gap-2 text-success" role="status">
         <CheckCircle2 size={20} />
-        <h2 className="text-base font-semibold">Alta confirmada</h2>
+        <h2 className="text-size-16 font-semibold">Alta confirmada</h2>
       </div>
       <p className="text-size-13 text-ink-soft">
         {fullName} ya está registrado. Le enviamos un email a <strong>{email}</strong> para que elija su contraseña; ingresa con su documento como usuario.

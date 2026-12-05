@@ -1,6 +1,5 @@
 import { useState } from 'react';
-import { useParams, useNavigate, Link } from 'react-router-dom';
-import { ChevronLeft } from 'lucide-react';
+import { useParams, useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
 import { PageContainer } from '@/components/PageContainer';
 import { GlassCard } from '@/components/GlassCard';
@@ -110,19 +109,11 @@ function CarreraEditarDatosForm({ id, program }) {
   }
 
   return (
-    <PageContainer>
+    <PageContainer
+      back={{ to: `/administrativo/gestion-academica/carreras/${id}`, label: program.name ?? 'Carrera' }}
+      title="Editar datos"
+    >
       <div className="flex flex-col gap-4">
-        <div>
-          <Link
-            to={`/administrativo/gestion-academica/carreras/${id}`}
-            className="mb-1 flex items-center gap-1 text-size-12 text-ink-faint hover:text-ink"
-          >
-            <ChevronLeft className="h-3.5 w-3.5" />
-            {program.name ?? 'Carrera'}
-          </Link>
-          <h1 className="font-heading text-xl font-bold text-ink">Editar datos</h1>
-        </div>
-
         <GlassCard className="flex flex-col gap-5 p-6">
           <FormField id="program-name" label="Nombre" required error={errors.name}>
             <Input

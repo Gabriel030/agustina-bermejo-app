@@ -30,6 +30,10 @@ const STICKY_SHADOW = 'shadow-(--sh-sticky-left)';
 const STICKY_HEAD_CLASS = `sticky left-0 z-20 bg-dialog-bg ${STICKY_SHADOW}`;
 const STICKY_CELL_CLASS = `sticky left-0 z-10 bg-dialog-bg ${STICKY_SHADOW}`;
 
+function resolveExpandLabel(expandLabel, row) {
+  return typeof expandLabel === 'function' ? expandLabel(row.original) : expandLabel;
+}
+
 function ExpandToggle({ row, label }) {
   'use no memo';
   return (
@@ -201,17 +205,26 @@ function isInteractiveTarget(event) {
   return Boolean(event.target.closest('a, button, input, [role="checkbox"]'));
 }
 
-function RowCard({ row, renderExpanded, expandLabel, onRowClick }) {
+function rowClickHandler(row, onRowClick, expandOnRowClick) {
+  if (!onRowClick && !expandOnRowClick) return undefined;
+  return (event) => {
+    if (isInteractiveTarget(event)) return;
+    if (expandOnRowClick) row.toggleExpanded();
+    if (onRowClick) onRowClick(row.original);
+  };
+}
+
+function RowCard({ row, renderExpanded, expandLabel, onRowClick, expandOnRowClick }) {
   'use no memo';
   const cells = row.getVisibleCells().filter((cell) => cell.column.id !== EXPANDER_COLUMN_ID);
   const titleCells = cells.filter((cell) => cell.column.columnDef.meta?.cardTitle);
-  const isActionCell = (cell) => cell.column.columnDef.header === '';
+  const isActionCell = (cell) => cell.column.columnDef.header === '' || cell.column.columnDef.meta?.cardAction === true;
   const fieldCells = cells.filter((cell) => !cell.column.columnDef.meta?.cardTitle && !isActionCell(cell));
   const actionCells = cells.filter(isActionCell);
   return (
     <div
-      className={cn('flex flex-col gap-2 rounded-2xl border border-border bg-surface p-4', onRowClick && 'cursor-pointer')}
-      onClick={onRowClick ? (event) => !isInteractiveTarget(event) && onRowClick(row.original) : undefined}
+      className={cn('flex flex-col gap-2 rounded-2xl border border-border bg-surface p-4', (onRowClick || expandOnRowClick) && 'cursor-pointer')}
+      onClick={rowClickHandler(row, onRowClick, expandOnRowClick && renderExpanded)}
     >
       {titleCells.map((cell) => (
         <div key={cell.id} className="min-w-0 text-sm text-ink">
@@ -250,10 +263,14 @@ function RowCard({ row, renderExpanded, expandLabel, onRowClick }) {
               <div key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</div>
             ))}
           </div>
-          {renderExpanded && <ExpandToggle row={row} label={expandLabel} />}
+          {renderExpanded && <ExpandToggle row={row} label={resolveExpandLabel(expandLabel, row)} />}
         </div>
       )}
-      {renderExpanded && row.getIsExpanded() && <div className="border-t border-border pt-2">{renderExpanded(row)}</div>}
+      {renderExpanded && row.getIsExpanded() && (
+        <div className="cursor-auto border-t border-border pt-2" onClick={(event) => event.stopPropagation()}>
+          {renderExpanded(row)}
+        </div>
+      )}
     </div>
   );
 }
@@ -269,6 +286,7 @@ export function DataTable({
   emptyState,
   renderExpanded,
   expandLabel = 'Ver detalle',
+  expandOnRowClick = false,
   onRowClick,
   initialSorting = [],
   minWidth = 640,
@@ -280,6 +298,7 @@ export function DataTable({
   onColumnFiltersChange,
   pageSize,
   className,
+  caption,
 }) {
   'use no memo';
   const isCompactViewport = useMediaQuery('(max-width: 767px)');
@@ -294,7 +313,7 @@ export function DataTable({
           enableSorting: false,
           enableColumnFilter: false,
           meta: { headerClassName: 'w-12' },
-          cell: ({ row }) => <ExpandToggle row={row} label={expandLabel} />,
+          cell: ({ row }) => <ExpandToggle row={row} label={resolveExpandLabel(expandLabel, row)} />,
         },
       ]
     : columns;
@@ -381,7 +400,14 @@ export function DataTable({
       <div className={cn('flex flex-col gap-2 p-3', className)}>
         <CardToolbar table={table} />
         {rows.map((row) => (
-          <RowCard key={row.id} row={row} renderExpanded={renderExpanded} expandLabel={expandLabel} onRowClick={onRowClick} />
+          <RowCard
+            key={row.id}
+            row={row}
+            renderExpanded={renderExpanded}
+            expandLabel={expandLabel}
+            onRowClick={onRowClick}
+            expandOnRowClick={expandOnRowClick}
+          />
         ))}
         {pager}
       </div>
@@ -394,6 +420,7 @@ export function DataTable({
       containerClassName={compact ? 'overflow-visible' : undefined}
       style={{ minWidth }}
     >
+      {caption && <caption className="sr-only">{caption}</caption>}
       <TableHeader className={compact ? 'bg-dialog-bg' : undefined}>
         {table.getHeaderGroups().map((headerGroup) => (
           <TableRow key={headerGroup.id}>
@@ -407,8 +434,8 @@ export function DataTable({
         {rows.map((row) => (
           <Fragment key={row.id}>
             <TableRow
-              className={cn(onRowClick && 'cursor-pointer', compact && 'group h-[46px]')}
-              onClick={onRowClick ? (event) => !isInteractiveTarget(event) && onRowClick(row.original) : undefined}
+              className={cn((onRowClick || expandOnRowClick) && 'cursor-pointer', compact && 'group h-[46px]')}
+              onClick={rowClickHandler(row, onRowClick, expandOnRowClick && renderExpanded)}
             >
               {row.getVisibleCells().map((cell) => {
                 const meta = cell.column.columnDef.meta ?? {};

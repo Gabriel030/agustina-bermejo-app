@@ -1,4 +1,5 @@
 import { Label } from '@/components/ui/label';
+import { Notice } from '@/components/Notice';
 
 export function ExamBoardField({ id, label, optional = false, error, warning, hint, children }) {
   return (
@@ -19,9 +20,9 @@ export function ExamBoardField({ id, label, optional = false, error, warning, hi
         </p>
       )}
       {!error && warning && (
-        <p id={`${id}-warning`} role="status" className="rounded-lg bg-warning-bg px-2.5 py-1.5 text-size-13 text-ink">
+        <Notice tone="warning" id={`${id}-warning`} role="status" className="text-size-13">
           {warning}
-        </p>
+        </Notice>
       )}
     </div>
   );

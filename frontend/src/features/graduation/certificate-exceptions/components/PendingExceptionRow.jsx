@@ -11,7 +11,7 @@ export const DIRECTOR_EXCEPTIONS_PATH = '/director/aprobaciones/excepciones-por-
 
 export function PendingExceptionRow({ exception, onApprove, onReject }) {
   return (
-    <div className="flex flex-col gap-3 rounded-2xl px-4 py-3 transition-colors hover:bg-neutral-bg/60 md:flex-row md:items-center md:justify-between">
+    <div className="flex flex-col gap-3 rounded-2xl px-4 py-3 transition-colors hover:bg-muted/60 md:flex-row md:items-center md:justify-between">
       <div className="flex min-w-0 flex-col gap-0.5">
         <Link
           to={`${DIRECTOR_EXCEPTIONS_PATH}/${exception.id}`}

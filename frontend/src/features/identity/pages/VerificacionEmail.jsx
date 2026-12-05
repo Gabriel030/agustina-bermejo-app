@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { m } from 'motion/react';
 import { CheckCircle2, XCircle, Loader2 } from 'lucide-react';
+import { AuthCardTitle } from '@/components/AuthCardTitle';
 import { GlassCard } from '@/components/GlassCard';
 import { apiFetch } from '@/api/client';
 
@@ -43,12 +44,11 @@ export function VerificacionEmail() {
               <div className="flex h-16 w-16 items-center justify-center rounded-full bg-success-bg">
                 <CheckCircle2 size={36} className="text-success" />
               </div>
-              <div>
-                <h1 className="font-heading text-lg font-bold text-ink">Email confirmado</h1>
-                <p className="mt-1 text-size-13 text-ink-soft">
-                  Tu email quedó confirmado. Desde ahora lo usás para ingresar.
-                </p>
-              </div>
+              <AuthCardTitle
+                title="Email confirmado"
+                subtitle="Tu email quedó confirmado. Desde ahora lo usás para ingresar."
+                className="mb-0"
+              />
               <Link to="/login" className="text-size-13 font-semibold text-brand">
                 Ir a ingresar
               </Link>
@@ -60,12 +60,11 @@ export function VerificacionEmail() {
               <div className="flex h-16 w-16 items-center justify-center rounded-full bg-danger-bg">
                 <XCircle size={36} className="text-danger" />
               </div>
-              <div>
-                <h1 className="font-heading text-lg font-bold text-ink">El enlace venció o ya se usó</h1>
-                <p className="mt-1 text-size-13 text-ink-soft">
-                  Los enlaces duran 48 horas y sirven una sola vez. Si todavía no confirmaste tu email, entrá a Mi perfil y pedí un enlace nuevo; si ya lo confirmaste, no hace falta hacer nada más.
-                </p>
-              </div>
+              <AuthCardTitle
+                title="El enlace venció o ya se usó"
+                subtitle="Los enlaces duran 48 horas y sirven una sola vez. Si todavía no confirmaste tu email, entrá a Mi perfil y pedí un enlace nuevo; si ya lo confirmaste, no hace falta hacer nada más."
+                className="mb-0"
+              />
               <div className="flex flex-wrap justify-center gap-4">
                 <Link to="/perfil" className="text-size-13 font-semibold text-brand">
                   Ir a Mi perfil
