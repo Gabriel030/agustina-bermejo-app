@@ -37,7 +37,7 @@ export function CopyableCommand({ stepNumber, stepTitle, actor, command }) {
         tabIndex={0}
         role="region"
         aria-label={`Comandos del paso ${stepNumber}: ${stepTitle}`}
-        className="overflow-x-auto rounded-control bg-neutral-bg px-3 py-2.5 font-mono text-size-12-5 leading-relaxed text-ink"
+        className="overflow-x-auto rounded-control bg-muted px-3 py-2.5 font-mono text-size-12-5 leading-relaxed text-ink"
       >
         {command}
       </pre>

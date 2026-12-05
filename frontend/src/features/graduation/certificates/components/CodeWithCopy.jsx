@@ -16,7 +16,7 @@ export function CodeWithCopy({ code }) {
   return (
     <div className="flex flex-wrap items-center gap-2">
       <span className="text-size-13 text-ink-faint">Código</span>
-      <code className="rounded-sm bg-neutral-bg px-2.5 py-1.5 text-size-13-5 tracking-[0.04em] break-all text-ink tabular-nums">
+      <code className="rounded-sm bg-muted px-2.5 py-1.5 text-size-13-5 tracking-[0.04em] break-all text-ink tabular-nums">
         {formatCertificateCode(code)}
       </code>
       <Button variant="text" size="inline" type="button" aria-label="Copiar código" onClick={copyCode}>

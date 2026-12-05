@@ -47,7 +47,7 @@ function MissingRequirements({ own, onSeeStudyPlan }) {
   const hasItems = own.pendingMandatorySubjects.length > 0 || own.unfulfilledElectiveGroups.length > 0 || credits > 0;
   if (!hasItems) return null;
   return (
-    <div className="flex flex-col gap-2 text-sm text-ink-soft">
+    <div className="flex flex-col gap-2 text-size-14 text-ink-soft">
       {own.pendingMandatorySubjects.length > 0 && (
         <div>
           <div className="font-semibold text-ink">Materias obligatorias pendientes</div>
@@ -106,12 +106,12 @@ export function GraduationTab({ carreraId, onSeeStudyPlan }) {
   return (
     <GlassCard className="flex flex-col gap-3 p-4">
       <div className="flex flex-wrap items-center justify-between gap-2.5">
-        <h2 className="font-heading text-base font-semibold text-ink">Egreso</h2>
+        <h2 className="font-heading text-size-16 font-semibold text-ink">Egreso</h2>
         <StatusPill tone={pill.tone} dot>
           {pill.label}
         </StatusPill>
       </div>
-      <p className="text-sm text-ink">{summaryFor(state, own)}</p>
+      <p className="text-size-14 text-ink">{summaryFor(state, own)}</p>
       {rejectionReason && <div className="text-size-13 font-bold text-danger">Motivo: “{rejectionReason}”</div>}
       {showMissing && <MissingRequirements own={own} onSeeStudyPlan={onSeeStudyPlan} />}
       {context && <p className="text-size-13 text-ink-soft">{context}</p>}

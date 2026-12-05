@@ -55,13 +55,13 @@ export function BackupWhatIsBackedUp({ tiers, diskPath, isPlatformAdmin }) {
           <div className="flex flex-col gap-1.5 border-t border-border px-5 py-3.5 text-size-13">
             {diskPath && (
               <span>
-                Disco: <code className="rounded-sm bg-neutral-bg px-1.5 font-mono text-size-12 break-all">{diskPath}</code> (variable{' '}
-                <code className="rounded-sm bg-neutral-bg px-1.5 font-mono text-size-12">BACKUP_DIR</code>)
+                Disco: <code className="rounded-sm bg-muted px-1.5 font-mono text-size-12 break-all">{diskPath}</code> (variable{' '}
+                <code className="rounded-sm bg-muted px-1.5 font-mono text-size-12">BACKUP_DIR</code>)
               </span>
             )}
             <span>
-              Cifrado con <code className="rounded-sm bg-neutral-bg px-1.5 font-mono text-size-12">age</code> (clave pública en{' '}
-              <code className="rounded-sm bg-neutral-bg px-1.5 font-mono text-size-12">BACKUP_AGE_RECIPIENT</code>)
+              Cifrado con <code className="rounded-sm bg-muted px-1.5 font-mono text-size-12">age</code> (clave pública en{' '}
+              <code className="rounded-sm bg-muted px-1.5 font-mono text-size-12">BACKUP_AGE_RECIPIENT</code>)
             </span>
           </div>
         )}

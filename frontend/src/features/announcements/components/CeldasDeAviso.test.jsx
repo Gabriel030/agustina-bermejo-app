@@ -1,7 +1,7 @@
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import { axe } from '@/test/axe';
-import { FilaAviso } from './FilaAviso';
+import { CeldaLectura } from './CeldasDeAviso';
 
 function unAviso(extra = {}) {
   return {
@@ -28,16 +28,10 @@ function unAviso(extra = {}) {
 }
 
 function montar(aviso) {
-  return render(
-    <table>
-      <tbody>
-        <FilaAviso aviso={aviso} scrollerRef={null} soloLectura onVerDestinatarios={vi.fn()} />
-      </tbody>
-    </table>,
-  );
+  return render(<CeldaLectura aviso={aviso} />);
 }
 
-describe('FilaAviso — acuse de lectura', () => {
+describe('CeldaLectura — acuse de lectura', () => {
   it('showsReadCounters', () => {
     montar(unAviso());
     expect(screen.getByText('18 de 25')).toBeInTheDocument();

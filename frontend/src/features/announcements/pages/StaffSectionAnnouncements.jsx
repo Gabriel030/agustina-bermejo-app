@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { PageContainer } from '@/components/PageContainer';
+import { PageTitle } from '@/components/PageTitle';
 import { GlassCard } from '@/components/GlassCard';
 import { StatusPill } from '@/components/StatusPill';
 import { Skeleton } from '@/components/Skeleton';
@@ -16,7 +17,7 @@ import { announcementStatus, canInspectReaders, dispatchDate, readPercent } from
 
 function ReadCell({ announcement }) {
   if (announcement.status === 'SCHEDULED') {
-    return <span className="text-xs text-ink-faint">Se calcula al enviar</span>;
+    return <span className="text-size-12 text-ink-faint">Se calcula al enviar</span>;
   }
   if (!announcement.readTracked) {
     return (
@@ -106,7 +107,7 @@ export function StaffSectionAnnouncements() {
     <PageContainer className="gap-3 md:gap-6">
       <div className="flex flex-col gap-1.5">
         <Breadcrumb items={[...breadcrumb, { label: 'Avisos' }]} />
-        <h1 className="font-heading text-xl font-bold text-ink md:text-2xl">Avisos de la comisión</h1>
+        <PageTitle>Avisos de la comisión</PageTitle>
         {sectionLabel && <p className="text-size-12-5 text-ink-faint">{sectionLabel}</p>}
       </div>
 
@@ -122,13 +123,14 @@ export function StaffSectionAnnouncements() {
         </GlassCard>
       ) : (
         <GlassCard className="flex flex-col gap-3 p-3 md:p-5">
-          <p className="text-size-11-5 text-ink-faint">Lo abrieron marca cuándo se abrió el aviso en Novedades</p>
+          <p className="text-size-12 text-ink-faint">Lo abrieron marca cuándo se abrió el aviso en Novedades</p>
           <DataTable
             compact
             columns={columns}
             data={announcements}
             getRowId={(announcement) => String(announcement.id)}
             minWidth={720}
+            emptyState={<EmptyState icon="📣" title="Esta comisión todavía no tiene avisos" />}
             onRowClick={(announcement) => canInspectReaders(announcement) && navigate(`${announcementsPath}/${announcement.id}`)}
           />
         </GlassCard>

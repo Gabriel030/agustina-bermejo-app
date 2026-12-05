@@ -9,7 +9,7 @@ import { CATEGORIA_AVISO_LABEL, hintDePrivacidad } from '@/lib/avisos';
 function Contador({ actual, max }) {
   const cerca = actual >= max * 0.9;
   return (
-    <span className={`text-size-11 tabular-nums ${cerca ? 'font-bold text-warning' : 'text-ink-faint'}`}>
+    <span className={`text-size-12 tabular-nums ${cerca ? 'font-bold text-warning' : 'text-ink-faint'}`}>
       {actual}/{max}
     </span>
   );

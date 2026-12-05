@@ -22,7 +22,7 @@ function LinkRow({ icon: Icon, title, description, children }) {
       </span>
       <div className="flex min-w-[200px] flex-1 flex-col gap-0.5">
         <span className="font-semibold text-ink">{title}</span>
-        <span className="text-sm text-ink-soft">{description}</span>
+        <span className="text-size-14 text-ink-soft">{description}</span>
       </div>
       {children}
     </li>

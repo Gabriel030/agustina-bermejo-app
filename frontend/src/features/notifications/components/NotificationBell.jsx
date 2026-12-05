@@ -56,8 +56,10 @@ export function NotificationBell() {
   return (
     <Popover open={open} onOpenChange={handleOpenChange}>
       <PopoverTrigger asChild>
-        <button
+        <Button
           type="button"
+          variant="outline"
+          size="icon"
           aria-label={
             badgeFailed
               ? 'Notificaciones, no pudimos cargarlas'
@@ -65,9 +67,9 @@ export function NotificationBell() {
                 ? `Notificaciones, ${noLeidas} sin leer`
                 : 'Notificaciones'
           }
-          className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-border bg-surface text-ink-faint transition-colors duration-(--dur-fast) ease-standard hover:bg-neutral-bg"
+          className="h-11 w-11 rounded-xl bg-surface text-ink-faint hover:bg-muted"
         >
-          <Bell aria-hidden="true" className="h-[17px] w-[17px]" />
+          <Bell aria-hidden="true" className="size-[17px]" />
           {badgeFailed && (
             <span
               aria-hidden="true"
@@ -78,12 +80,12 @@ export function NotificationBell() {
           {!badgeFailed && noLeidas > 0 && (
             <span
               aria-hidden="true"
-              className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full border-2 border-bg1 bg-danger px-1 text-xs font-bold leading-none text-on-accent"
+              className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full border-2 border-bg1 bg-danger px-1 text-size-12 font-bold leading-none text-on-accent"
             >
               {noLeidas > 9 ? '9+' : noLeidas}
             </span>
           )}
-        </button>
+        </Button>
       </PopoverTrigger>
 
       <PopoverContent
@@ -100,7 +102,7 @@ export function NotificationBell() {
           {loadFailed ? (
             <div role="alert" className="flex flex-col items-center gap-2 px-4 py-6 text-center">
               <TriangleAlert aria-hidden="true" className="h-5 w-5 text-warning" />
-              <p className="text-sm text-ink-soft">No pudimos cargar tus notificaciones.</p>
+              <p className="text-size-14 text-ink-soft">No pudimos cargar tus notificaciones.</p>
               <Button
                 variant="outline"
                 size="sm"
@@ -132,11 +134,11 @@ export function NotificationBell() {
                         n.read ? 'scale-0 opacity-0' : 'scale-100 opacity-100'
                       }`}
                     />
-                    <span className={`text-xs font-bold ${TEXTO_TONO[tono]}`}>{etiquetaNotificacion(n.type)}</span>
+                    <span className={`text-size-12 font-bold ${TEXTO_TONO[tono]}`}>{etiquetaNotificacion(n.type)}</span>
                     {!n.read && <span className="sr-only">Sin leer</span>}
                   </div>
-                  <div className="text-xs text-ink-soft">{n.message}</div>
-                  <div className="text-xs text-ink-faint">{tiempoRelativo(n.createdAt)}</div>
+                  <div className="text-size-12 text-ink-soft">{n.message}</div>
+                  <div className="text-size-12 text-ink-faint">{tiempoRelativo(n.createdAt)}</div>
                 </button>
               );
             })

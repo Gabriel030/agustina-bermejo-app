@@ -37,10 +37,10 @@ export function AudienceCounter({ preview, isError, error, onRetry, recalculatin
     <div className="flex flex-col gap-3" aria-busy={recalculating}>
       <div className="grid grid-cols-2 gap-3">
         <StatCard label="Reciben">
-          <span className="font-heading text-3xl font-bold text-ink">{preview.included}</span>
+          <span className="font-heading text-size-26 font-bold text-ink">{preview.included}</span>
         </StatCard>
         <StatCard label="Excluidos">
-          <span className="font-heading text-3xl font-bold text-warning">{preview.total - preview.included}</span>
+          <span className="font-heading text-size-26 font-bold text-warning">{preview.total - preview.included}</span>
         </StatCard>
       </div>
       {reasons.length > 0 && (

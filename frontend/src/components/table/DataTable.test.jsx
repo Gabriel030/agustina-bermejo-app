@@ -126,6 +126,43 @@ describe('DataTable', () => {
     expect(screen.getByText('Detalle de Beta')).toBeInTheDocument();
   });
 
+  it('expands a row when its cell is clicked and expandOnRowClick is set', async () => {
+    const user = userEvent.setup();
+    renderTable({ renderExpanded: (row) => <p>Detalle de {row.original.name}</p>, expandOnRowClick: true });
+
+    await user.click(screen.getByText('Beta'));
+
+    expect(screen.getByText('Detalle de Beta')).toBeInTheDocument();
+    expect(screen.getAllByRole('button', { name: 'Ver detalle' })[0]).toHaveAttribute('aria-expanded', 'true');
+  });
+
+  it('does not expand on row click without expandOnRowClick', async () => {
+    const user = userEvent.setup();
+    renderTable({ renderExpanded: (row) => <p>Detalle de {row.original.name}</p> });
+
+    await user.click(screen.getByText('Beta'));
+
+    expect(screen.queryByText('Detalle de Beta')).not.toBeInTheDocument();
+  });
+
+  it('keeps clicks inside the expanded detail from collapsing the row on mobile', async () => {
+    vi.spyOn(window, 'matchMedia').mockImplementation(() => ({ matches: true, addEventListener() {}, removeEventListener() {} }));
+    const user = userEvent.setup();
+    renderTable({ renderExpanded: (row) => <p>Detalle de {row.original.name}</p>, expandOnRowClick: true });
+
+    await user.click(screen.getByText('Beta'));
+    await user.click(screen.getByText('Detalle de Beta'));
+
+    expect(screen.getByText('Detalle de Beta')).toBeInTheDocument();
+  });
+
+  it('names each expand button with expandLabel when it is a function', () => {
+    renderTable({ renderExpanded: () => <p>Detalle</p>, expandLabel: (item) => `Ver detalle: ${item.name}` });
+
+    expect(screen.getByRole('button', { name: 'Ver detalle: Beta' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Ver detalle: Gamma' })).toBeInTheDocument();
+  });
+
   it('renders cards instead of a table on mobile', () => {
     vi.spyOn(window, 'matchMedia').mockImplementation(() => ({ matches: true, addEventListener() {}, removeEventListener() {} }));
     renderTable();

@@ -232,8 +232,8 @@ describe('AuditLogPage', () => {
     await user.click(await screen.findByText('Baja voluntaria'));
     const dialog = await screen.findByRole('dialog');
     expect(within(dialog).getByText('1 campo cambió')).toBeInTheDocument();
-    expect(within(dialog).getByText('WITHDRAWN')).toHaveClass('bg-warning-bg');
-    expect(within(dialog).getByText('ACTIVE')).not.toHaveClass('bg-warning-bg');
+    expect(within(dialog).getByText('WITHDRAWN')).toHaveAttribute('data-tone', 'warning');
+    expect(within(dialog).getByText('ACTIVE')).toHaveAttribute('data-tone', 'neutral');
   });
 
   it('queries the platform endpoint when configured for it', async () => {
