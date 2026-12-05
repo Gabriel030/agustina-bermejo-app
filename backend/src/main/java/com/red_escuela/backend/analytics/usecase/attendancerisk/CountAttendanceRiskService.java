@@ -15,6 +15,6 @@ public class CountAttendanceRiskService implements CountAttendanceRiskUseCase {
 
     @Override
     public AttendanceRiskCountResponse count(CountAttendanceRiskCommand command) {
-        return attendanceRiskCounter.count(command.programId(), command.termId());
+        return attendanceRiskCounter.count(command.programId(), command.termId(), command.status());
     }
 }

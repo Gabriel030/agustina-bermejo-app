@@ -5,6 +5,7 @@ import com.red_escuela.backend.attendance.api.AttendanceRiskPageView;
 import com.red_escuela.backend.attendance.api.AttendanceRiskReader;
 import com.red_escuela.backend.attendance.api.AttendanceRiskRowView;
 import com.red_escuela.backend.attendance.api.AttendanceRiskScope;
+import com.red_escuela.backend.attendance.api.AttendanceRiskStatus;
 import com.red_escuela.backend.shared.pagination.PageResponse;
 import org.springframework.stereotype.Service;
 
@@ -17,11 +18,11 @@ public class AttendanceRiskLister {
         this.attendanceRiskReader = attendanceRiskReader;
     }
 
-    public PageResponse<AttendanceRiskItemResponse> list(Long programId, Long termId, int page, int size) {
+    public PageResponse<AttendanceRiskItemResponse> list(Long programId, Long termId, AttendanceRiskStatus status, int page, int size) {
         int boundedPage = Math.max(page, 0);
         int boundedSize = Math.min(Math.max(size, 1), AttendanceRiskReader.MAX_PAGE_SIZE);
         AttendanceRiskPageView view = attendanceRiskReader.readProgramEnrollmentRiskPage(
-                new AttendanceRiskScope(programId, termId), boundedPage, boundedSize);
+                new AttendanceRiskScope(programId, termId, status), boundedPage, boundedSize);
         return new PageResponse<>(view.rows().stream().map(this::toResponse).toList(), boundedPage, boundedSize,
                 view.totalElements());
     }
@@ -29,7 +30,7 @@ public class AttendanceRiskLister {
     private AttendanceRiskItemResponse toResponse(AttendanceRiskRowView row) {
         return new AttendanceRiskItemResponse(row.enrollmentId(), row.studentId(), row.firstName(), row.lastName(),
                 row.documentNumber(), row.programId(), row.programName(), row.subjectName(), row.sectionName(),
-                row.risk().name(), row.standing().absencePercent(), row.standing().maxAbsencePercent(),
+                row.risk(), row.standing().absencePercent(), row.standing().maxAbsencePercent(),
                 row.standing().classesHeld(), row.standing().countableAbsences(), row.standing().remainingAbsences(),
                 row.lastClassDate());
     }
