@@ -10,7 +10,7 @@ import { AlumnoMateriaDetalle } from '@/features/workspace/pages/AlumnoMateriaDe
 
 const API = 'http://localhost:8080';
 
-function renderDetail(status) {
+function renderDetail(status, gradeItems = [{ id: 1, enrollmentId: 7, type: 'EXAM', sequenceNumber: 5, score: 8, date: '2026-09-01T10:00:00', examBoardId: 1 }]) {
   server.use(
     http.get(`${API}/me/section-enrollments`, () =>
       HttpResponse.json([
@@ -37,7 +37,7 @@ function renderDetail(status) {
       ]),
     ),
     http.get(`${API}/me/section-enrollments/7/grade-items`, () =>
-      HttpResponse.json([{ id: 1, enrollmentId: 7, type: 'EXAM', sequenceNumber: 5, score: 8, date: '2026-09-01T10:00:00', examBoardId: 1 }]),
+      HttpResponse.json(gradeItems),
     ),
     http.get(`${API}/me/section-enrollments/7/attendance/risk`, () =>
       HttpResponse.json({ absencePercent: 0, calculable: false, libre: false, maxAbsencePercent: 25 }),
@@ -59,10 +59,18 @@ describe('AlumnoMateriaDetalle', () => {
     expect(screen.getByText('En curso')).toBeInTheDocument();
   });
 
-  it('showsTheGradesAsACardInsteadOfATableOnNarrowScreens', async () => {
+  it('showsEachGradeAsALabeledCardOnNarrowScreens', async () => {
     vi.spyOn(window, 'matchMedia').mockImplementation(() => ({ matches: true, addEventListener() {}, removeEventListener() {} }));
-    renderDetail('IN_PROGRESS');
-    expect(await screen.findByText(/Parcial 5: 8/)).toBeInTheDocument();
+    renderDetail('IN_PROGRESS', [{ id: 1, enrollmentId: 7, type: 'EXAM', sequenceNumber: 1, score: 8, date: '2026-09-01T10:00:00', examBoardId: 1 }]);
+    expect(await screen.findByText('Parcial 1')).toBeInTheDocument();
+    expect(screen.getByText('8')).toBeInTheDocument();
+    expect(screen.getByText('Nota')).toBeInTheDocument();
+    expect(screen.queryByRole('table')).not.toBeInTheDocument();
+  });
+
+  it('showsAnEmptyStateWhenThereAreNoRegularGrades', async () => {
+    renderDetail('IN_PROGRESS', []);
+    expect(await screen.findByText('Todavía no hay notas cargadas.')).toBeInTheDocument();
     expect(screen.queryByRole('table')).not.toBeInTheDocument();
   });
 

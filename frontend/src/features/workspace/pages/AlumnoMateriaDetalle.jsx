@@ -30,17 +30,24 @@ const BADGE_ESTADO = {
   WITHDRAWN: { label: 'De baja', tone: 'neutral', Icon: UserX },
 };
 
-const GRADE_COLUMNS = COLUMNAS_NOTAS.map((columna) => ({
-  id: columna.key,
-  header: columna.label,
-  accessorFn: (grades) => grades[columna.key],
-  cell: ({ row }) => (
-    <span className="font-heading text-size-16 font-bold tabular-nums text-ink">
-      {row.original[columna.key] ?? <span className="font-normal text-ink-faint">—</span>}
-    </span>
-  ),
-  enableSorting: false,
-}));
+const GRADE_COLUMNS = [
+  {
+    id: 'evaluation',
+    header: 'Evaluación',
+    accessorFn: (grade) => grade.label,
+    cell: ({ row }) => row.original.label,
+    meta: { cardTitle: true },
+    enableSorting: false,
+  },
+  {
+    id: 'score',
+    header: 'Nota',
+    accessorFn: (grade) => grade.value,
+    cell: ({ row }) => <span className="font-heading text-size-16 font-bold tabular-nums text-ink">{row.original.value}</span>,
+    meta: { align: 'right' },
+    enableSorting: false,
+  },
+];
 
 const ESTADO_DESCONOCIDO = { label: 'Estado desconocido', tone: 'neutral', Icon: CircleHelp };
 
@@ -107,6 +114,12 @@ export function AlumnoMateriaDetalle() {
   const badge = BADGE_ESTADO[inscripcion.status] ?? ESTADO_DESCONOCIDO;
   const puedeDarseDeBaja = ESTADOS_QUE_ADMITEN_BAJA.has(inscripcion.status);
   const { columnas, extras } = mapearNotasAColumnas(notas);
+  const emptyGrades = <EmptyState title="Todavía no hay notas cargadas." />;
+  const gradeRows = COLUMNAS_NOTAS.filter((columna) => columnas[columna.key] != null).map((columna) => ({
+    key: columna.key,
+    label: columna.label,
+    value: columnas[columna.key],
+  }));
 
   function openWithdrawDialog() {
     darseDeBaja.reset();
@@ -131,17 +144,19 @@ export function AlumnoMateriaDetalle() {
   return (
     <PageContainer
       title={inscripcion.subjectName}
-      titleHelp={
-        <StatusPill tone={badge.tone} icon={badge.Icon}>
-          {badge.label}
-        </StatusPill>
-      }
       description={
-        <>
-          {inscripcion.subjectCode && `Código ${inscripcion.subjectCode} · `}
-          {inscripcion.sectionName}
-          {inscripcion.curricularYear ? ` · ${inscripcion.curricularYear}° año` : ''}
-        </>
+        <span className="flex flex-col gap-1.5">
+          <span className="flex flex-wrap items-center gap-2">
+            <StatusPill tone={badge.tone} icon={badge.Icon}>
+              {badge.label}
+            </StatusPill>
+          </span>
+          <span>
+            {inscripcion.subjectCode && `Código ${inscripcion.subjectCode} · `}
+            {inscripcion.sectionName}
+            {inscripcion.curricularYear ? ` · ${inscripcion.curricularYear}° año` : ''}
+          </span>
+        </span>
       }
       action={
         puedeDarseDeBaja && (
@@ -179,13 +194,18 @@ export function AlumnoMateriaDetalle() {
           <LoadErrorState onRetry={recargarNotas} resource="las notas" bare />
         ) : (
           <>
-            <DataTable
-              columns={GRADE_COLUMNS}
-              data={[columnas]}
-              caption="Notas de la materia"
-              minWidth={560}
-              emptyState={<EmptyState title="Todavía no hay notas cargadas." />}
-            />
+            {gradeRows.length > 0 ? (
+              <DataTable
+                columns={GRADE_COLUMNS}
+                data={gradeRows}
+                getRowId={(grade) => grade.key}
+                caption="Notas de la materia"
+                minWidth={0}
+                emptyState={emptyGrades}
+              />
+            ) : (
+              emptyGrades
+            )}
             {extras.length > 0 && (
               <div className="mt-3 text-size-12 text-ink-faint">
                 Notas adicionales: {extras.map((g) => `${TIPO_NOTA_LABEL[g.type] ?? 'Nota'} ${g.sequenceNumber ?? ''}: ${g.score ?? '—'}`).join(' · ')}

@@ -123,33 +123,27 @@ export function AlumnoMisCarreras() {
   return (
     <PageContainer
       title="Mis carreras"
-      titleHelp={
-        <>
-          {graduated && (
-            <StatusPill tone="success" icon={CheckCircle2}>
-              Carrera finalizada
-            </StatusPill>
-          )}
-          {progreso && !graduated && (
-            <StatusPill tone={progreso.hasActiveCoursework ? 'success' : 'neutral'}>
-              {progreso.hasActiveCoursework && <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />}
-              {progreso.hasActiveCoursework ? 'Con cursada activa' : 'Sin cursada activa'}
-            </StatusPill>
-          )}
-        </>
-      }
       description={
-        <>
-          {regularityView && (
-            <span className="mb-1 flex flex-wrap items-center gap-x-2 gap-y-1">
-              <StatusPill tone={regularityView.tone}>{regularityView.label}</StatusPill>
-              {regularityView.details.length > 0 && (
-                <span className="text-size-12 text-ink-faint">{regularityView.details.join(' · ')}</span>
-              )}
-            </span>
-          )}
-          Progreso del plan de estudios
-        </>
+        <span className="flex flex-col gap-1.5">
+          <span className="flex flex-wrap items-center gap-x-2 gap-y-1.5">
+            {graduated && (
+              <StatusPill tone="success" icon={CheckCircle2}>
+                Carrera finalizada
+              </StatusPill>
+            )}
+            {progreso && !graduated && (
+              <StatusPill tone={progreso.hasActiveCoursework ? 'success' : 'neutral'}>
+                {progreso.hasActiveCoursework && <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />}
+                {progreso.hasActiveCoursework ? 'Con cursada activa' : 'Sin cursada activa'}
+              </StatusPill>
+            )}
+            {regularityView && <StatusPill tone={regularityView.tone}>{regularityView.label}</StatusPill>}
+            {regularityView?.details.length > 0 && (
+              <span className="text-size-12 text-ink-faint">{regularityView.details.join(' · ')}</span>
+            )}
+          </span>
+          <span>Progreso del plan de estudios</span>
+        </span>
       }
       action={
         <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:items-center">
