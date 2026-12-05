@@ -80,7 +80,7 @@ export function EnvioYCaducidad({ abierto, onAbrir, valores, onChange, yaEnviado
           </Chip>
         </div>
         {soloReprogramar && (
-          <span className="text-size-11-5 text-ink-faint">
+          <span className="text-size-12 text-ink-faint">
             Para enviarlo ahora, creá un aviso nuevo. Acá solo podés cambiar la fecha de envío.
           </span>
         )}
@@ -97,7 +97,7 @@ export function EnvioYCaducidad({ abierto, onAbrir, valores, onChange, yaEnviado
               />
               <StatusPill tone="neutral">UTC−3</StatusPill>
             </div>
-            {scheduledFor && <span className="text-size-11-5 text-ink-faint">Sale el {fechaEnPalabras(scheduledFor)}.</span>}
+            {scheduledFor && <span className="text-size-12 text-ink-faint">Sale el {fechaEnPalabras(scheduledFor)}.</span>}
           </div>
         )}
       </div>

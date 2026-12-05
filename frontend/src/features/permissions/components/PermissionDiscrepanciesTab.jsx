@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { CheckCircle2, Info } from 'lucide-react';
+import { DataTable } from '@/components/table/DataTable';
 import { EmptyState } from '@/components/EmptyState';
 import { GlassCard } from '@/components/GlassCard';
 import { LoadErrorState } from '@/components/LoadErrorState';
@@ -7,7 +8,6 @@ import { Skeleton } from '@/components/Skeleton';
 import { StatusPill } from '@/components/StatusPill';
 import { Button } from '@/components/ui/button';
 import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { usePermissionDiscrepancies } from '@/features/permissions/hooks/usePermissionDiscrepancies';
 import { DISCREPANCY_DIRECTIONS, moduleLabel, pluralize, roleLabel } from '@/features/permissions/lib/permissionGrid';
 import { formatDateTime } from '@/lib/billing';
@@ -21,73 +21,69 @@ function PermissionName({ discrepancy, descriptions }) {
   return (
     <>
       <span className="block font-semibold text-ink">{descriptions.get(discrepancy.permissionCode) ?? discrepancy.permissionCode}</span>
-      <code className="text-size-11 text-ink-faint">{discrepancy.permissionCode}</code>
+      <code className="text-size-12 text-ink-faint">{discrepancy.permissionCode}</code>
     </>
   );
 }
 
-function DiscrepanciesTable({ items, descriptions, onShowInGrid }) {
-  return (
-    <>
-      <div className="hidden md:block">
-        <Table className="text-size-13">
-          <TableHeader>
-            <TableRow>
-              <TableHead>Permiso</TableHead>
-              <TableHead>Módulo</TableHead>
-              <TableHead>Rol</TableHead>
-              <TableHead>Dirección</TableHead>
-              <TableHead className="text-right">Veces</TableHead>
-              <TableHead>Última vez</TableHead>
-              <TableHead>
-                <span className="sr-only">Acciones</span>
-              </TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {items.map((item) => (
-              <TableRow key={`${item.role}|${item.permissionCode}|${item.direction}`} className="align-top">
-                <TableCell className="whitespace-normal">
-                  <PermissionName discrepancy={item} descriptions={descriptions} />
-                </TableCell>
-                <TableCell className="whitespace-normal">{moduleLabel(item.module)}</TableCell>
-                <TableCell className="whitespace-normal">{roleLabel(item.role)}</TableCell>
-                <TableCell className="whitespace-normal">
-                  <DirectionPill direction={item.direction} />
-                </TableCell>
-                <TableCell className="text-right font-bold tabular-nums">{item.count}</TableCell>
-                <TableCell className="tabular-nums">{formatDateTime(item.lastSeenAt)}</TableCell>
-                <TableCell className="text-right">
-                  <Button type="button" variant="outline" className="min-h-11" onClick={() => onShowInGrid(item.module)}>
-                    Ver en la grilla
-                  </Button>
-                </TableCell>
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
-      </div>
-      <ul className="flex flex-col md:hidden">
-        {items.map((item) => (
-          <li key={`${item.role}|${item.permissionCode}|${item.direction}`} className="flex flex-col gap-2.5 border-b border-border p-3.5 last:border-b-0">
-            <div>
-              <PermissionName discrepancy={item} descriptions={descriptions} />
-            </div>
-            <div className="flex flex-wrap items-center gap-1.5 text-size-12 text-ink-soft">
-              <StatusPill>{moduleLabel(item.module)}</StatusPill>
-              <StatusPill>{roleLabel(item.role)}</StatusPill>
-              <StatusPill tone="warning">{pluralize(item.count, 'vez', 'veces')}</StatusPill>
-              <span className="tabular-nums">{formatDateTime(item.lastSeenAt)}</span>
-            </div>
-            <DirectionPill direction={item.direction} />
-            <Button type="button" variant="outline" className="min-h-11" onClick={() => onShowInGrid(item.module)}>
-              Ver en la grilla
-            </Button>
-          </li>
-        ))}
-      </ul>
-    </>
-  );
+function buildColumns(descriptions, onShowInGrid) {
+  return [
+    {
+      id: 'permission',
+      header: 'Permiso',
+      accessorFn: (item) => item.permissionCode,
+      cell: ({ row }) => <PermissionName discrepancy={row.original} descriptions={descriptions} />,
+      meta: { cardTitle: true },
+      enableSorting: false,
+    },
+    {
+      id: 'module',
+      header: 'Módulo',
+      accessorFn: (item) => moduleLabel(item.module),
+      cell: ({ row }) => moduleLabel(row.original.module),
+      enableSorting: false,
+    },
+    {
+      id: 'role',
+      header: 'Rol',
+      accessorFn: (item) => roleLabel(item.role),
+      cell: ({ row }) => roleLabel(row.original.role),
+      enableSorting: false,
+    },
+    {
+      id: 'direction',
+      header: 'Dirección',
+      accessorFn: (item) => item.direction,
+      cell: ({ row }) => <DirectionPill direction={row.original.direction} />,
+      enableSorting: false,
+    },
+    {
+      id: 'count',
+      header: 'Veces',
+      accessorFn: (item) => item.count,
+      cell: ({ row }) => <span className="font-bold tabular-nums">{row.original.count}</span>,
+      meta: { align: 'right' },
+      enableSorting: false,
+    },
+    {
+      id: 'lastSeenAt',
+      header: 'Última vez',
+      accessorFn: (item) => item.lastSeenAt,
+      cell: ({ row }) => <span className="tabular-nums">{formatDateTime(row.original.lastSeenAt)}</span>,
+      enableSorting: false,
+    },
+    {
+      id: 'actions',
+      header: '',
+      cell: ({ row }) => (
+        <Button type="button" variant="outline" className="min-h-11" onClick={() => onShowInGrid(row.original.module)}>
+          Ver en la grilla
+        </Button>
+      ),
+      meta: { align: 'right' },
+      enableSorting: false,
+    },
+  ];
 }
 
 export function PermissionDiscrepanciesTab({ summary, catalogIndex, onShowInGrid }) {
@@ -96,6 +92,7 @@ export function PermissionDiscrepanciesTab({ summary, catalogIndex, onShowInGrid
   const query = usePermissionDiscrepancies({ module, page });
   const descriptions = new Map([...catalogIndex].map(([code, permission]) => [code, permission.description]));
   const data = query.data;
+  const columns = buildColumns(descriptions, onShowInGrid);
   const occurrences = summary.modules
     .filter((entry) => !module || entry.module === module)
     .reduce((sum, entry) => sum + entry.total, 0);
@@ -130,7 +127,13 @@ export function PermissionDiscrepanciesTab({ summary, catalogIndex, onShowInGrid
   } else {
     body = (
       <>
-        <DiscrepanciesTable items={data.items} descriptions={descriptions} onShowInGrid={onShowInGrid} />
+        <DataTable
+          columns={columns}
+          data={data.items}
+          getRowId={(item) => `${item.role}|${item.permissionCode}|${item.direction}`}
+          minWidth={720}
+          emptyState={<EmptyState title="Sin discrepancias" />}
+        />
         <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border px-4 py-3 text-size-12 text-ink-faint">
           <span className="tabular-nums" aria-live="polite">
             Mostrando {firstShown}–{lastShown} de {data.totalElements}

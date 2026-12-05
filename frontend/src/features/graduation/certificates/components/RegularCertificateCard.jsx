@@ -58,8 +58,8 @@ function PastCertificates({ state }) {
   if (past.length === 0) return null;
   return (
     <GlassCard className="flex flex-col gap-2 p-4">
-      <h3 className="font-heading text-base font-semibold text-ink">Historial</h3>
-      <ul className="flex flex-col gap-1 text-sm text-ink-soft">
+      <h3 className="font-heading text-size-16 font-semibold text-ink">Historial</h3>
+      <ul className="flex flex-col gap-1 text-size-14 text-ink-soft">
         {past.map((certificate) => (
           <li key={certificate.id} className="flex flex-wrap justify-between gap-x-3 rounded-lg px-3 py-2">
             <span>Emitida el {formatearFechaCorta(certificate.issuedAt)}</span>
@@ -88,7 +88,7 @@ function ValidDetails({ certificate, onDownload, downloading }) {
   return (
     <>
       <CodeWithCopy code={certificate.code} />
-      <div className="grid grid-cols-1 gap-2 text-sm sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-2 text-size-14 sm:grid-cols-2">
         <div>
           <div className="text-size-13 text-ink-faint">Emitida</div>
           <div className="font-semibold text-ink">{formatearFechaCorta(certificate.issuedAt)}</div>
@@ -157,13 +157,13 @@ export function RegularCertificateCard({ carreraId }) {
     <>
       <GlassCard className="flex flex-col gap-3 p-4">
         <div className="flex flex-wrap items-center justify-between gap-2.5">
-          <h2 className="font-heading text-base font-semibold text-ink">Alumno regular</h2>
+          <h2 className="font-heading text-size-16 font-semibold text-ink">Alumno regular</h2>
           <StatusPill tone={pill.tone}>{pill.label}</StatusPill>
         </div>
         {view === REGULAR_VIEW.VALID && (
           <ValidDetails certificate={state.certificate} onDownload={download} downloading={downloadPdf.isPending} />
         )}
-        {summary && <p className="text-sm text-ink-soft">{summary}</p>}
+        {summary && <p className="text-size-14 text-ink-soft">{summary}</p>}
         {canRequestRegular(view) && (
           <div>
             <Button variant="primary" className="w-full sm:w-auto" loading={requestCertificate.isPending} onClick={request}>

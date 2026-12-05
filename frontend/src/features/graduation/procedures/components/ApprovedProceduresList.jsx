@@ -16,7 +16,7 @@ function ApprovedRow({ item, downloading, onDownload, onRegenerate }) {
     <li className="flex flex-wrap items-center gap-3 px-4 py-3.5">
       <div className="flex min-w-[200px] flex-1 flex-col gap-0.5">
         <span className="font-semibold text-ink">{item.title}</span>
-        <span className="text-sm text-ink-soft">
+        <span className="text-size-14 text-ink-soft">
           {item.detail ? `${item.detail} · ` : ''}emitida el {formatearFechaCorta(item.issuedAt)}
         </span>
       </div>

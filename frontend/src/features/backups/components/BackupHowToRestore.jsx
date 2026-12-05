@@ -12,7 +12,7 @@ function PlainLines({ lines }) {
     <dl className="grid grid-cols-1 gap-x-4 gap-y-0.5 px-5 pb-4 text-size-14 md:grid-cols-[max-content_minmax(0,1fr)] md:gap-y-2">
       {lines.map(([term, definition]) => (
         <div key={term} className="contents">
-          <dt className="pt-0.5 text-size-11 font-bold tracking-wide text-ink-soft uppercase">{term}</dt>
+          <dt className="pt-0.5 text-size-12 font-bold tracking-wide text-ink-soft uppercase">{term}</dt>
           <dd className="mb-2 leading-snug md:mb-0">{definition}</dd>
         </div>
       ))}

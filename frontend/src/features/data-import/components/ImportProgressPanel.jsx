@@ -10,13 +10,13 @@ export function ImportProgressPanel({ batch }) {
     <GlassCard className="flex flex-col gap-4 p-5" aria-live="polite" aria-busy="true">
       <div className="flex items-center gap-2">
         <Hourglass className="size-5 shrink-0 text-brand" aria-hidden="true" />
-        <span className="font-heading text-3xl font-bold text-ink tabular-nums" data-testid="import-progress-done">
+        <span className="font-heading text-size-26 font-bold text-ink tabular-nums" data-testid="import-progress-done">
           {done.toLocaleString('es-AR')}
         </span>
-        <span className="text-sm text-ink-soft">filas importadas</span>
+        <span className="text-size-14 text-ink-soft">filas importadas</span>
       </div>
-      <p className="text-sm font-semibold text-brand">Procesando…</p>
-      <p className="text-sm text-ink-faint">Se actualiza sola. Podés salir de esta pantalla: la importación sigue.</p>
+      <p className="text-size-14 font-semibold text-brand">Procesando…</p>
+      <p className="text-size-14 text-ink-faint">Se actualiza sola. Podés salir de esta pantalla: la importación sigue.</p>
       <div className="flex flex-col gap-3">
         {batch.counters.map((block) => (
           <ProgressBar key={block.entityType} label={blockLabel(block.entityType)} value={blockProgress(block)} />

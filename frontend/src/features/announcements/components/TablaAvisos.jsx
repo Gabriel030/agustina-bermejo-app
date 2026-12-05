@@ -1,4 +1,5 @@
-import { useRef, useState } from 'react';
+import { useMemo, useState } from 'react';
+import { DataTable } from '@/components/table/DataTable';
 import { GlassCard } from '@/components/GlassCard';
 import { EmptyState } from '@/components/EmptyState';
 import { Skeleton } from '@/components/Skeleton';
@@ -11,12 +12,10 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
-import { FilaAviso } from './FilaAviso';
+import { columnasDeAvisos } from './columnasDeAvisos';
+import { DetalleDeAviso } from './DetalleDeAviso';
 import { RosterSegmento } from './RosterSegmento';
 import { useRosterDeAviso } from '../hooks/useAvisos';
-import { Table, TableBody, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-
-const COLUMNAS = ['Aviso', 'Categoría', 'Audiencia', 'Estado', 'Leído por', 'Creado', 'Envío', 'Vence'];
 
 function SiluetaDeTabla() {
   return (
@@ -30,13 +29,13 @@ function SiluetaDeTabla() {
 }
 
 export function TablaAvisos({ avisos, isLoading, isError, onReintentar, soloLectura, onNuevoAviso, onEditar, onEliminar, eliminando }) {
-  const scrollerRef = useRef(null);
   const [aEliminar, setAEliminar] = useState(null);
   const [verDestinatariosDe, setVerDestinatariosDe] = useState(null);
+  const columnas = useMemo(() => columnasDeAvisos({ onVerDestinatarios: setVerDestinatariosDe }), []);
 
   if (isLoading) {
     return (
-      <GlassCard className="card-avisos overflow-hidden p-0">
+      <GlassCard className="overflow-hidden p-0">
         <SiluetaDeTabla />
       </GlassCard>
     );
@@ -44,7 +43,7 @@ export function TablaAvisos({ avisos, isLoading, isError, onReintentar, soloLect
 
   if (isError) {
     return (
-      <GlassCard className="card-avisos p-4">
+      <GlassCard className="p-4">
         <EmptyState
           icon="⚠️"
           title="No pudimos cargar los avisos"
@@ -63,7 +62,7 @@ export function TablaAvisos({ avisos, isLoading, isError, onReintentar, soloLect
 
   if (lista.length === 0) {
     return (
-      <GlassCard className="card-avisos p-4">
+      <GlassCard className="p-4">
         <EmptyState
           icon="📣"
           title="Todavía no publicaste avisos en esta comisión"
@@ -81,37 +80,26 @@ export function TablaAvisos({ avisos, isLoading, isError, onReintentar, soloLect
 
   return (
     <>
-      <GlassCard className="card-avisos overflow-hidden p-0">
-        <div className="px-4 pt-3 text-size-11 text-ink-faint">Todos los horarios en UTC−3</div>
-        <div ref={scrollerRef} className="overflow-x-auto">
-          <Table containerClassName="overflow-visible" className="tabla-avisos w-full min-w-[980px] border-collapse">
-            <TableHeader>
-              <TableRow>
-                {COLUMNAS.map((columna) => (
-                  <TableHead
-                    key={columna}
-                    className="whitespace-nowrap border-b border-border px-3 py-2.5 text-left text-size-10-5 font-bold uppercase tracking-[0.04em] text-ink-faint"
-                  >
-                    {columna}
-                  </TableHead>
-                ))}
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {lista.map((aviso) => (
-                <FilaAviso
-                  key={aviso.id}
-                  aviso={aviso}
-                  scrollerRef={scrollerRef}
-                  soloLectura={soloLectura}
-                  onEditar={onEditar}
-                  onEliminar={setAEliminar}
-                  onVerDestinatarios={setVerDestinatariosDe}
-                />
-              ))}
-            </TableBody>
-          </Table>
-        </div>
+      <GlassCard className="overflow-hidden p-0">
+        <div className="px-4 pt-3 text-size-12 text-ink-faint">Todos los horarios en UTC−3</div>
+        <DataTable
+          compact
+          columns={columnas}
+          data={lista}
+          getRowId={(aviso) => String(aviso.id)}
+          minWidth={980}
+          expandLabel="Ver detalle del aviso"
+          emptyState={<EmptyState icon="📣" title="Todavía no publicaste avisos en esta comisión" />}
+          renderExpanded={(row) => (
+            <DetalleDeAviso
+              aviso={row.original}
+              soloLectura={soloLectura}
+              onEditar={onEditar}
+              onEliminar={setAEliminar}
+              onVerDestinatarios={setVerDestinatariosDe}
+            />
+          )}
+        />
       </GlassCard>
 
       <RosterDeAvisoEnviado aviso={verDestinatariosDe} onClose={() => setVerDestinatariosDe(null)} />

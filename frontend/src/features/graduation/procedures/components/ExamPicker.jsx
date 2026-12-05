@@ -11,7 +11,7 @@ export function ExamPicker({ carreraId, value, onChange, disabled }) {
   if (isError) return <LoadErrorState bare error={error} onRetry={refetch} resource="tus exámenes" />;
   const options = examOptionsOf(data, carreraId, new Date());
   if (options.length === 0) {
-    return <p className="text-sm text-ink-soft">Todavía no rendiste ningún examen.</p>;
+    return <p className="text-size-14 text-ink-soft">Todavía no rendiste ningún examen.</p>;
   }
   return (
     <div className="flex flex-col gap-2">
@@ -36,7 +36,7 @@ export function ExamPicker({ carreraId, value, onChange, disabled }) {
               <RadioGroupItem id={id} value={String(registration.id)} />
               <span className="flex flex-col">
                 <span className="font-semibold text-ink">{registration.examBoard.subjectName}</span>
-                <span className="text-sm text-ink-soft">{formatearFechaCorta(registration.examBoard.examDate)}</span>
+                <span className="text-size-14 text-ink-soft">{formatearFechaCorta(registration.examBoard.examDate)}</span>
               </span>
             </label>
           );

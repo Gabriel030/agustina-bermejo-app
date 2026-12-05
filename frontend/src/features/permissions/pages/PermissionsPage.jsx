@@ -6,6 +6,7 @@ import { describeMutationFailure } from '@/api/mutationErrorPolicy';
 import { EmptyState } from '@/components/EmptyState';
 import { GlassCard } from '@/components/GlassCard';
 import { LoadErrorState } from '@/components/LoadErrorState';
+import { Notice } from '@/components/Notice';
 import { PageContainer } from '@/components/PageContainer';
 import { Skeleton } from '@/components/Skeleton';
 import { TabCount } from '@/components/TabCount';
@@ -184,12 +185,12 @@ function PermissionsGrid({ catalog, grid }) {
         </TabsList>
         <TabsContent value="grid" forceMount className="flex flex-col gap-4 data-[state=inactive]:hidden">
           {!editable && (
-            <div role="status" className="flex items-start gap-2.5 rounded-card bg-warning-bg px-3.5 py-3 text-size-13 text-warning-ink">
+            <Notice tone="warning" role="status" className="flex items-start gap-2.5 px-3.5 py-3 text-size-13">
               <Lock className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
               <p>
                 <b>Estás viendo la grilla en modo lectura.</b> Solo el Director puede modificar los permisos. El Subdirector y el resto de los roles pueden verlos, no cambiarlos. Si necesitás un cambio, pedíselo al Director.
               </p>
-            </div>
+            </Notice>
           )}
           {person && <PersonFilterBanner person={person} editable={editable} onChangeRole={setRoleChangeTarget} onClearFilter={clearPersonFilter} />}
           {person && personRoleChanged && <AffectedPeopleNotice roleId={person.role} people={staffByRole.get(person.role) ?? []} />}

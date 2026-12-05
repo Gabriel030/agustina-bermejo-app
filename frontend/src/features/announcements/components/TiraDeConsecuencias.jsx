@@ -1,4 +1,5 @@
 import { Bell, Clock, Eye, Info, Mail, TriangleAlert } from 'lucide-react';
+import { Notice } from '@/components/Notice';
 import { fechaEnPalabras, textoDeAlcance } from '@/lib/avisos';
 
 function Linea({ icono: Icono, children }) {
@@ -12,7 +13,7 @@ function Linea({ icono: Icono, children }) {
 
 export function TiraDeConsecuencias({ alcanzados, total, sinCorregir, scheduledFor, reNotifica, sinNotificar, urgent = false, emailEnabled = false }) {
   return (
-    <div className="flex flex-col gap-2 rounded-2xl bg-neutral-bg/55 px-4 py-3">
+    <Notice tone="neutral" className="flex flex-col gap-2 px-4 py-3">
       {total > 0 && (
         <Linea icono={Eye}>
           <span className="font-bold text-ink">{textoDeAlcance(alcanzados, total)}</span>
@@ -57,6 +58,6 @@ export function TiraDeConsecuencias({ alcanzados, total, sinCorregir, scheduledF
           vuelvan a abrir el aviso.
         </Linea>
       )}
-    </div>
+    </Notice>
   );
 }

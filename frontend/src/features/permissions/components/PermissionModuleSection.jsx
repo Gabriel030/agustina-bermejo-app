@@ -107,7 +107,7 @@ export function PermissionModuleSection({ module, grid, roles, permissions, open
                     </Tooltip>
                   )}
                 </span>
-                <code className="text-size-11 text-ink-faint">{permission.code}</code>
+                <code className="text-size-12 text-ink-faint">{permission.code}</code>
               </div>
               <div className="grid grid-cols-2 gap-1.5 md:contents">
                 {roles.map((role) => (

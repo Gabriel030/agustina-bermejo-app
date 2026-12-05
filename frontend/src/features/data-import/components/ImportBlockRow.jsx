@@ -9,7 +9,7 @@ function BlockInfo({ block }) {
   return (
     <div className="flex min-w-0 flex-1 flex-col gap-0.5">
       <span className="font-semibold text-ink">{block.label}</span>
-      <span className="text-sm text-ink-soft">{block.description}</span>
+      <span className="text-size-14 text-ink-soft">{block.description}</span>
     </div>
   );
 }
@@ -37,10 +37,10 @@ export function ImportBlockRow({ block, file, editable, uploading, onSelectFile 
       <BlockInfo block={block} />
       <div className="flex min-w-0 flex-wrap items-center gap-3">
         {file ? (
-          <span className="flex min-w-0 items-center gap-2 text-sm text-ink">
+          <span className="flex min-w-0 items-center gap-2 text-size-14 text-ink">
             <FileCheck2 className="size-4 shrink-0 text-success" aria-hidden="true" />
             <span className="truncate">{file.originalName}</span>
-            <span className="text-xs text-ink-faint tabular-nums">
+            <span className="text-size-12 text-ink-faint tabular-nums">
               {file.rowCount.toLocaleString('es-AR')} filas · {formatSize(file.sizeBytes)}
             </span>
           </span>

@@ -150,7 +150,7 @@ describe('DocenteComisionDetalle', () => {
     const user = userEvent.setup();
     montar(`/docente/mis-comisiones/${SECTION_ID}?tab=avisos`);
 
-    await user.click(await screen.findByText('Cambio de aula del jueves'));
+    await user.click(await screen.findByRole('button', { name: 'Ver detalle del aviso' }));
 
     expect(screen.queryByRole('button', { name: 'Nuevo aviso' })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Editar' })).not.toBeInTheDocument();
@@ -163,10 +163,25 @@ describe('DocenteComisionDetalle', () => {
     const user = userEvent.setup();
     montar(`/docente/mis-comisiones/${SECTION_ID}?tab=avisos`);
 
-    await user.click(await screen.findByText('Cambio de aula del jueves'));
+    await user.click(await screen.findByRole('button', { name: 'Ver detalle del aviso' }));
 
     expect(screen.getByText('Mensaje')).toBeInTheDocument();
     expect(screen.getByText('La clase del jueves se dicta en el Aula 204.')).toBeInTheDocument();
+  });
+
+  it('the row toggle is a keyboard button that reports whether the notice is expanded', async () => {
+    mockearConfig();
+    mockearAvisos([unAviso()]);
+    const user = userEvent.setup();
+    montar(`/docente/mis-comisiones/${SECTION_ID}?tab=avisos`);
+
+    const toggle = await screen.findByRole('button', { name: 'Ver detalle del aviso' });
+    expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    toggle.focus();
+    await user.keyboard('{Enter}');
+
+    expect(await screen.findByRole('button', { name: 'Ver detalle del aviso', expanded: true })).toBeInTheDocument();
+    expect(screen.getByText('Mensaje')).toBeInTheDocument();
   });
 
   it('un aviso programado avisa que el segmento se calcula al enviarlo', async () => {
@@ -175,7 +190,7 @@ describe('DocenteComisionDetalle', () => {
     const user = userEvent.setup();
     montar(`/docente/mis-comisiones/${SECTION_ID}?tab=avisos`);
 
-    await user.click(await screen.findByText('Cambio de aula del jueves'));
+    await user.click(await screen.findByRole('button', { name: 'Ver detalle del aviso' }));
 
     expect(screen.getByText(/se calcula en el momento del envío/)).toBeInTheDocument();
   });
@@ -314,7 +329,7 @@ describe('DocenteComisionDetalle', () => {
     const user = userEvent.setup();
     montar(`/docente/mis-comisiones/${SECTION_ID}?tab=avisos`);
 
-    await user.click(await screen.findByText('Cambio de aula del jueves'));
+    await user.click(await screen.findByRole('button', { name: 'Ver detalle del aviso' }));
     await user.click(screen.getByRole('button', { name: 'Eliminar' }));
 
     const dialogo = await screen.findByRole('dialog');

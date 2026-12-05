@@ -21,7 +21,7 @@ export function SignatureField({ blob, loading, editable, pending, onSelect, onR
     <div className="flex flex-col gap-2">
       <span className="text-size-13 font-semibold text-ink-soft">Firma escaneada</span>
       <div className="flex flex-wrap items-center gap-4">
-        <div className="flex h-24 w-48 items-center justify-center rounded-xl border border-dashed border-border bg-neutral-bg/60 p-2">
+        <div className="flex h-24 w-48 items-center justify-center rounded-xl border border-dashed border-border bg-muted/60 p-2">
           {url ? (
             <img src={url} alt={signatoryName ? `Firma de ${signatoryName}` : 'Firma cargada'} className="max-h-full max-w-full object-contain [[data-theme=dark]_&]:invert" />
           ) : (
