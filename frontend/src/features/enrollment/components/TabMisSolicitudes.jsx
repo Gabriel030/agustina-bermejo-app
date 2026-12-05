@@ -5,9 +5,49 @@ import { GlassCard } from '@/components/GlassCard';
 import { LoadErrorState } from '@/components/LoadErrorState';
 import { EmptyState } from '@/components/EmptyState';
 import { Skeleton } from '@/components/Skeleton';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { DataTable } from '@/components/table/DataTable';
 import { EstadoSolicitudBadge } from '@/features/enrollment/components/EstadoSolicitudBadge';
 import { useMisSolicitudesCarrera, useMisSolicitudesCurso } from '@/features/enrollment/hooks/useCatalogo';
+
+const emptyState = (
+  <EmptyState
+    title="Todavía no tenés solicitudes"
+    description="Cuando pidas el alta en una carrera o te inscribas a un curso, vas a ver acá el estado de cada trámite. Elegí uno en las otras pestañas para empezar."
+  />
+);
+
+const COLUMNS = [
+  {
+    id: 'type',
+    header: 'Tipo',
+    accessorFn: (fila) => fila.tipo,
+    cell: ({ row }) => <span className="text-size-12 font-semibold text-ink-faint">{row.original.tipo}</span>,
+    enableSorting: false,
+  },
+  {
+    id: 'name',
+    header: 'Nombre',
+    accessorFn: (fila) => fila.nombre,
+    cell: ({ row }) =>
+      row.original.href ? (
+        <Link to={row.original.href} className="flex max-w-full items-center justify-between gap-2 font-bold text-ink hover:underline">
+          <span className="truncate">{row.original.nombre}</span>
+          <ChevronRight size={16} className="shrink-0 text-ink-faint" aria-hidden="true" />
+        </Link>
+      ) : (
+        <span className="font-bold text-ink">{row.original.nombre}</span>
+      ),
+    meta: { cardTitle: true },
+    enableSorting: false,
+  },
+  {
+    id: 'status',
+    header: 'Estado',
+    accessorFn: (fila) => fila.solicitud.status,
+    cell: ({ row }) => <EstadoSolicitudBadge solicitud={row.original.solicitud} />,
+    enableSorting: false,
+  },
+];
 
 // Combina solicitudes de carrera (ProgramEnrollmentApplication, status propio)
 // y de curso (CourseEnrollmentApplication, paymentStatus del PaymentReceipt) en
@@ -57,49 +97,16 @@ export function TabMisSolicitudes() {
       </GlassCard>
     );
   }
-  if (filas.length === 0) {
-    return (
-      <GlassCard className="p-2">
-        <EmptyState
-          title="Todavía no tenés solicitudes"
-          description="Cuando pidas el alta en una carrera o te inscribas a un curso, vas a ver acá el estado de cada trámite. Elegí uno en las otras pestañas para empezar."
-        />
-      </GlassCard>
-    );
-  }
-
   return (
-    <GlassCard className="overflow-x-auto p-2">
-      <Table className="min-w-[420px]">
-        <TableHeader>
-          <TableRow>
-            <TableHead>Tipo</TableHead>
-            <TableHead>Nombre</TableHead>
-            <TableHead>Estado</TableHead>
-            <TableHead className="w-8" />
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {filas.map((fila) => (
-            <TableRow key={fila.key}>
-              <TableCell className="text-xs font-semibold text-ink-faint">{fila.tipo}</TableCell>
-              <TableCell className="max-w-[220px] truncate font-bold text-ink">
-                {fila.href ? (
-                  <Link to={fila.href} className="block max-w-full truncate font-bold text-ink hover:underline">
-                    {fila.nombre}
-                  </Link>
-                ) : (
-                  fila.nombre
-                )}
-              </TableCell>
-              <TableCell>
-                <EstadoSolicitudBadge solicitud={fila.solicitud} />
-              </TableCell>
-              <TableCell>{fila.href && <ChevronRight size={16} className="text-ink-faint" aria-hidden="true" />}</TableCell>
-            </TableRow>
-          ))}
-        </TableBody>
-      </Table>
+    <GlassCard className="p-2">
+      <DataTable
+        columns={COLUMNS}
+        data={filas}
+        getRowId={(fila) => fila.key}
+        caption="Mis solicitudes"
+        emptyState={emptyState}
+        minWidth={420}
+      />
     </GlassCard>
   );
 }

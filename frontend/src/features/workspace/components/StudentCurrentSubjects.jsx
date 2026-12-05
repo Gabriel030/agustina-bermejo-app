@@ -6,7 +6,7 @@ import { LoadErrorState } from '@/components/LoadErrorState';
 import { Skeleton } from '@/components/Skeleton';
 import { StatusPill } from '@/components/StatusPill';
 import { Button } from '@/components/ui/button';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { DataTable } from '@/components/table/DataTable';
 import { PlanStatusPill } from '@/features/workspace/components/PlanStatusPill';
 import { planStatusOf } from '@/features/workspace/lib/studentHome';
 
@@ -29,70 +29,48 @@ function SubjectStatus({ sectionEnrollment }) {
   return <PlanStatusPill status={status} />;
 }
 
-function SubjectsTable({ subjects }) {
-  return (
-    <div className="hidden md:block">
-      <Table className="table-fixed">
-        <caption className="sr-only">Materias en curso</caption>
-        <colgroup>
-          <col className="w-[26%]" />
-          <col className="w-[14%]" />
-          <col className="w-[22%]" />
-          <col className="w-[16%]" />
-          <col className="w-[22%]" />
-        </colgroup>
-        <TableHeader>
-          <TableRow>
-            <TableHead scope="col">Materia</TableHead>
-            <TableHead scope="col">Comisión</TableHead>
-            <TableHead scope="col">Horario</TableHead>
-            <TableHead scope="col">Docente</TableHead>
-            <TableHead scope="col">Estado</TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {subjects.map((subject) => (
-            <TableRow key={subject.id}>
-              <TableCell className="whitespace-normal">
-                <Link to={subjectPath(subject)} className={SUBJECT_LINK_CLASS}>
-                  {subject.subjectName}
-                </Link>
-              </TableCell>
-              <TableCell className="whitespace-normal">{subject.sectionName}</TableCell>
-              <TableCell className="whitespace-normal tabular-nums">{subject.schedule ?? '—'}</TableCell>
-              <TableCell className="whitespace-normal">{subject.instructorTitular ?? '—'}</TableCell>
-              <TableCell className="whitespace-normal">
-                <SubjectStatus sectionEnrollment={subject} />
-              </TableCell>
-            </TableRow>
-          ))}
-        </TableBody>
-      </Table>
-    </div>
-  );
-}
-
-function SubjectCards({ subjects }) {
-  return (
-    <ul className="flex flex-col gap-3 md:hidden">
-      {subjects.map((subject) => (
-        <li key={subject.id} className="flex flex-col gap-1 rounded-card border border-border p-3">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <Link to={subjectPath(subject)} className={SUBJECT_LINK_CLASS}>
-              {subject.subjectName}
-            </Link>
-            <SubjectStatus sectionEnrollment={subject} />
-          </div>
-          <div className="flex justify-between gap-3 text-size-13 text-ink-soft">
-            <span>{subject.sectionName}</span>
-            <span className="tabular-nums">{subject.schedule ?? '—'}</span>
-          </div>
-          {subject.instructorTitular && <div className="text-size-13 text-ink-soft">Docente · {subject.instructorTitular}</div>}
-        </li>
-      ))}
-    </ul>
-  );
-}
+const SUBJECT_COLUMNS = [
+  {
+    id: 'subject',
+    header: 'Materia',
+    accessorFn: (subject) => subject.subjectName,
+    cell: ({ row }) => (
+      <Link to={subjectPath(row.original)} className={SUBJECT_LINK_CLASS}>
+        {row.original.subjectName}
+      </Link>
+    ),
+    meta: { cardTitle: true },
+    enableSorting: false,
+  },
+  {
+    id: 'section',
+    header: 'Comisión',
+    accessorFn: (subject) => subject.sectionName,
+    cell: ({ row }) => <span className="whitespace-normal">{row.original.sectionName}</span>,
+    enableSorting: false,
+  },
+  {
+    id: 'schedule',
+    header: 'Horario',
+    accessorFn: (subject) => subject.schedule,
+    cell: ({ row }) => <span className="whitespace-normal tabular-nums">{row.original.schedule ?? '—'}</span>,
+    enableSorting: false,
+  },
+  {
+    id: 'instructor',
+    header: 'Docente',
+    accessorFn: (subject) => subject.instructorTitular,
+    cell: ({ row }) => <span className="whitespace-normal">{row.original.instructorTitular ?? '—'}</span>,
+    enableSorting: false,
+  },
+  {
+    id: 'status',
+    header: 'Estado',
+    accessorFn: (subject) => planStatusOf(subject),
+    cell: ({ row }) => <SubjectStatus sectionEnrollment={row.original} />,
+    enableSorting: false,
+  },
+];
 
 export function StudentCurrentSubjects({ subjects, hasProgram, isLoading, isError, error, onRetry }) {
   let body;
@@ -107,8 +85,8 @@ export function StudentCurrentSubjects({ subjects, hasProgram, isLoading, isErro
     );
   } else if (isError) {
     body = <LoadErrorState bare distinguishForbidden error={error} resource="tus materias" onRetry={onRetry} />;
-  } else if (subjects.length === 0) {
-    body = (
+  } else {
+    const emptyState = (
       <EmptyState
         icon="📚"
         title="Sin materias en curso"
@@ -120,12 +98,14 @@ export function StudentCurrentSubjects({ subjects, hasProgram, isLoading, isErro
         )}
       />
     );
-  } else {
     body = (
-      <>
-        <SubjectsTable subjects={subjects} />
-        <SubjectCards subjects={subjects} />
-      </>
+      <DataTable
+        columns={SUBJECT_COLUMNS}
+        data={subjects}
+        getRowId={(subject) => subject.id}
+        caption="Materias en curso"
+        emptyState={emptyState}
+      />
     );
   }
 
@@ -136,7 +116,7 @@ export function StudentCurrentSubjects({ subjects, hasProgram, isLoading, isErro
           <BookOpen className="h-4 w-4" aria-hidden="true" />
           Mis materias
         </h2>
-        <Link to="/alumno/mis-carreras" className="inline-flex min-h-11 items-center gap-1 text-xs font-bold text-primary hover:underline">
+        <Link to="/alumno/mis-carreras" className="inline-flex min-h-11 items-center gap-1 text-size-12 font-bold text-primary hover:underline">
           Plan de estudio
           <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
         </Link>

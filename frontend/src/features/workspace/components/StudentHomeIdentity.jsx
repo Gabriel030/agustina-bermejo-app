@@ -1,5 +1,6 @@
 import { CheckCircle2 } from 'lucide-react';
 import { GlassCard } from '@/components/GlassCard';
+import { PageTitle } from '@/components/PageTitle';
 import { Skeleton } from '@/components/Skeleton';
 import { StatusPill } from '@/components/StatusPill';
 
@@ -24,14 +25,14 @@ export function StudentHomeIdentity({ user, program, regularityView, isLoading }
       <div className="flex min-w-0 items-center gap-3.5">
         <div
           aria-hidden="true"
-          className="flex h-12 w-12 shrink-0 items-center justify-center rounded-control bg-brand font-heading text-base font-bold text-on-accent"
+          className="flex h-12 w-12 shrink-0 items-center justify-center rounded-control bg-brand font-heading text-size-16 font-bold text-on-accent"
         >
           {initialsOf(user?.nombre, user?.apellido)}
         </div>
         <div className="min-w-0">
-          <h1 className="font-heading text-xl font-bold tracking-tight text-ink">
+          <PageTitle>
             {user?.nombre} {user?.apellido}
-          </h1>
+          </PageTitle>
           {details && <div className="text-size-13 text-ink-faint">{details}</div>}
         </div>
       </div>

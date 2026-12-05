@@ -222,7 +222,7 @@ export function TabPlanDeEstudio({ carreraId, audience = 'student', onViewEnroll
               return (
                 <Fragment key={row.key}>
                   {newGroup && (
-                    <h2 className="pt-1 text-size-11 font-bold tracking-wide text-ink-faint uppercase">
+                    <h2 className="pt-1 text-size-12 font-bold tracking-wide text-ink-faint uppercase">
                       {row.curricularYear != null ? `${row.curricularYear}° año` : 'Sin año asignado'}
                     </h2>
                   )}
@@ -252,7 +252,7 @@ export function TabPlanDeEstudio({ carreraId, audience = 'student', onViewEnroll
                     <TableHead>
                       <div className="flex items-center gap-2">
                         <span>Estado</span>
-                        <PlanStatusFilter value={statusFilter} onChange={changeStatusFilter} className="h-11 border-none bg-transparent px-2 text-xs font-semibold text-ink-faint shadow-none hover:text-ink" />
+                        <PlanStatusFilter value={statusFilter} onChange={changeStatusFilter} className="h-11 border-none bg-transparent px-2 text-size-12 font-semibold text-ink-faint shadow-none hover:text-ink" />
                       </div>
                     </TableHead>
                     <TableHead className="text-right">Nota</TableHead>

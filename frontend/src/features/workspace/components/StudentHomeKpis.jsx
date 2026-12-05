@@ -28,7 +28,7 @@ export function StudentHomeKpis({ activeCount, progress, programName, hasSeveral
   return (
     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
       <StatCard label={<StatLabel icon={Clock}>Materias en curso</StatLabel>}>
-        <div className="font-heading text-2xl font-bold text-ink">{activeCount}</div>
+        <div className="font-heading text-size-22 font-bold text-ink">{activeCount}</div>
       </StatCard>
       <StatCard label={<StatLabel icon={Star}>Créditos</StatLabel>}>
         {progressFailed ? (
@@ -41,10 +41,10 @@ export function StudentHomeKpis({ activeCount, progress, programName, hasSeveral
           </div>
         ) : (
           <>
-            <div className="font-heading text-2xl font-bold text-ink">
+            <div className="font-heading text-size-22 font-bold text-ink">
               {progress?.creditosAcumulados ?? '—'}
               {progress?.creditosRequeridos != null && (
-                <span className="text-base font-semibold text-ink-faint"> / {progress.creditosRequeridos}</span>
+                <span className="text-size-16 font-semibold text-ink-faint"> / {progress.creditosRequeridos}</span>
               )}
             </div>
             <ProgressBar

@@ -4,6 +4,7 @@ import { useSearchParams } from 'react-router-dom';
 import { GlassCard } from '@/components/GlassCard';
 import { Skeleton } from '@/components/Skeleton';
 import { PageContainer } from '@/components/PageContainer';
+import { Notice } from '@/components/Notice';
 import { StatusPill } from '@/components/StatusPill';
 import { EmptyState } from '@/components/EmptyState';
 import { LoadErrorState } from '@/components/LoadErrorState';
@@ -86,12 +87,12 @@ function AvisoItem({ aviso, expandidoPorUrl, refProp, onAbrir }) {
         <div className="flex flex-wrap items-center gap-1.5">
           <span className="text-size-12 font-semibold text-ink-soft">{aviso.subjectName}</span>
           {aviso.category && (
-            <span className="text-size-11 text-ink-faint">· {CATEGORIA_AVISO_LABEL[aviso.category] ?? aviso.category}</span>
+            <span className="text-size-12 text-ink-faint">· {CATEGORIA_AVISO_LABEL[aviso.category] ?? aviso.category}</span>
           )}
         </div>
         <div className="flex items-center gap-1.5 flex-wrap">
           {aviso.urgent && <StatusPill tone="danger">Urgente</StatusPill>}
-          <time dateTime={meta.isoDate} className="text-size-10-5 text-ink-faint">
+          <time dateTime={meta.isoDate} className="text-size-12 text-ink-faint">
             {meta.text}
           </time>
         </div>
@@ -221,7 +222,7 @@ export function AlumnoInicio() {
             {coursesText && (
               <GlassCard className="flex flex-wrap items-center justify-between gap-3 p-4">
                 <span className="text-size-13 font-semibold text-ink-soft">{coursesText}</span>
-                <Link to="/alumno/mis-cursos" className="inline-flex min-h-11 items-center text-xs font-bold text-primary hover:underline">
+                <Link to="/alumno/mis-cursos" className="inline-flex min-h-11 items-center text-size-12 font-bold text-primary hover:underline">
                   Ver mis cursos →
                 </Link>
               </GlassCard>
@@ -244,9 +245,9 @@ export function AlumnoInicio() {
               {sinLeer > 0 && <StatusPill tone="accent">{sinLeer} sin leer</StatusPill>}
             </div>
             {deepLinkedAnnouncementUnavailable && (
-              <p role="status" className="mb-2 rounded-control bg-warning-bg px-3 py-2 text-size-12-5 text-warning-ink">
+              <Notice tone="warning" role="status" className="mb-2">
                 Ese aviso ya no está disponible.
-              </p>
+              </Notice>
             )}
             {cargandoNovedades ? (
               <div className="flex flex-col gap-2" role="status" aria-busy="true">

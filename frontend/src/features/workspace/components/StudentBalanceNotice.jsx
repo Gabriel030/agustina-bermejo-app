@@ -36,7 +36,7 @@ export function StudentBalanceNotice({ standing, isLoading, isError, onRetry }) 
           <TriangleAlert className="h-[18px] w-[18px]" aria-hidden="true" />
           Saldo pendiente
         </span>
-        <Link to="/alumno/pagos" className="inline-flex min-h-11 items-center gap-1 text-xs font-bold text-primary hover:underline">
+        <Link to="/alumno/pagos" className="inline-flex min-h-11 items-center gap-1 text-size-12 font-bold text-primary hover:underline">
           Ver pagos
           <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
         </Link>
