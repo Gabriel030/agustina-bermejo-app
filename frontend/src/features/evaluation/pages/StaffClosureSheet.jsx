@@ -3,6 +3,7 @@ import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { toast } from 'sonner';
 import { ArrowLeft } from 'lucide-react';
 import { PageContainer } from '@/components/PageContainer';
+import { PageTitle } from '@/components/PageTitle';
 import { GlassCard } from '@/components/GlassCard';
 import { Skeleton } from '@/components/Skeleton';
 import { StatusPill } from '@/components/StatusPill';
@@ -42,7 +43,7 @@ async function runWithToast(action, successMessage) {
 function ReportLine({ sheet }) {
   if (sheet.status !== 'CLOSED' || !sheet.reportNumber) return null;
   return (
-    <p className="text-sm font-semibold text-ink">
+    <p className="text-size-14 font-semibold text-ink">
       Acta {sheet.reportNumber} · versión {sheet.reportVersion}
       {sheet.book ? ` · Libro ${sheet.book}` : ''}
       {sheet.folio ? ` · Folio ${sheet.folio}` : ''}
@@ -113,7 +114,7 @@ export function StaffClosureSheet({ role }) {
         </Button>
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-3">
-            <h1 className="font-heading text-2xl font-bold text-ink">Cierre de comisión</h1>
+            <PageTitle>Cierre de comisión</PageTitle>
             <StatusPill tone={status.tone}>{status.label}</StatusPill>
           </div>
           <ClosureExportMenu
@@ -122,11 +123,11 @@ export function StaffClosureSheet({ role }) {
             onExport={(format) => runWithToast(async () => exportClosure.mutateAsync(format), 'Exportamos el archivo.')}
           />
         </div>
-        <p className="text-sm text-ink-soft">
+        <p className="text-size-14 text-ink-soft">
           {[sheet.subjectName, sheet.sectionName, sheet.programName, sheet.termLabel].filter(Boolean).join(' · ')}
           {sheet.termEndDate ? ` (cierra ${formatearFecha(sheet.termEndDate)})` : ''}
         </p>
-        <p className="text-xs text-ink-faint">{STAFF_STATUS_DESCRIPTION[sheet.status]}</p>
+        <p className="text-size-12 text-ink-faint">{STAFF_STATUS_DESCRIPTION[sheet.status]}</p>
         <ReportLine sheet={sheet} />
       </div>
 
@@ -139,7 +140,7 @@ export function StaffClosureSheet({ role }) {
       {sheet.status !== 'CLOSED' && <ClosureNoAbsenceLimitNotice sheet={sheet} />}
 
       <div className="flex flex-col gap-2">
-        <p className="text-xs text-ink-faint">
+        <p className="text-size-12 text-ink-faint">
           Resumen sobre los {activeStudents(sheet).length} alumnos activos de la comisión ({bajas} {bajas === 1 ? 'baja no cuenta' : 'bajas no cuentan'}). Tocá una tarjeta para filtrar la planilla.
         </p>
         <ClosureSummaryCards summary={sheet.summary} columnFilters={columnFilters} onToggle={(key) => setColumnFilters((current) => toggleResultKpi(current, key))} />
@@ -157,8 +158,8 @@ export function StaffClosureSheet({ role }) {
           detail
           rowActions={rowActions}
         />
-        <p className="text-xs text-ink-faint md:hidden">Deslizá para ver más columnas. El nombre queda fijo. El guion (—) en una nota significa sin publicar o sin recuperatorio.</p>
-        <p className="text-xs text-ink-faint">Vista con detalle: el legajo muestra qué documento falta. Nunca se muestran importes: el detalle de pagos está en Facturación.</p>
+        <p className="text-size-12 text-ink-faint md:hidden">Deslizá para ver más columnas. El nombre queda fijo. El guion (—) en una nota significa sin publicar o sin recuperatorio.</p>
+        <p className="text-size-12 text-ink-faint">Vista con detalle: el legajo muestra qué documento falta. Nunca se muestran importes: el detalle de pagos está en Facturación.</p>
       </GlassCard>
 
       <ClosureActionBar

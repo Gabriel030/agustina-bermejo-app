@@ -1,7 +1,4 @@
 {
-  "dataTableNeedsEmptyState": [
-    "/src/features/academic-structure/pages/DirectorOfertaCicloDetalle.jsx"
-  ],
   "noDataTableScrollOrTableLayout": [
     "/src/features/identity/pages/tabs/AcademicoTab.jsx",
     "/src/features/identity/pages/tabs/EvaluacionTab.jsx"

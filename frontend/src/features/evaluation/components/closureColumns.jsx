@@ -42,7 +42,7 @@ function gradeCell(row, column) {
   if (grade.retakeScore == null) return formatScore(effective);
   return (
     <span aria-label={`${formatScore(grade.retakeScore)}, recuperatorio, reemplaza al ${formatScore(grade.score)}`}>
-      <b>{formatScore(grade.retakeScore)}</b> <s className="text-xs text-ink-faint">{formatScore(grade.score)}</s>
+      <b>{formatScore(grade.retakeScore)}</b> <s className="text-size-12 text-ink-faint">{formatScore(grade.score)}</s>
     </span>
   );
 }
@@ -134,7 +134,7 @@ export function buildClosureColumns(sheet, { onOpenPrerequisites, detail = false
         return (
           <span className="inline-flex items-center gap-1.5">
             <ClosureRequirementMark label="Legajo completo" value={row.original.administrative.documentsComplete} />
-            {missing && <span className="text-xs text-ink-faint">{missing}</span>}
+            {missing && <span className="text-size-12 text-ink-faint">{missing}</span>}
           </span>
         );
       },

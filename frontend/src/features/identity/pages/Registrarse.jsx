@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { postLoginPathFor } from '@/lib/activeRole';
 import { Link, useNavigate } from 'react-router-dom';
+import { CircleAlert } from 'lucide-react';
 import { AuthCardTitle } from '@/components/AuthCardTitle';
 import { GlassCard } from '@/components/GlassCard';
 import { Notice } from '@/components/Notice';
@@ -262,7 +263,12 @@ export function Registrarse() {
               No pudimos preparar el registro. Probá de nuevo más tarde o consultá en Secretaría.
             </Notice>
           )}
-          {error && <Notice tone="danger" role="alert">{error}</Notice>}
+          {error && (
+            <Notice tone="danger" role="alert" className="flex items-start gap-2">
+              <CircleAlert className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+              <span>{error}</span>
+            </Notice>
+          )}
 
           <p id="register-submit-hint" className="text-size-12 text-ink-soft empty:hidden">
             {acceptedInstitutionalNotices ? '' : 'Marcá la casilla de aceptación para crear la cuenta.'}

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import { GlassCard } from '@/components/GlassCard';
 import { toast } from 'sonner';
 import { PageContainer } from '@/components/PageContainer';
@@ -25,7 +25,7 @@ const CONFIG_TRAY = '/director/aprobaciones/configuracion-evaluacion';
 function ValorFecha({ label, valor }) {
   return (
     <div className="flex flex-col gap-1.5">
-      <label className="text-xs font-semibold text-ink-soft">{label}</label>
+      <label className="text-size-12 font-semibold text-ink-soft">{label}</label>
       <Input value={formatearFecha(valor) ?? '—'} readOnly className="cursor-default text-size-13-5" />
     </div>
   );
@@ -103,71 +103,63 @@ export function DirectorRevisarConfiguracion() {
   }
 
   return (
-    <PageContainer>
-      <Link to={CONFIG_TRAY} className="flex w-fit items-center gap-1.5 text-size-13 font-semibold text-ink-soft hover:text-ink">
-        ← Configuración de evaluación
-      </Link>
-      <div>
-        <div className="flex flex-wrap items-center gap-3">
-          <h1 className="font-heading text-2xl font-bold text-ink">
-            {config.subjectName} · {config.sectionName}
-          </h1>
-          <StatusPill tone={pill.tone}>{pill.label}</StatusPill>
+    <PageContainer
+      title={`${config.subjectName} · ${config.sectionName}`}
+      titleHelp={<StatusPill tone={pill.tone}>{pill.label}</StatusPill>}
+    >
+      {config.instructors?.length > 0 && (
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="text-size-12 font-semibold text-ink-faint">Instructores:</span>
+          {config.instructors.map((i) => (
+            <span key={i.name} className="rounded-full bg-accent-soft px-2.5 py-1 text-size-12 font-bold text-primary">
+              {i.name} <span className="font-semibold opacity-75">· {ROL_INSTRUCTOR_LABEL[i.role] ?? i.role}</span>
+            </span>
+          ))}
         </div>
-        {config.instructors?.length > 0 && (
-          <div className="mt-2 flex flex-wrap items-center gap-2">
-            <span className="text-size-11-5 font-semibold text-ink-faint">Instructores:</span>
-            {config.instructors.map((i) => (
-              <span key={i.name} className="rounded-full bg-accent-soft px-2.5 py-1 text-size-11-5 font-bold text-primary">
-                {i.name} <span className="font-semibold opacity-75">· {ROL_INSTRUCTOR_LABEL[i.role] ?? i.role}</span>
-              </span>
-            ))}
-          </div>
-        )}
-      </div>
+      )}
 
       <GlassCard className="flex flex-wrap items-center gap-7 p-4">
         <div>
-          <div className="text-size-11 font-semibold uppercase text-ink-faint">Apertura del cuatrimestre</div>
-          <div className="text-sm font-bold text-ink">{formatearFecha(config.termStartDate) ?? '—'}</div>
+          <div className="text-size-12 font-semibold uppercase text-ink-faint">Apertura del cuatrimestre</div>
+          <div className="text-size-14 font-bold text-ink">{formatearFecha(config.termStartDate) ?? '—'}</div>
         </div>
         <div>
-          <div className="text-size-11 font-semibold uppercase text-ink-faint">Cierre del cuatrimestre</div>
-          <div className="text-sm font-bold text-ink">{formatearFecha(config.termEndDate) ?? '—'}</div>
+          <div className="text-size-12 font-semibold uppercase text-ink-faint">Cierre del cuatrimestre</div>
+          <div className="text-size-14 font-bold text-ink">{formatearFecha(config.termEndDate) ?? '—'}</div>
         </div>
         <div>
-          <div className="text-size-11 font-semibold uppercase text-warning">Apertura de inscripción</div>
-          <div className="text-sm font-bold text-ink">{formatearFecha(config.termEnrollmentStart) ?? '—'}</div>
+          <div className="text-size-12 font-semibold uppercase text-warning">Apertura de inscripción</div>
+          <div className="text-size-14 font-bold text-ink">{formatearFecha(config.termEnrollmentStart) ?? '—'}</div>
         </div>
       </GlassCard>
 
       <GlassCard className="p-5">
         <div className="mb-4 flex items-center gap-2 font-heading text-size-15 font-semibold text-ink">
           Esquema institucional vigente
-          <span className="text-xs font-normal text-ink-faint">· {config.evaluationSchemeName ?? 'Sin asignar'}</span>
+          <span className="text-size-12 font-normal text-ink-faint">· {config.evaluationSchemeName ?? 'Sin asignar'}</span>
         </div>
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
           <div>
-            <div className="text-size-11-5 font-semibold uppercase text-ink-faint">Mínimo para la cursada regular</div>
-            <div className="font-heading text-xl font-bold text-ink">{config.minRegularGrade ?? '—'}</div>
+            <div className="text-size-12 font-semibold uppercase text-ink-faint">Mínimo para la cursada regular</div>
+            <div className="font-heading text-size-20 font-bold text-ink">{config.minRegularGrade ?? '—'}</div>
           </div>
           <div>
-            <div className="text-size-11-5 font-semibold uppercase text-ink-faint">Nota para aprobar el final</div>
-            <div className="font-heading text-xl font-bold text-ink">{config.minApprovalGrade ?? '—'}</div>
+            <div className="text-size-12 font-semibold uppercase text-ink-faint">Nota para aprobar el final</div>
+            <div className="font-heading text-size-20 font-bold text-ink">{config.minApprovalGrade ?? '—'}</div>
           </div>
           <div>
-            <div className="text-size-11-5 font-semibold uppercase text-ink-faint">¿Es promocional?</div>
+            <div className="text-size-12 font-semibold uppercase text-ink-faint">¿Es promocional?</div>
             {config.promotionMinGrade ? (
-              <div className="font-heading text-xl font-bold text-success">
-                Sí <span className="text-sm font-semibold text-ink-faint">· corte {config.promotionMinGrade}</span>
+              <div className="font-heading text-size-20 font-bold text-success">
+                Sí <span className="text-size-14 font-semibold text-ink-faint">· corte {config.promotionMinGrade}</span>
               </div>
             ) : (
-              <div className="font-heading text-xl font-bold text-ink-faint">No</div>
+              <div className="font-heading text-size-20 font-bold text-ink-faint">No</div>
             )}
           </div>
           <div>
-            <div className="text-size-11-5 font-semibold uppercase text-ink-faint">Parciales esperados</div>
-            <div className="font-heading text-xl font-bold text-ink">{cantidadParciales}</div>
+            <div className="text-size-12 font-semibold uppercase text-ink-faint">Parciales esperados</div>
+            <div className="font-heading text-size-20 font-bold text-ink">{cantidadParciales}</div>
           </div>
         </div>
       </GlassCard>
@@ -176,7 +168,7 @@ export function DirectorRevisarConfiguracion() {
         <div className="font-heading text-size-15 font-semibold text-ink">Configuración propuesta por el Docente</div>
 
         <div className="flex flex-col gap-3">
-          <label className="text-xs font-semibold text-ink-soft">Trabajos prácticos ({config.tpCount ?? '—'})</label>
+          <label className="text-size-12 font-semibold text-ink-soft">Trabajos prácticos ({config.tpCount ?? '—'})</label>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
             {[1, 2, 3].slice(0, config.tpCount ?? 0).map((n) => (
               <ValorFecha key={n} label={`Fecha de entrega — TP ${n}`} valor={config[`tp${n}DueDate`]} />
@@ -187,7 +179,7 @@ export function DirectorRevisarConfiguracion() {
         <div className="h-px bg-border" />
 
         <div className="flex flex-col gap-3">
-          <label className="text-xs font-semibold text-ink-soft">Parciales</label>
+          <label className="text-size-12 font-semibold text-ink-soft">Parciales</label>
           <div className={`grid grid-cols-1 gap-4 ${COLUMNAS_PARCIALES[Math.min(cantidadParciales, 4)]}`}>
             {camposParcial.map((n) => (
               <ValorFecha key={n} label={`Fecha ${n}° parcial`} valor={config[`exam${n}Date`]} />
@@ -198,7 +190,7 @@ export function DirectorRevisarConfiguracion() {
         <div className="h-px bg-border" />
 
         <div className="flex flex-col gap-3">
-          <label className="text-xs font-semibold text-ink-soft">Finales</label>
+          <label className="text-size-12 font-semibold text-ink-soft">Finales</label>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <ValorFecha label="1er llamado a final" valor={config.finalCall1Date} />
             <ValorFecha label="2do llamado a final" valor={config.finalCall2Date} />
@@ -208,14 +200,14 @@ export function DirectorRevisarConfiguracion() {
         <div className="h-px bg-border" />
 
         <div>
-          <div className="mb-3 text-xs font-semibold text-ink-soft">Vista de calendario</div>
+          <div className="mb-3 text-size-12 font-semibold text-ink-soft">Vista de calendario</div>
           <CalendarioConfiguracion config={config} form={config} feriados={feriados} />
         </div>
 
         {esDecidible && (
           <>
             <div className="h-px bg-border" />
-            {error && <div role="alert" className="text-sm font-semibold text-danger">{error}</div>}
+            {error && <div role="alert" className="text-size-14 font-semibold text-danger">{error}</div>}
             <div className="flex justify-end gap-3">
               <Button
                 variant="outline"

@@ -1,10 +1,10 @@
 export function TermDiffTable({ rows }) {
   return (
-    <div className="grid grid-cols-[1fr_auto] gap-x-4 gap-y-3 text-sm sm:grid-cols-[1.2fr_1fr_1fr_1fr]">
+    <div className="grid grid-cols-[1fr_auto] gap-x-4 gap-y-3 text-size-14 sm:grid-cols-[1.2fr_1fr_1fr_1fr]">
       <span className="hidden sm:block" aria-hidden="true" />
-      <span className="hidden text-right text-xs font-semibold uppercase tracking-wide text-ink-faint sm:block">Hoy</span>
-      <span className="hidden text-right text-xs font-semibold uppercase tracking-wide text-ink-faint sm:block">Nuevo</span>
-      <span className="hidden text-right text-xs font-semibold uppercase tracking-wide text-ink-faint sm:block">Diferencia</span>
+      <span className="hidden text-right text-size-12 font-semibold uppercase tracking-wide text-ink-faint sm:block">Hoy</span>
+      <span className="hidden text-right text-size-12 font-semibold uppercase tracking-wide text-ink-faint sm:block">Nuevo</span>
+      <span className="hidden text-right text-size-12 font-semibold uppercase tracking-wide text-ink-faint sm:block">Diferencia</span>
       {rows.map((row) => (
         <div
           key={row.key}
@@ -27,7 +27,7 @@ export function TermDiffTable({ rows }) {
 function DiffCell({ label, strong = false, children }) {
   return (
     <span className="col-span-full flex items-baseline justify-between gap-3 sm:col-span-1 sm:justify-end">
-      <span className="text-xs text-ink-faint sm:hidden">{label}</span>
+      <span className="text-size-12 text-ink-faint sm:hidden">{label}</span>
       <span className={strong ? 'font-semibold tabular-nums text-ink' : 'tabular-nums text-ink-soft'}>{children}</span>
     </span>
   );

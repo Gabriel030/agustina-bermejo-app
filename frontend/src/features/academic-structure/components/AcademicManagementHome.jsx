@@ -147,11 +147,11 @@ function UpcomingEventRow({ event }) {
     <li className="border-t border-border first:border-t-0">
       <Link
         to={`${BASE_PATH}/carreras/${event.programId}?tab=cohortes`}
-        className="flex min-h-11 items-start gap-3 rounded-control px-1.5 py-2.5 hover:bg-neutral-bg/60"
+        className="flex min-h-11 items-start gap-3 rounded-control px-1.5 py-2.5 hover:bg-row-hover"
       >
         <span className="flex w-13 shrink-0 flex-col items-center rounded-control border border-border py-1 leading-tight">
           <b className="font-heading text-size-17 font-bold tabular-nums text-ink">{day}</b>
-          <span className="text-size-10-5 font-bold uppercase tracking-widest text-ink-faint">{month}</span>
+          <span className="text-size-12 font-bold uppercase tracking-widest text-ink-faint">{month}</span>
         </span>
         <span className="flex min-w-0 flex-col gap-1">
           <StatusPill tone={presentation.tone} icon={null}>

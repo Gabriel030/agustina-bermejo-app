@@ -66,13 +66,13 @@ export function GradeCorrectionSteps({ student, column, cell, sectionId, kind, o
       </Button>
       <Stepper pasos={STEPS} pasoActual={step} pasosVisitados={step === 'confirm' ? ['data', 'confirm'] : ['data']} />
       <div>
-        <h3 className="font-heading text-lg font-semibold text-ink">{step === 'data' ? 'Corregir nota' : 'Confirmar corrección'}</h3>
+        <h3 className="font-heading text-size-17 font-semibold text-ink">{step === 'data' ? 'Corregir nota' : 'Confirmar corrección'}</h3>
         <p className="text-size-12-5 text-ink-faint">{`${studentName} · ${label}`}</p>
       </div>
       {step === 'data' ? (
         <>
           {staleMessage && (
-            <p role="alert" className="text-xs font-semibold text-danger">
+            <p role="alert" className="text-size-12 font-semibold text-danger">
               {staleMessage}
             </p>
           )}
@@ -95,8 +95,8 @@ export function GradeCorrectionSteps({ student, column, cell, sectionId, kind, o
               />
             </div>
           </div>
-          {form.scoreInvalid && <p className="text-xs text-danger">Ingresá una nota de 1 a 10 con hasta dos decimales.</p>}
-          {form.unchanged && <p className="text-xs text-danger">La nota nueva es igual a la actual.</p>}
+          {form.scoreInvalid && <p className="text-size-12 text-danger">Ingresá una nota de 1 a 10 con hasta dos decimales.</p>}
+          {form.unchanged && <p className="text-size-12 text-danger">La nota nueva es igual a la actual.</p>}
           <div className="flex flex-col gap-1.5">
             <Label htmlFor="correction-reason">Motivo</Label>
             <Textarea
@@ -107,7 +107,7 @@ export function GradeCorrectionSteps({ student, column, cell, sectionId, kind, o
               aria-invalid={counterBad || undefined}
               onChange={(event) => setReasonText(event.target.value)}
             />
-            <span className={`text-right text-xs ${counterBad ? 'text-danger' : 'text-ink-faint'}`}>{`${reasonText.length}/${CORRECTION_REASON_MAX} · mínimo ${CORRECTION_REASON_MIN}`}</span>
+            <span className={`text-right text-size-12 ${counterBad ? 'text-danger' : 'text-ink-faint'}`}>{`${reasonText.length}/${CORRECTION_REASON_MAX} · mínimo ${CORRECTION_REASON_MIN}`}</span>
           </div>
           <div className="flex flex-col gap-1.5 text-size-12-5 text-ink-soft">
             <span className="flex items-center gap-2">
@@ -132,7 +132,7 @@ export function GradeCorrectionSteps({ student, column, cell, sectionId, kind, o
         <>
           <ChangesTable rows={rows} />
           <div className="flex flex-col gap-1">
-            <span className="text-xs font-semibold text-ink-soft">Motivo</span>
+            <span className="text-size-12 font-semibold text-ink-soft">Motivo</span>
             <p className="whitespace-pre-wrap border-l-[3px] border-primary pl-3 text-size-13 text-ink-soft">{form.reason}</p>
           </div>
           <p className="border-l-[3px] border-border pl-3 text-size-12-5 leading-relaxed text-ink-soft">

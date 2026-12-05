@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { postLoginPathFor } from '@/lib/activeRole';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { GoogleLogin } from '@react-oauth/google';
+import { CircleAlert } from 'lucide-react';
 import { AuthCardTitle } from '@/components/AuthCardTitle';
 import { GlassCard } from '@/components/GlassCard';
 import { Notice } from '@/components/Notice';
@@ -145,7 +146,12 @@ export function Login() {
               {SESSION_EXPIRED_MESSAGE}
             </Notice>
           )}
-          {error && <Notice tone="danger" role="alert">{error}</Notice>}
+          {error && (
+            <Notice tone="danger" role="alert" className="flex items-start gap-2">
+              <CircleAlert className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+              <span>{error}</span>
+            </Notice>
+          )}
 
           <Button
             type="submit"

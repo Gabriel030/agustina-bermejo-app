@@ -1,3 +1,4 @@
+import { Notice } from '@/components/Notice';
 import { useId } from 'react';
 import { Info } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -21,7 +22,7 @@ export function AttendanceRegimeField({ value, onChange, lockUnlimited = false }
 
   return (
     <fieldset className="mt-3 flex min-w-0 flex-col gap-3 rounded-2xl border border-surface-border px-4 py-3.5">
-      <legend className="px-2 text-size-11 font-semibold uppercase tracking-wide text-ink-faint">Régimen de asistencia</legend>
+      <legend className="px-2 text-size-12 font-semibold uppercase tracking-wide text-ink-faint">Régimen de asistencia</legend>
       <div className="flex items-center gap-2">
         <b className="text-size-13-5">Máximo de ausentismo</b>
         <Popover>
@@ -86,9 +87,9 @@ export function AttendanceRegimeField({ value, onChange, lockUnlimited = false }
           <p id={`${fieldId}-help`} aria-live="polite" className={`rounded-xl px-3 py-2 text-size-12-5 ${TONE_CLASSES[helper.tone]}`}>
             {helper.text}
           </p>
-          <p className="rounded-xl bg-warning-bg px-3 py-2 text-size-12-5 text-warning">
+          <Notice tone="warning">
             Una vez guardado, el límite se puede cambiar pero no quitar. Para volver a &ldquo;Sin límite&rdquo; hay que crear una comisión nueva.
-          </p>
+          </Notice>
         </div>
       )}
     </fieldset>

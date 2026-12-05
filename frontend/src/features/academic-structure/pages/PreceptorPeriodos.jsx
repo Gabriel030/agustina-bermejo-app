@@ -37,7 +37,7 @@ function buildColumns(onEdit, onAction) {
       cell: ({ row }) => (
         <div className="flex flex-col">
           <span className="font-semibold text-ink">{row.original.description}</span>
-          <span className="text-xs text-ink-faint">{row.original.year}</span>
+          <span className="text-size-12 text-ink-faint">{row.original.year}</span>
         </div>
       ),
     },

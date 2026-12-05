@@ -1,3 +1,4 @@
+import { Notice } from '@/components/Notice';
 import { useMemo, useState } from 'react';
 import { TriangleAlert } from 'lucide-react';
 import { EmptyState } from '@/components/EmptyState';
@@ -73,14 +74,14 @@ export function DirectorGradeGrid({ sectionId, kind }) {
   return (
     <GlassCard className="flex min-w-0 flex-col gap-3 p-3 md:p-4">
       {periodEnded && (
-        <div role="alert" className="flex items-start gap-2.5 rounded-xl bg-danger-bg p-3 text-size-13 text-danger">
+        <Notice tone="danger" role="alert" className="flex items-start gap-2.5 p-3 text-size-13">
           <TriangleAlert aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
           <div>
             <b>{deadline ? `El plazo de corrección terminó el ${formatDeadline(deadline)}.` : 'El plazo de corrección terminó.'}</b>
             <br />
             Las notas publicadas de este cuatrimestre ya no se pueden corregir.
           </div>
-        </div>
+        </Notice>
       )}
       <p className="text-size-12-5 text-ink-faint">Tocá una nota para ver el detalle y corregirla.</p>
       <GradeGridTable

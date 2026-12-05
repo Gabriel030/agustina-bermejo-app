@@ -1,4 +1,5 @@
 import { ChevronUp, ChevronDown, ChevronsUpDown } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 
 // Header de columna clickeable para ordenar — reutilizable en cualquier tabla
 // (Materias/Notas/Asistencia/Plan de estudio y las que sigan). `sortState` es
@@ -11,21 +12,23 @@ import { ChevronUp, ChevronDown, ChevronsUpDown } from 'lucide-react';
 export function SortableColumnHeader({ label, sortId, sortState, onToggle, extra }) {
   return (
     <div className="flex items-center gap-1.5">
-      <button
+      <Button
         type="button"
+        variant="ghost"
+        size="inline"
         onClick={() => onToggle(sortId)}
-        className="flex items-center gap-1 text-size-11 font-bold tracking-wide text-muted-foreground uppercase hover:text-foreground"
+        className="text-size-12 font-bold tracking-wide text-muted-foreground uppercase hover:bg-transparent hover:text-foreground"
       >
         {label}
         {sortState ? (
           <span className="flex items-center gap-0.5 text-primary">
             {sortState.direccion === 'asc' ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
-            {sortState.prioridad > 1 && <span className="text-size-10 font-bold">{sortState.prioridad}</span>}
+            {sortState.prioridad > 1 && <span className="text-size-12 font-bold">{sortState.prioridad}</span>}
           </span>
         ) : (
           <ChevronsUpDown className="h-3.5 w-3.5 opacity-30" />
         )}
-      </button>
+      </Button>
       {extra}
     </div>
   );
