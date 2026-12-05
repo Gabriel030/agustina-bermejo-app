@@ -93,6 +93,7 @@ render_epics() {
   jq -n -r --arg now "$now" --arg marker "$EPIC_MARKER" \
     --slurpfile config "$dir/config.json" --slurpfile merged "$dir/merged.json" '
     def esc: gsub("\\s+"; " ") | gsub("`"; "'"'"'") | gsub("\\|"; "\\|") | "`" + . + "`";
+    def epic_title: .id as $i | if (.name | startswith($i)) then .name else $i + " · " + .name end;
     def cell: tostring | gsub("\\s+"; " ") | gsub("\\|"; "\\|");
     def pct($done; $total):
       if $total == null or $total == 0 or $done == null then "—"
@@ -116,7 +117,7 @@ render_epics() {
       [ $cfg.epics[] | . as $e
         | ([ $prs[] | select(.epics | index($e.id | ascii_upcase)) ]) as $mine
         | (($e.done_at_seed // 0) + ($mine | length)) as $done
-        | [ ($e.id + (if $e.name != $e.id then " " + $e.name else "" end) | cell),
+        | [ ($e | epic_title | cell),
             pct($e.done_at_baseline; $e.total),
             pct($done; $e.total),
             "\($done)/\($e.total // "?")" + (if $e.total_estimated then " (est.)" else "" end),
