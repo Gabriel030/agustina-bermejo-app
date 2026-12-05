@@ -51,6 +51,12 @@ Sembradas el 2-dic-2026 desde los docs del repo, sin inventar. Su vigencia se co
 - Opciones: A) Hacerlos aparte como S6b, tras definir la privacidad (Recomendado) · B) No hacerlos
 - Contexto: Issue de S6b (refs #1570). Pantalla de Reuniones informativas aprobada el 4-dic-2026 (DC-24).
 
+### P-16 · Inicio nuevo para Preceptor
+- Pregunta: ¿se extiende el Inicio nuevo (saludo, resumen, «Empezar por lo más urgente») también al Preceptor?
+- Opciones: A) Sí, en una tanda posterior · B) No, se mantiene el Inicio actual
+- Recomendación: sin recomendación registrada.
+- Contexto: DC-30. Gabriel decidió el 5-dic que el Inicio nuevo llega solo a Administrativo y Subdirector; el Preceptor queda para después.
+
 ## Resueltas
 
 | id | fecha | decisión | quién | fuente |
@@ -84,6 +90,6 @@ Sembradas el 2-dic-2026 desde los docs del repo, sin inventar. Su vigencia se co
 | DC-27 | 4-dic-2026 | Reuniones informativas: el menú del Director y del Preceptor agrupa las entradas en «Inscripciones» (Listas de espera y Reuniones informativas; en Preceptor también Solicitudes de ingreso) en lugar de un link de primer nivel, porque la barra del Director desbordaba (medido 736 px contra 896 px) | Gabriel | Conversación del 4-dic; complementa DC-24 |
 | DC-28 | 5-dic-2026 | Títulos de las pantallas públicas (Login, Registro, Recuperar contraseña, Activar cuenta, etc.) pasan de 18 px a 24 px (28 px en pantalla ancha) con `AuthCardTitle`, igual que el título de página del resto de la app; los avisos pasan a `Notice` (texto `ink`, con ícono de alerta en los errores de Login y Registro) | Gabriel | Conversación del 5-dic; PR #1859 |
 | DC-29 | 5-dic-2026 | `StatusPill` pasa de 11 a 12 px en toda la app, incluida Facturación (unas 19 pantallas, +2 px de alto, sin cambio de lógica), para cumplir el piso de 12 px de DC-21; `StatCard` queda en 11 px según DC-25 | Gabriel | Conversación del 5-dic; PR #1865 |
-| DC-30 | 5-dic-2026 | E36-E: el Inicio nuevo (saludo, resumen, «Empezar por lo más urgente») se extiende a Administrativo, Subdirector y Preceptor; alumno y docente conservan su Inicio actual | Gabriel | Conversación del 5-dic; PR pendiente (E36-E2) |
+| DC-30 | 5-dic-2026 | E36-E: el Inicio nuevo (saludo, resumen, «Empezar por lo más urgente») se extiende solo a Administrativo y Subdirector; el Preceptor queda pendiente (P-16); alumno y docente conservan su Inicio actual | Gabriel | Conversación del 5-dic (corrección del coordinador); PR pendiente (E36-E2) |
 | DC-31 | 4 y 5-dic-2026 | Acordeón de Avisos pasa a `DataTable` con `expandOnRowClick` (tocar la fila despliega; el chevron queda como equivalente de teclado) y `expandLabel` por fila; cambio aditivo de componente compartido | Coordinador (autorizado) | PR #1860 |
 | DC-32 | 4 y 5-dic-2026 | Cambios aditivos en `DataTable` (`meta.cardAction`, `scope="col"`, grupo accesible de tarjetas con caption) y `KpiSegmentedGroup` (último chip a dos columnas con 3 o 5 chips bajo `sm`) | Gabriel | PRs #1863 y #1865 |
