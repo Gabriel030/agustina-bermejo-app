@@ -378,4 +378,11 @@ describe('DataTable', () => {
 
     expect(screen.getByRole('group', { name: 'Personas' })).toBeInTheDocument();
   });
+
+  it('does not expose an anonymous group on mobile cards when there is no caption', () => {
+    vi.spyOn(window, 'matchMedia').mockImplementation(() => ({ matches: true, addEventListener() {}, removeEventListener() {} }));
+    render(<DataTable columns={columns} data={data} getRowId={(row) => String(row.id)} />);
+
+    expect(screen.queryByRole('group')).toBeNull();
+  });
 });

@@ -7,7 +7,7 @@ import { AREA_LABELS, ADMISSION_BADGES } from '@/features/enrollment/lib/catalog
 
 function AdmissionBadge({ item, badge }) {
   if (item.kind === 'course') return <StatusPill tone={ADMISSION_BADGES.unknown.tone}>{ADMISSION_BADGES.unknown.label}</StatusPill>;
-  if (!badge) return <Skeleton className="h-6 w-32 rounded-full" />;
+  if (!badge) return <Skeleton className="h-[26px] w-32 rounded-full" />;
   return <StatusPill tone={badge.tone}>{badge.label}</StatusPill>;
 }
 
