@@ -31,8 +31,8 @@
       "name": "Paneles operativos de staff",
       "total": 7,
       "done_at_baseline": 5,
-      "done_at_seed": 6,
-      "next_step": "Cierra con el renombre de pestañas de Tomar asistencia (E3-R1, #1240). Fases 1 a 6 hechas según la nota del 28-nov; 7 = 6 + R1"
+      "done_at_seed": 7,
+      "next_step": ""
     },
     {
       "id": "E4",
@@ -144,8 +144,8 @@
       "name": "Venta multi-instituto",
       "total": 11,
       "done_at_baseline": 6,
-      "done_at_seed": 9,
-      "next_step": "9 de 11 paquetes hechos según la nota del 28-nov (~65 % por peso). Ahora solo S9 (versión por instituto) y S10 (aprovisionar instituto); el corte E19-10 (S1 a S8) espera instituto y contador"
+      "done_at_seed": 11,
+      "next_step": "S9 y S10 mergeados (#1780); el corte E19-10 (S1 a S8) espera instituto y contador"
     },
     {
       "id": "E20",
@@ -182,7 +182,7 @@
       "done_at_baseline": 5,
       "done_at_seed": 11,
       "total_estimated": true,
-      "next_step": "PDF de R1 y N1 aprobados por Gabriel el 28-nov; #1742 (requests de Bruno, Fixes #1523) ya está en develop: falta cerrar el Issue #1523 a mano porque develop no es la rama por defecto",
+      "next_step": "PDF de R1 y N1 aprobados por Gabriel el 28-nov; #1742 (requests de Bruno, Fixes #1523) ya está en develop",
       "issues": [
         1523
       ]
@@ -211,7 +211,7 @@
       "total": 13,
       "done_at_baseline": 6,
       "done_at_seed": 14,
-      "next_step": "Cerrada (decisión del 28-nov): fases 26.A a 26.E y #1317 mergeados, 13 = paquetes contables de la nota; lo visual continúa en E36. Cerrar #1317 y #1124",
+      "next_step": "Cerrada (decisión del 28-nov): fases 26.A a 26.E y #1317 mergeados, 13 = paquetes contables de la nota; lo visual continúa en E36.",
       "total_estimated": true
     },
     {
@@ -378,9 +378,9 @@
       "name": "E35 Manual de usuario dentro de la app #1721",
       "total": 11,
       "done_at_baseline": null,
-      "done_at_seed": 8,
+      "done_at_seed": 10,
       "total_estimated": true,
-      "next_step": "8 de 11 paquetes. Las capturas (K) esperan a que cierre E36 (baselines pendientes); al terminar E36 se avisa en #1721",
+      "next_step": "Falta solo K (capturas), depende de baselines E36. Al terminar E36 se avisa en #1721",
       "refs": [
         "e35",
         "help-manual",
@@ -397,7 +397,7 @@
       "done_at_baseline": null,
       "done_at_seed": 9,
       "total_estimated": true,
-      "next_step": "Todas las rebanadas de pantallas mergeadas: C3 #1854, D2 #1855, F1 #1857, F2 #1858, F3 #1860, G1 #1856, G2 #1859, H #1853, I1 #1861, I2 #1862, I3 #1863, C4 #1865, E #1832, E2 #1867 y J #1868. Quedan los baselines visuales: el nightly update_baselines corre en la rama chore/update-baselines-e36 desde el 5-dic 11:13 UTC (run 47513322085); después abrir el PR de baselines, verificar el nightly y avisar en #1721. Inicio de Preceptor pendiente (P-16). Issue #1724 abierto; 9 de 10 hasta que entren los baselines de E36-J",
+      "next_step": "baselines visuales (pilots deterministas) y PR de baselines",
       "refs": [
         "e36",
         "restyling"
@@ -412,7 +412,7 @@
       "total": 56,
       "done_at_baseline": null,
       "done_at_seed": 35,
-      "next_step": "Migración completa a la grilla: bloqueantes #1216 #1228 #1246 #1254 en curso; después paridad, ENFORCE por defecto y borrado de legacyRoles (spec P1108 - Cierre, 28-nov)",
+      "next_step": "Bloqueantes #1216, #1228, #1246 y #1254 cerrados desde el 2-dic; paridad por módulo y paso a SHADOW/ENFORCE",
       "refs": [
         "p1108"
       ],
