@@ -199,4 +199,19 @@ export const DIRECTOR_HOME_SOURCES = {
   '/terms': [],
 };
 
+export const ADMINISTRATIVE_HOME_SOURCES = {
+  '/graduation-requests': [{ id: 1, requestedAt: '2026-11-17T10:00:00' }],
+  '/regular-certificate-requests': [
+    { id: 1, requestedAt: '2026-11-22T10:00:00' },
+    { id: 2, requestedAt: '2026-11-23T10:00:00' },
+  ],
+  '/program-enrollment-applications/pending': PENDING_APPLICATIONS,
+  '/attendance/justifications': { items: [{ id: 1, classDate: '2026-11-19' }], page: 0, size: 50, totalElements: 1, totalPages: 1 },
+  '/attendance/change-requests': [{ id: 1, createdAt: '2026-11-24T10:00:00' }],
+  '/commission-closures': DIRECTOR_HOME_SOURCES['/commission-closures'],
+  '/exam-boards': DIRECTOR_HOME_SOURCES['/exam-boards'],
+  '/holidays': [],
+  '/terms': [],
+};
+
 export { ARS };

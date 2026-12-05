@@ -1,6 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { stubContractApi } from './contractStub.js';
 import {
+  ADMINISTRATIVE_HOME_SOURCES,
   APPLICATION_CHECK,
   CLOSURE_LIST,
   CLOSURE_LIST_TERMS,
@@ -122,6 +123,14 @@ const SCREENS = [
     overrides: DIRECTOR_HOME_SOURCES,
     ready: (page) => expect(page.getByRole('heading', { name: 'Hola, Ana' })).toBeVisible(),
     settled: (page) => expect(page.getByText('Cierres sin acta').first()).toBeVisible(),
+  },
+  {
+    name: 'inicio-del-administrativo',
+    roles: ['ADMINISTRATIVO'],
+    path: '/administrativo/inicio',
+    overrides: ADMINISTRATIVE_HOME_SOURCES,
+    ready: (page) => expect(page.getByRole('heading', { name: 'Hola, Ana' })).toBeVisible(),
+    settled: (page) => expect(page.getByText('Cierres a aprobar').first()).toBeVisible(),
   },
   {
     name: 'dialogo-de-confirmacion',
