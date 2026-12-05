@@ -66,7 +66,7 @@ export function DirectorExceptionsCard() {
           {summary.isLoading ? (
             <Skeleton className="h-8 w-10" />
           ) : (
-            <span className="font-heading text-2xl font-bold tabular-nums text-ink" aria-label={`${kpi} pendientes`}>
+            <span className="font-heading text-size-22 font-bold tabular-nums text-ink" aria-label={`${kpi} pendientes`}>
               {kpi}
             </span>
           )}

@@ -129,18 +129,18 @@ export function InvitationWavePreviewPage() {
 
         <div className="grid grid-cols-2 gap-3">
           <StatCard label="Elegibles">
-            <span className="font-heading text-3xl font-bold text-ink" data-testid="eligible-total">{formatDecimal(eligible)}</span>
+            <span className="font-heading text-size-26 font-bold text-ink" data-testid="eligible-total">{formatDecimal(eligible)}</span>
           </StatCard>
           <StatCard label="Excluidos">
-            <span className="font-heading text-3xl font-bold text-ink" data-testid="excluded-total">{formatDecimal(excluded)}</span>
+            <span className="font-heading text-size-26 font-bold text-ink" data-testid="excluded-total">{formatDecimal(excluded)}</span>
           </StatCard>
         </div>
 
         {wave.invitableCount > 0 ? (
-          <p className="rounded-xl bg-neutral-bg px-3 py-2.5 text-size-13 text-ink">
+          <Notice tone="neutral" className="text-size-13 text-ink">
             Estimado: {formatDecimal(estimate.batches)} {estimate.batches === 1 ? 'tanda' : 'tandas'} de hasta {formatDecimal(wave.batchSize)} cada {formatDecimal(wave.intervalMinutes)} minutos, con tope de{' '}
             {formatDecimal(wave.dailyCap)} por día. Termina en {formatDecimal(estimate.days)} {estimate.days === 1 ? 'día' : 'días'}.
-          </p>
+          </Notice>
         ) : (
           <Notice tone="warning">No hay personas para invitar en esta oleada. Podés volver a la lista y armar otra con un lote distinto.</Notice>
         )}

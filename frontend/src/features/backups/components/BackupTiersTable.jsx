@@ -1,4 +1,5 @@
 import { DataTable } from '@/components/table/DataTable';
+import { EmptyState } from '@/components/EmptyState';
 import { GlassCard } from '@/components/GlassCard';
 import { StatusPill } from '@/components/StatusPill';
 import { VERIFICATION_PILLS, formatBackupMoment, formatBytes, pillFor, tierLabel } from '@/features/backups/lib/backupFormat';
@@ -27,7 +28,7 @@ function buildColumns(showFileNames) {
           {formatBackupMoment(row.original.takenAt)}
           {showFileNames &&
             row.original.fileNames?.map((fileName) => (
-              <span key={fileName} className="mt-0.5 block font-mono text-size-11-5 break-all text-ink-soft">
+              <span key={fileName} className="mt-0.5 block font-mono text-size-12 break-all text-ink-soft">
                 {fileName}
               </span>
             ))}
@@ -72,7 +73,13 @@ export function BackupTiersTable({ tiers, isPlatformAdmin }) {
         <h2 id="backup-tiers-heading" className="px-5 pt-4 pb-2 font-heading text-size-16 font-bold text-ink">
           Último backup por nivel
         </h2>
-        <DataTable columns={buildColumns(isPlatformAdmin)} data={tiers} getRowId={(tier) => `${tier.tier}-${tier.takenAt}`} minWidth={720} />
+        <DataTable
+          columns={buildColumns(isPlatformAdmin)}
+          data={tiers}
+          getRowId={(tier) => `${tier.tier}-${tier.takenAt}`}
+          minWidth={720}
+          emptyState={<EmptyState icon="💾" title="Todavía no hay backups" />}
+        />
         {hasUnverified && (
           <p className="px-5 pt-1 pb-3 text-size-12-5 text-ink-soft">
             <b className="text-ink">Sin verificar:</b> la copia existe, pero todavía no se comprobó que esté completa.

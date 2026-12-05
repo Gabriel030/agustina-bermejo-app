@@ -28,7 +28,7 @@ const RECIPIENTS_PAGE_SIZE = 50;
 const MIN_REASON_LENGTH = 10;
 
 const RECIPIENT_COLUMNS = [
-  { accessorKey: 'fullName', header: 'Destinatario', meta: { stickyStart: true } },
+  { accessorKey: 'fullName', header: 'Destinatario', meta: { stickyStart: true, cardTitle: true } },
   { id: 'address', header: 'Dirección', cell: ({ row }) => row.original.addressMasked ?? '—' },
   {
     id: 'status',
