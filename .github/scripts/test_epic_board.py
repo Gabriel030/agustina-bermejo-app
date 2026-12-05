@@ -48,20 +48,26 @@ class EpicBoardTest(unittest.TestCase):
     def test_render_starts_with_hidden_marker(self):
         self.assertTrue(self.render([]).startswith('<!-- epic-board -->'))
 
+    def test_name_already_starting_with_id_is_not_repeated(self):
+        config = json.loads(json.dumps(CONFIG))
+        config['epics'][0]['name'] = 'E23 Billing #12'
+        row = self.row(self.render([], config), '| E23 Billing #12')
+        self.assertNotIn('E23 E23', row)
+
     def test_baseline_only_without_merged_prs(self):
-        row = self.row(self.render([]), '| E23 Billing')
+        row = self.row(self.render([]), '| E23 · Billing')
         self.assertIn('| 40 % | 40 % | 4/10 | — | Cobranzas |', row)
 
     def test_labelled_pr_adds_one_package(self):
-        row = self.row(self.render([pr(7, ['epic:E23'])]), '| E23 Billing')
+        row = self.row(self.render([pr(7, ['epic:E23'])]), '| E23 · Billing')
         self.assertIn('| 40 % | 50 % | 5/10 | [#7](u7) | Cobranzas |', row)
 
     def test_duplicated_pr_number_counts_once(self):
-        row = self.row(self.render([pr(7, ['epic:E23']), pr(7, ['epic:E23'])]), '| E23 Billing')
+        row = self.row(self.render([pr(7, ['epic:E23']), pr(7, ['epic:E23'])]), '| E23 · Billing')
         self.assertIn('| 50 % | 5/10 |', row)
 
     def test_label_match_is_case_insensitive(self):
-        row = self.row(self.render([pr(7, ['epic:e23'])]), '| E23 Billing')
+        row = self.row(self.render([pr(7, ['epic:e23'])]), '| E23 · Billing')
         self.assertIn('5/10', row)
 
     def test_pr_without_epic_label_is_listed_and_not_counted(self):
@@ -70,7 +76,7 @@ class EpicBoardTest(unittest.TestCase):
         self.assertIn('| [#9](u9) | `a\\|b` | — | 2026-11-20T10:00:00Z |', section)
         self.assertIn('PRs sin épica (fuera del mapa)', out)
         self.assertIn('1 PR(s) mergeado(s) no suman a ninguna épica', section)
-        self.assertIn('| 40 % | 4/10 |', self.row(out, '| E23 Billing'))
+        self.assertIn('| 40 % | 4/10 |', self.row(out, '| E23 · Billing'))
 
     def test_without_epic_section_links_referenced_issues(self):
         merged = [dict(pr(9, []), issues=[1782, 1745])]
@@ -86,12 +92,12 @@ class EpicBoardTest(unittest.TestCase):
         out = self.render([pr(11, ['epic:E99'])])
         section = out.split('### 3.')[1]
         self.assertIn('| [#11](u11) | `epic:E99` | `feat` |', section)
-        self.assertIn('| 40 % | 4/10 |', self.row(out, '| E23 Billing'))
+        self.assertIn('| 40 % | 4/10 |', self.row(out, '| E23 · Billing'))
         self.assertIn('_Todos los PRs mergeados tienen épica._', out.split('### 2.')[1].split('### 3.')[0])
 
     def test_pr_with_two_epics_counts_in_both(self):
         out = self.render([pr(7, ['epic:E23', 'epic:E24'])])
-        self.assertIn('5/10', self.row(out, '| E23 Billing'))
+        self.assertIn('5/10', self.row(out, '| E23 · Billing'))
         self.assertIn('1/8 (est.)', self.row(out, '| E24'))
 
     def test_epic_without_total_shows_dash_and_question_mark(self):
@@ -114,13 +120,13 @@ class EpicBoardTest(unittest.TestCase):
     def test_seed_progress_is_the_starting_point_for_today(self):
         config = json.loads(json.dumps(CONFIG))
         config['epics'][0]['done_at_seed'] = 6
-        row = self.row(self.render([pr(7, ['epic:E23'])], config), '| E23 Billing')
+        row = self.row(self.render([pr(7, ['epic:E23'])], config), '| E23 · Billing')
         self.assertIn('| 40 % | 70 % | 7/10 |', row)
 
     def test_unknown_baseline_with_known_total_shows_dash(self):
         config = json.loads(json.dumps(CONFIG))
         config['epics'][0]['done_at_baseline'] = None
-        row = self.row(self.render([], config), '| E23 Billing')
+        row = self.row(self.render([], config), '| E23 · Billing')
         self.assertIn('| — | 40 % | 4/10 |', row)
 
     def test_unknown_epic_label_with_backticks_and_mentions_is_neutralised(self):
