@@ -4,19 +4,9 @@ const WINDOW_DAYS = 30;
 const MAX_EVENTS = 5;
 
 const DESTINATIONS_BY_ROLE = {
-  director: {
-    exam: '/director/mesas-de-examen',
-    enrollment: '/director/mesas-de-examen',
-    close: '/director/cierres-de-comision',
-    start: '/director/periodos',
-  },
-  administrativo: {
-    exam: '/administrativo/mesas-de-examen',
-    holiday: '/administrativo/feriados',
-    enrollment: '/administrativo/mesas-de-examen',
-    close: '/administrativo/cierres-de-comision',
-    start: '/administrativo/periodos',
-  },
+  director: { exam: 'mesas-de-examen', enrollment: 'mesas-de-examen', close: 'cierres-de-comision', start: 'periodos' },
+  administrativo: { exam: 'mesas-de-examen', holiday: 'feriados', enrollment: 'mesas-de-examen', close: 'cierres-de-comision', start: 'periodos' },
+  subdirector: { exam: 'mesas-de-examen', holiday: 'feriados', enrollment: 'mesas-de-examen', close: 'cierres-de-comision', start: 'periodos' },
 };
 
 function dayKey(date) {
@@ -30,7 +20,8 @@ function dateOnly(value) {
 }
 
 function destinationOf(role, type) {
-  return DESTINATIONS_BY_ROLE[role]?.[type] ?? null;
+  const slug = DESTINATIONS_BY_ROLE[role]?.[type];
+  return slug ? `/${role}/${slug}` : null;
 }
 
 function examEvents(boards) {
