@@ -25,8 +25,7 @@
   "noHandWrittenPageHeading": [
     "/src/features/announcements/pages/StaffAnnouncementReaders.jsx",
     "/src/features/announcements/pages/StaffSectionAnnouncements.jsx",
-    "/src/features/graduation/certificates/components/CertificateVerdict.jsx",
-    "/src/features/graduation/certificates/pages/MyCertificates.jsx"
+    "/src/features/graduation/certificates/components/CertificateVerdict.jsx"
   ],
   "noSubFloorTextSize": [
     "/src/features/announcements/components/EnvioYCaducidad.jsx",
@@ -51,7 +50,6 @@
     "/src/features/data-import/components/ImportProgressPanel.jsx",
     "/src/features/graduation/certificate-exceptions/components/DirectorExceptionsCard.jsx",
     "/src/features/graduation/certificates/components/RegularCertificateCard.jsx",
-    "/src/features/graduation/certificates/pages/MyCertificates.jsx",
     "/src/features/graduation/components/GraduationTab.jsx",
     "/src/features/graduation/procedures/components/ApprovedProceduresList.jsx",
     "/src/features/graduation/procedures/components/ExamPicker.jsx",

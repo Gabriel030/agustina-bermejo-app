@@ -1,10 +1,11 @@
 import { useState } from 'react';
 import { AlertTriangle, CheckCircle2, ChevronDown } from 'lucide-react';
+import { EmptyState } from '@/components/EmptyState';
 import { GlassCard } from '@/components/GlassCard';
 import { StatusPill } from '@/components/StatusPill';
 import { Button } from '@/components/ui/button';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { DataTable } from '@/components/table/DataTable';
 import {
   classifyAttendanceRisk,
   describeAttendanceStatus,
@@ -62,44 +63,75 @@ function AttendanceRisk({ risk }) {
 function Stat({ label, value }) {
   return (
     <div className="flex flex-col gap-0.5 bg-surface px-3.5 py-2.5">
-      <span className="text-size-11 font-semibold uppercase tracking-wide text-ink-faint">{label}</span>
-      <span className="font-heading text-xl font-bold text-ink">{value}</span>
+      <span className="text-size-12 font-semibold uppercase tracking-wide text-ink-faint">{label}</span>
+      <span className="font-heading text-size-20 font-bold text-ink">{value}</span>
     </div>
   );
 }
+
+const ATTENDANCE_COLUMNS = [
+  {
+    id: 'date',
+    header: 'Fecha',
+    accessorFn: (record) => record.classDate,
+    cell: ({ row }) => formatIsoDate(row.original.classDate),
+    meta: { cardTitle: true },
+    enableSorting: false,
+  },
+  {
+    id: 'status',
+    header: 'Estado',
+    accessorFn: (record) => record.status,
+    cell: ({ row }) => {
+      const { label, tone } = describeAttendanceStatus(row.original.status);
+      return <StatusPill tone={tone}>{label}</StatusPill>;
+    },
+    enableSorting: false,
+  },
+];
+
+const GRADE_COLUMNS = [
+  {
+    id: 'evaluation',
+    header: 'Evaluación',
+    accessorFn: (grade) => describeGradeType(grade.type, grade.sequenceNumber),
+    cell: ({ row }) => describeGradeType(row.original.type, row.original.sequenceNumber),
+    meta: { cardTitle: true },
+    enableSorting: false,
+  },
+  {
+    id: 'date',
+    header: 'Fecha',
+    accessorFn: (grade) => grade.date,
+    cell: ({ row }) => formatIsoDate(row.original.date),
+    enableSorting: false,
+  },
+  {
+    id: 'score',
+    header: 'Nota',
+    accessorFn: (grade) => grade.score,
+    cell: ({ row }) => <span className="font-bold text-ink">{Number(row.original.score).toLocaleString('es-AR')}</span>,
+    meta: { align: 'right' },
+    enableSorting: false,
+  },
+];
 
 function AttendanceTable({ attendance, subjectName }) {
   const [showAll, setShowAll] = useState(false);
   const sorted = sortByClassDateDescending(attendance);
   const visible = showAll ? sorted : sorted.slice(0, RECENT_ATTENDANCE_LIMIT);
-  if (sorted.length === 0) return <p className="text-sm text-ink-faint">Todavía no hay clases registradas.</p>;
   return (
     <div className="flex flex-col gap-2">
-      <div tabIndex={0} role="region" aria-label={`Asistencia de ${subjectName}`} className="overflow-x-auto rounded-lg border border-border">
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>Fecha</TableHead>
-              <TableHead>Estado</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {visible.map((record) => {
-              const { label, tone } = describeAttendanceStatus(record.status);
-              return (
-                <TableRow key={record.id}>
-                  <TableCell>{formatIsoDate(record.classDate)}</TableCell>
-                  <TableCell>
-                    <StatusPill tone={tone}>{label}</StatusPill>
-                  </TableCell>
-                </TableRow>
-              );
-            })}
-          </TableBody>
-        </Table>
-      </div>
+      <DataTable
+        columns={ATTENDANCE_COLUMNS}
+        data={visible}
+        getRowId={(record) => record.id}
+        caption={`Asistencia de ${subjectName}`}
+        minWidth={0}
+        emptyState={<EmptyState title="Todavía no hay clases registradas." className="py-3" />}
+      />
       {sorted.length > RECENT_ATTENDANCE_LIMIT && (
-        <Button variant="text" size="inline" type="button" className="self-start text-sm font-semibold" onClick={() => setShowAll((value) => !value)}>
+        <Button variant="text" size="inline" type="button" className="self-start text-size-14 font-semibold" onClick={() => setShowAll((value) => !value)}>
           {showAll ? 'Ver menos' : `Ver todas (${sorted.length})`}
         </Button>
       )}
@@ -108,35 +140,22 @@ function AttendanceTable({ attendance, subjectName }) {
 }
 
 function GradesTable({ gradeItems, subjectName }) {
-  if (gradeItems.length === 0) return <p className="text-sm text-ink-faint">Todavía no hay notas cargadas.</p>;
   return (
-    <div tabIndex={0} role="region" aria-label={`Notas de ${subjectName}`} className="overflow-x-auto rounded-lg border border-border">
-      <Table>
-        <TableHeader>
-          <TableRow>
-            <TableHead>Evaluación</TableHead>
-            <TableHead>Fecha</TableHead>
-            <TableHead className="text-right">Nota</TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {gradeItems.map((grade) => (
-            <TableRow key={grade.id}>
-              <TableCell>{describeGradeType(grade.type, grade.sequenceNumber)}</TableCell>
-              <TableCell>{formatIsoDate(grade.date)}</TableCell>
-              <TableCell className="text-right font-bold text-ink">{Number(grade.score).toLocaleString('es-AR')}</TableCell>
-            </TableRow>
-          ))}
-        </TableBody>
-      </Table>
-    </div>
+    <DataTable
+      columns={GRADE_COLUMNS}
+      data={gradeItems}
+      getRowId={(grade) => grade.id}
+      caption={`Notas de ${subjectName}`}
+      minWidth={0}
+      emptyState={<EmptyState title="Todavía no hay notas cargadas." className="py-3" />}
+    />
   );
 }
 
 function Detail({ label, value }) {
   return (
     <div>
-      <dt className="text-xs font-semibold uppercase tracking-wide text-ink-faint">{label}</dt>
+      <dt className="text-size-12 font-semibold uppercase tracking-wide text-ink-faint">{label}</dt>
       <dd className="mt-0.5 text-size-13-5 font-semibold text-ink">{value}</dd>
     </div>
   );
@@ -190,7 +209,7 @@ export function CourseSubjectPanel({ subject, open, onOpenChange }) {
               <Detail label="Horario" value={sectionEnrollment.schedule ?? 'A confirmar'} />
             </dl>
             <section className="flex flex-col gap-2.5">
-              <h3 className="font-heading text-sm font-semibold text-ink">Asistencia</h3>
+              <h3 className="font-heading text-size-14 font-semibold text-ink">Asistencia</h3>
               <div className="grid grid-cols-3 gap-px overflow-hidden rounded-lg border border-border bg-border">
                 <Stat label="Clases" value={summary.classes} />
                 <Stat label="Ausentes" value={summary.absent} />
@@ -200,7 +219,7 @@ export function CourseSubjectPanel({ subject, open, onOpenChange }) {
               <AttendanceTable attendance={attendance} subjectName={subjectName} />
             </section>
             <section className="flex flex-col gap-2.5">
-              <h3 className="font-heading text-sm font-semibold text-ink">Notas</h3>
+              <h3 className="font-heading text-size-14 font-semibold text-ink">Notas</h3>
               <GradesTable gradeItems={gradeItems ?? []} subjectName={subjectName} />
             </section>
           </div>

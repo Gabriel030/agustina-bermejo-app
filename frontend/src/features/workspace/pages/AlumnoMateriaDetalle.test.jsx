@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
@@ -53,6 +53,19 @@ function renderDetail(status) {
 }
 
 describe('AlumnoMateriaDetalle', () => {
+  it('showsTheSubjectNameAsThePageHeadingNextToItsStatus', async () => {
+    renderDetail('IN_PROGRESS');
+    expect(await screen.findByRole('heading', { level: 1, name: 'Didáctica General' })).toBeInTheDocument();
+    expect(screen.getByText('En curso')).toBeInTheDocument();
+  });
+
+  it('showsTheGradesAsACardInsteadOfATableOnNarrowScreens', async () => {
+    vi.spyOn(window, 'matchMedia').mockImplementation(() => ({ matches: true, addEventListener() {}, removeEventListener() {} }));
+    renderDetail('IN_PROGRESS');
+    expect(await screen.findByText(/Parcial 5: 8/)).toBeInTheDocument();
+    expect(screen.queryByRole('table')).not.toBeInTheDocument();
+  });
+
   it('does not show invented syllabus or schedule content', async () => {
     renderDetail('IN_PROGRESS');
     expect(await screen.findByText('Didáctica General')).toBeInTheDocument();

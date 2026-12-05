@@ -6,7 +6,7 @@ export function ElectiveGroupsSummary({ groups }) {
   if (groups.length === 0) return null;
   return (
     <GlassCard className="flex flex-col gap-3 p-4">
-      <h2 className="font-heading text-base font-bold text-ink">Electivas</h2>
+      <h2 className="font-heading text-size-16 font-bold text-ink">Electivas</h2>
       <ul className="flex flex-wrap gap-2">
         {groups.map((group) => (
           <li key={group.electiveGroupId}>

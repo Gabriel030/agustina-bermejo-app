@@ -62,7 +62,7 @@ export function OfferingResults({ status, items, badges, filtered, onRetry, erro
     <div className="flex flex-col gap-6">
       {groupOfferingByArea(items).map((group) => (
         <section key={group.key} aria-labelledby={`offering-area-${group.key}`} className="flex flex-col gap-3">
-          <h2 id={`offering-area-${group.key}`} className="font-heading text-base font-semibold text-ink">
+          <h2 id={`offering-area-${group.key}`} className="font-heading text-size-16 font-semibold text-ink">
             {group.label}
           </h2>
           <OfferingGrid items={group.items} badges={badges} />

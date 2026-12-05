@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
@@ -72,5 +72,18 @@ describe('TabMisSolicitudes', () => {
     await user.click(screen.getByRole('button', { name: 'Reintentar' }));
 
     expect(await screen.findByText('Todavía no tenés solicitudes')).toBeInTheDocument();
+  });
+
+  it('showsEachApplicationAsACardOnNarrowScreens', async () => {
+    vi.spyOn(window, 'matchMedia').mockImplementation(() => ({ matches: true, addEventListener() {}, removeEventListener() {} }));
+    mockSolicitudes(
+      [{ id: 1, programName: 'Diseño Gráfico', status: 'PENDING', requestedAt: '2026-03-02T10:00:00' }],
+      [{ id: 2, courseName: 'Primeros Auxilios', paymentStatus: 'PENDING_REVIEW' }],
+    );
+    renderWithProviders(<TabMisSolicitudes />);
+
+    expect(await screen.findByRole('link', { name: 'Diseño Gráfico' })).toHaveAttribute('href', '/mis-solicitudes/1');
+    expect(screen.queryByRole('table')).not.toBeInTheDocument();
+    expect(screen.getByText('Primeros Auxilios')).toBeInTheDocument();
   });
 });

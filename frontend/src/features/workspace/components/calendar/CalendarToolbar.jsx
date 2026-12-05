@@ -22,7 +22,7 @@ export function CalendarToolbar({ view, title, onChangeView, onToday, onShift })
         <Button variant="outline" size="icon" className="max-md:size-11" aria-label={`${unitLabel} siguiente`} onClick={() => onShift(1)}>
           <ChevronRight aria-hidden="true" />
         </Button>
-        <h2 aria-live="polite" className="font-heading text-lg font-bold text-ink first-letter:uppercase">
+        <h2 aria-live="polite" className="font-heading text-size-17 font-bold text-ink first-letter:uppercase">
           {title}
         </h2>
       </div>
