@@ -4,7 +4,7 @@ section: institution
 roles: [director]
 status: borrador
 screens: ["whatsapp"]
-last_review: 2026-12-04
+last_review: 2026-12-05
 ---
 
 ## Para qué sirve
@@ -26,9 +26,10 @@ Solo el Director. Se entra desde el menú Institución, en «WhatsApp».
 
 ## Reglas
 
-- El interruptor está bloqueado mientras falte el proveedor de WhatsApp, el número verificado con Meta o las plantillas aprobadas. La pantalla lista lo que falta.
+- El interruptor está bloqueado mientras falte algún requisito para enviar. La pantalla lista lo que falta.
 - Los mensajes salen solo a quienes aceptaron recibir WhatsApp y con una plantilla aprobada. El correo no cambia.
 - Cada mensaje enviado tiene costo con el proveedor. El tope diario limita cuántos salen por día.
+- Todavía no hay estimación de costo: la app no muestra cuánto va a costar un envío ni cuánto llevan gastados los mensajes. Solo avisa que cada mensaje tiene costo.
 - Si encendés sin ninguna plantilla aprobada, la app te avisa que cuesta y no sale ningún mensaje, y te pide el motivo igual.
 - Las plantillas se ven en solo lectura: las vincula soporte.
 
@@ -41,4 +42,6 @@ Solo el Director. Se entra desde el menú Institución, en «WhatsApp».
 
 - «Ya estaba en ese estado»: otra persona lo cambió antes. Tocá «Recargar y reintentar»; el motivo se conserva.
 - «El proveedor de WhatsApp todavía no está configurado»: hay que configurarlo en el servidor antes de encenderlo.
-- «No tenés permiso»: pedile acceso al director.
+- «No tenés permiso para cambiar esta configuración. Consultá con Administración.»: el cambio es solo del Director.
+
+Pendiente de verificar (DC-25): no hay estimación de costo por envío. Cuando haya precio por mensaje, este texto y el aviso de encendido se actualizan.

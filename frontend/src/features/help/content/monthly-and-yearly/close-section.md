@@ -4,7 +4,7 @@ section: monthly-and-yearly
 roles: [docente, preceptor, administrativo, subdirector, director]
 status: publicado
 screens: ["mis-comisiones/:sectionId/cierre", "cierre-de-comision/:sectionId", "cierres-de-comision"]
-last_review: 2026-12-02
+last_review: 2026-12-05
 ---
 
 ## Para qué sirve
@@ -30,9 +30,9 @@ Docente:
 
 Administrativo o Subdirector:
 
-1. Entrá a **Cierres de comisión**. Las comisiones confirmadas por el docente están en el filtro «Para aprobar».
-2. Si hace falta, buscá por materia o comisión, o filtrá por término.
-3. Abrí la comisión y revisá la planilla. **Exportar** baja la planilla en .xlsx; el PDF del acta se habilita al cerrar.
+1. Entrá a **Cierres de comisión**. Las comisiones confirmadas por el docente están en «Para aprobar», arriba de la lista. Las otras opciones son «Todas», «Pendientes», «Cerradas» y «Reabiertas».
+2. Si hace falta, buscá por materia o comisión, o elegí un término.
+3. Tocá la fila de la comisión (en el celular, su tarjeta) y revisá la planilla. **Exportar** baja la planilla en .xlsx; el PDF del acta se habilita al cerrar.
 4. Tocá **Aprobar y cerrar**.
 5. Paso 1 de 2: cargá el **Libro** y el **Folio** donde se asienta el acta y tocá **Continuar**.
 6. Paso 2 de 2: revisá los totales y tocá **Aprobar y cerrar**.
