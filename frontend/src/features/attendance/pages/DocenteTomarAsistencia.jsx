@@ -413,7 +413,7 @@ export function TabHistorial({ type, sectionId, returnRequest }) {
       <GlassCard className="flex flex-col gap-3 p-4">
         <div className="font-heading text-size-14 font-semibold text-ink">Historial de asistencia</div>
         <div className="overflow-x-auto">
-      <table ref={tableRef} className="border-separate border-spacing-0 text-size-11-5" onMouseOver={handleTableMouseOver} onMouseLeave={() => highlightDate(null)}>
+      <table ref={tableRef} className="border-separate border-spacing-0 text-size-12" onMouseOver={handleTableMouseOver} onMouseLeave={() => highlightDate(null)}>
         <thead>
           <tr>
             <th rowSpan={3} className={`${celdaSticky} bg-surface whitespace-nowrap border-b border-border px-3 py-1 text-left align-bottom font-semibold text-ink-faint`}>
@@ -546,8 +546,8 @@ function GraficoDeTorta({ segmentos, total, centroValor, centroLabel }) {
     <div className="flex flex-wrap items-center gap-6">
       <div className="relative h-36 w-36 shrink-0 rounded-full" style={{ background: `conic-gradient(${stops})` }}>
         <div className="absolute inset-[16px] flex flex-col items-center justify-center rounded-full bg-surface">
-          <div className="font-heading text-xl font-bold text-ink">{centroValor}</div>
-          <div className="text-size-10 text-ink-faint">{centroLabel}</div>
+          <div className="font-heading text-size-20 font-bold text-ink">{centroValor}</div>
+          <div className="text-size-12 text-ink-faint">{centroLabel}</div>
         </div>
       </div>
       <div className="flex flex-col gap-1.5 text-size-12-5 text-ink-soft">
@@ -660,7 +660,7 @@ function BarraAsistenciaPorAlumno({ entrada, totalClases }) {
         onMouseLeave={() => setHover(false)}
       >
         {tooltip && hover && (
-          <div className="absolute -top-8 left-1/2 z-10 -translate-x-1/2 whitespace-nowrap rounded-md bg-ink px-2 py-1 text-size-11 font-semibold text-on-accent shadow-popover">
+          <div className="absolute -top-8 left-1/2 z-10 -translate-x-1/2 whitespace-nowrap rounded-md bg-ink px-2 py-1 text-size-12 font-semibold text-on-accent shadow-popover">
             {tooltip}
             <div className="absolute top-full left-1/2 -translate-x-1/2 border-4 border-transparent border-t-ink" />
           </div>
@@ -703,7 +703,7 @@ function TabReporteDeAsistencia({ type, sectionId }) {
       {(reporte ?? []).length > 0 && (
         <GlassCard className="flex flex-col gap-1 p-3">
           <div className="px-2 pb-1 font-heading text-size-14 font-semibold text-ink">% de asistencia por alumno</div>
-          <div className="px-2 pb-1 text-size-11 text-ink-faint"><span className="hidden [@media(hover:hover)]:inline">Pasá el mouse por la barra para ver presencias e inasistencias</span><span className="[@media(hover:hover)]:hidden">Tocá la barra para ver presencias e inasistencias</span></div>
+          <div className="px-2 pb-1 text-size-12 text-ink-faint"><span className="hidden [@media(hover:hover)]:inline">Pasá el mouse por la barra para ver presencias e inasistencias</span><span className="[@media(hover:hover)]:hidden">Tocá la barra para ver presencias e inasistencias</span></div>
           {[...reporte].sort((a, b) => (attendancePercentToPoints(b.attendancePercent) ?? 0) - (attendancePercentToPoints(a.attendancePercent) ?? 0)).map((entrada) => (
             <BarraAsistenciaPorAlumno key={entrada.enrollmentId} entrada={entrada} totalClases={totalClasesPorAlumno.get(entrada.studentId)} />
           ))}
@@ -767,7 +767,7 @@ function AttendanceHeaderActions({ ordersOpen, ordersLink, pendingCount, activeS
           {scopes.map((scope) => (
             <DropdownMenuItem key={scope} onSelect={() => onExport(scope)}>
               <span className="flex-1">{EXPORT_SCOPES[scope].menuLabel}</span>
-              {scope === activeScope && <span className="text-size-11 font-bold text-brand">Esta vista</span>}
+              {scope === activeScope && <span className="text-size-12 font-bold text-brand">Esta vista</span>}
             </DropdownMenuItem>
           ))}
         </DropdownMenuContent>
@@ -780,7 +780,7 @@ function OrdersSubview({ backLink, expandedRequestId, headingRef }) {
   return (
     <section aria-labelledby="my-orders-heading" className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 id="my-orders-heading" ref={headingRef} tabIndex={-1} className="font-heading text-xl font-bold text-ink outline-none">Mis pedidos</h2>
+        <h2 id="my-orders-heading" ref={headingRef} tabIndex={-1} className="font-heading text-size-20 font-bold text-ink outline-none">Mis pedidos</h2>
         <Button asChild variant="outline" className="min-h-11">
           <Link to={backLink}>
             <ChevronLeft aria-hidden="true" />
@@ -853,8 +853,7 @@ export function DocenteTomarAsistencia() {
 
   if (isError && comisiones === undefined) {
     return (
-      <PageContainer>
-        <h1 className="font-heading text-2xl font-bold text-ink">Tomar asistencia</h1>
+      <PageContainer title="Tomar asistencia">
         <GlassCard className="p-4">
           <LoadErrorState bare error={error} resource="tus comisiones" onRetry={refetch} />
         </GlassCard>
@@ -870,9 +869,9 @@ export function DocenteTomarAsistencia() {
   });
 
   return (
-    <PageContainer>
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="font-heading text-2xl font-bold text-ink">Tomar asistencia</h1>
+    <PageContainer
+      title="Tomar asistencia"
+      action={
         <AttendanceHeaderActions
           ordersOpen={ordersOpen}
           ordersLink={ordersHref(seccionId)}
@@ -883,7 +882,8 @@ export function DocenteTomarAsistencia() {
           ordersRef={ordersRef}
           exportRef={exportRef}
         />
-      </div>
+      }
+    >
       {disabledReason && (
         <p id="export-disabled-reason" className="-mt-2 text-size-12-5 text-ink-faint">{disabledReason}</p>
       )}

@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
@@ -7,6 +7,7 @@ import { server } from '@/test/mocks/server';
 import { renderWithProviders } from '@/test/renderWithProviders';
 import { TabAlumnos } from './TabAlumnos';
 import { rosterEntryFixture } from '@/test/fixtures/rosterEntries';
+import { restoreViewport, useCompactViewport } from '@/test/compactViewport';
 
 const API = 'http://localhost:8080';
 
@@ -28,7 +29,19 @@ function rowOf(name) {
   return screen.getByText(name).closest('tr');
 }
 
+afterEach(restoreViewport);
+
 describe('TabAlumnos', () => {
+  it('shows the student name as the card title on a compact viewport without repeating its column label', async () => {
+    mockRoster();
+    useCompactViewport();
+    renderWithProviders(<TabAlumnos type="PROGRAM" sectionId={5} />);
+
+    expect(await screen.findByText('Acosta, Joaquín')).toBeInTheDocument();
+    expect(screen.queryByText('Alumno')).not.toBeInTheDocument();
+    expect(screen.getAllByText('DNI').length).toBeGreaterThan(0);
+  });
+
   it('shows the three stat cards and the graded risk per student', async () => {
     mockRoster();
     renderWithProviders(<TabAlumnos type="PROGRAM" sectionId={5} />);

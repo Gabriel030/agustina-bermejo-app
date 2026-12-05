@@ -4,7 +4,6 @@
     "/src/features/identity/pages/tabs/EvaluacionTab.jsx"
   ],
   "noDirectUiTableImport": [
-    "/src/features/attendance/components/FaltasDeMateria.jsx",
     "/src/features/help/components/HelpMarkdown.jsx",
     "/src/features/identity/components/NotificationMatrix.jsx",
     "/src/features/identity/legal/legalContent.jsx",
@@ -18,8 +17,6 @@
     "/src/features/academic-structure/pages/CarreraDetalle.jsx",
     "/src/features/academic-structure/pages/CursoDetalle.jsx",
     "/src/features/academic-structure/pages/DirectorOfertaCicloDetalle.jsx",
-    "/src/features/attendance/components/AttendanceSummaryCard.jsx",
-    "/src/features/attendance/components/MisPedidosDeAsistencia.jsx",
     "/src/features/attendance/components/SeccionAsistencia.jsx",
     "/src/features/enrollment/components/InformativeSessionCard.jsx",
     "/src/features/enrollment/pages/SolicitudDeIngresoDetalle.jsx",
@@ -36,19 +33,12 @@
     "/src/features/identity/pages/LegajoPersonal.jsx",
     "/src/features/identity/steps/GuardianStep.jsx",
     "/src/features/workspace/components/EquivalenceFormField.jsx",
-    "/src/features/workspace/components/EquivalencesSection.jsx",
-    "/src/features/workspace/pages/DocenteMisComisiones.jsx"
+    "/src/features/workspace/components/EquivalencesSection.jsx"
   ],
   "noHandWrittenPageHeading": [
     "/src/features/academic-structure/pages/CarreraDetalle.jsx",
     "/src/features/academic-structure/pages/CursoDetalle.jsx",
     "/src/features/academic-structure/pages/DirectorOfertaCicloDetalle.jsx",
-    "/src/features/academic-structure/pages/PreceptorCalendario.jsx",
-    "/src/features/academic-structure/pages/PreceptorDetalleCarrera.jsx",
-    "/src/features/academic-structure/pages/PreceptorDetalleCurso.jsx",
-    "/src/features/announcements/pages/DocenteComisionDetalle.jsx",
-    "/src/features/attendance/pages/DocenteTomarAsistencia.jsx",
-    "/src/features/attendance/pages/SolicitudesAsistencia.jsx",
     "/src/features/enrollment/pages/DirectorExcepcionDetalle.jsx",
     "/src/features/enrollment/pages/SolicitudDeIngresoDetalle.jsx",
     "/src/features/graduation/certificate-exceptions/pages/CertificateExceptionDetail.jsx",
@@ -59,18 +49,12 @@
     "/src/features/identity/legal/LegalDocumentPage.jsx",
     "/src/features/identity/pages/LegajoAlumno.jsx",
     "/src/features/identity/pages/LegajoPersonal.jsx",
-    "/src/features/workspace/pages/DocenteMisComisiones.jsx",
     "/src/pages/RolePicker.jsx"
   ],
   "noSubFloorTextSize": [
     "/src/features/academic-structure/components/plan-versions/PlanVersionsTab.jsx",
     "/src/features/academic-structure/pages/CarreraDetalle.jsx",
     "/src/features/academic-structure/pages/CursoDetalle.jsx",
-    "/src/features/academic-structure/pages/PreceptorDetalleCarrera.jsx",
-    "/src/features/academic-structure/pages/PreceptorDetalleCurso.jsx",
-    "/src/features/announcements/pages/DocenteComisionDetalle.jsx",
-    "/src/features/attendance/components/MisPedidosDeAsistencia.jsx",
-    "/src/features/attendance/pages/DocenteTomarAsistencia.jsx",
     "/src/features/enrollment/components/InformativeSessionCard.jsx",
     "/src/features/enrollment/components/TopNavCatalogPanel.jsx",
     "/src/features/help/components/HelpToc.jsx",
@@ -79,24 +63,13 @@
     "/src/features/identity/components/EnrollmentPicker.jsx",
     "/src/features/identity/legal/LegalAcceptancesTab.jsx",
     "/src/features/identity/pages/LegajoPersonal.jsx",
-    "/src/features/workspace/components/EquivalenceReview.jsx",
-    "/src/features/workspace/pages/DocenteMisComisiones.jsx"
+    "/src/features/workspace/components/EquivalenceReview.jsx"
   ],
   "noTailwindTextScale": [
     "/src/features/academic-structure/components/HolidayCalendar.jsx",
     "/src/features/academic-structure/pages/CarreraDetalle.jsx",
     "/src/features/academic-structure/pages/CursoDetalle.jsx",
     "/src/features/academic-structure/pages/DirectorOfertaCicloDetalle.jsx",
-    "/src/features/academic-structure/pages/PreceptorCalendario.jsx",
-    "/src/features/academic-structure/pages/PreceptorDetalleCarrera.jsx",
-    "/src/features/academic-structure/pages/PreceptorDetalleCurso.jsx",
-    "/src/features/announcements/pages/DocenteComisionDetalle.jsx",
-    "/src/features/attendance/components/AttendanceSummaryCard.jsx",
-    "/src/features/attendance/components/FaltasDeMateria.jsx",
-    "/src/features/attendance/components/MisPedidosDeAsistencia.jsx",
-    "/src/features/attendance/components/TabAsistencia.jsx",
-    "/src/features/attendance/pages/DocenteTomarAsistencia.jsx",
-    "/src/features/attendance/pages/SolicitudesAsistencia.jsx",
     "/src/features/broadcasts/pages/BroadcastDetailPage.jsx",
     "/src/features/data-import/pages/DataImportDetailPage.jsx",
     "/src/features/enrollment/components/InformativeSessionCard.jsx",
@@ -127,7 +100,6 @@
     "/src/features/platform/components/FirstDirectorSuccess.jsx",
     "/src/features/platform/pages/ModulosPlataforma.jsx",
     "/src/features/workspace/components/EquivalencesSection.jsx",
-    "/src/features/workspace/pages/DocenteMisComisiones.jsx",
     "/src/pages/NoAutorizado.jsx",
     "/src/pages/RolePicker.jsx"
   ]

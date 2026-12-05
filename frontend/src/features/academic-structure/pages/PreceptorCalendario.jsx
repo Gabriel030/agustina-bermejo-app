@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { useRoleBasePath } from '@/features/academic-structure/hooks/useRoleBasePath';
-import { Link, useSearchParams } from 'react-router-dom';
-import { ChevronLeft } from 'lucide-react';
+import { useSearchParams } from 'react-router-dom';
 import { PageContainer } from '@/components/PageContainer';
 import { GlassCard } from '@/components/GlassCard';
 import { Input } from '@/components/ui/input';
@@ -74,19 +73,8 @@ export function PreceptorCalendario() {
   }
 
   return (
-    <PageContainer>
+    <PageContainer title="Disponibilidad de aula y horario" back={{ to: `${basePath}/oferta-academica`, label: 'Oferta académica' }}>
       <div className="flex flex-col gap-4">
-        <div>
-          <Link
-            to={`${basePath}/oferta-academica`}
-            className="mb-1 flex items-center gap-1 text-size-12 text-ink-faint hover:text-ink"
-          >
-            <ChevronLeft className="h-3.5 w-3.5" />
-            Oferta académica
-          </Link>
-          <h1 className="font-heading text-xl font-bold text-ink">Disponibilidad de aula y horario</h1>
-        </div>
-
         <GlassCard className="flex flex-col gap-4 p-4">
           <PeriodSelect
             termId={termId}

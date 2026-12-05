@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
@@ -6,6 +6,7 @@ import { server } from '@/test/mocks/server';
 import { createDeferred } from '@/test/deferred';
 import { errorBody } from '@/test/fixtures/errors';
 import { renderWithProviders } from '@/test/renderWithProviders';
+import { restoreViewport, useCompactViewport } from '@/test/compactViewport';
 import { FaltasDeMateria } from './FaltasDeMateria';
 
 const API = 'http://localhost:8080';
@@ -63,6 +64,8 @@ beforeEach(() => {
   vi.clearAllMocks();
 });
 
+afterEach(restoreViewport);
+
 describe('FaltasDeMateria', () => {
   it('shows one row per absence with its status and deadline, and skips attendances that are not absences', async () => {
     mockAttendance();
@@ -107,6 +110,18 @@ describe('FaltasDeMateria', () => {
     expect(screen.queryByRole('button', { name: /Justificar la inasistencia/ })).not.toBeInTheDocument();
     expect(screen.queryByRole('link', { name: 'Revisar solicitud' })).not.toBeInTheDocument();
     expect(screen.getAllByText('Solo lectura')).toHaveLength(5);
+  });
+
+  it('renders each absence as a card with its date as title on a compact viewport', async () => {
+    mockAttendance();
+    useCompactViewport();
+    renderFaltas();
+
+    await screen.findByText('05/11/2026');
+    expect(screen.queryByRole('table')).not.toBeInTheDocument();
+    expect(screen.queryByText('Clase')).not.toBeInTheDocument();
+    expect(screen.getAllByText('Plazo').length).toBeGreaterThan(0);
+    expect(screen.getByRole('button', { name: 'Justificar la inasistencia del 05/11/2026 de Valentina Suárez' })).toBeInTheDocument();
   });
 
   it('shows an empty message when the student has no absences', async () => {

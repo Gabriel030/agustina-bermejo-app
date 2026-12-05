@@ -45,7 +45,7 @@ function FilaComision({ comision }) {
     : `/docente/mis-comisiones/${comision.sectionId}`;
 
   return (
-    <div className="rounded-2xl transition-colors hover:bg-neutral-bg/60">
+    <div className="rounded-2xl transition-colors hover:bg-row-hover">
     <Link
       to={destino}
       className="flex flex-col gap-2 rounded-2xl px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4"
@@ -55,7 +55,7 @@ function FilaComision({ comision }) {
           {comision.subjectName} · {comision.sectionName}{comision.termStartDate ? ` (${new Date(comision.termStartDate).getFullYear()})` : ''}
         </div>
         {coDictantes.length > 0 && (
-          <div className="mt-0.5 text-size-11 text-ink-faint">Co-dictada con {coDictantes.map((i) => i.name).join(', ')}</div>
+          <div className="mt-0.5 text-size-12 text-ink-faint">Co-dictada con {coDictantes.map((i) => i.name).join(', ')}</div>
         )}
       </div>
       <div className="flex flex-wrap items-center gap-2 sm:shrink-0 sm:flex-nowrap sm:gap-4">
@@ -126,8 +126,7 @@ export function DocenteMisComisiones() {
 
   if (isError || errorDictadas) {
     return (
-      <PageContainer>
-        <h1 className="font-heading text-2xl font-bold text-ink">Mis comisiones</h1>
+      <PageContainer title="Mis comisiones">
         <GlassCard className="p-4">
           <EmptyState
             icon="⚠️"
@@ -155,18 +154,14 @@ export function DocenteMisComisiones() {
   const vigentes = lista.filter((c) => !cerradas.includes(c));
 
   return (
-    <PageContainer>
-      <div>
-        <h1 className="font-heading text-2xl font-bold text-ink">Mis comisiones</h1>
-        <p className="mt-0.5 text-sm text-ink-soft">Evaluación, mesas y avisos de tus comisiones</p>
-      </div>
+    <PageContainer title="Mis comisiones" description="Evaluación, mesas y avisos de tus comisiones">
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <StatCard label="Comisiones y cursos este período">
-          <div className="font-heading text-2xl font-bold text-ink">{vigentes.length}</div>
+          <div className="font-heading text-size-22 font-bold text-ink">{vigentes.length}</div>
         </StatCard>
         <StatCard label="Pendientes de completar/aprobar">
-          <div className="font-heading text-2xl font-bold text-ink">{bandejaDeAprobacion.length}</div>
+          <div className="font-heading text-size-22 font-bold text-ink">{bandejaDeAprobacion.length}</div>
         </StatCard>
       </div>
 
