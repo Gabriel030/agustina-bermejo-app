@@ -227,7 +227,7 @@ for (const theme of THEMES) {
       for (const screen of SCREENS.filter(({ viewports }) => !viewports || viewports.includes(viewport.name))) {
         test(`pilots ${screen.name}`, async ({ page }) => {
           await openScreen(page, screen, theme);
-          await expect(page).toHaveScreenshot([variant, `${screen.name}.png`], { mask: [page.getByRole('navigation')] });
+          await expect(page).toHaveScreenshot([variant, `${screen.name}.png`], { mask: [page.getByRole('navigation'), page.getByTestId('version-label')] });
         });
       }
     });
