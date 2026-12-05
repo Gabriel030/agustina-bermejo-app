@@ -363,4 +363,19 @@ describe('DataTable', () => {
 
     expect(screen.getByRole('rowheader', { name: 'Beta' })).toHaveAttribute('scope', 'row');
   });
+
+  it('marks every column header with scope col', () => {
+    renderTable();
+
+    const headers = screen.getAllByRole('columnheader');
+    expect(headers.length).toBeGreaterThan(0);
+    headers.forEach((header) => expect(header).toHaveAttribute('scope', 'col'));
+  });
+
+  it('names the card list with the caption on mobile', () => {
+    vi.spyOn(window, 'matchMedia').mockImplementation(() => ({ matches: true, addEventListener() {}, removeEventListener() {} }));
+    render(<DataTable columns={columns} data={data} getRowId={(row) => String(row.id)} caption="Personas" />);
+
+    expect(screen.getByRole('group', { name: 'Personas' })).toBeInTheDocument();
+  });
 });

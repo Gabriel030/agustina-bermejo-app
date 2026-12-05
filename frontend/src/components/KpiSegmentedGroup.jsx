@@ -7,7 +7,7 @@ export function KpiSegmentedGroup({ label, children }) {
       ref={containerRef}
       role="group"
       aria-label={label}
-      className="relative grid w-full grid-cols-2 gap-0.5 rounded-(--r-seg) border border-border bg-surface p-1 sm:flex sm:w-fit sm:max-w-full sm:flex-wrap"
+      className="relative grid w-full grid-cols-2 gap-0.5 rounded-(--r-seg) border border-border bg-surface p-1 max-sm:[&>button:last-of-type:nth-of-type(odd)]:col-span-2 sm:flex sm:w-fit sm:max-w-full sm:flex-wrap"
     >
       {rect && (
         <span
