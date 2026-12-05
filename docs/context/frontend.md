@@ -344,6 +344,14 @@ Dirección B (plana), aprobada con mockup antes de codificar. La fuente de verda
 - Un `MutationObserver` mide el ítem activo en `useSlidingIndicator(selector)`; para
   una lista nueva con indicador deslizante, reusar el hook, no reimplementarlo.
 
+### Patrones del re-styling (E36)
+
+- Título de pantalla: `PageContainer title` (con `back`, `titleHelp` o `titleProps` si hace falta); en pantallas públicas `AuthCardTitle`. Nada de `<h1>` a mano, salvo el saludo del Inicio (`--fs-greeting`).
+- Aviso en línea: `Notice`, no un `div` con `bg-*-bg` y `rounded`. Tamaños de texto con `text-size-*`, nunca la escala de Tailwind (`text-sm`, `text-xl`) ni valores bajo 12 px.
+- Listados: filtro de estado con `KpiFilterChip variant="segmented"`, fila clickeable (`onRowClick` o `expandOnRowClick`) y `DataTable` con `emptyState`; en tarjetas móviles `meta.cardTitle`, `cardBlock` y `cardAction`. Nunca `ui/table` directa para una tabla de datos ni `mobileLayout` `scroll` o `table`.
+- Guardas: `src/theme/sliceDebtGuards.test.js` falla ante código nuevo que rompa esas reglas; la deuda vieja se declara por rebanada en `src/theme/guardDebt/*.json` y solo se achica. Al migrar un archivo, sacalo de su JSON en el mismo PR.
+- Estado final, deuda y backlog de la épica: [design-system.md](design-system.md), «Cierre de E36».
+
 ## Motion / animación
 
 Base: spring `cubic-bezier(0.22,1,0.36,1)`. Las cards interactivas y el botón primario se elevan al hover según `--card-lift-y` y `--btn-lift-y` (en B valen 0px). Las animaciones propias son solo estas: `skeleton-shimmer`, `stagger-in` (vía `<Stagger>`), y `tab-in` (contenido de pestaña), keyframes en `index.css`; además, la hamburguesa animada

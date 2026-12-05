@@ -1,6 +1,8 @@
 import { reviewApplication, approvalCheck } from '../../../frontend/src/test/fixtures/programApplications.js';
 import { closureSheet } from '../../../frontend/src/test/fixtures/closureSheet.js';
 import { rosterEntryFixture } from '../../../frontend/src/test/fixtures/rosterEntries.js';
+import { closedClosureListItem, closureListItem, closureListPage, pendingClosureListItem } from '../../../frontend/src/test/fixtures/closureList.js';
+import { examBoardFixture } from '../../../frontend/src/test/fixtures/examBoards.js';
 
 const ARS = (amount) => ({ amount, currency: 'ARS', negative: false, zero: false });
 
@@ -161,5 +163,40 @@ export const ROSTER = [
 export const CLOSURE_SHEET = closureSheet({ status: 'CLOSED', reportNumber: 'A-2026-014', reportVersion: 1, book: '3', folio: '112' });
 
 export const FIRST_DIRECTOR_STATUS = { directorExists: false, institutionName: 'Instituto Agustina Bermejo' };
+
+export const CLOSURE_LIST = closureListPage(
+  [
+    closureListItem(),
+    closureListItem({ sectionId: 102, closureId: 32, subjectName: 'Enfermería Básica', sectionName: 'Comisión B · Tarde', instructorNames: ['L. Giménez', 'M. Paz'], studentCount: 28, promoteCount: 20, toReviewCount: 0, statusDate: '2026-07-20T09:30:00' }),
+    closureListItem({ sectionId: 103, closureId: 33, subjectName: 'Farmacología', status: 'REOPENED', statusFact: 'REOPENED', toReviewCount: 5, statusDate: '2026-07-22T16:00:00' }),
+    pendingClosureListItem(),
+    closedClosureListItem(),
+  ],
+  { counts: { all: 5, teacherConfirmed: 2, draftAvailable: 1, closed: 1, reopened: 1 } },
+);
+
+export const CLOSURE_LIST_TERMS = [{ id: 5, description: '1.er cuatrimestre 2026' }];
+
+export const DIRECTOR_HOME_SOURCES = {
+  '/graduation-requests': [
+    { id: 1, requestedAt: '2026-11-18T10:00:00' },
+    { id: 2, requestedAt: '2026-11-21T10:00:00' },
+  ],
+  '/academic-offering-cycles': [{ id: 1, submittedAt: '2026-11-23T10:00:00' }],
+  '/section-evaluation-configs': [
+    { id: 1, submittedAt: '2026-11-24T10:00:00' },
+    { id: 2, submittedAt: '2026-11-24T11:00:00' },
+    { id: 3, submittedAt: '2026-11-24T12:00:00' },
+  ],
+  '/director-approval-requests': [
+    { id: 1, requestedAt: '2026-11-20T10:00:00' },
+    { id: 2, requestedAt: '2026-11-22T10:00:00' },
+  ],
+  '/commission-closures': closureListPage([closureListItem({ statusDate: '2026-11-15T10:00:00' }), closureListItem({ sectionId: 102, closureId: 32, statusDate: '2026-11-19T10:00:00' })]),
+  '/exam-boards': [examBoardFixture({ id: 1, subjectName: 'Didáctica', examDate: '2026-11-27T09:00:00' })],
+  '/authorization-requests': { items: [], page: 0, size: 50, totalElements: 0, totalPages: 0 },
+  '/holidays': [],
+  '/terms': [],
+};
 
 export { ARS };
