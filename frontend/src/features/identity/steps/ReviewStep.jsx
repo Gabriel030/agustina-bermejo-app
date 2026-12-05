@@ -16,7 +16,7 @@ export function ReviewStep({ values, missingDocuments }) {
   const sexLabel = SEX_OPTIONS.find((o) => o.value === sex && o.value)?.label;
   return (
     <div className="flex flex-col gap-4">
-      <h2 className="text-base font-semibold text-ink">Revisar y confirmar</h2>
+      <h2 className="text-size-16 font-semibold text-ink">Revisar y confirmar</h2>
       <p className="text-size-13 text-ink-soft">Revisá los datos: al confirmar, el alumno recibe un email para elegir su contraseña.</p>
       <div className="flex flex-col gap-3 rounded-lg border border-border p-4">
         <p className="text-size-12 font-semibold uppercase tracking-wide text-ink-faint">Datos básicos</p>
