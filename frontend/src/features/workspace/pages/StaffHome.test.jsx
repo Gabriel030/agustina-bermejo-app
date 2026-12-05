@@ -8,7 +8,7 @@ import { recordApiRequests } from '@/test/recordApiRequests';
 import { settledRequests } from '@/test/apiRequestCount';
 import { errorBody } from '@/test/fixtures/errors';
 import { contractList, contractObject } from '@/test/fixtures/fromContract';
-import { AdministrativoInicio, DirectorInicio } from '@/features/workspace/pages/StaffHome';
+import { AdministrativoInicio, DirectorInicio, SubdirectorInicio } from '@/features/workspace/pages/StaffHome';
 
 vi.mock('@/context/AuthContext', () => ({
   useAuth: () => ({ usuario: { nombre: 'Ana', apellido: 'Pérez', roles: ['DIRECTOR'] } }),
@@ -381,5 +381,37 @@ describe('StaffHome', () => {
     expect(screen.getByRole('article', { name: 'Cierres sin acta' })).toBeInTheDocument();
     expect(await screen.findByText(/Mesas de examen.*sin pendientes/)).not.toHaveTextContent('Cierres sin acta');
     expect(screen.queryByText('Todo al día')).not.toBeInTheDocument();
+  });
+
+  it('subdirector home shows its role and the administrative cards', async () => {
+    serve({ empty: true });
+    renderWithAppCache(<SubdirectorInicio />, { route: '/subdirector/inicio' });
+    expect(await screen.findByText('Todo al día')).toBeInTheDocument();
+    expect(screen.getByText('Subdirector')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Hola, Ana');
+  });
+
+  it('subdirector cards link inside the subdirector area', async () => {
+    serve();
+    renderWithAppCache(<SubdirectorInicio />, { route: '/subdirector/inicio' });
+    const destinations = {
+      'Egresos por verificar': '/subdirector/egresos-por-verificar',
+      'Constancias solicitadas': '/subdirector/constancias',
+      'Solicitudes de ingreso': '/subdirector/solicitudes-de-ingreso',
+      Justificaciones: '/subdirector/solicitudes-de-asistencia?tab=justificaciones',
+      'Cambios de asistencia': '/subdirector/solicitudes-de-asistencia?tab=correcciones',
+      'Cierres a aprobar': '/subdirector/cierres-de-comision?status=TEACHER_CONFIRMED',
+    };
+    for (const [title, href] of Object.entries(destinations)) {
+      expect(within(await readyCard(title)).getByRole('link', { name: title })).toHaveAttribute('href', href);
+    }
+    expect(screen.queryByRole('article', { name: 'Otras aprobaciones' })).not.toBeInTheDocument();
+  });
+
+  it('subdirector upcoming events link inside the subdirector area', async () => {
+    serve({ holidays: [holiday(1, inDays(2), 'Feriado de prueba')] });
+    renderWithAppCache(<SubdirectorInicio />, { route: '/subdirector/inicio' });
+    const upcoming = await readyCard('Próximos eventos');
+    expect(within(upcoming).getByRole('link', { name: /Feriado de prueba/ })).toHaveAttribute('href', '/subdirector/feriados');
   });
 });
