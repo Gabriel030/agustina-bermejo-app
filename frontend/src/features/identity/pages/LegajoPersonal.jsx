@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { toast } from 'sonner';
 import { PageContainer } from '@/components/PageContainer';
+import { Notice } from '@/components/Notice';
 import { GlassCard } from '@/components/GlassCard';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
@@ -39,7 +40,7 @@ function Campo({ label, value }) {
   if (!value) return null;
   return (
     <div className="flex flex-col gap-1">
-      <span className="text-size-11 font-medium uppercase tracking-wider text-ink-faint">{label}</span>
+      <span className="text-size-12 font-medium uppercase tracking-wider text-ink-faint">{label}</span>
       <Input value={value} readOnly className="cursor-default" />
     </div>
   );
@@ -67,11 +68,41 @@ export function LegajoPersonal() {
   const permissionsPath = usuario?.roles?.includes('DIRECTOR') ? '/director/permisos' : null;
   const badge = legajo ? ESTADO_BADGE[legajo.status] : null;
   const nombre = legajo ? `${legajo.apellido}, ${legajo.nombre}` : '';
+  const isReady = !!legajo && !isLoading && !isError;
   const puedeGestionarBaja = puedeAccionar && legajo?.status === 'ACTIVE';
   const puedeReactivar = puedeAccionar && legajo?.status === 'INACTIVE';
 
   return (
-    <PageContainer>
+    <PageContainer
+      title={isReady ? nombre : undefined}
+      description={
+        isReady ? (
+          <span className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+            <span>
+              {ETIQUETA_ROL[legajo.role] ?? legajo.role} · DNI {legajo.dni}
+            </span>
+            {badge && <StatusPill tone={badge.tone}>{badge.label}</StatusPill>}
+            {pendingEmail && <StatusPill tone="warning">Cambio de email enviado a confirmar</StatusPill>}
+          </span>
+        ) : undefined
+      }
+      action={
+        isReady ? (
+          <div className="flex flex-wrap items-center gap-2">
+            {permissionsPath && (
+              <Button asChild variant="outline" size="sm">
+                <Link to={`${permissionsPath}?persona=${legajo.id}`}>Ver permisos</Link>
+              </Button>
+            )}
+            {puedeAccionar && (
+              <Button variant="outline" size="sm" onClick={() => setEditarOpen(true)}>
+                Editar datos
+              </Button>
+            )}
+          </div>
+        ) : undefined
+      }
+    >
       <div className="flex flex-col gap-4">
         <GlassCard className="flex flex-col gap-4 p-5">
           {isLoading ? (
@@ -80,44 +111,15 @@ export function LegajoPersonal() {
             <LoadErrorState error={error} onRetry={refetch} resource="el legajo" bare />
           ) : (
             <>
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-3">
-                  <div>
-                    <h1 className="font-heading text-xl font-bold text-ink">
-                      {legajo.apellido}, {legajo.nombre}
-                    </h1>
-                    <p className="text-size-13 text-ink-faint">
-                      {ETIQUETA_ROL[legajo.role] ?? legajo.role} · DNI {legajo.dni}
-                    </p>
-                  </div>
-                  {badge && (
-                    <StatusPill tone={badge.tone}>{badge.label}</StatusPill>
-                  )}
-                  {pendingEmail && <StatusPill tone="warning">Cambio de email enviado a confirmar</StatusPill>}
-                </div>
-                <div className="flex flex-wrap items-center gap-2">
-                  {permissionsPath && (
-                    <Button asChild variant="outline" size="sm">
-                      <Link to={`${permissionsPath}?persona=${legajo.id}`}>Ver permisos</Link>
-                    </Button>
-                  )}
-                  {puedeAccionar && (
-                    <Button variant="outline" size="sm" onClick={() => setEditarOpen(true)}>
-                      Editar datos
-                    </Button>
-                  )}
-                </div>
-              </div>
-
               {pendingEmail && (
-                <div role="status" className="rounded-xl bg-warning-bg px-3 py-2.5 text-size-12-5 text-warning">
+                <Notice tone="warning" role="status">
                   Enviamos un enlace de confirmación a <b>{pendingEmail.email}</b>. Hasta que {legajo.nombre} lo confirme, sigue usando el email actual. Vence en 48 h ({pendingEmail.deadline}).
-                </div>
+                </Notice>
               )}
 
               <div className="flex flex-col gap-6">
                 <div>
-                  <h3 className="mb-3 text-size-11 font-semibold uppercase tracking-wider text-ink-faint">Datos personales</h3>
+                  <h3 className="mb-3 text-size-12 font-semibold uppercase tracking-wider text-ink-faint">Datos personales</h3>
                   <div className="grid grid-cols-2 gap-3">
                     <Campo label="Nombre" value={legajo.nombre} />
                     <Campo label="Apellido" value={legajo.apellido} />
@@ -130,7 +132,7 @@ export function LegajoPersonal() {
 
                 {legajo.domicilio && (legajo.domicilio.street || legajo.domicilio.city) && (
                   <div>
-                    <h3 className="mb-3 text-size-11 font-semibold uppercase tracking-wider text-ink-faint">Domicilio</h3>
+                    <h3 className="mb-3 text-size-12 font-semibold uppercase tracking-wider text-ink-faint">Domicilio</h3>
                     <div className="grid grid-cols-2 gap-3">
                       <Campo label="Calle" value={legajo.domicilio.street} />
                       <Campo label="Número" value={legajo.domicilio.number} />
@@ -144,7 +146,7 @@ export function LegajoPersonal() {
 
                 {puedeAccionar && (
                   <div className="flex flex-col gap-4">
-                    <h3 className="text-size-11 font-semibold uppercase tracking-wider text-ink-faint">Acciones</h3>
+                    <h3 className="text-size-12 font-semibold uppercase tracking-wider text-ink-faint">Acciones</h3>
                     <div className="flex flex-col divide-y divide-border rounded-lg border border-border">
                       <div className="flex items-center justify-between gap-4 px-4 py-3">
                         <div className="flex flex-col gap-0.5">
@@ -189,7 +191,7 @@ export function LegajoPersonal() {
                 )}
 
                 <div>
-                  <h3 className="mb-2 text-size-11 font-semibold uppercase tracking-wider text-ink-faint">Comisiones</h3>
+                  <h3 className="mb-2 text-size-12 font-semibold uppercase tracking-wider text-ink-faint">Comisiones</h3>
                   <p className="text-size-13 text-ink-faint">Disponible en la Épica 10 — Gestión académica.</p>
                 </div>
               </div>

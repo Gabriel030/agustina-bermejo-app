@@ -53,6 +53,34 @@ describe('LegajoAlumno — load failure', () => {
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   });
 
+  it('showsTheStudentNameAsThePageTitleWithDniAndStatusAndTheEnrollAction', async () => {
+    server.use(http.get(`${API}/students/9`, () => HttpResponse.json(STUDENT)), http.get(`${API}/*`, () => HttpResponse.json([])));
+    renderWithProviders(
+      <Routes>
+        <Route path="/:rol/alumnos/:id" element={<LegajoAlumno />} />
+      </Routes>,
+      { route: '/preceptor/alumnos/9' },
+    );
+
+    expect(await screen.findByRole('heading', { level: 1, name: 'Pérez, Lucía' })).toBeInTheDocument();
+    expect(screen.getByText('DNI 30111222')).toBeInTheDocument();
+    expect(screen.getByText('Activo')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Inscribir' })).toHaveAttribute('href', '/preceptor/alumnos/9/inscribir');
+  });
+
+  it('showsNoTitleAndNoEnrollActionForAWithdrawnStudent', async () => {
+    server.use(http.get(`${API}/students/9`, () => HttpResponse.json({ ...STUDENT, status: 'DELETED' })), http.get(`${API}/*`, () => HttpResponse.json([])));
+    renderWithProviders(
+      <Routes>
+        <Route path="/:rol/alumnos/:id" element={<LegajoAlumno />} />
+      </Routes>,
+      { route: '/preceptor/alumnos/9' },
+    );
+
+    expect(await screen.findByText('Dado de baja')).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Inscribir' })).not.toBeInTheDocument();
+  });
+
   it('shows the minor indicator, the guardian and the emergency contact in the personal data tab', async () => {
     server.use(
       http.get(`${API}/students/9`, () =>

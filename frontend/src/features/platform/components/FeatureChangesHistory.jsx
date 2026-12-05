@@ -10,7 +10,7 @@ import { FEATURE_CATALOG } from '@/features/platform/lib/featureCatalog';
 import { describeState } from '@/features/platform/lib/featureChangeRows';
 import { useFeatureChanges } from '@/features/platform/hooks/useFeatureChanges';
 import { NativeSelect } from '@/components/ui/native-select';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { DataTable } from '@/components/table/DataTable';
 
 const ALL = 'ALL';
 const ACTOR_KINDS = [
@@ -22,6 +22,47 @@ function actorName(change) {
   if (change.actor?.fullName) return change.actor.fullName;
   return change.actorKind === 'SERVICE' ? 'Sistema' : 'Sin dato';
 }
+
+const HISTORY_COLUMNS = [
+  {
+    id: 'changedAt',
+    header: 'Fecha',
+    enableSorting: false,
+    cell: ({ row }) => <span className="whitespace-nowrap text-ink-soft">{formatDateTime(row.original.changedAt)}</span>,
+  },
+  {
+    id: 'module',
+    header: 'Módulo',
+    enableSorting: false,
+    meta: { cardTitle: true },
+    cell: ({ row }) => (
+      <span className="font-medium text-ink">{FEATURE_CATALOG[row.original.code]?.label ?? row.original.code}</span>
+    ),
+  },
+  {
+    id: 'actor',
+    header: 'Quién',
+    enableSorting: false,
+    cell: ({ row }) => <span className="text-ink-soft">{actorName(row.original)}</span>,
+  },
+  {
+    id: 'change',
+    header: 'Cambio',
+    enableSorting: false,
+    cell: ({ row }) => (
+      <span className="text-ink">
+        <span>{describeState(row.original.code, row.original.before)}</span> → <b>{describeState(row.original.code, row.original.after)}</b>
+      </span>
+    ),
+  },
+  {
+    id: 'reason',
+    header: 'Motivo',
+    enableSorting: false,
+    meta: { cardBlock: true },
+    cell: ({ row }) => <span className="text-ink-soft">{row.original.reason}</span>,
+  },
+];
 
 export function FeatureChangesHistory() {
   const [code, setCode] = useState(ALL);
@@ -70,31 +111,14 @@ export function FeatureChangesHistory() {
     );
   } else {
     body = (
-      <div className="overflow-x-auto">
-        <Table className="w-full text-left text-sm">
-          <TableHeader>
-            <TableRow className="text-xs text-ink-faint">
-              <TableHead scope="col" className="py-1 pr-3 font-semibold">Fecha</TableHead>
-              <TableHead scope="col" className="py-1 pr-3 font-semibold">Módulo</TableHead>
-              <TableHead scope="col" className="py-1 pr-3 font-semibold">Quién</TableHead>
-              <TableHead scope="col" className="py-1 pr-3 font-semibold">Cambio</TableHead>
-              <TableHead scope="col" className="py-1 font-semibold">Motivo</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {query.data.content.map((change) => (
-              <TableRow key={change.id} className="border-t border-line align-top">
-                <TableCell className="whitespace-nowrap py-2 pr-3 text-ink-soft">{formatDateTime(change.changedAt)}</TableCell>
-                <TableCell className="py-2 pr-3 font-medium text-ink">{FEATURE_CATALOG[change.code]?.label ?? change.code}</TableCell>
-                <TableCell className="py-2 pr-3 text-ink-soft">{actorName(change)}</TableCell>
-                <TableCell className="py-2 pr-3 text-ink">
-                  <span>{describeState(change.code, change.before)}</span> → <b>{describeState(change.code, change.after)}</b>
-                </TableCell>
-                <TableCell className="py-2 text-ink-soft">{change.reason}</TableCell>
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
+      <div className="flex flex-col gap-2">
+        <DataTable
+          columns={HISTORY_COLUMNS}
+          data={query.data.content}
+          getRowId={(change) => String(change.id)}
+          caption="Historial de cambios de módulos"
+          emptyState={<EmptyState icon="🕘" title="Todavía no hay cambios" />}
+        />
         <Paginador page={page} totalPages={query.data.totalPages ?? 1} onChange={setPage} />
       </div>
     );
@@ -141,7 +165,7 @@ export function FeatureChangesHistory() {
           </label>
         </div>
       </div>
-      {rangeInvalid && <p role="alert" className="text-sm font-semibold text-danger">La fecha «Desde» no puede ser posterior a «Hasta».</p>}
+      {rangeInvalid && <p role="alert" className="text-size-14 font-semibold text-danger">La fecha «Desde» no puede ser posterior a «Hasta».</p>}
       <GlassCard className="p-4">{body}</GlassCard>
     </section>
   );

@@ -29,7 +29,7 @@ export function OfferRadioGroup({ label, value, onValueChange, children }) {
 
 export function SectionOccupancyBar({ section }) {
   if (section.capacity == null) {
-    return <span className="text-xs text-ink-faint">Sin límite de cupo</span>;
+    return <span className="text-size-12 text-ink-faint">Sin límite de cupo</span>;
   }
   const ratio = section.capacity > 0 ? section.enrolled / section.capacity : 1;
   const tone = section.full ? 'danger' : ratio >= LAST_SEATS_THRESHOLD ? 'warning' : 'accent';
@@ -60,7 +60,7 @@ export function SectionOption({ section }) {
         </span>
         {sectionTag(section)}
       </div>
-      {section.schedule && <span className="text-xs text-ink-faint">{section.schedule}</span>}
+      {section.schedule && <span className="text-size-12 text-ink-faint">{section.schedule}</span>}
       <SectionOccupancyBar section={section} />
     </OptionCard>
   );
@@ -73,7 +73,7 @@ export function ModuleSectionPicker({ module, value, onChange }) {
     return (
       <div className="flex flex-col gap-1">
         <span className="font-medium text-ink">{module.name}</span>
-        <span className="text-xs text-ink-faint">Este módulo no tiene comisiones activas en el período del curso.</span>
+        <span className="text-size-12 text-ink-faint">Este módulo no tiene comisiones activas en el período del curso.</span>
       </div>
     );
   }
@@ -83,11 +83,11 @@ export function ModuleSectionPicker({ module, value, onChange }) {
     return (
       <div className="flex flex-col gap-1">
         <span className="font-medium text-ink">{module.name}</span>
-        <span className="text-sm text-ink-soft">
+        <span className="text-size-14 text-ink-soft">
           Comisión {only.code} · {only.name}
         </span>
         {only.full && (
-          <span className="text-xs text-warning">La comisión está llena: el alumno queda en lista de espera.</span>
+          <span className="text-size-12 text-warning">La comisión está llena: el alumno queda en lista de espera.</span>
         )}
       </div>
     );
@@ -102,7 +102,7 @@ export function ModuleSectionPicker({ module, value, onChange }) {
           <SectionOption key={section.id} section={section} />
         ))}
       </OfferRadioGroup>
-      {allFull && <span className="text-xs text-danger">Todas las comisiones de este módulo están llenas.</span>}
+      {allFull && <span className="text-size-12 text-danger">Todas las comisiones de este módulo están llenas.</span>}
     </div>
   );
 }

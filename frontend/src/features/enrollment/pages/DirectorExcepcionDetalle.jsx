@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import { toast } from 'sonner';
 import { PageContainer } from '@/components/PageContainer';
 import { GlassCard } from '@/components/GlassCard';
@@ -84,27 +84,21 @@ export function DirectorExcepcionDetalle() {
   }
 
   return (
-    <PageContainer>
-      <Link
-        to={EXCEPTIONS_TRAY}
-        className="flex w-fit items-center gap-1.5 text-size-13 font-semibold text-ink-soft hover:text-ink"
-      >
-        ← Excepciones
-      </Link>
-
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="font-heading text-2xl font-bold text-ink">{TIPO_EXCEPCION_LABEL[excepcion.type] ?? excepcion.type}</h1>
-          <p className="mt-0.5 text-sm text-ink-soft">
+    <PageContainer
+      back={{ to: EXCEPTIONS_TRAY, label: 'Excepciones' }}
+      title={TIPO_EXCEPCION_LABEL[excepcion.type] ?? excepcion.type}
+      description={
+        <span className="flex flex-col items-start gap-1.5">
+          <span>
             {excepcion.studentName} · {excepcion.programName}{excepcion.subjectName ? ` · ${excepcion.subjectName}` : ''}
-          </p>
-        </div>
-        {soloLectura && <StatusPill tone={pill.tone}>{pill.label}</StatusPill>}
-      </div>
-
+          </span>
+          {soloLectura && <StatusPill tone={pill.tone}>{pill.label}</StatusPill>}
+        </span>
+      }
+    >
       <GlassCard className="flex flex-col gap-3 p-4">
         <div>
-          <div className="text-xs font-semibold text-ink-soft">Justificación</div>
+          <div className="text-size-12 font-semibold text-ink-soft">Justificación</div>
           <div className="mt-1 text-size-13-5 text-ink">&ldquo;{excepcion.justification}&rdquo;</div>
         </div>
         <div className="text-size-12 text-ink-faint">Solicitado {formatearFecha(excepcion.requestedAt) ?? '—'}</div>

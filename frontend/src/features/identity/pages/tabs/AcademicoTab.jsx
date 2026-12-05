@@ -34,7 +34,7 @@ import {
   parseEnrollmentKey,
 } from '@/features/identity/lib/academicRecord';
 
-const BIG_NUMBER = 'font-heading text-2xl font-bold text-ink';
+const BIG_NUMBER = 'font-heading text-size-22 font-bold text-ink';
 
 function LoadError({ onRetry }) {
   return (
@@ -81,7 +81,7 @@ function buildSubjectColumns(permissions, onAction) {
       header: 'Materia',
       accessorFn: (row) => row.subjectName,
       enableSorting: false,
-      meta: { sticky: true },
+      meta: { sticky: true, cardTitle: true },
       cell: ({ row }) => (
         <div className="flex min-w-[8.5rem] max-w-[10rem] flex-col whitespace-normal">
           <span className="text-size-13 font-semibold leading-tight text-ink">{row.original.subjectName}</span>
@@ -281,7 +281,6 @@ function ProgramRecord({ option, programEnrollmentId, onViewGrades, absences, pe
           data={rows}
           getRowId={(row) => String(row.id)}
           isLoading={sections.isLoading}
-          mobileLayout="table"
           minWidth={0}
           expandLabel="Ver detalle de la cursada"
           emptyState={<EmptyState icon="📚" title="Sin cursadas" description="Todavía no se inscribió a ninguna materia." />}
