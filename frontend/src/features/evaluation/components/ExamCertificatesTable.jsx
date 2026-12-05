@@ -4,6 +4,7 @@ import { StatusPill } from '@/components/StatusPill';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { DataTable } from '@/components/table/DataTable';
+import { EmptyState } from '@/components/EmptyState';
 import { candidateState, displayName, hasIssuedCertificate, isRevoked, isSelectable, issuedAtOf, revocationDetail } from '@/features/evaluation/lib/examCertificates';
 
 function columnsFor({ selected, busy, canRevoke, downloadingId, onToggle, onRevoke, onDownload }) {
@@ -108,5 +109,13 @@ function columnsFor({ selected, busy, canRevoke, downloadingId, onToggle, onRevo
 
 export function ExamCertificatesTable({ candidates, selected, busy, canRevoke, downloadingId, onToggle, onRevoke, onDownload }) {
   const columns = columnsFor({ selected, busy, canRevoke, downloadingId, onToggle, onRevoke, onDownload });
-  return <DataTable columns={columns} data={candidates} getRowId={(row) => String(row.registrationId)} minWidth={520} />;
+  return (
+    <DataTable
+      columns={columns}
+      data={candidates}
+      getRowId={(row) => String(row.registrationId)}
+      minWidth={520}
+      emptyState={<EmptyState title="Todavía no hay presentes" />}
+    />
+  );
 }

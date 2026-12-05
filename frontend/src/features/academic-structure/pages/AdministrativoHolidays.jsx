@@ -1,3 +1,4 @@
+import { Notice } from '@/components/Notice';
 import { useMemo, useRef, useState } from 'react';
 import { AlertTriangle, ChevronLeft, ChevronRight, Plus } from 'lucide-react';
 import { toast } from 'sonner';
@@ -124,18 +125,15 @@ export function AdministrativoHolidays() {
       }
     >
       {missingNextYear && (
-        <div
-          role="status"
-          className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-2xl border border-warning/45 bg-warning-bg px-4 py-3 text-warning-ink"
-        >
+        <Notice tone="warning" role="status" className="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3">
           <AlertTriangle aria-hidden="true" className="size-5 flex-none" />
-          <p className="min-w-60 flex-1 text-sm font-medium">
+          <p className="min-w-60 flex-1 text-size-14 font-medium">
             <strong className="font-bold">Faltan los feriados de {nextYear}.</strong> Sin ellos no se pueden crear períodos ni cohortes de ese año.
           </p>
           <Button type="button" variant="outline" className="border-warning-ink text-warning-ink" onClick={loadNextYear}>
             Cargar feriados de {nextYear}
           </Button>
-        </div>
+        </Notice>
       )}
 
       <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
@@ -149,7 +147,7 @@ export function AdministrativoHolidays() {
           </Button>
         </div>
         {!loading && !holidaysQuery.isError && (
-          <p className="text-sm text-ink-soft">{holidayCountLabel(holidays.length, year)}</p>
+          <p className="text-size-14 text-ink-soft">{holidayCountLabel(holidays.length, year)}</p>
         )}
         <div className="flex flex-wrap gap-2 lg:ml-auto">
           {typeCounts.map((type) => <HolidayTypePill key={type.value} type={type.value} count={type.count} />)}

@@ -20,7 +20,7 @@ export function GradeEntryCell({ label, studentName, saved, draft, status, disab
       disabled={disabled}
       onChange={(event) => onChange(event.target.value)}
       onBlur={onBlur}
-      className={`h-10 w-14 px-1.5 text-right text-sm ${draft && !invalid ? 'border-primary' : ''}`}
+      className={`h-10 w-14 px-1.5 text-right text-size-14 ${draft && !invalid ? 'border-primary' : ''}`}
     />
   );
 
@@ -35,7 +35,7 @@ export function GradeEntryCell({ label, studentName, saved, draft, status, disab
               aria-label={`${label} de ${studentName}`}
               aria-describedby="published-grade-note"
               value={text}
-              className="h-10 w-14 cursor-not-allowed px-1.5 text-right text-sm opacity-70"
+              className="h-10 w-14 cursor-not-allowed px-1.5 text-right text-size-14 opacity-70"
             />
           </TooltipTrigger>
           <TooltipContent>Publicada: solo Dirección puede corregirla</TooltipContent>

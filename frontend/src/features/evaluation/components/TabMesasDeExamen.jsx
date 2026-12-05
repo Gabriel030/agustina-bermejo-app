@@ -97,7 +97,7 @@ export function LlamadosDisponibles({ subjectId, programSectionEnrollmentId, mis
             <div>
               <div className="text-size-13-5 font-semibold text-ink">{formatearFecha(mesa.examDate)}</div>
               {mesa.classroom && (
-                <div className="flex items-center gap-1 text-xs text-ink-faint">
+                <div className="flex items-center gap-1 text-size-12 text-ink-faint">
                   <MapPin className="h-3 w-3" /> {mesa.classroom}
                 </div>
               )}
@@ -119,9 +119,9 @@ export function LlamadosDisponibles({ subjectId, programSectionEnrollmentId, mis
                 <Button variant="primary" onClick={() => inscribirseA(mesa.id)} disabled={inscribirme.isPending || bloqueadaPorOtra || ineligibilityText != null} className="min-h-11 md:min-h-8">
                   {bloqueadaPorOtra ? 'Ya estás inscripto a otro llamado' : inscribirme.isPending ? 'Inscribiendo…' : 'Inscribirme a este llamado'}
                 </Button>
-                {ineligibilityText && <span className="max-w-xs text-right text-size-11 font-medium text-danger">{ineligibilityText}</span>}
+                {ineligibilityText && <span className="max-w-xs text-right text-size-12 font-medium text-danger">{ineligibilityText}</span>}
                 {registrationError?.examBoardId === mesa.id && (
-                  <span className="text-size-11 font-medium text-danger">{registrationError.message}</span>
+                  <span className="text-size-12 font-medium text-danger">{registrationError.message}</span>
                 )}
               </div>
             )}
@@ -217,7 +217,7 @@ export function TabMesasDeExamen({ carreraId }) {
                     <span className="text-size-13 font-semibold text-ink-faint">{inscripcion.subjectCode ?? '—'}</span>
                     <span className="flex-1 text-size-13-5 font-semibold text-ink">{inscripcion.subjectName}</span>
                     {inscripcion.curricularYear != null && (
-                      <span className="hidden text-xs text-ink-faint sm:inline">
+                      <span className="hidden text-size-12 text-ink-faint sm:inline">
                         {inscripcion.curricularYear}° año{inscripcion.curricularTerm && ` · ${TIPOLOGIA_LABEL[inscripcion.curricularTerm]}`}
                       </span>
                     )}
@@ -256,16 +256,16 @@ export function TabMesasDeExamen({ carreraId }) {
             <div key={mia.id} className="flex flex-col gap-2 rounded-xl border border-border bg-surface px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
               <div>
                 <div className="text-size-13-5 font-semibold text-ink">{mia.examBoard.subjectName}</div>
-                <div className="text-xs text-ink-faint">
+                <div className="text-size-12 text-ink-faint">
                   {formatearFecha(mia.examBoard.examDate)}
                   {mia.examBoard.classroom && ` · ${mia.examBoard.classroom}`}
                 </div>
                 {mia.examBoard.status === 'CANCELED' && mia.examBoard.cancelReason && (
-                  <div className="text-xs text-danger">Motivo: {mia.examBoard.cancelReason}</div>
+                  <div className="text-size-12 text-danger">Motivo: {mia.examBoard.cancelReason}</div>
                 )}
               </div>
               <div className="flex items-center gap-3">
-                {mia.score != null && <span className="font-heading text-base font-bold text-ink">{mia.score}</span>}
+                {mia.score != null && <span className="font-heading text-size-16 font-bold text-ink">{mia.score}</span>}
                 {/* El status de la inscripción a mesa nunca pasa a GRADED en el backend — "ya
                     rindió" se deriva de si hay nota, no del status. */}
                 <StatusPill tone={mia.examBoard.status === 'CANCELED' ? 'danger' : mia.status === 'WITHDRAWN' ? 'neutral' : mia.status === 'ABSENT' ? 'danger' : mia.score != null ? 'success' : 'accent'}>

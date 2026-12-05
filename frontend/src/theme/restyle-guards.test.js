@@ -25,7 +25,6 @@ const ARBITRARY_RADIUS_PENDING = [
   '/src/components/InstitutionBrand.jsx',
   '/src/features/billing/components/MonthPicker.jsx',
   '/src/components/Sidebar.jsx',
-  '/src/features/evaluation/pages/PreceptorMesaExamen.jsx',
 ];
 
 const SHELL_ALLOWED = [

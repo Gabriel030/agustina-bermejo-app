@@ -39,10 +39,10 @@ function Timeline({ events, title }) {
   if (events.length === 0) return null;
   return (
     <GlassCard className="flex flex-col gap-3 p-5">
-      <h2 className="font-heading text-lg font-semibold text-ink">{title}</h2>
+      <h2 className="font-heading text-size-17 font-semibold text-ink">{title}</h2>
       <ol className="flex flex-col gap-2">
         {events.map((event) => (
-          <li key={event.key} className="flex flex-wrap items-baseline gap-x-3 text-sm">
+          <li key={event.key} className="flex flex-wrap items-baseline gap-x-3 text-size-14">
             <span className="w-24 shrink-0 font-semibold tabular-nums text-ink">{formatIso(event.date)}</span>
             <span className="text-ink-soft">{event.label}</span>
           </li>
@@ -106,7 +106,7 @@ export function YearBillingConfigPage({ template, title, term, onClose }) {
   const stepper = <Stepper pasos={STEPS} pasoActual={step} pasosVisitados={step === 'confirm' ? ['changes', 'confirm'] : ['changes']} onStepClick={(key) => key === 'changes' && setStep('changes')} />;
 
   const violationList = violations.length > 0 && (
-    <ul role="alert" className="list-disc space-y-1 pl-5 text-sm text-danger">
+    <ul role="alert" className="list-disc space-y-1 pl-5 text-size-14 text-danger">
       {violations.map((violation) => (
         <li key={violation.code}>{violation.message}</li>
       ))}
@@ -116,17 +116,17 @@ export function YearBillingConfigPage({ template, title, term, onClose }) {
   if (step === 'confirm') {
     return (
       <div className="flex flex-col gap-5">
-        <h2 className="font-heading text-xl font-semibold text-ink">Configurar cobro — {title}</h2>
+        <h2 className="font-heading text-size-20 font-semibold text-ink">Configurar cobro — {title}</h2>
         {stepper}
         <GlassCard className="flex flex-col gap-4 p-5">
-          <h3 className="font-heading text-lg font-semibold text-ink">Qué cambia</h3>
-          {rows.length === 0 ? <p className="text-sm text-ink-soft">No hay cambios para confirmar.</p> : <ChangesTable rows={rows} />}
+          <h3 className="font-heading text-size-17 font-semibold text-ink">Qué cambia</h3>
+          {rows.length === 0 ? <p className="text-size-14 text-ink-soft">No hay cambios para confirmar.</p> : <ChangesTable rows={rows} />}
         </GlassCard>
         {rows.length > 0 && <Timeline events={timeline} title="Qué va a pasar" />}
         {rows.length > 0 && (
           <GlassCard className="flex flex-col gap-2 p-5">
-            <h3 className="font-heading text-lg font-semibold text-ink">Para tener en cuenta</h3>
-            <ul className="flex list-disc flex-col gap-1 pl-5 text-sm text-ink-soft">
+            <h3 className="font-heading text-size-17 font-semibold text-ink">Para tener en cuenta</h3>
+            <ul className="flex list-disc flex-col gap-1 pl-5 text-size-14 text-ink-soft">
               <li>La matrícula anticipada se factura al precio de la versión cargada para el año siguiente y queda fija en la factura.</li>
               <li>No reserva vacante: pagarla no garantiza lugar.</li>
               <li>Si queda impaga al cierre de la ventana, se anula sola. Si está paga, no se devuelve.</li>
@@ -148,7 +148,7 @@ export function YearBillingConfigPage({ template, title, term, onClose }) {
 
   return (
     <div className="flex flex-col gap-5">
-      <h2 className="font-heading text-xl font-semibold text-ink">Configurar cobro — {title}</h2>
+      <h2 className="font-heading text-size-20 font-semibold text-ink">Configurar cobro — {title}</h2>
       {stepper}
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
         <GlassCard className="flex flex-col gap-4 p-5">
@@ -235,7 +235,7 @@ export function YearBillingConfigPage({ template, title, term, onClose }) {
           </div>
 
           <fieldset className="flex flex-col gap-2">
-            <legend className="flex items-center gap-1 text-sm font-medium text-ink">
+            <legend className="flex items-center gap-1 text-size-14 font-medium text-ink">
               Qué bloquea la matrícula impaga
               <InfoTip label="Qué significa Qué bloquea la matrícula impaga">
                 Si la matrícula está impaga, la alumna no puede hacer lo que esté tildado acá hasta que la pague.

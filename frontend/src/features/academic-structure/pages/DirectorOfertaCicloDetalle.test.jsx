@@ -94,6 +94,14 @@ describe('DirectorOfertaCicloDetalle', () => {
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   });
 
+  it('shows an empty state when the cycle has no sections', async () => {
+    useBackend();
+    server.use(http.get(`${API}/academic-offering-cycles/7/sections`, () => HttpResponse.json([])));
+    renderDetail();
+
+    expect(await screen.findByText('El ciclo todavía no tiene comisiones')).toBeInTheDocument();
+  });
+
   it('warns about conflicts before approving and marks the conflicted section', async () => {
     useBackend({ conflicts: { hasConflicts: true, conflicts: [conflict] } });
     renderDetail();
