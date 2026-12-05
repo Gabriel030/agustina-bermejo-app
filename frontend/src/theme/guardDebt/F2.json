@@ -1,84 +1,13 @@
 {
-  "dataTableNeedsEmptyState": [
-    "/src/features/evaluation/components/ExamCertificatesTable.jsx"
-  ],
   "noDataTableScrollOrTableLayout": [
     "/src/features/evaluation/components/ClosureSheetTable.jsx"
   ],
   "noDirectUiTableImport": [
-    "/src/features/academic-structure/components/plan-versions/PlanVersionsTable.jsx",
     "/src/features/evaluation/components/GradeGridTable.jsx",
     "/src/features/evaluation/components/TabNotas.jsx"
   ],
-  "noHandMadeNoticeBox": [
-    "/src/features/academic-structure/components/AcademicManagementHome.jsx",
-    "/src/features/academic-structure/components/AttendanceRegimeField.jsx",
-    "/src/features/academic-structure/components/RejectionReasonNotice.jsx",
-    "/src/features/academic-structure/pages/AdministrativoHolidays.jsx",
-    "/src/features/academic-structure/pages/AdministrativoSubjects.jsx",
-    "/src/features/academic-structure/pages/PreceptorNuevoCiclo.jsx",
-    "/src/features/evaluation/components/DirectorGradeGrid.jsx",
-    "/src/features/evaluation/pages/DirectorAprobacionesConfigEvaluacion.jsx"
-  ],
-  "noHandWrittenPageHeading": [
-    "/src/features/academic-structure/pages/DirectorOfertaPorAprobar.jsx",
-    "/src/features/academic-structure/pages/PreceptorNuevoCiclo.jsx",
-    "/src/features/academic-structure/pages/PreceptorOfertaAcademica.jsx",
-    "/src/features/evaluation/pages/DirectorRevisarConfiguracion.jsx",
-    "/src/features/evaluation/pages/DirectorSectionGrades.jsx",
-    "/src/features/evaluation/pages/DocenteClosureSheet.jsx",
-    "/src/features/evaluation/pages/PreceptorMesaExamen.jsx",
-    "/src/features/evaluation/pages/StaffClosureSheet.jsx"
-  ],
   "noSubFloorTextSize": [
-    "/src/features/academic-structure/components/AcademicManagementHome.jsx",
-    "/src/features/academic-structure/components/AttendanceRegimeField.jsx",
-    "/src/features/academic-structure/components/ClassroomModuleSelector.jsx",
-    "/src/features/academic-structure/components/HolidayList.jsx",
-    "/src/features/academic-structure/components/HolidayTypePill.jsx",
-    "/src/features/academic-structure/components/MonthGrid.jsx",
-    "/src/features/academic-structure/components/RejectionReasonNotice.jsx",
-    "/src/features/academic-structure/pages/AdministrativoSubjects.jsx",
-    "/src/features/academic-structure/pages/DirectorAniosLectivos.jsx",
-    "/src/features/academic-structure/pages/DirectorSubjectReview.jsx",
-    "/src/features/academic-structure/pages/PreceptorNuevoCiclo.jsx",
     "/src/features/evaluation/components/GradeEntryCell.jsx",
-    "/src/features/evaluation/components/GradeGridTable.jsx",
-    "/src/features/evaluation/components/SortableColumnHeader.jsx",
-    "/src/features/evaluation/components/TabMesasDeExamen.jsx",
-    "/src/features/evaluation/components/TabNotas.jsx",
-    "/src/features/evaluation/pages/DirectorRevisarConfiguracion.jsx",
-    "/src/features/evaluation/pages/PreceptorMesaExamen.jsx"
-  ],
-  "noTailwindTextScale": [
-    "/src/features/academic-structure/components/ClassroomWeekOccupancy.jsx",
-    "/src/features/academic-structure/components/HolidayTypePill.jsx",
-    "/src/features/academic-structure/components/TermDiffTable.jsx",
-    "/src/features/academic-structure/components/YearBillingConfigPage.jsx",
-    "/src/features/academic-structure/pages/AdministrativoHolidays.jsx",
-    "/src/features/academic-structure/pages/DirectorOfertaPorAprobar.jsx",
-    "/src/features/academic-structure/pages/PreceptorNuevoCiclo.jsx",
-    "/src/features/academic-structure/pages/PreceptorOfertaAcademica.jsx",
-    "/src/features/academic-structure/pages/PreceptorPeriodos.jsx",
-    "/src/features/evaluation/components/AnioColumnFilter.jsx",
-    "/src/features/evaluation/components/ClosureActionBar.jsx",
-    "/src/features/evaluation/components/ClosureAlertsCell.jsx",
-    "/src/features/evaluation/components/ClosureCardList.jsx",
-    "/src/features/evaluation/components/ClosureExportMenu.jsx",
-    "/src/features/evaluation/components/EstadoColumnFilter.jsx",
-    "/src/features/evaluation/components/GradeAuditSheetView.jsx",
-    "/src/features/evaluation/components/GradeCorrectionSteps.jsx",
-    "/src/features/evaluation/components/GradeEntryCell.jsx",
-    "/src/features/evaluation/components/GradeReadCell.jsx",
-    "/src/features/evaluation/components/TabMesasDeExamen.jsx",
-    "/src/features/evaluation/components/TabNotas.jsx",
-    "/src/features/evaluation/components/closureColumns.jsx",
-    "/src/features/evaluation/components/closureListColumns.jsx",
-    "/src/features/evaluation/pages/ClosureListPage.jsx",
-    "/src/features/evaluation/pages/DirectorRevisarConfiguracion.jsx",
-    "/src/features/evaluation/pages/DirectorSectionGrades.jsx",
-    "/src/features/evaluation/pages/DocenteClosureSheet.jsx",
-    "/src/features/evaluation/pages/PreceptorMesaExamen.jsx",
-    "/src/features/evaluation/pages/StaffClosureSheet.jsx"
+    "/src/features/evaluation/components/GradeGridTable.jsx"
   ]
 }

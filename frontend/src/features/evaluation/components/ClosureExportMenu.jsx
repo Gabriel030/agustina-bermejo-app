@@ -15,7 +15,7 @@ export function ClosureExportMenu({ closed, pending, onExport }) {
         <DropdownMenuItem onSelect={() => onExport('xlsx')}>{EXPORT_FORMATS.xlsx.label}</DropdownMenuItem>
         <DropdownMenuItem disabled={!closed} onSelect={() => onExport('pdf')}>
           {EXPORT_FORMATS.pdf.label}
-          {!closed && <span className="ml-1 text-xs text-ink-faint">(al cerrar)</span>}
+          {!closed && <span className="ml-1 text-size-12 text-ink-faint">(al cerrar)</span>}
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

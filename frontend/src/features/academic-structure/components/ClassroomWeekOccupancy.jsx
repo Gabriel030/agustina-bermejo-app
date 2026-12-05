@@ -37,7 +37,7 @@ export function ClassroomWeekOccupancy({ classroomId, classroomName, termId, pro
   return (
     <div className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="font-heading text-base font-bold text-ink">Semana de {classroomName}</h2>
+        <h2 className="font-heading text-size-16 font-bold text-ink">Semana de {classroomName}</h2>
         <Button type="button" variant="outline" size="sm" onClick={onBack}>
           <ArrowLeft className="h-3.5 w-3.5" />
           Volver a la lista

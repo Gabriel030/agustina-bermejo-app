@@ -1,7 +1,8 @@
+import { Notice } from '@/components/Notice';
 import { useId, useReducer, useState } from 'react';
 import { useRoleBasePath } from '@/features/academic-structure/hooks/useRoleBasePath';
 import { useNavigate, useSearchParams, Link } from 'react-router-dom';
-import { ChevronLeft, Plus, CheckCircle2 } from 'lucide-react';
+import { Plus, CheckCircle2 } from 'lucide-react';
 import { PageContainer } from '@/components/PageContainer';
 import { GlassCard } from '@/components/GlassCard';
 import { ChoiceChip } from '@/components/ChoiceChip';
@@ -360,9 +361,7 @@ function SeccionFormInline({ subjectId, subjectStatus, courseSubjectId, subjectN
 
   if (subjectStatus === 'DRAFT') {
     return (
-      <p className="rounded-xl bg-warning-bg px-3 py-2 text-size-12-5 text-warning">
-        {SECTION_ERROR_MESSAGES.SUBJECT_NOT_OPENABLE_FOR_SECTIONS}
-      </p>
+      <Notice tone="warning">{SECTION_ERROR_MESSAGES.SUBJECT_NOT_OPENABLE_FOR_SECTIONS}</Notice>
     );
   }
 
@@ -385,17 +384,17 @@ function SeccionFormInline({ subjectId, subjectStatus, courseSubjectId, subjectN
       <p className="mb-3 text-size-12 font-semibold uppercase tracking-wide text-ink-faint">{subjectName}</p>
       <div className="grid grid-cols-2 gap-3">
         <div className="flex flex-col gap-1">
-          <label htmlFor={`${fieldId}-name`} className="text-size-11 font-medium uppercase tracking-wide text-ink-faint">Nombre / turno</label>
+          <label htmlFor={`${fieldId}-name`} className="text-size-12 font-medium uppercase tracking-wide text-ink-faint">Nombre / turno</label>
           <Input id={`${fieldId}-name`} placeholder="Ej: A, Turno mañana…" value={nombre} onChange={(e) => setNombre(e.target.value)} />
         </div>
         <div className="flex flex-col gap-1">
-          <label htmlFor={`${fieldId}-capacity`} className="text-size-11 font-medium uppercase tracking-wide text-ink-faint">Cupo</label>
+          <label htmlFor={`${fieldId}-capacity`} className="text-size-12 font-medium uppercase tracking-wide text-ink-faint">Cupo</label>
           <Input id={`${fieldId}-capacity`} type="number" min="1" placeholder="Ej: 30" value={cupo} onChange={(e) => setCupo(e.target.value)} />
         </div>
       </div>
 
       <div className="mt-3 flex flex-col gap-1">
-        <label htmlFor={`${fieldId}-instructor`} className="text-size-11 font-medium uppercase tracking-wide text-ink-faint">Docente titular</label>
+        <label htmlFor={`${fieldId}-instructor`} className="text-size-12 font-medium uppercase tracking-wide text-ink-faint">Docente titular</label>
         <NativeSelect
           id={`${fieldId}-instructor`}
           value={instructorId}
@@ -407,7 +406,7 @@ function SeccionFormInline({ subjectId, subjectStatus, courseSubjectId, subjectN
       </div>
 
       <div className="mt-3 flex flex-col gap-1">
-        <label className="text-size-11 font-medium uppercase tracking-wide text-ink-faint">Día</label>
+        <label className="text-size-12 font-medium uppercase tracking-wide text-ink-faint">Día</label>
         <div className="flex flex-wrap gap-1.5">
           {DIAS.map((d) => (
             <ChoiceChip key={d.id} shape="rounded" size="xs" selected={dia === d.id} onClick={() => setDia(d.id)}>
@@ -419,17 +418,17 @@ function SeccionFormInline({ subjectId, subjectStatus, courseSubjectId, subjectN
 
       <div className="mt-3 grid grid-cols-2 gap-3">
         <div className="flex flex-col gap-1">
-          <label htmlFor={`${fieldId}-start`} className="text-size-11 font-medium uppercase tracking-wide text-ink-faint">Horario inicio</label>
+          <label htmlFor={`${fieldId}-start`} className="text-size-12 font-medium uppercase tracking-wide text-ink-faint">Horario inicio</label>
           <Input id={`${fieldId}-start`} type="time" value={horaInicio} onChange={(e) => setHoraInicio(e.target.value)} />
         </div>
         <div className="flex flex-col gap-1">
-          <label htmlFor={`${fieldId}-end`} className="text-size-11 font-medium uppercase tracking-wide text-ink-faint">Horario fin</label>
+          <label htmlFor={`${fieldId}-end`} className="text-size-12 font-medium uppercase tracking-wide text-ink-faint">Horario fin</label>
           <Input id={`${fieldId}-end`} type="time" value={horaFin} onChange={(e) => setHoraFin(e.target.value)} />
         </div>
       </div>
 
       <div className="mt-3 flex flex-col gap-1">
-        <label htmlFor={`${fieldId}-classroom`} className="text-size-11 font-medium uppercase tracking-wide text-ink-faint">Aula</label>
+        <label htmlFor={`${fieldId}-classroom`} className="text-size-12 font-medium uppercase tracking-wide text-ink-faint">Aula</label>
         <NativeSelect
           id={`${fieldId}-classroom`}
           value={aulaId}
@@ -529,7 +528,7 @@ function Paso2Comisiones({ state, dispatch }) {
                 <div className="flex items-center justify-between">
                   <span className="font-heading text-size-13-5 font-semibold text-ink">{subjectName}</span>
                   {secciones.length > 0 && (
-                    <span className="rounded-full bg-success-soft px-2.5 py-0.5 text-size-11 font-medium text-success">
+                    <span className="rounded-full bg-success-soft px-2.5 py-0.5 text-size-12 font-medium text-success">
                       {sectionCountLabel(secciones.length)}
                     </span>
                   )}
@@ -597,11 +596,11 @@ function Paso3Resumen({ state, dispatch }) {
       <GlassCard className="flex flex-col gap-4 p-5">
         <div className="grid grid-cols-2 gap-x-8 gap-y-3">
           <div>
-            <p className="text-size-11 font-medium uppercase tracking-wide text-ink-faint">Período</p>
+            <p className="text-size-12 font-medium uppercase tracking-wide text-ink-faint">Período</p>
             <p className="mt-0.5 text-size-14 font-medium text-ink">{state.termName || '—'}</p>
           </div>
           <div>
-            <p className="text-size-11 font-medium uppercase tracking-wide text-ink-faint">{state.tipo === 'programa' ? 'Carrera' : 'Curso'}</p>
+            <p className="text-size-12 font-medium uppercase tracking-wide text-ink-faint">{state.tipo === 'programa' ? 'Carrera' : 'Curso'}</p>
             <p className="mt-0.5 text-size-14 font-medium text-ink">{state.entityName || '—'}</p>
           </div>
         </div>
@@ -707,19 +706,8 @@ export function PreceptorNuevoCiclo() {
   }
 
   return (
-    <PageContainer>
+    <PageContainer title="Alta de ciclo académico" back={{ to: `${basePath}/oferta-academica`, label: 'Oferta académica' }}>
       <div className="flex flex-col gap-5">
-        <div>
-          <Link
-            to={`${basePath}/oferta-academica`}
-            className="mb-1 flex items-center gap-1 text-size-12 text-ink-faint hover:text-ink"
-          >
-            <ChevronLeft className="h-3.5 w-3.5" />
-            Oferta académica
-          </Link>
-          <h1 className="font-heading text-xl font-bold text-ink">Alta de ciclo académico</h1>
-        </div>
-
         {initialCycleId
           ? <ResumedCycleGate cycleId={initialCycleId} onCycleCreated={handleCycleCreated} />
           : <CycleWizard resumedCycle={null} onCycleCreated={handleCycleCreated} />}
