@@ -132,18 +132,18 @@ export function PreceptorOfertaAcademica() {
   );
 
   return (
-    <PageContainer>
+    <PageContainer
+      title="Oferta académica"
+      action={
+        basePath !== '/director' && (
+          <Button variant="primary" onClick={() => navigate(`${basePath}/oferta-academica/nuevo-ciclo`)}>
+            <Plus className="mr-1.5 h-4 w-4" />
+            Iniciar alta de ciclo
+          </Button>
+        )
+      }
+    >
       <div className="flex flex-col gap-4">
-        <div className="flex items-center justify-between">
-          <h1 className="font-heading text-xl font-bold text-ink">Oferta académica</h1>
-          {basePath !== '/director' && (
-            <Button variant="primary" onClick={() => navigate(`${basePath}/oferta-academica/nuevo-ciclo`)}>
-              <Plus className="mr-1.5 h-4 w-4" />
-              Iniciar alta de ciclo
-            </Button>
-          )}
-        </div>
-
         <GlassCard className="flex flex-col gap-3 p-4">
           <div className="relative">
             <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-ink-faint" />

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Plus } from 'lucide-react';
 import { NOMBRES_DIA_SEMANA, construirGrillaDeMes } from '@/lib/calendario';
+import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 
 function toIso(year, month, day) {
@@ -71,7 +72,7 @@ export function MonthGrid({ year, month, entries, todayIso, selectedIso, onSelec
           <span
             key={`${name}-${index}`}
             role="columnheader"
-            className="py-1 text-center text-size-11 font-bold uppercase tracking-widest text-ink-faint"
+            className="py-1 text-center text-size-12 font-bold uppercase tracking-widest text-ink-faint"
           >
             {name}
           </span>
@@ -88,8 +89,10 @@ export function MonthGrid({ year, month, entries, todayIso, selectedIso, onSelec
             const weekend = dayIndex >= 5;
             return (
               <div key={dayIndex} role="gridcell" aria-selected={selected} className="min-w-0">
-                <button
+                <Button
                   type="button"
+                  variant="ghost"
+                  size="inline"
                   data-day={day}
                   tabIndex={tabDay === day ? 0 : -1}
                   aria-label={`${day} de ${nombre.toLowerCase()}${entry ? `: ${entry.label}, ${entry.typeLabel}` : ', sin feriado'}`}
@@ -99,11 +102,11 @@ export function MonthGrid({ year, month, entries, todayIso, selectedIso, onSelec
                   }}
                   onKeyDown={(event) => handleKeyDown(event, day)}
                   className={cn(
-                    'group relative flex border-transparent min-h-14 w-full flex-col items-start gap-0.5 overflow-hidden rounded-xl border p-1.5 text-left transition-colors sm:min-h-20 sm:p-2',
-                    'focus-visible:ring-0 focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-(--focus-ring)',
-                    entry ? entry.cellClass : weekend ? 'border-transparent bg-neutral-bg/70 hover:border-border hover:bg-surface' : 'border-transparent bg-neutral-bg/35 hover:border-border hover:bg-surface',
+                    'group relative flex min-h-14 w-full flex-col items-start justify-start gap-0.5 overflow-hidden rounded-xl border border-transparent p-1.5 text-left font-normal transition-colors sm:min-h-20 sm:p-2',
+                    'focus-visible:border-transparent focus-visible:ring-0 focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-(--focus-ring)',
+                    entry ? cn('hover:bg-transparent dark:hover:bg-transparent', entry.cellClass) : weekend ? 'border-transparent bg-neutral-bg/70 hover:border-border hover:bg-surface dark:hover:bg-surface' : 'border-transparent bg-neutral-bg/35 hover:border-border hover:bg-surface dark:hover:bg-surface',
                     entry && 'hover:brightness-95',
-                    selected && 'border-2 border-ink shadow-popover',
+                    selected && 'border-2 border-ink shadow-popover focus-visible:border-ink',
                   )}
                 >
                   <span
@@ -116,13 +119,13 @@ export function MonthGrid({ year, month, entries, todayIso, selectedIso, onSelec
                   </span>
                   {entry && (
                     <>
-                      <span className="line-clamp-2 hidden text-size-11-5 font-semibold leading-tight sm:block" title={entry.label}>
+                      <span className="line-clamp-2 hidden text-size-12 font-semibold leading-tight sm:block" title={entry.label}>
                         {entry.label}
                       </span>
                       <span
                         aria-hidden="true"
                         className={cn(
-                          'grid h-5 sm:absolute sm:right-1 sm:top-1 min-w-5 place-items-center rounded-md border-[1.5px] px-0.5 text-size-10-5 font-extrabold leading-none',
+                          'grid h-5 sm:absolute sm:right-1 sm:top-1 min-w-5 place-items-center rounded-md border-[1.5px] px-0.5 text-size-12 font-extrabold leading-none',
                           'border-current',
                         )}
                       >
@@ -136,7 +139,7 @@ export function MonthGrid({ year, month, entries, todayIso, selectedIso, onSelec
                       className="absolute bottom-1.5 right-1.5 size-4 text-ink-faint opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100"
                     />
                   )}
-                </button>
+                </Button>
               </div>
             );
           })}

@@ -24,12 +24,8 @@ export function DirectorSectionGrades() {
   ];
 
   return (
-    <PageContainer className="gap-3 md:gap-6">
-      <div className="flex flex-col gap-1.5">
-        <Breadcrumb items={breadcrumb} />
-        <h1 className="font-heading text-xl font-bold text-ink md:text-2xl">Notas de la comisión</h1>
-        {section && <p className="text-size-12-5 text-ink-faint">{describeSection(section)}</p>}
-      </div>
+    <PageContainer className="gap-3 md:gap-6" title="Notas de la comisión" description={section && describeSection(section)}>
+      <Breadcrumb items={breadcrumb} />
       {cycle && <DirectorGradeGrid sectionId={sectionId} kind={kind} />}
     </PageContainer>
   );

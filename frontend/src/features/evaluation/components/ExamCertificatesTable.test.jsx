@@ -31,4 +31,10 @@ describe('ExamCertificatesTable', () => {
     expect(screen.queryByRole('button', { name: /PDF|Revocar constancia/ })).not.toBeInTheDocument();
     expect(document.body).not.toHaveTextContent(/null|undefined/);
   });
+
+  it('shows an empty state when there are no candidates', () => {
+    renderTable([]);
+
+    expect(screen.getByText('Todavía no hay presentes')).toBeInTheDocument();
+  });
 });

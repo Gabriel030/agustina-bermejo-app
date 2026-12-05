@@ -55,6 +55,22 @@ describe('TabNotas — load failure', () => {
   });
 });
 
+describe('TabNotas — sort state', () => {
+  beforeEach(() => {
+    vi.mocked(useGrillaDeMaterias).mockReset();
+  });
+
+  it('marks only the sorted column header with aria-sort', () => {
+    vi.mocked(useGrillaDeMaterias).mockReturnValue(
+      grid({ estadoDe: (id) => (id === 'subjectName' ? { direccion: 'desc', prioridad: 1 } : null) }),
+    );
+    renderWithProviders(<TabNotas carreraId={5} />);
+
+    expect(screen.getByRole('columnheader', { name: /Materia/ })).toHaveAttribute('aria-sort', 'descending');
+    expect(screen.getByRole('columnheader', { name: /Año/ })).not.toHaveAttribute('aria-sort');
+  });
+});
+
 describe('TabNotas — corrected grades', () => {
   it('shows the previous score and a Corregida tag only for a corrected grade', async () => {
     vi.mocked(useGrillaDeMaterias).mockReturnValue(

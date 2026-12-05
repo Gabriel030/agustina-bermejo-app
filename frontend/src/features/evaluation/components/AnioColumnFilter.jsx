@@ -10,7 +10,7 @@ export function AnioColumnFilter({ anios, value, onChange }) {
     <Select value={value} onValueChange={onChange}>
       <SelectTrigger
         size="sm"
-        className="h-auto gap-1 border-none bg-transparent p-0 text-xs font-semibold text-ink-faint shadow-none hover:text-ink data-[state=open]:text-ink"
+        className="h-auto gap-1 border-none bg-transparent p-0 text-size-12 font-semibold text-ink-faint shadow-none hover:text-ink data-[state=open]:text-ink"
       >
         <SelectValue />
       </SelectTrigger>
