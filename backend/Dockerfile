@@ -7,9 +7,16 @@ RUN mkdir -p /root/.m2 && printf '%s\n' \
   > /root/.m2/toolchains.xml
 COPY .mvn .mvn
 COPY mvnw pom.xml ./
-RUN --mount=type=cache,target=/root/.m2/repository ./mvnw -B -q dependency:go-offline -DskipTests || true
+RUN --mount=type=cache,target=/root/.m2/wrapper \
+    for attempt in 1 2 3 4; do \
+      ./mvnw -B -v && exit 0; \
+      echo "mvnw -v failed on attempt $attempt"; \
+      [ "$attempt" -lt 4 ] && sleep $((attempt * 10)); \
+    done; \
+    exit 1
+RUN --mount=type=cache,target=/root/.m2/wrapper --mount=type=cache,target=/root/.m2/repository ./mvnw -B -q dependency:go-offline -DskipTests || true
 COPY src src
-RUN --mount=type=cache,target=/root/.m2/repository ./mvnw -B -q package -DskipTests \
+RUN --mount=type=cache,target=/root/.m2/wrapper --mount=type=cache,target=/root/.m2/repository ./mvnw -B -q package -DskipTests \
  && mkdir /out && cp target/*.jar /out/app.jar
 
 FROM eclipse-temurin:21-jre-alpine
