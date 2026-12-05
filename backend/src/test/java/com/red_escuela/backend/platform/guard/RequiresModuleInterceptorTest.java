@@ -1,6 +1,7 @@
 package com.red_escuela.backend.platform.guard;
 
 import com.red_escuela.backend.platform.api.BillingModeGate;
+import com.red_escuela.backend.platform.api.FeatureQuery;
 import com.red_escuela.backend.shared.module.RequiresModule;
 import com.red_escuela.backend.platform.domain.FeatureSnapshot;
 import com.red_escuela.backend.platform.domain.FeatureState;
@@ -56,7 +57,7 @@ class RequiresModuleInterceptorTest {
         FeatureSnapshotHolder holder = Mockito.mock(FeatureSnapshotHolder.class);
         Mockito.when(holder.current()).thenReturn(new FeatureSnapshot(
                 Map.of(FeatureCode.BILLING, FeatureState.billing(mode, 0)), Instant.parse("2026-10-31T12:00:00Z")));
-        return new RequiresModuleInterceptor(new ModuleGuard(new BillingModeGate(holder)));
+        return new RequiresModuleInterceptor(new ModuleGuard(new BillingModeGate(holder), new FeatureQuery(holder)));
     }
 
     private static boolean passes(BillingMode mode, Object controller, String method, String httpMethod) throws Exception {

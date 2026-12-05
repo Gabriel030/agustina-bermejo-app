@@ -16,6 +16,7 @@ import com.red_escuela.backend.billing.pricing.service.PriceVersionActivator;
 import com.red_escuela.backend.billing.run.operation.NightlyBillingJob;
 import com.red_escuela.backend.billing.run.service.NightlyBillingRunner;
 import com.red_escuela.backend.platform.api.BillingModeGate;
+import com.red_escuela.backend.platform.api.FeatureQuery;
 import com.red_escuela.backend.platform.domain.FeatureSnapshot;
 import com.red_escuela.backend.platform.domain.FeatureState;
 import com.red_escuela.backend.platform.guard.ModuleGuard;
@@ -59,7 +60,7 @@ class BillingJobsAndListenersGuardTest {
         FeatureSnapshotHolder holder = mock(FeatureSnapshotHolder.class);
         Mockito.when(holder.current()).thenReturn(new FeatureSnapshot(
                 Map.of(FeatureCode.BILLING, FeatureState.billing(mode, 0)), Instant.parse("2027-03-10T12:00:00Z")));
-        return new ModuleGuardAspect(new ModuleGuard(new BillingModeGate(holder)));
+        return new ModuleGuardAspect(new ModuleGuard(new BillingModeGate(holder), new FeatureQuery(holder)));
     }
 
     private static <T> T guarded(T target, BillingMode mode) {

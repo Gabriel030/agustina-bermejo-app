@@ -72,6 +72,10 @@ public class AttendanceStandingReader {
         return enrollmentIds.isEmpty() ? Map.of() : standingsOf(null, queryCourseEnrollments(enrollmentIds));
     }
 
+    public List<String> countableAbsenceStatusNames() {
+        return AttendanceStatus.absenceStatuses().stream().map(Enum::name).toList();
+    }
+
     public AttendanceStanding emptyStanding(Percentage maxAbsenceRate) {
         return standingOf(maxAbsenceRate, null);
     }

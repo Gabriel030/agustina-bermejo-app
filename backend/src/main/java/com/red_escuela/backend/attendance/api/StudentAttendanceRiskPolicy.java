@@ -1,6 +1,5 @@
-package com.red_escuela.backend.attendance.policy;
+package com.red_escuela.backend.attendance.api;
 
-import com.red_escuela.backend.attendance.api.AttendanceStanding;
 import com.red_escuela.backend.identity.api.StudentAttendanceRisk;
 
 import java.math.BigDecimal;
@@ -10,6 +9,10 @@ public final class StudentAttendanceRiskPolicy {
     private static final BigDecimal NEAR_LIMIT_SHARE = new BigDecimal("0.8");
 
     private StudentAttendanceRiskPolicy() {
+    }
+
+    public static BigDecimal nearLimitShare() {
+        return NEAR_LIMIT_SHARE;
     }
 
     public static StudentAttendanceRisk classify(AttendanceStanding standing) {
