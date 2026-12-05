@@ -51,11 +51,11 @@ function SettingRow({ field, saved, value, error, changed, onChange, onBlur }) {
           <>
             <label htmlFor={inputId} className="flex min-h-11 cursor-pointer items-center gap-3">
               <Switch id={inputId} checked={value} onCheckedChange={onChange} aria-labelledby={`${inputId}-label`} aria-describedby={hintId} />
-              <span className="min-w-24 text-sm font-semibold text-ink" aria-hidden="true">
+              <span className="min-w-24 text-size-14 font-semibold text-ink" aria-hidden="true">
                 {value ? 'Activado' : 'Desactivado'}
               </span>
             </label>
-            <span id={hintId} className="text-xs text-ink-faint">
+            <span id={hintId} className="text-size-12 text-ink-faint">
               Hoy: {saved ? 'activado' : 'desactivado'}
             </span>
           </>
@@ -74,13 +74,13 @@ function SettingRow({ field, saved, value, error, changed, onChange, onBlur }) {
                 onChange={(event) => onChange(event.target.value)}
                 onBlur={onBlur}
               />
-              <span className="text-sm text-ink-soft">{field.unit}</span>
+              <span className="text-size-14 text-ink-soft">{field.unit}</span>
             </div>
-            <span id={hintId} className="text-xs tabular-nums text-ink-faint">
+            <span id={hintId} className="text-size-12 tabular-nums text-ink-faint">
               Entre {field.min} y {field.max} · Hoy: {saved}
             </span>
             {error && (
-              <span id={errorId} role="alert" className="flex items-center gap-1 text-xs font-medium text-danger">
+              <span id={errorId} role="alert" className="flex items-center gap-1 text-size-12 font-medium text-danger">
                 <AlertCircle className="size-3.5 shrink-0" aria-hidden="true" />
                 {error}
               </span>
@@ -122,7 +122,7 @@ function ChangesBar({ count, invalidCount, onDiscard, onReview }) {
       summary={
         <span aria-live="polite" aria-atomic="true">
         {count === 0 ? (
-          <span className="text-sm font-semibold text-ink-faint">Sin cambios por guardar</span>
+          <span className="text-size-14 font-semibold text-ink-faint">Sin cambios por guardar</span>
         ) : (
           <StatusPill tone="accent" className="text-size-13" icon={AlertCircle}>
             {count} {count === 1 ? 'cambio sin guardar' : 'cambios sin guardar'}
@@ -238,13 +238,13 @@ function SettingsEditor({ settings }) {
       <>
         {stepper}
         {saveError && (
-          <Notice tone="danger" role="alert" className="flex items-start gap-2 px-4 py-3 text-sm">
+          <Notice tone="danger" role="alert" className="flex items-start gap-2 px-4 py-3 text-size-14">
             <AlertCircle className="mt-0.5 size-4 shrink-0 text-danger" aria-hidden="true" />
             <span>{saveError} Tus cambios siguen acá.</span>
           </Notice>
         )}
         <GlassCard className="flex flex-col gap-4 p-5">
-          <h2 ref={confirmHeadingRef} tabIndex={-1} className="font-heading text-lg font-semibold text-ink outline-none">
+          <h2 ref={confirmHeadingRef} tabIndex={-1} className="font-heading text-size-17 font-semibold text-ink outline-none">
             Qué cambia
           </h2>
           <ChangesTable rows={rows} />
@@ -269,7 +269,7 @@ function SettingsEditor({ settings }) {
       <GlassCard className="flex flex-col divide-y divide-border px-5 py-2">
         {SETTING_GROUPS.map((group) => (
           <section key={group.key} aria-labelledby={`group-${group.key}`} className="py-2 first:pt-0 last:pb-0">
-            <h2 id={`group-${group.key}`} className="pt-3 text-xs font-bold uppercase tracking-wide text-ink-faint">
+            <h2 id={`group-${group.key}`} className="pt-3 text-size-12 font-bold uppercase tracking-wide text-ink-faint">
               {group.label}
             </h2>
             <div className="divide-y divide-border">

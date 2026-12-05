@@ -106,7 +106,7 @@ export function InvitationWaveListPage() {
                     </Link>
                   </Button>
                 ) : (
-                  <p className="text-sm text-ink-faint">Un Director o Administrativo con permiso puede crearla.</p>
+                  <p className="text-size-14 text-ink-faint">Un Director o Administrativo con permiso puede crearla.</p>
                 )
               }
             />

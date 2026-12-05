@@ -32,8 +32,8 @@ function CountList({ items, label }) {
 function BlockerList({ blockers }) {
   return (
     <GlassCard className="flex flex-col gap-2 p-4">
-      <h2 className="font-heading text-base font-semibold text-ink">Qué lo impide</h2>
-      <ul className="list-disc space-y-1 pl-5 text-sm text-ink-soft" aria-label="Motivos">
+      <h2 className="font-heading text-size-16 font-semibold text-ink">Qué lo impide</h2>
+      <ul className="list-disc space-y-1 pl-5 text-size-14 text-ink-soft" aria-label="Motivos">
         {blockers.map((blocker, index) => (
           <li key={`${blocker.entityType}-${blocker.naturalKey}-${index}`}>
             {blocker.reason}
@@ -95,7 +95,7 @@ export function DataImportRollbackPage() {
       title="Deshacer la importación"
       description={`Se borra todo lo que creó «${batch.name}». Lo que ya existía antes no se toca.`}
     >
-      <Link to={detailPath(id)} className="w-fit text-sm font-semibold text-primary hover:underline">
+      <Link to={detailPath(id)} className="w-fit text-size-14 font-semibold text-primary hover:underline">
         Volver al reporte
       </Link>
       {!eligible && <Notice tone="warning">Esta importación ya no se puede deshacer.</Notice>}
@@ -110,13 +110,13 @@ export function DataImportRollbackPage() {
       {eligible && data && (
         <>
           <GlassCard className="flex flex-col gap-2 p-4">
-            <h2 className="font-heading text-base font-semibold text-ink">Se va a borrar</h2>
+            <h2 className="font-heading text-size-16 font-semibold text-ink">Se va a borrar</h2>
             <CountList items={data.created} label="Se va a borrar" />
           </GlassCard>
           {data.retained.length > 0 && (
             <GlassCard className="flex flex-col gap-2 p-4">
-              <h2 className="font-heading text-base font-semibold text-ink">Se conserva</h2>
-              <p className="text-sm text-ink-soft">La estructura académica se carga aparte y no se deshace.</p>
+              <h2 className="font-heading text-size-16 font-semibold text-ink">Se conserva</h2>
+              <p className="text-size-14 text-ink-soft">La estructura académica se carga aparte y no se deshace.</p>
               <CountList items={data.retained} label="Se conserva" />
             </GlassCard>
           )}

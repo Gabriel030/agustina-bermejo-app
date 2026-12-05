@@ -9,6 +9,7 @@ import { Paginador } from '@/components/Paginador';
 import { StatCard } from '@/components/StatCard';
 import { StatusPill } from '@/components/StatusPill';
 import { Breadcrumb } from '@/components/Breadcrumb';
+import { Notice } from '@/components/Notice';
 import { Skeleton } from '@/components/Skeleton';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { DataTable } from '@/components/table/DataTable';
@@ -44,9 +45,9 @@ function buildColumns(nextPosition, queue, canAct) {
       enableSorting: false,
       cell: ({ row }) => (
         <span className="inline-flex items-center gap-2">
-          <span className="inline-grid h-7 min-w-9 place-items-center rounded-md bg-neutral-bg px-1.5 font-semibold tabular-nums text-ink">
+          <StatusPill tone="neutral" className="min-w-9 justify-center text-size-12">
             {row.original.position}
-          </span>
+          </StatusPill>
           {row.original.position === nextPosition && <StatusPill tone="accent">Próximo</StatusPill>}
         </span>
       ),
@@ -178,13 +179,12 @@ function HistoryTab({ kind, id, active }) {
   );
 }
 
-function Notice({ icon: Icon, tone, children }) {
-  const toneClass = tone === 'info' ? 'bg-accent-soft text-primary' : 'bg-success-bg text-pill-success';
+function IconNotice({ icon: Icon, tone, children }) {
   return (
-    <div role="status" className={`flex items-start gap-2 rounded-md px-3 py-2.5 text-size-13 ${toneClass}`}>
-      <Icon className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+    <Notice tone={tone} role="status" className="flex items-start gap-2">
+      <Icon className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
       <span>{children}</span>
-    </div>
+    </Notice>
   );
 }
 
@@ -228,28 +228,28 @@ export function ListaDeEsperaDetalle() {
         ]}
       />
       {isReadOnly && (
-        <Notice icon={Eye} tone="info">
+        <IconNotice icon={Eye} tone="accent">
           Modo solo lectura. Promover, mover y quitar lo hacen Administrativo y Dirección.
-        </Notice>
+        </IconNotice>
       )}
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
         <StatCard label="Cupo">
-          <span className="font-heading text-2xl font-bold text-ink">{data.capacity ?? 'Sin límite'}</span>
+          <span className="font-heading text-size-22 font-bold text-ink">{data.capacity ?? 'Sin límite'}</span>
         </StatCard>
         <StatCard label="Ocupados">
-          <span className="font-heading text-2xl font-bold text-ink">{data.occupied}</span>
+          <span className="font-heading text-size-22 font-bold text-ink">{data.occupied}</span>
         </StatCard>
         <StatCard label="Lugares libres">
-          <span className="font-heading text-2xl font-bold text-ink">{data.free ?? '—'}</span>
+          <span className="font-heading text-size-22 font-bold text-ink">{data.free ?? '—'}</span>
         </StatCard>
         <StatCard label="Esperando">
-          <span className="font-heading text-2xl font-bold text-ink">{data.waiting}</span>
+          <span className="font-heading text-size-22 font-bold text-ink">{data.waiting}</span>
         </StatCard>
       </div>
       {hasFreeSeat && (
-        <Notice icon={Info} tone="ok">
+        <IconNotice icon={Info} tone="success">
           {data.free === 1 ? 'Hay 1 lugar libre' : `Hay ${data.free} lugares libres`} y todavía no se promovió a nadie de la cola.
-        </Notice>
+        </IconNotice>
       )}
       <Tabs className="gap-4" value={tab} onValueChange={setTab}>
         <TabsList variant="line">

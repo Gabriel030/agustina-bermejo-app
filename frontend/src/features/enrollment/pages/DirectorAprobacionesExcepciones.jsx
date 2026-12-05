@@ -15,7 +15,7 @@ function Fila({ e, esHistorial }) {
   return (
     <Link
       to={`/director/aprobaciones/excepciones/${e.id}`}
-      className="flex items-center justify-between gap-4 rounded-2xl px-4 py-3 transition-colors hover:bg-neutral-bg/60"
+      className="flex items-center justify-between gap-4 rounded-2xl px-4 py-3 transition-colors hover:bg-(--row-hover)"
     >
       <div>
         <div className="font-heading text-size-14 font-semibold text-ink">

@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { ClipboardList, FileCheck2, Megaphone } from 'lucide-react';
 import { PageContainer } from '@/components/PageContainer';
+import { PageTitle } from '@/components/PageTitle';
 import { GlassCard } from '@/components/GlassCard';
 import { StatCard } from '@/components/StatCard';
 import { StatusPill } from '@/components/StatusPill';
@@ -55,7 +56,7 @@ function buildColumns() {
       header: 'Alumno',
       accessorKey: 'studentName',
       sortingFn: (a, b) => a.original.studentName.localeCompare(b.original.studentName, 'es'),
-      meta: { stickyStart: true, filterColumnId: 'exceedsAbsenceLimit', headerClassName: 'min-w-[148px] max-w-[148px]' },
+      meta: { stickyStart: true, cardTitle: true, filterColumnId: 'exceedsAbsenceLimit', headerClassName: 'min-w-[148px] max-w-[148px]' },
       cell: ({ row }) => (
         <div className="flex min-w-0 flex-col items-start gap-0.5 whitespace-normal">
           <span className="text-size-13 font-semibold leading-tight text-ink">{row.original.studentName}</span>
@@ -152,7 +153,7 @@ export function StaffSectionRoster() {
       <div className="flex flex-col gap-1.5">
         <Breadcrumb items={breadcrumb} />
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h1 className="font-heading text-xl font-bold text-ink md:text-2xl">Inscriptos y asistencia</h1>
+          <PageTitle>Inscriptos y asistencia</PageTitle>
           <div className="flex flex-wrap gap-2 max-md:w-full">
             {basePath === '/director' && (
               <Button variant="outline" className="max-md:flex-1" onClick={() => navigate(`${basePath}/oferta-academica/ciclos/${cycleId}/comisiones/${sectionId}/notas`)}>
@@ -223,7 +224,6 @@ export function StaffSectionRoster() {
             <Buscador value={search} onChange={setSearch} placeholder="Buscar por nombre o DNI" />
             <DataTable
               compact
-              mobileLayout="scroll"
               columns={columns}
               data={visibleEntries}
               getRowId={(entry) => String(entry.enrollmentId)}

@@ -34,7 +34,7 @@ function prospect(overrides = {}) {
 }
 
 async function openProspectsTab(user) {
-  await user.click(screen.getByRole('tab', { name: 'Prospectos' }));
+  await user.click(screen.getByRole('button', { name: 'Prospectos' }));
 }
 
 describe('PadronAlumnos prospects tab', () => {
@@ -226,7 +226,7 @@ describe('PadronAlumnos withdrawn students', () => {
     serveStudents([student({ ...withdrawn, withdrawalReason: 'Cambio de ciudad' })]);
     const user = userEvent.setup();
     renderWithProviders(<PadronAlumnos />);
-    await user.click(screen.getByRole('tab', { name: 'Bajas' }));
+    await user.click(screen.getByRole('button', { name: 'Bajas' }));
 
     expect(await screen.findByText('Baja el 05/10/2026')).toBeInTheDocument();
     expect(screen.getByText('Motivo: Cambio de ciudad')).toBeInTheDocument();
@@ -238,7 +238,7 @@ describe('PadronAlumnos withdrawn students', () => {
     serveStudents([student(withdrawn)]);
     const user = userEvent.setup();
     renderWithProviders(<PadronAlumnos />);
-    await user.click(screen.getByRole('tab', { name: 'Bajas' }));
+    await user.click(screen.getByRole('button', { name: 'Bajas' }));
 
     expect(await screen.findByText('Baja el 05/10/2026')).toBeInTheDocument();
     expect(screen.queryByText(/Motivo:/)).not.toBeInTheDocument();

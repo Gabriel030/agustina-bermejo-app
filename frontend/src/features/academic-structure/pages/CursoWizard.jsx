@@ -1,6 +1,5 @@
 import { useReducer, useState } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
-import { ChevronLeft } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
 import { PageContainer } from '@/components/PageContainer';
 import { GlassCard } from '@/components/GlassCard';
@@ -310,19 +309,11 @@ export function CursoWizard() {
   }
 
   return (
-    <PageContainer>
+    <PageContainer
+      back={{ to: '/administrativo/gestion-academica?section=cursos', label: 'Cursos' }}
+      title="Nuevo curso"
+    >
       <div className="flex flex-col gap-4">
-        <div>
-          <Link
-            to="/administrativo/gestion-academica?section=cursos"
-            className="mb-1 flex items-center gap-1 text-size-12 text-ink-faint hover:text-ink"
-          >
-            <ChevronLeft className="h-3.5 w-3.5" />
-            Cursos
-          </Link>
-          <h1 className="font-heading text-xl font-bold text-ink">Nuevo curso</h1>
-        </div>
-
         <Stepper
           pasos={PASOS}
           pasoActual={state.paso}

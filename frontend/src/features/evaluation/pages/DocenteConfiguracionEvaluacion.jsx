@@ -6,6 +6,7 @@ import { Skeleton } from '@/components/Skeleton';
 import { LoadErrorState } from '@/components/LoadErrorState';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { Notice } from '@/components/Notice';
 import { cn } from '@/lib/utils';
 import { CalendarioConfiguracion } from '@/features/evaluation/components/CalendarioConfiguracion';
 import {
@@ -46,7 +47,7 @@ function CampoFecha({ label, value, onChange, disabled, error, min, max }) {
   const completo = !!value && !error;
   return (
     <div className="flex flex-col gap-1.5">
-      <label className="text-xs font-semibold text-ink-soft">{label}</label>
+      <label className="text-size-12 font-semibold text-ink-soft">{label}</label>
       <div className="relative">
         <Input
           type="date"
@@ -65,7 +66,7 @@ function CampoFecha({ label, value, onChange, disabled, error, min, max }) {
         />
         {completo && !disabled && <Check className="pointer-events-none absolute right-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-success" />}
       </div>
-      {error && <span className="text-size-11-5 font-semibold text-danger">{error}</span>}
+      {error && <span className="text-size-12 font-semibold text-danger">{error}</span>}
     </div>
   );
 }
@@ -159,68 +160,68 @@ export function DocenteConfiguracionEvaluacion() {
   return (
     <>
       {config.rejectionReason && (
-        <div className="text-sm font-semibold text-danger">Rechazada: &ldquo;{config.rejectionReason}&rdquo;</div>
+        <div className="text-size-14 font-semibold text-danger">Rechazada: &ldquo;{config.rejectionReason}&rdquo;</div>
       )}
 
       <GlassCard className="flex flex-wrap items-center gap-7 p-4">
         <div>
-          <div className="text-size-11 font-semibold uppercase text-ink-faint">Apertura del cuatrimestre</div>
-          <div className="text-sm font-bold text-ink">{formatearFecha(config.termStartDate) ?? '—'}</div>
+          <div className="text-size-12 font-semibold uppercase text-ink-faint">Apertura del cuatrimestre</div>
+          <div className="text-size-14 font-bold text-ink">{formatearFecha(config.termStartDate) ?? '—'}</div>
         </div>
         <div>
-          <div className="text-size-11 font-semibold uppercase text-ink-faint">Cierre del cuatrimestre</div>
-          <div className="text-sm font-bold text-ink">{formatearFecha(config.termEndDate) ?? '—'}</div>
+          <div className="text-size-12 font-semibold uppercase text-ink-faint">Cierre del cuatrimestre</div>
+          <div className="text-size-14 font-bold text-ink">{formatearFecha(config.termEndDate) ?? '—'}</div>
         </div>
         <div>
-          <div className="text-size-11 font-semibold uppercase text-warning">Apertura de inscripción</div>
-          <div className="text-sm font-bold text-ink">{formatearFecha(config.termEnrollmentStart) ?? '—'}</div>
+          <div className="text-size-12 font-semibold uppercase text-warning">Apertura de inscripción</div>
+          <div className="text-size-14 font-bold text-ink">{formatearFecha(config.termEnrollmentStart) ?? '—'}</div>
         </div>
       </GlassCard>
 
       <GlassCard className="p-5">
         <div className="mb-4 flex items-center gap-2 font-heading text-size-15 font-semibold text-ink">
           Esquema institucional vigente
-          <span className="text-xs font-normal text-ink-faint">· {config.evaluationSchemeName ?? 'Sin asignar'}</span>
+          <span className="text-size-12 font-normal text-ink-faint">· {config.evaluationSchemeName ?? 'Sin asignar'}</span>
         </div>
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
           <div>
-            <div className="text-size-11-5 font-semibold uppercase text-ink-faint">Mínimo para la cursada regular</div>
-            <div className="font-heading text-xl font-bold text-ink">{config.minRegularGrade ?? '—'}</div>
+            <div className="text-size-12 font-semibold uppercase text-ink-faint">Mínimo para la cursada regular</div>
+            <div className="font-heading text-size-20 font-bold text-ink">{config.minRegularGrade ?? '—'}</div>
           </div>
           <div>
-            <div className="text-size-11-5 font-semibold uppercase text-ink-faint">Nota para aprobar el final</div>
-            <div className="font-heading text-xl font-bold text-ink">{config.minApprovalGrade ?? '—'}</div>
+            <div className="text-size-12 font-semibold uppercase text-ink-faint">Nota para aprobar el final</div>
+            <div className="font-heading text-size-20 font-bold text-ink">{config.minApprovalGrade ?? '—'}</div>
           </div>
           <div>
-            <div className="text-size-11-5 font-semibold uppercase text-ink-faint">¿Es promocional?</div>
+            <div className="text-size-12 font-semibold uppercase text-ink-faint">¿Es promocional?</div>
             {config.promotionMinGrade ? (
-              <div className="font-heading text-xl font-bold text-success">
-                Sí <span className="text-sm font-semibold text-ink-faint">· corte {config.promotionMinGrade}</span>
+              <div className="font-heading text-size-20 font-bold text-success">
+                Sí <span className="text-size-14 font-semibold text-ink-faint">· corte {config.promotionMinGrade}</span>
               </div>
             ) : (
-              <div className="font-heading text-xl font-bold text-ink-faint">No</div>
+              <div className="font-heading text-size-20 font-bold text-ink-faint">No</div>
             )}
           </div>
           <div>
-            <div className="text-size-11-5 font-semibold uppercase text-ink-faint">Parciales esperados</div>
-            <div className="font-heading text-xl font-bold text-ink">{cantidadParciales}</div>
+            <div className="text-size-12 font-semibold uppercase text-ink-faint">Parciales esperados</div>
+            <div className="font-heading text-size-20 font-bold text-ink">{cantidadParciales}</div>
           </div>
         </div>
-        <div className="mt-3.5 text-xs text-ink-faint">Estos valores los define Dirección y no se pueden editar desde acá.</div>
-        <div className="mt-2 rounded-lg bg-neutral-bg/60 p-3 text-xs text-ink-soft">
+        <div className="mt-3.5 text-size-12 text-ink-faint">Estos valores los define Dirección y no se pueden editar desde acá.</div>
+        <Notice tone="neutral" className="mt-2 text-size-12">
           <span className="font-semibold text-ink">Cómo se calcula la nota final:</span> por promoción, se promedian las notas
           de los parciales; por final regular, la nota del examen final es la nota de la materia.
-        </div>
+        </Notice>
       </GlassCard>
 
       <GlassCard className="flex flex-col gap-5 p-5">
         <div className="font-heading text-size-15 font-semibold text-ink">Configuración de esta comisión</div>
 
         <div className="flex flex-col gap-3">
-          <label className="text-xs font-semibold text-ink-soft">Trabajos prácticos</label>
+          <label className="text-size-12 font-semibold text-ink-soft">Trabajos prácticos</label>
 
           <div className="flex flex-col gap-1.5">
-            <span className="text-size-11 font-semibold text-ink-faint">Cantidad</span>
+            <span className="text-size-12 font-semibold text-ink-faint">Cantidad</span>
             <div className="flex gap-2">
               {[1, 2, 3].map((n) => (
                 <Button
@@ -229,7 +230,7 @@ export function DocenteConfiguracionEvaluacion() {
                   variant="ghost"
                   disabled={soloLectura}
                   onClick={() => setForm((f) => ({ ...f, tpCount: n }))}
-                  className={`min-h-11 min-w-11 rounded-lg px-4 text-sm font-bold ${
+                  className={`min-h-11 min-w-11 rounded-lg px-4 text-size-14 font-bold ${
                     form.tpCount === n
                       ? 'bg-brand text-on-accent ring-2 ring-success ring-offset-2 hover:bg-brand hover:text-on-accent disabled:text-on-accent'
                       : 'bg-neutral-bg text-ink-faint disabled:bg-(--disabled-bg) disabled:text-(--disabled-fg)'
@@ -260,7 +261,7 @@ export function DocenteConfiguracionEvaluacion() {
         <div className="h-px bg-border" />
 
         <div className="flex flex-col gap-3">
-          <label className="text-xs font-semibold text-ink-soft">Parciales</label>
+          <label className="text-size-12 font-semibold text-ink-soft">Parciales</label>
           <div className={`grid grid-cols-1 gap-4 ${COLUMNAS_PARCIALES[Math.min(cantidadParciales, 4)]}`}>
             {camposParcial.map((n) => (
               <CampoFecha
@@ -282,7 +283,7 @@ export function DocenteConfiguracionEvaluacion() {
         {tieneFinal && (
           <>
             <div className="flex flex-col gap-3">
-              <label className="text-xs font-semibold text-ink-soft">Finales</label>
+              <label className="text-size-12 font-semibold text-ink-soft">Finales</label>
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <CampoFecha
                   label="1er llamado a final"
@@ -310,22 +311,22 @@ export function DocenteConfiguracionEvaluacion() {
         )}
 
         <div>
-          <div className="mb-3 text-xs font-semibold text-ink-soft">Vista de calendario</div>
+          <div className="mb-3 text-size-12 font-semibold text-ink-soft">Vista de calendario</div>
           <CalendarioConfiguracion config={config} form={form} feriados={feriados} />
         </div>
 
-        {error && <div className="text-sm font-semibold text-danger">{error}</div>}
+        {error && <div className="text-size-14 font-semibold text-danger">{error}</div>}
 
         {plazoVencido && (
-          <div className="rounded-lg bg-warning-bg/60 p-3 text-xs text-ink-soft">
+          <Notice tone="warning" className="text-size-12">
             Venció el plazo para enviarla: el cuatrimestre empezó el {formatearFecha(config.termStartDate)}. Podés guardar cambios,
             pero si necesitás que rija una configuración, pedíselo a Dirección.
-          </div>
+          </Notice>
         )}
 
         {!soloLectura && (
           <div className="flex flex-wrap items-center justify-end gap-3">
-            {!formularioCompleto && <span className="text-xs font-semibold text-warning">Faltan {faltantes} datos para poder enviar</span>}
+            {!formularioCompleto && <span className="text-size-12 font-semibold text-warning">Faltan {faltantes} datos para poder enviar</span>}
             <Button variant="outline" onClick={guardar} disabled={guardarBorrador.isPending} className="min-h-11 md:min-h-8">
               Guardar borrador
             </Button>

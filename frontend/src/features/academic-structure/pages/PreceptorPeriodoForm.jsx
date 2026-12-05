@@ -11,6 +11,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Notice } from '@/components/Notice';
 import { TermDiffTable } from '@/features/academic-structure/components/TermDiffTable';
 import { useRoleBasePath } from '@/features/academic-structure/hooks/useRoleBasePath';
 import { useAllTerms, useCreateTerm, useUpdateTerm } from '@/features/academic-structure/hooks/useTerms';
@@ -30,14 +31,14 @@ import {
 function Field({ id, label, error, hint, required, children }) {
   return (
     <div className="flex flex-col gap-1.5">
-      <Label htmlFor={id} className="text-xs font-semibold uppercase tracking-wide text-ink-faint">
+      <Label htmlFor={id} className="text-size-12 font-semibold uppercase tracking-wide text-ink-faint">
         {label}
         {required && <span aria-hidden="true" className="ml-0.5 text-danger">*</span>}
       </Label>
       {children}
-      {hint && !error && <p className="text-xs text-ink-faint">{hint}</p>}
+      {hint && !error && <p className="text-size-12 text-ink-faint">{hint}</p>}
       {error && (
-        <p role="alert" className="text-xs text-danger">
+        <p role="alert" className="text-size-12 text-danger">
           {error}
         </p>
       )}
@@ -48,7 +49,7 @@ function Field({ id, label, error, hint, required, children }) {
 function BackLink() {
   const backPath = `${useRoleBasePath()}/periodos`;
   return (
-    <Link to={backPath} className="-mt-4 flex items-center gap-1 text-xs text-ink-faint hover:text-ink">
+    <Link to={backPath} className="-mt-4 flex items-center gap-1 text-size-12 text-ink-faint hover:text-ink">
       <ChevronLeft className="h-3.5 w-3.5" />
       Volver a Períodos
     </Link>
@@ -58,9 +59,9 @@ function BackLink() {
 function SubmitError({ message }) {
   if (!message) return null;
   return (
-    <p role="alert" className="rounded-xl bg-danger-bg px-4 py-3 text-sm text-danger">
+    <Notice tone="danger" role="alert" className="px-4 py-3 text-size-14">
       {message}
-    </p>
+    </Notice>
   );
 }
 

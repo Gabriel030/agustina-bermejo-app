@@ -40,19 +40,19 @@ function findOpeningTags(text, tagName) {
 
 const RULES = {
   noHandWrittenPageHeading: {
-    ceiling: 58,
+    ceiling: 44,
     detect: (text) => /<h1(?=[\s>])/.test(text),
   },
   noHandMadeNoticeBox: {
-    ceiling: 77,
+    ceiling: 56,
     detect: (text) => anyLine(text, new RegExp(`(?=.*${HAND_MADE_NOTICE_BACKGROUND.source})(?=.*${ROUNDED_BOX.source})`)),
   },
   noTailwindTextScale: {
-    ceiling: 145,
+    ceiling: 111,
     detect: (text) => anyLine(text, TAILWIND_TEXT_SCALE),
   },
   noSubFloorTextSize: {
-    ceiling: 64,
+    ceiling: 48,
     detect: (text) => anyLine(text, SUB_FLOOR_TEXT_SIZE),
   },
   dataTableNeedsEmptyState: {
@@ -61,7 +61,7 @@ const RULES = {
       findOpeningTags(text, 'DataTable').some((tag) => !/\{\.\.\./.test(tag) && !/(?<![\w-])emptyState\s*=/.test(tag)),
   },
   noDataTableScrollOrTableLayout: {
-    ceiling: 5,
+    ceiling: 3,
     detect: (text) =>
       findOpeningTags(text, 'DataTable').some((tag) => /mobileLayout\s*=\s*(?:\{\s*)?['"`](?:scroll|table)['"`]/.test(tag)),
   },

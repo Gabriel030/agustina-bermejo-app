@@ -87,7 +87,7 @@ function buildColumns() {
       accessorFn: (queue) => queue.waiting,
       enableSorting: false,
       meta: { headerClassName: 'text-right' },
-      cell: ({ row }) => <span className="font-heading text-xl font-bold tabular-nums text-ink">{row.original.waiting}</span>,
+      cell: ({ row }) => <span className="font-heading text-size-20 font-bold tabular-nums text-ink">{row.original.waiting}</span>,
     },
   ];
 }
@@ -155,7 +155,6 @@ export function ListasDeEspera() {
         </div>
         <DataTable
           compact
-          mobileLayout="scroll"
           columns={columns}
           data={waitlists.data?.items}
           getRowId={(queue) => `${queue.kind}-${queue.id}`}

@@ -17,10 +17,10 @@ export function InscripcionCarrera() {
   const { data: cohorts } = useOpenProgramCohorts(id);
 
   if (isError) {
-    return <div className="p-6 text-sm text-danger">No pudimos cargar la carrera. Probá recargar la página.</div>;
+    return <div className="p-6 text-size-14 text-danger">No pudimos cargar la carrera. Probá recargar la página.</div>;
   }
   if (isLoading || !programa) {
-    return <div className="p-6 text-sm text-ink-faint">Cargando…</div>;
+    return <div className="p-6 text-size-14 text-ink-faint">Cargando…</div>;
   }
 
   return (
