@@ -1,5 +1,6 @@
 package com.red_escuela.backend.analytics.dto;
 
+import com.red_escuela.backend.identity.api.StudentAttendanceRisk;
 import com.red_escuela.backend.shared.domain.Percentage;
 
 import java.time.LocalDate;
@@ -14,7 +15,7 @@ public record AttendanceRiskItemResponse(
         String programName,
         String subjectName,
         String sectionName,
-        String risk,
+        StudentAttendanceRisk risk,
         Percentage absencePercent,
         Percentage maxAbsencePercent,
         long classesHeld,

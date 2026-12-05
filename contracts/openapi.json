@@ -1433,6 +1433,7 @@
             "type" : "integer"
           },
           "risk" : {
+            "enum" : [ "NONE", "NEAR_LIMIT", "FREE" ],
             "type" : "string"
           },
           "sectionName" : {
@@ -21240,6 +21241,7 @@
     },
     "/analytics/attendance-risk" : {
       "get" : {
+        "description" : "Ordenado por porcentaje de inasistencias descendente y, a igual porcentaje, por enrollmentId ascendente. El filtro status es opcional: FREE (libre) o NEAR_LIMIT (cerca del límite, sin superarlo); sin status devuelve ambos.",
         "operationId" : "AttendanceRiskAnalytics_listAttendanceRisk",
         "parameters" : [ {
           "in" : "query",
@@ -21256,6 +21258,14 @@
           "schema" : {
             "format" : "int64",
             "type" : "integer"
+          }
+        }, {
+          "in" : "query",
+          "name" : "status",
+          "required" : false,
+          "schema" : {
+            "enum" : [ "NEAR_LIMIT", "FREE" ],
+            "type" : "string"
           }
         }, {
           "in" : "query",
@@ -21403,6 +21413,7 @@
     },
     "/analytics/attendance-risk/count" : {
       "get" : {
+        "description" : "El filtro status es opcional: con FREE solo cuenta libres; con NEAR_LIMIT solo los cercanos al límite; sin status cuenta ambos.",
         "operationId" : "AttendanceRiskAnalytics_countAttendanceRisk",
         "parameters" : [ {
           "in" : "query",
@@ -21419,6 +21430,14 @@
           "schema" : {
             "format" : "int64",
             "type" : "integer"
+          }
+        }, {
+          "in" : "query",
+          "name" : "status",
+          "required" : false,
+          "schema" : {
+            "enum" : [ "NEAR_LIMIT", "FREE" ],
+            "type" : "string"
           }
         } ],
         "responses" : {

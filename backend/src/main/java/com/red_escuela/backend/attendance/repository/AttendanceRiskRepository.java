@@ -46,7 +46,8 @@ public interface AttendanceRiskRepository extends JpaRepository<Attendance, Long
             , page as (
                 select risky.*, count(*) over () as total_count from risky
                 where near_limit
-                order by free desc, absences::numeric / total desc, enrollment_id
+                  and (cast(:status as text) is null or free = (:status = 'FREE'))
+                order by absences::numeric / total desc, enrollment_id
                 limit :size offset :offset
             )
             select page.enrollment_id as enrollmentId,
@@ -66,13 +67,14 @@ public interface AttendanceRiskRepository extends JpaRepository<Attendance, Long
             join program on program.id = page.program_id
             join subject_section section on section.id = page.section_id
             join subject on subject.id = section.subject_id
-            order by page.free desc, page.absences::numeric / page.total desc, page.enrollment_id
+            order by page.absences::numeric / page.total desc, page.enrollment_id
             """, nativeQuery = true)
     List<AttendanceRiskRow> findRiskPage(@Param("absenceStatuses") Collection<String> absenceStatuses,
                                          @Param("enrollmentStatuses") Collection<String> enrollmentStatuses,
                                          @Param("nearLimitShare") BigDecimal nearLimitShare,
                                          @Param("programId") Long programId,
                                          @Param("termId") Long termId,
+                                         @Param("status") String status,
                                          @Param("size") int size,
                                          @Param("offset") long offset);
 
@@ -80,10 +82,12 @@ public interface AttendanceRiskRepository extends JpaRepository<Attendance, Long
             select count(*) filter (where near_limit and not free) as nearLimit,
                    count(*) filter (where free) as free
             from risky
+            where cast(:status as text) is null or free = (:status = 'FREE')
             """, nativeQuery = true)
     AttendanceRiskCounts countRisk(@Param("absenceStatuses") Collection<String> absenceStatuses,
                                    @Param("enrollmentStatuses") Collection<String> enrollmentStatuses,
                                    @Param("nearLimitShare") BigDecimal nearLimitShare,
                                    @Param("programId") Long programId,
-                                   @Param("termId") Long termId);
+                                   @Param("termId") Long termId,
+                                   @Param("status") String status);
 }

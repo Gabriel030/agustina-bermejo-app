@@ -30,7 +30,7 @@ public class AttendanceRiskReader {
         int boundedPage = Math.max(page, 0);
         int boundedSize = Math.min(Math.max(size, 1), MAX_PAGE_SIZE);
         List<AttendanceRiskRow> rows = attendanceRiskRepository.findRiskPage(absenceStatuses(), enrollmentStatuses(),
-                StudentAttendanceRiskPolicy.nearLimitShare(), scope.programId(), scope.termId(), boundedSize,
+                StudentAttendanceRiskPolicy.nearLimitShare(), scope.programId(), scope.termId(), scope.statusName(), boundedSize,
                 (long) boundedPage * boundedSize);
         if (rows.isEmpty()) {
             long total = boundedPage == 0 ? 0 : countProgramEnrollmentRisks(scope).total();
@@ -46,7 +46,7 @@ public class AttendanceRiskReader {
 
     public AttendanceRiskCountView countProgramEnrollmentRisks(AttendanceRiskScope scope) {
         AttendanceRiskCounts counts = attendanceRiskRepository.countRisk(absenceStatuses(), enrollmentStatuses(),
-                StudentAttendanceRiskPolicy.nearLimitShare(), scope.programId(), scope.termId());
+                StudentAttendanceRiskPolicy.nearLimitShare(), scope.programId(), scope.termId(), scope.statusName());
         return new AttendanceRiskCountView(orZero(counts.getNearLimit()), orZero(counts.getFree()));
     }
 
