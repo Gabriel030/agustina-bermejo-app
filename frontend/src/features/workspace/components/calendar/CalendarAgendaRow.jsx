@@ -17,7 +17,7 @@ export function CalendarAgendaRow({ event, onSelectEvent, stacked = false }) {
       aria-label={eventAriaLabel(event)}
       onClick={() => onSelectEvent(event)}
       className={cn(
-        'grid min-h-11 w-full grid-cols-[4.5rem_1fr] items-center gap-x-3 gap-y-1 rounded-control border-l-[3px] bg-neutral-bg/40 px-3 py-2 text-left hover:bg-neutral-bg focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-(--focus-ring)',
+        'grid min-h-11 w-full grid-cols-[4.5rem_1fr] items-center gap-x-3 gap-y-1 rounded-control border-l-[3px] bg-muted/40 px-3 py-2 text-left hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-(--focus-ring)',
         !stacked && 'sm:grid-cols-[4.5rem_1fr_auto]',
         meta.bar,
       )}
@@ -26,7 +26,7 @@ export function CalendarAgendaRow({ event, onSelectEvent, stacked = false }) {
         {event.startTime ? (
           <>
             <span className="font-semibold">{event.startTime}</span>
-            {event.endTime && <span className="text-size-11 text-ink-faint">{event.endTime}</span>}
+            {event.endTime && <span className="text-size-12 text-ink-faint">{event.endTime}</span>}
           </>
         ) : (
           <span className="text-size-12 font-semibold text-ink-soft">Todo el día</span>

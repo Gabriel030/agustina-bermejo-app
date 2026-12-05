@@ -41,7 +41,7 @@ export function CalendarExportPanel({ open, onOpenChange, onCloseAutoFocus, isDe
       >
         <SheetHeader className="flex-row items-start justify-between gap-3 p-5 pb-3">
           <div className="flex min-w-0 flex-col gap-1">
-            <span className="text-size-11 font-bold uppercase tracking-wide text-ink-faint">Exportar</span>
+            <span className="text-size-12 font-bold uppercase tracking-wide text-ink-faint">Exportar</span>
             <SheetTitle className="font-heading text-size-17 font-bold text-ink">Agregar a mi calendario</SheetTitle>
             <SheetDescription id="calendar-export-description" className="sr-only">
               Suscribite con un enlace o descargá un archivo .ics con tus clases, feriados y mesas.

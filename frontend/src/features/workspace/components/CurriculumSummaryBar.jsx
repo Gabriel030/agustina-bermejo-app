@@ -40,10 +40,10 @@ export function CurriculumSummaryBar({ summary, audience = 'student', equivalenc
   return (
     <GlassCard role="region" aria-labelledby="curriculum-summary-title" className="flex flex-col gap-3 p-4">
       <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-        <h2 id="curriculum-summary-title" className="font-heading text-base font-bold text-ink">
+        <h2 id="curriculum-summary-title" className="font-heading text-size-16 font-bold text-ink">
           {audience === 'staff' ? 'Avance en el plan' : 'Tu avance en el plan'}
         </h2>
-        <span className="font-heading text-2xl font-bold tabular-nums text-ink">{formatPercent(headlinePercent)}</span>
+        <span className="font-heading text-size-22 font-bold tabular-nums text-ink">{formatPercent(headlinePercent)}</span>
       </div>
       <div className="flex flex-col gap-2">
         <ProgressBar
@@ -84,9 +84,9 @@ export function CurriculumSummaryBar({ summary, audience = 'student', equivalenc
         {SUMMARY_COUNTS.map(({ key, status, label }) => {
           const { Icon } = PLAN_STATUS_PILL[status];
           return (
-            <li key={key} className="flex min-h-11 items-center gap-2 rounded-lg bg-neutral-bg/60 px-3 text-size-13 text-ink-soft">
+            <li key={key} className="flex min-h-11 items-center gap-2 rounded-lg bg-muted/60 px-3 text-size-13 text-ink-soft">
               <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-              <span className="font-heading text-base font-bold tabular-nums text-ink">{summary.counts[key]}</span>
+              <span className="font-heading text-size-16 font-bold tabular-nums text-ink">{summary.counts[key]}</span>
               <span className="min-w-0 truncate">{label}</span>
             </li>
           );
