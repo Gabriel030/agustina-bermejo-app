@@ -103,8 +103,7 @@ export function AlumnoMisCarreras() {
 
   if (activas.length === 0) {
     return (
-      <PageContainer>
-        <h1 className="font-heading text-2xl font-bold tracking-tight text-ink">Mis carreras</h1>
+      <PageContainer title="Mis carreras">
         <GlassCard className="flex flex-1 flex-col p-12">
           <EmptyState
             icon="🎓"
@@ -122,11 +121,11 @@ export function AlumnoMisCarreras() {
   }
 
   return (
-    <PageContainer>
-      <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
-        <div>
-          <div className="flex flex-wrap items-center gap-2.5">
-            <h1 className="font-heading text-2xl font-bold tracking-tight text-ink">Mis carreras</h1>
+    <PageContainer
+      title="Mis carreras"
+      description={
+        <span className="flex flex-col gap-1.5">
+          <span className="flex flex-wrap items-center gap-x-2 gap-y-1.5">
             {graduated && (
               <StatusPill tone="success" icon={CheckCircle2}>
                 Carrera finalizada
@@ -138,17 +137,15 @@ export function AlumnoMisCarreras() {
                 {progreso.hasActiveCoursework ? 'Con cursada activa' : 'Sin cursada activa'}
               </StatusPill>
             )}
-          </div>
-          {regularityView && (
-            <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
-              <StatusPill tone={regularityView.tone}>{regularityView.label}</StatusPill>
-              {regularityView.details.length > 0 && (
-                <span className="text-size-12 text-ink-faint">{regularityView.details.join(' · ')}</span>
-              )}
-            </div>
-          )}
-          <div className="mt-1 text-sm text-ink-faint">Progreso del plan de estudios</div>
-        </div>
+            {regularityView && <StatusPill tone={regularityView.tone}>{regularityView.label}</StatusPill>}
+            {regularityView?.details.length > 0 && (
+              <span className="text-size-12 text-ink-faint">{regularityView.details.join(' · ')}</span>
+            )}
+          </span>
+          <span>Progreso del plan de estudios</span>
+        </span>
+      }
+      action={
         <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:items-center">
           {tab === 'tramites' && <GraduationRequestAction key={matricula.id} carreraId={matricula.id} />}
           <Select value={String(matricula?.id ?? '')} onValueChange={cambiarCarrera}>
@@ -164,21 +161,21 @@ export function AlumnoMisCarreras() {
             </SelectContent>
           </Select>
         </div>
-      </div>
-
+      }
+    >
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <Stagger>
           <StatCard label={<StatLabel icon={CheckCircle2}>Materias aprobadas</StatLabel>}>
-            <div className="font-heading text-2xl font-bold text-ink">
+            <div className="font-heading text-size-22 font-bold text-ink">
               {aprobadasCount ?? '—'}
-              {totalMateriasPlan != null && <span className="text-base font-semibold text-ink-faint"> / {totalMateriasPlan}</span>}
+              {totalMateriasPlan != null && <span className="text-size-16 font-semibold text-ink-faint"> / {totalMateriasPlan}</span>}
             </div>
           </StatCard>
           <StatCard label={<StatLabel icon={Star}>Créditos acumulados</StatLabel>}>
-            <div className="font-heading text-2xl font-bold text-ink">
+            <div className="font-heading text-size-22 font-bold text-ink">
               {summary && summary.requiredCredits > 0 ? summary.accumulatedCredits : '—'}
               {summary?.requiredCredits > 0 && (
-                <span className="text-base font-semibold text-ink-faint"> / {summary.requiredCredits}</span>
+                <span className="text-size-16 font-semibold text-ink-faint"> / {summary.requiredCredits}</span>
               )}
             </div>
           </StatCard>

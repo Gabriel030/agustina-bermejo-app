@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
+import { Notice } from '@/components/Notice';
 import { GlassCard } from '@/components/GlassCard';
 import { PageContainer } from '@/components/PageContainer';
 import { LoadErrorState } from '@/components/LoadErrorState';
@@ -113,14 +114,7 @@ export function DetalleSolicitud() {
 
   if (applications.isSuccess && !solicitud) {
     return (
-      <PageContainer>
-        <GlassCard className="flex flex-1 flex-col items-center justify-center gap-2 p-12 text-center">
-          <h1 className="font-heading text-xl font-semibold text-ink">Solicitud no encontrada</h1>
-          <Link to={MY_APPLICATIONS_PATH} className="text-sm font-semibold text-primary">
-            Volver a Mis solicitudes
-          </Link>
-        </GlassCard>
-      </PageContainer>
+      <PageContainer title="Solicitud no encontrada" back={{ to: MY_APPLICATIONS_PATH, label: 'Mis solicitudes' }} />
     );
   }
 
@@ -142,53 +136,46 @@ export function DetalleSolicitud() {
       title={solicitud.programName}
       description={`Solicitada el ${formatFecha(solicitud.requestedAt)}`}
       action={<EstadoSolicitudBadge solicitud={solicitud} />}
+      back={{ to: MY_APPLICATIONS_PATH, label: 'Mis solicitudes' }}
     >
-      <Link to={MY_APPLICATIONS_PATH} className="-mt-3 flex w-fit items-center gap-1.5 text-size-13 font-semibold text-ink-soft hover:text-ink">
-        <span aria-hidden="true">←</span> Mis solicitudes
-      </Link>
-
       <Stepper {...applicationProgress(solicitud)} />
 
       {solicitud.status === 'REJECTED' && (
-        <GlassCard className="flex flex-col gap-3 bg-danger-bg p-5 text-size-13 text-danger">
-          <div>
-            <span className="font-bold">Solicitud rechazada.</span> {rejectionText}
-          </div>
+        <Notice tone="danger" title="Solicitud rechazada." className="flex flex-col gap-3 p-5 text-size-13">
+          <div>{rejectionText}</div>
           <div>Podés volver a solicitar el ingreso a {solicitud.programName} cuando corrijas lo indicado.</div>
           <Button variant="outline" className="w-fit" onClick={() => navigate(`/catalogo/carreras/${solicitud.programId}`)}>
             Solicitar de nuevo
           </Button>
-        </GlassCard>
+        </Notice>
       )}
 
       {solicitud.status === 'EXPIRED' && (
-        <GlassCard className="flex flex-col gap-3 bg-danger-bg p-5 text-size-13 text-danger">
-          <div>
-            <span className="font-bold">Solicitud vencida.</span> Cerró la admisión sin que se pagara la matrícula de ingreso y la factura quedó anulada.
-          </div>
+        <Notice tone="danger" title="Solicitud vencida." className="flex flex-col gap-3 p-5 text-size-13">
+          <div>Cerró la admisión sin que se pagara la matrícula de ingreso y la factura quedó anulada.</div>
           <div>Podés volver a solicitar el ingreso a {solicitud.programName} en la próxima admisión.</div>
           <Button variant="outline" className="w-fit" onClick={() => navigate(`/catalogo/carreras/${solicitud.programId}`)}>
             Solicitar de nuevo
           </Button>
-        </GlassCard>
+        </Notice>
       )}
 
       {solicitud.status === 'APPROVED' && !invoice && (
-        <GlassCard className="bg-neutral-bg p-5 text-size-13 text-ink-soft">
-          <span className="font-bold text-ink">Solicitud aprobada.</span> Consultá con Secretaría el pago de la matrícula de ingreso.
-        </GlassCard>
+        <Notice tone="neutral" title="Solicitud aprobada." className="p-5 text-size-13">
+          Consultá con Secretaría el pago de la matrícula de ingreso.
+        </Notice>
       )}
 
       {solicitud.status === 'APPROVED' && invoice?.paymentStatus === 'PAID' && solicitud.programEnrollmentId && (
-        <GlassCard className="bg-success-bg p-5 text-size-13 text-success">
-          <span className="font-bold">Solicitud aprobada.</span> Pagaste la matrícula de ingreso: tu inscripción a la carrera está confirmada.
-        </GlassCard>
+        <Notice tone="success" title="Solicitud aprobada." className="p-5 text-size-13">
+          Pagaste la matrícula de ingreso: tu inscripción a la carrera está confirmada.
+        </Notice>
       )}
 
       {solicitud.status === 'APPROVED' && invoice?.paymentStatus === 'PAID' && !solicitud.programEnrollmentId && (
-        <GlassCard className="bg-warning-bg p-5 text-size-13 text-warning">
-          <span className="font-bold">Solicitud aprobada.</span> Pagaste la matrícula de ingreso. Estamos confirmando tu inscripción en {solicitud.programName}.
-        </GlassCard>
+        <Notice tone="warning" title="Solicitud aprobada." className="p-5 text-size-13">
+          Pagaste la matrícula de ingreso. Estamos confirmando tu inscripción en {solicitud.programName}.
+        </Notice>
       )}
 
       {solicitud.status === 'APPROVED' && invoice && invoice.paymentStatus !== 'PAID' && (
@@ -197,16 +184,15 @@ export function DetalleSolicitud() {
             <span className="font-bold text-ink">Solicitud aprobada.</span> Cuando confirmemos el pago, tu inscripción a la carrera queda confirmada.
           </div>
           {invoice.paymentStatus === 'OVERDUE' && (
-            <div className="rounded-xl bg-warning-bg px-4 py-3 text-size-13 text-warning">
-              <span className="font-bold">La matrícula está vencida.</span> Pagala antes de que cierre la admisión: si cierra sin el pago, la solicitud
-              vence y la factura se anula.
-            </div>
+            <Notice tone="warning" title="La matrícula está vencida." className="px-4 py-3 text-size-13">
+              Pagala antes de que cierre la admisión: si cierra sin el pago, la solicitud vence y la factura se anula.
+            </Notice>
           )}
-          <div className="flex items-center justify-between rounded-xl bg-neutral-bg px-4 py-3">
+          <div className="flex items-center justify-between rounded-xl bg-muted px-4 py-3">
             <div>
-              <div className="text-xs text-ink-faint">Matrícula de ingreso</div>
-              <div className="font-heading text-lg font-bold text-ink">{formatMoney(invoice.total)}</div>
-              <div className="text-xs text-ink-faint">
+              <div className="text-size-12 text-ink-faint">Matrícula de ingreso</div>
+              <div className="font-heading text-size-17 font-bold text-ink">{formatMoney(invoice.total)}</div>
+              <div className="text-size-12 text-ink-faint">
                 {invoice.paymentStatus === 'OVERDUE' ? 'Venció' : 'Vence'} el {formatFecha(invoice.dueDate)}
               </div>
             </div>
@@ -230,7 +216,7 @@ export function DetalleSolicitud() {
             )}
           </div>
           {invoice.receiptStatus === 'PENDING_REVIEW' && (
-            <div className="text-xs text-ink-faint">
+            <div className="text-size-12 text-ink-faint">
               Subiste el comprobante el {formatFecha(invoice.receiptUploadedAt)}; cuando lo aprobemos tu inscripción queda confirmada.
             </div>
           )}
@@ -247,18 +233,18 @@ export function DetalleSolicitud() {
           <h2 className="font-heading text-size-15 font-semibold text-ink-soft">Documentos de tu solicitud</h2>
 
           {documents.isError && (
-            <div role="alert" className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-warning-bg px-3 py-2 text-xs font-medium text-warning">
+            <Notice tone="warning" role="alert" className="flex flex-wrap items-center justify-between gap-2">
               No pudimos ver los documentos que ya subiste.
               <Button type="button" variant="outline" size="sm" onClick={() => documents.refetch()}>
                 Reintentar
               </Button>
-            </div>
+            </Notice>
           )}
 
           {errorSubida && (
-            <div role="alert" className="rounded-lg bg-danger-bg px-3 py-2 text-xs font-medium text-danger">
+            <Notice tone="danger" role="alert">
               {errorSubida}
-            </div>
+            </Notice>
           )}
 
           <div role="status" className="sr-only">
@@ -274,7 +260,7 @@ export function DetalleSolicitud() {
                 <div key={type} className="flex items-center justify-between border-b border-border px-4 py-4 last:border-b-0">
                   <div className="flex items-center gap-3.5">
                     <div
-                      className={`flex h-9 w-9 items-center justify-center rounded-xl ${uploaded ? 'bg-success-bg' : 'bg-neutral-bg'}`}
+                      className={`flex h-9 w-9 items-center justify-center rounded-xl ${uploaded ? 'bg-tone-success-bg' : 'bg-muted'}`}
                     >
                       {uploaded ? (
                         <CircleCheck size={18} className="text-success" aria-hidden="true" />
@@ -284,7 +270,7 @@ export function DetalleSolicitud() {
                     </div>
                     <div>
                       <div className="text-size-13-5 font-bold text-ink">{label}</div>
-                      <div className={`text-xs ${uploaded ? 'text-success' : 'text-ink-faint'}`}>
+                      <div className={`text-size-12 ${uploaded ? 'text-success' : 'text-ink-faint'}`}>
                         {documentStatusText({ fileName, previousUploadDate, documentsFailed: documents.isError })}
                       </div>
                     </div>

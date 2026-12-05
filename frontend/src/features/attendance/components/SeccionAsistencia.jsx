@@ -2,6 +2,7 @@ import { ERROR_MESSAGES } from '@/api/describeError';
 import { useState } from 'react';
 import { AlertTriangle, CheckCircle2, Upload } from 'lucide-react';
 import { GlassCard } from '@/components/GlassCard';
+import { Notice } from '@/components/Notice';
 import { Skeleton } from '@/components/Skeleton';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
@@ -63,7 +64,7 @@ function GraficoDeTorta({ porcentaje, enRiesgo }) {
       style={{ background: `conic-gradient(${color} 0deg ${deg}deg, var(--neutral-bg) ${deg}deg 360deg)` }}
     >
       <div className="flex h-16 w-16 items-center justify-center rounded-full bg-surface">
-        <span className="font-heading text-sm font-bold text-ink">{Math.round(porcentaje ?? 0)}%</span>
+        <span className="font-heading text-size-14 font-bold text-ink">{Math.round(porcentaje ?? 0)}%</span>
       </div>
     </div>
   );
@@ -78,7 +79,7 @@ function InasistenciasJustificadas({ registros }) {
 
   return (
     <div>
-      <div className="mb-2 text-xs font-semibold text-ink-faint">Inasistencias justificadas</div>
+      <div className="mb-2 text-size-12 font-semibold text-ink-faint">Inasistencias justificadas</div>
       <div className="flex flex-col gap-1.5">
         {justificadas.map((r) => (
           <div key={r.id} className="flex flex-col gap-1 rounded-lg border border-border px-3 py-2 text-size-13">
@@ -88,7 +89,7 @@ function InasistenciasJustificadas({ registros }) {
               </span>
               <span className={`font-semibold ${ESTADO_JUSTIFICACION[r.status].color}`}>{ESTADO_JUSTIFICACION[r.status].label}</span>
             </div>
-            {r.status === 'ABSENT' && <div className="text-xs text-ink-faint">Motivo del rechazo: {r.justificationRejectionReason}</div>}
+            {r.status === 'ABSENT' && <div className="text-size-12 text-ink-faint">Motivo del rechazo: {r.justificationRejectionReason}</div>}
           </div>
         ))}
       </div>
@@ -145,7 +146,7 @@ export function SeccionAsistencia({ sectionEnrollmentId }) {
       </div>
 
       {total === 0 ? (
-        <div className="text-sm text-ink-faint">Todavía no hay clases registradas para esta materia.</div>
+        <div className="text-size-14 text-ink-faint">Todavía no hay clases registradas para esta materia.</div>
       ) : (
         <>
           <div className="flex flex-col items-center gap-4 sm:flex-row">
@@ -153,20 +154,20 @@ export function SeccionAsistencia({ sectionEnrollmentId }) {
             <div className="flex flex-1 flex-col gap-3">
               <div className="grid grid-cols-3 gap-3">
                 <div>
-                  <div className="text-xs font-semibold tracking-wide text-ink-faint uppercase">Clases</div>
-                  <div className="font-heading text-xl font-bold text-ink">{total}</div>
+                  <div className="text-size-12 font-semibold tracking-wide text-ink-faint uppercase">Clases</div>
+                  <div className="font-heading text-size-20 font-bold text-ink">{total}</div>
                 </div>
                 <div>
-                  <div className="text-xs font-semibold tracking-wide text-ink-faint uppercase">Presentes</div>
-                  <div className="font-heading text-xl font-bold text-ink">{presentes}</div>
+                  <div className="text-size-12 font-semibold tracking-wide text-ink-faint uppercase">Presentes</div>
+                  <div className="font-heading text-size-20 font-bold text-ink">{presentes}</div>
                 </div>
                 <div>
-                  <div className="text-xs font-semibold tracking-wide text-ink-faint uppercase">% Asistencia</div>
-                  <div className="font-heading text-xl font-bold text-ink">{Math.round(porcentajeAsistencia)}%</div>
+                  <div className="text-size-12 font-semibold tracking-wide text-ink-faint uppercase">% Asistencia</div>
+                  <div className="font-heading text-size-20 font-bold text-ink">{Math.round(porcentajeAsistencia)}%</div>
                 </div>
               </div>
               {riesgo?.calculable && porcentajeRequerido != null && (
-                <div className={`flex items-center gap-1.5 text-xs font-semibold ${riesgo.libre ? 'text-danger' : 'text-success'}`}>
+                <div className={`flex items-center gap-1.5 text-size-12 font-semibold ${riesgo.libre ? 'text-danger' : 'text-success'}`}>
                   {riesgo.libre ? <AlertTriangle className="h-3.5 w-3.5" /> : <CheckCircle2 className="h-3.5 w-3.5" />}
                   {riesgo.libre
                     ? `Estás por debajo del ${porcentajeRequerido}% de asistencia requerido por la materia`
@@ -177,11 +178,11 @@ export function SeccionAsistencia({ sectionEnrollmentId }) {
           </div>
 
           <div>
-            <div className="mb-2 text-xs font-semibold text-ink-faint">Calendario de clases</div>
+            <div className="mb-2 text-size-12 font-semibold text-ink-faint">Calendario de clases</div>
             <div className="flex gap-4 overflow-x-auto pb-2">
               {meses.map((grupo) => (
                 <div key={`${grupo.anio}-${grupo.mes}`} className="flex w-56 shrink-0 flex-col gap-2 rounded-xl border border-border p-3">
-                  <div className="text-xs font-bold text-ink-faint">
+                  <div className="text-size-12 font-bold text-ink-faint">
                     {MESES[grupo.mes - 1]} {grupo.anio}
                   </div>
                   <div className="flex flex-wrap gap-1.5">
@@ -192,7 +193,7 @@ export function SeccionAsistencia({ sectionEnrollmentId }) {
                         disabled={dia.status !== 'ABSENT'}
                         onClick={() => setDiaSeleccionado(dia)}
                         title={TITULO_DIA[dia.status] ?? 'Justificar'}
-                        className={`flex h-7 w-7 items-center justify-center rounded-lg text-size-11 font-bold ${COLOR_DIA[dia.status] ?? 'bg-neutral-bg text-ink-faint'}`}
+                        className={`flex h-7 w-7 items-center justify-center rounded-lg text-size-12 font-bold ${COLOR_DIA[dia.status] ?? 'bg-neutral-bg text-ink-faint'}`}
                       >
                         {Number(dia.classDate.split('-')[2])}
                       </button>
@@ -213,7 +214,7 @@ export function SeccionAsistencia({ sectionEnrollmentId }) {
             <DialogTitle>{diaSeleccionado?.justificationRejectionReason ? 'Volver a justificar' : 'Justificar inasistencia'}</DialogTitle>
           </DialogHeader>
           {diaSeleccionado && (
-            <p className="text-sm text-ink-faint">
+            <p className="text-size-14 text-ink-faint">
               {new Date(`${diaSeleccionado.classDate}T00:00:00`).toLocaleDateString('es-AR', {
                 day: 'numeric',
                 month: 'long',
@@ -222,10 +223,9 @@ export function SeccionAsistencia({ sectionEnrollmentId }) {
             </p>
           )}
           {diaSeleccionado?.justificationRejectionReason && (
-            <div className="rounded-lg bg-danger-bg px-3 py-2 text-xs text-danger">
-              <div className="font-semibold">Tu justificación fue rechazada</div>
-              <div>{diaSeleccionado.justificationRejectionReason}</div>
-            </div>
+            <Notice tone="danger" title="Tu justificación fue rechazada">
+              {diaSeleccionado.justificationRejectionReason}
+            </Notice>
           )}
           <label
             className={`flex cursor-pointer flex-col items-center justify-center gap-1.5 rounded-xl border border-dashed px-4 py-8 text-center transition-colors hover:bg-neutral-bg ${
@@ -234,15 +234,15 @@ export function SeccionAsistencia({ sectionEnrollmentId }) {
           >
             <Upload className="h-5 w-5 text-ink-faint" />
             <span className="text-size-13 font-semibold text-ink">{archivo ? archivo.name : 'Subir comprobante'}</span>
-            <span className="text-xs text-ink-faint">PDF o JPG, hasta 5MB</span>
+            <span className="text-size-12 text-ink-faint">PDF o JPG, hasta 5MB</span>
             <input type="file" accept="application/pdf,image/jpeg" className="hidden" onChange={(e) => setArchivo(e.target.files?.[0] ?? null)} />
           </label>
           {justificar.isError && (
-            <div className="rounded-lg bg-danger-bg px-3 py-2 text-xs font-medium text-danger">
+            <Notice tone="danger">
               {justificar.error?.code === 'JUSTIFICATION_DEADLINE_EXPIRED'
                 ? ERROR_MESSAGES.JUSTIFICATION_DEADLINE_EXPIRED
                 : 'No pudimos subir el comprobante. Confirmá que sea un PDF y probá de nuevo.'}
-            </div>
+            </Notice>
           )}
           <DialogFooter>
             <Button variant="outline" className="rounded-xl" onClick={() => cerrarModal(false)}>

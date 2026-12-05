@@ -81,7 +81,7 @@ export function CalendarCompactDayCell({ dateKey, todayKey, inMonth, selected, e
       </span>
       <span aria-hidden="true" className="flex h-3 items-center gap-0.5">
         {marks.map((mark) => (
-          <span key={mark.key} className={cn('text-size-11 leading-none', mark.tone)}>
+          <span key={mark.key} className={cn('text-size-12 leading-none', mark.tone)}>
             {mark.glyph}
           </span>
         ))}

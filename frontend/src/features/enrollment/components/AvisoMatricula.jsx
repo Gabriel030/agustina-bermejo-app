@@ -1,4 +1,5 @@
 import { AlertTriangle, Clock } from 'lucide-react';
+import { Notice } from '@/components/Notice';
 import { Button } from '@/components/ui/button';
 import { formatMoney } from '@/lib/utils';
 
@@ -20,22 +21,22 @@ function montoLegible(obligacion) {
 export function AvisoMatricula({ obligacion, onPagar }) {
   if (obligacion?.status === 'IN_REVIEW') {
     return (
-      <div role="status" className="flex items-start gap-2 rounded-lg bg-warning-bg px-3 py-2 text-xs font-medium text-warning">
+      <Notice tone="warning" role="status" className="flex items-start gap-2">
         <Clock className="mt-0.5 h-4 w-4 shrink-0" />
         <span>Tu comprobante de matrícula está en revisión. Cuando se acredite el pago vas a poder inscribirte.</span>
-      </div>
+      </Notice>
     );
   }
   if (obligacion?.status === 'CANCELLED') {
     return (
-      <div role="alert" className="flex items-start gap-2 rounded-lg bg-warning-bg px-3 py-2 text-xs font-medium text-warning">
+      <Notice tone="warning" role="alert" className="flex items-start gap-2">
         <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
         <span>La matrícula {periodoLegible(obligacion)} fue anulada. Consultá con la administración para poder inscribirte.</span>
-      </div>
+      </Notice>
     );
   }
   return (
-    <div role="alert" className="flex flex-col gap-2 rounded-lg bg-warning-bg px-3 py-2 text-xs font-medium text-warning">
+    <Notice tone="warning" role="alert" className="flex flex-col gap-2">
       <div className="flex items-start gap-2">
         <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
         <span>
@@ -47,6 +48,6 @@ export function AvisoMatricula({ obligacion, onPagar }) {
           Pagar matrícula
         </Button>
       )}
-    </div>
+    </Notice>
   );
 }

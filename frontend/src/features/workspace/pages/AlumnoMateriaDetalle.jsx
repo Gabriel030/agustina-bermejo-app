@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { CheckCircle2, CircleHelp, Clock, Flag, Star, UserX, XCircle } from 'lucide-react';
 import { useNavigate, useParams } from 'react-router-dom';
+import { Notice } from '@/components/Notice';
 import { GlassCard } from '@/components/GlassCard';
 import { PageContainer } from '@/components/PageContainer';
 import { StatusPill } from '@/components/StatusPill';
@@ -9,7 +10,7 @@ import { Button } from '@/components/ui/button';
 import ConfirmActionDialog from '@/components/ConfirmActionDialog';
 import { EmptyState } from '@/components/EmptyState';
 import { LoadErrorState } from '@/components/LoadErrorState';
-import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TableCaption } from '@/components/ui/table';
+import { DataTable } from '@/components/table/DataTable';
 import { useMiInscripcion, useDarmeDeBajaDeMateria } from '@/features/enrollment';
 import { useNotasDeMateria } from '@/features/evaluation';
 import { COLUMNAS_NOTAS, TIPO_NOTA_LABEL, mapearNotasAColumnas } from '@/lib/notas';
@@ -28,6 +29,25 @@ const BADGE_ESTADO = {
   FAILED: { label: 'Desaprobada', tone: 'danger', Icon: XCircle },
   WITHDRAWN: { label: 'De baja', tone: 'neutral', Icon: UserX },
 };
+
+const GRADE_COLUMNS = [
+  {
+    id: 'evaluation',
+    header: 'Evaluación',
+    accessorFn: (grade) => grade.label,
+    cell: ({ row }) => row.original.label,
+    meta: { cardTitle: true },
+    enableSorting: false,
+  },
+  {
+    id: 'score',
+    header: 'Nota',
+    accessorFn: (grade) => grade.value,
+    cell: ({ row }) => <span className="font-heading text-size-16 font-bold tabular-nums text-ink">{row.original.value}</span>,
+    meta: { align: 'right' },
+    enableSorting: false,
+  },
+];
 
 const ESTADO_DESCONOCIDO = { label: 'Estado desconocido', tone: 'neutral', Icon: CircleHelp };
 
@@ -94,6 +114,12 @@ export function AlumnoMateriaDetalle() {
   const badge = BADGE_ESTADO[inscripcion.status] ?? ESTADO_DESCONOCIDO;
   const puedeDarseDeBaja = ESTADOS_QUE_ADMITEN_BAJA.has(inscripcion.status);
   const { columnas, extras } = mapearNotasAColumnas(notas);
+  const emptyGrades = <EmptyState title="Todavía no hay notas cargadas." />;
+  const gradeRows = COLUMNAS_NOTAS.filter((columna) => columnas[columna.key] != null).map((columna) => ({
+    key: columna.key,
+    label: columna.label,
+    value: columnas[columna.key],
+  }));
 
   function openWithdrawDialog() {
     darseDeBaja.reset();
@@ -116,39 +142,41 @@ export function AlumnoMateriaDetalle() {
   }
 
   return (
-    <PageContainer>
-      <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
-        <div>
-          <div className="flex flex-wrap items-center gap-2.5">
-            <h1 className="font-heading text-2xl font-bold tracking-tight text-ink">{inscripcion.subjectName}</h1>
+    <PageContainer
+      title={inscripcion.subjectName}
+      description={
+        <span className="flex flex-col gap-1.5">
+          <span className="flex flex-wrap items-center gap-2">
             <StatusPill tone={badge.tone} icon={badge.Icon}>
               {badge.label}
             </StatusPill>
-          </div>
-          <div className="mt-1 text-sm text-ink-faint">
+          </span>
+          <span>
             {inscripcion.subjectCode && `Código ${inscripcion.subjectCode} · `}
             {inscripcion.sectionName}
             {inscripcion.curricularYear ? ` · ${inscripcion.curricularYear}° año` : ''}
-          </div>
-        </div>
-        {puedeDarseDeBaja && (
+          </span>
+        </span>
+      }
+      action={
+        puedeDarseDeBaja && (
           <Button variant="destructive" className="h-11 px-4" onClick={openWithdrawDialog}>
             Darme de baja
           </Button>
-        )}
-      </div>
-
+        )
+      }
+    >
       <GlassCard className="grid grid-cols-1 gap-4 p-5 sm:grid-cols-3" aria-label="Datos de la comisión" role="region">
         <div>
-          <div className="text-xs font-semibold uppercase tracking-wide text-ink-faint">Profesor</div>
+          <div className="text-size-12 font-semibold uppercase tracking-wide text-ink-faint">Profesor</div>
           <div className="mt-1 text-size-13-5 font-semibold text-ink">{inscripcion.instructorTitular ?? 'A confirmar'}</div>
         </div>
         <div>
-          <div className="text-xs font-semibold uppercase tracking-wide text-ink-faint">Adjunto</div>
+          <div className="text-size-12 font-semibold uppercase tracking-wide text-ink-faint">Adjunto</div>
           <div className="mt-1 text-size-13-5 font-semibold text-ink">{inscripcion.instructorAdjunto ?? '—'}</div>
         </div>
         <div>
-          <div className="text-xs font-semibold uppercase tracking-wide text-ink-faint">Horarios</div>
+          <div className="text-size-12 font-semibold uppercase tracking-wide text-ink-faint">Horarios</div>
           <div className="mt-1 text-size-13-5 font-semibold text-ink">{inscripcion.schedule ?? 'A confirmar'}</div>
         </div>
       </GlassCard>
@@ -166,29 +194,20 @@ export function AlumnoMateriaDetalle() {
           <LoadErrorState onRetry={recargarNotas} resource="las notas" bare />
         ) : (
           <>
-            <div className="overflow-x-auto">
-              <Table className="min-w-[560px]">
-                <TableCaption className="sr-only">Notas de la materia</TableCaption>
-                <TableHeader>
-                  <TableRow>
-                    {COLUMNAS_NOTAS.map((columna) => (
-                      <TableHead key={columna.key}>{columna.label}</TableHead>
-                    ))}
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  <TableRow>
-                    {COLUMNAS_NOTAS.map((columna) => (
-                      <TableCell key={columna.key} className="font-heading text-base font-bold tabular-nums text-ink">
-                        {columnas[columna.key] ?? <span className="font-normal text-ink-faint">—</span>}
-                      </TableCell>
-                    ))}
-                  </TableRow>
-                </TableBody>
-              </Table>
-              </div>
+            {gradeRows.length > 0 ? (
+              <DataTable
+                columns={GRADE_COLUMNS}
+                data={gradeRows}
+                getRowId={(grade) => grade.key}
+                caption="Notas de la materia"
+                minWidth={0}
+                emptyState={emptyGrades}
+              />
+            ) : (
+              emptyGrades
+            )}
             {extras.length > 0 && (
-              <div className="mt-3 text-xs text-ink-faint">
+              <div className="mt-3 text-size-12 text-ink-faint">
                 Notas adicionales: {extras.map((g) => `${TIPO_NOTA_LABEL[g.type] ?? 'Nota'} ${g.sequenceNumber ?? ''}: ${g.score ?? '—'}`).join(' · ')}
               </div>
             )}
@@ -206,9 +225,9 @@ export function AlumnoMateriaDetalle() {
         onConfirm={confirmarBaja}
       >
         {darseDeBaja.isError && (
-          <div role="alert" className="rounded-lg bg-danger-bg px-3 py-2 text-xs font-medium text-danger">
+          <Notice tone="danger" role="alert">
             No pudimos procesar la baja. Probá de nuevo.
-          </div>
+          </Notice>
         )}
       </ConfirmActionDialog>
     </PageContainer>
