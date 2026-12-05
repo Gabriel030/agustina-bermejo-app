@@ -15,7 +15,7 @@ export function columnasDeAvisos({ onVerDestinatarios }) {
       header: 'Aviso',
       accessorFn: (aviso) => aviso.title,
       cell: ({ row }) => (
-        <span className="min-w-0 text-balance font-heading text-size-14 font-medium leading-snug text-ink">
+        <span className="block min-w-0 max-w-[320px] text-balance font-heading text-size-14 font-medium leading-snug text-ink">
           {row.original.title}
           {row.original.urgent && (
             <StatusPill tone="danger" className="ml-1.5 align-[2px] px-2 py-0.5 text-size-12">
@@ -24,7 +24,7 @@ export function columnasDeAvisos({ onVerDestinatarios }) {
           )}
         </span>
       ),
-      meta: { cardTitle: true, stickyStart: true },
+      meta: { cardTitle: true },
       enableSorting: false,
     },
     {

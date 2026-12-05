@@ -88,7 +88,8 @@ export function TablaAvisos({ avisos, isLoading, isError, onReintentar, soloLect
           data={lista}
           getRowId={(aviso) => String(aviso.id)}
           minWidth={980}
-          expandLabel="Ver detalle del aviso"
+          expandLabel={(aviso) => `Ver detalle: ${aviso.title}`}
+          expandOnRowClick
           emptyState={<EmptyState icon="📣" title="Todavía no publicaste avisos en esta comisión" />}
           renderExpanded={(row) => (
             <DetalleDeAviso
