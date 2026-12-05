@@ -1,51 +1,5 @@
 {
   "noDirectUiTableImport": [
     "/src/features/institution/whatsapp/WhatsAppTemplatesPanel.jsx"
-  ],
-  "noHandMadeNoticeBox": [
-    "/src/features/identity/pages/ActivateAccount.jsx",
-    "/src/features/identity/pages/BajaComunicaciones.jsx",
-    "/src/features/identity/pages/ForgotPassword.jsx",
-    "/src/features/identity/pages/Login.jsx",
-    "/src/features/identity/pages/MiPerfil.jsx",
-    "/src/features/identity/pages/NuevoAlumno.jsx",
-    "/src/features/identity/pages/Registrarse.jsx",
-    "/src/features/platform/components/FeatureImpactStep.jsx"
-  ],
-  "noHandWrittenPageHeading": [
-    "/src/features/identity/pages/ActivateAccount.jsx",
-    "/src/features/identity/pages/BajaComunicaciones.jsx",
-    "/src/features/identity/pages/ConfirmarResponsable.jsx",
-    "/src/features/identity/pages/ForgotPassword.jsx",
-    "/src/features/identity/pages/Login.jsx",
-    "/src/features/identity/pages/MiPerfil.jsx",
-    "/src/features/identity/pages/NuevoAlumno.jsx",
-    "/src/features/identity/pages/Registrarse.jsx",
-    "/src/features/identity/pages/ReviewEmailChangePage.jsx",
-    "/src/features/identity/pages/VerificacionEmail.jsx"
-  ],
-  "noSubFloorTextSize": [
-    "/src/features/identity/pages/ForgotPassword.jsx",
-    "/src/features/identity/pages/MiPerfil.jsx",
-    "/src/features/identity/pages/Registrarse.jsx",
-    "/src/features/identity/pages/tabs/DatosPersonalesTab.jsx"
-  ],
-  "noTailwindTextScale": [
-    "/src/features/identity/pages/BajaComunicaciones.jsx",
-    "/src/features/identity/pages/ConfirmarResponsable.jsx",
-    "/src/features/identity/pages/ForgotPassword.jsx",
-    "/src/features/identity/pages/Login.jsx",
-    "/src/features/identity/pages/MiPerfil.jsx",
-    "/src/features/identity/pages/NuevoAlumno.jsx",
-    "/src/features/identity/pages/Registrarse.jsx",
-    "/src/features/identity/pages/ReviewEmailChangePage.jsx",
-    "/src/features/identity/pages/VerificacionEmail.jsx",
-    "/src/features/identity/steps/DatosBasicosStep.jsx",
-    "/src/features/identity/steps/DatosConfirmacionStep.jsx",
-    "/src/features/identity/steps/DocumentosStep.jsx",
-    "/src/features/identity/steps/RegistrationDoneStep.jsx",
-    "/src/features/identity/steps/ResumenStep.jsx",
-    "/src/features/identity/steps/ReviewStep.jsx",
-    "/src/features/platform/components/FeatureImpactStep.jsx"
   ]
 }

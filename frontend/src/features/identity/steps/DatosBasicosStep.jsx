@@ -4,7 +4,7 @@ import { FormField, fieldProps } from '@/features/academic-structure';
 export function DatosBasicosStep({ register, errors, isLoading, locked }) {
   return (
     <div className="flex flex-col gap-4">
-      <h2 className="text-base font-semibold text-ink">Datos básicos</h2>
+      <h2 className="text-size-16 font-semibold text-ink">Datos básicos</h2>
       {locked && (
         <p className="text-size-12 text-ink-faint">
           Estos datos ya quedaron registrados. Seguí con los documentos para completar el alta.

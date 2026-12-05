@@ -3,6 +3,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { AlertTriangle, CheckCircle2, CircleAlert, Clock, RefreshCw, WifiOff, XCircle } from 'lucide-react';
 import { CircuitOpenError, NetworkError, RateLimitedError } from '@/api/client';
 import { ERROR_MESSAGES, describeError } from '@/api/describeError';
+import { AuthCardTitle } from '@/components/AuthCardTitle';
 import { GlassCard } from '@/components/GlassCard';
 import { Notice } from '@/components/Notice';
 import { Skeleton } from '@/components/Skeleton';
@@ -33,11 +34,7 @@ function isConnectionFailure(error) {
 }
 
 function StateHeading({ headingRef, children }) {
-  return (
-    <h1 ref={headingRef} tabIndex={-1} className="font-heading text-size-22 font-bold text-ink outline-none">
-      {children}
-    </h1>
-  );
+  return <AuthCardTitle title={children} className="mb-0 text-left" titleProps={{ ref: headingRef, tabIndex: -1, className: 'outline-none' }} />;
 }
 
 function StateIcon({ tone, children }) {
@@ -63,7 +60,7 @@ function InstitutionContact({ institution }) {
   const mailtoHref = buildMailtoHref(email);
   if (!name && !email && !phoneNumber) return null;
   return (
-    <div className="flex flex-col gap-1 rounded-xl bg-neutral-bg px-3 py-2.5 text-size-13">
+    <Notice className="flex flex-col gap-1 text-size-13">
       {name && <b className="font-bold text-ink">{name}</b>}
       {email && mailtoHref && (
         <a href={mailtoHref} className={`flex min-h-11 items-center font-semibold text-brand ${WRAP}`}>
@@ -76,7 +73,7 @@ function InstitutionContact({ institution }) {
           {phoneNumber}
         </a>
       )}
-    </div>
+    </Notice>
   );
 }
 
