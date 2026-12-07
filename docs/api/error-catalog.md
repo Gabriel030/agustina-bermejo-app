@@ -373,7 +373,7 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `PROGRAM_ENROLLMENT_NOT_FOUND` | no | `ProgramEnrollmentNotFoundException` | enrollment |
 | `PROGRAM_NOT_FOUND` | no | `ProgramNotFoundException` | academicstructure |
 | `PROGRAM_SUBJECT_NOT_FOUND` | no | `ProgramSubjectNotFoundException` | academicstructure |
-| `PROGRAM_YEAR_BILLING_TEMPLATE_NOT_FOUND` | no | `ProgramYearBillingTemplateNotFoundException` | billing |
+| `PROGRAM_YEAR_BILLING_TEMPLATE_NOT_FOUND` | no | `ProgramYearBillingTemplateNotFoundException` | enrollment |
 | `PROMOTION_NOT_FOUND` | no | `PromotionNotFoundException` | billing |
 | `RECEIPT_INVOICE_OF_ANOTHER_ACCOUNT` | no | `ReceiptInvoiceOfAnotherAccountException` | billing |
 | `REFUND_NOT_FOUND` | no | `RefundNotFoundException` | billing |
@@ -665,7 +665,7 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `PROGRAM_ENROLLMENT_PLAN_MISMATCH` | no | `ProgramEnrollmentPlanMismatchException` | enrollment |
 | `PROGRAM_NOT_AVAILABLE` | no | `ProgramNotAvailableException` | enrollment |
 | `PROGRAM_SUBJECT_ALREADY_EXISTS` | no | `ProgramSubjectAlreadyExistsException` | academicstructure |
-| `PROGRAM_YEAR_BILLING_TEMPLATE_MISMATCH` | no | `ProgramYearBillingTemplateMismatchException` | billing |
+| `PROGRAM_YEAR_BILLING_TEMPLATE_MISMATCH` | no | `ProgramYearBillingTemplateMismatchException` | enrollment |
 | `PROMOTIONAL_CONSENT_DISABLED` | no | `PromotionalConsentDisabledException` | notification |
 | `PROMOTION_ALREADY_CLOSED` | no | `PromotionAlreadyClosedException` | billing |
 | `PROPOSAL_ALREADY_OPEN` | no | `ProposalAlreadyOpenException` | billing |

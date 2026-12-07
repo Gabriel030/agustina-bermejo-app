@@ -11,6 +11,8 @@ last_review: 2026-12-05
 
 Programar las reuniones informativas que el alumnado ve en **Reuniones informativas** y reservar su lugar.
 
+![Pantalla Reuniones informativas del preceptor con las pestañas Próximas, Realizadas y Canceladas](/ayuda/capturas/gestion-de-reuniones.webp)
+
 ## Quién puede
 
 - **Preceptor y Director:** crean, editan y cancelan reuniones si tienen el permiso para gestionarlas.

@@ -4,7 +4,7 @@ import com.red_escuela.backend.billing.configuration.domain.AdvanceEnrollmentFee
 import com.red_escuela.backend.billing.configuration.domain.AdvanceEnrollmentFeeCalendar;
 import com.red_escuela.backend.billing.configuration.service.AdvanceEnrollmentFeeCalendarReader;
 import com.red_escuela.backend.billing.entity.ProgramYearBillingTemplate;
-import com.red_escuela.backend.billing.exception.ProgramYearBillingTemplateNotFoundException;
+import com.red_escuela.backend.enrollment.api.ProgramYearBillingTemplateNotFoundException;
 import com.red_escuela.backend.billing.pricing.service.AdvanceEnrollmentFeePriceFinder;
 import com.red_escuela.backend.billing.repository.ProgramYearBillingTemplateRepository;
 import org.springframework.stereotype.Component;

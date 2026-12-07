@@ -11,6 +11,8 @@ last_review: 2026-12-02
 
 El **Padrón de alumnos** lista a todos; el legajo muestra la ficha completa de cada uno.
 
+![Pantalla Padrón de alumnos con la lista de alumnos activos y sus datos](/ayuda/capturas/padron-de-alumnos.webp)
+
 ## Quién puede
 
 - **Preceptor, Administrativo, Subdirector y Director.**

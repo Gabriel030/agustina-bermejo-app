@@ -11,6 +11,8 @@ last_review: 2026-12-02
 
 Cuando Preceptoría termina de armar un ciclo, lo envía a aprobación. El Director lo revisa y lo aprueba o lo rechaza. Al aprobarlo se activan sus comisiones y quedan disponibles para la cursada.
 
+![Lista Oferta por aprobar con carreras y cursos enviados por preceptoría](/ayuda/capturas/aprobar-oferta-del-ciclo.webp)
+
 ## Quién puede
 
 Solo el Director. Entra desde «Aprobaciones», que está en el menú, a «Oferta por aprobar».

@@ -11,6 +11,8 @@ last_review: 2026-12-02
 
 Para cambiar el correo con el que se identifica una cuenta. El cambio no se hace en el momento: hay que confirmarlo con un enlace que llega por correo. Esto protege la cuenta si alguien pide el cambio sin que lo sepas.
 
+![Confirmación del cambio de email con el correo actual y el nuevo](/ayuda/capturas/cambio-de-email.webp)
+
 ## Quién puede
 
 - Cada persona puede cambiar su propio email desde Mi perfil: Alumno, Docente, Preceptor, Administrativo, Subdirector, Director y Admin de plataforma.

@@ -11,6 +11,8 @@ last_review: 2026-12-02
 
 Dar una constancia a un alumno que no está al día con los pagos, por ejemplo cuando reclamó ante un organismo.
 
+![Formulario Emitir por excepción con alumno, constancia, motivo y vencimiento](/ayuda/capturas/constancia-por-excepcion.webp)
+
 ## Quién puede
 
 - **Administrativo:** pide la excepción.

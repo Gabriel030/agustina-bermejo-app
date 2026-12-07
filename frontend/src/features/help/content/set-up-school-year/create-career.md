@@ -11,6 +11,8 @@ last_review: 2026-12-02
 
 Da de alta una carrera con sus datos básicos, su duración y sus valores de cuota y matrícula. Después se le arma el plan de estudios y se le abren cohortes.
 
+![Primer paso de Nueva carrera con nombre, duración, nivel y modalidad](/ayuda/capturas/crear-carrera.webp)
+
 ## Quién puede
 
 Administrativo y Subdirector. Entran por «Gestión académica».

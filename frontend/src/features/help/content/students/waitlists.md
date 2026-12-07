@@ -11,6 +11,8 @@ last_review: 2026-12-02
 
 Cuando una comisión o un curso se llena, los alumnos que se anotan después quedan en **Listas de espera**. Acá se ve quién espera, en qué orden y hasta cuándo.
 
+![Pantalla Listas de espera con cupo, lugares libres y personas esperando por comisión](/ayuda/capturas/listas-de-espera.webp)
+
 ## Quién puede
 
 - **Administrativo y Subdirector:** ven las listas y pueden promover, mover y quitar.

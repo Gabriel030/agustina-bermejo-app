@@ -11,6 +11,8 @@ last_review: 2026-12-02
 
 **Mis comisiones** es el punto de partida del docente: de ahí se llega a la evaluación, los avisos y las mesas de cada comisión.
 
+![Pantalla Mis comisiones con las comisiones en curso del docente](/ayuda/capturas/mis-comisiones.webp)
+
 ## Quién puede
 
 - **Docente**, solo ve sus comisiones.

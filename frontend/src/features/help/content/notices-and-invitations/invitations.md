@@ -13,6 +13,8 @@ Para invitar por mail, de a tandas, a los alumnos que se cargaron con la importa
 
 Cada tanda de invitaciones se llama «oleada» y se arma a partir de un lote de importación ya importado.
 
+![Lista de oleadas de invitación con su estado y progreso](/ayuda/capturas/invitaciones.webp)
+
 ## Quién puede
 
 Administrativo, Subdirector y Director. Se entra desde el menú Personas, en «Invitaciones».

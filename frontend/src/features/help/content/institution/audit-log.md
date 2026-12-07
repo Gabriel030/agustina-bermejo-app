@@ -11,6 +11,8 @@ last_review: 2026-12-02
 
 Para ver quién hizo qué y cuándo en el sistema: bajas, cambios de comisión, reseteos de clave, importaciones, cambios de permisos, constancias, envíos y más. Cada evento guarda el valor de antes y el de después.
 
+![Pantalla Auditoría con la tabla de acciones registradas](/ayuda/capturas/auditoria.webp)
+
 ## Quién puede
 
 Director y administrador de la plataforma. Se entra desde el menú Institución (Director) o desde «Auditoría» (plataforma). Cada uno ve su propio registro.

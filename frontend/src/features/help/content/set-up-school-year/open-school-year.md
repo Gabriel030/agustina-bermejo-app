@@ -11,6 +11,8 @@ last_review: 2026-12-02
 
 Un período lectivo es el calendario de cursada y de inscripción de un año: un anual, un cuatrimestre o un intensivo de verano. Sin período no se pueden armar comisiones ni abrir la inscripción. Crearlo es el paso que da comienzo al año.
 
+![Lista de períodos lectivos con su estado e inscripción](/ayuda/capturas/periodos.webp)
+
 ## Quién puede
 
 Preceptor, Administrativo, Subdirector y Director. En el menú aparece como «Períodos».

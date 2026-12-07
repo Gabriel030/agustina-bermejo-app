@@ -13,6 +13,8 @@ Para mandar un mismo mensaje institucional a un grupo de personas: alumnos de un
 
 La pantalla «Comunicaciones» es el registro de todos los envíos y muestra cómo va cada uno.
 
+![Lista de comunicaciones con su estado, canal y fecha de confirmación](/ayuda/capturas/comunicaciones.webp)
+
 ## Quién puede
 
 Administrativo, Subdirector y Director. Se entra desde el menú Personas, en «Comunicaciones».
