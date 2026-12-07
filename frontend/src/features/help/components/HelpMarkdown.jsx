@@ -85,8 +85,17 @@ function TableBlock({ block }) {
   );
 }
 
+function ImageBlock({ block }) {
+  return (
+    <figure className="overflow-hidden rounded-card border border-border bg-surface">
+      <img src={block.src} alt={block.alt} loading="lazy" decoding="async" className="block h-auto w-full" />
+    </figure>
+  );
+}
+
 function MarkdownBlock({ block }) {
   if (block.type === 'heading') return <HeadingBlock block={block} />;
+  if (block.type === 'image') return <ImageBlock block={block} />;
   if (block.type === 'paragraph') {
     return (
       <p className="text-sm leading-relaxed text-ink-soft">

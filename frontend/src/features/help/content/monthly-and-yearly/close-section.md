@@ -11,6 +11,8 @@ last_review: 2026-12-05
 
 Al terminar la cursada, cada comisión tiene una planilla de cierre con las notas, la asistencia y el resultado sugerido de cada alumno. El docente la confirma, Administración la aprueba y se emite el acta con libro y folio.
 
+![Lista de cierres de comisión con sus estados](/ayuda/capturas/cierres-de-comision.webp)
+
 ## Quién puede
 
 - **Docente:** revisa y confirma la planilla de sus comisiones.
