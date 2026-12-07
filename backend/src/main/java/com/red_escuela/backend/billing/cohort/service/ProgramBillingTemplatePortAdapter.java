@@ -24,6 +24,6 @@ public class ProgramBillingTemplatePortAdapter implements ProgramBillingTemplate
         if (!template.getProgram().getId().equals(enrollment.getProgram().getId())) {
             throw new ProgramYearBillingTemplateMismatchException(templateId);
         }
-        enrollment.setCurrentBillingTemplate(template);
+        enrollment.setCurrentBillingTemplateId(template.getId());
     }
 }

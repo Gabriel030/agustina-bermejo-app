@@ -104,9 +104,8 @@ public interface ProgramEnrollmentRepository extends JpaRepository<ProgramEnroll
     }
 
     @Query("""
-            select e.program.id as programId, coalesce(current.id, cohort.templateId) as templateId
+            select e.program.id as programId, coalesce(e.currentBillingTemplateId, cohort.templateId) as templateId
             from ProgramEnrollment e
-            left join e.currentBillingTemplate current
             left join e.programCohort cohort
             where e.id = :id
             """)
