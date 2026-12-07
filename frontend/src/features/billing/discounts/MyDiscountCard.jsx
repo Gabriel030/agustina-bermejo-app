@@ -58,7 +58,7 @@ export function MyDiscountCard({ discount }) {
       </div>
       {(total > 1 || applied > 0) && <ProgressBar value={(applied / total) * 100} label={progressLabel} showValue={false} />}
       {lost.length > 0 && (
-        <div className="flex flex-wrap items-center gap-2 rounded-xl bg-warning-bg px-3 py-2 text-xs text-ink">
+        <div className="flex flex-wrap items-center gap-2 rounded-card bg-warning-bg px-3 py-2 text-xs text-ink">
           <span>
             {lost.length} {lost.length === 1 ? 'mes perdido' : 'meses perdidos'}: {lost.map(formatMonth).join(', ')}
           </span>

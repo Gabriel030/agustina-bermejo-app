@@ -147,7 +147,7 @@ export function ChangeSectionSheet({
 
   return (
     <Sheet open onOpenChange={(open) => !open && !pending && onClose()}>
-      <SheetContent side={compact ? 'bottom' : 'right'} className={cn('overflow-y-auto p-4', compact && 'max-h-[88vh] rounded-t-2xl')}>
+      <SheetContent side={compact ? 'bottom' : 'right'} className={cn('overflow-y-auto p-4', compact && 'max-h-[88vh] rounded-t-control')}>
         <SheetHeader>
           <SheetTitle>Cambiar de comisión</SheetTitle>
           <SheetDescription>{row ? `${row.subjectName} · hoy en Com. ${row.sectionName}` : 'Pasá de una comisión a otra en una materia que cursás.'}</SheetDescription>

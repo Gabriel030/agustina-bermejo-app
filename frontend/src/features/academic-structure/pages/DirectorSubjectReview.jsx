@@ -20,7 +20,7 @@ function SubjectReviewRow({ subject, onApprove, onReject, isActing }) {
   return (
     <div
       data-testid="subject-review-row"
-      className="flex w-full flex-col gap-3 rounded-2xl px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4"
+      className="flex w-full flex-col gap-3 rounded-control px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4"
     >
       <div className="min-w-0 sm:flex-1">
         <div className="flex items-center gap-2">

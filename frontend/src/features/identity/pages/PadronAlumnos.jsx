@@ -135,7 +135,7 @@ function ListaProspectos({ search, page, onPageChange, navigate, rolBase, tabAct
     return (
       <div className="flex flex-col gap-1">
         {Array.from({ length: 5 }).map((_, i) => (
-          <Skeleton key={i} className="h-[60px] w-full rounded-2xl" />
+          <Skeleton key={i} className="h-[60px] w-full rounded-control" />
         ))}
       </div>
     );
@@ -172,7 +172,7 @@ function ListaAlumnos({ alumnos, isLoading, isError, error, onRetry, navigate, r
     return (
       <div className="flex flex-col gap-1">
         {Array.from({ length: 5 }).map((_, i) => (
-          <Skeleton key={i} className="h-[60px] w-full rounded-2xl" />
+          <Skeleton key={i} className="h-[60px] w-full rounded-control" />
         ))}
       </div>
     );

@@ -29,7 +29,7 @@ function SolicitudPendiente({ solicitud, principal }) {
 
   if (fase === 'UNDER_REVIEW') {
     return (
-      <div className="flex flex-col gap-2 rounded-xl bg-warning-bg px-4 py-3">
+      <div className="flex flex-col gap-2 rounded-card bg-warning-bg px-4 py-3">
         <StatusPill tone="warning">Pago en revisión</StatusPill>
         <div className="text-size-13 text-ink-soft">
           <span className="font-semibold text-ink">{solicitud.programName}.</span> Subiste el comprobante el{' '}
@@ -49,7 +49,7 @@ function SolicitudPendiente({ solicitud, principal }) {
   }
 
   return (
-    <div className={`flex flex-col gap-3 rounded-xl px-4 py-3 sm:flex-row sm:items-center sm:justify-between ${fase === 'OVERDUE' ? 'bg-warning-bg' : 'bg-neutral-bg'}`}>
+    <div className={`flex flex-col gap-3 rounded-card px-4 py-3 sm:flex-row sm:items-center sm:justify-between ${fase === 'OVERDUE' ? 'bg-warning-bg' : 'bg-neutral-bg'}`}>
       <div className="text-size-13 text-ink-soft">{textoDeVencimiento(solicitud)}</div>
       <Button
         variant={principal ? 'primary' : 'outline'}

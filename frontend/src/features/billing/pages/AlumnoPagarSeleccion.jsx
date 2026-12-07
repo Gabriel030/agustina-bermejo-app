@@ -19,7 +19,7 @@ function CardPaymentOption({ enabled, onSelect }) {
     <GlassCard interactive={enabled} className={cn('flex items-start gap-4 p-5', enabled ? 'hover:shadow-md' : 'cursor-default')}>
       <div
         className={cn(
-          'mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl',
+          'mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-card',
           enabled ? 'bg-brand text-on-accent' : 'bg-neutral-bg text-ink-faint',
         )}
       >
@@ -110,7 +110,7 @@ export function AlumnoPagarSeleccion() {
               className="min-h-11 p-0 hover:bg-transparent active:translate-y-0"
             >
               <GlassCard className="flex items-start gap-4 p-5 transition-shadow hover:shadow-md">
-                <div className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand text-on-accent">
+                <div className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-card bg-brand text-on-accent">
                   <Banknote size={20} />
                 </div>
                 <div>

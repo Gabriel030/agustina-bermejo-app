@@ -67,7 +67,7 @@ function CashDialog({ studentId, request, keyFor, onClose }) {
           <DialogDescription>El cobro confirma el año completo y no se deshace desde acá.</DialogDescription>
         </DialogHeader>
         <div className="flex flex-col gap-3">
-          <div className="flex items-center justify-between rounded-xl bg-neutral-bg px-4 py-3">
+          <div className="flex items-center justify-between rounded-card bg-neutral-bg px-4 py-3">
             <span className="text-sm text-ink-soft">Cobrás</span>
             <span className="text-xl font-semibold tabular-nums text-ink">{formatMoney(request.total)}</span>
           </div>
@@ -105,10 +105,10 @@ export function AnnualUpfrontStaffSection({ enrollmentId, studentId }) {
 
   if (!canCollect) return null;
 
-  if (requestsQuery.isLoading || quoteQuery.isLoading) return <Skeleton className="h-10 w-full rounded-xl" />;
+  if (requestsQuery.isLoading || quoteQuery.isLoading) return <Skeleton className="h-10 w-full rounded-card" />;
   if (requestsQuery.isError) {
     return (
-      <div role="alert" className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-danger-bg px-4 py-3 text-sm text-danger">
+      <div role="alert" className="flex flex-wrap items-center justify-between gap-2 rounded-card bg-danger-bg px-4 py-3 text-sm text-danger">
         <span>No pudimos cargar el pago anual.</span>
         <Button variant="outline" size="sm" onClick={() => requestsQuery.refetch()}>
           Reintentar
@@ -126,7 +126,7 @@ export function AnnualUpfrontStaffSection({ enrollmentId, studentId }) {
     const known = INELIGIBLE_REASONS[eligibility.reasonCode];
     const lastDiscarded = [...requests].sort((a, b) => b.id - a.id)[0];
     return (
-      <div className="flex flex-wrap items-center gap-2 rounded-xl bg-neutral-bg px-4 py-3 text-size-13 text-ink-soft">
+      <div className="flex flex-wrap items-center gap-2 rounded-card bg-neutral-bg px-4 py-3 text-size-13 text-ink-soft">
         <span className="font-semibold text-ink">Pago anual</span>
         <StatusPill tone={eligibility.eligible ? 'accent' : (known?.tone ?? 'neutral')}>
           {eligibility.eligible ? 'Puede pedirlo' : (known?.label ?? 'No disponible')}
@@ -138,7 +138,7 @@ export function AnnualUpfrontStaffSection({ enrollmentId, studentId }) {
 
   const status = REQUEST_STATUS[live.status] ?? { label: live.status, tone: 'neutral' };
   return (
-    <div className="flex flex-col gap-3 rounded-xl border border-border px-4 py-3">
+    <div className="flex flex-col gap-3 rounded-card border border-border px-4 py-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           <span className="font-semibold text-ink">Pago anual {live.lectiveYear ?? ''}</span>

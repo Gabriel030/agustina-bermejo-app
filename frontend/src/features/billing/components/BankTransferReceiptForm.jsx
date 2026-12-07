@@ -213,7 +213,7 @@ export function BankTransferReceiptForm({
         </div>
 
         {duplicate && (
-          <div role="alert" className="flex flex-col gap-3 rounded-xl border border-danger/40 bg-danger-bg p-4">
+          <div role="alert" className="flex flex-col gap-3 rounded-card border border-danger/40 bg-danger-bg p-4">
             <div className="flex items-start gap-3">
               <AlertTriangle className="mt-0.5 size-5 shrink-0 text-danger" aria-hidden="true" />
               <div className="flex flex-col gap-0.5">
@@ -233,7 +233,7 @@ export function BankTransferReceiptForm({
         )}
 
         {formMessage && (
-          <p role="alert" className="rounded-xl border border-danger/40 bg-danger-bg p-4 text-sm text-ink">
+          <p role="alert" className="rounded-card border border-danger/40 bg-danger-bg p-4 text-sm text-ink">
             {formMessage}
           </p>
         )}

@@ -102,7 +102,7 @@ export function MonthGrid({ year, month, entries, todayIso, selectedIso, onSelec
                   }}
                   onKeyDown={(event) => handleKeyDown(event, day)}
                   className={cn(
-                    'group relative flex min-h-14 w-full flex-col items-start justify-start gap-0.5 overflow-hidden rounded-xl border border-transparent p-1.5 text-left font-normal transition-colors sm:min-h-20 sm:p-2',
+                    'group relative flex min-h-14 w-full flex-col items-start justify-start gap-0.5 overflow-hidden rounded-card border border-transparent p-1.5 text-left font-normal transition-colors sm:min-h-20 sm:p-2',
                     'focus-visible:border-transparent focus-visible:ring-0 focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-(--focus-ring)',
                     entry ? cn('hover:bg-transparent dark:hover:bg-transparent', entry.cellClass) : weekend ? 'border-transparent bg-neutral-bg/70 hover:border-border hover:bg-surface dark:hover:bg-surface' : 'border-transparent bg-neutral-bg/35 hover:border-border hover:bg-surface dark:hover:bg-surface',
                     entry && 'hover:brightness-95',

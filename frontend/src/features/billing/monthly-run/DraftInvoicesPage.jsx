@@ -32,7 +32,7 @@ function SharedInvoicesNotice({ summary }) {
   const warning = sharedInvoicesWarning(summary);
   if (!warning) return null;
   return (
-    <div role="status" className="flex items-start gap-3 rounded-2xl border border-warning/40 bg-warning-bg px-4 py-3 text-sm text-ink">
+    <div role="status" className="flex items-start gap-3 rounded-control border border-warning/40 bg-warning-bg px-4 py-3 text-sm text-ink">
       <TriangleAlert className="mt-0.5 size-4 shrink-0 text-warning" aria-hidden="true" />
       <span>{warning}</span>
     </div>
@@ -155,7 +155,7 @@ export function DraftInvoicesPage() {
         </Button>
       }
     >
-      {groupsQuery.isLoading && <Skeleton className="h-40 w-full rounded-2xl" />}
+      {groupsQuery.isLoading && <Skeleton className="h-40 w-full rounded-control" />}
       {groupsQuery.isError && (
         <LoadErrorState resource="los borradores" error={groupsQuery.error} onRetry={groupsQuery.refetch} backTo={backPath} backLabel="Emisión mensual" />
       )}
@@ -176,7 +176,7 @@ export function DraftInvoicesPage() {
       {groupsQuery.isSuccess && groups.length > 0 && (
         <>
           {modules.billingMode && !canAct && (
-            <div role="status" className="rounded-2xl border border-warning/40 bg-warning-bg px-4 py-3 text-sm text-ink">
+            <div role="status" className="rounded-control border border-warning/40 bg-warning-bg px-4 py-3 text-sm text-ink">
               Facturación está en modo espejo: podés ver los borradores, pero no aprobarlos ni descartarlos.
             </div>
           )}
@@ -258,7 +258,7 @@ export function DraftInvoicesPage() {
         pending={approve.isPending}
         onConfirm={handleApprove}
       >
-        <dl className="grid grid-cols-2 gap-3 rounded-xl bg-neutral-bg px-4 py-3 text-sm">
+        <dl className="grid grid-cols-2 gap-3 rounded-card bg-neutral-bg px-4 py-3 text-sm">
           <div className="flex flex-col gap-0.5">
             <dt className="text-xs text-ink-faint">Facturas</dt>
             <dd className="text-lg font-semibold tabular-nums text-ink">{summary.count}</dd>
@@ -270,7 +270,7 @@ export function DraftInvoicesPage() {
         </dl>
         <SharedInvoicesNotice summary={summary} />
         {approveError && (
-          <div role="alert" className="rounded-xl bg-danger-bg px-4 py-3 text-sm text-danger">
+          <div role="alert" className="rounded-card bg-danger-bg px-4 py-3 text-sm text-danger">
             {approveError}
           </div>
         )}

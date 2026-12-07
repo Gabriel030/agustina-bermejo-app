@@ -31,6 +31,11 @@ Hay un único diseño: la dirección B (plana). No hay registro de diseños ni s
 - Botón primario, segmentado, navegación, tabla y pills: `--btn-*`, `--seg-*`, `--nav-*`, `--table-head*`, `--pill-*-fg`, `--row-*`.
 - Foco y superficies flotantes: `--focus-ring`, `--ring-surface`, `--popover-edge`.
 
+## Radios (DC-35, P-07)
+
+- `rounded-xl` pasa a `rounded-card` (0,75 rem) y `rounded-2xl` pasa a `rounded-control` (0,5 rem); ya tenían esos valores, así que no cambia el aspecto. Los nombres `xl` y `2xl` quedan retirados (`retiredRadiusNames.test.js`).
+- Nombres vigentes: `rounded-control`, `rounded-card`, `rounded-dialog` (1 rem) y `rounded-full`.
+
 ## Guardas automáticas
 
 - `tokens.test.js`: paridad de variables entre claro y oscuro, contraste AA de `TEXT_PAIRS`, 3:1 de `NON_TEXT_PAIRS`, botón primario deshabilitado distinguible del habilitado, colores dentro de sRGB.

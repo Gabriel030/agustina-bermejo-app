@@ -31,7 +31,7 @@ describe('Button', () => {
       </>,
     );
     expect(screen.getByRole('button', { name: 'Enlace' })).toHaveClass('h-auto', 'p-0', 'border-0');
-    expect(screen.getByRole('button', { name: 'Fila' })).toHaveClass('h-auto', 'w-full', 'rounded-2xl');
+    expect(screen.getByRole('button', { name: 'Fila' })).toHaveClass('h-auto', 'w-full', 'rounded-control');
   });
 
   it('keeps the native button type when one is passed', () => {

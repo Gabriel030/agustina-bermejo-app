@@ -17,7 +17,7 @@ export function BillingModePanel({ billing, onSelectMode }) {
             return (
               <label
                 key={mode}
-                className={`flex flex-col gap-1 rounded-xl border p-3 text-sm ${selected ? 'border-primary bg-accent-soft' : 'border-line'} ${available ? 'cursor-pointer' : 'cursor-not-allowed opacity-70'}`}
+                className={`flex flex-col gap-1 rounded-card border p-3 text-sm ${selected ? 'border-primary bg-accent-soft' : 'border-line'} ${available ? 'cursor-pointer' : 'cursor-not-allowed opacity-70'}`}
               >
                 <span className="flex items-center gap-2 font-semibold text-ink">
                   <input

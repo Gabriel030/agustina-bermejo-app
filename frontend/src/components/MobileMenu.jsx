@@ -97,7 +97,7 @@ export function MobileMenu({ titulo, items, groups, hiddenFrom = 'lg:hidden' }) 
         <button
           type="button"
           aria-label={open ? 'Cerrar menú' : 'Abrir menú'}
-          className={cn('flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-border bg-surface text-ink', hiddenFrom)}
+          className={cn('flex h-11 w-11 shrink-0 items-center justify-center rounded-card border border-border bg-surface text-ink', hiddenFrom)}
         >
           <HamburgerIcon open={open} />
         </button>

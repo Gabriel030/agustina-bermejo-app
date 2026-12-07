@@ -205,7 +205,7 @@ export function AlumnoPagoDetalle() {
         </h1>
       )}
 
-      {isLoading && <Skeleton className="h-40 w-full rounded-2xl" />}
+      {isLoading && <Skeleton className="h-40 w-full rounded-control" />}
 
       {isError && (
         <GlassCard className="p-5">

@@ -14,7 +14,7 @@ function Row({ icon: Icon, blocked = false, title, children, action }) {
   return (
     <div className="flex flex-wrap items-center gap-4 px-5 py-3.5">
       <div
-        className={`grid size-10 shrink-0 place-items-center rounded-xl ${blocked ? 'bg-neutral-bg text-ink-faint' : 'bg-accent-soft text-primary'}`}
+        className={`grid size-10 shrink-0 place-items-center rounded-card ${blocked ? 'bg-neutral-bg text-ink-faint' : 'bg-accent-soft text-primary'}`}
       >
         <Icon size={18} />
       </div>

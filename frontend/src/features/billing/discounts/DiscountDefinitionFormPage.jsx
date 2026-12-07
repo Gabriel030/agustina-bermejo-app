@@ -304,7 +304,7 @@ export function DiscountDefinitionFormPage({ mode }) {
           <ValidationPanel state={panelState} />
           <ExamplePanel values={values} />
           {!isDirector && (
-            <p className="rounded-xl bg-neutral-bg px-4 py-3 text-sm text-ink-soft">
+            <p className="rounded-card bg-neutral-bg px-4 py-3 text-sm text-ink-soft">
               Tu propuesta queda pendiente hasta que el director la apruebe. No se publica antes.
             </p>
           )}

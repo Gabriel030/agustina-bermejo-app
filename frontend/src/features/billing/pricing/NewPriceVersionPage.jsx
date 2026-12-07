@@ -284,7 +284,7 @@ export function NewPriceVersionPage() {
 
       {computed && <WhatHappensPanel lines={lines} />}
       {unlocksCatalog && (
-        <p role="status" className="rounded-2xl bg-success-bg/70 px-4 py-3 text-sm text-ink">
+        <p role="status" className="rounded-control bg-success-bg/70 px-4 py-3 text-sm text-ink">
           Con este precio la oferta vuelve a aparecer en el catálogo y se puede facturar.
         </p>
       )}

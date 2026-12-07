@@ -31,7 +31,7 @@ function ClassroomOption({ classroom, seats, chosen, onChoose, onViewWeek }) {
   const state = CLASSROOM_STATES[stateKey];
   const occupied = stateKey === 'OCCUPIED' || stateKey === 'FREE_IN_PERIOD';
   return (
-    <li className="flex flex-col gap-2 rounded-xl border border-surface-border p-3 data-[chosen=true]:border-accent" data-chosen={chosen}>
+    <li className="flex flex-col gap-2 rounded-card border border-surface-border p-3 data-[chosen=true]:border-accent" data-chosen={chosen}>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <label className="flex items-center gap-2 text-size-13-5 font-medium text-ink">
           <input
@@ -66,7 +66,7 @@ function ClassroomOption({ classroom, seats, chosen, onChoose, onViewWeek }) {
 }
 
 export function ClassroomAvailabilityPicker({ classrooms, isLoading, isError, seats, chosenId, onChoose, onViewWeek }) {
-  if (isLoading) return <Skeleton className="h-[120px] w-full rounded-xl" />;
+  if (isLoading) return <Skeleton className="h-[120px] w-full rounded-card" />;
   if (isError) {
     return <EmptyState title="No pudimos revisar la disponibilidad. Probá de nuevo." className="py-6" />;
   }

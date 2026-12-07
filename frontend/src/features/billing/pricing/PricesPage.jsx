@@ -40,7 +40,7 @@ function PriceRow({ price, to }) {
   return (
     <Link
       to={to}
-      className="grid grid-cols-[1fr_auto] items-center gap-x-3 gap-y-1 rounded-2xl px-4 py-3 transition-colors hover:bg-neutral-bg/60 md:grid-cols-[1.4fr_1fr_1.2fr_auto]"
+      className="grid grid-cols-[1fr_auto] items-center gap-x-3 gap-y-1 rounded-control px-4 py-3 transition-colors hover:bg-neutral-bg/60 md:grid-cols-[1.4fr_1fr_1.2fr_auto]"
     >
       <div className="min-w-0">
         <p className="text-size-14 font-semibold text-ink">{conceptOf(price)}</p>

@@ -46,7 +46,7 @@ function normalizeSchedule(schedule, fallback = EMPTY_SCHEDULE) {
 
 function PendingBanner({ roleBase }) {
   return (
-    <div role="status" className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-warning-bg/70 px-4 py-3 text-sm text-ink">
+    <div role="status" className="flex flex-wrap items-center justify-between gap-3 rounded-control bg-warning-bg/70 px-4 py-3 text-sm text-ink">
       <span>Hay una propuesta pendiente de aprobación. Hasta que se resuelva, esta política queda en solo lectura.</span>
       <Link to={inboxPath(roleBase)} className="font-semibold text-primary hover:underline">
         Ver aprobaciones

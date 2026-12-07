@@ -80,7 +80,7 @@ function PasoDatos({ config, amount, onNext }) {
           <img
             src={`${API_BASE_URL}${config.qrImageUrl}`}
             alt="QR de pago"
-            className="h-48 w-48 rounded-xl object-contain"
+            className="h-48 w-48 rounded-card object-contain"
           />
         </GlassCard>
       )}
@@ -246,7 +246,7 @@ function PasoEstado({ invoiceId, onResend }) {
           <p className="text-lg font-bold">{info.label}</p>
           {description && <p className="mt-1 text-sm text-ink-faint">{description}</p>}
           {key === 'REJECTED' && comprobante.rejectionReason && (
-            <p className="mt-3 rounded-xl bg-danger-bg px-4 py-2 text-sm font-semibold text-danger">{comprobante.rejectionReason}</p>
+            <p className="mt-3 rounded-card bg-danger-bg px-4 py-2 text-sm font-semibold text-danger">{comprobante.rejectionReason}</p>
           )}
         </div>
       </GlassCard>
@@ -264,7 +264,7 @@ function PasoEstado({ invoiceId, onResend }) {
                     <li
                       key={row.id}
                       aria-describedby={noteId}
-                      className="flex items-center justify-between gap-3 rounded-2xl border border-border px-4 py-3"
+                      className="flex items-center justify-between gap-3 rounded-control border border-border px-4 py-3"
                     >
                       <span className="flex min-w-0 flex-col gap-0.5">
                         <span className="truncate text-sm font-semibold text-ink">{row.title}</span>
@@ -287,7 +287,7 @@ function PasoEstado({ invoiceId, onResend }) {
       )}
 
       {rejected && (
-        <div role="note" className="rounded-xl border border-warning/40 bg-warning-bg p-4 text-sm text-ink">
+        <div role="note" className="rounded-card border border-warning/40 bg-warning-bg p-4 text-sm text-ink">
           <p className="font-bold">Tus cuotas siguen pendientes</p>
           <p className="mt-0.5 text-ink-soft">
             {key === 'DATE_MISMATCH'

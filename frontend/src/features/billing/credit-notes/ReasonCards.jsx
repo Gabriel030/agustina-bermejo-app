@@ -26,7 +26,7 @@ export function ReasonCards({ labelledBy, options, value, onChange }) {
             tabIndex={index === selectedIndex ? 0 : -1}
             onClick={() => onChange(option.value)}
             className={cn(
-              'flex flex-col gap-0.5 rounded-2xl border px-4 py-3 text-left transition-colors focus-visible:ring-0 focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-(--focus-ring)',
+              'flex flex-col gap-0.5 rounded-control border px-4 py-3 text-left transition-colors focus-visible:ring-0 focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-(--focus-ring)',
               checked ? 'border-brand bg-accent-soft' : 'border-border bg-surface hover:bg-neutral-bg/60',
             )}
           >

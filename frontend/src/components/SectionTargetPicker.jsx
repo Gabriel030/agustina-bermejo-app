@@ -37,7 +37,7 @@ export function SectionTargetPicker({ candidates, value, onChange }) {
               key={candidate.sectionId}
               htmlFor={id}
               className={cn(
-                'flex cursor-pointer items-start gap-3 rounded-2xl border border-border p-3 transition-colors hover:bg-neutral-bg/60',
+                'flex cursor-pointer items-start gap-3 rounded-control border border-border p-3 transition-colors hover:bg-neutral-bg/60',
                 value === candidate.sectionId && 'border-primary bg-accent-soft',
               )}
             >
@@ -63,7 +63,7 @@ export function SectionTargetPicker({ candidates, value, onChange }) {
           {showUnavailable && (
             <ul className="flex flex-col gap-2">
               {unavailable.map((candidate) => (
-                <li key={candidate.sectionId} className="flex items-start gap-3 rounded-2xl border border-border p-3 opacity-80">
+                <li key={candidate.sectionId} className="flex items-start gap-3 rounded-control border border-border p-3 opacity-80">
                   <CandidateBody candidate={candidate} />
                 </li>
               ))}

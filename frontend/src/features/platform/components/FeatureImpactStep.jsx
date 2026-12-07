@@ -25,14 +25,14 @@ export function FeatureImpactStep({ query, secondsLeft, onRecalculate }) {
     <div className="flex flex-col gap-3">
       <ul className="grid grid-cols-2 gap-2">
         {IMPACT_CARDS.map((card) => (
-          <li key={card.field} className="rounded-xl border border-line p-3">
+          <li key={card.field} className="rounded-card border border-line p-3">
             <span className="block text-size-20 font-semibold text-ink">{impact[card.field]}</span>
             <span className="text-size-12 text-ink-soft">{card.label}</span>
           </li>
         ))}
       </ul>
       {impact.scheduledJobs.length > 0 && (
-        <div className="rounded-xl border border-line p-3 text-size-14">
+        <div className="rounded-card border border-line p-3 text-size-14">
           <span className="font-semibold text-ink">Tareas programadas que se detienen</span>
           <ul className="mt-1 list-disc pl-5 text-ink-soft">
             {impact.scheduledJobs.map((job) => <li key={job}>{job}</li>)}

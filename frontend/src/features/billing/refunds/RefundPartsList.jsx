@@ -21,7 +21,7 @@ export function RefundPartsList({ parts, onComplete, onFail }) {
         return (
           <li
             key={part.id}
-            className="flex flex-col gap-2 rounded-2xl px-4 py-3 transition-colors hover:bg-neutral-bg/60 md:grid md:grid-cols-[minmax(0,1.4fr)_8rem_minmax(0,1.2fr)_13rem] md:items-center md:gap-x-6"
+            className="flex flex-col gap-2 rounded-control px-4 py-3 transition-colors hover:bg-neutral-bg/60 md:grid md:grid-cols-[minmax(0,1.4fr)_8rem_minmax(0,1.2fr)_13rem] md:items-center md:gap-x-6"
           >
             <div className="flex min-w-0 flex-col">
               <span className="text-sm font-medium text-ink">
