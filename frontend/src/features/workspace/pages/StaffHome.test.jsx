@@ -92,7 +92,10 @@ describe('StaffHome', () => {
     expect(within(await readyCard('Cierres sin acta')).getByText('Más antiguo: hace 6 días')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Empezar por lo más urgente' })).toHaveAttribute('href', '/director/aprobaciones');
     expect(screen.getByText('Alumnos en riesgo')).toBeInTheDocument();
-    expect(screen.getByText('Próximamente')).toBeInTheDocument();
+    const risk = screen.getByRole('region', { name: 'Alumnos en riesgo' });
+    expect(await within(risk).findByText('2')).toBeInTheDocument();
+    expect(within(risk).getByRole('link', { name: '1 libre' })).toHaveAttribute('href', '/director/asistencia/en-riesgo?status=FREE');
+    expect(within(risk).getByRole('link', { name: '1 cerca del límite' })).toHaveAttribute('href', '/director/asistencia/en-riesgo?status=NEAR_LIMIT');
   });
 
   it('summary adds up pending counts and shows the oldest wait, leaving exam boards out', async () => {

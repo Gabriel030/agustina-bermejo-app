@@ -28,7 +28,7 @@ Administrativo y Subdirector. Se abre desde **Inicio**, la primera entrada de la
 - Las tarjetas con más días de espera van primero. Se ponen amarillas a partir de 3 días y rojas a partir de 7 días de espera del trámite más antiguo.
 - Las tarjetas son: **Egresos por verificar**, **Constancias solicitadas**, **Solicitudes de ingreso**, **Justificaciones**, **Cambios de asistencia** y **Cierres a aprobar**.
 - **Cierres a aprobar** cuenta las comisiones que el docente confirmó y esperan tu aprobación.
-- **Alumnos en riesgo** aparece como «Próximamente». Todavía no tiene datos.
+- **Alumnos en riesgo** cuenta los alumnos con ausencias por encima del 80 % del máximo permitido en su materia. Tocá **Libres** o **Cerca del límite** para ver ese grupo, o **Ver listado** para ver todos.
 - Si una tarjeta no carga, el resumen dice cuántas quedaron sin cargar. Tocá **Reintentar** en esa tarjeta.
 - Si no hay nada pendiente, ves «Todo al día».
 

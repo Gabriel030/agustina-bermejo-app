@@ -1,9 +1,10 @@
-import { PenLine, Megaphone, History, BadgeDollarSign, BellRing, BookMarked, BookOpen, CalendarCheck, CalendarClock, CalendarDays, CalendarRange, CheckCircle2, ClipboardCheck, ClipboardList, CreditCard, FileCheck2, FileSignature, FileText, GraduationCap, Home, LayoutGrid, Receipt, ShieldCheck, Tag, UserCog, UserPlus, Users, BarChart2, Puzzle, SlidersHorizontal, Wallet, ScrollText, Upload, ListOrdered, DatabaseBackup, KeyRound, Award, FileKey, MailPlus, MessageCircle } from 'lucide-react';
+import { PenLine, Megaphone, History, BadgeDollarSign, BellRing, BookMarked, BookOpen, CalendarCheck, CalendarClock, CalendarDays, CalendarRange, CheckCircle2, ClipboardCheck, ClipboardList, CreditCard, FileCheck2, FileSignature, FileText, GraduationCap, Home, LayoutGrid, Receipt, ShieldCheck, Tag, UserCog, UserPlus, Users, BarChart2, Puzzle, SlidersHorizontal, Wallet, ScrollText, Upload, ListOrdered, DatabaseBackup, KeyRound, Award, FileKey, MailPlus, MessageCircle, TriangleAlert } from 'lucide-react';
 
 const inicio = { slug: 'inicio', label: 'Inicio', icon: Home };
 const alumnos = { slug: 'alumnos', label: 'Alumnos', icon: Users };
 const personal = { slug: 'personal', label: 'Personal', icon: UserCog };
 const solicitudes = { slug: 'solicitudes-de-asistencia', label: 'Solicitudes de asistencia', icon: CalendarCheck };
+const atRiskAttendance = { slug: 'asistencia/en-riesgo', label: 'Alumnos en riesgo', icon: TriangleAlert };
 const periodos = { slug: 'periodos', label: 'Períodos', icon: CalendarRange };
 const academicManagement = { slug: 'gestion-academica', label: 'Gestión académica', icon: BookOpen };
 const billingItems = [
@@ -60,6 +61,7 @@ const administrativeMenu = [
   certificates,
   debtExceptionCertificates,
   solicitudes,
+  atRiskAttendance,
   academicManagement,
   periodos,
   { slug: 'feriados', label: 'Feriados', icon: CalendarDays },
@@ -93,6 +95,7 @@ export const ROLE_MENU = {
     academicOffering,
     { slug: 'mesas-de-examen', label: 'Mesas de examen', icon: FileCheck2 },
     solicitudes,
+    atRiskAttendance,
     periodos,
   ],
   administrativo: administrativeMenu,
@@ -115,6 +118,7 @@ export const ROLE_MENU = {
     { slug: 'mesas-de-examen', label: 'Mesas de examen', icon: FileCheck2 },
     closures,
     solicitudes,
+    atRiskAttendance,
     { slug: 'ajustes-del-instituto', label: 'Ajustes del instituto', icon: SlidersHorizontal },
     { slug: 'whatsapp', label: 'WhatsApp', icon: MessageCircle },
     { slug: 'importacion-inicial', label: 'Importación inicial', icon: Upload },
@@ -156,7 +160,7 @@ const administrativeGroups = [
     label: 'Académico',
     sections: [
       { id: 'offering', label: 'Oferta y períodos', slugs: ['gestion-academica', 'periodos', 'feriados'] },
-      { id: 'coursework', label: 'Cursada', slugs: ['mesas-de-examen', 'cierres-de-comision', 'solicitudes-de-asistencia'] },
+      { id: 'coursework', label: 'Cursada', slugs: ['mesas-de-examen', 'cierres-de-comision', 'solicitudes-de-asistencia', 'asistencia/en-riesgo'] },
       {
         id: 'graduation',
         label: 'Egresos y certificados',
@@ -194,7 +198,7 @@ const preceptorGroups = [
     label: 'Inscripciones',
     slugs: ['solicitudes-de-ingreso', 'inscripciones/listas-de-espera', 'reuniones-informativas'],
   },
-  { id: 'offering', label: null, slugs: ['oferta-academica', 'mesas-de-examen', 'solicitudes-de-asistencia', 'periodos'] },
+  { id: 'offering', label: null, slugs: ['oferta-academica', 'mesas-de-examen', 'solicitudes-de-asistencia', 'asistencia/en-riesgo', 'periodos'] },
 ];
 
 const MENU_GROUPS = {
@@ -217,7 +221,7 @@ const MENU_GROUPS = {
       label: 'Académico',
       sections: [
         { id: 'offering', label: 'Oferta y períodos', slugs: ['oferta-academica', 'gestion-academica', 'esquemas-evaluacion', 'periodos'] },
-        { id: 'coursework', label: 'Cursada', slugs: ['mesas-de-examen', 'cierres-de-comision', 'solicitudes-de-asistencia'] },
+        { id: 'coursework', label: 'Cursada', slugs: ['mesas-de-examen', 'cierres-de-comision', 'solicitudes-de-asistencia', 'asistencia/en-riesgo'] },
         {
           id: 'graduation',
           label: 'Egresos y certificados',

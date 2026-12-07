@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { ChevronRight, ClipboardCheck, FileText, GraduationCap, Inbox, Lock, Receipt, RefreshCw, TriangleAlert, UserCheck, UserPlus, UserX, Wallet, CalendarClock } from 'lucide-react';
+import { ChevronRight, ClipboardCheck, FileText, GraduationCap, Inbox, Lock, Receipt, RefreshCw, TriangleAlert, UserCheck, UserPlus, Wallet, CalendarClock } from 'lucide-react';
 import { Skeleton } from '@/components/Skeleton';
 import { Button } from '@/components/ui/button';
 import { InfoTip } from '@/components/charts/InfoTip';
@@ -18,7 +18,6 @@ const ICONS = {
   clip: ClipboardCheck,
   userCheck: UserCheck,
   wallet: Wallet,
-  risk: UserX,
 };
 
 const ICON_TONE = {
@@ -151,20 +150,6 @@ export function HomeTaskCard({ card, highlighted = false }) {
         <InfoTip label={`Qué significa ${card.title}`} className="z-10">{card.tip}</InfoTip>
       </div>
       {card.rows && <BreakdownRows rows={card.rows} />}
-    </CardFrame>
-  );
-}
-
-export function ComingSoonCard({ title, tip }) {
-  return (
-    <CardFrame card={{ icon: 'risk' }} tone="neutral" className="border-dashed bg-transparent">
-      <div className="flex min-w-0 flex-col gap-2">
-        <h3 className="flex min-h-9 items-center font-heading text-size-16 font-semibold text-ink">{title}</h3>
-        <div className="flex min-h-8 items-baseline text-sm text-ink-faint">Próximamente</div>
-      </div>
-      <div className="col-start-3 flex h-9 items-center">
-        <InfoTip label={`Qué significa ${title}`} className="z-10">{tip}</InfoTip>
-      </div>
     </CardFrame>
   );
 }

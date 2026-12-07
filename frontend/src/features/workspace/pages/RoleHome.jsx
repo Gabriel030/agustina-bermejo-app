@@ -5,12 +5,11 @@ import { Stagger } from '@/components/Stagger';
 import { LoadErrorState } from '@/components/LoadErrorState';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/context/AuthContext';
-import { HomeTaskCard, ComingSoonCard } from '@/features/workspace/components/HomeTaskCard';
+import { AttendanceRiskCard } from '@/features/attendance';
+import { HomeTaskCard } from '@/features/workspace/components/HomeTaskCard';
 import { HomeSummary } from '@/features/workspace/components/HomeSummary';
 import { UpcomingEventsCard } from '@/features/workspace/components/UpcomingEventsCard';
 import { splitCards, summarizePending, urgentCard } from '@/features/workspace/lib/homeCards';
-
-const AT_RISK_TIP = 'Se calcula con la analítica de asistencia. Lo vamos a habilitar cuando esté lista.';
 
 function gridItemClass(child) {
   return child.props.card?.wide ? '*:h-full sm:col-span-2' : '*:h-full';
@@ -28,7 +27,7 @@ function AllClearState() {
   );
 }
 
-export function RoleHome({ roleLabel, cards, upcoming }) {
+export function RoleHome({ roleLabel, riskRole, cards, upcoming }) {
   const { usuario } = useAuth();
   const firstName = usuario?.nombre ?? '';
   const everyCardForbidden = cards.length > 0 && cards.every((card) => card.forbidden);
@@ -73,7 +72,7 @@ export function RoleHome({ roleLabel, cards, upcoming }) {
             {[...pending, ...unsettled, ...forbidden].map((card) => (
               <HomeTaskCard key={card.id} card={card} highlighted={card === urgent} />
             ))}
-            <ComingSoonCard key="at-risk" title="Alumnos en riesgo" tip={AT_RISK_TIP} />
+            <AttendanceRiskCard key="at-risk" role={riskRole} />
           </Stagger>
         </div>
       )}
@@ -90,7 +89,7 @@ export function RoleHome({ roleLabel, cards, upcoming }) {
 
       {allClear && (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          <ComingSoonCard title="Alumnos en riesgo" tip={AT_RISK_TIP} />
+          <AttendanceRiskCard role={riskRole} />
         </div>
       )}
     </PageContainer>
