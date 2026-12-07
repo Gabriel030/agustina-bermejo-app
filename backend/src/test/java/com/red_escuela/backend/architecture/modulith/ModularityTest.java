@@ -56,6 +56,18 @@ class ModularityTest {
                 .isEmpty();
     }
 
+    @Test
+    void introducesNoDependencyOnAHigherLayer() {
+        Map<String, Set<String>> dependencies = moduleDependencies();
+        assertThat(dependencies.get("billing"))
+                .as("The module dependency graph must not be read empty, otherwise this rule passes vacuously")
+                .contains("enrollment");
+        assertThat(UpwardModuleDependencies.of(dependencies))
+                .as("A module may only depend on lower layers (docs/context/modules.md, Capas); "
+                        + "use an event or a port declared in the lower module's api instead")
+                .isEmpty();
+    }
+
     private Map<String, Set<String>> moduleDependencies() {
         Map<String, Set<String>> dependencies = new TreeMap<>();
         modules.forEach(module -> dependencies.put(module.getIdentifier().toString(),
