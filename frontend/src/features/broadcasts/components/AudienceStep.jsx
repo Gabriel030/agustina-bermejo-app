@@ -1,4 +1,4 @@
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { ChoiceChip } from '@/components/ChoiceChip';
 import { StatusPill } from '@/components/StatusPill';
 import { usePrograms, useSubjects } from '@/features/academic-structure';
@@ -20,7 +20,7 @@ export function AudienceStep({ state, onCriteria, catalogKeys, preview, previewS
 
   return (
     <div className="grid gap-4 md:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
-      <GlassCard className="flex flex-col gap-5 p-5">
+      <Card className="flex flex-col gap-5 p-5">
         <div className="flex flex-wrap gap-3">
           <OptionCombobox
             label="Carrera"
@@ -66,11 +66,11 @@ export function AudienceStep({ state, onCriteria, catalogKeys, preview, previewS
         <p className="text-size-12 text-ink-faint">
           Podés marcar varias en un mismo grupo (alcanza con una). Si marcás en los dos grupos, llega a quienes cumplan ambos.
         </p>
-      </GlassCard>
+      </Card>
       <div className="flex flex-col gap-3">
         <AudienceCounter {...previewState} idle={previewState.idle} preview={preview} reasonFilter={reasonFilter} onReasonFilter={setReasonFilter} />
         {sample.length > 0 && (
-          <GlassCard className="flex flex-col gap-2 p-4">
+          <Card className="flex flex-col gap-2 p-4">
             {sample.map((row) => (
               <div key={row.personId} className="flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5 text-size-13">
                 <span className="min-w-0 font-semibold break-words text-ink">{row.fullName}</span>
@@ -78,7 +78,7 @@ export function AudienceStep({ state, onCriteria, catalogKeys, preview, previewS
                 {row.exclusionReason && <StatusPill tone="warning">{EXCLUSION_REASON_LABELS[row.exclusionReason]}</StatusPill>}
               </div>
             ))}
-          </GlassCard>
+          </Card>
         )}
       </div>
     </div>

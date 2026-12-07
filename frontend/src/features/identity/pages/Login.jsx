@@ -4,7 +4,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { GoogleLogin } from '@react-oauth/google';
 import { CircleAlert } from 'lucide-react';
 import { AuthCardTitle } from '@/components/AuthCardTitle';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { Notice } from '@/components/Notice';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -111,7 +111,7 @@ export function Login() {
 
   return (
     <div className="flex min-h-screen items-center justify-center px-4">
-      <GlassCard className="w-full max-w-[436px] p-10 pb-9">
+      <Card className="w-full max-w-[436px] p-10 pb-9">
         <AuthCardTitle title="Ingresá a tu cuenta" />
 
         <form onSubmit={handleSubmit} className="flex flex-col gap-3.5">
@@ -210,7 +210,7 @@ export function Login() {
         <div className="mt-2 text-center text-size-12 text-ink-faint">
           ¿Problemas para ingresar? Consultá en Secretaría.
         </div>
-      </GlassCard>
+      </Card>
     </div>
   );
 }

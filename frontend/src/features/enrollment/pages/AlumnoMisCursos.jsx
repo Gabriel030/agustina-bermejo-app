@@ -1,7 +1,7 @@
 import { Link, useSearchParams } from 'react-router-dom';
 import { CalendarDays, ChevronRight, Plus } from 'lucide-react';
 import { EmptyState } from '@/components/EmptyState';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { LoadErrorState } from '@/components/LoadErrorState';
 import { PageContainer } from '@/components/PageContainer';
 import { ProgressBar } from '@/components/ProgressBar';
@@ -32,7 +32,7 @@ function CourseCard({ enrollment }) {
       to={`/alumno/mis-cursos/${enrollment.id}`}
       className="block rounded-card focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--focus-ring)"
     >
-    <GlassCard interactive className="flex h-full flex-col gap-4 p-5">
+    <Card interactive className="flex h-full flex-col gap-4 p-5">
       <div className="flex items-center justify-between gap-3">
         <div className="flex size-10 items-center justify-center rounded-xl bg-accent-soft text-brand">
           <CalendarDays className="size-5" aria-hidden="true" />
@@ -47,7 +47,7 @@ function CourseCard({ enrollment }) {
       <span className="flex items-center justify-end gap-1 text-size-13 font-semibold text-brand">
         Ver detalle <ChevronRight className="size-4" aria-hidden="true" />
       </span>
-    </GlassCard>
+    </Card>
     </Link>
   );
 }
@@ -102,7 +102,7 @@ export function AlumnoMisCursos() {
       ) : isError ? (
         <LoadErrorState error={error} onRetry={refetch} resource="tus cursos" />
       ) : visible.length === 0 ? (
-        <GlassCard className="flex flex-1 flex-col p-12">
+        <Card className="flex flex-1 flex-col p-12">
           {tab === 'en-curso' ? (
             <EmptyState
               title="No estás cursando ningún curso"
@@ -116,7 +116,7 @@ export function AlumnoMisCursos() {
           ) : (
             <EmptyState title="Todavía no terminaste ningún curso" description="Cuando completes un curso, aparece en esta pestaña." />
           )}
-        </GlassCard>
+        </Card>
       ) : (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {visible.map((enrollment) => (

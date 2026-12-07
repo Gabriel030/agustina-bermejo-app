@@ -1,5 +1,5 @@
 import { ChevronLeft, ChevronRight } from 'lucide-react';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { MonthGrid } from '@/features/academic-structure/components/MonthGrid';
 import { Skeleton } from '@/components/Skeleton';
 import { Button } from '@/components/ui/button';
@@ -19,7 +19,7 @@ export function HolidayCalendar({ year, month, holidays, loading, todayIso, sele
   }
 
   return (
-    <GlassCard className="flex flex-col gap-2 p-4">
+    <Card className="flex flex-col gap-2 p-4">
       <div className="flex items-center justify-center gap-2">
         <Button type="button" variant="ghost" size="icon-lg" aria-label="Mes anterior" onClick={() => shiftMonth(-1)}>
           <ChevronLeft />
@@ -47,6 +47,6 @@ export function HolidayCalendar({ year, month, holidays, loading, todayIso, sele
           onNavigate={onNavigate}
         />
       )}
-    </GlassCard>
+    </Card>
   );
 }

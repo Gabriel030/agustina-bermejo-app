@@ -1,7 +1,7 @@
 import { Button } from '@/components/ui/button';
 import { useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { Skeleton } from '@/components/Skeleton';
 import { PageContainer } from '@/components/PageContainer';
 import { Notice } from '@/components/Notice';
@@ -220,12 +220,12 @@ export function AlumnoInicio() {
               isLoading={programLoading || home.sectionEnrollments.isLoading}
             />
             {coursesText && (
-              <GlassCard className="flex flex-wrap items-center justify-between gap-3 p-4">
+              <Card className="flex flex-wrap items-center justify-between gap-3 p-4">
                 <span className="text-size-13 font-semibold text-ink-soft">{coursesText}</span>
                 <Link to="/alumno/mis-cursos" className="inline-flex min-h-11 items-center text-size-12 font-bold text-primary hover:underline">
                   Ver mis cursos →
                 </Link>
-              </GlassCard>
+              </Card>
             )}
           </>
         )}
@@ -233,7 +233,7 @@ export function AlumnoInicio() {
         <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
           <UpcomingEventsCard card={upcoming} />
 
-          <GlassCard className="flex flex-col p-5" aria-labelledby="student-news-title">
+          <Card className="flex flex-col p-5" aria-labelledby="student-news-title">
             <div className="mb-3 flex items-center justify-between gap-2">
               <div className="flex items-center gap-2">
                 <h2 id="student-news-title" className="flex items-center gap-2 font-heading text-size-15 font-semibold text-ink">
@@ -290,7 +290,7 @@ export function AlumnoInicio() {
                 )}
               </div>
             )}
-          </GlassCard>
+          </Card>
         </div>
 
         <StudentCurrentSubjects

@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { CheckCircle2, CircleHelp, Clock, Flag, Star, UserX, XCircle } from 'lucide-react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { Notice } from '@/components/Notice';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { PageContainer } from '@/components/PageContainer';
 import { StatusPill } from '@/components/StatusPill';
 import { Skeleton } from '@/components/Skeleton';
@@ -95,7 +95,7 @@ export function AlumnoMateriaDetalle() {
   if (!inscripcion) {
     return (
       <PageContainer>
-        <GlassCard className="flex flex-1 flex-col p-12">
+        <Card className="flex flex-1 flex-col p-12">
           <EmptyState
             icon="📚"
             title="Materia no encontrada"
@@ -106,7 +106,7 @@ export function AlumnoMateriaDetalle() {
               </Button>
             }
           />
-        </GlassCard>
+        </Card>
       </PageContainer>
     );
   }
@@ -166,7 +166,7 @@ export function AlumnoMateriaDetalle() {
         )
       }
     >
-      <GlassCard className="grid grid-cols-1 gap-4 p-5 sm:grid-cols-3" aria-label="Datos de la comisión" role="region">
+      <Card className="grid grid-cols-1 gap-4 p-5 sm:grid-cols-3" aria-label="Datos de la comisión" role="region">
         <div>
           <div className="text-size-12 font-semibold uppercase tracking-wide text-ink-faint">Profesor</div>
           <div className="mt-1 text-size-13-5 font-semibold text-ink">{inscripcion.instructorTitular ?? 'A confirmar'}</div>
@@ -179,11 +179,11 @@ export function AlumnoMateriaDetalle() {
           <div className="text-size-12 font-semibold uppercase tracking-wide text-ink-faint">Horarios</div>
           <div className="mt-1 text-size-13-5 font-semibold text-ink">{inscripcion.schedule ?? 'A confirmar'}</div>
         </div>
-      </GlassCard>
+      </Card>
 
       <SeccionAsistencia sectionEnrollmentId={id} />
 
-      <GlassCard className="flex flex-col gap-4 p-5">
+      <Card className="flex flex-col gap-4 p-5">
         <h2 className="flex items-center gap-2 font-heading text-size-15 font-semibold text-ink">
           <Star className="h-4 w-4 text-primary" aria-hidden="true" />
           Notas
@@ -213,7 +213,7 @@ export function AlumnoMateriaDetalle() {
             )}
           </>
         )}
-      </GlassCard>
+      </Card>
 
       <ConfirmActionDialog
         open={modalBajaAbierto}

@@ -5,7 +5,7 @@ import { Link, useParams } from 'react-router-dom';
 import { toast } from 'sonner';
 import { ModalMotivo } from '@/components/ModalMotivo';
 import { StickyActionBar } from '@/components/StickyActionBar';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { PageContainer } from '@/components/PageContainer';
 import { Skeleton } from '@/components/Skeleton';
 import { StatusPill } from '@/components/StatusPill';
@@ -56,7 +56,7 @@ function RequestUnavailable({ error, inboxHref, onRetry }) {
   const retryable = error?.status !== 404 && error?.status !== 403;
   return (
     <PageContainer title="Pedido de autorización">
-      <GlassCard className="flex flex-col items-start gap-3 p-5">
+      <Card className="flex flex-col items-start gap-3 p-5">
         <p role="alert" className="text-sm text-danger">{loadErrorMessage(error)}</p>
         <div className="flex gap-2">
           {retryable && <Button type="button" variant="outline" onClick={onRetry}>Reintentar</Button>}
@@ -64,7 +64,7 @@ function RequestUnavailable({ error, inboxHref, onRetry }) {
             <Link to={inboxHref}>Volver a Aprobaciones</Link>
           </Button>
         </div>
-      </GlassCard>
+      </Card>
     </PageContainer>
   );
 }
@@ -78,7 +78,7 @@ function DecisionPanel({ detail, inboxHref }) {
     request.status === 'EXPIRED' ? 'Expiró sin decisión' : [decidedBy?.name, formatInstant(request.decidedAt)].filter(Boolean).join(' · ');
 
   return (
-    <GlassCard className="flex flex-col gap-3 p-5">
+    <Card className="flex flex-col gap-3 p-5">
       <h2 className="font-heading text-base font-semibold text-ink">Decisión</h2>
       <dl className="grid grid-cols-[110px_1fr] items-baseline gap-x-3 gap-y-2">
         <KeyValue label="Estado"><StatusPill tone={status.tone}>{status.label}</StatusPill></KeyValue>
@@ -99,7 +99,7 @@ function DecisionPanel({ detail, inboxHref }) {
       <Button asChild variant="outline" className="self-start">
         <Link to={inboxHref}>Volver a la bandeja</Link>
       </Button>
-    </GlassCard>
+    </Card>
   );
 }
 
@@ -110,17 +110,17 @@ function ConsequencePanel({ detail, canDecide, note, onNoteChange }) {
   if (!pending) {
     if (request.resumeOutcome === RESUME_REJECTED) return null;
     return (
-      <GlassCard className="flex flex-col gap-1 p-5">
+      <Card className="flex flex-col gap-1 p-5">
         <h2 className="font-heading text-base font-semibold text-ink">Resultado</h2>
         <p className="text-sm text-ink-soft">
           {request.status === 'APPROVED' ? 'Se ejecutó sin problemas.' : 'No se hizo ningún cambio en la cuenta.'}
         </p>
-      </GlassCard>
+      </Card>
     );
   }
 
   return (
-    <GlassCard className="flex flex-col gap-4 p-5">
+    <Card className="flex flex-col gap-4 p-5">
       <h2 className="font-heading text-base font-semibold text-ink">{canDecide ? 'Si aprobás' : 'Si la dirección aprueba'}</h2>
       {effectLines.length > 0 && (
         <ul className="flex flex-col gap-2">
@@ -144,7 +144,7 @@ function ConsequencePanel({ detail, canDecide, note, onNoteChange }) {
           />
         </div>
       )}
-    </GlassCard>
+    </Card>
   );
 }
 
@@ -174,7 +174,7 @@ export function AuthorizationRequestDetailPage() {
   if (detailQuery.isLoading) {
     return (
       <PageContainer title="Pedido de autorización">
-        <GlassCard className="p-5"><Skeleton className="h-48 w-full" /></GlassCard>
+        <Card className="p-5"><Skeleton className="h-48 w-full" /></Card>
       </PageContainer>
     );
   }
@@ -241,7 +241,7 @@ export function AuthorizationRequestDetailPage() {
     <PageContainer title={title} description={description}>
       <div className="grid gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
         <div className="flex min-w-0 flex-col gap-4">
-          <GlassCard className="flex flex-col gap-3 p-5">
+          <Card className="flex flex-col gap-3 p-5">
             <div className="flex items-center justify-between gap-3">
               <h2 className="font-heading text-base font-semibold text-ink">Qué se pide</h2>
               <StatusPill tone={status.tone}>{status.label}</StatusPill>
@@ -256,7 +256,7 @@ export function AuthorizationRequestDetailPage() {
               </KeyValue>
               {detail.reason && <KeyValue label="Motivo">{detail.reason}</KeyValue>}
             </dl>
-          </GlassCard>
+          </Card>
 
           <DetailBlock block={detail.detailBlock} />
           {!pending && <DecisionPanel detail={detail} inboxHref={inboxHref} />}

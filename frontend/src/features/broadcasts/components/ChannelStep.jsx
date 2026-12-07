@@ -1,4 +1,4 @@
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { ChoiceChip } from '@/components/ChoiceChip';
 import { Input } from '@/components/ui/input';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
@@ -6,7 +6,7 @@ import { CHANNEL_LABELS } from '../lib/broadcastWizard';
 
 export function ChannelStep({ state, onChange }) {
   return (
-    <GlassCard className="flex flex-col gap-5 p-5">
+    <Card className="flex flex-col gap-5 p-5">
       <div className="flex flex-col gap-1.5">
         <label htmlFor="broadcast-name" className="text-size-13 font-semibold text-ink">
           Nombre interno
@@ -43,6 +43,6 @@ export function ChannelStep({ state, onChange }) {
           </TooltipProvider>
         </div>
       </div>
-    </GlassCard>
+    </Card>
   );
 }

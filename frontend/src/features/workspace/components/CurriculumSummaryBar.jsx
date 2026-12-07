@@ -1,5 +1,5 @@
 import { ArrowLeftRight } from 'lucide-react';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { ProgressBar } from '@/components/ProgressBar';
 import { PLAN_STATUS_PILL } from '@/features/workspace/components/planStatusPills';
 
@@ -38,7 +38,7 @@ export function CurriculumSummaryBar({ summary, audience = 'student', equivalenc
   const { creditsDefined, mandatoryPercent, headlinePercent } = computeProgress(summary);
 
   return (
-    <GlassCard role="region" aria-labelledby="curriculum-summary-title" className="flex flex-col gap-3 p-4">
+    <Card role="region" aria-labelledby="curriculum-summary-title" className="flex flex-col gap-3 p-4">
       <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
         <h2 id="curriculum-summary-title" className="font-heading text-size-16 font-bold text-ink">
           {audience === 'staff' ? 'Avance en el plan' : 'Tu avance en el plan'}
@@ -92,6 +92,6 @@ export function CurriculumSummaryBar({ summary, audience = 'student', equivalenc
           );
         })}
       </ul>
-    </GlassCard>
+    </Card>
   );
 }

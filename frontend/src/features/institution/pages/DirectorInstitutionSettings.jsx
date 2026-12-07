@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { AlertCircle, Check } from 'lucide-react';
 import { toast } from 'sonner';
 import { ChangesTable } from '@/components/ChangesTable';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { LoadErrorState } from '@/components/LoadErrorState';
 import { PageContainer } from '@/components/PageContainer';
 import { Notice } from '@/components/Notice';
@@ -141,7 +141,7 @@ function ChangesBar({ count, invalidCount, onDiscard, onReview }) {
 
 function LoadingSettings() {
   return (
-    <GlassCard className="flex flex-col gap-5 p-5" aria-busy="true" aria-label="Cargando ajustes">
+    <Card className="flex flex-col gap-5 p-5" aria-busy="true" aria-label="Cargando ajustes">
       {[0, 1, 2].map((item) => (
         <div key={item} className="flex items-center gap-3">
           <Skeleton className="size-10" />
@@ -149,7 +149,7 @@ function LoadingSettings() {
           <Skeleton className="h-10 w-28" />
         </div>
       ))}
-    </GlassCard>
+    </Card>
   );
 }
 
@@ -243,12 +243,12 @@ function SettingsEditor({ settings }) {
             <span>{saveError} Tus cambios siguen acá.</span>
           </Notice>
         )}
-        <GlassCard className="flex flex-col gap-4 p-5">
+        <Card className="flex flex-col gap-4 p-5">
           <h2 ref={confirmHeadingRef} tabIndex={-1} className="font-heading text-size-17 font-semibold text-ink outline-none">
             Qué cambia
           </h2>
           <ChangesTable rows={rows} />
-        </GlassCard>
+        </Card>
         <StickyActionBar
           compact="menu"
           aria-label="Confirmar los cambios"
@@ -266,7 +266,7 @@ function SettingsEditor({ settings }) {
   return (
     <>
       {stepper}
-      <GlassCard className="flex flex-col divide-y divide-border px-5 py-2">
+      <Card className="flex flex-col divide-y divide-border px-5 py-2">
         {SETTING_GROUPS.map((group) => (
           <section key={group.key} aria-labelledby={`group-${group.key}`} className="py-2 first:pt-0 last:pb-0">
             <h2 id={`group-${group.key}`} className="pt-3 text-size-12 font-bold uppercase tracking-wide text-ink-faint">
@@ -288,7 +288,7 @@ function SettingsEditor({ settings }) {
             </div>
           </section>
         ))}
-      </GlassCard>
+      </Card>
       <ChangesBar count={changedCount} invalidCount={invalidFields.length} onDiscard={discard} onReview={review} />
       {guardDialog}
     </>

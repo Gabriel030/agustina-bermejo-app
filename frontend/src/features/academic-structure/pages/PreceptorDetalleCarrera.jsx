@@ -2,7 +2,7 @@ import { useRef, useState } from 'react';
 import { useNavigate, useParams, Link } from 'react-router-dom';
 import { ChevronRight, Users, Calendar, ClipboardList, Pencil, Plus } from 'lucide-react';
 import { PageContainer } from '@/components/PageContainer';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { StatusPill } from '@/components/StatusPill';
 import { ChoiceChip } from '@/components/ChoiceChip';
 import { Skeleton } from '@/components/Skeleton';
@@ -138,7 +138,7 @@ function PanelCiclo({ ciclo }) {
   const [editingId, setEditingId] = useState(null);
 
   return (
-    <GlassCard className="flex flex-col gap-4 p-4">
+    <Card className="flex flex-col gap-4 p-4">
       <div className="flex items-center justify-between">
         <div>
           <div className="flex items-center gap-2">
@@ -184,7 +184,7 @@ function PanelCiclo({ ciclo }) {
           ))}
         </div>
       )}
-    </GlassCard>
+    </Card>
   );
 }
 
@@ -268,11 +268,11 @@ export function PreceptorDetalleCarrera() {
         ) : ciclosFailed ? (
           <LoadErrorState error={ciclosError} onRetry={refetchCiclos} resource="los ciclos" />
         ) : !ciclosMostrados.length ? (
-          <GlassCard className="p-6">
+          <Card className="p-6">
             <EmptyState
               title={verAnteriores ? 'No hay ciclos anteriores.' : 'No hay ciclos activos para esta carrera.'}
             />
-          </GlassCard>
+          </Card>
         ) : (
           <div className="flex flex-col gap-4">
             {ciclosMostrados.map((ciclo) => (

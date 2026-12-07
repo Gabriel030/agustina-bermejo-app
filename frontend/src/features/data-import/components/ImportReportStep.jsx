@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Download, RotateCcw } from 'lucide-react';
 import { toast } from 'sonner';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { Notice } from '@/components/Notice';
 import { StatCard } from '@/components/StatCard';
 import { StickyActionBar } from '@/components/StickyActionBar';
@@ -114,7 +114,7 @@ export function ImportReportStep({ batch }) {
           . No habilitan certificado hasta que se revisen.
         </Notice>
       )}
-      <GlassCard className="p-0">
+      <Card className="p-0">
         <ul className="divide-y divide-border" aria-label="Resultado por bloque">
           {batch.counters.map((block) => (
             <li key={block.entityType} className="flex flex-wrap items-center justify-between gap-2 px-4 py-3">
@@ -126,9 +126,9 @@ export function ImportReportStep({ batch }) {
             </li>
           ))}
         </ul>
-      </GlassCard>
+      </Card>
       {canRollback && (
-        <GlassCard className="flex flex-col gap-2 p-4">
+        <Card className="flex flex-col gap-2 p-4">
           <h2 className="font-heading text-size-16 font-semibold text-ink">Mientras no la cierres</h2>
           <p className="text-size-14 text-ink-soft">
             Podés deshacer lo que importó. Las carreras, materias, plan y correlativas se conservan. Si alguien ya trabajó sobre los datos importados, no se puede deshacer y te mostramos qué lo impide.
@@ -136,7 +136,7 @@ export function ImportReportStep({ batch }) {
           <Link to={`/director/importacion-inicial/${batch.id}/deshacer`} className="w-fit text-size-14 font-semibold text-primary hover:underline">
             Deshacer esta importación…
           </Link>
-        </GlassCard>
+        </Card>
       )}
       <StickyActionBar
         compact="menu"

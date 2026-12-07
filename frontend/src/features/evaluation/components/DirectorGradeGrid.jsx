@@ -2,7 +2,7 @@ import { Notice } from '@/components/Notice';
 import { useMemo, useState } from 'react';
 import { TriangleAlert } from 'lucide-react';
 import { EmptyState } from '@/components/EmptyState';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { Skeleton } from '@/components/Skeleton';
 import { Button } from '@/components/ui/button';
 import { useTeacherGradeGrid } from '../hooks/useTeacherGradeGrid';
@@ -27,18 +27,18 @@ export function DirectorGradeGrid({ sectionId, kind }) {
 
   if (isLoading) {
     return (
-      <GlassCard className="flex flex-col gap-2 p-4" aria-busy="true" aria-label="Cargando notas">
+      <Card className="flex flex-col gap-2 p-4" aria-busy="true" aria-label="Cargando notas">
         <Skeleton className="h-4 w-1/2" />
         {Array.from({ length: 6 }, (_, index) => (
           <Skeleton key={index} className="h-11 w-full" />
         ))}
-      </GlassCard>
+      </Card>
     );
   }
 
   if (isError) {
     return (
-      <GlassCard className="p-4">
+      <Card className="p-4">
         <EmptyState
           icon="⚠️"
           title="No pudimos cargar las notas"
@@ -49,30 +49,30 @@ export function DirectorGradeGrid({ sectionId, kind }) {
             </Button>
           }
         />
-      </GlassCard>
+      </Card>
     );
   }
 
   if (!students.length) {
     return (
-      <GlassCard className="p-4">
+      <Card className="p-4">
         <EmptyState icon="👥" title="Todavía no hay alumnos inscriptos" description="Cuando se inscriba el primero vas a ver sus notas acá." />
-      </GlassCard>
+      </Card>
     );
   }
 
   if (!columns.length) {
     return (
-      <GlassCard className="p-4">
+      <Card className="p-4">
         <EmptyState icon="📋" title="Esta comisión todavía no tiene un esquema de evaluación" description="Sin esquema no hay notas para ver ni corregir." />
-      </GlassCard>
+      </Card>
     );
   }
 
   const openStudent = open ? (students.find((student) => student.enrollmentId === open.enrollmentId) ?? null) : null;
 
   return (
-    <GlassCard className="flex min-w-0 flex-col gap-3 p-3 md:p-4">
+    <Card className="flex min-w-0 flex-col gap-3 p-3 md:p-4">
       {periodEnded && (
         <Notice tone="danger" role="alert" className="flex items-start gap-2.5 p-3 text-size-13">
           <TriangleAlert aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
@@ -102,6 +102,6 @@ export function DirectorGradeGrid({ sectionId, kind }) {
         onPeriodEnded={() => setEnded409(true)}
         onClose={() => setOpen(null)}
       />
-    </GlassCard>
+    </Card>
   );
 }

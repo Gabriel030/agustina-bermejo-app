@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { EmptyState } from '@/components/EmptyState';
 import { Button } from '@/components/ui/button';
 import { OfflineState } from '@/pwa/OfflineState';
@@ -29,7 +29,7 @@ function StaleVersionState() {
 export function ErrorFallback({ error, reset, fullScreen = false }) {
   const online = useOnlineStatus();
   const content = (
-    <GlassCard className="w-full max-w-md p-6">
+    <Card className="w-full max-w-md p-6">
       {!online ? (
         <OfflineState onRetry={reset} />
       ) : isChunkLoadError(error) ? (
@@ -49,7 +49,7 @@ export function ErrorFallback({ error, reset, fullScreen = false }) {
         }
       />
       )}
-    </GlassCard>
+    </Card>
   );
   if (!fullScreen) return <div className="flex flex-1 items-center justify-center p-4">{content}</div>;
   return <div className="flex min-h-screen items-center justify-center p-4">{content}</div>;

@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { Skeleton } from '@/components/Skeleton';
 import { Button } from '@/components/ui/button';
 import { CertificateDetails } from '@/features/graduation/certificates/components/CertificateDetails';
@@ -23,7 +23,7 @@ const NOT_FOUND_VERDICT = {
 
 function LoadingCard() {
   return (
-    <GlassCard className="overflow-hidden" aria-busy="true">
+    <Card className="overflow-hidden" aria-busy="true">
       <div className="flex flex-col items-start gap-3 bg-neutral-bg px-5 pt-5 pb-4 sm:px-[22px]">
         <Skeleton className="h-7 w-44 rounded-full" />
         <Skeleton className="h-6 w-4/5" />
@@ -35,7 +35,7 @@ function LoadingCard() {
         <Skeleton className="h-[18px]" />
         <Skeleton className="h-[18px]" />
       </div>
-    </GlassCard>
+    </Card>
   );
 }
 
@@ -96,9 +96,9 @@ export function VerifyCertificate() {
   }, [loading, normalized, limited, failed, certificate]);
 
   const verifyAnother = (
-    <GlassCard>
+    <Card>
       <VerifyAnotherCode onSubmit={verifyOther} disabled={waiting} label="¿Tenés otro documento? Verificá otro código" />
-    </GlassCard>
+    </Card>
   );
 
   return (
@@ -113,15 +113,15 @@ export function VerifyCertificate() {
         {loading && <LoadingCard />}
 
         {!loading && notFound && (
-          <GlassCard className="overflow-hidden">
+          <Card className="overflow-hidden">
             <CertificateVerdict {...NOT_FOUND_VERDICT} headingRef={headingRef} />
             <VerifyAnotherCode onSubmit={verifyOther} primary />
-          </GlassCard>
+          </Card>
         )}
 
         {!loading && limited && (
           <>
-            <GlassCard className="overflow-hidden">
+            <Card className="overflow-hidden">
               <CertificateVerdict
                 headingRef={headingRef}
                 icon="wait"
@@ -134,14 +134,14 @@ export function VerifyCertificate() {
                   Reintentar
                 </Button>
               </CertificateVerdict>
-            </GlassCard>
+            </Card>
             {verifyAnother}
           </>
         )}
 
         {!loading && failed && (
           <>
-            <GlassCard className="overflow-hidden">
+            <Card className="overflow-hidden">
               <CertificateVerdict
                 role="alert"
                 icon="offline"
@@ -155,17 +155,17 @@ export function VerifyCertificate() {
                   Reintentar
                 </Button>
               </CertificateVerdict>
-            </GlassCard>
+            </Card>
             {verifyAnother}
           </>
         )}
 
         {!loading && certificate && (
           <>
-            <GlassCard className="overflow-hidden">
+            <Card className="overflow-hidden">
               <CertificateVerdict {...verdict} headingRef={headingRef} />
               {!verdict.undetermined && <CertificateDetails certificate={certificate} />}
-            </GlassCard>
+            </Card>
             {verifyAnother}
           </>
         )}

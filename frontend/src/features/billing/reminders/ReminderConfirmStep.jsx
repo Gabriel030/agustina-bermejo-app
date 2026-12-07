@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { InfoTip } from '@/components/charts/InfoTip';
 import { ChangesTable } from '@/components/ChangesTable';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { Skeleton } from '@/components/Skeleton';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -140,11 +140,11 @@ export function ReminderConfirmStep({ kind, scope, base, draft, isDirector, onBa
 
   return (
     <div className="flex flex-col gap-5">
-      <GlassCard className="flex flex-col gap-4 p-5">
+      <Card className="flex flex-col gap-4 p-5">
         <h2 className="font-heading text-lg font-semibold text-ink">Qué cambia</h2>
         {rows.length === 0 ? <p className="text-sm text-ink-soft">No hay cambios para confirmar.</p> : <ChangesTable rows={rows.map((row) => ({ ...row, difference: KIND_LABELS[row.kind] }))} />}
-      </GlassCard>
-      <GlassCard className="flex flex-col gap-4 p-5">
+      </Card>
+      <Card className="flex flex-col gap-4 p-5">
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="flex flex-col gap-1.5">
             <Label htmlFor="effective-from">Vigencia</Label>
@@ -158,7 +158,7 @@ export function ReminderConfirmStep({ kind, scope, base, draft, isDirector, onBa
         </div>
         {kind !== 'removal' && <ImpactBlock kind={kind} impact={impact} />}
         <ViolationList violations={violations} title="No pudimos guardar el cambio" />
-      </GlassCard>
+      </Card>
       <div className="flex flex-wrap justify-end gap-2">
         <Button variant="outline" onClick={onBack} disabled={submitting}>
           Volver a los cambios

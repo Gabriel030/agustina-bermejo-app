@@ -3,7 +3,7 @@ import { Navigate, useParams } from 'react-router-dom';
 import { usePaymentReturn } from '@/hooks/usePaymentReturn';
 import { toast } from 'sonner';
 import { ChevronLeft, CreditCard, Loader2 } from 'lucide-react';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { PageContainer } from '@/components/PageContainer';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/Skeleton';
@@ -82,7 +82,7 @@ function OnlinePaymentRedirect({ invoiceId }) {
 
       <h1 className="text-xl font-bold">Pagar con tarjeta</h1>
 
-      <GlassCard className="flex flex-col items-center gap-6 p-10 text-center">
+      <Card className="flex flex-col items-center gap-6 p-10 text-center">
         {isPending && (
           <>
             <Loader2 size={36} className="animate-spin text-brand" />
@@ -115,7 +115,7 @@ function OnlinePaymentRedirect({ invoiceId }) {
             </Button>
           </>
         )}
-      </GlassCard>
+      </Card>
     </PageContainer>
   );
 }

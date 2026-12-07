@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Gift, Plus } from 'lucide-react';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { EmptyState } from '@/components/EmptyState';
 import { InfoTip } from '@/components/charts/InfoTip';
 import { DataTable } from '@/components/table/DataTable';
@@ -35,7 +35,7 @@ export function StudentDiscountsSection({ studentId, enrollment, roleBase }) {
           </Link>
         </Button>
       </div>
-      <GlassCard className="overflow-x-auto p-0">
+      <Card className="overflow-x-auto p-0">
         <DataTable
           columns={columns}
           data={query.data}
@@ -55,7 +55,7 @@ export function StudentDiscountsSection({ studentId, enrollment, roleBase }) {
           }
           renderExpanded={(row) => <StudentDiscountDetail discount={row.original} />}
         />
-      </GlassCard>
+      </Card>
       {revoking && (
         <RevokeDiscountDialog
           discount={revoking}

@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { CalendarClock, ChevronDown } from 'lucide-react';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { Skeleton } from '@/components/Skeleton';
 import { StatusPill } from '@/components/StatusPill';
 import { Notice } from '@/components/Notice';
@@ -141,7 +141,7 @@ export function GraduationProjectionCard({ carreraId, collapsible = false, audie
 
   if (collapsible) {
     return (
-      <GlassCard role="region" className="@container p-4" aria-labelledby="graduation-projection-title">
+      <Card role="region" className="@container p-4" aria-labelledby="graduation-projection-title">
         <Collapsible>
           <h2 id="graduation-projection-title" className="font-heading text-size-16 font-bold text-ink">
             <CollapsibleTrigger className="group flex min-h-11 w-full items-center justify-between gap-2 text-left">
@@ -154,17 +154,17 @@ export function GraduationProjectionCard({ carreraId, collapsible = false, audie
           </h2>
           <CollapsibleContent className="flex flex-col gap-2 pt-2">{content}</CollapsibleContent>
         </Collapsible>
-      </GlassCard>
+      </Card>
     );
   }
 
   return (
-    <GlassCard role="region" className="@container flex flex-col gap-2 p-4" aria-labelledby="graduation-projection-title">
+    <Card role="region" className="@container flex flex-col gap-2 p-4" aria-labelledby="graduation-projection-title">
       <h2 id="graduation-projection-title" className="flex items-center gap-1.5 font-heading text-size-16 font-bold text-ink">
         <CalendarClock className="h-4 w-4 text-ink-faint" aria-hidden="true" />
         Proyección de egreso
       </h2>
       {content}
-    </GlassCard>
+    </Card>
   );
 }

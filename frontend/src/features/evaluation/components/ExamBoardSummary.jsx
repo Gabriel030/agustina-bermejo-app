@@ -1,10 +1,10 @@
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { Notice } from '@/components/Notice';
 
 export function ExamBoardSummary({ rows, errorMessage }) {
   return (
     <div className="flex flex-col gap-4">
-      <GlassCard className="p-4 sm:p-6">
+      <Card className="p-4 sm:p-6">
         <dl className="grid gap-x-6 gap-y-3 sm:grid-cols-[12rem_1fr]">
           {rows.map((row) => (
             <div key={row.key} className="contents">
@@ -13,7 +13,7 @@ export function ExamBoardSummary({ rows, errorMessage }) {
             </div>
           ))}
         </dl>
-      </GlassCard>
+      </Card>
       {errorMessage && (
         <Notice tone="danger" role="alert">
           {errorMessage}

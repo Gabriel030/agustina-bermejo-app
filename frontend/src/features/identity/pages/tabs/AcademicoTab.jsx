@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { StatCard } from '@/components/StatCard';
 import { StatusPill } from '@/components/StatusPill';
 import { ProgressBar } from '@/components/ProgressBar';
@@ -274,7 +274,7 @@ function ProgramRecord({ option, programEnrollmentId, onViewGrades, absences, pe
         )}
       </div>
 
-      <GlassCard className="flex min-w-0 flex-col gap-2 p-3 sm:p-5">
+      <Card className="flex min-w-0 flex-col gap-2 p-3 sm:p-5">
         <h2 className="font-heading text-size-15 font-semibold text-ink">Cursadas</h2>
         <DataTable
           columns={columns}
@@ -286,10 +286,10 @@ function ProgramRecord({ option, programEnrollmentId, onViewGrades, absences, pe
           emptyState={<EmptyState icon="📚" title="Sin cursadas" description="Todavía no se inscribió a ninguna materia." />}
           renderExpanded={(row) => <SubjectDetail row={row.original} onViewGrades={onViewGrades} absences={absences} />}
         />
-      </GlassCard>
+      </Card>
 
       {data && (
-        <GlassCard className="flex flex-col gap-4 p-5">
+        <Card className="flex flex-col gap-4 p-5">
           <PendingList title="Obligatorias pendientes" items={data.obligatoriasPendientes ?? []} />
           {(data.gruposElectivos ?? []).length > 0 && (
             <div className="flex flex-col gap-2">
@@ -305,7 +305,7 @@ function ProgramRecord({ option, programEnrollmentId, onViewGrades, absences, pe
               ))}
             </div>
           )}
-        </GlassCard>
+        </Card>
       )}
     </div>
   );
@@ -349,11 +349,11 @@ function CourseRecord({ option, courseEnrollmentId, permissions, flow }) {
           </StatusPill>
         </StatCard>
       </div>
-      <GlassCard className="flex flex-col gap-4 p-5">
+      <Card className="flex flex-col gap-4 p-5">
         <PendingList title="Módulos pendientes" items={data.modulosPendientes} />
-      </GlassCard>
+      </Card>
       {modules.length > 0 && (
-        <GlassCard className="flex flex-col gap-2 p-5">
+        <Card className="flex flex-col gap-2 p-5">
           <h2 className="font-heading text-size-15 font-semibold text-ink">Módulos</h2>
           {modules.map((module) => {
             const status = describeSectionStatus(module.status);
@@ -383,7 +383,7 @@ function CourseRecord({ option, courseEnrollmentId, permissions, flow }) {
               </div>
             );
           })}
-        </GlassCard>
+        </Card>
       )}
     </div>
   );

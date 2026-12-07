@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { toast } from 'sonner';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { StickyActionBar } from '@/components/StickyActionBar';
 import { Button } from '@/components/ui/button';
 import { IMPORT_BLOCKS } from '../importBlocks';
@@ -46,7 +46,7 @@ export function ImportFilesStep({ batch, onValidated }) {
 
   return (
     <>
-      <GlassCard className="p-0">
+      <Card className="p-0">
         <ul className="divide-y divide-border" aria-label="Bloques de la importación">
           {IMPORT_BLOCKS.map((block) => (
             <ImportBlockRow
@@ -59,7 +59,7 @@ export function ImportFilesStep({ batch, onValidated }) {
             />
           ))}
         </ul>
-      </GlassCard>
+      </Card>
       <StickyActionBar
         summary={loadedBlocks === 0 ? 'Todavía no cargaste archivos' : `${loadedBlocks} ${loadedBlocks === 1 ? 'bloque cargado' : 'bloques cargados'}`}
         hint="Revisar no escribe nada: solo te muestra qué se crearía."

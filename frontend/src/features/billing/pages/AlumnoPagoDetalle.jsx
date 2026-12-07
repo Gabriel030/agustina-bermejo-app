@@ -2,7 +2,7 @@ import { Fragment, useState } from 'react';
 import { useLocation, useMatch, useParams, useNavigate } from 'react-router-dom';
 import { paymentOriginState } from '@/hooks/usePaymentReturn';
 import { ChevronDown, ChevronLeft, ChevronRight, ChevronUp, ArrowLeft } from 'lucide-react';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { PageContainer } from '@/components/PageContainer';
 import { StatusPill } from '@/components/StatusPill';
 import { Skeleton } from '@/components/Skeleton';
@@ -208,18 +208,18 @@ export function AlumnoPagoDetalle() {
       {isLoading && <Skeleton className="h-40 w-full rounded-2xl" />}
 
       {isError && (
-        <GlassCard className="p-5">
+        <Card className="p-5">
           <EmptyState
             title="No pudimos cargar las cuotas de esta inscripción."
             description="Volvé a Mis pagos y probá de nuevo."
           />
-        </GlassCard>
+        </Card>
       )}
 
       {!isCurso && <NextYearBlock enrollmentId={enrollmentId} />}
 
       {!isLoading && !isError && (
-        <GlassCard id={ACCOUNT_ANCHOR} className="mt-4 p-5">
+        <Card id={ACCOUNT_ANCHOR} className="mt-4 p-5">
           <h2 className="mb-3 font-heading text-base font-semibold text-ink">
             {sorted.some(isAdvanceEnrollmentFeeInvoice) ? 'Cuotas y matrícula' : 'Cuotas'}
           </h2>
@@ -252,7 +252,7 @@ export function AlumnoPagoDetalle() {
               </Button>
             </div>
           )}
-        </GlassCard>
+        </Card>
       )}
 
     </PageContainer>

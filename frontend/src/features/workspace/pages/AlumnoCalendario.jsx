@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { CalendarPlus, SlidersHorizontal } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { PageContainer } from '@/components/PageContainer';
 import { Button } from '@/components/ui/button';
 import { CalendarEventDetail } from '@/features/workspace/components/calendar/CalendarEventDetail';
@@ -94,27 +94,27 @@ export function AlumnoCalendario() {
         {state.hasNoEnrollments && <CalendarNoEnrollmentsBanner />}
         <div className="grid items-start gap-4 md:grid-cols-[minmax(0,1fr)_300px]">
           <div className="flex min-w-0 flex-col gap-3">
-            <GlassCard className="flex flex-col gap-3 p-3 sm:p-4">
+            <Card className="flex flex-col gap-3 p-3 sm:p-4">
               <div aria-busy={state.isRangeLoading} className={cn('flex flex-col gap-3', state.isRangeLoading && 'opacity-60')}>
                 <CalendarBody state={state} onSelectEvent={onSelectEvent} />
               </div>
-            </GlassCard>
+            </Card>
             <CalendarLegend />
             {!isDesktop && showDayBlock && (
-              <GlassCard className="p-4">
+              <Card className="p-4">
                 <SelectedDayBlock state={state} onSelectEvent={onSelectEvent} />
-              </GlassCard>
+              </Card>
             )}
           </div>
           {isDesktop && (
             <aside className="flex flex-col gap-4">
-              <GlassCard className="p-4">
+              <Card className="p-4">
                 <FiltersBlock state={state} />
-              </GlassCard>
+              </Card>
               {showDayBlock && (
-                <GlassCard className="p-4">
+                <Card className="p-4">
                   <SelectedDayBlock state={state} onSelectEvent={onSelectEvent} stacked />
-                </GlassCard>
+                </Card>
               )}
             </aside>
           )}
@@ -143,9 +143,9 @@ export function AlumnoCalendario() {
             {state.hasActiveFilter && <span role="img" aria-label="con filtros activos" className="size-2 rounded-full bg-brand" />}
           </Button>
           {filtersOpen && (
-            <GlassCard id="calendar-mobile-filters" className="p-4">
+            <Card id="calendar-mobile-filters" className="p-4">
               <FiltersBlock state={state} />
-            </GlassCard>
+            </Card>
           )}
         </div>
       )}

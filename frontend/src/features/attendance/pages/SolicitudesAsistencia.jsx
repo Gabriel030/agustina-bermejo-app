@@ -5,7 +5,7 @@ import { toast } from 'sonner';
 import { apiFetchBlob } from '@/api/client';
 import { describeError } from '@/api/describeError';
 import { PageContainer } from '@/components/PageContainer';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { EmptyState } from '@/components/EmptyState';
 import { Skeleton } from '@/components/Skeleton';
 import { LoadErrorState } from '@/components/LoadErrorState';
@@ -186,7 +186,7 @@ function ResolutionFooter({ item, onRevert }) {
 
 function RequestCard({ item, busy, onApprove, onReject, onRevert }) {
   return (
-    <GlassCard className="flex flex-col gap-3 p-4" data-testid={`attendance-request-${item.key}`}>
+    <Card className="flex flex-col gap-3 p-4" data-testid={`attendance-request-${item.key}`}>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="font-heading text-size-14-5 font-semibold text-ink">{item.title}</div>
         <div className="flex items-center gap-2">
@@ -236,7 +236,7 @@ function RequestCard({ item, busy, onApprove, onReject, onRevert }) {
           <Button variant="secondary" size="sm" className="min-h-11 flex-1 sm:min-h-0 sm:flex-none" onClick={() => onApprove(item)} disabled={busy}>Aprobar</Button>
         </div>
       )}
-    </GlassCard>
+    </Card>
   );
 }
 
@@ -361,9 +361,9 @@ export function SolicitudesAsistencia() {
         <LoadErrorState error={failed.error} resource="las solicitudes" onRetry={() => failed.refetch()} />
       ) : showingResolved ? (
         resolvedItems.length === 0 ? (
-          <GlassCard className="p-4">
+          <Card className="p-4">
             <EmptyState title={resolvedEmpty.title} description={resolvedEmpty.description} />
-          </GlassCard>
+          </Card>
         ) : (
           <div className="flex flex-col gap-3">
             {resolvedItems.map((item) => (
@@ -372,9 +372,9 @@ export function SolicitudesAsistencia() {
           </div>
         )
       ) : visible.length === 0 ? (
-        <GlassCard className="p-4">
+        <Card className="p-4">
           <EmptyState title="Sin solicitudes pendientes" description="Cuando haya una corrección o una justificación, aparece acá." />
-        </GlassCard>
+        </Card>
       ) : (
         <div className="flex flex-col gap-3">
           {visible.map((item) => (

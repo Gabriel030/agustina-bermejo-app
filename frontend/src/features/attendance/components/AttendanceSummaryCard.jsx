@@ -1,5 +1,5 @@
 import { Check, Clock, Users, X } from 'lucide-react';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { ProgressBar } from '@/components/ProgressBar';
 import { cn } from '@/lib/utils';
 
@@ -18,7 +18,7 @@ function SummaryStat({ icon: Icon, label, value, className }) {
 export function AttendanceSummaryCard({ enrolled, present, late, absent, marked }) {
   const percent = enrolled === 0 ? 0 : Math.round((marked / enrolled) * 100);
   return (
-    <GlassCard role="region" aria-label="Resumen de la clase" className="p-4">
+    <Card role="region" aria-label="Resumen de la clase" className="p-4">
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         <SummaryStat icon={Users} label="Inscriptos" value={enrolled} className="text-ink" />
         <SummaryStat icon={Check} label="Presentes" value={present} className="bg-tone-success-bg text-tone-success-fg" />
@@ -28,6 +28,6 @@ export function AttendanceSummaryCard({ enrolled, present, late, absent, marked 
       <div className="mt-3 border-t border-border pt-3">
         <ProgressBar value={percent} label={`${marked} de ${enrolled} marcados`} />
       </div>
-    </GlassCard>
+    </Card>
   );
 }

@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { StatCard } from '@/components/StatCard';
 import { StatusPill } from '@/components/StatusPill';
 import { Stagger } from '@/components/Stagger';
@@ -106,24 +106,24 @@ export function TabAlumnos({ type, sectionId }) {
       <div className="flex flex-col gap-3" aria-busy="true" aria-label="Cargando">
         <div className="grid grid-cols-3 gap-3">
           {[1, 2, 3].map((key) => (
-            <GlassCard key={key} className="flex flex-col gap-2 p-3">
+            <Card key={key} className="flex flex-col gap-2 p-3">
               <Skeleton className="h-2.5 w-14" />
               <Skeleton className="h-6 w-10" />
-            </GlassCard>
+            </Card>
           ))}
         </div>
-        <GlassCard className="flex flex-col gap-2 p-3">
+        <Card className="flex flex-col gap-2 p-3">
           {Array.from({ length: 6 }, (_, index) => (
             <Skeleton key={index} className="h-11 w-full rounded-xl" />
           ))}
-        </GlassCard>
+        </Card>
       </div>
     );
   }
 
   if (isError) {
     return (
-      <GlassCard className="p-6">
+      <Card className="p-6">
         <EmptyState
           icon="⚠️"
           title="No pudimos cargar los alumnos"
@@ -134,19 +134,19 @@ export function TabAlumnos({ type, sectionId }) {
             </Button>
           }
         />
-      </GlassCard>
+      </Card>
     );
   }
 
   if (rows.length === 0) {
     return (
-      <GlassCard className="p-6">
+      <Card className="p-6">
         <EmptyState
           icon="👥"
           title="Todavía no hay alumnos inscriptos"
           description="Cuando se inscriba el primero vas a verlo acá con sus inasistencias y su riesgo."
         />
-      </GlassCard>
+      </Card>
     );
   }
 
@@ -169,7 +169,7 @@ export function TabAlumnos({ type, sectionId }) {
           </StatCard>
         </Stagger>
       </div>
-      <GlassCard className="flex flex-col gap-3 p-3 md:p-5">
+      <Card className="flex flex-col gap-3 p-3 md:p-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <Buscador value={search} onChange={setSearch} placeholder="Buscar por nombre o DNI" />
           {note && <span className="text-size-12-5 text-ink-faint">{note}</span>}
@@ -182,7 +182,7 @@ export function TabAlumnos({ type, sectionId }) {
           minWidth={560}
           emptyState={<EmptyState icon="🔎" title="Ningún alumno coincide" description="Probá con otro nombre o DNI." />}
         />
-      </GlassCard>
+      </Card>
     </div>
   );
 }

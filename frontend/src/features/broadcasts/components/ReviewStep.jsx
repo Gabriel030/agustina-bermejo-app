@@ -1,4 +1,4 @@
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { ChangesTable } from '@/components/ChangesTable';
 import { CHANNEL_LABELS } from '../lib/broadcastWizard';
 
@@ -10,7 +10,7 @@ export function ReviewStep({ state, preview }) {
     { key: 'excluded', label: 'Excluidos', today: '0', next: String(excluded), difference: `+${excluded}` },
   ];
   return (
-    <GlassCard className="flex flex-col gap-5 p-5">
+    <Card className="flex flex-col gap-5 p-5">
       <dl className="grid gap-2 text-size-13 sm:grid-cols-[140px_1fr]">
         <dt className="text-ink-soft">Nombre</dt>
         <dd className="text-ink">{state.name}</dd>
@@ -28,6 +28,6 @@ export function ReviewStep({ state, preview }) {
         <dd className="whitespace-pre-wrap text-ink">{state.bodyText}</dd>
       </dl>
       <ChangesTable rows={rows} />
-    </GlassCard>
+    </Card>
   );
 }

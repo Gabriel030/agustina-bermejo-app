@@ -1,5 +1,5 @@
 import { Button } from '@/components/ui/button';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { StatusPill } from '@/components/StatusPill';
 import { describeError } from '@/api/describeError';
 import { useRegisterForInformativeSession } from '@/features/enrollment/hooks/useInformativeSessions';
@@ -24,7 +24,7 @@ export function InformativeSessionCard({ session, programName }) {
   const hasFailed = register.isError && !full && !session.registeredByMe;
 
   return (
-    <GlassCard className="flex flex-col gap-2 p-4" role="article" aria-label={session.title}>
+    <Card className="flex flex-col gap-2 p-4" role="article" aria-label={session.title}>
       <div className="flex items-center gap-3">
         <span
           role="img"
@@ -59,6 +59,6 @@ export function InformativeSessionCard({ session, programName }) {
           {registerErrorMessage(register.error)}
         </div>
       )}
-    </GlassCard>
+    </Card>
   );
 }

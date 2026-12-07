@@ -5,7 +5,7 @@ import { toast } from 'sonner';
 import ConfirmActionDialog from '@/components/ConfirmActionDialog';
 import { EmptyState } from '@/components/EmptyState';
 import { StickyActionBar } from '@/components/StickyActionBar';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { LoadErrorState } from '@/components/LoadErrorState';
 import { ModalMotivo } from '@/components/ModalMotivo';
 import { PageContainer } from '@/components/PageContainer';
@@ -160,7 +160,7 @@ export function DraftInvoicesPage() {
         <LoadErrorState resource="los borradores" error={groupsQuery.error} onRetry={groupsQuery.refetch} backTo={backPath} backLabel="Emisión mensual" />
       )}
       {groupsQuery.isSuccess && groups.length === 0 && (
-        <GlassCard>
+        <Card>
           <EmptyState
             icon="✅"
             title="No quedan borradores por revisar"
@@ -171,7 +171,7 @@ export function DraftInvoicesPage() {
               </Button>
             }
           />
-        </GlassCard>
+        </Card>
       )}
       {groupsQuery.isSuccess && groups.length > 0 && (
         <>
@@ -180,7 +180,7 @@ export function DraftInvoicesPage() {
               Facturación está en modo espejo: podés ver los borradores, pero no aprobarlos ni descartarlos.
             </div>
           )}
-          <GlassCard className="p-0">
+          <Card className="p-0">
             <div className="overflow-x-auto">
               <Table>
                 <TableHeader>
@@ -224,7 +224,7 @@ export function DraftInvoicesPage() {
                 </TableBody>
               </Table>
             </div>
-          </GlassCard>
+          </Card>
           <SharedInvoicesNotice summary={summary} />
           <StickyActionBar
             compact="menu"

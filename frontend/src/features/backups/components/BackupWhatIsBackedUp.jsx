@@ -1,5 +1,5 @@
 import { Check, Minus } from 'lucide-react';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { tierLabel } from '@/features/backups/lib/backupFormat';
 
 const INCLUDED = [
@@ -31,17 +31,17 @@ export function BackupWhatIsBackedUp({ tiers, diskPath, isPlatformAdmin }) {
   return (
     <div className="flex flex-col gap-4">
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-        <GlassCard className="p-0">
+        <Card className="p-0">
           <h2 className="px-5 py-4 font-heading text-size-16 font-bold text-ink">Entra</h2>
           <BulletList items={INCLUDED} icon={Check} iconClass="text-pill-success" />
-        </GlassCard>
-        <GlassCard className="p-0">
+        </Card>
+        <Card className="p-0">
           <h2 className="px-5 py-4 font-heading text-size-16 font-bold text-ink">No entra</h2>
           <BulletList items={EXCLUDED} icon={Minus} iconClass="text-ink-soft" />
           <p className="px-5 pb-4 text-size-12-5 text-ink-soft">Se guardan aparte, fuera de este disco.</p>
-        </GlassCard>
+        </Card>
       </div>
-      <GlassCard className="p-0">
+      <Card className="p-0">
         <h2 className="px-5 py-4 font-heading text-size-16 font-bold text-ink">Cuántas se conservan</h2>
         <dl className="grid grid-cols-[minmax(0,1fr)_auto] border-t border-border text-size-14">
           {tiers.map((tier) => (
@@ -65,7 +65,7 @@ export function BackupWhatIsBackedUp({ tiers, diskPath, isPlatformAdmin }) {
             </span>
           </div>
         )}
-      </GlassCard>
+      </Card>
     </div>
   );
 }

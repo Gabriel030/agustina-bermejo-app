@@ -1,7 +1,7 @@
 import { Download, Link2 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { toast } from 'sonner';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { Skeleton } from '@/components/Skeleton';
 import { StatusPill } from '@/components/StatusPill';
 import { LoadErrorState } from '@/components/LoadErrorState';
@@ -57,7 +57,7 @@ function PastCertificates({ state }) {
   const past = pastCertificates(state);
   if (past.length === 0) return null;
   return (
-    <GlassCard className="flex flex-col gap-2 p-4">
+    <Card className="flex flex-col gap-2 p-4">
       <h3 className="font-heading text-size-16 font-semibold text-ink">Historial</h3>
       <ul className="flex flex-col gap-1 text-size-14 text-ink-soft">
         {past.map((certificate) => (
@@ -71,7 +71,7 @@ function PastCertificates({ state }) {
         ))}
       </ul>
       <p className="text-size-13 text-ink-faint">Las constancias descargadas antes no tienen código de verificación.</p>
-    </GlassCard>
+    </Card>
   );
 }
 
@@ -155,7 +155,7 @@ export function RegularCertificateCard({ carreraId }) {
 
   return (
     <>
-      <GlassCard className="flex flex-col gap-3 p-4">
+      <Card className="flex flex-col gap-3 p-4">
         <div className="flex flex-wrap items-center justify-between gap-2.5">
           <h2 className="font-heading text-size-16 font-semibold text-ink">Alumno regular</h2>
           <StatusPill tone={pill.tone}>{pill.label}</StatusPill>
@@ -192,7 +192,7 @@ export function RegularCertificateCard({ carreraId }) {
             </Button>
           </div>
         )}
-      </GlassCard>
+      </Card>
       <PastCertificates state={state} />
     </>
   );

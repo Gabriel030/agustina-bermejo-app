@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { AlertTriangle } from 'lucide-react';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { StatusPill } from '@/components/StatusPill';
 import { useAuth } from '@/context/AuthContext';
 import { useCurrentLegalDocuments } from '@/features/identity/hooks/useLegal';
@@ -24,7 +24,7 @@ function LegalDocumentPage({ type }) {
       </div>
       <div className="grid w-full max-w-[760px] grid-cols-1 gap-6 lg:grid-cols-[200px_minmax(0,1fr)]">
         <DocumentToc sections={content.sections} />
-        <GlassCard className="p-6">
+        <Card className="p-6">
           <div className="mb-3 flex flex-wrap gap-2">
             {version && <StatusPill tone="neutral">Versión {version}</StatusPill>}
             {type === 'PRIVACY' && <StatusPill tone="neutral">Ley 25.326</StatusPill>}
@@ -46,7 +46,7 @@ function LegalDocumentPage({ type }) {
           >
             {usuario ? 'Volver a Mi perfil' : 'Volver al registro'}
           </Link>
-        </GlassCard>
+        </Card>
       </div>
     </div>
   );

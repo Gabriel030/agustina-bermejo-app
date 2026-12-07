@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Buscador } from '@/components/Buscador';
 import { EmptyState } from '@/components/EmptyState';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { Paginador } from '@/components/Paginador';
 import { StatusPill } from '@/components/StatusPill';
 import { DataTable } from '@/components/table/DataTable';
@@ -197,7 +197,7 @@ export function ContactListTab({ accountBase }) {
           <Label htmlFor="only-newly-listed">Solo los nuevos</Label>
         </div>
       </div>
-      <GlassCard className="p-0">
+      <Card className="p-0">
         <DataTable
           columns={columns}
           data={visible}
@@ -210,7 +210,7 @@ export function ContactListTab({ accountBase }) {
           initialSorting={[{ id: 'daysOverdue', desc: true }]}
           minWidth={880}
         />
-      </GlassCard>
+      </Card>
       {total > items.length && (
         <p className="text-xs text-ink-faint">
           Mostrando {items.length} de {total} alumnos. Los filtros de las columnas se aplican sobre esta página.

@@ -3,7 +3,7 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { ClipboardList, FileCheck2, Megaphone } from 'lucide-react';
 import { PageContainer } from '@/components/PageContainer';
 import { PageTitle } from '@/components/PageTitle';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { StatCard } from '@/components/StatCard';
 import { StatusPill } from '@/components/StatusPill';
 import { Stagger } from '@/components/Stagger';
@@ -178,33 +178,33 @@ export function StaffSectionRoster() {
         <>
           <div className="grid grid-cols-3 gap-3" aria-busy="true" aria-label="Cargando">
             {[1, 2, 3].map((key) => (
-              <GlassCard key={key} className="flex flex-col gap-2 p-3">
+              <Card key={key} className="flex flex-col gap-2 p-3">
                 <Skeleton className="h-2.5 w-14" />
                 <Skeleton className="h-6 w-10" />
-              </GlassCard>
+              </Card>
             ))}
           </div>
-          <GlassCard className="flex flex-col gap-2 p-3">
+          <Card className="flex flex-col gap-2 p-3">
             {Array.from({ length: 6 }, (_, index) => <Skeleton key={index} className="h-11 w-full rounded-xl" />)}
-          </GlassCard>
+          </Card>
         </>
       ) : isError ? (
-        <GlassCard className="p-6">
+        <Card className="p-6">
           <EmptyState
             icon="⚠️"
             title="No se pudieron cargar los inscriptos"
             description="Revisá tu conexión e intentá de nuevo."
             action={<Button variant="outline" onClick={() => refetch()}>Reintentar</Button>}
           />
-        </GlassCard>
+        </Card>
       ) : !total ? (
-        <GlassCard className="p-6">
+        <Card className="p-6">
           <EmptyState
             icon="👥"
             title="Esta comisión todavía no tiene inscriptos"
             description="Cuando se inscriba el primer alumno va a aparecer acá."
           />
-        </GlassCard>
+        </Card>
       ) : (
         <>
           <div className="grid grid-cols-3 gap-3">
@@ -220,7 +220,7 @@ export function StaffSectionRoster() {
               </StatCard>
             </Stagger>
           </div>
-          <GlassCard className="flex flex-col gap-3 p-3 md:p-5">
+          <Card className="flex flex-col gap-3 p-3 md:p-5">
             <Buscador value={search} onChange={setSearch} placeholder="Buscar por nombre o DNI" />
             <DataTable
               compact
@@ -233,7 +233,7 @@ export function StaffSectionRoster() {
               onRowClick={(entry) => navigate(`${basePath}/alumnos/${entry.studentId}`)}
               emptyState={<EmptyState icon="🔎" title="Sin resultados" description="Probá con otro filtro o búsqueda." />}
             />
-          </GlassCard>
+          </Card>
         </>
       )}
     </PageContainer>

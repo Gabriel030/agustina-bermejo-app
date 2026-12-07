@@ -1,5 +1,5 @@
 import { EmptyState } from '@/components/EmptyState';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { LoadErrorState } from '@/components/LoadErrorState';
 import { PageContainer } from '@/components/PageContainer';
 import { Skeleton } from '@/components/Skeleton';
@@ -24,9 +24,9 @@ export function ReunionesInformativas() {
       ) : isError ? (
         <LoadErrorState error={error} onRetry={refetch} resource="las reuniones" distinguishForbidden />
       ) : sessions.length === 0 ? (
-        <GlassCard className="flex flex-1 flex-col p-12">
+        <Card className="flex flex-1 flex-col p-12">
           <EmptyState title="Todavía no hay reuniones programadas" description="Cuando se programe una, la vas a ver acá." />
-        </GlassCard>
+        </Card>
       ) : (
         <div className={GRID}>
           {sessions.map((session) => (

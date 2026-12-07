@@ -3,7 +3,7 @@ import { useActiveRole } from '@/hooks/useActiveRole';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { toast } from 'sonner';
 import { InfoTip } from '@/components/charts/InfoTip';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { LoadErrorState } from '@/components/LoadErrorState';
 import { PageContainer } from '@/components/PageContainer';
 import { Skeleton } from '@/components/Skeleton';
@@ -38,7 +38,7 @@ const DEBOUNCE_MS = 400;
 function WhatHappensPanel({ lines }) {
   if (lines.length === 0) return null;
   return (
-    <GlassCard className="flex flex-col gap-2 p-5">
+    <Card className="flex flex-col gap-2 p-5">
       <h2 className="font-heading text-lg font-semibold text-ink">Qué va a pasar</h2>
       <ul className="flex list-disc flex-col gap-1.5 pl-5 text-sm text-ink-soft">
         {lines.map((line) => {
@@ -67,7 +67,7 @@ function WhatHappensPanel({ lines }) {
           return <li key={line.key}>Lo que ya se generó conserva su precio.</li>;
         })}
       </ul>
-    </GlassCard>
+    </Card>
   );
 }
 
@@ -169,12 +169,12 @@ export function NewPriceVersionPage() {
   if (!price) {
     return (
       <PageContainer title="Nueva versión de precio">
-        <GlassCard className="flex flex-col items-start gap-3 p-5">
+        <Card className="flex flex-col items-start gap-3 p-5">
           <p role="alert" className="text-sm text-danger">No encontramos este precio.</p>
           <Button asChild variant="outline">
             <Link to={listPath}>Volver a Precios</Link>
           </Button>
-        </GlassCard>
+        </Card>
       </PageContainer>
     );
   }
@@ -184,7 +184,7 @@ export function NewPriceVersionPage() {
       title={`${price.currentVersion ? 'Cambiar' : 'Cargar'} el precio · ${FEE_TYPE_LABELS[price.feeType] ?? price.description}`}
       description={offerName(price, names)}
     >
-      <GlassCard className="flex flex-col gap-5 p-5">
+      <Card className="flex flex-col gap-5 p-5">
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="flex flex-col gap-1.5">
             <Label htmlFor="price-amount">Precio de lista</Label>
@@ -280,7 +280,7 @@ export function NewPriceVersionPage() {
           <Label htmlFor="price-reason">Motivo (obligatorio)</Label>
           <Textarea id="price-reason" maxLength={REASON_MAX_LENGTH} value={reason} onChange={(event) => setReason(event.target.value)} />
         </div>
-      </GlassCard>
+      </Card>
 
       {computed && <WhatHappensPanel lines={lines} />}
       {unlocksCatalog && (

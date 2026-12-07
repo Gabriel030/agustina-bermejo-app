@@ -34,7 +34,7 @@ lo ya construido en la Fase 1 (Fundación técnica y login) la sigue; lo que fal
    `variant="outline"`. Destructivo: `variant="destructive"`.
 7. **Componentes compartidos clave**: `StatusPill` (tono semántico, nunca spans
    con colores hardcodeados), `EmptyState` (estados vacíos consistentes),
-   `GlassCard` (superficie base; variante interactiva con hover/shimmer),
+   `Card` (superficie base; variante interactiva con hover/shimmer),
    `StatCard` (KPI tiles en dashboards). Instalar nuevos via `npx shadcn add
    <componente>`, no a mano.
 
@@ -172,7 +172,7 @@ src/
       pages/              # las pantallas que cuelgan de las rutas
     autoservicio-alumno/
       ...
-  components/            # compartido cross-feature: GlassCard, Sidebar, ui/ (shadcn)
+  components/            # compartido cross-feature: Card, Sidebar, ui/ (shadcn)
   layouts/                # los 5 *Layout.jsx por rol, siguen acá (son infra de ruteo)
   api/, context/, routes/, theme/  # igual que Fase 1
 ```
@@ -189,7 +189,7 @@ necesite de verdad.
   adaptados (`button`, `tabs`, `table`, `sonner`) se editan solo para aplicar tokens
   de la dirección B o sumar una variante/prop del sistema (`primary`, `loading`,
   `line`); no se les mete lógica de una pantalla puntual. Para algo específico,
-  se envuelve (`GlassCard` envuelve el patrón `.card`, no lo reimplementa).
+  se envuelve (`Card` envuelve el patrón `.card`, no lo reimplementa).
 - **Composición sobre herencia / props gigantes**: para piezas con varios estados
   visuales relacionados (ej. un modal de confirmación con variantes), preferir el
   patrón de compound components de Radix (`<Dialog><DialogTrigger/><DialogContent/>`)
@@ -276,7 +276,7 @@ agregan desde ahí, nunca al revés):
   **menú hamburguesa** (`MobileMenu.jsx`, drawer lateral con los mismos
   ítems) — decisión revisada con el usuario; la versión anterior de esta
   convención pedía una bottom tab bar, descartada a pedido explícito.
-- **Pantallas centradas sin sidebar** (Login, Registrarse): `GlassCard`
+- **Pantallas centradas sin sidebar** (Login, Registrarse): `Card`
   pasa de ancho fijo a `w-full` con padding en mobile, ancho fijo recién en
   `md:`+.
 - **Grillas de cards**: `grid-cols-1` mobile → `grid-cols-2` `md:` →
@@ -327,10 +327,10 @@ Dirección B (plana), aprobada con mockup antes de codificar. La fuente de verda
 ### Catálogo de componentes compartidos (resumen; inventario completo en [components.md](components.md))
 | Necesidad | Usar |
 |---|---|
-| Card / contenedor de superficie | `GlassCard`; con `interactive` si es clickeable (elevación + borde de marca al hover) |
+| Card / contenedor de superficie | `Card`; con `interactive` si es clickeable (elevación + borde de marca al hover) |
 | Entrada escalonada de listas/grillas de cards | `<Stagger>` envolviendo los hijos (`delayStep` en ms) |
 | KPI / métrica | `StatCard` (dentro de `Stagger` en grillas) |
-| Tablas | `components/ui/table.jsx` (`Table`, `TableHeader`, `TableRow`, `TableHead`, `TableCell`), dentro de un `GlassCard` — la tabla no trae borde propio. Header sticky, mayúsculas, hover `accent-soft`. Excepción: grillas con rowSpan/colSpan/sticky propias (ej. tomar asistencia) |
+| Tablas | `components/ui/table.jsx` (`Table`, `TableHeader`, `TableRow`, `TableHead`, `TableCell`), dentro de un `Card` — la tabla no trae borde propio. Header sticky, mayúsculas, hover `accent-soft`. Excepción: grillas con rowSpan/colSpan/sticky propias (ej. tomar asistencia) |
 | Encabezado ordenable | `features/evaluation/components/SortableColumnHeader.jsx` (ya con el estilo del header de tabla) |
 | Pestañas | `Tabs` con `variant="line"` |
 | Stepper / wizard | `components/Stepper.jsx` único (completados en verde con tilde, activo en color de marca con pulso; pasos visitados clickeables). No hay otro Stepper |
@@ -347,7 +347,7 @@ Dirección B (plana), aprobada con mockup antes de codificar. La fuente de verda
   reales son `--surface`, `--radius-lg`).
 - Estados de color semánticos siempre por token (`text-danger`, `bg-success-bg`,
   `border-success`), nunca literales.
-- Superficies: `bg-surface` (o `GlassCard`); sin desenfoques de fondo ni degradés (los prohíbe `noLiteralBlur.test.js`), ni un `oklch(...)` a mano (no se adapta al modo oscuro).
+- Superficies: `bg-surface` (o `Card`); sin desenfoques de fondo ni degradés (los prohíbe `noLiteralBlur.test.js`), ni un `oklch(...)` a mano (no se adapta al modo oscuro).
 - Scroll con desvanecido en los bordes: utilidad `.scroll-fade-y`.
 - Un `MutationObserver` mide el ítem activo en `useSlidingIndicator(selector)`; para
   una lista nueva con indicador deslizante, reusar el hook, no reimplementarlo.

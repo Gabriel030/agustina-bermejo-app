@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { CircleCheck, Lock, Search, SlidersHorizontal, TriangleAlert } from 'lucide-react';
 import { PageContainer } from '@/components/PageContainer';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { EmptyState } from '@/components/EmptyState';
 import { KpiFilterChip } from '@/components/KpiFilterChip';
 import { KpiSegmentedGroup } from '@/components/KpiSegmentedGroup';
@@ -29,7 +29,7 @@ const PAGE_HELP = (
 
 function AttendanceRiskForbidden({ basePath }) {
   return (
-    <GlassCard className="flex flex-1 flex-col p-12" role="alert">
+    <Card className="flex flex-1 flex-col p-12" role="alert">
       <EmptyState
         icon={<Lock className="size-8 text-ink-faint" aria-hidden="true" />}
         title="No tenés permiso para ver este listado"
@@ -39,13 +39,13 @@ function AttendanceRiskForbidden({ basePath }) {
           </Button>
         }
       />
-    </GlassCard>
+    </Card>
   );
 }
 
 function AttendanceRiskLoadError({ onRetry }) {
   return (
-    <GlassCard className="flex flex-1 flex-col p-12" role="alert">
+    <Card className="flex flex-1 flex-col p-12" role="alert">
       <EmptyState
         icon={<TriangleAlert className="size-8 text-danger-ink" aria-hidden="true" />}
         title="No pudimos cargar el listado"
@@ -56,7 +56,7 @@ function AttendanceRiskLoadError({ onRetry }) {
           </Button>
         }
       />
-    </GlassCard>
+    </Card>
   );
 }
 
@@ -152,7 +152,7 @@ export function AttendanceRiskListPage() {
           No pudimos cargar los contadores. Los números aparecen cuando se recupere la conexión.
         </Notice>
       )}
-      <GlassCard className="flex flex-col gap-3 p-4">
+      <Card className="flex flex-col gap-3 p-4">
         {selectorsFailed && (
           <Notice tone="warning" role="status" className="flex flex-wrap items-center justify-between gap-2">
             <span>{selectorsFailureMessage(programs.isError, terms.isError)}</span>
@@ -248,7 +248,7 @@ export function AttendanceRiskListPage() {
           }
         />
         <Paginador page={filters.page} totalPages={totalPages} onChange={(page) => updateFilters({ page })} />
-      </GlassCard>
+      </Card>
     </PageContainer>
   );
 }

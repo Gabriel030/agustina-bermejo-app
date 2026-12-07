@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { EmptyState } from '@/components/EmptyState';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { LoadErrorState } from '@/components/LoadErrorState';
 import { Skeleton } from '@/components/Skeleton';
 import { Button } from '@/components/ui/button';
@@ -34,7 +34,7 @@ export function OfferingResults({ status, items, badges, filtered, onRetry, erro
   if (status === 'error') return <LoadErrorState error={error} onRetry={onRetry} resource="la oferta" />;
   if (items.length === 0 && filtered) {
     return (
-      <GlassCard className="flex flex-col p-6">
+      <Card className="flex flex-col p-6">
         <EmptyState
           title="No encontramos resultados"
           description="Revisá la ortografía o mirá toda la oferta."
@@ -44,17 +44,17 @@ export function OfferingResults({ status, items, badges, filtered, onRetry, erro
             </Button>
           }
         />
-      </GlassCard>
+      </Card>
     );
   }
   if (items.length === 0) {
     return (
-      <GlassCard className="flex flex-col p-6">
+      <Card className="flex flex-col p-6">
         <EmptyState
           title="Todavía no hay oferta publicada"
           description="Cuando se publique una carrera o un curso, vas a poder verlo y anotarte desde acá."
         />
-      </GlassCard>
+      </Card>
     );
   }
   if (filtered) return <OfferingGrid items={items} badges={badges} />;

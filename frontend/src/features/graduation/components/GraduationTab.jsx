@@ -1,4 +1,4 @@
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { Skeleton } from '@/components/Skeleton';
 import { StatusPill } from '@/components/StatusPill';
 import { EmptyState } from '@/components/EmptyState';
@@ -83,7 +83,7 @@ export function GraduationTab({ carreraId, onSeeStudyPlan }) {
 
   if (isError || !own) {
     return (
-      <GlassCard className="p-6">
+      <Card className="p-6">
         <EmptyState
           title="No pudimos cargar tu egreso"
           description="Revisá tu conexión y probá de nuevo."
@@ -93,7 +93,7 @@ export function GraduationTab({ carreraId, onSeeStudyPlan }) {
             </Button>
           }
         />
-      </GlassCard>
+      </Card>
     );
   }
 
@@ -104,7 +104,7 @@ export function GraduationTab({ carreraId, onSeeStudyPlan }) {
   const showMissing = state === GRADUATION_STATE.NOT_ELIGIBLE || (state === GRADUATION_STATE.REJECTED && !own.eligible);
 
   return (
-    <GlassCard className="flex flex-col gap-3 p-4">
+    <Card className="flex flex-col gap-3 p-4">
       <div className="flex flex-wrap items-center justify-between gap-2.5">
         <h2 className="font-heading text-size-16 font-semibold text-ink">Egreso</h2>
         <StatusPill tone={pill.tone} dot>
@@ -115,6 +115,6 @@ export function GraduationTab({ carreraId, onSeeStudyPlan }) {
       {rejectionReason && <div className="text-size-13 font-bold text-danger">Motivo: “{rejectionReason}”</div>}
       {showMissing && <MissingRequirements own={own} onSeeStudyPlan={onSeeStudyPlan} />}
       {context && <p className="text-size-13 text-ink-soft">{context}</p>}
-    </GlassCard>
+    </Card>
   );
 }

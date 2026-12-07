@@ -2,7 +2,7 @@ import { useSearchParams, Link } from 'react-router-dom';
 import { m } from 'motion/react';
 import { CheckCircle2, XCircle, Loader2, AlertTriangle } from 'lucide-react';
 import { AuthCardTitle } from '@/components/AuthCardTitle';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { Notice } from '@/components/Notice';
 import { Button } from '@/components/ui/button';
 import { useConfirmUnsubscribe, useUnsubscribeLink } from '@/features/identity/hooks/useUnsubscribeLink';
@@ -28,7 +28,7 @@ export function BajaComunicaciones() {
         className="w-full max-w-sm"
       >
 
-        <GlassCard className="flex flex-col items-center gap-4 p-8 text-center">
+        <Card className="flex flex-col items-center gap-4 p-8 text-center">
           {state === 'loading' && (
             <>
               <Loader2 size={40} className="animate-spin text-brand" />
@@ -93,7 +93,7 @@ export function BajaComunicaciones() {
               </Link>
             </>
           )}
-        </GlassCard>
+        </Card>
       </m.div>
     </div>
   );

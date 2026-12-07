@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { toast } from 'sonner';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { StatusPill } from '@/components/StatusPill';
 import { Skeleton } from '@/components/Skeleton';
 import { EmptyState } from '@/components/EmptyState';
@@ -255,7 +255,7 @@ function EnrollmentFinance({ studentId, roleBase }) {
     return <LoadErrorState error={failed.error} resource="las inscripciones" onRetry={() => failed.refetch()} />;
   }
   if (!options.length) {
-    return <GlassCard className="p-6"><EmptyState title="Sin inscripciones" description="El alumno todavía no tiene una carrera ni un curso." /></GlassCard>;
+    return <Card className="p-6"><EmptyState title="Sin inscripciones" description="El alumno todavía no tiene una carrera ni un curso." /></Card>;
   }
   const selected = options.find((option) => option.key === selectedKey) ?? options[0];
 

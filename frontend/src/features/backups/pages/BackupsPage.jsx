@@ -1,4 +1,4 @@
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { EmptyState } from '@/components/EmptyState';
 import { LoadErrorState } from '@/components/LoadErrorState';
 import { PageContainer } from '@/components/PageContainer';
@@ -22,13 +22,13 @@ function BackupsContent({ status, isPlatformAdmin }) {
     return (
       <>
         <BackupSummaryCard {...summary} />
-        <GlassCard className="flex flex-1 flex-col p-12">
+        <Card className="flex flex-1 flex-col p-12">
           <EmptyState
             icon="🗄️"
             title="Todavía no hay backups"
             description="Cuando el servicio esté activo, acá vas a ver el último backup de cada nivel."
           />
-        </GlassCard>
+        </Card>
       </>
     );
   }

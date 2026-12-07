@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { DataTable } from '@/components/table/DataTable';
 import { PageContainer } from '@/components/PageContainer';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { EmptyState } from '@/components/EmptyState';
 import { LoadErrorState } from '@/components/LoadErrorState';
 import { Paginador } from '@/components/Paginador';
@@ -109,9 +109,9 @@ export function AuditLogPage({ endpoint, deniedAudience }) {
   if (query.isError && query.error?.status === 403) {
     return (
       <PageContainer title="Auditoría">
-        <GlassCard className="flex flex-1 flex-col p-12" role="alert">
+        <Card className="flex flex-1 flex-col p-12" role="alert">
           <EmptyState icon="🔒" title="No tenés acceso a esta pantalla" description={`La auditoría está disponible solo para ${deniedAudience}.`} />
-        </GlassCard>
+        </Card>
       </PageContainer>
     );
   }
@@ -166,7 +166,7 @@ export function AuditLogPage({ endpoint, deniedAudience }) {
   return (
     <PageContainer title="Auditoría">
       <AuditFilters filters={filters} onChange={changeFilters} onClear={clearFilters} />
-      <GlassCard className="p-0">{body}</GlassCard>
+      <Card className="p-0">{body}</Card>
       <AuditDetailSheet event={selected} onClose={() => setSelected(null)} />
     </PageContainer>
   );

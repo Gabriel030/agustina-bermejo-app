@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { LoadErrorState } from '@/components/LoadErrorState';
 import { PageContainer } from '@/components/PageContainer';
 import { Skeleton } from '@/components/Skeleton';
@@ -13,7 +13,7 @@ import { useInstituteSettings } from './useInstituteSettings';
 
 function LoadingSettings() {
   return (
-    <GlassCard className="flex flex-col gap-5 p-5" aria-busy="true" aria-label="Cargando medios de pago">
+    <Card className="flex flex-col gap-5 p-5" aria-busy="true" aria-label="Cargando medios de pago">
       {[0, 1, 2, 3].map((item) => (
         <div key={item} className="flex items-center gap-3">
           <Skeleton className="size-10" />
@@ -21,7 +21,7 @@ function LoadingSettings() {
           <Skeleton className="h-6 w-10" />
         </div>
       ))}
-    </GlassCard>
+    </Card>
   );
 }
 

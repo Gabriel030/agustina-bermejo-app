@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { AuthCardTitle } from '@/components/AuthCardTitle';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { Notice } from '@/components/Notice';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -92,7 +92,7 @@ export function ForgotPassword() {
 
   return (
     <div className="flex min-h-screen items-center justify-center px-4 py-8">
-      <GlassCard className="w-full max-w-[436px] p-6 pb-7 sm:p-10 sm:pb-9">
+      <Card className="w-full max-w-[436px] p-6 pb-7 sm:p-10 sm:pb-9">
         <AuthCardTitle title={titulo} subtitle={subtitulo} />
 
         {resetToken ? (
@@ -175,7 +175,7 @@ export function ForgotPassword() {
             </div>
           </form>
         )}
-      </GlassCard>
+      </Card>
     </div>
   );
 }

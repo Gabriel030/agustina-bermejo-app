@@ -3,7 +3,7 @@ import { useNavigate, useParams, Link } from 'react-router-dom';
 import { useRoleBasePath } from '@/features/academic-structure/hooks/useRoleBasePath';
 import { Users, MapPin, Clock, ClipboardList, Pencil, Plus } from 'lucide-react';
 import { PageContainer } from '@/components/PageContainer';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { StatusPill } from '@/components/StatusPill';
 import { Skeleton } from '@/components/Skeleton';
 import { EmptyState } from '@/components/EmptyState';
@@ -57,7 +57,7 @@ function SeccionDetalle({ ciclo }) {
   const canManagePreceptors = PRECEPTOR_MANAGER_BASE_PATHS.includes(basePath);
 
   return (
-    <GlassCard className="flex flex-col gap-4 p-5">
+    <Card className="flex flex-col gap-4 p-5">
       <div className="flex items-center justify-between">
         <div>
           <div className="flex items-center gap-2">
@@ -163,7 +163,7 @@ function SeccionDetalle({ ciclo }) {
           </div>
         </div>
       )}
-    </GlassCard>
+    </Card>
   );
 }
 
@@ -240,9 +240,9 @@ export function PreceptorDetalleCurso() {
         ) : ciclosFailed ? (
           <LoadErrorState error={ciclosError} onRetry={refetchCiclos} resource="los ciclos" />
         ) : !cicloActivo ? (
-          <GlassCard className="p-6">
+          <Card className="p-6">
             <EmptyState title="No hay ningún ciclo activo para este curso." />
-          </GlassCard>
+          </Card>
         ) : (
           <SeccionDetalle ciclo={cicloActivo} />
         )}

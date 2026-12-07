@@ -3,7 +3,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { ChevronDown, ChevronUp, Info } from 'lucide-react';
 import { toast } from 'sonner';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { Skeleton } from '@/components/Skeleton';
 import { StatusPill } from '@/components/StatusPill';
 import { Button } from '@/components/ui/button';
@@ -222,13 +222,13 @@ function DiscardDialog({ request, onClose }) {
 
 function Frame({ title, pill, children }) {
   return (
-    <GlassCard className="flex flex-col gap-3 p-5">
+    <Card className="flex flex-col gap-3 p-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="font-heading text-size-15 font-semibold text-ink">{title}</div>
         {pill}
       </div>
       {children}
-    </GlassCard>
+    </Card>
   );
 }
 
@@ -353,7 +353,7 @@ export function AnnualUpfrontCard({ enrollmentId, programName, primary = false }
   }
   if (quoteQuery.isError || requestsQuery.isError) {
     return (
-      <GlassCard className="flex flex-wrap items-center justify-between gap-2 p-5 text-sm text-danger">
+      <Card className="flex flex-wrap items-center justify-between gap-2 p-5 text-sm text-danger">
         <span>No pudimos cargar el pago anual de {programName}.</span>
         <Button
           variant="outline"
@@ -365,7 +365,7 @@ export function AnnualUpfrontCard({ enrollmentId, programName, primary = false }
         >
           Reintentar
         </Button>
-      </GlassCard>
+      </Card>
     );
   }
 

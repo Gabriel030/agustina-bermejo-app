@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { WalletCards } from 'lucide-react';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { Button } from '@/components/ui/button';
 import { InfoTip } from '@/components/charts/InfoTip';
 import { formatMoney } from '@/lib/billing';
@@ -15,7 +15,7 @@ export function CreditBalanceCard() {
 
   if (moneyValue(available) > 0) {
     return (
-      <GlassCard className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
+      <Card className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-center gap-3">
           <span className="flex size-10 items-center justify-center rounded-xl bg-accent-soft text-primary">
             <WalletCards className="size-5" aria-hidden="true" />
@@ -31,7 +31,7 @@ export function CreditBalanceCard() {
         <Button asChild variant="outline">
           <Link to={MY_CREDIT_NOTES_PATH}>Ver mis notas de crédito</Link>
         </Button>
-      </GlassCard>
+      </Card>
     );
   }
 

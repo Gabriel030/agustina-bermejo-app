@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Plus } from 'lucide-react';
 import { PageContainer } from '@/components/PageContainer';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { EmptyState } from '@/components/EmptyState';
 import { StatusPill } from '@/components/StatusPill';
 import { DataTable } from '@/components/table/DataTable';
@@ -125,7 +125,7 @@ export function PreceptorPeriodos() {
       description="Calendario de cursada e inscripción"
       action={<CreateTermButton onClick={() => navigate(`${basePath}/periodos/nuevo`)} />}
     >
-      <GlassCard className="overflow-x-auto p-0">
+      <Card className="overflow-x-auto p-0">
         <DataTable
           columns={columns}
           data={sortedTerms}
@@ -143,7 +143,7 @@ export function PreceptorPeriodos() {
             />
           }
         />
-      </GlassCard>
+      </Card>
       {pending && <TermActionDialog term={pending.term} action={pending.action} onClose={() => setPending(null)} />}
     </PageContainer>
   );

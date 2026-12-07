@@ -9,7 +9,7 @@ import { validateDocument } from '@/lib/documentType';
 import { toast } from 'sonner';
 import { Notice } from '@/components/Notice';
 import { PageContainer } from '@/components/PageContainer';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { Button } from '@/components/ui/button';
 import { Stepper } from '@/components/Stepper';
 import { DatosBasicosStep } from '@/features/identity/steps/DatosBasicosStep';
@@ -224,7 +224,7 @@ function RegistrationWizard({ onRegisterAnother }) {
 
   return (
     <PageContainer title="Alta de alumno" description="Registrá un nuevo alumno en el sistema">
-      <GlassCard className="p-6 flex flex-col gap-6">
+      <Card className="p-6 flex flex-col gap-6">
         <Stepper
           pasos={registrationSteps(minor)}
           pasoActual={String(currentStep)}
@@ -279,7 +279,7 @@ function RegistrationWizard({ onRegisterAnother }) {
             </Button>
           </div>
         )}
-      </GlassCard>
+      </Card>
     </PageContainer>
   );
 }

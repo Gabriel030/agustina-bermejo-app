@@ -1,4 +1,4 @@
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { StatusPill } from '@/components/StatusPill';
 import { Skeleton } from '@/components/Skeleton';
 import { Button } from '@/components/ui/button';
@@ -17,40 +17,40 @@ function Header({ children }) {
 export function GraduationDebtCard({ summary, isLoading, isError, onRetry, financeAction }) {
   if (isLoading) {
     return (
-      <GlassCard className="flex flex-col gap-3 p-4">
+      <Card className="flex flex-col gap-3 p-4">
         <Header />
         <Skeleton className="h-24" />
-      </GlassCard>
+      </Card>
     );
   }
   if (isError || !summary) {
     return (
-      <GlassCard className="flex flex-col items-start gap-3 p-4">
+      <Card className="flex flex-col items-start gap-3 p-4">
         <Header />
         <p role="alert" className="text-size-13 text-ink-soft">No pudimos cargar la situación de deuda.</p>
         <Button size="sm" variant="outline" onClick={onRetry}>Reintentar</Button>
-      </GlassCard>
+      </Card>
     );
   }
   if (!summary.mustCheckDebt) {
     return (
-      <GlassCard className="flex flex-col gap-2 p-4">
+      <Card className="flex flex-col gap-2 p-4">
         <Header><StatusPill tone="neutral">No se controla</StatusPill></Header>
         <p className="text-size-12-5 text-ink-faint">El control de deuda está desactivado: no se muestran cuotas.</p>
-      </GlassCard>
+      </Card>
     );
   }
   const installments = summary.installments ?? [];
   if (installments.length === 0) {
     return (
-      <GlassCard className="flex flex-col gap-2 p-4">
+      <Card className="flex flex-col gap-2 p-4">
         <Header><StatusPill tone="success">Al día</StatusPill></Header>
         <p className="text-size-12-5 text-ink-faint">Sin cuotas vencidas ni impagas.</p>
-      </GlassCard>
+      </Card>
     );
   }
   return (
-    <GlassCard className="flex flex-col gap-3 p-4">
+    <Card className="flex flex-col gap-3 p-4">
       <Header><StatusPill tone="danger">Con deuda</StatusPill></Header>
       <div className="overflow-x-auto">
         <Table className="w-full min-w-[420px] border-collapse text-size-13-5">
@@ -85,6 +85,6 @@ export function GraduationDebtCard({ summary, isLoading, isError, onRetry, finan
       </div>
       <p className="text-size-12 text-ink-faint">Datos al momento de abrir la ficha. Al verificar se vuelven a controlar.</p>
       {financeAction}
-    </GlassCard>
+    </Card>
   );
 }

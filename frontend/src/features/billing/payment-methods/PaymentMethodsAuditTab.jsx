@@ -1,5 +1,5 @@
 import { EmptyState } from '@/components/EmptyState';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { StatusPill } from '@/components/StatusPill';
 import { DataTable } from '@/components/table/DataTable';
 import { formatDateTime } from '@/lib/billing';
@@ -53,7 +53,7 @@ export function PaymentMethodsAuditTab() {
   const truncated = query.data && query.data.totalElements > AUDIT_FETCH_SIZE;
 
   return (
-    <GlassCard className="flex flex-col gap-3 p-2 sm:p-4">
+    <Card className="flex flex-col gap-3 p-2 sm:p-4">
       <DataTable
         columns={COLUMNS}
         data={query.data?.content}
@@ -66,6 +66,6 @@ export function PaymentMethodsAuditTab() {
         pageSize={PAGE_SIZE}
       />
       {truncated && <p className="px-2 text-xs text-ink-faint">Se muestran los {AUDIT_FETCH_SIZE} cambios más recientes.</p>}
-    </GlassCard>
+    </Card>
   );
 }

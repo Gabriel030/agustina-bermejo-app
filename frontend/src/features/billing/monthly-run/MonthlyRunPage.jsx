@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { FlaskConical } from 'lucide-react';
 import { EmptyState } from '@/components/EmptyState';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { PageContainer } from '@/components/PageContainer';
 import { Skeleton } from '@/components/Skeleton';
 import { TabCount } from '@/components/TabCount';
@@ -63,7 +63,7 @@ export function MonthlyRunPage() {
       <MonthlyRunHeader period={period} maxPeriod={maxPeriod} run={run} onPeriodChange={changePeriod} />
       {periodRuns.isLoading && <Skeleton className="h-28 w-full rounded-2xl" />}
       {periodRuns.isError && (
-        <GlassCard>
+        <Card>
           <EmptyState
             title="No pudimos cargar la corrida del período."
             action={
@@ -72,7 +72,7 @@ export function MonthlyRunPage() {
               </Button>
             }
           />
-        </GlassCard>
+        </Card>
       )}
       {periodRuns.isSuccess && (
         <>
@@ -103,16 +103,16 @@ export function MonthlyRunPage() {
               </TabsTrigger>
             </TabsList>
             <TabsContent value="items">
-              <GlassCard className="p-0">
+              <Card className="p-0">
                 {run ? (
                   <MonthlyRunItemsTable key={run.id} monthlyRunId={run.id} />
                 ) : (
                   <EmptyState icon="🗓️" title={`No hay corrida de ${formatPeriod(period)}`} description="Cuando corra, vas a ver acá cada inscripción y su resultado." />
                 )}
-              </GlassCard>
+              </Card>
             </TabsContent>
             <TabsContent value="history">
-              <GlassCard className="p-0">
+              <Card className="p-0">
                 <MonthlyRunHistoryTable
                   runs={history}
                   total={history.length}
@@ -121,7 +121,7 @@ export function MonthlyRunPage() {
                   onRetry={allRuns.refetch}
                   onSelectRun={(selected) => changePeriod(periodOf(selected))}
                 />
-              </GlassCard>
+              </Card>
             </TabsContent>
           </Tabs>
         </>

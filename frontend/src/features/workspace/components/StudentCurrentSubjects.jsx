@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import { ArrowRight, BookOpen, Clock } from 'lucide-react';
 import { EmptyState } from '@/components/EmptyState';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { LoadErrorState } from '@/components/LoadErrorState';
 import { Skeleton } from '@/components/Skeleton';
 import { StatusPill } from '@/components/StatusPill';
@@ -110,7 +110,7 @@ export function StudentCurrentSubjects({ subjects, hasProgram, isLoading, isErro
   }
 
   return (
-    <GlassCard className="flex flex-col gap-3 p-5" aria-labelledby="student-subjects-title">
+    <Card className="flex flex-col gap-3 p-5" aria-labelledby="student-subjects-title">
       <div className="flex items-center justify-between gap-2">
         <h2 id="student-subjects-title" className="flex items-center gap-2 font-heading text-size-15 font-semibold text-ink">
           <BookOpen className="h-4 w-4" aria-hidden="true" />
@@ -122,6 +122,6 @@ export function StudentCurrentSubjects({ subjects, hasProgram, isLoading, isErro
         </Link>
       </div>
       {body}
-    </GlassCard>
+    </Card>
   );
 }

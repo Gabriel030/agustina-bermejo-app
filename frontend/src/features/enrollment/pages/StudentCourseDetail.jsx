@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { Info } from 'lucide-react';
 import { EmptyState } from '@/components/EmptyState';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { LoadErrorState } from '@/components/LoadErrorState';
 import { PageContainer } from '@/components/PageContainer';
 import { Skeleton } from '@/components/Skeleton';
@@ -28,13 +28,13 @@ function CourseBody({ enrollment }) {
     return (
       <>
         <OwnWaitlistPosition kind="COURSE" enrollmentId={enrollment.id} showName={false} />
-        <GlassCard className="flex flex-col p-10">
+        <Card className="flex flex-col p-10">
           <EmptyState
             icon="⏳"
             title="Estás en lista de espera"
             description="Cuando se libere un lugar te inscribimos y te avisamos. Hasta entonces no hay asistencia ni notas."
           />
-        </GlassCard>
+        </Card>
       </>
     );
   }
@@ -42,15 +42,15 @@ function CourseBody({ enrollment }) {
   return (
     <>
       {enrollment.status === 'WITHDRAWN' && (
-        <GlassCard className="flex items-center gap-2.5 bg-neutral-bg px-4 py-3 text-size-13 text-ink-soft">
+        <Card className="flex items-center gap-2.5 bg-neutral-bg px-4 py-3 text-size-13 text-ink-soft">
           <Info className="size-4 shrink-0" aria-hidden="true" />
           <span>Te diste de baja de este curso. Ves tus datos hasta la baja, sin cambios.</span>
-        </GlassCard>
+        </Card>
       )}
       {enrollment.subjects.length === 0 ? (
-        <GlassCard className="flex flex-col p-10">
+        <Card className="flex flex-col p-10">
           <EmptyState title="Todavía no hay materias" description="Cuando se asignen materias a tu curso, las vas a ver acá." />
-        </GlassCard>
+        </Card>
       ) : (
         <div className="flex flex-col gap-3">
           {enrollment.subjects.map((subject) => {

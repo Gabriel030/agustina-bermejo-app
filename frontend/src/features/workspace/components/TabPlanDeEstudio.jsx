@@ -1,7 +1,7 @@
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { ListFilter } from 'lucide-react';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { Skeleton } from '@/components/Skeleton';
 import { EmptyState } from '@/components/EmptyState';
 import { LoadErrorState } from '@/components/LoadErrorState';
@@ -233,7 +233,7 @@ export function TabPlanDeEstudio({ carreraId, audience = 'student', onViewEnroll
           )}
         </div>
       ) : (
-        <GlassCard className="flex flex-col p-1">
+        <Card className="flex flex-col p-1">
           <div className="overflow-x-auto">
             <TooltipProvider>
               <Table className="table-fixed min-w-[720px]">
@@ -304,7 +304,7 @@ export function TabPlanDeEstudio({ carreraId, audience = 'student', onViewEnroll
               </Table>
             </TooltipProvider>
           </div>
-        </GlassCard>
+        </Card>
       )}
       {progress && <ElectiveGroupsSummary groups={progress.summary.electiveGroups} />}
     </div>

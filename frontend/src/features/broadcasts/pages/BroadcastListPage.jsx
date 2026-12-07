@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Plus } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import { PageContainer } from '@/components/PageContainer';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { ChoiceChip } from '@/components/ChoiceChip';
 import { EmptyState } from '@/components/EmptyState';
 import { Paginador } from '@/components/Paginador';
@@ -61,13 +61,13 @@ export function BroadcastListPage() {
   if (error?.status === 403) {
     return (
       <PageContainer title="Comunicaciones" description="Registro de envíos masivos.">
-        <GlassCard className="flex flex-1 flex-col p-8 sm:p-12" role="note">
+        <Card className="flex flex-1 flex-col p-8 sm:p-12" role="note">
           <EmptyState
             icon="🔒"
             title="No tenés acceso a Comunicaciones"
             description="Tu usuario no puede enviar ni ver comunicaciones. Pedí el permiso a Dirección."
           />
-        </GlassCard>
+        </Card>
       </PageContainer>
     );
   }
@@ -82,7 +82,7 @@ export function BroadcastListPage() {
           </ChoiceChip>
         ))}
       </div>
-      <GlassCard className="p-2 sm:p-4">
+      <Card className="p-2 sm:p-4">
         <DataTable
           columns={COLUMNS}
           data={data?.items ?? []}
@@ -102,7 +102,7 @@ export function BroadcastListPage() {
           }
         />
         <Paginador page={page} totalPages={totalPages} onChange={setPage} />
-      </GlassCard>
+      </Card>
     </PageContainer>
   );
 }

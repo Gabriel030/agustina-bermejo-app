@@ -4,7 +4,7 @@ import { Search, Plus, ChevronRight, GlobeOff } from 'lucide-react';
 import { toast } from 'sonner';
 import ConfirmActionDialog from '@/components/ConfirmActionDialog';
 import { PageContainer } from '@/components/PageContainer';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
@@ -508,7 +508,7 @@ export function AdministrativoSubjects() {
   return (
     <PageContainer title="Gestión académica" action={accionBoton}>
       <AcademicManagementHome onViewAllPublishedPrograms={() => handleSectionChange('oferta')} />
-      <GlassCard className="p-4">
+      <Card className="p-4">
         <div className="mb-4 flex flex-col gap-3">
           <Tabs value={section} onValueChange={handleSectionChange}>
             <TabsList variant="line">
@@ -554,7 +554,7 @@ export function AdministrativoSubjects() {
             ))}
           </Tabs>
         )}
-      </GlassCard>
+      </Card>
     </PageContainer>
   );
 }

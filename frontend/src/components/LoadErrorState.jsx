@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { EmptyState } from '@/components/EmptyState';
 import { Button } from '@/components/ui/button';
 
@@ -32,8 +32,8 @@ export function LoadErrorState({ error, onRetry, resource = 'los datos', backTo,
   );
   if (bare) return <div role="alert">{content}</div>;
   return (
-    <GlassCard className="flex flex-1 flex-col p-12" role="alert">
+    <Card className="flex flex-1 flex-col p-12" role="alert">
       {content}
-    </GlassCard>
+    </Card>
   );
 }

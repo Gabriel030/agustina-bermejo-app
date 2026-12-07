@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { toast } from 'sonner';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { PageContainer } from '@/components/PageContainer';
 import { Skeleton } from '@/components/Skeleton';
 import { StatusPill } from '@/components/StatusPill';
@@ -76,7 +76,7 @@ export function AvisoEditar() {
   if (!isLoading && avisos && !aviso) {
     return (
       <PageContainer title="Editar aviso">
-        <GlassCard className="p-4">
+        <Card className="p-4">
           <EmptyState
             icon="🔎"
             title="No encontramos este aviso"
@@ -87,7 +87,7 @@ export function AvisoEditar() {
               </Button>
             }
           />
-        </GlassCard>
+        </Card>
       </PageContainer>
     );
   }
@@ -139,7 +139,7 @@ export function AvisoEditar() {
           onVerDestinatarios={() => setRosterAbierto(true)}
         />
       ) : (
-        <GlassCard className="flex flex-col gap-3 p-5">
+        <Card className="flex flex-col gap-3 p-5">
           <h2 className="font-heading text-size-15 font-semibold text-ink">Destinatarios</h2>
           <Input readOnly aria-label="Destinatarios" className="cursor-default" value={aviso.audienceLabel} />
           <span className="text-size-12 text-ink-faint">
@@ -152,7 +152,7 @@ export function AvisoEditar() {
               Ver quiénes lo recibieron
             </Button>
           )}
-        </GlassCard>
+        </Card>
       )}
 
       <SeccionMensaje

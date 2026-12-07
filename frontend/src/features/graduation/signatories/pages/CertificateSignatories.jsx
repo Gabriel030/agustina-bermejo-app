@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Lock, Plus } from 'lucide-react';
 import { PageContainer } from '@/components/PageContainer';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { EmptyState } from '@/components/EmptyState';
 import { LoadErrorState } from '@/components/LoadErrorState';
 import { Notice } from '@/components/Notice';
@@ -55,9 +55,9 @@ export function CertificateSignatories() {
     }
     if (forbidden) {
       return (
-        <GlassCard className="flex flex-1 flex-col p-12" role="alert">
+        <Card className="flex flex-1 flex-col p-12" role="alert">
           <EmptyState icon="🔒" title="No tenés permiso para ver los firmantes" description="Pedile acceso al Director del instituto." />
-        </GlassCard>
+        </Card>
       );
     }
     if (signatories.isError) {
@@ -65,7 +65,7 @@ export function CertificateSignatories() {
     }
     if (rows.length === 0 && !creating) {
       return (
-        <GlassCard className="flex flex-1 flex-col p-8">
+        <Card className="flex flex-1 flex-col p-8">
           <EmptyState
             icon="✍️"
             title="Todavía no hay firmantes cargados"
@@ -82,19 +82,19 @@ export function CertificateSignatories() {
               )
             }
           />
-        </GlassCard>
+        </Card>
       );
     }
     return (
       <div className="flex flex-col gap-4">
         {creating && (
-          <GlassCard className="flex flex-col gap-1 p-4">
+          <Card className="flex flex-col gap-1 p-4">
             <h2 className="font-heading text-size-16 font-semibold text-ink">Nuevo firmante</h2>
             <SignatoryForm signatory={null} canEdit onClose={() => setCreating(false)} />
-          </GlassCard>
+          </Card>
         )}
         {rows.length > 0 && (
-          <GlassCard className="flex flex-col gap-1 p-2">
+          <Card className="flex flex-col gap-1 p-2">
             {rows.map((signatory) => (
               <SignatoryAccordionItem
                 key={signatory.id}
@@ -104,7 +104,7 @@ export function CertificateSignatories() {
                 onOpenChange={(open) => setOpenId(open ? signatory.id : null)}
               />
             ))}
-          </GlassCard>
+          </Card>
         )}
       </div>
     );

@@ -1,4 +1,4 @@
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { StatCard } from '@/components/StatCard';
 import { KpiFilterChip } from '@/components/KpiFilterChip';
 import { EmptyState } from '@/components/EmptyState';
@@ -9,9 +9,9 @@ import { EXCLUSION_REASON_LABELS } from '../lib/broadcastWizard';
 export function AudienceCounter({ preview, isError, error, onRetry, recalculating, reasonFilter, onReasonFilter, idle }) {
   if (idle) {
     return (
-      <GlassCard className="p-5">
+      <Card className="p-5">
         <EmptyState icon="🎯" title="Elegí un criterio" description="Seleccioná al menos una carrera, materia, estado o rol para ver quiénes reciben el envío." />
-      </GlassCard>
+      </Card>
     );
   }
   if (isError && !preview) {
@@ -19,17 +19,17 @@ export function AudienceCounter({ preview, isError, error, onRetry, recalculatin
   }
   if (!preview) {
     return (
-      <GlassCard className="flex flex-col gap-3 p-5">
+      <Card className="flex flex-col gap-3 p-5">
         <Skeleton className="h-16 w-full" />
         <Skeleton className="h-16 w-full" />
-      </GlassCard>
+      </Card>
     );
   }
   if (preview.total === 0) {
     return (
-      <GlassCard className="p-5">
+      <Card className="p-5">
         <EmptyState icon="👥" title="Sin destinatarios" description="Nadie coincide con estos criterios." />
-      </GlassCard>
+      </Card>
     );
   }
   const reasons = Object.entries(preview.excludedByReason ?? {}).filter(([, count]) => count > 0);

@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { ChevronRight } from 'lucide-react';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { PageContainer } from '@/components/PageContainer';
 import { StatCard } from '@/components/StatCard';
 import { EmptyState } from '@/components/EmptyState';
@@ -47,7 +47,7 @@ function SeccionPreview({ titulo, ruta, cargando, fallo, items, tituloVacio, ren
   const total = items.length;
 
   return (
-    <GlassCard className="flex flex-col gap-1 p-4">
+    <Card className="flex flex-col gap-1 p-4">
       <Link
         to={ruta}
         className="flex items-center justify-between rounded-xl px-2 pb-2 transition-colors hover:bg-(--row-hover)"
@@ -69,7 +69,7 @@ function SeccionPreview({ titulo, ruta, cargando, fallo, items, tituloVacio, ren
       ) : (
         items.slice(0, PREVIEW).map(renderItem)
       )}
-    </GlassCard>
+    </Card>
   );
 }
 

@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { CheckCircle2, Info } from 'lucide-react';
 import { DataTable } from '@/components/table/DataTable';
 import { EmptyState } from '@/components/EmptyState';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { LoadErrorState } from '@/components/LoadErrorState';
 import { Skeleton } from '@/components/Skeleton';
 import { StatusPill } from '@/components/StatusPill';
@@ -174,7 +174,7 @@ export function PermissionDiscrepanciesTab({ summary, catalogIndex, onShowInGrid
           </span>
         )}
       </div>
-      <GlassCard className="overflow-clip p-0">{body}</GlassCard>
+      <Card className="overflow-clip p-0">{body}</Card>
     </div>
   );
 }

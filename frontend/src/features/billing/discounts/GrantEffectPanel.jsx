@@ -1,4 +1,4 @@
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { Skeleton } from '@/components/Skeleton';
 import { LoadErrorState } from '@/components/LoadErrorState';
 import { InfoTip } from '@/components/charts/InfoTip';
@@ -34,12 +34,12 @@ export function GrantEffectPanel({ preview, values, isLoading, isReady, isError 
     );
   }
   return (
-    <GlassCard className="flex flex-col gap-3 p-5">
+    <Card className="flex flex-col gap-3 p-5">
       <div className="flex items-center gap-2">
         <h2 className="font-heading text-base font-semibold text-ink">Qué pasa</h2>
         <InfoTip>Se calcula con el servidor. La cuota real puede variar si cambia el precio o si otro descuento gana ese mes.</InfoTip>
       </div>
       <div aria-live="polite">{body}</div>
-    </GlassCard>
+    </Card>
   );
 }

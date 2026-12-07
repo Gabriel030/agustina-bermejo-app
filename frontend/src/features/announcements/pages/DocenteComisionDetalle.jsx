@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { PageContainer } from '@/components/PageContainer';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { EmptyState } from '@/components/EmptyState';
 import { StatusPill } from '@/components/StatusPill';
 import { Skeleton } from '@/components/Skeleton';
@@ -50,7 +50,7 @@ export function DocenteComisionDetalle() {
   if (!encabezado) {
     return (
       <PageContainer>
-        <GlassCard className="p-4">
+        <Card className="p-4">
           <EmptyState
             icon="🔎"
             title="No encontramos esta comisión"
@@ -61,7 +61,7 @@ export function DocenteComisionDetalle() {
               </Button>
             }
           />
-        </GlassCard>
+        </Card>
       </PageContainer>
     );
   }
@@ -135,12 +135,12 @@ export function DocenteComisionDetalle() {
         <TeacherGradeGrid sectionId={sectionId} kind={tipo} onDirtyChange={setGradesDirty} />
       ) : tab === 'evaluacion' ? (
         sinConfig ? (
-          <GlassCard className="p-4">
+          <Card className="p-4">
             <EmptyState
               title="Esta comisión no tiene configuración de evaluación"
               description="Las comisiones de ciclos anteriores quedan como registro, sin fechas de evaluación cargadas en el sistema."
             />
-          </GlassCard>
+          </Card>
         ) : (
           <DocenteConfiguracionEvaluacion />
         )

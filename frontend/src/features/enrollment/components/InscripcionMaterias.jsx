@@ -1,7 +1,7 @@
 import { Button } from '@/components/ui/button';
 import { useMemo, useState } from 'react';
 import { AlertTriangle, ArrowLeft, CheckCircle2, ChevronRight } from 'lucide-react';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { Skeleton } from '@/components/Skeleton';
 import { EmptyState } from '@/components/EmptyState';
 import { OfflineAwareButton } from '@/components/offline/OfflineAwareButton';
@@ -98,17 +98,17 @@ export function InscripcionMaterias({ carreraId, onCerrar }) {
       </div>
 
       {confirmacion && (
-        <GlassCard className="flex items-center gap-3 bg-success-bg p-4">
+        <Card className="flex items-center gap-3 bg-success-bg p-4">
           <CheckCircle2 className="h-5 w-5 shrink-0 text-success" />
           <div className="text-size-13-5 font-semibold text-ink">
             Te inscribiste a {confirmacion.subjectName} — {confirmacion.sectionName}. Podés elegir otra materia para seguir anotándote.
           </div>
-        </GlassCard>
+        </Card>
       )}
 
       {/* Paso 1: elegir materia */}
       {!materiaSeleccionada && (
-        <GlassCard className="flex flex-col gap-3 p-5">
+        <Card className="flex flex-col gap-3 p-5">
           <div className="font-heading text-size-15 font-semibold text-ink">Elegí una materia</div>
           {cargandoMaterias ? (
             <div className="flex flex-col gap-2">
@@ -137,12 +137,12 @@ export function InscripcionMaterias({ carreraId, onCerrar }) {
               ))}
             </div>
           )}
-        </GlassCard>
+        </Card>
       )}
 
       {/* Paso 2: elegir comisión, paso 3: confirmar (misma card, la comisión elegida se marca) */}
       {materiaSeleccionada && (
-        <GlassCard className="flex flex-col gap-4 p-5">
+        <Card className="flex flex-col gap-4 p-5">
           <div className="flex items-center justify-between">
             <div>
               <div className="font-heading text-size-15 font-semibold text-ink">{materiaSeleccionada.subjectName}</div>
@@ -211,7 +211,7 @@ export function InscripcionMaterias({ carreraId, onCerrar }) {
           <OfflineAwareButton variant="primary" disabled={!comisionSeleccionada || inscribirme.isPending} onClick={confirmar} className="self-start">
             {inscribirme.isPending ? 'Confirmando…' : 'Confirmar inscripción'}
           </OfflineAwareButton>
-        </GlassCard>
+        </Card>
       )}
     </div>
   );

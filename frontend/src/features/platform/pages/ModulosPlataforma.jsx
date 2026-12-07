@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { PageContainer } from '@/components/PageContainer';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { Skeleton } from '@/components/Skeleton';
 import { EmptyState } from '@/components/EmptyState';
 import { LoadErrorState } from '@/components/LoadErrorState';
@@ -44,9 +44,9 @@ export function ModulosPlataforma() {
   if (features.length === 0) {
     return (
       <PageContainer title="Módulos">
-        <GlassCard className="flex flex-1 flex-col p-12">
+        <Card className="flex flex-1 flex-col p-12">
           <EmptyState icon="🧩" title="Todavía no hay módulos configurados" description="Cuando el instituto tenga módulos, vas a poder prenderlos y apagarlos desde acá." />
-        </GlassCard>
+        </Card>
       </PageContainer>
     );
   }
@@ -70,7 +70,7 @@ export function ModulosPlataforma() {
               {group.codes.includes(BILLING_CODE) && billing && (
                 <BillingModePanel billing={billing} onSelectMode={(mode) => setPending({ code: BILLING_CODE, target: { mode } })} />
               )}
-              <GlassCard className="p-0">
+              <Card className="p-0">
                 <ul className="divide-y divide-line">
                   {rows.map((row) => (
                     <FeatureRow
@@ -81,7 +81,7 @@ export function ModulosPlataforma() {
                     />
                   ))}
                 </ul>
-              </GlassCard>
+              </Card>
             </section>
           );
         })}

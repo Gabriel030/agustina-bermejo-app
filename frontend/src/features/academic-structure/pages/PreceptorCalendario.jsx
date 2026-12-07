@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useRoleBasePath } from '@/features/academic-structure/hooks/useRoleBasePath';
 import { useSearchParams } from 'react-router-dom';
 import { PageContainer } from '@/components/PageContainer';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { Input } from '@/components/ui/input';
 import { EmptyState } from '@/components/EmptyState';
 import { ChoiceChip } from '@/components/ChoiceChip';
@@ -75,7 +75,7 @@ export function PreceptorCalendario() {
   return (
     <PageContainer title="Disponibilidad de aula y horario" back={{ to: `${basePath}/oferta-academica`, label: 'Oferta académica' }}>
       <div className="flex flex-col gap-4">
-        <GlassCard className="flex flex-col gap-4 p-4">
+        <Card className="flex flex-col gap-4 p-4">
           <PeriodSelect
             termId={termId}
             onChange={(value) => {
@@ -151,7 +151,7 @@ export function PreceptorCalendario() {
               )}
             </>
           )}
-        </GlassCard>
+        </Card>
       </div>
     </PageContainer>
   );

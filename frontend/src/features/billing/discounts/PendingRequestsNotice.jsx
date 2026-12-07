@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { CheckCircle2, Clock } from 'lucide-react';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { Button } from '@/components/ui/button';
 import { useAuthorizationRequests } from '../hooks/useAuthorizationRequests';
 import { PENDING_STATUSES, inboxPath } from '../authorization/authorizationRequests';
@@ -19,7 +19,7 @@ export function PendingRequestsNotice({ roleBase }) {
   const Icon = isDirector ? CheckCircle2 : Clock;
 
   return (
-    <GlassCard className="flex flex-wrap items-center gap-3 px-4 py-3">
+    <Card className="flex flex-wrap items-center gap-3 px-4 py-3">
       <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-neutral-bg text-ink-soft">
         <Icon className="size-4" aria-hidden="true" />
       </span>
@@ -38,6 +38,6 @@ export function PendingRequestsNotice({ roleBase }) {
       <Button asChild variant="outline" size="sm">
         <Link to={inboxPath(roleBase)}>{isDirector ? 'Ver en Aprobaciones' : 'Ver mis pedidos'}</Link>
       </Button>
-    </GlassCard>
+    </Card>
   );
 }

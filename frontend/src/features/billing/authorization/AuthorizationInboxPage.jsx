@@ -3,7 +3,7 @@ import { useActiveRole } from '@/hooks/useActiveRole';
 import { CheckCircle2, ListChecks } from 'lucide-react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { PageContainer } from '@/components/PageContainer';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { StatCard } from '@/components/StatCard';
 import { EmptyState } from '@/components/EmptyState';
 import { Buscador } from '@/components/Buscador';
@@ -154,7 +154,7 @@ export function AuthorizationInboxPage() {
         </div>
       )}
 
-      <GlassCard className="overflow-hidden">
+      <Card className="overflow-hidden">
         <DataTable
           key={tab}
           columns={columns}
@@ -175,7 +175,7 @@ export function AuthorizationInboxPage() {
           }
         />
         {!isDirector && <p className="px-5 py-3 text-xs text-ink-faint">Podés retirar tus pedidos mientras sigan pendientes.</p>}
-      </GlassCard>
+      </Card>
 
       <Paginador page={page + 1} totalPages={totalPages} onChange={changePage} />
 

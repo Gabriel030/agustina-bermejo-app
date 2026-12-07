@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Check, FlaskConical, RefreshCw, Send, TriangleAlert, X } from 'lucide-react';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { Skeleton } from '@/components/Skeleton';
 import { StatusPill } from '@/components/StatusPill';
 import { Button } from '@/components/ui/button';
@@ -78,7 +78,7 @@ export function ManualIssuanceSimulationPanel({ period, run, isCurrentPeriod, is
   const canIssue = isDirector && checks.every((check) => check.ok);
 
   return (
-    <GlassCard className="flex flex-col gap-4 p-4" aria-label="Simulación de la emisión" data-testid="simulation-panel">
+    <Card className="flex flex-col gap-4 p-4" aria-label="Simulación de la emisión" data-testid="simulation-panel">
       <div className="flex flex-wrap items-center gap-2">
         <FlaskConical className="size-5 text-brand" aria-hidden="true" />
         <h2 className="font-heading text-base font-semibold text-ink">Simulación de {formatPeriod(period)}</h2>
@@ -160,6 +160,6 @@ export function ManualIssuanceSimulationPanel({ period, run, isCurrentPeriod, is
           }}
         />
       )}
-    </GlassCard>
+    </Card>
   );
 }

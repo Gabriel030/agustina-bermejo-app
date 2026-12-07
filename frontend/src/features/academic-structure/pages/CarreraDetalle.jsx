@@ -3,7 +3,7 @@ import { useParams, useNavigate, useSearchParams, Link } from 'react-router-dom'
 import { ChevronLeft, Lock, Pencil as PencilLine, Plus, GitBranch, Globe, GlobeOff, Pencil, Power, PowerOff, Trash2, RotateCcw } from 'lucide-react';
 import { toast } from 'sonner';
 import { PageContainer } from '@/components/PageContainer';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { StatusPill } from '@/components/StatusPill';
 import { Skeleton } from '@/components/Skeleton';
 import { Notice } from '@/components/Notice';
@@ -143,7 +143,7 @@ function yearBlockTitle(year, totalYears) {
 function YearBlock({ year, totalYears, subjects, onAgregar, onCorrelativas, onRemove, onRestore, isRestoring, readOnly }) {
   const outOfRange = year > totalYears;
   return (
-    <GlassCard className="p-4" data-year-block={year}>
+    <Card className="p-4" data-year-block={year}>
       <div className="mb-3 flex items-center justify-between">
         <h3 className={`text-size-11 font-bold uppercase tracking-widest ${outOfRange ? 'text-danger' : 'text-ink-faint'}`}>
           {yearBlockTitle(year, totalYears)}
@@ -177,7 +177,7 @@ function YearBlock({ year, totalYears, subjects, onAgregar, onCorrelativas, onRe
           ))}
         </div>
       )}
-    </GlassCard>
+    </Card>
   );
 }
 
@@ -423,7 +423,7 @@ export function CarreraDetalle() {
           </div>
         </div>
 
-        <GlassCard className="p-4">
+        <Card className="p-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-2">
               <span className="text-size-12 font-medium uppercase tracking-widest text-ink-faint">Catálogo</span>
@@ -451,15 +451,15 @@ export function CarreraDetalle() {
               )}
             </Button>
           </div>
-        </GlassCard>
+        </Card>
 
         {program.graduationProfile && (
-          <GlassCard className="p-4">
+          <Card className="p-4">
             <h2 className="mb-1 text-size-11 font-bold uppercase tracking-widest text-ink-faint">
               Perfil del egresado
             </h2>
             <p className="text-size-13-5 text-ink">{program.graduationProfile}</p>
-          </GlassCard>
+          </Card>
         )}
 
         <Tabs value={activeTab} onValueChange={(tab) => setSearchParams({ tab }, { replace: true })}>
@@ -560,12 +560,12 @@ export function CarreraDetalle() {
                     />
                   ))}
                   {yearBlocks.length === 0 && (
-                    <GlassCard className="p-6">
+                    <Card className="p-6">
                       <EmptyState
                         title="Plan de estudios vacío"
                         description="Agregá materias para construir el plan."
                       />
-                    </GlassCard>
+                    </Card>
                   )}
                 </div>
               )}

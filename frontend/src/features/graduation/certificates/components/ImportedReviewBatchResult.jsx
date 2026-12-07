@@ -1,12 +1,12 @@
 import { Button } from '@/components/ui/button';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { reviewFailureMessage } from '@/features/graduation/certificates/lib/importedReview';
 
 export function ImportedReviewBatchResult({ response, decision, rows, onDismiss }) {
   const failures = response.results.filter((item) => item.outcome === 'FAILED');
   const verb = decision === 'ENABLE' ? 'Habilitados' : 'Deshabilitados';
   return (
-    <GlassCard className="flex flex-col gap-3 p-4" role="status">
+    <Card className="flex flex-col gap-3 p-4" role="status">
       <div className="flex items-center justify-between gap-3">
         <h2 className="font-heading text-size-16 font-semibold text-ink">Resultado de la revisión</h2>
         <Button type="button" variant="ghost" size="sm" onClick={onDismiss}>
@@ -29,6 +29,6 @@ export function ImportedReviewBatchResult({ response, decision, rows, onDismiss 
           })}
         </ul>
       )}
-    </GlassCard>
+    </Card>
   );
 }

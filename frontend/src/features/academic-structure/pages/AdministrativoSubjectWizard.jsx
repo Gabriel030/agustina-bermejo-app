@@ -3,7 +3,7 @@ import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, CheckCircle2, XCircle, Clock, Send, PowerOff } from 'lucide-react';
 import { toast } from 'sonner';
 import { PageContainer } from '@/components/PageContainer';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { Skeleton } from '@/components/Skeleton';
 import { EmptyState } from '@/components/EmptyState';
 import { Stepper } from '@/components/Stepper';
@@ -482,7 +482,7 @@ function WizardForm({ isEdit, existingSubject }) {
         </Button>
       }
     >
-      <GlassCard className="p-6">
+      <Card className="p-6">
         <Stepper
           pasos={STEPS}
           pasoActual={state.step}
@@ -545,7 +545,7 @@ function WizardForm({ isEdit, existingSubject }) {
             )}
           </div>
         </div>
-      </GlassCard>
+      </Card>
       {guardDialog}
     </PageContainer>
   );
@@ -554,7 +554,7 @@ function WizardForm({ isEdit, existingSubject }) {
 function SubjectLoadFailure({ notFound, onRetry }) {
   return (
     <PageContainer title="Editar materia">
-      <GlassCard className="flex flex-1 flex-col p-12">
+      <Card className="flex flex-1 flex-col p-12">
         <EmptyState
           title={notFound ? 'Esta materia no existe o ya no está disponible' : 'No pudimos cargar la materia'}
           description={
@@ -575,7 +575,7 @@ function SubjectLoadFailure({ notFound, onRetry }) {
             </div>
           }
         />
-      </GlassCard>
+      </Card>
     </PageContainer>
   );
 }
@@ -588,9 +588,9 @@ export function AdministrativoSubjectWizard() {
   if (isEdit && isLoading) {
     return (
       <PageContainer title="Editar materia">
-        <GlassCard className="p-6">
+        <Card className="p-6">
           <Skeleton rows={6} />
-        </GlassCard>
+        </Card>
       </PageContainer>
     );
   }

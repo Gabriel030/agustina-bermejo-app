@@ -1,4 +1,4 @@
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { EmptyState } from '@/components/EmptyState';
 import { StatusPill } from '@/components/StatusPill';
 import { backupAlertLabel } from '@/features/backups/lib/backupLabels';
@@ -9,7 +9,7 @@ export function BackupAlertsList({ alerts, restoreTest }) {
   const warning = ALERT_LEVEL_PILLS.WARNING;
   return (
     <section aria-labelledby="backup-alerts-heading">
-      <GlassCard className="p-0">
+      <Card className="p-0">
         <div className="flex flex-wrap items-baseline justify-between gap-2 px-5 py-4">
           <h2 id="backup-alerts-heading" className="font-heading text-size-16 font-bold text-ink">
             Alertas recientes
@@ -46,7 +46,7 @@ export function BackupAlertsList({ alerts, restoreTest }) {
             })}
           </ul>
         )}
-      </GlassCard>
+      </Card>
     </section>
   );
 }

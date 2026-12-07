@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { toast } from 'sonner';
 import { PageContainer } from '@/components/PageContainer';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { StatusPill } from '@/components/StatusPill';
 import { Notice } from '@/components/Notice';
 import { Skeleton } from '@/components/Skeleton';
@@ -150,7 +150,7 @@ export function AdministrativoEgresoDetalle() {
         </Notice>
       )}
 
-      <GlassCard className="p-4">
+      <Card className="p-4">
         <dl className="grid grid-cols-1 gap-4 sm:grid-cols-3">
           <Field label="Alumno">{graduation.studentName}</Field>
           <Field label="Carrera">{graduation.programName}</Field>
@@ -159,7 +159,7 @@ export function AdministrativoEgresoDetalle() {
             {ageLabel(graduation.requestedAt) ? ` · ${ageLabel(graduation.requestedAt)}` : ''}
           </Field>
         </dl>
-      </GlassCard>
+      </Card>
 
       {isActionable && (
         <GraduationDebtCard

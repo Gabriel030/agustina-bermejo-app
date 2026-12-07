@@ -1,6 +1,6 @@
 import { useLocation, useNavigate } from 'react-router-dom';
 import { paymentOriginState } from '@/hooks/usePaymentReturn';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { Skeleton } from '@/components/Skeleton';
 import { StatusPill } from '@/components/StatusPill';
 import { Button } from '@/components/ui/button';
@@ -69,9 +69,9 @@ export function AdmissionInvoicePendingCard() {
   }
   if (isError) {
     return (
-      <GlassCard className="p-5 text-sm text-danger">
+      <Card className="p-5 text-sm text-danger">
         No pudimos cargar tus matrículas de ingreso. Probá recargar la página.
-      </GlassCard>
+      </Card>
     );
   }
   if (pendientes.length === 0) {
@@ -84,11 +84,11 @@ export function AdmissionInvoicePendingCard() {
     : 'Matrícula de ingreso en revisión';
 
   return (
-    <GlassCard className="flex flex-col gap-3 p-5">
+    <Card className="flex flex-col gap-3 p-5">
       <div className="font-heading text-size-15 font-semibold text-ink">{titulo}</div>
       {pendientes.map((solicitud) => (
         <SolicitudPendiente key={solicitud.id} solicitud={solicitud} principal={solicitud.id === primeraAccionable?.id} />
       ))}
-    </GlassCard>
+    </Card>
   );
 }

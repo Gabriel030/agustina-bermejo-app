@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { PageContainer } from '@/components/PageContainer';
 import { PageTitle } from '@/components/PageTitle';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { Skeleton } from '@/components/Skeleton';
 import { EmptyState } from '@/components/EmptyState';
 import { Breadcrumb } from '@/components/Breadcrumb';
@@ -96,27 +96,27 @@ export function StaffAnnouncementReaders() {
     body = <LoadErrorState error={recipientsQuery.error} onRetry={() => recipientsQuery.refetch()} resource="quién lo abrió" />;
   } else if (announcementsQuery.isLoading || !sectionType || (announcement && recipientsQuery.isLoading)) {
     body = (
-      <GlassCard className="flex flex-col gap-2 p-3" aria-busy="true" aria-label="Cargando">
+      <Card className="flex flex-col gap-2 p-3" aria-busy="true" aria-label="Cargando">
         {Array.from({ length: 7 }, (_, index) => <Skeleton key={index} className="h-11 w-full rounded-xl" />)}
-      </GlassCard>
+      </Card>
     );
   } else if (!announcement) {
     body = <LoadErrorState error={{ status: 404 }} backTo={announcementsPath} backLabel="los avisos" />;
   } else if (!canInspectReaders(announcement)) {
     body = (
-      <GlassCard className="p-6">
+      <Card className="p-6">
         <EmptyState icon="🕘" title="Este aviso no tiene registro de aperturas" description="Se envió antes de que existiera el acuse de lectura o todavía no se envió." />
-      </GlassCard>
+      </Card>
     );
   } else if (!recipientsQuery.data?.length) {
     body = (
-      <GlassCard className="p-6">
+      <Card className="p-6">
         <EmptyState icon="👥" title="Este aviso no tuvo destinatarios" description="No había alumnos inscriptos cuando se envió." />
-      </GlassCard>
+      </Card>
     );
   } else {
     body = (
-      <GlassCard className="flex flex-col gap-3 p-3 md:p-5">
+      <Card className="flex flex-col gap-3 p-3 md:p-5">
         <Tabs value={tab} onValueChange={changeTab}>
           <TabsList variant="line">
             <TabsTrigger value="unread" className="flex-1">
@@ -140,7 +140,7 @@ export function StaffAnnouncementReaders() {
           pageSize={PAGE_SIZE}
           emptyState={emptyStateFor(tab, search)}
         />
-      </GlassCard>
+      </Card>
     );
   }
 

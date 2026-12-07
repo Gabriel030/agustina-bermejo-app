@@ -1,6 +1,6 @@
 import { useMemo, useRef, useState } from 'react';
 import { Eye, Info, ListFilter } from 'lucide-react';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { Skeleton } from '@/components/Skeleton';
 import { EmptyState } from '@/components/EmptyState';
 import { LoadErrorState } from '@/components/LoadErrorState';
@@ -190,7 +190,7 @@ export function EquivalencesSection({ programEnrollmentId, readOnlyNotice = fals
   }
 
   return (
-    <GlassCard
+    <Card
       role="region"
       id={EQUIVALENCES_SECTION_ID}
       tabIndex={-1}
@@ -255,6 +255,6 @@ export function EquivalencesSection({ programEnrollmentId, readOnlyNotice = fals
         onCloseAutoFocus={returnFocusToTrigger}
         onRequestVoid={requestVoid}
       />
-    </GlassCard>
+    </Card>
   );
 }

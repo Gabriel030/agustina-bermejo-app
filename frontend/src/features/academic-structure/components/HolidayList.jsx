@@ -1,7 +1,7 @@
 import { ChevronRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { EmptyState } from '@/components/EmptyState';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { Skeleton } from '@/components/Skeleton';
 import { HolidayTypePill } from '@/features/academic-structure/components/HolidayTypePill';
 import { groupHolidaysByMonth, holidayCountLabel, isoDay, monthName, weekdayShort } from '@/features/academic-structure/lib/holidays';
@@ -38,7 +38,7 @@ export function HolidayList({ holidays, year, loading, scopeMonth, selectedId, o
   const groups = groupHolidaysByMonth(visible);
 
   return (
-    <GlassCard className="flex max-h-[640px] flex-col gap-1 overflow-auto p-2">
+    <Card className="flex max-h-[640px] flex-col gap-1 overflow-auto p-2">
       <h2 className="px-3 pb-1 pt-2 font-heading text-size-15 font-semibold text-ink">
         {scopeMonth === null ? `Feriados de ${year}` : `Feriados de ${monthName(scopeMonth).toLowerCase()}`}
       </h2>
@@ -68,6 +68,6 @@ export function HolidayList({ holidays, year, loading, scopeMonth, selectedId, o
           ))}
         </section>
       ))}
-    </GlassCard>
+    </Card>
   );
 }

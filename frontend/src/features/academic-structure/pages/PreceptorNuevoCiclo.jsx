@@ -4,7 +4,7 @@ import { useRoleBasePath } from '@/features/academic-structure/hooks/useRoleBase
 import { useNavigate, useSearchParams, Link } from 'react-router-dom';
 import { Plus, CheckCircle2 } from 'lucide-react';
 import { PageContainer } from '@/components/PageContainer';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { ChoiceChip } from '@/components/ChoiceChip';
 import { Stepper } from '@/components/Stepper';
 import { Button } from '@/components/ui/button';
@@ -176,7 +176,7 @@ function ReadOnlyField({ label, value }) {
 
 function CreatedCyclePeriod({ state, dispatch }) {
   return (
-    <GlassCard className="flex flex-col gap-5 p-6">
+    <Card className="flex flex-col gap-5 p-6">
       <div className="flex flex-col gap-4">
         <ReadOnlyField label="Período académico" value={state.termName} />
         <ReadOnlyField label={state.tipo === 'programa' ? 'Carrera' : 'Curso'} value={state.entityName} />
@@ -184,7 +184,7 @@ function CreatedCyclePeriod({ state, dispatch }) {
       <Button variant="primary" onClick={() => dispatch({ type: 'IR_A_PASO', paso: 'comisiones' })}>
         Continuar
       </Button>
-    </GlassCard>
+    </Card>
   );
 }
 
@@ -234,7 +234,7 @@ function Paso1Periodo({ state, dispatch, onCycleCreated }) {
   const campoEntidad = state.tipo === 'programa' ? 'programaId' : 'cursoId';
 
   return (
-    <GlassCard className="flex flex-col gap-5 p-6">
+    <Card className="flex flex-col gap-5 p-6">
       <div className="flex flex-col gap-4">
         <CampoSelect label="Período académico" value={state.termId} onChange={(v) => dispatch({ type: 'SET', campo: 'termId', valor: v })} required>
           <option value="">Seleccioná un período…</option>
@@ -297,7 +297,7 @@ function Paso1Periodo({ state, dispatch, onCycleCreated }) {
       <Button variant="primary" onClick={handleContinuar} disabled={createCiclo.isPending || listaFailed}>
         {createCiclo.isPending ? 'Creando…' : 'Crear borrador y continuar'}
       </Button>
-    </GlassCard>
+    </Card>
   );
 }
 
@@ -511,7 +511,7 @@ function Paso2Comisiones({ state, dispatch }) {
 
   return (
     <div className="flex flex-col gap-4">
-      <GlassCard className="flex flex-col gap-4 p-4">
+      <Card className="flex flex-col gap-4 p-4">
         <p className="text-size-13 text-ink-faint">
           Agregá las comisiones con docente, aula y horario. Podés dejar materias sin comisión si no aplican este período.
         </p>
@@ -557,7 +557,7 @@ function Paso2Comisiones({ state, dispatch }) {
             );
           })}
         </div>
-      </GlassCard>
+      </Card>
 
       <div className="flex justify-between">
         <Button variant="outline" onClick={() => dispatch({ type: 'IR_A_PASO', paso: 'periodo' })}>
@@ -593,7 +593,7 @@ function Paso3Resumen({ state, dispatch }) {
 
   return (
     <div className="flex flex-col gap-4">
-      <GlassCard className="flex flex-col gap-4 p-5">
+      <Card className="flex flex-col gap-4 p-5">
         <div className="grid grid-cols-2 gap-x-8 gap-y-3">
           <div>
             <p className="text-size-12 font-medium uppercase tracking-wide text-ink-faint">Período</p>
@@ -626,7 +626,7 @@ function Paso3Resumen({ state, dispatch }) {
             ))}
           </div>
         </div>
-      </GlassCard>
+      </Card>
 
       {error && <p className="text-size-13 text-danger">{error}</p>}
 
@@ -647,14 +647,14 @@ function CycleWizard({ resumedCycle, onCycleCreated }) {
 
   return (
     <>
-      <GlassCard className="p-4">
+      <Card className="p-4">
         <Stepper
           pasos={PASOS}
           pasoActual={state.paso}
           pasosVisitados={state.pasosVisitados}
           onStepClick={(paso) => dispatch({ type: 'IR_A_PASO', paso })}
         />
-      </GlassCard>
+      </Card>
 
       <RejectionReasonNotice cycle={resumedCycle} />
 
@@ -672,14 +672,14 @@ function ResumedCycleGate({ cycleId, onCycleCreated }) {
   if (isLoading) return <Skeleton className="h-[200px] w-full rounded-2xl" />;
   if (isError || !cycle) {
     return (
-      <GlassCard className="p-6">
+      <Card className="p-6">
         <EmptyState title="No se encontró el ciclo." />
-      </GlassCard>
+      </Card>
     );
   }
   if (cycle.status !== 'DRAFT' && cycle.status !== 'REJECTED') {
     return (
-      <GlassCard className="p-6">
+      <Card className="p-6">
         <EmptyState
           title={NOT_EDITABLE_MESSAGE}
           action={
@@ -690,7 +690,7 @@ function ResumedCycleGate({ cycleId, onCycleCreated }) {
             </Button>
           }
         />
-      </GlassCard>
+      </Card>
     );
   }
   return <CycleWizard resumedCycle={cycle} onCycleCreated={onCycleCreated} />;

@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { ArrowLeft, Check } from 'lucide-react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { EmptyState } from '@/components/EmptyState';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { LoadErrorState } from '@/components/LoadErrorState';
 import { Notice } from '@/components/Notice';
 import { PageContainer } from '@/components/PageContainer';
@@ -145,7 +145,7 @@ export function InvitationWavePreviewPage() {
           <Notice tone="warning">No hay personas para invitar en esta oleada. Podés volver a la lista y armar otra con un lote distinto.</Notice>
         )}
 
-        <GlassCard className="flex flex-col gap-3 p-3 sm:p-4">
+        <Card className="flex flex-col gap-3 p-3 sm:p-4">
           <Tabs value={tab} onValueChange={setTab}>
             <TabsList variant="line" className="group-data-horizontal/tabs:h-11 md:group-data-horizontal/tabs:h-8">
               <TabsTrigger value="eligible" className="min-h-11 md:min-h-0">Elegibles · {formatDecimal(eligible)}</TabsTrigger>
@@ -172,7 +172,7 @@ export function InvitationWavePreviewPage() {
             totalPages={totalPagesOf(recipients.data)}
             onChange={(next) => setPages((current) => ({ ...current, [tab]: next }))}
           />
-        </GlassCard>
+        </Card>
 
         <StickyActionBar className="md:hidden" role="region" aria-label="Acciones de la pantalla" summary={`${formatDecimal(eligible)} elegibles · ${formatDecimal(excluded)} excluidos`}>
           <Button type="button" variant="outline" className="min-h-11" onClick={goToList}>

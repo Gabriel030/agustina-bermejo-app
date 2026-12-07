@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { AlertTriangle, CheckCircle2, ChevronDown } from 'lucide-react';
 import { EmptyState } from '@/components/EmptyState';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { StatusPill } from '@/components/StatusPill';
 import { Button } from '@/components/ui/button';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
@@ -182,7 +182,7 @@ export function CourseSubjectPanel({ subject, open, onOpenChange }) {
 
   return (
     <Collapsible open={open} onOpenChange={handleOpenChange} asChild>
-      <GlassCard className="overflow-hidden">
+      <Card className="overflow-hidden">
         <h2>
           <CollapsibleTrigger
             id={triggerId}
@@ -224,7 +224,7 @@ export function CourseSubjectPanel({ subject, open, onOpenChange }) {
             </section>
           </div>
         </CollapsibleContent>
-      </GlassCard>
+      </Card>
     </Collapsible>
   );
 }

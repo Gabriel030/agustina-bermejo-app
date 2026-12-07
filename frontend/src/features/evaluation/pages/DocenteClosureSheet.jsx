@@ -2,7 +2,7 @@ import { useCallback, useState } from 'react';
 import { useParams, useSearchParams } from 'react-router-dom';
 import { toast } from 'sonner';
 import { PageContainer } from '@/components/PageContainer';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { Skeleton } from '@/components/Skeleton';
 import { StatusPill } from '@/components/StatusPill';
 import { Notice } from '@/components/Notice';
@@ -22,7 +22,7 @@ function ConfirmBar({ sheet, onConfirm, pending }) {
   const [open, setOpen] = useState(false);
   const reason = blockedMessage(sheet);
   return (
-    <GlassCard className="flex flex-wrap items-center justify-between gap-3 p-4">
+    <Card className="flex flex-wrap items-center justify-between gap-3 p-4">
       <div className="min-w-0 flex-1 basis-64">
         <h2 className="font-heading text-size-15 font-semibold text-ink">Confirmar el cierre</h2>
         <p id="closure-confirm-hint" className="mt-1 text-size-12 text-ink-soft">
@@ -45,7 +45,7 @@ function ConfirmBar({ sheet, onConfirm, pending }) {
           if (done) setOpen(false);
         }}
       />
-    </GlassCard>
+    </Card>
   );
 }
 
@@ -122,7 +122,7 @@ export function DocenteClosureSheet() {
         />
       </div>
 
-      <GlassCard className="flex flex-col gap-3 p-4">
+      <Card className="flex flex-col gap-3 p-4">
         <h2 className="font-heading text-size-15 font-semibold text-ink">
           Alumnos <span className="font-normal text-ink-faint">{activeStudents(sheet).length}</span>
         </h2>
@@ -136,7 +136,7 @@ export function DocenteClosureSheet() {
         <p className="text-size-12 text-ink-faint">
           Pagos y legajo se muestran solo como Sí o No. Para regularizar, el alumno consulta en Administración. Nunca se muestran importes.
         </p>
-      </GlassCard>
+      </Card>
 
       {sheet.status === 'DRAFT_AVAILABLE' || sheet.status === 'REOPENED' ? (
         <ConfirmBar sheet={sheet} onConfirm={confirmClosure} pending={confirm.isPending} />

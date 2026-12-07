@@ -1,4 +1,4 @@
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { StatusPill } from '@/components/StatusPill';
 import { InfoTip } from '@/components/charts/InfoTip';
 import { Switch } from '@/components/ui/switch';
@@ -48,15 +48,15 @@ export function PaymentMethodsTab({ entries, readOnly, onToggle }) {
           Solo lectura. Los cambios los hace el director.
         </div>
       )}
-      <GlassCard className="flex flex-col py-2">
+      <Card className="flex flex-col py-2">
         <h2 className="px-5 pb-1 pt-3 font-heading text-size-17 font-semibold text-ink">Medios de pago</h2>
         <ul className="divide-y divide-border">
           {entries.methods.map((entry) => (
             <SettingRow key={entry.key} entry={entry} readOnly={readOnly} tip={entry.platformEnabled ? null : NOT_ENABLED_TIP} onToggle={onToggle} />
           ))}
         </ul>
-      </GlassCard>
-      <GlassCard className="flex flex-col py-2">
+      </Card>
+      <Card className="flex flex-col py-2">
         <h2 className="px-5 pb-1 pt-3 font-heading text-size-17 font-semibold text-ink">Avisos</h2>
         <ul>
           <SettingRow
@@ -66,7 +66,7 @@ export function PaymentMethodsTab({ entries, readOnly, onToggle }) {
             onToggle={onToggle}
           />
         </ul>
-      </GlassCard>
+      </Card>
     </>
   );
 }

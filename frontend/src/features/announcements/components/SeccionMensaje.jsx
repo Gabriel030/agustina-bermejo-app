@@ -1,5 +1,5 @@
 import { Info } from 'lucide-react';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
@@ -17,7 +17,7 @@ function Contador({ actual, max }) {
 
 export function SeccionMensaje({ valores, onChange, mostrarHintPrivacidad, alcanzados, programado, children }) {
   return (
-    <GlassCard className="flex flex-col gap-4 p-5">
+    <Card className="flex flex-col gap-4 p-5">
       <div className="flex flex-wrap items-end gap-3.5">
         <div className="flex min-w-[220px] flex-1 flex-col gap-1.5">
           <label className="text-size-13 font-semibold text-ink" htmlFor="categoria">
@@ -92,6 +92,6 @@ export function SeccionMensaje({ valores, onChange, mostrarHintPrivacidad, alcan
       )}
 
       {children}
-    </GlassCard>
+    </Card>
   );
 }

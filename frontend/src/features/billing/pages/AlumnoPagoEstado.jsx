@@ -1,6 +1,6 @@
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { CheckCircle, XCircle, Clock, ArrowLeft, Info } from 'lucide-react';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { PageContainer } from '@/components/PageContainer';
 import { Button } from '@/components/ui/button';
 
@@ -43,7 +43,7 @@ export function AlumnoPagoEstado() {
 
   return (
     <PageContainer className="max-w-lg">
-      <GlassCard className="flex flex-col items-center gap-6 p-10 text-center">
+      <Card className="flex flex-col items-center gap-6 p-10 text-center">
         <Icon size={56} className={config.colorClass} />
         <div>
           <p className="text-xl font-bold">{config.title}</p>
@@ -67,7 +67,7 @@ export function AlumnoPagoEstado() {
             </Button>
           )}
         </div>
-      </GlassCard>
+      </Card>
     </PageContainer>
   );
 }

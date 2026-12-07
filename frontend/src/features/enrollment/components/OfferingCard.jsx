@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { Skeleton } from '@/components/Skeleton';
 import { StatusPill } from '@/components/StatusPill';
 import { Button } from '@/components/ui/button';
@@ -16,7 +16,7 @@ export function OfferingCard({ item, badge }) {
   const meta = [item.duration, item.modality].filter(Boolean);
   return (
     <li>
-      <GlassCard className="flex h-full min-w-0 flex-col gap-2 p-4">
+      <Card className="flex h-full min-w-0 flex-col gap-2 p-4">
         <div className="flex flex-wrap items-center gap-1.5">
           <StatusPill tone="neutral">{item.typeLabel}</StatusPill>
           {areaLabel && <StatusPill tone="accent">{areaLabel}</StatusPill>}
@@ -37,7 +37,7 @@ export function OfferingCard({ item, badge }) {
             </Link>
           </Button>
         </div>
-      </GlassCard>
+      </Card>
     </li>
   );
 }

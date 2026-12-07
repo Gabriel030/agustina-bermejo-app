@@ -3,7 +3,7 @@ import { useRoleBasePath } from '@/features/academic-structure/hooks/useRoleBase
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Search, ChevronRight, Plus } from 'lucide-react';
 import { PageContainer } from '@/components/PageContainer';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
@@ -144,7 +144,7 @@ export function PreceptorOfertaAcademica() {
       }
     >
       <div className="flex flex-col gap-4">
-        <GlassCard className="flex flex-col gap-3 p-4">
+        <Card className="flex flex-col gap-3 p-4">
           <div className="relative">
             <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-ink-faint" />
             <Input
@@ -190,7 +190,7 @@ export function PreceptorOfertaAcademica() {
               />
             </TabsContent>
           </Tabs>
-        </GlassCard>
+        </Card>
       </div>
     </PageContainer>
   );

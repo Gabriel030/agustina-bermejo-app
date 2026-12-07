@@ -1,4 +1,4 @@
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { PageContainer } from '@/components/PageContainer';
 import { EmptyState } from '@/components/EmptyState';
 import { StatusPill } from '@/components/StatusPill';
@@ -57,7 +57,7 @@ export function MyCreditNotesPage() {
 
   return (
     <PageContainer title="Mis notas de crédito">
-      <GlassCard className="overflow-hidden md:px-3 md:py-2">
+      <Card className="overflow-hidden md:px-3 md:py-2">
         <DataTable
           columns={COLUMNS}
           data={data}
@@ -75,7 +75,7 @@ export function MyCreditNotesPage() {
             />
           }
         />
-      </GlassCard>
+      </Card>
     </PageContainer>
   );
 }

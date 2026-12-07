@@ -1,16 +1,16 @@
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { StatusPill } from '@/components/StatusPill';
 import { StickyActionBar } from '@/components/StickyActionBar';
 
 export function TemplateStatusHint({ status, hint, readOnly, edit }) {
   if (readOnly) {
     return (
-      <GlassCard className="flex flex-wrap items-center gap-3 p-4">
+      <Card className="flex flex-wrap items-center gap-3 p-4">
         <StatusPill tone={status.tone}>{status.label}</StatusPill>
         <span role="status" className="text-size-13 text-ink-faint">
           {hint}
         </span>
-      </GlassCard>
+      </Card>
     );
   }
   return (
