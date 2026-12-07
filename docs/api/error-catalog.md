@@ -643,6 +643,8 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `PERSON_NOT_ELIGIBLE_FOR_ACTIVATION` | no | `PersonNotEligibleForActivationException` | identity |
 | `POSSIBLE_DUPLICATE_BANK_TRANSFER` | no | `PossibleDuplicateBankTransferException` | billing |
 | `PRECEPTOR_ASSIGNMENT_ALREADY_EXISTS` | no | `PreceptorAssignmentAlreadyExistsException` | identity |
+| `PRECEPTOR_COVERAGE_BATCH_TOO_LARGE` | no | `PreceptorCoverageBatchTooLargeException` | identity |
+| `PRECEPTOR_COVERAGE_DESTINATION_INVALID` | no | `PreceptorCoverageDestinationInvalidException` | identity |
 | `PRECEPTOR_COVERAGE_HOLDER_NOT_ACTIVE` | no | `PreceptorCoverageHolderNotActiveException` | identity |
 | `PRECEPTOR_COVERAGE_NOT_CANCELLABLE` | no | `PreceptorCoverageNotCancellableException` | identity |
 | `PRECEPTOR_COVERAGE_NOT_ENDABLE` | no | `PreceptorCoverageNotEndableException` | identity |
@@ -650,6 +652,7 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `PRECEPTOR_COVERAGE_REPLACEMENT_ALREADY_ASSIGNED` | no | `PreceptorCoverageReplacementAlreadyAssignedException` | identity |
 | `PRECEPTOR_COVERAGE_REPLACEMENT_NOT_ACTIVE` | no | `PreceptorCoverageReplacementNotActiveException` | identity |
 | `PRECEPTOR_COVERAGE_TARGET_NOT_ASSIGNED_TO_HOLDER` | no | `PreceptorCoverageTargetNotAssignedToHolderException` | identity |
+| `PRECEPTOR_COVERAGE_TARGET_NOT_UNCOVERED` | no | `PreceptorCoverageTargetNotUncoveredException` | identity |
 | `PRECEPTOR_ROLE_REQUIRED` | no | `PreceptorRoleRequiredException` | identity |
 | `PREREQUISITE_ALREADY_EXISTS` | no | `PrerequisiteAlreadyExistsException` | academicstructure |
 | `PRICE_CHANGED_CONCURRENTLY` | no | `PriceChangedConcurrentlyException` | billing |
@@ -1062,9 +1065,10 @@ Se asume idempotentes por contrato HTTP los PUT y DELETE. Los POST y PATCH de ab
 | POST | `/payments/{paymentId}/chargebacks` | `PaymentReversalController#registerChargeback` |
 | POST | `/payments/{paymentId}/chargebacks/preview` | `PaymentReversalPreviewController#previewChargebackRegistration` |
 | POST | `/preceptor-assignments` | `PreceptorAssignmentController#assign` |
-| POST | `/preceptor-coverages` | `PreceptorCoverageController#create` |
-| POST | `/preceptor-coverages/{id}/cancel` | `PreceptorCoverageController#cancel` |
-| POST | `/preceptor-coverages/{id}/end` | `PreceptorCoverageController#end` |
+| POST | `/preceptor-coverage/reassign` | `PreceptorCoverageController#reassign` |
+| POST | `/preceptor-coverages` | `PreceptorReplacementController#create` |
+| POST | `/preceptor-coverages/{id}/cancel` | `PreceptorReplacementController#cancel` |
+| POST | `/preceptor-coverages/{id}/end` | `PreceptorReplacementController#end` |
 | POST | `/price-versions/{priceVersionId}/cancellation` | `PriceController#cancelScheduledPriceVersion` |
 | POST | `/prices/{priceId}/versions` | `PriceController#publishPriceVersion` |
 | POST | `/prices/{priceId}/versions/impact` | `PriceController#getPriceChangeImpact` |
