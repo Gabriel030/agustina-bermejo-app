@@ -155,7 +155,7 @@ class CourseEnrollmentApplicationServiceTest extends AbstractIntegrationTest {
         CourseEnrollmentApplication application = courseEnrollmentApplicationService.requestWithPayment(signedInAs(student), new CreateCourseEnrollmentRequest(course.getId(), null), transferReceiptOf(15000), newIdempotencyKey());
 
         assertThat(application.getCourseEnrollment()).isNull();
-        assertThat(application.getPaymentReceipt().getStatus()).isEqualTo(BankTransferReceiptStatus.PENDING_REVIEW);
+        assertThat(entityManager.find(BankTransferReceipt.class, application.getPaymentReceiptId()).getStatus()).isEqualTo(BankTransferReceiptStatus.PENDING_REVIEW);
         assertThat(courseEnrollmentRepository.findByStudentId(student.getId())).isEmpty();
     }
 
@@ -181,15 +181,15 @@ class CourseEnrollmentApplicationServiceTest extends AbstractIntegrationTest {
         CourseEnrollmentApplication older = legacySeeder.requestWithLegacyReceipt(student.getId(), olderCourse.getId());
         CourseEnrollmentApplication application = legacySeeder.requestWithLegacyReceipt(student.getId(), course.getId());
 
-        approvePaymentReceiptUseCase.approve(application.getPaymentReceipt().getId(), persistAdministrativeReviewer(), PaymentVerification.none());
+        approvePaymentReceiptUseCase.approve(application.getPaymentReceiptId(), persistAdministrativeReviewer(), PaymentVerification.none());
         entityManager.flush();
         entityManager.clear();
 
         CourseEnrollmentApplication afterwards = entityManager.find(CourseEnrollmentApplication.class, application.getId());
-        assertThat(afterwards.getPaymentReceipt().getStatus()).isEqualTo(BankTransferReceiptStatus.APPLIED_TO_DEBT);
+        assertThat(entityManager.find(BankTransferReceipt.class, afterwards.getPaymentReceiptId()).getStatus()).isEqualTo(BankTransferReceiptStatus.APPLIED_TO_DEBT);
         assertThat(afterwards.getCourseEnrollment()).isNull();
         assertThat(courseEnrollmentRepository.findByStudentId(student.getId())).isEmpty();
-        assertThatInvoice(entityManager.find(CourseEnrollmentApplication.class, older.getId()).getPaymentReceipt().getInvoice()).isPaid();
+        assertThatInvoice(entityManager.find(BankTransferReceipt.class, entityManager.find(CourseEnrollmentApplication.class, older.getId()).getPaymentReceiptId()).getInvoice()).isPaid();
     }
 
     @Test
@@ -206,7 +206,7 @@ class CourseEnrollmentApplicationServiceTest extends AbstractIntegrationTest {
         CourseEnrollmentApplication older = courseEnrollmentApplicationService.requestWithPayment(signedInAs(student), new CreateCourseEnrollmentRequest(olderCourse.getId(), null), transferReceiptOf(15000), newIdempotencyKey());
         CourseEnrollmentApplication application = courseEnrollmentApplicationService.requestWithPayment(signedInAs(student), new CreateCourseEnrollmentRequest(course.getId(), null), transferReceiptOf(15000), newIdempotencyKey());
 
-        BankTransferReceipt approved = approvePaymentReceiptUseCase.approve(application.getPaymentReceipt().getId(), persistAdministrativeReviewer(), PaymentVerification.none());
+        BankTransferReceipt approved = approvePaymentReceiptUseCase.approve(application.getPaymentReceiptId(), persistAdministrativeReviewer(), PaymentVerification.none());
 
         assertThat(approved.getStatus()).isEqualTo(BankTransferReceiptStatus.APPROVED);
         assertThatInvoice(invoiceRepository.findById(application.getInvoiceId()).orElseThrow()).isPaid();
@@ -222,7 +222,7 @@ class CourseEnrollmentApplicationServiceTest extends AbstractIntegrationTest {
         entityManager.flush();
         CourseEnrollmentApplication application = courseEnrollmentApplicationService.requestWithPayment(signedInAs(student), new CreateCourseEnrollmentRequest(course.getId(), null), transferReceiptOf(15000), newIdempotencyKey());
 
-        BankTransferReceipt approved = approvePaymentReceiptUseCase.approve(application.getPaymentReceipt().getId(), persistAdministrativeReviewer(), PaymentVerification.none());
+        BankTransferReceipt approved = approvePaymentReceiptUseCase.approve(application.getPaymentReceiptId(), persistAdministrativeReviewer(), PaymentVerification.none());
 
         assertThat(approved.getStatus()).isEqualTo(BankTransferReceiptStatus.APPROVED);
         assertThatInvoice(invoiceRepository.findById(application.getInvoiceId()).orElseThrow()).isPaid();
@@ -241,7 +241,7 @@ class CourseEnrollmentApplicationServiceTest extends AbstractIntegrationTest {
 
         CourseEnrollmentApplication application = courseEnrollmentApplicationService.requestWithPayment(signedInAs(student), new CreateCourseEnrollmentRequest(course.getId(), null), null, null);
 
-        assertThat(application.getPaymentReceipt()).isNull();
+        assertThat(application.getPaymentReceiptId()).isNull();
         assertThat(application.getCourseEnrollment()).isNotNull();
         assertThat(courseEnrollmentRepository.findByStudentId(student.getId())).hasSize(1);
         assertThat(CourseEnrollmentApplicationResponse.from(application).paymentStatus()).isEqualTo("APPROVED");

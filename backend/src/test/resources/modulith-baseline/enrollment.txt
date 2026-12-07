@@ -1,1 +1,1 @@
-COUNT billing 8
+COUNT billing 3

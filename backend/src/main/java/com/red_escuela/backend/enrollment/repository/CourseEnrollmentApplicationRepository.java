@@ -6,14 +6,13 @@ import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
-import com.red_escuela.backend.billing.entity.BankTransferReceiptStatus;
 import java.util.List;
 import java.util.Optional;
 
 public interface CourseEnrollmentApplicationRepository extends JpaRepository<CourseEnrollmentApplication, Long> {
 
     @Modifying(flushAutomatically = true)
-    @Query("update CourseEnrollmentApplication a set a.paymentReceipt = (select r from BankTransferReceipt r where r.id = :receiptId) where a.id = :applicationId")
+    @Query("update CourseEnrollmentApplication a set a.paymentReceiptId = :receiptId where a.id = :applicationId")
     int linkPaymentReceipt(@Param("applicationId") Long applicationId, @Param("receiptId") Long receiptId);
 
     Optional<CourseEnrollmentApplication> findByPaymentReceiptId(Long paymentReceiptId);
@@ -27,7 +26,8 @@ public interface CourseEnrollmentApplicationRepository extends JpaRepository<Cou
 
     List<CourseEnrollmentApplication> findByStudentIdOrderByIdDesc(Long studentId);
 
-    boolean existsByStudentIdAndCourseIdAndPaymentReceiptStatus(Long studentId, Long courseId, BankTransferReceiptStatus status);
+    @Query("select a.paymentReceiptId from CourseEnrollmentApplication a where a.student.id = :studentId and a.course.id = :courseId and a.paymentReceiptId is not null")
+    List<Long> findPaymentReceiptIdsByStudentIdAndCourseId(@Param("studentId") Long studentId, @Param("courseId") Long courseId);
 
     @Query("select a.invoiceId from CourseEnrollmentApplication a where a.courseEnrollment.id = :courseEnrollmentId and a.invoiceId is not null order by a.id desc")
     List<Long> findInvoiceIdsByCourseEnrollmentId(@org.springframework.data.repository.query.Param("courseEnrollmentId") Long courseEnrollmentId);
