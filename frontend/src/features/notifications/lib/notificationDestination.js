@@ -16,6 +16,8 @@ const anyone = (build) => ({ roles: null, build });
 
 const billingStaff = (slug) => staff(STAFF_BILLING, slug);
 
+const PRECEPTOR_COVERAGE = { ...staff(['director', 'administrativo'], 'preceptores'), excludedRoles: ['subdirector'] };
+
 const withId = (build, fallback) => ({ id, base }) => (id ? build({ id, base }) : fallback({ base }));
 
 const SUBJECTS_TAB = alumno('/alumno/mis-carreras?tab=materias');
@@ -150,7 +152,7 @@ export const NOTIFICATION_DESTINATIONS = {
   TERM_CLOSURE_OVERDUE: [CLOSURES],
   EXAM_BOARD_AUTO_CLOSED: [staff(STAFF_BILLING, 'mesas-de-examen')],
   CERTIFICATE_INVALIDATED: [alumno('/alumno/mis-carreras?tab=tramites')],
-  PRECEPTOR_WITHDRAWN: [],
+  PRECEPTOR_WITHDRAWN: [PRECEPTOR_COVERAGE],
 };
 
 export function notificationDestination(notification, activeRole) {
@@ -159,7 +161,9 @@ export function notificationDestination(notification, activeRole) {
   if (!entries) return null;
   const role = activeRole ? activeRole.toLowerCase() : null;
   const matchedRole = INHERITED_ROLE[role] ?? role;
-  const entry = entries.find((candidate) => candidate.roles === null || candidate.roles.includes(matchedRole));
+  const entry = entries.find(
+    (candidate) => candidate.roles === null || (candidate.roles.includes(matchedRole) && !candidate.excludedRoles?.includes(role)),
+  );
   if (!entry) return null;
   return entry.build({ id: notification.relatedEntityId ?? null, base: role }) ?? null;
 }
