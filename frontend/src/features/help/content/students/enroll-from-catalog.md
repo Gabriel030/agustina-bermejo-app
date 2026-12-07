@@ -11,6 +11,8 @@ last_review: 2026-12-02
 
 Pedir tu inscripción a una carrera o a un curso desde el **Catálogo**.
 
+![Pantalla Catálogo con las carreras y los cursos ofrecidos](/ayuda/capturas/catalogo.webp)
+
 ## Quién puede
 
 - **Alumno.**

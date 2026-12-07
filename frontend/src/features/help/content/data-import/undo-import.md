@@ -11,6 +11,8 @@ last_review: 2026-12-02
 
 Para borrar todo lo que creó una importación cuando se cargó algo mal. Lo que ya existía en el sistema antes de la importación no se toca.
 
+![Pantalla Deshacer la importación con el resumen de lo que se borra](/ayuda/capturas/deshacer-importacion.webp)
+
 ## Quién puede
 
 Solo el Director.

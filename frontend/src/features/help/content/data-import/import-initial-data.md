@@ -13,6 +13,8 @@ Para cargar de una sola vez la historia del instituto desde planillas: personas,
 
 La importación primero se revisa sin guardar nada. Recién cuando confirmás se escribe en el sistema.
 
+![Pantalla Importación inicial con la lista de importaciones y su estado](/ayuda/capturas/importacion-inicial.webp)
+
 ## Quién puede
 
 Solo el Director. Se entra desde el menú Institución, en «Importación inicial».

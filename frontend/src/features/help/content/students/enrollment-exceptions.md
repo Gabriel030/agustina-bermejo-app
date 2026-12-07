@@ -11,6 +11,8 @@ last_review: 2026-12-02
 
 Cuando una inscripción necesita saltarse una regla, alguien pide una excepción y el Director decide.
 
+![Pantalla Excepciones con las solicitudes pendientes de inscripción](/ayuda/capturas/excepciones-de-inscripcion.webp)
+
 ## Quién puede
 
 - **Director.**

@@ -11,6 +11,8 @@ last_review: 2026-12-02
 
 Para dar de alta a las personas que trabajan en el instituto, cambiar sus datos de contacto, darlas de baja y reactivarlas. Se hace desde la pantalla «Gestión de personal».
 
+![Pantalla Gestión de personal con la lista de personal activo](/ayuda/capturas/personal.webp)
+
 ## Quién puede
 
 Administrativo, Subdirector y Director. Cada uno gestiona roles distintos:

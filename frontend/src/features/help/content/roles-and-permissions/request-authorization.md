@@ -11,6 +11,8 @@ last_review: 2026-12-02
 
 Algunas operaciones de facturación no se ejecutan en el momento: necesitan que las autorice el Director. La pantalla «Aprobaciones» sirve para seguir lo que pediste y, si sos Director, para decidirlo.
 
+![Pantalla Aprobaciones con las solicitudes de autorización pendientes](/ayuda/capturas/autorizaciones.webp)
+
 ## Quién puede
 
 - Administrativo y Subdirector: piden la autorización, siguen el estado de sus pedidos y pueden retirarlos.
