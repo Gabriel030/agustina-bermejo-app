@@ -54,10 +54,10 @@ async function fillReplacement(user, dialog, {
     await user.click(await within(dialog).findByRole('checkbox', { name: new RegExp(name) }));
   }
   await user.selectOptions(within(dialog).getByLabelText(/^Reemplazante/), replacement);
-  await user.clear(within(dialog).getByLabelText(/^Inicio/));
-  await user.type(within(dialog).getByLabelText(/^Inicio/), startsOn);
-  await user.clear(within(dialog).getByLabelText(/^Fin/));
-  await user.type(within(dialog).getByLabelText(/^Fin/), endsOn);
+  await user.clear(within(dialog).getByLabelText(/^Fecha de inicio/));
+  await user.type(within(dialog).getByLabelText(/^Fecha de inicio/), startsOn);
+  await user.clear(within(dialog).getByLabelText(/^Fecha de fin/));
+  await user.type(within(dialog).getByLabelText(/^Fecha de fin/), endsOn);
 }
 
 async function reviewAndCreate(user, dialog) {
@@ -90,7 +90,7 @@ describe('PreceptorReplacementCreateDialog', () => {
 
     await user.selectOptions(within(dialog).getByLabelText(/^Titular/), 'Marcela Quiroga');
 
-    const group = await within(dialog).findByRole('group', { name: /Comisiones y cohortes del titular/ });
+    const group = await within(dialog).findByRole('group', { name: /Comisiones del titular/ });
     expect(within(group).getByText('Matemática I · Comisión A')).toBeInTheDocument();
     expect(within(group).getByText('Taller de lectura · Turno tarde')).toBeInTheDocument();
     expect(within(group).getByText('Cohorte 2026 · Tecnicatura')).toBeInTheDocument();
@@ -107,8 +107,8 @@ describe('PreceptorReplacementCreateDialog', () => {
     await user.click(within(dialog).getByRole('button', { name: 'Revisar cambios' }));
 
     expect(within(dialog).getByText('Paso 2 de 2 · Confirmar')).toBeInTheDocument();
-    expect(within(dialog).getByRole('group', { name: 'Comisiones y cohortes' })).toHaveTextContent('Matemática I · Comisión A');
-    expect(within(dialog).getByRole('group', { name: 'Reemplazante' })).toHaveTextContent('Julián Ferreyra');
+    expect(within(dialog).getByRole('group', { name: 'Comisiones' })).toHaveTextContent('Matemática I · Comisión A');
+    expect(within(dialog).getByRole('group', { name: 'Quién cubre' })).toHaveTextContent('Julián Ferreyra');
     await user.click(within(dialog).getByRole('button', { name: 'Crear reemplazo' }));
 
     await waitFor(() => expect(requests).toHaveLength(1));
@@ -122,10 +122,10 @@ describe('PreceptorReplacementCreateDialog', () => {
       programCohortIds: [],
     });
     await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Nuevo reemplazo' })).not.toBeInTheDocument());
-    expect(success).toHaveBeenCalledWith(expect.stringContaining('Reemplazo creado. Julián Ferreyra ve las comisiones de Marcela Quiroga desde el'));
+    expect(success).toHaveBeenCalledWith(expect.stringContaining('Reemplazo creado. Julián Ferreyra ve las comisiones de Marcela Quiroga desde el'), expect.anything());
   });
 
-  it('keeps the dialog open on a commission the replacement already holds, and marks that field', async () => {
+  it('keeps the review open when the replacement already holds a commission, without a create action', async () => {
     captureCreate({ status: 409, code: 'PRECEPTOR_COVERAGE_REPLACEMENT_ALREADY_ASSIGNED' });
     const user = userEvent.setup();
     renderScreen();
@@ -134,11 +134,10 @@ describe('PreceptorReplacementCreateDialog', () => {
 
     await reviewAndCreate(user, dialog);
 
-    const message = 'El reemplazante ya tiene asignada alguna de las comisiones o cohortes elegidas.';
-    expect(await within(dialog).findByText(message)).toBeInTheDocument();
-    expect(within(dialog).getByText('Paso 1 de 2 · Cambios')).toBeInTheDocument();
-    expect(within(dialog).getByRole('checkbox', { name: /Matemática I · Comisión A/ })).toHaveAttribute('aria-invalid', 'true');
-    expect(within(dialog).getByRole('group', { name: /Comisiones y cohortes del titular/ })).toHaveAccessibleDescription(message);
+    expect(await within(dialog).findByText('Julián Ferreyra ya tiene asignada una de las comisiones elegidas.')).toBeInTheDocument();
+    expect(within(dialog).getByText('Paso 2 de 2 · Confirmar')).toBeInTheDocument();
+    expect(within(dialog).queryByRole('button', { name: 'Crear reemplazo' })).not.toBeInTheDocument();
+    expect(within(dialog).getByText('No se creó el reemplazo. Quitala de la lista o elegí otro reemplazante.')).toBeInTheDocument();
   });
 
   it('points the holder field at the server error when the holder is no longer active', async () => {
@@ -165,7 +164,7 @@ describe('PreceptorReplacementCreateDialog', () => {
     await fillReplacement(user, dialog, { startsOn: isoDaysFromToday(10), endsOn: isoDaysFromToday(5) });
 
     const review = within(dialog).getByRole('button', { name: 'Revisar cambios' });
-    await waitFor(() => expect(within(dialog).getByLabelText(/^Fin/)).toHaveAttribute('aria-invalid', 'true'));
+    await waitFor(() => expect(within(dialog).getByLabelText(/^Fecha de fin/)).toHaveAttribute('aria-invalid', 'true'));
     expect(review).toBeDisabled();
     expect(review).toHaveAccessibleDescription('La fecha de fin no puede ser anterior a la de inicio.');
   });
@@ -183,5 +182,8 @@ describe('PreceptorReplacementCreateDialog', () => {
       expect(review).toHaveAccessibleDescription('El titular no tiene comisiones ni cohortes asignadas.'),
     );
     expect(review).toBeDisabled();
+    expect(within(dialog).getByRole('group', { name: /Comisiones del titular/ })).toHaveAccessibleDescription(
+      'El titular no tiene comisiones ni cohortes asignadas.',
+    );
   });
 });

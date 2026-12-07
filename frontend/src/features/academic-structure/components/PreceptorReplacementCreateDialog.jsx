@@ -31,8 +31,10 @@ import { usePreceptors } from '@/hooks/usePreceptors';
 
 const ACTION_BUTTON = 'min-h-11 md:min-h-8';
 const REASON_ID = 'replacement-create-reason';
-const CHANGES_DESCRIPTION = 'Elegí el titular, sus comisiones y el reemplazante';
-const CONFIRM_DESCRIPTION = 'Revisá la comparación antes de crear el reemplazo';
+const CHANGES_DESCRIPTION = 'Para un titular activo que se ausenta.';
+const CONFIRM_DESCRIPTION = 'Revisá la comparación antes de confirmar';
+const CONFLICT_ID = 'replacement-create-conflict';
+const CONFLICT_CODE = 'PRECEPTOR_COVERAGE_REPLACEMENT_ALREADY_ASSIGNED';
 
 function preceptorOptions(preceptors, loading) {
   return [
@@ -41,10 +43,20 @@ function preceptorOptions(preceptors, loading) {
   ];
 }
 
+function ReplacementConflictNotice({ replacementName }) {
+  return (
+    <div id={CONFLICT_ID}>
+      <Notice tone="danger" role="alert" title={`${replacementName} ya tiene asignada una de las comisiones elegidas.`}>
+        No se creó el reemplazo. Quitala de la lista o elegí otro reemplazante.
+      </Notice>
+    </div>
+  );
+}
+
 function PeriodFields({ draft, today, errors, onChange }) {
   return (
     <div className="grid gap-4 sm:grid-cols-2">
-      <FormField id="replacement-starts-on" label="Inicio" required error={errors.startsOn}>
+      <FormField id="replacement-starts-on" label="Fecha de inicio" required error={errors.startsOn}>
         <Input
           id="replacement-starts-on"
           type="date"
@@ -55,7 +67,7 @@ function PeriodFields({ draft, today, errors, onChange }) {
           aria-describedby={errors.startsOn ? 'replacement-starts-on-error' : undefined}
         />
       </FormField>
-      <FormField id="replacement-ends-on" label="Fin" required error={errors.endsOn}>
+      <FormField id="replacement-ends-on" label="Fecha de fin" required error={errors.endsOn}>
         <Input
           id="replacement-ends-on"
           type="date"
@@ -93,6 +105,7 @@ function AssignmentsSection({ draft, assignments, errors, onToggle }) {
 export function PreceptorReplacementCreateDialog({ onClose }) {
   const [step, setStep] = useState('changes');
   const [serverFailure, setServerFailure] = useState(null);
+  const [conflict, setConflict] = useState(false);
   const { draft, touched, changeField, toggleAssignment } = usePreceptorReplacementDraft();
   const preceptorsQuery = usePreceptors();
   const assignmentsQuery = usePreceptorHolderAssignments(draft.holderPersonId ? Number(draft.holderPersonId) : null);
@@ -123,6 +136,12 @@ export function PreceptorReplacementCreateDialog({ onClose }) {
     changeField(field, value);
   }
 
+  function goToStep(nextStep) {
+    setConflict(false);
+    setServerFailure(null);
+    setStep(nextStep);
+  }
+
   function toggleDraftAssignment(key) {
     setServerFailure(null);
     toggleAssignment(key);
@@ -132,9 +151,13 @@ export function PreceptorReplacementCreateDialog({ onClose }) {
     setServerFailure(null);
     try {
       const coverage = await createReplacement.mutateAsync(replacementRequestFrom(draft));
-      toast.success(replacementCreatedMessage(coverage));
+      toast.success(replacementCreatedMessage(coverage), { cancel: { label: 'Cerrar', onClick: () => {} } });
       onClose();
     } catch (failure) {
+      if (failure?.code === CONFLICT_CODE) {
+        setConflict(true);
+        return;
+      }
       setServerFailure({ message: describeMutationFailure(failure), field: serverFailureField(failure?.code) });
       setStep('changes');
     }
@@ -161,7 +184,7 @@ export function PreceptorReplacementCreateDialog({ onClose }) {
       )}
       <SelectField
         id="replacement-holder"
-        label="Titular"
+        label="Titular activo"
         required
         error={errors.holderPersonId}
         value={draft.holderPersonId}
@@ -170,29 +193,36 @@ export function PreceptorReplacementCreateDialog({ onClose }) {
         onChange={(value) => changeDraft('holderPersonId', value)}
       />
       <AssignmentsSection draft={draft} assignments={assignments} errors={errors} onToggle={toggleDraftAssignment} />
-      <SelectField
-        id="replacement-replacement"
-        label="Reemplazante"
-        required
-        error={errors.replacementPersonId}
-        value={draft.replacementPersonId}
-        options={preceptorOptions(replacementCandidates, preceptorsQuery.isLoading)}
-        disabled={preceptorsQuery.isLoading || preceptorsQuery.isError || createReplacement.isPending}
-        onChange={(value) => changeDraft('replacementPersonId', value)}
-      />
+      <div className="flex flex-col gap-1.5">
+        <SelectField
+          id="replacement-replacement"
+          label="Reemplazante"
+          required
+          error={errors.replacementPersonId}
+          value={draft.replacementPersonId}
+          options={preceptorOptions(replacementCandidates, preceptorsQuery.isLoading)}
+          disabled={preceptorsQuery.isLoading || preceptorsQuery.isError || createReplacement.isPending}
+          onChange={(value) => changeDraft('replacementPersonId', value)}
+        />
+        <p className="text-size-12 text-ink-faint">Ve lo mismo que el titular en esas comisiones.</p>
+      </div>
       <PeriodFields draft={draft} today={today} errors={errors} onChange={changeDraft} />
     </div>
   );
 
   const confirmStep = (
-    <ChangesTable
-      rows={replacementChangeRows({
-        holderName: holderPreceptor ? preceptorFullName(holderPreceptor) : '',
-        replacementName: replacementPreceptor ? preceptorFullName(replacementPreceptor) : '',
-        holderAssignments: assignmentsQuery.data,
-        draft,
-      })}
-    />
+    <div className="flex flex-col gap-4" aria-describedby={conflict ? CONFLICT_ID : undefined}>
+      {conflict && <ReplacementConflictNotice replacementName={replacementPreceptor ? preceptorFullName(replacementPreceptor) : ''} />}
+      <ChangesTable
+        rows={replacementChangeRows({
+          holderName: holderPreceptor ? preceptorFullName(holderPreceptor) : '',
+          replacementName: replacementPreceptor ? preceptorFullName(replacementPreceptor) : '',
+          holderAssignments: assignmentsQuery.data,
+          draft,
+          today,
+        })}
+      />
+    </div>
   );
 
   const footer =
@@ -212,19 +242,24 @@ export function PreceptorReplacementCreateDialog({ onClose }) {
           className={ACTION_BUTTON}
           disabled={Boolean(reason)}
           aria-describedby={reason ? REASON_ID : undefined}
-          onClick={() => setStep('confirm')}
+          onClick={() => goToStep('confirm')}
         >
           Revisar cambios
         </Button>
       </>
     ) : (
       <>
-        <Button type="button" variant="outline" className={ACTION_BUTTON} disabled={createReplacement.isPending} onClick={() => setStep('changes')}>
+        <Button type="button" variant="outline" className={ACTION_BUTTON} onClick={onClose}>
+          Cancelar
+        </Button>
+        <Button type="button" variant="outline" className={ACTION_BUTTON} disabled={createReplacement.isPending} onClick={() => goToStep('changes')}>
           Volver
         </Button>
-        <Button type="button" variant="primary" className={ACTION_BUTTON} loading={createReplacement.isPending} onClick={confirm}>
-          Crear reemplazo
-        </Button>
+        {!conflict && (
+          <Button type="button" variant="primary" className={ACTION_BUTTON} loading={createReplacement.isPending} onClick={confirm}>
+            Crear reemplazo
+          </Button>
+        )}
       </>
     );
 

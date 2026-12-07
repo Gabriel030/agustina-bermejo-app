@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
+import { CalendarDays } from 'lucide-react';
 import { EmptyState } from '@/components/EmptyState';
 import { KpiFilterChip } from '@/components/KpiFilterChip';
 import { KpiSegmentedGroup } from '@/components/KpiSegmentedGroup';
@@ -9,9 +10,12 @@ import { DataTable } from '@/components/table/DataTable';
 import { Button } from '@/components/ui/button';
 import { CoverageAccessDenied } from '@/features/academic-structure/components/CoverageAccessDenied';
 import { PreceptorReplacementActionDialog } from '@/features/academic-structure/components/PreceptorReplacementActionDialog';
+import { PreceptorReplacementCards } from '@/features/academic-structure/components/PreceptorReplacementCards';
 import { PreceptorReplacementCreateDialog } from '@/features/academic-structure/components/PreceptorReplacementCreateDialog';
+import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { useRoleBasePath } from '@/features/academic-structure/hooks/useRoleBasePath';
 import { usePreceptorReplacements } from '@/features/academic-structure/hooks/usePreceptorReplacements';
+import { pluralize } from '@/features/academic-structure/lib/preceptorCoverage';
 import {
   REPLACEMENT_ACTION_LABELS,
   REPLACEMENT_DEFAULT_GROUP,
@@ -25,6 +29,8 @@ import {
 } from '@/features/academic-structure/lib/preceptorReplacement';
 
 const GROUP_PARAM = 'reemplazos';
+const ACCESS_DENIED_DESCRIPTION =
+  'Reasignar y crear reemplazos requiere el permiso de cobertura de preceptores. El Subdirector no accede a esta pantalla.';
 
 const EMPTY_STATE_BY_GROUP = {
   CURRENT: { title: 'No hay reemplazos vigentes', description: 'Cuando un reemplazo esté en curso, aparece acá.' },
@@ -41,6 +47,18 @@ function ReplacementStatusCell({ coverage }) {
   return <StatusPill tone={status.tone}>{status.text}</StatusPill>;
 }
 
+function AssignmentsCell({ coverage }) {
+  const names = replacementCommissionNames(coverage);
+  return (
+    <div className="flex flex-col gap-0.5">
+      <span className="text-size-13 font-semibold tabular-nums text-ink">
+        {names.length} {pluralize(names.length, 'asignación', 'asignaciones')}
+      </span>
+      <span className="text-size-12 text-ink-soft">{names.join(' · ')}</span>
+    </div>
+  );
+}
+
 export function PreceptorReplacementsPanel() {
   const basePath = useRoleBasePath();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -48,14 +66,17 @@ export function PreceptorReplacementsPanel() {
   const [pendingAction, setPendingAction] = useState(null);
   const [creating, setCreating] = useState(false);
   const replacementsQuery = usePreceptorReplacements();
+  const cardLayout = useMediaQuery('(max-width: 1023px)');
 
   if (replacementsQuery.error?.status === 403) {
-    return <CoverageAccessDenied homePath={`${basePath}/inicio`} />;
+    return <CoverageAccessDenied homePath={`${basePath}/inicio`} description={ACCESS_DENIED_DESCRIPTION} />;
   }
 
   const coverages = replacementsQuery.data ?? [];
   const counts = replacementGroupCounts(coverages);
   const rows = replacementsInGroup(coverages, group);
+  const isEmptyList = replacementsQuery.isSuccess && coverages.length === 0;
+  const hasCoverages = replacementsQuery.isSuccess && coverages.length > 0;
 
   function changeGroup(value) {
     setSearchParams((previous) => {
@@ -83,19 +104,21 @@ export function PreceptorReplacementsPanel() {
       enableSorting: false,
     },
     {
-      id: 'commissions',
-      header: 'Comisiones y cohortes',
-      cell: ({ row }) => <span className="text-size-13 text-ink-soft">{replacementCommissionNames(row.original).join(' · ')}</span>,
+      id: 'assignments',
+      header: 'Asignaciones',
+      cell: ({ row }) => <AssignmentsCell coverage={row.original} />,
       enableSorting: false,
     },
     {
-      id: 'period',
-      header: 'Desde · hasta',
-      cell: ({ row }) => (
-        <span className="text-size-13 tabular-nums text-ink-soft">
-          {formatIsoDate(row.original.startsOn)} · {formatIsoDate(row.original.endsOn)}
-        </span>
-      ),
+      id: 'startsOn',
+      header: 'Desde',
+      cell: ({ row }) => <span className="text-size-13 tabular-nums text-ink-soft">{formatIsoDate(row.original.startsOn)}</span>,
+      enableSorting: false,
+    },
+    {
+      id: 'endsOn',
+      header: 'Hasta',
+      cell: ({ row }) => <span className="text-size-13 tabular-nums text-ink-soft">{formatIsoDate(row.original.endsOn)}</span>,
       enableSorting: false,
     },
     {
@@ -111,7 +134,7 @@ export function PreceptorReplacementsPanel() {
         const action = replacementActionFor(row.original);
         if (!action) return null;
         return (
-          <Button type="button" variant="outline" size="sm" onClick={() => setPendingAction({ coverage: row.original, action })}>
+          <Button type="button" variant="outline" className="min-h-11" onClick={() => setPendingAction({ coverage: row.original, action })}>
             {REPLACEMENT_ACTION_LABELS[action]}
           </Button>
         );
@@ -121,39 +144,68 @@ export function PreceptorReplacementsPanel() {
     },
   ];
 
-  const emptyState = <EmptyState {...EMPTY_STATE_BY_GROUP[group]} />;
+  const newReplacementButton = (
+    <Button type="button" variant="primary" className="min-h-11 w-full md:w-auto" onClick={() => setCreating(true)}>
+      Nuevo reemplazo
+    </Button>
+  );
 
-  return (
-    <div className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+  let body;
+  if (replacementsQuery.isError) {
+    body = <LoadErrorState bare error={replacementsQuery.error} onRetry={replacementsQuery.refetch} resource="los reemplazos" />;
+  } else if (replacementsQuery.isLoading) {
+    body = (
+      <p role="status" aria-busy="true" className="py-8 text-center text-size-13 text-ink-soft">
+        Cargando reemplazos…
+      </p>
+    );
+  } else if (!hasCoverages) {
+    body = (
+      <EmptyState
+        icon={<CalendarDays className="size-6 text-ink-soft" aria-hidden="true" />}
+        title="Todavía no hay reemplazos"
+        description="Creá uno cuando un titular activo se ausente."
+        action={newReplacementButton}
+      />
+    );
+  } else {
+    body = (
+      <>
         <KpiSegmentedGroup label="Filtrar reemplazos por estado">
           {REPLACEMENT_GROUP_FILTERS.map((filter) => (
             <KpiFilterChip
               key={filter.value}
               variant="segmented"
               label={filter.label}
-              count={replacementsQuery.data ? counts[filter.value] : '–'}
+              count={counts[filter.value]}
               pressed={group === filter.value}
               onClick={() => changeGroup(filter.value)}
             />
           ))}
         </KpiSegmentedGroup>
-        <Button type="button" variant="primary" className="min-h-11 w-full md:min-h-8 md:w-auto" onClick={() => setCreating(true)}>
-          Nuevo reemplazo
-        </Button>
-      </div>
-      {replacementsQuery.isError ? (
-        <LoadErrorState bare error={replacementsQuery.error} onRetry={replacementsQuery.refetch} resource="los reemplazos" />
-      ) : (
-        <DataTable
-          columns={columns}
-          data={rows}
-          getRowId={(row) => String(row.id)}
-          isLoading={replacementsQuery.isLoading}
-          emptyState={emptyState}
-          minWidth={760}
-        />
-      )}
+        {cardLayout ? (
+          rows.length > 0 ? (
+            <PreceptorReplacementCards coverages={rows} onAction={setPendingAction} />
+          ) : (
+            <EmptyState {...EMPTY_STATE_BY_GROUP[group]} />
+          )
+        ) : (
+          <DataTable
+            columns={columns}
+            data={rows}
+            getRowId={(row) => String(row.id)}
+            emptyState={<EmptyState {...EMPTY_STATE_BY_GROUP[group]} />}
+            minWidth={640}
+          />
+        )}
+      </>
+    );
+  }
+
+  return (
+    <div className="flex flex-col gap-4">
+      {!isEmptyList && <div className="flex justify-end">{newReplacementButton}</div>}
+      {body}
       {creating && <PreceptorReplacementCreateDialog onClose={() => setCreating(false)} />}
       {pendingAction && (
         <PreceptorReplacementActionDialog

@@ -7,7 +7,7 @@ export function ReplacementAssignmentsPicker({ groups, selectedKeys, error, onTo
   return (
     <fieldset aria-describedby={error ? ERROR_ID : undefined} className="flex flex-col gap-3">
       <legend className="text-size-12 font-medium uppercase tracking-wide text-ink-faint">
-        Comisiones y cohortes del titular
+        Comisiones del titular
         <span aria-hidden="true" className="ml-1 text-danger">
           *
         </span>
@@ -27,7 +27,6 @@ export function ReplacementAssignmentsPicker({ groups, selectedKeys, error, onTo
                   id={inputId}
                   checked={selectedKeys.includes(item.key)}
                   onCheckedChange={() => onToggle(item.key)}
-                  aria-invalid={error ? 'true' : undefined}
                 />
                 <span className="flex min-w-0 flex-col">
                   <span className="text-size-14 font-medium text-ink">{item.name}</span>

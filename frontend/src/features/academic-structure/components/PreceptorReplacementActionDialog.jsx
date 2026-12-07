@@ -18,6 +18,12 @@ const CONFIRM_LABELS = {
   cancel: 'Cancelar reemplazo',
 };
 
+function confirmationTitle(coverage, action) {
+  return action === 'end'
+    ? `¿Finalizar el reemplazo de ${coverage.holderName}?`
+    : `¿Cancelar el reemplazo de ${coverage.holderName}?`;
+}
+
 const FAILURE_TITLES = {
   end: 'No pudimos finalizar el reemplazo',
   cancel: 'No pudimos cancelar el reemplazo',
@@ -55,7 +61,7 @@ export function PreceptorReplacementActionDialog({ coverage, action, onClose }) 
       onOpenChange={(open) => {
         if (!open) onClose();
       }}
-      title={CONFIRM_LABELS[action]}
+      title={confirmationTitle(coverage, action)}
       description={replacementDescription(coverage, action)}
       confirmLabel={confirmLabel}
       confirmVariant="destructive"

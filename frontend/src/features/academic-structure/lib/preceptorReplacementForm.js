@@ -20,13 +20,14 @@ const ASSIGNMENT_GROUPS = [
   { kind: 'PROGRAM_COHORT', source: 'programCohorts', label: 'Cohortes' },
 ];
 
-const DRAFT_FIELD_ORDER = ['holderPersonId', 'replacementPersonId', 'assignmentKeys', 'startsOn', 'endsOn'];
+const DRAFT_FIELD_ORDER = ['holderPersonId', 'assignmentKeys', 'replacementPersonId', 'startsOn', 'endsOn'];
+
+export const NO_ASSIGNMENTS_MESSAGE = 'El titular no tiene comisiones ni cohortes asignadas.';
 
 const SERVER_FAILURE_FIELDS = {
   PRECEPTOR_COVERAGE_HOLDER_NOT_ACTIVE: 'holderPersonId',
   PRECEPTOR_COVERAGE_REPLACEMENT_NOT_ACTIVE: 'replacementPersonId',
   PRECEPTOR_COVERAGE_SAME_PERSON: 'replacementPersonId',
-  PRECEPTOR_COVERAGE_REPLACEMENT_ALREADY_ASSIGNED: 'assignmentKeys',
   PRECEPTOR_COVERAGE_TARGETS_REQUIRED: 'assignmentKeys',
   PRECEPTOR_COVERAGE_TARGET_NOT_ASSIGNED_TO_HOLDER: 'assignmentKeys',
   PRECEPTOR_COVERAGE_OVERLAP: 'assignmentKeys',
@@ -90,7 +91,7 @@ export function draftIssues(draft, { today, holderAssignments }) {
     issues.replacementPersonId = 'El titular y el reemplazante deben ser personas distintas.';
   }
   if (draft.holderPersonId && holderAssignments && assignmentCount(holderAssignments) === 0) {
-    issues.assignmentKeys = 'El titular no tiene comisiones ni cohortes asignadas.';
+    issues.assignmentKeys = NO_ASSIGNMENTS_MESSAGE;
   } else if (!draft.assignmentKeys.length) {
     issues.assignmentKeys = 'Elegí al menos una comisión o cohorte.';
   }
@@ -106,33 +107,44 @@ export function firstDraftIssue(issues) {
 }
 
 export function visibleDraftIssues(issues, touched) {
-  return Object.fromEntries(Object.entries(issues).filter(([field]) => touched[field]));
+  return Object.fromEntries(
+    Object.entries(issues).filter(([field, message]) => touched[field] || message === NO_ASSIGNMENTS_MESSAGE),
+  );
 }
 
 export function serverFailureField(code) {
   return SERVER_FAILURE_FIELDS[code] ?? null;
 }
 
-export function replacementChangeRows({ holderName, replacementName, holderAssignments, draft }) {
+export function replacementChangeRows({ holderName, replacementName, holderAssignments, draft, today }) {
   const assignmentNames = selectedAssignmentNames(holderAssignments, draft.assignmentKeys);
   const assignmentTotal = assignmentNames.length;
   const days = daysBetween(draft.startsOn, draft.endsOn) + 1;
+  const untilStart = daysBetween(today, draft.startsOn);
   return [
-    { key: 'holder', label: 'Titular', today: holderName, next: holderName, difference: 'Sin cambios', unchanged: true },
-    { key: 'replacement', label: 'Reemplazante', today: 'Sin reemplazo', next: replacementName, difference: 'Nuevo' },
+    { key: 'coverer', label: 'Quién cubre', today: holderName, next: replacementName, difference: 'Reemplazo nuevo' },
     {
       key: 'assignments',
-      label: 'Comisiones y cohortes',
-      today: 'Con el titular',
+      label: 'Comisiones',
+      today: 'Sin reemplazo',
       next: assignmentNames.join(', '),
-      difference: `${assignmentTotal} ${pluralize(assignmentTotal, 'comisión o cohorte', 'comisiones o cohortes')}`,
+      difference: `${assignmentTotal} ${pluralize(assignmentTotal, 'comisión', 'comisiones')}`,
     },
     {
-      key: 'period',
-      label: 'Vigencia',
+      key: 'from',
+      label: 'Desde',
       today: null,
-      next: `${formatIsoDate(draft.startsOn)} al ${formatIsoDate(draft.endsOn)}`,
-      difference: `${days} ${pluralize(days, 'día', 'días')}`,
+      next: formatIsoDate(draft.startsOn),
+      difference: untilStart > 0 ? `Empieza en ${untilStart} ${pluralize(untilStart, 'día', 'días')}` : 'Empieza hoy',
+    },
+    { key: 'until', label: 'Hasta', today: null, next: formatIsoDate(draft.endsOn), difference: `${days} ${pluralize(days, 'día', 'días')}` },
+    {
+      key: 'pending',
+      label: 'Solicitudes pendientes',
+      today: 'En la comisión',
+      next: 'En la comisión',
+      difference: 'No se mueven',
+      unchanged: true,
     },
   ];
 }
