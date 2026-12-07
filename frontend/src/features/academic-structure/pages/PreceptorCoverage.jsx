@@ -11,6 +11,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { CoverageAccessDenied } from '@/features/academic-structure/components/CoverageAccessDenied';
 import { CoverageFilters } from '@/features/academic-structure/components/CoverageFilters';
 import { CoverageTargetsTable } from '@/features/academic-structure/components/CoverageTargetsTable';
+import { PreceptorReplacementsPanel } from '@/features/academic-structure/components/PreceptorReplacementsPanel';
 import { ReassignPreceptorCoverageDialog } from '@/features/academic-structure/components/ReassignPreceptorCoverageDialog';
 import { usePreceptorCoverageTargets } from '@/features/academic-structure/hooks/usePreceptorCoverage';
 import { useRoleBasePath } from '@/features/academic-structure/hooks/useRoleBasePath';
@@ -130,6 +131,7 @@ export function PreceptorCoverage() {
               </span>
             )}
           </TabsTrigger>
+          <TabsTrigger value="ausencias">Ausencias y reemplazos</TabsTrigger>
         </TabsList>
         <TabsContent value="cobertura" className="flex flex-col gap-4">
           <CoverageFilters
@@ -173,6 +175,9 @@ export function PreceptorCoverage() {
               </Button>
             </StickyActionBar>
           )}
+        </TabsContent>
+        <TabsContent value="ausencias">
+          <PreceptorReplacementsPanel />
         </TabsContent>
       </Tabs>
       {reassigning && (

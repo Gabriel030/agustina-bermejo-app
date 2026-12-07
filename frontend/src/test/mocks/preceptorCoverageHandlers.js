@@ -1,5 +1,6 @@
 import { http, HttpResponse } from 'msw';
 import { UNCOVERED_TARGETS, uncoveredPage } from '@/test/fixtures/preceptorCoverage';
+import { REPLACEMENT_COVERAGES } from '@/test/fixtures/preceptorReplacement';
 
 const API = 'http://localhost:8080';
 
@@ -15,7 +16,15 @@ function filterTargets(targets, params) {
   );
 }
 
+function coverageAfterAction(id, phase) {
+  const coverage = REPLACEMENT_COVERAGES.find((item) => item.id === Number(id));
+  return { ...coverage, phase, closedAt: '2026-12-07T12:00:00Z' };
+}
+
 export const preceptorCoverageHandlers = [
+  http.get(`${API}/preceptor-coverages`, () => HttpResponse.json(REPLACEMENT_COVERAGES)),
+  http.post(`${API}/preceptor-coverages/:id/end`, ({ params }) => HttpResponse.json(coverageAfterAction(params.id, 'ENDED_EARLY'))),
+  http.post(`${API}/preceptor-coverages/:id/cancel`, ({ params }) => HttpResponse.json(coverageAfterAction(params.id, 'CANCELLED'))),
   http.get(`${API}/preceptor-coverage/uncovered`, ({ request }) => {
     const params = new URL(request.url).searchParams;
     const page = Number(params.get('page') ?? 0);
