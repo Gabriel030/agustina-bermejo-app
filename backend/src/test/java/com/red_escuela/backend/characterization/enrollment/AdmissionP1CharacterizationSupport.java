@@ -8,7 +8,7 @@ import com.red_escuela.backend.academicstructure.entity.ProgramCohort;
 import com.red_escuela.backend.billing.entity.ProgramYearBillingTemplate;
 import com.red_escuela.backend.billing.invoice.domain.FeeType;
 import com.red_escuela.backend.billing.invoice.repository.InvoiceRepository;
-import com.red_escuela.backend.billing.events.AdmissionInvoicePaidEvent;
+import com.red_escuela.backend.enrollment.events.AdmissionInvoicePaidEvent;
 import com.red_escuela.backend.billing.planning.TestTemplateTerms;
 import com.red_escuela.backend.billing.support.PriceFixtures;
 import com.red_escuela.backend.config.AbstractIntegrationTest;

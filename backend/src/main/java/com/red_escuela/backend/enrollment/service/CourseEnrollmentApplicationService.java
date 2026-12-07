@@ -132,7 +132,8 @@ public class CourseEnrollmentApplicationService {
         List<CourseEnrollmentApplication> applications = courseEnrollmentApplicationRepository.findByStudentIdOrderByIdDesc(studentId);
         List<Long> receiptIds = applications.stream().map(CourseEnrollmentApplication::getPaymentReceiptId).filter(Objects::nonNull).toList();
         Map<Long, CourseReceiptStatusView> statusByReceiptId = courseReceiptStatusPort.findByReceiptIds(receiptIds);
-        applications.forEach(application -> attachReceiptStatus(application, statusByReceiptId.get(application.getPaymentReceiptId())));
+        applications.stream().filter(application -> application.getPaymentReceiptId() != null)
+                .forEach(application -> attachReceiptStatus(application, statusByReceiptId.get(application.getPaymentReceiptId())));
         return applications;
     }
 

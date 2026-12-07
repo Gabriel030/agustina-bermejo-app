@@ -1,6 +1,6 @@
 package com.red_escuela.backend.enrollment.service;
 
-import com.red_escuela.backend.billing.events.AdmissionInvoicePaidEvent;
+import com.red_escuela.backend.enrollment.events.AdmissionInvoicePaidEvent;
 import com.red_escuela.backend.enrollment.events.AdmissionEnrollmentStalledEvent;
 import com.red_escuela.backend.enrollment.repository.ProgramEnrollmentApplicationRepository;
 import com.red_escuela.backend.shared.module.BillingMode;

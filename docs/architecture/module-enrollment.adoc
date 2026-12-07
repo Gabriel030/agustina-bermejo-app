@@ -52,7 +52,7 @@
 * `c.r.b.e.entity.ProgramEnrollment`
 * `c.r.b.e.entity.SubjectSectionEnrollment`
 |Events listened to
-|* `c.r.b.b.events.AdmissionInvoicePaidEvent` (async) 
+|* `c.r.b.e.events.AdmissionInvoicePaidEvent` (async) 
 * `c.r.b.e.events.ProgramEnrollmentGraduatedEvent` 
-* `c.r.b.b.events.AdmissionInvoicePaidEvent` (async) 
+* `c.r.b.e.events.AdmissionInvoicePaidEvent` (async) 
 |===
