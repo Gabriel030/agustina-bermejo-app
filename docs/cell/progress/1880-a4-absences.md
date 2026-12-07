@@ -6,7 +6,7 @@ Rama: `feat/e34c-absences-front`. Dependencias: `feat/e34c-coverage-front` (#188
 
 | Criterio | Estado |
 |---|---|
-| Pestaña «Ausencias y reemplazos» en Preceptores (solo Director y Administrativo) | pasa |
+| Pestaña «Licencias y reemplazos» en Preceptores (solo Director y Administrativo; nombre por decisión de Gabriel del 7-dic) | pasa |
 | Listado con filtro segmentado Vigentes / Próximos / Vencidos o finalizados por fase del backend; comisiones con nombre | pasa |
 | Finalizar vigentes y cancelar próximos con confirmación, pendiente, error con Reintentar y 409 ya finalizado | pasa |
 | Estados de carga, vacío, error y 403 | pasa |
@@ -25,3 +25,4 @@ Rama: `feat/e34c-absences-front`. Dependencias: `feat/e34c-coverage-front` (#188
 - Tests: 7 del diálogo de alta y 11 del panel en verde; 1054 en los cinco archivos relacionados con Cobertura y notificaciones.
 - Decisiones: el diálogo reutiliza `PlanVersionDialogShell`, `FormField` y `SelectField` del módulo para no duplicar el shell. El error D11 se muestra en el campo de comisiones.
 - Sin pendientes de contrato.
+- Relevo (7-dic): pestaña renombrada a «Licencias y reemplazos» (value `licencias`) por la guarda de vocabulario. Mock POST de reemplazos sin cuerpo responde 400 (la auditoría de handlers ya no rompe). Baseline de contrato sin cambios: no hay desvíos de handlers por default. Aviso `PRECEPTOR_COVERAGE_EXPIRED` enlaza a `?tab=licencias` para Director y Administrativo; Subdirector sin enlace.
