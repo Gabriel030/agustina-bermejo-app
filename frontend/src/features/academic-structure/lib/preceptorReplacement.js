@@ -80,6 +80,8 @@ export function replacementDescription(coverage, action) {
   return `${coverage.replacementName} no va a ver las comisiones de ${coverage.holderName} desde el ${formatIsoDate(coverage.startsOn)}. Si hace falta, creá otro reemplazo.`;
 }
 
+export const CLOSE_TOAST_OPTIONS = { cancel: { label: 'Cerrar', onClick: () => {} } };
+
 export function replacementSuccessMessage(coverage, action) {
   if (action === 'end') {
     return `Reemplazo finalizado. ${coverage.replacementName} deja de ver las comisiones de ${coverage.holderName}.`;

@@ -4,11 +4,12 @@ import { CalendarDays } from 'lucide-react';
 import { EmptyState } from '@/components/EmptyState';
 import { KpiFilterChip } from '@/components/KpiFilterChip';
 import { KpiSegmentedGroup } from '@/components/KpiSegmentedGroup';
-import { LoadErrorState } from '@/components/LoadErrorState';
+import { Skeleton } from '@/components/Skeleton';
 import { StatusPill } from '@/components/StatusPill';
 import { DataTable } from '@/components/table/DataTable';
 import { Button } from '@/components/ui/button';
 import { CoverageAccessDenied } from '@/features/academic-structure/components/CoverageAccessDenied';
+import { CoverageLoadError } from '@/features/academic-structure/components/CoverageLoadError';
 import { PreceptorReplacementActionDialog } from '@/features/academic-structure/components/PreceptorReplacementActionDialog';
 import { PreceptorReplacementCards } from '@/features/academic-structure/components/PreceptorReplacementCards';
 import { PreceptorReplacementCreateDialog } from '@/features/academic-structure/components/PreceptorReplacementCreateDialog';
@@ -40,6 +41,17 @@ const EMPTY_STATE_BY_GROUP = {
 
 function groupFromParam(value) {
   return REPLACEMENT_GROUP_FILTERS.some((filter) => filter.value === value) ? value : REPLACEMENT_DEFAULT_GROUP;
+}
+
+function ReplacementsLoading() {
+  return (
+    <div role="status" aria-busy="true" aria-label="Cargando reemplazos" className="flex flex-col gap-3.5 p-4">
+      <Skeleton className="h-4 w-2/5" />
+      <Skeleton className="h-9 w-full" />
+      <Skeleton className="h-9 w-full" />
+      <p className="text-size-13 text-ink-soft">Cargando reemplazos…</p>
+    </div>
+  );
 }
 
 function ReplacementStatusCell({ coverage }) {
@@ -152,13 +164,9 @@ export function PreceptorReplacementsPanel() {
 
   let body;
   if (replacementsQuery.isError) {
-    body = <LoadErrorState bare error={replacementsQuery.error} onRetry={replacementsQuery.refetch} resource="los reemplazos" />;
+    body = <CoverageLoadError title="No pudimos cargar los reemplazos" onRetry={replacementsQuery.refetch} />;
   } else if (replacementsQuery.isLoading) {
-    body = (
-      <p role="status" aria-busy="true" className="py-8 text-center text-size-13 text-ink-soft">
-        Cargando reemplazos…
-      </p>
-    );
+    body = <ReplacementsLoading />;
   } else if (!hasCoverages) {
     body = (
       <EmptyState
@@ -198,6 +206,9 @@ export function PreceptorReplacementsPanel() {
             minWidth={640}
           />
         )}
+        <p className="text-size-12 tabular-nums text-ink-soft">
+          Mostrando {rows.length} de {coverages.length}
+        </p>
       </>
     );
   }

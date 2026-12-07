@@ -122,7 +122,7 @@ describe('PreceptorCoverage', () => {
     server.use(http.get(LIST_PATH, () => HttpResponse.json(errorBody('INTERNAL_ERROR'), { status: 500 })));
     renderScreen();
 
-    expect(await screen.findByText('No pudimos cargar las comisiones sin preceptor')).toBeInTheDocument();
+    expect(await screen.findByText('No pudimos cargar el listado')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Reintentar' })).toBeInTheDocument();
   });
 
