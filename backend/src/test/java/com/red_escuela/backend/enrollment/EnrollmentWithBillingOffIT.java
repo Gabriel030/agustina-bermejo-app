@@ -130,7 +130,7 @@ class EnrollmentWithBillingOffIT extends AbstractIntegrationTest {
         ProgramEnrollmentApplication approved = approveCareerApplication(application);
 
         assertThat(approved.getStatus()).isEqualTo(ProgramEnrollmentApplicationStatus.APPROVED);
-        assertThat(approved.getAdmissionInvoice()).isNull();
+        assertThat(approved.getAdmissionInvoiceId()).isNull();
         assertThat(programEnrollmentRepository.findByStudentIdAndProgramIdAndStatusIn(application.getStudent().getId(),
                 application.getProgram().getId(), List.of(ProgramEnrollmentStatus.ENROLLED))).hasSize(1);
         assertThat(billingRowsOf(application.getStudent())).isZero();
@@ -142,7 +142,7 @@ class EnrollmentWithBillingOffIT extends AbstractIntegrationTest {
 
         ProgramEnrollmentApplication approved = approveCareerApplication(application);
 
-        assertThat(approved.getAdmissionInvoice()).isNotNull();
+        assertThat(approved.getAdmissionInvoiceId()).isNotNull();
         assertThat(programEnrollmentRepository.findByStudentIdAndProgramIdAndStatusIn(application.getStudent().getId(),
                 application.getProgram().getId(), List.of(ProgramEnrollmentStatus.ENROLLED))).isEmpty();
     }

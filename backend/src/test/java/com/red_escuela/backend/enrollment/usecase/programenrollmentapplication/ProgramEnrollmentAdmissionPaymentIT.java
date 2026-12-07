@@ -174,7 +174,7 @@ class ProgramEnrollmentAdmissionPaymentIT extends AbstractIntegrationTest {
         Person preceptor = persistPreceptor();
         return transactionTemplate.execute(status -> {
             ProgramEnrollmentApplication approved = approveUseCase.approve(new ApproveProgramEnrollmentApplicationCommand(application.getId(), preceptor));
-            return approved.getAdmissionInvoice();
+            return entityManager.find(Invoice.class, approved.getAdmissionInvoiceId());
         });
     }
 

@@ -1,6 +1,5 @@
 package com.red_escuela.backend.enrollment.service;
 
-import com.red_escuela.backend.billing.invoice.domain.Invoice;
 import com.red_escuela.backend.enrollment.api.ProgramAdmissionInvoicePort;
 import com.red_escuela.backend.enrollment.entity.ProgramEnrollmentApplication;
 import com.red_escuela.backend.enrollment.entity.ProgramEnrollmentApplicationStatus;
@@ -49,10 +48,10 @@ public class ApproveProgramEnrollmentApplicationTransaction {
         programEnrollmentService.validateStudentCanEnrollInProgram(student, application.getProgram());
         programEnrollmentService.verifyStudentHasNoOutstandingDebt(student.getId());
 
-        Optional<Invoice> admissionInvoice = programAdmissionInvoicePort.issueAdmissionInvoice(student.getId(), application.getProgram(), application.getProgramCohort());
-        application.approve(decidedBy, admissionInvoice.orElse(null));
+        Optional<Long> admissionInvoiceId = programAdmissionInvoicePort.issueAdmissionInvoice(student.getId(), application.getProgram(), application.getProgramCohort());
+        application.approve(decidedBy, admissionInvoiceId.orElse(null));
         ApplicationDecisionIdempotencyKeys.remember(application, idempotencyKey);
-        if (admissionInvoice.isEmpty()) {
+        if (admissionInvoiceId.isEmpty()) {
             programEnrollmentService.enrollApplicantAfterAdmissionPayment(application);
         }
         programApplicantRoleGranter.grantStudentRole(student);

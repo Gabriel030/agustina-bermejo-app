@@ -51,7 +51,7 @@ public interface ProgramEnrollmentApplicationRepository extends JpaRepository<Pr
     Optional<ProgramEnrollmentApplication> findByAdmissionInvoiceIdAndStatus(Long admissionInvoiceId, ProgramEnrollmentApplicationStatus status);
 
     @org.springframework.data.jpa.repository.Lock(jakarta.persistence.LockModeType.PESSIMISTIC_WRITE)
-    @Query("select a from ProgramEnrollmentApplication a where a.admissionInvoice.id = :invoiceId and a.status = :status")
+    @Query("select a from ProgramEnrollmentApplication a where a.admissionInvoiceId = :invoiceId and a.status = :status")
     Optional<ProgramEnrollmentApplication> findLockedByAdmissionInvoiceIdAndStatus(@Param("invoiceId") Long admissionInvoiceId,
                                                                                  @Param("status") ProgramEnrollmentApplicationStatus status);
 
@@ -62,23 +62,23 @@ public interface ProgramEnrollmentApplicationRepository extends JpaRepository<Pr
     @Query("""
             select a.id from ProgramEnrollmentApplication a
             where a.status = com.red_escuela.backend.enrollment.entity.ProgramEnrollmentApplicationStatus.APPROVED
-              and a.admissionInvoice is not null and a.programCohort.admissionEnd < :today
+              and a.admissionInvoiceId is not null and a.programCohort.admissionEnd < :today
             order by a.id
             """)
     List<Long> findIdsOfApprovedWithAdmissionClosedBefore(@Param("today") java.time.LocalDate today);
 
     @Query("""
-            select a.admissionInvoice.id from ProgramEnrollmentApplication a
+            select a.admissionInvoiceId from ProgramEnrollmentApplication a
             where a.id = :id and a.status = com.red_escuela.backend.enrollment.entity.ProgramEnrollmentApplicationStatus.APPROVED
-              and a.admissionInvoice is not null and a.programCohort.admissionEnd < :today
+              and a.admissionInvoiceId is not null and a.programCohort.admissionEnd < :today
             """)
     Optional<Long> findAdmissionInvoiceIdOfApprovedWithAdmissionClosedBefore(@Param("id") Long id, @Param("today") java.time.LocalDate today);
 
     @Query("""
-            select count(a) > 0 from ProgramEnrollmentApplication a
+            select a.admissionInvoiceId from ProgramEnrollmentApplication a
             where a.student.id = :studentId and a.program.id = :programId
               and a.status = com.red_escuela.backend.enrollment.entity.ProgramEnrollmentApplicationStatus.APPROVED
-              and a.admissionInvoice.paymentStatus <> com.red_escuela.backend.billing.invoice.domain.InvoicePaymentStatus.PAID
+              and a.admissionInvoiceId is not null
             """)
-    boolean existsApprovedWithUnpaidAdmissionInvoice(@Param("studentId") Long studentId, @Param("programId") Long programId);
+    List<Long> findAdmissionInvoiceIdsOfApproved(@Param("studentId") Long studentId, @Param("programId") Long programId);
 }

@@ -45,7 +45,7 @@ class AdmissionP1ProgramCharacterizationTest extends AdmissionP1Characterization
         Person preceptor = persistStaff("PRECEPTOR");
         return transactionTemplate.execute(status ->
                 approveUseCase.approve(new ApproveProgramEnrollmentApplicationCommand(application.getId(), preceptor))
-                        .getAdmissionInvoice().getId());
+                        .getAdmissionInvoiceId());
     }
 
     private void payAdmission(Long invoiceId) {

@@ -378,17 +378,17 @@ class RegistrationFlowTest extends AbstractIntegrationTest {
 
         Student student = persisted.getStudent();
         assertThat(student.getPerson().getRoles()).extracting(Role::getName).contains("ALUMNO");
-        assertThat(persisted.getAdmissionInvoice()).isNotNull();
+        assertThat(persisted.getAdmissionInvoiceId()).isNotNull();
         assertThat(programEnrollmentRepository.findByStudentIdAndProgramIdAndStatusIn(
                 student.getId(), program.getId(),
                 java.util.List.of(com.red_escuela.backend.enrollment.entity.ProgramEnrollmentStatus.ENROLLED)))
                 .isEmpty();
 
-        BillingTestFixtures.registerApprovedBankTransferPayment(persisted.getAdmissionInvoice().getId(), persisted.getDecidedBy().getId());
+        BillingTestFixtures.registerApprovedBankTransferPayment(persisted.getAdmissionInvoiceId(), persisted.getDecidedBy().getId());
         entityManager.flush();
         entityManager.clear();
 
-        assertThat(entityManager.find(com.red_escuela.backend.billing.invoice.domain.Invoice.class, persisted.getAdmissionInvoice().getId()).getPaymentStatus())
+        assertThat(entityManager.find(com.red_escuela.backend.billing.invoice.domain.Invoice.class, persisted.getAdmissionInvoiceId()).getPaymentStatus())
                 .isEqualTo(com.red_escuela.backend.billing.invoice.domain.InvoicePaymentStatus.PAID);
     }
 

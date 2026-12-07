@@ -264,7 +264,7 @@ class MonthlyInvoicePlannerClosingTest extends AbstractInvoiceSequenceTest {
         ProgramEnrollmentApplication application = requestApplicationUseCase.request(
                 new RequestProgramEnrollmentApplicationCommand(student, career.programId(), cohort));
         ProgramEnrollmentApplication approved = approveApplicationUseCase.approve(new ApproveProgramEnrollmentApplicationCommand(application.getId(), preceptor));
-        Long admissionInvoiceId = approved.getAdmissionInvoice().getId();
+        Long admissionInvoiceId = approved.getAdmissionInvoiceId();
         BillingTestFixtures.registerApprovedBankTransferPayment(admissionInvoiceId, preceptor.getId());
         Long enrollment = org.awaitility.Awaitility.await().atMost(java.time.Duration.ofSeconds(30)).until(() -> transactionTemplate.execute(status ->
                 entityManager.createQuery("select e.id from ProgramEnrollment e where e.student.id = :id", Long.class)
