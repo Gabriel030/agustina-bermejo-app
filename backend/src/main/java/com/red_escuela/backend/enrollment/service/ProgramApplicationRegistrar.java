@@ -28,6 +28,7 @@ public class ProgramApplicationRegistrar {
     private final ProgramEnrollmentService programEnrollmentService;
     private final ProgramCohortFinder programCohortFinder;
     private final CatalogAvailabilityGuard catalogAvailabilityGuard;
+    private final ProgramApplicationAdmissionFeeGuard admissionFeeGuard;
     private final Clock clock;
     private final ApplicationEventPublisher eventPublisher;
 
@@ -36,6 +37,7 @@ public class ProgramApplicationRegistrar {
                                        ProgramEnrollmentService programEnrollmentService,
                                        ProgramCohortFinder programCohortFinder,
                                        CatalogAvailabilityGuard catalogAvailabilityGuard,
+                                       ProgramApplicationAdmissionFeeGuard admissionFeeGuard,
                                        Clock clock,
                                        ApplicationEventPublisher eventPublisher) {
         this.applicationRepository = applicationRepository;
@@ -43,6 +45,7 @@ public class ProgramApplicationRegistrar {
         this.programEnrollmentService = programEnrollmentService;
         this.programCohortFinder = programCohortFinder;
         this.catalogAvailabilityGuard = catalogAvailabilityGuard;
+        this.admissionFeeGuard = admissionFeeGuard;
         this.clock = clock;
         this.eventPublisher = eventPublisher;
     }
@@ -66,7 +69,7 @@ public class ProgramApplicationRegistrar {
                     throw new AlreadyHasPendingApplicationException(student.getId(), programId);
                 });
 
-        if (applicationRepository.existsApprovedWithUnpaidAdmissionInvoice(student.getId(), programId)) {
+        if (admissionFeeGuard.hasApprovedWithUnpaidAdmissionInvoice(student.getId(), programId)) {
             throw new AdmissionFeeAwaitingPaymentException(student.getId(), programId);
         }
 

@@ -13,6 +13,7 @@ import com.red_escuela.backend.enrollment.usecase.programenrollmentapplication.A
 import com.red_escuela.backend.enrollment.usecase.programenrollmentapplication.ApproveProgramEnrollmentApplicationCommand;
 import com.red_escuela.backend.enrollment.usecase.programenrollmentapplication.ApproveProgramEnrollmentApplicationUseCase;
 import com.red_escuela.backend.enrollment.usecase.programenrollmentapplication.GetProgramEnrollmentApplicationUseCase;
+import com.red_escuela.backend.enrollment.usecase.programenrollmentapplication.ListAdmissionInvoiceViewsUseCase;
 import com.red_escuela.backend.enrollment.usecase.programenrollmentapplication.ListMyProgramEnrollmentApplicationsUseCase;
 import com.red_escuela.backend.enrollment.usecase.programenrollmentapplication.ListPendingProgramEnrollmentApplicationsUseCase;
 import com.red_escuela.backend.enrollment.usecase.programenrollmentapplication.RejectProgramEnrollmentApplicationCommand;
@@ -22,6 +23,7 @@ import com.red_escuela.backend.enrollment.usecase.programenrollmentapplication.R
 import com.red_escuela.backend.identity.entity.Person;
 import com.red_escuela.backend.identity.entity.Student;
 import com.red_escuela.backend.enrollment.service.AdmissionInvoiceReceiptFinder;
+import com.red_escuela.backend.enrollment.api.AdmissionInvoiceView;
 import com.red_escuela.backend.identity.specialist.CurrentPersonService;
 import com.red_escuela.backend.identity.specialist.CurrentStudentService;
 import jakarta.validation.Valid;
@@ -40,6 +42,10 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 @RestController
 public class ProgramEnrollmentApplicationController {
@@ -54,6 +60,7 @@ public class ProgramEnrollmentApplicationController {
     private final RejectProgramEnrollmentApplicationUseCase rejectProgramEnrollmentApplicationUseCase;
     private final StudentDocumentRepository studentDocumentRepository;
     private final AdmissionInvoiceReceiptFinder admissionInvoiceReceiptFinder;
+    private final ListAdmissionInvoiceViewsUseCase listAdmissionInvoiceViewsUseCase;
     private final ProgramEnrollmentRepository programEnrollmentRepository;
 
     public ProgramEnrollmentApplicationController(
@@ -68,7 +75,9 @@ public class ProgramEnrollmentApplicationController {
             RejectProgramEnrollmentApplicationUseCase rejectProgramEnrollmentApplicationUseCase,
             StudentDocumentRepository studentDocumentRepository,
             AdmissionInvoiceReceiptFinder admissionInvoiceReceiptFinder,
+            ListAdmissionInvoiceViewsUseCase listAdmissionInvoiceViewsUseCase,
             ProgramEnrollmentRepository programEnrollmentRepository) {
+        this.listAdmissionInvoiceViewsUseCase = listAdmissionInvoiceViewsUseCase;
         this.currentStudentService = currentStudentService;
         this.currentPersonService = currentPersonService;
         this.requestProgramEnrollmentApplicationUseCase = requestProgramEnrollmentApplicationUseCase;
@@ -96,8 +105,12 @@ public class ProgramEnrollmentApplicationController {
     @GetMapping("/me/program-enrollment-applications")
     public List<ProgramEnrollmentApplicationResponse> mine() {
         Student student = currentStudentService.resolveCurrentStudent();
-        return listMyProgramEnrollmentApplicationsUseCase.list(student.getId()).stream()
+        List<ProgramEnrollmentApplication> applications = listMyProgramEnrollmentApplicationsUseCase.list(student.getId());
+        Map<Long, AdmissionInvoiceView> invoiceViewById = listAdmissionInvoiceViewsUseCase.list(applications.stream()
+                .map(ProgramEnrollmentApplication::getAdmissionInvoiceId).filter(Objects::nonNull).collect(Collectors.toSet()));
+        return applications.stream()
                 .map(application -> ProgramEnrollmentApplicationResponse.from(application,
+                        invoiceViewById::get,
                         admissionInvoiceReceiptFinder::findLatestReceiptByAdmissionInvoiceId,
                         applicationId -> programEnrollmentRepository.findIdByAdmissionApplicationId(applicationId).orElse(null)))
                 .toList();
@@ -132,7 +145,8 @@ public class ProgramEnrollmentApplicationController {
                                                         @RequestHeader(value = "Idempotency-Key", required = false) String idempotencyKey) {
         Person decidedBy = currentPersonService.resolveCurrentPerson();
         return ProgramEnrollmentApplicationResponse.from(
-                approveProgramEnrollmentApplicationUseCase.approve(new ApproveProgramEnrollmentApplicationCommand(id, decidedBy).withIdempotencyKey(idempotencyKey)));
+                approveProgramEnrollmentApplicationUseCase.approve(new ApproveProgramEnrollmentApplicationCommand(id, decidedBy).withIdempotencyKey(idempotencyKey)),
+                invoiceId -> listAdmissionInvoiceViewsUseCase.list(Set.of(invoiceId)).get(invoiceId));
     }
 
     @PostMapping("/program-enrollment-applications/{id}/reject")

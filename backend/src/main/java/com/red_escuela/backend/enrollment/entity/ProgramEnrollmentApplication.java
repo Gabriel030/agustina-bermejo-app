@@ -9,7 +9,6 @@ import lombok.Getter;
 import lombok.Setter;
 
 import java.time.LocalDateTime;
-import com.red_escuela.backend.billing.invoice.domain.Invoice;
 import com.red_escuela.backend.academicstructure.entity.ProgramCohort;
 import com.red_escuela.backend.academicstructure.entity.Program;
 
@@ -56,9 +55,8 @@ public class ProgramEnrollmentApplication {
     @Column(name = "rejection_reason")
     private String rejectionReason;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "admission_invoice_id")
-    private Invoice admissionInvoice;
+    @Column(name = "admission_invoice_id")
+    private Long admissionInvoiceId;
 
     @Column(name = "enrollment_failure_notified_at")
     private LocalDateTime enrollmentFailureNotifiedAt;
@@ -90,12 +88,12 @@ public class ProgramEnrollmentApplication {
         this.enrollmentFailureNotifiedAt = ApplicationTime.now();
     }
 
-    public void approve(Person decidedBy, Invoice admissionInvoice) {
+    public void approve(Person decidedBy, Long admissionInvoiceId) {
         requirePending();
         this.status = ProgramEnrollmentApplicationStatus.APPROVED;
         this.decidedBy = decidedBy;
         this.decidedAt = ApplicationTime.now();
-        this.admissionInvoice = admissionInvoice;
+        this.admissionInvoiceId = admissionInvoiceId;
     }
 
     public void reject(Person decidedBy, String reason) {
