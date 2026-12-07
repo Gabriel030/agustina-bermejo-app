@@ -1,5 +1,12 @@
 import { http, HttpResponse } from 'msw';
 import { UNCOVERED_TARGETS, uncoveredPage } from '@/test/fixtures/preceptorCoverage';
+import {
+  EMPTY_HOLDER_ASSIGNMENTS,
+  HOLDER_ASSIGNMENTS,
+  REPLACEMENT_COVERAGES,
+  replacementCoverageFromRequest,
+} from '@/test/fixtures/preceptorReplacement';
+import { errorBody } from '@/test/fixtures/errors';
 
 const API = 'http://localhost:8080';
 
@@ -15,7 +22,25 @@ function filterTargets(targets, params) {
   );
 }
 
+function coverageAfterAction(id, phase) {
+  const coverage = REPLACEMENT_COVERAGES.find((item) => item.id === Number(id));
+  return { ...coverage, phase, closedAt: '2026-12-07T12:00:00Z' };
+}
+
 export const preceptorCoverageHandlers = [
+  http.get(`${API}/preceptor-coverages`, () => HttpResponse.json(REPLACEMENT_COVERAGES)),
+  http.post(`${API}/preceptor-coverages`, async ({ request }) => {
+    const body = await request.json().catch(() => null);
+    if (!body) return HttpResponse.json(errorBody('VALIDATION_FAILED'), { status: 400 });
+    return HttpResponse.json(replacementCoverageFromRequest(body), { status: 201 });
+  }),
+  http.get(`${API}/preceptor-coverages/holder-assignments`, ({ request }) => {
+    const holderPersonId = new URL(request.url).searchParams.get('holderPersonId');
+    if (!holderPersonId) return HttpResponse.json(errorBody('VALIDATION_FAILED'), { status: 400 });
+    return HttpResponse.json(Number(holderPersonId) === 33 ? EMPTY_HOLDER_ASSIGNMENTS : HOLDER_ASSIGNMENTS);
+  }),
+  http.post(`${API}/preceptor-coverages/:id/end`, ({ params }) => HttpResponse.json(coverageAfterAction(params.id, 'ENDED_EARLY'))),
+  http.post(`${API}/preceptor-coverages/:id/cancel`, ({ params }) => HttpResponse.json(coverageAfterAction(params.id, 'CANCELLED'))),
   http.get(`${API}/preceptor-coverage/uncovered`, ({ request }) => {
     const params = new URL(request.url).searchParams;
     const page = Number(params.get('page') ?? 0);

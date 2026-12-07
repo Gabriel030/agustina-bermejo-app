@@ -39,6 +39,7 @@ Punto de entrada: [README.md](../README.md) (qué es, cómo levantarlo) y [CLAUD
 | [plans/1103-piloto.md](cell/plans/1103-piloto.md) | Piloto por capas de #1103: constancia de materias aprobadas (M1-b), plantilla publicada en todos los documentos (T1d) y excepción por deuda (D1c) | vigente |
 | [plans/1103.md](cell/plans/1103.md) | Lo entregado de #1103: M1-b, plantilla publicada en los documentos (T1d) y excepción por deuda (D1c), con cobertura y pendientes | vigente |
 | [handoffs/1103-piloto.md](cell/handoffs/1103-piloto.md) | Handoff del piloto por capas de #1103: horas de merge de P0 a P15, denegaciones del clasificador, choques y qué queda | vigente |
+| [handoffs/1880-a4-3.md](cell/handoffs/1880-a4-3.md) | Handoff de E34-C A4 (#1880): pendientes de vocabulario, baseline de contrato y contraste; resueltos en el relevo del 7-dic | superado |
 | [plans/e22-11-12.md](cell/plans/e22-11-12.md) | E22 22.11 y 22.12: eventos síncronos entre módulos (síncronos a propósito, probados; billing con compuerta) | vigente |
 | [plans/1746.md](cell/plans/1746.md) | Plan de #1746: asignar preceptor en comisiones de curso y aviso del 409 de aprobación | vigente |
 | [plans/1747.md](cell/plans/1747.md) | Plan de #1747: botón «Nuevo envío» en la lista de Comunicaciones | vigente |

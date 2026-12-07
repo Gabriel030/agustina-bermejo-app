@@ -11,6 +11,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { CoverageAccessDenied } from '@/features/academic-structure/components/CoverageAccessDenied';
 import { CoverageFilters } from '@/features/academic-structure/components/CoverageFilters';
 import { CoverageTargetsTable } from '@/features/academic-structure/components/CoverageTargetsTable';
+import { PreceptorReplacementsPanel } from '@/features/academic-structure/components/PreceptorReplacementsPanel';
 import { ReassignPreceptorCoverageDialog } from '@/features/academic-structure/components/ReassignPreceptorCoverageDialog';
 import { usePreceptorCoverageTargets } from '@/features/academic-structure/hooks/usePreceptorCoverage';
 import { useRoleBasePath } from '@/features/academic-structure/hooks/useRoleBasePath';
@@ -27,6 +28,8 @@ import { useDebouncedValue } from '@/hooks/useDebouncedValue';
 
 const SEARCH_DEBOUNCE_MS = 300;
 const PAGE_PARAM = 'pagina';
+const TAB_PARAM = 'tab';
+const REPLACEMENTS_TAB = 'licencias';
 
 function emptyMessageFor({ status, kind, search }) {
   if (search || kind !== COVERAGE_DEFAULT_KIND || status !== COVERAGE_DEFAULT_STATUS) {
@@ -120,7 +123,7 @@ export function PreceptorCoverage() {
 
   return (
     <PageContainer title="Preceptores">
-      <Tabs defaultValue="cobertura" className="flex flex-col gap-4">
+      <Tabs defaultValue={searchParams.get(TAB_PARAM) === REPLACEMENTS_TAB ? REPLACEMENTS_TAB : 'cobertura'} className="flex flex-col gap-4">
         <TabsList variant="line">
           <TabsTrigger value="cobertura">
             Cobertura
@@ -130,6 +133,7 @@ export function PreceptorCoverage() {
               </span>
             )}
           </TabsTrigger>
+          <TabsTrigger value={REPLACEMENTS_TAB}>Licencias y reemplazos</TabsTrigger>
         </TabsList>
         <TabsContent value="cobertura" className="flex flex-col gap-4">
           <CoverageFilters
@@ -173,6 +177,9 @@ export function PreceptorCoverage() {
               </Button>
             </StickyActionBar>
           )}
+        </TabsContent>
+        <TabsContent value={REPLACEMENTS_TAB}>
+          <PreceptorReplacementsPanel />
         </TabsContent>
       </Tabs>
       {reassigning && (

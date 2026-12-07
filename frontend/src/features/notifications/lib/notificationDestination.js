@@ -17,6 +17,7 @@ const anyone = (build) => ({ roles: null, build });
 const billingStaff = (slug) => staff(STAFF_BILLING, slug);
 
 const PRECEPTOR_COVERAGE = { ...staff(['director', 'administrativo'], 'preceptores'), excludedRoles: ['subdirector'] };
+const PRECEPTOR_REPLACEMENTS = { ...staff(['director', 'administrativo'], 'preceptores?tab=licencias'), excludedRoles: ['subdirector'] };
 
 const withId = (build, fallback) => ({ id, base }) => (id ? build({ id, base }) : fallback({ base }));
 
@@ -153,7 +154,7 @@ export const NOTIFICATION_DESTINATIONS = {
   EXAM_BOARD_AUTO_CLOSED: [staff(STAFF_BILLING, 'mesas-de-examen')],
   CERTIFICATE_INVALIDATED: [alumno('/alumno/mis-carreras?tab=tramites')],
   PRECEPTOR_WITHDRAWN: [PRECEPTOR_COVERAGE],
-  PRECEPTOR_COVERAGE_EXPIRED: [],
+  PRECEPTOR_COVERAGE_EXPIRED: [PRECEPTOR_REPLACEMENTS],
 };
 
 export function notificationDestination(notification, activeRole) {
