@@ -30,7 +30,7 @@ public class AttendanceRiskLister {
     private AttendanceRiskItemResponse toResponse(AttendanceRiskRowView row) {
         return new AttendanceRiskItemResponse(row.enrollmentId(), row.studentId(), row.firstName(), row.lastName(),
                 row.documentNumber(), row.programId(), row.programName(), row.subjectName(), row.sectionName(),
-                row.risk(), row.standing().absencePercent(), row.standing().maxAbsencePercent(),
+                row.risk().name(), row.standing().absencePercent(), row.standing().maxAbsencePercent(),
                 row.standing().classesHeld(), row.standing().countableAbsences(), row.standing().remainingAbsences(),
                 row.lastClassDate());
     }

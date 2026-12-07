@@ -1433,7 +1433,7 @@
             "type" : "integer"
           },
           "risk" : {
-            "enum" : [ "NONE", "NEAR_LIMIT", "FREE" ],
+            "description" : "Valores posibles: NONE, NEAR_LIMIT, FREE. En este listado solo NEAR_LIMIT y FREE.",
             "type" : "string"
           },
           "sectionName" : {
