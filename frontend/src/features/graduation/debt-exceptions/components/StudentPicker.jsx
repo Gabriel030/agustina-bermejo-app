@@ -48,7 +48,7 @@ export function StudentPicker({ student, onChange, disabled }) {
         <span className="text-size-12 font-semibold text-ink-soft">Alumno</span>
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-accent-soft px-3 py-2">
           <span className="flex items-center gap-2 text-size-14 text-ink">
-            <Check className="size-4 text-brand" aria-hidden="true" />
+            <Check className="size-4 text-primary" aria-hidden="true" />
             <span className="font-semibold">{studentDisplayName(student)}</span>
             <span className="text-ink-soft">DNI {student.dni}</span>
           </span>

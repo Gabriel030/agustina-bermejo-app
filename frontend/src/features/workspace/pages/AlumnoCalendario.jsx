@@ -140,7 +140,7 @@ export function AlumnoCalendario() {
           >
             <SlidersHorizontal aria-hidden="true" />
             Filtros
-            {state.hasActiveFilter && <span role="img" aria-label="con filtros activos" className="size-2 rounded-full bg-brand" />}
+            {state.hasActiveFilter && <span role="img" aria-label="con filtros activos" className="size-2 rounded-full bg-primary" />}
           </Button>
           {filtersOpen && (
             <GlassCard id="calendar-mobile-filters" className="p-4">

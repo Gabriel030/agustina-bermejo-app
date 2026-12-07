@@ -70,7 +70,7 @@ function ChipSelector({ opciones, valor, onChange }) {
           onClick={() => onChange(op.value)}
           className={`min-h-11 rounded-lg px-4 font-bold md:min-h-9 ${
             valor === op.value
-              ? 'bg-brand text-on-accent hover:bg-brand'
+              ? 'bg-primary text-on-accent hover:bg-primary'
               : 'bg-neutral-bg text-ink-faint hover:bg-neutral-bg hover:text-ink-faint'
           }`}
         >

@@ -588,7 +588,7 @@ function TabComprobantes() {
               {receipt.studentId != null && (
                 <Link
                   to={{ pathname: '.', search: `?alumno=${receipt.studentId}` }}
-                  className="mt-0.5 inline-flex items-center gap-1 text-sm text-brand hover:underline"
+                  className="mt-0.5 inline-flex items-center gap-1 text-sm text-primary hover:underline"
                 >
                   <ReceiptText size={13} />
                   Ver estado de cuenta
@@ -624,7 +624,7 @@ function TabComprobantes() {
                   size="inline"
                   type="button"
                   onClick={() => openReceiptFile(receipt.id)}
-                  className="mt-1.5 inline-flex items-center gap-1 text-sm text-brand"
+                  className="mt-1.5 inline-flex items-center gap-1 text-sm text-primary"
                   >
                   <Receipt size={13} />
                   Ver comprobante

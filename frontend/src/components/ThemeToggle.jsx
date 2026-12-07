@@ -24,7 +24,7 @@ export function ThemeToggle() {
           }`}
         >
           {oscuro ? (
-            <Moon className="h-3.5 w-3.5 text-brand" />
+            <Moon className="h-3.5 w-3.5 text-primary" />
           ) : (
             <Sun className="h-3.5 w-3.5 text-ink-faint" />
           )}

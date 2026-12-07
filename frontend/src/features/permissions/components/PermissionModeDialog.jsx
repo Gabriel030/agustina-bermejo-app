@@ -57,7 +57,7 @@ export function PermissionModeDialog({ role, module, currentMode, discrepancyCou
             {MODE_OPTIONS.map((mode) => (
               <label
                 key={mode}
-                className="flex min-h-11 cursor-pointer items-start gap-3 rounded-card border border-border bg-surface p-3 has-data-[state=checked]:border-brand has-data-[state=checked]:bg-accent-soft has-focus-visible:ring-2 has-focus-visible:ring-ring"
+                className="flex min-h-11 cursor-pointer items-start gap-3 rounded-card border border-border bg-surface p-3 has-data-[state=checked]:border-primary has-data-[state=checked]:bg-accent-soft has-focus-visible:ring-2 has-focus-visible:ring-ring"
               >
                 <RadioGroupItem value={mode} className="mt-0.5" />
                 <span className="flex flex-col gap-0.5 text-size-13 text-ink-soft">
@@ -111,7 +111,7 @@ export function PermissionModeDialog({ role, module, currentMode, discrepancyCou
           )}
           {selected === 'LEGACY' && currentMode !== 'LEGACY' && (
             <div className="flex items-start gap-2.5 rounded-control bg-accent-soft px-3.5 py-3 text-size-13 text-ink-soft">
-              <Info className="mt-0.5 size-4 shrink-0 text-brand" aria-hidden="true" />
+              <Info className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" />
               <p>Volver a Legado es seguro: la regla vieja recupera el control y la grilla se conserva para cuando quieras retomarla.</p>
             </div>
           )}

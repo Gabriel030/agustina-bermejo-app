@@ -136,7 +136,7 @@ export function Login() {
           </div>
 
           <div className="-mt-1 flex justify-end">
-            <Link to="/olvide-mi-contrasena" className="text-size-12 font-semibold text-brand">
+            <Link to="/olvide-mi-contrasena" className="text-size-12 font-semibold text-primary">
               ¿Olvidaste tu contraseña?
             </Link>
           </div>
@@ -203,7 +203,7 @@ export function Login() {
 
         <div className="mt-6 text-center text-size-12 text-ink-faint">
           ¿No tenés cuenta?{' '}
-          <Link to="/registrarse" className="font-semibold text-brand">
+          <Link to="/registrarse" className="font-semibold text-primary">
             Registrate
           </Link>
         </div>

@@ -9,7 +9,7 @@ export function OptionCard({ value, disabled, children }) {
   return (
     <label
       className={cn(
-        'flex cursor-pointer items-start gap-3 rounded-xl border border-border bg-card/60 p-3 transition-colors has-[[data-state=checked]]:border-brand has-[[data-state=checked]]:bg-accent-soft',
+        'flex cursor-pointer items-start gap-3 rounded-xl border border-border bg-card/60 p-3 transition-colors has-[[data-state=checked]]:border-primary has-[[data-state=checked]]:bg-accent-soft',
         disabled && 'cursor-not-allowed opacity-60',
       )}
     >

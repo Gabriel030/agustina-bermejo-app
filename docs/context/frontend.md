@@ -316,7 +316,7 @@ Dirección B (plana), aprobada con mockup antes de codificar. La fuente de verda
   Tailwind en `index.css` (`@theme inline`): `bg-surface`, `text-ink`,
   `text-ink-soft`, `text-ink-faint`, `border-border`, `bg-neutral-bg`, `text-danger`,
   `bg-danger-bg`, `text-success`, `bg-success-bg`, `text-warning`, `bg-accent-soft`,
-  `text-brand`, etc. Ver ese archivo para la lista completa.
+  `text-primary`, etc. Ver ese archivo para la lista completa.
 - Modo oscuro real: atributo `data-theme` en `<html>` (la preferencia del sistema la resuelve el script de `index.html`). Lo maneja `context/ThemeContext.jsx` (`useTheme()` →
   `{ tema, alternarTema }`, persiste en `localStorage`); `index.html` tiene un script
   inline que evita el flash del tema equivocado; el switch es `ThemeToggle.jsx`.

@@ -107,7 +107,7 @@ function ReceiptBlock({ receipt, onViewReceipt }) {
                 event.stopPropagation();
                 onViewReceipt(receipt.id);
               }}
-              className="text-brand"
+              className="text-primary"
             >
               Ver comprobante
             </Button>
@@ -194,7 +194,7 @@ export function InvoiceDetail({ invoice, onViewReceipt, onViewPayments, reviewLi
         <PaymentBlock key={payment.paymentId} payment={payment} />
       ))}
       {onViewPayments && payments.length > 0 && (
-        <Button variant="link" size="inline" type="button" onClick={onViewPayments} className="w-fit text-sm font-semibold text-brand">
+        <Button variant="link" size="inline" type="button" onClick={onViewPayments} className="w-fit text-sm font-semibold text-primary">
           Ver en Pagos del alumno
         </Button>
       )}

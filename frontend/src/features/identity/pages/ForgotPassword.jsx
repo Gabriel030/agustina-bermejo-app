@@ -124,7 +124,7 @@ export function ForgotPassword() {
             </Button>
 
             <div className="mt-2 text-center text-size-12 text-ink-faint">
-              <Link to="/login" className="font-semibold text-brand">
+              <Link to="/login" className="font-semibold text-primary">
                 ← Volver a ingresar
               </Link>
             </div>
@@ -164,12 +164,12 @@ export function ForgotPassword() {
               type="button"
               onClick={handleReenviarCodigo}
               disabled={segundosParaReenviar > 0 || enviando}
-              className="mt-1 text-center text-size-12 font-semibold text-brand disabled:cursor-not-allowed disabled:text-ink-faint disabled:hover:text-ink-faint">
+              className="mt-1 text-center text-size-12 font-semibold text-primary disabled:cursor-not-allowed disabled:text-ink-faint disabled:hover:text-ink-faint">
               {segundosParaReenviar > 0 ? `Reenviar código (${segundosParaReenviar}s)` : 'Reenviar código'}
             </Button>
 
             <div className="mt-1 text-center text-size-12 text-ink-faint">
-              <Link to="/login" className="font-semibold text-brand">
+              <Link to="/login" className="font-semibold text-primary">
                 ← Volver a ingresar
               </Link>
             </div>
@@ -257,7 +257,7 @@ function NuevaPasswordForm({ resetToken }) {
       <Button
         type="submit"
         disabled={enviando}
-        className="w-full rounded-2xl bg-brand py-6 text-size-14-5 font-bold text-on-accent"
+        className="w-full rounded-2xl bg-primary py-6 text-size-14-5 font-bold text-on-accent"
       >
         {enviando ? 'Guardando…' : 'Cambiar contraseña'}
       </Button>

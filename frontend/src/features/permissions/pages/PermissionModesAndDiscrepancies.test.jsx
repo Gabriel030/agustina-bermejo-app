@@ -344,6 +344,6 @@ describe('permission discrepancies tab', () => {
 
     expect(screen.getByRole('tab', { name: 'Por rol' })).toHaveAttribute('aria-selected', 'true');
     expect(screen.getByRole('button', { name: /^Avisos/ })).toHaveAttribute('aria-expanded', 'true');
-    expect(document.getElementById('permission-section-announcement')).toHaveClass('outline-brand');
+    expect(document.getElementById('permission-section-announcement')).toHaveClass('outline-primary');
   });
 });

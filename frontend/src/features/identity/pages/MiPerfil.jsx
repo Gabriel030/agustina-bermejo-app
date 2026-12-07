@@ -119,7 +119,7 @@ function AvatarUpload() {
         {avatarUrl ? (
           <img src={avatarUrl} alt="Avatar" className="h-full w-full object-cover" />
         ) : (
-          <div className="flex h-full w-full items-center justify-center bg-brand font-heading text-size-20 font-bold text-on-accent">
+          <div className="flex h-full w-full items-center justify-center bg-primary font-heading text-size-20 font-bold text-on-accent">
             {iniciales(perfil?.nombre, perfil?.apellido)}
           </div>
         )}
@@ -335,7 +335,7 @@ function TabDatosPropiosForm({ perfil }) {
       {perfil?.legajo && (
         <div className="flex items-center gap-2">
           <span className="text-size-12 font-medium uppercase tracking-wider text-ink-faint">Legajo</span>
-          <span className="rounded-full bg-accent-soft px-3 py-0.5 text-size-13 font-semibold text-brand">
+          <span className="rounded-full bg-accent-soft px-3 py-0.5 text-size-13 font-semibold text-primary">
             #{perfil.legajo}
           </span>
         </div>

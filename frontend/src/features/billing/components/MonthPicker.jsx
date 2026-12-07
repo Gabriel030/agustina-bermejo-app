@@ -94,7 +94,7 @@ function Cell({ label, name, reason, selected, current, focusable, cellRef, onSe
           'relative h-11 rounded-xl border-[1.5px] border-transparent text-sm font-bold lowercase tabular-nums transition-colors focus-visible:ring-0 focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-(--focus-ring)',
           !selected && !reason && 'hover:bg-accent-soft',
           current && !selected && 'border-primary',
-          selected && 'bg-brand text-on-accent',
+          selected && 'bg-primary text-on-accent',
           'aria-disabled:cursor-not-allowed aria-disabled:text-(--disabled-fg)',
         )}
       >

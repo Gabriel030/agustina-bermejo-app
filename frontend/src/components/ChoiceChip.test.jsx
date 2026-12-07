@@ -27,7 +27,7 @@ describe('ChoiceChip', () => {
       </>,
     );
 
-    expect(screen.getByRole('button', { name: 'Uno' })).toHaveClass('bg-accent-soft', 'text-brand', 'font-medium');
+    expect(screen.getByRole('button', { name: 'Uno' })).toHaveClass('bg-accent-soft', 'text-primary', 'font-medium');
     expect(screen.getByRole('button', { name: 'Dos' })).not.toHaveClass('bg-accent-soft');
     expect(screen.getByRole('button', { name: 'Dos' })).toHaveClass('bg-neutral-bg/60');
   });
@@ -35,7 +35,7 @@ describe('ChoiceChip', () => {
   it('usesTheSolidToneAndPillShapeWhenAsked', () => {
     render(<ChoiceChip selected shape="pill" size="md" tone="solid" onClick={() => {}}>Mañana</ChoiceChip>);
 
-    expect(screen.getByRole('button', { name: 'Mañana' })).toHaveClass('bg-accent', 'text-on-accent', 'rounded-full', 'px-4', 'py-1.5');
+    expect(screen.getByRole('button', { name: 'Mañana' })).toHaveClass('bg-accent-soft', 'text-on-accent', 'rounded-full', 'px-4', 'py-1.5');
   });
 
   it('keepsTheTextToneWithoutBackgroundWhenIdle', () => {

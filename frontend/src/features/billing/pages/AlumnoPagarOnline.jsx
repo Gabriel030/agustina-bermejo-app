@@ -85,7 +85,7 @@ function OnlinePaymentRedirect({ invoiceId }) {
       <GlassCard className="flex flex-col items-center gap-6 p-10 text-center">
         {isPending && (
           <>
-            <Loader2 size={36} className="animate-spin text-brand" />
+            <Loader2 size={36} className="animate-spin text-primary" />
             <div>
               <p className="font-semibold">Preparando tu pago…</p>
               <p className="mt-1 text-sm text-ink-faint">Serás redirigido a Mercado Pago en un momento.</p>
@@ -95,7 +95,7 @@ function OnlinePaymentRedirect({ invoiceId }) {
 
         {!isPending && data?.initPoint && (
           <>
-            <CreditCard size={36} className="text-brand" />
+            <CreditCard size={36} className="text-primary" />
             <div>
               <p className="font-semibold">Tu sesión de pago está lista</p>
               <p className="mt-1 text-sm text-ink-faint">Si no fuiste redirigido automáticamente, hacé clic abajo.</p>

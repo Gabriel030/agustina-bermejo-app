@@ -24,7 +24,7 @@ export function LegalNoticeBanner() {
   return (
     <section
       aria-labelledby="legal-notice-title"
-      className="flex shrink-0 flex-wrap items-center justify-between gap-3 rounded-xl border border-brand bg-accent-soft px-4 py-3"
+      className="flex shrink-0 flex-wrap items-center justify-between gap-3 rounded-xl border border-primary bg-accent-soft px-4 py-3"
     >
       <div className="min-w-0 flex-1 basis-72">
         <strong id="legal-notice-title" className="block text-size-14 font-bold text-ink">
@@ -35,13 +35,13 @@ export function LegalNoticeBanner() {
           {data.documents.map((document, index) => (
             <span key={document.type}>
               {index > 0 && ' y '}
-              <Link to={document.path} target="_blank" rel="noopener" className="font-semibold text-brand">
+              <Link to={document.path} target="_blank" rel="noopener" className="font-semibold text-primary">
                 {LEGAL_DOCUMENT_LABEL[document.type]}
               </Link>
             </span>
           ))}
           . {deadlineText} Los tenés siempre en{' '}
-          <Link to="/perfil" className="font-semibold text-brand">
+          <Link to="/perfil" className="font-semibold text-primary">
             Mi perfil
           </Link>
           .

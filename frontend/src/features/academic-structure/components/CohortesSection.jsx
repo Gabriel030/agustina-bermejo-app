@@ -61,7 +61,7 @@ function ReadinessChecklist({ items, canManage, onCompleteResponsible }) {
               </Button>
             )}
             {!item.fulfilled && canManage && item.code === 'SECTION_PRECEPTORS' && (
-              <Link to={COMMISSIONS_PATH} className="font-semibold text-brand underline underline-offset-2">
+              <Link to={COMMISSIONS_PATH} className="font-semibold text-primary underline underline-offset-2">
                 Ir a comisiones
               </Link>
             )}

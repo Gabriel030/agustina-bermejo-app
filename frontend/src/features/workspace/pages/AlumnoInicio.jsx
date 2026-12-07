@@ -100,7 +100,7 @@ function AvisoItem({ aviso, expandidoPorUrl, refProp, onAbrir }) {
       <div className="mt-1 flex items-center gap-2">
         {!aviso.readAt && (
           <>
-            <span className="size-2 shrink-0 rounded-full bg-brand" aria-hidden="true" />
+            <span className="size-2 shrink-0 rounded-full bg-primary" aria-hidden="true" />
             <span className="sr-only">Sin leer</span>
           </>
         )}

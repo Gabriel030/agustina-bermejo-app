@@ -31,7 +31,7 @@ export function BajaComunicaciones() {
         <GlassCard className="flex flex-col items-center gap-4 p-8 text-center">
           {state === 'loading' && (
             <>
-              <Loader2 size={40} className="animate-spin text-brand" />
+              <Loader2 size={40} className="animate-spin text-primary" />
               <p className="text-size-14 text-ink-soft">Cargando…</p>
             </>
           )}
@@ -72,7 +72,7 @@ export function BajaComunicaciones() {
                 subtitle="Podés volver a activarlo cuando quieras desde Mi perfil."
                 className="mb-0"
               />
-              <Link to="/perfil" className="text-size-13 font-semibold text-brand">
+              <Link to="/perfil" className="text-size-13 font-semibold text-primary">
                 Ir a Mi perfil
               </Link>
             </>
@@ -88,7 +88,7 @@ export function BajaComunicaciones() {
                 subtitle="Si querés cambiar tus preferencias de contacto, entrá a Mi perfil."
                 className="mb-0"
               />
-              <Link to="/perfil" className="text-size-13 font-semibold text-brand">
+              <Link to="/perfil" className="text-size-13 font-semibold text-primary">
                 Ir a Mi perfil
               </Link>
             </>

@@ -63,13 +63,13 @@ function InstitutionContact({ institution }) {
     <Notice className="flex flex-col gap-1 text-size-13">
       {name && <b className="font-bold text-ink">{name}</b>}
       {email && mailtoHref && (
-        <a href={mailtoHref} className={`flex min-h-11 items-center font-semibold text-brand ${WRAP}`}>
+        <a href={mailtoHref} className={`flex min-h-11 items-center font-semibold text-primary ${WRAP}`}>
           {email}
         </a>
       )}
       {email && !mailtoHref && <span className={`font-semibold text-ink ${WRAP}`}>{email}</span>}
       {phoneNumber && (
-        <a href={`tel:${phoneNumber.replace(/[^\d+]/g, '')}`} className={`flex min-h-11 items-center font-semibold text-brand ${WRAP}`}>
+        <a href={`tel:${phoneNumber.replace(/[^\d+]/g, '')}`} className={`flex min-h-11 items-center font-semibold text-primary ${WRAP}`}>
           {phoneNumber}
         </a>
       )}

@@ -519,7 +519,7 @@ export function CarreraDetalle() {
                     </b>
                     <br />
                     {noOpenPlan ? 'No hay una versión vigente. ' : ''}No se pueden cambiar sus materias. Para modificar el plan, creá una versión nueva desde{' '}
-                    <Link to={versionsTabLink} className="font-bold text-brand underline">
+                    <Link to={versionsTabLink} className="font-bold text-primary underline">
                       Versiones
                     </Link>
                     .
@@ -531,7 +531,7 @@ export function CarreraDetalle() {
                   <PencilLine className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
                   <span>
                     <b>Borrador</b> · se puede editar. Activalo desde{' '}
-                    <Link to={versionsTabLink} className="font-bold text-brand underline">
+                    <Link to={versionsTabLink} className="font-bold text-primary underline">
                       Versiones
                     </Link>{' '}
                     cuando esté listo.

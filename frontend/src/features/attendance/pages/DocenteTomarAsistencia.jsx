@@ -407,7 +407,7 @@ export function TabHistorial({ type, sectionId, returnRequest }) {
             Pedido #{returnRequest.id} rechazado: clase del {formatDate(returnRequest.classDate)}, {returnRequest.studentName}.
             {returnRequest.rejectionReason ? ` Motivo: ${returnRequest.rejectionReason}` : ''} Podés volver a pedir el cambio.
           </span>
-          <Link to={ordersHref(`${type}-${sectionId}`)} className="font-bold text-brand hover:underline">Volver a Mis pedidos</Link>
+          <Link to={ordersHref(`${type}-${sectionId}`)} className="font-bold text-primary hover:underline">Volver a Mis pedidos</Link>
         </div>
       )}
       <GlassCard className="flex flex-col gap-3 p-4">
@@ -498,7 +498,7 @@ export function TabHistorial({ type, sectionId, returnRequest }) {
             {pendingRequest ? (
               <>
                 <StatusPill tone="warning">Pedido pendiente</StatusPill>
-                <Link to={requestHref(pendingRequest.id, `${type}-${sectionId}`)} className="text-size-13 font-bold text-brand hover:underline">
+                <Link to={requestHref(pendingRequest.id, `${type}-${sectionId}`)} className="text-size-13 font-bold text-primary hover:underline">
                   Ver pedido #{pendingRequest.id}
                 </Link>
               </>
@@ -767,7 +767,7 @@ function AttendanceHeaderActions({ ordersOpen, ordersLink, pendingCount, activeS
           {scopes.map((scope) => (
             <DropdownMenuItem key={scope} onSelect={() => onExport(scope)}>
               <span className="flex-1">{EXPORT_SCOPES[scope].menuLabel}</span>
-              {scope === activeScope && <span className="text-size-12 font-bold text-brand">Esta vista</span>}
+              {scope === activeScope && <span className="text-size-12 font-bold text-primary">Esta vista</span>}
             </DropdownMenuItem>
           ))}
         </DropdownMenuContent>

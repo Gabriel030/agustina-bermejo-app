@@ -402,7 +402,7 @@ export function InscripcionWizard({ tipo, target, cohorts, pricing, volverA, cur
               onClick={() => dispatch({ type: 'ELEGIR_COHORTE', cohortId: cohort.id })}
               className={cn(
                 'min-h-11 flex-col items-stretch justify-center gap-0',
-                cohort.id === state.cohortId && 'border-brand bg-accent-soft hover:bg-accent-soft',
+                cohort.id === state.cohortId && 'border-primary bg-accent-soft hover:bg-accent-soft',
               )}
             >
               <span className="text-size-13-5 font-bold text-ink">{cohort.label ?? `Cohorte ${cohort.ordenEnAnio}`}</span>
@@ -597,8 +597,8 @@ export function InscripcionWizard({ tipo, target, cohorts, pricing, volverA, cur
             {/* Único método disponible por ahora — se muestra como selector (no
                 como texto fijo) para que agregar otro método el día de mañana no
                 implique rediseñar este paso. */}
-            <div className="flex items-center gap-3 rounded-xl border border-brand bg-accent-soft px-4 py-3">
-              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-brand text-size-14 text-on-accent">
+            <div className="flex items-center gap-3 rounded-xl border border-primary bg-accent-soft px-4 py-3">
+              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary text-size-14 text-on-accent">
                 ✓
               </div>
               <div>

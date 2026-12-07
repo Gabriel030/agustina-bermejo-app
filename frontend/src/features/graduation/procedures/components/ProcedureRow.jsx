@@ -15,7 +15,7 @@ function ReasonLine({ reason, carreraId, billingEnabled, onShowApproved }) {
       <Icon aria-hidden="true" className="size-3.5 shrink-0" />
       <span>{reason.message}</span>
       {action?.to && (
-        <Link to={action.to} className="font-semibold text-brand hover:underline">
+        <Link to={action.to} className="font-semibold text-primary hover:underline">
           {action.label}
         </Link>
       )}
@@ -46,7 +46,7 @@ export function ProcedureRow({ procedure, carreraId, onOpen, onShowApproved }) {
   return (
     <li className="flex flex-wrap items-center gap-3 px-4 py-3.5">
       <span
-        className={`grid size-9 shrink-0 place-items-center rounded-xl ${eligible ? 'bg-accent-soft text-brand' : 'bg-muted text-ink-faint'}`}
+        className={`grid size-9 shrink-0 place-items-center rounded-xl ${eligible ? 'bg-accent-soft text-primary' : 'bg-muted text-ink-faint'}`}
       >
         <Icon aria-hidden="true" className="size-[18px]" />
       </span>

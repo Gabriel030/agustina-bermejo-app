@@ -153,7 +153,7 @@ function SeccionDetalle({ ciclo }) {
           </div>
           {seccion.pendingApproval && !seccion.pendingModification && (
             <div className="col-span-2">
-              <span className="rounded-full bg-accent-soft px-3 py-1 text-size-12 font-medium text-brand">
+              <span className="rounded-full bg-accent-soft px-3 py-1 text-size-12 font-medium text-primary">
                 Modificación pendiente de aprobación
               </span>
             </div>

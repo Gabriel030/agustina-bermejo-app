@@ -133,7 +133,7 @@ function QueueTab({ queue, canAct }) {
 
 const HISTORY_TONE_DOT = {
   danger: 'bg-danger',
-  accent: 'bg-brand',
+  accent: 'bg-primary',
   success: 'bg-success',
   warning: 'bg-warning',
   neutral: 'bg-neutral-ink',

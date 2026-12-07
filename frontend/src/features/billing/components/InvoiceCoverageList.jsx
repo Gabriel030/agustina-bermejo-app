@@ -38,14 +38,14 @@ export function InvoiceCoverageList({ invoices, underReview = [], count, amount,
                 onClick={() => onPick(index + 1 === count ? Math.max(1, index) : index + 1)}
                 className={cn(
                   'flex w-full items-center gap-3 rounded-2xl border px-4 py-3 text-left transition-colors',
-                  selected ? 'border-brand/40 bg-accent-soft/50' : 'border-border hover:bg-neutral-bg/60',
+                  selected ? 'border-primary/40 bg-accent-soft/50' : 'border-border hover:bg-neutral-bg/60',
                 )}
               >
                 <span
                   aria-hidden="true"
                   className={cn(
                     'flex size-5 shrink-0 items-center justify-center rounded-md border',
-                    selected ? 'border-transparent bg-brand text-on-accent' : 'border-border',
+                    selected ? 'border-transparent bg-primary text-on-accent' : 'border-border',
                   )}
                 >
                   {selected && <Check className="size-3.5" />}

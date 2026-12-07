@@ -22,7 +22,7 @@ describe('Stepper', () => {
   it('distinguishes the active step by tone and ring, not by animation', () => {
     const { container } = render(<Stepper pasos={pasos} pasoActual="b" />);
     const circles = container.querySelectorAll('button > div[aria-hidden="true"]');
-    expect(circles[1]).toHaveClass('bg-brand', 'ring-4');
+    expect(circles[1]).toHaveClass('bg-primary', 'ring-4');
     expect(circles[0]).toHaveClass('bg-success');
   });
 

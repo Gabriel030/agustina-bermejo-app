@@ -25,7 +25,7 @@ function AttendanceHistoryRowComponent({
       onClick={() => onRowToggle(row.studentId)}
       className="cursor-pointer"
     >
-      <td className={`${STICKY_CELL} whitespace-nowrap border-y-2 px-3 py-1 font-medium ${highlighted ? 'border-brand bg-brand text-on-accent' : 'border-transparent bg-surface text-ink'}`}>
+      <td className={`${STICKY_CELL} whitespace-nowrap border-y-2 px-3 py-1 font-medium ${highlighted ? 'border-primary bg-primary text-on-accent' : 'border-transparent bg-surface text-ink'}`}>
         {row.studentName}
       </td>
       {classDates.map((date) => {
@@ -40,7 +40,7 @@ function AttendanceHistoryRowComponent({
               e.stopPropagation();
               onCellSelect({ studentName: row.studentName, fecha: date, ...cell });
             }}
-            className={`w-7 border-y-[3px] px-0.5 py-1 text-center data-hl:shadow-(--sh-highlight-row) ${cell ? 'cursor-pointer' : ''} ${config ? config.rowClass : ''} ${historyDateDivider(date, monthEnds, yearEnds)} ${highlighted ? 'border-brand' : 'border-transparent'} ${returnTarget === date ? 'ring-2 ring-inset ring-brand' : ''}`}
+            className={`w-7 border-y-[3px] px-0.5 py-1 text-center data-hl:shadow-(--sh-highlight-row) ${cell ? 'cursor-pointer' : ''} ${config ? config.rowClass : ''} ${historyDateDivider(date, monthEnds, yearEnds)} ${highlighted ? 'border-primary' : 'border-transparent'} ${returnTarget === date ? 'ring-2 ring-inset ring-primary' : ''}`}
             title={cell?.rejection ? rejectionText(cell.rejection) : (config?.label ?? 'Sin cargar')}
             tabIndex={cell?.rejection ? 0 : undefined}
             aria-label={cell?.rejection ? `${config.label}. ${rejectionText(cell.rejection)}` : undefined}
@@ -50,7 +50,7 @@ function AttendanceHistoryRowComponent({
           </td>
         );
       })}
-      <td className={`border-y-2 px-2 py-1 text-center font-semibold ${highlighted ? 'border-brand bg-brand text-on-accent' : 'border-transparent text-ink'}`}>
+      <td className={`border-y-2 px-2 py-1 text-center font-semibold ${highlighted ? 'border-primary bg-primary text-on-accent' : 'border-transparent text-ink'}`}>
         {row.attendancePercent == null ? '-' : `${Math.round(attendancePercentToPoints(row.attendancePercent))}%`}
       </td>
     </tr>

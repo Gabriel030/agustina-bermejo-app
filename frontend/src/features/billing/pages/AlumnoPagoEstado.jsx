@@ -62,7 +62,7 @@ export function AlumnoPagoEstado() {
               size="lg"
               type="button"
               onClick={() => navigate(`/alumno/pagos/${invoiceId}/seleccion`)}
-              className="min-h-11 px-6 font-semibold text-ink hover:border-brand hover:text-brand">
+              className="min-h-11 px-6 font-semibold text-ink hover:border-primary hover:text-primary">
               Intentar con otro método de pago
             </Button>
           )}

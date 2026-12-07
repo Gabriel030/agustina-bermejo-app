@@ -16,7 +16,7 @@ export function ChangeDiffTable({ rows }) {
             <span className="text-xs text-ink-faint sm:hidden">Hoy</span>
             {row.today}
           </span>
-          <span className="col-span-full flex justify-between gap-3 break-all font-semibold text-brand sm:col-span-1">
+          <span className="col-span-full flex justify-between gap-3 break-all font-semibold text-primary sm:col-span-1">
             <span className="text-xs font-normal text-ink-faint sm:hidden">Nuevo</span>
             {row.next}
           </span>

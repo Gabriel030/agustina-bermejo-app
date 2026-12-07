@@ -11,7 +11,7 @@ import {
   esFeriado,
 } from '@/lib/calendario';
 
-const TONO_BG = { success: 'bg-success text-on-accent', warning: 'bg-warning text-on-accent', accent: 'bg-brand text-on-accent' };
+const TONO_BG = { success: 'bg-success text-on-accent', warning: 'bg-warning text-on-accent', accent: 'bg-primary text-on-accent' };
 const MESES_POR_PAGINA = 5;
 
 function DiaCelda({ dia, eventos, feriado }) {
@@ -61,10 +61,10 @@ export function CalendarioConfiguracion({ config, form, feriados }) {
             <span className="h-2 w-2 rounded-full bg-warning" /> TP
           </span>
           <span className="flex items-center gap-1.5">
-            <span className="h-2 w-2 rounded-full bg-brand" /> Parcial
+            <span className="h-2 w-2 rounded-full bg-primary" /> Parcial
           </span>
           <span className="flex items-center gap-1.5">
-            <span className="h-2 w-2 rounded-full bg-brand" /> Llamado a final
+            <span className="h-2 w-2 rounded-full bg-primary" /> Llamado a final
           </span>
           <span className="flex items-center gap-1.5">
             <span className="h-2 w-2 rounded bg-muted" /> Feriado
