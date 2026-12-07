@@ -28,6 +28,7 @@ Carpetas en inglés (kebab-case) por regla de nombres de archivo. Equivalencia c
 | `set-up-school-year/open-school-year.md` | Abrir el ciclo lectivo | Preceptor, Administrativo, Subdirector, Director | F |
 | `set-up-school-year/open-cohort.md` | Abrir una cohorte | Preceptor | F |
 | `set-up-school-year/assign-sections-and-preceptors.md` | Crear comisiones y asignar preceptores | Preceptor, Director | F |
+| `set-up-school-year/cover-missing-preceptor.md` | Reasignar comisiones sin preceptor activo | Administrativo, Director | F |
 | `set-up-school-year/review-academic-offer.md` | Revisar la oferta académica | Preceptor, Director | F |
 | `set-up-school-year/approve-offer-cycle.md` | Aprobar la oferta del ciclo | Director | F |
 | `set-up-school-year/holidays.md` | Cargar los feriados | Administrativo, Subdirector | F |

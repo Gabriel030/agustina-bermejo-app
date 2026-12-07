@@ -1,3 +1,4 @@
+import { preceptorCoverageHandlers } from '@/test/mocks/preceptorCoverageHandlers';
 import { http, HttpResponse } from 'msw';
 import { studentFixture } from '@/test/fixtures/students';
 import { annualTerms, auditedAnnualTerms } from '@/test/fixtures/annualTerms';
@@ -193,6 +194,7 @@ export const curriculumProgressHandlers = [
  */
 export const handlers = [
   ...curriculumProgressHandlers,
+  ...preceptorCoverageHandlers,
   http.get(`${API}/regular-certificate-requests`, () => HttpResponse.json([])),
   http.get(`${API}/graduation-requests`, () => HttpResponse.json([])),
   http.get(`${API}/graduation-certificates/eligible`, () => HttpResponse.json(springPage([eligibleGraduate()]))),
