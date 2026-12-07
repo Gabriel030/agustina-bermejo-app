@@ -24,7 +24,7 @@ No verificado: ...
 ```
 6. Publicarlo: `gh pr comment N --body-file <archivo>`; ese comentario es el informe oficial; devolvelo además al líder como resultado del subagente.
 
-## Contraste contra el mockup aprobado (PR de una pantalla con mockup, DC-33)
+## Contraste contra el mockup aprobado (PR de una pantalla con mockup, DC-34)
 Lo hace el subagente `mockup-contrast` (`.claude/agents/mockup-contrast.md`), no `reviewer`. Checklist:
 1. Referencia: URL del Artifact y capturas citadas en el PR; sin ellas, `BLOQUEADO: sin mockup de referencia`.
 2. Render con Playwright de la pantalla real (MSW) en claro y oscuro, 1280 y 390 px, y estados vacío, carga, error y 403.

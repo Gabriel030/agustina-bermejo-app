@@ -60,7 +60,7 @@ Este protocolo aplica tanto para implementación como para mockups.
    ancho móvil; `npm run lint`, `npm run build` y `npm run test` en verde antes del PR
    (ver [workflow.md](workflow.md)). El PR cita la URL del Artifact aprobado y las
    capturas de referencia.
-6. **Verificación contra el mockup aprobado** (regla de Gabriel, 7-dic-2026, DC-33):
+6. **Verificación contra el mockup aprobado** (regla de Gabriel, 7-dic-2026, DC-34):
    después de implementar y antes del merge, el agente `mockup-contrast`
    (`.claude/agents/mockup-contrast.md`) contrasta la pantalla real con el mockup: render
    con Playwright en claro y oscuro, a 1280 y 390 px, en los estados vacío, carga, error
