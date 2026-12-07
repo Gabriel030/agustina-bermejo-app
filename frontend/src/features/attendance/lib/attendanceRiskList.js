@@ -1,4 +1,3 @@
-import { formatearFecha } from '@/lib/comisiones';
 import { formatDecimal } from '@/lib/formatNumber';
 
 export const ATTENDANCE_RISK_PAGE_SIZE = 20;
@@ -47,7 +46,9 @@ export function formatDocumentNumber(documentNumber) {
 }
 
 export function formatClassDate(isoDate) {
-  return formatearFecha(isoDate) ?? '—';
+  if (!isoDate) return '—';
+  const [year, month, day] = isoDate.split('-');
+  return `${day}/${month}/${year}`;
 }
 
 export function exceededMaximumCount(count) {

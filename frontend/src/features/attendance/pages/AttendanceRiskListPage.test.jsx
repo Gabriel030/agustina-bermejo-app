@@ -69,7 +69,8 @@ describe('AttendanceRiskListPage', () => {
     const row = (await screen.findByRole('link', { name: /Ver detalle de Lucía Gómez/ })).closest('tr');
     expect(within(row).getByText('38 %')).toBeInTheDocument();
     expect(within(row).getByText('3 de 8 clases · máx. 25 %')).toBeInTheDocument();
-    expect(within(row).getByText(/2025/)).toBeInTheDocument();
+    expect(within(row).getByText('08/09/2025')).toBeInTheDocument();
+    expect(within(row).queryByText('Inasistencias')).not.toBeInTheDocument();
   });
 
   it('keepsOneProgressBarMagnitudeForTheAbsenceShare', async () => {
@@ -129,7 +130,7 @@ describe('AttendanceRiskListPage', () => {
     renderPage();
 
     expect(await screen.findByText('No tenés permiso para ver este listado')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Volver al inicio' })).toHaveAttribute('href', '/director/inicio');
+    expect(screen.getByRole('link', { name: 'Ir a Inicio' })).toHaveAttribute('href', '/director/inicio');
   });
 
   it('retriesTheListingAfterAServerError', async () => {
@@ -147,7 +148,8 @@ describe('AttendanceRiskListPage', () => {
     );
     renderPage();
 
-    expect(await screen.findByText('No pudimos cargar el listado de alumnos en riesgo')).toBeInTheDocument();
+    expect(await screen.findByText('No pudimos cargar el listado')).toBeInTheDocument();
+    expect(screen.getByText('Revisá tu conexión y volvé a intentarlo.')).toBeInTheDocument();
     failing = false;
     await userEvent.click(screen.getByRole('button', { name: 'Reintentar' }));
 
@@ -174,7 +176,20 @@ describe('AttendanceRiskListPage', () => {
     const card = name.closest('.rounded-2xl');
     expect(card).not.toBeNull();
     expect(within(card).getByText('3 de 8 clases · máx. 25 %')).toBeInTheDocument();
-    expect(within(card).getByText(/2025/)).toBeInTheDocument();
+    expect(within(card).getByText('08/09/2025')).toBeInTheDocument();
+    expect(within(card).queryByText('Inasistencias')).not.toBeInTheDocument();
+    expect(within(card).queryByText('Restantes')).not.toBeInTheDocument();
+  });
+
+  it('disablesTheSelectorsAndOffersRetryWhenTheCatalogsFail', async () => {
+    mockListing();
+    server.use(http.get(`${API}/programs`, () => HttpResponse.json(errorBody('INTERNAL_ERROR'), { status: 500 })));
+    renderPage();
+
+    expect(await screen.findByText('No pudimos cargar las carreras ni los períodos.')).toBeInTheDocument();
+    expect(screen.getByRole('combobox', { name: 'Carrera' })).toBeDisabled();
+    expect(screen.getByRole('combobox', { name: 'Período' })).toBeEnabled();
+    expect(screen.getByRole('button', { name: 'Reintentar' })).toBeInTheDocument();
   });
 
   it('hasNoAccessibilityViolationsWithRows', async () => {

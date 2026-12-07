@@ -1,8 +1,9 @@
+import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
+import { CircleCheck, Lock, SlidersHorizontal, TriangleAlert } from 'lucide-react';
 import { PageContainer } from '@/components/PageContainer';
 import { GlassCard } from '@/components/GlassCard';
 import { EmptyState } from '@/components/EmptyState';
-import { LoadErrorState } from '@/components/LoadErrorState';
 import { KpiFilterChip } from '@/components/KpiFilterChip';
 import { KpiSegmentedGroup } from '@/components/KpiSegmentedGroup';
 import { Notice } from '@/components/Notice';
@@ -17,6 +18,8 @@ import { useAttendanceRiskCount, useAttendanceRiskList } from '@/features/attend
 import { ATTENDANCE_RISK_PAGE_SIZE, readAttendanceRiskFilters } from '@/features/attendance/lib/attendanceRiskList';
 
 const PAGE_TITLE = 'Alumnos en riesgo';
+const PAGE_DESCRIPTION = 'Por porcentaje de inasistencias, de mayor a menor';
+const FILTERS_ID = 'attendance-risk-filters';
 
 const PAGE_HELP = (
   <InfoTip label="Qué es esta pantalla">
@@ -24,20 +27,15 @@ const PAGE_HELP = (
   </InfoTip>
 );
 
-const EMPTY_WITHOUT_RISK = (
-  <EmptyState icon="✓" title="Ningún alumno en riesgo" description="Ninguna inscripción supera el 80 % del máximo permitido." />
-);
-
 function AttendanceRiskForbidden({ basePath }) {
   return (
     <GlassCard className="flex flex-1 flex-col p-12" role="alert">
       <EmptyState
-        icon="🔒"
+        icon={<Lock className="size-8 text-ink-faint" aria-hidden="true" />}
         title="No tenés permiso para ver este listado"
-        description="Consultá con Administración si lo necesitás."
         action={
           <Button asChild variant="outline">
-            <Link to={`${basePath}/inicio`}>Volver al inicio</Link>
+            <Link to={`${basePath}/inicio`}>Ir a Inicio</Link>
           </Button>
         }
       />
@@ -45,9 +43,37 @@ function AttendanceRiskForbidden({ basePath }) {
   );
 }
 
+function AttendanceRiskLoadError({ onRetry }) {
+  return (
+    <GlassCard className="flex flex-1 flex-col p-12" role="alert">
+      <EmptyState
+        icon={<TriangleAlert className="size-8 text-danger-ink" aria-hidden="true" />}
+        title="No pudimos cargar el listado"
+        description="Revisá tu conexión y volvé a intentarlo."
+        action={
+          <Button variant="outline" onClick={onRetry}>
+            Reintentar
+          </Button>
+        }
+      />
+    </GlassCard>
+  );
+}
+
+function AttendanceRiskEmptyWithoutRisk() {
+  return (
+    <EmptyState
+      icon={<CircleCheck className="size-8 text-success-ink" aria-hidden="true" />}
+      title="Ningún alumno en riesgo"
+      description="Ninguna inscripción supera el 80 % del máximo permitido."
+    />
+  );
+}
+
 export function AttendanceRiskListPage() {
   const basePath = useRoleBasePath();
   const [searchParams, setSearchParams] = useSearchParams();
+  const [filtersOpen, setFiltersOpen] = useState(false);
   const filters = readAttendanceRiskFilters(searchParams);
   const scope = { programId: filters.programId, termId: filters.termId };
   const list = useAttendanceRiskList(filters);
@@ -68,14 +94,19 @@ export function AttendanceRiskListPage() {
   const hasFilters = Boolean(filters.programId || filters.termId || filters.status);
   const clearFilters = () => updateFilters({ programId: '', termId: '', status: null });
   const countOf = (value) => (counts.data ? value : '–');
+  const selectorsFailed = programs.isError || terms.isError;
+  const retrySelectors = () => {
+    if (programs.isError) programs.refetch();
+    if (terms.isError) terms.refetch();
+  };
 
   if (list.isError && !list.data) {
     return (
-      <PageContainer title={PAGE_TITLE} titleHelp={PAGE_HELP}>
+      <PageContainer title={PAGE_TITLE} description={PAGE_DESCRIPTION} titleHelp={PAGE_HELP}>
         {list.error?.status === 403 ? (
           <AttendanceRiskForbidden basePath={basePath} />
         ) : (
-          <LoadErrorState error={list.error} resource="el listado de alumnos en riesgo" onRetry={list.refetch} />
+          <AttendanceRiskLoadError onRetry={list.refetch} />
         )}
       </PageContainer>
     );
@@ -83,9 +114,10 @@ export function AttendanceRiskListPage() {
 
   const total = list.data?.totalElements ?? 0;
   const totalPages = Math.max(1, Math.ceil(total / ATTENDANCE_RISK_PAGE_SIZE));
+  const activeFilterCount = [filters.programId, filters.termId, filters.status].filter(Boolean).length;
 
   return (
-    <PageContainer title={PAGE_TITLE} titleHelp={PAGE_HELP}>
+    <PageContainer title={PAGE_TITLE} description={PAGE_DESCRIPTION} titleHelp={PAGE_HELP}>
       <KpiSegmentedGroup label="Filtrar por estado de riesgo">
         <KpiFilterChip
           variant="segmented"
@@ -109,13 +141,30 @@ export function AttendanceRiskListPage() {
           onClick={() => updateFilters({ status: filters.status === 'NEAR_LIMIT' ? null : 'NEAR_LIMIT' })}
         />
       </KpiSegmentedGroup>
-      {counts.isError && <Notice tone="warning" role="status">No pudimos cargar los contadores. Los números aparecen cuando se recupere la conexión.</Notice>}
+      {counts.isError && (
+        <Notice tone="warning" role="status">
+          No pudimos cargar los contadores. Los números aparecen cuando se recupere la conexión.
+        </Notice>
+      )}
       <GlassCard className="flex flex-col gap-3 p-4">
         <div className="flex flex-wrap items-center gap-3">
+          <Button
+            type="button"
+            variant="outline"
+            className="md:hidden"
+            aria-expanded={filtersOpen}
+            aria-controls={FILTERS_ID}
+            onClick={() => setFiltersOpen((open) => !open)}
+          >
+            <SlidersHorizontal className="size-4" aria-hidden="true" />
+            Filtros{activeFilterCount > 0 ? ` (${activeFilterCount})` : ''}
+          </Button>
+          <div id={FILTERS_ID} className={`md:contents ${filtersOpen ? 'flex w-full flex-col gap-3' : 'max-md:hidden'}`}>
           <NativeSelect
             aria-label="Carrera"
-            className="w-auto min-w-48"
+            className="w-full md:w-auto md:min-w-48"
             value={filters.programId}
+            disabled={programs.isError}
             onChange={(event) => updateFilters({ programId: event.target.value })}
           >
             <NativeSelectOption value="">Todas las carreras</NativeSelectOption>
@@ -127,8 +176,9 @@ export function AttendanceRiskListPage() {
           </NativeSelect>
           <NativeSelect
             aria-label="Período"
-            className="w-auto min-w-48"
+            className="w-full md:w-auto md:min-w-48"
             value={filters.termId}
+            disabled={terms.isError}
             onChange={(event) => updateFilters({ termId: event.target.value })}
           >
             <NativeSelectOption value="">Todos los períodos</NativeSelectOption>
@@ -138,15 +188,19 @@ export function AttendanceRiskListPage() {
               </NativeSelectOption>
             ))}
           </NativeSelect>
-          {hasFilters && (
-            <Button variant="link" type="button" onClick={clearFilters}>
-              Limpiar filtros
-            </Button>
-          )}
-          <span role="status" aria-live="polite" className="text-size-14 text-ink-soft sm:ml-auto">
+          </div>
+          <span role="status" aria-live="polite" className="ml-auto text-size-14 text-ink-soft">
             {list.data ? `${total} ${total === 1 ? 'alumno' : 'alumnos'}` : ''}
           </span>
         </div>
+        {selectorsFailed && (
+          <Notice tone="warning" role="status" className="flex flex-wrap items-center justify-between gap-2">
+            <span>No pudimos cargar las carreras ni los períodos.</span>
+            <Button variant="link" type="button" onClick={retrySelectors}>
+              Reintentar
+            </Button>
+          </Notice>
+        )}
         <DataTable
           columns={buildAttendanceRiskColumns(basePath)}
           data={list.data?.items}
@@ -160,9 +214,17 @@ export function AttendanceRiskListPage() {
           className="table-fixed"
           emptyState={
             hasFilters ? (
-              <EmptyState title="No hay alumnos con estos filtros" description="Probá con otra carrera o período." />
+              <EmptyState
+                title="No hay alumnos con estos filtros"
+                description="Probá con otra carrera o período."
+                action={
+                  <Button variant="outline" onClick={clearFilters}>
+                    Limpiar filtros
+                  </Button>
+                }
+              />
             ) : (
-              EMPTY_WITHOUT_RISK
+              <AttendanceRiskEmptyWithoutRisk />
             )
           }
         />

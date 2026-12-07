@@ -16,7 +16,7 @@ export function buildAttendanceRiskColumns(basePath) {
       id: 'student',
       header: 'Alumno',
       enableSorting: false,
-      meta: { rowHeader: true, cardTitle: true, headerClassName: 'w-[22%]' },
+      meta: { rowHeader: true, cardTitle: true, headerClassName: 'w-[20%]' },
       cell: ({ row }) => {
         const item = row.original;
         return (
@@ -35,9 +35,9 @@ export function buildAttendanceRiskColumns(basePath) {
     },
     {
       id: 'subject',
-      header: 'Materia y comisión',
+      header: () => 'Materia y comisión',
       enableSorting: false,
-      meta: { headerClassName: 'w-[22%]' },
+      meta: { cardBlock: true, headerClassName: 'w-[20%]' },
       cell: ({ row }) => (
         <div className="flex min-w-0 flex-col whitespace-normal">
           <span className="font-semibold text-ink">{row.original.subjectName}</span>
@@ -49,14 +49,18 @@ export function buildAttendanceRiskColumns(basePath) {
     },
     {
       id: 'absences',
-      header: 'Inasistencias',
+      header: () => 'Inasistencias',
       enableSorting: false,
-      meta: { cardBlock: true, headerClassName: 'w-[26%]' },
+      meta: { cardBlock: true, headerClassName: 'w-[22%]' },
       cell: ({ row }) => {
         const item = row.original;
         return (
           <div className="flex min-w-0 flex-col gap-1.5">
-            <ProgressBar value={roundedAbsencePercent(item.absencePercent)} label="Inasistencias" tone={ATTENDANCE_RISK_STATUS[item.risk]?.progressTone} />
+            <ProgressBar
+              value={roundedAbsencePercent(item.absencePercent)}
+              ariaLabel="Inasistencias"
+              tone={ATTENDANCE_RISK_STATUS[item.risk]?.progressTone}
+            />
             <span className="text-size-12 tabular-nums text-ink-soft">
               {item.countableAbsences} de {item.classesHeld} clases · máx. {formatAbsencePercent(item.maxAbsencePercent)}
             </span>
@@ -68,14 +72,14 @@ export function buildAttendanceRiskColumns(basePath) {
       id: 'remaining',
       header: 'Restantes',
       enableSorting: false,
-      meta: { align: 'right', headerClassName: 'w-[9%]' },
+      meta: { align: 'right', hideInCard: true, headerClassName: 'w-[8%]' },
       cell: ({ row }) => <span className="tabular-nums">{row.original.remainingAbsences}</span>,
     },
     {
       id: 'lastClass',
       header: 'Última clase',
       enableSorting: false,
-      meta: { headerClassName: 'w-[11%]' },
+      meta: { headerClassName: 'w-[12%]' },
       cell: ({ row }) => (
         <time dateTime={row.original.lastClassDate} className="tabular-nums">
           {formatClassDate(row.original.lastClassDate)}
@@ -84,12 +88,16 @@ export function buildAttendanceRiskColumns(basePath) {
     },
     {
       id: 'status',
-      header: 'Estado',
+      header: () => 'Estado',
       enableSorting: false,
-      meta: { headerClassName: 'w-[10%]' },
+      meta: { headerClassName: 'w-[18%]' },
       cell: ({ row }) => {
         const status = ATTENDANCE_RISK_STATUS[row.original.risk];
-        return <StatusPill tone={status?.tone ?? 'neutral'}>{status?.pillLabel}</StatusPill>;
+        return (
+          <StatusPill tone={status?.tone ?? 'neutral'} className="whitespace-nowrap">
+            {status?.pillLabel}
+          </StatusPill>
+        );
       },
     },
   ];
