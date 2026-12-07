@@ -37,11 +37,27 @@ public class IdentityAuditRecorder {
                 assignment.getId(), describe(assignment), null, null));
     }
 
+    public void recordPreceptorCoverageReassigned(Long preceptorId, int targetCount, int reassignedCount, int alreadyAssignedCount) {
+        auditTrail.record(new AuditRecord(AuditAction.PRECEPTOR_ASSIGNED, AuditEntityType.PERSON,
+                preceptorId, null,
+                "batch;targets=" + targetCount + ";reassigned=" + reassignedCount + ";already=" + alreadyAssignedCount, null));
+    }
+
     private String describe(PreceptorAssignment assignment) {
-        String section = assignment.getSubjectSectionId() != null
-                ? "subjectSectionId=" + assignment.getSubjectSectionId()
-                : "courseSectionId=" + assignment.getCourseSectionId();
-        return "personId=" + assignment.getPersonId() + ";" + section;
+        return "personId=" + assignment.getPersonId() + ";" + describeTarget(assignment);
+    }
+
+    private String describeTarget(PreceptorAssignment assignment) {
+        if (assignment.getSubjectSectionId() != null) {
+            return "subjectSectionId=" + assignment.getSubjectSectionId();
+        }
+        if (assignment.getCourseSectionId() != null) {
+            return "courseSectionId=" + assignment.getCourseSectionId();
+        }
+        if (assignment.getProgramCohortId() != null) {
+            return "programCohortId=" + assignment.getProgramCohortId();
+        }
+        return "courseId=" + assignment.getCourseId();
     }
 
     public void recordStaffRoleChanged(Person person, String previousRole, String newRole, String reason) {

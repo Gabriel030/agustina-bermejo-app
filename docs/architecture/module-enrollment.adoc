@@ -16,7 +16,6 @@
 * `c.r.b.b.usecase.invoice.CreateAdHocInvoiceForCourseEnrollmentUseCase` (in Billing)
 * `c.r.b.i.service.CurrentStudentService` (in Identity)
 * `c.r.b.b.usecase.invoice.CreateAdHocInvoiceForProgramEnrollmentUseCase` (in Billing)
-* `c.r.b.b.api.AdmissionReceiptLookup` (in Billing)
 * `c.r.b.i.repository.StudentRepository` (in Identity)
 * `c.r.b.a.repository.CourseRepository` (in Academic structure)
 * `c.r.b.b.invoice.service.InvoiceIssuingService` (in Billing)

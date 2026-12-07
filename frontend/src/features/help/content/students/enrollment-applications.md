@@ -11,6 +11,8 @@ last_review: 2026-12-02
 
 Cuando alguien pide inscribirse a una carrera desde el Catálogo, la solicitud llega a **Solicitudes de ingreso**. Acá se revisa la documentación y se aprueba o se rechaza.
 
+![Lista de solicitudes de ingreso pendientes con el botón Revisar](/ayuda/capturas/solicitudes-de-ingreso.webp)
+
 ## Quién puede
 
 - **Preceptor, Administrativo y Subdirector:** ven la bandeja, aprueban y rechazan.

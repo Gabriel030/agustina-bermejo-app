@@ -88,8 +88,17 @@ describe('notificationDestination', () => {
     expect(notificationDestination({ type: 'SUBJECT_WITHDRAWN' }, 'PLATFORM_ADMIN')).toBeNull();
   });
 
-  it('gives the preceptor withdrawal notice no link for any role', () => {
-    ['DIRECTOR', 'ADMINISTRATIVO', 'SUBDIRECTOR', 'PRECEPTOR', 'DOCENTE', 'ALUMNO', null].forEach((role) => {
+  it('links the preceptor withdrawal notice to coverage for Director and Administrativo', () => {
+    expect(notificationDestination({ type: 'PRECEPTOR_WITHDRAWN', relatedEntityId: 9 }, 'DIRECTOR')).toBe('/director/preceptores');
+    expect(notificationDestination({ type: 'PRECEPTOR_WITHDRAWN', relatedEntityId: 9 }, 'ADMINISTRATIVO')).toBe('/administrativo/preceptores');
+  });
+
+  it('gives the Subdirector the preceptor withdrawal notice without a link, even though it inherits Administrativo', () => {
+    expect(notificationDestination({ type: 'PRECEPTOR_WITHDRAWN', relatedEntityId: 9 }, 'SUBDIRECTOR')).toBeNull();
+  });
+
+  it('gives the preceptor withdrawal notice no link for the other roles', () => {
+    ['PRECEPTOR', 'DOCENTE', 'ALUMNO', null].forEach((role) => {
       expect(notificationDestination({ type: 'PRECEPTOR_WITHDRAWN', relatedEntityId: 9 }, role)).toBeNull();
     });
   });

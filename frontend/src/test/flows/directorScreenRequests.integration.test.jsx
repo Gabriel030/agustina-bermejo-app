@@ -22,7 +22,7 @@ const DIRECTOR_SCREENS = [
   'financiero', 'alumnos', 'listas-de-espera', 'periodos', 'oferta-academica', 'oferta-academica/calendario',
   'reuniones-informativas', 'gestion-academica', 'aprobaciones', 'cierres-de-comision', 'mesas-de-examen', 'esquemas-evaluacion',
   'financiero/anios-lectivos', 'facturacion', 'precios', 'descuentos', 'corridas-de-facturacion',
-  'constancias', 'personal', 'importacion-inicial', 'ajustes-del-instituto', 'whatsapp',
+  'constancias', 'personal', 'importacion-inicial', 'ajustes-del-instituto', 'whatsapp', 'preceptores',
 ];
 
 const EMPTY_LISTS = [

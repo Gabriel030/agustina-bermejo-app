@@ -44,7 +44,18 @@ beforeEach(() => {
 
 describe('SUBDIRECTOR inherits ADMINISTRATIVO', () => {
   it('shows the same menu as administrativo plus Roles y permisos', () => {
-    expect(labelsOf('subdirector')).toEqual([...labelsOf('administrativo').filter((label) => label !== DENIED_LABEL), 'Roles y permisos']);
+    expect(labelsOf('subdirector')).toEqual([
+      ...labelsOf('administrativo').filter((label) => label !== DENIED_LABEL && label !== 'Preceptores'),
+      'Roles y permisos',
+    ]);
+  });
+
+  it('keeps the preceptor coverage out of the subdirector menu, routes and pages', () => {
+    expect(labelsOf('administrativo')).toContain('Preceptores');
+    expect(labelsOf('director')).toContain('Preceptores');
+    expect(labelsOf('subdirector')).not.toContain('Preceptores');
+    expect(roleRoutesFor('subdirector').map((route) => route.path)).not.toContain('preceptores');
+    expect(pagesFor('subdirector')).not.toContain('preceptores');
   });
 
   it('keeps Emitir por excepción out of the subdirector menu, routes and pages', () => {
@@ -59,7 +70,7 @@ describe('SUBDIRECTOR inherits ADMINISTRATIVO', () => {
 
   it('gets every screen that administrativo gets, and the permissions screen', () => {
     const subdirectorPaths = roleRoutesFor('subdirector').map((route) => route.path);
-    const administrativoPaths = roleRoutesFor('administrativo').map((route) => route.path).filter((path) => path !== DENIED_TO_SUBDIRECTOR && path !== 'constancias/excepciones/:id');
+    const administrativoPaths = roleRoutesFor('administrativo').map((route) => route.path).filter((path) => path !== DENIED_TO_SUBDIRECTOR && path !== 'constancias/excepciones/:id' && path !== 'preceptores');
     expect(subdirectorPaths).toEqual(expect.arrayContaining(administrativoPaths));
     expect(subdirectorPaths).toContain('permisos');
   });
@@ -69,7 +80,7 @@ describe('SUBDIRECTOR inherits ADMINISTRATIVO', () => {
   });
 
   it('keeps the subdirector pages in the layout pages list', () => {
-    expect(pagesFor('subdirector')).toEqual(expect.arrayContaining(pagesFor('administrativo').filter((slug) => slug !== DENIED_TO_SUBDIRECTOR)));
+    expect(pagesFor('subdirector')).toEqual(expect.arrayContaining(pagesFor('administrativo').filter((slug) => slug !== DENIED_TO_SUBDIRECTOR && slug !== 'preceptores')));
   });
 
   it('sends a subdirector who opens an administrativo link to the same screen under /subdirector', () => {

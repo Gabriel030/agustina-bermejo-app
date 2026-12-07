@@ -28,10 +28,25 @@ const COUNT = {
   segmented: 'font-heading text-size-16 font-bold tabular-nums',
 };
 
-export function KpiFilterChip({ label, count, pressed, onClick, variant = 'card', ariaLabel, tone }) {
+export function KpiFilterChip({ label, count, pressed, onClick, variant = 'card', ariaLabel, tone, countFirst = false, className }) {
   const isCard = variant === 'card';
   const isSegmented = variant === 'segmented';
   const countClass = cn(COUNT[variant], isSegmented && !pressed && 'text-ink', tone === 'danger' && !pressed && 'text-danger');
+  if (countFirst && isSegmented) {
+    return (
+      <button
+        type="button"
+        aria-pressed={pressed}
+        aria-label={ariaLabel}
+        data-state={pressed ? 'on' : 'off'}
+        onClick={onClick}
+        className={cn(chip({ variant, pressed: !!pressed }), 'gap-2.5', className)}
+      >
+        <b className={countClass}>{count}</b>
+        <span className="whitespace-nowrap text-size-14">{label}</span>
+      </button>
+    );
+  }
   return (
     <button
       type="button"
@@ -39,7 +54,7 @@ export function KpiFilterChip({ label, count, pressed, onClick, variant = 'card'
       aria-label={ariaLabel}
       data-state={isSegmented ? (pressed ? 'on' : 'off') : undefined}
       onClick={onClick}
-      className={chip({ variant, pressed: !!pressed })}
+      className={cn(chip({ variant, pressed: !!pressed }), className)}
     >
       {isCard ? <b className={countClass}>{count}</b> : isSegmented ? null : <span className={countClass}>{count}</span>}
       {isCard && ' '}

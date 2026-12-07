@@ -1,13 +1,14 @@
 import { useSlidingIndicator } from '@/hooks/useSlidingIndicator';
+import { cn } from '@/lib/utils';
 
-export function KpiSegmentedGroup({ label, children }) {
+export function KpiSegmentedGroup({ label, children, className }) {
   const { containerRef, rect } = useSlidingIndicator('[data-state="on"]');
   return (
     <div
       ref={containerRef}
       role="group"
       aria-label={label}
-      className="relative grid w-full grid-cols-2 gap-0.5 rounded-(--r-seg) border border-border bg-surface p-1 max-sm:[&>button:last-of-type:nth-of-type(odd)]:col-span-2 sm:flex sm:w-fit sm:max-w-full sm:flex-wrap"
+      className={cn("relative grid w-full grid-cols-2 gap-0.5 rounded-(--r-seg) border border-border bg-surface p-1 max-sm:[&>button:last-of-type:nth-of-type(odd)]:col-span-2 sm:flex sm:w-fit sm:max-w-full sm:flex-wrap", className)}
     >
       {rect && (
         <span

@@ -51,6 +51,15 @@ public class PreceptorCoverageFinder {
         return withoutActivePreceptor(courseIds, preceptorAssignmentRepository::findCourseIdsWithActivePreceptor);
     }
 
+    public Set<Long> targetIdsWithoutActivePreceptor(PreceptorTargetKind kind, Collection<Long> targetIds) {
+        return switch (kind) {
+            case SUBJECT_SECTION -> subjectSectionIdsWithoutActivePreceptor(targetIds);
+            case COURSE_SECTION -> courseSectionIdsWithoutActivePreceptor(targetIds);
+            case PROGRAM_COHORT -> programCohortIdsWithoutActivePreceptor(targetIds);
+            case COURSE -> courseIdsWithoutActivePreceptor(targetIds);
+        };
+    }
+
     private Set<Long> withoutActivePreceptor(Collection<Long> targetIds, Function<Collection<Long>, List<Long>> withActivePreceptor) {
         if (targetIds.isEmpty()) {
             return Set.of();

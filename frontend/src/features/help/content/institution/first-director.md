@@ -11,6 +11,8 @@ last_review: 2026-12-02
 
 Para dar de alta un instituto nuevo junto con su primer Director.
 
+![Pantalla Primer Director con los datos de la institución y del Director](/ayuda/capturas/primer-director.webp)
+
 ## Quién puede
 
 Solo el administrador de la plataforma. Al entrar, la pantalla de inicio lleva directo a «Primer director».

@@ -1,6 +1,3 @@
-academicstructure<->attendance
-academicstructure<->billing
-academicstructure<->enrollment
 attendance<->billing
 attendance<->enrollment
 attendance<->evaluation
