@@ -211,6 +211,10 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `PAYMENT_REJECTION_REASON_TOO_LONG` | no | `PaymentRejectionReasonTooLongException` | billing |
 | `PAYMENT_REVIEW_NOTE_TOO_LONG` | no | `PaymentReviewNoteTooLongException` | billing |
 | `PRECEPTOR_ASSIGNMENT_TARGET_INVALID` | no | `PreceptorAssignmentTargetInvalidException` | identity |
+| `PRECEPTOR_COVERAGE_DATES_INVALID` | no | `PreceptorCoverageDatesInvalidException` | identity |
+| `PRECEPTOR_COVERAGE_SAME_PERSON` | no | `PreceptorCoverageSamePersonException` | identity |
+| `PRECEPTOR_COVERAGE_START_IN_PAST` | no | `PreceptorCoverageStartInPastException` | identity |
+| `PRECEPTOR_COVERAGE_TARGETS_REQUIRED` | no | `PreceptorCoverageTargetsRequiredException` | identity |
 | `PREREQUISITE_NOT_MET` | no | `PrerequisiteNotMetException` | enrollment |
 | `PRICE_FILTER_CONFLICT` | no | `PriceFilterConflictException` | billing |
 | `PROGRAM_ENROLLMENT_COHORT_REQUIRED` | no | `ProgramEnrollmentCohortRequiredException` | enrollment |
@@ -359,6 +363,7 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `PERSON_NOT_FOUND` | no | `PersonNotFoundException` | identity |
 | `PRECEPTOR_ASSIGNMENT_NOT_FOUND` | no | `PreceptorAssignmentNotFoundException` | identity |
 | `PRECEPTOR_ASSIGNMENT_SECTION_NOT_FOUND` | no | `PreceptorAssignmentSectionNotFoundException` | identity |
+| `PRECEPTOR_COVERAGE_NOT_FOUND` | no | `PreceptorCoverageNotFoundException` | identity |
 | `PREREQUISITE_NOT_FOUND` | no | `PrerequisiteNotFoundException` | academicstructure |
 | `PRICE_NOT_FOUND` | no | `PriceNotFoundException` | billing |
 | `PRICE_VERSION_NOT_FOUND` | no | `PriceVersionNotFoundException` | billing |
@@ -640,6 +645,13 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `PRECEPTOR_ASSIGNMENT_ALREADY_EXISTS` | no | `PreceptorAssignmentAlreadyExistsException` | identity |
 | `PRECEPTOR_COVERAGE_BATCH_TOO_LARGE` | no | `PreceptorCoverageBatchTooLargeException` | identity |
 | `PRECEPTOR_COVERAGE_DESTINATION_INVALID` | no | `PreceptorCoverageDestinationInvalidException` | identity |
+| `PRECEPTOR_COVERAGE_HOLDER_NOT_ACTIVE` | no | `PreceptorCoverageHolderNotActiveException` | identity |
+| `PRECEPTOR_COVERAGE_NOT_CANCELLABLE` | no | `PreceptorCoverageNotCancellableException` | identity |
+| `PRECEPTOR_COVERAGE_NOT_ENDABLE` | no | `PreceptorCoverageNotEndableException` | identity |
+| `PRECEPTOR_COVERAGE_OVERLAP` | no | `PreceptorCoverageOverlapException` | identity |
+| `PRECEPTOR_COVERAGE_REPLACEMENT_ALREADY_ASSIGNED` | no | `PreceptorCoverageReplacementAlreadyAssignedException` | identity |
+| `PRECEPTOR_COVERAGE_REPLACEMENT_NOT_ACTIVE` | no | `PreceptorCoverageReplacementNotActiveException` | identity |
+| `PRECEPTOR_COVERAGE_TARGET_NOT_ASSIGNED_TO_HOLDER` | no | `PreceptorCoverageTargetNotAssignedToHolderException` | identity |
 | `PRECEPTOR_COVERAGE_TARGET_NOT_UNCOVERED` | no | `PreceptorCoverageTargetNotUncoveredException` | identity |
 | `PRECEPTOR_ROLE_REQUIRED` | no | `PreceptorRoleRequiredException` | identity |
 | `PREREQUISITE_ALREADY_EXISTS` | no | `PrerequisiteAlreadyExistsException` | academicstructure |
@@ -1054,6 +1066,9 @@ Se asume idempotentes por contrato HTTP los PUT y DELETE. Los POST y PATCH de ab
 | POST | `/payments/{paymentId}/chargebacks/preview` | `PaymentReversalPreviewController#previewChargebackRegistration` |
 | POST | `/preceptor-assignments` | `PreceptorAssignmentController#assign` |
 | POST | `/preceptor-coverage/reassign` | `PreceptorCoverageController#reassign` |
+| POST | `/preceptor-coverages` | `PreceptorReplacementController#create` |
+| POST | `/preceptor-coverages/{id}/cancel` | `PreceptorReplacementController#cancel` |
+| POST | `/preceptor-coverages/{id}/end` | `PreceptorReplacementController#end` |
 | POST | `/price-versions/{priceVersionId}/cancellation` | `PriceController#cancelScheduledPriceVersion` |
 | POST | `/prices/{priceId}/versions` | `PriceController#publishPriceVersion` |
 | POST | `/prices/{priceId}/versions/impact` | `PriceController#getPriceChangeImpact` |
