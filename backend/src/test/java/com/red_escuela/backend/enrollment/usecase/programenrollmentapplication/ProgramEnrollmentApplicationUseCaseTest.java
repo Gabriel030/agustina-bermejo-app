@@ -71,7 +71,7 @@ class ProgramEnrollmentApplicationUseCaseTest extends AbstractIntegrationTest {
     private EntityManagerFactory entityManagerFactory;
 
     @Autowired
-    private ListMyProgramEnrollmentApplicationsUseCase listMyProgramEnrollmentApplicationsUseCase;
+    private ListMyProgramEnrollmentApplicationViewsUseCase listMyProgramEnrollmentApplicationViewsUseCase;
 
     @Autowired
     private com.red_escuela.backend.billing.configuration.service.BillingConfigurationReader configurationReader;
@@ -262,7 +262,7 @@ class ProgramEnrollmentApplicationUseCaseTest extends AbstractIntegrationTest {
         ProgramEnrollmentApplication application = requestApplication("81000001");
 
         assertThat(application.getStatus()).isEqualTo(ProgramEnrollmentApplicationStatus.PENDING);
-        assertThat(application.getAdmissionInvoice()).isNull();
+        assertThat(application.getAdmissionInvoiceId()).isNull();
         assertThat(admissionInvoicesOf(application.getStudent())).isZero();
     }
 
@@ -322,7 +322,7 @@ class ProgramEnrollmentApplicationUseCaseTest extends AbstractIntegrationTest {
         entityManager.clear();
         ProgramEnrollmentApplication approved = entityManager.find(ProgramEnrollmentApplication.class, application.getId());
         assertThat(approved.getStatus()).isEqualTo(ProgramEnrollmentApplicationStatus.APPROVED);
-        Invoice invoice = approved.getAdmissionInvoice();
+        Invoice invoice = entityManager.find(Invoice.class, approved.getAdmissionInvoiceId());
         assertThatInvoice(invoice).isPending();
         assertThat(invoice.getAmounts().linesTotal().value()).isEqualTo(ars(50000));
         assertThat(invoice.getDueDate()).isEqualTo(LocalDate.now().plusDays(configurationReader.requireYearTermsEffectiveOn(entityManager.find(ProgramYearBillingTemplate.class, approved.getProgramCohort().getTemplateId()).programId(), entityManager.find(ProgramYearBillingTemplate.class, approved.getProgramCohort().getTemplateId()).termId(), LocalDate.of(2100, 1, 1)).lateEnrollmentFeeDueDays()));
@@ -333,6 +333,28 @@ class ProgramEnrollmentApplicationUseCaseTest extends AbstractIntegrationTest {
         assertThatThrownBy(() -> approveProgramEnrollmentApplicationUseCase.approve(new ApproveProgramEnrollmentApplicationCommand(application.getId(), persistPreceptor())))
                 .isInstanceOf(InvalidProgramEnrollmentApplicationStateException.class);
         assertThat(admissionInvoicesOf(approved.getStudent())).isEqualTo(1L);
+    }
+
+    @Autowired
+    private com.red_escuela.backend.enrollment.repository.ProgramEnrollmentApplicationRepository applicationRepository;
+
+    @Test
+    void admissionInvoiceIdsOfApprovedOnlyIncludeApprovedApplicationsWithAnInvoice() {
+        ProgramEnrollmentApplication pending = requestApplication("81000020");
+        ProgramEnrollmentApplication rejected = requestApplication("81000021");
+        ProgramEnrollmentApplication approved = requestApplication("81000022");
+        rejectProgramEnrollmentApplicationUseCase.reject(
+                new RejectProgramEnrollmentApplicationCommand(rejected.getId(), persistPreceptor(), "Documentación ilegible"));
+        approveProgramEnrollmentApplicationUseCase.approve(new ApproveProgramEnrollmentApplicationCommand(approved.getId(), persistPreceptor()));
+        entityManager.flush();
+        entityManager.clear();
+
+        assertThat(applicationRepository.findAdmissionInvoiceIdsOfApproved(pending.getStudent().getId(), pending.getProgram().getId())).isEmpty();
+        assertThat(applicationRepository.findAdmissionInvoiceIdsOfApproved(rejected.getStudent().getId(), rejected.getProgram().getId())).isEmpty();
+        Long invoiceId = entityManager.find(ProgramEnrollmentApplication.class, approved.getId()).getAdmissionInvoiceId();
+        assertThat(applicationRepository.findAdmissionInvoiceIdsOfApproved(approved.getStudent().getId(), approved.getProgram().getId()))
+                .containsExactly(invoiceId);
+        assertThat(applicationRepository.findAdmissionInvoiceIdsOfApproved(approved.getStudent().getId(), approved.getProgram().getId() + 9999)).isEmpty();
     }
 
     @Test
@@ -347,7 +369,7 @@ class ProgramEnrollmentApplicationUseCaseTest extends AbstractIntegrationTest {
         entityManager.clear();
         ProgramEnrollmentApplication rejected = entityManager.find(ProgramEnrollmentApplication.class, application.getId());
         assertThat(rejected.getStatus()).isEqualTo(ProgramEnrollmentApplicationStatus.REJECTED);
-        assertThat(rejected.getAdmissionInvoice()).isNull();
+        assertThat(rejected.getAdmissionInvoiceId()).isNull();
         assertThat(admissionInvoicesOf(rejected.getStudent())).isZero();
     }
 
@@ -372,7 +394,7 @@ class ProgramEnrollmentApplicationUseCaseTest extends AbstractIntegrationTest {
     void aMercadoPagoPaymentPaysTheAdmissionInvoiceWhichHasNoEnrollmentYet() {
         ProgramEnrollmentApplication application = requestApplication("81900001");
         approveProgramEnrollmentApplicationUseCase.approve(new ApproveProgramEnrollmentApplicationCommand(application.getId(), persistPreceptor()));
-        Invoice invoice = application.getAdmissionInvoice();
+        Invoice invoice = entityManager.find(Invoice.class, application.getAdmissionInvoiceId());
         entityManager.flush();
         String mpPaymentId = "mp-" + System.nanoTime();
         UUID publicReference = UUID.randomUUID();
@@ -399,7 +421,7 @@ class ProgramEnrollmentApplicationUseCaseTest extends AbstractIntegrationTest {
         ProgramEnrollmentApplication application = requestApplication("81900002");
         Person preceptor = persistPreceptor();
         approveProgramEnrollmentApplicationUseCase.approve(new ApproveProgramEnrollmentApplicationCommand(application.getId(), preceptor));
-        Invoice invoice = application.getAdmissionInvoice();
+        Invoice invoice = entityManager.find(Invoice.class, application.getAdmissionInvoiceId());
         entityManager.flush();
         var receipt = uploadPaymentReceiptUseCase.upload(invoice.getId(), application.getStudent().getId(),
                 new org.springframework.mock.web.MockMultipartFile("comprobante", "c.pdf", "application/pdf", "%PDF-1.4".getBytes()));
@@ -473,22 +495,25 @@ class ProgramEnrollmentApplicationUseCaseTest extends AbstractIntegrationTest {
     @Autowired
     private AdmissionInvoiceReceiptFinder admissionInvoiceReceiptFinder;
 
+    @Autowired
+    private com.red_escuela.backend.enrollment.service.AdmissionInvoiceViewFinder admissionInvoiceViewFinder;
+
     @Test
     @Tag("D-227")
     void theAdmissionInvoiceSummaryExposesTheLatestReceiptStatusWhileItIsUnderReview() {
         ProgramEnrollmentApplication application = requestApplication("81900007");
         approveProgramEnrollmentApplicationUseCase.approve(new ApproveProgramEnrollmentApplicationCommand(application.getId(), persistPreceptor()));
-        Invoice invoice = application.getAdmissionInvoice();
+        Invoice invoice = entityManager.find(Invoice.class, application.getAdmissionInvoiceId());
         entityManager.flush();
         assertThat(ProgramEnrollmentApplicationResponse.from(application,
-                admissionInvoiceReceiptFinder::findLatestReceiptByAdmissionInvoiceId).admissionInvoice().receiptStatus()).isNull();
+                admissionInvoiceViewFinder::findByAdmissionInvoiceId, admissionInvoiceReceiptFinder::findLatestReceiptByAdmissionInvoiceId).admissionInvoice().receiptStatus()).isNull();
 
         uploadPaymentReceiptUseCase.upload(invoice.getId(), application.getStudent().getId(),
                 new org.springframework.mock.web.MockMultipartFile("comprobante", "c.pdf", "application/pdf", "%PDF-1.4".getBytes()));
         entityManager.flush();
 
         ProgramEnrollmentApplicationResponse response = ProgramEnrollmentApplicationResponse.from(application,
-                admissionInvoiceReceiptFinder::findLatestReceiptByAdmissionInvoiceId);
+                admissionInvoiceViewFinder::findByAdmissionInvoiceId, admissionInvoiceReceiptFinder::findLatestReceiptByAdmissionInvoiceId);
         assertThat(response.admissionInvoice().receiptStatus()).isEqualTo("PENDING_REVIEW");
         assertThat(response.admissionInvoice().receiptUploadedAt()).isNotNull();
     }
@@ -512,11 +537,7 @@ class ProgramEnrollmentApplicationUseCaseTest extends AbstractIntegrationTest {
         entityManager.clear();
 
         List<ProgramEnrollmentApplicationResponse> responses = QueryCountAssertions.assertAtMostQueries(entityManagerFactory, APPLICATION_LIST_QUERIES,
-                () -> listMyProgramEnrollmentApplicationsUseCase.list(student.getId()).stream()
-                        .map(application -> ProgramEnrollmentApplicationResponse.from(application,
-                                admissionInvoiceReceiptFinder::findLatestReceiptByAdmissionInvoiceId,
-                                applicationId -> programEnrollmentRepository.findIdByAdmissionApplicationId(applicationId).orElse(null)))
-                        .toList());
+                () -> listMyProgramEnrollmentApplicationViewsUseCase.list(student.getId()));
 
         assertThat(responses).hasSize(4).allSatisfy(response -> assertThat(response.admissionInvoice()).isNotNull());
     }
@@ -526,8 +547,8 @@ class ProgramEnrollmentApplicationUseCaseTest extends AbstractIntegrationTest {
     void theApplicationResponseExposesTheLinkedEnrollmentIdOnlyWhenOneExists() {
         ProgramEnrollmentApplication application = requestApplication("81900008");
 
-        assertThat(ProgramEnrollmentApplicationResponse.from(application).programEnrollmentId()).isNull();
-        assertThat(ProgramEnrollmentApplicationResponse.from(application, invoiceId -> null, applicationId -> 77L).programEnrollmentId()).isEqualTo(77L);
+        assertThat(ProgramEnrollmentApplicationResponse.withoutAdmissionInvoice(application).programEnrollmentId()).isNull();
+        assertThat(ProgramEnrollmentApplicationResponse.from(application, invoiceId -> null, invoiceId -> null, applicationId -> 77L).programEnrollmentId()).isEqualTo(77L);
     }
 
     @Autowired

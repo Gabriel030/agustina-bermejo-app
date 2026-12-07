@@ -8,7 +8,7 @@ const TONE_CLASSES = {
   danger: 'bg-danger',
 };
 
-export function ProgressBar({ value, label, tone = 'accent', showValue = true, className }) {
+export function ProgressBar({ value, label, ariaLabel, tone = 'accent', showValue = true, className }) {
   const clamped = Math.min(100, Math.max(0, Number(value) || 0));
   const text = formatChartValue(clamped, { unit: 'percent' });
 
@@ -22,7 +22,7 @@ export function ProgressBar({ value, label, tone = 'accent', showValue = true, c
       )}
       <div
         role="progressbar"
-        aria-label={label ?? 'Progreso'}
+        aria-label={ariaLabel ?? label ?? 'Progreso'}
         aria-valuemin={0}
         aria-valuemax={100}
         aria-valuenow={clamped}
