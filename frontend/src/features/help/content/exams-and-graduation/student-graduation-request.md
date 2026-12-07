@@ -11,6 +11,8 @@ last_review: 2026-12-02
 
 Pedir tu egreso cuando completaste el plan de estudios.
 
+![Pestaña Trámites de Mis carreras con el botón Solicitar egreso](/ayuda/capturas/solicitud-de-egreso.webp)
+
 ## Quién puede
 
 - **Alumno.**

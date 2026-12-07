@@ -11,6 +11,8 @@ last_review: 2026-12-02
 
 Una comisión es un grupo de cursada de una materia, con su docente titular, su aula, su horario y su cupo. Se arman dentro de un ciclo de oferta: un período más una carrera o un curso. Después cada comisión necesita al menos un preceptor. Sin eso, la cohorte no se puede abrir.
 
+![Alta de ciclo académico con el período y el tipo de oferta](/ayuda/capturas/asignar-comisiones.webp)
+
 ## Quién puede
 
 - Preceptor: arma el ciclo y sus comisiones, y lo envía a aprobación.
