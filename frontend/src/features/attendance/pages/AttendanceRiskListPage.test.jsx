@@ -76,7 +76,7 @@ describe('AttendanceRiskListPage', () => {
     mockListing();
     renderPage();
 
-    const bar = await screen.findByRole('progressbar', { name: 'Ausencias' });
+    const bar = await screen.findByRole('progressbar', { name: 'Inasistencias' });
     expect(bar).toHaveAttribute('aria-valuenow', '38');
     expect(bar).toHaveAttribute('aria-valuetext', '38 %');
   });
@@ -85,13 +85,13 @@ describe('AttendanceRiskListPage', () => {
     const requests = mockListing();
     renderPage();
 
-    await userEvent.click(await screen.findByRole('button', { name: /^Libres/ }));
+    await userEvent.click(await screen.findByRole('button', { name: /^Superaron el máximo/ }));
 
     await waitFor(() => expect(requests.at(-1)).toMatchObject({ status: 'FREE', page: '0', size: '20' }));
     expect(screen.getByTestId('location')).toHaveTextContent('?status=FREE');
-    expect(screen.getByRole('button', { name: /^Libres/ })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByRole('button', { name: /^Superaron el máximo/ })).toHaveAttribute('aria-pressed', 'true');
 
-    await userEvent.click(screen.getByRole('button', { name: /^Libres/ }));
+    await userEvent.click(screen.getByRole('button', { name: /^Superaron el máximo/ }));
     await waitFor(() => expect(requests.at(-1)).not.toHaveProperty('status'));
     expect(screen.getByTestId('location')).not.toHaveTextContent('status=');
   });
@@ -162,7 +162,7 @@ describe('AttendanceRiskListPage', () => {
 
     expect(await screen.findByRole('link', { name: 'Ver detalle de Lucía Gómez, Matemática I' })).toBeInTheDocument();
     expect(screen.getByText('No pudimos cargar los contadores. Los números aparecen cuando se recupere la conexión.')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /^Libres/ })).toHaveTextContent('–');
+    expect(screen.getByRole('button', { name: /^Superaron el máximo/ })).toHaveTextContent('–');
   });
 
   it('showsTheCardLayoutWithTheClassCountOnCompactScreens', async () => {

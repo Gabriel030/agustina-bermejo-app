@@ -35,7 +35,7 @@ describe('SubdirectorLayout', () => {
 
     await user.click(screen.getByRole('button', { name: 'Académico' }));
     const rows = screen.getAllByRole('button', { name: /\(\d+\)$/ });
-    expect(rows.map((row) => row.textContent)).toEqual(['Oferta y períodos(3)', 'Cursada(3)', 'Egresos y certificados(5)']);
+    expect(rows.map((row) => row.textContent)).toEqual(['Oferta y períodos(3)', 'Cursada(4)', 'Egresos y certificados(5)']);
     await user.click(rows[2]);
     expect(screen.queryByRole('link', { name: 'Emitir por excepción' })).not.toBeInTheDocument();
   });

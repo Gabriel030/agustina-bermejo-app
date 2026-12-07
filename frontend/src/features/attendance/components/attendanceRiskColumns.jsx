@@ -49,14 +49,14 @@ export function buildAttendanceRiskColumns(basePath) {
     },
     {
       id: 'absences',
-      header: 'Ausencias',
+      header: 'Inasistencias',
       enableSorting: false,
       meta: { cardBlock: true, headerClassName: 'w-[26%]' },
       cell: ({ row }) => {
         const item = row.original;
         return (
           <div className="flex min-w-0 flex-col gap-1.5">
-            <ProgressBar value={roundedAbsencePercent(item.absencePercent)} label="Ausencias" tone={ATTENDANCE_RISK_STATUS[item.risk]?.progressTone} />
+            <ProgressBar value={roundedAbsencePercent(item.absencePercent)} label="Inasistencias" tone={ATTENDANCE_RISK_STATUS[item.risk]?.progressTone} />
             <span className="text-size-12 tabular-nums text-ink-soft">
               {item.countableAbsences} de {item.classesHeld} clases · máx. {formatAbsencePercent(item.maxAbsencePercent)}
             </span>

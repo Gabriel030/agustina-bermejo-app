@@ -94,7 +94,7 @@ describe('StaffHome', () => {
     expect(screen.getByText('Alumnos en riesgo')).toBeInTheDocument();
     const risk = screen.getByRole('region', { name: 'Alumnos en riesgo' });
     expect(await within(risk).findByText('2')).toBeInTheDocument();
-    expect(within(risk).getByRole('link', { name: '1 libre' })).toHaveAttribute('href', '/director/asistencia/en-riesgo?status=FREE');
+    expect(within(risk).getByRole('link', { name: '1 superó el máximo' })).toHaveAttribute('href', '/director/asistencia/en-riesgo?status=FREE');
     expect(within(risk).getByRole('link', { name: '1 cerca del límite' })).toHaveAttribute('href', '/director/asistencia/en-riesgo?status=NEAR_LIMIT');
   });
 

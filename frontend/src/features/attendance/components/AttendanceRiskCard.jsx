@@ -6,10 +6,10 @@ import { StatusPill } from '@/components/StatusPill';
 import { InfoTip } from '@/components/charts/InfoTip';
 import { Button } from '@/components/ui/button';
 import { useAttendanceRiskCount } from '@/features/attendance/hooks/useAttendanceRisk';
-import { pluralizeFreeCount } from '@/features/attendance/lib/attendanceRiskList';
+import { exceededMaximumCount } from '@/features/attendance/lib/attendanceRiskList';
 
 const CARD_TITLE = 'Alumnos en riesgo';
-const CARD_TIP = 'Alumnos con ausencias por encima del 80 % del máximo permitido en su materia. Se calcula al consultar, no se guarda.';
+const CARD_TIP = 'Alumnos con inasistencias por encima del 80 % del máximo permitido en su materia. Se calcula al consultar, no se guarda.';
 const CHIP_FOCUS = 'rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--focus-ring)';
 
 function CardHeader() {
@@ -77,7 +77,7 @@ function CardCounts({ listPath, counts }) {
       <span className="font-heading text-size-greeting font-semibold leading-none tabular-nums text-ink">{counts.total}</span>
       <div className="flex flex-wrap gap-2">
         <Link to={`${listPath}?status=FREE`} className={CHIP_FOCUS}>
-          <StatusPill tone="danger">{pluralizeFreeCount(counts.free)}</StatusPill>
+          <StatusPill tone="danger">{exceededMaximumCount(counts.free)}</StatusPill>
         </Link>
         <Link to={`${listPath}?status=NEAR_LIMIT`} className={CHIP_FOCUS}>
           <StatusPill tone="warning">{counts.nearLimit} cerca del límite</StatusPill>

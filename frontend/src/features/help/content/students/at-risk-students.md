@@ -18,13 +18,13 @@ Muestra los alumnos que están cerca de pasarse del máximo de inasistencias de 
 ## Pasos
 
 1. Entrá a **Alumnos en riesgo** desde el menú de **Cursada** o tocando la tarjeta del inicio.
-2. Arriba ves el total y dos filtros: **Libres** (ya superaron el máximo) y **Cerca del límite** (están a punto de superarlo). Tocá uno para ver solo ese grupo.
+2. Arriba ves el total y dos filtros: **Superaron el máximo** (ya pasaron el máximo de inasistencias) y **Cerca del límite** (están a punto de pasarlo). Tocá uno para ver solo ese grupo.
 3. Usá **Carrera** y **Período** para acotar el listado.
 4. Tocá el nombre de un alumno para ver su ficha.
 
 ## Reglas
 
-- El porcentaje es de ausencias sobre el máximo permitido de cada materia. Por ejemplo, «28 % de 30 %» significa que el alumno tiene inasistencias en un 28 % de las clases, y que el máximo es 30 %.
+- En cada fila, «3 de 8 clases» significa que el alumno tuvo 3 inasistencias en 8 clases dadas, y «máx. 25 %» es el máximo de inasistencias permitido en esa materia.
 - Se calcula cada vez que abrís la pantalla. No se guarda.
 - **Cerca del límite** significa que el alumno llegó al 80 % del máximo permitido, pero todavía no lo superó.
 

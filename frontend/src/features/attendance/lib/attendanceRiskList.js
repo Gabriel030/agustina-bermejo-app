@@ -4,7 +4,7 @@ import { formatDecimal } from '@/lib/formatNumber';
 export const ATTENDANCE_RISK_PAGE_SIZE = 20;
 
 export const ATTENDANCE_RISK_STATUS = {
-  FREE: { label: 'Libres', pillLabel: 'Libre', tone: 'danger', progressTone: 'danger' },
+  FREE: { label: 'Superaron el máximo', pillLabel: 'Superó el máximo', tone: 'danger', progressTone: 'danger' },
   NEAR_LIMIT: { label: 'Cerca del límite', pillLabel: 'Cerca del límite', tone: 'warning', progressTone: 'warning' },
 };
 
@@ -50,8 +50,8 @@ export function formatClassDate(isoDate) {
   return formatearFecha(isoDate) ?? '—';
 }
 
-export function pluralizeFreeCount(count) {
-  return `${count} ${count === 1 ? 'libre' : 'libres'}`;
+export function exceededMaximumCount(count) {
+  return `${count} ${count === 1 ? 'superó' : 'superaron'} el máximo`;
 }
 
 export function attendanceRiskStudentLabel(item) {

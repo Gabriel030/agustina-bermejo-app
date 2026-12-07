@@ -20,7 +20,7 @@ const PAGE_TITLE = 'Alumnos en riesgo';
 
 const PAGE_HELP = (
   <InfoTip label="Qué es esta pantalla">
-    Alumnos con ausencias por encima del 80 % del máximo permitido en su materia. Se calcula al consultar, no se guarda.
+    Alumnos con inasistencias por encima del 80 % del máximo permitido en su materia. Se calcula al consultar, no se guarda.
   </InfoTip>
 );
 
@@ -96,7 +96,7 @@ export function AttendanceRiskListPage() {
         />
         <KpiFilterChip
           variant="segmented"
-          label="Libres"
+          label="Superaron el máximo"
           count={countOf(counts.data?.free)}
           pressed={filters.status === 'FREE'}
           onClick={() => updateFilters({ status: filters.status === 'FREE' ? null : 'FREE' })}

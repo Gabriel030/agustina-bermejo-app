@@ -25,7 +25,7 @@ describe('AttendanceRiskCard', () => {
 
     const card = await screen.findByRole('region', { name: 'Alumnos en riesgo' });
     expect(await within(card).findByText('27')).toBeInTheDocument();
-    expect(within(card).getByRole('link', { name: '4 libres' })).toHaveAttribute('href', '/director/asistencia/en-riesgo?status=FREE');
+    expect(within(card).getByRole('link', { name: '4 superaron el máximo' })).toHaveAttribute('href', '/director/asistencia/en-riesgo?status=FREE');
     expect(within(card).getByRole('link', { name: '23 cerca del límite' })).toHaveAttribute(
       'href',
       '/director/asistencia/en-riesgo?status=NEAR_LIMIT',
@@ -39,7 +39,7 @@ describe('AttendanceRiskCard', () => {
 
     const card = await screen.findByRole('region', { name: 'Alumnos en riesgo' });
     expect(await within(card).findByText('Sin alumnos en riesgo')).toBeInTheDocument();
-    expect(within(card).queryByRole('link', { name: /libre/ })).not.toBeInTheDocument();
+    expect(within(card).queryByRole('link', { name: /máximo/ })).not.toBeInTheDocument();
     expect(within(card).getByRole('link', { name: 'Ver listado' })).toBeInTheDocument();
   });
 
@@ -57,7 +57,7 @@ describe('AttendanceRiskCard', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Reintentar' }));
 
     const card = screen.getByRole('region', { name: 'Alumnos en riesgo' });
-    expect(await within(card).findByRole('link', { name: '2 libres' })).toBeInTheDocument();
+    expect(await within(card).findByRole('link', { name: '2 superaron el máximo' })).toBeInTheDocument();
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   });
 
