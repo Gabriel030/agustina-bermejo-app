@@ -18,6 +18,10 @@ public interface PreceptorAssignmentRepository extends JpaRepository<PreceptorAs
 
     List<PreceptorAssignment> findByCourseId(Long courseId);
 
+    List<PreceptorAssignment> findByProgramCohortIdIn(Collection<Long> programCohortIds);
+
+    List<PreceptorAssignment> findByCourseIdIn(Collection<Long> courseIds);
+
     List<PreceptorAssignment> findBySubjectSectionIdOrderByIdAsc(Long subjectSectionId);
 
     List<PreceptorAssignment> findByCourseSectionIdOrderByIdAsc(Long courseSectionId);
