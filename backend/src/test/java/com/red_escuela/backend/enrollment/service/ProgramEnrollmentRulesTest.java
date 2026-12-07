@@ -392,7 +392,7 @@ class ProgramEnrollmentRulesTest {
         when(templateRepository.findById(20L)).thenReturn(Optional.of(template));
         when(programEnrollmentRepository.save(existing)).thenReturn(existing);
 
-        assertThat(service.advanceAcademicYear(1L, 20L).getCurrentBillingTemplate()).isSameAs(template);
+        assertThat(service.advanceAcademicYear(1L, 20L).getCurrentBillingTemplateId()).isEqualTo(20L);
     }
 
     @Test
@@ -407,7 +407,7 @@ class ProgramEnrollmentRulesTest {
         when(templateRepository.findById(20L)).thenReturn(Optional.of(template));
 
         assertThatThrownBy(() -> service.advanceAcademicYear(1L, 20L)).isInstanceOf(ProgramYearBillingTemplateMismatchException.class);
-        assertThat(existing.getCurrentBillingTemplate()).isNull();
+        assertThat(existing.getCurrentBillingTemplateId()).isNull();
         verify(programEnrollmentRepository, never()).save(any());
     }
 

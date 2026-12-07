@@ -7,7 +7,6 @@ import com.red_escuela.backend.identity.dto.PreceptorHolderAssignmentsResponse;
 import com.red_escuela.backend.identity.entity.Person;
 import com.red_escuela.backend.identity.entity.PreceptorAssignment;
 import com.red_escuela.backend.identity.events.PreceptorTargetKind;
-import com.red_escuela.backend.identity.exception.PersonNotFoundException;
 import com.red_escuela.backend.identity.exception.PreceptorCoverageHolderNotActiveException;
 import com.red_escuela.backend.identity.repository.PersonRepository;
 import com.red_escuela.backend.identity.repository.PreceptorAssignmentRepository;
@@ -19,6 +18,7 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.function.Function;
 
 @Component
@@ -38,8 +38,11 @@ public class PreceptorHolderAssignmentsReader {
     }
 
     public PreceptorHolderAssignmentsResponse read(Long holderPersonId) {
-        Person holder = personRepository.findById(holderPersonId).orElseThrow(() -> new PersonNotFoundException(holderPersonId));
-        if (holder.getStatus() != StatusType.ACTIVE) {
+        Optional<Person> holder = personRepository.findById(holderPersonId);
+        if (holder.isEmpty()) {
+            return new PreceptorHolderAssignmentsResponse(List.of(), List.of(), List.of());
+        }
+        if (holder.get().getStatus() != StatusType.ACTIVE) {
             throw new PreceptorCoverageHolderNotActiveException();
         }
         List<PreceptorAssignment> assignments = preceptorAssignmentRepository.findByPersonId(holderPersonId);

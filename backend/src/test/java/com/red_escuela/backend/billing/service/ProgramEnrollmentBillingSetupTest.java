@@ -22,7 +22,7 @@ class ProgramEnrollmentBillingSetupTest {
         ProgramCohort cohort = mock(ProgramCohort.class);
         when(cohort.getTemplateId()).thenReturn(null);
         ProgramEnrollment enrollment = mock(ProgramEnrollment.class);
-        when(enrollment.getCurrentBillingTemplate()).thenReturn(null);
+        when(enrollment.getCurrentBillingTemplateId()).thenReturn(null);
         when(enrollment.getProgramCohort()).thenReturn(cohort);
 
         setup.assignTemplateIfMissing(enrollment);

@@ -367,10 +367,13 @@ class PreceptorCoverageControllerIT extends AbstractIntegrationTest {
     }
 
     @Test
-    void holderAssignmentsOfAnUnknownPersonReturnNotFound() throws Exception {
+    void holderAssignmentsOfAnUnknownPersonAreEmptyLists() throws Exception {
         mockMvc.perform(get("/preceptor-coverages/holder-assignments").param("holderPersonId", "999999999")
                         .header("Authorization", bearer(director)))
-                .andExpect(status().isNotFound());
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.subjectSections.length()").value(0))
+                .andExpect(jsonPath("$.courseSections.length()").value(0))
+                .andExpect(jsonPath("$.programCohorts.length()").value(0));
     }
 
     @Test

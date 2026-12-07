@@ -51,7 +51,7 @@ class ProgramYearBillingTemplateCharacterizationTest extends CohortP3Characteriz
         ProgramCohort cohort = persistOpenCohortOf(program);
         ProgramYearBillingTemplate other = persistTemplate(program, today.getYear() + 1);
         ProgramEnrollment enrollment = enrollmentInCohort(program, cohort);
-        enrollment.setCurrentBillingTemplate(other);
+        enrollment.setCurrentBillingTemplateId(other.getId());
         programEnrollmentRepository.save(enrollment);
 
         billingSetup.assignTemplateIfMissing(enrollment);
