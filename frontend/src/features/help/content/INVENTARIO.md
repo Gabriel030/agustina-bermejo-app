@@ -373,8 +373,39 @@ Generación: `npm run help-captures` en `e2e/` (Playwright sobre el build, datos
 
 Descartada del lote 1: `students/teacher-sections` (`mis-comisiones`). Sin fixture curado, la lista de cerradas muestra datos del contrato («x · x (2025)»). Pasa al lote 2 con datos propios.
 
-### Lote 2 (pendiente)
+### Lote 2a (hecho: 18 capturas)
 
-Tareas publicadas que necesitan captura y no tienen fixture curado (cada una requiere datos ficticios propios): `first-day/complete-profile`, `first-day/switch-role`, `first-day/what-each-role-sees`, `roles-and-permissions/*` (permisos, autorizaciones, personal), `students/teacher-sections`, `students/grades-and-evaluation`, `students/enroll-from-catalog`, `students/enroll-student`, `students/student-registry`, `students/attendance-requests`, `students/waitlists`, `students/informative-sessions`, `students/manage-informative-sessions`, `students/withdraw-and-change-section`, `students/enrollment-exceptions`, `exams-and-graduation/*` (mesas, egresos, verificación, constancias, certificados), `data-import/*`, `notices-and-invitations/*`, `institution/audit-log`, `institution/backups`, `institution/platform-modules`, `set-up-school-year/*` (carrera, plan, materia, ciclo, cohorte, comisiones, oferta, feriados), `monthly-and-yearly/end-of-term`, `monthly-and-yearly/monthly-and-yearly-checklist`, `first-day/change-email`, `students/informative-sessions`.
+| Tarea | Captura | Pantalla | Estado |
+| --- | --- | --- | --- |
+| `students/student-registry` | `padron-de-alumnos.webp` | `alumnos` | Hecha |
+| `students/attendance-requests` | `solicitudes-de-asistencia.webp` | `solicitudes-de-asistencia` | Hecha |
+| `students/waitlists` | `listas-de-espera.webp` | `inscripciones/listas-de-espera` | Hecha |
+| `students/grades-and-evaluation` | `esquemas-de-evaluacion.webp` | `esquemas-evaluacion` | Hecha |
+| `students/enrollment-exceptions` | `excepciones-de-inscripcion.webp` | `aprobaciones/excepciones` | Hecha |
+| `students/teacher-sections` | `mis-comisiones.webp` | `mis-comisiones` | Hecha (la lista de cerradas queda vacía: sin fixture de cierres) |
+| `students/enroll-from-catalog` | `catalogo.webp` | `catalogo` | Hecha |
+| `students/informative-sessions` | `reuniones-informativas.webp` | `reuniones-informativas` (alumno) | Hecha |
+| `students/manage-informative-sessions` | `gestion-de-reuniones.webp` | `reuniones-informativas` (preceptor) | Hecha |
+| `first-day/complete-profile` | `perfil.webp` | `perfil` | Hecha |
+| `roles-and-permissions/staff-management` | `personal.webp` | `personal` | Hecha |
+| `roles-and-permissions/request-authorization` | `autorizaciones.webp` | `aprobaciones` (administrativo) | Hecha |
+| `exams-and-graduation/exam-boards` | `mesas-de-examen.webp` | `mesas-de-examen` | Hecha (el detalle de la mesa muestra algún valor genérico del contrato en el tribunal y en anotados) |
+| `exams-and-graduation/issue-graduation-certificates` | `egresos.webp` | `egresos` | Hecha |
+| `exams-and-graduation/student-certificates` | `mis-certificados.webp` | `mis-certificados` | Hecha |
+| `exams-and-graduation/staff-certificates` | `constancias.webp` | `constancias` | Hecha |
+| `data-import/import-initial-data` | `importacion-inicial.webp` | `importacion-inicial` | Hecha |
+| `data-import/undo-import` | `deshacer-importacion.webp` | `importacion-inicial/:id/deshacer` | Hecha |
+
+Pendientes de la primera mitad (quedan para el lote 2b, junto con la segunda mitad), con motivo:
+
+- `first-day/switch-role` y `first-day/what-each-role-sees`: la captura necesita abrir el selector de rol o una pantalla de inicio con datos de varios roles; no se hizo en esta pasada.
+- `roles-and-permissions/roles-and-permissions` y `who-can-do-what`: la pantalla `permisos` depende de una grilla de permisos (catálogo, modos y discrepancias) que requiere fixture propio.
+- `students/enroll-student` (`alumnos/:id/inscribir`): depende de catálogos de cursos, programas y cohortes; no se curó el fixture.
+- `students/withdraw-and-change-section`: la acción vive en el legajo del alumno; no se curó el fixture.
+- `exams-and-graduation/exam-registration` y `student-graduation-request`: sin pantalla propia confirmada en la tabla de rutas.
+- `exams-and-graduation/verify-graduation` (`egresos-por-verificar`) y `debt-exception-certificates` (`constancias-por-excepcion`): pendientes de fixture.
+- `exams-and-graduation/certificate-template-and-signatories`: la vista previa del PDF de la plantilla no tiene fixture curado (muestra un visor vacío); sin captura.
+
+Pendientes del lote 2b (segunda mitad de la lista, sin tocar en 2a): `notices-and-invitations/*`, `institution/audit-log`, `institution/backups`, `institution/platform-modules`, `set-up-school-year/*`, `monthly-and-yearly/end-of-term`, `monthly-and-yearly/monthly-and-yearly-checklist` y `first-day/change-email`. Las entradas en `borrador` (`director-home`, `staff-home`, `whatsapp-api`, `at-risk-students`, cobranza) siguen sin imagen.
 
 Fuera de este lote: `first-day/director-home`, `first-day/staff-home` y `institution/whatsapp-api` (borrador; sin imagen hasta su publicación) y `billing/billing-pending-redesign` (cobranza en rediseño).

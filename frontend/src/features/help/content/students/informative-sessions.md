@@ -11,6 +11,8 @@ last_review: 2026-12-02
 
 Conocer la oferta con quienes la dictan y reservar tu lugar.
 
+![Pantalla Reuniones informativas con las próximas charlas para alumnos](/ayuda/capturas/reuniones-informativas.webp)
+
 ## Quién puede
 
 - **Alumno.**

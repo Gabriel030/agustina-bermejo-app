@@ -11,6 +11,8 @@ last_review: 2026-12-02
 
 En **Mesa de examen** se ven los llamados a final, se gestiona el tribunal, se cargan las notas y se cierra el acta.
 
+![Pantalla Mesa de examen con las pestañas Agendadas, Cerradas y Canceladas](/ayuda/capturas/mesas-de-examen.webp)
+
 ## Quién puede
 
 - **Docente:** ve solo las mesas donde es tribunal. Carga las notas del final.

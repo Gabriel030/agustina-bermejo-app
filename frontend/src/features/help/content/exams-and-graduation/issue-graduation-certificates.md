@@ -11,6 +11,8 @@ last_review: 2026-12-02
 
 El Director aprueba el egreso y Administración emite los certificados de egreso de quienes ya cumplen los requisitos.
 
+![Pantalla Egresos con los alumnos elegibles para emitir su certificado](/ayuda/capturas/egresos.webp)
+
 ## Quién puede
 
 - **Director:** aprueba o rechaza egresos en **Aprobaciones**.
