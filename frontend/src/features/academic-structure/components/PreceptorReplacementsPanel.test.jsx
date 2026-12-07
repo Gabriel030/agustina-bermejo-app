@@ -25,7 +25,7 @@ function renderScreen() {
 }
 
 async function openReplacementsTab(user) {
-  await user.click(screen.getByRole('tab', { name: 'Ausencias y reemplazos' }));
+  await user.click(screen.getByRole('tab', { name: 'Licencias y reemplazos' }));
 }
 
 function captureActions(path, { status = 200, body = null } = {}) {

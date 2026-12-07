@@ -90,6 +90,13 @@ describe('PreceptorCoverage', () => {
     expect(screen.queryByRole('checkbox', { name: 'Seleccionar todas las comisiones de esta página' })).not.toBeInTheDocument();
   });
 
+  it('opens the Licencias y reemplazos tab when the URL asks for it', async () => {
+    renderScreen('/director/preceptores?tab=licencias');
+
+    expect(await screen.findByRole('tab', { name: 'Licencias y reemplazos' })).toHaveAttribute('aria-selected', 'true');
+    expect(screen.getByRole('tab', { name: /Cobertura/ })).toHaveAttribute('aria-selected', 'false');
+  });
+
   it('shows the skeleton while the list loads', async () => {
     renderScreen();
 

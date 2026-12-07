@@ -30,7 +30,8 @@ function coverageAfterAction(id, phase) {
 export const preceptorCoverageHandlers = [
   http.get(`${API}/preceptor-coverages`, () => HttpResponse.json(REPLACEMENT_COVERAGES)),
   http.post(`${API}/preceptor-coverages`, async ({ request }) => {
-    const body = await request.json();
+    const body = await request.json().catch(() => null);
+    if (!body) return HttpResponse.json(errorBody('VALIDATION_FAILED'), { status: 400 });
     return HttpResponse.json(replacementCoverageFromRequest(body), { status: 201 });
   }),
   http.get(`${API}/preceptor-coverages/holder-assignments`, ({ request }) => {
