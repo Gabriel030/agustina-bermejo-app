@@ -18,7 +18,7 @@ Entrada: plan en `docs/cell/plans/<issue>.md` con tipo B o C. Salida: mockup apr
 4. Reglas de UI: poco texto (cada card una pregunta, título de 2-4 palabras, dato grande, ícono; explicaciones en tooltip); pantallas de cambio en 2 pasos (Cambios y Confirmar con tabla Hoy / Nuevo / Diferencia); montos con la tipografía del cuerpo + `tabular-nums`, nunca `font-mono`, 2 decimales; tablas densas con TanStack Table v8; gráficos con Recharts, animados y con "Ver como tabla".
 5. Revisión con el subagente `ux-advisor` antes de mostrar (obligatoria en tipo C; en B si el cambio es más que cosmético). Incorporar hallazgos o explicar por qué se descartan; repetir tras cada iteración importante.
 6. Publicar como Artifact (nunca un `.html` suelto) y pedir el OK a Gabriel con `AskUserQuestion`: opciones Aprobado / Aprobado con cambios (cuáles) / Rehacer, con link al Artifact y la recomendación del líder. Un solo cuestionario por ronda.
-7. Registrar en el plan (sección Diseño): link del Artifact, veredicto de `ux-advisor` y estado del OK con fecha.
+7. Registrar en el plan (sección Diseño): link del Artifact, veredicto de `ux-advisor` y estado del OK con fecha. Ese link y las capturas de referencia (claro/oscuro, 1280 y 390 px, cada estado) son la referencia que `mockup-contrast` usará después de implementar (DC-33); guardalas o enlazalas en el plan.
 
 ## Gate
 Sin OK explícito de Gabriel no arrancan el contrato (`cell-contract`) ni el frontend. El backend que no depende de la pantalla (dominio, migraciones, reglas, tests) puede arrancar antes del OK si el plan lo declara.
