@@ -6,6 +6,8 @@ import com.red_escuela.backend.identity.dto.CreatePreceptorCoverageCommand;
 import com.red_escuela.backend.identity.dto.CreatePreceptorCoverageRequest;
 import com.red_escuela.backend.identity.dto.ListPreceptorCoveragesCommand;
 import com.red_escuela.backend.identity.dto.PreceptorCoverageResponse;
+import com.red_escuela.backend.identity.dto.PreceptorHolderAssignmentsResponse;
+import com.red_escuela.backend.identity.usecase.preceptorreplacement.ListPreceptorHolderAssignmentsUseCase;
 import com.red_escuela.backend.identity.usecase.preceptorreplacement.CancelPreceptorCoverageUseCase;
 import com.red_escuela.backend.identity.usecase.preceptorreplacement.CreatePreceptorCoverageUseCase;
 import com.red_escuela.backend.identity.usecase.preceptorreplacement.EndPreceptorCoverageUseCase;
@@ -35,17 +37,20 @@ public class PreceptorReplacementController {
     private final ListPreceptorCoveragesUseCase listPreceptorCoveragesUseCase;
     private final EndPreceptorCoverageUseCase endPreceptorCoverageUseCase;
     private final CancelPreceptorCoverageUseCase cancelPreceptorCoverageUseCase;
+    private final ListPreceptorHolderAssignmentsUseCase listPreceptorHolderAssignmentsUseCase;
     private final CurrentActorFinder currentActorFinder;
 
     public PreceptorReplacementController(CreatePreceptorCoverageUseCase createPreceptorCoverageUseCase,
                                        ListPreceptorCoveragesUseCase listPreceptorCoveragesUseCase,
                                        EndPreceptorCoverageUseCase endPreceptorCoverageUseCase,
                                        CancelPreceptorCoverageUseCase cancelPreceptorCoverageUseCase,
+                                       ListPreceptorHolderAssignmentsUseCase listPreceptorHolderAssignmentsUseCase,
                                        CurrentActorFinder currentActorFinder) {
         this.createPreceptorCoverageUseCase = createPreceptorCoverageUseCase;
         this.listPreceptorCoveragesUseCase = listPreceptorCoveragesUseCase;
         this.endPreceptorCoverageUseCase = endPreceptorCoverageUseCase;
         this.cancelPreceptorCoverageUseCase = cancelPreceptorCoverageUseCase;
+        this.listPreceptorHolderAssignmentsUseCase = listPreceptorHolderAssignmentsUseCase;
         this.currentActorFinder = currentActorFinder;
     }
 
@@ -57,6 +62,12 @@ public class PreceptorReplacementController {
         return listPreceptorCoveragesUseCase
                 .listPreceptorCoverages(new ListPreceptorCoveragesCommand(phase, holderPersonId, replacementPersonId))
                 .stream().map(PreceptorCoverageResponse::from).toList();
+    }
+
+    @GetMapping("/holder-assignments")
+    @RequiresPermissionWithoutInheritance(code = PERMISSION, legacyRoles = LEGACY_ROLES)
+    public PreceptorHolderAssignmentsResponse listHolderAssignments(@RequestParam Long holderPersonId) {
+        return listPreceptorHolderAssignmentsUseCase.listPreceptorHolderAssignments(holderPersonId);
     }
 
     @PostMapping

@@ -329,6 +329,75 @@ class PreceptorCoverageControllerIT extends AbstractIntegrationTest {
         assertThat(coverages.findById(id).orElseThrow().getStatus()).isEqualTo(PreceptorCoverageStatus.ACTIVE);
     }
 
+    @Test
+    void holderAssignmentsListEveryTargetOfTheHolderWithNamesByKind() throws Exception {
+        mockMvc.perform(get("/preceptor-coverages/holder-assignments").param("holderPersonId", holder.getId().toString())
+                        .header("Authorization", bearer(director)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.subjectSections.length()").value(1))
+                .andExpect(jsonPath("$.subjectSections[0].id").value(subjectSection.getId()))
+                .andExpect(jsonPath("$.subjectSections[0].name").isNotEmpty())
+                .andExpect(jsonPath("$.courseSections.length()").value(1))
+                .andExpect(jsonPath("$.courseSections[0].id").value(courseSection.getId()))
+                .andExpect(jsonPath("$.courseSections[0].name").isNotEmpty())
+                .andExpect(jsonPath("$.programCohorts.length()").value(1))
+                .andExpect(jsonPath("$.programCohorts[0].id").value(cohort.getId()))
+                .andExpect(jsonPath("$.programCohorts[0].name").isNotEmpty());
+    }
+
+    @Test
+    void holderAssignmentsOfAHolderWithoutAssignmentsAreEmptyLists() throws Exception {
+        mockMvc.perform(get("/preceptor-coverages/holder-assignments").param("holderPersonId", replacement.getId().toString())
+                        .header("Authorization", bearer(administrative)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.subjectSections.length()").value(0))
+                .andExpect(jsonPath("$.courseSections.length()").value(0))
+                .andExpect(jsonPath("$.programCohorts.length()").value(0));
+    }
+
+    @Test
+    void holderAssignmentsOfAnInactiveHolderAreRejectedWithHolderNotActive() throws Exception {
+        holder.setStatus(StatusType.INACTIVE);
+        entityManager.flush();
+
+        mockMvc.perform(get("/preceptor-coverages/holder-assignments").param("holderPersonId", holder.getId().toString())
+                        .header("Authorization", bearer(director)))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("PRECEPTOR_COVERAGE_HOLDER_NOT_ACTIVE"));
+    }
+
+    @Test
+    void holderAssignmentsOfAnUnknownPersonReturnNotFound() throws Exception {
+        mockMvc.perform(get("/preceptor-coverages/holder-assignments").param("holderPersonId", "999999999")
+                        .header("Authorization", bearer(director)))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void holderAssignmentsAreForbiddenForEveryOtherRoleIncludingTheSubdirector() throws Exception {
+        for (String role : new String[] {"DOCENTE", "ALUMNO", "PRECEPTOR", "SUBDIRECTOR"}) {
+            mockMvc.perform(get("/preceptor-coverages/holder-assignments").param("holderPersonId", holder.getId().toString())
+                            .header("Authorization", bearer(fixtures.person(role))))
+                    .andExpect(status().isForbidden());
+        }
+    }
+
+    @Test
+    void coverageResponsesCarryTheNamesOfTheirTargetsNextToTheIds() throws Exception {
+        create(director, holder, replacement, today, today.plusDays(5), subjectSection.getId(), courseSection.getId(), cohort.getId())
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.subjectSections[0].id").value(subjectSection.getId()))
+                .andExpect(jsonPath("$.subjectSections[0].name").isNotEmpty())
+                .andExpect(jsonPath("$.courseSections[0].id").value(courseSection.getId()))
+                .andExpect(jsonPath("$.courseSections[0].name").isNotEmpty())
+                .andExpect(jsonPath("$.programCohorts[0].id").value(cohort.getId()))
+                .andExpect(jsonPath("$.programCohorts[0].name").isNotEmpty());
+        mockMvc.perform(get("/preceptor-coverages").param("holderPersonId", holder.getId().toString())
+                        .header("Authorization", bearer(director)))
+                .andExpect(jsonPath("$[0].subjectSections[0].name").isNotEmpty())
+                .andExpect(jsonPath("$[0].subjectSectionIds[0]").value(subjectSection.getId()));
+    }
+
     private PreceptorCoverage persistExpiredCoverage() {
         return coverages.saveAndFlush(PreceptorCoverage.builder().holderPersonId(holder.getId())
                 .replacementPersonId(fixtures.person("PRECEPTOR").getId()).startsOn(today.minusDays(10)).endsOn(today.minusDays(1))

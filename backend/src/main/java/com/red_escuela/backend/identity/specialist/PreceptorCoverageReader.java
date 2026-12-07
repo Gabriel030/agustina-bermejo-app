@@ -2,7 +2,11 @@ package com.red_escuela.backend.identity.specialist;
 
 import com.red_escuela.backend.identity.entity.PreceptorCoveragePhase;
 import com.red_escuela.backend.identity.dto.ListPreceptorCoveragesCommand;
+import com.red_escuela.backend.identity.api.PreceptorCoverageTargetDescription;
+import com.red_escuela.backend.identity.api.PreceptorCoverageTargetPort;
 import com.red_escuela.backend.identity.dto.PreceptorCoverageResult;
+import com.red_escuela.backend.identity.dto.PreceptorCoverageTargetSummary;
+import com.red_escuela.backend.identity.events.PreceptorTargetKind;
 import com.red_escuela.backend.identity.dto.PreceptorCoverageTargetIds;
 import com.red_escuela.backend.identity.entity.Person;
 import com.red_escuela.backend.identity.entity.PreceptorCoverage;
@@ -28,10 +32,13 @@ public class PreceptorCoverageReader {
     private final PreceptorCoverageRepository preceptorCoverageRepository;
     private final PreceptorCoverageTargetRepository preceptorCoverageTargetRepository;
     private final PersonRepository personRepository;
+    private final PreceptorCoverageTargetPort preceptorCoverageTargetPort;
 
     public PreceptorCoverageReader(PreceptorCoverageRepository preceptorCoverageRepository,
                                    PreceptorCoverageTargetRepository preceptorCoverageTargetRepository,
-                                   PersonRepository personRepository) {
+                                   PersonRepository personRepository,
+                                   PreceptorCoverageTargetPort preceptorCoverageTargetPort) {
+        this.preceptorCoverageTargetPort = preceptorCoverageTargetPort;
         this.preceptorCoverageRepository = preceptorCoverageRepository;
         this.preceptorCoverageTargetRepository = preceptorCoverageTargetRepository;
         this.personRepository = personRepository;
@@ -61,12 +68,37 @@ public class PreceptorCoverageReader {
         Map<Long, List<PreceptorCoverageTarget>> targetsByCoverage = preceptorCoverageTargetRepository
                 .findByCoverageIdInOrderByIdAsc(coverages.stream().map(PreceptorCoverage::getId).toList()).stream()
                 .collect(Collectors.groupingBy(PreceptorCoverageTarget::getCoverageId));
+        Map<Long, PreceptorCoverageTargetDescription> subjectDescriptions = describe(PreceptorTargetKind.SUBJECT_SECTION,
+                targetsByCoverage, PreceptorCoverageTarget::getSubjectSectionId);
+        Map<Long, PreceptorCoverageTargetDescription> courseDescriptions = describe(PreceptorTargetKind.COURSE_SECTION,
+                targetsByCoverage, PreceptorCoverageTarget::getCourseSectionId);
+        Map<Long, PreceptorCoverageTargetDescription> cohortDescriptions = describe(PreceptorTargetKind.PROGRAM_COHORT,
+                targetsByCoverage, PreceptorCoverageTarget::getProgramCohortId);
         return coverages.stream().map(coverage -> {
             PreceptorCoverageTargetIds targets = PreceptorCoverageTargetIds.of(targetsByCoverage.getOrDefault(coverage.getId(), List.of()));
             PreceptorCoveragePhase phase = coverage.phaseOn(today);
             return new PreceptorCoverageResult(coverage, phase, nameOf(peopleById.get(coverage.getHolderPersonId())),
                     nameOf(peopleById.get(coverage.getReplacementPersonId())), targets.subjectSectionIds(),
-                    targets.courseSectionIds(), targets.programCohortIds());
+                    targets.courseSectionIds(), targets.programCohortIds(),
+                    summaries(targets.subjectSectionIds(), subjectDescriptions),
+                    summaries(targets.courseSectionIds(), courseDescriptions),
+                    summaries(targets.programCohortIds(), cohortDescriptions));
+        }).toList();
+    }
+
+    private Map<Long, PreceptorCoverageTargetDescription> describe(PreceptorTargetKind kind,
+                                                                   Map<Long, List<PreceptorCoverageTarget>> targetsByCoverage,
+                                                                   Function<PreceptorCoverageTarget, Long> idOf) {
+        List<Long> ids = targetsByCoverage.values().stream().flatMap(List::stream).map(idOf)
+                .filter(java.util.Objects::nonNull).distinct().toList();
+        return ids.isEmpty() ? Map.of() : preceptorCoverageTargetPort.describe(kind, ids);
+    }
+
+    private static List<PreceptorCoverageTargetSummary> summaries(List<Long> ids, Map<Long, PreceptorCoverageTargetDescription> descriptions) {
+        return ids.stream().map(id -> {
+            PreceptorCoverageTargetDescription description = descriptions.get(id);
+            return new PreceptorCoverageTargetSummary(id, description == null ? "Sin nombre" : description.name(),
+                    description == null ? null : description.context());
         }).toList();
     }
 

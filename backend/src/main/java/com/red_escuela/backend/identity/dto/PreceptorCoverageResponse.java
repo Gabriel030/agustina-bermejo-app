@@ -19,6 +19,9 @@ public record PreceptorCoverageResponse(
         @Schema(requiredMode = Schema.RequiredMode.REQUIRED) List<Long> subjectSectionIds,
         @Schema(requiredMode = Schema.RequiredMode.REQUIRED) List<Long> courseSectionIds,
         @Schema(requiredMode = Schema.RequiredMode.REQUIRED) List<Long> programCohortIds,
+        @Schema(requiredMode = Schema.RequiredMode.REQUIRED) List<PreceptorCoverageTargetSummary> subjectSections,
+        @Schema(requiredMode = Schema.RequiredMode.REQUIRED) List<PreceptorCoverageTargetSummary> courseSections,
+        @Schema(requiredMode = Schema.RequiredMode.REQUIRED) List<PreceptorCoverageTargetSummary> programCohorts,
         @Schema(requiredMode = Schema.RequiredMode.REQUIRED) Long createdBy,
         @Schema(requiredMode = Schema.RequiredMode.REQUIRED) LocalDateTime createdAt,
         @Schema(requiredMode = Schema.RequiredMode.NOT_REQUIRED) LocalDateTime closedAt) {
@@ -28,6 +31,6 @@ public record PreceptorCoverageResponse(
         return new PreceptorCoverageResponse(coverage.getId(), coverage.getHolderPersonId(), result.holderName(),
                 coverage.getReplacementPersonId(), result.replacementName(), coverage.getStartsOn(), coverage.getEndsOn(),
                 result.phase(), result.subjectSectionIds(), result.courseSectionIds(), result.programCohortIds(),
-                coverage.getCreatedBy(), coverage.getCreatedAt(), coverage.getClosedAt());
+                result.subjectSections(), result.courseSections(), result.programCohorts(), coverage.getCreatedBy(), coverage.getCreatedAt(), coverage.getClosedAt());
     }
 }
