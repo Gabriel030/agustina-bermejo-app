@@ -2,8 +2,8 @@ package com.red_escuela.backend.billing.cohort.service;
 
 import com.red_escuela.backend.billing.entity.ProgramYearBillingTemplate;
 import com.red_escuela.backend.billing.exception.InvalidEnrollmentFeeConfigurationException;
-import com.red_escuela.backend.billing.exception.ProgramYearBillingTemplateMismatchException;
-import com.red_escuela.backend.billing.exception.ProgramYearBillingTemplateNotFoundException;
+import com.red_escuela.backend.enrollment.api.ProgramYearBillingTemplateMismatchException;
+import com.red_escuela.backend.enrollment.api.ProgramYearBillingTemplateNotFoundException;
 import com.red_escuela.backend.billing.repository.ProgramYearBillingTemplateRepository;
 import com.red_escuela.backend.enrollment.api.EnrollmentFeeExemptionTermsPort;
 import com.red_escuela.backend.enrollment.api.EnrollmentFeeExemptionTermsView;
