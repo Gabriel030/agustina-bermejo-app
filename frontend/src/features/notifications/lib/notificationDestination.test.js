@@ -87,4 +87,10 @@ describe('notificationDestination', () => {
     expect(notificationDestination({ type: 'SUBJECT_WITHDRAWN' }, null)).toBeNull();
     expect(notificationDestination({ type: 'SUBJECT_WITHDRAWN' }, 'PLATFORM_ADMIN')).toBeNull();
   });
+
+  it('gives the preceptor withdrawal notice no link for any role', () => {
+    ['DIRECTOR', 'ADMINISTRATIVO', 'SUBDIRECTOR', 'PRECEPTOR', 'DOCENTE', 'ALUMNO', null].forEach((role) => {
+      expect(notificationDestination({ type: 'PRECEPTOR_WITHDRAWN', relatedEntityId: 9 }, role)).toBeNull();
+    });
+  });
 });
