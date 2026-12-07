@@ -4,7 +4,6 @@ import com.red_escuela.backend.identity.entity.Student;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
-import com.red_escuela.backend.billing.entity.BankTransferReceipt;
 import com.red_escuela.backend.academicstructure.entity.Course;
 import com.red_escuela.backend.shared.time.ApplicationTime;
 
@@ -38,9 +37,14 @@ public class CourseEnrollmentApplication {
     @Column(name = "invoice_id")
     private Long invoiceId;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "payment_receipt_id")
-    private BankTransferReceipt paymentReceipt;
+    @Column(name = "payment_receipt_id")
+    private Long paymentReceiptId;
+
+    @Transient
+    private String receiptStatus;
+
+    @Transient
+    private String receiptRejectionReason;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "course_enrollment_id")

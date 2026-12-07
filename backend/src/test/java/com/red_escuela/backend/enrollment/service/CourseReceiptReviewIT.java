@@ -159,7 +159,7 @@ class CourseReceiptReviewIT extends AbstractIntegrationTest {
 
     private NewFlowRequest requestWithTheNewFlowReceipt(Student student, Course course, String declaredAmount) {
         CourseEnrollmentApplication application = request(student, course);
-        return new NewFlowRequest(application, application.getPaymentReceipt().getId(), application.getInvoiceId());
+        return new NewFlowRequest(application, application.getPaymentReceiptId(), application.getInvoiceId());
     }
 
     private String invoiceStatus(Long invoiceId) {
@@ -311,7 +311,7 @@ class CourseReceiptReviewIT extends AbstractIntegrationTest {
         Student student = persistStudent();
         CourseEnrollmentApplication application = requestLegacy(student, persistPricedCourse());
 
-        approveReceipt.approve(application.getPaymentReceipt().getId(), persistStaff(), PaymentVerification.none());
+        approveReceipt.approve(application.getPaymentReceiptId(), persistStaff(), PaymentVerification.none());
 
         awaitEnrollments(student, 1);
         assertThat(invoiceStatus(application.getInvoiceId())).isEqualTo("PAID");
@@ -396,9 +396,9 @@ class CourseReceiptReviewIT extends AbstractIntegrationTest {
         Course course = persistPricedCourse();
         CourseEnrollmentApplication first = requestLegacy(student, course);
 
-        rejectReceipt.reject(first.getPaymentReceipt().getId(), "Comprobante ilegible", persistStaff());
+        rejectReceipt.reject(first.getPaymentReceiptId(), "Comprobante ilegible", persistStaff());
 
-        assertThat(receiptStatus(first.getPaymentReceipt().getId())).isEqualTo("REJECTED");
+        assertThat(receiptStatus(first.getPaymentReceiptId())).isEqualTo("REJECTED");
         assertRequestCancelledAndCanBeMadeAgain(student, course, first);
         invariants.assertAllBillingInvariantsHold();
     }

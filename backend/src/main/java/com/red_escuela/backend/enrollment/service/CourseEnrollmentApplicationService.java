@@ -11,7 +11,8 @@ import com.red_escuela.backend.academicstructure.entity.Course;
 import com.red_escuela.backend.enrollment.entity.CourseEnrollment;
 import com.red_escuela.backend.enrollment.entity.CourseEnrollmentApplication;
 import com.red_escuela.backend.enrollment.entity.EnrollmentStatus;
-import com.red_escuela.backend.billing.entity.BankTransferReceiptStatus;
+import com.red_escuela.backend.enrollment.api.CourseReceiptStatusPort;
+import com.red_escuela.backend.enrollment.api.CourseReceiptStatusView;
 import com.red_escuela.backend.enrollment.exception.PendingCourseEnrollmentApplicationException;
 import com.red_escuela.backend.identity.entity.Student;
 import com.red_escuela.backend.enrollment.exception.InvalidSectionOverridesException;
@@ -22,6 +23,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Objects;
 import java.util.Map;
 import com.red_escuela.backend.enrollment.dto.CourseTransferReceiptForm;
 import jakarta.persistence.EntityManager;
@@ -34,13 +36,15 @@ public class CourseEnrollmentApplicationService {
     private final CourseEnrollmentApplicationRepository courseEnrollmentApplicationRepository;
     private final CourseAdmissionInvoicePort courseAdmissionInvoicePort;
     private final CourseAdmissionReceiptSubmissionPort courseAdmissionReceiptSubmissionPort;
+    private final CourseReceiptStatusPort courseReceiptStatusPort;
     private final EntityManager entityManager;
     private final ObjectMapper objectMapper;
 
     public CourseEnrollmentApplicationService(StudentFinder studentFinder, CourseCatalogFinder courseCatalogFinder,
             CourseEnrollmentService courseEnrollmentService,
             CourseEnrollmentApplicationRepository courseEnrollmentApplicationRepository,
-            CourseAdmissionInvoicePort courseAdmissionInvoicePort, CourseAdmissionReceiptSubmissionPort courseAdmissionReceiptSubmissionPort, EntityManager entityManager,
+            CourseAdmissionInvoicePort courseAdmissionInvoicePort, CourseAdmissionReceiptSubmissionPort courseAdmissionReceiptSubmissionPort,
+            CourseReceiptStatusPort courseReceiptStatusPort, EntityManager entityManager,
             ObjectMapper objectMapper) {
         this.studentFinder = studentFinder;
         this.courseCatalogFinder = courseCatalogFinder;
@@ -48,6 +52,7 @@ public class CourseEnrollmentApplicationService {
         this.courseEnrollmentApplicationRepository = courseEnrollmentApplicationRepository;
         this.courseAdmissionInvoicePort = courseAdmissionInvoicePort;
         this.courseAdmissionReceiptSubmissionPort = courseAdmissionReceiptSubmissionPort;
+        this.courseReceiptStatusPort = courseReceiptStatusPort;
         this.entityManager = entityManager;
         this.objectMapper = objectMapper;
     }
@@ -62,8 +67,7 @@ public class CourseEnrollmentApplicationService {
         }
         Course course = courseCatalogFinder.findCourseEntity(request.courseId());
         courseEnrollmentService.validateCanRequestAsStudent(student, course.getId());
-        if (courseEnrollmentApplicationRepository.existsByStudentIdAndCourseIdAndPaymentReceiptStatus(
-                studentId, course.getId(), BankTransferReceiptStatus.PENDING_REVIEW)) {
+        if (hasReceiptPendingReview(studentId, course.getId())) {
             throw new PendingCourseEnrollmentApplicationException(studentId, course.getId());
         }
 
@@ -87,6 +91,7 @@ public class CourseEnrollmentApplicationService {
         CourseEnrollmentApplication saved = courseEnrollmentApplicationRepository.save(application);
         courseEnrollmentApplicationRepository.linkPaymentReceipt(saved.getId(), receiptId);
         entityManager.refresh(saved);
+        attachReceiptStatus(saved, courseReceiptStatusPort.findByReceiptIds(List.of(receiptId)).get(receiptId));
         return saved;
     }
 
@@ -111,8 +116,24 @@ public class CourseEnrollmentApplicationService {
         return enrollment;
     }
 
+    private void attachReceiptStatus(CourseEnrollmentApplication application, CourseReceiptStatusView receiptStatus) {
+        if (receiptStatus != null) {
+            application.setReceiptStatus(receiptStatus.status());
+            application.setReceiptRejectionReason(receiptStatus.rejectionReason());
+        }
+    }
+
+    private boolean hasReceiptPendingReview(Long studentId, Long courseId) {
+        List<Long> receiptIds = courseEnrollmentApplicationRepository.findPaymentReceiptIdsByStudentIdAndCourseId(studentId, courseId);
+        return courseReceiptStatusPort.findByReceiptIds(receiptIds).values().stream().anyMatch(CourseReceiptStatusView::isPendingReview);
+    }
+
     public List<CourseEnrollmentApplication> listMine(Long studentId) {
-        return courseEnrollmentApplicationRepository.findByStudentIdOrderByIdDesc(studentId);
+        List<CourseEnrollmentApplication> applications = courseEnrollmentApplicationRepository.findByStudentIdOrderByIdDesc(studentId);
+        List<Long> receiptIds = applications.stream().map(CourseEnrollmentApplication::getPaymentReceiptId).filter(Objects::nonNull).toList();
+        Map<Long, CourseReceiptStatusView> statusByReceiptId = courseReceiptStatusPort.findByReceiptIds(receiptIds);
+        applications.forEach(application -> attachReceiptStatus(application, statusByReceiptId.get(application.getPaymentReceiptId())));
+        return applications;
     }
 
     private String serializeOverrides(Map<Long, Long> sectionOverrides) {
