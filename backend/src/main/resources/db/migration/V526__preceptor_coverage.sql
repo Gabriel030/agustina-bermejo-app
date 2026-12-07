@@ -17,7 +17,7 @@ create table preceptor_coverage (
 );
 
 create index preceptor_coverage_holder_idx on preceptor_coverage (holder_person_id);
-create index preceptor_coverage_replacement_window_idx on preceptor_coverage (replacement_person_id, starts_on, ends_on) where status = 'ACTIVE';
+create index preceptor_coverage_replacement_window_idx on preceptor_coverage (replacement_person_id, starts_on, ends_on);
 create index preceptor_coverage_expiry_idx on preceptor_coverage (ends_on) where status = 'ACTIVE' and expiry_notified_at is null;
 create index preceptor_coverage_created_by_idx on preceptor_coverage (created_by);
 create index preceptor_coverage_closed_by_idx on preceptor_coverage (closed_by) where closed_by is not null;
@@ -31,6 +31,7 @@ create table preceptor_coverage_target (
     constraint preceptor_coverage_target_check check (num_nonnulls(subject_section_id, course_section_id, program_cohort_id) = 1)
 );
 
+create index preceptor_coverage_target_coverage_idx on preceptor_coverage_target (coverage_id);
 create unique index preceptor_coverage_target_subject_section_uq on preceptor_coverage_target (coverage_id, subject_section_id) where subject_section_id is not null;
 create unique index preceptor_coverage_target_course_section_uq on preceptor_coverage_target (coverage_id, course_section_id) where course_section_id is not null;
 create unique index preceptor_coverage_target_program_cohort_uq on preceptor_coverage_target (coverage_id, program_cohort_id) where program_cohort_id is not null;
