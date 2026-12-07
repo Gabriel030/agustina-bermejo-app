@@ -24,6 +24,13 @@ No verificado: ...
 ```
 6. Publicarlo: `gh pr comment N --body-file <archivo>`; ese comentario es el informe oficial; devolvelo además al líder como resultado del subagente.
 
+## Contraste contra el mockup aprobado (PR de una pantalla con mockup, DC-34)
+Lo hace el subagente `mockup-contrast` (`.claude/agents/mockup-contrast.md`), no `reviewer`. Checklist:
+1. Referencia: URL del Artifact y capturas citadas en el PR; sin ellas, `BLOQUEADO: sin mockup de referencia`.
+2. Render con Playwright de la pantalla real (MSW) en claro y oscuro, 1280 y 390 px, y estados vacío, carga, error y 403.
+3. Comparar con el mockup: estructura, jerarquía, textos, componentes usados, estados, responsive y accesibilidad.
+4. Veredicto `CONFORME` o `DESVÍOS` con la lista; publicarlo como comentario del PR. Los desvíos mantenidos quedan justificados por escrito en el PR.
+
 ## Reglas
 - BLOQUEANTE/MAYOR => NO MERGEABLE. Solo MENOR => MERGEABLE CON MENORES. Sin hallazgos inventados.
 - Una sola ronda por PR; tope fijo 100k tokens, sin extensiones (al tope: lo que tenés, "revisión incompleta" y relevo). `maxTurns: 30`. El líder comenta `APROBADO #N` con tu MERGEABLE (o CON MENORES corregidos) y CI verde, y el worker dueño mergea; en plata/contrato/seguridad hace falta el MERGEABLE de ambas invocaciones. No editás ni pusheás ni mergeás.
