@@ -205,7 +205,7 @@ class DataImportHistoryIT extends AbstractIntegrationTest {
                 Long.class, program, firstDni);
         Long templateId = transactions.execute(status -> {
             var enrollment = entityManager.find(com.red_escuela.backend.enrollment.entity.ProgramEnrollment.class, enrollmentId);
-            assertThat(enrollment.getCurrentBillingTemplate()).isNull();
+            assertThat(enrollment.getCurrentBillingTemplateId()).isNull();
             var template = entityManager.find(com.red_escuela.backend.billing.entity.ProgramYearBillingTemplate.class, enrollment.getProgramCohort().getTemplateId());
             assertThat(template.termYear()).isEqualTo(year);
             return template.getId();

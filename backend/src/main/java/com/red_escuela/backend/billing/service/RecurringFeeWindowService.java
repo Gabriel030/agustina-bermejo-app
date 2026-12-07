@@ -85,15 +85,15 @@ public class RecurringFeeWindowService {
 
     private YearCycle cycleFor(ProgramEnrollment programEnrollment, YearMonth period) {
         ProgramEnrollment managed = managedProgramEnrollment(programEnrollment);
-        Long hint = managed.getCurrentBillingTemplate() != null ? managed.getCurrentBillingTemplate().getId() : null;
+        Long hint = managed.getCurrentBillingTemplateId();
         YearCycles cycles = new YearCycles(cycleFactory.cyclesOf(templateRepository.findAllByProgramId(managed.getProgram().getId()), period.getYear()), hint);
         return cycles.forInstallment(period).orElse(null);
     }
 
     private ProgramYearBillingTemplate fallbackTemplate(ProgramEnrollment programEnrollment) {
         ProgramEnrollment managed = managedProgramEnrollment(programEnrollment);
-        if (managed.getCurrentBillingTemplate() != null) {
-            return managed.getCurrentBillingTemplate();
+        if (managed.getCurrentBillingTemplateId() != null) {
+            return templateRepository.getReferenceById(managed.getCurrentBillingTemplateId());
         }
         return managed.getProgramCohort() != null && managed.getProgramCohort().getTemplateId() != null ? templateRepository.getReferenceById(managed.getProgramCohort().getTemplateId()) : null;
     }

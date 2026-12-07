@@ -98,7 +98,7 @@ public class InvoicePlanningContextLoader {
                 : new PaymentPlanCoverage(selectionAtMonth.getPaymentPlanOption().getCadence(), selectionAtMonth.getEffectiveFrom(), selectionAtMonth.getScopeMonths());
         PaymentPlanSelection selection = selectionAtMonth == null || coverage.isAnnualScopeExpiredAt(month) ? null : selectionAtMonth;
 
-        Long hint = enrollment.getCurrentBillingTemplate() != null ? enrollment.getCurrentBillingTemplate().getId() : null;
+        Long hint = enrollment.getCurrentBillingTemplateId();
         List<YearCycle> cycleList = templateRepository.findAllByProgramId(enrollment.getProgram().getId()).stream().map(t -> cycleFactory.cycleOf(t, month.getYear(), today)).toList();
         YearCycles cycles = new YearCycles(cycleList, hint);
 

@@ -248,7 +248,7 @@ class MultiYearProgramBillingTest extends AbstractIntegrationTest {
 
         ProgramEnrollment recargado = programEnrollmentRepository.findById(enrollment.getId()).orElseThrow();
         assertThat(recargado.getProgramCohort().getId()).isEqualTo(cohortAño1.getId());
-        assertThat(recargado.getCurrentBillingTemplate().getId()).isEqualTo(templateAño2.getId());
+        assertThat(recargado.getCurrentBillingTemplateId()).isEqualTo(templateAño2.getId());
     }
 
     @Test
