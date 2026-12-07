@@ -11,6 +11,8 @@ last_review: 2026-12-02
 
 «Oferta académica» muestra, carrera por carrera y curso por curso, qué ciclos hay armados, en qué estado están y qué comisiones tienen. Sirve para saber en qué punto está el año antes de abrir una cohorte.
 
+![Oferta académica con las carreras y su estado de aprobación](/ayuda/capturas/revisar-oferta.webp)
+
 ## Quién puede
 
 Preceptor y Director. En el menú aparece como «Oferta académica».

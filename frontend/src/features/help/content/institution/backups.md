@@ -13,6 +13,8 @@ Para saber si las copias de seguridad de la base y de los archivos del instituto
 
 Esta pantalla solo muestra el estado. No hace backups ni restaura nada: restaurar lo hace la persona técnica en el servidor.
 
+![Pantalla Backups con el estado del último respaldo y el detalle por nivel](/ayuda/capturas/backups.webp)
+
 ## Quién puede
 
 Director y administrador de la plataforma. Se entra desde el menú Institución (Director) o desde «Backups» (plataforma).

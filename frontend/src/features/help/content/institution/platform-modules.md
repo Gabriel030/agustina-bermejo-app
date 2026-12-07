@@ -11,6 +11,8 @@ last_review: 2026-12-02
 
 Para prender o apagar los módulos opcionales del instituto, con el motivo anotado en un historial. Por ejemplo, las estadísticas o los medios de pago.
 
+![Pantalla Módulos con el modo de facturación y el interruptor de cada módulo](/ayuda/capturas/modulos-de-plataforma.webp)
+
 ## Quién puede
 
 Solo el administrador de la plataforma. Se entra desde «Módulos».

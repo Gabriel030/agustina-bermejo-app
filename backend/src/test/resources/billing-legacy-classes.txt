@@ -13,7 +13,6 @@ com.red_escuela.backend.billing.dto.AdminEnrollmentBillingStatusResponse
 com.red_escuela.backend.billing.dto.AdminInvoicePaymentResponse
 com.red_escuela.backend.billing.dto.AdminInvoiceReceiptResponse
 com.red_escuela.backend.billing.dto.AdminInvoiceResponse
-com.red_escuela.backend.billing.dto.AdvanceBillingYearRequest
 com.red_escuela.backend.billing.dto.BankTransferReceiptResponse
 com.red_escuela.backend.billing.dto.BillingConfigurationAlertResponse
 com.red_escuela.backend.billing.dto.CreateAdHocInvoiceRequest
@@ -85,8 +84,6 @@ com.red_escuela.backend.billing.exception.PaymentReceiptAlreadyPendingException
 com.red_escuela.backend.billing.exception.PaymentReceiptFileNotFoundException
 com.red_escuela.backend.billing.exception.PaymentReceiptNotFoundException
 com.red_escuela.backend.billing.exception.ProgramEnrollmentMissingCohortException
-com.red_escuela.backend.billing.exception.ProgramYearBillingTemplateMismatchException
-com.red_escuela.backend.billing.exception.ProgramYearBillingTemplateNotFoundException
 com.red_escuela.backend.billing.exception.UpfrontWindowClosedException
 com.red_escuela.backend.billing.infrastructure.MercadoPagoApprovedPayment
 com.red_escuela.backend.billing.infrastructure.MercadoPagoPaymentFetcher

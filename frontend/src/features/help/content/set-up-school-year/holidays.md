@@ -11,6 +11,8 @@ last_review: 2026-12-02
 
 Los feriados del año bloquean clases y evaluaciones. Además son el primer requisito para armar el año: sin los feriados de un año no se pueden crear los períodos de ese año ni abrir cohortes que cursan en él. Por eso es la primera tarea del recorrido.
 
+![Calendario de feriados del año con la lista de feriados del mes](/ayuda/capturas/feriados.webp)
+
 ## Quién puede
 
 Administrativo y Subdirector. En el menú aparece como «Feriados».

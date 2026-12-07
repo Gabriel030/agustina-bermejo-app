@@ -11,6 +11,8 @@ last_review: 2026-12-02
 
 Definir el logo, los textos y las firmas de cada certificado y constancia, y quién puede firmar.
 
+![Pantalla Plantillas de certificados con el editor de textos y la vista previa](/ayuda/capturas/plantilla-de-certificados.webp)
+
 ## Quién puede
 
 - **Director:** edita plantillas, publica y administra firmantes.
