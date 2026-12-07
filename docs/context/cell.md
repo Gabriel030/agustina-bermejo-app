@@ -12,13 +12,14 @@ Equipo fijo de agentes que ejecuta tickets de punta a punta. El rol vive en arch
 | Frontend (frontend-1) | `.claude/agents/frontend.md` | Haiku | Una subtarea de front, con diseño aprobado |
 | Revisor (subagente) | `.claude/agents/reviewer.md` | Sonnet, `maxTurns` 30 | Revisión independiente del diff; lo lanza el líder por PR con contexto limpio |
 | Revisor UX (subagente) | `.claude/agents/ux-advisor.md` | Sonnet, `maxTurns` 25 | Revisión de usabilidad de mockups y pantallas antes de mostrarlas a Gabriel; lo lanza el líder por mockup con contexto limpio |
+| Verificador de mockup (subagente) | `.claude/agents/mockup-contrast.md` | Sonnet, `maxTurns` 30 | Contrasta una pantalla implementada contra el mockup aprobado (render con Playwright, claro/oscuro, 1280 y 390 px, estados vacío/carga/error/403) y emite `CONFORME` o `DESVÍOS`; lo lanza el líder por PR de pantalla con contexto limpio |
 | Mecánico (subagente) | `.claude/agents/mechanic.md` | Haiku, `maxTurns` 25 | Traer develop, conflictos de docs/logs; lo lanza el líder por tarea |
 
-Skills: `cell-backlog` (backlog en Obsidian ↔ Issues, solo coordinador), `cell-plan` (ticket => plan), `spec-writing` (spec nueva como Issue antes de implementar), `cell-design` (ticket => mockup aprobado), `cell-contract` (mockup => PR de contrato), `cell-worker` (tomar subtarea), `cell-review` (revisar PR), `cell-report` (formatos de reporte y mensajes), `cell-relevo` (handoff y prompt de apertura, regla 15; `scripts/cell-window-report.sh` mide la ventana), `cell-release` (abrir y mergear un release), `cell-contract-label` (verificar el diff con `scripts/contract-diff.sh` antes de `contract-break-approved`), `code-index` (índice de código del MCP `codebase-memory`, proyecto `agustina-develop`, solo en la Mac; `scripts/update-code-index.sh` lo deja en `origin/develop` al abrir sesión y tras cada merge del líder).
+Skills: `cell-backlog` (backlog en Obsidian ↔ Issues, solo coordinador), `cell-plan` (ticket => plan), `spec-writing` (spec nueva como Issue antes de implementar), `cell-design` (ticket => mockup aprobado), `cell-contract` (mockup => PR de contrato), `cell-worker` (tomar subtarea), `cell-review` (revisar PR; incluye el contraste de pantallas contra el mockup aprobado), `cell-report` (formatos de reporte y mensajes), `cell-relevo` (handoff y prompt de apertura, regla 15; `scripts/cell-window-report.sh` mide la ventana), `cell-release` (abrir y mergear un release), `cell-contract-label` (verificar el diff con `scripts/contract-diff.sh` antes de `contract-break-approved`), `code-index` (índice de código del MCP `codebase-memory`, proyecto `agustina-develop`, solo en la Mac; `scripts/update-code-index.sh` lo deja en `origin/develop` al abrir sesión y tras cada merge del líder).
 
 ## Cómo arranca una sesión
 
-Una línea por sesión (workers y líder). Revisores, revisor UX y mecánico no son sesiones: el líder los lanza como subagentes con la herramienta Agent (`reviewer` / `ux-advisor` / `mechanic`), con contexto limpio y solo lo necesario (revisor: diff + checklist + D-xxx).
+Una línea por sesión (workers y líder). Revisores, revisor UX y mecánico no son sesiones: el líder los lanza como subagentes con la herramienta Agent (`reviewer` / `ux-advisor` / `mockup-contrast` / `mechanic`), con contexto limpio y solo lo necesario (revisor: diff + checklist + D-xxx).
 - "Sos backend-1: cargá `.claude/agents/backend.md` y la skill `cell-worker`; tu subtarea es `<issue>#<n>`."
 - "Sos frontend-1: cargá `.claude/agents/frontend.md` y la skill `cell-worker`; tu subtarea es `<issue>#<n>`."
 - "Sos el líder: cargá `.claude/agents/tech-lead.md` y la skill `cell-plan`; ticket: ..."
@@ -93,6 +94,8 @@ Viven acá y en las fichas de `.claude/agents/`, no en la memoria local de ningu
     - Docs, contenido del manual, tests, refactor sin cambio de comportamiento o PR chico: sin revisión; alcanza con la CI en verde y la lectura del diff de la sesión principal.
 
     Los hallazgos se corrigen en una sola ronda, con commits nuevos (nunca force-push). Los mockups siguen pasando por `ux-advisor` (regla 21). `contract-break-approved` sigue requiriendo la autorización de Gabriel.
+
+24. **Pantalla contrastada contra el mockup aprobado (decisión de Gabriel, 7-dic, DC-34).** Una vez aprobado un mockup, toda pantalla que se crea en código se contrasta contra él por un agente, después de implementar y antes del merge. El worker cita en el PR la URL del Artifact y las capturas de referencia; el líder lanza el subagente `mockup-contrast` sobre el PR (render con Playwright de la pantalla real, claro y oscuro, 1280 y 390 px, estados vacío, carga, error y 403 con MSW) y el veredicto es `CONFORME` o `DESVÍOS`. Los desvíos se corrigen o se justifican por escrito en el PR; sin informe enlazado en el PR no se mergea una pantalla con mockup. Convive con las reglas 20 y 23: no reintroduce la revisión de código, solo verifica la fidelidad al diseño aprobado.
 
 ## Matriz de avisos y pedido de worker
 
