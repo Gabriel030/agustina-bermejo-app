@@ -11,6 +11,8 @@ last_review: 2026-12-02
 
 Para elegir una contraseña nueva cuando no te acordás de la tuya. Se hace con un código de 6 dígitos que llega a tu correo.
 
+![Pantalla para pedir el enlace de recuperación de contraseña](/ayuda/capturas/olvide-mi-contrasena.webp)
+
 ## Quién puede
 
 Todos los roles: Alumno, Docente, Preceptor, Administrativo, Subdirector, Director y Admin de plataforma.

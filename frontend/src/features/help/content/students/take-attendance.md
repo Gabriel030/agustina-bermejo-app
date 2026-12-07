@@ -11,6 +11,8 @@ last_review: 2026-12-02
 
 Registrar quién vino a cada clase, corregir lo ya cargado y ver el historial de asistencia de tu comisión.
 
+![Pantalla Tomar asistencia con la lista de alumnos de la comisión](/ayuda/capturas/tomar-asistencia.webp)
+
 ## Quién puede
 
 - **Docente**, en las comisiones que tiene asignadas.

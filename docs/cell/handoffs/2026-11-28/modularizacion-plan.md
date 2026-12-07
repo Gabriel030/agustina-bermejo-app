@@ -62,3 +62,9 @@ Fuera de alcance (otro frente): controller->service propio (220), ciclos interno
 4. ¿Está en vuelo el Motor de facturación v2 (V2-02)? Si sí, ¿pausamos billing/enrollment hasta que merge o avanzamos coordinando?
 5. ¿Agregamos una regla automática que haga fallar el build ante cualquier dependencia hacia arriba (cero tolerancia desde que se cierre el hito 1)? Recomendado: sí, para que sumar módulos/equipos no reabra ciclos.
 6. ¿La deuda interna de cada módulo (controllers que llaman servicios, ciclos dentro de billing) entra en este objetivo o va como frente aparte? Recomendado: aparte, salvo que se quiera partir billing en varios módulos.
+
+## 6. Verificación S0 contra develop (7-dic-2026, 089c6bec)
+- ModularityTest + regeneración de la línea base: quedan exactamente los 6 pares del componente {enrollment, attendance, evaluation, billing}; los 3 pares `academicstructure<->*` se borraron de `cycles.txt` y se eliminó `academicstructure.txt` (vacío). `enrollment.txt` (COUNT billing 25) y `billing.txt` (COUNT enrollment 75) no cambian.
+- Conteos de archivos main con import, corregidos: enrollment->academicstructure 65 (plan: 61), enrollment->billing 16 (plan: 15), attendance->enrollment 12 (11), evaluation->enrollment 41 (38); sin cambio: evaluation->attendance 5, billing->enrollment 75, billing->evaluation 2, billing->academicstructure 48. No hay aristas attendance->billing/evaluation ni enrollment->attendance/evaluation.
+- Los 16 archivos enrollment->billing son los del inventario §1; la fila `dto/CourseEnrollmentApplicationResponse` ya no importa billing (nada que cortar ahí; sí lo usa por `CourseEnrollmentApplicationService`).
+- Ola 1 efectiva (tras S0): S1 y S3a en paralelo (archivos disjuntos). No hay migración en la ola 1: la única es S5 (ola 3), con el número que dé `scripts/next-migration.sh` al empezar (hoy 525, pero V525 y V526 están reservadas por A2/A3 de cobertura de preceptores: pedir el libre al arrancar S5, no antes).

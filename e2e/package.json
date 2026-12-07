@@ -9,7 +9,8 @@
     "test:offline": "playwright test --config playwright.offline.config.js",
     "test:demo": "playwright test --config playwright.demo.config.js",
     "test:visual": "playwright test -c playwright.visual.config.js",
-    "test:visual:update": "playwright test -c playwright.visual.config.js --update-snapshots"
+    "test:visual:update": "playwright test -c playwright.visual.config.js --update-snapshots",
+    "help-captures": "node scripts/help-captures.mjs"
   },
   "devDependencies": {
     "@playwright/test": "1.55.0"

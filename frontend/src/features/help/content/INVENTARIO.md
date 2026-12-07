@@ -353,3 +353,28 @@ Entradas por enlace, correo, QR o pie. El personal no las busca en el menú, per
 - Si la inscripción a mesa la hace el alumno siempre o también el personal.
 - Si `/confirmar-responsable` sigue vigente.
 - Cambio de nombre de carpetas (inglés) frente a los nombres propuestos en el Issue.
+
+## 8. Capturas (E35-K)
+
+Generación: `npm run help-captures` en `e2e/` (Playwright sobre el build, datos ficticios, versión enmascarada, WebP en `frontend/public/ayuda/capturas/`). Una captura por tarea, en claro y escritorio. Sintaxis y reglas en `README.md`, sección «Capturas».
+
+### Lote 1 (hecho)
+
+| Tarea | Captura | Pantalla | Estado |
+| --- | --- | --- | --- |
+| `first-day/sign-in-and-activate` | `iniciar-sesion.webp` | `/login` | Hecha |
+| `first-day/recover-password` | `olvide-mi-contrasena.webp` | `/olvide-mi-contrasena` | Hecha |
+| `students/student-courses-and-careers` | `alumno-mis-carreras.webp` | `alumno/mis-carreras` | Hecha |
+| `students/enrollment-applications` | `solicitudes-de-ingreso.webp` | `solicitudes-de-ingreso` | Hecha |
+| `students/take-attendance` | `tomar-asistencia.webp` | `tomar-asistencia` | Hecha |
+| `monthly-and-yearly/close-section` | `cierres-de-comision.webp` | `cierres-de-comision` | Hecha |
+| `institution/institution-settings` | `ajustes-del-instituto.webp` | `ajustes-del-instituto` | Hecha |
+| `institution/first-director` | `primer-director.webp` | `primer-director` | Hecha |
+
+Descartada del lote 1: `students/teacher-sections` (`mis-comisiones`). Sin fixture curado, la lista de cerradas muestra datos del contrato («x · x (2025)»). Pasa al lote 2 con datos propios.
+
+### Lote 2 (pendiente)
+
+Tareas publicadas que necesitan captura y no tienen fixture curado (cada una requiere datos ficticios propios): `first-day/complete-profile`, `first-day/switch-role`, `first-day/what-each-role-sees`, `roles-and-permissions/*` (permisos, autorizaciones, personal), `students/teacher-sections`, `students/grades-and-evaluation`, `students/enroll-from-catalog`, `students/enroll-student`, `students/student-registry`, `students/attendance-requests`, `students/waitlists`, `students/informative-sessions`, `students/manage-informative-sessions`, `students/withdraw-and-change-section`, `students/enrollment-exceptions`, `exams-and-graduation/*` (mesas, egresos, verificación, constancias, certificados), `data-import/*`, `notices-and-invitations/*`, `institution/audit-log`, `institution/backups`, `institution/platform-modules`, `set-up-school-year/*` (carrera, plan, materia, ciclo, cohorte, comisiones, oferta, feriados), `monthly-and-yearly/end-of-term`, `monthly-and-yearly/monthly-and-yearly-checklist`, `first-day/change-email`, `students/informative-sessions`.
+
+Fuera de este lote: `first-day/director-home`, `first-day/staff-home` y `institution/whatsapp-api` (borrador; sin imagen hasta su publicación) y `billing/billing-pending-redesign` (cobranza en rediseño).

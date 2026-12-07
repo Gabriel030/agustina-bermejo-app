@@ -3,6 +3,7 @@ const UNORDERED_ITEM = /^[-*]\s+(.*)$/;
 const ORDERED_ITEM = /^\d+[.)]\s+(.*)$/;
 const TABLE_ROW = /^\|(.*)\|\s*$/;
 const TABLE_SEPARATOR = /^\|[\s:|-]+\|\s*$/;
+const IMAGE = /^!\[([^\]]*)\]\((\/ayuda\/capturas\/[^)\s]+\.webp)\)$/;
 const INLINE = /\*\*(.+?)\*\*|`([^`]+)`|\[([^\]]+)\]\(([^)\s]+)\)/g;
 
 export function slugifyHeading(text) {
@@ -47,7 +48,7 @@ function isTableStart(lines, index) {
 
 function startsBlock(lines, index) {
   const line = lines[index].trim();
-  return HEADING.test(line) || UNORDERED_ITEM.test(line) || ORDERED_ITEM.test(line) || isTableStart(lines, index);
+  return HEADING.test(line) || IMAGE.test(line) || UNORDERED_ITEM.test(line) || ORDERED_ITEM.test(line) || isTableStart(lines, index);
 }
 
 function readList(lines, start, pattern, type) {
@@ -88,6 +89,8 @@ function readBlock(lines, index) {
     const text = heading[2].trim();
     return { block: { type: 'heading', level: heading[1].length, text, id: slugifyHeading(text) }, next: index + 1 };
   }
+  const image = IMAGE.exec(line);
+  if (image) return { block: { type: 'image', alt: image[1], src: image[2] }, next: index + 1 };
   if (UNORDERED_ITEM.test(line)) return readList(lines, index, UNORDERED_ITEM, 'unordered');
   if (ORDERED_ITEM.test(line)) return readList(lines, index, ORDERED_ITEM, 'ordered');
   if (isTableStart(lines, index)) return readTable(lines, index);
@@ -120,6 +123,7 @@ export function plainText(blocks) {
   return blocks
     .map((block) => {
       if (block.type === 'heading' || block.type === 'paragraph') return inlineToPlain(block.text);
+      if (block.type === 'image') return '';
       if (block.type === 'table') return [...block.header, ...block.rows.flat()].map(inlineToPlain).join(' ');
       return block.items.map(inlineToPlain).join(' ');
     })
