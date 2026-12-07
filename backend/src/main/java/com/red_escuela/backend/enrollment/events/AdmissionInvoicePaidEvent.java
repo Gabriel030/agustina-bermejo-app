@@ -1,4 +1,4 @@
-package com.red_escuela.backend.billing.events;
+package com.red_escuela.backend.enrollment.events;
 
 import com.red_escuela.backend.shared.event.CorrelationIds;
 import com.red_escuela.backend.shared.event.DomainEvent;
