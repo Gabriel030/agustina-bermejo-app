@@ -1,3 +1,6 @@
+import process from 'node:process';
+import { existsSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { ROLE_MENU } from '@/routes/roleMenu';
 import { loadHelpTasks } from '@/features/help/lib/helpContentSource';
@@ -60,6 +63,18 @@ describe('help content', () => {
     });
 
     expect(problems).toEqual([]);
+  });
+
+  it('keepsEveryReferencedCaptureInThePublicFolderWithAlternativeText', async () => {
+    const tasks = await loadHelpTasks();
+    const captures = tasks.flatMap((task) => task.blocks.filter((block) => block.type === 'image'));
+    const missing = captures
+      .map((block) => block.src)
+      .filter((src) => !existsSync(resolve(process.cwd(), 'public', src.slice(1))));
+    const withoutAlt = captures.filter((block) => block.alt.trim() === '').map((block) => block.src);
+
+    expect(missing).toEqual([]);
+    expect(withoutAlt).toEqual([]);
   });
 
   it('warnsWithoutFailingWhenATaskWasNotReviewedRecently', async () => {

@@ -11,6 +11,8 @@ last_review: 2026-12-02
 
 Para cambiar tres reglas que valen para todo el instituto: el plazo para justificar inasistencias, el plazo para que los docentes configuren la evaluación y si los avisos no urgentes también salen por email.
 
+![Pantalla Ajustes del instituto](/ayuda/capturas/ajustes-del-instituto.webp)
+
 ## Quién puede
 
 Solo el Director. Se entra desde el menú Institución, en «Ajustes del instituto».
