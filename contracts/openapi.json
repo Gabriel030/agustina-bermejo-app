@@ -13748,6 +13748,12 @@
             },
             "type" : "array"
           },
+          "courseSections" : {
+            "items" : {
+              "$ref" : "#/components/schemas/PreceptorCoverageTargetSummary"
+            },
+            "type" : "array"
+          },
           "createdAt" : {
             "format" : "date-time",
             "type" : "string"
@@ -13782,6 +13788,12 @@
             },
             "type" : "array"
           },
+          "programCohorts" : {
+            "items" : {
+              "$ref" : "#/components/schemas/PreceptorCoverageTargetSummary"
+            },
+            "type" : "array"
+          },
           "replacementName" : {
             "type" : "string"
           },
@@ -13799,9 +13811,15 @@
               "type" : "integer"
             },
             "type" : "array"
+          },
+          "subjectSections" : {
+            "items" : {
+              "$ref" : "#/components/schemas/PreceptorCoverageTargetSummary"
+            },
+            "type" : "array"
           }
         },
-        "required" : [ "courseSectionIds", "createdAt", "createdBy", "endsOn", "holderName", "holderPersonId", "id", "phase", "programCohortIds", "replacementName", "replacementPersonId", "startsOn", "subjectSectionIds" ],
+        "required" : [ "courseSectionIds", "courseSections", "createdAt", "createdBy", "endsOn", "holderName", "holderPersonId", "id", "phase", "programCohortIds", "programCohorts", "replacementName", "replacementPersonId", "startsOn", "subjectSectionIds", "subjectSections" ],
         "type" : "object"
       },
       "PreceptorCoverageTargetRequest" : {
@@ -13816,6 +13834,46 @@
           }
         },
         "required" : [ "kind", "targetId" ],
+        "type" : "object"
+      },
+      "PreceptorCoverageTargetSummary" : {
+        "properties" : {
+          "context" : {
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "name" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "id", "name" ],
+        "type" : "object"
+      },
+      "PreceptorHolderAssignmentsResponse" : {
+        "properties" : {
+          "courseSections" : {
+            "items" : {
+              "$ref" : "#/components/schemas/PreceptorCoverageTargetSummary"
+            },
+            "type" : "array"
+          },
+          "programCohorts" : {
+            "items" : {
+              "$ref" : "#/components/schemas/PreceptorCoverageTargetSummary"
+            },
+            "type" : "array"
+          },
+          "subjectSections" : {
+            "items" : {
+              "$ref" : "#/components/schemas/PreceptorCoverageTargetSummary"
+            },
+            "type" : "array"
+          }
+        },
+        "required" : [ "courseSections", "programCohorts", "subjectSections" ],
         "type" : "object"
       },
       "PreceptorInfo" : {
@@ -89499,6 +89557,143 @@
               }
             },
             "description" : "Created"
+          },
+          "400" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Bad Request"
+          },
+          "401" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Unauthorized"
+          },
+          "403" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Forbidden"
+          },
+          "404" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Not Found"
+          },
+          "409" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Conflict"
+          },
+          "413" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Content Too Large"
+          },
+          "422" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Unprocessable Content"
+          },
+          "429" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Too Many Requests"
+          },
+          "500" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Internal Server Error"
+          },
+          "502" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Bad Gateway"
+          },
+          "503" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Service Unavailable"
+          }
+        },
+        "tags" : [ "preceptor-replacement-controller" ]
+      }
+    },
+    "/preceptor-coverages/holder-assignments" : {
+      "get" : {
+        "operationId" : "PreceptorReplacement_listHolderAssignments",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "holderPersonId",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PreceptorHolderAssignmentsResponse"
+                }
+              }
+            },
+            "description" : "OK"
           },
           "400" : {
             "content" : {

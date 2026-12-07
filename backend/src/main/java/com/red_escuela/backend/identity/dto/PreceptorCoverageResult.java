@@ -7,5 +7,8 @@ import java.util.List;
 
 public record PreceptorCoverageResult(PreceptorCoverage coverage, PreceptorCoveragePhase phase, String holderName,
                                       String replacementName, List<Long> subjectSectionIds, List<Long> courseSectionIds,
-                                      List<Long> programCohortIds) {
+                                      List<Long> programCohortIds,
+                                      List<PreceptorCoverageTargetSummary> subjectSections,
+                                      List<PreceptorCoverageTargetSummary> courseSections,
+                                      List<PreceptorCoverageTargetSummary> programCohorts) {
 }
