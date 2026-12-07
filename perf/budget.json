@@ -10,6 +10,7 @@
   "screen:/director/alumnos": {"requests": 10, "duplicates": 0},
   "screen:/director/listas-de-espera": {"requests": 10, "duplicates": 0},
   "screen:/director/periodos": {"requests": 10, "duplicates": 0},
+  "screen:/director/preceptores": {"requests": 13, "duplicates": 0},
   "screen:/director/oferta-academica": {"requests": 12, "duplicates": 0},
   "screen:/director/oferta-academica/calendario": {"requests": 10, "duplicates": 0},
   "screen:/director/gestion-academica": {"requests": 10, "duplicates": 0},

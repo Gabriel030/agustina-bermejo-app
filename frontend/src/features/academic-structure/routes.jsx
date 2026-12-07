@@ -19,6 +19,7 @@ const AdministrativoHolidays = lazyPage(() => import('@/features/academic-struct
 const PreceptorNuevoCiclo = lazyPage(() => import('@/features/academic-structure/pages/PreceptorNuevoCiclo'), 'PreceptorNuevoCiclo');
 const DirectorOfertaPorAprobar = lazyPage(() => import('@/features/academic-structure/pages/DirectorOfertaPorAprobar'), 'DirectorOfertaPorAprobar');
 const DirectorOfertaCicloDetalle = lazyPage(() => import('@/features/academic-structure/pages/DirectorOfertaCicloDetalle'), 'DirectorOfertaCicloDetalle');
+const PreceptorCoverage = lazyPage(() => import('@/features/academic-structure/pages/PreceptorCoverage'), 'PreceptorCoverage');
 
 export const routes = {
   public: [],
@@ -38,6 +39,7 @@ export const routes = {
     { roles: ['administrativo'], path: 'feriados', element: <AdministrativoHolidays /> },
     { roles: ['director'], path: 'gestion-academica', element: <DirectorSubjectReview /> },
     { roles: ['director'], path: 'financiero/anios-lectivos', element: <DirectorAniosLectivos /> },
+    { roles: ['director', 'administrativo'], path: 'preceptores', element: <PreceptorCoverage />, excludeSubdirector: true },
     { roles: ['preceptor', 'director'], path: 'oferta-academica', element: <PreceptorOfertaAcademica /> },
     { roles: ['preceptor', 'director'], path: 'oferta-academica/carreras/:programaId', element: <PreceptorDetalleCarrera /> },
     { roles: ['preceptor', 'director'], path: 'oferta-academica/cursos/:cursoId', element: <PreceptorDetalleCurso /> },
