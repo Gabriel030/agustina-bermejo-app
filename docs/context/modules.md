@@ -81,7 +81,7 @@ Ya existentes y sin cambios: R1 (un caso de uso depende solo de su subdominio), 
 
 - `<modulo>.txt` por módulo de origen: un mensaje normalizado por línea (sin números de línea).
 - Si el módulo de origen o el de destino es `billing` o `enrollment` (los toca el Motor de facturación v2), el archivo guarda líneas `COUNT <destino> <n>` y el test compara cantidad por módulo destino, no texto, hasta que mergee V2-02.
-- `cycles.txt`: un par `a<->b` por línea; dos módulos forman par si son mutuamente alcanzables en el grafo de dependencias directas.
+- `cycles.txt`: un par `a<->b` por línea; dos módulos forman par si son mutuamente alcanzables en el grafo de dependencias directas. Vigente desde el 7-dic-2026: 6 pares, todos del componente {enrollment, attendance, evaluation, billing}; la única arista hacia arriba es enrollment -> billing (hito 1 de E18 la elimina).
 
 Leer un fallo:
 - `<origen>: <origen> -> <destino> went from X to Y`: agregaste accesos a tipos no públicos de `<destino>`. Usar su API pública en lugar de agregar líneas a la línea base.
