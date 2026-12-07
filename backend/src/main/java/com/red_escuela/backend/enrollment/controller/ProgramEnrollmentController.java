@@ -1,6 +1,6 @@
 package com.red_escuela.backend.enrollment.controller;
 
-import com.red_escuela.backend.billing.dto.AdvanceBillingYearRequest;
+import com.red_escuela.backend.enrollment.dto.AdvanceBillingYearRequest;
 import com.red_escuela.backend.enrollment.dto.CreateProgramEnrollmentRequest;
 import com.red_escuela.backend.enrollment.dto.ProgramEnrollmentResponse;
 import com.red_escuela.backend.enrollment.dto.ProgramProgressResponse;

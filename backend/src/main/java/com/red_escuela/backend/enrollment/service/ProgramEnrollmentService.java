@@ -23,7 +23,6 @@ import com.red_escuela.backend.academicstructure.entity.ProgramCohort;
 import com.red_escuela.backend.enrollment.entity.ProgramEnrollment;
 import com.red_escuela.backend.enrollment.entity.ProgramEnrollmentApplication;
 import com.red_escuela.backend.enrollment.entity.ProgramEnrollmentStatus;
-import com.red_escuela.backend.billing.entity.ProgramYearBillingTemplate;
 import com.red_escuela.backend.enrollment.exception.CohortAdmissionWindowClosedException;
 import com.red_escuela.backend.enrollment.exception.AlreadyEnrolledInProgramException;
 import com.red_escuela.backend.enrollment.exception.CannotWithdrawException;
@@ -31,11 +30,9 @@ import com.red_escuela.backend.enrollment.exception.ProgramEnrollmentCohortProgr
 import com.red_escuela.backend.enrollment.exception.ProgramEnrollmentCohortRequiredException;
 import com.red_escuela.backend.enrollment.api.InvalidWindowConfigurationException;
 import com.red_escuela.backend.academicstructure.api.ProgramCohortFinder;
+import com.red_escuela.backend.enrollment.api.ProgramBillingTemplatePort;
 import com.red_escuela.backend.enrollment.api.ProgramEnrollmentNotFoundException;
-import com.red_escuela.backend.billing.exception.ProgramYearBillingTemplateMismatchException;
-import com.red_escuela.backend.billing.exception.ProgramYearBillingTemplateNotFoundException;
 import com.red_escuela.backend.enrollment.repository.ProgramEnrollmentRepository;
-import com.red_escuela.backend.billing.repository.ProgramYearBillingTemplateRepository;
 import com.red_escuela.backend.enrollment.repository.SubjectSectionEnrollmentRepository;
 import org.hibernate.exception.ConstraintViolationException;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -60,7 +57,7 @@ public class ProgramEnrollmentService {
     private final ProgramProgressReader programProgressReader;
     private final SubjectSectionEnrollmentRepository subjectSectionEnrollmentRepository;
     private final ProgramCohortFinder programCohortFinder;
-    private final ProgramYearBillingTemplateRepository programYearBillingTemplateRepository;
+    private final ProgramBillingTemplatePort programBillingTemplatePort;
     private final AttendanceStandingPort attendanceStandingPort;
     private final EnrollmentDebtGuardPort enrollmentDebtGuard;
     private final EnrollmentWithdrawalDateResolver withdrawalDateResolver;
@@ -77,7 +74,7 @@ public class ProgramEnrollmentService {
             ProgramProgressReader programProgressReader,
             SubjectSectionEnrollmentRepository subjectSectionEnrollmentRepository,
             ProgramCohortFinder programCohortFinder,
-            ProgramYearBillingTemplateRepository programYearBillingTemplateRepository,
+            ProgramBillingTemplatePort programBillingTemplatePort,
             AttendanceStandingPort attendanceStandingPort,
             EnrollmentDebtGuardPort enrollmentDebtGuard,
             EnrollmentWithdrawalDateResolver withdrawalDateResolver,
@@ -93,7 +90,7 @@ public class ProgramEnrollmentService {
         this.programProgressReader = programProgressReader;
         this.subjectSectionEnrollmentRepository = subjectSectionEnrollmentRepository;
         this.programCohortFinder = programCohortFinder;
-        this.programYearBillingTemplateRepository = programYearBillingTemplateRepository;
+        this.programBillingTemplatePort = programBillingTemplatePort;
         this.attendanceStandingPort = attendanceStandingPort;
         this.enrollmentDebtGuard = enrollmentDebtGuard;
         this.withdrawalDateResolver = withdrawalDateResolver;
@@ -259,12 +256,7 @@ public class ProgramEnrollmentService {
     @Transactional
     public ProgramEnrollment advanceAcademicYear(Long programEnrollmentId, Long newTemplateId) {
         ProgramEnrollment enrollment = findOrThrow(programEnrollmentId);
-        ProgramYearBillingTemplate template = programYearBillingTemplateRepository.findById(newTemplateId)
-                .orElseThrow(() -> new ProgramYearBillingTemplateNotFoundException(newTemplateId));
-        if (!template.getProgram().getId().equals(enrollment.getProgram().getId())) {
-            throw new ProgramYearBillingTemplateMismatchException(newTemplateId);
-        }
-        enrollment.setCurrentBillingTemplate(template);
+        programBillingTemplatePort.assignCurrentTemplateOfSameProgram(enrollment, newTemplateId);
         return programEnrollmentRepository.save(enrollment);
     }
 
