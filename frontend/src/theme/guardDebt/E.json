@@ -4,8 +4,5 @@
   ],
   "noHandWrittenPageHeading": [
     "/src/features/workspace/pages/RoleHome.jsx"
-  ],
-  "noTailwindTextScale": [
-    "/src/features/workspace/components/HomeTaskCard.jsx"
   ]
 }
