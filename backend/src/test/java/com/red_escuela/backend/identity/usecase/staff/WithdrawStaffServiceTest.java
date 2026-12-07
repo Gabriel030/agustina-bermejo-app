@@ -1,6 +1,10 @@
 package com.red_escuela.backend.identity.usecase.staff;
 
+import com.red_escuela.backend.identity.events.OrphanedPreceptorAssignment;
+import com.red_escuela.backend.identity.api.PreceptorCoverageFinder;
+import com.red_escuela.backend.identity.events.PreceptorTargetKind;
 import com.red_escuela.backend.identity.entity.Person;
+import com.red_escuela.backend.identity.events.PreceptorWithdrawnEvent;
 import com.red_escuela.backend.identity.exception.PersonNotFoundException;
 import com.red_escuela.backend.identity.repository.PersonRepository;
 import com.red_escuela.backend.identity.specialist.SessionRevoker;
@@ -10,8 +14,11 @@ import com.red_escuela.backend.shared.audit.AuditRecord;
 import com.red_escuela.backend.shared.audit.service.AuditTrail;
 import com.red_escuela.backend.shared.domain.StatusType;
 import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
 import org.mockito.InOrder;
+import org.springframework.context.ApplicationEventPublisher;
 
+import java.util.List;
 import java.util.Optional;
 
 import static com.red_escuela.backend.identity.usecase.staff.StaffTestFixtures.personWithRoles;
@@ -32,10 +39,12 @@ class WithdrawStaffServiceTest {
     private final PersonRepository personRepository = mock(PersonRepository.class);
     private final SessionRevoker sessionRevoker = mock(SessionRevoker.class);
     private final AuditTrail auditTrail = mock(AuditTrail.class);
+    private final PreceptorCoverageFinder preceptorCoverageFinder = mock(PreceptorCoverageFinder.class);
+    private final ApplicationEventPublisher eventPublisher = mock(ApplicationEventPublisher.class);
 
     private WithdrawStaffService serviceActingAs(String actorRole) {
         return new WithdrawStaffService(new com.red_escuela.backend.identity.service.WithdrawStaffTransaction(personRepository,
-                policyActingAs(actorRole), sessionRevoker, auditTrail));
+                policyActingAs(actorRole), sessionRevoker, auditTrail, preceptorCoverageFinder, eventPublisher));
     }
 
     private Person target(StatusType status, String... roles) {
@@ -148,5 +157,56 @@ class WithdrawStaffServiceTest {
 
         assertThat(teacher.getStatus()).isEqualTo(StatusType.INACTIVE);
         verify(sessionRevoker).revokeAllSessions(teacher);
+    }
+
+    @Test
+    void withdrawingAPreceptorWithAssignmentsPublishesASingleEventWithAllOfThem() {
+        Person preceptor = target(StatusType.ACTIVE, "PRECEPTOR");
+        preceptor.setName("Marta");
+        preceptor.setLastname("Gomez");
+        List<OrphanedPreceptorAssignment> orphaned = List.of(
+                new OrphanedPreceptorAssignment(1L, TARGET_ID, PreceptorTargetKind.COURSE_SECTION, 11L),
+                new OrphanedPreceptorAssignment(2L, TARGET_ID, PreceptorTargetKind.PROGRAM_COHORT, 12L),
+                new OrphanedPreceptorAssignment(3L, TARGET_ID, PreceptorTargetKind.SUBJECT_SECTION, 13L));
+        when(preceptorCoverageFinder.orphanedAssignmentsOf(TARGET_ID)).thenReturn(orphaned);
+
+        serviceActingAs("ADMINISTRATIVO").withdraw(TARGET_ID);
+
+        ArgumentCaptor<PreceptorWithdrawnEvent> published = ArgumentCaptor.forClass(PreceptorWithdrawnEvent.class);
+        verify(eventPublisher).publishEvent(published.capture());
+        assertThat(published.getValue().personId()).isEqualTo(TARGET_ID);
+        assertThat(published.getValue().preceptorName()).isEqualTo("Marta Gomez");
+        assertThat(published.getValue().orphanedAssignments()).containsExactlyElementsOf(orphaned);
+        assertThat(published.getValue().eventId()).isNotNull();
+    }
+
+    @Test
+    void withdrawingAPreceptorWithoutAssignmentsPublishesNoEvent() {
+        target(StatusType.ACTIVE, "PRECEPTOR");
+        when(preceptorCoverageFinder.orphanedAssignmentsOf(TARGET_ID)).thenReturn(List.of());
+
+        serviceActingAs("ADMINISTRATIVO").withdraw(TARGET_ID);
+
+        verify(eventPublisher, never()).publishEvent(any(Object.class));
+    }
+
+    @Test
+    void withdrawingAStaffMemberWhoIsNotAPreceptorPublishesNoEvent() {
+        target(StatusType.ACTIVE, "DOCENTE");
+
+        serviceActingAs("ADMINISTRATIVO").withdraw(TARGET_ID);
+
+        verify(eventPublisher, never()).publishEvent(any(Object.class));
+    }
+
+    @Test
+    void withdrawingAnAlreadyInactivePreceptorDoesNotPublishTheEventAgain() {
+        target(StatusType.INACTIVE, "PRECEPTOR");
+        when(preceptorCoverageFinder.orphanedAssignmentsOf(TARGET_ID)).thenReturn(List.of(
+                new OrphanedPreceptorAssignment(1L, TARGET_ID, PreceptorTargetKind.COURSE, 5L)));
+
+        serviceActingAs("ADMINISTRATIVO").withdraw(TARGET_ID);
+
+        verify(eventPublisher, never()).publishEvent(any(Object.class));
     }
 }
