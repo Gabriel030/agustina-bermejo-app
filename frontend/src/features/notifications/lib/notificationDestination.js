@@ -151,6 +151,7 @@ export const NOTIFICATION_DESTINATIONS = {
   EXAM_BOARD_AUTO_CLOSED: [staff(STAFF_BILLING, 'mesas-de-examen')],
   CERTIFICATE_INVALIDATED: [alumno('/alumno/mis-carreras?tab=tramites')],
   PRECEPTOR_WITHDRAWN: [],
+  PRECEPTOR_COVERAGE_EXPIRED: [],
 };
 
 export function notificationDestination(notification, activeRole) {

@@ -1,11 +1,15 @@
 package com.red_escuela.backend.identity.api;
 
 import com.red_escuela.backend.identity.entity.PreceptorAssignment;
+import com.red_escuela.backend.identity.entity.PreceptorCoverageTarget;
 import com.red_escuela.backend.identity.repository.PreceptorAssignmentRepository;
+import com.red_escuela.backend.identity.repository.PreceptorCoverageTargetRepository;
+import com.red_escuela.backend.shared.time.ApplicationTime;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Collection;
+import java.util.HashSet;
 import java.util.Objects;
 import java.util.Set;
 import java.util.function.Function;
@@ -17,20 +21,24 @@ public class PreceptorScopeFinder {
 
     private final PreceptorAssignmentRepository preceptorAssignmentRepository;
 
-    public PreceptorScopeFinder(PreceptorAssignmentRepository preceptorAssignmentRepository) {
+    private final PreceptorCoverageTargetRepository preceptorCoverageTargetRepository;
+
+    public PreceptorScopeFinder(PreceptorAssignmentRepository preceptorAssignmentRepository,
+                                PreceptorCoverageTargetRepository preceptorCoverageTargetRepository) {
         this.preceptorAssignmentRepository = preceptorAssignmentRepository;
+        this.preceptorCoverageTargetRepository = preceptorCoverageTargetRepository;
     }
 
     public Set<Long> assignedSubjectSectionIds(Long personId) {
-        return idsOf(personId, PreceptorAssignment::getSubjectSectionId);
+        return idsOf(personId, PreceptorAssignment::getSubjectSectionId, PreceptorCoverageTarget::getSubjectSectionId);
     }
 
     public Set<Long> assignedCourseSectionIds(Long personId) {
-        return idsOf(personId, PreceptorAssignment::getCourseSectionId);
+        return idsOf(personId, PreceptorAssignment::getCourseSectionId, PreceptorCoverageTarget::getCourseSectionId);
     }
 
     public Set<Long> assignedProgramCohortIds(Long personId) {
-        return idsOf(personId, PreceptorAssignment::getProgramCohortId);
+        return idsOf(personId, PreceptorAssignment::getProgramCohortId, PreceptorCoverageTarget::getProgramCohortId);
     }
 
     public Set<Long> responsiblePersonIdsOfCohort(Long programCohortId) {
@@ -63,10 +71,17 @@ public class PreceptorScopeFinder {
                 .collect(Collectors.toUnmodifiableSet());
     }
 
-    private Set<Long> idsOf(Long personId, Function<PreceptorAssignment, Long> target) {
-        return preceptorAssignmentRepository.findByPersonId(personId).stream()
-                .map(target)
+    private Set<Long> idsOf(Long personId, Function<PreceptorAssignment, Long> ownTarget,
+                            Function<PreceptorCoverageTarget, Long> coveredTarget) {
+        Set<Long> ids = new HashSet<>();
+        preceptorAssignmentRepository.findByPersonId(personId).stream()
+                .map(ownTarget)
                 .filter(Objects::nonNull)
-                .collect(Collectors.toUnmodifiableSet());
+                .forEach(ids::add);
+        preceptorCoverageTargetRepository.findInEffectByReplacementPersonId(personId, ApplicationTime.today()).stream()
+                .map(coveredTarget)
+                .filter(Objects::nonNull)
+                .forEach(ids::add);
+        return Set.copyOf(ids);
     }
 }
