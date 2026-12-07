@@ -186,8 +186,9 @@ describe('AttendanceRiskListPage', () => {
     server.use(http.get(`${API}/programs`, () => HttpResponse.json(errorBody('INTERNAL_ERROR'), { status: 500 })));
     renderPage();
 
-    expect(await screen.findByText('No pudimos cargar las carreras ni los períodos.')).toBeInTheDocument();
+    expect(await screen.findByText('No pudimos cargar las carreras. Podés filtrar por período y estado.')).toBeInTheDocument();
     expect(screen.getByRole('combobox', { name: 'Carrera' })).toBeDisabled();
+    expect(screen.getByRole('combobox', { name: 'Carrera' })).toHaveDisplayValue('No disponible');
     expect(screen.getByRole('combobox', { name: 'Período' })).toBeEnabled();
     expect(screen.getByRole('button', { name: 'Reintentar' })).toBeInTheDocument();
   });

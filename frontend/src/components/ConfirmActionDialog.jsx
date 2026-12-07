@@ -18,6 +18,7 @@ export default function ConfirmActionDialog({
   pending = false,
   confirmVariant = 'destructive',
   confirmDisabled = false,
+  hideConfirm = false,
   cancelLabel = 'Cancelar',
   buttonClassName,
   children,
@@ -43,9 +44,11 @@ export default function ConfirmActionDialog({
               {cancelLabel}
             </Button>
           </AlertDialogCancel>
-          <Button variant={confirmVariant} className={buttonClassName} loading={pending} disabled={confirmDisabled} onClick={onConfirm}>
-            {confirmLabel}
-          </Button>
+          {!hideConfirm && (
+            <Button variant={confirmVariant} className={buttonClassName} loading={pending} disabled={confirmDisabled} onClick={onConfirm}>
+              {confirmLabel}
+            </Button>
+          )}
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>

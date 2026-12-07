@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { CircleCheck, Lock, SlidersHorizontal, TriangleAlert } from 'lucide-react';
+import { CircleCheck, Lock, Search, SlidersHorizontal, TriangleAlert } from 'lucide-react';
 import { PageContainer } from '@/components/PageContainer';
 import { GlassCard } from '@/components/GlassCard';
 import { EmptyState } from '@/components/EmptyState';
@@ -58,6 +58,12 @@ function AttendanceRiskLoadError({ onRetry }) {
       />
     </GlassCard>
   );
+}
+
+function selectorsFailureMessage(programsFailed, termsFailed) {
+  if (programsFailed && termsFailed) return 'No pudimos cargar las carreras ni los períodos.';
+  if (programsFailed) return 'No pudimos cargar las carreras. Podés filtrar por período y estado.';
+  return 'No pudimos cargar los períodos. Podés filtrar por carrera y estado.';
 }
 
 function AttendanceRiskEmptyWithoutRisk() {
@@ -147,6 +153,14 @@ export function AttendanceRiskListPage() {
         </Notice>
       )}
       <GlassCard className="flex flex-col gap-3 p-4">
+        {selectorsFailed && (
+          <Notice tone="warning" role="status" className="flex flex-wrap items-center justify-between gap-2">
+            <span>{selectorsFailureMessage(programs.isError, terms.isError)}</span>
+            <Button variant="link" type="button" onClick={retrySelectors}>
+              Reintentar
+            </Button>
+          </Notice>
+        )}
         <div className="flex flex-wrap items-center gap-3">
           <Button
             type="button"
@@ -167,12 +181,18 @@ export function AttendanceRiskListPage() {
             disabled={programs.isError}
             onChange={(event) => updateFilters({ programId: event.target.value })}
           >
-            <NativeSelectOption value="">Todas las carreras</NativeSelectOption>
-            {(programs.data ?? []).map((program) => (
-              <NativeSelectOption key={program.id} value={String(program.id)}>
-                {program.name}
-              </NativeSelectOption>
-            ))}
+            {programs.isError ? (
+              <NativeSelectOption value="">No disponible</NativeSelectOption>
+            ) : (
+              <>
+                <NativeSelectOption value="">Todas las carreras</NativeSelectOption>
+                {(programs.data ?? []).map((program) => (
+                  <NativeSelectOption key={program.id} value={String(program.id)}>
+                    {program.name}
+                  </NativeSelectOption>
+                ))}
+              </>
+            )}
           </NativeSelect>
           <NativeSelect
             aria-label="Período"
@@ -181,26 +201,24 @@ export function AttendanceRiskListPage() {
             disabled={terms.isError}
             onChange={(event) => updateFilters({ termId: event.target.value })}
           >
-            <NativeSelectOption value="">Todos los períodos</NativeSelectOption>
-            {(terms.data ?? []).map((term) => (
-              <NativeSelectOption key={term.id} value={String(term.id)}>
-                {term.description}
-              </NativeSelectOption>
-            ))}
+            {terms.isError ? (
+              <NativeSelectOption value="">No disponible</NativeSelectOption>
+            ) : (
+              <>
+                <NativeSelectOption value="">Todos los períodos</NativeSelectOption>
+                {(terms.data ?? []).map((term) => (
+                  <NativeSelectOption key={term.id} value={String(term.id)}>
+                    {term.description}
+                  </NativeSelectOption>
+                ))}
+              </>
+            )}
           </NativeSelect>
           </div>
           <span role="status" aria-live="polite" className="ml-auto text-size-14 text-ink-soft">
             {list.data ? `${total} ${total === 1 ? 'alumno' : 'alumnos'}` : ''}
           </span>
         </div>
-        {selectorsFailed && (
-          <Notice tone="warning" role="status" className="flex flex-wrap items-center justify-between gap-2">
-            <span>No pudimos cargar las carreras ni los períodos.</span>
-            <Button variant="link" type="button" onClick={retrySelectors}>
-              Reintentar
-            </Button>
-          </Notice>
-        )}
         <DataTable
           columns={buildAttendanceRiskColumns(basePath)}
           data={list.data?.items}
@@ -215,6 +233,7 @@ export function AttendanceRiskListPage() {
           emptyState={
             hasFilters ? (
               <EmptyState
+                icon={<Search className="size-8 text-ink-faint" aria-hidden="true" />}
                 title="No hay alumnos con estos filtros"
                 description="Probá con otra carrera o período."
                 action={

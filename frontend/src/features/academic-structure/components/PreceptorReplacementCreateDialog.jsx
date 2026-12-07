@@ -26,7 +26,7 @@ import {
   serverFailureField,
   visibleDraftIssues,
 } from '@/features/academic-structure/lib/preceptorReplacementForm';
-import { todayIso } from '@/features/academic-structure/lib/preceptorReplacement';
+import { CLOSE_TOAST_OPTIONS, todayIso } from '@/features/academic-structure/lib/preceptorReplacement';
 import { usePreceptors } from '@/hooks/usePreceptors';
 
 const ACTION_BUTTON = 'min-h-11 md:min-h-8';
@@ -39,7 +39,7 @@ const CONFLICT_CODE = 'PRECEPTOR_COVERAGE_REPLACEMENT_ALREADY_ASSIGNED';
 function preceptorOptions(preceptors, loading) {
   return [
     { value: '', label: loading ? 'Cargando preceptores…' : 'Elegí un preceptor' },
-    ...preceptors.map((preceptor) => ({ value: String(preceptor.id), label: preceptorFullName(preceptor) })),
+    ...preceptors.map((preceptor) => ({ value: String(preceptor.id), label: `${preceptorFullName(preceptor)} · activo/a` })),
   ];
 }
 
@@ -67,7 +67,14 @@ function PeriodFields({ draft, today, errors, onChange }) {
           aria-describedby={errors.startsOn ? 'replacement-starts-on-error' : undefined}
         />
       </FormField>
-      <FormField id="replacement-ends-on" label="Fecha de fin" required error={errors.endsOn}>
+      <FormField
+        id="replacement-ends-on"
+        label="Fecha de fin"
+        required
+        error={errors.endsOn}
+        helpLabel="Ayuda de la fecha de fin"
+        help="Obligatoria. El reemplazo temporal no tiene tope de duración."
+      >
         <Input
           id="replacement-ends-on"
           type="date"
@@ -151,7 +158,7 @@ export function PreceptorReplacementCreateDialog({ onClose }) {
     setServerFailure(null);
     try {
       const coverage = await createReplacement.mutateAsync(replacementRequestFrom(draft));
-      toast.success(replacementCreatedMessage(coverage), { cancel: { label: 'Cerrar', onClick: () => {} } });
+      toast.success(replacementCreatedMessage(coverage), CLOSE_TOAST_OPTIONS);
       onClose();
     } catch (failure) {
       if (failure?.code === CONFLICT_CODE) {
@@ -186,6 +193,8 @@ export function PreceptorReplacementCreateDialog({ onClose }) {
         id="replacement-holder"
         label="Titular activo"
         required
+        helpLabel="Ayuda del titular"
+        help="El titular conserva su acceso durante el reemplazo."
         error={errors.holderPersonId}
         value={draft.holderPersonId}
         options={preceptorOptions(preceptors, preceptorsQuery.isLoading)}
