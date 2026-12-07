@@ -4,7 +4,7 @@ section: students
 roles: [preceptor, director]
 status: publicado
 screens: ["reuniones-informativas"]
-last_review: 2026-12-04
+last_review: 2026-12-05
 ---
 
 ## Para qué sirve
@@ -22,7 +22,7 @@ Programar las reuniones informativas que el alumnado ve en **Reuniones informati
 2. Completá título, fecha, hora (formato 24 h, por ejemplo 18:30) y modalidad. Online pide el enlace y Presencial el lugar.
 3. Si querés, elegí una carrera y un tope de lugares. Vacío significa sin tope.
 4. Tocá **Crear reunión**. Para cambiar una reunión próxima, tocá su fila, editá y **Guardar cambios**.
-5. Para cancelarla, abrila y tocá **Cancelar reunión**; confirmá en el aviso.
+5. Para cancelarla, abrila y tocá **Cancelar reunión**. El aviso dice cuántas personas tienen lugar reservado; confirmá con **Cancelar reunión**, o tocá **Volver** para seguir editando.
 
 ## Reglas
 

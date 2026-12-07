@@ -28,7 +28,7 @@ function AllClearState() {
   );
 }
 
-export function DirectorHome({ cards, upcoming }) {
+export function RoleHome({ roleLabel, cards, upcoming }) {
   const { usuario } = useAuth();
   const firstName = usuario?.nombre ?? '';
   const everyCardForbidden = cards.length > 0 && cards.every((card) => card.forbidden);
@@ -49,7 +49,7 @@ export function DirectorHome({ cards, upcoming }) {
     <PageContainer>
       <div className="flex flex-wrap items-end justify-between gap-4 max-sm:items-stretch">
         <div className="flex min-w-0 flex-col gap-1.5">
-          <span className="text-size-13 font-semibold text-ink-faint">Director</span>
+          <span className="text-size-13 font-semibold text-ink-faint">{roleLabel}</span>
           <h1 className="font-heading text-size-greeting font-semibold leading-tight tracking-tight text-ink max-sm:text-size-page-title">
             {firstName ? `Hola, ${firstName}` : 'Hola'}
           </h1>

@@ -41,6 +41,9 @@ Hay un único diseño: la dirección B (plana). No hay registro de diseños ni s
 - `themeInit.test.js`: script anti-flash de `frontend/index.html` (tema guardado, preferencia del sistema y fallback a claro).
 - `focusVisibleTokens.test.js`: toda variable usada por un `:focus-visible` está definida; ningún anillo de foco usa alfa translúcido.
 - `reducedMotion.test.js`: las animaciones y transiciones se neutralizan con "reducir movimiento".
+- `scales.test.js`: duraciones sobre la escala de `--dur-*`, piso de 12 px en los tokens `--fs-*` y lista cerrada de tamaños de texto bajo el piso (`LEGACY_SUB_FLOOR_TEXT_SIZES`).
+- `focusIndicatorGuard.test.js`: toda supresión de `outline` trae una alternativa de foco o está en `PROGRAMMATIC_FOCUS_TARGETS` (la lista solo puede achicarse).
+- `sliceDebtGuards.test.js`: siete reglas con deuda declarada por rebanada en `src/theme/guardDebt/*.json` y techo por regla (detalle en `testing.md`, «Guardas con deuda por rebanada»).
 
 ## Baselines visuales
 
@@ -48,9 +51,9 @@ Hay un único diseño: la dirección B (plana). No hay registro de diseños ni s
 - Baselines en `e2e/specs/visual/__screenshots__/chromium/<spec>/b-<tema>-<viewport>/` (claro y oscuro, escritorio y móvil).
 - Verificar desde `e2e/`: `npm run test:visual -- -g "b-"` (ver abajo para actualizar).
 - Un cambio visual aprobado actualiza sus baselines en el mismo PR y el PR enumera cuáles cambiaron.
-- Pantallas piloto: `e2e/specs/visual/pilots.spec.js`. En total `npm run test:visual` compara 112 baselines.
+- Pantallas piloto: `e2e/specs/visual/pilots.spec.js` (datos en `pilotsData.js`). Con el cierre de E36 son 14 pilotos y `npm run test:visual` lista 128 tests: 112 con baseline commiteado y 16 sin baseline hasta que corra `update_baselines` (pilotos `cierres-de-comision-listado`, `inicio-del-director`, `inicio-del-administrativo` y `dialogo-de-confirmacion` en claro y oscuro, 1280 y 390). El Inicio del Subdirector comparte pantalla con el de Administrativo (`RoleHome`) y no tiene piloto propio. `acta-de-cierre-tabla-ancha` corre solo en 1280 y `acta-de-cierre-exportar` solo en 390.
 - Dónde corre: no corre en cada PR. El job `visual-regression` de `.github/workflows/nightly-tests.yml` lo ejecuta en el nightly (solo si develop cambió desde la última corrida verde) y a pedido con `workflow_dispatch` (en una rama, compara esa rama). Si hay una diferencia el job falla y sube el artefacto `visual-regression-report` (reporte HTML y, en `test-results/`, las imágenes `*-actual.png` y `*-diff.png`).
-- Actualizar baselines: solo por el dispatch `update_baselines` de `Nightly tests` (Actions, `Run workflow`, o `gh workflow run nightly-tests.yml --ref <rama> -f update_baselines=true`) y únicamente desde una rama de feature. El job corre en el contenedor `mcr.microsoft.com/playwright:v1.55.0-noble`, regenera, y commitea los PNG de `e2e/specs/visual/__screenshots__` a la rama disparada (push normal; se niega en `develop`, `master`, `release/*` y `hotfix/*`). Como ese push no dispara CI, después se dispara a mano la verificación (mismo workflow sin el input) hasta ver 112/112.
+- Actualizar baselines: solo por el dispatch `update_baselines` de `Nightly tests` (Actions, `Run workflow`, o `gh workflow run nightly-tests.yml --ref <rama> -f update_baselines=true`) y únicamente desde una rama de feature. El job corre en el contenedor `mcr.microsoft.com/playwright:v1.55.0-noble`, regenera, y commitea los PNG de `e2e/specs/visual/__screenshots__` a la rama disparada (push normal; se niega en `develop`, `master`, `release/*` y `hotfix/*`). Como ese push no dispara CI, después se dispara a mano la verificación (mismo workflow sin el input) hasta ver todos los baselines en verde (112 hoy; 128 con los pilotos del cierre de E36).
 - No se regeneran baselines en la VM ni en la Mac: su headless shell da otro antialiasing que el contenedor de CI. `npm run test:visual` local (con una config no commiteada para el headless shell) sirve de chequeo de humo, sin valor de baseline.
 - Causa de las diferencias tras retirar el blur (26-D T4): la hipótesis `blur(0px)` no se confirmó. Un diálogo del catálogo con y sin `backdrop-filter: blur(0px)` produce capturas idénticas byte a byte, en claro y oscuro.
 
@@ -60,7 +63,9 @@ Estructura y layout (orden y agrupación de ítems del menú, qué se muestra o 
 
 ## Título de página
 
-El token `--fs-page-title` (24 px en móvil, 28 px desde 768 px; utilidad `text-size-page-title`) lo aplica `PageTitle`, que dibujan `PageContainer` (pantallas con sesión) y `AuthCardTitle` (pantallas públicas, todavía sin usos). Los `<h1>` escritos a mano con `text-2xl`, `text-lg` o `text-size-22` son deuda a migrar en las rebanadas E36-F a I; durante la transición conviven tamaños. El hero y el saludo del Inicio tienen su propio token (`--fs-greeting`). El subtítulo de `AuthCardTitle` usa `ink-faint` sobre `surface`, par ya cubierto por `TEXT_PAIRS` en claro y oscuro.
+El token `--fs-page-title` (24 px en móvil, 28 px desde 768 px; utilidad `text-size-page-title`) lo aplica `PageTitle`, que dibujan `PageContainer` (pantallas con sesión) y `AuthCardTitle` (pantallas públicas: Login, Registro, Recuperar contraseña, Activar cuenta, verificación de e-mail, baja de comunicaciones, confirmación de responsable y revisión de cambio de e-mail). Los `<h1>` escritos a mano que quedan son deuda declarada en `guardDebt/*.json` (regla `noHandWrittenPageHeading`, techo 9 archivos); el hero del Inicio tiene su propio token. El hero y el saludo del Inicio tienen su propio token (`--fs-greeting`). El subtítulo de `AuthCardTitle` usa `ink-faint` sobre `surface`, par ya cubierto por `TEXT_PAIRS` en claro y oscuro.
+
+Piso de 12 px (DC-21): `StatusPill` ya usa `text-size-12`. `StatCard` sigue a 11 px por DC-25 (WhatsApp, «sin variante»; subirlo es ticket aparte). `LEGACY_SUB_FLOOR_TEXT_SIZES` en `scales.test.js` (hoy `--text-size-10`, `--text-size-10-5` y `--text-size-11`; `--text-size-11-5` se eliminó en E36-J por no tener usos) no se puede borrar mientras queden usos en componentes y pantallas.
 
 ## Cuántos usos tiene cada componente
 
@@ -92,3 +97,40 @@ El petróleo de la app (`--accent`) pasó de `#0F6E8C` al de la paleta A del moc
 Variantes del petróleo: `--accent-soft` es `oklch(94.3% 0.020 197)` en claro y `oklch(28.5% 0.038 204)` en oscuro; `--accent-ink` es `oklch(39.3% 0.064 210)` en claro y `oklch(82.9% 0.076 203)` en oscuro (antes alias de `--accent`). El peor par de texto es `--ink-faint` sobre `--accent-soft`: 4,81:1 en claro y 4,74:1 en oscuro, por eso `--accent-soft` no debe aclararse en oscuro ni oscurecerse en claro sin repetir `tokens.test.js`.
 
 El coral (`--highlight`, `--highlight-bg`, `--highlight-ink`, `--on-highlight`) parte de `#C2552C` (claro) y `#F0956E` (oscuro). `#C2552C` rinde 4,54:1 sobre blanco pero 4,18:1 sobre `--bg1`, por eso se usa como relleno/marca y el texto coral usa `--highlight-ink` (más oscuro, ≥ 5,6:1 sobre `--highlight-bg`).
+
+## Cierre de E36 (re-styling de toda la app, #1724)
+
+Estado al 5-dic-2026, verificado contra el código de develop. Facturación queda fuera por DC-01: no se tocó y su deuda se lista aparte.
+
+**Hecho:** paleta y tokens (B), título de página por token, componentes base (C1 a C4), guardas con deuda por rebanada (D2), listados (F1 a F3), formularios y wizards (G1), pantallas públicas con `AuthCardTitle` (G2), diálogos y hojas con `Notice` (H), pantallas por rol (I1 a I3) e Inicio por rol (E y E2: Director, Administrativo y Subdirector con `RoleHome`).
+
+**Patrones que dejó la épica** (detalle de API en `components.md`):
+
+- `PageContainer title/back/titleProps`: el h1 sale de `PageTitle`; `back` solo donde no hay breadcrumb; `titleProps` para mover el foco al título.
+- `AuthCardTitle` para toda pantalla pública.
+- `KpiFilterChip variant="segmented"` dentro de `KpiSegmentedGroup` como filtro de estado de un listado (Cierres de comisión).
+- `DataTable`: `expandOnRowClick` (la fila despliega; el botón es el equivalente de teclado) y `meta.cardAction` (la columna pasa al pie de la tarjeta en móvil), más `scope="col"` y grupo accesible de tarjetas con `caption`.
+- Guardas con deuda por rebanada: un JSON por rebanada, techo por regla; solo se achican.
+
+**Deuda declarada (lo que queda y por qué):**
+
+| Excepción | Qué queda | Por qué | Qué haría falta para eliminarla |
+|---|---|---|---|
+| `RAW_ELEMENT_EXCEPTIONS` | 1 archivo: `DocenteTomarAsistencia.jsx` (`<table>` de la grilla) | Grilla con `rowSpan`, columnas pegajosas y bordes propios que `Table` no soporta | Variante de `Table` para grillas (decisión de componente compartido) |
+| `RAW_BUTTON_EXCEPTIONS` | 15 archivos: 10 primitivos compartidos (`ChoiceChip`, `KpiFilterChip`, `MobileMenu`, `RoleSwitcher`, `Sidebar`, `Stepper`, `ThemeToggle`, `InfoTip`, `ColumnFilter`, `DataTable`), `NotificationBell`, `SeccionAsistencia` y 3 de facturación (`MonthPicker`, `InvoiceCoverageList`, `ReasonCards`) | Los primitivos son el control mismo (chips, tabs, menús) y `Button` no cubre su aspecto; `SeccionAsistencia` es una tarjeta seleccionable | Un `ChoiceChip`/tarjeta seleccionable único en `ui/` y migrar los 12 no facturación; los 3 de facturación esperan a DC-01 |
+| `ARBITRARY_RADIUS_PENDING` | 3 archivos: `InstitutionBrand` (`rounded-[17px]`), `Sidebar` (`before:rounded-r-[3px]`), `MonthPicker` (`rounded-[10px]`, facturación) | Radios fuera de la escala de tokens | Token de radio para avatar grande y para el indicador de nav; `MonthPicker` con facturación |
+| `MONEY_MONO_ALLOWED` | 9 archivos | `font-mono` solo en identificadores (DNI, código de materia, rutas y comandos de backup, CBU y alias), no en plata | Ninguna: es la regla vigente |
+| `MONEY_MONO_PENDING` | 2 archivos de facturación (`InvoiceSummary`, `AmountBreakdown`) con `font-mono` en montos | Facturación congelada (DC-01) | Sacar `font-mono` y dejar `tabular-nums` cuando se reabra facturación |
+| `PROGRAMMATIC_FOCUS_TARGETS` | 12 archivos | Reciben foco por código (`tabIndex={-1}` o contenedor de diálogo, tabs, popover, command, hero) y no deben dibujar anillo; `HomeTaskCard` dibuja el foco en la tarjeta con `has-[a:focus-visible]` | Ninguna: son objetivos de foco programático |
+| `LEGACY_SUB_FLOOR_TEXT_SIZES` | 3 tokens (`10`, `10-5`, `11`) con 46 usos fuera de tests: 12 en `components/`, 11 en facturación, 5 en `FinancieroTab` y `GraduationDebtCard` (excluidos de la guarda por facturación) y 18 en 12 archivos de pantallas declarados en `guardDebt` (`F2`, `I`) | Piso de 12 px (DC-21); la grilla de notas tiene excepción prevista | Subir cada uso a `text-size-12` y revisar el layout denso (grilla de notas, tarjetas de carrera y curso) |
+| `guardDebt/*.json` | 82 declaraciones en 7 reglas (techos: `noHandWrittenPageHeading` 9, `noHandMadeNoticeBox` 20, `noTailwindTextScale` 26, `noSubFloorTextSize` 12, `dataTableNeedsEmptyState` 1, `noDataTableScrollOrTableLayout` 1, `noDirectUiTableImport` 13) | Pantallas que no entraron en las rebanadas; `RoleHome` conserva su `<h1>` por el token de saludo | Rebanada nueva por regla; la mayor es `I.json` (59 declaraciones: avisos, textos y tablas de identidad, ayuda, legales, carreras y cursos) |
+
+**Backlog (no entra en E36):**
+
+- `StatCard` sigue a 11 px por DC-25; subirlo es ticket aparte.
+- `StatusPill` ya está a 12 px (DC-29, incluye facturación).
+- Inicio de Preceptor (P-16): el Inicio nuevo llega a Administrativo y Subdirector (DC-30); el Preceptor queda para después.
+- `EmailChangeComparisonTable`: la celda de la esquina del encabezado es un `TableCell` vacío, sin nombre accesible.
+- Filtro por riesgo del roster (`StaffSectionRoster`) en móvil: backlog del planificador sin reproducir en el código (`DataTable` ofrece filtros en tarjetas).
+- Tablas con `ui/table` directa (13 archivos, entre ellos la grilla de notas de DC-21) y 3 columnas para los chips segmentados a 390 px.
+- Facturación: fuera de la épica por DC-01.

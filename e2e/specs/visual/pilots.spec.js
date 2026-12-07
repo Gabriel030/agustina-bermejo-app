@@ -1,7 +1,11 @@
 import { test, expect } from '@playwright/test';
 import { stubContractApi } from './contractStub.js';
 import {
+  ADMINISTRATIVE_HOME_SOURCES,
   APPLICATION_CHECK,
+  CLOSURE_LIST,
+  CLOSURE_LIST_TERMS,
+  DIRECTOR_HOME_SOURCES,
   CAREER_ENROLLMENTS,
   CAREER_PROGRESS,
   CLOSURE_SHEET,
@@ -105,6 +109,47 @@ const SCREENS = [
     },
   },
   {
+    name: 'cierres-de-comision-listado',
+    roles: ['DIRECTOR'],
+    path: '/director/cierres-de-comision',
+    overrides: { '/commission-closures': CLOSURE_LIST, '/terms': CLOSURE_LIST_TERMS },
+    ready: (page) => expect(page.getByRole('heading', { name: 'Cierres de comisión' })).toBeVisible(),
+    settled: (page) => expect(page.getByText('Teorías Socioculturales').first()).toBeVisible(),
+  },
+  {
+    name: 'inicio-del-director',
+    roles: ['DIRECTOR'],
+    path: '/director/inicio',
+    overrides: DIRECTOR_HOME_SOURCES,
+    ready: (page) => expect(page.getByRole('heading', { name: 'Hola, Ana' })).toBeVisible(),
+    settled: (page) => expect(page.getByText('Cierres sin acta').first()).toBeVisible(),
+  },
+  {
+    name: 'inicio-del-administrativo',
+    roles: ['ADMINISTRATIVO'],
+    path: '/administrativo/inicio',
+    overrides: ADMINISTRATIVE_HOME_SOURCES,
+    ready: (page) => expect(page.getByRole('heading', { name: 'Hola, Ana' })).toBeVisible(),
+    settled: (page) => expect(page.getByText('Cierres a aprobar').first()).toBeVisible(),
+  },
+  {
+    name: 'dialogo-de-confirmacion',
+    roles: ['DOCENTE'],
+    path: '/docente/tomar-asistencia?seccion=PROGRAM-5',
+    overrides: {
+      '/me/teaching-sections': TEACHING_SECTIONS,
+      '/program-sections/5/roster': ROSTER,
+      '/program-sections/5/attendance/history': { classDates: [], rows: [] },
+      '/program-sections/5/class-sessions/2026-11-25': null,
+    },
+    ready: (page) => expect(page.getByRole('heading', { name: 'Tomar asistencia' })).toBeVisible(),
+    settled: async (page) => {
+      await expect(page.getByText('Ana Gómez')).toBeVisible();
+      await page.getByRole('button', { name: /Marcar presentes a los/ }).click();
+      await expect(page.getByRole('dialog')).toBeVisible();
+    },
+  },
+  {
     name: 'primer-director',
     roles: ['PLATFORM_ADMIN'],
     path: '/platform_admin/primer-director',
@@ -182,7 +227,7 @@ for (const theme of THEMES) {
       for (const screen of SCREENS.filter(({ viewports }) => !viewports || viewports.includes(viewport.name))) {
         test(`pilots ${screen.name}`, async ({ page }) => {
           await openScreen(page, screen, theme);
-          await expect(page).toHaveScreenshot([variant, `${screen.name}.png`], { mask: [page.getByRole('navigation')] });
+          await expect(page).toHaveScreenshot([variant, `${screen.name}.png`], { mask: [page.getByRole('navigation'), page.getByTestId('version-label')] });
         });
       }
     });

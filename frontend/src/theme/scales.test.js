@@ -4,7 +4,7 @@ import indexCss from '../index.css?raw';
 
 const DURATION_SCALE_MS = [120, 200, 300];
 const FONT_FLOOR_PX = 12;
-const LEGACY_SUB_FLOOR_TEXT_SIZES = ['--text-size-10', '--text-size-10-5', '--text-size-11', '--text-size-11-5'];
+const LEGACY_SUB_FLOOR_TEXT_SIZES = ['--text-size-10', '--text-size-10-5', '--text-size-11'];
 
 function toMilliseconds(value, unit) {
   return unit === 's' ? Number(value) * 1000 : Number(value);

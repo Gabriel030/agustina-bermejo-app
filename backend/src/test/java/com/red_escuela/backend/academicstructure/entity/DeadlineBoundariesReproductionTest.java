@@ -14,7 +14,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 class DeadlineBoundariesReproductionTest {
 
     @Test
-    @Disabled("E34-B-P5")
     void courseWaitlistIsStillValidOnTheAnnouncedDeadlineDay() {
         Term term = new Term();
         term.setStartDate(LocalDateTime.of(2027, 3, 1, 0, 0));

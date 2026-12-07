@@ -2,7 +2,7 @@ package com.red_escuela.backend.attendance.specialist;
 
 import com.red_escuela.backend.attendance.api.AttendanceStanding;
 import com.red_escuela.backend.attendance.api.AttendanceStandingReader;
-import com.red_escuela.backend.attendance.policy.StudentAttendanceRiskPolicy;
+import com.red_escuela.backend.attendance.api.StudentAttendanceRiskPolicy;
 import com.red_escuela.backend.enrollment.api.ActiveEnrollmentLimitView;
 import com.red_escuela.backend.enrollment.api.SectionEnrollmentFinder;
 import com.red_escuela.backend.identity.api.StudentAttendanceRisk;

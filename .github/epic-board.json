@@ -2,7 +2,7 @@
   "board_label": "cell:epic-board",
   "board_title": "Tablero de épicas",
   "baseline_date": "2026-11-14",
-  "since": "2026-12-02T00:00:00Z",
+  "since": "2026-12-05T11:00:00Z",
   "ignored_head_prefixes": [
     "backport/",
     "release/",
@@ -11,7 +11,7 @@
   "epics": [
     {
       "id": "E1",
-      "name": "E1",
+      "name": "Login y autenticación",
       "total": 4,
       "done_at_baseline": 4,
       "done_at_seed": 4,
@@ -19,7 +19,7 @@
     },
     {
       "id": "E2",
-      "name": "E2",
+      "name": "Autoservicio del alumno",
       "total": 11,
       "done_at_baseline": 2,
       "done_at_seed": 11,
@@ -28,15 +28,15 @@
     },
     {
       "id": "E3",
-      "name": "E3",
+      "name": "Paneles operativos de staff",
       "total": 7,
       "done_at_baseline": 5,
-      "done_at_seed": 6,
-      "next_step": "Cierra con el renombre de pestañas de Tomar asistencia (E3-R1, #1240). Fases 1 a 6 hechas según la nota del 28-nov; 7 = 6 + R1"
+      "done_at_seed": 7,
+      "next_step": ""
     },
     {
       "id": "E4",
-      "name": "E4",
+      "name": "Oferta académica (aulas, horarios y ciclos)",
       "total": 4,
       "done_at_baseline": 4,
       "done_at_seed": 4,
@@ -44,15 +44,15 @@
     },
     {
       "id": "E5",
-      "name": "E5",
+      "name": "Integraciones institucionales nuevas",
       "total": 8,
       "done_at_baseline": 6,
       "done_at_seed": 7,
-      "next_step": "Proveedor de WhatsApp: Brevo (hoy la integración habla con Meta Cloud API directo). Las rebanadas se van a redefinir; total sin tocar hasta entonces"
+      "next_step": "Pantalla de WhatsApp por API del Director mergeada (#1849, Issue #995). Falta verificación real contra Brevo y la estimación de costo. Las rebanadas se van a redefinir; total sin tocar hasta entonces"
     },
     {
       "id": "E6",
-      "name": "E6",
+      "name": "Infraestructura, Docker y CI",
       "total": 2,
       "done_at_baseline": 2,
       "done_at_seed": 2,
@@ -60,16 +60,16 @@
     },
     {
       "id": "E7",
-      "name": "E7",
+      "name": "Autoservicio de alta (registro independiente)",
       "total": 4,
       "done_at_baseline": 3,
       "done_at_seed": 5,
-      "next_step": "",
+      "next_step": "Fase 7.4 (#1570): hero del catálogo (#1834, #1843) y gestión de reuniones informativas (#1846) mergeados. Pendiente de decisión de Gabriel: S6b (#1845, inscriptos, exportación y motivo de cancelación)",
       "total_estimated": true
     },
     {
       "id": "E9",
-      "name": "E9",
+      "name": "Gestión de personas",
       "total": 5,
       "done_at_baseline": 5,
       "done_at_seed": 5,
@@ -77,7 +77,7 @@
     },
     {
       "id": "E10",
-      "name": "E10",
+      "name": "Gestión académica",
       "total": 8,
       "done_at_baseline": 7,
       "done_at_seed": 8,
@@ -85,7 +85,7 @@
     },
     {
       "id": "E12",
-      "name": "E12",
+      "name": "Campañas de cobranza",
       "total": null,
       "done_at_baseline": 0,
       "done_at_seed": 0,
@@ -93,7 +93,7 @@
     },
     {
       "id": "E13",
-      "name": "E13",
+      "name": "Segmentación y campañas",
       "total": null,
       "done_at_baseline": 0,
       "done_at_seed": 0,
@@ -101,7 +101,7 @@
     },
     {
       "id": "E14",
-      "name": "E14",
+      "name": "Equivalencias y reconocimiento de créditos",
       "total": 6,
       "done_at_baseline": 0,
       "done_at_seed": 6,
@@ -109,7 +109,7 @@
     },
     {
       "id": "E15",
-      "name": "E15",
+      "name": "Analytics académico",
       "total": 3,
       "done_at_baseline": 0,
       "done_at_seed": 0,
@@ -117,7 +117,7 @@
     },
     {
       "id": "E16",
-      "name": "E16",
+      "name": "Features avanzadas diferidas",
       "total": 1,
       "done_at_baseline": 0,
       "done_at_seed": 0,
@@ -125,7 +125,7 @@
     },
     {
       "id": "E17",
-      "name": "E17",
+      "name": "Observabilidad",
       "total": 6,
       "done_at_baseline": 3,
       "done_at_seed": 3,
@@ -133,7 +133,7 @@
     },
     {
       "id": "E18",
-      "name": "E18",
+      "name": "Arquitectura backend",
       "total": 172,
       "done_at_baseline": 139,
       "done_at_seed": 157,
@@ -141,15 +141,15 @@
     },
     {
       "id": "E19",
-      "name": "E19",
+      "name": "Venta multi-instituto",
       "total": 11,
       "done_at_baseline": 6,
-      "done_at_seed": 9,
-      "next_step": "9 de 11 paquetes hechos según la nota del 28-nov (~65 % por peso). Ahora solo S9 (versión por instituto) y S10 (aprovisionar instituto); el corte E19-10 (S1 a S8) espera instituto y contador"
+      "done_at_seed": 11,
+      "next_step": "S9 y S10 mergeados (#1780); el corte E19-10 (S1 a S8) espera instituto y contador"
     },
     {
       "id": "E20",
-      "name": "E20",
+      "name": "Factura electrónica AFIP",
       "total": 4,
       "done_at_baseline": 0,
       "done_at_seed": 0,
@@ -157,7 +157,7 @@
     },
     {
       "id": "E21",
-      "name": "E21",
+      "name": "Certificados de egreso",
       "total": 14,
       "done_at_baseline": 3,
       "done_at_seed": 15,
@@ -169,7 +169,7 @@
     },
     {
       "id": "E22",
-      "name": "E22",
+      "name": "Transacciones en especialistas",
       "total": 15,
       "done_at_baseline": 7,
       "done_at_seed": 15,
@@ -177,19 +177,19 @@
     },
     {
       "id": "E23",
-      "name": "E23",
+      "name": "Certificado de alumno regular",
       "total": 11,
       "done_at_baseline": 5,
       "done_at_seed": 11,
       "total_estimated": true,
-      "next_step": "PDF de R1 y N1 aprobados por Gabriel el 28-nov; #1742 (requests de Bruno, Fixes #1523) ya está en develop: falta cerrar el Issue #1523 a mano porque develop no es la rama por defecto",
+      "next_step": "PDF de R1 y N1 aprobados por Gabriel el 28-nov; #1742 (requests de Bruno, Fixes #1523) ya está en develop",
       "issues": [
         1523
       ]
     },
     {
       "id": "E24",
-      "name": "E24",
+      "name": "Resiliencia, errores y seguridad",
       "total": 11,
       "done_at_baseline": 5,
       "done_at_seed": 14,
@@ -198,7 +198,7 @@
     },
     {
       "id": "E25",
-      "name": "E25",
+      "name": "Mejoras (rendimiento, robustez, experiencia, producto y PWA)",
       "total": 19,
       "done_at_baseline": 4,
       "done_at_seed": 19,
@@ -207,16 +207,16 @@
     },
     {
       "id": "E26",
-      "name": "E26",
+      "name": "Revisión visual y sistema de diseño",
       "total": 13,
       "done_at_baseline": 6,
       "done_at_seed": 14,
-      "next_step": "Cerrada (decisión del 28-nov): fases 26.A a 26.E y #1317 mergeados, 13 = paquetes contables de la nota; lo visual continúa en E36. Cerrar #1317 y #1124",
+      "next_step": "Cerrada (decisión del 28-nov): fases 26.A a 26.E y #1317 mergeados, 13 = paquetes contables de la nota; lo visual continúa en E36.",
       "total_estimated": true
     },
     {
       "id": "E27",
-      "name": "E27",
+      "name": "Auditoría de pantallas (descubrimiento)",
       "total": 7,
       "done_at_baseline": 7,
       "done_at_seed": 7,
@@ -224,7 +224,7 @@
     },
     {
       "id": "E28",
-      "name": "E28",
+      "name": "Mejoras de flujos (implementación de hallazgos)",
       "total": 11,
       "done_at_baseline": 8,
       "done_at_seed": 18,
@@ -233,15 +233,15 @@
     },
     {
       "id": "E29",
-      "name": "E29",
+      "name": "Salida a producción y operación real",
       "total": 71,
       "done_at_baseline": 30,
       "done_at_seed": 56,
-      "next_step": ""
+      "next_step": "Releases 35, 36 y 37 mergeados a master (#1839, #1852, #1864); los tags están pendientes de Gabriel (el repo no tiene ninguno). WhatsApp #995: ver E5"
     },
     {
       "id": "E30",
-      "name": "E30",
+      "name": "CSP estricta de estilos",
       "total": null,
       "done_at_baseline": 0,
       "done_at_seed": 0,
@@ -249,7 +249,7 @@
     },
     {
       "id": "E31",
-      "name": "E31",
+      "name": "Segunda revisión de llamadas HTTP y tiempos por pantalla",
       "total": 3,
       "done_at_baseline": 0,
       "done_at_seed": 3,
@@ -257,15 +257,15 @@
     },
     {
       "id": "E32",
-      "name": "E32",
+      "name": "Complejidad algorítmica por pantalla (Big O)",
       "total": null,
       "done_at_baseline": 0,
-      "done_at_seed": 2,
+      "done_at_seed": 3,
       "next_step": ""
     },
     {
       "id": "E33",
-      "name": "E33",
+      "name": "Base de datos: índices, consultas y paralelización",
       "total": 6,
       "done_at_baseline": 0,
       "done_at_seed": 7,
@@ -277,8 +277,8 @@
       "name": "E34-A integridad académica #1638",
       "total": 17,
       "done_at_baseline": null,
-      "done_at_seed": 18,
-      "next_step": "Rebanadas 1 a 4 mergeadas (#1652, #1743, #1755, #1761); falta la 5 (vencimiento). El seed del 2-dic suma los PRs con etiqueta epic:E34-A mergeados hasta el 1-dic",
+      "done_at_seed": 19,
+      "next_step": "Rebanada 5 (egreso) mergeada: la invariante GRADUATION_WITH_PENDING_SUBJECTS acepta equivalencias (#1842) y suma el caso positivo (#1850); el registro de egreso rechaza solicitudes no elegibles (verificado en develop). El vencimiento de promoción pendiente salió en el release 34 (#1795). Issue #1638 abierto: quedan seguimientos menores (materias ELECTIVE sin grupo y camino a FREE por API, H1)",
       "refs": [
         "e34-a"
       ],
@@ -293,7 +293,7 @@
       "total": 10,
       "done_at_baseline": null,
       "done_at_seed": 10,
-      "next_step": "Issue #1643 cerrado (P0 a P8 y aviso D7 en develop)",
+      "next_step": "Issue #1643 cerrado (P0 a P8 y aviso D7 en develop). Versiones de plan completas con pantalla: Issue #1748 cerrado el 4-dic (#1815, #1835, #1837, #1838, #1841, #1851)",
       "refs": [
         "e34-b"
       ],
@@ -306,7 +306,7 @@
       "name": "E34-C preceptor y checklist #1650",
       "total": 9,
       "done_at_baseline": null,
-      "done_at_seed": 8,
+      "done_at_seed": 9,
       "total_estimated": true,
       "next_step": "F2 completo; update_baselines disparado el 28-nov (rama chore/visual-baselines-2026-11-28); después cerrar el Issue #1650",
       "refs": [
@@ -378,9 +378,9 @@
       "name": "E35 Manual de usuario dentro de la app #1721",
       "total": 11,
       "done_at_baseline": null,
-      "done_at_seed": 8,
+      "done_at_seed": 10,
       "total_estimated": true,
-      "next_step": "Página /ayuda #1737 y contenido E, F, G y J en PR; faltan H e I (después de #1638), D (test de cobertura) y K (capturas)",
+      "next_step": "Falta solo K (capturas), depende de baselines E36. Al terminar E36 se avisa en #1721",
       "refs": [
         "e35",
         "help-manual",
@@ -395,9 +395,9 @@
       "name": "E36 Re-styling de toda la app #1724",
       "total": 10,
       "done_at_baseline": null,
-      "done_at_seed": 3,
+      "done_at_seed": 9,
       "total_estimated": true,
-      "next_step": "E36-0 hecho (#1763); siguen B1 tokens y D1",
+      "next_step": "baselines visuales (pilots deterministas) y PR de baselines",
       "refs": [
         "e36",
         "restyling"
@@ -411,8 +411,8 @@
       "name": "Roles y permisos #1108",
       "total": 56,
       "done_at_baseline": null,
-      "done_at_seed": 34,
-      "next_step": "Migración completa a la grilla: bloqueantes #1216 #1228 #1246 #1254 en curso; después paridad, ENFORCE por defecto y borrado de legacyRoles (spec P1108 - Cierre, 28-nov)",
+      "done_at_seed": 35,
+      "next_step": "Bloqueantes #1216, #1228, #1246 y #1254 cerrados desde el 2-dic; paridad por módulo y paso a SHADOW/ENFORCE",
       "refs": [
         "p1108"
       ],
@@ -421,5 +421,5 @@
       ]
     }
   ],
-  "seed_date": "2026-12-02"
+  "seed_date": "2026-12-05"
 }

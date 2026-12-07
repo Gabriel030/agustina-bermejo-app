@@ -1,0 +1,70 @@
+package com.red_escuela.backend.attendance.api;
+
+import com.red_escuela.backend.attendance.repository.AttendanceRiskCounts;
+import com.red_escuela.backend.attendance.repository.AttendanceRiskRepository;
+import com.red_escuela.backend.attendance.repository.AttendanceRiskRow;
+import com.red_escuela.backend.enrollment.entity.EnrollmentStatus;
+import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.Collection;
+import java.util.List;
+import java.util.Map;
+
+@Component
+@Transactional(readOnly = true)
+public class AttendanceRiskReader {
+
+    public static final int MAX_PAGE_SIZE = 100;
+
+    private final AttendanceRiskRepository attendanceRiskRepository;
+    private final AttendanceStandingReader attendanceStandingReader;
+
+    public AttendanceRiskReader(AttendanceRiskRepository attendanceRiskRepository,
+                                AttendanceStandingReader attendanceStandingReader) {
+        this.attendanceRiskRepository = attendanceRiskRepository;
+        this.attendanceStandingReader = attendanceStandingReader;
+    }
+
+    public AttendanceRiskPageView readProgramEnrollmentRiskPage(AttendanceRiskScope scope, int page, int size) {
+        int boundedPage = Math.max(page, 0);
+        int boundedSize = Math.min(Math.max(size, 1), MAX_PAGE_SIZE);
+        List<AttendanceRiskRow> rows = attendanceRiskRepository.findRiskPage(absenceStatuses(), enrollmentStatuses(),
+                StudentAttendanceRiskPolicy.nearLimitShare(), scope.programId(), scope.termId(), boundedSize,
+                (long) boundedPage * boundedSize);
+        if (rows.isEmpty()) {
+            long total = boundedPage == 0 ? 0 : countProgramEnrollmentRisks(scope).total();
+            return new AttendanceRiskPageView(List.of(), total);
+        }
+        Map<Long, AttendanceStanding> standings = attendanceStandingReader.readProgramEnrollmentStandings(
+                rows.stream().map(AttendanceRiskRow::getEnrollmentId).toList());
+        List<AttendanceRiskRowView> views = rows.stream()
+                .map(row -> toView(row, standings.get(row.getEnrollmentId())))
+                .toList();
+        return new AttendanceRiskPageView(views, rows.get(0).getTotalCount());
+    }
+
+    public AttendanceRiskCountView countProgramEnrollmentRisks(AttendanceRiskScope scope) {
+        AttendanceRiskCounts counts = attendanceRiskRepository.countRisk(absenceStatuses(), enrollmentStatuses(),
+                StudentAttendanceRiskPolicy.nearLimitShare(), scope.programId(), scope.termId());
+        return new AttendanceRiskCountView(orZero(counts.getNearLimit()), orZero(counts.getFree()));
+    }
+
+    private AttendanceRiskRowView toView(AttendanceRiskRow row, AttendanceStanding standing) {
+        return new AttendanceRiskRowView(row.getEnrollmentId(), row.getStudentId(), row.getFirstName(), row.getLastName(),
+                row.getDocumentNumber(), row.getProgramId(), row.getProgramName(), row.getSubjectName(), row.getSectionName(),
+                StudentAttendanceRiskPolicy.classify(standing), standing, row.getLastClassDate());
+    }
+
+    private Collection<String> absenceStatuses() {
+        return attendanceStandingReader.countableAbsenceStatusNames();
+    }
+
+    private Collection<String> enrollmentStatuses() {
+        return EnrollmentStatus.attending().stream().map(Enum::name).toList();
+    }
+
+    private long orZero(Long value) {
+        return value == null ? 0L : value;
+    }
+}

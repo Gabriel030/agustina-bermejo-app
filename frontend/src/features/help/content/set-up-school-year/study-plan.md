@@ -4,7 +4,7 @@ section: set-up-school-year
 roles: [administrativo, subdirector]
 status: publicado
 screens: ["gestion-academica/carreras/:id"]
-last_review: 2026-12-03
+last_review: 2026-12-05
 ---
 
 ## Para qué sirve
@@ -16,6 +16,8 @@ El plan de estudios es la lista de materias de una carrera, ordenadas por año y
 Administrativo y Subdirector. Entran desde «Gestión académica», solapa «Carreras», abriendo la carrera. Las materias están en la solapa «Plan de estudios» y las versiones del plan, en la solapa «Versiones».
 
 ## Pasos
+
+En la solapa «Versiones», cada fila muestra cuántas materias tiene y su estado: Borrador, Programada, Vigente, «Vence el» con la fecha, o Vencida. Si una versión todavía no tiene materias, dice «Sin materias». El botón de información explica que cada cohorte nueva toma la versión vigente.
 
 Agregar una materia al plan:
 
@@ -74,6 +76,7 @@ Las materias del primer año del plan son las que se controlan al abrir una coho
 
 ## Errores comunes
 
+- «El plan de estudios tiene alumnos matriculados y no se puede editar. Creá una versión nueva del plan.»: aparece al agregar una materia a una versión bloqueada, y «Agregar» queda deshabilitado. Podés crear la versión nueva desde la solapa «Versiones».
 - «La materia todavía no está aprobada y no se puede agregar al plan»: pedile al director que la apruebe. Ver «Crear una materia y un curso».
 - «Esa materia ya forma parte del plan de esta carrera».
 - «Faltan datos que exige la categoría elegida»: completá año, cuatrimestre o grupo según la categoría.

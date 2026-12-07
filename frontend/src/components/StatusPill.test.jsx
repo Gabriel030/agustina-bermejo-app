@@ -83,4 +83,10 @@ describe('StatusPill', () => {
     );
     expect(container.querySelector('svg')).toBeNull();
   });
+
+  it('text respects the twelve pixel floor', () => {
+    render(<StatusPill>Activo</StatusPill>);
+    expect(screen.getByText('Activo')).toHaveClass('text-size-12');
+    expect(screen.getByText('Activo')).not.toHaveClass('text-size-11');
+  });
 });

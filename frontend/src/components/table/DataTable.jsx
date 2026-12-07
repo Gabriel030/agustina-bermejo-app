@@ -103,6 +103,7 @@ function HeaderCell({ header, compact }) {
 
   return (
     <TableHead
+      scope="col"
       aria-sort={ariaSort}
       className={cn(
         meta.align === 'right' && 'text-right',
@@ -397,7 +398,7 @@ export function DataTable({
 
   if (isCardMode) {
     return (
-      <div className={cn('flex flex-col gap-2 p-3', className)}>
+      <div role={caption ? 'group' : undefined} aria-label={caption || undefined} className={cn('flex flex-col gap-2 p-3', className)}>
         <CardToolbar table={table} />
         {rows.map((row) => (
           <RowCard

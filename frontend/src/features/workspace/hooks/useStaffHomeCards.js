@@ -82,7 +82,14 @@ export function useDirectorHomeCards() {
   return cards;
 }
 
-export function useAdministrativoHomeCards() {
+function attendanceCards(role, justifications, attendanceChanges) {
+  return [
+    pagedCard({ id: 'justifications', title: 'Justificaciones', icon: 'clip', to: `/${role}/solicitudes-de-asistencia?tab=justificaciones`, unit: 'pendientes', tip: 'Justificaciones de inasistencia que esperan revisión.' }, justifications, 'classDate'),
+    listCard({ id: 'attendanceChanges', title: 'Cambios de asistencia', icon: 'userCheck', to: `/${role}/solicitudes-de-asistencia?tab=correcciones`, unit: 'pendientes', tip: 'Cambios de asistencia pedidos por docentes que esperan aprobación.' }, attendanceChanges, 'createdAt'),
+  ];
+}
+
+export function useAdministrativeHomeCards(role) {
   const graduations = useEgresosPorVerificar();
   const certificates = usePendingRegularRequests();
   const applications = usePendingApplications();
@@ -91,11 +98,10 @@ export function useAdministrativoHomeCards() {
   const closures = useClosureList(CLOSURES_WAITING);
 
   return [
-    listCard({ id: 'graduations', title: 'Egresos por verificar', icon: 'cap', to: '/administrativo/egresos-por-verificar', unit: 'pendientes', tip: 'Solicitudes de egreso a las que les falta verificar la documentación antes de elevarlas a Dirección.' }, graduations, 'requestedAt'),
-    listCard({ id: 'certificates', title: 'Constancias solicitadas', icon: 'file', to: '/administrativo/constancias', unit: 'pendientes', tip: 'Constancias que pidieron los alumnos y todavía no se emitieron.' }, certificates, 'requestedAt'),
-    listCard({ id: 'applications', title: 'Solicitudes de ingreso', icon: 'userPlus', to: '/administrativo/solicitudes-de-ingreso', unit: 'pendientes', tip: 'Postulantes con solicitud de ingreso sin resolver.' }, applications, 'requestedAt'),
-    pagedCard({ id: 'justifications', title: 'Justificaciones', icon: 'clip', to: '/administrativo/solicitudes-de-asistencia?tab=justificaciones', unit: 'pendientes', tip: 'Justificaciones de inasistencia que esperan revisión.' }, justifications, 'classDate'),
-    listCard({ id: 'attendanceChanges', title: 'Cambios de asistencia', icon: 'userCheck', to: '/administrativo/solicitudes-de-asistencia?tab=correcciones', unit: 'pendientes', tip: 'Cambios de asistencia pedidos por docentes que esperan aprobación.' }, attendanceChanges, 'createdAt'),
-    closuresCard({ id: 'closures', title: 'Cierres a aprobar', icon: 'lock', to: '/administrativo/cierres-de-comision?status=TEACHER_CONFIRMED', unit: 'pendientes', tip: 'Cierres de comisión que esperan la aprobación administrativa.' }, closures),
+    listCard({ id: 'graduations', title: 'Egresos por verificar', icon: 'cap', to: `/${role}/egresos-por-verificar`, unit: 'pendientes', tip: 'Solicitudes de egreso a las que les falta verificar la documentación antes de elevarlas a Dirección.' }, graduations, 'requestedAt'),
+    listCard({ id: 'certificates', title: 'Constancias solicitadas', icon: 'file', to: `/${role}/constancias`, unit: 'pendientes', tip: 'Constancias que pidieron los alumnos y todavía no se emitieron.' }, certificates, 'requestedAt'),
+    listCard({ id: 'applications', title: 'Solicitudes de ingreso', icon: 'userPlus', to: `/${role}/solicitudes-de-ingreso`, unit: 'pendientes', tip: 'Postulantes con solicitud de ingreso sin resolver.' }, applications, 'requestedAt'),
+    ...attendanceCards(role, justifications, attendanceChanges),
+    closuresCard({ id: 'closures', title: 'Cierres a aprobar', icon: 'lock', to: `/${role}/cierres-de-comision?status=TEACHER_CONFIRMED`, unit: 'pendientes', tip: 'Cierres de comisión que esperan la aprobación administrativa.' }, closures),
   ];
 }
