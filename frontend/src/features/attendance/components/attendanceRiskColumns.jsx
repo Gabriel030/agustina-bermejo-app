@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { ChevronRight } from 'lucide-react';
 import { ProgressBar } from '@/components/ProgressBar';
 import { StatusPill } from '@/components/StatusPill';
 import {
@@ -51,7 +52,7 @@ export function buildAttendanceRiskColumns(basePath) {
       id: 'absences',
       header: () => 'Inasistencias',
       enableSorting: false,
-      meta: { cardBlock: true, headerClassName: 'w-[22%]' },
+      meta: { cardBlock: true, headerClassName: 'w-[21%]' },
       cell: ({ row }) => {
         const item = row.original;
         return (
@@ -90,7 +91,7 @@ export function buildAttendanceRiskColumns(basePath) {
       id: 'status',
       header: () => 'Estado',
       enableSorting: false,
-      meta: { headerClassName: 'w-[18%]' },
+      meta: { headerClassName: 'w-[15%]' },
       cell: ({ row }) => {
         const status = ATTENDANCE_RISK_STATUS[row.original.risk];
         return (
@@ -99,6 +100,13 @@ export function buildAttendanceRiskColumns(basePath) {
           </StatusPill>
         );
       },
+    },
+    {
+      id: 'open',
+      header: '',
+      enableSorting: false,
+      meta: { hideInCard: true, headerClassName: 'w-[4%]' },
+      cell: () => <ChevronRight className="size-4 text-ink-faint" aria-hidden="true" />,
     },
   ];
 }

@@ -7,6 +7,7 @@ import {
   useEndPreceptorReplacement,
 } from '@/features/academic-structure/hooks/usePreceptorReplacements';
 import {
+  CLOSE_TOAST_OPTIONS,
   replacementDescription,
   replacementSuccessMessage,
 } from '@/features/academic-structure/lib/preceptorReplacement';
@@ -48,7 +49,7 @@ export function PreceptorReplacementActionDialog({ coverage, action, onClose }) 
     setFailure(null);
     try {
       await mutation.mutateAsync(coverage.id);
-      toast.success(replacementSuccessMessage(coverage, action));
+      toast.success(replacementSuccessMessage(coverage, action), CLOSE_TOAST_OPTIONS);
       onClose();
     } catch (error) {
       setFailure(error);
@@ -65,7 +66,7 @@ export function PreceptorReplacementActionDialog({ coverage, action, onClose }) 
       description={replacementDescription(coverage, action)}
       confirmLabel={confirmLabel}
       confirmVariant="destructive"
-      confirmDisabled={Boolean(alreadyClosed)}
+      hideConfirm={Boolean(alreadyClosed)}
       cancelLabel={alreadyClosed ? 'Cerrar' : 'Volver'}
       pending={mutation.isPending}
       onConfirm={confirm}
