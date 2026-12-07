@@ -8,6 +8,29 @@ export function usePreceptorReplacements() {
   });
 }
 
+export function usePreceptorHolderAssignments(holderPersonId) {
+  return useQuery({
+    queryKey: ['preceptor-coverages', 'holder-assignments', holderPersonId],
+    queryFn: () => apiFetch(`/preceptor-coverages/holder-assignments?holderPersonId=${holderPersonId}`),
+    enabled: Boolean(holderPersonId),
+  });
+}
+
+export function useCreatePreceptorReplacement() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (request) =>
+      apiFetch('/preceptor-coverages', {
+        method: 'POST',
+        body: JSON.stringify(request),
+      }),
+    meta: { handlesOwnError: true },
+    onSettled: () => {
+      queryClient.invalidateQueries({ queryKey: ['preceptor-coverages'] });
+    },
+  });
+}
+
 function usePreceptorReplacementAction(actionPath) {
   const queryClient = useQueryClient();
   return useMutation({

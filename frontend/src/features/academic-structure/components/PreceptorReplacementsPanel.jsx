@@ -9,6 +9,7 @@ import { DataTable } from '@/components/table/DataTable';
 import { Button } from '@/components/ui/button';
 import { CoverageAccessDenied } from '@/features/academic-structure/components/CoverageAccessDenied';
 import { PreceptorReplacementActionDialog } from '@/features/academic-structure/components/PreceptorReplacementActionDialog';
+import { PreceptorReplacementCreateDialog } from '@/features/academic-structure/components/PreceptorReplacementCreateDialog';
 import { useRoleBasePath } from '@/features/academic-structure/hooks/useRoleBasePath';
 import { usePreceptorReplacements } from '@/features/academic-structure/hooks/usePreceptorReplacements';
 import {
@@ -17,7 +18,7 @@ import {
   REPLACEMENT_GROUP_FILTERS,
   formatIsoDate,
   replacementActionFor,
-  replacementCommissionsLabel,
+  replacementCommissionNames,
   replacementGroupCounts,
   replacementStatus,
   replacementsInGroup,
@@ -45,6 +46,7 @@ export function PreceptorReplacementsPanel() {
   const [searchParams, setSearchParams] = useSearchParams();
   const group = groupFromParam(searchParams.get(GROUP_PARAM));
   const [pendingAction, setPendingAction] = useState(null);
+  const [creating, setCreating] = useState(false);
   const replacementsQuery = usePreceptorReplacements();
 
   if (replacementsQuery.error?.status === 403) {
@@ -82,8 +84,8 @@ export function PreceptorReplacementsPanel() {
     },
     {
       id: 'commissions',
-      header: 'Asignaciones',
-      cell: ({ row }) => <span className="text-size-13 text-ink-soft">{replacementCommissionsLabel(row.original)}</span>,
+      header: 'Comisiones y cohortes',
+      cell: ({ row }) => <span className="text-size-13 text-ink-soft">{replacementCommissionNames(row.original).join(' · ')}</span>,
       enableSorting: false,
     },
     {
@@ -123,18 +125,23 @@ export function PreceptorReplacementsPanel() {
 
   return (
     <div className="flex flex-col gap-4">
-      <KpiSegmentedGroup label="Filtrar reemplazos por estado">
-        {REPLACEMENT_GROUP_FILTERS.map((filter) => (
-          <KpiFilterChip
-            key={filter.value}
-            variant="segmented"
-            label={filter.label}
-            count={replacementsQuery.data ? counts[filter.value] : '–'}
-            pressed={group === filter.value}
-            onClick={() => changeGroup(filter.value)}
-          />
-        ))}
-      </KpiSegmentedGroup>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <KpiSegmentedGroup label="Filtrar reemplazos por estado">
+          {REPLACEMENT_GROUP_FILTERS.map((filter) => (
+            <KpiFilterChip
+              key={filter.value}
+              variant="segmented"
+              label={filter.label}
+              count={replacementsQuery.data ? counts[filter.value] : '–'}
+              pressed={group === filter.value}
+              onClick={() => changeGroup(filter.value)}
+            />
+          ))}
+        </KpiSegmentedGroup>
+        <Button type="button" variant="primary" className="min-h-11 w-full md:min-h-8 md:w-auto" onClick={() => setCreating(true)}>
+          Nuevo reemplazo
+        </Button>
+      </div>
       {replacementsQuery.isError ? (
         <LoadErrorState bare error={replacementsQuery.error} onRetry={replacementsQuery.refetch} resource="los reemplazos" />
       ) : (
@@ -147,6 +154,7 @@ export function PreceptorReplacementsPanel() {
           minWidth={760}
         />
       )}
+      {creating && <PreceptorReplacementCreateDialog onClose={() => setCreating(false)} />}
       {pendingAction && (
         <PreceptorReplacementActionDialog
           coverage={pendingAction.coverage}

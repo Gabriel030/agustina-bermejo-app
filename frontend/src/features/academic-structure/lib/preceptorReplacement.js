@@ -23,13 +23,8 @@ export function replacementGroupCounts(coverages) {
   return Object.fromEntries(REPLACEMENT_GROUP_FILTERS.map(({ value }) => [value, replacementsInGroup(coverages, value).length]));
 }
 
-export function replacementCommissionCount(coverage) {
-  return coverage.subjectSectionIds.length + coverage.courseSectionIds.length + coverage.programCohortIds.length;
-}
-
-export function replacementCommissionsLabel(coverage) {
-  const count = replacementCommissionCount(coverage);
-  return `${count} ${pluralize(count, 'comisión o cohorte', 'comisiones o cohortes')}`;
+export function replacementCommissionNames(coverage) {
+  return [...coverage.subjectSections, ...coverage.courseSections, ...coverage.programCohorts].map((target) => target.name);
 }
 
 export function todayIso(now = new Date()) {

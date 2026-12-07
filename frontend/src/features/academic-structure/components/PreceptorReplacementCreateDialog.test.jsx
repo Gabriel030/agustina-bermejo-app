@@ -1,0 +1,187 @@
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { http, HttpResponse } from 'msw';
+import { toast } from 'sonner';
+import { Route, Routes } from 'react-router-dom';
+import { PreceptorCoverage } from '@/features/academic-structure/pages/PreceptorCoverage';
+import { restoreViewport } from '@/test/compactViewport';
+import { errorBody } from '@/test/fixtures/errors';
+import { isoDaysFromToday, replacementCoverageFromRequest } from '@/test/fixtures/preceptorReplacement';
+import { server } from '@/test/mocks/server';
+import { renderWithProviders } from '@/test/renderWithProviders';
+
+const API = 'http://localhost:8080';
+const CREATE_PATH = `${API}/preceptor-coverages`;
+
+function renderScreen() {
+  return renderWithProviders(
+    <Routes>
+      <Route path="/:role/preceptores" element={<PreceptorCoverage />} />
+    </Routes>,
+    { route: '/director/preceptores' },
+  );
+}
+
+async function openCreateDialog(user) {
+  await user.click(await screen.findByRole('tab', { name: 'Ausencias y reemplazos' }));
+  await user.click(await screen.findByRole('button', { name: 'Nuevo reemplazo' }));
+  return screen.findByRole('dialog', { name: 'Nuevo reemplazo' });
+}
+
+function captureCreate({ status = 201, code } = {}) {
+  const requests = [];
+  server.use(
+    http.post(CREATE_PATH, async ({ request }) => {
+      const payload = await request.json();
+      requests.push(payload);
+      if (status !== 201) return HttpResponse.json(errorBody(code), { status });
+      return HttpResponse.json(replacementCoverageFromRequest(payload), { status: 201 });
+    }),
+  );
+  return requests;
+}
+
+async function fillReplacement(user, dialog, {
+  holder = 'Marcela Quiroga',
+  assignments = ['Matemática I · Comisión A'],
+  replacement = 'Julián Ferreyra',
+  startsOn = isoDaysFromToday(3),
+  endsOn = isoDaysFromToday(20),
+} = {}) {
+  await user.selectOptions(within(dialog).getByLabelText(/^Titular/), holder);
+  for (const name of assignments) {
+    await user.click(await within(dialog).findByRole('checkbox', { name: new RegExp(name) }));
+  }
+  await user.selectOptions(within(dialog).getByLabelText(/^Reemplazante/), replacement);
+  await user.clear(within(dialog).getByLabelText(/^Inicio/));
+  await user.type(within(dialog).getByLabelText(/^Inicio/), startsOn);
+  await user.clear(within(dialog).getByLabelText(/^Fin/));
+  await user.type(within(dialog).getByLabelText(/^Fin/), endsOn);
+}
+
+async function reviewAndCreate(user, dialog) {
+  await user.click(within(dialog).getByRole('button', { name: 'Revisar cambios' }));
+  await user.click(within(dialog).getByRole('button', { name: 'Crear reemplazo' }));
+}
+
+describe('PreceptorReplacementCreateDialog', () => {
+  afterEach(() => {
+    restoreViewport();
+    vi.restoreAllMocks();
+  });
+
+  it('opens on the first step and says why the review is blocked', async () => {
+    const user = userEvent.setup();
+    renderScreen();
+
+    const dialog = await openCreateDialog(user);
+
+    expect(within(dialog).getByText('Paso 1 de 2 · Cambios')).toBeInTheDocument();
+    const review = within(dialog).getByRole('button', { name: 'Revisar cambios' });
+    expect(review).toBeDisabled();
+    expect(review).toHaveAccessibleDescription('Elegí el titular.');
+  });
+
+  it('lists the holder commissions and cohorts by name once a holder is chosen', async () => {
+    const user = userEvent.setup();
+    renderScreen();
+    const dialog = await openCreateDialog(user);
+
+    await user.selectOptions(within(dialog).getByLabelText(/^Titular/), 'Marcela Quiroga');
+
+    const group = await within(dialog).findByRole('group', { name: /Comisiones y cohortes del titular/ });
+    expect(within(group).getByText('Matemática I · Comisión A')).toBeInTheDocument();
+    expect(within(group).getByText('Taller de lectura · Turno tarde')).toBeInTheDocument();
+    expect(within(group).getByText('Cohorte 2026 · Tecnicatura')).toBeInTheDocument();
+  });
+
+  it('creates the replacement after reviewing the changes side by side', async () => {
+    const requests = captureCreate();
+    const success = vi.spyOn(toast, 'success');
+    const user = userEvent.setup();
+    renderScreen();
+    const dialog = await openCreateDialog(user);
+    await fillReplacement(user, dialog);
+
+    await user.click(within(dialog).getByRole('button', { name: 'Revisar cambios' }));
+
+    expect(within(dialog).getByText('Paso 2 de 2 · Confirmar')).toBeInTheDocument();
+    expect(within(dialog).getByRole('group', { name: 'Comisiones y cohortes' })).toHaveTextContent('Matemática I · Comisión A');
+    expect(within(dialog).getByRole('group', { name: 'Reemplazante' })).toHaveTextContent('Julián Ferreyra');
+    await user.click(within(dialog).getByRole('button', { name: 'Crear reemplazo' }));
+
+    await waitFor(() => expect(requests).toHaveLength(1));
+    expect(requests[0]).toEqual({
+      holderPersonId: 31,
+      replacementPersonId: 32,
+      startsOn: isoDaysFromToday(3),
+      endsOn: isoDaysFromToday(20),
+      subjectSectionIds: [101],
+      courseSectionIds: [],
+      programCohortIds: [],
+    });
+    await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Nuevo reemplazo' })).not.toBeInTheDocument());
+    expect(success).toHaveBeenCalledWith(expect.stringContaining('Reemplazo creado. Julián Ferreyra ve las comisiones de Marcela Quiroga desde el'));
+  });
+
+  it('keeps the dialog open on a commission the replacement already holds, and marks that field', async () => {
+    captureCreate({ status: 409, code: 'PRECEPTOR_COVERAGE_REPLACEMENT_ALREADY_ASSIGNED' });
+    const user = userEvent.setup();
+    renderScreen();
+    const dialog = await openCreateDialog(user);
+    await fillReplacement(user, dialog);
+
+    await reviewAndCreate(user, dialog);
+
+    const message = 'El reemplazante ya tiene asignada alguna de las comisiones o cohortes elegidas.';
+    expect(await within(dialog).findByText(message)).toBeInTheDocument();
+    expect(within(dialog).getByText('Paso 1 de 2 · Cambios')).toBeInTheDocument();
+    expect(within(dialog).getByRole('checkbox', { name: /Matemática I · Comisión A/ })).toHaveAttribute('aria-invalid', 'true');
+    expect(within(dialog).getByRole('group', { name: /Comisiones y cohortes del titular/ })).toHaveAccessibleDescription(message);
+  });
+
+  it('points the holder field at the server error when the holder is no longer active', async () => {
+    captureCreate({ status: 409, code: 'PRECEPTOR_COVERAGE_HOLDER_NOT_ACTIVE' });
+    const user = userEvent.setup();
+    renderScreen();
+    const dialog = await openCreateDialog(user);
+    await fillReplacement(user, dialog);
+
+    await reviewAndCreate(user, dialog);
+
+    const holder = within(dialog).getByLabelText(/^Titular/);
+    await waitFor(() => expect(holder).toHaveAttribute('aria-invalid', 'true'));
+    expect(holder).toHaveAccessibleDescription(
+      'El reemplazo temporal solo vale para titulares activos. Si el preceptor fue dado de baja, reasigná sus comisiones.',
+    );
+  });
+
+  it('blocks the review and says why when the end date is before the start date', async () => {
+    const user = userEvent.setup();
+    renderScreen();
+    const dialog = await openCreateDialog(user);
+
+    await fillReplacement(user, dialog, { startsOn: isoDaysFromToday(10), endsOn: isoDaysFromToday(5) });
+
+    const review = within(dialog).getByRole('button', { name: 'Revisar cambios' });
+    await waitFor(() => expect(within(dialog).getByLabelText(/^Fin/)).toHaveAttribute('aria-invalid', 'true'));
+    expect(review).toBeDisabled();
+    expect(review).toHaveAccessibleDescription('La fecha de fin no puede ser anterior a la de inicio.');
+  });
+
+  it('blocks the review with the reason when the holder has no commissions to replace', async () => {
+    const user = userEvent.setup();
+    renderScreen();
+    const dialog = await openCreateDialog(user);
+
+    await user.selectOptions(within(dialog).getByLabelText(/^Reemplazante/), 'Julián Ferreyra');
+    await user.selectOptions(within(dialog).getByLabelText(/^Titular/), 'Sofía Paredes');
+
+    const review = within(dialog).getByRole('button', { name: 'Revisar cambios' });
+    await waitFor(() =>
+      expect(review).toHaveAccessibleDescription('El titular no tiene comisiones ni cohortes asignadas.'),
+    );
+    expect(review).toBeDisabled();
+  });
+});
