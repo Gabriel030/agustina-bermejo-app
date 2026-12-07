@@ -11,6 +11,8 @@ last_review: 2026-12-02
 
 Atender los pedidos de constancia que no salen solos, por ejemplo cuando falta confirmar un pago, y ver las ya emitidas.
 
+![Pantalla Constancias con los pedidos pendientes de alumnos regulares](/ayuda/capturas/constancias.webp)
+
 ## Quién puede
 
 - **Administrativo, Subdirector y Director.** El Director además puede revocar.

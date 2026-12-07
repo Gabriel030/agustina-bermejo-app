@@ -11,6 +11,8 @@ last_review: 2026-12-02
 
 Generar constancias (alumno regular, inscripción a examen, examen, materias aprobadas), bajar tu certificado de egreso y comprobar que un documento es auténtico.
 
+![Pantalla Mis certificados con el certificado de egreso vigente](/ayuda/capturas/mis-certificados.webp)
+
 ## Quién puede
 
 - **Alumno** para sus constancias y certificados.
