@@ -45,7 +45,7 @@ public record ProgramEnrollmentApplicationResponse(
     public record DocumentationSummary(boolean complete, List<DocumentType> missingTypes, List<StudentDocumentResponse> documents) {
     }
 
-    public static ProgramEnrollmentApplicationResponse from(ProgramEnrollmentApplication application) {
+    public static ProgramEnrollmentApplicationResponse withoutAdmissionInvoice(ProgramEnrollmentApplication application) {
         return from(application, invoiceId -> null);
     }
 

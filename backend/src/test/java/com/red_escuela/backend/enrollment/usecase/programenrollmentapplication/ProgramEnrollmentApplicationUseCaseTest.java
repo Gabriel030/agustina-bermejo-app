@@ -71,9 +71,6 @@ class ProgramEnrollmentApplicationUseCaseTest extends AbstractIntegrationTest {
     private EntityManagerFactory entityManagerFactory;
 
     @Autowired
-    private ListMyProgramEnrollmentApplicationsUseCase listMyProgramEnrollmentApplicationsUseCase;
-
-    @Autowired
     private ListMyProgramEnrollmentApplicationViewsUseCase listMyProgramEnrollmentApplicationViewsUseCase;
 
     @Autowired
@@ -338,6 +335,28 @@ class ProgramEnrollmentApplicationUseCaseTest extends AbstractIntegrationTest {
         assertThat(admissionInvoicesOf(approved.getStudent())).isEqualTo(1L);
     }
 
+    @Autowired
+    private com.red_escuela.backend.enrollment.repository.ProgramEnrollmentApplicationRepository applicationRepository;
+
+    @Test
+    void admissionInvoiceIdsOfApprovedOnlyIncludeApprovedApplicationsWithAnInvoice() {
+        ProgramEnrollmentApplication pending = requestApplication("81000020");
+        ProgramEnrollmentApplication rejected = requestApplication("81000021");
+        ProgramEnrollmentApplication approved = requestApplication("81000022");
+        rejectProgramEnrollmentApplicationUseCase.reject(
+                new RejectProgramEnrollmentApplicationCommand(rejected.getId(), persistPreceptor(), "Documentación ilegible"));
+        approveProgramEnrollmentApplicationUseCase.approve(new ApproveProgramEnrollmentApplicationCommand(approved.getId(), persistPreceptor()));
+        entityManager.flush();
+        entityManager.clear();
+
+        assertThat(applicationRepository.findAdmissionInvoiceIdsOfApproved(pending.getStudent().getId(), pending.getProgram().getId())).isEmpty();
+        assertThat(applicationRepository.findAdmissionInvoiceIdsOfApproved(rejected.getStudent().getId(), rejected.getProgram().getId())).isEmpty();
+        Long invoiceId = entityManager.find(ProgramEnrollmentApplication.class, approved.getId()).getAdmissionInvoiceId();
+        assertThat(applicationRepository.findAdmissionInvoiceIdsOfApproved(approved.getStudent().getId(), approved.getProgram().getId()))
+                .containsExactly(invoiceId);
+        assertThat(applicationRepository.findAdmissionInvoiceIdsOfApproved(approved.getStudent().getId(), approved.getProgram().getId() + 9999)).isEmpty();
+    }
+
     @Test
     @Tag("D-227")
     void rejectingTheApplicationLeavesNoInvoiceNorDebt() {
@@ -528,7 +547,7 @@ class ProgramEnrollmentApplicationUseCaseTest extends AbstractIntegrationTest {
     void theApplicationResponseExposesTheLinkedEnrollmentIdOnlyWhenOneExists() {
         ProgramEnrollmentApplication application = requestApplication("81900008");
 
-        assertThat(ProgramEnrollmentApplicationResponse.from(application).programEnrollmentId()).isNull();
+        assertThat(ProgramEnrollmentApplicationResponse.withoutAdmissionInvoice(application).programEnrollmentId()).isNull();
         assertThat(ProgramEnrollmentApplicationResponse.from(application, invoiceId -> null, invoiceId -> null, applicationId -> 77L).programEnrollmentId()).isEqualTo(77L);
     }
 

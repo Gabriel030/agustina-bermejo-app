@@ -86,7 +86,7 @@ public class ProgramEnrollmentApplicationController {
         Student student = currentStudentService.resolveCurrentStudent();
         ProgramEnrollmentApplication application = requestProgramEnrollmentApplicationUseCase.request(
                 new RequestProgramEnrollmentApplicationCommand(student, programId, cohortId));
-        return ProgramEnrollmentApplicationResponse.from(application);
+        return ProgramEnrollmentApplicationResponse.withoutAdmissionInvoice(application);
     }
 
     @GetMapping("/me/program-enrollment-applications")
@@ -115,7 +115,7 @@ public class ProgramEnrollmentApplicationController {
     @RequiresPermission(code = "enrollment.read_program_applications", legacyRoles = "ROLE_PRECEPTOR,ROLE_ADMINISTRATIVO")
     public List<ProgramEnrollmentApplicationResponse> listPending() {
         return listPendingProgramEnrollmentApplicationsUseCase.list().stream()
-                .map(ProgramEnrollmentApplicationResponse::from).toList();
+                .map(ProgramEnrollmentApplicationResponse::withoutAdmissionInvoice).toList();
     }
 
     @PostMapping("/program-enrollment-applications/{id}/approve")
@@ -133,7 +133,7 @@ public class ProgramEnrollmentApplicationController {
             @PathVariable Long id, @Valid @RequestBody RejectProgramEnrollmentApplicationRequest request,
             @RequestHeader(value = "Idempotency-Key", required = false) String idempotencyKey) {
         Person decidedBy = currentPersonService.resolveCurrentPerson();
-        return ProgramEnrollmentApplicationResponse.from(
+        return ProgramEnrollmentApplicationResponse.withoutAdmissionInvoice(
                 rejectProgramEnrollmentApplicationUseCase.reject(new RejectProgramEnrollmentApplicationCommand(id, decidedBy, request.reason()).withIdempotencyKey(idempotencyKey)));
     }
 

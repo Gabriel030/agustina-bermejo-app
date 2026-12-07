@@ -17,6 +17,9 @@ public class AdmissionInvoiceViewFinder {
     }
 
     public AdmissionInvoiceView findByAdmissionInvoiceId(Long admissionInvoiceId) {
+        if (admissionInvoiceId == null) {
+            return null;
+        }
         return viewPort.findViewsByInvoiceIds(List.of(admissionInvoiceId)).get(admissionInvoiceId);
     }
 
