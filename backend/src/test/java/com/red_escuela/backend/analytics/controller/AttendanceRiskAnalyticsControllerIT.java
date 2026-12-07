@@ -85,6 +85,16 @@ class AttendanceRiskAnalyticsControllerIT extends AbstractIntegrationTest {
     }
 
     @Test
+    void statusFilterIsAcceptedAndAnUnknownStatusIsRejected() throws Exception {
+        String token = "Bearer " + tokensByRole.get("DIRECTOR");
+        for (String path : new String[] {LIST_PATH, COUNT_PATH}) {
+            mockMvc.perform(get(path).param("status", "FREE").header("Authorization", token)).andExpect(status().isOk());
+            mockMvc.perform(get(path).param("status", "NEAR_LIMIT").header("Authorization", token)).andExpect(status().isOk());
+            mockMvc.perform(get(path).param("status", "NONE").header("Authorization", token)).andExpect(status().isBadRequest());
+        }
+    }
+
+    @Test
     void studentAndTeacherCannotReadAttendanceRisk() throws Exception {
         for (String role : new String[] {"ALUMNO", "DOCENTE"}) {
             mockMvc.perform(get(LIST_PATH).header("Authorization", "Bearer " + tokensByRole.get(role))).andExpect(status().isForbidden());
