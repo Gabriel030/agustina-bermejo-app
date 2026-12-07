@@ -11,6 +11,8 @@ last_review: 2026-12-02
 
 Para pasar de un rol a otro cuando la misma persona tiene más de uno. Cada rol tiene su propio menú y sus propias pantallas.
 
+![Menú de cuenta con la lista de roles para cambiar de rol](/ayuda/capturas/cambiar-de-rol.webp)
+
 ## Quién puede
 
 Cualquier persona que tenga más de un rol. Si tenés un solo rol, el selector no aparece.

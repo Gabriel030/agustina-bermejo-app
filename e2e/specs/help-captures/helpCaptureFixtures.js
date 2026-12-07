@@ -1,6 +1,6 @@
 import { contractExample, contractPage } from '../visual/contractStub.js';
 
-const ARS = (amount) => ({ amount, currency: 'ARS', negative: false, zero: false });
+export const ARS = (amount) => ({ amount, currency: 'ARS', negative: false, zero: false });
 
 const contractItems = (template, patches) => {
   const base = contractExample(template);

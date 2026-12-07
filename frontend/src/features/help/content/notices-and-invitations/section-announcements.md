@@ -11,6 +11,8 @@ last_review: 2026-12-02
 
 Para que el docente le escriba un aviso a los alumnos de su comisión (un recordatorio, una fecha de evaluación, material). Preceptores y Director pueden ver quién abrió cada aviso.
 
+![Paso Destinatarios de un nuevo aviso con la cantidad de alumnos alcanzados](/ayuda/capturas/avisos-de-comision.webp)
+
 ## Quién puede
 
 - Publicar, editar y eliminar avisos: el Docente asignado a la comisión.

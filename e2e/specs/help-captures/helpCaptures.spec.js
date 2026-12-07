@@ -22,6 +22,7 @@ async function openCapture(page, capture) {
   }
   await page.goto(capture.path);
   await capture.ready(page);
+  if (capture.act) await capture.act(page);
   await page.evaluate(() => document.fonts.ready);
 }
 

@@ -11,6 +11,8 @@ last_review: 2026-12-02
 
 Anotarte al final de una materia que ya cursaste.
 
+![Pestaña Mesas de examen de Mis carreras con las materias para rendir](/ayuda/capturas/mesas-de-examen-alumno.webp)
+
 ## Quién puede
 
 - **Alumno**, con la cursada regular de la materia.

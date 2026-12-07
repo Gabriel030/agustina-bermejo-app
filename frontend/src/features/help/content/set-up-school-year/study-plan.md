@@ -11,6 +11,8 @@ last_review: 2026-12-05
 
 El plan de estudios es la lista de materias de una carrera, ordenadas por año y cuatrimestre, con sus correlativas. Cada cohorte cursa con un plan. Esta tarea explica cómo armar esa lista y cómo crear, activar y vencer versiones del plan.
 
+![Pestaña Versiones del plan de estudios con los planes y su vigencia](/ayuda/capturas/plan-de-estudios.webp)
+
 ## Quién puede
 
 Administrativo y Subdirector. Entran desde «Gestión académica», solapa «Carreras», abriendo la carrera. Las materias están en la solapa «Plan de estudios» y las versiones del plan, en la solapa «Versiones».

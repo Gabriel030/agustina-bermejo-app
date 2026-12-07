@@ -395,16 +395,46 @@ Descartada del lote 1: `students/teacher-sections` (`mis-comisiones`). Sin fixtu
 | `data-import/import-initial-data` | `importacion-inicial.webp` | `importacion-inicial` | Hecha |
 | `data-import/undo-import` | `deshacer-importacion.webp` | `importacion-inicial/:id/deshacer` | Hecha |
 
-Pendientes de la primera mitad (quedan para el lote 2b, junto con la segunda mitad), con motivo:
+### Lote 2b (hecho: 25 capturas; 5 sin captura)
 
-- `first-day/switch-role` y `first-day/what-each-role-sees`: la captura necesita abrir el selector de rol o una pantalla de inicio con datos de varios roles; no se hizo en esta pasada.
-- `roles-and-permissions/roles-and-permissions` y `who-can-do-what`: la pantalla `permisos` depende de una grilla de permisos (catálogo, modos y discrepancias) que requiere fixture propio.
-- `students/enroll-student` (`alumnos/:id/inscribir`): depende de catálogos de cursos, programas y cohortes; no se curó el fixture.
-- `students/withdraw-and-change-section`: la acción vive en el legajo del alumno; no se curó el fixture.
-- `exams-and-graduation/exam-registration` y `student-graduation-request`: sin pantalla propia confirmada en la tabla de rutas.
-- `exams-and-graduation/verify-graduation` (`egresos-por-verificar`) y `debt-exception-certificates` (`constancias-por-excepcion`): pendientes de fixture.
-- `exams-and-graduation/certificate-template-and-signatories`: la vista previa del PDF de la plantilla no tiene fixture curado (muestra un visor vacío); sin captura.
+Completa la primera mitad pendiente del lote 2a y la segunda mitad. Los fixtures están en `e2e/specs/help-captures/helpCaptureFixturesSegundaParte.js`; los datos son ficticios.
 
-Pendientes del lote 2b (segunda mitad de la lista, sin tocar en 2a): `notices-and-invitations/*`, `institution/audit-log`, `institution/backups`, `institution/platform-modules`, `set-up-school-year/*`, `monthly-and-yearly/end-of-term`, `monthly-and-yearly/monthly-and-yearly-checklist` y `first-day/change-email`. Las entradas en `borrador` (`director-home`, `staff-home`, `whatsapp-api`, `at-risk-students`, cobranza) siguen sin imagen.
+| Tarea | Captura | Pantalla | Estado |
+| --- | --- | --- | --- |
+| `first-day/switch-role` | `cambiar-de-rol.webp` | menú de cuenta sobre `docente/inicio` | Hecha |
+| `roles-and-permissions/roles-and-permissions` | `permisos.webp` | `permisos` | Hecha |
+| `students/enroll-student` | `inscribir-alumno.webp` | `alumnos/:id/inscribir` | Hecha |
+| `students/withdraw-and-change-section` | `legajo-baja-y-cambio-de-seccion.webp` | `alumnos/:id` (pestaña Académico) | Hecha |
+| `exams-and-graduation/exam-registration` | `mesas-de-examen-alumno.webp` | `mis-carreras` (pestaña Mesas de examen) | Hecha |
+| `exams-and-graduation/student-graduation-request` | `solicitud-de-egreso.webp` | `mis-carreras` (pestaña Trámites) | Hecha |
+| `exams-and-graduation/verify-graduation` | `egresos-por-verificar.webp` | `egresos-por-verificar` | Hecha |
+| `exams-and-graduation/debt-exception-certificates` | `constancia-por-excepcion.webp` | `constancias-por-excepcion` | Hecha |
+| `exams-and-graduation/certificate-template-and-signatories` | `plantilla-de-certificados.webp` | `plantilla-de-certificados` | Hecha (la vista previa del PDF queda en blanco: el visor no se renderiza en Chromium headless) |
+| `notices-and-invitations/broadcasts` | `comunicaciones.webp` | `comunicaciones` | Hecha |
+| `notices-and-invitations/invitations` | `invitaciones.webp` | `invitaciones` | Hecha |
+| `notices-and-invitations/section-announcements` | `avisos-de-comision.webp` | `mis-comisiones/:sectionId/avisos/nuevo` (paso Destinatarios) | Hecha |
+| `institution/audit-log` | `auditoria.webp` | `auditoria` | Hecha |
+| `institution/backups` | `backups.webp` | `backups` | Hecha |
+| `institution/platform-modules` | `modulos-de-plataforma.webp` | `modulos` | Hecha |
+| `set-up-school-year/approve-offer-cycle` | `aprobar-oferta-del-ciclo.webp` | `aprobaciones/oferta-academica` | Hecha |
+| `set-up-school-year/assign-sections-and-preceptors` | `asignar-comisiones.webp` | `oferta-academica/nuevo-ciclo` | Hecha |
+| `set-up-school-year/create-career` | `crear-carrera.webp` | `gestion-academica/carreras/nueva` | Hecha |
+| `set-up-school-year/create-subject-and-course` | `crear-materia-y-curso.webp` | `gestion-academica` | Hecha |
+| `set-up-school-year/holidays` | `feriados.webp` | `feriados` | Hecha (muestra el aviso de feriados de 2027 sin cargar) |
+| `set-up-school-year/open-cohort` | `cohorte.webp` | `gestion-academica/carreras/:id` (pestaña Cohortes) | Hecha |
+| `set-up-school-year/open-school-year` | `periodos.webp` | `periodos` | Hecha |
+| `set-up-school-year/review-academic-offer` | `revisar-oferta.webp` | `oferta-academica` | Hecha |
+| `set-up-school-year/study-plan` | `plan-de-estudios.webp` | `gestion-academica/carreras/:id` (pestaña Versiones) | Hecha |
+| `first-day/change-email` | `cambio-de-email.webp` | `revisar-cambio-email` | Hecha |
+
+Sin captura, con motivo:
+
+- `roles-and-permissions/who-can-do-what`: sin captura: no tiene pantalla propia; la matriz de permisos es la pantalla Permisos, capturada en `roles-and-permissions/roles-and-permissions`.
+- `first-day/what-each-role-sees`: sin captura: es una comparación de qué ve cada rol, no una pantalla. El inicio de cada rol depende de avisos, calendario y pagos sin fixture curado, y mostraría textos genéricos.
+- `set-up-school-year/from-zero-to-open-year`: sin captura: es un recorrido por varias pantallas que ya tienen captura en sus tareas (crear carrera, materias y cursos, feriados, períodos y aprobación de la oferta).
+- `monthly-and-yearly/end-of-term`: sin captura: la pantalla es Períodos, ya capturada en `set-up-school-year/open-school-year`; no se encontró en la interfaz una acción de fin de término propia.
+- `monthly-and-yearly/monthly-and-yearly-checklist`: sin captura: es una lista de recordatorios sin pantalla propia.
+
+Las entradas en `borrador` (`director-home`, `staff-home`, `whatsapp-api`, `at-risk-students`, cobranza) siguen sin imagen.
 
 Fuera de este lote: `first-day/director-home`, `first-day/staff-home` y `institution/whatsapp-api` (borrador; sin imagen hasta su publicación) y `billing/billing-pending-redesign` (cobranza en rediseño).

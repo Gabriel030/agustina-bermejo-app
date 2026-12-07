@@ -11,6 +11,8 @@ last_review: 2026-12-02
 
 Inscribir a un alumno a una carrera o a un curso desde su legajo, sin que lo pida él.
 
+![Pantalla Inscribir a un alumno con la elección de carrera](/ayuda/capturas/inscribir-alumno.webp)
+
 ## Quién puede
 
 - **Preceptor, Administrativo, Subdirector y Director.**
