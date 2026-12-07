@@ -33,6 +33,7 @@ public interface AttendanceRiskRepository extends JpaRepository<Attendance, Long
                   and ss.max_absence_percentage is not null
                   and (cast(:programId as bigint) is null or pe.program_id = :programId)
                   and (cast(:termId as bigint) is null or ss.term_id = :termId)
+                  and (:unrestricted = true or ss.id in (:subjectSectionIds) or pe.program_cohort_id in (:programCohortIds))
                   and not exists (select 1 from class_session cs
                                   where cs.program_section_id = ss.id
                                     and cs.class_date = a.class_date
@@ -75,6 +76,9 @@ public interface AttendanceRiskRepository extends JpaRepository<Attendance, Long
                                          @Param("programId") Long programId,
                                          @Param("termId") Long termId,
                                          @Param("status") String status,
+                                         @Param("unrestricted") boolean unrestricted,
+                                         @Param("subjectSectionIds") Collection<Long> subjectSectionIds,
+                                         @Param("programCohortIds") Collection<Long> programCohortIds,
                                          @Param("size") int size,
                                          @Param("offset") long offset);
 
@@ -89,5 +93,8 @@ public interface AttendanceRiskRepository extends JpaRepository<Attendance, Long
                                    @Param("nearLimitShare") BigDecimal nearLimitShare,
                                    @Param("programId") Long programId,
                                    @Param("termId") Long termId,
-                                   @Param("status") String status);
+                                   @Param("status") String status,
+                                   @Param("unrestricted") boolean unrestricted,
+                                   @Param("subjectSectionIds") Collection<Long> subjectSectionIds,
+                                   @Param("programCohortIds") Collection<Long> programCohortIds);
 }
