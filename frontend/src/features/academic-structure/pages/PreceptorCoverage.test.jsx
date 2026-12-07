@@ -85,8 +85,8 @@ describe('PreceptorCoverage', () => {
     server.use(http.get(LIST_PATH, () => HttpResponse.json(errorBody('FORBIDDEN'), { status: 403 })));
     renderScreen(`/${role}/preceptores`);
 
-    expect(await screen.findByText('No tenés permiso para ver este listado')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Ir a Inicio' })).toHaveAttribute('href', `/${role}/inicio`);
+    expect(await screen.findByRole('heading', { name: 'No tenés permiso para esta pantalla' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Volver al inicio' })).toHaveAttribute('href', `/${role}/inicio`);
     expect(screen.queryByRole('checkbox', { name: 'Seleccionar todas las comisiones de esta página' })).not.toBeInTheDocument();
   });
 
@@ -95,6 +95,13 @@ describe('PreceptorCoverage', () => {
 
     expect(screen.getByLabelText('Cargando')).toBeInTheDocument();
     expect(await screen.findByText('Taller de Proyectos · 3º A')).toBeInTheDocument();
+  });
+
+  it('shows a dash instead of a zero count while the counts are loading', async () => {
+    renderScreen();
+
+    expect(screen.getByRole('button', { name: /Sin preceptor activo/ })).toHaveTextContent('–');
+    await waitFor(() => expect(screen.getByRole('button', { name: /Sin preceptor activo/ })).toHaveTextContent('9'));
   });
 
   it('shows the empty state when nothing is uncovered', async () => {
@@ -181,10 +188,12 @@ describe('PreceptorCoverage', () => {
     const dialog = await screen.findByRole('dialog');
     expect(within(dialog).getByText('Paso 1 de 2 · Cambios')).toBeInTheDocument();
     expect(within(dialog).getByRole('button', { name: 'Revisar cambios' })).toBeDisabled();
+    expect(within(dialog).getByText('Elegí un preceptor para continuar.')).toBeInTheDocument();
 
     await user.selectOptions(within(dialog).getByRole('combobox', { name: 'Preceptor nuevo' }), 'Lucía Benítez');
     await user.click(within(dialog).getByRole('button', { name: 'Revisar cambios' }));
     expect(within(dialog).getByText('Paso 2 de 2 · Confirmar')).toBeInTheDocument();
+    expect(within(dialog).getByText('Revisá la comparación antes de confirmar')).toBeInTheDocument();
     expect(within(dialog).getByText('Diferencia')).toBeInTheDocument();
     expect(within(dialog).getAllByText('Lucía Benítez')).not.toHaveLength(0);
 
@@ -212,11 +221,13 @@ describe('PreceptorCoverage', () => {
     await user.click(within(dialog).getByRole('button', { name: 'Revisar cambios' }));
     await user.click(within(dialog).getByRole('button', { name: 'Reasignar 9' }));
 
+    expect(await within(dialog).findByText('No se reasignó ninguna comisión')).toBeInTheDocument();
     expect(
-      await within(dialog).findByText(
+      within(dialog).getByText(
         'Alguna de las comisiones elegidas ya tiene un preceptor activo o no existe. Actualizá la lista y volvé a intentar.',
       ),
     ).toBeInTheDocument();
+    expect(within(dialog).getByRole('button', { name: 'Actualizar la lista' })).toBeInTheDocument();
     expect(screen.getByRole('dialog')).toBeInTheDocument();
     expect(within(selectionBar()).getByText('9 seleccionadas')).toBeInTheDocument();
   });
@@ -233,6 +244,7 @@ describe('PreceptorCoverage', () => {
     const sheet = await screen.findByRole('dialog');
     expect(within(sheet).getByText('Paso 1 de 2 · Cambios')).toBeInTheDocument();
     expect(within(sheet).getByText('Si una comisión falla, no se cambia ninguna.', { exact: false })).toBeInTheDocument();
+    expect(screen.getAllByText('Seleccionar', { exact: true }).length).toBeGreaterThan(0);
   });
 
   it('has no basic accessibility violations in the list', async () => {

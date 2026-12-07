@@ -105,6 +105,11 @@ export function PreceptorCoverage() {
     toast.success(summary);
   }
 
+  function refreshList() {
+    setReassigning(false);
+    setSelection({});
+  }
+
   if (listQuery.error?.status === 403) {
     return (
       <PageContainer title="Preceptores">
@@ -120,7 +125,7 @@ export function PreceptorCoverage() {
           <TabsTrigger value="cobertura">
             Cobertura
             {withoutCount.data?.totalElements > 0 && (
-              <span className="rounded-full bg-accent-soft px-1.5 text-size-12 font-bold tabular-nums text-brand">
+              <span className="rounded-full bg-danger-bg px-1.5 text-size-12 font-bold tabular-nums text-danger">
                 {withoutCount.data.totalElements}
               </span>
             )}
@@ -175,6 +180,7 @@ export function PreceptorCoverage() {
           targets={selectedTargets}
           onClose={() => setReassigning(false)}
           onDone={finishReassignment}
+          onRefreshList={refreshList}
         />
       )}
     </PageContainer>

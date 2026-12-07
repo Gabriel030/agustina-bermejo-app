@@ -31,13 +31,14 @@ export function CoverageFilters({ search, onSearchChange, kind, onKindChange, st
           </NativeSelect>
         </label>
       </div>
-      <KpiSegmentedGroup label="Estado de la cobertura">
+      <KpiSegmentedGroup label="Estado de la cobertura" className="max-sm:flex max-sm:flex-col">
         {COVERAGE_STATUS_FILTERS.map((filter) => (
           <KpiFilterChip
             key={filter.value}
             variant="segmented"
             label={filter.label}
-            count={counts[filter.value] ?? 0}
+            count={counts[filter.value] ?? '–'}
+            countFirst
             pressed={status === filter.value}
             onClick={() => onStatusChange(filter.value)}
           />

@@ -16,6 +16,7 @@ import {
 } from '@/features/academic-structure/lib/preceptorCoverage';
 import { usePreceptors } from '@/hooks/usePreceptors';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
+import { cn } from '@/lib/utils';
 
 const REASSIGN_STEPS = [
   { key: 'changes', label: 'Cambios' },
@@ -24,6 +25,9 @@ const REASSIGN_STEPS = [
 
 const ACTION_BUTTON = 'min-h-11 md:min-h-8';
 const PRECEPTOR_SELECT_ID = 'coverage-preceptor';
+const PRECEPTOR_HELP_ID = 'coverage-preceptor-help';
+const CONFIRM_DESCRIPTION = 'Revisá la comparación antes de confirmar';
+const REJECTED_TITLE = 'No se reasignó ninguna comisión';
 
 function PreceptorChoiceStep({ preceptors, isLoading, isError, selectedId, onSelect }) {
   return (
@@ -49,20 +53,23 @@ function PreceptorChoiceStep({ preceptors, isLoading, isError, selectedId, onSel
   );
 }
 
-function ConfirmStep({ targets, preceptorName, serverError }) {
+function ConfirmStep({ targets, preceptorName, serverError, onRefreshList }) {
   return (
     <div className="flex flex-col gap-4">
       <ChangesTable rows={buildCoverageChangeRows(targets, preceptorName)} />
       {serverError && (
-        <Notice tone="danger" role="alert">
-          {serverError}
+        <Notice tone="danger" role="alert" title={REJECTED_TITLE} className="flex flex-col items-start gap-2">
+          <p>{serverError}</p>
+          <Button type="button" variant="outline" size="sm" className="min-h-11 md:min-h-8" onClick={onRefreshList}>
+            Actualizar la lista
+          </Button>
         </Notice>
       )}
     </div>
   );
 }
 
-export function ReassignPreceptorCoverageDialog({ targets, onClose, onDone }) {
+export function ReassignPreceptorCoverageDialog({ targets, onClose, onDone, onRefreshList }) {
   const compact = useMediaQuery('(max-width: 767px)');
   const [step, setStep] = useState('changes');
   const [preceptorId, setPreceptorId] = useState('');
@@ -73,8 +80,9 @@ export function ReassignPreceptorCoverageDialog({ targets, onClose, onDone }) {
   const chosen = preceptors.find((preceptor) => String(preceptor.id) === preceptorId);
   const preceptorName = chosen ? preceptorFullName(chosen) : '';
   const title = 'Reasignar preceptor';
-  const description = `${targetsLabel(targets.length)} seleccionadas`;
+  const description = step === 'changes' ? `${targetsLabel(targets.length)} seleccionadas` : CONFIRM_DESCRIPTION;
   const stepLabel = REASSIGN_STEPS.find((item) => item.key === step).label;
+  const fullWidth = compact ? 'w-full' : undefined;
 
   function changeStep(nextStep) {
     setServerError(null);
@@ -111,27 +119,41 @@ export function ReassignPreceptorCoverageDialog({ targets, onClose, onDone }) {
           onSelect={setPreceptorId}
         />
       ) : (
-        <ConfirmStep targets={targets} preceptorName={preceptorName} serverError={serverError} />
+        <ConfirmStep targets={targets} preceptorName={preceptorName} serverError={serverError} onRefreshList={onRefreshList} />
       )}
     </div>
   );
 
+  const helpText =
+    step === 'changes' && !chosen ? (
+      <p id={PRECEPTOR_HELP_ID} className={cn('w-full text-right text-size-12 font-semibold text-danger-ink', compact && 'text-left')}>
+        Elegí un preceptor para continuar.
+      </p>
+    ) : null;
+
   const actions =
     step === 'changes' ? (
       <>
-        <Button type="button" variant="outline" className={ACTION_BUTTON} onClick={onClose}>
+        <Button type="button" variant="outline" className={cn(ACTION_BUTTON, fullWidth)} onClick={onClose}>
           Cancelar
         </Button>
-        <Button type="button" variant="primary" className={ACTION_BUTTON} disabled={!chosen} onClick={() => changeStep('confirm')}>
+        <Button
+          type="button"
+          variant="primary"
+          className={cn(ACTION_BUTTON, fullWidth)}
+          disabled={!chosen}
+          aria-describedby={chosen ? undefined : PRECEPTOR_HELP_ID}
+          onClick={() => changeStep('confirm')}
+        >
           Revisar cambios
         </Button>
       </>
     ) : (
       <>
-        <Button type="button" variant="outline" className={ACTION_BUTTON} disabled={reassign.isPending} onClick={() => changeStep('changes')}>
+        <Button type="button" variant="outline" className={cn(ACTION_BUTTON, fullWidth)} disabled={reassign.isPending} onClick={() => changeStep('changes')}>
           Volver
         </Button>
-        <Button type="button" variant="primary" className={ACTION_BUTTON} loading={reassign.isPending} onClick={confirm}>
+        <Button type="button" variant="primary" className={cn(ACTION_BUTTON, fullWidth)} loading={reassign.isPending} onClick={confirm}>
           {`Reasignar ${targets.length}`}
         </Button>
       </>
@@ -150,7 +172,10 @@ export function ReassignPreceptorCoverageDialog({ targets, onClose, onDone }) {
             <SheetDescription>{description}</SheetDescription>
           </SheetHeader>
           {body}
-          <SheetFooter className="flex-row justify-end gap-2">{actions}</SheetFooter>
+          <SheetFooter className="flex-col gap-2">
+            {helpText}
+            {actions}
+          </SheetFooter>
         </SheetContent>
       </Sheet>
     );
@@ -164,7 +189,10 @@ export function ReassignPreceptorCoverageDialog({ targets, onClose, onDone }) {
           <DialogDescription>{description}</DialogDescription>
         </DialogHeader>
         {body}
-        <DialogFooter>{actions}</DialogFooter>
+        <DialogFooter>
+          {helpText}
+          {actions}
+        </DialogFooter>
       </DialogContent>
     </Dialog>
   );

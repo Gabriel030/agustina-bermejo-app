@@ -18,7 +18,7 @@ export const COVERAGE_KIND_OPTIONS = [
 
 export const COVERAGE_DEFAULT_KIND = 'ALL';
 
-export const COVERAGE_ACCESS_DENIED_TITLE = 'No tenés permiso para ver este listado';
+export const COVERAGE_ACCESS_DENIED_TITLE = 'No tenés permiso para esta pantalla';
 
 export function coverageTargetId(target) {
   return `${target.kind}:${target.targetId}`;
