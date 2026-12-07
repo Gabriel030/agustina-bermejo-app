@@ -9,14 +9,14 @@ import java.util.List;
 @Service
 public class AdmissionInvoiceReceiptFinder {
 
-    private final AdmissionReceiptPort receiptLookup;
+    private final AdmissionReceiptPort receiptPort;
 
-    public AdmissionInvoiceReceiptFinder(AdmissionReceiptPort receiptLookup) {
-        this.receiptLookup = receiptLookup;
+    public AdmissionInvoiceReceiptFinder(AdmissionReceiptPort receiptPort) {
+        this.receiptPort = receiptPort;
     }
 
     public AdmissionReceiptView findLatestReceiptByAdmissionInvoiceId(Long admissionInvoiceId) {
-        return receiptLookup.findLatestReceiptByInvoiceIds(List.of(admissionInvoiceId)).get(admissionInvoiceId);
+        return receiptPort.findLatestReceiptByInvoiceIds(List.of(admissionInvoiceId)).get(admissionInvoiceId);
     }
 
     public boolean isLatestReceiptApproved(Long admissionInvoiceId) {

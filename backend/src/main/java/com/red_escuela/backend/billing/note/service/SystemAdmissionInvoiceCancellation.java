@@ -1,8 +1,6 @@
 package com.red_escuela.backend.billing.note.service;
 
 import com.red_escuela.backend.billing.account.service.StudentCurrentAccountService;
-import com.red_escuela.backend.enrollment.api.AdmissionReceiptPort;
-import com.red_escuela.backend.enrollment.api.AdmissionReceiptView;
 import com.red_escuela.backend.billing.discount.service.DiscountConsumptionService;
 import com.red_escuela.backend.billing.invoice.domain.Invoice;
 import com.red_escuela.backend.billing.invoice.domain.InvoiceDocumentStatus;
@@ -11,6 +9,8 @@ import com.red_escuela.backend.billing.invoice.service.InvoiceCreditAccessServic
 import com.red_escuela.backend.billing.note.domain.CancelInvoiceCommand;
 import com.red_escuela.backend.billing.note.domain.SystemCancellationOrigin;
 import com.red_escuela.backend.billing.operation.BillingOperationPipeline;
+import com.red_escuela.backend.enrollment.api.AdmissionReceiptPort;
+import com.red_escuela.backend.enrollment.api.AdmissionReceiptView;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
@@ -34,18 +34,18 @@ public class SystemAdmissionInvoiceCancellation {
 
     private final InvoiceCreditAccessService invoiceAccess;
     private final StudentCurrentAccountService accountService;
-    private final AdmissionReceiptPort receiptLookup;
+    private final AdmissionReceiptPort receiptPort;
     private final BillingOperationPipeline pipeline;
     private final CancelInvoiceOperation cancelInvoiceOperation;
     private final LateFeeAnnulmentOnInstallmentCancellation lateFeeAnnulment;
     private final DiscountConsumptionService discountConsumption;
 
-    public SystemAdmissionInvoiceCancellation(InvoiceCreditAccessService invoiceAccess, StudentCurrentAccountService accountService, AdmissionReceiptPort receiptLookup,
+    public SystemAdmissionInvoiceCancellation(InvoiceCreditAccessService invoiceAccess, StudentCurrentAccountService accountService, AdmissionReceiptPort receiptPort,
                                               BillingOperationPipeline pipeline, CancelInvoiceOperation cancelInvoiceOperation,
                                               LateFeeAnnulmentOnInstallmentCancellation lateFeeAnnulment, DiscountConsumptionService discountConsumption) {
         this.invoiceAccess = invoiceAccess;
         this.accountService = accountService;
-        this.receiptLookup = receiptLookup;
+        this.receiptPort = receiptPort;
         this.pipeline = pipeline;
         this.cancelInvoiceOperation = cancelInvoiceOperation;
         this.lateFeeAnnulment = lateFeeAnnulment;
@@ -69,7 +69,7 @@ public class SystemAdmissionInvoiceCancellation {
         if (invoice.getDocumentStatus() != InvoiceDocumentStatus.ISSUED || !UNPAID.contains(invoice.getPaymentStatus())) {
             return Outcome.NOT_CANCELLABLE;
         }
-        AdmissionReceiptView receipt = receiptLookup.findLatestReceiptByInvoiceIds(Set.of(invoiceId)).get(invoiceId);
+        AdmissionReceiptView receipt = receiptPort.findLatestReceiptByInvoiceIds(Set.of(invoiceId)).get(invoiceId);
         if ((receipt != null && PENDING_RECEIPT.equals(receipt.status())) || lateFeeAnnulment.hasLateFeeDebitNoteUnderPaymentReview(invoiceId)) {
             return Outcome.NOT_CANCELLABLE;
         }

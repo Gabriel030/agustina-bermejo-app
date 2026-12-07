@@ -1,9 +1,9 @@
 package com.red_escuela.backend.billing.api;
 
-import com.red_escuela.backend.enrollment.api.AdmissionReceiptPort;
-import com.red_escuela.backend.enrollment.api.AdmissionReceiptView;
 import com.red_escuela.backend.billing.entity.BankTransferReceipt;
 import com.red_escuela.backend.billing.repository.BankTransferReceiptRepository;
+import com.red_escuela.backend.enrollment.api.AdmissionReceiptPort;
+import com.red_escuela.backend.enrollment.api.AdmissionReceiptView;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 

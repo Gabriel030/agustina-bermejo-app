@@ -37,11 +37,11 @@ class SystemAdmissionInvoiceCancellationOrderTest {
 
     private final InvoiceCreditAccessService invoiceAccess = mock(InvoiceCreditAccessService.class);
     private final StudentCurrentAccountService accountService = mock(StudentCurrentAccountService.class);
-    private final AdmissionReceiptPort receiptLookup = mock(AdmissionReceiptPort.class);
+    private final AdmissionReceiptPort receiptPort = mock(AdmissionReceiptPort.class);
     private final DiscountConsumptionService discountConsumption = mock(DiscountConsumptionService.class);
     private final BillingOperationPipeline pipeline = mock(BillingOperationPipeline.class);
     private final CancelInvoiceOperation operation = mock(CancelInvoiceOperation.class);
-    private final SystemAdmissionInvoiceCancellation cancellation = new SystemAdmissionInvoiceCancellation(invoiceAccess, accountService, receiptLookup, pipeline, operation,
+    private final SystemAdmissionInvoiceCancellation cancellation = new SystemAdmissionInvoiceCancellation(invoiceAccess, accountService, receiptPort, pipeline, operation,
             mock(LateFeeAnnulmentOnInstallmentCancellation.class), discountConsumption);
 
     private Invoice unpaidInvoice() {
@@ -61,31 +61,31 @@ class SystemAdmissionInvoiceCancellationOrderTest {
     @Test
     void theEnrollmentsOfTheAppliedDiscountsAreLockedFirstThenTheAccountThenTheInvoiceThenTheReceiptsAreReadAndOnlyThenTheInvoiceIsCancelled() {
         unpaidInvoice();
-        when(receiptLookup.findLatestReceiptByInvoiceIds(Set.of(INVOICE_ID))).thenReturn(Map.of());
+        when(receiptPort.findLatestReceiptByInvoiceIds(Set.of(INVOICE_ID))).thenReturn(Map.of());
         pipelineReturnsACreditNote();
 
         Outcome outcome = cancellation.cancelWhenUnpaid(INVOICE_ID);
 
         assertThat(outcome).isEqualTo(Outcome.CANCELLED);
-        InOrder order = inOrder(discountConsumption, accountService, invoiceAccess, receiptLookup, pipeline);
+        InOrder order = inOrder(discountConsumption, accountService, invoiceAccess, receiptPort, pipeline);
         order.verify(discountConsumption).lockEnrollmentsOfDiscountsAppliedOn(INVOICE_ID);
         order.verify(accountService).lockStudentCurrentAccount(ACCOUNT_ID);
         order.verify(invoiceAccess).lockInvoice(INVOICE_ID);
-        order.verify(receiptLookup).findLatestReceiptByInvoiceIds(Set.of(INVOICE_ID));
+        order.verify(receiptPort).findLatestReceiptByInvoiceIds(Set.of(INVOICE_ID));
         order.verify(pipeline).runOperation(any(CancelInvoiceOperation.class), any());
     }
 
     @Test
     void aPendingReceiptFoundAfterLockingTheInvoiceLeavesTheInvoiceAlone() {
         unpaidInvoice();
-        when(receiptLookup.findLatestReceiptByInvoiceIds(Set.of(INVOICE_ID)))
+        when(receiptPort.findLatestReceiptByInvoiceIds(Set.of(INVOICE_ID)))
                 .thenReturn(Map.of(INVOICE_ID, new AdmissionReceiptView("PENDING_REVIEW", LocalDateTime.of(2027, 4, 1, 10, 0))));
 
         assertThat(cancellation.cancelWhenUnpaid(INVOICE_ID)).isEqualTo(Outcome.NOT_CANCELLABLE);
 
         verify(pipeline, never()).runOperation(any(CancelInvoiceOperation.class), any());
-        InOrder order = inOrder(invoiceAccess, receiptLookup);
+        InOrder order = inOrder(invoiceAccess, receiptPort);
         order.verify(invoiceAccess).lockInvoice(INVOICE_ID);
-        order.verify(receiptLookup).findLatestReceiptByInvoiceIds(Set.of(INVOICE_ID));
+        order.verify(receiptPort).findLatestReceiptByInvoiceIds(Set.of(INVOICE_ID));
     }
 }
