@@ -1,6 +1,6 @@
 package com.red_escuela.backend.billing.payment.operation;
 
-import com.red_escuela.backend.billing.api.AdmissionReceiptLookup;
+import com.red_escuela.backend.enrollment.api.AdmissionReceiptPort;
 import com.red_escuela.backend.billing.entity.BankTransferReceiptStatus;
 import com.red_escuela.backend.billing.payment.domain.BankTransferReceiptSubmissionResult;
 import com.red_escuela.backend.billing.repository.BankTransferReceiptRepository;
@@ -16,7 +16,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 class AdmissionReceiptLookupIT extends AbstractBankTransferReceiptIT {
 
     @Autowired
-    AdmissionReceiptLookup lookup;
+    AdmissionReceiptPort lookup;
     @Autowired
     BankTransferReceiptRepository receiptRepository;
 

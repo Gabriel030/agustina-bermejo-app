@@ -21,6 +21,7 @@ import com.red_escuela.backend.identity.entity.Person;
 import com.red_escuela.backend.academicstructure.entity.Program;
 import com.red_escuela.backend.academicstructure.entity.ProgramCohort;
 import com.red_escuela.backend.enrollment.entity.ProgramEnrollmentApplication;
+import com.red_escuela.backend.enrollment.service.AdmissionInvoiceReceiptFinder;
 import com.red_escuela.backend.enrollment.entity.ProgramEnrollmentApplicationStatus;
 import com.red_escuela.backend.enrollment.entity.ProgramEnrollmentStatus;
 import com.red_escuela.backend.billing.entity.ProgramYearBillingTemplate;
@@ -37,7 +38,9 @@ import com.red_escuela.backend.billing.pricing.exception.NoEffectivePriceExcepti
 import com.red_escuela.backend.billing.invoice.repository.InvoiceRepository;
 import com.red_escuela.backend.enrollment.repository.ProgramEnrollmentRepository;
 import com.red_escuela.backend.identity.repository.RoleRepository;
+import com.red_escuela.backend.shared.persistence.QueryCountAssertions;
 import jakarta.persistence.EntityManager;
+import jakarta.persistence.EntityManagerFactory;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -62,6 +65,14 @@ import static com.red_escuela.backend.shared.domain.TestMoney.ars;
 @Transactional
 @org.springframework.test.context.event.RecordApplicationEvents
 class ProgramEnrollmentApplicationUseCaseTest extends AbstractIntegrationTest {
+    private static final int APPLICATION_LIST_QUERIES = 17;
+
+    @Autowired
+    private EntityManagerFactory entityManagerFactory;
+
+    @Autowired
+    private ListMyProgramEnrollmentApplicationsUseCase listMyProgramEnrollmentApplicationsUseCase;
+
     @Autowired
     private com.red_escuela.backend.billing.configuration.service.BillingConfigurationReader configurationReader;
 
@@ -460,7 +471,7 @@ class ProgramEnrollmentApplicationUseCaseTest extends AbstractIntegrationTest {
     }
 
     @Autowired
-    private com.red_escuela.backend.enrollment.service.AdmissionInvoiceReceiptFinder admissionInvoiceReceiptFinder;
+    private AdmissionInvoiceReceiptFinder admissionInvoiceReceiptFinder;
 
     @Test
     @Tag("D-227")
@@ -480,6 +491,34 @@ class ProgramEnrollmentApplicationUseCaseTest extends AbstractIntegrationTest {
                 admissionInvoiceReceiptFinder::findLatestReceiptByAdmissionInvoiceId);
         assertThat(response.admissionInvoice().receiptStatus()).isEqualTo("PENDING_REVIEW");
         assertThat(response.admissionInvoice().receiptUploadedAt()).isNotNull();
+    }
+
+    @Test
+    void theStudentApplicationListQueryCountStaysWithinTheCeiling() {
+        Person preceptor = persistPreceptor();
+        Student student = persistStudent("81900100");
+        for (int index = 0; index < 4; index++) {
+            Program program = persistProgram("Programa " + index + " " + System.nanoTime());
+            Person director = persistPersonBase("DIR" + System.nanoTime());
+            ProgramCohort cohort = persistCohort(program, null, null, director);
+            persistPriceRevision(program, BigDecimal.valueOf(50000), director);
+            StudentDocumentFixtures.persistAllRequiredDocuments(entityManager, student);
+            entityManager.flush();
+            ProgramEnrollmentApplication application = requestProgramEnrollmentApplicationUseCase.request(
+                    new RequestProgramEnrollmentApplicationCommand(student, program.getId(), cohort.getId()));
+            approveProgramEnrollmentApplicationUseCase.approve(new ApproveProgramEnrollmentApplicationCommand(application.getId(), preceptor));
+        }
+        entityManager.flush();
+        entityManager.clear();
+
+        List<ProgramEnrollmentApplicationResponse> responses = QueryCountAssertions.assertAtMostQueries(entityManagerFactory, APPLICATION_LIST_QUERIES,
+                () -> listMyProgramEnrollmentApplicationsUseCase.list(student.getId()).stream()
+                        .map(application -> ProgramEnrollmentApplicationResponse.from(application,
+                                admissionInvoiceReceiptFinder::findLatestReceiptByAdmissionInvoiceId,
+                                applicationId -> programEnrollmentRepository.findIdByAdmissionApplicationId(applicationId).orElse(null)))
+                        .toList());
+
+        assertThat(responses).hasSize(4).allSatisfy(response -> assertThat(response.admissionInvoice()).isNotNull());
     }
 
     @Test
