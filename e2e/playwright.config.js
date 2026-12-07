@@ -7,7 +7,7 @@ const frontendUrl = `http://localhost:${frontendPort}`;
 
 export default defineConfig({
   testDir: './specs',
-  testIgnore: ['**/demo/**', '**/visual/**'],
+  testIgnore: ['**/demo/**', '**/visual/**', '**/help-captures/**'],
   fullyParallel: true,
   workers: 2,
   retries: process.env.CI ? 1 : 0,
