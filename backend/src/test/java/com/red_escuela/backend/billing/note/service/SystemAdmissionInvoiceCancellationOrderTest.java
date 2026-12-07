@@ -1,8 +1,8 @@
 package com.red_escuela.backend.billing.note.service;
 
 import com.red_escuela.backend.billing.account.service.StudentCurrentAccountService;
-import com.red_escuela.backend.billing.api.AdmissionReceiptLookup;
-import com.red_escuela.backend.billing.api.AdmissionReceiptSummary;
+import com.red_escuela.backend.enrollment.api.AdmissionReceiptPort;
+import com.red_escuela.backend.enrollment.api.AdmissionReceiptView;
 import com.red_escuela.backend.billing.discount.service.DiscountConsumptionService;
 import com.red_escuela.backend.billing.note.service.SystemAdmissionInvoiceCancellation.Outcome;
 import com.red_escuela.backend.billing.invoice.domain.Invoice;
@@ -37,7 +37,7 @@ class SystemAdmissionInvoiceCancellationOrderTest {
 
     private final InvoiceCreditAccessService invoiceAccess = mock(InvoiceCreditAccessService.class);
     private final StudentCurrentAccountService accountService = mock(StudentCurrentAccountService.class);
-    private final AdmissionReceiptLookup receiptLookup = mock(AdmissionReceiptLookup.class);
+    private final AdmissionReceiptPort receiptLookup = mock(AdmissionReceiptPort.class);
     private final DiscountConsumptionService discountConsumption = mock(DiscountConsumptionService.class);
     private final BillingOperationPipeline pipeline = mock(BillingOperationPipeline.class);
     private final CancelInvoiceOperation operation = mock(CancelInvoiceOperation.class);
@@ -79,7 +79,7 @@ class SystemAdmissionInvoiceCancellationOrderTest {
     void aPendingReceiptFoundAfterLockingTheInvoiceLeavesTheInvoiceAlone() {
         unpaidInvoice();
         when(receiptLookup.findLatestReceiptByInvoiceIds(Set.of(INVOICE_ID)))
-                .thenReturn(Map.of(INVOICE_ID, new AdmissionReceiptSummary("PENDING_REVIEW", LocalDateTime.of(2027, 4, 1, 10, 0))));
+                .thenReturn(Map.of(INVOICE_ID, new AdmissionReceiptView("PENDING_REVIEW", LocalDateTime.of(2027, 4, 1, 10, 0))));
 
         assertThat(cancellation.cancelWhenUnpaid(INVOICE_ID)).isEqualTo(Outcome.NOT_CANCELLABLE);
 

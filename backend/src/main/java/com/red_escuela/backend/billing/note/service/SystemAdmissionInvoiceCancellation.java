@@ -1,8 +1,8 @@
 package com.red_escuela.backend.billing.note.service;
 
 import com.red_escuela.backend.billing.account.service.StudentCurrentAccountService;
-import com.red_escuela.backend.billing.api.AdmissionReceiptLookup;
-import com.red_escuela.backend.billing.api.AdmissionReceiptSummary;
+import com.red_escuela.backend.enrollment.api.AdmissionReceiptPort;
+import com.red_escuela.backend.enrollment.api.AdmissionReceiptView;
 import com.red_escuela.backend.billing.discount.service.DiscountConsumptionService;
 import com.red_escuela.backend.billing.invoice.domain.Invoice;
 import com.red_escuela.backend.billing.invoice.domain.InvoiceDocumentStatus;
@@ -34,13 +34,13 @@ public class SystemAdmissionInvoiceCancellation {
 
     private final InvoiceCreditAccessService invoiceAccess;
     private final StudentCurrentAccountService accountService;
-    private final AdmissionReceiptLookup receiptLookup;
+    private final AdmissionReceiptPort receiptLookup;
     private final BillingOperationPipeline pipeline;
     private final CancelInvoiceOperation cancelInvoiceOperation;
     private final LateFeeAnnulmentOnInstallmentCancellation lateFeeAnnulment;
     private final DiscountConsumptionService discountConsumption;
 
-    public SystemAdmissionInvoiceCancellation(InvoiceCreditAccessService invoiceAccess, StudentCurrentAccountService accountService, AdmissionReceiptLookup receiptLookup,
+    public SystemAdmissionInvoiceCancellation(InvoiceCreditAccessService invoiceAccess, StudentCurrentAccountService accountService, AdmissionReceiptPort receiptLookup,
                                               BillingOperationPipeline pipeline, CancelInvoiceOperation cancelInvoiceOperation,
                                               LateFeeAnnulmentOnInstallmentCancellation lateFeeAnnulment, DiscountConsumptionService discountConsumption) {
         this.invoiceAccess = invoiceAccess;
@@ -69,7 +69,7 @@ public class SystemAdmissionInvoiceCancellation {
         if (invoice.getDocumentStatus() != InvoiceDocumentStatus.ISSUED || !UNPAID.contains(invoice.getPaymentStatus())) {
             return Outcome.NOT_CANCELLABLE;
         }
-        AdmissionReceiptSummary receipt = receiptLookup.findLatestReceiptByInvoiceIds(Set.of(invoiceId)).get(invoiceId);
+        AdmissionReceiptView receipt = receiptLookup.findLatestReceiptByInvoiceIds(Set.of(invoiceId)).get(invoiceId);
         if ((receipt != null && PENDING_RECEIPT.equals(receipt.status())) || lateFeeAnnulment.hasLateFeeDebitNoteUnderPaymentReview(invoiceId)) {
             return Outcome.NOT_CANCELLABLE;
         }

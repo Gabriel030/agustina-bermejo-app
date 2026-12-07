@@ -1,7 +1,7 @@
 package com.red_escuela.backend.enrollment.dto;
 
 import io.swagger.v3.oas.annotations.media.Schema;
-import com.red_escuela.backend.billing.api.AdmissionReceiptSummary;
+import com.red_escuela.backend.enrollment.api.AdmissionReceiptView;
 import com.red_escuela.backend.enrollment.entity.DocumentType;
 import com.red_escuela.backend.enrollment.entity.ProgramEnrollmentApplication;
 import com.red_escuela.backend.identity.entity.Person;
@@ -35,7 +35,7 @@ public record ProgramEnrollmentApplicationResponse(
 
     public record AdmissionInvoiceSummary(Long id, Money total, LocalDate dueDate, String paymentStatus, String receiptStatus,
                                           LocalDateTime receiptUploadedAt) {
-        static AdmissionInvoiceSummary from(Invoice invoice, AdmissionReceiptSummary latestReceipt) {
+        static AdmissionInvoiceSummary from(Invoice invoice, AdmissionReceiptView latestReceipt) {
             return new AdmissionInvoiceSummary(invoice.getId(), invoice.getAmounts().total().value(), invoice.getDueDate(),
                     invoice.getPaymentStatus() == null ? null : invoice.getPaymentStatus().name(),
                     latestReceipt == null ? null : latestReceipt.status(),
@@ -50,11 +50,11 @@ public record ProgramEnrollmentApplicationResponse(
         return from(application, invoiceId -> null);
     }
 
-    public static ProgramEnrollmentApplicationResponse from(ProgramEnrollmentApplication application, Function<Long, AdmissionReceiptSummary> latestReceiptByInvoiceId) {
+    public static ProgramEnrollmentApplicationResponse from(ProgramEnrollmentApplication application, Function<Long, AdmissionReceiptView> latestReceiptByInvoiceId) {
         return from(application, latestReceiptByInvoiceId, applicationId -> null);
     }
 
-    public static ProgramEnrollmentApplicationResponse from(ProgramEnrollmentApplication application, Function<Long, AdmissionReceiptSummary> latestReceiptByInvoiceId,
+    public static ProgramEnrollmentApplicationResponse from(ProgramEnrollmentApplication application, Function<Long, AdmissionReceiptView> latestReceiptByInvoiceId,
                                                             Function<Long, Long> enrollmentIdByApplicationId) {
         return build(application, latestReceiptByInvoiceId, enrollmentIdByApplicationId, null, null);
     }
@@ -65,7 +65,7 @@ public record ProgramEnrollmentApplicationResponse(
     }
 
     private static ProgramEnrollmentApplicationResponse build(ProgramEnrollmentApplication application,
-                                                              Function<Long, AdmissionReceiptSummary> latestReceiptByInvoiceId,
+                                                              Function<Long, AdmissionReceiptView> latestReceiptByInvoiceId,
                                                               Function<Long, Long> enrollmentIdByApplicationId,
                                                               DocumentationSummary documentation, String cohortName) {
         boolean forReview = documentation != null;

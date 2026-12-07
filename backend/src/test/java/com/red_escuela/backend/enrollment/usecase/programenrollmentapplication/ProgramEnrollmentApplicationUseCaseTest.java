@@ -482,6 +482,34 @@ class ProgramEnrollmentApplicationUseCaseTest extends AbstractIntegrationTest {
         assertThat(response.admissionInvoice().receiptUploadedAt()).isNotNull();
     }
 
+    @Autowired
+    private jakarta.persistence.EntityManagerFactory entityManagerFactory;
+
+    @Test
+    void theApplicationListQueryCountStaysWithinTheCeiling() {
+        Person preceptor = persistPreceptor();
+        List<Long> applicationIds = new java.util.ArrayList<>();
+        for (int index = 0; index < 4; index++) {
+            ProgramEnrollmentApplication application = requestApplication("8190010" + index);
+            approveProgramEnrollmentApplicationUseCase.approve(new ApproveProgramEnrollmentApplicationCommand(application.getId(), preceptor));
+            applicationIds.add(application.getId());
+        }
+        entityManager.flush();
+        entityManager.clear();
+
+        List<ProgramEnrollmentApplicationResponse> responses = com.red_escuela.backend.shared.persistence.QueryCountAssertions.assertAtMostQueries(
+                entityManagerFactory, APPLICATION_LIST_QUERIES,
+                () -> applicationIds.stream()
+                        .map(id -> entityManager.find(ProgramEnrollmentApplication.class, id))
+                        .map(application -> ProgramEnrollmentApplicationResponse.from(application,
+                                admissionInvoiceReceiptFinder::findLatestReceiptByAdmissionInvoiceId))
+                        .toList());
+
+        assertThat(responses).hasSize(4).allSatisfy(response -> assertThat(response.admissionInvoice()).isNotNull());
+    }
+
+    private static final int APPLICATION_LIST_QUERIES = 20;
+
     @Test
     @Tag("D-231")
     void theApplicationResponseExposesTheLinkedEnrollmentIdOnlyWhenOneExists() {
