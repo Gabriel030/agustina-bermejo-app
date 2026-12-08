@@ -10,12 +10,8 @@ import com.red_escuela.backend.billing.invoice.operation.InvoiceIssuingPreviewer
 import com.red_escuela.backend.billing.invoice.service.InvoiceIssuingRequestFactory;
 import com.red_escuela.backend.shared.domain.NonNegativeMoney;
 import org.springframework.transaction.interceptor.TransactionAspectSupport;
-import com.red_escuela.backend.enrollment.entity.CourseEnrollment;
 import com.red_escuela.backend.enrollment.entity.ProgramEnrollment;
-import com.red_escuela.backend.enrollment.api.CourseEnrollmentNotFoundException;
-import com.red_escuela.backend.enrollment.api.ProgramEnrollmentNotFoundException;
-import com.red_escuela.backend.enrollment.repository.CourseEnrollmentRepository;
-import com.red_escuela.backend.enrollment.repository.ProgramEnrollmentRepository;
+import com.red_escuela.backend.enrollment.api.ProgramEnrollmentFinder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
@@ -39,8 +35,7 @@ public class MonthlyInstallmentRowProcessor {
     private final CourseInvoicePlanningContextLoader courseContextLoader;
     private final CourseMonthlyInvoicePlanner courseMonthlyInvoicePlanner;
     private final InvoiceRepository invoiceRepository;
-    private final ProgramEnrollmentRepository programEnrollmentRepository;
-    private final CourseEnrollmentRepository courseEnrollmentRepository;
+    private final ProgramEnrollmentFinder programEnrollmentFinder;
     private final InvoicePlanningContextLoader contextLoader;
     private final ProgramMonthlyInvoicePlanner planner;
     private final PlannedInvoiceIssuingService plannedInvoiceIssuingService;
@@ -48,8 +43,7 @@ public class MonthlyInstallmentRowProcessor {
     private final Clock clock;
 
     public MonthlyInstallmentRowProcessor(CourseInvoicePlanningContextLoader courseContextLoader, CourseMonthlyInvoicePlanner courseMonthlyInvoicePlanner, InvoiceRepository invoiceRepository,
-                                           ProgramEnrollmentRepository programEnrollmentRepository,
-                                           CourseEnrollmentRepository courseEnrollmentRepository,
+                                           ProgramEnrollmentFinder programEnrollmentFinder,
                                            InvoicePlanningContextLoader contextLoader, ProgramMonthlyInvoicePlanner planner,
                                            PlannedInvoiceIssuingService plannedInvoiceIssuingService, InvoiceIssuingPreviewer invoiceIssuingPreviewer, Clock clock) {
         this.invoiceIssuingPreviewer = invoiceIssuingPreviewer;
@@ -60,8 +54,7 @@ public class MonthlyInstallmentRowProcessor {
         this.courseContextLoader = courseContextLoader;
         this.courseMonthlyInvoicePlanner = courseMonthlyInvoicePlanner;
         this.invoiceRepository = invoiceRepository;
-        this.programEnrollmentRepository = programEnrollmentRepository;
-        this.courseEnrollmentRepository = courseEnrollmentRepository;
+        this.programEnrollmentFinder = programEnrollmentFinder;
     }
 
     @Transactional(propagation = Propagation.REQUIRES_NEW)
@@ -71,8 +64,7 @@ public class MonthlyInstallmentRowProcessor {
 
     @Transactional(propagation = Propagation.REQUIRES_NEW)
     public InstallmentIssuanceOutcome issueForProgramEnrollmentCatchingUp(Long enrollmentId, YearMonth month) {
-        ProgramEnrollment enrollment = programEnrollmentRepository.findById(enrollmentId)
-                .orElseThrow(() -> new ProgramEnrollmentNotFoundException(enrollmentId));
+        ProgramEnrollment enrollment = programEnrollmentFinder.find(enrollmentId);
         LocalDate today = LocalDate.now(clock);
         InvoicePlanningContextLoader.PlanningContext context = contextLoader.load(enrollment, month, today);
         MonthlyInvoicePlan plan = planner.planInvoicesForMonth(context.facts(), InvoicePlanningScope.ALL, true);
@@ -81,8 +73,7 @@ public class MonthlyInstallmentRowProcessor {
 
     @Transactional(propagation = Propagation.REQUIRES_NEW)
     public int issueEnrollmentFeesOnly(Long enrollmentId, YearMonth month, LocalDate today) {
-        ProgramEnrollment enrollment = programEnrollmentRepository.findById(enrollmentId)
-                .orElseThrow(() -> new ProgramEnrollmentNotFoundException(enrollmentId));
+        ProgramEnrollment enrollment = programEnrollmentFinder.find(enrollmentId);
         InvoicePlanningContextLoader.PlanningContext context = contextLoader.load(enrollment, month, today);
         MonthlyInvoicePlan plan = planner.planInvoicesForMonth(context.facts(), InvoicePlanningScope.ENROLLMENT_FEE_ONLY, true);
         return plannedInvoiceIssuingService.issuePlannedProgramInvoices(enrollment, context.selection(), plan, InvoiceIssuingReason.YEAR_CONFIGURATION_CHANGE);
@@ -148,8 +139,7 @@ public class MonthlyInstallmentRowProcessor {
     }
 
     private ProgramMonthPlan planProgramMonth(Long enrollmentId, YearMonth month, LocalDate pricingDate, LocalDate issueDate) {
-        ProgramEnrollment enrollment = programEnrollmentRepository.findById(enrollmentId)
-                .orElseThrow(() -> new ProgramEnrollmentNotFoundException(enrollmentId));
+        ProgramEnrollment enrollment = programEnrollmentFinder.find(enrollmentId);
         InvoicePlanningContextLoader.PlanningContext context = contextLoader.load(enrollment, month, pricingDate, issueDate);
         return new ProgramMonthPlan(enrollment, context.selection(), planner.planInvoicesForMonth(context.facts(), InvoicePlanningScope.ALL));
     }

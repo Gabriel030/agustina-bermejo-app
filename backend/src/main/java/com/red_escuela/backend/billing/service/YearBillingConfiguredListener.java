@@ -3,7 +3,7 @@ package com.red_escuela.backend.billing.service;
 import com.red_escuela.backend.shared.module.BillingMode;
 import com.red_escuela.backend.shared.module.RequiresModule;
 import com.red_escuela.backend.enrollment.entity.ProgramEnrollmentStatus;
-import com.red_escuela.backend.enrollment.repository.ProgramEnrollmentRepository;
+import com.red_escuela.backend.enrollment.api.ProgramEnrollmentFinder;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.modulith.events.ApplicationModuleListener;
@@ -19,14 +19,14 @@ public class YearBillingConfiguredListener {
     private static final Logger log = LoggerFactory.getLogger(YearBillingConfiguredListener.class);
     private static final List<ProgramEnrollmentStatus> ACTIVE = List.of(ProgramEnrollmentStatus.ENROLLED, ProgramEnrollmentStatus.PAUSED);
 
-    private final ProgramEnrollmentRepository programEnrollmentRepository;
+    private final ProgramEnrollmentFinder programEnrollmentFinder;
     private final MonthlyInstallmentRowProcessor rowProcessor;
     private final BillingConfigurationAlertService alertService;
     private final Clock clock;
 
-    public YearBillingConfiguredListener(ProgramEnrollmentRepository programEnrollmentRepository, MonthlyInstallmentRowProcessor rowProcessor,
+    public YearBillingConfiguredListener(ProgramEnrollmentFinder programEnrollmentFinder, MonthlyInstallmentRowProcessor rowProcessor,
                                          BillingConfigurationAlertService alertService, Clock clock) {
-        this.programEnrollmentRepository = programEnrollmentRepository;
+        this.programEnrollmentFinder = programEnrollmentFinder;
         this.rowProcessor = rowProcessor;
         this.alertService = alertService;
         this.clock = clock;
@@ -40,7 +40,7 @@ public class YearBillingConfiguredListener {
         YearMonth month = YearMonth.from(today);
         int issued = 0;
         int failed = 0;
-        for (Long id : programEnrollmentRepository.findIdsByProgramIdAndStatusIn(event.programId(), ACTIVE)) {
+        for (Long id : programEnrollmentFinder.findIdsByProgramIdAndStatusIn(event.programId(), ACTIVE)) {
             try {
                 issued += rowProcessor.issueEnrollmentFeesOnly(id, month, today);
             } catch (RuntimeException e) {

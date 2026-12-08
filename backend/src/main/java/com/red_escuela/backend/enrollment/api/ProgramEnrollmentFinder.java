@@ -66,6 +66,10 @@ public class ProgramEnrollmentFinder {
         return programEnrollmentRepository.findAllWithStudentAndProgramByIdIn(ids);
     }
 
+    public List<Long> findIdsByProgramIdAndStatusIn(Long programId, Collection<ProgramEnrollmentStatus> statuses) {
+        return programEnrollmentRepository.findIdsByProgramIdAndStatusIn(programId, statuses);
+    }
+
     public List<Long> findDistinctStudentIdsByStatusIn(Collection<ProgramEnrollmentStatus> statuses) {
         return programEnrollmentRepository.findDistinctStudentIdsByStatusIn(statuses);
     }

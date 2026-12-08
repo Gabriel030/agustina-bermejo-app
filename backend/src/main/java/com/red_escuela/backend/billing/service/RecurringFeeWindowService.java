@@ -7,11 +7,9 @@ import com.red_escuela.backend.billing.invoice.domain.Invoice;
 import com.red_escuela.backend.enrollment.entity.ProgramEnrollment;
 import com.red_escuela.backend.billing.entity.ProgramYearBillingTemplate;
 import com.red_escuela.backend.academicstructure.entity.Term;
-import com.red_escuela.backend.enrollment.api.CourseEnrollmentNotFoundException;
-import com.red_escuela.backend.enrollment.api.ProgramEnrollmentNotFoundException;
-import com.red_escuela.backend.enrollment.repository.CourseEnrollmentRepository;
+import com.red_escuela.backend.enrollment.api.CourseEnrollmentFinder;
+import com.red_escuela.backend.enrollment.api.ProgramEnrollmentFinder;
 import com.red_escuela.backend.billing.invoice.repository.InvoiceRepository;
-import com.red_escuela.backend.enrollment.repository.ProgramEnrollmentRepository;
 import org.springframework.stereotype.Service;
 
 import java.time.Clock;
@@ -24,21 +22,21 @@ import java.util.List;
 @Service
 public class RecurringFeeWindowService {
     private final InvoiceRepository invoiceRepository;
-    private final ProgramEnrollmentRepository programEnrollmentRepository;
-    private final CourseEnrollmentRepository courseEnrollmentRepository;
+    private final ProgramEnrollmentFinder programEnrollmentFinder;
+    private final CourseEnrollmentFinder courseEnrollmentFinder;
     private final ProgramYearBillingTemplateRepository templateRepository;
     private final YearCycleFactory cycleFactory;
     private final Clock clock;
 
-    public RecurringFeeWindowService(InvoiceRepository invoiceRepository, ProgramEnrollmentRepository programEnrollmentRepository,
-                                        CourseEnrollmentRepository courseEnrollmentRepository,
+    public RecurringFeeWindowService(InvoiceRepository invoiceRepository, ProgramEnrollmentFinder programEnrollmentFinder,
+                                        CourseEnrollmentFinder courseEnrollmentFinder,
                                         ProgramYearBillingTemplateRepository templateRepository, YearCycleFactory cycleFactory, Clock clock) {
         this.templateRepository = templateRepository;
         this.cycleFactory = cycleFactory;
         this.clock = clock;
         this.invoiceRepository = invoiceRepository;
-        this.programEnrollmentRepository = programEnrollmentRepository;
-        this.courseEnrollmentRepository = courseEnrollmentRepository;
+        this.programEnrollmentFinder = programEnrollmentFinder;
+        this.courseEnrollmentFinder = courseEnrollmentFinder;
     }
 
     public boolean canBeBilled(ProgramEnrollment programEnrollment, YearMonth period) {
@@ -99,13 +97,11 @@ public class RecurringFeeWindowService {
     }
 
     private ProgramEnrollment managedProgramEnrollment(ProgramEnrollment programEnrollment) {
-        return programEnrollmentRepository.findById(programEnrollment.getId())
-                .orElseThrow(() -> new ProgramEnrollmentNotFoundException(programEnrollment.getId()));
+        return programEnrollmentFinder.find(programEnrollment.getId());
     }
 
     private CourseEnrollment managedCourseEnrollment(CourseEnrollment courseEnrollment) {
-        return courseEnrollmentRepository.findById(courseEnrollment.getId())
-                .orElseThrow(() -> new CourseEnrollmentNotFoundException(courseEnrollment.getId()));
+        return courseEnrollmentFinder.requireById(courseEnrollment.getId());
     }
 
     private long recurringFeeInvoicesGeneratedInWindow(List<Invoice> invoices, Term term) {

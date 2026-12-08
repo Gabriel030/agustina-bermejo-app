@@ -2,7 +2,7 @@ package com.red_escuela.backend.billing.service;
 
 import com.red_escuela.backend.billing.invoice.repository.InvoiceRepository;
 import com.red_escuela.backend.enrollment.entity.ProgramEnrollment;
-import com.red_escuela.backend.enrollment.repository.ProgramEnrollmentRepository;
+import com.red_escuela.backend.enrollment.api.ProgramEnrollmentBillingTemplateAssigner;
 import com.red_escuela.backend.enrollment.api.ProgramAdmissionFeePort;
 import jakarta.persistence.EntityManager;
 import org.springframework.stereotype.Service;
@@ -12,23 +12,19 @@ import java.util.Optional;
 
 @Service
 public class ProgramEnrollmentBillingSetup implements ProgramAdmissionFeePort {
-    private final ProgramEnrollmentRepository programEnrollmentRepository;
+    private final ProgramEnrollmentBillingTemplateAssigner templateAssigner;
     private final InvoiceRepository invoiceRepository;
     private final EntityManager entityManager;
 
-    public ProgramEnrollmentBillingSetup(ProgramEnrollmentRepository programEnrollmentRepository, InvoiceRepository invoiceRepository, EntityManager entityManager) {
-        this.programEnrollmentRepository = programEnrollmentRepository;
+    public ProgramEnrollmentBillingSetup(ProgramEnrollmentBillingTemplateAssigner templateAssigner, InvoiceRepository invoiceRepository, EntityManager entityManager) {
+        this.templateAssigner = templateAssigner;
         this.invoiceRepository = invoiceRepository;
         this.entityManager = entityManager;
     }
 
     @Transactional
     public void assignTemplateIfMissing(ProgramEnrollment enrollment) {
-        if (enrollment.getCurrentBillingTemplateId() == null && enrollment.getProgramCohort() != null
-                && enrollment.getProgramCohort().getTemplateId() != null) {
-            enrollment.setCurrentBillingTemplateId(enrollment.getProgramCohort().getTemplateId());
-            programEnrollmentRepository.save(enrollment);
-        }
+        templateAssigner.assignCohortTemplateIfMissing(enrollment);
     }
 
     @Override
