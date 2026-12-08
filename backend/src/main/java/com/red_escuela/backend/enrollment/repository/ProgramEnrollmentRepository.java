@@ -13,6 +13,7 @@ import org.springframework.stereotype.Repository;
 
 import java.util.Collection;
 import java.util.List;
+import java.util.Optional;
 
 @Repository
 public interface ProgramEnrollmentRepository extends JpaRepository<ProgramEnrollment, Long> {
@@ -127,4 +128,10 @@ public interface ProgramEnrollmentRepository extends JpaRepository<ProgramEnroll
 
     @Query("select distinct e.student.person.id from ProgramEnrollment e where e.status = :status and e.student.person.status = com.red_escuela.backend.shared.domain.StatusType.ACTIVE")
     java.util.List<Long> findStudentPersonIdsByStatus(ProgramEnrollmentStatus status);
+
+    @Query("select e.id from ProgramEnrollment e where e.student.id = :studentId")
+    List<Long> findIdsByStudentId(@Param("studentId") Long studentId);
+
+    @Query("select e.student.person.id from ProgramEnrollment e where e.id = :id")
+    Optional<Long> findStudentPersonIdById(@Param("id") Long id);
 }

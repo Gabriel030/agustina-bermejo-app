@@ -13,8 +13,7 @@ import com.red_escuela.backend.billing.collections.repository.EnrollmentPaymentS
 import com.red_escuela.backend.billing.entity.EnrollmentPaymentStatus;
 import com.red_escuela.backend.shared.domain.statemachine.StatusChangeActor;
 import com.red_escuela.backend.billing.service.EnrollmentSuspensionLiftedEvent;
-import com.red_escuela.backend.enrollment.repository.CourseEnrollmentRepository;
-import com.red_escuela.backend.enrollment.repository.ProgramEnrollmentRepository;
+import com.red_escuela.backend.enrollment.api.EnrollmentStudentFinder;
 import com.red_escuela.backend.billing.events.SuspensionLiftedEvent;
 import org.slf4j.Logger;
 import org.springframework.context.ApplicationEventPublisher;
@@ -41,19 +40,16 @@ public class EnrollmentPaymentStandingService {
     private final EnrollmentDebtFactsQuery factsQuery;
     private final EnrollmentMonthCloseFactsLoader closeFactsLoader;
     private final ApplicationEventPublisher eventPublisher;
-    private final ProgramEnrollmentRepository programEnrollmentRepository;
-    private final CourseEnrollmentRepository courseEnrollmentRepository;
+    private final EnrollmentStudentFinder enrollmentStudentFinder;
     private final PendingReceiptProtectionWindow protectionWindow;
 
     public EnrollmentPaymentStandingService(EnrollmentPaymentStandingRepository standingRepository, EnrollmentDebtFactsQuery factsQuery,
                                             EnrollmentMonthCloseFactsLoader closeFactsLoader,
-                                            ApplicationEventPublisher eventPublisher, ProgramEnrollmentRepository programEnrollmentRepository,
-                                            CourseEnrollmentRepository courseEnrollmentRepository,
+                                            ApplicationEventPublisher eventPublisher, EnrollmentStudentFinder enrollmentStudentFinder,
                                             PendingReceiptProtectionWindow protectionWindow) {
         this.protectionWindow = protectionWindow;
         this.eventPublisher = eventPublisher;
-        this.programEnrollmentRepository = programEnrollmentRepository;
-        this.courseEnrollmentRepository = courseEnrollmentRepository;
+        this.enrollmentStudentFinder = enrollmentStudentFinder;
         this.standingRepository = standingRepository;
         this.factsQuery = factsQuery;
         this.closeFactsLoader = closeFactsLoader;
@@ -128,9 +124,9 @@ public class EnrollmentPaymentStandingService {
 
     private void publishSuspensionLifted(EnrollmentPaymentStanding standing, YearMonth suspendedSince, YearMonth suspendedUntil) {
         if (standing.kind() == EnrollmentKind.PROGRAM) {
-            programEnrollmentRepository.findById(standing.enrollmentId()).ifPresent(enrollment -> eventPublisher.publishEvent(SuspensionLiftedEvent.liftedForProgram(enrollment, suspendedSince, suspendedUntil)));
+            enrollmentStudentFinder.findStudentPersonIdByProgramEnrollmentId(standing.enrollmentId()).ifPresent(personId -> eventPublisher.publishEvent(SuspensionLiftedEvent.liftedForProgram(standing.enrollmentId(), personId, suspendedSince, suspendedUntil)));
         } else {
-            courseEnrollmentRepository.findById(standing.enrollmentId()).ifPresent(enrollment -> eventPublisher.publishEvent(SuspensionLiftedEvent.liftedForCourse(enrollment, suspendedSince, suspendedUntil)));
+            enrollmentStudentFinder.findStudentPersonIdByCourseEnrollmentId(standing.enrollmentId()).ifPresent(personId -> eventPublisher.publishEvent(SuspensionLiftedEvent.liftedForCourse(standing.enrollmentId(), personId, suspendedSince, suspendedUntil)));
         }
         EnrollmentSuspensionLiftedEvent.EnrollmentType type = standing.kind() == EnrollmentKind.PROGRAM
                 ? EnrollmentSuspensionLiftedEvent.EnrollmentType.PROGRAM : EnrollmentSuspensionLiftedEvent.EnrollmentType.COURSE;
