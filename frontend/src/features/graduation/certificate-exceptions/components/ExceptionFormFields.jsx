@@ -1,3 +1,4 @@
+import { Card } from '@/components/Card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
@@ -21,7 +22,7 @@ function FieldError({ id, message }) {
 
 export function StudentDebtContext({ studentName, programName, totalDue, overdueInstallments }) {
   return (
-    <div className="flex flex-col gap-1 rounded-card bg-muted px-3 py-2.5" data-testid="student-debt-context">
+    <Card className="flex flex-col gap-1 px-3 py-2.5" data-testid="student-debt-context">
       <span className="font-heading text-size-14 font-semibold text-ink">{studentName}</span>
       <span className="text-size-12-5 text-ink-soft">{programName}</span>
       {totalDue && (
@@ -30,7 +31,7 @@ export function StudentDebtContext({ studentName, programName, totalDue, overdue
           {overdueInstallments != null && <> · {overdueLabel(overdueInstallments)}</>}
         </span>
       )}
-    </div>
+    </Card>
   );
 }
 
