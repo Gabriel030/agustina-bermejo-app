@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Plus } from 'lucide-react';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { EmptyState } from '@/components/EmptyState';
 import { InfoTip } from '@/components/charts/InfoTip';
 import { DataTable } from '@/components/table/DataTable';
@@ -65,7 +65,7 @@ export function DefinitionsSection({
           </TabsList>
         </Tabs>
       )}
-      <GlassCard className="overflow-x-auto p-0">
+      <Card className="overflow-x-auto p-0">
         <DataTable
           columns={columns}
           data={rows}
@@ -84,7 +84,7 @@ export function DefinitionsSection({
             />
           }
         />
-      </GlassCard>
+      </Card>
     </section>
   );
 }

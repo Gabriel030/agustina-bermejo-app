@@ -3,7 +3,7 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { moneyValue } from '@/lib/utils';
 import { toast } from 'sonner';
 import { PageContainer } from '@/components/PageContainer';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Skeleton } from '@/components/Skeleton';
@@ -48,7 +48,7 @@ export function CursoEditarDatos() {
 
   return (
     <PageContainer>
-      <Skeleton className="h-8 w-64 rounded-xl" />
+      <Skeleton className="h-8 w-64 rounded-card" />
     </PageContainer>
   );
 }
@@ -119,7 +119,7 @@ function CursoEditarDatosForm({ id, course }) {
       title="Editar datos"
     >
       <div className="flex flex-col gap-4">
-        <GlassCard className="flex flex-col gap-5 p-6">
+        <Card className="flex flex-col gap-5 p-6">
           <FormField id="course-name" label="Nombre" required error={errors.name}>
             <Input
               {...fieldProps('course-name', errors.name, true)}
@@ -230,7 +230,7 @@ function CursoEditarDatosForm({ id, course }) {
               Guardar cambios
             </Button>
           </div>
-        </GlassCard>
+        </Card>
         {guardDialog}
       </div>
     </PageContainer>

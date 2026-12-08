@@ -1,7 +1,7 @@
 import { Button } from '@/components/ui/button';
 import { useParams } from 'react-router-dom';
 import { Banknote, CreditCard, ChevronLeft } from 'lucide-react';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { PageContainer } from '@/components/PageContainer';
 import { Skeleton } from '@/components/Skeleton';
 import { LoadErrorState } from '@/components/LoadErrorState';
@@ -16,11 +16,11 @@ const PAYABLE_STATUSES = ['PENDING', 'OVERDUE'];
 
 function CardPaymentOption({ enabled, onSelect }) {
   const content = (
-    <GlassCard interactive={enabled} className={cn('flex items-start gap-4 p-5', enabled ? 'hover:shadow-md' : 'cursor-default')}>
+    <Card interactive={enabled} className={cn('flex items-start gap-4 p-5', enabled ? 'hover:shadow-md' : 'cursor-default')}>
       <div
         className={cn(
-          'mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl',
-          enabled ? 'bg-brand text-on-accent' : 'bg-neutral-bg text-ink-faint',
+          'mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-card',
+          enabled ? 'bg-primary text-on-accent' : 'bg-neutral-bg text-ink-faint',
         )}
       >
         <CreditCard size={20} />
@@ -36,7 +36,7 @@ function CardPaymentOption({ enabled, onSelect }) {
             : 'El pago con tarjeta de crédito o débito todavía no está disponible. Por ahora podés pagar por transferencia bancaria y subir tu comprobante.'}
         </p>
       </div>
-    </GlassCard>
+    </Card>
   );
 
   if (!enabled) {
@@ -88,9 +88,9 @@ export function AlumnoPagarSeleccion() {
       {breakdown && <InvoiceSummary breakdown={breakdown} />}
 
       {settled && (
-        <GlassCard className="p-6 text-center text-sm text-ink-soft">
+        <Card className="p-6 text-center text-sm text-ink-soft">
           Esta cuota ya está saldada. No tenés que pagar nada más.
-        </GlassCard>
+        </Card>
       )}
 
       {payable && loadingConfig && <Skeleton className="h-24" />}
@@ -109,8 +109,8 @@ export function AlumnoPagarSeleccion() {
               onClick={() => goTo(`/alumno/pagos/${invoiceId}/transferencia`)}
               className="min-h-11 p-0 hover:bg-transparent active:translate-y-0"
             >
-              <GlassCard className="flex items-start gap-4 p-5 transition-shadow hover:shadow-md">
-                <div className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand text-on-accent">
+              <Card className="flex items-start gap-4 p-5 transition-shadow hover:shadow-md">
+                <div className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-card bg-primary text-on-accent">
                   <Banknote size={20} />
                 </div>
                 <div>
@@ -119,7 +119,7 @@ export function AlumnoPagarSeleccion() {
                     Transferí el importe a nuestra cuenta y subí tu comprobante para confirmación.
                   </p>
                 </div>
-              </GlassCard>
+              </Card>
             </Button>
           )}
 

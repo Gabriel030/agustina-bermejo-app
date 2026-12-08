@@ -11,21 +11,6 @@ Formato de las secciones (el script lee los títulos `### P-` de «Pendientes»;
 
 Sembradas el 2-dic-2026 desde los docs del repo, sin inventar. Su vigencia se confirma al abrirlas: algunas pueden haberse resuelto en una conversación que no quedó escrita. Al preguntarlas, agrupar de a 4 con `AskUserQuestion` (skill `cell-decisions`).
 
-### P-07 · Radios del re-styling
-- Pregunta: ¿se colapsan los radios a control, card, dialog y full (`xl` pasa a `card`, `2xl` a `control`)?
-- Opciones: A) Sí (Recomendado) · B) Mantener los actuales
-- Contexto: mismo doc, §6.4. Cambia el aspecto de unos 335 elementos.
-
-### P-08 · Renombre `GlassCard` a `Card`
-- Pregunta: ¿se hace el renombre masivo en un PR aparte, fuera de la épica?
-- Opciones: A) PR aparte (Recomendado) · B) Dentro de la épica E36
-- Contexto: mismo doc, §6.5 (V13).
-
-### P-09 · Mapa de tonos de etiqueta y alias de tokens
-- Pregunta: ¿se confirma el significado de cada tono (pendiente = aviso, en curso = acento, cerrado, vencido o ausente = neutro) y se consolidan los alias (`brand`/`primary`/`accent`, `danger`/`destructive`, `muted`/`secondary`/`neutral-bg`)?
-- Opciones: A) Confirmar y consolidar (Recomendado) · B) Confirmar sin consolidar alias · C) Cambiar el significado de algún tono
-- Contexto: `docs/cell/handoffs/2026-11-28/restyling-auditoria-etiquetas.md` §6.1 y §6.2 (E36-B).
-
 ### P-10 · Modularización: orden de objetivos
 - Pregunta: ¿primero «sin ciclos» (8 PRs) y recién después «todas las listas en cero» (+4)?
 - Opciones: A) Sí (Recomendado) · B) Todo junto
@@ -95,3 +80,8 @@ Sembradas el 2-dic-2026 desde los docs del repo, sin inventar. Su vigencia se co
 | DC-32 | 4 y 5-dic-2026 | Cambios aditivos en `DataTable` (`meta.cardAction`, `scope="col"`, grupo accesible de tarjetas con caption) y `KpiSegmentedGroup` (último chip a dos columnas con 3 o 5 chips bajo `sm`) | Gabriel | PRs #1863 y #1865 |
 | DC-33 | 7-dic-2026 | E34-C (#1880), cobertura de comisiones cuando falta un preceptor. D1: al dar de baja a un preceptor sus asignaciones se CONSERVAN (quedan huérfanas, sin contar como cobertura, hasta reasignar). D2: se avisa a los Directores, Administrativos y Subdirectores activos. D3: el aviso de la baja es solo por bandeja, sin email. D4: reasignan en lote y crean reemplazos Director y Administrativo con el permiso nuevo `academicstructure.manage_preceptor_coverage`; es una excepción puntual a DC-10 solo para cobertura de comisiones (Administrativo y Subdirector siguen sin asignar preceptor fuera de eso) y el Subdirector NO reasigna. D5: el titular conserva su acceso durante la licencia. D6: el reemplazante ve lo mismo que el titular sobre esas comisiones. D7: las solicitudes pendientes no se mueven (cuelgan de la comisión). D8: al vencer el reemplazo las solicitudes siguen en la comisión y las ve el titular. D9 (reemplaza la versión previa): el reemplazo temporal vale SOLO para titulares activos (licencia o ausencia, con fecha de fin obligatoria); las bajas se cubren siempre con reasignación en lote. El aviso de baja llega por bandeja a Directores, Administrativos y Subdirectores activos; el enlace a la pantalla de comisiones sin preceptor activo es solo para Director y Administrativo, y el Subdirector recibe el aviso informativo sin enlace. D10: sin tope de duración, con fecha de fin obligatoria. D11: no puede ser reemplazante quien ya tiene la comisión (409) | Gabriel | Gabriel, 7-dic-2026, conversación; Issue #1880 |
 | DC-34 | 7-dic-2026 | Regla permanente: una vez aprobado un mockup, toda pantalla que se crea en código se contrasta contra él por un agente (`mockup-contrast`, `.claude/agents/mockup-contrast.md`) después de implementar y antes del merge; el PR cita el Artifact y el informe, y los desvíos mantenidos se justifican por escrito en el PR | Gabriel | Conversación del 7-dic |
+| DC-35 | 7-dic-2026 | Resuelve P-07, P-08 y P-09 (E36, #1724) con «Aprobar las tres (Recomendado)». P-09: se confirma el significado de los tonos (pendiente = aviso, en curso = acento, cerrado, vencido o ausente = neutro) y se consolidan los alias: `brand` a `primary`; `accent` (utilidad) a `accent-soft` y `accent-foreground` a `ink`; `destructive` a `danger`; `secondary` a `neutral-bg` (`secondary-foreground` a `neutral-ink`, `muted-foreground` a `ink-faint`). La consolidación de `muted` (fondo) a `neutral-bg` queda DIFERIDA, no resuelta: ver P-17. P-07: los radios se colapsan a control, card, dialog y full (`xl` pasa a card, `2xl` a control). P-08: el renombre `GlassCard` a `Card` va en un PR aparte, fuera de la épica | Gabriel | Cuestionario del 7-dic, opción «Aprobar las tres (Recomendado)»; recomendaciones de `docs/cell/handoffs/2026-11-28/restyling-auditoria-etiquetas.md` §6 y `restyling-auditoria-reglas-movimiento.md` §6; Issue #1724 |
+| DC-36 | 8-dic-2026 | Ventana de reversión de una decisión de asistencia: 7 días (opción recomendada, no 8) | Gabriel | Cuestionario del 8-dic |
+| DC-37 | 8-dic-2026 | Las épicas E3 (Paneles operativos de staff) y E17 (Observabilidad) se cierran «con diferidos»: lo que falta pasa a Issues sueltos o al Issue #1603 de diferidos. Diferido de E3: Fase 6, correcciones UI de facturación, hasta que se encienda la facturación (#1603). Lo diferido de E17 no está registrado en el repo ni en #1603: queda por identificar | Gabriel | Cuestionario del 8-dic; Issue #1603 (diferidos del 26-nov); `.github/epic-board.json` |
+| DC-38 | 8-dic-2026 | Resuelve P-17: el fondo `muted` (`bg-muted`) se resuelve con la opción B (recomendada): las 21 cajas neutras se migran a `Card` en la rebanada de familia que las toque, con captura antes y después aprobada. No se sube el techo de `noHandMadeNoticeBox` ni se ajusta la guarda; la consolidación de `muted` a `neutral-bg` queda descartada | Gabriel | Cuestionario del 8-dic; PR #1901; completa DC-35 |
+| DC-39 | 8-dic-2026 | Radios restantes de E36: solo `md` y `lg` colapsan a `control` (sin cambio visual). `sm`, `3xl`, `4xl`, `rounded` sin sufijo y los literales quedan sin tocar hasta tener mockup | Gabriel | Cuestionario del 8-dic; complementa DC-35 (P-07) |

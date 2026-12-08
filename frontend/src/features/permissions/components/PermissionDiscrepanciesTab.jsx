@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { CheckCircle2, Info } from 'lucide-react';
 import { DataTable } from '@/components/table/DataTable';
 import { EmptyState } from '@/components/EmptyState';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { LoadErrorState } from '@/components/LoadErrorState';
 import { Skeleton } from '@/components/Skeleton';
 import { StatusPill } from '@/components/StatusPill';
@@ -154,7 +154,7 @@ export function PermissionDiscrepanciesTab({ summary, catalogIndex, onShowInGrid
   return (
     <div className="flex flex-col gap-3.5">
       <div className="flex items-start gap-2.5 rounded-card bg-accent-soft px-3.5 py-3 text-size-13 text-ink-soft">
-        <Info className="mt-0.5 size-4 shrink-0 text-brand" aria-hidden="true" />
+        <Info className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" />
         <p>
           <b>¿Qué es una discrepancia?</b> Un momento en que la regla vieja y la grilla darían respuestas distintas para el mismo permiso. Se registran en los módulos en modo Sombra. Antes de pasar un módulo a Activo, revisá que no queden pendientes.
         </p>
@@ -174,7 +174,7 @@ export function PermissionDiscrepanciesTab({ summary, catalogIndex, onShowInGrid
           </span>
         )}
       </div>
-      <GlassCard className="overflow-clip p-0">{body}</GlassCard>
+      <Card className="overflow-clip p-0">{body}</Card>
     </div>
   );
 }

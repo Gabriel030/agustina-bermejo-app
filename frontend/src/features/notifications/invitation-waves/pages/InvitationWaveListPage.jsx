@@ -2,7 +2,7 @@ import { useEffect, useMemo } from 'react';
 import { Plus } from 'lucide-react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { EmptyState } from '@/components/EmptyState';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { PageContainer } from '@/components/PageContainer';
 import { Paginador } from '@/components/Paginador';
 import { DataTable } from '@/components/table/DataTable';
@@ -81,7 +81,7 @@ export function InvitationWaveListPage() {
 
   return (
     <PageContainer title="Invitaciones" description={description} action={createAction}>
-      <GlassCard className="p-2 sm:p-4">
+      <Card className="p-2 sm:p-4">
         <DataTable
           columns={columns}
           data={query.data?.items ?? []}
@@ -113,7 +113,7 @@ export function InvitationWaveListPage() {
           }
         />
         <Paginador page={page} totalPages={totalPagesOf(query.data)} onChange={changePage} />
-      </GlassCard>
+      </Card>
     </PageContainer>
   );
 }

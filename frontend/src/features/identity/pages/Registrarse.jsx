@@ -3,7 +3,7 @@ import { postLoginPathFor } from '@/lib/activeRole';
 import { Link, useNavigate } from 'react-router-dom';
 import { CircleAlert } from 'lucide-react';
 import { AuthCardTitle } from '@/components/AuthCardTitle';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { Notice } from '@/components/Notice';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -116,7 +116,7 @@ export function Registrarse() {
 
   return (
     <div className="flex min-h-screen items-center justify-center px-4 py-8">
-      <GlassCard className="w-full max-w-[480px] p-6 pb-7 sm:p-10 sm:pb-8">
+      <Card className="w-full max-w-[480px] p-6 pb-7 sm:p-10 sm:pb-8">
         <AuthCardTitle
           title="Creá tu cuenta"
           subtitle="Registrate para solicitar una carrera o anotarte a un curso"
@@ -201,7 +201,7 @@ export function Registrarse() {
           </div>
 
           {isMinor && (
-            <fieldset className="flex flex-col gap-3.5 rounded-lg border border-border p-3">
+            <fieldset className="flex flex-col gap-3.5 rounded-control border border-border p-3">
               <legend className="px-1.5 text-size-13 font-bold text-ink">Responsable (obligatorio para menores de 18)</legend>
               <div>
                 <label htmlFor="guardian-name" className="mb-1.5 block text-size-12 font-semibold text-ink-soft">
@@ -279,7 +279,7 @@ export function Registrarse() {
             disabled={enviando || !institutionId || !acceptedInstitutionalNotices}
             aria-describedby="register-submit-hint"
             variant="primary"
-            className="w-full rounded-2xl py-6 text-size-14-5 font-bold"
+            className="w-full rounded-control py-6 text-size-14-5 font-bold"
           >
             {enviando ? 'Creando cuenta…' : 'Crear cuenta'}
           </Button>
@@ -291,11 +291,11 @@ export function Registrarse() {
 
         <div className="mt-6 text-center text-size-12 text-ink-faint">
           ¿Ya tenés cuenta?{' '}
-          <Link to="/login" className="font-semibold text-brand">
+          <Link to="/login" className="font-semibold text-primary">
             Ingresá
           </Link>
         </div>
-      </GlassCard>
+      </Card>
     </div>
   );
 }

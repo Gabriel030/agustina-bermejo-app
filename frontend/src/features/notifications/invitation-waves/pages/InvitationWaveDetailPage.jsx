@@ -1,6 +1,6 @@
 import { useParams, useSearchParams } from 'react-router-dom';
 import { EmptyState } from '@/components/EmptyState';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { KpiFilterChip } from '@/components/KpiFilterChip';
 import { LoadErrorState } from '@/components/LoadErrorState';
 import { KpiSegmentedGroup } from '@/components/KpiSegmentedGroup';
@@ -54,7 +54,7 @@ function WaveHeader({ wave, controller }) {
 
 function WaveSummary({ wave }) {
   return (
-    <GlassCard className="flex flex-col gap-2.5 p-4">
+    <Card className="flex flex-col gap-2.5 p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <b className="text-ink">Avance</b>
         <span className="text-size-13 text-ink-soft">
@@ -63,7 +63,7 @@ function WaveSummary({ wave }) {
       </div>
       <WaveProgress wave={wave} />
       <p className="text-size-12-5 text-ink-faint">Invitamos por mail de activación. Nunca enviamos contraseñas.</p>
-    </GlassCard>
+    </Card>
   );
 }
 
@@ -94,7 +94,7 @@ function RecipientsSection({ wave, settings, status, page, onPageChange }) {
   const total = recipients.data?.totalElements;
   const filterLabel = status ? RECIPIENT_STATUS[status].plural.toLowerCase() : null;
   return (
-    <GlassCard className="flex flex-col gap-3 p-3 sm:p-4">
+    <Card className="flex flex-col gap-3 p-3 sm:p-4">
       <h2 className="font-heading text-size-16 font-semibold text-ink">
         Destinatarios{total != null ? ` · ${formatDecimal(total)}` : ''}
         {filterLabel ? ` ${filterLabel}` : ''}
@@ -110,7 +110,7 @@ function RecipientsSection({ wave, settings, status, page, onPageChange }) {
         emptyState={<EmptyState title="No hay destinatarios en este estado" />}
       />
       <Paginador page={page} totalPages={totalPagesOf(recipients.data)} onChange={onPageChange} />
-    </GlassCard>
+    </Card>
   );
 }
 
@@ -162,7 +162,7 @@ export function InvitationWaveDetailPage() {
           <Skeleton className="h-8 w-64" />
           <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-6">
             {Array.from({ length: 6 }, (_, index) => (
-              <Skeleton key={index} className="h-16 w-full rounded-xl" />
+              <Skeleton key={index} className="h-16 w-full rounded-card" />
             ))}
           </div>
           <Skeleton className="h-64 w-full" />

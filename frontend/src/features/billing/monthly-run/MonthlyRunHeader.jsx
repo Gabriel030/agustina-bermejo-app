@@ -1,4 +1,4 @@
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { MonthPicker } from '@/features/billing/components/MonthPicker';
 import { StatusPill } from '@/components/StatusPill';
 import { formatDateTime } from '@/lib/billing';
@@ -6,7 +6,7 @@ import { RUN_STATUS_LABELS, RUN_STATUS_TONES, RUN_TRIGGER_LABELS } from './month
 
 export function MonthlyRunHeader({ period, maxPeriod, run, onPeriodChange }) {
   return (
-    <GlassCard className="flex flex-wrap items-center gap-x-4 gap-y-3 p-4">
+    <Card className="flex flex-wrap items-center gap-x-4 gap-y-3 p-4">
       <MonthPicker value={period} onChange={onPeriodChange} maxMonth={maxPeriod} currentMonth={maxPeriod} />
       {run ? (
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-ink-soft">
@@ -18,6 +18,6 @@ export function MonthlyRunHeader({ period, maxPeriod, run, onPeriodChange }) {
       ) : (
         <StatusPill tone="neutral">Sin corrida</StatusPill>
       )}
-    </GlassCard>
+    </Card>
   );
 }

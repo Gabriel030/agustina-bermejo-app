@@ -4,7 +4,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Search, ChevronRight } from 'lucide-react';
 import { toast } from 'sonner';
 import { PageContainer } from '@/components/PageContainer';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { KpiFilterChip } from '@/components/KpiFilterChip';
 import { KpiSegmentedGroup } from '@/components/KpiSegmentedGroup';
 import { Input } from '@/components/ui/input';
@@ -75,7 +75,7 @@ function ListaPersonal({ personal, isLoading, isError, error, onRetry, navigate,
     return (
       <div className="flex flex-col gap-1">
         {Array.from({ length: 5 }).map((_, i) => (
-          <Skeleton key={i} className="h-[60px] w-full rounded-2xl" />
+          <Skeleton key={i} className="h-[60px] w-full rounded-control" />
         ))}
       </div>
     );
@@ -155,7 +155,7 @@ export function GestionPersonal() {
         ))}
       </KpiSegmentedGroup>
 
-      <GlassCard className="flex flex-col gap-3 p-4">
+      <Card className="flex flex-col gap-3 p-4">
         <div className="relative">
           <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-ink-faint" />
           <Input
@@ -176,7 +176,7 @@ export function GestionPersonal() {
           rolBase={rolBase}
           tabActivo={tabActivo}
         />
-      </GlassCard>
+      </Card>
 
       <AltaPersonalModal
         key={altaSession}

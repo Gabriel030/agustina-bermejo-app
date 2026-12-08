@@ -6,6 +6,7 @@ import static org.mockito.Mockito.when;
 
 import com.red_escuela.backend.academicstructure.entity.ProgramCohort;
 import com.red_escuela.backend.billing.invoice.repository.InvoiceRepository;
+import com.red_escuela.backend.enrollment.api.ProgramEnrollmentBillingTemplateAssigner;
 import com.red_escuela.backend.enrollment.entity.ProgramEnrollment;
 import com.red_escuela.backend.enrollment.repository.ProgramEnrollmentRepository;
 import jakarta.persistence.EntityManager;
@@ -15,7 +16,7 @@ class ProgramEnrollmentBillingSetupTest {
 
     private final ProgramEnrollmentRepository enrollmentRepository = mock(ProgramEnrollmentRepository.class);
     private final EntityManager entityManager = mock(EntityManager.class);
-    private final ProgramEnrollmentBillingSetup setup = new ProgramEnrollmentBillingSetup(enrollmentRepository, mock(InvoiceRepository.class), entityManager);
+    private final ProgramEnrollmentBillingSetup setup = new ProgramEnrollmentBillingSetup(new ProgramEnrollmentBillingTemplateAssigner(enrollmentRepository), mock(InvoiceRepository.class), entityManager);
 
     @Test
     void cohortWithoutTemplateLeavesTheEnrollmentWithoutBillingTemplate() {

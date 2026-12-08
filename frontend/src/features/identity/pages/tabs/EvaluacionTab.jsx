@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { StatusPill } from '@/components/StatusPill';
 import { Skeleton } from '@/components/Skeleton';
 import { EmptyState } from '@/components/EmptyState';
@@ -63,7 +63,7 @@ function GradesPanel({ kind, section }) {
   const status = describeSectionStatus(section.status);
 
   return (
-    <GlassCard className="flex min-w-0 flex-col gap-3 p-3 sm:p-5">
+    <Card className="flex min-w-0 flex-col gap-3 p-3 sm:p-5">
       <div className="flex flex-wrap items-center gap-2">
         <StatusPill tone={status.tone}>{status.label}</StatusPill>
         {section.finalScore != null && (
@@ -83,7 +83,7 @@ function GradesPanel({ kind, section }) {
         minWidth={0}
         emptyState={<EmptyState icon="📝" title="Sin notas cargadas" description="Esta cursada todavía no tiene notas." />}
       />
-    </GlassCard>
+    </Card>
   );
 }
 

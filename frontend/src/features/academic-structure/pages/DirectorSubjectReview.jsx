@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Search, CheckCircle2, XCircle } from 'lucide-react';
 import { toast } from 'sonner';
 import { PageContainer } from '@/components/PageContainer';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { StatusPill } from '@/components/StatusPill';
@@ -20,7 +20,7 @@ function SubjectReviewRow({ subject, onApprove, onReject, isActing }) {
   return (
     <div
       data-testid="subject-review-row"
-      className="flex w-full flex-col gap-3 rounded-2xl px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4"
+      className="flex w-full flex-col gap-3 rounded-control px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4"
     >
       <div className="min-w-0 sm:flex-1">
         <div className="flex items-center gap-2">
@@ -96,7 +96,7 @@ export function DirectorSubjectReview() {
 
   return (
     <PageContainer title="Banco de materias">
-      <GlassCard className="p-4">
+      <Card className="p-4">
         <div className="mb-4 flex items-center justify-between gap-4">
           <div className="relative flex-1">
             <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-faint" />
@@ -136,7 +136,7 @@ export function DirectorSubjectReview() {
             ))}
           </div>
         )}
-      </GlassCard>
+      </Card>
       <ModalMotivo
         open={subjectToReject !== null}
         onClose={() => setSubjectToReject(null)}

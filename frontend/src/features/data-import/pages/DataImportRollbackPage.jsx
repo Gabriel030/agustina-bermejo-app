@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { toast } from 'sonner';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { LoadErrorState } from '@/components/LoadErrorState';
 import { Notice } from '@/components/Notice';
 import { PageContainer } from '@/components/PageContainer';
@@ -31,7 +31,7 @@ function CountList({ items, label }) {
 
 function BlockerList({ blockers }) {
   return (
-    <GlassCard className="flex flex-col gap-2 p-4">
+    <Card className="flex flex-col gap-2 p-4">
       <h2 className="font-heading text-size-16 font-semibold text-ink">Qué lo impide</h2>
       <ul className="list-disc space-y-1 pl-5 text-size-14 text-ink-soft" aria-label="Motivos">
         {blockers.map((blocker, index) => (
@@ -41,7 +41,7 @@ function BlockerList({ blockers }) {
           </li>
         ))}
       </ul>
-    </GlassCard>
+    </Card>
   );
 }
 
@@ -109,16 +109,16 @@ export function DataImportRollbackPage() {
       )}
       {eligible && data && (
         <>
-          <GlassCard className="flex flex-col gap-2 p-4">
+          <Card className="flex flex-col gap-2 p-4">
             <h2 className="font-heading text-size-16 font-semibold text-ink">Se va a borrar</h2>
             <CountList items={data.created} label="Se va a borrar" />
-          </GlassCard>
+          </Card>
           {data.retained.length > 0 && (
-            <GlassCard className="flex flex-col gap-2 p-4">
+            <Card className="flex flex-col gap-2 p-4">
               <h2 className="font-heading text-size-16 font-semibold text-ink">Se conserva</h2>
               <p className="text-size-14 text-ink-soft">La estructura académica se carga aparte y no se deshace.</p>
               <CountList items={data.retained} label="Se conserva" />
-            </GlassCard>
+            </Card>
           )}
         </>
       )}

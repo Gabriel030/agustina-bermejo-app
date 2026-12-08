@@ -36,7 +36,7 @@ async function copyReference(reference) {
 function PaymentBlock({ payment }) {
   const partial = moneyValue(payment.paymentTotal) > moneyValue(payment.amountApplied);
   return (
-    <div className="rounded-xl border border-border p-3 text-sm">
+    <div className="rounded-card border border-border p-3 text-sm">
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
         <span className="font-semibold tabular-nums text-ink">{formatMoney(payment.amountApplied)}</span>
         <span className="text-ink-soft">
@@ -77,7 +77,7 @@ function PaymentBlock({ payment }) {
 
 function CreditNoteBlock({ creditNote }) {
   return (
-    <div className="rounded-xl border border-border p-3 text-sm">
+    <div className="rounded-card border border-border p-3 text-sm">
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
         <span className="font-semibold tabular-nums text-ink">{formatMoney(creditNote.amount)}</span>
         <span className="text-ink-soft">Nota de crédito {creditNote.creditNoteNumber}</span>
@@ -89,7 +89,7 @@ function CreditNoteBlock({ creditNote }) {
 function ReceiptBlock({ receipt, onViewReceipt }) {
   const status = RECEIPT_STATUS_CONFIG[receipt.status] ?? { label: receipt.status, tone: 'neutral' };
   return (
-    <div className="rounded-xl border border-border p-3 text-sm">
+    <div className="rounded-card border border-border p-3 text-sm">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="inline-flex items-center gap-1.5 text-ink-soft">
           <Receipt size={14} />
@@ -107,7 +107,7 @@ function ReceiptBlock({ receipt, onViewReceipt }) {
                 event.stopPropagation();
                 onViewReceipt(receipt.id);
               }}
-              className="text-brand"
+              className="text-primary"
             >
               Ver comprobante
             </Button>
@@ -182,7 +182,7 @@ export function InvoiceDetail({ invoice, onViewReceipt, onViewPayments, reviewLi
         </p>
       )}
       {pendingReceipt && reviewLink && (
-        <p className="rounded-xl bg-warning-bg px-3 py-2 text-sm text-warning">
+        <p className="rounded-card bg-warning-bg px-3 py-2 text-sm text-warning">
           Hay un comprobante pendiente de revisión.{' '}
           <Link to={{ search: receiptsSearchOf(searchParams) }} className="font-semibold underline">
             Revisar en Comprobantes
@@ -194,7 +194,7 @@ export function InvoiceDetail({ invoice, onViewReceipt, onViewPayments, reviewLi
         <PaymentBlock key={payment.paymentId} payment={payment} />
       ))}
       {onViewPayments && payments.length > 0 && (
-        <Button variant="link" size="inline" type="button" onClick={onViewPayments} className="w-fit text-sm font-semibold text-brand">
+        <Button variant="link" size="inline" type="button" onClick={onViewPayments} className="w-fit text-sm font-semibold text-primary">
           Ver en Pagos del alumno
         </Button>
       )}

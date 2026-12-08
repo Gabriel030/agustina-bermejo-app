@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AlertTriangle, Settings2 } from 'lucide-react';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { Skeleton } from '@/components/Skeleton';
 import { EmptyState } from '@/components/EmptyState';
 import { LoadErrorState } from '@/components/LoadErrorState';
@@ -26,7 +26,7 @@ function Alert({ tone, children }) {
   const classes = tone === 'danger' ? 'bg-danger-bg text-ink' : 'bg-warning-bg text-ink';
   const iconClasses = tone === 'danger' ? 'text-danger' : 'text-warning';
   return (
-    <div role="alert" className={`flex items-start gap-2 rounded-xl px-3 py-2 text-size-13 ${classes}`}>
+    <div role="alert" className={`flex items-start gap-2 rounded-card px-3 py-2 text-size-13 ${classes}`}>
       <AlertTriangle className={`mt-0.5 h-4 w-4 shrink-0 ${iconClasses}`} />
       <span>{children}</span>
     </div>
@@ -75,16 +75,16 @@ export function AniosLectivosSection({ programId, canEdit = false }) {
       ) : isError ? (
         <LoadErrorState error={error} onRetry={refetch} resource="los años lectivos" bare />
       ) : !templates?.length ? (
-        <GlassCard className="p-6">
+        <Card className="p-6">
           <EmptyState title="Sin años lectivos" description="Dirección tiene que cargar el año lectivo de la carrera para que se emitan cuotas y matrículas." />
-        </GlassCard>
+        </Card>
       ) : (
         <div className="flex flex-col gap-3">
           {templates.map((template) => {
             const term = termOf(template);
             const line = advanceLine(template, term);
             return (
-              <GlassCard key={template.id} className="flex flex-col gap-3 p-4">
+              <Card key={template.id} className="flex flex-col gap-3 p-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="min-w-0">
                     <p className="text-size-14 font-semibold text-ink">{tituloDe(template)} — {template.recurringFeeInvoicesCount} cuotas</p>
@@ -113,7 +113,7 @@ export function AniosLectivosSection({ programId, canEdit = false }) {
                     La apertura de la matrícula anticipada es posterior a la emisión regular: nadie va a poder adelantarla. Elegí una fecha anterior.
                   </Alert>
                 )}
-              </GlassCard>
+              </Card>
             );
           })}
         </div>

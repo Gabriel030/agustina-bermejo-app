@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { ArrowRight, Check } from 'lucide-react';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { PageContainer } from '@/components/PageContainer';
 import { EmptyState } from '@/components/EmptyState';
 import { LoadErrorState } from '@/components/LoadErrorState';
@@ -74,7 +74,7 @@ export function AdvanceEnrollmentFeePage() {
   if (statusQuery.isLoading) {
     return (
       <PageContainer>
-        <Skeleton className="h-40 w-full rounded-2xl" />
+        <Skeleton className="h-40 w-full rounded-control" />
       </PageContainer>
     );
   }
@@ -96,7 +96,7 @@ export function AdvanceEnrollmentFeePage() {
   if (!issued && advanceKindOf(advance) !== 'available') {
     return (
       <PageContainer>
-        <GlassCard className="p-5">
+        <Card className="p-5">
           <EmptyState
             title="La matrícula del año siguiente no está disponible por ahora."
             description="Volvé a tus cuotas para ver el motivo."
@@ -106,7 +106,7 @@ export function AdvanceEnrollmentFeePage() {
               </Button>
             }
           />
-        </GlassCard>
+        </Card>
       </PageContainer>
     );
   }
@@ -118,7 +118,7 @@ export function AdvanceEnrollmentFeePage() {
       {!issued && (
         <>
           <div className="grid gap-4 md:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)]">
-            <GlassCard className="flex flex-col gap-3.5 p-5">
+            <Card className="flex flex-col gap-3.5 p-5">
               <h2 className="font-heading text-base font-semibold text-ink">Resumen</h2>
               <div className="flex items-start justify-between gap-3 text-sm">
                 <span className="text-ink">
@@ -137,8 +137,8 @@ export function AdvanceEnrollmentFeePage() {
                   ['Vence', formatDate(advance.dueDate)],
                 ]}
               />
-            </GlassCard>
-            <GlassCard className="flex flex-col gap-3.5 p-5">
+            </Card>
+            <Card className="flex flex-col gap-3.5 p-5">
               <h2 className="font-heading text-base font-semibold text-ink">Cómo sigue</h2>
               <ol className="flex flex-col gap-3">
                 {NEXT_STEPS.map(([step, detail], index) => (
@@ -154,7 +154,7 @@ export function AdvanceEnrollmentFeePage() {
                 ))}
               </ol>
               <Notice title="Qué tenés que saber.">Si no cursás ese año, la matrícula no se devuelve ni queda a favor.</Notice>
-            </GlassCard>
+            </Card>
           </div>
           {message && (
             <p role="alert" className="text-sm text-danger">
@@ -174,9 +174,9 @@ export function AdvanceEnrollmentFeePage() {
       )}
 
       {issued && (
-        <GlassCard className="flex flex-col gap-4 p-5">
+        <Card className="flex flex-col gap-4 p-5">
           <div className="flex items-center gap-3">
-            <div className="grid size-10 place-items-center rounded-xl bg-success-bg text-success">
+            <div className="grid size-10 place-items-center rounded-card bg-success-bg text-success">
               <Check size={20} />
             </div>
             <div>
@@ -200,7 +200,7 @@ export function AdvanceEnrollmentFeePage() {
               Pagar más tarde
             </Button>
           </div>
-        </GlassCard>
+        </Card>
       )}
     </PageContainer>
   );

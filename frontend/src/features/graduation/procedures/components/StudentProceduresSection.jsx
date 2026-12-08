@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { ArrowRight, GraduationCap, RefreshCw } from 'lucide-react';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { Skeleton } from '@/components/Skeleton';
 import { EmptyState } from '@/components/EmptyState';
 import { LoadErrorState } from '@/components/LoadErrorState';
@@ -17,7 +17,7 @@ import { ProcedureRow } from './ProcedureRow';
 function LinkRow({ icon: Icon, title, description, children }) {
   return (
     <li className="flex flex-wrap items-center gap-3 px-4 py-3.5">
-      <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-accent-soft text-brand">
+      <span className="grid size-9 shrink-0 place-items-center rounded-card bg-accent-soft text-primary">
         <Icon aria-hidden="true" className="size-[18px]" />
       </span>
       <div className="flex min-w-[200px] flex-1 flex-col gap-0.5">
@@ -47,9 +47,9 @@ export function StudentProceduresSection({ carreraId, onSeeStudyPlan }) {
   }
   if (approved.error?.status === 403) {
     return (
-      <GlassCard className="p-4">
+      <Card className="p-4">
         <EmptyState icon="🔒" title="No tenés permiso para ver los trámites" description="Esta sección es solo para alumnos." />
-      </GlassCard>
+      </Card>
     );
   }
   if (approved.isError) {
@@ -81,7 +81,7 @@ export function StudentProceduresSection({ carreraId, onSeeStudyPlan }) {
         <TabsTrigger value="approved">Trámites aprobados{validCount > 0 ? ` (${validCount})` : ''}</TabsTrigger>
       </TabsList>
       <TabsContent value="procedures">
-        <GlassCard className="p-0">
+        <Card className="p-0">
           <ul className="flex flex-col divide-y divide-border">
             {PROCEDURES.map((procedure) => (
               <ProcedureRow
@@ -104,7 +104,7 @@ export function StudentProceduresSection({ carreraId, onSeeStudyPlan }) {
               </Button>
             </LinkRow>
           </ul>
-        </GlassCard>
+        </Card>
         {changingSection && <ChangeMySectionFlow carreraId={carreraId} onClose={() => setChangingSection(false)} />}
       </TabsContent>
       <TabsContent value="approved">

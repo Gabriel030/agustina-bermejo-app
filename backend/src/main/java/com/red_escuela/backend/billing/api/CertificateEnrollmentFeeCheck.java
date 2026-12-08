@@ -3,7 +3,7 @@ package com.red_escuela.backend.billing.api;
 import com.red_escuela.backend.billing.planning.domain.EnrollmentFeeRequirementScope;
 import com.red_escuela.backend.billing.service.EnrollmentFeeRequirementService;
 import com.red_escuela.backend.enrollment.api.ProgramEnrollmentFinder;
-import com.red_escuela.backend.enrollment.exception.EnrollmentFeeNotPaidException;
+import com.red_escuela.backend.enrollment.api.EnrollmentFeeNotPaidException;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.TransactionDefinition;

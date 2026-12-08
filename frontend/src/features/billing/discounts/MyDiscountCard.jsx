@@ -1,4 +1,4 @@
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { ProgressBar } from '@/components/ProgressBar';
 import { StatusPill } from '@/components/StatusPill';
 import { InfoTip } from '@/components/charts/InfoTip';
@@ -42,7 +42,7 @@ export function MyDiscountCard({ discount }) {
   const progressLabel = `${monthly ? 'Cuotas con descuento' : 'Matrícula'}: ${applied} de ${total}`;
 
   return (
-    <GlassCard className={cn('flex flex-col gap-3 p-5', inactive && 'opacity-85')} aria-label={`${kind}${subtitle ? `, ${subtitle}` : ''}`} role="article">
+    <Card className={cn('flex flex-col gap-3 p-5', inactive && 'opacity-85')} aria-label={`${kind}${subtitle ? `, ${subtitle}` : ''}`} role="article">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <h3 className="font-heading text-base font-semibold text-ink">{kind}</h3>
@@ -58,7 +58,7 @@ export function MyDiscountCard({ discount }) {
       </div>
       {(total > 1 || applied > 0) && <ProgressBar value={(applied / total) * 100} label={progressLabel} showValue={false} />}
       {lost.length > 0 && (
-        <div className="flex flex-wrap items-center gap-2 rounded-xl bg-warning-bg px-3 py-2 text-xs text-ink">
+        <div className="flex flex-wrap items-center gap-2 rounded-card bg-warning-bg px-3 py-2 text-xs text-ink">
           <span>
             {lost.length} {lost.length === 1 ? 'mes perdido' : 'meses perdidos'}: {lost.map(formatMonth).join(', ')}
           </span>
@@ -74,6 +74,6 @@ export function MyDiscountCard({ discount }) {
       {!inactive && applied === 0 && !monthly && (
         <p className="text-xs text-ink-faint">Se aplica cuando se emita la factura de {appliesLabel.toLowerCase()}.</p>
       )}
-    </GlassCard>
+    </Card>
   );
 }

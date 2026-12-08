@@ -1,5 +1,5 @@
 import { Info, TriangleAlert } from 'lucide-react';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { Skeleton } from '@/components/Skeleton';
 import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -19,15 +19,15 @@ export function SeccionDestinatarios({ segmentos, cargandoSegmentos, spec, onCha
 
   if (cargandoSegmentos) {
     return (
-      <GlassCard className="flex flex-col gap-4 p-5">
+      <Card className="flex flex-col gap-4 p-5">
         <Skeleton className="h-10" />
         <Skeleton className="h-20" />
-      </GlassCard>
+      </Card>
     );
   }
 
   return (
-    <GlassCard className="flex flex-col gap-4 p-5">
+    <Card className="flex flex-col gap-4 p-5">
       <div className="flex flex-col gap-1.5">
         <label className="text-size-13 font-semibold text-ink" htmlFor="segmento">
           ¿A quiénes les llega?
@@ -53,7 +53,7 @@ export function SeccionDestinatarios({ segmentos, cargandoSegmentos, spec, onCha
 
       <ParametrosDeSegmento segmento={segmento} spec={spec} onChange={onChange} />
 
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-accent-soft/60 px-4 py-3.5">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-control bg-accent-soft/60 px-4 py-3.5">
         <div>
           <div
             className={`font-heading text-size-26 font-bold leading-none tabular-nums text-ink transition-opacity ${
@@ -73,7 +73,7 @@ export function SeccionDestinatarios({ segmentos, cargandoSegmentos, spec, onCha
 
       {preview?.label && spec.key !== 'ALL' && (
         <div className="nota-fila flex items-start gap-2.5 py-0.5 pl-3 text-size-12-5 leading-relaxed text-ink-soft">
-          <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-brand" aria-hidden="true" />
+          <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-primary" aria-hidden="true" />
           <span>
             Se le envía a quienes <span className="font-bold text-ink">{preview.label.toLowerCase()}</span>.
           </span>
@@ -99,6 +99,6 @@ export function SeccionDestinatarios({ segmentos, cargandoSegmentos, spec, onCha
           </span>
         </div>
       )}
-    </GlassCard>
+    </Card>
   );
 }

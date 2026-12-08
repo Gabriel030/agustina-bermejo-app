@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { ChevronRight } from 'lucide-react';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { LoadErrorState } from '@/components/LoadErrorState';
 import { EmptyState } from '@/components/EmptyState';
 import { Skeleton } from '@/components/Skeleton';
@@ -90,15 +90,15 @@ export function TabMisSolicitudes() {
   }
   if (cargandoCarrera || cargandoCurso) {
     return (
-      <GlassCard className="flex flex-col gap-3 p-5" aria-busy="true">
+      <Card className="flex flex-col gap-3 p-5" aria-busy="true">
         <Skeleton className="h-6 w-full" />
         <Skeleton className="h-6 w-full" />
         <Skeleton className="h-6 w-full" />
-      </GlassCard>
+      </Card>
     );
   }
   return (
-    <GlassCard className="p-2">
+    <Card className="p-2">
       <DataTable
         columns={COLUMNS}
         data={filas}
@@ -107,6 +107,6 @@ export function TabMisSolicitudes() {
         emptyState={emptyState}
         minWidth={420}
       />
-    </GlassCard>
+    </Card>
   );
 }

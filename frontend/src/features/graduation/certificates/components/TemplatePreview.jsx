@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { describeError } from '@/api/describeError';
 import { EmptyState } from '@/components/EmptyState';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { Skeleton } from '@/components/Skeleton';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
@@ -34,7 +34,7 @@ function PreviewFrame({ templateKey, source, stamp }) {
       </div>
     );
   }
-  return <iframe src={url} title="Vista previa del certificado" className="aspect-[1/1.3] w-full rounded-md border border-border" />;
+  return <iframe src={url} title="Vista previa del certificado" className="aspect-[1/1.3] w-full rounded-control border border-border" />;
 }
 
 export function TemplatePreviewBody({ templateKey, template, canSeeDraft, dirty }) {
@@ -69,10 +69,10 @@ export function TemplatePreviewBody({ templateKey, template, canSeeDraft, dirty 
 
 export function TemplatePreviewPanel(props) {
   return (
-    <GlassCard className="flex flex-col gap-3 p-4 xl:sticky xl:top-4">
+    <Card className="flex flex-col gap-3 p-4 xl:sticky xl:top-4">
       <h2 className="font-heading text-size-15 font-semibold text-ink">Vista previa del PDF</h2>
       <TemplatePreviewBody {...props} />
-    </GlassCard>
+    </Card>
   );
 }
 

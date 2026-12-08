@@ -1,5 +1,5 @@
 import { ChoiceChip } from '@/components/ChoiceChip';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { Input } from '@/components/ui/input';
 import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
@@ -8,7 +8,7 @@ import { ExamBoardField } from './ExamBoardField';
 
 const TOUCH_INPUT = 'min-h-11 md:min-h-8';
 const TOUCH_SELECT = '[&_select]:h-11 md:[&_select]:h-8';
-const KIND_ITEM = 'min-h-11 px-4 text-ink-soft data-[state=on]:bg-accent-soft data-[state=on]:text-brand md:min-h-8';
+const KIND_ITEM = 'min-h-11 px-4 text-ink-soft data-[state=on]:bg-accent-soft data-[state=on]:text-primary md:min-h-8';
 
 function OptionSelect({ value, onChange, options, placeholder, aria }) {
   return (
@@ -34,7 +34,7 @@ export function ExamBoardForm({ values, onChange, errors, warnings, options }) {
   }
 
   return (
-    <GlassCard className="flex flex-col gap-5 p-4 sm:p-6">
+    <Card className="flex flex-col gap-5 p-4 sm:p-6">
       <div className="flex flex-col gap-1.5">
         <span id="exam-board-kind-label" className="text-size-14 font-medium text-ink">
           Tipo de materia
@@ -134,6 +134,6 @@ export function ExamBoardForm({ values, onChange, errors, warnings, options }) {
           ))}
         </div>
       </div>
-    </GlassCard>
+    </Card>
   );
 }

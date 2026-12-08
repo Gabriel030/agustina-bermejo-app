@@ -167,7 +167,7 @@ export function CancelInvoiceDialog({ invoice, studentId, onClose }) {
           </div>
 
           {hasEnrollmentFeeWarning(preview, reason) && (
-            <div className="flex items-start gap-3 rounded-2xl border border-warning/30 bg-warning-bg px-4 py-3 text-sm text-ink">
+            <div className="flex items-start gap-3 rounded-control border border-warning/30 bg-warning-bg px-4 py-3 text-sm text-ink">
               <AlertTriangle className="mt-0.5 size-4 shrink-0 text-warning" aria-hidden="true" />
               <span>
                 <strong>Antes de reemitir la matrícula:</strong> ya hay otra matrícula vigente en el mismo ciclo lectivo, así que el descuento no se aplicaría a la nueva. Avisale a la dirección.
@@ -178,7 +178,7 @@ export function CancelInvoiceDialog({ invoice, studentId, onClose }) {
           <CancellationEffects preview={preview} isLoading={previewQuery.isFetching} lateFee={lateFee} />
 
           {previewQuery.isError && (
-            <div role="alert" className="flex items-center justify-between gap-3 rounded-xl bg-danger-bg px-4 py-3 text-sm text-danger">
+            <div role="alert" className="flex items-center justify-between gap-3 rounded-card bg-danger-bg px-4 py-3 text-sm text-danger">
               <span>No pudimos calcular el impacto.</span>
               <Button type="button" variant="outline" size="sm" onClick={() => previewQuery.refetch()}>
                 Reintentar
@@ -193,12 +193,12 @@ export function CancelInvoiceDialog({ invoice, studentId, onClose }) {
           />
 
           {executesImmediately ? (
-            <div className="flex items-start gap-3 rounded-2xl border border-border bg-neutral-bg px-4 py-3 text-sm text-ink">
+            <div className="flex items-start gap-3 rounded-control border border-border bg-neutral-bg px-4 py-3 text-sm text-ink">
               <Info className="mt-0.5 size-4 shrink-0 text-ink-soft" aria-hidden="true" />
               <span>Como director, se aplica de inmediato. No se puede deshacer.</span>
             </div>
           ) : (
-            <div className="flex items-start gap-3 rounded-2xl border border-warning/30 bg-warning-bg px-4 py-3 text-sm text-ink">
+            <div className="flex items-start gap-3 rounded-control border border-warning/30 bg-warning-bg px-4 py-3 text-sm text-ink">
               <Info className="mt-0.5 size-4 shrink-0 text-warning" aria-hidden="true" />
               <span>
                 <strong>Necesita autorización de la dirección.</strong> La cuota sigue vigente hasta que la apruebe.

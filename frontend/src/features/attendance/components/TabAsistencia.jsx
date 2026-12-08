@@ -79,7 +79,7 @@ export function TabAsistencia({ carreraId }) {
       ) : isError ? (
         <LoadErrorState error={error} onRetry={refetch} resource="tus materias" bare />
       ) : lista.length === 0 ? (
-        <div className="rounded-xl border border-border bg-surface p-8">
+        <div className="rounded-card border border-border bg-surface p-8">
           <EmptyState
             title={subTab === 'en-curso' ? 'No tenés materias en curso' : 'Todavía no cursaste ninguna materia'}
             description={

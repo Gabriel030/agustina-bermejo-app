@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { toast } from 'sonner';
 import { PageContainer } from '@/components/PageContainer';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { StatCard } from '@/components/StatCard';
 import { ProgressBar } from '@/components/ProgressBar';
 import { StatusPill } from '@/components/StatusPill';
@@ -104,10 +104,10 @@ export function BroadcastDetailPage() {
     >
       <Link to=".." relative="path" className="text-size-12-5 font-semibold text-primary">← Volver a comunicaciones</Link>
       {data.status === 'CANCELLED' && data.cancellationReason && (
-        <GlassCard className="p-4 text-sm text-ink-soft">
+        <Card className="p-4 text-sm text-ink-soft">
           <span className="font-semibold text-ink">Motivo de la cancelación: </span>
           {data.cancellationReason}
-        </GlassCard>
+        </Card>
       )}
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         <StatCard label="Enviados"><span className="font-heading text-2xl font-bold">{summary.sent}</span></StatCard>
@@ -115,10 +115,10 @@ export function BroadcastDetailPage() {
         <StatCard label="Excluidos"><span className="font-heading text-2xl font-bold">{summary.excluded}</span></StatCard>
         <StatCard label="Pendientes"><span className="font-heading text-2xl font-bold">{summary.pending}</span></StatCard>
       </div>
-      <GlassCard className="p-5">
+      <Card className="p-5">
         <ProgressBar value={summary.percent} label={`${summary.sent} de ${summary.deliverable} enviados`} />
-      </GlassCard>
-      <GlassCard className="p-2 sm:p-4">
+      </Card>
+      <Card className="p-2 sm:p-4">
         <DataTable
           columns={RECIPIENT_COLUMNS}
           data={recipients.data?.items ?? []}
@@ -130,7 +130,7 @@ export function BroadcastDetailPage() {
           emptyState={<EmptyState title="Sin destinatarios" description="Esta comunicación no tiene destinatarios congelados." />}
         />
         <Paginador page={recipientsPage} totalPages={totalPages} onChange={setRecipientsPage} />
-      </GlassCard>
+      </Card>
       <ModalMotivo
         open={cancelOpen}
         onClose={() => setCancelOpen(false)}

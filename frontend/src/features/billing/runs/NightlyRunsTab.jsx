@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Info } from 'lucide-react';
 import { EmptyState } from '@/components/EmptyState';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { Skeleton } from '@/components/Skeleton';
 import { StatusPill } from '@/components/StatusPill';
 import { DataTable } from '@/components/table/DataTable';
@@ -120,7 +120,7 @@ export function NightlyRunsTab() {
 
   if (runs.isError) {
     return (
-      <GlassCard>
+      <Card>
         <EmptyState
           icon="⚠️"
           title="No pudimos cargar los procesos nocturnos"
@@ -130,15 +130,15 @@ export function NightlyRunsTab() {
             </Button>
           }
         />
-      </GlassCard>
+      </Card>
     );
   }
 
   if (list.length === 0) {
     return (
-      <GlassCard>
+      <Card>
         <EmptyState icon="🌙" title="Todavía no hay noches registradas" description="Cuando corra el proceso de las 03:00 va a aparecer acá." />
-      </GlassCard>
+      </Card>
     );
   }
 
@@ -179,7 +179,7 @@ export function NightlyRunsTab() {
           </Tooltip>
         </TooltipProvider>
       </div>
-      <GlassCard className="p-0">
+      <Card className="p-0">
         <DataTable
           columns={columns}
           data={steps}
@@ -189,7 +189,7 @@ export function NightlyRunsTab() {
           emptyState={<EmptyState icon="🌙" title="Esta noche no registró pasos" />}
           minWidth={820}
         />
-      </GlassCard>
+      </Card>
     </div>
   );
 }

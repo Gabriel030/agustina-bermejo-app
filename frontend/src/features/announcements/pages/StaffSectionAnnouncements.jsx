@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { PageContainer } from '@/components/PageContainer';
 import { PageTitle } from '@/components/PageTitle';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { StatusPill } from '@/components/StatusPill';
 import { Skeleton } from '@/components/Skeleton';
 import { EmptyState } from '@/components/EmptyState';
@@ -114,15 +114,15 @@ export function StaffSectionAnnouncements() {
       {isError ? (
         <LoadErrorState error={error} onRetry={() => refetch()} resource="los avisos" />
       ) : loading ? (
-        <GlassCard className="flex flex-col gap-2 p-3" aria-busy="true" aria-label="Cargando">
-          {Array.from({ length: 6 }, (_, index) => <Skeleton key={index} className="h-11 w-full rounded-xl" />)}
-        </GlassCard>
+        <Card className="flex flex-col gap-2 p-3" aria-busy="true" aria-label="Cargando">
+          {Array.from({ length: 6 }, (_, index) => <Skeleton key={index} className="h-11 w-full rounded-card" />)}
+        </Card>
       ) : !announcements?.length ? (
-        <GlassCard className="p-6">
+        <Card className="p-6">
           <EmptyState icon="📣" title="Esta comisión todavía no tiene avisos" description="Los avisos los crea el docente de la comisión." />
-        </GlassCard>
+        </Card>
       ) : (
-        <GlassCard className="flex flex-col gap-3 p-3 md:p-5">
+        <Card className="flex flex-col gap-3 p-3 md:p-5">
           <p className="text-size-12 text-ink-faint">Lo abrieron marca cuándo se abrió el aviso en Novedades</p>
           <DataTable
             compact
@@ -133,7 +133,7 @@ export function StaffSectionAnnouncements() {
             emptyState={<EmptyState icon="📣" title="Esta comisión todavía no tiene avisos" />}
             onRowClick={(announcement) => canInspectReaders(announcement) && navigate(`${announcementsPath}/${announcement.id}`)}
           />
-        </GlassCard>
+        </Card>
       )}
     </PageContainer>
   );

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Download, Eye } from 'lucide-react';
 import { PageContainer } from '@/components/PageContainer';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { Skeleton } from '@/components/Skeleton';
 import { StatusPill } from '@/components/StatusPill';
 import { EmptyState } from '@/components/EmptyState';
@@ -32,7 +32,7 @@ function OwnCertificateCard({ certificate, busyId, onPreview, onDownload }) {
   const busy = busyId === certificate.id;
   return (
     <li>
-      <GlassCard className="flex flex-col gap-3 p-4">
+      <Card className="flex flex-col gap-3 p-4">
         <div className="flex flex-wrap items-start justify-between gap-2.5">
           <div>
             <p className="text-size-13 text-ink-faint">{ownCertificateKindLabel(certificate.kind)}</p>
@@ -62,7 +62,7 @@ function OwnCertificateCard({ certificate, busyId, onPreview, onDownload }) {
             )}
           </div>
         )}
-      </GlassCard>
+      </Card>
     </li>
   );
 }
@@ -131,9 +131,9 @@ export function MyCertificates() {
     content = <LoadErrorState error={error} onRetry={retry} resource="tus certificados" />;
   } else if (data.length === 0) {
     content = (
-      <GlassCard className="p-4">
+      <Card className="p-4">
         <EmptyState icon="🎓" title="Todavía no tenés certificados" description="Cuando egreses de una carrera o un curso, tu certificado aparece acá." />
-      </GlassCard>
+      </Card>
     );
   } else {
     content = (
@@ -169,7 +169,7 @@ export function MyCertificates() {
             <iframe
               src={preview.url}
               title={ownCertificatePreviewLabel(preview.certificate)}
-              className="h-[70vh] w-full rounded-md border-0"
+              className="h-[70vh] w-full rounded-control border-0"
             />
           )}
         </DialogContent>

@@ -3,7 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { ChevronLeft } from 'lucide-react';
 import { toast } from 'sonner';
 import { PageContainer } from '@/components/PageContainer';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { EmptyState } from '@/components/EmptyState';
 import { LoadErrorState } from '@/components/LoadErrorState';
 import { Skeleton } from '@/components/Skeleton';
@@ -128,7 +128,7 @@ function TermForm({ initial, term }) {
 
   if (reviewing) {
     return (
-      <GlassCard className="flex flex-col gap-4 p-6">
+      <Card className="flex flex-col gap-4 p-6">
         <h2 className="font-heading text-size-15 font-semibold text-ink">Confirmá los cambios</h2>
         {diffRows.length ? (
           <TermDiffTable rows={diffRows} />
@@ -144,12 +144,12 @@ function TermForm({ initial, term }) {
             Confirmar cambios
           </Button>
         </div>
-      </GlassCard>
+      </Card>
     );
   }
 
   return (
-    <GlassCard className="p-6">
+    <Card className="p-6">
       <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-4">
         <div className="grid gap-4 sm:grid-cols-2">
           <Field id="term-year" label="Año" error={errors.year}>
@@ -216,7 +216,7 @@ function TermForm({ initial, term }) {
           </Button>
         </div>
       </form>
-    </GlassCard>
+    </Card>
   );
 }
 
@@ -227,7 +227,7 @@ export function PreceptorPeriodoForm() {
   const term = editing ? (terms ?? []).find((candidate) => String(candidate.id) === termId) : null;
 
   let body;
-  if (editing && isLoading) body = <Skeleton className="h-64 w-full rounded-2xl" />;
+  if (editing && isLoading) body = <Skeleton className="h-64 w-full rounded-control" />;
   else if (editing && isError) body = <LoadErrorState onRetry={refetch} resource="el período" />;
   else if (editing && !term) body = <EmptyState title="No encontramos este período" />;
   else if (editing) body = <TermForm key={term.id} initial={termToForm(term)} term={term} />;

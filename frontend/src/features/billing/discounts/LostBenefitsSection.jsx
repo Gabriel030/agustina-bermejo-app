@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Gift } from 'lucide-react';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { Paginador } from '@/components/Paginador';
 import { EmptyState } from '@/components/EmptyState';
 import { StatusPill } from '@/components/StatusPill';
@@ -95,7 +95,7 @@ export function LostBenefitsSection({ roleBase, promotions }) {
           <OptionSelect id="lost-fee-type" value={feeType} onChange={changeFeeType} options={feeOptions} />
         </div>
       </div>
-      <GlassCard className="overflow-x-auto p-0">
+      <Card className="overflow-x-auto p-0">
         <DataTable
           columns={columns}
           data={query.data?.items}
@@ -113,7 +113,7 @@ export function LostBenefitsSection({ roleBase, promotions }) {
             />
           }
         />
-      </GlassCard>
+      </Card>
       <Paginador page={page} totalPages={Math.max(1, Math.ceil(total / LOST_BENEFITS_PAGE_SIZE))} onChange={setPage} />
     </section>
   );

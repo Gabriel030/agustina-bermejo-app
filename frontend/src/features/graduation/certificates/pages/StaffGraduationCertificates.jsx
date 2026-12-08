@@ -1,6 +1,6 @@
 import { useCallback, useState } from 'react';
 import { PageContainer } from '@/components/PageContainer';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { Paginador } from '@/components/Paginador';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -122,7 +122,7 @@ export function StaffGraduationCertificates() {
         </p>
       )}
 
-      <GlassCard className="flex flex-col gap-3 p-3 md:p-4">
+      <Card className="flex flex-col gap-3 p-3 md:p-4">
         <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
           <Input
             type="search"
@@ -155,7 +155,7 @@ export function StaffGraduationCertificates() {
           onIssue={(row) => setIssuance([row])}
         />
         <Paginador page={page} totalPages={totalPages} onChange={setPage} />
-      </GlassCard>
+      </Card>
     </div>
   );
 

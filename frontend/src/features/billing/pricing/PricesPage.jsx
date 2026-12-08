@@ -5,7 +5,7 @@ import { Link } from 'react-router-dom';
 import { ChevronRight } from 'lucide-react';
 import { Buscador } from '@/components/Buscador';
 import { EmptyState } from '@/components/EmptyState';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { LoadErrorState } from '@/components/LoadErrorState';
 import { PageContainer } from '@/components/PageContainer';
 import { Skeleton } from '@/components/Skeleton';
@@ -40,7 +40,7 @@ function PriceRow({ price, to }) {
   return (
     <Link
       to={to}
-      className="grid grid-cols-[1fr_auto] items-center gap-x-3 gap-y-1 rounded-2xl px-4 py-3 transition-colors hover:bg-neutral-bg/60 md:grid-cols-[1.4fr_1fr_1.2fr_auto]"
+      className="grid grid-cols-[1fr_auto] items-center gap-x-3 gap-y-1 rounded-control px-4 py-3 transition-colors hover:bg-neutral-bg/60 md:grid-cols-[1.4fr_1fr_1.2fr_auto]"
     >
       <div className="min-w-0">
         <p className="text-size-14 font-semibold text-ink">{conceptOf(price)}</p>
@@ -101,9 +101,9 @@ export function PricesPage() {
       ) : prices.isError ? (
         <LoadErrorState error={prices.error} onRetry={prices.refetch} resource="los precios" bare />
       ) : list.length === 0 ? (
-        <GlassCard className="p-6">
+        <Card className="p-6">
           <EmptyState title="Todavía no hay precios" description="Los precios nacen junto con cada carrera o curso." />
-        </GlassCard>
+        </Card>
       ) : (
         <>
           <div className="grid gap-3 sm:grid-cols-3">
@@ -117,7 +117,7 @@ export function PricesPage() {
                 onClick={() => setFilter(filter === item.key ? null : item.key)}
                 className="min-h-11 w-full justify-start rounded-3xl text-left font-normal hover:bg-transparent focus-visible:ring-0 focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-(--focus-ring)"
               >
-                <StatCard label={item.label} className={filter === item.key ? 'ring-2 ring-brand/50' : ''}>
+                <StatCard label={item.label} className={filter === item.key ? 'ring-2 ring-primary/50' : ''}>
                   <span className="font-heading text-3xl font-bold text-ink">{counts[item.key]}</span>
                 </StatCard>
               </Button>
@@ -132,12 +132,12 @@ export function PricesPage() {
             )}
           </div>
           {groups.length === 0 ? (
-            <GlassCard className="p-6">
+            <Card className="p-6">
               <EmptyState title="Ningún precio coincide con el filtro" />
-            </GlassCard>
+            </Card>
           ) : (
             groups.map((group) => (
-              <GlassCard key={group.key} className="flex flex-col gap-1 p-3">
+              <Card key={group.key} className="flex flex-col gap-1 p-3">
                 <div className="flex items-center gap-2 px-4 pb-1 pt-2">
                   <h2 className="font-heading text-size-15 font-semibold text-ink">{group.name}</h2>
                   <StatusPill>{group.kind}</StatusPill>
@@ -145,7 +145,7 @@ export function PricesPage() {
                 {group.prices.map((price) => (
                   <PriceRow key={price.priceId} price={price} to={`/${roleBase}/precios/${price.priceId}`} />
                 ))}
-              </GlassCard>
+              </Card>
             ))
           )}
         </>

@@ -1,4 +1,4 @@
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { InfoTip } from '@/components/charts/InfoTip';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { formatMoney } from '@/lib/billing';
@@ -12,7 +12,7 @@ function sumParts(parts) {
 function RefundPartsBlock({ parts }) {
   if (parts.length === 0) return null;
   return (
-    <GlassCard className="overflow-hidden">
+    <Card className="overflow-hidden">
       <div className="flex items-center gap-1 px-5 pt-5 pb-2">
         <h2 className="font-heading text-base font-semibold text-ink">Reparto por pago</h2>
         <InfoTip>El monto se reparte entre los pagos más nuevos primero. Cada parte se devuelve por el mismo método del pago original.</InfoTip>
@@ -54,14 +54,14 @@ function RefundPartsBlock({ parts }) {
           </TableRow>
         </TableBody>
       </Table>
-    </GlassCard>
+    </Card>
   );
 }
 
 function ChangeRowsBlock({ rows }) {
   if (rows.length === 0) return null;
   return (
-    <GlassCard className="overflow-hidden">
+    <Card className="overflow-hidden">
       <h2 className="px-5 pt-5 pb-2 font-heading text-base font-semibold text-ink">Qué cambia</h2>
       <Table style={{ minWidth: 520 }}>
         <TableHeader>
@@ -83,7 +83,7 @@ function ChangeRowsBlock({ rows }) {
           ))}
         </TableBody>
       </Table>
-    </GlassCard>
+    </Card>
   );
 }
 

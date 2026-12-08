@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { EmptyState } from '@/components/EmptyState';
 import { Notice } from '@/components/Notice';
 import { StatusPill } from '@/components/StatusPill';
@@ -44,7 +44,7 @@ function RequestDetail({ request, sections }) {
           )}
           <Link
             to={reRequestHref(request, sections)}
-            className="mt-2 inline-block text-size-13 font-bold text-brand hover:underline"
+            className="mt-2 inline-block text-size-13 font-bold text-primary hover:underline"
           >
             Volver a pedir en Tomar asistencia · clase del {formatDate(request.classDate)}
           </Link>
@@ -140,7 +140,7 @@ export function MisPedidosDeAsistencia({ expandedRequestId }) {
   const { data: sections } = useMisComisionesParaAsistencia();
 
   return (
-    <GlassCard className="p-2 sm:p-4">
+    <Card className="p-2 sm:p-4">
       <DataTable
         columns={COLUMNS}
         data={data}
@@ -161,6 +161,6 @@ export function MisPedidosDeAsistencia({ expandedRequestId }) {
         expandLabel="Ver detalle del pedido"
         pageSize={PAGE_SIZE}
       />
-    </GlassCard>
+    </Card>
   );
 }

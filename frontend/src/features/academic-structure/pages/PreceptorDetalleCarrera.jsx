@@ -2,7 +2,7 @@ import { useRef, useState } from 'react';
 import { useNavigate, useParams, Link } from 'react-router-dom';
 import { ChevronRight, Users, Calendar, ClipboardList, Pencil, Plus } from 'lucide-react';
 import { PageContainer } from '@/components/PageContainer';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { StatusPill } from '@/components/StatusPill';
 import { ChoiceChip } from '@/components/ChoiceChip';
 import { Skeleton } from '@/components/Skeleton';
@@ -60,7 +60,7 @@ function FilaSeccion({ seccion, ciclo, editingId, onEdit, onCloseEdit }) {
   }
 
   return (
-    <div className="rounded-2xl border border-surface-border px-4 py-3">
+    <div className="rounded-control border border-surface-border px-4 py-3">
       <div className="flex items-start justify-between gap-4">
         <div className="min-w-0">
           <div className="flex items-center gap-2">
@@ -138,7 +138,7 @@ function PanelCiclo({ ciclo }) {
   const [editingId, setEditingId] = useState(null);
 
   return (
-    <GlassCard className="flex flex-col gap-4 p-4">
+    <Card className="flex flex-col gap-4 p-4">
       <div className="flex items-center justify-between">
         <div>
           <div className="flex items-center gap-2">
@@ -164,7 +164,7 @@ function PanelCiclo({ ciclo }) {
 
       {isLoading ? (
         <div className="flex flex-col gap-2">
-          {Array.from({ length: 3 }).map((_, i) => <Skeleton key={i} className="h-[72px] w-full rounded-2xl" />)}
+          {Array.from({ length: 3 }).map((_, i) => <Skeleton key={i} className="h-[72px] w-full rounded-control" />)}
         </div>
       ) : isError ? (
         <LoadErrorState error={error} onRetry={refetch} resource="las comisiones" bare />
@@ -184,7 +184,7 @@ function PanelCiclo({ ciclo }) {
           ))}
         </div>
       )}
-    </GlassCard>
+    </Card>
   );
 }
 
@@ -219,7 +219,7 @@ export function PreceptorDetalleCarrera() {
   if (loadingPrograma) {
     return (
       <PageContainer>
-        <Skeleton className="h-8 w-48 rounded-xl" />
+        <Skeleton className="h-8 w-48 rounded-card" />
       </PageContainer>
     );
   }
@@ -263,16 +263,16 @@ export function PreceptorDetalleCarrera() {
 
         {loadingCiclos ? (
           <div className="flex flex-col gap-3">
-            <Skeleton className="h-[200px] w-full rounded-2xl" />
+            <Skeleton className="h-[200px] w-full rounded-control" />
           </div>
         ) : ciclosFailed ? (
           <LoadErrorState error={ciclosError} onRetry={refetchCiclos} resource="los ciclos" />
         ) : !ciclosMostrados.length ? (
-          <GlassCard className="p-6">
+          <Card className="p-6">
             <EmptyState
               title={verAnteriores ? 'No hay ciclos anteriores.' : 'No hay ciclos activos para esta carrera.'}
             />
-          </GlassCard>
+          </Card>
         ) : (
           <div className="flex flex-col gap-4">
             {ciclosMostrados.map((ciclo) => (

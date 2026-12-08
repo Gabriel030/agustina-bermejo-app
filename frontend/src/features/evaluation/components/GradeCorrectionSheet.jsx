@@ -23,7 +23,7 @@ function ItemRow({ column, cell, highlighted, periodEnded, onHistory, onCorrect 
   const correctable = isCorrectableCell(cell) && !periodEnded;
   const reason = periodEnded ? 'El plazo de corrección terminó' : 'Solo se corrigen notas publicadas';
   return (
-    <div className={cn('flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-border p-3', highlighted && 'bg-accent-soft')}>
+    <div className={cn('flex flex-wrap items-center justify-between gap-2 rounded-control border border-border p-3', highlighted && 'bg-accent-soft')}>
       <div className="min-w-[96px] flex-1">
         <b className="text-size-14 text-ink">{label}</b>
       </div>
@@ -45,7 +45,7 @@ function ItemRow({ column, cell, highlighted, periodEnded, onHistory, onCorrect 
           <TooltipProvider>
             <Tooltip>
               <TooltipTrigger asChild>
-                <span tabIndex={0} className="inline-flex rounded-md focus-visible:ring-0 focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-(--focus-ring)">
+                <span tabIndex={0} className="inline-flex rounded-control focus-visible:ring-0 focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-(--focus-ring)">
                   <Button type="button" variant="outline" size="sm" disabled aria-label={`Corregir ${label}`} className="min-h-11 md:min-h-7">
                     Corregir
                   </Button>
@@ -85,7 +85,7 @@ export function GradeCorrectionSheet({ student, columns, anchorKey, sectionId, k
 
   return (
     <Sheet open={Boolean(student)} onOpenChange={handleOpenChange}>
-      <SheetContent side={compact ? 'bottom' : 'right'} className={cn('overflow-y-auto p-4', compact && 'max-h-[88vh] rounded-t-2xl')}>
+      <SheetContent side={compact ? 'bottom' : 'right'} className={cn('overflow-y-auto p-4', compact && 'max-h-[88vh] rounded-t-control')}>
         {student && (
           <>
             <SheetHeader className="p-0">

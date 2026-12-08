@@ -6,7 +6,7 @@ import { apiFetchBlob } from '@/api/client';
 import { describeError } from '@/api/describeError';
 import { useAuth } from '@/context/AuthContext';
 import { PageContainer } from '@/components/PageContainer';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { StatusPill } from '@/components/StatusPill';
 import { EmptyState } from '@/components/EmptyState';
 import { TabCount } from '@/components/TabCount';
@@ -389,12 +389,12 @@ export function StaffRegularCertificates() {
           )}
         </TabsList>
         <TabsContent value="pedidos" className="mt-0">
-          <GlassCard className="p-3 md:p-4">
+          <Card className="p-3 md:p-4">
             <PendingTab rows={pendingRows} query={pending} role={role} canRequest={canRequestException} onAction={onAction} />
-          </GlassCard>
+          </Card>
         </TabsContent>
         <TabsContent value="emitidas" className="mt-0">
-          <GlassCard className="p-3 md:p-4">
+          <Card className="p-3 md:p-4">
             <IssuedTab
               rows={issuedRows}
               query={issued}
@@ -403,13 +403,13 @@ export function StaffRegularCertificates() {
               onDownload={onDownload}
               onCopyLink={onCopyLink}
             />
-          </GlassCard>
+          </Card>
         </TabsContent>
         {canRequestException && (
           <TabsContent value="excepciones" className="mt-0">
-            <GlassCard className="p-3 md:p-4">
+            <Card className="p-3 md:p-4">
               <OwnExceptionsTab onGoToRequests={() => setTab('pedidos')} />
-            </GlassCard>
+            </Card>
           </TabsContent>
         )}
       </Tabs>

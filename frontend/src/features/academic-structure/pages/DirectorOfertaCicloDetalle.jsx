@@ -3,7 +3,7 @@ import { XCircle } from 'lucide-react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { toast } from 'sonner';
 import { PageContainer } from '@/components/PageContainer';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { StatusPill } from '@/components/StatusPill';
 import { Skeleton } from '@/components/Skeleton';
 import { StickyActionBar } from '@/components/StickyActionBar';
@@ -113,7 +113,7 @@ function buildSectionColumns(conflicted) {
 
 function ConflictsNotice({ conflicts }) {
   return (
-    <div role="alert" className="flex flex-col gap-2 rounded-2xl border border-danger/30 bg-danger-bg px-4 py-3 text-danger">
+    <div role="alert" className="flex flex-col gap-2 rounded-control border border-danger/30 bg-danger-bg px-4 py-3 text-danger">
       <div className="font-heading text-size-14 font-semibold">
         {conflicts.length === 1 ? 'Hay 1 cruce para revisar antes de aprobar' : `Hay ${conflicts.length} cruces para revisar antes de aprobar`}
       </div>
@@ -140,7 +140,7 @@ function NotReadyNotice({ pending, sections, courseId, basePath }) {
       ref={noticeRef}
       tabIndex={-1}
       role="alert"
-      className="flex flex-col gap-2 rounded-2xl border border-danger/30 bg-danger-bg px-4 py-3"
+      className="flex flex-col gap-2 rounded-control border border-danger/30 bg-danger-bg px-4 py-3"
     >
       <div className="flex items-center gap-2 font-heading text-size-14 font-semibold text-danger-ink">
         <XCircle aria-hidden="true" className="size-4 shrink-0" />
@@ -173,7 +173,7 @@ const CYCLE_STATUS_LABEL = {
 function DecidedNotice({ cycle, alreadyDecided }) {
   const pill = CYCLE_STATUS_LABEL[cycle.status] ?? ESTADO_TRAMITE_LABEL[cycle.status] ?? { label: 'Sin estado', tone: 'neutral' };
   return (
-    <GlassCard className="flex flex-col gap-2 p-4">
+    <Card className="flex flex-col gap-2 p-4">
       <div className="font-heading text-size-15 font-semibold text-ink">
         {alreadyDecided ? 'Otra persona de dirección ya decidió este trámite' : 'Este ciclo ya no está pendiente'}
       </div>
@@ -182,7 +182,7 @@ function DecidedNotice({ cycle, alreadyDecided }) {
         {cycle.decidedByName && <span>Decidió {cycle.decidedByName} · {formatearFecha(cycle.decidedAt) ?? '—'}</span>}
       </div>
       {cycle.rejectionReason && <p className="text-size-13 text-ink">Motivo: &ldquo;{cycle.rejectionReason}&rdquo;</p>}
-    </GlassCard>
+    </Card>
   );
 }
 
@@ -281,13 +281,13 @@ export function DirectorOfertaCicloDetalle() {
       )}
       {pending && conflicts.length > 0 && <ConflictsNotice conflicts={conflicts} />}
       {pending && conflictsQuery.isError && (
-        <div role="alert" className="flex flex-wrap items-center gap-3 rounded-2xl bg-warning-bg px-4 py-3 text-size-13 text-ink">
+        <div role="alert" className="flex flex-wrap items-center gap-3 rounded-control bg-warning-bg px-4 py-3 text-size-13 text-ink">
           No pudimos comprobar los cruces de aulas y docentes.
           <Button variant="outline" size="sm" onClick={() => conflictsQuery.refetch()}>Reintentar</Button>
         </div>
       )}
 
-      <GlassCard className="flex flex-col gap-2 p-2">
+      <Card className="flex flex-col gap-2 p-2">
         <h2 className="px-3 pt-2 font-heading text-size-16 font-semibold text-ink">Comisiones del ciclo</h2>
         <DataTable
           columns={buildSectionColumns(conflictedSectionIds(conflicts))}
@@ -300,7 +300,7 @@ export function DirectorOfertaCicloDetalle() {
           minWidth={760}
           emptyState={<EmptyState title="El ciclo todavía no tiene comisiones" />}
         />
-      </GlassCard>
+      </Card>
 
       {pending && (
         <StickyActionBar

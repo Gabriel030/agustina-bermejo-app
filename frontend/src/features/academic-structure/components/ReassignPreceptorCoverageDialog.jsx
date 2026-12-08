@@ -166,7 +166,7 @@ export function ReassignPreceptorCoverageDialog({ targets, onClose, onDone, onRe
   if (compact) {
     return (
       <Sheet open onOpenChange={handleOpenChange}>
-        <SheetContent side="bottom" className="max-h-[88vh] overflow-y-auto rounded-t-2xl p-4">
+        <SheetContent side="bottom" className="max-h-[88vh] overflow-y-auto rounded-t-control p-4">
           <SheetHeader>
             <SheetTitle>{title}</SheetTitle>
             <SheetDescription>{description}</SheetDescription>

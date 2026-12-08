@@ -1,4 +1,4 @@
-package com.red_escuela.backend.enrollment.usecase;
+package com.red_escuela.backend.enrollment.api;
 
 import com.red_escuela.backend.enrollment.entity.CourseEnrollment;
 import com.red_escuela.backend.enrollment.entity.EnrollmentStatus;
@@ -6,7 +6,8 @@ import com.red_escuela.backend.enrollment.entity.ProgramEnrollment;
 import com.red_escuela.backend.enrollment.entity.ProgramEnrollmentStatus;
 import com.red_escuela.backend.enrollment.repository.CourseEnrollmentRepository;
 import com.red_escuela.backend.enrollment.repository.ProgramEnrollmentRepository;
-import com.red_escuela.backend.shared.UseCase;
+import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -15,8 +16,9 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Stream;
 
-@UseCase
-public class EnrollmentLifecycleQueryService implements EnrollmentLifecycleQuery {
+@Component
+@Transactional(readOnly = true)
+public class EnrollmentLifecycleFinder {
     private static final Set<ProgramEnrollmentStatus> ENDED_PROGRAM_STATUSES = EnumSet.of(ProgramEnrollmentStatus.COMPLETED, ProgramEnrollmentStatus.WITHDRAWN);
     private static final Set<EnrollmentStatus> ENDED_COURSE_STATUSES = EnumSet.of(EnrollmentStatus.WITHDRAWN, EnrollmentStatus.APPROVED, EnrollmentStatus.FAILED,
             EnrollmentStatus.WAITLIST_EXPIRED);
@@ -24,12 +26,11 @@ public class EnrollmentLifecycleQueryService implements EnrollmentLifecycleQuery
     private final ProgramEnrollmentRepository programEnrollmentRepository;
     private final CourseEnrollmentRepository courseEnrollmentRepository;
 
-    public EnrollmentLifecycleQueryService(ProgramEnrollmentRepository programEnrollmentRepository, CourseEnrollmentRepository courseEnrollmentRepository) {
+    public EnrollmentLifecycleFinder(ProgramEnrollmentRepository programEnrollmentRepository, CourseEnrollmentRepository courseEnrollmentRepository) {
         this.programEnrollmentRepository = programEnrollmentRepository;
         this.courseEnrollmentRepository = courseEnrollmentRepository;
     }
 
-    @Override
     public Optional<LocalDate> findProgramEnrollmentEndDate(Long programEnrollmentId) {
         return programEnrollmentRepository.findById(programEnrollmentId)
                 .filter(enrollment -> ENDED_PROGRAM_STATUSES.contains(enrollment.getStatus()))
@@ -37,7 +38,6 @@ public class EnrollmentLifecycleQueryService implements EnrollmentLifecycleQuery
                 .map(LocalDateTime::toLocalDate);
     }
 
-    @Override
     public Optional<LocalDate> findCourseEnrollmentEndDate(Long courseEnrollmentId) {
         return courseEnrollmentRepository.findById(courseEnrollmentId).flatMap(this::courseEndDateOf);
     }

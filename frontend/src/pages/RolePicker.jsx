@@ -3,7 +3,7 @@ import { Navigate, useNavigate } from 'react-router-dom';
 import { Check } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useAuth } from '@/context/AuthContext';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { InstitutionBrand } from '@/components/InstitutionBrand';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -31,8 +31,8 @@ function RoleOption({ role, checked, onSelect }) {
   return (
     <label
       className={cn(
-        'flex min-h-14 cursor-pointer items-center justify-between gap-3 rounded-2xl border px-4 py-3 transition-colors focus-within:ring-3 focus-within:ring-ring',
-        checked ? 'border-brand bg-accent-soft' : 'border-border bg-surface hover:bg-neutral-bg/60',
+        'flex min-h-14 cursor-pointer items-center justify-between gap-3 rounded-control border px-4 py-3 transition-colors focus-within:ring-3 focus-within:ring-ring',
+        checked ? 'border-primary bg-accent-soft' : 'border-border bg-surface hover:bg-neutral-bg/60',
       )}
     >
       <input
@@ -47,7 +47,7 @@ function RoleOption({ role, checked, onSelect }) {
         <span className="text-sm font-semibold text-ink">{roleLabel(role)}</span>
         {ROLE_HINTS[role] && <span className="text-xs text-ink-soft">{ROLE_HINTS[role]}</span>}
       </span>
-      {checked && <Check aria-hidden="true" className="h-4 w-4 shrink-0 text-brand" />}
+      {checked && <Check aria-hidden="true" className="h-4 w-4 shrink-0 text-primary" />}
     </label>
   );
 }
@@ -72,7 +72,7 @@ export function RolePicker() {
 
   return (
     <div className="flex min-h-screen items-center justify-center p-4">
-      <GlassCard className="w-full max-w-md p-6 sm:p-8">
+      <Card className="w-full max-w-md p-6 sm:p-8">
         <InstitutionBrand layout="horizontal" />
         <form onSubmit={handleSubmit} className="mt-6 flex flex-col gap-5">
           <fieldset className="flex flex-col gap-3">
@@ -101,7 +101,7 @@ export function RolePicker() {
             </Button>
           </div>
         </form>
-      </GlassCard>
+      </Card>
     </div>
   );
 }

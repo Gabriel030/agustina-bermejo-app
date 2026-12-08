@@ -1,6 +1,6 @@
 import { NavLink } from 'react-router-dom';
 import { cn } from '@/lib/utils';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { InstitutionBrand } from '@/components/InstitutionBrand';
 import { useAuth } from '@/context/AuthContext';
 import { RoleSwitcher } from '@/components/RoleSwitcher';
@@ -44,7 +44,7 @@ export function Sidebar({ titulo, items, groups }) {
     // h-full + min-h-0: dentro del shell (h-screen), el sidebar ocupa toda la
     // altura disponible pero no la excede — habilita que solo el <nav> de abajo
     // scrollee cuando hay muchos ítems, dejando título y "Cerrar sesión" fijos.
-    <GlassCard className="hidden h-full w-64 shrink-0 flex-col gap-6 overflow-hidden p-5 lg:flex rounded-none border-0 border-r">
+    <Card className="hidden h-full w-64 shrink-0 flex-col gap-6 overflow-hidden p-5 lg:flex rounded-none border-0 border-r">
       <div className="shrink-0">
         <InstitutionBrand layout="horizontal" />
         {!canSwitch && <div className="mt-4 text-sm font-semibold text-ink-faint">{titulo}</div>}
@@ -78,11 +78,11 @@ export function Sidebar({ titulo, items, groups }) {
         <button
           type="button"
           onClick={logout}
-          className="mt-1 flex w-full shrink-0 items-center gap-2.5 rounded-lg px-3 py-2.5 text-left text-sm font-medium text-ink-faint transition-colors hover:text-danger"
+          className="mt-1 flex w-full shrink-0 items-center gap-2.5 rounded-control px-3 py-2.5 text-left text-sm font-medium text-ink-faint transition-colors hover:text-danger"
         >
           Cerrar sesión
         </button>
       </div>
-    </GlassCard>
+    </Card>
   );
 }

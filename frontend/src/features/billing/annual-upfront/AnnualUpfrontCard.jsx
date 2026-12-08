@@ -3,7 +3,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { ChevronDown, ChevronUp, Info } from 'lucide-react';
 import { toast } from 'sonner';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { Skeleton } from '@/components/Skeleton';
 import { StatusPill } from '@/components/StatusPill';
 import { Button } from '@/components/ui/button';
@@ -83,7 +83,7 @@ function InstallmentsList({ lines }) {
       {open && (
         <ul className="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
           {lines.map((line) => (
-            <li key={line.lineNumber} className="flex justify-between gap-3 rounded-lg bg-neutral-bg px-3 py-1.5 text-size-13">
+            <li key={line.lineNumber} className="flex justify-between gap-3 rounded-control bg-neutral-bg px-3 py-1.5 text-size-13">
               <span className="capitalize text-ink-soft">{periodLabel(line.period)}</span>
               <span className="tabular-nums text-ink">{formatMoney(line.finalAmount)}</span>
             </li>
@@ -135,7 +135,7 @@ function RequestDialog({ enrollmentId, quote, keyFor, onClose }) {
           <DialogDescription>Ahora no pagás nada: primero reservamos el precio y después tenés un plazo para pagar.</DialogDescription>
         </DialogHeader>
         <div className="flex flex-col gap-3">
-          <div className="flex items-center justify-between rounded-xl bg-neutral-bg px-4 py-3">
+          <div className="flex items-center justify-between rounded-card bg-neutral-bg px-4 py-3">
             <span className="text-sm text-ink-soft">Total del año</span>
             <span className="text-xl font-semibold tabular-nums text-ink">{formatMoney(quote.total)}</span>
           </div>
@@ -222,13 +222,13 @@ function DiscardDialog({ request, onClose }) {
 
 function Frame({ title, pill, children }) {
   return (
-    <GlassCard className="flex flex-col gap-3 p-5">
+    <Card className="flex flex-col gap-3 p-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="font-heading text-size-15 font-semibold text-ink">{title}</div>
         {pill}
       </div>
       {children}
-    </GlassCard>
+    </Card>
   );
 }
 
@@ -241,7 +241,7 @@ function Offer({ enrollmentId, programName, eligibility, lastDiscarded, primary 
   return (
     <Frame title={`Pagá el año completo · ${programName}`} pill={!quote.discount && <StatusPill tone="neutral">Sin promoción</StatusPill>}>
       {lastDiscarded && (
-        <div className="flex items-start gap-2 rounded-xl bg-neutral-bg px-3 py-2 text-size-13 text-ink-soft">
+        <div className="flex items-start gap-2 rounded-card bg-neutral-bg px-3 py-2 text-size-13 text-ink-soft">
           <Info size={14} className="mt-0.5 shrink-0" />
           <span>
             {DISCARDED_TITLES[lastDiscarded.discardReason] ?? 'Pedido anterior descartado'}
@@ -323,7 +323,7 @@ function Tracking({ request, programName, primary }) {
         <span className="text-2xl font-semibold tabular-nums text-ink">{formatMoney(request.total)}</span>
         <span className="text-size-13 text-ink-soft">Pagalo antes del {formatDateTime(request.paymentDeadline)}</span>
       </div>
-      <div className="rounded-xl bg-neutral-bg px-4 py-3 text-size-13 text-ink-soft">
+      <div className="rounded-card bg-neutral-bg px-4 py-3 text-size-13 text-ink-soft">
         <p className="font-semibold text-ink">Cómo sigue</p>
         <ul className="mt-1 list-disc pl-5">
           <li>Transferí el total y subí el comprobante.</li>
@@ -353,7 +353,7 @@ export function AnnualUpfrontCard({ enrollmentId, programName, primary = false }
   }
   if (quoteQuery.isError || requestsQuery.isError) {
     return (
-      <GlassCard className="flex flex-wrap items-center justify-between gap-2 p-5 text-sm text-danger">
+      <Card className="flex flex-wrap items-center justify-between gap-2 p-5 text-sm text-danger">
         <span>No pudimos cargar el pago anual de {programName}.</span>
         <Button
           variant="outline"
@@ -365,7 +365,7 @@ export function AnnualUpfrontCard({ enrollmentId, programName, primary = false }
         >
           Reintentar
         </Button>
-      </GlassCard>
+      </Card>
     );
   }
 

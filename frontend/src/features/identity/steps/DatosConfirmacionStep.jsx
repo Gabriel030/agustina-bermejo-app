@@ -43,7 +43,7 @@ export function DatosConfirmacionStep({ register, control, errors, values, onCha
       </div>
       <div aria-live="polite">
         {minor && (
-          <p className="rounded-lg border border-accent/30 bg-accent-soft p-3 text-size-13 text-ink">
+          <p className="rounded-control border border-accent-soft/30 bg-accent-soft p-3 text-size-13 text-ink">
             Es menor de 18 años ({age}). En el próximo paso vas a cargar el tutor y un contacto de emergencia; son obligatorios.
           </p>
         )}
@@ -86,7 +86,7 @@ export function DatosConfirmacionStep({ register, control, errors, values, onCha
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <div className="flex flex-col gap-1">
           <label className="text-size-13 font-medium text-ink">
-            Piso / Dpto <span className="text-muted-foreground font-normal">(opcional)</span>
+            Piso / Dpto <span className="text-ink-faint font-normal">(opcional)</span>
           </label>
           <Input {...field('floor')} placeholder="3°B" disabled={isLoading} />
         </div>
@@ -104,14 +104,14 @@ export function DatosConfirmacionStep({ register, control, errors, values, onCha
         </div>
         <div className="flex flex-col gap-1">
           <label className="text-size-13 font-medium text-ink">
-            Código postal <span className="text-muted-foreground font-normal">(opcional)</span>
+            Código postal <span className="text-ink-faint font-normal">(opcional)</span>
           </label>
           <Input {...field('postalCode')} placeholder="C1043" disabled={isLoading} />
         </div>
       </div>
       <div className="flex flex-col gap-1">
         <label className="text-size-13 font-medium text-ink">
-          País <span className="text-muted-foreground font-normal">(opcional)</span>
+          País <span className="text-ink-faint font-normal">(opcional)</span>
         </label>
         <Input {...field('country')} placeholder="Argentina" disabled={isLoading} />
       </div>

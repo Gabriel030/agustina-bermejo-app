@@ -2,7 +2,7 @@ import { StablePageHeight } from '@/components/StablePageHeight';
 import { Fragment } from 'react';
 import { useQueries } from '@tanstack/react-query';
 import { Lock } from 'lucide-react';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { Skeleton } from '@/components/Skeleton';
 import { EmptyState } from '@/components/EmptyState';
 import { LoadErrorState } from '@/components/LoadErrorState';
@@ -79,7 +79,7 @@ export function TabNotas({ carreraId }) {
   return (
     <div className="flex flex-1 flex-col gap-5">
       <StablePageHeight resetKey={`${estado}-${anio}`}>
-      <GlassCard className="flex flex-col p-1">
+      <Card className="flex flex-col p-1">
         {/* El header (con los filtros de Año/Estado embebidos) se renderiza SIEMPRE,
             nunca solo cuando hay resultados — si no, filtrar a una combinación sin
             coincidencias hacía desaparecer la tabla ENTERA junto con los controles
@@ -195,7 +195,7 @@ export function TabNotas({ carreraId }) {
           </TableBody>
         </Table>
         </div>
-      </GlassCard>
+      </Card>
       </StablePageHeight>
 
       <Paginador page={page} totalPages={totalPages} onChange={setPage} />

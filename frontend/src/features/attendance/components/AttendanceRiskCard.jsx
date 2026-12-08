@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
-import { Check, ChevronRight, Lock, RefreshCw, TriangleAlert } from 'lucide-react';
-import { GlassCard } from '@/components/GlassCard';
+import { Check, ChevronRight, CircleAlert, Lock, RefreshCw, TriangleAlert } from 'lucide-react';
+import { Card } from '@/components/Card';
 import { Skeleton } from '@/components/Skeleton';
 import { StatusPill } from '@/components/StatusPill';
 import { InfoTip } from '@/components/charts/InfoTip';
@@ -48,7 +48,7 @@ function CardError({ onRetry }) {
   return (
     <div role="alert" className="flex flex-col items-start gap-2">
       <p className="flex items-center gap-2 text-size-14 font-semibold text-danger-ink">
-        <TriangleAlert className="size-[18px]" aria-hidden="true" />
+        <CircleAlert className="size-[18px]" aria-hidden="true" />
         No pudimos cargar esta tarjeta
       </p>
       <Button type="button" variant="outline" size="sm" onClick={onRetry}>
@@ -100,7 +100,7 @@ export function AttendanceRiskCard({ role }) {
   const query = useAttendanceRiskCount();
   const showsListLink = !query.isPending && !query.isError;
   return (
-    <GlassCard role="region" aria-label={CARD_TITLE} className="flex flex-col gap-4 p-4">
+    <Card role="region" aria-label={CARD_TITLE} className="flex flex-col gap-4 p-4">
       <CardHeader />
       <CardBody listPath={listPath} query={query} />
       {showsListLink && (
@@ -113,6 +113,6 @@ export function AttendanceRiskCard({ role }) {
           </Button>
         </div>
       )}
-    </GlassCard>
+    </Card>
   );
 }

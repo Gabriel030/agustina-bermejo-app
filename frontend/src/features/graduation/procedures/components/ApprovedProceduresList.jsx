@@ -1,6 +1,6 @@
 import { Download, RefreshCw } from 'lucide-react';
 import { toast } from 'sonner';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { EmptyState } from '@/components/EmptyState';
 import { StatusPill } from '@/components/StatusPill';
 import { Button } from '@/components/ui/button';
@@ -51,13 +51,13 @@ export function ApprovedProceduresList({ items, onRegenerate }) {
 
   if (items.length === 0) {
     return (
-      <GlassCard className="p-4">
+      <Card className="p-4">
         <EmptyState title="Todavía no tenés trámites aprobados" description="Las constancias que generes aparecen acá." />
-      </GlassCard>
+      </Card>
     );
   }
   return (
-    <GlassCard className="p-0">
+    <Card className="p-0">
       <ul className="flex flex-col divide-y divide-border">
         {items.map((item) => (
           <ApprovedRow
@@ -71,6 +71,6 @@ export function ApprovedProceduresList({ items, onRegenerate }) {
           />
         ))}
       </ul>
-    </GlassCard>
+    </Card>
   );
 }

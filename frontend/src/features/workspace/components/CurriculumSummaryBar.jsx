@@ -1,5 +1,5 @@
 import { ArrowLeftRight } from 'lucide-react';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { ProgressBar } from '@/components/ProgressBar';
 import { PLAN_STATUS_PILL } from '@/features/workspace/components/planStatusPills';
 
@@ -38,7 +38,7 @@ export function CurriculumSummaryBar({ summary, audience = 'student', equivalenc
   const { creditsDefined, mandatoryPercent, headlinePercent } = computeProgress(summary);
 
   return (
-    <GlassCard role="region" aria-labelledby="curriculum-summary-title" className="flex flex-col gap-3 p-4">
+    <Card role="region" aria-labelledby="curriculum-summary-title" className="flex flex-col gap-3 p-4">
       <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
         <h2 id="curriculum-summary-title" className="font-heading text-size-16 font-bold text-ink">
           {audience === 'staff' ? 'Avance en el plan' : 'Tu avance en el plan'}
@@ -61,7 +61,7 @@ export function CurriculumSummaryBar({ summary, audience = 'student', equivalenc
       </div>
       {summary.approvedByEquivalence > 0 && (
         <div className="flex items-center gap-1.5 text-size-13 text-ink-soft">
-          <ArrowLeftRight className="h-3.5 w-3.5 shrink-0 text-brand" aria-hidden="true" />
+          <ArrowLeftRight className="h-3.5 w-3.5 shrink-0 text-primary" aria-hidden="true" />
           <span>
             {equivalencesAnchorId ? 'Incluye ' : ''}
             <span className="tabular-nums">{summary.approvedByEquivalence}</span> por equivalencia
@@ -71,7 +71,7 @@ export function CurriculumSummaryBar({ summary, audience = 'student', equivalenc
                 <a
                   href={`#${equivalencesAnchorId}`}
                   onClick={(event) => focusEquivalencesSection(event, equivalencesAnchorId)}
-                  className="font-semibold text-brand underline underline-offset-2"
+                  className="font-semibold text-primary underline underline-offset-2"
                 >
                   ver
                 </a>
@@ -84,7 +84,7 @@ export function CurriculumSummaryBar({ summary, audience = 'student', equivalenc
         {SUMMARY_COUNTS.map(({ key, status, label }) => {
           const { Icon } = PLAN_STATUS_PILL[status];
           return (
-            <li key={key} className="flex min-h-11 items-center gap-2 rounded-lg bg-muted/60 px-3 text-size-13 text-ink-soft">
+            <li key={key} className="flex min-h-11 items-center gap-2 rounded-control bg-muted/60 px-3 text-size-13 text-ink-soft">
               <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
               <span className="font-heading text-size-16 font-bold tabular-nums text-ink">{summary.counts[key]}</span>
               <span className="min-w-0 truncate">{label}</span>
@@ -92,6 +92,6 @@ export function CurriculumSummaryBar({ summary, audience = 'student', equivalenc
           );
         })}
       </ul>
-    </GlassCard>
+    </Card>
   );
 }

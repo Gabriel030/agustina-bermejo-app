@@ -17,7 +17,7 @@ export function SortableColumnHeader({ label, sortId, sortState, onToggle, extra
         variant="ghost"
         size="inline"
         onClick={() => onToggle(sortId)}
-        className="text-size-12 font-bold tracking-wide text-muted-foreground uppercase hover:bg-transparent hover:text-foreground"
+        className="text-size-12 font-bold tracking-wide text-ink-faint uppercase hover:bg-transparent hover:text-foreground"
       >
         {label}
         {sortState ? (

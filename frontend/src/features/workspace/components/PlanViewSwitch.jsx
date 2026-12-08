@@ -2,7 +2,7 @@ import { LayoutGrid, List } from 'lucide-react';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 
 const ITEM_CLASS =
-  'min-h-11 min-w-11 gap-1.5 px-3 text-ink-soft data-[state=on]:bg-accent-soft data-[state=on]:text-brand';
+  'min-h-11 min-w-11 gap-1.5 px-3 text-ink-soft data-[state=on]:bg-accent-soft data-[state=on]:text-primary';
 
 export function PlanViewSwitch({ value, onChange }) {
   return (

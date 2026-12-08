@@ -3,7 +3,7 @@ import { useActiveRole } from '@/hooks/useActiveRole';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Search, ChevronRight, MailWarning, FileWarning, CalendarX, MessageSquareText } from 'lucide-react';
 import { PageContainer } from '@/components/PageContainer';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { KpiFilterChip } from '@/components/KpiFilterChip';
 import { KpiSegmentedGroup } from '@/components/KpiSegmentedGroup';
 import { Input } from '@/components/ui/input';
@@ -135,7 +135,7 @@ function ListaProspectos({ search, page, onPageChange, navigate, rolBase, tabAct
     return (
       <div className="flex flex-col gap-1">
         {Array.from({ length: 5 }).map((_, i) => (
-          <Skeleton key={i} className="h-[60px] w-full rounded-2xl" />
+          <Skeleton key={i} className="h-[60px] w-full rounded-control" />
         ))}
       </div>
     );
@@ -172,7 +172,7 @@ function ListaAlumnos({ alumnos, isLoading, isError, error, onRetry, navigate, r
     return (
       <div className="flex flex-col gap-1">
         {Array.from({ length: 5 }).map((_, i) => (
-          <Skeleton key={i} className="h-[60px] w-full rounded-2xl" />
+          <Skeleton key={i} className="h-[60px] w-full rounded-control" />
         ))}
       </div>
     );
@@ -246,7 +246,7 @@ export function PadronAlumnos() {
         ))}
       </KpiSegmentedGroup>
 
-      <GlassCard className="flex flex-col gap-3 p-4">
+      <Card className="flex flex-col gap-3 p-4">
         <div className="relative">
           <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-ink-faint" />
           <Input
@@ -284,7 +284,7 @@ export function PadronAlumnos() {
             <Paginador page={page + 1} totalPages={totalPages} onChange={(next) => setPage(next - 1)} />
           </>
         )}
-      </GlassCard>
+      </Card>
     </PageContainer>
   );
 }

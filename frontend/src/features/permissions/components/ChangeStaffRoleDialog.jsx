@@ -55,7 +55,7 @@ function ChooseRoleStep({ person, selectedRole, onSelect }) {
       <legend className="mb-1 text-size-13 font-bold text-ink">Nuevo rol</legend>
       <RadioGroup value={selectedRole} onValueChange={onSelect} aria-label="Nuevo rol">
         {options.map((role) => (
-          <Label key={role.id} htmlFor={`staff-role-${role.id}`} className="flex min-h-11 cursor-pointer items-center gap-3 rounded-control border border-border px-3 text-size-14 font-semibold text-ink has-data-[state=checked]:border-brand has-data-[state=checked]:bg-accent-soft">
+          <Label key={role.id} htmlFor={`staff-role-${role.id}`} className="flex min-h-11 cursor-pointer items-center gap-3 rounded-control border border-border px-3 text-size-14 font-semibold text-ink has-data-[state=checked]:border-primary has-data-[state=checked]:bg-accent-soft">
             <RadioGroupItem id={`staff-role-${role.id}`} value={role.id} />
             {role.label}
           </Label>
@@ -232,7 +232,7 @@ export function ChangeStaffRoleDialog({ person, grid, onClose }) {
   if (compact) {
     return (
       <Sheet open onOpenChange={handleOpenChange}>
-        <SheetContent side="bottom" className={cn('max-h-[88vh] overflow-y-auto rounded-t-2xl p-4')}>
+        <SheetContent side="bottom" className={cn('max-h-[88vh] overflow-y-auto rounded-t-control p-4')}>
           <SheetHeader>
             <SheetTitle>{title}</SheetTitle>
             <SheetDescription>Hoy es {roleLabel(person.role)}.</SheetDescription>

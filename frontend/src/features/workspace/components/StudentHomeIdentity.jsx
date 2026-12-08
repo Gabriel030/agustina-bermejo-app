@@ -1,5 +1,5 @@
 import { CheckCircle2 } from 'lucide-react';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { PageTitle } from '@/components/PageTitle';
 import { Skeleton } from '@/components/Skeleton';
 import { StatusPill } from '@/components/StatusPill';
@@ -11,21 +11,21 @@ function initialsOf(firstName, lastName) {
 export function StudentHomeIdentity({ user, program, regularityView, isLoading }) {
   if (isLoading) {
     return (
-      <GlassCard className="p-5" role="status" aria-busy="true">
+      <Card className="p-5" role="status" aria-busy="true">
         <span className="sr-only">Cargando tus datos</span>
         <Skeleton className="h-12 w-3/5" />
-      </GlassCard>
+      </Card>
     );
   }
 
   const details = [program?.studentId && `Legajo N° ${program.studentId}`, program?.programName].filter(Boolean).join(' · ');
 
   return (
-    <GlassCard className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between">
+    <Card className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between">
       <div className="flex min-w-0 items-center gap-3.5">
         <div
           aria-hidden="true"
-          className="flex h-12 w-12 shrink-0 items-center justify-center rounded-control bg-brand font-heading text-size-16 font-bold text-on-accent"
+          className="flex h-12 w-12 shrink-0 items-center justify-center rounded-control bg-primary font-heading text-size-16 font-bold text-on-accent"
         >
           {initialsOf(user?.nombre, user?.apellido)}
         </div>
@@ -42,6 +42,6 @@ export function StudentHomeIdentity({ user, program, regularityView, isLoading }
           {regularityView.label}
         </StatusPill>
       )}
-    </GlassCard>
+    </Card>
   );
 }

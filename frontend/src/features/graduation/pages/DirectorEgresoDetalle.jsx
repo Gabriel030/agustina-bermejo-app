@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { toast } from 'sonner';
 import { PageContainer } from '@/components/PageContainer';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { StatCard } from '@/components/StatCard';
 import { StatusPill } from '@/components/StatusPill';
 import { Skeleton } from '@/components/Skeleton';
@@ -130,17 +130,17 @@ export function DirectorEgresoDetalle() {
       </div>
 
       {missingMandatorySubjects.length > 0 && (
-        <GlassCard className="flex flex-col gap-2 p-4">
+        <Card className="flex flex-col gap-2 p-4">
           <div className="font-heading text-size-16 font-semibold text-ink">Obligatorias que faltan</div>
           <ul className="flex flex-col gap-1">
             {missingMandatorySubjects.map((subjectName) => (
-              <li key={subjectName} className="rounded-xl px-3 py-1.5 text-size-13-5 text-ink">{subjectName}</li>
+              <li key={subjectName} className="rounded-card px-3 py-1.5 text-size-13-5 text-ink">{subjectName}</li>
             ))}
           </ul>
-        </GlassCard>
+        </Card>
       )}
 
-      <GlassCard className="flex flex-col gap-3 p-4">
+      <Card className="flex flex-col gap-3 p-4">
         <div className="font-heading text-size-16 font-semibold text-ink">Asistencia por materia</div>
         {cargandoAsistencia ? (
           <Skeleton className="h-24" />
@@ -149,7 +149,7 @@ export function DirectorEgresoDetalle() {
         ) : (
           <div className="flex flex-col gap-1">
             {asistencia.map((a) => (
-              <div key={a.subjectName} className="flex items-center justify-between rounded-xl px-3 py-2 hover:bg-accent-soft">
+              <div key={a.subjectName} className="flex items-center justify-between rounded-card px-3 py-2 hover:bg-accent-soft">
                 <div className="text-size-13-5 text-ink">{a.subjectName}</div>
                 <div className="text-size-13-5 font-semibold text-ink">
                   {a.attendancePercent == null ? '—' : `${Math.round(a.attendancePercent)}%`}
@@ -158,7 +158,7 @@ export function DirectorEgresoDetalle() {
             ))}
           </div>
         )}
-      </GlassCard>
+      </Card>
 
       {!soloLectura && (
         <div className="flex flex-col items-end gap-2">

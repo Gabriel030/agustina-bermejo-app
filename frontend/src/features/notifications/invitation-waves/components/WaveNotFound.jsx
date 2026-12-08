@@ -2,14 +2,14 @@ import { SearchX } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { describeError } from '@/api/describeError';
 import { EmptyState } from '@/components/EmptyState';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { PageContainer } from '@/components/PageContainer';
 import { Button } from '@/components/ui/button';
 
 export function WaveNotFound({ error, basePath }) {
   return (
     <PageContainer>
-      <GlassCard className="flex flex-1 flex-col p-8 sm:p-12" role="alert">
+      <Card className="flex flex-1 flex-col p-8 sm:p-12" role="alert">
         <EmptyState
           icon={
             <span className="flex size-14 items-center justify-center rounded-full bg-neutral-bg text-ink-faint" data-testid="wave-not-found-icon">
@@ -24,7 +24,7 @@ export function WaveNotFound({ error, basePath }) {
             </Button>
           }
         />
-      </GlassCard>
+      </Card>
     </PageContainer>
   );
 }

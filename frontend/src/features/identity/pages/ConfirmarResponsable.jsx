@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { CheckCircle2, Loader2, XCircle } from 'lucide-react';
 import { AuthCardTitle } from '@/components/AuthCardTitle';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { describeError } from '@/api/describeError';
 import { useConfirmGuardian } from '@/features/identity/hooks/useLegal';
 
@@ -26,10 +26,10 @@ export function ConfirmarResponsable() {
   return (
     <div className="relative flex min-h-screen flex-col items-center justify-center p-4">
       <div className="w-full max-w-sm">
-        <GlassCard className="flex flex-col items-center gap-4 p-8 text-center" aria-live="polite">
+        <Card className="flex flex-col items-center gap-4 p-8 text-center" aria-live="polite">
           {state === 'loading' && (
             <>
-              <Loader2 size={40} className="animate-spin text-brand" aria-hidden="true" />
+              <Loader2 size={40} className="animate-spin text-primary" aria-hidden="true" />
               <p className="text-size-14 text-ink-soft">Confirmando…</p>
             </>
           )}
@@ -42,7 +42,7 @@ export function ConfirmarResponsable() {
               <p className="text-size-13 text-ink-soft">
                 Gracias. Ya registramos tu confirmación: la persona menor a tu cargo puede usar el sistema.
               </p>
-              <Link to="/login" className="text-size-13 font-semibold text-brand">
+              <Link to="/login" className="text-size-13 font-semibold text-primary">
                 Ir a ingresar
               </Link>
             </>
@@ -56,12 +56,12 @@ export function ConfirmarResponsable() {
               <p role="alert" className="text-size-13 text-ink-soft">
                 {errorMessage}
               </p>
-              <Link to="/login" className="text-size-13 font-semibold text-brand">
+              <Link to="/login" className="text-size-13 font-semibold text-primary">
                 Ir a ingresar
               </Link>
             </>
           )}
-        </GlassCard>
+        </Card>
       </div>
     </div>
   );

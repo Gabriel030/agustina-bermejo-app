@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { Check } from 'lucide-react';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { Skeleton } from '@/components/Skeleton';
 import { LoadErrorState } from '@/components/LoadErrorState';
 import { Button } from '@/components/ui/button';
@@ -163,7 +163,7 @@ export function DocenteConfiguracionEvaluacion() {
         <div className="text-size-14 font-semibold text-danger">Rechazada: &ldquo;{config.rejectionReason}&rdquo;</div>
       )}
 
-      <GlassCard className="flex flex-wrap items-center gap-7 p-4">
+      <Card className="flex flex-wrap items-center gap-7 p-4">
         <div>
           <div className="text-size-12 font-semibold uppercase text-ink-faint">Apertura del cuatrimestre</div>
           <div className="text-size-14 font-bold text-ink">{formatearFecha(config.termStartDate) ?? '—'}</div>
@@ -176,9 +176,9 @@ export function DocenteConfiguracionEvaluacion() {
           <div className="text-size-12 font-semibold uppercase text-warning">Apertura de inscripción</div>
           <div className="text-size-14 font-bold text-ink">{formatearFecha(config.termEnrollmentStart) ?? '—'}</div>
         </div>
-      </GlassCard>
+      </Card>
 
-      <GlassCard className="p-5">
+      <Card className="p-5">
         <div className="mb-4 flex items-center gap-2 font-heading text-size-15 font-semibold text-ink">
           Esquema institucional vigente
           <span className="text-size-12 font-normal text-ink-faint">· {config.evaluationSchemeName ?? 'Sin asignar'}</span>
@@ -212,9 +212,9 @@ export function DocenteConfiguracionEvaluacion() {
           <span className="font-semibold text-ink">Cómo se calcula la nota final:</span> por promoción, se promedian las notas
           de los parciales; por final regular, la nota del examen final es la nota de la materia.
         </Notice>
-      </GlassCard>
+      </Card>
 
-      <GlassCard className="flex flex-col gap-5 p-5">
+      <Card className="flex flex-col gap-5 p-5">
         <div className="font-heading text-size-15 font-semibold text-ink">Configuración de esta comisión</div>
 
         <div className="flex flex-col gap-3">
@@ -230,9 +230,9 @@ export function DocenteConfiguracionEvaluacion() {
                   variant="ghost"
                   disabled={soloLectura}
                   onClick={() => setForm((f) => ({ ...f, tpCount: n }))}
-                  className={`min-h-11 min-w-11 rounded-lg px-4 text-size-14 font-bold ${
+                  className={`min-h-11 min-w-11 rounded-control px-4 text-size-14 font-bold ${
                     form.tpCount === n
-                      ? 'bg-brand text-on-accent ring-2 ring-success ring-offset-2 hover:bg-brand hover:text-on-accent disabled:text-on-accent'
+                      ? 'bg-primary text-on-accent ring-2 ring-success ring-offset-2 hover:bg-primary hover:text-on-accent disabled:text-on-accent'
                       : 'bg-neutral-bg text-ink-faint disabled:bg-(--disabled-bg) disabled:text-(--disabled-fg)'
                   } disabled:ring-0`}
                 >
@@ -342,7 +342,7 @@ export function DocenteConfiguracionEvaluacion() {
             </Button>
           </div>
         )}
-      </GlassCard>
+      </Card>
     </>
   );
 }

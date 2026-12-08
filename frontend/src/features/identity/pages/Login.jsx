@@ -4,7 +4,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { GoogleLogin } from '@react-oauth/google';
 import { CircleAlert } from 'lucide-react';
 import { AuthCardTitle } from '@/components/AuthCardTitle';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { Notice } from '@/components/Notice';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -111,7 +111,7 @@ export function Login() {
 
   return (
     <div className="flex min-h-screen items-center justify-center px-4">
-      <GlassCard className="w-full max-w-[436px] p-10 pb-9">
+      <Card className="w-full max-w-[436px] p-10 pb-9">
         <AuthCardTitle title="Ingresá a tu cuenta" />
 
         <form onSubmit={handleSubmit} className="flex flex-col gap-3.5">
@@ -136,7 +136,7 @@ export function Login() {
           </div>
 
           <div className="-mt-1 flex justify-end">
-            <Link to="/olvide-mi-contrasena" className="text-size-12 font-semibold text-brand">
+            <Link to="/olvide-mi-contrasena" className="text-size-12 font-semibold text-primary">
               ¿Olvidaste tu contraseña?
             </Link>
           </div>
@@ -157,7 +157,7 @@ export function Login() {
             type="submit"
             variant="primary"
             disabled={enviando || cooldown.active}
-            className="w-full rounded-2xl py-6 text-size-14-5 font-bold"
+            className="w-full rounded-control py-6 text-size-14-5 font-bold"
           >
             {enviando ? 'Ingresando…' : cooldown.active ? `Reintentar en ${cooldown.secondsLeft} s` : 'Ingresar'}
           </Button>
@@ -169,7 +169,7 @@ export function Login() {
           </div>
 
           {googleIdTokenPendiente ? (
-            <div className="flex flex-col gap-2.5 rounded-2xl border border-border bg-accent-soft/40 p-3.5 text-center">
+            <div className="flex flex-col gap-2.5 rounded-control border border-border bg-accent-soft/40 p-3.5 text-center">
               <div className="text-size-13 font-medium text-ink">
                 No encontramos una cuenta con ese email. ¿Querés crear una cuenta nueva?
               </div>
@@ -203,14 +203,14 @@ export function Login() {
 
         <div className="mt-6 text-center text-size-12 text-ink-faint">
           ¿No tenés cuenta?{' '}
-          <Link to="/registrarse" className="font-semibold text-brand">
+          <Link to="/registrarse" className="font-semibold text-primary">
             Registrate
           </Link>
         </div>
         <div className="mt-2 text-center text-size-12 text-ink-faint">
           ¿Problemas para ingresar? Consultá en Secretaría.
         </div>
-      </GlassCard>
+      </Card>
     </div>
   );
 }

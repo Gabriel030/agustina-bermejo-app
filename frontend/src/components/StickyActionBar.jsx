@@ -1,6 +1,6 @@
 import { Children, Fragment, isValidElement, useId } from 'react';
 import { Ellipsis } from 'lucide-react';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { Button } from '@/components/ui/button';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
@@ -150,7 +150,7 @@ export function StickyActionBar({
     );
 
   return (
-    <GlassCard
+    <Card
       role={role}
       aria-label={ariaLabel}
       aria-busy={isBusy || undefined}
@@ -184,6 +184,6 @@ export function StickyActionBar({
           <div className={cn(ACTIONS_BASE_CLASSES, rowActions ? ACTIONS_ROW_CLASSES : ACTIONS_STACKED_CLASSES)}>{desktopActions}</div>
         </>
       )}
-    </GlassCard>
+    </Card>
   );
 }

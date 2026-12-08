@@ -1,6 +1,6 @@
 import { useId, useState } from 'react';
 import { useAuth } from '@/context/AuthContext';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { Switch } from '@/components/ui/switch';
 import { readAskAlways, selectableRoles, writeAskAlways } from '@/lib/activeRole';
 
@@ -17,7 +17,7 @@ export function RoleEntryPreference() {
   }
 
   return (
-    <GlassCard className="flex items-center justify-between gap-4 p-5 sm:p-7">
+    <Card className="flex items-center justify-between gap-4 p-5 sm:p-7">
       <div>
         <label htmlFor={switchId} className="text-sm font-semibold text-ink">
           Preguntarme el rol al entrar
@@ -27,6 +27,6 @@ export function RoleEntryPreference() {
         </p>
       </div>
       <Switch id={switchId} checked={askAlways} onCheckedChange={handleChange} />
-    </GlassCard>
+    </Card>
   );
 }

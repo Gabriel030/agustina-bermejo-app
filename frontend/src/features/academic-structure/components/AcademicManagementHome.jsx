@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { AlertTriangle, BookOpen, CalendarDays, ChevronRight, GraduationCap, Layers, Plus } from 'lucide-react';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { StatCard } from '@/components/StatCard';
 import { StatusPill } from '@/components/StatusPill';
 import { Notice } from '@/components/Notice';
@@ -32,7 +32,7 @@ function SectionHeading({ id, className = '', children }) {
 function KpiValue({ value, hint, highlighted = false }) {
   return (
     <div className="flex flex-col gap-1">
-      <span className={`font-heading text-size-26 font-bold ${highlighted ? 'text-brand' : 'text-ink'}`}>{value}</span>
+      <span className={`font-heading text-size-26 font-bold ${highlighted ? 'text-primary' : 'text-ink'}`}>{value}</span>
       <span className="text-size-12 text-ink-faint">{hint}</span>
     </div>
   );
@@ -88,10 +88,10 @@ function KpiGridSkeleton() {
   return (
     <div className="grid grid-cols-2 gap-3 md:grid-cols-4" aria-busy="true" data-testid="management-home-skeleton">
       {[0, 1, 2, 3].map((index) => (
-        <GlassCard key={index} className="flex flex-col gap-3 p-3 md:p-5">
+        <Card key={index} className="flex flex-col gap-3 p-3 md:p-5">
           <Skeleton className="h-3 w-3/5" />
           <Skeleton className="h-7 w-2/5" />
-        </GlassCard>
+        </Card>
       ))}
     </div>
   );
@@ -99,12 +99,12 @@ function KpiGridSkeleton() {
 
 function PanelSkeleton() {
   return (
-    <GlassCard className="flex flex-col gap-3 p-4" aria-busy="true">
+    <Card className="flex flex-col gap-3 p-4" aria-busy="true">
       <Skeleton className="h-4 w-1/3" />
       <Skeleton className="h-4 w-full" />
       <Skeleton className="h-4 w-full" />
       <Skeleton className="h-4 w-4/5" />
-    </GlassCard>
+    </Card>
   );
 }
 
@@ -171,7 +171,7 @@ function UpcomingEventsPanel({ events }) {
   const hasMore = events.length > MAX_VISIBLE_EVENTS;
   const visible = showAll ? events : events.slice(0, MAX_VISIBLE_EVENTS);
   return (
-    <GlassCard className="flex min-w-0 flex-col gap-3 p-4" aria-labelledby="management-home-events" role="region">
+    <Card className="flex min-w-0 flex-col gap-3 p-4" aria-labelledby="management-home-events" role="region">
       <SectionHeading id="management-home-events">Próximos eventos</SectionHeading>
       {events.length === 0 ? (
         <div className="flex flex-col items-center gap-1 py-6 text-center">
@@ -195,7 +195,7 @@ function UpcomingEventsPanel({ events }) {
           )}
         </>
       )}
-    </GlassCard>
+    </Card>
   );
 }
 
@@ -210,7 +210,7 @@ function RecentPublishedPrograms({ programs, onViewAll }) {
           <li key={program.id} className="border-t border-border first:border-t-0">
             <Link
               to={`${BASE_PATH}/carreras/${program.id}`}
-              className="flex min-h-11 items-center justify-between gap-2 text-size-14 font-semibold text-ink hover:text-brand"
+              className="flex min-h-11 items-center justify-between gap-2 text-size-14 font-semibold text-ink hover:text-primary"
             >
               <span className="min-w-0 truncate">{program.name}</span>
               <ChevronRight className="h-4 w-4 shrink-0 text-ink-faint" aria-hidden="true" />
@@ -231,7 +231,7 @@ function RecentPublishedPrograms({ programs, onViewAll }) {
 function QuickActionsPanel({ summary, onNewCohort, onViewAllPublished }) {
   const navigate = useNavigate();
   return (
-    <GlassCard className="flex min-w-0 flex-col gap-3 p-4" aria-labelledby="management-home-actions" role="region">
+    <Card className="flex min-w-0 flex-col gap-3 p-4" aria-labelledby="management-home-actions" role="region">
       <SectionHeading id="management-home-actions">Acciones frecuentes</SectionHeading>
       <div className="grid grid-cols-2 gap-2">
         <Button variant="outline" className="min-h-11 justify-start md:min-h-8" onClick={() => navigate(`${BASE_PATH}/nueva`)}>
@@ -258,7 +258,7 @@ function QuickActionsPanel({ summary, onNewCohort, onViewAllPublished }) {
       </div>
       <SectionHeading id="management-home-recent" className="mt-2">Carreras publicadas recientemente</SectionHeading>
       <RecentPublishedPrograms programs={summary.recentPublishedPrograms} onViewAll={onViewAllPublished} />
-    </GlassCard>
+    </Card>
   );
 }
 
@@ -281,9 +281,9 @@ export function AcademicManagementHome({ onViewAllPublishedPrograms }) {
 
   if (isError) {
     return (
-      <GlassCard className="p-4">
+      <Card className="p-4">
         <LoadErrorState onRetry={refetch} resource="el resumen" bare />
-      </GlassCard>
+      </Card>
     );
   }
 

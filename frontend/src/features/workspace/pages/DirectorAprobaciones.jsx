@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { ChevronRight } from 'lucide-react';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { PageContainer } from '@/components/PageContainer';
 import { StatCard } from '@/components/StatCard';
 import { EmptyState } from '@/components/EmptyState';
@@ -35,7 +35,7 @@ function PreviewRow({ to, title, dateLabel, date }) {
   return (
     <Link
       to={to}
-      className="flex items-center justify-between gap-4 rounded-2xl px-4 py-2.5 transition-colors hover:bg-(--row-hover)"
+      className="flex items-center justify-between gap-4 rounded-control px-4 py-2.5 transition-colors hover:bg-(--row-hover)"
     >
       <div className="text-size-13-5 font-semibold text-ink">{title}</div>
       <div className="text-size-12 text-ink-faint">{dateLabel} {formatearFecha(date) ?? '—'} · {ageLabel(date)}</div>
@@ -47,10 +47,10 @@ function SeccionPreview({ titulo, ruta, cargando, fallo, items, tituloVacio, ren
   const total = items.length;
 
   return (
-    <GlassCard className="flex flex-col gap-1 p-4">
+    <Card className="flex flex-col gap-1 p-4">
       <Link
         to={ruta}
-        className="flex items-center justify-between rounded-xl px-2 pb-2 transition-colors hover:bg-(--row-hover)"
+        className="flex items-center justify-between rounded-card px-2 pb-2 transition-colors hover:bg-(--row-hover)"
       >
         <div className="font-heading text-size-14-5 font-semibold text-ink">{titulo}</div>
         <div className="flex items-center gap-1 text-size-12-5 font-semibold text-primary">
@@ -69,7 +69,7 @@ function SeccionPreview({ titulo, ruta, cargando, fallo, items, tituloVacio, ren
       ) : (
         items.slice(0, PREVIEW).map(renderItem)
       )}
-    </GlassCard>
+    </Card>
   );
 }
 
@@ -130,7 +130,7 @@ export function DirectorAprobaciones() {
           <Link
             key={r.id}
             to="/director/aprobaciones/facturacion"
-            className="flex items-center justify-between gap-4 rounded-2xl px-4 py-2.5 transition-colors hover:bg-(--row-hover)"
+            className="flex items-center justify-between gap-4 rounded-control px-4 py-2.5 transition-colors hover:bg-(--row-hover)"
           >
             <div className="text-size-13-5 font-semibold text-ink">
               {r.operationLabel} · {r.studentName ?? r.summary}

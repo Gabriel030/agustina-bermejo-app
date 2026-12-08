@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { PageContainer } from '@/components/PageContainer';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -32,7 +32,7 @@ export function DataImportNewPage() {
       <Link to={LIST_PATH} className="w-fit text-size-14 font-semibold text-primary hover:underline">
         Volver a Importación inicial
       </Link>
-      <GlassCard className="max-w-xl p-5">
+      <Card className="max-w-xl p-5">
         <form onSubmit={handleSubmit} className="flex flex-col gap-4">
           <div className="flex flex-col gap-1.5">
             <label htmlFor="import-name" className="text-size-14 font-medium text-ink">
@@ -49,7 +49,7 @@ export function DataImportNewPage() {
             </Button>
           </div>
         </form>
-      </GlassCard>
+      </Card>
     </PageContainer>
   );
 }

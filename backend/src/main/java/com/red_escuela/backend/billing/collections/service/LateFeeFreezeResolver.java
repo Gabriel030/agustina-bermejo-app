@@ -2,7 +2,7 @@ package com.red_escuela.backend.billing.collections.service;
 
 import com.red_escuela.backend.billing.collections.domain.LateFeeFreeze;
 import com.red_escuela.backend.billing.configuration.domain.LatePaymentTerms;
-import com.red_escuela.backend.enrollment.usecase.EnrollmentLifecycleQuery;
+import com.red_escuela.backend.enrollment.api.EnrollmentLifecycleFinder;
 import org.springframework.stereotype.Component;
 
 import java.time.LocalDate;
@@ -11,9 +11,9 @@ import java.util.Optional;
 @Component
 public class LateFeeFreezeResolver {
 
-    private final EnrollmentLifecycleQuery enrollmentLifecycle;
+    private final EnrollmentLifecycleFinder enrollmentLifecycle;
 
-    public LateFeeFreezeResolver(EnrollmentLifecycleQuery enrollmentLifecycle) {
+    public LateFeeFreezeResolver(EnrollmentLifecycleFinder enrollmentLifecycle) {
         this.enrollmentLifecycle = enrollmentLifecycle;
     }
 

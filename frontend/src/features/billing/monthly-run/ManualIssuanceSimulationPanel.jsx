@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Check, FlaskConical, RefreshCw, Send, TriangleAlert, X } from 'lucide-react';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { Skeleton } from '@/components/Skeleton';
 import { StatusPill } from '@/components/StatusPill';
 import { Button } from '@/components/ui/button';
@@ -20,7 +20,7 @@ import {
 
 function Kpi({ label, children }) {
   return (
-    <div className="flex min-w-0 flex-col gap-0.5 rounded-xl bg-neutral-bg px-4 py-3">
+    <div className="flex min-w-0 flex-col gap-0.5 rounded-card bg-neutral-bg px-4 py-3">
       <span className="text-xs text-ink-faint">{label}</span>
       <span className="text-xl font-semibold tabular-nums text-ink">{children}</span>
     </div>
@@ -42,7 +42,7 @@ function Preconditions({ checks }) {
 
 function SimulationLines({ lines }) {
   return (
-    <details className="rounded-xl border border-border-soft px-4 py-2 text-sm">
+    <details className="rounded-card border border-border-soft px-4 py-2 text-sm">
       <summary className="cursor-pointer font-medium text-ink">Ver detalle por inscripción</summary>
       <ul className="mt-2 flex max-h-72 flex-col divide-y divide-border-soft overflow-y-auto">
         {lines.map((line) => (
@@ -78,9 +78,9 @@ export function ManualIssuanceSimulationPanel({ period, run, isCurrentPeriod, is
   const canIssue = isDirector && checks.every((check) => check.ok);
 
   return (
-    <GlassCard className="flex flex-col gap-4 p-4" aria-label="Simulación de la emisión" data-testid="simulation-panel">
+    <Card className="flex flex-col gap-4 p-4" aria-label="Simulación de la emisión" data-testid="simulation-panel">
       <div className="flex flex-wrap items-center gap-2">
-        <FlaskConical className="size-5 text-brand" aria-hidden="true" />
+        <FlaskConical className="size-5 text-primary" aria-hidden="true" />
         <h2 className="font-heading text-base font-semibold text-ink">Simulación de {formatPeriod(period)}</h2>
         {simulationValid && <StatusPill tone="success">Válida hoy</StatusPill>}
         <div className="ml-auto">
@@ -93,13 +93,13 @@ export function ManualIssuanceSimulationPanel({ period, run, isCurrentPeriod, is
       {simulation.isPending && (
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4" data-testid="simulation-loading">
           {[0, 1, 2, 3].map((index) => (
-            <Skeleton key={index} className="h-16 w-full rounded-xl" />
+            <Skeleton key={index} className="h-16 w-full rounded-card" />
           ))}
         </div>
       )}
 
       {simulation.isError && (
-        <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-danger-bg px-4 py-3 text-sm text-danger">
+        <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-card bg-danger-bg px-4 py-3 text-sm text-danger">
           <span>No pudimos simular la emisión.</span>
           <Button type="button" variant="outline" size="sm" onClick={onRerun}>
             Reintentar
@@ -116,13 +116,13 @@ export function ManualIssuanceSimulationPanel({ period, run, isCurrentPeriod, is
             <Kpi label="Vencen">{dueDateText(summary)}</Kpi>
           </div>
           {summary.failingCount > 0 && (
-            <div role="alert" className="flex items-start gap-3 rounded-2xl border border-warning/40 bg-warning-bg p-3 text-sm text-ink">
+            <div role="alert" className="flex items-start gap-3 rounded-control border border-warning/40 bg-warning-bg p-3 text-sm text-ink">
               <TriangleAlert className="mt-0.5 size-4 shrink-0 text-warning" aria-hidden="true" />
               <span>{summary.failingCount === 1 ? '1 inscripción fallaría y no se emitiría.' : `${summary.failingCount} inscripciones fallarían y no se emitirían.`}</span>
             </div>
           )}
           {result.alerts.map((alert) => (
-            <div key={alert.id} className="flex items-start gap-3 rounded-2xl border border-warning/40 bg-warning-bg p-3 text-sm text-ink">
+            <div key={alert.id} className="flex items-start gap-3 rounded-control border border-warning/40 bg-warning-bg p-3 text-sm text-ink">
               <TriangleAlert className="mt-0.5 size-4 shrink-0 text-warning" aria-hidden="true" />
               <span>{alert.message}</span>
             </div>
@@ -160,6 +160,6 @@ export function ManualIssuanceSimulationPanel({ period, run, isCurrentPeriod, is
           }}
         />
       )}
-    </GlassCard>
+    </Card>
   );
 }

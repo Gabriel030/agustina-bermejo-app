@@ -4,7 +4,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
 import { toast } from 'sonner';
 import { PageContainer } from '@/components/PageContainer';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useDebouncedValue } from '@/hooks/useDebouncedValue';
@@ -143,7 +143,7 @@ export function DiscountDefinitionFormPage({ mode }) {
         </Link>
       </Button>
       <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
-        <GlassCard className="p-5">
+        <Card className="p-5">
           <form id="discount-definition-form" onSubmit={handleSubmit} noValidate className="flex flex-col gap-4">
             <div className="grid gap-4 sm:grid-cols-2">
               <FormField id="definition-name" label="Nombre" error={fieldError('name')} className="sm:col-span-2">
@@ -298,13 +298,13 @@ export function DiscountDefinitionFormPage({ mode }) {
               </Button>
             </div>
           </form>
-        </GlassCard>
+        </Card>
 
         <aside className="flex flex-col gap-4">
           <ValidationPanel state={panelState} />
           <ExamplePanel values={values} />
           {!isDirector && (
-            <p className="rounded-xl bg-neutral-bg px-4 py-3 text-sm text-ink-soft">
+            <p className="rounded-card bg-neutral-bg px-4 py-3 text-sm text-ink-soft">
               Tu propuesta queda pendiente hasta que el director la apruebe. No se publica antes.
             </p>
           )}

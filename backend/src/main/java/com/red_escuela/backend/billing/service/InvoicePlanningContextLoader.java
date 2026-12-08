@@ -24,8 +24,7 @@ import com.red_escuela.backend.billing.note.repository.CreditNoteRepository;
 import com.red_escuela.backend.billing.repository.PaymentPlanSelectionRepository;
 import com.red_escuela.backend.billing.repository.ProgramYearBillingTemplateRepository;
 import com.red_escuela.backend.enrollment.entity.ProgramEnrollment;
-import com.red_escuela.backend.enrollment.api.ProgramEnrollmentNotFoundException;
-import com.red_escuela.backend.enrollment.repository.ProgramEnrollmentRepository;
+import com.red_escuela.backend.enrollment.api.ProgramEnrollmentFinder;
 import com.red_escuela.backend.enrollment.entity.ProgramEnrollmentStatus;
 import com.red_escuela.backend.enrollment.api.ProgramProgressReader;
 import org.springframework.beans.factory.annotation.Value;
@@ -47,7 +46,7 @@ public class InvoicePlanningContextLoader {
     private final CreditNoteRepository creditNoteRepository;
     private final PaymentPlanSelectionRepository selectionRepository;
     private final ProgramProgressReader programProgressReader;
-    private final ProgramEnrollmentRepository programEnrollmentRepository;
+    private final ProgramEnrollmentFinder programEnrollmentFinder;
     private final YearCycleFactory cycleFactory;
     private final BillingConfigurationReader configurationReader;
 
@@ -56,13 +55,13 @@ public class InvoicePlanningContextLoader {
     public InvoicePlanningContextLoader(ProgramYearBillingTemplateRepository templateRepository, AcademicReferenceFinder academicReferenceFinder,
                                        InvoiceRepository invoiceRepository, CreditNoteRepository creditNoteRepository, PaymentPlanSelectionRepository selectionRepository,
                                        ProgramProgressReader programProgressReader,
-                                       ProgramEnrollmentRepository programEnrollmentRepository,
+                                       ProgramEnrollmentFinder programEnrollmentFinder,
                                        YearCycleFactory cycleFactory, BillingConfigurationReader configurationReader,
                                        EnrollmentPaymentStandingQuery standingQuery) {
         this.standingQuery = standingQuery;
         this.cycleFactory = cycleFactory;
         this.configurationReader = configurationReader;
-        this.programEnrollmentRepository = programEnrollmentRepository;
+        this.programEnrollmentFinder = programEnrollmentFinder;
         this.templateRepository = templateRepository;
         this.academicReferenceFinder = academicReferenceFinder;
         this.invoiceRepository = invoiceRepository;
@@ -79,8 +78,7 @@ public class InvoicePlanningContextLoader {
     }
 
     public PlanningContext load(ProgramEnrollment detached, YearMonth month, LocalDate today, LocalDate issueDate) {
-        ProgramEnrollment enrollment = programEnrollmentRepository.findById(detached.getId())
-                .orElseThrow(() -> new ProgramEnrollmentNotFoundException(detached.getId()));
+        ProgramEnrollment enrollment = programEnrollmentFinder.find(detached.getId());
         Long enrollmentId = enrollment.getId();
         boolean active = enrollment.getStatus() == ProgramEnrollmentStatus.ENROLLED || enrollment.getStatus() == ProgramEnrollmentStatus.PAUSED;
         boolean suspended = standingQuery.findStandingOfProgramEnrollment(enrollment.getId())

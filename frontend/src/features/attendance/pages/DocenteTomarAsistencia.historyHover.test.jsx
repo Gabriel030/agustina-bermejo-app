@@ -48,7 +48,7 @@ describe('TabHistorial hover', () => {
     fireEvent.mouseOver(cell);
 
     expect(statusReads.count).toBeLessThanOrEqual(DATES + 2);expect(statusReads.count).toBeLessThanOrEqual(DATES + 2);
-    expect(row.firstChild).toHaveClass('bg-brand');
+    expect(row.firstChild).toHaveClass('bg-primary');
   });
 
   it('highlights the hovered date column and clears it on leaving the table', async () => {

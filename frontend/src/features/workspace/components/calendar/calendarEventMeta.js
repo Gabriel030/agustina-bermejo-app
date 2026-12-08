@@ -1,7 +1,7 @@
 import { formatDayLong } from '@/features/workspace/lib/studentCalendar';
 
 const TYPE_META = {
-  CLASS: { label: 'Clase', glyph: '●', tone: 'text-brand', bar: 'border-l-brand' },
+  CLASS: { label: 'Clase', glyph: '●', tone: 'text-primary', bar: 'border-l-primary' },
   HOLIDAY: { label: 'Feriado', glyph: '◆', tone: 'text-warning-ink', bar: 'border-l-warning' },
   EXAM_BOARD: { label: 'Mesa de examen', glyph: '■', tone: 'text-success-ink', bar: 'border-l-success' },
 };

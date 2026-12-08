@@ -2,7 +2,7 @@ import { newIdempotencyKey } from '@/api/idempotencyKey';
 import { useEffect, useRef, useState } from 'react';
 import { AlertTriangle, Clock } from 'lucide-react';
 import { StickyActionBar } from '@/components/StickyActionBar';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { Button } from '@/components/ui/button';
 import { InvoiceCoverageList } from '@/features/billing/components/InvoiceCoverageList';
 import { BankTransferReceiptFields } from '@/components/billing/BankTransferReceiptFields';
@@ -177,7 +177,7 @@ export function BankTransferReceiptForm({
 
   return (
     <form ref={formRef} onSubmit={handleSubmit} noValidate className="flex flex-col gap-4">
-      <GlassCard className="flex flex-col gap-4 p-5">
+      <Card className="flex flex-col gap-4 p-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="font-heading text-base font-bold text-ink">{copy.coverageTitle}</h2>
           <span className="inline-flex items-center gap-1.5 rounded-full bg-neutral-bg px-3 py-1 text-xs font-semibold text-ink-soft">
@@ -194,9 +194,9 @@ export function BankTransferReceiptForm({
           audience={audience}
         />
         <p className="text-xs text-ink-faint">{copy.dateHint}</p>
-      </GlassCard>
+      </Card>
 
-      <GlassCard className="flex flex-col gap-4 p-5">
+      <Card className="flex flex-col gap-4 p-5">
         <h2 className="font-heading text-base font-bold text-ink">Datos del comprobante</h2>
         <BankTransferReceiptFields fields={fields} errors={errors} holderHint={copy.holderHint} />
 
@@ -213,7 +213,7 @@ export function BankTransferReceiptForm({
         </div>
 
         {duplicate && (
-          <div role="alert" className="flex flex-col gap-3 rounded-xl border border-danger/40 bg-danger-bg p-4">
+          <div role="alert" className="flex flex-col gap-3 rounded-card border border-danger/40 bg-danger-bg p-4">
             <div className="flex items-start gap-3">
               <AlertTriangle className="mt-0.5 size-5 shrink-0 text-danger" aria-hidden="true" />
               <div className="flex flex-col gap-0.5">
@@ -233,11 +233,11 @@ export function BankTransferReceiptForm({
         )}
 
         {formMessage && (
-          <p role="alert" className="rounded-xl border border-danger/40 bg-danger-bg p-4 text-sm text-ink">
+          <p role="alert" className="rounded-card border border-danger/40 bg-danger-bg p-4 text-sm text-ink">
             {formMessage}
           </p>
         )}
-      </GlassCard>
+      </Card>
 
       <StickyActionBar
         summary={formatMoney({ amount: Number.isFinite(amount) ? amount.toFixed(2) : '0.00', currency })}

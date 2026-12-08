@@ -35,7 +35,7 @@ export function NoticeEditor({ notice, availableTypes, onSave, onCancel }) {
   }
 
   return (
-    <form onSubmit={submit} aria-label={notice ? 'Editar aviso' : 'Agregar aviso'} className="flex flex-col gap-4 rounded-2xl border border-border bg-neutral-bg/40 p-4">
+    <form onSubmit={submit} aria-label={notice ? 'Editar aviso' : 'Agregar aviso'} className="flex flex-col gap-4 rounded-control border border-border bg-neutral-bg/40 p-4">
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="notice-type">Tipo de aviso</Label>

@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { toast } from 'sonner';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { EmptyState } from '@/components/EmptyState';
 import { PageContainer } from '@/components/PageContainer';
 import { Stepper } from '@/components/Stepper';
@@ -83,7 +83,7 @@ export function AvisoWizard() {
   if (sinAcceso) {
     return (
       <PageContainer title="Nuevo aviso">
-        <GlassCard className="p-4">
+        <Card className="p-4">
           <EmptyState
             icon="🔒"
             title="No podés publicar avisos en esta comisión"
@@ -94,7 +94,7 @@ export function AvisoWizard() {
               </Button>
             }
           />
-        </GlassCard>
+        </Card>
       </PageContainer>
     );
   }
@@ -102,14 +102,14 @@ export function AvisoWizard() {
   return (
     <PageContainer title="Nuevo aviso">
       {!esCurso && (
-        <GlassCard className="p-5">
+        <Card className="p-5">
           <Stepper
             pasos={PASOS}
             pasoActual={paso}
             pasosVisitados={pasosVisitados}
             onStepClick={(key) => setPaso(key)}
           />
-        </GlassCard>
+        </Card>
       )}
 
       {paso === 'destinatarios' ? (
@@ -135,12 +135,12 @@ export function AvisoWizard() {
       ) : (
         <>
           {esCurso ? (
-            <div className="flex flex-wrap items-center gap-2.5 rounded-2xl border border-brand/20 bg-accent-soft/55 px-4 py-2.5 text-size-12-5">
+            <div className="flex flex-wrap items-center gap-2.5 rounded-control border border-primary/20 bg-accent-soft/55 px-4 py-2.5 text-size-12-5">
               <span className="text-size-12 font-bold uppercase tracking-[0.05em] text-ink-faint">Para</span>
               <span className="font-bold text-ink">Todo el curso</span>
             </div>
           ) : (
-            <div className="flex flex-wrap items-center gap-2.5 rounded-2xl border border-brand/20 bg-accent-soft/55 px-4 py-2.5 text-size-12-5">
+            <div className="flex flex-wrap items-center gap-2.5 rounded-control border border-primary/20 bg-accent-soft/55 px-4 py-2.5 text-size-12-5">
               <span className="text-size-12 font-bold uppercase tracking-[0.05em] text-ink-faint">Para</span>
               <span className="font-bold text-ink">{preview?.label ?? 'Toda la comisión'}</span>
               <StatusPill tone="accent">{alcanzados === 1 ? '1 alumno' : `${alcanzados} alumnos`}</StatusPill>

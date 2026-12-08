@@ -18,7 +18,7 @@ export function FirstDirectorConfirmDialog({ open, onOpenChange, form, onConfirm
       onOpenChange={onOpenChange}
       title="¿Crear el primer Director?"
       description={
-        <span className="flex items-center gap-2 rounded-md bg-warning-bg px-3 py-2.5 font-bold text-warning-ink">
+        <span className="flex items-center gap-2 rounded-control bg-warning-bg px-3 py-2.5 font-bold text-warning-ink">
           <AlertTriangle className="h-4 w-4 shrink-0" aria-hidden="true" />
           Se envía un email y no se puede deshacer.
         </span>
@@ -33,7 +33,7 @@ export function FirstDirectorConfirmDialog({ open, onOpenChange, form, onConfirm
         <SummaryItem label="Director">
           {form.firstName.trim()} {form.lastName.trim()} · <span className="tabular-nums">{documentLabel(form.documentType)} {form.documentNumber.trim()}</span>
         </SummaryItem>
-        <SummaryItem label="Email para crear su contraseña"><span className="text-brand">{form.email.trim()}</span></SummaryItem>
+        <SummaryItem label="Email para crear su contraseña"><span className="text-primary">{form.email.trim()}</span></SummaryItem>
       </dl>
     </ConfirmActionDialog>
   );

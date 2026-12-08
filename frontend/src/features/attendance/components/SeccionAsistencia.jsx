@@ -1,7 +1,7 @@
 import { ERROR_MESSAGES } from '@/api/describeError';
 import { useState } from 'react';
 import { AlertTriangle, CheckCircle2, Upload } from 'lucide-react';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { Notice } from '@/components/Notice';
 import { Skeleton } from '@/components/Skeleton';
 import { Button } from '@/components/ui/button';
@@ -82,7 +82,7 @@ function InasistenciasJustificadas({ registros }) {
       <div className="mb-2 text-size-12 font-semibold text-ink-faint">Inasistencias justificadas</div>
       <div className="flex flex-col gap-1.5">
         {justificadas.map((r) => (
-          <div key={r.id} className="flex flex-col gap-1 rounded-lg border border-border px-3 py-2 text-size-13">
+          <div key={r.id} className="flex flex-col gap-1 rounded-control border border-border px-3 py-2 text-size-13">
             <div className="flex items-center justify-between">
               <span className="text-ink">
                 {new Date(`${r.classDate}T00:00:00`).toLocaleDateString('es-AR', { day: 'numeric', month: 'long', year: 'numeric' })}
@@ -110,10 +110,10 @@ export function SeccionAsistencia({ sectionEnrollmentId }) {
 
   if (cargandoResumen) {
     return (
-      <GlassCard className="flex flex-col gap-4 p-5">
+      <Card className="flex flex-col gap-4 p-5">
         <div className="font-heading text-size-15 font-semibold text-ink">Asistencia</div>
         <Skeleton className="h-24" />
-      </GlassCard>
+      </Card>
     );
   }
 
@@ -139,7 +139,7 @@ export function SeccionAsistencia({ sectionEnrollmentId }) {
   }
 
   return (
-    <GlassCard className="flex flex-col gap-5 p-5">
+    <Card className="flex flex-col gap-5 p-5">
       <div className="flex items-center gap-2">
         <div className="font-heading text-size-15 font-semibold text-ink">Asistencia</div>
         <StaleStamp dataUpdatedAt={dataUpdatedAt} isFetching={actualizandoResumen} isError={errorResumen} hasData={resumen !== undefined} />
@@ -181,7 +181,7 @@ export function SeccionAsistencia({ sectionEnrollmentId }) {
             <div className="mb-2 text-size-12 font-semibold text-ink-faint">Calendario de clases</div>
             <div className="flex gap-4 overflow-x-auto pb-2">
               {meses.map((grupo) => (
-                <div key={`${grupo.anio}-${grupo.mes}`} className="flex w-56 shrink-0 flex-col gap-2 rounded-xl border border-border p-3">
+                <div key={`${grupo.anio}-${grupo.mes}`} className="flex w-56 shrink-0 flex-col gap-2 rounded-card border border-border p-3">
                   <div className="text-size-12 font-bold text-ink-faint">
                     {MESES[grupo.mes - 1]} {grupo.anio}
                   </div>
@@ -193,7 +193,7 @@ export function SeccionAsistencia({ sectionEnrollmentId }) {
                         disabled={dia.status !== 'ABSENT'}
                         onClick={() => setDiaSeleccionado(dia)}
                         title={TITULO_DIA[dia.status] ?? 'Justificar'}
-                        className={`flex h-7 w-7 items-center justify-center rounded-lg text-size-12 font-bold ${COLOR_DIA[dia.status] ?? 'bg-neutral-bg text-ink-faint'}`}
+                        className={`flex h-7 w-7 items-center justify-center rounded-control text-size-12 font-bold ${COLOR_DIA[dia.status] ?? 'bg-neutral-bg text-ink-faint'}`}
                       >
                         {Number(dia.classDate.split('-')[2])}
                       </button>
@@ -209,7 +209,7 @@ export function SeccionAsistencia({ sectionEnrollmentId }) {
       )}
 
       <Dialog open={!!diaSeleccionado} onOpenChange={cerrarModal}>
-        <DialogContent className="max-w-sm rounded-xl border border-border bg-surface p-6 text-ink">
+        <DialogContent className="max-w-sm rounded-card border border-border bg-surface p-6 text-ink">
           <DialogHeader>
             <DialogTitle>{diaSeleccionado?.justificationRejectionReason ? 'Volver a justificar' : 'Justificar inasistencia'}</DialogTitle>
           </DialogHeader>
@@ -228,7 +228,7 @@ export function SeccionAsistencia({ sectionEnrollmentId }) {
             </Notice>
           )}
           <label
-            className={`flex cursor-pointer flex-col items-center justify-center gap-1.5 rounded-xl border border-dashed px-4 py-8 text-center transition-colors hover:bg-neutral-bg ${
+            className={`flex cursor-pointer flex-col items-center justify-center gap-1.5 rounded-card border border-dashed px-4 py-8 text-center transition-colors hover:bg-neutral-bg ${
               archivo ? 'border-success bg-success-bg' : 'border-border'
             }`}
           >
@@ -245,7 +245,7 @@ export function SeccionAsistencia({ sectionEnrollmentId }) {
             </Notice>
           )}
           <DialogFooter>
-            <Button variant="outline" className="rounded-xl" onClick={() => cerrarModal(false)}>
+            <Button variant="outline" className="rounded-card" onClick={() => cerrarModal(false)}>
               Cancelar
             </Button>
             <OfflineAwareButton variant="primary" onClick={confirmarJustificacion} disabled={!archivo || justificar.isPending}>
@@ -254,6 +254,6 @@ export function SeccionAsistencia({ sectionEnrollmentId }) {
           </DialogFooter>
         </DialogContent>
       </Dialog>
-    </GlassCard>
+    </Card>
   );
 }

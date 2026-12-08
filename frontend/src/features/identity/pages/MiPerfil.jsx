@@ -6,7 +6,7 @@ import { SEX_LABEL } from '@/features/identity/lib/person';
 import { DocumentField } from '@/components/DocumentField';
 import { Notice } from '@/components/Notice';
 import { PageContainer } from '@/components/PageContainer';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -114,12 +114,12 @@ function AvatarUpload() {
         size="inline"
         onClick={() => fileRef.current?.click()}
         disabled={subir.isPending}
-        className="group relative size-16 shrink-0 overflow-hidden rounded-2xl hover:bg-transparent hover:opacity-90"
+        className="group relative size-16 shrink-0 overflow-hidden rounded-control hover:bg-transparent hover:opacity-90"
       >
         {avatarUrl ? (
           <img src={avatarUrl} alt="Avatar" className="h-full w-full object-cover" />
         ) : (
-          <div className="flex h-full w-full items-center justify-center bg-brand font-heading text-size-20 font-bold text-on-accent">
+          <div className="flex h-full w-full items-center justify-center bg-primary font-heading text-size-20 font-bold text-on-accent">
             {iniciales(perfil?.nombre, perfil?.apellido)}
           </div>
         )}
@@ -335,7 +335,7 @@ function TabDatosPropiosForm({ perfil }) {
       {perfil?.legajo && (
         <div className="flex items-center gap-2">
           <span className="text-size-12 font-medium uppercase tracking-wider text-ink-faint">Legajo</span>
-          <span className="rounded-full bg-accent-soft px-3 py-0.5 text-size-13 font-semibold text-brand">
+          <span className="rounded-full bg-accent-soft px-3 py-0.5 text-size-13 font-semibold text-primary">
             #{perfil.legajo}
           </span>
         </div>
@@ -451,7 +451,7 @@ function TabDatosPropiosForm({ perfil }) {
       {guardado && <p className="text-size-13 text-success">Datos guardados.</p>}
 
       {confirmRows ? (
-        <GlassCard className="flex flex-col gap-3 bg-neutral-bg/30 p-4 shadow-none">
+        <Card className="flex flex-col gap-3 bg-neutral-bg/30 p-4 shadow-none">
           <h3 className="font-heading text-size-15 font-semibold text-ink">Confirmá los cambios sensibles</h3>
           <ChangeDiffTable rows={confirmRows} />
           <div>
@@ -488,7 +488,7 @@ function TabDatosPropiosForm({ perfil }) {
               {actualizar.isPending ? 'Guardando...' : 'Confirmar cambios'}
             </Button>
           </div>
-        </GlassCard>
+        </Card>
       ) : (
         <div className="flex justify-end">
           <Button type="submit" disabled={actualizar.isPending}>
@@ -592,7 +592,7 @@ export function TabSeguridad() {
         ) : sesiones?.length ? (
           <div className="flex flex-col gap-2">
             {sesiones.map((s) => (
-              <div key={s.id} className="flex items-center justify-between rounded-lg border border-border px-4 py-2.5">
+              <div key={s.id} className="flex items-center justify-between rounded-control border border-border px-4 py-2.5">
                 <div>
                   <div className="text-size-13 font-medium text-ink">
                     Sesión #{s.id}
@@ -630,7 +630,7 @@ export function MiPerfil() {
     <PageContainer title="Mi perfil" description="Administrá tus datos personales, seguridad y notificaciones.">
       <InstallPrompt />
 
-      <GlassCard className="flex flex-col gap-6 p-5 sm:p-7">
+      <Card className="flex flex-col gap-6 p-5 sm:p-7">
         <Tabs defaultValue="datos">
           <TabsList variant="line" className="mb-6">
             <TabsTrigger value="datos">Mis datos</TabsTrigger>
@@ -654,7 +654,7 @@ export function MiPerfil() {
             <LegalAcceptancesTab />
           </TabsContent>
         </Tabs>
-      </GlassCard>
+      </Card>
 
       <RoleEntryPreference />
     </PageContainer>

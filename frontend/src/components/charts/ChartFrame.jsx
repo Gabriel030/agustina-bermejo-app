@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { BarChart3, Table2 } from 'lucide-react';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { Skeleton } from '@/components/Skeleton';
 import { EmptyState } from '@/components/EmptyState';
 import { Button } from '@/components/ui/button';
@@ -38,7 +38,7 @@ export function ChartFrame({
   const toggleLabel = showTable ? 'Ver como gráfico' : 'Ver como tabla';
 
   return (
-    <GlassCard className={`flex min-w-0 flex-col gap-3 p-5 ${className ?? ''}`}>
+    <Card className={`flex min-w-0 flex-col gap-3 p-5 ${className ?? ''}`}>
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <div className="flex items-center gap-1.5">
@@ -99,6 +99,6 @@ export function ChartFrame({
           {children}
         </div>
       )}
-    </GlassCard>
+    </Card>
   );
 }

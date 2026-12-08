@@ -187,7 +187,7 @@ export function GradeGridTable({ students, columns = NO_COLUMNS, mode = 'course'
 
   return (
     <div className="relative min-w-0 max-w-full" data-board-grid={boardMode ? '' : undefined}>
-      <div ref={scrollRef} className="max-h-[62vh] max-w-full overflow-auto rounded-xl">
+      <div ref={scrollRef} className="max-h-[62vh] max-w-full overflow-auto rounded-card">
         <Table containerClassName="overflow-visible" className="w-max min-w-full border-separate border-spacing-0">
           <TableHeader className="bg-dialog-bg">
             <TableRow className="hover:bg-transparent">
@@ -298,7 +298,7 @@ export function GradeGridTable({ students, columns = NO_COLUMNS, mode = 'course'
         aria-hidden="true"
         data-testid="overflow-indicator"
         className={cn(
-          'pointer-events-none absolute inset-y-0 right-[56px] flex w-9 items-center justify-end rounded-r-xl bg-dialog-bg pr-1 text-ink-soft shadow-(--sh-sticky-right) transition-opacity md:right-[72px]',
+          'pointer-events-none absolute inset-y-0 right-[56px] flex w-9 items-center justify-end rounded-r-card bg-dialog-bg pr-1 text-ink-soft shadow-(--sh-sticky-right) transition-opacity md:right-[72px]',
           moreToRight ? 'opacity-100' : 'opacity-0',
         )}
       >

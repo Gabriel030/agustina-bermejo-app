@@ -9,7 +9,7 @@ Hay un único diseño: la dirección B (plana). No hay registro de diseños ni s
 - Único archivo: `frontend/src/theme/tokens.css`. El bloque `:root` define el modo claro y `:root[data-theme='dark']` el oscuro.
 - Toda variable se declara en los dos bloques. Un test comprueba que el oscuro redefine las mismas variables de color que el claro.
 - Modo oscuro: `data-theme` en `<html>`, que maneja `context/ThemeContext.jsx` (`useTheme()`) y el script anti-flash de `frontend/index.html`.
-- Mapeo a utilidades Tailwind: `frontend/src/index.css` (`@theme inline`): `bg-surface`, `text-ink`, `text-on-accent`, `text-brand`, `shadow-popover`, `rounded-card`, etc.
+- Mapeo a utilidades Tailwind: `frontend/src/index.css` (`@theme inline`): `bg-surface`, `text-ink`, `text-on-accent`, `text-primary`, `shadow-popover`, `rounded-card`, etc.
 - Cada par texto/fondo nuevo se suma a `TEXT_PAIRS` en `frontend/src/theme/tokens.test.js` (contraste AA); cada par que no es texto, a `NON_TEXT_PAIRS` (3:1).
 
 ## Cómo restilizar
@@ -31,6 +31,33 @@ Hay un único diseño: la dirección B (plana). No hay registro de diseños ni s
 - Botón primario, segmentado, navegación, tabla y pills: `--btn-*`, `--seg-*`, `--nav-*`, `--table-head*`, `--pill-*-fg`, `--row-*`.
 - Foco y superficies flotantes: `--focus-ring`, `--ring-surface`, `--popover-edge`.
 
+## Alias de color y mapa de tonos (DC-35, P-09)
+
+- Acento de marca: `primary` (`bg-primary`, `text-primary`, `border-primary`). `brand` queda retirado.
+- `accent` como utilidad de color queda retirado: el fondo pálido de hover y selección es `accent-soft` (`bg-accent-soft`). Nunca `text-accent-soft` para texto (sin contraste).
+- Peligro: `danger` (`text-danger`, `bg-danger-bg`). `destructive` queda retirado; la variante `destructive` de `Button` y `Badge` no cambia.
+- Neutro: `neutral-bg` y `neutral-ink`. `secondary` queda retirado; `text-muted-foreground` pasa a `text-ink-faint`. El fondo `muted` no se consolida en `neutral-bg`: las cajas neutras que son tarjetas se migran a `Card` en la rebanada de familia que las toque, con captura aprobada antes y después (DC-38, que resuelve P-17 en `docs/cell/decisions.md`). La guarda `noHandMadeNoticeBox` no cambia. Las excepciones de `bg-muted` que no se migran están listadas abajo.
+- Mapa de tonos confirmado: pendiente = aviso; en curso = acento; cerrado, vencido o ausente = neutro. Aplicarlo estado por estado es trabajo de las rebanadas E36-F a E36-I, no de los tokens.
+
+## Excepciones justificadas de `bg-muted` (DC-38, P-17)
+
+`bg-muted` queda vigente solo en estas categorías. No son deuda: no se migran a `Card` ni se consolidan. Cualquier otro uso fuera de `components/ui/` es una tarjeta neutra y se migra.
+
+- Zonas punteadas (borde discontinuo, para soltar o cargar archivos): `TemplateLogoField`, `SignatureField` y la zona de carga de `InscripcionWizard`.
+- Tiles, chips e íconos: contenedor de ícono de `AlumnoMisCursos`, `ProcedureRow`, tile de ícono de documento en `DetalleSolicitud` y `CurriculumSummaryBar`.
+- Calendario: `CalendarAgendaRow`, `CalendarEventButton`, día feriado y muestra de leyenda en `CalendarioConfiguracion`.
+- Bloques de código y comandos: `CodeWithCopy` y `CopyableCommand`. El `<code>` en línea de `BackupWhatIsBackedUp` también queda.
+- Monto anidado dentro de otra `Card`: el monto a pagar de `InscripcionWizard`, que queda como caja anidada.
+- Estados de hover, que no son fondo de caja: `hover:bg-muted` y `hover:bg-muted/50` en `SignatoryAccordionItem`, `PendingExceptionRow`, `NotificationBell`, `ReplacementAssignmentsPicker` y `PanelAgregarMateria`.
+
+Las capturas de cada migración (antes y después, claro, oscuro, 1280 y 390 px) se adjuntan al PR de la rebanada y las aprueba Gabriel.
+
+## Radios (DC-35, P-07)
+
+- `rounded-xl` pasa a `rounded-card` (0,75 rem) y `rounded-2xl` pasa a `rounded-control` (0,5 rem); ya tenían esos valores, así que no cambia el aspecto. Los nombres `xl` y `2xl` quedan retirados (`retiredRadiusNames.test.js`).
+- `rounded-md` y `rounded-lg` pasan a `rounded-control` (0,5 rem), con sus variantes de esquina y responsive; `rounded-[var(--radius-md|lg)]` pasa a `rounded-[var(--radius-control)]`. Ya tenían ese valor, así que no cambia el aspecto. Los tokens `--r-md`, `--r-lg`, `--radius-md` y `--radius-lg` se retiran, y los nombres `md` y `lg` quedan retirados en `retiredRadiusNames.test.js`.
+- Nombres vigentes: `rounded-control`, `rounded-card`, `rounded-dialog` (1 rem) y `rounded-full`. Siguen sin decidirse `rounded-sm`, `rounded-3xl`, `rounded-4xl` y el `rounded` sin sufijo.
+
 ## Guardas automáticas
 
 - `tokens.test.js`: paridad de variables entre claro y oscuro, contraste AA de `TEXT_PAIRS`, 3:1 de `NON_TEXT_PAIRS`, botón primario deshabilitado distinguible del habilitado, colores dentro de sRGB.
@@ -51,9 +78,9 @@ Hay un único diseño: la dirección B (plana). No hay registro de diseños ni s
 - Baselines en `e2e/specs/visual/__screenshots__/chromium/<spec>/b-<tema>-<viewport>/` (claro y oscuro, escritorio y móvil).
 - Verificar desde `e2e/`: `npm run test:visual -- -g "b-"` (ver abajo para actualizar).
 - Un cambio visual aprobado actualiza sus baselines en el mismo PR y el PR enumera cuáles cambiaron.
-- Pantallas piloto: `e2e/specs/visual/pilots.spec.js` (datos en `pilotsData.js`). Con el cierre de E36 son 14 pilotos y `npm run test:visual` lista 128 tests: 112 con baseline commiteado y 16 sin baseline hasta que corra `update_baselines` (pilotos `cierres-de-comision-listado`, `inicio-del-director`, `inicio-del-administrativo` y `dialogo-de-confirmacion` en claro y oscuro, 1280 y 390). El Inicio del Subdirector comparte pantalla con el de Administrativo (`RoleHome`) y no tiene piloto propio. `acta-de-cierre-tabla-ancha` corre solo en 1280 y `acta-de-cierre-exportar` solo en 390.
+- Pantallas piloto: `e2e/specs/visual/pilots.spec.js` (datos en `pilotsData.js`). Con el cierre de E36 son 14 pilotos y `npm run test:visual` lista 128 tests, todos con baseline commiteado (PR #1876; incluye los pilotos `cierres-de-comision-listado`, `inicio-del-director`, `inicio-del-administrativo` y `dialogo-de-confirmacion` en claro y oscuro, 1280 y 390). El Inicio del Subdirector comparte pantalla con el de Administrativo (`RoleHome`) y no tiene piloto propio. `acta-de-cierre-tabla-ancha` corre solo en 1280 y `acta-de-cierre-exportar` solo en 390.
 - Dónde corre: no corre en cada PR. El job `visual-regression` de `.github/workflows/nightly-tests.yml` lo ejecuta en el nightly (solo si develop cambió desde la última corrida verde) y a pedido con `workflow_dispatch` (en una rama, compara esa rama). Si hay una diferencia el job falla y sube el artefacto `visual-regression-report` (reporte HTML y, en `test-results/`, las imágenes `*-actual.png` y `*-diff.png`).
-- Actualizar baselines: solo por el dispatch `update_baselines` de `Nightly tests` (Actions, `Run workflow`, o `gh workflow run nightly-tests.yml --ref <rama> -f update_baselines=true`) y únicamente desde una rama de feature. El job corre en el contenedor `mcr.microsoft.com/playwright:v1.55.0-noble`, regenera, y commitea los PNG de `e2e/specs/visual/__screenshots__` a la rama disparada (push normal; se niega en `develop`, `master`, `release/*` y `hotfix/*`). Como ese push no dispara CI, después se dispara a mano la verificación (mismo workflow sin el input) hasta ver todos los baselines en verde (112 hoy; 128 con los pilotos del cierre de E36).
+- Actualizar baselines: solo por el dispatch `update_baselines` de `Nightly tests` (Actions, `Run workflow`, o `gh workflow run nightly-tests.yml --ref <rama> -f update_baselines=true`) y únicamente desde una rama de feature. El job corre en el contenedor `mcr.microsoft.com/playwright:v1.55.0-noble`, regenera, y commitea los PNG de `e2e/specs/visual/__screenshots__` a la rama disparada (push normal; se niega en `develop`, `master`, `release/*` y `hotfix/*`). Como ese push no dispara CI, después se dispara a mano la verificación (mismo workflow sin el input) hasta ver todos los baselines en verde (128 hoy, todos commiteados desde #1876).
 - No se regeneran baselines en la VM ni en la Mac: su headless shell da otro antialiasing que el contenedor de CI. `npm run test:visual` local (con una config no commiteada para el headless shell) sirve de chequeo de humo, sin valor de baseline.
 - Causa de las diferencias tras retirar el blur (26-D T4): la hipótesis `blur(0px)` no se confirmó. Un diálogo del catálogo con y sin `backdrop-filter: blur(0px)` produce capturas idénticas byte a byte, en claro y oscuro.
 

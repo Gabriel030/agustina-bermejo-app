@@ -3,7 +3,7 @@ import { History, Eye, Lock } from 'lucide-react';
 import { describeError } from '@/api/describeError';
 import ConfirmActionDialog from '@/components/ConfirmActionDialog';
 import { EmptyState } from '@/components/EmptyState';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { LoadErrorState } from '@/components/LoadErrorState';
 import { Notice } from '@/components/Notice';
 import { Skeleton } from '@/components/Skeleton';
@@ -49,14 +49,14 @@ function PanelSkeleton() {
 function PanelLoadError({ error, onRetry }) {
   if (error?.status === 422) {
     return (
-      <GlassCard className="flex flex-1 flex-col p-12" role="alert">
+      <Card className="flex flex-1 flex-col p-12" role="alert">
         <EmptyState
           icon="🚧"
           title="Esta plantilla todavía no está disponible"
           description={describeError(error).message}
           action={<Button onClick={onRetry}>Reintentar</Button>}
         />
-      </GlassCard>
+      </Card>
     );
   }
   return <LoadErrorState error={error} onRetry={onRetry} resource="la plantilla" />;
@@ -197,7 +197,7 @@ export function TemplatePanel({ templateKey, readOnly, edit, onEdit, onSettled }
         )}
 
         {neverConfigured && !dirty && (
-          <GlassCard className="p-4">
+          <Card className="p-4">
             <EmptyState
               icon="📄"
               title="Todavía no hay plantilla"
@@ -207,10 +207,10 @@ export function TemplatePanel({ templateKey, readOnly, edit, onEdit, onSettled }
                   : `Completá textos, logo y firmantes de «${tab.documentName}», guardá el borrador y publicá.`
               }
             />
-          </GlassCard>
+          </Card>
         )}
 
-        <GlassCard className="flex flex-col gap-4 p-4 md:p-5">
+        <Card className="flex flex-col gap-4 p-4 md:p-5">
           <h2 className="font-heading text-size-15 font-semibold text-ink">Instituto y textos</h2>
           <TemplateLogoField
             templateKey={templateKey}
@@ -219,9 +219,9 @@ export function TemplatePanel({ templateKey, readOnly, edit, onEdit, onSettled }
             onChange={(logoImageId) => change({ ...form, logoImageId })}
           />
           <TemplateTextFields templateKey={templateKey} allowedMarkers={data.allowedMarkers} form={form} readOnly={readOnly} showRequired={showRequired} onChange={change} />
-        </GlassCard>
+        </Card>
 
-        <GlassCard className="flex flex-col gap-3 p-4 md:p-5">
+        <Card className="flex flex-col gap-3 p-4 md:p-5">
           <h2 className="font-heading text-size-15 font-semibold text-ink">Firmantes</h2>
           <TemplateSignatories
             documentName={tab.documentName}
@@ -232,7 +232,7 @@ export function TemplatePanel({ templateKey, readOnly, edit, onEdit, onSettled }
             showRequired={showRequired}
             onChange={change}
           />
-        </GlassCard>
+        </Card>
 
         {!readOnly && (
           <TemplateStatusHint

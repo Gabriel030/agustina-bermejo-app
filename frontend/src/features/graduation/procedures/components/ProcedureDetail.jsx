@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { ArrowLeft, CircleCheck, Download } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { toast } from 'sonner';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { Button } from '@/components/ui/button';
 import { describeError } from '@/api/describeError';
 import { useMyModules } from '@/hooks/useMyModules';
@@ -15,7 +15,7 @@ import { RecipientField } from './RecipientField';
 function BlockingReasons({ reasons, carreraId }) {
   const { billingEnabled } = useMyModules();
   return (
-    <div role="status" className="flex flex-col gap-1.5 rounded-xl bg-warning-bg px-3 py-2.5 text-sm text-warning">
+    <div role="status" className="flex flex-col gap-1.5 rounded-card bg-warning-bg px-3 py-2.5 text-sm text-warning">
       {reasons.map((reason) => {
         const action = reasonActionOf(reason, { carreraId, billingEnabled });
         return (
@@ -67,14 +67,14 @@ export function ProcedureDetail({ procedure, carreraId, onBack }) {
         <ArrowLeft aria-hidden="true" />
         Trámites
       </Button>
-      <GlassCard className="flex flex-col gap-4 p-4">
+      <Card className="flex flex-col gap-4 p-4">
         <div className="flex flex-col gap-1">
           <h2 className="font-heading text-base font-semibold text-ink">{procedure.title}</h2>
           <p className="text-sm text-ink-soft">{procedure.description}</p>
         </div>
         {result ? (
           <div className="flex flex-col gap-3" aria-live="polite">
-            <div role="status" className="flex items-start gap-2.5 rounded-xl bg-success-bg px-3 py-2.5 text-sm text-success">
+            <div role="status" className="flex items-start gap-2.5 rounded-card bg-success-bg px-3 py-2.5 text-sm text-success">
               <CircleCheck aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
               <span>
                 <b>Tu constancia está lista.</b> Se descargó. La encontrás en Trámites aprobados.
@@ -125,7 +125,7 @@ export function ProcedureDetail({ procedure, carreraId, onBack }) {
             </div>
           </>
         )}
-      </GlassCard>
+      </Card>
     </div>
   );
 }

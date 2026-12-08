@@ -1,7 +1,5 @@
 package com.red_escuela.backend.billing.events;
 
-import com.red_escuela.backend.enrollment.entity.CourseEnrollment;
-import com.red_escuela.backend.enrollment.entity.ProgramEnrollment;
 import com.red_escuela.backend.shared.event.CorrelationIds;
 import com.red_escuela.backend.shared.event.DomainEvent;
 import com.red_escuela.backend.shared.time.ApplicationTime;
@@ -17,13 +15,13 @@ public record SuspensionLiftedEvent(String correlationId, Instant occurredAt, En
         PROGRAM
     }
 
-    public static SuspensionLiftedEvent liftedForCourse(CourseEnrollment enrollment, YearMonth suspendedSince, YearMonth suspendedUntil) {
-        return new SuspensionLiftedEvent(CorrelationIds.current(), ApplicationTime.instant(), EnrollmentType.COURSE, enrollment.getId(),
-                enrollment.getStudent().getPerson().getId(), suspendedSince, suspendedUntil);
+    public static SuspensionLiftedEvent liftedForCourse(Long courseEnrollmentId, Long studentPersonId, YearMonth suspendedSince, YearMonth suspendedUntil) {
+        return new SuspensionLiftedEvent(CorrelationIds.current(), ApplicationTime.instant(), EnrollmentType.COURSE, courseEnrollmentId,
+                studentPersonId, suspendedSince, suspendedUntil);
     }
 
-    public static SuspensionLiftedEvent liftedForProgram(ProgramEnrollment enrollment, YearMonth suspendedSince, YearMonth suspendedUntil) {
-        return new SuspensionLiftedEvent(CorrelationIds.current(), ApplicationTime.instant(), EnrollmentType.PROGRAM, enrollment.getId(),
-                enrollment.getStudent().getPerson().getId(), suspendedSince, suspendedUntil);
+    public static SuspensionLiftedEvent liftedForProgram(Long programEnrollmentId, Long studentPersonId, YearMonth suspendedSince, YearMonth suspendedUntil) {
+        return new SuspensionLiftedEvent(CorrelationIds.current(), ApplicationTime.instant(), EnrollmentType.PROGRAM, programEnrollmentId,
+                studentPersonId, suspendedSince, suspendedUntil);
     }
 }

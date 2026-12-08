@@ -1,6 +1,6 @@
 import { DataTable } from '@/components/table/DataTable';
 import { EmptyState } from '@/components/EmptyState';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { StatusPill } from '@/components/StatusPill';
 import { VERIFICATION_PILLS, formatBackupMoment, formatBytes, pillFor, tierLabel } from '@/features/backups/lib/backupFormat';
 
@@ -69,7 +69,7 @@ export function BackupTiersTable({ tiers, isPlatformAdmin }) {
   const hasUnverified = tiers.some((tier) => tier.verification === 'UNVERIFIED');
   return (
     <section aria-labelledby="backup-tiers-heading">
-      <GlassCard className="p-0">
+      <Card className="p-0">
         <h2 id="backup-tiers-heading" className="px-5 pt-4 pb-2 font-heading text-size-16 font-bold text-ink">
           Último backup por nivel
         </h2>
@@ -85,7 +85,7 @@ export function BackupTiersTable({ tiers, isPlatformAdmin }) {
             <b className="text-ink">Sin verificar:</b> la copia existe, pero todavía no se comprobó que esté completa.
           </p>
         )}
-      </GlassCard>
+      </Card>
     </section>
   );
 }

@@ -1,4 +1,4 @@
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { Skeleton } from '@/components/Skeleton';
 import { formatDate, formatMoney, formatSignedMoney } from '@/lib/billing';
 
@@ -13,7 +13,7 @@ function Metric({ label, children }) {
 
 export function PriceImpactPreview({ impact, effectiveFrom }) {
   return (
-    <GlassCard className="flex flex-col gap-3 p-5">
+    <Card className="flex flex-col gap-3 p-5">
       <h2 className="font-heading text-lg font-semibold text-ink">Impacto del cambio</h2>
       {impact.isPending && !impact.data ? (
         <Skeleton className="h-20 w-full" aria-label="Calculando impacto" />
@@ -34,6 +34,6 @@ export function PriceImpactPreview({ impact, effectiveFrom }) {
         <p className="text-sm text-ink-soft">Completá el precio y la vigencia para ver el impacto.</p>
       )}
       {effectiveFrom && <p className="text-size-12 text-ink-faint">Aplica desde el {formatDate(effectiveFrom)}.</p>}
-    </GlassCard>
+    </Card>
   );
 }

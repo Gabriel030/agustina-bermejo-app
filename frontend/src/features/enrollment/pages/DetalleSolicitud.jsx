@@ -2,7 +2,7 @@ import { useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
 import { Notice } from '@/components/Notice';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { PageContainer } from '@/components/PageContainer';
 import { LoadErrorState } from '@/components/LoadErrorState';
 import { EstadoSolicitudBadge } from '@/features/enrollment/components/EstadoSolicitudBadge';
@@ -179,7 +179,7 @@ export function DetalleSolicitud() {
       )}
 
       {solicitud.status === 'APPROVED' && invoice && invoice.paymentStatus !== 'PAID' && (
-        <GlassCard className="flex flex-col gap-3 p-5">
+        <Card className="flex flex-col gap-3 p-5">
           <div className="text-size-13 text-ink-soft">
             <span className="font-bold text-ink">Solicitud aprobada.</span> Cuando confirmemos el pago, tu inscripción a la carrera queda confirmada.
           </div>
@@ -188,7 +188,7 @@ export function DetalleSolicitud() {
               Pagala antes de que cierre la admisión: si cierra sin el pago, la solicitud vence y la factura se anula.
             </Notice>
           )}
-          <div className="flex items-center justify-between rounded-xl bg-muted px-4 py-3">
+          <Card className="flex items-center justify-between px-4 py-3">
             <div>
               <div className="text-size-12 text-ink-faint">Matrícula de ingreso</div>
               <div className="font-heading text-size-17 font-bold text-ink">{formatMoney(invoice.total)}</div>
@@ -214,21 +214,21 @@ export function DetalleSolicitud() {
                 Pagar matrícula
               </Button>
             )}
-          </div>
+          </Card>
           {invoice.receiptStatus === 'PENDING_REVIEW' && (
             <div className="text-size-12 text-ink-faint">
               Subiste el comprobante el {formatFecha(invoice.receiptUploadedAt)}; cuando lo aprobemos tu inscripción queda confirmada.
             </div>
           )}
-        </GlassCard>
+        </Card>
       )}
 
       {solicitud.status !== 'REJECTED' && solicitud.status !== 'EXPIRED' && solicitud.status !== 'APPROVED' && (
         <>
-          <GlassCard className="p-5 text-size-13 text-ink-soft">
+          <Card className="p-5 text-size-13 text-ink-soft">
             Tu solicitud está en revisión. No se te cobró nada: si la aprueban, vas a recibir la factura de la matrícula de ingreso y vas
             a tener un plazo para pagarla. Te avisamos por notificación cuando haya novedades.
-          </GlassCard>
+          </Card>
 
           <h2 className="font-heading text-size-15 font-semibold text-ink-soft">Documentos de tu solicitud</h2>
 
@@ -251,7 +251,7 @@ export function DetalleSolicitud() {
             {uploadAnnouncement}
           </div>
 
-          <GlassCard className="flex flex-col p-1">
+          <Card className="flex flex-col p-1">
             {TIPOS_DOCUMENTO.map(({ type, label }) => {
               const fileName = subidosEnSesion[type];
               const previousUploadDate = previousDocuments[type];
@@ -260,7 +260,7 @@ export function DetalleSolicitud() {
                 <div key={type} className="flex items-center justify-between border-b border-border px-4 py-4 last:border-b-0">
                   <div className="flex items-center gap-3.5">
                     <div
-                      className={`flex h-9 w-9 items-center justify-center rounded-xl ${uploaded ? 'bg-tone-success-bg' : 'bg-muted'}`}
+                      className={`flex h-9 w-9 items-center justify-center rounded-card ${uploaded ? 'bg-tone-success-bg' : 'bg-muted'}`}
                     >
                       {uploaded ? (
                         <CircleCheck size={18} className="text-success" aria-hidden="true" />
@@ -295,7 +295,7 @@ export function DetalleSolicitud() {
                 </div>
               );
             })}
-          </GlassCard>
+          </Card>
         </>
       )}
 

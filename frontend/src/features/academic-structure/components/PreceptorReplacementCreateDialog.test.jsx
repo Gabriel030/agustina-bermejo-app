@@ -43,9 +43,9 @@ function captureCreate({ status = 201, code } = {}) {
 }
 
 async function fillReplacement(user, dialog, {
-  holder = 'Marcela Quiroga',
+  holder = 'Marcela Quiroga · activo/a',
   assignments = ['Matemática I · Comisión A'],
-  replacement = 'Julián Ferreyra',
+  replacement = 'Julián Ferreyra · activo/a',
   startsOn = isoDaysFromToday(3),
   endsOn = isoDaysFromToday(20),
 } = {}) {
@@ -88,7 +88,7 @@ describe('PreceptorReplacementCreateDialog', () => {
     renderScreen();
     const dialog = await openCreateDialog(user);
 
-    await user.selectOptions(within(dialog).getByLabelText(/^Titular/), 'Marcela Quiroga');
+    await user.selectOptions(within(dialog).getByLabelText(/^Titular/), 'Marcela Quiroga · activo/a');
 
     const group = await within(dialog).findByRole('group', { name: /Comisiones del titular/ });
     expect(within(group).getByText('Matemática I · Comisión A')).toBeInTheDocument();
@@ -166,7 +166,17 @@ describe('PreceptorReplacementCreateDialog', () => {
     const review = within(dialog).getByRole('button', { name: 'Revisar cambios' });
     await waitFor(() => expect(within(dialog).getByLabelText(/^Fecha de fin/)).toHaveAttribute('aria-invalid', 'true'));
     expect(review).toBeDisabled();
-    expect(review).toHaveAccessibleDescription('La fecha de fin no puede ser anterior a la de inicio.');
+    expect(review).toHaveAccessibleDescription('La fecha de fin es anterior al inicio.');
+  });
+
+  it('explains the holder access and the open end date in help popovers, and marks the preceptors active', async () => {
+    const user = userEvent.setup();
+    renderScreen();
+    const dialog = await openCreateDialog(user);
+
+    expect(await within(within(dialog).getByLabelText(/^Titular/)).findByRole('option', { name: 'Marcela Quiroga · activo/a' })).toBeInTheDocument();
+    await user.click(within(dialog).getByRole('button', { name: 'Ayuda de la fecha de fin' }));
+    expect(await screen.findByText('Obligatoria. El reemplazo temporal no tiene tope de duración.')).toBeInTheDocument();
   });
 
   it('blocks the review with the reason when the holder has no commissions to replace', async () => {
@@ -174,8 +184,8 @@ describe('PreceptorReplacementCreateDialog', () => {
     renderScreen();
     const dialog = await openCreateDialog(user);
 
-    await user.selectOptions(within(dialog).getByLabelText(/^Reemplazante/), 'Julián Ferreyra');
-    await user.selectOptions(within(dialog).getByLabelText(/^Titular/), 'Sofía Paredes');
+    await user.selectOptions(within(dialog).getByLabelText(/^Reemplazante/), 'Julián Ferreyra · activo/a');
+    await user.selectOptions(within(dialog).getByLabelText(/^Titular/), 'Sofía Paredes · activo/a');
 
     const review = within(dialog).getByRole('button', { name: 'Revisar cambios' });
     await waitFor(() =>

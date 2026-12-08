@@ -4,7 +4,7 @@ import { formatMoney } from '@/lib/utils';
 import { ChevronLeft, Plus, Globe, GlobeOff, Pencil, Power, PowerOff, GripVertical } from 'lucide-react';
 import { toast } from 'sonner';
 import { PageContainer } from '@/components/PageContainer';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { StatusPill } from '@/components/StatusPill';
 import { Skeleton } from '@/components/Skeleton';
 import { LoadErrorState } from '@/components/LoadErrorState';
@@ -35,7 +35,7 @@ const MODULE_STATUS_CONFIG = {
 function ModuleRow({ mod }) {
   const cfg = MODULE_STATUS_CONFIG[mod.status] ?? { label: mod.status, tone: 'neutral' };
   return (
-    <div className="flex w-full items-center gap-4 rounded-2xl px-4 py-3 transition-colors hover:bg-neutral-bg/60">
+    <div className="flex w-full items-center gap-4 rounded-control px-4 py-3 transition-colors hover:bg-neutral-bg/60">
       <GripVertical className="h-4 w-4 shrink-0 text-ink-faint/40" />
       {mod.sortOrder != null && (
         <span className="w-5 shrink-0 text-center text-size-12 font-bold text-ink-faint">
@@ -115,7 +115,7 @@ export function CursoDetalle() {
   if (!course && (loadingCourse || !courseFailed)) {
     return (
       <PageContainer>
-        <Skeleton className="h-8 w-64 rounded-xl" />
+        <Skeleton className="h-8 w-64 rounded-card" />
       </PageContainer>
     );
   }
@@ -203,7 +203,7 @@ export function CursoDetalle() {
           </div>
         </div>
 
-        <GlassCard className="p-4">
+        <Card className="p-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-2">
               <span className="text-size-12 font-medium uppercase tracking-widest text-ink-faint">Catálogo</span>
@@ -231,13 +231,13 @@ export function CursoDetalle() {
               )}
             </Button>
           </div>
-        </GlassCard>
+        </Card>
 
         {course.schedule && (
-          <GlassCard className="p-4">
+          <Card className="p-4">
             <h2 className="mb-1 text-size-11 font-bold uppercase tracking-widest text-ink-faint">Horario</h2>
             <p className="text-size-13-5 text-ink">{course.schedule}</p>
-          </GlassCard>
+          </Card>
         )}
 
         <div className="flex items-center justify-between">
@@ -255,20 +255,20 @@ export function CursoDetalle() {
         ) : modulesUnavailable ? (
           <LoadErrorState error={modulesError} onRetry={refetchModules} resource="el temario" />
         ) : sortedModules.length === 0 ? (
-          <GlassCard className="p-6">
+          <Card className="p-6">
             <EmptyState
               title="Sin módulos"
               description="Agregá módulos para construir el temario del curso."
             />
-          </GlassCard>
+          </Card>
         ) : (
-          <GlassCard className="p-2">
+          <Card className="p-2">
             <div className="divide-y divide-neutral-bg">
               {sortedModules.map((mod) => (
                 <ModuleRow key={mod.id} mod={mod} />
               ))}
             </div>
-          </GlassCard>
+          </Card>
         )}
       </div>
 

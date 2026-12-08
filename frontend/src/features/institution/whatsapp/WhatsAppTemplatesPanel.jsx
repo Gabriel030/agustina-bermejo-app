@@ -1,6 +1,6 @@
 import { FileCheck } from 'lucide-react';
 import { EmptyState } from '@/components/EmptyState';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { LoadErrorState } from '@/components/LoadErrorState';
 import { StatusPill } from '@/components/StatusPill';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
@@ -42,32 +42,32 @@ function TemplateCard({ mapping, messageTemplates }) {
 
 export function WhatsAppTemplatesPanel({ query, messageTemplates }) {
   const compact = useMediaQuery('(max-width: 767px)');
-  if (query.isError) return <GlassCard><LoadErrorState bare error={query.error} onRetry={() => query.refetch()} resource="las plantillas" /></GlassCard>;
-  if (query.isPending) return <GlassCard className="h-40" aria-busy="true" aria-label="Cargando plantillas" />;
+  if (query.isError) return <Card><LoadErrorState bare error={query.error} onRetry={() => query.refetch()} resource="las plantillas" /></Card>;
+  if (query.isPending) return <Card className="h-40" aria-busy="true" aria-label="Cargando plantillas" />;
   if (query.data.length === 0) {
     return (
-      <GlassCard>
+      <Card>
         <EmptyState
           icon={<FileCheck className="mx-auto size-6 text-ink-faint" aria-hidden="true" />}
           title="Sin plantillas vinculadas"
           description="Sin una plantilla aprobada, WhatsApp no puede enviar nada. Pedile a soporte que las vincule."
         />
-      </GlassCard>
+      </Card>
     );
   }
   if (compact) {
     return (
-      <GlassCard className="overflow-hidden p-0">
+      <Card className="overflow-hidden p-0">
         <ul className="divide-y divide-border">
           {query.data.map((mapping) => (
             <TemplateCard key={mapping.id} mapping={mapping} messageTemplates={messageTemplates} />
           ))}
         </ul>
-      </GlassCard>
+      </Card>
     );
   }
   return (
-    <GlassCard className="overflow-hidden p-0">
+    <Card className="overflow-hidden p-0">
       <Table className="table-fixed">
         <colgroup>
           <col className="w-[38%]" />
@@ -89,6 +89,6 @@ export function WhatsAppTemplatesPanel({ query, messageTemplates }) {
           ))}
         </TableBody>
       </Table>
-    </GlassCard>
+    </Card>
   );
 }

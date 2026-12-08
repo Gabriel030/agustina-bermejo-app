@@ -37,15 +37,15 @@ export function InvoiceCoverageList({ invoices, underReview = [], count, amount,
                 aria-describedby={noteId}
                 onClick={() => onPick(index + 1 === count ? Math.max(1, index) : index + 1)}
                 className={cn(
-                  'flex w-full items-center gap-3 rounded-2xl border px-4 py-3 text-left transition-colors',
-                  selected ? 'border-brand/40 bg-accent-soft/50' : 'border-border hover:bg-neutral-bg/60',
+                  'flex w-full items-center gap-3 rounded-control border px-4 py-3 text-left transition-colors',
+                  selected ? 'border-primary/40 bg-accent-soft/50' : 'border-border hover:bg-neutral-bg/60',
                 )}
               >
                 <span
                   aria-hidden="true"
                   className={cn(
-                    'flex size-5 shrink-0 items-center justify-center rounded-md border',
-                    selected ? 'border-transparent bg-brand text-on-accent' : 'border-border',
+                    'flex size-5 shrink-0 items-center justify-center rounded-control border',
+                    selected ? 'border-transparent bg-primary text-on-accent' : 'border-border',
                   )}
                 >
                   {selected && <Check className="size-3.5" />}
@@ -72,9 +72,9 @@ export function InvoiceCoverageList({ invoices, underReview = [], count, amount,
             <li
               key={invoice.id}
               aria-describedby={noteId}
-              className="flex items-center gap-3 rounded-2xl border border-dashed border-border px-4 py-3"
+              className="flex items-center gap-3 rounded-control border border-dashed border-border px-4 py-3"
             >
-              <span aria-hidden="true" className="size-5 shrink-0 rounded-md border border-dashed border-border" />
+              <span aria-hidden="true" className="size-5 shrink-0 rounded-control border border-dashed border-border" />
               <span className="flex min-w-0 flex-1 flex-col gap-0.5">
                 <span className="truncate text-sm font-semibold text-ink-soft">{invoice.title}</span>
                 <span id={noteId} className="text-xs text-ink-faint">Ya está en un comprobante en revisión</span>

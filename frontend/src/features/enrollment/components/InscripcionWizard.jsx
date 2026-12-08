@@ -5,7 +5,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { useNavigate } from 'react-router-dom';
 import { CircleCheck, Clock } from 'lucide-react';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { PageContainer } from '@/components/PageContainer';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -381,7 +381,7 @@ export function InscripcionWizard({ tipo, target, cohorts, pricing, volverA, cur
       />
 
       {state.paso === 'cohorte' && (
-        <GlassCard className="flex flex-col gap-3 p-5">
+        <Card className="flex flex-col gap-3 p-5">
           <div className="text-size-13 text-ink-soft">Elegí la cohorte a la que te querés inscribir.</div>
           {tipo === 'carrera' && billingEnabled && (
             <div className="text-size-12 text-ink-faint">
@@ -402,7 +402,7 @@ export function InscripcionWizard({ tipo, target, cohorts, pricing, volverA, cur
               onClick={() => dispatch({ type: 'ELEGIR_COHORTE', cohortId: cohort.id })}
               className={cn(
                 'min-h-11 flex-col items-stretch justify-center gap-0',
-                cohort.id === state.cohortId && 'border-brand bg-accent-soft hover:bg-accent-soft',
+                cohort.id === state.cohortId && 'border-primary bg-accent-soft hover:bg-accent-soft',
               )}
             >
               <span className="text-size-13-5 font-bold text-ink">{cohort.label ?? `Cohorte ${cohort.ordenEnAnio}`}</span>
@@ -414,11 +414,11 @@ export function InscripcionWizard({ tipo, target, cohorts, pricing, volverA, cur
               )}
             </Button>
           ))}
-        </GlassCard>
+        </Card>
       )}
 
       {state.paso === 'documentacion' && (
-        <GlassCard className="flex flex-col gap-5 p-5">
+        <Card className="flex flex-col gap-5 p-5">
           <div>
             <div className="font-heading text-size-15 font-semibold text-ink">Datos personales</div>
             <div className="mt-1 text-size-12 text-ink-faint">Confirmá o completá los datos que no pediste en el registro.</div>
@@ -512,7 +512,7 @@ export function InscripcionWizard({ tipo, target, cohorts, pricing, volverA, cur
                     <label
                       key={doc.tipo}
                       className={cn(
-                        'flex cursor-pointer flex-col items-center justify-center gap-1.5 rounded-xl border border-dashed px-3 py-5 text-center transition-colors hover:bg-muted',
+                        'flex cursor-pointer flex-col items-center justify-center gap-1.5 rounded-card border border-dashed px-3 py-5 text-center transition-colors hover:bg-muted',
                         archivo ? 'border-success bg-success-bg' : 'border-border',
                       )}
                     >
@@ -545,7 +545,7 @@ export function InscripcionWizard({ tipo, target, cohorts, pricing, volverA, cur
           <MotivoDeshabilitado id="motivo-documentacion" faltantes={faltantesDeDocumentacion()} visible={tocado || isDirty} />
           <div className="flex justify-between">
             {tipo === 'carrera' ? (
-              <Button variant="outline" onClick={() => dispatch({ type: 'IR_A_PASO', paso: 'cohorte' })} className="rounded-xl">
+              <Button variant="outline" onClick={() => dispatch({ type: 'IR_A_PASO', paso: 'cohorte' })} className="rounded-card">
                 ← Volver
               </Button>
             ) : (
@@ -574,13 +574,13 @@ export function InscripcionWizard({ tipo, target, cohorts, pricing, volverA, cur
               </Button>
             )}
           </div>
-                  </GlassCard>
+                  </Card>
       )}
 
       {state.paso === 'pago' && (
-        <GlassCard className="flex flex-col gap-4 p-5">
+        <Card className="flex flex-col gap-4 p-5">
           {billingEnabled && (
-            <div className="rounded-xl bg-muted px-4 py-3">
+            <div className="rounded-card bg-muted px-4 py-3">
               <div className="text-size-12 text-ink-faint">Monto a pagar</div>
               <div className="font-heading text-size-20 font-bold text-ink">{formatMoney(montoAPagar) || 'A definir'}</div>
               <div className="mt-1 text-size-12 text-ink-faint">{tipo === 'carrera' ? 'Matrícula' : 'Primera cuota'}</div>
@@ -597,8 +597,8 @@ export function InscripcionWizard({ tipo, target, cohorts, pricing, volverA, cur
             {/* Único método disponible por ahora — se muestra como selector (no
                 como texto fijo) para que agregar otro método el día de mañana no
                 implique rediseñar este paso. */}
-            <div className="flex items-center gap-3 rounded-xl border border-brand bg-accent-soft px-4 py-3">
-              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-brand text-size-14 text-on-accent">
+            <div className="flex items-center gap-3 rounded-card border border-primary bg-accent-soft px-4 py-3">
+              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary text-size-14 text-on-accent">
                 ✓
               </div>
               <div>
@@ -626,7 +626,7 @@ export function InscripcionWizard({ tipo, target, cohorts, pricing, volverA, cur
 
           <MotivoDeshabilitado id="motivo-solicitud" faltantes={faltantesDeSolicitud()} visible={tocado || isDirty} />
           <div className="flex justify-between gap-3">
-            <Button variant="outline" onClick={() => dispatch({ type: 'IR_A_PASO', paso: 'documentacion' })} className="rounded-xl">
+            <Button variant="outline" onClick={() => dispatch({ type: 'IR_A_PASO', paso: 'documentacion' })} className="rounded-card">
               ← Volver
             </Button>
             <Button
@@ -639,11 +639,11 @@ export function InscripcionWizard({ tipo, target, cohorts, pricing, volverA, cur
               Enviar comprobante
             </Button>
           </div>
-        </GlassCard>
+        </Card>
       )}
 
       <Dialog open={modalConfirmarAbierto} onOpenChange={setModalConfirmarAbierto}>
-        <DialogContent className="max-w-sm rounded-xl border border-border bg-surface p-6 text-ink">
+        <DialogContent className="max-w-sm rounded-card border border-border bg-surface p-6 text-ink">
           <DialogHeader>
             <div className="font-heading text-size-16 font-bold text-ink">Confirmar solicitud</div>
           </DialogHeader>
@@ -652,7 +652,7 @@ export function InscripcionWizard({ tipo, target, cohorts, pricing, volverA, cur
             {billingEnabled && ` No pagás nada ahora: si la aprueban, recibís la factura de la matrícula (${formatMoney(montoAPagar) || 'monto a definir'}) para pagarla.`}
           </div>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setModalConfirmarAbierto(false)} className="rounded-xl">
+            <Button variant="outline" onClick={() => setModalConfirmarAbierto(false)} className="rounded-card">
               Cancelar
             </Button>
             <Button onClick={enviarSolicitud} variant="primary">

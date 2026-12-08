@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ChevronRight, FilePlus2 } from 'lucide-react';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { EmptyState } from '@/components/EmptyState';
 import { Skeleton } from '@/components/Skeleton';
 import { Button } from '@/components/ui/button';
@@ -54,7 +54,7 @@ export function DirectorExceptionsCard() {
   const kpi = summary.isError ? '—' : (summary.data?.pending ?? total);
 
   return (
-    <GlassCard className="flex flex-col gap-2 p-4" aria-labelledby="director-exceptions-title">
+    <Card className="flex flex-col gap-2 p-4" aria-labelledby="director-exceptions-title">
       <div className="flex flex-wrap items-center justify-between gap-3 px-2">
         <div className="flex items-center gap-3">
           <div>
@@ -78,7 +78,7 @@ export function DirectorExceptionsCard() {
       </div>
       <Link
         to={DIRECTOR_EXCEPTIONS_PATH}
-        className="flex items-center justify-end gap-1 rounded-xl px-2 text-size-12-5 font-semibold text-primary hover:underline"
+        className="flex items-center justify-end gap-1 rounded-card px-2 text-size-12-5 font-semibold text-primary hover:underline"
       >
         {pendingLinkLabel(pending.isError ? 0 : total)}
         <ChevronRight className="h-4 w-4" aria-hidden="true" />
@@ -93,6 +93,6 @@ export function DirectorExceptionsCard() {
       {(dialog?.kind === 'approve' || dialog?.kind === 'reject') && (
         <DecideExceptionDialog mode={dialog.kind} exception={dialog.exception} onClose={() => setDialog(null)} />
       )}
-    </GlassCard>
+    </Card>
   );
 }

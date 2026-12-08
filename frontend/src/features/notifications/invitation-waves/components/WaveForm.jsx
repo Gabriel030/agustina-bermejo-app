@@ -3,7 +3,7 @@ import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { AlertCircle, Mail } from 'lucide-react';
 import { describeError } from '@/api/describeError';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { Notice } from '@/components/Notice';
 import { StickyActionBar } from '@/components/StickyActionBar';
 import { Button } from '@/components/ui/button';
@@ -88,7 +88,7 @@ export function WaveForm({ settings, batches, pending, onSubmit, onCancel }) {
 
   return (
     <>
-      <GlassCard className="p-4 sm:p-5">
+      <Card className="p-4 sm:p-5">
         <form id={FORM_ID} noValidate onSubmit={handleSubmit(submit)} className="flex flex-col gap-4" aria-busy={pending}>
           <Notice tone="accent">
             <span className="flex items-start gap-2">
@@ -193,7 +193,7 @@ export function WaveForm({ settings, batches, pending, onSubmit, onCancel }) {
             </Button>
           </div>
         </form>
-      </GlassCard>
+      </Card>
 
       <StickyActionBar className="md:hidden" role="region" aria-label="Acciones de la pantalla" summary={barSummary}>
         <Button type="button" variant="outline" className="min-h-11" disabled={pending} onClick={onCancel}>

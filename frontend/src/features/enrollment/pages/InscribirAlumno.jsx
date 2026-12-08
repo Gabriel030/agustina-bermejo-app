@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useActiveRole } from '@/hooks/useActiveRole';
 import { useNavigate, useParams } from 'react-router-dom';
 import { PageContainer } from '@/components/PageContainer';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { Skeleton } from '@/components/Skeleton';
 import { EmptyState } from '@/components/EmptyState';
 import { LoadErrorState } from '@/components/LoadErrorState';
@@ -193,7 +193,7 @@ function CoursePicker({ query, courseId, modulesState, overrides, onCourseChange
 function SuccessScreen({ student, offerLabel, waitlisted, rolBase, studentId, auditName }) {
   const navigate = useNavigate();
   return (
-    <GlassCard className="flex flex-col items-center gap-3 p-6 text-center">
+    <Card className="flex flex-col items-center gap-3 p-6 text-center">
       <div className="text-size-26" aria-hidden="true">✓</div>
       <h2 className="font-heading text-size-17 font-bold text-ink">
         {waitlisted ? `${student} quedó en lista de espera` : `${student} quedó inscripto/a`}
@@ -205,7 +205,7 @@ function SuccessScreen({ student, offerLabel, waitlisted, rolBase, studentId, au
         <Button variant="outline" onClick={() => navigate(`/${rolBase}/alumnos/nuevo`)}>Dar de alta a otro alumno</Button>
         <Button variant="primary" onClick={() => navigate(`/${rolBase}/alumnos/${studentId}`)}>Ir al legajo</Button>
       </div>
-    </GlassCard>
+    </Card>
   );
 }
 
@@ -373,7 +373,7 @@ export function InscribirAlumno() {
           </Notice>
         )}
         {reviewing ? (
-          <GlassCard className="flex flex-col gap-4 p-5">
+          <Card className="flex flex-col gap-4 p-5">
             <h2 className="font-heading text-size-16 font-semibold text-ink">Revisar inscripción</h2>
             <ChangesTable rows={rows} />
             {auditName && <p className="text-size-12 text-ink-faint">Se registra a nombre de {auditName}</p>}
@@ -383,10 +383,10 @@ export function InscribirAlumno() {
                 {isBusy ? 'Inscribiendo…' : 'Confirmar inscripción'}
               </Button>
             </div>
-          </GlassCard>
+          </Card>
         ) : (
           <div className="grid gap-4 lg:grid-cols-[1fr_320px]">
-            <GlassCard className="flex flex-col gap-3 p-5">
+            <Card className="flex flex-col gap-3 p-5">
               <Tabs value={tab} onValueChange={changeTab}>
                 <TabsList variant="line">
                   <TabsTrigger value="career" className="flex-1">Carrera</TabsTrigger>
@@ -421,8 +421,8 @@ export function InscribirAlumno() {
                   onSwitchTab={() => changeTab(OTHER_TAB[tab])}
                 />
               )}
-            </GlassCard>
-            <GlassCard className="flex h-fit flex-col gap-3 p-5">
+            </Card>
+            <Card className="flex h-fit flex-col gap-3 p-5">
               <h2 className="font-heading text-size-14 font-semibold text-ink">Resumen</h2>
               <dl className="flex flex-col gap-1 text-size-14">
                 <div className="flex justify-between gap-2"><dt className="text-ink-faint">Alumno</dt><dd className="text-ink">{studentName || '—'}</dd></div>
@@ -432,7 +432,7 @@ export function InscribirAlumno() {
                 )}
               </dl>
               <Button variant="primary" disabled={!ready} onClick={() => setReviewing(true)}>Revisar inscripción</Button>
-            </GlassCard>
+            </Card>
           </div>
         )}
       </div>

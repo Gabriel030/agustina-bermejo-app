@@ -12,8 +12,7 @@ import com.red_escuela.backend.billing.repository.PaymentPlanSelectionRepository
 import com.red_escuela.backend.academicstructure.entity.Course;
 import com.red_escuela.backend.enrollment.entity.CourseEnrollment;
 import com.red_escuela.backend.enrollment.entity.EnrollmentStatus;
-import com.red_escuela.backend.enrollment.api.CourseEnrollmentNotFoundException;
-import com.red_escuela.backend.enrollment.repository.CourseEnrollmentRepository;
+import com.red_escuela.backend.enrollment.api.CourseEnrollmentFinder;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
@@ -24,17 +23,17 @@ import java.util.stream.Collectors;
 
 @Service
 public class CourseInvoicePlanningContextLoader {
-    private final CourseEnrollmentRepository courseEnrollmentRepository;
+    private final CourseEnrollmentFinder courseEnrollmentFinder;
     private final PaymentPlanSelectionRepository selectionRepository;
     private final InvoiceRepository invoiceRepository;
     private final BillingConfigurationReader configurationReader;
     private final EnrollmentPaymentStandingQuery standingQuery;
 
-    public CourseInvoicePlanningContextLoader(CourseEnrollmentRepository courseEnrollmentRepository, PaymentPlanSelectionRepository selectionRepository,
+    public CourseInvoicePlanningContextLoader(CourseEnrollmentFinder courseEnrollmentFinder, PaymentPlanSelectionRepository selectionRepository,
                                      InvoiceRepository invoiceRepository, BillingConfigurationReader configurationReader,
                                      EnrollmentPaymentStandingQuery standingQuery) {
         this.standingQuery = standingQuery;
-        this.courseEnrollmentRepository = courseEnrollmentRepository;
+        this.courseEnrollmentFinder = courseEnrollmentFinder;
         this.selectionRepository = selectionRepository;
         this.invoiceRepository = invoiceRepository;
         this.configurationReader = configurationReader;
@@ -48,8 +47,7 @@ public class CourseInvoicePlanningContextLoader {
     }
 
     public CourseContext load(Long enrollmentId, YearMonth month, LocalDate today, LocalDate issueDate) {
-        CourseEnrollment enrollment = courseEnrollmentRepository.findById(enrollmentId)
-                .orElseThrow(() -> new CourseEnrollmentNotFoundException(enrollmentId));
+        CourseEnrollment enrollment = courseEnrollmentFinder.requireById(enrollmentId);
         Course course = enrollment.getCourse();
         PaymentPlanSelection selection = selectionRepository.findActiveForCourseEnrollment(enrollmentId, month).orElse(null);
         PaymentPlanCadence cadence = selection == null ? null : selection.getPaymentPlanOption().getCadence();

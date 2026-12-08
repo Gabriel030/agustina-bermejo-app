@@ -1,5 +1,5 @@
 import { Info } from 'lucide-react';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
@@ -17,7 +17,7 @@ function Contador({ actual, max }) {
 
 export function SeccionMensaje({ valores, onChange, mostrarHintPrivacidad, alcanzados, programado, children }) {
   return (
-    <GlassCard className="flex flex-col gap-4 p-5">
+    <Card className="flex flex-col gap-4 p-5">
       <div className="flex flex-wrap items-end gap-3.5">
         <div className="flex min-w-[220px] flex-1 flex-col gap-1.5">
           <label className="text-size-13 font-semibold text-ink" htmlFor="categoria">
@@ -41,10 +41,10 @@ export function SeccionMensaje({ valores, onChange, mostrarHintPrivacidad, alcan
           variant="ghost"
           aria-pressed={valores.urgent}
           onClick={() => onChange({ ...valores, urgent: !valores.urgent })}
-          className={`h-auto rounded-xl border px-3.5 py-2 text-size-12-5 font-bold transition-[color,background-color,border-color,opacity] duration-(--dur-fast) ease-standard focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--focus-ring) ${
+          className={`h-auto rounded-card border px-3.5 py-2 text-size-12-5 font-bold transition-[color,background-color,border-color,opacity] duration-(--dur-fast) ease-standard focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--focus-ring) ${
             valores.urgent
-              ? 'border-transparent bg-brand text-on-accent hover:bg-brand hover:text-on-accent'
-              : 'border-border text-ink-soft hover:border-brand hover:text-ink'
+              ? 'border-transparent bg-primary text-on-accent hover:bg-primary hover:text-on-accent'
+              : 'border-border text-ink-soft hover:border-primary hover:text-ink'
           }`}
         >
           Marcar como urgente
@@ -86,12 +86,12 @@ export function SeccionMensaje({ valores, onChange, mostrarHintPrivacidad, alcan
 
       {mostrarHintPrivacidad && (
         <div className="nota-fila flex items-start gap-2.5 py-0.5 pl-3 text-size-12-5 leading-relaxed text-ink-soft">
-          <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-brand" aria-hidden="true" />
+          <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-primary" aria-hidden="true" />
           <span>{hintDePrivacidad({ alcanzados, programado })}</span>
         </div>
       )}
 
       {children}
-    </GlassCard>
+    </Card>
   );
 }

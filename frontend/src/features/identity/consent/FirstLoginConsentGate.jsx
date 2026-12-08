@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { Loader2 } from 'lucide-react';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/context/AuthContext';
 import { useContactConsents, useUpdateContactConsent } from '@/features/identity/hooks/useContactConsents';
@@ -43,14 +43,14 @@ export function FirstLoginConsentGate({ children }) {
 
   return (
     <div className="flex min-h-screen items-center justify-center px-4 py-8">
-      <GlassCard className="flex w-full max-w-[480px] flex-col gap-4 p-6 sm:p-10">
+      <Card className="flex w-full max-w-[480px] flex-col gap-4 p-6 sm:p-10">
         <h1 className="font-heading text-lg font-bold text-ink">Antes de seguir, aceptá los avisos de la institución</h1>
         <p className="text-size-13 text-ink-soft">
           Para continuar, aceptá recibir los avisos institucionales.
         </p>
         <InstitutionalNoticesCheckbox id="first-login-notices" checked={accepted} onCheckedChange={setAccepted} />
         {saveError && (
-          <p ref={errorRef} tabIndex={-1} role="alert" className="rounded-lg bg-danger-bg px-3 py-2 text-xs font-medium text-danger">
+          <p ref={errorRef} tabIndex={-1} role="alert" className="rounded-control bg-danger-bg px-3 py-2 text-xs font-medium text-danger">
             No pudimos guardar tu aceptación. Intentá de nuevo.
           </p>
         )}
@@ -63,7 +63,7 @@ export function FirstLoginConsentGate({ children }) {
         <Button variant="ghost" onClick={logout}>
           Cerrar sesión
         </Button>
-      </GlassCard>
+      </Card>
     </div>
   );
 }

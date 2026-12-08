@@ -3,7 +3,7 @@ import { Download, Eye } from 'lucide-react';
 import { toast } from 'sonner';
 import { describeError } from '@/api/describeError';
 import { useAuth } from '@/context/AuthContext';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { Paginador } from '@/components/Paginador';
 import { StatusPill } from '@/components/StatusPill';
 import { EmptyState } from '@/components/EmptyState';
@@ -254,7 +254,7 @@ export function IssuedCertificatesTable() {
         ))}
       </Tabs>
 
-      <GlassCard className="flex flex-col gap-3 p-3 md:p-4">
+      <Card className="flex flex-col gap-3 p-3 md:p-4">
         <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
           <Input
             type="search"
@@ -289,7 +289,7 @@ export function IssuedCertificatesTable() {
           }
         />
         <Paginador page={page} totalPages={totalPages} onChange={setPage} />
-      </GlassCard>
+      </Card>
 
       {detailId != null && (
         <IssuedCertificateDetail

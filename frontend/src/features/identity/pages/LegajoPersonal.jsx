@@ -3,7 +3,7 @@ import { Link, useParams } from 'react-router-dom';
 import { toast } from 'sonner';
 import { PageContainer } from '@/components/PageContainer';
 import { Notice } from '@/components/Notice';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/Skeleton';
@@ -104,7 +104,7 @@ export function LegajoPersonal() {
       }
     >
       <div className="flex flex-col gap-4">
-        <GlassCard className="flex flex-col gap-4 p-5">
+        <Card className="flex flex-col gap-4 p-5">
           {isLoading ? (
             <Skeleton className="h-10 w-64" />
           ) : isError ? (
@@ -147,7 +147,7 @@ export function LegajoPersonal() {
                 {puedeAccionar && (
                   <div className="flex flex-col gap-4">
                     <h3 className="text-size-12 font-semibold uppercase tracking-wider text-ink-faint">Acciones</h3>
-                    <div className="flex flex-col divide-y divide-border rounded-lg border border-border">
+                    <div className="flex flex-col divide-y divide-border rounded-control border border-border">
                       <div className="flex items-center justify-between gap-4 px-4 py-3">
                         <div className="flex flex-col gap-0.5">
                           <span className="text-size-14 font-medium text-ink">Resetear contraseña</span>
@@ -197,7 +197,7 @@ export function LegajoPersonal() {
               </div>
             </>
           )}
-        </GlassCard>
+        </Card>
       </div>
 
       <DarDeBajaPersonalModal

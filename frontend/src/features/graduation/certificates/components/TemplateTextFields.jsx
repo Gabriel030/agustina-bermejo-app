@@ -15,7 +15,7 @@ export function TemplateTextFields({ templateKey, allowedMarkers, form, readOnly
         <ul aria-labelledby="template-markers-label" className="flex flex-wrap gap-1.5">
           {markers.map((marker) => (
             <li key={marker}>
-              <code className="rounded-md bg-accent-soft px-1.5 py-0.5 text-size-12 text-primary">{`{${marker}}`}</code>
+              <code className="rounded-control bg-accent-soft px-1.5 py-0.5 text-size-12 text-primary">{`{${marker}}`}</code>
             </li>
           ))}
         </ul>

@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { AlertTriangle } from 'lucide-react';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { StatusPill } from '@/components/StatusPill';
 import { useAuth } from '@/context/AuthContext';
 import { useCurrentLegalDocuments } from '@/features/identity/hooks/useLegal';
@@ -17,14 +17,14 @@ function LegalDocumentPage({ type }) {
     <div className="relative flex min-h-screen flex-col items-center gap-4 px-4 py-8">
       <div
         role="note"
-        className="flex w-full max-w-[760px] items-center gap-2.5 rounded-lg bg-warning-bg px-3.5 py-3 text-size-13 font-semibold text-warning-ink"
+        className="flex w-full max-w-[760px] items-center gap-2.5 rounded-control bg-warning-bg px-3.5 py-3 text-size-13 font-semibold text-warning-ink"
       >
         <AlertTriangle className="size-4 shrink-0" aria-hidden="true" />
         <span>BORRADOR: debe revisarlo un abogado antes de publicarse.</span>
       </div>
       <div className="grid w-full max-w-[760px] grid-cols-1 gap-6 lg:grid-cols-[200px_minmax(0,1fr)]">
         <DocumentToc sections={content.sections} />
-        <GlassCard className="p-6">
+        <Card className="p-6">
           <div className="mb-3 flex flex-wrap gap-2">
             {version && <StatusPill tone="neutral">Versión {version}</StatusPill>}
             {type === 'PRIVACY' && <StatusPill tone="neutral">Ley 25.326</StatusPill>}
@@ -42,11 +42,11 @@ function LegalDocumentPage({ type }) {
           </div>
           <Link
             to={usuario ? '/perfil' : '/registrarse'}
-            className="mt-6 inline-block text-size-13 font-semibold text-brand"
+            className="mt-6 inline-block text-size-13 font-semibold text-primary"
           >
             {usuario ? 'Volver a Mi perfil' : 'Volver al registro'}
           </Link>
-        </GlassCard>
+        </Card>
       </div>
     </div>
   );

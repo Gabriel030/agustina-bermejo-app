@@ -3,7 +3,7 @@ import { useActiveRole } from '@/hooks/useActiveRole';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
 import { PageContainer } from '@/components/PageContainer';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { Skeleton } from '@/components/Skeleton';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -38,7 +38,7 @@ function ReadOnlyField({ label, value }) {
 function DetailError({ listPath, notFound, onRetry }) {
   return (
     <PageContainer title="Descuento">
-      <GlassCard className="flex flex-col items-start gap-3 p-5">
+      <Card className="flex flex-col items-start gap-3 p-5">
         <p role="alert" className="text-sm text-danger">
           {notFound ? 'No encontramos este descuento o esta promoción.' : 'No pudimos cargar los datos.'}
         </p>
@@ -48,7 +48,7 @@ function DetailError({ listPath, notFound, onRetry }) {
             <Link to={listPath}>Volver a Descuentos y promociones</Link>
           </Button>
         </div>
-      </GlassCard>
+      </Card>
     </PageContainer>
   );
 }
@@ -69,7 +69,7 @@ export function DiscountDefinitionDetailPage() {
   if (query.isLoading) {
     return (
       <PageContainer title="Cargando…">
-        <GlassCard className="p-5"><Skeleton className="h-48 w-full" /></GlassCard>
+        <Card className="p-5"><Skeleton className="h-48 w-full" /></Card>
       </PageContainer>
     );
   }
@@ -94,7 +94,7 @@ export function DiscountDefinitionDetailPage() {
           Volver a Descuentos y promociones
         </Link>
       </Button>
-      <GlassCard className="flex flex-col gap-5 p-5">
+      <Card className="flex flex-col gap-5 p-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-3">
             {promotion ? <PromotionStatusPill status={definition.cohortPromotionStatus} /> : <DiscountStatusPill entry={definition} />}
@@ -126,12 +126,12 @@ export function DiscountDefinitionDetailPage() {
         </div>
 
         {closed && (
-          <p className="rounded-xl bg-neutral-bg px-4 py-3 text-sm text-ink-soft">
+          <p className="rounded-card bg-neutral-bg px-4 py-3 text-sm text-ink-soft">
             <b className="text-ink">Cerrada el {formatIsoDate(definition.closedAt)}.</b>
             {definition.closureReason && <> Motivo: {definition.closureReason}</>}
           </p>
         )}
-      </GlassCard>
+      </Card>
 
       {closing && (
         <CloseDefinitionDialog

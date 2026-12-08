@@ -37,8 +37,8 @@ export function PermissionCell({ permission, role, granted, changed, editable, o
       >
         <span
           className={cn(
-            'grid size-5.5 place-items-center rounded-md border-[1.5px] transition-colors motion-reduce:transition-none',
-            granted ? 'border-brand bg-brand text-on-accent' : 'border-ink-faint bg-surface text-transparent',
+            'grid size-5.5 place-items-center rounded-control border-[1.5px] transition-colors motion-reduce:transition-none',
+            granted ? 'border-primary bg-primary text-on-accent' : 'border-ink-faint bg-surface text-transparent',
           )}
         >
           <Check className="size-3.5" strokeWidth={3} aria-hidden="true" />
@@ -48,7 +48,7 @@ export function PermissionCell({ permission, role, granted, changed, editable, o
   }
 
   return (
-    <div className={cn('flex items-center justify-between rounded-control border border-border pl-3 pr-1 md:justify-center md:rounded-none md:border-0 md:px-0 md:self-stretch', changed && 'border-brand bg-accent-soft md:border-0')}>
+    <div className={cn('flex items-center justify-between rounded-control border border-border pl-3 pr-1 md:justify-center md:rounded-none md:border-0 md:px-0 md:self-stretch', changed && 'border-primary bg-accent-soft md:border-0')}>
       <span className="text-size-13 font-semibold text-ink-soft md:hidden">{roleLabel(role)}</span>
       {control}
     </div>

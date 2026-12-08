@@ -4,6 +4,7 @@ import { toast } from 'sonner';
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { Card } from '@/components/Card';
 import { LoadErrorState } from '@/components/LoadErrorState';
 import { PlanFailureNotice } from '@/features/academic-structure/components/plan-versions/PlanFailureNotice';
 import { DOMAIN_ERROR_MESSAGES } from '@/api/domainErrorMessages';
@@ -179,7 +180,7 @@ export function PanelAgregarMateria({ open, onClose, programId, planId = null, d
                   type="button"
                   variant="ghost"
                   onClick={() => setSelectedSubjectId(s.id)}
-                  className="h-auto min-h-11 flex-col items-stretch justify-start gap-0.5 rounded-xl border-0 px-3 py-2 text-left font-normal whitespace-normal hover:bg-muted/60 dark:hover:bg-muted/60 active:not-aria-[haspopup]:translate-y-0 md:min-h-0"
+                  className="h-auto min-h-11 flex-col items-stretch justify-start gap-0.5 rounded-card border-0 px-3 py-2 text-left font-normal whitespace-normal hover:bg-muted/60 dark:hover:bg-muted/60 active:not-aria-[haspopup]:translate-y-0 md:min-h-0"
                 >
                   <span className="text-size-12 font-bold uppercase tracking-widest text-ink-faint">{s.code}</span>
                   <span className="text-size-13-5 font-medium text-ink">{s.name}</span>
@@ -192,7 +193,7 @@ export function PanelAgregarMateria({ open, onClose, programId, planId = null, d
           </div>
         ) : (
           <div className="flex flex-col gap-4">
-            <div className="flex items-start justify-between rounded-xl bg-muted/60 px-3 py-2">
+            <Card className="flex items-start justify-between px-3 py-2">
               <div>
                 <span className="text-size-12 font-bold uppercase tracking-widest text-ink-faint">
                   {selectedSubject.code}
@@ -208,7 +209,7 @@ export function PanelAgregarMateria({ open, onClose, programId, planId = null, d
                 >
                 Cambiar
               </Button>
-            </div>
+            </Card>
 
             <CampoSelect
               id="program-subject-category"

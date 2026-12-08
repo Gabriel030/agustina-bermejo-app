@@ -173,7 +173,7 @@ describe('AttendanceRiskListPage', () => {
     renderPage();
 
     const name = await screen.findByRole('link', { name: 'Ver detalle de Lucía Gómez, Matemática I' });
-    const card = name.closest('.rounded-2xl');
+    const card = name.closest('.rounded-control');
     expect(card).not.toBeNull();
     expect(within(card).getByText('3 de 8 clases · máx. 25 %')).toBeInTheDocument();
     expect(within(card).getByText('08/09/2025')).toBeInTheDocument();
@@ -186,8 +186,9 @@ describe('AttendanceRiskListPage', () => {
     server.use(http.get(`${API}/programs`, () => HttpResponse.json(errorBody('INTERNAL_ERROR'), { status: 500 })));
     renderPage();
 
-    expect(await screen.findByText('No pudimos cargar las carreras ni los períodos.')).toBeInTheDocument();
+    expect(await screen.findByText('No pudimos cargar las carreras. Podés filtrar por período y estado.')).toBeInTheDocument();
     expect(screen.getByRole('combobox', { name: 'Carrera' })).toBeDisabled();
+    expect(screen.getByRole('combobox', { name: 'Carrera' })).toHaveDisplayValue('No disponible');
     expect(screen.getByRole('combobox', { name: 'Período' })).toBeEnabled();
     expect(screen.getByRole('button', { name: 'Reintentar' })).toBeInTheDocument();
   });

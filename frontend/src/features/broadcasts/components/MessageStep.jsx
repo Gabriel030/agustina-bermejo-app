@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { toast } from 'sonner';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
@@ -48,7 +48,7 @@ export function MessageStep({ state, onChange, preview, onExcludeMissing }) {
 
   return (
     <div className="grid gap-4 md:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
-      <GlassCard className="flex flex-col gap-4 p-5">
+      <Card className="flex flex-col gap-4 p-5">
         <div className="flex flex-col gap-1.5">
           <label htmlFor="template-picker" className="text-size-13 font-semibold text-ink">
             Plantilla
@@ -109,8 +109,8 @@ export function MessageStep({ state, onChange, preview, onExcludeMissing }) {
             </Button>
           </div>
         )}
-      </GlassCard>
-      <GlassCard className="flex flex-col gap-3 p-5">
+      </Card>
+      <Card className="flex flex-col gap-3 p-5">
         <div className="flex flex-col gap-1.5">
           <label htmlFor="preview-person" className="text-size-13 font-semibold text-ink">
             Vista previa para
@@ -129,12 +129,12 @@ export function MessageStep({ state, onChange, preview, onExcludeMissing }) {
           </p>
         )}
         {rendered.data && (
-          <div className="flex flex-col gap-2 rounded-xl bg-muted/60 p-3 text-size-13 text-ink">
+          <Card className="flex flex-col gap-2 p-3 text-size-13 break-words text-ink">
             {state.channel === 'EMAIL' && <p className="font-semibold">{rendered.data.subject}</p>}
             <p className="whitespace-pre-wrap">{rendered.data.body}</p>
-          </div>
+          </Card>
         )}
-      </GlassCard>
+      </Card>
       <Dialog open={confirmOverwrite} onOpenChange={setConfirmOverwrite}>
         <DialogContent>
           <DialogHeader>

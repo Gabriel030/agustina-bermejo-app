@@ -1,5 +1,5 @@
 import { useNavigate, useParams } from 'react-router-dom';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import {
   usePrograma,
   useProgramaPricing,
@@ -96,7 +96,7 @@ export function DetalleCarrera() {
     >
       {billingEnabled && (
         <CatalogBlock query={pricingQuery} resource="los precios">
-          <GlassCard className="flex flex-wrap gap-6 p-5">
+          <Card className="flex flex-wrap gap-6 p-5">
             <div>
               <div className="text-size-12 text-ink-faint">Matrícula (1ª cohorte)</div>
               <div className="text-size-15 font-bold text-ink">{formatMoney(pricing?.matriculaCohorte1) || 'A definir'}</div>
@@ -109,14 +109,14 @@ export function DetalleCarrera() {
               <div className="text-size-12 text-ink-faint">Cuota mensual</div>
               <div className="text-size-15 font-bold text-ink">{formatMoney(pricing?.cuotaMensual) || 'A definir'}</div>
             </div>
-          </GlassCard>
+          </Card>
         </CatalogBlock>
       )}
 
       <h2 className="font-heading text-size-15 font-semibold text-ink-soft">Plan de estudio</h2>
       <CatalogBlock query={planQuery} resource="el plan de estudio" skeletonClassName="h-40">
         {planQuery.data?.length === 0 && (
-          <GlassCard className="p-6 text-size-14 text-ink-faint">Todavía no se cargó el plan de estudio de esta carrera.</GlassCard>
+          <Card className="p-6 text-size-14 text-ink-faint">Todavía no se cargó el plan de estudio de esta carrera.</Card>
         )}
         {groupSubjectsByYear(planQuery.data).map((group) => (
           <CatalogItemList

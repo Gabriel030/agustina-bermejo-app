@@ -3,7 +3,7 @@ import { Navigate, useParams } from 'react-router-dom';
 import { usePaymentReturn } from '@/hooks/usePaymentReturn';
 import { toast } from 'sonner';
 import { ChevronLeft, CreditCard, Loader2 } from 'lucide-react';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { PageContainer } from '@/components/PageContainer';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/Skeleton';
@@ -82,10 +82,10 @@ function OnlinePaymentRedirect({ invoiceId }) {
 
       <h1 className="text-xl font-bold">Pagar con tarjeta</h1>
 
-      <GlassCard className="flex flex-col items-center gap-6 p-10 text-center">
+      <Card className="flex flex-col items-center gap-6 p-10 text-center">
         {isPending && (
           <>
-            <Loader2 size={36} className="animate-spin text-brand" />
+            <Loader2 size={36} className="animate-spin text-primary" />
             <div>
               <p className="font-semibold">Preparando tu pago…</p>
               <p className="mt-1 text-sm text-ink-faint">Serás redirigido a Mercado Pago en un momento.</p>
@@ -95,7 +95,7 @@ function OnlinePaymentRedirect({ invoiceId }) {
 
         {!isPending && data?.initPoint && (
           <>
-            <CreditCard size={36} className="text-brand" />
+            <CreditCard size={36} className="text-primary" />
             <div>
               <p className="font-semibold">Tu sesión de pago está lista</p>
               <p className="mt-1 text-sm text-ink-faint">Si no fuiste redirigido automáticamente, hacé clic abajo.</p>
@@ -115,7 +115,7 @@ function OnlinePaymentRedirect({ invoiceId }) {
             </Button>
           </>
         )}
-      </GlassCard>
+      </Card>
     </PageContainer>
   );
 }

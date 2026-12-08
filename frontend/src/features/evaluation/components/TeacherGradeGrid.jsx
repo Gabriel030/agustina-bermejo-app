@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { EmptyState } from '@/components/EmptyState';
 import { Skeleton } from '@/components/Skeleton';
 import ConfirmActionDialog from '@/components/ConfirmActionDialog';
@@ -123,18 +123,18 @@ export function TeacherGradeGrid({ sectionId, kind, onDirtyChange }) {
 
   if (isLoading) {
     return (
-      <GlassCard className="flex flex-col gap-2 p-4" aria-busy="true" aria-label="Cargando notas">
+      <Card className="flex flex-col gap-2 p-4" aria-busy="true" aria-label="Cargando notas">
         <Skeleton className="h-4 w-1/2" />
         {Array.from({ length: 6 }, (_, index) => (
           <Skeleton key={index} className="h-11 w-full" />
         ))}
-      </GlassCard>
+      </Card>
     );
   }
 
   if (isError) {
     return (
-      <GlassCard className="p-4">
+      <Card className="p-4">
         <EmptyState
           icon="⚠️"
           title="No pudimos cargar las notas"
@@ -145,27 +145,27 @@ export function TeacherGradeGrid({ sectionId, kind, onDirtyChange }) {
             </Button>
           }
         />
-      </GlassCard>
+      </Card>
     );
   }
 
   if (!students.length) {
     return (
-      <GlassCard className="p-4">
+      <Card className="p-4">
         <EmptyState icon="👥" title="Todavía no hay alumnos inscriptos" description="Cuando se inscriban alumnos a la comisión, vas a poder cargar sus notas acá." />
-      </GlassCard>
+      </Card>
     );
   }
 
   if (!columns.length) {
     return (
-      <GlassCard className="p-4">
+      <Card className="p-4">
         <EmptyState
           icon="📋"
           title="Esta comisión todavía no tiene un esquema de evaluación"
           description="Sin esquema no hay parciales, trabajos prácticos ni final para calificar. Pedile a Dirección que lo asigne."
         />
-      </GlassCard>
+      </Card>
     );
   }
 
@@ -174,12 +174,12 @@ export function TeacherGradeGrid({ sectionId, kind, onDirtyChange }) {
   const summary = schemeSummary(grid);
 
   return (
-    <GlassCard className="flex min-w-0 flex-col gap-3 p-3 md:p-4">
+    <Card className="flex min-w-0 flex-col gap-3 p-3 md:p-4">
       <p className="text-size-12-5 leading-relaxed text-ink-soft">
         {grid.evaluationSchemeName ? `${grid.evaluationSchemeName}. ` : ''}
         {summary ? `${summary}. ` : ''}El final solo se carga a alumnos con cursada regular.
       </p>
-      <div className="sticky top-0 z-20 flex flex-wrap items-center justify-between gap-2 rounded-xl bg-dialog-bg py-2">
+      <div className="sticky top-0 z-20 flex flex-wrap items-center justify-between gap-2 rounded-card bg-dialog-bg py-2">
         <span className="text-size-12-5 text-ink-soft" aria-live="polite">
           {dirty ? (
             <>
@@ -219,6 +219,6 @@ export function TeacherGradeGrid({ sectionId, kind, onDirtyChange }) {
         onConfirm={confirmPublish}
       />
       <GradeStudentSheet student={openStudent} columns={columns} drafts={drafts} onPatch={changeDraft} onClose={() => setOpenEnrollmentId(null)} />
-    </GlassCard>
+    </Card>
   );
 }

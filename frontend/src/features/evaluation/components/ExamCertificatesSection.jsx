@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { EmptyState } from '@/components/EmptyState';
 import { Notice } from '@/components/Notice';
 import { Skeleton } from '@/components/Skeleton';
@@ -218,7 +218,7 @@ export function ExamCertificatesSection({ mesaId, role, onBack }) {
   const showActions = !candidatesQuery.isError && !candidatesQuery.isPending && candidates.length > 0;
 
   return (
-    <GlassCard className="flex flex-col gap-3 p-4">
+    <Card className="flex flex-col gap-3 p-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 className="font-heading text-size-16 font-semibold text-ink">Constancias de examen</h2>
@@ -278,6 +278,6 @@ export function ExamCertificatesSection({ mesaId, role, onBack }) {
           onConfirmar={confirmRevoke}
         />
       )}
-    </GlassCard>
+    </Card>
   );
 }

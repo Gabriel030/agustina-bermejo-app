@@ -1,6 +1,6 @@
 import { useLocation, useNavigate } from 'react-router-dom';
 import { paymentOriginState } from '@/hooks/usePaymentReturn';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { Skeleton } from '@/components/Skeleton';
 import { StatusPill } from '@/components/StatusPill';
 import { Button } from '@/components/ui/button';
@@ -29,7 +29,7 @@ function SolicitudPendiente({ solicitud, principal }) {
 
   if (fase === 'UNDER_REVIEW') {
     return (
-      <div className="flex flex-col gap-2 rounded-xl bg-warning-bg px-4 py-3">
+      <div className="flex flex-col gap-2 rounded-card bg-warning-bg px-4 py-3">
         <StatusPill tone="warning">Pago en revisión</StatusPill>
         <div className="text-size-13 text-ink-soft">
           <span className="font-semibold text-ink">{solicitud.programName}.</span> Subiste el comprobante el{' '}
@@ -49,7 +49,7 @@ function SolicitudPendiente({ solicitud, principal }) {
   }
 
   return (
-    <div className={`flex flex-col gap-3 rounded-xl px-4 py-3 sm:flex-row sm:items-center sm:justify-between ${fase === 'OVERDUE' ? 'bg-warning-bg' : 'bg-neutral-bg'}`}>
+    <div className={`flex flex-col gap-3 rounded-card px-4 py-3 sm:flex-row sm:items-center sm:justify-between ${fase === 'OVERDUE' ? 'bg-warning-bg' : 'bg-neutral-bg'}`}>
       <div className="text-size-13 text-ink-soft">{textoDeVencimiento(solicitud)}</div>
       <Button
         variant={principal ? 'primary' : 'outline'}
@@ -69,9 +69,9 @@ export function AdmissionInvoicePendingCard() {
   }
   if (isError) {
     return (
-      <GlassCard className="p-5 text-sm text-danger">
+      <Card className="p-5 text-sm text-danger">
         No pudimos cargar tus matrículas de ingreso. Probá recargar la página.
-      </GlassCard>
+      </Card>
     );
   }
   if (pendientes.length === 0) {
@@ -84,11 +84,11 @@ export function AdmissionInvoicePendingCard() {
     : 'Matrícula de ingreso en revisión';
 
   return (
-    <GlassCard className="flex flex-col gap-3 p-5">
+    <Card className="flex flex-col gap-3 p-5">
       <div className="font-heading text-size-15 font-semibold text-ink">{titulo}</div>
       {pendientes.map((solicitud) => (
         <SolicitudPendiente key={solicitud.id} solicitud={solicitud} principal={solicitud.id === primeraAccionable?.id} />
       ))}
-    </GlassCard>
+    </Card>
   );
 }

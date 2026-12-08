@@ -1,4 +1,4 @@
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 
 // Tarjeta de estadística (label chico en mayúscula + contenido grande) — antes
 // reescrita a mano en Mis carreras (3 veces: 2 números, 1 barra de progreso).
@@ -8,9 +8,9 @@ import { GlassCard } from '@/components/GlassCard';
 // un número).
 export function StatCard({ label, children, className }) {
   return (
-    <GlassCard className={`min-w-0 p-5 ${className ?? ''}`}>
+    <Card className={`min-w-0 p-5 ${className ?? ''}`}>
       <div className="text-size-11 font-bold uppercase tracking-wide text-ink-faint">{label}</div>
       <div className="mt-1 min-w-0 overflow-hidden tabular-nums">{children}</div>
-    </GlassCard>
+    </Card>
   );
 }

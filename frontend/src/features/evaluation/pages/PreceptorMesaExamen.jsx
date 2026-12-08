@@ -3,7 +3,7 @@ import { ChevronsUpDownIcon, Plus } from 'lucide-react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { toast } from 'sonner';
 import { PageContainer } from '@/components/PageContainer';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { StatCard } from '@/components/StatCard';
 import { StatusPill } from '@/components/StatusPill';
 import { EmptyState } from '@/components/EmptyState';
@@ -67,7 +67,7 @@ function AvatarTribunal({ tribunal }) {
       {visibles.map((t, i) => (
         <div
           key={t.id}
-          className={`flex h-8 w-8 items-center justify-center rounded-control border-2 border-surface bg-brand text-size-12 font-bold text-on-accent ${i === 0 ? '' : '-ml-1.5'}`}
+          className={`flex h-8 w-8 items-center justify-center rounded-control border-2 border-surface bg-primary text-size-12 font-bold text-on-accent ${i === 0 ? '' : '-ml-1.5'}`}
         >
           {iniciales(t.name)}
         </div>
@@ -219,11 +219,11 @@ function DetalleMesa({ mesaId, role, onBack }) {
       </div>
 
       {cancelada && (
-        <GlassCard className="flex flex-col gap-1 p-4" role="status">
+        <Card className="flex flex-col gap-1 p-4" role="status">
           <div className="text-size-13 font-bold uppercase tracking-wide text-danger">Mesa cancelada</div>
           <div className="text-size-14 text-ink">{mesa.cancelReason}</div>
           {mesa.canceledAt && <div className="text-size-12-5 text-ink-faint">Cancelada el {formatearFecha(mesa.canceledAt)}</div>}
-        </GlassCard>
+        </Card>
       )}
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
@@ -240,7 +240,7 @@ function DetalleMesa({ mesaId, role, onBack }) {
         </StatCard>
       </div>
 
-      <GlassCard className="flex flex-col gap-3 p-4">
+      <Card className="flex flex-col gap-3 p-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="font-heading text-size-16 font-semibold text-ink">Alumnos anotados</div>
           <div className="flex flex-wrap gap-2">
@@ -281,7 +281,7 @@ function DetalleMesa({ mesaId, role, onBack }) {
           onWithdraw={(id) => darDeBaja.mutate(id, { onError: (e) => toast.error(mensajeErrorMesa(e)) })}
           withdrawing={darDeBaja.isPending}
         />
-      </GlassCard>
+      </Card>
 
       {certificateCaps(role).issues && mesa.status === 'CLOSED' && <ExamCertificatesSection mesaId={mesaId} role={role} onBack={onBack} />}
 
@@ -407,13 +407,13 @@ export function PreceptorMesaExamen({ role = 'preceptor' }) {
       {isLoading ? (
         <Skeleton className="h-40" />
       ) : lista.length === 0 ? (
-        <GlassCard className="p-4">
+        <Card className="p-4">
           <EmptyState title={TITULO_VACIO[tab]} />
-        </GlassCard>
+        </Card>
       ) : !mesaId ? (
-        <GlassCard className="p-4">
+        <Card className="p-4">
           <EmptyState title="Elegí una mesa" description="Buscá arriba la mesa de examen sobre la que querés trabajar." />
-        </GlassCard>
+        </Card>
       ) : (
         <DetalleMesa key={mesaId} mesaId={mesaId} role={role} onBack={() => setMesaId(null)} />
       )}

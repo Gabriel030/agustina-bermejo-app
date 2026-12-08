@@ -4,7 +4,7 @@ import { toast } from 'sonner';
 import { describeError } from '@/api/describeError';
 import { useAuth } from '@/context/AuthContext';
 import { PageContainer } from '@/components/PageContainer';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { EmptyState } from '@/components/EmptyState';
 import { Notice } from '@/components/Notice';
 import { Skeleton } from '@/components/Skeleton';
@@ -33,10 +33,10 @@ function Fact({ label, children }) {
 
 function SectionCard({ title, children }) {
   return (
-    <GlassCard className="flex flex-col gap-3 p-4">
+    <Card className="flex flex-col gap-3 p-4">
       <h2 className="font-heading text-size-14-5 font-semibold text-ink">{title}</h2>
       {children}
-    </GlassCard>
+    </Card>
   );
 }
 
@@ -65,7 +65,7 @@ function ForbiddenOrMissing({ error, backTo }) {
   const forbidden = error?.status === 403;
   const notFound = error?.status === 404;
   return (
-    <GlassCard className="flex flex-1 flex-col p-12" role="alert">
+    <Card className="flex flex-1 flex-col p-12" role="alert">
       <EmptyState
         icon={forbidden ? '🔒' : '⚠️'}
         title={forbidden ? 'No tenés permiso para ver esta pantalla' : notFound ? 'No encontramos este pedido' : 'No pudimos cargar este pedido'}
@@ -76,7 +76,7 @@ function ForbiddenOrMissing({ error, backTo }) {
           </Button>
         }
       />
-    </GlassCard>
+    </Card>
   );
 }
 

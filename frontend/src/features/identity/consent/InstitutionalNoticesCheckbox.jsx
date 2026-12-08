@@ -1,7 +1,7 @@
 import { Checkbox } from '@/components/ui/checkbox';
 import { LEGAL_DOCUMENT_LABEL, LEGAL_DOCUMENT_PATH } from '@/features/identity/lib/legalDocuments';
 
-const LINK_CLASS = 'font-semibold text-brand';
+const LINK_CLASS = 'font-semibold text-primary';
 
 function LegalLink({ type }) {
   return (
@@ -13,7 +13,7 @@ function LegalLink({ type }) {
 
 export function InstitutionalNoticesCheckbox({ id, checked, onCheckedChange, disabled, termsVersion }) {
   return (
-    <div className="rounded-lg border border-border p-3">
+    <div className="rounded-control border border-border p-3">
       <div className="flex items-start gap-3">
         <Checkbox
           id={id}

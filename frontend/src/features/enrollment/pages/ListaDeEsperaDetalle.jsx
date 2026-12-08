@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { Eye, Info } from 'lucide-react';
 import { PageContainer } from '@/components/PageContainer';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { EmptyState } from '@/components/EmptyState';
 import { LoadErrorState } from '@/components/LoadErrorState';
 import { Paginador } from '@/components/Paginador';
@@ -117,7 +117,7 @@ function QueueTab({ queue, canAct }) {
   const nextPosition = firstEligiblePosition(queue.entries);
   const columns = useMemo(() => buildColumns(nextPosition, queue, canAct), [nextPosition, queue, canAct]);
   return (
-    <GlassCard className="p-3 md:p-4">
+    <Card className="p-3 md:p-4">
       <DataTable
         compact
         mobileLayout="cards"
@@ -127,13 +127,13 @@ function QueueTab({ queue, canAct }) {
         minWidth={760}
         emptyState={<EmptyState icon="👥" title="La cola está vacía" description="No hay personas esperando en esta lista." />}
       />
-    </GlassCard>
+    </Card>
   );
 }
 
 const HISTORY_TONE_DOT = {
   danger: 'bg-danger',
-  accent: 'bg-brand',
+  accent: 'bg-primary',
   success: 'bg-success',
   warning: 'bg-warning',
   neutral: 'bg-neutral-ink',
@@ -143,18 +143,18 @@ function HistoryTab({ kind, id, active }) {
   const [page, setPage] = useState(1);
   const history = useWaitlistHistory(kind, id, page - 1, active);
   const totalPages = Math.max(1, Math.ceil((history.data?.totalElements ?? 0) / WAITLIST_HISTORY_PAGE_SIZE));
-  if (history.isLoading) return <GlassCard className="p-4"><Skeleton className="h-24 w-full" /></GlassCard>;
+  if (history.isLoading) return <Card className="p-4"><Skeleton className="h-24 w-full" /></Card>;
   if (history.isError) return <LoadErrorState error={history.error} onRetry={history.refetch} resource="el historial" />;
   const items = history.data?.items ?? [];
   if (items.length === 0) {
     return (
-      <GlassCard className="p-4">
+      <Card className="p-4">
         <EmptyState icon="🕘" title="Todavía no hay movimientos" description="Las bajas y los cambios de esta lista quedan registrados acá." />
-      </GlassCard>
+      </Card>
     );
   }
   return (
-    <GlassCard className="flex flex-col gap-2 p-3 md:p-4">
+    <Card className="flex flex-col gap-2 p-3 md:p-4">
       <ul className="flex flex-col divide-y divide-border">
         {items.map((entry, index) => {
           const action = historyActionPresentation(entry.action);
@@ -175,7 +175,7 @@ function HistoryTab({ kind, id, active }) {
         })}
       </ul>
       <Paginador page={page} totalPages={totalPages} onChange={setPage} />
-    </GlassCard>
+    </Card>
   );
 }
 

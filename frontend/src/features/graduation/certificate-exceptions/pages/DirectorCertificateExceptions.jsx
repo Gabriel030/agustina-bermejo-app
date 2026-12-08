@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { FilePlus2 } from 'lucide-react';
 import { PageContainer } from '@/components/PageContainer';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { EmptyState } from '@/components/EmptyState';
 import { Skeleton } from '@/components/Skeleton';
 import { TabCount } from '@/components/TabCount';
@@ -66,17 +66,17 @@ export function DirectorCertificateExceptions() {
           <TabsTrigger value="historial">Historial</TabsTrigger>
         </TabsList>
         <TabsContent value="pendientes" className="mt-0">
-          <GlassCard className="p-3 md:p-4">
+          <Card className="p-3 md:p-4">
             <PendingList
               query={all}
               rows={pendingRows}
               onApprove={(exception) => setDialog({ kind: 'approve', exception })}
               onReject={(exception) => setDialog({ kind: 'reject', exception })}
             />
-          </GlassCard>
+          </Card>
         </TabsContent>
         <TabsContent value="historial" className="mt-0">
-          <GlassCard className="p-3 md:p-4">
+          <Card className="p-3 md:p-4">
             <ExceptionsTable
               rows={historyRows}
               query={all}
@@ -85,7 +85,7 @@ export function DirectorCertificateExceptions() {
               errorMessage="No pudimos cargar el historial"
               emptyState={<EmptyState title="Todavía no hay excepciones decididas" />}
             />
-          </GlassCard>
+          </Card>
         </TabsContent>
       </Tabs>
       {dialog?.kind === 'create' && <CreateDirectExceptionDialog requests={requests.data} onClose={() => setDialog(null)} />}

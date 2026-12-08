@@ -12,7 +12,7 @@ export function DocumentosStep({ documentosSubidos, onFileSelected, isUploading,
   return (
     <div className="flex flex-col gap-4">
       <h2 className="text-size-16 font-semibold text-ink">Documentos</h2>
-      <p className="text-size-13 text-muted-foreground">
+      <p className="text-size-13 text-ink-faint">
         Son opcionales: si faltan, el alumno queda con documentación pendiente y podés cargarlos después.{' '}
         <span className="text-ink-soft">{subidos}/{TIPOS.length} subidos</span>
       </p>
@@ -36,12 +36,12 @@ function DocumentoRow({ label, subido, isUploading, onChange }) {
   const inputRef = useRef(null);
 
   return (
-    <div className="flex items-center justify-between rounded-lg border border-border px-4 py-3">
+    <div className="flex items-center justify-between rounded-control border border-border px-4 py-3">
       <div className="flex items-center gap-3">
         {subido ? (
           <CheckCircle2 size={18} className="flex-shrink-0 text-success" />
         ) : (
-          <FileText size={18} className="text-muted-foreground flex-shrink-0" />
+          <FileText size={18} className="text-ink-faint flex-shrink-0" />
         )}
         <p className="text-size-13 font-medium text-ink">{label}</p>
       </div>
@@ -51,7 +51,7 @@ function DocumentoRow({ label, subido, isUploading, onChange }) {
         type="button"
         onClick={() => inputRef.current?.click()}
         disabled={isUploading}
-        className="gap-1.5 text-size-12 font-medium text-brand disabled:text-(--disabled-fg)">
+        className="gap-1.5 text-size-12 font-medium text-primary disabled:text-(--disabled-fg)">
         <Upload size={13} />
         {subido ? 'Reemplazar' : 'Subir'}
       </Button>

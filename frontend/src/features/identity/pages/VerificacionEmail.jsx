@@ -3,7 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { m } from 'motion/react';
 import { CheckCircle2, XCircle, Loader2 } from 'lucide-react';
 import { AuthCardTitle } from '@/components/AuthCardTitle';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { apiFetch } from '@/api/client';
 
 export function VerificacionEmail() {
@@ -31,10 +31,10 @@ export function VerificacionEmail() {
         className="w-full max-w-sm"
       >
 
-        <GlassCard className="p-8 flex flex-col items-center gap-4 text-center">
+        <Card className="p-8 flex flex-col items-center gap-4 text-center">
           {estado === 'verificando' && (
             <>
-              <Loader2 size={40} className="text-brand animate-spin" />
+              <Loader2 size={40} className="text-primary animate-spin" />
               <p className="text-size-14 text-ink-soft">Confirmando tu email…</p>
             </>
           )}
@@ -49,7 +49,7 @@ export function VerificacionEmail() {
                 subtitle="Tu email quedó confirmado. Desde ahora lo usás para ingresar."
                 className="mb-0"
               />
-              <Link to="/login" className="text-size-13 font-semibold text-brand">
+              <Link to="/login" className="text-size-13 font-semibold text-primary">
                 Ir a ingresar
               </Link>
             </>
@@ -66,16 +66,16 @@ export function VerificacionEmail() {
                 className="mb-0"
               />
               <div className="flex flex-wrap justify-center gap-4">
-                <Link to="/perfil" className="text-size-13 font-semibold text-brand">
+                <Link to="/perfil" className="text-size-13 font-semibold text-primary">
                   Ir a Mi perfil
                 </Link>
-                <Link to="/login" className="text-size-13 font-semibold text-brand">
+                <Link to="/login" className="text-size-13 font-semibold text-primary">
                   Ir a ingresar
                 </Link>
               </div>
             </>
           )}
-        </GlassCard>
+        </Card>
       </m.div>
     </div>
   );

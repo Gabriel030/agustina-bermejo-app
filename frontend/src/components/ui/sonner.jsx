@@ -33,7 +33,7 @@ const Toaster = ({
           "--normal-bg": "var(--surface)",
           "--normal-text": "var(--ink)",
           "--normal-border": "var(--border)",
-          "--border-radius": "var(--radius-lg)"
+          "--border-radius": "var(--radius-control)"
         }
       }
       toastOptions={{

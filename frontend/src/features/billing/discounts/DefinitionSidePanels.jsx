@@ -1,5 +1,5 @@
 import { CheckCircle2, XCircle } from 'lucide-react';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { Skeleton } from '@/components/Skeleton';
 import { InfoTip } from '@/components/charts/InfoTip';
 import { formatMoney } from '@/lib/billing';
@@ -21,21 +21,21 @@ function PanelHeader({ title, tip }) {
 export function ValidationPanel({ state }) {
   let body;
   if (state.kind === 'idle') {
-    body = <p className="rounded-xl bg-neutral-bg px-3 py-2.5 text-sm text-ink-soft">Completá los datos para revisar las reglas del catálogo.</p>;
+    body = <p className="rounded-card bg-neutral-bg px-3 py-2.5 text-sm text-ink-soft">Completá los datos para revisar las reglas del catálogo.</p>;
   } else if (state.kind === 'loading') {
-    body = <Skeleton className="h-9 w-full rounded-xl" />;
+    body = <Skeleton className="h-9 w-full rounded-card" />;
   } else if (state.kind === 'error') {
-    body = <p className="rounded-xl bg-warning-bg px-3 py-2.5 text-sm text-ink">No pudimos revisar las reglas ahora. Se revisan de nuevo al enviar.</p>;
+    body = <p className="rounded-card bg-warning-bg px-3 py-2.5 text-sm text-ink">No pudimos revisar las reglas ahora. Se revisan de nuevo al enviar.</p>;
   } else if (state.messages.length === 0) {
     body = (
-      <p className="flex items-start gap-2 rounded-xl bg-success-bg px-3 py-2.5 text-sm text-ink">
+      <p className="flex items-start gap-2 rounded-card bg-success-bg px-3 py-2.5 text-sm text-ink">
         <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-success" aria-hidden="true" />
         <span><b>Sin problemas.</b> Las reglas del catálogo se cumplen.</span>
       </p>
     );
   } else {
     body = (
-      <div className="flex items-start gap-2 rounded-xl bg-danger-bg/70 px-3 py-2.5 text-sm text-ink">
+      <div className="flex items-start gap-2 rounded-card bg-danger-bg/70 px-3 py-2.5 text-sm text-ink">
         <XCircle className="mt-0.5 size-4 shrink-0 text-danger" aria-hidden="true" />
         <div>
           <b>{state.messages.length} {state.messages.length === 1 ? 'problema' : 'problemas'}</b>
@@ -49,10 +49,10 @@ export function ValidationPanel({ state }) {
     );
   }
   return (
-    <GlassCard className="flex flex-col gap-3 p-5">
+    <Card className="flex flex-col gap-3 p-5">
       <PanelHeader title="Validación" tip="Se revisa sola mientras completás, con las mismas reglas que al crear." />
       <div aria-live="polite">{body}</div>
-    </GlassCard>
+    </Card>
   );
 }
 
@@ -76,9 +76,9 @@ export function ExamplePanel({ values }) {
     );
   }
   return (
-    <GlassCard className="flex flex-col gap-3 p-5">
+    <Card className="flex flex-col gap-3 p-5">
       <PanelHeader title="Ejemplo" tip="Es una cuenta de referencia con un precio de muestra. El precio real depende de la oferta." />
       {body}
-    </GlassCard>
+    </Card>
   );
 }

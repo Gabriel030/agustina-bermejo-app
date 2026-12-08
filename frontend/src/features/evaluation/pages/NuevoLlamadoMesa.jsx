@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { ArrowLeft, CircleCheck } from 'lucide-react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { EmptyState } from '@/components/EmptyState';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { LoadErrorState } from '@/components/LoadErrorState';
 import { PageContainer } from '@/components/PageContainer';
 import { Skeleton } from '@/components/Skeleton';
@@ -51,7 +51,7 @@ function FormSkeleton() {
 
 function CreatedBoard({ boardsPath, createdId, onCreateAnother }) {
   return (
-    <GlassCard className="flex flex-1 flex-col p-8 sm:p-12" role="status">
+    <Card className="flex flex-1 flex-col p-8 sm:p-12" role="status">
       <EmptyState
         icon={<CircleCheck aria-hidden="true" className="mx-auto size-8 text-success" />}
         title="Mesa creada"
@@ -67,7 +67,7 @@ function CreatedBoard({ boardsPath, createdId, onCreateAnother }) {
           </div>
         }
       />
-    </GlassCard>
+    </Card>
   );
 }
 
@@ -93,13 +93,13 @@ export function NuevoLlamadoMesa({ role }) {
       <PageContainer>
         <BackToBoards to={boardsPath} />
         <PageContainer title="Nuevo llamado">
-          <GlassCard className="flex flex-1 flex-col p-8 sm:p-12" role="note">
+          <Card className="flex flex-1 flex-col p-8 sm:p-12" role="note">
             <EmptyState
               icon="🔒"
               title="No tenés acceso a esta pantalla"
               description={`Pedile al Director que te habilite el permiso correspondiente (${MANAGE_PERMISSION}).`}
             />
-          </GlassCard>
+          </Card>
         </PageContainer>
       </PageContainer>
     );
@@ -144,9 +144,9 @@ export function NuevoLlamadoMesa({ role }) {
   } else {
     content = (
       <>
-        <GlassCard className="p-4 sm:p-5">
+        <Card className="p-4 sm:p-5">
           <Stepper pasos={STEPS} pasoActual={step} pasosVisitados={['changes', step]} onStepClick={(key) => !create.isPending && setStep(key)} />
-        </GlassCard>
+        </Card>
         {step === 'changes' ? (
           <>
             <ExamBoardForm values={values} onChange={changeField} errors={visibleErrors} warnings={validation.warnings} options={options} />

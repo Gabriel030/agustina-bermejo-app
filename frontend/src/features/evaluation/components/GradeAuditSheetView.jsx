@@ -42,7 +42,7 @@ export function GradeAuditSheetView({ student, column, cell, onBack }) {
           </Button>
           <ul className="flex flex-col gap-2">
             {entries.map((entry) => (
-              <li key={entry.id} className="flex flex-col gap-1 rounded-2xl border border-border p-3">
+              <li key={entry.id} className="flex flex-col gap-1 rounded-control border border-border p-3">
                 <div className="flex items-center justify-between gap-2 text-size-12-5 text-ink-faint">
                   <span>{formatAuditDate(entry.changedAt)}</span>
                   <span>Dirección</span>

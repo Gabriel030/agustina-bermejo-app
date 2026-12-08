@@ -89,7 +89,7 @@ describe('restyle regression guards', () => {
 
   it('flags an arbitrary rounded value but not rounded-[inherit]', () => {
     expect(findViolations('/src/features/x/A.jsx', 'const a = "rounded-[17px] md:rounded-t-[3px]";')).toHaveLength(2);
-    expect(findViolations('/src/features/x/A.jsx', 'const a = "rounded-[inherit] rounded-2xl rounded-control";')).toEqual([]);
+    expect(findViolations('/src/features/x/A.jsx', 'const a = "rounded-[inherit] rounded-control rounded-card";')).toEqual([]);
   });
 
   it('flags a gradient background outside ui but not inside it', () => {
@@ -115,7 +115,7 @@ describe('restyle regression guards', () => {
   });
 
   it('flags the design-b prefix outside the shell and button', () => {
-    const sample = 'const a = "design-b:rounded-md";';
+    const sample = 'const a = "design-b:rounded-control";';
     expect(findViolations('/src/features/x/Page.jsx', sample)).toHaveLength(1);
     expect(findViolations('/src/components/ui/button.jsx', sample)).toEqual([]);
     expect(findViolations('/src/components/Sidebar.jsx', sample)).toEqual([]);

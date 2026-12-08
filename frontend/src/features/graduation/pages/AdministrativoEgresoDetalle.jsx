@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { toast } from 'sonner';
 import { PageContainer } from '@/components/PageContainer';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { StatusPill } from '@/components/StatusPill';
 import { Notice } from '@/components/Notice';
 import { Skeleton } from '@/components/Skeleton';
@@ -37,14 +37,14 @@ function Field({ label, children }) {
 function ResultBanner({ outcome, summary, studentId }) {
   if (outcome === 'verified') {
     return (
-      <Notice tone="success" className="rounded-2xl px-4 py-3 text-size-13-5 font-medium">
+      <Notice tone="success" className="rounded-control px-4 py-3 text-size-13-5 font-medium">
         <b>Deuda verificada.</b> La solicitud pasó al Director para su decisión.
       </Notice>
     );
   }
   if (outcome === 'debt') {
     return (
-      <Notice tone="danger" className="flex flex-wrap items-center gap-3 rounded-2xl px-4 py-3 text-size-13-5 font-medium">
+      <Notice tone="danger" className="flex flex-wrap items-center gap-3 rounded-control px-4 py-3 text-size-13-5 font-medium">
         <span>
           <b>No se puede verificar:</b> el alumno tiene deuda pendiente
           {summary?.totalDue ? ` por ${formatMoney(summary.totalDue)}` : ''}. La solicitud sigue por verificar.
@@ -145,12 +145,12 @@ export function AdministrativoEgresoDetalle() {
       </div>
 
       {isActionable && summaryQuery.data && !summaryQuery.data.mustCheckDebt && (
-        <Notice tone="neutral" className="rounded-2xl px-4 py-3 text-size-13-5 font-medium">
+        <Notice tone="neutral" className="rounded-control px-4 py-3 text-size-13-5 font-medium">
           El control de deuda está desactivado en este instituto: la verificación no revisa cuotas.
         </Notice>
       )}
 
-      <GlassCard className="p-4">
+      <Card className="p-4">
         <dl className="grid grid-cols-1 gap-4 sm:grid-cols-3">
           <Field label="Alumno">{graduation.studentName}</Field>
           <Field label="Carrera">{graduation.programName}</Field>
@@ -159,7 +159,7 @@ export function AdministrativoEgresoDetalle() {
             {ageLabel(graduation.requestedAt) ? ` · ${ageLabel(graduation.requestedAt)}` : ''}
           </Field>
         </dl>
-      </GlassCard>
+      </Card>
 
       {isActionable && (
         <GraduationDebtCard

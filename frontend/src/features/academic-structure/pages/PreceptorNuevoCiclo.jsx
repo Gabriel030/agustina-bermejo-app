@@ -4,7 +4,7 @@ import { useRoleBasePath } from '@/features/academic-structure/hooks/useRoleBase
 import { useNavigate, useSearchParams, Link } from 'react-router-dom';
 import { Plus, CheckCircle2 } from 'lucide-react';
 import { PageContainer } from '@/components/PageContainer';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { ChoiceChip } from '@/components/ChoiceChip';
 import { Stepper } from '@/components/Stepper';
 import { Button } from '@/components/ui/button';
@@ -176,7 +176,7 @@ function ReadOnlyField({ label, value }) {
 
 function CreatedCyclePeriod({ state, dispatch }) {
   return (
-    <GlassCard className="flex flex-col gap-5 p-6">
+    <Card className="flex flex-col gap-5 p-6">
       <div className="flex flex-col gap-4">
         <ReadOnlyField label="Período académico" value={state.termName} />
         <ReadOnlyField label={state.tipo === 'programa' ? 'Carrera' : 'Curso'} value={state.entityName} />
@@ -184,7 +184,7 @@ function CreatedCyclePeriod({ state, dispatch }) {
       <Button variant="primary" onClick={() => dispatch({ type: 'IR_A_PASO', paso: 'comisiones' })}>
         Continuar
       </Button>
-    </GlassCard>
+    </Card>
   );
 }
 
@@ -226,7 +226,7 @@ function Paso1Periodo({ state, dispatch, onCycleCreated }) {
 
   if (state.cicloId) return <CreatedCyclePeriod state={state} dispatch={dispatch} />;
 
-  if (loadingTerminos) return <Skeleton className="h-[200px] w-full rounded-2xl" />;
+  if (loadingTerminos) return <Skeleton className="h-[200px] w-full rounded-control" />;
 
   if (terminosFailed) return <LoadErrorState onRetry={refetchTerminos} resource="los períodos académicos" />;
 
@@ -234,7 +234,7 @@ function Paso1Periodo({ state, dispatch, onCycleCreated }) {
   const campoEntidad = state.tipo === 'programa' ? 'programaId' : 'cursoId';
 
   return (
-    <GlassCard className="flex flex-col gap-5 p-6">
+    <Card className="flex flex-col gap-5 p-6">
       <div className="flex flex-col gap-4">
         <CampoSelect label="Período académico" value={state.termId} onChange={(v) => dispatch({ type: 'SET', campo: 'termId', valor: v })} required>
           <option value="">Seleccioná un período…</option>
@@ -260,7 +260,7 @@ function Paso1Periodo({ state, dispatch, onCycleCreated }) {
         </div>
 
         {loadingLista ? (
-          <Skeleton className="h-10 w-full rounded-xl" />
+          <Skeleton className="h-10 w-full rounded-card" />
         ) : listaFailed ? (
           <LoadErrorState
             onRetry={refetchLista}
@@ -297,7 +297,7 @@ function Paso1Periodo({ state, dispatch, onCycleCreated }) {
       <Button variant="primary" onClick={handleContinuar} disabled={createCiclo.isPending || listaFailed}>
         {createCiclo.isPending ? 'Creando…' : 'Crear borrador y continuar'}
       </Button>
-    </GlassCard>
+    </Card>
   );
 }
 
@@ -371,7 +371,7 @@ function SeccionFormInline({ subjectId, subjectStatus, courseSubjectId, subjectN
         type="button"
         variant="ghost"
         onClick={() => setAbierto(true)}
-        className="h-auto rounded-xl px-3 py-2 text-size-13 text-brand hover:bg-accent-soft/50 hover:text-brand"
+        className="h-auto rounded-card px-3 py-2 text-size-13 text-primary hover:bg-accent-soft/50 hover:text-primary"
       >
         <Plus className="h-3.5 w-3.5" />
         Agregar comisión para {subjectName}
@@ -380,7 +380,7 @@ function SeccionFormInline({ subjectId, subjectStatus, courseSubjectId, subjectN
   }
 
   return (
-    <div className="rounded-2xl border border-surface-border bg-surface/30 p-4">
+    <div className="rounded-control border border-surface-border bg-surface/30 p-4">
       <p className="mb-3 text-size-12 font-semibold uppercase tracking-wide text-ink-faint">{subjectName}</p>
       <div className="grid grid-cols-2 gap-3">
         <div className="flex flex-col gap-1">
@@ -494,7 +494,7 @@ function Paso2Comisiones({ state, dispatch }) {
     seccionesPorMateria[s.subjectName].push(s);
   }
 
-  if (isLoading) return <Skeleton className="h-[200px] w-full rounded-2xl" />;
+  if (isLoading) return <Skeleton className="h-[200px] w-full rounded-control" />;
   if ((esProgramaCiclo ? programaFailed : temarioFailed) || sectionsFailed) {
     return (
       <LoadErrorState
@@ -511,7 +511,7 @@ function Paso2Comisiones({ state, dispatch }) {
 
   return (
     <div className="flex flex-col gap-4">
-      <GlassCard className="flex flex-col gap-4 p-4">
+      <Card className="flex flex-col gap-4 p-4">
         <p className="text-size-13 text-ink-faint">
           Agregá las comisiones con docente, aula y horario. Podés dejar materias sin comisión si no aplican este período.
         </p>
@@ -524,7 +524,7 @@ function Paso2Comisiones({ state, dispatch }) {
             const secciones = seccionesPorMateria[subjectName] ?? [];
 
             return (
-              <div key={m.id} className="flex flex-col gap-2 rounded-2xl border border-surface-border px-4 py-3">
+              <div key={m.id} className="flex flex-col gap-2 rounded-control border border-surface-border px-4 py-3">
                 <div className="flex items-center justify-between">
                   <span className="font-heading text-size-13-5 font-semibold text-ink">{subjectName}</span>
                   {secciones.length > 0 && (
@@ -535,7 +535,7 @@ function Paso2Comisiones({ state, dispatch }) {
                 </div>
 
                 {secciones.map((s) => (
-                  <div key={s.id} className="flex flex-wrap items-center gap-2 rounded-xl bg-success-soft/40 px-3 py-1.5 text-size-12 text-ink-soft">
+                  <div key={s.id} className="flex flex-wrap items-center gap-2 rounded-card bg-success-soft/40 px-3 py-1.5 text-size-12 text-ink-soft">
                     <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-success" />
                     <span className="font-medium text-ink">{s.name}</span>
                     <span>· {leadInstructorName(s)}</span>
@@ -557,7 +557,7 @@ function Paso2Comisiones({ state, dispatch }) {
             );
           })}
         </div>
-      </GlassCard>
+      </Card>
 
       <div className="flex justify-between">
         <Button variant="outline" onClick={() => dispatch({ type: 'IR_A_PASO', paso: 'periodo' })}>
@@ -593,7 +593,7 @@ function Paso3Resumen({ state, dispatch }) {
 
   return (
     <div className="flex flex-col gap-4">
-      <GlassCard className="flex flex-col gap-4 p-5">
+      <Card className="flex flex-col gap-4 p-5">
         <div className="grid grid-cols-2 gap-x-8 gap-y-3">
           <div>
             <p className="text-size-12 font-medium uppercase tracking-wide text-ink-faint">Período</p>
@@ -611,7 +611,7 @@ function Paso3Resumen({ state, dispatch }) {
           </p>
           <div className="flex flex-col gap-2">
             {sections.map((s) => (
-              <div key={s.id} className="rounded-xl border border-surface-border px-3 py-2.5">
+              <div key={s.id} className="rounded-card border border-surface-border px-3 py-2.5">
                 <div className="flex items-baseline justify-between">
                   <span className="font-heading text-size-13 font-semibold text-ink">{s.subjectName}</span>
                   <span className="text-size-12 text-ink-faint">{s.name}</span>
@@ -626,7 +626,7 @@ function Paso3Resumen({ state, dispatch }) {
             ))}
           </div>
         </div>
-      </GlassCard>
+      </Card>
 
       {error && <p className="text-size-13 text-danger">{error}</p>}
 
@@ -647,14 +647,14 @@ function CycleWizard({ resumedCycle, onCycleCreated }) {
 
   return (
     <>
-      <GlassCard className="p-4">
+      <Card className="p-4">
         <Stepper
           pasos={PASOS}
           pasoActual={state.paso}
           pasosVisitados={state.pasosVisitados}
           onStepClick={(paso) => dispatch({ type: 'IR_A_PASO', paso })}
         />
-      </GlassCard>
+      </Card>
 
       <RejectionReasonNotice cycle={resumedCycle} />
 
@@ -669,17 +669,17 @@ function ResumedCycleGate({ cycleId, onCycleCreated }) {
   const basePath = useRoleBasePath();
   const { data: cycle, isLoading, isError } = useCycle(cycleId);
 
-  if (isLoading) return <Skeleton className="h-[200px] w-full rounded-2xl" />;
+  if (isLoading) return <Skeleton className="h-[200px] w-full rounded-control" />;
   if (isError || !cycle) {
     return (
-      <GlassCard className="p-6">
+      <Card className="p-6">
         <EmptyState title="No se encontró el ciclo." />
-      </GlassCard>
+      </Card>
     );
   }
   if (cycle.status !== 'DRAFT' && cycle.status !== 'REJECTED') {
     return (
-      <GlassCard className="p-6">
+      <Card className="p-6">
         <EmptyState
           title={NOT_EDITABLE_MESSAGE}
           action={
@@ -690,7 +690,7 @@ function ResumedCycleGate({ cycleId, onCycleCreated }) {
             </Button>
           }
         />
-      </GlassCard>
+      </Card>
     );
   }
   return <CycleWizard resumedCycle={cycle} onCycleCreated={onCycleCreated} />;

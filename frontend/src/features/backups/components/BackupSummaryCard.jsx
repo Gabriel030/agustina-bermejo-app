@@ -1,5 +1,5 @@
 import { Check, Clock, Minus, TriangleAlert } from 'lucide-react';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { cn } from '@/lib/utils';
 
 const TONES = {
@@ -13,7 +13,7 @@ export function BackupSummaryCard({ tone, lead, text, needsSupport }) {
   const config = TONES[tone];
   const Icon = config.icon;
   return (
-    <GlassCard className={cn('flex items-start gap-4 p-5', config.card)} role="region" aria-label="Resumen">
+    <Card className={cn('flex items-start gap-4 p-5', config.card)} role="region" aria-label="Resumen">
       <span className={cn('grid size-11 shrink-0 place-items-center rounded-control', config.tile)}>
         <Icon className="size-5.5" aria-hidden="true" />
       </span>
@@ -23,6 +23,6 @@ export function BackupSummaryCard({ tone, lead, text, needsSupport }) {
         </p>
         {needsSupport && <p className={cn('text-size-14 font-bold', config.action)}>Avisá a soporte técnico.</p>}
       </div>
-    </GlassCard>
+    </Card>
   );
 }

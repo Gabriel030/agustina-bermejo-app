@@ -1,13 +1,13 @@
 import { Link } from "react-router-dom";
 import { PageContainer } from "@/components/PageContainer";
-import { GlassCard } from "@/components/GlassCard";
+import { Card } from "@/components/Card";
 import { EmptyState } from "@/components/EmptyState";
 import { Button } from "@/components/ui/button";
 
 export function ModuleDisabled({ role }) {
   return (
     <PageContainer>
-      <GlassCard className="flex flex-1 flex-col p-12">
+      <Card className="flex flex-1 flex-col p-12">
         <EmptyState
           icon="🔒"
           title="Este módulo no está habilitado en tu instituto"
@@ -18,7 +18,7 @@ export function ModuleDisabled({ role }) {
             </Button>
           }
         />
-      </GlassCard>
+      </Card>
     </PageContainer>
   );
 }

@@ -1,7 +1,7 @@
 import { Link, useNavigate } from 'react-router-dom';
 import { ChevronRight } from 'lucide-react';
 import { PageContainer } from '@/components/PageContainer';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { EmptyState } from '@/components/EmptyState';
 import { DataTable } from '@/components/table/DataTable';
 import { formatearFecha } from '@/lib/comisiones';
@@ -76,7 +76,7 @@ export function DirectorOfertaPorAprobar() {
       description="Ciclos de oferta académica enviados por Preceptoría."
       back={{ to: '/director/aprobaciones', label: 'Volver a Aprobaciones' }}
     >
-      <GlassCard className="p-2">
+      <Card className="p-2">
         <DataTable
           columns={COLUMNS}
           data={data}
@@ -95,7 +95,7 @@ export function DirectorOfertaPorAprobar() {
             />
           }
         />
-      </GlassCard>
+      </Card>
     </PageContainer>
   );
 }

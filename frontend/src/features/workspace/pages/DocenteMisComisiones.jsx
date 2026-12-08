@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { AlertTriangle, ChevronRight, Clock } from 'lucide-react';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { PageContainer } from '@/components/PageContainer';
 import { StatCard } from '@/components/StatCard';
 import { StatusPill } from '@/components/StatusPill';
@@ -45,10 +45,10 @@ function FilaComision({ comision }) {
     : `/docente/mis-comisiones/${comision.sectionId}`;
 
   return (
-    <div className="rounded-2xl transition-colors hover:bg-row-hover">
+    <div className="rounded-control transition-colors hover:bg-row-hover">
     <Link
       to={destino}
-      className="flex flex-col gap-2 rounded-2xl px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4"
+      className="flex flex-col gap-2 rounded-control px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4"
     >
       <div className="min-w-0">
         <div className="font-heading text-size-13-5 font-semibold text-ink">
@@ -73,7 +73,7 @@ function FilaComision({ comision }) {
 function SeccionComisiones({ titulo, comisiones, vacio }) {
   if (comisiones.length === 0) return null;
   return (
-    <GlassCard className="flex flex-col gap-1 p-4">
+    <Card className="flex flex-col gap-1 p-4">
       <div className="px-2 pb-2 font-heading text-size-14-5 font-semibold text-ink">
         {titulo} <span className="font-normal text-ink-faint">{comisiones.length}</span>
       </div>
@@ -82,7 +82,7 @@ function SeccionComisiones({ titulo, comisiones, vacio }) {
       ) : (
         comisiones.map((c) => <FilaComision key={c.id} comision={c} />)
       )}
-    </GlassCard>
+    </Card>
   );
 }
 
@@ -127,7 +127,7 @@ export function DocenteMisComisiones() {
   if (isError || errorDictadas) {
     return (
       <PageContainer title="Mis comisiones">
-        <GlassCard className="p-4">
+        <Card className="p-4">
           <EmptyState
             icon="⚠️"
             title="No pudimos cargar tus comisiones"
@@ -144,7 +144,7 @@ export function DocenteMisComisiones() {
               </Button>
             }
           />
-        </GlassCard>
+        </Card>
       </PageContainer>
     );
   }
@@ -166,12 +166,12 @@ export function DocenteMisComisiones() {
       </div>
 
       {lista.length === 0 ? (
-        <GlassCard className="p-4">
+        <Card className="p-4">
           <EmptyState
             title="Todavía no tenés comisiones para mostrar"
             description="Las comisiones aparecen acá cuando Dirección te las asigna y el ciclo se aprueba. Si ya te asignaron una, puede que su ciclo todavía no esté aprobado."
           />
-        </GlassCard>
+        </Card>
       ) : (
         <div className="flex flex-col gap-4">
           <SeccionComisiones titulo="Bandeja de aprobación" comisiones={bandejaDeAprobacion} vacio="Nada pendiente" />

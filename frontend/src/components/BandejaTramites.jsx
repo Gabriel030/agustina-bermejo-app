@@ -1,7 +1,7 @@
 import { StablePageHeight } from '@/components/StablePageHeight';
 import { useMemo } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { EmptyState } from '@/components/EmptyState';
 import { Skeleton } from '@/components/Skeleton';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -156,7 +156,7 @@ export function BandejaTramites({
 
       <TabsContent value={tab} className="mt-0">
       <StablePageHeight resetKey={`${tab}-${search}-${desde}-${hasta}`}>
-      <GlassCard className="flex flex-col gap-1 p-4">
+      <Card className="flex flex-col gap-1 p-4">
         {cargando ? (
           <div className="flex flex-col gap-2 p-2">
             <Skeleton className="h-12" />
@@ -172,7 +172,7 @@ export function BandejaTramites({
         ) : (
           pagina.map((item) => renderFila(item, { esHistorial: tab === 'historial' }))
         )}
-      </GlassCard>
+      </Card>
       </StablePageHeight>
       </TabsContent>
       </Tabs>

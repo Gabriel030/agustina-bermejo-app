@@ -3,7 +3,7 @@ import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { toast } from 'sonner';
 import { CheckCircle2, FileText, ShieldCheck, TriangleAlert, User } from 'lucide-react';
 import { PageContainer } from '@/components/PageContainer';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { StatusPill } from '@/components/StatusPill';
 import { Skeleton } from '@/components/Skeleton';
 import { Notice } from '@/components/Notice';
@@ -81,7 +81,7 @@ function DocumentationCard({ application }) {
   const documentation = application.documentation;
   const documents = documentation?.documents ?? [];
   return (
-    <GlassCard className="flex flex-col gap-2 p-4" aria-labelledby="documentation-title">
+    <Card className="flex flex-col gap-2 p-4" aria-labelledby="documentation-title">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <CardTitle icon={FileText} id="documentation-title">
           Documentación
@@ -124,7 +124,7 @@ function DocumentationCard({ application }) {
           );
         })}
       </ul>
-    </GlassCard>
+    </Card>
   );
 }
 
@@ -151,22 +151,22 @@ function CheckRow({ ok, title, children }) {
 function BeforeApprovingCard({ check, application, basePath }) {
   if (check.isLoading) {
     return (
-      <GlassCard className="flex flex-col gap-2 p-4" aria-busy="true" aria-label="Verificando condiciones">
+      <Card className="flex flex-col gap-2 p-4" aria-busy="true" aria-label="Verificando condiciones">
         <Skeleton className="h-6 w-48" />
         <Skeleton className="h-12" />
-      </GlassCard>
+      </Card>
     );
   }
   if (check.isError) {
     return (
-      <GlassCard className="flex flex-wrap items-center gap-3 p-4">
+      <Card className="flex flex-wrap items-center gap-3 p-4">
         <span role="alert" className="text-size-13-5 text-ink-soft">
           No pudimos verificar la documentación y la deuda del alumno.
         </span>
         <Button type="button" variant="outline" className="min-h-11" onClick={() => check.refetch()}>
           Reintentar
         </Button>
-      </GlassCard>
+      </Card>
     );
   }
   const data = check.data;
@@ -174,7 +174,7 @@ function BeforeApprovingCard({ check, application, basePath }) {
   const debtBlocks = data.debt?.blocksApproval;
   const studentPath = `${basePath}/alumnos/${application.studentId}`;
   return (
-    <GlassCard className="flex flex-col gap-1 p-4" aria-labelledby="before-approving-title">
+    <Card className="flex flex-col gap-1 p-4" aria-labelledby="before-approving-title">
       <CardTitle icon={ShieldCheck} id="before-approving-title">
         Antes de aprobar
       </CardTitle>
@@ -218,14 +218,14 @@ function BeforeApprovingCard({ check, application, basePath }) {
           <p className="text-size-12-5 text-ink-faint">Sin deuda que bloquee la inscripción.</p>
         )}
       </CheckRow>
-    </GlassCard>
+    </Card>
   );
 }
 
 function ResolutionCard({ application }) {
   const invoice = application.admissionInvoice;
   return (
-    <GlassCard className="flex flex-col gap-3 p-4" aria-labelledby="resolution-title">
+    <Card className="flex flex-col gap-3 p-4" aria-labelledby="resolution-title">
       <CardTitle icon={CheckCircle2} id="resolution-title">
         Resolución
       </CardTitle>
@@ -249,7 +249,7 @@ function ResolutionCard({ application }) {
           La matrícula de ingreso no se pagó a tiempo: la aprobación venció.
         </Notice>
       )}
-    </GlassCard>
+    </Card>
   );
 }
 
@@ -396,7 +396,7 @@ export function SolicitudDeIngresoDetalle() {
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-[3fr_2fr]">
         <div className="flex min-w-0 flex-col gap-4">
-          <GlassCard className="flex flex-col gap-3 p-4" aria-labelledby="applicant-title">
+          <Card className="flex flex-col gap-3 p-4" aria-labelledby="applicant-title">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <CardTitle icon={User} id="applicant-title">
                 Solicitante
@@ -415,7 +415,7 @@ export function SolicitudDeIngresoDetalle() {
                 {`${formatearFecha(application.requestedAt) ?? '—'}${age ? ` · ${age}` : ''}`}
               </DetailTerm>
             </dl>
-          </GlassCard>
+          </Card>
           <DocumentationCard application={application} />
         </div>
         <div className="min-w-0">

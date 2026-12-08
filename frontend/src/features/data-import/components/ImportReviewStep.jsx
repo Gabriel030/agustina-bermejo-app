@@ -3,7 +3,7 @@ import { Download } from 'lucide-react';
 import { toast } from 'sonner';
 import ConfirmActionDialog from '@/components/ConfirmActionDialog';
 import { EmptyState } from '@/components/EmptyState';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { StatCard } from '@/components/StatCard';
 import { StatusPill } from '@/components/StatusPill';
 import { StickyActionBar } from '@/components/StickyActionBar';
@@ -74,7 +74,7 @@ function ReviewSummary({ counters }) {
 function BlockResults({ counters }) {
   if (counters.length === 0) return null;
   return (
-    <GlassCard className="p-0">
+    <Card className="p-0">
       <ul className="divide-y divide-border" aria-label="Resultado por bloque">
         {counters.map((block) => (
           <li key={block.entityType} className="flex flex-wrap items-center justify-between gap-2 px-4 py-3">
@@ -86,7 +86,7 @@ function BlockResults({ counters }) {
           </li>
         ))}
       </ul>
-    </GlassCard>
+    </Card>
   );
 }
 
@@ -129,7 +129,7 @@ export function ImportReviewStep({ batch, onBackToFiles, onCommitting }) {
       <ReviewSummary counters={batch.counters} />
       <BlockResults counters={batch.counters} />
       {errorCount > 0 && (
-        <GlassCard className="flex flex-col gap-3 p-4">
+        <Card className="flex flex-col gap-3 p-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="font-heading text-size-16 font-semibold text-ink">Qué corregir</h2>
             <Button className="min-h-11 md:min-h-8" type="button" variant="outline" size="sm" onClick={handleDownloadErrors} disabled={items.length === 0}>
@@ -159,7 +159,7 @@ export function ImportReviewStep({ batch, onBackToFiles, onCommitting }) {
               </Button>
             )}
           </div>
-        </GlassCard>
+        </Card>
       )}
       <StickyActionBar
         summary={blocked ? 'Importar está bloqueado' : 'Todo listo para importar'}

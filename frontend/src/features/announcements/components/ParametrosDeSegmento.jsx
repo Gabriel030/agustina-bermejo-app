@@ -11,10 +11,10 @@ function Chip({ activo, onClick, rol, children }) {
       role={rol}
       {...estado}
       onClick={onClick}
-      className={`h-auto rounded-xl border px-3.5 py-1.5 text-size-12-5 font-bold transition-[color,background-color,border-color,opacity] duration-(--dur-fast) ease-standard focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--focus-ring) ${
+      className={`h-auto rounded-card border px-3.5 py-1.5 text-size-12-5 font-bold transition-[color,background-color,border-color,opacity] duration-(--dur-fast) ease-standard focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--focus-ring) ${
         activo
-          ? 'border-transparent bg-brand text-on-accent hover:bg-brand hover:text-on-accent'
-          : 'border-border text-ink-soft hover:border-brand hover:text-ink'
+          ? 'border-transparent bg-primary text-on-accent hover:bg-primary hover:text-on-accent'
+          : 'border-border text-ink-soft hover:border-primary hover:text-ink'
       }`}
     >
       {children}

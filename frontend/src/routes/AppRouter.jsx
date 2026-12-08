@@ -11,7 +11,7 @@ import { ROLE_CONFIG } from '@/routes/roleConfig';
 import { firstRealPage, pageLabel } from '@/routes/menuAccess';
 import { ModuleGate } from '@/routes/ModuleGate';
 import { PUBLIC_ROUTES, SHARED_ROUTES, roleRoutesFor } from '@/routes/featureRoutes';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { OfflineState } from '@/pwa/OfflineState';
 import { CargaInicial } from '@/pages/CargaInicial';
 import { Placeholder } from '@/pages/Placeholder';
@@ -62,9 +62,9 @@ function OfflineShellRoutes({ retry }) {
           path="*"
           element={
             <div className="flex flex-1 items-center justify-center p-4">
-              <GlassCard className="w-full max-w-md p-6">
+              <Card className="w-full max-w-md p-6">
                 <OfflineState onRetry={retry} />
-              </GlassCard>
+              </Card>
             </div>
           }
         />
@@ -85,9 +85,9 @@ export function AppRouter() {
   if (sessionPending) {
     return (
       <div className="flex min-h-screen items-center justify-center p-4">
-        <GlassCard className="w-full max-w-md p-6">
+        <Card className="w-full max-w-md p-6">
           <OfflineState onRetry={retrySession} />
-        </GlassCard>
+        </Card>
       </div>
     );
   }

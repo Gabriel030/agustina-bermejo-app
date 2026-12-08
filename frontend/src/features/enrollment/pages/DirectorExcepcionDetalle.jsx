@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { toast } from 'sonner';
 import { PageContainer } from '@/components/PageContainer';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { StatusPill } from '@/components/StatusPill';
 import { Skeleton } from '@/components/Skeleton';
 import { Button } from '@/components/ui/button';
@@ -96,7 +96,7 @@ export function DirectorExcepcionDetalle() {
         </span>
       }
     >
-      <GlassCard className="flex flex-col gap-3 p-4">
+      <Card className="flex flex-col gap-3 p-4">
         <div>
           <div className="text-size-12 font-semibold text-ink-soft">Justificación</div>
           <div className="mt-1 text-size-13-5 text-ink">&ldquo;{excepcion.justification}&rdquo;</div>
@@ -110,7 +110,7 @@ export function DirectorExcepcionDetalle() {
             Notas: &ldquo;{excepcion.decisionNotes}&rdquo;
           </div>
         )}
-      </GlassCard>
+      </Card>
 
       {!soloLectura && (
         <div className="flex flex-col items-end gap-2">

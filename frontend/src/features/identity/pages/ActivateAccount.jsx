@@ -4,7 +4,7 @@ import { AlertTriangle, CheckCircle2, CircleAlert, Clock, RefreshCw, WifiOff, XC
 import { CircuitOpenError, NetworkError, RateLimitedError } from '@/api/client';
 import { ERROR_MESSAGES, describeError } from '@/api/describeError';
 import { AuthCardTitle } from '@/components/AuthCardTitle';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { Notice } from '@/components/Notice';
 import { Skeleton } from '@/components/Skeleton';
 import { Button } from '@/components/ui/button';
@@ -63,13 +63,13 @@ function InstitutionContact({ institution }) {
     <Notice className="flex flex-col gap-1 text-size-13">
       {name && <b className="font-bold text-ink">{name}</b>}
       {email && mailtoHref && (
-        <a href={mailtoHref} className={`flex min-h-11 items-center font-semibold text-brand ${WRAP}`}>
+        <a href={mailtoHref} className={`flex min-h-11 items-center font-semibold text-primary ${WRAP}`}>
           {email}
         </a>
       )}
       {email && !mailtoHref && <span className={`font-semibold text-ink ${WRAP}`}>{email}</span>}
       {phoneNumber && (
-        <a href={`tel:${phoneNumber.replace(/[^\d+]/g, '')}`} className={`flex min-h-11 items-center font-semibold text-brand ${WRAP}`}>
+        <a href={`tel:${phoneNumber.replace(/[^\d+]/g, '')}`} className={`flex min-h-11 items-center font-semibold text-primary ${WRAP}`}>
           {phoneNumber}
         </a>
       )}
@@ -79,19 +79,19 @@ function InstitutionContact({ institution }) {
 
 function LoadingCard() {
   return (
-    <GlassCard className="flex flex-col gap-4 p-5.5" role="status" aria-busy="true" aria-label="Verificando el enlace">
+    <Card className="flex flex-col gap-4 p-5.5" role="status" aria-busy="true" aria-label="Verificando el enlace">
       <Skeleton className="h-7 w-2/3" />
       <Skeleton className="h-4 w-full" />
       <Skeleton className="h-11 w-full" />
       <Skeleton className="h-11 w-full" />
       <Skeleton className="h-11 w-full" />
-    </GlassCard>
+    </Card>
   );
 }
 
 function InvalidCard({ headingRef }) {
   return (
-    <GlassCard className="flex flex-col gap-3.5 p-5.5">
+    <Card className="flex flex-col gap-3.5 p-5.5">
       <StateIcon tone="danger">
         <XCircle size={24} />
       </StateIcon>
@@ -99,13 +99,13 @@ function InvalidCard({ headingRef }) {
       <p className="text-ink-soft">{ERROR_MESSAGES.ACTIVATION_TOKEN_INVALID}</p>
       <p className="text-ink-soft">Si ya activaste tu cuenta, entrá con tu usuario y tu contraseña.</p>
       <LoginLink />
-    </GlassCard>
+    </Card>
   );
 }
 
 function ExpiredCard({ headingRef, institution }) {
   return (
-    <GlassCard className="flex flex-col gap-3.5 p-5.5">
+    <Card className="flex flex-col gap-3.5 p-5.5">
       <StateIcon tone="warning">
         <Clock size={24} />
       </StateIcon>
@@ -114,14 +114,14 @@ function ExpiredCard({ headingRef, institution }) {
       <p className="text-ink-soft">Escribile a la secretaría del instituto y pedí que te manden una invitación nueva.</p>
       <InstitutionContact institution={institution} />
       <LoginLink />
-    </GlassCard>
+    </Card>
   );
 }
 
 function StatusFailureCard({ headingRef, rateLimited, secondsLeft, onRetry }) {
   const waiting = rateLimited && secondsLeft > 0;
   return (
-    <GlassCard className="flex flex-col gap-3.5 p-5.5">
+    <Card className="flex flex-col gap-3.5 p-5.5">
       <StateIcon tone="danger">{rateLimited ? <AlertTriangle size={24} /> : <WifiOff size={24} />}</StateIcon>
       <StateHeading headingRef={headingRef}>{rateLimited ? 'Demasiados intentos' : 'No pudimos verificar el enlace'}</StateHeading>
       <p role="alert" className="text-ink-soft">
@@ -139,13 +139,13 @@ function StatusFailureCard({ headingRef, rateLimited, secondsLeft, onRetry }) {
         <RefreshCw aria-hidden="true" />
         {waiting ? `Reintentar en ${secondsLeft} s` : 'Reintentar'}
       </Button>
-    </GlassCard>
+    </Card>
   );
 }
 
 function SuccessCard({ headingRef, username }) {
   return (
-    <GlassCard className="flex flex-col gap-3.5 p-5.5">
+    <Card className="flex flex-col gap-3.5 p-5.5">
       <StateIcon tone="success">
         <CheckCircle2 size={24} />
       </StateIcon>
@@ -157,7 +157,7 @@ function SuccessCard({ headingRef, username }) {
         </p>
       )}
       <LoginLink variant="primary" />
-    </GlassCard>
+    </Card>
   );
 }
 
@@ -243,7 +243,7 @@ function ActivationForm({ headingRef, token, username, onTokenRejected, onActiva
   else if (notice?.retry) submitLabel = 'Reintentar';
 
   return (
-    <GlassCard className="p-5.5">
+    <Card className="p-5.5">
       <form ref={formRef} onSubmit={handleSubmit} noValidate aria-busy={submitting} className="flex flex-col gap-3.5">
         <StateHeading headingRef={headingRef}>Activá tu cuenta</StateHeading>
         <p className="text-ink-soft">Elegí una contraseña para entrar al sistema del instituto.</p>
@@ -297,7 +297,7 @@ function ActivationForm({ headingRef, token, username, onTokenRejected, onActiva
           {submitLabel}
         </Button>
       </form>
-    </GlassCard>
+    </Card>
   );
 }
 

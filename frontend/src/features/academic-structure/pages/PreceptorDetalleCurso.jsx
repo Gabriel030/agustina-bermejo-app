@@ -3,7 +3,7 @@ import { useNavigate, useParams, Link } from 'react-router-dom';
 import { useRoleBasePath } from '@/features/academic-structure/hooks/useRoleBasePath';
 import { Users, MapPin, Clock, ClipboardList, Pencil, Plus } from 'lucide-react';
 import { PageContainer } from '@/components/PageContainer';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { StatusPill } from '@/components/StatusPill';
 import { Skeleton } from '@/components/Skeleton';
 import { EmptyState } from '@/components/EmptyState';
@@ -49,7 +49,7 @@ function SeccionDetalle({ ciclo }) {
     requestAnimationFrame(() => editButton.current?.focus());
   }
 
-  if (isLoading) return <Skeleton className="h-[120px] w-full rounded-2xl" />;
+  if (isLoading) return <Skeleton className="h-[120px] w-full rounded-control" />;
   if (isError) return <LoadErrorState error={error} onRetry={refetch} resource="la comisión" />;
 
   const seccion = secciones?.[0];
@@ -57,7 +57,7 @@ function SeccionDetalle({ ciclo }) {
   const canManagePreceptors = PRECEPTOR_MANAGER_BASE_PATHS.includes(basePath);
 
   return (
-    <GlassCard className="flex flex-col gap-4 p-5">
+    <Card className="flex flex-col gap-4 p-5">
       <div className="flex items-center justify-between">
         <div>
           <div className="flex items-center gap-2">
@@ -153,7 +153,7 @@ function SeccionDetalle({ ciclo }) {
           </div>
           {seccion.pendingApproval && !seccion.pendingModification && (
             <div className="col-span-2">
-              <span className="rounded-full bg-accent-soft px-3 py-1 text-size-12 font-medium text-brand">
+              <span className="rounded-full bg-accent-soft px-3 py-1 text-size-12 font-medium text-primary">
                 Modificación pendiente de aprobación
               </span>
             </div>
@@ -163,7 +163,7 @@ function SeccionDetalle({ ciclo }) {
           </div>
         </div>
       )}
-    </GlassCard>
+    </Card>
   );
 }
 
@@ -202,7 +202,7 @@ export function PreceptorDetalleCurso() {
   if (loadingCurso) {
     return (
       <PageContainer>
-        <Skeleton className="h-8 w-48 rounded-xl" />
+        <Skeleton className="h-8 w-48 rounded-card" />
       </PageContainer>
     );
   }
@@ -236,13 +236,13 @@ export function PreceptorDetalleCurso() {
     >
       <div className="flex flex-col gap-4">
         {loadingCiclos ? (
-          <Skeleton className="h-[200px] w-full rounded-2xl" />
+          <Skeleton className="h-[200px] w-full rounded-control" />
         ) : ciclosFailed ? (
           <LoadErrorState error={ciclosError} onRetry={refetchCiclos} resource="los ciclos" />
         ) : !cicloActivo ? (
-          <GlassCard className="p-6">
+          <Card className="p-6">
             <EmptyState title="No hay ningún ciclo activo para este curso." />
-          </GlassCard>
+          </Card>
         ) : (
           <SeccionDetalle ciclo={cicloActivo} />
         )}

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Lock } from 'lucide-react';
 import { EmptyState } from '@/components/EmptyState';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { LoadErrorState } from '@/components/LoadErrorState';
 import { PageContainer } from '@/components/PageContainer';
 import { Skeleton } from '@/components/Skeleton';
@@ -20,36 +20,36 @@ import { approvedCount, whatsAppChanges } from './whatsAppApi';
 function LoadingWhatsApp() {
   return (
     <div className="flex flex-col gap-4" aria-busy="true" aria-label="Cargando WhatsApp">
-      <GlassCard className="flex items-center gap-4 p-5">
+      <Card className="flex items-center gap-4 p-5">
         <Skeleton className="size-12" />
         <div className="flex flex-1 flex-col gap-2">
           <Skeleton className="h-6 w-48 max-w-full" />
           <Skeleton className="h-4 w-3/5" />
         </div>
         <Skeleton className="h-5 w-9" />
-      </GlassCard>
+      </Card>
       <div className="grid grid-cols-2 gap-4">
         {[0, 1].map((item) => (
-          <GlassCard key={item} className="flex flex-col gap-2 p-5">
+          <Card key={item} className="flex flex-col gap-2 p-5">
             <Skeleton className="h-3.5 w-1/2" />
             <Skeleton className="h-7 w-2/5" />
-          </GlassCard>
+          </Card>
         ))}
       </div>
-      <GlassCard className="flex flex-col gap-3 p-3">
+      <Card className="flex flex-col gap-3 p-3">
         <Skeleton className="h-11" />
         <Skeleton className="h-12" />
         <Skeleton className="h-12" />
-      </GlassCard>
+      </Card>
     </div>
   );
 }
 
 function ForbiddenWhatsApp() {
   return (
-    <GlassCard role="alert" className="py-10">
+    <Card role="alert" className="py-10">
       <EmptyState icon={<Lock className="mx-auto size-6 text-ink-faint" aria-hidden="true" />} title="No tenés permiso para ver esto." description="Si lo necesitás, pedí que te habiliten el permiso." />
-    </GlassCard>
+    </Card>
   );
 }
 

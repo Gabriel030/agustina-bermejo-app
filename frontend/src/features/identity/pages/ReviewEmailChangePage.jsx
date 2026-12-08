@@ -3,7 +3,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { m } from 'motion/react';
 import { AuthCardTitle } from '@/components/AuthCardTitle';
 import { CheckCircle2, Clock, Mail, Shield, TriangleAlert, WifiOff, XCircle } from 'lucide-react';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { Skeleton } from '@/components/Skeleton';
 import { Button } from '@/components/ui/button';
 import { apiFetch } from '@/api/client';
@@ -43,8 +43,8 @@ function failurePhase(error) {
 function StepDots({ current }) {
   return (
     <div className="flex items-center gap-1.5 text-size-12 text-ink-faint">
-      <span className="h-2 w-2 rounded-full bg-brand" aria-hidden="true" />
-      <span className={`h-2 w-2 rounded-full ${current === 2 ? 'bg-brand' : 'bg-border'}`} aria-hidden="true" />
+      <span className="h-2 w-2 rounded-full bg-primary" aria-hidden="true" />
+      <span className={`h-2 w-2 rounded-full ${current === 2 ? 'bg-primary' : 'bg-border'}`} aria-hidden="true" />
       <span>Paso {current} de 2</span>
     </div>
   );
@@ -126,7 +126,7 @@ export function ReviewEmailChangePage({ mode = 'review' }) {
     <div className="relative flex min-h-screen flex-col items-center justify-center p-4">
       <m.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.25 }} className="w-full max-w-sm">
 
-        <GlassCard
+        <Card
           ref={messageRef}
           tabIndex={-1}
           role={isAlert ? 'alert' : 'status'}
@@ -295,7 +295,7 @@ export function ReviewEmailChangePage({ mode = 'review' }) {
               }
             />
           )}
-        </GlassCard>
+        </Card>
       </m.div>
     </div>
   );

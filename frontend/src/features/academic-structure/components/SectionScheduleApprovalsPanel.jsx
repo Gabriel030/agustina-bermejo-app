@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { EmptyState } from '@/components/EmptyState';
 import { Skeleton } from '@/components/Skeleton';
 import { ModalMotivo } from '@/components/ModalMotivo';
@@ -103,7 +103,7 @@ export function SectionScheduleApprovalsPanel() {
 
   return (
     <section aria-labelledby="section-schedule-approvals-title">
-      <GlassCard className="flex flex-col gap-3 p-4">
+      <Card className="flex flex-col gap-3 p-4">
         <div className="flex items-center justify-between gap-2">
           <h2 id="section-schedule-approvals-title" className="font-heading text-size-14-5 font-semibold text-ink">
             Horarios de comisión
@@ -139,7 +139,7 @@ export function SectionScheduleApprovalsPanel() {
           disableUntilMinLength
           showCounter
         />
-      </GlassCard>
+      </Card>
     </section>
   );
 }

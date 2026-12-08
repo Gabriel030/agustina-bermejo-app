@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AlertTriangle, Check, Plus } from 'lucide-react';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { StatusPill } from '@/components/StatusPill';
 import { Skeleton } from '@/components/Skeleton';
 import { EmptyState } from '@/components/EmptyState';
@@ -61,7 +61,7 @@ function ReadinessChecklist({ items, canManage, onCompleteResponsible }) {
               </Button>
             )}
             {!item.fulfilled && canManage && item.code === 'SECTION_PRECEPTORS' && (
-              <Link to={COMMISSIONS_PATH} className="font-semibold text-brand underline underline-offset-2">
+              <Link to={COMMISSIONS_PATH} className="font-semibold text-primary underline underline-offset-2">
                 Ir a comisiones
               </Link>
             )}
@@ -99,7 +99,7 @@ function CohortCard({ cohort, canManage }) {
   }
 
   return (
-    <GlassCard className="p-4">
+    <Card className="p-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
@@ -162,7 +162,7 @@ function CohortCard({ cohort, canManage }) {
         pending={openCohort.isPending}
         onConfirm={handleOpen}
       />
-    </GlassCard>
+    </Card>
   );
 }
 
@@ -187,12 +187,12 @@ export function CohortesSection({ programId, canManage = true }) {
       ) : isError ? (
         <LoadErrorState error={error} onRetry={refetch} resource="las cohortes" bare />
       ) : !cohorts?.length ? (
-        <GlassCard className="p-6">
+        <Card className="p-6">
           <EmptyState
             title="Sin cohortes"
             description="Creá una cohorte de ingreso para empezar a recibir inscripciones."
           />
-        </GlassCard>
+        </Card>
       ) : (
         <div className="flex flex-col gap-3">
           {cohorts.map((c) => (

@@ -7,7 +7,7 @@ function TocLinks({ sections }) {
         <a
           key={section.id}
           href={`#${section.id}`}
-          className="rounded-md px-2 py-1.5 text-ink-soft hover:bg-accent-soft hover:text-primary"
+          className="rounded-control px-2 py-1.5 text-ink-soft hover:bg-accent-soft hover:text-primary"
         >
           {section.title}
         </a>
@@ -26,7 +26,7 @@ export function DocumentToc({ sections }) {
     );
   }
   return (
-    <details className="rounded-lg border border-border bg-surface px-3 py-2">
+    <details className="rounded-control border border-border bg-surface px-3 py-2">
       <summary className="cursor-pointer text-size-13 font-semibold text-ink">Contenido</summary>
       <div className="mt-2">
         <TocLinks sections={sections} />
