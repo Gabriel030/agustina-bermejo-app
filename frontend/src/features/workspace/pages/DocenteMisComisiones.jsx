@@ -45,10 +45,10 @@ function FilaComision({ comision }) {
     : `/docente/mis-comisiones/${comision.sectionId}`;
 
   return (
-    <div className="rounded-2xl transition-colors hover:bg-row-hover">
+    <div className="rounded-control transition-colors hover:bg-row-hover">
     <Link
       to={destino}
-      className="flex flex-col gap-2 rounded-2xl px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4"
+      className="flex flex-col gap-2 rounded-control px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4"
     >
       <div className="min-w-0">
         <div className="font-heading text-size-13-5 font-semibold text-ink">

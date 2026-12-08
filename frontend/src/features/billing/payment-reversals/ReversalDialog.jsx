@@ -46,7 +46,7 @@ const DESCRIPTIONS = {
 
 function PaymentIdentity({ kind, payment }) {
   return (
-    <dl className="flex flex-col gap-1.5 rounded-xl bg-neutral-bg px-4 py-3 text-sm">
+    <dl className="flex flex-col gap-1.5 rounded-card bg-neutral-bg px-4 py-3 text-sm">
       <div className="flex items-baseline justify-between gap-4">
         <dt className="shrink-0 text-xs text-ink-faint">Pago #{payment.id}</dt>
         <dd className="min-w-0 text-right text-ink">{refundMethodLabel(payment.methodType)}</dd>
@@ -289,7 +289,7 @@ export function ReversalDialog({ kind, payment, studentId, invoiceLabel, onClose
             <ReversalImpact kind={kind} preview={preview} isLoading={previewQuery.isFetching} invoiceLabel={invoiceLabel} />
 
             {previewQuery.isError && (
-              <div role="alert" className="flex items-center justify-between gap-3 rounded-xl bg-danger-bg px-4 py-3 text-sm text-danger">
+              <div role="alert" className="flex items-center justify-between gap-3 rounded-card bg-danger-bg px-4 py-3 text-sm text-danger">
                 <span>No pudimos calcular el impacto.</span>
                 <Button type="button" variant="outline" size="sm" onClick={() => previewQuery.refetch()}>
                   Reintentar
@@ -298,7 +298,7 @@ export function ReversalDialog({ kind, payment, studentId, invoiceLabel, onClose
             )}
 
             {definition.irreversible && (
-              <div className="flex items-start gap-3 rounded-2xl border border-danger/30 bg-danger-bg px-4 py-3 text-sm text-ink">
+              <div className="flex items-start gap-3 rounded-control border border-danger/30 bg-danger-bg px-4 py-3 text-sm text-ink">
                 <AlertTriangle className="mt-0.5 size-4 shrink-0 text-danger" aria-hidden="true" />
                 <span>
                   Esta acción no se puede deshacer desde acá.

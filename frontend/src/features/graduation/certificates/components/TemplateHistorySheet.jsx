@@ -64,7 +64,7 @@ function VersionDialog({ templateKey, number, onClose, onCloseAutoFocus }) {
 
 function VersionRow({ version, current, canUseAsBase, busy, onView, onUseAsBase }) {
   return (
-    <li className="flex flex-col gap-2 rounded-2xl border border-border p-3">
+    <li className="flex flex-col gap-2 rounded-control border border-border p-3">
       <div className="flex items-start justify-between gap-2">
         <b className="text-size-14 text-ink">Versión {version.versionNumber}</b>
         <StatusPill tone={current ? 'success' : 'neutral'}>{current ? 'Vigente' : 'Anterior'}</StatusPill>

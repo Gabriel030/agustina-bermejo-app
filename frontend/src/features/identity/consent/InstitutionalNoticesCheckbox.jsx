@@ -1,7 +1,7 @@
 import { Checkbox } from '@/components/ui/checkbox';
 import { LEGAL_DOCUMENT_LABEL, LEGAL_DOCUMENT_PATH } from '@/features/identity/lib/legalDocuments';
 
-const LINK_CLASS = 'font-semibold text-brand';
+const LINK_CLASS = 'font-semibold text-primary';
 
 function LegalLink({ type }) {
   return (

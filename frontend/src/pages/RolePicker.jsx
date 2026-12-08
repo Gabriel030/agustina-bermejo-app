@@ -31,8 +31,8 @@ function RoleOption({ role, checked, onSelect }) {
   return (
     <label
       className={cn(
-        'flex min-h-14 cursor-pointer items-center justify-between gap-3 rounded-2xl border px-4 py-3 transition-colors focus-within:ring-3 focus-within:ring-ring',
-        checked ? 'border-brand bg-accent-soft' : 'border-border bg-surface hover:bg-neutral-bg/60',
+        'flex min-h-14 cursor-pointer items-center justify-between gap-3 rounded-control border px-4 py-3 transition-colors focus-within:ring-3 focus-within:ring-ring',
+        checked ? 'border-primary bg-accent-soft' : 'border-border bg-surface hover:bg-neutral-bg/60',
       )}
     >
       <input
@@ -47,7 +47,7 @@ function RoleOption({ role, checked, onSelect }) {
         <span className="text-sm font-semibold text-ink">{roleLabel(role)}</span>
         {ROLE_HINTS[role] && <span className="text-xs text-ink-soft">{ROLE_HINTS[role]}</span>}
       </span>
-      {checked && <Check aria-hidden="true" className="h-4 w-4 shrink-0 text-brand" />}
+      {checked && <Check aria-hidden="true" className="h-4 w-4 shrink-0 text-primary" />}
     </label>
   );
 }

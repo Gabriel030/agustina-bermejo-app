@@ -126,11 +126,11 @@ describe('slice debt guards', () => {
     });
 
     it('flagsHandMadeNoticeBoxOnly', () => {
-      expect(RULES.noHandMadeNoticeBox.detect('<div className="rounded-xl bg-warning-bg px-3">')).toBe(true);
+      expect(RULES.noHandMadeNoticeBox.detect('<div className="rounded-card bg-warning-bg px-3">')).toBe(true);
       expect(RULES.noHandMadeNoticeBox.detect('<div className="md:bg-danger-bg rounded">')).toBe(true);
       expect(RULES.noHandMadeNoticeBox.detect('<span className="rounded-full bg-success-bg px-2">')).toBe(false);
       expect(RULES.noHandMadeNoticeBox.detect('<Notice tone="warning">')).toBe(false);
-      expect(RULES.noHandMadeNoticeBox.detect('<div className="rounded-xl bg-surface">')).toBe(false);
+      expect(RULES.noHandMadeNoticeBox.detect('<div className="rounded-card bg-surface">')).toBe(false);
     });
 
     it('flagsTailwindTextScaleButNotTokenSizes', () => {

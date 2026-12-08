@@ -10,7 +10,7 @@ describe('Card', () => {
 
   it('interactive variant changes border color on hover without lifting', () => {
     render(<Card data-testid="card" interactive />);
-    expect(screen.getByTestId('card')).toHaveClass('hover:border-brand/40');
+    expect(screen.getByTestId('card')).toHaveClass('hover:border-primary/40');
     expect(screen.getByTestId('card').className).not.toContain('translate');
   });
 

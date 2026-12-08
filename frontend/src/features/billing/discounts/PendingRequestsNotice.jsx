@@ -20,7 +20,7 @@ export function PendingRequestsNotice({ roleBase }) {
 
   return (
     <Card className="flex flex-wrap items-center gap-3 px-4 py-3">
-      <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-neutral-bg text-ink-soft">
+      <span className="flex size-9 shrink-0 items-center justify-center rounded-card bg-neutral-bg text-ink-soft">
         <Icon className="size-4" aria-hidden="true" />
       </span>
       <div className="min-w-0 flex-1 text-sm">

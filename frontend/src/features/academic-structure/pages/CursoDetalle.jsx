@@ -35,7 +35,7 @@ const MODULE_STATUS_CONFIG = {
 function ModuleRow({ mod }) {
   const cfg = MODULE_STATUS_CONFIG[mod.status] ?? { label: mod.status, tone: 'neutral' };
   return (
-    <div className="flex w-full items-center gap-4 rounded-2xl px-4 py-3 transition-colors hover:bg-neutral-bg/60">
+    <div className="flex w-full items-center gap-4 rounded-control px-4 py-3 transition-colors hover:bg-neutral-bg/60">
       <GripVertical className="h-4 w-4 shrink-0 text-ink-faint/40" />
       {mod.sortOrder != null && (
         <span className="w-5 shrink-0 text-center text-size-12 font-bold text-ink-faint">
@@ -115,7 +115,7 @@ export function CursoDetalle() {
   if (!course && (loadingCourse || !courseFailed)) {
     return (
       <PageContainer>
-        <Skeleton className="h-8 w-64 rounded-xl" />
+        <Skeleton className="h-8 w-64 rounded-card" />
       </PageContainer>
     );
   }

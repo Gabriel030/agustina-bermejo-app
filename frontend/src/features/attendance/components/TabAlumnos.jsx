@@ -114,7 +114,7 @@ export function TabAlumnos({ type, sectionId }) {
         </div>
         <Card className="flex flex-col gap-2 p-3">
           {Array.from({ length: 6 }, (_, index) => (
-            <Skeleton key={index} className="h-11 w-full rounded-xl" />
+            <Skeleton key={index} className="h-11 w-full rounded-card" />
           ))}
         </Card>
       </div>

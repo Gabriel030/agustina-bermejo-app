@@ -34,7 +34,7 @@ function CourseCard({ enrollment }) {
     >
     <Card interactive className="flex h-full flex-col gap-4 p-5">
       <div className="flex items-center justify-between gap-3">
-        <div className="flex size-10 items-center justify-center rounded-xl bg-accent-soft text-brand">
+        <div className="flex size-10 items-center justify-center rounded-card bg-accent-soft text-primary">
           <CalendarDays className="size-5" aria-hidden="true" />
         </div>
         <StatusPill tone={tone}>{label}</StatusPill>
@@ -44,7 +44,7 @@ function CourseCard({ enrollment }) {
         {enrolledOn && <div className="mt-0.5 text-size-12 text-ink-faint">Inscripto el {enrolledOn}</div>}
       </div>
       {enrollment.progressPercent != null && <ProgressBar label="Progreso" value={enrollment.progressPercent} />}
-      <span className="flex items-center justify-end gap-1 text-size-13 font-semibold text-brand">
+      <span className="flex items-center justify-end gap-1 text-size-13 font-semibold text-primary">
         Ver detalle <ChevronRight className="size-4" aria-hidden="true" />
       </span>
     </Card>
@@ -56,9 +56,9 @@ function CatalogCard() {
   return (
     <Link
       to={CATALOG_COURSES_PATH}
-      className="flex min-h-40 flex-col items-center justify-center gap-2.5 rounded-xl border border-dashed border-border bg-surface/60 p-5 text-ink-faint transition-colors hover:border-brand/40 hover:text-ink"
+      className="flex min-h-40 flex-col items-center justify-center gap-2.5 rounded-card border border-dashed border-border bg-surface/60 p-5 text-ink-faint transition-colors hover:border-primary/40 hover:text-ink"
     >
-      <div className="flex size-10 items-center justify-center rounded-xl bg-muted">
+      <div className="flex size-10 items-center justify-center rounded-card bg-muted">
         <Plus className="size-5" aria-hidden="true" />
       </div>
       <span className="text-size-13 font-semibold">Ver oferta de cursos</span>

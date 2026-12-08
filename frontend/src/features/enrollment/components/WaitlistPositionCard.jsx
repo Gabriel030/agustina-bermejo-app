@@ -15,7 +15,7 @@ function QueueBar({ position, totalWaiting }) {
   return (
     <div role="img" aria-label={`Lugar ${position} de ${totalWaiting}`} className="flex gap-1">
       {Array.from({ length: totalWaiting }, (_, index) => (
-        <span key={index} className={`h-2 flex-1 rounded-full ${index + 1 === position ? 'bg-brand' : 'bg-neutral-bg'}`} />
+        <span key={index} className={`h-2 flex-1 rounded-full ${index + 1 === position ? 'bg-primary' : 'bg-neutral-bg'}`} />
       ))}
     </div>
   );

@@ -227,7 +227,7 @@ export function PreceptorPeriodoForm() {
   const term = editing ? (terms ?? []).find((candidate) => String(candidate.id) === termId) : null;
 
   let body;
-  if (editing && isLoading) body = <Skeleton className="h-64 w-full rounded-2xl" />;
+  if (editing && isLoading) body = <Skeleton className="h-64 w-full rounded-control" />;
   else if (editing && isError) body = <LoadErrorState onRetry={refetch} resource="el período" />;
   else if (editing && !term) body = <EmptyState title="No encontramos este período" />;
   else if (editing) body = <TermForm key={term.id} initial={termToForm(term)} term={term} />;

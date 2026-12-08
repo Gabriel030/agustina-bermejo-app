@@ -224,7 +224,7 @@ function RowCard({ row, renderExpanded, expandLabel, onRowClick, expandOnRowClic
   const actionCells = cells.filter(isActionCell);
   return (
     <div
-      className={cn('flex flex-col gap-2 rounded-2xl border border-border bg-surface p-4', (onRowClick || expandOnRowClick) && 'cursor-pointer')}
+      className={cn('flex flex-col gap-2 rounded-control border border-border bg-surface p-4', (onRowClick || expandOnRowClick) && 'cursor-pointer')}
       onClick={rowClickHandler(row, onRowClick, expandOnRowClick && renderExpanded)}
     >
       {titleCells.map((cell) => (
@@ -348,7 +348,7 @@ export function DataTable({
     return (
       <div className="flex flex-col gap-2 p-4" aria-busy="true" aria-label="Cargando">
         {Array.from({ length: LOADING_ROWS }, (_, index) => (
-          <Skeleton key={index} className="h-12 w-full rounded-xl" />
+          <Skeleton key={index} className="h-12 w-full rounded-card" />
         ))}
       </div>
     );
@@ -490,7 +490,7 @@ export function DataTable({
           ref={overflow.scrollRef}
           onScroll={overflow.measure}
           style={overflow.hasMoreToRight ? END_FADE_STYLE : undefined}
-          className="max-h-[calc(100dvh-13rem)] w-full overflow-auto overscroll-x-contain rounded-xl"
+          className="max-h-[calc(100dvh-13rem)] w-full overflow-auto overscroll-x-contain rounded-card"
         >
           {tableNode}
         </div>

@@ -123,7 +123,7 @@ export function ContactConsentMatrix() {
             return (
               <div
                 key={channel}
-                className="grid grid-cols-2 items-center gap-3 rounded-xl bg-neutral-bg/55 p-3 min-[560px]:grid-cols-3"
+                className="grid grid-cols-2 items-center gap-3 rounded-card bg-neutral-bg/55 p-3 min-[560px]:grid-cols-3"
               >
                 <span className="col-span-2 font-semibold text-ink min-[560px]:col-span-1">
                   {CONSENT_CHANNEL_LABELS[channel]}
@@ -158,7 +158,7 @@ export function ContactConsentMatrix() {
           })}
         </div>
         {institutionalOff && (
-          <p role="status" className="rounded-xl bg-neutral-bg px-3 py-2 text-xs text-ink-soft">
+          <p role="status" className="rounded-card bg-neutral-bg px-3 py-2 text-xs text-ink-soft">
             {INSTITUTIONAL_NOTE}
           </p>
         )}

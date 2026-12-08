@@ -16,7 +16,7 @@ function Fila({ c, esHistorial }) {
   return (
     <Link
       to={`/director/revisar-configuracion/${sectionConfigSectionId(c)}`}
-      className="flex items-center justify-between gap-4 rounded-2xl px-4 py-3 transition-colors hover:bg-row-hover"
+      className="flex items-center justify-between gap-4 rounded-control px-4 py-3 transition-colors hover:bg-row-hover"
     >
       <div>
         <div className="font-heading text-size-14 font-semibold text-ink">{c.subjectName} · {c.sectionName}</div>

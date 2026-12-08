@@ -248,7 +248,7 @@ function ProgramRecord({ option, programEnrollmentId, onViewGrades, absences, pe
       )}
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         {progress.isLoading ? (
-          [1, 2, 3, 4].map((item) => <Skeleton key={item} className="h-24 w-full rounded-xl" />)
+          [1, 2, 3, 4].map((item) => <Skeleton key={item} className="h-24 w-full rounded-card" />)
         ) : (
           <>
             <StatCard label="Créditos">
@@ -318,8 +318,8 @@ function CourseRecord({ option, courseEnrollmentId, permissions, flow }) {
   if (progress.isLoading) {
     return (
       <div className="grid grid-cols-2 gap-3">
-        <Skeleton className="h-24 w-full rounded-xl" />
-        <Skeleton className="h-24 w-full rounded-xl" />
+        <Skeleton className="h-24 w-full rounded-card" />
+        <Skeleton className="h-24 w-full rounded-card" />
       </div>
     );
   }

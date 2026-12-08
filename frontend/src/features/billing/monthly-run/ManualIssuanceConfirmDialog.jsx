@@ -31,7 +31,7 @@ export function ManualIssuanceConfirmDialog({ period, simulationRunId, summary, 
           <DialogTitle>¿Emitir las cuotas de {formatPeriod(period)}?</DialogTitle>
           <DialogDescription>Se generan hoy con el precio vigente al inicio del período.</DialogDescription>
         </DialogHeader>
-        <dl className="grid grid-cols-2 gap-3 rounded-xl bg-neutral-bg px-4 py-3 text-sm">
+        <dl className="grid grid-cols-2 gap-3 rounded-card bg-neutral-bg px-4 py-3 text-sm">
           <div className="flex flex-col gap-0.5">
             <dt className="text-xs text-ink-faint">Cuotas</dt>
             <dd className="text-lg font-semibold tabular-nums text-ink">{summary.installmentCount}</dd>
@@ -45,12 +45,12 @@ export function ManualIssuanceConfirmDialog({ period, simulationRunId, summary, 
             <dd className="text-ink">{dueDateText(summary)}</dd>
           </div>
         </dl>
-        <div className="flex items-start gap-3 rounded-2xl border border-danger/30 bg-danger-bg px-4 py-3 text-sm text-ink">
+        <div className="flex items-start gap-3 rounded-control border border-danger/30 bg-danger-bg px-4 py-3 text-sm text-ink">
           <AlertTriangle className="mt-0.5 size-4 shrink-0 text-danger" aria-hidden="true" />
           <span>Esta acción no se puede deshacer.</span>
         </div>
         {errorMessage && (
-          <div role="alert" className="rounded-xl bg-danger-bg px-4 py-3 text-sm text-danger">
+          <div role="alert" className="rounded-card bg-danger-bg px-4 py-3 text-sm text-danger">
             {errorMessage}
           </div>
         )}

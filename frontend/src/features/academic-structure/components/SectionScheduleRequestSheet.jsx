@@ -34,7 +34,7 @@ function SlotDraftCard({ index, draft, shift, classrooms, canRemove, onChange, o
   const dayId = `schedule-day-${draft.key}`;
   const roomId = `schedule-room-${draft.key}`;
   return (
-    <div className="flex flex-col gap-3 rounded-2xl border border-surface-border p-3" role="group" aria-label={`Franja ${index + 1}`}>
+    <div className="flex flex-col gap-3 rounded-control border border-surface-border p-3" role="group" aria-label={`Franja ${index + 1}`}>
       <div className="flex items-center justify-between">
         <span className="font-heading text-size-13 font-semibold text-ink">Franja {index + 1}</span>
         {canRemove && (
@@ -88,7 +88,7 @@ function SlotDraftCard({ index, draft, shift, classrooms, canRemove, onChange, o
 
 function ScheduleDiffTable({ rows }) {
   return (
-    <div className="overflow-hidden rounded-2xl border border-surface-border">
+    <div className="overflow-hidden rounded-control border border-surface-border">
       <div className="grid grid-cols-2 gap-3 bg-surface/50 px-3 py-2 text-size-12 font-semibold uppercase tracking-wide text-ink-faint">
         <span>Hoy</span>
         <span>Nuevo</span>
@@ -159,7 +159,7 @@ export function SectionScheduleRequestSheet({ section, cycleId, open, onClose })
 
   return (
     <Sheet open={open} onOpenChange={(next) => !next && !mutation.isPending && onClose()}>
-      <SheetContent side={compact ? 'bottom' : 'right'} className={cn('overflow-y-auto p-4 sm:max-w-xl', compact && 'max-h-[88vh] rounded-t-2xl')}>
+      <SheetContent side={compact ? 'bottom' : 'right'} className={cn('overflow-y-auto p-4 sm:max-w-xl', compact && 'max-h-[88vh] rounded-t-control')}>
         <SheetHeader>
           <SheetTitle>Nuevo horario de la comisión</SheetTitle>
           <SheetDescription>{`${section.subjectName} · ${section.name}`}</SheetDescription>
@@ -171,7 +171,7 @@ export function SectionScheduleRequestSheet({ section, cycleId, open, onClose })
             <p className="text-size-13 text-ink-soft">
               Pedí un cambio de día, hora o aula. El Director lo tiene que aprobar antes de que se aplique.
             </p>
-            <div className="rounded-2xl bg-surface/50 px-4 py-3">
+            <div className="rounded-control bg-surface/50 px-4 py-3">
               <p className="text-size-12 font-medium uppercase tracking-wide text-ink-faint">Horario actual</p>
               <ul className="mt-1 flex flex-col gap-0.5 text-size-13 text-ink">
                 {(section.slots ?? []).map((slot, index) => (

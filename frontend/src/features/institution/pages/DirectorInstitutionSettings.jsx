@@ -31,7 +31,7 @@ function SettingRow({ field, saved, value, error, changed, onChange, onBlur }) {
   return (
     <div className="flex flex-col gap-3 py-4 sm:flex-row sm:items-start sm:justify-between">
       <div className="flex min-w-0 items-start gap-3">
-        <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-accent-soft text-primary">
+        <span className="flex size-10 shrink-0 items-center justify-center rounded-card bg-accent-soft text-primary">
           <Icon className="size-5" aria-hidden="true" />
         </span>
         <div className="flex min-w-0 flex-wrap items-center gap-2 pt-2">

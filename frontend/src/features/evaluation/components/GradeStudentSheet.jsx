@@ -28,7 +28,7 @@ function SheetRow({ student, column, draft, saved, onPatch }) {
   const id = `${student.enrollmentId}-${gradeColumnKey(column.type, column.sequenceNumber)}`;
 
   return (
-    <div className="flex flex-col gap-2 rounded-2xl border border-border p-3">
+    <div className="flex flex-col gap-2 rounded-control border border-border p-3">
       <div className="flex items-center justify-between gap-2">
         <Label htmlFor={`${id}-score`}>{label}</Label>
         {locked ? (

@@ -52,7 +52,7 @@ export function CalendarWeekColumns({ days, eventsByDay, todayKey, selectedKey, 
             className={cn(
               'flex min-h-64 min-w-0 flex-col gap-1.5 border border-border p-2',
               events.some((event) => event.type === 'HOLIDAY') && 'bg-warning-bg',
-              dateKey === selectedKey && 'outline-2 -outline-offset-2 outline-brand',
+              dateKey === selectedKey && 'outline-2 -outline-offset-2 outline-primary',
             )}
           >
             <Button variant="ghost" size="inline"
@@ -66,7 +66,7 @@ export function CalendarWeekColumns({ days, eventsByDay, todayKey, selectedKey, 
               <span
                 className={cn(
                   'flex size-7 items-center justify-center rounded-full text-size-13 font-semibold tabular-nums',
-                  isToday ? 'bg-brand text-on-accent' : 'text-ink',
+                  isToday ? 'bg-primary text-on-accent' : 'text-ink',
                 )}
               >
                 {parseDateKey(dateKey).getDate()}

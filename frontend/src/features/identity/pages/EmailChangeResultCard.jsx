@@ -3,7 +3,7 @@ import { cn } from '@/lib/utils';
 const TONES = {
   success: 'bg-success-bg text-success',
   danger: 'bg-danger-bg text-danger',
-  info: 'bg-accent-soft text-brand',
+  info: 'bg-accent-soft text-primary',
   warning: 'bg-warning-bg text-pill-warning',
 };
 

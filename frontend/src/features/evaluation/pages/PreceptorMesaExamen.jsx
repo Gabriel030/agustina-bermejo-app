@@ -67,7 +67,7 @@ function AvatarTribunal({ tribunal }) {
       {visibles.map((t, i) => (
         <div
           key={t.id}
-          className={`flex h-8 w-8 items-center justify-center rounded-control border-2 border-surface bg-brand text-size-12 font-bold text-on-accent ${i === 0 ? '' : '-ml-1.5'}`}
+          className={`flex h-8 w-8 items-center justify-center rounded-control border-2 border-surface bg-primary text-size-12 font-bold text-on-accent ${i === 0 ? '' : '-ml-1.5'}`}
         >
           {iniciales(t.name)}
         </div>

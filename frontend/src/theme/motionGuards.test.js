@@ -106,7 +106,7 @@ describe('motion and focus guards', () => {
     expect(RULES.noHoverTransformOrScale.pattern.test('hover:bg-accent-soft')).toBe(false);
     expect(RULES.noHoverTransformOrScale.pattern.test('active:translate-y-0')).toBe(false);
     expect(RULES.noHoverTransformOrScale.pattern.test('aria-disabled:hover:translate-y-0')).toBe(false);
-    expect(RULES.focusOutlineUsesFocusRingToken.pattern.test('focus-visible:outline-2 focus-visible:outline-brand')).toBe(true);
+    expect(RULES.focusOutlineUsesFocusRingToken.pattern.test('focus-visible:outline-2 focus-visible:outline-primary')).toBe(true);
     expect(RULES.focusOutlineUsesFocusRingToken.pattern.test('focus-visible:outline-2 focus-visible:outline-(--focus-ring)')).toBe(false);
     expect(RULES.noFocusRingUtilityOutsideUi.pattern.test('focus-visible:ring-2')).toBe(true);
     expect(RULES.noFocusRingUtilityOutsideUi.pattern.test('focus-visible:ring-0')).toBe(false);

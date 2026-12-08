@@ -49,7 +49,7 @@ function SeccionDetalle({ ciclo }) {
     requestAnimationFrame(() => editButton.current?.focus());
   }
 
-  if (isLoading) return <Skeleton className="h-[120px] w-full rounded-2xl" />;
+  if (isLoading) return <Skeleton className="h-[120px] w-full rounded-control" />;
   if (isError) return <LoadErrorState error={error} onRetry={refetch} resource="la comisión" />;
 
   const seccion = secciones?.[0];
@@ -153,7 +153,7 @@ function SeccionDetalle({ ciclo }) {
           </div>
           {seccion.pendingApproval && !seccion.pendingModification && (
             <div className="col-span-2">
-              <span className="rounded-full bg-accent-soft px-3 py-1 text-size-12 font-medium text-brand">
+              <span className="rounded-full bg-accent-soft px-3 py-1 text-size-12 font-medium text-primary">
                 Modificación pendiente de aprobación
               </span>
             </div>
@@ -202,7 +202,7 @@ export function PreceptorDetalleCurso() {
   if (loadingCurso) {
     return (
       <PageContainer>
-        <Skeleton className="h-8 w-48 rounded-xl" />
+        <Skeleton className="h-8 w-48 rounded-card" />
       </PageContainer>
     );
   }
@@ -236,7 +236,7 @@ export function PreceptorDetalleCurso() {
     >
       <div className="flex flex-col gap-4">
         {loadingCiclos ? (
-          <Skeleton className="h-[200px] w-full rounded-2xl" />
+          <Skeleton className="h-[200px] w-full rounded-control" />
         ) : ciclosFailed ? (
           <LoadErrorState error={ciclosError} onRetry={refetchCiclos} resource="los ciclos" />
         ) : !cicloActivo ? (

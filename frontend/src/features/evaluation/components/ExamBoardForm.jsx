@@ -8,7 +8,7 @@ import { ExamBoardField } from './ExamBoardField';
 
 const TOUCH_INPUT = 'min-h-11 md:min-h-8';
 const TOUCH_SELECT = '[&_select]:h-11 md:[&_select]:h-8';
-const KIND_ITEM = 'min-h-11 px-4 text-ink-soft data-[state=on]:bg-accent-soft data-[state=on]:text-brand md:min-h-8';
+const KIND_ITEM = 'min-h-11 px-4 text-ink-soft data-[state=on]:bg-accent-soft data-[state=on]:text-primary md:min-h-8';
 
 function OptionSelect({ value, onChange, options, placeholder, aria }) {
   return (

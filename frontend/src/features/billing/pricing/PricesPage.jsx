@@ -40,7 +40,7 @@ function PriceRow({ price, to }) {
   return (
     <Link
       to={to}
-      className="grid grid-cols-[1fr_auto] items-center gap-x-3 gap-y-1 rounded-2xl px-4 py-3 transition-colors hover:bg-neutral-bg/60 md:grid-cols-[1.4fr_1fr_1.2fr_auto]"
+      className="grid grid-cols-[1fr_auto] items-center gap-x-3 gap-y-1 rounded-control px-4 py-3 transition-colors hover:bg-neutral-bg/60 md:grid-cols-[1.4fr_1fr_1.2fr_auto]"
     >
       <div className="min-w-0">
         <p className="text-size-14 font-semibold text-ink">{conceptOf(price)}</p>
@@ -117,7 +117,7 @@ export function PricesPage() {
                 onClick={() => setFilter(filter === item.key ? null : item.key)}
                 className="min-h-11 w-full justify-start rounded-3xl text-left font-normal hover:bg-transparent focus-visible:ring-0 focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-(--focus-ring)"
               >
-                <StatCard label={item.label} className={filter === item.key ? 'ring-2 ring-brand/50' : ''}>
+                <StatCard label={item.label} className={filter === item.key ? 'ring-2 ring-primary/50' : ''}>
                   <span className="font-heading text-3xl font-bold text-ink">{counts[item.key]}</span>
                 </StatCard>
               </Button>

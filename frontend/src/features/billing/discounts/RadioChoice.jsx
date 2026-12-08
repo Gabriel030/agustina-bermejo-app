@@ -10,7 +10,7 @@ export function RadioChoice({ name, ariaLabel, value, onChange, options }) {
           <Label
             key={option.value}
             htmlFor={id}
-            className="w-auto cursor-pointer gap-2 rounded-xl border border-border bg-surface px-3 py-2 font-semibold has-[[data-state=checked]]:border-brand has-[[data-state=checked]]:bg-accent-soft"
+            className="w-auto cursor-pointer gap-2 rounded-card border border-border bg-surface px-3 py-2 font-semibold has-[[data-state=checked]]:border-primary has-[[data-state=checked]]:bg-accent-soft"
           >
             <RadioGroupItem id={id} value={option.value} disabled={option.disabled} />
             {option.label}

@@ -11,7 +11,7 @@ export function PlanVersionDialogShell({ title, description, busy = false, onClo
   if (compact) {
     return (
       <Sheet open onOpenChange={handleOpenChange}>
-        <SheetContent side="bottom" className="max-h-[88dvh] gap-3 rounded-t-2xl p-4">
+        <SheetContent side="bottom" className="max-h-[88dvh] gap-3 rounded-t-control p-4">
           <SheetHeader className="p-0">
             <SheetTitle>{title}</SheetTitle>
             <SheetDescription>{description}</SheetDescription>

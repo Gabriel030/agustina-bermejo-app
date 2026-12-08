@@ -53,7 +53,7 @@ function UpcomingList({ price }) {
 
 function HistoryTable({ priceId }) {
   const history = usePriceHistory(priceId);
-  if (history.isLoading) return <Skeleton className="h-32 w-full rounded-2xl" aria-label="Cargando historial" />;
+  if (history.isLoading) return <Skeleton className="h-32 w-full rounded-control" aria-label="Cargando historial" />;
   if (history.isError) return <p className="text-sm text-ink-soft">No pudimos cargar el historial.</p>;
   return (
     <Table>
@@ -174,7 +174,7 @@ export function PriceDetailPage() {
       </Card>
 
       {hasProposal && (
-        <div role="status" className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-warning-bg/70 px-4 py-3 text-sm text-ink">
+        <div role="status" className="flex flex-wrap items-center justify-between gap-3 rounded-control bg-warning-bg/70 px-4 py-3 text-sm text-ink">
           <span>Hay una propuesta abierta. Hasta que se resuelva no se puede cargar otro cambio.</span>
           <Link to={inboxPath(roleBase)} className="font-semibold text-primary hover:underline">
             Ver en Aprobaciones

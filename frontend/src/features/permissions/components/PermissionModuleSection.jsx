@@ -38,7 +38,7 @@ export function PermissionModuleSection({ module, grid, roles, permissions, open
   const panelId = `permission-module-${module.module}`;
 
   return (
-    <section id={`permission-section-${module.module}`} className={cn('border-b border-border last:border-b-0', highlighted && 'outline-2 -outline-offset-2 outline-brand')} aria-label={moduleLabel(module.module)}>
+    <section id={`permission-section-${module.module}`} className={cn('border-b border-border last:border-b-0', highlighted && 'outline-2 -outline-offset-2 outline-primary')} aria-label={moduleLabel(module.module)}>
       <div className={cn(GRID_COLUMNS, open && 'border-b border-border md:sticky md:top-0 md:z-1 md:bg-surface')}>
         <Button
           type="button"
@@ -70,7 +70,7 @@ export function PermissionModuleSection({ module, grid, roles, permissions, open
             return (
               <div key={role.id} className={cn('flex items-center gap-1.5 md:flex-col md:gap-1 md:py-1.5', role.id === personRole && 'rounded-control bg-accent-soft')}>
                 <span className="text-size-12 text-ink-soft md:hidden">{role.label}</span>
-                <span className={cn('text-size-13 font-bold tabular-nums', changed && 'text-brand')}>
+                <span className={cn('text-size-13 font-bold tabular-nums', changed && 'text-primary')}>
                   {granted}
                   <small className="font-medium text-ink-faint"> de {total}</small>
                 </span>
@@ -84,7 +84,7 @@ export function PermissionModuleSection({ module, grid, roles, permissions, open
         <div id={panelId}>
           {sensitiveCount > 0 && (
             <div className="flex items-start gap-2.5 bg-accent-soft px-3.5 py-3 text-size-13 text-ink-soft">
-              <Info className="mt-0.5 size-4 shrink-0 text-brand" aria-hidden="true" />
+              <Info className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" />
               <p>
                 Los permisos <b>sensibles</b> se pueden delegar; cada cambio se audita como evento destacado.
               </p>

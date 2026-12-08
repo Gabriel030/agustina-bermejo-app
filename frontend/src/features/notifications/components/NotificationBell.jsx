@@ -15,14 +15,14 @@ const BORDE_TONO = {
   warning: 'border-l-warning',
   success: 'border-l-success',
   danger: 'border-l-danger',
-  accent: 'border-l-brand',
+  accent: 'border-l-primary',
 };
 
 const TEXTO_TONO = {
   warning: 'text-warning',
   success: 'text-success',
   danger: 'text-danger',
-  accent: 'text-brand',
+  accent: 'text-primary',
 };
 
 export function NotificationBell() {
@@ -67,7 +67,7 @@ export function NotificationBell() {
                 ? `Notificaciones, ${noLeidas} sin leer`
                 : 'Notificaciones'
           }
-          className="h-11 w-11 rounded-xl bg-surface text-ink-faint hover:bg-muted"
+          className="h-11 w-11 rounded-card bg-surface text-ink-faint hover:bg-muted"
         >
           <Bell aria-hidden="true" className="size-[17px]" />
           {badgeFailed && (
@@ -92,7 +92,7 @@ export function NotificationBell() {
         align="end"
         aria-label="Notificaciones"
         sideOffset={8}
-        className="flex max-h-[26rem] w-[min(22rem,calc(100vw-2.5rem))] flex-col gap-0 overflow-hidden rounded-xl border border-border bg-surface p-0 text-ink shadow-overlay"
+        className="flex max-h-[26rem] w-[min(22rem,calc(100vw-2.5rem))] flex-col gap-0 overflow-hidden rounded-card border border-border bg-surface p-0 text-ink shadow-overlay"
       >
         <div className="flex shrink-0 items-center gap-2 border-b border-border px-4 py-2.5 font-heading text-size-13 font-semibold text-ink">
           Notificaciones
@@ -130,7 +130,7 @@ export function NotificationBell() {
                   <div className="flex items-center gap-2">
                     <span
                       aria-hidden="true"
-                      className={`h-1.5 w-1.5 shrink-0 rounded-full bg-brand transition-[scale,opacity] duration-(--dur-slow) ease-standard ${
+                      className={`h-1.5 w-1.5 shrink-0 rounded-full bg-primary transition-[scale,opacity] duration-(--dur-slow) ease-standard ${
                         n.read ? 'scale-0 opacity-0' : 'scale-100 opacity-100'
                       }`}
                     />

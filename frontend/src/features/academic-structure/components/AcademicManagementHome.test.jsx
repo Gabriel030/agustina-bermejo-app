@@ -77,14 +77,14 @@ describe('AcademicManagementHome', () => {
     const { unmount } = renderHome();
     await screen.findByText('Cohortes abiertas');
     const highlighted = await within(kpiCard('Cohortes abiertas')).findByText('1');
-    expect(highlighted).toHaveClass('text-brand');
+    expect(highlighted).toHaveClass('text-primary');
     unmount();
 
     mockManagementData({ programs: [program({ id: 1 })], cohortsByProgram: { 1: [] } });
     renderHome();
     await screen.findByText('Cohortes abiertas');
     const plain = within(kpiCard('Cohortes abiertas')).getByText('0');
-    expect(plain).not.toHaveClass('text-brand');
+    expect(plain).not.toHaveClass('text-primary');
   });
 
   it('warns about published programs without open cohorts and opens the cohort dialog for that program', async () => {

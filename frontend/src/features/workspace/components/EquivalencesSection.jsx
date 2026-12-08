@@ -24,7 +24,7 @@ import { useSubjectEquivalences } from '@/features/enrollment';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { formatDate, formatDateTime } from '@/lib/billing';
 
-const ITEM_CLASS = 'min-h-11 min-w-11 px-3 text-ink-soft data-[state=on]:bg-accent-soft data-[state=on]:text-brand';
+const ITEM_CLASS = 'min-h-11 min-w-11 px-3 text-ink-soft data-[state=on]:bg-accent-soft data-[state=on]:text-primary';
 
 function SubjectLabel({ equivalence }) {
   return (
@@ -151,7 +151,7 @@ function EquivalenceCards({ equivalences, onOpen }) {
   return (
     <ul className="flex flex-col gap-2.5">
       {equivalences.map((equivalence) => (
-        <li key={equivalence.id} className="flex flex-col gap-2 rounded-xl border border-border bg-surface p-3 text-size-13">
+        <li key={equivalence.id} className="flex flex-col gap-2 rounded-card border border-border bg-surface p-3 text-size-13">
           <SubjectLabel equivalence={equivalence} />
           <div className="text-ink-soft">
             {equivalence.originSubjectName} · <span className="tabular-nums">{equivalence.resolutionNumber}</span>

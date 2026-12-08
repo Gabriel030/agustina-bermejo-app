@@ -26,7 +26,7 @@ function Alert({ tone, children }) {
   const classes = tone === 'danger' ? 'bg-danger-bg text-ink' : 'bg-warning-bg text-ink';
   const iconClasses = tone === 'danger' ? 'text-danger' : 'text-warning';
   return (
-    <div role="alert" className={`flex items-start gap-2 rounded-xl px-3 py-2 text-size-13 ${classes}`}>
+    <div role="alert" className={`flex items-start gap-2 rounded-card px-3 py-2 text-size-13 ${classes}`}>
       <AlertTriangle className={`mt-0.5 h-4 w-4 shrink-0 ${iconClasses}`} />
       <span>{children}</span>
     </div>

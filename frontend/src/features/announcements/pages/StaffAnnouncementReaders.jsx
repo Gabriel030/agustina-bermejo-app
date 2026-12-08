@@ -97,7 +97,7 @@ export function StaffAnnouncementReaders() {
   } else if (announcementsQuery.isLoading || !sectionType || (announcement && recipientsQuery.isLoading)) {
     body = (
       <Card className="flex flex-col gap-2 p-3" aria-busy="true" aria-label="Cargando">
-        {Array.from({ length: 7 }, (_, index) => <Skeleton key={index} className="h-11 w-full rounded-xl" />)}
+        {Array.from({ length: 7 }, (_, index) => <Skeleton key={index} className="h-11 w-full rounded-card" />)}
       </Card>
     );
   } else if (!announcement) {

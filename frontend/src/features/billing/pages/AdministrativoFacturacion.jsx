@@ -206,13 +206,13 @@ function EnrollmentCard({ enrollment, billing, defaultExpanded = false }) {
   const productLabel = `${enrollment.enrollmentType === 'COURSE' ? 'Curso' : 'Carrera'}: ${enrollment.productName ?? enrollment.enrollmentId}`;
 
   return (
-    <div className="rounded-2xl border border-border bg-surface">
+    <div className="rounded-control border border-border bg-surface">
       <Button
         type="button"
         variant="ghost"
         aria-expanded={expanded}
         onClick={() => setExpanded((v) => !v)}
-        className="flex h-auto min-h-11 w-full justify-start gap-4 rounded-2xl border-0 p-4 text-left font-normal whitespace-normal hover:bg-transparent dark:hover:bg-transparent hover:text-inherit active:not-aria-[haspopup]:translate-y-0 aria-expanded:bg-transparent aria-expanded:text-inherit md:min-h-0"
+        className="flex h-auto min-h-11 w-full justify-start gap-4 rounded-control border-0 p-4 text-left font-normal whitespace-normal hover:bg-transparent dark:hover:bg-transparent hover:text-inherit active:not-aria-[haspopup]:translate-y-0 aria-expanded:bg-transparent aria-expanded:text-inherit md:min-h-0"
       >
         <div className="flex-1 min-w-0">
           <p className="truncate text-base font-semibold text-ink">{productLabel}</p>
@@ -392,7 +392,7 @@ function TabFacturacion() {
           </div>
         </Card>
       ) : studentId && !legajoFailed ? (
-        <Skeleton className="h-20 w-full rounded-2xl" />
+        <Skeleton className="h-20 w-full rounded-control" />
       ) : (
         <Card className="p-4">
           <div className="relative">
@@ -408,7 +408,7 @@ function TabFacturacion() {
 
           {showResults && (
             <div className="mt-2 flex flex-col gap-1">
-              {loadingAlumnos && <Skeleton className="h-10 w-full rounded-xl" />}
+              {loadingAlumnos && <Skeleton className="h-10 w-full rounded-card" />}
               {!loadingAlumnos && (!alumnos || alumnos.length === 0) && (
                 <p className="px-3 py-2 text-sm text-ink-faint">Sin resultados.</p>
               )}
@@ -419,7 +419,7 @@ function TabFacturacion() {
                     type="button"
                     variant="ghost"
                     onClick={() => handleSelect(a)}
-                    className="flex h-auto min-h-11 justify-between rounded-xl border-0 px-3 py-2.5 text-left font-normal whitespace-normal hover:bg-neutral-bg dark:hover:bg-neutral-bg active:not-aria-[haspopup]:translate-y-0 md:min-h-0"
+                    className="flex h-auto min-h-11 justify-between rounded-card border-0 px-3 py-2.5 text-left font-normal whitespace-normal hover:bg-neutral-bg dark:hover:bg-neutral-bg active:not-aria-[haspopup]:translate-y-0 md:min-h-0"
                   >
                     <span className="font-medium text-ink">
                       {a.apellido}, {a.nombre}
@@ -433,7 +433,7 @@ function TabFacturacion() {
       )}
 
       {studentId && overviewFailed && (
-        <div role="alert" className="flex flex-col gap-2 rounded-xl bg-danger-bg px-4 py-3 text-sm text-danger sm:flex-row sm:items-center sm:justify-between">
+        <div role="alert" className="flex flex-col gap-2 rounded-card bg-danger-bg px-4 py-3 text-sm text-danger sm:flex-row sm:items-center sm:justify-between">
           <span>No pudimos actualizar la deuda del alumno. Hasta recargarla no se puede cobrar.</span>
           <Button variant="outline" onClick={() => refetchOverview()}>
             Reintentar
@@ -459,8 +459,8 @@ function TabFacturacion() {
           <PendingAuthorizationBanner invoices={allInvoices} studentName={studentName} />
           {loadingOverview && (
             <div className="flex flex-col gap-3">
-              <Skeleton className="h-16 w-full rounded-2xl" />
-              <Skeleton className="h-16 w-full rounded-2xl" />
+              <Skeleton className="h-16 w-full rounded-control" />
+              <Skeleton className="h-16 w-full rounded-control" />
             </div>
           )}
           {!loadingOverview && (!overview || overview.length === 0) && (
@@ -557,7 +557,7 @@ function TabComprobantes() {
   if (isLoading) {
     return (
       <div className="flex flex-col gap-3">
-        {[1, 2, 3].map((i) => <Skeleton key={i} className="h-20 w-full rounded-2xl" />)}
+        {[1, 2, 3].map((i) => <Skeleton key={i} className="h-20 w-full rounded-control" />)}
       </div>
     );
   }
@@ -588,7 +588,7 @@ function TabComprobantes() {
               {receipt.studentId != null && (
                 <Link
                   to={{ pathname: '.', search: `?alumno=${receipt.studentId}` }}
-                  className="mt-0.5 inline-flex items-center gap-1 text-sm text-brand hover:underline"
+                  className="mt-0.5 inline-flex items-center gap-1 text-sm text-primary hover:underline"
                 >
                   <ReceiptText size={13} />
                   Ver estado de cuenta
@@ -624,7 +624,7 @@ function TabComprobantes() {
                   size="inline"
                   type="button"
                   onClick={() => openReceiptFile(receipt.id)}
-                  className="mt-1.5 inline-flex items-center gap-1 text-sm text-brand"
+                  className="mt-1.5 inline-flex items-center gap-1 text-sm text-primary"
                   >
                   <Receipt size={13} />
                   Ver comprobante

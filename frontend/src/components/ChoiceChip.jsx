@@ -15,15 +15,15 @@ const SIZE = {
 
 const TONE = {
   soft: {
-    selected: 'bg-accent-soft text-brand',
+    selected: 'bg-accent-soft text-primary',
     idle: 'bg-neutral-bg/60 text-ink-soft hover:bg-neutral-bg',
   },
   solid: {
-    selected: 'bg-accent text-on-accent',
+    selected: 'bg-accent-soft text-on-accent',
     idle: 'bg-neutral-bg/60 text-ink-soft hover:bg-neutral-bg',
   },
   text: {
-    selected: 'bg-accent-soft text-brand',
+    selected: 'bg-accent-soft text-primary',
     idle: 'text-ink-faint hover:text-ink',
   },
 };

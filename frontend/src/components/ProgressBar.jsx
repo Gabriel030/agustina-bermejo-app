@@ -2,7 +2,7 @@ import { formatChartValue } from '@/components/charts/chartFormat';
 import { cn } from '@/lib/utils';
 
 const TONE_CLASSES = {
-  accent: 'bg-brand',
+  accent: 'bg-primary',
   success: 'bg-success',
   warning: 'bg-warning',
   danger: 'bg-danger',

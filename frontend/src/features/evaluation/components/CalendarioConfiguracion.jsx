@@ -11,7 +11,7 @@ import {
   esFeriado,
 } from '@/lib/calendario';
 
-const TONO_BG = { success: 'bg-success text-on-accent', warning: 'bg-warning text-on-accent', accent: 'bg-brand text-on-accent' };
+const TONO_BG = { success: 'bg-success text-on-accent', warning: 'bg-warning text-on-accent', accent: 'bg-primary text-on-accent' };
 const MESES_POR_PAGINA = 5;
 
 function DiaCelda({ dia, eventos, feriado }) {
@@ -61,10 +61,10 @@ export function CalendarioConfiguracion({ config, form, feriados }) {
             <span className="h-2 w-2 rounded-full bg-warning" /> TP
           </span>
           <span className="flex items-center gap-1.5">
-            <span className="h-2 w-2 rounded-full bg-brand" /> Parcial
+            <span className="h-2 w-2 rounded-full bg-primary" /> Parcial
           </span>
           <span className="flex items-center gap-1.5">
-            <span className="h-2 w-2 rounded-full bg-brand" /> Llamado a final
+            <span className="h-2 w-2 rounded-full bg-primary" /> Llamado a final
           </span>
           <span className="flex items-center gap-1.5">
             <span className="h-2 w-2 rounded bg-muted" /> Feriado
@@ -100,7 +100,7 @@ export function CalendarioConfiguracion({ config, form, feriados }) {
         {mesesVisibles.map(({ anio, mes, clave }) => {
           const grilla = construirGrillaDeMes(anio, mes);
           return (
-            <div key={clave} className="rounded-2xl border border-border bg-surface p-2.5">
+            <div key={clave} className="rounded-control border border-border bg-surface p-2.5">
               <div className="mb-1.5 text-center text-size-12 font-bold text-ink">{grilla.nombre}</div>
               <div className="grid grid-cols-7 gap-0.5 text-center text-size-12 font-bold text-ink-faint">
                 {NOMBRES_DIA_SEMANA.map((d) => (

@@ -10,7 +10,7 @@ export function AffectedPeopleNotice({ roleId, people, notes = [] }) {
   return (
     <section aria-label={`Personas afectadas: ${roleName}`} className="flex flex-col gap-2 rounded-control bg-accent-soft px-3.5 py-3 text-size-13 text-ink">
       <p className="flex items-center gap-2 font-semibold">
-        <Users className="size-4 shrink-0 text-brand" aria-hidden="true" />
+        <Users className="size-4 shrink-0 text-primary" aria-hidden="true" />
         {headline}
       </p>
       {notes.length > 0 && (
@@ -24,7 +24,7 @@ export function AffectedPeopleNotice({ roleId, people, notes = [] }) {
       )}
       {count > 0 && (
         <Collapsible>
-          <CollapsibleTrigger className="group flex min-h-11 items-center gap-1.5 text-size-13 font-semibold text-brand md:min-h-8">
+          <CollapsibleTrigger className="group flex min-h-11 items-center gap-1.5 text-size-13 font-semibold text-primary md:min-h-8">
             <ChevronRight className="size-4 transition-transform group-data-[state=open]:rotate-90 motion-reduce:transition-none" aria-hidden="true" />
             Ver quiénes son
           </CollapsibleTrigger>

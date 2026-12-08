@@ -181,7 +181,7 @@ export function SeccionAsistencia({ sectionEnrollmentId }) {
             <div className="mb-2 text-size-12 font-semibold text-ink-faint">Calendario de clases</div>
             <div className="flex gap-4 overflow-x-auto pb-2">
               {meses.map((grupo) => (
-                <div key={`${grupo.anio}-${grupo.mes}`} className="flex w-56 shrink-0 flex-col gap-2 rounded-xl border border-border p-3">
+                <div key={`${grupo.anio}-${grupo.mes}`} className="flex w-56 shrink-0 flex-col gap-2 rounded-card border border-border p-3">
                   <div className="text-size-12 font-bold text-ink-faint">
                     {MESES[grupo.mes - 1]} {grupo.anio}
                   </div>
@@ -209,7 +209,7 @@ export function SeccionAsistencia({ sectionEnrollmentId }) {
       )}
 
       <Dialog open={!!diaSeleccionado} onOpenChange={cerrarModal}>
-        <DialogContent className="max-w-sm rounded-xl border border-border bg-surface p-6 text-ink">
+        <DialogContent className="max-w-sm rounded-card border border-border bg-surface p-6 text-ink">
           <DialogHeader>
             <DialogTitle>{diaSeleccionado?.justificationRejectionReason ? 'Volver a justificar' : 'Justificar inasistencia'}</DialogTitle>
           </DialogHeader>
@@ -228,7 +228,7 @@ export function SeccionAsistencia({ sectionEnrollmentId }) {
             </Notice>
           )}
           <label
-            className={`flex cursor-pointer flex-col items-center justify-center gap-1.5 rounded-xl border border-dashed px-4 py-8 text-center transition-colors hover:bg-neutral-bg ${
+            className={`flex cursor-pointer flex-col items-center justify-center gap-1.5 rounded-card border border-dashed px-4 py-8 text-center transition-colors hover:bg-neutral-bg ${
               archivo ? 'border-success bg-success-bg' : 'border-border'
             }`}
           >
@@ -245,7 +245,7 @@ export function SeccionAsistencia({ sectionEnrollmentId }) {
             </Notice>
           )}
           <DialogFooter>
-            <Button variant="outline" className="rounded-xl" onClick={() => cerrarModal(false)}>
+            <Button variant="outline" className="rounded-card" onClick={() => cerrarModal(false)}>
               Cancelar
             </Button>
             <OfflineAwareButton variant="primary" onClick={confirmarJustificacion} disabled={!archivo || justificar.isPending}>

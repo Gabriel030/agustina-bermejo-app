@@ -61,7 +61,7 @@ export function MonthlyRunPage() {
       }
     >
       <MonthlyRunHeader period={period} maxPeriod={maxPeriod} run={run} onPeriodChange={changePeriod} />
-      {periodRuns.isLoading && <Skeleton className="h-28 w-full rounded-2xl" />}
+      {periodRuns.isLoading && <Skeleton className="h-28 w-full rounded-control" />}
       {periodRuns.isError && (
         <Card>
           <EmptyState

@@ -29,7 +29,7 @@ export function ConfirmarResponsable() {
         <Card className="flex flex-col items-center gap-4 p-8 text-center" aria-live="polite">
           {state === 'loading' && (
             <>
-              <Loader2 size={40} className="animate-spin text-brand" aria-hidden="true" />
+              <Loader2 size={40} className="animate-spin text-primary" aria-hidden="true" />
               <p className="text-size-14 text-ink-soft">Confirmando…</p>
             </>
           )}
@@ -42,7 +42,7 @@ export function ConfirmarResponsable() {
               <p className="text-size-13 text-ink-soft">
                 Gracias. Ya registramos tu confirmación: la persona menor a tu cargo puede usar el sistema.
               </p>
-              <Link to="/login" className="text-size-13 font-semibold text-brand">
+              <Link to="/login" className="text-size-13 font-semibold text-primary">
                 Ir a ingresar
               </Link>
             </>
@@ -56,7 +56,7 @@ export function ConfirmarResponsable() {
               <p role="alert" className="text-size-13 text-ink-soft">
                 {errorMessage}
               </p>
-              <Link to="/login" className="text-size-13 font-semibold text-brand">
+              <Link to="/login" className="text-size-13 font-semibold text-primary">
                 Ir a ingresar
               </Link>
             </>

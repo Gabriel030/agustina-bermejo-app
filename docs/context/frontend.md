@@ -24,7 +24,7 @@ lo ya construido en la Fase 1 (Fundación técnica y login) la sigue; lo que fal
    a mano. Ejemplo: `Button` tiene `primary/default/outline/secondary/ghost/destructive/
    link` (+ prop `loading`); `TabsList` usa `variant="line"` (subrayado de acento,
    mismo lenguaje que la barra superior) como estándar en este proyecto.
-4. **Patrón de filas clickeables**: `rounded-2xl px-4 py-3 transition-colors
+4. **Patrón de filas clickeables**: `rounded-control px-4 py-3 transition-colors
    hover:bg-neutral-bg/60` + `ChevronRight` al final, dentro de un contenedor
    `flex flex-col gap-1`. No usar `divide-y divide-border` — fue descartado a favor
    de este patrón (ver DocenteMisComisiones, PadronAlumnos).
@@ -316,7 +316,7 @@ Dirección B (plana), aprobada con mockup antes de codificar. La fuente de verda
   Tailwind en `index.css` (`@theme inline`): `bg-surface`, `text-ink`,
   `text-ink-soft`, `text-ink-faint`, `border-border`, `bg-neutral-bg`, `text-danger`,
   `bg-danger-bg`, `text-success`, `bg-success-bg`, `text-warning`, `bg-accent-soft`,
-  `text-brand`, etc. Ver ese archivo para la lista completa.
+  `text-primary`, etc. Ver ese archivo para la lista completa.
 - Modo oscuro real: atributo `data-theme` en `<html>` (la preferencia del sistema la resuelve el script de `index.html`). Lo maneja `context/ThemeContext.jsx` (`useTheme()` →
   `{ tema, alternarTema }`, persiste en `localStorage`); `index.html` tiene un script
   inline que evita el flash del tema equivocado; el switch es `ThemeToggle.jsx`.

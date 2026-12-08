@@ -59,7 +59,7 @@ export function SettingChangeDialog({ entry, onClose, onRefresh }) {
       <div className="flex flex-col gap-3">
         <ChangesTable rows={buildChangeRows(entry)} />
         {failure && (
-          <div role="alert" className="flex items-start gap-2 rounded-xl bg-danger-bg p-3 text-sm text-danger">
+          <div role="alert" className="flex items-start gap-2 rounded-card bg-danger-bg p-3 text-sm text-danger">
             <TriangleAlert className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
             <span>
               {failure}

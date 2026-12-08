@@ -8,7 +8,7 @@ import { MESSAGE_TYPES, MILESTONES, describeNotice } from './reminderSchedule';
 function ReminderNoticeCard({ notice, readOnly, onEdit, onRemove }) {
   const label = MESSAGE_TYPES[notice.messageType].label;
   return (
-    <li className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-border bg-surface px-4 py-3">
+    <li className="flex flex-wrap items-center justify-between gap-2 rounded-control border border-border bg-surface px-4 py-3">
       <div className="flex min-w-0 flex-col gap-0.5">
         <span className="font-semibold text-ink">{label}</span>
         <span className="text-sm text-ink-soft">{describeNotice(notice)}</span>

@@ -32,7 +32,7 @@ function SectionHeading({ id, className = '', children }) {
 function KpiValue({ value, hint, highlighted = false }) {
   return (
     <div className="flex flex-col gap-1">
-      <span className={`font-heading text-size-26 font-bold ${highlighted ? 'text-brand' : 'text-ink'}`}>{value}</span>
+      <span className={`font-heading text-size-26 font-bold ${highlighted ? 'text-primary' : 'text-ink'}`}>{value}</span>
       <span className="text-size-12 text-ink-faint">{hint}</span>
     </div>
   );
@@ -210,7 +210,7 @@ function RecentPublishedPrograms({ programs, onViewAll }) {
           <li key={program.id} className="border-t border-border first:border-t-0">
             <Link
               to={`${BASE_PATH}/carreras/${program.id}`}
-              className="flex min-h-11 items-center justify-between gap-2 text-size-14 font-semibold text-ink hover:text-brand"
+              className="flex min-h-11 items-center justify-between gap-2 text-size-14 font-semibold text-ink hover:text-primary"
             >
               <span className="min-w-0 truncate">{program.name}</span>
               <ChevronRight className="h-4 w-4 shrink-0 text-ink-faint" aria-hidden="true" />

@@ -152,7 +152,7 @@ function MatriculaDeInscripcion({ inscripcion }) {
         <div className="flex flex-col gap-2">
           <h4 className="text-size-11 font-bold uppercase tracking-widest text-ink-faint">Habilitaciones</h4>
           {habilitaciones.map((h) => (
-            <div key={h.id} className="flex flex-wrap items-start justify-between gap-2 rounded-2xl px-4 py-3 hover:bg-neutral-bg/60">
+            <div key={h.id} className="flex flex-wrap items-start justify-between gap-2 rounded-control px-4 py-3 hover:bg-neutral-bg/60">
               <div className="min-w-0">
                 <p className="text-size-13 text-ink">{h.reason}</p>
                 <p className="text-size-12 text-ink-faint">

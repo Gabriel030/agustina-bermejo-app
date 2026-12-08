@@ -74,7 +74,7 @@ export function AdvanceEnrollmentFeePage() {
   if (statusQuery.isLoading) {
     return (
       <PageContainer>
-        <Skeleton className="h-40 w-full rounded-2xl" />
+        <Skeleton className="h-40 w-full rounded-control" />
       </PageContainer>
     );
   }
@@ -176,7 +176,7 @@ export function AdvanceEnrollmentFeePage() {
       {issued && (
         <Card className="flex flex-col gap-4 p-5">
           <div className="flex items-center gap-3">
-            <div className="grid size-10 place-items-center rounded-xl bg-success-bg text-success">
+            <div className="grid size-10 place-items-center rounded-card bg-success-bg text-success">
               <Check size={20} />
             </div>
             <div>

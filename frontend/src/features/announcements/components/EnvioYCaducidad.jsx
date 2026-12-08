@@ -20,10 +20,10 @@ function Chip({ activo, onClick, disabled = false, children }) {
       aria-checked={activo}
       disabled={disabled}
       onClick={onClick}
-      className={`h-auto rounded-xl border px-3.5 py-1.5 text-size-12-5 font-bold transition-[color,background-color,border-color,opacity] duration-(--dur-fast) ease-standard disabled:cursor-not-allowed disabled:bg-(--disabled-bg) disabled:text-(--disabled-fg) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--focus-ring) ${
+      className={`h-auto rounded-card border px-3.5 py-1.5 text-size-12-5 font-bold transition-[color,background-color,border-color,opacity] duration-(--dur-fast) ease-standard disabled:cursor-not-allowed disabled:bg-(--disabled-bg) disabled:text-(--disabled-fg) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--focus-ring) ${
         activo
-          ? 'border-transparent bg-brand text-on-accent hover:bg-brand hover:text-on-accent'
-          : 'border-border text-ink-soft hover:border-brand hover:text-ink'
+          ? 'border-transparent bg-primary text-on-accent hover:bg-primary hover:text-on-accent'
+          : 'border-border text-ink-soft hover:border-primary hover:text-ink'
       }`}
     >
       {children}
@@ -36,7 +36,7 @@ export function EnvioYCaducidad({ abierto, onAbrir, valores, onChange, yaEnviado
 
   if (!abierto) {
     return (
-      <div className="flex flex-wrap items-center gap-2.5 rounded-2xl border border-dashed border-border px-4 py-3 text-size-12-5 text-ink-soft">
+      <div className="flex flex-wrap items-center gap-2.5 rounded-control border border-dashed border-border px-4 py-3 text-size-12-5 text-ink-soft">
         <span>
           {yaEnviadoEl ? 'Se envió el ' : 'Se envía '}
           <span className="font-bold text-ink">

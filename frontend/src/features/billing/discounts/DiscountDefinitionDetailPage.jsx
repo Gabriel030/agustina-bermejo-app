@@ -126,7 +126,7 @@ export function DiscountDefinitionDetailPage() {
         </div>
 
         {closed && (
-          <p className="rounded-xl bg-neutral-bg px-4 py-3 text-sm text-ink-soft">
+          <p className="rounded-card bg-neutral-bg px-4 py-3 text-sm text-ink-soft">
             <b className="text-ink">Cerrada el {formatIsoDate(definition.closedAt)}.</b>
             {definition.closureReason && <> Motivo: {definition.closureReason}</>}
           </p>

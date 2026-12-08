@@ -217,7 +217,7 @@ function CourseRow({ course, navigate }) {
 function PublishedProgramRow({ program, onRetire, isRetiring }) {
   const cfg = PROGRAM_STATUS_CONFIG[program.status] ?? { label: program.status, tone: 'neutral' };
   return (
-    <div className="flex w-full items-center justify-between gap-4 rounded-2xl px-4 py-3 transition-colors hover:bg-row-hover">
+    <div className="flex w-full items-center justify-between gap-4 rounded-control px-4 py-3 transition-colors hover:bg-row-hover">
       <div className="min-w-0 flex-1">
         <span className="block truncate text-size-14 font-medium text-ink">{program.name}</span>
         <div className="flex items-center gap-2 mt-0.5">
@@ -299,7 +299,7 @@ function PublishedProgramList({ navigate }) {
 function PublishedCourseRow({ course, onRetire, isRetiring }) {
   const cfg = COURSE_STATUS_CONFIG[course.status] ?? { label: course.status, tone: 'neutral' };
   return (
-    <div className="flex w-full items-center justify-between gap-4 rounded-2xl px-4 py-3 transition-colors hover:bg-row-hover">
+    <div className="flex w-full items-center justify-between gap-4 rounded-control px-4 py-3 transition-colors hover:bg-row-hover">
       <div className="min-w-0 flex-1">
         <span className="block truncate text-size-14 font-medium text-ink">{course.name}</span>
         <div className="flex items-center gap-2 mt-0.5">

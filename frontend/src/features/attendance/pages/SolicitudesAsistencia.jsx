@@ -217,7 +217,7 @@ function RequestCard({ item, busy, onApprove, onReject, onRevert }) {
               size="inline"
               type="button"
               onClick={() => openJustificationAttachment(item.ref)}
-              className="text-size-12-5 font-bold text-brand"
+              className="text-size-12-5 font-bold text-primary"
               >
               Ver adjunto
             </Button>

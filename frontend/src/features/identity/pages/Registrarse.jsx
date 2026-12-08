@@ -279,7 +279,7 @@ export function Registrarse() {
             disabled={enviando || !institutionId || !acceptedInstitutionalNotices}
             aria-describedby="register-submit-hint"
             variant="primary"
-            className="w-full rounded-2xl py-6 text-size-14-5 font-bold"
+            className="w-full rounded-control py-6 text-size-14-5 font-bold"
           >
             {enviando ? 'Creando cuenta…' : 'Crear cuenta'}
           </Button>
@@ -291,7 +291,7 @@ export function Registrarse() {
 
         <div className="mt-6 text-center text-size-12 text-ink-faint">
           ¿Ya tenés cuenta?{' '}
-          <Link to="/login" className="font-semibold text-brand">
+          <Link to="/login" className="font-semibold text-primary">
             Ingresá
           </Link>
         </div>

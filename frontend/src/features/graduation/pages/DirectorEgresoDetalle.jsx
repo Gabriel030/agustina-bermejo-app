@@ -134,7 +134,7 @@ export function DirectorEgresoDetalle() {
           <div className="font-heading text-size-16 font-semibold text-ink">Obligatorias que faltan</div>
           <ul className="flex flex-col gap-1">
             {missingMandatorySubjects.map((subjectName) => (
-              <li key={subjectName} className="rounded-xl px-3 py-1.5 text-size-13-5 text-ink">{subjectName}</li>
+              <li key={subjectName} className="rounded-card px-3 py-1.5 text-size-13-5 text-ink">{subjectName}</li>
             ))}
           </ul>
         </Card>
@@ -149,7 +149,7 @@ export function DirectorEgresoDetalle() {
         ) : (
           <div className="flex flex-col gap-1">
             {asistencia.map((a) => (
-              <div key={a.subjectName} className="flex items-center justify-between rounded-xl px-3 py-2 hover:bg-accent-soft">
+              <div key={a.subjectName} className="flex items-center justify-between rounded-card px-3 py-2 hover:bg-accent-soft">
                 <div className="text-size-13-5 text-ink">{a.subjectName}</div>
                 <div className="text-size-13-5 font-semibold text-ink">
                   {a.attendancePercent == null ? '—' : `${Math.round(a.attendancePercent)}%`}

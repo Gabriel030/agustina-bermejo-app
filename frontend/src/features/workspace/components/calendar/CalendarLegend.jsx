@@ -2,7 +2,7 @@ export function CalendarLegend() {
   return (
     <ul aria-label="Leyenda" className="flex flex-wrap gap-x-4 gap-y-1 text-size-12 text-ink-soft">
       <li>
-        <span aria-hidden="true" className="text-brand">●</span> Clase
+        <span aria-hidden="true" className="text-primary">●</span> Clase
       </li>
       <li>
         <span aria-hidden="true" className="text-warning-ink">◆</span> Feriado

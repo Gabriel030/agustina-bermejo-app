@@ -29,7 +29,7 @@ export function ReceiptDropzone({
       {file ? (
         <div
           className={cn(
-            'flex items-center gap-3 rounded-xl border px-4 py-3',
+            'flex items-center gap-3 rounded-card border px-4 py-3',
             error ? 'border-danger bg-danger-bg' : 'border-border bg-neutral-bg/40',
           )}
         >
@@ -50,7 +50,7 @@ export function ReceiptDropzone({
       ) : (
         <label
           className={cn(
-            'flex cursor-pointer flex-col items-center gap-1.5 rounded-xl border-2 border-dashed px-4 py-8 text-center transition-colors focus-within:ring-2 focus-within:ring-ring hover:border-brand/60',
+            'flex cursor-pointer flex-col items-center gap-1.5 rounded-card border-2 border-dashed px-4 py-8 text-center transition-colors focus-within:ring-2 focus-within:ring-ring hover:border-primary/60',
             error ? 'border-danger' : 'border-border',
           )}
         >

@@ -65,7 +65,7 @@ function CalculatedEffects({ effects, invoiceLabel }) {
 
 export function ReversalImpact({ kind, preview, isLoading, invoiceLabel }) {
   return (
-    <section aria-label="Vista previa del impacto" className="flex flex-col gap-3 rounded-xl bg-neutral-bg px-4 py-3 text-sm">
+    <section aria-label="Vista previa del impacto" className="flex flex-col gap-3 rounded-card bg-neutral-bg px-4 py-3 text-sm">
       <div>
         <h3 className="font-heading text-sm font-semibold text-ink">Qué va a pasar</h3>
         <p className="text-xs text-ink-faint">Es una simulación: no cambia nada hasta que confirmes.</p>

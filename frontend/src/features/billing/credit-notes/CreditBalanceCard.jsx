@@ -17,7 +17,7 @@ export function CreditBalanceCard() {
     return (
       <Card className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-center gap-3">
-          <span className="flex size-10 items-center justify-center rounded-xl bg-accent-soft text-primary">
+          <span className="flex size-10 items-center justify-center rounded-card bg-accent-soft text-primary">
             <WalletCards className="size-5" aria-hidden="true" />
           </span>
           <div className="flex flex-col">
@@ -37,7 +37,7 @@ export function CreditBalanceCard() {
 
   return (
     <div className="flex justify-end">
-      <Link to={MY_CREDIT_NOTES_PATH} className="text-sm font-semibold text-brand hover:underline">
+      <Link to={MY_CREDIT_NOTES_PATH} className="text-sm font-semibold text-primary hover:underline">
         Mis notas de crédito
       </Link>
     </div>

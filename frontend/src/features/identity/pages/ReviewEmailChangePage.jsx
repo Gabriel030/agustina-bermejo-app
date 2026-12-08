@@ -43,8 +43,8 @@ function failurePhase(error) {
 function StepDots({ current }) {
   return (
     <div className="flex items-center gap-1.5 text-size-12 text-ink-faint">
-      <span className="h-2 w-2 rounded-full bg-brand" aria-hidden="true" />
-      <span className={`h-2 w-2 rounded-full ${current === 2 ? 'bg-brand' : 'bg-border'}`} aria-hidden="true" />
+      <span className="h-2 w-2 rounded-full bg-primary" aria-hidden="true" />
+      <span className={`h-2 w-2 rounded-full ${current === 2 ? 'bg-primary' : 'bg-border'}`} aria-hidden="true" />
       <span>Paso {current} de 2</span>
     </div>
   );

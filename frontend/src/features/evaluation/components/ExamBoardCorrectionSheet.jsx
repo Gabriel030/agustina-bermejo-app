@@ -122,7 +122,7 @@ export function ExamBoardCorrectionSheet({ row, saving, failure, onClose, onConf
   const compact = useMediaQuery('(max-width: 767px)');
   return (
     <Sheet open={Boolean(row)} onOpenChange={(open) => !open && !saving && onClose()}>
-      <SheetContent side={compact ? 'bottom' : 'right'} className={cn('overflow-y-auto p-4', compact && 'max-h-[88vh] rounded-t-2xl')}>
+      <SheetContent side={compact ? 'bottom' : 'right'} className={cn('overflow-y-auto p-4', compact && 'max-h-[88vh] rounded-t-control')}>
         {row && (
           <>
             <SheetHeader className="p-0">

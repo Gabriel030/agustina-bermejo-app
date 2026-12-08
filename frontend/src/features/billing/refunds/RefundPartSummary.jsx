@@ -12,7 +12,7 @@ function SummaryRow({ label, children }) {
 
 export function RefundPartSummary({ refund }) {
   return (
-    <dl className="flex flex-col gap-1.5 rounded-xl bg-neutral-bg px-4 py-3 text-sm">
+    <dl className="flex flex-col gap-1.5 rounded-card bg-neutral-bg px-4 py-3 text-sm">
       <SummaryRow label="Monto">
         <span className="font-semibold tabular-nums">{formatMoney(refund.amount)}</span>
       </SummaryRow>

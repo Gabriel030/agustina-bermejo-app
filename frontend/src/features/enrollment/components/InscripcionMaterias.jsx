@@ -126,7 +126,7 @@ export function InscripcionMaterias({ carreraId, onCerrar }) {
                   variant="row-card"
                   size="row"
                   onClick={() => elegirMateria(fila)}
-                  className="min-h-11 hover:border-brand"
+                  className="min-h-11 hover:border-primary"
                 >
                   <div>
                     <div className="text-size-13-5 font-semibold text-ink">{fila.subjectName}</div>
@@ -178,8 +178,8 @@ export function InscripcionMaterias({ carreraId, onCerrar }) {
                       conflicto
                         ? 'cursor-not-allowed bg-neutral-bg opacity-60'
                         : seleccionada
-                          ? 'border-brand bg-accent-soft hover:bg-accent-soft'
-                          : 'hover:border-brand'
+                          ? 'border-primary bg-accent-soft hover:bg-accent-soft'
+                          : 'hover:border-primary'
                     }`}
                   >
                     <div className="flex items-center justify-between">

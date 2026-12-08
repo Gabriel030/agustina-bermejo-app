@@ -21,7 +21,7 @@ function Row({ graduation, isHistory }) {
   return (
     <Link
       to={`${GRADUATION_VERIFICATION_TRAY}/${graduation.id}`}
-      className="flex items-center justify-between gap-4 rounded-2xl px-4 py-3 transition-colors hover:bg-neutral-bg/60"
+      className="flex items-center justify-between gap-4 rounded-control px-4 py-3 transition-colors hover:bg-neutral-bg/60"
     >
       <div className="min-w-0">
         <div className="font-heading text-size-14 font-semibold text-ink">

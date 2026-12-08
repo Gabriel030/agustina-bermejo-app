@@ -81,7 +81,7 @@ function SubjectRow({ ps, onCorrelativas, onRemove, onRestore, isRestoring, read
     .join(' · ');
 
   return (
-    <div className="flex w-full items-center justify-between gap-4 rounded-2xl px-4 py-3 transition-colors hover:bg-neutral-bg/60">
+    <div className="flex w-full items-center justify-between gap-4 rounded-control px-4 py-3 transition-colors hover:bg-neutral-bg/60">
       <div className="min-w-0 flex-1">
         <div className="flex items-center gap-2">
           <span className="text-size-11 font-bold uppercase tracking-widest text-ink-faint">{ps.subjectCode}</span>
@@ -320,7 +320,7 @@ export function CarreraDetalle() {
   if (!program && (loadingProgram || !programFailed)) {
     return (
       <PageContainer>
-        <Skeleton className="h-8 w-64 rounded-xl" />
+        <Skeleton className="h-8 w-64 rounded-card" />
       </PageContainer>
     );
   }
@@ -519,7 +519,7 @@ export function CarreraDetalle() {
                     </b>
                     <br />
                     {noOpenPlan ? 'No hay una versión vigente. ' : ''}No se pueden cambiar sus materias. Para modificar el plan, creá una versión nueva desde{' '}
-                    <Link to={versionsTabLink} className="font-bold text-brand underline">
+                    <Link to={versionsTabLink} className="font-bold text-primary underline">
                       Versiones
                     </Link>
                     .
@@ -531,7 +531,7 @@ export function CarreraDetalle() {
                   <PencilLine className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
                   <span>
                     <b>Borrador</b> · se puede editar. Activalo desde{' '}
-                    <Link to={versionsTabLink} className="font-bold text-brand underline">
+                    <Link to={versionsTabLink} className="font-bold text-primary underline">
                       Versiones
                     </Link>{' '}
                     cuando esté listo.

@@ -69,7 +69,7 @@ export function ExportAttendanceDialog({ scope, type, sectionId, classDates, onC
             className="flex w-full gap-2"
           >
             {FORMATS.map((option) => (
-              <Label key={option.value} htmlFor={`export-format-${option.value}`} className="flex min-h-11 flex-1 cursor-pointer items-center gap-2 rounded-card border border-border px-3 text-size-13 font-semibold text-ink has-data-[state=checked]:border-brand">
+              <Label key={option.value} htmlFor={`export-format-${option.value}`} className="flex min-h-11 flex-1 cursor-pointer items-center gap-2 rounded-card border border-border px-3 text-size-13 font-semibold text-ink has-data-[state=checked]:border-primary">
                 <RadioGroupItem id={`export-format-${option.value}`} value={option.value} />
                 {option.label}
               </Label>

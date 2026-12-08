@@ -37,7 +37,7 @@ export function GuardianStep({ register, control, errors, isLoading, fullName, b
   return (
     <div className="flex flex-col gap-5">
       <h2 className="text-base font-semibold text-ink">Responsables</h2>
-      <p role="status" className="rounded-lg border border-accent/30 bg-accent-soft p-3 text-size-13 text-ink">
+      <p role="status" className="rounded-lg border border-accent-soft/30 bg-accent-soft p-3 text-size-13 text-ink">
         {fullName} tiene {ageOn(birthDate)} años. Tutor y contacto de emergencia son obligatorios. El tutor no tiene usuario ni acceso a la app.
       </p>
       {errors?.responsibles?.message && (

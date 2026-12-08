@@ -113,7 +113,7 @@ function buildSectionColumns(conflicted) {
 
 function ConflictsNotice({ conflicts }) {
   return (
-    <div role="alert" className="flex flex-col gap-2 rounded-2xl border border-danger/30 bg-danger-bg px-4 py-3 text-danger">
+    <div role="alert" className="flex flex-col gap-2 rounded-control border border-danger/30 bg-danger-bg px-4 py-3 text-danger">
       <div className="font-heading text-size-14 font-semibold">
         {conflicts.length === 1 ? 'Hay 1 cruce para revisar antes de aprobar' : `Hay ${conflicts.length} cruces para revisar antes de aprobar`}
       </div>
@@ -140,7 +140,7 @@ function NotReadyNotice({ pending, sections, courseId, basePath }) {
       ref={noticeRef}
       tabIndex={-1}
       role="alert"
-      className="flex flex-col gap-2 rounded-2xl border border-danger/30 bg-danger-bg px-4 py-3"
+      className="flex flex-col gap-2 rounded-control border border-danger/30 bg-danger-bg px-4 py-3"
     >
       <div className="flex items-center gap-2 font-heading text-size-14 font-semibold text-danger-ink">
         <XCircle aria-hidden="true" className="size-4 shrink-0" />
@@ -281,7 +281,7 @@ export function DirectorOfertaCicloDetalle() {
       )}
       {pending && conflicts.length > 0 && <ConflictsNotice conflicts={conflicts} />}
       {pending && conflictsQuery.isError && (
-        <div role="alert" className="flex flex-wrap items-center gap-3 rounded-2xl bg-warning-bg px-4 py-3 text-size-13 text-ink">
+        <div role="alert" className="flex flex-wrap items-center gap-3 rounded-control bg-warning-bg px-4 py-3 text-size-13 text-ink">
           No pudimos comprobar los cruces de aulas y docentes.
           <Button variant="outline" size="sm" onClick={() => conflictsQuery.refetch()}>Reintentar</Button>
         </div>

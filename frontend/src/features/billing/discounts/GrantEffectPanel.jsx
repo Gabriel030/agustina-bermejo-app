@@ -18,7 +18,7 @@ export function GrantEffectPanel({ preview, values, isLoading, isReady, isError 
   } else if (isError && !isLoading) {
     body = <LoadErrorState bare error={error} resource="la vista previa" onRetry={onRetry} />;
   } else if (isLoading || !preview) {
-    body = <Skeleton className="h-16 w-full rounded-xl" />;
+    body = <Skeleton className="h-16 w-full rounded-card" />;
   } else if (!preview.allowed) {
     body = <p className="text-sm text-ink-faint">Corregí los problemas marcados para ver qué va a pasar.</p>;
   } else {

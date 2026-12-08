@@ -179,7 +179,7 @@ export function TeacherGradeGrid({ sectionId, kind, onDirtyChange }) {
         {grid.evaluationSchemeName ? `${grid.evaluationSchemeName}. ` : ''}
         {summary ? `${summary}. ` : ''}El final solo se carga a alumnos con cursada regular.
       </p>
-      <div className="sticky top-0 z-20 flex flex-wrap items-center justify-between gap-2 rounded-xl bg-dialog-bg py-2">
+      <div className="sticky top-0 z-20 flex flex-wrap items-center justify-between gap-2 rounded-card bg-dialog-bg py-2">
         <span className="text-size-12-5 text-ink-soft" aria-live="polite">
           {dirty ? (
             <>

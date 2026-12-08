@@ -17,6 +17,6 @@ describe('font size tokens', () => {
   });
 
   it('replacesATextColorOnlyWhenAnotherColorFollows', () => {
-    expect(cn('text-size-13 text-ink', 'text-brand')).toBe('text-size-13 text-brand');
+    expect(cn('text-size-13 text-ink', 'text-primary')).toBe('text-size-13 text-primary');
   });
 });

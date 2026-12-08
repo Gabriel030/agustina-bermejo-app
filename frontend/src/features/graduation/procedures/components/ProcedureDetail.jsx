@@ -15,7 +15,7 @@ import { RecipientField } from './RecipientField';
 function BlockingReasons({ reasons, carreraId }) {
   const { billingEnabled } = useMyModules();
   return (
-    <div role="status" className="flex flex-col gap-1.5 rounded-xl bg-warning-bg px-3 py-2.5 text-sm text-warning">
+    <div role="status" className="flex flex-col gap-1.5 rounded-card bg-warning-bg px-3 py-2.5 text-sm text-warning">
       {reasons.map((reason) => {
         const action = reasonActionOf(reason, { carreraId, billingEnabled });
         return (
@@ -74,7 +74,7 @@ export function ProcedureDetail({ procedure, carreraId, onBack }) {
         </div>
         {result ? (
           <div className="flex flex-col gap-3" aria-live="polite">
-            <div role="status" className="flex items-start gap-2.5 rounded-xl bg-success-bg px-3 py-2.5 text-sm text-success">
+            <div role="status" className="flex items-start gap-2.5 rounded-card bg-success-bg px-3 py-2.5 text-sm text-success">
               <CircleCheck aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
               <span>
                 <b>Tu constancia está lista.</b> Se descargó. La encontrás en Trámites aprobados.

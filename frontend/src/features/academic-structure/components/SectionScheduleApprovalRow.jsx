@@ -16,7 +16,7 @@ function SlotsLine({ label, slots }) {
 export function SectionScheduleApprovalRow({ request, onApprove, onReject, disabled }) {
   const title = sectionScheduleTitle(request);
   return (
-    <li className="flex flex-col gap-3 rounded-2xl border border-surface-border p-4 sm:flex-row sm:items-start sm:justify-between">
+    <li className="flex flex-col gap-3 rounded-control border border-surface-border p-4 sm:flex-row sm:items-start sm:justify-between">
       <div className="flex min-w-0 flex-col gap-1.5">
         <div className="flex flex-wrap items-center gap-2">
           <span className="font-heading text-size-14 font-semibold text-ink">{title}</span>

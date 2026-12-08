@@ -162,7 +162,7 @@ export function InvitationWaveDetailPage() {
           <Skeleton className="h-8 w-64" />
           <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-6">
             {Array.from({ length: 6 }, (_, index) => (
-              <Skeleton key={index} className="h-16 w-full rounded-xl" />
+              <Skeleton key={index} className="h-16 w-full rounded-card" />
             ))}
           </div>
           <Skeleton className="h-64 w-full" />

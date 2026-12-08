@@ -12,7 +12,7 @@ function Fila({ g, esHistorial }) {
   return (
     <Link
       to={`/director/aprobaciones/egresos/${g.id}`}
-      className="flex items-center justify-between gap-4 rounded-2xl px-4 py-3 transition-colors hover:bg-neutral-bg/60"
+      className="flex items-center justify-between gap-4 rounded-control px-4 py-3 transition-colors hover:bg-neutral-bg/60"
     >
       <div>
         <div className="font-heading text-size-14 font-semibold text-ink">{g.studentName} · {g.programName}</div>

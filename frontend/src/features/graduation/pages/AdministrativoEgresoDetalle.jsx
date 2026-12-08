@@ -37,14 +37,14 @@ function Field({ label, children }) {
 function ResultBanner({ outcome, summary, studentId }) {
   if (outcome === 'verified') {
     return (
-      <Notice tone="success" className="rounded-2xl px-4 py-3 text-size-13-5 font-medium">
+      <Notice tone="success" className="rounded-control px-4 py-3 text-size-13-5 font-medium">
         <b>Deuda verificada.</b> La solicitud pasó al Director para su decisión.
       </Notice>
     );
   }
   if (outcome === 'debt') {
     return (
-      <Notice tone="danger" className="flex flex-wrap items-center gap-3 rounded-2xl px-4 py-3 text-size-13-5 font-medium">
+      <Notice tone="danger" className="flex flex-wrap items-center gap-3 rounded-control px-4 py-3 text-size-13-5 font-medium">
         <span>
           <b>No se puede verificar:</b> el alumno tiene deuda pendiente
           {summary?.totalDue ? ` por ${formatMoney(summary.totalDue)}` : ''}. La solicitud sigue por verificar.
@@ -145,7 +145,7 @@ export function AdministrativoEgresoDetalle() {
       </div>
 
       {isActionable && summaryQuery.data && !summaryQuery.data.mustCheckDebt && (
-        <Notice tone="neutral" className="rounded-2xl px-4 py-3 text-size-13-5 font-medium">
+        <Notice tone="neutral" className="rounded-control px-4 py-3 text-size-13-5 font-medium">
           El control de deuda está desactivado en este instituto: la verificación no revisa cuotas.
         </Notice>
       )}

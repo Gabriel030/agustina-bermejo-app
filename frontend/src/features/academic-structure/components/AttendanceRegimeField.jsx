@@ -21,7 +21,7 @@ export function AttendanceRegimeField({ value, onChange, lockUnlimited = false }
   const invalid = evaluation.status === 'invalid' || evaluation.status === 'empty';
 
   return (
-    <fieldset className="mt-3 flex min-w-0 flex-col gap-3 rounded-2xl border border-surface-border px-4 py-3.5">
+    <fieldset className="mt-3 flex min-w-0 flex-col gap-3 rounded-control border border-surface-border px-4 py-3.5">
       <legend className="px-2 text-size-12 font-semibold uppercase tracking-wide text-ink-faint">Régimen de asistencia</legend>
       <div className="flex items-center gap-2">
         <b className="text-size-13-5">Máximo de ausentismo</b>
@@ -32,7 +32,7 @@ export function AttendanceRegimeField({ value, onChange, lockUnlimited = false }
               variant="ghost"
               size="icon-xs"
               aria-label="Qué significa el máximo de ausentismo"
-              className="h-6 w-6 rounded-full border-surface-border text-ink-soft hover:border-accent hover:bg-transparent"
+              className="h-6 w-6 rounded-full border-surface-border text-ink-soft hover:border-accent-soft hover:bg-transparent"
             >
               <Info className="h-3.5 w-3.5" />
             </Button>
@@ -84,7 +84,7 @@ export function AttendanceRegimeField({ value, onChange, lockUnlimited = false }
             />
             <span aria-hidden="true" className="absolute right-3 top-1/2 -translate-y-1/2 text-ink-faint">%</span>
           </div>
-          <p id={`${fieldId}-help`} aria-live="polite" className={`rounded-xl px-3 py-2 text-size-12-5 ${TONE_CLASSES[helper.tone]}`}>
+          <p id={`${fieldId}-help`} aria-live="polite" className={`rounded-card px-3 py-2 text-size-12-5 ${TONE_CLASSES[helper.tone]}`}>
             {helper.text}
           </p>
           <Notice tone="warning">
