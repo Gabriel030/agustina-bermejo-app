@@ -188,7 +188,7 @@ export function DetalleSolicitud() {
               Pagala antes de que cierre la admisión: si cierra sin el pago, la solicitud vence y la factura se anula.
             </Notice>
           )}
-          <div className="flex items-center justify-between rounded-card bg-muted px-4 py-3">
+          <Card className="flex items-center justify-between px-4 py-3">
             <div>
               <div className="text-size-12 text-ink-faint">Matrícula de ingreso</div>
               <div className="font-heading text-size-17 font-bold text-ink">{formatMoney(invoice.total)}</div>
@@ -214,7 +214,7 @@ export function DetalleSolicitud() {
                 Pagar matrícula
               </Button>
             )}
-          </div>
+          </Card>
           {invoice.receiptStatus === 'PENDING_REVIEW' && (
             <div className="text-size-12 text-ink-faint">
               Subiste el comprobante el {formatFecha(invoice.receiptUploadedAt)}; cuando lo aprobemos tu inscripción queda confirmada.
