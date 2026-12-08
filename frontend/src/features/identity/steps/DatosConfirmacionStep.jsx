@@ -43,7 +43,7 @@ export function DatosConfirmacionStep({ register, control, errors, values, onCha
       </div>
       <div aria-live="polite">
         {minor && (
-          <p className="rounded-lg border border-accent-soft/30 bg-accent-soft p-3 text-size-13 text-ink">
+          <p className="rounded-control border border-accent-soft/30 bg-accent-soft p-3 text-size-13 text-ink">
             Es menor de 18 años ({age}). En el próximo paso vas a cargar el tutor y un contacto de emergencia; son obligatorios.
           </p>
         )}

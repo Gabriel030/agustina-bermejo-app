@@ -3,7 +3,7 @@ import { cn } from '@/lib/utils';
 
 const SHAPE = {
   pill: 'rounded-full',
-  rounded: 'rounded-lg',
+  rounded: 'rounded-control',
 };
 
 const SIZE = {

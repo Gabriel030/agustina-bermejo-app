@@ -230,7 +230,7 @@ export function DocenteConfiguracionEvaluacion() {
                   variant="ghost"
                   disabled={soloLectura}
                   onClick={() => setForm((f) => ({ ...f, tpCount: n }))}
-                  className={`min-h-11 min-w-11 rounded-lg px-4 text-size-14 font-bold ${
+                  className={`min-h-11 min-w-11 rounded-control px-4 text-size-14 font-bold ${
                     form.tpCount === n
                       ? 'bg-primary text-on-accent ring-2 ring-success ring-offset-2 hover:bg-primary hover:text-on-accent disabled:text-on-accent'
                       : 'bg-neutral-bg text-ink-faint disabled:bg-(--disabled-bg) disabled:text-(--disabled-fg)'

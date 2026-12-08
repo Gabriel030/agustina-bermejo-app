@@ -18,7 +18,7 @@ export function FirstDirectorConfirmDialog({ open, onOpenChange, form, onConfirm
       onOpenChange={onOpenChange}
       title="¿Crear el primer Director?"
       description={
-        <span className="flex items-center gap-2 rounded-md bg-warning-bg px-3 py-2.5 font-bold text-warning-ink">
+        <span className="flex items-center gap-2 rounded-control bg-warning-bg px-3 py-2.5 font-bold text-warning-ink">
           <AlertTriangle className="h-4 w-4 shrink-0" aria-hidden="true" />
           Se envía un email y no se puede deshacer.
         </span>

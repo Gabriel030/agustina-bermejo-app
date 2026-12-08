@@ -115,7 +115,7 @@ describe('restyle regression guards', () => {
   });
 
   it('flags the design-b prefix outside the shell and button', () => {
-    const sample = 'const a = "design-b:rounded-md";';
+    const sample = 'const a = "design-b:rounded-control";';
     expect(findViolations('/src/features/x/Page.jsx', sample)).toHaveLength(1);
     expect(findViolations('/src/components/ui/button.jsx', sample)).toEqual([]);
     expect(findViolations('/src/components/Sidebar.jsx', sample)).toEqual([]);

@@ -3,7 +3,7 @@ import { cn } from '@/lib/utils';
 
 export function EmailChangeComparisonTable({ caption, columns, rows }) {
   return (
-    <div className="w-full overflow-hidden rounded-lg border border-border">
+    <div className="w-full overflow-hidden rounded-control border border-border">
       <Table className="table-fixed text-left text-size-13">
         <TableCaption className="sr-only">{caption}</TableCaption>
         <TableHeader>

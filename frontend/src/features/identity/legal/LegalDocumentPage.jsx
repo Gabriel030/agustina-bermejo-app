@@ -17,7 +17,7 @@ function LegalDocumentPage({ type }) {
     <div className="relative flex min-h-screen flex-col items-center gap-4 px-4 py-8">
       <div
         role="note"
-        className="flex w-full max-w-[760px] items-center gap-2.5 rounded-lg bg-warning-bg px-3.5 py-3 text-size-13 font-semibold text-warning-ink"
+        className="flex w-full max-w-[760px] items-center gap-2.5 rounded-control bg-warning-bg px-3.5 py-3 text-size-13 font-semibold text-warning-ink"
       >
         <AlertTriangle className="size-4 shrink-0" aria-hidden="true" />
         <span>BORRADOR: debe revisarlo un abogado antes de publicarse.</span>

@@ -201,7 +201,7 @@ export function Registrarse() {
           </div>
 
           {isMinor && (
-            <fieldset className="flex flex-col gap-3.5 rounded-lg border border-border p-3">
+            <fieldset className="flex flex-col gap-3.5 rounded-control border border-border p-3">
               <legend className="px-1.5 text-size-13 font-bold text-ink">Responsable (obligatorio para menores de 18)</legend>
               <div>
                 <label htmlFor="guardian-name" className="mb-1.5 block text-size-12 font-semibold text-ink-soft">

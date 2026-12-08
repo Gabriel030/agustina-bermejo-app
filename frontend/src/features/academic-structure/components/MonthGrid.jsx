@@ -125,7 +125,7 @@ export function MonthGrid({ year, month, entries, todayIso, selectedIso, onSelec
                       <span
                         aria-hidden="true"
                         className={cn(
-                          'grid h-5 sm:absolute sm:right-1 sm:top-1 min-w-5 place-items-center rounded-md border-[1.5px] px-0.5 text-size-12 font-extrabold leading-none',
+                          'grid h-5 sm:absolute sm:right-1 sm:top-1 min-w-5 place-items-center rounded-control border-[1.5px] px-0.5 text-size-12 font-extrabold leading-none',
                           'border-current',
                         )}
                       >

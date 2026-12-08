@@ -83,7 +83,7 @@ function InstallmentsList({ lines }) {
       {open && (
         <ul className="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
           {lines.map((line) => (
-            <li key={line.lineNumber} className="flex justify-between gap-3 rounded-lg bg-neutral-bg px-3 py-1.5 text-size-13">
+            <li key={line.lineNumber} className="flex justify-between gap-3 rounded-control bg-neutral-bg px-3 py-1.5 text-size-13">
               <span className="capitalize text-ink-soft">{periodLabel(line.period)}</span>
               <span className="tabular-nums text-ink">{formatMoney(line.finalAmount)}</span>
             </li>

@@ -37,7 +37,7 @@ export function PermissionCell({ permission, role, granted, changed, editable, o
       >
         <span
           className={cn(
-            'grid size-5.5 place-items-center rounded-md border-[1.5px] transition-colors motion-reduce:transition-none',
+            'grid size-5.5 place-items-center rounded-control border-[1.5px] transition-colors motion-reduce:transition-none',
             granted ? 'border-primary bg-primary text-on-accent' : 'border-ink-faint bg-surface text-transparent',
           )}
         >

@@ -592,7 +592,7 @@ export function TabSeguridad() {
         ) : sesiones?.length ? (
           <div className="flex flex-col gap-2">
             {sesiones.map((s) => (
-              <div key={s.id} className="flex items-center justify-between rounded-lg border border-border px-4 py-2.5">
+              <div key={s.id} className="flex items-center justify-between rounded-control border border-border px-4 py-2.5">
                 <div>
                   <div className="text-size-13 font-medium text-ink">
                     Sesión #{s.id}

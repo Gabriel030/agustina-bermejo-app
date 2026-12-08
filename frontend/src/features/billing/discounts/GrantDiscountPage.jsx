@@ -149,7 +149,7 @@ export function GrantDiscountPage() {
           <form id="grant-discount-form" onSubmit={handleSubmit} noValidate className="flex flex-col gap-4">
             <FormField id="grant-enrollment" label="Inscripción">
               {enrollmentQuery.isLoading ? (
-                <Skeleton className="h-10 w-full rounded-lg" />
+                <Skeleton className="h-10 w-full rounded-control" />
               ) : (
                 <Input id="grant-enrollment" value={enrollmentName} readOnly className="cursor-default" />
               )}

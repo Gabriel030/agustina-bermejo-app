@@ -78,7 +78,7 @@ export function Sidebar({ titulo, items, groups }) {
         <button
           type="button"
           onClick={logout}
-          className="mt-1 flex w-full shrink-0 items-center gap-2.5 rounded-lg px-3 py-2.5 text-left text-sm font-medium text-ink-faint transition-colors hover:text-danger"
+          className="mt-1 flex w-full shrink-0 items-center gap-2.5 rounded-control px-3 py-2.5 text-left text-sm font-medium text-ink-faint transition-colors hover:text-danger"
         >
           Cerrar sesión
         </button>

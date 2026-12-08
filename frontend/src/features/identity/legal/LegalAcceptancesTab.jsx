@@ -34,7 +34,7 @@ function DocumentsSection() {
         {current.data.documents.map((document) => (
           <li
             key={document.type}
-            className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border px-4 py-2.5"
+            className="flex flex-wrap items-center justify-between gap-2 rounded-control border border-border px-4 py-2.5"
           >
             <div>
               <Link to={document.path} className="text-size-13 font-semibold text-primary">

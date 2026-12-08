@@ -47,7 +47,7 @@ export function ColumnFilter({ label, options, selected, onChange, triggerLabel 
             type="button"
             aria-label={`Filtrar por ${label}`}
             className={cn(
-              'relative inline-flex size-6 items-center max-md:after:absolute max-md:after:-inset-2.5 justify-center rounded-md text-ink-faint transition-colors hover:bg-neutral-bg hover:text-ink focus-visible:ring-0 focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-(--focus-ring)',
+              'relative inline-flex size-6 items-center max-md:after:absolute max-md:after:-inset-2.5 justify-center rounded-control text-ink-faint transition-colors hover:bg-neutral-bg hover:text-ink focus-visible:ring-0 focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-(--focus-ring)',
               isFiltering && 'bg-accent-soft text-primary',
             )}
           >
@@ -56,7 +56,7 @@ export function ColumnFilter({ label, options, selected, onChange, triggerLabel 
         )}
       </PopoverTrigger>
       <PopoverContent align="start" className="w-56 gap-1 bg-dialog-bg p-2">
-        <label className={cn('flex cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-sm font-semibold text-ink hover:bg-neutral-bg', triggerLabel && 'min-h-11')}>
+        <label className={cn('flex cursor-pointer items-center gap-2 rounded-control px-2 py-1.5 text-sm font-semibold text-ink hover:bg-neutral-bg', triggerLabel && 'min-h-11')}>
           <Checkbox checked={allChecked} onCheckedChange={toggleAll} />
           Seleccionar todo
         </label>
@@ -64,7 +64,7 @@ export function ColumnFilter({ label, options, selected, onChange, triggerLabel 
           {options.map((option) => (
             <label
               key={String(option.value)}
-              className={cn('flex cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-sm text-ink hover:bg-neutral-bg', triggerLabel && 'min-h-11')}
+              className={cn('flex cursor-pointer items-center gap-2 rounded-control px-2 py-1.5 text-sm text-ink hover:bg-neutral-bg', triggerLabel && 'min-h-11')}
             >
               <Checkbox checked={effectiveSelected.includes(option.value)} onCheckedChange={() => toggleOne(option.value)} />
               <span className="min-w-0 flex-1 truncate">{option.label}</span>

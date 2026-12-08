@@ -68,7 +68,7 @@ function ChipSelector({ opciones, valor, onChange }) {
           size="lg"
           variant={valor === op.value ? 'default' : 'ghost'}
           onClick={() => onChange(op.value)}
-          className={`min-h-11 rounded-lg px-4 font-bold md:min-h-9 ${
+          className={`min-h-11 rounded-control px-4 font-bold md:min-h-9 ${
             valor === op.value
               ? 'bg-primary text-on-accent hover:bg-primary'
               : 'bg-neutral-bg text-ink-faint hover:bg-neutral-bg hover:text-ink-faint'

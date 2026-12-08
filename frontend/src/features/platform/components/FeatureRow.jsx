@@ -18,7 +18,7 @@ export function FeatureRow({ feature, available, onToggle }) {
   const switchable = !isBilling && available && !catalog.blocked;
   return (
     <li className="flex items-center gap-3 px-4 py-3">
-      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-accent-soft text-primary" aria-hidden="true">
+      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-control bg-accent-soft text-primary" aria-hidden="true">
         <Icon className="h-[18px] w-[18px]" />
       </span>
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
