@@ -36,8 +36,21 @@ Hay un único diseño: la dirección B (plana). No hay registro de diseños ni s
 - Acento de marca: `primary` (`bg-primary`, `text-primary`, `border-primary`). `brand` queda retirado.
 - `accent` como utilidad de color queda retirado: el fondo pálido de hover y selección es `accent-soft` (`bg-accent-soft`). Nunca `text-accent-soft` para texto (sin contraste).
 - Peligro: `danger` (`text-danger`, `bg-danger-bg`). `destructive` queda retirado; la variante `destructive` de `Button` y `Badge` no cambia.
-- Neutro: `neutral-bg` y `neutral-ink`. `secondary` queda retirado; `text-muted-foreground` pasa a `text-ink-faint`. El fondo `muted` no se consolida en `neutral-bg`: las 21 cajas neutras se migran a `Card` en la rebanada de familia que las toque, con captura aprobada antes y después (DC-38, que resuelve P-17 en `docs/cell/decisions.md`). La guarda `noHandMadeNoticeBox` no cambia.
+- Neutro: `neutral-bg` y `neutral-ink`. `secondary` queda retirado; `text-muted-foreground` pasa a `text-ink-faint`. El fondo `muted` no se consolida en `neutral-bg`: las cajas neutras que son tarjetas se migran a `Card` en la rebanada de familia que las toque, con captura aprobada antes y después (DC-38, que resuelve P-17 en `docs/cell/decisions.md`). La guarda `noHandMadeNoticeBox` no cambia. Las excepciones de `bg-muted` que no se migran están listadas abajo.
 - Mapa de tonos confirmado: pendiente = aviso; en curso = acento; cerrado, vencido o ausente = neutro. Aplicarlo estado por estado es trabajo de las rebanadas E36-F a E36-I, no de los tokens.
+
+## Excepciones justificadas de `bg-muted` (DC-38, P-17)
+
+`bg-muted` queda vigente solo en estas categorías. No son deuda: no se migran a `Card` ni se consolidan. Cualquier otro uso fuera de `components/ui/` es una tarjeta neutra y se migra.
+
+- Zonas punteadas (borde discontinuo, para soltar o cargar archivos): `TemplateLogoField`, `SignatureField` y la zona de carga de `InscripcionWizard`.
+- Tiles, chips e íconos: contenedor de ícono de `AlumnoMisCursos`, `ProcedureRow`, tile de ícono de documento en `DetalleSolicitud` y `CurriculumSummaryBar`.
+- Calendario: `CalendarAgendaRow`, `CalendarEventButton`, día feriado y muestra de leyenda en `CalendarioConfiguracion`.
+- Bloques de código y comandos: `CodeWithCopy` y `CopyableCommand`. El `<code>` en línea de `BackupWhatIsBackedUp` también queda.
+- Monto anidado dentro de otra `Card`: el monto a pagar de `InscripcionWizard`, que queda como caja anidada.
+- Estados de hover, que no son fondo de caja: `hover:bg-muted` y `hover:bg-muted/50` en `SignatoryAccordionItem`, `PendingExceptionRow`, `NotificationBell`, `ReplacementAssignmentsPicker` y `PanelAgregarMateria`.
+
+Las capturas de cada migración (antes y después, claro, oscuro, 1280 y 390 px) se adjuntan al PR de la rebanada y las aprueba Gabriel.
 
 ## Radios (DC-35, P-07)
 
