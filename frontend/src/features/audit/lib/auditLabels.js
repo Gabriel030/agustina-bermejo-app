@@ -73,6 +73,9 @@ const ACTIONS = {
   ATTENDANCE_CHANGE_DECISION_REVERTED: ['Decisión de asistencia revertida', 'warning'],
   PRECEPTOR_ASSIGNED: ['Preceptor asignado a una comisión', 'accent'],
   PRECEPTOR_UNASSIGNED: ['Preceptor quitado de una comisión', 'warning'],
+  PRECEPTOR_COVERAGE_CREATED: ['Reemplazo temporal de preceptor creado', 'accent'],
+  PRECEPTOR_COVERAGE_ENDED: ['Reemplazo temporal de preceptor finalizado antes de tiempo', 'warning'],
+  PRECEPTOR_COVERAGE_CANCELLED: ['Reemplazo temporal de preceptor cancelado', 'warning'],
   DOCUMENT_SETTINGS_CHANGED: ['Configuración de emisión de documentos modificada', 'accent'],
 };
 
@@ -101,6 +104,7 @@ const ENTITIES = {
   SUBJECT_EQUIVALENCE: 'Equivalencia de materia',
   ATTENDANCE_CHANGE_REQUEST: 'Solicitud de cambio de asistencia',
   PRECEPTOR_ASSIGNMENT: 'Asignación de preceptor',
+  PRECEPTOR_COVERAGE: 'Reemplazo temporal de preceptor',
 };
 
 const ROLES = {

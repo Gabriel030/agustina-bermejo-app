@@ -11,6 +11,8 @@ last_review: 2026-12-02
 
 Para cargar y mantener tus datos de contacto, subir tu foto, cambiar tu contraseña y elegir qué avisos querés recibir. Todo está en la pantalla «Mi perfil».
 
+![Pantalla Mi perfil con los datos personales](/ayuda/capturas/perfil.webp)
+
 ## Quién puede
 
 Todos los roles: Alumno, Docente, Preceptor, Administrativo, Subdirector, Director y Admin de plataforma. Cada persona ve y edita solo su propio perfil.

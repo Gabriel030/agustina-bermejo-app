@@ -13,7 +13,7 @@ import com.red_escuela.backend.billing.account.service.AbstractCurrentAccountIT;
 import com.red_escuela.backend.billing.account.service.CurrentAccountAllocationService;
 import com.red_escuela.backend.billing.dto.PriceBreakdownResponse;
 import com.red_escuela.backend.billing.service.InvoiceQueryService;
-import com.red_escuela.backend.billing.events.AdmissionInvoicePaidEvent;
+import com.red_escuela.backend.enrollment.events.AdmissionInvoicePaidEvent;
 import com.red_escuela.backend.billing.invariant.BillingInvariantChecker;
 import com.red_escuela.backend.enrollment.entity.ProgramEnrollment;
 import com.red_escuela.backend.enrollment.entity.ProgramEnrollmentStatus;

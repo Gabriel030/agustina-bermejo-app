@@ -1,6 +1,6 @@
 package com.red_escuela.backend.characterization.enrollment;
 
-import com.red_escuela.backend.billing.events.AdmissionInvoicePaidEvent;
+import com.red_escuela.backend.enrollment.events.AdmissionInvoicePaidEvent;
 import com.red_escuela.backend.billing.invoice.domain.FeeType;
 import com.red_escuela.backend.billing.support.BillingTestFixtures;
 import com.red_escuela.backend.enrollment.entity.ProgramEnrollment;
@@ -45,7 +45,7 @@ class AdmissionP1ProgramCharacterizationTest extends AdmissionP1Characterization
         Person preceptor = persistStaff("PRECEPTOR");
         return transactionTemplate.execute(status ->
                 approveUseCase.approve(new ApproveProgramEnrollmentApplicationCommand(application.getId(), preceptor))
-                        .getAdmissionInvoice().getId());
+                        .getAdmissionInvoiceId());
     }
 
     private void payAdmission(Long invoiceId) {

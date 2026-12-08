@@ -36,8 +36,9 @@ class BillingProgramAdmissionInvoiceAdapterTest {
     void delegatesToTheIssuerWhenBillingIsMirrorOrFull(BillingMode mode) {
         when(billingMode.currentMode()).thenReturn(mode);
         Invoice invoice = mock(Invoice.class);
+        when(invoice.getId()).thenReturn(55L);
         when(issuer.issueAdmissionInvoice(1L, program, cohort)).thenReturn(invoice);
 
-        assertThat(adapter.issueAdmissionInvoice(1L, program, cohort)).containsSame(invoice);
+        assertThat(adapter.issueAdmissionInvoice(1L, program, cohort)).contains(55L);
     }
 }

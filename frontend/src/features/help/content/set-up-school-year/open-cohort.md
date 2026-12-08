@@ -11,6 +11,8 @@ last_review: 2026-12-02
 
 Una cohorte es el grupo de ingresantes de una carrera en un semestre y un año. Abrirla habilita la inscripción de ingresantes desde la fecha de admisión. Se crea con su responsable y su ventana de admisión, y se abre cuando el checklist «Para abrir» está completo.
 
+![Pestaña Cohortes de una carrera con sus cohortes de ingreso](/ayuda/capturas/cohorte.webp)
+
 ## Quién puede
 
 Administrativo y Subdirector. Entran desde «Gestión académica», abriendo la carrera y yendo a la solapa «Cohortes».

@@ -6,7 +6,7 @@ import com.red_escuela.backend.billing.configuration.domain.ConfigurationTopic;
 import com.red_escuela.backend.billing.configuration.domain.ConfigurationValues;
 import com.red_escuela.backend.billing.configuration.domain.YearBillingTerms;
 import com.red_escuela.backend.billing.configuration.policy.AnnualUpfrontCheck;
-import com.red_escuela.backend.billing.exception.ProgramYearBillingTemplateNotFoundException;
+import com.red_escuela.backend.enrollment.api.ProgramYearBillingTemplateNotFoundException;
 import com.red_escuela.backend.billing.planning.domain.InstallmentBusinessDays;
 import com.red_escuela.backend.billing.planning.service.MonthlyInstallmentDueDateCalculator;
 import com.red_escuela.backend.billing.repository.ProgramYearBillingTemplateRepository;

@@ -59,8 +59,8 @@ public class LegacyCourseRequestSeeder {
         application.setCourse(course);
         application.setInvoiceId(invoice.getId());
         if (withReceipt) {
-            application.setPaymentReceipt(uploadPaymentReceiptUseCase.upload(invoice.getId(), studentId,
-                    new MockMultipartFile("comprobante", "comprobante.pdf", "application/pdf", "%PDF-1.4 contenido de prueba".getBytes())));
+            application.setPaymentReceiptId(uploadPaymentReceiptUseCase.upload(invoice.getId(), studentId,
+                    new MockMultipartFile("comprobante", "comprobante.pdf", "application/pdf", "%PDF-1.4 contenido de prueba".getBytes())).getId());
         }
         return applicationRepository.save(application);
     }

@@ -11,6 +11,8 @@ last_review: 2026-12-02
 
 Cuando un alumno pide su egreso, Administración verifica que no tenga deuda y pasa la solicitud al Director.
 
+![Pantalla Egresos por verificar con la lista de solicitudes pendientes](/ayuda/capturas/egresos-por-verificar.webp)
+
 ## Quién puede
 
 - **Administrativo y Subdirector.**

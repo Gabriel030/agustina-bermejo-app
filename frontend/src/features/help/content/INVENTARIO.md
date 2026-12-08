@@ -28,6 +28,7 @@ Carpetas en inglés (kebab-case) por regla de nombres de archivo. Equivalencia c
 | `set-up-school-year/open-school-year.md` | Abrir el ciclo lectivo | Preceptor, Administrativo, Subdirector, Director | F |
 | `set-up-school-year/open-cohort.md` | Abrir una cohorte | Preceptor | F |
 | `set-up-school-year/assign-sections-and-preceptors.md` | Crear comisiones y asignar preceptores | Preceptor, Director | F |
+| `set-up-school-year/cover-missing-preceptor.md` | Reasignar comisiones sin preceptor activo | Administrativo, Director | F |
 | `set-up-school-year/review-academic-offer.md` | Revisar la oferta académica | Preceptor, Director | F |
 | `set-up-school-year/approve-offer-cycle.md` | Aprobar la oferta del ciclo | Director | F |
 | `set-up-school-year/holidays.md` | Cargar los feriados | Administrativo, Subdirector | F |
@@ -219,6 +220,7 @@ Una fila por ruta. «En menú de» indica roles donde la ruta aparece como entra
 | `reuniones-informativas` | alumno, preceptor, director | alumno, preceptor, director | students/informative-sessions, students/manage-informative-sessions | H |  |
 | `revisar-configuracion/:sectionId` | director | — | students/grades-and-evaluation | H |  |
 | `solicitudes-de-asistencia` | preceptor, administrativo, subdirector, director | preceptor, administrativo, subdirector, director | students/attendance-requests | H |  |
+| `asistencia/en-riesgo` | preceptor, administrativo, subdirector, director | preceptor, administrativo, subdirector, director | students/at-risk-students | H |  |
 | `solicitudes-de-ingreso` | preceptor, administrativo, subdirector | preceptor, administrativo, subdirector | students/enrollment-applications | H |  |
 | `solicitudes-de-ingreso/:id` | preceptor, administrativo, subdirector | — | students/enrollment-applications | H |  |
 | `terminos-del-pago-anual` | director | director | billing/billing-pending-redesign | J |  |
@@ -352,3 +354,89 @@ Entradas por enlace, correo, QR o pie. El personal no las busca en el menú, per
 - Si la inscripción a mesa la hace el alumno siempre o también el personal.
 - Si `/confirmar-responsable` sigue vigente.
 - Cambio de nombre de carpetas (inglés) frente a los nombres propuestos en el Issue.
+
+## 8. Capturas (E35-K)
+
+Generación: `npm run help-captures` en `e2e/` (Playwright sobre el build, datos ficticios, versión enmascarada, WebP en `frontend/public/ayuda/capturas/`). Una captura por tarea, en claro y escritorio. Sintaxis y reglas en `README.md`, sección «Capturas».
+
+### Lote 1 (hecho)
+
+| Tarea | Captura | Pantalla | Estado |
+| --- | --- | --- | --- |
+| `first-day/sign-in-and-activate` | `iniciar-sesion.webp` | `/login` | Hecha |
+| `first-day/recover-password` | `olvide-mi-contrasena.webp` | `/olvide-mi-contrasena` | Hecha |
+| `students/student-courses-and-careers` | `alumno-mis-carreras.webp` | `alumno/mis-carreras` | Hecha |
+| `students/enrollment-applications` | `solicitudes-de-ingreso.webp` | `solicitudes-de-ingreso` | Hecha |
+| `students/take-attendance` | `tomar-asistencia.webp` | `tomar-asistencia` | Hecha |
+| `monthly-and-yearly/close-section` | `cierres-de-comision.webp` | `cierres-de-comision` | Hecha |
+| `institution/institution-settings` | `ajustes-del-instituto.webp` | `ajustes-del-instituto` | Hecha |
+| `institution/first-director` | `primer-director.webp` | `primer-director` | Hecha |
+
+Descartada del lote 1: `students/teacher-sections` (`mis-comisiones`). Sin fixture curado, la lista de cerradas muestra datos del contrato («x · x (2025)»). Pasa al lote 2 con datos propios.
+
+### Lote 2a (hecho: 18 capturas)
+
+| Tarea | Captura | Pantalla | Estado |
+| --- | --- | --- | --- |
+| `students/student-registry` | `padron-de-alumnos.webp` | `alumnos` | Hecha |
+| `students/attendance-requests` | `solicitudes-de-asistencia.webp` | `solicitudes-de-asistencia` | Hecha |
+| `students/waitlists` | `listas-de-espera.webp` | `inscripciones/listas-de-espera` | Hecha |
+| `students/grades-and-evaluation` | `esquemas-de-evaluacion.webp` | `esquemas-evaluacion` | Hecha |
+| `students/enrollment-exceptions` | `excepciones-de-inscripcion.webp` | `aprobaciones/excepciones` | Hecha |
+| `students/teacher-sections` | `mis-comisiones.webp` | `mis-comisiones` | Hecha (la lista de cerradas queda vacía: sin fixture de cierres) |
+| `students/enroll-from-catalog` | `catalogo.webp` | `catalogo` | Hecha |
+| `students/informative-sessions` | `reuniones-informativas.webp` | `reuniones-informativas` (alumno) | Hecha |
+| `students/manage-informative-sessions` | `gestion-de-reuniones.webp` | `reuniones-informativas` (preceptor) | Hecha |
+| `first-day/complete-profile` | `perfil.webp` | `perfil` | Hecha |
+| `roles-and-permissions/staff-management` | `personal.webp` | `personal` | Hecha |
+| `roles-and-permissions/request-authorization` | `autorizaciones.webp` | `aprobaciones` (administrativo) | Hecha |
+| `exams-and-graduation/exam-boards` | `mesas-de-examen.webp` | `mesas-de-examen` | Hecha (el detalle de la mesa muestra algún valor genérico del contrato en el tribunal y en anotados) |
+| `exams-and-graduation/issue-graduation-certificates` | `egresos.webp` | `egresos` | Hecha |
+| `exams-and-graduation/student-certificates` | `mis-certificados.webp` | `mis-certificados` | Hecha |
+| `exams-and-graduation/staff-certificates` | `constancias.webp` | `constancias` | Hecha |
+| `data-import/import-initial-data` | `importacion-inicial.webp` | `importacion-inicial` | Hecha |
+| `data-import/undo-import` | `deshacer-importacion.webp` | `importacion-inicial/:id/deshacer` | Hecha |
+
+### Lote 2b (hecho: 25 capturas; 5 sin captura)
+
+Completa la primera mitad pendiente del lote 2a y la segunda mitad. Los fixtures están en `e2e/specs/help-captures/helpCaptureFixturesSegundaParte.js`; los datos son ficticios.
+
+| Tarea | Captura | Pantalla | Estado |
+| --- | --- | --- | --- |
+| `first-day/switch-role` | `cambiar-de-rol.webp` | menú de cuenta sobre `docente/inicio` | Hecha |
+| `roles-and-permissions/roles-and-permissions` | `permisos.webp` | `permisos` | Hecha |
+| `students/enroll-student` | `inscribir-alumno.webp` | `alumnos/:id/inscribir` | Hecha |
+| `students/withdraw-and-change-section` | `legajo-baja-y-cambio-de-seccion.webp` | `alumnos/:id` (pestaña Académico) | Hecha |
+| `exams-and-graduation/exam-registration` | `mesas-de-examen-alumno.webp` | `mis-carreras` (pestaña Mesas de examen) | Hecha |
+| `exams-and-graduation/student-graduation-request` | `solicitud-de-egreso.webp` | `mis-carreras` (pestaña Trámites) | Hecha |
+| `exams-and-graduation/verify-graduation` | `egresos-por-verificar.webp` | `egresos-por-verificar` | Hecha |
+| `exams-and-graduation/debt-exception-certificates` | `constancia-por-excepcion.webp` | `constancias-por-excepcion` | Hecha |
+| `exams-and-graduation/certificate-template-and-signatories` | `plantilla-de-certificados.webp` | `plantilla-de-certificados` | Hecha (la vista previa del PDF queda en blanco: el visor no se renderiza en Chromium headless) |
+| `notices-and-invitations/broadcasts` | `comunicaciones.webp` | `comunicaciones` | Hecha |
+| `notices-and-invitations/invitations` | `invitaciones.webp` | `invitaciones` | Hecha |
+| `notices-and-invitations/section-announcements` | `avisos-de-comision.webp` | `mis-comisiones/:sectionId/avisos/nuevo` (paso Destinatarios) | Hecha |
+| `institution/audit-log` | `auditoria.webp` | `auditoria` | Hecha |
+| `institution/backups` | `backups.webp` | `backups` | Hecha |
+| `institution/platform-modules` | `modulos-de-plataforma.webp` | `modulos` | Hecha |
+| `set-up-school-year/approve-offer-cycle` | `aprobar-oferta-del-ciclo.webp` | `aprobaciones/oferta-academica` | Hecha |
+| `set-up-school-year/assign-sections-and-preceptors` | `asignar-comisiones.webp` | `oferta-academica/nuevo-ciclo` | Hecha |
+| `set-up-school-year/create-career` | `crear-carrera.webp` | `gestion-academica/carreras/nueva` | Hecha |
+| `set-up-school-year/create-subject-and-course` | `crear-materia-y-curso.webp` | `gestion-academica` | Hecha |
+| `set-up-school-year/holidays` | `feriados.webp` | `feriados` | Hecha (muestra el aviso de feriados de 2027 sin cargar) |
+| `set-up-school-year/open-cohort` | `cohorte.webp` | `gestion-academica/carreras/:id` (pestaña Cohortes) | Hecha |
+| `set-up-school-year/open-school-year` | `periodos.webp` | `periodos` | Hecha |
+| `set-up-school-year/review-academic-offer` | `revisar-oferta.webp` | `oferta-academica` | Hecha |
+| `set-up-school-year/study-plan` | `plan-de-estudios.webp` | `gestion-academica/carreras/:id` (pestaña Versiones) | Hecha |
+| `first-day/change-email` | `cambio-de-email.webp` | `revisar-cambio-email` | Hecha |
+
+Sin captura, con motivo:
+
+- `roles-and-permissions/who-can-do-what`: sin captura: no tiene pantalla propia; la matriz de permisos es la pantalla Permisos, capturada en `roles-and-permissions/roles-and-permissions`.
+- `first-day/what-each-role-sees`: sin captura: es una comparación de qué ve cada rol, no una pantalla. El inicio de cada rol depende de avisos, calendario y pagos sin fixture curado, y mostraría textos genéricos.
+- `set-up-school-year/from-zero-to-open-year`: sin captura: es un recorrido por varias pantallas que ya tienen captura en sus tareas (crear carrera, materias y cursos, feriados, períodos y aprobación de la oferta).
+- `monthly-and-yearly/end-of-term`: sin captura: la pantalla es Períodos, ya capturada en `set-up-school-year/open-school-year`; no se encontró en la interfaz una acción de fin de término propia.
+- `monthly-and-yearly/monthly-and-yearly-checklist`: sin captura: es una lista de recordatorios sin pantalla propia.
+
+Las entradas en `borrador` (`director-home`, `staff-home`, `whatsapp-api`, `at-risk-students`, cobranza) siguen sin imagen.
+
+Fuera de este lote: `first-day/director-home`, `first-day/staff-home` y `institution/whatsapp-api` (borrador; sin imagen hasta su publicación) y `billing/billing-pending-redesign` (cobranza en rediseño).

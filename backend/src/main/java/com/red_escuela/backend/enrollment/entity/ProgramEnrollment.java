@@ -14,7 +14,6 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 import com.red_escuela.backend.academicstructure.entity.ProgramCohort;
-import com.red_escuela.backend.billing.entity.ProgramYearBillingTemplate;
 import com.red_escuela.backend.academicstructure.entity.CurriculumPlan;
 import com.red_escuela.backend.academicstructure.entity.Program;
 import com.red_escuela.backend.enrollment.exception.ProgramEnrollmentRequiredException;
@@ -51,9 +50,8 @@ public class ProgramEnrollment implements BillableEnrollment {
     @JoinColumn(name = "program_cohort_id")
     private ProgramCohort programCohort;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "current_billing_template_id")
-    private ProgramYearBillingTemplate currentBillingTemplate;
+    @Column(name = "current_billing_template_id")
+    private Long currentBillingTemplateId;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "admission_application_id")

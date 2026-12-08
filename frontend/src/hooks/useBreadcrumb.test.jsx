@@ -15,6 +15,12 @@ function labelsFor(url) {
   return result.current.map((item) => item.label);
 }
 
+describe('useBreadcrumb en Preceptores', () => {
+  it.each(['/director/preceptores', '/administrativo/preceptores'])('%s muestra Académico › Preceptores', (url) => {
+    expect(labelsFor(url)).toEqual(['Académico', 'Preceptores']);
+  });
+});
+
 describe('useBreadcrumb en la bandeja de aprobaciones', () => {
   it.each([
     ['/administrativo/aprobaciones/12', 'Pedido N.º 12'],

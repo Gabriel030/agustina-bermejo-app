@@ -94,6 +94,10 @@ export function useBreadcrumb() {
     ];
   }
 
+  if (/^\/(director|administrativo)\/preceptores$/.test(location.pathname)) {
+    return [{ label: 'Académico' }, { label: 'Preceptores' }];
+  }
+
   if (location.pathname === '/director/aprobaciones/excepciones-por-reclamo') {
     return [{ label: 'Aprobaciones', to: '/director/aprobaciones' }, { label: 'Excepciones por reclamo' }];
   }

@@ -56,7 +56,7 @@ Convención de la casa: cada regla nueva entra con `FreezingArchRule`, con su te
 | R5 | Una clase de `api` no depende de `usecase` ni de controllers | a medir |
 | R6 | Los métodos públicos de `api` no mencionan tipos de `entity` salvo los `model` | a medir |
 | R7 | Una interfaz en `api` se llama `*Port` y la implementa una clase de otro módulo | hoy hay interfaces `*Lookup` y `*Queries` sin segundo implementador |
-| R8 | Dependencias hacia arriba entre módulos: no aumentan (ya lo cubre `ModularityTest` y la línea base de 1.151) | línea base |
+| R8 | Dependencias hacia arriba entre módulos: cero (`ModularityTest.introducesNoDependencyOnAHigherLayer`, sin línea base desde el hito 1 de E18) | regla sin tolerancia |
 | R9 | Ningún módulo usa el `repository` de otro (ya existe `subdomainsDoNotUseOtherSubdomainRepositories`) | congelada |
 
 Límite honesto: ArchUnit mira dependencias entre clases. No ve consultas SQL o JPQL nativas que lean tablas de otro módulo (por ejemplo las consultas de billing sobre tablas de enrollment). Eso exige un test aparte que escanee `@Query` y `JdbcTemplate`, o queda como deuda declarada.

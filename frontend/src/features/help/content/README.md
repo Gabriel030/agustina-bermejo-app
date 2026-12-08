@@ -57,8 +57,20 @@ La excepción es `billing/billing-pending-redesign.md`, que solo lleva el aviso 
 - Pasos numerados, uno por acción. «Quién puede» nombra roles, no permisos sueltos.
 - Sin jerga técnica, sin códigos, sin rutas internas.
 - Sin usuarios de prueba, contraseñas ni datos reales de personas.
-- Sin capturas hasta el último paquete. Los pasos se entienden sin imagen.
+- Las capturas son opcionales: los pasos se entienden sin imagen. Solo se agregan en las tareas que lo necesitan, con la sintaxis de la sección «Capturas».
 - Las reglas de negocio se verifican contra el código, no contra el manual anterior. El manual viejo solo aporta texto reescribible.
+
+## Capturas
+
+Una captura se referencia con una línea propia, sin texto alrededor:
+
+`![Pantalla de ingreso de la plataforma](/ayuda/capturas/iniciar-sesion.webp)`
+
+- Las imágenes viven en `frontend/public/ayuda/capturas/`, en WebP, con el nombre de la captura en kebab-case.
+- El texto entre corchetes es el texto alternativo, en castellano. No puede quedar vacío.
+- Las capturas se generan con `npm run help-captures` en `e2e/` (Playwright sobre el build, datos ficticios, versión del build enmascarada). No se regeneran en CI.
+- El estado de cada captura está en `INVENTARIO.md`, sección «Capturas».
+- Un test de contenido falla si una captura referenciada no existe o no tiene texto alternativo.
 
 ## Estados
 

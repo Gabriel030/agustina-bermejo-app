@@ -1,12 +1,12 @@
 package com.red_escuela.backend.enrollment.dto;
 
 import io.swagger.v3.oas.annotations.media.Schema;
-import com.red_escuela.backend.billing.api.AdmissionReceiptSummary;
+import com.red_escuela.backend.enrollment.api.AdmissionInvoiceView;
+import com.red_escuela.backend.enrollment.api.AdmissionReceiptView;
 import com.red_escuela.backend.enrollment.entity.DocumentType;
 import com.red_escuela.backend.enrollment.entity.ProgramEnrollmentApplication;
 import com.red_escuela.backend.identity.entity.Person;
 
-import com.red_escuela.backend.billing.invoice.domain.Invoice;
 import com.red_escuela.backend.shared.domain.Money;
 
 import java.time.LocalDate;
@@ -35,9 +35,8 @@ public record ProgramEnrollmentApplicationResponse(
 
     public record AdmissionInvoiceSummary(Long id, Money total, LocalDate dueDate, String paymentStatus, String receiptStatus,
                                           LocalDateTime receiptUploadedAt) {
-        static AdmissionInvoiceSummary from(Invoice invoice, AdmissionReceiptSummary latestReceipt) {
-            return new AdmissionInvoiceSummary(invoice.getId(), invoice.getAmounts().total().value(), invoice.getDueDate(),
-                    invoice.getPaymentStatus() == null ? null : invoice.getPaymentStatus().name(),
+        static AdmissionInvoiceSummary from(AdmissionInvoiceView invoice, AdmissionReceiptView latestReceipt) {
+            return new AdmissionInvoiceSummary(invoice.id(), invoice.total(), invoice.dueDate(), invoice.paymentStatus(),
                     latestReceipt == null ? null : latestReceipt.status(),
                     latestReceipt == null ? null : latestReceipt.uploadedAt());
         }
@@ -46,26 +45,36 @@ public record ProgramEnrollmentApplicationResponse(
     public record DocumentationSummary(boolean complete, List<DocumentType> missingTypes, List<StudentDocumentResponse> documents) {
     }
 
-    public static ProgramEnrollmentApplicationResponse from(ProgramEnrollmentApplication application) {
+    public static ProgramEnrollmentApplicationResponse withoutAdmissionInvoice(ProgramEnrollmentApplication application) {
         return from(application, invoiceId -> null);
     }
 
-    public static ProgramEnrollmentApplicationResponse from(ProgramEnrollmentApplication application, Function<Long, AdmissionReceiptSummary> latestReceiptByInvoiceId) {
-        return from(application, latestReceiptByInvoiceId, applicationId -> null);
+    public static ProgramEnrollmentApplicationResponse from(ProgramEnrollmentApplication application,
+                                                            Function<Long, AdmissionInvoiceView> invoiceById) {
+        return from(application, invoiceById, invoiceId -> null);
     }
 
-    public static ProgramEnrollmentApplicationResponse from(ProgramEnrollmentApplication application, Function<Long, AdmissionReceiptSummary> latestReceiptByInvoiceId,
+    public static ProgramEnrollmentApplicationResponse from(ProgramEnrollmentApplication application,
+                                                            Function<Long, AdmissionInvoiceView> invoiceById,
+                                                            Function<Long, AdmissionReceiptView> latestReceiptByInvoiceId) {
+        return from(application, invoiceById, latestReceiptByInvoiceId, applicationId -> null);
+    }
+
+    public static ProgramEnrollmentApplicationResponse from(ProgramEnrollmentApplication application,
+                                                            Function<Long, AdmissionInvoiceView> invoiceById,
+                                                            Function<Long, AdmissionReceiptView> latestReceiptByInvoiceId,
                                                             Function<Long, Long> enrollmentIdByApplicationId) {
-        return build(application, latestReceiptByInvoiceId, enrollmentIdByApplicationId, null, null);
+        return build(application, invoiceById, latestReceiptByInvoiceId, enrollmentIdByApplicationId, null, null);
     }
 
-    public static ProgramEnrollmentApplicationResponse forReview(ProgramEnrollmentApplication application, DocumentationSummary documentation,
-                                                                 String cohortName) {
-        return build(application, invoiceId -> null, applicationId -> null, documentation, cohortName);
+    public static ProgramEnrollmentApplicationResponse forReview(ProgramEnrollmentApplication application, Function<Long, AdmissionInvoiceView> invoiceById,
+                                                                 DocumentationSummary documentation, String cohortName) {
+        return build(application, invoiceById, invoiceId -> null, applicationId -> null, documentation, cohortName);
     }
 
     private static ProgramEnrollmentApplicationResponse build(ProgramEnrollmentApplication application,
-                                                              Function<Long, AdmissionReceiptSummary> latestReceiptByInvoiceId,
+                                                              Function<Long, AdmissionInvoiceView> invoiceById,
+                                                              Function<Long, AdmissionReceiptView> latestReceiptByInvoiceId,
                                                               Function<Long, Long> enrollmentIdByApplicationId,
                                                               DocumentationSummary documentation, String cohortName) {
         boolean forReview = documentation != null;
@@ -80,8 +89,7 @@ public record ProgramEnrollmentApplicationResponse(
                 application.getRequestedAt(),
                 application.getDecidedAt(),
                 application.getRejectionReason(),
-                application.getAdmissionInvoice() == null ? null : AdmissionInvoiceSummary.from(application.getAdmissionInvoice(),
-                        latestReceiptByInvoiceId.apply(application.getAdmissionInvoice().getId())),
+                admissionInvoiceSummaryOf(application, invoiceById, latestReceiptByInvoiceId),
                 enrollmentIdByApplicationId.apply(application.getId()),
                 forReview ? fullNameOf(studentPerson) : null,
                 forReview && studentPerson.getEmail() != null ? studentPerson.getEmail().value() : null,
@@ -89,6 +97,17 @@ public record ProgramEnrollmentApplicationResponse(
                 cohortName,
                 forReview && application.getDecidedBy() != null ? fullNameOf(application.getDecidedBy()) : null,
                 documentation);
+    }
+
+    private static AdmissionInvoiceSummary admissionInvoiceSummaryOf(ProgramEnrollmentApplication application,
+                                                                     Function<Long, AdmissionInvoiceView> invoiceById,
+                                                                     Function<Long, AdmissionReceiptView> latestReceiptByInvoiceId) {
+        Long admissionInvoiceId = application.getAdmissionInvoiceId();
+        if (admissionInvoiceId == null) {
+            return null;
+        }
+        AdmissionInvoiceView invoice = invoiceById.apply(admissionInvoiceId);
+        return invoice == null ? null : AdmissionInvoiceSummary.from(invoice, latestReceiptByInvoiceId.apply(admissionInvoiceId));
     }
 
     private static String fullNameOf(Person person) {

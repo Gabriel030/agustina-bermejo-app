@@ -11,6 +11,8 @@ last_review: 2026-12-02
 
 Los docentes piden corregir una asistencia y los alumnos justifican inasistencias. Todo llega a **Solicitudes de asistencia**.
 
+![Pantalla Solicitudes de asistencia con correcciones pendientes de la comisión](/ayuda/capturas/solicitudes-de-asistencia.webp)
+
 ## Quién puede
 
 - **Preceptor, Administrativo, Subdirector y Director.**

@@ -186,6 +186,44 @@ class AttendanceRiskReaderIT extends AbstractIntegrationTest {
         assertThat(beyond.totalElements()).isEqualTo(2);
     }
 
+    @Test
+    void statusFilterSplitsFreeFromNearLimitAndTheBoundaryAtTheLimitIsNearLimit() {
+        SubjectSectionEnrollment free = enrollWith(ABSENT, ABSENT, ABSENT, PRESENT, PRESENT, PRESENT, PRESENT, PRESENT);
+        SubjectSectionEnrollment atLimit = enrollWith(ABSENT, ABSENT, PRESENT, PRESENT, PRESENT, PRESENT, PRESENT, PRESENT);
+
+        AttendanceRiskScope freeScope = new AttendanceRiskScope(program.getId(), term.getId(), AttendanceRiskStatus.FREE);
+        AttendanceRiskScope nearScope = new AttendanceRiskScope(program.getId(), term.getId(), AttendanceRiskStatus.NEAR_LIMIT);
+
+        AttendanceRiskPageView freePage = reader.readProgramEnrollmentRiskPage(freeScope, 0, 10);
+        AttendanceRiskPageView nearPage = reader.readProgramEnrollmentRiskPage(nearScope, 0, 10);
+        assertThat(freePage.rows()).extracting(AttendanceRiskRowView::enrollmentId).containsExactly(free.getId());
+        assertThat(freePage.totalElements()).isEqualTo(1);
+        assertThat(nearPage.rows()).extracting(AttendanceRiskRowView::enrollmentId).containsExactly(atLimit.getId());
+        assertThat(nearPage.totalElements()).isEqualTo(1);
+        assertThat(reader.countProgramEnrollmentRisks(freeScope)).isEqualTo(new AttendanceRiskCountView(0, 1));
+        assertThat(reader.countProgramEnrollmentRisks(nearScope)).isEqualTo(new AttendanceRiskCountView(1, 0));
+    }
+
+    @Test
+    void withoutStatusTheListAndCountKeepReturningBothBuckets() {
+        enrollWith(ABSENT, ABSENT, ABSENT, PRESENT, PRESENT, PRESENT, PRESENT, PRESENT);
+        enrollWith(ABSENT, ABSENT, PRESENT, PRESENT, PRESENT, PRESENT, PRESENT, PRESENT);
+
+        assertThat(reader.readProgramEnrollmentRiskPage(scope(), 0, 10).totalElements()).isEqualTo(2);
+        assertThat(reader.countProgramEnrollmentRisks(scope())).isEqualTo(new AttendanceRiskCountView(1, 1));
+    }
+
+    @Test
+    void equalAbsencePercentagesAreOrderedByEnrollmentId() {
+        SubjectSectionEnrollment first = enrollWith(ABSENT, ABSENT, PRESENT, PRESENT, PRESENT, PRESENT, PRESENT, PRESENT);
+        SubjectSectionEnrollment second = enrollWith(ABSENT, ABSENT, PRESENT, PRESENT, PRESENT, PRESENT, PRESENT, PRESENT);
+        SubjectSectionEnrollment third = enrollWith(ABSENT, ABSENT, PRESENT, PRESENT, PRESENT, PRESENT, PRESENT, PRESENT);
+
+        assertThat(reader.readProgramEnrollmentRiskPage(scope(), 0, 10).rows())
+                .extracting(AttendanceRiskRowView::enrollmentId)
+                .containsExactly(first.getId(), second.getId(), third.getId());
+    }
+
     private AttendanceRiskScope scope() {
         return new AttendanceRiskScope(program.getId(), term.getId());
     }

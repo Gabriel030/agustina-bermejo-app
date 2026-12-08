@@ -11,11 +11,12 @@ import com.red_escuela.backend.academicstructure.entity.ProgramCohort;
 import com.red_escuela.backend.billing.entity.ProgramYearBillingTemplate;
 import com.red_escuela.backend.enrollment.exception.CohortAdmissionWindowClosedException;
 import com.red_escuela.backend.academicstructure.api.ProgramCohortNotFoundException;
-import com.red_escuela.backend.billing.exception.ProgramYearBillingTemplateMismatchException;
-import com.red_escuela.backend.billing.exception.ProgramYearBillingTemplateNotFoundException;
+import com.red_escuela.backend.enrollment.api.ProgramYearBillingTemplateMismatchException;
+import com.red_escuela.backend.enrollment.api.ProgramYearBillingTemplateNotFoundException;
 import com.red_escuela.backend.academicstructure.api.ProgramCohortFinder;
 import com.red_escuela.backend.academicstructure.repository.ProgramCohortRepository;
 import com.red_escuela.backend.billing.repository.ProgramYearBillingTemplateRepository;
+import com.red_escuela.backend.billing.cohort.service.ProgramBillingTemplatePortAdapter;
 import com.red_escuela.backend.enrollment.api.EnrollmentWithdrawalBillingPort;
 import com.red_escuela.backend.enrollment.api.ProgramProgressReader;
 import com.red_escuela.backend.enrollment.api.ProgramProgressView;
@@ -122,7 +123,7 @@ class ProgramEnrollmentRulesTest {
     void setUp() {
         service = new ProgramEnrollmentService(programEnrollmentRepository, studentFinder, studentEnrollmentEligibility,
                 academicReferenceFinder, programProgressReader, subjectSectionEnrollmentRepository, new ProgramCohortFinder(programCohortRepository),
-                templateRepository, attendanceStandingPort, enrollmentDebtGuard, withdrawalDateResolver, withdrawalBillingPort, documentCompletenessGuard, mock(ProgramEnrollmentSectionWithdrawer.class), curriculumPlanEnrollmentLock, CLOCK);
+                new ProgramBillingTemplatePortAdapter(templateRepository), attendanceStandingPort, enrollmentDebtGuard, withdrawalDateResolver, withdrawalBillingPort, documentCompletenessGuard, mock(ProgramEnrollmentSectionWithdrawer.class), curriculumPlanEnrollmentLock, CLOCK);
         student = new Student();
         student.setId(7L);
         program = new Program();
@@ -391,7 +392,7 @@ class ProgramEnrollmentRulesTest {
         when(templateRepository.findById(20L)).thenReturn(Optional.of(template));
         when(programEnrollmentRepository.save(existing)).thenReturn(existing);
 
-        assertThat(service.advanceAcademicYear(1L, 20L).getCurrentBillingTemplate()).isSameAs(template);
+        assertThat(service.advanceAcademicYear(1L, 20L).getCurrentBillingTemplateId()).isEqualTo(20L);
     }
 
     @Test
@@ -406,7 +407,7 @@ class ProgramEnrollmentRulesTest {
         when(templateRepository.findById(20L)).thenReturn(Optional.of(template));
 
         assertThatThrownBy(() -> service.advanceAcademicYear(1L, 20L)).isInstanceOf(ProgramYearBillingTemplateMismatchException.class);
-        assertThat(existing.getCurrentBillingTemplate()).isNull();
+        assertThat(existing.getCurrentBillingTemplateId()).isNull();
         verify(programEnrollmentRepository, never()).save(any());
     }
 

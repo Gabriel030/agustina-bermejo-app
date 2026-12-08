@@ -30,7 +30,7 @@ Solo el Director. Se abre desde **Inicio**, la primera entrada de la barra super
 - **Otras aprobaciones** no incluye las excepciones ni la facturación: tienen tarjetas propias.
 - **Mesas de examen** es una tarjeta de agenda: cuenta las mesas de los próximos 7 días. No cuenta para el resumen ni para el botón de lo más urgente.
 - **Facturación por autorizar** aparece solo si el módulo de facturación está activo.
-- **Alumnos en riesgo** aparece como «Próximamente». Todavía no tiene datos.
+- **Alumnos en riesgo** cuenta los alumnos con inasistencias por encima del 80 % del máximo permitido en su materia. Tocá **Superaron el máximo** o **Cerca del límite** para ver ese grupo, o **Ver listado** para ver todos.
 - Si una tarjeta no carga, el resumen dice cuántas quedaron sin cargar. Tocá **Reintentar** en esa tarjeta.
 - Si no hay nada pendiente, ves «Todo al día».
 

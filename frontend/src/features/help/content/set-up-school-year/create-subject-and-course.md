@@ -11,6 +11,8 @@ last_review: 2026-12-02
 
 La materia es la unidad que se suma al plan de una carrera. Se crea en el banco de materias y necesita la aprobación del director antes de poder usarse. El curso es una oferta aparte, con su propio cupo, cuota y temario, que no depende de una carrera.
 
+![Pantalla Gestión académica con el resumen de carreras, cursos y materias](/ayuda/capturas/crear-materia-y-curso.webp)
+
 ## Quién puede
 
 - Administrativo y Subdirector: crean y editan materias y cursos. Entran por «Gestión académica».

@@ -11,6 +11,8 @@ last_review: 2026-12-02
 
 Dar de baja a un alumno de una materia, un módulo, un curso o una carrera, o pasarlo de comisión.
 
+![Legajo del alumno con la lista de cursadas en la pestaña Académico](/ayuda/capturas/legajo-baja-y-cambio-de-seccion.webp)
+
 ## Quién puede
 
 - **Preceptor, Administrativo, Subdirector y Director:** dan de baja desde el legajo.

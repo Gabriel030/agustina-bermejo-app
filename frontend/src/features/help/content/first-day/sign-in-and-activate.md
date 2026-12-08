@@ -11,6 +11,8 @@ last_review: 2026-12-02
 
 Para entrar al sistema del instituto. La primera vez hay que activar la cuenta: elegís tu contraseña desde un enlace que te llega por correo. Después entrás siempre desde la pantalla «Ingresá a tu cuenta».
 
+![Pantalla Ingresá a tu cuenta, con los campos de usuario y contraseña](/ayuda/capturas/iniciar-sesion.webp)
+
 ## Quién puede
 
 Todo el personal: Docente, Preceptor, Administrativo, Subdirector, Director y Admin de plataforma. Los alumnos también ingresan por acá, pero ellos pueden crear su propia cuenta con «Registrate».

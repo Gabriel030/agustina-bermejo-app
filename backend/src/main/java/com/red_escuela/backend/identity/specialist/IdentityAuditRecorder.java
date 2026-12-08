@@ -4,6 +4,7 @@ import com.red_escuela.backend.identity.domain.PermissionModuleMode;
 import com.red_escuela.backend.identity.dto.WithdrawStudentRequest;
 import com.red_escuela.backend.identity.entity.Person;
 import com.red_escuela.backend.identity.entity.PreceptorAssignment;
+import com.red_escuela.backend.identity.entity.PreceptorCoverage;
 import com.red_escuela.backend.shared.audit.AuditAction;
 import com.red_escuela.backend.shared.audit.AuditEntityType;
 import com.red_escuela.backend.shared.audit.AuditRecord;
@@ -37,11 +38,47 @@ public class IdentityAuditRecorder {
                 assignment.getId(), describe(assignment), null, null));
     }
 
+    public void recordPreceptorCoverageCreated(PreceptorCoverage coverage, String targets) {
+        auditTrail.record(new AuditRecord(AuditAction.PRECEPTOR_COVERAGE_CREATED, AuditEntityType.PRECEPTOR_COVERAGE,
+                coverage.getId(), null, describe(coverage), targets));
+    }
+
+    public void recordPreceptorCoverageEnded(PreceptorCoverage coverage, String targets) {
+        auditTrail.record(new AuditRecord(AuditAction.PRECEPTOR_COVERAGE_ENDED, AuditEntityType.PRECEPTOR_COVERAGE,
+                coverage.getId(), describe(coverage), null, targets));
+    }
+
+    public void recordPreceptorCoverageCancelled(PreceptorCoverage coverage, String targets) {
+        auditTrail.record(new AuditRecord(AuditAction.PRECEPTOR_COVERAGE_CANCELLED, AuditEntityType.PRECEPTOR_COVERAGE,
+                coverage.getId(), describe(coverage), null, targets));
+    }
+
+    private String describe(PreceptorCoverage coverage) {
+        return "holder=" + coverage.getHolderPersonId() + ";replacement=" + coverage.getReplacementPersonId()
+                + ";" + coverage.getStartsOn() + ".." + coverage.getEndsOn();
+    }
+
+    public void recordPreceptorCoverageReassigned(Long preceptorId, int targetCount, int reassignedCount, int alreadyAssignedCount) {
+        auditTrail.record(new AuditRecord(AuditAction.PRECEPTOR_ASSIGNED, AuditEntityType.PERSON,
+                preceptorId, null,
+                "batch;targets=" + targetCount + ";reassigned=" + reassignedCount + ";already=" + alreadyAssignedCount, null));
+    }
+
     private String describe(PreceptorAssignment assignment) {
-        String section = assignment.getSubjectSectionId() != null
-                ? "subjectSectionId=" + assignment.getSubjectSectionId()
-                : "courseSectionId=" + assignment.getCourseSectionId();
-        return "personId=" + assignment.getPersonId() + ";" + section;
+        return "personId=" + assignment.getPersonId() + ";" + describeTarget(assignment);
+    }
+
+    private String describeTarget(PreceptorAssignment assignment) {
+        if (assignment.getSubjectSectionId() != null) {
+            return "subjectSectionId=" + assignment.getSubjectSectionId();
+        }
+        if (assignment.getCourseSectionId() != null) {
+            return "courseSectionId=" + assignment.getCourseSectionId();
+        }
+        if (assignment.getProgramCohortId() != null) {
+            return "programCohortId=" + assignment.getProgramCohortId();
+        }
+        return "courseId=" + assignment.getCourseId();
     }
 
     public void recordStaffRoleChanged(Person person, String previousRole, String newRole, String reason) {

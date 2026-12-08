@@ -74,7 +74,7 @@ export function Stepper({
               </div>
               <span
                 className={cn(
-                  'text-center text-size-11 font-semibold sm:whitespace-nowrap',
+                  'text-center text-size-12 font-semibold sm:whitespace-nowrap',
                   state === 'future' || state === 'locked' ? 'text-ink-faint' : 'text-ink',
                 )}
               >

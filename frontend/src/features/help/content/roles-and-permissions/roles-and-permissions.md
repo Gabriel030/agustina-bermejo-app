@@ -13,6 +13,8 @@ Para definir qué puede hacer cada rol en cada módulo del sistema, desde la pan
 
 También permite cambiar el rol de una persona, desde la pestaña «Por persona» (solo el Director). El rol inicial de cada persona se define al darla de alta (ver «Dar de alta y gestionar al personal»).
 
+![Pantalla Permisos con la grilla de módulos, roles y modos](/ayuda/capturas/permisos.webp)
+
 ## Quién puede
 
 - Director: ve y modifica la grilla.

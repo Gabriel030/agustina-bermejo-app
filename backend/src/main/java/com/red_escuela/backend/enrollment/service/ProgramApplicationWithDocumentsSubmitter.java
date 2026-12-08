@@ -46,6 +46,6 @@ public class ProgramApplicationWithDocumentsSubmitter {
         studentEnrollmentEligibility.requireConfirmedAndActive(student);
         ProgramEnrollmentApplication application = applicationRegistrar.register(student, programId, cohortId);
         documents.forEach((type, file) -> documentRecorder.record(application, type, file));
-        return ProgramEnrollmentApplicationResponse.from(application);
+        return ProgramEnrollmentApplicationResponse.withoutAdmissionInvoice(application);
     }
 }

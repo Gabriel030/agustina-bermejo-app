@@ -341,6 +341,13 @@ POST,/preceptor-assignments,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,"{""pers
 DELETE,/preceptor-assignments/{id},DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
 PUT,/preceptor-assignments/course-sections/{courseSectionId},DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,"{""personIds"":[]}"
 PUT,/preceptor-assignments/subject-sections/{subjectSectionId},DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,"{""personIds"":[]}"
+GET,/preceptor-coverages/holder-assignments,DENY,DENY,DENY,DENY,ALLOW,DENY,ALLOW,DENY,,
+GET,/preceptor-coverages,DENY,DENY,DENY,DENY,ALLOW,DENY,ALLOW,DENY,,
+POST,/preceptor-coverages,DENY,DENY,DENY,DENY,ALLOW,DENY,ALLOW,DENY,,"{""holderPersonId"":1,""replacementPersonId"":2,""startsOn"":""2099-01-01"",""endsOn"":""2099-01-02"",""subjectSectionIds"":[]}"
+POST,/preceptor-coverages/{id}/cancel,DENY,DENY,DENY,DENY,ALLOW,DENY,ALLOW,DENY,,
+POST,/preceptor-coverages/{id}/end,DENY,DENY,DENY,DENY,ALLOW,DENY,ALLOW,DENY,,
+GET,/preceptor-coverage/uncovered,DENY,DENY,DENY,DENY,ALLOW,DENY,ALLOW,DENY,,
+POST,/preceptor-coverage/reassign,DENY,DENY,DENY,DENY,ALLOW,DENY,ALLOW,DENY,,"{""preceptorId"":1,""targets"":[{""kind"":""COURSE"",""targetId"":1}]}"
 POST,/price-versions/{priceVersionId}/cancellation,DENY,DENY,DENY,DENY,DENY,DENY,ALLOW,DENY,,
 GET,/prices,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
 GET,/prices/{priceId}/versions,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,

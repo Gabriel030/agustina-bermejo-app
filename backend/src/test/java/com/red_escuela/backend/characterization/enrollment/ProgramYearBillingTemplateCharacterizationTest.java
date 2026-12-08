@@ -3,8 +3,8 @@ package com.red_escuela.backend.characterization.enrollment;
 import com.red_escuela.backend.academicstructure.entity.Program;
 import com.red_escuela.backend.academicstructure.entity.ProgramCohort;
 import com.red_escuela.backend.billing.entity.ProgramYearBillingTemplate;
-import com.red_escuela.backend.billing.exception.ProgramYearBillingTemplateMismatchException;
-import com.red_escuela.backend.billing.exception.ProgramYearBillingTemplateNotFoundException;
+import com.red_escuela.backend.enrollment.api.ProgramYearBillingTemplateMismatchException;
+import com.red_escuela.backend.enrollment.api.ProgramYearBillingTemplateNotFoundException;
 import com.red_escuela.backend.billing.service.ProgramEnrollmentBillingSetup;
 import com.red_escuela.backend.enrollment.entity.ProgramEnrollment;
 import com.red_escuela.backend.enrollment.entity.ProgramEnrollmentStatus;
@@ -51,7 +51,7 @@ class ProgramYearBillingTemplateCharacterizationTest extends CohortP3Characteriz
         ProgramCohort cohort = persistOpenCohortOf(program);
         ProgramYearBillingTemplate other = persistTemplate(program, today.getYear() + 1);
         ProgramEnrollment enrollment = enrollmentInCohort(program, cohort);
-        enrollment.setCurrentBillingTemplate(other);
+        enrollment.setCurrentBillingTemplateId(other.getId());
         programEnrollmentRepository.save(enrollment);
 
         billingSetup.assignTemplateIfMissing(enrollment);

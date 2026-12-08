@@ -76,6 +76,7 @@ class AdmissionApplicationExpirationIT extends AbstractIntegrationTest {
     @Autowired private RequestProgramEnrollmentApplicationUseCase requestUseCase;
     @Autowired private ApproveProgramEnrollmentApplicationUseCase approveUseCase;
     @Autowired private ProgramEnrollmentApplicationRepository applicationRepository;
+    @Autowired private com.red_escuela.backend.enrollment.service.ProgramApplicationAdmissionFeeGuard admissionFeeGuard;
     @Autowired private ProgramEnrollmentRepository programEnrollmentRepository;
     @Autowired private InvoiceRepository invoiceRepository;
     @Autowired private RoleRepository roleRepository;
@@ -172,7 +173,7 @@ class AdmissionApplicationExpirationIT extends AbstractIntegrationTest {
 
     private Invoice approve(ProgramEnrollmentApplication application) {
         Person preceptor = persistPreceptor();
-        return transactionTemplate.execute(status -> approveUseCase.approve(new ApproveProgramEnrollmentApplicationCommand(application.getId(), preceptor)).getAdmissionInvoice());
+        return transactionTemplate.execute(status -> entityManager.find(Invoice.class, approveUseCase.approve(new ApproveProgramEnrollmentApplicationCommand(application.getId(), preceptor)).getAdmissionInvoiceId()));
     }
 
     private void payInFull(Invoice invoice) {
@@ -407,7 +408,7 @@ class AdmissionApplicationExpirationIT extends AbstractIntegrationTest {
 
         assertThat(applicationRepository.findByStudentIdAndProgramIdAndStatus(application.getStudent().getId(), application.getProgram().getId(),
                 ProgramEnrollmentApplicationStatus.PENDING)).isEmpty();
-        assertThat(applicationRepository.existsApprovedWithUnpaidAdmissionInvoice(application.getStudent().getId(), application.getProgram().getId())).isFalse();
+        assertThat(admissionFeeGuard.hasApprovedWithUnpaidAdmissionInvoice(application.getStudent().getId(), application.getProgram().getId())).isFalse();
     }
 
     @Test
@@ -416,7 +417,7 @@ class AdmissionApplicationExpirationIT extends AbstractIntegrationTest {
         ProgramEnrollmentApplication application = requestApplication();
         Person preceptor = persistPreceptor();
         transactionTemplate.execute(status -> approveUseCase.approve(
-                new ApproveProgramEnrollmentApplicationCommand(application.getId(), preceptor).withIdempotencyKey("key-1")).getAdmissionInvoice().getId());
+                new ApproveProgramEnrollmentApplicationCommand(application.getId(), preceptor).withIdempotencyKey("key-1")).getAdmissionInvoiceId());
         MutableClock.INSTANCE.setDate(ADMISSION_END.plusDays(1));
         assertThat(expiration.expireWhenAdmissionClosedAndUnpaid(application.getId())).isTrue();
 
@@ -431,9 +432,9 @@ class AdmissionApplicationExpirationIT extends AbstractIntegrationTest {
         ProgramEnrollmentApplication application = requestApplication();
         Person preceptor = persistPreceptor();
         java.util.concurrent.Callable<Long> sameKey = () -> transactionTemplate.execute(status -> approveUseCase.approve(
-                new ApproveProgramEnrollmentApplicationCommand(application.getId(), preceptor).withIdempotencyKey("key-same")).getAdmissionInvoice().getId());
+                new ApproveProgramEnrollmentApplicationCommand(application.getId(), preceptor).withIdempotencyKey("key-same")).getAdmissionInvoiceId());
         java.util.concurrent.Callable<Long> otherKey = () -> transactionTemplate.execute(status -> approveUseCase.approve(
-                new ApproveProgramEnrollmentApplicationCommand(application.getId(), preceptor).withIdempotencyKey("key-other")).getAdmissionInvoice().getId());
+                new ApproveProgramEnrollmentApplicationCommand(application.getId(), preceptor).withIdempotencyKey("key-other")).getAdmissionInvoiceId());
 
         List<com.red_escuela.backend.config.ConcurrentRace.Outcome<Long>> outcomes =
                 com.red_escuela.backend.config.ConcurrentRace.run(List.of(sameKey, sameKey, otherKey));

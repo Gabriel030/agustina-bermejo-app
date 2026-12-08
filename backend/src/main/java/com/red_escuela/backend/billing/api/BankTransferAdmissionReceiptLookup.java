@@ -2,6 +2,8 @@ package com.red_escuela.backend.billing.api;
 
 import com.red_escuela.backend.billing.entity.BankTransferReceipt;
 import com.red_escuela.backend.billing.repository.BankTransferReceiptRepository;
+import com.red_escuela.backend.enrollment.api.AdmissionReceiptPort;
+import com.red_escuela.backend.enrollment.api.AdmissionReceiptView;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -10,7 +12,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 @Service
-public class BankTransferAdmissionReceiptLookup implements AdmissionReceiptLookup {
+public class BankTransferAdmissionReceiptLookup implements AdmissionReceiptPort {
 
     private final BankTransferReceiptRepository receiptRepository;
 
@@ -20,8 +22,8 @@ public class BankTransferAdmissionReceiptLookup implements AdmissionReceiptLooku
 
     @Override
     @Transactional(readOnly = true)
-    public Map<Long, AdmissionReceiptSummary> findLatestReceiptByInvoiceIds(Collection<Long> invoiceIds) {
-        Map<Long, AdmissionReceiptSummary> latestByInvoiceId = new HashMap<>();
+    public Map<Long, AdmissionReceiptView> findLatestReceiptByInvoiceIds(Collection<Long> invoiceIds) {
+        Map<Long, AdmissionReceiptView> latestByInvoiceId = new HashMap<>();
         if (invoiceIds.isEmpty()) {
             return latestByInvoiceId;
         }
@@ -29,7 +31,7 @@ public class BankTransferAdmissionReceiptLookup implements AdmissionReceiptLooku
         receiptRepository.findByInvoiceIdsWithPeople(invoiceIds).forEach(receipt -> latestReceiptByInvoiceId.putIfAbsent(receipt.getInvoice().getId(), receipt));
         receiptRepository.findByCheckoutItemInvoiceIds(invoiceIds).forEach(found -> latestReceiptByInvoiceId.merge(found.getInvoiceId(), found.getReceipt(),
                 BankTransferAdmissionReceiptLookup::moreRecent));
-        latestReceiptByInvoiceId.forEach((invoiceId, receipt) -> latestByInvoiceId.put(invoiceId, new AdmissionReceiptSummary(receipt.getStatus().name(), receipt.getUploadedAt())));
+        latestReceiptByInvoiceId.forEach((invoiceId, receipt) -> latestByInvoiceId.put(invoiceId, new AdmissionReceiptView(receipt.getStatus().name(), receipt.getUploadedAt())));
         return latestByInvoiceId;
     }
 

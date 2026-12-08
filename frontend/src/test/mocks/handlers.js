@@ -1,3 +1,4 @@
+import { preceptorCoverageHandlers } from '@/test/mocks/preceptorCoverageHandlers';
 import { http, HttpResponse } from 'msw';
 import { studentFixture } from '@/test/fixtures/students';
 import { annualTerms, auditedAnnualTerms } from '@/test/fixtures/annualTerms';
@@ -193,6 +194,7 @@ export const curriculumProgressHandlers = [
  */
 export const handlers = [
   ...curriculumProgressHandlers,
+  ...preceptorCoverageHandlers,
   http.get(`${API}/regular-certificate-requests`, () => HttpResponse.json([])),
   http.get(`${API}/graduation-requests`, () => HttpResponse.json([])),
   http.get(`${API}/graduation-certificates/eligible`, () => HttpResponse.json(springPage([eligibleGraduate()]))),
@@ -331,12 +333,15 @@ export const handlers = [
   http.get(`${API}/attendance/change-requests/resolved`, () =>
     HttpResponse.json({ items: [], page: 0, size: 20, totalElements: 0 }),
   ),
-  http.get(`${API}/analytics/attendance-risk/count`, () =>
-    HttpResponse.json({ nearLimit: 1, free: 1, total: 2 }),
-  ),
-  http.get(`${API}/analytics/attendance-risk`, () =>
-    HttpResponse.json({
-      items: [
+  http.get(`${API}/analytics/attendance-risk/count`, ({ request }) => {
+    const status = new URL(request.url).searchParams.get('status')
+    if (status === 'FREE') return HttpResponse.json({ nearLimit: 0, free: 1, total: 1 })
+    if (status === 'NEAR_LIMIT') return HttpResponse.json({ nearLimit: 1, free: 0, total: 1 })
+    return HttpResponse.json({ nearLimit: 1, free: 1, total: 2 })
+  }),
+  http.get(`${API}/analytics/attendance-risk`, ({ request }) => {
+    const status = new URL(request.url).searchParams.get('status')
+    const all = [
         {
           enrollmentId: 501,
           studentId: 31,
@@ -373,12 +378,10 @@ export const handlers = [
           remainingAbsences: 0,
           lastClassDate: '2025-09-08',
         },
-      ],
-      page: 0,
-      size: 20,
-      totalElements: 2,
-    }),
-  ),
+    ]
+    const items = status ? all.filter((item) => item.risk === status) : all
+    return HttpResponse.json({ items, page: 0, size: 20, totalElements: items.length })
+  }),
   http.get(`${API}/institution/academic-settings`, () =>
     HttpResponse.json({
       announcementEmailEnabled: false,

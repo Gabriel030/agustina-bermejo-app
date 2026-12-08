@@ -11,6 +11,8 @@ last_review: 2026-12-02
 
 El docente configura cómo se evalúa su comisión y carga las notas. El Director define los esquemas y aprueba las configuraciones.
 
+![Pantalla Esquemas de evaluación con la lista de esquemas y el formulario Nuevo esquema](/ayuda/capturas/esquemas-de-evaluacion.webp)
+
 ## Quién puede
 
 - **Docente:** envía la configuración de su comisión y carga y publica notas.

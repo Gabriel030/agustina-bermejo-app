@@ -35,7 +35,6 @@ import com.red_escuela.backend.enrollment.api.ProgramEnrollmentNotFoundException
 import com.red_escuela.backend.enrollment.exception.ProgramEnrollmentRequiredException;
 import com.red_escuela.backend.enrollment.exception.SectionEnrollmentNotFoundException;
 import com.red_escuela.backend.enrollment.exception.TermEnrollmentOverrideClosedException;
-import com.red_escuela.backend.billing.invoice.repository.InvoiceRepository;
 import com.red_escuela.backend.enrollment.repository.ProgramEnrollmentRepository;
 import com.red_escuela.backend.enrollment.repository.SubjectSectionEnrollmentRepository;
 import com.red_escuela.backend.shared.domain.Grade;
@@ -65,7 +64,6 @@ public class SubjectSectionEnrollmentService {
     private final TermEnrollmentWindowFinder termEnrollmentWindowFinder;
     private final AcademicReferenceFinder academicReferenceFinder;
     private final ProgramCurriculumFinder programCurriculumFinder;
-    private final InvoiceRepository invoiceRepository;
     private final ProgramPrerequisiteEvaluator prerequisiteEvaluator;
     private final EnrollmentFeeRequirementPort enrollmentFeeRequirementPort;
     private final StudentEnrollmentEligibility studentEnrollmentEligibility;
@@ -86,7 +84,6 @@ public class SubjectSectionEnrollmentService {
             TermEnrollmentWindowFinder termEnrollmentWindowFinder,
             AcademicReferenceFinder academicReferenceFinder,
             ProgramCurriculumFinder programCurriculumFinder,
-            InvoiceRepository invoiceRepository,
             ProgramPrerequisiteEvaluator prerequisiteEvaluator,
             EnrollmentFeeRequirementPort enrollmentFeeRequirementPort,
             StudentEnrollmentEligibility studentEnrollmentEligibility,
@@ -114,7 +111,6 @@ public class SubjectSectionEnrollmentService {
         this.termEnrollmentWindowFinder = termEnrollmentWindowFinder;
         this.academicReferenceFinder = academicReferenceFinder;
         this.programCurriculumFinder = programCurriculumFinder;
-        this.invoiceRepository = invoiceRepository;
         this.prerequisiteEvaluator = prerequisiteEvaluator;
         this.sectionClosureGuard = sectionClosureGuard;
         this.programPlanSubjectGuard = programPlanSubjectGuard;

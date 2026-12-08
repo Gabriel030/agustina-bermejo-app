@@ -11,6 +11,8 @@ last_review: 2026-12-02
 
 Ver tu avance, tus materias, notas, asistencia, mesas de examen y trámites en un solo lugar.
 
+![Pantalla Mis carreras con la pestaña Materias](/ayuda/capturas/alumno-mis-carreras.webp)
+
 ## Quién puede
 
 - **Alumno.**

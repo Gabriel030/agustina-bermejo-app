@@ -256,7 +256,7 @@ class WaitlistActionsCommittedIT extends AbstractIntegrationTest {
     }
 
     private void setReceiptStatus(CourseEnrollmentApplication application, String status) {
-        jdbc.update("update bank_transfer_receipt set status = ? where id = ?", status, application.getPaymentReceipt().getId());
+        jdbc.update("update bank_transfer_receipt set status = ? where id = ?", status, application.getPaymentReceiptId());
     }
 
     private void linkApplication(CourseEnrollment entry, CourseEnrollmentApplication application) {
