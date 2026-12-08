@@ -5,54 +5,90 @@
 |Spring components
 |_Services_
 
-* `c.r.b.e.api.AdmissionReceiptPort` (via `c.r.b.b.api.BankTransferAdmissionReceiptLookup`)
+* `c.r.b.b.api.BankTransferAdmissionReceiptLookup`
+* `c.r.b.b.api.BankTransferCourseReceiptStatusLookup`
 * `c.r.b.b.api.VersionedYearEnrollmentFeeTermsLookup`
 * `c.r.b.b.api.WithdrawalCorrectsLateFeesPort`
 * `c.r.b.b.api.StudentSegment` (via `c.r.b.b.collections.service.OverdueContactSegment`)
 * `c.r.b.b.api.CollectionReminderApplicabilityQuery` (via `c.r.b.b.collections.service.StoredCollectionReminderApplicabilityQuery`)
 * `c.r.b.b.api.CollectionReminderEmailsQuery` (via `c.r.b.b.collections.service.StoredCollectionReminderEmailsQuery`)
+* `c.r.b.b.api.EnrollmentPaymentStandingQuery` (via `c.r.b.b.collections.service.StoredEnrollmentPaymentStandingQuery`)
 * `c.r.b.b.api.CollectionReminderEmailSettingsQuery` (via `c.r.b.b.configuration.service.StoredCollectionReminderEmailSettingsQuery`)
-* `c.r.b.e.api.EnrollmentDebtGuardPort` (via `c.r.b.b.collections.service.StudentDebtEnrollmentGuard`)
+* `c.r.b.b.api.PaymentFactsQuery` (via `c.r.b.b.payment.service.StoredPaymentFactsQuery`)
+
+_Others_
+
+* `c.r.b.b.api.BatchExecutionLogRecorder`
+* `c.r.b.b.api.BillingAdmissionInvoiceViewAdapter`
+* `c.r.b.b.api.BillingCourseAdmissionInvoiceAdapter`
+* `c.r.b.b.api.BillingProgramAdmissionInvoiceAdapter`
+* `c.r.b.b.api.CertificateEnrollmentFeeCheck`
+* `c.r.b.b.api.HistoricalProgramCohortRecorder`
+* `c.r.b.b.api.OpenOnlineInvoicesCounter`
+* `c.r.b.b.api.OverdueDebtAudience`
+* `c.r.b.b.api.StudentDebtSummariesQuery`
+* `c.r.b.b.api.StudentOutstandingDebtQuery`
+* `c.r.b.b.api.StudentOverdueDebtQuery`
+* `c.r.b.b.api.ReminderPaymentGoalQuery` (via `c.r.b.b.reporting.service.ConfiguredReminderPaymentGoalQuery`)
 |Bean references
-|* `c.r.b.i.service.CurrentPersonService` (in Identity)
+|* `c.r.b.i.specialist.CurrentPersonService` (in Identity)
 * `c.r.b.s.domain.policy.PolicySet` (in Shared)
-* `c.r.b.i.api.PersonNameLookup` (in Identity)
-* `c.r.b.i.api.PersonRoleNamesLookup` (in Identity)
+* `c.r.b.i.specialist.CurrentStudentService` (in Identity)
+* `c.r.b.e.api.ProgramEnrollmentFinder` (in Enrollment)
+* `c.r.b.a.api.AcademicReferenceFinder` (in Academic structure)
+* `c.r.b.e.api.BillingEnrollmentFactsFinder` (in Enrollment)
+* `c.r.b.s.module.CurrentBillingModePort` (in Shared)
+* `c.r.b.a.api.ProgramCohortFinder` (in Academic structure)
+* `c.r.b.a.api.ProgramCohortRecorder` (in Academic structure)
+* `c.r.b.a.api.HistoricalProgramRecorder` (in Academic structure)
+* `c.r.b.a.api.HistoricalCycleRecorder` (in Academic structure)
+* `c.r.b.i.api.CurrentActorFinder` (in Identity)
+* `c.r.b.s.permission.PermissionGate` (in Shared)
+* `c.r.b.i.api.PersonNameFinder` (in Identity)
+* `c.r.b.i.api.PersonRoleNamesFinder` (in Identity)
+* `c.r.b.i.api.CohortResponsibleAssigner` (in Identity)
+* `c.r.b.s.billingterms.YearEnrollmentFeeTermsLookup` (in Shared)
+* `c.r.b.i.api.PreceptorScopeFinder` (in Identity)
 * `c.r.b.a.api.BusinessDayCalendar` (in Academic structure)
 * `c.r.b.e.api.EnrollmentReminderTargetFinder` (in Enrollment)
-* `c.r.b.s.event.ProcessedEffectGuard` (in Shared)
-* `c.r.b.e.usecase.EnrollmentLifecycleQuery` (in Enrollment)
-* `c.r.b.a.api.TeachingTargetLookup` (in Academic structure)
-* `c.r.b.i.service.CurrentStudentService` (in Identity)
-* `c.r.b.e.repository.CourseEnrollmentRepository` (in Enrollment)
-* `c.r.b.e.repository.ProgramEnrollmentRepository` (in Enrollment)
+* `c.r.b.e.api.CourseEnrollmentFinder` (in Enrollment)
+* `c.r.b.s.module.CourseEnrollmentNonpaymentWithdrawalPort` (in Shared)
+* `c.r.b.s.event.service.ProcessedEffectGuard` (in Shared)
+* `c.r.b.e.api.EnrollmentStudentFinder` (in Enrollment)
+* `c.r.b.e.api.EnrollmentLifecycleFinder` (in Enrollment)
+* `c.r.b.a.api.TeachingTargetChecker` (in Academic structure)
 * `c.r.b.s.storage.FileStorageService` (in Shared)
-* `c.r.b.e.api.BillingEnrollmentFactsFinder` (in Enrollment)
-* `c.r.b.a.api.OfferingCurrencyLookup` (in Academic structure)
-* `c.r.b.i.api.StudentNameLookup` (in Identity)
+* `c.r.b.a.api.OfferingCurrencyFinder` (in Academic structure)
 * `c.r.b.e.api.EnrollmentNameFinder` (in Enrollment)
-* `c.r.b.i.api.StudentExistenceLookup` (in Identity)
-* `c.r.b.e.usecase.OnlineOnlyEnrollmentLookup` (in Enrollment)
+* `c.r.b.i.api.StudentExistenceChecker` (in Identity)
+* `c.r.b.s.resilience.CircuitBreakerFactory` (in Shared)
+* `c.r.b.s.resilience.BulkheadFactory` (in Shared)
+* `c.r.b.e.api.OnlineOnlyEnrollmentFinder` (in Enrollment)
+* `c.r.b.s.domain.AccountLockingPort` (in Shared)
 * `c.r.b.e.api.AdmissionApplicationExpiryPort` (in Enrollment)
 * `c.r.b.e.api.WithdrawalFactsFinder` (in Enrollment)
+* `c.r.b.e.api.AdmissionReceiptPort` (in Enrollment)
 * `c.r.b.s.billingterms.ProgramTermStartLookup` (in Shared)
 * `c.r.b.s.storage.TransactionBoundFileCleanup` (in Shared)
+* `c.r.b.s.audit.service.AuditTrail` (in Shared)
 * `c.r.b.e.api.CourseEnrollmentApplicationCancellationPort` (in Enrollment)
-* `c.r.b.a.repository.SubjectRepository` (in Academic structure)
-* `c.r.b.e.repository.ExamBoardRegistrationRepository` (in Evaluation)
-* `c.r.b.a.repository.ProgramRepository` (in Academic structure)
-* `c.r.b.e.repository.EnrollmentFeeExemptionRepository` (in Enrollment)
-* `c.r.b.a.repository.TermRepository` (in Academic structure)
-* `c.r.b.e.service.ProgramEnrollmentService` (in Enrollment)
-* `c.r.b.i.repository.StudentRepository` (in Identity)
-* `c.r.b.a.repository.CourseRepository` (in Academic structure)
+* `c.r.b.e.api.ExamBoardRegistrationFinder` (in Evaluation)
+* `c.r.b.e.api.EnrollmentFeeExemptionFinder` (in Enrollment)
+* `c.r.b.e.api.ProgramProgressReader` (in Enrollment)
+* `c.r.b.i.api.StudentFinder` (in Identity)
+* `c.r.b.e.api.ProgramEnrollmentBillingTemplateAssigner` (in Enrollment)
+* `c.r.b.s.module.ProgramEnrollmentNonpaymentWithdrawalPort` (in Shared)
 |Events listened to
 |
+
+
+
 
 * `c.r.b.b.events.EnrollmentWithdrawnForBillingEvent` (async) 
 
 
 * `c.r.b.b.events.PaymentAllocationReversedEvent` (async) 
+
 
 * `c.r.b.e.events.CourseEnrollmentConfirmedByAdmissionPaymentEvent` 
 

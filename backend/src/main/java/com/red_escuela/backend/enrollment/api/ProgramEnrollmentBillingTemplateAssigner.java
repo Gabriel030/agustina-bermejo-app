@@ -1,0 +1,25 @@
+package com.red_escuela.backend.enrollment.api;
+
+import com.red_escuela.backend.enrollment.entity.ProgramEnrollment;
+import com.red_escuela.backend.enrollment.repository.ProgramEnrollmentRepository;
+import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
+
+@Component
+public class ProgramEnrollmentBillingTemplateAssigner {
+
+    private final ProgramEnrollmentRepository programEnrollmentRepository;
+
+    public ProgramEnrollmentBillingTemplateAssigner(ProgramEnrollmentRepository programEnrollmentRepository) {
+        this.programEnrollmentRepository = programEnrollmentRepository;
+    }
+
+    @Transactional
+    public void assignCohortTemplateIfMissing(ProgramEnrollment enrollment) {
+        if (enrollment.getCurrentBillingTemplateId() == null && enrollment.getProgramCohort() != null
+                && enrollment.getProgramCohort().getTemplateId() != null) {
+            enrollment.setCurrentBillingTemplateId(enrollment.getProgramCohort().getTemplateId());
+            programEnrollmentRepository.save(enrollment);
+        }
+    }
+}

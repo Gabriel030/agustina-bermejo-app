@@ -16,9 +16,8 @@ import com.red_escuela.backend.billing.invoice.repository.InvoiceRepository;
 import com.red_escuela.backend.billing.repository.ProgramYearBillingTemplateRepository;
 import com.red_escuela.backend.enrollment.entity.ProgramEnrollment;
 import com.red_escuela.backend.enrollment.entity.ProgramEnrollmentStatus;
-import com.red_escuela.backend.enrollment.api.ProgramEnrollmentNotFoundException;
-import com.red_escuela.backend.enrollment.repository.ProgramEnrollmentRepository;
-import com.red_escuela.backend.enrollment.service.ProgramEnrollmentService;
+import com.red_escuela.backend.enrollment.api.ProgramEnrollmentFinder;
+import com.red_escuela.backend.shared.module.ProgramEnrollmentNonpaymentWithdrawalPort;
 import com.red_escuela.backend.shared.domain.MonetaryAdjustment;
 import com.red_escuela.backend.shared.domain.policy.PolicyViolation;
 import com.red_escuela.backend.shared.exception.ReportsPolicyViolations;
@@ -47,21 +46,21 @@ public class SuspendedEnrollmentClosureService {
     private static final Logger log = LoggerFactory.getLogger(SuspendedEnrollmentClosureService.class);
     private static final List<ProgramEnrollmentStatus> ACTIVE = List.of(ProgramEnrollmentStatus.ENROLLED, ProgramEnrollmentStatus.PAUSED);
 
-    private final ProgramEnrollmentRepository programEnrollmentRepository;
+    private final ProgramEnrollmentFinder programEnrollmentFinder;
     private final EnrollmentPaymentStandingRepository standingRepository;
     private final EnrollmentPaymentStandingQuery standingQuery;
     private final ProgramYearBillingTemplateRepository templateRepository;
     private final YearCycleFactory cycleFactory;
     private final AcademicReferenceFinder academicReferenceFinder;
     private final InvoiceRepository invoiceRepository;
-    private final ProgramEnrollmentService programEnrollmentService;
+    private final ProgramEnrollmentNonpaymentWithdrawalPort programEnrollmentWithdrawalPort;
     private final Clock clock;
     private final TransactionTemplate requiresNew;
     private final ApplicationEventPublisher eventPublisher;
 
-    public SuspendedEnrollmentClosureService(ProgramEnrollmentRepository programEnrollmentRepository,
+    public SuspendedEnrollmentClosureService(ProgramEnrollmentFinder programEnrollmentFinder,
                                              ProgramYearBillingTemplateRepository templateRepository, AcademicReferenceFinder academicReferenceFinder, InvoiceRepository invoiceRepository,
-                                             ProgramEnrollmentService programEnrollmentService, Clock clock,
+                                             ProgramEnrollmentNonpaymentWithdrawalPort programEnrollmentWithdrawalPort, Clock clock,
                                              PlatformTransactionManager transactionManager, YearCycleFactory cycleFactory,
                                              ApplicationEventPublisher eventPublisher,
                                              EnrollmentPaymentStandingRepository standingRepository, EnrollmentPaymentStandingQuery standingQuery) {
@@ -71,11 +70,11 @@ public class SuspendedEnrollmentClosureService {
         this.cycleFactory = cycleFactory;
         this.requiresNew = new TransactionTemplate(transactionManager);
         this.requiresNew.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRES_NEW);
-        this.programEnrollmentRepository = programEnrollmentRepository;
+        this.programEnrollmentFinder = programEnrollmentFinder;
         this.templateRepository = templateRepository;
         this.academicReferenceFinder = academicReferenceFinder;
         this.invoiceRepository = invoiceRepository;
-        this.programEnrollmentService = programEnrollmentService;
+        this.programEnrollmentWithdrawalPort = programEnrollmentWithdrawalPort;
         this.clock = clock;
     }
 
@@ -84,7 +83,7 @@ public class SuspendedEnrollmentClosureService {
     }
 
     public SuspendedEnrollmentClosureReport closeFinishedCyclesReportingFailures() {
-        List<Long> candidateIds = programEnrollmentRepository.findAllById(standingRepository.findSuspendedProgramEnrollmentIds()).stream()
+        List<Long> candidateIds = programEnrollmentFinder.findAllById(standingRepository.findSuspendedProgramEnrollmentIds()).stream()
                 .filter(enrollment -> ACTIVE.contains(enrollment.getStatus())).map(ProgramEnrollment::getId).sorted().toList();
         int closed = 0;
         List<SuspendedEnrollmentClosureReport.EnrollmentClosureFailure> failures = new ArrayList<>();
@@ -119,8 +118,7 @@ public class SuspendedEnrollmentClosureService {
     }
 
     private boolean closeIfCycleEnded(Long enrollmentId) {
-        ProgramEnrollment enrollment = programEnrollmentRepository.findById(enrollmentId)
-                .orElseThrow(() -> new ProgramEnrollmentNotFoundException(enrollmentId));
+        ProgramEnrollment enrollment = programEnrollmentFinder.find(enrollmentId);
         LocalDate today = LocalDate.now(clock);
         LocalDate suspendedOn = standingQuery.findStandingOfProgramEnrollment(enrollmentId).map(EnrollmentPaymentStandingView::suspendedSince).orElse(today);
         YearMonth suspensionMonth = YearMonth.from(suspendedOn);
@@ -129,9 +127,8 @@ public class SuspendedEnrollmentClosureService {
         if (cycle.isEmpty() || !cycleOrTermEnded(enrollment, cycle.get(), suspendedOn, today)) {
             return false;
         }
-        programEnrollmentService.withdrawForNonpayment(enrollmentId);
+        programEnrollmentWithdrawalPort.withdrawForNonpayment(enrollmentId);
         eventPublisher.publishEvent(EnrollmentClosedWhileSuspendedEvent.closedOn(EnrollmentKind.PROGRAM, enrollmentId, today));
-        programEnrollmentRepository.save(enrollment);
         log.info("Inscripción suspendida dada de baja al cierre de su período: inscripcion={}, cierreAnioLectivo={}", enrollmentId, cycle.get().end());
         return true;
     }

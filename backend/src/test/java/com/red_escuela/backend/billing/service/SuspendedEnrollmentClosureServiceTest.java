@@ -20,12 +20,14 @@ import com.red_escuela.backend.billing.invoice.repository.InvoiceRepository;
 import com.red_escuela.backend.billing.planning.domain.YearCycle;
 import com.red_escuela.backend.billing.repository.ProgramYearBillingTemplateRepository;
 import com.red_escuela.backend.enrollment.api.EnrollmentWithdrawalBillingPort;
+import com.red_escuela.backend.enrollment.api.ProgramEnrollmentFinder;
 import com.red_escuela.backend.enrollment.api.WithdrawalCause;
 import com.red_escuela.backend.enrollment.api.WithdrawnEnrollmentFacts;
 import com.red_escuela.backend.enrollment.entity.ProgramEnrollment;
 import com.red_escuela.backend.enrollment.entity.ProgramEnrollmentStatus;
 import com.red_escuela.backend.enrollment.repository.ProgramEnrollmentRepository;
 import com.red_escuela.backend.enrollment.service.EnrollmentWithdrawalDateResolver;
+import com.red_escuela.backend.enrollment.service.ProgramEnrollmentNonpaymentWithdrawalPortAdapter;
 import com.red_escuela.backend.enrollment.service.ProgramEnrollmentService;
 import com.red_escuela.backend.identity.entity.Student;
 import org.junit.jupiter.api.AfterEach;
@@ -105,7 +107,8 @@ class SuspendedEnrollmentClosureServiceTest {
                 mock(com.red_escuela.backend.enrollment.service.ProgramEnrollmentSectionWithdrawer.class), null, clock);
         logs.start();
         closureLogger.addAppender(logs);
-        return new SuspendedEnrollmentClosureService(enrollments, templates, mock(AcademicReferenceFinder.class), invoices, enrollmentService, clock,
+        return new SuspendedEnrollmentClosureService(new ProgramEnrollmentFinder(enrollments), templates, mock(AcademicReferenceFinder.class), invoices,
+                new ProgramEnrollmentNonpaymentWithdrawalPortAdapter(enrollmentService), clock,
                 mock(PlatformTransactionManager.class), cycleFactory, eventPublisher, standingRepository, standingQuery);
     }
 
