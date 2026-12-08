@@ -36,7 +36,7 @@ Hay un único diseño: la dirección B (plana). No hay registro de diseños ni s
 - Acento de marca: `primary` (`bg-primary`, `text-primary`, `border-primary`). `brand` queda retirado.
 - `accent` como utilidad de color queda retirado: el fondo pálido de hover y selección es `accent-soft` (`bg-accent-soft`). Nunca `text-accent-soft` para texto (sin contraste).
 - Peligro: `danger` (`text-danger`, `bg-danger-bg`). `destructive` queda retirado; la variante `destructive` de `Button` y `Badge` no cambia.
-- Neutro: `neutral-bg` y `neutral-ink`. `secondary` queda retirado; `text-muted-foreground` pasa a `text-ink-faint`. El fondo `muted` sigue pendiente (ver el informe del PR: la guarda `noHandMadeNoticeBox` lo impide sin decisión).
+- Neutro: `neutral-bg` y `neutral-ink`. `secondary` queda retirado; `text-muted-foreground` pasa a `text-ink-faint`. El fondo `muted` queda diferido: la guarda `noHandMadeNoticeBox` lo impide sin decisión; ver P-17 en `docs/cell/decisions.md` (recomendación: migrar esas cajas a `Card` en la rebanada de familia).
 - Mapa de tonos confirmado: pendiente = aviso; en curso = acento; cerrado, vencido o ausente = neutro. Aplicarlo estado por estado es trabajo de las rebanadas E36-F a E36-I, no de los tokens.
 
 ## Guardas automáticas
