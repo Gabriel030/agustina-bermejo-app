@@ -125,4 +125,10 @@ public interface CourseEnrollmentRepository extends JpaRepository<CourseEnrollme
 
     @Query("select e.id from CourseEnrollment e where e.status = :waiting and e.waitlistExpiryRemindedAt is null and e.course.id in :courseIds order by e.id")
     List<Long> findWaitlistedIdsToRemind(@Param("courseIds") java.util.Collection<Long> courseIds, @Param("waiting") EnrollmentStatus waiting);
+
+    @Query("select e.id from CourseEnrollment e where e.student.id = :studentId")
+    List<Long> findIdsByStudentId(@Param("studentId") Long studentId);
+
+    @Query("select e.student.person.id from CourseEnrollment e where e.id = :id")
+    Optional<Long> findStudentPersonIdById(@Param("id") Long id);
 }
