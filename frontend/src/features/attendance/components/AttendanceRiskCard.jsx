@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { Check, ChevronRight, Lock, RefreshCw, TriangleAlert } from 'lucide-react';
+import { Check, ChevronRight, CircleAlert, Lock, RefreshCw, TriangleAlert } from 'lucide-react';
 import { GlassCard } from '@/components/GlassCard';
 import { Skeleton } from '@/components/Skeleton';
 import { StatusPill } from '@/components/StatusPill';
@@ -48,7 +48,7 @@ function CardError({ onRetry }) {
   return (
     <div role="alert" className="flex flex-col items-start gap-2">
       <p className="flex items-center gap-2 text-size-14 font-semibold text-danger-ink">
-        <TriangleAlert className="size-[18px]" aria-hidden="true" />
+        <CircleAlert className="size-[18px]" aria-hidden="true" />
         No pudimos cargar esta tarjeta
       </p>
       <Button type="button" variant="outline" size="sm" onClick={onRetry}>

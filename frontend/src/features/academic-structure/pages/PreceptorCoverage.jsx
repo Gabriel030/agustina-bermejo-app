@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { toast } from 'sonner';
-import { LoadErrorState } from '@/components/LoadErrorState';
 import { PageContainer } from '@/components/PageContainer';
 import { Paginador } from '@/components/Paginador';
 import { EmptyState } from '@/components/EmptyState';
@@ -10,6 +9,7 @@ import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { CoverageAccessDenied } from '@/features/academic-structure/components/CoverageAccessDenied';
 import { CoverageFilters } from '@/features/academic-structure/components/CoverageFilters';
+import { CoverageLoadError } from '@/features/academic-structure/components/CoverageLoadError';
 import { CoverageTargetsTable } from '@/features/academic-structure/components/CoverageTargetsTable';
 import { PreceptorReplacementsPanel } from '@/features/academic-structure/components/PreceptorReplacementsPanel';
 import { ReassignPreceptorCoverageDialog } from '@/features/academic-structure/components/ReassignPreceptorCoverageDialog';
@@ -146,7 +146,7 @@ export function PreceptorCoverage() {
             counts={counts}
           />
           {listQuery.isError ? (
-            <LoadErrorState bare error={listQuery.error} onRetry={listQuery.refetch} resource="las comisiones sin preceptor" />
+            <CoverageLoadError title="No pudimos cargar el listado" onRetry={listQuery.refetch} />
           ) : (
             <div className="flex flex-col gap-3">
               <CoverageTargetsTable

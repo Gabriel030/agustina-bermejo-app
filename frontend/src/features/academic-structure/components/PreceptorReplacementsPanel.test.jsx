@@ -95,6 +95,24 @@ describe('PreceptorReplacementsPanel', () => {
     expect(await screen.findByText('No hay reemplazos próximos')).toBeInTheDocument();
   });
 
+  it('tells how many of all the replacements the chosen filter shows', async () => {
+    const user = userEvent.setup();
+    renderScreen();
+    await openReplacementsTab(user);
+
+    expect(await screen.findByText(`Mostrando 1 de ${REPLACEMENT_COVERAGES.length}`)).toBeInTheDocument();
+  });
+
+  it('shows a skeleton with the loading text while the replacements load', async () => {
+    server.use(http.get(LIST_PATH, () => new Promise(() => {})));
+    const user = userEvent.setup();
+    renderScreen();
+    await openReplacementsTab(user);
+
+    expect(await screen.findByRole('status', { name: 'Cargando reemplazos' })).toHaveTextContent('Cargando reemplazos…');
+    expect(document.querySelectorAll('.skeleton-shimmer').length).toBeGreaterThan(0);
+  });
+
   it('ends a current replacement after confirming it, and tells the result with a toast', async () => {
     const requests = captureActions('end');
     const success = vi.spyOn(toast, 'success');
@@ -108,7 +126,10 @@ describe('PreceptorReplacementsPanel', () => {
 
     await waitFor(() => expect(requests).toEqual([1]));
     await waitFor(() =>
-      expect(success).toHaveBeenCalledWith('Reemplazo finalizado. Lucía Benítez deja de ver las comisiones de Jorge Luna.'),
+      expect(success).toHaveBeenCalledWith(
+        'Reemplazo finalizado. Lucía Benítez deja de ver las comisiones de Jorge Luna.',
+        expect.objectContaining({ cancel: expect.objectContaining({ label: 'Cerrar' }) }),
+      ),
     );
     expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
   });
@@ -148,7 +169,8 @@ describe('PreceptorReplacementsPanel', () => {
     await user.click(within(dialog()).getByRole('button', { name: 'Finalizar reemplazo' }));
 
     expect(await within(dialog()).findByText('Este reemplazo ya fue finalizado')).toBeInTheDocument();
-    expect(within(dialog()).getByRole('button', { name: 'Finalizar reemplazo' })).toBeDisabled();
+    expect(within(dialog()).queryByRole('button', { name: 'Finalizar reemplazo' })).not.toBeInTheDocument();
+    expect(within(dialog()).getByRole('button', { name: 'Cerrar' })).toBeInTheDocument();
   });
 
   it('cancels an upcoming replacement from the upcoming filter', async () => {

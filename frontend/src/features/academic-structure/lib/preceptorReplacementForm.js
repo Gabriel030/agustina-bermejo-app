@@ -98,7 +98,7 @@ export function draftIssues(draft, { today, holderAssignments }) {
   if (!draft.startsOn) issues.startsOn = 'Elegí la fecha de inicio.';
   else if (draft.startsOn < today) issues.startsOn = 'La fecha de inicio no puede ser anterior a hoy.';
   if (!draft.endsOn) issues.endsOn = 'Elegí la fecha de fin.';
-  else if (draft.startsOn && draft.endsOn < draft.startsOn) issues.endsOn = 'La fecha de fin no puede ser anterior a la de inicio.';
+  else if (draft.startsOn && draft.endsOn < draft.startsOn) issues.endsOn = 'La fecha de fin es anterior al inicio.';
   return issues;
 }
 
