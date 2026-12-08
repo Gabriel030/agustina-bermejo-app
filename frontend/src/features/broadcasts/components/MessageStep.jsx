@@ -129,10 +129,10 @@ export function MessageStep({ state, onChange, preview, onExcludeMissing }) {
           </p>
         )}
         {rendered.data && (
-          <div className="flex flex-col gap-2 rounded-card bg-muted/60 p-3 text-size-13 text-ink">
+          <Card className="flex flex-col gap-2 p-3 text-size-13 break-words text-ink">
             {state.channel === 'EMAIL' && <p className="font-semibold">{rendered.data.subject}</p>}
             <p className="whitespace-pre-wrap">{rendered.data.body}</p>
-          </div>
+          </Card>
         )}
       </Card>
       <Dialog open={confirmOverwrite} onOpenChange={setConfirmOverwrite}>
