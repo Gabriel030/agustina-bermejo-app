@@ -2,7 +2,7 @@ package com.red_escuela.backend.billing.invoice.service;
 
 import com.red_escuela.backend.billing.invoice.domain.Invoice;
 import com.red_escuela.backend.billing.invoice.domain.OnlineOnlyInvoiceSelection;
-import com.red_escuela.backend.enrollment.usecase.OnlineOnlyEnrollmentLookup;
+import com.red_escuela.backend.enrollment.api.OnlineOnlyEnrollmentFinder;
 import org.springframework.stereotype.Service;
 
 import java.util.Collection;
@@ -11,9 +11,9 @@ import java.util.Set;
 @Service
 public class OnlineOnlyInvoiceResolver {
 
-    private final OnlineOnlyEnrollmentLookup enrollmentLookup;
+    private final OnlineOnlyEnrollmentFinder enrollmentLookup;
 
-    public OnlineOnlyInvoiceResolver(OnlineOnlyEnrollmentLookup enrollmentLookup) {
+    public OnlineOnlyInvoiceResolver(OnlineOnlyEnrollmentFinder enrollmentLookup) {
         this.enrollmentLookup = enrollmentLookup;
     }
 

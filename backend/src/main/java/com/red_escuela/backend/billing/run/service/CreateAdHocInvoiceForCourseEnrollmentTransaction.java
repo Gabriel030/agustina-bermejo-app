@@ -10,8 +10,7 @@ import com.red_escuela.backend.billing.exception.ChargeRejectedException;
 import com.red_escuela.backend.billing.invoice.domain.issuing.InvoiceIssuingResult;
 import com.red_escuela.backend.shared.domain.NonNegativeMoney;
 import com.red_escuela.backend.enrollment.entity.CourseEnrollment;
-import com.red_escuela.backend.enrollment.api.CourseEnrollmentNotFoundException;
-import com.red_escuela.backend.enrollment.repository.CourseEnrollmentRepository;
+import com.red_escuela.backend.enrollment.api.CourseEnrollmentFinder;
 import com.red_escuela.backend.shared.domain.CurrencyMismatchException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -21,22 +20,21 @@ public class CreateAdHocInvoiceForCourseEnrollmentTransaction {
 
     private final InvoiceIssuingService invoiceIssuingService;
     private final InvoiceViewLoader invoiceViewLoader;
-    private final CourseEnrollmentRepository courseEnrollmentRepository;
+    private final CourseEnrollmentFinder courseEnrollmentFinder;
     private final AdHocInvoiceRequestResolver requestResolver;
 
-    public CreateAdHocInvoiceForCourseEnrollmentTransaction(InvoiceIssuingService invoiceIssuingService, InvoiceViewLoader invoiceViewLoader, CourseEnrollmentRepository courseEnrollmentRepository,
+    public CreateAdHocInvoiceForCourseEnrollmentTransaction(InvoiceIssuingService invoiceIssuingService, InvoiceViewLoader invoiceViewLoader, CourseEnrollmentFinder courseEnrollmentFinder,
                                                           AdHocInvoiceRequestResolver requestResolver) {
         this.invoiceIssuingService = invoiceIssuingService;
         this.invoiceViewLoader = invoiceViewLoader;
-        this.courseEnrollmentRepository = courseEnrollmentRepository;
+        this.courseEnrollmentFinder = courseEnrollmentFinder;
         this.requestResolver = requestResolver;
     }
 
     @Transactional
     public InvoiceView create(Long courseEnrollmentId, CreateAdHocInvoiceRequest request, String idempotencyKey) {
         requestResolver.validateFeeType(request.feeType());
-        CourseEnrollment enrollment = courseEnrollmentRepository.findById(courseEnrollmentId)
-                .orElseThrow(() -> new CourseEnrollmentNotFoundException(courseEnrollmentId));
+        CourseEnrollment enrollment = courseEnrollmentFinder.requireById(courseEnrollmentId);
         requestResolver.requireExamFeeAllowed(enrollment, request.feeType());
         if (request.amount().currency() != enrollment.getCourse().getCurrency()) {
             throw new CurrencyMismatchException(enrollment.getCourse().getCurrency(), request.amount().currency());

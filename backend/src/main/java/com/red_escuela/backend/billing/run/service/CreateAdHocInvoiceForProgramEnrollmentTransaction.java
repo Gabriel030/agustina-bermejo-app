@@ -10,8 +10,7 @@ import com.red_escuela.backend.billing.exception.ChargeRejectedException;
 import com.red_escuela.backend.billing.invoice.domain.issuing.InvoiceIssuingResult;
 import com.red_escuela.backend.shared.domain.NonNegativeMoney;
 import com.red_escuela.backend.enrollment.entity.ProgramEnrollment;
-import com.red_escuela.backend.enrollment.api.ProgramEnrollmentNotFoundException;
-import com.red_escuela.backend.enrollment.repository.ProgramEnrollmentRepository;
+import com.red_escuela.backend.enrollment.api.ProgramEnrollmentFinder;
 import com.red_escuela.backend.shared.domain.CurrencyMismatchException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -21,22 +20,21 @@ public class CreateAdHocInvoiceForProgramEnrollmentTransaction {
 
     private final InvoiceIssuingService invoiceIssuingService;
     private final InvoiceViewLoader invoiceViewLoader;
-    private final ProgramEnrollmentRepository programEnrollmentRepository;
+    private final ProgramEnrollmentFinder programEnrollmentFinder;
     private final AdHocInvoiceRequestResolver requestResolver;
 
-    public CreateAdHocInvoiceForProgramEnrollmentTransaction(InvoiceIssuingService invoiceIssuingService, InvoiceViewLoader invoiceViewLoader, ProgramEnrollmentRepository programEnrollmentRepository,
+    public CreateAdHocInvoiceForProgramEnrollmentTransaction(InvoiceIssuingService invoiceIssuingService, InvoiceViewLoader invoiceViewLoader, ProgramEnrollmentFinder programEnrollmentFinder,
                                                            AdHocInvoiceRequestResolver requestResolver) {
         this.invoiceIssuingService = invoiceIssuingService;
         this.invoiceViewLoader = invoiceViewLoader;
-        this.programEnrollmentRepository = programEnrollmentRepository;
+        this.programEnrollmentFinder = programEnrollmentFinder;
         this.requestResolver = requestResolver;
     }
 
     @Transactional
     public InvoiceView create(Long programEnrollmentId, CreateAdHocInvoiceRequest request, String idempotencyKey) {
         requestResolver.validateFeeType(request.feeType());
-        ProgramEnrollment enrollment = programEnrollmentRepository.findById(programEnrollmentId)
-                .orElseThrow(() -> new ProgramEnrollmentNotFoundException(programEnrollmentId));
+        ProgramEnrollment enrollment = programEnrollmentFinder.requireById(programEnrollmentId);
         requestResolver.requireExamFeeAllowed(enrollment, request.feeType());
         if (request.amount().currency() != enrollment.getProgram().getCurrency()) {
             throw new CurrencyMismatchException(enrollment.getProgram().getCurrency(), request.amount().currency());
