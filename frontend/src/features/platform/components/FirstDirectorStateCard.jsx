@@ -10,7 +10,7 @@ export const PLATFORM_MODULES_PATH = '/platform_admin/modulos';
 export const PLATFORM_AUDIT_PATH = '/platform_admin/auditoria';
 
 function StateIcon({ icon: Icon, tone }) {
-  const toneClass = tone === 'danger' ? 'bg-danger-bg text-danger-ink' : 'bg-accent-soft text-brand';
+  const toneClass = tone === 'danger' ? 'bg-danger-bg text-danger-ink' : 'bg-accent-soft text-primary';
   return (
     <span className={`grid h-12 w-12 place-items-center rounded-card ${toneClass}`}>
       <Icon className="h-6 w-6" aria-hidden="true" />

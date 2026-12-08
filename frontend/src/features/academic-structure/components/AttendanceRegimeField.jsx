@@ -32,7 +32,7 @@ export function AttendanceRegimeField({ value, onChange, lockUnlimited = false }
               variant="ghost"
               size="icon-xs"
               aria-label="Qué significa el máximo de ausentismo"
-              className="h-6 w-6 rounded-full border-surface-border text-ink-soft hover:border-accent hover:bg-transparent"
+              className="h-6 w-6 rounded-full border-surface-border text-ink-soft hover:border-accent-soft hover:bg-transparent"
             >
               <Info className="h-3.5 w-3.5" />
             </Button>

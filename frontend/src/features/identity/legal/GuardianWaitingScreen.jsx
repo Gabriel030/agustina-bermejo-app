@@ -47,7 +47,7 @@ export function GuardianWaitingScreen() {
     <div className="relative flex min-h-screen items-center justify-center px-4 py-8">
       <GlassCard className="flex w-full max-w-[480px] flex-col items-center gap-4 p-6 text-center sm:p-10">
         <div className="flex size-14 items-center justify-center rounded-full bg-accent-soft">
-          <MailCheck className="size-7 text-brand" aria-hidden="true" />
+          <MailCheck className="size-7 text-primary" aria-hidden="true" />
         </div>
         <h1 className="font-heading text-xl font-bold text-ink">Tu responsable tiene que confirmar</h1>
         <p className="text-size-13 text-ink-soft">

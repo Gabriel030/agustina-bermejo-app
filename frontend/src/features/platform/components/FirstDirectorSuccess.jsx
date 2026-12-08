@@ -10,7 +10,7 @@ import { PLATFORM_AUDIT_PATH, PLATFORM_MODULES_PATH } from '@/features/platform/
 
 const TIMELINE_DOT_CLASS = {
   done: 'bg-success-bg text-success-ink',
-  now: 'border border-brand bg-accent-soft text-brand',
+  now: 'border border-primary bg-accent-soft text-primary',
   pending: 'bg-neutral-bg text-neutral-ink',
 };
 

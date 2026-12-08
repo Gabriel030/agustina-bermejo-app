@@ -56,7 +56,7 @@ function DatoField({ label, value }) {
         size="icon"
         type="button"
         onClick={() => copiar(value)}
-        className="min-h-11 shrink-0 text-ink-faint hover:border-brand hover:text-brand"
+        className="min-h-11 shrink-0 text-ink-faint hover:border-primary hover:text-primary"
         title="Copiar"
         aria-label={`Copiar ${label}`}>
         {copiado ? <Check size={14} /> : <Copy size={14} />}

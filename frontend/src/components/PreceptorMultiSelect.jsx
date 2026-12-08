@@ -90,14 +90,14 @@ function PreceptorPickerList({ label, preceptors, selectedIds, isLoading, isErro
                 <span
                   className={cn(
                     'flex h-4 w-4 shrink-0 items-center justify-center rounded border border-input',
-                    selected && 'border-accent bg-accent text-on-accent',
+                    selected && 'border-accent-soft bg-accent-soft text-on-accent',
                   )}
                   aria-hidden="true"
                 >
                   {selected && <Check className="h-3 w-3" />}
                 </span>
                 <span
-                  className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-accent-soft text-size-11 font-bold text-brand"
+                  className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-accent-soft text-size-11 font-bold text-primary"
                   aria-hidden="true"
                 >
                   {initialsOf(name)}
@@ -173,7 +173,7 @@ export function PreceptorMultiSelect({ label = 'Responsable', value, onChange, r
         aria-describedby={error ? `${fieldId}-error` : undefined}
         className={cn(
           'flex min-h-10 flex-wrap items-center gap-1.5 rounded-control border border-input bg-control px-2 py-1.5 dark:bg-input/30',
-          error && 'border-destructive ring-3 ring-destructive/20',
+          error && 'border-danger ring-3 ring-danger/20',
           disabled && 'bg-(--disabled-bg) text-(--disabled-fg)',
         )}
       >

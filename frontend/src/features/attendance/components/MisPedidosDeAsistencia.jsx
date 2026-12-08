@@ -44,7 +44,7 @@ function RequestDetail({ request, sections }) {
           )}
           <Link
             to={reRequestHref(request, sections)}
-            className="mt-2 inline-block text-size-13 font-bold text-brand hover:underline"
+            className="mt-2 inline-block text-size-13 font-bold text-primary hover:underline"
           >
             Volver a pedir en Tomar asistencia · clase del {formatDate(request.classDate)}
           </Link>

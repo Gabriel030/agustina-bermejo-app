@@ -33,7 +33,7 @@ export function FirstDirectorConfirmDialog({ open, onOpenChange, form, onConfirm
         <SummaryItem label="Director">
           {form.firstName.trim()} {form.lastName.trim()} · <span className="tabular-nums">{documentLabel(form.documentType)} {form.documentNumber.trim()}</span>
         </SummaryItem>
-        <SummaryItem label="Email para crear su contraseña"><span className="text-brand">{form.email.trim()}</span></SummaryItem>
+        <SummaryItem label="Email para crear su contraseña"><span className="text-primary">{form.email.trim()}</span></SummaryItem>
       </dl>
     </ConfirmActionDialog>
   );

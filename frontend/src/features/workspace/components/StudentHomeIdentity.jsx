@@ -25,7 +25,7 @@ export function StudentHomeIdentity({ user, program, regularityView, isLoading }
       <div className="flex min-w-0 items-center gap-3.5">
         <div
           aria-hidden="true"
-          className="flex h-12 w-12 shrink-0 items-center justify-center rounded-control bg-brand font-heading text-size-16 font-bold text-on-accent"
+          className="flex h-12 w-12 shrink-0 items-center justify-center rounded-control bg-primary font-heading text-size-16 font-bold text-on-accent"
         >
           {initialsOf(user?.nombre, user?.apellido)}
         </div>

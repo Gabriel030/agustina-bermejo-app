@@ -20,7 +20,7 @@ function CardPaymentOption({ enabled, onSelect }) {
       <div
         className={cn(
           'mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-card',
-          enabled ? 'bg-brand text-on-accent' : 'bg-neutral-bg text-ink-faint',
+          enabled ? 'bg-primary text-on-accent' : 'bg-neutral-bg text-ink-faint',
         )}
       >
         <CreditCard size={20} />
@@ -110,7 +110,7 @@ export function AlumnoPagarSeleccion() {
               className="min-h-11 p-0 hover:bg-transparent active:translate-y-0"
             >
               <GlassCard className="flex items-start gap-4 p-5 transition-shadow hover:shadow-md">
-                <div className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-card bg-brand text-on-accent">
+                <div className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-card bg-primary text-on-accent">
                   <Banknote size={20} />
                 </div>
                 <div>

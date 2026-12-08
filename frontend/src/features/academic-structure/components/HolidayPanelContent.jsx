@@ -124,7 +124,7 @@ export function HolidayPanelContent({ holiday, initialDate, findByDate, titleId,
               <Label
                 key={option.value}
                 htmlFor={`holiday-type-${option.value}`}
-                className="flex min-h-11 cursor-pointer items-center gap-2 rounded-card border border-border px-2.5 has-[[data-state=checked]]:border-brand has-[[data-state=checked]]:bg-accent-soft"
+                className="flex min-h-11 cursor-pointer items-center gap-2 rounded-card border border-border px-2.5 has-[[data-state=checked]]:border-primary has-[[data-state=checked]]:bg-accent-soft"
               >
                 <RadioGroupItem id={`holiday-type-${option.value}`} value={option.value} />
                 <HolidayTypePill type={option.value} plain />

@@ -9,7 +9,7 @@ Hay un único diseño: la dirección B (plana). No hay registro de diseños ni s
 - Único archivo: `frontend/src/theme/tokens.css`. El bloque `:root` define el modo claro y `:root[data-theme='dark']` el oscuro.
 - Toda variable se declara en los dos bloques. Un test comprueba que el oscuro redefine las mismas variables de color que el claro.
 - Modo oscuro: `data-theme` en `<html>`, que maneja `context/ThemeContext.jsx` (`useTheme()`) y el script anti-flash de `frontend/index.html`.
-- Mapeo a utilidades Tailwind: `frontend/src/index.css` (`@theme inline`): `bg-surface`, `text-ink`, `text-on-accent`, `text-brand`, `shadow-popover`, `rounded-card`, etc.
+- Mapeo a utilidades Tailwind: `frontend/src/index.css` (`@theme inline`): `bg-surface`, `text-ink`, `text-on-accent`, `text-primary`, `shadow-popover`, `rounded-card`, etc.
 - Cada par texto/fondo nuevo se suma a `TEXT_PAIRS` en `frontend/src/theme/tokens.test.js` (contraste AA); cada par que no es texto, a `NON_TEXT_PAIRS` (3:1).
 
 ## Cómo restilizar
@@ -30,6 +30,14 @@ Hay un único diseño: la dirección B (plana). No hay registro de diseños ni s
 - Sombras: `--sh-card`, `--sh-overlay`, `--sh-dialog`, `--sh-popover`, `--sh-sticky-left`, `--sh-sticky-right`, `--sh-highlight-row`, `--btn-primary-shadow*`, `--seg-indicator-shadow`.
 - Botón primario, segmentado, navegación, tabla y pills: `--btn-*`, `--seg-*`, `--nav-*`, `--table-head*`, `--pill-*-fg`, `--row-*`.
 - Foco y superficies flotantes: `--focus-ring`, `--ring-surface`, `--popover-edge`.
+
+## Alias de color y mapa de tonos (DC-35, P-09)
+
+- Acento de marca: `primary` (`bg-primary`, `text-primary`, `border-primary`). `brand` queda retirado.
+- `accent` como utilidad de color queda retirado: el fondo pálido de hover y selección es `accent-soft` (`bg-accent-soft`). Nunca `text-accent-soft` para texto (sin contraste).
+- Peligro: `danger` (`text-danger`, `bg-danger-bg`). `destructive` queda retirado; la variante `destructive` de `Button` y `Badge` no cambia.
+- Neutro: `neutral-bg` y `neutral-ink`. `secondary` queda retirado; `text-muted-foreground` pasa a `text-ink-faint`. El fondo `muted` queda diferido: la guarda `noHandMadeNoticeBox` lo impide sin decisión; ver P-17 en `docs/cell/decisions.md` (recomendación: migrar esas cajas a `Card` en la rebanada de familia).
+- Mapa de tonos confirmado: pendiente = aviso; en curso = acento; cerrado, vencido o ausente = neutro. Aplicarlo estado por estado es trabajo de las rebanadas E36-F a E36-I, no de los tokens.
 
 ## Radios (DC-35, P-07)
 

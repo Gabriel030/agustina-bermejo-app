@@ -371,7 +371,7 @@ function SeccionFormInline({ subjectId, subjectStatus, courseSubjectId, subjectN
         type="button"
         variant="ghost"
         onClick={() => setAbierto(true)}
-        className="h-auto rounded-card px-3 py-2 text-size-13 text-brand hover:bg-accent-soft/50 hover:text-brand"
+        className="h-auto rounded-card px-3 py-2 text-size-13 text-primary hover:bg-accent-soft/50 hover:text-primary"
       >
         <Plus className="h-3.5 w-3.5" />
         Agregar comisión para {subjectName}

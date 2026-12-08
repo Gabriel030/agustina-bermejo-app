@@ -59,7 +59,7 @@ export function Stepper({
                 className={cn(
                   'flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-size-13 font-bold transition-colors duration-(--dur-base) ease-(--ease-out)',
                   state === 'valid' && 'bg-success text-on-accent',
-                  state === 'active' && 'bg-brand text-on-accent ring-4 ring-accent-soft',
+                  state === 'active' && 'bg-primary text-on-accent ring-4 ring-accent-soft',
                   state === 'invalid' && 'bg-danger text-on-accent',
                   state === 'visitedNeutral' && 'bg-neutral-bg text-ink',
                   (state === 'future' || state === 'locked') && 'bg-neutral-bg text-ink-faint',

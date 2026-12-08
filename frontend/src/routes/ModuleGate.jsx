@@ -11,7 +11,7 @@ export function ModuleGate({ role, path, children }) {
   if (modules.isLoading) {
     return (
       <div className="flex flex-1 items-center justify-center py-16" role="status" aria-label="Cargando">
-        <div className="h-8 w-8 animate-spin rounded-full border-2 border-brand border-t-transparent" />
+        <div className="h-8 w-8 animate-spin rounded-full border-2 border-primary border-t-transparent" />
       </div>
     );
   }
