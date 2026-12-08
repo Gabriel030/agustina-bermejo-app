@@ -89,7 +89,7 @@ describe('restyle regression guards', () => {
 
   it('flags an arbitrary rounded value but not rounded-[inherit]', () => {
     expect(findViolations('/src/features/x/A.jsx', 'const a = "rounded-[17px] md:rounded-t-[3px]";')).toHaveLength(2);
-    expect(findViolations('/src/features/x/A.jsx', 'const a = "rounded-[inherit] rounded-control rounded-control";')).toEqual([]);
+    expect(findViolations('/src/features/x/A.jsx', 'const a = "rounded-[inherit] rounded-control rounded-card";')).toEqual([]);
   });
 
   it('flags a gradient background outside ui but not inside it', () => {
