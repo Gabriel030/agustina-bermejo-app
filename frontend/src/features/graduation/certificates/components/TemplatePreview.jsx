@@ -34,7 +34,7 @@ function PreviewFrame({ templateKey, source, stamp }) {
       </div>
     );
   }
-  return <iframe src={url} title="Vista previa del certificado" className="aspect-[1/1.3] w-full rounded-md border border-border" />;
+  return <iframe src={url} title="Vista previa del certificado" className="aspect-[1/1.3] w-full rounded-control border border-border" />;
 }
 
 export function TemplatePreviewBody({ templateKey, template, canSeeDraft, dirty }) {

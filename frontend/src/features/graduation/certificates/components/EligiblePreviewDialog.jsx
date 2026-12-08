@@ -9,7 +9,7 @@ export function EligiblePreviewDialog({ preview, onClose }) {
           <DialogTitle>Vista previa</DialogTitle>
           <DialogDescription>Es solo una vista previa: no se emite ni queda registrada.</DialogDescription>
         </DialogHeader>
-        {preview && <iframe src={preview.url} title={previewLabel(preview.row)} className="h-[70vh] w-full rounded-md border-0" />}
+        {preview && <iframe src={preview.url} title={previewLabel(preview.row)} className="h-[70vh] w-full rounded-control border-0" />}
       </DialogContent>
     </Dialog>
   );

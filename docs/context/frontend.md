@@ -344,7 +344,7 @@ Dirección B (plana), aprobada con mockup antes de codificar. La fuente de verda
 - **`components/ui/` generado por CLI**: usar `npx shadcn add <x>` y revisar el
   resultado — dos veces generó imports rotos (`next-themes`, un paquete `cn` falso en
   vez de `@/lib/utils`) y variables CSS que no existen (`--popover`, `--radius`; las
-  reales son `--surface`, `--radius-lg`).
+  reales son `--surface`, `--radius-control`).
 - Estados de color semánticos siempre por token (`text-danger`, `bg-success-bg`,
   `border-success`), nunca literales.
 - Superficies: `bg-surface` (o `Card`); sin desenfoques de fondo ni degradés (los prohíbe `noLiteralBlur.test.js`), ni un `oklch(...)` a mano (no se adapta al modo oscuro).

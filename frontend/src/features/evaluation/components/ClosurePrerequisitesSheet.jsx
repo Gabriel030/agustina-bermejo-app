@@ -31,7 +31,7 @@ export function ClosurePrerequisitesSheet({ closureId, student, subjectName, onC
           {(data ?? []).map((item) => {
             const status = PREREQUISITE_STATUS[item.studentStatus] ?? { label: item.studentStatus, tone: 'neutral' };
             return (
-              <div key={item.subjectCode} className="flex flex-col gap-1 rounded-lg border border-border p-3">
+              <div key={item.subjectCode} className="flex flex-col gap-1 rounded-control border border-border p-3">
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-size-14 text-ink">
                     <span className="rounded bg-neutral-bg px-1.5 py-0.5 font-mono text-size-12 font-bold text-pill-neutral">{item.subjectCode}</span>{' '}

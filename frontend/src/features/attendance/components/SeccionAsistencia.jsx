@@ -82,7 +82,7 @@ function InasistenciasJustificadas({ registros }) {
       <div className="mb-2 text-size-12 font-semibold text-ink-faint">Inasistencias justificadas</div>
       <div className="flex flex-col gap-1.5">
         {justificadas.map((r) => (
-          <div key={r.id} className="flex flex-col gap-1 rounded-lg border border-border px-3 py-2 text-size-13">
+          <div key={r.id} className="flex flex-col gap-1 rounded-control border border-border px-3 py-2 text-size-13">
             <div className="flex items-center justify-between">
               <span className="text-ink">
                 {new Date(`${r.classDate}T00:00:00`).toLocaleDateString('es-AR', { day: 'numeric', month: 'long', year: 'numeric' })}
@@ -193,7 +193,7 @@ export function SeccionAsistencia({ sectionEnrollmentId }) {
                         disabled={dia.status !== 'ABSENT'}
                         onClick={() => setDiaSeleccionado(dia)}
                         title={TITULO_DIA[dia.status] ?? 'Justificar'}
-                        className={`flex h-7 w-7 items-center justify-center rounded-lg text-size-12 font-bold ${COLOR_DIA[dia.status] ?? 'bg-neutral-bg text-ink-faint'}`}
+                        className={`flex h-7 w-7 items-center justify-center rounded-control text-size-12 font-bold ${COLOR_DIA[dia.status] ?? 'bg-neutral-bg text-ink-faint'}`}
                       >
                         {Number(dia.classDate.split('-')[2])}
                       </button>

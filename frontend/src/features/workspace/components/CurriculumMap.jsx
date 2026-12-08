@@ -212,7 +212,7 @@ export function CurriculumMap({
               role="region"
               aria-label="Mapa del plan por año"
               tabIndex={scrolls ? 0 : undefined}
-              className={cn('md:overflow-x-auto', scrolls && 'rounded-lg focus-visible:ring-0 focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-(--focus-ring)')}
+              className={cn('md:overflow-x-auto', scrolls && 'rounded-control focus-visible:ring-0 focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-(--focus-ring)')}
             >
               <div
                 style={{ '--years': yearSections.length }}

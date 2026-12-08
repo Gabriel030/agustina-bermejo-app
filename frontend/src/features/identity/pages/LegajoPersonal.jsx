@@ -147,7 +147,7 @@ export function LegajoPersonal() {
                 {puedeAccionar && (
                   <div className="flex flex-col gap-4">
                     <h3 className="text-size-12 font-semibold uppercase tracking-wider text-ink-faint">Acciones</h3>
-                    <div className="flex flex-col divide-y divide-border rounded-lg border border-border">
+                    <div className="flex flex-col divide-y divide-border rounded-control border border-border">
                       <div className="flex items-center justify-between gap-4 px-4 py-3">
                         <div className="flex flex-col gap-0.5">
                           <span className="text-size-14 font-medium text-ink">Resetear contraseña</span>

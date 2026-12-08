@@ -98,7 +98,7 @@ function ScheduleDiffTable({ rows }) {
           <span className="text-ink-soft">{row.today}</span>
           <span
             className={cn(
-              'rounded-lg px-2 py-1',
+              'rounded-control px-2 py-1',
               row.unchanged ? 'text-ink-faint' : 'bg-accent-soft font-semibold text-ink',
             )}
           >

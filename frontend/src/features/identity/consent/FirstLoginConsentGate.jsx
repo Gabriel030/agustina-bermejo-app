@@ -50,7 +50,7 @@ export function FirstLoginConsentGate({ children }) {
         </p>
         <InstitutionalNoticesCheckbox id="first-login-notices" checked={accepted} onCheckedChange={setAccepted} />
         {saveError && (
-          <p ref={errorRef} tabIndex={-1} role="alert" className="rounded-lg bg-danger-bg px-3 py-2 text-xs font-medium text-danger">
+          <p ref={errorRef} tabIndex={-1} role="alert" className="rounded-control bg-danger-bg px-3 py-2 text-xs font-medium text-danger">
             No pudimos guardar tu aceptación. Intentá de nuevo.
           </p>
         )}

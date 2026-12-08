@@ -38,7 +38,7 @@ export function ClassroomModuleSelector({ shift, selection, onChange }) {
               aria-label={`Módulo ${module.index + 1}, ${module.startTime} a ${module.endTime}`}
               onClick={() => handleToggle(module.index)}
               className={cn(
-                'h-auto min-h-11 flex-col rounded-lg border px-2 py-1 text-size-12 transition-colors',
+                'h-auto min-h-11 flex-col rounded-control border px-2 py-1 text-size-12 transition-colors',
                 selected
                   ? 'border-accent-soft bg-accent-soft text-on-accent hover:bg-accent-soft hover:text-on-accent'
                   : 'border-surface-border bg-surface/50 text-ink hover:border-accent-soft',

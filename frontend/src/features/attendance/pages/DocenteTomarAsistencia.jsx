@@ -660,7 +660,7 @@ function BarraAsistenciaPorAlumno({ entrada, totalClases }) {
         onMouseLeave={() => setHover(false)}
       >
         {tooltip && hover && (
-          <div className="absolute -top-8 left-1/2 z-10 -translate-x-1/2 whitespace-nowrap rounded-md bg-ink px-2 py-1 text-size-12 font-semibold text-on-accent shadow-popover">
+          <div className="absolute -top-8 left-1/2 z-10 -translate-x-1/2 whitespace-nowrap rounded-control bg-ink px-2 py-1 text-size-12 font-semibold text-on-accent shadow-popover">
             {tooltip}
             <div className="absolute top-full left-1/2 -translate-x-1/2 border-4 border-transparent border-t-ink" />
           </div>

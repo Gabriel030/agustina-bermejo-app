@@ -44,7 +44,7 @@ export function InvoiceCoverageList({ invoices, underReview = [], count, amount,
                 <span
                   aria-hidden="true"
                   className={cn(
-                    'flex size-5 shrink-0 items-center justify-center rounded-md border',
+                    'flex size-5 shrink-0 items-center justify-center rounded-control border',
                     selected ? 'border-transparent bg-primary text-on-accent' : 'border-border',
                   )}
                 >
@@ -74,7 +74,7 @@ export function InvoiceCoverageList({ invoices, underReview = [], count, amount,
               aria-describedby={noteId}
               className="flex items-center gap-3 rounded-control border border-dashed border-border px-4 py-3"
             >
-              <span aria-hidden="true" className="size-5 shrink-0 rounded-md border border-dashed border-border" />
+              <span aria-hidden="true" className="size-5 shrink-0 rounded-control border border-dashed border-border" />
               <span className="flex min-w-0 flex-1 flex-col gap-0.5">
                 <span className="truncate text-sm font-semibold text-ink-soft">{invoice.title}</span>
                 <span id={noteId} className="text-xs text-ink-faint">Ya está en un comprobante en revisión</span>

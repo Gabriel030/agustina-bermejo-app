@@ -210,7 +210,7 @@ export function CourseSubjectPanel({ subject, open, onOpenChange }) {
             </dl>
             <section className="flex flex-col gap-2.5">
               <h3 className="font-heading text-size-14 font-semibold text-ink">Asistencia</h3>
-              <div className="grid grid-cols-3 gap-px overflow-hidden rounded-lg border border-border bg-border">
+              <div className="grid grid-cols-3 gap-px overflow-hidden rounded-control border border-border bg-border">
                 <Stat label="Clases" value={summary.classes} />
                 <Stat label="Ausentes" value={summary.absent} />
                 <Stat label="Justificadas" value={summary.justified} />

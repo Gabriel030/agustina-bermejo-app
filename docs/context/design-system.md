@@ -42,7 +42,8 @@ Hay un único diseño: la dirección B (plana). No hay registro de diseños ni s
 ## Radios (DC-35, P-07)
 
 - `rounded-xl` pasa a `rounded-card` (0,75 rem) y `rounded-2xl` pasa a `rounded-control` (0,5 rem); ya tenían esos valores, así que no cambia el aspecto. Los nombres `xl` y `2xl` quedan retirados (`retiredRadiusNames.test.js`).
-- Nombres vigentes: `rounded-control`, `rounded-card`, `rounded-dialog` (1 rem) y `rounded-full`.
+- `rounded-md` y `rounded-lg` pasan a `rounded-control` (0,5 rem), con sus variantes de esquina y responsive; `rounded-[var(--radius-md|lg)]` pasa a `rounded-[var(--radius-control)]`. Ya tenían ese valor, así que no cambia el aspecto. Los tokens `--r-md`, `--r-lg`, `--radius-md` y `--radius-lg` se retiran, y los nombres `md` y `lg` quedan retirados en `retiredRadiusNames.test.js`.
+- Nombres vigentes: `rounded-control`, `rounded-card`, `rounded-dialog` (1 rem) y `rounded-full`. Siguen sin decidirse `rounded-sm`, `rounded-3xl`, `rounded-4xl` y el `rounded` sin sufijo.
 
 ## Guardas automáticas
 

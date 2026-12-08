@@ -9,7 +9,7 @@ export function ResumenStep({ alumno, esAnonimo }) {
     <div className="flex flex-col gap-6">
       <h2 className="text-size-16 font-semibold text-ink">Resumen</h2>
 
-      <div className="rounded-lg border border-border p-4 flex flex-col gap-3">
+      <div className="rounded-control border border-border p-4 flex flex-col gap-3">
         <p className="text-size-12 font-semibold uppercase tracking-wide text-ink-faint">Datos personales</p>
         <Row label="Nombre" value={`${nombre} ${apellido}`} />
         <Row label="Email" value={email} />
@@ -17,7 +17,7 @@ export function ResumenStep({ alumno, esAnonimo }) {
       </div>
 
       {(dni || street || city) && (
-        <div className="rounded-lg border border-border p-4 flex flex-col gap-3">
+        <div className="rounded-control border border-border p-4 flex flex-col gap-3">
           <p className="text-size-12 font-semibold uppercase tracking-wide text-ink-faint">Datos de confirmación</p>
           {dni && <Row label={documentLabel(alumno.documentType)} value={dni} />}
           {street && <Row label="Domicilio" value={[street, number, floor].filter(Boolean).join(' ')} />}
@@ -28,7 +28,7 @@ export function ResumenStep({ alumno, esAnonimo }) {
       )}
 
       {esAnonimo ? (
-        <div className="flex gap-3 rounded-lg border border-accent-soft bg-accent-soft p-4">
+        <div className="flex gap-3 rounded-control border border-accent-soft bg-accent-soft p-4">
           <Mail size={18} className="mt-0.5 flex-shrink-0 text-primary" />
           <div>
             <p className="text-size-13 font-medium text-primary">Verificación de email pendiente</p>
@@ -38,7 +38,7 @@ export function ResumenStep({ alumno, esAnonimo }) {
           </div>
         </div>
       ) : (
-        <div className="flex gap-3 rounded-lg border border-accent-soft bg-accent-soft p-4">
+        <div className="flex gap-3 rounded-control border border-accent-soft bg-accent-soft p-4">
           <Mail size={18} className="mt-0.5 flex-shrink-0 text-primary" />
           <div>
             <p className="text-size-13 font-medium text-ink">Alumno confirmado</p>

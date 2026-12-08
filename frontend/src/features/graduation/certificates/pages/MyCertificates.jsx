@@ -169,7 +169,7 @@ export function MyCertificates() {
             <iframe
               src={preview.url}
               title={ownCertificatePreviewLabel(preview.certificate)}
-              className="h-[70vh] w-full rounded-md border-0"
+              className="h-[70vh] w-full rounded-control border-0"
             />
           )}
         </DialogContent>

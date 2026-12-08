@@ -15,7 +15,7 @@ function overlapsProposal(slot, proposal) {
 function SlotCard({ slot, proposal }) {
   const clashes = slot.overlapsInDates && overlapsProposal(slot, proposal);
   return (
-    <li className="flex flex-col gap-1 rounded-lg border border-surface-border p-2 text-size-12" data-clash={clashes}>
+    <li className="flex flex-col gap-1 rounded-control border border-surface-border p-2 text-size-12" data-clash={clashes}>
       <span className="font-semibold text-ink">
         {slot.startTime}–{slot.endTime}
       </span>

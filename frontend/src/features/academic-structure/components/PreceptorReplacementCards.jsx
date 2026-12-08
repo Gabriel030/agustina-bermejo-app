@@ -14,7 +14,7 @@ function ReplacementCard({ coverage, onAction }) {
   const status = replacementStatus(coverage);
   const action = replacementActionFor(coverage);
   return (
-    <li className="flex flex-col gap-3 rounded-lg border border-border bg-card p-4">
+    <li className="flex flex-col gap-3 rounded-control border border-border bg-card p-4">
       <div className="flex flex-col gap-1">
         <h3 className="text-size-14 font-semibold text-ink">
           {coverage.holderName} → {coverage.replacementName}

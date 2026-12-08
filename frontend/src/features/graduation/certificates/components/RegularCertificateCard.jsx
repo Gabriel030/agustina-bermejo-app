@@ -61,7 +61,7 @@ function PastCertificates({ state }) {
       <h3 className="font-heading text-size-16 font-semibold text-ink">Historial</h3>
       <ul className="flex flex-col gap-1 text-size-14 text-ink-soft">
         {past.map((certificate) => (
-          <li key={certificate.id} className="flex flex-wrap justify-between gap-x-3 rounded-lg px-3 py-2">
+          <li key={certificate.id} className="flex flex-wrap justify-between gap-x-3 rounded-control px-3 py-2">
             <span>Emitida el {formatearFechaCorta(certificate.issuedAt)}</span>
             <span>
               {certificate.status === 'REVOKED' ? 'Revocada' : `Venció el ${formatearFechaCorta(certificate.expiresAt)}`} · sin
