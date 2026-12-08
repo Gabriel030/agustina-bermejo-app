@@ -183,7 +183,7 @@ export function CurriculumMap({
       {selectedSubject && !panelOpen && (
         <div
           role="status"
-          className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-xl border border-primary bg-accent-soft px-3 py-2 text-size-13 text-ink"
+          className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-card border border-primary bg-accent-soft px-3 py-2 text-size-13 text-ink"
         >
           <span className="min-w-0 font-semibold">Resaltando correlativas de {selectedSubject.subjectName}</span>
           <Button variant="outline" className="h-11" onClick={() => setPanelOpen(true)}>

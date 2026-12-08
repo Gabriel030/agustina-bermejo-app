@@ -6,7 +6,7 @@ import { refundMethodLabel } from './refundRequests';
 function PreviewPart({ part }) {
   const destination = [part.destinationAccount, part.destinationHolder].filter(Boolean).join(' · ');
   return (
-    <li className="flex items-start justify-between gap-4 rounded-2xl px-4 py-3 transition-colors hover:bg-neutral-bg/60">
+    <li className="flex items-start justify-between gap-4 rounded-control px-4 py-3 transition-colors hover:bg-neutral-bg/60">
       <div className="flex min-w-0 flex-col">
         <span className="text-sm font-medium text-ink">
           Pago #{part.paymentId} · {refundMethodLabel(part.methodType)}
@@ -23,7 +23,7 @@ function PreviewPart({ part }) {
 function Approver({ isDirector }) {
   const Icon = isDirector ? CheckCircle2 : Clock;
   return (
-    <div className="flex items-start gap-3 rounded-2xl bg-neutral-bg px-4 py-3">
+    <div className="flex items-start gap-3 rounded-control bg-neutral-bg px-4 py-3">
       <Icon className={isDirector ? 'mt-0.5 size-4 text-success' : 'mt-0.5 size-4 text-warning'} aria-hidden="true" />
       <div className="flex flex-col text-sm">
         <span className="font-semibold text-ink">{isDirector ? 'Se aprueba ahora' : 'Lo aprueba la dirección'}</span>

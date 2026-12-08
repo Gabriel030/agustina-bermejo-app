@@ -21,7 +21,7 @@ function ConflictsNotice({ preview }) {
     return <p className="text-size-12 text-ink-faint">Sin conflictos con el nuevo horario.</p>;
   }
   return (
-    <div role="alert" className="flex flex-col gap-1 rounded-xl border border-danger/40 p-3">
+    <div role="alert" className="flex flex-col gap-1 rounded-card border border-danger/40 p-3">
       <span className="text-size-12 font-semibold text-danger">Conflictos con el nuevo horario</span>
       <ul className="flex flex-col gap-0.5 text-size-13 text-ink">
         {conflicts.map((conflict, index) => (

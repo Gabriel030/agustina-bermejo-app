@@ -86,7 +86,7 @@ function DecisionPanel({ detail, inboxHref }) {
         {decisionReason && <KeyValue label={request.status === 'APPROVED' ? 'Nota' : 'Motivo'}>{decisionReason}</KeyValue>}
       </dl>
       {failed && (
-        <div role="alert" className="flex items-start gap-3 rounded-2xl border border-warning/30 bg-warning-bg px-4 py-3 text-sm">
+        <div role="alert" className="flex items-start gap-3 rounded-control border border-warning/30 bg-warning-bg px-4 py-3 text-sm">
           <AlertTriangle className="mt-0.5 size-4 shrink-0 text-warning" aria-hidden="true" />
           <div className="flex flex-col gap-0.5">
             <span className="font-semibold text-ink">Aprobada, pero no se pudo ejecutar.</span>

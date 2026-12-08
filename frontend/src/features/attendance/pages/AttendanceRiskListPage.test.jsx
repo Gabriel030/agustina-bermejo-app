@@ -173,7 +173,7 @@ describe('AttendanceRiskListPage', () => {
     renderPage();
 
     const name = await screen.findByRole('link', { name: 'Ver detalle de Lucía Gómez, Matemática I' });
-    const card = name.closest('.rounded-2xl');
+    const card = name.closest('.rounded-control');
     expect(card).not.toBeNull();
     expect(within(card).getByText('3 de 8 clases · máx. 25 %')).toBeInTheDocument();
     expect(within(card).getByText('08/09/2025')).toBeInTheDocument();

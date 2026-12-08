@@ -88,7 +88,7 @@ export function RosterSegmento({ abierto, titulo, descripcion, destinatarios, se
         )}
 
         {!isLoading && !isError && lista.length > 0 && (
-          <div className="max-h-80 overflow-auto rounded-xl border border-border">
+          <div className="max-h-80 overflow-auto rounded-card border border-border">
             <DataTable
               columns={columnasDeRoster}
               data={lista}

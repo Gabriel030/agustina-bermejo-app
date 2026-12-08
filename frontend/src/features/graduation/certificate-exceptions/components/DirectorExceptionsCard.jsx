@@ -78,7 +78,7 @@ export function DirectorExceptionsCard() {
       </div>
       <Link
         to={DIRECTOR_EXCEPTIONS_PATH}
-        className="flex items-center justify-end gap-1 rounded-xl px-2 text-size-12-5 font-semibold text-primary hover:underline"
+        className="flex items-center justify-end gap-1 rounded-card px-2 text-size-12-5 font-semibold text-primary hover:underline"
       >
         {pendingLinkLabel(pending.isError ? 0 : total)}
         <ChevronRight className="h-4 w-4" aria-hidden="true" />

@@ -27,7 +27,7 @@ export function WhatsAppStatusCard({ setting, readOnly, approvedTemplates, onTog
   return (
     <GlassCard className="flex flex-col gap-5 p-5" aria-label="Estado de WhatsApp" role="region">
       <div className="flex flex-wrap items-center gap-4">
-        <span className={cn('flex size-12 shrink-0 items-center justify-center rounded-xl', iconTone(setting))} aria-hidden="true">
+        <span className={cn('flex size-12 shrink-0 items-center justify-center rounded-card', iconTone(setting))} aria-hidden="true">
           <MessageCircle className="size-6" />
         </span>
         <div className="flex min-w-0 flex-1 basis-56 flex-col gap-1">

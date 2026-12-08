@@ -31,7 +31,7 @@ export function ExamPicker({ carreraId, value, onChange, disabled }) {
             <label
               key={registration.id}
               htmlFor={id}
-              className="flex min-h-14 cursor-pointer items-center gap-3 rounded-xl border border-border bg-surface px-3 py-2.5 has-[[data-state=checked]]:border-accent has-[[data-state=checked]]:bg-accent-soft"
+              className="flex min-h-14 cursor-pointer items-center gap-3 rounded-card border border-border bg-surface px-3 py-2.5 has-[[data-state=checked]]:border-accent has-[[data-state=checked]]:bg-accent-soft"
             >
               <RadioGroupItem id={id} value={String(registration.id)} />
               <span className="flex flex-col">

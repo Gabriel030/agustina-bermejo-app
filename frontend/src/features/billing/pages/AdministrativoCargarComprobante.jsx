@@ -130,16 +130,16 @@ function ReviewStep({ student, draft, uploaderName, state, onBack, onSend, onVie
             <span className="text-base tabular-nums">{money(draft.amount, draft.currency)}</span>
           </SummaryRow>
         </div>
-        <p className="rounded-xl bg-neutral-bg px-4 py-3 text-sm text-ink-soft">
+        <p className="rounded-card bg-neutral-bg px-4 py-3 text-sm text-ink-soft">
           Lo cargás {uploaderName}. Queda registrado como carga de secretaría y pendiente de revisión.
         </p>
         {state.message && (
-          <p role="alert" className="rounded-xl border border-danger/40 bg-danger-bg p-4 text-sm text-ink">
+          <p role="alert" className="rounded-card border border-danger/40 bg-danger-bg p-4 text-sm text-ink">
             {state.message}
           </p>
         )}
         {state.unconfirmed && (
-          <div role="alert" className="flex flex-col gap-3 rounded-xl border border-danger/40 bg-danger-bg p-4">
+          <div role="alert" className="flex flex-col gap-3 rounded-card border border-danger/40 bg-danger-bg p-4">
             <div className="flex flex-col gap-0.5">
               <span className="text-sm font-bold text-ink">No pudimos confirmar si se cargó</span>
               <span className="text-sm text-ink-soft">
@@ -195,7 +195,7 @@ function ResultStep({ student, draft, uploaderName, onBackToAccount, onGoToRecei
           {rows.map((row) => {
             const info = RESULT_ROW[row.outcome];
             return (
-              <li key={row.id} className="flex items-center justify-between gap-3 rounded-2xl border border-border px-4 py-3">
+              <li key={row.id} className="flex items-center justify-between gap-3 rounded-control border border-border px-4 py-3">
                 <span className="flex min-w-0 flex-col gap-0.5">
                   <span className="text-sm font-semibold text-ink">{row.title}</span>
                   <span className={row.outcome === 'protected' ? 'text-xs text-success' : 'text-xs text-ink-faint'}>{info.note}</span>
@@ -206,7 +206,7 @@ function ResultStep({ student, draft, uploaderName, onBackToAccount, onGoToRecei
           })}
         </ul>
         {excess > 0.004 && (
-          <p role="note" className="rounded-xl border border-warning/40 bg-warning-bg p-4 text-sm text-ink">
+          <p role="note" className="rounded-card border border-warning/40 bg-warning-bg p-4 text-sm text-ink">
             Se transfirieron {money(excess, draft.currency)} de más. Quedan como saldo a favor del alumno cuando se apruebe.
           </p>
         )}
@@ -292,7 +292,7 @@ export function AdministrativoCargarComprobante() {
 
   let content;
   if (isLoading || !student) {
-    content = <Skeleton className="h-64 w-full rounded-2xl" />;
+    content = <Skeleton className="h-64 w-full rounded-control" />;
   } else if (isError) {
     content = (
       <GlassCard className="p-6 text-center text-sm text-ink-faint">No pudimos cargar la cuenta del alumno. Recargá la página.</GlassCard>

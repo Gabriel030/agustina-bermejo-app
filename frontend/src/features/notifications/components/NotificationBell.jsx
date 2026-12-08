@@ -67,7 +67,7 @@ export function NotificationBell() {
                 ? `Notificaciones, ${noLeidas} sin leer`
                 : 'Notificaciones'
           }
-          className="h-11 w-11 rounded-xl bg-surface text-ink-faint hover:bg-muted"
+          className="h-11 w-11 rounded-card bg-surface text-ink-faint hover:bg-muted"
         >
           <Bell aria-hidden="true" className="size-[17px]" />
           {badgeFailed && (
@@ -92,7 +92,7 @@ export function NotificationBell() {
         align="end"
         aria-label="Notificaciones"
         sideOffset={8}
-        className="flex max-h-[26rem] w-[min(22rem,calc(100vw-2.5rem))] flex-col gap-0 overflow-hidden rounded-xl border border-border bg-surface p-0 text-ink shadow-overlay"
+        className="flex max-h-[26rem] w-[min(22rem,calc(100vw-2.5rem))] flex-col gap-0 overflow-hidden rounded-card border border-border bg-surface p-0 text-ink shadow-overlay"
       >
         <div className="flex shrink-0 items-center gap-2 border-b border-border px-4 py-2.5 font-heading text-size-13 font-semibold text-ink">
           Notificaciones

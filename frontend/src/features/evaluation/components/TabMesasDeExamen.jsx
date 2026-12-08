@@ -90,7 +90,7 @@ export function LlamadosDisponibles({ subjectId, programSectionEnrollmentId, mis
         return (
           <div
             key={mesa.id}
-            className={`flex flex-col gap-2 rounded-xl border border-border px-4 py-3 sm:flex-row sm:items-center sm:justify-between ${
+            className={`flex flex-col gap-2 rounded-card border border-border px-4 py-3 sm:flex-row sm:items-center sm:justify-between ${
               bloqueadaPorOtra ? 'bg-(--disabled-bg)' : ''
             }`}
           >
@@ -193,7 +193,7 @@ export function TabMesasDeExamen({ carreraId }) {
         ) : inscripcionesFallaron || mesasFallaron ? (
           <LoadErrorState onRetry={recargarTodo} resource="tus mesas de examen" bare />
         ) : regulares.length === 0 ? (
-          <div className="rounded-xl border border-border bg-surface p-8">
+          <div className="rounded-card border border-border bg-surface p-8">
             <EmptyState
               title="No tenés materias pendientes de final"
               description="Cuando termines de cursar una materia y quedes con la cursada regular, la vas a ver acá para inscribirte a un llamado."
@@ -247,13 +247,13 @@ export function TabMesasDeExamen({ carreraId }) {
       ) : mesasFallaron ? (
         <LoadErrorState onRetry={recargarMesas} resource="tus inscripciones a mesas" bare />
       ) : !misMesas || misMesas.length === 0 ? (
-        <div className="rounded-xl border border-border bg-surface p-8">
+        <div className="rounded-card border border-border bg-surface p-8">
           <EmptyState title="Todavía no te inscribiste a ninguna mesa" description="Cuando te inscribas a un llamado, lo vas a ver acá." />
         </div>
       ) : (
         <div className="flex flex-col gap-2">
           {misMesas.map((mia) => (
-            <div key={mia.id} className="flex flex-col gap-2 rounded-xl border border-border bg-surface px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+            <div key={mia.id} className="flex flex-col gap-2 rounded-card border border-border bg-surface px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
               <div>
                 <div className="text-size-13-5 font-semibold text-ink">{mia.examBoard.subjectName}</div>
                 <div className="text-size-12 text-ink-faint">

@@ -6,7 +6,7 @@ const chip = cva(
   {
     variants: {
       variant: {
-        card: 'items-baseline rounded-xl border border-border bg-surface px-3.5 py-2 hover:bg-neutral-bg',
+        card: 'items-baseline rounded-card border border-border bg-surface px-3.5 py-2 hover:bg-neutral-bg',
         inline: 'items-baseline rounded-lg border border-transparent px-3 py-1.5 hover:bg-neutral-bg/60',
         segmented: 'relative z-10 items-center rounded-(--r-seg-indicator) px-3.5 font-semibold duration-(--dur-base) max-sm:justify-between',
       },

@@ -135,7 +135,7 @@ function RequestDialog({ enrollmentId, quote, keyFor, onClose }) {
           <DialogDescription>Ahora no pagás nada: primero reservamos el precio y después tenés un plazo para pagar.</DialogDescription>
         </DialogHeader>
         <div className="flex flex-col gap-3">
-          <div className="flex items-center justify-between rounded-xl bg-neutral-bg px-4 py-3">
+          <div className="flex items-center justify-between rounded-card bg-neutral-bg px-4 py-3">
             <span className="text-sm text-ink-soft">Total del año</span>
             <span className="text-xl font-semibold tabular-nums text-ink">{formatMoney(quote.total)}</span>
           </div>
@@ -241,7 +241,7 @@ function Offer({ enrollmentId, programName, eligibility, lastDiscarded, primary 
   return (
     <Frame title={`Pagá el año completo · ${programName}`} pill={!quote.discount && <StatusPill tone="neutral">Sin promoción</StatusPill>}>
       {lastDiscarded && (
-        <div className="flex items-start gap-2 rounded-xl bg-neutral-bg px-3 py-2 text-size-13 text-ink-soft">
+        <div className="flex items-start gap-2 rounded-card bg-neutral-bg px-3 py-2 text-size-13 text-ink-soft">
           <Info size={14} className="mt-0.5 shrink-0" />
           <span>
             {DISCARDED_TITLES[lastDiscarded.discardReason] ?? 'Pedido anterior descartado'}
@@ -323,7 +323,7 @@ function Tracking({ request, programName, primary }) {
         <span className="text-2xl font-semibold tabular-nums text-ink">{formatMoney(request.total)}</span>
         <span className="text-size-13 text-ink-soft">Pagalo antes del {formatDateTime(request.paymentDeadline)}</span>
       </div>
-      <div className="rounded-xl bg-neutral-bg px-4 py-3 text-size-13 text-ink-soft">
+      <div className="rounded-card bg-neutral-bg px-4 py-3 text-size-13 text-ink-soft">
         <p className="font-semibold text-ink">Cómo sigue</p>
         <ul className="mt-1 list-disc pl-5">
           <li>Transferí el total y subí el comprobante.</li>

@@ -24,9 +24,9 @@ const buttonVariants = cva(
         subtle: "text-ink-faint hover:text-ink",
         "ghost-destructive":
           "text-ink-faint hover:bg-danger/10 hover:text-danger",
-        row: "rounded-2xl border-0 hover:bg-neutral-bg/60",
+        row: "rounded-control border-0 hover:bg-neutral-bg/60",
         "row-card":
-          "rounded-xl border-border bg-surface hover:bg-neutral-bg",
+          "rounded-card border-border bg-surface hover:bg-neutral-bg",
         primary:
           "rounded-(--r-btn-primary) border-(--btn-primary-border) disabled:border-(--border) disabled:bg-(--disabled-bg) bg-(--btn-primary-bg) font-semibold text-on-accent shadow-(--btn-primary-shadow) hover:bg-(--btn-primary-bg-hover) hover:shadow-(--btn-primary-shadow-hover)",
       },

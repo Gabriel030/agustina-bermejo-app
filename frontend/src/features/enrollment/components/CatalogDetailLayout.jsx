@@ -65,7 +65,7 @@ export function CatalogDetailLayout({ backTo, title, summary, action, hiddenNoti
         </Notice>
       )}
 
-      <div className="aspect-video w-full rounded-xl bg-brand/20 flex items-center justify-center">
+      <div className="aspect-video w-full rounded-card bg-brand/20 flex items-center justify-center">
         <span className="text-size-14 font-semibold text-ink-faint">Video introductorio próximamente</span>
       </div>
 
