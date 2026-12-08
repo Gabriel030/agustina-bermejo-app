@@ -39,6 +39,11 @@ Hay un único diseño: la dirección B (plana). No hay registro de diseños ni s
 - Neutro: `neutral-bg` y `neutral-ink`. `secondary` queda retirado; `text-muted-foreground` pasa a `text-ink-faint`. El fondo `muted` queda diferido: la guarda `noHandMadeNoticeBox` lo impide sin decisión; ver P-17 en `docs/cell/decisions.md` (recomendación: migrar esas cajas a `Card` en la rebanada de familia).
 - Mapa de tonos confirmado: pendiente = aviso; en curso = acento; cerrado, vencido o ausente = neutro. Aplicarlo estado por estado es trabajo de las rebanadas E36-F a E36-I, no de los tokens.
 
+## Radios (DC-35, P-07)
+
+- `rounded-xl` pasa a `rounded-card` (0,75 rem) y `rounded-2xl` pasa a `rounded-control` (0,5 rem); ya tenían esos valores, así que no cambia el aspecto. Los nombres `xl` y `2xl` quedan retirados (`retiredRadiusNames.test.js`).
+- Nombres vigentes: `rounded-control`, `rounded-card`, `rounded-dialog` (1 rem) y `rounded-full`.
+
 ## Guardas automáticas
 
 - `tokens.test.js`: paridad de variables entre claro y oscuro, contraste AA de `TEXT_PAIRS`, 3:1 de `NON_TEXT_PAIRS`, botón primario deshabilitado distinguible del habilitado, colores dentro de sRGB.

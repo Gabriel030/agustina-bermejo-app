@@ -402,7 +402,7 @@ export function TabHistorial({ type, sectionId, returnRequest }) {
   return (
     <div className="flex flex-col gap-4 pt-4">
       {returnRequest && (
-        <div role="status" className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-accent-soft px-4 py-3 text-size-13 text-ink">
+        <div role="status" className="flex flex-wrap items-center justify-between gap-2 rounded-card bg-accent-soft px-4 py-3 text-size-13 text-ink">
           <span>
             Pedido #{returnRequest.id} rechazado: clase del {formatDate(returnRequest.classDate)}, {returnRequest.studentName}.
             {returnRequest.rejectionReason ? ` Motivo: ${returnRequest.rejectionReason}` : ''} Podés volver a pedir el cambio.

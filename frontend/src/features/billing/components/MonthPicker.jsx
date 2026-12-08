@@ -91,7 +91,7 @@ function Cell({ label, name, reason, selected, current, focusable, cellRef, onSe
         tabIndex={focusable ? 0 : -1}
         onClick={reason ? undefined : onSelect}
         className={cn(
-          'relative h-11 rounded-xl border-[1.5px] border-transparent text-sm font-bold lowercase tabular-nums transition-colors focus-visible:ring-0 focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-(--focus-ring)',
+          'relative h-11 rounded-card border-[1.5px] border-transparent text-sm font-bold lowercase tabular-nums transition-colors focus-visible:ring-0 focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-(--focus-ring)',
           !selected && !reason && 'hover:bg-accent-soft',
           current && !selected && 'border-primary',
           selected && 'bg-primary text-on-accent',
@@ -243,7 +243,7 @@ export function MonthPicker({ value, onChange, minMonth, maxMonth, currentMonth,
         <PopoverTrigger asChild>{trigger}</PopoverTrigger>
         <PopoverContent
           align="start"
-          className="w-[min(18rem,calc(100vw-2rem))] gap-0 rounded-2xl bg-dialog-bg p-3"
+          className="w-[min(18rem,calc(100vw-2rem))] gap-0 rounded-control bg-dialog-bg p-3"
           onKeyDown={closeWhenTabLeaves}
           onOpenAutoFocus={(event) => {
             event.preventDefault();

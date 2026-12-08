@@ -6,7 +6,7 @@ import { REFUND_PART_STATUS } from '../refunds/refundRequests';
 export function PendingRefundsNotice({ title, message, parts }) {
   return (
     <div className="flex flex-col gap-3">
-      <div role="alert" className="flex items-start gap-3 rounded-2xl border border-warning/30 bg-warning-bg px-4 py-3">
+      <div role="alert" className="flex items-start gap-3 rounded-control border border-warning/30 bg-warning-bg px-4 py-3">
         <AlertTriangle className="mt-0.5 size-4 shrink-0 text-warning" aria-hidden="true" />
         <div className="flex min-w-0 flex-1 flex-col gap-0.5 text-sm">
           <span className="font-semibold text-ink">{title}</span>
@@ -14,7 +14,7 @@ export function PendingRefundsNotice({ title, message, parts }) {
         </div>
       </div>
       {parts.length > 0 && (
-        <section aria-label="Reembolsos pendientes de este pago" className="flex flex-col gap-2 rounded-xl bg-neutral-bg px-4 py-3 text-sm">
+        <section aria-label="Reembolsos pendientes de este pago" className="flex flex-col gap-2 rounded-card bg-neutral-bg px-4 py-3 text-sm">
           <h3 className="font-heading text-sm font-semibold text-ink">Reembolsos pendientes de este pago</h3>
           {parts.map((part) => {
             const status = REFUND_PART_STATUS[part.status] ?? { label: part.status, tone: 'neutral' };

@@ -199,7 +199,7 @@ export function NotificationMatrix() {
         </Table>
       </div>
       {emailOffForCollection && (
-        <p role="status" className="rounded-xl bg-neutral-bg px-3 py-2 text-xs text-ink-soft">
+        <p role="status" className="rounded-card bg-neutral-bg px-3 py-2 text-xs text-ink-soft">
           Si apagás el mail, no te escribimos antes del vencimiento de cada cuota. Vas a seguir viendo el aviso en la app y
           vas a recibir por mail los avisos de cuota vencida y de deuda.
         </p>

@@ -37,7 +37,7 @@ export function InvoiceCoverageList({ invoices, underReview = [], count, amount,
                 aria-describedby={noteId}
                 onClick={() => onPick(index + 1 === count ? Math.max(1, index) : index + 1)}
                 className={cn(
-                  'flex w-full items-center gap-3 rounded-2xl border px-4 py-3 text-left transition-colors',
+                  'flex w-full items-center gap-3 rounded-control border px-4 py-3 text-left transition-colors',
                   selected ? 'border-primary/40 bg-accent-soft/50' : 'border-border hover:bg-neutral-bg/60',
                 )}
               >
@@ -72,7 +72,7 @@ export function InvoiceCoverageList({ invoices, underReview = [], count, amount,
             <li
               key={invoice.id}
               aria-describedby={noteId}
-              className="flex items-center gap-3 rounded-2xl border border-dashed border-border px-4 py-3"
+              className="flex items-center gap-3 rounded-control border border-dashed border-border px-4 py-3"
             >
               <span aria-hidden="true" className="size-5 shrink-0 rounded-md border border-dashed border-border" />
               <span className="flex min-w-0 flex-1 flex-col gap-0.5">

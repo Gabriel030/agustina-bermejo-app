@@ -114,7 +114,7 @@ function AvatarUpload() {
         size="inline"
         onClick={() => fileRef.current?.click()}
         disabled={subir.isPending}
-        className="group relative size-16 shrink-0 overflow-hidden rounded-2xl hover:bg-transparent hover:opacity-90"
+        className="group relative size-16 shrink-0 overflow-hidden rounded-control hover:bg-transparent hover:opacity-90"
       >
         {avatarUrl ? (
           <img src={avatarUrl} alt="Avatar" className="h-full w-full object-cover" />

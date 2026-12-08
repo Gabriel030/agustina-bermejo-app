@@ -100,7 +100,7 @@ export function CalendarioConfiguracion({ config, form, feriados }) {
         {mesesVisibles.map(({ anio, mes, clave }) => {
           const grilla = construirGrillaDeMes(anio, mes);
           return (
-            <div key={clave} className="rounded-2xl border border-border bg-surface p-2.5">
+            <div key={clave} className="rounded-control border border-border bg-surface p-2.5">
               <div className="mb-1.5 text-center text-size-12 font-bold text-ink">{grilla.nombre}</div>
               <div className="grid grid-cols-7 gap-0.5 text-center text-size-12 font-bold text-ink-faint">
                 {NOMBRES_DIA_SEMANA.map((d) => (

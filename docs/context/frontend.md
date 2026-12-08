@@ -24,7 +24,7 @@ lo ya construido en la Fase 1 (Fundación técnica y login) la sigue; lo que fal
    a mano. Ejemplo: `Button` tiene `primary/default/outline/secondary/ghost/destructive/
    link` (+ prop `loading`); `TabsList` usa `variant="line"` (subrayado de acento,
    mismo lenguaje que la barra superior) como estándar en este proyecto.
-4. **Patrón de filas clickeables**: `rounded-2xl px-4 py-3 transition-colors
+4. **Patrón de filas clickeables**: `rounded-control px-4 py-3 transition-colors
    hover:bg-neutral-bg/60` + `ChevronRight` al final, dentro de un contenedor
    `flex flex-col gap-1`. No usar `divide-y divide-border` — fue descartado a favor
    de este patrón (ver DocenteMisComisiones, PadronAlumnos).

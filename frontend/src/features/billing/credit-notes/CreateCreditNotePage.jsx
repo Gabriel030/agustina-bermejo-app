@@ -83,7 +83,7 @@ function CreditNoteSummary({ draft, creditBalance, creditQuery, onCancelInstead 
         <span className="text-lg font-semibold tabular-nums text-ink">{formatMoney(total)}</span>
       </div>
       {draft.equalsDebt && (
-        <div role="alert" className="rounded-xl border border-danger/30 bg-danger-bg px-3 py-2 text-sm text-ink">
+        <div role="alert" className="rounded-card border border-danger/30 bg-danger-bg px-3 py-2 text-sm text-ink">
           Esa nota cubre toda la deuda. Para dejar la cuota sin efecto usá{' '}
           <Button variant="text" size="inline" type="button" onClick={onCancelInstead} className="font-semibold text-primary underline">
             Cancelar cuota
@@ -274,7 +274,7 @@ export function CreateCreditNotePage() {
             <h2 className="font-heading text-base font-semibold text-ink">Resumen</h2>
             <CreditNoteSummary draft={draft} creditBalance={creditBalance} creditQuery={creditQuery} onCancelInstead={handleCancelInstead} onRetry={handleSubmit} retrying={mutation.isPending} />
             {!executesImmediately && (
-              <div className="flex items-start gap-2 rounded-xl border border-warning/30 bg-warning-bg px-3 py-2 text-sm text-ink">
+              <div className="flex items-start gap-2 rounded-card border border-warning/30 bg-warning-bg px-3 py-2 text-sm text-ink">
                 <Info className="mt-0.5 size-4 shrink-0 text-warning" aria-hidden="true" />
                 <span>Necesita autorización de la dirección.</span>
               </div>
@@ -310,7 +310,7 @@ export function CreateCreditNotePage() {
             <p className="text-sm text-ink-soft">{form.justification.trim()}</p>
           </div>
 
-          <div className="flex items-start gap-3 rounded-2xl border border-border bg-neutral-bg px-4 py-3 text-sm text-ink">
+          <div className="flex items-start gap-3 rounded-control border border-border bg-neutral-bg px-4 py-3 text-sm text-ink">
             <Info className="mt-0.5 size-4 shrink-0 text-ink-soft" aria-hidden="true" />
             <span>
               {draft.paid
@@ -320,7 +320,7 @@ export function CreateCreditNotePage() {
             </span>
           </div>
           {!executesImmediately && (
-            <div className="flex items-start gap-3 rounded-2xl border border-warning/30 bg-warning-bg px-4 py-3 text-sm text-ink">
+            <div className="flex items-start gap-3 rounded-control border border-warning/30 bg-warning-bg px-4 py-3 text-sm text-ink">
               <Info className="mt-0.5 size-4 shrink-0 text-warning" aria-hidden="true" />
               <span>
                 <strong>Necesita autorización de la dirección.</strong> No se aplica hasta que la apruebe.

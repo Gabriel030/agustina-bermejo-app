@@ -43,7 +43,7 @@ export function ClassroomWeekOccupancy({ classroomId, classroomName, termId, pro
           Volver a la lista
         </Button>
       </div>
-      {isLoading && <Skeleton className="h-[160px] w-full rounded-xl" />}
+      {isLoading && <Skeleton className="h-[160px] w-full rounded-card" />}
       {isError && <EmptyState title="No pudimos cargar la semana del aula." className="py-6" />}
       {data && (
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">

@@ -51,7 +51,7 @@ export function CarreraEditarDatos() {
 
   return (
     <PageContainer>
-      <Skeleton className="h-8 w-64 rounded-xl" />
+      <Skeleton className="h-8 w-64 rounded-card" />
     </PageContainer>
   );
 }

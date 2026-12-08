@@ -11,7 +11,7 @@ export function ResponsiveFormDialog({ title, description, pending = false, onCl
   if (compact) {
     return (
       <Sheet open onOpenChange={onOpenChange}>
-        <SheetContent side="bottom" className="max-h-[90dvh] overflow-y-auto rounded-t-2xl p-4">
+        <SheetContent side="bottom" className="max-h-[90dvh] overflow-y-auto rounded-t-control p-4">
           <SheetHeader className="p-0">
             <SheetTitle>{title}</SheetTitle>
             {description && <SheetDescription>{description}</SheetDescription>}

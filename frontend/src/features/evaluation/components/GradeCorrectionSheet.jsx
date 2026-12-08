@@ -23,7 +23,7 @@ function ItemRow({ column, cell, highlighted, periodEnded, onHistory, onCorrect 
   const correctable = isCorrectableCell(cell) && !periodEnded;
   const reason = periodEnded ? 'El plazo de corrección terminó' : 'Solo se corrigen notas publicadas';
   return (
-    <div className={cn('flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-border p-3', highlighted && 'bg-accent-soft')}>
+    <div className={cn('flex flex-wrap items-center justify-between gap-2 rounded-control border border-border p-3', highlighted && 'bg-accent-soft')}>
       <div className="min-w-[96px] flex-1">
         <b className="text-size-14 text-ink">{label}</b>
       </div>
@@ -85,7 +85,7 @@ export function GradeCorrectionSheet({ student, columns, anchorKey, sectionId, k
 
   return (
     <Sheet open={Boolean(student)} onOpenChange={handleOpenChange}>
-      <SheetContent side={compact ? 'bottom' : 'right'} className={cn('overflow-y-auto p-4', compact && 'max-h-[88vh] rounded-t-2xl')}>
+      <SheetContent side={compact ? 'bottom' : 'right'} className={cn('overflow-y-auto p-4', compact && 'max-h-[88vh] rounded-t-control')}>
         {student && (
           <>
             <SheetHeader className="p-0">

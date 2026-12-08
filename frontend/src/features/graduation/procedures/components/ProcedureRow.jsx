@@ -46,7 +46,7 @@ export function ProcedureRow({ procedure, carreraId, onOpen, onShowApproved }) {
   return (
     <li className="flex flex-wrap items-center gap-3 px-4 py-3.5">
       <span
-        className={`grid size-9 shrink-0 place-items-center rounded-xl ${eligible ? 'bg-accent-soft text-primary' : 'bg-muted text-ink-faint'}`}
+        className={`grid size-9 shrink-0 place-items-center rounded-card ${eligible ? 'bg-accent-soft text-primary' : 'bg-muted text-ink-faint'}`}
       >
         <Icon aria-hidden="true" className="size-[18px]" />
       </span>

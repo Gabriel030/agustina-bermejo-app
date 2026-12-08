@@ -118,7 +118,7 @@ export function ForgotPassword() {
               type="submit"
               disabled={enviando}
               variant="primary"
-              className="w-full rounded-2xl py-6 text-size-14-5 font-bold"
+              className="w-full rounded-control py-6 text-size-14-5 font-bold"
             >
               {enviando ? 'Enviando…' : 'Enviar código de recuperación'}
             </Button>
@@ -153,7 +153,7 @@ export function ForgotPassword() {
               type="submit"
               disabled={enviando}
               variant="primary"
-              className="w-full rounded-2xl py-6 text-size-14-5 font-bold"
+              className="w-full rounded-control py-6 text-size-14-5 font-bold"
             >
               {enviando ? 'Verificando…' : 'Continuar'}
             </Button>
@@ -257,7 +257,7 @@ function NuevaPasswordForm({ resetToken }) {
       <Button
         type="submit"
         disabled={enviando}
-        className="w-full rounded-2xl bg-primary py-6 text-size-14-5 font-bold text-on-accent"
+        className="w-full rounded-control bg-primary py-6 text-size-14-5 font-bold text-on-accent"
       >
         {enviando ? 'Guardando…' : 'Cambiar contraseña'}
       </Button>

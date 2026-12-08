@@ -94,7 +94,7 @@ function ListaFiltrada({ items, isLoading, isError, error, onRetry, resource, re
     return (
       <div className="flex flex-col gap-1">
         {Array.from({ length: 4 }).map((_, i) => (
-          <Skeleton key={i} className="h-[60px] w-full rounded-2xl" />
+          <Skeleton key={i} className="h-[60px] w-full rounded-control" />
         ))}
       </div>
     );

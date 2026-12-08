@@ -115,7 +115,7 @@ export function StaffSectionAnnouncements() {
         <LoadErrorState error={error} onRetry={() => refetch()} resource="los avisos" />
       ) : loading ? (
         <GlassCard className="flex flex-col gap-2 p-3" aria-busy="true" aria-label="Cargando">
-          {Array.from({ length: 6 }, (_, index) => <Skeleton key={index} className="h-11 w-full rounded-xl" />)}
+          {Array.from({ length: 6 }, (_, index) => <Skeleton key={index} className="h-11 w-full rounded-card" />)}
         </GlassCard>
       ) : !announcements?.length ? (
         <GlassCard className="p-6">

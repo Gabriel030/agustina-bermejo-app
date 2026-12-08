@@ -208,7 +208,7 @@ export function PreceptorMultiSelect({ label = 'Responsable', value, onChange, r
           <>
             <PickerTrigger label={triggerLabel} expanded={open} disabled={disabled} onClick={() => setOpen(true)} />
             <Sheet open={open} onOpenChange={setOpen}>
-              <SheetContent side="bottom" className="max-h-[85dvh] rounded-t-xl p-4">
+              <SheetContent side="bottom" className="max-h-[85dvh] rounded-t-card p-4">
                 <SheetHeader className="p-0">
                   <SheetTitle>{label}</SheetTitle>
                 </SheetHeader>

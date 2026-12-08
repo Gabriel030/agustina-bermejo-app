@@ -53,7 +53,7 @@ export function SeccionDestinatarios({ segmentos, cargandoSegmentos, spec, onCha
 
       <ParametrosDeSegmento segmento={segmento} spec={spec} onChange={onChange} />
 
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-accent-soft/60 px-4 py-3.5">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-control bg-accent-soft/60 px-4 py-3.5">
         <div>
           <div
             className={`font-heading text-size-26 font-bold leading-none tabular-nums text-ink transition-opacity ${

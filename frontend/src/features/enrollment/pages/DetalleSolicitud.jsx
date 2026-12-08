@@ -188,7 +188,7 @@ export function DetalleSolicitud() {
               Pagala antes de que cierre la admisión: si cierra sin el pago, la solicitud vence y la factura se anula.
             </Notice>
           )}
-          <div className="flex items-center justify-between rounded-xl bg-muted px-4 py-3">
+          <div className="flex items-center justify-between rounded-card bg-muted px-4 py-3">
             <div>
               <div className="text-size-12 text-ink-faint">Matrícula de ingreso</div>
               <div className="font-heading text-size-17 font-bold text-ink">{formatMoney(invoice.total)}</div>
@@ -260,7 +260,7 @@ export function DetalleSolicitud() {
                 <div key={type} className="flex items-center justify-between border-b border-border px-4 py-4 last:border-b-0">
                   <div className="flex items-center gap-3.5">
                     <div
-                      className={`flex h-9 w-9 items-center justify-center rounded-xl ${uploaded ? 'bg-tone-success-bg' : 'bg-muted'}`}
+                      className={`flex h-9 w-9 items-center justify-center rounded-card ${uploaded ? 'bg-tone-success-bg' : 'bg-muted'}`}
                     >
                       {uploaded ? (
                         <CircleCheck size={18} className="text-success" aria-hidden="true" />

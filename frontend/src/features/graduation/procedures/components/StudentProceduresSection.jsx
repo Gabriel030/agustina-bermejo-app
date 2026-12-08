@@ -17,7 +17,7 @@ import { ProcedureRow } from './ProcedureRow';
 function LinkRow({ icon: Icon, title, description, children }) {
   return (
     <li className="flex flex-wrap items-center gap-3 px-4 py-3.5">
-      <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-accent-soft text-primary">
+      <span className="grid size-9 shrink-0 place-items-center rounded-card bg-accent-soft text-primary">
         <Icon aria-hidden="true" className="size-[18px]" />
       </span>
       <div className="flex min-w-[200px] flex-1 flex-col gap-0.5">

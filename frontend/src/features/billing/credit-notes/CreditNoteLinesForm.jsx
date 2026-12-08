@@ -18,7 +18,7 @@ export function CreditNoteLinesForm({ invoice, draft, amounts, onChange }) {
         const exhausted = state.maxCents === 0;
         const inputId = `credit-line-${line.lineNumber}`;
         return (
-          <div key={line.lineNumber} className="flex flex-col gap-2 rounded-2xl border border-border bg-surface p-3 sm:grid sm:grid-cols-[1fr_8rem_8rem_11rem] sm:items-start sm:gap-3 sm:border-0 sm:bg-transparent sm:p-1">
+          <div key={line.lineNumber} className="flex flex-col gap-2 rounded-control border border-border bg-surface p-3 sm:grid sm:grid-cols-[1fr_8rem_8rem_11rem] sm:items-start sm:gap-3 sm:border-0 sm:bg-transparent sm:p-1">
             <div className="flex min-w-0 flex-col">
               <label htmlFor={inputId} className="text-sm font-medium text-ink">
                 {name}
