@@ -4,6 +4,7 @@ import { toast } from 'sonner';
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { Card } from '@/components/Card';
 import { Skeleton } from '@/components/Skeleton';
 import { LoadErrorState } from '@/components/LoadErrorState';
 import {
@@ -48,7 +49,7 @@ function PlanSubjectPicker({ programId, planId, excludeId, selected, onSelect })
 
   if (selected) {
     return (
-      <div className="flex items-start justify-between rounded-card bg-muted/60 px-3 py-2">
+      <Card className="flex items-start justify-between px-3 py-2">
         <div>
           <span className="text-size-12 font-bold uppercase tracking-widest text-ink-faint">{selected.subjectCode}</span>
           <p className="text-size-13-5 font-medium text-ink">{selected.subjectName}</p>
@@ -62,7 +63,7 @@ function PlanSubjectPicker({ programId, planId, excludeId, selected, onSelect })
           >
           Cambiar
         </Button>
-      </div>
+      </Card>
     );
   }
 
@@ -143,7 +144,7 @@ function FormAgregarCorrelativa({ programId, planId, programSubjectId, onCancel 
   }
 
   return (
-    <div className="flex flex-col gap-3 rounded-card border border-surface-border bg-muted/30 p-3">
+    <Card className="flex flex-col gap-3 p-3">
       <p className="text-size-12 font-semibold uppercase tracking-wide text-ink-faint">Nueva correlativa</p>
       <div className="flex flex-col gap-1.5">
         <span className="text-size-12 font-medium uppercase tracking-wide text-ink-faint">Materia correlativa *</span>
@@ -188,7 +189,7 @@ function FormAgregarCorrelativa({ programId, planId, programSubjectId, onCancel 
           Agregar
         </Button>
       </div>
-    </div>
+    </Card>
   );
 }
 
@@ -213,7 +214,7 @@ function FormAgregarCorequisito({ programId, planId, programSubjectId, onCancel 
   }
 
   return (
-    <div className="flex flex-col gap-3 rounded-card border border-surface-border bg-muted/30 p-3">
+    <Card className="flex flex-col gap-3 p-3">
       <p className="text-size-12 font-semibold uppercase tracking-wide text-ink-faint">Nuevo co-requisito</p>
       <div className="flex flex-col gap-1.5">
         <span className="text-size-12 font-medium uppercase tracking-wide text-ink-faint">Materia co-requisito *</span>
@@ -239,7 +240,7 @@ function FormAgregarCorequisito({ programId, planId, programSubjectId, onCancel 
           Agregar
         </Button>
       </div>
-    </div>
+    </Card>
   );
 }
 
