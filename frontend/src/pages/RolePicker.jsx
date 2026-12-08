@@ -3,7 +3,7 @@ import { Navigate, useNavigate } from 'react-router-dom';
 import { Check } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useAuth } from '@/context/AuthContext';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { InstitutionBrand } from '@/components/InstitutionBrand';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -72,7 +72,7 @@ export function RolePicker() {
 
   return (
     <div className="flex min-h-screen items-center justify-center p-4">
-      <GlassCard className="w-full max-w-md p-6 sm:p-8">
+      <Card className="w-full max-w-md p-6 sm:p-8">
         <InstitutionBrand layout="horizontal" />
         <form onSubmit={handleSubmit} className="mt-6 flex flex-col gap-5">
           <fieldset className="flex flex-col gap-3">
@@ -101,7 +101,7 @@ export function RolePicker() {
             </Button>
           </div>
         </form>
-      </GlassCard>
+      </Card>
     </div>
   );
 }

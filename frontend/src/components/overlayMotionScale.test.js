@@ -12,7 +12,7 @@ const OVERLAY_AND_NAV_FILES = [
   'MobileDrawerLevel.jsx',
   'Sidebar.jsx',
   'RoleSwitcher.jsx',
-  'GlassCard.jsx',
+  'Card.jsx',
   'TopNavMenu.jsx',
   'topNavGridStyles.js',
 ];

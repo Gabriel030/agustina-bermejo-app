@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { EmptyState } from '@/components/EmptyState';
 import { Skeleton } from '@/components/Skeleton';
 import { Button } from '@/components/ui/button';
@@ -27,7 +27,7 @@ export function TemplateSignatories({ documentName, form, readOnly, signatories,
   const list = signatories.data;
   if (list.length === 0) {
     return (
-      <GlassCard className="p-4">
+      <Card className="p-4">
         <EmptyState
           icon="👥"
           title="Nadie puede firmar este documento"
@@ -44,7 +44,7 @@ export function TemplateSignatories({ documentName, form, readOnly, signatories,
             )
           }
         />
-      </GlassCard>
+      </Card>
     );
   }
   const missingFirst = showRequired ? errors.signatory1Id : undefined;

@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
 import { PageContainer } from '@/components/PageContainer';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
@@ -114,7 +114,7 @@ function CarreraEditarDatosForm({ id, program }) {
       title="Editar datos"
     >
       <div className="flex flex-col gap-4">
-        <GlassCard className="flex flex-col gap-5 p-6">
+        <Card className="flex flex-col gap-5 p-6">
           <FormField id="program-name" label="Nombre" required error={errors.name}>
             <Input
               {...fieldProps('program-name', errors.name, true)}
@@ -206,7 +206,7 @@ function CarreraEditarDatosForm({ id, program }) {
               Guardar cambios
             </Button>
           </div>
-        </GlassCard>
+        </Card>
         {guardDialog}
       </div>
     </PageContainer>

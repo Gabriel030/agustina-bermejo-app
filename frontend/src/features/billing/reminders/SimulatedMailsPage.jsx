@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { EmptyState } from '@/components/EmptyState';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { PageContainer } from '@/components/PageContainer';
 import { Paginador } from '@/components/Paginador';
 import { StatusPill } from '@/components/StatusPill';
@@ -123,7 +123,7 @@ export function SimulatedMailsPage() {
   if (mails.error?.status === 404) {
     return (
       <PageContainer title="Mails simulados">
-        <GlassCard>
+        <Card>
           <EmptyState
             title="Esta pantalla no existe"
             description="Los mails simulados solo están disponibles en los entornos local y de demostración."
@@ -133,7 +133,7 @@ export function SimulatedMailsPage() {
               </Button>
             }
           />
-        </GlassCard>
+        </Card>
       </PageContainer>
     );
   }
@@ -142,7 +142,7 @@ export function SimulatedMailsPage() {
 
   return (
     <PageContainer title="Mails simulados" description="Los mails que el sistema enviaría en producción. Acá no sale ninguno de verdad.">
-      <GlassCard className="p-0">
+      <Card className="p-0">
         <DataTable
           columns={columns}
           data={mails.data?.items ?? []}
@@ -155,7 +155,7 @@ export function SimulatedMailsPage() {
           initialSorting={[{ id: 'date', desc: true }]}
           minWidth={760}
         />
-        </GlassCard>
+        </Card>
       <Paginador page={page} totalPages={Math.ceil(total / PAGE_SIZE)} onChange={setPage} />
       <Sheet open={opened !== null} onOpenChange={(open) => !open && setOpened(null)}>
         <SheetContent className="w-full overflow-y-auto sm:max-w-lg">

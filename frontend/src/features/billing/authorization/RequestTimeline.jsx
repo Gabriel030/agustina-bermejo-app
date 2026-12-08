@@ -1,4 +1,4 @@
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { cn } from '@/lib/utils';
 import { describeStatusChange, dueInfo, formatInstant } from './authorizationRequests';
 
@@ -22,7 +22,7 @@ export function RequestTimeline({ request, statusChanges }) {
   }
 
   return (
-    <GlassCard className="p-5">
+    <Card className="p-5">
       <h2 className="font-heading text-base font-semibold text-ink">Historial de este pedido</h2>
       <ol className="mt-3 flex flex-col gap-3">
         {events.map((event, index) => (
@@ -36,6 +36,6 @@ export function RequestTimeline({ request, statusChanges }) {
           </li>
         ))}
       </ol>
-    </GlassCard>
+    </Card>
   );
 }

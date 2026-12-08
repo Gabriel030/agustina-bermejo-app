@@ -1,6 +1,6 @@
 import { cn } from '@/lib/utils';
 
-export function GlassCard({ className, interactive = false, ...props }) {
+export function Card({ className, interactive = false, ...props }) {
   return (
     <div
       className={cn(

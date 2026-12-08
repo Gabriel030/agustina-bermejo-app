@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Lock, WalletCards } from 'lucide-react';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { EmptyState } from '@/components/EmptyState';
 import { StatusPill } from '@/components/StatusPill';
 import { DataTable } from '@/components/table/DataTable';
@@ -109,7 +109,7 @@ export function StudentPaymentsCard({ studentId, invoices = [] }) {
 
   return (
     <section id={STUDENT_PAYMENTS_ANCHOR} aria-labelledby="student-payments-heading">
-      <GlassCard className="overflow-hidden">
+      <Card className="overflow-hidden">
         <div className="flex flex-col gap-0.5 px-5 pt-5 pb-3">
           <h2 id="student-payments-heading" className="font-heading text-base font-semibold text-ink">
             Pagos del alumno
@@ -140,7 +140,7 @@ export function StudentPaymentsCard({ studentId, invoices = [] }) {
             La revocación de aprobaciones la hace el director.
           </p>
         )}
-      </GlassCard>
+      </Card>
 
       {selection && selectedPayment && (
         <ReversalDialog

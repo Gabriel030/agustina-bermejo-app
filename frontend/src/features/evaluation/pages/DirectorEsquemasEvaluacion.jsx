@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { PageContainer } from '@/components/PageContainer';
 import { StatusPill } from '@/components/StatusPill';
 import { Skeleton } from '@/components/Skeleton';
@@ -135,7 +135,7 @@ export function DirectorEsquemasEvaluacion() {
       description="Política institucional: mínimos, promoción y régimen — se asignan a las comisiones al crearlas"
     >
       <div className="flex flex-col gap-5 lg:flex-row">
-        <GlassCard className="flex-[1.4] p-2">
+        <Card className="flex-[1.4] p-2">
           <div className="grid grid-cols-2 gap-3 border-b border-border px-4 py-2.5 text-size-12 font-bold uppercase tracking-wide text-ink-faint md:grid-cols-5">
             <div>Nombre</div>
             <div>Cursada regular</div>
@@ -173,9 +173,9 @@ export function DirectorEsquemasEvaluacion() {
           <div className="px-4 py-3 text-size-12 text-ink-faint">
             Un esquema &ldquo;En uso&rdquo; ya está asignado a alguna comisión y no se puede editar más — creá uno nuevo si cambia la normativa.
           </div>
-        </GlassCard>
+        </Card>
 
-        <GlassCard className="flex flex-1 flex-col gap-4 p-5">
+        <Card className="flex flex-1 flex-col gap-4 p-5">
           <div className="font-heading text-size-15 font-semibold text-ink">{editando ? 'Editar esquema' : 'Nuevo esquema'}</div>
 
           <Campo label="Nombre">
@@ -247,7 +247,7 @@ export function DirectorEsquemasEvaluacion() {
               {editando ? 'Guardar cambios' : 'Crear esquema'}
             </Button>
           </div>
-        </GlassCard>
+        </Card>
       </div>
     </PageContainer>
   );

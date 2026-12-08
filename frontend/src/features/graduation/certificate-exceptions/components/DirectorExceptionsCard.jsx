@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ChevronRight, FilePlus2 } from 'lucide-react';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { EmptyState } from '@/components/EmptyState';
 import { Skeleton } from '@/components/Skeleton';
 import { Button } from '@/components/ui/button';
@@ -54,7 +54,7 @@ export function DirectorExceptionsCard() {
   const kpi = summary.isError ? '—' : (summary.data?.pending ?? total);
 
   return (
-    <GlassCard className="flex flex-col gap-2 p-4" aria-labelledby="director-exceptions-title">
+    <Card className="flex flex-col gap-2 p-4" aria-labelledby="director-exceptions-title">
       <div className="flex flex-wrap items-center justify-between gap-3 px-2">
         <div className="flex items-center gap-3">
           <div>
@@ -93,6 +93,6 @@ export function DirectorExceptionsCard() {
       {(dialog?.kind === 'approve' || dialog?.kind === 'reject') && (
         <DecideExceptionDialog mode={dialog.kind} exception={dialog.exception} onClose={() => setDialog(null)} />
       )}
-    </GlassCard>
+    </Card>
   );
 }

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { Skeleton } from '@/components/Skeleton';
 import { EmptyState } from '@/components/EmptyState';
 import { LoadErrorState } from '@/components/LoadErrorState';
@@ -166,7 +166,7 @@ export function FeatureChangesHistory() {
         </div>
       </div>
       {rangeInvalid && <p role="alert" className="text-size-14 font-semibold text-danger">La fecha «Desde» no puede ser posterior a «Hasta».</p>}
-      <GlassCard className="p-4">{body}</GlassCard>
+      <Card className="p-4">{body}</Card>
     </section>
   );
 }

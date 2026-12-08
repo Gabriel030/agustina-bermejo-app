@@ -4,7 +4,7 @@ import { useSearchParams } from 'react-router-dom';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card as ShadcnCard, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
@@ -18,7 +18,7 @@ import { Toggle } from '@/components/ui/toggle';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Textarea } from '@/components/ui/textarea';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { ProgressBar } from '@/components/ProgressBar';
 import { Skeleton } from '@/components/Skeleton';
 import { StatCard } from '@/components/StatCard';
@@ -146,20 +146,20 @@ export function DesignCatalog() {
 
       <Section id="cards" title="Tarjetas">
         <div className="grid gap-4 sm:grid-cols-2">
-          <GlassCard className="p-5">Tarjeta</GlassCard>
-          <GlassCard interactive className="p-5">
+          <Card className="p-5">Tarjeta</Card>
+          <Card interactive className="p-5">
             Tarjeta interactiva
-          </GlassCard>
+          </Card>
           <StatCard label="Alumnos activos">
             <span className="text-2xl font-bold text-ink">1.284</span>
           </StatCard>
-          <Card>
+          <ShadcnCard>
             <CardHeader>
               <CardTitle>Tarjeta base</CardTitle>
               <CardDescription>Descripción de ejemplo</CardDescription>
             </CardHeader>
             <CardContent>Contenido de la tarjeta</CardContent>
-          </Card>
+          </ShadcnCard>
         </div>
       </Section>
 
@@ -289,7 +289,7 @@ export function DesignCatalog() {
       </Section>
 
       <Section id="table" title="Tabla">
-        <GlassCard className="overflow-hidden">
+        <Card className="overflow-hidden">
           <Table>
             <TableHeader>
               <TableRow>
@@ -310,7 +310,7 @@ export function DesignCatalog() {
               ))}
             </TableBody>
           </Table>
-        </GlassCard>
+        </Card>
       </Section>
 
       <Section id="dialog" title="Diálogo">

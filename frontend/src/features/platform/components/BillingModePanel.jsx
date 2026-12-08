@@ -1,11 +1,11 @@
 import { Check, Minus } from 'lucide-react';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { BILLING_EFFECT_QUESTIONS, BILLING_MODES, BILLING_MODE_INFO, modeAvailability } from '@/features/platform/lib/featureCatalog';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 
 export function BillingModePanel({ billing, onSelectMode }) {
   return (
-    <GlassCard className="flex flex-col gap-4 p-5">
+    <Card className="flex flex-col gap-4 p-5">
       <fieldset className="flex flex-col gap-2">
         <legend className="mb-2 font-heading text-size-15 font-semibold text-ink">Modo de Facturación</legend>
         <div className="grid gap-2 md:grid-cols-3">
@@ -65,6 +65,6 @@ export function BillingModePanel({ billing, onSelectMode }) {
           ))}
         </TableBody>
       </Table>
-    </GlassCard>
+    </Card>
   );
 }

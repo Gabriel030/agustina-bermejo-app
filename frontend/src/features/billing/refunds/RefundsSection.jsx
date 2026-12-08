@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Plus, Undo2 } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { EmptyState } from '@/components/EmptyState';
 import { StatCard } from '@/components/StatCard';
 import { StatusPill } from '@/components/StatusPill';
@@ -80,7 +80,7 @@ export function RefundsSection({ studentId }) {
           </StatCard>
         </div>
       )}
-      <GlassCard className="overflow-hidden">
+      <Card className="overflow-hidden">
         <div className="flex items-center justify-between gap-3 px-5 pt-5 pb-3">
           <h2 id="refunds-heading" className="font-heading text-base font-semibold text-ink">
             Reembolsos
@@ -131,7 +131,7 @@ export function RefundsSection({ studentId }) {
           )}
         />
         <p className="px-5 py-3 text-xs text-ink-faint">Cada reembolso se hace por el mismo método del pago original.</p>
-      </GlassCard>
+      </Card>
 
       {dialog?.type === 'complete' && <CompleteRefundDialog studentId={studentId} refund={dialog.refund} onClose={() => setDialog(null)} />}
       {dialog?.type === 'fail' && <FailRefundDialog studentId={studentId} refund={dialog.refund} onClose={() => setDialog(null)} />}

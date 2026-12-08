@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { Button } from '@/components/ui/button';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { DataTable } from '@/components/table/DataTable';
 import { SessionCard } from '@/features/informative-sessions/components/SessionCard';
 import { SessionModality } from '@/features/informative-sessions/components/SessionModality';
@@ -87,7 +87,7 @@ export function SessionsList({ sessions, programNames, caption, showFullPill = f
     );
   }
   return (
-    <GlassCard className="overflow-hidden">
+    <Card className="overflow-hidden">
       <DataTable
         columns={columns}
         data={sessions}
@@ -98,6 +98,6 @@ export function SessionsList({ sessions, programNames, caption, showFullPill = f
         className="table-fixed"
         caption={caption}
       />
-    </GlassCard>
+    </Card>
   );
 }

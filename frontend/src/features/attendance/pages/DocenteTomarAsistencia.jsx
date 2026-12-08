@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AlertTriangle, Ban, Check, ChevronDown, ChevronLeft, Download, Info, Minus, RefreshCw, Search, Undo2, WifiOff } from 'lucide-react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { PageContainer } from '@/components/PageContainer';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { StatCard } from '@/components/StatCard';
 import { EmptyState } from '@/components/EmptyState';
 import { LoadErrorState } from '@/components/LoadErrorState';
@@ -130,14 +130,14 @@ export function TabAsistencia({ type, sectionId }) {
     return (
       <div className="flex flex-col gap-4 pt-4">
         <Input type="date" value={classDate} onChange={(e) => form.setClassDate(e.target.value)} className="w-fit" />
-        <GlassCard className="p-4">
+        <Card className="p-4">
           <LoadErrorState
             bare
             error={failedQueries[0].query.error}
             resource={failedQueries[0].resource}
             onRetry={() => failedQueries.forEach(({ query }) => query.refetch())}
           />
-        </GlassCard>
+        </Card>
       </div>
     );
   }
@@ -196,7 +196,7 @@ export function TabAsistencia({ type, sectionId }) {
         </AttendanceBanner>
       )}
 
-      <GlassCard role="region" aria-label="Lista de alumnos" className="overflow-hidden">
+      <Card role="region" aria-label="Lista de alumnos" className="overflow-hidden">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-4 py-3">
           <div className="relative min-w-60 max-w-sm flex-1">
             <Search className="pointer-events-none absolute left-3 top-3.5 size-4 text-ink-faint" aria-hidden="true" />
@@ -249,7 +249,7 @@ export function TabAsistencia({ type, sectionId }) {
             </ul>
           </>
         )}
-      </GlassCard>
+      </Card>
 
       <ClassNotesCard
         topic={form.topic}
@@ -410,7 +410,7 @@ export function TabHistorial({ type, sectionId, returnRequest }) {
           <Link to={ordersHref(`${type}-${sectionId}`)} className="font-bold text-primary hover:underline">Volver a Mis pedidos</Link>
         </div>
       )}
-      <GlassCard className="flex flex-col gap-3 p-4">
+      <Card className="flex flex-col gap-3 p-4">
         <div className="font-heading text-size-14 font-semibold text-ink">Historial de asistencia</div>
         <div className="overflow-x-auto">
       <table ref={tableRef} className="border-separate border-spacing-0 text-size-12" onMouseOver={handleTableMouseOver} onMouseLeave={() => highlightDate(null)}>
@@ -474,7 +474,7 @@ export function TabHistorial({ type, sectionId, returnRequest }) {
         </tbody>
       </table>
         </div>
-      </GlassCard>
+      </Card>
 
       <Dialog open={!!celdaSeleccionada && !solicitandoModificacion && !justificando} onOpenChange={(open) => !open && setCeldaSeleccionada(null)}>
         <DialogContent>
@@ -604,7 +604,7 @@ function DistribucionDeAsistencia({ type, sectionId }) {
   ].filter((s) => s.valor > 0);
 
   return (
-    <GlassCard className="flex flex-col gap-3 p-4">
+    <Card className="flex flex-col gap-3 p-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="font-heading text-size-14 font-semibold text-ink">Distribución de asistencia</div>
         <div className="flex flex-wrap gap-2">
@@ -636,7 +636,7 @@ function DistribucionDeAsistencia({ type, sectionId }) {
           centroLabel={fechaFiltro !== 'TODAS' ? 'clase' : 'clases'}
         />
       )}
-    </GlassCard>
+    </Card>
   );
 }
 
@@ -701,13 +701,13 @@ function TabReporteDeAsistencia({ type, sectionId }) {
       <DistribucionDeAsistencia type={type} sectionId={sectionId} />
 
       {(reporte ?? []).length > 0 && (
-        <GlassCard className="flex flex-col gap-1 p-3">
+        <Card className="flex flex-col gap-1 p-3">
           <div className="px-2 pb-1 font-heading text-size-14 font-semibold text-ink">% de asistencia por alumno</div>
           <div className="px-2 pb-1 text-size-12 text-ink-faint"><span className="hidden [@media(hover:hover)]:inline">Pasá el mouse por la barra para ver presencias e inasistencias</span><span className="[@media(hover:hover)]:hidden">Tocá la barra para ver presencias e inasistencias</span></div>
           {[...reporte].sort((a, b) => (attendancePercentToPoints(b.attendancePercent) ?? 0) - (attendancePercentToPoints(a.attendancePercent) ?? 0)).map((entrada) => (
             <BarraAsistenciaPorAlumno key={entrada.enrollmentId} entrada={entrada} totalClases={totalClasesPorAlumno.get(entrada.studentId)} />
           ))}
-        </GlassCard>
+        </Card>
       )}
     </div>
   );
@@ -854,9 +854,9 @@ export function DocenteTomarAsistencia() {
   if (isError && comisiones === undefined) {
     return (
       <PageContainer title="Tomar asistencia">
-        <GlassCard className="p-4">
+        <Card className="p-4">
           <LoadErrorState bare error={error} resource="tus comisiones" onRetry={refetch} />
-        </GlassCard>
+        </Card>
       </PageContainer>
     );
   }
@@ -891,9 +891,9 @@ export function DocenteTomarAsistencia() {
       {ordersOpen ? (
         <OrdersSubview backLink={attendanceHref({ seccion: backSection })} expandedRequestId={requestIdParam} headingRef={ordersHeadingRef} />
       ) : lista.length === 0 ? (
-        <GlassCard className="p-4">
+        <Card className="p-4">
           <EmptyState title="Todavía no tenés comisiones" description="Cuando Dirección te asigne una comisión, aparece acá." />
-        </GlassCard>
+        </Card>
       ) : (
         <div className="flex flex-col gap-4">
           <Select value={seccionId ?? undefined} onValueChange={(value) => updateParams({ seccion: value })}>
@@ -906,9 +906,9 @@ export function DocenteTomarAsistencia() {
           </Select>
 
           {!seccion ? (
-            <GlassCard className="p-4">
+            <Card className="p-4">
               <EmptyState title="Elegí una comisión" description="Seleccioná arriba la comisión de la que querés tomar asistencia." />
-            </GlassCard>
+            </Card>
           ) : (
             <Tabs value={activeView} onValueChange={(value) => updateParams({ tab: value, pedido: null, fecha: null })}>
               <TabsList variant="line" aria-label="Vistas de asistencia de la comisión" className={TAB_LIST_CLASS}>

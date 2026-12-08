@@ -4,7 +4,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { toast } from 'sonner';
 import { PageContainer } from '@/components/PageContainer';
 import { StickyActionBar } from '@/components/StickyActionBar';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { Skeleton } from '@/components/Skeleton';
 import ConfirmActionDialog from '@/components/ConfirmActionDialog';
 import { Button } from '@/components/ui/button';
@@ -171,7 +171,7 @@ export function RequestRefundPage() {
   if (eligibilityQuery.isLoading) {
     return (
       <PageContainer title="Pedir reembolso">
-        <GlassCard className="p-5"><Skeleton className="h-48 w-full" /></GlassCard>
+        <Card className="p-5"><Skeleton className="h-48 w-full" /></Card>
       </PageContainer>
     );
   }
@@ -179,10 +179,10 @@ export function RequestRefundPage() {
   if (eligibilityQuery.isError) {
     return (
       <PageContainer title="Pedir reembolso">
-        <GlassCard className="flex flex-col items-start gap-3 p-5">
+        <Card className="flex flex-col items-start gap-3 p-5">
           <p role="alert" className="text-sm text-danger">No pudimos cargar los datos del reembolso.</p>
           <Button type="button" variant="outline" onClick={() => eligibilityQuery.refetch()}>Reintentar</Button>
-        </GlassCard>
+        </Card>
       </PageContainer>
     );
   }
@@ -203,7 +203,7 @@ export function RequestRefundPage() {
     <PageContainer title="Pedir reembolso" description={description}>
       {previewDebtBlock && <RefundBlockAlert block={previewDebtBlock} />}
       <div className="grid gap-4 lg:grid-cols-2">
-        <GlassCard className="p-5">
+        <Card className="p-5">
           <form id="refund-request-form" onSubmit={handleSubmit} noValidate className="flex flex-col gap-4">
             <h2 className="font-heading text-base font-semibold text-ink">Qué se devuelve</h2>
 
@@ -270,9 +270,9 @@ export function RequestRefundPage() {
               <FieldError id="refund-holder-error" message={holderMessage} />
             </div>
           </form>
-        </GlassCard>
+        </Card>
 
-        <GlassCard className="p-5">
+        <Card className="p-5">
           <RefundSplitPreview
             hasValidAmount={hasValidAmount}
             preview={preview}
@@ -281,7 +281,7 @@ export function RequestRefundPage() {
             isDirector={isDirector}
             amountMessage={previewAmountMessage()}
           />
-        </GlassCard>
+        </Card>
       </div>
 
       <StickyActionBar summary={typedAmount} hint={isDirector ? 'Se aprueba ahora' : 'Queda pendiente de la dirección'}>

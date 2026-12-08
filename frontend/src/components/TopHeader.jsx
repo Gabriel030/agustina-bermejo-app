@@ -1,6 +1,6 @@
 import { Link, useLocation } from 'react-router-dom';
 import { cn } from '@/lib/utils';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { MobileMenu } from '@/components/MobileMenu';
 import { NotificationBell } from '@/features/notifications';
 import { ThemeToggle } from '@/components/ThemeToggle';
@@ -33,7 +33,7 @@ export function TopHeader({ titulo, items, groups, className, breakpoint = TOP_N
 
   return (
     <div className={cn('mx-auto w-full max-w-[1280px] shrink-0 px-4 pt-4', className)}>
-      <GlassCard className="px-3 py-2">
+      <Card className="px-3 py-2">
         <div className="mx-auto flex min-h-11 w-full items-center justify-between gap-2 sm:gap-3">
           <div className="flex min-w-0 items-center gap-2 sm:gap-3">
             <MobileMenu titulo={titulo} items={items} groups={groups} hiddenFrom={breakpoint.mobileHidden} />
@@ -65,7 +65,7 @@ export function TopHeader({ titulo, items, groups, className, breakpoint = TOP_N
             <NotificationBell />
           </div>
         </div>
-      </GlassCard>
+      </Card>
     </div>
   );
 }

@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { toast } from 'sonner';
 import { ChangesTable } from '@/components/ChangesTable';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { Stepper } from '@/components/Stepper';
 import { InfoTip } from '@/components/charts/InfoTip';
 import { Button } from '@/components/ui/button';
@@ -38,7 +38,7 @@ function FieldLabel({ htmlFor, tip, tipLabel, children }) {
 function Timeline({ events, title }) {
   if (events.length === 0) return null;
   return (
-    <GlassCard className="flex flex-col gap-3 p-5">
+    <Card className="flex flex-col gap-3 p-5">
       <h2 className="font-heading text-size-17 font-semibold text-ink">{title}</h2>
       <ol className="flex flex-col gap-2">
         {events.map((event) => (
@@ -48,7 +48,7 @@ function Timeline({ events, title }) {
           </li>
         ))}
       </ol>
-    </GlassCard>
+    </Card>
   );
 }
 
@@ -118,20 +118,20 @@ export function YearBillingConfigPage({ template, title, term, onClose }) {
       <div className="flex flex-col gap-5">
         <h2 className="font-heading text-size-20 font-semibold text-ink">Configurar cobro — {title}</h2>
         {stepper}
-        <GlassCard className="flex flex-col gap-4 p-5">
+        <Card className="flex flex-col gap-4 p-5">
           <h3 className="font-heading text-size-17 font-semibold text-ink">Qué cambia</h3>
           {rows.length === 0 ? <p className="text-size-14 text-ink-soft">No hay cambios para confirmar.</p> : <ChangesTable rows={rows} />}
-        </GlassCard>
+        </Card>
         {rows.length > 0 && <Timeline events={timeline} title="Qué va a pasar" />}
         {rows.length > 0 && (
-          <GlassCard className="flex flex-col gap-2 p-5">
+          <Card className="flex flex-col gap-2 p-5">
             <h3 className="font-heading text-size-17 font-semibold text-ink">Para tener en cuenta</h3>
             <ul className="flex list-disc flex-col gap-1 pl-5 text-size-14 text-ink-soft">
               <li>La matrícula anticipada se factura al precio de la versión cargada para el año siguiente y queda fija en la factura.</li>
               <li>No reserva vacante: pagarla no garantiza lugar.</li>
               <li>Si queda impaga al cierre de la ventana, se anula sola. Si está paga, no se devuelve.</li>
             </ul>
-          </GlassCard>
+          </Card>
         )}
         {violationList}
         <div className="flex flex-wrap justify-end gap-2">
@@ -151,7 +151,7 @@ export function YearBillingConfigPage({ template, title, term, onClose }) {
       <h2 className="font-heading text-size-20 font-semibold text-ink">Configurar cobro — {title}</h2>
       {stepper}
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
-        <GlassCard className="flex flex-col gap-4 p-5">
+        <Card className="flex flex-col gap-4 p-5">
           <div className="flex flex-col gap-1.5">
             <FieldLabel htmlFor="anio-apertura" tipLabel="Qué significa Matrícula anticipada · Abre" tip={advanceTip(term)}>
               Matrícula anticipada · Abre
@@ -268,7 +268,7 @@ export function YearBillingConfigPage({ template, title, term, onClose }) {
               <option value="si">Sí</option>
             </NativeSelect>
           </div>
-        </GlassCard>
+        </Card>
 
         <Timeline events={timeline} title={`Así queda el año ${title.replace('Año lectivo ', '')}`} />
       </div>

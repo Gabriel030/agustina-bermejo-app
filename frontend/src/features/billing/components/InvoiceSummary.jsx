@@ -1,4 +1,4 @@
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { AmountBreakdown } from './AmountBreakdown';
 import { ADJUSTMENT_TYPE_LABELS, formatMoney, invoiceConcept } from '@/lib/billing';
 import { moneyValue } from '@/lib/utils';
@@ -14,7 +14,7 @@ export function InvoiceSummary({ breakdown }) {
   ];
 
   return (
-    <GlassCard className="flex flex-col gap-3 p-5">
+    <Card className="flex flex-col gap-3 p-5">
       <div>
         <p className="text-size-11 font-semibold uppercase tracking-wide text-ink-faint">Estás pagando</p>
         <p className="mt-0.5 font-semibold text-ink">{invoiceConcept(breakdown.feeType, breakdown.period)}</p>
@@ -24,6 +24,6 @@ export function InvoiceSummary({ breakdown }) {
         <span className="text-sm font-semibold text-ink">Total a pagar</span>
         <span className="font-mono text-xl font-bold tabular-nums text-ink">{formatMoney(breakdown.remainingBalance)}</span>
       </div>
-    </GlassCard>
+    </Card>
   );
 }

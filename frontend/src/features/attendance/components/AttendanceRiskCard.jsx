@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { Check, ChevronRight, CircleAlert, Lock, RefreshCw, TriangleAlert } from 'lucide-react';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { Skeleton } from '@/components/Skeleton';
 import { StatusPill } from '@/components/StatusPill';
 import { InfoTip } from '@/components/charts/InfoTip';
@@ -100,7 +100,7 @@ export function AttendanceRiskCard({ role }) {
   const query = useAttendanceRiskCount();
   const showsListLink = !query.isPending && !query.isError;
   return (
-    <GlassCard role="region" aria-label={CARD_TITLE} className="flex flex-col gap-4 p-4">
+    <Card role="region" aria-label={CARD_TITLE} className="flex flex-col gap-4 p-4">
       <CardHeader />
       <CardBody listPath={listPath} query={query} />
       {showsListLink && (
@@ -113,6 +113,6 @@ export function AttendanceRiskCard({ role }) {
           </Button>
         </div>
       )}
-    </GlassCard>
+    </Card>
   );
 }

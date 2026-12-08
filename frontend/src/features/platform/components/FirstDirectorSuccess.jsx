@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { CheckCircle2, CheckIcon, ClipboardList, Clock, Mail, Puzzle } from 'lucide-react';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { StatusPill } from '@/components/StatusPill';
 import { Button } from '@/components/ui/button';
 import { documentLabel } from '@/lib/documentType';
@@ -46,7 +46,7 @@ export function FirstDirectorSuccess({ institutionName, directorName, documentTy
   }, []);
 
   return (
-    <GlassCard className="flex max-w-3xl flex-col gap-5 p-4 sm:p-5">
+    <Card className="flex max-w-3xl flex-col gap-5 p-4 sm:p-5">
       <div ref={focusRef} tabIndex={-1} className="rounded-card outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--focus-ring)">
         <FirstDirectorBanner tone="success" icon={CheckCircle2} title="Director creado">
           Estamos enviando un email con el código para crear su contraseña a {directorEmail}. El código vale 15 minutos; si no llega, puede usar Recuperar contraseña desde el login.
@@ -98,6 +98,6 @@ export function FirstDirectorSuccess({ institutionName, directorName, documentTy
           </Link>
         </Button>
       </div>
-    </GlassCard>
+    </Card>
   );
 }

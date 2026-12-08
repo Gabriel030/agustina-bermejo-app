@@ -3,7 +3,7 @@ import { useParams } from 'react-router-dom';
 import { API_BASE_URL } from '@/api/client';
 import { usePaymentReturn } from '@/hooks/usePaymentReturn';
 import { ChevronLeft, Copy, Check, Clock, CheckCircle, XCircle } from 'lucide-react';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { PageContainer } from '@/components/PageContainer';
 import { Stepper } from '@/components/Stepper';
 import { Skeleton } from '@/components/Skeleton';
@@ -68,21 +68,21 @@ function DatoField({ label, value }) {
 function PasoDatos({ config, amount, onNext }) {
   return (
     <div className="flex flex-col gap-6">
-      <GlassCard className="divide-y divide-border p-5">
+      <Card className="divide-y divide-border p-5">
         <DatoField label="Titular" value={config?.accountHolder} />
         <DatoField label="CBU" value={config?.bankCbu} />
         <DatoField label="Alias" value={config?.bankAlias} />
-      </GlassCard>
+      </Card>
 
       {config?.qrImageUrl && (
-        <GlassCard className="flex flex-col items-center gap-3 p-5">
+        <Card className="flex flex-col items-center gap-3 p-5">
           <p className="text-sm font-semibold text-ink-faint">Código QR de pago</p>
           <img
             src={`${API_BASE_URL}${config.qrImageUrl}`}
             alt="QR de pago"
             className="h-48 w-48 rounded-card object-contain"
           />
-        </GlassCard>
+        </Card>
       )}
 
       <p className="text-sm text-ink-faint">
@@ -225,9 +225,9 @@ function PasoEstado({ invoiceId, onResend }) {
 
   if (!comprobante) {
     return (
-      <GlassCard className="p-6 text-center text-sm text-ink-faint">
+      <Card className="p-6 text-center text-sm text-ink-faint">
         No se encontró el comprobante. Intentá recargar la página.
-      </GlassCard>
+      </Card>
     );
   }
 
@@ -240,7 +240,7 @@ function PasoEstado({ invoiceId, onResend }) {
 
   return (
     <div className="flex flex-col gap-4">
-      <GlassCard className="flex flex-col items-center gap-4 p-8 text-center">
+      <Card className="flex flex-col items-center gap-4 p-8 text-center">
         <Icon size={48} className={TONE_CLASS[info.tone]} aria-hidden="true" />
         <div>
           <p className="text-lg font-bold">{info.label}</p>
@@ -249,10 +249,10 @@ function PasoEstado({ invoiceId, onResend }) {
             <p className="mt-3 rounded-card bg-danger-bg px-4 py-2 text-sm font-semibold text-danger">{comprobante.rejectionReason}</p>
           )}
         </div>
-      </GlassCard>
+      </Card>
 
       {(rows.length > 0 || comprobante.operationNumber) && (
-        <GlassCard className="flex flex-col gap-3 p-5">
+        <Card className="flex flex-col gap-3 p-5">
           {rows.length > 0 && (
             <>
               <h2 className="font-heading text-base font-bold text-ink">Tus cuotas</h2>
@@ -283,7 +283,7 @@ function PasoEstado({ invoiceId, onResend }) {
             </>
           )}
           <ReceiptDetails receipt={comprobante} />
-        </GlassCard>
+        </Card>
       )}
 
       {rejected && (

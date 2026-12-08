@@ -1,5 +1,5 @@
 import { Lock } from 'lucide-react';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { ProgressBar } from '@/components/ProgressBar';
 import { PLAN_STATUS_PILL } from '@/features/workspace/components/planStatusPills';
 import { PlanStatusPill } from '@/features/workspace/components/PlanStatusPill';
@@ -12,7 +12,7 @@ import {
 
 export function PlanSubjectCard({ row }) {
   return (
-    <GlassCard
+    <Card
       role="group"
       aria-label={`${row.subjectName}, ${PLAN_STATUS_PILL[row.estado].label}`}
       className="flex flex-col gap-2 p-3"
@@ -43,6 +43,6 @@ export function PlanSubjectCard({ row }) {
           {describeCorequisite(corequisite)}
         </div>
       ))}
-    </GlassCard>
+    </Card>
   );
 }

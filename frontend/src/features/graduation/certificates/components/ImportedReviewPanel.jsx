@@ -2,7 +2,7 @@ import { useCallback, useState } from 'react';
 import { toast } from 'sonner';
 import { describeError } from '@/api/describeError';
 import ConfirmActionDialog from '@/components/ConfirmActionDialog';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { ModalMotivo } from '@/components/ModalMotivo';
 import { Paginador } from '@/components/Paginador';
 import { StickyActionBar } from '@/components/StickyActionBar';
@@ -194,7 +194,7 @@ export function ImportedReviewPanel() {
         ))}
       </Tabs>
 
-      <GlassCard className="flex flex-col gap-3 p-3 md:p-4">
+      <Card className="flex flex-col gap-3 p-3 md:p-4">
         <Input
           type="search"
           aria-label="Buscar por nombre o documento"
@@ -217,7 +217,7 @@ export function ImportedReviewPanel() {
           onDisable={askDisableOne}
         />
         <Paginador page={page} totalPages={totalPages} onChange={setPage} />
-      </GlassCard>
+      </Card>
 
       {selected.size > 0 && (
         <StickyActionBar

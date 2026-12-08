@@ -1,4 +1,4 @@
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { PlanVersionActions } from '@/features/academic-structure/components/plan-versions/PlanVersionActions';
 import { PlanVersionStatusCell } from '@/features/academic-structure/components/plan-versions/PlanVersionStatusCell';
 import { describeGraduationDeadline, describeValidity } from '@/features/academic-structure/lib/curriculumPlans';
@@ -8,7 +8,7 @@ export function PlanVersionCards({ plans, today, actions }) {
     <ul className="flex flex-col gap-3">
       {plans.map((plan) => (
           <li key={plan.id}>
-            <GlassCard className="flex flex-col gap-3 p-4">
+            <Card className="flex flex-col gap-3 p-4">
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
                   <span className="block font-semibold text-ink">{plan.name}</span>
@@ -27,7 +27,7 @@ export function PlanVersionCards({ plans, today, actions }) {
               <div className="flex flex-col gap-2">
                 <PlanVersionActions plan={plan} subjectCount={plan.subjectCount} stacked {...actions} />
               </div>
-            </GlassCard>
+            </Card>
           </li>
       ))}
     </ul>

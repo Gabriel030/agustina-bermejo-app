@@ -2,7 +2,7 @@ import { Fragment, useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { Search, CheckCircle, XCircle, Receipt, ChevronDown, ChevronUp, CreditCard, ReceiptText } from 'lucide-react';
 import { PageContainer } from '@/components/PageContainer';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { EmptyState } from '@/components/EmptyState';
 import { LoadErrorState } from '@/components/LoadErrorState';
 import ConfirmActionDialog from '@/components/ConfirmActionDialog';
@@ -349,7 +349,7 @@ function TabFacturacion() {
   return (
     <div className="flex flex-col gap-5">
       {selectedStudent ? (
-        <GlassCard className="p-4">
+        <Card className="p-4">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div className="min-w-0">
               <p className="font-semibold text-ink">
@@ -390,11 +390,11 @@ function TabFacturacion() {
               </div>
             </div>
           </div>
-        </GlassCard>
+        </Card>
       ) : studentId && !legajoFailed ? (
         <Skeleton className="h-20 w-full rounded-control" />
       ) : (
-        <GlassCard className="p-4">
+        <Card className="p-4">
           <div className="relative">
             <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-ink-faint" />
             <Input
@@ -429,7 +429,7 @@ function TabFacturacion() {
                 ))}
             </div>
           )}
-        </GlassCard>
+        </Card>
       )}
 
       {studentId && overviewFailed && (
@@ -578,7 +578,7 @@ function TabComprobantes() {
   return (
     <div className="flex flex-col gap-3">
       {comprobantes.map((receipt) => (
-        <GlassCard key={receipt.id} className="p-4">
+        <Card key={receipt.id} className="p-4">
           <div className="flex items-start gap-4">
             <div className="flex-1 min-w-0">
               <p className="font-semibold text-ink">{receipt.studentName ?? `Comprobante #${receipt.id}`}</p>
@@ -651,7 +651,7 @@ function TabComprobantes() {
               </Button>
             </div>
           </div>
-        </GlassCard>
+        </Card>
       ))}
 
       {rechazarModal && (

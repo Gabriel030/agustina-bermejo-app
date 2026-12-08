@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Gift } from 'lucide-react';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { EmptyState } from '@/components/EmptyState';
 import { Paginador } from '@/components/Paginador';
 import { InfoTip } from '@/components/charts/InfoTip';
@@ -104,7 +104,7 @@ export function GrantedDiscountsTab({ roleBase }) {
           <OptionSelect id="granted-type" value={type} onChange={changeType} options={typeOptions} />
         </div>
       </div>
-      <GlassCard className="overflow-x-auto p-0">
+      <Card className="overflow-x-auto p-0">
         <DataTable
           columns={columns}
           data={query.data?.items}
@@ -122,7 +122,7 @@ export function GrantedDiscountsTab({ roleBase }) {
             />
           }
         />
-      </GlassCard>
+      </Card>
       <Paginador page={page} totalPages={totalPages} onChange={setPage} />
     </section>
   );

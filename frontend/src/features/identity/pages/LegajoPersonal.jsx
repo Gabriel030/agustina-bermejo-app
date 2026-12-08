@@ -3,7 +3,7 @@ import { Link, useParams } from 'react-router-dom';
 import { toast } from 'sonner';
 import { PageContainer } from '@/components/PageContainer';
 import { Notice } from '@/components/Notice';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/Skeleton';
@@ -104,7 +104,7 @@ export function LegajoPersonal() {
       }
     >
       <div className="flex flex-col gap-4">
-        <GlassCard className="flex flex-col gap-4 p-5">
+        <Card className="flex flex-col gap-4 p-5">
           {isLoading ? (
             <Skeleton className="h-10 w-64" />
           ) : isError ? (
@@ -197,7 +197,7 @@ export function LegajoPersonal() {
               </div>
             </>
           )}
-        </GlassCard>
+        </Card>
       </div>
 
       <DarDeBajaPersonalModal

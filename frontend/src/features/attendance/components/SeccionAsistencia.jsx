@@ -1,7 +1,7 @@
 import { ERROR_MESSAGES } from '@/api/describeError';
 import { useState } from 'react';
 import { AlertTriangle, CheckCircle2, Upload } from 'lucide-react';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { Notice } from '@/components/Notice';
 import { Skeleton } from '@/components/Skeleton';
 import { Button } from '@/components/ui/button';
@@ -110,10 +110,10 @@ export function SeccionAsistencia({ sectionEnrollmentId }) {
 
   if (cargandoResumen) {
     return (
-      <GlassCard className="flex flex-col gap-4 p-5">
+      <Card className="flex flex-col gap-4 p-5">
         <div className="font-heading text-size-15 font-semibold text-ink">Asistencia</div>
         <Skeleton className="h-24" />
-      </GlassCard>
+      </Card>
     );
   }
 
@@ -139,7 +139,7 @@ export function SeccionAsistencia({ sectionEnrollmentId }) {
   }
 
   return (
-    <GlassCard className="flex flex-col gap-5 p-5">
+    <Card className="flex flex-col gap-5 p-5">
       <div className="flex items-center gap-2">
         <div className="font-heading text-size-15 font-semibold text-ink">Asistencia</div>
         <StaleStamp dataUpdatedAt={dataUpdatedAt} isFetching={actualizandoResumen} isError={errorResumen} hasData={resumen !== undefined} />
@@ -254,6 +254,6 @@ export function SeccionAsistencia({ sectionEnrollmentId }) {
           </DialogFooter>
         </DialogContent>
       </Dialog>
-    </GlassCard>
+    </Card>
   );
 }

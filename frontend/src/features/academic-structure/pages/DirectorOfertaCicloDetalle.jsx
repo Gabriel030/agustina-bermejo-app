@@ -3,7 +3,7 @@ import { XCircle } from 'lucide-react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { toast } from 'sonner';
 import { PageContainer } from '@/components/PageContainer';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { StatusPill } from '@/components/StatusPill';
 import { Skeleton } from '@/components/Skeleton';
 import { StickyActionBar } from '@/components/StickyActionBar';
@@ -173,7 +173,7 @@ const CYCLE_STATUS_LABEL = {
 function DecidedNotice({ cycle, alreadyDecided }) {
   const pill = CYCLE_STATUS_LABEL[cycle.status] ?? ESTADO_TRAMITE_LABEL[cycle.status] ?? { label: 'Sin estado', tone: 'neutral' };
   return (
-    <GlassCard className="flex flex-col gap-2 p-4">
+    <Card className="flex flex-col gap-2 p-4">
       <div className="font-heading text-size-15 font-semibold text-ink">
         {alreadyDecided ? 'Otra persona de dirección ya decidió este trámite' : 'Este ciclo ya no está pendiente'}
       </div>
@@ -182,7 +182,7 @@ function DecidedNotice({ cycle, alreadyDecided }) {
         {cycle.decidedByName && <span>Decidió {cycle.decidedByName} · {formatearFecha(cycle.decidedAt) ?? '—'}</span>}
       </div>
       {cycle.rejectionReason && <p className="text-size-13 text-ink">Motivo: &ldquo;{cycle.rejectionReason}&rdquo;</p>}
-    </GlassCard>
+    </Card>
   );
 }
 
@@ -287,7 +287,7 @@ export function DirectorOfertaCicloDetalle() {
         </div>
       )}
 
-      <GlassCard className="flex flex-col gap-2 p-2">
+      <Card className="flex flex-col gap-2 p-2">
         <h2 className="px-3 pt-2 font-heading text-size-16 font-semibold text-ink">Comisiones del ciclo</h2>
         <DataTable
           columns={buildSectionColumns(conflictedSectionIds(conflicts))}
@@ -300,7 +300,7 @@ export function DirectorOfertaCicloDetalle() {
           minWidth={760}
           emptyState={<EmptyState title="El ciclo todavía no tiene comisiones" />}
         />
-      </GlassCard>
+      </Card>
 
       {pending && (
         <StickyActionBar

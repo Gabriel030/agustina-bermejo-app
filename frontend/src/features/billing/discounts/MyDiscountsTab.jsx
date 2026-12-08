@@ -1,5 +1,5 @@
 import { Gift, TriangleAlert } from 'lucide-react';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { EmptyState } from '@/components/EmptyState';
 import { Skeleton } from '@/components/Skeleton';
 import { InfoTip } from '@/components/charts/InfoTip';
@@ -24,11 +24,11 @@ export function MyDiscountsTab() {
     return (
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3" aria-busy="true" aria-label="Cargando">
         {[1, 2, 3].map((item) => (
-          <GlassCard key={item} className="flex flex-col gap-3 p-5">
+          <Card key={item} className="flex flex-col gap-3 p-5">
             <Skeleton className="h-4 w-3/5" />
             <Skeleton className="h-7 w-2/5" />
             <Skeleton className="h-3 w-full" />
-          </GlassCard>
+          </Card>
         ))}
       </div>
     );
@@ -36,27 +36,27 @@ export function MyDiscountsTab() {
 
   if (query.isError) {
     return (
-      <GlassCard>
+      <Card>
         <EmptyState
           icon={<TriangleAlert className="mx-auto size-6 text-ink-faint" />}
           title="No pudimos cargar tus descuentos"
           description="Revisá tu conexión e intentá de nuevo."
           action={<Button type="button" variant="outline" onClick={() => query.refetch()}>Reintentar</Button>}
         />
-      </GlassCard>
+      </Card>
     );
   }
 
   const discounts = query.data ?? [];
   if (!discounts.length) {
     return (
-      <GlassCard>
+      <Card>
         <EmptyState
           icon={<Gift className="mx-auto size-6 text-ink-faint" />}
           title="No tenés descuentos"
           description="Cuando te otorguen una beca o te inscribas con una promoción, la vas a ver acá."
         />
-      </GlassCard>
+      </Card>
     );
   }
 

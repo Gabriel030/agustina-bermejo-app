@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { toast } from 'sonner';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { EmptyState } from '@/components/EmptyState';
 import { PageContainer } from '@/components/PageContainer';
 import { Stepper } from '@/components/Stepper';
@@ -83,7 +83,7 @@ export function AvisoWizard() {
   if (sinAcceso) {
     return (
       <PageContainer title="Nuevo aviso">
-        <GlassCard className="p-4">
+        <Card className="p-4">
           <EmptyState
             icon="🔒"
             title="No podés publicar avisos en esta comisión"
@@ -94,7 +94,7 @@ export function AvisoWizard() {
               </Button>
             }
           />
-        </GlassCard>
+        </Card>
       </PageContainer>
     );
   }
@@ -102,14 +102,14 @@ export function AvisoWizard() {
   return (
     <PageContainer title="Nuevo aviso">
       {!esCurso && (
-        <GlassCard className="p-5">
+        <Card className="p-5">
           <Stepper
             pasos={PASOS}
             pasoActual={paso}
             pasosVisitados={pasosVisitados}
             onStepClick={(key) => setPaso(key)}
           />
-        </GlassCard>
+        </Card>
       )}
 
       {paso === 'destinatarios' ? (

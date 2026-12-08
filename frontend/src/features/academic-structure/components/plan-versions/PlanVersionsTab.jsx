@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Plus } from 'lucide-react';
 import { EmptyState } from '@/components/EmptyState';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { LoadErrorState } from '@/components/LoadErrorState';
 import { Skeleton } from '@/components/Skeleton';
 import { Button } from '@/components/ui/button';
@@ -39,17 +39,17 @@ export function PlanVersionsTab({ programId, onViewSubjects }) {
   let body;
   if (isLoading) {
     body = (
-      <GlassCard className="flex flex-col gap-3 p-4" role="status" aria-busy="true" aria-label="Cargando las versiones del plan">
+      <Card className="flex flex-col gap-3 p-4" role="status" aria-busy="true" aria-label="Cargando las versiones del plan">
         <Skeleton className="h-14 w-full" />
         <Skeleton className="h-14 w-full" />
         <Skeleton className="h-14 w-full" />
-      </GlassCard>
+      </Card>
     );
   } else if (isError && !data) {
     body = <LoadErrorState error={error} onRetry={refetch} resource="las versiones del plan" distinguishForbidden />;
   } else if (plans.length === 0) {
     body = (
-      <GlassCard className="p-6">
+      <Card className="p-6">
         <EmptyState
           icon="📚"
           title="Esta carrera todavía no tiene versiones"
@@ -61,15 +61,15 @@ export function PlanVersionsTab({ programId, onViewSubjects }) {
             </Button>
           }
         />
-      </GlassCard>
+      </Card>
     );
   } else if (compact) {
     body = <PlanVersionCards plans={plans} today={today} actions={actions} />;
   } else {
     body = (
-      <GlassCard className="p-1">
+      <Card className="p-1">
         <PlanVersionsTable plans={plans} today={today} actions={actions} />
-      </GlassCard>
+      </Card>
     );
   }
 

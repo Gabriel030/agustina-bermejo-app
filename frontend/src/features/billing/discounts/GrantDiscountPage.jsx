@@ -4,7 +4,7 @@ import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { ArrowLeft } from 'lucide-react';
 import { toast } from 'sonner';
 import { PageContainer } from '@/components/PageContainer';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { Skeleton } from '@/components/Skeleton';
 import { MonthPicker } from '@/features/billing/components/MonthPicker';
 import { Button } from '@/components/ui/button';
@@ -46,12 +46,12 @@ const CALC_OPTIONS = [
 function PageError({ backTo, message }) {
   return (
     <PageContainer title="Descuento">
-      <GlassCard className="flex flex-col items-start gap-3 p-5">
+      <Card className="flex flex-col items-start gap-3 p-5">
         <p role="alert" className="text-sm text-danger">{message}</p>
         <Button asChild variant="outline">
           <Link to={backTo}>Volver al legajo</Link>
         </Button>
-      </GlassCard>
+      </Card>
     </PageContainer>
   );
 }
@@ -145,7 +145,7 @@ export function GrantDiscountPage() {
         </Link>
       </Button>
       <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
-        <GlassCard className="p-5">
+        <Card className="p-5">
           <form id="grant-discount-form" onSubmit={handleSubmit} noValidate className="flex flex-col gap-4">
             <FormField id="grant-enrollment" label="Inscripción">
               {enrollmentQuery.isLoading ? (
@@ -251,7 +251,7 @@ export function GrantDiscountPage() {
               </Button>
             </div>
           </form>
-        </GlassCard>
+        </Card>
 
         <aside className="flex flex-col gap-4">
           <GrantEffectPanel preview={preview} values={values} isLoading={previewQuery.isFetching || !settled} isReady={ready} isError={previewQuery.isError} error={previewQuery.error} onRetry={previewQuery.refetch} />

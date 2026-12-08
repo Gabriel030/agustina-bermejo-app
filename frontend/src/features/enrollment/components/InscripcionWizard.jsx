@@ -5,7 +5,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { useNavigate } from 'react-router-dom';
 import { CircleCheck, Clock } from 'lucide-react';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { PageContainer } from '@/components/PageContainer';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -381,7 +381,7 @@ export function InscripcionWizard({ tipo, target, cohorts, pricing, volverA, cur
       />
 
       {state.paso === 'cohorte' && (
-        <GlassCard className="flex flex-col gap-3 p-5">
+        <Card className="flex flex-col gap-3 p-5">
           <div className="text-size-13 text-ink-soft">Elegí la cohorte a la que te querés inscribir.</div>
           {tipo === 'carrera' && billingEnabled && (
             <div className="text-size-12 text-ink-faint">
@@ -414,11 +414,11 @@ export function InscripcionWizard({ tipo, target, cohorts, pricing, volverA, cur
               )}
             </Button>
           ))}
-        </GlassCard>
+        </Card>
       )}
 
       {state.paso === 'documentacion' && (
-        <GlassCard className="flex flex-col gap-5 p-5">
+        <Card className="flex flex-col gap-5 p-5">
           <div>
             <div className="font-heading text-size-15 font-semibold text-ink">Datos personales</div>
             <div className="mt-1 text-size-12 text-ink-faint">Confirmá o completá los datos que no pediste en el registro.</div>
@@ -574,11 +574,11 @@ export function InscripcionWizard({ tipo, target, cohorts, pricing, volverA, cur
               </Button>
             )}
           </div>
-                  </GlassCard>
+                  </Card>
       )}
 
       {state.paso === 'pago' && (
-        <GlassCard className="flex flex-col gap-4 p-5">
+        <Card className="flex flex-col gap-4 p-5">
           {billingEnabled && (
             <div className="rounded-card bg-muted px-4 py-3">
               <div className="text-size-12 text-ink-faint">Monto a pagar</div>
@@ -639,7 +639,7 @@ export function InscripcionWizard({ tipo, target, cohorts, pricing, volverA, cur
               Enviar comprobante
             </Button>
           </div>
-        </GlassCard>
+        </Card>
       )}
 
       <Dialog open={modalConfirmarAbierto} onOpenChange={setModalConfirmarAbierto}>

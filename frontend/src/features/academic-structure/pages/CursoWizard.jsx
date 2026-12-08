@@ -2,7 +2,7 @@ import { useReducer, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
 import { PageContainer } from '@/components/PageContainer';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { Stepper } from '@/components/Stepper';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -84,7 +84,7 @@ function Paso1Datos({ state, dispatch }) {
   }
 
   return (
-    <GlassCard className="flex flex-col gap-5 p-6">
+    <Card className="flex flex-col gap-5 p-6">
       <FormField id="course-name" label="Nombre del curso" required error={errors.name}>
         <Input
           {...fieldProps('course-name', errors.name, true)}
@@ -160,7 +160,7 @@ function Paso1Datos({ state, dispatch }) {
           Continuar
         </Button>
       </div>
-    </GlassCard>
+    </Card>
   );
 }
 
@@ -200,7 +200,7 @@ function Paso2Detalle({ state, dispatch }) {
   }
 
   return (
-    <GlassCard className="flex flex-col gap-5 p-6">
+    <Card className="flex flex-col gap-5 p-6">
       <FormField id="course-schedule" label="Horario">
         <Input
           id="course-schedule"
@@ -276,7 +276,7 @@ function Paso2Detalle({ state, dispatch }) {
           Crear curso
         </Button>
       </div>
-    </GlassCard>
+    </Card>
   );
 }
 

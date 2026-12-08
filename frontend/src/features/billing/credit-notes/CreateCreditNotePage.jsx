@@ -6,7 +6,7 @@ import { Info } from 'lucide-react';
 import { toast } from 'sonner';
 import { PageContainer } from '@/components/PageContainer';
 import { StickyActionBar } from '@/components/StickyActionBar';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { Skeleton } from '@/components/Skeleton';
 import { EmptyState } from '@/components/EmptyState';
 import { LoadErrorState } from '@/components/LoadErrorState';
@@ -132,9 +132,9 @@ export function CreateCreditNotePage() {
   if (overviewQuery.isLoading) {
     return (
       <PageContainer title="Nota de crédito">
-        <GlassCard className="p-5">
+        <Card className="p-5">
           <Skeleton className="h-48 w-full" />
-        </GlassCard>
+        </Card>
       </PageContainer>
     );
   }
@@ -142,7 +142,7 @@ export function CreateCreditNotePage() {
   if (overviewQuery.isError || !invoice) {
     return (
       <PageContainer title="Nota de crédito">
-        <GlassCard className="flex flex-col items-start gap-3 p-5">
+        <Card className="flex flex-col items-start gap-3 p-5">
           <p role="alert" className="text-sm text-danger">No pudimos cargar la cuota.</p>
           <div className="flex gap-2">
             {overviewQuery.isError && (
@@ -154,7 +154,7 @@ export function CreateCreditNotePage() {
               <Link to={backPath}>Volver a la ficha</Link>
             </Button>
           </div>
-        </GlassCard>
+        </Card>
       </PageContainer>
     );
   }
@@ -233,7 +233,7 @@ export function CreateCreditNotePage() {
 
       {step === 'amounts' ? (
         <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_20rem]">
-          <GlassCard className="flex flex-col gap-4 p-5">
+          <Card className="flex flex-col gap-4 p-5">
             <h2 className="font-heading text-base font-semibold text-ink">
               {invoiceTitle(invoice)} <span className="text-sm font-normal text-ink-faint">· {invoice.invoiceNumber} · {statusLabel}</span>
             </h2>
@@ -268,9 +268,9 @@ export function CreateCreditNotePage() {
             </div>
 
             <CreditNoteViolation error={serverError} receiptsTo={receiptsLocation(`/${roleBase}/facturacion`, studentId)} onReload={handleReload} onCancelInstead={handleCancelInstead} onRetry={handleSubmit} retrying={mutation.isPending} />
-          </GlassCard>
+          </Card>
 
-          <GlassCard className="flex h-fit flex-col gap-4 p-5 lg:sticky lg:top-4">
+          <Card className="flex h-fit flex-col gap-4 p-5 lg:sticky lg:top-4">
             <h2 className="font-heading text-base font-semibold text-ink">Resumen</h2>
             <CreditNoteSummary draft={draft} creditBalance={creditBalance} creditQuery={creditQuery} onCancelInstead={handleCancelInstead} onRetry={handleSubmit} retrying={mutation.isPending} />
             {!executesImmediately && (
@@ -279,10 +279,10 @@ export function CreateCreditNotePage() {
                 <span>Necesita autorización de la dirección.</span>
               </div>
             )}
-          </GlassCard>
+          </Card>
         </div>
       ) : (
-        <GlassCard className="flex flex-col gap-5 p-5">
+        <Card className="flex flex-col gap-5 p-5">
           <h2 className="font-heading text-base font-semibold text-ink">Así queda la cuota</h2>
           {creditPending ? (
             <LoadErrorState bare resource="el crédito a favor" onRetry={() => creditQuery.refetch()} />
@@ -329,7 +329,7 @@ export function CreateCreditNotePage() {
           )}
 
           <CreditNoteViolation error={serverError} receiptsTo={receiptsLocation(`/${roleBase}/facturacion`, studentId)} onReload={handleReload} onCancelInstead={handleCancelInstead} onRetry={handleSubmit} retrying={mutation.isPending} />
-        </GlassCard>
+        </Card>
       )}
 
       <StickyActionBar

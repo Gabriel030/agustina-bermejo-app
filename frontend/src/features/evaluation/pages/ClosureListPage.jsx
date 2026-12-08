@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { PageContainer } from '@/components/PageContainer';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { KpiFilterChip } from '@/components/KpiFilterChip';
 import { KpiSegmentedGroup } from '@/components/KpiSegmentedGroup';
 import { InfoTip } from '@/components/charts/InfoTip';
@@ -97,7 +97,7 @@ export function ClosureListPage({ role }) {
           />
         ))}
       </KpiSegmentedGroup>
-      <GlassCard className="flex flex-col gap-3 p-4">
+      <Card className="flex flex-col gap-3 p-4">
         <div className="flex flex-wrap items-center gap-3">
           <Buscador value={searchText} onChange={changeSearch} placeholder="Buscar por materia o comisión" />
           <NativeSelect
@@ -143,7 +143,7 @@ export function ClosureListPage({ role }) {
           />
         )}
         <Paginador page={filters.page} totalPages={totalPages} onChange={(page) => update({ page })} />
-      </GlassCard>
+      </Card>
     </PageContainer>
   );
 }

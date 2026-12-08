@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Lock, SearchX } from 'lucide-react';
 import { Buscador } from '@/components/Buscador';
 import { EmptyState } from '@/components/EmptyState';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { LoadErrorState } from '@/components/LoadErrorState';
 import { StatusPill } from '@/components/StatusPill';
 import { Skeleton } from '@/components/Skeleton';
@@ -89,9 +89,9 @@ export function PermissionsByPersonTab({ editable, onChangeRole, onViewPermissio
   return (
     <div className="flex flex-col gap-4">
       <Buscador value={search} onChange={setSearch} placeholder="Buscar por nombre, apellido o DNI" ariaLabel="Buscar personas" className="min-w-60 md:max-w-sm" />
-      <GlassCard className="overflow-clip p-0" role="region" aria-label="Personal por rol">
+      <Card className="overflow-clip p-0" role="region" aria-label="Personal por rol">
         {body}
-      </GlassCard>
+      </Card>
     </div>
   );
 }

@@ -6,7 +6,7 @@ import { SEX_LABEL } from '@/features/identity/lib/person';
 import { DocumentField } from '@/components/DocumentField';
 import { Notice } from '@/components/Notice';
 import { PageContainer } from '@/components/PageContainer';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -451,7 +451,7 @@ function TabDatosPropiosForm({ perfil }) {
       {guardado && <p className="text-size-13 text-success">Datos guardados.</p>}
 
       {confirmRows ? (
-        <GlassCard className="flex flex-col gap-3 bg-neutral-bg/30 p-4 shadow-none">
+        <Card className="flex flex-col gap-3 bg-neutral-bg/30 p-4 shadow-none">
           <h3 className="font-heading text-size-15 font-semibold text-ink">Confirmá los cambios sensibles</h3>
           <ChangeDiffTable rows={confirmRows} />
           <div>
@@ -488,7 +488,7 @@ function TabDatosPropiosForm({ perfil }) {
               {actualizar.isPending ? 'Guardando...' : 'Confirmar cambios'}
             </Button>
           </div>
-        </GlassCard>
+        </Card>
       ) : (
         <div className="flex justify-end">
           <Button type="submit" disabled={actualizar.isPending}>
@@ -630,7 +630,7 @@ export function MiPerfil() {
     <PageContainer title="Mi perfil" description="Administrá tus datos personales, seguridad y notificaciones.">
       <InstallPrompt />
 
-      <GlassCard className="flex flex-col gap-6 p-5 sm:p-7">
+      <Card className="flex flex-col gap-6 p-5 sm:p-7">
         <Tabs defaultValue="datos">
           <TabsList variant="line" className="mb-6">
             <TabsTrigger value="datos">Mis datos</TabsTrigger>
@@ -654,7 +654,7 @@ export function MiPerfil() {
             <LegalAcceptancesTab />
           </TabsContent>
         </Tabs>
-      </GlassCard>
+      </Card>
 
       <RoleEntryPreference />
     </PageContainer>

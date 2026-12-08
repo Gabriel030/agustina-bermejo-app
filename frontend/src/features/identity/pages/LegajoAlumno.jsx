@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useActiveRole } from '@/hooks/useActiveRole';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { PageContainer } from '@/components/PageContainer';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import { Skeleton } from '@/components/Skeleton';
 import { LoadErrorState } from '@/components/LoadErrorState';
@@ -105,7 +105,7 @@ export function LegajoAlumno() {
       }
     >
       <div className="flex flex-col gap-4">
-        <GlassCard className="flex flex-col gap-4 p-5">
+        <Card className="flex flex-col gap-4 p-5">
           {isLoading ? (
             <Skeleton className="h-10 w-64" />
           ) : isError ? (
@@ -175,7 +175,7 @@ export function LegajoAlumno() {
             </TabsContent>
           </Tabs>
           )}
-        </GlassCard>
+        </Card>
       </div>
 
       <DarDeBajaModal

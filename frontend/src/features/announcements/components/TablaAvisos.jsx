@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { DataTable } from '@/components/table/DataTable';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { EmptyState } from '@/components/EmptyState';
 import { Skeleton } from '@/components/Skeleton';
 import { Button } from '@/components/ui/button';
@@ -35,15 +35,15 @@ export function TablaAvisos({ avisos, isLoading, isError, onReintentar, soloLect
 
   if (isLoading) {
     return (
-      <GlassCard className="overflow-hidden p-0">
+      <Card className="overflow-hidden p-0">
         <SiluetaDeTabla />
-      </GlassCard>
+      </Card>
     );
   }
 
   if (isError) {
     return (
-      <GlassCard className="p-4">
+      <Card className="p-4">
         <EmptyState
           icon="⚠️"
           title="No pudimos cargar los avisos"
@@ -54,7 +54,7 @@ export function TablaAvisos({ avisos, isLoading, isError, onReintentar, soloLect
             </Button>
           }
         />
-      </GlassCard>
+      </Card>
     );
   }
 
@@ -62,14 +62,14 @@ export function TablaAvisos({ avisos, isLoading, isError, onReintentar, soloLect
 
   if (lista.length === 0) {
     return (
-      <GlassCard className="p-4">
+      <Card className="p-4">
         <EmptyState
           icon="📣"
           title="Todavía no publicaste avisos en esta comisión"
           description="Los avisos les llegan a tus alumnos en Novedades y en su campana de notificaciones."
           action={soloLectura ? null : <Button variant="primary" onClick={onNuevoAviso}>Nuevo aviso</Button>}
         />
-      </GlassCard>
+      </Card>
     );
   }
 
@@ -80,7 +80,7 @@ export function TablaAvisos({ avisos, isLoading, isError, onReintentar, soloLect
 
   return (
     <>
-      <GlassCard className="overflow-hidden p-0">
+      <Card className="overflow-hidden p-0">
         <div className="px-4 pt-3 text-size-12 text-ink-faint">Todos los horarios en UTC−3</div>
         <DataTable
           compact
@@ -101,7 +101,7 @@ export function TablaAvisos({ avisos, isLoading, isError, onReintentar, soloLect
             />
           )}
         />
-      </GlassCard>
+      </Card>
 
       <RosterDeAvisoEnviado aviso={verDestinatariosDe} onClose={() => setVerDestinatariosDe(null)} />
 

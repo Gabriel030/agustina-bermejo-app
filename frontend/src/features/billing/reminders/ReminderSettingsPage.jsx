@@ -5,7 +5,7 @@ import { ChevronDown } from 'lucide-react';
 import { toast } from 'sonner';
 import { EmptyState } from '@/components/EmptyState';
 import { StickyActionBar } from '@/components/StickyActionBar';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { PageContainer } from '@/components/PageContainer';
 import { Skeleton } from '@/components/Skeleton';
 import { Stepper } from '@/components/Stepper';
@@ -57,7 +57,7 @@ function PendingBanner({ roleBase }) {
 
 function ResultView({ result, roleBase, onClose }) {
   return (
-    <GlassCard className="p-6">
+    <Card className="p-6">
       <EmptyState
         icon={result.pending ? '📨' : '✅'}
         title={result.pending ? 'Propuesta enviada al director' : 'Cambio publicado'}
@@ -79,7 +79,7 @@ function ResultView({ result, roleBase, onClose }) {
           </div>
         }
       />
-    </GlassCard>
+    </Card>
   );
 }
 
@@ -234,7 +234,7 @@ export function ReminderSettingsPage() {
           {loading ? (
             <Skeleton className="h-64 w-full rounded-3xl" aria-label="Cargando" />
           ) : failed ? (
-            <GlassCard className="p-6">
+            <Card className="p-6">
               <EmptyState
                 title="No pudimos cargar la configuración"
                 action={
@@ -243,7 +243,7 @@ export function ReminderSettingsPage() {
                   </Button>
                 }
               />
-            </GlassCard>
+            </Card>
           ) : isGeneral ? (
             <TabsContent value={GENERAL} className="flex flex-col gap-5">
               <Tabs defaultValue="settings">
@@ -252,14 +252,14 @@ export function ReminderSettingsPage() {
                   <TabsTrigger value="history">Historial</TabsTrigger>
                 </TabsList>
                 <TabsContent value="settings" className="mt-4">
-                  <GlassCard className="p-5">
+                  <Card className="p-5">
                     <GeneralSettingsForm values={draft ?? {}} onChange={(key, value) => setDraft({ ...draft, [key]: value })} />
-                  </GlassCard>
+                  </Card>
                 </TabsContent>
                 <TabsContent value="history" className="mt-4">
-                  <GlassCard className="p-0">
+                  <Card className="p-0">
                     <VersionHistory versions={settingsVersions.data} />
-                  </GlassCard>
+                  </Card>
                 </TabsContent>
               </Tabs>
             </TabsContent>
@@ -288,7 +288,7 @@ export function ReminderSettingsPage() {
                   {readOnly && <StatusPill tone="warning">Pendiente de aprobación</StatusPill>}
                 </div>
                 <TabsContent value="notices" className="mt-4 flex flex-col gap-6">
-                  <GlassCard className="flex flex-col gap-6 p-5">
+                  <Card className="flex flex-col gap-6 p-5">
                     <ReminderTimeline notices={draft.notices} readOnly={readOnly} onChange={(notices) => setDraft({ ...draft, notices })} />
                     <SendingSettingsBlock
                       overrides={draft.sendingOverrides}
@@ -296,9 +296,9 @@ export function ReminderSettingsPage() {
                       readOnly={readOnly}
                       onChange={(sendingOverrides) => setDraft({ ...draft, sendingOverrides })}
                     />
-                  </GlassCard>
+                  </Card>
                   {!exception && (
-                    <GlassCard className="p-5">
+                    <Card className="p-5">
                       <ExceptionsTable
                         group={tab}
                         exceptions={groupExceptions}
@@ -307,16 +307,16 @@ export function ReminderSettingsPage() {
                         onSelect={(id) => setException({ id, isNew: false })}
                         onAdd={startException}
                       />
-                    </GlassCard>
+                    </Card>
                   )}
                 </TabsContent>
                 <TabsContent value="history" className="mt-4">
-                  <GlassCard className="p-0">
+                  <Card className="p-0">
                     <VersionHistory
                       versions={(exception ? exceptionVersions : groupVersions).data}
                       isLoading={(exception ? exceptionVersions : groupVersions).isLoading}
                     />
-                  </GlassCard>
+                  </Card>
                 </TabsContent>
               </Tabs>
             </TabsContent>

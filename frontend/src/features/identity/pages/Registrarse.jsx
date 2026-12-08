@@ -3,7 +3,7 @@ import { postLoginPathFor } from '@/lib/activeRole';
 import { Link, useNavigate } from 'react-router-dom';
 import { CircleAlert } from 'lucide-react';
 import { AuthCardTitle } from '@/components/AuthCardTitle';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { Notice } from '@/components/Notice';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -116,7 +116,7 @@ export function Registrarse() {
 
   return (
     <div className="flex min-h-screen items-center justify-center px-4 py-8">
-      <GlassCard className="w-full max-w-[480px] p-6 pb-7 sm:p-10 sm:pb-8">
+      <Card className="w-full max-w-[480px] p-6 pb-7 sm:p-10 sm:pb-8">
         <AuthCardTitle
           title="Creá tu cuenta"
           subtitle="Registrate para solicitar una carrera o anotarte a un curso"
@@ -295,7 +295,7 @@ export function Registrarse() {
             Ingresá
           </Link>
         </div>
-      </GlassCard>
+      </Card>
     </div>
   );
 }

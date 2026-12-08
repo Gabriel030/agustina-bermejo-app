@@ -1,5 +1,5 @@
 import { CheckCircle2, XCircle } from 'lucide-react';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { Skeleton } from '@/components/Skeleton';
 import { InfoTip } from '@/components/charts/InfoTip';
 import { formatMoney } from '@/lib/billing';
@@ -49,10 +49,10 @@ export function ValidationPanel({ state }) {
     );
   }
   return (
-    <GlassCard className="flex flex-col gap-3 p-5">
+    <Card className="flex flex-col gap-3 p-5">
       <PanelHeader title="Validación" tip="Se revisa sola mientras completás, con las mismas reglas que al crear." />
       <div aria-live="polite">{body}</div>
-    </GlassCard>
+    </Card>
   );
 }
 
@@ -76,9 +76,9 @@ export function ExamplePanel({ values }) {
     );
   }
   return (
-    <GlassCard className="flex flex-col gap-3 p-5">
+    <Card className="flex flex-col gap-3 p-5">
       <PanelHeader title="Ejemplo" tip="Es una cuenta de referencia con un precio de muestra. El precio real depende de la oferta." />
       {body}
-    </GlassCard>
+    </Card>
   );
 }

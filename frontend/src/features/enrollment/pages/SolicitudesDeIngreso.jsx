@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { Info } from 'lucide-react';
 import { PageContainer } from '@/components/PageContainer';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { StatusPill } from '@/components/StatusPill';
 import { EmptyState } from '@/components/EmptyState';
 import { Buscador } from '@/components/Buscador';
@@ -381,14 +381,14 @@ export function SolicitudesDeIngreso() {
           <TabsTrigger value="historial">Historial</TabsTrigger>
         </TabsList>
         <TabsContent value="pendientes" className="mt-0">
-          <GlassCard className="p-3 md:p-4">
+          <Card className="p-3 md:p-4">
             <PendingList basePath={basePath} />
-          </GlassCard>
+          </Card>
         </TabsContent>
         <TabsContent value="historial" className="mt-0">
-          <GlassCard className="p-3 md:p-4">
+          <Card className="p-3 md:p-4">
             <HistoryList basePath={basePath} />
-          </GlassCard>
+          </Card>
         </TabsContent>
       </Tabs>
     </PageContainer>

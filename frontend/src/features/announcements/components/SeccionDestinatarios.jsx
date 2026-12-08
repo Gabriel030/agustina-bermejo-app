@@ -1,5 +1,5 @@
 import { Info, TriangleAlert } from 'lucide-react';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { Skeleton } from '@/components/Skeleton';
 import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -19,15 +19,15 @@ export function SeccionDestinatarios({ segmentos, cargandoSegmentos, spec, onCha
 
   if (cargandoSegmentos) {
     return (
-      <GlassCard className="flex flex-col gap-4 p-5">
+      <Card className="flex flex-col gap-4 p-5">
         <Skeleton className="h-10" />
         <Skeleton className="h-20" />
-      </GlassCard>
+      </Card>
     );
   }
 
   return (
-    <GlassCard className="flex flex-col gap-4 p-5">
+    <Card className="flex flex-col gap-4 p-5">
       <div className="flex flex-col gap-1.5">
         <label className="text-size-13 font-semibold text-ink" htmlFor="segmento">
           ¿A quiénes les llega?
@@ -99,6 +99,6 @@ export function SeccionDestinatarios({ segmentos, cargandoSegmentos, spec, onCha
           </span>
         </div>
       )}
-    </GlassCard>
+    </Card>
   );
 }

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { ChevronDown } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { EmptyState } from '@/components/EmptyState';
 import { StatusPill } from '@/components/StatusPill';
 import { DataTable } from '@/components/table/DataTable';
@@ -109,7 +109,7 @@ export function StudentCreditNotesSection({ studentId, invoices }) {
 
   return (
     <section aria-labelledby="student-credit-notes-heading">
-      <GlassCard className="overflow-hidden">
+      <Card className="overflow-hidden">
         <Button
           type="button"
           variant="ghost"
@@ -147,7 +147,7 @@ export function StudentCreditNotesSection({ studentId, invoices }) {
             />
           </div>
         )}
-      </GlassCard>
+      </Card>
     </section>
   );
 }

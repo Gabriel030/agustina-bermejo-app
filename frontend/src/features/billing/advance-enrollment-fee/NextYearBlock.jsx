@@ -1,6 +1,6 @@
 import { useLocation, useNavigate } from 'react-router-dom';
 import { Clock, Lock, Receipt } from 'lucide-react';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { Button } from '@/components/ui/button';
 import { useEstadoMatricula } from '@/features/enrollment';
 import { paymentOriginState } from '@/hooks/usePaymentReturn';
@@ -48,7 +48,7 @@ export function NextYearBlock({ enrollmentId }) {
   }
 
   return (
-    <GlassCard role="region" aria-label={year ? `Para el ${year}` : 'Para el año siguiente'} className="overflow-hidden p-0">
+    <Card role="region" aria-label={year ? `Para el ${year}` : 'Para el año siguiente'} className="overflow-hidden p-0">
       <h2 className="px-5 pb-1 pt-4 font-heading text-base font-semibold text-ink">{year ? `Para el ${year}` : 'Para el año siguiente'}</h2>
       <div aria-live="polite">
         {kind === 'available' && (
@@ -84,6 +84,6 @@ export function NextYearBlock({ enrollmentId }) {
           </Row>
         )}
       </div>
-    </GlassCard>
+    </Card>
   );
 }

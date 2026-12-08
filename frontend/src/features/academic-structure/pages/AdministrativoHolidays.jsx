@@ -3,7 +3,7 @@ import { useMemo, useRef, useState } from 'react';
 import { AlertTriangle, ChevronLeft, ChevronRight, Plus } from 'lucide-react';
 import { toast } from 'sonner';
 import { EmptyState } from '@/components/EmptyState';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { PageContainer } from '@/components/PageContainer';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from '@/components/ui/sheet';
@@ -155,14 +155,14 @@ export function AdministrativoHolidays() {
       </div>
 
       {holidaysQuery.isError ? (
-        <GlassCard className="p-4">
+        <Card className="p-4">
           <EmptyState
             icon="⚠️"
             title={`No pudimos cargar los feriados de ${year}`}
             description="Revisá tu conexión e intentá de nuevo."
             action={<Button type="button" variant="outline" onClick={() => holidaysQuery.refetch()}>Reintentar</Button>}
           />
-        </GlassCard>
+        </Card>
       ) : (
         <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_360px]">
           <div ref={calendarRef} className="min-w-0">
@@ -178,13 +178,13 @@ export function AdministrativoHolidays() {
             />
           </div>
           {isDesktop && panelOpen ? (
-            <GlassCard
+            <Card
               role="complementary"
               aria-labelledby="holiday-panel-title"
               className="sticky top-4 flex max-h-[calc(100vh-2rem)] flex-col p-0"
             >
               {panelContent}
-            </GlassCard>
+            </Card>
           ) : (
             <div className="flex min-w-0 flex-col gap-2">
               {!isDesktop && (

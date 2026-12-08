@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { toast } from 'sonner';
 import ConfirmActionDialog from '@/components/ConfirmActionDialog';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { LoadErrorState } from '@/components/LoadErrorState';
 import { PageContainer } from '@/components/PageContainer';
 import { Skeleton } from '@/components/Skeleton';
@@ -41,7 +41,7 @@ function TermsEditor({ initialText }) {
   }
 
   return (
-    <GlassCard className="flex flex-col gap-4 p-5">
+    <Card className="flex flex-col gap-4 p-5">
       <Tabs defaultValue="edit" className="gap-3">
         <TabsList variant="line">
           <TabsTrigger value="edit">Editar</TabsTrigger>
@@ -87,13 +87,13 @@ function TermsEditor({ initialText }) {
         pending={mutation.isPending}
         onConfirm={publish}
       />
-    </GlassCard>
+    </Card>
   );
 }
 
 function VersionsTable({ versions }) {
   return (
-    <GlassCard className="p-0">
+    <Card className="p-0">
       <Table>
         <TableHeader>
           <TableRow>
@@ -126,17 +126,17 @@ function VersionsTable({ versions }) {
           ))}
         </TableBody>
       </Table>
-    </GlassCard>
+    </Card>
   );
 }
 
 function LoadingTerms() {
   return (
-    <GlassCard className="flex flex-col gap-3 p-5" aria-busy="true" aria-label="Cargando los términos">
+    <Card className="flex flex-col gap-3 p-5" aria-busy="true" aria-label="Cargando los términos">
       {[0, 1, 2, 3].map((line) => (
         <Skeleton key={line} className="h-5 w-full" />
       ))}
-    </GlassCard>
+    </Card>
   );
 }
 

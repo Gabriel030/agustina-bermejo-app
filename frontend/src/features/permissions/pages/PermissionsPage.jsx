@@ -4,7 +4,7 @@ import { Lock, SearchX } from 'lucide-react';
 import { toast } from 'sonner';
 import { describeMutationFailure } from '@/api/mutationErrorPolicy';
 import { EmptyState } from '@/components/EmptyState';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { LoadErrorState } from '@/components/LoadErrorState';
 import { Notice } from '@/components/Notice';
 import { PageContainer } from '@/components/PageContainer';
@@ -40,7 +40,7 @@ const PAGE_DESCRIPTION_READ_ONLY = 'Mirá qué puede hacer cada rol en cada mód
 
 function PermissionsSkeleton() {
   return (
-    <GlassCard className="p-0" role="status" aria-busy="true" aria-label="Cargando permisos">
+    <Card className="p-0" role="status" aria-busy="true" aria-label="Cargando permisos">
       {Array.from({ length: 6 }, (_, index) => (
         <div key={index} className="flex items-center gap-3.5 border-b border-border p-4 last:border-b-0">
           <Skeleton className="h-4 w-4" />
@@ -52,7 +52,7 @@ function PermissionsSkeleton() {
           <Skeleton className="h-4 w-15" />
         </div>
       ))}
-    </GlassCard>
+    </Card>
   );
 }
 
@@ -210,7 +210,7 @@ function PermissionsGrid({ catalog, grid }) {
             shown={shown}
             total={total}
           />
-          <GlassCard className="overflow-clip p-0" style={{ '--role-count': roles.length }} role="region" aria-label="Permisos por módulo y rol">
+          <Card className="overflow-clip p-0" style={{ '--role-count': roles.length }} role="region" aria-label="Permisos por módulo y rol">
             <div className={`hidden border-b border-border bg-table-head text-size-12 font-bold text-ink-soft ${GRID_COLUMNS}`}>
               <div className="px-4 py-2.5">Módulo y permiso</div>
               {roles.map((role) => (
@@ -251,7 +251,7 @@ function PermissionsGrid({ catalog, grid }) {
                 className="py-12"
               />
             )}
-          </GlassCard>
+          </Card>
         </TabsContent>
         {editable && (
           <TabsContent value="person">
@@ -313,7 +313,7 @@ export function PermissionsPage() {
   let body;
   if (error?.status === 403) {
     body = (
-      <GlassCard className="flex flex-1 flex-col p-12" role="alert">
+      <Card className="flex flex-1 flex-col p-12" role="alert">
         <EmptyState
           icon={<Lock className="mx-auto size-6 text-ink-soft" aria-hidden="true" />}
           title="No tenés acceso a esta pantalla"
@@ -324,7 +324,7 @@ export function PermissionsPage() {
             </Button>
           }
         />
-      </GlassCard>
+      </Card>
     );
   } else if (loading) {
     body = <PermissionsSkeleton />;
@@ -341,9 +341,9 @@ export function PermissionsPage() {
     );
   } else if (!catalogQuery.data.modules.length) {
     body = (
-      <GlassCard className="flex flex-1 flex-col p-12">
+      <Card className="flex flex-1 flex-col p-12">
         <EmptyState icon="🗂️" title="Todavía no hay permisos cargados" description="El catálogo de permisos está vacío. Cuando el sistema lo cargue, vas a poder asignar permisos a cada rol desde esta pantalla, en la pestaña «Por rol»." />
-      </GlassCard>
+      </Card>
     );
   } else {
     body = <PermissionsGrid catalog={catalogQuery.data} grid={gridQuery.data} />;

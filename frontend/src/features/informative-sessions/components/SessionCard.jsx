@@ -1,5 +1,5 @@
 import { Button } from '@/components/ui/button';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { SessionSeats } from '@/features/informative-sessions/components/SessionSeats';
 import { describeSchedule } from '@/features/informative-sessions/lib/sessionSchedule';
 import { MODALITY_LABELS } from '@/features/informative-sessions/lib/sessionForm';
@@ -8,7 +8,7 @@ export function SessionCard({ session, programName, showFullPill, onOpen }) {
   const schedule = describeSchedule(session);
   const place = session.modality === 'IN_PERSON' && session.location ? session.location : MODALITY_LABELS[session.modality];
   return (
-    <GlassCard interactive className="flex flex-col gap-2.5 p-4" onClick={() => onOpen(session)}>
+    <Card interactive className="flex flex-col gap-2.5 p-4" onClick={() => onOpen(session)}>
       <div className="flex items-start gap-3">
         <span
           role="img"
@@ -39,6 +39,6 @@ export function SessionCard({ session, programName, showFullPill, onOpen }) {
         <span className="tabular-nums">{schedule.time}</span>
       </div>
       <SessionSeats session={session} showFullPill={showFullPill} />
-    </GlassCard>
+    </Card>
   );
 }

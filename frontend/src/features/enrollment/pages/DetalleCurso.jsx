@@ -1,5 +1,5 @@
 import { useNavigate, useParams } from 'react-router-dom';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { useCurso, useCursoPricing, useCursoTemario } from '@/features/enrollment/hooks/useCatalogo';
 import { formatMoney } from '@/lib/utils';
 import { useMyModules } from '@/hooks/useMyModules';
@@ -93,19 +93,19 @@ export function DetalleCurso() {
     >
       {billingEnabled && (
         <CatalogBlock query={pricingQuery} resource="los precios">
-          <GlassCard className="flex flex-wrap gap-6 p-5">
+          <Card className="flex flex-wrap gap-6 p-5">
             <div>
               <div className="text-size-12 text-ink-faint">Cuota mensual</div>
               <div className="text-size-15 font-bold text-ink">{formatMoney(pricingQuery.data?.cuotaMensual) || 'A definir'}</div>
             </div>
-          </GlassCard>
+          </Card>
         </CatalogBlock>
       )}
 
       <h2 className="font-heading text-size-15 font-semibold text-ink-soft">Temario</h2>
       <CatalogBlock query={syllabusQuery} resource="el temario" skeletonClassName="h-40">
         {syllabusQuery.data?.length === 0 && (
-          <GlassCard className="p-6 text-size-14 text-ink-faint">Todavía no se cargó el temario de este curso.</GlassCard>
+          <Card className="p-6 text-size-14 text-ink-faint">Todavía no se cargó el temario de este curso.</Card>
         )}
         {syllabusQuery.data?.length > 0 && (
           <CatalogItemList

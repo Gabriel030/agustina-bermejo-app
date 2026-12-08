@@ -1,5 +1,5 @@
 import { ChevronDown } from 'lucide-react';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { Notice } from '@/components/Notice';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import { CopyableCommand } from '@/features/backups/components/CopyableCommand';
@@ -52,7 +52,7 @@ function CommandSteps({ steps }) {
 function RestoreSection({ title, subtitle, defaultOpen, children }) {
   return (
     <Collapsible defaultOpen={defaultOpen} asChild>
-      <GlassCard className="overflow-hidden p-0">
+      <Card className="overflow-hidden p-0">
         <CollapsibleTrigger className="group flex w-full items-center justify-between gap-3 px-5 py-4 text-left focus-visible:outline-2 focus-visible:-outline-offset-3 focus-visible:outline-(--focus-ring)">
           <span>
             <span className="block font-heading text-size-16 font-bold text-ink">{title}</span>
@@ -61,7 +61,7 @@ function RestoreSection({ title, subtitle, defaultOpen, children }) {
           <ChevronDown className="size-4 shrink-0 transition-transform group-data-[state=open]:rotate-180 motion-reduce:transition-none" aria-hidden="true" />
         </CollapsibleTrigger>
         <CollapsibleContent>{children}</CollapsibleContent>
-      </GlassCard>
+      </Card>
     </Collapsible>
   );
 }
@@ -82,7 +82,7 @@ export function BackupHowToRestore({ isPlatformAdmin }) {
       >
         {isPlatformAdmin ? <CommandSteps steps={replacementSteps()} /> : <PlainLines lines={REPLACEMENT_PLAIN_LINES} />}
       </RestoreSection>
-      <GlassCard className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-5 py-3.5 text-size-14">
+      <Card className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-5 py-3.5 text-size-14">
         <span>
           <b className="font-bold">Si no estás seguro, no restaures:</b> avisá a soporte técnico.
         </span>
@@ -91,7 +91,7 @@ export function BackupHowToRestore({ isPlatformAdmin }) {
             Ver guía completa
           </a>
         )}
-      </GlassCard>
+      </Card>
     </div>
   );
 }

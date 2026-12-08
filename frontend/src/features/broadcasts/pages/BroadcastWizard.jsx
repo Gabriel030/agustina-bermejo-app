@@ -5,7 +5,7 @@ import { CheckCircle2 } from 'lucide-react';
 import { Notice } from '@/components/Notice';
 import { PageContainer } from '@/components/PageContainer';
 import { PageTitle } from '@/components/PageTitle';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { Stepper } from '@/components/Stepper';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
@@ -118,23 +118,23 @@ export function BroadcastWizard() {
   if (created) {
     return (
       <PageContainer>
-        <GlassCard className="flex flex-col items-center gap-3 p-8 text-center">
+        <Card className="flex flex-col items-center gap-3 p-8 text-center">
           <CheckCircle2 size={40} className="text-success" />
           <PageTitle>Envío confirmado</PageTitle>
           <p className="text-size-13 text-ink-soft">Los correos empiezan a salir hoy. Podés cancelar los pendientes desde el detalle del envío.</p>
           <Button variant="primary" className="min-h-11 md:min-h-8" onClick={backToList}>
             Ver comunicaciones
           </Button>
-        </GlassCard>
+        </Card>
       </PageContainer>
     );
   }
 
   return (
     <PageContainer title="Nuevo envío">
-      <GlassCard className="p-5">
+      <Card className="p-5">
         <Stepper pasos={STEPS} pasoActual={state.step} pasosVisitados={visited} onStepClick={goTo} />
-      </GlassCard>
+      </Card>
 
       {state.step === 1 && <ChannelStep state={state} onChange={patch} />}
       {state.step === 2 && (

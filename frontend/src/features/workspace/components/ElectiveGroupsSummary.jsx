@@ -1,11 +1,11 @@
 import { CheckCircle2 } from 'lucide-react';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { StatusPill } from '@/components/StatusPill';
 
 export function ElectiveGroupsSummary({ groups }) {
   if (groups.length === 0) return null;
   return (
-    <GlassCard className="flex flex-col gap-3 p-4">
+    <Card className="flex flex-col gap-3 p-4">
       <h2 className="font-heading text-size-16 font-bold text-ink">Electivas</h2>
       <ul className="flex flex-wrap gap-2">
         {groups.map((group) => (
@@ -21,6 +21,6 @@ export function ElectiveGroupsSummary({ groups }) {
           </li>
         ))}
       </ul>
-    </GlassCard>
+    </Card>
   );
 }

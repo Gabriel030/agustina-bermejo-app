@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { GlassCard } from '@/components/GlassCard'
+import { Card } from '@/components/Card'
 import { Button } from '@/components/ui/button'
 import { isIos, isStandalone, promptInstall, useCanPromptInstall } from './installPromptStore'
 
@@ -16,7 +16,7 @@ export function InstallPrompt() {
   }
 
   return (
-    <GlassCard className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center">
+    <Card className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center">
       <img src="/icons/icon-192.png" alt="" width="44" height="44" className="size-11 rounded-card" />
       <div className="flex-1">
         <div className="font-heading text-size-15 font-semibold text-ink">Instalá la app</div>
@@ -36,6 +36,6 @@ export function InstallPrompt() {
           </Button>
         </div>
       )}
-    </GlassCard>
+    </Card>
   )
 }

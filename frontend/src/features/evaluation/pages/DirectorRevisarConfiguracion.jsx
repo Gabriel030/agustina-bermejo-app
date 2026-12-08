@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { toast } from 'sonner';
 import { PageContainer } from '@/components/PageContainer';
 import { StatusPill } from '@/components/StatusPill';
@@ -118,7 +118,7 @@ export function DirectorRevisarConfiguracion() {
         </div>
       )}
 
-      <GlassCard className="flex flex-wrap items-center gap-7 p-4">
+      <Card className="flex flex-wrap items-center gap-7 p-4">
         <div>
           <div className="text-size-12 font-semibold uppercase text-ink-faint">Apertura del cuatrimestre</div>
           <div className="text-size-14 font-bold text-ink">{formatearFecha(config.termStartDate) ?? '—'}</div>
@@ -131,9 +131,9 @@ export function DirectorRevisarConfiguracion() {
           <div className="text-size-12 font-semibold uppercase text-warning">Apertura de inscripción</div>
           <div className="text-size-14 font-bold text-ink">{formatearFecha(config.termEnrollmentStart) ?? '—'}</div>
         </div>
-      </GlassCard>
+      </Card>
 
-      <GlassCard className="p-5">
+      <Card className="p-5">
         <div className="mb-4 flex items-center gap-2 font-heading text-size-15 font-semibold text-ink">
           Esquema institucional vigente
           <span className="text-size-12 font-normal text-ink-faint">· {config.evaluationSchemeName ?? 'Sin asignar'}</span>
@@ -162,9 +162,9 @@ export function DirectorRevisarConfiguracion() {
             <div className="font-heading text-size-20 font-bold text-ink">{cantidadParciales}</div>
           </div>
         </div>
-      </GlassCard>
+      </Card>
 
-      <GlassCard className="flex flex-col gap-5 p-5">
+      <Card className="flex flex-col gap-5 p-5">
         <div className="font-heading text-size-15 font-semibold text-ink">Configuración propuesta por el Docente</div>
 
         <div className="flex flex-col gap-3">
@@ -227,7 +227,7 @@ export function DirectorRevisarConfiguracion() {
             </div>
           </>
         )}
-      </GlassCard>
+      </Card>
 
       <ModalAprobacion
         open={modalAprobacion}

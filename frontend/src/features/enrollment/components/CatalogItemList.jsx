@@ -1,9 +1,9 @@
 import { StatusPill } from '@/components/StatusPill';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 
 export function CatalogItemList({ heading, items }) {
   return (
-    <GlassCard className="flex flex-col p-1">
+    <Card className="flex flex-col p-1">
       {heading && <h3 className="px-4 pt-3 text-size-12-5 font-bold uppercase tracking-wide text-ink-faint">{heading}</h3>}
       {items.map((item) => (
         <div key={item.id} className="flex items-center justify-between gap-3 border-b border-border px-4 py-3 last:border-b-0">
@@ -14,6 +14,6 @@ export function CatalogItemList({ heading, items }) {
           {item.detail && <span className="shrink-0 text-size-12 text-ink-faint">{item.detail}</span>}
         </div>
       ))}
-    </GlassCard>
+    </Card>
   );
 }

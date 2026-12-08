@@ -1,7 +1,7 @@
 import { useCallback, useMemo, useState } from 'react';
 import { Plus } from 'lucide-react';
 import { EmptyState } from '@/components/EmptyState';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { LoadErrorState } from '@/components/LoadErrorState';
 import { PageContainer } from '@/components/PageContainer';
 import { Skeleton } from '@/components/Skeleton';
@@ -27,12 +27,12 @@ const EMPTY_COPY = {
 
 function LoadingState() {
   return (
-    <GlassCard className="flex flex-col gap-3 p-4" aria-busy="true">
+    <Card className="flex flex-col gap-3 p-4" aria-busy="true">
       <span className="sr-only">Cargando reuniones</span>
       {[0, 1, 2, 3].map((row) => (
         <Skeleton key={row} className="h-12" />
       ))}
-    </GlassCard>
+    </Card>
   );
 }
 
@@ -58,7 +58,7 @@ export function InformativeSessionsManagement() {
     const items = sessions[value];
     if (items.length === 0) {
       return (
-        <GlassCard className="flex flex-1 flex-col p-12">
+        <Card className="flex flex-1 flex-col p-12">
           <EmptyState
             icon="🗓️"
             {...EMPTY_COPY[value]}
@@ -70,7 +70,7 @@ export function InformativeSessionsManagement() {
               ) : undefined
             }
           />
-        </GlassCard>
+        </Card>
       );
     }
     return (

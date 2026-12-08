@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Clock } from 'lucide-react';
 import { PageContainer } from '@/components/PageContainer';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { EmptyState } from '@/components/EmptyState';
 import { Paginador } from '@/components/Paginador';
 import { StatusPill } from '@/components/StatusPill';
@@ -119,7 +119,7 @@ export function ListasDeEspera() {
       description="Quién espera lugar, en qué orden y hasta cuándo."
     >
       <Breadcrumb items={[{ label: 'Inscripciones' }, { label: 'Listas de espera' }]} />
-      <GlassCard className="flex flex-col gap-3 p-3 md:p-4">
+      <Card className="flex flex-col gap-3 p-3 md:p-4">
         <div className="flex flex-wrap items-center gap-3">
           <Select
             value={kind}
@@ -181,7 +181,7 @@ export function ListasDeEspera() {
           }
         />
         <Paginador page={page} totalPages={totalPages} onChange={setPage} />
-      </GlassCard>
+      </Card>
     </PageContainer>
   );
 }

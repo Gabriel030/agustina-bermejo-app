@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Clock, HelpCircle } from 'lucide-react';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { LoadErrorState } from '@/components/LoadErrorState';
 import { Skeleton } from '@/components/Skeleton';
 import { StatusPill } from '@/components/StatusPill';
@@ -43,7 +43,7 @@ export function WaitlistPositionCard({ entry, showName = true }) {
   const expiry = expiresOn ? describeWaitlistExpiry(expiresOn) : null;
   const isNext = position === 1;
   return (
-    <GlassCard className="flex flex-col gap-3 p-4 sm:p-5" role="group" aria-label={`Lista de espera: ${queueName}`}>
+    <Card className="flex flex-col gap-3 p-4 sm:p-5" role="group" aria-label={`Lista de espera: ${queueName}`}>
       {(showName || isNext) && (
         <div className="flex flex-wrap items-center justify-between gap-2">
           {showName && <span className="font-heading text-size-15 font-semibold text-ink">{queueName}</span>}
@@ -66,7 +66,7 @@ export function WaitlistPositionCard({ entry, showName = true }) {
           <ExpiryHelp />
         </div>
       )}
-    </GlassCard>
+    </Card>
   );
 }
 

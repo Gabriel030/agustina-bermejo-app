@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { ArrowLeft, CircleCheck, Download } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { toast } from 'sonner';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { Button } from '@/components/ui/button';
 import { describeError } from '@/api/describeError';
 import { useMyModules } from '@/hooks/useMyModules';
@@ -67,7 +67,7 @@ export function ProcedureDetail({ procedure, carreraId, onBack }) {
         <ArrowLeft aria-hidden="true" />
         Trámites
       </Button>
-      <GlassCard className="flex flex-col gap-4 p-4">
+      <Card className="flex flex-col gap-4 p-4">
         <div className="flex flex-col gap-1">
           <h2 className="font-heading text-base font-semibold text-ink">{procedure.title}</h2>
           <p className="text-sm text-ink-soft">{procedure.description}</p>
@@ -125,7 +125,7 @@ export function ProcedureDetail({ procedure, carreraId, onBack }) {
             </div>
           </>
         )}
-      </GlassCard>
+      </Card>
     </div>
   );
 }

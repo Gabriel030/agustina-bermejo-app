@@ -1,7 +1,7 @@
 import { useState, useMemo } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { ChevronRight, Search } from 'lucide-react';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { PageContainer } from '@/components/PageContainer';
 import { StatusPill } from '@/components/StatusPill';
 import { Skeleton } from '@/components/Skeleton';
@@ -117,7 +117,7 @@ export function AlumnoPagos() {
 
         <CreditBalanceCard />
 
-        <GlassCard className="overflow-hidden p-0">
+        <Card className="overflow-hidden p-0">
           {cargando && (
             <div className="flex flex-col divide-y divide-border">
               {[1, 2, 3].map((i) => (
@@ -190,7 +190,7 @@ export function AlumnoPagos() {
               </TableBody>
             </Table>
           )}
-        </GlassCard>
+        </Card>
         </TabsContent>
         <TabsContent value="descuentos">
           <MyDiscountsTab />

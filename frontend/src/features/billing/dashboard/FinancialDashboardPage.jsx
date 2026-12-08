@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { AlertCircle, SlidersHorizontal, X } from 'lucide-react';
 import { toast } from 'sonner';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { MonthPicker } from '@/features/billing/components/MonthPicker';
 import { PageContainer } from '@/components/PageContainer';
 import { StatusPill } from '@/components/StatusPill';
@@ -163,7 +163,7 @@ function DebtorsSection() {
   const totalPages = Math.ceil((data?.totalElements ?? 0) / DEBTORS_PAGE_SIZE);
 
   return (
-    <GlassCard>
+    <Card>
       <div className="flex items-center justify-between gap-3 border-b border-border px-4 py-3">
         <div className="flex items-center gap-2">
           <AlertCircle className="size-4 text-danger" />
@@ -188,7 +188,7 @@ function DebtorsSection() {
       </div>
       <DebtorsTable data={data?.items} isLoading={isLoading} isError={isError} onRetry={() => refetch()} />
       <Paginador page={page + 1} totalPages={totalPages} onChange={(next) => setPage(next - 1)} />
-    </GlassCard>
+    </Card>
   );
 }
 

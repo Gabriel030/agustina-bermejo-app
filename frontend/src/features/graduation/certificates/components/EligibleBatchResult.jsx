@@ -1,11 +1,11 @@
 import { Button } from '@/components/ui/button';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { eligibleKey, batchFailureMessage } from '@/features/graduation/certificates/lib/staffGraduationCertificates';
 
 export function EligibleBatchResult({ response, rows, onDismiss }) {
   const failures = response.results.filter((item) => item.outcome === 'FAILED');
   return (
-    <GlassCard className="flex flex-col gap-3 p-4">
+    <Card className="flex flex-col gap-3 p-4">
       <div className="flex items-center justify-between gap-3">
         <h2 className="font-heading text-size-16 font-semibold text-ink">Resultado de la emisión</h2>
         <Button type="button" variant="ghost" size="sm" onClick={onDismiss}>
@@ -28,6 +28,6 @@ export function EligibleBatchResult({ response, rows, onDismiss }) {
           })}
         </ul>
       )}
-    </GlassCard>
+    </Card>
   );
 }

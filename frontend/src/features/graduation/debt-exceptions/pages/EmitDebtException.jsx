@@ -4,7 +4,7 @@ import { Info } from 'lucide-react';
 import { apiFetchBlob } from '@/api/client';
 import { describeError } from '@/api/describeError';
 import { PageContainer } from '@/components/PageContainer';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { Notice } from '@/components/Notice';
 import { ChoiceChip } from '@/components/ChoiceChip';
 import { Button } from '@/components/ui/button';
@@ -164,7 +164,7 @@ export function EmitDebtException() {
 
   return (
     <PageContainer title="Emitir por excepción" description="Administración · Constancias">
-      <GlassCard className="flex max-w-3xl flex-col gap-5 p-4 md:p-6">
+      <Card className="flex max-w-3xl flex-col gap-5 p-4 md:p-6">
         <p className="max-w-prose text-size-13-5 text-ink-soft">
           Para alumnos que no están al día con los pagos. Disponible solo para Administrativo y Director.
         </p>
@@ -205,7 +205,7 @@ export function EmitDebtException() {
             </div>
           </form>
         )}
-      </GlassCard>
+      </Card>
     </PageContainer>
   );
 }

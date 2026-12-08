@@ -3,7 +3,7 @@ import { useActiveRole } from '@/hooks/useActiveRole';
 import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
 import { toast } from 'sonner';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { LoadErrorState } from '@/components/LoadErrorState';
 import { ModalMotivo } from '@/components/ModalMotivo';
 import { PageContainer } from '@/components/PageContainer';
@@ -35,7 +35,7 @@ function UpcomingList({ price }) {
   ].filter(Boolean);
   if (items.length === 0) return null;
   return (
-    <GlassCard className="flex flex-col gap-3 p-5">
+    <Card className="flex flex-col gap-3 p-5">
       <h2 className="font-heading text-lg font-semibold text-ink">Qué viene</h2>
       <ul className="flex flex-col gap-2">
         {items.map(({ key, tone, label, version }) => (
@@ -47,7 +47,7 @@ function UpcomingList({ price }) {
           </li>
         ))}
       </ul>
-    </GlassCard>
+    </Card>
   );
 }
 
@@ -118,12 +118,12 @@ export function PriceDetailPage() {
   if (!price) {
     return (
       <PageContainer title="Precio">
-        <GlassCard className="flex flex-col items-start gap-3 p-5">
+        <Card className="flex flex-col items-start gap-3 p-5">
           <p role="alert" className="text-sm text-danger">No encontramos este precio.</p>
           <Button asChild variant="outline">
             <Link to={listPath}>Volver a Precios</Link>
           </Button>
-        </GlassCard>
+        </Card>
       </PageContainer>
     );
   }
@@ -158,7 +158,7 @@ export function PriceDetailPage() {
         </Button>
       }
     >
-      <GlassCard className="flex flex-col gap-2 p-5">
+      <Card className="flex flex-col gap-2 p-5">
         <div className="flex flex-wrap items-center gap-2">
           <StatusPill tone={status.tone}>{status.label}</StatusPill>
           {current && <span className="text-size-12 text-ink-faint">Vigente desde el {formatDate(current.effectiveFrom)}</span>}
@@ -171,7 +171,7 @@ export function PriceDetailPage() {
         ) : (
           <p className="text-sm text-ink-soft">No se factura y la oferta no aparece en el catálogo hasta que se cargue un precio.</p>
         )}
-      </GlassCard>
+      </Card>
 
       {hasProposal && (
         <div role="status" className="flex flex-wrap items-center justify-between gap-3 rounded-control bg-warning-bg/70 px-4 py-3 text-sm text-ink">
@@ -195,10 +195,10 @@ export function PriceDetailPage() {
         )}
       </div>
 
-      <GlassCard className="flex flex-col gap-3 p-5">
+      <Card className="flex flex-col gap-3 p-5">
         <h2 className="font-heading text-lg font-semibold text-ink">Historial completo</h2>
         <HistoryTable priceId={price.priceId} />
-      </GlassCard>
+      </Card>
 
       <ModalMotivo
         open={cancelling}

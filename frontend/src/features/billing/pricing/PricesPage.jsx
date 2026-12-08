@@ -5,7 +5,7 @@ import { Link } from 'react-router-dom';
 import { ChevronRight } from 'lucide-react';
 import { Buscador } from '@/components/Buscador';
 import { EmptyState } from '@/components/EmptyState';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { LoadErrorState } from '@/components/LoadErrorState';
 import { PageContainer } from '@/components/PageContainer';
 import { Skeleton } from '@/components/Skeleton';
@@ -101,9 +101,9 @@ export function PricesPage() {
       ) : prices.isError ? (
         <LoadErrorState error={prices.error} onRetry={prices.refetch} resource="los precios" bare />
       ) : list.length === 0 ? (
-        <GlassCard className="p-6">
+        <Card className="p-6">
           <EmptyState title="Todavía no hay precios" description="Los precios nacen junto con cada carrera o curso." />
-        </GlassCard>
+        </Card>
       ) : (
         <>
           <div className="grid gap-3 sm:grid-cols-3">
@@ -132,12 +132,12 @@ export function PricesPage() {
             )}
           </div>
           {groups.length === 0 ? (
-            <GlassCard className="p-6">
+            <Card className="p-6">
               <EmptyState title="Ningún precio coincide con el filtro" />
-            </GlassCard>
+            </Card>
           ) : (
             groups.map((group) => (
-              <GlassCard key={group.key} className="flex flex-col gap-1 p-3">
+              <Card key={group.key} className="flex flex-col gap-1 p-3">
                 <div className="flex items-center gap-2 px-4 pb-1 pt-2">
                   <h2 className="font-heading text-size-15 font-semibold text-ink">{group.name}</h2>
                   <StatusPill>{group.kind}</StatusPill>
@@ -145,7 +145,7 @@ export function PricesPage() {
                 {group.prices.map((price) => (
                   <PriceRow key={price.priceId} price={price} to={`/${roleBase}/precios/${price.priceId}`} />
                 ))}
-              </GlassCard>
+              </Card>
             ))
           )}
         </>

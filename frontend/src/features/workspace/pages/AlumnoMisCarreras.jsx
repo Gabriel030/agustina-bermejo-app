@@ -1,6 +1,6 @@
 import { Link, useSearchParams } from 'react-router-dom';
 import { CheckCircle2, Star, TrendingUp } from 'lucide-react';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { PageContainer } from '@/components/PageContainer';
 import { StatCard } from '@/components/StatCard';
 import { Stagger } from '@/components/Stagger';
@@ -104,7 +104,7 @@ export function AlumnoMisCarreras() {
   if (activas.length === 0) {
     return (
       <PageContainer title="Mis carreras">
-        <GlassCard className="flex flex-1 flex-col p-12">
+        <Card className="flex flex-1 flex-col p-12">
           <EmptyState
             icon="🎓"
             title="Todavía no estás matriculado en ninguna carrera"
@@ -115,7 +115,7 @@ export function AlumnoMisCarreras() {
               </Button>
             }
           />
-        </GlassCard>
+        </Card>
       </PageContainer>
     );
   }

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { ModalMotivo } from '@/components/ModalMotivo';
 import { Button } from '@/components/ui/button';
 import { MIN_REASON_LENGTH, approveHint, canApproveClosure, closedWithoutTeacher } from '../lib/closureSheet';
@@ -8,7 +8,7 @@ import { ClosureApproveDialog } from './ClosureApproveDialog';
 function ApproveBar({ sheet, pending, onApprove }) {
   const [open, setOpen] = useState(false);
   return (
-    <GlassCard className="flex flex-wrap items-center justify-between gap-3 p-4">
+    <Card className="flex flex-wrap items-center justify-between gap-3 p-4">
       <div className="min-w-0 flex-1 basis-64">
         <h2 className="font-heading text-size-15 font-semibold text-ink">Cierre del acta</h2>
         <p id="closure-approve-hint" className="mt-1 text-size-12 text-ink-soft">
@@ -19,14 +19,14 @@ function ApproveBar({ sheet, pending, onApprove }) {
         {closedWithoutTeacher(sheet) ? 'Cerrar sin confirmación del docente' : 'Aprobar y cerrar'}
       </Button>
       <ClosureApproveDialog open={open} sheet={sheet} pending={pending} onClose={() => setOpen(false)} onApprove={onApprove} />
-    </GlassCard>
+    </Card>
   );
 }
 
 function ReopenBar({ pending, onReopen }) {
   const [open, setOpen] = useState(false);
   return (
-    <GlassCard className="flex flex-wrap items-center justify-between gap-3 p-4">
+    <Card className="flex flex-wrap items-center justify-between gap-3 p-4">
       <div className="min-w-0 flex-1 basis-64">
         <h2 className="font-heading text-size-15 font-semibold text-ink">Reapertura</h2>
         <p id="closure-reopen-hint" className="mt-1 text-size-12 text-ink-soft">
@@ -53,7 +53,7 @@ function ReopenBar({ pending, onReopen }) {
           return done;
         }}
       />
-    </GlassCard>
+    </Card>
   );
 }
 

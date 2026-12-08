@@ -4,7 +4,7 @@ import { toast } from 'sonner';
 import { ArrowLeft } from 'lucide-react';
 import { PageContainer } from '@/components/PageContainer';
 import { PageTitle } from '@/components/PageTitle';
-import { GlassCard } from '@/components/GlassCard';
+import { Card } from '@/components/Card';
 import { Skeleton } from '@/components/Skeleton';
 import { StatusPill } from '@/components/StatusPill';
 import { Notice } from '@/components/Notice';
@@ -146,7 +146,7 @@ export function StaffClosureSheet({ role }) {
         <ClosureSummaryCards summary={sheet.summary} columnFilters={columnFilters} onToggle={(key) => setColumnFilters((current) => toggleResultKpi(current, key))} />
       </div>
 
-      <GlassCard className="flex flex-col gap-3 p-4">
+      <Card className="flex flex-col gap-3 p-4">
         <h2 className="font-heading text-size-15 font-semibold text-ink">
           Alumnos <span className="font-normal text-ink-faint">{activeStudents(sheet).length}</span>
         </h2>
@@ -160,7 +160,7 @@ export function StaffClosureSheet({ role }) {
         />
         <p className="text-size-12 text-ink-faint md:hidden">Deslizá para ver más columnas. El nombre queda fijo. El guion (—) en una nota significa sin publicar o sin recuperatorio.</p>
         <p className="text-size-12 text-ink-faint">Vista con detalle: el legajo muestra qué documento falta. Nunca se muestran importes: el detalle de pagos está en Facturación.</p>
-      </GlassCard>
+      </Card>
 
       <ClosureActionBar
         role={role}
