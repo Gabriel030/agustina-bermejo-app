@@ -12,9 +12,8 @@ import com.red_escuela.backend.billing.operation.CohortPromotionAcquirer;
 import com.red_escuela.backend.billing.service.PaymentPlanOptionFinder;
 import com.red_escuela.backend.billing.service.PaymentPlanSelectionGuard;
 import com.red_escuela.backend.enrollment.entity.CourseEnrollment;
-import com.red_escuela.backend.enrollment.api.CourseEnrollmentNotFoundException;
 import com.red_escuela.backend.identity.specialist.CurrentPersonService;
-import com.red_escuela.backend.enrollment.repository.CourseEnrollmentRepository;
+import com.red_escuela.backend.enrollment.api.CourseEnrollmentFinder;
 import com.red_escuela.backend.billing.service.RecurringFeeWindowService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -25,7 +24,7 @@ import java.time.YearMonth;
 public class SelectPaymentPlanForCourseTransaction {
     private final PaymentPlanSelectionRepository paymentPlanSelectionRepository;
     private final PaymentPlanOptionFinder paymentPlanOptionFinder;
-    private final CourseEnrollmentRepository courseEnrollmentRepository;
+    private final CourseEnrollmentFinder courseEnrollmentFinder;
     private final CurrentPersonService currentPersonService;
     private final PaymentPlanSelectionGuard guard;
     private final RecurringFeeWindowService recurringFeeWindowService;
@@ -33,13 +32,13 @@ public class SelectPaymentPlanForCourseTransaction {
     private final Clock clock;
 
     public SelectPaymentPlanForCourseTransaction(PaymentPlanSelectionRepository paymentPlanSelectionRepository, PaymentPlanOptionFinder paymentPlanOptionFinder,
-                                              CourseEnrollmentRepository courseEnrollmentRepository, CurrentPersonService currentPersonService,
+                                              CourseEnrollmentFinder courseEnrollmentFinder, CurrentPersonService currentPersonService,
                                               PaymentPlanSelectionGuard guard, RecurringFeeWindowService recurringFeeWindowService,
                                               CohortPromotionAcquirer cohortPromotionAcquirer,
                                               Clock clock) {
         this.paymentPlanSelectionRepository = paymentPlanSelectionRepository;
         this.paymentPlanOptionFinder = paymentPlanOptionFinder;
-        this.courseEnrollmentRepository = courseEnrollmentRepository;
+        this.courseEnrollmentFinder = courseEnrollmentFinder;
         this.currentPersonService = currentPersonService;
         this.guard = guard;
         this.recurringFeeWindowService = recurringFeeWindowService;
@@ -49,8 +48,7 @@ public class SelectPaymentPlanForCourseTransaction {
 
     @Transactional
     public PaymentPlanSelection select(Long courseEnrollmentId, SelectPaymentPlanRequest request) {
-        CourseEnrollment courseEnrollment = courseEnrollmentRepository.findById(courseEnrollmentId)
-                .orElseThrow(() -> new CourseEnrollmentNotFoundException(courseEnrollmentId));
+        CourseEnrollment courseEnrollment = courseEnrollmentFinder.requireById(courseEnrollmentId);
         guard.validateOwnershipIfStudent(courseEnrollment.getStudent().getId(), courseEnrollmentId);
         if (paymentPlanSelectionRepository.findByCourseEnrollmentIdAndEffectiveToIsNull(courseEnrollmentId).isPresent()) {
             throw new CoursePaymentPlanAlreadySetException(courseEnrollmentId);
