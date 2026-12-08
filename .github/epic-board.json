@@ -32,7 +32,7 @@
       "total": 7,
       "done_at_baseline": 5,
       "done_at_seed": 7,
-      "next_step": ""
+      "next_step": "Cerrada con diferidos (decisión 8-dic): Fase 6, correcciones UI de facturación, diferida hasta que se encienda la facturación (#1603)"
     },
     {
       "id": "E4",
@@ -129,7 +129,7 @@
       "total": 6,
       "done_at_baseline": 3,
       "done_at_seed": 3,
-      "next_step": ""
+      "next_step": "Cerrada con diferidos (decisión 8-dic): lo diferido (3 paquetes sin hacer) no está identificado en el repo ni en #1603; pasa a Issues sueltos o a #1603"
     },
     {
       "id": "E18",
