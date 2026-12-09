@@ -32,7 +32,17 @@ Desde P1108 R6 (9-dic-2026) `announcement`, `dataimport`, `platform` y `notifica
 
 Aplica al instante (se invalida la caché de la grilla al confirmar) y deja una entrada de auditoría `PERMISSION_GRID_CHANGED` con el modo anterior, el nuevo y el motivo. Un cambio que no modifica nada no audita. El rol `DIRECTOR` no se edita.
 
-Desde P1108 R11 (9-dic-2026) `identity` tampoco tiene `legacyRoles`: ponerlo en `LEGACY` o `SHADOW` deniega todo en ese módulo, incluida la pantalla de la grilla (`/permissions/*`); el rollback seguro es revertir el deploy.
+Desde P1108 R11 (9-dic-2026) `identity` tampoco tiene `legacyRoles`: ponerlo en `LEGACY` o `SHADOW` deniega todo en ese módulo, incluida la pantalla de la grilla (`/permissions/*`). Por eso `PUT /permissions/modes` rechaza con 422 `PERMISSION_MODE_NOT_ALLOWED` cualquier modo distinto de `ENFORCE` para los módulos que ya no tienen reglas por rol (la lista vive en `ModulesStillDecidedByLegacyRoles`; cada rebanada saca de ahí su módulo).
+
+Revertir el deploy no alcanza si un modo ya quedó guardado, porque vive en la base. Recuperación por SQL (solo para bases donde se guardó un modo antes de esta validación):
+
+```sql
+delete from permission_module_mode where module in ('identity', 'announcement', 'dataimport', 'platform', 'notification');
+```
+
+Después invalidar la caché de la grilla (reiniciar la aplicación o hacer cualquier cambio de la grilla). La API ya no permite llegar a ese estado.
+
+Si al Subdirector se le revoca `identity.read_permission_grid`, no se le puede volver a conceder por la API (el permiso es `fixed_to_director` y `PUT /permissions/grid` rechaza concederlo con 422): hace falta una migración que restaure la fila en `role_permission`.
 
 ## Leer las discrepancias
 
@@ -100,9 +110,9 @@ Constancias, tanda B (emisión, excepciones y revocación, módulo certificate, 
 
 Endpoints que hoy deniegan al Director y pasarían a permitirlo en Activo:
 
-- POST /students/{id}/reset-password (identity.reset_student_password): hoy solo lo permiten Preceptor y Administrativo (discrepancia esperada, #1216).
+- Ninguno: identity ya no tiene `legacyRoles` y no hay discrepancia que medir. `POST /students/{id}/reset-password` (identity.reset_student_password) solo lo permitían Preceptor y Administrativo y ahora el Director también lo tiene por la semilla (V515), un cambio ya aceptado en #1216.
 
-El resto de los endpoints migrados de identity ya permiten al Director y no cambian.
+El resto de los endpoints migrados de identity ya permitían al Director y no cambian.
 
 ### Enrollment
 

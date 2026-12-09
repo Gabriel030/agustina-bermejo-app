@@ -4,6 +4,8 @@ import com.red_escuela.backend.config.AbstractIntegrationTest;
 import com.red_escuela.backend.shared.permission.PermissionSnapshotCache;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import com.red_escuela.backend.testsupport.GatePermissionProbeConfiguration;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -233,6 +235,21 @@ class PermissionModesIT extends AbstractIntegrationTest {
                 .andExpect(jsonPath("$.modules[0].lastSeenAt").isNotEmpty());
         mockMvc.perform(get("/permissions/discrepancies/summary").with(user("7").roles("ADMINISTRATIVO")))
                 .andExpect(status().isForbidden());
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"LEGACY", "SHADOW"})
+    void directorCannotPutIdentityOutsideEnforceBecauseThatWouldLockTheGridAdministration(String mode) throws Exception {
+        putModes(modes("Autobloqueo", change("DIRECTOR", "identity", mode))).andExpect(status().isUnprocessableEntity())
+                .andExpect(jsonPath("$.code").value("PERMISSION_MODE_NOT_ALLOWED"));
+        putModes(modes("Autobloqueo", change("SUBDIRECTOR", "identity", mode))).andExpect(status().isUnprocessableEntity());
+        assertThat(jdbcTemplate.queryForObject("select count(*) from permission_module_mode where module = 'identity'", Integer.class)).isZero();
+    }
+
+    @Test
+    void identityStaysAcceptedInEnforceAndModulesStillOnLegacyRolesKeepAcceptingEveryMode() throws Exception {
+        putModes(modes("Sigue activo", change("DIRECTOR", "identity", "ENFORCE"))).andExpect(status().isOk());
+        putModes(modes("Sombra", change("PRECEPTOR", "attendance", "SHADOW"))).andExpect(status().isOk());
     }
 
     @Test
