@@ -14,5 +14,5 @@ public @interface RequiresPermissionWithoutInheritance {
 
     String code();
 
-    String legacyRoles();
+    String legacyRoles() default "";
 }

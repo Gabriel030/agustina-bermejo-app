@@ -14,5 +14,5 @@ public @interface RequiresPermission {
 
     String code();
 
-    String legacyRoles();
+    String legacyRoles() default "";
 }

@@ -38,6 +38,12 @@ class GateProbeController {
         return "meta-ok";
     }
 
+    @GetMapping("/probe/no-legacy-roles")
+    @RequiresPermission(code = "probe.nolegacy")
+    String withoutLegacyRoles() {
+        return "no-legacy-roles-ok";
+    }
+
     @GetMapping("/probe/no-inheritance")
     @RequiresPermissionWithoutInheritance(code = "probe.noinherit", legacyRoles = "DIRECTOR,ADMINISTRATIVO")
     String withoutInheritance() {
