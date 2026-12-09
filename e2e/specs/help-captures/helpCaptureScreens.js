@@ -59,7 +59,7 @@ export const HELP_CAPTURES = [
   {
     slug: 'solicitudes-de-ingreso',
     task: 'students/enrollment-applications',
-    path: '/administrativo/administrativo/solicitudes-de-ingreso',
+    path: '/administrativo/solicitudes-de-ingreso',
     roles: ['ADMINISTRATIVO'],
     overrides: { '/program-enrollment-applications/pending': PENDING_APPLICATIONS },
     ready: (page) => expect(page.getByText('Mateo Fernández').first()).toBeVisible(),
