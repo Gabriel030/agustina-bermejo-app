@@ -249,7 +249,7 @@ class PermissionModesIT extends AbstractIntegrationTest {
     @Test
     void identityStaysAcceptedInEnforceAndModulesStillOnLegacyRolesKeepAcceptingEveryMode() throws Exception {
         putModes(modes("Sigue activo", change("DIRECTOR", "identity", "ENFORCE"))).andExpect(status().isOk());
-        putModes(modes("Sombra", change("PRECEPTOR", "attendance", "SHADOW"))).andExpect(status().isOk());
+        putModes(modes("Sombra", change("PRECEPTOR", "billing", "SHADOW"))).andExpect(status().isOk());
     }
 
     @Test

@@ -22,7 +22,7 @@ Reconstruir a mano después de V528: con el listado guardado, volver un módulo 
 
 ## Volver un módulo a LEGACY sin deploy
 
-Desde P1108 R6 (9-dic-2026) `announcement`, `dataimport`, `platform`, `notification`, `attendance`, `academicstructure` y `enrollment` ya no tienen `legacyRoles`: ponerlos en `LEGACY` o `SHADOW` deniega todo en esos módulos, así que el rollback seguro para ellos es revertir el deploy y no volver de modo. Cada rebanada siguiente (R9 en adelante) suma sus módulos a esta advertencia.
+Desde P1108 R6 a R8 y R11 (9-dic-2026) `announcement`, `dataimport`, `platform`, `notification`, `attendance`, `academicstructure`, `enrollment` e `identity` ya no tienen `legacyRoles`: ponerlos en `LEGACY` o `SHADOW` deniega todo en esos módulos, así que el rollback seguro para ellos es revertir el deploy y no volver de modo. Cada rebanada siguiente (R9, R10 y R12 en adelante) suma sus módulos a esta advertencia.
 
 `PUT /permissions/modes` con un motivo obligatorio (hasta 500 caracteres) y el cambio por rol y módulo:
 
@@ -32,7 +32,7 @@ Desde P1108 R6 (9-dic-2026) `announcement`, `dataimport`, `platform`, `notificat
 
 Aplica al instante (se invalida la caché de la grilla al confirmar) y deja una entrada de auditoría `PERMISSION_GRID_CHANGED` con el modo anterior, el nuevo y el motivo. Un cambio que no modifica nada no audita. El rol `DIRECTOR` no se edita.
 
-Desde P1108 R11 (9-dic-2026) `identity` tampoco tiene `legacyRoles`: ponerlo en `LEGACY` o `SHADOW` deniega todo en ese módulo, incluida la pantalla de la grilla (`/permissions/*`). Por eso `PUT /permissions/modes` rechaza con 422 `PERMISSION_MODE_NOT_ALLOWED` cualquier modo distinto de `ENFORCE` para los módulos que ya no tienen reglas por rol (la lista vive en `ModulesStillDecidedByLegacyRoles`; cada rebanada saca de ahí su módulo).
+En identity el aviso incluye la pantalla de la grilla (`/permissions/*`). Por eso `PUT /permissions/modes` rechaza con 422 `PERMISSION_MODE_NOT_ALLOWED` cualquier modo distinto de `ENFORCE` para los módulos que ya no tienen reglas por rol (la lista vive en `ModulesStillDecidedByLegacyRoles`; cada rebanada saca de ahí su módulo).
 
 Revertir el deploy no alcanza si un modo ya quedó guardado, porque vive en la base. Recuperación por SQL (solo para bases donde se guardó un modo antes de esta validación):
 

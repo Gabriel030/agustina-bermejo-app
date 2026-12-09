@@ -8,8 +8,7 @@ import java.util.Set;
 public class ModulesStillDecidedByLegacyRoles {
 
     private static final Set<String> MODULES = Set.of(
-            "academicstructure", "analytics", "attendance", "billing", "certificate", "document",
-            "enrollment", "evaluation", "graduation", "informative_session");
+            "analytics", "billing", "certificate", "document", "enrollment", "evaluation", "graduation");
 
     public boolean contains(String module) {
         return MODULES.contains(module);
