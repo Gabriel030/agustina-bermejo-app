@@ -30,7 +30,7 @@ public class PaymentPlanSelectionController {
     @RequiresModule(value = RequiresModule.BILLING, minMode = BillingMode.FULL)
     @PostMapping("/course-enrollments/{id}/payment-plan")
     @ResponseStatus(HttpStatus.CREATED)
-    @PreAuthorize("hasRole('ADMINISTRATIVO') or hasRole('ALUMNO')")
+    @PreAuthorize("hasRole('ALUMNO') or @permissionGate.allows(authentication, 'billing.select_payment_plan')")
     public PaymentPlanSelectionResponse selectForCourse(@PathVariable Long id, @Valid @RequestBody SelectPaymentPlanRequest request) {
         return PaymentPlanSelectionResponse.from(selectForCourseUseCase.select(id, request));
     }
@@ -38,7 +38,7 @@ public class PaymentPlanSelectionController {
     @RequiresModule(value = RequiresModule.BILLING, minMode = BillingMode.FULL)
     @PostMapping("/program-enrollments/{id}/payment-plan")
     @ResponseStatus(HttpStatus.CREATED)
-    @PreAuthorize("hasRole('ADMINISTRATIVO') or hasRole('ALUMNO')")
+    @PreAuthorize("hasRole('ALUMNO') or @permissionGate.allows(authentication, 'billing.select_payment_plan')")
     public PaymentPlanSelectionResponse selectForProgram(@PathVariable Long id, @Valid @RequestBody SelectPaymentPlanRequest request) {
         return PaymentPlanSelectionResponse.from(selectForProgramUseCase.select(id, request));
     }
