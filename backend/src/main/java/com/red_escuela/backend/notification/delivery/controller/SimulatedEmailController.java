@@ -19,7 +19,7 @@ public class SimulatedEmailController {
         this.listSimulatedEmailsUseCase = listSimulatedEmailsUseCase;
     }
 
-    @RequiresPermission(code = "notification.read_simulated_deliveries", legacyRoles = "ROLE_ADMINISTRATIVO,ROLE_DIRECTOR")
+    @RequiresPermission(code = "notification.read_simulated_deliveries")
     @GetMapping
     public SimulatedEmailPageResponse list(@RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "20") int size) {
         return listSimulatedEmailsUseCase.listSimulatedEmails(page, size);

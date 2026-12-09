@@ -5,8 +5,8 @@ import com.red_escuela.backend.identity.entity.Role;
 import com.red_escuela.backend.identity.exception.PersonNotFoundException;
 import com.red_escuela.backend.identity.policy.StaffVisibilityPolicy;
 import com.red_escuela.backend.identity.repository.PersonRepository;
+import com.red_escuela.backend.shared.permission.AuthenticatedRoles;
 import org.springframework.security.core.Authentication;
-import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
@@ -15,8 +15,6 @@ import java.util.List;
 
 @Component
 public class StaffRecordAccessChecker {
-
-    private static final String ROLE_PREFIX = "ROLE_";
 
     private final PersonRepository personRepository;
 
@@ -30,11 +28,7 @@ public class StaffRecordAccessChecker {
         if (staffPersonId.equals(Long.valueOf(authentication.getName()))) {
             return;
         }
-        List<String> actorRoles = authentication.getAuthorities().stream()
-                .map(GrantedAuthority::getAuthority)
-                .filter(authority -> authority.startsWith(ROLE_PREFIX))
-                .map(authority -> authority.substring(ROLE_PREFIX.length()))
-                .toList();
+        List<String> actorRoles = AuthenticatedRoles.namesOf(authentication);
         Person target = personRepository.findAllWithRolesByIdIn(List.of(staffPersonId)).stream()
                 .findFirst()
                 .orElseThrow(() -> new PersonNotFoundException(staffPersonId));

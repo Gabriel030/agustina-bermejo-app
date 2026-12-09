@@ -1,7 +1,7 @@
 import { useCallback, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { MoreHorizontal } from 'lucide-react';
-import { toast } from 'sonner';
+import { toast } from '@/components/ui/toast-store';
 import { apiFetchBlob } from '@/api/client';
 import { describeError } from '@/api/describeError';
 import { useAuth } from '@/context/AuthContext';

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { Search, Plus, ChevronRight, GlobeOff } from 'lucide-react';
-import { toast } from 'sonner';
+import { toast } from '@/components/ui/toast-store';
 import ConfirmActionDialog from '@/components/ConfirmActionDialog';
 import { PageContainer } from '@/components/PageContainer';
 import { Card } from '@/components/Card';

@@ -36,7 +36,7 @@ public class LatePaymentSettingsController {
     }
 
     @GetMapping("/late-payment-settings/current")
-    @RequiresPermission(code = "billing.read_late_payment_settings", legacyRoles = "ROLE_ADMINISTRATIVO,ROLE_DIRECTOR")
+    @RequiresPermission(code = "billing.read_late_payment_settings")
     public LatePaymentSettingsResponse current() {
         return LatePaymentSettingsResponse.from(findCurrentLatePaymentSettingsUseCase.findCurrent());
     }

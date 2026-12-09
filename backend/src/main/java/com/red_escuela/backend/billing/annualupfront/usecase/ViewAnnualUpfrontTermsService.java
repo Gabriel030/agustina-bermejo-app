@@ -16,13 +16,13 @@ public class ViewAnnualUpfrontTermsService implements ViewAnnualUpfrontTermsUseC
     }
 
     @Override
-    @PreAuthorize("hasAnyRole('ALUMNO', 'ADMINISTRATIVO', 'DIRECTOR')")
+    @PreAuthorize("hasRole('ALUMNO') or @permissionGate.allows(authentication, 'billing.read_annual_upfront')")
     public AnnualUpfrontTermsView viewCurrentAnnualUpfrontTerms() {
         return reader.findCurrentTerms();
     }
 
     @Override
-    @PreAuthorize("hasAnyRole('ALUMNO', 'ADMINISTRATIVO', 'DIRECTOR')")
+    @PreAuthorize("hasRole('ALUMNO') or @permissionGate.allows(authentication, 'billing.read_annual_upfront')")
     public AnnualUpfrontTermsView viewAnnualUpfrontTermsOfVersion(int versionNumber) {
         return reader.findTermsOfVersion(versionNumber);
     }

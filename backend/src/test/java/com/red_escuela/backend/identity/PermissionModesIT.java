@@ -4,6 +4,10 @@ import com.red_escuela.backend.config.AbstractIntegrationTest;
 import com.red_escuela.backend.shared.permission.PermissionSnapshotCache;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
+import org.junit.jupiter.params.provider.ValueSource;
 import com.red_escuela.backend.testsupport.GatePermissionProbeConfiguration;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -13,6 +17,7 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 
+import java.util.stream.Stream;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -79,6 +84,7 @@ class PermissionModesIT extends AbstractIntegrationTest {
 
     @Test
     void enforceViaHttpFollowsTheGridAndGridEditsChangeTheAccess() throws Exception {
+        setMode("DOCENTE", "LEGACY");
         assertThat(call("/grid-probe/create", "DOCENTE")).isEqualTo(403);
 
         setMode("DOCENTE", "ENFORCE");
@@ -123,6 +129,7 @@ class PermissionModesIT extends AbstractIntegrationTest {
         assertThat(call("/grid-probe/docente-legacy", "DOCENTE")).isEqualTo(403);
 
         setMode("DOCENTE", "LEGACY");
+        setMode("ADMINISTRATIVO", "LEGACY");
         assertThat(call("/grid-probe/docente-legacy", "DOCENTE")).isEqualTo(200);
         assertThat(call("/grid-probe/create", "ADMINISTRATIVO")).isEqualTo(200);
 
@@ -175,16 +182,30 @@ class PermissionModesIT extends AbstractIntegrationTest {
     }
 
     @Test
+    void roleAndModuleWithoutAStoredRowAreReportedAsEnforceAndSettingEnforceStoresNothing() throws Exception {
+        assertThat(jdbcTemplate.queryForObject("select count(*) from permission_module_mode", Integer.class)).isZero();
+        mockMvc.perform(get("/permissions/grid").with(user("director-it").roles("DIRECTOR")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.modes[?(@.mode != 'ENFORCE')]").isEmpty())
+                .andExpect(jsonPath("$.modes[?(@.role=='DOCENTE' && @.module=='billing')].mode").value(org.hamcrest.Matchers.contains("ENFORCE")));
+
+        putModes(modes("Sin cambio real", change("DOCENTE", "billing", "ENFORCE"))).andExpect(status().isOk());
+
+        assertThat(jdbcTemplate.queryForObject("select count(*) from permission_module_mode", Integer.class)).isZero();
+        assertThat(jdbcTemplate.queryForObject("select count(*) from audit_log where action = 'PERMISSION_GRID_CHANGED'", Integer.class)).isZero();
+    }
+
+    @Test
     void modeChangeWritesOneAuditEntryWithRoleModuleModesAndReasonAndNothingWhenUnchanged() throws Exception {
         putModes(modes("Pasar a sombra", change("DOCENTE", "announcement", "SHADOW"))).andExpect(status().isOk());
-        putModes(modes("Sin cambio real", change("DOCENTE", "announcement", "SHADOW"), change("PRECEPTOR", "audit", "LEGACY")))
+        putModes(modes("Sin cambio real", change("DOCENTE", "announcement", "SHADOW"), change("PRECEPTOR", "audit", "ENFORCE")))
                 .andExpect(status().isOk());
         putModes(modes("Volver a Legado", change("DOCENTE", "announcement", "LEGACY"))).andExpect(status().isOk());
 
         List<java.util.Map<String, Object>> entries = jdbcTemplate.queryForList(
                 "select before_value, after_value, reason from audit_log where action = 'PERMISSION_GRID_CHANGED' order by id");
         assertThat(entries).hasSize(2);
-        assertThat(entries.get(0)).containsEntry("before_value", "Cambio de modo DOCENTE/announcement: LEGACY")
+        assertThat(entries.get(0)).containsEntry("before_value", "Cambio de modo DOCENTE/announcement: ENFORCE")
                 .containsEntry("after_value", "Cambio de modo DOCENTE/announcement: SHADOW")
                 .containsEntry("reason", "Pasar a sombra");
         assertThat(entries.get(1)).containsEntry("before_value", "Cambio de modo DOCENTE/announcement: SHADOW")
@@ -217,6 +238,35 @@ class PermissionModesIT extends AbstractIntegrationTest {
                 .andExpect(jsonPath("$.modules[0].lastSeenAt").isNotEmpty());
         mockMvc.perform(get("/permissions/discrepancies/summary").with(user("7").roles("ADMINISTRATIVO")))
                 .andExpect(status().isForbidden());
+    }
+
+    static Stream<Arguments> migratedModulesWithEveryNonEnforceMode() {
+        return Stream.of("academicstructure", "attendance", "certificate", "dataimport", "document",
+                        "evaluation", "graduation", "identity", "notification", "platform")
+                .flatMap(module -> Stream.of("LEGACY", "SHADOW").map(mode -> Arguments.of(module, mode)));
+    }
+
+    @ParameterizedTest
+    @MethodSource("migratedModulesWithEveryNonEnforceMode")
+    void modulesWithoutLegacyRolesRejectEveryModeButEnforce(String module, String mode) throws Exception {
+        putModes(modes("Sin reglas por rol", change("DOCENTE", module, mode))).andExpect(status().isUnprocessableEntity())
+                .andExpect(jsonPath("$.code").value("PERMISSION_MODE_NOT_ALLOWED"));
+        assertThat(jdbcTemplate.queryForObject("select count(*) from permission_module_mode where module = ?", Integer.class, module)).isZero();
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"LEGACY", "SHADOW"})
+    void directorCannotPutIdentityOutsideEnforceBecauseThatWouldLockTheGridAdministration(String mode) throws Exception {
+        putModes(modes("Autobloqueo", change("DIRECTOR", "identity", mode))).andExpect(status().isUnprocessableEntity())
+                .andExpect(jsonPath("$.code").value("PERMISSION_MODE_NOT_ALLOWED"));
+        putModes(modes("Autobloqueo", change("SUBDIRECTOR", "identity", mode))).andExpect(status().isUnprocessableEntity());
+        assertThat(jdbcTemplate.queryForObject("select count(*) from permission_module_mode where module = 'identity'", Integer.class)).isZero();
+    }
+
+    @Test
+    void identityStaysAcceptedInEnforceAndModulesStillOnLegacyRolesKeepAcceptingEveryMode() throws Exception {
+        putModes(modes("Sigue activo", change("DIRECTOR", "identity", "ENFORCE"))).andExpect(status().isOk());
+        putModes(modes("Sombra", change("PRECEPTOR", "billing", "SHADOW"))).andExpect(status().isOk());
     }
 
     @Test

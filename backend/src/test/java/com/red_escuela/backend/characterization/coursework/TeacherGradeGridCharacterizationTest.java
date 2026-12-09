@@ -258,7 +258,7 @@ class TeacherGradeGridCharacterizationTest extends CourseworkCharacterizationSup
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.correctionDeadline").value("2026-12-31"))
                 .andExpect(jsonPath("$.students[0].enrollmentId").value(classroom.enrollment().getId()));
-        getAs(director, path).andExpect(status().isForbidden());
+        getAs(director, path).andExpect(status().isNotFound());
         getAs(classroom.teacher(), "/staff" + path).andExpect(status().isForbidden());
         getAs(classroom.teacher(), path).andExpect(status().isOk())
                 .andExpect(jsonPath("$.correctionDeadline").value("2026-12-31"));

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
-import { toast } from 'sonner';
+import { toast } from '@/components/ui/toast-store';
 import { CheckCircle2, FileText, ShieldCheck, TriangleAlert, User } from 'lucide-react';
 import { PageContainer } from '@/components/PageContainer';
 import { Card } from '@/components/Card';

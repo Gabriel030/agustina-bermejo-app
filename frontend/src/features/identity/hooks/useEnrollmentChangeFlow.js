@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
-import { toast } from 'sonner';
+import { toast } from '@/components/ui/toast-store';
 import { describeError } from '@/api/describeError';
 import { useChangeSection, useWithdrawEnrollment } from '@/features/identity/hooks/useEnrollmentChanges';
 import { describeOverlap, isInlineError } from '@/lib/enrollmentChanges';

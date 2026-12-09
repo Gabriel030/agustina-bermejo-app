@@ -27,7 +27,7 @@ public class EvaluationSchemeController {
     }
 
     @GetMapping("/evaluation-schemes")
-    @RequiresPermission(code = "evaluation.read_evaluation_settings", legacyRoles = "ROLE_DIRECTOR,ROLE_ADMINISTRATIVO")
+    @RequiresPermission(code = "evaluation.read_evaluation_settings")
     public List<EvaluationSchemeResponse> list() {
         return evaluationSchemeService.list().stream()
                 .map(scheme -> EvaluationSchemeResponse.from(scheme, evaluationSchemeService.isInUse(scheme.getId())))
@@ -36,14 +36,14 @@ public class EvaluationSchemeController {
 
     @PostMapping("/evaluation-schemes")
     @ResponseStatus(HttpStatus.CREATED)
-    @RequiresPermission(code = "evaluation.manage_evaluation_schemes", legacyRoles = "ROLE_DIRECTOR,ROLE_ADMINISTRATIVO")
+    @RequiresPermission(code = "evaluation.manage_evaluation_schemes")
     public EvaluationSchemeResponse create(@Valid @RequestBody CreateEvaluationSchemeRequest request) {
         EvaluationScheme scheme = evaluationSchemeService.create(request);
         return EvaluationSchemeResponse.from(scheme, false);
     }
 
     @PutMapping("/evaluation-schemes/{id}")
-    @RequiresPermission(code = "evaluation.manage_evaluation_schemes", legacyRoles = "ROLE_DIRECTOR,ROLE_ADMINISTRATIVO")
+    @RequiresPermission(code = "evaluation.manage_evaluation_schemes")
     public EvaluationSchemeResponse update(@PathVariable Long id, @Valid @RequestBody CreateEvaluationSchemeRequest request) {
         EvaluationScheme scheme = evaluationSchemeService.update(id, request);
         return EvaluationSchemeResponse.from(scheme, false);

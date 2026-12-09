@@ -9,7 +9,7 @@ import { renderWithProviders } from '@/test/renderWithProviders';
 import { PermissionsPage } from './PermissionsPage';
 
 const toastMock = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn() }));
-vi.mock('sonner', async (importOriginal) => ({ ...(await importOriginal()), toast: toastMock }));
+vi.mock('@/components/ui/toast-store', async (importOriginal) => ({ ...(await importOriginal()), toast: toastMock }));
 
 const API = 'http://localhost:8080';
 const VALID_REASON = 'Sin discrepancias durante dos semanas';
@@ -92,6 +92,11 @@ describe('permission mode dialog', () => {
   it('does not ask for the acknowledgement when the module has no discrepancies', async () => {
     const user = userEvent.setup();
     const bodies = recordModePuts();
+    server.use(
+      http.get(`${API}/permissions/grid`, () => HttpResponse.json(permissionGrid({
+        modes: [{ role: 'DOCENTE', module: 'billing', mode: 'LEGACY' }],
+      }))),
+    );
     renderWithProviders(<PermissionsPage />);
     const dialog = await openModeDialog(user, 'Modo de Docente en Facturación y cobranza: Legado. Cambiar');
 
@@ -112,7 +117,7 @@ describe('permission mode dialog', () => {
 
     await user.click(within(dialog).getByRole('button', { name: 'Volver a Legado' }));
     expect(within(dialog).getByRole('radio', { name: /Legado/ })).toBeChecked();
-    expect(within(dialog).getByText('Volver a Legado es seguro', { exact: false })).toBeInTheDocument();
+    expect(within(dialog).getByText('Volver a Legado devuelve el control a la regla vieja', { exact: false })).toBeInTheDocument();
     await writeReason(user, dialog);
     await user.click(within(dialog).getByRole('button', { name: 'Cambiar modo' }));
 

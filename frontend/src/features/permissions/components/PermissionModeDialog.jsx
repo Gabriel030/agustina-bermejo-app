@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { AlertTriangle, Info } from 'lucide-react';
-import { toast } from 'sonner';
+import { toast } from '@/components/ui/toast-store';
 import { describeMutationFailure } from '@/api/mutationErrorPolicy';
 import { StatusPill } from '@/components/StatusPill';
 import { Button } from '@/components/ui/button';
@@ -112,7 +112,7 @@ export function PermissionModeDialog({ role, module, currentMode, discrepancyCou
           {selected === 'LEGACY' && currentMode !== 'LEGACY' && (
             <div className="flex items-start gap-2.5 rounded-control bg-accent-soft px-3.5 py-3 text-size-13 text-ink-soft">
               <Info className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" />
-              <p>Volver a Legado es seguro: la regla vieja recupera el control y la grilla se conserva para cuando quieras retomarla.</p>
+              <p>Volver a Legado devuelve el control a la regla vieja para este rol y módulo y conserva la grilla. Es una excepción: Activo es el modo normal.</p>
             </div>
           )}
           <div className="flex flex-col gap-1.5">

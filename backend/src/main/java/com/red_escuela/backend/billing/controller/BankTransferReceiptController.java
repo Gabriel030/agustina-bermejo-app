@@ -56,13 +56,13 @@ public class BankTransferReceiptController {
     }
 
     @GetMapping
-    @RequiresPermission(code = "billing.read_bank_transfer_receipts", legacyRoles = "ROLE_ADMINISTRATIVO,ROLE_DIRECTOR")
+    @RequiresPermission(code = "billing.read_bank_transfer_receipts")
     public List<BankTransferReceiptResponse> listPending() {
         return receiptResponseAssembler.assembleReviewerReceiptResponses(listPendingPaymentReceiptsUseCase.list());
     }
 
     @GetMapping("/{id}/file")
-    @RequiresPermission(code = "billing.read_bank_transfer_receipts", legacyRoles = "ROLE_ADMINISTRATIVO,ROLE_DIRECTOR")
+    @RequiresPermission(code = "billing.read_bank_transfer_receipts")
     public ResponseEntity<byte[]> file(@PathVariable Long id) {
         PaymentReceiptFile file = getPaymentReceiptFileUseCase.get(id);
         return ResponseEntity.ok()

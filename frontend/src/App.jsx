@@ -9,7 +9,7 @@ import { ThemeProvider } from '@/context/ThemeContext';
 import { AppRouter } from '@/routes/AppRouter';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
 import { ErrorFallback } from '@/components/ErrorFallback';
-import { Toaster } from '@/components/ui/sonner';
+import { Toaster } from '@/components/ui/toaster';
 
 // Primera pantalla con fetch + paginación + invalidación real (Épica 7 Fase 3,
 // ver docs/context/frontend.md) — antes no había caso de uso que lo justificara.
@@ -41,7 +41,7 @@ export function App() {
             </BrowserRouter>
           </PersistQueryClientProvider>
         </ErrorBoundary>
-        <Toaster position="bottom-right" />
+        <Toaster />
       </ThemeProvider>
     </GoogleOAuthProvider>
   );

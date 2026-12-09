@@ -28,7 +28,7 @@ public class AttendanceJustificationController {
     }
 
     @GetMapping("/attendance/justifications")
-    @RequiresPermission(code = "attendance.read_justifications", legacyRoles = "ROLE_PRECEPTOR,ROLE_ADMINISTRATIVO")
+    @RequiresPermission(code = "attendance.read_justifications")
     public AttendanceJustificationPage listJustifications(
             @RequestParam(defaultValue = "PENDING") AttendanceJustificationStatus status,
             @RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "20") int size) {
@@ -36,7 +36,7 @@ public class AttendanceJustificationController {
     }
 
     @GetMapping("/attendance/{id}/justification-attachment")
-    @RequiresPermission(code = "attendance.read_justifications", legacyRoles = "ROLE_PRECEPTOR,ROLE_ADMINISTRATIVO")
+    @RequiresPermission(code = "attendance.read_justifications")
     public ResponseEntity<byte[]> getJustificationAttachment(@PathVariable Long id) {
         return getAttendanceJustificationAttachmentUseCase.get(id)
                 .map(attachment -> ResponseEntity.ok()

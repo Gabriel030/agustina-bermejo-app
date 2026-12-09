@@ -25,7 +25,6 @@ import org.springframework.web.bind.annotation.RestController;
 public class PreceptorCoverageController {
 
     private static final String PERMISSION = "academicstructure.manage_preceptor_coverage";
-    private static final String LEGACY_ROLES = "ROLE_ADMINISTRATIVO,ROLE_DIRECTOR";
 
     private final ListUncoveredPreceptorTargetsUseCase listUncoveredPreceptorTargetsUseCase;
     private final ReassignPreceptorCoverageUseCase reassignPreceptorCoverageUseCase;
@@ -40,7 +39,7 @@ public class PreceptorCoverageController {
     }
 
     @GetMapping("/uncovered")
-    @RequiresPermissionWithoutInheritance(code = PERMISSION, legacyRoles = LEGACY_ROLES)
+    @RequiresPermissionWithoutInheritance(code = PERMISSION)
     public PageResponse<UncoveredPreceptorTargetResponse> listUncovered(
             @RequestParam(required = false) PreceptorTargetKind kind,
             @RequestParam(required = false) PreceptorCoverageStatus status,
@@ -52,7 +51,7 @@ public class PreceptorCoverageController {
     }
 
     @PostMapping("/reassign")
-    @RequiresPermissionWithoutInheritance(code = PERMISSION, legacyRoles = LEGACY_ROLES)
+    @RequiresPermissionWithoutInheritance(code = PERMISSION)
     public ReassignPreceptorCoverageResponse reassign(@Valid @RequestBody ReassignPreceptorCoverageRequest request) {
         return reassignPreceptorCoverageUseCase.reassignPreceptorCoverage(new ReassignPreceptorCoverageCommand(
                 request.preceptorId(), request.targets(), currentActorFinder.currentPersonId()));

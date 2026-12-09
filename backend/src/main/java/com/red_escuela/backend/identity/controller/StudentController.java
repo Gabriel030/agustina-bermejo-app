@@ -57,7 +57,7 @@ public class StudentController {
     }
 
     @GetMapping
-    @RequiresPermission(code = "identity.read_students", legacyRoles = "ROLE_PRECEPTOR,ROLE_ADMINISTRATIVO,ROLE_DIRECTOR")
+    @RequiresPermission(code = "identity.read_students")
     public PageResponse<StudentResponse> list(
             @RequestParam(required = false) StatusType status,
             @RequestParam(required = false) StudentOnboardingStatus onboardingStatus,
@@ -68,34 +68,34 @@ public class StudentController {
     }
 
     @GetMapping("/{id}")
-    @RequiresPermission(code = "identity.read_students", legacyRoles = "ROLE_PRECEPTOR,ROLE_ADMINISTRATIVO,ROLE_DIRECTOR")
+    @RequiresPermission(code = "identity.read_students")
     public StudentRecordResponse getRecord(@PathVariable Long id) {
         return StudentRecordResponse.from(getStudentRecordUseCase.getRecord(id), sensitiveFieldVisibility.currentActorSeesStudentWithdrawalReason());
     }
 
     @PutMapping("/{id}")
-    @RequiresPermission(code = "identity.withdraw_student", legacyRoles = "ROLE_ADMINISTRATIVO,ROLE_DIRECTOR")
+    @RequiresPermission(code = "identity.withdraw_student")
     public StudentRecordResponse update(@PathVariable Long id, @Valid @RequestBody UpdateStudentRequest request) {
         return updateStudentUseCase.update(new UpdateStudentCommand(id, request, sensitiveFieldVisibility.currentActorSeesStudentWithdrawalReason()));
     }
 
     @PostMapping("/{id}/withdraw")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    @RequiresPermission(code = "identity.withdraw_student", legacyRoles = "ROLE_ADMINISTRATIVO,ROLE_DIRECTOR")
+    @RequiresPermission(code = "identity.withdraw_student")
     public void withdraw(@PathVariable Long id, @Valid @RequestBody WithdrawStudentRequest request) {
         withdrawStudentUseCase.withdraw(new WithdrawStudentCommand(id, request));
     }
 
     @PostMapping("/{id}/reactivate")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    @RequiresPermission(code = "identity.reactivate_student", legacyRoles = "ROLE_ADMINISTRATIVO,ROLE_DIRECTOR")
+    @RequiresPermission(code = "identity.reactivate_student")
     public void reactivate(@PathVariable Long id, @Valid @RequestBody ReactivateStudentRequest request) {
         reactivateStudentUseCase.reactivate(new ReactivateStudentCommand(id, request));
     }
 
     @PostMapping("/{id}/reset-password")
     @ResponseStatus(HttpStatus.ACCEPTED)
-    @RequiresPermission(code = "identity.reset_student_password", legacyRoles = "ROLE_PRECEPTOR,ROLE_ADMINISTRATIVO")
+    @RequiresPermission(code = "identity.reset_student_password")
     public void resetPassword(@PathVariable Long id) {
         resetStudentPasswordUseCase.resetPassword(id);
     }

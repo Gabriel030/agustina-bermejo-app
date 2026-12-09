@@ -35,20 +35,20 @@ public class WhatsAppTemplateMappingController {
         this.updateMapping = updateMapping;
     }
 
-    @RequiresPermission(code = "notification.read_whatsapp_templates", legacyRoles = "ROLE_DIRECTOR")
+    @RequiresPermission(code = "notification.read_whatsapp_templates")
     @GetMapping
     public List<WhatsAppTemplateMappingResponse> listMappings() {
         return listMappings.listMappings();
     }
 
-    @RequiresPermission(code = "notification.create_whatsapp_template", legacyRoles = "ROLE_DIRECTOR")
+    @RequiresPermission(code = "notification.create_whatsapp_template")
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public WhatsAppTemplateMappingResponse createMapping(@Valid @RequestBody WhatsAppTemplateMappingRequest request) {
         return createMapping.createMapping(request);
     }
 
-    @RequiresPermission(code = "notification.update_whatsapp_template", legacyRoles = "ROLE_DIRECTOR")
+    @RequiresPermission(code = "notification.update_whatsapp_template")
     @PutMapping("/{id}")
     public WhatsAppTemplateMappingResponse updateMapping(@PathVariable Long id, @Valid @RequestBody WhatsAppTemplateMappingRequest request) {
         return updateMapping.updateMapping(id, request);

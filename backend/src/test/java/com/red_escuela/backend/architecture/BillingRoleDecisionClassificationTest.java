@@ -33,21 +33,9 @@ class BillingRoleDecisionClassificationTest {
             "note/service/CreditNoteActorResolver.java",
             "payment/service/PaymentActorResolver.java");
 
-    private static final Set<String> OUTSIDE_THE_GRID_WITH_ROLE_RULE = Set.of(
-            "annualupfront/usecase/ViewAnnualUpfrontTermsService.java",
-            "controller/PaymentPlanSelectionController.java",
-            "controller/ProgramYearBillingTemplateController.java");
-
     @Test
-    void givenBillingSources_whenListingRoleBasedDecisions_thenEachOneIsClassifiedAsMonetaryFixedToDirectorOrOutsideTheGrid() throws IOException {
-        Set<String> classified = Stream.concat(MONETARY_FIXED_TO_DIRECTOR.stream(), OUTSIDE_THE_GRID_WITH_ROLE_RULE.stream()).collect(Collectors.toCollection(TreeSet::new));
-
-        assertThat(filesWithRoleDecisions()).containsExactlyElementsOf(classified);
-    }
-
-    @Test
-    void givenMonetaryAndOutsideTheGridGroups_whenComparing_thenNoFileIsInBoth() {
-        assertThat(MONETARY_FIXED_TO_DIRECTOR).doesNotContainAnyElementsOf(OUTSIDE_THE_GRID_WITH_ROLE_RULE);
+    void givenBillingSources_whenListingRoleBasedDecisions_thenEachOneIsClassifiedAsMonetaryFixedToDirector() throws IOException {
+        assertThat(filesWithRoleDecisions()).containsExactlyElementsOf(new TreeSet<>(MONETARY_FIXED_TO_DIRECTOR));
     }
 
     @Test

@@ -1,5 +1,5 @@
 import { MutationCache, MutationObserver } from '@tanstack/react-query';
-import { toast } from 'sonner';
+import { toast } from '@/components/ui/toast-store';
 import { ApiError } from '@/api/apiError';
 import { NetworkError } from '@/api/client';
 import { describeError, ERROR_MESSAGES } from '@/api/describeError';

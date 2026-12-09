@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { AlertCircle, SlidersHorizontal, X } from 'lucide-react';
-import { toast } from 'sonner';
+import { toast } from '@/components/ui/toast-store';
 import { Card } from '@/components/Card';
 import { MonthPicker } from '@/features/billing/components/MonthPicker';
 import { PageContainer } from '@/components/PageContainer';

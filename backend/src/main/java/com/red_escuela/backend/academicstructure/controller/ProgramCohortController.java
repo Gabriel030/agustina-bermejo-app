@@ -40,26 +40,26 @@ public class ProgramCohortController {
 
     @PostMapping("/programs/{programId}/terms/{termId}/cohorts")
     @ResponseStatus(HttpStatus.CREATED)
-    @RequiresPermission(code = "academicstructure.manage_program_cohorts", legacyRoles = "ROLE_ADMINISTRATIVO,ROLE_DIRECTOR")
+    @RequiresPermission(code = "academicstructure.manage_program_cohorts")
     public ProgramTermCohortResponse createProgramTermCohort(@PathVariable Long programId, @PathVariable Long termId,
                                                              @Valid @RequestBody CreateProgramTermCohortRequest request) {
         return createProgramTermCohortUseCase.createProgramTermCohort(programId, termId, request);
     }
 
     @GetMapping("/cohorts/{id}/readiness")
-    @RequiresPermission(code = "academicstructure.manage_program_cohorts", legacyRoles = "ROLE_ADMINISTRATIVO,ROLE_DIRECTOR")
+    @RequiresPermission(code = "academicstructure.manage_program_cohorts")
     public CohortReadinessResponse getProgramCohortReadiness(@PathVariable Long id) {
         return getProgramCohortReadinessUseCase.getProgramCohortReadiness(id);
     }
 
     @PostMapping("/cohorts/{id}/open")
-    @RequiresPermission(code = "academicstructure.manage_program_cohorts", legacyRoles = "ROLE_ADMINISTRATIVO,ROLE_DIRECTOR")
+    @RequiresPermission(code = "academicstructure.manage_program_cohorts")
     public ProgramTermCohortResponse openProgramCohort(@PathVariable Long id) {
         return openProgramCohortUseCase.openProgramCohort(id);
     }
 
     @PutMapping("/cohorts/{id}/responsible-preceptors")
-    @RequiresPermission(code = "academicstructure.manage_preceptor_assignments", legacyRoles = "ROLE_ADMINISTRATIVO,ROLE_DIRECTOR")
+    @RequiresPermission(code = "academicstructure.manage_preceptor_assignments")
     public List<CohortResponsiblePreceptorResponse> replaceResponsiblePreceptors(@PathVariable Long id,
                                                                                 @Valid @RequestBody UpdateCohortResponsiblesRequest request) {
         return replaceCohortResponsiblesUseCase.replace(id, request.responsiblePreceptorIds());

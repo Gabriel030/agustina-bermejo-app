@@ -2,6 +2,7 @@ package com.red_escuela.backend.identity.specialist;
 
 import com.red_escuela.backend.identity.entity.Role;
 import com.red_escuela.backend.identity.repository.RoleRepository;
+import com.red_escuela.backend.shared.permission.AuthenticatedRoles;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
@@ -24,7 +25,7 @@ public class PermissionGridRoles {
     public static boolean isCurrentUserDirector() {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         return authentication != null && authentication.isAuthenticated()
-                && authentication.getAuthorities().stream().anyMatch(authority -> ("ROLE_" + DIRECTOR).equals(authority.getAuthority()));
+                && AuthenticatedRoles.has(authentication, DIRECTOR);
     }
 
     @Transactional(readOnly = true)

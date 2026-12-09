@@ -48,8 +48,8 @@ class SensitiveFieldVisibilityTest {
     }
 
     @Test
-    void givenLegacyMode_whenDirectorAsks_thenSeesBothSensitiveFields() {
-        gridIs(PermissionMode.LEGACY, Map.of());
+    void givenSeededGrid_whenDirectorAsks_thenSeesBothSensitiveFields() {
+        gridIs(PermissionMode.ENFORCE, Map.of("DIRECTOR", ALL_CODES, "ADMINISTRATIVO", Set.of(WITHDRAWAL_REASON)));
         actAs("DIRECTOR");
 
         assertThat(visibility.currentActorSeesStudentWithdrawalReason()).isTrue();
@@ -57,8 +57,8 @@ class SensitiveFieldVisibilityTest {
     }
 
     @Test
-    void givenLegacyMode_whenAdministrativeAsks_thenSeesReasonButNotFailedAttempts() {
-        gridIs(PermissionMode.LEGACY, Map.of());
+    void givenSeededGrid_whenAdministrativeAsks_thenSeesReasonButNotFailedAttempts() {
+        gridIs(PermissionMode.ENFORCE, Map.of("DIRECTOR", ALL_CODES, "ADMINISTRATIVO", Set.of(WITHDRAWAL_REASON)));
         actAs("ADMINISTRATIVO");
 
         assertThat(visibility.currentActorSeesStudentWithdrawalReason()).isTrue();
@@ -66,24 +66,24 @@ class SensitiveFieldVisibilityTest {
     }
 
     @Test
-    void givenLegacyMode_whenDeputyDirectorAsks_thenDoesNotSeeWithdrawalReason() {
-        gridIs(PermissionMode.LEGACY, Map.of());
+    void givenSeededGrid_whenDeputyDirectorAsks_thenDoesNotSeeWithdrawalReason() {
+        gridIs(PermissionMode.ENFORCE, Map.of("DIRECTOR", ALL_CODES, "ADMINISTRATIVO", Set.of(WITHDRAWAL_REASON)));
         actAs("SUBDIRECTOR");
 
         assertThat(visibility.currentActorSeesStudentWithdrawalReason()).isFalse();
     }
 
     @Test
-    void givenLegacyMode_whenDeputyDirectorAlsoHoldsAdministrativeRole_thenDoesNotSeeWithdrawalReason() {
-        gridIs(PermissionMode.LEGACY, Map.of());
+    void givenSeededGrid_whenDeputyDirectorAlsoHoldsAdministrativeRole_thenDoesNotSeeWithdrawalReason() {
+        gridIs(PermissionMode.ENFORCE, Map.of("DIRECTOR", ALL_CODES, "ADMINISTRATIVO", Set.of(WITHDRAWAL_REASON)));
         actAs("SUBDIRECTOR", "ADMINISTRATIVO");
 
         assertThat(visibility.currentActorSeesStudentWithdrawalReason()).isFalse();
     }
 
     @Test
-    void givenLegacyMode_whenPreceptorAsks_thenSeesNeitherField() {
-        gridIs(PermissionMode.LEGACY, Map.of("PRECEPTOR", ALL_CODES));
+    void givenSeededGrid_whenPreceptorAsks_thenSeesNeitherField() {
+        gridIs(PermissionMode.ENFORCE, Map.of("DIRECTOR", ALL_CODES, "ADMINISTRATIVO", Set.of(WITHDRAWAL_REASON)));
         actAs("PRECEPTOR");
 
         assertThat(visibility.currentActorSeesStudentWithdrawalReason()).isFalse();

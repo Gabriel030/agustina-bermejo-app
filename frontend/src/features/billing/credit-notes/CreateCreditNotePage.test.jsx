@@ -6,7 +6,7 @@ import { cleanup, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { Route, Routes, useLocation } from 'react-router-dom';
-import { Toaster } from 'sonner';
+import { Toaster } from '@/components/ui/toaster';
 import { server } from '@/test/mocks/server';
 import { renderWithProviders } from '@/test/renderWithProviders';
 import { creditBalanceFixture, creditNoteFixture, invoiceFixture, money } from '@/test/fixtures/invoices';
@@ -473,7 +473,9 @@ describe('Nota de crédito — clave de idempotencia', () => {
     await user.click(await screen.findByRole('button', { name: 'Emitir nota de crédito' }));
     await screen.findByRole('button', { name: 'Reintentar' });
 
-    expect(await axe(screen.getByRole('alert'))).toHaveNoViolations();
+    const [inlineAlert] = screen.getAllByRole('alert').filter((element) => element.textContent.trim() !== '');
+
+    expect(await axe(inlineAlert)).toHaveNoViolations();
   });
 
   it('explains an IDEMPOTENCY_KEY_CONFLICT in Spanish', async () => {

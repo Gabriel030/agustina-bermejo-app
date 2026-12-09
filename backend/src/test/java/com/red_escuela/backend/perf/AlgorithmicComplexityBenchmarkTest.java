@@ -5,6 +5,7 @@ import com.red_escuela.backend.enrollment.api.SubjectApprovalLookup;
 import com.red_escuela.backend.academicstructure.api.BusinessDayCalendar;
 import com.red_escuela.backend.academicstructure.api.ProgramCurriculumFinder;
 import com.red_escuela.backend.academicstructure.api.ProgramSubjectView;
+import com.red_escuela.backend.academicstructure.entity.CurriculumPlan;
 import com.red_escuela.backend.academicstructure.entity.Program;
 import com.red_escuela.backend.academicstructure.api.HistoricalProgramRecorder;
 import com.red_escuela.backend.billing.operation.PendingTransferApprovalOutcome;
@@ -48,10 +49,11 @@ import static org.mockito.Mockito.withSettings;
 class AlgorithmicComplexityBenchmarkTest {
 
     private static final int[] FACTORS = {1, 10, 100};
-    private static final int RUNS = 9;
+    private static final int RUNS = Integer.getInteger("perf.benchmark.runs", 9);
+    private static final int WARMUPS = Integer.getInteger("perf.benchmark.warmups", 3);
 
     private static long medianNanos(IntConsumer work, int size) {
-        for (int i = 0; i < 3; i++) {
+        for (int i = 0; i < WARMUPS; i++) {
             work.accept(size);
         }
         long[] samples = new long[RUNS];
@@ -148,16 +150,19 @@ class AlgorithmicComplexityBenchmarkTest {
             ProgramCurriculumFinder curriculumFinder = mock(ProgramCurriculumFinder.class, withSettings().stubOnly());
             ProgramEnrollment enrollment = mock(ProgramEnrollment.class, withSettings().stubOnly());
             Program program = mock(Program.class, withSettings().stubOnly());
+            CurriculumPlan plan = mock(CurriculumPlan.class, withSettings().stubOnly());
             Mockito.when(enrollment.getId()).thenReturn(1L);
             Mockito.when(enrollment.getProgram()).thenReturn(program);
             Mockito.when(program.getId()).thenReturn(1L);
-            Mockito.when(program.getTotalCreditsRequired()).thenReturn(1);
+            Mockito.when(enrollment.getPlan()).thenReturn(plan);
+            Mockito.when(plan.getId()).thenReturn(1L);
+            Mockito.when(plan.getTotalCreditsRequired()).thenReturn(1);
             Mockito.when(enrollmentRepository.findById(any())).thenReturn(Optional.of(enrollment));
             List<ProgramSubjectView> views = new ArrayList<>();
             for (long i = 1; i <= entries; i++) {
                 views.add(new ProgramSubjectView(i, i, "S" + i, 4, 1, null, null));
             }
-            Mockito.when(curriculumFinder.findProgramSubjects(anyLong())).thenReturn(views);
+            Mockito.when(curriculumFinder.findActiveProgramSubjectsOfPlan(anyLong())).thenReturn(views);
             Mockito.when(curriculumFinder.findElectiveGroupRequirements(anyLong())).thenReturn(List.of());
             List<SubjectSectionEnrollmentRepository.PrerequisiteStatusRow> rows = new ArrayList<>();
             for (long i = 1; i <= entries; i++) {

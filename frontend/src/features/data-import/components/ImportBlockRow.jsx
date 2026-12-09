@@ -1,7 +1,7 @@
 import { Download, FileCheck2, Upload } from 'lucide-react';
 import { StatusPill } from '@/components/StatusPill';
 import { Button } from '@/components/ui/button';
-import { toast } from 'sonner';
+import { toast } from '@/components/ui/toast-store';
 import { downloadImportTemplate } from '../hooks/useDataImports';
 import { formatSize, saveBlobAs } from '../importLabels';
 

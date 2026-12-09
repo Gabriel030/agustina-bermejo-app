@@ -11,7 +11,7 @@ import { FaltasDeMateria } from './FaltasDeMateria';
 
 const API = 'http://localhost:8080';
 const toastMock = vi.hoisted(() => ({ success: vi.fn(), warning: vi.fn(), error: vi.fn() }));
-vi.mock('sonner', () => ({ toast: toastMock }));
+vi.mock('@/components/ui/toast-store', () => ({ toast: toastMock }));
 
 function entry(overrides) {
   return {

@@ -48,7 +48,7 @@ public class AuthorizationRequestController {
     }
 
     @GetMapping("/authorization-requests")
-    @RequiresPermission(code = "billing.read_authorization_requests", legacyRoles = "ROLE_ADMINISTRATIVO,ROLE_DIRECTOR")
+    @RequiresPermission(code = "billing.read_authorization_requests")
     public AuthorizationRequestPageResponse list(@RequestParam(required = false) Set<AuthorizationRequestStatus> status,
                                                  @RequestParam(required = false) Set<BillingOperationType> operationType,
                                                  @RequestParam(required = false) Set<AuthorizationOperationFamily> family, @RequestParam(required = false) Long requestedBy,
@@ -60,7 +60,7 @@ public class AuthorizationRequestController {
     }
 
     @GetMapping("/authorization-requests/{id}")
-    @RequiresPermission(code = "billing.read_authorization_requests", legacyRoles = "ROLE_ADMINISTRATIVO,ROLE_DIRECTOR")
+    @RequiresPermission(code = "billing.read_authorization_requests")
     public AuthorizationRequestDetailResponse get(@PathVariable Long id) {
         return AuthorizationRequestDetailResponse.from(getUseCase.getAuthorizationRequest(id));
     }

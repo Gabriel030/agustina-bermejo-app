@@ -26,14 +26,14 @@ public class TeacherGradeGridController {
     }
 
     @GetMapping("/program-sections/{id}/grade-grid")
-    @RequiresPermission(code = "evaluation.read_grade_grid", legacyRoles = "ROLE_DOCENTE")
+    @RequiresPermission(code = "evaluation.read_grade_grid")
     public TeacherGradeGridResponse getProgramSectionGradeGrid(@PathVariable Long id) {
         Long instructorId = currentInstructorService.resolveCurrentInstructor().getId();
         return getTeacherProgramSectionGradeGridUseCase.get(new GetSectionGradeGridCommand(id, instructorId));
     }
 
     @GetMapping("/course-sections/{id}/grade-grid")
-    @RequiresPermission(code = "evaluation.read_grade_grid", legacyRoles = "ROLE_DOCENTE")
+    @RequiresPermission(code = "evaluation.read_grade_grid")
     public TeacherGradeGridResponse getCourseSectionGradeGrid(@PathVariable Long id) {
         Long instructorId = currentInstructorService.resolveCurrentInstructor().getId();
         return getTeacherCourseSectionGradeGridUseCase.get(new GetSectionGradeGridCommand(id, instructorId));

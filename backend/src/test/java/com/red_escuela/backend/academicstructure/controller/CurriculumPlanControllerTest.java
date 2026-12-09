@@ -423,11 +423,11 @@ class CurriculumPlanControllerTest extends AbstractIntegrationTest {
     }
 
     @Test
-    void directorIsForbiddenFromActivating() throws Exception {
+    void directorCanActivateThroughTheGrid() throws Exception {
         Program program = persistProgram();
         entryOf(program);
         long draftId = draftWithSubjects(administrativeToken(), program, today().plusDays(30).toString());
 
-        activate(tokenWithRole("DIRECTOR"), draftId, null, status().isForbidden());
+        activate(tokenWithRole("DIRECTOR"), draftId, null, status().isOk());
     }
 }

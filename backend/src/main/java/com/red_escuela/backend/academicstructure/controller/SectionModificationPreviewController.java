@@ -20,7 +20,7 @@ public class SectionModificationPreviewController {
     }
 
     @PostMapping("/subject-sections/{id}/modification-request/preview")
-    @RequiresPermission(code = "academicstructure.request_section_modification", legacyRoles = "ROLE_PRECEPTOR,ROLE_ADMINISTRATIVO")
+    @RequiresPermission(code = "academicstructure.request_section_modification")
     public SectionModificationPreviewResponse previewSectionModification(@PathVariable Long id,
                                                                          @Valid @RequestBody ModifySectionRequest request) {
         return previewModification.preview(id, request);

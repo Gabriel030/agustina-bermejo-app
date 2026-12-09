@@ -44,27 +44,27 @@ public class ProgramController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    @RequiresPermission(code = "academicstructure.manage_programs", legacyRoles = "ROLE_ADMINISTRATIVO")
+    @RequiresPermission(code = "academicstructure.manage_programs")
     public ProgramResponse create(@Valid @RequestBody CreateProgramRequest request) {
         return ProgramResponse.from(programService.create(request));
     }
 
     @PutMapping("/{id}")
-    @RequiresPermission(code = "academicstructure.manage_programs", legacyRoles = "ROLE_ADMINISTRATIVO")
+    @RequiresPermission(code = "academicstructure.manage_programs")
     public ProgramResponse update(@PathVariable Long id, @Valid @RequestBody UpdateProgramRequest request) {
         return ProgramResponse.from(programService.update(id, request));
     }
 
     @PostMapping("/{id}/deactivate")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    @RequiresPermission(code = "academicstructure.change_program_status", legacyRoles = "ROLE_ADMINISTRATIVO")
+    @RequiresPermission(code = "academicstructure.change_program_status")
     public void deactivate(@PathVariable Long id) {
         programService.deactivate(id);
     }
 
     @PostMapping("/{id}/activate")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    @RequiresPermission(code = "academicstructure.change_program_status", legacyRoles = "ROLE_ADMINISTRATIVO")
+    @RequiresPermission(code = "academicstructure.change_program_status")
     public void reactivate(@PathVariable Long id) {
         programService.reactivate(id);
     }
@@ -78,7 +78,7 @@ public class ProgramController {
     }
 
     @PutMapping("/{id}/catalog-visibility")
-    @RequiresPermission(code = "academicstructure.change_catalog_visibility", legacyRoles = "ROLE_ADMINISTRATIVO")
+    @RequiresPermission(code = "academicstructure.change_catalog_visibility")
     public ProgramResponse setCatalogVisibility(@PathVariable Long id,
             @Valid @RequestBody SetCatalogVisibilityRequest request) {
         return setCatalogVisibility.execute(new SetCatalogVisibilityCommand(id, request.visible(), request.area()));

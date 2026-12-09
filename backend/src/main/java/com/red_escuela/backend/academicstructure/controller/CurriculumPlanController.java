@@ -66,7 +66,7 @@ public class CurriculumPlanController {
 
     @PostMapping("/programs/{id}/curriculum-plans")
     @ResponseStatus(HttpStatus.CREATED)
-    @RequiresPermission(code = "academicstructure.manage_programs", legacyRoles = "ROLE_ADMINISTRATIVO")
+    @RequiresPermission(code = "academicstructure.manage_programs")
     public CurriculumPlanResponse create(@PathVariable("id") Long programId, @Valid @RequestBody CreateCurriculumPlanRequest request) {
         return createCurriculumPlanUseCase.createDraftVersion(programId, request);
     }
@@ -77,20 +77,20 @@ public class CurriculumPlanController {
     }
 
     @PutMapping("/curriculum-plans/{id}")
-    @RequiresPermission(code = "academicstructure.manage_programs", legacyRoles = "ROLE_ADMINISTRATIVO")
+    @RequiresPermission(code = "academicstructure.manage_programs")
     public CurriculumPlanResponse update(@PathVariable Long id, @RequestBody UpdateCurriculumPlanRequest request) {
         return updateCurriculumPlanUseCase.update(id, request);
     }
 
     @PostMapping("/curriculum-plans/{id}/activate")
-    @RequiresPermission(code = "academicstructure.change_program_status", legacyRoles = "ROLE_ADMINISTRATIVO")
+    @RequiresPermission(code = "academicstructure.change_program_status")
     public CurriculumPlanResponse activate(@PathVariable Long id, @Valid @RequestBody(required = false) ActivateCurriculumPlanRequest request) {
         return activateCurriculumPlanUseCase.activate(id,
                 Optional.ofNullable(request).orElseGet(ActivateCurriculumPlanRequest::empty));
     }
 
     @PostMapping("/curriculum-plans/{id}/expire")
-    @RequiresPermission(code = "academicstructure.change_program_status", legacyRoles = "ROLE_ADMINISTRATIVO")
+    @RequiresPermission(code = "academicstructure.change_program_status")
     public CurriculumPlanResponse expire(@PathVariable Long id, @Valid @RequestBody ExpireCurriculumPlanRequest request) {
         return expireCurriculumPlanUseCase.expire(id, request);
     }
@@ -102,7 +102,7 @@ public class CurriculumPlanController {
 
     @PostMapping("/curriculum-plans/{id}/subjects")
     @ResponseStatus(HttpStatus.CREATED)
-    @RequiresPermission(code = "academicstructure.manage_programs", legacyRoles = "ROLE_ADMINISTRATIVO")
+    @RequiresPermission(code = "academicstructure.manage_programs")
     public ProgramSubjectResponse addSubject(@PathVariable Long id, @Valid @RequestBody CreateProgramSubjectRequest request) {
         return addCurriculumPlanSubjectUseCase.addSubject(id, request);
     }

@@ -30,13 +30,13 @@ public class CourseSubjectController {
 
     @PostMapping("/courses/{id}/subjects")
     @ResponseStatus(HttpStatus.CREATED)
-    @RequiresPermission(code = "academicstructure.manage_courses", legacyRoles = "ROLE_ADMINISTRATIVO")
+    @RequiresPermission(code = "academicstructure.manage_courses")
     public CourseSubjectResponse addModule(@PathVariable Long id, @Valid @RequestBody CreateCourseSubjectRequest request) {
         return CourseSubjectResponse.from(courseSubjectService.addModule(id, request));
     }
 
     @PutMapping("/course-subjects/{id}")
-    @RequiresPermission(code = "academicstructure.manage_courses", legacyRoles = "ROLE_ADMINISTRATIVO")
+    @RequiresPermission(code = "academicstructure.manage_courses")
     public CourseSubjectResponse update(@PathVariable Long id, @RequestBody UpdateCourseSubjectRequest request) {
         return CourseSubjectResponse.from(courseSubjectService.update(id, request));
     }
@@ -53,14 +53,14 @@ public class CourseSubjectController {
 
     @PostMapping("/course-subjects/{id}/deactivate")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    @RequiresPermission(code = "academicstructure.change_course_status", legacyRoles = "ROLE_ADMINISTRATIVO")
+    @RequiresPermission(code = "academicstructure.change_course_status")
     public void deactivate(@PathVariable Long id) {
         courseSubjectService.deactivate(id);
     }
 
     @PostMapping("/course-subjects/{id}/activate")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    @RequiresPermission(code = "academicstructure.change_course_status", legacyRoles = "ROLE_ADMINISTRATIVO")
+    @RequiresPermission(code = "academicstructure.change_course_status")
     public void reactivate(@PathVariable Long id) {
         courseSubjectService.reactivate(id);
     }

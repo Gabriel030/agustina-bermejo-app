@@ -85,26 +85,26 @@ public class DataImportController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    @RequiresPermission(code = "dataimport.create", legacyRoles = "ROLE_DIRECTOR")
+    @RequiresPermission(code = "dataimport.create")
     public ImportBatchResponse createBatch(@Valid @RequestBody CreateImportBatchRequest request) {
         return createImportBatchUseCase.create(request.name());
     }
 
     @GetMapping
-    @RequiresPermission(code = "dataimport.read", legacyRoles = "ROLE_DIRECTOR")
+    @RequiresPermission(code = "dataimport.read")
     public PageResponse<ImportBatchResponse> listBatches(@RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "20") int size) {
         return listImportBatchesUseCase.list(page, size);
     }
 
     @GetMapping("/{id}")
-    @RequiresPermission(code = "dataimport.read", legacyRoles = "ROLE_DIRECTOR")
+    @RequiresPermission(code = "dataimport.read")
     public ImportBatchResponse getBatch(@PathVariable Long id) {
         return getImportBatchUseCase.get(id);
     }
 
     @PostMapping(value = "/{id}/files/{entityType}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    @RequiresPermission(code = "dataimport.upload", legacyRoles = "ROLE_DIRECTOR")
+    @RequiresPermission(code = "dataimport.upload")
     public ImportBatchResponse uploadFile(@PathVariable Long id, @PathVariable ImportEntityType entityType,
             @RequestParam("file") MultipartFile file) {
         String name = file.getOriginalFilename() == null ? "archivo.csv" : file.getOriginalFilename();
@@ -116,58 +116,58 @@ public class DataImportController {
     }
 
     @PostMapping("/{id}/validate")
-    @RequiresPermission(code = "dataimport.validate", legacyRoles = "ROLE_DIRECTOR")
+    @RequiresPermission(code = "dataimport.validate")
     public ImportBatchResponse validateBatch(@PathVariable Long id) {
         return validateImportBatchUseCase.validate(id);
     }
 
     @PostMapping("/{id}/commit")
-    @RequiresPermission(code = "dataimport.commit", legacyRoles = "ROLE_DIRECTOR")
+    @RequiresPermission(code = "dataimport.commit")
     public ImportBatchResponse commitBatch(@PathVariable Long id,
             @Valid @RequestBody(required = false) CommitImportBatchRequest request) {
         return commitImportBatchUseCase.commit(id, request != null && request.onlyValidRowsRequested());
     }
 
     @GetMapping("/{id}/errors")
-    @RequiresPermission(code = "dataimport.read", legacyRoles = "ROLE_DIRECTOR")
+    @RequiresPermission(code = "dataimport.read")
     public PageResponse<ImportRowErrorResponse> listErrors(@PathVariable Long id,
             @RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "50") int size) {
         return listImportRowErrorsUseCase.list(id, page, size);
     }
 
     @PostMapping("/{id}/retry")
-    @RequiresPermission(code = "dataimport.commit", legacyRoles = "ROLE_DIRECTOR")
+    @RequiresPermission(code = "dataimport.commit")
     public ImportBatchResponse retryBatch(@PathVariable Long id) {
         return retryImportBatchUseCase.retry(id);
     }
 
     @PostMapping("/{id}/seal")
-    @RequiresPermission(code = "dataimport.seal", legacyRoles = "ROLE_DIRECTOR")
+    @RequiresPermission(code = "dataimport.seal")
     public ImportBatchResponse sealBatch(@PathVariable Long id, @Valid @RequestBody ConfirmImportActionRequest request) {
         return sealImportBatchUseCase.seal(id, request.confirmation());
     }
 
     @PostMapping("/{id}/rollback")
-    @RequiresPermission(code = "dataimport.rollback", legacyRoles = "ROLE_DIRECTOR")
+    @RequiresPermission(code = "dataimport.rollback")
     public ImportBatchResponse rollbackBatch(@PathVariable Long id,
             @Valid @RequestBody ConfirmImportActionRequest request) {
         return rollbackImportBatchUseCase.rollback(id, request.confirmation());
     }
 
     @GetMapping("/{id}/rollback-preview")
-    @RequiresPermission(code = "dataimport.read", legacyRoles = "ROLE_DIRECTOR")
+    @RequiresPermission(code = "dataimport.read")
     public ImportRollbackPreviewResponse previewRollback(@PathVariable Long id) {
         return previewImportRollbackUseCase.preview(id);
     }
 
     @GetMapping("/{id}/report.csv")
-    @RequiresPermission(code = "dataimport.download", legacyRoles = "ROLE_DIRECTOR")
+    @RequiresPermission(code = "dataimport.download")
     public ResponseEntity<byte[]> downloadReport(@PathVariable Long id) {
         return csv(downloadImportReportUseCase.download(id));
     }
 
     @GetMapping("/templates/{entityType}")
-    @RequiresPermission(code = "dataimport.download", legacyRoles = "ROLE_DIRECTOR")
+    @RequiresPermission(code = "dataimport.download")
     public ResponseEntity<byte[]> downloadTemplate(@PathVariable ImportEntityType entityType) {
         return csv(downloadImportTemplateUseCase.download(entityType));
     }

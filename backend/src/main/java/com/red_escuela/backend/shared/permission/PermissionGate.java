@@ -22,8 +22,16 @@ public class PermissionGate {
         this.discrepancySink = discrepancySink;
     }
 
+    public boolean allows(Authentication authentication, String permission) {
+        return decide(authentication, permission, false, new String[0]);
+    }
+
     public boolean allows(Authentication authentication, String permission, String... legacyRoles) {
         return decide(authentication, permission, false, legacyRoles);
+    }
+
+    public boolean allowsWithoutInheritance(Authentication authentication, String permission) {
+        return decide(authentication, permission, true, new String[0]);
     }
 
     public boolean allowsWithoutInheritance(Authentication authentication, String permission, String... legacyRoles) {
@@ -34,7 +42,7 @@ public class PermissionGate {
         if (authentication == null || !authentication.isAuthenticated() || authentication instanceof AnonymousAuthenticationToken) {
             return false;
         }
-        Set<String> legacy = Arrays.stream(legacyRoles).flatMap(entry -> Arrays.stream(entry.split(","))).map(String::trim).collect(Collectors.toUnmodifiableSet());
+        Set<String> legacy = Arrays.stream(legacyRoles).flatMap(entry -> Arrays.stream(entry.split(","))).map(String::trim).filter(role -> !role.isEmpty()).collect(Collectors.toUnmodifiableSet());
         String module = moduleOf(permission);
         PermissionSnapshot snapshot = cache.current();
         Set<String> inherited = ignoreInheritedRoles ? inheritedRolesOf(authentication) : Set.of();

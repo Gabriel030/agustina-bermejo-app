@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import { formatMoney } from '@/lib/utils';
 import { ChevronLeft, Plus, Globe, GlobeOff, Pencil, Power, PowerOff, GripVertical } from 'lucide-react';
-import { toast } from 'sonner';
+import { toast } from '@/components/ui/toast-store';
 import { PageContainer } from '@/components/PageContainer';
 import { Card } from '@/components/Card';
 import { StatusPill } from '@/components/StatusPill';

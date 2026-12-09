@@ -19,7 +19,7 @@ public class BillingConfigurationAlertController {
     }
 
     @GetMapping("/billing/configuration-alerts")
-    @RequiresPermission(code = "billing.read_billing_runs", legacyRoles = "ROLE_DIRECTOR,ROLE_ADMINISTRATIVO")
+    @RequiresPermission(code = "billing.read_billing_runs")
     public List<BillingConfigurationAlertResponse> list() {
         return alertService.listOpen().stream().map(BillingConfigurationAlertResponse::from).toList();
     }

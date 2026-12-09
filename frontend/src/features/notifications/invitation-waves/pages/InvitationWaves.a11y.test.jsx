@@ -11,7 +11,7 @@ import { buildRecipient, buildWave } from '../test/fixtures';
 import { invitationWaveHandlers, lifecycleHandlers, sampleRecipients } from '../test/handlers';
 import { renderInvitationScreen } from '../test/render';
 
-vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
+vi.mock('@/components/ui/toast-store', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 
 
 describe('invitation waves accessibility', () => {

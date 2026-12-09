@@ -64,10 +64,6 @@ class ExamBoardTribunalScopeResolverTest {
         return resolver.listVisibleToCurrentUser(null);
     }
 
-    private ExamBoardTribunalScopeResolver legacyResolver() {
-        return resolverOver(PermissionGateFixture.legacyGate());
-    }
-
     private ExamBoardTribunalScopeResolver enforcingResolver(String... roles) {
         return resolverOver(PermissionGateFixture.enforcingEvaluationGate(GRANTS, roles));
     }
@@ -80,32 +76,6 @@ class ExamBoardTribunalScopeResolverTest {
     private void teacherIsNotInTheTribunal() {
         doThrow(new NotExamBoardTribunalMemberException(TEACHER_INSTRUCTOR_ID, BOARD_ID))
                 .when(examBoardManager).requireTribunalMember(BOARD_ID, TEACHER_INSTRUCTOR_ID);
-    }
-
-    @Test
-    void givenLegacyAndTeacherInTribunal_whenRequireVisible_thenAllowed() {
-        ExamBoardTribunalScopeResolver resolver = legacyResolver();
-
-        assertThatCode(() -> requireCanSeeAs(resolver, "ROLE_DOCENTE")).doesNotThrowAnyException();
-    }
-
-    @Test
-    void givenLegacyAndTeacherOutsideTribunal_whenRequireVisible_thenRejected() {
-        ExamBoardTribunalScopeResolver resolver = legacyResolver();
-        teacherIsNotInTheTribunal();
-
-        assertThatThrownBy(() -> requireCanSeeAs(resolver, "ROLE_DOCENTE"))
-                .isInstanceOf(NotExamBoardTribunalMemberException.class);
-    }
-
-    @Test
-    void givenLegacyAndStaff_whenRequireVisible_thenNoTribunalCheck() {
-        ExamBoardTribunalScopeResolver resolver = legacyResolver();
-        teacherIsNotInTheTribunal();
-
-        assertThatCode(() -> requireCanSeeAs(resolver, "ROLE_PRECEPTOR")).doesNotThrowAnyException();
-        assertThatCode(() -> requireCanSeeAs(resolver, "ROLE_ADMINISTRATIVO")).doesNotThrowAnyException();
-        assertThatCode(() -> requireCanSeeAs(resolver, "ROLE_DIRECTOR")).doesNotThrowAnyException();
     }
 
     @Test
@@ -149,24 +119,6 @@ class ExamBoardTribunalScopeResolverTest {
     }
 
     @Test
-    void givenLegacyAndTeacher_whenListVisible_thenOnlyTribunalBoards() {
-        ExamBoardTribunalScopeResolver resolver = legacyResolver();
-        List<ExamBoard> tribunalBoards = List.of(new ExamBoard());
-        when(examBoardManager.listForTribunalMember(TEACHER_INSTRUCTOR_ID, null)).thenReturn(tribunalBoards);
-
-        assertThat(listAs(resolver, "ROLE_DOCENTE")).isSameAs(tribunalBoards);
-    }
-
-    @Test
-    void givenLegacyAndStaff_whenListVisible_thenAllBoards() {
-        ExamBoardTribunalScopeResolver resolver = legacyResolver();
-        List<ExamBoard> allBoards = List.of(new ExamBoard(), new ExamBoard());
-        when(examBoardManager.list(any())).thenReturn(allBoards);
-
-        assertThat(listAs(resolver, "ROLE_PRECEPTOR")).isSameAs(allBoards);
-    }
-
-    @Test
     void givenEnforceAndRoleWithReadAllPermission_whenListVisible_thenAllBoards() {
         ExamBoardTribunalScopeResolver resolver = enforcingResolver("COORDINADOR");
         List<ExamBoard> allBoards = List.of(new ExamBoard(), new ExamBoard());
@@ -185,16 +137,8 @@ class ExamBoardTribunalScopeResolverTest {
     }
 
     @Test
-    void givenLegacyAndTeacherAlsoDirector_whenRequireVisible_thenNoTribunalCheck() {
-        ExamBoardTribunalScopeResolver resolver = legacyResolver();
-        teacherIsNotInTheTribunal();
-
-        assertThatCode(() -> requireCanSeeAs(resolver, "ROLE_DOCENTE", "ROLE_DIRECTOR")).doesNotThrowAnyException();
-    }
-
-    @Test
-    void givenLegacyAndTeacherAlsoStudent_whenRequireVisible_thenTribunalCheckApplies() {
-        ExamBoardTribunalScopeResolver resolver = legacyResolver();
+    void givenEnforceAndTeacherAlsoStudent_whenRequireVisible_thenTribunalCheckApplies() {
+        ExamBoardTribunalScopeResolver resolver = enforcingResolver("DOCENTE", "ALUMNO");
         teacherIsNotInTheTribunal();
 
         assertThatThrownBy(() -> requireCanSeeAs(resolver, "ROLE_DOCENTE", "ROLE_ALUMNO"))

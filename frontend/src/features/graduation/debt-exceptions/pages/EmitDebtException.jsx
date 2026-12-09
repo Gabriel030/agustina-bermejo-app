@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { toast } from 'sonner';
+import { toast } from '@/components/ui/toast-store';
 import { Info } from 'lucide-react';
 import { apiFetchBlob } from '@/api/client';
 import { describeError } from '@/api/describeError';

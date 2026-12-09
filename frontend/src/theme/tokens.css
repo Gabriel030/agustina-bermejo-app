@@ -111,6 +111,9 @@
   --disabled-fg: oklch(60% 0.02 270);
   --disabled-bg: oklch(94.2% 0.007 261);
   --popover-edge: oklch(66% 0.015 265);
+  --sh-toast: 0 4px 12px rgb(0 0 0 / 0.1);
+  --toast-description: oklch(36.8% 0 0);
+  --toast-cancel-bg: oklch(0% 0 0 / 0.08);
 }
 
 @media (min-width: 768px) {
@@ -161,4 +164,7 @@
   --disabled-fg: oklch(66% 0.025 272);
   --disabled-bg: oklch(28.6% 0.023 271);
   --popover-edge: oklch(56% 0.025 270);
+  --sh-toast: 0 4px 12px rgb(0 0 0 / 0.1);
+  --toast-description: oklch(93.2% 0 0);
+  --toast-cancel-bg: oklch(100% 0 0 / 0.3);
 }

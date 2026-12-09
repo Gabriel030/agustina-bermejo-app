@@ -4,7 +4,7 @@ import { errorBody } from '@/test/fixtures/errors';
 import { act, fireEvent, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
-import { Toaster } from 'sonner';
+import { Toaster } from '@/components/ui/toaster';
 import { server } from '@/test/mocks/server';
 import { renderWithProviders } from '@/test/renderWithProviders';
 import { AdministrativoFacturacion } from '@/features/billing/pages/AdministrativoFacturacion';

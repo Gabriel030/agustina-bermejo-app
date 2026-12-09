@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { ArrowUpToLine, MoreHorizontal, Trash2, UserCheck } from 'lucide-react';
-import { toast } from 'sonner';
+import { toast } from '@/components/ui/toast-store';
 import { describeError } from '@/api/describeError';
 import { Button } from '@/components/ui/button';
 import { Notice } from '@/components/Notice';

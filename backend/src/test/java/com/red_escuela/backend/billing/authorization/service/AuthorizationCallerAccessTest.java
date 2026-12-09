@@ -32,7 +32,8 @@ class AuthorizationCallerAccessTest {
     private static final String DECIDE = "billing.decide_authorization_request";
     private static final long REQUESTER_ID = 7L;
     private static final long DECIDER_ID = 9L;
-    private static final PermissionMode[] BOTH_MODES = {PermissionMode.LEGACY, PermissionMode.ENFORCE};
+    private static final PermissionMode[] GATE_MODES = {PermissionMode.ENFORCE};
+    private static final PermissionMode[] MODES_WITHOUT_LEGACY_ROLES = {PermissionMode.LEGACY, PermissionMode.SHADOW};
 
     private final InMemoryPermissionPolicyStore store = new InMemoryPermissionPolicyStore();
     private final AuthorizationCallerAccess access = new AuthorizationCallerAccess(
@@ -90,8 +91,18 @@ class AuthorizationCallerAccessTest {
     }
 
     @Test
+    void givenLegacyOrShadowMode_whenAnAdministrativeScopesTheInbox_thenTheMigratedReadIsDenied() {
+        for (PermissionMode mode : MODES_WITHOUT_LEGACY_ROLES) {
+            useGrid(mode, administrativeReads());
+            callerWithRoles("ADMINISTRATIVO");
+
+            assertThatThrownBy(access::scopeOfCurrentCaller).isInstanceOf(AuthorizationInboxAccessDeniedException.class);
+        }
+    }
+
+    @Test
     void givenDirectorInEitherMode_whenScopingTheInbox_thenSeesEveryRequest() {
-        for (PermissionMode mode : BOTH_MODES) {
+        for (PermissionMode mode : GATE_MODES) {
             useGrid(mode, administrativeReads());
             callerWithRoles("DIRECTOR");
 
@@ -101,7 +112,7 @@ class AuthorizationCallerAccessTest {
 
     @Test
     void givenAdministrativeInEitherMode_whenScopingTheInbox_thenSeesOnlyOwnRequests() {
-        for (PermissionMode mode : BOTH_MODES) {
+        for (PermissionMode mode : GATE_MODES) {
             useGrid(mode, administrativeReads());
             callerWithRoles("ADMINISTRATIVO");
 
@@ -111,7 +122,7 @@ class AuthorizationCallerAccessTest {
 
     @Test
     void givenSubdirectorInEitherMode_whenScopingTheInbox_thenSeesOnlyOwnRequestsLikeAnAdministrative() {
-        for (PermissionMode mode : BOTH_MODES) {
+        for (PermissionMode mode : GATE_MODES) {
             useGrid(mode, administrativeReads());
             callerWithRoles("SUBDIRECTOR", "ADMINISTRATIVO");
 
@@ -145,7 +156,7 @@ class AuthorizationCallerAccessTest {
 
     @Test
     void givenDirectorInEitherMode_whenDecidingARequestOfSomeoneElse_thenIsAllowed() {
-        for (PermissionMode mode : BOTH_MODES) {
+        for (PermissionMode mode : GATE_MODES) {
             useGrid(mode, administrativeReads());
             callerWithRoles("DIRECTOR");
 
@@ -155,7 +166,7 @@ class AuthorizationCallerAccessTest {
 
     @Test
     void givenDirectorInEitherMode_whenDecidingOwnRequest_thenIsRefused() {
-        for (PermissionMode mode : BOTH_MODES) {
+        for (PermissionMode mode : GATE_MODES) {
             useGrid(mode, administrativeReads());
             callerWithRoles("DIRECTOR");
 
@@ -165,7 +176,7 @@ class AuthorizationCallerAccessTest {
 
     @Test
     void givenAdministrativeSubdirectorOrDelegateInEitherMode_whenDecidingARequest_thenIsRefusedEvenWithTheGridGrant() {
-        for (PermissionMode mode : BOTH_MODES) {
+        for (PermissionMode mode : GATE_MODES) {
             useGrid(mode, preceptorDelegatedReadAndDecide());
             for (String[] roles : new String[][]{{"ADMINISTRATIVO"}, {"SUBDIRECTOR", "ADMINISTRATIVO"}, {"PRECEPTOR"}}) {
                 callerWithRoles(roles);

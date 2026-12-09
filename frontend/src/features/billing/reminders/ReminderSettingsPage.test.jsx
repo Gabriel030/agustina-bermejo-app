@@ -26,7 +26,7 @@ vi.mock('@/features/billing/hooks/useOfferNames', () => ({
     courseName: (id) => `Curso ${id}`,
   }),
 }));
-vi.mock('sonner', async (importOriginal) => ({ ...(await importOriginal()), toast: { success: vi.fn(), error: vi.fn() } }));
+vi.mock('@/components/ui/toast-store', async (importOriginal) => ({ ...(await importOriginal()), toast: { success: vi.fn(), error: vi.fn() } }));
 
 vi.setConfig({ testTimeout: 20000 });
 

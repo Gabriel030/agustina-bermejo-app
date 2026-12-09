@@ -41,13 +41,13 @@ public class InstituteSettingsController {
     }
 
     @GetMapping("/institute-settings")
-    @RequiresPermission(code = "platform.read_institute_settings", legacyRoles = "ROLE_ADMINISTRATIVO,ROLE_DIRECTOR")
+    @RequiresPermission(code = "platform.read_institute_settings")
     public InstituteSettingsResponse getSettings() {
         return InstituteSettingsResponse.of(getSettings.read());
     }
 
     @PutMapping("/institute-settings/payment-methods/{code}")
-    @RequiresPermission(code = "platform.change_payment_methods", legacyRoles = "ROLE_DIRECTOR")
+    @RequiresPermission(code = "platform.change_payment_methods")
     public PaymentMethodSettingResponse changePaymentMethod(
             @PathVariable PaymentMethodCode code,
             @RequestHeader(value = "If-Match", required = false) Long expectedVersion,
@@ -56,7 +56,7 @@ public class InstituteSettingsController {
     }
 
     @PutMapping("/institute-settings/billing-notifications")
-    @RequiresPermission(code = "platform.change_billing_notifications", legacyRoles = "ROLE_DIRECTOR")
+    @RequiresPermission(code = "platform.change_billing_notifications")
     public BillingNotificationsSettingResponse changeBillingNotifications(
             @RequestHeader(value = "If-Match", required = false) Long expectedVersion,
             @Valid @RequestBody ChangeInstituteSettingRequest request) {
@@ -64,7 +64,7 @@ public class InstituteSettingsController {
     }
 
     @GetMapping("/institute-settings/audit")
-    @RequiresPermission(code = "platform.read_institute_settings_audit", legacyRoles = "ROLE_DIRECTOR")
+    @RequiresPermission(code = "platform.read_institute_settings_audit")
     public Page<InstituteSettingChangeResponse> listChanges(@PageableDefault(size = 25) Pageable pageable) {
         return listChanges.list(pageable).map(InstituteSettingChangeResponse::of);
     }

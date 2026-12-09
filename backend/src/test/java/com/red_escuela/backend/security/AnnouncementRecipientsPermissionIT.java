@@ -1,6 +1,5 @@
 package com.red_escuela.backend.security;
 
-import com.red_escuela.backend.identity.specialist.PermissionDiscrepancyAccumulator;
 import com.red_escuela.backend.shared.permission.PermissionSnapshotCache;
 import com.red_escuela.backend.testsupport.SlowTest;
 import com.red_escuela.backend.academicstructure.CycleTestFixtures;
@@ -30,7 +29,6 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionTemplate;
 
 import java.time.LocalDateTime;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
@@ -41,11 +39,9 @@ import static org.springframework.http.MediaType.APPLICATION_JSON;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.request;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 
-@SlowTest(reason = "recorre los endpoints piloto de announcement y audit-log por rol y por modo contra el contexto completo")
+@SlowTest(reason = "recorre los endpoints de announcement y audit-log por rol y sigue la grilla contra el contexto completo")
 @Transactional(propagation = Propagation.NOT_SUPPORTED)
-class PermissionPilotComparisonIT extends AuthorizationMatrixSupport {
-
-    private static final List<String> PILOT_MODULES = List.of("announcement", "audit");
+class AnnouncementRecipientsPermissionIT extends AuthorizationMatrixSupport {
 
     private static final String AUDIT_LOG_KEY = "GET /audit-log";
 
@@ -58,49 +54,23 @@ class PermissionPilotComparisonIT extends AuthorizationMatrixSupport {
     @Autowired
     private TransactionTemplate transactionTemplate;
     @Autowired
-    private PermissionDiscrepancyAccumulator discrepancyAccumulator;
-    @Autowired
     private RoleRepository roleRepository;
     @Autowired
     private JwtService jwtService;
 
     @AfterEach
     void restoreDefaultGrid() {
-        jdbcTemplate.update("delete from permission_discrepancy_counter");
-        jdbcTemplate.update("delete from permission_module_mode");
         jdbcTemplate.update("delete from role_permission where role = 'DOCENTE' and permission_id = (select id from permission where code = 'announcement.update')");
         jdbcTemplate.update("insert into role_permission (role, permission_id) select 'DOCENTE', id from permission where code = 'announcement.update'");
         jdbcTemplate.update("delete from role_permission where role in ('PRECEPTOR', 'ADMINISTRATIVO') and permission_id in (select id from permission where code in ('announcement.update', 'audit.read'))");
         jdbcTemplate.update("delete from role_permission where role in ('DOCENTE', 'PRECEPTOR') and permission_id = (select id from permission where code = 'announcement.view_read_receipts')");
         jdbcTemplate.update("insert into role_permission (role, permission_id) select 'PRECEPTOR', id from permission where code = 'announcement.view_read_receipts'");
-        discrepancyAccumulator.flush();
-        jdbcTemplate.update("delete from permission_discrepancy_counter");
         jdbcTemplate.update("delete from audit_log where action in ('PERMISSION_GRID_CHANGED', 'PERMISSION_SENSITIVE_CHANGED')");
         cache.invalidate();
     }
 
-    private List<AuthorizationMatrixRow> pilotRows() {
-        return AuthorizationMatrixFile.read().stream()
-                .filter(row -> row.key().equals(AUDIT_LOG_KEY) || isAnnouncementPilotPath(row.path()))
-                .toList();
-    }
-
-    private static boolean isAnnouncementPilotPath(String path) {
-        return path.matches("^/(subject|course)-sections/\\{sectionId}/(announcements.*|audience-segments|audience-preview)$")
-                || path.matches("^/announcements/\\{id}(/recipients)?$");
-    }
-
     private Map<String, MappedEndpoint> endpointsByKey() {
         return mappedEndpoints().stream().collect(Collectors.toMap(MappedEndpoint::key, Function.identity(), (first, second) -> first));
-    }
-
-    private void setPilotMode(String mode) {
-        for (String role : List.of("ALUMNO", "DOCENTE", "PRECEPTOR", "ADMINISTRATIVO", "SUBDIRECTOR", "DIRECTOR", "PLATFORM_ADMIN")) {
-            for (String module : PILOT_MODULES) {
-                jdbcTemplate.update("insert into permission_module_mode (role, module, mode) values (?, ?, ?)", role, module, mode);
-            }
-        }
-        cache.invalidate();
     }
 
     private void setGrant(String role, String permissionCode, boolean granted) throws Exception {
@@ -116,55 +86,9 @@ class PermissionPilotComparisonIT extends AuthorizationMatrixSupport {
         return status == 403 || (role == null && status == 401);
     }
 
-    private void assertDecisionsMatchLegacy(String mode) throws Exception {
-        List<AuthorizationMatrixRow> rows = pilotRows();
-        assertThat(rows).hasSize(14);
-        List<String> mismatches = new ArrayList<>();
-        for (AuthorizationMatrixRow row : rows) {
-            assertThat(endpointsByKey().get(row.key())).as(row.key()).isNotNull();
-            for (MatrixRole role : MatrixRole.values()) {
-                boolean legacyDenied = row.byRole().get(role) == AccessExpectation.DENY;
-                boolean expectedDenied = legacyDenied;
-                boolean denied = isForbiddenByTheGate(row.key(), row.body(), role);
-                if (denied != expectedDenied) {
-                    mismatches.add(mode + " " + role + " " + row.key() + " esperado denegado=" + expectedDenied + " obtenido denegado=" + denied);
-                }
-            }
-            if (!isForbiddenByTheGate(row.key(), row.body(), null)) {
-                mismatches.add(mode + " ANONYMOUS " + row.key() + " debia denegarse");
-            }
-        }
-        assertThat(mismatches).isEmpty();
-    }
 
     @Test
-    void legacyModeMatchesTheOldRulesForEveryPilotEndpointAndRole() throws Exception {
-        assertDecisionsMatchLegacy("LEGACY");
-    }
-
-    @Test
-    void shadowModeMatchesTheOldRulesForEveryPilotEndpointAndRole() throws Exception {
-        setPilotMode("SHADOW");
-        assertDecisionsMatchLegacy("SHADOW");
-    }
-
-    @Test
-    void enforceModeMatchesTheOldRulesForEveryPilotEndpointAndRole() throws Exception {
-        setPilotMode("ENFORCE");
-        assertDecisionsMatchLegacy("ENFORCE");
-    }
-
-    @Test
-    void shadowModeWithTheDefaultGridCountsNoDivergence() throws Exception {
-        setPilotMode("SHADOW");
-        assertDecisionsMatchLegacy("SHADOW");
-        discrepancyAccumulator.flush();
-        assertThat(jdbcTemplate.queryForObject("select count(*) from permission_discrepancy_counter", Integer.class)).isZero();
-    }
-
-    @Test
-    void enforceModeFollowsTheGridWhenAPermissionIsRevokedOrGranted() throws Exception {
-        setPilotMode("ENFORCE");
+    void followsTheGridWhenAPermissionIsRevokedOrGranted() throws Exception {
         String updateKey = "PUT /announcements/{id}";
         String updateBody = rowOf(updateKey).body();
         assertThat(isForbiddenByTheGate(updateKey, updateBody, MatrixRole.DOCENTE)).isFalse();
@@ -182,41 +106,6 @@ class PermissionPilotComparisonIT extends AuthorizationMatrixSupport {
 
         setGrant("DOCENTE", "announcement.update", true);
         assertThat(isForbiddenByTheGate(updateKey, updateBody, MatrixRole.DOCENTE)).isFalse();
-    }
-
-    @Test
-    void shadowModeKeepsTheOldDecisionAndCountsTheGridDivergence() throws Exception {
-        setPilotMode("SHADOW");
-        String updateKey = "PUT /announcements/{id}";
-        String updateBody = rowOf(updateKey).body();
-
-        setGrant("DOCENTE", "announcement.update", false);
-        setGrant("PRECEPTOR", "announcement.update", true);
-
-        assertThat(isForbiddenByTheGate(updateKey, updateBody, MatrixRole.DOCENTE)).isFalse();
-        assertThat(isForbiddenByTheGate(updateKey, updateBody, MatrixRole.PRECEPTOR)).isTrue();
-        discrepancyAccumulator.flush();
-
-        Map<String, Long> counts = jdbcTemplate.queryForList(
-                        "select c.role, c.occurrences from permission_discrepancy_counter c join permission p on p.id = c.permission_id where p.code = 'announcement.update'")
-                .stream().collect(Collectors.toMap(row -> (String) row.get("role"), row -> ((Number) row.get("occurrences")).longValue()));
-        assertThat(counts).containsEntry("DOCENTE", 1L).containsEntry("PRECEPTOR", 1L);
-    }
-
-    @Test
-    void legacyModeIgnoresTheGridAndCountsNothing() throws Exception {
-        String updateKey = "PUT /announcements/{id}";
-        String updateBody = rowOf(updateKey).body();
-
-        setGrant("DOCENTE", "announcement.update", false);
-        setGrant("PRECEPTOR", "announcement.update", true);
-        setGrant("ADMINISTRATIVO", "audit.read", true);
-
-        assertThat(isForbiddenByTheGate(updateKey, updateBody, MatrixRole.DOCENTE)).isFalse();
-        assertThat(isForbiddenByTheGate(updateKey, updateBody, MatrixRole.PRECEPTOR)).isTrue();
-        assertThat(isForbiddenByTheGate(AUDIT_LOG_KEY, "", MatrixRole.ADMINISTRATIVO)).isTrue();
-        discrepancyAccumulator.flush();
-        assertThat(jdbcTemplate.queryForObject("select count(*) from permission_discrepancy_counter", Integer.class)).isZero();
     }
 
     private record Teacher(Long personId, String token) {
@@ -307,33 +196,13 @@ class PermissionPilotComparisonIT extends AuthorizationMatrixSupport {
         assertThat(recipientsStatusWithToken(announcementId, stranger.token())).as(mode + " docente of another section").isEqualTo(404);
     }
 
-    @Test
-    void recipientsBranchFollowsTheOldRoleRulesInLegacyMode() throws Exception {
-        Teacher owner = teacherWithRoles("DOCENTE");
-        Teacher stranger = teacherWithRoles("DOCENTE");
-        assertOldRoleRules("LEGACY", seedAnnouncementTaughtBy(owner), owner, stranger);
-    }
 
     @Test
-    void recipientsBranchFollowsTheOldRoleRulesInShadowModeEvenWithTheReceiptsGrantedToDocente() throws Exception {
-        setPilotMode("SHADOW");
+    void recipientsBranchFollowsTheReadReceiptsPermission() throws Exception {
         Teacher owner = teacherWithRoles("DOCENTE");
         Teacher stranger = teacherWithRoles("DOCENTE");
         Long announcementId = seedAnnouncementTaughtBy(owner);
-        assertOldRoleRules("SHADOW", announcementId, owner, stranger);
-
-        setGrant("DOCENTE", "announcement.view_read_receipts", true);
-
-        assertOldRoleRules("SHADOW granted", announcementId, owner, stranger);
-    }
-
-    @Test
-    void recipientsBranchFollowsTheReadReceiptsPermissionInEnforceMode() throws Exception {
-        setPilotMode("ENFORCE");
-        Teacher owner = teacherWithRoles("DOCENTE");
-        Teacher stranger = teacherWithRoles("DOCENTE");
-        Long announcementId = seedAnnouncementTaughtBy(owner);
-        assertOldRoleRules("ENFORCE default", announcementId, owner, stranger);
+        assertOldRoleRules("default grid", announcementId, owner, stranger);
 
         setGrant("DOCENTE", "announcement.view_read_receipts", true);
 
@@ -347,14 +216,10 @@ class PermissionPilotComparisonIT extends AuthorizationMatrixSupport {
     }
 
     @Test
-    void userWithDocenteAndPreceptorRolesGetsReadReceiptsInLegacyAndEnforceModes() throws Exception {
+    void userWithDocenteAndPreceptorRolesGetsReadReceipts() throws Exception {
         Teacher teacherAndStaff = teacherWithRoles("DOCENTE", "PRECEPTOR");
         Long announcementId = seedAnnouncementTaughtBy(teacherWithRoles("DOCENTE"));
-        assertReadReceiptsFor(announcementId, teacherAndStaff.token(), "LEGACY");
-
-        setPilotMode("ENFORCE");
-
-        assertReadReceiptsFor(announcementId, teacherAndStaff.token(), "ENFORCE");
+        assertReadReceiptsFor(announcementId, teacherAndStaff.token(), "docente and preceptor");
     }
 
     private record SeededSection(Long sectionId, Long announcementId) {
@@ -414,20 +279,9 @@ class PermissionPilotComparisonIT extends AuthorizationMatrixSupport {
         assertThat(statusOf(HttpMethod.DELETE, "/announcements/" + seeded.announcementId(), null, MatrixRole.DIRECTOR)).as(mode + " delete").isEqualTo(204);
     }
 
-    @Test
-    void directorWhoDoesNotTeachTheSectionGetsRealSuccessInLegacyMode() throws Exception {
-        assertDirectorWhoDoesNotTeachTheSectionGetsRealSuccess("LEGACY");
-    }
 
     @Test
-    void directorWhoDoesNotTeachTheSectionGetsRealSuccessInShadowMode() throws Exception {
-        setPilotMode("SHADOW");
-        assertDirectorWhoDoesNotTeachTheSectionGetsRealSuccess("SHADOW");
-    }
-
-    @Test
-    void directorWhoDoesNotTeachTheSectionGetsRealSuccessInEnforceMode() throws Exception {
-        setPilotMode("ENFORCE");
+    void directorWhoDoesNotTeachTheSectionGetsRealSuccess() throws Exception {
         assertDirectorWhoDoesNotTeachTheSectionGetsRealSuccess("ENFORCE");
     }
 
@@ -449,6 +303,6 @@ class PermissionPilotComparisonIT extends AuthorizationMatrixSupport {
     }
 
     private AuthorizationMatrixRow rowOf(String key) {
-        return pilotRows().stream().filter(row -> row.key().equals(key)).findFirst().orElseThrow();
+        return AuthorizationMatrixFile.read().stream().filter(row -> row.key().equals(key)).findFirst().orElseThrow();
     }
 }

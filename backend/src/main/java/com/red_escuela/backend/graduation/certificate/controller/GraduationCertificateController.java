@@ -84,7 +84,7 @@ public class GraduationCertificateController {
     }
 
     @GetMapping("/eligible")
-    @RequiresPermission(code = "certificate.issue", legacyRoles = "ROLE_ADMINISTRATIVO,ROLE_DIRECTOR")
+    @RequiresPermission(code = "certificate.issue")
     public Page<EligibleGraduateResponse> eligible(
             @RequestParam(required = false) GraduationCertificateKind kind,
             @RequestParam(required = false) GraduateEligibilityStatus status,
@@ -96,7 +96,7 @@ public class GraduationCertificateController {
     }
 
     @GetMapping
-    @RequiresPermission(code = "graduation.read_certificates", legacyRoles = "ROLE_ADMINISTRATIVO,ROLE_DIRECTOR")
+    @RequiresPermission(code = "graduation.read_certificates")
     public Page<GraduationCertificateSummaryResponse> list(
             @RequestParam(required = false) GraduationCertificateKind kind,
             @RequestParam(required = false) GraduationCertificateStatus status,
@@ -108,14 +108,14 @@ public class GraduationCertificateController {
     }
 
     @GetMapping("/{id}")
-    @RequiresPermission(code = "graduation.read_certificates", legacyRoles = "ROLE_ADMINISTRATIVO,ROLE_DIRECTOR")
+    @RequiresPermission(code = "graduation.read_certificates")
     public GraduationCertificateDetailResponse get(@PathVariable Long id) {
         return getUseCase.get(id);
     }
 
     @PostMapping("/preview")
     @ApiResponse(responseCode = "200", content = @Content(mediaType = "application/pdf", schema = @Schema(type = "string", format = "binary")))
-    @RequiresPermission(code = "certificate.issue", legacyRoles = "ROLE_ADMINISTRATIVO,ROLE_DIRECTOR")
+    @RequiresPermission(code = "certificate.issue")
     public ResponseEntity<byte[]> preview(@Valid @RequestBody IssueGraduationCertificateRequest request) {
         GraduationCertificatePdf pdf = previewUseCase.preview(request);
         return ResponseEntity.ok()
@@ -126,20 +126,20 @@ public class GraduationCertificateController {
     }
 
     @PostMapping("/batch")
-    @RequiresPermission(code = "certificate.issue", legacyRoles = "ROLE_ADMINISTRATIVO,ROLE_DIRECTOR")
+    @RequiresPermission(code = "certificate.issue")
     public GraduationCertificateBatchResponse issueBatch(@Valid @RequestBody IssueGraduationCertificateBatchRequest request) {
         return batchUseCase.issueBatch(request);
     }
 
     @PostMapping("/{id}/revoke")
-    @RequiresPermission(code = "certificate.revoke", legacyRoles = "ROLE_DIRECTOR")
+    @RequiresPermission(code = "certificate.revoke")
     public GraduationCertificateDetailResponse revoke(@PathVariable Long id,
                                                       @Valid @RequestBody RevokeGraduationCertificateRequest request) {
         return revokeUseCase.revoke(id, request.reason());
     }
 
     @PostMapping("/{id}/reissue")
-    @RequiresPermission(code = "graduation.reissue_certificate", legacyRoles = "ROLE_DIRECTOR")
+    @RequiresPermission(code = "graduation.reissue_certificate")
     public GraduationCertificateDetailResponse reissue(@PathVariable Long id,
                                                        @Valid @RequestBody ReissueGraduationCertificateRequest request) {
         return reissueUseCase.reissue(id, request.reason());
@@ -147,13 +147,13 @@ public class GraduationCertificateController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    @RequiresPermission(code = "certificate.issue", legacyRoles = "ROLE_ADMINISTRATIVO,ROLE_DIRECTOR")
+    @RequiresPermission(code = "certificate.issue")
     public GraduationCertificateResponse issue(@Valid @RequestBody IssueGraduationCertificateRequest request) {
         return issueUseCase.issue(request);
     }
 
     @GetMapping("/{id}/pdf")
-    @RequiresPermission(code = "certificate.download", legacyRoles = "ROLE_ADMINISTRATIVO,ROLE_DIRECTOR")
+    @RequiresPermission(code = "certificate.download")
     public ResponseEntity<byte[]> pdf(@PathVariable Long id) {
         GraduationCertificatePdf pdf = pdfUseCase.pdfOf(id);
         return ResponseEntity.ok()

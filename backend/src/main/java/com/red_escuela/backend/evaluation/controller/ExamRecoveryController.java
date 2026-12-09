@@ -29,7 +29,7 @@ public class ExamRecoveryController {
 
     @PostMapping("/grade-items/{id}/recovery")
     @ResponseStatus(HttpStatus.CREATED)
-    @RequiresPermission(code = "evaluation.record_exam_recovery", legacyRoles = "ROLE_DOCENTE")
+    @RequiresPermission(code = "evaluation.record_exam_recovery")
     public GradeItemAuditResponse recordExamRecovery(@PathVariable Long id, @Valid @RequestBody RecordExamRecoveryRequest request) {
         Instructor instructor = currentInstructorService.resolveCurrentInstructor();
         return recordExamRecoveryUseCase.record(

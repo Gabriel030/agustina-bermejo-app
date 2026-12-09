@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
-import { toast } from 'sonner';
+import { toast } from '@/components/ui/toast-store';
 import { Route, Routes } from 'react-router-dom';
 import { PreceptorCoverage } from '@/features/academic-structure/pages/PreceptorCoverage';
 import { axe } from '@/test/axe';

@@ -1,7 +1,7 @@
 import { Notice } from '@/components/Notice';
 import { useMemo, useRef, useState } from 'react';
 import { AlertTriangle, ChevronLeft, ChevronRight, Plus } from 'lucide-react';
-import { toast } from 'sonner';
+import { toast } from '@/components/ui/toast-store';
 import { EmptyState } from '@/components/EmptyState';
 import { Card } from '@/components/Card';
 import { PageContainer } from '@/components/PageContainer';

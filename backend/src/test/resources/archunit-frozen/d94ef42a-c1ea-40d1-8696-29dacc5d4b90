@@ -1,0 +1,1 @@
+com.red_escuela.backend.billing.configuration.usecase.CancelScheduledConfigurationVersionService.cancelScheduledVersion(java.lang.Long, java.lang.String) decides by role in @PreAuthorize

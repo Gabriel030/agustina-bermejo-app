@@ -70,34 +70,34 @@ public class CourseController {
     }
 
     @GetMapping("/{id}/readiness")
-    @RequiresPermission(code = "academicstructure.manage_courses", legacyRoles = "ROLE_ADMINISTRATIVO")
+    @RequiresPermission(code = "academicstructure.manage_courses")
     public CourseReadinessResponse getReadiness(@PathVariable Long id) {
         return getCourseReadiness.getCourseReadiness(id);
     }
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    @RequiresPermission(code = "academicstructure.manage_courses", legacyRoles = "ROLE_ADMINISTRATIVO")
+    @RequiresPermission(code = "academicstructure.manage_courses")
     public CourseResponse create(@Valid @RequestBody CreateCourseRequest request) {
         return createCourse.execute(request);
     }
 
     @PutMapping("/{id}")
-    @RequiresPermission(code = "academicstructure.manage_courses", legacyRoles = "ROLE_ADMINISTRATIVO")
+    @RequiresPermission(code = "academicstructure.manage_courses")
     public CourseResponse update(@PathVariable Long id, @Valid @RequestBody UpdateCourseRequest request) {
         return updateCourse.execute(id, request);
     }
 
     @PostMapping("/{id}/deactivate")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    @RequiresPermission(code = "academicstructure.change_course_status", legacyRoles = "ROLE_ADMINISTRATIVO")
+    @RequiresPermission(code = "academicstructure.change_course_status")
     public void deactivate(@PathVariable Long id) {
         deactivateCourse.execute(id);
     }
 
     @PostMapping("/{id}/activate")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    @RequiresPermission(code = "academicstructure.change_course_status", legacyRoles = "ROLE_ADMINISTRATIVO")
+    @RequiresPermission(code = "academicstructure.change_course_status")
     public void reactivate(@PathVariable Long id) {
         reactivateCourse.execute(id);
     }
@@ -110,7 +110,7 @@ public class CourseController {
     }
 
     @PutMapping("/{id}/catalog-visibility")
-    @RequiresPermission(code = "academicstructure.change_catalog_visibility", legacyRoles = "ROLE_ADMINISTRATIVO")
+    @RequiresPermission(code = "academicstructure.change_catalog_visibility")
     public CourseResponse setCatalogVisibility(@PathVariable Long id,
             @Valid @RequestBody SetCatalogVisibilityRequest request) {
         return setCatalogVisibility.execute(new SetCatalogVisibilityCommand(id, request.visible(), request.area()));

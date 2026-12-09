@@ -21,13 +21,13 @@ public class StaffGradeGridController {
     }
 
     @GetMapping("/staff/program-sections/{id}/grade-grid")
-    @RequiresPermission(code = "evaluation.read_grade_oversight", legacyRoles = "ROLE_DIRECTOR")
+    @RequiresPermission(code = "evaluation.read_grade_oversight")
     public TeacherGradeGridResponse getProgramSectionGradeGrid(@PathVariable Long id) {
         return getStaffProgramSectionGradeGridUseCase.get(id);
     }
 
     @GetMapping("/staff/course-sections/{id}/grade-grid")
-    @RequiresPermission(code = "evaluation.read_grade_oversight", legacyRoles = "ROLE_DIRECTOR")
+    @RequiresPermission(code = "evaluation.read_grade_oversight")
     public TeacherGradeGridResponse getCourseSectionGradeGrid(@PathVariable Long id) {
         return getStaffCourseSectionGradeGridUseCase.get(id);
     }

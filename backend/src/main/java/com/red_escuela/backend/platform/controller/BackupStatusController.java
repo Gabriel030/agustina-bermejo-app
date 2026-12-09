@@ -19,7 +19,7 @@ public class BackupStatusController {
     }
 
     @GetMapping("/backups/status")
-    @PreAuthorize("hasAnyRole('DIRECTOR','PLATFORM_ADMIN')")
+    @PreAuthorize("hasRole('PLATFORM_ADMIN') or @permissionGate.allows(authentication, 'platform.read_backup_status')")
     public BackupStatusResponse getStatus(Authentication authentication) {
         BackupStatusViewer viewer = BackupStatusViewer.fromAuthorities(authentication.getAuthorities().stream()
                 .map(GrantedAuthority::getAuthority).toList());

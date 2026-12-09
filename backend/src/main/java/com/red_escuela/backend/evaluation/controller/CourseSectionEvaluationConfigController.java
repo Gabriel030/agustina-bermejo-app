@@ -41,26 +41,26 @@ public class CourseSectionEvaluationConfigController {
     }
 
     @GetMapping("/course-section-evaluation-configs")
-    @RequiresPermission(code = "evaluation.read_evaluation_settings", legacyRoles = "ROLE_DIRECTOR,ROLE_ADMINISTRATIVO")
+    @RequiresPermission(code = "evaluation.read_evaluation_settings")
     public List<SectionEvaluationConfigResponse> list(@RequestParam(required = false) SectionEvaluationConfigStatus status) {
         return listCourseSectionEvaluationConfigsUseCase.list(status == null ? null : status.name());
     }
 
     @GetMapping("/course-section-evaluation-configs/{courseSectionId}")
-    @RequiresPermission(code = "evaluation.read_evaluation_settings", legacyRoles = "ROLE_DIRECTOR,ROLE_ADMINISTRATIVO")
+    @RequiresPermission(code = "evaluation.read_evaluation_settings")
     public SectionEvaluationConfigResponse get(@PathVariable Long courseSectionId) {
         return getSectionEvaluationConfigForStaffUseCase.get(SectionRef.course(courseSectionId));
     }
 
     @PostMapping("/course-section-evaluation-configs/{courseSectionId}/approve")
-    @RequiresPermission(code = "evaluation.review_section_evaluation_config", legacyRoles = "ROLE_DIRECTOR")
+    @RequiresPermission(code = "evaluation.review_section_evaluation_config")
     public SectionEvaluationConfigResponse approve(@PathVariable Long courseSectionId) {
         return approveSectionEvaluationConfigUseCase.approve(
                 new ApproveSectionEvaluationConfigCommand(SectionRef.course(courseSectionId)));
     }
 
     @PostMapping("/course-section-evaluation-configs/{courseSectionId}/reject")
-    @RequiresPermission(code = "evaluation.review_section_evaluation_config", legacyRoles = "ROLE_DIRECTOR")
+    @RequiresPermission(code = "evaluation.review_section_evaluation_config")
     public SectionEvaluationConfigResponse reject(
             @PathVariable Long courseSectionId, @Valid @RequestBody RejectSectionEvaluationConfigRequest request) {
         return rejectSectionEvaluationConfigUseCase.reject(
