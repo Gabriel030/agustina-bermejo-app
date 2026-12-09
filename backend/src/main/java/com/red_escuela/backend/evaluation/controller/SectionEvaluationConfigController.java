@@ -41,25 +41,25 @@ public class SectionEvaluationConfigController {
     }
 
     @GetMapping("/section-evaluation-configs")
-    @RequiresPermission(code = "evaluation.read_evaluation_settings", legacyRoles = "ROLE_DIRECTOR,ROLE_ADMINISTRATIVO")
+    @RequiresPermission(code = "evaluation.read_evaluation_settings")
     public List<SectionEvaluationConfigResponse> list(@RequestParam(required = false) SectionEvaluationConfigStatus status) {
         return listSectionEvaluationConfigsUseCase.list(status);
     }
 
     @GetMapping("/section-evaluation-configs/{sectionId}")
-    @RequiresPermission(code = "evaluation.read_evaluation_settings", legacyRoles = "ROLE_DIRECTOR,ROLE_ADMINISTRATIVO")
+    @RequiresPermission(code = "evaluation.read_evaluation_settings")
     public SectionEvaluationConfigResponse get(@PathVariable Long sectionId) {
         return getSectionEvaluationConfigForStaffUseCase.get(SectionRef.program(sectionId));
     }
 
     @PostMapping("/section-evaluation-configs/{sectionId}/approve")
-    @RequiresPermission(code = "evaluation.review_section_evaluation_config", legacyRoles = "ROLE_DIRECTOR")
+    @RequiresPermission(code = "evaluation.review_section_evaluation_config")
     public SectionEvaluationConfigResponse approve(@PathVariable Long sectionId) {
         return approveSectionEvaluationConfigUseCase.approve(new ApproveSectionEvaluationConfigCommand(sectionId));
     }
 
     @PostMapping("/section-evaluation-configs/{sectionId}/reject")
-    @RequiresPermission(code = "evaluation.review_section_evaluation_config", legacyRoles = "ROLE_DIRECTOR")
+    @RequiresPermission(code = "evaluation.review_section_evaluation_config")
     public SectionEvaluationConfigResponse reject(
             @PathVariable Long sectionId, @Valid @RequestBody RejectSectionEvaluationConfigRequest request) {
         return rejectSectionEvaluationConfigUseCase.reject(new RejectSectionEvaluationConfigCommand(sectionId, request));

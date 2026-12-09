@@ -32,19 +32,19 @@ public class ExamBoardChangeController {
     }
 
     @PostMapping("/exam-boards/{id}/reschedule")
-    @RequiresPermission(code = "evaluation.manage_exam_boards", legacyRoles = "ROLE_PRECEPTOR,ROLE_ADMINISTRATIVO")
+    @RequiresPermission(code = "evaluation.manage_exam_boards")
     public ExamBoardResponse reschedule(@PathVariable Long id, @Valid @RequestBody RescheduleExamBoardRequest request) {
         return rescheduleExamBoard.reschedule(new RescheduleExamBoardCommand(id, request));
     }
 
     @PostMapping("/exam-boards/{id}/cancel")
-    @RequiresPermission(code = "evaluation.cancel_exam_board", legacyRoles = "ROLE_PRECEPTOR,ROLE_ADMINISTRATIVO")
+    @RequiresPermission(code = "evaluation.cancel_exam_board")
     public ExamBoardResponse cancel(@PathVariable Long id, @Valid @RequestBody CancelExamBoardRequest request) {
         return cancelExamBoard.cancel(new CancelExamBoardCommand(id, request.reason()));
     }
 
     @PostMapping("/exam-boards/{id}/reopen")
-    @RequiresPermission(code = "evaluation.reopen_exam_board", legacyRoles = "ROLE_DIRECTOR")
+    @RequiresPermission(code = "evaluation.reopen_exam_board")
     public ExamBoardResponse reopen(@PathVariable Long id, @Valid @RequestBody ClosureReasonRequest request) {
         return reopenExamBoard.reopen(new ReopenExamBoardCommand(id, request.reason()));
     }

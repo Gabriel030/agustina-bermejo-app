@@ -34,7 +34,7 @@ public class ExamCertificateController {
     }
 
     @GetMapping("/exam-certificates/{id}/pdf")
-    @RequiresPermission(code = "certificate.exam_download", legacyRoles = "ROLE_DOCENTE,ROLE_ADMINISTRATIVO,ROLE_DIRECTOR")
+    @RequiresPermission(code = "certificate.exam_download")
     @Operation(description = "Descarga individual. Docente de la mesa (404 si es ajena), Administrativo y Director. Audita DOCUMENT_PDF_DOWNLOADED.")
     @ApiResponse(responseCode = "200", content = @Content(mediaType = "application/pdf", schema = @Schema(type = "string", format = "binary")))
     public ResponseEntity<byte[]> pdf(@PathVariable Long id) {
@@ -47,7 +47,7 @@ public class ExamCertificateController {
     }
 
     @PostMapping("/exam-certificates/{id}/revoke")
-    @RequiresPermission(code = "certificate.revoke", legacyRoles = "ROLE_DIRECTOR")
+    @RequiresPermission(code = "certificate.revoke")
     public ExamCertificateResponse revoke(@PathVariable Long id, @Valid @RequestBody RevokeExamCertificateRequest request) {
         return revokeUseCase.revoke(id, request.reason());
     }

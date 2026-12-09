@@ -85,25 +85,25 @@ public class DocumentCertificateTemplateController {
     }
 
     @GetMapping
-    @RequiresPermission(code = "certificate.templates_view", legacyRoles = "ROLE_ADMINISTRATIVO,ROLE_DIRECTOR")
+    @RequiresPermission(code = "certificate.templates_view")
     public DocumentTemplateResponse get(@PathVariable DocumentTemplateType documentType) {
         return getUseCase.get(documentType);
     }
 
     @GetMapping("/versions")
-    @RequiresPermission(code = "certificate.templates_view", legacyRoles = "ROLE_ADMINISTRATIVO,ROLE_DIRECTOR")
+    @RequiresPermission(code = "certificate.templates_view")
     public List<CertificateTemplateVersionSummaryResponse> versions(@PathVariable DocumentTemplateType documentType) {
         return listVersionsUseCase.list(documentType);
     }
 
     @GetMapping("/versions/{number}")
-    @RequiresPermission(code = "certificate.templates_view", legacyRoles = "ROLE_ADMINISTRATIVO,ROLE_DIRECTOR")
+    @RequiresPermission(code = "certificate.templates_view")
     public CertificateTemplateVersionResponse version(@PathVariable DocumentTemplateType documentType, @PathVariable int number) {
         return getVersionUseCase.get(documentType, number);
     }
 
     @PutMapping("/draft")
-    @RequiresPermission(code = "certificate.templates_manage", legacyRoles = "ROLE_DIRECTOR")
+    @RequiresPermission(code = "certificate.templates_manage")
     public CertificateTemplateVersionResponse saveDraft(@PathVariable DocumentTemplateType documentType,
                                                         @Valid @RequestBody SaveCertificateTemplateDraftRequest request) {
         return saveDraftUseCase.save(documentType, request.content(), request.basedOnVersionNumber());
@@ -111,13 +111,13 @@ public class DocumentCertificateTemplateController {
 
     @DeleteMapping("/draft")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    @RequiresPermission(code = "certificate.templates_manage", legacyRoles = "ROLE_DIRECTOR")
+    @RequiresPermission(code = "certificate.templates_manage")
     public void discardDraft(@PathVariable DocumentTemplateType documentType) {
         discardDraftUseCase.discard(documentType);
     }
 
     @PostMapping("/publish")
-    @RequiresPermission(code = "certificate.templates_manage", legacyRoles = "ROLE_DIRECTOR")
+    @RequiresPermission(code = "certificate.templates_manage")
     public CertificateTemplateVersionResponse publish(@PathVariable DocumentTemplateType documentType) {
         return publishUseCase.publish(documentType);
     }
@@ -125,7 +125,7 @@ public class DocumentCertificateTemplateController {
     @Operation(description = "Solo PNG, hasta 2 MB (se valida por magic bytes)")
     @PostMapping(value = "/images", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @ResponseStatus(HttpStatus.CREATED)
-    @RequiresPermission(code = "certificate.templates_manage", legacyRoles = "ROLE_DIRECTOR")
+    @RequiresPermission(code = "certificate.templates_manage")
     public CertificateTemplateImageResponse uploadImage(@PathVariable DocumentTemplateType documentType,
                                                         @RequestParam TemplateImagePurpose purpose,
                                                         @RequestPart("file") MultipartFile file) throws IOException {
@@ -135,7 +135,7 @@ public class DocumentCertificateTemplateController {
 
     @GetMapping("/images/{id}")
     @ApiResponse(responseCode = "200", content = @Content(mediaType = "image/png", schema = @Schema(type = "string", format = "binary")))
-    @RequiresPermission(code = "certificate.templates_view", legacyRoles = "ROLE_ADMINISTRATIVO,ROLE_DIRECTOR")
+    @RequiresPermission(code = "certificate.templates_view")
     public ResponseEntity<byte[]> image(@PathVariable DocumentTemplateType documentType, @PathVariable Long id) {
         CertificateTemplateImageContent image = getImageUseCase.get(documentType, id);
         return ResponseEntity.ok()
@@ -145,7 +145,7 @@ public class DocumentCertificateTemplateController {
 
     @PostMapping("/preview")
     @ApiResponse(responseCode = "200", content = @Content(mediaType = "application/pdf", schema = @Schema(type = "string", format = "binary")))
-    @PreAuthorize("hasRole('DIRECTOR') or (hasRole('ADMINISTRATIVO') and #request.source().name() == 'PUBLISHED')")
+    @PreAuthorize("@permissionGate.allows(authentication, 'certificate.templates_view') and (#request.source().name() == 'PUBLISHED' or @permissionGate.allows(authentication, 'certificate.templates_preview_draft'))")
     public ResponseEntity<byte[]> preview(@PathVariable DocumentTemplateType documentType,
                                           @Valid @RequestBody PreviewCertificateTemplateRequest request) {
         GraduationCertificatePdf pdf = previewUseCase.preview(documentType, request.source());

@@ -28,6 +28,7 @@ import com.red_escuela.backend.evaluation.usecase.closure.GetClosureStudentPrere
 import com.red_escuela.backend.evaluation.usecase.closure.GetClosureStudentPrerequisitesUseCase;
 import com.red_escuela.backend.evaluation.usecase.closure.RecordClosureObservationCommand;
 import com.red_escuela.backend.evaluation.usecase.closure.RecordClosureObservationUseCase;
+import com.red_escuela.backend.shared.permission.PermissionGate;
 import com.red_escuela.backend.shared.permission.RequiresPermission;
 import jakarta.validation.Valid;
 import org.springframework.http.ContentDisposition;
@@ -48,12 +49,11 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.nio.charset.StandardCharsets;
 import java.util.List;
-import java.util.Set;
 
 @RestController
 public class CommissionClosureController {
 
-    private static final Set<String> STAFF_AUTHORITIES = Set.of("ROLE_PRECEPTOR", "ROLE_ADMINISTRATIVO", "ROLE_DIRECTOR");
+    private static final String VIEW_AS_STAFF_PERMISSION = "evaluation.view_closure_as_staff";
 
     private final GetClosureSheetUseCase getClosureSheetUseCase;
     private final ConfirmClosureUseCase confirmClosureUseCase;
@@ -65,6 +65,7 @@ public class CommissionClosureController {
     private final RevokeClosureExceptionUseCase revokeClosureExceptionUseCase;
     private final ExportClosureUseCase exportClosureUseCase;
     private final CurrentInstructorService currentInstructorService;
+    private final PermissionGate permissionGate;
 
     public CommissionClosureController(GetClosureSheetUseCase getClosureSheetUseCase,
             ConfirmClosureUseCase confirmClosureUseCase, RecordClosureObservationUseCase recordClosureObservationUseCase,
@@ -72,7 +73,7 @@ public class CommissionClosureController {
             ApproveClosureUseCase approveClosureUseCase, ReopenClosureUseCase reopenClosureUseCase,
             GrantClosureExceptionUseCase grantClosureExceptionUseCase,
             RevokeClosureExceptionUseCase revokeClosureExceptionUseCase, ExportClosureUseCase exportClosureUseCase,
-            CurrentInstructorService currentInstructorService) {
+            CurrentInstructorService currentInstructorService, PermissionGate permissionGate) {
         this.getClosureSheetUseCase = getClosureSheetUseCase;
         this.confirmClosureUseCase = confirmClosureUseCase;
         this.recordClosureObservationUseCase = recordClosureObservationUseCase;
@@ -83,36 +84,37 @@ public class CommissionClosureController {
         this.revokeClosureExceptionUseCase = revokeClosureExceptionUseCase;
         this.exportClosureUseCase = exportClosureUseCase;
         this.currentInstructorService = currentInstructorService;
+        this.permissionGate = permissionGate;
     }
 
     @GetMapping("/program-sections/{id}/closure-sheet")
-    @RequiresPermission(code = "evaluation.read_closure_sheets", legacyRoles = "ROLE_DOCENTE,ROLE_PRECEPTOR,ROLE_ADMINISTRATIVO,ROLE_DIRECTOR")
+    @RequiresPermission(code = "evaluation.read_closure_sheets")
     public ClosureSheetResponse getProgramSectionClosureSheet(@PathVariable Long id, Authentication authentication) {
         return readSheet(ClosureSectionKind.PROGRAM, id, authentication);
     }
 
     @GetMapping("/course-sections/{id}/closure-sheet")
-    @RequiresPermission(code = "evaluation.read_closure_sheets", legacyRoles = "ROLE_DOCENTE,ROLE_PRECEPTOR,ROLE_ADMINISTRATIVO,ROLE_DIRECTOR")
+    @RequiresPermission(code = "evaluation.read_closure_sheets")
     public ClosureSheetResponse getCourseSectionClosureSheet(@PathVariable Long id, Authentication authentication) {
         return readSheet(ClosureSectionKind.COURSE, id, authentication);
     }
 
     @PostMapping("/program-sections/{id}/closure/confirm")
-    @RequiresPermission(code = "evaluation.confirm_commission_closure", legacyRoles = "ROLE_DOCENTE")
+    @RequiresPermission(code = "evaluation.confirm_commission_closure")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void confirmProgramSectionClosure(@PathVariable Long id) {
         confirmClosureUseCase.confirm(new ConfirmClosureCommand(ClosureSectionKind.PROGRAM, id, currentInstructorId()));
     }
 
     @PostMapping("/course-sections/{id}/closure/confirm")
-    @RequiresPermission(code = "evaluation.confirm_commission_closure", legacyRoles = "ROLE_DOCENTE")
+    @RequiresPermission(code = "evaluation.confirm_commission_closure")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void confirmCourseSectionClosure(@PathVariable Long id) {
         confirmClosureUseCase.confirm(new ConfirmClosureCommand(ClosureSectionKind.COURSE, id, currentInstructorId()));
     }
 
     @PutMapping("/program-sections/{id}/closure/students/{enrollmentId}/observation")
-    @RequiresPermission(code = "evaluation.confirm_commission_closure", legacyRoles = "ROLE_DOCENTE")
+    @RequiresPermission(code = "evaluation.confirm_commission_closure")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void recordProgramSectionObservation(@PathVariable Long id, @PathVariable Long enrollmentId,
             @Valid @RequestBody TeacherObservationRequest request) {
@@ -121,7 +123,7 @@ public class CommissionClosureController {
     }
 
     @PutMapping("/course-sections/{id}/closure/students/{enrollmentId}/observation")
-    @RequiresPermission(code = "evaluation.confirm_commission_closure", legacyRoles = "ROLE_DOCENTE")
+    @RequiresPermission(code = "evaluation.confirm_commission_closure")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void recordCourseSectionObservation(@PathVariable Long id, @PathVariable Long enrollmentId,
             @Valid @RequestBody TeacherObservationRequest request) {
@@ -130,7 +132,7 @@ public class CommissionClosureController {
     }
 
     @PostMapping("/program-sections/{id}/closure/approve")
-    @RequiresPermission(code = "evaluation.approve_commission_closure", legacyRoles = "ROLE_ADMINISTRATIVO")
+    @RequiresPermission(code = "evaluation.approve_commission_closure")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void approveProgramSectionClosure(@PathVariable Long id, @Valid @RequestBody ApproveClosureRequest request) {
         approveClosureUseCase.approve(new ApproveClosureCommand(ClosureSectionKind.PROGRAM, id, request.book(), request.folio(),
@@ -138,14 +140,14 @@ public class CommissionClosureController {
     }
 
     @PostMapping("/program-sections/{id}/closure/reopen")
-    @RequiresPermission(code = "evaluation.reopen_commission_closure", legacyRoles = "ROLE_DIRECTOR")
+    @RequiresPermission(code = "evaluation.reopen_commission_closure")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void reopenProgramSectionClosure(@PathVariable Long id, @Valid @RequestBody ClosureReasonRequest request) {
         reopenClosureUseCase.reopen(new ReopenClosureCommand(ClosureSectionKind.PROGRAM, id, request.reason()));
     }
 
     @PutMapping("/program-sections/{id}/closure/students/{enrollmentId}/exception")
-    @RequiresPermission(code = "evaluation.manage_closure_exceptions", legacyRoles = "ROLE_DIRECTOR")
+    @RequiresPermission(code = "evaluation.manage_closure_exceptions")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void grantProgramSectionException(@PathVariable Long id, @PathVariable Long enrollmentId,
             @Valid @RequestBody ClosureReasonRequest request) {
@@ -154,14 +156,14 @@ public class CommissionClosureController {
     }
 
     @DeleteMapping("/program-sections/{id}/closure/students/{enrollmentId}/exception")
-    @RequiresPermission(code = "evaluation.manage_closure_exceptions", legacyRoles = "ROLE_DIRECTOR")
+    @RequiresPermission(code = "evaluation.manage_closure_exceptions")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void revokeProgramSectionException(@PathVariable Long id, @PathVariable Long enrollmentId) {
         revokeClosureExceptionUseCase.revoke(new RevokeClosureExceptionCommand(ClosureSectionKind.PROGRAM, id, enrollmentId));
     }
 
     @PostMapping("/course-sections/{id}/closure/approve")
-    @RequiresPermission(code = "evaluation.approve_commission_closure", legacyRoles = "ROLE_ADMINISTRATIVO")
+    @RequiresPermission(code = "evaluation.approve_commission_closure")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void approveCourseSectionClosure(@PathVariable Long id, @Valid @RequestBody ApproveClosureRequest request) {
         approveClosureUseCase.approve(new ApproveClosureCommand(ClosureSectionKind.COURSE, id, request.book(), request.folio(),
@@ -169,14 +171,14 @@ public class CommissionClosureController {
     }
 
     @PostMapping("/course-sections/{id}/closure/reopen")
-    @RequiresPermission(code = "evaluation.reopen_commission_closure", legacyRoles = "ROLE_DIRECTOR")
+    @RequiresPermission(code = "evaluation.reopen_commission_closure")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void reopenCourseSectionClosure(@PathVariable Long id, @Valid @RequestBody ClosureReasonRequest request) {
         reopenClosureUseCase.reopen(new ReopenClosureCommand(ClosureSectionKind.COURSE, id, request.reason()));
     }
 
     @PutMapping("/course-sections/{id}/closure/students/{enrollmentId}/exception")
-    @RequiresPermission(code = "evaluation.manage_closure_exceptions", legacyRoles = "ROLE_DIRECTOR")
+    @RequiresPermission(code = "evaluation.manage_closure_exceptions")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void grantCourseSectionException(@PathVariable Long id, @PathVariable Long enrollmentId,
             @Valid @RequestBody ClosureReasonRequest request) {
@@ -185,14 +187,14 @@ public class CommissionClosureController {
     }
 
     @DeleteMapping("/course-sections/{id}/closure/students/{enrollmentId}/exception")
-    @RequiresPermission(code = "evaluation.manage_closure_exceptions", legacyRoles = "ROLE_DIRECTOR")
+    @RequiresPermission(code = "evaluation.manage_closure_exceptions")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void revokeCourseSectionException(@PathVariable Long id, @PathVariable Long enrollmentId) {
         revokeClosureExceptionUseCase.revoke(new RevokeClosureExceptionCommand(ClosureSectionKind.COURSE, id, enrollmentId));
     }
 
     @GetMapping("/commission-closures/{closureId}/students/{enrollmentId}/prerequisites")
-    @RequiresPermission(code = "evaluation.read_closure_sheets", legacyRoles = "ROLE_DOCENTE,ROLE_PRECEPTOR,ROLE_ADMINISTRATIVO,ROLE_DIRECTOR")
+    @RequiresPermission(code = "evaluation.read_closure_sheets")
     public List<ClosurePrerequisiteResponse> getStudentPrerequisites(@PathVariable Long closureId,
             @PathVariable Long enrollmentId, Authentication authentication) {
         ClosureViewerProfile viewer = viewerOf(authentication);
@@ -201,7 +203,7 @@ public class CommissionClosureController {
     }
 
     @GetMapping("/commission-closures/{closureId}/export")
-    @RequiresPermission(code = "evaluation.read_closure_sheets", legacyRoles = "ROLE_DOCENTE,ROLE_PRECEPTOR,ROLE_ADMINISTRATIVO,ROLE_DIRECTOR")
+    @RequiresPermission(code = "evaluation.read_closure_sheets")
     public ResponseEntity<byte[]> exportClosure(@PathVariable Long closureId, @RequestParam String format,
             Authentication authentication) {
         ClosureViewerProfile viewer = viewerOf(authentication);
@@ -219,8 +221,7 @@ public class CommissionClosureController {
     }
 
     private ClosureViewerProfile viewerOf(Authentication authentication) {
-        boolean staff = authentication.getAuthorities().stream()
-                .anyMatch(authority -> STAFF_AUTHORITIES.contains(authority.getAuthority()));
+        boolean staff = permissionGate.allows(authentication, VIEW_AS_STAFF_PERMISSION);
         return staff ? ClosureViewerProfile.STAFF : ClosureViewerProfile.TEACHER;
     }
 

@@ -16,7 +16,7 @@ public class PendingTermClosureController {
     }
 
     @GetMapping("/commission-closures/pending-term-closures")
-    @RequiresPermission(code = "evaluation.read_commission_closures", legacyRoles = "ROLE_ADMINISTRATIVO,ROLE_DIRECTOR")
+    @RequiresPermission(code = "evaluation.read_commission_closures")
     public PendingTermClosuresResponse listPendingTermClosures() {
         return listPendingTermClosuresUseCase.listPendingTermClosures();
     }

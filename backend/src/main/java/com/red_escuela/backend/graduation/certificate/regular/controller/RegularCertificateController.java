@@ -63,14 +63,14 @@ public class RegularCertificateController {
     }
 
     @GetMapping("/eligibility")
-    @RequiresPermission(code = "certificate.regular_view", legacyRoles = "ROLE_ADMINISTRATIVO,ROLE_DIRECTOR")
+    @RequiresPermission(code = "certificate.regular_view")
     public RegularityResponse eligibility(@RequestParam RegularityKind kind, @RequestParam Long enrollmentId) {
         return checkRegularityUseCase.check(kind, enrollmentId);
     }
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    @RequiresPermission(code = "certificate.issue", legacyRoles = "ROLE_ADMINISTRATIVO,ROLE_DIRECTOR")
+    @RequiresPermission(code = "certificate.issue")
     public RegularCertificateResponse issue(@Valid @RequestBody IssueRegularCertificateRequest request) {
         return issueUseCase.issue(request);
     }
@@ -78,7 +78,7 @@ public class RegularCertificateController {
     @ApiResponse(responseCode = "200", description = "Constancias de regularidad, la más nueva primero; el total sin paginar viaja en el header X-Total-Count",
             headers = @Header(name = "X-Total-Count", description = "Cantidad total que cumple el filtro, sin paginar", schema = @Schema(type = "integer", format = "int64")))
     @GetMapping
-    @RequiresPermission(code = "certificate.regular_view", legacyRoles = "ROLE_ADMINISTRATIVO,ROLE_DIRECTOR")
+    @RequiresPermission(code = "certificate.regular_view")
     public ResponseEntity<List<RegularCertificateResponse>> list(@RequestParam(required = false) Long studentId,
                                                                  @RequestParam(required = false) RegularCertificateStatus status,
                                                                  @RequestParam(required = false) Integer page,
@@ -88,19 +88,19 @@ public class RegularCertificateController {
     }
 
     @GetMapping("/{id}")
-    @RequiresPermission(code = "certificate.regular_view", legacyRoles = "ROLE_ADMINISTRATIVO,ROLE_DIRECTOR")
+    @RequiresPermission(code = "certificate.regular_view")
     public RegularCertificateResponse get(@PathVariable Long id) {
         return getUseCase.get(id);
     }
 
     @PostMapping("/{id}/revoke")
-    @RequiresPermission(code = "certificate.revoke", legacyRoles = "ROLE_DIRECTOR")
+    @RequiresPermission(code = "certificate.revoke")
     public RegularCertificateResponse revoke(@PathVariable Long id, @Valid @RequestBody RevokeRegularCertificateRequest request) {
         return revokeUseCase.revoke(id, request.reason());
     }
 
     @GetMapping("/{id}/pdf")
-    @RequiresPermission(code = "certificate.download", legacyRoles = "ROLE_ADMINISTRATIVO,ROLE_DIRECTOR")
+    @RequiresPermission(code = "certificate.download")
     public ResponseEntity<byte[]> pdf(@PathVariable Long id) {
         RegularCertificatePdf pdf = pdfUseCase.pdfOf(id);
         return ResponseEntity.ok()

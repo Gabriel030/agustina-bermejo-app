@@ -22,7 +22,7 @@ Reconstruir a mano después de V528: con el listado guardado, volver un módulo 
 
 ## Volver un módulo a LEGACY sin deploy
 
-Desde P1108 R6 a R8 y R11 (9-dic-2026) `announcement`, `dataimport`, `platform`, `notification`, `attendance`, `academicstructure`, `enrollment` e `identity` ya no tienen `legacyRoles`: ponerlos en `LEGACY` o `SHADOW` deniega todo en esos módulos, así que el rollback seguro para ellos es revertir el deploy y no volver de modo. Cada rebanada siguiente (R9, R10 y R12 en adelante) suma sus módulos a esta advertencia.
+Desde P1108 R6 a R11 (9-dic-2026) `announcement`, `dataimport`, `platform`, `notification`, `attendance`, `academicstructure`, `enrollment`, `evaluation`, `graduation`, `certificate`, `document` e `identity` (el módulo del permiso sale del prefijo del código) ya no tienen `legacyRoles`: ponerlos en `LEGACY` o `SHADOW` deniega todo en esos módulos, así que el rollback seguro para ellos es revertir el deploy y no volver de modo. Cada rebanada siguiente (R12 en adelante) suma sus módulos a esta advertencia.
 
 `PUT /permissions/modes` con un motivo obligatorio (hasta 500 caracteres) y el cambio por rol y módulo:
 
@@ -32,17 +32,19 @@ Desde P1108 R6 a R8 y R11 (9-dic-2026) `announcement`, `dataimport`, `platform`,
 
 Aplica al instante (se invalida la caché de la grilla al confirmar) y deja una entrada de auditoría `PERMISSION_GRID_CHANGED` con el modo anterior, el nuevo y el motivo. Un cambio que no modifica nada no audita. El rol `DIRECTOR` no se edita.
 
-En identity el aviso incluye la pantalla de la grilla (`/permissions/*`). Por eso `PUT /permissions/modes` rechaza con 422 `PERMISSION_MODE_NOT_ALLOWED` cualquier modo distinto de `ENFORCE` para los módulos que ya no tienen reglas por rol (la lista vive en `ModulesStillDecidedByLegacyRoles`; cada rebanada saca de ahí su módulo).
+En identity el aviso incluye la pantalla de la grilla (`/permissions/*`). Por eso `PUT /permissions/modes` rechaza con 422 `PERMISSION_MODE_NOT_ALLOWED` cualquier modo distinto de `ENFORCE` para los módulos que ya no tienen reglas por rol (la lista vive en `ModulesStillDecidedByLegacyRoles` y hoy tiene `analytics`, `billing` y `enrollment`; `ModulesStillDecidedByLegacyRolesTest` falla si la lista y las anotaciones `@RequiresPermission` con `legacyRoles` no coinciden, en los dos sentidos. Límite: el test solo ve anotaciones; las llamadas directas a `PermissionGate` con roles legacy las cubre la regla ArchUnit congelada, no esta lista).
 
 Revertir el deploy no alcanza si un modo ya quedó guardado, porque vive en la base. Recuperación por SQL (solo para bases donde se guardó un modo antes de esta validación):
 
 ```sql
-delete from permission_module_mode where module in ('identity', 'announcement', 'dataimport', 'platform', 'notification');
+delete from permission_module_mode where module in ('academicstructure', 'announcement', 'attendance', 'certificate', 'dataimport', 'document', 'evaluation', 'graduation', 'identity', 'notification', 'platform');
 ```
 
 Después invalidar la caché de la grilla (reiniciar la aplicación o hacer cualquier cambio de la grilla). La API ya no permite llegar a ese estado.
 
 Si al Subdirector se le revoca `identity.read_permission_grid`, no se le puede volver a conceder por la API (el permiso es `fixed_to_director` y `PUT /permissions/grid` rechaza concederlo con 422): hace falta una migración que restaure la fila en `role_permission`.
+
+`enrollment` y `analytics` no están en esa consulta a propósito: siguen listados en `ModulesStillDecidedByLegacyRoles` y el editor admite hoy cualquier modo para ellos. Ojo con `enrollment`: `enrollment.create_ad_hoc_invoice` lo usa `EnrollmentAdHocInvoiceController` (módulo billing) con `legacyRoles`, y poner `enrollment` en `LEGACY` o `SHADOW` niega los endpoints que decide el módulo `enrollment` (57, ya sin `legacyRoles`).
 
 ## Leer las discrepancias
 
@@ -96,15 +98,16 @@ Los permisos certificate.* usados por los certificados de egreso y sus plantilla
 
 Constancias, tanda A (configuración y plantillas, módulo certificate): plantillas de constancias de examen y de materias aprobadas (certificate.templates_view y certificate.templates_manage), firmantes y sus firmas (certificate.signers_view y certificate.signers_manage), configuración de emisión de esas constancias (certificate.document_settings_view y certificate.document_settings_manage) y configuración de la constancia de alumno regular (certificate.regular_settings_view y certificate.regular_settings_manage). Las reglas vigentes eran Administrativo y Director para leer, y solo Director para escribir, así que el Director conserva el acceso y Activo no le cambia nada. Los cuatro permisos de gestión (más signers_manage, que ya existía) son sensibles y no se siembran a ningún rol: se delegan desde la grilla. La previsualización de plantillas (POST .../preview) queda con su regla condicional y fuera de la grilla, igual que la de las plantillas de egreso.
 
-Constancias, tanda B (emisión, excepciones y revocación, módulo certificate, V434): 20 endpoints. Las reglas vigentes se conservan en `legacyRoles`, así que en Legado y en Sombra el resultado es idéntico para todos los roles, y en Activo el Director conserva todo.
+Constancias, tanda B (emisión, excepciones y revocación, módulo certificate, V434): 20 endpoints. Desde R10 estas reglas viven solo en la grilla (V434 las sembró; sin `legacyRoles`): Legado y Sombra ya no existen para este módulo y el Director conserva todo.
 
 - Excepciones de constancia (`/certificate-exceptions`): ver y detalle (certificate.exceptions_view), pedir (certificate.exceptions_request) y retirar (certificate.exceptions_withdraw) para Administrativo y Director; crear directa (certificate.exceptions_create_direct), aprobar (certificate.exceptions_approve) y rechazar (certificate.exceptions_reject) solo Director y sensibles, sin sembrarse a otro rol.
 - Constancia de alumno regular: elegibilidad, listado y detalle (certificate.regular_view), emisión (certificate.issue, existente), PDF (certificate.download, existente) y revocación (certificate.revoke, existente, solo Director). Pedidos de constancia: listar (certificate.regular_requests_view) y rechazar (certificate.regular_requests_reject), Administrativo y Director.
 - Constancias de examen: candidatos de una mesa (certificate.exam_candidates_view), PDF de una constancia de examen (certificate.exam_download) y emisión en lote (certificate.exam_issue_batch, sensible) para Docente, Administrativo y Director. Revocar constancias de examen y de materias aprobadas usa certificate.revoke (solo Director).
-- Caso isDirector: en GET /certificate-exceptions y GET /certificate-exceptions/{id} el controller pasa al caso de uso si quien llama es Director (autoridad ROLE_DIRECTOR) y el caso de uso decide el alcance de los datos: el Director ve todas las excepciones y el Administrativo solo las propias. La puerta del endpoint sí usa la grilla, pero ese alcance sigue atado al rol y no a un permiso: un rol que reciba certificate.exceptions_view se comporta como Administrativo (solo lo propio). En Activo el Director sigue viendo todo.
-- Fuera de la grilla, por regla condicional: POST /document-debt-exceptions, GET /document-debt-exceptions y GET /document-debt-exceptions/{id}/pdf (excepciones de deuda para documentos). La regla vigente es Director, o Administrativo que no sea Subdirector; como el Subdirector hereda las autoridades de Administrativo, `legacyRoles` no puede expresar la exclusión y migrarlos le abriría la emisión al Subdirector. Quedan con @PreAuthorize y exentos por endpoint en PermissionGateCoverageTest, a la espera de un permiso propio definido por graduation. Mueven plata (autorizan emitir documentos con deuda).
+- Caso isDirector: en GET /certificate-exceptions y GET /certificate-exceptions/{id} el controller pregunta a la compuerta por certificate.exceptions_view_all (V533, sensible, sembrado solo al Director) y el caso de uso decide el alcance de los datos: quien lo tiene ve todas las excepciones (que incluyen deuda de todos los alumnos) y el resto solo las propias. Un rol que reciba certificate.exceptions_view pero no exceptions_view_all se comporta como Administrativo (solo lo propio).
+- Fuera de la grilla, por regla condicional: POST /document-debt-exceptions, GET /document-debt-exceptions y GET /document-debt-exceptions/{id}/pdf (excepciones de deuda para documentos). La regla vigente es Director, o Administrativo que no sea Subdirector; como el Subdirector hereda las autoridades de Administrativo, `legacyRoles` no puede expresar la exclusión y migrarlos le abriría la emisión al Subdirector. Hoy usan @RequiresPermissionWithoutInheritance con document.debt-exception.issue (el Subdirector queda excluido porque no hereda). Mueven plata (autorizan emitir documentos con deuda).
 - Fuera de la grilla: las rutas de alumno (/me/*) y las públicas.
-- Sensibles nuevos de esta tanda: certificate.exceptions_create_direct, certificate.exceptions_approve, certificate.exceptions_reject y certificate.exam_issue_batch.
+- Sensibles nuevos de esta tanda: certificate.exceptions_create_direct, certificate.exceptions_approve, certificate.exceptions_reject, certificate.exam_issue_batch y (R10) certificate.exceptions_view_all.
+- Vista previa de plantillas (R10): ver la versión publicada exige certificate.templates_view; el borrador exige además certificate.templates_preview_draft (sembrado al Director).
 
 ### Identity
 

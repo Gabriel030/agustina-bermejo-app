@@ -7,8 +7,11 @@ import java.util.Set;
 @Component
 public class ModulesStillDecidedByLegacyRoles {
 
-    private static final Set<String> MODULES = Set.of(
-            "analytics", "billing", "certificate", "document", "enrollment", "evaluation", "graduation");
+    private static final Set<String> MODULES = Set.of("analytics", "billing", "enrollment");
+
+    public Set<String> all() {
+        return MODULES;
+    }
 
     public boolean contains(String module) {
         return MODULES.contains(module);
