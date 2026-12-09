@@ -16,7 +16,6 @@ import java.util.Optional;
 public class ExamBoardTribunalScopeResolver {
 
     private static final String READ_ALL_PERMISSION = "evaluation.read_all_exam_boards";
-    private static final String READ_ALL_LEGACY_ROLES = "ROLE_PRECEPTOR,ROLE_ADMINISTRATIVO,ROLE_DIRECTOR";
 
     private final PermissionGate permissionGate;
     private final CurrentInstructorIdFinder currentInstructorIdFinder;
@@ -53,6 +52,6 @@ public class ExamBoardTribunalScopeResolver {
 
     private boolean currentUserReadsAllExamBoards() {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        return permissionGate.allows(authentication, READ_ALL_PERMISSION, READ_ALL_LEGACY_ROLES);
+        return permissionGate.allows(authentication, READ_ALL_PERMISSION);
     }
 }

@@ -20,7 +20,7 @@ public class CommissionClosureListController {
     }
 
     @GetMapping("/commission-closures")
-    @RequiresPermission(code = "evaluation.read_commission_closures", legacyRoles = "ROLE_ADMINISTRATIVO,ROLE_DIRECTOR")
+    @RequiresPermission(code = "evaluation.read_commission_closures")
     public CommissionClosurePageResponse listCommissionClosures(@RequestParam(required = false) ClosureStatus status,
             @RequestParam(required = false) Long termId, @RequestParam(required = false) String q,
             @RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "10") int size) {

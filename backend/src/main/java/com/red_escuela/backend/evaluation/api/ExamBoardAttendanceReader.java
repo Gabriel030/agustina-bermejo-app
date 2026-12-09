@@ -10,10 +10,8 @@ import com.red_escuela.backend.evaluation.exception.NotExamBoardTribunalMemberEx
 import com.red_escuela.backend.evaluation.repository.ExamBoardInstructorRepository;
 import com.red_escuela.backend.evaluation.repository.ExamBoardRegistrationRepository;
 import com.red_escuela.backend.evaluation.repository.ExamBoardRepository;
+import com.red_escuela.backend.shared.permission.PermissionGate;
 import java.util.List;
-import java.util.Set;
-import org.springframework.security.core.Authentication;
-import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
@@ -22,25 +20,27 @@ import org.springframework.transaction.annotation.Transactional;
 @Transactional(readOnly = true)
 public class ExamBoardAttendanceReader {
 
-    private static final Set<String> STAFF_AUTHORITIES = Set.of("ROLE_DIRECTOR", "ROLE_ADMINISTRATIVO");
+    private static final String ACT_AS_STAFF_PERMISSION = "evaluation.act_as_exam_board_staff";
 
     private final ExamBoardRepository examBoardRepository;
     private final ExamBoardInstructorRepository examBoardInstructorRepository;
     private final ExamBoardRegistrationRepository registrationRepository;
     private final CurrentInstructorService currentInstructorService;
+    private final PermissionGate permissionGate;
 
     public ExamBoardAttendanceReader(ExamBoardRepository examBoardRepository, ExamBoardInstructorRepository examBoardInstructorRepository,
                                      ExamBoardRegistrationRepository registrationRepository,
-                                     CurrentInstructorService currentInstructorService) {
+                                     CurrentInstructorService currentInstructorService, PermissionGate permissionGate) {
         this.examBoardRepository = examBoardRepository;
         this.examBoardInstructorRepository = examBoardInstructorRepository;
         this.registrationRepository = registrationRepository;
         this.currentInstructorService = currentInstructorService;
+        this.permissionGate = permissionGate;
     }
 
     public void requireAccess(Long examBoardId) {
         requireBoard(examBoardId);
-        if (isStaff()) {
+        if (actorIsStaff()) {
             return;
         }
         Long instructorId = currentInstructorService.resolveCurrentInstructor().getId();
@@ -93,13 +93,6 @@ public class ExamBoardAttendanceReader {
     }
 
     public boolean actorIsStaff() {
-        return isStaff();
-    }
-
-    private static boolean isStaff() {
-        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        return authentication != null && authentication.getAuthorities().stream()
-                .map(GrantedAuthority::getAuthority)
-                .anyMatch(STAFF_AUTHORITIES::contains);
+        return permissionGate.allows(SecurityContextHolder.getContext().getAuthentication(), ACT_AS_STAFF_PERMISSION);
     }
 }

@@ -13,8 +13,8 @@ import com.red_escuela.backend.evaluation.usecase.sectionconfig.SaveSectionEvalu
 import com.red_escuela.backend.evaluation.usecase.sectionconfig.SubmitSectionEvaluationConfigForApprovalCommand;
 import com.red_escuela.backend.evaluation.usecase.sectionconfig.SubmitSectionEvaluationConfigForApprovalUseCase;
 import com.red_escuela.backend.academicstructure.service.CurrentInstructorService;
+import com.red_escuela.backend.shared.permission.RequiresPermission;
 import jakarta.validation.Valid;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -50,20 +50,20 @@ public class MeSectionEvaluationConfigController {
     }
 
     @GetMapping("/me/section-evaluation-configs")
-    @PreAuthorize("hasRole('DOCENTE')")
+    @RequiresPermission(code = "evaluation.read_own_section_evaluation_configs")
     public List<SectionEvaluationConfigResponse> mySections() {
         return listMySectionEvaluationConfigsUseCase.list(currentInstructorService.resolveCurrentInstructor().getId());
     }
 
     @GetMapping("/me/section-evaluation-configs/{sectionId}")
-    @PreAuthorize("hasRole('DOCENTE')")
+    @RequiresPermission(code = "evaluation.read_own_section_evaluation_configs")
     public SectionEvaluationConfigResponse get(@PathVariable Long sectionId) {
         Instructor instructor = currentInstructorService.resolveCurrentInstructor();
         return getMySectionEvaluationConfigUseCase.get(new GetMySectionEvaluationConfigCommand(sectionId, instructor.getId()));
     }
 
     @PutMapping("/me/section-evaluation-configs/{sectionId}")
-    @PreAuthorize("hasRole('DOCENTE')")
+    @RequiresPermission(code = "evaluation.manage_own_section_evaluation_configs")
     public SectionEvaluationConfigResponse saveDraft(
             @PathVariable Long sectionId, @Valid @RequestBody UpdateSectionEvaluationConfigRequest request) {
         Instructor instructor = currentInstructorService.resolveCurrentInstructor();
@@ -72,7 +72,7 @@ public class MeSectionEvaluationConfigController {
     }
 
     @PostMapping("/me/section-evaluation-configs/{sectionId}/submit")
-    @PreAuthorize("hasRole('DOCENTE')")
+    @RequiresPermission(code = "evaluation.manage_own_section_evaluation_configs")
     public SectionEvaluationConfigResponse submitForApproval(@PathVariable Long sectionId) {
         Instructor instructor = currentInstructorService.resolveCurrentInstructor();
         return submitSectionEvaluationConfigForApprovalUseCase.submit(
@@ -80,13 +80,13 @@ public class MeSectionEvaluationConfigController {
     }
 
     @GetMapping("/me/course-section-evaluation-configs")
-    @PreAuthorize("hasRole('DOCENTE')")
+    @RequiresPermission(code = "evaluation.read_own_section_evaluation_configs")
     public List<SectionEvaluationConfigResponse> myCourseSections() {
         return listMyCourseSectionEvaluationConfigsUseCase.list(currentInstructorService.resolveCurrentInstructor().getId());
     }
 
     @GetMapping("/me/course-section-evaluation-configs/{courseSectionId}")
-    @PreAuthorize("hasRole('DOCENTE')")
+    @RequiresPermission(code = "evaluation.read_own_section_evaluation_configs")
     public SectionEvaluationConfigResponse getCourseSection(@PathVariable Long courseSectionId) {
         Instructor instructor = currentInstructorService.resolveCurrentInstructor();
         return getMySectionEvaluationConfigUseCase.get(
@@ -94,7 +94,7 @@ public class MeSectionEvaluationConfigController {
     }
 
     @PutMapping("/me/course-section-evaluation-configs/{courseSectionId}")
-    @PreAuthorize("hasRole('DOCENTE')")
+    @RequiresPermission(code = "evaluation.manage_own_section_evaluation_configs")
     public SectionEvaluationConfigResponse saveCourseSectionDraft(
             @PathVariable Long courseSectionId, @Valid @RequestBody UpdateSectionEvaluationConfigRequest request) {
         Instructor instructor = currentInstructorService.resolveCurrentInstructor();
@@ -103,7 +103,7 @@ public class MeSectionEvaluationConfigController {
     }
 
     @PostMapping("/me/course-section-evaluation-configs/{courseSectionId}/submit")
-    @PreAuthorize("hasRole('DOCENTE')")
+    @RequiresPermission(code = "evaluation.manage_own_section_evaluation_configs")
     public SectionEvaluationConfigResponse submitCourseSectionForApproval(@PathVariable Long courseSectionId) {
         Instructor instructor = currentInstructorService.resolveCurrentInstructor();
         return submitSectionEvaluationConfigForApprovalUseCase.submit(

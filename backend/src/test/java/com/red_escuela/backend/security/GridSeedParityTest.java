@@ -93,7 +93,7 @@ class GridSeedParityTest extends AbstractIntegrationTest {
     private Map<String, GateRule> gateRulesByEndpoint() {
         Map<String, GateRule> rules = new HashMap<>();
         for (MappedEndpoint endpoint : MappedEndpointCatalog.listApplicationEndpoints(handlerMapping)) {
-            gateRuleOf(endpoint.handler()).ifPresent(rule -> rules.put(endpoint.key(), rule));
+            gateRuleOf(endpoint.handler()).filter(rule -> !rule.legacyRoles().isEmpty()).ifPresent(rule -> rules.put(endpoint.key(), rule));
         }
         return rules;
     }
