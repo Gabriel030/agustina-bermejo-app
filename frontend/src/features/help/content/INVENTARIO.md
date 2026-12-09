@@ -359,6 +359,8 @@ Entradas por enlace, correo, QR o pie. El personal no las busca en el menú, per
 
 Generación: `npm run help-captures` en `e2e/` (Playwright sobre el build, datos ficticios, versión enmascarada, WebP en `frontend/public/ayuda/capturas/`). Una captura por tarea, en claro y escritorio. Sintaxis y reglas en `README.md`, sección «Capturas».
 
+Regeneradas el 9-dic-2026 tras E36 y P-17 (51 capturas: restyling a Card y cajas de excepciones y matrícula). Corregida la ruta de «Solicitudes de ingreso» en `helpCaptureScreens.js` (`/administrativo/solicitudes-de-ingreso`).
+
 ### Lote 1 (hecho)
 
 | Tarea | Captura | Pantalla | Estado |
