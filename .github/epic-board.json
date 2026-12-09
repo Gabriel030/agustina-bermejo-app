@@ -24,7 +24,7 @@
       "done_at_baseline": 2,
       "done_at_seed": 11,
       "total_estimated": true,
-      "next_step": "Completa: cerrar la épica"
+      "next_step": "Completa: cerrada"
     },
     {
       "id": "E3",
@@ -203,7 +203,7 @@
       "done_at_baseline": 4,
       "done_at_seed": 19,
       "total_estimated": true,
-      "next_step": "Total 19 (los de la nota). Hecho ~76 % = 13 hechos + 3 parciales a medias sobre 19, redondeado a 14; faltan B4 y la corrida real de A5"
+      "next_step": "Total 19 (los de la nota). B4: 4 de 10 operaciones cubiertas (#1764 y fix #1765); faltan S5a y S5b, la corrida real de A5 (S6) y registrar diferidos en #1603"
     },
     {
       "id": "E26",
@@ -245,7 +245,7 @@
       "total": null,
       "done_at_baseline": 0,
       "done_at_seed": 0,
-      "next_step": ""
+      "next_step": "30-A (#1762) y 30-B (#1783) mergeadas; falta 30-C (propagar nonce con toast propio, DC-44) y 30-D (activar)"
     },
     {
       "id": "E31",
@@ -261,7 +261,7 @@
       "total": null,
       "done_at_baseline": 0,
       "done_at_seed": 3,
-      "next_step": ""
+      "next_step": "A, B, C y D (#1494) y E+F (#1787) hechas; faltan 32-G y 32-H. Al cerrar, lo diferido (virtualización 32-D, endpoint agregado 32-J, medición contra base real 32-I) queda en #1603 (DC-45)"
     },
     {
       "id": "E33",
@@ -380,7 +380,7 @@
       "done_at_baseline": null,
       "done_at_seed": 10,
       "total_estimated": true,
-      "next_step": "Falta solo K (capturas), depende solo de regenerar capturas tras P-17; los baselines ya están. Al terminar E36 se avisa en #1721",
+      "next_step": "Falta solo K (capturas): en PR #1916 (capturas regeneradas, pendiente de merge). Al terminar E36 se avisa en #1721",
       "refs": [
         "e35",
         "help-manual",
@@ -397,7 +397,7 @@
       "done_at_baseline": null,
       "done_at_seed": 9,
       "total_estimated": true,
-      "next_step": "Quedan P-17/DC-38 (migrar cajas bg-muted a Card, rebanadas R1 a R5) y radios restantes de DC-39 con mockup; baselines visuales hechos en #1876",
+      "next_step": "P-17 cerrada (R1 #1911, R2 #1912, R3 #1914; el resto de cajas son excepciones justificadas en design-system.md, DC-40). Quedan los radios restantes de DC-39 (sm, 3xl, 4xl, rounded sin sufijo, literales) con mockup, y el aviso E36-J en #1721 una vez mergeado el PR de capturas #1916",
       "refs": [
         "e36",
         "restyling"
@@ -412,7 +412,7 @@
       "total": 56,
       "done_at_baseline": null,
       "done_at_seed": 35,
-      "next_step": "Bloqueantes #1216, #1228, #1246 y #1254 cerrados desde el 2-dic; paridad por módulo y paso a SHADOW/ENFORCE",
+      "next_step": "Compuerta cubre todos los endpoints; bloqueantes #1216, #1228, #1246 y #1254 cerrados; paridad R1/R2 mergeada (#1789, #1784); ningún módulo en ENFORCE; R3 a R15 pendientes",
       "refs": [
         "p1108"
       ],
