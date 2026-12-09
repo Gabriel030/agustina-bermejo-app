@@ -1,15 +1,5 @@
 role,endpoint,legacy,enforce,issue
-DIRECTOR,GET /program-enrollment-applications,DENIED,ALLOWED,#1216
-DIRECTOR,GET /program-enrollment-applications/history,DENIED,ALLOWED,#1216
-DIRECTOR,GET /program-enrollment-applications/pending,DENIED,ALLOWED,#1216
-DIRECTOR,GET /program-enrollment-applications/{id},DENIED,ALLOWED,#1216
-DIRECTOR,GET /program-enrollment-applications/{id}/approval-check,DENIED,ALLOWED,#1216
-DIRECTOR,GET /program-enrollment-applications/{id}/documents/{documentId}/file,DENIED,ALLOWED,#1216
 DIRECTOR,POST /course-enrollments/{id}/invoices/ad-hoc,DENIED,ALLOWED,#1216
-DIRECTOR,POST /director-approval-requests,DENIED,ALLOWED,#1216
 DIRECTOR,POST /graduation-requests/{id}/verify-debt,DENIED,ALLOWED,#1216
-DIRECTOR,POST /program-enrollment-applications/{id}/approve,DENIED,ALLOWED,#1216
-DIRECTOR,POST /program-enrollment-applications/{id}/reject,DENIED,ALLOWED,#1216
-DIRECTOR,POST /program-enrollments/{id}/advance-billing-year,DENIED,ALLOWED,#1216
 DIRECTOR,POST /program-enrollments/{id}/invoices/ad-hoc,DENIED,ALLOWED,#1216
 DIRECTOR,POST /students/{id}/reset-password,DENIED,ALLOWED,#1216

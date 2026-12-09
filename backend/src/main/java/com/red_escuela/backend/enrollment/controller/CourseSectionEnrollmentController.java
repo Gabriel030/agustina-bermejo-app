@@ -21,7 +21,7 @@ public class CourseSectionEnrollmentController {
     }
 
     @GetMapping("/course-enrollments/{id}/section-enrollments")
-    @RequiresPermission(code = "enrollment.read_course_enrollments", legacyRoles = "ROLE_PRECEPTOR,ROLE_ADMINISTRATIVO,ROLE_DIRECTOR")
+    @RequiresPermission(code = "enrollment.read_course_enrollments")
     public List<CourseSectionEnrollmentResponse> listByEnrollment(@PathVariable Long id) {
         return courseSectionEnrollmentService.listByEnrollment(id).stream()
                 .map(CourseSectionEnrollmentResponse::from).toList();

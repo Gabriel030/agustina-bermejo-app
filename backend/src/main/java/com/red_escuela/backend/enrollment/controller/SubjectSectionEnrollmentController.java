@@ -26,13 +26,13 @@ public class SubjectSectionEnrollmentController {
 
     @PostMapping("/program-enrollments/{id}/section-enrollments")
     @ResponseStatus(HttpStatus.CREATED)
-    @RequiresPermission(code = "enrollment.enroll_in_subject_section", legacyRoles = "ROLE_PRECEPTOR,ROLE_ADMINISTRATIVO,ROLE_DIRECTOR")
+    @RequiresPermission(code = "enrollment.enroll_in_subject_section")
     public SectionEnrollmentResponse enroll(@PathVariable Long id, @Valid @RequestBody CreateSectionEnrollmentRequest request) {
         return SectionEnrollmentResponse.from(subjectSectionEnrollmentService.enroll(id, request));
     }
 
     @GetMapping("/program-enrollments/{id}/section-enrollments")
-    @RequiresPermission(code = "enrollment.read_program_enrollments", legacyRoles = "ROLE_PRECEPTOR,ROLE_ADMINISTRATIVO,ROLE_DIRECTOR")
+    @RequiresPermission(code = "enrollment.read_program_enrollments")
     public List<SectionEnrollmentResponse> listByEnrollment(@PathVariable Long id) {
         return subjectSectionEnrollmentService.listByEnrollment(id).stream().map(SectionEnrollmentResponse::from).toList();
     }
