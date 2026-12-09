@@ -79,6 +79,7 @@ class PermissionModesIT extends AbstractIntegrationTest {
 
     @Test
     void enforceViaHttpFollowsTheGridAndGridEditsChangeTheAccess() throws Exception {
+        setMode("DOCENTE", "LEGACY");
         assertThat(call("/grid-probe/create", "DOCENTE")).isEqualTo(403);
 
         setMode("DOCENTE", "ENFORCE");
@@ -123,6 +124,7 @@ class PermissionModesIT extends AbstractIntegrationTest {
         assertThat(call("/grid-probe/docente-legacy", "DOCENTE")).isEqualTo(403);
 
         setMode("DOCENTE", "LEGACY");
+        setMode("ADMINISTRATIVO", "LEGACY");
         assertThat(call("/grid-probe/docente-legacy", "DOCENTE")).isEqualTo(200);
         assertThat(call("/grid-probe/create", "ADMINISTRATIVO")).isEqualTo(200);
 
@@ -177,14 +179,14 @@ class PermissionModesIT extends AbstractIntegrationTest {
     @Test
     void modeChangeWritesOneAuditEntryWithRoleModuleModesAndReasonAndNothingWhenUnchanged() throws Exception {
         putModes(modes("Pasar a sombra", change("DOCENTE", "announcement", "SHADOW"))).andExpect(status().isOk());
-        putModes(modes("Sin cambio real", change("DOCENTE", "announcement", "SHADOW"), change("PRECEPTOR", "audit", "LEGACY")))
+        putModes(modes("Sin cambio real", change("DOCENTE", "announcement", "SHADOW"), change("PRECEPTOR", "audit", "ENFORCE")))
                 .andExpect(status().isOk());
         putModes(modes("Volver a Legado", change("DOCENTE", "announcement", "LEGACY"))).andExpect(status().isOk());
 
         List<java.util.Map<String, Object>> entries = jdbcTemplate.queryForList(
                 "select before_value, after_value, reason from audit_log where action = 'PERMISSION_GRID_CHANGED' order by id");
         assertThat(entries).hasSize(2);
-        assertThat(entries.get(0)).containsEntry("before_value", "Cambio de modo DOCENTE/announcement: LEGACY")
+        assertThat(entries.get(0)).containsEntry("before_value", "Cambio de modo DOCENTE/announcement: ENFORCE")
                 .containsEntry("after_value", "Cambio de modo DOCENTE/announcement: SHADOW")
                 .containsEntry("reason", "Pasar a sombra");
         assertThat(entries.get(1)).containsEntry("before_value", "Cambio de modo DOCENTE/announcement: SHADOW")

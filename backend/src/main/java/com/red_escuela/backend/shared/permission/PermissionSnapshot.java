@@ -14,7 +14,7 @@ public record PermissionSnapshot(
     }
 
     public PermissionMode modeOf(String role, String module) {
-        return modeByRoleAndModule.getOrDefault(modeKey(role, module), PermissionMode.LEGACY);
+        return modeByRoleAndModule.getOrDefault(modeKey(role, module), PermissionMode.ENFORCE);
     }
 
     public boolean grants(String role, String permission) {
