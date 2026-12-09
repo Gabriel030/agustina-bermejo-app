@@ -1,10 +1,17 @@
 import { useEffect, useRef } from 'react';
 
-export function useToastTimer({ duration, paused, onExpire }) {
+export function useToastTimer({ duration, version, paused, onExpire }) {
   const remainingRef = useRef(duration);
   const runningSinceRef = useRef(null);
+  const versionRef = useRef(version);
 
   useEffect(() => {
+    if (versionRef.current !== version) {
+      versionRef.current = version;
+      remainingRef.current = duration;
+      runningSinceRef.current = null;
+    }
+
     if (!Number.isFinite(duration)) return undefined;
 
     if (paused) {
@@ -18,5 +25,5 @@ export function useToastTimer({ duration, paused, onExpire }) {
     runningSinceRef.current = Date.now();
     const timer = setTimeout(onExpire, remainingRef.current);
     return () => clearTimeout(timer);
-  }, [duration, paused, onExpire]);
+  }, [duration, version, paused, onExpire]);
 }

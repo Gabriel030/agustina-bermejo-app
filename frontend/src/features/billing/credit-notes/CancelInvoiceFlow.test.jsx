@@ -319,7 +319,7 @@ describe('Facturación — diálogo de cancelación', () => {
     expect(await screen.findByText('Pedido enviado. Todavía no se aplicó.')).toBeInTheDocument();
     expect(screen.getByText('La cuota sigue vigente hasta que lo autorice la dirección.')).toBeInTheDocument();
     expect(await screen.findByText('Autorización pendiente')).toBeInTheDocument();
-    expect(within(screen.getByRole('region', { name: 'Notificaciones' })).getByRole('status')).toHaveTextContent('Pedido enviado. Todavía no se aplicó.');
+    expect(screen.getAllByRole('status').filter((region) => region.textContent.includes('Pedido enviado. Todavía no se aplicó.'))).toHaveLength(1);
   });
 
   it('on a late fee row uses the fixed late fee annulment reason and no reason picker', async () => {

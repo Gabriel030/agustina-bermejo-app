@@ -334,7 +334,7 @@ Dirección B (plana), aprobada con mockup antes de codificar. La fuente de verda
 | Encabezado ordenable | `features/evaluation/components/SortableColumnHeader.jsx` (ya con el estilo del header de tabla) |
 | Pestañas | `Tabs` con `variant="line"` |
 | Stepper / wizard | `components/Stepper.jsx` único (completados en verde con tilde, activo en color de marca con pulso; pasos visitados clickeables). No hay otro Stepper |
-| Notificaciones/feedback de acciones | `toast` de `@/components/ui/toast-store` (`toast.error/success/warning/info`), con `<Toaster />` de `@/components/ui/toaster` ya montado en `App.jsx`. Es propio y sin estilos en línea (CSP estricta, E30). No mostrar errores de mutaciones como párrafos inline |
+| Notificaciones/feedback de acciones | `toast` de `@/components/ui/toast-store` (`toast.error/success/warning/info`), con `<Toaster />` de `@/components/ui/toaster` ya montado en `App.jsx`. Es propio y sin estilos en línea (CSP estricta, E30). Accesible: las regiones `role=status` y `role=alert` existen siempre; el toast es enfocable, Escape lo cierra y Alt+T (atajo global, `KeyT` con Alt) lleva el foco al toast más reciente. No mostrar errores de mutaciones como párrafos inline |
 | Botón con acción en curso | `<Button loading={mutation.isPending}>` (no combinar `loading` con `asChild`) |
 | Carga | `Skeleton` (usa `skeleton-shimmer`); `EmptyState` para vacíos |
 | Badges de estado | `StatusPill` / `EstadoSolicitudBadge` / `ui/badge` |

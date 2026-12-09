@@ -13,9 +13,8 @@ import { MiPerfil } from '@/features/identity/pages/MiPerfil';
 
 const API = 'http://localhost:8080';
 
-afterEach(async () => {
+afterEach(() => {
   toast.dismiss();
-  await waitFor(() => expect(screen.queryByRole('region', { name: 'Notificaciones' })).not.toBeInTheDocument());
 });
 
 function renderProfile() {
@@ -253,7 +252,7 @@ describe('MiPerfil — cambio seguro de email y documento', () => {
     await user.type(document.getElementById('current-password'), 'mal');
     await user.click(screen.getByRole('button', { name: 'Confirmar cambios' }));
 
-    expect(await screen.findByRole('alert')).toHaveTextContent('La contraseña actual no es correcta.');
+    expect(await screen.findByText('La contraseña actual no es correcta.')).toBeInTheDocument();
     expect(document.getElementById('current-password')).toHaveAttribute('aria-invalid', 'true');
     expect(screen.queryByText(/Te enviamos un enlace/)).not.toBeInTheDocument();
   });

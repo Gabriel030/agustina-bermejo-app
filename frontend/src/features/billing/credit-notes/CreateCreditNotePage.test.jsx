@@ -473,7 +473,9 @@ describe('Nota de crédito — clave de idempotencia', () => {
     await user.click(await screen.findByRole('button', { name: 'Emitir nota de crédito' }));
     await screen.findByRole('button', { name: 'Reintentar' });
 
-    expect(await axe(screen.getByRole('alert'))).toHaveNoViolations();
+    const [inlineAlert] = screen.getAllByRole('alert').filter((element) => element.textContent.trim() !== '');
+
+    expect(await axe(inlineAlert)).toHaveNoViolations();
   });
 
   it('explains an IDEMPOTENCY_KEY_CONFLICT in Spanish', async () => {

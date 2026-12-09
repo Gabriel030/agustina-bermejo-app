@@ -318,7 +318,7 @@ describe('CertificateSignatories', () => {
 
     await user.upload(await screen.findByLabelText('Archivo de firma'), makeFile());
 
-    expect(await screen.findByRole('alert')).toHaveTextContent('La firma debe ser un PNG de hasta 2 MB.');
+    expect(await screen.findByText('La firma debe ser un PNG de hasta 2 MB.')).toBeInTheDocument();
     expect(uploads).toHaveLength(0);
   });
 

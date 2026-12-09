@@ -26,8 +26,10 @@ function getToastList() {
 function createToast(type, message, options = {}) {
   lastToastId += 1;
   const id = options.id ?? lastToastId;
+  const previous = toastList.find((existing) => existing.id === id);
   const item = {
     id,
+    version: (previous?.version ?? 0) + 1,
     type,
     message,
     description: options.description,
