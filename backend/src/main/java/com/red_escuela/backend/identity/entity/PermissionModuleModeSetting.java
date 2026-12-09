@@ -33,5 +33,5 @@ public class PermissionModuleModeSetting {
 
     @Column(name = "mode", nullable = false)
     @Builder.Default
-    private String mode = "LEGACY";
+    private String mode = "ENFORCE";
 }

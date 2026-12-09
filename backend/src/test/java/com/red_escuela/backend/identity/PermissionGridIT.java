@@ -82,6 +82,8 @@ class PermissionGridIT extends AbstractIntegrationTest {
 
     @Test
     void legacyModeIgnoresTheGrid() throws Exception {
+        setMode("DOCENTE", "LEGACY");
+        setMode("ADMINISTRATIVO", "LEGACY");
         assertThat(callCreateAs("DOCENTE")).isEqualTo(403);
         assertThat(callCreateAs("ADMINISTRATIVO")).isEqualTo(200);
     }
@@ -312,7 +314,7 @@ void anIrrevocableReadPermissionCanStillBeDelegatedToAnotherRole() throws Except
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.editable").value(false))
                 .andExpect(jsonPath("$.roles[?(@.role=='SUBDIRECTOR')].permissionCodes.length()").value(org.hamcrest.Matchers.contains(0)))
-                .andExpect(jsonPath("$.modes[?(@.role=='SUBDIRECTOR' && @.module=='audit')].mode").value(org.hamcrest.Matchers.contains("LEGACY")));
+                .andExpect(jsonPath("$.modes[?(@.role=='SUBDIRECTOR' && @.module=='audit')].mode").value(org.hamcrest.Matchers.contains("ENFORCE")));
         mockMvc.perform(put("/permissions/grid").with(user("8").roles("SUBDIRECTOR")).contentType(APPLICATION_JSON)
                 .content(body("DOCENTE", true, "announcement.read", "Intento"))).andExpect(status().isForbidden());
         mockMvc.perform(put("/permissions/modes").with(user("8").roles("SUBDIRECTOR")).contentType(APPLICATION_JSON)

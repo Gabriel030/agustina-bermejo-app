@@ -90,6 +90,58 @@ class ReleaseScriptsMigrationTest {
         }
     }
 
+    @Test
+    void v528BlockListsGridEditsOfBothAuditActionsSensitiveGrantsAndSeedDifferences() throws SQLException {
+        List<String> statements = versionedBlocksOf(readLines(PRE_MIGRATION_CHECKS)).get(528);
+        assertThat(statements).hasSize(5);
+        try (MigrationTestDatabase database = MigrationTestDatabase.migratedTo(String.valueOf(latestVersionBefore(528)));
+             Connection connection = database.getConnection();
+             Statement statement = connection.createStatement()) {
+            statement.execute("insert into permission_module_mode (role, module, mode) values ('DOCENTE', 'announcement', 'ENFORCE'), ('PRECEPTOR', 'billing', 'SHADOW')");
+            statement.execute("delete from role_permission where role = 'DOCENTE' and permission_id = (select id from permission where code = 'announcement.update')");
+            statement.execute("insert into role_permission (role, permission_id) select 'PRECEPTOR', id from permission where code = 'billing.cancel_invoice'");
+            statement.execute("insert into audit_log (occurred_at, action, entity_type, entity_id, before_value, after_value, reason) "
+                    + "select now() - interval '2 minute', 'PERMISSION_GRID_CHANGED', 'PERMISSION', id, 'DOCENTE:GRANTED', 'DOCENTE:DENIED', 'quitar' from permission where code = 'announcement.update'");
+            statement.execute("insert into audit_log (occurred_at, action, entity_type, entity_id, before_value, after_value, reason) "
+                    + "select now() - interval '1 minute', 'PERMISSION_SENSITIVE_CHANGED', 'PERMISSION', id, 'billing.cancel_invoice:PRECEPTOR:DENIED', 'billing.cancel_invoice:PRECEPTOR:GRANTED', 'conceder' from permission where code = 'billing.cancel_invoice'");
+            statement.execute("insert into audit_log (occurred_at, action, entity_type, entity_id, before_value, after_value, reason) "
+                    + "select now(), 'PERMISSION_SENSITIVE_CHANGED', 'PERMISSION', id, 'billing.read_debtors:DENIED', 'billing.read_debtors:GRANTED', 'rol omitido' from permission where code = 'billing.read_debtors'");
+            statement.execute("insert into audit_log (occurred_at, action, entity_type, entity_id, before_value, after_value, reason) "
+                    + "values (now(), 'PERMISSION_GRID_CHANGED', 'PERMISSION', 1, 'Cambio de modo DOCENTE/announcement: LEGACY', 'Cambio de modo DOCENTE/announcement: ENFORCE', 'modo')");
+
+            List<List<String>> modes = rowsOf(statement, statements.get(0));
+            List<List<String>> edits = rowsOf(statement, statements.get(1));
+            List<List<String>> sensitive = rowsOf(statement, statements.get(2));
+            List<List<String>> differences = rowsOf(statement, statements.get(4));
+
+            assertThat(modes).containsExactly(List.of("PRECEPTOR", "billing", "SHADOW"));
+            assertThat(edits).hasSize(3);
+            assertThat(edits).anySatisfy(row -> assertThat(row).startsWith("URGENTE", "billing", "billing.cancel_invoice").contains("PRECEPTOR", "GRANTED", "PERMISSION_SENSITIVE_CHANGED"));
+            assertThat(edits).anySatisfy(row -> assertThat(row).startsWith("URGENTE", "billing", "billing.read_debtors").contains("GRANTED", "PERMISSION_SENSITIVE_CHANGED"));
+            assertThat(edits).anySatisfy(row -> assertThat(row).startsWith("ya en ENFORCE", "announcement", "announcement.update").contains("DOCENTE", "DENIED", "PERMISSION_GRID_CHANGED"));
+            assertThat(sensitive).anySatisfy(row -> assertThat(row).startsWith("billing", "PRECEPTOR", "SHADOW", "1", "billing.cancel_invoice"));
+            assertThat(differences).anySatisfy(row -> assertThat(row).startsWith("REVOCADA_RESPECTO_DE_LA_SIEMBRA", "DOCENTE", "announcement", "announcement.update"));
+            assertThat(differences).anySatisfy(row -> assertThat(row).startsWith("CONCEDIDA_RESPECTO_DE_LA_SIEMBRA", "PRECEPTOR", "billing", "billing.cancel_invoice"));
+            assertThat(differences).hasSize(2);
+            rowsOf(statement, statements.get(3));
+        }
+    }
+
+    private static List<List<String>> rowsOf(Statement statement, String sql) throws SQLException {
+        List<List<String>> rows = new ArrayList<>();
+        try (ResultSet result = statement.executeQuery(sql)) {
+            int columns = result.getMetaData().getColumnCount();
+            while (result.next()) {
+                List<String> row = new ArrayList<>();
+                for (int column = 1; column <= columns; column++) {
+                    row.add(result.getString(column));
+                }
+                rows.add(row);
+            }
+        }
+        return rows;
+    }
+
     private static void runReadOnly(DataSource dataSource, List<String> statements, String label, List<String> failures) {
         try (Connection connection = dataSource.getConnection()) {
             connection.setReadOnly(true);

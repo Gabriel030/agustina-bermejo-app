@@ -69,7 +69,7 @@ public class PermissionModeEditor {
     private void applyChange(PermissionModeChange change, String reason) {
         var existing = modeRepository.findByRoleAndModule(change.role(), change.module());
         PermissionModuleMode previous = existing.map(setting -> PermissionModuleMode.valueOf(setting.getMode()))
-                .orElse(PermissionModuleMode.LEGACY);
+                .orElse(PermissionModuleMode.ENFORCE);
         if (previous == change.mode()) {
             return;
         }

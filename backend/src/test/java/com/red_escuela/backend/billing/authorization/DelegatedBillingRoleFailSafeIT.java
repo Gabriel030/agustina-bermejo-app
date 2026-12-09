@@ -117,10 +117,8 @@ class DelegatedBillingRoleFailSafeIT extends AbstractIntegrationTest {
     }
 
     private void useMode(String mode) {
-        if ("ENFORCE".equals(mode)) {
-            for (String role : List.of("ALUMNO", "DOCENTE", "PRECEPTOR", "ADMINISTRATIVO", "DIRECTOR", "PLATFORM_ADMIN")) {
-                jdbc.update("insert into permission_module_mode (role, module, mode) values (?, 'billing', 'ENFORCE')", role);
-            }
+        for (String role : List.of("ALUMNO", "DOCENTE", "PRECEPTOR", "ADMINISTRATIVO", "SUBDIRECTOR", "DIRECTOR", "PLATFORM_ADMIN")) {
+            jdbc.update("insert into permission_module_mode (role, module, mode) values (?, 'billing', ?)", role, mode);
         }
         cache.invalidate();
     }

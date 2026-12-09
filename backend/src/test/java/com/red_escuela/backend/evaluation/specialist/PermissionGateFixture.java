@@ -19,7 +19,11 @@ public final class PermissionGateFixture {
     }
 
     public static PermissionGate legacyGate() {
-        return gateWith(PermissionSnapshot.EMPTY);
+        Map<String, PermissionMode> modes = new HashMap<>();
+        for (String role : new String[] {"ALUMNO", "DOCENTE", "PRECEPTOR", "ADMINISTRATIVO", "SUBDIRECTOR", "DIRECTOR", "COORDINADOR"}) {
+            modes.put(PermissionSnapshot.modeKey(role, "evaluation"), PermissionMode.LEGACY);
+        }
+        return gateWith(new PermissionSnapshot(Map.of(), modes));
     }
 
     public static PermissionGate enforcingEvaluationGate(Map<String, Set<String>> permissionsByRole, String... roles) {

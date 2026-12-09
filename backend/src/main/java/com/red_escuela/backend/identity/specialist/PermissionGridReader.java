@@ -65,7 +65,7 @@ public class PermissionGridReader {
         for (String role : roles) {
             for (String module : modules) {
                 modeRows.add(new PermissionModuleModeResponse(role, module,
-                        storedModes.getOrDefault(role + "|" + module, PermissionModuleMode.LEGACY)));
+                        storedModes.getOrDefault(role + "|" + module, PermissionModuleMode.ENFORCE)));
             }
         }
         return new PermissionGridResponse(List.copyOf(roleRows), List.copyOf(modeRows),

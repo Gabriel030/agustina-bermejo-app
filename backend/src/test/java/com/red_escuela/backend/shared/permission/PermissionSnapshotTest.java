@@ -39,7 +39,7 @@ class PermissionSnapshotTest {
     }
 
     @Test
-    void moduleWithoutExplicitModeIsLegacy() {
-        assertThat(snapshot.modeOf("DOCENTE", "announcement")).isEqualTo(PermissionMode.LEGACY);
+    void moduleWithoutExplicitModeIsEnforce() {
+        assertThat(snapshot.modeOf("DOCENTE", "announcement")).isEqualTo(PermissionMode.ENFORCE);
     }
 }
