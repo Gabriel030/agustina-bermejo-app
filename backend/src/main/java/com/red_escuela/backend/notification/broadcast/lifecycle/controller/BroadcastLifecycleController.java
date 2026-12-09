@@ -43,19 +43,19 @@ public class BroadcastLifecycleController {
         this.listBroadcastRecipients = listBroadcastRecipients;
     }
 
-    @RequiresPermission(code = "notification.confirm_broadcast", legacyRoles = "ROLE_ADMINISTRATIVO,ROLE_DIRECTOR")
+    @RequiresPermission(code = "notification.confirm_broadcast")
     @PostMapping("/{id}/confirm")
     public BroadcastStatusResponse confirmBroadcast(@PathVariable Long id) {
         return confirmBroadcast.confirmBroadcast(id);
     }
 
-    @RequiresPermission(code = "notification.cancel_broadcast", legacyRoles = "ROLE_ADMINISTRATIVO,ROLE_DIRECTOR")
+    @RequiresPermission(code = "notification.cancel_broadcast")
     @PostMapping("/{id}/cancel")
     public BroadcastStatusResponse cancelBroadcast(@PathVariable Long id, @Valid @RequestBody CancelBroadcastRequest request) {
         return cancelBroadcast.cancelBroadcast(id, request.reason());
     }
 
-    @RequiresPermission(code = "notification.read_broadcasts", legacyRoles = "ROLE_ADMINISTRATIVO,ROLE_DIRECTOR")
+    @RequiresPermission(code = "notification.read_broadcasts")
     @GetMapping
     public PageResponse<BroadcastSummaryResponse> listBroadcasts(@RequestParam(required = false) BroadcastStatus status,
                                                                  @RequestParam(defaultValue = "0") int page,
@@ -63,13 +63,13 @@ public class BroadcastLifecycleController {
         return listBroadcasts.listBroadcasts(status, page, size);
     }
 
-    @RequiresPermission(code = "notification.read_broadcasts", legacyRoles = "ROLE_ADMINISTRATIVO,ROLE_DIRECTOR")
+    @RequiresPermission(code = "notification.read_broadcasts")
     @GetMapping("/{id}")
     public BroadcastDetailResponse getBroadcast(@PathVariable Long id) {
         return getBroadcast.getBroadcast(id);
     }
 
-    @RequiresPermission(code = "notification.read_broadcasts", legacyRoles = "ROLE_ADMINISTRATIVO,ROLE_DIRECTOR")
+    @RequiresPermission(code = "notification.read_broadcasts")
     @GetMapping("/{id}/recipients")
     public PageResponse<BroadcastRecipientResponse> listBroadcastRecipients(@PathVariable Long id,
                                                                             @RequestParam(required = false) BroadcastRecipientStatus status,

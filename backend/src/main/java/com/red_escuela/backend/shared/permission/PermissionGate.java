@@ -42,7 +42,7 @@ public class PermissionGate {
         if (authentication == null || !authentication.isAuthenticated() || authentication instanceof AnonymousAuthenticationToken) {
             return false;
         }
-        Set<String> legacy = Arrays.stream(legacyRoles).flatMap(entry -> Arrays.stream(entry.split(","))).map(String::trim).collect(Collectors.toUnmodifiableSet());
+        Set<String> legacy = Arrays.stream(legacyRoles).flatMap(entry -> Arrays.stream(entry.split(","))).map(String::trim).filter(role -> !role.isEmpty()).collect(Collectors.toUnmodifiableSet());
         String module = moduleOf(permission);
         PermissionSnapshot snapshot = cache.current();
         Set<String> inherited = ignoreInheritedRoles ? inheritedRolesOf(authentication) : Set.of();

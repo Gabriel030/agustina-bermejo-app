@@ -50,9 +50,7 @@ import java.util.List;
 @RequestMapping("/invitation-waves")
 public class InvitationWaveController {
 
-    private static final String LEGACY_ROLES = "ROLE_ADMINISTRATIVO,ROLE_DIRECTOR";
     private static final String READ_STUDENTS_PERMISSION = "identity.read_students";
-    private static final String READ_STUDENTS_LEGACY_ROLES = "ROLE_PRECEPTOR,ROLE_ADMINISTRATIVO,ROLE_DIRECTOR";
 
     private final CreateInvitationWaveUseCase createInvitationWave;
     private final StartInvitationWaveUseCase startInvitationWave;
@@ -98,39 +96,39 @@ public class InvitationWaveController {
         this.permissionGate = permissionGate;
     }
 
-    @RequiresPermission(code = "notification.manage_invitation_waves", legacyRoles = LEGACY_ROLES)
+    @RequiresPermission(code = "notification.manage_invitation_waves")
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public InvitationWaveResponse createInvitationWave(@Valid @RequestBody CreateInvitationWaveCommand command) {
         return createInvitationWave.createInvitationWave(command);
     }
 
-    @RequiresPermission(code = "notification.read_invitation_waves", legacyRoles = LEGACY_ROLES)
+    @RequiresPermission(code = "notification.read_invitation_waves")
     @GetMapping
     public PageResponse<InvitationWaveResponse> listInvitationWaves(@RequestParam(defaultValue = "0") int page,
                                                                     @RequestParam(defaultValue = "25") int size) {
         return listInvitationWaves.listInvitationWaves(page, size);
     }
 
-    @RequiresPermission(code = "notification.read_invitation_waves", legacyRoles = LEGACY_ROLES)
+    @RequiresPermission(code = "notification.read_invitation_waves")
     @GetMapping("/settings")
     public InvitationWaveSettingsResponse getInvitationWaveSettings() {
         return getInvitationWaveSettings.getInvitationWaveSettings();
     }
 
-    @RequiresPermission(code = "notification.read_invitation_waves", legacyRoles = LEGACY_ROLES)
+    @RequiresPermission(code = "notification.read_invitation_waves")
     @GetMapping("/import-batches")
     public List<InvitationImportBatchEntry> listInvitationImportBatches() {
         return listInvitationImportBatches.listInvitationImportBatches();
     }
 
-    @RequiresPermission(code = "notification.read_invitation_waves", legacyRoles = LEGACY_ROLES)
+    @RequiresPermission(code = "notification.read_invitation_waves")
     @GetMapping("/{id}")
     public InvitationWaveResponse getInvitationWave(@PathVariable Long id) {
         return getInvitationWave.getInvitationWave(id);
     }
 
-    @RequiresPermission(code = "notification.read_invitation_waves", legacyRoles = LEGACY_ROLES)
+    @RequiresPermission(code = "notification.read_invitation_waves")
     @GetMapping("/{id}/recipients")
     public PageResponse<InvitationWaveRecipientEntry> listInvitationWaveRecipients(
             @PathVariable Long id,
@@ -138,11 +136,11 @@ public class InvitationWaveController {
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "25") int size) {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        boolean includePersonalData = permissionGate.allows(authentication, READ_STUDENTS_PERMISSION, READ_STUDENTS_LEGACY_ROLES);
+        boolean includePersonalData = permissionGate.allows(authentication, READ_STUDENTS_PERMISSION);
         return listInvitationWaveRecipients.listInvitationWaveRecipients(id, status, page, size, includePersonalData);
     }
 
-    @RequiresPermission(code = "notification.read_invitation_waves", legacyRoles = LEGACY_ROLES)
+    @RequiresPermission(code = "notification.read_invitation_waves")
     @ApiResponse(responseCode = "200", content = @Content(mediaType = "text/csv", schema = @Schema(type = "string")))
     @GetMapping("/{id}/report.csv")
     public ResponseEntity<byte[]> downloadInvitationWaveReport(@PathVariable Long id) {
@@ -154,31 +152,31 @@ public class InvitationWaveController {
                 .body(download.content());
     }
 
-    @RequiresPermission(code = "notification.send_invitation_wave", legacyRoles = LEGACY_ROLES)
+    @RequiresPermission(code = "notification.send_invitation_wave")
     @PostMapping("/{id}/start")
     public InvitationWaveResponse startInvitationWave(@PathVariable Long id) {
         return startInvitationWave.startInvitationWave(id, currentActorFinder.currentPersonId());
     }
 
-    @RequiresPermission(code = "notification.manage_invitation_waves", legacyRoles = LEGACY_ROLES)
+    @RequiresPermission(code = "notification.manage_invitation_waves")
     @PostMapping("/{id}/pause")
     public InvitationWaveResponse pauseInvitationWave(@PathVariable Long id) {
         return pauseInvitationWave.pauseInvitationWave(id, currentActorFinder.currentPersonId());
     }
 
-    @RequiresPermission(code = "notification.send_invitation_wave", legacyRoles = LEGACY_ROLES)
+    @RequiresPermission(code = "notification.send_invitation_wave")
     @PostMapping("/{id}/resume")
     public InvitationWaveResponse resumeInvitationWave(@PathVariable Long id) {
         return resumeInvitationWave.resumeInvitationWave(id, currentActorFinder.currentPersonId());
     }
 
-    @RequiresPermission(code = "notification.send_invitation_wave", legacyRoles = LEGACY_ROLES)
+    @RequiresPermission(code = "notification.send_invitation_wave")
     @PostMapping("/{id}/cancel")
     public InvitationWaveResponse cancelInvitationWave(@PathVariable Long id) {
         return cancelInvitationWave.cancelInvitationWave(id, currentActorFinder.currentPersonId());
     }
 
-    @RequiresPermission(code = "notification.send_invitation_wave", legacyRoles = LEGACY_ROLES)
+    @RequiresPermission(code = "notification.send_invitation_wave")
     @PostMapping("/{id}/retry-failed")
     public RetryFailedInvitationsResponse retryFailedInvitations(@PathVariable Long id) {
         return new RetryFailedInvitationsResponse(retryFailedInvitations.retryFailedInvitations(id));
