@@ -20,7 +20,6 @@ import com.red_escuela.backend.identity.entity.Student;
 import com.red_escuela.backend.identity.entity.StudentOnboardingStatus;
 import com.red_escuela.backend.identity.infrastructure.JwtService;
 import com.red_escuela.backend.identity.repository.RoleRepository;
-import com.red_escuela.backend.identity.specialist.PermissionDiscrepancyAccumulator;
 import com.red_escuela.backend.shared.domain.StatusType;
 import com.red_escuela.backend.shared.permission.PermissionSnapshotCache;
 import com.red_escuela.backend.testsupport.SlowTest;
@@ -65,26 +64,14 @@ class AnnouncementSectionReadReceiptsMembershipIT extends AuthorizationMatrixSup
     @Autowired
     private TransactionTemplate transactionTemplate;
     @Autowired
-    private PermissionDiscrepancyAccumulator discrepancyAccumulator;
-    @Autowired
     private RoleRepository sectionRoleRepository;
     @Autowired
     private JwtService sectionJwtService;
 
     @AfterEach
     void restoreDefaultGrid() {
-        jdbcTemplate.update("delete from permission_module_mode");
         jdbcTemplate.update("delete from role_permission where role in ('DOCENTE', 'PRECEPTOR', 'ADMINISTRATIVO') and permission_id = (select id from permission where code = 'announcement.view_read_receipts')");
         jdbcTemplate.update("insert into role_permission (role, permission_id) select 'PRECEPTOR', id from permission where code = 'announcement.view_read_receipts'");
-        discrepancyAccumulator.flush();
-        jdbcTemplate.update("delete from permission_discrepancy_counter");
-        permissionCache.invalidate();
-    }
-
-    private void setMode(String mode) {
-        for (String role : ROLES) {
-            jdbcTemplate.update("insert into permission_module_mode (role, module, mode) values (?, 'announcement', ?)", role, mode);
-        }
         permissionCache.invalidate();
     }
 
@@ -204,32 +191,19 @@ class AnnouncementSectionReadReceiptsMembershipIT extends AuthorizationMatrixSup
     }
 
     @Test
-    void subjectSectionFollowsTheOldRoleRulesInLegacyMode() throws Exception {
-        assertMembershipRules("LEGACY subject", Kind.SUBJECT, false);
-    }
-
-    @Test
-    void courseSectionFollowsTheOldRoleRulesInLegacyMode() throws Exception {
-        assertMembershipRules("LEGACY course", Kind.COURSE, false);
-    }
-
-    @Test
-    void subjectSectionRequiresMembershipForDocenteInEnforceMode() throws Exception {
-        setMode("ENFORCE");
+    void subjectSectionRequiresMembershipForDocente() throws Exception {
         grantReceiptsToDocente();
         assertMembershipRules("ENFORCE subject", Kind.SUBJECT, true);
     }
 
     @Test
-    void courseSectionRequiresMembershipForDocenteInEnforceMode() throws Exception {
-        setMode("ENFORCE");
+    void courseSectionRequiresMembershipForDocente() throws Exception {
         grantReceiptsToDocente();
         assertMembershipRules("ENFORCE course", Kind.COURSE, true);
     }
 
     @Test
-    void enforceModeWithoutTheGrantKeepsDocenteOutOfBothListings() throws Exception {
-        setMode("ENFORCE");
+    void withoutTheGrantKeepsDocenteOutOfBothListings() throws Exception {
         assertMembershipRules("ENFORCE default subject", Kind.SUBJECT, false);
         assertMembershipRules("ENFORCE default course", Kind.COURSE, false);
     }
@@ -248,22 +222,19 @@ class AnnouncementSectionReadReceiptsMembershipIT extends AuthorizationMatrixSup
     }
 
     @Test
-    void missingSubjectSectionIsNotFoundForEveryRoleInEnforceMode() throws Exception {
-        setMode("ENFORCE");
+    void missingSubjectSectionIsNotFoundForEveryRole() throws Exception {
         grantReceiptsToDocente();
         assertMissingSectionIsNotFoundForEveryone(Kind.SUBJECT);
     }
 
     @Test
-    void missingCourseSectionIsNotFoundForEveryRoleInEnforceMode() throws Exception {
-        setMode("ENFORCE");
+    void missingCourseSectionIsNotFoundForEveryRole() throws Exception {
         grantReceiptsToDocente();
         assertMissingSectionIsNotFoundForEveryone(Kind.COURSE);
     }
 
     @Test
-    void administrativeWithTheGrantOnAnotherSectionIsNotFoundInEnforceMode() throws Exception {
-        setMode("ENFORCE");
+    void administrativeWithTheGrantOnAnotherSectionIsNotFound() throws Exception {
         grantReceiptsTo("ADMINISTRATIVO");
         Seeded subject = seedSectionTaughtBy(Kind.SUBJECT, teacherWithRoles("DOCENTE"));
         Seeded course = seedSectionTaughtBy(Kind.COURSE, teacherWithRoles("DOCENTE"));

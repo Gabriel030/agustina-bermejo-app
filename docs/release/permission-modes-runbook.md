@@ -1,73 +1,23 @@
-# Modos de la grilla de permisos: operación y rollback
+# La grilla de permisos como única fuente de autorización
 
-Todo lo de `/permissions/*` es solo para el Director. El modo es un dato por rol y módulo; lo que no está cargado se asume `ENFORCE` (desde V528, que además borró todas las filas cargadas: ningún módulo arranca en Legado ni en Sombra, y para volver a una regla vieja hay que pedirlo con `PUT /permissions/modes`).
+Desde P1108 R14 (9-dic-2026) los modos `LEGACY`, `SHADOW` y `ENFORCE` ya no existen: la grilla de permisos (`role_permission`) decide siempre y no hay regla vieja a la que volver. `legacyRoles`, `PermissionMode`, el editor de modos y los endpoints `PUT /permissions/modes`, `GET /permissions/discrepancies` y `GET /permissions/discrepancies/summary` se borraron, y la respuesta de `GET`/`PUT /permissions/grid` ya no trae `modes`. Todo lo de `/permissions/*` es solo para el Director; el Subdirector solo lee el catálogo y la grilla.
 
-| Modo | Quién decide | Qué registra |
-|---|---|---|
-| `LEGACY` | La regla vieja (`legacyRoles`) | Nada |
-| `SHADOW` | La regla vieja | Cada vez que la grilla habría decidido distinto, con su dirección |
-| `ENFORCE` (en pantalla "Activo") | La grilla | Nada |
+## Migraciones irreversibles
 
-## V528: paso obligatorio previo al deploy (irreversible)
+- **V528** borró todas las filas de `permission_module_mode` y dejó `ENFORCE` en todos los módulos (billing incluido). No hay `down`.
+- **V536** borra las tablas `permission_module_mode` y `permission_discrepancy_counter` y los permisos `identity.manage_permission_modes` e `identity.read_permission_discrepancies` (y sus filas de `role_permission`). No hay `down`. Antes de desplegar, correr el bloque `[V536]` de `docs/release/pre-migration-checks.sql`: lista los modos distintos de `ENFORCE` y los contadores de discrepancias que se descartan (desde V528 no debería haber ninguno). No gana acceso nadie: V536 solo quita permisos y datos de diagnóstico.
 
-V528 es una migración de datos irreversible: borra todas las filas de `permission_module_mode` y deja `ENFORCE` por defecto en todos los módulos, billing incluido. No hay `down`: una vez aplicada, los modos anteriores se pierden.
+## Rollback
 
-Antes de desplegar (condición del release, decisión de Gabriel: "ENFORCE con chequeo previo al deploy"):
+Ya no se puede volver un módulo a una regla vieja desde la API. Los cambios de acceso se revierten editando la grilla (`PUT /permissions/grid`, solo el Director) o, si hace falta deshacer un deploy, revirtiendo la versión: V528 y V536 no se deshacen, así que la base no vuelve a un código anterior a V528 sin restaurar un respaldo.
 
-1. Correr el bloque `[V528]` de `docs/release/pre-migration-checks.sql` contra la base de producción y guardar el listado antes del release. Son cinco listados: los modos que V528 descarta; las ediciones de la grilla auditadas (`PERMISSION_GRID_CHANGED` y `PERMISSION_SENSITIVE_CHANGED`) con la marca URGENTE para las de módulos que estaban en Legado o Sombra (desde V528 pasan a ser vinculantes); todo lo sensible (monetario y de certificados) concedido hoy por rol y módulo; las concesiones por rol y módulo; y la diferencia de `role_permission` contra la grilla sembrada hasta V527. No ve los cambios hechos fuera de la API (SQL directo). Es informativo y no aborta.
-2. Revisar con el Director las ediciones de la grilla listadas.
-3. Gabriel verifica billing en staging (ya en ENFORCE) antes de desplegar. Sin ese chequeo no se despliega.
+## El Director
 
-Reconstruir a mano después de V528: con el listado guardado, volver un módulo a una regla vieja con `PUT /permissions/modes`, una fila por rol y módulo, cargando el modo guardado (mientras exista `legacyRoles` en el código). Billing ya no arranca en Legado: pasa a ENFORCE con el resto; volver billing a Legado es una decisión manual por fila, no el estado de partida.
+El Director conserva todos los permisos de la grilla de forma implícita (decisión de Gabriel): tiene una fila de `role_permission` por cada permiso del catálogo (`DirectorPermissionSeedIT`), incluidos los de otros módulos. Los permisos fijos al Director (`fixed_to_director`) no se pueden delegar ni revocar desde la grilla. Como la grilla es la única fuente, el Director pasó a poder ejecutar acciones que la regla vieja le negaba (escrituras de asistencia, aprobaciones de inscripción, `reset-password`, elegir plan de pago, entre otras: DC-49).
 
-## Volver un módulo a LEGACY sin deploy
+## Historial por tanda (referencia)
 
-Desde P1108 R6 a R13 (9-dic-2026) ningún módulo tiene ya `legacyRoles` (`announcement`, `dataimport`, `platform`, `notification`, `attendance`, `academicstructure`, `enrollment`, `evaluation`, `graduation`, `certificate`, `document`, `analytics`, `identity` y `billing`; el módulo del permiso sale del prefijo del código): ponerlos en `LEGACY` o `SHADOW` deniega todo en esos módulos (en `SHADOW` la decisión legacy es siempre falsa) y `PUT /permissions/modes` lo rechaza con 422 `PERMISSION_MODE_NOT_ALLOWED`. El rollback seguro es revertir el deploy, no volver de modo. Si una base quedó con un modo distinto de `ENFORCE` por una edición anterior, la recuperación es `delete from permission_module_mode` de esos módulos (consulta de abajo) o `PUT /permissions/modes` con `{"reason": "Volver a ENFORCE", "changes": [{"role": "<rol>", "module": "billing", "mode": "ENFORCE"}]}`, una fila por rol; el Director puede hacerlo porque `identity` está forzado en `ENFORCE`.
-
-`PUT /permissions/modes` con un motivo obligatorio (hasta 500 caracteres) y el cambio por rol y módulo:
-
-```json
-{"reason": "Se rompió el acceso de Docentes a avisos", "changes": [{"role": "DOCENTE", "module": "announcement", "mode": "LEGACY"}]}
-```
-
-Aplica al instante (se invalida la caché de la grilla al confirmar) y deja una entrada de auditoría `PERMISSION_GRID_CHANGED` con el modo anterior, el nuevo y el motivo. Un cambio que no modifica nada no audita. El rol `DIRECTOR` no se edita.
-
-En identity el aviso incluye la pantalla de la grilla (`/permissions/*`). Por eso `PUT /permissions/modes` rechaza con 422 `PERMISSION_MODE_NOT_ALLOWED` cualquier modo distinto de `ENFORCE` para los módulos que ya no tienen reglas por rol (la lista vive en `ModulesStillDecidedByLegacyRoles` y hoy está vacía (los modos desaparecen en R14); `ModulesStillDecidedByLegacyRolesTest` falla si la lista y las anotaciones `@RequiresPermission` con `legacyRoles` no coinciden, en los dos sentidos. Límite: el test solo ve anotaciones; las llamadas directas a `PermissionGate` con roles legacy las cubre la regla ArchUnit congelada, no esta lista).
-
-Revertir el deploy no alcanza si un modo ya quedó guardado, porque vive en la base. Recuperación por SQL (solo para bases donde se guardó un modo antes de esta validación):
-
-```sql
-delete from permission_module_mode where module in ('academicstructure', 'analytics', 'announcement', 'attendance', 'billing', 'certificate', 'dataimport', 'document', 'enrollment', 'evaluation', 'graduation', 'identity', 'notification', 'platform');
-```
-
-Después invalidar la caché de la grilla (reiniciar la aplicación o hacer cualquier cambio de la grilla). La API ya no permite llegar a ese estado.
-
-Si al Subdirector se le revoca `identity.read_permission_grid`, no se le puede volver a conceder por la API (el permiso es `fixed_to_director` y `PUT /permissions/grid` rechaza concederlo con 422): hace falta una migración que restaure la fila en `role_permission`.
-
-
-## Leer las discrepancias
-
-- `GET /permissions/discrepancies/summary`: por módulo, cantidad por dirección, total y última vez.
-- `GET /permissions/discrepancies?module=<módulo>`: detalle por rol y permiso con `direction` y `count`. Un módulo inexistente responde 422 `UNKNOWN_PERMISSION_MODULE`.
-
-Direcciones:
-
-- `LEGACY_ALLOWED_GRID_DENIED`: la regla vieja dejó pasar y la grilla habría negado. Pasar a `ENFORCE` le quitaría el acceso a alguien que hoy lo tiene.
-- `LEGACY_DENIED_GRID_ALLOWED`: la regla vieja negó y la grilla habría permitido. Pasar a `ENFORCE` le daría acceso a alguien que hoy no lo tiene.
-
-Los contadores se vuelcan a la base cada 30 segundos como máximo; las lecturas fuerzan el volcado antes de responder.
-
-## Criterio para salir de SHADOW
-
-Pasar un módulo a `ENFORCE` solo con cero discrepancias sin explicar durante al menos un ciclo de uso completo del módulo. Una discrepancia está explicada si corresponde a un cambio de grilla deliberado, registrado en la auditoría; el resto se corrige en la grilla (o en la regla vieja) y el conteo se vigila de nuevo.
-
-## Limpieza final de legacyRoles
-
-Quitar `legacyRoles` del código es una limpieza de código, no un cambio de configuración: después de ese deploy ya no existe regla vieja a la que volver y `PUT /permissions/modes` en `LEGACY` deja de tener efecto. Solo se hace con todos los módulos migrados en `ENFORCE` y estables. Revertirla exige un deploy.
-
-## El Director en ENFORCE
-
-El Director conserva todos los permisos de la grilla de forma implícita (decisión de Gabriel). Por eso, con Activo por defecto (V528), el Director queda habilitado también en las escrituras que antes le denegaba la regla vieja: 106 acciones, listadas en `backend/src/test/resources/security/permission-parity-exceptions.csv` (todas del Director, de denegado a permitido, Issue #1216). Es una discrepancia esperada, no un error. La excepción es intencional y el archivo no se vacía: `PermissionParityExceptionsTest` falla si aparece cualquier línea que no sea de ese tipo y `PermissionParityIT` y `GridSeedParityTest` fallan si una línea ya no ocurre o si aparece una discrepancia nueva. Las mismas 106 filas figuran con el Director en `ALLOW` en `authorization-matrix.csv`.
+Las notas siguientes describen cada migración de módulo a la grilla; las menciones a modos Legado o Sombra son históricas.
 
 ### Attendance
 
@@ -226,10 +176,3 @@ El módulo no tiene permisos en la grilla: sus cinco controllers son del alumno 
 ## Announcement
 
 Sin permisos en la grilla y sin migración, por decisión de Gabriel (24-nov). Sus dos endpoints son del alumno: `GET /me/announcements` y `POST /me/announcements/{id}/read` (`MeAnnouncementController`). No llevan `@RequiresPermission` y están exentos por endpoint en `CONTROLLERS_WITHOUT_ROLE_RULE` de `PermissionGateCoverageTest`. La exención es permanente: el servicio acota cada consulta y cada lectura al alumno autenticado (solo sus comunicados y sus destinatarios), así que no hace falta un permiso `announcement.read_own`. Ninguna fila de la grilla cambia de resultado ni se migra; las filas de `authorization-matrix.csv` documentan la regla real de cada rol.
-
-## Notas operativas
-
-- Los contadores de discrepancias anteriores a la migración V288 no guardaban la dirección: se les asignó una según la grilla de ese momento y es aproximada. Para un criterio de salida limpio, conviene reiniciar los contadores de un módulo al pasarlo a Sombra.
-- Los cambios de modo se auditan con la acción `PERMISSION_GRID_CHANGED` y el tipo `PERMISSION`, pero el identificador de la entidad es el de la fila de `permission_module_mode`, no el de un permiso del catálogo. El rol, el módulo y el modo anterior y nuevo están en los valores de antes y después, y el motivo en el motivo.
-- Pasar un rol a Activo con su grilla vacía en ese módulo le cierra el acceso a todo ese módulo. El sistema no lo impide: revisá la grilla y las discrepancias antes, y recordá que, mientras `legacyRoles` siga en el código, volver a Legado es posible con `PUT /permissions/modes` y no depende de la grilla, pero V528 no se deshace: los modos anteriores solo se recuperan del listado guardado.
-- Dos cambios de modo simultáneos sobre el mismo rol y módulo sin fila previa pueden hacer que el segundo responda 409: se repite el pedido. Solo el Director cambia modos, así que es poco probable.

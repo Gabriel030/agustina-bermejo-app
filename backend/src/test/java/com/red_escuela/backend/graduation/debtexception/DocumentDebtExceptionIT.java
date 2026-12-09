@@ -131,7 +131,6 @@ class DocumentDebtExceptionIT extends AbstractIntegrationTest {
 
     @BeforeEach
     void seedStudentsAndStaff() {
-        jdbc.update("insert into permission_module_mode (role, module, mode) values ('SUBDIRECTOR', 'document', 'ENFORCE') on conflict (role, module) do update set mode = 'ENFORCE'");
         permissionSnapshotCache.invalidate();
         MutableClock.INSTANCE.setDateTime(LocalDateTime.of(2026, 11, 10, 10, 0));
         transactions.executeWithoutResult(status -> {

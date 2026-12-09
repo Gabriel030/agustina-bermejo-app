@@ -64,7 +64,7 @@ class BillingRoleDecisionClassificationTest {
 
     private static boolean declaresRoleDecision(Path file) {
         try {
-            return Files.readAllLines(file).stream().filter(line -> !line.contains("legacyRoles")).anyMatch(line -> ROLE_DECISION.matcher(line).find());
+            return Files.readAllLines(file).stream().anyMatch(line -> ROLE_DECISION.matcher(line).find());
         } catch (IOException e) {
             throw new UncheckedIOException(e);
         }

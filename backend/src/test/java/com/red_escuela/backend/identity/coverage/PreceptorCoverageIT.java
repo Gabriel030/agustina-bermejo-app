@@ -76,7 +76,6 @@ class PreceptorCoverageIT extends AbstractIntegrationTest {
     void cleanUp() {
         jdbc.update("delete from preceptor_assignment");
         jdbc.update("delete from audit_log where entity_type in ('PRECEPTOR_ASSIGNMENT') or action = 'PRECEPTOR_ASSIGNED' and entity_type = 'PERSON'");
-        jdbc.update("delete from permission_module_mode where module = 'academicstructure'");
         permissionCache.invalidate();
     }
 
@@ -293,7 +292,6 @@ class PreceptorCoverageIT extends AbstractIntegrationTest {
 
     @Test
     void theSubdirectorStaysDeniedWhenAcademicstructureIsEnforcedAndAdministrativeHoldsTheGrant() throws Exception {
-        jdbc.update("insert into permission_module_mode (role, module, mode) values ('ADMINISTRATIVO', 'academicstructure', 'ENFORCE'), ('SUBDIRECTOR', 'academicstructure', 'ENFORCE') on conflict (role, module) do update set mode = 'ENFORCE'");
         permissionCache.invalidate();
 
         mockMvc.perform(get("/preceptor-coverage/uncovered").header("Authorization", bearer(administrative)))
@@ -304,7 +302,6 @@ class PreceptorCoverageIT extends AbstractIntegrationTest {
 
     @Test
     void removingTheGrantFromAdministrativeBlocksItWhenEnforced() throws Exception {
-        jdbc.update("insert into permission_module_mode (role, module, mode) values ('ADMINISTRATIVO', 'academicstructure', 'ENFORCE') on conflict (role, module) do update set mode = 'ENFORCE'");
         jdbc.update("delete from role_permission where role = 'ADMINISTRATIVO' and permission_id = (select id from permission where code = 'academicstructure.manage_preceptor_coverage')");
         permissionCache.invalidate();
         try {

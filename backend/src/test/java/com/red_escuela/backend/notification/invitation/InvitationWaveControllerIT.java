@@ -87,7 +87,6 @@ class InvitationWaveControllerIT extends AbstractIntegrationTest {
 
     @AfterEach
     void restore() {
-        jdbc.update("delete from permission_module_mode where module in ('notification', 'identity') and role = 'ADMINISTRATIVO'");
         jdbc.update("insert into role_permission (role, permission_id) select 'ADMINISTRATIVO', id from permission where code in ('notification.send_invitation_wave', 'notification.manage_invitation_waves', 'notification.read_invitation_waves', 'identity.read_students') on conflict do nothing");
         permissionCache.invalidate();
         cleanTables();
@@ -157,7 +156,6 @@ class InvitationWaveControllerIT extends AbstractIntegrationTest {
     }
 
     private void removePermissionFromAdministrativo(String module, String code) {
-        jdbc.update("insert into permission_module_mode (role, module, mode) values ('ADMINISTRATIVO', ?, 'ENFORCE') on conflict (role, module) do update set mode = 'ENFORCE'", module);
         jdbc.update("delete from role_permission where role = 'ADMINISTRATIVO' and permission_id = (select id from permission where code = ?)", code);
         permissionCache.invalidate();
     }

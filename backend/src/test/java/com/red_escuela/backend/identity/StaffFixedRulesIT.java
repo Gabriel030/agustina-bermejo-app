@@ -11,8 +11,7 @@ import com.red_escuela.backend.shared.permission.PermissionSnapshotCache;
 import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.ValueSource;
+import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
@@ -37,11 +36,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
 @Transactional
-class StaffFixedRulesPermissionModesIT extends AbstractIntegrationTest {
+class StaffFixedRulesIT extends AbstractIntegrationTest {
 
     private static final AtomicInteger SEQUENCE = new AtomicInteger();
-    private static final List<String> MODULES = List.of("identity", "academicstructure");
-    private static final List<String> ACTOR_ROLES = List.of("ADMINISTRATIVO", "DIRECTOR", "DOCENTE");
 
     @Autowired private MockMvc mockMvc;
     @Autowired private ObjectMapper objectMapper;
@@ -57,10 +54,8 @@ class StaffFixedRulesPermissionModesIT extends AbstractIntegrationTest {
         permissionCache.invalidate();
     }
 
-    @ParameterizedTest
-    @ValueSource(strings = {"ENFORCE"})
-    void staffListShowsEachActorOnlyTheRolesItsFixedVisibilityRuleAllows(String mode) throws Exception {
-        setModeForActors(mode);
+    @Test
+    void staffListShowsEachActorOnlyTheRolesItsFixedVisibilityRuleAllows() throws Exception {
         Person administrative = person("ADMINISTRATIVO");
         Person director = person("DIRECTOR");
         Person teacher = person("DOCENTE");
@@ -77,10 +72,8 @@ class StaffFixedRulesPermissionModesIT extends AbstractIntegrationTest {
                 otherAdministrative.getId());
     }
 
-    @ParameterizedTest
-    @ValueSource(strings = {"ENFORCE"})
-    void staffCreationIsLimitedToTheRolesTheActorRoleMayAssign(String mode) throws Exception {
-        setModeForActors(mode);
+    @Test
+    void staffCreationIsLimitedToTheRolesTheActorRoleMayAssign() throws Exception {
         Person administrative = person("ADMINISTRATIVO");
         Person director = person("DIRECTOR");
 
@@ -94,10 +87,8 @@ class StaffFixedRulesPermissionModesIT extends AbstractIntegrationTest {
         assertThat(createStaffAs(director, "PRECEPTOR")).isEqualTo(403);
     }
 
-    @ParameterizedTest
-    @ValueSource(strings = {"ENFORCE"})
-    void staffAssignmentsRecordAccessFollowsTheFixedVisibilityRule(String mode) throws Exception {
-        setModeForActors(mode);
+    @Test
+    void staffAssignmentsRecordAccessFollowsTheFixedVisibilityRule() throws Exception {
         Person administrative = person("ADMINISTRATIVO");
         Person director = person("DIRECTOR");
         Person teacher = person("DOCENTE");
@@ -109,16 +100,6 @@ class StaffFixedRulesPermissionModesIT extends AbstractIntegrationTest {
         assertThat(assignmentsStatus(director, subdirector)).isEqualTo(200);
         assertThat(assignmentsStatus(teacher, teacher)).isEqualTo(200);
         assertThat(assignmentsStatus(teacher, otherTeacher)).isEqualTo(404);
-    }
-
-    private void setModeForActors(String mode) {
-        for (String role : ACTOR_ROLES) {
-            for (String module : MODULES) {
-                jdbc.update("insert into permission_module_mode (role, module, mode) values (?, ?, ?) "
-                        + "on conflict (role, module) do update set mode = excluded.mode", role, module, mode);
-            }
-        }
-        permissionCache.invalidate();
     }
 
     private List<Long> listedStaffIds(Person actor) throws Exception {

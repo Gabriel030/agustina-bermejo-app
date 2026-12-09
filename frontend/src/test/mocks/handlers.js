@@ -25,7 +25,7 @@ import { informativeSessionHandlers } from '@/test/mocks/informativeSessionHandl
 import { recipientsPageResponse } from '@/test/mocks/announcementRecipientsHandler';
 
 import { staffMember, staffRoleChangeImpact } from '@/test/fixtures/staffRoleChange';
-import { permissionCatalog, permissionDiscrepancy, permissionDiscrepancySummary, permissionGrid } from '@/test/fixtures/permissions';
+import { permissionCatalog, permissionGrid } from '@/test/fixtures/permissions';
 
 const API = 'http://localhost:8080';
 
@@ -798,11 +798,6 @@ export const handlers = [
   http.get(`${API}/permissions/catalog`, () => HttpResponse.json(permissionCatalog())),
   http.get(`${API}/permissions/grid`, () => HttpResponse.json(permissionGrid())),
   http.put(`${API}/permissions/grid`, () => HttpResponse.json(permissionGrid())),
-  http.put(`${API}/permissions/modes`, () => HttpResponse.json(permissionGrid())),
-  http.get(`${API}/permissions/discrepancies/summary`, () => HttpResponse.json(permissionDiscrepancySummary())),
-  http.get(`${API}/permissions/discrepancies`, () =>
-    HttpResponse.json({ items: [permissionDiscrepancy()], page: 0, size: 50, totalElements: 1 }),
-  ),
   ...constanciasHandlers,
   ...subjectEquivalenceHandlers,
   ...termClosureHandlers,

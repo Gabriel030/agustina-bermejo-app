@@ -7,7 +7,6 @@ import com.red_escuela.backend.billing.authorization.domain.OwnAuthorizationRequ
 import com.red_escuela.backend.identity.entity.Person;
 import com.red_escuela.backend.shared.permission.InMemoryPermissionPolicyStore;
 import com.red_escuela.backend.shared.permission.PermissionGate;
-import com.red_escuela.backend.shared.permission.PermissionMode;
 import com.red_escuela.backend.shared.permission.PermissionSnapshot;
 import com.red_escuela.backend.shared.permission.PermissionSnapshotCache;
 import org.junit.jupiter.api.AfterEach;
@@ -32,27 +31,20 @@ class AuthorizationCallerAccessTest {
     private static final String DECIDE = "billing.decide_authorization_request";
     private static final long REQUESTER_ID = 7L;
     private static final long DECIDER_ID = 9L;
-    private static final PermissionMode[] GATE_MODES = {PermissionMode.ENFORCE};
-    private static final PermissionMode[] MODES_WITHOUT_LEGACY_ROLES = {PermissionMode.LEGACY, PermissionMode.SHADOW};
 
     private final InMemoryPermissionPolicyStore store = new InMemoryPermissionPolicyStore();
     private final AuthorizationCallerAccess access = new AuthorizationCallerAccess(
-            new PermissionGate(new PermissionSnapshotCache(store, Clock.systemUTC()), (role, permission, legacyDecision, permissionDecision) -> {
-            }));
+            new PermissionGate(new PermissionSnapshotCache(store, Clock.systemUTC())));
 
     @AfterEach
     void clearContext() {
         SecurityContextHolder.clearContext();
     }
 
-    private void useGrid(PermissionMode mode, Map<String, Set<String>> grantsByRole) {
-        Map<String, PermissionMode> modes = Map.of(
-                PermissionSnapshot.modeKey("DIRECTOR", "billing"), mode,
-                PermissionSnapshot.modeKey("ADMINISTRATIVO", "billing"), mode,
-                PermissionSnapshot.modeKey("PRECEPTOR", "billing"), mode);
+    private void useGrid(Map<String, Set<String>> grantsByRole) {
         Map<String, Set<String>> grants = new HashMap<>(grantsByRole);
         grants.putIfAbsent("DIRECTOR", Set.of(READ, DECIDE));
-        store.replace(new PermissionSnapshot(grants, modes));
+        store.replace(new PermissionSnapshot(grants));
     }
 
     private void callerWithRoles(String... roles) {
@@ -91,98 +83,68 @@ class AuthorizationCallerAccessTest {
     }
 
     @Test
-    void givenLegacyOrShadowMode_whenAnAdministrativeScopesTheInbox_thenTheMigratedReadIsDenied() {
-        for (PermissionMode mode : MODES_WITHOUT_LEGACY_ROLES) {
-            useGrid(mode, administrativeReads());
-            callerWithRoles("ADMINISTRATIVO");
+    void givenDirector_whenScopingTheInbox_thenSeesEveryRequest() {
+        useGrid(administrativeReads());
+        callerWithRoles("DIRECTOR");
 
-            assertThatThrownBy(access::scopeOfCurrentCaller).isInstanceOf(AuthorizationInboxAccessDeniedException.class);
-        }
+        assertThat(access.scopeOfCurrentCaller().includes(requestedBy(REQUESTER_ID))).isTrue();
     }
 
     @Test
-    void givenDirectorInEitherMode_whenScopingTheInbox_thenSeesEveryRequest() {
-        for (PermissionMode mode : GATE_MODES) {
-            useGrid(mode, administrativeReads());
-            callerWithRoles("DIRECTOR");
+    void givenAdministrative_whenScopingTheInbox_thenSeesOnlyOwnRequests() {
+        useGrid(administrativeReads());
+        callerWithRoles("ADMINISTRATIVO");
 
-            assertThat(access.scopeOfCurrentCaller().includes(requestedBy(REQUESTER_ID))).isTrue();
-        }
+        assertSeesOnlyOwnRequests();
     }
 
     @Test
-    void givenAdministrativeInEitherMode_whenScopingTheInbox_thenSeesOnlyOwnRequests() {
-        for (PermissionMode mode : GATE_MODES) {
-            useGrid(mode, administrativeReads());
-            callerWithRoles("ADMINISTRATIVO");
+    void givenSubdirector_whenScopingTheInbox_thenSeesOnlyOwnRequestsLikeAnAdministrative() {
+        useGrid(administrativeReads());
+        callerWithRoles("SUBDIRECTOR", "ADMINISTRATIVO");
 
-            assertSeesOnlyOwnRequests();
-        }
+        assertSeesOnlyOwnRequests();
     }
 
     @Test
-    void givenSubdirectorInEitherMode_whenScopingTheInbox_thenSeesOnlyOwnRequestsLikeAnAdministrative() {
-        for (PermissionMode mode : GATE_MODES) {
-            useGrid(mode, administrativeReads());
-            callerWithRoles("SUBDIRECTOR", "ADMINISTRATIVO");
-
-            assertSeesOnlyOwnRequests();
-        }
-    }
-
-    @Test
-    void givenDelegatedReaderInEnforce_whenScopingTheInbox_thenSeesOnlyOwnRequests() {
-        useGrid(PermissionMode.ENFORCE, preceptorDelegatedReadAndDecide());
+    void givenDelegatedReader_whenScopingTheInbox_thenSeesOnlyOwnRequests() {
+        useGrid(preceptorDelegatedReadAndDecide());
         callerWithRoles("PRECEPTOR");
 
         assertSeesOnlyOwnRequests();
     }
 
     @Test
-    void givenDelegatedReaderInLegacy_whenScopingTheInbox_thenIsDenied() {
-        useGrid(PermissionMode.LEGACY, preceptorDelegatedReadAndDecide());
+    void givenRoleWithoutTheReadGrant_whenScopingTheInbox_thenIsDenied() {
+        useGrid(administrativeReads());
         callerWithRoles("PRECEPTOR");
 
         assertThatThrownBy(access::scopeOfCurrentCaller).isInstanceOf(AuthorizationInboxAccessDeniedException.class);
     }
 
     @Test
-    void givenRoleWithoutTheReadGrantInEnforce_whenScopingTheInbox_thenIsDenied() {
-        useGrid(PermissionMode.ENFORCE, administrativeReads());
-        callerWithRoles("PRECEPTOR");
+    void givenDirector_whenDecidingARequestOfSomeoneElse_thenIsAllowed() {
+        useGrid(administrativeReads());
+        callerWithRoles("DIRECTOR");
 
-        assertThatThrownBy(access::scopeOfCurrentCaller).isInstanceOf(AuthorizationInboxAccessDeniedException.class);
+        access.requireMayDecide(requestedBy(REQUESTER_ID), decider());
     }
 
     @Test
-    void givenDirectorInEitherMode_whenDecidingARequestOfSomeoneElse_thenIsAllowed() {
-        for (PermissionMode mode : GATE_MODES) {
-            useGrid(mode, administrativeReads());
-            callerWithRoles("DIRECTOR");
+    void givenDirector_whenDecidingOwnRequest_thenIsRefused() {
+        useGrid(administrativeReads());
+        callerWithRoles("DIRECTOR");
 
-            access.requireMayDecide(requestedBy(REQUESTER_ID), decider());
-        }
+        assertThatThrownBy(() -> access.requireMayDecide(requestedBy(DECIDER_ID), decider())).isInstanceOf(OwnAuthorizationRequestDecisionException.class);
     }
 
     @Test
-    void givenDirectorInEitherMode_whenDecidingOwnRequest_thenIsRefused() {
-        for (PermissionMode mode : GATE_MODES) {
-            useGrid(mode, administrativeReads());
-            callerWithRoles("DIRECTOR");
+    void givenAdministrativeSubdirectorOrDelegate_whenDecidingARequest_thenIsRefusedEvenWithTheGridGrant() {
+        useGrid(preceptorDelegatedReadAndDecide());
+        for (String[] roles : new String[][]{{"ADMINISTRATIVO"}, {"SUBDIRECTOR", "ADMINISTRATIVO"}, {"PRECEPTOR"}}) {
+            callerWithRoles(roles);
 
-            assertThatThrownBy(() -> access.requireMayDecide(requestedBy(DECIDER_ID), decider())).isInstanceOf(OwnAuthorizationRequestDecisionException.class);
-        }
-    }
-
-    @Test
-    void givenAdministrativeSubdirectorOrDelegateInEitherMode_whenDecidingARequest_thenIsRefusedEvenWithTheGridGrant() {
-        for (PermissionMode mode : GATE_MODES) {
-            useGrid(mode, preceptorDelegatedReadAndDecide());
-            for (String[] roles : new String[][]{{"ADMINISTRATIVO"}, {"SUBDIRECTOR", "ADMINISTRATIVO"}, {"PRECEPTOR"}}) {
-                callerWithRoles(roles);
-
-                assertThatThrownBy(() -> access.requireMayDecide(requestedBy(REQUESTER_ID), decider())).isInstanceOf(AuthorizationRequestAccessDeniedException.class);
-            }
+            assertThatThrownBy(() -> access.requireMayDecide(requestedBy(REQUESTER_ID), decider())).isInstanceOf(AuthorizationRequestAccessDeniedException.class);
         }
     }
 }

@@ -16,13 +16,13 @@ class GateProbeController {
     }
 
     @GetMapping("/probe/controller")
-    @PreAuthorize("@permissionGate.allows(authentication, 'probe.read', 'ROLE_DOCENTE', 'ROLE_DIRECTOR')")
+    @PreAuthorize("@permissionGate.allows(authentication, 'probe.read')")
     String controllerGate() {
         return "controller-ok";
     }
 
     @GetMapping("/probe/single")
-    @PreAuthorize("@permissionGate.allows(authentication, 'probe.single', 'ROLE_DIRECTOR')")
+    @PreAuthorize("@permissionGate.allows(authentication, 'probe.single')")
     String singleRole() {
         return "single-ok";
     }
@@ -33,26 +33,14 @@ class GateProbeController {
     }
 
     @GetMapping("/probe/meta")
-    @RequiresPermission(code = "probe.meta", legacyRoles = "ROLE_DOCENTE,ROLE_DIRECTOR")
+    @RequiresPermission(code = "probe.meta")
     String metaGate() {
         return "meta-ok";
     }
 
-    @GetMapping("/probe/no-legacy-roles")
-    @RequiresPermission(code = "probe.nolegacy")
-    String withoutLegacyRoles() {
-        return "no-legacy-roles-ok";
-    }
-
     @GetMapping("/probe/no-inheritance")
-    @RequiresPermissionWithoutInheritance(code = "probe.noinherit", legacyRoles = "DIRECTOR,ADMINISTRATIVO")
+    @RequiresPermissionWithoutInheritance(code = "probe.noinherit")
     String withoutInheritance() {
         return "no-inheritance-ok";
-    }
-
-    @GetMapping("/probe/legacy")
-    @PreAuthorize("hasAnyRole('DOCENTE', 'DIRECTOR')")
-    String legacyRule() {
-        return "legacy-ok";
     }
 }

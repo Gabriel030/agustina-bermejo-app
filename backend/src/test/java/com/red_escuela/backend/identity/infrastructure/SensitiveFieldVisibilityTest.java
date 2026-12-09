@@ -2,7 +2,6 @@ package com.red_escuela.backend.identity.infrastructure;
 
 import com.red_escuela.backend.shared.permission.InMemoryPermissionPolicyStore;
 import com.red_escuela.backend.shared.permission.PermissionGate;
-import com.red_escuela.backend.shared.permission.PermissionMode;
 import com.red_escuela.backend.shared.permission.PermissionSnapshot;
 import com.red_escuela.backend.shared.permission.PermissionSnapshotCache;
 import org.junit.jupiter.api.AfterEach;
@@ -26,7 +25,7 @@ class SensitiveFieldVisibilityTest {
 
     private final InMemoryPermissionPolicyStore store = new InMemoryPermissionPolicyStore();
     private final SensitiveFieldVisibility visibility = new SensitiveFieldVisibility(
-            new PermissionGate(new PermissionSnapshotCache(store, Clock.systemUTC()), (role, permission, legacy, granted) -> { }));
+            new PermissionGate(new PermissionSnapshotCache(store, Clock.systemUTC())));
 
     @AfterEach
     void clearSecurityContext() {
@@ -38,18 +37,13 @@ class SensitiveFieldVisibilityTest {
         SecurityContextHolder.getContext().setAuthentication(new UsernamePasswordAuthenticationToken("1", "n/a", authorities));
     }
 
-    private void gridIs(PermissionMode mode, Map<String, Set<String>> grants) {
-        Map<String, PermissionMode> modes = Map.of(
-                "ADMINISTRATIVO|identity", mode,
-                "SUBDIRECTOR|identity", mode,
-                "PRECEPTOR|identity", mode,
-                "DIRECTOR|identity", mode);
-        store.replace(new PermissionSnapshot(grants, modes));
+    private void gridIs(Map<String, Set<String>> grants) {
+        store.replace(new PermissionSnapshot(grants));
     }
 
     @Test
     void givenSeededGrid_whenDirectorAsks_thenSeesBothSensitiveFields() {
-        gridIs(PermissionMode.ENFORCE, Map.of("DIRECTOR", ALL_CODES, "ADMINISTRATIVO", Set.of(WITHDRAWAL_REASON)));
+        gridIs(Map.of("DIRECTOR", ALL_CODES, "ADMINISTRATIVO", Set.of(WITHDRAWAL_REASON)));
         actAs("DIRECTOR");
 
         assertThat(visibility.currentActorSeesStudentWithdrawalReason()).isTrue();
@@ -58,7 +52,7 @@ class SensitiveFieldVisibilityTest {
 
     @Test
     void givenSeededGrid_whenAdministrativeAsks_thenSeesReasonButNotFailedAttempts() {
-        gridIs(PermissionMode.ENFORCE, Map.of("DIRECTOR", ALL_CODES, "ADMINISTRATIVO", Set.of(WITHDRAWAL_REASON)));
+        gridIs(Map.of("DIRECTOR", ALL_CODES, "ADMINISTRATIVO", Set.of(WITHDRAWAL_REASON)));
         actAs("ADMINISTRATIVO");
 
         assertThat(visibility.currentActorSeesStudentWithdrawalReason()).isTrue();
@@ -67,7 +61,7 @@ class SensitiveFieldVisibilityTest {
 
     @Test
     void givenSeededGrid_whenDeputyDirectorAsks_thenDoesNotSeeWithdrawalReason() {
-        gridIs(PermissionMode.ENFORCE, Map.of("DIRECTOR", ALL_CODES, "ADMINISTRATIVO", Set.of(WITHDRAWAL_REASON)));
+        gridIs(Map.of("DIRECTOR", ALL_CODES, "ADMINISTRATIVO", Set.of(WITHDRAWAL_REASON)));
         actAs("SUBDIRECTOR");
 
         assertThat(visibility.currentActorSeesStudentWithdrawalReason()).isFalse();
@@ -75,7 +69,7 @@ class SensitiveFieldVisibilityTest {
 
     @Test
     void givenSeededGrid_whenDeputyDirectorAlsoHoldsAdministrativeRole_thenDoesNotSeeWithdrawalReason() {
-        gridIs(PermissionMode.ENFORCE, Map.of("DIRECTOR", ALL_CODES, "ADMINISTRATIVO", Set.of(WITHDRAWAL_REASON)));
+        gridIs(Map.of("DIRECTOR", ALL_CODES, "ADMINISTRATIVO", Set.of(WITHDRAWAL_REASON)));
         actAs("SUBDIRECTOR", "ADMINISTRATIVO");
 
         assertThat(visibility.currentActorSeesStudentWithdrawalReason()).isFalse();
@@ -83,7 +77,7 @@ class SensitiveFieldVisibilityTest {
 
     @Test
     void givenSeededGrid_whenPreceptorAsks_thenSeesNeitherField() {
-        gridIs(PermissionMode.ENFORCE, Map.of("DIRECTOR", ALL_CODES, "ADMINISTRATIVO", Set.of(WITHDRAWAL_REASON)));
+        gridIs(Map.of("DIRECTOR", ALL_CODES, "ADMINISTRATIVO", Set.of(WITHDRAWAL_REASON)));
         actAs("PRECEPTOR");
 
         assertThat(visibility.currentActorSeesStudentWithdrawalReason()).isFalse();
@@ -92,7 +86,7 @@ class SensitiveFieldVisibilityTest {
 
     @Test
     void givenEnforceMode_whenGridGrantsWithdrawalReasonToPreceptor_thenPreceptorSeesIt() {
-        gridIs(PermissionMode.ENFORCE, Map.of("PRECEPTOR", Set.of(WITHDRAWAL_REASON)));
+        gridIs(Map.of("PRECEPTOR", Set.of(WITHDRAWAL_REASON)));
         actAs("PRECEPTOR");
 
         assertThat(visibility.currentActorSeesStudentWithdrawalReason()).isTrue();
@@ -100,7 +94,7 @@ class SensitiveFieldVisibilityTest {
 
     @Test
     void givenEnforceMode_whenGridDoesNotGrantWithdrawalReasonToAdministrative_thenAdministrativeDoesNotSeeIt() {
-        gridIs(PermissionMode.ENFORCE, Map.of());
+        gridIs(Map.of());
         actAs("ADMINISTRATIVO");
 
         assertThat(visibility.currentActorSeesStudentWithdrawalReason()).isFalse();
@@ -108,7 +102,7 @@ class SensitiveFieldVisibilityTest {
 
     @Test
     void givenEnforceMode_whenGridGrantsWithdrawalReasonToAdministrative_thenDeputyDirectorStillDoesNotInheritIt() {
-        gridIs(PermissionMode.ENFORCE, Map.of("ADMINISTRATIVO", Set.of(WITHDRAWAL_REASON)));
+        gridIs(Map.of("ADMINISTRATIVO", Set.of(WITHDRAWAL_REASON)));
         actAs("SUBDIRECTOR", "ADMINISTRATIVO");
 
         assertThat(visibility.currentActorSeesStudentWithdrawalReason()).isFalse();
@@ -116,7 +110,7 @@ class SensitiveFieldVisibilityTest {
 
     @Test
     void givenEnforceMode_whenGridGrantsWithdrawalReasonToDeputyDirector_thenDeputyDirectorSeesIt() {
-        gridIs(PermissionMode.ENFORCE, Map.of("SUBDIRECTOR", Set.of(WITHDRAWAL_REASON)));
+        gridIs(Map.of("SUBDIRECTOR", Set.of(WITHDRAWAL_REASON)));
         actAs("SUBDIRECTOR");
 
         assertThat(visibility.currentActorSeesStudentWithdrawalReason()).isTrue();
@@ -124,7 +118,7 @@ class SensitiveFieldVisibilityTest {
 
     @Test
     void givenEnforceMode_whenGridGrantsFailedAttemptsToAdministrative_thenAdministrativeSeesThem() {
-        gridIs(PermissionMode.ENFORCE, Map.of("ADMINISTRATIVO", Set.of(FAILED_ATTEMPTS)));
+        gridIs(Map.of("ADMINISTRATIVO", Set.of(FAILED_ATTEMPTS)));
         actAs("ADMINISTRATIVO");
 
         assertThat(visibility.currentActorSeesStaffFailedLoginAttempts()).isTrue();
@@ -132,7 +126,7 @@ class SensitiveFieldVisibilityTest {
 
     @Test
     void givenEnforceMode_whenGridDoesNotGrantFailedAttemptsToDeputyDirector_thenDeputyDirectorDoesNotSeeThem() {
-        gridIs(PermissionMode.ENFORCE, Map.of("SUBDIRECTOR", Set.of()));
+        gridIs(Map.of("SUBDIRECTOR", Set.of()));
         actAs("SUBDIRECTOR");
 
         assertThat(visibility.currentActorSeesStaffFailedLoginAttempts()).isFalse();
@@ -140,7 +134,7 @@ class SensitiveFieldVisibilityTest {
 
     @Test
     void givenEnforceMode_whenDirectorIsGrantedBothCodesInTheGrid_thenDirectorSeesBothFields() {
-        gridIs(PermissionMode.ENFORCE, Map.of("DIRECTOR", ALL_CODES));
+        gridIs(Map.of("DIRECTOR", ALL_CODES));
         actAs("DIRECTOR");
 
         assertThat(visibility.currentActorSeesStudentWithdrawalReason()).isTrue();
@@ -149,7 +143,7 @@ class SensitiveFieldVisibilityTest {
 
     @Test
     void givenNoAuthentication_whenAsked_thenSeesNeitherField() {
-        gridIs(PermissionMode.ENFORCE, Map.of());
+        gridIs(Map.of());
 
         assertThat(visibility.currentActorSeesStudentWithdrawalReason()).isFalse();
         assertThat(visibility.currentActorSeesStaffFailedLoginAttempts()).isFalse();
