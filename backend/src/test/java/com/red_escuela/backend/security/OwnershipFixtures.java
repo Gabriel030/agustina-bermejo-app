@@ -576,6 +576,7 @@ final class OwnershipFixtures {
         return body.replace("${programPlanOptionId}", String.valueOf(programPlanOptionId))
                 .replace("${coursePlanOptionId}", String.valueOf(coursePlanOptionId))
                 .replace("${sectionId}", String.valueOf(sectionId))
+                .replace("${sectionEnrollmentId}", String.valueOf(sectionEnrollmentId))
                 .replace("${courseSectionEnrollmentId}", String.valueOf(courseSectionEnrollmentId));
     }
 
