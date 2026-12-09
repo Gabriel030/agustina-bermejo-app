@@ -127,6 +127,10 @@ resolve_smoke_url() {
   printf '%s' "$url"
 }
 
+diagnostic_marks_destructive() {
+  grep -q '\[DESTRUCTIVO\]' "$1"
+}
+
 check_backup_dir() {
   [ -n "${BACKUP_DIR:-}" ] || die "Falta la variable BACKUP_DIR: directorio fuera del volumen de Docker donde guardar la copia."
   [ -d "$BACKUP_DIR" ] || die "BACKUP_DIR ($BACKUP_DIR) no existe. Crearlo antes (fuera del volumen de Docker)."
@@ -204,7 +208,7 @@ print_restore_steps() {
 Las migraciones ya corrieron: Flyway no se deshace y este script NO restaura la base solo.
 Para volver atrás (se pierde lo cargado desde la copia), ejecutar:
 
-  deploy/rollback.sh $previous --restore $backup --env-file $ENV_FILE
+  BACKUP_DIR=${BACKUP_DIR:-<directorio-de-copias>} deploy/rollback.sh $previous --restore $backup --env-file $ENV_FILE
 
 o, a mano (runbook «Rollback», con migraciones nuevas):
 

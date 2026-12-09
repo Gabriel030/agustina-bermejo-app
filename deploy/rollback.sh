@@ -97,6 +97,8 @@ if [ -n "$restore_file" ]; then
       rm -f "$pre_rollback_file.partial"
       die "La copia de la base actual salió vacía: no se restaura sin copia."
     fi
+    compose exec -T postgres pg_restore -l < "$pre_rollback_file.partial" >/dev/null 2>&1 \
+      || { rm -f "$pre_rollback_file.partial"; die "La copia de la base actual no es legible por pg_restore: no se restaura sin copia."; }
     mv "$pre_rollback_file.partial" "$pre_rollback_file"
     say "Copia de la base actual: $pre_rollback_file"
   fi

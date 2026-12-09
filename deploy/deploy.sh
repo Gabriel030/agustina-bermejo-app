@@ -205,7 +205,7 @@ else
   for file in $pending; do say "  - $file"; done
   checks_failed=false
   git show "refs/tags/$tag:$CHECKS_PATH" \
-    | compose exec -T postgres sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -X -q -v ON_ERROR_STOP=1' > "$checks_output" 2>&1 \
+    | compose exec -T postgres sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -X -q' > "$checks_output" 2>&1 \
     || checks_failed=true
   say "Salida del diagnóstico guardada en $checks_output (guardarla antes del release; V528 es IRREVERSIBLE)."
   reason=""
@@ -215,7 +215,7 @@ else
     reason="la salida del diagnóstico no es la esperada (falta su leyenda)"
   elif grep -q 'ERROR:' "$checks_output"; then
     reason="el diagnóstico informó errores de SQL"
-  elif grep -qE '\[DESTRUCTIVO\]|ABORTA|DESCARTA|BORRA|IRREVERSIBLE' "$checks_output"; then
+  elif diagnostic_marks_destructive "$checks_output"; then
     reason="el release trae migraciones destructivas o irreversibles"
   fi
   if [ -n "$reason" ]; then

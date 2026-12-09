@@ -31,7 +31,7 @@ where e.payment_id is not null
 
 select :current_version < 123 as run_block \gset
 \if :run_block
-\echo [V123] Pagos legacy que V123 DESCARTA (tabla legacy_payment se borra sin backfill):
+\echo [DESTRUCTIVO] [V123] Pagos legacy que V123 DESCARTA (tabla legacy_payment se borra sin backfill):
 select count(*) as legacy_payment_rows, coalesce(sum(amount), 0) as legacy_payment_total from legacy_payment;
 \endif
 
@@ -52,7 +52,7 @@ select status, count(*) as scholarships from scholarship group by status order b
 
 select :current_version < 132 as run_block \gset
 \if :run_block
-\echo [V132] Becas legacy NO activas que V132 DESCARTA junto con sus cuotas:
+\echo [DESTRUCTIVO] [V132] Becas legacy NO activas que V132 DESCARTA junto con sus cuotas:
 select count(*) as scholarship_installments from scholarship_installment;
 \endif
 
@@ -80,7 +80,7 @@ where s.effective_to is null
 
 select :current_version < 139 as run_block \gset
 \if :run_block
-\echo [V139] Promociones legacy que V139 DESCARTA:
+\echo [DESTRUCTIVO] [V139] Promociones legacy que V139 DESCARTA:
 select (select count(*) from promotion) as promotions, (select count(*) from promotion_redemption) as redemptions;
 \endif
 
@@ -96,7 +96,7 @@ from invoice_discount group by discount_type order by discount_type;
 select :current_version < 160 as run_block \gset
 \if :run_block
 \echo
-\echo [V160] Inscripciones cuyo payment_status se copia a enrollment_payment_standing y se BORRA de la inscripcion (irreversible); last_closed_month = mes anterior a la fecha de migracion:
+\echo [DESTRUCTIVO] [V160] Inscripciones cuyo payment_status se copia a enrollment_payment_standing y se BORRA de la inscripcion (irreversible); last_closed_month = mes anterior a la fecha de migracion:
 select 'program_enrollment' as source, payment_status, count(*) from program_enrollment group by payment_status
 union all
 select 'course_enrollment', payment_status, count(*) from course_enrollment group by payment_status order by 1, 2;
@@ -105,7 +105,7 @@ select 'course_enrollment', payment_status, count(*) from course_enrollment grou
 select :current_version < 172 as run_block \gset
 \if :run_block
 \echo
-\echo [V172] Calificaciones duplicadas que V172 BORRA (conserva el id mayor) por inscripcion + tipo + secuencia:
+\echo [DESTRUCTIVO] [V172] Calificaciones duplicadas que V172 BORRA (conserva el id mayor) por inscripcion + tipo + secuencia:
 select 'program' as target, program_section_enrollment_id as enrollment_id, type, sequence_number,
        count(*) as copies, count(*) - 1 as rows_deleted,
        array_agg(id order by id) as ids, array_agg(score order by id) as scores, array_agg(exam_board_id order by id) as exam_boards
@@ -121,7 +121,7 @@ order by 1, 2, 3, 4;
 
 select :current_version < 172 as run_block \gset
 \if :run_block
-\echo [V172] Total de filas de grade_item que se borraran (cero esperado):
+\echo [DESTRUCTIVO] [V172] Total de filas de grade_item que se borraran (cero esperado):
 select coalesce(sum(copies - 1), 0) as grade_items_to_delete from (
     select count(*) as copies from grade_item where program_section_enrollment_id is not null
     group by program_section_enrollment_id, type, coalesce(sequence_number, -1) having count(*) > 1
@@ -376,7 +376,7 @@ end $$;
 select :current_version < 214 as run_block \gset
 \if :run_block
 \echo
-\echo [V214] Columnas legado de institution que V214 DESCARTA (si sms_password > 0, rotar esa credencial en el proveedor de SMS: docs/release/institution-sms-credential.md):
+\echo [DESTRUCTIVO] [V214] Columnas legado de institution que V214 DESCARTA (si sms_password > 0, rotar esa credencial en el proveedor de SMS: docs/release/institution-sms-credential.md):
 select count(*) filter (where facebook is not null) as facebook,
        count(*) filter (where tweeter is not null) as tweeter,
        count(*) filter (where pref_notas is not null) as pref_notas,
@@ -391,7 +391,7 @@ from institution;
 select :current_version < 215 as run_block \gset
 \if :run_block
 \echo
-\echo [V215] Filas de billing_period que V215 DESCARTA (configuracion sin efecto en la facturacion; solo informativo):
+\echo [DESTRUCTIVO] [V215] Filas de billing_period que V215 DESCARTA (configuracion sin efecto en la facturacion; solo informativo):
 select count(*) as billing_period_rows from billing_period;
 \endif
 

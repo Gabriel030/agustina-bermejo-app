@@ -64,7 +64,11 @@ case "$all" in
     if [ "$STUB_MIGRATE" = 1 ]; then echo "$STUB_NEW_VERSION" > "$STUB_DIR/db_version"; fi
     exit 0 ;;
   *pg_dump*) printf '%s' "$STUB_DUMP_CONTENT"; exit "$STUB_DUMP_RC" ;;
-  *pg_restore\ -l*) cat >/dev/null; exit "$STUB_RESTORE_LIST_RC" ;;
+  *pg_restore\ -l*)
+    cat >/dev/null
+    echo x >> "$STUB_DIR/list_calls"
+    if [ "$STUB_RESTORE_LIST_FAIL_FROM" -gt 0 ] && [ "$(wc -l < "$STUB_DIR/list_calls")" -ge "$STUB_RESTORE_LIST_FAIL_FROM" ]; then exit 1; fi
+    exit "$STUB_RESTORE_LIST_RC" ;;
   *pg_restore\ -U*) cat >/dev/null; exit "$STUB_RESTORE_RC" ;;
   *"exec -T postgres sh -c"*)
     input="$(cat)"
@@ -104,7 +108,7 @@ new_scenario() {
   export STUB_DUMP_CONTENT="dump-bytes" STUB_DUMP_RC=0 STUB_HEALTH=healthy
   export STUB_SMOKE_RC=0 STUB_MIGRATE=0
   export STUB_RUNNING_IMAGE="agustina-bermejo-backend:v1.0.0" STUB_MISSING_IMAGE="" STUB_FAIL_CHECKOUT_REF=""
-  export STUB_RESTORE_LIST_RC=0 STUB_RESTORE_RC=0 STUB_CHECKS_RC=0
+  export STUB_RESTORE_LIST_RC=0 STUB_RESTORE_LIST_FAIL_FROM=0 STUB_RESTORE_RC=0 STUB_CHECKS_RC=0
   export STUB_CHECKS_SQL="select 1"
   export STUB_CHECKS_OUTPUT="===== Diagnostico de solo lectura previo a las migraciones pendientes ====="
   output="$scenario/output.txt"
@@ -119,6 +123,27 @@ run_deploy() {
 calls() { cat "$STUB_DIR/calls.log"; }
 
 ORIGINAL_PATH="$PATH"
+
+. "$script_dir/deploy-common.sh"
+checks_sql="$script_dir/../docs/release/pre-migration-checks.sql"
+
+emulate_diagnostic() {
+  awk -v current_version="$1" '
+    /^select :current_version < [0-9]+ as run_block/ { threshold = $4 }
+    /^\\if :run_block/ { in_block = 1; shown = (current_version < threshold) }
+    /^\\endif/ { in_block = 0 }
+    /^\\echo/ { if (!in_block || shown) print }
+  ' "$checks_sql"
+}
+
+new_scenario real-diagnostic
+emulate_diagnostic 527 > "$scenario/at527.txt"
+emulate_diagnostic 500 > "$scenario/at500.txt"
+emulate_diagnostic 528 > "$scenario/at528.txt"
+expect "real SQL at V527 is destructive only because of V528" 'diagnostic_marks_destructive "$scenario/at527.txt" && [ "$(grep -c "\[DESTRUCTIVO\]" "$scenario/at527.txt")" -eq 1 ] && grep "\[DESTRUCTIVO\]" "$scenario/at527.txt" | grep -q "\[V528\]"'
+expect "real SQL with V528 applied is not destructive although the always-on V470 blocks say ABORTA" '! diagnostic_marks_destructive "$scenario/at528.txt" && grep -q "V470 ABORTA" "$scenario/at528.txt"'
+expect "real SQL at V500 lists non-destructive pending blocks without flagging them" 'grep -q "\[V508\]\|\[V507/V508\]" "$scenario/at500.txt" && [ "$(grep "\[DESTRUCTIVO\]" "$scenario/at500.txt" | grep -vc "\[V528\]")" -eq 0 ]'
+expect "real SQL from an empty base flags the old destructive blocks" '[ "$(emulate_diagnostic 0 | grep -c "\[DESTRUCTIVO\]")" -ge 12 ]'
 
 new_scenario happy
 run_deploy v1.1.0 --yes
@@ -167,6 +192,7 @@ expect "smoke failure without migrations checks out previous ref and starts with
 new_scenario smoke-fails-after-migrations
 STUB_SMOKE_RC=1 STUB_MIGRATE=1 run_deploy v1.1.0 --yes
 expect "smoke failure after migrations fails the deploy" '[ "$status" -ne 0 ]'
+expect "restore steps carry BACKUP_DIR for rollback.sh" 'grep -q "BACKUP_DIR=$BACKUP_DIR deploy/rollback.sh v1.0.0 --restore" "$output"'
 expect "smoke failure after migrations prints the restore steps" 'grep -q "Las migraciones ya corrieron" "$output" && grep -q "pg_restore" "$output" && grep -q "rollback.sh v1.0.0 --restore" "$output"'
 expect "smoke failure after migrations does not roll back or restore" '! calls | grep -qE "checkout --quiet 0123456789abcdef|dropdb" && grep -q "^APP_VERSION=v1.1.0$" "$scenario/repo/deploy/.env"'
 
@@ -261,6 +287,10 @@ new_scenario rollback-corrupt-dump
 echo data > "$scenario/backup.dump"
 STUB_RESTORE_LIST_RC=1 run_rollback v1.0.0 --restore "$scenario/backup.dump" --accept-drop-database
 expect "a corrupt dump touches nothing" '[ "$status" -ne 0 ] && grep -q "no es legible" "$output" && ! calls | grep -qE "dropdb|stop|pg_dump|up -d" && [ -z "$(ls "$BACKUP_DIR")" ]'
+new_scenario rollback-unreadable-pre-rollback-copy
+echo data > "$scenario/backup.dump"
+STUB_RESTORE_LIST_FAIL_FROM=2 run_rollback v1.0.0 --restore "$scenario/backup.dump" --accept-drop-database
+expect "an unreadable pre-rollback copy stops before touching the database" '[ "$status" -ne 0 ] && grep -q "copia de la base actual no es legible" "$output" && ! calls | grep -qE "dropdb|stop" && ! ls "$BACKUP_DIR"/pre-rollback-* >/dev/null 2>&1'
 new_scenario rollback-restore-fails
 echo data > "$scenario/backup.dump"
 STUB_RESTORE_RC=1 run_rollback v1.0.0 --restore "$scenario/backup.dump" --accept-drop-database

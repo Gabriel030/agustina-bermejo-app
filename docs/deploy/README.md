@@ -187,7 +187,10 @@ Qué hace, en orden:
    lectura) contra la base viva; la salida queda junto a la copia (`.pre-migration-checks.txt`).
    Hay que guardarla antes del release: V528 es **irreversible**. Se pide confirmación si la salida
    trae el marcador `[DESTRUCTIVO]` (migraciones que borran o inventan datos), si `psql` falla, si
-   falta la leyenda «Diagnostico de solo lectura» o si hay errores de SQL.
+   falta la leyenda «Diagnostico de solo lectura» o si hay errores de SQL. El SQL empieza con
+   `\set ON_ERROR_STOP off` a propósito (un error aislado no frena el resto), así que `psql` no corta
+   solo: el cierre es por el código de salida, la leyenda y la búsqueda de `ERROR:`. Los bloques que
+   corren siempre (V470) dicen «ABORTA» pero no llevan el marcador: abortar es fallar sin tocar datos.
 5. `git checkout <tag>`, build con `GIT_SHA` y `BUILD_TIME`, `up -d --no-build` y espera a que
    postgres, backend y caddy estén sanos.
 6. `deploy/smoke.sh --require-migrations` con `SMOKE_DB_VERSION_CMD`.
@@ -206,6 +209,9 @@ deploy/rollback.sh <tag-anterior> --restore <copia.dump>       # además restaur
 restauración falla imprime cómo seguir. `--accept-drop-database` salta la pregunta.
 
 ### Límites conocidos de los scripts
+
+- Con `BACKEND_IMAGE` o `FRONTEND_IMAGE` fijadas en `deploy/.env`, el chequeo de la imagen anterior
+  valida esa imagen fijada y el rollback no cambia de imagen (solo cambia `APP_VERSION` y el código).
 
 - Una migración que tarde más que `DEPLOY_HEALTH_TIMEOUT` hace fallar la espera aunque Flyway siga
   trabajando; subir el valor para releases con migraciones largas. La versión de Flyway se compara
