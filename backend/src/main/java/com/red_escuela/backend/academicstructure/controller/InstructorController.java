@@ -18,7 +18,7 @@ public class InstructorController {
     }
 
     @GetMapping("/instructors")
-    @RequiresPermission(code = "academicstructure.read_instructors", legacyRoles = "ROLE_PRECEPTOR,ROLE_ADMINISTRATIVO,ROLE_DIRECTOR")
+    @RequiresPermission(code = "academicstructure.read_instructors")
     public List<InstructorSummaryResponse> list() {
         return instructorRepository.findAll().stream().map(InstructorSummaryResponse::from).toList();
     }

@@ -32,7 +32,7 @@ public class ShiftRangeController {
     }
 
     @PutMapping("/shift-ranges")
-    @RequiresPermission(code = "academicstructure.manage_shift_ranges", legacyRoles = "ROLE_DIRECTOR")
+    @RequiresPermission(code = "academicstructure.manage_shift_ranges")
     public List<ShiftRangeResponse> update(@Valid @RequestBody UpdateShiftRangesRequest request) {
         return updateShiftRanges.update(request);
     }
