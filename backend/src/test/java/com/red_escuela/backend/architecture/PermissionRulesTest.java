@@ -34,6 +34,8 @@ class PermissionRulesTest {
                 .hasMessageContaining("RoleDecidingFixture.decidesByRole()")
                 .hasMessageContaining("RoleDecidingFixture.decidesByAuthority()")
                 .hasMessageContaining("RoleDecidingFixture.decidesByRoleThroughMetaAnnotation()")
+                .hasMessageContaining("RoleDecidingFixture.mixesFixedRoleWithGridRole()")
+                .hasMessageNotContaining("keepsFixedRolesOutsideTheGrid")
                 .hasMessageNotContaining("onlyAuthenticates");
     }
 

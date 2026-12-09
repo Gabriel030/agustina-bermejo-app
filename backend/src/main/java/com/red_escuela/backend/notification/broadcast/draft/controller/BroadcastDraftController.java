@@ -22,7 +22,7 @@ public class BroadcastDraftController {
         this.createBroadcastDraft = createBroadcastDraft;
     }
 
-    @RequiresPermission(code = "notification.compose_broadcast", legacyRoles = "ROLE_ADMINISTRATIVO,ROLE_DIRECTOR")
+    @RequiresPermission(code = "notification.compose_broadcast")
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public BroadcastDraftResponse createBroadcastDraft(@Valid @RequestBody CreateBroadcastDraftRequest request) {

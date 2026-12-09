@@ -22,6 +22,8 @@ Reconstruir a mano después de V528: con el listado guardado, volver un módulo 
 
 ## Volver un módulo a LEGACY sin deploy
 
+Desde P1108 R6 (9-dic-2026) `announcement`, `dataimport`, `platform` y `notification` ya no tienen `legacyRoles`: ponerlos en `LEGACY` o `SHADOW` deniega todo en esos módulos, así que el rollback seguro para ellos es revertir el deploy y no volver de modo. Cada rebanada siguiente (R7 en adelante) suma sus módulos a esta advertencia.
+
 `PUT /permissions/modes` con un motivo obligatorio (hasta 500 caracteres) y el cambio por rol y módulo:
 
 ```json

@@ -18,7 +18,7 @@ public class MyPaymentMethodsController {
     }
 
     @GetMapping("/me/payment-methods")
-    @PreAuthorize("hasAnyRole('ALUMNO','DOCENTE','PRECEPTOR','ADMINISTRATIVO','DIRECTOR')")
+    @PreAuthorize("hasRole('ALUMNO') or @permissionGate.allows(authentication, 'platform.read_my_payment_methods')")
     public List<MyPaymentMethodResponse> myPaymentMethods() {
         return getMyPaymentMethods.read().stream().map(MyPaymentMethodResponse::of).toList();
     }

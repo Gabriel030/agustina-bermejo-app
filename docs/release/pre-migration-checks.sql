@@ -31,7 +31,7 @@ where e.payment_id is not null
 
 select :current_version < 123 as run_block \gset
 \if :run_block
-\echo [V123] Pagos legacy que V123 DESCARTA (tabla legacy_payment se borra sin backfill):
+\echo [DESTRUCTIVO] [V123] Pagos legacy que V123 DESCARTA (tabla legacy_payment se borra sin backfill):
 select count(*) as legacy_payment_rows, coalesce(sum(amount), 0) as legacy_payment_total from legacy_payment;
 \endif
 
@@ -52,7 +52,7 @@ select status, count(*) as scholarships from scholarship group by status order b
 
 select :current_version < 132 as run_block \gset
 \if :run_block
-\echo [V132] Becas legacy NO activas que V132 DESCARTA junto con sus cuotas:
+\echo [DESTRUCTIVO] [V132] Becas legacy NO activas que V132 DESCARTA junto con sus cuotas:
 select count(*) as scholarship_installments from scholarship_installment;
 \endif
 
@@ -80,7 +80,7 @@ where s.effective_to is null
 
 select :current_version < 139 as run_block \gset
 \if :run_block
-\echo [V139] Promociones legacy que V139 DESCARTA:
+\echo [DESTRUCTIVO] [V139] Promociones legacy que V139 DESCARTA:
 select (select count(*) from promotion) as promotions, (select count(*) from promotion_redemption) as redemptions;
 \endif
 
@@ -96,7 +96,7 @@ from invoice_discount group by discount_type order by discount_type;
 select :current_version < 160 as run_block \gset
 \if :run_block
 \echo
-\echo [V160] Inscripciones cuyo payment_status se copia a enrollment_payment_standing y se BORRA de la inscripcion (irreversible); last_closed_month = mes anterior a la fecha de migracion:
+\echo [DESTRUCTIVO] [V160] Inscripciones cuyo payment_status se copia a enrollment_payment_standing y se BORRA de la inscripcion (irreversible); last_closed_month = mes anterior a la fecha de migracion:
 select 'program_enrollment' as source, payment_status, count(*) from program_enrollment group by payment_status
 union all
 select 'course_enrollment', payment_status, count(*) from course_enrollment group by payment_status order by 1, 2;
@@ -105,7 +105,7 @@ select 'course_enrollment', payment_status, count(*) from course_enrollment grou
 select :current_version < 172 as run_block \gset
 \if :run_block
 \echo
-\echo [V172] Calificaciones duplicadas que V172 BORRA (conserva el id mayor) por inscripcion + tipo + secuencia:
+\echo [DESTRUCTIVO] [V172] Calificaciones duplicadas que V172 BORRA (conserva el id mayor) por inscripcion + tipo + secuencia:
 select 'program' as target, program_section_enrollment_id as enrollment_id, type, sequence_number,
        count(*) as copies, count(*) - 1 as rows_deleted,
        array_agg(id order by id) as ids, array_agg(score order by id) as scores, array_agg(exam_board_id order by id) as exam_boards
@@ -121,7 +121,7 @@ order by 1, 2, 3, 4;
 
 select :current_version < 172 as run_block \gset
 \if :run_block
-\echo [V172] Total de filas de grade_item que se borraran (cero esperado):
+\echo [DESTRUCTIVO] [V172] Total de filas de grade_item que se borraran (cero esperado):
 select coalesce(sum(copies - 1), 0) as grade_items_to_delete from (
     select count(*) as copies from grade_item where program_section_enrollment_id is not null
     group by program_section_enrollment_id, type, coalesce(sequence_number, -1) having count(*) > 1
@@ -133,7 +133,7 @@ select coalesce(sum(copies - 1), 0) as grade_items_to_delete from (
 select :current_version < 174 as run_block \gset
 \if :run_block
 \echo
-\echo [V174/V176] Periodos (term) con fechas que la migracion INVENTA (no aborta; revisar que las fechas resultantes sean aceptables):
+\echo [DESTRUCTIVO] [V174/V176] Periodos (term) con fechas que la migracion INVENTA (no aborta; revisar que las fechas resultantes sean aceptables):
 \echo   enrollment_start nulo -> start_date, o now() (la fecha de migracion); enrollment_end nulo o anterior al inicio -> end_date, o start_date + 1 anio.
 \echo   start_date nulo -> enrollment_start o now(); end_date nulo o anterior al inicio -> enrollment_end o start_date + 1 anio.
 select id, type, year_number, description, start_date, end_date, enrollment_start, enrollment_end,
@@ -150,14 +150,14 @@ order by id;
 select :current_version < 180 as run_block \gset
 \if :run_block
 \echo
-\echo [V180] Feriados: todos quedan con type = NATIONAL y name = description (no aborta). Revisar si hay feriados provinciales o locales cargados:
+\echo [DESTRUCTIVO] [V180] Feriados: todos quedan con type = NATIONAL y name = description (no aborta). Revisar si hay feriados provinciales o locales cargados:
 select count(*) as holidays, min(date) as first_date, max(date) as last_date from holiday;
 \endif
 
 select :current_version < 179 as run_block \gset
 \if :run_block
 \echo
-\echo [V179] Comisiones a las que se les rellena shift (segun el primer horario; sin horario queda MORNING) y code (segun tipo y anio del periodo). No aborta; son datos derivados:
+\echo [DESTRUCTIVO] [V179] Comisiones a las que se les rellena shift (segun el primer horario; sin horario queda MORNING) y code (segun tipo y anio del periodo). No aborta; son datos derivados:
 select count(*) as sections from subject_section;
 \endif
 
@@ -376,7 +376,7 @@ end $$;
 select :current_version < 214 as run_block \gset
 \if :run_block
 \echo
-\echo [V214] Columnas legado de institution que V214 DESCARTA (si sms_password > 0, rotar esa credencial en el proveedor de SMS: docs/release/institution-sms-credential.md):
+\echo [DESTRUCTIVO] [V214] Columnas legado de institution que V214 DESCARTA (si sms_password > 0, rotar esa credencial en el proveedor de SMS: docs/release/institution-sms-credential.md):
 select count(*) filter (where facebook is not null) as facebook,
        count(*) filter (where tweeter is not null) as tweeter,
        count(*) filter (where pref_notas is not null) as pref_notas,
@@ -391,7 +391,7 @@ from institution;
 select :current_version < 215 as run_block \gset
 \if :run_block
 \echo
-\echo [V215] Filas de billing_period que V215 DESCARTA (configuracion sin efecto en la facturacion; solo informativo):
+\echo [DESTRUCTIVO] [V215] Filas de billing_period que V215 DESCARTA (configuracion sin efecto en la facturacion; solo informativo):
 select count(*) as billing_period_rows from billing_period;
 \endif
 
@@ -620,7 +620,7 @@ order by p.id;
 select :current_version < 528 as run_block \gset
 \if :run_block
 \echo
-\echo [V528] GUARDAR ESTOS LISTADOS ANTES DEL RELEASE: V528 es IRREVERSIBLE (borra permission_module_mode y todos los modulos pasan a ENFORCE). Diagnostico informativo, no aborta. Hasta V528 un modulo sin fila de modo cuenta como LEGACY.
+\echo [DESTRUCTIVO] [V528] GUARDAR ESTOS LISTADOS ANTES DEL RELEASE: V528 es IRREVERSIBLE (borra permission_module_mode y todos los modulos pasan a ENFORCE). Diagnostico informativo, no aborta. Hasta V528 un modulo sin fila de modo cuenta como LEGACY.
 \echo [V528] 1/5 Modos que V528 descarta (todo lo que no sea ENFORCE):
 select role, module, mode from permission_module_mode where mode <> 'ENFORCE' order by module, role;
 \echo [V528] 2/5 Ediciones de la grilla hechas con PUT /permissions/grid (auditoria PERMISSION_GRID_CHANGED y PERMISSION_SENSITIVE_CHANGED, sin los cambios de modo), ultima edicion por permiso y rol. urgency = URGENTE si el modulo estaba en LEGACY o SHADOW para ese rol (la edicion no regia y desde V528 pasa a ser vinculante); en permisos sensibles con codigo largo el rol no se registra (role null) y se marca URGENTE si algun rol del modulo no estaba en ENFORCE:
@@ -1152,9 +1152,14 @@ with seeded_grid(role, permission_code) as (
         ('DIRECTOR', 'platform.change_billing_notifications'),
         ('DIRECTOR', 'platform.change_payment_methods'),
         ('DIRECTOR', 'platform.change_whatsapp_settings'),
+        ('DIRECTOR', 'platform.read_backup_status'),
         ('ADMINISTRATIVO', 'platform.read_institute_settings'),
         ('DIRECTOR', 'platform.read_institute_settings'),
         ('DIRECTOR', 'platform.read_institute_settings_audit'),
+        ('ADMINISTRATIVO', 'platform.read_my_payment_methods'),
+        ('DIRECTOR', 'platform.read_my_payment_methods'),
+        ('DOCENTE', 'platform.read_my_payment_methods'),
+        ('PRECEPTOR', 'platform.read_my_payment_methods'),
         ('DIRECTOR', 'platform.read_whatsapp_settings')
 ), known_seed as (
     select s.role, s.permission_code from seeded_grid s join permission p on p.code = s.permission_code

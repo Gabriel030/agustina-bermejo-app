@@ -214,20 +214,6 @@ class AnnouncementSectionReadReceiptsMembershipIT extends AuthorizationMatrixSup
     }
 
     @Test
-    void subjectSectionFollowsTheOldRoleRulesInShadowModeEvenWithThePermissionGrantedToDocente() throws Exception {
-        setMode("SHADOW");
-        grantReceiptsToDocente();
-        assertMembershipRules("SHADOW subject", Kind.SUBJECT, false);
-    }
-
-    @Test
-    void courseSectionFollowsTheOldRoleRulesInShadowModeEvenWithThePermissionGrantedToDocente() throws Exception {
-        setMode("SHADOW");
-        grantReceiptsToDocente();
-        assertMembershipRules("SHADOW course", Kind.COURSE, false);
-    }
-
-    @Test
     void subjectSectionRequiresMembershipForDocenteInEnforceMode() throws Exception {
         setMode("ENFORCE");
         grantReceiptsToDocente();
