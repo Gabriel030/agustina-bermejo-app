@@ -47,6 +47,7 @@ describe('PermissionsPage for a subdirector (read-only grid)', () => {
 
     expect(await screen.findByText('Estás viendo la grilla en modo lectura.')).toBeInTheDocument();
     expect(screen.queryByRole('tablist')).not.toBeInTheDocument();
+    expect(screen.queryByRole('tabpanel', { hidden: true })).not.toBeInTheDocument();
     expect(screen.getByRole('region', { name: 'Permisos por módulo y rol' })).toBeInTheDocument();
   });
 
