@@ -81,7 +81,7 @@ public class AcademicOfferingCycleController {
 
     @PostMapping("/academic-offering-cycles")
     @ResponseStatus(HttpStatus.CREATED)
-    @RequiresPermission(code = "academicstructure.manage_offering_cycle", legacyRoles = "ROLE_PRECEPTOR,ROLE_ADMINISTRATIVO")
+    @RequiresPermission(code = "academicstructure.manage_offering_cycle")
     public AcademicOfferingCycleResponse create(@Valid @RequestBody CreateAcademicOfferingCycleRequest request) {
         return createCycle.create(request);
     }
@@ -104,28 +104,28 @@ public class AcademicOfferingCycleController {
 
     @PostMapping("/academic-offering-cycles/{id}/sections")
     @ResponseStatus(HttpStatus.CREATED)
-    @RequiresPermission(code = "academicstructure.manage_offering_cycle", legacyRoles = "ROLE_PRECEPTOR,ROLE_ADMINISTRATIVO")
+    @RequiresPermission(code = "academicstructure.manage_offering_cycle")
     public Long createSection(@PathVariable Long id, @Valid @RequestBody CreateCycleSectionRequest request) {
         return createSection.createSection(id, request);
     }
 
     @PostMapping("/academic-offering-cycles/{id}/submit")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    @RequiresPermission(code = "academicstructure.manage_offering_cycle", legacyRoles = "ROLE_PRECEPTOR,ROLE_ADMINISTRATIVO")
+    @RequiresPermission(code = "academicstructure.manage_offering_cycle")
     public void submit(@PathVariable Long id) {
         submitCycle.submit(id);
     }
 
     @PostMapping("/academic-offering-cycles/{id}/approve")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    @RequiresPermission(code = "academicstructure.review_offering_cycle", legacyRoles = "ROLE_DIRECTOR")
+    @RequiresPermission(code = "academicstructure.review_offering_cycle")
     public void approve(@PathVariable Long id, @RequestHeader(value = "Idempotency-Key", required = false) String idempotencyKey) {
         approveCycle.approve(id, idempotencyKey);
     }
 
     @PostMapping("/academic-offering-cycles/{id}/reject")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    @RequiresPermission(code = "academicstructure.review_offering_cycle", legacyRoles = "ROLE_DIRECTOR")
+    @RequiresPermission(code = "academicstructure.review_offering_cycle")
     public void reject(@PathVariable Long id, @Valid @RequestBody RejectCycleRequest request,
                        @RequestHeader(value = "Idempotency-Key", required = false) String idempotencyKey) {
         rejectCycle.reject(id, request.reason(), idempotencyKey);
@@ -138,28 +138,28 @@ public class AcademicOfferingCycleController {
     }
 
     @GetMapping("/academic-offering-cycles/{id}/conflicts")
-    @RequiresPermission(code = "academicstructure.read_offering_cycle_conflicts", legacyRoles = "ROLE_DIRECTOR,ROLE_PRECEPTOR,ROLE_ADMINISTRATIVO")
+    @RequiresPermission(code = "academicstructure.read_offering_cycle_conflicts")
     public CycleConflictsResponse getConflicts(@PathVariable Long id) {
         return getCycleConflicts.getConflicts(id);
     }
 
     @PostMapping("/subject-sections/{id}/modification-request")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    @RequiresPermission(code = "academicstructure.request_section_modification", legacyRoles = "ROLE_PRECEPTOR,ROLE_ADMINISTRATIVO")
+    @RequiresPermission(code = "academicstructure.request_section_modification")
     public void requestSectionModification(@PathVariable Long id, @Valid @RequestBody ModifySectionRequest request) {
         requestModification.requestModification(id, request);
     }
 
     @PostMapping("/subject-sections/{id}/modification-request/approve")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    @RequiresPermission(code = "academicstructure.review_section_modification", legacyRoles = "ROLE_DIRECTOR")
+    @RequiresPermission(code = "academicstructure.review_section_modification")
     public void approveSectionModification(@PathVariable Long id) {
         approveModification.approveModification(id);
     }
 
     @PostMapping("/subject-sections/{id}/modification-request/reject")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    @RequiresPermission(code = "academicstructure.review_section_modification", legacyRoles = "ROLE_DIRECTOR")
+    @RequiresPermission(code = "academicstructure.review_section_modification")
     public void rejectSectionModification(@PathVariable Long id, @Valid @RequestBody RejectCycleRequest request) {
         rejectModification.rejectModification(id, request.reason());
     }

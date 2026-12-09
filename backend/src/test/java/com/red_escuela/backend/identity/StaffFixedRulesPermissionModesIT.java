@@ -95,7 +95,7 @@ class StaffFixedRulesPermissionModesIT extends AbstractIntegrationTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"LEGACY", "ENFORCE"})
+    @ValueSource(strings = {"ENFORCE"})
     void staffAssignmentsRecordAccessFollowsTheFixedVisibilityRule(String mode) throws Exception {
         setModeForActors(mode);
         Person administrative = person("ADMINISTRATIVO");

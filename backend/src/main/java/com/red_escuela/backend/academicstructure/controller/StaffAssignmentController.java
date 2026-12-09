@@ -18,7 +18,7 @@ public class StaffAssignmentController {
     }
 
     @GetMapping("/staff/{id}/assignments")
-    @RequiresPermission(code = "academicstructure.read_staff_assignments", legacyRoles = "ROLE_ADMINISTRATIVO,ROLE_DIRECTOR,ROLE_DOCENTE")
+    @RequiresPermission(code = "academicstructure.read_staff_assignments")
     public StaffAssignmentsResponse list(@PathVariable Long id,
                                          @RequestParam(defaultValue = "false") boolean includeClosed) {
         return listStaffAssignmentsUseCase.list(id, includeClosed);

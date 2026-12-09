@@ -44,20 +44,20 @@ public class HolidayController {
 
     @PostMapping("/holidays")
     @ResponseStatus(HttpStatus.CREATED)
-    @RequiresPermission(code = "academicstructure.manage_holidays", legacyRoles = "ROLE_ADMINISTRATIVO")
+    @RequiresPermission(code = "academicstructure.manage_holidays")
     public HolidayResponse create(@Valid @RequestBody CreateHolidayRequest request) {
         return createHolidayUseCase.create(request);
     }
 
     @PutMapping("/holidays/{id}")
-    @RequiresPermission(code = "academicstructure.manage_holidays", legacyRoles = "ROLE_ADMINISTRATIVO")
+    @RequiresPermission(code = "academicstructure.manage_holidays")
     public HolidayResponse update(@PathVariable Long id, @Valid @RequestBody UpdateHolidayRequest request) {
         return updateHolidayUseCase.update(id, request);
     }
 
     @DeleteMapping("/holidays/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    @RequiresPermission(code = "academicstructure.delete_holiday", legacyRoles = "ROLE_ADMINISTRATIVO")
+    @RequiresPermission(code = "academicstructure.delete_holiday")
     public void delete(@PathVariable Long id) {
         deleteHolidayUseCase.delete(id);
     }
