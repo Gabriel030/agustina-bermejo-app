@@ -35,7 +35,7 @@ public class PaymentReversalController {
 
     @RequiresModule(value = RequiresModule.BILLING, minMode = BillingMode.FULL)
     @PostMapping("/payments/{paymentId}/approval-revocation")
-    @RequiresPermission(code = "billing.revoke_payment_approval", legacyRoles = "ROLE_DIRECTOR")
+    @RequiresPermission(code = "billing.revoke_payment_approval")
     @ApiResponses({
             @ApiResponse(responseCode = "400", description = "PAYMENT_REJECTION_REASON_REQUIRED, PAYMENT_REJECTION_REASON_TOO_LONG"),
             @ApiResponse(responseCode = "404", description = "PAYMENT_NOT_FOUND"),
@@ -47,7 +47,7 @@ public class PaymentReversalController {
     @RequiresModule(value = RequiresModule.BILLING, minMode = BillingMode.FULL)
     @PostMapping("/payments/{paymentId}/chargebacks")
     @ResponseStatus(HttpStatus.CREATED)
-    @RequiresPermission(code = "billing.register_chargeback", legacyRoles = "ROLE_ADMINISTRATIVO,ROLE_DIRECTOR")
+    @RequiresPermission(code = "billing.register_chargeback")
     @ApiResponses({
             @ApiResponse(responseCode = "400", description = "CHARGEBACK_REFERENCE_INVALID, CHARGEBACK_DATE_INVALID"),
             @ApiResponse(responseCode = "404", description = "PAYMENT_NOT_FOUND"),
@@ -58,7 +58,7 @@ public class PaymentReversalController {
 
     @RequiresModule(value = RequiresModule.BILLING, minMode = BillingMode.FULL)
     @PostMapping("/chargebacks/{chargebackId}/reversal")
-    @RequiresPermission(code = "billing.reverse_chargeback", legacyRoles = "ROLE_ADMINISTRATIVO,ROLE_DIRECTOR")
+    @RequiresPermission(code = "billing.reverse_chargeback")
     @ApiResponses({
             @ApiResponse(responseCode = "404", description = "CHARGEBACK_NOT_FOUND"),
             @ApiResponse(responseCode = "409", description = "CHARGEBACK_ALREADY_REVERSED o ILLEGAL_PAYMENT_STATUS_TRANSITION")})

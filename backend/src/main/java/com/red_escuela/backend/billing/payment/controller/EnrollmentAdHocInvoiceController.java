@@ -35,7 +35,7 @@ public class EnrollmentAdHocInvoiceController {
     @Tag(name = "course-enrollment-controller")
     @Operation(operationId = "CourseEnrollment_createAdHocInvoice")
     @RequiresModule(value = RequiresModule.BILLING, minMode = BillingMode.FULL)
-    @RequiresPermission(code = "enrollment.create_ad_hoc_invoice", legacyRoles = "ROLE_ADMINISTRATIVO")
+    @RequiresPermission(code = "enrollment.create_ad_hoc_invoice")
     public InvoiceResponse createCourseAdHocInvoice(@PathVariable Long id, @Valid @RequestBody CreateAdHocInvoiceRequest request,
                                                     @RequestHeader(value = "Idempotency-Key", required = false) String idempotencyKey) {
         return InvoiceResponse.from(idempotencyKey == null || idempotencyKey.isBlank()
@@ -47,7 +47,7 @@ public class EnrollmentAdHocInvoiceController {
     @Tag(name = "program-enrollment-controller")
     @Operation(operationId = "ProgramEnrollment_createAdHocInvoice")
     @RequiresModule(value = RequiresModule.BILLING, minMode = BillingMode.FULL)
-    @RequiresPermission(code = "enrollment.create_ad_hoc_invoice", legacyRoles = "ROLE_ADMINISTRATIVO")
+    @RequiresPermission(code = "enrollment.create_ad_hoc_invoice")
     public InvoiceResponse createProgramAdHocInvoice(@PathVariable Long id, @Valid @RequestBody CreateAdHocInvoiceRequest request,
                                                      @RequestHeader(value = "Idempotency-Key", required = false) String idempotencyKey) {
         return InvoiceResponse.from(idempotencyKey == null || idempotencyKey.isBlank()

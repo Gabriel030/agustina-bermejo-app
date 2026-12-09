@@ -21,7 +21,7 @@ class PermissionParityExceptionsTest {
 
         assertThat(lines.get(0)).isEqualTo(HEADER);
         List<String> declared = lines.subList(1, lines.size()).stream().filter(line -> !line.isBlank()).toList();
-        assertThat(declared).isNotEmpty().doesNotHaveDuplicates();
+        assertThat(declared).doesNotHaveDuplicates();
         assertThat(declared).allSatisfy(line -> assertThat(line).matches(INTENTIONAL_EXCEPTION));
     }
 

@@ -20,7 +20,7 @@ public class CurrentAccountAllocationController {
 
     @RequiresModule(value = RequiresModule.BILLING, minMode = BillingMode.FULL)
     @PostMapping("/students/{studentId}/current-account/allocations")
-    @RequiresPermission(code = "billing.allocate_account_credit", legacyRoles = "ROLE_ADMINISTRATIVO,ROLE_DIRECTOR")
+    @RequiresPermission(code = "billing.allocate_account_credit")
     public AccountCreditAllocationResponse allocateCredit(@PathVariable Long studentId) {
         return AccountCreditAllocationResponse.from(allocateAccountCreditUseCase.allocateCreditOfStudentAccounts(studentId));
     }

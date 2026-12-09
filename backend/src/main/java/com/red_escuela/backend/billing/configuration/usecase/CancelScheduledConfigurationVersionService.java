@@ -23,7 +23,7 @@ public class CancelScheduledConfigurationVersionService implements CancelSchedul
     }
 
     @Override
-    @PreAuthorize("hasRole('DIRECTOR')")
+    @PreAuthorize("@permissionGate.allows(authentication, 'billing.set_late_payment_settings')")
     public ConfigurationVersion cancelScheduledVersion(Long configurationVersionId, String reason) {
         return pipeline.runOperation(operation, new CancelConfigurationVersionCommand(configurationVersionId, reason, actorResolver.currentPersonId()))
                 .resultOrThrowIfAwaitingAuthorization(AuthorizationPendingException::new);

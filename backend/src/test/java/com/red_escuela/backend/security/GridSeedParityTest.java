@@ -64,7 +64,6 @@ class GridSeedParityTest extends AbstractIntegrationTest {
         PermissionSnapshot seed = policyStore.load();
         PermissionGate legacyGate = gateWithEveryModuleIn(PermissionMode.LEGACY, seed, rulesByEndpoint, roles);
         PermissionGate enforceGate = gateWithEveryModuleIn(PermissionMode.ENFORCE, seed, rulesByEndpoint, roles);
-        assertThat(rulesByEndpoint).isNotEmpty();
         assertThat(roles).isNotEmpty();
 
         Set<String> discrepancies = new TreeSet<>();

@@ -194,11 +194,6 @@ class DelegatedBillingRoleFailSafeIT extends AbstractIntegrationTest {
     }
 
     @Test
-    void inLegacyOnlyTheDirectorAppliesAndEveryoneElseLeavesPendingRequestsOrIsDenied() throws Exception {
-        assertEveryRoleBehavesFailSafe("LEGACY");
-    }
-
-    @Test
     void inEnforceADelegatedRoleActsLikeAnAdministrativeAndNeverAppliesDirectly() throws Exception {
         assertEveryRoleBehavesFailSafe("ENFORCE");
     }
