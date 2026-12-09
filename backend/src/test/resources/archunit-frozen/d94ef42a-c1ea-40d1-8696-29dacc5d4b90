@@ -1,0 +1,59 @@
+com.red_escuela.backend.academicstructure.controller.MeTeachingSectionController.mine() decides by role in @PreAuthorize
+com.red_escuela.backend.billing.advanceenrollmentfee.controller.AdvanceEnrollmentFeeController.requestForMe(java.lang.Long) decides by role in @PreAuthorize
+com.red_escuela.backend.billing.advanceenrollmentfee.usecase.RequestAdvanceEnrollmentFeeService.requestForCurrentStudent(java.lang.Long) decides by role in @PreAuthorize
+com.red_escuela.backend.billing.annualupfront.controller.AnnualUpfrontRequestController.discardAnnualUpfrontRequest(java.lang.Long) decides by role in @PreAuthorize
+com.red_escuela.backend.billing.annualupfront.controller.AnnualUpfrontRequestController.requestAnnualUpfront(java.lang.Long, java.lang.String, com.red_escuela.backend.billing.annualupfront.dto.RequestAnnualUpfrontBody) decides by role in @PreAuthorize
+com.red_escuela.backend.billing.annualupfront.usecase.DiscardAnnualUpfrontRequestService.discardAnnualUpfrontRequestOfCurrentStudent(java.lang.Long) decides by role in @PreAuthorize
+com.red_escuela.backend.billing.annualupfront.usecase.QuoteAnnualUpfrontService.quoteAnnualUpfrontForCurrentStudent(java.lang.Long) decides by role in @PreAuthorize
+com.red_escuela.backend.billing.annualupfront.usecase.RequestAnnualUpfrontService.requestAnnualUpfrontForCurrentStudent(java.lang.Long, boolean, java.lang.String, java.lang.String) decides by role in @PreAuthorize
+com.red_escuela.backend.billing.annualupfront.usecase.ViewAnnualUpfrontRequestService.listAnnualUpfrontRequestsOfCurrentStudent() decides by role in @PreAuthorize
+com.red_escuela.backend.billing.annualupfront.usecase.ViewAnnualUpfrontRequestService.listAnnualUpfrontRequestsOfEnrollmentOfCurrentStudent(java.lang.Long) decides by role in @PreAuthorize
+com.red_escuela.backend.billing.annualupfront.usecase.ViewAnnualUpfrontRequestService.viewAnnualUpfrontRequestOfCurrentStudent(java.lang.Long) decides by role in @PreAuthorize
+com.red_escuela.backend.billing.annualupfront.usecase.ViewAnnualUpfrontTermsService.viewAnnualUpfrontTermsOfVersion(int) decides by role in @PreAuthorize
+com.red_escuela.backend.billing.annualupfront.usecase.ViewAnnualUpfrontTermsService.viewCurrentAnnualUpfrontTerms() decides by role in @PreAuthorize
+com.red_escuela.backend.billing.configuration.usecase.CancelScheduledConfigurationVersionService.cancelScheduledVersion(java.lang.Long, java.lang.String) decides by role in @PreAuthorize
+com.red_escuela.backend.billing.controller.PaymentPlanSelectionController.selectForCourse(java.lang.Long, com.red_escuela.backend.billing.dto.SelectPaymentPlanRequest) decides by role in @PreAuthorize
+com.red_escuela.backend.billing.controller.PaymentPlanSelectionController.selectForProgram(java.lang.Long, com.red_escuela.backend.billing.dto.SelectPaymentPlanRequest) decides by role in @PreAuthorize
+com.red_escuela.backend.billing.controller.ProgramYearBillingTemplateController.listCohorts(java.lang.Long) decides by role in @PreAuthorize
+com.red_escuela.backend.billing.discount.controller.StudentDiscountController.listMyStudentDiscounts() decides by role in @PreAuthorize
+com.red_escuela.backend.billing.discount.usecase.ListMyStudentDiscountsService.listMyStudentDiscounts() decides by role in @PreAuthorize
+com.red_escuela.backend.billing.note.controller.CreditNoteController.listMyCreditNotes() decides by role in @PreAuthorize
+com.red_escuela.backend.billing.payment.controller.BankTransferReceiptSubmissionController.submitOwnReceipt(java.lang.String, org.springframework.web.multipart.MultipartFile, java.util.List, java.math.BigDecimal, com.red_escuela.backend.shared.domain.Currency, java.time.LocalDate, java.lang.String, java.lang.String, java.lang.String, java.lang.String) decides by role in @PreAuthorize
+com.red_escuela.backend.billing.payment.controller.RefundController.listOwnRefundRequests() decides by role in @PreAuthorize
+com.red_escuela.backend.billing.payment.controller.RefundController.listOwnRefunds() decides by role in @PreAuthorize
+com.red_escuela.backend.billing.payment.controller.RefundController.requestOwnRefund(java.lang.String, com.red_escuela.backend.billing.payment.dto.RequestRefundRequest) decides by role in @PreAuthorize
+com.red_escuela.backend.billing.payment.controller.RefundPreviewController.describeOwnRefundEligibility(com.red_escuela.backend.shared.domain.Currency) decides by role in @PreAuthorize
+com.red_escuela.backend.billing.payment.controller.RefundPreviewController.previewOwnRefund(com.red_escuela.backend.billing.payment.dto.RequestRefundRequest) decides by role in @PreAuthorize
+com.red_escuela.backend.billing.payment.controller.StudentCreditBalanceController.describeOwnCreditBalance(com.red_escuela.backend.shared.domain.Currency) decides by role in @PreAuthorize
+com.red_escuela.backend.billing.payment.controller.StudentPaymentController.listOwnPayments() decides by role in @PreAuthorize
+com.red_escuela.backend.billing.payment.usecase.DescribeStudentCreditBalanceService.describeOwnCreditBalance(java.lang.Long, com.red_escuela.backend.shared.domain.Currency) decides by role in @PreAuthorize
+com.red_escuela.backend.billing.payment.usecase.ListStudentPaymentsService.listPaymentsOfCurrentStudent(java.lang.Long) decides by role in @PreAuthorize
+com.red_escuela.backend.billing.payment.usecase.ListStudentRefundsService.listRefundRequestsOfCurrentStudent(java.lang.Long) decides by role in @PreAuthorize
+com.red_escuela.backend.billing.payment.usecase.ListStudentRefundsService.listRefundsOfCurrentStudent(java.lang.Long) decides by role in @PreAuthorize
+com.red_escuela.backend.billing.payment.usecase.PreviewRefundService.describeOwnRefundEligibility(java.lang.Long, com.red_escuela.backend.shared.domain.Currency) decides by role in @PreAuthorize
+com.red_escuela.backend.billing.payment.usecase.PreviewRefundService.previewOwnRefund(java.lang.Long, com.red_escuela.backend.billing.payment.dto.RequestRefundRequest) decides by role in @PreAuthorize
+com.red_escuela.backend.billing.payment.usecase.RequestRefundService.requestOwnRefund(java.lang.Long, com.red_escuela.backend.billing.payment.dto.RequestRefundRequest, java.lang.String) decides by role in @PreAuthorize
+com.red_escuela.backend.billing.payment.usecase.SubmitBankTransferReceiptService.submitReceiptOfOwnAccount(java.lang.Long, com.red_escuela.backend.billing.payment.dto.BankTransferReceiptSubmissionRequest, java.lang.String) decides by role in @PreAuthorize
+com.red_escuela.backend.enrollment.controller.DirectorApprovalRequestController.approve(java.lang.Long, com.red_escuela.backend.enrollment.dto.DecideDirectorApprovalRequestRequest) decides by role in @PreAuthorize
+com.red_escuela.backend.enrollment.controller.DirectorApprovalRequestController.get(java.lang.Long) decides by role in @PreAuthorize
+com.red_escuela.backend.enrollment.controller.DirectorApprovalRequestController.list(com.red_escuela.backend.enrollment.entity.DirectorApprovalRequestStatus) decides by role in @PreAuthorize
+com.red_escuela.backend.enrollment.controller.DirectorApprovalRequestController.reject(java.lang.Long, com.red_escuela.backend.enrollment.dto.DecideDirectorApprovalRequestRequest) decides by role in @PreAuthorize
+com.red_escuela.backend.enrollment.controller.MeWaitlistController.listOwnPositions() decides by role in @PreAuthorize
+com.red_escuela.backend.evaluation.controller.MeSectionEvaluationConfigController.get(java.lang.Long) decides by role in @PreAuthorize
+com.red_escuela.backend.evaluation.controller.MeSectionEvaluationConfigController.getCourseSection(java.lang.Long) decides by role in @PreAuthorize
+com.red_escuela.backend.evaluation.controller.MeSectionEvaluationConfigController.myCourseSections() decides by role in @PreAuthorize
+com.red_escuela.backend.evaluation.controller.MeSectionEvaluationConfigController.mySections() decides by role in @PreAuthorize
+com.red_escuela.backend.evaluation.controller.MeSectionEvaluationConfigController.saveCourseSectionDraft(java.lang.Long, com.red_escuela.backend.evaluation.dto.UpdateSectionEvaluationConfigRequest) decides by role in @PreAuthorize
+com.red_escuela.backend.evaluation.controller.MeSectionEvaluationConfigController.saveDraft(java.lang.Long, com.red_escuela.backend.evaluation.dto.UpdateSectionEvaluationConfigRequest) decides by role in @PreAuthorize
+com.red_escuela.backend.evaluation.controller.MeSectionEvaluationConfigController.submitCourseSectionForApproval(java.lang.Long) decides by role in @PreAuthorize
+com.red_escuela.backend.evaluation.controller.MeSectionEvaluationConfigController.submitForApproval(java.lang.Long) decides by role in @PreAuthorize
+com.red_escuela.backend.graduation.certificate.template.controller.CertificateTemplateController.preview(com.red_escuela.backend.graduation.certificate.entity.GraduationCertificateKind, com.red_escuela.backend.graduation.certificate.template.dto.PreviewCertificateTemplateRequest) decides by role in @PreAuthorize
+com.red_escuela.backend.graduation.certificate.template.controller.DocumentCertificateTemplateController.preview(com.red_escuela.backend.graduation.certificate.template.dto.DocumentTemplateType, com.red_escuela.backend.graduation.certificate.template.dto.PreviewCertificateTemplateRequest) decides by role in @PreAuthorize
+com.red_escuela.backend.identity.controller.PermissionController.getCatalog() decides by role in @PreAuthorize
+com.red_escuela.backend.identity.controller.PermissionController.getDiscrepancySummary() decides by role in @PreAuthorize
+com.red_escuela.backend.identity.controller.PermissionController.getGrid() decides by role in @PreAuthorize
+com.red_escuela.backend.identity.controller.PermissionController.listDiscrepancies(java.lang.String, int, int) decides by role in @PreAuthorize
+com.red_escuela.backend.identity.controller.PermissionController.updateGrid(com.red_escuela.backend.identity.dto.UpdatePermissionGridRequest) decides by role in @PreAuthorize
+com.red_escuela.backend.identity.controller.PermissionController.updateModes(com.red_escuela.backend.identity.dto.UpdatePermissionModesRequest) decides by role in @PreAuthorize
+com.red_escuela.backend.platform.controller.BackupStatusController.getStatus(org.springframework.security.core.Authentication) decides by role in @PreAuthorize
+com.red_escuela.backend.platform.controller.MyPaymentMethodsController.myPaymentMethods() decides by role in @PreAuthorize
