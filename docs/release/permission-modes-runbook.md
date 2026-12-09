@@ -32,6 +32,8 @@ Desde P1108 R6 (9-dic-2026) `announcement`, `dataimport`, `platform` y `notifica
 
 Aplica al instante (se invalida la caché de la grilla al confirmar) y deja una entrada de auditoría `PERMISSION_GRID_CHANGED` con el modo anterior, el nuevo y el motivo. Un cambio que no modifica nada no audita. El rol `DIRECTOR` no se edita.
 
+Desde P1108 R11 (9-dic-2026) `identity` tampoco tiene `legacyRoles`: ponerlo en `LEGACY` o `SHADOW` deniega todo en ese módulo, incluida la pantalla de la grilla (`/permissions/*`); el rollback seguro es revertir el deploy.
+
 ## Leer las discrepancias
 
 - `GET /permissions/discrepancies/summary`: por módulo, cantidad por dirección, total y última vez.

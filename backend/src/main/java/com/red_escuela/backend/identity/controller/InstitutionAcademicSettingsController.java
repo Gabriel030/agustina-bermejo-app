@@ -26,13 +26,13 @@ public class InstitutionAcademicSettingsController {
     }
 
     @GetMapping
-    @RequiresPermission(code = "identity.read_academic_settings", legacyRoles = "ROLE_DIRECTOR,ROLE_ADMINISTRATIVO,ROLE_PRECEPTOR,ROLE_DOCENTE")
+    @RequiresPermission(code = "identity.read_academic_settings")
     public AcademicSettingsResponse get() {
         return getAcademicSettings.get();
     }
 
     @PutMapping
-    @RequiresPermission(code = "identity.update_academic_settings", legacyRoles = "ROLE_DIRECTOR")
+    @RequiresPermission(code = "identity.update_academic_settings")
     public AcademicSettingsResponse update(@Valid @RequestBody AcademicSettingsRequest request) {
         return updateAcademicSettings.update(request);
     }

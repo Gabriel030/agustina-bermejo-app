@@ -33,7 +33,6 @@ import java.util.List;
 public class PreceptorAssignmentController {
 
     private static final String PERMISSION = "academicstructure.manage_preceptor_assignments";
-    private static final String LEGACY_ROLES = "ROLE_ADMINISTRATIVO,ROLE_DIRECTOR";
 
     private final ListPreceptorAssignmentsUseCase listPreceptorAssignmentsUseCase;
     private final AssignPreceptorUseCase assignPreceptorUseCase;
@@ -54,7 +53,7 @@ public class PreceptorAssignmentController {
     }
 
     @GetMapping
-    @RequiresPermission(code = PERMISSION, legacyRoles = LEGACY_ROLES)
+    @RequiresPermission(code = PERMISSION)
     public List<PreceptorAssignmentResponse> list(@RequestParam(required = false) Long subjectSectionId,
                                                   @RequestParam(required = false) Long courseSectionId) {
         return listPreceptorAssignmentsUseCase.list(new ListPreceptorAssignmentsCommand(subjectSectionId, courseSectionId))
@@ -63,7 +62,7 @@ public class PreceptorAssignmentController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    @RequiresPermission(code = PERMISSION, legacyRoles = LEGACY_ROLES)
+    @RequiresPermission(code = PERMISSION)
     public PreceptorAssignmentResponse assign(@Valid @RequestBody CreatePreceptorAssignmentRequest request) {
         return toResponse(assignPreceptorUseCase.assign(new AssignPreceptorCommand(request.personId(),
                 request.subjectSectionId(), request.courseSectionId(), currentActorFinder.currentPersonId())));
@@ -71,13 +70,13 @@ public class PreceptorAssignmentController {
 
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    @RequiresPermission(code = PERMISSION, legacyRoles = LEGACY_ROLES)
+    @RequiresPermission(code = PERMISSION)
     public void unassign(@PathVariable Long id) {
         unassignPreceptorUseCase.unassign(id);
     }
 
     @PutMapping("/subject-sections/{subjectSectionId}")
-    @RequiresPermission(code = PERMISSION, legacyRoles = LEGACY_ROLES)
+    @RequiresPermission(code = PERMISSION)
     public List<PreceptorAssignmentResponse> replaceForSubjectSection(@PathVariable Long subjectSectionId,
                                                                       @Valid @RequestBody ReplaceSectionPreceptorsRequest request) {
         return replaceSectionPreceptorsUseCase.replace(new ReplaceSectionPreceptorsCommand(subjectSectionId, null,
@@ -86,7 +85,7 @@ public class PreceptorAssignmentController {
     }
 
     @PutMapping("/course-sections/{courseSectionId}")
-    @RequiresPermission(code = PERMISSION, legacyRoles = LEGACY_ROLES)
+    @RequiresPermission(code = PERMISSION)
     public List<PreceptorAssignmentResponse> replaceForCourseSection(@PathVariable Long courseSectionId,
                                                                      @Valid @RequestBody ReplaceSectionPreceptorsRequest request) {
         return replaceSectionPreceptorsUseCase.replace(new ReplaceSectionPreceptorsCommand(null, courseSectionId,

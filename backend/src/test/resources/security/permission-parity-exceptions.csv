@@ -85,7 +85,6 @@ DIRECTOR,POST /programs/{id}/deactivate,DENIED,ALLOWED,#1216
 DIRECTOR,POST /programs/{id}/elective-groups,DENIED,ALLOWED,#1216
 DIRECTOR,POST /programs/{id}/subjects,DENIED,ALLOWED,#1216
 DIRECTOR,POST /section-enrollments/{id}/grade-items,DENIED,ALLOWED,#1216
-DIRECTOR,POST /students/{id}/reset-password,DENIED,ALLOWED,#1216
 DIRECTOR,POST /subject-sections/{id}/modification-request,DENIED,ALLOWED,#1216
 DIRECTOR,POST /subject-sections/{id}/modification-request/preview,DENIED,ALLOWED,#1216
 DIRECTOR,POST /subjects,DENIED,ALLOWED,#1216

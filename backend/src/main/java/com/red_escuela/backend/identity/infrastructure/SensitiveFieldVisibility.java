@@ -9,9 +9,7 @@ import org.springframework.stereotype.Component;
 public class SensitiveFieldVisibility {
 
     static final String WITHDRAWAL_REASON_PERMISSION = "identity.read_student_withdrawal_reason";
-    static final String WITHDRAWAL_REASON_LEGACY_ROLES = "ROLE_ADMINISTRATIVO,ROLE_DIRECTOR";
     static final String FAILED_LOGIN_ATTEMPTS_PERMISSION = "identity.read_staff_failed_login_attempts";
-    static final String FAILED_LOGIN_ATTEMPTS_LEGACY_ROLES = "ROLE_DIRECTOR";
 
     private final PermissionGate permissionGate;
 
@@ -21,11 +19,11 @@ public class SensitiveFieldVisibility {
 
     public boolean currentActorSeesStudentWithdrawalReason() {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        return permissionGate.allowsWithoutInheritance(authentication, WITHDRAWAL_REASON_PERMISSION, WITHDRAWAL_REASON_LEGACY_ROLES);
+        return permissionGate.allowsWithoutInheritance(authentication, WITHDRAWAL_REASON_PERMISSION);
     }
 
     public boolean currentActorSeesStaffFailedLoginAttempts() {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        return permissionGate.allows(authentication, FAILED_LOGIN_ATTEMPTS_PERMISSION, FAILED_LOGIN_ATTEMPTS_LEGACY_ROLES);
+        return permissionGate.allows(authentication, FAILED_LOGIN_ATTEMPTS_PERMISSION);
     }
 }

@@ -81,7 +81,7 @@ public class LegalDocumentController {
     }
 
     @GetMapping("/legal-acceptances")
-    @RequiresPermission(code = "identity.read_legal_acceptances", legacyRoles = "ROLE_ADMINISTRATIVO,ROLE_DIRECTOR")
+    @RequiresPermission(code = "identity.read_legal_acceptances")
     public PageResponse<LegalAcceptanceResponse> listAcceptances(
             @RequestParam(required = false) Long personId,
             @RequestParam(required = false) LegalDocumentType documentType,

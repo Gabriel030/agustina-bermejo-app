@@ -58,7 +58,7 @@ class StaffFixedRulesPermissionModesIT extends AbstractIntegrationTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"LEGACY", "ENFORCE"})
+    @ValueSource(strings = {"ENFORCE"})
     void staffListShowsEachActorOnlyTheRolesItsFixedVisibilityRuleAllows(String mode) throws Exception {
         setModeForActors(mode);
         Person administrative = person("ADMINISTRATIVO");
@@ -78,7 +78,7 @@ class StaffFixedRulesPermissionModesIT extends AbstractIntegrationTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"LEGACY", "ENFORCE"})
+    @ValueSource(strings = {"ENFORCE"})
     void staffCreationIsLimitedToTheRolesTheActorRoleMayAssign(String mode) throws Exception {
         setModeForActors(mode);
         Person administrative = person("ADMINISTRATIVO");
@@ -95,7 +95,7 @@ class StaffFixedRulesPermissionModesIT extends AbstractIntegrationTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"LEGACY", "ENFORCE"})
+    @ValueSource(strings = {"ENFORCE"})
     void staffAssignmentsRecordAccessFollowsTheFixedVisibilityRule(String mode) throws Exception {
         setModeForActors(mode);
         Person administrative = person("ADMINISTRATIVO");

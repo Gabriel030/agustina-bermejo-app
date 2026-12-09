@@ -15,6 +15,7 @@ import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.stream.Stream;
 
@@ -29,7 +30,6 @@ class PermissionGateCoverageTest {
     private static final String LEGAL_DOCUMENT_CONTROLLER = ROOT + ".identity.controller.LegalDocumentController";
 
     private static final Set<String> CONTROLLERS_FIXED_BY_ROLE = Set.of(
-            ROOT + ".identity.controller.PermissionController",
             ROOT + ".platform.controller.PlatformAuditLogController",
             ROOT + ".platform.controller.PlatformFeatureController",
             ROOT + ".platform.controller.PlatformProvisioningController",
@@ -310,22 +310,26 @@ class PermissionGateCoverageTest {
     }
 
     @Test
-    void permissionEndpointsStayFixedToTheDirectorRoleAndNeverUseTheGrid() throws Exception {
+    void permissionEndpointsUseTheFixedToDirectorPermissionCodes() throws Exception {
         Class<?> controller = Class.forName(ROOT + ".identity.controller.PermissionController");
+        Map<String, String> expectedCodes = Map.of(
+                "getCatalog", "identity.read_permission_grid",
+                "getGrid", "identity.read_permission_grid",
+                "updateGrid", "identity.manage_permission_grid",
+                "listDiscrepancies", "identity.read_permission_discrepancies",
+                "getDiscrepancySummary", "identity.read_permission_discrepancies",
+                "updateModes", "identity.manage_permission_modes");
         int checked = 0;
         for (Method method : controller.getDeclaredMethods()) {
             if (AnnotatedElementUtils.findMergedAnnotation(method, RequestMapping.class) == null) {
                 continue;
             }
-            PreAuthorize preAuthorize = AnnotatedElementUtils.findMergedAnnotation(method, PreAuthorize.class);
-            assertThat(preAuthorize).as(method.getName()).isNotNull();
-            String expectedRule = Set.of("getCatalog", "getGrid").contains(method.getName())
-                    ? "hasAnyRole('DIRECTOR', 'SUBDIRECTOR')"
-                    : "hasRole('DIRECTOR')";
-            assertThat(preAuthorize.value()).isEqualTo(expectedRule);
+            RequiresPermission requiresPermission = AnnotatedElementUtils.findMergedAnnotation(method, RequiresPermission.class);
+            assertThat(requiresPermission).as(method.getName()).isNotNull();
+            assertThat(requiresPermission.code()).isEqualTo(expectedCodes.get(method.getName()));
             checked++;
         }
-        assertThat(checked).isEqualTo(6);
+        assertThat(checked).isEqualTo(expectedCodes.size());
     }
 
     @Test
