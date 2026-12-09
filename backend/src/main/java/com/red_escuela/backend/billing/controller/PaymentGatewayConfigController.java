@@ -58,14 +58,14 @@ public class PaymentGatewayConfigController {
 
     @RequiresModule(value = RequiresModule.BILLING, minMode = BillingMode.FULL)
     @PutMapping
-    @RequiresPermission(code = "billing.manage_payment_gateway", legacyRoles = "ROLE_DIRECTOR")
+    @RequiresPermission(code = "billing.manage_payment_gateway")
     public PaymentGatewayConfigResponse updateConfig(@Valid @RequestBody UpdatePaymentGatewayConfigRequest request) {
         return updateConfigUseCase.update(request, currentPersonService.resolveCurrentPerson());
     }
 
     @RequiresModule(value = RequiresModule.BILLING, minMode = BillingMode.FULL)
     @PostMapping("/qr")
-    @RequiresPermission(code = "billing.manage_payment_gateway", legacyRoles = "ROLE_DIRECTOR")
+    @RequiresPermission(code = "billing.manage_payment_gateway")
     public PaymentGatewayConfigResponse uploadQr(@RequestPart MultipartFile qr) {
         return uploadQrImageUseCase.upload(qr, currentPersonService.resolveCurrentPerson());
     }

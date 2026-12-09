@@ -43,7 +43,7 @@ public class BillingRunController {
 
     @RequiresModule(value = RequiresModule.BILLING, minMode = BillingMode.FULL)
     @PostMapping("/executions")
-    @RequiresPermission(code = "billing.run_billing", legacyRoles = "ROLE_DIRECTOR")
+    @RequiresPermission(code = "billing.run_billing")
     public ResponseEntity<NightlyBillingExecutionResponse> executeTodaysNightlyRun() {
         NightlyBillingExecutionResponse execution = executionUseCase.executeTodaysNightlyBillingRunUnlessItExists();
         return ResponseEntity.status(execution.started() ? HttpStatus.CREATED : HttpStatus.OK).body(execution);

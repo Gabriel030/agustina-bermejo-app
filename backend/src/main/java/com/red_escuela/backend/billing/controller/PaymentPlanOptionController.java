@@ -30,7 +30,7 @@ public class PaymentPlanOptionController {
     @RequiresModule(value = RequiresModule.BILLING, minMode = BillingMode.FULL)
     @PostMapping("/courses/{id}/payment-plan-options")
     @ResponseStatus(HttpStatus.CREATED)
-    @RequiresPermission(code = "billing.manage_payment_plan_options", legacyRoles = "ROLE_DIRECTOR")
+    @RequiresPermission(code = "billing.manage_payment_plan_options")
     public PaymentPlanOptionResponse createForCourse(@PathVariable Long id, @Valid @RequestBody CreatePaymentPlanOptionRequest request) {
         return PaymentPlanOptionResponse.from(createForCourseUseCase.create(id, request));
     }
@@ -38,7 +38,7 @@ public class PaymentPlanOptionController {
     @RequiresModule(value = RequiresModule.BILLING, minMode = BillingMode.FULL)
     @PostMapping("/programs/{id}/payment-plan-options")
     @ResponseStatus(HttpStatus.CREATED)
-    @RequiresPermission(code = "billing.manage_payment_plan_options", legacyRoles = "ROLE_DIRECTOR")
+    @RequiresPermission(code = "billing.manage_payment_plan_options")
     public PaymentPlanOptionResponse createForProgram(@PathVariable Long id, @Valid @RequestBody CreatePaymentPlanOptionRequest request) {
         return PaymentPlanOptionResponse.from(createForProgramUseCase.create(id, request));
     }

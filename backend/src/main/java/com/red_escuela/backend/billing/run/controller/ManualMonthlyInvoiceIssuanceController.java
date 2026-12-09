@@ -27,7 +27,7 @@ public class ManualMonthlyInvoiceIssuanceController {
     @RequiresModule(value = RequiresModule.BILLING, minMode = BillingMode.FULL)
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    @RequiresPermission(code = "billing.issue_monthly_invoices_manually", legacyRoles = "ROLE_DIRECTOR")
+    @RequiresPermission(code = "billing.issue_monthly_invoices_manually")
     public MonthlyInvoiceRunResponse issueMonthlyInvoicesManually(@Valid @RequestBody ManualMonthlyInvoiceIssuanceRequest request) {
         return issuanceUseCase.issueMonthlyInvoicesManuallyAsOfToday(request.period(), request.simulationRunId());
     }

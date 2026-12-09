@@ -241,8 +241,8 @@ class PermissionModesIT extends AbstractIntegrationTest {
     }
 
     static Stream<Arguments> migratedModulesWithEveryNonEnforceMode() {
-        return Stream.of("academicstructure", "attendance", "certificate", "dataimport", "document",
-                        "evaluation", "graduation", "identity", "notification", "platform")
+        return Stream.of("academicstructure", "analytics", "attendance", "billing", "certificate", "dataimport", "document",
+                        "enrollment", "evaluation", "graduation", "identity", "notification", "platform")
                 .flatMap(module -> Stream.of("LEGACY", "SHADOW").map(mode -> Arguments.of(module, mode)));
     }
 
@@ -264,9 +264,9 @@ class PermissionModesIT extends AbstractIntegrationTest {
     }
 
     @Test
-    void identityStaysAcceptedInEnforceAndModulesStillOnLegacyRolesKeepAcceptingEveryMode() throws Exception {
+    void identityAndBillingStayAcceptedInEnforce() throws Exception {
         putModes(modes("Sigue activo", change("DIRECTOR", "identity", "ENFORCE"))).andExpect(status().isOk());
-        putModes(modes("Sombra", change("PRECEPTOR", "billing", "SHADOW"))).andExpect(status().isOk());
+        putModes(modes("Sigue activo", change("PRECEPTOR", "billing", "ENFORCE"))).andExpect(status().isOk());
     }
 
     @Test
