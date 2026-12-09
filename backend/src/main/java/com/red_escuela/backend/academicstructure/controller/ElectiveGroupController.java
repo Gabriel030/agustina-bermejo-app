@@ -31,13 +31,13 @@ public class ElectiveGroupController {
 
     @PostMapping("/elective-groups")
     @ResponseStatus(HttpStatus.CREATED)
-    @RequiresPermission(code = "academicstructure.manage_programs", legacyRoles = "ROLE_ADMINISTRATIVO")
+    @RequiresPermission(code = "academicstructure.manage_programs")
     public ElectiveGroupResponse create(@Valid @RequestBody CreateElectiveGroupRequest request) {
         return ElectiveGroupResponse.from(electiveGroupService.create(request));
     }
 
     @PutMapping("/elective-groups/{id}")
-    @RequiresPermission(code = "academicstructure.manage_programs", legacyRoles = "ROLE_ADMINISTRATIVO")
+    @RequiresPermission(code = "academicstructure.manage_programs")
     public ElectiveGroupResponse update(@PathVariable Long id, @RequestBody UpdateElectiveGroupRequest request) {
         return ElectiveGroupResponse.from(electiveGroupService.update(id, request));
     }
@@ -58,14 +58,14 @@ public class ElectiveGroupController {
     }
 
     @PostMapping("/programs/{id}/elective-groups")
-    @RequiresPermission(code = "academicstructure.manage_programs", legacyRoles = "ROLE_ADMINISTRATIVO")
+    @RequiresPermission(code = "academicstructure.manage_programs")
     public ProgramElectiveGroupResponse assignToProgram(@PathVariable Long id, @Valid @RequestBody AssignElectiveGroupRequest request) {
         return ProgramElectiveGroupResponse.from(electiveGroupService.assignToProgram(id, request));
     }
 
     @DeleteMapping("/programs/{id}/elective-groups/{groupId}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    @RequiresPermission(code = "academicstructure.manage_programs", legacyRoles = "ROLE_ADMINISTRATIVO")
+    @RequiresPermission(code = "academicstructure.manage_programs")
     public void removeFromProgram(@PathVariable Long id, @PathVariable Long groupId) {
         electiveGroupService.removeFromProgram(id, groupId);
     }

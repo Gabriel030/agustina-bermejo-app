@@ -52,7 +52,7 @@ public class ClassroomController {
 
     @PostMapping("/classrooms")
     @ResponseStatus(HttpStatus.CREATED)
-    @RequiresPermission(code = "academicstructure.manage_classrooms", legacyRoles = "ROLE_PRECEPTOR,ROLE_ADMINISTRATIVO")
+    @RequiresPermission(code = "academicstructure.manage_classrooms")
     public ClassroomResponse create(@Valid @RequestBody CreateClassroomRequest request) {
         return createClassroom.create(request);
     }
@@ -65,7 +65,7 @@ public class ClassroomController {
 
     @PostMapping("/classrooms/{id}/deactivate")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    @RequiresPermission(code = "academicstructure.manage_classrooms", legacyRoles = "ROLE_PRECEPTOR,ROLE_ADMINISTRATIVO")
+    @RequiresPermission(code = "academicstructure.manage_classrooms")
     public void deactivate(@PathVariable Long id) {
         deactivateClassroom.deactivate(id);
     }
@@ -83,7 +83,7 @@ public class ClassroomController {
     }
 
     @GetMapping("/classrooms/{id}/occupancy")
-    @RequiresPermission(code = "academicstructure.read_classroom_occupancy", legacyRoles = "ROLE_PRECEPTOR,ROLE_ADMINISTRATIVO,ROLE_DIRECTOR")
+    @RequiresPermission(code = "academicstructure.read_classroom_occupancy")
     public ClassroomOccupancyResponse occupancy(
             @PathVariable Long id,
             @RequestParam Long termId,

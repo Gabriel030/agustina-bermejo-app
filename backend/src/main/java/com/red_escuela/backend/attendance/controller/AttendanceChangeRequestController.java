@@ -68,7 +68,7 @@ public class AttendanceChangeRequestController {
 
     @PostMapping("/attendance/{id}/change-requests")
     @ResponseStatus(HttpStatus.CREATED)
-    @RequiresPermission(code = "attendance.request_change", legacyRoles = "ROLE_DOCENTE")
+    @RequiresPermission(code = "attendance.request_change")
     public AttendanceChangeRequestResponse create(@PathVariable Long id, @Valid @RequestBody CreateAttendanceChangeRequestRequest request) {
         Instructor instructor = currentInstructorService.resolveCurrentInstructor();
         AttendanceChangeRequest created = requestAttendanceChangeUseCase.request(
@@ -77,14 +77,14 @@ public class AttendanceChangeRequestController {
     }
 
     @GetMapping("/attendance/change-requests")
-    @RequiresPermission(code = "attendance.read_change_requests", legacyRoles = "ROLE_PRECEPTOR,ROLE_ADMINISTRATIVO,ROLE_DIRECTOR")
+    @RequiresPermission(code = "attendance.read_change_requests")
     public List<AttendanceChangeRequestResponse> listByStatus(
             @RequestParam(defaultValue = "PENDING") AttendanceChangeRequestStatus status) {
         return listAttendanceChangeRequestsByStatusUseCase.list(status).stream().map(this::toResponse).toList();
     }
 
     @GetMapping("/attendance/change-requests/resolved")
-    @RequiresPermission(code = "attendance.read_change_requests", legacyRoles = "ROLE_PRECEPTOR,ROLE_ADMINISTRATIVO,ROLE_DIRECTOR")
+    @RequiresPermission(code = "attendance.read_change_requests")
     public PageResponse<AttendanceChangeRequestResponse> listResolved(
             @RequestParam(required = false) AttendanceChangeRequestResult result,
             @RequestParam(defaultValue = "0") int page,
@@ -93,26 +93,26 @@ public class AttendanceChangeRequestController {
     }
 
     @GetMapping("/me/attendance-change-requests")
-    @RequiresPermission(code = "attendance.request_change", legacyRoles = "ROLE_DOCENTE")
+    @RequiresPermission(code = "attendance.request_change")
     public List<AttendanceChangeRequestResponse> mine() {
         Instructor instructor = currentInstructorService.resolveCurrentInstructor();
         return listMyAttendanceChangeRequestsUseCase.list(instructor.getId()).stream().map(this::toResponse).toList();
     }
 
     @PostMapping("/attendance/change-requests/{id}/approve")
-    @RequiresPermission(code = "attendance.review_change_request", legacyRoles = "ROLE_PRECEPTOR,ROLE_ADMINISTRATIVO,ROLE_DIRECTOR")
+    @RequiresPermission(code = "attendance.review_change_request")
     public AttendanceChangeRequestResponse approve(@PathVariable Long id) {
         return toResponse(approveAttendanceChangeRequestUseCase.approve(id));
     }
 
     @PostMapping("/attendance/change-requests/{id}/reject")
-    @RequiresPermission(code = "attendance.review_change_request", legacyRoles = "ROLE_PRECEPTOR,ROLE_ADMINISTRATIVO,ROLE_DIRECTOR")
+    @RequiresPermission(code = "attendance.review_change_request")
     public AttendanceChangeRequestResponse reject(@PathVariable Long id, @Valid @RequestBody RejectAttendanceChangeRequestRequest request) {
         return toResponse(rejectAttendanceChangeRequestUseCase.reject(new RejectAttendanceChangeRequestCommand(id, request.reason())));
     }
 
     @PostMapping("/attendance/change-requests/{id}/revert")
-    @RequiresPermission(code = "attendance.review_change_request", legacyRoles = "ROLE_PRECEPTOR,ROLE_ADMINISTRATIVO,ROLE_DIRECTOR")
+    @RequiresPermission(code = "attendance.review_change_request")
     public AttendanceChangeRequestResponse revert(@PathVariable Long id, @Valid @RequestBody RevertAttendanceChangeRequestDecisionRequest request) {
         return revertAttendanceChangeRequestDecisionUseCase.revert(new RevertAttendanceChangeRequestDecisionCommand(id, request.reason()));
     }

@@ -13,7 +13,6 @@ import java.util.Set;
 public class AttendanceChangeRequestScopeResolver {
 
     private static final String FULL_QUEUE_PERMISSION = "attendance.read_all_change_requests";
-    private static final String FULL_QUEUE_LEGACY_ROLES = "ROLE_ADMINISTRATIVO,ROLE_SUBDIRECTOR,ROLE_DIRECTOR";
 
     private final PreceptorScopeFinder preceptorScopeFinder;
     private final PermissionGate permissionGate;
@@ -28,7 +27,7 @@ public class AttendanceChangeRequestScopeResolver {
         if (authentication == null) {
             return AttendanceChangeRequestScope.limitedTo(Set.of(), Set.of(), Set.of());
         }
-        if (permissionGate.allows(authentication, FULL_QUEUE_PERMISSION, FULL_QUEUE_LEGACY_ROLES)) {
+        if (permissionGate.allows(authentication, FULL_QUEUE_PERMISSION)) {
             return AttendanceChangeRequestScope.everything();
         }
         Long personId = Long.valueOf(authentication.getName());

@@ -35,6 +35,11 @@ class PermissionRulesTest {
                 .hasMessageContaining("RoleDecidingFixture.decidesByAuthority()")
                 .hasMessageContaining("RoleDecidingFixture.decidesByRoleThroughMetaAnnotation()")
                 .hasMessageContaining("RoleDecidingFixture.mixesFixedRoleWithGridRole()")
+                .hasMessageContaining("RoleDecidingFixture.mixesDocenteWithGridRoleInSelfService()")
+                .hasMessageContaining("RoleDecidingFixture.decidesByDocenteOutsideSelfService()")
+                .hasMessageContaining("RoleDecidingFixture.mixesSelfServiceAndOtherPathsInTheSameMapping()")
+                .hasMessageContaining("ForeignPrefixFixture.selfServiceLookingPathUnderAnotherClassPrefix()")
+                .hasMessageNotContaining("keepsDocenteFixedInSelfService")
                 .hasMessageNotContaining("keepsFixedRolesOutsideTheGrid")
                 .hasMessageNotContaining("onlyAuthenticates");
     }
