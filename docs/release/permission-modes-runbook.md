@@ -14,7 +14,7 @@ V528 es una migración de datos irreversible: borra todas las filas de `permissi
 
 Antes de desplegar (condición del release, decisión de Gabriel: "ENFORCE con chequeo previo al deploy"):
 
-1. Correr el bloque `[V528]` de `docs/release/pre-migration-checks.sql` contra la base de producción y guardar el listado antes del release. Lista los modos que V528 descarta, las concesiones y revocaciones editadas en la grilla mientras el módulo estaba en Legado (que desde V528 pasan a ser vinculantes) y las concesiones vigentes por rol y módulo. Es informativo y no aborta.
+1. Correr el bloque `[V528]` de `docs/release/pre-migration-checks.sql` contra la base de producción y guardar el listado antes del release. Son cinco listados: los modos que V528 descarta; las ediciones de la grilla auditadas (`PERMISSION_GRID_CHANGED` y `PERMISSION_SENSITIVE_CHANGED`) con la marca URGENTE para las de módulos que estaban en Legado o Sombra (desde V528 pasan a ser vinculantes); todo lo sensible (monetario y de certificados) concedido hoy por rol y módulo; las concesiones por rol y módulo; y la diferencia de `role_permission` contra la grilla sembrada hasta V527. No ve los cambios hechos fuera de la API (SQL directo). Es informativo y no aborta.
 2. Revisar con el Director las ediciones de la grilla listadas.
 3. Gabriel verifica billing en staging (ya en ENFORCE) antes de desplegar. Sin ese chequeo no se despliega.
 
