@@ -617,6 +617,28 @@ where cp.status in ('ACTIVE', 'EXPIRED')
 order by p.id;
 \endif
 
+select :current_version < 528 as run_block \gset
+\if :run_block
+\echo
+\echo [V528] GUARDAR ESTE LISTADO ANTES DEL RELEASE: V528 es IRREVERSIBLE (borra permission_module_mode y todos los modulos pasan a ENFORCE). Diagnostico informativo, no aborta. Modos que V528 descarta (todo lo que no sea ENFORCE):
+select role, module, mode from permission_module_mode where mode <> 'ENFORCE' order by module, role;
+\echo [V528] Concesiones y revocaciones de la grilla editadas con PUT /permissions/grid (auditoria PERMISSION_GRID_CHANGED, sin los cambios de modo): con V528 pasan a ser vinculantes en los modulos que estaban en LEGACY; revisar cada una con el Director y guardar el listado (cuenta por permiso y rol, ultima edicion):
+select p.code as permission_code, split_part(a.after_value, ':', 1) as role, split_part(a.after_value, ':', 2) as state_after_last_edit,
+       count(*) over (partition by a.entity_id, split_part(a.after_value, ':', 1)) as edits, a.occurred_at as last_edit_at
+from audit_log a
+join permission p on p.id = a.entity_id
+where a.action = 'PERMISSION_GRID_CHANGED' and a.entity_type = 'PERMISSION' and a.before_value not like 'Cambio de modo%'
+  and a.occurred_at = (select max(b.occurred_at) from audit_log b
+                       where b.action = a.action and b.entity_type = a.entity_type and b.entity_id = a.entity_id
+                         and split_part(b.after_value, ':', 1) = split_part(a.after_value, ':', 1))
+order by p.code, role;
+\echo [V528] Cantidad de concesiones vigentes por rol y modulo (comparar con la grilla sembrada y con lo que el Director espera antes de pasar a ENFORCE):
+select rp.role, p.module, count(*) as granted_permissions
+from role_permission rp join permission p on p.id = rp.permission_id
+group by rp.role, p.module
+order by p.module, rp.role;
+\endif
+
 \echo
 \echo [V470] Franjas de aula solapadas (misma aula, mismo dia y hora, periodos de termino que se pisan, ambas de comisiones ACTIVE); V470 ABORTA al crear el EXCLUDE si hay filas (corregir antes: mover una franja a otra aula u horario o desactivar la comision; no se borran datos):
 with active_slots as (

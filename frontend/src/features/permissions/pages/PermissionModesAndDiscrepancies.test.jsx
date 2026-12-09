@@ -92,6 +92,11 @@ describe('permission mode dialog', () => {
   it('does not ask for the acknowledgement when the module has no discrepancies', async () => {
     const user = userEvent.setup();
     const bodies = recordModePuts();
+    server.use(
+      http.get(`${API}/permissions/grid`, () => HttpResponse.json(permissionGrid({
+        modes: [{ role: 'DOCENTE', module: 'billing', mode: 'LEGACY' }],
+      }))),
+    );
     renderWithProviders(<PermissionsPage />);
     const dialog = await openModeDialog(user, 'Modo de Docente en Facturación y cobranza: Legado. Cambiar');
 
@@ -112,7 +117,7 @@ describe('permission mode dialog', () => {
 
     await user.click(within(dialog).getByRole('button', { name: 'Volver a Legado' }));
     expect(within(dialog).getByRole('radio', { name: /Legado/ })).toBeChecked();
-    expect(within(dialog).getByText('Volver a Legado es seguro', { exact: false })).toBeInTheDocument();
+    expect(within(dialog).getByText('Volver a Legado devuelve el control a la regla vieja', { exact: false })).toBeInTheDocument();
     await writeReason(user, dialog);
     await user.click(within(dialog).getByRole('button', { name: 'Cambiar modo' }));
 

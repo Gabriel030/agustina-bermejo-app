@@ -114,7 +114,8 @@ class PermissionGridDelegationIT extends AuthorizationMatrixSupport {
     private boolean isRefusedByTheGate(String key, MatrixRole role) throws Exception {
         MappedEndpoint endpoint = endpointsByKey().get(key);
         assertThat(endpoint).as(key).isNotNull();
-        return statusOf(endpoint, bodyOf(key), role) == 403;
+        int status = statusOf(endpoint, bodyOf(key), role);
+        return status == 403 && lastResponseBody.endsWith(" EX null");
     }
 
     @ParameterizedTest(name = "{0}")

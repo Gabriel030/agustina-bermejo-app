@@ -81,7 +81,8 @@ class BillingFixedToDirectorPermissionsIT extends AuthorizationMatrixSupport {
     }
 
     private boolean isRefusedByTheGate(AuthorizationMatrixRow row, MatrixRole role) throws Exception {
-        return statusOf(endpointsByKey().get(row.key()), row.body() == null ? "" : row.body(), role) == 403;
+        int status = statusOf(endpointsByKey().get(row.key()), row.body() == null ? "" : row.body(), role);
+        return status == 403 && lastResponseBody.endsWith(" EX null");
     }
 
     @Test

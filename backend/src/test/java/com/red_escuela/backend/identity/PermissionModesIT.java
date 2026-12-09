@@ -177,6 +177,20 @@ class PermissionModesIT extends AbstractIntegrationTest {
     }
 
     @Test
+    void roleAndModuleWithoutAStoredRowAreReportedAsEnforceAndSettingEnforceStoresNothing() throws Exception {
+        assertThat(jdbcTemplate.queryForObject("select count(*) from permission_module_mode", Integer.class)).isZero();
+        mockMvc.perform(get("/permissions/grid").with(user("director-it").roles("DIRECTOR")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.modes[?(@.mode != 'ENFORCE')]").isEmpty())
+                .andExpect(jsonPath("$.modes[?(@.role=='DOCENTE' && @.module=='billing')].mode").value(org.hamcrest.Matchers.contains("ENFORCE")));
+
+        putModes(modes("Sin cambio real", change("DOCENTE", "billing", "ENFORCE"))).andExpect(status().isOk());
+
+        assertThat(jdbcTemplate.queryForObject("select count(*) from permission_module_mode", Integer.class)).isZero();
+        assertThat(jdbcTemplate.queryForObject("select count(*) from audit_log where action = 'PERMISSION_GRID_CHANGED'", Integer.class)).isZero();
+    }
+
+    @Test
     void modeChangeWritesOneAuditEntryWithRoleModuleModesAndReasonAndNothingWhenUnchanged() throws Exception {
         putModes(modes("Pasar a sombra", change("DOCENTE", "announcement", "SHADOW"))).andExpect(status().isOk());
         putModes(modes("Sin cambio real", change("DOCENTE", "announcement", "SHADOW"), change("PRECEPTOR", "audit", "ENFORCE")))

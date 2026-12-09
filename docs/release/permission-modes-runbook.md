@@ -8,6 +8,18 @@ Todo lo de `/permissions/*` es solo para el Director. El modo es un dato por rol
 | `SHADOW` | La regla vieja | Cada vez que la grilla habría decidido distinto, con su dirección |
 | `ENFORCE` (en pantalla "Activo") | La grilla | Nada |
 
+## V528: paso obligatorio previo al deploy (irreversible)
+
+V528 es una migración de datos irreversible: borra todas las filas de `permission_module_mode` y deja `ENFORCE` por defecto en todos los módulos, billing incluido. No hay `down`: una vez aplicada, los modos anteriores se pierden.
+
+Antes de desplegar (condición del release, decisión de Gabriel: "ENFORCE con chequeo previo al deploy"):
+
+1. Correr el bloque `[V528]` de `docs/release/pre-migration-checks.sql` contra la base de producción y guardar el listado antes del release. Lista los modos que V528 descarta, las concesiones y revocaciones editadas en la grilla mientras el módulo estaba en Legado (que desde V528 pasan a ser vinculantes) y las concesiones vigentes por rol y módulo. Es informativo y no aborta.
+2. Revisar con el Director las ediciones de la grilla listadas.
+3. Gabriel verifica billing en staging (ya en ENFORCE) antes de desplegar. Sin ese chequeo no se despliega.
+
+Reconstruir a mano después de V528: con el listado guardado, volver un módulo a una regla vieja con `PUT /permissions/modes`, una fila por rol y módulo, cargando el modo guardado (mientras exista `legacyRoles` en el código). Billing ya no arranca en Legado: pasa a ENFORCE con el resto; volver billing a Legado es una decisión manual por fila, no el estado de partida.
+
 ## Volver un módulo a LEGACY sin deploy
 
 `PUT /permissions/modes` con un motivo obligatorio (hasta 500 caracteres) y el cambio por rol y módulo:
@@ -203,5 +215,5 @@ Sin permisos en la grilla y sin migración, por decisión de Gabriel (24-nov). S
 
 - Los contadores de discrepancias anteriores a la migración V288 no guardaban la dirección: se les asignó una según la grilla de ese momento y es aproximada. Para un criterio de salida limpio, conviene reiniciar los contadores de un módulo al pasarlo a Sombra.
 - Los cambios de modo se auditan con la acción `PERMISSION_GRID_CHANGED` y el tipo `PERMISSION`, pero el identificador de la entidad es el de la fila de `permission_module_mode`, no el de un permiso del catálogo. El rol, el módulo y el modo anterior y nuevo están en los valores de antes y después, y el motivo en el motivo.
-- Pasar un rol a Activo con su grilla vacía en ese módulo le cierra el acceso a todo ese módulo. El sistema no lo impide: revisá la grilla y las discrepancias antes, y recordá que volver a Legado siempre es posible y no depende de la grilla.
+- Pasar un rol a Activo con su grilla vacía en ese módulo le cierra el acceso a todo ese módulo. El sistema no lo impide: revisá la grilla y las discrepancias antes, y recordá que, mientras `legacyRoles` siga en el código, volver a Legado es posible con `PUT /permissions/modes` y no depende de la grilla, pero V528 no se deshace: los modos anteriores solo se recuperan del listado guardado.
 - Dos cambios de modo simultáneos sobre el mismo rol y módulo sin fila previa pueden hacer que el segundo responda 409: se repite el pedido. Solo el Director cambia modos, así que es poco probable.
