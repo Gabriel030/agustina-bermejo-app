@@ -33,25 +33,11 @@ const PERMISSION_GRID_ROLES = [
   { role: 'DOCENTE', permissionCodes: ['ATTENDANCE_RECORD'] },
 ];
 
-const PERMISSION_MODES_BY_MODULE = {
-  enrollment: 'ENFORCE',
-  attendance: 'ENFORCE',
-  graduation: 'SHADOW',
-  audit: 'LEGACY',
-};
-
 export const PERMISSION_CATALOG = { modules: PERMISSION_CATALOG_MODULES };
 
 export const PERMISSION_GRID = {
   editable: true,
   roles: PERMISSION_GRID_ROLES,
-  modes: PERMISSION_CATALOG_MODULES.flatMap(({ module }) =>
-    PERMISSION_GRID_ROLES.map(({ role }) => ({ module, role, mode: PERMISSION_MODES_BY_MODULE[module] })),
-  ),
-};
-
-export const PERMISSION_DISCREPANCIES_SUMMARY = {
-  modules: PERMISSION_CATALOG_MODULES.map(({ module }) => ({ module, count: module === 'graduation' ? 2 : 0 })),
 };
 
 export const STUDENT_RECORD = {

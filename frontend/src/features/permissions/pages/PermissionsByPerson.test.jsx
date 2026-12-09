@@ -227,7 +227,7 @@ describe('PermissionsPage filtered by person', () => {
     expect(notice).toHaveTextContent('Este cambio afecta a las 2 personas con rol Preceptor');
   });
 
-  it('always lists the affected people in the review, noting that the change applies on save', async () => {
+  it('always lists the affected people in the review, even when there are none', async () => {
     const user = userEvent.setup();
     server.use(
       http.get(`${API}/permissions/catalog`, () => HttpResponse.json(permissionCatalog())),
@@ -240,6 +240,6 @@ describe('PermissionsPage filtered by person', () => {
 
     const dialog = await screen.findByRole('dialog');
     const notice = await within(dialog).findByRole('region', { name: 'Personas afectadas: Administrativo' });
-    expect(notice).toHaveTextContent('Avisos: se aplica apenas guardes');
+    expect(notice).toHaveTextContent('Este cambio afecta a las 0 personas con rol Administrativo');
   });
 });

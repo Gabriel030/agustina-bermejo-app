@@ -32,13 +32,12 @@ describe('PermissionsPage for a subdirector (read-only grid)', () => {
     expect(screen.queryByText(/Cada cambio pide un motivo/)).not.toBeInTheDocument();
   });
 
-  it('offers no edit controls and hides the discrepancies tab', async () => {
+  it('offers no edit controls', async () => {
     serveReadOnlyGrid();
     renderWithProviders(<PermissionsPage />);
 
     await screen.findByText('Estás viendo la grilla en modo lectura.');
     expect(screen.queryByRole('checkbox')).not.toBeInTheDocument();
-    expect(screen.queryByRole('tab', { name: /Discrepancias/ })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Revisar y guardar' })).not.toBeInTheDocument();
   });
 

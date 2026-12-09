@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { Lock, SearchX } from 'lucide-react';
 import { toast } from '@/components/ui/toast-store';
@@ -9,7 +9,6 @@ import { LoadErrorState } from '@/components/LoadErrorState';
 import { Notice } from '@/components/Notice';
 import { PageContainer } from '@/components/PageContainer';
 import { Skeleton } from '@/components/Skeleton';
-import { TabCount } from '@/components/TabCount';
 import { StatusPill } from '@/components/StatusPill';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
@@ -19,20 +18,16 @@ import { ChangeStaffRoleDialog } from '@/features/permissions/components/ChangeS
 import { AffectedPeopleNotice } from '@/features/permissions/components/AffectedPeopleNotice';
 import { PermissionsByPersonTab } from '@/features/permissions/components/PermissionsByPersonTab';
 import { PersonFilterBanner } from '@/features/permissions/components/PersonFilterBanner';
-import { PermissionDiscrepanciesTab } from '@/features/permissions/components/PermissionDiscrepanciesTab';
-import { PermissionModeDialog } from '@/features/permissions/components/PermissionModeDialog';
 import { PendingChangesBar } from '@/features/permissions/components/PendingChangesBar';
 import { GRID_COLUMNS, PermissionModuleSection } from '@/features/permissions/components/PermissionModuleSection';
-import { PermissionModeLegend } from '@/features/permissions/components/PermissionModeLegend';
 import { PermissionToolbar } from '@/features/permissions/components/PermissionToolbar';
 import { ReviewChangesDialog } from '@/features/permissions/components/ReviewChangesDialog';
 import { usePermissionCatalog, usePermissionGridData } from '@/features/permissions/hooks/usePermissionGrid';
-import { usePermissionDiscrepancySummary } from '@/features/permissions/hooks/usePermissionDiscrepancies';
 import { usePermissionDraft } from '@/features/permissions/hooks/usePermissionDraft';
 import { useStaffDirectory, useStaffPerson } from '@/features/permissions/hooks/useStaffDirectory';
 import { useSavePermissionChanges } from '@/features/permissions/hooks/useSavePermissionChanges';
 import { peopleByRole } from '@/features/permissions/lib/roleChange';
-import { DIRECTOR_ROLE, GRID_FORBIDDEN_CODE, describeChangeCount, discrepancyCountFor, modeFor, permissionMatches, rolesPresentIn } from '@/features/permissions/lib/permissionGrid';
+import { DIRECTOR_ROLE, GRID_FORBIDDEN_CODE, describeChangeCount, permissionMatches, rolesPresentIn } from '@/features/permissions/lib/permissionGrid';
 
 const PAGE_TITLE = 'Roles y permisos';
 const PAGE_DESCRIPTION = 'Definí qué puede hacer cada rol en cada módulo. Cada cambio pide un motivo y queda en el registro de auditoría.';
@@ -64,8 +59,6 @@ function PermissionsGrid({ catalog, grid }) {
   const [reviewing, setReviewing] = useState(false);
   const [saveError, setSaveError] = useState(null);
   const [tab, setTab] = useState('grid');
-  const [modeTarget, setModeTarget] = useState(null);
-  const [highlighted, setHighlighted] = useState(null);
   const [roleChangeTarget, setRoleChangeTarget] = useState(null);
   const [searchParams, setSearchParams] = useSearchParams();
   const personId = searchParams.get('persona');
@@ -83,16 +76,6 @@ function PermissionsGrid({ catalog, grid }) {
   const gridRoles = useMemo(() => rolesPresentIn(grid), [grid]);
   const filterableRoles = gridRoles.filter((role) => role.id !== DIRECTOR_ROLE);
   const roles = roleFilter.length ? gridRoles.filter((role) => roleFilter.includes(role.id)) : gridRoles;
-  const summaryQuery = usePermissionDiscrepancySummary({ enabled: false });
-  const summary = summaryQuery.data;
-  const totalOccurrences = summary?.modules.reduce((sum, entry) => sum + entry.total, 0) ?? 0;
-
-  useEffect(() => {
-    if (!highlighted) return undefined;
-    document.getElementById(`permission-section-${highlighted}`)?.scrollIntoView?.({ block: 'start' });
-    const timer = setTimeout(() => setHighlighted(null), 3000);
-    return () => clearTimeout(timer);
-  }, [highlighted]);
 
   const viewPermissionsOf = (target) => {
     setSearchParams({ persona: String(target.id) });
@@ -100,15 +83,6 @@ function PermissionsGrid({ catalog, grid }) {
   };
   const clearPersonFilter = () => setSearchParams({});
   const personRoleChanged = person ? draft.changes.some((change) => change.role === person.role) : false;
-
-  const showModuleInGrid = (module) => {
-    setQuery('');
-    setModuleFilter('');
-    setOpenModules((current) => new Set(current).add(module));
-    setTab('grid');
-    setHighlighted(module);
-  };
-  const hasUnsavedChangesFor = (target) => draft.changes.some((change) => change.role === target.role && catalogIndex.get(change.permissionCode)?.module === target.module);
 
   const visibleModules = catalog.modules
     .filter((module) => !moduleFilter || module.module === moduleFilter)
@@ -176,12 +150,6 @@ function PermissionsGrid({ catalog, grid }) {
         <TabsList variant="line">
           <TabsTrigger value="grid">Por rol</TabsTrigger>
           {editable && <TabsTrigger value="person">Por persona</TabsTrigger>}
-          {editable && (
-            <TabsTrigger value="discrepancies">
-              Discrepancias
-              <TabCount count={totalOccurrences} />
-            </TabsTrigger>
-          )}
         </TabsList>
         <TabsContent value="grid" forceMount className="flex flex-col gap-4 data-[state=inactive]:hidden">
           {!editable && (
@@ -194,7 +162,6 @@ function PermissionsGrid({ catalog, grid }) {
           )}
           {person && <PersonFilterBanner person={person} editable={editable} onChangeRole={setRoleChangeTarget} onClearFilter={clearPersonFilter} />}
           {person && personRoleChanged && <AffectedPeopleNotice roleId={person.role} people={staffByRole.get(person.role) ?? []} />}
-          <PermissionModeLegend />
           <PermissionToolbar
             modules={catalog.modules}
             filterableRoles={filterableRoles}
@@ -225,15 +192,11 @@ function PermissionsGrid({ catalog, grid }) {
                 <PermissionModuleSection
                   key={module.module}
                   module={module}
-                  grid={grid}
                   roles={roles}
                   permissions={permissions}
                   open={searching || openModules.has(module.module)}
                   editable={editable}
-                  highlighted={highlighted === module.module}
-                  discrepancyCount={discrepancyCountFor(summary, module.module)}
                   onToggleOpen={() => toggleOpen(module.module)}
-                  onChangeMode={(role, target) => setModeTarget({ role, module: target })}
                   draft={draft}
                   personRole={person?.role}
                 />
@@ -258,33 +221,10 @@ function PermissionsGrid({ catalog, grid }) {
             <PermissionsByPersonTab editable={editable} onChangeRole={setRoleChangeTarget} onViewPermissions={viewPermissionsOf} />
           </TabsContent>
         )}
-        {editable && (
-          <TabsContent value="discrepancies">
-            {summaryQuery.isLoading ? (
-              <PermissionsSkeleton />
-            ) : summaryQuery.error ? (
-              <LoadErrorState error={summaryQuery.error} resource="las discrepancias" onRetry={() => summaryQuery.refetch()} />
-            ) : (
-              <PermissionDiscrepanciesTab summary={summary} catalogIndex={catalogIndex} onShowInGrid={showModuleInGrid} />
-            )}
-          </TabsContent>
-        )}
       </Tabs>
       </TooltipProvider>
       {editable && draft.changes.length > 0 && (
         <PendingChangesBar changeCount={draft.changes.length} moduleCount={moduleCount} onDiscard={draft.discard} onReview={() => setReviewing(true)} />
-      )}
-      {editable && modeTarget && (
-        <PermissionModeDialog
-          role={modeTarget.role}
-          module={modeTarget.module}
-          currentMode={modeFor(grid, modeTarget.role, modeTarget.module)}
-          discrepancyCount={discrepancyCountFor(summary, modeTarget.module)}
-          discrepancyStatus={summaryQuery.error ? 'error' : summary ? 'ready' : 'loading'}
-          onRetryDiscrepancies={() => summaryQuery.refetch()}
-          hasUnsavedChanges={hasUnsavedChangesFor(modeTarget)}
-          onClose={() => setModeTarget(null)}
-        />
       )}
       {editable && reviewing && draft.changes.length > 0 && (
         <ReviewChangesDialog
@@ -292,7 +232,6 @@ function PermissionsGrid({ catalog, grid }) {
           onClose={closeReview}
           changes={draft.changes}
           catalogIndex={catalogIndex}
-          grid={grid}
           peopleByRole={staffByRole}
           saving={save.isPending}
           error={saveError}
