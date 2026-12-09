@@ -1,5 +1,4 @@
 role,endpoint,legacy,enforce,issue
 DIRECTOR,POST /course-enrollments/{id}/invoices/ad-hoc,DENIED,ALLOWED,#1216
-DIRECTOR,POST /graduation-requests/{id}/verify-debt,DENIED,ALLOWED,#1216
 DIRECTOR,POST /program-enrollments/{id}/invoices/ad-hoc,DENIED,ALLOWED,#1216
 DIRECTOR,POST /students/{id}/reset-password,DENIED,ALLOWED,#1216

@@ -26,13 +26,13 @@ public class DocumentIssuanceSettingsController {
     }
 
     @GetMapping
-    @RequiresPermission(code = "certificate.document_settings_view", legacyRoles = "ROLE_ADMINISTRATIVO,ROLE_DIRECTOR")
+    @RequiresPermission(code = "certificate.document_settings_view")
     public DocumentIssuanceSettingsResponse get() {
         return getUseCase.get();
     }
 
     @PutMapping
-    @RequiresPermission(code = "certificate.document_settings_manage", legacyRoles = "ROLE_DIRECTOR")
+    @RequiresPermission(code = "certificate.document_settings_manage")
     public DocumentIssuanceSettingsResponse update(@Valid @RequestBody UpdateDocumentIssuanceSettingsRequest request) {
         return updateUseCase.update(request);
     }
