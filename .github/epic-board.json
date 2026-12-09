@@ -397,7 +397,7 @@
       "done_at_baseline": null,
       "done_at_seed": 9,
       "total_estimated": true,
-      "next_step": "Quedan P-17/DC-38 (migrar cajas bg-muted a Card, rebanadas R1 a R5) y radios restantes de DC-39 con mockup; baselines visuales hechos en #1876",
+      "next_step": "P-17 cerrada (R1 #1911, R2 #1912, R3 #1914; el resto de cajas son excepciones justificadas en design-system.md, DC-40). Quedan los radios restantes de DC-39 (sm, 3xl, 4xl, rounded sin sufijo, literales) con mockup, y el aviso E36-J en #1721 una vez mergeado el PR de capturas #1916",
       "refs": [
         "e36",
         "restyling"
