@@ -1,0 +1,211 @@
+#!/usr/bin/env bash
+set -uo pipefail
+
+script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+work_dir="$(mktemp -d)"
+trap 'rm -rf "$work_dir"' EXIT
+
+exec < /dev/null
+passed=0
+failed=0
+
+expect() {
+  local name="$1" condition="$2"
+  if eval "$condition"; then
+    echo "OK     $name"
+    passed=$((passed + 1))
+  else
+    echo "FALLO  $name"
+    failed=$((failed + 1))
+  fi
+}
+
+make_stubs() {
+  local bin="$1"
+  mkdir -p "$bin"
+  cat > "$bin/git" <<'STUB'
+#!/usr/bin/env bash
+echo "git $*" >> "$STUB_DIR/calls.log"
+case "$1" in
+  fetch) exit 0 ;;
+  rev-parse)
+    case "$*" in
+      *--git-dir*) echo .git ;;
+      *--verify*) [ "$STUB_TAG_EXISTS" = 1 ] && exit 0 || exit 1 ;;
+      *--short*) echo abc1234 ;;
+      *) echo 0123456789abcdef ;;
+    esac ;;
+  status) [ "$STUB_TREE_DIRTY" = 1 ] && echo " M file" ; exit 0 ;;
+  symbolic-ref) echo main ;;
+  describe) exit 1 ;;
+  checkout) exit 0 ;;
+  ls-tree) printf 'backend/src/main/resources/db/migration/V%s__old.sql\nbackend/src/main/resources/db/migration/V%s__new.sql\n' "$STUB_DB_VERSION" "$STUB_NEW_VERSION" ;;
+  show) echo '\echo [V528] IRREVERSIBLE' ;;
+esac
+STUB
+  cat > "$bin/docker" <<'STUB'
+#!/usr/bin/env bash
+echo "docker $*" >> "$STUB_DIR/calls.log"
+all="$*"
+case "$1" in
+  inspect)
+    case "$all" in
+      *Config.Image*) echo "agustina-bermejo-backend:v1.0.0" ;;
+      *) echo "$STUB_HEALTH" ;;
+    esac
+    exit 0 ;;
+  image) exit 0 ;;
+esac
+[ "$1" = compose ] || exit 0
+case "$all" in
+  *"compose version"*) exit 0 ;;
+  *" ps -q"*) echo cid ;;
+  *" up "*)
+    if [ "$STUB_MIGRATE" = 1 ]; then echo "$STUB_NEW_VERSION" > "$STUB_DIR/db_version"; fi
+    exit 0 ;;
+  *pg_dump*) printf '%s' "$STUB_DUMP_CONTENT"; exit "$STUB_DUMP_RC" ;;
+  *pg_restore\ -l*) cat >/dev/null; exit 0 ;;
+  *"exec -T postgres sh -c"*)
+    input="$(cat)"
+    case "$input" in
+      *flyway_schema_history*) cat "$STUB_DIR/db_version" ;;
+      *) echo "checks output: $input" ;;
+    esac ;;
+esac
+exit 0
+STUB
+  cat > "$bin/smoke" <<'STUB'
+#!/usr/bin/env bash
+echo "smoke $*" >> "$STUB_DIR/calls.log"
+exit "$STUB_SMOKE_RC"
+STUB
+  chmod +x "$bin"/*
+}
+
+new_scenario() {
+  scenario="$work_dir/$1"
+  mkdir -p "$scenario/repo/deploy" "$scenario/backups" "$scenario/stubs"
+  cp "$script_dir/deploy.sh" "$script_dir/rollback.sh" "$script_dir/deploy-common.sh" "$scenario/repo/deploy/"
+  printf 'APP_VERSION=v1.1.0\nSITE_ADDRESS=escuela.example.com\nPOSTGRES_PASSWORD=never-printed\n' > "$scenario/repo/deploy/.env"
+  : > "$scenario/repo/docker-compose.prod.yml"
+  make_stubs "$scenario/bin"
+  echo 5 > "$scenario/stubs/db_version"
+  : > "$scenario/stubs/calls.log"
+  export STUB_DIR="$scenario/stubs"
+  export PATH="$scenario/bin:$ORIGINAL_PATH"
+  export BACKUP_DIR="$scenario/backups"
+  export DEPLOY_MIN_FREE_MB=1
+  export DEPLOY_HEALTH_TIMEOUT=2
+  export DEPLOY_POLL_SECONDS=0
+  export DEPLOY_SMOKE_CMD="$scenario/bin/smoke"
+  export SMOKE_BASE_URL=""
+  export STUB_TAG_EXISTS=1 STUB_TREE_DIRTY=0 STUB_DB_VERSION=5 STUB_NEW_VERSION=6
+  export STUB_DUMP_CONTENT="dump-bytes" STUB_DUMP_RC=0 STUB_HEALTH=healthy
+  export STUB_SMOKE_RC=0 STUB_MIGRATE=0
+  output="$scenario/output.txt"
+}
+
+run_deploy() {
+  (cd "$scenario/repo" && bash deploy/deploy.sh "$@") > "$output" 2>&1
+  status=$?
+}
+
+calls() { cat "$STUB_DIR/calls.log"; }
+
+ORIGINAL_PATH="$PATH"
+
+new_scenario happy
+run_deploy v1.1.0 --yes
+expect "happy path exits 0" '[ "$status" -eq 0 ]'
+expect "happy path builds with GIT_SHA and runs smoke with --require-migrations" 'calls | grep -q "smoke --require-migrations https://escuela.example.com"'
+expect "happy path leaves a non-empty backup" '[ -s "$(ls "$BACKUP_DIR"/*.dump | head -n 1)" ]'
+expect "happy path saves the pre-migration diagnostic next to the backup" 'ls "$BACKUP_DIR"/*.pre-migration-checks.txt >/dev/null 2>&1'
+expect "happy path never prints secrets" '! grep -q never-printed "$output"'
+
+new_scenario missing-tag
+STUB_TAG_EXISTS=0 run_deploy v9.9.9 --yes
+expect "missing tag fails" '[ "$status" -ne 0 ]'
+expect "missing tag message" 'grep -q "no existe en git" "$output"'
+expect "missing tag does not take a backup or touch containers" '! calls | grep -qE "pg_dump|up -d|checkout"'
+
+new_scenario dirty-tree
+STUB_TREE_DIRTY=1 run_deploy v1.1.0 --yes
+expect "dirty tree fails" '[ "$status" -ne 0 ]'
+expect "dirty tree message" 'grep -q "sin commitear" "$output"'
+expect "dirty tree does not checkout" '! calls | grep -q checkout'
+
+new_scenario app-version-mismatch
+sed -i 's/^APP_VERSION=.*/APP_VERSION=v0.9.0/' "$scenario/repo/deploy/.env"
+run_deploy v1.1.0 --yes
+expect "APP_VERSION mismatch fails" '[ "$status" -ne 0 ] && grep -q "APP_VERSION en" "$output"'
+
+new_scenario missing-backup-dir
+BACKUP_DIR="$scenario/does-not-exist" run_deploy v1.1.0 --yes
+expect "missing BACKUP_DIR fails" '[ "$status" -ne 0 ] && grep -q "BACKUP_DIR" "$output"'
+
+new_scenario empty-backup
+STUB_DUMP_CONTENT="" run_deploy v1.1.0 --yes
+expect "empty backup fails" '[ "$status" -ne 0 ]'
+expect "empty backup message" 'grep -q "salió vacía" "$output"'
+expect "empty backup stops before checkout and up" '! calls | grep -qE "checkout|up -d"'
+expect "empty backup leaves no dump behind" '! ls "$BACKUP_DIR"/*.dump* >/dev/null 2>&1'
+
+new_scenario smoke-fails-before-migrations
+STUB_SMOKE_RC=1 STUB_MIGRATE=0 run_deploy v1.1.0 --yes
+expect "smoke failure without migrations fails the deploy" '[ "$status" -ne 0 ]'
+expect "smoke failure without migrations rolls back code only" 'grep -q "vuelve solo el código a v1.0.0" "$output"'
+expect "smoke failure without migrations restores previous APP_VERSION" 'grep -q "^APP_VERSION=v1.0.0$" "$scenario/repo/deploy/.env"'
+expect "smoke failure without migrations never restores the database" '! calls | grep -qE "pg_restore -U|dropdb"'
+expect "smoke failure without migrations checks out previous ref and starts without build" 'calls | grep -q "checkout --quiet main" && calls | tail -n 3 | grep -q "up -d --no-build"'
+
+new_scenario smoke-fails-after-migrations
+STUB_SMOKE_RC=1 STUB_MIGRATE=1 run_deploy v1.1.0 --yes
+expect "smoke failure after migrations fails the deploy" '[ "$status" -ne 0 ]'
+expect "smoke failure after migrations prints the restore steps" 'grep -q "Las migraciones ya corrieron" "$output" && grep -q "pg_restore" "$output" && grep -q "rollback.sh v1.0.0 --restore" "$output"'
+expect "smoke failure after migrations does not roll back or restore" '! calls | grep -qE "checkout --quiet main|dropdb" && grep -q "^APP_VERSION=v1.1.0$" "$scenario/repo/deploy/.env"'
+
+new_scenario unhealthy-before-migrations
+STUB_HEALTH=starting run_deploy v1.1.0 --yes
+expect "unhealthy services roll back code only" '[ "$status" -ne 0 ] && grep -q "vuelve solo el código a v1.0.0" "$output"'
+
+new_scenario destructive-needs-confirmation
+run_deploy v1.1.0 < /dev/null
+expect "destructive migrations without --yes and without terminal cancel before touching anything" '[ "$status" -ne 0 ] && ! calls | grep -qE "checkout|up -d"'
+
+new_scenario dry-run
+run_deploy v1.1.0 --dry-run
+expect "dry-run exits 0" '[ "$status" -eq 0 ]'
+expect "dry-run prints what it would do" 'grep -q "\[dry-run\] git fetch --tags" "$output" && grep -q "\[dry-run\] .*up -d --no-build" "$output" && grep -q "\[dry-run\] .*smoke --require-migrations" "$output"'
+expect "dry-run changes nothing" '! calls | grep -qE "checkout|up -d|build|pg_dump" && [ -z "$(ls "$BACKUP_DIR")" ] && grep -q "^APP_VERSION=v1.1.0$" "$scenario/repo/deploy/.env"'
+
+run_rollback() {
+  (cd "$scenario/repo" && bash deploy/rollback.sh "$@") > "$output" 2>&1
+  status=$?
+}
+
+new_scenario rollback-code
+run_rollback v1.0.0 --yes
+expect "rollback of code only starts the previous tag without build or restore" '[ "$status" -eq 0 ] && calls | grep -q "up -d --no-build" && ! calls | grep -qE " build|dropdb|pg_restore -U" && grep -q "^APP_VERSION=v1.0.0$" "$scenario/repo/deploy/.env"'
+
+new_scenario rollback-restore
+echo data > "$scenario/backup.dump"
+run_rollback v1.0.0 --restore "$scenario/backup.dump" --yes
+expect "rollback with --restore restores the backup" '[ "$status" -eq 0 ] && calls | grep -q dropdb && calls | grep -q "pg_restore -U"'
+
+new_scenario rollback-restore-needs-confirmation
+echo data > "$scenario/backup.dump"
+run_rollback v1.0.0 --restore "$scenario/backup.dump" < /dev/null
+expect "rollback with --restore asks for confirmation" '[ "$status" -ne 0 ] && ! calls | grep -qE "dropdb|stop"'
+
+new_scenario rollback-empty-backup
+: > "$scenario/backup.dump"
+run_rollback v1.0.0 --restore "$scenario/backup.dump" --yes
+expect "rollback with an empty backup fails" '[ "$status" -ne 0 ] && grep -q "vacía" "$output"'
+
+new_scenario rollback-dry-run
+run_rollback v1.0.0 --dry-run
+expect "rollback dry-run changes nothing" '[ "$status" -eq 0 ] && grep -q "\[dry-run\]" "$output" && ! calls | grep -qE "checkout|up -d" && grep -q "^APP_VERSION=v1.1.0$" "$scenario/repo/deploy/.env"'
+
+echo
+echo "RESULTADO: $passed OK, $failed fallidos"
+[ "$failed" -eq 0 ]

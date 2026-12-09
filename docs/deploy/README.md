@@ -152,7 +152,57 @@ La versión, el sha y la fecha viajan dentro del bundle público del front: cual
 página puede leerlos. Que solo el Director vea el pie es un filtro visual, no un control de acceso;
 no hay que tratar esos datos como secretos.
 
+## Desplegar con deploy.sh
+
+Decisión de Gabriel (DC-47): el despliegue se hace con scripts que corren **en el servidor**, sin
+workflow de GitHub Actions por SSH y sin claves de producción en GitHub. El procedimiento manual
+de las secciones «Actualizar a una versión nueva», «Prueba posterior al despliegue» y «Rollback»
+queda como referencia (es lo que los scripts automatizan) y como plan B si un script falla.
+
+```bash
+export BACKUP_DIR=/mnt/segundo-disco/backups   # existente, fuera del volumen de Docker
+deploy/deploy.sh <tag> --dry-run               # imprime lo que haría y no cambia nada
+deploy/deploy.sh <tag>                         # pide confirmación si el release trae migraciones destructivas
+deploy/deploy.sh <tag> --yes                   # sin preguntas (el diagnóstico igual se guarda)
+```
+
+Antes: poner `APP_VERSION=<tag>` en `deploy/.env` (el script falla si no coincide con el tag).
+Opciones: `--env-file <ruta>` (por defecto `deploy/.env`). Variables: `BACKUP_DIR` (obligatoria),
+`SMOKE_BASE_URL` (por defecto `https://<SITE_ADDRESS>`), `DEPLOY_MIN_FREE_MB` (2048),
+`DEPLOY_HEALTH_TIMEOUT` (300 s).
+
+Qué hace, en orden:
+
+1. Prechequeos: Docker y Compose v2, el tag existe (`git fetch --tags`), árbol limpio, espacio en
+   `BACKUP_DIR` y `APP_VERSION` igual al tag.
+2. Anota la versión actual (tag de la imagen del backend en marcha) y la versión de Flyway.
+3. Copia de la base con `pg_dump -Fc` a `BACKUP_DIR` (`pre-deploy-<fecha>-to-<tag>.dump`), verificando
+   que no esté vacía y que `pg_restore -l` la lea. Sin copia válida no sigue.
+4. Lista las migraciones nuevas y corre `docs/release/pre-migration-checks.sql` (del tag, solo
+   lectura) contra la base viva; la salida queda junto a la copia (`.pre-migration-checks.txt`).
+   Hay que guardarla antes del release: V528 es **irreversible**. Si aparecen migraciones
+   destructivas pide confirmación.
+5. `git checkout <tag>`, build con `GIT_SHA` y `BUILD_TIME`, `up -d --no-build` y espera a que
+   postgres, backend y caddy estén sanos.
+6. `deploy/smoke.sh --require-migrations` con `SMOKE_DB_VERSION_CMD`.
+
+Si algo falla **antes de que corran migraciones** (la versión de Flyway no cambió), vuelve solo el
+código a la versión anterior, sin reconstruir. Si **ya corrieron**, no restaura nada: imprime los
+pasos de restauración (los de «Rollback») y sale con error.
+
+```bash
+deploy/rollback.sh <tag-anterior>                              # solo código, sin reconstruir
+deploy/rollback.sh <tag-anterior> --restore <copia.dump>       # además restaura la base (pide escribir RESTAURAR)
+```
+
+Los scripts son idempotentes, no escriben secretos en pantalla ni en argumentos (leen del
+`deploy/.env` solo `APP_VERSION` y `SITE_ADDRESS`) y se prueban con `docker` y `git` simulados:
+`bash deploy/deploy.test.sh`. Una versión por workflow con SSH (opción B) se puede sumar después
+sobre los mismos scripts.
+
 ## Actualizar a una versión nueva (con migraciones)
+
+Procedimiento manual, de referencia: lo automatiza `deploy/deploy.sh` (ver arriba).
 
 Las migraciones de base de datos (Flyway) corren solas al arrancar el backend nuevo. Son
 irreversibles hacia atrás, por eso se hace copia antes.
