@@ -10,8 +10,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 class PermissionSnapshotTest {
 
     private final PermissionSnapshot snapshot = new PermissionSnapshot(
-            Map.of("DOCENTE", Set.of("announcement.create", "billing.refund"), "DIRECTOR", Set.of("announcement.create")),
-            Map.of());
+            Map.of("DOCENTE", Set.of("announcement.create", "billing.refund"), "DIRECTOR", Set.of("announcement.create")));
 
     @Test
     void directorHoldsOnlyThePermissionsGrantedToHimInTheGrid() {
@@ -21,7 +20,7 @@ class PermissionSnapshotTest {
 
     @Test
     void directorWithoutGrantRowsHoldsNothing() {
-        PermissionSnapshot withoutDirectorRows = new PermissionSnapshot(Map.of("DOCENTE", Set.of("announcement.create")), Map.of());
+        PermissionSnapshot withoutDirectorRows = new PermissionSnapshot(Map.of("DOCENTE", Set.of("announcement.create")));
 
         assertThat(withoutDirectorRows.grants("DIRECTOR", "announcement.create")).isFalse();
     }
@@ -36,10 +35,5 @@ class PermissionSnapshotTest {
     void unknownPermissionIsDeniedToEveryRole() {
         assertThat(snapshot.grants("DIRECTOR", "unknown.code")).isFalse();
         assertThat(snapshot.grants("DOCENTE", "unknown.code")).isFalse();
-    }
-
-    @Test
-    void moduleWithoutExplicitModeIsEnforce() {
-        assertThat(snapshot.modeOf("DOCENTE", "announcement")).isEqualTo(PermissionMode.ENFORCE);
     }
 }

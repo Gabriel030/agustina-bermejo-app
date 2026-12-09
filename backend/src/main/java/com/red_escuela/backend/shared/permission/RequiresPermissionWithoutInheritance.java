@@ -9,10 +9,8 @@ import java.lang.annotation.Target;
 
 @Retention(RetentionPolicy.RUNTIME)
 @Target({ElementType.METHOD, ElementType.TYPE})
-@PreAuthorize("@permissionGate.allowsWithoutInheritance(authentication, '{code}', '{legacyRoles}')")
+@PreAuthorize("@permissionGate.allowsWithoutInheritance(authentication, '{code}')")
 public @interface RequiresPermissionWithoutInheritance {
 
     String code();
-
-    String legacyRoles() default "";
 }

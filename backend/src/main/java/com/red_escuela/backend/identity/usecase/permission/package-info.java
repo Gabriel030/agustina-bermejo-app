@@ -1,5 +1,5 @@
 /**
- * <b>Qué es</b>: los casos de uso de la grilla de permisos por rol: catálogo, lectura, edición y discrepancias.
+ * <b>Qué es</b>: los casos de uso de la grilla de permisos por rol: catálogo, lectura y edición.
  *
  * <p><b>Expone</b>: nada. Los llama el controller del módulo.
  *

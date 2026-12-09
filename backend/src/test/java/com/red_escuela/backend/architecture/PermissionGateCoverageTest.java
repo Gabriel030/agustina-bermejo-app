@@ -308,10 +308,7 @@ class PermissionGateCoverageTest {
         Map<String, String> expectedCodes = Map.of(
                 "getCatalog", "identity.read_permission_grid",
                 "getGrid", "identity.read_permission_grid",
-                "updateGrid", "identity.manage_permission_grid",
-                "listDiscrepancies", "identity.read_permission_discrepancies",
-                "getDiscrepancySummary", "identity.read_permission_discrepancies",
-                "updateModes", "identity.manage_permission_modes");
+                "updateGrid", "identity.manage_permission_grid");
         int checked = 0;
         for (Method method : controller.getDeclaredMethods()) {
             if (AnnotatedElementUtils.findMergedAnnotation(method, RequestMapping.class) == null) {
@@ -651,8 +648,7 @@ class PermissionGateCoverageTest {
                     found.add(endpoint);
                     RequiresPermissionWithoutInheritance delegable = AnnotatedElementUtils.findMergedAnnotation(method, RequiresPermissionWithoutInheritance.class);
                     boolean delegableRule = delegable != null && usesGate(method, controller)
-                            && delegable.code().equals("document.debt-exception.issue")
-                            && !delegable.legacyRoles().contains("SUBDIRECTOR");
+                            && delegable.code().equals("document.debt-exception.issue");
                     if (!delegableRule) {
                         violations.add(endpoint + " must use the delegable debt-exception permission without inheritance");
                     }

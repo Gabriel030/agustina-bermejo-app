@@ -83,7 +83,7 @@ function PermissionsGrid({ catalog, grid }) {
   const gridRoles = useMemo(() => rolesPresentIn(grid), [grid]);
   const filterableRoles = gridRoles.filter((role) => role.id !== DIRECTOR_ROLE);
   const roles = roleFilter.length ? gridRoles.filter((role) => roleFilter.includes(role.id)) : gridRoles;
-  const summaryQuery = usePermissionDiscrepancySummary({ enabled: editable });
+  const summaryQuery = usePermissionDiscrepancySummary({ enabled: false });
   const summary = summaryQuery.data;
   const totalOccurrences = summary?.modules.reduce((sum, entry) => sum + entry.total, 0) ?? 0;
 

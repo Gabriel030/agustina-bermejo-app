@@ -95,7 +95,6 @@ class DelegatedBillingRoleFailSafeIT extends AbstractIntegrationTest {
         }
         jdbc.update("delete from authorization_request_status_change where authorization_request_id in (select id from authorization_request where requested_by_id in (" + people + "))");
         jdbc.update("delete from authorization_request where requested_by_id in (" + people + ")");
-        jdbc.update("delete from permission_module_mode where module = 'billing'");
         jdbc.update("delete from role_permission where role = 'PRECEPTOR' and permission_id in (select id from permission where code in (?, ?, 'announcement.read', 'billing.run_billing', 'billing.read_authorization_requests'))", MANAGE_DEFINITION, DECIDE_REQUEST);
         cache.invalidate();
     }
@@ -114,13 +113,6 @@ class DelegatedBillingRoleFailSafeIT extends AbstractIntegrationTest {
             person.getRoles().add(roleRepository.findByName(roleName).orElseThrow());
             return personRepository.save(person);
         });
-    }
-
-    private void useMode(String mode) {
-        for (String role : List.of("ALUMNO", "DOCENTE", "PRECEPTOR", "ADMINISTRATIVO", "SUBDIRECTOR", "DIRECTOR", "PLATFORM_ADMIN")) {
-            jdbc.update("insert into permission_module_mode (role, module, mode) values (?, 'billing', ?)", role, mode);
-        }
-        cache.invalidate();
     }
 
     private void delegateToPreceptor(String code) {
@@ -160,7 +152,6 @@ class DelegatedBillingRoleFailSafeIT extends AbstractIntegrationTest {
     }
 
     private void assertEveryRoleBehavesFailSafe(String mode) throws Exception {
-        useMode(mode);
         delegateToPreceptor(MANAGE_DEFINITION);
         delegateToPreceptor(DECIDE_REQUEST);
 
@@ -170,13 +161,9 @@ class DelegatedBillingRoleFailSafeIT extends AbstractIntegrationTest {
         Long administrativeRequestId = pendingRequestIdOf(postJson(DEFINITIONS, administrative, annualUpfront(mode + " administrativo")));
         assertThat(definitionsNamed(mode + " administrativo")).isZero();
 
-        if ("ENFORCE".equals(mode)) {
-            Long delegatedRequestId = pendingRequestIdOf(postJson(DEFINITIONS, preceptor, annualUpfront(mode + " delegado")));
-            assertThat(definitionsNamed(mode + " delegado")).isZero();
-            assertThat(statusOfRequest(delegatedRequestId)).isEqualTo("PENDING");
-        } else {
-            postJson(DEFINITIONS, preceptor, annualUpfront(mode + " delegado")).andExpect(status().isForbidden());
-        }
+        Long delegatedRequestId = pendingRequestIdOf(postJson(DEFINITIONS, preceptor, annualUpfront(mode + " delegado")));
+        assertThat(definitionsNamed(mode + " delegado")).isZero();
+        assertThat(statusOfRequest(delegatedRequestId)).isEqualTo("PENDING");
 
         Long subdirectorRequestId = pendingRequestIdOf(postJson(DEFINITIONS, subdirector, annualUpfront(mode + " subdirector")));
         assertThat(definitionsNamed(mode + " subdirector")).isZero();
@@ -200,7 +187,6 @@ class DelegatedBillingRoleFailSafeIT extends AbstractIntegrationTest {
 
     @Test
     void inEnforceADelegatedReaderSeesOnlyItsOwnRequestsInTheInbox() throws Exception {
-        useMode("ENFORCE");
         delegateToPreceptor("billing.read_authorization_requests");
         delegateToPreceptor(MANAGE_DEFINITION);
         Long delegatedRequestId = pendingRequestIdOf(postJson(DEFINITIONS, preceptor, annualUpfront("inbox delegado")));
@@ -211,14 +197,6 @@ class DelegatedBillingRoleFailSafeIT extends AbstractIntegrationTest {
 
         List<Long> visibleIds = objectMapper.readTree(inbox).get("items").valueStream().map(entry -> entry.get("id").asLong()).toList();
         assertThat(visibleIds).containsExactly(delegatedRequestId);
-    }
-
-    @Test
-    void inLegacyADelegatedReaderIsDeniedTheInbox() throws Exception {
-        useMode("LEGACY");
-        delegateToPreceptor("billing.read_authorization_requests");
-
-        mockMvc.perform(get("/authorization-requests").header("Authorization", "Bearer " + jwtService.generateAccessToken(preceptor))).andExpect(status().isForbidden());
     }
 
     @ParameterizedTest

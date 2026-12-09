@@ -36,8 +36,6 @@ class PermissionGridIT extends AbstractIntegrationTest {
 
     @AfterEach
     void restoreGrid() {
-        jdbcTemplate.update("delete from permission_discrepancy_counter");
-        jdbcTemplate.update("delete from permission_module_mode");
         jdbcTemplate.update("delete from role_permission where role = 'ADMINISTRATIVO' and permission_id in (select id from permission where code in ('audit.read', 'announcement.create'))");
         jdbcTemplate.update("delete from audit_log where action in ('PERMISSION_GRID_CHANGED', 'PERMISSION_SENSITIVE_CHANGED')");
         jdbcTemplate.update("delete from role_permission where permission_id in (select id from permission where code = 'announcement.fixed_probe')");
@@ -46,11 +44,6 @@ class PermissionGridIT extends AbstractIntegrationTest {
         jdbcTemplate.update("insert into role_permission (role, permission_id) select 'DOCENTE', id from permission where code = 'announcement.create'");
         jdbcTemplate.update("delete from role_permission where role = 'DIRECTOR' and permission_id = (select id from permission where code = 'announcement.create')");
         jdbcTemplate.update("insert into role_permission (role, permission_id) select 'DIRECTOR', id from permission where code = 'announcement.create'");
-        cache.invalidate();
-    }
-
-    private void setMode(String role, String mode) {
-        jdbcTemplate.update("insert into permission_module_mode (role, module, mode) values (?, 'announcement', ?)", role, mode);
         cache.invalidate();
     }
 
@@ -69,8 +62,7 @@ class PermissionGridIT extends AbstractIntegrationTest {
     }
 
     @Test
-    void enforceModeFollowsTheGridAndEditingItChangesTheAccess() throws Exception {
-        setMode("DOCENTE", "ENFORCE");
+    void editingTheGridChangesTheAccess() throws Exception {
         assertThat(callCreateAs("DOCENTE")).isEqualTo(200);
 
         assertThat(updateGrid(body("DOCENTE", false, "announcement.create", "Quitar permiso de prueba"))).isEqualTo(200);
@@ -81,32 +73,7 @@ class PermissionGridIT extends AbstractIntegrationTest {
     }
 
     @Test
-    void legacyModeIgnoresTheGrid() throws Exception {
-        setMode("DOCENTE", "LEGACY");
-        setMode("ADMINISTRATIVO", "LEGACY");
-        assertThat(callCreateAs("DOCENTE")).isEqualTo(403);
-        assertThat(callCreateAs("ADMINISTRATIVO")).isEqualTo(200);
-    }
-
-    @Test
-    void shadowModeDecidesWithLegacyAndCountsTheDivergence() throws Exception {
-        setMode("DOCENTE", "SHADOW");
-        assertThat(callCreateAs("DOCENTE")).isEqualTo(403);
-        assertThat(callCreateAs("DOCENTE")).isEqualTo(403);
-
-        mockMvc.perform(get("/permissions/discrepancies").with(user("director-it").roles("DIRECTOR")))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.items.length()").value(1))
-                .andExpect(jsonPath("$.items[0].role").value("DOCENTE"))
-                .andExpect(jsonPath("$.items[0].module").value("announcement"))
-                .andExpect(jsonPath("$.items[0].permissionCode").value("announcement.create"))
-                .andExpect(jsonPath("$.items[0].direction").value("LEGACY_DENIED_GRID_ALLOWED"))
-                .andExpect(jsonPath("$.items[0].count").value(2));
-    }
-
-    @Test
-    void enforceModeFollowsTheGridForTheDirectorToo() throws Exception {
-        setMode("DIRECTOR", "ENFORCE");
+    void gridDecidesForTheDirectorToo() throws Exception {
         assertThat(callCreateAs("DIRECTOR")).isEqualTo(200);
 
         assertThat(updateGrid(body("DIRECTOR", false, "announcement.create", "Quitar permiso al Director"))).isEqualTo(200);
@@ -125,15 +92,8 @@ class PermissionGridIT extends AbstractIntegrationTest {
         return mockMvc.perform(get("/audit-log").with(user("7").roles(role))).andReturn().getResponse().getStatus();
     }
 
-    private void enforceAuditModule() {
-        jdbcTemplate.update("insert into permission_module_mode (role, module, mode) values ('ADMINISTRATIVO', 'audit', 'ENFORCE')");
-        jdbcTemplate.update("insert into permission_module_mode (role, module, mode) values ('DIRECTOR', 'audit', 'ENFORCE')");
-        cache.invalidate();
-    }
-
     @Test
     void delegatingSensitiveAuditReadOpensAccessAndRevokingItClosesAgain() throws Exception {
-        enforceAuditModule();
         assertThat(readAuditLogAs("ADMINISTRATIVO")).isEqualTo(403);
 
         assertThat(updateGrid(sensitiveBody("ADMINISTRATIVO", true, true))).isEqualTo(200);
@@ -147,7 +107,6 @@ class PermissionGridIT extends AbstractIntegrationTest {
 
     @Test
     void sensitiveChangeWithoutConfirmationIsRejectedAndChangesNothing() throws Exception {
-        enforceAuditModule();
         mockMvc.perform(put("/permissions/grid").with(user("director-it").roles("DIRECTOR")).contentType(APPLICATION_JSON)
                         .content(sensitiveBody("ADMINISTRATIVO", true, false)))
                 .andExpect(status().isUnprocessableEntity())
@@ -159,7 +118,6 @@ class PermissionGridIT extends AbstractIntegrationTest {
 
     @Test
     void revokingSensitivePermissionWithoutConfirmationIsRejectedAndChangesNothing() throws Exception {
-        enforceAuditModule();
         assertThat(updateGrid(sensitiveBody("ADMINISTRATIVO", true, true))).isEqualTo(200);
         assertThat(updateGrid(sensitiveBody("ADMINISTRATIVO", false, false))).isEqualTo(422);
         assertThat(updateGrid(sensitiveBody("ADMINISTRATIVO", false, false).replace("\"sensitiveConfirmed\":false,", ""))).isEqualTo(422);
@@ -219,15 +177,13 @@ class PermissionGridIT extends AbstractIntegrationTest {
     void gridGrantsOfPreviouslyFixedPermissionsAreHonoredByTheGate() throws Exception {
         jdbcTemplate.update("insert into permission (code, module, description, fixed_to_director) values ('announcement.fixed_probe', 'announcement', 'Permiso de prueba', true)");
         jdbcTemplate.update("insert into role_permission (role, permission_id) select 'DOCENTE', id from permission where code = 'announcement.fixed_probe'");
-        setMode("DOCENTE", "ENFORCE");
         assertThat(mockMvc.perform(get("/grid-probe/fixed").with(user("7").roles("DOCENTE"))).andReturn().getResponse().getStatus()).isEqualTo(200);
     }
 
     @Test
     void permissionGridAdministrationCodesAreFixedToTheDirectorAndTheDeputyDirectorOnlyReadsTheGrid() {
         assertThat(jdbcTemplate.queryForList("select code from permission where module = 'identity' and code like '%permission_%' and fixed_to_director", String.class))
-                .containsExactlyInAnyOrder("identity.read_permission_grid", "identity.manage_permission_grid",
-                        "identity.read_permission_discrepancies", "identity.manage_permission_modes");
+                .containsExactlyInAnyOrder("identity.read_permission_grid", "identity.manage_permission_grid");
         assertThat(jdbcTemplate.queryForList("select p.code from role_permission rp join permission p on p.id = rp.permission_id where rp.role = 'SUBDIRECTOR' and p.code like 'identity.%permission_%'", String.class))
                 .containsExactly("identity.read_permission_grid");
     }
@@ -322,19 +278,13 @@ void anIrrevocableReadPermissionCanStillBeDelegatedToAnotherRole() throws Except
         mockMvc.perform(get("/permissions/grid").with(user("8").roles("SUBDIRECTOR")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.editable").value(false))
-                .andExpect(jsonPath("$.roles[?(@.role=='SUBDIRECTOR')].permissionCodes").value(org.hamcrest.Matchers.contains(org.hamcrest.Matchers.contains("identity.read_permission_grid"))))
-                .andExpect(jsonPath("$.modes[?(@.role=='SUBDIRECTOR' && @.module=='audit')].mode").value(org.hamcrest.Matchers.contains("ENFORCE")));
+                .andExpect(jsonPath("$.roles[?(@.role=='SUBDIRECTOR')].permissionCodes").value(org.hamcrest.Matchers.contains(org.hamcrest.Matchers.contains("identity.read_permission_grid"))));
         mockMvc.perform(put("/permissions/grid").with(user("8").roles("SUBDIRECTOR")).contentType(APPLICATION_JSON)
                 .content(body("DOCENTE", true, "announcement.read", "Intento"))).andExpect(status().isForbidden());
-        mockMvc.perform(put("/permissions/modes").with(user("8").roles("SUBDIRECTOR")).contentType(APPLICATION_JSON)
-                .content("{\"reason\":\"x\",\"changes\":[{\"role\":\"DOCENTE\",\"module\":\"announcement\",\"mode\":\"SHADOW\"}]}"))
-                .andExpect(status().isForbidden());
-        mockMvc.perform(get("/permissions/discrepancies").with(user("8").roles("SUBDIRECTOR"))).andExpect(status().isForbidden());
     }
 
     @Test
-    void enforceModeLetsExpandedSubdirectorPassOnlyThroughTheAdministrativeGrant() throws Exception {
-        setMode("ADMINISTRATIVO", "ENFORCE");
+    void expandedSubdirectorPassesOnlyThroughTheAdministrativeGrant() throws Exception {
         assertThat(callAsAuthorities("ADMINISTRATIVO", "SUBDIRECTOR")).isEqualTo(403);
 
         assertThat(updateGrid(body("DOCENTE", true, "announcement.create", "Permiso solo para docente"))).isEqualTo(200);

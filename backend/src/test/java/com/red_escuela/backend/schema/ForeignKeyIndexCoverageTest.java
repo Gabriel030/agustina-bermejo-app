@@ -187,7 +187,6 @@ class ForeignKeyIndexCoverageTest {
         accepted.put("payment_plan_selection.created_by_id", AUDIT_ACTOR);
         accepted.put("payment_plan_selection.payment_plan_option_id", REACHED_BY_JOIN_NOT_EVALUATED);
         accepted.put("payment_status_change.actor_person_id", AUDIT_ACTOR);
-        accepted.put("permission_discrepancy_counter.permission_id", REACHED_BY_JOIN_NOT_EVALUATED);
         accepted.put("platform_feature.updated_by_id", AUDIT_ACTOR);
         accepted.put("platform_provisioning_log.actor_person_id", AUDIT_ACTOR);
         accepted.put("platform_provisioning_log.director_person_id", PENDING_USAGE_REVIEW);

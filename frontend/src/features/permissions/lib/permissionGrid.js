@@ -74,7 +74,7 @@ export function grantedByRole(grid) {
 }
 
 export function modeFor(grid, role, module) {
-  return grid.modes.find((entry) => entry.role === role && entry.module === module)?.mode ?? 'ENFORCE';
+  return (grid.modes ?? []).find((entry) => entry.role === role && entry.module === module)?.mode ?? 'ENFORCE';
 }
 
 export function permissionMatches(module, permission, query) {

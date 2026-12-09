@@ -24,7 +24,6 @@ import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.ZoneOffset;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -41,18 +40,6 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
         GateProbeService.class, GateProbeController.class, PermissionGateWebTest.ProbeConfig.class})
 class PermissionGateWebTest {
 
-
-    record Discrepancy(String role, String permission, boolean legacy, boolean table) {
-    }
-
-    static class CapturingSink implements PermissionDiscrepancySink {
-        final List<Discrepancy> recorded = new ArrayList<>();
-
-        @Override
-        public void record(String role, String permission, boolean legacyDecision, boolean permissionDecision) {
-            recorded.add(new Discrepancy(role, permission, legacyDecision, permissionDecision));
-        }
-    }
 
     static class MutableClock extends Clock {
         Instant now = Instant.parse("2026-01-01T00:00:00Z");
@@ -88,11 +75,6 @@ class PermissionGateWebTest {
         }
 
         @Bean
-        CapturingSink capturingSink() {
-            return new CapturingSink();
-        }
-
-        @Bean
         MutableClock mutableClock() {
             return new MutableClock();
         }
@@ -113,149 +95,49 @@ class PermissionGateWebTest {
     @Autowired
     PermissionSnapshotCache cache;
     @Autowired
-    CapturingSink sink;
-    @Autowired
     MutableClock clock;
 
     @BeforeEach
     void reset() {
         store.replace(PermissionSnapshot.EMPTY);
         cache.invalidate();
-        sink.recorded.clear();
         clock.now = Instant.parse("2026-01-01T00:00:00Z");
     }
 
-    private void configure(PermissionMode mode, String role, String module, String... permissions) {
-        store.replace(new PermissionSnapshot(
-                Map.of(role, Set.of(permissions)),
-                Map.of(PermissionSnapshot.modeKey(role, module), mode)));
-        cache.invalidate();
-    }
-
-    private void useLegacyModeForTheProbeModule() {
-        Map<String, PermissionMode> modes = new java.util.HashMap<>();
-        for (String role : List.of("ALUMNO", "DOCENTE", "PRECEPTOR", "ADMINISTRATIVO", "SUBDIRECTOR", "DIRECTOR")) {
-            modes.put(PermissionSnapshot.modeKey(role, "probe"), PermissionMode.LEGACY);
-        }
-        store.replace(new PermissionSnapshot(Map.of(), modes));
+    private void configure(String role, String... permissions) {
+        store.replace(new PermissionSnapshot(Map.of(role, Set.of(permissions))));
         cache.invalidate();
     }
 
     @Test
     @WithMockUser(roles = "DOCENTE")
-    void legacyModeAllowsListedRoleOnEveryLayer() throws Exception {
-        useLegacyModeForTheProbeModule();
-        for (String path : List.of("/probe/controller", "/probe/meta")) {
+    void gridGrantOpensTheEndpointOnEveryLayer() throws Exception {
+        configure("DOCENTE", "probe.read", "probe.meta", "probe.usecase");
+        for (String path : List.of("/probe/controller", "/probe/meta", "/probe/usecase")) {
             mockMvc.perform(get(path)).andExpect(status().isOk());
         }
     }
 
     @Test
     @WithMockUser(roles = "DOCENTE")
-    void legacyModeDeniesRoleNotListed() throws Exception {
-        useLegacyModeForTheProbeModule();
-        mockMvc.perform(get("/probe/single")).andExpect(status().isForbidden());
-        mockMvc.perform(get("/probe/usecase")).andExpect(status().isForbidden());
-    }
-
-    @Test
-    @WithMockUser(roles = "DIRECTOR")
-    void legacyModeAllowsUseCaseLayer() throws Exception {
-        useLegacyModeForTheProbeModule();
-        mockMvc.perform(get("/probe/usecase")).andExpect(status().isOk()).andExpect(content().string("usecase-ok"));
+    void missingGridGrantDeniesOnEveryLayer() throws Exception {
+        configure("DOCENTE", "probe.other");
+        for (String path : List.of("/probe/controller", "/probe/meta", "/probe/usecase", "/probe/single")) {
+            mockMvc.perform(get(path)).andExpect(status().isForbidden());
+        }
     }
 
     @Test
     @WithMockUser(roles = "DOCENTE")
-    void legacyModeMatchesPlainHasAnyRoleBehavior() throws Exception {
-        useLegacyModeForTheProbeModule();
-        mockMvc.perform(get("/probe/legacy")).andExpect(status().isOk());
-        mockMvc.perform(get("/probe/controller")).andExpect(status().isOk());
-    }
-
-    @Test
-    @WithMockUser(roles = "DOCENTE")
-    void shadowModeKeepsLegacyDecisionAndRecordsDiscrepancy() throws Exception {
-        configure(PermissionMode.SHADOW, "DOCENTE", "probe", "probe.other");
-        mockMvc.perform(get("/probe/controller")).andExpect(status().isOk());
-        assertThat(sink.recorded).containsExactly(new Discrepancy("DOCENTE", "probe.read", true, false));
-    }
-
-    @Test
-    @WithMockUser(roles = "DOCENTE")
-    void shadowModeDoesNotRecordWhenBothAgree() throws Exception {
-        configure(PermissionMode.SHADOW, "DOCENTE", "probe", "probe.read");
-        mockMvc.perform(get("/probe/controller")).andExpect(status().isOk());
-        assertThat(sink.recorded).isEmpty();
-    }
-
-    @Test
-    @WithMockUser(roles = "DOCENTE")
-    void shadowModeStillDeniesWhenLegacyDeniesAndRecordsExtraGrant() throws Exception {
-        configure(PermissionMode.SHADOW, "DOCENTE", "probe", "probe.single");
-        mockMvc.perform(get("/probe/single")).andExpect(status().isForbidden());
-        assertThat(sink.recorded).containsExactly(new Discrepancy("DOCENTE", "probe.single", false, true));
-    }
-
-    @Test
-    @WithMockUser(roles = "DOCENTE")
-    void enforceModeDeniesWhenTableLacksPermissionDespiteLegacyRole() throws Exception {
-        configure(PermissionMode.ENFORCE, "DOCENTE", "probe", "probe.other");
+    void emptyGridDeniesEveryone() throws Exception {
         mockMvc.perform(get("/probe/controller")).andExpect(status().isForbidden());
-        mockMvc.perform(get("/probe/meta")).andExpect(status().isForbidden());
-    }
-
-    @Test
-    @WithMockUser(roles = "DOCENTE")
-    void permissionWithoutLegacyRolesPassesWhenTheGridGrantsIt() throws Exception {
-        configure(PermissionMode.ENFORCE, "DOCENTE", "probe", "probe.nolegacy");
-        mockMvc.perform(get("/probe/no-legacy-roles")).andExpect(status().isOk());
-    }
-
-    @Test
-    @WithMockUser(roles = "DOCENTE")
-    void emptyLegacyRolesDenyInLegacyAndShadowModeAndTheGridDecidesInEnforce() throws Exception {
-        configure(PermissionMode.LEGACY, "DOCENTE", "probe", "probe.nolegacy");
-        mockMvc.perform(get("/probe/no-legacy-roles")).andExpect(status().isForbidden());
-        configure(PermissionMode.SHADOW, "DOCENTE", "probe", "probe.nolegacy");
-        mockMvc.perform(get("/probe/no-legacy-roles")).andExpect(status().isForbidden());
-        configure(PermissionMode.ENFORCE, "DOCENTE", "probe", "probe.nolegacy");
-        mockMvc.perform(get("/probe/no-legacy-roles")).andExpect(status().isOk());
-    }
-
-    @Test
-    @WithMockUser(roles = "DOCENTE")
-    void permissionWithoutLegacyRolesIsDeniedWhenTheGridDoesNotGrantIt() throws Exception {
-        configure(PermissionMode.ENFORCE, "DOCENTE", "probe", "probe.other");
-        mockMvc.perform(get("/probe/no-legacy-roles")).andExpect(status().isForbidden());
-    }
-
-    @Test
-    @WithMockUser(roles = "DOCENTE")
-    void enforceModeAllowsWhenTableGrantsPermissionDespiteLegacyDeny() throws Exception {
-        configure(PermissionMode.ENFORCE, "DOCENTE", "probe", "probe.single", "probe.usecase");
-        mockMvc.perform(get("/probe/single")).andExpect(status().isOk());
-        mockMvc.perform(get("/probe/usecase")).andExpect(status().isOk());
-    }
-
-    @Test
-    @WithMockUser(roles = "DOCENTE")
-    void enforceModeIsScopedToTheModuleOfTheRole() throws Exception {
-        store.replace(new PermissionSnapshot(
-                Map.of("DOCENTE", Set.of("other.read")),
-                Map.of(PermissionSnapshot.modeKey("DOCENTE", "other"), PermissionMode.ENFORCE,
-                        PermissionSnapshot.modeKey("DOCENTE", "probe"), PermissionMode.LEGACY)));
-        cache.invalidate();
-        mockMvc.perform(get("/probe/controller")).andExpect(status().isOk());
     }
 
     @Test
     @WithMockUser(roles = "ALUMNO")
-    void userWithoutListedRoleGets403InEveryMode() throws Exception {
-        for (PermissionMode mode : PermissionMode.values()) {
-            configure(mode, "ALUMNO", "probe");
-            mockMvc.perform(get("/probe/controller")).andExpect(status().isForbidden());
-        }
+    void roleWithoutGrantGets403() throws Exception {
+        configure("DOCENTE", "probe.read");
+        mockMvc.perform(get("/probe/controller")).andExpect(status().isForbidden());
     }
 
     @Test
@@ -267,7 +149,7 @@ class PermissionGateWebTest {
     @Test
     @WithMockUser(roles = "DOCENTE")
     void snapshotIsCachedUntilTtlExpires() throws Exception {
-        useLegacyModeForTheProbeModule();
+        configure("DOCENTE", "probe.read");
         int base = store.loadCount();
         mockMvc.perform(get("/probe/controller")).andExpect(status().isOk());
         mockMvc.perform(get("/probe/controller")).andExpect(status().isOk());
@@ -283,66 +165,34 @@ class PermissionGateWebTest {
     @Test
     @WithMockUser(roles = "DOCENTE")
     void staleSnapshotServedWithinTtlUntilInvalidated() throws Exception {
-        configure(PermissionMode.ENFORCE, "DOCENTE", "probe", "probe.read");
+        configure("DOCENTE", "probe.read");
         mockMvc.perform(get("/probe/controller")).andExpect(status().isOk());
-        store.replace(new PermissionSnapshot(Map.of("DOCENTE", Set.of()), Map.of(PermissionSnapshot.modeKey("DOCENTE", "probe"), PermissionMode.ENFORCE)));
+        store.replace(new PermissionSnapshot(Map.of("DOCENTE", Set.of())));
         mockMvc.perform(get("/probe/controller")).andExpect(status().isOk());
         cache.invalidate();
         mockMvc.perform(get("/probe/controller")).andExpect(status().isForbidden());
     }
 
     @Test
-    @WithMockUser(roles = "ADMINISTRATIVO")
-    void administrativeRoleIsAllowedWithoutInheritanceInLegacyMode() throws Exception {
-        useLegacyModeForTheProbeModule();
-        mockMvc.perform(get("/probe/no-inheritance")).andExpect(status().isOk());
-    }
-
-    @Test
-    @WithMockUser(roles = "DIRECTOR")
-    void directorIsAllowedWithoutInheritanceInLegacyMode() throws Exception {
-        useLegacyModeForTheProbeModule();
+    @WithMockUser(roles = {"SUBDIRECTOR", "ADMINISTRATIVO"})
+    void subdirectorWithOwnGrantIsAllowedWithoutInheritance() throws Exception {
+        configure("SUBDIRECTOR", "probe.noinherit");
         mockMvc.perform(get("/probe/no-inheritance")).andExpect(status().isOk());
     }
 
     @Test
     @WithMockUser(roles = {"SUBDIRECTOR", "ADMINISTRATIVO"})
-    void subdirectorWithInheritedAdministrativeAuthorityIsDeniedInLegacyMode() throws Exception {
-        useLegacyModeForTheProbeModule();
+    void subdirectorWithoutOwnGrantIsDeniedEvenIfAdministrativeHasIt() throws Exception {
+        store.replace(new PermissionSnapshot(Map.of("ADMINISTRATIVO", Set.of("probe.noinherit"), "SUBDIRECTOR", Set.of())));
+        cache.invalidate();
         mockMvc.perform(get("/probe/no-inheritance")).andExpect(status().isForbidden());
     }
 
     @Test
     @WithMockUser(roles = {"SUBDIRECTOR", "ADMINISTRATIVO", "DOCENTE"})
     void subdirectorStillPassesPlainAllowsThroughInheritedRole() throws Exception {
-        useLegacyModeForTheProbeModule();
+        configure("ADMINISTRATIVO", "probe.usecase");
         mockMvc.perform(get("/probe/usecase")).andExpect(status().isOk());
-    }
-
-    @Test
-    @WithMockUser(roles = {"SUBDIRECTOR", "ADMINISTRATIVO"})
-    void subdirectorWithOwnEnforcedGrantIsAllowedWithoutInheritance() throws Exception {
-        configure(PermissionMode.ENFORCE, "SUBDIRECTOR", "probe", "probe.noinherit");
-        mockMvc.perform(get("/probe/no-inheritance")).andExpect(status().isOk());
-    }
-
-    @Test
-    @WithMockUser(roles = {"SUBDIRECTOR", "ADMINISTRATIVO"})
-    void subdirectorWithoutOwnGrantIsDeniedInEnforceModeEvenIfAdministrativeHasIt() throws Exception {
-        store.replace(new PermissionSnapshot(
-                Map.of("ADMINISTRATIVO", Set.of("probe.noinherit"), "SUBDIRECTOR", Set.of()),
-                Map.of(PermissionSnapshot.modeKey("ADMINISTRATIVO", "probe"), PermissionMode.ENFORCE,
-                        PermissionSnapshot.modeKey("SUBDIRECTOR", "probe"), PermissionMode.ENFORCE)));
-        cache.invalidate();
-        mockMvc.perform(get("/probe/no-inheritance")).andExpect(status().isForbidden());
-    }
-
-    @Test
-    @WithMockUser(roles = {"SUBDIRECTOR", "ADMINISTRATIVO"})
-    void shadowModeRecordsDiscrepancyUnderTheSubdirectorRoleOnly() throws Exception {
-        configure(PermissionMode.SHADOW, "SUBDIRECTOR", "probe", "probe.noinherit");
-        mockMvc.perform(get("/probe/no-inheritance")).andExpect(status().isForbidden());
-        assertThat(sink.recorded).containsExactly(new Discrepancy("SUBDIRECTOR", "probe.noinherit", false, true));
     }
 
     @Test
@@ -351,16 +201,9 @@ class PermissionGateWebTest {
     }
 
     @Test
-    @WithMockUser(roles = {"DIRECTOR", "SUBDIRECTOR", "ADMINISTRATIVO"})
-    void directorHoldingSubdirectorRoleIsAllowedThroughOwnRoleWithoutInheritance() throws Exception {
-        useLegacyModeForTheProbeModule();
-        mockMvc.perform(get("/probe/no-inheritance")).andExpect(status().isOk());
-    }
-
-    @Test
     @WithMockUser(roles = {"SUBDIRECTOR", "ADMINISTRATIVO", "DOCENTE"})
     void subdirectorKeepsNonInheritedRolesWhenTheyHoldTheGrant() throws Exception {
-        configure(PermissionMode.ENFORCE, "DOCENTE", "probe", "probe.noinherit");
+        configure("DOCENTE", "probe.noinherit");
         mockMvc.perform(get("/probe/no-inheritance")).andExpect(status().isOk());
     }
 
@@ -374,23 +217,23 @@ class PermissionGateWebTest {
     @WithMockUser(roles = "PRECEPTOR")
     void roleWithoutInheritanceIsEvaluatedNormally() throws Exception {
         mockMvc.perform(get("/probe/no-inheritance")).andExpect(status().isForbidden());
-        configure(PermissionMode.ENFORCE, "PRECEPTOR", "probe", "probe.noinherit");
+        configure("PRECEPTOR", "probe.noinherit");
         mockMvc.perform(get("/probe/no-inheritance")).andExpect(status().isOk());
     }
 
     @Test
-    void authoritiesBuiltByRoleAuthorityExpanderAreDeniedForSubdirectorInLegacyMode() throws Exception {
-        useLegacyModeForTheProbeModule();
-        mockMvc.perform(get("/probe/no-inheritance")
-                .with(user("sub").roles(RoleAuthorityExpander.expand(List.of("SUBDIRECTOR")).toArray(String[]::new))))
-                .andExpect(status().isForbidden());
-    }
-
-    @Test
-    void authoritiesBuiltByRoleAuthorityExpanderAreAllowedForSubdirectorWithOwnEnforcedGrant() throws Exception {
-        configure(PermissionMode.ENFORCE, "SUBDIRECTOR", "probe", "probe.noinherit");
+    void authoritiesBuiltByRoleAuthorityExpanderAreAllowedForSubdirectorWithOwnGrant() throws Exception {
+        configure("SUBDIRECTOR", "probe.noinherit");
         mockMvc.perform(get("/probe/no-inheritance")
                 .with(user("sub").roles(RoleAuthorityExpander.expand(List.of("SUBDIRECTOR")).toArray(String[]::new))))
                 .andExpect(status().isOk());
+    }
+
+    @Test
+    void authoritiesBuiltByRoleAuthorityExpanderAreDeniedForSubdirectorWithoutOwnGrant() throws Exception {
+        configure("ADMINISTRATIVO", "probe.noinherit");
+        mockMvc.perform(get("/probe/no-inheritance")
+                .with(user("sub").roles(RoleAuthorityExpander.expand(List.of("SUBDIRECTOR")).toArray(String[]::new))))
+                .andExpect(status().isForbidden());
     }
 }

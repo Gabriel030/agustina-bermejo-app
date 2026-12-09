@@ -127,6 +127,7 @@ Que cubre el diagnostico para las migraciones recientes:
 | V465 | Registra las constancias de examen; las que repiten un codigo ya registrado se omiten sin avisar | `[V465]` informativo |
 | V470 | Crea los EXCLUDE de aula y de docente; ABORTA si hay franjas solapadas entre comisiones ACTIVE | `[V470]` x2 |
 | V528 | Borra `permission_module_mode` y deja ENFORCE por defecto en todos los modulos (IRREVERSIBLE; no aborta). El diagnostico lista los modos que descarta, las ediciones de la grilla auditadas y las concesiones por rol y modulo: guardarlo antes del release | `[V528]` x5 informativo (modos descartados, ediciones de la grilla de ambas auditorias con urgencia, permisos sensibles concedidos, concesiones por rol y modulo, diferencias contra la grilla sembrada) |
+| V536 | Borra `permission_module_mode`, `permission_discrepancy_counter` y los permisos de modos y discrepancias (IRREVERSIBLE; no aborta). El diagnostico lista los modos distintos de ENFORCE y los contadores que descarta | `[V536]` x2 informativo |
 
 V450, V454, V455, V460, V462, V464, V466..V469 y V471 solo agregan estructura, permisos, plantillas o constraints que aceptan los valores existentes (se reviso su SQL): no tienen bloque.
 

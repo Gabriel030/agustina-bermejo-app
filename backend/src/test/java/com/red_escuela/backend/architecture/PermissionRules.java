@@ -1,12 +1,7 @@
 package com.red_escuela.backend.architecture;
 
-import com.red_escuela.backend.shared.permission.PermissionGate;
-import com.red_escuela.backend.shared.permission.RequiresPermission;
-import com.red_escuela.backend.shared.permission.RequiresPermissionWithoutInheritance;
 import com.tngtech.archunit.core.domain.JavaAnnotation;
 import com.tngtech.archunit.core.domain.JavaClass;
-import com.tngtech.archunit.core.domain.JavaCodeUnit;
-import com.tngtech.archunit.core.domain.JavaMethodCall;
 import com.tngtech.archunit.lang.ArchCondition;
 import com.tngtech.archunit.lang.ArchRule;
 import com.tngtech.archunit.lang.ConditionEvents;
@@ -26,7 +21,6 @@ import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes;
-import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.codeUnits;
 
 public final class PermissionRules {
 
@@ -54,12 +48,6 @@ public final class PermissionRules {
         return classes()
                 .should(notDecideByRoleInPreAuthorize())
                 .because("access is decided by the permission grid through @RequiresPermission, never by a role expression in @PreAuthorize");
-    }
-
-    public static ArchRule noPermissionGateCallCarriesLegacyRoles() {
-        return codeUnits()
-                .should(notCarryLegacyRoles())
-                .because("the permission grid is the only source of authorization, so legacyRoles must stay empty and the gate is called without roles");
     }
 
     public static ArchRule noRoleLiteralOutsideAuthentication(Path sourceRoot) {
@@ -130,39 +118,6 @@ public final class PermissionRules {
         return annotation.get(property).stream().flatMap(value -> value instanceof Object[] values
                 ? Stream.of(values).map(String::valueOf)
                 : Stream.of(String.valueOf(value)));
-    }
-
-    private static ArchCondition<JavaCodeUnit> notCarryLegacyRoles() {
-        return new ArchCondition<>("not carry legacy roles") {
-            @Override
-            public void check(JavaCodeUnit codeUnit, ConditionEvents events) {
-                for (JavaAnnotation<?> annotation : codeUnit.getAnnotations()) {
-                    if (carriesLegacyRoles(annotation)) {
-                        events.add(SimpleConditionEvent.violated(codeUnit, codeUnit.getFullName() + " declares legacyRoles"));
-                    }
-                }
-                if (!codeUnit.getOwner().getPackageName().startsWith(ArchitectureRules.ROOT + ".shared.permission")) {
-                    for (JavaMethodCall call : codeUnit.getMethodCallsFromSelf()) {
-                        if (callsGateWithLegacyRoles(call)) {
-                            events.add(SimpleConditionEvent.violated(call, codeUnit.getFullName() + " calls PermissionGate with legacy roles"));
-                        }
-                    }
-                }
-            }
-        };
-    }
-
-    private static boolean carriesLegacyRoles(JavaAnnotation<?> annotation) {
-        String typeName = annotation.getRawType().getName();
-        boolean gateAnnotation = typeName.equals(RequiresPermission.class.getName())
-                || typeName.equals(RequiresPermissionWithoutInheritance.class.getName());
-        return gateAnnotation && !String.valueOf(annotation.get("legacyRoles").orElse("")).isEmpty();
-    }
-
-    private static boolean callsGateWithLegacyRoles(JavaMethodCall call) {
-        boolean gateMethod = call.getTargetOwner().isEquivalentTo(PermissionGate.class)
-                && (call.getName().equals("allows") || call.getName().equals("allowsWithoutInheritance"));
-        return gateMethod && call.getTarget().getRawParameterTypes().size() == 3;
     }
 
     private static ArchCondition<JavaClass> notContainRoleLiteral(Path sourceRoot) {

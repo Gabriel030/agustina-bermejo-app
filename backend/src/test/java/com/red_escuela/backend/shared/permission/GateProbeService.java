@@ -8,7 +8,7 @@ import org.springframework.stereotype.Service;
 @Service
 class GateProbeService {
 
-    @PreAuthorize("@permissionGate.allows(authentication, 'probe.usecase', 'ROLE_DIRECTOR', 'ROLE_ADMINISTRATIVO')")
+    @PreAuthorize("@permissionGate.allows(authentication, 'probe.usecase')")
     String execute() {
         return "usecase-ok";
     }

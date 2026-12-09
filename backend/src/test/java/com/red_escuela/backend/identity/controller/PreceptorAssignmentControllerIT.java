@@ -77,7 +77,6 @@ class PreceptorAssignmentControllerIT extends AbstractIntegrationTest {
 
     @Test
     void removingThePermissionFromTheGridBlocksAdministrative() throws Exception {
-        jdbc.update("insert into permission_module_mode (role, module, mode) values ('ADMINISTRATIVO', 'academicstructure', 'ENFORCE') on conflict (role, module) do update set mode = 'ENFORCE'");
         jdbc.update("delete from role_permission where role = 'ADMINISTRATIVO' and permission_id = (select id from permission where code = 'academicstructure.manage_preceptor_assignments')");
         permissionCache.invalidate();
 
@@ -311,7 +310,6 @@ class PreceptorAssignmentControllerIT extends AbstractIntegrationTest {
             mockMvc.perform(replace("subject-sections", programSection.getId(), person(role)))
                     .andExpect(status().isForbidden());
         }
-        jdbc.update("insert into permission_module_mode (role, module, mode) values ('ADMINISTRATIVO', 'academicstructure', 'ENFORCE') on conflict (role, module) do update set mode = 'ENFORCE'");
         jdbc.update("delete from role_permission where role = 'ADMINISTRATIVO' and permission_id = (select id from permission where code = 'academicstructure.manage_preceptor_assignments')");
         permissionCache.invalidate();
 

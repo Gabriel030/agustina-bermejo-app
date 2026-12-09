@@ -299,8 +299,6 @@ begin
       ('payment', 'refunded_amount_currency', array['ARS', 'USD']),
       ('payment_checkout_item', 'outstanding_at_selection_currency', array['ARS', 'USD']),
       ('payment_plan_option', 'cadence', array['ANNUAL_UPFRONT', 'MONTHLY']),
-      ('permission_discrepancy_counter', 'direction', array['LEGACY_ALLOWED_GRID_DENIED', 'LEGACY_DENIED_GRID_ALLOWED']),
-      ('permission_module_mode', 'mode', array['ENFORCE', 'LEGACY', 'SHADOW']),
       ('person', 'auth_provider', array['GOOGLE', 'LOCAL']),
       ('person', 'status', array['ACTIVE', 'DELETED', 'INACTIVE']),
       ('platform_feature', 'code', array['ANALYTICS', 'BILLING', 'BILLING_NOTIFICATIONS', 'EXTERNAL_BILLING', 'FISCAL_INVOICING', 'PAYMENT_METHOD_BANK_TRANSFER', 'PAYMENT_METHOD_CASH', 'PAYMENT_METHOD_GATEWAY']),
@@ -1183,6 +1181,18 @@ from current_grid c
 left join permission_module_mode m on m.role = c.role and m.module = c.module
 where not exists (select 1 from known_seed k where k.role = c.role and k.permission_code = c.permission_code)
 order by 1, 3, 4, 2;
+\endif
+
+select :current_version < 536 as run_block \gset
+\if :run_block
+\echo
+\echo [DESTRUCTIVO] [V536] V536 es IRREVERSIBLE: borra permission_module_mode y permission_discrepancy_counter y los permisos identity.manage_permission_modes e identity.read_permission_discrepancies. Informativo: desde V528 los modos son todos ENFORCE y no se generan discrepancias; si aparece alguna fila abajo, V536 la descarta.
+\echo [V536] 1/2 Modos distintos de ENFORCE que V536 descarta:
+select role, module, mode from permission_module_mode where mode <> 'ENFORCE' order by module, role;
+\echo [V536] 2/2 Contadores de discrepancias que V536 descarta:
+select c.role, c.module, p.code as permission_code, c.occurrences, c.last_seen_at
+from permission_discrepancy_counter c join permission p on p.id = c.permission_id
+order by c.module, c.role, p.code;
 \endif
 
 \echo

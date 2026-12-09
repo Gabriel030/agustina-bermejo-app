@@ -26,7 +26,7 @@ class PermissionGateCostTest {
             return 1;
         }
 
-        @PreAuthorize("@permissionGate.allows(authentication, 'probe.read', 'ROLE_DOCENTE', 'ROLE_DIRECTOR')")
+        @PreAuthorize("@permissionGate.allows(authentication, 'probe.read')")
         public int gated() {
             return 1;
         }
@@ -40,12 +40,6 @@ class PermissionGateCostTest {
     @EnableMethodSecurity
     @Import({PermissionGate.class, PermissionSnapshotCache.class, InMemoryPermissionPolicyStore.class})
     static class Config {
-
-        @Bean
-        PermissionDiscrepancySink discrepancySink() {
-            return (role, permission, legacyDecision, permissionDecision) -> {
-            };
-        }
 
         @Bean
         Clock clock() {
@@ -62,8 +56,7 @@ class PermissionGateCostTest {
     void reportsNanosPerCall() {
         try (var context = new AnnotationConfigApplicationContext(Config.class)) {
             var store = context.getBean(InMemoryPermissionPolicyStore.class);
-            store.replace(new PermissionSnapshot(Map.of("DOCENTE", Set.of("probe.read")),
-                    Map.of(PermissionSnapshot.modeKey("DOCENTE", "probe"), PermissionMode.ENFORCE)));
+            store.replace(new PermissionSnapshot(Map.of("DOCENTE", Set.of("probe.read"))));
             SecurityContextHolder.getContext().setAuthentication(
                     UsernamePasswordAuthenticationToken.authenticated("u", "p", AuthorityUtils.createAuthorityList("ROLE_DOCENTE")));
             Target target = context.getBean(Target.class);
