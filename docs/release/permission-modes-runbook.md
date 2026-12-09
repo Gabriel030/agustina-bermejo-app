@@ -22,7 +22,7 @@ Reconstruir a mano después de V528: con el listado guardado, volver un módulo 
 
 ## Volver un módulo a LEGACY sin deploy
 
-Desde P1108 R6 a R11 (9-dic-2026) `announcement`, `dataimport`, `platform`, `notification`, `attendance`, `academicstructure`, `enrollment`, `evaluation`, `graduation`, `certificate`, `document` e `identity` (el módulo del permiso sale del prefijo del código) ya no tienen `legacyRoles`: ponerlos en `LEGACY` o `SHADOW` deniega todo en esos módulos, así que el rollback seguro para ellos es revertir el deploy y no volver de modo. Cada rebanada siguiente (R12 en adelante) suma sus módulos a esta advertencia.
+Desde P1108 R6 a R11 (9-dic-2026) `announcement`, `dataimport`, `platform`, `notification`, `attendance`, `academicstructure`, `enrollment` (residual, ver abajo), `evaluation`, `graduation`, `certificate`, `document` e `identity` (el módulo del permiso sale del prefijo del código) ya no tienen `legacyRoles`: ponerlos en `LEGACY` o `SHADOW` deniega todo en esos módulos, así que el rollback seguro para ellos es revertir el deploy y no volver de modo. Cada rebanada siguiente (R12 en adelante) suma sus módulos a esta advertencia.
 
 `PUT /permissions/modes` con un motivo obligatorio (hasta 500 caracteres) y el cambio por rol y módulo:
 
@@ -44,7 +44,7 @@ Después invalidar la caché de la grilla (reiniciar la aplicación o hacer cual
 
 Si al Subdirector se le revoca `identity.read_permission_grid`, no se le puede volver a conceder por la API (el permiso es `fixed_to_director` y `PUT /permissions/grid` rechaza concederlo con 422): hace falta una migración que restaure la fila en `role_permission`.
 
-`enrollment` y `analytics` no están en esa consulta a propósito: siguen listados en `ModulesStillDecidedByLegacyRoles` y el editor admite hoy cualquier modo para ellos. Ojo con `enrollment`: `enrollment.create_ad_hoc_invoice` lo usa `EnrollmentAdHocInvoiceController` (módulo billing) con `legacyRoles`, y poner `enrollment` en `LEGACY` o `SHADOW` niega los endpoints que decide el módulo `enrollment` (57, ya sin `legacyRoles`).
+`enrollment` y `analytics` no están en esa consulta a propósito: siguen listados en `ModulesStillDecidedByLegacyRoles` y el editor admite hoy cualquier modo para ellos. `enrollment` es un caso residual: sigue en la lista solo por los 2 códigos `enrollment.create_ad_hoc_invoice` del `EnrollmentAdHocInvoiceController` (módulo billing), que desaparece de la lista cuando billing migre (R12/R13). Mientras tanto el editor admite `LEGACY`/`SHADOW` para `enrollment` y eso niega los endpoints que decide ese módulo (57, ya sin `legacyRoles`). La grilla de permisos no se ve afectada porque `identity` queda en `ENFORCE`; la corrección es volver `enrollment` a `ENFORCE` con `PUT /permissions/modes`.
 
 ## Leer las discrepancias
 

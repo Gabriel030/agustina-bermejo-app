@@ -48,7 +48,7 @@ class ModulesStillDecidedByLegacyRolesTest {
 
     @Test
     void migratedModulesAreNotListed() {
-        assertThat(List.of("identity", "audit", "announcement", "dataimport", "platform", "notification", "attendance", "academicstructure"))
+        assertThat(List.of("identity", "audit", "announcement", "dataimport", "platform", "notification", "attendance", "academicstructure", "evaluation", "graduation", "certificate", "document"))
                 .noneMatch(registry::contains);
     }
 

@@ -5,6 +5,8 @@ import com.red_escuela.backend.shared.permission.PermissionSnapshotCache;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.junit.jupiter.params.provider.ValueSource;
 import com.red_escuela.backend.testsupport.GatePermissionProbeConfiguration;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -15,6 +17,7 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 
+import java.util.stream.Stream;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -235,6 +238,20 @@ class PermissionModesIT extends AbstractIntegrationTest {
                 .andExpect(jsonPath("$.modules[0].lastSeenAt").isNotEmpty());
         mockMvc.perform(get("/permissions/discrepancies/summary").with(user("7").roles("ADMINISTRATIVO")))
                 .andExpect(status().isForbidden());
+    }
+
+    static Stream<Arguments> migratedModulesWithEveryNonEnforceMode() {
+        return Stream.of("academicstructure", "attendance", "certificate", "dataimport", "document",
+                        "evaluation", "graduation", "identity", "notification", "platform")
+                .flatMap(module -> Stream.of("LEGACY", "SHADOW").map(mode -> Arguments.of(module, mode)));
+    }
+
+    @ParameterizedTest
+    @MethodSource("migratedModulesWithEveryNonEnforceMode")
+    void modulesWithoutLegacyRolesRejectEveryModeButEnforce(String module, String mode) throws Exception {
+        putModes(modes("Sin reglas por rol", change("DOCENTE", module, mode))).andExpect(status().isUnprocessableEntity())
+                .andExpect(jsonPath("$.code").value("PERMISSION_MODE_NOT_ALLOWED"));
+        assertThat(jdbcTemplate.queryForObject("select count(*) from permission_module_mode where module = ?", Integer.class, module)).isZero();
     }
 
     @ParameterizedTest
