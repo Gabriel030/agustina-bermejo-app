@@ -4,8 +4,8 @@ DRY_RUN=false
 ASSUME_YES=false
 ENV_FILE="deploy/.env"
 COMPOSE_FILE="${DEPLOY_COMPOSE_FILE:-docker-compose.prod.yml}"
-MIGRATIONS_PATH="backend/src/main/resources/db/migration"
-CHECKS_PATH="docs/release/pre-migration-checks.sql"
+export MIGRATIONS_PATH="backend/src/main/resources/db/migration"
+export CHECKS_PATH="docs/release/pre-migration-checks.sql"
 DB_VERSION_SQL="select coalesce(max(version::int),0) from flyway_schema_history where success and version is not null;"
 
 say() { echo "$*"; }

@@ -108,6 +108,7 @@ new_scenario() {
 run_deploy() {
   (cd "$scenario/repo" && bash deploy/deploy.sh "$@") > "$output" 2>&1
   status=$?
+  export status
 }
 
 calls() { cat "$STUB_DIR/calls.log"; }
@@ -181,6 +182,7 @@ expect "dry-run changes nothing" '! calls | grep -qE "checkout|up -d|build|pg_du
 run_rollback() {
   (cd "$scenario/repo" && bash deploy/rollback.sh "$@") > "$output" 2>&1
   status=$?
+  export status
 }
 
 new_scenario rollback-code
