@@ -32,21 +32,21 @@ public class SubjectSectionController {
     }
 
     @PutMapping("/program-sections/{id}")
-    @RequiresPermission(code = "academicstructure.manage_sections", legacyRoles = "ROLE_PRECEPTOR,ROLE_ADMINISTRATIVO")
+    @RequiresPermission(code = "academicstructure.manage_sections")
     public SubjectSectionResponse update(@PathVariable Long id, @RequestBody UpdateSectionRequest request) {
         return SubjectSectionResponse.from(sectionService.update(id, request));
     }
 
     @PostMapping("/program-sections/{id}/deactivate")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    @RequiresPermission(code = "academicstructure.change_section_status", legacyRoles = "ROLE_PRECEPTOR,ROLE_ADMINISTRATIVO")
+    @RequiresPermission(code = "academicstructure.change_section_status")
     public void deactivate(@PathVariable Long id) {
         sectionService.deactivate(id);
     }
 
     @PostMapping("/program-sections/{id}/activate")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    @RequiresPermission(code = "academicstructure.change_section_status", legacyRoles = "ROLE_PRECEPTOR,ROLE_ADMINISTRATIVO")
+    @RequiresPermission(code = "academicstructure.change_section_status")
     public void reactivate(@PathVariable Long id) {
         sectionService.reactivate(id);
     }
@@ -63,7 +63,7 @@ public class SubjectSectionController {
 
     @PostMapping("/program-sections/{id}/instructors")
     @ResponseStatus(HttpStatus.CREATED)
-    @RequiresPermission(code = "academicstructure.assign_section_instructor", legacyRoles = "ROLE_PRECEPTOR,ROLE_ADMINISTRATIVO")
+    @RequiresPermission(code = "academicstructure.assign_section_instructor")
     public SectionInstructorResponse assignInstructor(@PathVariable Long id, @Valid @RequestBody AssignInstructorRequest request) {
         SubjectSectionInstructor assignment = sectionService.assignInstructor(id, request);
         return toResponse(assignment);
@@ -76,7 +76,7 @@ public class SubjectSectionController {
 
     @DeleteMapping("/program-sections/{id}/instructors/{assignmentId}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    @RequiresPermission(code = "academicstructure.remove_section_instructor", legacyRoles = "ROLE_PRECEPTOR,ROLE_ADMINISTRATIVO")
+    @RequiresPermission(code = "academicstructure.remove_section_instructor")
     public void removeInstructor(@PathVariable Long id, @PathVariable Long assignmentId) {
         sectionService.removeInstructor(id, assignmentId);
     }

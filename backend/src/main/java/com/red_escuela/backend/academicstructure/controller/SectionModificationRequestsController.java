@@ -18,7 +18,7 @@ public class SectionModificationRequestsController {
     }
 
     @GetMapping("/section-modification-requests/pending")
-    @RequiresPermission(code = "academicstructure.read_pending_section_modifications", legacyRoles = "ROLE_DIRECTOR")
+    @RequiresPermission(code = "academicstructure.read_pending_section_modifications")
     public List<SectionModificationRequestResponse> listPendingRequests() {
         return listPending.list();
     }

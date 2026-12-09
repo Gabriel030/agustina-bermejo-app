@@ -35,13 +35,13 @@ public class ProgramSubjectController {
 
     @PostMapping("/programs/{id}/subjects")
     @ResponseStatus(HttpStatus.CREATED)
-    @RequiresPermission(code = "academicstructure.manage_programs", legacyRoles = "ROLE_ADMINISTRATIVO")
+    @RequiresPermission(code = "academicstructure.manage_programs")
     public ProgramSubjectResponse addSubject(@PathVariable Long id, @Valid @RequestBody CreateProgramSubjectRequest request) {
         return ProgramSubjectResponse.from(programSubjectService.addSubject(id, request));
     }
 
     @PutMapping("/program-subjects/{id}")
-    @RequiresPermission(code = "academicstructure.manage_programs", legacyRoles = "ROLE_ADMINISTRATIVO")
+    @RequiresPermission(code = "academicstructure.manage_programs")
     public ProgramSubjectResponse update(@PathVariable Long id, @RequestBody UpdateProgramSubjectRequest request) {
         return ProgramSubjectResponse.from(programSubjectService.update(id, request));
     }
@@ -58,21 +58,21 @@ public class ProgramSubjectController {
 
     @PostMapping("/program-subjects/{id}/deactivate")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    @RequiresPermission(code = "academicstructure.change_program_status", legacyRoles = "ROLE_ADMINISTRATIVO")
+    @RequiresPermission(code = "academicstructure.change_program_status")
     public void deactivate(@PathVariable Long id) {
         programSubjectService.deactivate(id);
     }
 
     @PostMapping("/program-subjects/{id}/activate")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    @RequiresPermission(code = "academicstructure.change_program_status", legacyRoles = "ROLE_ADMINISTRATIVO")
+    @RequiresPermission(code = "academicstructure.change_program_status")
     public void reactivate(@PathVariable Long id) {
         programSubjectService.reactivate(id);
     }
 
     @PostMapping("/program-subjects/{id}/prerequisites")
     @ResponseStatus(HttpStatus.CREATED)
-    @RequiresPermission(code = "academicstructure.manage_programs", legacyRoles = "ROLE_ADMINISTRATIVO")
+    @RequiresPermission(code = "academicstructure.manage_programs")
     public PrerequisiteResponse addPrerequisite(@PathVariable Long id, @Valid @RequestBody AddPrerequisiteRequest request) {
         return PrerequisiteResponse.from(programSubjectService.addPrerequisite(id, request));
     }
@@ -84,14 +84,14 @@ public class ProgramSubjectController {
 
     @DeleteMapping("/program-subjects/prerequisites/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    @RequiresPermission(code = "academicstructure.manage_programs", legacyRoles = "ROLE_ADMINISTRATIVO")
+    @RequiresPermission(code = "academicstructure.manage_programs")
     public void removePrerequisite(@PathVariable Long id) {
         programSubjectService.removePrerequisite(id);
     }
 
     @PostMapping("/program-subjects/{id}/corequisites")
     @ResponseStatus(HttpStatus.CREATED)
-    @RequiresPermission(code = "academicstructure.manage_programs", legacyRoles = "ROLE_ADMINISTRATIVO")
+    @RequiresPermission(code = "academicstructure.manage_programs")
     public CorequisiteResponse addCorequisite(@PathVariable Long id, @Valid @RequestBody AddCorequisiteRequest request) {
         return CorequisiteResponse.from(programSubjectService.addCorequisite(id, request));
     }
@@ -103,7 +103,7 @@ public class ProgramSubjectController {
 
     @DeleteMapping("/program-subjects/corequisites/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    @RequiresPermission(code = "academicstructure.manage_programs", legacyRoles = "ROLE_ADMINISTRATIVO")
+    @RequiresPermission(code = "academicstructure.manage_programs")
     public void removeCorequisite(@PathVariable Long id) {
         programSubjectService.removeCorequisite(id);
     }

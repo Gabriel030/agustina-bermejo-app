@@ -12,7 +12,6 @@ import java.util.Set;
 public class AttendanceRiskScopeResolver {
 
     private static final String FULL_VISIBILITY_PERMISSION = "attendance.read_all_change_requests";
-    private static final String FULL_VISIBILITY_LEGACY_ROLES = "ROLE_ADMINISTRATIVO,ROLE_SUBDIRECTOR,ROLE_DIRECTOR";
 
     private final PreceptorScopeFinder preceptorScopeFinder;
     private final PermissionGate permissionGate;
@@ -27,7 +26,7 @@ public class AttendanceRiskScopeResolver {
         if (authentication == null) {
             return limited(programId, termId, status, Set.of(), Set.of());
         }
-        if (permissionGate.allows(authentication, FULL_VISIBILITY_PERMISSION, FULL_VISIBILITY_LEGACY_ROLES)) {
+        if (permissionGate.allows(authentication, FULL_VISIBILITY_PERMISSION)) {
             return new AttendanceRiskScope(programId, termId, status);
         }
         Long personId = Long.valueOf(authentication.getName());

@@ -16,7 +16,7 @@ public class AcademicReadinessController {
     }
 
     @GetMapping("/academic-readiness/incomplete")
-    @RequiresPermission(code = "academicstructure.manage_program_cohorts", legacyRoles = "ROLE_ADMINISTRATIVO,ROLE_DIRECTOR")
+    @RequiresPermission(code = "academicstructure.manage_program_cohorts")
     public IncompleteAcademicOfferResponse getIncompleteAcademicOffer() {
         return getIncompleteAcademicOfferUseCase.getIncompleteAcademicOffer();
     }
