@@ -25,13 +25,13 @@ public class WhatsAppApiSettingsController {
         this.changeSetting = changeSetting;
     }
 
-    @RequiresPermission(code = "platform.read_whatsapp_settings", legacyRoles = "ROLE_DIRECTOR")
+    @RequiresPermission(code = "platform.read_whatsapp_settings")
     @GetMapping
     public WhatsAppApiSettingResponse getSetting() {
         return WhatsAppApiSettingResponse.of(getSetting.read());
     }
 
-    @RequiresPermission(code = "platform.change_whatsapp_settings", legacyRoles = "ROLE_DIRECTOR")
+    @RequiresPermission(code = "platform.change_whatsapp_settings")
     @PutMapping
     public WhatsAppApiSettingResponse changeSetting(@Valid @RequestBody ChangeWhatsAppApiSettingRequest request) {
         return WhatsAppApiSettingResponse.of(changeSetting.change(new WhatsAppApiSettingChange(request.enabled(), request.reason())));

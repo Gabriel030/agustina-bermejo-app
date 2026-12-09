@@ -28,13 +28,13 @@ public class BroadcastAudienceController {
         this.previewBroadcastAudience = previewBroadcastAudience;
     }
 
-    @RequiresPermission(code = "notification.compose_broadcast", legacyRoles = "ROLE_ADMINISTRATIVO,ROLE_DIRECTOR")
+    @RequiresPermission(code = "notification.compose_broadcast")
     @GetMapping("/segment-catalog")
     public List<SegmentCatalogEntry> listSegmentCatalog() {
         return listSegmentCatalog.listSegmentCatalog();
     }
 
-    @RequiresPermission(code = "notification.compose_broadcast", legacyRoles = "ROLE_ADMINISTRATIVO,ROLE_DIRECTOR")
+    @RequiresPermission(code = "notification.compose_broadcast")
     @PostMapping("/audience-preview")
     public BroadcastAudiencePreviewResponse previewBroadcastAudience(@Valid @RequestBody AudiencePreviewRequest request) {
         return previewBroadcastAudience.previewBroadcastAudience(request);

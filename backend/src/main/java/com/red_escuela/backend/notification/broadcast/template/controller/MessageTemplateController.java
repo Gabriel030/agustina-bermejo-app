@@ -50,35 +50,35 @@ public class MessageTemplateController {
         this.renderTemplatePreview = renderTemplatePreview;
     }
 
-    @RequiresPermission(code = "notification.read_message_templates", legacyRoles = "ROLE_ADMINISTRATIVO,ROLE_DIRECTOR")
+    @RequiresPermission(code = "notification.read_message_templates")
     @GetMapping
     public List<MessageTemplateResponse> listMessageTemplates(@RequestParam(required = false) ChannelType channel,
                                                               @RequestParam(required = false) BroadcastCategory category) {
         return listMessageTemplates.listMessageTemplates(channel, category);
     }
 
-    @RequiresPermission(code = "notification.create_message_template", legacyRoles = "ROLE_ADMINISTRATIVO,ROLE_DIRECTOR")
+    @RequiresPermission(code = "notification.create_message_template")
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public MessageTemplateResponse createMessageTemplate(@Valid @RequestBody MessageTemplateRequest request) {
         return createMessageTemplate.createMessageTemplate(request);
     }
 
-    @RequiresPermission(code = "notification.update_message_template", legacyRoles = "ROLE_ADMINISTRATIVO,ROLE_DIRECTOR")
+    @RequiresPermission(code = "notification.update_message_template")
     @PutMapping("/{id}")
     public MessageTemplateResponse updateMessageTemplate(@PathVariable Long id,
                                                          @Valid @RequestBody MessageTemplateRequest request) {
         return updateMessageTemplate.updateMessageTemplate(new UpdateMessageTemplateCommand(id, request));
     }
 
-    @RequiresPermission(code = "notification.deactivate_message_template", legacyRoles = "ROLE_ADMINISTRATIVO,ROLE_DIRECTOR")
+    @RequiresPermission(code = "notification.deactivate_message_template")
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deactivateMessageTemplate(@PathVariable Long id) {
         deactivateMessageTemplate.deactivateMessageTemplate(id);
     }
 
-    @RequiresPermission(code = "notification.read_message_templates", legacyRoles = "ROLE_ADMINISTRATIVO,ROLE_DIRECTOR")
+    @RequiresPermission(code = "notification.read_message_templates")
     @PostMapping("/render-preview")
     public RenderPreviewResponse renderTemplatePreview(@Valid @RequestBody RenderPreviewRequest request) {
         return renderTemplatePreview.renderTemplatePreview(request);

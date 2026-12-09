@@ -21,7 +21,7 @@ public class CollectionReminderMetricsController {
         this.getCollectionReminderMetric = getCollectionReminderMetric;
     }
 
-    @RequiresPermission(code = "notification.read_collection_reminder_metrics", legacyRoles = "ROLE_ADMINISTRATIVO,ROLE_DIRECTOR")
+    @RequiresPermission(code = "notification.read_collection_reminder_metrics")
     @GetMapping("/collection-reminders")
     public CollectionReminderMetricResponse getCollectionReminders(@RequestParam(required = false) @DateTimeFormat(pattern = "yyyy-MM") YearMonth from,
                                                                    @RequestParam(required = false) @DateTimeFormat(pattern = "yyyy-MM") YearMonth to) {

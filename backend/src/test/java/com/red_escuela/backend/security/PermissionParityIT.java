@@ -72,6 +72,7 @@ class PermissionParityIT extends AuthorizationMatrixSupport {
                 .collect(Collectors.toSet());
         List<MappedEndpoint> endpoints = mappedEndpoints().stream()
                 .filter(endpoint -> !publicEndpoints.contains(endpoint.key()))
+                .filter(endpoint -> LegacyRolesParityScope.comparesLegacyAgainstEnforce(endpoint.handler()))
                 .toList();
         Map<String, String> bodiesByKey = matrixRows.stream()
                 .filter(row -> row.body() != null)

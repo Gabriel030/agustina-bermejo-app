@@ -35,6 +35,8 @@ public final class PermissionRules {
     private static final Pattern ROLE_LITERAL = Pattern.compile(
             "\"[^\"\\n]*ROLE_(?:DIRECTOR|SUBDIRECTOR|ADMINISTRATIVO|PRECEPTOR|DOCENTE|ALUMNO|PLATFORM_ADMIN)?(?![A-Z_])[^\"\\n]*\"");
 
+    private static final Pattern FIXED_ROLE_OUTSIDE_THE_GRID = Pattern.compile("\\bhasRole\\('(ALUMNO|PLATFORM_ADMIN)'\\)");
+
     private static final String[] AUTHENTICATION_PACKAGES = {"..shared.permission..", "..config.."};
 
     private PermissionRules() {
@@ -80,7 +82,8 @@ public final class PermissionRules {
         String typeName = annotation.getRawType().getName();
         if (typeName.equals(PreAuthorize.class.getName())) {
             Object value = annotation.get("value").orElse("");
-            return ROLE_DECISION.matcher(String.valueOf(value)).find();
+            String expression = FIXED_ROLE_OUTSIDE_THE_GRID.matcher(String.valueOf(value)).replaceAll("");
+            return ROLE_DECISION.matcher(expression).find();
         }
         if (typeName.startsWith("java.lang.annotation") || !visited.add(typeName)) {
             return false;
