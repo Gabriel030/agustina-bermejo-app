@@ -25,7 +25,7 @@ public class ExamBoardFinalGradesController {
     }
 
     @PutMapping("/exam-boards/{id}/final-grades")
-    @RequiresPermission(code = "evaluation.record_exam_board_final_grades", legacyRoles = "ROLE_DOCENTE")
+    @RequiresPermission(code = "evaluation.record_exam_board_final_grades")
     public ExamBoardFinalGradesResponse recordFinalGrades(@PathVariable Long id,
                                                           @Valid @RequestBody ExamBoardFinalGradesRequest request) {
         return recordExamBoardFinalGradesUseCase.record(new RecordExamBoardFinalGradesCommand(

@@ -33,7 +33,7 @@ public class GradePublicationController {
 
     @PostMapping("/program-sections/{id}/grade-items/publish")
     @ResponseStatus(HttpStatus.OK)
-    @RequiresPermission(code = "evaluation.publish_grades", legacyRoles = "ROLE_DOCENTE")
+    @RequiresPermission(code = "evaluation.publish_grades")
     public PublishedGradesSummary publishProgramSectionGradeItem(
             @PathVariable Long id, @Valid @RequestBody PublishGradeItemRequest request) {
         return publishProgramSectionGradeItemUseCase.publish(commandOf(id, request));
@@ -41,7 +41,7 @@ public class GradePublicationController {
 
     @PostMapping("/course-sections/{id}/grade-items/publish")
     @ResponseStatus(HttpStatus.OK)
-    @RequiresPermission(code = "evaluation.publish_grades", legacyRoles = "ROLE_DOCENTE")
+    @RequiresPermission(code = "evaluation.publish_grades")
     public PublishedGradesSummary publishCourseSectionGradeItem(
             @PathVariable Long id, @Valid @RequestBody PublishGradeItemRequest request) {
         return publishCourseSectionGradeItemUseCase.publish(commandOf(id, request));

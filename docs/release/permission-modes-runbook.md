@@ -22,7 +22,7 @@ Reconstruir a mano después de V528: con el listado guardado, volver un módulo 
 
 ## Volver un módulo a LEGACY sin deploy
 
-Desde P1108 R6 a R10 (9-dic-2026) `announcement`, `dataimport`, `platform`, `notification`, `attendance`, `academicstructure`, `enrollment`, `graduation`, `certificate` y `document` (el módulo del permiso sale del prefijo del código) ya no tienen `legacyRoles`: ponerlos en `LEGACY` o `SHADOW` deniega todo en esos módulos, así que el rollback seguro para ellos es revertir el deploy y no volver de modo. Cada rebanada siguiente (R11 en adelante) suma sus módulos a esta advertencia.
+Desde P1108 R6 a R10 (9-dic-2026) `announcement`, `dataimport`, `platform`, `notification`, `attendance`, `academicstructure`, `enrollment`, `evaluation`, `graduation`, `certificate` y `document` (el módulo del permiso sale del prefijo del código) ya no tienen `legacyRoles`: ponerlos en `LEGACY` o `SHADOW` deniega todo en esos módulos, así que el rollback seguro para ellos es revertir el deploy y no volver de modo. Cada rebanada siguiente (R11 en adelante) suma sus módulos a esta advertencia.
 
 `PUT /permissions/modes` con un motivo obligatorio (hasta 500 caracteres) y el cambio por rol y módulo:
 

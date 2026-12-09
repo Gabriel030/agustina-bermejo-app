@@ -119,62 +119,6 @@ com.red_escuela.backend.billing.run.controller.MonthlyInvoiceRunController.listD
 com.red_escuela.backend.billing.run.controller.MonthlyInvoiceRunController.listItems(java.lang.Long, com.red_escuela.backend.billing.run.domain.MonthlyInvoiceRunItemResult, java.lang.Integer, java.lang.Integer) declares legacyRoles
 com.red_escuela.backend.billing.run.controller.MonthlyInvoiceRunController.retryItem(java.lang.Long, java.lang.Long) declares legacyRoles
 com.red_escuela.backend.billing.run.controller.MonthlyInvoiceSimulationController.simulateMonthlyInvoices(com.red_escuela.backend.billing.run.dto.MonthlyInvoiceSimulationRequest) declares legacyRoles
-com.red_escuela.backend.evaluation.controller.CommissionClosureController.approveCourseSectionClosure(java.lang.Long, com.red_escuela.backend.evaluation.dto.ApproveClosureRequest) declares legacyRoles
-com.red_escuela.backend.evaluation.controller.CommissionClosureController.approveProgramSectionClosure(java.lang.Long, com.red_escuela.backend.evaluation.dto.ApproveClosureRequest) declares legacyRoles
-com.red_escuela.backend.evaluation.controller.CommissionClosureController.confirmCourseSectionClosure(java.lang.Long) declares legacyRoles
-com.red_escuela.backend.evaluation.controller.CommissionClosureController.confirmProgramSectionClosure(java.lang.Long) declares legacyRoles
-com.red_escuela.backend.evaluation.controller.CommissionClosureController.exportClosure(java.lang.Long, java.lang.String, org.springframework.security.core.Authentication) declares legacyRoles
-com.red_escuela.backend.evaluation.controller.CommissionClosureController.getCourseSectionClosureSheet(java.lang.Long, org.springframework.security.core.Authentication) declares legacyRoles
-com.red_escuela.backend.evaluation.controller.CommissionClosureController.getProgramSectionClosureSheet(java.lang.Long, org.springframework.security.core.Authentication) declares legacyRoles
-com.red_escuela.backend.evaluation.controller.CommissionClosureController.getStudentPrerequisites(java.lang.Long, java.lang.Long, org.springframework.security.core.Authentication) declares legacyRoles
-com.red_escuela.backend.evaluation.controller.CommissionClosureController.grantCourseSectionException(java.lang.Long, java.lang.Long, com.red_escuela.backend.evaluation.dto.ClosureReasonRequest) declares legacyRoles
-com.red_escuela.backend.evaluation.controller.CommissionClosureController.grantProgramSectionException(java.lang.Long, java.lang.Long, com.red_escuela.backend.evaluation.dto.ClosureReasonRequest) declares legacyRoles
-com.red_escuela.backend.evaluation.controller.CommissionClosureController.recordCourseSectionObservation(java.lang.Long, java.lang.Long, com.red_escuela.backend.evaluation.dto.TeacherObservationRequest) declares legacyRoles
-com.red_escuela.backend.evaluation.controller.CommissionClosureController.recordProgramSectionObservation(java.lang.Long, java.lang.Long, com.red_escuela.backend.evaluation.dto.TeacherObservationRequest) declares legacyRoles
-com.red_escuela.backend.evaluation.controller.CommissionClosureController.reopenCourseSectionClosure(java.lang.Long, com.red_escuela.backend.evaluation.dto.ClosureReasonRequest) declares legacyRoles
-com.red_escuela.backend.evaluation.controller.CommissionClosureController.reopenProgramSectionClosure(java.lang.Long, com.red_escuela.backend.evaluation.dto.ClosureReasonRequest) declares legacyRoles
-com.red_escuela.backend.evaluation.controller.CommissionClosureController.revokeCourseSectionException(java.lang.Long, java.lang.Long) declares legacyRoles
-com.red_escuela.backend.evaluation.controller.CommissionClosureController.revokeProgramSectionException(java.lang.Long, java.lang.Long) declares legacyRoles
-com.red_escuela.backend.evaluation.controller.CommissionClosureListController.listCommissionClosures(com.red_escuela.backend.evaluation.entity.ClosureStatus, java.lang.Long, java.lang.String, int, int) declares legacyRoles
-com.red_escuela.backend.evaluation.controller.CourseSectionEvaluationConfigController.approve(java.lang.Long) declares legacyRoles
-com.red_escuela.backend.evaluation.controller.CourseSectionEvaluationConfigController.get(java.lang.Long) declares legacyRoles
-com.red_escuela.backend.evaluation.controller.CourseSectionEvaluationConfigController.list(com.red_escuela.backend.evaluation.entity.SectionEvaluationConfigStatus) declares legacyRoles
-com.red_escuela.backend.evaluation.controller.CourseSectionEvaluationConfigController.reject(java.lang.Long, com.red_escuela.backend.evaluation.dto.RejectSectionEvaluationConfigRequest) declares legacyRoles
-com.red_escuela.backend.evaluation.controller.EvaluationSchemeController.create(com.red_escuela.backend.evaluation.dto.CreateEvaluationSchemeRequest) declares legacyRoles
-com.red_escuela.backend.evaluation.controller.EvaluationSchemeController.list() declares legacyRoles
-com.red_escuela.backend.evaluation.controller.EvaluationSchemeController.update(java.lang.Long, com.red_escuela.backend.evaluation.dto.CreateEvaluationSchemeRequest) declares legacyRoles
-com.red_escuela.backend.evaluation.controller.ExamBoardActaController.download(java.lang.Long) declares legacyRoles
-com.red_escuela.backend.evaluation.controller.ExamBoardChangeController.cancel(java.lang.Long, com.red_escuela.backend.evaluation.dto.CancelExamBoardRequest) declares legacyRoles
-com.red_escuela.backend.evaluation.controller.ExamBoardChangeController.reopen(java.lang.Long, com.red_escuela.backend.evaluation.dto.ClosureReasonRequest) declares legacyRoles
-com.red_escuela.backend.evaluation.controller.ExamBoardChangeController.reschedule(java.lang.Long, com.red_escuela.backend.evaluation.dto.RescheduleExamBoardRequest) declares legacyRoles
-com.red_escuela.backend.evaluation.controller.ExamBoardController.assignTribunal(java.lang.Long, com.red_escuela.backend.evaluation.dto.AssignTribunalRequest) declares legacyRoles
-com.red_escuela.backend.evaluation.controller.ExamBoardController.close(java.lang.Long) declares legacyRoles
-com.red_escuela.backend.evaluation.controller.ExamBoardController.create(com.red_escuela.backend.evaluation.dto.CreateExamBoardRequest) declares legacyRoles
-com.red_escuela.backend.evaluation.controller.ExamBoardController.get(java.lang.Long) declares legacyRoles
-com.red_escuela.backend.evaluation.controller.ExamBoardController.list(com.red_escuela.backend.evaluation.entity.ExamBoardStatus) declares legacyRoles
-com.red_escuela.backend.evaluation.controller.ExamBoardController.listRegistrants(java.lang.Long) declares legacyRoles
-com.red_escuela.backend.evaluation.controller.ExamBoardFinalGradesController.recordFinalGrades(java.lang.Long, com.red_escuela.backend.evaluation.dto.ExamBoardFinalGradesRequest) declares legacyRoles
-com.red_escuela.backend.evaluation.controller.ExamBoardRegistrationController.register(java.lang.Long, com.red_escuela.backend.evaluation.dto.CreateExamBoardRegistrationRequest) declares legacyRoles
-com.red_escuela.backend.evaluation.controller.ExamBoardRegistrationController.withdraw(java.lang.Long) declares legacyRoles
-com.red_escuela.backend.evaluation.controller.ExamRecoveryController.recordExamRecovery(java.lang.Long, com.red_escuela.backend.evaluation.dto.RecordExamRecoveryRequest) declares legacyRoles
-com.red_escuela.backend.evaluation.controller.GradeCorrectionController.correctPublishedGrade(java.lang.Long, com.red_escuela.backend.evaluation.dto.CorrectGradeItemRequest) declares legacyRoles
-com.red_escuela.backend.evaluation.controller.GradeCorrectionController.listGradeItemAudit(java.lang.Long) declares legacyRoles
-com.red_escuela.backend.evaluation.controller.GradeItemController.listCourseEnrollmentGrades(java.lang.Long) declares legacyRoles
-com.red_escuela.backend.evaluation.controller.GradeItemController.listProgramEnrollmentGrades(java.lang.Long) declares legacyRoles
-com.red_escuela.backend.evaluation.controller.GradeItemController.loadCourseEnrollmentGrade(java.lang.Long, com.red_escuela.backend.evaluation.dto.CreateGradeItemRequest) declares legacyRoles
-com.red_escuela.backend.evaluation.controller.GradeItemController.loadProgramEnrollmentGrade(java.lang.Long, com.red_escuela.backend.evaluation.dto.CreateGradeItemRequest) declares legacyRoles
-com.red_escuela.backend.evaluation.controller.GradePublicationController.publishCourseSectionGradeItem(java.lang.Long, com.red_escuela.backend.evaluation.dto.PublishGradeItemRequest) declares legacyRoles
-com.red_escuela.backend.evaluation.controller.GradePublicationController.publishProgramSectionGradeItem(java.lang.Long, com.red_escuela.backend.evaluation.dto.PublishGradeItemRequest) declares legacyRoles
-com.red_escuela.backend.evaluation.controller.PendingTermClosureController.listPendingTermClosures() declares legacyRoles
-com.red_escuela.backend.evaluation.controller.SectionEvaluationConfigController.approve(java.lang.Long) declares legacyRoles
-com.red_escuela.backend.evaluation.controller.SectionEvaluationConfigController.get(java.lang.Long) declares legacyRoles
-com.red_escuela.backend.evaluation.controller.SectionEvaluationConfigController.list(com.red_escuela.backend.evaluation.entity.SectionEvaluationConfigStatus) declares legacyRoles
-com.red_escuela.backend.evaluation.controller.SectionEvaluationConfigController.reject(java.lang.Long, com.red_escuela.backend.evaluation.dto.RejectSectionEvaluationConfigRequest) declares legacyRoles
-com.red_escuela.backend.evaluation.controller.StaffGradeGridController.getCourseSectionGradeGrid(java.lang.Long) declares legacyRoles
-com.red_escuela.backend.evaluation.controller.StaffGradeGridController.getProgramSectionGradeGrid(java.lang.Long) declares legacyRoles
-com.red_escuela.backend.evaluation.controller.TeacherGradeGridController.getCourseSectionGradeGrid(java.lang.Long) declares legacyRoles
-com.red_escuela.backend.evaluation.controller.TeacherGradeGridController.getProgramSectionGradeGrid(java.lang.Long) declares legacyRoles
-com.red_escuela.backend.evaluation.specialist.ExamBoardTribunalScopeResolver.currentUserReadsAllExamBoards() calls PermissionGate with legacy roles
 com.red_escuela.backend.identity.controller.AuditLogController.listAuditLog(java.util.List, com.red_escuela.backend.shared.audit.AuditEntityType, java.lang.Long, java.lang.Long, java.lang.String, java.util.List, java.time.LocalDate, java.time.LocalDate, int, int) declares legacyRoles
 com.red_escuela.backend.identity.controller.InstitutionAcademicSettingsController.get() declares legacyRoles
 com.red_escuela.backend.identity.controller.InstitutionAcademicSettingsController.update(com.red_escuela.backend.identity.dto.AcademicSettingsRequest) declares legacyRoles

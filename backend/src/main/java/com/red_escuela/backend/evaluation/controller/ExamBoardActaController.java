@@ -26,7 +26,7 @@ public class ExamBoardActaController {
 
     @GetMapping("/exam-boards/{id}/acta")
     @ApiResponse(responseCode = "200", content = @Content(mediaType = "application/pdf", schema = @Schema(type = "string", format = "binary")))
-    @RequiresPermission(code = "evaluation.read_exam_boards", legacyRoles = "ROLE_PRECEPTOR,ROLE_ADMINISTRATIVO,ROLE_DIRECTOR,ROLE_DOCENTE")
+    @RequiresPermission(code = "evaluation.read_exam_boards")
     public ResponseEntity<byte[]> download(@PathVariable Long id) {
         ExamBoardActaFile acta = generateActaUseCase.generate(new GenerateExamBoardActaCommand(id));
         return ResponseEntity.ok()

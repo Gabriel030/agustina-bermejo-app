@@ -51,22 +51,6 @@ class GenerateExamBoardActaServiceTest {
     }
 
     @Test
-    void givenLegacyAndTeacher_whenGenerate_thenActaIsScopedToTheirTribunal() {
-        GenerateExamBoardActaService service = serviceOver(PermissionGateFixture.legacyGate());
-        authenticateWith("ROLE_DOCENTE");
-
-        assertThat(service.generate(new GenerateExamBoardActaCommand(BOARD_ID))).isSameAs(teacherScopedActa);
-    }
-
-    @Test
-    void givenLegacyAndPreceptor_whenGenerate_thenActaIsNotScoped() {
-        GenerateExamBoardActaService service = serviceOver(PermissionGateFixture.legacyGate());
-        authenticateWith("ROLE_PRECEPTOR");
-
-        assertThat(service.generate(new GenerateExamBoardActaCommand(BOARD_ID))).isSameAs(fullActa);
-    }
-
-    @Test
     void givenEnforceAndTeacherWithoutReadAll_whenGenerate_thenActaIsScopedToTheirTribunal() {
         Map<String, Set<String>> grants = Map.of("DOCENTE", Set.of("evaluation.read_exam_boards"));
         GenerateExamBoardActaService service = serviceOver(PermissionGateFixture.enforcingEvaluationGate(grants, "DOCENTE"));

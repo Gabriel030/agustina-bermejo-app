@@ -35,14 +35,14 @@ public class GradeCorrectionController {
 
     @PostMapping("/grade-items/{id}/corrections")
     @ResponseStatus(HttpStatus.CREATED)
-    @RequiresPermission(code = "evaluation.correct_published_grade", legacyRoles = "ROLE_DIRECTOR")
+    @RequiresPermission(code = "evaluation.correct_published_grade")
     public GradeItemAuditResponse correctPublishedGrade(@PathVariable Long id, @Valid @RequestBody CorrectGradeItemRequest request) {
         return correctPublishedGradeUseCase.correct(
                 new CorrectPublishedGradeCommand(id, currentActorFinder.currentPersonId(), request));
     }
 
     @GetMapping("/grade-items/{id}/audit")
-    @RequiresPermission(code = "evaluation.read_grade_oversight", legacyRoles = "ROLE_DIRECTOR")
+    @RequiresPermission(code = "evaluation.read_grade_oversight")
     public List<GradeItemAuditResponse> listGradeItemAudit(@PathVariable Long id) {
         return listGradeItemAuditUseCase.list(id);
     }
