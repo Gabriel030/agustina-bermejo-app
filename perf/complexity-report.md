@@ -8,6 +8,8 @@ Solo mide e informa: no se tocó `backend/src/main`. Consultas, N+1 e índices s
 cd backend && ./mvnw -q test -Dtest=AlgorithmicComplexityBenchmarkTest -Dperf.benchmark=true -Djacoco.skip=true | grep BENCH
 ```
 
+Cada noche lo corre el job `complexity-benchmarks` de `nightly-tests.yml` con `-Dperf.benchmark.runs=25 -Dperf.benchmark.warmups=5` (32-H): publica los factores como resumen y artefacto y falla si un salto de x10 pasa de x25 en lo que debe ser lineal (desde el 2026-12-23; antes solo informa). Local: `-Dperf.benchmark.runs` y `-Dperf.benchmark.warmups` (por defecto 9 y 3).
+
 Sin `-Dperf.benchmark=true` el test queda deshabilitado (`@EnabledIfSystemProperty`), así que no corre en el CI normal. Archivo: `backend/src/test/java/com/red_escuela/backend/perf/AlgorithmicComplexityBenchmarkTest.java`.
 
 Método: 3 corridas de calentamiento y mediana de 9 (32.1 usó 5), `System.nanoTime`, datos sintéticos en memoria, repositorios mockeados con Mockito `stubOnly`. Máquina: Mac local, Java 23, una sola corrida (el ruido de JIT en tamaños chicos es alto; leer el factor entre 10x y 100x, no el primero). Tamaños 1x = realista hoy (700 alumnos), 10x y 100x.

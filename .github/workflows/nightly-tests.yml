@@ -153,6 +153,63 @@ jobs:
         if: always()
         run: python3 .github/scripts/verify-tests-ran.py backend/target/surefire-reports DemoSeedIT DemoEducationalSeedIT DemoFullSeedIT
 
+  complexity-benchmarks:
+    runs-on: ubuntu-latest
+    needs: decide
+    if: needs.decide.outputs.run == 'true'
+    timeout-minutes: 30
+    env:
+      COMPLEXITY_ENFORCE_FROM: "2026-12-23"
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event_name == 'workflow_dispatch' && github.sha || needs.decide.outputs.sha }}
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: |
+            21
+
+      - name: Restore the Maven repository
+        uses: actions/cache/restore@v6
+        with:
+          path: |
+            ~/.m2/repository
+            ~/.m2/wrapper
+          key: maven-${{ runner.os }}-${{ hashFiles('backend/pom.xml') }}
+          restore-keys: |
+            maven-${{ runner.os }}-
+
+      - uses: ./.github/actions/prefetch-maven-wrapper
+
+      - name: Run the complexity benchmarks at 1x, 10x and 100x
+        working-directory: backend
+        run: |
+          set -o pipefail
+          mkdir -p ../complexity-out
+          ./mvnw -B test -Dtest=AlgorithmicComplexityBenchmarkTest -Dperf.benchmark=true -Dperf.benchmark.runs=25 -Dperf.benchmark.warmups=5 -Djacoco.skip=true -Dsurefire.failIfNoSpecifiedTests=false -Darchunit.freeze.store.default.allowStoreUpdate=false 2>&1 | tee ../complexity-out/benchmark.log
+
+      - name: Summarize the growth factors and fail only above the threshold
+        if: always()
+        run: |
+          if [ ! -f complexity-out/benchmark.log ]; then
+            echo "the benchmark log was not produced"
+            exit 1
+          fi
+          python3 .github/scripts/complexity-benchmark-summary.py complexity-out/benchmark.log --summary-out complexity-out/summary.md --enforce-from "$COMPLEXITY_ENFORCE_FROM"
+          cat complexity-out/summary.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload the benchmark results
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: complexity-benchmarks
+          path: complexity-out
+          retention-days: 30
+          if-no-files-found: ignore
+
   pwa-offline-e2e:
     runs-on: ubuntu-24.04
     container:
@@ -277,8 +334,8 @@ jobs:
 
   record:
     runs-on: ubuntu-latest
-    needs: [decide, nightly-tests, demo-seed, pwa-offline-e2e, visual-regression]
-    if: needs.decide.outputs.run == 'true' && needs.nightly-tests.result == 'success' && needs.demo-seed.result == 'success' && needs.pwa-offline-e2e.result == 'success' && needs.visual-regression.result == 'success'
+    needs: [decide, nightly-tests, demo-seed, complexity-benchmarks, pwa-offline-e2e, visual-regression]
+    if: needs.decide.outputs.run == 'true' && needs.nightly-tests.result == 'success' && needs.demo-seed.result == 'success' && needs.complexity-benchmarks.result == 'success' && needs.pwa-offline-e2e.result == 'success' && needs.visual-regression.result == 'success'
     steps:
       - name: Record the verified develop commit
         run: |
