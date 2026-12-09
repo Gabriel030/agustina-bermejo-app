@@ -143,85 +143,93 @@ function PermissionsGrid({ catalog, grid }) {
     }
   };
 
+  const gridContent = (
+    <>
+      {!editable && (
+        <Notice tone="warning" role="status" className="flex items-start gap-2.5 px-3.5 py-3 text-size-13">
+          <Lock className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+          <p>
+            <b>Estás viendo la grilla en modo lectura.</b> Solo el Director puede modificar los permisos. El Subdirector y el resto de los roles pueden verlos, no cambiarlos. Si necesitás un cambio, pedíselo al Director.
+          </p>
+        </Notice>
+      )}
+      {person && <PersonFilterBanner person={person} editable={editable} onChangeRole={setRoleChangeTarget} onClearFilter={clearPersonFilter} />}
+      {person && personRoleChanged && <AffectedPeopleNotice roleId={person.role} people={staffByRole.get(person.role) ?? []} />}
+      <PermissionToolbar
+        modules={catalog.modules}
+        filterableRoles={filterableRoles}
+        query={query}
+        onQueryChange={setQuery}
+        moduleFilter={moduleFilter}
+        onModuleFilterChange={setModuleFilter}
+        roleFilter={roleFilter}
+        onToggleRole={toggleRole}
+        onClearRoles={() => setRoleFilter([])}
+        allOpen={allOpen}
+        onToggleAll={() => setOpenModules(allOpen ? new Set() : new Set(catalog.modules.map((module) => module.module)))}
+        shown={shown}
+        total={total}
+      />
+      <Card className="overflow-clip p-0" style={{ '--role-count': roles.length }} role="region" aria-label="Permisos por módulo y rol">
+        <div className={`hidden border-b border-border bg-table-head text-size-12 font-bold text-ink-soft ${GRID_COLUMNS}`}>
+          <div className="px-4 py-2.5">Módulo y permiso</div>
+          {roles.map((role) => (
+            <div key={role.id} className={cn('px-2 py-2.5 text-center', role.id === person?.role && 'bg-accent-soft text-ink')}>
+              {role.label}
+              {role.id === person?.role && <StatusPill tone="accent" className="mt-1 block">Su rol</StatusPill>}
+            </div>
+          ))}
+        </div>
+        {visibleModules.length ? (
+          visibleModules.map(({ module, permissions }) => (
+            <PermissionModuleSection
+              key={module.module}
+              module={module}
+              roles={roles}
+              permissions={permissions}
+              open={searching || openModules.has(module.module)}
+              editable={editable}
+              onToggleOpen={() => toggleOpen(module.module)}
+              draft={draft}
+              personRole={person?.role}
+            />
+          ))
+        ) : (
+          <EmptyState
+            icon={<SearchX className="mx-auto size-6 text-ink-faint" aria-hidden="true" />}
+            title="No hay permisos que coincidan"
+            description="Probá con otra palabra o quitá los filtros de módulo y rol."
+            action={
+              <Button className="min-h-11 md:min-h-8" type="button" variant="outline" onClick={clearFilters}>
+                Limpiar filtros
+              </Button>
+            }
+            className="py-12"
+          />
+        )}
+      </Card>
+    </>
+  );
+
   return (
     <>
       <TooltipProvider>
-      <Tabs value={tab} onValueChange={setTab} className="gap-4">
-        <TabsList variant="line">
-          <TabsTrigger value="grid">Por rol</TabsTrigger>
-          {editable && <TabsTrigger value="person">Por persona</TabsTrigger>}
-        </TabsList>
-        <TabsContent value="grid" forceMount className="flex flex-col gap-4 data-[state=inactive]:hidden">
-          {!editable && (
-            <Notice tone="warning" role="status" className="flex items-start gap-2.5 px-3.5 py-3 text-size-13">
-              <Lock className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-              <p>
-                <b>Estás viendo la grilla en modo lectura.</b> Solo el Director puede modificar los permisos. El Subdirector y el resto de los roles pueden verlos, no cambiarlos. Si necesitás un cambio, pedíselo al Director.
-              </p>
-            </Notice>
-          )}
-          {person && <PersonFilterBanner person={person} editable={editable} onChangeRole={setRoleChangeTarget} onClearFilter={clearPersonFilter} />}
-          {person && personRoleChanged && <AffectedPeopleNotice roleId={person.role} people={staffByRole.get(person.role) ?? []} />}
-          <PermissionToolbar
-            modules={catalog.modules}
-            filterableRoles={filterableRoles}
-            query={query}
-            onQueryChange={setQuery}
-            moduleFilter={moduleFilter}
-            onModuleFilterChange={setModuleFilter}
-            roleFilter={roleFilter}
-            onToggleRole={toggleRole}
-            onClearRoles={() => setRoleFilter([])}
-            allOpen={allOpen}
-            onToggleAll={() => setOpenModules(allOpen ? new Set() : new Set(catalog.modules.map((module) => module.module)))}
-            shown={shown}
-            total={total}
-          />
-          <Card className="overflow-clip p-0" style={{ '--role-count': roles.length }} role="region" aria-label="Permisos por módulo y rol">
-            <div className={`hidden border-b border-border bg-table-head text-size-12 font-bold text-ink-soft ${GRID_COLUMNS}`}>
-              <div className="px-4 py-2.5">Módulo y permiso</div>
-              {roles.map((role) => (
-                <div key={role.id} className={cn('px-2 py-2.5 text-center', role.id === person?.role && 'bg-accent-soft text-ink')}>
-                  {role.label}
-                  {role.id === person?.role && <StatusPill tone="accent" className="mt-1 block">Su rol</StatusPill>}
-                </div>
-              ))}
-            </div>
-            {visibleModules.length ? (
-              visibleModules.map(({ module, permissions }) => (
-                <PermissionModuleSection
-                  key={module.module}
-                  module={module}
-                  roles={roles}
-                  permissions={permissions}
-                  open={searching || openModules.has(module.module)}
-                  editable={editable}
-                  onToggleOpen={() => toggleOpen(module.module)}
-                  draft={draft}
-                  personRole={person?.role}
-                />
-              ))
-            ) : (
-              <EmptyState
-                icon={<SearchX className="mx-auto size-6 text-ink-faint" aria-hidden="true" />}
-                title="No hay permisos que coincidan"
-                description="Probá con otra palabra o quitá los filtros de módulo y rol."
-                action={
-                  <Button className="min-h-11 md:min-h-8" type="button" variant="outline" onClick={clearFilters}>
-                    Limpiar filtros
-                  </Button>
-                }
-                className="py-12"
-              />
-            )}
-          </Card>
-        </TabsContent>
-        {editable && (
+      {editable ? (
+        <Tabs value={tab} onValueChange={setTab} className="gap-4">
+          <TabsList variant="line">
+            <TabsTrigger value="grid">Por rol</TabsTrigger>
+            <TabsTrigger value="person">Por persona</TabsTrigger>
+          </TabsList>
+          <TabsContent value="grid" forceMount className="flex flex-col gap-4 data-[state=inactive]:hidden">
+            {gridContent}
+          </TabsContent>
           <TabsContent value="person">
             <PermissionsByPersonTab editable={editable} onChangeRole={setRoleChangeTarget} onViewPermissions={viewPermissionsOf} />
           </TabsContent>
-        )}
-      </Tabs>
+        </Tabs>
+      ) : (
+        <div className="flex flex-col gap-4">{gridContent}</div>
+      )}
       </TooltipProvider>
       {editable && draft.changes.length > 0 && (
         <PendingChangesBar changeCount={draft.changes.length} moduleCount={moduleCount} onDiscard={draft.discard} onReview={() => setReviewing(true)} />
