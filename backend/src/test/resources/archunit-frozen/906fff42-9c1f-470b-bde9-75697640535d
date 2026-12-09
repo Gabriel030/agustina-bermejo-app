@@ -119,62 +119,6 @@ com.red_escuela.backend.billing.run.controller.MonthlyInvoiceRunController.listD
 com.red_escuela.backend.billing.run.controller.MonthlyInvoiceRunController.listItems(java.lang.Long, com.red_escuela.backend.billing.run.domain.MonthlyInvoiceRunItemResult, java.lang.Integer, java.lang.Integer) declares legacyRoles
 com.red_escuela.backend.billing.run.controller.MonthlyInvoiceRunController.retryItem(java.lang.Long, java.lang.Long) declares legacyRoles
 com.red_escuela.backend.billing.run.controller.MonthlyInvoiceSimulationController.simulateMonthlyInvoices(com.red_escuela.backend.billing.run.dto.MonthlyInvoiceSimulationRequest) declares legacyRoles
-com.red_escuela.backend.enrollment.controller.CourseEnrollmentController.enroll(java.lang.Long, com.red_escuela.backend.enrollment.dto.CreateCourseEnrollmentRequest) declares legacyRoles
-com.red_escuela.backend.enrollment.controller.CourseEnrollmentController.get(java.lang.Long) declares legacyRoles
-com.red_escuela.backend.enrollment.controller.CourseEnrollmentController.getProgress(java.lang.Long) declares legacyRoles
-com.red_escuela.backend.enrollment.controller.CourseEnrollmentController.listByStudent(java.lang.Long) declares legacyRoles
-com.red_escuela.backend.enrollment.controller.CourseSectionEnrollmentController.listByEnrollment(java.lang.Long) declares legacyRoles
-com.red_escuela.backend.enrollment.controller.CurriculumProgressController.getCurriculumProgress(java.lang.Long) declares legacyRoles
-com.red_escuela.backend.enrollment.controller.CurriculumProgressController.getGraduationProjection(java.lang.Long) declares legacyRoles
-com.red_escuela.backend.enrollment.controller.CycleOccupancyController.getOccupancy(java.lang.Long) declares legacyRoles
-com.red_escuela.backend.enrollment.controller.DirectorApprovalRequestController.request(com.red_escuela.backend.enrollment.dto.CreateDirectorApprovalRequestRequest) declares legacyRoles
-com.red_escuela.backend.enrollment.controller.EnrollmentFeeController.grant(java.lang.Long, com.red_escuela.backend.enrollment.dto.GrantEnrollmentFeeExemptionRequest) declares legacyRoles
-com.red_escuela.backend.enrollment.controller.EnrollmentFeeController.list(java.lang.Long) declares legacyRoles
-com.red_escuela.backend.enrollment.controller.EnrollmentFeeController.revoke(java.lang.Long, com.red_escuela.backend.enrollment.dto.RevokeEnrollmentFeeExemptionRequest) declares legacyRoles
-com.red_escuela.backend.enrollment.controller.EnrollmentFeeController.status(java.lang.Long) declares legacyRoles
-com.red_escuela.backend.enrollment.controller.InformativeSessionController.cancel(java.lang.Long) declares legacyRoles
-com.red_escuela.backend.enrollment.controller.InformativeSessionController.create(com.red_escuela.backend.enrollment.dto.SaveInformativeSessionRequest) declares legacyRoles
-com.red_escuela.backend.enrollment.controller.InformativeSessionController.update(java.lang.Long, com.red_escuela.backend.enrollment.dto.SaveInformativeSessionRequest) declares legacyRoles
-com.red_escuela.backend.enrollment.controller.ProgramEnrollmentApplicationController.approve(java.lang.Long, java.lang.String) declares legacyRoles
-com.red_escuela.backend.enrollment.controller.ProgramEnrollmentApplicationController.listPending() declares legacyRoles
-com.red_escuela.backend.enrollment.controller.ProgramEnrollmentApplicationController.reject(java.lang.Long, com.red_escuela.backend.enrollment.dto.RejectProgramEnrollmentApplicationRequest, java.lang.String) declares legacyRoles
-com.red_escuela.backend.enrollment.controller.ProgramEnrollmentApplicationReviewController.approvalCheck(java.lang.Long) declares legacyRoles
-com.red_escuela.backend.enrollment.controller.ProgramEnrollmentApplicationReviewController.documentFile(java.lang.Long, java.lang.Long) declares legacyRoles
-com.red_escuela.backend.enrollment.controller.ProgramEnrollmentApplicationReviewController.get(java.lang.Long) declares legacyRoles
-com.red_escuela.backend.enrollment.controller.ProgramEnrollmentApplicationReviewController.history(java.lang.String, java.lang.String, int, int) declares legacyRoles
-com.red_escuela.backend.enrollment.controller.ProgramEnrollmentApplicationReviewController.pending() declares legacyRoles
-com.red_escuela.backend.enrollment.controller.ProgramEnrollmentController.advanceAcademicYear(java.lang.Long, com.red_escuela.backend.enrollment.dto.AdvanceBillingYearRequest) declares legacyRoles
-com.red_escuela.backend.enrollment.controller.ProgramEnrollmentController.enroll(java.lang.Long, com.red_escuela.backend.enrollment.dto.CreateProgramEnrollmentRequest) declares legacyRoles
-com.red_escuela.backend.enrollment.controller.ProgramEnrollmentController.get(java.lang.Long) declares legacyRoles
-com.red_escuela.backend.enrollment.controller.ProgramEnrollmentController.getAttendanceSummary(java.lang.Long) declares legacyRoles
-com.red_escuela.backend.enrollment.controller.ProgramEnrollmentController.getProgress(java.lang.Long) declares legacyRoles
-com.red_escuela.backend.enrollment.controller.ProgramEnrollmentController.listByStudent(java.lang.Long) declares legacyRoles
-com.red_escuela.backend.enrollment.controller.ProspectController.addDocument(java.lang.Long, com.red_escuela.backend.enrollment.entity.DocumentType, org.springframework.web.multipart.MultipartFile) declares legacyRoles
-com.red_escuela.backend.enrollment.controller.ProspectController.confirm(java.lang.Long, com.red_escuela.backend.enrollment.dto.ConfirmProspectRequest) declares legacyRoles
-com.red_escuela.backend.enrollment.controller.ProspectController.listDocuments(java.lang.Long) declares legacyRoles
-com.red_escuela.backend.enrollment.controller.ProspectController.saveDraft(java.lang.Long, com.red_escuela.backend.enrollment.dto.SaveProspectDraftRequest) declares legacyRoles
-com.red_escuela.backend.enrollment.controller.ProspectController.sendVerification(java.lang.Long) declares legacyRoles
-com.red_escuela.backend.enrollment.controller.ProspectStaffController.createProspectByStaff(com.red_escuela.backend.enrollment.dto.CreateProspectRequest) declares legacyRoles
-com.red_escuela.backend.enrollment.controller.ProspectStaffController.listProspects(java.lang.String, int, int) declares legacyRoles
-com.red_escuela.backend.enrollment.controller.StaffEnrollmentChangeController.changeSubjectSection(java.lang.Long, com.red_escuela.backend.enrollment.dto.ChangeSectionRequest) declares legacyRoles
-com.red_escuela.backend.enrollment.controller.StaffEnrollmentChangeController.listChangeSectionCandidates(java.lang.Long) declares legacyRoles
-com.red_escuela.backend.enrollment.controller.StaffEnrollmentChangeController.withdrawCourse(java.lang.Long, com.red_escuela.backend.enrollment.dto.WithdrawEnrollmentRequest) declares legacyRoles
-com.red_escuela.backend.enrollment.controller.StaffEnrollmentChangeController.withdrawCourseModule(java.lang.Long, com.red_escuela.backend.enrollment.dto.WithdrawSectionEnrollmentRequest) declares legacyRoles
-com.red_escuela.backend.enrollment.controller.StaffEnrollmentChangeController.withdrawProgram(java.lang.Long, com.red_escuela.backend.enrollment.dto.WithdrawEnrollmentRequest) declares legacyRoles
-com.red_escuela.backend.enrollment.controller.StaffEnrollmentChangeController.withdrawSubject(java.lang.Long, com.red_escuela.backend.enrollment.dto.WithdrawSectionEnrollmentRequest) declares legacyRoles
-com.red_escuela.backend.enrollment.controller.StudentDocumentController.getDocuments(java.lang.Long) declares legacyRoles
-com.red_escuela.backend.enrollment.controller.SubjectEquivalenceController.changePlan(java.lang.Long, com.red_escuela.backend.enrollment.dto.ChangeProgramEnrollmentPlanRequest) declares legacyRoles
-com.red_escuela.backend.enrollment.controller.SubjectEquivalenceController.list(java.lang.Long, com.red_escuela.backend.enrollment.dto.SubjectEquivalenceStatusFilter) declares legacyRoles
-com.red_escuela.backend.enrollment.controller.SubjectEquivalenceController.record(java.lang.Long, com.red_escuela.backend.enrollment.dto.RecordSubjectEquivalenceRequest) declares legacyRoles
-com.red_escuela.backend.enrollment.controller.SubjectEquivalenceController.voidEquivalence(java.lang.Long, java.lang.Long, com.red_escuela.backend.enrollment.dto.VoidSubjectEquivalenceRequest) declares legacyRoles
-com.red_escuela.backend.enrollment.controller.SubjectSectionEnrollmentController.enroll(java.lang.Long, com.red_escuela.backend.enrollment.dto.CreateSectionEnrollmentRequest) declares legacyRoles
-com.red_escuela.backend.enrollment.controller.SubjectSectionEnrollmentController.listByEnrollment(java.lang.Long) declares legacyRoles
-com.red_escuela.backend.enrollment.controller.WaitlistController.getHistory(com.red_escuela.backend.enrollment.dto.WaitlistKind, java.lang.Long, int, int) declares legacyRoles
-com.red_escuela.backend.enrollment.controller.WaitlistController.getQueue(com.red_escuela.backend.enrollment.dto.WaitlistKind, java.lang.Long) declares legacyRoles
-com.red_escuela.backend.enrollment.controller.WaitlistController.listQueues(com.red_escuela.backend.enrollment.dto.WaitlistKind, java.lang.Long, java.lang.Integer, int, int) declares legacyRoles
-com.red_escuela.backend.enrollment.controller.WaitlistController.prioritize(com.red_escuela.backend.enrollment.dto.WaitlistKind, java.lang.Long, com.red_escuela.backend.enrollment.dto.WaitlistReasonRequest) declares legacyRoles
-com.red_escuela.backend.enrollment.controller.WaitlistController.promote(com.red_escuela.backend.enrollment.dto.WaitlistKind, java.lang.Long) declares legacyRoles
-com.red_escuela.backend.enrollment.controller.WaitlistController.remove(com.red_escuela.backend.enrollment.dto.WaitlistKind, java.lang.Long, com.red_escuela.backend.enrollment.dto.WaitlistReasonRequest) declares legacyRoles
 com.red_escuela.backend.evaluation.controller.CommissionClosureController.approveCourseSectionClosure(java.lang.Long, com.red_escuela.backend.evaluation.dto.ApproveClosureRequest) declares legacyRoles
 com.red_escuela.backend.evaluation.controller.CommissionClosureController.approveProgramSectionClosure(java.lang.Long, com.red_escuela.backend.evaluation.dto.ApproveClosureRequest) declares legacyRoles
 com.red_escuela.backend.evaluation.controller.CommissionClosureController.confirmCourseSectionClosure(java.lang.Long) declares legacyRoles

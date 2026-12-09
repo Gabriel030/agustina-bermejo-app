@@ -1,18 +1,11 @@
 role,endpoint,legacy,enforce,issue
 DIRECTOR,GET /course-sections/{id}/grade-grid,DENIED,ALLOWED,#1216
-DIRECTOR,GET /program-enrollment-applications,DENIED,ALLOWED,#1216
-DIRECTOR,GET /program-enrollment-applications/history,DENIED,ALLOWED,#1216
-DIRECTOR,GET /program-enrollment-applications/pending,DENIED,ALLOWED,#1216
-DIRECTOR,GET /program-enrollment-applications/{id},DENIED,ALLOWED,#1216
-DIRECTOR,GET /program-enrollment-applications/{id}/approval-check,DENIED,ALLOWED,#1216
-DIRECTOR,GET /program-enrollment-applications/{id}/documents/{documentId}/file,DENIED,ALLOWED,#1216
 DIRECTOR,GET /program-sections/{id}/grade-grid,DENIED,ALLOWED,#1216
 DIRECTOR,POST /course-enrollments/{id}/invoices/ad-hoc,DENIED,ALLOWED,#1216
 DIRECTOR,POST /course-section-enrollments/{id}/grade-items,DENIED,ALLOWED,#1216
 DIRECTOR,POST /course-sections/{id}/closure/approve,DENIED,ALLOWED,#1216
 DIRECTOR,POST /course-sections/{id}/closure/confirm,DENIED,ALLOWED,#1216
 DIRECTOR,POST /course-sections/{id}/grade-items/publish,DENIED,ALLOWED,#1216
-DIRECTOR,POST /director-approval-requests,DENIED,ALLOWED,#1216
 DIRECTOR,POST /exam-board-registrations/{id}/withdraw,DENIED,ALLOWED,#1216
 DIRECTOR,POST /exam-boards,DENIED,ALLOWED,#1216
 DIRECTOR,POST /exam-boards/{id}/cancel,DENIED,ALLOWED,#1216
@@ -21,9 +14,6 @@ DIRECTOR,POST /exam-boards/{id}/registrations,DENIED,ALLOWED,#1216
 DIRECTOR,POST /exam-boards/{id}/reschedule,DENIED,ALLOWED,#1216
 DIRECTOR,POST /exam-boards/{id}/tribunal,DENIED,ALLOWED,#1216
 DIRECTOR,POST /grade-items/{id}/recovery,DENIED,ALLOWED,#1216
-DIRECTOR,POST /program-enrollment-applications/{id}/approve,DENIED,ALLOWED,#1216
-DIRECTOR,POST /program-enrollment-applications/{id}/reject,DENIED,ALLOWED,#1216
-DIRECTOR,POST /program-enrollments/{id}/advance-billing-year,DENIED,ALLOWED,#1216
 DIRECTOR,POST /program-enrollments/{id}/invoices/ad-hoc,DENIED,ALLOWED,#1216
 DIRECTOR,POST /program-sections/{id}/closure/approve,DENIED,ALLOWED,#1216
 DIRECTOR,POST /program-sections/{id}/closure/confirm,DENIED,ALLOWED,#1216

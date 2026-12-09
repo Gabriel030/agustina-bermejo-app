@@ -31,37 +31,37 @@ public class ProgramEnrollmentController {
 
     @PostMapping("/students/{id}/program-enrollments")
     @ResponseStatus(HttpStatus.CREATED)
-    @RequiresPermission(code = "enrollment.create_program_enrollment", legacyRoles = "ROLE_PRECEPTOR,ROLE_ADMINISTRATIVO,ROLE_DIRECTOR")
+    @RequiresPermission(code = "enrollment.create_program_enrollment")
     public ProgramEnrollmentResponse enroll(@PathVariable Long id, @Valid @RequestBody CreateProgramEnrollmentRequest request) {
         return ProgramEnrollmentResponse.from(programEnrollmentService.enroll(id, request));
     }
 
     @GetMapping("/students/{id}/program-enrollments")
-    @RequiresPermission(code = "enrollment.read_program_enrollments", legacyRoles = "ROLE_PRECEPTOR,ROLE_ADMINISTRATIVO,ROLE_DIRECTOR")
+    @RequiresPermission(code = "enrollment.read_program_enrollments")
     public List<ProgramEnrollmentResponse> listByStudent(@PathVariable Long id) {
         return programEnrollmentService.listByStudent(id).stream().map(ProgramEnrollmentResponse::from).toList();
     }
 
     @GetMapping("/program-enrollments/{id}")
-    @RequiresPermission(code = "enrollment.read_program_enrollments", legacyRoles = "ROLE_PRECEPTOR,ROLE_ADMINISTRATIVO,ROLE_DIRECTOR")
+    @RequiresPermission(code = "enrollment.read_program_enrollments")
     public ProgramEnrollmentResponse get(@PathVariable Long id) {
         return ProgramEnrollmentResponse.from(programEnrollmentService.get(id));
     }
 
     @GetMapping("/program-enrollments/{id}/progress")
-    @RequiresPermission(code = "enrollment.read_program_enrollments", legacyRoles = "ROLE_PRECEPTOR,ROLE_ADMINISTRATIVO,ROLE_DIRECTOR")
+    @RequiresPermission(code = "enrollment.read_program_enrollments")
     public ProgramProgressResponse getProgress(@PathVariable Long id) {
         return programEnrollmentService.calculateProgress(id);
     }
 
     @GetMapping("/program-enrollments/{id}/attendance-summary")
-    @RequiresPermission(code = "enrollment.read_program_enrollments", legacyRoles = "ROLE_PRECEPTOR,ROLE_ADMINISTRATIVO,ROLE_DIRECTOR")
+    @RequiresPermission(code = "enrollment.read_program_enrollments")
     public List<SubjectAttendanceSummaryResponse> getAttendanceSummary(@PathVariable Long id) {
         return programEnrollmentService.attendanceSummaryBySubject(id);
     }
 
     @PostMapping("/program-enrollments/{id}/advance-billing-year")
-    @RequiresPermission(code = "enrollment.advance_billing_year", legacyRoles = "ROLE_PRECEPTOR,ROLE_ADMINISTRATIVO")
+    @RequiresPermission(code = "enrollment.advance_billing_year")
     public ProgramEnrollmentResponse advanceAcademicYear(@PathVariable Long id, @Valid @RequestBody AdvanceBillingYearRequest request) {
         return ProgramEnrollmentResponse.from(programEnrollmentService.advanceAcademicYear(id, request.templateId()));
     }
