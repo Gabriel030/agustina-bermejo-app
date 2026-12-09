@@ -207,6 +207,20 @@ class PermissionGateWebTest {
 
     @Test
     @WithMockUser(roles = "DOCENTE")
+    void permissionWithoutLegacyRolesPassesWhenTheGridGrantsIt() throws Exception {
+        configure(PermissionMode.ENFORCE, "DOCENTE", "probe", "probe.nolegacy");
+        mockMvc.perform(get("/probe/no-legacy-roles")).andExpect(status().isOk());
+    }
+
+    @Test
+    @WithMockUser(roles = "DOCENTE")
+    void permissionWithoutLegacyRolesIsDeniedWhenTheGridDoesNotGrantIt() throws Exception {
+        configure(PermissionMode.ENFORCE, "DOCENTE", "probe", "probe.other");
+        mockMvc.perform(get("/probe/no-legacy-roles")).andExpect(status().isForbidden());
+    }
+
+    @Test
+    @WithMockUser(roles = "DOCENTE")
     void enforceModeAllowsWhenTableGrantsPermissionDespiteLegacyDeny() throws Exception {
         configure(PermissionMode.ENFORCE, "DOCENTE", "probe", "probe.single", "probe.usecase");
         mockMvc.perform(get("/probe/single")).andExpect(status().isOk());
