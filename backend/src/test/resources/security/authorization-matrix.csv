@@ -390,7 +390,7 @@ POST,/program-enrollments/{id}/withdraw,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DE
 GET,/program-sections/{id},DENY,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,
 PUT,/program-sections/{id},DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,DENY,,
 POST,/program-sections/{id}/activate,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,DENY,,
-POST,/program-sections/{id}/attendance,DENY,DENY,ALLOW,DENY,DENY,DENY,DENY,DENY,,
+POST,/program-sections/{id}/attendance,DENY,DENY,OWNER,DENY,DENY,DENY,DENY,DENY,section-instructor,"{""classDate"":""2026-03-02"",""entries"":[{""enrollmentId"":${sectionEnrollmentId},""status"":""PRESENT""}],""topic"":""t"",""observations"":""o""}"
 GET,/program-sections/{id}/attendance/absence-report,DENY,DENY,OWNER,ALLOW,ALLOW,ALLOW,ALLOW,DENY,section-instructor,
 GET,/program-sections/{id}/attendance/export,DENY,DENY,OWNER,ALLOW,ALLOW,ALLOW,ALLOW,DENY,section-instructor,
 GET,/program-sections/{id}/attendance/history,DENY,DENY,OWNER,ALLOW,ALLOW,ALLOW,ALLOW,DENY,section-instructor,
