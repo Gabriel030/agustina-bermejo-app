@@ -1,8 +1,24 @@
 package com.red_escuela.backend.architecture.fixture.permission;
 
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.web.bind.annotation.GetMapping;
 
 public class RoleDecidingFixture {
+
+    @GetMapping("/me/fixture")
+    @PreAuthorize("hasRole('DOCENTE')")
+    public void keepsDocenteFixedInSelfService() {
+    }
+
+    @GetMapping("/me/fixture-mixed")
+    @PreAuthorize("hasRole('DOCENTE') or hasRole('DIRECTOR')")
+    public void mixesDocenteWithGridRoleInSelfService() {
+    }
+
+    @GetMapping("/fixture")
+    @PreAuthorize("hasRole('DOCENTE')")
+    public void decidesByDocenteOutsideSelfService() {
+    }
 
     @PreAuthorize("hasRole('DOCENTE')")
     public void decidesByRole() {
