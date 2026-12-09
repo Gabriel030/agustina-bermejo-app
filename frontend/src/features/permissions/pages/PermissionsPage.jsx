@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { Lock, SearchX } from 'lucide-react';
-import { toast } from 'sonner';
+import { toast } from '@/components/ui/toast-store';
 import { describeMutationFailure } from '@/api/mutationErrorPolicy';
 import { EmptyState } from '@/components/EmptyState';
 import { Card } from '@/components/Card';

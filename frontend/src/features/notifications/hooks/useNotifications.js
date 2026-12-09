@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { toast } from 'sonner';
+import { toast } from '@/components/ui/toast-store';
 import { apiFetch } from '@/api/client';
 import { offlineQuery } from '@/api/offlineQuery';
 import { POLL_INTERVAL, STALE_TIME, pollingOptions } from '@/api/cachePolicy';

@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useActiveRole } from '@/hooks/useActiveRole';
 import { AlertTriangle } from 'lucide-react';
 import { Link, useParams } from 'react-router-dom';
-import { toast } from 'sonner';
+import { toast } from '@/components/ui/toast-store';
 import { ModalMotivo } from '@/components/ModalMotivo';
 import { StickyActionBar } from '@/components/StickyActionBar';
 import { Card } from '@/components/Card';

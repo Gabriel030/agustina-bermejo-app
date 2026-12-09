@@ -5,7 +5,8 @@ import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { MemoryRouter } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { Toaster, toast } from 'sonner';
+import { toast } from '@/components/ui/toast-store';
+import { Toaster } from '@/components/ui/toaster';
 import { server } from '@/test/mocks/server';
 import { AuthProvider } from '@/context/AuthContext';
 import { MiPerfil } from '@/features/identity/pages/MiPerfil';
@@ -14,7 +15,7 @@ const API = 'http://localhost:8080';
 
 afterEach(async () => {
   toast.dismiss();
-  await waitFor(() => expect(document.querySelector('[data-sonner-toast]')).toBeNull());
+  await waitFor(() => expect(screen.queryByRole('region', { name: 'Notificaciones' })).not.toBeInTheDocument());
 });
 
 function renderProfile() {

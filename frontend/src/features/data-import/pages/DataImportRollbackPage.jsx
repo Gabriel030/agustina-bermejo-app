@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { toast } from 'sonner';
+import { toast } from '@/components/ui/toast-store';
 import { Card } from '@/components/Card';
 import { LoadErrorState } from '@/components/LoadErrorState';
 import { Notice } from '@/components/Notice';

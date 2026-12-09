@@ -2,6 +2,7 @@ import '@testing-library/jest-dom/vitest';
 import { afterAll, afterEach, beforeAll, expect, vi } from 'vitest';
 import * as axeMatchers from 'vitest-axe/matchers';
 import { cleanup, configure } from '@testing-library/react';
+import { toast } from '../components/ui/toast-store';
 import { server } from './mocks/server';
 import { recordUnhandledRequest, takeUnhandledExcess } from './unhandledRequests';
 import { resetCircuits, setCircuitOptions, setRetrySleep } from '../api/client';
@@ -77,6 +78,7 @@ beforeAll(() => {
 });
 afterEach(() => {
   cleanup();
+  toast.dismiss();
   server.resetHandlers();
   resetCircuits();
   localStorage.clear();

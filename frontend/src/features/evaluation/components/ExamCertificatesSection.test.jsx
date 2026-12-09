@@ -12,7 +12,7 @@ import { takeContractDeviations } from '@/test/contract/withContract';
 import { ExamCertificatesSection } from './ExamCertificatesSection';
 
 const toastMock = vi.hoisted(() => ({ success: vi.fn(), warning: vi.fn(), error: vi.fn() }));
-vi.mock('sonner', () => ({ toast: toastMock }));
+vi.mock('@/components/ui/toast-store', () => ({ toast: toastMock }));
 vi.mock('@/features/graduation/certificates/lib/saveBlob', () => ({ saveBlob: vi.fn() }));
 
 const API = 'http://localhost:8080';

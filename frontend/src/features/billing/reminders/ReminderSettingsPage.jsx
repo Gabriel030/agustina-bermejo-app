@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { useActiveRole } from '@/hooks/useActiveRole';
 import { Link, useSearchParams } from 'react-router-dom';
 import { ChevronDown } from 'lucide-react';
-import { toast } from 'sonner';
+import { toast } from '@/components/ui/toast-store';
 import { EmptyState } from '@/components/EmptyState';
 import { StickyActionBar } from '@/components/StickyActionBar';
 import { Card } from '@/components/Card';

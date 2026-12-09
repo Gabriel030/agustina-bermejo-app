@@ -12,7 +12,7 @@ const auth = vi.hoisted(() => ({ roles: ['ALUMNO'] }));
 vi.mock('@/context/AuthContext', () => ({ useAuth: () => ({ roles: auth.roles }) }));
 
 const toastMock = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn() }));
-vi.mock('sonner', async (importOriginal) => ({ ...(await importOriginal()), toast: toastMock }));
+vi.mock('@/components/ui/toast-store', async (importOriginal) => ({ ...(await importOriginal()), toast: toastMock }));
 
 function mockPreferences(body, onSave) {
   server.use(

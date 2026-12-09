@@ -1,5 +1,5 @@
 import { Copy } from 'lucide-react';
-import { toast } from 'sonner';
+import { toast } from '@/components/ui/toast-store';
 import { Button } from '@/components/ui/button';
 import { formatCertificateCode } from '../lib/certificateCode';
 

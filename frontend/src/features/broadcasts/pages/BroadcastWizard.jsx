@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { toast } from 'sonner';
+import { toast } from '@/components/ui/toast-store';
 import { CheckCircle2 } from 'lucide-react';
 import { Notice } from '@/components/Notice';
 import { PageContainer } from '@/components/PageContainer';

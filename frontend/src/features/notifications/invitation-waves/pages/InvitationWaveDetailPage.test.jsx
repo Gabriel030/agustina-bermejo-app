@@ -12,7 +12,7 @@ import { invitationWaveHandlers, lifecycleHandlers, sampleRecipients } from '../
 import { failOnContractDeviations, renderInvitationScreen } from '../test/render';
 
 const toastMock = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn() }));
-vi.mock('sonner', () => ({ toast: toastMock }));
+vi.mock('@/components/ui/toast-store', () => ({ toast: toastMock }));
 const saveBlobMock = vi.hoisted(() => vi.fn());
 vi.mock('@/lib/saveBlob', () => ({ saveBlob: saveBlobMock }));
 

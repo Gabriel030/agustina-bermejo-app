@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { toast } from 'sonner';
+import { toast } from '@/components/ui/toast-store';
 import { useQueryClient } from '@tanstack/react-query';
 import { describeError } from '@/api/describeError';
 import { ChangeSectionSheet } from '@/components/ChangeSectionSheet';

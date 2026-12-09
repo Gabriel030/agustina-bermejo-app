@@ -92,7 +92,7 @@ Leyenda: **[ui]** = `components/ui/` (shadcn, agregar con `npx shadcn add`) · *
 ## 5. Feedback y estados
 | Componente | Uso | API relevante |
 |---|---|---|
-| `toast` / `Toaster` [ui: sonner] | Resultado de acciones (`toast.success/error`); nunca errores de mutación como párrafo inline | montado en `App.jsx` |
+| `toast` / `Toaster` [ui: propio] | Resultado de acciones (`toast.success/error/warning/info`; `toast` en `components/ui/toast-store.js`, `Toaster` en `components/ui/toaster.jsx`); nunca errores de mutación como párrafo inline. Sin librerías de terceros: no inyectan `<style>` (E30) | montado en `App.jsx` |
 | `Skeleton` [shared] | Carga (shimmer) | `className` |
 | `HeroSlider` [shared] | Carrusel de novedades con slides (`{ key, tone: accent\|highlight\|surface, content }`): rota cada 6 s; pausa por hover (solo `(hover: hover)`), foco, pestaña oculta y botón explícito (primero en el DOM); flechas de teclado, swipe táctil y puntos; usarlos detiene la rotación hasta «Reanudar». Con `prefers-reduced-motion` no rota, no anima y no muestra el botón de pausa. `aria-live="polite"` solo cuando no rota sola. Una sola slide: sin controles ni semántica de carrusel; sin slides no dibuja nada. Lo usa `CatalogHero` (`features/enrollment/components/`, estrategias de slide: cierre, charla, carrera nueva; reglas de prioridad y tope en `lib/catalogHero.js`) | `label`, `slides` |
 | `LoadErrorState` [shared] | Error de carga con Reintentar y 404 diferenciado; `bare` para usarlo dentro de un bloque | `error`, `onRetry`, `resource`, `backTo`, `backLabel`, `bare` |

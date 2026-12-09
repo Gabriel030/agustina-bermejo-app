@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { AlertCircle, Check } from 'lucide-react';
-import { toast } from 'sonner';
+import { toast } from '@/components/ui/toast-store';
 import { ChangesTable } from '@/components/ChangesTable';
 import { Card } from '@/components/Card';
 import { LoadErrorState } from '@/components/LoadErrorState';

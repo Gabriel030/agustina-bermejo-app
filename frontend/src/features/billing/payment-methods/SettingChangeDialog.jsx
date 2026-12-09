@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { toast } from 'sonner';
+import { toast } from '@/components/ui/toast-store';
 import { TriangleAlert } from 'lucide-react';
 import ConfirmActionDialog from '@/components/ConfirmActionDialog';
 import { ChangesTable } from '@/components/ChangesTable';

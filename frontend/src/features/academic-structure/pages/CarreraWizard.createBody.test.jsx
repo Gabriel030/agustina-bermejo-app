@@ -9,7 +9,7 @@ const createProgram = vi.hoisted(() => ({ mutateAsync: vi.fn(), isPending: false
 vi.mock('@/features/academic-structure/hooks/usePrograms', () => ({
   useCreateProgram: () => createProgram,
 }));
-vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
+vi.mock('@/components/ui/toast-store', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 
 describe('CarreraWizard create body', () => {
   it('sends the monthly fee and the enrollment fee in pesos when creating the program', async () => {
