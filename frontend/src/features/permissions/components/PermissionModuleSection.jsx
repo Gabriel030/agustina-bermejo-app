@@ -28,7 +28,7 @@ export function PermissionModuleSection({ module, roles, permissions, open, edit
           <span className="flex min-w-0 flex-col gap-0.5">
             <b className="text-size-14 text-ink">{moduleLabel(module.module)}</b>
             <span className="text-size-12 text-ink-faint">
-              {total} permisos
+              {pluralize(total, 'permiso', 'permisos')}
               {permissions.length !== total && ` · ${permissions.length} coinciden`}
               {sensitiveCount > 0 && ` · ${pluralize(sensitiveCount, 'sensible', 'sensibles')}`}
             </span>

@@ -73,6 +73,24 @@ describe('PermissionsPage', () => {
     expect(screen.queryByRole('button', { name: /^Modo de / })).not.toBeInTheDocument();
   });
 
+  it('uses the singular for a module with a single permission', async () => {
+    server.use(
+      http.get(`${API}/permissions/catalog`, () =>
+        HttpResponse.json({
+          modules: [
+            { module: 'attendance', permissions: [{ code: 'attendance.register', description: 'Registrar asistencia', fixedToDirector: false, directorIrrevocable: false, sensitive: false }] },
+            { module: 'audit', permissions: [{ code: 'audit.read', description: 'Ver auditoría', fixedToDirector: false, directorIrrevocable: false, sensitive: false }] },
+          ],
+        }),
+      ),
+    );
+    renderWithProviders(<PermissionsPage />);
+
+    expect(await screen.findByRole('button', { name: /^Asistencia/ })).toHaveTextContent('1 permiso');
+    expect(screen.getByRole('button', { name: /^Auditoría/ })).toHaveTextContent('1 permiso');
+    expect(screen.queryByText(/1 permisos/)).not.toBeInTheDocument();
+  });
+
   it('expands matching modules while searching', async () => {
     const user = userEvent.setup();
     renderWithProviders(<PermissionsPage />);

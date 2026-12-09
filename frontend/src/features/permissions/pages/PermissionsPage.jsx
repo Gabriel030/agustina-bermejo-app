@@ -147,10 +147,12 @@ function PermissionsGrid({ catalog, grid }) {
     <>
       <TooltipProvider>
       <Tabs value={tab} onValueChange={setTab} className="gap-4">
-        <TabsList variant="line">
-          <TabsTrigger value="grid">Por rol</TabsTrigger>
-          {editable && <TabsTrigger value="person">Por persona</TabsTrigger>}
-        </TabsList>
+        {editable && (
+          <TabsList variant="line">
+            <TabsTrigger value="grid">Por rol</TabsTrigger>
+            <TabsTrigger value="person">Por persona</TabsTrigger>
+          </TabsList>
+        )}
         <TabsContent value="grid" forceMount className="flex flex-col gap-4 data-[state=inactive]:hidden">
           {!editable && (
             <Notice tone="warning" role="status" className="flex items-start gap-2.5 px-3.5 py-3 text-size-13">

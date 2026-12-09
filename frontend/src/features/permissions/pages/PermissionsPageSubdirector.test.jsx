@@ -41,6 +41,15 @@ describe('PermissionsPage for a subdirector (read-only grid)', () => {
     expect(screen.queryByRole('button', { name: 'Revisar y guardar' })).not.toBeInTheDocument();
   });
 
+  it('hides the tab list when the only view is by role', async () => {
+    serveReadOnlyGrid();
+    renderWithProviders(<PermissionsPage />);
+
+    expect(await screen.findByText('Estás viendo la grilla en modo lectura.')).toBeInTheDocument();
+    expect(screen.queryByRole('tablist')).not.toBeInTheDocument();
+    expect(screen.getByRole('region', { name: 'Permisos por módulo y rol' })).toBeInTheDocument();
+  });
+
   it('hides the by person tab and never requests staff data', async () => {
     serveReadOnlyGrid();
     const staffRequests = [];
@@ -51,7 +60,6 @@ describe('PermissionsPage for a subdirector (read-only grid)', () => {
 
     await screen.findByText('Estás viendo la grilla en modo lectura.');
     expect(screen.queryByRole('tab', { name: 'Por persona' })).not.toBeInTheDocument();
-    expect(screen.getByRole('tab', { name: 'Por rol' })).toHaveAttribute('aria-selected', 'true');
     expect(staffRequests).toEqual([]);
     server.events.removeAllListeners();
   });
@@ -65,7 +73,7 @@ describe('PermissionsPage for a subdirector (read-only grid)', () => {
     renderWithProviders(<PermissionsPage />, { route: '/subdirector/permisos?persona=31' });
 
     await screen.findByText('Estás viendo la grilla en modo lectura.');
-    expect(screen.getByRole('tab', { name: 'Por rol' })).toHaveAttribute('aria-selected', 'true');
+    expect(screen.queryByRole('tablist')).not.toBeInTheDocument();
     expect(screen.queryByText('Su rol')).not.toBeInTheDocument();
     expect(staffRequests).toEqual([]);
     server.events.removeAllListeners();
