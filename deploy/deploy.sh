@@ -8,7 +8,7 @@ repo_root="$(cd "$script_dir/.." && pwd)"
 
 usage() {
   cat <<'USAGE'
-Uso: deploy/deploy.sh <tag> [--env-file deploy/.env] [--yes] [--dry-run]
+Uso: deploy/deploy.sh <tag> [--env-file deploy/.env] [--accept-destructive] [--yes] [--dry-run]
 
 Despliega el tag indicado en ESTE servidor (se corre en el servidor, desde el checkout del repo).
 Variables:
@@ -16,6 +16,11 @@ Variables:
   SMOKE_BASE_URL          URL pública para la prueba posterior (por defecto https://<SITE_ADDRESS>)
   DEPLOY_MIN_FREE_MB      espacio libre mínimo en BACKUP_DIR (por defecto 2048)
   DEPLOY_HEALTH_TIMEOUT   segundos de espera a que los servicios estén sanos (por defecto 300)
+Opciones:
+  --accept-destructive    acepta sin preguntar el diagnóstico con migraciones destructivas, ilegible
+                          o con errores (sin esta opción siempre se pide confirmación a mano)
+  --yes                   no pregunta lo que no es destructivo; NO acepta lo destructivo
+  --dry-run               imprime lo que haría y no cambia nada
 Pasos: prechequeos, copia de la base, diagnóstico previo a las migraciones, checkout y build,
 arranque, espera a healthy y deploy/smoke.sh --require-migrations. Si falla antes de que corran
 migraciones vuelve solo a la versión anterior; si ya corrieron, imprime los pasos de restauración.
@@ -23,10 +28,13 @@ USAGE
 }
 
 tag=""
+accept_destructive=false
+
 while [ $# -gt 0 ]; do
   case "$1" in
     --env-file) [ $# -ge 2 ] || die "--env-file necesita un valor"; ENV_FILE="$2"; shift ;;
-    --yes) ASSUME_YES=true ;;
+    --yes) ;;
+    --accept-destructive) accept_destructive=true ;;
     --dry-run) DRY_RUN=true ;;
     -h|--help) usage; exit 0 ;;
     -*) echo "Opción desconocida: $1" >&2; usage >&2; exit 2 ;;
@@ -36,11 +44,17 @@ while [ $# -gt 0 ]; do
 done
 [ -n "$tag" ] || { usage >&2; exit 2; }
 
+ENV_FILE="$(absolute_path "$ENV_FILE")"
+if [ -n "${BACKUP_DIR:-}" ]; then
+  BACKUP_DIR="$(absolute_path "$BACKUP_DIR")"
+fi
+
 cd "$repo_root"
 
 phase="prechecks"
 previous_ref=""
 previous_version=""
+previous_image=""
 version_before=""
 backup_file=""
 umask 077
@@ -75,6 +89,20 @@ recover() {
   return "$rc"
 }
 
+on_signal() {
+  trap - EXIT INT TERM
+  {
+    echo
+    echo "INTERRUMPIDO durante el despliegue de $tag (etapa: $phase). No se recuperó nada automáticamente."
+    echo "Estado: copia de la base en ${backup_file:-<todavía sin copia>}; versión anterior ${previous_version:-desconocida}."
+    echo "Revisar 'git status', 'docker compose ps' y 'git rev-parse HEAD'. Para volver al código anterior:"
+    echo "  deploy/rollback.sh ${previous_version:-<tag-anterior>} --env-file $ENV_FILE"
+    echo "Si ya corrieron migraciones, ver los pasos de restauración de la sección «Rollback» del runbook."
+  } >&2
+  exit 130
+}
+trap on_signal INT TERM
+
 on_exit() {
   local rc=$?
   trap - EXIT
@@ -102,21 +130,49 @@ env_version="$(read_env_value APP_VERSION)"
 if [ "$env_version" != "$tag" ]; then
   die "APP_VERSION en $ENV_FILE es '${env_version:-<vacío>}' y se despliega $tag. Poner APP_VERSION=$tag en $ENV_FILE y repetir."
 fi
+smoke_url="$(resolve_smoke_url)"
 
-say "== 2/6 Versión actual (para poder volver) =="
-previous_ref="$(git symbolic-ref -q --short HEAD || git rev-parse HEAD)"
+say "== 2/6 Versión actual (para poder volver) y migraciones pendientes =="
+previous_ref="$(git rev-parse HEAD)"
 backend_cid="$(compose ps -q backend 2>/dev/null || true)"
 if [ -n "$backend_cid" ]; then
   previous_image="$(docker inspect --format '{{.Config.Image}}' "$backend_cid" 2>/dev/null || true)"
-  previous_version="${previous_image##*:}"
+  previous_version="$(image_tag "$previous_image")"
 fi
-if [ -z "$previous_version" ] || [ "$previous_version" = "$previous_image" ]; then
-  previous_version="$(git describe --tags --exact-match 2>/dev/null || true)"
-fi
-say "Versión actual: ${previous_version:-desconocida} (ref de git: $previous_ref)"
-if [ "$DRY_RUN" = false ]; then
+case "$previous_version" in
+  ""|local)
+    if [ "$DRY_RUN" = true ]; then
+      warn "No se pudo determinar la versión anterior (imagen '${previous_image:-<ninguna>}'): el despliegue real se negaría."
+    else
+      die "No se pudo determinar una versión anterior válida (imagen del backend en marcha: '${previous_image:-<ninguna>}'). Sin ella el rollback automático no es posible; para un primer despliegue o una imagen 'local' seguir el runbook manual."
+    fi
+    ;;
+esac
+say "Versión actual: ${previous_version:-desconocida} (commit: $previous_ref)"
+pending=""
+if [ "$DRY_RUN" = true ]; then
+  echo "[dry-run] verificar que existan las imágenes locales de ${previous_version:-la versión anterior} y leer la versión de Flyway"
+else
+  check_images_exist "$previous_version" || die "El rollback a $previous_version no sería posible. Reconstruir esa versión o seguir el runbook manual antes de desplegar."
   version_before="$(read_db_version)" || die "No se pudo leer la versión de Flyway de la base viva (¿está arriba postgres?)."
   say "Versión de Flyway en la base: V$version_before"
+  tag_max_version=0
+  while IFS= read -r path; do
+    file="${path##*/}"
+    number="${file#V}"
+    number="${number%%__*}"
+    if [[ "$number" =~ ^[0-9]+$ ]]; then
+      if [ "$number" -gt "$tag_max_version" ]; then
+        tag_max_version="$number"
+      fi
+      if [ "$number" -gt "$version_before" ]; then
+        pending="$pending $file"
+      fi
+    fi
+  done < <(git ls-tree -r --name-only "refs/tags/$tag" -- "$MIGRATIONS_PATH" | sort -V)
+  if [ "$version_before" -gt "$tag_max_version" ]; then
+    die "El tag $tag es más viejo que la base: la base está en V$version_before y el tag trae hasta V$tag_max_version. Para volver atrás usar deploy/rollback.sh."
+  fi
 fi
 
 say "== 3/6 Copia de la base =="
@@ -139,17 +195,6 @@ fi
 
 say "== 4/6 Migraciones pendientes y diagnóstico previo =="
 checks_output="$backup_file.pre-migration-checks.txt"
-pending=""
-if [ "$DRY_RUN" = false ]; then
-  while IFS= read -r path; do
-    file="${path##*/}"
-    number="${file#V}"
-    number="${number%%__*}"
-    if [[ "$number" =~ ^[0-9]+$ ]] && [ "$number" -gt "$version_before" ]; then
-      pending="$pending $file"
-    fi
-  done < <(git ls-tree -r --name-only "refs/tags/$tag" -- "$MIGRATIONS_PATH" | sort -V)
-fi
 if [ "$DRY_RUN" = true ]; then
   echo "[dry-run] listar las migraciones del tag $tag con versión mayor a la de la base"
   echo "[dry-run] correr $CHECKS_PATH (del tag) contra la base viva en solo lectura y guardar la salida en $checks_output"
@@ -158,13 +203,24 @@ elif [ -z "$pending" ]; then
 else
   say "Migraciones nuevas que correrán al arrancar:"
   for file in $pending; do say "  - $file"; done
+  checks_failed=false
   git show "refs/tags/$tag:$CHECKS_PATH" \
-    | compose exec -T postgres sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -X -q' > "$checks_output" 2>&1 \
-    || warn "El diagnóstico previo terminó con error; revisar $checks_output."
+    | compose exec -T postgres sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -X -q -v ON_ERROR_STOP=1' > "$checks_output" 2>&1 \
+    || checks_failed=true
   say "Salida del diagnóstico guardada en $checks_output (guardarla antes del release; V528 es IRREVERSIBLE)."
-  if grep -qE 'ABORTA|DESCARTA|BORRA|IRREVERSIBLE' "$checks_output"; then
-    warn "El release trae migraciones destructivas o irreversibles (ver $checks_output)."
-    confirm "Revisaste el diagnóstico y querés continuar? Escribí 's'" s || die "Despliegue cancelado antes de tocar nada."
+  reason=""
+  if [ "$checks_failed" = true ]; then
+    reason="el diagnóstico terminó con error"
+  elif ! grep -q 'Diagnostico de solo lectura' "$checks_output"; then
+    reason="la salida del diagnóstico no es la esperada (falta su leyenda)"
+  elif grep -q 'ERROR:' "$checks_output"; then
+    reason="el diagnóstico informó errores de SQL"
+  elif grep -qE '\[DESTRUCTIVO\]|ABORTA|DESCARTA|BORRA|IRREVERSIBLE' "$checks_output"; then
+    reason="el release trae migraciones destructivas o irreversibles"
+  fi
+  if [ -n "$reason" ]; then
+    warn "$reason (ver $checks_output). Se trata como destructivo."
+    confirm "Revisaste el diagnóstico y querés continuar? Escribí 's'" s "$accept_destructive" || die "Despliegue cancelado antes de tocar nada."
   fi
 fi
 
@@ -184,16 +240,6 @@ fi
 
 say "== 6/6 Prueba posterior al despliegue =="
 phase="verifying"
-smoke_url="${SMOKE_BASE_URL:-}"
-if [ -z "$smoke_url" ]; then
-  site="$(read_env_value SITE_ADDRESS)"
-  case "$site" in
-    "") die "Falta SITE_ADDRESS en $ENV_FILE o SMOKE_BASE_URL para la prueba posterior." ;;
-    :*) smoke_url="http://localhost$site" ;;
-    http://*|https://*) smoke_url="$site" ;;
-    *) smoke_url="https://$site" ;;
-  esac
-fi
 smoke_cmd="${DEPLOY_SMOKE_CMD:-$script_dir/smoke.sh}"
 SMOKE_DB_VERSION_CMD="$(db_version_command)"
 export SMOKE_DB_VERSION_CMD

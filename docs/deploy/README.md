@@ -162,12 +162,15 @@ queda como referencia (es lo que los scripts automatizan) y como plan B si un sc
 ```bash
 export BACKUP_DIR=/mnt/segundo-disco/backups   # existente, fuera del volumen de Docker
 deploy/deploy.sh <tag> --dry-run               # imprime lo que haría y no cambia nada
-deploy/deploy.sh <tag>                         # pide confirmación si el release trae migraciones destructivas
-deploy/deploy.sh <tag> --yes                   # sin preguntas (el diagnóstico igual se guarda)
+deploy/deploy.sh <tag>                         # pide confirmación si el diagnóstico es destructivo, ilegible o con errores
+deploy/deploy.sh <tag> --accept-destructive    # acepta eso sin preguntar (el diagnóstico igual se guarda)
 ```
 
+`--yes` no pregunta lo no destructivo, pero **no** salta ninguna confirmación destructiva: para eso
+existen `--accept-destructive` (diagnóstico) y `--accept-drop-database` (restauración en `rollback.sh`).
+
 Antes: poner `APP_VERSION=<tag>` en `deploy/.env` (el script falla si no coincide con el tag).
-Opciones: `--env-file <ruta>` (por defecto `deploy/.env`). Variables: `BACKUP_DIR` (obligatoria),
+Opciones: `--env-file <ruta>` (por defecto `deploy/.env`); `BACKUP_DIR`, `--env-file` y `--restore` pueden ser rutas relativas al directorio desde el que se corre. Variables: `BACKUP_DIR` (obligatoria),
 `SMOKE_BASE_URL` (por defecto `https://<SITE_ADDRESS>`), `DEPLOY_MIN_FREE_MB` (2048),
 `DEPLOY_HEALTH_TIMEOUT` (300 s).
 
@@ -175,13 +178,16 @@ Qué hace, en orden:
 
 1. Prechequeos: Docker y Compose v2, el tag existe (`git fetch --tags`), árbol limpio, espacio en
    `BACKUP_DIR` y `APP_VERSION` igual al tag.
-2. Anota la versión actual (tag de la imagen del backend en marcha) y la versión de Flyway.
+2. Anota la versión actual (tag de la imagen del backend en marcha) y el commit, y la versión de Flyway.
+   Se niega a seguir si la versión anterior es vacía o `local`, si faltan sus imágenes locales (el
+   rollback no sería posible) o si el tag es más viejo que la base.
 3. Copia de la base con `pg_dump -Fc` a `BACKUP_DIR` (`pre-deploy-<fecha>-to-<tag>.dump`), verificando
    que no esté vacía y que `pg_restore -l` la lea. Sin copia válida no sigue.
 4. Lista las migraciones nuevas y corre `docs/release/pre-migration-checks.sql` (del tag, solo
    lectura) contra la base viva; la salida queda junto a la copia (`.pre-migration-checks.txt`).
-   Hay que guardarla antes del release: V528 es **irreversible**. Si aparecen migraciones
-   destructivas pide confirmación.
+   Hay que guardarla antes del release: V528 es **irreversible**. Se pide confirmación si la salida
+   trae el marcador `[DESTRUCTIVO]` (migraciones que borran o inventan datos), si `psql` falla, si
+   falta la leyenda «Diagnostico de solo lectura» o si hay errores de SQL.
 5. `git checkout <tag>`, build con `GIT_SHA` y `BUILD_TIME`, `up -d --no-build` y espera a que
    postgres, backend y caddy estén sanos.
 6. `deploy/smoke.sh --require-migrations` con `SMOKE_DB_VERSION_CMD`.
@@ -194,6 +200,24 @@ pasos de restauración (los de «Rollback») y sale con error.
 deploy/rollback.sh <tag-anterior>                              # solo código, sin reconstruir
 deploy/rollback.sh <tag-anterior> --restore <copia.dump>       # además restaura la base (pide escribir RESTAURAR)
 ```
+
+`--restore` primero comprueba la copia con `pg_restore -l`, toma una copia de la base actual
+(`pre-rollback-*.dump` en `BACKUP_DIR`) y recién entonces para backend y caddy y restaura; si la
+restauración falla imprime cómo seguir. `--accept-drop-database` salta la pregunta.
+
+### Límites conocidos de los scripts
+
+- Una migración que tarde más que `DEPLOY_HEALTH_TIMEOUT` hace fallar la espera aunque Flyway siga
+  trabajando; subir el valor para releases con migraciones largas. La versión de Flyway se compara
+  con `max(version)`: no ve migraciones repetibles ni versiones intermedias salteadas.
+- `BACKUP_DIR` tiene que estar fuera del volumen de Docker (idealmente otro disco). Lo escrito entre
+  el `pg_dump` y el arranque de la versión nueva se pierde si se restaura esa copia. `pg_restore -l`
+  solo prueba que el índice (TOC) de la copia se lee; la prueba real de una copia es restaurarla
+  (ver `backup-and-restore.md`).
+- El script construye dentro de la misma ejecución: no separa el build de la ventana de corte. Un
+  `--build-only` para construir antes queda como mejora futura.
+- Si se interrumpe (Ctrl+C o `kill`) no recupera nada solo: imprime el estado y cómo seguir. Tras un
+  rollback automático el árbol queda en el commit anterior (cabeza separada).
 
 Los scripts son idempotentes, no escriben secretos en pantalla ni en argumentos (leen del
 `deploy/.env` solo `APP_VERSION` y `SITE_ADDRESS`) y se prueban con `docker` y `git` simulados:

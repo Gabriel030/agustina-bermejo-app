@@ -1,7 +1,6 @@
 #!/usr/bin/env bash
 
 DRY_RUN=false
-ASSUME_YES=false
 ENV_FILE="deploy/.env"
 COMPOSE_FILE="${DEPLOY_COMPOSE_FILE:-docker-compose.prod.yml}"
 export MIGRATIONS_PATH="backend/src/main/resources/db/migration"
@@ -76,6 +75,58 @@ check_env_file() {
   [ -f "$COMPOSE_FILE" ] || die "No existe $COMPOSE_FILE (correr el script desde el checkout del repo)."
 }
 
+absolute_path() {
+  realpath -m -- "$1"
+}
+
+image_tag() {
+  local ref="${1%%@*}" last
+  last="${ref##*/}"
+  case "$last" in
+    *:*) printf '%s' "${last##*:}" ;;
+  esac
+}
+
+image_for() {
+  local service="$1" version="$2" override
+  case "$service" in
+    backend) override="${BACKEND_IMAGE:-$(read_env_value BACKEND_IMAGE)}" ;;
+    frontend) override="${FRONTEND_IMAGE:-$(read_env_value FRONTEND_IMAGE)}" ;;
+    *) override="" ;;
+  esac
+  if [ -n "$override" ]; then
+    printf '%s' "$override"
+  else
+    printf 'agustina-bermejo-%s:%s' "$service" "$version"
+  fi
+}
+
+check_images_exist() {
+  local version="$1" service image missing=""
+  for service in backend frontend; do
+    image="$(image_for "$service" "$version")"
+    docker image inspect "$image" >/dev/null 2>&1 || missing="$missing $image"
+  done
+  if [ -n "$missing" ]; then
+    echo "Faltan imágenes locales de la versión $version:$missing" >&2
+    return 1
+  fi
+}
+
+resolve_smoke_url() {
+  local url="${SMOKE_BASE_URL:-}" site
+  if [ -z "$url" ]; then
+    site="$(read_env_value SITE_ADDRESS)"
+    case "$site" in
+      "") die "Falta SITE_ADDRESS en $ENV_FILE o SMOKE_BASE_URL para la prueba posterior." ;;
+      :*) url="http://localhost$site" ;;
+      http://*|https://*) url="$site" ;;
+      *) url="https://$site" ;;
+    esac
+  fi
+  printf '%s' "$url"
+}
+
 check_backup_dir() {
   [ -n "${BACKUP_DIR:-}" ] || die "Falta la variable BACKUP_DIR: directorio fuera del volumen de Docker donde guardar la copia."
   [ -d "$BACKUP_DIR" ] || die "BACKUP_DIR ($BACKUP_DIR) no existe. Crearlo antes (fuera del volumen de Docker)."
@@ -98,13 +149,13 @@ check_clean_tree() {
 }
 
 confirm() {
-  local prompt="$1" expected="${2:-s}" answer
-  if [ "$ASSUME_YES" = true ]; then
-    say "$prompt (confirmado con --yes)"
+  local prompt="$1" expected="$2" accepted="$3" answer
+  if [ "$accepted" = true ]; then
+    say "$prompt (aceptado por opción explícita)"
     return 0
   fi
   if [ ! -t 0 ]; then
-    die "Hace falta confirmar a mano y no hay terminal interactiva. Repetir con --yes si es intencional."
+    die "Hace falta confirmar a mano y no hay terminal interactiva. Para aceptarlo sin preguntar hay una opción explícita (ver --help)."
   fi
   read -r -p "$prompt [$expected]: " answer
   [ "$answer" = "$expected" ]
@@ -141,9 +192,9 @@ wait_until_healthy() {
 
 switch_to_version() {
   local ref="$1" version="$2"
-  run_step git checkout --quiet "$ref"
-  set_env_version "$version"
-  APP_VERSION="$version" run_step compose up -d --no-build
+  run_step git checkout --quiet "$ref" || return 1
+  set_env_version "$version" || return 1
+  APP_VERSION="$version" run_step compose up -d --no-build || return 1
 }
 
 print_restore_steps() {

@@ -38,9 +38,9 @@ case "$1" in
   status) [ "$STUB_TREE_DIRTY" = 1 ] && echo " M file" ; exit 0 ;;
   symbolic-ref) echo main ;;
   describe) exit 1 ;;
-  checkout) exit 0 ;;
+  checkout) case "$*" in *"$STUB_FAIL_CHECKOUT_REF"*) [ -n "$STUB_FAIL_CHECKOUT_REF" ] && exit 1 ;; esac; exit 0 ;;
   ls-tree) printf 'backend/src/main/resources/db/migration/V%s__old.sql\nbackend/src/main/resources/db/migration/V%s__new.sql\n' "$STUB_DB_VERSION" "$STUB_NEW_VERSION" ;;
-  show) echo '\echo [V528] IRREVERSIBLE' ;;
+  show) echo "$STUB_CHECKS_SQL" ;;
 esac
 STUB
   cat > "$bin/docker" <<'STUB'
@@ -50,11 +50,11 @@ all="$*"
 case "$1" in
   inspect)
     case "$all" in
-      *Config.Image*) echo "agustina-bermejo-backend:v1.0.0" ;;
+      *Config.Image*) echo "$STUB_RUNNING_IMAGE" ;;
       *) echo "$STUB_HEALTH" ;;
     esac
     exit 0 ;;
-  image) exit 0 ;;
+  image) case "$*" in *"$STUB_MISSING_IMAGE"*) [ -n "$STUB_MISSING_IMAGE" ] && exit 1 ;; esac; exit 0 ;;
 esac
 [ "$1" = compose ] || exit 0
 case "$all" in
@@ -64,12 +64,13 @@ case "$all" in
     if [ "$STUB_MIGRATE" = 1 ]; then echo "$STUB_NEW_VERSION" > "$STUB_DIR/db_version"; fi
     exit 0 ;;
   *pg_dump*) printf '%s' "$STUB_DUMP_CONTENT"; exit "$STUB_DUMP_RC" ;;
-  *pg_restore\ -l*) cat >/dev/null; exit 0 ;;
+  *pg_restore\ -l*) cat >/dev/null; exit "$STUB_RESTORE_LIST_RC" ;;
+  *pg_restore\ -U*) cat >/dev/null; exit "$STUB_RESTORE_RC" ;;
   *"exec -T postgres sh -c"*)
     input="$(cat)"
     case "$input" in
       *flyway_schema_history*) cat "$STUB_DIR/db_version" ;;
-      *) echo "checks output: $input" ;;
+      *) echo "$STUB_CHECKS_OUTPUT"; exit "$STUB_CHECKS_RC" ;;
     esac ;;
 esac
 exit 0
@@ -102,6 +103,10 @@ new_scenario() {
   export STUB_TAG_EXISTS=1 STUB_TREE_DIRTY=0 STUB_DB_VERSION=5 STUB_NEW_VERSION=6
   export STUB_DUMP_CONTENT="dump-bytes" STUB_DUMP_RC=0 STUB_HEALTH=healthy
   export STUB_SMOKE_RC=0 STUB_MIGRATE=0
+  export STUB_RUNNING_IMAGE="agustina-bermejo-backend:v1.0.0" STUB_MISSING_IMAGE="" STUB_FAIL_CHECKOUT_REF=""
+  export STUB_RESTORE_LIST_RC=0 STUB_RESTORE_RC=0 STUB_CHECKS_RC=0
+  export STUB_CHECKS_SQL="select 1"
+  export STUB_CHECKS_OUTPUT="===== Diagnostico de solo lectura previo a las migraciones pendientes ====="
   output="$scenario/output.txt"
 }
 
@@ -157,21 +162,75 @@ expect "smoke failure without migrations fails the deploy" '[ "$status" -ne 0 ]'
 expect "smoke failure without migrations rolls back code only" 'grep -q "vuelve solo el código a v1.0.0" "$output"'
 expect "smoke failure without migrations restores previous APP_VERSION" 'grep -q "^APP_VERSION=v1.0.0$" "$scenario/repo/deploy/.env"'
 expect "smoke failure without migrations never restores the database" '! calls | grep -qE "pg_restore -U|dropdb"'
-expect "smoke failure without migrations checks out previous ref and starts without build" 'calls | grep -q "checkout --quiet main" && calls | tail -n 3 | grep -q "up -d --no-build"'
+expect "smoke failure without migrations checks out previous ref and starts without build" 'calls | grep -q "checkout --quiet 0123456789abcdef" && calls | tail -n 3 | grep -q "up -d --no-build"'
 
 new_scenario smoke-fails-after-migrations
 STUB_SMOKE_RC=1 STUB_MIGRATE=1 run_deploy v1.1.0 --yes
 expect "smoke failure after migrations fails the deploy" '[ "$status" -ne 0 ]'
 expect "smoke failure after migrations prints the restore steps" 'grep -q "Las migraciones ya corrieron" "$output" && grep -q "pg_restore" "$output" && grep -q "rollback.sh v1.0.0 --restore" "$output"'
-expect "smoke failure after migrations does not roll back or restore" '! calls | grep -qE "checkout --quiet main|dropdb" && grep -q "^APP_VERSION=v1.1.0$" "$scenario/repo/deploy/.env"'
+expect "smoke failure after migrations does not roll back or restore" '! calls | grep -qE "checkout --quiet 0123456789abcdef|dropdb" && grep -q "^APP_VERSION=v1.1.0$" "$scenario/repo/deploy/.env"'
 
 new_scenario unhealthy-before-migrations
 STUB_HEALTH=starting run_deploy v1.1.0 --yes
 expect "unhealthy services roll back code only" '[ "$status" -ne 0 ] && grep -q "vuelve solo el código a v1.0.0" "$output"'
 
+DESTRUCTIVE_OUTPUT="===== Diagnostico de solo lectura previo =====
+[DESTRUCTIVO] [V528] borra permission_module_mode"
+
 new_scenario destructive-needs-confirmation
-run_deploy v1.1.0 < /dev/null
-expect "destructive migrations without --yes and without terminal cancel before touching anything" '[ "$status" -ne 0 ] && ! calls | grep -qE "checkout|up -d"'
+STUB_CHECKS_OUTPUT="$DESTRUCTIVE_OUTPUT" run_deploy v1.1.0
+expect "destructive migrations without terminal cancel before touching anything" '[ "$status" -ne 0 ] && ! calls | grep -qE "checkout|up -d"'
+new_scenario yes-does-not-skip-destructive
+STUB_CHECKS_OUTPUT="$DESTRUCTIVE_OUTPUT" run_deploy v1.1.0 --yes
+expect "--yes does not accept destructive diagnostics" '[ "$status" -ne 0 ] && grep -q "confirmar a mano" "$output" && ! calls | grep -qE "checkout|up -d"'
+new_scenario accept-destructive
+STUB_CHECKS_OUTPUT="$DESTRUCTIVE_OUTPUT" run_deploy v1.1.0 --accept-destructive
+expect "--accept-destructive continues the deploy" '[ "$status" -eq 0 ] && calls | grep -q "up -d --no-build"'
+new_scenario diagnostic-psql-fails
+STUB_CHECKS_RC=1 run_deploy v1.1.0 --yes
+expect "a failing diagnostic is treated as destructive" '[ "$status" -ne 0 ] && grep -q "terminó con error" "$output" && ! calls | grep -qE "checkout|up -d"'
+new_scenario diagnostic-without-legend
+STUB_CHECKS_OUTPUT="algo raro" run_deploy v1.1.0 --yes
+expect "a diagnostic without its legend is treated as destructive" '[ "$status" -ne 0 ] && grep -q "falta su leyenda" "$output"'
+new_scenario diagnostic-with-sql-errors
+STUB_CHECKS_OUTPUT="Diagnostico de solo lectura
+ERROR: relation x does not exist" run_deploy v1.1.0 --yes
+expect "a diagnostic with SQL errors is treated as destructive" '[ "$status" -ne 0 ] && grep -q "errores de SQL" "$output"'
+
+new_scenario recovery-checkout-fails
+STUB_SMOKE_RC=1 STUB_FAIL_CHECKOUT_REF=0123456789abcdef run_deploy v1.1.0 --yes
+expect "failed checkout during recovery does not continue to env or up" '[ "$status" -ne 0 ] && grep -q "rollback automático también falló" "$output" && grep -q "^APP_VERSION=v1.1.0$" "$scenario/repo/deploy/.env" && [ "$(calls | grep -c "up -d --no-build")" -eq 1 ]'
+new_scenario previous-ref-is-commit
+STUB_SMOKE_RC=1 run_deploy v1.1.0 --yes
+expect "recovery returns to the commit and not to a branch name" 'calls | grep -q "checkout --quiet 0123456789abcdef" && ! calls | grep -q "checkout --quiet main"'
+new_scenario previous-version-local
+STUB_RUNNING_IMAGE="agustina-bermejo-backend:local" run_deploy v1.1.0 --yes
+expect "previous version local is rejected before touching anything" '[ "$status" -ne 0 ] && grep -q "versión anterior válida" "$output" && ! calls | grep -qE "pg_dump|checkout|up -d"'
+new_scenario previous-version-empty
+STUB_RUNNING_IMAGE="sin-tag" run_deploy v1.1.0 --yes
+expect "previous image without tag is rejected" '[ "$status" -ne 0 ] && grep -q "versión anterior válida" "$output"'
+new_scenario previous-version-registry-port
+STUB_RUNNING_IMAGE="registry.local:5000/agustina-bermejo-backend:v1.0.0" run_deploy v1.1.0 --yes
+expect "tag is parsed after the registry port" '[ "$status" -eq 0 ]'
+new_scenario previous-version-registry-port-no-tag
+STUB_RUNNING_IMAGE="registry.local:5000/agustina-bermejo-backend" run_deploy v1.1.0 --yes
+expect "registry port is not mistaken for a tag" '[ "$status" -ne 0 ] && grep -q "versión anterior válida" "$output"'
+new_scenario previous-image-missing
+STUB_MISSING_IMAGE="agustina-bermejo-frontend:v1.0.0" run_deploy v1.1.0 --yes
+expect "missing previous image is rejected before backup" '[ "$status" -ne 0 ] && grep -q "rollback a v1.0.0 no sería posible" "$output" && ! calls | grep -qE "pg_dump|checkout"'
+new_scenario tag-older-than-database
+echo 7 > "$scenario/stubs/db_version"
+run_deploy v1.1.0 --yes
+expect "a tag older than the database is rejected before backup" '[ "$status" -ne 0 ] && grep -q "más viejo que la base" "$output" && ! calls | grep -q pg_dump'
+new_scenario empty-site-address
+sed -i '/^SITE_ADDRESS=/d' "$scenario/repo/deploy/.env"
+run_deploy v1.1.0 --yes
+expect "missing SITE_ADDRESS fails in prechecks before the backup" '[ "$status" -ne 0 ] && grep -q "SITE_ADDRESS" "$output" && ! calls | grep -qE "pg_dump|checkout"'
+new_scenario relative-backup-dir
+mkdir -p "$scenario/cwd/rel-backups"
+(cd "$scenario/cwd" && BACKUP_DIR=rel-backups bash "$scenario/repo/deploy/deploy.sh" v1.1.0 --yes --env-file "$scenario/repo/deploy/.env" > "$output" 2>&1; echo $? > "$scenario/rc") 
+expect "relative BACKUP_DIR is resolved before changing directory" '[ "$(cat "$scenario/rc")" -eq 0 ] && ls "$scenario/cwd/rel-backups"/*.dump >/dev/null 2>&1'
+
 
 new_scenario dry-run
 run_deploy v1.1.0 --dry-run
@@ -191,12 +250,32 @@ expect "rollback of code only starts the previous tag without build or restore" 
 
 new_scenario rollback-restore
 echo data > "$scenario/backup.dump"
-run_rollback v1.0.0 --restore "$scenario/backup.dump" --yes
+run_rollback v1.0.0 --restore "$scenario/backup.dump" --accept-drop-database
 expect "rollback with --restore restores the backup" '[ "$status" -eq 0 ] && calls | grep -q dropdb && calls | grep -q "pg_restore -U"'
+expect "rollback takes a copy of the current database before dropping it" 'ls "$BACKUP_DIR"/pre-rollback-*.dump >/dev/null 2>&1 && [ "$(calls | grep -n -m1 pg_dump | cut -d: -f1)" -lt "$(calls | grep -n -m1 dropdb | cut -d: -f1)" ]'
+new_scenario rollback-yes-does-not-skip-restore
+echo data > "$scenario/backup.dump"
+run_rollback v1.0.0 --restore "$scenario/backup.dump" --yes
+expect "--yes does not skip the restore confirmation" '[ "$status" -ne 0 ] && grep -q "confirmar a mano" "$output" && ! calls | grep -qE "dropdb|stop|pg_dump"'
+new_scenario rollback-corrupt-dump
+echo data > "$scenario/backup.dump"
+STUB_RESTORE_LIST_RC=1 run_rollback v1.0.0 --restore "$scenario/backup.dump" --accept-drop-database
+expect "a corrupt dump touches nothing" '[ "$status" -ne 0 ] && grep -q "no es legible" "$output" && ! calls | grep -qE "dropdb|stop|pg_dump|up -d" && [ -z "$(ls "$BACKUP_DIR")" ]'
+new_scenario rollback-restore-fails
+echo data > "$scenario/backup.dump"
+STUB_RESTORE_RC=1 run_rollback v1.0.0 --restore "$scenario/backup.dump" --accept-drop-database
+expect "a failing pg_restore prints how to continue and does not start the app" '[ "$status" -ne 0 ] && grep -q "FALLÓ la restauración" "$output" && grep -q "pre-rollback-" "$output" && ! calls | grep -q "up -d"'
+new_scenario rollback-image-missing
+STUB_MISSING_IMAGE="agustina-bermejo-backend:v1.0.0" run_rollback v1.0.0 --yes
+expect "rollback fails when the target image is missing" '[ "$status" -ne 0 ] && grep -q "No se puede volver" "$output" && ! calls | grep -q "up -d"'
+new_scenario rollback-custom-image
+printf 'BACKEND_IMAGE=registry.local:5000/custom-backend:v1.0.0\n' >> "$scenario/repo/deploy/.env"
+STUB_MISSING_IMAGE="registry.local:5000/custom-backend:v1.0.0" run_rollback v1.0.0 --yes
+expect "rollback takes image names from BACKEND_IMAGE" '[ "$status" -ne 0 ] && grep -q "custom-backend" "$output"'
 
 new_scenario rollback-restore-needs-confirmation
 echo data > "$scenario/backup.dump"
-run_rollback v1.0.0 --restore "$scenario/backup.dump" < /dev/null
+run_rollback v1.0.0 --restore "$scenario/backup.dump"
 expect "rollback with --restore asks for confirmation" '[ "$status" -ne 0 ] && ! calls | grep -qE "dropdb|stop"'
 
 new_scenario rollback-empty-backup

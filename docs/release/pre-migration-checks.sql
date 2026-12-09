@@ -133,7 +133,7 @@ select coalesce(sum(copies - 1), 0) as grade_items_to_delete from (
 select :current_version < 174 as run_block \gset
 \if :run_block
 \echo
-\echo [V174/V176] Periodos (term) con fechas que la migracion INVENTA (no aborta; revisar que las fechas resultantes sean aceptables):
+\echo [DESTRUCTIVO] [V174/V176] Periodos (term) con fechas que la migracion INVENTA (no aborta; revisar que las fechas resultantes sean aceptables):
 \echo   enrollment_start nulo -> start_date, o now() (la fecha de migracion); enrollment_end nulo o anterior al inicio -> end_date, o start_date + 1 anio.
 \echo   start_date nulo -> enrollment_start o now(); end_date nulo o anterior al inicio -> enrollment_end o start_date + 1 anio.
 select id, type, year_number, description, start_date, end_date, enrollment_start, enrollment_end,
@@ -150,14 +150,14 @@ order by id;
 select :current_version < 180 as run_block \gset
 \if :run_block
 \echo
-\echo [V180] Feriados: todos quedan con type = NATIONAL y name = description (no aborta). Revisar si hay feriados provinciales o locales cargados:
+\echo [DESTRUCTIVO] [V180] Feriados: todos quedan con type = NATIONAL y name = description (no aborta). Revisar si hay feriados provinciales o locales cargados:
 select count(*) as holidays, min(date) as first_date, max(date) as last_date from holiday;
 \endif
 
 select :current_version < 179 as run_block \gset
 \if :run_block
 \echo
-\echo [V179] Comisiones a las que se les rellena shift (segun el primer horario; sin horario queda MORNING) y code (segun tipo y anio del periodo). No aborta; son datos derivados:
+\echo [DESTRUCTIVO] [V179] Comisiones a las que se les rellena shift (segun el primer horario; sin horario queda MORNING) y code (segun tipo y anio del periodo). No aborta; son datos derivados:
 select count(*) as sections from subject_section;
 \endif
 
@@ -620,7 +620,7 @@ order by p.id;
 select :current_version < 528 as run_block \gset
 \if :run_block
 \echo
-\echo [V528] GUARDAR ESTOS LISTADOS ANTES DEL RELEASE: V528 es IRREVERSIBLE (borra permission_module_mode y todos los modulos pasan a ENFORCE). Diagnostico informativo, no aborta. Hasta V528 un modulo sin fila de modo cuenta como LEGACY.
+\echo [DESTRUCTIVO] [V528] GUARDAR ESTOS LISTADOS ANTES DEL RELEASE: V528 es IRREVERSIBLE (borra permission_module_mode y todos los modulos pasan a ENFORCE). Diagnostico informativo, no aborta. Hasta V528 un modulo sin fila de modo cuenta como LEGACY.
 \echo [V528] 1/5 Modos que V528 descarta (todo lo que no sea ENFORCE):
 select role, module, mode from permission_module_mode where mode <> 'ENFORCE' order by module, role;
 \echo [V528] 2/5 Ediciones de la grilla hechas con PUT /permissions/grid (auditoria PERMISSION_GRID_CHANGED y PERMISSION_SENSITIVE_CHANGED, sin los cambios de modo), ultima edicion por permiso y rol. urgency = URGENTE si el modulo estaba en LEGACY o SHADOW para ese rol (la edicion no regia y desde V528 pasa a ser vinculante); en permisos sensibles con codigo largo el rol no se registra (role null) y se marca URGENTE si algun rol del modulo no estaba en ENFORCE:
