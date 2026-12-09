@@ -1,4 +1,3 @@
-com.red_escuela.backend.academicstructure.controller.MeTeachingSectionController.mine() decides by role in @PreAuthorize
 com.red_escuela.backend.billing.annualupfront.usecase.ViewAnnualUpfrontTermsService.viewAnnualUpfrontTermsOfVersion(int) decides by role in @PreAuthorize
 com.red_escuela.backend.billing.annualupfront.usecase.ViewAnnualUpfrontTermsService.viewCurrentAnnualUpfrontTerms() decides by role in @PreAuthorize
 com.red_escuela.backend.billing.configuration.usecase.CancelScheduledConfigurationVersionService.cancelScheduledVersion(java.lang.Long, java.lang.String) decides by role in @PreAuthorize
@@ -9,13 +8,5 @@ com.red_escuela.backend.enrollment.controller.DirectorApprovalRequestController.
 com.red_escuela.backend.enrollment.controller.DirectorApprovalRequestController.get(java.lang.Long) decides by role in @PreAuthorize
 com.red_escuela.backend.enrollment.controller.DirectorApprovalRequestController.list(com.red_escuela.backend.enrollment.entity.DirectorApprovalRequestStatus) decides by role in @PreAuthorize
 com.red_escuela.backend.enrollment.controller.DirectorApprovalRequestController.reject(java.lang.Long, com.red_escuela.backend.enrollment.dto.DecideDirectorApprovalRequestRequest) decides by role in @PreAuthorize
-com.red_escuela.backend.evaluation.controller.MeSectionEvaluationConfigController.get(java.lang.Long) decides by role in @PreAuthorize
-com.red_escuela.backend.evaluation.controller.MeSectionEvaluationConfigController.getCourseSection(java.lang.Long) decides by role in @PreAuthorize
-com.red_escuela.backend.evaluation.controller.MeSectionEvaluationConfigController.myCourseSections() decides by role in @PreAuthorize
-com.red_escuela.backend.evaluation.controller.MeSectionEvaluationConfigController.mySections() decides by role in @PreAuthorize
-com.red_escuela.backend.evaluation.controller.MeSectionEvaluationConfigController.saveCourseSectionDraft(java.lang.Long, com.red_escuela.backend.evaluation.dto.UpdateSectionEvaluationConfigRequest) decides by role in @PreAuthorize
-com.red_escuela.backend.evaluation.controller.MeSectionEvaluationConfigController.saveDraft(java.lang.Long, com.red_escuela.backend.evaluation.dto.UpdateSectionEvaluationConfigRequest) decides by role in @PreAuthorize
-com.red_escuela.backend.evaluation.controller.MeSectionEvaluationConfigController.submitCourseSectionForApproval(java.lang.Long) decides by role in @PreAuthorize
-com.red_escuela.backend.evaluation.controller.MeSectionEvaluationConfigController.submitForApproval(java.lang.Long) decides by role in @PreAuthorize
 com.red_escuela.backend.graduation.certificate.template.controller.CertificateTemplateController.preview(com.red_escuela.backend.graduation.certificate.entity.GraduationCertificateKind, com.red_escuela.backend.graduation.certificate.template.dto.PreviewCertificateTemplateRequest) decides by role in @PreAuthorize
 com.red_escuela.backend.graduation.certificate.template.controller.DocumentCertificateTemplateController.preview(com.red_escuela.backend.graduation.certificate.template.dto.DocumentTemplateType, com.red_escuela.backend.graduation.certificate.template.dto.PreviewCertificateTemplateRequest) decides by role in @PreAuthorize
