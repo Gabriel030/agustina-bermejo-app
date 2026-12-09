@@ -31,13 +31,13 @@ public class ProspectStaffController {
 
     @PostMapping("/by-staff")
     @ResponseStatus(HttpStatus.CREATED)
-    @RequiresPermission(code = "enrollment.manage_prospects", legacyRoles = "ROLE_PRECEPTOR,ROLE_ADMINISTRATIVO,ROLE_DIRECTOR")
+    @RequiresPermission(code = "enrollment.manage_prospects")
     public ProspectResponse createProspectByStaff(@Valid @RequestBody CreateProspectRequest request) {
         return createProspectByStaff.create(request);
     }
 
     @GetMapping
-    @RequiresPermission(code = "enrollment.read_prospects", legacyRoles = "ROLE_PRECEPTOR,ROLE_ADMINISTRATIVO,ROLE_DIRECTOR")
+    @RequiresPermission(code = "enrollment.read_prospects")
     public PageResponse<ProspectListItemResponse> listProspects(
             @RequestParam(required = false) String search,
             @RequestParam(defaultValue = "0") int page,

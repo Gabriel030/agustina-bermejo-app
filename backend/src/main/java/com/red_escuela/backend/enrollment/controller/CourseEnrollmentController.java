@@ -32,25 +32,25 @@ public class CourseEnrollmentController {
 
     @PostMapping("/students/{id}/course-enrollments")
     @ResponseStatus(HttpStatus.CREATED)
-    @RequiresPermission(code = "enrollment.create_course_enrollment", legacyRoles = "ROLE_PRECEPTOR,ROLE_ADMINISTRATIVO,ROLE_DIRECTOR")
+    @RequiresPermission(code = "enrollment.create_course_enrollment")
     public CourseEnrollmentResponse enroll(@PathVariable Long id, @Valid @RequestBody CreateCourseEnrollmentRequest request) {
         return enrollCourseByStaff.enroll(id, request);
     }
 
     @GetMapping("/students/{id}/course-enrollments")
-    @RequiresPermission(code = "enrollment.read_course_enrollments", legacyRoles = "ROLE_PRECEPTOR,ROLE_ADMINISTRATIVO,ROLE_DIRECTOR")
+    @RequiresPermission(code = "enrollment.read_course_enrollments")
     public List<CourseEnrollmentResponse> listByStudent(@PathVariable Long id) {
         return courseEnrollmentService.listByStudent(id).stream().map(CourseEnrollmentResponse::from).toList();
     }
 
     @GetMapping("/course-enrollments/{id}")
-    @RequiresPermission(code = "enrollment.read_course_enrollments", legacyRoles = "ROLE_PRECEPTOR,ROLE_ADMINISTRATIVO,ROLE_DIRECTOR")
+    @RequiresPermission(code = "enrollment.read_course_enrollments")
     public CourseEnrollmentResponse get(@PathVariable Long id) {
         return CourseEnrollmentResponse.from(courseEnrollmentService.get(id));
     }
 
     @GetMapping("/course-enrollments/{id}/progress")
-    @RequiresPermission(code = "enrollment.read_course_enrollments", legacyRoles = "ROLE_PRECEPTOR,ROLE_ADMINISTRATIVO,ROLE_DIRECTOR")
+    @RequiresPermission(code = "enrollment.read_course_enrollments")
     public CourseProgressResponse getProgress(@PathVariable Long id) {
         return courseEnrollmentService.calculateProgress(id);
     }

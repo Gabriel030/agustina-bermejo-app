@@ -47,26 +47,26 @@ public class EnrollmentFeeController {
 
     @PostMapping("/program-enrollments/{id}/enrollment-fee-exemptions")
     @ResponseStatus(HttpStatus.CREATED)
-    @RequiresPermission(code = "enrollment.grant_enrollment_fee_exemption", legacyRoles = "ROLE_DIRECTOR,ROLE_ADMINISTRATIVO")
+    @RequiresPermission(code = "enrollment.grant_enrollment_fee_exemption")
     public EnrollmentFeeExemptionResponse grant(@PathVariable Long id, @Valid @RequestBody GrantEnrollmentFeeExemptionRequest request) {
         return EnrollmentFeeExemptionResponse.from(grantUseCase.grant(id, request));
     }
 
     @PostMapping("/enrollment-fee-exemptions/{id}/revoke")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    @RequiresPermission(code = "enrollment.revoke_enrollment_fee_exemption", legacyRoles = "ROLE_DIRECTOR,ROLE_ADMINISTRATIVO")
+    @RequiresPermission(code = "enrollment.revoke_enrollment_fee_exemption")
     public void revoke(@PathVariable Long id, @Valid @RequestBody RevokeEnrollmentFeeExemptionRequest request) {
         revokeUseCase.revoke(id, request.notes());
     }
 
     @GetMapping("/program-enrollments/{id}/enrollment-fee-exemptions")
-    @RequiresPermission(code = "enrollment.read_enrollment_fee", legacyRoles = "ROLE_DIRECTOR,ROLE_ADMINISTRATIVO,ROLE_PRECEPTOR")
+    @RequiresPermission(code = "enrollment.read_enrollment_fee")
     public List<EnrollmentFeeExemptionResponse> list(@PathVariable Long id) {
         return listUseCase.list(id);
     }
 
     @GetMapping("/program-enrollments/{id}/enrollment-fee-status")
-    @RequiresPermission(code = "enrollment.read_enrollment_fee", legacyRoles = "ROLE_DIRECTOR,ROLE_ADMINISTRATIVO,ROLE_PRECEPTOR")
+    @RequiresPermission(code = "enrollment.read_enrollment_fee")
     public List<EnrollmentFeeObligationResponse> status(@PathVariable Long id) {
         return statusUseCase.get(id);
     }

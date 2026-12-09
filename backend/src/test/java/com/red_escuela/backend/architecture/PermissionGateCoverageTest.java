@@ -78,10 +78,6 @@ class PermissionGateCoverageTest {
     private static final Set<String> ENROLLMENT_ENDPOINTS_FIXED_TO_STUDENT = Set.of(
             "MeWaitlistController#listOwnPositions");
 
-    private static final Set<String> ENROLLMENT_ENDPOINTS_FIXED_TO_DIRECTOR = Set.of(
-            "DirectorApprovalRequestController#list", "DirectorApprovalRequestController#get",
-            "DirectorApprovalRequestController#approve", "DirectorApprovalRequestController#reject");
-
 
     private static final Set<String> ACADEMICSTRUCTURE_ENDPOINTS_WITHOUT_GRID_RULE = Set.of(
             "AcademicOfferingCycleController#list",
@@ -298,7 +294,7 @@ class PermissionGateCoverageTest {
                     continue;
                 }
                 String endpoint = controller.getSimpleName() + "#" + method.getName();
-                if (ENROLLMENT_ENDPOINTS_WITHOUT_ROLE_RULE.contains(endpoint) || ENROLLMENT_ENDPOINTS_FIXED_TO_DIRECTOR.contains(endpoint) || ENROLLMENT_ENDPOINTS_FIXED_TO_STUDENT.contains(endpoint) || ACADEMICSTRUCTURE_ENDPOINTS_WITHOUT_GRID_RULE.contains(endpoint) || BILLING_ENDPOINTS_WITHOUT_GRID_RULE.contains(endpoint)) {
+                if (ENROLLMENT_ENDPOINTS_WITHOUT_ROLE_RULE.contains(endpoint) || ENROLLMENT_ENDPOINTS_FIXED_TO_STUDENT.contains(endpoint) || ACADEMICSTRUCTURE_ENDPOINTS_WITHOUT_GRID_RULE.contains(endpoint) || BILLING_ENDPOINTS_WITHOUT_GRID_RULE.contains(endpoint)) {
                     continue;
                 }
                 if (!usesGate(method, controller)) {
@@ -365,10 +361,6 @@ class PermissionGateCoverageTest {
                         && (preAuthorize == null || !preAuthorize.value().equals("hasRole('ALUMNO')"))) {
                     violations.add(endpoint + " must stay fixed to the Student role");
                 }
-                if (ENROLLMENT_ENDPOINTS_FIXED_TO_DIRECTOR.contains(endpoint)
-                        && (preAuthorize == null || !preAuthorize.value().equals("hasRole('DIRECTOR')"))) {
-                    violations.add(endpoint + " must stay fixed to the Director role");
-                }
             }
         }
         assertThat(violations).isEmpty();
@@ -378,8 +370,7 @@ class PermissionGateCoverageTest {
                 declared.add(controller.getSimpleName() + "#" + method.getName());
             }
         }
-        assertThat(declared).containsAll(ENROLLMENT_ENDPOINTS_WITHOUT_ROLE_RULE).containsAll(ENROLLMENT_ENDPOINTS_FIXED_TO_DIRECTOR)
-                .containsAll(ENROLLMENT_ENDPOINTS_FIXED_TO_STUDENT);
+        assertThat(declared).containsAll(ENROLLMENT_ENDPOINTS_WITHOUT_ROLE_RULE).containsAll(ENROLLMENT_ENDPOINTS_FIXED_TO_STUDENT);
     }
 
     @Test

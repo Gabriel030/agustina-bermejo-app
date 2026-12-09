@@ -13,7 +13,6 @@ import com.red_escuela.backend.enrollment.usecase.directorapproval.RequestDirect
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import com.red_escuela.backend.shared.permission.RequiresPermission;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -49,26 +48,26 @@ public class DirectorApprovalRequestController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    @RequiresPermission(code = "enrollment.request_director_approval", legacyRoles = "ROLE_PRECEPTOR,ROLE_ADMINISTRATIVO")
+    @RequiresPermission(code = "enrollment.request_director_approval")
     public DirectorApprovalRequestResponse request(@Valid @RequestBody CreateDirectorApprovalRequestRequest request) {
         return DirectorApprovalRequestResponse.from(requestDirectorApprovalUseCase.request(request));
     }
 
     @GetMapping
-    @PreAuthorize("hasRole('DIRECTOR')")
+    @RequiresPermission(code = "enrollment.read_director_approval_requests")
     public List<DirectorApprovalRequestResponse> list(@RequestParam(required = false) DirectorApprovalRequestStatus status) {
         return listDirectorApprovalRequestsUseCase.list(status).stream()
                 .map(DirectorApprovalRequestResponse::from).toList();
     }
 
     @GetMapping("/{id}")
-    @PreAuthorize("hasRole('DIRECTOR')")
+    @RequiresPermission(code = "enrollment.read_director_approval_requests")
     public DirectorApprovalRequestResponse get(@PathVariable Long id) {
         return DirectorApprovalRequestResponse.from(getDirectorApprovalRequestUseCase.get(id));
     }
 
     @PostMapping("/{id}/approve")
-    @PreAuthorize("hasRole('DIRECTOR')")
+    @RequiresPermission(code = "enrollment.decide_director_approval_request")
     public DirectorApprovalRequestResponse approve(@PathVariable Long id, @Valid @RequestBody(required = false) DecideDirectorApprovalRequestRequest request) {
         String notas = request == null ? null : request.notas();
         return DirectorApprovalRequestResponse.from(
@@ -76,7 +75,7 @@ public class DirectorApprovalRequestController {
     }
 
     @PostMapping("/{id}/reject")
-    @PreAuthorize("hasRole('DIRECTOR')")
+    @RequiresPermission(code = "enrollment.decide_director_approval_request")
     public DirectorApprovalRequestResponse reject(@PathVariable Long id, @Valid @RequestBody(required = false) DecideDirectorApprovalRequestRequest request) {
         String notas = request == null ? null : request.notas();
         return DirectorApprovalRequestResponse.from(

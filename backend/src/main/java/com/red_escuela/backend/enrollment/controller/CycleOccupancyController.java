@@ -17,7 +17,7 @@ public class CycleOccupancyController {
     }
 
     @GetMapping("/academic-offering-cycles/{id}/occupancy")
-    @RequiresPermission(code = "enrollment.read_waitlists", legacyRoles = "ROLE_PRECEPTOR,ROLE_ADMINISTRATIVO,ROLE_DIRECTOR")
+    @RequiresPermission(code = "enrollment.read_waitlists")
     public CycleOccupancyResponse getOccupancy(@PathVariable Long id) {
         return getCycleOccupancyUseCase.getOccupancy(id);
     }
