@@ -19,7 +19,7 @@ public class BroadcastChannelController {
         this.listBroadcastChannels = listBroadcastChannels;
     }
 
-    @RequiresPermission(code = "notification.compose_broadcast", legacyRoles = "ROLE_ADMINISTRATIVO,ROLE_DIRECTOR")
+    @RequiresPermission(code = "notification.compose_broadcast")
     @GetMapping("/channels")
     public List<BroadcastChannelEntry> listBroadcastChannels() {
         return listBroadcastChannels.listBroadcastChannels();

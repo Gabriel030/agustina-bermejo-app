@@ -12,6 +12,14 @@ public class RoleDecidingFixture {
     public void decidesByAuthority() {
     }
 
+    @PreAuthorize("hasRole('ALUMNO') or hasRole('PLATFORM_ADMIN') or @permissionGate.allows(authentication, 'fixture.read')")
+    public void keepsFixedRolesOutsideTheGrid() {
+    }
+
+    @PreAuthorize("hasRole('ALUMNO') or hasRole('DIRECTOR')")
+    public void mixesFixedRoleWithGridRole() {
+    }
+
     @PreAuthorize("isAuthenticated()")
     public void onlyAuthenticates() {
     }

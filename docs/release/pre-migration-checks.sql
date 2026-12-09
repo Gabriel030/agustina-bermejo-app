@@ -1152,9 +1152,14 @@ with seeded_grid(role, permission_code) as (
         ('DIRECTOR', 'platform.change_billing_notifications'),
         ('DIRECTOR', 'platform.change_payment_methods'),
         ('DIRECTOR', 'platform.change_whatsapp_settings'),
+        ('DIRECTOR', 'platform.read_backup_status'),
         ('ADMINISTRATIVO', 'platform.read_institute_settings'),
         ('DIRECTOR', 'platform.read_institute_settings'),
         ('DIRECTOR', 'platform.read_institute_settings_audit'),
+        ('ADMINISTRATIVO', 'platform.read_my_payment_methods'),
+        ('DIRECTOR', 'platform.read_my_payment_methods'),
+        ('DOCENTE', 'platform.read_my_payment_methods'),
+        ('PRECEPTOR', 'platform.read_my_payment_methods'),
         ('DIRECTOR', 'platform.read_whatsapp_settings')
 ), known_seed as (
     select s.role, s.permission_code from seeded_grid s join permission p on p.code = s.permission_code
