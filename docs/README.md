@@ -99,6 +99,7 @@ Punto de entrada: [README.md](../README.md) (qué es, cómo levantarlo) y [CLAUD
 | [deploy/backup-and-restore.md](deploy/backup-and-restore.md) | Backups de Postgres, runbook de restauración, prueba automática de restauración, RPO/RTO y variables | vigente |
 | [deploy/monitoring.md](deploy/monitoring.md) | Alerta de caída (uptime-check), perfil Prometheus/Alertmanager/Grafana y qué hacer ante una caída | vigente |
 | [../perf/README.md](../perf/README.md) | Como reproducir la medicion de rendimiento: Postgres con pg_stat_statements, perfil `perf`, presupuestos y k6 | vigente |
+| [../perf/complexity-screen-map.md](../perf/complexity-screen-map.md) | Mapa pantalla → complejidad (E32-G): cada pantalla y endpoint del presupuesto con su variable de tamaño, complejidad y si está medida o estimada | vigente |
 
 ## Decisiones de arquitectura (`docs/adr/`)
 
