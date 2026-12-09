@@ -14,7 +14,7 @@ import com.red_escuela.backend.identity.usecase.permission.UpdatePermissionGridU
 import com.red_escuela.backend.identity.usecase.permission.UpdatePermissionModesUseCase;
 import com.red_escuela.backend.shared.pagination.PageResponse;
 import jakarta.validation.Valid;
-import org.springframework.security.access.prepost.PreAuthorize;
+import com.red_escuela.backend.shared.permission.RequiresPermission;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -48,25 +48,25 @@ public class PermissionController {
     }
 
     @GetMapping("/catalog")
-    @PreAuthorize("hasAnyRole('DIRECTOR', 'SUBDIRECTOR')")
+    @RequiresPermission(code = "identity.read_permission_grid")
     public PermissionCatalogResponse getCatalog() {
         return getPermissionCatalogUseCase.get();
     }
 
     @GetMapping("/grid")
-    @PreAuthorize("hasAnyRole('DIRECTOR', 'SUBDIRECTOR')")
+    @RequiresPermission(code = "identity.read_permission_grid")
     public PermissionGridResponse getGrid() {
         return getPermissionGridUseCase.get();
     }
 
     @PutMapping("/grid")
-    @PreAuthorize("hasRole('DIRECTOR')")
+    @RequiresPermission(code = "identity.manage_permission_grid")
     public PermissionGridResponse updateGrid(@Valid @RequestBody UpdatePermissionGridRequest request) {
         return updatePermissionGridUseCase.update(request);
     }
 
     @GetMapping("/discrepancies")
-    @PreAuthorize("hasRole('DIRECTOR')")
+    @RequiresPermission(code = "identity.read_permission_discrepancies")
     public PageResponse<PermissionDiscrepancyResponse> listDiscrepancies(@RequestParam(required = false) String module,
                                                                          @RequestParam(defaultValue = "0") int page,
                                                                          @RequestParam(defaultValue = "50") int size) {
@@ -74,13 +74,13 @@ public class PermissionController {
     }
 
     @GetMapping("/discrepancies/summary")
-    @PreAuthorize("hasRole('DIRECTOR')")
+    @RequiresPermission(code = "identity.read_permission_discrepancies")
     public PermissionDiscrepancySummaryResponse getDiscrepancySummary() {
         return getPermissionDiscrepancySummaryUseCase.get();
     }
 
     @PutMapping("/modes")
-    @PreAuthorize("hasRole('DIRECTOR')")
+    @RequiresPermission(code = "identity.manage_permission_modes")
     public PermissionGridResponse updateModes(@Valid @RequestBody UpdatePermissionModesRequest request) {
         return updatePermissionModesUseCase.update(request);
     }

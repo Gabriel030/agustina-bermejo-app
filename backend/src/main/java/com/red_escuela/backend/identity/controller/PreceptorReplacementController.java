@@ -31,7 +31,6 @@ import java.util.List;
 public class PreceptorReplacementController {
 
     private static final String PERMISSION = "academicstructure.manage_preceptor_coverage";
-    private static final String LEGACY_ROLES = "ROLE_ADMINISTRATIVO,ROLE_DIRECTOR";
 
     private final CreatePreceptorCoverageUseCase createPreceptorCoverageUseCase;
     private final ListPreceptorCoveragesUseCase listPreceptorCoveragesUseCase;
@@ -55,7 +54,7 @@ public class PreceptorReplacementController {
     }
 
     @GetMapping
-    @RequiresPermissionWithoutInheritance(code = PERMISSION, legacyRoles = LEGACY_ROLES)
+    @RequiresPermissionWithoutInheritance(code = PERMISSION)
     public List<PreceptorCoverageResponse> list(@RequestParam(required = false) PreceptorCoveragePhase phase,
                                                 @RequestParam(required = false) Long holderPersonId,
                                                 @RequestParam(required = false) Long replacementPersonId) {
@@ -65,14 +64,14 @@ public class PreceptorReplacementController {
     }
 
     @GetMapping("/holder-assignments")
-    @RequiresPermissionWithoutInheritance(code = PERMISSION, legacyRoles = LEGACY_ROLES)
+    @RequiresPermissionWithoutInheritance(code = PERMISSION)
     public PreceptorHolderAssignmentsResponse listHolderAssignments(@RequestParam Long holderPersonId) {
         return listPreceptorHolderAssignmentsUseCase.listPreceptorHolderAssignments(holderPersonId);
     }
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    @RequiresPermissionWithoutInheritance(code = PERMISSION, legacyRoles = LEGACY_ROLES)
+    @RequiresPermissionWithoutInheritance(code = PERMISSION)
     public PreceptorCoverageResponse create(@Valid @RequestBody CreatePreceptorCoverageRequest request) {
         return PreceptorCoverageResponse.from(createPreceptorCoverageUseCase.createPreceptorCoverage(
                 new CreatePreceptorCoverageCommand(request.holderPersonId(), request.replacementPersonId(), request.startsOn(),
@@ -81,14 +80,14 @@ public class PreceptorReplacementController {
     }
 
     @PostMapping("/{id}/end")
-    @RequiresPermissionWithoutInheritance(code = PERMISSION, legacyRoles = LEGACY_ROLES)
+    @RequiresPermissionWithoutInheritance(code = PERMISSION)
     public PreceptorCoverageResponse end(@PathVariable Long id) {
         return PreceptorCoverageResponse.from(
                 endPreceptorCoverageUseCase.endPreceptorCoverage(id, currentActorFinder.currentPersonId()));
     }
 
     @PostMapping("/{id}/cancel")
-    @RequiresPermissionWithoutInheritance(code = PERMISSION, legacyRoles = LEGACY_ROLES)
+    @RequiresPermissionWithoutInheritance(code = PERMISSION)
     public PreceptorCoverageResponse cancel(@PathVariable Long id) {
         return PreceptorCoverageResponse.from(
                 cancelPreceptorCoverageUseCase.cancelPreceptorCoverage(id, currentActorFinder.currentPersonId()));

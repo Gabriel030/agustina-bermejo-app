@@ -119,36 +119,3 @@ com.red_escuela.backend.billing.run.controller.MonthlyInvoiceRunController.listD
 com.red_escuela.backend.billing.run.controller.MonthlyInvoiceRunController.listItems(java.lang.Long, com.red_escuela.backend.billing.run.domain.MonthlyInvoiceRunItemResult, java.lang.Integer, java.lang.Integer) declares legacyRoles
 com.red_escuela.backend.billing.run.controller.MonthlyInvoiceRunController.retryItem(java.lang.Long, java.lang.Long) declares legacyRoles
 com.red_escuela.backend.billing.run.controller.MonthlyInvoiceSimulationController.simulateMonthlyInvoices(com.red_escuela.backend.billing.run.dto.MonthlyInvoiceSimulationRequest) declares legacyRoles
-com.red_escuela.backend.identity.controller.AuditLogController.listAuditLog(java.util.List, com.red_escuela.backend.shared.audit.AuditEntityType, java.lang.Long, java.lang.Long, java.lang.String, java.util.List, java.time.LocalDate, java.time.LocalDate, int, int) declares legacyRoles
-com.red_escuela.backend.identity.controller.InstitutionAcademicSettingsController.get() declares legacyRoles
-com.red_escuela.backend.identity.controller.InstitutionAcademicSettingsController.update(com.red_escuela.backend.identity.dto.AcademicSettingsRequest) declares legacyRoles
-com.red_escuela.backend.identity.controller.LegalDocumentController.listAcceptances(java.lang.Long, com.red_escuela.backend.identity.entity.LegalDocumentType, java.lang.String, int, int) declares legacyRoles
-com.red_escuela.backend.identity.controller.PreceptorAssignmentController.assign(com.red_escuela.backend.identity.dto.CreatePreceptorAssignmentRequest) declares legacyRoles
-com.red_escuela.backend.identity.controller.PreceptorAssignmentController.list(java.lang.Long, java.lang.Long) declares legacyRoles
-com.red_escuela.backend.identity.controller.PreceptorAssignmentController.replaceForCourseSection(java.lang.Long, com.red_escuela.backend.identity.dto.ReplaceSectionPreceptorsRequest) declares legacyRoles
-com.red_escuela.backend.identity.controller.PreceptorAssignmentController.replaceForSubjectSection(java.lang.Long, com.red_escuela.backend.identity.dto.ReplaceSectionPreceptorsRequest) declares legacyRoles
-com.red_escuela.backend.identity.controller.PreceptorAssignmentController.unassign(java.lang.Long) declares legacyRoles
-com.red_escuela.backend.identity.controller.PreceptorCoverageController.listUncovered(com.red_escuela.backend.identity.events.PreceptorTargetKind, com.red_escuela.backend.identity.domain.PreceptorCoverageStatus, java.lang.String, int, int) declares legacyRoles
-com.red_escuela.backend.identity.controller.PreceptorCoverageController.reassign(com.red_escuela.backend.identity.dto.ReassignPreceptorCoverageRequest) declares legacyRoles
-com.red_escuela.backend.identity.controller.PreceptorReplacementController.cancel(java.lang.Long) declares legacyRoles
-com.red_escuela.backend.identity.controller.PreceptorReplacementController.create(com.red_escuela.backend.identity.dto.CreatePreceptorCoverageRequest) declares legacyRoles
-com.red_escuela.backend.identity.controller.PreceptorReplacementController.end(java.lang.Long) declares legacyRoles
-com.red_escuela.backend.identity.controller.PreceptorReplacementController.list(com.red_escuela.backend.identity.entity.PreceptorCoveragePhase, java.lang.Long, java.lang.Long) declares legacyRoles
-com.red_escuela.backend.identity.controller.PreceptorReplacementController.listHolderAssignments(java.lang.Long) declares legacyRoles
-com.red_escuela.backend.identity.controller.StaffController.changeRole(java.lang.Long, com.red_escuela.backend.identity.dto.ChangeStaffRoleRequest) declares legacyRoles
-com.red_escuela.backend.identity.controller.StaffController.createStaff(com.red_escuela.backend.identity.dto.CreateStaffRequest) declares legacyRoles
-com.red_escuela.backend.identity.controller.StaffController.getRecord(java.lang.Long) declares legacyRoles
-com.red_escuela.backend.identity.controller.StaffController.getRoleChangeImpact(java.lang.String, java.lang.String, java.lang.Long) declares legacyRoles
-com.red_escuela.backend.identity.controller.StaffController.listStaff(java.lang.String, com.red_escuela.backend.shared.domain.StatusType, java.lang.String) declares legacyRoles
-com.red_escuela.backend.identity.controller.StaffController.reactivate(java.lang.Long) declares legacyRoles
-com.red_escuela.backend.identity.controller.StaffController.resetPassword(java.lang.Long) declares legacyRoles
-com.red_escuela.backend.identity.controller.StaffController.updateStaff(java.lang.Long, com.red_escuela.backend.identity.dto.UpdateStaffRequest) declares legacyRoles
-com.red_escuela.backend.identity.controller.StaffController.withdraw(java.lang.Long) declares legacyRoles
-com.red_escuela.backend.identity.controller.StudentController.getRecord(java.lang.Long) declares legacyRoles
-com.red_escuela.backend.identity.controller.StudentController.list(com.red_escuela.backend.shared.domain.StatusType, com.red_escuela.backend.identity.entity.StudentOnboardingStatus, java.lang.String, int, int) declares legacyRoles
-com.red_escuela.backend.identity.controller.StudentController.reactivate(java.lang.Long, com.red_escuela.backend.identity.dto.ReactivateStudentRequest) declares legacyRoles
-com.red_escuela.backend.identity.controller.StudentController.resetPassword(java.lang.Long) declares legacyRoles
-com.red_escuela.backend.identity.controller.StudentController.update(java.lang.Long, com.red_escuela.backend.identity.dto.UpdateStudentRequest) declares legacyRoles
-com.red_escuela.backend.identity.controller.StudentController.withdraw(java.lang.Long, com.red_escuela.backend.identity.dto.WithdrawStudentRequest) declares legacyRoles
-com.red_escuela.backend.identity.infrastructure.SensitiveFieldVisibility.currentActorSeesStaffFailedLoginAttempts() calls PermissionGate with legacy roles
-com.red_escuela.backend.identity.infrastructure.SensitiveFieldVisibility.currentActorSeesStudentWithdrawalReason() calls PermissionGate with legacy roles

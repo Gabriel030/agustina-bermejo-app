@@ -224,6 +224,15 @@ class PermissionGridIT extends AbstractIntegrationTest {
     }
 
     @Test
+    void permissionGridAdministrationCodesAreFixedToTheDirectorAndTheDeputyDirectorOnlyReadsTheGrid() {
+        assertThat(jdbcTemplate.queryForList("select code from permission where module = 'identity' and code like '%permission_%' and fixed_to_director", String.class))
+                .containsExactlyInAnyOrder("identity.read_permission_grid", "identity.manage_permission_grid",
+                        "identity.read_permission_discrepancies", "identity.manage_permission_modes");
+        assertThat(jdbcTemplate.queryForList("select p.code from role_permission rp join permission p on p.id = rp.permission_id where rp.role = 'SUBDIRECTOR' and p.code like 'identity.%permission_%'", String.class))
+                .containsExactly("identity.read_permission_grid");
+    }
+
+    @Test
     void aPermissionFixedToTheDirectorCannotBeRevokedFromHimAndTheGridDoesNotChange() throws Exception {
         String fixedCode = "billing.run_billing";
         assertThat(directorGrantsOf(fixedCode)).isEqualTo(1);
@@ -313,7 +322,7 @@ void anIrrevocableReadPermissionCanStillBeDelegatedToAnotherRole() throws Except
         mockMvc.perform(get("/permissions/grid").with(user("8").roles("SUBDIRECTOR")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.editable").value(false))
-                .andExpect(jsonPath("$.roles[?(@.role=='SUBDIRECTOR')].permissionCodes.length()").value(org.hamcrest.Matchers.contains(0)))
+                .andExpect(jsonPath("$.roles[?(@.role=='SUBDIRECTOR')].permissionCodes").value(org.hamcrest.Matchers.contains(org.hamcrest.Matchers.contains("identity.read_permission_grid"))))
                 .andExpect(jsonPath("$.modes[?(@.role=='SUBDIRECTOR' && @.module=='audit')].mode").value(org.hamcrest.Matchers.contains("ENFORCE")));
         mockMvc.perform(put("/permissions/grid").with(user("8").roles("SUBDIRECTOR")).contentType(APPLICATION_JSON)
                 .content(body("DOCENTE", true, "announcement.read", "Intento"))).andExpect(status().isForbidden());

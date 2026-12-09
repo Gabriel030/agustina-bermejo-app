@@ -4,9 +4,3 @@ com.red_escuela.backend.billing.configuration.usecase.CancelScheduledConfigurati
 com.red_escuela.backend.billing.controller.PaymentPlanSelectionController.selectForCourse(java.lang.Long, com.red_escuela.backend.billing.dto.SelectPaymentPlanRequest) decides by role in @PreAuthorize
 com.red_escuela.backend.billing.controller.PaymentPlanSelectionController.selectForProgram(java.lang.Long, com.red_escuela.backend.billing.dto.SelectPaymentPlanRequest) decides by role in @PreAuthorize
 com.red_escuela.backend.billing.controller.ProgramYearBillingTemplateController.listCohorts(java.lang.Long) decides by role in @PreAuthorize
-com.red_escuela.backend.identity.controller.PermissionController.getCatalog() decides by role in @PreAuthorize
-com.red_escuela.backend.identity.controller.PermissionController.getDiscrepancySummary() decides by role in @PreAuthorize
-com.red_escuela.backend.identity.controller.PermissionController.getGrid() decides by role in @PreAuthorize
-com.red_escuela.backend.identity.controller.PermissionController.listDiscrepancies(java.lang.String, int, int) decides by role in @PreAuthorize
-com.red_escuela.backend.identity.controller.PermissionController.updateGrid(com.red_escuela.backend.identity.dto.UpdatePermissionGridRequest) decides by role in @PreAuthorize
-com.red_escuela.backend.identity.controller.PermissionController.updateModes(com.red_escuela.backend.identity.dto.UpdatePermissionModesRequest) decides by role in @PreAuthorize

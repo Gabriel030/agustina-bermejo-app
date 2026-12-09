@@ -76,21 +76,21 @@ public class StaffController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    @RequiresPermission(code = "identity.create_staff", legacyRoles = "ROLE_ADMINISTRATIVO,ROLE_DIRECTOR")
+    @RequiresPermission(code = "identity.create_staff")
     public StaffResponse createStaff(@Valid @RequestBody CreateStaffRequest request) {
         StaffUseCaseResult result = createStaffUseCase.create(request);
         return StaffResponse.from(result.person(), result.role());
     }
 
     @PutMapping("/{id}")
-    @RequiresPermission(code = "identity.update_staff", legacyRoles = "ROLE_ADMINISTRATIVO,ROLE_DIRECTOR")
+    @RequiresPermission(code = "identity.update_staff")
     public StaffResponse updateStaff(@PathVariable Long id, @Valid @RequestBody UpdateStaffRequest request) {
         StaffUseCaseResult result = updateStaffUseCase.update(new UpdateStaffCommand(id, request));
         return StaffResponse.from(result.person(), result.role());
     }
 
     @GetMapping
-    @RequiresPermission(code = "identity.read_staff", legacyRoles = "ROLE_ADMINISTRATIVO,ROLE_DIRECTOR")
+    @RequiresPermission(code = "identity.read_staff")
     public List<StaffResponse> listStaff(
             @RequestParam(required = false) String role,
             @RequestParam(required = false) StatusType status,
@@ -102,7 +102,7 @@ public class StaffController {
     }
 
     @GetMapping("/{id}")
-    @RequiresPermission(code = "identity.read_staff", legacyRoles = "ROLE_ADMINISTRATIVO,ROLE_DIRECTOR")
+    @RequiresPermission(code = "identity.read_staff")
     public StaffRecordResponse getRecord(@PathVariable Long id) {
         var result = getStaffRecordUseCase.getRecord(id);
         return StaffRecordResponse.from(result.person(), result.role(), sensitiveFieldVisibility.currentActorSeesStaffFailedLoginAttempts());
@@ -110,28 +110,28 @@ public class StaffController {
 
     @PostMapping("/{id}/withdraw")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    @RequiresPermission(code = "identity.withdraw_staff", legacyRoles = "ROLE_ADMINISTRATIVO,ROLE_DIRECTOR")
+    @RequiresPermission(code = "identity.withdraw_staff")
     public void withdraw(@PathVariable Long id) {
         withdrawStaffUseCase.withdraw(id);
     }
 
     @PostMapping("/{id}/reactivate")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    @RequiresPermission(code = "identity.reactivate_staff", legacyRoles = "ROLE_ADMINISTRATIVO,ROLE_DIRECTOR")
+    @RequiresPermission(code = "identity.reactivate_staff")
     public void reactivate(@PathVariable Long id) {
         reactivateStaffUseCase.reactivate(id);
     }
 
     @PutMapping("/{id}/role")
     @Operation(description = "Repetir el mismo cambio responde 409 STAFF_ROLE_UNCHANGED; un Docente con comisiones, actas o mesas vigentes responde 409 STAFF_HAS_ACTIVE_TEACHING_ASSIGNMENTS")
-    @RequiresPermission(code = "identity.change_staff_role", legacyRoles = "ROLE_DIRECTOR")
+    @RequiresPermission(code = "identity.change_staff_role")
     public StaffResponse changeRole(@PathVariable Long id, @Valid @RequestBody ChangeStaffRoleRequest request) {
         StaffUseCaseResult result = changeStaffRoleUseCase.changeRole(new ChangeStaffRoleCommand(id, request));
         return StaffResponse.from(result.person(), result.role());
     }
 
     @GetMapping("/role-change-impact")
-    @RequiresPermission(code = "identity.change_staff_role", legacyRoles = "ROLE_DIRECTOR")
+    @RequiresPermission(code = "identity.change_staff_role")
     public StaffRoleChangeImpactResponse getRoleChangeImpact(@RequestParam String fromRole, @RequestParam String toRole,
                                                              @RequestParam(required = false) Long personId) {
         return getStaffRoleChangeImpactUseCase.get(fromRole, toRole, personId);
@@ -139,7 +139,7 @@ public class StaffController {
 
     @PostMapping("/{id}/reset-password")
     @ResponseStatus(HttpStatus.ACCEPTED)
-    @RequiresPermission(code = "identity.reset_staff_password", legacyRoles = "ROLE_ADMINISTRATIVO,ROLE_DIRECTOR")
+    @RequiresPermission(code = "identity.reset_staff_password")
     public void resetPassword(@PathVariable Long id) {
         resetStaffPasswordUseCase.resetPassword(id);
     }

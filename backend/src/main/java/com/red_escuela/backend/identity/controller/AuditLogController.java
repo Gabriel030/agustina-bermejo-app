@@ -27,7 +27,7 @@ public class AuditLogController {
     }
 
     @GetMapping
-    @RequiresPermission(code = "audit.read", legacyRoles = "ROLE_DIRECTOR")
+    @RequiresPermission(code = "audit.read")
     public PageResponse<AuditLogView> listAuditLog(@RequestParam(required = false) List<AuditAction> action,
                                                    @RequestParam(required = false) AuditEntityType entityType,
                                                    @RequestParam(required = false) Long entityId,
