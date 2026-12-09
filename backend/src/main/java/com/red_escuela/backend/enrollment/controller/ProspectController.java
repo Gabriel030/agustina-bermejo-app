@@ -43,7 +43,7 @@ public class ProspectController {
 
     @PostMapping("/{id}/documents")
     @ResponseStatus(HttpStatus.CREATED)
-    @RequiresPermission(code = "enrollment.manage_prospects", legacyRoles = "ROLE_PRECEPTOR,ROLE_ADMINISTRATIVO,ROLE_DIRECTOR")
+    @RequiresPermission(code = "enrollment.manage_prospects")
     public StudentDocumentResponse addDocument(
             @PathVariable Long id,
             @RequestParam DocumentType type,
@@ -52,27 +52,27 @@ public class ProspectController {
     }
 
     @GetMapping("/{id}/documents")
-    @RequiresPermission(code = "enrollment.read_prospects", legacyRoles = "ROLE_PRECEPTOR,ROLE_ADMINISTRATIVO,ROLE_DIRECTOR")
+    @RequiresPermission(code = "enrollment.read_prospects")
     public List<StudentDocumentResponse> listDocuments(@PathVariable Long id) {
         return prospectService.listDocuments(id).stream().map(StudentDocumentResponse::from).toList();
     }
 
     @PutMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    @RequiresPermission(code = "enrollment.manage_prospects", legacyRoles = "ROLE_PRECEPTOR,ROLE_ADMINISTRATIVO,ROLE_DIRECTOR")
+    @RequiresPermission(code = "enrollment.manage_prospects")
     public void saveDraft(@PathVariable Long id, @RequestBody SaveProspectDraftRequest request) {
         prospectService.saveDraft(id, request);
     }
 
     @PostMapping("/{id}/confirm")
-    @RequiresPermission(code = "enrollment.manage_prospects", legacyRoles = "ROLE_PRECEPTOR,ROLE_ADMINISTRATIVO,ROLE_DIRECTOR")
+    @RequiresPermission(code = "enrollment.manage_prospects")
     public ProspectResponse confirm(@PathVariable Long id, @Valid @RequestBody ConfirmProspectRequest request) {
         return ProspectResponse.from(prospectService.confirm(id, request));
     }
 
     @PostMapping("/{id}/send-verification")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    @RequiresPermission(code = "enrollment.manage_prospects", legacyRoles = "ROLE_PRECEPTOR,ROLE_ADMINISTRATIVO,ROLE_DIRECTOR")
+    @RequiresPermission(code = "enrollment.manage_prospects")
     public void sendVerification(@PathVariable Long id) {
         prospectService.sendVerification(id);
     }

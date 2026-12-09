@@ -49,7 +49,7 @@ public class WaitlistController {
     }
 
     @GetMapping
-    @RequiresPermission(code = "enrollment.read_waitlists", legacyRoles = "ROLE_PRECEPTOR,ROLE_ADMINISTRATIVO,ROLE_DIRECTOR")
+    @RequiresPermission(code = "enrollment.read_waitlists")
     public PageResponse<WaitlistQueueSummaryResponse> listQueues(@RequestParam(required = false) WaitlistKind kind,
                                                                  @RequestParam(required = false) Long termId,
                                                                  @RequestParam(required = false) Integer expiringWithinDays,
@@ -59,13 +59,13 @@ public class WaitlistController {
     }
 
     @GetMapping("/{kind}/{id}")
-    @RequiresPermission(code = "enrollment.read_waitlists", legacyRoles = "ROLE_PRECEPTOR,ROLE_ADMINISTRATIVO,ROLE_DIRECTOR")
+    @RequiresPermission(code = "enrollment.read_waitlists")
     public WaitlistQueueResponse getQueue(@PathVariable WaitlistKind kind, @PathVariable Long id) {
         return getWaitlistQueueUseCase.get(kind, id);
     }
 
     @GetMapping("/{kind}/{id}/history")
-    @RequiresPermission(code = "enrollment.read_waitlists", legacyRoles = "ROLE_PRECEPTOR,ROLE_ADMINISTRATIVO,ROLE_DIRECTOR")
+    @RequiresPermission(code = "enrollment.read_waitlists")
     public PageResponse<WaitlistHistoryEntryResponse> getHistory(@PathVariable WaitlistKind kind, @PathVariable Long id,
                                                                  @RequestParam(defaultValue = "0") int page,
                                                                  @RequestParam(defaultValue = "20") int size) {
@@ -73,19 +73,19 @@ public class WaitlistController {
     }
 
     @PostMapping("/{kind}/entries/{enrollmentId}/promote")
-    @RequiresPermission(code = "enrollment.manage_waitlist", legacyRoles = "ROLE_ADMINISTRATIVO,ROLE_DIRECTOR")
+    @RequiresPermission(code = "enrollment.manage_waitlist")
     public void promote(@PathVariable WaitlistKind kind, @PathVariable Long enrollmentId) {
         promoteWaitlistEntryUseCase.promote(kind, enrollmentId);
     }
 
     @PostMapping("/{kind}/entries/{enrollmentId}/prioritize")
-    @RequiresPermission(code = "enrollment.manage_waitlist", legacyRoles = "ROLE_ADMINISTRATIVO,ROLE_DIRECTOR")
+    @RequiresPermission(code = "enrollment.manage_waitlist")
     public void prioritize(@PathVariable WaitlistKind kind, @PathVariable Long enrollmentId, @Valid @RequestBody WaitlistReasonRequest request) {
         prioritizeWaitlistEntryUseCase.prioritize(kind, enrollmentId, request.reason());
     }
 
     @PostMapping("/{kind}/entries/{enrollmentId}/remove")
-    @RequiresPermission(code = "enrollment.manage_waitlist", legacyRoles = "ROLE_ADMINISTRATIVO,ROLE_DIRECTOR")
+    @RequiresPermission(code = "enrollment.manage_waitlist")
     public void remove(@PathVariable WaitlistKind kind, @PathVariable Long enrollmentId, @Valid @RequestBody WaitlistReasonRequest request) {
         removeWaitlistEntryUseCase.remove(kind, enrollmentId, request.reason());
     }

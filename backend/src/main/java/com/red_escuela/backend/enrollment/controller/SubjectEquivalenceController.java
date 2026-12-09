@@ -53,7 +53,7 @@ public class SubjectEquivalenceController {
     }
 
     @GetMapping("/program-enrollments/{id}/equivalences")
-    @RequiresPermission(code = "enrollment.read_subject_equivalences", legacyRoles = "ROLE_PRECEPTOR,ROLE_ADMINISTRATIVO,ROLE_DIRECTOR")
+    @RequiresPermission(code = "enrollment.read_subject_equivalences")
     public List<SubjectEquivalenceResponse> list(@PathVariable Long id,
                                                  @RequestParam(defaultValue = "ACTIVE") SubjectEquivalenceStatusFilter status) {
         return listSubjectEquivalencesUseCase.list(id, status);
@@ -66,20 +66,20 @@ public class SubjectEquivalenceController {
 
     @PostMapping("/program-enrollments/{id}/equivalences")
     @ResponseStatus(HttpStatus.CREATED)
-    @RequiresPermission(code = "enrollment.record_subject_equivalence", legacyRoles = "ROLE_ADMINISTRATIVO,ROLE_DIRECTOR")
+    @RequiresPermission(code = "enrollment.record_subject_equivalence")
     public SubjectEquivalenceResponse record(@PathVariable Long id, @Valid @RequestBody RecordSubjectEquivalenceRequest request) {
         return recordSubjectEquivalenceUseCase.record(new RecordSubjectEquivalenceCommand(id, request));
     }
 
     @PostMapping("/program-enrollments/{id}/plan-change")
-    @RequiresPermission(code = "enrollment.record_subject_equivalence", legacyRoles = "ROLE_ADMINISTRATIVO,ROLE_DIRECTOR")
+    @RequiresPermission(code = "enrollment.record_subject_equivalence")
     public ProgramEnrollmentPlanChangeResponse changePlan(@PathVariable Long id,
                                                           @Valid @RequestBody ChangeProgramEnrollmentPlanRequest request) {
         return changeProgramEnrollmentPlanUseCase.change(new ChangeProgramEnrollmentPlanCommand(id, request));
     }
 
     @PostMapping("/program-enrollments/{id}/equivalences/{equivalenceId}/void")
-    @RequiresPermission(code = "enrollment.void_subject_equivalence", legacyRoles = "ROLE_ADMINISTRATIVO,ROLE_DIRECTOR")
+    @RequiresPermission(code = "enrollment.void_subject_equivalence")
     public SubjectEquivalenceResponse voidEquivalence(@PathVariable Long id, @PathVariable Long equivalenceId,
                                                       @Valid @RequestBody VoidSubjectEquivalenceRequest request) {
         return voidSubjectEquivalenceUseCase.voidEquivalence(new VoidSubjectEquivalenceCommand(id, equivalenceId, request.reason()));

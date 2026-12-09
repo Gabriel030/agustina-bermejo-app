@@ -29,7 +29,7 @@ public class StaffEnrollmentChangeController {
     }
 
     @GetMapping("/section-enrollments/{id}/change-section-candidates")
-    @RequiresPermission(code = "enrollment.read_program_enrollments", legacyRoles = "ROLE_PRECEPTOR,ROLE_ADMINISTRATIVO,ROLE_DIRECTOR")
+    @RequiresPermission(code = "enrollment.read_program_enrollments")
     public List<ChangeSectionCandidateResponse> listChangeSectionCandidates(@PathVariable Long id) {
         return staffEnrollmentChange.listChangeSectionCandidates(id);
     }
@@ -37,14 +37,14 @@ public class StaffEnrollmentChangeController {
     @Operation(operationId = "SubjectSectionEnrollment_withdraw")
     @PostMapping("/section-enrollments/{id}/withdraw")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    @RequiresPermission(code = "enrollment.withdraw_subject", legacyRoles = "ROLE_PRECEPTOR,ROLE_ADMINISTRATIVO,ROLE_DIRECTOR")
+    @RequiresPermission(code = "enrollment.withdraw_subject")
     public void withdrawSubject(@PathVariable Long id, @Valid @RequestBody(required = false) WithdrawSectionEnrollmentRequest request) {
         staffEnrollmentChange.withdrawSubject(id, request == null ? null : request.reason());
     }
 
     @Operation(operationId = "SubjectSectionEnrollment_changeSection")
     @PostMapping("/section-enrollments/{id}/change-section")
-    @RequiresPermission(code = "enrollment.change_subject_section", legacyRoles = "ROLE_PRECEPTOR,ROLE_ADMINISTRATIVO,ROLE_DIRECTOR")
+    @RequiresPermission(code = "enrollment.change_subject_section")
     public SectionEnrollmentResponse changeSubjectSection(@PathVariable Long id, @Valid @RequestBody ChangeSectionRequest request) {
         return staffEnrollmentChange.changeSubjectSection(id, request);
     }
@@ -52,7 +52,7 @@ public class StaffEnrollmentChangeController {
     @Operation(operationId = "CourseSectionEnrollment_withdraw")
     @PostMapping("/course-section-enrollments/{id}/withdraw")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    @RequiresPermission(code = "enrollment.withdraw_subject", legacyRoles = "ROLE_PRECEPTOR,ROLE_ADMINISTRATIVO,ROLE_DIRECTOR")
+    @RequiresPermission(code = "enrollment.withdraw_subject")
     public void withdrawCourseModule(@PathVariable Long id, @Valid @RequestBody(required = false) WithdrawSectionEnrollmentRequest request) {
         staffEnrollmentChange.withdrawCourseModule(id, request == null ? null : request.reason());
     }
@@ -60,7 +60,7 @@ public class StaffEnrollmentChangeController {
     @Operation(operationId = "ProgramEnrollment_withdraw")
     @PostMapping("/program-enrollments/{id}/withdraw")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    @RequiresPermission(code = "enrollment.withdraw_enrollment", legacyRoles = "ROLE_ADMINISTRATIVO,ROLE_DIRECTOR")
+    @RequiresPermission(code = "enrollment.withdraw_enrollment")
     public void withdrawProgram(@PathVariable Long id, @Valid @RequestBody(required = false) WithdrawEnrollmentRequest request) {
         staffEnrollmentChange.withdrawProgram(id, request);
     }
@@ -68,7 +68,7 @@ public class StaffEnrollmentChangeController {
     @Operation(operationId = "CourseEnrollment_withdraw")
     @PostMapping("/course-enrollments/{id}/withdraw")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    @RequiresPermission(code = "enrollment.withdraw_enrollment", legacyRoles = "ROLE_ADMINISTRATIVO,ROLE_DIRECTOR")
+    @RequiresPermission(code = "enrollment.withdraw_enrollment")
     public void withdrawCourse(@PathVariable Long id, @Valid @RequestBody(required = false) WithdrawEnrollmentRequest request) {
         staffEnrollmentChange.withdrawCourse(id, request);
     }

@@ -21,7 +21,6 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/informative-sessions")
 public class InformativeSessionController {
 
-    private static final String LEGACY_ROLES = "ROLE_PRECEPTOR,ROLE_DIRECTOR";
 
     private final CreateInformativeSessionUseCase createInformativeSessionUseCase;
     private final UpdateInformativeSessionUseCase updateInformativeSessionUseCase;
@@ -37,19 +36,19 @@ public class InformativeSessionController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    @RequiresPermission(code = "informative_session.manage", legacyRoles = LEGACY_ROLES)
+    @RequiresPermission(code = "informative_session.manage")
     public InformativeSessionResponse create(@Valid @RequestBody SaveInformativeSessionRequest request) {
         return createInformativeSessionUseCase.create(request);
     }
 
     @PutMapping("/{id}")
-    @RequiresPermission(code = "informative_session.manage", legacyRoles = LEGACY_ROLES)
+    @RequiresPermission(code = "informative_session.manage")
     public InformativeSessionResponse update(@PathVariable Long id, @Valid @RequestBody SaveInformativeSessionRequest request) {
         return updateInformativeSessionUseCase.update(new UpdateInformativeSessionCommand(id, request));
     }
 
     @PostMapping("/{id}/cancel")
-    @RequiresPermission(code = "informative_session.manage", legacyRoles = LEGACY_ROLES)
+    @RequiresPermission(code = "informative_session.manage")
     public InformativeSessionResponse cancel(@PathVariable Long id) {
         return cancelInformativeSessionUseCase.cancel(id);
     }
