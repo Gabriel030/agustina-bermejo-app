@@ -18,6 +18,7 @@ import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.HashSet;
+import java.util.List;
 import java.util.LinkedHashSet;
 import java.util.Set;
 import java.util.regex.Matcher;
@@ -72,10 +73,10 @@ public final class PermissionRules {
         return new ArchCondition<>("not decide by role in @PreAuthorize") {
             @Override
             public void check(JavaClass javaClass, ConditionEvents events) {
-                boolean selfServiceClass = mapsToSelfService(javaClass.getAnnotations());
-                reportIfDecidesByRole(javaClass.getAnnotations(), javaClass.getName(), javaClass, selfServiceClass, events);
+                List<String> classPaths = mappedPathsOf(javaClass.getAnnotations());
+                reportIfDecidesByRole(javaClass.getAnnotations(), javaClass.getName(), javaClass, allUnderSelfService(classPaths), events);
                 javaClass.getMethods().forEach(method -> reportIfDecidesByRole(method.getAnnotations(), method.getFullName(), method,
-                        selfServiceClass || mapsToSelfService(method.getAnnotations()), events));
+                        allUnderSelfService(effectivePaths(classPaths, mappedPathsOf(method.getAnnotations()))), events));
             }
         };
     }
@@ -102,11 +103,27 @@ public final class PermissionRules {
         return annotation.getRawType().getAnnotations().stream().anyMatch(meta -> decidesByRole(meta, selfService, visited));
     }
 
-    private static boolean mapsToSelfService(Set<? extends JavaAnnotation<?>> annotations) {
+    private static List<String> mappedPathsOf(Set<? extends JavaAnnotation<?>> annotations) {
         return annotations.stream()
                 .filter(annotation -> annotation.getRawType().getName().startsWith(MAPPING_PACKAGE) && annotation.getRawType().getSimpleName().endsWith("Mapping"))
-                .flatMap(annotation -> Stream.of("value", "path").flatMap(property -> pathsOf(annotation, property)))
-                .anyMatch(path -> path.equals(SELF_SERVICE_PATH_PREFIX) || path.startsWith(SELF_SERVICE_PATH_PREFIX + "/"));
+                .flatMap(annotation -> {
+                    List<String> paths = Stream.of("value", "path").flatMap(property -> pathsOf(annotation, property)).toList();
+                    return paths.isEmpty() ? Stream.of("") : paths.stream();
+                })
+                .toList();
+    }
+
+    private static List<String> effectivePaths(List<String> classPaths, List<String> methodPaths) {
+        if (methodPaths.isEmpty()) {
+            return List.of();
+        }
+        List<String> prefixes = classPaths.isEmpty() ? List.of("") : classPaths;
+        return prefixes.stream().flatMap(prefix -> methodPaths.stream().map(path -> prefix + path)).toList();
+    }
+
+    private static boolean allUnderSelfService(List<String> paths) {
+        return !paths.isEmpty() && paths.stream()
+                .allMatch(path -> path.equals(SELF_SERVICE_PATH_PREFIX) || path.startsWith(SELF_SERVICE_PATH_PREFIX + "/"));
     }
 
     private static Stream<String> pathsOf(JavaAnnotation<?> annotation, String property) {

@@ -15,6 +15,11 @@ public class RoleDecidingFixture {
     public void mixesDocenteWithGridRoleInSelfService() {
     }
 
+    @GetMapping({"/me/fixture-multi", "/admin/fixture-multi"})
+    @PreAuthorize("hasRole('DOCENTE')")
+    public void mixesSelfServiceAndOtherPathsInTheSameMapping() {
+    }
+
     @GetMapping("/fixture")
     @PreAuthorize("hasRole('DOCENTE')")
     public void decidesByDocenteOutsideSelfService() {
