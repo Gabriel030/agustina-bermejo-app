@@ -263,8 +263,6 @@ export const HELP_CAPTURES = [
     overrides: {
       '/permissions/catalog': lote2b.PERMISSION_CATALOG,
       '/permissions/grid': lote2b.PERMISSION_GRID,
-      '/permissions/discrepancies/summary': lote2b.PERMISSION_DISCREPANCIES_SUMMARY,
-      '/permissions/discrepancies': { items: [], page: 0, size: 20, totalElements: 0 },
     },
     ready: (page) => expect(page.getByText('Inscripciones').first()).toBeVisible(),
   },

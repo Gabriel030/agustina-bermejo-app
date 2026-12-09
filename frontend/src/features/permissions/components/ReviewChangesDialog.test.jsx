@@ -4,7 +4,6 @@ import { ReviewChangesDialog } from '@/features/permissions/components/ReviewCha
 import { restoreViewport, useCompactViewport } from '@/test/compactViewport';
 
 const catalogIndex = new Map([['announcement.create', { description: 'Crear avisos', module: 'announcement', sensitive: false }]]);
-const grid = { modes: [{ role: 'PRECEPTOR', module: 'announcement', mode: 'ENFORCE' }] };
 const changes = [{ role: 'PRECEPTOR', permissionCode: 'announcement.create', granted: false }];
 
 function renderDialog(overrides = {}) {
@@ -14,7 +13,6 @@ function renderDialog(overrides = {}) {
       onClose={vi.fn()}
       changes={changes}
       catalogIndex={catalogIndex}
-      grid={grid}
       peopleByRole={new Map()}
       saving={false}
       error={null}
@@ -30,7 +28,7 @@ describe('ReviewChangesDialog', () => {
   it('showsTheChangesAsATableOnWideScreens', () => {
     renderDialog();
     expect(screen.getByRole('table')).toBeInTheDocument();
-    expect(screen.getByRole('note')).toHaveTextContent('Hay cambios en módulos en modo Activo');
+    expect(within(screen.getByRole('table')).getByText('Crear avisos')).toBeInTheDocument();
   });
 
   it('showsTheChangesAsCardsOnCompactScreens', () => {
@@ -39,7 +37,7 @@ describe('ReviewChangesDialog', () => {
     expect(screen.queryByRole('table')).not.toBeInTheDocument();
     const card = screen.getByText('Crear avisos').closest('li');
     expect(within(card).getByText('Crear avisos')).toBeInTheDocument();
-    expect(within(card).getByText('Se aplica ya')).toBeInTheDocument();
+    expect(within(card).getByText('Con permiso')).toBeInTheDocument();
   });
 
   it('announcesTheSaveFailureAsAnAlert', () => {

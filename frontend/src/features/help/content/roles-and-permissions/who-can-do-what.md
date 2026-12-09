@@ -4,7 +4,7 @@ section: roles-and-permissions
 roles: [alumno, docente, preceptor, administrativo, subdirector, director, platform_admin]
 status: publicado
 screens: []
-last_review: 2026-12-02
+last_review: 2026-12-09
 ---
 
 ## Para qué sirve
@@ -44,9 +44,7 @@ Todos los roles pueden consultarla: Alumno, Docente, Preceptor, Administrativo, 
 
 **Cómo se define cada permiso**
 
-La grilla de «Roles y permisos» define qué puede hacer cada rol en cada módulo. Cada rol, en cada módulo, está en uno de tres modos: Legado, Sombra o Activo. En Legado y en Sombra manda la regla vieja. En Activo manda lo que dice la grilla. El Director siempre tiene todos los permisos.
-
-> Pendiente de verificar: qué roles y módulos están hoy en modo Activo en producción. Donde haya modo Activo, el permiso real puede diferir de esta lista.
+La grilla de «Roles y permisos» define qué puede hacer cada rol en cada módulo. El Director siempre tiene todos los permisos.
 
 ## Qué pasa después
 
