@@ -23,7 +23,7 @@ public class ExamBoardRegistrationController {
 
     @PostMapping("/exam-boards/{id}/registrations")
     @ResponseStatus(HttpStatus.CREATED)
-    @RequiresPermission(code = "evaluation.manage_exam_boards", legacyRoles = "ROLE_PRECEPTOR,ROLE_ADMINISTRATIVO")
+    @RequiresPermission(code = "evaluation.manage_exam_boards")
     public ExamBoardRegistrationResponse register(@PathVariable Long id, @Valid @RequestBody CreateExamBoardRegistrationRequest request) {
         boolean hasProgram = request.programSectionEnrollmentId() != null;
         boolean hasCourse = request.courseSectionEnrollmentId() != null;
@@ -39,7 +39,7 @@ public class ExamBoardRegistrationController {
 
     @PostMapping("/exam-board-registrations/{id}/withdraw")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    @RequiresPermission(code = "evaluation.manage_exam_boards", legacyRoles = "ROLE_PRECEPTOR,ROLE_ADMINISTRATIVO")
+    @RequiresPermission(code = "evaluation.manage_exam_boards")
     public void withdraw(@PathVariable Long id) {
         examBoardRegistrationService.withdraw(id);
     }

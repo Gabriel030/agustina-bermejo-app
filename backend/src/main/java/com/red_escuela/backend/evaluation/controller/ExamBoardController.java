@@ -53,39 +53,39 @@ public class ExamBoardController {
 
     @PostMapping("/exam-boards")
     @ResponseStatus(HttpStatus.CREATED)
-    @RequiresPermission(code = "evaluation.manage_exam_boards", legacyRoles = "ROLE_PRECEPTOR,ROLE_ADMINISTRATIVO")
+    @RequiresPermission(code = "evaluation.manage_exam_boards")
     public ExamBoardResponse create(@Valid @RequestBody CreateExamBoardRequest request) {
         return createExamBoardUseCase.create(request);
     }
 
     @GetMapping("/exam-boards")
-    @RequiresPermission(code = "evaluation.read_exam_boards", legacyRoles = "ROLE_PRECEPTOR,ROLE_ADMINISTRATIVO,ROLE_DIRECTOR,ROLE_DOCENTE")
+    @RequiresPermission(code = "evaluation.read_exam_boards")
     public List<ExamBoardResponse> list(@RequestParam(required = false) ExamBoardStatus status) {
         return listExamBoardsUseCase.list(new ExamBoardListFilter(status));
     }
 
     @GetMapping("/exam-boards/{id}")
-    @RequiresPermission(code = "evaluation.read_exam_boards", legacyRoles = "ROLE_PRECEPTOR,ROLE_ADMINISTRATIVO,ROLE_DIRECTOR,ROLE_DOCENTE")
+    @RequiresPermission(code = "evaluation.read_exam_boards")
     public ExamBoardResponse get(@PathVariable Long id) {
         return getExamBoardUseCase.get(id);
     }
 
     @PostMapping("/exam-boards/{id}/tribunal")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    @RequiresPermission(code = "evaluation.manage_exam_boards", legacyRoles = "ROLE_PRECEPTOR,ROLE_ADMINISTRATIVO")
+    @RequiresPermission(code = "evaluation.manage_exam_boards")
     public void assignTribunal(@PathVariable Long id, @Valid @RequestBody AssignTribunalRequest request) {
         assignExamBoardTribunalUseCase.assign(new AssignExamBoardTribunalCommand(id, request.instructorId()));
     }
 
     @PostMapping("/exam-boards/{id}/close")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    @RequiresPermission(code = "evaluation.close_exam_board", legacyRoles = "ROLE_PRECEPTOR,ROLE_ADMINISTRATIVO")
+    @RequiresPermission(code = "evaluation.close_exam_board")
     public void close(@PathVariable Long id) {
         closeExamBoardUseCase.close(id);
     }
 
     @GetMapping("/exam-boards/{id}/registrations")
-    @RequiresPermission(code = "evaluation.read_exam_boards", legacyRoles = "ROLE_PRECEPTOR,ROLE_ADMINISTRATIVO,ROLE_DIRECTOR,ROLE_DOCENTE")
+    @RequiresPermission(code = "evaluation.read_exam_boards")
     public List<ExamBoardRegistrationSummaryResponse> listRegistrants(@PathVariable Long id) {
         return listExamBoardRegistrantsUseCase.list(id);
     }
