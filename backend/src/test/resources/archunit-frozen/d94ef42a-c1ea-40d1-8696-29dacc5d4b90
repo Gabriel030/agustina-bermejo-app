@@ -1,6 +1,3 @@
-com.red_escuela.backend.billing.annualupfront.usecase.ViewAnnualUpfrontTermsService.viewAnnualUpfrontTermsOfVersion(int) decides by role in @PreAuthorize
-com.red_escuela.backend.billing.annualupfront.usecase.ViewAnnualUpfrontTermsService.viewCurrentAnnualUpfrontTerms() decides by role in @PreAuthorize
 com.red_escuela.backend.billing.configuration.usecase.CancelScheduledConfigurationVersionService.cancelScheduledVersion(java.lang.Long, java.lang.String) decides by role in @PreAuthorize
 com.red_escuela.backend.billing.controller.PaymentPlanSelectionController.selectForCourse(java.lang.Long, com.red_escuela.backend.billing.dto.SelectPaymentPlanRequest) decides by role in @PreAuthorize
 com.red_escuela.backend.billing.controller.PaymentPlanSelectionController.selectForProgram(java.lang.Long, com.red_escuela.backend.billing.dto.SelectPaymentPlanRequest) decides by role in @PreAuthorize
-com.red_escuela.backend.billing.controller.ProgramYearBillingTemplateController.listCohorts(java.lang.Long) decides by role in @PreAuthorize

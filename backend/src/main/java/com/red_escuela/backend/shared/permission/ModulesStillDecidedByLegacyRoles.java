@@ -7,7 +7,7 @@ import java.util.Set;
 @Component
 public class ModulesStillDecidedByLegacyRoles {
 
-    private static final Set<String> MODULES = Set.of("analytics", "billing", "enrollment");
+    private static final Set<String> MODULES = Set.of("billing", "enrollment");
 
     public Set<String> all() {
         return MODULES;

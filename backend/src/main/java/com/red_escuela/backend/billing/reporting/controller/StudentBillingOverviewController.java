@@ -26,7 +26,7 @@ public class StudentBillingOverviewController {
 
     @GetMapping("/{id}/billing-overview")
     @Operation(operationId = "Student_billingOverview")
-    @RequiresPermission(code = "billing.read_student_billing_overview", legacyRoles = "ROLE_ADMINISTRATIVO,ROLE_DIRECTOR")
+    @RequiresPermission(code = "billing.read_student_billing_overview")
     public List<AdminEnrollmentBillingStatusResponse> billingOverview(@PathVariable Long id) {
         return getStudentBillingOverviewUseCase.get(id);
     }

@@ -32,7 +32,7 @@ public class AttendanceRiskAnalyticsController {
 
     @GetMapping
     @Operation(description = "Ordenado por porcentaje de inasistencias descendente y, a igual porcentaje, por enrollmentId ascendente. El filtro status es opcional: FREE (libre) o NEAR_LIMIT (cerca del límite, sin superarlo); sin status devuelve ambos.")
-    @RequiresPermission(code = "analytics.read_attendance_risk", legacyRoles = "ROLE_DIRECTOR,ROLE_ADMINISTRATIVO,ROLE_PRECEPTOR")
+    @RequiresPermission(code = "analytics.read_attendance_risk")
     public PageResponse<AttendanceRiskItemResponse> listAttendanceRisk(@RequestParam(required = false) Long programId,
                                                                        @RequestParam(required = false) Long termId,
                                                                        @RequestParam(required = false) AttendanceRiskStatus status,
@@ -43,7 +43,7 @@ public class AttendanceRiskAnalyticsController {
 
     @GetMapping("/count")
     @Operation(description = "El filtro status es opcional: con FREE solo cuenta libres; con NEAR_LIMIT solo los cercanos al límite; sin status cuenta ambos.")
-    @RequiresPermission(code = "analytics.read_attendance_risk", legacyRoles = "ROLE_DIRECTOR,ROLE_ADMINISTRATIVO,ROLE_PRECEPTOR")
+    @RequiresPermission(code = "analytics.read_attendance_risk")
     public AttendanceRiskCountResponse countAttendanceRisk(@RequestParam(required = false) Long programId,
                                                            @RequestParam(required = false) Long termId,
                                                            @RequestParam(required = false) AttendanceRiskStatus status) {

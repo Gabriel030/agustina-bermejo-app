@@ -92,13 +92,13 @@ public class ProgramYearBillingTemplateController {
     }
 
     @GetMapping("/year-billing-templates/{id}/cohorts")
-    @PreAuthorize("hasAnyRole('ADMINISTRATIVO', 'DIRECTOR', 'ALUMNO')")
+    @PreAuthorize("hasRole('ALUMNO') or @permissionGate.allows(authentication, 'billing.read_year_billing_templates')")
     public List<ProgramCohortResponse> listCohorts(@PathVariable Long id) {
         return listCohortsForTemplateUseCase.list(id).stream().map(this::cohortResponse).toList();
     }
 
     @GetMapping("/programs/{id}/year-billing-templates")
-    @RequiresPermission(code = "billing.read_year_billing_templates", legacyRoles = "ROLE_ADMINISTRATIVO,ROLE_DIRECTOR")
+    @RequiresPermission(code = "billing.read_year_billing_templates")
     public List<ProgramYearBillingTemplateResponse> listBillingTemplates(@PathVariable Long id) {
         return listBillingTemplatesUseCase.list(id).stream().map(this::templateResponse).toList();
     }

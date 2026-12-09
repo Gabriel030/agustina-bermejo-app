@@ -34,7 +34,7 @@ public class StudentCreditBalanceController {
     }
 
     @GetMapping("/students/{studentId}/credit-balance")
-    @RequiresPermission(code = "billing.read_student_billing", legacyRoles = "ROLE_ADMINISTRATIVO,ROLE_DIRECTOR")
+    @RequiresPermission(code = "billing.read_student_billing")
     @ApiResponses({@ApiResponse(responseCode = "404", description = "STUDENT_NOT_FOUND: el alumno no existe")})
     public StudentCreditBalanceResponse describeCreditBalanceOfStudent(@PathVariable Long studentId,
                                                                        @RequestParam(name = "currency", defaultValue = CURRENCY_DEFAULT) Currency currency) {

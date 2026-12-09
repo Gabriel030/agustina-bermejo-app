@@ -39,19 +39,19 @@ public class AnnualUpfrontRequestViewController {
     }
 
     @GetMapping("/annual-upfront-requests/{id}")
-    @RequiresPermission(code = "billing.read_annual_upfront", legacyRoles = "ROLE_ADMINISTRATIVO,ROLE_DIRECTOR")
+    @RequiresPermission(code = "billing.read_annual_upfront")
     public AnnualUpfrontRequestDetailResponse viewRequestForStaff(@PathVariable Long id) {
         return AnnualUpfrontRequestDetailResponse.from(viewUseCase.viewAnnualUpfrontRequestForStaff(id));
     }
 
     @GetMapping("/program-enrollments/{id}/annual-upfront-requests")
-    @RequiresPermission(code = "billing.read_annual_upfront", legacyRoles = "ROLE_ADMINISTRATIVO,ROLE_DIRECTOR")
+    @RequiresPermission(code = "billing.read_annual_upfront")
     public List<AnnualUpfrontRequestDetailResponse> listRequestsOfEnrollmentForStaff(@PathVariable Long id) {
         return viewUseCase.listAnnualUpfrontRequestsOfEnrollmentForStaff(id).stream().map(AnnualUpfrontRequestDetailResponse::from).toList();
     }
 
     @GetMapping("/annual-upfront-requests")
-    @RequiresPermission(code = "billing.read_annual_upfront", legacyRoles = "ROLE_ADMINISTRATIVO,ROLE_DIRECTOR")
+    @RequiresPermission(code = "billing.read_annual_upfront")
     public AnnualUpfrontRequestPageResponse searchRequestsForStaff(@RequestParam(required = false) AnnualUpfrontRequestStatus status, @RequestParam(required = false) Integer lectiveYear,
                                                                    @RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "20") int size) {
         return AnnualUpfrontRequestPageResponse.from(viewUseCase.searchAnnualUpfrontRequestsForStaff(new AnnualUpfrontRequestSearch(status, lectiveYear), page, size));

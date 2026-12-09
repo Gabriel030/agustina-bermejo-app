@@ -59,7 +59,7 @@ public class MonthlyInvoiceRunController {
     @GetMapping
     @ApiResponse(responseCode = "200", description = "Corridas mensuales, la más nueva primero; el total sin paginar viaja en el header X-Total-Count",
             headers = @Header(name = TOTAL_COUNT_HEADER, description = "Cantidad total de corridas que cumplen el filtro, sin paginar", schema = @Schema(type = "integer", format = "int64")))
-    @RequiresPermission(code = "billing.read_billing_runs", legacyRoles = "ROLE_ADMINISTRATIVO,ROLE_DIRECTOR")
+    @RequiresPermission(code = "billing.read_billing_runs")
     public ResponseEntity<List<MonthlyInvoiceRunResponse>> list(@RequestParam(required = false) @DateTimeFormat(pattern = "yyyy-MM") YearMonth period,
                                                                 @RequestParam(required = false) Integer page, @RequestParam(required = false) Integer size) {
         RunPage<MonthlyInvoiceRunResponse> runs = queryUseCase.listMonthlyInvoiceRuns(period, page, size);
@@ -67,7 +67,7 @@ public class MonthlyInvoiceRunController {
     }
 
     @GetMapping("/{monthlyRunId}")
-    @RequiresPermission(code = "billing.read_billing_runs", legacyRoles = "ROLE_ADMINISTRATIVO,ROLE_DIRECTOR")
+    @RequiresPermission(code = "billing.read_billing_runs")
     public MonthlyInvoiceRunResponse find(@PathVariable Long monthlyRunId) {
         return queryUseCase.findMonthlyInvoiceRun(monthlyRunId);
     }
@@ -75,7 +75,7 @@ public class MonthlyInvoiceRunController {
     @GetMapping("/{monthlyRunId}/items")
     @ApiResponse(responseCode = "200", description = "Ítems de la corrida por id ascendente; el total sin paginar viaja en el header X-Total-Count",
             headers = @Header(name = TOTAL_COUNT_HEADER, description = "Cantidad total de ítems que cumplen el filtro, sin paginar", schema = @Schema(type = "integer", format = "int64")))
-    @RequiresPermission(code = "billing.read_billing_runs", legacyRoles = "ROLE_ADMINISTRATIVO,ROLE_DIRECTOR")
+    @RequiresPermission(code = "billing.read_billing_runs")
     public ResponseEntity<List<MonthlyInvoiceRunItemResponse>> listItems(@PathVariable Long monthlyRunId, @RequestParam(required = false) MonthlyInvoiceRunItemResult result,
                                                                          @RequestParam(required = false) Integer page, @RequestParam(required = false) Integer size) {
         RunPage<MonthlyInvoiceRunItemResponse> items = queryUseCase.listMonthlyInvoiceRunItems(monthlyRunId, result, page, size);
@@ -83,7 +83,7 @@ public class MonthlyInvoiceRunController {
     }
 
     @GetMapping("/{monthlyRunId}/draft-invoices")
-    @RequiresPermission(code = "billing.read_billing_runs", legacyRoles = "ROLE_ADMINISTRATIVO,ROLE_DIRECTOR")
+    @RequiresPermission(code = "billing.read_billing_runs")
     public List<DraftInvoiceGroupResponse> listDraftInvoiceGroups(@PathVariable Long monthlyRunId) {
         return draftQueryUseCase.listDraftInvoiceGroups(monthlyRunId);
     }

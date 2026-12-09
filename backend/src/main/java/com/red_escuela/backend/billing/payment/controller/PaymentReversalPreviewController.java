@@ -24,7 +24,7 @@ public class PaymentReversalPreviewController {
     }
 
     @PostMapping("/payments/{paymentId}/chargebacks/preview")
-    @RequiresPermission(code = "billing.preview_payment_reversal", legacyRoles = "ROLE_ADMINISTRATIVO,ROLE_DIRECTOR")
+    @RequiresPermission(code = "billing.preview_payment_reversal")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Impacto del contracargo sin registrarlo; si hay bloqueo, allowed=false y blockedBy con el código de la regla. Los efectos sobre facturas y recargos todavía no se calculan (effects.calculated=false)"),
             @ApiResponse(responseCode = "404", description = "PAYMENT_NOT_FOUND")})
@@ -33,7 +33,7 @@ public class PaymentReversalPreviewController {
     }
 
     @PostMapping("/chargebacks/{chargebackId}/reversal/preview")
-    @RequiresPermission(code = "billing.preview_payment_reversal", legacyRoles = "ROLE_ADMINISTRATIVO,ROLE_DIRECTOR")
+    @RequiresPermission(code = "billing.preview_payment_reversal")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Impacto de la reversión del contracargo sin aplicarla; si hay bloqueo, allowed=false y blockedBy con el código de la regla"),
             @ApiResponse(responseCode = "404", description = "CHARGEBACK_NOT_FOUND")})
@@ -42,7 +42,7 @@ public class PaymentReversalPreviewController {
     }
 
     @PostMapping("/payments/{paymentId}/approval-revocation/preview")
-    @RequiresPermission(code = "billing.preview_approval_revocation", legacyRoles = "ROLE_DIRECTOR")
+    @RequiresPermission(code = "billing.preview_approval_revocation")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Impacto de la revocación sin aplicarla; si hay bloqueo, allowed=false y blockedBy con el código de la regla"),
             @ApiResponse(responseCode = "404", description = "PAYMENT_NOT_FOUND")})

@@ -24,7 +24,7 @@ public class BillingRunAlertController {
     }
 
     @GetMapping
-    @RequiresPermission(code = "billing.read_billing_runs", legacyRoles = "ROLE_ADMINISTRATIVO,ROLE_DIRECTOR")
+    @RequiresPermission(code = "billing.read_billing_runs")
     public List<BillingRunAlertResponse> list(@RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
                                               @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to) {
         return queryUseCase.listBillingRunAlerts(from, to);

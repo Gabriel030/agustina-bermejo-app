@@ -32,7 +32,7 @@ class AuthorizationCallerAccessTest {
     private static final String DECIDE = "billing.decide_authorization_request";
     private static final long REQUESTER_ID = 7L;
     private static final long DECIDER_ID = 9L;
-    private static final PermissionMode[] BOTH_MODES = {PermissionMode.LEGACY, PermissionMode.ENFORCE};
+    private static final PermissionMode[] BOTH_MODES = {PermissionMode.ENFORCE};
 
     private final InMemoryPermissionPolicyStore store = new InMemoryPermissionPolicyStore();
     private final AuthorizationCallerAccess access = new AuthorizationCallerAccess(

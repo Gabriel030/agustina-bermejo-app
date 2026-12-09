@@ -52,35 +52,35 @@ public class CollectionReminderScheduleController {
     }
 
     @GetMapping
-    @RequiresPermission(code = "billing.read_reminder_config", legacyRoles = "ROLE_ADMINISTRATIVO,ROLE_DIRECTOR")
+    @RequiresPermission(code = "billing.read_reminder_config")
     public ReminderSchedulePoliciesResponse listPolicies() {
         return ReminderSchedulePoliciesResponse.from(listPoliciesUseCase.listPolicies());
     }
 
     @RequiresModule(value = RequiresModule.BILLING, minMode = BillingMode.FULL)
     @PostMapping("/{group}/changes")
-    @RequiresPermission(code = "billing.manage_reminder_config", legacyRoles = "ROLE_ADMINISTRATIVO,ROLE_DIRECTOR")
+    @RequiresPermission(code = "billing.manage_reminder_config")
     public ResponseEntity<?> proposeGroupChange(@PathVariable TeachingGroup group, @Valid @RequestBody ChangeReminderScheduleRequest request) {
         return respond(proposeChangeUseCase.proposeChange(new ReminderScheduleTarget(group, null), request.schedule().toSchedule(), request.effectiveFrom(),
                 request.changeReason()));
     }
 
     @PostMapping("/{group}/validation")
-    @RequiresPermission(code = "billing.manage_reminder_config", legacyRoles = "ROLE_ADMINISTRATIVO,ROLE_DIRECTOR")
+    @RequiresPermission(code = "billing.manage_reminder_config")
     public ConfigurationChangeValidationResponse validateGroupChange(@PathVariable TeachingGroup group, @Valid @RequestBody ChangeReminderScheduleRequest request) {
         return new ConfigurationChangeValidationResponse(validateChangeUseCase.validateChange(new ReminderScheduleTarget(group, null), request.schedule().toSchedule(),
                 request.effectiveFrom(), request.changeReason()));
     }
 
     @GetMapping("/{group}/versions")
-    @RequiresPermission(code = "billing.read_reminder_config", legacyRoles = "ROLE_ADMINISTRATIVO,ROLE_DIRECTOR")
+    @RequiresPermission(code = "billing.read_reminder_config")
     public List<ReminderScheduleVersionResponse> listGroupVersions(@PathVariable TeachingGroup group) {
         return versionsOf(new ReminderScheduleTarget(group, null));
     }
 
     @RequiresModule(value = RequiresModule.BILLING, minMode = BillingMode.FULL)
     @PostMapping("/{group}/exceptions/{targetId}/changes")
-    @RequiresPermission(code = "billing.manage_reminder_config", legacyRoles = "ROLE_ADMINISTRATIVO,ROLE_DIRECTOR")
+    @RequiresPermission(code = "billing.manage_reminder_config")
     public ResponseEntity<?> proposeExceptionChange(@PathVariable TeachingGroup group, @PathVariable Long targetId,
                                                     @Valid @RequestBody ChangeReminderScheduleRequest request) {
         return respond(proposeChangeUseCase.proposeChange(new ReminderScheduleTarget(group, targetId), request.schedule().toSchedule(), request.effectiveFrom(),
@@ -88,7 +88,7 @@ public class CollectionReminderScheduleController {
     }
 
     @PostMapping("/{group}/exceptions/{targetId}/validation")
-    @RequiresPermission(code = "billing.manage_reminder_config", legacyRoles = "ROLE_ADMINISTRATIVO,ROLE_DIRECTOR")
+    @RequiresPermission(code = "billing.manage_reminder_config")
     public ConfigurationChangeValidationResponse validateExceptionChange(@PathVariable TeachingGroup group, @PathVariable Long targetId,
                                                                          @Valid @RequestBody ChangeReminderScheduleRequest request) {
         return new ConfigurationChangeValidationResponse(validateChangeUseCase.validateChange(new ReminderScheduleTarget(group, targetId),
@@ -96,14 +96,14 @@ public class CollectionReminderScheduleController {
     }
 
     @GetMapping("/{group}/exceptions/{targetId}/versions")
-    @RequiresPermission(code = "billing.read_reminder_config", legacyRoles = "ROLE_ADMINISTRATIVO,ROLE_DIRECTOR")
+    @RequiresPermission(code = "billing.read_reminder_config")
     public List<ReminderScheduleVersionResponse> listExceptionVersions(@PathVariable TeachingGroup group, @PathVariable Long targetId) {
         return versionsOf(new ReminderScheduleTarget(group, targetId));
     }
 
     @RequiresModule(value = RequiresModule.BILLING, minMode = BillingMode.FULL)
     @PostMapping("/{group}/exceptions/{targetId}/removal")
-    @RequiresPermission(code = "billing.manage_reminder_config", legacyRoles = "ROLE_ADMINISTRATIVO,ROLE_DIRECTOR")
+    @RequiresPermission(code = "billing.manage_reminder_config")
     public ResponseEntity<?> proposeExceptionRemoval(@PathVariable TeachingGroup group, @PathVariable Long targetId,
                                                      @Valid @RequestBody RemoveReminderScheduleExceptionRequest request) {
         return respond(proposeChangeUseCase.proposeExceptionRemoval(new ReminderScheduleTarget(group, targetId), request.effectiveFrom(), request.changeReason()));

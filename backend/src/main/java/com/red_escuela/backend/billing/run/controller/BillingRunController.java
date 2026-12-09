@@ -35,7 +35,7 @@ public class BillingRunController {
     }
 
     @GetMapping
-    @RequiresPermission(code = "billing.read_billing_runs", legacyRoles = "ROLE_ADMINISTRATIVO,ROLE_DIRECTOR")
+    @RequiresPermission(code = "billing.read_billing_runs")
     public List<NightlyBillingRunResponse> list(@RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
                                                 @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to) {
         return queryUseCase.listNightlyBillingRuns(from, to);
@@ -50,13 +50,13 @@ public class BillingRunController {
     }
 
     @GetMapping("/{nightlyRunId}")
-    @RequiresPermission(code = "billing.read_billing_runs", legacyRoles = "ROLE_ADMINISTRATIVO,ROLE_DIRECTOR")
+    @RequiresPermission(code = "billing.read_billing_runs")
     public NightlyBillingRunResponse find(@PathVariable Long nightlyRunId) {
         return queryUseCase.findNightlyBillingRun(nightlyRunId);
     }
 
     @GetMapping("/{nightlyRunId}/steps/{step}/items")
-    @RequiresPermission(code = "billing.read_billing_runs", legacyRoles = "ROLE_ADMINISTRATIVO,ROLE_DIRECTOR")
+    @RequiresPermission(code = "billing.read_billing_runs")
     public List<BillingRunItemResponse> listItems(@PathVariable Long nightlyRunId, @PathVariable BillingRunStep step) {
         return queryUseCase.listBillingRunItems(nightlyRunId, step);
     }

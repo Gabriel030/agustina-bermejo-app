@@ -27,13 +27,13 @@ public class FinancialDashboardController {
     }
 
     @GetMapping
-    @RequiresPermission(code = "billing.read_financial_dashboard", legacyRoles = "ROLE_DIRECTOR,ROLE_ADMINISTRATIVO")
+    @RequiresPermission(code = "billing.read_financial_dashboard")
     public FinancialDashboardResponse getDashboard() {
         return getFinancialDashboard.execute();
     }
 
     @GetMapping("/debtors/page")
-    @RequiresPermission(code = "billing.read_debtors", legacyRoles = "ROLE_DIRECTOR")
+    @RequiresPermission(code = "billing.read_debtors")
     public PageResponse<DebtorSummaryResponse> getDebtorsPage(
             @RequestParam(defaultValue = "DEBT_AGE") String sortBy,
             @RequestParam(defaultValue = "0") int page,

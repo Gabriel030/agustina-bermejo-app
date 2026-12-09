@@ -1,80 +1,30 @@
-com.red_escuela.backend.analytics.controller.AttendanceRiskAnalyticsController.countAttendanceRisk(java.lang.Long, java.lang.Long, com.red_escuela.backend.attendance.api.AttendanceRiskStatus) declares legacyRoles
-com.red_escuela.backend.analytics.controller.AttendanceRiskAnalyticsController.listAttendanceRisk(java.lang.Long, java.lang.Long, com.red_escuela.backend.attendance.api.AttendanceRiskStatus, int, int) declares legacyRoles
 com.red_escuela.backend.billing.account.controller.CurrentAccountAllocationController.allocateCredit(java.lang.Long) declares legacyRoles
 com.red_escuela.backend.billing.advanceenrollmentfee.controller.AdvanceEnrollmentFeeController.requestForStudent(java.lang.Long) declares legacyRoles
-com.red_escuela.backend.billing.annualupfront.controller.AnnualUpfrontQuoteController.quoteForStaff(java.lang.Long) declares legacyRoles
-com.red_escuela.backend.billing.annualupfront.controller.AnnualUpfrontRequestViewController.listRequestsOfEnrollmentForStaff(java.lang.Long) declares legacyRoles
-com.red_escuela.backend.billing.annualupfront.controller.AnnualUpfrontRequestViewController.searchRequestsForStaff(com.red_escuela.backend.billing.annualupfront.domain.AnnualUpfrontRequestStatus, java.lang.Integer, int, int) declares legacyRoles
-com.red_escuela.backend.billing.annualupfront.controller.AnnualUpfrontRequestViewController.viewRequestForStaff(java.lang.Long) declares legacyRoles
-com.red_escuela.backend.billing.annualupfront.controller.AnnualUpfrontTermsController.listTermsVersions() declares legacyRoles
 com.red_escuela.backend.billing.annualupfront.controller.AnnualUpfrontTermsController.publishNewTermsVersion(com.red_escuela.backend.billing.annualupfront.dto.PublishAnnualUpfrontTermsRequest) declares legacyRoles
 com.red_escuela.backend.billing.authorization.controller.AuthorizationRequestController.approve(java.lang.Long, com.red_escuela.backend.billing.authorization.dto.AuthorizationRequestDecisionRequest) declares legacyRoles
-com.red_escuela.backend.billing.authorization.controller.AuthorizationRequestController.get(java.lang.Long) declares legacyRoles
-com.red_escuela.backend.billing.authorization.controller.AuthorizationRequestController.list(java.util.Set, java.util.Set, java.util.Set, java.lang.Long, com.red_escuela.backend.billing.authorization.domain.AuthorizationRequestSort, boolean, int, int) declares legacyRoles
 com.red_escuela.backend.billing.authorization.controller.AuthorizationRequestController.reject(java.lang.Long, com.red_escuela.backend.billing.authorization.dto.AuthorizationRequestDecisionRequest) declares legacyRoles
 com.red_escuela.backend.billing.authorization.controller.AuthorizationRequestController.withdraw(java.lang.Long) declares legacyRoles
-com.red_escuela.backend.billing.authorization.service.AuthorizationCallerAccess.scopeOfCurrentCaller() calls PermissionGate with legacy roles
-com.red_escuela.backend.billing.collections.controller.CollectionReminderImpactController.getImpact(com.red_escuela.backend.billing.collections.dto.CollectionReminderImpactRequest) declares legacyRoles
-com.red_escuela.backend.billing.collections.controller.EnrollmentPaymentStandingController.getCourseEnrollmentStanding(java.lang.Long) declares legacyRoles
-com.red_escuela.backend.billing.collections.controller.EnrollmentPaymentStandingController.getProgramEnrollmentStanding(java.lang.Long) declares legacyRoles
-com.red_escuela.backend.billing.collections.controller.EnrollmentPaymentStandingController.listCourseEnrollmentStandingHistory(java.lang.Long) declares legacyRoles
-com.red_escuela.backend.billing.collections.controller.EnrollmentPaymentStandingController.listProgramEnrollmentStandingHistory(java.lang.Long) declares legacyRoles
-com.red_escuela.backend.billing.collections.controller.OverdueContactListController.list(int, int, com.red_escuela.backend.shared.domain.Currency, java.lang.Integer, java.lang.Integer, boolean, com.red_escuela.backend.billing.collections.domain.OverdueContactReason) declares legacyRoles
-com.red_escuela.backend.billing.configuration.controller.CollectionReminderScheduleController.listExceptionVersions(com.red_escuela.backend.billing.configuration.domain.TeachingGroup, java.lang.Long) declares legacyRoles
-com.red_escuela.backend.billing.configuration.controller.CollectionReminderScheduleController.listGroupVersions(com.red_escuela.backend.billing.configuration.domain.TeachingGroup) declares legacyRoles
-com.red_escuela.backend.billing.configuration.controller.CollectionReminderScheduleController.listPolicies() declares legacyRoles
-com.red_escuela.backend.billing.configuration.controller.CollectionReminderScheduleController.proposeExceptionChange(com.red_escuela.backend.billing.configuration.domain.TeachingGroup, java.lang.Long, com.red_escuela.backend.billing.configuration.dto.ChangeReminderScheduleRequest) declares legacyRoles
-com.red_escuela.backend.billing.configuration.controller.CollectionReminderScheduleController.proposeExceptionRemoval(com.red_escuela.backend.billing.configuration.domain.TeachingGroup, java.lang.Long, com.red_escuela.backend.billing.configuration.dto.RemoveReminderScheduleExceptionRequest) declares legacyRoles
-com.red_escuela.backend.billing.configuration.controller.CollectionReminderScheduleController.proposeGroupChange(com.red_escuela.backend.billing.configuration.domain.TeachingGroup, com.red_escuela.backend.billing.configuration.dto.ChangeReminderScheduleRequest) declares legacyRoles
-com.red_escuela.backend.billing.configuration.controller.CollectionReminderScheduleController.validateExceptionChange(com.red_escuela.backend.billing.configuration.domain.TeachingGroup, java.lang.Long, com.red_escuela.backend.billing.configuration.dto.ChangeReminderScheduleRequest) declares legacyRoles
-com.red_escuela.backend.billing.configuration.controller.CollectionReminderScheduleController.validateGroupChange(com.red_escuela.backend.billing.configuration.domain.TeachingGroup, com.red_escuela.backend.billing.configuration.dto.ChangeReminderScheduleRequest) declares legacyRoles
-com.red_escuela.backend.billing.configuration.controller.CollectionReminderSettingsController.listVersions() declares legacyRoles
-com.red_escuela.backend.billing.configuration.controller.CollectionReminderSettingsController.proposeOrPublishChange(com.red_escuela.backend.billing.configuration.dto.ChangeCollectionReminderSettingsRequest) declares legacyRoles
-com.red_escuela.backend.billing.configuration.controller.CollectionReminderSettingsController.validateChange(com.red_escuela.backend.billing.configuration.dto.ChangeCollectionReminderSettingsRequest) declares legacyRoles
 com.red_escuela.backend.billing.controller.BankTransferReceiptController.approve(java.lang.Long, com.red_escuela.backend.billing.payment.dto.ApproveBankTransferReceiptRequest) declares legacyRoles
-com.red_escuela.backend.billing.controller.BankTransferReceiptController.file(java.lang.Long) declares legacyRoles
-com.red_escuela.backend.billing.controller.BankTransferReceiptController.listPending() declares legacyRoles
 com.red_escuela.backend.billing.controller.BankTransferReceiptController.reject(java.lang.Long, com.red_escuela.backend.billing.dto.RejectPaymentReceiptRequest) declares legacyRoles
-com.red_escuela.backend.billing.controller.BillingConfigurationAlertController.list() declares legacyRoles
-com.red_escuela.backend.billing.controller.FinancialDashboardController.getDashboard() declares legacyRoles
-com.red_escuela.backend.billing.controller.FinancialDashboardController.getDebtorsPage(java.lang.String, int, int) declares legacyRoles
-com.red_escuela.backend.billing.controller.InvoiceController.byCourse(java.lang.Long) declares legacyRoles
-com.red_escuela.backend.billing.controller.InvoiceController.byProgram(java.lang.Long) declares legacyRoles
-com.red_escuela.backend.billing.controller.InvoiceController.priceBreakdown(java.lang.Long) declares legacyRoles
 com.red_escuela.backend.billing.controller.LatePaymentSettingsController.create(com.red_escuela.backend.billing.dto.CreateLatePaymentSettingsRequest) declares legacyRoles
-com.red_escuela.backend.billing.controller.LatePaymentSettingsController.current() declares legacyRoles
 com.red_escuela.backend.billing.controller.PaymentGatewayConfigController.updateConfig(com.red_escuela.backend.billing.dto.UpdatePaymentGatewayConfigRequest) declares legacyRoles
 com.red_escuela.backend.billing.controller.PaymentGatewayConfigController.uploadQr(org.springframework.web.multipart.MultipartFile) declares legacyRoles
 com.red_escuela.backend.billing.controller.PaymentPlanOptionController.createForCourse(java.lang.Long, com.red_escuela.backend.billing.dto.CreatePaymentPlanOptionRequest) declares legacyRoles
 com.red_escuela.backend.billing.controller.PaymentPlanOptionController.createForProgram(java.lang.Long, com.red_escuela.backend.billing.dto.CreatePaymentPlanOptionRequest) declares legacyRoles
 com.red_escuela.backend.billing.controller.ProgramYearBillingTemplateController.create(java.lang.Long, com.red_escuela.backend.billing.dto.CreateProgramYearBillingTemplateRequest) declares legacyRoles
 com.red_escuela.backend.billing.controller.ProgramYearBillingTemplateController.createCohort(java.lang.Long, com.red_escuela.backend.billing.dto.CreateProgramCohortRequest) declares legacyRoles
-com.red_escuela.backend.billing.controller.ProgramYearBillingTemplateController.listBillingTemplates(java.lang.Long) declares legacyRoles
 com.red_escuela.backend.billing.controller.ProgramYearBillingTemplateController.updateConfiguration(java.lang.Long, com.red_escuela.backend.billing.dto.YearBillingConfigurationRequest) declares legacyRoles
 com.red_escuela.backend.billing.controller.ProgramYearBillingTemplateController.updateEntryFeeDiscount(java.lang.Long, com.red_escuela.backend.billing.dto.UpdateEntryFeeDiscountRequest) declares legacyRoles
 com.red_escuela.backend.billing.discount.controller.DiscountDefinitionController.closeDiscountDefinition(java.lang.Long, com.red_escuela.backend.billing.discount.dto.CloseDiscountDefinitionRequest) declares legacyRoles
 com.red_escuela.backend.billing.discount.controller.DiscountDefinitionController.createDiscountDefinition(com.red_escuela.backend.billing.discount.dto.CreateDiscountDefinitionRequest) declares legacyRoles
-com.red_escuela.backend.billing.discount.controller.DiscountDefinitionController.findDiscountDefinition(java.lang.Long) declares legacyRoles
-com.red_escuela.backend.billing.discount.controller.DiscountDefinitionController.listDiscountDefinitions(com.red_escuela.backend.billing.discount.domain.DiscountDefinitionType, com.red_escuela.backend.billing.discount.domain.DiscountDefinitionStatus, com.red_escuela.backend.billing.discount.domain.CohortPromotionStatus) declares legacyRoles
-com.red_escuela.backend.billing.discount.controller.DiscountDefinitionController.validateDiscountDefinition(com.red_escuela.backend.billing.discount.dto.CreateDiscountDefinitionRequest) declares legacyRoles
 com.red_escuela.backend.billing.discount.controller.PromotionController.close(java.lang.Long) declares legacyRoles
 com.red_escuela.backend.billing.discount.controller.PromotionController.createForCourse(java.lang.Long, com.red_escuela.backend.billing.discount.dto.CreatePromotionRequest) declares legacyRoles
 com.red_escuela.backend.billing.discount.controller.PromotionController.createForProgram(java.lang.Long, com.red_escuela.backend.billing.discount.dto.CreatePromotionRequest) declares legacyRoles
-com.red_escuela.backend.billing.discount.controller.PromotionController.findActive(java.lang.String) declares legacyRoles
-com.red_escuela.backend.billing.discount.controller.PromotionController.lostBenefits(java.lang.Long, com.red_escuela.backend.billing.invoice.domain.InvoiceType, java.time.YearMonth, java.time.YearMonth, java.lang.Integer, java.lang.Integer) declares legacyRoles
 com.red_escuela.backend.billing.discount.controller.StudentDiscountController.grantForCourseEnrollment(java.lang.Long, com.red_escuela.backend.billing.discount.dto.GrantStudentDiscountRequest) declares legacyRoles
 com.red_escuela.backend.billing.discount.controller.StudentDiscountController.grantForProgramEnrollment(java.lang.Long, com.red_escuela.backend.billing.discount.dto.GrantStudentDiscountRequest) declares legacyRoles
-com.red_escuela.backend.billing.discount.controller.StudentDiscountController.listForCourseEnrollment(java.lang.Long) declares legacyRoles
-com.red_escuela.backend.billing.discount.controller.StudentDiscountController.listForProgramEnrollment(java.lang.Long) declares legacyRoles
-com.red_escuela.backend.billing.discount.controller.StudentDiscountController.listForStudent(java.lang.Long) declares legacyRoles
-com.red_escuela.backend.billing.discount.controller.StudentDiscountController.previewForCourseEnrollment(java.lang.Long, com.red_escuela.backend.billing.discount.dto.GrantStudentDiscountRequest) declares legacyRoles
-com.red_escuela.backend.billing.discount.controller.StudentDiscountController.previewForProgramEnrollment(java.lang.Long, com.red_escuela.backend.billing.discount.dto.GrantStudentDiscountRequest) declares legacyRoles
 com.red_escuela.backend.billing.discount.controller.StudentDiscountController.revokeStudentDiscount(java.lang.Long, com.red_escuela.backend.billing.discount.dto.RevokeStudentDiscountRequest) declares legacyRoles
-com.red_escuela.backend.billing.discount.controller.StudentDiscountController.searchStudentDiscounts(com.red_escuela.backend.billing.discount.domain.StudentDiscountStatus, com.red_escuela.backend.billing.invoice.domain.DiscountType, com.red_escuela.backend.billing.discount.domain.DiscountDefinitionType, java.lang.Long, java.lang.Long, java.lang.Long, java.lang.Long, int, int) declares legacyRoles
 com.red_escuela.backend.billing.note.controller.CreditNoteController.issueOrRequestCreditNote(java.lang.Long, java.lang.String, com.red_escuela.backend.billing.note.dto.CreateCreditNoteRequest) declares legacyRoles
-com.red_escuela.backend.billing.note.controller.CreditNoteController.listCreditNotesOfStudent(java.lang.Long) declares legacyRoles
 com.red_escuela.backend.billing.note.controller.InvoiceCancellationController.cancelOrRequestInvoiceCancellation(java.lang.Long, com.red_escuela.backend.billing.note.dto.CancelInvoiceRequest) declares legacyRoles
-com.red_escuela.backend.billing.note.controller.InvoiceCancellationController.previewInvoiceCancellation(java.lang.Long, com.red_escuela.backend.billing.note.dto.CancelInvoiceRequest) declares legacyRoles
 com.red_escuela.backend.billing.payment.controller.AnnualUpfrontCashPaymentController.registerAnnualUpfrontCashPayment(java.lang.Long, java.lang.Long, java.lang.String, com.red_escuela.backend.billing.payment.dto.RegisterAnnualUpfrontCashPaymentRequest) declares legacyRoles
 com.red_escuela.backend.billing.payment.controller.BankTransferReceiptSubmissionController.submitReceiptOnBehalfOfStudent(java.lang.Long, java.lang.String, org.springframework.web.multipart.MultipartFile, java.util.List, java.math.BigDecimal, com.red_escuela.backend.shared.domain.Currency, java.time.LocalDate, java.lang.String, java.lang.String, java.lang.String, java.lang.String) declares legacyRoles
 com.red_escuela.backend.billing.payment.controller.EnrollmentAdHocInvoiceController.createCourseAdHocInvoice(java.lang.Long, com.red_escuela.backend.billing.dto.CreateAdHocInvoiceRequest, java.lang.String) declares legacyRoles
@@ -82,40 +32,14 @@ com.red_escuela.backend.billing.payment.controller.EnrollmentAdHocInvoiceControl
 com.red_escuela.backend.billing.payment.controller.PaymentReversalController.registerChargeback(java.lang.Long, com.red_escuela.backend.billing.payment.dto.RegisterChargebackRequest) declares legacyRoles
 com.red_escuela.backend.billing.payment.controller.PaymentReversalController.reverseChargeback(java.lang.Long) declares legacyRoles
 com.red_escuela.backend.billing.payment.controller.PaymentReversalController.revokeBankTransferApproval(java.lang.Long, com.red_escuela.backend.billing.payment.dto.RevokeBankTransferApprovalRequest) declares legacyRoles
-com.red_escuela.backend.billing.payment.controller.PaymentReversalPreviewController.previewApprovalRevocation(java.lang.Long, com.red_escuela.backend.billing.payment.dto.RevokeBankTransferApprovalRequest) declares legacyRoles
-com.red_escuela.backend.billing.payment.controller.PaymentReversalPreviewController.previewChargebackRegistration(java.lang.Long, com.red_escuela.backend.billing.payment.dto.RegisterChargebackRequest) declares legacyRoles
-com.red_escuela.backend.billing.payment.controller.PaymentReversalPreviewController.previewChargebackReversal(java.lang.Long) declares legacyRoles
 com.red_escuela.backend.billing.payment.controller.RefundController.completeRefund(java.lang.Long, com.red_escuela.backend.billing.payment.dto.CompleteRefundRequest) declares legacyRoles
 com.red_escuela.backend.billing.payment.controller.RefundController.failRefund(java.lang.Long, com.red_escuela.backend.billing.payment.dto.FailRefundRequest) declares legacyRoles
-com.red_escuela.backend.billing.payment.controller.RefundController.listRefundRequestsOfStudent(java.lang.Long) declares legacyRoles
-com.red_escuela.backend.billing.payment.controller.RefundController.listRefundsOfStudent(java.lang.Long) declares legacyRoles
 com.red_escuela.backend.billing.payment.controller.RefundController.requestRefundOnBehalfOfStudent(java.lang.Long, java.lang.String, com.red_escuela.backend.billing.payment.dto.RequestRefundRequest) declares legacyRoles
-com.red_escuela.backend.billing.payment.controller.RefundPreviewController.describeRefundEligibilityOfStudent(java.lang.Long, com.red_escuela.backend.shared.domain.Currency) declares legacyRoles
-com.red_escuela.backend.billing.payment.controller.RefundPreviewController.previewRefundOnBehalfOfStudent(java.lang.Long, com.red_escuela.backend.billing.payment.dto.RequestRefundRequest) declares legacyRoles
-com.red_escuela.backend.billing.payment.controller.StudentCreditBalanceController.describeCreditBalanceOfStudent(java.lang.Long, com.red_escuela.backend.shared.domain.Currency) declares legacyRoles
-com.red_escuela.backend.billing.payment.controller.StudentPaymentController.listPaymentsOfStudent(java.lang.Long) declares legacyRoles
-com.red_escuela.backend.billing.payment.controller.StudentPaymentController.previewCashPayment(java.lang.Long, com.red_escuela.backend.billing.payment.dto.CashPaymentPreviewRequest) declares legacyRoles
 com.red_escuela.backend.billing.payment.controller.StudentPaymentController.registerCashPayment(java.lang.Long, java.lang.String, com.red_escuela.backend.billing.payment.dto.RegisterCashPaymentRequest) declares legacyRoles
 com.red_escuela.backend.billing.pricing.controller.PriceController.cancelScheduledPriceVersion(java.lang.Long, com.red_escuela.backend.billing.pricing.dto.CancelPriceVersionRequest) declares legacyRoles
-com.red_escuela.backend.billing.pricing.controller.PriceController.getPriceChangeImpact(java.lang.Long, com.red_escuela.backend.billing.pricing.dto.ChangePriceRequest) declares legacyRoles
-com.red_escuela.backend.billing.pricing.controller.PriceController.listPriceVersionHistory(java.lang.Long) declares legacyRoles
-com.red_escuela.backend.billing.pricing.controller.PriceController.listPrices(java.lang.Long, java.lang.Long) declares legacyRoles
 com.red_escuela.backend.billing.pricing.controller.PriceController.publishPriceVersion(java.lang.Long, com.red_escuela.backend.billing.pricing.dto.ChangePriceRequest) declares legacyRoles
-com.red_escuela.backend.billing.pricing.controller.PriceController.validatePriceChange(java.lang.Long, com.red_escuela.backend.billing.pricing.dto.ChangePriceRequest) declares legacyRoles
-com.red_escuela.backend.billing.reporting.controller.BillingMetricsController.getFirstMonth() declares legacyRoles
-com.red_escuela.backend.billing.reporting.controller.BillingMetricsController.getPanel(java.lang.String, java.time.YearMonth, java.time.YearMonth, com.red_escuela.backend.shared.domain.Currency, java.lang.Long, java.lang.Long, com.red_escuela.backend.billing.invoice.domain.InvoiceType) declares legacyRoles
-com.red_escuela.backend.billing.reporting.controller.StudentBillingOverviewController.billingOverview(java.lang.Long) declares legacyRoles
-com.red_escuela.backend.billing.run.controller.BillingRunAlertController.list(java.time.LocalDate, java.time.LocalDate) declares legacyRoles
 com.red_escuela.backend.billing.run.controller.BillingRunController.executeTodaysNightlyRun() declares legacyRoles
-com.red_escuela.backend.billing.run.controller.BillingRunController.find(java.lang.Long) declares legacyRoles
-com.red_escuela.backend.billing.run.controller.BillingRunController.list(java.time.LocalDate, java.time.LocalDate) declares legacyRoles
-com.red_escuela.backend.billing.run.controller.BillingRunController.listItems(java.lang.Long, com.red_escuela.backend.billing.run.domain.BillingRunStep) declares legacyRoles
 com.red_escuela.backend.billing.run.controller.ManualMonthlyInvoiceIssuanceController.issueMonthlyInvoicesManually(com.red_escuela.backend.billing.run.dto.ManualMonthlyInvoiceIssuanceRequest) declares legacyRoles
 com.red_escuela.backend.billing.run.controller.MonthlyInvoiceRunController.approveDraftInvoices(java.lang.Long, java.lang.String, com.red_escuela.backend.billing.run.dto.ApproveDraftInvoicesRequest) declares legacyRoles
 com.red_escuela.backend.billing.run.controller.MonthlyInvoiceRunController.discardDraftInvoices(java.lang.Long, com.red_escuela.backend.billing.run.dto.DiscardDraftInvoicesRequest) declares legacyRoles
-com.red_escuela.backend.billing.run.controller.MonthlyInvoiceRunController.find(java.lang.Long) declares legacyRoles
-com.red_escuela.backend.billing.run.controller.MonthlyInvoiceRunController.list(java.time.YearMonth, java.lang.Integer, java.lang.Integer) declares legacyRoles
-com.red_escuela.backend.billing.run.controller.MonthlyInvoiceRunController.listDraftInvoiceGroups(java.lang.Long) declares legacyRoles
-com.red_escuela.backend.billing.run.controller.MonthlyInvoiceRunController.listItems(java.lang.Long, com.red_escuela.backend.billing.run.domain.MonthlyInvoiceRunItemResult, java.lang.Integer, java.lang.Integer) declares legacyRoles
 com.red_escuela.backend.billing.run.controller.MonthlyInvoiceRunController.retryItem(java.lang.Long, java.lang.Long) declares legacyRoles
-com.red_escuela.backend.billing.run.controller.MonthlyInvoiceSimulationController.simulateMonthlyInvoices(com.red_escuela.backend.billing.run.dto.MonthlyInvoiceSimulationRequest) declares legacyRoles
