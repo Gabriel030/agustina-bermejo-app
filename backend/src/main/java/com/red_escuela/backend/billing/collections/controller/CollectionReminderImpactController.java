@@ -22,7 +22,7 @@ public class CollectionReminderImpactController {
     }
 
     @PostMapping("/impact")
-    @RequiresPermission(code = "billing.preview_reminder_impact", legacyRoles = "ROLE_ADMINISTRATIVO,ROLE_DIRECTOR")
+    @RequiresPermission(code = "billing.preview_reminder_impact")
     public CollectionReminderImpactResponse getImpact(@Valid @RequestBody CollectionReminderImpactRequest request) {
         return CollectionReminderImpactResponse.from(getImpactUseCase.getImpactOf(request.toQuery()));
     }

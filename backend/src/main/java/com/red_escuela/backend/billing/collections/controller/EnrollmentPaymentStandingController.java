@@ -25,28 +25,28 @@ public class EnrollmentPaymentStandingController {
 
     @GetMapping("/program-enrollments/{id}/payment-standing")
     @ApiResponses(@ApiResponse(responseCode = "404", description = "ENROLLMENT_PAYMENT_STANDING_NOT_FOUND"))
-    @RequiresPermission(code = "billing.read_payment_standing", legacyRoles = "ROLE_ADMINISTRATIVO,ROLE_DIRECTOR,ROLE_PRECEPTOR")
+    @RequiresPermission(code = "billing.read_payment_standing")
     public EnrollmentPaymentStandingResponse getProgramEnrollmentStanding(@PathVariable Long id) {
         return getEnrollmentPaymentStandingUseCase.getStandingOfEnrollment(EnrollmentKind.PROGRAM, id);
     }
 
     @GetMapping("/course-enrollments/{id}/payment-standing")
     @ApiResponses(@ApiResponse(responseCode = "404", description = "ENROLLMENT_PAYMENT_STANDING_NOT_FOUND"))
-    @RequiresPermission(code = "billing.read_payment_standing", legacyRoles = "ROLE_ADMINISTRATIVO,ROLE_DIRECTOR,ROLE_PRECEPTOR")
+    @RequiresPermission(code = "billing.read_payment_standing")
     public EnrollmentPaymentStandingResponse getCourseEnrollmentStanding(@PathVariable Long id) {
         return getEnrollmentPaymentStandingUseCase.getStandingOfEnrollment(EnrollmentKind.COURSE, id);
     }
 
     @GetMapping("/program-enrollments/{id}/payment-standing/history")
     @ApiResponses(@ApiResponse(responseCode = "404", description = "ENROLLMENT_PAYMENT_STANDING_NOT_FOUND"))
-    @RequiresPermission(code = "billing.read_payment_standing_history", legacyRoles = "ROLE_ADMINISTRATIVO,ROLE_DIRECTOR")
+    @RequiresPermission(code = "billing.read_payment_standing_history")
     public List<EnrollmentPaymentStatusChangeResponse> listProgramEnrollmentStandingHistory(@PathVariable Long id) {
         return getEnrollmentPaymentStandingUseCase.listStatusChangesOfEnrollment(EnrollmentKind.PROGRAM, id);
     }
 
     @GetMapping("/course-enrollments/{id}/payment-standing/history")
     @ApiResponses(@ApiResponse(responseCode = "404", description = "ENROLLMENT_PAYMENT_STANDING_NOT_FOUND"))
-    @RequiresPermission(code = "billing.read_payment_standing_history", legacyRoles = "ROLE_ADMINISTRATIVO,ROLE_DIRECTOR")
+    @RequiresPermission(code = "billing.read_payment_standing_history")
     public List<EnrollmentPaymentStatusChangeResponse> listCourseEnrollmentStandingHistory(@PathVariable Long id) {
         return getEnrollmentPaymentStandingUseCase.listStatusChangesOfEnrollment(EnrollmentKind.COURSE, id);
     }

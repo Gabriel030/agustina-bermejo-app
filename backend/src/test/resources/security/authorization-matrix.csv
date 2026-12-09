@@ -82,7 +82,7 @@ POST,/collection-reminders/impact,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,"{
 GET,/course-enrollments/{id},DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,
 GET,/course-enrollments/{id}/invoices,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
 POST,/course-enrollments/{id}/invoices/ad-hoc,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
-POST,/course-enrollments/{id}/payment-plan,DENY,OWNER,DENY,DENY,ALLOW,ALLOW,DENY,DENY,course-enrollment,"{""paymentPlanOptionId"":${coursePlanOptionId}}"
+POST,/course-enrollments/{id}/payment-plan,DENY,OWNER,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,course-enrollment,"{""paymentPlanOptionId"":${coursePlanOptionId}}"
 GET,/course-enrollments/{id}/payment-standing,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,
 GET,/course-enrollments/{id}/payment-standing/history,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
 GET,/course-enrollments/{id}/progress,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,
@@ -375,7 +375,7 @@ POST,/program-enrollments/{id}/equivalences/{equivalenceId}/void,DENY,DENY,DENY,
 GET,/program-enrollments/{id}/graduation-requests,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
 GET,/program-enrollments/{id}/invoices,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
 POST,/program-enrollments/{id}/invoices/ad-hoc,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
-POST,/program-enrollments/{id}/payment-plan,DENY,OWNER,DENY,DENY,ALLOW,ALLOW,DENY,DENY,program-enrollment,"{""paymentPlanOptionId"":${programPlanOptionId}}"
+POST,/program-enrollments/{id}/payment-plan,DENY,OWNER,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,program-enrollment,"{""paymentPlanOptionId"":${programPlanOptionId}}"
 GET,/program-enrollments/{id}/payment-standing,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,
 GET,/program-enrollments/{id}/payment-standing/history,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
 GET,/program-enrollments/{id}/progress,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,

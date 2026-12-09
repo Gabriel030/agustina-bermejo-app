@@ -50,7 +50,7 @@ public class CollectionReminderSettingsController {
 
     @RequiresModule(value = RequiresModule.BILLING, minMode = BillingMode.FULL)
     @PostMapping("/changes")
-    @RequiresPermission(code = "billing.manage_reminder_config", legacyRoles = "ROLE_ADMINISTRATIVO,ROLE_DIRECTOR")
+    @RequiresPermission(code = "billing.manage_reminder_config")
     public ResponseEntity<?> proposeOrPublishChange(@Valid @RequestBody ChangeCollectionReminderSettingsRequest request) {
         BillingOperationOutcome<ConfigurationVersion> outcome = proposeChangeUseCase.proposeChange(TOPIC, request.values().toSettings(),
                 request.effectiveFrom(), request.changeReason());
@@ -64,14 +64,14 @@ public class CollectionReminderSettingsController {
     }
 
     @PostMapping("/validation")
-    @RequiresPermission(code = "billing.manage_reminder_config", legacyRoles = "ROLE_ADMINISTRATIVO,ROLE_DIRECTOR")
+    @RequiresPermission(code = "billing.manage_reminder_config")
     public ConfigurationChangeValidationResponse validateChange(@Valid @RequestBody ChangeCollectionReminderSettingsRequest request) {
         return new ConfigurationChangeValidationResponse(validateChangeUseCase.validateChange(TOPIC, request.values().toSettings(),
                 request.effectiveFrom(), request.changeReason()));
     }
 
     @GetMapping("/versions")
-    @RequiresPermission(code = "billing.read_reminder_config", legacyRoles = "ROLE_ADMINISTRATIVO,ROLE_DIRECTOR")
+    @RequiresPermission(code = "billing.read_reminder_config")
     public List<CollectionReminderSettingsVersionResponse> listVersions() {
         List<ConfigurationVersion> versions = listVersionHistoryUseCase.listVersionHistory(TOPIC);
         Map<Long, String> authorNames = findAuthorNamesUseCase.findAuthorNamesOf(versions);

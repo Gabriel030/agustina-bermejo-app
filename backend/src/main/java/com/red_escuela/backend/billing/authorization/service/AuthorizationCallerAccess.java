@@ -19,7 +19,6 @@ import java.util.stream.Collectors;
 @Component
 public class AuthorizationCallerAccess {
     private static final String READ_PERMISSION = "billing.read_authorization_requests";
-    private static final String READ_LEGACY_ROLES = "ROLE_ADMINISTRATIVO,ROLE_DIRECTOR";
 
     private final PermissionGate permissionGate;
 
@@ -32,7 +31,7 @@ public class AuthorizationCallerAccess {
             return InboxScope.everyRequest();
         }
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        if (permissionGate.allows(authentication, READ_PERMISSION, READ_LEGACY_ROLES)) {
+        if (permissionGate.allows(authentication, READ_PERMISSION)) {
             return InboxScope.requestsOf(Long.valueOf(authentication.getName()));
         }
         throw new AuthorizationInboxAccessDeniedException();

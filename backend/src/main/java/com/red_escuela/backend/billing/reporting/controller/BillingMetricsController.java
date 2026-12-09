@@ -38,13 +38,13 @@ public class BillingMetricsController {
     }
 
     @GetMapping("/first-month")
-    @RequiresPermission(code = "billing.read_billing_metrics", legacyRoles = "ROLE_DIRECTOR,ROLE_ADMINISTRATIVO")
+    @RequiresPermission(code = "billing.read_billing_metrics")
     public FirstBillingMonthResponse getFirstMonth() {
         return FirstBillingMonthResponse.from(getFirstBillingMonth.getFirstBillingMonth());
     }
 
     @GetMapping("/{panel}")
-    @RequiresPermission(code = "billing.read_billing_metrics", legacyRoles = "ROLE_DIRECTOR,ROLE_ADMINISTRATIVO")
+    @RequiresPermission(code = "billing.read_billing_metrics")
     public MonthlyMetricResponse getPanel(@PathVariable String panel,
                                           @RequestParam(required = false) @DateTimeFormat(pattern = "yyyy-MM") YearMonth from,
                                           @RequestParam(required = false) @DateTimeFormat(pattern = "yyyy-MM") YearMonth to,

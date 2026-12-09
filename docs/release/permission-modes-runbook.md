@@ -22,7 +22,7 @@ Reconstruir a mano después de V528: con el listado guardado, volver un módulo 
 
 ## Volver un módulo a LEGACY sin deploy
 
-Desde P1108 R6 a R11 (9-dic-2026) `announcement`, `dataimport`, `platform`, `notification`, `attendance`, `academicstructure`, `enrollment` (residual, ver abajo), `evaluation`, `graduation`, `certificate`, `document` e `identity` (el módulo del permiso sale del prefijo del código) ya no tienen `legacyRoles`: ponerlos en `LEGACY` o `SHADOW` deniega todo en esos módulos, así que el rollback seguro para ellos es revertir el deploy y no volver de modo. Cada rebanada siguiente (R12 en adelante) suma sus módulos a esta advertencia.
+Desde P1108 R6 a R11 (9-dic-2026) `announcement`, `dataimport`, `platform`, `notification`, `attendance`, `academicstructure`, `enrollment` (residual, ver abajo), `evaluation`, `graduation`, `certificate`, `document`, `analytics` e `identity` (el módulo del permiso sale del prefijo del código) ya no tienen `legacyRoles`: ponerlos en `LEGACY` o `SHADOW` deniega todo en esos módulos, así que el rollback seguro para ellos es revertir el deploy y no volver de modo. Billing ya no tiene `legacyRoles` en sus lecturas y previews (R12, permisos no sensibles), pero conserva los de sus 34 códigos sensibles (33 de billing y `enrollment.create_ad_hoc_invoice`) hasta R13: para billing el modo sigue editable, y poner `LEGACY` o `SHADOW` deniega las lecturas migradas (en `SHADOW` la decisión legacy es siempre falsa sin `legacyRoles`, así que también se deniega). Recuperación: `PUT /permissions/modes` con `{"reason": "Billing quedó en LEGACY o SHADOW", "changes": [{"role": "<rol>", "module": "billing", "mode": "ENFORCE"}]}`, una fila por rol afectado; el Director puede hacerlo porque `identity` está forzado en `ENFORCE`. Cada rebanada siguiente (R13 en adelante) suma sus módulos a esta advertencia.
 
 `PUT /permissions/modes` con un motivo obligatorio (hasta 500 caracteres) y el cambio por rol y módulo:
 
@@ -32,19 +32,19 @@ Desde P1108 R6 a R11 (9-dic-2026) `announcement`, `dataimport`, `platform`, `not
 
 Aplica al instante (se invalida la caché de la grilla al confirmar) y deja una entrada de auditoría `PERMISSION_GRID_CHANGED` con el modo anterior, el nuevo y el motivo. Un cambio que no modifica nada no audita. El rol `DIRECTOR` no se edita.
 
-En identity el aviso incluye la pantalla de la grilla (`/permissions/*`). Por eso `PUT /permissions/modes` rechaza con 422 `PERMISSION_MODE_NOT_ALLOWED` cualquier modo distinto de `ENFORCE` para los módulos que ya no tienen reglas por rol (la lista vive en `ModulesStillDecidedByLegacyRoles` y hoy tiene `analytics`, `billing` y `enrollment`; `ModulesStillDecidedByLegacyRolesTest` falla si la lista y las anotaciones `@RequiresPermission` con `legacyRoles` no coinciden, en los dos sentidos. Límite: el test solo ve anotaciones; las llamadas directas a `PermissionGate` con roles legacy las cubre la regla ArchUnit congelada, no esta lista).
+En identity el aviso incluye la pantalla de la grilla (`/permissions/*`). Por eso `PUT /permissions/modes` rechaza con 422 `PERMISSION_MODE_NOT_ALLOWED` cualquier modo distinto de `ENFORCE` para los módulos que ya no tienen reglas por rol (la lista vive en `ModulesStillDecidedByLegacyRoles` y hoy tiene `billing` y `enrollment`; `ModulesStillDecidedByLegacyRolesTest` falla si la lista y las anotaciones `@RequiresPermission` con `legacyRoles` no coinciden, en los dos sentidos. Límite: el test solo ve anotaciones; las llamadas directas a `PermissionGate` con roles legacy las cubre la regla ArchUnit congelada, no esta lista).
 
 Revertir el deploy no alcanza si un modo ya quedó guardado, porque vive en la base. Recuperación por SQL (solo para bases donde se guardó un modo antes de esta validación):
 
 ```sql
-delete from permission_module_mode where module in ('academicstructure', 'announcement', 'attendance', 'certificate', 'dataimport', 'document', 'evaluation', 'graduation', 'identity', 'notification', 'platform');
+delete from permission_module_mode where module in ('academicstructure', 'analytics', 'announcement', 'attendance', 'certificate', 'dataimport', 'document', 'evaluation', 'graduation', 'identity', 'notification', 'platform');
 ```
 
 Después invalidar la caché de la grilla (reiniciar la aplicación o hacer cualquier cambio de la grilla). La API ya no permite llegar a ese estado.
 
 Si al Subdirector se le revoca `identity.read_permission_grid`, no se le puede volver a conceder por la API (el permiso es `fixed_to_director` y `PUT /permissions/grid` rechaza concederlo con 422): hace falta una migración que restaure la fila en `role_permission`.
 
-`enrollment` y `analytics` no están en esa consulta a propósito: siguen listados en `ModulesStillDecidedByLegacyRoles` y el editor admite hoy cualquier modo para ellos. `enrollment` es un caso residual: sigue en la lista solo por los 2 códigos `enrollment.create_ad_hoc_invoice` del `EnrollmentAdHocInvoiceController` (módulo billing), que desaparece de la lista cuando billing migre (R12/R13). Mientras tanto el editor admite `LEGACY`/`SHADOW` para `enrollment` y eso niega los endpoints que decide ese módulo (57, ya sin `legacyRoles`). La grilla de permisos no se ve afectada porque `identity` queda en `ENFORCE`; la corrección es volver `enrollment` a `ENFORCE` con `PUT /permissions/modes`.
+`enrollment` no está en esa consulta a propósito: sigue listado en `ModulesStillDecidedByLegacyRoles` y el editor admite hoy cualquier modo para él. `enrollment` es un caso residual: sigue en la lista solo por los 2 códigos `enrollment.create_ad_hoc_invoice` del `EnrollmentAdHocInvoiceController` (módulo billing), que desaparece de la lista cuando billing migre (R12/R13). Mientras tanto el editor admite `LEGACY`/`SHADOW` para `enrollment` y eso niega los endpoints que decide ese módulo (57, ya sin `legacyRoles`). La grilla de permisos no se ve afectada porque `identity` queda en `ENFORCE`; la corrección es volver `enrollment` a `ENFORCE` con `PUT /permissions/modes`.
 
 ## Leer las discrepancias
 

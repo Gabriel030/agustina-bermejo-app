@@ -23,7 +23,7 @@ public class AnnualUpfrontQuoteController {
     }
 
     @GetMapping("/program-enrollments/{id}/annual-upfront/quote")
-    @RequiresPermission(code = "billing.read_annual_upfront", legacyRoles = "ROLE_ADMINISTRATIVO,ROLE_DIRECTOR")
+    @RequiresPermission(code = "billing.read_annual_upfront")
     public AnnualUpfrontQuoteResponse quoteForStaff(@PathVariable Long id) {
         return AnnualUpfrontQuoteResponse.from(quoteUseCase.quoteAnnualUpfrontForStaff(id));
     }

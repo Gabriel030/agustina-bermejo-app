@@ -899,6 +899,8 @@ with seeded_grid(role, permission_code) as (
         ('ADMINISTRATIVO', 'billing.revoke_student_discount'),
         ('DIRECTOR', 'billing.revoke_student_discount'),
         ('DIRECTOR', 'billing.run_billing'),
+        ('ADMINISTRATIVO', 'billing.select_payment_plan'),
+        ('DIRECTOR', 'billing.select_payment_plan'),
         ('DIRECTOR', 'billing.set_late_payment_settings'),
         ('ADMINISTRATIVO', 'billing.simulate_monthly_run'),
         ('DIRECTOR', 'billing.simulate_monthly_run'),

@@ -23,7 +23,7 @@ public class OverdueContactListController {
     }
 
     @GetMapping("/contact-list")
-    @RequiresPermission(code = "billing.read_overdue_contacts", legacyRoles = "ROLE_ADMINISTRATIVO,ROLE_DIRECTOR")
+    @RequiresPermission(code = "billing.read_overdue_contacts")
     public OverdueContactPageResponse list(@RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "20") int size,
                                            @RequestParam(required = false) Currency currency, @RequestParam(required = false) Integer minDaysOverdue,
                                            @RequestParam(required = false) Integer minOverdueInstallments, @RequestParam(defaultValue = "false") boolean onlyNewlyListed,
