@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { toast } from 'sonner';
+import { toast } from '@/components/ui/toast-store';
 import { describeError } from '@/api/describeError';
 import { DOMAIN_ERROR_MESSAGES } from '@/api/domainErrorMessages';
 import ConfirmActionDialog from '@/components/ConfirmActionDialog';

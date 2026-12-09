@@ -1,7 +1,7 @@
 import { useMemo, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft, TriangleAlert } from 'lucide-react';
-import { toast } from 'sonner';
+import { toast } from '@/components/ui/toast-store';
 import ConfirmActionDialog from '@/components/ConfirmActionDialog';
 import { EmptyState } from '@/components/EmptyState';
 import { StickyActionBar } from '@/components/StickyActionBar';

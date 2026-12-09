@@ -6,7 +6,7 @@ import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { validateDocument } from '@/lib/documentType';
-import { toast } from 'sonner';
+import { toast } from '@/components/ui/toast-store';
 import { Notice } from '@/components/Notice';
 import { PageContainer } from '@/components/PageContainer';
 import { Card } from '@/components/Card';

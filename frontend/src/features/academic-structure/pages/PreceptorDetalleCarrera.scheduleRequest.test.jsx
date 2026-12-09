@@ -9,7 +9,7 @@ import { renderWithProviders } from '@/test/renderWithProviders';
 import { PreceptorDetalleCarrera } from './PreceptorDetalleCarrera';
 
 const { toastMock } = vi.hoisted(() => ({ toastMock: { success: vi.fn(), error: vi.fn() } }));
-vi.mock('sonner', () => ({ toast: toastMock }));
+vi.mock('@/components/ui/toast-store', () => ({ toast: toastMock }));
 
 const API = 'http://localhost:8080';
 

@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
-import { toast } from 'sonner';
+import { toast } from '@/components/ui/toast-store';
 import { server } from '@/test/mocks/server';
 import { takeContractDeviations } from '@/test/contract/withContract';
 import { axe } from '@/test/axe';
@@ -12,7 +12,7 @@ import { restoreViewport, useCompactViewport } from '@/test/compactViewport';
 import { informativeSession } from '@/test/mocks/informativeSessionHandlers';
 import { InformativeSessionsManagement } from '@/features/informative-sessions/pages/InformativeSessionsManagement';
 
-vi.mock('sonner', async (importOriginal) => ({ ...(await importOriginal()), toast: { success: vi.fn(), error: vi.fn() } }));
+vi.mock('@/components/ui/toast-store', async (importOriginal) => ({ ...(await importOriginal()), toast: { success: vi.fn(), error: vi.fn() } }));
 
 const API = 'http://localhost:8080';
 

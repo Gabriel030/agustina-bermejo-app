@@ -16,7 +16,7 @@ import { useAuth } from '@/context/AuthContext';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from '@/components/ui/table';
-import { toast } from 'sonner';
+import { toast } from '@/components/ui/toast-store';
 import { apiFetchBlob } from '@/api/client';
 import {
   FEE_TYPE_LABELS,

@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { toast } from 'sonner';
+import { toast } from '@/components/ui/toast-store';
 import { ChangesTable } from '@/components/ChangesTable';
 import { EmptyState } from '@/components/EmptyState';
 import { Notice } from '@/components/Notice';

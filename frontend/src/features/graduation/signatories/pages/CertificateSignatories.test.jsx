@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
-import { Toaster } from 'sonner';
+import { Toaster } from '@/components/ui/toaster';
 import { server } from '@/test/mocks/server';
 import { renderWithProviders } from '@/test/renderWithProviders';
 import { axe } from '@/test/axe';
@@ -318,7 +318,7 @@ describe('CertificateSignatories', () => {
 
     await user.upload(await screen.findByLabelText('Archivo de firma'), makeFile());
 
-    expect(await screen.findByRole('alert')).toHaveTextContent('La firma debe ser un PNG de hasta 2 MB.');
+    expect(await screen.findByText('La firma debe ser un PNG de hasta 2 MB.')).toBeInTheDocument();
     expect(uploads).toHaveLength(0);
   });
 

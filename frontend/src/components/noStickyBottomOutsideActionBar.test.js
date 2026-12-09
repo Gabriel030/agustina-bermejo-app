@@ -7,6 +7,7 @@ const SELF_FILE = join(import.meta.dirname, 'noStickyBottomOutsideActionBar.test
 const SOURCE_FILE_PATTERN = /\.(jsx?|tsx?)$/;
 const PINNED_BOTTOM_PATTERN_STICKY_OR_FIXED = /\b(sticky|fixed)\b[^"'`]*\bbottom-/;
 const ALLOWED_PINNED_BOTTOM_FILES_PENDING_MIGRATION = ['components/StickyActionBar.jsx', 'components/ui/sheet.jsx'];
+const FLOATING_NOTIFICATION_FILES = ['components/ui/toaster.jsx'];
 
 function sourceFiles(directory) {
   return readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
@@ -35,6 +36,7 @@ describe('sticky bottom action bars', () => {
     const usages = sourceFiles(SRC_DIR)
       .filter((path) => path !== SELF_FILE)
       .filter((path) => !ALLOWED_PINNED_BOTTOM_FILES_PENDING_MIGRATION.includes(relativePath(path)))
+      .filter((path) => !FLOATING_NOTIFICATION_FILES.includes(relativePath(path)))
       .flatMap(stickyBottomUsagesIn);
     expect(usages).toEqual([]);
   });

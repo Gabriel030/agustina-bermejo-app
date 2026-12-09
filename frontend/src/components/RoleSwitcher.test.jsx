@@ -3,7 +3,7 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { Home } from 'lucide-react';
-import { toast } from 'sonner';
+import { toast } from '@/components/ui/toast-store';
 import { RoleSwitcher } from '@/components/RoleSwitcher';
 import { RoleSync } from '@/components/RoleSync';
 import { Sidebar } from '@/components/Sidebar';
@@ -21,7 +21,7 @@ vi.mock('@/context/ThemeContext', () => ({
   useTheme: () => ({ tema: 'light', alternarTema: vi.fn() }),
 }));
 
-vi.mock('sonner', () => ({ toast: vi.fn() }));
+vi.mock('@/components/ui/toast-store', () => ({ toast: vi.fn() }));
 
 const ITEMS = [{ to: '/docente/inicio', label: 'Inicio', icon: Home }];
 

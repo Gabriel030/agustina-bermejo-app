@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { ChevronsUpDownIcon, Plus } from 'lucide-react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { toast } from 'sonner';
+import { toast } from '@/components/ui/toast-store';
 import { PageContainer } from '@/components/PageContainer';
 import { Card } from '@/components/Card';
 import { StatCard } from '@/components/StatCard';

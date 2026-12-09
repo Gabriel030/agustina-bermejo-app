@@ -11,7 +11,7 @@ import { restoreViewport, useCompactViewport } from '@/test/compactViewport';
 import { PermissionsPage } from './PermissionsPage';
 
 const toastMock = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn() }));
-vi.mock('sonner', async (importOriginal) => ({ ...(await importOriginal()), toast: toastMock }));
+vi.mock('@/components/ui/toast-store', async (importOriginal) => ({ ...(await importOriginal()), toast: toastMock }));
 
 const API = 'http://localhost:8080';
 const VALID_REASON = 'Pasa a trabajar en administración';

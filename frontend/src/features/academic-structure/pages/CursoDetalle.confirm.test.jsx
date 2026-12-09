@@ -8,9 +8,9 @@ import { errorBody } from '@/test/fixtures/errors';
 import { renderWithProviders } from '@/test/renderWithProviders';
 import { CursoDetalle } from './CursoDetalle';
 
-import { toast } from 'sonner';
+import { toast } from '@/components/ui/toast-store';
 
-vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
+vi.mock('@/components/ui/toast-store', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 
 const API = 'http://localhost:8080';
 

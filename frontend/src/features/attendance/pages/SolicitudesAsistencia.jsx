@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Undo2 } from 'lucide-react';
 import { useSearchParams } from 'react-router-dom';
-import { toast } from 'sonner';
+import { toast } from '@/components/ui/toast-store';
 import { apiFetchBlob } from '@/api/client';
 import { describeError } from '@/api/describeError';
 import { PageContainer } from '@/components/PageContainer';

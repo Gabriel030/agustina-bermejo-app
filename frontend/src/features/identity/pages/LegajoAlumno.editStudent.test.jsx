@@ -15,7 +15,7 @@ vi.mock('@/context/AuthContext', () => ({
   useAuth: () => ({ usuario: { roles: auth.roles } }),
 }));
 
-vi.mock('sonner', async (importOriginal) => ({ ...(await importOriginal()), toast: toasts }));
+vi.mock('@/components/ui/toast-store', async (importOriginal) => ({ ...(await importOriginal()), toast: toasts }));
 
 const API = 'http://localhost:8080';
 

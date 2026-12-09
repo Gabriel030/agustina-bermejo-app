@@ -18,7 +18,7 @@ import {
 import { StaffClosureSheet } from './StaffClosureSheet';
 
 const toastMock = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn() }));
-vi.mock('sonner', async (importOriginal) => ({ ...(await importOriginal()), toast: toastMock }));
+vi.mock('@/components/ui/toast-store', async (importOriginal) => ({ ...(await importOriginal()), toast: toastMock }));
 
 function renderSheet(role, sheet = closureSheet()) {
   mockClosureSheetEndpoints(server, sheet);

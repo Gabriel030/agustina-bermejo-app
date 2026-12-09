@@ -24,7 +24,7 @@ const auth = vi.hoisted(() => ({ usuario: { roles: ['DIRECTOR'] } }));
 vi.mock('@/context/AuthContext', () => ({ useAuth: () => ({ usuario: auth.usuario }) }));
 
 const toast = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn() }));
-vi.mock('sonner', async (importOriginal) => ({ ...(await importOriginal()), toast }));
+vi.mock('@/components/ui/toast-store', async (importOriginal) => ({ ...(await importOriginal()), toast }));
 
 const PENDING = ['Proveedor de WhatsApp configurado', 'Número de WhatsApp Business verificado con Meta', 'Plantillas aprobadas por Meta'];
 

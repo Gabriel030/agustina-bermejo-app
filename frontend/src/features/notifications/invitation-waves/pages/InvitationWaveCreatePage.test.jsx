@@ -10,7 +10,7 @@ import { invitationWaveHandlers } from '../test/handlers';
 import { renderInvitationScreen } from '../test/render';
 
 const toastMock = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn() }));
-vi.mock('sonner', () => ({ toast: toastMock }));
+vi.mock('@/components/ui/toast-store', () => ({ toast: toastMock }));
 
 
 beforeEach(() => {

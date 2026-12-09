@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { MoreHorizontal, RotateCw } from 'lucide-react';
-import { toast } from 'sonner';
+import { toast } from '@/components/ui/toast-store';
 import { EmptyState } from '@/components/EmptyState';
 import { StatusPill } from '@/components/StatusPill';
 import { DataTable } from '@/components/table/DataTable';

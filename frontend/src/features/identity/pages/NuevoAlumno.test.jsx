@@ -12,7 +12,7 @@ import { NuevoAlumno } from './NuevoAlumno';
 import { addDays, addYears, installFixedClock } from '@/test/fixedClock';
 
 const toastMock = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn() }));
-vi.mock('sonner', async (importOriginal) => ({ ...(await importOriginal()), toast: toastMock }));
+vi.mock('@/components/ui/toast-store', async (importOriginal) => ({ ...(await importOriginal()), toast: toastMock }));
 
 const authMock = vi.hoisted(() => ({ roles: ['PRECEPTOR'] }));
 vi.mock('@/context/AuthContext', () => ({
