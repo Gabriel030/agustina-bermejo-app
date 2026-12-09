@@ -37,7 +37,7 @@ public class RegularCertificateRequestController {
     }
 
     @PostMapping("/{id}/reject")
-    @RequiresPermission(code = "certificate.regular_requests_reject", legacyRoles = "ROLE_ADMINISTRATIVO,ROLE_DIRECTOR")
+    @RequiresPermission(code = "certificate.regular_requests_reject")
     public RegularCertificateRequestResponse reject(@PathVariable Long id, @Valid @RequestBody RejectRegularCertificateRequest request) {
         return rejectUseCase.reject(id, request.reason());
     }
@@ -45,7 +45,7 @@ public class RegularCertificateRequestController {
     @ApiResponse(responseCode = "200", description = "Pedidos de constancia, el más nuevo primero; el total sin paginar viaja en el header X-Total-Count",
             headers = @Header(name = "X-Total-Count", description = "Cantidad total que cumple el filtro, sin paginar", schema = @Schema(type = "integer", format = "int64")))
     @GetMapping
-    @RequiresPermission(code = "certificate.regular_requests_view", legacyRoles = "ROLE_ADMINISTRATIVO,ROLE_DIRECTOR")
+    @RequiresPermission(code = "certificate.regular_requests_view")
     public ResponseEntity<List<RegularCertificateRequestResponse>> list(@RequestParam(required = false) Long studentId,
                                                                         @RequestParam(required = false) RegularRequestOutcome outcome,
                                                                         @RequestParam(required = false) Integer page,

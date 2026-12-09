@@ -42,7 +42,7 @@ public class GraduationCertificateReviewController {
     }
 
     @GetMapping
-    @RequiresPermission(code = "graduation.review_imported_certificate", legacyRoles = "ROLE_DIRECTOR")
+    @RequiresPermission(code = "graduation.review_imported_certificate")
     public Page<GraduationCertificateReviewResponse> list(
             @RequestParam(required = false) CertificateReviewStatus status,
             @RequestParam(required = false) String query,
@@ -51,20 +51,20 @@ public class GraduationCertificateReviewController {
     }
 
     @PostMapping("/{graduationRequestId}/enable")
-    @RequiresPermission(code = "graduation.review_imported_certificate", legacyRoles = "ROLE_DIRECTOR")
+    @RequiresPermission(code = "graduation.review_imported_certificate")
     public GraduationCertificateReviewResponse enable(@PathVariable Long graduationRequestId) {
         return enableCertificate.enable(graduationRequestId);
     }
 
     @PostMapping("/{graduationRequestId}/disable")
-    @RequiresPermission(code = "graduation.review_imported_certificate", legacyRoles = "ROLE_DIRECTOR")
+    @RequiresPermission(code = "graduation.review_imported_certificate")
     public GraduationCertificateReviewResponse disable(@PathVariable Long graduationRequestId,
                                                        @Valid @RequestBody DisableGraduationCertificateRequest request) {
         return disableCertificate.disable(graduationRequestId, request.reason());
     }
 
     @PostMapping("/batch")
-    @RequiresPermission(code = "graduation.review_imported_certificate", legacyRoles = "ROLE_DIRECTOR")
+    @RequiresPermission(code = "graduation.review_imported_certificate")
     public GraduationCertificateReviewBatchResponse decideBatch(@Valid @RequestBody DecideGraduationCertificateReviewBatchRequest request) {
         return decideBatch.decideBatch(request);
     }

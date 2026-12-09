@@ -26,13 +26,13 @@ public class RegularCertificateSettingsController {
     }
 
     @GetMapping
-    @RequiresPermission(code = "certificate.regular_settings_view", legacyRoles = "ROLE_ADMINISTRATIVO,ROLE_DIRECTOR")
+    @RequiresPermission(code = "certificate.regular_settings_view")
     public RegularCertificateSettingsResponse get() {
         return getUseCase.get();
     }
 
     @PutMapping
-    @RequiresPermission(code = "certificate.regular_settings_manage", legacyRoles = "ROLE_DIRECTOR")
+    @RequiresPermission(code = "certificate.regular_settings_manage")
     public RegularCertificateSettingsResponse update(@Valid @RequestBody UpdateRegularCertificateSettingsRequest request) {
         return updateUseCase.update(request);
     }

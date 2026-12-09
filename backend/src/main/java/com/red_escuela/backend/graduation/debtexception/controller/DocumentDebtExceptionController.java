@@ -47,13 +47,13 @@ public class DocumentDebtExceptionController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    @RequiresPermissionWithoutInheritance(code = "document.debt-exception.issue", legacyRoles = "DIRECTOR,ADMINISTRATIVO")
+    @RequiresPermissionWithoutInheritance(code = "document.debt-exception.issue")
     public DebtExceptionResponse issue(@Valid @RequestBody IssueDebtExceptionRequest request) {
         return issueUseCase.issue(request);
     }
 
     @GetMapping
-    @RequiresPermissionWithoutInheritance(code = "document.debt-exception.issue", legacyRoles = "DIRECTOR,ADMINISTRATIVO")
+    @RequiresPermissionWithoutInheritance(code = "document.debt-exception.issue")
     public Page<DebtExceptionResponse> list(@RequestParam(required = false) DebtExceptionStatus status,
                                             @RequestParam(required = false) Long studentId,
                                             @PageableDefault(size = 50) Pageable pageable) {
@@ -62,7 +62,7 @@ public class DocumentDebtExceptionController {
 
     @GetMapping("/{id}/pdf")
     @ApiResponse(responseCode = "200", content = @Content(mediaType = "application/pdf", schema = @Schema(type = "string", format = "binary")))
-    @RequiresPermissionWithoutInheritance(code = "document.debt-exception.issue", legacyRoles = "DIRECTOR,ADMINISTRATIVO")
+    @RequiresPermissionWithoutInheritance(code = "document.debt-exception.issue")
     public ResponseEntity<byte[]> pdf(@PathVariable Long id) {
         DebtExceptionPdf pdf = pdfUseCase.pdfOf(id);
         return ResponseEntity.ok()

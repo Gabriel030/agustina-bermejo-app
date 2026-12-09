@@ -78,7 +78,7 @@ public class CertificateSignatoryController {
     }
 
     @GetMapping
-    @RequiresPermission(code = "certificate.signers_view", legacyRoles = "ROLE_ADMINISTRATIVO,ROLE_DIRECTOR")
+    @RequiresPermission(code = "certificate.signers_view")
     public Page<CertificateSignatorySummaryResponse> list(
             @RequestParam(required = false) Boolean active,
             @RequestParam(required = false) String q,
@@ -88,40 +88,40 @@ public class CertificateSignatoryController {
     }
 
     @GetMapping("/{id}")
-    @RequiresPermission(code = "certificate.signers_view", legacyRoles = "ROLE_ADMINISTRATIVO,ROLE_DIRECTOR")
+    @RequiresPermission(code = "certificate.signers_view")
     public CertificateSignatoryDetailResponse get(@PathVariable Long id) {
         return getUseCase.get(id);
     }
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    @RequiresPermission(code = "certificate.signers_manage", legacyRoles = "ROLE_DIRECTOR")
+    @RequiresPermission(code = "certificate.signers_manage")
     public CertificateSignatoryDetailResponse create(@Valid @RequestBody SaveCertificateSignatoryRequest request) {
         return createUseCase.create(request);
     }
 
     @PutMapping("/{id}")
-    @RequiresPermission(code = "certificate.signers_manage", legacyRoles = "ROLE_DIRECTOR")
+    @RequiresPermission(code = "certificate.signers_manage")
     public CertificateSignatoryDetailResponse update(@PathVariable Long id,
                                                      @Valid @RequestBody SaveCertificateSignatoryRequest request) {
         return updateUseCase.update(id, request);
     }
 
     @PostMapping("/{id}/deactivate")
-    @RequiresPermission(code = "certificate.signers_manage", legacyRoles = "ROLE_DIRECTOR")
+    @RequiresPermission(code = "certificate.signers_manage")
     public CertificateSignatoryDetailResponse deactivate(@PathVariable Long id) {
         return deactivateUseCase.deactivate(id);
     }
 
     @PostMapping("/{id}/activate")
-    @RequiresPermission(code = "certificate.signers_manage", legacyRoles = "ROLE_DIRECTOR")
+    @RequiresPermission(code = "certificate.signers_manage")
     public CertificateSignatoryDetailResponse activate(@PathVariable Long id) {
         return activateUseCase.activate(id);
     }
 
     @Operation(description = "Solo PNG, hasta 2 MB (se valida por magic bytes); la imagen no se guarda en la auditoría")
     @PutMapping(value = "/{id}/signature", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    @RequiresPermission(code = "certificate.signers_manage", legacyRoles = "ROLE_DIRECTOR")
+    @RequiresPermission(code = "certificate.signers_manage")
     public CertificateSignatoryDetailResponse uploadSignature(@PathVariable Long id,
                                                               @RequestPart("file") MultipartFile file) throws IOException {
         return uploadSignatureUseCase.upload(id,
@@ -129,14 +129,14 @@ public class CertificateSignatoryController {
     }
 
     @DeleteMapping("/{id}/signature")
-    @RequiresPermission(code = "certificate.signers_manage", legacyRoles = "ROLE_DIRECTOR")
+    @RequiresPermission(code = "certificate.signers_manage")
     public CertificateSignatoryDetailResponse deleteSignature(@PathVariable Long id) {
         return deleteSignatureUseCase.delete(id);
     }
 
     @GetMapping("/{id}/signature")
     @ApiResponse(responseCode = "200", content = @Content(mediaType = "image/png", schema = @Schema(type = "string", format = "binary")))
-    @RequiresPermission(code = "certificate.signers_view", legacyRoles = "ROLE_ADMINISTRATIVO,ROLE_DIRECTOR")
+    @RequiresPermission(code = "certificate.signers_view")
     public ResponseEntity<byte[]> signature(@PathVariable Long id) {
         SignatorySignatureContent signature = getSignatureUseCase.get(id);
         return ResponseEntity.ok()

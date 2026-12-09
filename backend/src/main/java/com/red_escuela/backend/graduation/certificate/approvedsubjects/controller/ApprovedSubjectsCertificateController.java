@@ -21,7 +21,7 @@ public class ApprovedSubjectsCertificateController {
     }
 
     @PostMapping("/approved-subjects-certificates/{id}/revoke")
-    @RequiresPermission(code = "certificate.revoke", legacyRoles = "ROLE_DIRECTOR")
+    @RequiresPermission(code = "certificate.revoke")
     public ApprovedSubjectsCertificateResponse revoke(@PathVariable Long id, @Valid @RequestBody RevokeApprovedSubjectsCertificateRequest request) {
         return revokeUseCase.revoke(id, request.reason());
     }

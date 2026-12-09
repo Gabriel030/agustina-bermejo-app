@@ -60,7 +60,6 @@ DIRECTOR,POST /exam-boards/{id}/registrations,DENIED,ALLOWED,#1216
 DIRECTOR,POST /exam-boards/{id}/reschedule,DENIED,ALLOWED,#1216
 DIRECTOR,POST /exam-boards/{id}/tribunal,DENIED,ALLOWED,#1216
 DIRECTOR,POST /grade-items/{id}/recovery,DENIED,ALLOWED,#1216
-DIRECTOR,POST /graduation-requests/{id}/verify-debt,DENIED,ALLOWED,#1216
 DIRECTOR,POST /holidays,DENIED,ALLOWED,#1216
 DIRECTOR,POST /program-enrollment-applications/{id}/approve,DENIED,ALLOWED,#1216
 DIRECTOR,POST /program-enrollment-applications/{id}/reject,DENIED,ALLOWED,#1216
