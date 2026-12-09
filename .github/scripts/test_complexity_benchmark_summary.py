@@ -106,6 +106,30 @@ class ComplexityBenchmarkSummaryTest(unittest.TestCase):
     def test_repository_calls_line_is_ignored(self):
         self.assertNotIn("B2", [k for k in summary.parse_benchmarks(CALLS_LINE)])
 
+    def test_print_enforced_follows_the_single_enforcement_date(self):
+        import contextlib
+        import io
+
+        def printed(today):
+            buffer = io.StringIO()
+            with contextlib.redirect_stdout(buffer):
+                code = summary.main(["--print-enforced", "--today", today])
+            self.assertEqual(0, code)
+            return buffer.getvalue().strip()
+
+        self.assertEqual("false", printed(summary.ENFORCE_FROM.replace("-23", "-22")))
+        self.assertEqual("true", printed(summary.ENFORCE_FROM))
+
+    def test_the_nightly_record_job_only_requires_the_gate_once_enforced(self):
+        workflow = os.path.join(HERE, "..", "workflows", "nightly-tests.yml")
+        with open(workflow, encoding="utf-8") as handle:
+            text = handle.read()
+        self.assertIn(
+            "(needs.complexity-benchmarks.outputs.enforced != 'true' || needs.complexity-benchmarks.result == 'success')", text)
+        self.assertIn("enforced: ${{ steps.mode.outputs.enforced }}", text)
+        self.assertNotIn("COMPLEXITY_ENFORCE_FROM", text)
+        self.assertNotIn("2026-12-23", text)
+
 
 if __name__ == "__main__":
     unittest.main()

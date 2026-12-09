@@ -7,6 +7,7 @@ import sys
 EXPECTED_BENCHMARKS = ("B1", "B1b", "B2", "B3", "B5", "B6", "B7", "B8", "B9", "B10")
 INFORMATIVE_ONLY = {"B5": "cuadrático por diseño: franjas por sección acotadas a ~5"}
 DEFAULT_THRESHOLD = 25.0
+ENFORCE_FROM = "2026-12-23"
 NOISE_FLOOR_MS = 0.05
 
 LINE = re.compile(r"^BENCH (\S+) (.+?) \| (n=\d+: .+)$")
@@ -90,17 +91,24 @@ def is_enforced(enforce_from, today):
 
 def main(argv=None):
     parser = argparse.ArgumentParser()
-    parser.add_argument("log")
+    parser.add_argument("log", nargs="?")
     parser.add_argument("--summary-out")
     parser.add_argument("--threshold", type=float, default=DEFAULT_THRESHOLD)
-    parser.add_argument("--enforce-from", default="1970-01-01")
+    parser.add_argument("--enforce-from", default=ENFORCE_FROM)
+    parser.add_argument("--print-enforced", action="store_true")
     parser.add_argument("--today", default=None)
     args = parser.parse_args(argv)
 
-    with open(args.log, encoding="utf-8", errors="replace") as handle:
-        benchmarks = parse_benchmarks(handle.read())
     today = datetime.date.fromisoformat(args.today) if args.today else datetime.date.today()
     enforced = is_enforced(args.enforce_from, today)
+    if args.print_enforced:
+        print("true" if enforced else "false")
+        return 0
+    if not args.log:
+        parser.error("log is required")
+
+    with open(args.log, encoding="utf-8", errors="replace") as handle:
+        benchmarks = parse_benchmarks(handle.read())
     summary, violations = render(benchmarks, args.threshold, enforced)
     print(summary)
     if args.summary_out:
