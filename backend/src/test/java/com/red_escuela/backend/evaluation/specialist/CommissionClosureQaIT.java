@@ -671,12 +671,15 @@ class CommissionClosureQaIT extends AbstractIntegrationTest {
         for (Long allowed : List.of(admin, director)) {
             assertThat(statusOf(allowed, get("/commission-closures"))).isEqualTo(200);
         }
-        for (Long denied : List.of(preceptor, admin, director, student)) {
+        assertThat(statusOf(director, post(sectionPath + "/closure/confirm"))).isEqualTo(404);
+        assertThat(statusOf(director, json(put(sectionPath + "/closure/students/" + enrollmentId + "/observation"),
+                "{\"observation\":\"Observación\"}"))).isEqualTo(404);
+        for (Long denied : List.of(preceptor, admin, student)) {
             assertThat(statusOf(denied, post(sectionPath + "/closure/confirm"))).isEqualTo(403);
             assertThat(statusOf(denied, json(put(sectionPath + "/closure/students/" + enrollmentId + "/observation"),
                     "{\"observation\":\"Observación\"}"))).isEqualTo(403);
         }
-        for (Long denied : List.of(owner, otherTeacher, preceptor, director, student)) {
+        for (Long denied : List.of(owner, otherTeacher, preceptor, student)) {
             assertThat(statusOf(denied, json(post(sectionPath + "/closure/approve"), APPROVE_BODY))).isEqualTo(403);
         }
         for (Long denied : List.of(owner, preceptor, admin, student)) {
