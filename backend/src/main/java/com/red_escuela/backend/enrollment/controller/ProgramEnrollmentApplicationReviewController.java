@@ -43,13 +43,13 @@ public class ProgramEnrollmentApplicationReviewController {
     }
 
     @GetMapping("/program-enrollment-applications/pending")
-    @RequiresPermission(code = "enrollment.read_program_applications", legacyRoles = "ROLE_PRECEPTOR,ROLE_ADMINISTRATIVO")
+    @RequiresPermission(code = "enrollment.read_program_applications")
     public List<ProgramEnrollmentApplicationResponse> pending() {
         return listPendingUseCase.list();
     }
 
     @GetMapping("/program-enrollment-applications/history")
-    @RequiresPermission(code = "enrollment.read_program_applications", legacyRoles = "ROLE_PRECEPTOR,ROLE_ADMINISTRATIVO")
+    @RequiresPermission(code = "enrollment.read_program_applications")
     public ProgramEnrollmentApplicationPage history(
             @RequestParam(required = false) String status,
             @RequestParam(required = false) String search,
@@ -58,19 +58,19 @@ public class ProgramEnrollmentApplicationReviewController {
     }
 
     @GetMapping("/program-enrollment-applications/{id}")
-    @RequiresPermission(code = "enrollment.read_program_applications", legacyRoles = "ROLE_PRECEPTOR,ROLE_ADMINISTRATIVO")
+    @RequiresPermission(code = "enrollment.read_program_applications")
     public ProgramEnrollmentApplicationResponse get(@PathVariable Long id) {
         return getApplicationUseCase.get(id);
     }
 
     @GetMapping("/program-enrollment-applications/{id}/approval-check")
-    @RequiresPermission(code = "enrollment.read_program_applications", legacyRoles = "ROLE_PRECEPTOR,ROLE_ADMINISTRATIVO")
+    @RequiresPermission(code = "enrollment.read_program_applications")
     public ProgramEnrollmentApplicationApprovalCheckResponse approvalCheck(@PathVariable Long id) {
         return approvalCheckUseCase.get(id);
     }
 
     @GetMapping("/program-enrollment-applications/{id}/documents/{documentId}/file")
-    @RequiresPermission(code = "enrollment.read_program_applications", legacyRoles = "ROLE_PRECEPTOR,ROLE_ADMINISTRATIVO")
+    @RequiresPermission(code = "enrollment.read_program_applications")
     public ResponseEntity<byte[]> documentFile(@PathVariable Long id, @PathVariable Long documentId) {
         ProgramApplicationDocumentFile file = documentUseCase.get(id, documentId);
         return ResponseEntity.ok()

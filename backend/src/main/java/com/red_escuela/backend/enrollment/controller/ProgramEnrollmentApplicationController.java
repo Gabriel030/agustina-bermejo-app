@@ -112,14 +112,14 @@ public class ProgramEnrollmentApplicationController {
     }
 
     @GetMapping("/program-enrollment-applications")
-    @RequiresPermission(code = "enrollment.read_program_applications", legacyRoles = "ROLE_PRECEPTOR,ROLE_ADMINISTRATIVO")
+    @RequiresPermission(code = "enrollment.read_program_applications")
     public List<ProgramEnrollmentApplicationResponse> listPending() {
         return listPendingProgramEnrollmentApplicationsUseCase.list().stream()
                 .map(ProgramEnrollmentApplicationResponse::withoutAdmissionInvoice).toList();
     }
 
     @PostMapping("/program-enrollment-applications/{id}/approve")
-    @RequiresPermission(code = "enrollment.review_program_application", legacyRoles = "ROLE_PRECEPTOR,ROLE_ADMINISTRATIVO")
+    @RequiresPermission(code = "enrollment.review_program_application")
     public ProgramEnrollmentApplicationResponse approve(@PathVariable Long id,
                                                         @RequestHeader(value = "Idempotency-Key", required = false) String idempotencyKey) {
         Person decidedBy = currentPersonService.resolveCurrentPerson();
@@ -128,7 +128,7 @@ public class ProgramEnrollmentApplicationController {
     }
 
     @PostMapping("/program-enrollment-applications/{id}/reject")
-    @RequiresPermission(code = "enrollment.review_program_application", legacyRoles = "ROLE_PRECEPTOR,ROLE_ADMINISTRATIVO")
+    @RequiresPermission(code = "enrollment.review_program_application")
     public ProgramEnrollmentApplicationResponse reject(
             @PathVariable Long id, @Valid @RequestBody RejectProgramEnrollmentApplicationRequest request,
             @RequestHeader(value = "Idempotency-Key", required = false) String idempotencyKey) {

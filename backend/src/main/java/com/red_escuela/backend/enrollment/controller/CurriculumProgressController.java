@@ -39,7 +39,7 @@ public class CurriculumProgressController {
     }
 
     @GetMapping("/program-enrollments/{id}/progress/subjects")
-    @RequiresPermission(code = "enrollment.read_program_enrollments", legacyRoles = "ROLE_PRECEPTOR,ROLE_ADMINISTRATIVO,ROLE_DIRECTOR")
+    @RequiresPermission(code = "enrollment.read_program_enrollments")
     public CurriculumProgressResponse getCurriculumProgress(@PathVariable Long id) {
         return readCurriculumProgressUseCase.read(id);
     }
@@ -50,7 +50,7 @@ public class CurriculumProgressController {
     }
 
     @GetMapping("/program-enrollments/{id}/progress/projection")
-    @RequiresPermission(code = "enrollment.read_program_enrollments", legacyRoles = "ROLE_PRECEPTOR,ROLE_ADMINISTRATIVO,ROLE_DIRECTOR")
+    @RequiresPermission(code = "enrollment.read_program_enrollments")
     public GraduationProjectionResponse getGraduationProjection(@PathVariable Long id) {
         return readGraduationProjectionUseCase.read(id);
     }

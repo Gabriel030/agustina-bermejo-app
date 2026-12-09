@@ -27,7 +27,7 @@ public class StudentDocumentController {
     }
 
     @GetMapping("/{id}/documents")
-    @RequiresPermission(code = "enrollment.read_prospects", legacyRoles = "ROLE_PRECEPTOR,ROLE_ADMINISTRATIVO,ROLE_DIRECTOR")
+    @RequiresPermission(code = "enrollment.read_prospects")
     @Operation(operationId = "Student_getDocuments")
     public List<StudentDocumentResponse> getDocuments(@PathVariable Long id) {
         studentExistenceChecker.requireExistingStudent(id);

@@ -4,10 +4,6 @@ com.red_escuela.backend.billing.configuration.usecase.CancelScheduledConfigurati
 com.red_escuela.backend.billing.controller.PaymentPlanSelectionController.selectForCourse(java.lang.Long, com.red_escuela.backend.billing.dto.SelectPaymentPlanRequest) decides by role in @PreAuthorize
 com.red_escuela.backend.billing.controller.PaymentPlanSelectionController.selectForProgram(java.lang.Long, com.red_escuela.backend.billing.dto.SelectPaymentPlanRequest) decides by role in @PreAuthorize
 com.red_escuela.backend.billing.controller.ProgramYearBillingTemplateController.listCohorts(java.lang.Long) decides by role in @PreAuthorize
-com.red_escuela.backend.enrollment.controller.DirectorApprovalRequestController.approve(java.lang.Long, com.red_escuela.backend.enrollment.dto.DecideDirectorApprovalRequestRequest) decides by role in @PreAuthorize
-com.red_escuela.backend.enrollment.controller.DirectorApprovalRequestController.get(java.lang.Long) decides by role in @PreAuthorize
-com.red_escuela.backend.enrollment.controller.DirectorApprovalRequestController.list(com.red_escuela.backend.enrollment.entity.DirectorApprovalRequestStatus) decides by role in @PreAuthorize
-com.red_escuela.backend.enrollment.controller.DirectorApprovalRequestController.reject(java.lang.Long, com.red_escuela.backend.enrollment.dto.DecideDirectorApprovalRequestRequest) decides by role in @PreAuthorize
 com.red_escuela.backend.graduation.certificate.template.controller.CertificateTemplateController.preview(com.red_escuela.backend.graduation.certificate.entity.GraduationCertificateKind, com.red_escuela.backend.graduation.certificate.template.dto.PreviewCertificateTemplateRequest) decides by role in @PreAuthorize
 com.red_escuela.backend.graduation.certificate.template.controller.DocumentCertificateTemplateController.preview(com.red_escuela.backend.graduation.certificate.template.dto.DocumentTemplateType, com.red_escuela.backend.graduation.certificate.template.dto.PreviewCertificateTemplateRequest) decides by role in @PreAuthorize
 com.red_escuela.backend.identity.controller.PermissionController.getCatalog() decides by role in @PreAuthorize
