@@ -3,7 +3,7 @@ import { errorBody } from '@/test/fixtures/errors';
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
-import { Toaster } from 'sonner';
+import { Toaster } from '@/components/ui/toaster';
 import { constanciasHandlers } from '@/test/mocks/constanciasHandlers';
 import { server } from '@/test/mocks/server';
 import { curriculumProgressHandlers } from '@/test/mocks/handlers';

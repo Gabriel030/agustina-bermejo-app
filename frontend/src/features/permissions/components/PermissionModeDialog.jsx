@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { AlertTriangle, Info } from 'lucide-react';
-import { toast } from 'sonner';
+import { toast } from '@/components/ui/toast-store';
 import { describeMutationFailure } from '@/api/mutationErrorPolicy';
 import { StatusPill } from '@/components/StatusPill';
 import { Button } from '@/components/ui/button';

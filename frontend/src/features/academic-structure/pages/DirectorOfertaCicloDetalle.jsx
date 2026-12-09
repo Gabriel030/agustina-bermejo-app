@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { XCircle } from 'lucide-react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { toast } from 'sonner';
+import { toast } from '@/components/ui/toast-store';
 import { PageContainer } from '@/components/PageContainer';
 import { Card } from '@/components/Card';
 import { StatusPill } from '@/components/StatusPill';

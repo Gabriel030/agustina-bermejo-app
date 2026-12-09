@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
-import { toast } from 'sonner';
+import { toast } from '@/components/ui/toast-store';
 import { useAuth } from '@/context/AuthContext';
 import { readLastRole, roleLabel, selectableRoles, writeLastRole } from '@/lib/activeRole';
 

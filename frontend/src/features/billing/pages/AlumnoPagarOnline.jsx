@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { Navigate, useParams } from 'react-router-dom';
 import { usePaymentReturn } from '@/hooks/usePaymentReturn';
-import { toast } from 'sonner';
+import { toast } from '@/components/ui/toast-store';
 import { ChevronLeft, CreditCard, Loader2 } from 'lucide-react';
 import { Card } from '@/components/Card';
 import { PageContainer } from '@/components/PageContainer';

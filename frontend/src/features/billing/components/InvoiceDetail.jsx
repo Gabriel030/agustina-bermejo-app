@@ -2,7 +2,7 @@ import { Button } from '@/components/ui/button';
 import { Fragment } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { Copy, Receipt } from 'lucide-react';
-import { toast } from 'sonner';
+import { toast } from '@/components/ui/toast-store';
 import { StatusPill } from '@/components/StatusPill';
 import {
   INVOICE_DOCUMENT_STATUS_LABELS,

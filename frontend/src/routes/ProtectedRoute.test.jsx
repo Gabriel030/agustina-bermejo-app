@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
-import { toast } from 'sonner';
+import { toast } from '@/components/ui/toast-store';
 import { ProtectedRoute } from '@/routes/ProtectedRoute';
 import { readLastRole, writeLastRole } from '@/lib/activeRole';
 
@@ -11,7 +11,7 @@ vi.mock('@/context/AuthContext', () => ({
   useAuth: () => auth,
 }));
 
-vi.mock('sonner', () => ({ toast: vi.fn() }));
+vi.mock('@/components/ui/toast-store', () => ({ toast: vi.fn() }));
 
 function renderAt(path, rol) {
   return render(

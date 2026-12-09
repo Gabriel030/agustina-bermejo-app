@@ -5,12 +5,12 @@ import { http, HttpResponse } from 'msw';
 import { Routes, Route } from 'react-router-dom';
 import { server } from '@/test/mocks/server';
 import { renderWithProviders } from '@/test/renderWithProviders';
-import { toast } from 'sonner';
+import { toast } from '@/components/ui/toast-store';
 import { validateAgainstContract } from '@/test/contract/validateAgainstContract';
 import { BroadcastWizard } from './BroadcastWizard';
 import { seedWizardDraft } from './seedWizardDraft';
 
-vi.mock('sonner', () => ({ toast: { error: vi.fn(), success: vi.fn() } }));
+vi.mock('@/components/ui/toast-store', () => ({ toast: { error: vi.fn(), success: vi.fn() } }));
 
 const API = 'http://localhost:8080';
 

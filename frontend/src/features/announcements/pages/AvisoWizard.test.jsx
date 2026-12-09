@@ -6,7 +6,8 @@ import { Routes, Route } from 'react-router-dom';
 import { server } from '@/test/mocks/server';
 import { renderWithProviders } from '@/test/renderWithProviders';
 import { errorBody } from '@/test/fixtures/errors';
-import { Toaster, toast } from 'sonner';
+import { toast } from '@/components/ui/toast-store';
+import { Toaster } from '@/components/ui/toaster';
 import { AvisoWizard } from './AvisoWizard';
 
 const API = 'http://localhost:8080';

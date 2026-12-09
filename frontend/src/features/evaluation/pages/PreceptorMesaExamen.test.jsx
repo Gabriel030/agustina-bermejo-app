@@ -11,7 +11,7 @@ import { installFixedClock } from '@/test/fixedClock';
 
 vi.mock('@/lib/saveBlob', () => ({ saveBlob: vi.fn() }));
 const toastMock = vi.hoisted(() => ({ error: vi.fn(), success: vi.fn() }));
-vi.mock('sonner', async (importOriginal) => ({ ...(await importOriginal()), toast: toastMock }));
+vi.mock('@/components/ui/toast-store', async (importOriginal) => ({ ...(await importOriginal()), toast: toastMock }));
 
 const API = 'http://localhost:8080';
 

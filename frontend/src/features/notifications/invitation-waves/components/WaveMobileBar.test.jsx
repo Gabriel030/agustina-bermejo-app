@@ -9,7 +9,7 @@ import { renderInvitationScreen } from '../test/render';
 import { restoreViewport, useCompactViewport } from '@/test/compactViewport';
 
 const toastMock = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn() }));
-vi.mock('sonner', () => ({ toast: toastMock }));
+vi.mock('@/components/ui/toast-store', () => ({ toast: toastMock }));
 
 
 beforeEach(() => {

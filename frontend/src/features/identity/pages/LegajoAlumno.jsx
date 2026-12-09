@@ -12,7 +12,7 @@ import { describeError } from '@/api/describeError';
 import { useWithdrawStudent, useReactivateStudent, useResetStudentPassword } from '@/features/identity/hooks/useAccionesLegajo';
 import { StatusPill } from '@/components/StatusPill';
 import { Button } from '@/components/ui/button';
-import { toast } from 'sonner';
+import { toast } from '@/components/ui/toast-store';
 import { ModalMotivo } from '@/components/ModalMotivo';
 import { DarDeBajaModal } from '@/features/identity/components/DarDeBajaModal';
 import { ResetPasswordModal } from '@/features/identity/components/ResetPasswordModal';

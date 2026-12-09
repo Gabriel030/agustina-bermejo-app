@@ -5,16 +5,16 @@ import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { MemoryRouter } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { Toaster, toast } from 'sonner';
+import { toast } from '@/components/ui/toast-store';
+import { Toaster } from '@/components/ui/toaster';
 import { server } from '@/test/mocks/server';
 import { AuthProvider } from '@/context/AuthContext';
 import { MiPerfil } from '@/features/identity/pages/MiPerfil';
 
 const API = 'http://localhost:8080';
 
-afterEach(async () => {
+afterEach(() => {
   toast.dismiss();
-  await waitFor(() => expect(document.querySelector('[data-sonner-toast]')).toBeNull());
 });
 
 function renderProfile() {
@@ -252,7 +252,7 @@ describe('MiPerfil — cambio seguro de email y documento', () => {
     await user.type(document.getElementById('current-password'), 'mal');
     await user.click(screen.getByRole('button', { name: 'Confirmar cambios' }));
 
-    expect(await screen.findByRole('alert')).toHaveTextContent('La contraseña actual no es correcta.');
+    expect(await screen.findByText('La contraseña actual no es correcta.')).toBeInTheDocument();
     expect(document.getElementById('current-password')).toHaveAttribute('aria-invalid', 'true');
     expect(screen.queryByText(/Te enviamos un enlace/)).not.toBeInTheDocument();
   });

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { toast } from 'sonner';
+import { toast } from '@/components/ui/toast-store';
 import { Bell, RefreshCw } from 'lucide-react';
 import { describeError } from '@/api/describeError';
 import { ChangesTable } from '@/components/ChangesTable';

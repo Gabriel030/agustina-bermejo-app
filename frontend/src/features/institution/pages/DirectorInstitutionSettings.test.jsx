@@ -11,7 +11,7 @@ const API = 'http://localhost:8080';
 const URL = `${API}/institution/academic-settings`;
 
 const toast = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn() }));
-vi.mock('sonner', async (importOriginal) => ({ ...(await importOriginal()), toast }));
+vi.mock('@/components/ui/toast-store', async (importOriginal) => ({ ...(await importOriginal()), toast }));
 
 const SAVED = { justificationDeadlineBusinessDays: 5, evaluationConfigDueDays: 30, announcementEmailEnabled: false, approvalPendingValidityYears: 5 };
 

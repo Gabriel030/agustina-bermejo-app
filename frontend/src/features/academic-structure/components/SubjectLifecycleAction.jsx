@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { PowerOff, RotateCcw } from 'lucide-react';
-import { toast } from 'sonner';
+import { toast } from '@/components/ui/toast-store';
 import { Button } from '@/components/ui/button';
 import ConfirmActionDialog from '@/components/ConfirmActionDialog';
 import { useActivateSubject, useDeactivateSubject } from '@/features/academic-structure/hooks/useSubjects';

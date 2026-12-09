@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { ArrowLeft, CircleCheck, Download } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { toast } from 'sonner';
+import { toast } from '@/components/ui/toast-store';
 import { Card } from '@/components/Card';
 import { Button } from '@/components/ui/button';
 import { describeError } from '@/api/describeError';

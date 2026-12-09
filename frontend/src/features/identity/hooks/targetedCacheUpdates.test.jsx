@@ -7,7 +7,7 @@ import { useSaveGradeCells } from '../../evaluation/hooks/useTeacherGradeGrid';
 import { useMarcarNotificacionLeida } from '../../notifications/hooks/useNotifications';
 
 vi.mock('@/api/client', () => ({ apiFetch: vi.fn(), apiFetchBlob: vi.fn() }));
-vi.mock('sonner', () => ({ toast: { error: vi.fn(), success: vi.fn() } }));
+vi.mock('@/components/ui/toast-store', () => ({ toast: { error: vi.fn(), success: vi.fn() } }));
 
 beforeEach(() => {
   apiFetch.mockReset();

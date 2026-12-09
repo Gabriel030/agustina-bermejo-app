@@ -1,4 +1,4 @@
-import { toast } from 'sonner';
+import { toast } from '@/components/ui/toast-store';
 import { ModalMotivo } from '@/components/ModalMotivo';
 import { useCloseDiscountDefinition } from '../hooks/useDiscountDefinitions';
 import { isAwaitingAuthorization } from './discountLabels';

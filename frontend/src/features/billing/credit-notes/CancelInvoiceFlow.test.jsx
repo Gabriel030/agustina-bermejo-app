@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
-import { Toaster } from 'sonner';
+import { Toaster } from '@/components/ui/toaster';
 import { server } from '@/test/mocks/server';
 import { errorBody } from '@/test/fixtures/errors';
 import { renderWithProviders } from '@/test/renderWithProviders';
@@ -319,7 +319,7 @@ describe('Facturación — diálogo de cancelación', () => {
     expect(await screen.findByText('Pedido enviado. Todavía no se aplicó.')).toBeInTheDocument();
     expect(screen.getByText('La cuota sigue vigente hasta que lo autorice la dirección.')).toBeInTheDocument();
     expect(await screen.findByText('Autorización pendiente')).toBeInTheDocument();
-    expect(screen.getByRole('status', { name: '' })).toHaveTextContent('Pedido enviado, todavía no se aplicó');
+    expect(screen.getAllByRole('status').filter((region) => region.textContent.includes('Pedido enviado. Todavía no se aplicó.'))).toHaveLength(1);
   });
 
   it('on a late fee row uses the fixed late fee annulment reason and no reason picker', async () => {

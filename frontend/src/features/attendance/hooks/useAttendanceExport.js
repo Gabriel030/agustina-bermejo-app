@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { toast } from 'sonner';
+import { toast } from '@/components/ui/toast-store';
 import { describeError } from '@/api/describeError';
 import { exportarAsistencia } from '@/features/attendance/hooks/useDocenteAsistencia';
 

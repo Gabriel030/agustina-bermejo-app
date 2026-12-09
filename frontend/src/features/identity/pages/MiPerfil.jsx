@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import { Camera, Eye, EyeOff } from 'lucide-react';
-import { toast } from 'sonner';
+import { toast } from '@/components/ui/toast-store';
 import { useAuth } from '@/context/AuthContext';
 import { SEX_LABEL } from '@/features/identity/lib/person';
 import { DocumentField } from '@/components/DocumentField';
