@@ -1,0 +1,6 @@
+{
+  "screens": {
+    "permisos": { "codes": ["identity.read_permission_grid"] },
+    "auditoria": { "codes": ["audit.read"] }
+  }
+}
