@@ -9,7 +9,7 @@ import { ProtectedRoute } from '@/routes/ProtectedRoute';
 import { AnyAuthenticatedRoute } from '@/routes/AnyAuthenticatedRoute';
 import { ROLE_CONFIG } from '@/routes/roleConfig';
 import { firstRealPage, pageLabel } from '@/routes/menuAccess';
-import { ModuleGate } from '@/routes/ModuleGate';
+import { ModuleGate, SharedModuleGate } from '@/routes/ModuleGate';
 import { PUBLIC_ROUTES, SHARED_ROUTES, roleRoutesFor } from '@/routes/featureRoutes';
 import { Card } from '@/components/Card';
 import { OfflineState } from '@/pwa/OfflineState';
@@ -113,7 +113,7 @@ export function AppRouter() {
         }
       >
         {SHARED_ROUTES.map(({ path, element }) => (
-          <Route key={path} path={path} element={element} />
+          <Route key={path} path={path} element={<SharedModuleGate path={path}>{element}</SharedModuleGate>} />
         ))}
         <Route path="*" element={<NotFound />} />
       </Route>

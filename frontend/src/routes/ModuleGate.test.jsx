@@ -1,11 +1,14 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { http, HttpResponse } from 'msw';
 import { screen } from '@testing-library/react';
 import { server } from '@/test/mocks/server';
 import { renderWithProviders } from '@/test/renderWithProviders';
-import { ModuleGate } from '@/routes/ModuleGate';
+import { ModuleGate, SharedModuleGate } from '@/routes/ModuleGate';
+import { useActiveRole } from '@/hooks/useActiveRole';
 
 const API = 'http://localhost:8080';
+
+vi.mock('@/hooks/useActiveRole', () => ({ useActiveRole: vi.fn() }));
 
 const modulesWith = (mode) => ({
   billing: { mode },
@@ -81,5 +84,29 @@ describe('ModuleGate', () => {
 
     renderGate('aprobaciones', 'director');
     expect(screen.getByText('contenido de facturación')).toBeInTheDocument();
+  });
+});
+
+describe('billing screens outside the billing routes', () => {
+  it.each(['/terminos-pago-anual', '/terminos-pago-anual/:versionNumber'])('closes the shared screen %s when billing is OFF', async (path) => {
+    useActiveRole.mockReturnValue({ roleBase: 'alumno' });
+    server.use(http.get(`${API}/me/modules`, () => HttpResponse.json(modulesWith('OFF'))));
+    renderWithProviders(
+      <SharedModuleGate path={path}>
+        <p>contenido de facturación</p>
+      </SharedModuleGate>,
+    );
+
+    expect(await screen.findByText('Este módulo no está habilitado en tu instituto')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Volver a Inicio' })).toHaveAttribute('href', '/alumno/inicio');
+    expect(screen.queryByText('contenido de facturación')).not.toBeInTheDocument();
+  });
+
+  it('closes the lective years screen of the director when billing is OFF', async () => {
+    server.use(http.get(`${API}/me/modules`, () => HttpResponse.json(modulesWith('OFF'))));
+    renderGate('financiero/anios-lectivos', 'director');
+
+    expect(await screen.findByText('Este módulo no está habilitado en tu instituto')).toBeInTheDocument();
+    expect(screen.queryByText('contenido de facturación')).not.toBeInTheDocument();
   });
 });

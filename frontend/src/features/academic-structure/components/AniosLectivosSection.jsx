@@ -15,6 +15,7 @@ import { formatIso } from '@/features/academic-structure/lib/billingConfigForm';
 import { useTerminos } from '@/features/academic-structure/hooks/useTerminos';
 import { useRoleBasePath } from '@/features/academic-structure/hooks/useRoleBasePath';
 import { YearBillingConfigPage } from './YearBillingConfigPage';
+import { useMyModules } from '@/hooks/useMyModules';
 
 function advanceLine(template, term) {
   if (template.advanceEnrollmentFeeOpensOn) return `Matrícula anticipada: abre el ${formatIso(template.advanceEnrollmentFeeOpensOn)}`;
@@ -33,7 +34,9 @@ function Alert({ tone, children }) {
   );
 }
 
-export function AniosLectivosSection({ programId, canEdit = false }) {
+export function AniosLectivosSection({ programId, canEdit: roleAllowsEdit = false }) {
+  const { billingMode } = useMyModules();
+  const canEdit = roleAllowsEdit && billingMode === 'FULL';
   const { data: templates, isLoading, isError, error, refetch } = useProgramBillingTemplates(programId);
   const { data: alertas } = useBillingConfigurationAlerts();
   const { data: terminos } = useTerminos();
@@ -66,8 +69,14 @@ export function AniosLectivosSection({ programId, canEdit = false }) {
         </Alert>
       )}
 
-      {!canEdit && (
+      {!roleAllowsEdit && (
         <p className="text-size-13 text-ink-faint">Solo el director puede modificar la configuración de cobro.</p>
+      )}
+
+      {roleAllowsEdit && billingMode === 'MIRROR' && (
+        <p role="status" className="rounded-control border border-warning/40 bg-warning-bg px-4 py-3 text-sm text-ink">
+          Facturación está en modo espejo: podés ver los años lectivos, pero no configurar el cobro.
+        </p>
       )}
 
       {isLoading ? (

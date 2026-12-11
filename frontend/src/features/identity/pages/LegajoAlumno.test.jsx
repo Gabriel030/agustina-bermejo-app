@@ -7,6 +7,7 @@ import { server } from '@/test/mocks/server';
 import { renderWithProviders } from '@/test/renderWithProviders';
 import { LegajoAlumno } from './LegajoAlumno';
 import { studentFixture } from '@/test/fixtures/students';
+import { myModulesFixture } from '@/test/fixtures/myModules';
 
 const auth = vi.hoisted(() => ({ roles: ['PRECEPTOR'] }));
 
@@ -34,6 +35,7 @@ describe('LegajoAlumno — load failure', () => {
         calls += 1;
         return calls === 1 ? new HttpResponse(null, { status: 500 }) : HttpResponse.json(STUDENT);
       }),
+      http.get(`${API}/me/modules`, () => HttpResponse.json(myModulesFixture('FULL'))),
       http.get(`${API}/*`, () => HttpResponse.json([])),
     );
     const user = userEvent.setup();
@@ -55,7 +57,7 @@ describe('LegajoAlumno — load failure', () => {
   });
 
   it('showsTheStudentNameAsThePageTitleWithDniAndStatusAndTheEnrollAction', async () => {
-    server.use(http.get(`${API}/students/9`, () => HttpResponse.json(STUDENT)), http.get(`${API}/*`, () => HttpResponse.json([])));
+    server.use(http.get(`${API}/me/modules`, () => HttpResponse.json(myModulesFixture('FULL'))), http.get(`${API}/students/9`, () => HttpResponse.json(STUDENT)), http.get(`${API}/*`, () => HttpResponse.json([])));
     renderWithProviders(
       <Routes>
         <Route path="/:rol/alumnos/:id" element={<LegajoAlumno />} />
@@ -71,7 +73,7 @@ describe('LegajoAlumno — load failure', () => {
   });
 
   it('showsNoTitleAndNoEnrollActionForAWithdrawnStudent', async () => {
-    server.use(http.get(`${API}/students/9`, () => HttpResponse.json({ ...STUDENT, status: 'DELETED' })), http.get(`${API}/*`, () => HttpResponse.json([])));
+    server.use(http.get(`${API}/me/modules`, () => HttpResponse.json(myModulesFixture('FULL'))), http.get(`${API}/students/9`, () => HttpResponse.json({ ...STUDENT, status: 'DELETED' })), http.get(`${API}/*`, () => HttpResponse.json([])));
     renderWithProviders(
       <Routes>
         <Route path="/:rol/alumnos/:id" element={<LegajoAlumno />} />
@@ -95,6 +97,7 @@ describe('LegajoAlumno — load failure', () => {
           emergencyContact: { name: 'Raúl Gómez', relationship: 'Padre', phone: '3517654321' },
         }),
       ),
+      http.get(`${API}/me/modules`, () => HttpResponse.json(myModulesFixture('FULL'))),
       http.get(`${API}/*`, () => HttpResponse.json([])),
     );
     renderWithProviders(
@@ -116,6 +119,7 @@ describe('LegajoAlumno — load failure', () => {
   it('hides the guardian sections for an adult without guardian', async () => {
     server.use(
       http.get(`${API}/students/9`, () => HttpResponse.json({ ...STUDENT, minor: false })),
+      http.get(`${API}/me/modules`, () => HttpResponse.json(myModulesFixture('FULL'))),
       http.get(`${API}/*`, () => HttpResponse.json([])),
     );
     renderWithProviders(
@@ -138,6 +142,7 @@ describe('LegajoAlumno — deep links to a tab', () => {
   ])('opens the %s tab when the view query asks for it', async (view, label) => {
     server.use(
       http.get(`${API}/students/9`, () => HttpResponse.json(STUDENT)),
+      http.get(`${API}/me/modules`, () => HttpResponse.json(myModulesFixture('FULL'))),
       http.get(`${API}/*`, () => HttpResponse.json([])),
     );
     renderWithProviders(
@@ -148,6 +153,24 @@ describe('LegajoAlumno — deep links to a tab', () => {
     );
 
     expect(await screen.findByRole('tab', { name: label })).toHaveAttribute('aria-selected', 'true');
+  });
+
+  it('has no financial tab when billing is off, even if the view query asks for it', async () => {
+    server.use(
+      http.get(`${API}/students/9`, () => HttpResponse.json(STUDENT)),
+      http.get(`${API}/me/modules`, () => HttpResponse.json(myModulesFixture('OFF'))),
+      http.get(`${API}/*`, () => HttpResponse.json([])),
+    );
+    renderWithProviders(
+      <Routes>
+        <Route path="/:rol/alumnos/:id" element={<LegajoAlumno />} />
+      </Routes>,
+      { route: '/administrativo/alumnos/9?view=financiero' },
+    );
+
+    expect(await screen.findByRole('tab', { name: 'Datos personales' })).toHaveAttribute('aria-selected', 'true');
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    expect(screen.queryByRole('tab', { name: 'Financiero' })).not.toBeInTheDocument();
   });
 });
 
@@ -160,6 +183,7 @@ describe('LegajoAlumno — failed actions', () => {
     auth.roles = [role.toUpperCase()];
     server.use(
       http.get(`${API}/students/9`, () => HttpResponse.json(STUDENT)),
+      http.get(`${API}/me/modules`, () => HttpResponse.json(myModulesFixture('FULL'))),
       http.get(`${API}/*`, () => HttpResponse.json([])),
     );
     renderWithProviders(
@@ -209,6 +233,7 @@ describe('LegajoAlumno — failed actions', () => {
     auth.roles = ['DIRECTOR'];
     server.use(
       http.get(`${API}/students/9`, () => HttpResponse.json({ ...STUDENT, status })),
+      http.get(`${API}/me/modules`, () => HttpResponse.json(myModulesFixture('FULL'))),
       http.get(`${API}/*`, () => HttpResponse.json([])),
       http.post(`${API}/students/9/reactivate`, async ({ request }) => {
         body = await request.json();

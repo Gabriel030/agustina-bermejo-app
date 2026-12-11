@@ -1,10 +1,27 @@
 import { LoadErrorState } from '@/components/LoadErrorState';
 import { ModuleDisabled } from '@/pages/ModuleDisabled';
 import { useMyModules } from '@/hooks/useMyModules';
-import { isModuleEnabled, moduleOfPath } from '@/routes/moduleGating';
+import { useActiveRole } from '@/hooks/useActiveRole';
+import { isModuleEnabled, moduleOfPath, moduleOfSharedPath } from '@/routes/moduleGating';
 
 export function ModuleGate({ role, path, children }) {
-  const moduleCode = moduleOfPath(role, path);
+  return (
+    <RequiredModuleGate role={role} moduleCode={moduleOfPath(role, path)}>
+      {children}
+    </RequiredModuleGate>
+  );
+}
+
+export function SharedModuleGate({ path, children }) {
+  const { roleBase } = useActiveRole();
+  return (
+    <RequiredModuleGate role={roleBase} moduleCode={moduleOfSharedPath(path)}>
+      {children}
+    </RequiredModuleGate>
+  );
+}
+
+function RequiredModuleGate({ role, moduleCode, children }) {
   const modules = useMyModules({ enabled: Boolean(moduleCode) });
 
   if (!moduleCode) return children;

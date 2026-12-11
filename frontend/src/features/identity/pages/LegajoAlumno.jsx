@@ -20,6 +20,7 @@ import { DatosPersonalesTab } from './tabs/DatosPersonalesTab';
 import { AcademicoTab } from './tabs/AcademicoTab';
 import { EvaluacionTab } from './tabs/EvaluacionTab';
 import { FinancieroTab } from './tabs/FinancieroTab';
+import { useMyModules } from '@/hooks/useMyModules';
 import { PlanDeEstudioTab } from './tabs/PlanDeEstudioTab';
 
 const ESTADO_STATUS_BADGE = {
@@ -38,6 +39,8 @@ export function LegajoAlumno() {
   const [reactivarOpen, setReactivarOpen] = useState(false);
   const [activeTab, setActiveTab] = useState(['financiero', 'academico', 'plan-de-estudio'].includes(searchParams.get('view')) ? searchParams.get('view') : 'datos-personales');
   const [enrollmentKey, setEnrollmentKey] = useState(null);
+  const { billingEnabled } = useMyModules();
+  const shownTab = activeTab === 'financiero' && !billingEnabled ? 'datos-personales' : activeTab;
   const [sectionEnrollmentId, setSectionEnrollmentId] = useState(null);
 
   function handleEnrollmentChange(key) {
@@ -113,7 +116,7 @@ export function LegajoAlumno() {
           ) : null}
 
           {!isError && (
-          <Tabs value={activeTab} onValueChange={setActiveTab}>
+          <Tabs value={shownTab} onValueChange={setActiveTab}>
             <TabsList variant="line">
               <TabsTrigger value="datos-personales">
                 Datos personales
@@ -127,9 +130,11 @@ export function LegajoAlumno() {
               <TabsTrigger value="plan-de-estudio">
                 Plan de estudio
               </TabsTrigger>
-              <TabsTrigger value="financiero">
-                Financiero
-              </TabsTrigger>
+              {billingEnabled && (
+                <TabsTrigger value="financiero">
+                  Financiero
+                </TabsTrigger>
+              )}
             </TabsList>
 
             <TabsContent value="datos-personales" className="mt-4">
@@ -170,9 +175,11 @@ export function LegajoAlumno() {
                 onViewGrades={handleViewGrades}
               />
             </TabsContent>
-            <TabsContent value="financiero" className="mt-4">
-              <FinancieroTab studentId={id} puedeHabilitar={['director', 'administrativo', 'subdirector'].includes(rolBase)} roleBase={rolBase} />
-            </TabsContent>
+            {billingEnabled && (
+              <TabsContent value="financiero" className="mt-4">
+                <FinancieroTab studentId={id} puedeHabilitar={['director', 'administrativo', 'subdirector'].includes(rolBase)} roleBase={rolBase} />
+              </TabsContent>
+            )}
           </Tabs>
           )}
         </Card>
