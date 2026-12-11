@@ -29,7 +29,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-@Tag("D-547")
+@Tag("D-548")
 class DebtBlockCharacterizationTest extends EnrollmentFeeP4Support {
 
     private static final String FINAL_BLOCKED = "FINAL_EXAM_REGISTRATION_BLOCKED_BY_DEBT";
@@ -175,7 +175,7 @@ class DebtBlockCharacterizationTest extends EnrollmentFeeP4Support {
     }
 
     @Test
-    @Tag("D-548")
+    @Tag("D-549")
     void ruleCapAllowsUpToTheCapAndBlocksAboveItForStudentAndStaff() throws Exception {
         changeRule("FINAL_EXAM", "{\"blocks\":true,\"maxOverdueDocuments\":1,\"reason\":\"Acuerdo del consejo\"}").andExpect(status().isOk());
         Scenario atCap = finalExamScenario();
@@ -242,7 +242,7 @@ class DebtBlockCharacterizationTest extends EnrollmentFeeP4Support {
     }
 
     @Test
-    @Tag("D-549")
+    @Tag("D-550")
     void exceptionGrantedByAdministrativeUnblocksIsAuditedAndRevokingItBlocksAgain() throws Exception {
         Scenario scenario = finalExamScenario();
         overdueDocuments(scenario.world().enrollment(), 1);
@@ -262,7 +262,7 @@ class DebtBlockCharacterizationTest extends EnrollmentFeeP4Support {
     }
 
     @Test
-    @Tag("D-549")
+    @Tag("D-550")
     void activeExceptionLetsStudentAndStaffRegister() throws Exception {
         Scenario scenario = finalExamScenario();
         overdueDocuments(scenario.world().enrollment(), 1);
@@ -272,7 +272,7 @@ class DebtBlockCharacterizationTest extends EnrollmentFeeP4Support {
     }
 
     @Test
-    @Tag("D-548")
+    @Tag("D-549")
     void onlyDirectionChangesRulesAndEveryChangeIsAudited() throws Exception {
         String body = "{\"blocks\":true,\"maxOverdueDocuments\":2,\"reason\":\"Acuerdo\"}";
         for (String role : List.of("ADMINISTRATIVO", "PRECEPTOR", "SUBDIRECTOR")) {
@@ -288,14 +288,14 @@ class DebtBlockCharacterizationTest extends EnrollmentFeeP4Support {
     }
 
     @Test
-    @Tag("D-549")
+    @Tag("D-550")
     void exceptionsRequireAnExistingStudentAndAreForbiddenToTeachingStaff() throws Exception {
         grantException(tokenWithRole("DIRECTOR"), 999999L, "FINAL_EXAM").andExpect(status().isNotFound());
         grantException(tokenWithRole("PRECEPTOR"), 1L, "FINAL_EXAM").andExpect(status().isForbidden());
     }
 
     @Test
-    @Tag("D-549")
+    @Tag("D-550")
     void exceptionForOneContextDoesNotUnblockTheOtherAndRequiresAReason() throws Exception {
         Scenario scenario = finalExamScenario();
         overdueDocuments(scenario.world().enrollment(), 1);

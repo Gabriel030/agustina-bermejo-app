@@ -33,9 +33,9 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
-@Tag("D-547")
 @Tag("D-548")
 @Tag("D-549")
+@Tag("D-550")
 class DebtBlockGuardPortAdapterTest {
 
     private static final ZoneId ZONE = ZoneId.of("UTC");

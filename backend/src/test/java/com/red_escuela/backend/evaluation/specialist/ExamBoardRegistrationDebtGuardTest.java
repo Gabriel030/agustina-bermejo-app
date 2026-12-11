@@ -40,7 +40,7 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-@Tag("D-547")
+@Tag("D-548")
 class ExamBoardRegistrationDebtGuardTest {
 
     private static final ZoneId ZONE = ZoneId.of("UTC");
