@@ -23,9 +23,14 @@ class ProgramCohortCodeMigrationTest {
         return programId;
     }
 
-    private static Long insertTerm(JdbcTemplate jdbc, int year) {
-        return jdbc.queryForObject("insert into term (year_number, status, start_date, end_date, enrollment_start, enrollment_end) values (?, 'ACTIVE', "
-                + "timestamp '2027-03-01 00:00:00', timestamp '2027-12-15 00:00:00', timestamp '2000-01-01 00:00:00', timestamp '2999-12-31 00:00:00') returning id", Long.class, year);
+    private static void insertPerson(JdbcTemplate jdbc) {
+        jdbc.update("insert into address default values");
+        jdbc.update("insert into person (name, last_name, dni, email, username, address_id) values ('Seed', 'Person', '30111222', 'seed@example.com', 'seed.person', (select max(id) from address))");
+    }
+
+    private static Long insertTerm(JdbcTemplate jdbc, int year, String type) {
+        return jdbc.queryForObject("insert into term (year_number, type, status, start_date, end_date, enrollment_start, enrollment_end) values (?, ?, 'ACTIVE', "
+                + "timestamp '2027-03-01 00:00:00', timestamp '2027-12-15 00:00:00', timestamp '2000-01-01 00:00:00', timestamp '2999-12-31 00:00:00') returning id", Long.class, year, type);
     }
 
     private static Long insertCohort(JdbcTemplate jdbc, Long programId, Long termId, String intake, String cursadaStart) {
@@ -42,10 +47,11 @@ class ProgramCohortCodeMigrationTest {
     void backfillsEveryCohortWithTheYearAndIntakeCodeAndKeepsItUniquePerProgram() {
         try (MigrationTestDatabase database = MigrationTestDatabase.migratedTo("538")) {
             JdbcTemplate jdbc = new JdbcTemplate(database);
+            insertPerson(jdbc);
             Long programA = insertProgram(jdbc, "Enfermería");
             Long programB = insertProgram(jdbc, "Radiología");
-            Long firstTerm = insertTerm(jdbc, 2020);
-            Long secondTermOfTheSameYear = insertTerm(jdbc, 2020);
+            Long firstTerm = insertTerm(jdbc, 2020, "ANNUAL");
+            Long secondTermOfTheSameYear = insertTerm(jdbc, 2020, "FIRST_SEMESTER");
             Long firstIntake = insertCohort(jdbc, programA, firstTerm, "FIRST", "2020-03-01");
             Long secondIntake = insertCohort(jdbc, programA, firstTerm, "SECOND", "2020-08-01");
             Long sameYearAndIntake = insertCohort(jdbc, programA, secondTermOfTheSameYear, "FIRST", "2020-03-15");
@@ -63,9 +69,10 @@ class ProgramCohortCodeMigrationTest {
     void rejectsTwoCohortsOfTheSameProgramWithTheSameCode() {
         try (MigrationTestDatabase database = MigrationTestDatabase.migratedTo("538")) {
             JdbcTemplate jdbc = new JdbcTemplate(database);
+            insertPerson(jdbc);
             Long program = insertProgram(jdbc, "Enfermería");
-            Long firstTerm = insertTerm(jdbc, 2020);
-            Long secondTerm = insertTerm(jdbc, 2021);
+            Long firstTerm = insertTerm(jdbc, 2020, "ANNUAL");
+            Long secondTerm = insertTerm(jdbc, 2021, "ANNUAL");
             Long first = insertCohort(jdbc, program, firstTerm, "FIRST", "2020-03-01");
             Long second = insertCohort(jdbc, program, secondTerm, "FIRST", "2021-03-01");
             Flyway.configure().dataSource(database).locations("classpath:db/migration").load().migrate();
