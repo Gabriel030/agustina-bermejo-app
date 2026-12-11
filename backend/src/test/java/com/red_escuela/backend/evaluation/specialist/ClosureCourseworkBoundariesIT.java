@@ -65,16 +65,16 @@ class ClosureCourseworkBoundariesIT extends AbstractIntegrationTest {
     @ParameterizedTest(name = "[{index}] hasFinal={0} approval={1} promotion={2} exams={3},{4} tp={5} -> {6}")
     @CsvSource(textBlock = """
             false, 7, 7, 5, 6, 5, FAILED
-            false, 7, 7, 6, 8, 7, PROMOTES
+            false, 7, 7, 6, 8, 7, FAILED
             false, 7, 7, 7, 7, 6, FAILED
             false, 7, 7, 7, 7, 7, PROMOTES
             false, 7, 7, 10, 10, 3, FAILED
             false, 7, 7, 4, 4, 4, FAILED
             false, 7, , 5, 6, 5, FAILED
-            false, 7, , 6, 8, 7, PROMOTES
+            false, 7, , 6, 8, 7, FAILED
             false, 4, , 4, 4, 4, PROMOTES
             false, 4, , 4, 4, 3, FAILED
-            false, 4, , 3, 5, 4, PROMOTES
+            false, 4, , 3, 5, 4, FAILED
             false, 4, , 3, 4, 4, FAILED
             false, 4, , 4, 4, , PROMOTES
             false, 4, , 3, 4, , FAILED

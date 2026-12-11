@@ -35,6 +35,7 @@ public final class PromotionPolicy {
             return Optional.empty();
         }
         boolean examsApproved = exams.isEmpty()
+                || !CourseworkGrades.examsJudgedIndividually(scheme.getAggregationMethod())
                 || CourseworkGrades.allApprovedIndividually(exams, scheme.getMinApprovalGrade());
         return CourseworkGrades.aggregate(scheme.getAggregationMethod(), items)
                 .map(aggregate -> examsApproved && aggregate.meets(scheme.getMinApprovalGrade())

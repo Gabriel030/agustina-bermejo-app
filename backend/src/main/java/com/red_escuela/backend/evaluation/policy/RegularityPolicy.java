@@ -20,8 +20,15 @@ public final class RegularityPolicy {
     }
 
     public boolean failsRegularIndividually(EvaluationScheme scheme, List<GradeItem> exams) {
-        return scheme.getMinRegularGrade() != null && !exams.isEmpty()
-                && !CourseworkGrades.allApprovedIndividually(exams, scheme.getMinRegularGrade());
+        if (scheme.getMinRegularGrade() == null || exams.isEmpty()) {
+            return false;
+        }
+        if (CourseworkGrades.examsJudgedIndividually(scheme.getAggregationMethod())) {
+            return !CourseworkGrades.allApprovedIndividually(exams, scheme.getMinRegularGrade());
+        }
+        return CourseworkGrades.aggregate(scheme.getAggregationMethod(), exams)
+                .map(aggregate -> !aggregate.meets(scheme.getMinRegularGrade()))
+                .orElse(false);
     }
 
     public Optional<CourseworkOutcome> evaluateWithFinal(

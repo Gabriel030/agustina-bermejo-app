@@ -1,7 +1,8 @@
 package com.red_escuela.backend.evaluation.specialist;
 
 import com.red_escuela.backend.academicstructure.domain.SectionKind;
-import com.red_escuela.backend.academicstructure.repository.SubjectSectionRepository;
+import com.red_escuela.backend.academicstructure.api.SectionFinder;
+import com.red_escuela.backend.academicstructure.exception.SectionNotFoundException;
 import com.red_escuela.backend.evaluation.entity.EvaluationScheme;
 import com.red_escuela.backend.evaluation.entity.SectionEvaluationConfig;
 import com.red_escuela.backend.evaluation.entity.SectionEvaluationConfigStatus;
@@ -12,14 +13,14 @@ import org.springframework.stereotype.Component;
 public class ApprovedCourseworkCountFinder {
 
     private final SectionEvaluationConfigRepository configRepository;
-    private final SubjectSectionRepository subjectSectionRepository;
+    private final SectionFinder sectionFinder;
     private final SectionEvaluationSchemeLoader schemeLoader;
 
     public ApprovedCourseworkCountFinder(SectionEvaluationConfigRepository configRepository,
-                                         SubjectSectionRepository subjectSectionRepository,
+                                         SectionFinder sectionFinder,
                                          SectionEvaluationSchemeLoader schemeLoader) {
         this.configRepository = configRepository;
-        this.subjectSectionRepository = subjectSectionRepository;
+        this.sectionFinder = sectionFinder;
         this.schemeLoader = schemeLoader;
     }
 
@@ -27,8 +28,15 @@ public class ApprovedCourseworkCountFinder {
         if (kind != SectionKind.PROGRAM) {
             return 0;
         }
-        EvaluationScheme scheme = subjectSectionRepository.findById(sectionId).map(schemeLoader::ofProgramSection).orElse(null);
-        return expectedCountOf(configRepository.findBySubjectSectionId(sectionId).orElse(null), scheme);
+        return expectedCountOf(configRepository.findBySubjectSectionId(sectionId).orElse(null), schemeOf(sectionId));
+    }
+
+    private EvaluationScheme schemeOf(Long sectionId) {
+        try {
+            return schemeLoader.ofProgramSection(sectionFinder.findProgramSectionEntity(sectionId));
+        } catch (SectionNotFoundException e) {
+            return null;
+        }
     }
 
     public int expectedCountOf(SectionEvaluationConfig config, EvaluationScheme scheme) {
