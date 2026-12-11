@@ -28,6 +28,8 @@ const TEACHER_SECTIONS = docente('/docente/mis-comisiones');
 const CLOSURES = staff(STAFF_BILLING, 'cierres-de-comision');
 const STUDENT_GRADES = alumnoOrUnknown('/alumno/mis-carreras?tab=notas');
 const STUDENT_PROGRAMS = alumnoOrUnknown('/alumno/mis-carreras');
+const ACADEMIC_MANAGEMENT = staff(['administrativo'], 'gestion-academica');
+const STUDENT_GRADES_TAB = alumno('/alumno/mis-carreras?tab=notas');
 const PAYMENT_PROOF_BILLING = billingStaff('facturacion');
 
 export const NOTIFICATION_DESTINATIONS = {
@@ -38,18 +40,18 @@ export const NOTIFICATION_DESTINATIONS = {
   OFFER_CYCLE_SUBMITTED: [
     forRoles(['director'], withId(({ id }) => `/director/aprobaciones/oferta-academica/${id}`, toPath('/director/aprobaciones/oferta-academica'))),
   ],
-  OFFER_CYCLE_APPROVED: [staff(['preceptor', 'director'], 'oferta-academica')],
-  OFFER_CYCLE_REJECTED: [staff(['preceptor', 'director'], 'oferta-academica')],
+  OFFER_CYCLE_APPROVED: [staff(['preceptor', 'director'], 'oferta-academica'), ACADEMIC_MANAGEMENT],
+  OFFER_CYCLE_REJECTED: [staff(['preceptor', 'director'], 'oferta-academica'), ACADEMIC_MANAGEMENT],
   SECTION_MODIFICATION_REQUESTED: [staff(['director'], 'aprobaciones')],
-  SECTION_MODIFICATION_APPROVED: [staff(['preceptor'], 'oferta-academica')],
-  SECTION_MODIFICATION_REJECTED: [staff(['preceptor'], 'oferta-academica')],
+  SECTION_MODIFICATION_APPROVED: [staff(['preceptor'], 'oferta-academica'), ACADEMIC_MANAGEMENT],
+  SECTION_MODIFICATION_REJECTED: [staff(['preceptor'], 'oferta-academica'), ACADEMIC_MANAGEMENT],
   ATTENDANCE_CHANGE_REQUEST_APPROVED: [docenteOrUnknown('/docente/tomar-asistencia?tab=pedidos')],
   ATTENDANCE_CHANGE_REQUEST_REJECTED: [docenteOrUnknown('/docente/tomar-asistencia?tab=pedidos')],
   ATTENDANCE_JUSTIFICATION_APPROVED: [alumno('/alumno/mis-carreras?tab=asistencia')],
   ATTENDANCE_JUSTIFICATION_REJECTED: [alumno('/alumno/mis-carreras?tab=asistencia')],
   GRADUATION_REQUEST_CREATED: [STUDENT_PROGRAMS],
   GRADUATION_REQUEST_PENDING_REVIEW: [
-    forRoles(['administrativo'], withId(({ id }) => `/administrativo/egresos-por-verificar/${id}`, toPath('/administrativo/egresos-por-verificar'))),
+    forRoles(['administrativo'], withId(({ id, base }) => `/${base}/egresos-por-verificar/${id}`, ({ base }) => `/${base}/egresos-por-verificar`)),
     forRoles(['director'], withId(({ id }) => `/director/aprobaciones/egresos/${id}`, toPath('/director/aprobaciones/egresos'))),
     STUDENT_PROGRAMS,
   ],
@@ -60,9 +62,13 @@ export const NOTIFICATION_DESTINATIONS = {
   GRADUATION_REQUEST_DEBT_BLOCKED: [STUDENT_PROGRAMS],
   GRADUATION_REQUEST_APPROVED: [STUDENT_PROGRAMS],
   GRADUATION_REQUEST_REJECTED: [STUDENT_PROGRAMS],
-  GRADUATION_REQUEST_OUTDATED: [forRoles(['administrativo'], toPath('/administrativo/egresos-por-verificar')), STUDENT_PROGRAMS],
-  DIRECTOR_APPROVAL_REQUEST_APPROVED: [staff(STAFF_INTAKE, 'alumnos')],
-  DIRECTOR_APPROVAL_REQUEST_REJECTED: [staff(STAFF_INTAKE, 'alumnos')],
+  GRADUATION_REQUEST_OUTDATED: [
+    staff(['administrativo'], 'egresos-por-verificar'),
+    forRoles(['director'], withId(({ id }) => `/director/aprobaciones/egresos/${id}`, toPath('/director/aprobaciones/egresos'))),
+    STUDENT_PROGRAMS,
+  ],
+  DIRECTOR_APPROVAL_REQUEST_APPROVED: [staff(STAFF_INTAKE, 'alumnos'), SUBJECTS_TAB],
+  DIRECTOR_APPROVAL_REQUEST_REJECTED: [staff(STAFF_INTAKE, 'alumnos'), SUBJECTS_TAB],
   COURSE_WAITLIST_EXPIRED: [alumno('/alumno/mis-cursos')],
   SUSPENSION_LIFTED: [alumno('/alumno/inicio')],
   STUDENT_REACTIVATED: [alumno('/alumno/inicio')],
@@ -144,10 +150,10 @@ export const NOTIFICATION_DESTINATIONS = {
     forRoles(STAFF_BILLING, withId(({ id, base }) => `/${base}/emision-mensual/${id}/borradores`, ({ base }) => `/${base}/emision-mensual`)),
   ],
   HOLIDAYS_MISSING_FOR_NEXT_YEAR: [forRoles(['administrativo'], toPath('/administrativo/feriados'))],
-  CLOSURE_APPROVED: [alumno('/alumno/mis-carreras?tab=notas')],
+  CLOSURE_APPROVED: [STUDENT_GRADES_TAB],
   CLOSURE_APPROVED_SUMMARY: [TEACHER_SECTIONS, CLOSURES],
-  CLOSURE_REOPENED: [TEACHER_SECTIONS, CLOSURES],
-  CLOSURE_EXCEPTION_GRANTED: [SUBJECTS_TAB],
+  CLOSURE_REOPENED: [TEACHER_SECTIONS, CLOSURES, STUDENT_GRADES_TAB],
+  CLOSURE_EXCEPTION_GRANTED: [CLOSURES],
   CLOSURE_EXCEPTION_GRANTED_TEACHER: [TEACHER_SECTIONS],
   CLOSURE_CONFIRMATION_REMINDER: [TEACHER_SECTIONS, CLOSURES],
   TERM_CLOSURE_OVERDUE: [CLOSURES],
