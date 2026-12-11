@@ -113,7 +113,6 @@ class NoDoubleChargeStudentLifecycleIT extends AbstractInvoiceSequenceTest {
     }
 
     @Test
-    @org.junit.jupiter.api.Disabled("https://github.com/Gabriel030/agustina-bermejo-app/issues/2068")
     void aStudentWhoReEnrollsInTheSameMonthOfTheWithdrawalIsNotChargedThatPeriodTwice() {
         Setup setup = enrolledInMarch();
         runEveryMonth(JANUARY, YearMonth.of(2026, 6), () -> { });
@@ -126,6 +125,25 @@ class NoDoubleChargeStudentLifecycleIT extends AbstractInvoiceSequenceTest {
         runEveryMonth(YearMonth.of(2026, 7), YearMonth.of(2026, 12), () -> { });
 
         assertThat(second).isNotNull();
+        assertThat(invariantChecker.aStudentIsChargedEachConceptOnlyOncePerProgramAndPeriod()).isEmpty();
+        assertThat(periods(second, FeeType.MONTHLY_INSTALLMENT)).doesNotContain(YearMonth.of(2026, 6));
+        assertThat(periods(second, FeeType.ENROLLMENT_FEE)).isEmpty();
+    }
+
+    @Test
+    void aStudentWhoReEnrollsInTheSameMonthIsChargedThatPeriodWhenThePreviousInstallmentWasCancelled() {
+        Setup setup = enrolledInMarch();
+        runEveryMonth(JANUARY, YearMonth.of(2026, 6), () -> { });
+        today(date(2026, 6, 20));
+        setStatus(setup.enrollmentId(), ProgramEnrollmentStatus.WITHDRAWN);
+        jdbcTemplate.update("update invoice_line set charge_key_released_at = now() where program_enrollment_id = ? and fee_type = 'MONTHLY_INSTALLMENT' and period = ?",
+                setup.enrollmentId(), java.sql.Date.valueOf(date(2026, 6, 1)));
+        Long second = reEnrollTheSameStudent(setup, setup.enrollmentId(), date(2026, 6, 20));
+
+        job.run();
+        job.run();
+
+        assertThat(periods(second, FeeType.MONTHLY_INSTALLMENT)).contains(YearMonth.of(2026, 6));
         assertThat(invariantChecker.aStudentIsChargedEachConceptOnlyOncePerProgramAndPeriod()).isEmpty();
     }
 
