@@ -43,7 +43,7 @@ public class StudentPageReader {
 
     public PageResponse<StudentResponse> readPage(StatusType status, String onboardingStatus, String search,
                                                   int page, int size, boolean includeWithdrawalReason,
-                                                  String cohort, boolean withoutCohort) {
+                                                  String cohort, boolean withoutCohort, boolean missingDocuments) {
         StudentOnboardingStatus effectiveOnboarding = onboardingStatus == null
                 ? StudentOnboardingStatus.CONFIRMADO
                 : StudentOnboardingStatus.valueOf(onboardingStatus);
@@ -57,6 +57,9 @@ public class StudentPageReader {
         } else if (cohort != null && !cohort.isBlank()) {
             spec = spec.and(StudentSpecifications.withIdIn(cohortPort.studentIdsWithCohortCode(cohort.trim())));
         }
+        if (missingDocuments) {
+            spec = spec.and(StudentSpecifications.withIdNotIn(missingDocumentsPort.studentIdsWithEveryRequiredDocument()));
+        }
         if (effectiveOnboarding == StudentOnboardingStatus.CONFIRMADO) {
             spec = spec.and(StudentSpecifications.withRole(STUDENT_ROLE));
         }
@@ -67,12 +70,12 @@ public class StudentPageReader {
                 PageRequest.of(boundedPage, boundedSize, Sort.by("person.lastname", "person.name").and(Sort.by("id"))));
         List<Long> studentIds = students.getContent().stream().map(Student::getId).toList();
         Map<Long, StudentAttendanceRisk> risks = attendanceRiskPort.riskByStudent(studentIds);
-        Map<Long, List<String>> missingDocuments = missingDocumentsPort.missingRequiredDocumentsByStudent(studentIds);
+        Map<Long, List<String>> missingByStudent = missingDocumentsPort.missingRequiredDocumentsByStudent(studentIds);
         Map<Long, List<String>> cohortCodes = cohortPort.cohortCodesByStudent(studentIds);
         List<StudentResponse> items = students.getContent().stream()
                 .map(student -> StudentResponse.from(student, includeWithdrawalReason,
                         risks.getOrDefault(student.getId(), StudentAttendanceRisk.NONE),
-                        missingDocuments.getOrDefault(student.getId(), List.of()),
+                        missingByStudent.getOrDefault(student.getId(), List.of()),
                         cohortCodes.getOrDefault(student.getId(), List.of()))).toList();
         return new PageResponse<>(items, boundedPage, boundedSize, students.getTotalElements());
     }

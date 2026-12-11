@@ -17,6 +17,6 @@ public class ListStudentsService implements ListStudentsUseCase {
     @Override
     public PageResponse<StudentResponse> list(ListStudentsCommand command) {
         return studentPageReader.readPage(command.status(), command.onboardingStatus(), command.search(),
-                command.page(), command.size(), command.includeWithdrawalReason(), command.cohort(), command.withoutCohort());
+                command.page(), command.size(), command.includeWithdrawalReason(), command.cohort(), command.withoutCohort(), command.missingDocuments());
     }
 }

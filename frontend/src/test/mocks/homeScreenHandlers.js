@@ -13,5 +13,8 @@ const HOME_SOURCES = [
 ];
 
 export function homeScreenHandlers() {
-  return HOME_SOURCES.map((path) => http.get(`${API}${path}`, () => HttpResponse.json(contractList(path, []))));
+  return [
+    ...HOME_SOURCES.map((path) => http.get(`${API}${path}`, () => HttpResponse.json(contractList(path, [])))),
+    http.get(`${API}/students`, () => HttpResponse.json({ items: [], page: 0, size: 1, totalElements: 0 })),
+  ];
 }

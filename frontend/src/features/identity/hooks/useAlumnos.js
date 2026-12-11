@@ -3,9 +3,9 @@ import { apiFetch } from '@/api/client';
 
 export const ALUMNOS_PAGE_SIZE = 25;
 
-export function useAlumnos({ status, onboardingStatus, search, cohort, withoutCohort = false, page = 0, size = ALUMNOS_PAGE_SIZE, enabled = true } = {}) {
+export function useAlumnos({ status, onboardingStatus, search, cohort, withoutCohort = false, missingDocuments = false, page = 0, size = ALUMNOS_PAGE_SIZE, enabled = true } = {}) {
   return useQuery({
-    queryKey: ['alumnos', { status, onboardingStatus, search, cohort, withoutCohort, page, size }],
+    queryKey: ['alumnos', { status, onboardingStatus, search, cohort, withoutCohort, missingDocuments, page, size }],
     queryFn: () => {
       const params = new URLSearchParams();
       if (status) params.set('status', status);
@@ -13,6 +13,7 @@ export function useAlumnos({ status, onboardingStatus, search, cohort, withoutCo
       if (search) params.set('search', search);
       if (cohort) params.set('cohort', cohort);
       if (withoutCohort) params.set('withoutCohort', 'true');
+      if (missingDocuments) params.set('missingDocuments', 'true');
       params.set('page', String(page));
       params.set('size', String(size));
       return apiFetch(`/students?${params.toString()}`);

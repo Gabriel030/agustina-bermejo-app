@@ -9,6 +9,7 @@ import java.util.Collection;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 @Service
 public class StudentMissingDocumentsLookup implements StudentMissingDocumentsPort {
@@ -26,5 +27,10 @@ public class StudentMissingDocumentsLookup implements StudentMissingDocumentsPor
             missing.put(entry.getKey(), List.copyOf(entry.getValue().missingDocuments()));
         }
         return missing;
+    }
+
+    @Override
+    public Set<Long> studentIdsWithEveryRequiredDocument() {
+        return studentRequiredDocumentsFinder.findStudentIdsWithEveryRequiredDocument();
     }
 }

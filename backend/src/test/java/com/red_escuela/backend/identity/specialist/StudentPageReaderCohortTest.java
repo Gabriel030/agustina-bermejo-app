@@ -54,7 +54,7 @@ class StudentPageReaderCohortTest {
         givenStudents(student(1L), student(2L));
         when(cohorts.cohortCodesByStudent(any())).thenReturn(Map.of(1L, List.of("2020-1C", "2024-1C")));
 
-        PageResponse<StudentResponse> page = reader.readPage(null, null, null, 0, 25, false, null, false);
+        PageResponse<StudentResponse> page = reader.readPage(null, null, null, 0, 25, false, null, false, false);
 
         assertThat(page.items()).extracting(StudentResponse::cohortCodes)
                 .containsExactly(List.of("2020-1C", "2024-1C"), List.of());
@@ -66,7 +66,7 @@ class StudentPageReaderCohortTest {
         when(cohorts.cohortCodesByStudent(any())).thenReturn(Map.of());
         when(cohorts.studentIdsWithCohortCode("2020-1C")).thenReturn(Set.of(1L));
 
-        reader.readPage(null, null, null, 0, 25, false, " 2020-1C ", false);
+        reader.readPage(null, null, null, 0, 25, false, " 2020-1C ", false, false);
 
         verify(cohorts).studentIdsWithCohortCode("2020-1C");
         verify(cohorts, never()).studentIdsWithoutCohort();
@@ -78,7 +78,7 @@ class StudentPageReaderCohortTest {
         when(cohorts.cohortCodesByStudent(any())).thenReturn(Map.of());
         when(cohorts.studentIdsWithoutCohort()).thenReturn(Set.of(1L));
 
-        reader.readPage(null, null, null, 0, 25, false, "2020-1C", true);
+        reader.readPage(null, null, null, 0, 25, false, "2020-1C", true, false);
 
         verify(cohorts).studentIdsWithoutCohort();
         verify(cohorts, never()).studentIdsWithCohortCode(any());
@@ -89,9 +89,30 @@ class StudentPageReaderCohortTest {
         givenStudents(student(1L));
         when(cohorts.cohortCodesByStudent(any())).thenReturn(Map.of());
 
-        reader.readPage(null, null, null, 0, 25, false, null, false);
+        reader.readPage(null, null, null, 0, 25, false, null, false, false);
 
         verify(cohorts, never()).studentIdsWithCohortCode(any());
         verify(cohorts, never()).studentIdsWithoutCohort();
+    }
+
+    @Test
+    void filtersOutStudentsWithEveryRequiredDocumentWhenAskedForMissingDocuments() {
+        givenStudents(student(1L));
+        when(cohorts.cohortCodesByStudent(any())).thenReturn(Map.of());
+        when(documents.studentIdsWithEveryRequiredDocument()).thenReturn(Set.of(2L));
+
+        reader.readPage(null, null, null, 0, 25, false, null, false, true);
+
+        verify(documents).studentIdsWithEveryRequiredDocument();
+    }
+
+    @Test
+    void doesNotAskForCompleteStudentsWhenMissingDocumentsIsNotRequested() {
+        givenStudents(student(1L));
+        when(cohorts.cohortCodesByStudent(any())).thenReturn(Map.of());
+
+        reader.readPage(null, null, null, 0, 25, false, null, false, false);
+
+        verify(documents, never()).studentIdsWithEveryRequiredDocument();
     }
 }

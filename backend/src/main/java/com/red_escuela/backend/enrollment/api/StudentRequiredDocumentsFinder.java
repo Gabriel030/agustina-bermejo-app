@@ -9,6 +9,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.Collection;
 import java.util.EnumSet;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
@@ -22,6 +23,10 @@ public class StudentRequiredDocumentsFinder {
 
     public StudentRequiredDocumentsFinder(StudentDocumentRepository studentDocumentRepository) {
         this.studentDocumentRepository = studentDocumentRepository;
+    }
+
+    public Set<Long> findStudentIdsWithEveryRequiredDocument() {
+        return new HashSet<>(studentDocumentRepository.findStudentIdsWithAtLeast(DocumentType.values().length));
     }
 
     public Map<Long, StudentDocumentsStanding> findStandingOf(Collection<Long> studentIds) {

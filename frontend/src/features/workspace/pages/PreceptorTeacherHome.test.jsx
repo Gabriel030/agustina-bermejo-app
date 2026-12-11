@@ -64,6 +64,7 @@ async function readyCard(title) {
 describe('PreceptorInicio', () => {
   it('lists each pending type with its count and links to its listing', async () => {
     serve(PRECEPTOR_SOURCES);
+    server.use(http.get(`${API}/students`, () => HttpResponse.json({ items: [], page: 0, size: 1, totalElements: 4 })));
     renderWithAppCache(<PreceptorInicio />, { route: '/preceptor/inicio' });
     const justifications = await readyCard('Justificaciones');
     expect(within(justifications).getByText('1')).toBeInTheDocument();
@@ -73,6 +74,9 @@ describe('PreceptorInicio', () => {
     expect(within(applications).getByText('1')).toBeInTheDocument();
     expect(within(applications).getByRole('link', { name: 'Solicitudes de ingreso' })).toHaveAttribute('href', '/preceptor/solicitudes-de-ingreso');
     expect(screen.getByRole('region', { name: 'Alumnos en riesgo' })).toBeInTheDocument();
+    const documents = await readyCard('Documentación pendiente');
+    expect(within(documents).getByText('4')).toBeInTheDocument();
+    expect(within(documents).getByRole('link', { name: 'Documentación pendiente' })).toHaveAttribute('href', '/preceptor/alumnos?documentacion=pendiente');
   });
 
   it('starts with the oldest pending item', async () => {

@@ -70,9 +70,10 @@ public class StudentController {
             @RequestParam(required = false) String search,
             @RequestParam(required = false) String cohort,
             @RequestParam(defaultValue = "false") boolean withoutCohort,
+            @RequestParam(defaultValue = "false") boolean missingDocuments,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "25") int size) {
-        return listStudentsUseCase.list(new ListStudentsCommand(status, onboardingStatus == null ? null : onboardingStatus.name(), search, page, size, sensitiveFieldVisibility.currentActorSeesStudentWithdrawalReason(), cohort, withoutCohort));
+        return listStudentsUseCase.list(new ListStudentsCommand(status, onboardingStatus == null ? null : onboardingStatus.name(), search, page, size, sensitiveFieldVisibility.currentActorSeesStudentWithdrawalReason(), cohort, withoutCohort, missingDocuments));
     }
 
     @GetMapping("/cohort-codes")
