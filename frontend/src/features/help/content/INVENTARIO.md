@@ -145,6 +145,7 @@ Una fila por ruta. «En menú de» indica roles donde la ruta aparece como entra
 | `emision-mensual/:runId/borradores` | administrativo, subdirector, director | — | billing/billing-pending-redesign | J |  |
 | `esquemas-evaluacion` | director | director | students/grades-and-evaluation | H |  |
 | `facturacion` | administrativo, subdirector, director | administrativo, subdirector, director | billing/billing-pending-redesign | J |  |
+| `simulador-de-cuota` | administrativo, subdirector, director | administrativo, subdirector, director | billing/fee-simulator | J |  |
 | `facturacion/alumnos/:studentId/cargar-comprobante` | administrativo, subdirector, director | — | billing/billing-pending-redesign | J |  |
 | `facturacion/cuotas/:invoiceId/nota-de-credito` | administrativo, subdirector, director | — | billing/billing-pending-redesign | J |  |
 | `feriados` | administrativo, subdirector | administrativo, subdirector | set-up-school-year/holidays | F |  |

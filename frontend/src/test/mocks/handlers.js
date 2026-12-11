@@ -1,6 +1,7 @@
 import { preceptorCoverageHandlers } from '@/test/mocks/preceptorCoverageHandlers';
 import { http, HttpResponse } from 'msw';
 import { studentFixture } from '@/test/fixtures/students';
+import { feeSimulationFixture } from '@/test/fixtures/feeSimulation';
 import { annualTerms, auditedAnnualTerms } from '@/test/fixtures/annualTerms';
 import { backupStatusForPlatformAdmin } from '@/test/fixtures/backupStatus';
 import {
@@ -772,6 +773,9 @@ export const handlers = [
   ),
   http.get(`${API}/students`, () => HttpResponse.json({ items: [], page: 0, size: 25, totalElements: 0 })),
   http.get(`${API}/students/:id/documents`, () => HttpResponse.json([])),
+  http.get(`${API}/students/:id/program-enrollments`, () => HttpResponse.json([])),
+  http.get(`${API}/students/:id/course-enrollments`, () => HttpResponse.json([])),
+  http.post(`${API}/fee-simulations`, () => HttpResponse.json(feeSimulationFixture())),
   http.get(`${API}/terms`, () => HttpResponse.json([])),
   http.get(`${API}/holidays`, () => HttpResponse.json([])),
   http.get(`${API}/subjects`, () => HttpResponse.json([])),
