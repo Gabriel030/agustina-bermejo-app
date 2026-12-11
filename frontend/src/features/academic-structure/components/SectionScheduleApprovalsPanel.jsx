@@ -11,7 +11,7 @@ import {
   useRejectSectionScheduleChange,
   useSectionScheduleChangePreview,
 } from '@/features/academic-structure/hooks/useSectionScheduleApprovals';
-import { sectionScheduleTitle, toScheduleSlotRequests } from '@/features/academic-structure/lib/sectionScheduleApprovals';
+import { sectionKindOf, sectionScheduleTitle, toScheduleSlotRequests } from '@/features/academic-structure/lib/sectionScheduleApprovals';
 import { SectionScheduleApprovalRow } from '@/features/academic-structure/components/SectionScheduleApprovalRow';
 import { SectionScheduleApproveDialog } from '@/features/academic-structure/components/SectionScheduleApproveDialog';
 
@@ -33,6 +33,7 @@ export function SectionScheduleApprovalsPanel() {
     approving?.sectionId,
     approving ? toScheduleSlotRequests(approving.proposedSlots) : [],
     !!approving,
+    approving ? sectionKindOf(approving) : undefined,
   );
 
   function startApproving(request) {
@@ -58,7 +59,7 @@ export function SectionScheduleApprovalsPanel() {
   async function confirmApprove() {
     setApproveError(null);
     try {
-      await approve.mutateAsync({ sectionId: approving.sectionId });
+      await approve.mutateAsync({ sectionKind: sectionKindOf(approving), sectionId: approving.sectionId });
       setApproving(null);
     } catch (error) {
       setApproveError(describeError(error, { fallback: APPROVE_FALLBACK }).message);
@@ -68,7 +69,7 @@ export function SectionScheduleApprovalsPanel() {
   async function confirmReject(reason) {
     setRejectError(null);
     try {
-      await reject.mutateAsync({ sectionId: rejecting.sectionId, reason });
+      await reject.mutateAsync({ sectionKind: sectionKindOf(rejecting), sectionId: rejecting.sectionId, reason });
       setRejecting(null);
     } catch (error) {
       setRejectError(describeError(error, { fallback: REJECT_FALLBACK }).message);
@@ -90,7 +91,7 @@ export function SectionScheduleApprovalsPanel() {
       <ul className="flex flex-col gap-3">
         {requests.map((request) => (
           <SectionScheduleApprovalRow
-            key={request.sectionId}
+            key={`${sectionKindOf(request)}-${request.sectionId}`}
             request={request}
             disabled={busy}
             onApprove={startApproving}

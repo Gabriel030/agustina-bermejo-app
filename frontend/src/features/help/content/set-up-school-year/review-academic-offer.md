@@ -26,7 +26,7 @@ Preceptor y Director. En el menú aparece como «Oferta académica».
 5. Cada ciclo muestra el período, su estado y quién lo creó. Debajo, la lista de comisiones con materia, titular, día, horario y aula, el cupo, los preceptores y su estado «Activa» o «Inactiva».
 6. En una comisión, tocá «Inscriptos» para ver quiénes cursan.
 7. Tocá «Calendario» para ver la disponibilidad de aulas y horarios de ese período. Ahí elegís el período, el día, el turno y los módulos, y la pantalla muestra qué aulas están libres.
-8. Para pedir un cambio de horario de una comisión de un ciclo aprobado, tocá «Modificar horario». El pedido queda pendiente de aprobación. Esa opción no aparece para el Director.
+8. Para pedir un cambio de horario de una comisión de un ciclo aprobado, tocá «Modificar horario». Vale tanto para comisiones de carreras como de cursos. El pedido queda pendiente de aprobación. Esa opción no aparece para el Director.
 
 ## Reglas
 

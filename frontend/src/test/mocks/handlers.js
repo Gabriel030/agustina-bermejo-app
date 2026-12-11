@@ -795,6 +795,13 @@ export const handlers = [
   http.post(`${API}/subject-sections/:id/modification-request/preview`, () => HttpResponse.json({ conflicts: [] })),
   http.post(`${API}/subject-sections/:id/modification-request/approve`, () => new HttpResponse(null, { status: 204 })),
   http.post(`${API}/subject-sections/:id/modification-request/reject`, () => new HttpResponse(null, { status: 204 })),
+  http.post(`${API}/subject-sections/:id/modification-request`, () =>
+    HttpResponse.json({ code: 'UNEXPECTED_SUBJECT_SECTION_REQUEST' }, { status: 500 }),
+  ),
+  http.post(`${API}/course-sections/:id/modification-request`, () => new HttpResponse(null, { status: 204 })),
+  http.post(`${API}/course-sections/:id/modification-request/preview`, () => HttpResponse.json({ conflicts: [] })),
+  http.post(`${API}/course-sections/:id/modification-request/approve`, () => new HttpResponse(null, { status: 204 })),
+  http.post(`${API}/course-sections/:id/modification-request/reject`, () => new HttpResponse(null, { status: 204 })),
   http.get(`${API}/permissions/catalog`, () => HttpResponse.json(permissionCatalog())),
   http.get(`${API}/permissions/grid`, () => HttpResponse.json(permissionGrid())),
   http.put(`${API}/permissions/grid`, () => HttpResponse.json(permissionGrid())),

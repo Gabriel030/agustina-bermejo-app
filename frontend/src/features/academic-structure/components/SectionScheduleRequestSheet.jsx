@@ -11,6 +11,7 @@ import { describeError } from '@/api/describeError';
 import { cn } from '@/lib/utils';
 import { useClassrooms } from '@/features/academic-structure/hooks/useClassrooms';
 import { useRequestSectionModification } from '@/features/academic-structure/hooks/useRequestSectionModification';
+import { DEFAULT_SECTION_KIND } from '@/features/academic-structure/lib/sectionScheduleApprovals';
 import { ClassroomModuleSelector } from '@/features/academic-structure/components/ClassroomModuleSelector';
 import { WEEKDAYS } from '@/features/academic-structure/lib/classroomAvailability';
 import {
@@ -110,11 +111,11 @@ function ScheduleDiffTable({ rows }) {
   );
 }
 
-export function SectionScheduleRequestSheet({ section, cycleId, open, onClose }) {
+export function SectionScheduleRequestSheet({ section, cycleId, open, onClose, sectionKind = DEFAULT_SECTION_KIND }) {
   const compact = useMediaQuery('(max-width: 767px)');
   const shift = shiftForSection(section);
   const { data: classrooms = [] } = useClassrooms();
-  const mutation = useRequestSectionModification(cycleId);
+  const mutation = useRequestSectionModification(cycleId, sectionKind);
   const [step, setStep] = useState('edit');
   const [drafts, setDrafts] = useState(() => slotsToDrafts(section.slots ?? [], shift));
   const [nextKey, setNextKey] = useState(() => (section.slots ?? []).length);

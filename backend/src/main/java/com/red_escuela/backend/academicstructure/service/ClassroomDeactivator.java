@@ -4,6 +4,7 @@ import com.red_escuela.backend.academicstructure.entity.SectionScheduleSlot;
 import com.red_escuela.backend.academicstructure.exception.ClassroomInUseException;
 import com.red_escuela.backend.academicstructure.exception.ClassroomNotFoundException;
 import com.red_escuela.backend.academicstructure.repository.ClassroomRepository;
+import com.red_escuela.backend.academicstructure.repository.CourseSectionModificationProposalRepository;
 import com.red_escuela.backend.academicstructure.repository.SectionModificationProposalRepository;
 import com.red_escuela.backend.academicstructure.repository.SectionScheduleSlotRepository;
 import com.red_escuela.backend.shared.domain.StatusType;
@@ -19,15 +20,18 @@ public class ClassroomDeactivator {
     private final ClassroomRepository classroomRepository;
     private final SectionScheduleSlotRepository slotRepository;
     private final SectionModificationProposalRepository proposalRepository;
+    private final CourseSectionModificationProposalRepository courseProposalRepository;
 
     public ClassroomDeactivator(
             ClassroomRepository classroomRepository,
             SectionScheduleSlotRepository slotRepository,
-            SectionModificationProposalRepository proposalRepository
+            SectionModificationProposalRepository proposalRepository,
+            CourseSectionModificationProposalRepository courseProposalRepository
     ) {
         this.classroomRepository = classroomRepository;
         this.slotRepository = slotRepository;
         this.proposalRepository = proposalRepository;
+        this.courseProposalRepository = courseProposalRepository;
     }
 
     @Transactional
@@ -39,6 +43,7 @@ public class ClassroomDeactivator {
         slotRepository.findSlotsOfActiveSectionsInClassroom(classroomId)
                 .forEach(slot -> affectedSections.add(sectionNameOf(slot)));
         affectedSections.addAll(proposalRepository.findSectionNamesWithPendingProposalIn(classroomId));
+        affectedSections.addAll(courseProposalRepository.findSectionNamesWithPendingProposalIn(classroomId));
         if (!affectedSections.isEmpty()) {
             throw new ClassroomInUseException(classroomId, List.copyOf(affectedSections));
         }

@@ -7,6 +7,7 @@ import com.red_escuela.backend.academicstructure.entity.SubjectSection;
 import com.red_escuela.backend.academicstructure.exception.ClassroomInUseException;
 import com.red_escuela.backend.academicstructure.exception.ClassroomNotFoundException;
 import com.red_escuela.backend.academicstructure.repository.ClassroomRepository;
+import com.red_escuela.backend.academicstructure.repository.CourseSectionModificationProposalRepository;
 import com.red_escuela.backend.academicstructure.repository.SectionModificationProposalRepository;
 import com.red_escuela.backend.academicstructure.repository.SectionScheduleSlotRepository;
 import com.red_escuela.backend.shared.domain.StatusType;
@@ -35,6 +36,8 @@ class ClassroomDeactivatorTest {
     private SectionScheduleSlotRepository slotRepository;
     @Mock
     private SectionModificationProposalRepository proposalRepository;
+    @Mock
+    private CourseSectionModificationProposalRepository courseProposalRepository;
 
     private Classroom classroom;
 
@@ -47,7 +50,7 @@ class ClassroomDeactivatorTest {
     }
 
     private ClassroomDeactivator deactivator() {
-        return new ClassroomDeactivator(classroomRepository, slotRepository, proposalRepository);
+        return new ClassroomDeactivator(classroomRepository, slotRepository, proposalRepository, courseProposalRepository);
     }
 
     @Test
