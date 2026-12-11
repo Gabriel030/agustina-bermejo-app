@@ -8,6 +8,7 @@ import { GoogleOAuthProvider } from '@react-oauth/google';
 import { apiFetch, setOfflineSessionMode } from '@/api/client';
 import { OFFLINE_OWNER_KEY, storeOfflineProfile } from '@/api/offlinePersistence';
 import { server } from '@/test/mocks/server';
+import { homeScreenHandlers } from '@/test/mocks/homeScreenHandlers';
 import { AuthProvider } from '@/context/AuthContext';
 import { ThemeProvider } from '@/context/ThemeContext';
 import { AppRouter } from '@/routes/AppRouter';
@@ -52,6 +53,7 @@ describe('AppRouter', () => {
   beforeEach(() => {
     vi.stubGlobal('indexedDB', {});
     idbStore.clear();
+    server.use(...homeScreenHandlers());
   });
 
   afterEach(async () => {
@@ -139,9 +141,9 @@ describe('AppRouter', () => {
   });
 
   it.each([
-    ['DOCENTE', 'docente', 'Mis comisiones'],
-    ['PRECEPTOR', 'preceptor', 'Padrón de alumnos'],
-  ])('lands a %s without a home screen on its first real screen instead of a placeholder', async (role, slug, heading) => {
+    ['DOCENTE', 'docente'],
+    ['PRECEPTOR', 'preceptor'],
+  ])('lands a %s on its home screen instead of a placeholder', async (role, slug) => {
     server.use(
       http.get(`${API}/me`, () =>
         HttpResponse.json(profileFixture({ id: 5, nombre: 'Rol', apellido: 'Prueba', email: 'rol@demo.test', roles: [role] })),
@@ -151,7 +153,7 @@ describe('AppRouter', () => {
 
     await signIn(userEvent.setup());
 
-    expect(await screen.findByRole('heading', { name: heading }, { timeout: 30000 })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Hola, Rol' }, { timeout: 30000 })).toBeInTheDocument();
     expect(screen.queryByText(/Próximamente/)).not.toBeInTheDocument();
   }, 40000);
 

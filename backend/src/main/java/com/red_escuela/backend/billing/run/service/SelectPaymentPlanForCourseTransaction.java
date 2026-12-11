@@ -54,7 +54,7 @@ public class SelectPaymentPlanForCourseTransaction {
             throw new CoursePaymentPlanAlreadySetException(courseEnrollmentId);
         }
         PaymentPlanOption option = paymentPlanOptionFinder.findOrThrow(request.paymentPlanOptionId());
-        if (option.getCourse() == null || !option.getCourse().getId().equals(courseEnrollment.getCourse().getId())) {
+        if (option.getCourseId() == null || !option.getCourseId().equals(courseEnrollment.getCourse().getId())) {
             throw new PaymentPlanOptionMismatchException(option.getId());
         }
         guard.validateUpfrontWindow(option);

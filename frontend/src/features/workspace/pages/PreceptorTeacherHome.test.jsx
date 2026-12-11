@@ -1,0 +1,142 @@
+import { describe, expect, it, vi } from 'vitest';
+import { screen, waitFor, within } from '@testing-library/react';
+import { http, HttpResponse } from 'msw';
+import { server } from '@/test/mocks/server';
+import { renderWithAppCache } from '@/test/renderWithAppCache';
+import { errorBody } from '@/test/fixtures/errors';
+import { contractList } from '@/test/fixtures/fromContract';
+import { DocenteInicio, PreceptorInicio } from '@/features/workspace/pages/StaffHome';
+
+vi.mock('@/context/AuthContext', () => ({
+  useAuth: () => ({ usuario: { nombre: 'Ana', apellido: 'Pérez', roles: ['PRECEPTOR'] } }),
+}));
+
+const API = 'http://localhost:8080';
+const daysAgo = (days) => new Date(Date.now() - days * 86400000).toISOString();
+const dateOnly = (days) => daysAgo(days).slice(0, 10);
+const tomorrow = () => new Date(Date.now() + 86400000).toISOString();
+
+const PRECEPTOR_SOURCES = {
+  '/holidays': () => [],
+  '/terms': () => [],
+  '/exam-boards': () => [{ id: 1, examDate: tomorrow(), status: 'SCHEDULED', subjectName: 'Didáctica' }],
+  '/program-enrollment-applications/pending': () => [{ requestedAt: daysAgo(5), admissionInvoice: null }],
+  '/attendance/justifications': () => [{ classDate: dateOnly(4) }],
+  '/attendance/change-requests': () => [{ createdAt: daysAgo(1) }],
+};
+
+const TEACHER_SOURCES = {
+  '/holidays': () => [],
+  '/terms': () => [],
+  '/exam-boards': () => [{ id: 1, examDate: tomorrow(), status: 'SCHEDULED', subjectName: 'Didáctica' }],
+  '/me/section-evaluation-configs': () => [
+    { id: 1, status: 'DRAFT', sectionKind: 'PROGRAM', evaluationConfigDeadline: dateOnly(3) },
+    { id: 2, status: 'DRAFT', sectionKind: 'PROGRAM', evaluationConfigDeadline: dateOnly(-30) },
+    { id: 3, status: 'DRAFT', sectionKind: 'COURSE', evaluationConfigDeadline: null },
+    { id: 4, status: 'APPROVED', sectionKind: 'PROGRAM', evaluationConfigDeadline: dateOnly(10) },
+  ],
+};
+
+function serve(sources, { empty = false, failing = [] } = {}) {
+  server.use(
+    ...Object.entries(sources).map(([path, build]) =>
+      http.get(`${API}${path}`, () => {
+        if (failing.includes(path)) return HttpResponse.json(errorBody('INTERNAL_ERROR'), { status: 500 });
+        return HttpResponse.json(contractList(path, empty ? [] : build()));
+      }),
+    ),
+  );
+}
+
+async function readyCard(title) {
+  return waitFor(() => {
+    const element = screen.getByRole('article', { name: title });
+    if (element.querySelector('[aria-busy]')) throw new Error('card still loading');
+    return element;
+  });
+}
+
+describe('PreceptorInicio', () => {
+  it('lists each pending type with its count and links to its listing', async () => {
+    serve(PRECEPTOR_SOURCES);
+    renderWithAppCache(<PreceptorInicio />, { route: '/preceptor/inicio' });
+    const justifications = await readyCard('Justificaciones');
+    expect(within(justifications).getByText('1')).toBeInTheDocument();
+    expect(within(justifications).getByText('Más antiguo: hace 4 días')).toBeInTheDocument();
+    expect(within(justifications).getByRole('link', { name: 'Justificaciones' })).toHaveAttribute('href', '/preceptor/solicitudes-de-asistencia?tab=justificaciones');
+    const applications = await readyCard('Solicitudes de ingreso');
+    expect(within(applications).getByText('1')).toBeInTheDocument();
+    expect(within(applications).getByRole('link', { name: 'Solicitudes de ingreso' })).toHaveAttribute('href', '/preceptor/solicitudes-de-ingreso');
+    expect(screen.getByRole('region', { name: 'Alumnos en riesgo' })).toBeInTheDocument();
+  });
+
+  it('starts with the oldest pending item', async () => {
+    serve(PRECEPTOR_SOURCES);
+    renderWithAppCache(<PreceptorInicio />, { route: '/preceptor/inicio' });
+    await readyCard('Justificaciones');
+    await readyCard('Cambios de asistencia');
+    await readyCard('Solicitudes de ingreso');
+    expect(await screen.findByRole('link', { name: 'Empezar por lo más urgente' })).toHaveAttribute('href', '/preceptor/solicitudes-de-ingreso');
+  });
+
+  it('links upcoming exam boards to the preceptor exam boards screen', async () => {
+    serve(PRECEPTOR_SOURCES);
+    renderWithAppCache(<PreceptorInicio />, { route: '/preceptor/inicio' });
+    expect(await screen.findByRole('link', { name: /Didáctica/ })).toHaveAttribute('href', '/preceptor/mesas-de-examen');
+  });
+
+  it('says everything is up to date when nothing is pending', async () => {
+    serve(PRECEPTOR_SOURCES, { empty: true });
+    renderWithAppCache(<PreceptorInicio />, { route: '/preceptor/inicio' });
+    expect(await screen.findByText('Todo al día')).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Empezar por lo más urgente' })).not.toBeInTheDocument();
+  });
+
+  it('keeps the other cards usable when one fails and offers a retry', async () => {
+    serve(PRECEPTOR_SOURCES, { failing: ['/attendance/justifications'] });
+    renderWithAppCache(<PreceptorInicio />, { route: '/preceptor/inicio' });
+    const alert = await screen.findByRole('alert');
+    expect(within(alert.closest('article')).getByRole('button', { name: /Reintentar/ })).toBeInTheDocument();
+    expect(within(await readyCard('Solicitudes de ingreso')).getByText('1')).toBeInTheDocument();
+  });
+});
+
+describe('DocenteInicio', () => {
+  it('counts only unsent evaluation configurations of careers', async () => {
+    serve(TEACHER_SOURCES);
+    renderWithAppCache(<DocenteInicio />, { route: '/docente/inicio' });
+    const card = await readyCard('Evaluaciones sin enviar a aprobación');
+    expect(within(card).getByText('2')).toBeInTheDocument();
+    expect(within(card).getByRole('link', { name: 'Evaluaciones sin enviar a aprobación' })).toHaveAttribute('href', '/docente/mis-comisiones');
+  });
+
+  it('starts with the unsent configurations and shows no attendance risk card', async () => {
+    serve(TEACHER_SOURCES);
+    renderWithAppCache(<DocenteInicio />, { route: '/docente/inicio' });
+    await readyCard('Evaluaciones sin enviar a aprobación');
+    await readyCard('Mesas de examen');
+    expect(await screen.findByRole('link', { name: 'Empezar por lo más urgente' })).toHaveAttribute('href', '/docente/mis-comisiones');
+    expect(screen.queryByRole('region', { name: 'Alumnos en riesgo' })).not.toBeInTheDocument();
+  });
+
+  it('links upcoming exam boards to the teacher exam boards screen', async () => {
+    serve(TEACHER_SOURCES);
+    renderWithAppCache(<DocenteInicio />, { route: '/docente/inicio' });
+    expect(await screen.findByRole('link', { name: /Didáctica/ })).toHaveAttribute('href', '/docente/mesas-de-examen');
+  });
+
+  it('says everything is up to date without a risk card when nothing is pending', async () => {
+    serve(TEACHER_SOURCES, { empty: true });
+    renderWithAppCache(<DocenteInicio />, { route: '/docente/inicio' });
+    expect(await screen.findByText('Todo al día')).toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: 'Alumnos en riesgo' })).not.toBeInTheDocument();
+  });
+
+  it('shows an error with retry on the failed card without affecting the exam boards card', async () => {
+    serve(TEACHER_SOURCES, { failing: ['/me/section-evaluation-configs'] });
+    renderWithAppCache(<DocenteInicio />, { route: '/docente/inicio' });
+    const alert = await screen.findByRole('alert');
+    expect(within(alert.closest('article')).getByRole('button', { name: /Reintentar/ })).toBeInTheDocument();
+    expect(within(await readyCard('Mesas de examen')).getByText('1')).toBeInTheDocument();
+  });
+});

@@ -1,6 +1,7 @@
 package com.red_escuela.backend.billing.service;
 
-import com.red_escuela.backend.academicstructure.api.AcademicReferenceFinder;
+import com.red_escuela.backend.academicstructure.api.AcademicOfferingFinder;
+import com.red_escuela.backend.academicstructure.api.TermRef;
 import com.red_escuela.backend.billing.configuration.service.YearCycleFactory;
 import com.red_escuela.backend.billing.collections.domain.EnrollmentKind;
 import com.red_escuela.backend.billing.collections.domain.SuspendedEnrollmentClosureReport;
@@ -51,7 +52,7 @@ public class SuspendedEnrollmentClosureService {
     private final EnrollmentPaymentStandingQuery standingQuery;
     private final ProgramYearBillingTemplateRepository templateRepository;
     private final YearCycleFactory cycleFactory;
-    private final AcademicReferenceFinder academicReferenceFinder;
+    private final AcademicOfferingFinder academicOfferingFinder;
     private final InvoiceRepository invoiceRepository;
     private final ProgramEnrollmentNonpaymentWithdrawalPort programEnrollmentWithdrawalPort;
     private final Clock clock;
@@ -59,7 +60,7 @@ public class SuspendedEnrollmentClosureService {
     private final ApplicationEventPublisher eventPublisher;
 
     public SuspendedEnrollmentClosureService(ProgramEnrollmentFinder programEnrollmentFinder,
-                                             ProgramYearBillingTemplateRepository templateRepository, AcademicReferenceFinder academicReferenceFinder, InvoiceRepository invoiceRepository,
+                                             ProgramYearBillingTemplateRepository templateRepository, AcademicOfferingFinder academicOfferingFinder, InvoiceRepository invoiceRepository,
                                              ProgramEnrollmentNonpaymentWithdrawalPort programEnrollmentWithdrawalPort, Clock clock,
                                              PlatformTransactionManager transactionManager, YearCycleFactory cycleFactory,
                                              ApplicationEventPublisher eventPublisher,
@@ -72,7 +73,7 @@ public class SuspendedEnrollmentClosureService {
         this.requiresNew.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRES_NEW);
         this.programEnrollmentFinder = programEnrollmentFinder;
         this.templateRepository = templateRepository;
-        this.academicReferenceFinder = academicReferenceFinder;
+        this.academicOfferingFinder = academicOfferingFinder;
         this.invoiceRepository = invoiceRepository;
         this.programEnrollmentWithdrawalPort = programEnrollmentWithdrawalPort;
         this.clock = clock;
@@ -135,12 +136,12 @@ public class SuspendedEnrollmentClosureService {
 
     private boolean cycleOrTermEnded(ProgramEnrollment enrollment, YearCycle cycle, LocalDate suspendedOn, LocalDate today) {
         if (cycle.yearTerms().withdrawSuspendedAtTermEnd()) {
-            Optional<LocalDate> termEnd = academicReferenceFinder.findTermsOfProgram(enrollment.getProgram().getId()).stream()
-                    .filter(t -> t.getStartDate() != null && t.getEndDate() != null)
-                    .filter(t -> !t.getId().equals(cycle.template().termId()))
-                    .filter(t -> !suspendedOn.isBefore(t.getStartDate().toLocalDate()) && !suspendedOn.isAfter(t.getEndDate().toLocalDate()))
-                    .min(Comparator.comparing(t -> Duration.between(t.getStartDate(), t.getEndDate())))
-                    .map(t -> t.getEndDate().toLocalDate());
+            Optional<LocalDate> termEnd = academicOfferingFinder.findTermsOfProgram(enrollment.getProgram().getId()).stream()
+                    .filter(t -> t.startDate() != null && t.endDate() != null)
+                    .filter(t -> !t.id().equals(cycle.template().termId()))
+                    .filter(t -> !suspendedOn.isBefore(t.startDate().toLocalDate()) && !suspendedOn.isAfter(t.endDate().toLocalDate()))
+                    .min(Comparator.comparing((TermRef t) -> Duration.between(t.startDate(), t.endDate())))
+                    .map(t -> t.endDate().toLocalDate());
             if (termEnd.isPresent()) {
                 return today.isAfter(termEnd.get());
             }
