@@ -53,6 +53,30 @@ Los horarios de las comisiones son texto libre (`schedule`), no franjas con aula
 
 Además, el módulo `demo` (V2-13a) siembra por HTTP alumnos con login `nombre.apellido` / `Test1234` (ej. `lucia.gomez`), con rol ALUMNO y un DNI único de 8 dígitos (desde 40100001, en el orden del seed), inscriptos a comisiones de primer año con asistencia de las últimas clases y notas de parcial en cuatro perfiles (excelente, regular, desaprobado, parcial pendiente). `docente.demo` es titular de todas esas comisiones. Los otros docentes creados por `POST /staff` tienen usuario = DNI y no tienen clave conocida: para probar como docente usar solo `docente.demo`.
 
+## 2c. Seed de facturación de carreras demo (perfil `demo`, dataset `full`, facturación completa)
+
+Lo siembra `DemoProgramBillingSeedStep` (orden 70) con dos carreras propias, **Tecnicatura Superior en Logística y Transporte** (cohortes que abren en el 1.er cuatrimestre: `A-2025`, `A-2026`) y **Tecnicatura Superior en Seguridad e Higiene** (cohortes del 2.º cuatrimestre: `B-2025`, `B-2026`). Recorre mes a mes con `DemoClock` de feb-2025 a dic-2026 usando la API real; no toca las carreras del seed académico. Las contraseñas están en la sección 1.
+
+| Usuario | Cohorte | Escenario que ilustra |
+|---|---|---|
+| `martin.olivera` | A-2025 | Al día: 20 cuotas pagas (2025 y 2026) y las dos matrículas pagas |
+| `romina.cabral` | A-2025 | Mora desde jul-2026, bloqueada por deuda al anotarse a materias (E46) |
+| `gonzalo.ferrari` | A-2025 | Mora desde jul-2026 con habilitación por excepción (anotación a materia y mesa) |
+| `paula.nunez` | A-2025 | Beca del 40 % en las 20 cuotas |
+| `ivan.sosa` | A-2025 | Baja a mitad de año (jun-2026): sin cuotas futuras |
+| `tamara.molina` | B-2025 | Descuento de ingreso del 50 % sobre la matrícula (cohorte de 2.º cuatrimestre) |
+| `federico.luna` | B-2025 | Paga con comprobantes de transferencia aprobados |
+| `micaela.ortiz` | B-2025 | Comprobante rechazado y luego pago en efectivo |
+| `esteban.rojas` | B-2025 → B-2026 | Cambio de cohorte: baja en B-2025 y nueva inscripción en B-2026 |
+| `dario.quiroga` | A-2026 | Matrícula impaga y cuotas vencidas; descuento de promoción de cohorte |
+| `noelia.paz` | A-2026 | Matrícula exenta; descuento de promoción de cohorte |
+| `camila.rios` | A-2026 | Cursa 2026 sin descuentos, al día |
+| `lisandro.vera` | A-2026 | Comprobante pendiente de revisión (cuota en `PAYMENT_UNDER_REVIEW`) |
+| `julieta.ibarra` | B-2026 | Pago de más: saldo a favor |
+| `ramiro.cardozo` | B-2026 | Cohorte de 2.º cuatrimestre con descuento de ingreso, al día |
+
+Los avisos de cobranza (por vencer y vencidas) quedan en `notification_delivery` por la corrida nocturna.
+
 ## 2b. Seed de sistema (E2E)
 
 `SystemTestApplication` (solo `src/test`, nunca en el jar) levanta el backend con Postgres de Testcontainers nuevo en cada arranque: las 5 cuentas `.demo` con `Test1234` (vía `LocalSeedRunner`), más un `Student` para `alumno.demo` con dos cuotas administrativas abiertas de ARS 80.000. Se usa desde `scripts/system-tests.sh`.

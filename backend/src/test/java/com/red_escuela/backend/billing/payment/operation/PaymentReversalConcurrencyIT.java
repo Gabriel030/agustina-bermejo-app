@@ -30,7 +30,7 @@ class PaymentReversalConcurrencyIT extends AbstractRefundIT {
 
     private long approvedTransfer(Debtor debtor, List<Long> invoiceIds, String amount) {
         BankTransferReceiptSubmissionResult submitted = submit(command(debtor, invoiceIds, amount, TODAY, nextOperationNumber()));
-        approveReceipt.approve(submitted.receiptId(), staff, PaymentVerification.none());
+        approveReceipt.approve(submitted.receiptId(), staff.getId(), PaymentVerification.none());
         return submitted.paymentId();
     }
 
