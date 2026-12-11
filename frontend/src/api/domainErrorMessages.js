@@ -256,6 +256,8 @@ export const DOMAIN_ERROR_MESSAGES = {
   REFRESH_CSRF_REJECTED: 'No pudimos validar tu sesión. Recargá la página e ingresá de nuevo.',
   ROLE_NOT_ASSIGNABLE_BY_ACTOR: 'No tenés permiso para asignar ese rol.',
   ANNOUNCEMENT_NOT_FOUND: 'No encontramos el aviso.',
+  NEWS_ITEM_NOT_FOUND: 'No encontramos la novedad.',
+  PUBLISHED_NEWS_ITEM_LIMIT_REACHED: 'Ya hay 5 novedades publicadas. Retirá una antes de publicar otra.',
   ATTENDANCE_CHANGE_REQUEST_NOT_FOUND: 'No encontramos la solicitud de cambio de asistencia.',
   ATTENDANCE_NOT_FOUND: 'No encontramos el registro de asistencia.',
   CERTIFICATE_NOT_FOUND: 'No encontramos el certificado.',

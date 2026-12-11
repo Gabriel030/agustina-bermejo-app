@@ -23,6 +23,7 @@ import { subjectEquivalenceHandlers } from '@/test/mocks/subjectEquivalenceHandl
 import { termClosureHandlers } from '@/test/mocks/termClosureHandlers';
 import { invitationWaveHandlers } from '@/test/mocks/invitationWaveHandlers';
 import { informativeSessionHandlers } from '@/test/mocks/informativeSessionHandlers';
+import { newsItemHandlers } from '@/test/mocks/newsItemHandlers';
 import { recipientsPageResponse } from '@/test/mocks/announcementRecipientsHandler';
 
 import { staffMember, staffRoleChangeImpact } from '@/test/fixtures/staffRoleChange';
@@ -816,4 +817,5 @@ export const handlers = [
   ...termClosureHandlers,
   ...invitationWaveHandlers,
   ...informativeSessionHandlers,
+  ...newsItemHandlers,
 ];
