@@ -5,7 +5,9 @@ import com.red_escuela.backend.academicstructure.domain.CohortIntake;
 import com.red_escuela.backend.billing.entity.PaymentPlanCadence;
 import com.red_escuela.backend.academicstructure.entity.ProgramCohort;
 import com.red_escuela.backend.billing.exception.DuplicateChargeException;
+import com.red_escuela.backend.billing.invoice.domain.ChargeKey;
 import com.red_escuela.backend.billing.invoice.domain.Invoice;
+import com.red_escuela.backend.billing.invoice.domain.InvoiceIssuingReason;
 import com.red_escuela.backend.billing.invoice.service.ProgramAdmissionInvoiceIssuer;
 import com.red_escuela.backend.billing.note.domain.SystemCancellationOrigin;
 import com.red_escuela.backend.billing.note.usecase.CancelInvoiceBySystemUseCase;
@@ -15,6 +17,9 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 
 import java.time.YearMonth;
+import java.util.Optional;
+
+import static com.red_escuela.backend.shared.domain.TestMoney.ars;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -45,6 +50,26 @@ class ProgramAdmissionChargeReleaseIT extends AbstractInvoiceSequenceTest {
     private Invoice requestAdmission() {
         return transactionTemplate.execute(status -> admissionIssuer.issueAdmissionInvoice(studentId, entityManager.find(Program.class, programId),
                 entityManager.find(ProgramCohort.class, cohortId)));
+    }
+
+    @Test
+    void admissionInvoiceCarriesTheListPriceDueDatePeriodAndSlotOfTheCohortTemplate() {
+        prepareAdmission();
+        Long templateId = transactionTemplate.execute(status -> entityManager.find(ProgramCohort.class, cohortId).getTemplateId());
+
+        Invoice invoice = requestAdmission();
+
+        Invoice reloaded = transactionTemplate.execute(status -> invoiceRepository.findInvoiceWithLinesById(invoice.getId()).orElseThrow());
+        assertThat(reloaded.getAmounts().total().value()).isEqualTo(ars(5000));
+        assertThat(reloaded.getDueDate()).isEqualTo(date(2026, 1, 30));
+        assertThat(reloaded.getPeriod()).isEqualTo(YearMonth.of(2026, 3));
+        assertThat(reloaded.getEnrollmentFeeSlot()).isEqualTo(1);
+        assertThat(reloaded.getTemplateId()).isEqualTo(templateId);
+        assertThat(reloaded.getIssuingReason()).isEqualTo(InvoiceIssuingReason.PROGRAM_ADMISSION);
+        String chargeKey = ChargeKey.forProgramAdmissionEnrollmentFee(studentId, templateId, 1).value();
+        Optional<Long> liveInvoiceId = transactionTemplate.execute(status -> invoiceRepository.findLiveInvoiceIdByChargeKey(chargeKey));
+        assertThat(liveInvoiceId).contains(invoice.getId());
+        invariantChecker.assertAllBillingInvariantsHold();
     }
 
     @Test
