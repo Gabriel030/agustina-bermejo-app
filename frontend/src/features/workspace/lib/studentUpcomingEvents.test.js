@@ -34,6 +34,11 @@ describe('studentUpcomingEvents', () => {
     expect(studentUpcomingEvents([evaluation], NOW)[0]).toMatchObject({ id: 'eval', type: 'evaluation', title: 'Parcial 2' });
   });
 
+  it('namesTheSubjectInTheSubtitleOfEvaluations', () => {
+    const evaluation = event({ id: 'eval', type: 'EVALUATION', date: '2026-11-25', startTime: null, endTime: null, title: 'Parcial 2', subjectName: 'Didáctica General' });
+    expect(studentUpcomingEvents([evaluation], NOW)[0].subtitle).toBe('Didáctica General');
+  });
+
   it('keepsOnlyEventsWithinTheNextTwoWeeks', () => {
     const inside = event({ id: 'inside', date: '2026-12-05', startTime: null, endTime: null });
     const outside = event({ id: 'outside', date: '2026-12-06', startTime: null, endTime: null });

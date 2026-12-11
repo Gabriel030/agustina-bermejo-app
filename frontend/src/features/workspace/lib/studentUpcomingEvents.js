@@ -20,7 +20,8 @@ function hasEnded(event, now) {
 }
 
 function subtitleOf(event) {
-  return [event.startTime?.slice(0, 5), event.place].filter(Boolean).join(' · ') || null;
+  const subject = event.type === 'EVALUATION' ? event.subjectName : null;
+  return [subject, event.startTime?.slice(0, 5), event.place].filter(Boolean).join(' · ') || null;
 }
 
 export function studentUpcomingRange(now = new Date()) {
