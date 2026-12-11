@@ -158,4 +158,19 @@ public interface ProgramEnrollmentRepository extends JpaRepository<ProgramEnroll
 
     @Query("select e.student.person.id from ProgramEnrollment e where e.id = :id")
     Optional<Long> findStudentPersonIdById(@Param("id") Long id);
+
+    @Query("""
+            select e.id as enrollmentId, s.id as studentId, p.dni as studentDni, o.id as offeringId, o.name as offeringName
+            from ProgramEnrollment e join e.student s join s.person p join e.program o
+            where e.id in :ids
+            """)
+    List<EnrollmentHeaderRow> findHeaderRowsByIdIn(@Param("ids") Collection<Long> ids);
+
+    @Query("""
+            select e.id as enrollmentId, s.id as studentId, p.dni as studentDni, o.id as offeringId, o.name as offeringName
+            from ProgramEnrollment e join e.student s join s.person p join e.program o
+            where s.id = :studentId
+            order by e.id
+            """)
+    List<EnrollmentHeaderRow> findHeaderRowsByStudentId(@Param("studentId") Long studentId);
 }

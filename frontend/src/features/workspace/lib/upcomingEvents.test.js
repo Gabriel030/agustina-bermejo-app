@@ -147,3 +147,41 @@ describe('upcomingEvents', () => {
     expect(upcomingEvents({ boards: [board(1, '2027-01-10')] }, NOW)).toEqual([]);
   });
 });
+
+describe('upcomingEvents classes for the teacher', () => {
+  const section = {
+    id: 7,
+    closed: false,
+    subjectName: 'Gestión Cultural',
+    sectionName: 'DM01',
+    termEndDate: '2026-12-20T00:00:00',
+    slots: [
+      { dayOfWeek: 'THURSDAY', startTime: '08:00:00', endTime: '10:00:00', classroomName: 'A' },
+      { dayOfWeek: 'THURSDAY', startTime: '18:00:00', endTime: '20:00:00', classroomName: 'A' },
+      { dayOfWeek: 'MONDAY', startTime: '18:00:00', endTime: '20:00:00', classroomName: 'A' },
+    ],
+  };
+
+  it('lists today classes that have not ended and later ones, with time and section', () => {
+    const events = upcomingEvents({ sections: [section], role: 'docente' }, NOW).filter((event) => event.type === 'class');
+    expect(events.map((event) => [event.date, event.subtitle])).toEqual([
+      ['2026-11-05', '18:00 · DM01'],
+      ['2026-11-09', '18:00 · DM01'],
+    ]);
+    expect(events[0]).toMatchObject({ title: 'Gestión Cultural', to: '/docente/tomar-asistencia' });
+  });
+
+  it('skips holidays, closed sections and sections whose term already ended', () => {
+    const holidays = [holiday(1, '2026-11-09')];
+    const ended = { ...section, id: 8, termEndDate: '2026-11-01T00:00:00' };
+    const closed = { ...section, id: 9, closed: true };
+    const events = upcomingEvents({ sections: [section, ended, closed], holidays, role: 'docente' }, NOW).filter((event) => event.type === 'class');
+    expect(events.map((event) => event.date)).toEqual(['2026-11-05']);
+  });
+
+  it('keeps at most three class events so exams and holidays still fit', () => {
+    const daily = { ...section, slots: ['MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY'].map((dayOfWeek) => ({ dayOfWeek, startTime: '19:00:00', endTime: '21:00:00', classroomName: 'A' })) };
+    const events = upcomingEvents({ sections: [daily], role: 'docente' }, NOW);
+    expect(events.filter((event) => event.type === 'class')).toHaveLength(3);
+  });
+});

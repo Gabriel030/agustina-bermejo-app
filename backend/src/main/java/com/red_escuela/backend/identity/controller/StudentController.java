@@ -8,6 +8,8 @@ import com.red_escuela.backend.identity.dto.WithdrawStudentRequest;
 import com.red_escuela.backend.shared.domain.StatusType;
 import com.red_escuela.backend.shared.pagination.PageResponse;
 import com.red_escuela.backend.identity.entity.StudentOnboardingStatus;
+import com.red_escuela.backend.identity.usecase.student.ExportStudentsCommand;
+import com.red_escuela.backend.identity.usecase.student.ExportStudentsUseCase;
 import com.red_escuela.backend.identity.usecase.student.GetStudentRecordUseCase;
 import com.red_escuela.backend.identity.usecase.student.ListStudentCohortCodesUseCase;
 import com.red_escuela.backend.identity.usecase.student.ListStudentsCommand;
@@ -19,7 +21,12 @@ import com.red_escuela.backend.identity.usecase.student.UpdateStudentCommand;
 import com.red_escuela.backend.identity.usecase.student.UpdateStudentUseCase;
 import com.red_escuela.backend.identity.usecase.student.WithdrawStudentCommand;
 import com.red_escuela.backend.identity.usecase.student.WithdrawStudentUseCase;
+import com.red_escuela.backend.shared.export.ExportFormat;
+import com.red_escuela.backend.shared.export.ExportPersonalDataVisibility;
+import com.red_escuela.backend.shared.export.ExportedFileResponse;
 import jakarta.validation.Valid;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.http.HttpStatus;
 import com.red_escuela.backend.shared.permission.RequiresPermission;
 import com.red_escuela.backend.identity.infrastructure.SensitiveFieldVisibility;
@@ -46,12 +53,16 @@ public class StudentController {
     private final UpdateStudentUseCase updateStudentUseCase;
     private final SensitiveFieldVisibility sensitiveFieldVisibility;
     private final ListStudentCohortCodesUseCase listStudentCohortCodesUseCase;
+    private final ExportStudentsUseCase exportStudentsUseCase;
+    private final ExportPersonalDataVisibility exportPersonalDataVisibility;
 
     public StudentController(ListStudentsUseCase listStudentsUseCase, GetStudentRecordUseCase getStudentRecordUseCase,
                               WithdrawStudentUseCase withdrawStudentUseCase, ResetStudentPasswordUseCase resetStudentPasswordUseCase,
                               ReactivateStudentUseCase reactivateStudentUseCase, UpdateStudentUseCase updateStudentUseCase,
                               SensitiveFieldVisibility sensitiveFieldVisibility,
-                              ListStudentCohortCodesUseCase listStudentCohortCodesUseCase) {
+                              ListStudentCohortCodesUseCase listStudentCohortCodesUseCase,
+                              ExportStudentsUseCase exportStudentsUseCase,
+                              ExportPersonalDataVisibility exportPersonalDataVisibility) {
         this.listStudentCohortCodesUseCase = listStudentCohortCodesUseCase;
         this.listStudentsUseCase = listStudentsUseCase;
         this.getStudentRecordUseCase = getStudentRecordUseCase;
@@ -60,6 +71,8 @@ public class StudentController {
         this.reactivateStudentUseCase = reactivateStudentUseCase;
         this.updateStudentUseCase = updateStudentUseCase;
         this.sensitiveFieldVisibility = sensitiveFieldVisibility;
+        this.exportStudentsUseCase = exportStudentsUseCase;
+        this.exportPersonalDataVisibility = exportPersonalDataVisibility;
     }
 
     @GetMapping
@@ -79,6 +92,20 @@ public class StudentController {
     @RequiresPermission(code = "identity.read_students")
     public List<String> listCohortCodes() {
         return listStudentCohortCodesUseCase.list();
+    }
+
+    @GetMapping("/export")
+    @PreAuthorize("@permissionGate.allows(authentication, 'identity.read_students') and @permissionGate.allows(authentication, 'identity.export_students')")
+    public ResponseEntity<byte[]> export(
+            @RequestParam(required = false) StatusType status,
+            @RequestParam(required = false) StudentOnboardingStatus onboardingStatus,
+            @RequestParam(required = false) String search,
+            @RequestParam(required = false) String cohort,
+            @RequestParam(defaultValue = "false") boolean withoutCohort,
+            @RequestParam String format) {
+        return ExportedFileResponse.of(exportStudentsUseCase.exportStudents(new ExportStudentsCommand(status,
+                onboardingStatus == null ? null : onboardingStatus.name(), search, cohort, withoutCohort, ExportFormat.parse(format),
+                exportPersonalDataVisibility.currentActorSeesPersonalData())));
     }
 
     @GetMapping("/{id}")

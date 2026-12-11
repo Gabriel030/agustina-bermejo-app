@@ -6,7 +6,6 @@ import lombok.Getter;
 import lombok.Setter;
 
 import java.time.LocalDateTime;
-import com.red_escuela.backend.identity.entity.Person;
 import com.red_escuela.backend.academicstructure.entity.Program;
 import com.red_escuela.backend.academicstructure.entity.Term;
 
@@ -28,9 +27,8 @@ public class ProgramYearBillingTemplate {
     @JoinColumn(name = "term_id", nullable = false)
     private Term term;
 
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "created_by_id", nullable = false)
-    private Person createdBy;
+    @Column(name = "created_by_id", nullable = false)
+    private Long createdByPersonId;
 
     @Column(name = "created_at", nullable = false)
     private LocalDateTime createdAt;

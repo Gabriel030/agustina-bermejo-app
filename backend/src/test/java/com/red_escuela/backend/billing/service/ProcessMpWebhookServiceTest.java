@@ -92,9 +92,6 @@ class ProcessMpWebhookServiceTest extends AbstractIntegrationTest {
     private StudentRepository studentRepository;
 
     @Autowired
-    private com.red_escuela.backend.billing.invoice.service.InvoiceViewLoader invoiceViewLoader;
-
-    @Autowired
     private CourseRepository courseRepository;
 
     @Autowired
@@ -730,7 +727,8 @@ class ProcessMpWebhookServiceTest extends AbstractIntegrationTest {
     void aPriorCreditPlusAShortMercadoPagoPaymentSettlesTheReportedInvoice() {
         Invoice invoice = persistPendingInvoice(BigDecimal.valueOf(10000));
         CourseEnrollment enrollment = transactionTemplate.execute(status -> {
-            CourseEnrollment loaded = invoiceViewLoader.loadInvoiceView(invoiceRepository.findById(invoice.getId()).orElseThrow()).courseEnrollment();
+            CourseEnrollment loaded = courseEnrollmentRepository.findById(invoiceRepository.findById(invoice.getId()).orElseThrow()
+                    .findCourseEnrollmentId().orElseThrow()).orElseThrow();
             loaded.getStudent().getId();
             return loaded;
         });

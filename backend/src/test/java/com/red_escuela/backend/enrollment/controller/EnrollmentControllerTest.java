@@ -175,7 +175,7 @@ class EnrollmentControllerTest extends AbstractIntegrationTest {
         template.setProgram(program);
         template.setTerm(term);
         com.red_escuela.backend.billing.planning.TestTemplateTerms.setRecurringFeeInvoicesCount(template, 10);
-        template.setCreatedBy(systemActor);
+        template.setCreatedByPersonId(systemActor.getId());
         entityManager.persist(template);
         com.red_escuela.backend.billing.planning.TestTemplateTerms.publish(entityManager, template);
 
