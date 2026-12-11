@@ -41,6 +41,11 @@ public class MercadoPagoWebhookRegistration {
             log.warn("Webhook de Mercado Pago rechazado por firma inválida: pagoMp={}", LogSanitizer.sanitize(mpPaymentId));
             throw e;
         }
+        registerVerified(mpPaymentId);
+    }
+
+    @Transactional
+    public void registerVerified(String mpPaymentId) {
         registrationPort.lockMercadoPagoPaymentUntilTransactionEnds(mpPaymentId);
         if (registrationPort.isMercadoPagoPaymentRegistered(mpPaymentId)) {
             log.warn("Webhook de Mercado Pago ignorado, el pago ya estaba acreditado: pagoMp={}", LogSanitizer.sanitize(mpPaymentId));

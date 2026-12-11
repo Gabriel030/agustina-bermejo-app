@@ -57,6 +57,10 @@ public class MpWebhookReceivedEvent {
         return event;
     }
 
+    public void markProcessed() {
+        this.processingStatus = MpWebhookProcessingStatus.PROCESSED;
+    }
+
     private static String abbreviated(String value, int maxLength) {
         return value.length() <= maxLength ? value : value.substring(0, maxLength);
     }
