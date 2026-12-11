@@ -70,6 +70,29 @@ public interface ProgramEnrollmentRepository extends JpaRepository<ProgramEnroll
     @EntityGraph(attributePaths = {"program", "programCohort"})
     List<ProgramEnrollment> findByStudentId(Long studentId);
 
+    @Query("""
+            select e.student.id, c.code from ProgramEnrollment e join e.programCohort c
+            where e.student.id in :studentIds and e.status <> :excluded
+            order by e.enrollmentDate, e.id
+            """)
+    List<Object[]> findCohortCodesByStudentIds(@Param("studentIds") Collection<Long> studentIds,
+                                               @Param("excluded") ProgramEnrollmentStatus excluded);
+
+    @Query("""
+            select distinct e.student.id from ProgramEnrollment e join e.programCohort c
+            where c.code = :code and e.status <> :excluded
+            """)
+    List<Long> findStudentIdsByCohortCode(@Param("code") String code, @Param("excluded") ProgramEnrollmentStatus excluded);
+
+    @Query("select distinct e.student.id from ProgramEnrollment e where e.programCohort is null and e.status <> :excluded")
+    List<Long> findStudentIdsWithoutCohort(@Param("excluded") ProgramEnrollmentStatus excluded);
+
+    @Query("""
+            select distinct c.code from ProgramEnrollment e join e.programCohort c
+            where e.status <> :excluded order by c.code
+            """)
+    List<String> findCohortCodesInUse(@Param("excluded") ProgramEnrollmentStatus excluded);
+
     @EntityGraph(attributePaths = {"student", "student.person", "program"})
     @Query("select e from ProgramEnrollment e where e.id in :ids")
     List<ProgramEnrollment> findAllWithStudentAndProgramByIdIn(@Param("ids") Collection<Long> ids);
