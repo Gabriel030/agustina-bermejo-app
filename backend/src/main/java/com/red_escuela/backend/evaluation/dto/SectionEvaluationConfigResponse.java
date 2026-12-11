@@ -25,7 +25,8 @@ public record SectionEvaluationConfigResponse(
         String evaluationSchemeName, Integer examCountExpected, Boolean hasFinal,
         BigDecimal minRegularGrade, BigDecimal minApprovalGrade, BigDecimal promotionMinGrade,
         List<SectionInstructorSummary> instructors, boolean canEdit, boolean canSubmit,
-        @Schema(nullable = true) Long courseSectionId, String sectionKind) {
+        @Schema(nullable = true) Long courseSectionId, String sectionKind,
+        boolean submittedAfterDeadline, boolean submissionWouldBeLate) {
 
     public SectionEvaluationConfigResponse(
             Long id, Long subjectSectionId, String subjectName, String sectionName, String status,
@@ -46,17 +47,18 @@ public record SectionEvaluationConfigResponse(
                 termStartDate, termEndDate, termEnrollmentStart, evaluationConfigDeadline,
                 evaluationSchemeName, examCountExpected, hasFinal,
                 minRegularGrade, minApprovalGrade, promotionMinGrade,
-                instructors, canEdit, canSubmit, null, SectionKind.PROGRAM.name());
+                instructors, canEdit, canSubmit, null, SectionKind.PROGRAM.name(), false, false);
     }
 
     public static SectionEvaluationConfigResponse from(SectionEvaluationConfig config, EvaluationScheme scheme,
                                                        List<SectionInstructorSummary> instructors) {
-        return from(config, scheme, instructors, false, false);
+        return from(config, scheme, instructors, false, false, false);
     }
 
     public static SectionEvaluationConfigResponse from(SectionEvaluationConfig config, EvaluationScheme scheme,
                                                        List<SectionInstructorSummary> instructors,
-                                                       boolean canEdit, boolean canSubmit) {
+                                                       boolean canEdit, boolean canSubmit,
+                                                       boolean submissionWouldBeLate) {
         boolean courseOwned = config.isOwnedByCourseSection();
         var term = config.term();
         return new SectionEvaluationConfigResponse(
@@ -79,7 +81,8 @@ public record SectionEvaluationConfigResponse(
                 scheme == null ? null : Grade.valueOrNull(scheme.getPromotionMinGrade()),
                 instructors, canEdit, canSubmit,
                 courseOwned ? config.ownerSectionId() : null,
-                (courseOwned ? SectionKind.COURSE : SectionKind.PROGRAM).name());
+                (courseOwned ? SectionKind.COURSE : SectionKind.PROGRAM).name(),
+                config.isSubmittedAfterDeadline(), submissionWouldBeLate);
     }
 
     public SectionEvaluationConfigResponse withEvaluationConfigDueDays(int dueDays) {
@@ -92,6 +95,7 @@ public record SectionEvaluationConfigResponse(
                 termStartDate, termEndDate, termEnrollmentStart, deadline,
                 evaluationSchemeName, examCountExpected, hasFinal,
                 minRegularGrade, minApprovalGrade, promotionMinGrade,
-                instructors, canEdit, canSubmit, courseSectionId, sectionKind);
+                instructors, canEdit, canSubmit, courseSectionId, sectionKind,
+                submittedAfterDeadline, submissionWouldBeLate);
     }
 }

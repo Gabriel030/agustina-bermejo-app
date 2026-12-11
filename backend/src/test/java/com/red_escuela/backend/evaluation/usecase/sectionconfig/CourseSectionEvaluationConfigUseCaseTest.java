@@ -178,9 +178,13 @@ class CourseSectionEvaluationConfigUseCaseTest extends AbstractIntegrationTest {
         entityManager.flush();
     }
 
+    private boolean isHolidayOrSunday(LocalDate date) {
+        return date.getDayOfWeek() == java.time.DayOfWeek.SUNDAY || holidayRepository.existsByDate(date);
+    }
+
     private LocalDate nonHolidayDate(int daysFromNow) {
         LocalDate date = LocalDate.now().plusDays(daysFromNow);
-        while (holidayRepository.existsByDate(date)) {
+        while (isHolidayOrSunday(date)) {
             date = date.plusDays(1);
         }
         return date;
@@ -189,6 +193,23 @@ class CourseSectionEvaluationConfigUseCaseTest extends AbstractIntegrationTest {
     private UpdateSectionEvaluationConfigRequest validRequest() {
         return new UpdateSectionEvaluationConfigRequest(2, nonHolidayDate(40), null, null,
                 nonHolidayDate(45), nonHolidayDate(60), null, null, nonHolidayDate(80), nonHolidayDate(92));
+    }
+
+    @Test
+    void courseDraftSubmittedAfterTheDeadlineIsAcceptedAndMarkedAsLate() {
+        Term term = persistTerm();
+        CourseSubjectSection section = createCourseSection(persistCourseSubject(term, "ModuloTarde"), term);
+        Instructor lead = persistInstructor("91000020");
+        assignInstructor(section, lead, InstructorRole.LEAD);
+        entityManager.flush();
+        term.setStartDate(LocalDateTime.now().minusDays(20));
+        entityManager.flush();
+
+        SectionEvaluationConfigResponse submitted = submitForApproval.submit(
+                new SubmitSectionEvaluationConfigForApprovalCommand(SectionRef.course(section.getId()), lead.getId()));
+
+        assertThat(submitted.status()).isEqualTo(SectionEvaluationConfigStatus.PENDING_APPROVAL.name());
+        assertThat(submitted.submittedAfterDeadline()).isTrue();
     }
 
     @Test

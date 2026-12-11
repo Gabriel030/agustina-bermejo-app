@@ -4,7 +4,7 @@ import { ChevronLeft, ChevronRight } from 'lucide-react';
 import {
   construirEventosDelCalendario,
   mesesDelRango,
-  indiceDelMesActual,
+  indiceDelMesDeLaPrimeraFecha,
   construirGrillaDeMes,
   NOMBRES_DIA_SEMANA,
   eventosDelDia,
@@ -40,7 +40,10 @@ function DiaCelda({ dia, eventos, feriado }) {
 export function CalendarioConfiguracion({ config, form, feriados }) {
   const eventos = useMemo(() => construirEventosDelCalendario({ ...config, ...form }), [config, form]);
   const meses = useMemo(() => mesesDelRango(config.termStartDate, config.termEndDate), [config.termStartDate, config.termEndDate]);
-  const [pagina, setPagina] = useState(() => Math.floor(indiceDelMesActual(meses) / MESES_POR_PAGINA));
+  const [pagina, setPagina] = useState(() => {
+    const fechasCargadas = construirEventosDelCalendario({ ...config, ...form, termStartDate: null, termEndDate: null });
+    return Math.floor(indiceDelMesDeLaPrimeraFecha(meses, fechasCargadas) / MESES_POR_PAGINA);
+  });
 
   if (meses.length === 0) {
     return <div className="text-size-14 text-ink-faint">No hay fechas de cuatrimestre cargadas todavía.</div>;
