@@ -1,7 +1,7 @@
 package com.red_escuela.backend.billing.dto;
 
 import com.red_escuela.backend.academicstructure.domain.CohortIntake;
-import com.red_escuela.backend.academicstructure.entity.ProgramCohort;
+import com.red_escuela.backend.academicstructure.api.ProgramCohortView;
 import io.swagger.v3.oas.annotations.media.Schema;
 
 import java.time.LocalDate;
@@ -20,25 +20,25 @@ public record ProgramCohortCatalogResponse(Long id, Long programId, String label
 
     private static final DateTimeFormatter LABEL_FMT = DateTimeFormatter.ofPattern("MMMM yyyy", new Locale("es", "AR"));
 
-    public static ProgramCohortCatalogResponse from(ProgramCohort cohort, Long programId, LocalDate today, List<ResponsiblePreceptor> responsiblePreceptors) {
-        String label = cohort.getCursadaStart() != null
-                ? cohort.getCursadaStart().format(LABEL_FMT).substring(0, 1).toUpperCase()
-                  + cohort.getCursadaStart().format(LABEL_FMT).substring(1)
+    public static ProgramCohortCatalogResponse from(ProgramCohortView cohort, Long programId, LocalDate today, List<ResponsiblePreceptor> responsiblePreceptors) {
+        String label = cohort.cursadaStart() != null
+                ? cohort.cursadaStart().format(LABEL_FMT).substring(0, 1).toUpperCase()
+                  + cohort.cursadaStart().format(LABEL_FMT).substring(1)
                 : null;
-        int orden = cohort.getIntake() == CohortIntake.SECOND ? 2 : 1;
+        int orden = cohort.intake() == CohortIntake.SECOND ? 2 : 1;
         return new ProgramCohortCatalogResponse(
-                cohort.getId(),
+                cohort.id(),
                 programId,
                 label,
                 orden,
-                cohort.getCursadaStart(),
-                cohort.getAdmissionStart(),
-                cohort.getAdmissionEnd(),
+                cohort.cursadaStart(),
+                cohort.admissionStart(),
+                cohort.admissionEnd(),
                 cohort.isAdmissionOpenOn(today),
-                cohort.getIntake().name(),
-                cohort.getPlan().getId(),
-                cohort.getPlan().getName(),
-                cohort.getOpenedAt(),
+                cohort.intake().name(),
+                cohort.planId(),
+                cohort.planName(),
+                cohort.openedAt(),
                 responsiblePreceptors);
     }
 }

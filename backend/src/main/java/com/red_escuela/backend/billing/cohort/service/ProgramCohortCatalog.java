@@ -1,6 +1,6 @@
 package com.red_escuela.backend.billing.cohort.service;
 
-import com.red_escuela.backend.academicstructure.entity.ProgramCohort;
+import com.red_escuela.backend.academicstructure.api.ProgramCohortView;
 import com.red_escuela.backend.billing.dto.ProgramCohortCatalogResponse;
 import com.red_escuela.backend.identity.api.PersonNameFinder;
 import com.red_escuela.backend.identity.api.PreceptorScopeFinder;
@@ -38,8 +38,8 @@ public class ProgramCohortCatalog {
                 .toList();
     }
 
-    private List<ProgramCohortCatalogResponse.ResponsiblePreceptor> responsiblesOf(ProgramCohort cohort) {
-        Set<Long> personIds = preceptorScopeFinder.responsiblePersonIdsOfCohort(cohort.getId());
+    private List<ProgramCohortCatalogResponse.ResponsiblePreceptor> responsiblesOf(ProgramCohortView cohort) {
+        Set<Long> personIds = preceptorScopeFinder.responsiblePersonIdsOfCohort(cohort.id());
         Map<Long, String> names = personNameFinder.findFullNamesByPersonId(personIds);
         return personIds.stream().sorted(Comparator.naturalOrder())
                 .map(id -> new ProgramCohortCatalogResponse.ResponsiblePreceptor(id, names.get(id))).toList();
