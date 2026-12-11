@@ -69,7 +69,7 @@ class AcquireCohortPromotionOnPaymentPlanSelectionIT extends AbstractCohortPromo
             enrollment.setEnrollmentDate(LocalDateTime.of(2027, 2, 1, 10, 0));
             entityManager.persist(enrollment);
             PaymentPlanOption option = new PaymentPlanOption();
-            option.setCourse(course);
+            option.setCourseId(course.getId());
             option.setDescription("Mensual");
             option.setCadence(PaymentPlanCadence.MONTHLY);
             option.setCreatedBy(entityManager.getReference(com.red_escuela.backend.identity.entity.Person.class, director.getId()));

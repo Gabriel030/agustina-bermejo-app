@@ -14,7 +14,7 @@ public interface BillingConfigurationAlertRepository extends JpaRepository<Billi
 
     Optional<BillingConfigurationAlert> findByProgramIdAndPeriodAndReason(Long programId, YearMonth period, String reason);
 
-    @Query("select a from BillingConfigurationAlert a join fetch a.program where a.resolvedAt is null order by a.period desc")
+    @Query("select a from BillingConfigurationAlert a where a.resolvedAt is null order by a.period desc")
     List<BillingConfigurationAlert> findByResolvedAtIsNullOrderByPeriodDesc();
 
     List<BillingConfigurationAlert> findByProgramIdAndResolvedAtIsNull(Long programId);

@@ -5,7 +5,7 @@ import ch.qos.logback.classic.Logger;
 import ch.qos.logback.classic.spi.ILoggingEvent;
 import ch.qos.logback.core.read.ListAppender;
 import com.red_escuela.backend.academicstructure.entity.Program;
-import com.red_escuela.backend.academicstructure.api.AcademicReferenceFinder;
+import com.red_escuela.backend.academicstructure.api.AcademicOfferingFinder;
 import com.red_escuela.backend.billing.configuration.domain.YearBillingTerms;
 import com.red_escuela.backend.billing.configuration.service.YearCycleFactory;
 import com.red_escuela.backend.billing.collections.domain.EnrollmentClosedWhileSuspendedEvent;
@@ -107,7 +107,7 @@ class SuspendedEnrollmentClosureServiceTest {
                 mock(com.red_escuela.backend.enrollment.service.ProgramEnrollmentSectionWithdrawer.class), null, clock);
         logs.start();
         closureLogger.addAppender(logs);
-        return new SuspendedEnrollmentClosureService(new ProgramEnrollmentFinder(enrollments), templates, mock(AcademicReferenceFinder.class), invoices,
+        return new SuspendedEnrollmentClosureService(new ProgramEnrollmentFinder(enrollments), templates, mock(AcademicOfferingFinder.class), invoices,
                 new ProgramEnrollmentNonpaymentWithdrawalPortAdapter(enrollmentService), clock,
                 mock(PlatformTransactionManager.class), cycleFactory, eventPublisher, standingRepository, standingQuery);
     }

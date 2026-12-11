@@ -166,7 +166,7 @@ class PaymentPlanSelectionTransactionBoundaryIT extends AbstractIntegrationTest 
             enrollment.setEnrollmentDate(LocalDateTime.of(2027, 2, 1, 10, 0));
             entityManager.persist(enrollment);
             PaymentPlanOption option = new PaymentPlanOption();
-            option.setCourse(course);
+            option.setCourseId(course.getId());
             option.setDescription("Mensual");
             option.setCadence(PaymentPlanCadence.MONTHLY);
             option.setCreatedBy(entityManager.getReference(Person.class, offering.directorId()));
@@ -178,7 +178,7 @@ class PaymentPlanSelectionTransactionBoundaryIT extends AbstractIntegrationTest 
     private Long newProgramOption() {
         return transactionTemplate.execute(status -> {
             PaymentPlanOption option = new PaymentPlanOption();
-            option.setProgram(entityManager.getReference(Program.class, offering.programId()));
+            option.setProgramId(offering.programId());
             option.setDescription("Otro plan");
             option.setCadence(PaymentPlanCadence.MONTHLY);
             option.setCreatedBy(entityManager.getReference(Person.class, offering.directorId()));
