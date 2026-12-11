@@ -201,7 +201,14 @@ const preceptorGroups = [
     label: 'Inscripciones',
     slugs: ['solicitudes-de-ingreso', 'inscripciones/listas-de-espera', 'reuniones-informativas'],
   },
-  { id: 'offering', label: null, slugs: ['oferta-academica', 'mesas-de-examen', 'solicitudes-de-asistencia', 'asistencia/en-riesgo', 'periodos'] },
+  {
+    id: 'academic',
+    label: 'Académico',
+    sections: [
+      { id: 'offering', label: 'Oferta y períodos', slugs: ['oferta-academica', 'periodos'] },
+      { id: 'coursework', label: 'Cursada', slugs: ['mesas-de-examen', 'solicitudes-de-asistencia', 'asistencia/en-riesgo'] },
+    ],
+  },
 ];
 
 const MENU_GROUPS = {
