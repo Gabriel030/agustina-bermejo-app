@@ -127,11 +127,19 @@ class CourseworkOutcomeCalculatorTest {
     }
 
     @Test
-    void withoutFinalAnAverageAtTheApprovalGradePromotes() {
+    void withoutFinalEveryExamAtTheApprovalGradeApprovesWithTheAverage() {
         Optional<CourseworkOutcome> outcome = calculate(scheme(2, 0, false), EnrollmentStatus.IN_PROGRESS,
-                item(GradeItemType.EXAM, 1, "6"), item(GradeItemType.EXAM, 2, "8"));
+                item(GradeItemType.EXAM, 1, "7"), item(GradeItemType.EXAM, 2, "8"));
 
-        assertThat(outcome).contains(new CourseworkOutcome(EnrollmentStatus.APPROVED, grade("7"), FinalGradeType.PROMOTION));
+        assertThat(outcome).contains(new CourseworkOutcome(EnrollmentStatus.APPROVED, grade("7.5"), FinalGradeType.PROMOTION));
+    }
+
+    @Test
+    void withoutFinalOneExamBelowTheApprovalGradeFailsEvenWithAnApprovingAverage() {
+        Optional<CourseworkOutcome> outcome = calculate(scheme(2, 0, false), EnrollmentStatus.IN_PROGRESS,
+                item(GradeItemType.EXAM, 1, "5"), item(GradeItemType.EXAM, 2, "9"));
+
+        assertThat(outcome).contains(new CourseworkOutcome(EnrollmentStatus.FAILED, null, null));
     }
 
     @Test
@@ -195,12 +203,12 @@ class CourseworkOutcomeCalculatorTest {
         scheme.setAggregationMethod(GradeAggregationMethod.WEIGHTED_AVERAGE);
         GradeItem first = item(GradeItemType.EXAM, 1, "10");
         first.setWeight(0.75);
-        GradeItem second = item(GradeItemType.EXAM, 2, "2");
+        GradeItem second = item(GradeItemType.EXAM, 2, "8");
         second.setWeight(0.25);
 
         Optional<CourseworkOutcome> outcome = calculate(scheme, EnrollmentStatus.IN_PROGRESS, first, second);
 
-        assertThat(outcome).contains(new CourseworkOutcome(EnrollmentStatus.APPROVED, grade("8"), FinalGradeType.PROMOTION));
+        assertThat(outcome).contains(new CourseworkOutcome(EnrollmentStatus.APPROVED, grade("9.5"), FinalGradeType.PROMOTION));
     }
 
     @Test

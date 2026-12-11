@@ -51,6 +51,13 @@ public class EvaluationScheme {
     @Column(name = "notes", length = 1000)
     private String notes;
 
+    public Grade recoveryCeiling() {
+        if (promotionMinGrade != null) {
+            return promotionMinGrade;
+        }
+        return Boolean.TRUE.equals(hasFinal) ? minRegularGrade : minApprovalGrade;
+    }
+
     public static final int DEFAULT_RECOVERY_QUOTA = 1;
     public static final int MAX_RECOVERY_QUOTA = 10;
     private static final int MAX_EXAM_COUNT = 4;
