@@ -25,7 +25,7 @@ create table course_section_modification_proposal_slot (
     day_of_week  varchar(10) not null,
     start_time   time        not null,
     end_time     time        not null,
-    constraint course_section_modification_proposal_slot_day_of_week_enum
+    constraint ck_course_section_modification_proposal_slot_day_of_week
         check (day_of_week in ('FRIDAY', 'MONDAY', 'SATURDAY', 'SUNDAY', 'THURSDAY', 'TUESDAY', 'WEDNESDAY'))
 );
 

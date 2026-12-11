@@ -958,6 +958,10 @@ Se asume idempotentes por contrato HTTP los PUT y DELETE. Los POST y PATCH de ab
 | POST | `/course-sections/{id}/deactivate` | `CourseSectionController#deactivate` |
 | POST | `/course-sections/{id}/grade-items/publish` | `GradePublicationController#publishCourseSectionGradeItem` |
 | POST | `/course-sections/{id}/instructors` | `CourseSectionController#assignInstructor` |
+| POST | `/course-sections/{id}/modification-request` | `CourseSectionModificationController#requestCourseSectionModification` |
+| POST | `/course-sections/{id}/modification-request/approve` | `CourseSectionModificationController#approveCourseSectionModification` |
+| POST | `/course-sections/{id}/modification-request/preview` | `CourseSectionModificationController#previewCourseSectionModification` |
+| POST | `/course-sections/{id}/modification-request/reject` | `CourseSectionModificationController#rejectCourseSectionModification` |
 | POST | `/course-sections/{sectionId}/announcements` | `AnnouncementController#createForCourseSection` |
 | POST | `/course-sections/{sectionId}/audience-preview` | `AnnouncementController#previewForCourseSection` |
 | POST | `/course-subjects/{id}/activate` | `CourseSubjectController#reactivate` |
