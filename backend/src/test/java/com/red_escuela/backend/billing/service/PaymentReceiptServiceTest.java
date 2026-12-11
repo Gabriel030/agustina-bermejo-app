@@ -550,7 +550,7 @@ class PaymentReceiptServiceTest extends AbstractIntegrationTest {
         Long invoiceId = invoice.getId();
 
         BankTransferReceiptResponse response = new org.springframework.transaction.support.TransactionTemplate(transactionManager).execute(status ->
-                BankTransferReceiptResponse.from(bankTransferReceiptRepository.findByInvoiceIdsWithPeople(List.of(invoiceId)).get(0), student, null, List.of(invoiceId)));
+                receiptResponseAssembler.assembleBankTransferReceiptResponse(bankTransferReceiptRepository.findByInvoiceIdsWithPeople(List.of(invoiceId)).get(0)));
 
         assertThat(response.studentName()).isEqualTo("Ana Comprobante");
         assertThat(response.studentDni()).isEqualTo("97000013");
