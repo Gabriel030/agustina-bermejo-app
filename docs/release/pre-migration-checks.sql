@@ -1215,6 +1215,18 @@ order by p.code, rp.role;
 \endif
 
 \echo
+select :current_version < 549 as run_block \gset
+\if :run_block
+\echo
+\echo [E18 duplicados, issue 2068] Cuotas mensuales vivas duplicadas para el mismo alumno, carrera y periodo (inscripciones distintas); una migracion con indice unico por alumno las rechazaria (resolver antes: cancelar la cuota repetida con nota de credito; no se borran datos):
+select e.student_id, e.program_id, l.period, count(*) as live_lines
+from invoice_line l join program_enrollment e on e.id = l.program_enrollment_id
+where l.fee_type = 'MONTHLY_INSTALLMENT' and l.charge_key_released_at is null
+group by e.student_id, e.program_id, l.period
+having count(*) > 1
+order by e.student_id, l.period;
+\endif
+
 \echo [V470] Franjas de aula solapadas (misma aula, mismo dia y hora, periodos de termino que se pisan, ambas de comisiones ACTIVE); V470 ABORTA al crear el EXCLUDE si hay filas (corregir antes: mover una franja a otra aula u horario o desactivar la comision; no se borran datos):
 with active_slots as (
     select s.id, s.classroom_id, s.day_of_week, s.start_time, s.end_time,
@@ -1257,17 +1269,5 @@ join instructor_slots b on a.slot_id < b.slot_id and a.instructor_id = b.instruc
     and floor(extract(epoch from b.start_time)) < floor(extract(epoch from a.end_time))
     and a.term_period && b.term_period
 order by a.instructor_id, a.slot_id;
-
-select :current_version < 549 as run_block \gset
-\if :run_block
-\echo
-\echo [E18 duplicados, issue 2068] Cuotas mensuales vivas duplicadas para el mismo alumno, carrera y periodo (inscripciones distintas); una migracion con indice unico por alumno las rechazaria (resolver antes: cancelar la cuota repetida con nota de credito; no se borran datos):
-select e.student_id, e.program_id, l.period, count(*) as live_lines
-from invoice_line l join program_enrollment e on e.id = l.program_enrollment_id
-where l.fee_type = 'MONTHLY_INSTALLMENT' and l.charge_key_released_at is null
-group by e.student_id, e.program_id, l.period
-having count(*) > 1
-order by e.student_id, l.period;
-\endif
 
 \echo ===== fin =====
