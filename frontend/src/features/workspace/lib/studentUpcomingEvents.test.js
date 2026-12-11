@@ -28,4 +28,20 @@ describe('studentUpcomingEvents', () => {
     const tomorrow = event({ id: 'tomorrow', date: '2026-11-22', startTime: '08:00', endTime: '09:00' });
     expect(studentUpcomingEvents([tomorrow], NOW)).toHaveLength(1);
   });
+
+  it('mapsEvaluationEventsToTheEvaluationType', () => {
+    const evaluation = event({ id: 'eval', type: 'EVALUATION', date: '2026-11-25', startTime: null, endTime: null, title: 'Parcial 2' });
+    expect(studentUpcomingEvents([evaluation], NOW)[0]).toMatchObject({ id: 'eval', type: 'evaluation', title: 'Parcial 2' });
+  });
+
+  it('keepsOnlyEventsWithinTheNextTwoWeeks', () => {
+    const inside = event({ id: 'inside', date: '2026-12-05', startTime: null, endTime: null });
+    const outside = event({ id: 'outside', date: '2026-12-06', startTime: null, endTime: null });
+    expect(studentUpcomingEvents([inside, outside], NOW).map((item) => item.id)).toEqual(['inside']);
+  });
+
+  it('doesNotCapTheNumberOfEventsInsideTheWindow', () => {
+    const many = Array.from({ length: 9 }, (_, index) => event({ id: `e${index}`, date: '2026-11-25', startTime: null, endTime: null }));
+    expect(studentUpcomingEvents(many, NOW)).toHaveLength(9);
+  });
 });
