@@ -70,6 +70,29 @@ public interface ProgramEnrollmentRepository extends JpaRepository<ProgramEnroll
     @EntityGraph(attributePaths = {"program", "programCohort"})
     List<ProgramEnrollment> findByStudentId(Long studentId);
 
+    @Query("""
+            select e.student.id, c.code from ProgramEnrollment e join e.programCohort c
+            where e.student.id in :studentIds and e.status <> :excluded
+            order by e.enrollmentDate, e.id
+            """)
+    List<Object[]> findCohortCodesByStudentIds(@Param("studentIds") Collection<Long> studentIds,
+                                               @Param("excluded") ProgramEnrollmentStatus excluded);
+
+    @Query("""
+            select distinct e.student.id from ProgramEnrollment e join e.programCohort c
+            where c.code = :code and e.status <> :excluded
+            """)
+    List<Long> findStudentIdsByCohortCode(@Param("code") String code, @Param("excluded") ProgramEnrollmentStatus excluded);
+
+    @Query("select distinct e.student.id from ProgramEnrollment e where e.programCohort is null and e.status <> :excluded")
+    List<Long> findStudentIdsWithoutCohort(@Param("excluded") ProgramEnrollmentStatus excluded);
+
+    @Query("""
+            select distinct c.code from ProgramEnrollment e join e.programCohort c
+            where e.status <> :excluded order by c.code
+            """)
+    List<String> findCohortCodesInUse(@Param("excluded") ProgramEnrollmentStatus excluded);
+
     @EntityGraph(attributePaths = {"student", "student.person", "program"})
     @Query("select e from ProgramEnrollment e where e.id in :ids")
     List<ProgramEnrollment> findAllWithStudentAndProgramByIdIn(@Param("ids") Collection<Long> ids);
@@ -138,4 +161,19 @@ public interface ProgramEnrollmentRepository extends JpaRepository<ProgramEnroll
 
     @Query("select e.student.id as studentId, e.program.name as name, cast(e.status as string) as status from ProgramEnrollment e where e.student.id in :studentIds order by e.id")
     List<StudentEnrollmentRow> findSummaryRowsByStudentIds(@Param("studentIds") Collection<Long> studentIds);
+
+    @Query("""
+            select e.id as enrollmentId, s.id as studentId, p.dni as studentDni, o.id as offeringId, o.name as offeringName
+            from ProgramEnrollment e join e.student s join s.person p join e.program o
+            where e.id in :ids
+            """)
+    List<EnrollmentHeaderRow> findHeaderRowsByIdIn(@Param("ids") Collection<Long> ids);
+
+    @Query("""
+            select e.id as enrollmentId, s.id as studentId, p.dni as studentDni, o.id as offeringId, o.name as offeringName
+            from ProgramEnrollment e join e.student s join s.person p join e.program o
+            where s.id = :studentId
+            order by e.id
+            """)
+    List<EnrollmentHeaderRow> findHeaderRowsByStudentId(@Param("studentId") Long studentId);
 }

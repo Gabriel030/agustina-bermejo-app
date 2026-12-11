@@ -61,6 +61,9 @@ GET,/billing/configuration-alerts,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
 GET,/billing/metrics/first-month,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
 GET,/billing/metrics/{panel},DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
 POST,/cancel-email-change,PUBLIC,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,,
+POST,/debt-block-exceptions/{id}/revoke,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,"{""reason"":""Motivo de prueba""}"
+GET,/debt-block-rules,DENY,DENY,DENY,DENY,DENY,DENY,ALLOW,DENY,,
+PUT,/debt-block-rules/{context},DENY,DENY,DENY,DENY,DENY,DENY,ALLOW,DENY,,"{""blocks"":true,""maxOverdueDocuments"":0,""reason"":""Motivo de prueba""}"
 POST,/email-change-preview,PUBLIC,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,,
 POST,/approve-email-change,PUBLIC,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,,
 GET,/certificate-exceptions,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
@@ -354,6 +357,7 @@ POST,/prices/{priceId}/versions,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,"{""
 POST,/prices/{priceId}/versions/impact,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,"{""amount"":{""amount"":1,""currency"":""ARS""},""changeReason"":""x"",""effectiveFrom"":""2026-01-15"",""marketingDiscount"":{""type"":""PERCENTAGE"",""percent"":10}}"
 POST,/prices/{priceId}/versions/validation,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,"{""amount"":{""amount"":1,""currency"":""ARS""},""changeReason"":""x"",""effectiveFrom"":""2026-01-15"",""marketingDiscount"":{""type"":""PERCENTAGE"",""percent"":10}}"
 GET,/program-enrollment-applications,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,
+GET,/program-enrollment-applications/export,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
 GET,/program-enrollment-applications/pending,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,
 GET,/program-enrollment-applications/history,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,
 GET,/program-enrollment-applications/{id},DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,
@@ -437,6 +441,7 @@ POST,/promotions/{id}/close,DENY,DENY,DENY,DENY,DENY,DENY,ALLOW,DENY,,
 POST,/prospects,PUBLIC,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,,
 POST,/prospects/by-staff,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,"{""nombre"":""x"",""apellido"":""x"",""email"":""x@example.com"",""telefono"":""1"",""institutionId"":1}"
 GET,/prospects,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,
+GET,/prospects/export,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
 PUT,/prospects/{id},DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,
 POST,/prospects/{id}/confirm,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,
 GET,/prospects/{id}/documents,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,
@@ -480,6 +485,8 @@ POST,/staff/{id}/withdraw,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
 GET,/student-discounts,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
 POST,/student-discounts/{id}/revocation,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
 GET,/students,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,
+GET,/students/export,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
+GET,/students/cohort-codes,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,
 GET,/students/{id},DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,
 GET,/students/{id}/billing-overview,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
 GET,/students/{id}/course-enrollments,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,
@@ -498,6 +505,8 @@ POST,/students/{studentId}/annual-upfront-requests/{requestId}/cash-payment,DENY
 GET,/students/{studentId}/credit-balance,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
 GET,/students/{studentId}/credit-notes,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
 POST,/students/{studentId}/current-account/allocations,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
+GET,/students/{studentId}/debt-block-exceptions,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
+POST,/students/{studentId}/debt-block-exceptions,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,"{""context"":""FINAL_EXAM"",""reason"":""Motivo de prueba""}"
 GET,/students/{studentId}/payments,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
 GET,/students/{studentId}/refund-eligibility,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
 GET,/students/{studentId}/refund-requests,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,

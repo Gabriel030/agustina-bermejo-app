@@ -72,7 +72,7 @@ class AcquireCohortPromotionOnPaymentPlanSelectionIT extends AbstractCohortPromo
             option.setCourseId(course.getId());
             option.setDescription("Mensual");
             option.setCadence(PaymentPlanCadence.MONTHLY);
-            option.setCreatedBy(entityManager.getReference(com.red_escuela.backend.identity.entity.Person.class, director.getId()));
+            option.setCreatedByPersonId(director.getId());
             entityManager.persist(option);
             return new CourseScenario(course.getId(), enrollment.getId(), option.getId());
         });

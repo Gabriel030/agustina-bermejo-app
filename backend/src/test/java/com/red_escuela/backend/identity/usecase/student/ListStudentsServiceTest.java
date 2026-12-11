@@ -65,7 +65,7 @@ class ListStudentsServiceTest extends AbstractIntegrationTest {
     }
 
     private List<Long> search(String text) {
-        return listStudentsUseCase.list(new ListStudentsCommand(StatusType.ACTIVE, null, text, 0, 100, false)).items().stream()
+        return listStudentsUseCase.list(new ListStudentsCommand(StatusType.ACTIVE, null, text, 0, 100, false, null, false)).items().stream()
                 .map(StudentResponse::id)
                 .toList();
     }
@@ -103,8 +103,8 @@ class ListStudentsServiceTest extends AbstractIntegrationTest {
         Student second = persistStudent("43100002", "Zelmira", "Bbb", true);
         Student third = persistStudent("43100003", "Zelmira", "Ccc", true);
 
-        PageResponse<StudentResponse> page0 = listStudentsUseCase.list(new ListStudentsCommand(StatusType.ACTIVE, null, "Zelmira", 0, 2, false));
-        PageResponse<StudentResponse> page1 = listStudentsUseCase.list(new ListStudentsCommand(StatusType.ACTIVE, null, "Zelmira", 1, 2, false));
+        PageResponse<StudentResponse> page0 = listStudentsUseCase.list(new ListStudentsCommand(StatusType.ACTIVE, null, "Zelmira", 0, 2, false, null, false));
+        PageResponse<StudentResponse> page1 = listStudentsUseCase.list(new ListStudentsCommand(StatusType.ACTIVE, null, "Zelmira", 1, 2, false, null, false));
 
         assertThat(page0.items()).extracting(StudentResponse::id).containsExactly(first.getId(), second.getId());
         assertThat(page1.items()).extracting(StudentResponse::id).containsExactly(third.getId());
@@ -116,7 +116,7 @@ class ListStudentsServiceTest extends AbstractIntegrationTest {
     void sizeAboveMaximumIsBounded() {
         persistStudent("43100004", "Beto", "Limite", true);
 
-        PageResponse<StudentResponse> page = listStudentsUseCase.list(new ListStudentsCommand(StatusType.ACTIVE, null, "Limite", -1, 100000, false));
+        PageResponse<StudentResponse> page = listStudentsUseCase.list(new ListStudentsCommand(StatusType.ACTIVE, null, "Limite", -1, 100000, false, null, false));
 
         assertThat(page.page()).isZero();
         assertThat(page.size()).isEqualTo(PageResponse.MAX_SIZE);

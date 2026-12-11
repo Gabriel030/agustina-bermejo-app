@@ -184,7 +184,7 @@ abstract class AbstractInvoiceSequenceTest extends AbstractIntegrationTest {
             template.setTerm(term);
             com.red_escuela.backend.billing.planning.TestTemplateTerms.setRecurringFeeInvoicesCount(template, installments);
             com.red_escuela.backend.billing.planning.TestTemplateTerms.configureEnrollmentFees(template, feeCount, firstFeeMonth, secondFeeMonth);
-            template.setCreatedBy(entityManager.getReference(Person.class, career.directorId()));
+            template.setCreatedByPersonId(entityManager.getReference(Person.class, career.directorId()).getId());
             entityManager.persist(template);
             com.red_escuela.backend.billing.planning.TestTemplateTerms.publish(entityManager, template);
             return new Year(template.getId(), term.getId(), year);
@@ -245,14 +245,14 @@ abstract class AbstractInvoiceSequenceTest extends AbstractIntegrationTest {
             option.setProgramId(program.getId());
             option.setDescription("Plan");
             option.setCadence(cadence);
-            option.setCreatedBy(entityManager.getReference(Person.class, career.directorId()));
+            option.setCreatedByPersonId(career.directorId());
             entityManager.persist(option);
             PaymentPlanSelection selection = new PaymentPlanSelection();
             selection.setProgramEnrollment(enrollment);
             selection.setPaymentPlanOption(option);
             selection.setEffectiveFrom(planFrom);
             selection.setScopeMonths(10);
-            selection.setCreatedBy(entityManager.getReference(Person.class, career.directorId()));
+            selection.setCreatedByPersonId(career.directorId());
             entityManager.persist(selection);
             return enrollment.getId();
         });

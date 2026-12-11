@@ -93,7 +93,7 @@ class CancelledCourseChargeReissueIT extends AbstractIntegrationTest {
             option.setCourseId(course.getId());
             option.setDescription("Mensual");
             option.setCadence(PaymentPlanCadence.MONTHLY);
-            option.setCreatedBy(director);
+            option.setCreatedByPersonId(director.getId());
             entityManager.persist(option);
             CourseEnrollment enrollment = new CourseEnrollment();
             enrollment.setStudent(student);
@@ -105,7 +105,7 @@ class CancelledCourseChargeReissueIT extends AbstractIntegrationTest {
             selection.setCourseEnrollment(enrollment);
             selection.setPaymentPlanOption(option);
             selection.setEffectiveFrom(YearMonth.now().minusMonths(3));
-            selection.setCreatedBy(director);
+            selection.setCreatedByPersonId(director.getId());
             entityManager.persist(selection);
             return enrollment.getId();
         });

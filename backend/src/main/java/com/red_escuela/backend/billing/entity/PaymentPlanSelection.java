@@ -8,7 +8,6 @@ import lombok.Setter;
 import java.time.LocalDateTime;
 import java.time.YearMonth;
 import com.red_escuela.backend.enrollment.entity.CourseEnrollment;
-import com.red_escuela.backend.identity.entity.Person;
 import com.red_escuela.backend.enrollment.entity.ProgramEnrollment;
 
 @Getter
@@ -46,9 +45,8 @@ public class PaymentPlanSelection {
     @Column(name = "scope_months")
     private Integer scopeMonths;
 
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "created_by_id", nullable = false)
-    private Person createdBy;
+    @Column(name = "created_by_id", nullable = false)
+    private Long createdByPersonId;
 
     @Column(name = "created_at", nullable = false)
     private LocalDateTime createdAt;

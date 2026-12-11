@@ -4,7 +4,7 @@ import { StatusPill } from '@/components/StatusPill';
 import { Button } from '@/components/ui/button';
 import { formatMoney } from '@/lib/utils';
 import { FeeDiscountsTable } from './FeeDiscountsTable';
-import { CHARGE_OUTCOME_STATUS, dueDateLabel, feeTypeLabel, formatDiscountAmount } from './feeSimulatorLabels';
+import { CHARGE_OUTCOME_STATUS, dueDateLabel, feeTypeLabel, formatDiscountAmount, rejectionReasonLabels } from './feeSimulatorLabels';
 
 function ChargeOutcomeNotice({ charge, invoicesPath }) {
   if (charge.outcome === 'ALREADY_ISSUED') {
@@ -19,9 +19,11 @@ function ChargeOutcomeNotice({ charge, invoicesPath }) {
   }
   if (charge.outcome === 'REJECTED') {
     return (
-      <p className="rounded-control bg-tone-danger-bg p-3 text-sm text-tone-danger-fg">
-        No se puede emitir este cargo con la configuración actual.
-      </p>
+      <ul className="flex list-none flex-col gap-1 rounded-control bg-tone-danger-bg p-3 text-sm text-tone-danger-fg">
+        {rejectionReasonLabels(charge.rejectionCodes).map((reason) => (
+          <li key={reason}>{reason}</li>
+        ))}
+      </ul>
     );
   }
   return null;

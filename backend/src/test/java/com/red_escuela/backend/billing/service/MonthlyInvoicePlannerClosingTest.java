@@ -139,7 +139,7 @@ class MonthlyInvoicePlannerClosingTest extends AbstractInvoiceSequenceTest {
             option.setProgramId(career.programId());
             option.setDescription("Mensual");
             option.setCadence(PaymentPlanCadence.MONTHLY);
-            option.setCreatedBy(entityManager.getReference(Person.class, career.directorId()));
+            option.setCreatedByPersonId(career.directorId());
             entityManager.persist(option);
             return option.getId();
         });

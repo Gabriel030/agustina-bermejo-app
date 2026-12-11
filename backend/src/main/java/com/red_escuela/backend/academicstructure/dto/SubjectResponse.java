@@ -2,11 +2,20 @@ package com.red_escuela.backend.academicstructure.dto;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import com.red_escuela.backend.academicstructure.entity.Subject;
+import com.red_escuela.backend.shared.module.DebtBlockOverride;
 
 public record SubjectResponse(
         Long id, String code, String name, @Schema(nullable = true) String description,
         Integer weeklyHours, @Schema(nullable = true) Integer weeklyHoursLab, String gradeMode,
-        Integer maxFinalExamAttempts, String status, @Schema(nullable = true) String rejectionReason) {
+        Integer maxFinalExamAttempts, String status, @Schema(nullable = true) String rejectionReason,
+        DebtBlockSettingResponse enrollmentDebtBlock, DebtBlockSettingResponse finalDebtBlock) {
+
+    public SubjectResponse(Long id, String code, String name, String description, Integer weeklyHours, Integer weeklyHoursLab, String gradeMode,
+                           Integer maxFinalExamAttempts, String status, String rejectionReason) {
+        this(id, code, name, description, weeklyHours, weeklyHoursLab, gradeMode, maxFinalExamAttempts, status, rejectionReason,
+                DebtBlockSettingResponse.from(DebtBlockOverride.GENERAL),
+                DebtBlockSettingResponse.from(DebtBlockOverride.GENERAL));
+    }
 
     public static SubjectResponse from(Subject subject) {
         return new SubjectResponse(
@@ -15,6 +24,7 @@ public record SubjectResponse(
                 subject.getGradeMode() == null ? null : subject.getGradeMode().name(),
                 subject.getMaxFinalExamAttempts(),
                 subject.getStatus() == null ? null : subject.getStatus().name(),
-                subject.getRejectionReason());
+                subject.getRejectionReason(),
+                DebtBlockSettingResponse.from(subject.enrollmentDebtBlock()), DebtBlockSettingResponse.from(subject.finalDebtBlock()));
     }
 }

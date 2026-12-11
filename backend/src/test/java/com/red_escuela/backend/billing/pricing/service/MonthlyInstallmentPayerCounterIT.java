@@ -129,7 +129,7 @@ class MonthlyInstallmentPayerCounterIT extends AbstractIntegrationTest {
         option.setCourseId(ofCourse == null ? null : ofCourse.getId());
         option.setDescription(cadence.name());
         option.setCadence(cadence);
-        option.setCreatedBy(creator);
+        option.setCreatedByPersonId(creator.getId());
         entityManager.persist(option);
         return option;
     }
@@ -154,7 +154,7 @@ class MonthlyInstallmentPayerCounterIT extends AbstractIntegrationTest {
             selection.setPaymentPlanOption(option);
             selection.setEffectiveFrom(MARCH);
             selection.setScopeMonths(scopeMonths);
-            selection.setCreatedBy(creator);
+            selection.setCreatedByPersonId(creator.getId());
             entityManager.persist(selection);
         }
     }
@@ -174,7 +174,7 @@ class MonthlyInstallmentPayerCounterIT extends AbstractIntegrationTest {
         selection.setCourseEnrollment(enrollment);
         selection.setPaymentPlanOption(option);
         selection.setEffectiveFrom(MARCH);
-        selection.setCreatedBy(creator);
+        selection.setCreatedByPersonId(creator.getId());
         entityManager.persist(selection);
     }
 

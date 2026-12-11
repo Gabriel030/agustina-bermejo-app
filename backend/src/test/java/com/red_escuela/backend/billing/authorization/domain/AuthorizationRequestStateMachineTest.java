@@ -2,7 +2,6 @@ package com.red_escuela.backend.billing.authorization.domain;
 
 import com.red_escuela.backend.billing.operation.AuthorizationRole;
 import com.red_escuela.backend.billing.operation.BillingOperationType;
-import com.red_escuela.backend.identity.entity.Person;
 import com.red_escuela.backend.shared.domain.statemachine.ExhaustiveTransitionExpectations;
 import com.red_escuela.backend.shared.domain.statemachine.StatusChangeActor;
 import com.red_escuela.backend.shared.domain.statemachine.TransitionExpectation;
@@ -76,21 +75,15 @@ class AuthorizationRequestStateMachineTest {
         return expectedTransitions().stream();
     }
 
-    private static Person person(long id) {
-        Person person = new Person();
-        ReflectionTestUtils.setField(person, "id", id);
-        return person;
-    }
-
     private static AuthorizationRequest requestIn(AuthorizationRequestStatus status) {
         AuthorizationRequest request = AuthorizationRequest.open(BillingOperationType.CREATE_LATE_PAYMENT_SETTINGS, "{}", AuthorizationRole.DIRECTOR,
-                "why", person(1L), null, NOW);
+                "why", 1L, null, NOW);
         switch (status) {
             case PENDING -> {
             }
-            case APPROVED -> request.approve(person(2L), "ok", NOW);
-            case REJECTED -> request.reject(person(2L), "no", NOW);
-            case WITHDRAWN -> request.withdraw(person(1L), NOW);
+            case APPROVED -> request.approve(2L, "ok", NOW);
+            case REJECTED -> request.reject(2L, "no", NOW);
+            case WITHDRAWN -> request.withdraw(1L, NOW);
             case EXPIRED -> request.expire(NOW);
         }
         return request;
@@ -99,9 +92,9 @@ class AuthorizationRequestStateMachineTest {
     private static void apply(AuthorizationRequest request, AuthorizationRequestEvent event) {
         switch (event) {
             case OPEN -> ReflectionTestUtils.invokeMethod(request, "moveTo", OPEN, StatusChangeActor.ofPerson(1L), NOW, "again");
-            case APPROVE -> request.approve(person(2L), "ok", NOW);
-            case REJECT -> request.reject(person(2L), "no", NOW);
-            case WITHDRAW -> request.withdraw(person(1L), NOW);
+            case APPROVE -> request.approve(2L, "ok", NOW);
+            case REJECT -> request.reject(2L, "no", NOW);
+            case WITHDRAW -> request.withdraw(1L, NOW);
             case EXPIRE -> request.expire(NOW);
         }
     }

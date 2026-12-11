@@ -10,7 +10,6 @@ import org.hibernate.annotations.ColumnTransformer;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
-import com.red_escuela.backend.identity.entity.Person;
 
 @Getter
 @Setter
@@ -49,9 +48,8 @@ public class PaymentPlanOption {
     @Column(name = "upfront_window_end")
     private LocalDate upfrontWindowEnd;
 
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "created_by_id", nullable = false)
-    private Person createdBy;
+    @Column(name = "created_by_id", nullable = false)
+    private Long createdByPersonId;
 
     @Column(name = "created_at", nullable = false)
     private LocalDateTime createdAt;
