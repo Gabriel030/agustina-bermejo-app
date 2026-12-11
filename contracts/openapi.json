@@ -6803,6 +6803,9 @@
             "format" : "int64",
             "type" : [ "integer", "null" ]
           },
+          "grantedByName" : {
+            "type" : [ "string", "null" ]
+          },
           "id" : {
             "format" : "int64",
             "type" : "integer"
@@ -6821,12 +6824,15 @@
             "format" : "int64",
             "type" : [ "integer", "null" ]
           },
+          "revokedByName" : {
+            "type" : [ "string", "null" ]
+          },
           "studentId" : {
             "format" : "int64",
             "type" : "integer"
           }
         },
-        "required" : [ "active", "context", "grantedAt", "grantedById", "id", "reason", "revokeReason", "revokedAt", "revokedById", "studentId" ],
+        "required" : [ "active", "context", "grantedAt", "grantedById", "grantedByName", "id", "reason", "revokeReason", "revokedAt", "revokedById", "revokedByName", "studentId" ],
         "type" : "object"
       },
       "DebtBlockRuleResponse" : {
