@@ -135,6 +135,7 @@ describe('StudentProceduresSection', () => {
 
   it('opens the graduation request under its own address with a way back', async () => {
     const user = userEvent.setup();
+    server.use(http.get(`${API}/me/program-enrollments/5/graduation-request`, () => new HttpResponse(null, { status: 404 })));
     renderSection();
 
     const row = (await screen.findByText('Solicitud de egreso')).closest('li');
