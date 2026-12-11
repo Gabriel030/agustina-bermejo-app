@@ -7,7 +7,6 @@ import com.red_escuela.backend.academicstructure.entity.Program;
 import com.red_escuela.backend.academicstructure.entity.Term;
 import com.red_escuela.backend.billing.entity.ProgramYearBillingTemplate;
 import com.red_escuela.backend.billing.repository.ProgramYearBillingTemplateRepository;
-import com.red_escuela.backend.identity.entity.Person;
 import com.red_escuela.backend.identity.api.CurrentActorFinder;
 import com.red_escuela.backend.billing.configuration.domain.AnnualUpfrontSettings;
 import com.red_escuela.backend.billing.configuration.domain.ConfigurationTopic;
@@ -61,7 +60,7 @@ public class CreateProgramYearBillingTemplateTransaction {
         Program program = academicReferenceFinder.findProgram(programId);
         Term term = academicReferenceFinder.findTerm(termId);
         TermRef termRef = academicOfferingFinder.findTerm(termId);
-        Person actor = currentActorFinder.currentPerson();
+        Long actorPersonId = currentActorFinder.currentPersonId();
         Integer recurringFeeInvoicesCount = requestedInstallmentsCount != null ? requestedInstallmentsCount : configurationDefaults.defaultInstallmentsCount(termRef);
         YearBillingConfigurationRequest effectiveConfiguration = configurationDefaults.completeForCreation(termRef.startDate(), configuration);
         policyEvaluator.requireCoherentYearConfiguration(changeLoader.loadCreation(termRef.startDate(), termRef.endDate(), recurringFeeInvoicesCount, effectiveConfiguration));
@@ -69,9 +68,9 @@ public class CreateProgramYearBillingTemplateTransaction {
         ProgramYearBillingTemplate template = new ProgramYearBillingTemplate();
         template.setProgram(program);
         template.setTerm(term);
-        template.setCreatedBy(actor);
+        template.setCreatedByPersonId(actorPersonId);
         ProgramYearBillingTemplate saved = templateRepository.save(template);
-        publishInitialVersions(saved, termRef, termsOverlay.overlay(YearBillingTerms.initial(recurringFeeInvoicesCount), effectiveConfiguration), actor.getId());
+        publishInitialVersions(saved, termRef, termsOverlay.overlay(YearBillingTerms.initial(recurringFeeInvoicesCount), effectiveConfiguration), actorPersonId);
         eventPublisher.publishEvent(YearBillingConfiguredEvent.configuredFor(programId));
         return saved;
     }

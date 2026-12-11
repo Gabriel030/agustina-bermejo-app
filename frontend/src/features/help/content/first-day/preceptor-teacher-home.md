@@ -21,7 +21,7 @@ Preceptor y Docente. Se abre desde **Inicio**, la primera entrada de la barra su
 2. Si hay pendientes, tocá **Empezar por lo más urgente** para ir al primero.
 3. Mirá las tarjetas. Cada una tiene un número grande y, si corresponde, cuánto hace que espera el más antiguo.
 4. Tocá una tarjeta para ir a su lista. Las de asistencia llevan a la solapa que corresponde.
-5. Abajo, **Próximos eventos** muestra lo que viene en los próximos 30 días. Tocá un evento para ir a su pantalla.
+5. Abajo, **Próximos eventos** muestra lo que viene en los próximos 30 días. Tocá un evento para ir a su pantalla. Si sos docente, también ves hasta tres próximas clases de tus comisiones; tocarlas lleva a **Tomar asistencia**.
 
 ## Reglas
 

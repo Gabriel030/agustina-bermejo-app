@@ -174,7 +174,7 @@ class ProgramCohortBillingTest extends AbstractIntegrationTest {
         template.setProgram(program);
         template.setTerm(term);
         com.red_escuela.backend.billing.planning.TestTemplateTerms.setRecurringFeeInvoicesCount(template, recurringFeeInvoicesCount);
-        template.setCreatedBy(createdBy);
+        template.setCreatedByPersonId(createdBy.getId());
         return com.red_escuela.backend.billing.planning.TestTemplateTerms.publish(configurationVersionRepository, templateRepository.save(template));
     }
 

@@ -2,8 +2,7 @@ package com.red_escuela.backend.billing.dto;
 
 import com.red_escuela.backend.billing.service.InvoiceWithReceipts;
 import com.red_escuela.backend.billing.api.EnrollmentPaymentStandingView;
-import com.red_escuela.backend.enrollment.entity.CourseEnrollment;
-import com.red_escuela.backend.enrollment.entity.ProgramEnrollment;
+import com.red_escuela.backend.enrollment.api.EnrollmentHeader;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -13,17 +12,17 @@ public record MeEnrollmentBillingStatusResponse(String paymentStatus, LocalDateT
                    String enrollmentType, Long enrollmentId,
                    String productName, Long productId) {
 
-    public static MeEnrollmentBillingStatusResponse of(CourseEnrollment enrollment, EnrollmentPaymentStandingView standing, List<InvoiceWithReceipts> invoices) {
+    public static MeEnrollmentBillingStatusResponse ofCourse(EnrollmentHeader enrollment, EnrollmentPaymentStandingView standing, List<InvoiceWithReceipts> invoices) {
         return new MeEnrollmentBillingStatusResponse(
                 EnrollmentPaymentStandingView.statusOrUpToDate(standing).name(), EnrollmentPaymentStandingView.statusChangedAtOrNull(standing),
                 invoices.stream().map(i -> MeInvoiceResponse.of(i.view(), i.receipts())).toList(),
-                "COURSE", enrollment.getId(), enrollment.getCourse().getName(), enrollment.getCourse().getId());
+                "COURSE", enrollment.enrollmentId(), enrollment.offeringName(), enrollment.offeringId());
     }
 
-    public static MeEnrollmentBillingStatusResponse of(ProgramEnrollment enrollment, EnrollmentPaymentStandingView standing, List<InvoiceWithReceipts> invoices) {
+    public static MeEnrollmentBillingStatusResponse ofProgram(EnrollmentHeader enrollment, EnrollmentPaymentStandingView standing, List<InvoiceWithReceipts> invoices) {
         return new MeEnrollmentBillingStatusResponse(
                 EnrollmentPaymentStandingView.statusOrUpToDate(standing).name(), EnrollmentPaymentStandingView.statusChangedAtOrNull(standing),
                 invoices.stream().map(i -> MeInvoiceResponse.of(i.view(), i.receipts())).toList(),
-                "PROGRAM", enrollment.getId(), enrollment.getProgram().getName(), enrollment.getProgram().getId());
+                "PROGRAM", enrollment.enrollmentId(), enrollment.offeringName(), enrollment.offeringId());
     }
 }

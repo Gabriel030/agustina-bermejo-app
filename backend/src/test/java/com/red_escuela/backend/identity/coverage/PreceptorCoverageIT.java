@@ -430,7 +430,7 @@ class PreceptorCoverageIT extends AbstractIntegrationTest {
             template.setProgram(program);
             template.setTerm(term);
             TestTemplateTerms.setRecurringFeeInvoicesCount(template, 10);
-            template.setCreatedBy(entityManager.find(Person.class, director.getId()));
+            template.setCreatedByPersonId(entityManager.find(Person.class, director.getId()).getId());
             entityManager.persist(template);
             TestTemplateTerms.publish(entityManager, template);
             ProgramCohort cohort = new ProgramCohort();

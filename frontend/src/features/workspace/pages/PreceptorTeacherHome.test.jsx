@@ -15,6 +15,8 @@ const API = 'http://localhost:8080';
 const daysAgo = (days) => new Date(Date.now() - days * 86400000).toISOString();
 const dateOnly = (days) => daysAgo(days).slice(0, 10);
 const tomorrow = () => new Date(Date.now() + 86400000).toISOString();
+const WEEKDAYS = ['SUNDAY', 'MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY'];
+const tomorrowWeekday = () => WEEKDAYS[new Date(Date.now() + 86400000).getDay()];
 
 const PRECEPTOR_SOURCES = {
   '/holidays': () => [],
@@ -34,6 +36,16 @@ const TEACHER_SOURCES = {
     { id: 2, status: 'DRAFT', sectionKind: 'PROGRAM', evaluationConfigDeadline: dateOnly(-30) },
     { id: 3, status: 'DRAFT', sectionKind: 'COURSE', evaluationConfigDeadline: null },
     { id: 4, status: 'APPROVED', sectionKind: 'PROGRAM', evaluationConfigDeadline: dateOnly(10) },
+  ],
+  '/me/teaching-sections': () => [
+    {
+      id: 1,
+      closed: false,
+      subjectName: 'Gestión Cultural',
+      sectionName: 'DM01',
+      termEndDate: `${dateOnly(-60)}T00:00:00`,
+      slots: [{ dayOfWeek: tomorrowWeekday(), startTime: '18:00:00', endTime: '20:00:00', classroomName: 'A' }],
+    },
   ],
   '/me/teaching-sections/progress': () => [
     { sectionId: 1, kind: 'PROGRAM', unpublishedGradeCount: 3, unpublishedAssessmentName: 'Parcial 1', lastUntakenClassDate: null, result: null },
@@ -161,6 +173,14 @@ describe('DocenteInicio', () => {
     serve(TEACHER_SOURCES);
     renderWithAppCache(<DocenteInicio />, { route: '/docente/inicio' });
     expect(await screen.findByRole('link', { name: /Didáctica/ })).toHaveAttribute('href', '/docente/mesas-de-examen');
+  });
+
+  it('lists the next classes of the teacher sections linked to taking attendance', async () => {
+    serve(TEACHER_SOURCES);
+    renderWithAppCache(<DocenteInicio />, { route: '/docente/inicio' });
+    const link = await screen.findByRole('link', { name: /Gestión Cultural/ });
+    expect(link).toHaveAttribute('href', '/docente/tomar-asistencia');
+    expect(link).toHaveTextContent('18:00 · DM01');
   });
 
   it('says everything is up to date without a risk card when nothing is pending', async () => {
