@@ -46,6 +46,7 @@ Director:
 - Un esquema **En uso** no se edita: se crea uno nuevo.
 - La nota de promoción no puede ser menor que la de aprobación ni la de regularidad.
 - Las fechas no pueden caer fuera del cuatrimestre ni en un feriado.
+- Si un alumno recursa la materia, un ícono de reciclado junto a su nombre indica el intento. Tocalo o pasale el mouse por encima para verlo.
 - La columna **Condición** muestra el estado: Cursando, Cursada regular, Libre por inasistencias, Aprobado, Desaprobado o **Promocionada · falta aprobar**.
 - **Promocionada, falta: X**: la promoción queda pendiente mientras falte aprobar una correlativa. La grilla indica cuál falta. Se aprueba sola cuando el alumno aprueba esa correlativa.
 - Pendiente de #1775: la promoción pendiente vence a los 5 años por defecto (configurable). Esta frase no vale hasta que se mergee ese PR.

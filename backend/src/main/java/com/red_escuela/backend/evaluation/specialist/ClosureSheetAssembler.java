@@ -132,21 +132,21 @@ public class ClosureSheetAssembler {
         List<ClosureSheetStudentResponse> withdrawn = new ArrayList<>();
         if (kind == SectionKind.PROGRAM) {
             sectionEnrollmentFinder.findWithdrawnWithStudentInProgramSection(sectionId).forEach(enrollment -> withdrawn.add(
-                    withdrawnRow(enrollment.getId(), enrollment.getStudent().getPerson(), viewer)));
+                    withdrawnRow(enrollment.getId(), enrollment.getStudent().getPerson(), enrollment.getAttemptNumber(), viewer)));
         } else {
             sectionEnrollmentFinder.findWithdrawnWithStudentInCourseSection(sectionId).forEach(enrollment -> withdrawn.add(
-                    withdrawnRow(enrollment.getId(), enrollment.getStudent().getPerson(), viewer)));
+                    withdrawnRow(enrollment.getId(), enrollment.getStudent().getPerson(), enrollment.getAttemptNumber(), viewer)));
         }
         return withdrawn;
     }
 
-    private ClosureSheetStudentResponse withdrawnRow(Long enrollmentId, Person person, ClosureViewerProfile viewer) {
+    private ClosureSheetStudentResponse withdrawnRow(Long enrollmentId, Person person, Integer attemptNumber, ClosureViewerProfile viewer) {
         return new ClosureSheetStudentResponse(enrollmentId, person.getLastname(), person.getName(), person.getDni(),
                 EnrollmentStatus.WITHDRAWN, List.of(), 0, null, null, ClosureSuggestedResult.PENDING,
                 new ClosureSheetRequirementsResponse(null, null, null, null),
                 new ClosureSheetAdministrativeResponse(PaymentsStanding.NOT_VERIFIED, false,
                         viewer.seesAdministrativeDetail() ? List.of() : null),
-                List.of(), false, null, false, List.of());
+                List.of(), false, null, false, List.of(), attemptNumber);
     }
 
     private ClosureSheetAvailabilityResponse availabilityOf(CommissionClosure closure,
@@ -206,7 +206,7 @@ public class ClosureSheetAssembler {
                 assessment.prerequisites().map(prerequisites -> prerequisites.outcome() == PrerequisiteOutcome.WAIVED)
                         .orElse(false),
                 snapshot == null ? null : snapshot.getTeacherObservation(), promotionExempted,
-                pendingRequirementsOf(assessment, result));
+                pendingRequirementsOf(assessment, result), enrollment.attemptNumber());
     }
 
     private List<String> pendingRequirementsOf(ClosureStudentAssessment assessment, ClosureSuggestedResult result) {
@@ -302,7 +302,7 @@ public class ClosureSheetAssembler {
                     ids.isEmpty() ? List.of() : gradeItemRepository.findByProgramSubjectSectionEnrollmentIdIn(ids),
                     item -> item.getProgramSubjectSectionEnrollment().getId());
             Map<Long, EnrollmentRow> rows = enrollments.stream().collect(Collectors.toMap(enrollment -> enrollment.getId(),
-                    enrollment -> new EnrollmentRow(enrollment.getStudent().getPerson(), enrollment.getStatus())));
+                    enrollment -> new EnrollmentRow(enrollment.getStudent().getPerson(), enrollment.getStatus(), enrollment.getAttemptNumber())));
             AcademicOfferingCycle cycle = section.getAcademicOfferingCycle();
             return new SectionContext(section.getName(), section.getSubject().getName(),
                     cycle == null || cycle.getProgram() == null ? null : cycle.getProgram().getName(),
@@ -317,7 +317,7 @@ public class ClosureSheetAssembler {
                 ids.isEmpty() ? List.of() : gradeItemRepository.findByCourseSubjectSectionEnrollmentIdIn(ids),
                 item -> item.getCourseSubjectSectionEnrollment().getId());
         Map<Long, EnrollmentRow> rows = enrollments.stream().collect(Collectors.toMap(enrollment -> enrollment.getId(),
-                enrollment -> new EnrollmentRow(enrollment.getStudent().getPerson(), enrollment.getStatus())));
+                enrollment -> new EnrollmentRow(enrollment.getStudent().getPerson(), enrollment.getStatus(), enrollment.getAttemptNumber())));
         AcademicOfferingCycle cycle = section.getAcademicOfferingCycle();
         return new SectionContext(section.getName(), section.getCourseSubject().getName(),
                 cycle == null || cycle.getCourse() == null ? null : cycle.getCourse().getName(),
@@ -332,7 +332,7 @@ public class ClosureSheetAssembler {
         return byEnrollment;
     }
 
-    private record EnrollmentRow(Person person, EnrollmentStatus status) {
+    private record EnrollmentRow(Person person, EnrollmentStatus status, Integer attemptNumber) {
     }
 
     private record SectionContext(String sectionName, String subjectName, String programName, String termLabel,

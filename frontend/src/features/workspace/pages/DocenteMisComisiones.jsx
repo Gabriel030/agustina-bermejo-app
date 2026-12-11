@@ -1,147 +1,193 @@
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { AlertTriangle, ChevronRight, Clock } from 'lucide-react';
 import { Card } from '@/components/Card';
 import { PageContainer } from '@/components/PageContainer';
-import { StatCard } from '@/components/StatCard';
 import { StatusPill } from '@/components/StatusPill';
 import { EmptyState } from '@/components/EmptyState';
-import { Skeleton } from '@/components/Skeleton';
+import { TabCount } from '@/components/TabCount';
+import { DataTable } from '@/components/table/DataTable';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useComisionesDictadas } from '@/features/academic-structure';
-import { useMisComisiones, sectionConfigKey, sectionConfigKind, sectionConfigSectionId } from '@/features/evaluation';
-import {
-  agruparComisionesPorFase,
-  formatearDiaMes,
-  formatearFecha,
-  plazoConfiguracionVencido,
-  ESTADO_CONFIG_LABEL,
-} from '@/lib/comisiones';
+import { useMisComisiones } from '@/features/evaluation';
+import { buildTeachingRows, searchTeachingRows } from '../lib/teachingInbox';
 
-const ESTADOS_SIN_ENVIAR = new Set(['DRAFT']);
+const PAGE_SIZE = 10;
 
-function AlertaPlazoConfiguracion({ comision, destino }) {
-  const esCurso = comision.type === 'COURSE';
-  if (esCurso || !comision.evaluationConfigDeadline || !ESTADOS_SIN_ENVIAR.has(comision.status)) return null;
-  const vencido = plazoConfiguracionVencido(comision.evaluationConfigDeadline);
-  const dia = formatearDiaMes(comision.evaluationConfigDeadline);
-  return (
-    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 px-4 pb-2" data-testid="evaluation-config-deadline-alert">
-      <StatusPill tone={vencido ? 'danger' : 'warning'} icon={vencido ? AlertTriangle : Clock} className="whitespace-nowrap">
-        {vencido ? `Configuración vencida el ${dia}` : `Completá la configuración antes del ${dia}`}
-      </StatusPill>
-      <Link to={destino} className="text-size-12 font-semibold text-primary underline-offset-2 hover:underline">
-        Configurar evaluación
+const SECTION_COLUMN = {
+  id: 'section',
+  header: 'Comisión',
+  accessorFn: (row) => `${row.subjectName} ${row.sectionName}`,
+  meta: { cardTitle: true, rowHeader: true },
+  cell: ({ row }) => (
+    <div className="min-w-0">
+      <Link to={row.original.destination} className="font-semibold text-ink underline-offset-2 hover:underline">
+        {row.original.subjectName} · {row.original.sectionName}
       </Link>
+      <div className="text-size-12 font-normal text-ink-faint">
+        {[row.original.code, row.original.role].filter(Boolean).join(' · ')}
+      </div>
     </div>
-  );
-}
+  ),
+};
 
-function FilaComision({ comision }) {
-  const esCurso = comision.type === 'COURSE';
-  const pill = esCurso || !comision.status ? null : (ESTADO_CONFIG_LABEL[comision.status] ?? { label: comision.status, tone: 'neutral' });
-  const coDictantes = comision.instructors?.filter((i) => i.role !== 'LEAD') ?? [];
-  const destino = esCurso
-    ? `/docente/mis-comisiones/${comision.sectionId}?type=COURSE`
-    : `/docente/mis-comisiones/${comision.sectionId}`;
-
-  return (
-    <div className="rounded-control transition-colors hover:bg-row-hover">
-    <Link
-      to={destino}
-      className="flex flex-col gap-2 rounded-control px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4"
-    >
-      <div className="min-w-0">
-        <div className="font-heading text-size-13-5 font-semibold text-ink">
-          {comision.subjectName} · {comision.sectionName}{comision.termStartDate ? ` (${new Date(comision.termStartDate).getFullYear()})` : ''}
-        </div>
-        {coDictantes.length > 0 && (
-          <div className="mt-0.5 text-size-12 text-ink-faint">Co-dictada con {coDictantes.map((i) => i.name).join(', ')}</div>
+const CURRENT_COLUMNS = [
+  SECTION_COLUMN,
+  {
+    id: 'career',
+    header: 'Carrera',
+    accessorFn: (row) => row.career,
+    meta: { filterable: true, filterTitle: 'Carrera' },
+  },
+  {
+    id: 'schedule',
+    header: 'Horario y aula',
+    enableSorting: false,
+    accessorFn: (row) => row.schedule.join(', '),
+    cell: ({ row }) => (
+      <div>
+        {row.original.schedule.length === 0 ? <div className="text-ink-faint">Sin horario</div> : null}
+        {row.original.schedule.map((slot) => <div key={slot}>{slot}</div>)}
+        {row.original.nextEvaluation && (
+          <div className="text-size-12 text-ink-faint">Próximo: {row.original.nextEvaluation}</div>
         )}
       </div>
-      <div className="flex flex-wrap items-center gap-2 sm:shrink-0 sm:flex-nowrap sm:gap-4">
-        <StatusPill tone="neutral">{esCurso ? 'Curso' : 'Carrera'}</StatusPill>
-        <span className="text-size-12 text-ink-faint">{formatearFecha(comision.termStartDate) ?? '—'}</span>
-        {pill && <StatusPill tone={pill.tone}>{pill.label}</StatusPill>}
-        <ChevronRight className="ml-auto h-4 w-4 text-ink-faint sm:ml-0" />
+    ),
+  },
+  {
+    id: 'students',
+    header: 'Alumnos',
+    accessorFn: (row) => row.students ?? 0,
+    cell: ({ row }) => (
+      <div>
+        <div className="tabular-nums">{row.original.students ?? '—'}</div>
+        {row.original.repeating > 0 && (
+          <div className="text-size-12 text-ink-faint">
+            {row.original.repeating} {row.original.repeating === 1 ? 'recursa' : 'recursan'}
+          </div>
+        )}
       </div>
-    </Link>
-    <AlertaPlazoConfiguracion comision={comision} destino={destino} />
+    ),
+  },
+  {
+    id: 'pending',
+    header: 'Pendiente',
+    enableSorting: false,
+    accessorFn: (row) => row.state.label,
+    meta: { filterable: true, filterTitle: 'Pendiente' },
+    cell: ({ row }) => (
+      <div className="flex flex-col items-start gap-1">
+        <StatusPill tone={row.original.state.tone}>{row.original.state.label}</StatusPill>
+        {row.original.detail && <span className="text-size-12 text-ink-faint">{row.original.detail}</span>}
+        {row.original.state.action && (
+          <Link to={row.original.destination} className="font-semibold text-primary underline-offset-2 hover:underline">
+            {row.original.state.action}
+          </Link>
+        )}
+      </div>
+    ),
+  },
+];
+
+const closureLabel = (row) => (row.closed ? 'Cerrada' : 'Sin cerrar');
+
+const HISTORY_COLUMNS = [
+  SECTION_COLUMN,
+  {
+    id: 'period',
+    header: 'Período',
+    accessorFn: (row) => row.termEndDate ?? '',
+    cell: ({ row }) => row.original.period ?? '—',
+  },
+  {
+    id: 'students',
+    header: 'Alumnos',
+    accessorFn: (row) => row.students ?? 0,
+    cell: ({ row }) => row.original.students ?? '—',
+  },
+  {
+    id: 'closure',
+    header: 'Cierre',
+    accessorFn: closureLabel,
+    meta: { filterable: true, filterTitle: 'Cierre' },
+    cell: ({ row }) => (
+      <StatusPill tone={row.original.closed ? 'success' : 'warning'}>{closureLabel(row.original)}</StatusPill>
+    ),
+  },
+];
+
+function SectionList({ rows, columns, initialSorting, emptyTitle, emptyDescription, isLoading, caption }) {
+  const [query, setQuery] = useState('');
+  const matches = searchTeachingRows(rows, query);
+  const attention = rows.filter((row) => !row.past && row.state.needsAttention).length;
+
+  return (
+    <div className="flex flex-col gap-3">
+      <div className="flex flex-wrap items-center gap-3">
+        <Input
+          type="search"
+          aria-label="Buscar por materia o código"
+          placeholder="Buscar por materia o código"
+          value={query}
+          onChange={(event) => setQuery(event.target.value)}
+          className="max-w-md flex-1 bg-card"
+        />
+        {attention > 0 && (
+          <StatusPill tone="warning">
+            {attention} {attention === 1 ? 'requiere' : 'requieren'} tu atención
+          </StatusPill>
+        )}
+      </div>
+      <Card className="p-0">
+        <DataTable
+          columns={columns}
+          data={matches}
+          getRowId={(row) => row.key}
+          isLoading={isLoading}
+          initialSorting={initialSorting}
+          pageSize={PAGE_SIZE}
+          minWidth={920}
+          caption={caption}
+          emptyState={
+            <EmptyState
+              title={query ? 'No hay comisiones para mostrar' : emptyTitle}
+              description={query ? 'Probá con otra búsqueda.' : emptyDescription}
+              className="py-8"
+            />
+          }
+        />
+      </Card>
     </div>
   );
-}
-
-function SeccionComisiones({ titulo, comisiones, vacio }) {
-  if (comisiones.length === 0) return null;
-  return (
-    <Card className="flex flex-col gap-1 p-4">
-      <div className="px-2 pb-2 font-heading text-size-14-5 font-semibold text-ink">
-        {titulo} <span className="font-normal text-ink-faint">{comisiones.length}</span>
-      </div>
-      {comisiones.length === 0 ? (
-        <EmptyState title={vacio} className="py-4" />
-      ) : (
-        comisiones.map((c) => <FilaComision key={c.id} comision={c} />)
-      )}
-    </Card>
-  );
-}
-
-// `/me/section-evaluation-configs` solo trae materias de carrera y es el único que
-// sabe el estado de la configuración y los co-dictantes; `/me/teaching-sections` trae
-// además los cursos sueltos pero sin esos datos. Se mergean por sección para que un
-// docente que solo dicta cursos deje de ver la pantalla vacía, sin perder el estado ni
-// las métricas de las materias de carrera.
-function unificarComisiones(configs, dictadas) {
-  const porSeccion = new Map();
-  for (const config of configs) {
-    porSeccion.set(sectionConfigKey(config), {
-      ...config,
-      type: sectionConfigKind(config),
-      sectionId: sectionConfigSectionId(config),
-    });
-  }
-  for (const dictada of dictadas) {
-    const clave = `${dictada.type}-${dictada.id}`;
-    if (porSeccion.has(clave)) continue;
-    porSeccion.set(clave, { ...dictada, sectionId: dictada.id, id: clave });
-  }
-  return [...porSeccion.values()];
 }
 
 export function DocenteMisComisiones() {
-  const { data: configs, isLoading, isError, refetch } = useMisComisiones();
-  const { data: dictadas, isLoading: cargandoDictadas, isError: errorDictadas, refetch: refetchDictadas } = useComisionesDictadas();
+  const configs = useMisComisiones();
+  const sections = useComisionesDictadas();
+  const isLoading = configs.isLoading || sections.isLoading;
 
-  if (isLoading || cargandoDictadas) {
-    return (
-      <PageContainer>
-        <div className="flex flex-col gap-2">
-          <Skeleton className="h-10" />
-          <Skeleton className="h-10" />
-          <Skeleton className="h-10" />
-        </div>
-      </PageContainer>
-    );
-  }
-
-  if (isError || errorDictadas) {
+  if (configs.isError || sections.isError) {
+    const forbidden = [configs.error, sections.error].some((error) => error?.status === 403);
     return (
       <PageContainer title="Mis comisiones">
         <Card className="p-4">
           <EmptyState
             icon="⚠️"
-            title="No pudimos cargar tus comisiones"
-            description="Puede ser un problema de conexión. Probá de nuevo en un momento."
+            title={forbidden ? 'No tenés permiso para ver esta pantalla' : 'No pudimos cargar tus comisiones'}
+            description={forbidden ? undefined : 'Puede ser un problema de conexión. Probá de nuevo en un momento.'}
             action={
-              <Button
-                variant="outline"
-                onClick={() => {
-                  refetch();
-                  refetchDictadas();
-                }}
-              >
-                Reintentar
-              </Button>
+              forbidden ? undefined : (
+                <Button
+                  variant="outline"
+                  onClick={() => {
+                    configs.refetch();
+                    sections.refetch();
+                  }}
+                >
+                  Reintentar
+                </Button>
+              )
             }
           />
         </Card>
@@ -149,36 +195,42 @@ export function DocenteMisComisiones() {
     );
   }
 
-  const lista = unificarComisiones(configs ?? [], dictadas ?? []);
-  const { bandejaDeAprobacion, enCurso, cerradas } = agruparComisionesPorFase(lista);
-  const vigentes = lista.filter((c) => !cerradas.includes(c));
+  const rows = isLoading ? [] : buildTeachingRows(configs.data ?? [], sections.data ?? []);
+  const current = rows.filter((row) => !row.past);
+  const history = rows.filter((row) => row.past);
 
   return (
-    <PageContainer title="Mis comisiones" description="Evaluación, mesas y avisos de tus comisiones">
-
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        <StatCard label="Comisiones y cursos este período">
-          <div className="font-heading text-size-22 font-bold text-ink">{vigentes.length}</div>
-        </StatCard>
-        <StatCard label="Pendientes de completar/aprobar">
-          <div className="font-heading text-size-22 font-bold text-ink">{bandejaDeAprobacion.length}</div>
-        </StatCard>
-      </div>
-
-      {lista.length === 0 ? (
-        <Card className="p-4">
-          <EmptyState
-            title="Todavía no tenés comisiones para mostrar"
-            description="Las comisiones aparecen acá cuando Dirección te las asigna y el ciclo se aprueba. Si ya te asignaron una, puede que su ciclo todavía no esté aprobado."
+    <PageContainer title="Mis comisiones">
+      <Tabs defaultValue="current" className="flex flex-col gap-4">
+        <TabsList>
+          <TabsTrigger value="current">
+            En curso <TabCount count={current.length} />
+          </TabsTrigger>
+          <TabsTrigger value="history">
+            Historial <TabCount count={history.length} />
+          </TabsTrigger>
+        </TabsList>
+        <TabsContent value="current">
+          <SectionList
+            rows={current}
+            columns={CURRENT_COLUMNS}
+            isLoading={isLoading}
+            caption="Comisiones en curso"
+            emptyTitle="Todavía no tenés comisiones para mostrar"
+            emptyDescription="Las comisiones aparecen acá cuando Dirección te las asigna y el ciclo se aprueba. Si ya te asignaron una, puede que su ciclo todavía no esté aprobado."
           />
-        </Card>
-      ) : (
-        <div className="flex flex-col gap-4">
-          <SeccionComisiones titulo="Bandeja de aprobación" comisiones={bandejaDeAprobacion} vacio="Nada pendiente" />
-          <SeccionComisiones titulo="En curso" comisiones={enCurso} vacio="Nada en curso" />
-          <SeccionComisiones titulo="Cerradas" comisiones={cerradas} vacio="Nada cerrado todavía" />
-        </div>
-      )}
+        </TabsContent>
+        <TabsContent value="history">
+          <SectionList
+            rows={history}
+            columns={HISTORY_COLUMNS}
+            initialSorting={[{ id: 'period', desc: true }]}
+            isLoading={isLoading}
+            caption="Historial de comisiones"
+            emptyTitle="Todavía no hay comisiones en el historial"
+          />
+        </TabsContent>
+      </Tabs>
     </PageContainer>
   );
 }

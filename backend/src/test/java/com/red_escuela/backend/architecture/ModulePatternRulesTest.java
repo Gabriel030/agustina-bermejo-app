@@ -144,4 +144,24 @@ class ModulePatternRulesTest {
                 .hasMessageContaining("BillingInvoice")
                 .hasMessageNotContaining("CleanEnrollmentFlow");
     }
+
+    @Test
+    void billingDoesNotDependOnForeignEntitiesOrInternals() {
+        FreezingArchRule.freeze(ModulePatternRules.billingDoesNotDependOnForeignEntitiesOrInternals(ArchitectureRules.ROOT)).check(MAIN_CLASSES);
+    }
+
+    @Test
+    void billingForeignRuleDetectsPersistentClassesAndInternalsAndAllowsApiAndEnums() {
+        assertThatThrownBy(() -> ModulePatternRules.billingDoesNotDependOnForeignEntitiesOrInternals(FIXTURE_ROOT + ".r12").check(fixturesOf("r12")))
+                .isInstanceOf(AssertionError.class)
+                .hasMessageContaining("ForeignPersonRecord")
+                .hasMessageContaining("ForeignPersonRepository")
+                .hasMessageContaining("ForeignPersonSpecialist")
+                .hasMessageContaining("ForeignPersonService")
+                .hasMessageNotContaining("CleanBillingFlow")
+                .hasMessageNotContaining("ForeignPersonFinder")
+                .hasMessageNotContaining("ForeignPersonStatus")
+                .hasMessageNotContaining("SharedMoneyRecord")
+                .hasMessageNotContaining("OwnInvoiceRecord");
+    }
 }

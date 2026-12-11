@@ -1,6 +1,7 @@
 import { Paperclip } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { StatusPill } from '@/components/StatusPill';
+import { RepeaterMark } from '@/components/RepeaterMark';
 import { attendanceRisk } from '@/features/attendance/lib/attendanceRisk';
 import { MARKABLE_STATUSES, STATUS_BY_VALUE, UNMARKED_STATUS } from '@/features/attendance/lib/attendanceStatuses';
 import { cn } from '@/lib/utils';
@@ -31,6 +32,7 @@ export function AttendanceStudentRow({ student, status, onChangeStatus, locked, 
     >
       <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 font-heading text-size-14-5 font-semibold text-ink">
         <span>{student.studentName}</span>
+        <RepeaterMark attemptNumber={student.attemptNumber} />
         {showStatusPill && (
           <StatusPill tone={pill.tone} icon={PillIcon}>
             {pill.label}
