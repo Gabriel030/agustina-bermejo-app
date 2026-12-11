@@ -251,6 +251,7 @@ GET,/grade-items/{id}/audit,DENY,DENY,DENY,DENY,DENY,DENY,ALLOW,DENY,,
 POST,/grade-items/{id}/corrections,DENY,DENY,DENY,DENY,DENY,DENY,ALLOW,DENY,,"{""newScore"":8,""reason"":""Error de carga de la nota""}"
 POST,/grade-items/{id}/recovery,DENY,DENY,OWNER,DENY,DENY,DENY,ALLOW,DENY,grade-item-instructor,"{""score"":7}"
 GET,/me/course-section-enrollments/{id}/grade-items,DENY,OWNER,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,DENY,course-section-enrollment,
+GET,/me/course-section-enrollments/{id}/evaluation-dates,DENY,OWNER,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,DENY,course-section-enrollment,
 GET,/me/credit-balance,DENY,ALLOW,DENY,DENY,DENY,DENY,DENY,DENY,,
 GET,/me/credit-notes,DENY,ALLOW,DENY,DENY,DENY,DENY,DENY,DENY,,
 GET,/me/documents,DENY,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,
@@ -305,6 +306,7 @@ GET,/me/section-enrollments/{id}/attendance,DENY,OWNER,ALLOW,ALLOW,ALLOW,ALLOW,A
 GET,/me/section-enrollments/{id}/attendance/risk,DENY,OWNER,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,DENY,section-enrollment,
 POST,/me/section-enrollments/{id}/change-section,DENY,OWNER,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,DENY,section-enrollment,"{""newSectionId"":${sectionId}}"
 GET,/me/section-enrollments/{id}/grade-items,DENY,OWNER,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,DENY,section-enrollment,
+GET,/me/section-enrollments/{id}/evaluation-dates,DENY,OWNER,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,DENY,section-enrollment,
 POST,/me/section-enrollments/{id}/withdraw,DENY,OWNER,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,DENY,section-enrollment,
 GET,/me/section-evaluation-configs,DENY,DENY,ALLOW,DENY,DENY,DENY,DENY,DENY,,
 GET,/me/section-evaluation-configs/{sectionId},DENY,DENY,OWNER,DENY,DENY,DENY,DENY,DENY,section-instructor,
