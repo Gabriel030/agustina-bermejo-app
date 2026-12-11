@@ -1,3 +1,4 @@
+import { allScreenPermissionCodes } from '@/routes/permissionGating';
 import { preceptorCoverageHandlers } from '@/test/mocks/preceptorCoverageHandlers';
 import { http, HttpResponse } from 'msw';
 import { studentFixture } from '@/test/fixtures/students';
@@ -752,7 +753,7 @@ export const handlers = [
   http.get(`${API}/payment-config`, () =>
     HttpResponse.json({ bankAlias: null, bankCbu: null, accountHolder: null, qrImageUrl: null, mpEnabled: false }),
   ),
-  http.get(`${API}/me/permissions`, () => HttpResponse.json({ permissionCodes: [] })),
+  http.get(`${API}/me/permissions`, () => HttpResponse.json({ permissionCodes: allScreenPermissionCodes() })),
   http.get(`${API}/me/modules`, () =>
     HttpResponse.json({
       billing: { mode: 'FULL' },

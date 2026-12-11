@@ -179,6 +179,30 @@ class SuspendedEnrollmentClosureServiceTest {
                 .satisfies(event -> assertThat(event.getThrowableProxy().getMessage()).isEqualTo("boom"));
     }
 
+    @Test
+    void aPausedSuspendedEnrollmentIsClosedLikeAnEnrolledOne() {
+        ProgramEnrollment enrollment = suspendedEnrollment(LocalDateTime.of(2027, 3, 1, 10, 0));
+        enrollment.setStatus(ProgramEnrollmentStatus.PAUSED);
+
+        var report = serviceAt(LocalDateTime.of(2028, 1, 1, 0, 30)).closeFinishedCyclesReportingFailures();
+
+        assertThat(report.closed()).isEqualTo(1);
+        assertThat(enrollment.getStatus()).isEqualTo(ProgramEnrollmentStatus.WITHDRAWN);
+    }
+
+    @Test
+    void aSuspendedEnrollmentThatIsNeitherEnrolledNorPausedIsNotEvenACandidate() {
+        ProgramEnrollment enrollment = suspendedEnrollment(LocalDateTime.of(2027, 3, 1, 10, 0));
+        enrollment.setStatus(ProgramEnrollmentStatus.COMPLETED);
+
+        var report = serviceAt(LocalDateTime.of(2028, 1, 1, 0, 30)).closeFinishedCyclesReportingFailures();
+
+        assertThat(report.candidates()).isZero();
+        assertThat(report.closed()).isZero();
+        assertThat(enrollment.getStatus()).isEqualTo(ProgramEnrollmentStatus.COMPLETED);
+        verifyNoInteractions(port);
+    }
+
     private static WithdrawnEnrollmentFacts nonpaymentOn(LocalDate date) {
         return WithdrawnEnrollmentFacts.ofProgramEnrollment(41L, ENROLLMENT_ID, date, date, WithdrawalCause.NONPAYMENT);
     }

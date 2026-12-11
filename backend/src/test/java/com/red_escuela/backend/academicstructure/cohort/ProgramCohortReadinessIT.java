@@ -210,6 +210,54 @@ class ProgramCohortReadinessIT extends AbstractIntegrationTest {
     }
 
     @Test
+    void firstYearSectionWhoseOnlyPreceptorWasWithdrawnCountsAsWithoutPreceptor() {
+        switchBillingTo("OFF", false);
+        Long[] ids = persistProgramTermAndActor(2026);
+        String subjectName = "Estadística " + System.nanoTime();
+        Long[] sectionId = new Long[1];
+        transactions.executeWithoutResult(status -> {
+            AcademicReproductionFixtures fixtures = new AcademicReproductionFixtures(entityManager);
+            Subject subject = fixtures.subject(subjectName);
+            fixtures.programSubject(entityManager.find(Program.class, ids[0]), subject, 1, CurricularTerm.FIRST);
+            SubjectSection section = new SubjectSection();
+            section.setName("Com A");
+            section.setSubject(subject);
+            section.setTerm(entityManager.find(Term.class, ids[1]));
+            section.setStatus(StatusType.ACTIVE);
+            entityManager.persist(section);
+            sectionId[0] = section.getId();
+        });
+        Long cohortId = createCohort.createProgramTermCohort(ids[0], ids[1], request(List.of(preceptors.createPreceptorId()))).id();
+        Long preceptorId = preceptors.createPreceptorId();
+        jdbc.update("insert into preceptor_assignment (person_id, subject_section_id, created_by, created_at) values (?, ?, ?, now())",
+                preceptorId, sectionId[0], preceptorId);
+        assertThat(item(readiness.getProgramCohortReadiness(cohortId), CohortReadinessItemCode.SECTION_PRECEPTORS).fulfilled()).isTrue();
+        withdraw(preceptorId);
+
+        CohortReadinessResponse result = readiness.getProgramCohortReadiness(cohortId);
+
+        assertThat(item(result, CohortReadinessItemCode.SECTION_PRECEPTORS).reasons()).containsExactly(subjectName + " (Com A): sin preceptor");
+        assertThat(result.commissionsWithoutPreceptor()).isEqualTo(1);
+    }
+
+    @Test
+    void cohortWhoseEveryResponsibleWasWithdrawnIsNotReadyAndCannotBeOpened() {
+        switchBillingTo("OFF", false);
+        Long[] ids = persistProgramTermAndActor(2026);
+        Long responsibleId = preceptors.createPreceptorId();
+        Long cohortId = createCohort.createProgramTermCohort(ids[0], ids[1], request(List.of(responsibleId))).id();
+        withdraw(responsibleId);
+
+        CohortReadinessResponse result = readiness.getProgramCohortReadiness(cohortId);
+
+        assertThat(item(result, CohortReadinessItemCode.COHORT_RESPONSIBLE).fulfilled()).isFalse();
+        assertThat(result.ready()).isFalse();
+        assertThatThrownBy(() -> openCohort.openProgramCohort(cohortId))
+                .isInstanceOfSatisfying(ProgramCohortNotReadyException.class,
+                        exception -> assertThat(exception.details()).containsEntry("missingItems", List.of(CohortReadinessItemCode.COHORT_RESPONSIBLE.name())));
+    }
+
+    @Test
     void readinessReportsTheCommissionCounters() {
         switchBillingTo("OFF", false);
         Long[] ids = persistProgramTermAndActor(2026);
@@ -254,6 +302,10 @@ class ProgramCohortReadinessIT extends AbstractIntegrationTest {
 
     private static CreateProgramTermCohortRequest request(List<Long> responsible) {
         return new CreateProgramTermCohortRequest(CohortIntake.FIRST, LocalDate.of(2027, 1, 1), LocalDate.of(2027, 2, 1), LocalDate.of(2027, 3, 1), responsible);
+    }
+
+    private void withdraw(Long personId) {
+        transactions.executeWithoutResult(status -> entityManager.find(Person.class, personId).setStatus(StatusType.INACTIVE));
     }
 
     private void switchBillingTo(String mode, boolean enabled) {

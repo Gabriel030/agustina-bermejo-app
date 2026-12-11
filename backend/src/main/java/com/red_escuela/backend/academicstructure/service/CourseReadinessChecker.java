@@ -12,7 +12,7 @@ import com.red_escuela.backend.academicstructure.entity.SectionScheduleSlot;
 import com.red_escuela.backend.academicstructure.repository.CourseRepository;
 import com.red_escuela.backend.academicstructure.repository.CourseSubjectSectionRepository;
 import com.red_escuela.backend.academicstructure.repository.SectionScheduleSlotRepository;
-import com.red_escuela.backend.identity.api.PreceptorScopeFinder;
+import com.red_escuela.backend.identity.api.PreceptorCoverageFinder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -31,16 +31,16 @@ public class CourseReadinessChecker {
     private final CourseSubjectSectionRepository sectionRepository;
     private final SectionScheduleSlotRepository slotRepository;
     private final SectionEvaluationApprovalPort evaluationApprovalPort;
-    private final PreceptorScopeFinder preceptorScopeFinder;
+    private final PreceptorCoverageFinder preceptorCoverageFinder;
 
     public CourseReadinessChecker(CourseRepository courseRepository, CourseSubjectSectionRepository sectionRepository,
                                   SectionScheduleSlotRepository slotRepository, SectionEvaluationApprovalPort evaluationApprovalPort,
-                                  PreceptorScopeFinder preceptorScopeFinder) {
+                                  PreceptorCoverageFinder preceptorCoverageFinder) {
         this.courseRepository = courseRepository;
         this.sectionRepository = sectionRepository;
         this.slotRepository = slotRepository;
         this.evaluationApprovalPort = evaluationApprovalPort;
-        this.preceptorScopeFinder = preceptorScopeFinder;
+        this.preceptorCoverageFinder = preceptorCoverageFinder;
     }
 
     public CourseReadinessResponse check(Long courseId) {
@@ -71,15 +71,15 @@ public class CourseReadinessChecker {
 
     private List<CourseSubjectSection> sectionsMissingPreceptor(Collection<CourseSubjectSection> sections) {
         Set<Long> sectionIds = sections.stream().map(CourseSubjectSection::getId).collect(Collectors.toUnmodifiableSet());
-        Set<Long> withPreceptor = preceptorScopeFinder.courseSectionIdsWithPreceptor(sectionIds);
+        Set<Long> withoutActivePreceptor = preceptorCoverageFinder.courseSectionIdsWithoutActivePreceptor(sectionIds);
         return sections.stream()
-                .filter(section -> !withPreceptor.contains(section.getId()))
+                .filter(section -> withoutActivePreceptor.contains(section.getId()))
                 .sorted(Comparator.comparing(CourseSubjectSection::getId))
                 .toList();
     }
 
     private CourseReadinessItemResponse courseResponsibleItem(Long courseId) {
-        boolean fulfilled = !preceptorScopeFinder.responsiblePersonIdsOfCourse(courseId).isEmpty();
+        boolean fulfilled = preceptorCoverageFinder.courseIdsWithoutActivePreceptor(List.of(courseId)).isEmpty();
         return new CourseReadinessItemResponse(CourseReadinessItemCode.COURSE_RESPONSIBLE, CourseReadinessItemCode.COURSE_RESPONSIBLE.blocking(),
                 fulfilled, fulfilled ? List.of() : List.of("El curso no tiene preceptor responsable"));
     }

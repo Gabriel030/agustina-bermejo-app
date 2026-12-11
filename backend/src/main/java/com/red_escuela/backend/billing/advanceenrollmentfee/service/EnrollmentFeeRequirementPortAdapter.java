@@ -2,7 +2,7 @@ package com.red_escuela.backend.billing.advanceenrollmentfee.service;
 
 import com.red_escuela.backend.shared.module.CurrentBillingModePort;
 import com.red_escuela.backend.shared.module.BillingMode;
-import com.red_escuela.backend.academicstructure.api.AcademicReferenceFinder;
+import com.red_escuela.backend.academicstructure.api.AcademicOfferingFinder;
 import com.red_escuela.backend.billing.planning.domain.EnrollmentFeeRequirementScope;
 import com.red_escuela.backend.billing.service.EnrollmentFeeRequirementService;
 import com.red_escuela.backend.enrollment.api.EnrollmentFeeObligationView;
@@ -18,14 +18,14 @@ import java.util.List;
 public class EnrollmentFeeRequirementPortAdapter implements EnrollmentFeeRequirementPort {
 
     private final ProgramEnrollmentFinder programEnrollmentFinder;
-    private final AcademicReferenceFinder academicReferenceFinder;
+    private final AcademicOfferingFinder academicOfferingFinder;
     private final EnrollmentFeeRequirementService requirementService;
     private final CurrentBillingModePort billingMode;
 
-    public EnrollmentFeeRequirementPortAdapter(ProgramEnrollmentFinder programEnrollmentFinder, AcademicReferenceFinder academicReferenceFinder,
+    public EnrollmentFeeRequirementPortAdapter(ProgramEnrollmentFinder programEnrollmentFinder, AcademicOfferingFinder academicOfferingFinder,
                                                EnrollmentFeeRequirementService requirementService, CurrentBillingModePort billingMode) {
         this.programEnrollmentFinder = programEnrollmentFinder;
-        this.academicReferenceFinder = academicReferenceFinder;
+        this.academicOfferingFinder = academicOfferingFinder;
         this.requirementService = requirementService;
         this.billingMode = billingMode;
     }
@@ -36,7 +36,7 @@ public class EnrollmentFeeRequirementPortAdapter implements EnrollmentFeeRequire
         if (!chargesLocalDebt()) {
             return;
         }
-        requirementService.requireForTerm(programEnrollmentFinder.requireById(programEnrollmentId), academicReferenceFinder.findTerm(termId), scopeOf(purpose));
+        requirementService.requireForTerm(programEnrollmentFinder.requireBilling(programEnrollmentId), academicOfferingFinder.findTerm(termId), scopeOf(purpose));
     }
 
     @Override
@@ -45,13 +45,13 @@ public class EnrollmentFeeRequirementPortAdapter implements EnrollmentFeeRequire
         if (!chargesLocalDebt()) {
             return;
         }
-        requirementService.requireForCurrentPeriod(programEnrollmentFinder.requireById(programEnrollmentId), scopeOf(purpose));
+        requirementService.requireForCurrentPeriod(programEnrollmentFinder.requireBilling(programEnrollmentId), scopeOf(purpose));
     }
 
     @Override
     @Transactional(readOnly = true)
     public List<EnrollmentFeeObligationView> statusOf(Long programEnrollmentId) {
-        var enrollment = programEnrollmentFinder.requireById(programEnrollmentId);
+        var enrollment = programEnrollmentFinder.requireBilling(programEnrollmentId);
         if (!chargesLocalDebt()) {
             return List.of();
         }
