@@ -38,4 +38,41 @@ describe('PreceptorDetalleCurso', () => {
     expect(await screen.findByText('El aula elegida no tiene camillas')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Corregir y reenviar' })).toBeInTheDocument();
   });
+
+  it('never offers a schedule change from a course section', async () => {
+    server.use(
+      http.get(`${API}/courses/10`, () => HttpResponse.json({ id: 10, name: 'Community Manager', durationMonths: 4 })),
+      http.get(`${API}/academic-offering-cycles`, () =>
+        HttpResponse.json([
+          { id: 22, status: 'APPROVED', termId: 7, termName: 'Ciclo lectivo 2027', courseId: 10, createdByName: 'Preceptor Demo' },
+        ]),
+      ),
+      http.get(`${API}/academic-offering-cycles/22/sections`, () =>
+        HttpResponse.json([
+          {
+            id: 15,
+            name: 'Comisión A',
+            subjectName: 'Community Manager',
+            status: 'ACTIVE',
+            instructors: [],
+            pendingApproval: false,
+            capacity: 30,
+            shift: 'EVENING',
+            preceptors: [],
+            slots: [{ classroomId: 3, classroomName: 'Aula 3', dayOfWeek: 'MONDAY', startTime: '18:30:00', endTime: '20:30:00' }],
+          },
+        ]),
+      ),
+    );
+
+    renderWithProviders(
+      <Routes>
+        <Route path="/preceptor/oferta-academica/cursos/:cursoId" element={<PreceptorDetalleCurso />} />
+      </Routes>,
+      { route: '/preceptor/oferta-academica/cursos/10' },
+    );
+
+    expect(await screen.findByRole('link', { name: 'Inscriptos' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Modificar horario' })).not.toBeInTheDocument();
+  });
 });

@@ -186,6 +186,17 @@ describe('PreceptorMesaExamen', () => {
     expect(screen.queryByLabelText('Nota del final de Alumno 1')).not.toBeInTheDocument();
   });
 
+  it('keeps the new board button and the tabs apart from the board search', async () => {
+    server.use(http.get(`${API}/exam-boards`, () => HttpResponse.json([mesa()])));
+    renderWithProviders(<PreceptorMesaExamen />);
+
+    const search = await screen.findByRole('button', { name: /Buscar una mesa por materia/ });
+    const header = screen.getByRole('link', { name: 'Nuevo llamado' }).parentElement;
+
+    expect(header).toContainElement(screen.getByRole('tablist'));
+    expect(header).not.toContainElement(search);
+  });
+
   it('no deja cerrar el acta antes de la fecha del examen', async () => {
     const futura = mesa({ examDate: '2099-11-20T18:00:00' });
     server.use(
