@@ -50,6 +50,7 @@ class CancelledCourseChargeReissueIT extends AbstractIntegrationTest {
     @Autowired private BillingOperationPipeline pipeline;
     @Autowired private CancelInvoiceOperation cancelOperation;
     @Autowired private TransactionTemplate transactionTemplate;
+    @Autowired private com.red_escuela.backend.enrollment.api.CourseEnrollmentFinder courseEnrollmentFinder;
     @Autowired private EntityManager entityManager;
 
     private Person persistPerson(String dni) {
@@ -117,7 +118,7 @@ class CancelledCourseChargeReissueIT extends AbstractIntegrationTest {
     }
 
     private Integer remaining(Long enrollmentId) {
-        return transactionTemplate.execute(status -> windowService.remainingInvoices(entityManager.find(CourseEnrollment.class, enrollmentId)));
+        return transactionTemplate.execute(status -> windowService.remainingInvoices(courseEnrollmentFinder.requireBilling(enrollmentId)));
     }
 
     @Test

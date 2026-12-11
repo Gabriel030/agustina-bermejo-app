@@ -5,7 +5,7 @@ import com.red_escuela.backend.academicstructure.api.SubjectRef;
 import com.red_escuela.backend.billing.invoice.domain.FeeType;
 import com.red_escuela.backend.billing.collections.service.ExamFeeOverdueDebtGuard;
 import com.red_escuela.backend.billing.exception.InvalidAdHocFeeTypeException;
-import com.red_escuela.backend.enrollment.entity.CourseEnrollment;
+import com.red_escuela.backend.enrollment.api.CourseEnrollmentBilling;
 import com.red_escuela.backend.enrollment.entity.ProgramEnrollment;
 import com.red_escuela.backend.evaluation.api.ExamBoardRegistrationFinder;
 import com.red_escuela.backend.evaluation.api.ExamBoardRegistrationView;
@@ -41,8 +41,8 @@ public class AdHocInvoiceRequestResolver {
         examFeeDebtGuard.verifyExamFeeMayBeIssued(enrollment.getStudent().getId(), feeType);
     }
 
-    public void requireExamFeeAllowed(CourseEnrollment enrollment, FeeType feeType) {
-        examFeeDebtGuard.verifyExamFeeMayBeIssued(enrollment.getStudent().getId(), feeType);
+    public void requireExamFeeAllowed(CourseEnrollmentBilling enrollment, FeeType feeType) {
+        examFeeDebtGuard.verifyExamFeeMayBeIssued(enrollment.studentId(), feeType);
     }
 
     public SubjectRef resolveSubject(Long subjectId) {
