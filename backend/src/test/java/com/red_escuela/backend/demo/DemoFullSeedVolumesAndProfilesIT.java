@@ -63,6 +63,7 @@ class DemoFullSeedVolumesAndProfilesIT extends AbstractFullDemoSeedIT {
         List<JsonNode> items = new ArrayList<>();
         api.get(DemoPersona.ADMIN, "/section-enrollments/" + enrollmentId + "/grade-items").forEach(items::add);
         return items.stream()
+                .filter(item -> "EXAM".equals(item.path("type").asString("")))
                 .sorted(Comparator.comparingInt(item -> item.path("sequenceNumber").asInt(0)))
                 .map(item -> item.get("score").decimalValue())
                 .toList();

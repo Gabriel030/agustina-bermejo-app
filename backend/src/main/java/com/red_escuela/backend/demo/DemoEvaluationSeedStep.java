@@ -19,6 +19,8 @@ public class DemoEvaluationSeedStep implements DemoSeedStep {
 
     private static final int FIRST_EXAM_DAYS_AGO = 56;
     private static final int LAST_EXAM_DAYS_AGO = 21;
+    private static final int COURSEWORK_LEAD_DAYS = 14;
+    private static final int COURSEWORK_SPACING_DAYS = 7;
 
     private final DemoSeedSession session;
     private final JdbcTemplate jdbcTemplate;
@@ -52,16 +54,35 @@ public class DemoEvaluationSeedStep implements DemoSeedStep {
         if (roster.isEmpty()) {
             throw new IllegalStateException("La comisión " + sectionId + " no tiene alumnos para calificar");
         }
-        int examCount = examCountOf(sectionId);
+        Map<String, Object> schemeRow = jdbcTemplate.queryForMap("""
+                select es.name, es.exam_count_expected, es.min_regular_grade from subject_section ss
+                join subject s on s.id = ss.subject_id
+                join evaluation_scheme es on es.id = s.evaluation_scheme_id
+                where ss.id = ?""", sectionId);
+        int examCount = ((Number) schemeRow.get("exam_count_expected")).intValue();
+        BigDecimal minRegularGrade = (BigDecimal) schemeRow.get("min_regular_grade");
+        DemoEvaluationRegime regime = DemoEvaluationRegime.ofSchemeName((String) schemeRow.get("name"));
+        int courseworkCount = regime == null ? 0 : regime.courseworkCount();
         int loadedExams = 0;
+        int loadedCoursework = 0;
         Map<Long, Long> recoverableItemIdsByEnrollment = new LinkedHashMap<>();
         Map<Long, DemoAcademicProfile> profilesByEnrollment = new LinkedHashMap<>();
         for (JsonNode entry : roster) {
             long sectionEnrollmentId = entry.get("enrollmentId").asLong();
             DemoAcademicProfile profile = DemoAcademicProfile.of(sectionEnrollmentId);
+            List<BigDecimal> courseworkScores = profile.courseworkScores(courseworkCount);
+            for (int coursework = 0; coursework < courseworkScores.size(); coursework++) {
+                loadGrade("TP", sectionEnrollmentId, coursework + 1, today.minusDays(courseworkDaysAgo(coursework)), courseworkScores.get(coursework));
+            }
+            loadedCoursework = Math.max(loadedCoursework, courseworkScores.size());
+            boolean mayTakeExams = courseworkScores.size() == courseworkCount
+                    && courseworkScores.stream().allMatch(score -> score.compareTo(minRegularGrade) >= 0);
+            if (!mayTakeExams) {
+                continue;
+            }
             List<BigDecimal> scores = profile.examScores(examCount);
             for (int exam = 0; exam < scores.size(); exam++) {
-                long gradeItemId = loadExam(sectionEnrollmentId, exam + 1, today.minusDays(daysAgo(exam, examCount)), scores.get(exam));
+                long gradeItemId = loadGrade("EXAM", sectionEnrollmentId, exam + 1, today.minusDays(daysAgo(exam, examCount)), scores.get(exam));
                 if (profile.recoveredExamIndex() != null && profile.recoveredExamIndex() == exam) {
                     recoverableItemIdsByEnrollment.put(sectionEnrollmentId, gradeItemId);
                     profilesByEnrollment.put(sectionEnrollmentId, profile);
@@ -69,11 +90,18 @@ public class DemoEvaluationSeedStep implements DemoSeedStep {
             }
             loadedExams = Math.max(loadedExams, scores.size());
         }
+        for (int coursework = 1; coursework <= loadedCoursework; coursework++) {
+            publishGrades(sectionId, "TP", coursework);
+        }
         for (int exam = 1; exam <= loadedExams; exam++) {
-            publishExam(sectionId, exam);
+            publishGrades(sectionId, "EXAM", exam);
         }
         recoverableItemIdsByEnrollment.forEach((enrollmentId, gradeItemId) ->
                 recordRecovery(gradeItemId, profilesByEnrollment.get(enrollmentId).recoveryScore()));
+    }
+
+    private static int courseworkDaysAgo(int courseworkIndex) {
+        return FIRST_EXAM_DAYS_AGO + COURSEWORK_LEAD_DAYS - courseworkIndex * COURSEWORK_SPACING_DAYS;
     }
 
     private int examCountOf(long sectionId) {
@@ -95,16 +123,16 @@ public class DemoEvaluationSeedStep implements DemoSeedStep {
         session.api().post(DemoPersona.TEACHER, "/grade-items/" + gradeItemId + "/recovery", Map.of("score", score));
     }
 
-    private void publishExam(long sectionId, int sequenceNumber) {
+    private void publishGrades(long sectionId, String gradeType, int sequenceNumber) {
         Map<String, Object> request = new LinkedHashMap<>();
-        request.put("gradeType", "EXAM");
+        request.put("gradeType", gradeType);
         request.put("sequenceNumber", sequenceNumber);
         session.api().post(DemoPersona.TEACHER, "/program-sections/" + sectionId + "/grade-items/publish", request);
     }
 
-    private long loadExam(long sectionEnrollmentId, int sequenceNumber, LocalDate date, BigDecimal score) {
+    private long loadGrade(String type, long sectionEnrollmentId, int sequenceNumber, LocalDate date, BigDecimal score) {
         Map<String, Object> gradeItem = new LinkedHashMap<>();
-        gradeItem.put("type", "EXAM");
+        gradeItem.put("type", type);
         gradeItem.put("sequenceNumber", sequenceNumber);
         gradeItem.put("date", date.atStartOfDay().toString());
         gradeItem.put("score", score);
