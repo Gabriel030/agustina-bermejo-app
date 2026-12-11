@@ -4,6 +4,7 @@ export { useMisInscripcionesAMesas, useNotasDeMateria } from './hooks/useStudent
 export { TabNotas } from './components/TabNotas';
 export { TabMesasDeExamen } from './components/TabMesasDeExamen';
 export { TeacherGradeGrid } from './components/TeacherGradeGrid';
+export { teacherGradeGridQuery } from './hooks/useTeacherGradeGrid';
 export { useClosureList } from './hooks/useClosureList';
 export { useMesas } from './hooks/useMesasDeExamen';
 export { sectionConfigKey, sectionConfigKind, sectionConfigSectionId } from './lib/sectionConfigKey';

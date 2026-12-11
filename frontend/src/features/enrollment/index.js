@@ -23,6 +23,7 @@ export { useProgresoStaff } from './hooks/useProgramProgress';
 export { useExcepcionesPendientes } from './hooks/useExceptionApprovals';
 export { useMisSolicitudesCarrera } from './hooks/useCatalogo';
 export { useEstadoMatricula } from './hooks/useStudentEnrollment';
+export { useAllWaitlists } from './hooks/useWaitlists';
 export { usePendingApplications } from './hooks/useApplicationReview';
 export { TopNavCatalogPanel } from './components/TopNavCatalogPanel';
 export { useInformativeSessions, INFORMATIVE_SESSIONS_KEY } from './hooks/useInformativeSessions';

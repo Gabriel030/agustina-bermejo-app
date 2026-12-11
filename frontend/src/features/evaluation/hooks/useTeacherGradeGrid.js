@@ -9,11 +9,15 @@ function gridKey(sectionId, kind, staff = false) {
   return [staff ? 'staff-grade-grid' : 'teacher-grade-grid', kind, String(sectionId)];
 }
 
-export function useTeacherGradeGrid(sectionId, kind, { staff = false } = {}) {
-  return useQuery({
+export function teacherGradeGridQuery(sectionId, kind, { staff = false } = {}) {
+  return {
     queryKey: gridKey(sectionId, kind, staff),
     queryFn: () => apiFetch(`/${staff ? 'staff/' : ''}${SECTION_PATH[kind]}/${sectionId}/grade-grid`),
-  });
+  };
+}
+
+export function useTeacherGradeGrid(sectionId, kind, options) {
+  return useQuery(teacherGradeGridQuery(sectionId, kind, options));
 }
 
 export function applySavedCell(grid, enrollmentId, item, comments) {

@@ -16,6 +16,22 @@ export function useWaitlists({ kind, expiringWithinDays, page }) {
   });
 }
 
+async function fetchEveryWaitlist() {
+  const items = [];
+  let page = 0;
+  let response;
+  do {
+    response = await apiFetch(`/waitlists?page=${page}&size=100`);
+    items.push(...response.items);
+    page += 1;
+  } while (response.items.length > 0 && items.length < response.totalElements);
+  return items;
+}
+
+export function useAllWaitlists() {
+  return useQuery({ queryKey: [ROOT, 'all'], queryFn: fetchEveryWaitlist });
+}
+
 export function useWaitlistQueue(kind, id) {
   return useQuery({
     queryKey: [ROOT, 'queue', kind, id],

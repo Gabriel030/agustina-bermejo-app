@@ -1,7 +1,7 @@
 import { useMyModules } from '@/hooks/useMyModules';
 import { useConfigsPendientes, useClosureList, useMesas } from '@/features/evaluation';
 import { useEgresosPendientes, useEgresosPorVerificar, usePendingRegularRequests } from '@/features/graduation';
-import { useExcepcionesPendientes, usePendingApplications } from '@/features/enrollment';
+import { useAllWaitlists, useExcepcionesPendientes, usePendingApplications } from '@/features/enrollment';
 import { useAuthorizationRequests } from '@/features/billing';
 import { usePendingOfferCycles } from '@/features/academic-structure';
 import { useJustificacionesPendientes, useSolicitudesPendientes } from '@/features/attendance';
@@ -82,10 +82,43 @@ export function useDirectorHomeCards() {
   return cards;
 }
 
+function justificationsCard(role, justifications) {
+  return pagedCard({ id: 'justifications', title: 'Justificaciones', icon: 'clip', to: `/${role}/solicitudes-de-asistencia?tab=justificaciones`, unit: 'pendientes', tip: 'Justificaciones de inasistencia que esperan revisión.' }, justifications, 'classDate');
+}
+
+function applicationsCard(role, applications) {
+  return listCard({ id: 'applications', title: 'Solicitudes de ingreso', icon: 'userPlus', to: `/${role}/solicitudes-de-ingreso`, unit: 'pendientes', tip: 'Postulantes con solicitud de ingreso sin resolver.' }, applications, 'requestedAt');
+}
+
+function freeWaitlistsCard(role, waitlists) {
+  return toCard(
+    { id: 'waitlists', title: 'Listas de espera con cupo libre', icon: 'userCheck', to: `/${role}/inscripciones/listas-de-espera`, unit: 'pendientes', tip: 'Listas de espera con alumnos anotados y lugares libres para ofrecer.' },
+    [waitlists],
+    () => ({
+      count: waitlists.data.filter((queue) => queue.free > 0 && queue.waiting > 0).length,
+      ageDays: null,
+      tone: 'warning',
+      foot: 'Para ofrecer el lugar',
+    }),
+  );
+}
+
 function attendanceCards(role, justifications, attendanceChanges) {
   return [
-    pagedCard({ id: 'justifications', title: 'Justificaciones', icon: 'clip', to: `/${role}/solicitudes-de-asistencia?tab=justificaciones`, unit: 'pendientes', tip: 'Justificaciones de inasistencia que esperan revisión.' }, justifications, 'classDate'),
+    justificationsCard(role, justifications),
     listCard({ id: 'attendanceChanges', title: 'Cambios de asistencia', icon: 'userCheck', to: `/${role}/solicitudes-de-asistencia?tab=correcciones`, unit: 'pendientes', tip: 'Cambios de asistencia pedidos por docentes que esperan aprobación.' }, attendanceChanges, 'createdAt'),
+  ];
+}
+
+export function usePreceptorHomeCards() {
+  const justifications = useJustificacionesPendientes();
+  const applications = usePendingApplications();
+  const waitlists = useAllWaitlists();
+
+  return [
+    justificationsCard('preceptor', justifications),
+    applicationsCard('preceptor', applications),
+    freeWaitlistsCard('preceptor', waitlists),
   ];
 }
 
@@ -100,7 +133,7 @@ export function useAdministrativeHomeCards(role) {
   return [
     listCard({ id: 'graduations', title: 'Egresos por verificar', icon: 'cap', to: `/${role}/egresos-por-verificar`, unit: 'pendientes', tip: 'Solicitudes de egreso a las que les falta verificar la documentación antes de elevarlas a Dirección.' }, graduations, 'requestedAt'),
     listCard({ id: 'certificates', title: 'Constancias solicitadas', icon: 'file', to: `/${role}/constancias`, unit: 'pendientes', tip: 'Constancias que pidieron los alumnos y todavía no se emitieron.' }, certificates, 'requestedAt'),
-    listCard({ id: 'applications', title: 'Solicitudes de ingreso', icon: 'userPlus', to: `/${role}/solicitudes-de-ingreso`, unit: 'pendientes', tip: 'Postulantes con solicitud de ingreso sin resolver.' }, applications, 'requestedAt'),
+    applicationsCard(role, applications),
     ...attendanceCards(role, justifications, attendanceChanges),
     closuresCard({ id: 'closures', title: 'Cierres a aprobar', icon: 'lock', to: `/${role}/cierres-de-comision?status=TEACHER_CONFIRMED`, unit: 'pendientes', tip: 'Cierres de comisión que esperan la aprobación administrativa.' }, closures),
   ];

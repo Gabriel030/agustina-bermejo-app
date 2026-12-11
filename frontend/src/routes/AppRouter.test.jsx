@@ -139,10 +139,12 @@ describe('AppRouter', () => {
   });
 
   it.each([
-    ['DOCENTE', 'docente', 'Mis comisiones'],
-    ['PRECEPTOR', 'preceptor', 'Padrón de alumnos'],
-  ])('lands a %s without a home screen on its first real screen instead of a placeholder', async (role, slug, heading) => {
+    ['DOCENTE', 'docente'],
+    ['PRECEPTOR', 'preceptor'],
+  ])('lands a %s on its home panel instead of its first list', async (role, slug) => {
     server.use(
+      http.get(`${API}/exam-boards`, () => HttpResponse.json([])),
+      http.get(`${API}/attendance/justifications`, () => HttpResponse.json({ items: [], totalElements: 0 })),
       http.get(`${API}/me`, () =>
         HttpResponse.json(profileFixture({ id: 5, nombre: 'Rol', apellido: 'Prueba', email: 'rol@demo.test', roles: [role] })),
       ),
@@ -151,7 +153,7 @@ describe('AppRouter', () => {
 
     await signIn(userEvent.setup());
 
-    expect(await screen.findByRole('heading', { name: heading }, { timeout: 30000 })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Hola, Rol' }, { timeout: 30000 })).toBeInTheDocument();
     expect(screen.queryByText(/Próximamente/)).not.toBeInTheDocument();
   }, 40000);
 

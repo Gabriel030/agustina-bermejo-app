@@ -69,10 +69,12 @@ export function RoleHome({ roleLabel, riskRole, cards, upcoming }) {
       ) : (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           <Stagger className={gridItemClass}>
-            {[...pending, ...unsettled, ...forbidden].map((card) => (
-              <HomeTaskCard key={card.id} card={card} highlighted={card === urgent} />
-            ))}
-            <AttendanceRiskCard key="at-risk" role={riskRole} />
+            {[
+              ...[...pending, ...unsettled, ...forbidden].map((card) => (
+                <HomeTaskCard key={card.id} card={card} highlighted={card === urgent} />
+              )),
+              ...(riskRole ? [<AttendanceRiskCard key="at-risk" role={riskRole} />] : []),
+            ]}
           </Stagger>
         </div>
       )}
@@ -87,7 +89,7 @@ export function RoleHome({ roleLabel, riskRole, cards, upcoming }) {
 
       <UpcomingEventsCard card={upcoming} />
 
-      {allClear && (
+      {allClear && riskRole && (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           <AttendanceRiskCard role={riskRole} />
         </div>
