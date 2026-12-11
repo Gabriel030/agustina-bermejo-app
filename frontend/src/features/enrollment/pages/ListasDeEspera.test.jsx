@@ -19,13 +19,13 @@ const queues = [
   { kind: 'COURSE', id: 3, name: 'Cosmetología Facial', termName: 'Cohorte marzo 2027', capacity: 25, occupied: 24, free: 1, waiting: 3, nextExpiry: '2027-03-20' },
 ];
 
-function renderList() {
+function renderList(route = '/preceptor/inscripciones/listas-de-espera') {
   return renderWithProviders(
     <Routes>
       <Route path="/preceptor/inscripciones/listas-de-espera" element={<ListasDeEspera />} />
       <Route path="/preceptor/inscripciones/listas-de-espera/:kind/:id" element={<div>Detalle de la lista</div>} />
     </Routes>,
-    { route: '/preceptor/inscripciones/listas-de-espera' },
+    { route },
   );
 }
 
@@ -77,6 +77,38 @@ describe('ListasDeEspera', () => {
 
     await waitFor(() => expect(requested).toContain('7'));
     expect(await screen.findByText('Ninguna lista coincide')).toBeInTheDocument();
+  });
+
+  it('starts filtered by free seats when the link carries the parameter', async () => {
+    const requested = [];
+    server.use(
+      http.get(`${API}/waitlists`, ({ request }) => {
+        requested.push(new URL(request.url).searchParams.get('withFreeSeat'));
+        return HttpResponse.json({ items: [queues[1]], page: 0, size: 20, totalElements: 1 });
+      }),
+    );
+
+    renderList('/preceptor/inscripciones/listas-de-espera?withFreeSeat=true');
+
+    expect(await screen.findByText('Cosmetología Facial')).toBeInTheDocument();
+    expect(requested).toEqual(['true']);
+    expect(screen.getByRole('button', { name: /Con cupo libre/ })).toHaveAttribute('aria-pressed', 'true');
+  });
+
+  it('asks only for queues with free seats when the chip is pressed', async () => {
+    const requested = [];
+    server.use(
+      http.get(`${API}/waitlists`, ({ request }) => {
+        requested.push(new URL(request.url).searchParams.get('withFreeSeat'));
+        return HttpResponse.json({ items: [], page: 0, size: 20, totalElements: 0 });
+      }),
+    );
+    renderList();
+    await screen.findByText('Nadie está esperando');
+
+    await userEvent.click(screen.getByRole('button', { name: /Con cupo libre/ }));
+
+    await waitFor(() => expect(requested).toContain('true'));
   });
 
   it('shows the empty state when nobody is waiting', async () => {

@@ -24,9 +24,9 @@ public class WaitlistQueueLister {
         this.clock = clock;
     }
 
-    public PageResponse<WaitlistQueueSummaryResponse> list(WaitlistKind kind, Long termId, Integer expiringWithinDays, int page, int size) {
+    public PageResponse<WaitlistQueueSummaryResponse> list(WaitlistKind kind, Long termId, Integer expiringWithinDays, boolean withFreeSeat, int page, int size) {
         List<WaitlistQueue> selected = kind == null ? waitlistQueues.all() : List.of(waitlistQueues.of(kind));
-        Predicate<WaitlistQueueSnapshot> expiring = expiringWithin(expiringWithinDays);
+        Predicate<WaitlistQueueSnapshot> expiring = expiringWithin(expiringWithinDays).and(freeSeat(withFreeSeat));
         List<WaitlistQueueSummaryResponse> summaries = selected.stream()
                 .flatMap(queue -> queue.findQueues(null, termId).stream()
                         .filter(expiring)
@@ -36,6 +36,13 @@ public class WaitlistQueueLister {
                         .thenComparing(WaitlistQueueSummaryResponse::id))
                 .toList();
         return PageResponse.of(summaries, page, size);
+    }
+
+    private Predicate<WaitlistQueueSnapshot> freeSeat(boolean withFreeSeat) {
+        if (!withFreeSeat) {
+            return snapshot -> true;
+        }
+        return snapshot -> snapshot.free() != null && snapshot.free() > 0 && snapshot.waiting() > 0;
     }
 
     private Predicate<WaitlistQueueSnapshot> expiringWithin(Integer days) {
