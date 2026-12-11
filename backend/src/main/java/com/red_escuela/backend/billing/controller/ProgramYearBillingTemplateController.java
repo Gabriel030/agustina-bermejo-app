@@ -9,7 +9,6 @@ import com.red_escuela.backend.billing.advanceenrollmentfee.usecase.FindAdvanceE
 import com.red_escuela.backend.billing.dto.ProgramYearBillingTemplateResponse;
 import com.red_escuela.backend.billing.dto.UpdateEntryFeeDiscountRequest;
 import com.red_escuela.backend.billing.dto.YearBillingConfigurationRequest;
-import com.red_escuela.backend.academicstructure.entity.ProgramCohort;
 import com.red_escuela.backend.billing.entity.ProgramYearBillingTemplate;
 import com.red_escuela.backend.billing.configuration.usecase.FindProgramBillingConfigurationUseCase;
 import com.red_escuela.backend.billing.usecase.cohort.UpdateCohortEntryFeeDiscountUseCase;
@@ -71,8 +70,8 @@ public class ProgramYearBillingTemplateController {
                 findAdvanceAlertsUseCase.find(template.getId()));
     }
 
-    private ProgramCohortResponse cohortResponse(ProgramCohort cohort) {
-        return ProgramCohortResponse.from(cohort, findConfigurationUseCase.findEntryDiscountInEffect(cohort.getId()));
+    private ProgramCohortResponse cohortResponse(ProgramCohortResponse.CohortWithCreator details) {
+        return ProgramCohortResponse.from(details, findConfigurationUseCase.findEntryDiscountInEffect(details.cohort().id()));
     }
 
     @RequiresModule(value = RequiresModule.BILLING, minMode = BillingMode.FULL)

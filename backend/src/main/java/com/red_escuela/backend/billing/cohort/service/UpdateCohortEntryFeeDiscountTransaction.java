@@ -6,7 +6,7 @@ import com.red_escuela.backend.billing.configuration.policy.ChangeBillingConfigu
 import com.red_escuela.backend.billing.configuration.service.BillingActorResolver;
 import com.red_escuela.backend.billing.configuration.service.BillingConfigurationReader;
 import com.red_escuela.backend.billing.configuration.service.ChangeBillingConfigurationOperation;
-import com.red_escuela.backend.academicstructure.entity.ProgramCohort;
+import com.red_escuela.backend.academicstructure.api.ProgramCohortView;
 import com.red_escuela.backend.academicstructure.api.ProgramCohortFinder;
 import com.red_escuela.backend.billing.operation.AuthorizationPendingException;
 import com.red_escuela.backend.billing.operation.BillingOperationPipeline;
@@ -38,12 +38,12 @@ public class UpdateCohortEntryFeeDiscountTransaction {
     }
 
     @Transactional(noRollbackFor = AuthorizationPendingException.class)
-    public ProgramCohort update(Long cohortId, Percentage discount) {
-        ProgramCohort cohort = programCohortFinder.findOrThrow(cohortId);
+    public ProgramCohortView update(Long cohortId, Percentage discount) {
+        ProgramCohortView cohort = programCohortFinder.findViewOrThrow(cohortId);
         LocalDate today = LocalDate.now(clock);
         if (!discount.equals(configurationReader.cohortEntryDiscountEffectiveOn(cohortId, today))) {
             pipeline.runOperation(operation, new ChangeBillingConfigurationCommand(ConfigurationTopic.ofCohortEntry(cohortId), new CohortEntryDiscount(discount),
-                            today, CHANGE_REASON, actorResolver.currentPersonIdOr(cohort.getCreatedBy().getId()), actorResolver.currentActorIsDirector()))
+                            today, CHANGE_REASON, actorResolver.currentPersonIdOr(cohort.createdByPersonId()), actorResolver.currentActorIsDirector()))
                     .resultOrThrowIfAwaitingAuthorization(AuthorizationPendingException::new);
         }
         return cohort;
