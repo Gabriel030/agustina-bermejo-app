@@ -5,6 +5,7 @@ import { delay, http, HttpResponse } from 'msw';
 import { server } from '@/test/mocks/server';
 import { renderWithProviders } from '@/test/renderWithProviders';
 import { DirectorAprobaciones } from '@/features/workspace/pages/DirectorAprobaciones';
+import { myModulesFixture } from '@/test/fixtures/myModules';
 
 const API = 'http://localhost:8080';
 
@@ -91,5 +92,27 @@ describe('DirectorAprobaciones', () => {
     await user.tab();
 
     expect(document.activeElement.tagName).toBe('A');
+  });
+});
+
+describe('DirectorAprobaciones — billing module off', () => {
+  it('hides the billing operations and never asks for them', async () => {
+    let requested = false;
+    server.use(
+      http.get(`${API}/me/modules`, () => HttpResponse.json(myModulesFixture('OFF'))),
+      http.get(`${API}/authorization-requests`, () => {
+        requested = true;
+        return new HttpResponse(null, { status: 404 });
+      }),
+      http.get(`${API}/section-evaluation-configs`, () => HttpResponse.json([])),
+      http.get(`${API}/graduation-requests`, () => HttpResponse.json([])),
+      http.get(`${API}/director-approval-requests`, () => HttpResponse.json([])),
+    );
+    renderWithProviders(<DirectorAprobaciones />);
+
+    expect(await screen.findByText('Ningún egreso esperando tu decisión')).toBeInTheDocument();
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    expect(screen.queryByText('Operaciones de facturación')).not.toBeInTheDocument();
+    expect(requested).toBe(false);
   });
 });

@@ -5,6 +5,7 @@ import { http, HttpResponse } from 'msw';
 import { server } from '@/test/mocks/server';
 import { renderWithProviders } from '@/test/renderWithProviders';
 import { FinancieroTab } from './FinancieroTab';
+import { myModulesFixture } from '@/test/fixtures/myModules';
 
 const API = 'http://localhost:8080';
 
@@ -119,5 +120,25 @@ describe('FinancieroTab', () => {
     expect(screen.getByText('1 de 2')).toBeInTheDocument();
     expect(screen.queryByText('Matrícula 1 del año')).not.toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Proponer descuento' })).toHaveAttribute('href', '/administrativo/alumnos/9/descuentos/nuevo?enrollment=course-11');
+  });
+});
+
+describe('FinancieroTab — mirror mode', () => {
+  it('hides the enrollment fee block and never asks for its status', async () => {
+    let asked = false;
+    mockStudent({ obligations: [] });
+    server.use(
+      http.get(`${API}/me/modules`, () => HttpResponse.json(myModulesFixture('MIRROR'))),
+      http.get(`${API}/program-enrollments/4/enrollment-fee-status`, () => {
+        asked = true;
+        return HttpResponse.json([]);
+      }),
+    );
+    renderWithProviders(<FinancieroTab studentId={9} puedeHabilitar roleBase="director" />);
+
+    expect(await screen.findByRole('heading', { name: 'Descuentos' })).toBeInTheDocument();
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    expect(screen.queryByText(/Matrícula —/)).not.toBeInTheDocument();
+    expect(asked).toBe(false);
   });
 });
