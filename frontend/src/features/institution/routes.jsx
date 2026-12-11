@@ -6,7 +6,7 @@ export const routes = {
   public: [],
   shared: [],
   role: [
-    { roles: ['director'], path: 'ajustes-del-instituto', element: <DirectorInstitutionSettings /> },
-    { roles: ['director'], path: 'whatsapp', element: <WhatsAppApiPage /> },
+    { roles: ['director'], path: 'ajustes-del-instituto', trail: [['Ajustes del instituto']], element: <DirectorInstitutionSettings /> },
+    { roles: ['director'], path: 'whatsapp', trail: [['WhatsApp']], element: <WhatsAppApiPage /> },
   ],
 };

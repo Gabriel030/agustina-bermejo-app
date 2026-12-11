@@ -133,6 +133,19 @@ describe('StudentProceduresSection', () => {
     expect(screen.getByText('Solicitud de egreso')).toBeInTheDocument();
   });
 
+  it('opens the graduation request under its own address with a way back', async () => {
+    const user = userEvent.setup();
+    renderSection();
+
+    const row = (await screen.findByText('Solicitud de egreso')).closest('li');
+    await user.click(within(row).getByRole('button', { name: 'Abrir' }));
+    const back = await screen.findByRole('link', { name: 'Trámites' });
+    expect(back).toHaveAttribute('href', '/?tab=tramites');
+    await user.click(back);
+
+    expect(await screen.findByText('Cambio de comisión')).toBeInTheDocument();
+  });
+
   it('shows the reasons with their action link instead of a disabled button when not eligible', async () => {
     useEligibility({
       REGULAR_STUDENT_CERTIFICATE: ineligibleProcedure({ type: 'REGULAR_STUDENT_CERTIFICATE' }),
