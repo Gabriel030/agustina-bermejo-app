@@ -196,7 +196,7 @@ export const handlers = [
   ...curriculumProgressHandlers,
   ...preceptorCoverageHandlers,
   http.get(`${API}/exam-boards`, () => HttpResponse.json([])),
-  http.get(`${API}/attendance/justifications`, () => HttpResponse.json({ items: [], page: 0, size: 20, totalElements: 0 })),
+  http.get(`${API}/attendance/justifications`, () => HttpResponse.json({ items: [], totalElements: 0 })),
   http.get(`${API}/regular-certificate-requests`, () => HttpResponse.json([])),
   http.get(`${API}/graduation-requests`, () => HttpResponse.json([])),
   http.get(`${API}/graduation-certificates/eligible`, () => HttpResponse.json(springPage([eligibleGraduate()]))),
