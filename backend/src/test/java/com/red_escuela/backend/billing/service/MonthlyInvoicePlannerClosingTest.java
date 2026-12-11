@@ -459,7 +459,7 @@ class MonthlyInvoicePlannerClosingTest extends AbstractInvoiceSequenceTest {
     }
 
     private List<LocalDate> windowOpeningDates(Long enrollment) {
-        return transactionTemplate.execute(status -> contextLoader.load(entityManager.find(ProgramEnrollment.class, enrollment), YearMonth.of(2027, 1), date(2027, 1, 10))
+        return transactionTemplate.execute(status -> contextLoader.load(enrollment, YearMonth.of(2027, 1), date(2027, 1, 10))
                 .facts().windows().values().stream().map(SlotWindow::opensOn).toList());
     }
 
