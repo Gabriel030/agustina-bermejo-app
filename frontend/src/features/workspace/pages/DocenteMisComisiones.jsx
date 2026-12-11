@@ -10,7 +10,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useComisionesDictadas } from '@/features/academic-structure';
-import { useMisComisiones } from '@/features/evaluation';
+import { useMisComisiones, useTeachingSectionProgress } from '@/features/evaluation';
 import { buildTeachingRows, searchTeachingRows } from '../lib/teachingInbox';
 
 const PAGE_SIZE = 10;
@@ -81,7 +81,7 @@ const CURRENT_COLUMNS = [
         <StatusPill tone={row.original.state.tone}>{row.original.state.label}</StatusPill>
         {row.original.detail && <span className="text-size-12 text-ink-faint">{row.original.detail}</span>}
         {row.original.state.action && (
-          <Link to={row.original.destination} className="font-semibold text-primary underline-offset-2 hover:underline">
+          <Link to={row.original.actionTo} className="font-semibold text-primary underline-offset-2 hover:underline">
             {row.original.state.action}
           </Link>
         )}
@@ -105,6 +105,12 @@ const HISTORY_COLUMNS = [
     header: 'Alumnos',
     accessorFn: (row) => row.students ?? 0,
     cell: ({ row }) => row.original.students ?? '—',
+  },
+  {
+    id: 'result',
+    header: 'Resultado',
+    accessorFn: (row) => row.resultLabel ?? '',
+    cell: ({ row }) => row.original.resultLabel ?? '—',
   },
   {
     id: 'closure',
@@ -165,7 +171,8 @@ function SectionList({ rows, columns, initialSorting, emptyTitle, emptyDescripti
 export function DocenteMisComisiones() {
   const configs = useMisComisiones();
   const sections = useComisionesDictadas();
-  const isLoading = configs.isLoading || sections.isLoading;
+  const progress = useTeachingSectionProgress();
+  const isLoading = configs.isLoading || sections.isLoading || progress.isLoading;
 
   if (configs.isError || sections.isError) {
     const forbidden = [configs.error, sections.error].some((error) => error?.status === 403);
@@ -195,7 +202,7 @@ export function DocenteMisComisiones() {
     );
   }
 
-  const rows = isLoading ? [] : buildTeachingRows(configs.data ?? [], sections.data ?? []);
+  const rows = isLoading ? [] : buildTeachingRows(configs.data ?? [], sections.data ?? [], progress.isError ? undefined : progress.data);
   const current = rows.filter((row) => !row.past);
   const history = rows.filter((row) => row.past);
 

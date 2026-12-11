@@ -18669,6 +18669,38 @@
         "required" : [ "observation" ],
         "type" : "object"
       },
+      "TeachingSectionProgressResponse" : {
+        "properties" : {
+          "kind" : {
+            "enum" : [ "PROGRAM", "COURSE" ],
+            "type" : "string"
+          },
+          "lastUntakenClassDate" : {
+            "format" : "date",
+            "type" : [ "string", "null" ]
+          },
+          "result" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/TeachingSectionResultResponse"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "sectionId" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "unpublishedAssessmentName" : {
+            "type" : [ "string", "null" ]
+          },
+          "unpublishedGradeCount" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "kind", "lastUntakenClassDate", "result", "sectionId", "unpublishedAssessmentName", "unpublishedGradeCount" ],
+        "type" : "object"
+      },
       "TeachingSectionResponse" : {
         "properties" : {
           "closed" : {
@@ -18720,6 +18752,24 @@
           }
         },
         "required" : [ "id", "sectionName", "subjectName", "termEndDate", "termStartDate", "type" ],
+        "type" : "object"
+      },
+      "TeachingSectionResultResponse" : {
+        "properties" : {
+          "approved" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "free" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "toFinal" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "approved", "free", "toFinal" ],
         "type" : "object"
       },
       "TeachingSectionSlotResponse" : {
@@ -83367,6 +83417,137 @@
           }
         },
         "tags" : [ "me-teaching-section-controller" ]
+      }
+    },
+    "/me/teaching-sections/progress" : {
+      "get" : {
+        "operationId" : "MeTeachingSectionProgress_progress",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/TeachingSectionProgressResponse"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "400" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Bad Request"
+          },
+          "401" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Unauthorized"
+          },
+          "403" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Forbidden"
+          },
+          "404" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Not Found"
+          },
+          "409" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Conflict"
+          },
+          "413" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Content Too Large"
+          },
+          "422" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Unprocessable Content"
+          },
+          "429" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Too Many Requests"
+          },
+          "500" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Internal Server Error"
+          },
+          "502" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Bad Gateway"
+          },
+          "503" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Service Unavailable"
+          }
+        },
+        "tags" : [ "me-teaching-section-progress-controller" ]
       }
     },
     "/me/waitlist-positions" : {
