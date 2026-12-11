@@ -757,6 +757,7 @@ export const handlers = [
     }),
   ),
   http.get(`${API}/me/teaching-sections`, () => HttpResponse.json([])),
+  http.get(`${API}/me/teaching-sections/progress`, () => HttpResponse.json([])),
   http.get(`${API}/me/course-enrollments`, () => HttpResponse.json([])),
   http.get(`${API}/me/course-enrollments/:id`, ({ params }) =>
     HttpResponse.json({

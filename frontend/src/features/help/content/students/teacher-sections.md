@@ -4,7 +4,7 @@ section: students
 roles: [docente]
 status: publicado
 screens: ["mis-comisiones", "mis-comisiones/:sectionId"]
-last_review: 2026-12-02
+last_review: 2026-12-11
 ---
 
 ## Para qué sirve
@@ -22,7 +22,8 @@ last_review: 2026-12-02
 1. Entrá a **Mis comisiones**.
 2. Las comisiones se agrupan en **Pendientes de completar/aprobar**, **En curso** y cerradas.
 3. Si una comisión todavía no tiene la configuración de evaluación, tocá **Configurar evaluación**.
-4. Abrí la comisión para ver sus pestañas: **Evaluación** (notas) y avisos. **Nuevo aviso** publica un aviso a los alumnos.
+4. En **Pendiente** también aparecen **Notas sin publicar** (tocá **Publicar** para ir a las notas) y **Asistencia sin tomar** (tocá **Tomar** para abrir la asistencia de esa clase). En el historial, la columna **Resultado** resume aprobados, a final y libres.
+5. Abrí la comisión para ver sus pestañas: **Evaluación** (notas) y avisos. **Nuevo aviso** publica un aviso a los alumnos.
 
 ## Reglas
 
