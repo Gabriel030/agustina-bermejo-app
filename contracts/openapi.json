@@ -7841,6 +7841,21 @@
         "required" : [ "enrollmentId", "enrollmentType", "paymentStatus", "paymentStatusUpdatedAt" ],
         "type" : "object"
       },
+      "EnrollmentSummaryResponse" : {
+        "properties" : {
+          "kind" : {
+            "type" : "string"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "status" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "kind", "name", "status" ],
+        "type" : "object"
+      },
       "EquivalenceActorResponse" : {
         "properties" : {
           "name" : {
@@ -13465,6 +13480,83 @@
         "required" : [ "examBoards", "graceDays", "sections" ],
         "type" : "object"
       },
+      "PeopleSearchAccessResponse" : {
+        "properties" : {
+          "prospects" : {
+            "type" : "boolean"
+          },
+          "staff" : {
+            "type" : "boolean"
+          },
+          "students" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "prospects", "staff", "students" ],
+        "type" : "object"
+      },
+      "PeopleSearchGroupResponseProspectSearchItemResponse" : {
+        "properties" : {
+          "items" : {
+            "items" : {
+              "$ref" : "#/components/schemas/ProspectSearchItemResponse"
+            },
+            "type" : "array"
+          },
+          "total" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "items", "total" ],
+        "type" : "object"
+      },
+      "PeopleSearchGroupResponseStaffSearchItemResponse" : {
+        "properties" : {
+          "items" : {
+            "items" : {
+              "$ref" : "#/components/schemas/StaffSearchItemResponse"
+            },
+            "type" : "array"
+          },
+          "total" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "items", "total" ],
+        "type" : "object"
+      },
+      "PeopleSearchGroupResponseStudentSearchItemResponse" : {
+        "properties" : {
+          "items" : {
+            "items" : {
+              "$ref" : "#/components/schemas/StudentSearchItemResponse"
+            },
+            "type" : "array"
+          },
+          "total" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "items", "total" ],
+        "type" : "object"
+      },
+      "PeopleSearchResponse" : {
+        "properties" : {
+          "prospects" : {
+            "$ref" : "#/components/schemas/PeopleSearchGroupResponseProspectSearchItemResponse"
+          },
+          "staff" : {
+            "$ref" : "#/components/schemas/PeopleSearchGroupResponseStaffSearchItemResponse"
+          },
+          "students" : {
+            "$ref" : "#/components/schemas/PeopleSearchGroupResponseStudentSearchItemResponse"
+          }
+        },
+        "type" : "object"
+      },
       "PeriodRangeResponse" : {
         "properties" : {
           "maxPeriods" : {
@@ -15165,6 +15257,25 @@
           }
         },
         "required" : [ "apellido", "dni", "email", "emailVerified", "id", "nombre", "onboardingStatus", "personId", "status", "username" ],
+        "type" : "object"
+      },
+      "ProspectSearchItemResponse" : {
+        "properties" : {
+          "email" : {
+            "type" : "string"
+          },
+          "firstName" : {
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "lastName" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "email", "firstName", "id", "lastName" ],
         "type" : "object"
       },
       "ProvisionFirstDirectorRequest" : {
@@ -17907,6 +18018,25 @@
         "required" : [ "fromRole", "gainedPermissions", "lostPermissions", "teachingAssignmentCount", "teachingAssignments", "toRole" ],
         "type" : "object"
       },
+      "StaffSearchItemResponse" : {
+        "properties" : {
+          "firstName" : {
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "lastName" : {
+            "type" : "string"
+          },
+          "role" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "firstName", "id", "lastName", "role" ],
+        "type" : "object"
+      },
       "StaffTeachingAssignmentResponse" : {
         "properties" : {
           "kind" : {
@@ -18547,6 +18677,37 @@
           }
         },
         "required" : [ "apellido", "attendanceRisk", "dni", "email", "emailVerified", "id", "missingRequiredDocuments", "nombre", "onboardingStatus", "personId", "status", "username" ],
+        "type" : "object"
+      },
+      "StudentSearchItemResponse" : {
+        "properties" : {
+          "dni" : {
+            "type" : "string"
+          },
+          "enrollments" : {
+            "items" : {
+              "$ref" : "#/components/schemas/EnrollmentSummaryResponse"
+            },
+            "type" : "array"
+          },
+          "file" : {
+            "type" : [ "string", "null" ]
+          },
+          "firstName" : {
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "lastName" : {
+            "type" : "string"
+          },
+          "withdrawn" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "dni", "enrollments", "file", "firstName", "id", "lastName", "withdrawn" ],
         "type" : "object"
       },
       "SubjectAttendanceSummaryResponse" : {
@@ -77062,6 +77223,134 @@
         "tags" : [ "student-payment-controller" ]
       }
     },
+    "/me/people-search-access" : {
+      "get" : {
+        "operationId" : "MePeopleSearchAccess_read",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PeopleSearchAccessResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "400" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Bad Request"
+          },
+          "401" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Unauthorized"
+          },
+          "403" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Forbidden"
+          },
+          "404" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Not Found"
+          },
+          "409" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Conflict"
+          },
+          "413" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Content Too Large"
+          },
+          "422" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Unprocessable Content"
+          },
+          "429" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Too Many Requests"
+          },
+          "500" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Internal Server Error"
+          },
+          "502" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Bad Gateway"
+          },
+          "503" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Service Unavailable"
+          }
+        },
+        "tags" : [ "me-people-search-access-controller" ]
+      }
+    },
     "/me/procedures/approved" : {
       "get" : {
         "operationId" : "MeProcedure_approved",
@@ -87406,6 +87695,143 @@
           }
         },
         "tags" : [ "payment-reversal-preview-controller" ]
+      }
+    },
+    "/people/search" : {
+      "get" : {
+        "operationId" : "PeopleSearch_search",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "q",
+          "required" : false,
+          "schema" : {
+            "default" : "",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PeopleSearchResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "400" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Bad Request"
+          },
+          "401" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Unauthorized"
+          },
+          "403" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Forbidden"
+          },
+          "404" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Not Found"
+          },
+          "409" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Conflict"
+          },
+          "413" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Content Too Large"
+          },
+          "422" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Unprocessable Content"
+          },
+          "429" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Too Many Requests"
+          },
+          "500" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Internal Server Error"
+          },
+          "502" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Bad Gateway"
+          },
+          "503" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Service Unavailable"
+          }
+        },
+        "tags" : [ "people-search-controller" ]
       }
     },
     "/permissions/catalog" : {

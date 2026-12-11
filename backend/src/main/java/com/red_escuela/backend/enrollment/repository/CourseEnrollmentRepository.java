@@ -131,4 +131,7 @@ public interface CourseEnrollmentRepository extends JpaRepository<CourseEnrollme
 
     @Query("select e.student.person.id from CourseEnrollment e where e.id = :id")
     Optional<Long> findStudentPersonIdById(@Param("id") Long id);
+
+    @Query("select e.student.id as studentId, e.course.name as name, cast(e.status as string) as status from CourseEnrollment e where e.student.id in :studentIds and e.status <> com.red_escuela.backend.enrollment.entity.EnrollmentStatus.WAITLIST_EXPIRED order by e.id")
+    List<StudentEnrollmentRow> findSummaryRowsByStudentIds(@Param("studentIds") Collection<Long> studentIds);
 }

@@ -65,6 +65,7 @@ class PermissionGateCoverageTest {
             ROOT + ".enrollment.controller.ProgramEnrollmentApplicationWithDocumentsController",
             ROOT + ".academicrecord.controller.MeAcademicRecordController",
             ROOT + ".academicrecord.controller.MeCalendarFeedController",
+            ROOT + ".academicrecord.controller.MePeopleSearchAccessController",
             ROOT + ".academicrecord.controller.MeCourseEnrollmentDetailController",
             ROOT + ".academicrecord.controller.MeCourseSectionEnrollmentController",
             ROOT + ".academicrecord.controller.PublicCalendarFeedController");
