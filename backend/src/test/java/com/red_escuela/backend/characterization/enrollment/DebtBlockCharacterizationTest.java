@@ -35,6 +35,8 @@ class DebtBlockCharacterizationTest extends EnrollmentFeeP4Support {
     private static final String FINAL_BLOCKED = "FINAL_EXAM_REGISTRATION_BLOCKED_BY_DEBT";
     private static final String ENROLLMENT_BLOCKED = "SUBJECT_ENROLLMENT_BLOCKED_BY_DEBT";
 
+    private static final String LATE_PAYMENT_OFF = "Debt block course scenario";
+
     @Autowired
     private JdbcTemplate jdbc;
     @Autowired
@@ -45,6 +47,7 @@ class DebtBlockCharacterizationTest extends EnrollmentFeeP4Support {
 
     @AfterEach
     void restoreDefaults() {
+        jdbc.update("delete from configuration_version where change_reason = ?", LATE_PAYMENT_OFF);
         jdbc.update("update debt_block_rule set blocks = true, max_overdue_documents = 0, counted_invoice_types = null");
         jdbc.update("update platform_feature set enabled = true, mode = 'FULL', version = 0 where code = 'BILLING'");
         snapshotHolder.refresh();
@@ -317,5 +320,76 @@ class DebtBlockCharacterizationTest extends EnrollmentFeeP4Support {
         snapshotHolder.refresh();
 
         finalAsStudent(scenario).andExpect(status().isCreated());
+    }
+
+    private void stopLatePaymentFromBlockingEnrollments(Long studentId) {
+        Long personId = jdbc.queryForObject("select person_id from student where id = ?", Long.class, studentId);
+        jdbc.update("""
+                insert into configuration_version (scope, topic_key, config_values, status, effective_from, change_reason, proposed_by_id, proposed_at, decided_by_id, decided_at,
+                                                   direct_publication)
+                values ('LATE_PAYMENT', 'LATE_PAYMENT', cast(? as jsonb), 'EFFECTIVE', date '2000-01-01', ?, ?, now(), ?, now(), true)
+                """, "{\"type\":\"LATE_PAYMENT\",\"gracePeriodDays\":0,\"dailyLateFeeRate\":{\"fraction\":0.002},\"suspensionAfterDays\":30,"
+                + "\"suspensionAfterInvoiceCount\":2,\"blockNewEnrollmentsWhenOverdue\":false,\"lateFeeDebitNoteDueDays\":10,"
+                + "\"freezeLateFeesOnWithdrawal\":true,\"lateFeeChargingEnabled\":false}", LATE_PAYMENT_OFF, personId, personId);
+    }
+
+    private ResultActions courseAsStaff(Long studentId) throws Exception {
+        return mockMvc.perform(post("/students/{id}/course-enrollments", studentId).contentType(MediaType.APPLICATION_JSON)
+                .header("Authorization", "Bearer " + tokenWithRole("ADMINISTRATIVO")).content("{\"courseId\":999999}"));
+    }
+
+    @Test
+    @Tag("D-552")
+    void courseEnrollmentFollowsTheGeneralEnrollmentRuleAndItsExceptions() throws Exception {
+        World world = paidWorld();
+        overdueDocuments(world.enrollment(), 1);
+        Long studentId = studentIdOf(world.enrollment());
+        courseAsStaff(studentId).andExpect(status().isConflict()).andExpect(jsonPath("$.code").value("OVERDUE_DEBT_BLOCKS_NEW_ENROLLMENT"));
+        stopLatePaymentFromBlockingEnrollments(studentId);
+
+        courseAsStaff(studentId).andExpect(status().isConflict()).andExpect(jsonPath("$.code").value(ENROLLMENT_BLOCKED));
+        grantException(tokenWithRole("DIRECTOR"), studentId, "SUBJECT_ENROLLMENT").andExpect(status().isCreated());
+
+        courseAsStaff(studentId).andExpect(status().isNotFound());
+    }
+
+    @Test
+    @Tag("D-552")
+    void courseEnrollmentIsNotBlockedByDebtWithBillingInMirrorMode() throws Exception {
+        World world = paidWorld();
+        overdueDocuments(world.enrollment(), 1);
+        jdbc.update("update platform_feature set mode = 'MIRROR' where code = 'BILLING'");
+        snapshotHolder.refresh();
+
+        courseAsStaff(studentIdOf(world.enrollment())).andExpect(status().isNotFound());
+    }
+
+    private ResultActions updateSubjectDebtBlock(String role, Long subjectId, String body) throws Exception {
+        return mockMvc.perform(put("/subjects/{id}", subjectId).contentType(MediaType.APPLICATION_JSON)
+                .header("Authorization", "Bearer " + tokenWithRole(role)).content(body));
+    }
+
+    @Test
+    @Tag("D-552")
+    void onlyDirectionChangesTheSubjectDebtBlockAndTheChangeIsAudited() throws Exception {
+        Long subjectId = finalExamScenario().world().career().subjectId();
+        jdbc.update("update subject set status = 'DRAFT' where id = ?", subjectId);
+        setSubjectDebtBlock(subjectId, "final", "NEVER", null);
+
+        updateSubjectDebtBlock("ADMINISTRATIVO", subjectId, "{\"finalDebtBlock\":{\"mode\":\"GENERAL\"}}").andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.code").value("SUBJECT_DEBT_BLOCK_CHANGE_FORBIDDEN"));
+        updateSubjectDebtBlock("SUBDIRECTOR", subjectId, "{\"enrollmentDebtBlock\":{\"mode\":\"NEVER\"}}").andExpect(status().isForbidden());
+        updateSubjectDebtBlock("ADMINISTRATIVO", subjectId, "{\"description\":\"Nueva\"}").andExpect(status().isOk())
+                .andExpect(jsonPath("$.finalDebtBlock.mode").value("NEVER"));
+        assertThat(subjectDebtBlockAudits(subjectId)).isZero();
+
+        updateSubjectDebtBlock("DIRECTOR", subjectId, "{\"enrollmentDebtBlock\":{\"mode\":\"OWN_CAP\",\"cap\":2}}").andExpect(status().isOk());
+
+        assertThat(subjectDebtBlockAudits(subjectId)).isEqualTo(1);
+    }
+
+    private Long subjectDebtBlockAudits(Long subjectId) {
+        return jdbc.queryForObject("select count(*) from audit_log where action = 'SUBJECT_DEBT_BLOCK_CHANGED' and entity_type = 'SUBJECT'"
+                + " and entity_id = ? and actor_person_id is not null", Long.class, subjectId);
     }
 }

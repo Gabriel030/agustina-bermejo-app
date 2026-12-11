@@ -49,12 +49,16 @@ function ContextFieldset({ context, state, disabled, onChange }) {
   );
 }
 
-export function SubjectDebtBlockFields({ state, disabled, onChange }) {
+export function SubjectDebtBlockFields({ state, disabled, onlyDirectionCanChange, onChange }) {
   return (
     <section aria-labelledby="subject-debt-block-title" className="flex flex-col gap-5 rounded-card border border-border p-4">
       <div className="flex flex-col gap-1">
         <h3 id="subject-debt-block-title" className="text-size-16 font-semibold text-ink">Bloqueo por deuda</h3>
-        <p className="text-size-13 text-ink-faint">Por defecto rige la regla general de Dirección. Podés cambiarla solo para esta materia.</p>
+        <p className="text-size-13 text-ink-faint">
+          {onlyDirectionCanChange
+            ? 'Solo Dirección puede cambiarlo. Por defecto rige la regla general.'
+            : 'Por defecto rige la regla general de Dirección. Podés cambiarla solo para esta materia.'}
+        </p>
       </div>
       {CONTEXTS.map((context) => (
         <ContextFieldset key={context.key} context={context} state={state} disabled={disabled} onChange={onChange} />

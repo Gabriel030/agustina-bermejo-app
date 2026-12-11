@@ -182,6 +182,7 @@ export const DOMAIN_ERROR_MESSAGES = {
   STAFF_ROLE_UNCHANGED: 'La persona ya tiene ese rol.',
   TERM_YEAR_MISMATCH: 'El año del cuatrimestre no coincide con su fecha de inicio.',
   TERM_ENROLLMENT_WINDOW_OUTSIDE_TERM: 'La inscripción no puede cerrar después de que termina el cuatrimestre.',
+  SUBJECT_DEBT_BLOCK_CHANGE_FORBIDDEN: 'Solo Dirección puede cambiar el bloqueo por deuda de una materia.',
   SUBJECT_IS_PREREQUISITE_OF_ACTIVE_SUBJECT: 'La materia es correlativa de otra que sigue activa: quitá la correlatividad antes de desactivarla.',
   INVALID_TERM_DATES: 'Las fechas del cuatrimestre no son válidas.',
   INVALID_WINDOW_CONFIGURATION: 'La configuración del período no es válida.',

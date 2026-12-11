@@ -12,6 +12,7 @@ import { useUnsavedChangesGuard } from '@/features/academic-structure/components
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
+import { useAuth } from '@/context/AuthContext';
 import { SubjectDebtBlockFields } from '@/features/academic-structure/components/SubjectDebtBlockFields';
 import { useMyModules } from '@/hooks/useMyModules';
 import SubjectLifecycleAction from '@/features/academic-structure/components/SubjectLifecycleAction';
@@ -124,6 +125,11 @@ function reducer(state, action) {
     default:
       return state;
   }
+}
+
+function useCanChangeDebtBlock() {
+  const { usuario } = useAuth();
+  return (usuario?.roles ?? []).includes('DIRECTOR');
 }
 
 function debtBlockOf(mode, cap) {
@@ -254,6 +260,7 @@ function Step2DetalleProgramatico({ state, dispatch }) {
 
 function Step3DictadoEvaluacion({ state, dispatch }) {
   const { billingMode } = useMyModules();
+  const canChangeDebtBlock = useCanChangeDebtBlock();
   const pending = state.approvalStatus === 'pending';
   return (
     <div className="flex flex-col gap-5">
@@ -284,7 +291,8 @@ function Step3DictadoEvaluacion({ state, dispatch }) {
       {billingMode === 'FULL' && (
         <SubjectDebtBlockFields
           state={state}
-          disabled={pending}
+          disabled={pending || !canChangeDebtBlock}
+          onlyDirectionCanChange={!canChangeDebtBlock}
           onChange={(field, value) => dispatch({ type: 'UPDATE_FIELD', field, value })}
         />
       )}
@@ -425,6 +433,7 @@ function WizardContent({ state, dispatch, onSubmit, isSubmitting, onStatusChange
 function WizardForm({ isEdit, existingSubject }) {
   const createSubject = useCreateSubject();
   const updateSubject = useUpdateSubject();
+  const canChangeDebtBlock = useCanChangeDebtBlock();
   const submitForApproval = useSubmitForApproval();
 
   const [state, dispatch] = useReducer(reducer, existingSubject, initialState);
@@ -461,8 +470,10 @@ function WizardForm({ isEdit, existingSubject }) {
       weeklyHoursLab: state.weeklyHoursLab ? Number(state.weeklyHoursLab) : undefined,
       gradeMode: state.gradeMode || undefined,
       maxFinalExamAttempts: state.maxFinalExamAttempts ? Number(state.maxFinalExamAttempts) : undefined,
-      enrollmentDebtBlock: debtBlockOf(state.enrollmentDebtMode, state.enrollmentDebtCap),
-      finalDebtBlock: debtBlockOf(state.finalDebtMode, state.finalDebtCap),
+      ...(canChangeDebtBlock && {
+        enrollmentDebtBlock: debtBlockOf(state.enrollmentDebtMode, state.enrollmentDebtCap),
+        finalDebtBlock: debtBlockOf(state.finalDebtMode, state.finalDebtCap),
+      }),
     };
 
     try {
