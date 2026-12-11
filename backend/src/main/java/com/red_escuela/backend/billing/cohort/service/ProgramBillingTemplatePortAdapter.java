@@ -20,7 +20,7 @@ public class ProgramBillingTemplatePortAdapter implements ProgramBillingTemplate
     public void requireTemplateOfProgram(Long templateId, Long programId) {
         ProgramYearBillingTemplate template = templateRepository.findById(templateId)
                 .orElseThrow(() -> new ProgramYearBillingTemplateNotFoundException(templateId));
-        if (!template.getProgram().getId().equals(programId)) {
+        if (!template.programId().equals(programId)) {
             throw new ProgramYearBillingTemplateMismatchException(templateId);
         }
     }
