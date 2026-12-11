@@ -9,6 +9,7 @@ import com.red_escuela.backend.enrollment.api.LateExamApprovalChecker;
 import com.red_escuela.backend.enrollment.api.SectionEnrollmentFinder;
 import com.red_escuela.backend.enrollment.entity.ProgramEnrollment;
 import com.red_escuela.backend.enrollment.entity.SubjectSectionEnrollment;
+import com.red_escuela.backend.evaluation.api.ExamRegistrationDebtGuardPort;
 import com.red_escuela.backend.evaluation.entity.ExamBoard;
 import com.red_escuela.backend.identity.entity.Student;
 import com.red_escuela.backend.evaluation.entity.ExamBoardInstructor;
@@ -53,7 +54,7 @@ class ExamBoardRegistrationFeeTermTest {
         Clock clock = Clock.fixed(NOW.atZone(ZONE).toInstant(), ZONE);
         manager = new ExamBoardRegistrationManager(registrationRepository, examBoardRepository, sectionEnrollmentFinder,
                 lateExamApprovalChecker, eligibilityEvaluator, mock(FinalExamPrerequisiteChecker.class), feePort,
-                mock(GradeItemRepository.class), clock);
+                mock(GradeItemRepository.class), mock(ExamRegistrationDebtGuardPort.class), clock);
     }
 
     private ExamBoard board(Term term, LocalDateTime examDate) {

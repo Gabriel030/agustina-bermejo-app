@@ -53,12 +53,21 @@ public class StudentOverdueDebtFinder {
 
     @Transactional(readOnly = true)
     public Map<Long, OverdueDebtTotals> summarizeArsOverdueDebt(Collection<Long> studentIds, LocalDate today) {
+        return summarizeArsOverdueDebt(studentIds, today, protectionWindow.earliestProtectedUploadDateAsOf(today));
+    }
+
+    @Transactional(readOnly = true)
+    public Map<Long, OverdueDebtTotals> summarizeArsOverdueDebtCountingPendingReceipts(Collection<Long> studentIds, LocalDate today) {
+        return summarizeArsOverdueDebt(studentIds, today, today.plusDays(1));
+    }
+
+    private Map<Long, OverdueDebtTotals> summarizeArsOverdueDebt(Collection<Long> studentIds, LocalDate today, LocalDate protectionFloor) {
         if (studentIds.isEmpty()) {
             return Map.of();
         }
         Map<LocalDate, Integer> graceByDueDate = new HashMap<>();
         Map<Long, OverdueDebtTotals> totals = new HashMap<>();
-        unpaidDocuments.findUnprotectedDueBefore(studentIds.stream().distinct().toList(), today, protectionWindow.earliestProtectedUploadDateAsOf(today)).stream()
+        unpaidDocuments.findUnprotectedDueBefore(studentIds.stream().distinct().toList(), today, protectionFloor).stream()
                 .filter(entry -> ARS.equals(entry.document().currency()))
                 .filter(entry -> isPastGrace(entry.document(), today, graceByDueDate))
                 .forEach(entry -> totals.merge(entry.studentId(), new OverdueDebtTotals(entry.document().outstandingAmount(), 1),

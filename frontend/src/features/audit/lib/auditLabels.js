@@ -77,6 +77,7 @@ const ACTIONS = {
   PRECEPTOR_COVERAGE_ENDED: ['Reemplazo temporal de preceptor finalizado antes de tiempo', 'warning'],
   PRECEPTOR_COVERAGE_CANCELLED: ['Reemplazo temporal de preceptor cancelado', 'warning'],
   DOCUMENT_SETTINGS_CHANGED: ['Configuración de emisión de documentos modificada', 'accent'],
+  EXAM_DEBT_CAP_CHANGED: ['Tope de deuda para inscribirse a mesas modificado', 'accent'],
 };
 
 const ENTITIES = {
@@ -105,6 +106,7 @@ const ENTITIES = {
   ATTENDANCE_CHANGE_REQUEST: 'Solicitud de cambio de asistencia',
   PRECEPTOR_ASSIGNMENT: 'Asignación de preceptor',
   PRECEPTOR_COVERAGE: 'Reemplazo temporal de preceptor',
+  EXAM_DEBT_CAP: 'Tope de deuda para mesas de examen',
 };
 
 const ROLES = {

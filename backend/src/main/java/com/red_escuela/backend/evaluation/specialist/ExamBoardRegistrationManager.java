@@ -5,6 +5,7 @@ import java.time.Clock;
 import com.red_escuela.backend.enrollment.api.EnrollmentFeeRequirementPort;
 import com.red_escuela.backend.enrollment.api.EnrollmentFeeRequirementPurpose;
 import com.red_escuela.backend.enrollment.api.LateExamApprovalChecker;
+import com.red_escuela.backend.evaluation.api.ExamRegistrationDebtGuardPort;
 import com.red_escuela.backend.enrollment.api.SectionEnrollmentFinder;
 import com.red_escuela.backend.enrollment.entity.CourseSubjectSectionEnrollment;
 import com.red_escuela.backend.evaluation.entity.ExamBoard;
@@ -47,6 +48,7 @@ public class ExamBoardRegistrationManager {
     private final FinalExamPrerequisiteChecker finalExamPrerequisiteChecker;
     private final EnrollmentFeeRequirementPort enrollmentFeeRequirementPort;
     private final GradeItemRepository gradeItemRepository;
+    private final ExamRegistrationDebtGuardPort examRegistrationDebtGuard;
     private final Clock clock;
 
     public ExamBoardRegistrationManager(ExamBoardRegistrationRepository examBoardRegistrationRepository,
@@ -57,6 +59,7 @@ public class ExamBoardRegistrationManager {
             FinalExamPrerequisiteChecker finalExamPrerequisiteChecker,
             EnrollmentFeeRequirementPort enrollmentFeeRequirementPort,
             GradeItemRepository gradeItemRepository,
+            ExamRegistrationDebtGuardPort examRegistrationDebtGuard,
             Clock clock) {
         this.enrollmentFeeRequirementPort = enrollmentFeeRequirementPort;
         this.examBoardRegistrationRepository = examBoardRegistrationRepository;
@@ -66,6 +69,7 @@ public class ExamBoardRegistrationManager {
         this.finalExamEligibilityEvaluator = finalExamEligibilityEvaluator;
         this.finalExamPrerequisiteChecker = finalExamPrerequisiteChecker;
         this.gradeItemRepository = gradeItemRepository;
+        this.examRegistrationDebtGuard = examRegistrationDebtGuard;
         this.clock = clock;
     }
 
@@ -92,6 +96,7 @@ public class ExamBoardRegistrationManager {
         SubjectSectionEnrollment enrollment = sectionEnrollmentFinder.findProgramEnrollment(enrollmentId);
         enrollment.getProgramEnrollment().requireActive();
         requireEnrollmentFeeOfExamTerm(examBoard, enrollment);
+        examRegistrationDebtGuard.verifyDebtAllowsRegistration(enrollment.getStudent().getId());
         Long programEnrollmentId = enrollment.getProgramEnrollment().getId();
         Long enrollmentSubjectId = enrollment.getSubjectSection().getSubject().getId();
         boolean lateExamRequired = !isRegistrationWindowOpen(examBoard);
@@ -165,6 +170,7 @@ public class ExamBoardRegistrationManager {
         requireOpenExamBoard(examBoard);
 
         CourseSubjectSectionEnrollment enrollment = sectionEnrollmentFinder.findCourseEnrollment(enrollmentId);
+        examRegistrationDebtGuard.verifyDebtAllowsRegistration(enrollment.getStudent().getId());
         requireNoOverlappingExamBoard(examBoard, enrollment.getStudent().getId());
         finalExamEligibilityEvaluator.requireEligibleToRegister(enrollment);
         Long courseSubjectId = enrollment.getCourseSubjectSection().getCourseSubject().getId();
