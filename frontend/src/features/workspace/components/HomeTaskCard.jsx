@@ -119,7 +119,7 @@ export function HomeTaskCard({ card, highlighted = false }) {
   if (card.state === 'forbidden') return <ForbiddenCard card={card} />;
   if (card.state === 'error') return <ErrorCard card={card} />;
   const tone = card.tone ?? ageTone(card.ageDays);
-  const foot = highlighted ? null : (card.foot ?? ageText(card.ageDays));
+  const foot = card.foot ?? (highlighted ? null : ageText(card.ageDays));
   return (
     <CardFrame
       card={card}

@@ -86,3 +86,25 @@ export function simulationTitle(period, studentName) {
 export function dueDateLabel(dueDate) {
   return dueDate ? `Vence el ${formatDate(dueDate)}` : '';
 }
+
+export const REJECTION_CODE_LABELS = {
+  ENROLLMENT_FEE_SLOT_REQUIRED: 'Falta indicar a qué matrícula corresponde el cargo.',
+  ENROLLMENT_FEE_SLOT_NOT_CONFIGURED: 'La carrera no tiene configurada esta matrícula. Configurala en el año lectivo.',
+  ALREADY_ISSUED: 'Ya existe una factura de este cargo.',
+  CURRENCY_MISMATCH: 'La moneda del precio no coincide con la de la inscripción.',
+  ENROLLMENT_REQUIRED: 'El cargo necesita una inscripción del alumno.',
+  ENROLLMENT_RECIPIENT_MISMATCH: 'La inscripción no corresponde al alumno elegido.',
+  DUE_DATE_BEFORE_ISSUE_DATE: 'El vencimiento queda antes de la emisión. Revisá los días de vencimiento configurados.',
+  FEE_TYPE_NOT_ALLOWED_FOR_REASON: 'Este tipo de cargo no se puede emitir por este motivo.',
+  ENTRY_DISCOUNT_NOT_APPLICABLE: 'El descuento de ingreso no aplica a este cargo.',
+  DEBT_IN_PENDING_CANCELLATION_REQUEST: 'La inscripción tiene una baja pendiente con deuda.',
+  OUTSTANDING_DEBT_OF_WITHDRAWN_ENROLLMENT: 'El alumno tiene deuda de una inscripción dada de baja.',
+  ANNUAL_UPFRONT_USE_REQUEST_ENDPOINT: 'El pago anual se gestiona desde el pedido de pago anual.',
+};
+
+const GENERIC_REJECTION = 'No se puede emitir este cargo con la configuración actual.';
+
+export function rejectionReasonLabels(codes = []) {
+  const labels = [...new Set(codes.map((code) => REJECTION_CODE_LABELS[code]).filter(Boolean))];
+  return labels.length > 0 ? labels : [GENERIC_REJECTION];
+}
