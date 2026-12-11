@@ -1,8 +1,7 @@
 package com.red_escuela.backend.graduation.procedure.specialist;
 
-import com.red_escuela.backend.graduation.certificate.regular.dto.PaymentStanding;
 import com.red_escuela.backend.graduation.certificate.regular.entity.RegularityKind;
-import com.red_escuela.backend.graduation.certificate.regular.specialist.PaymentStandingResolver;
+import com.red_escuela.backend.graduation.certificate.regular.specialist.OverdueDebtProbe;
 import com.red_escuela.backend.graduation.certificate.regular.specialist.RegularityEvaluator;
 import com.red_escuela.backend.graduation.procedure.dto.ProcedureEligibilityResponse;
 import com.red_escuela.backend.graduation.procedure.dto.ProcedureIneligibilityCode;
@@ -21,17 +20,17 @@ public class RegularProcedureEligibility implements ProcedureEligibilityStrategy
 
     private final OwnProgramEnrollmentResolver enrollmentResolver;
     private final RegularityEvaluator regularityEvaluator;
-    private final PaymentStandingResolver paymentStandingResolver;
+    private final OverdueDebtProbe overdueDebtProbe;
     private final BillingModeGate billingModeGate;
     private final DailyIssuanceLimit dailyIssuanceLimit;
     private final ValidRegularCertificateProbe validCertificateProbe;
 
     public RegularProcedureEligibility(OwnProgramEnrollmentResolver enrollmentResolver, RegularityEvaluator regularityEvaluator,
-                                       PaymentStandingResolver paymentStandingResolver, BillingModeGate billingModeGate,
+                                       OverdueDebtProbe overdueDebtProbe, BillingModeGate billingModeGate,
                                        DailyIssuanceLimit dailyIssuanceLimit, ValidRegularCertificateProbe validCertificateProbe) {
         this.enrollmentResolver = enrollmentResolver;
         this.regularityEvaluator = regularityEvaluator;
-        this.paymentStandingResolver = paymentStandingResolver;
+        this.overdueDebtProbe = overdueDebtProbe;
         this.billingModeGate = billingModeGate;
         this.dailyIssuanceLimit = dailyIssuanceLimit;
         this.validCertificateProbe = validCertificateProbe;
@@ -54,7 +53,7 @@ public class RegularProcedureEligibility implements ProcedureEligibilityStrategy
             reasons.add(reason(ProcedureIneligibilityCode.NOT_REGULAR_STUDENT, "Todavía no sos alumno regular",
                     ProcedureNextStepKind.CONTACT_ADMINISTRATION, "Contactar a administración"));
         }
-        addPaymentReason(reasons, resolved);
+        addPaymentReason(reasons, studentId, resolved);
         addIssuanceReason(reasons, studentId, resolved);
         return response(resolved, reasons);
     }
@@ -67,16 +66,26 @@ public class RegularProcedureEligibility implements ProcedureEligibilityStrategy
                 ProcedureNextStepKind.CONTACT_ADMINISTRATION, "Contactar a administración");
     }
 
-    private void addPaymentReason(List<ProcedureIneligibilityReason> reasons, Long enrollmentId) {
+    private void addPaymentReason(List<ProcedureIneligibilityReason> reasons, Long studentId, Long enrollmentId) {
         BillingMode mode = billingModeGate.currentMode();
         if (mode == BillingMode.MIRROR) {
             reasons.add(reason(ProcedureIneligibilityCode.PENDING_PAYMENTS, "Comunicate con Administración",
                     ProcedureNextStepKind.CONTACT_ADMINISTRATION, "Contactar a administración"));
-        } else if (mode == BillingMode.FULL
-                && paymentStandingResolver.resolve(RegularityKind.PROGRAM, enrollmentId) == PaymentStanding.OVERDUE) {
-            reasons.add(reason(ProcedureIneligibilityCode.PENDING_PAYMENTS, "Tenés pagos pendientes",
-                    ProcedureNextStepKind.GO_TO_PAYMENTS, "Ir a Pagos"));
+        } else if (mode == BillingMode.FULL) {
+            addBillingPaymentReason(reasons, studentId, enrollmentId);
         }
+    }
+
+    private void addBillingPaymentReason(List<ProcedureIneligibilityReason> reasons, Long studentId, Long enrollmentId) {
+        if (overdueDebtProbe.hasOverdueDebt(studentId)) {
+            reasons.add(pendingPaymentsReason("Tenés pagos pendientes"));
+        } else if (!overdueDebtProbe.isEnrollmentFeePaid(RegularityKind.PROGRAM, enrollmentId)) {
+            reasons.add(pendingPaymentsReason("Falta pagar la matrícula"));
+        }
+    }
+
+    private ProcedureIneligibilityReason pendingPaymentsReason(String message) {
+        return reason(ProcedureIneligibilityCode.PENDING_PAYMENTS, message, ProcedureNextStepKind.GO_TO_PAYMENTS, "Ir a Pagos");
     }
 
     private void addIssuanceReason(List<ProcedureIneligibilityReason> reasons, Long studentId, Long enrollmentId) {
