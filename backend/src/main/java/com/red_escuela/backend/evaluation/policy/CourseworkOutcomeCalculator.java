@@ -55,17 +55,18 @@ public final class CourseworkOutcomeCalculator {
             return Optional.of(new CourseworkOutcome(EnrollmentStatus.FAILED, null, null));
         }
 
+        if (!Boolean.TRUE.equals(scheme.getHasFinal())) {
+            return calculateWithoutFinal(scheme, exams, coursework, allCourseworkLoaded);
+        }
+
         Optional<CourseworkOutcome> promotion =
                 promotionPolicy.promoteByExamGrades(scheme, exams, allCourseworkLoaded, examCountExpected);
         if (promotion.isPresent()) {
             return promotion;
         }
 
-        if (Boolean.TRUE.equals(scheme.getHasFinal())) {
-            return regularityPolicy.evaluateWithFinal(
-                    scheme, exams, allCourseworkLoaded, lastFinal, finals.size(), currentStatus, maxFinalExamAttempts);
-        }
-        return calculateWithoutFinal(scheme, exams, coursework, allCourseworkLoaded);
+        return regularityPolicy.evaluateWithFinal(
+                scheme, exams, allCourseworkLoaded, lastFinal, finals.size(), currentStatus, maxFinalExamAttempts);
     }
 
     private Optional<CourseworkOutcome> calculateWithoutFinal(
@@ -75,9 +76,6 @@ public final class CourseworkOutcomeCalculator {
         }
         List<GradeItem> all = new ArrayList<>(exams);
         all.addAll(coursework);
-        if (regularityPolicy.failsRegularAverage(scheme, all)) {
-            return Optional.of(new CourseworkOutcome(EnrollmentStatus.FAILED, null, null));
-        }
-        return promotionPolicy.approveByAggregateGrade(scheme, all);
+        return promotionPolicy.decideByAggregateGrade(scheme, all);
     }
 }

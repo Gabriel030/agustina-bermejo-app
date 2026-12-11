@@ -10,6 +10,7 @@ import { ConfirmarResponsable } from '@/features/identity/pages/ConfirmarRespons
 import { PrivacyPage, TermsPage } from '@/features/identity/legal/LegalDocumentPage';
 import { NoAutorizado } from '@/pages/NoAutorizado';
 import { lazyPage } from '@/routes/lazyPage';
+import { HOOK_TRAIL } from '@/routes/trails';
 const MiPerfil = lazyPage(() => import('@/features/identity/pages/MiPerfil'), 'MiPerfil');
 const LegajoAlumno = lazyPage(() => import('@/features/identity/pages/LegajoAlumno'), 'LegajoAlumno');
 const NuevoAlumno = lazyPage(() => import('@/features/identity/pages/NuevoAlumno'), 'NuevoAlumno');
@@ -31,12 +32,12 @@ export const routes = {
     { path: '/legal/privacidad', element: <PrivacyPage /> },
     { path: '/confirmar-responsable', element: <ConfirmarResponsable /> },
   ],
-  shared: [{ path: '/perfil', element: <MiPerfil /> }],
+  shared: [{ path: '/perfil', trail: [['Mi perfil']], element: <MiPerfil /> }],
   role: [
-    { roles: ['administrativo', 'director'], path: 'personal', element: <GestionPersonal /> },
-    { roles: ['administrativo', 'director'], path: 'personal/:id', element: <LegajoPersonal /> },
-    { roles: ['preceptor', 'administrativo', 'director'], path: 'alumnos/:id', element: <LegajoAlumno /> },
-    { roles: ['preceptor', 'administrativo', 'director'], path: 'alumnos/nuevo', element: <NuevoAlumno /> },
+    { roles: ['administrativo', 'director'], path: 'personal', trail: [['Personal']], element: <GestionPersonal /> },
+    { roles: ['administrativo', 'director'], path: 'personal/:id', trail: HOOK_TRAIL, element: <LegajoPersonal /> },
+    { roles: ['preceptor', 'administrativo', 'director'], path: 'alumnos/:id', trail: HOOK_TRAIL, element: <LegajoAlumno /> },
+    { roles: ['preceptor', 'administrativo', 'director'], path: 'alumnos/nuevo', trail: [['Alumnos', 'alumnos'], ['Nuevo alumno']], element: <NuevoAlumno /> },
     { roles: ['alumno'], path: 'opciones', element: <Navigate to="/perfil" replace /> },
   ],
 };

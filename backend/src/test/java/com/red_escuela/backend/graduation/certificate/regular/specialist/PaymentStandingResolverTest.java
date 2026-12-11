@@ -5,6 +5,7 @@ import com.red_escuela.backend.graduation.certificate.regular.entity.RegularityK
 import com.red_escuela.backend.identity.entity.Student;
 import com.red_escuela.backend.platform.api.BillingModeGate;
 import com.red_escuela.backend.shared.module.BillingMode;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -60,12 +61,13 @@ class PaymentStandingResolverTest {
     }
 
     @Test
-    void billingFullWithUnsettledEnrollmentFeeIsOverdue() {
+    @Tag("D-541")
+    void billingFullWithUnsettledEnrollmentFeeAndNothingOverdueIsNotOverdue() {
         when(gate.currentMode()).thenReturn(BillingMode.FULL);
         when(probe.isEnrollmentFeePaid(RegularityKind.PROGRAM, ENROLLMENT_ID)).thenReturn(false);
         when(probe.hasOverdueDebt(STUDENT_ID)).thenReturn(false);
 
-        assertThat(resolver.resolve(RegularityKind.PROGRAM, ENROLLMENT_ID)).isEqualTo(PaymentStanding.OVERDUE);
+        assertThat(resolver.resolve(RegularityKind.PROGRAM, ENROLLMENT_ID)).isEqualTo(PaymentStanding.VERIFIED);
     }
 
     @Test

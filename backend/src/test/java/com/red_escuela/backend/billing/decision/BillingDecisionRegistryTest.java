@@ -64,6 +64,17 @@ class BillingDecisionRegistryTest {
     }
 
     @Test
+    @Tag("D-541")
+    void decisionRegistryRowOfOverdueOnlyRegularity() {
+        DecisionRegistry registry = DecisionRegistry.readFile(Path.of("../docs/billing/decision-registry.md"));
+
+        DecisionRegistryRow regularity = registry.find("D-541").orElseThrow();
+        assertThat(regularity.implementation()).isEqualTo("implementada");
+        assertThat(regularity.isCurrent()).isTrue();
+        assertThat(regularity.decision()).contains("«Falta pagar la matrícula»", "D-013");
+    }
+
+    @Test
     void failsWithThePathWhenTheRegistryFileDoesNotExist() {
         assertThatThrownBy(() -> DecisionRegistry.readFile(Path.of("../docs/billing/missing-registry.md")))
                 .isInstanceOf(IllegalStateException.class)

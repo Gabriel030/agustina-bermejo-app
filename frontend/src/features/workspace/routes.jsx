@@ -1,4 +1,5 @@
 import { lazyPage } from '@/routes/lazyPage';
+import { PAGE_TRAIL } from '@/routes/trails';
 const AlumnoInicio = lazyPage(() => import('@/features/workspace/pages/AlumnoInicio'), 'AlumnoInicio');
 const AlumnoCalendario = lazyPage(() => import('@/features/workspace/pages/AlumnoCalendario'), 'AlumnoCalendario');
 const DocenteMisComisiones = lazyPage(() => import('@/features/workspace/pages/DocenteMisComisiones'), 'DocenteMisComisiones');
@@ -13,12 +14,12 @@ export const routes = {
   shared: [],
   role: [
     { roles: ['alumno'], path: 'inicio', element: <AlumnoInicio /> },
-    { roles: ['alumno'], path: 'calendario', element: <AlumnoCalendario /> },
+    { roles: ['alumno'], path: 'calendario', trail: [['Calendario']], element: <AlumnoCalendario /> },
     { roles: ['director'], path: 'inicio', element: <DirectorInicio /> },
     { roles: ['administrativo'], path: 'inicio', excludeSubdirector: true, element: <AdministrativoInicio /> },
     { roles: ['subdirector'], path: 'inicio', element: <SubdirectorInicio /> },
-    { roles: ['docente'], path: 'mis-comisiones', element: <DocenteMisComisiones /> },
-    { roles: ['preceptor', 'director'], path: 'oferta-academica/ciclos/:cycleId/comisiones/:sectionId/inscriptos', element: <StaffSectionRoster /> },
-    { roles: ['director'], path: 'aprobaciones', element: <DirectorAprobaciones /> },
+    { roles: ['docente'], path: 'mis-comisiones', trail: [['Mis comisiones']], element: <DocenteMisComisiones /> },
+    { roles: ['preceptor', 'director'], path: 'oferta-academica/ciclos/:cycleId/comisiones/:sectionId/inscriptos', trail: PAGE_TRAIL, element: <StaffSectionRoster /> },
+    { roles: ['director'], path: 'aprobaciones', trail: [['Aprobaciones']], element: <DirectorAprobaciones /> },
   ],
 };

@@ -34,6 +34,7 @@ import com.jayway.jsonpath.JsonPath;
 import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -289,6 +290,33 @@ class StudentRegularCertificateIntegrationTest extends AbstractIntegrationTest {
         assertThat(body).doesNotContainIgnoringCase("amount").doesNotContain("15000");
         submit(studentToken).andExpect(status().isConflict()).andExpect(jsonPath("$.code").value("STUDENT_HAS_DEBT"));
         assertThat(certificateRepository.findByStudentIdOrderByIssuedAtDesc(studentId)).isEmpty();
+    }
+
+    @Test
+    @Tag("D-541")
+    void unpaidEnrollmentFeeKeepsRegularityUntilItIsOverdue() throws Exception {
+        setBillingMode("FULL");
+        transactions.executeWithoutResult(status -> BillingTestFixtures.invoice()
+                .forProgramEnrollment(entityManager.find(ProgramEnrollment.class, enrollmentId)).ofType(FeeType.ENROLLMENT_FEE)
+                .forPeriod(YearMonth.of(2026, 11)).dueOn(LocalDate.of(2026, 11, 20)).withBaseAmount(ars(15000)).build());
+
+        regularity().andExpect(jsonPath("$.paymentStanding").value("VERIFIED"))
+                .andExpect(jsonPath("$.institutionallyRegular").value(true));
+
+        MutableClock.INSTANCE.setDateTime(LocalDateTime.of(2026, 12, 20, 10, 0));
+        studentToken = transactions.execute(status -> jwtService.generateAccessToken(
+                entityManager.find(ProgramEnrollment.class, enrollmentId).getStudent().getPerson()));
+
+        regularity().andExpect(jsonPath("$.paymentStanding").value("OVERDUE"))
+                .andExpect(jsonPath("$.institutionallyRegular").value(false));
+        state(studentToken).andExpect(jsonPath("$.unavailableType").value("PAYMENTS"))
+                .andExpect(jsonPath("$.enrollmentFeePending").value(false));
+    }
+
+    private ResultActions regularity() throws Exception {
+        return mockMvc.perform(get("/me/regular-certificates/eligibility").param("kind", "PROGRAM")
+                .param("enrollmentId", enrollmentId.toString()).header("Authorization", "Bearer " + studentToken))
+                .andExpect(status().isOk());
     }
 
     @Test

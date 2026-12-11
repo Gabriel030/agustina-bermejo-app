@@ -1,8 +1,9 @@
 import { useState } from 'react';
-import { ArrowLeft, CircleCheck, Download } from 'lucide-react';
+import { CircleCheck, Download } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { toast } from '@/components/ui/toast-store';
 import { Card } from '@/components/Card';
+import { BackLink } from '@/components/BackLink';
 import { Button } from '@/components/ui/button';
 import { describeError } from '@/api/describeError';
 import { useMyModules } from '@/hooks/useMyModules';
@@ -33,7 +34,7 @@ function BlockingReasons({ reasons, carreraId }) {
   );
 }
 
-export function ProcedureDetail({ procedure, carreraId, onBack }) {
+export function ProcedureDetail({ procedure, carreraId, backTo, onBack }) {
   const [recipientType, setRecipientType] = useState(null);
   const [recipientText, setRecipientText] = useState('');
   const [registrationId, setRegistrationId] = useState(null);
@@ -63,10 +64,7 @@ export function ProcedureDetail({ procedure, carreraId, onBack }) {
 
   return (
     <div className="flex flex-col gap-3">
-      <Button variant="subtle" className="self-start" onClick={onBack}>
-        <ArrowLeft aria-hidden="true" />
-        Trámites
-      </Button>
+      <BackLink to={backTo} label="Trámites" />
       <Card className="flex flex-col gap-4 p-4">
         <div className="flex flex-col gap-1">
           <h2 className="font-heading text-base font-semibold text-ink">{procedure.title}</h2>

@@ -1,6 +1,8 @@
 import { useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { ArrowRight, GraduationCap, RefreshCw } from 'lucide-react';
 import { Card } from '@/components/Card';
+import { BackLink } from '@/components/BackLink';
 import { Skeleton } from '@/components/Skeleton';
 import { EmptyState } from '@/components/EmptyState';
 import { LoadErrorState } from '@/components/LoadErrorState';
@@ -31,8 +33,17 @@ function LinkRow({ icon: Icon, title, description, children }) {
 
 export function StudentProceduresSection({ carreraId, onSeeStudyPlan }) {
   const [section, setSection] = useState('procedures');
-  const [openType, setOpenType] = useState(null);
-  const [showGraduation, setShowGraduation] = useState(false);
+  const [searchParams, setSearchParams] = useSearchParams();
+  const openProcedure = searchParams.get('tramite');
+  const urlWith = (procedure) => {
+    const next = new URLSearchParams(searchParams);
+    next.set('tab', 'tramites');
+    if (procedure) next.set('tramite', procedure);
+    else next.delete('tramite');
+    return next;
+  };
+  const setOpenProcedure = (procedure) => setSearchParams(urlWith(procedure));
+  const backTo = { search: `?${urlWith(null)}` };
   const [changingSection, setChangingSection] = useState(false);
   const approved = useApprovedProcedures();
 
@@ -59,19 +70,17 @@ export function StudentProceduresSection({ carreraId, onSeeStudyPlan }) {
   const items = approved.data ?? [];
   const validCount = items.filter((item) => item.status === 'VALID').length;
 
-  if (openType) {
-    return <ProcedureDetail procedure={procedureOf(openType)} carreraId={carreraId} onBack={() => setOpenType(null)} />;
-  }
-
-  if (showGraduation) {
+  if (openProcedure === 'egreso') {
     return (
       <div className="flex flex-col gap-3">
-        <Button variant="subtle" className="self-start" onClick={() => setShowGraduation(false)}>
-          Trámites
-        </Button>
+        <BackLink to={backTo} label="Trámites" />
         <GraduationTab carreraId={carreraId} onSeeStudyPlan={onSeeStudyPlan} />
       </div>
     );
+  }
+
+  if (procedureOf(openProcedure)) {
+    return <ProcedureDetail procedure={procedureOf(openProcedure)} carreraId={carreraId} backTo={backTo} onBack={() => setOpenProcedure(null)} />;
   }
 
   return (
@@ -88,7 +97,7 @@ export function StudentProceduresSection({ carreraId, onSeeStudyPlan }) {
                 key={procedure.type}
                 procedure={procedure}
                 carreraId={carreraId}
-                onOpen={setOpenType}
+                onOpen={setOpenProcedure}
                 onShowApproved={() => setSection('approved')}
               />
             ))}
@@ -98,7 +107,7 @@ export function StudentProceduresSection({ carreraId, onSeeStudyPlan }) {
               </Button>
             </LinkRow>
             <LinkRow icon={GraduationCap} title="Solicitud de egreso" description="Pedí tu título cuando completes el plan de estudios.">
-              <Button variant="outline" className="w-full sm:w-auto" onClick={() => setShowGraduation(true)}>
+              <Button variant="outline" className="w-full sm:w-auto" onClick={() => setOpenProcedure('egreso')}>
                 Abrir
                 <ArrowRight aria-hidden="true" />
               </Button>
@@ -108,7 +117,7 @@ export function StudentProceduresSection({ carreraId, onSeeStudyPlan }) {
         {changingSection && <ChangeMySectionFlow carreraId={carreraId} onClose={() => setChangingSection(false)} />}
       </TabsContent>
       <TabsContent value="approved">
-        <ApprovedProceduresList items={items} onRegenerate={setOpenType} />
+        <ApprovedProceduresList items={items} onRegenerate={setOpenProcedure} />
       </TabsContent>
     </Tabs>
   );

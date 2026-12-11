@@ -20,33 +20,34 @@ const PadronAlumnos = lazyPage(() => import('@/features/identity/pages/PadronAlu
 import { Navigate } from 'react-router-dom';
 import { LegacyWaitlistDetailRedirect } from '@/features/enrollment/components/LegacyWaitlistDetailRedirect';
 import { lazyPage } from '@/routes/lazyPage';
+import { HOOK_TRAIL, PAGE_TRAIL } from '@/routes/trails';
 
 export const routes = {
   public: [],
   shared: [
-    { path: '/catalogo', element: <Catalogo /> },
-    { path: '/catalogo/carreras/:id', element: <DetalleCarrera /> },
-    { path: '/catalogo/carreras/:id/inscribirme', element: <InscripcionCarrera /> },
-    { path: '/catalogo/cursos/:id', element: <DetalleCurso /> },
-    { path: '/catalogo/cursos/:id/inscribirme', element: <InscripcionCurso /> },
+    { path: '/catalogo', trail: PAGE_TRAIL, element: <Catalogo /> },
+    { path: '/catalogo/carreras/:id', trail: PAGE_TRAIL, element: <DetalleCarrera /> },
+    { path: '/catalogo/carreras/:id/inscribirme', trail: [['Oferta académica', '/catalogo'], ['Carrera', '/catalogo/carreras/:id'], ['Inscripción']], element: <InscripcionCarrera /> },
+    { path: '/catalogo/cursos/:id', trail: PAGE_TRAIL, element: <DetalleCurso /> },
+    { path: '/catalogo/cursos/:id/inscribirme', trail: [['Oferta académica', '/catalogo'], ['Curso', '/catalogo/cursos/:id'], ['Inscripción']], element: <InscripcionCurso /> },
     { path: '/mis-solicitudes', element: <Navigate to="/catalogo?tab=mis-solicitudes" replace /> },
-    { path: '/mis-solicitudes/:id', element: <DetalleSolicitud /> },
+    { path: '/mis-solicitudes/:id', trail: PAGE_TRAIL, element: <DetalleSolicitud /> },
   ],
   role: [
-    { roles: ['preceptor', 'administrativo', 'director'], path: 'alumnos', element: <PadronAlumnos /> },
-    { roles: ['preceptor', 'administrativo', 'director'], path: 'alumnos/:id/inscribir', element: <InscribirAlumno /> },
-    { roles: ['preceptor', 'administrativo'], path: 'solicitudes-de-ingreso', element: <SolicitudesDeIngreso /> },
-    { roles: ['preceptor', 'administrativo'], path: 'solicitudes-de-ingreso/:id', element: <SolicitudDeIngresoDetalle /> },
-    { roles: ['preceptor', 'administrativo', 'director'], path: 'inscripciones/listas-de-espera', element: <ListasDeEspera /> },
-    { roles: ['preceptor', 'administrativo', 'director'], path: 'inscripciones/listas-de-espera/:kind/:id', element: <ListaDeEsperaDetalle /> },
+    { roles: ['preceptor', 'administrativo', 'director'], path: 'alumnos', trail: [['Alumnos']], element: <PadronAlumnos /> },
+    { roles: ['preceptor', 'administrativo', 'director'], path: 'alumnos/:id/inscribir', trail: [['Alumnos', 'alumnos'], ['Legajo', 'alumnos/:id'], ['Inscribir']], element: <InscribirAlumno /> },
+    { roles: ['preceptor', 'administrativo'], path: 'solicitudes-de-ingreso', trail: [['Solicitudes de ingreso']], element: <SolicitudesDeIngreso /> },
+    { roles: ['preceptor', 'administrativo'], path: 'solicitudes-de-ingreso/:id', trail: PAGE_TRAIL, element: <SolicitudDeIngresoDetalle /> },
+    { roles: ['preceptor', 'administrativo', 'director'], path: 'inscripciones/listas-de-espera', trail: PAGE_TRAIL, element: <ListasDeEspera /> },
+    { roles: ['preceptor', 'administrativo', 'director'], path: 'inscripciones/listas-de-espera/:kind/:id', trail: PAGE_TRAIL, element: <ListaDeEsperaDetalle /> },
     { roles: ['preceptor', 'administrativo', 'director'], path: 'listas-de-espera', element: <Navigate to="../inscripciones/listas-de-espera" replace /> },
     { roles: ['preceptor', 'administrativo', 'director'], path: 'listas-de-espera/:kind/:id', element: <LegacyWaitlistDetailRedirect /> },
-    { roles: ['alumno'], path: 'mis-cursos', element: <AlumnoMisCursos /> },
-    { roles: ['alumno'], path: 'mis-cursos/:id', element: <StudentCourseDetail /> },
-    { roles: ['alumno'], path: 'reuniones-informativas', element: <ReunionesInformativas /> },
-    { roles: ['alumno'], path: 'mis-carreras', element: <AlumnoMisCarreras /> },
-    { roles: ['alumno'], path: 'mis-carreras/materias/:id', element: <AlumnoMateriaDetalle /> },
-    { roles: ['director'], path: 'aprobaciones/excepciones', element: <DirectorAprobacionesExcepciones /> },
-    { roles: ['director'], path: 'aprobaciones/excepciones/:id', element: <DirectorExcepcionDetalle /> },
+    { roles: ['alumno'], path: 'mis-cursos', trail: [['Mis cursos']], element: <AlumnoMisCursos /> },
+    { roles: ['alumno'], path: 'mis-cursos/:id', trail: HOOK_TRAIL, element: <StudentCourseDetail /> },
+    { roles: ['alumno'], path: 'reuniones-informativas', trail: [['Reuniones informativas']], element: <ReunionesInformativas /> },
+    { roles: ['alumno'], path: 'mis-carreras', trail: HOOK_TRAIL, element: <AlumnoMisCarreras /> },
+    { roles: ['alumno'], path: 'mis-carreras/materias/:id', trail: HOOK_TRAIL, element: <AlumnoMateriaDetalle /> },
+    { roles: ['director'], path: 'aprobaciones/excepciones', trail: [['Aprobaciones', 'aprobaciones'], ['Excepciones']], element: <DirectorAprobacionesExcepciones /> },
+    { roles: ['director'], path: 'aprobaciones/excepciones/:id', trail: PAGE_TRAIL, element: <DirectorExcepcionDetalle /> },
   ],
 };
