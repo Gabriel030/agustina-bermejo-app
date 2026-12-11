@@ -16,6 +16,7 @@ import { Link } from 'react-router-dom';
 import { StudentBalanceNotice } from '@/features/workspace/components/StudentBalanceNotice';
 import { coursesSummary } from '@/features/workspace/lib/studentHome';
 import { useNovedades, useMarcarAvisoLeido } from '@/features/announcements';
+import { NewsCarousel } from '@/features/news';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { Bell } from 'lucide-react';
 import { StudentHomeIdentity } from '@/features/workspace/components/StudentHomeIdentity';
@@ -194,6 +195,8 @@ export function AlumnoInicio() {
   return (
     <TooltipProvider>
       <PageContainer>
+        <NewsCarousel />
+
         {modules.billingEnabled && <AdmissionInvoicePendingCard />}
 
         {modules.billingEnabled && (

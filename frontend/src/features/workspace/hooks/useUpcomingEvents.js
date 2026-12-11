@@ -1,5 +1,5 @@
 import { useMesas } from '@/features/evaluation';
-import { useHolidays, useTerminos } from '@/features/academic-structure';
+import { useComisionesDictadas, useHolidays, useTerminos } from '@/features/academic-structure';
 import { toCard } from '@/features/workspace/lib/homeCards';
 import { upcomingEvents, upcomingWindow } from '@/features/workspace/lib/upcomingEvents';
 
@@ -20,7 +20,9 @@ export function useUpcomingEvents(role) {
   const holidaysOfStartYear = useHolidays(Number(from.slice(0, 4)));
   const holidaysOfEndYear = useHolidays(Number(to.slice(0, 4)));
   const terms = useTerminos();
-  const sources = [boards, holidaysOfStartYear, holidaysOfEndYear, terms];
+  const showsClasses = role === 'docente';
+  const sections = useComisionesDictadas(showsClasses);
+  const sources = [boards, holidaysOfStartYear, holidaysOfEndYear, terms, ...(showsClasses ? [sections] : [])];
 
   return toCard(UPCOMING_CARD, sources.map(asLoadingWhenPending), () => {
     const events = upcomingEvents(
@@ -28,6 +30,7 @@ export function useUpcomingEvents(role) {
         boards: boards.data ?? [],
         holidays: withoutDuplicateHolidays([...(holidaysOfStartYear.data ?? []), ...(holidaysOfEndYear.data ?? [])]),
         terms: terms.data ?? [],
+        sections: showsClasses ? (sections.data ?? []) : [],
         role,
       },
       now,
