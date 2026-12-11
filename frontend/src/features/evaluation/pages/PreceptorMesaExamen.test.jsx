@@ -197,6 +197,49 @@ describe('PreceptorMesaExamen', () => {
     expect(header).not.toContainElement(search);
   });
 
+  it('keeps the new board button and the tabs in the header when switching tabs', async () => {
+    const closed = mesa({ id: 7, status: 'CLOSED', subjectName: 'Historia' });
+    server.use(
+      http.get(`${API}/exam-boards`, ({ request }) =>
+        HttpResponse.json(new URL(request.url).searchParams.get('status') === 'CLOSED' ? [closed] : [mesa()]),
+      ),
+    );
+    const user = userEvent.setup();
+    renderWithProviders(<PreceptorMesaExamen />);
+
+    await screen.findByRole('button', { name: /Buscar una mesa por materia/ });
+    const header = screen.getByRole('link', { name: 'Nuevo llamado' }).parentElement;
+    const tablist = screen.getByRole('tablist');
+
+    await user.click(screen.getByRole('tab', { name: 'Cerradas' }));
+    await screen.findByRole('button', { name: /Buscar una mesa por materia/ });
+
+    expect(screen.getByRole('link', { name: 'Nuevo llamado' }).parentElement).toBe(header);
+    expect(screen.getByRole('tablist')).toBe(tablist);
+    expect(header).toContainElement(tablist);
+    expect(header).not.toContainElement(screen.getByRole('button', { name: /Buscar una mesa por materia/ }));
+  });
+
+  it('keeps the new board button and the tabs when a tab has no boards', async () => {
+    server.use(
+      http.get(`${API}/exam-boards`, ({ request }) =>
+        HttpResponse.json(new URL(request.url).searchParams.get('status') === 'CANCELED' ? [] : [mesa()]),
+      ),
+    );
+    const user = userEvent.setup();
+    renderWithProviders(<PreceptorMesaExamen />);
+
+    await screen.findByRole('button', { name: /Buscar una mesa por materia/ });
+    const header = screen.getByRole('link', { name: 'Nuevo llamado' }).parentElement;
+
+    await user.click(screen.getByRole('tab', { name: 'Canceladas' }));
+    await screen.findByText('Todavía no hay mesas canceladas');
+
+    expect(screen.getByRole('link', { name: 'Nuevo llamado' }).parentElement).toBe(header);
+    expect(header).toContainElement(screen.getByRole('tablist'));
+    expect(screen.queryByRole('button', { name: /Buscar una mesa por materia/ })).not.toBeInTheDocument();
+  });
+
   it('no deja cerrar el acta antes de la fecha del examen', async () => {
     const futura = mesa({ examDate: '2099-11-20T18:00:00' });
     server.use(

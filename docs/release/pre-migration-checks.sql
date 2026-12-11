@@ -1202,6 +1202,16 @@ from permission_discrepancy_counter c join permission p on p.id = c.permission_i
 order by c.module, c.role, p.code;
 \endif
 
+select :current_version < 546 as run_block \gset
+\if :run_block
+\echo
+\echo [DESTRUCTIVO] [V546] V546 es IRREVERSIBLE: borra los permisos certificate.approve y certificate.audit_view y sus concesiones. Ningun endpoint los exige (no tienen efecto); informativo: roles que hoy los tienen concedidos:
+select rp.role, p.code as permission_code
+from role_permission rp join permission p on p.id = rp.permission_id
+where p.code in ('certificate.approve', 'certificate.audit_view')
+order by p.code, rp.role;
+\endif
+
 \echo
 \echo [V470] Franjas de aula solapadas (misma aula, mismo dia y hora, periodos de termino que se pisan, ambas de comisiones ACTIVE); V470 ABORTA al crear el EXCLUDE si hay filas (corregir antes: mover una franja a otra aula u horario o desactivar la comision; no se borran datos):
 with active_slots as (
