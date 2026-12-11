@@ -79,13 +79,15 @@ public class ClosureActaPdfWriter {
     }
 
     private float[] columnWidthsOf(int gradeColumns, float available) {
-        float fixed = 24f + 170f + 62f + 3 * 52f + 90f;
+        float fixed = 24f + 170f + 62f + 30f + 52f + 3 * 52f + 90f;
         float grade = gradeColumns == 0 ? 0f : Math.min(90f, (available - fixed) / gradeColumns);
-        float[] widths = new float[7 + gradeColumns];
+        float[] widths = new float[9 + gradeColumns];
         int index = 0;
         widths[index++] = 24f;
         widths[index++] = 170f;
         widths[index++] = 62f;
+        widths[index++] = 30f;
+        widths[index++] = 52f;
         for (int column = 0; column < gradeColumns; column++) {
             widths[index++] = grade;
         }
@@ -97,7 +99,7 @@ public class ClosureActaPdfWriter {
     }
 
     private List<String> headersOf(ClosureSheetResponse sheet) {
-        List<String> headers = new ArrayList<>(List.of("N.°", "Apellido y nombre", "DNI"));
+        List<String> headers = new ArrayList<>(List.of("N.°", "Apellido y nombre", "DNI", "Int.", "Cohorte"));
         for (ClosureSheetColumnResponse column : sheet.columns()) {
             headers.add(column.type().displayName() + " " + column.sequenceNumber());
         }
@@ -148,7 +150,9 @@ public class ClosureActaPdfWriter {
     private List<String> rowOf(int number, ClosureSheetStudentResponse student, ClosureSheetResponse sheet) {
         boolean withdrawn = student.enrollmentStatus() == EnrollmentStatus.WITHDRAWN;
         List<String> cells = new ArrayList<>(List.of(String.valueOf(number), student.lastname() + ", " + student.name(),
-                student.dni() == null ? "-" : student.dni()));
+                student.dni() == null ? "-" : student.dni(),
+                student.attemptNumber() == null ? "-" : String.valueOf(student.attemptNumber()),
+                student.cohortCode() == null ? "-" : student.cohortCode()));
         for (ClosureSheetColumnResponse column : sheet.columns()) {
             cells.add(gradeLabelOf(student, column));
         }
