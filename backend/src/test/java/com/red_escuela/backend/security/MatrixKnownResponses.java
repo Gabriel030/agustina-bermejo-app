@@ -58,6 +58,7 @@ final class MatrixKnownResponses {
             Map.entry("POST /certificate-exceptions/direct", REFERENCED_ENTITY),
             Map.entry("POST /document-debt-exceptions", REFERENCED_ENTITY),
             Map.entry("POST /director-approval-requests", REFERENCED_ENTITY),
+            Map.entry("POST /fee-simulations", REFERENCED_ENTITY),
             Map.entry("POST /me/bank-transfer-receipts", NO_DATA),
             Map.entry("POST /me/course-enrollments", NO_PROFILE),
             Map.entry("POST /me/program-enrollment-applications", NO_PROFILE),

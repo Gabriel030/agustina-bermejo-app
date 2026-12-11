@@ -8463,6 +8463,44 @@
         "required" : [ "code", "confirmationExpiresAt", "confirmationToken", "currentMode", "currentVersion", "impact", "targetMode" ],
         "type" : "object"
       },
+      "FeeSimulationRequest" : {
+        "properties" : {
+          "enrollmentId" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "enrollmentType" : {
+            "enum" : [ "PROGRAM", "COURSE" ],
+            "type" : "string"
+          },
+          "period" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "enrollmentId", "enrollmentType", "period" ],
+        "type" : "object"
+      },
+      "FeeSimulationResponse" : {
+        "properties" : {
+          "charges" : {
+            "items" : {
+              "$ref" : "#/components/schemas/SimulatedChargeResponse"
+            },
+            "type" : "array"
+          },
+          "period" : {
+            "type" : "string"
+          },
+          "planningDecisionCodes" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          }
+        },
+        "required" : [ "charges", "period", "planningDecisionCodes" ],
+        "type" : "object"
+      },
       "FinalExamEligibilityResponse" : {
         "properties" : {
           "eligible" : {
@@ -17526,6 +17564,97 @@
           }
         },
         "required" : [ "documentType", "status", "templateName", "versionNumber" ],
+        "type" : "object"
+      },
+      "SimulatedChargeResponse" : {
+        "properties" : {
+          "discounts" : {
+            "items" : {
+              "$ref" : "#/components/schemas/SimulatedDiscountResponse"
+            },
+            "type" : "array"
+          },
+          "dueDate" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "existingInvoiceId" : {
+            "format" : "int64",
+            "type" : [ "integer", "null" ]
+          },
+          "feeType" : {
+            "enum" : [ "MONTHLY_INSTALLMENT", "ENROLLMENT_FEE", "EXAM_FEE", "RETAKEN_SUBJECT_FEE", "DEGREE_ISSUANCE_FEE", "ADMINISTRATIVE_FEE", "LATE_FEE" ],
+            "type" : "string"
+          },
+          "listPrice" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/Money"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "marketingDiscount" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/Money"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "outcome" : {
+            "enum" : [ "WOULD_BE_ISSUED", "ALREADY_ISSUED", "REJECTED", "NO_PRICE" ],
+            "type" : "string"
+          },
+          "priceWithMarketing" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/Money"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "rejectionCodes" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "total" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/Money"
+            }, {
+              "type" : "null"
+            } ]
+          }
+        },
+        "required" : [ "discounts", "dueDate", "existingInvoiceId", "feeType", "listPrice", "marketingDiscount", "outcome", "priceWithMarketing", "rejectionCodes", "total" ],
+        "type" : "object"
+      },
+      "SimulatedDiscountResponse" : {
+        "properties" : {
+          "discardCode" : {
+            "type" : "string"
+          },
+          "discardReason" : {
+            "type" : "string"
+          },
+          "discountType" : {
+            "enum" : [ "SCHOLARSHIP", "PROMOTION", "COHORT_PROMOTION", "ANNUAL_UPFRONT", "COHORT_ENTRY", "INDIVIDUAL" ],
+            "type" : "string"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "priority" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "saving" : {
+            "$ref" : "#/components/schemas/Money"
+          },
+          "winner" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "discardCode", "discardReason", "discountType", "name", "priority", "saving", "winner" ],
         "type" : "object"
       },
       "SlotInfo" : {
@@ -58714,6 +58843,144 @@
           }
         },
         "tags" : [ "exam-certificate-controller" ]
+      }
+    },
+    "/fee-simulations" : {
+      "post" : {
+        "operationId" : "FeeSimulation_simulateFee",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/FeeSimulationRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/FeeSimulationResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "400" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Bad Request"
+          },
+          "401" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Unauthorized"
+          },
+          "403" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Forbidden"
+          },
+          "404" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Not Found"
+          },
+          "409" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Conflict"
+          },
+          "413" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Content Too Large"
+          },
+          "422" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Unprocessable Content"
+          },
+          "429" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Too Many Requests"
+          },
+          "500" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Internal Server Error"
+          },
+          "502" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Bad Gateway"
+          },
+          "503" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Service Unavailable"
+          }
+        },
+        "tags" : [ "fee-simulation-controller" ]
       }
     },
     "/financial-dashboard" : {
