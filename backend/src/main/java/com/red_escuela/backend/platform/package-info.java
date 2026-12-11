@@ -1,5 +1,5 @@
 /**
- * <b>Qué es</b>: módulo de plataforma: gobierna los switches de módulos y los ajustes del instituto (modo de facturación, medios de pago, avisos de cobranza) y aprovisiona al primer director.
+ * <b>Qué es</b>: módulo de plataforma: gobierna los switches de módulos y los ajustes del instituto (modo de facturación, medios de pago, avisos de cobranza) y aprovisiona al primer director. En modo panel ({@code app.platform.panel.enabled}) también registra los institutos de la plataforma, emite su credencial y recibe su latido.
  *
  * <p><b>Expone</b>: la interfaz con nombre {@code api} ({@code FeatureQuery}, {@code BillingModeGate}, {@code PaymentMethodAvailability}, {@code BillingNotificationsPolicy}) y {@code events}.
  *
