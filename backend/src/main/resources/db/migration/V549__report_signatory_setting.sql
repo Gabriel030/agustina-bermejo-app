@@ -1,8 +1,9 @@
 create table report_signatory_setting (
-    report_type varchar(60) primary key,
+    report_type varchar(60) not null,
     signatory1_id bigint references certificate_signatory (id),
     signatory2_id bigint references certificate_signatory (id),
     updated_at timestamp not null,
+    constraint pk_report_signatory_setting primary key (report_type),
     constraint ck_report_signatory_setting_distinct check (
         signatory1_id is null or signatory2_id is null or signatory1_id <> signatory2_id)
 );
