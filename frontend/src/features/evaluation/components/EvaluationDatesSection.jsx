@@ -16,7 +16,7 @@ function DateBlock({ row }) {
     );
   }
   return (
-    <time dateTime={row.date} className="grid h-11 w-14 place-items-center rounded-control bg-neutral-bg text-center leading-tight">
+    <time dateTime={row.date} className="grid h-11 w-14 place-items-center rounded-control bg-muted text-center leading-tight">
       <span className="font-heading text-size-16 font-bold tabular-nums text-ink">{row.day}</span>
       <span className="text-size-12 font-bold uppercase text-ink-faint">{row.year ? `${row.month} ${row.year.slice(2)}` : row.month}</span>
     </time>
