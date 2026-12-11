@@ -4,6 +4,8 @@ import userEvent from '@testing-library/user-event';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { MemoryRouter } from 'react-router-dom';
 import { GoogleOAuthProvider } from '@react-oauth/google';
+import { server } from '@/test/mocks/server';
+import { homeScreenHandlers } from '@/test/mocks/homeScreenHandlers';
 import { recordApiRequests } from '@/test/recordApiRequests';
 import { countOf } from '@/test/apiRequestCount';
 import { AuthProvider } from '@/context/AuthContext';
@@ -21,6 +23,7 @@ describe('login bootstrap', () => {
 
   it('starts the pending legal acceptances and the modules together with the profile request, once each', async () => {
     tracker = recordApiRequests();
+    server.use(...homeScreenHandlers());
     const queryClient = createQueryClient();
     render(
       <GoogleOAuthProvider clientId="test-client-id">
