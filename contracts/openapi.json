@@ -14754,6 +14754,19 @@
         "required" : [ "admissionInvoice", "decidedAt", "decidedByName", "documentation", "id", "programCohortId", "programCohortName", "programEnrollmentId", "programId", "programName", "rejectionReason", "requestedAt", "status", "studentDni", "studentEmail", "studentFullName", "studentId" ],
         "type" : "object"
       },
+      "ProgramEnrollmentCohortSuggestionResponse" : {
+        "properties" : {
+          "cohortCode" : {
+            "type" : [ "string", "null" ]
+          },
+          "enrollmentDate" : {
+            "format" : "date",
+            "type" : "string"
+          }
+        },
+        "required" : [ "enrollmentDate" ],
+        "type" : "object"
+      },
       "ProgramEnrollmentPlanChangeResponse" : {
         "properties" : {
           "equivalenceIds" : {
@@ -14773,19 +14786,6 @@
           }
         },
         "required" : [ "equivalenceIds", "planId", "programEnrollmentId" ],
-        "type" : "object"
-      },
-      "ProgramEnrollmentCohortSuggestionResponse" : {
-        "properties" : {
-          "cohortCode" : {
-            "type" : [ "string", "null" ]
-          },
-          "enrollmentDate" : {
-            "format" : "date",
-            "type" : "string"
-          }
-        },
-        "required" : [ "enrollmentDate" ],
         "type" : "object"
       },
       "ProgramEnrollmentResponse" : {
