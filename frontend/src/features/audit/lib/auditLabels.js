@@ -77,7 +77,9 @@ const ACTIONS = {
   PRECEPTOR_COVERAGE_ENDED: ['Reemplazo temporal de preceptor finalizado antes de tiempo', 'warning'],
   PRECEPTOR_COVERAGE_CANCELLED: ['Reemplazo temporal de preceptor cancelado', 'warning'],
   DOCUMENT_SETTINGS_CHANGED: ['Configuración de emisión de documentos modificada', 'accent'],
-  EXAM_DEBT_CAP_CHANGED: ['Tope de deuda para inscribirse a mesas modificado', 'accent'],
+  DEBT_BLOCK_RULE_CHANGED: ['Regla general de bloqueo por deuda modificada', 'accent'],
+  DEBT_BLOCK_EXCEPTION_GRANTED: ['Habilitación al bloqueo por deuda otorgada', 'accent'],
+  DEBT_BLOCK_EXCEPTION_REVOKED: ['Habilitación al bloqueo por deuda revocada', 'warning'],
 };
 
 const ENTITIES = {
@@ -106,7 +108,8 @@ const ENTITIES = {
   ATTENDANCE_CHANGE_REQUEST: 'Solicitud de cambio de asistencia',
   PRECEPTOR_ASSIGNMENT: 'Asignación de preceptor',
   PRECEPTOR_COVERAGE: 'Reemplazo temporal de preceptor',
-  EXAM_DEBT_CAP: 'Tope de deuda para mesas de examen',
+  DEBT_BLOCK_RULE: 'Regla de bloqueo por deuda',
+  DEBT_BLOCK_EXCEPTION: 'Habilitación al bloqueo por deuda',
 };
 
 const ROLES = {

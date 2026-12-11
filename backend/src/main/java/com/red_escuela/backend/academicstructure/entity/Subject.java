@@ -6,6 +6,8 @@ import com.red_escuela.backend.academicstructure.exception.IncompleteSubjectExce
 import com.red_escuela.backend.academicstructure.exception.SubjectInvalidTransitionException;
 import com.red_escuela.backend.academicstructure.exception.SubjectNotAssignableToPlanException;
 import com.red_escuela.backend.academicstructure.exception.SubjectNotOpenableForSectionsException;
+import com.red_escuela.backend.shared.module.DebtBlockMode;
+import com.red_escuela.backend.shared.module.DebtBlockOverride;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -58,6 +60,40 @@ public class Subject {
 
     @Column(name = "rejection_reason", length = 500)
     private String rejectionReason;
+
+    @Builder.Default
+    @Enumerated(EnumType.STRING)
+    @Column(name = "enrollment_debt_mode", nullable = false, length = 10)
+    private DebtBlockMode enrollmentDebtMode = DebtBlockMode.GENERAL;
+
+    @Column(name = "enrollment_debt_cap")
+    private Integer enrollmentDebtCap;
+
+    @Builder.Default
+    @Enumerated(EnumType.STRING)
+    @Column(name = "final_debt_mode", nullable = false, length = 10)
+    private DebtBlockMode finalDebtMode = DebtBlockMode.GENERAL;
+
+    @Column(name = "final_debt_cap")
+    private Integer finalDebtCap;
+
+    public DebtBlockOverride enrollmentDebtBlock() {
+        return new DebtBlockOverride(enrollmentDebtMode, enrollmentDebtCap);
+    }
+
+    public DebtBlockOverride finalDebtBlock() {
+        return new DebtBlockOverride(finalDebtMode, finalDebtCap);
+    }
+
+    public void changeEnrollmentDebtBlock(DebtBlockOverride override) {
+        enrollmentDebtMode = override.mode();
+        enrollmentDebtCap = override.cap();
+    }
+
+    public void changeFinalDebtBlock(DebtBlockOverride override) {
+        finalDebtMode = override.mode();
+        finalDebtCap = override.cap();
+    }
 
     public void requireEditable() {
         if (status == SubjectStatus.PENDING_APPROVAL) {

@@ -5,7 +5,6 @@ import java.time.Clock;
 import com.red_escuela.backend.enrollment.api.EnrollmentFeeRequirementPort;
 import com.red_escuela.backend.enrollment.api.EnrollmentFeeRequirementPurpose;
 import com.red_escuela.backend.enrollment.api.LateExamApprovalChecker;
-import com.red_escuela.backend.evaluation.api.ExamRegistrationDebtGuardPort;
 import com.red_escuela.backend.enrollment.api.SectionEnrollmentFinder;
 import com.red_escuela.backend.enrollment.entity.CourseSubjectSectionEnrollment;
 import com.red_escuela.backend.evaluation.entity.ExamBoard;
@@ -27,6 +26,9 @@ import com.red_escuela.backend.evaluation.exception.MaxExamAttemptsExceededExcep
 import com.red_escuela.backend.evaluation.repository.ExamBoardRegistrationRepository;
 import com.red_escuela.backend.evaluation.repository.ExamBoardRepository;
 import com.red_escuela.backend.evaluation.repository.GradeItemRepository;
+import com.red_escuela.backend.shared.module.DebtBlockContext;
+import com.red_escuela.backend.shared.module.DebtBlockGuardPort;
+import com.red_escuela.backend.shared.module.DebtBlockOverride;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -48,7 +50,7 @@ public class ExamBoardRegistrationManager {
     private final FinalExamPrerequisiteChecker finalExamPrerequisiteChecker;
     private final EnrollmentFeeRequirementPort enrollmentFeeRequirementPort;
     private final GradeItemRepository gradeItemRepository;
-    private final ExamRegistrationDebtGuardPort examRegistrationDebtGuard;
+    private final DebtBlockGuardPort debtBlockGuard;
     private final Clock clock;
 
     public ExamBoardRegistrationManager(ExamBoardRegistrationRepository examBoardRegistrationRepository,
@@ -59,7 +61,7 @@ public class ExamBoardRegistrationManager {
             FinalExamPrerequisiteChecker finalExamPrerequisiteChecker,
             EnrollmentFeeRequirementPort enrollmentFeeRequirementPort,
             GradeItemRepository gradeItemRepository,
-            ExamRegistrationDebtGuardPort examRegistrationDebtGuard,
+            DebtBlockGuardPort debtBlockGuard,
             Clock clock) {
         this.enrollmentFeeRequirementPort = enrollmentFeeRequirementPort;
         this.examBoardRegistrationRepository = examBoardRegistrationRepository;
@@ -69,7 +71,7 @@ public class ExamBoardRegistrationManager {
         this.finalExamEligibilityEvaluator = finalExamEligibilityEvaluator;
         this.finalExamPrerequisiteChecker = finalExamPrerequisiteChecker;
         this.gradeItemRepository = gradeItemRepository;
-        this.examRegistrationDebtGuard = examRegistrationDebtGuard;
+        this.debtBlockGuard = debtBlockGuard;
         this.clock = clock;
     }
 
@@ -96,7 +98,7 @@ public class ExamBoardRegistrationManager {
         SubjectSectionEnrollment enrollment = sectionEnrollmentFinder.findProgramEnrollment(enrollmentId);
         enrollment.getProgramEnrollment().requireActive();
         requireEnrollmentFeeOfExamTerm(examBoard, enrollment);
-        examRegistrationDebtGuard.verifyDebtAllowsRegistration(enrollment.getStudent().getId());
+        debtBlockGuard.verifyAllowed(enrollment.getStudent().getId(), DebtBlockContext.FINAL_EXAM, enrollment.getSubjectSection().getSubject().finalDebtBlock());
         Long programEnrollmentId = enrollment.getProgramEnrollment().getId();
         Long enrollmentSubjectId = enrollment.getSubjectSection().getSubject().getId();
         boolean lateExamRequired = !isRegistrationWindowOpen(examBoard);
@@ -170,7 +172,7 @@ public class ExamBoardRegistrationManager {
         requireOpenExamBoard(examBoard);
 
         CourseSubjectSectionEnrollment enrollment = sectionEnrollmentFinder.findCourseEnrollment(enrollmentId);
-        examRegistrationDebtGuard.verifyDebtAllowsRegistration(enrollment.getStudent().getId());
+        debtBlockGuard.verifyAllowed(enrollment.getStudent().getId(), DebtBlockContext.FINAL_EXAM, DebtBlockOverride.GENERAL);
         requireNoOverlappingExamBoard(examBoard, enrollment.getStudent().getId());
         finalExamEligibilityEvaluator.requireEligibleToRegister(enrollment);
         Long courseSubjectId = enrollment.getCourseSubjectSection().getCourseSubject().getId();

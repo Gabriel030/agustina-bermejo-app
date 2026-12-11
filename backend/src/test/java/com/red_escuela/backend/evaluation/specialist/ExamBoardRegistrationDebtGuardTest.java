@@ -9,7 +9,6 @@ import com.red_escuela.backend.enrollment.api.SectionEnrollmentFinder;
 import com.red_escuela.backend.enrollment.entity.CourseSubjectSectionEnrollment;
 import com.red_escuela.backend.enrollment.entity.ProgramEnrollment;
 import com.red_escuela.backend.enrollment.entity.SubjectSectionEnrollment;
-import com.red_escuela.backend.evaluation.api.ExamRegistrationDebtGuardPort;
 import com.red_escuela.backend.evaluation.entity.ExamBoard;
 import com.red_escuela.backend.evaluation.entity.ExamBoardInstructor;
 import com.red_escuela.backend.evaluation.entity.ExamBoardStatus;
@@ -17,6 +16,9 @@ import com.red_escuela.backend.evaluation.repository.ExamBoardRegistrationReposi
 import com.red_escuela.backend.evaluation.repository.ExamBoardRepository;
 import com.red_escuela.backend.evaluation.repository.GradeItemRepository;
 import com.red_escuela.backend.identity.entity.Student;
+import com.red_escuela.backend.shared.module.DebtBlockContext;
+import com.red_escuela.backend.shared.module.DebtBlockGuardPort;
+import com.red_escuela.backend.shared.module.DebtBlockOverride;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
@@ -30,6 +32,7 @@ import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.mock;
@@ -37,7 +40,7 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-@Tag("D-542")
+@Tag("D-547")
 class ExamBoardRegistrationDebtGuardTest {
 
     private static final ZoneId ZONE = ZoneId.of("UTC");
@@ -49,7 +52,7 @@ class ExamBoardRegistrationDebtGuardTest {
     private final EnrollmentFeeRequirementPort feePort = mock(EnrollmentFeeRequirementPort.class);
     private final FinalExamEligibilityEvaluator eligibilityEvaluator = mock(FinalExamEligibilityEvaluator.class);
     private final ExamBoardRegistrationRepository registrationRepository = mock(ExamBoardRegistrationRepository.class);
-    private final ExamRegistrationDebtGuardPort debtGuard = mock(ExamRegistrationDebtGuardPort.class);
+    private final DebtBlockGuardPort debtGuard = mock(DebtBlockGuardPort.class);
     private ExamBoardRegistrationManager manager;
 
     @BeforeEach
@@ -93,7 +96,7 @@ class ExamBoardRegistrationDebtGuardTest {
     @Test
     void debtBlockRejectsProgramRegistrationAndNothingIsSaved() {
         programEnrollment();
-        doThrow(new IllegalStateException("blocked by debt")).when(debtGuard).verifyDebtAllowsRegistration(STUDENT_ID);
+        doThrow(new IllegalStateException("blocked by debt")).when(debtGuard).verifyAllowed(eq(STUDENT_ID), eq(DebtBlockContext.FINAL_EXAM), any());
 
         assertThatThrownBy(() -> manager.registerProgramEnrollment(10L, 5L)).hasMessage("blocked by debt");
 
@@ -104,7 +107,7 @@ class ExamBoardRegistrationDebtGuardTest {
     @Test
     void debtBlockRejectsCourseRegistrationAndNothingIsSaved() {
         courseEnrollment();
-        doThrow(new IllegalStateException("blocked by debt")).when(debtGuard).verifyDebtAllowsRegistration(STUDENT_ID);
+        doThrow(new IllegalStateException("blocked by debt")).when(debtGuard).verifyAllowed(eq(STUDENT_ID), eq(DebtBlockContext.FINAL_EXAM), eq(DebtBlockOverride.GENERAL));
 
         assertThatThrownBy(() -> manager.registerCourseEnrollment(10L, 6L)).hasMessage("blocked by debt");
 
@@ -121,7 +124,7 @@ class ExamBoardRegistrationDebtGuardTest {
 
         InOrder order = inOrder(feePort, debtGuard);
         order.verify(feePort).requireForCurrentPeriod(any(), any());
-        verify(debtGuard, never()).verifyDebtAllowsRegistration(any());
+        verify(debtGuard, never()).verifyAllowed(any(), any(), any());
     }
 
     @Test
@@ -133,6 +136,6 @@ class ExamBoardRegistrationDebtGuardTest {
 
         InOrder order = inOrder(feePort, debtGuard);
         order.verify(feePort).requireForCurrentPeriod(any(), any());
-        order.verify(debtGuard).verifyDebtAllowsRegistration(STUDENT_ID);
+        order.verify(debtGuard).verifyAllowed(eq(STUDENT_ID), eq(DebtBlockContext.FINAL_EXAM), any());
     }
 }
