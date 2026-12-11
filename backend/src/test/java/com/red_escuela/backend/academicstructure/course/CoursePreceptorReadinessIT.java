@@ -183,6 +183,65 @@ class CoursePreceptorReadinessIT extends AbstractIntegrationTest {
     }
 
     @Test
+    void aCommissionWhoseOnlyPreceptorWasWithdrawnCountsAsWithoutPreceptor() {
+        Course course = persistCourse();
+        CourseSubjectSection section = persistSection(course, null);
+        Long preceptorId = preceptors.createPreceptorId();
+        assignments.save(PreceptorAssignment.builder()
+                .personId(preceptorId).courseSectionId(section.getId()).createdBy(actor.getId()).build());
+        withdraw(preceptorId);
+
+        var readiness = readinessChecker.check(course.getId());
+
+        assertThat(readiness.ready()).isFalse();
+        assertThat(item(readiness.items(), CourseReadinessItemCode.SECTION_PRECEPTORS).reasons())
+                .containsExactly("Modulo (" + section.getName() + "): sin preceptor");
+    }
+
+    @Test
+    void aCommissionWithAWithdrawnAndAnActivePreceptorStaysCovered() {
+        Course course = persistCourse();
+        CourseSubjectSection section = persistSection(course, null);
+        Long withdrawn = preceptors.createPreceptorId();
+        assignments.save(PreceptorAssignment.builder()
+                .personId(withdrawn).courseSectionId(section.getId()).createdBy(actor.getId()).build());
+        assignments.save(PreceptorAssignment.builder()
+                .personId(preceptors.createPreceptorId()).courseSectionId(section.getId()).createdBy(actor.getId()).build());
+        withdraw(withdrawn);
+
+        var readiness = readinessChecker.check(course.getId());
+
+        assertThat(readiness.ready()).isTrue();
+        assertThat(item(readiness.items(), CourseReadinessItemCode.SECTION_PRECEPTORS).fulfilled()).isTrue();
+    }
+
+    @Test
+    void approvingACourseCycleFailsWhenTheOnlyPreceptorOfACommissionWasWithdrawn() {
+        Course course = persistCourse();
+        AcademicOfferingCycle cycle = pendingCycle(course);
+        CourseSubjectSection section = persistSection(course, cycle);
+        Long preceptorId = preceptors.createPreceptorId();
+        assignments.save(PreceptorAssignment.builder()
+                .personId(preceptorId).courseSectionId(section.getId()).createdBy(actor.getId()).build());
+        withdraw(preceptorId);
+
+        assertThatThrownBy(() -> cycleApproval.approve(cycle.getId(), "course-approval-withdrawn"))
+                .isInstanceOfSatisfying(CourseCycleNotReadyException.class, exception ->
+                        assertThat(exception.details().get("missingItems")).isEqualTo(List.of("SECTION_PRECEPTORS")));
+    }
+
+    @Test
+    void theCourseResponsibleItemIsNotFulfilledWhenEveryResponsibleWasWithdrawn() {
+        Long responsibleId = preceptors.createPreceptorId();
+        Course course = courseService.create(request(List.of(responsibleId)));
+        withdraw(responsibleId);
+
+        var readiness = readinessChecker.check(course.getId());
+
+        assertThat(item(readiness.items(), CourseReadinessItemCode.COURSE_RESPONSIBLE).fulfilled()).isFalse();
+    }
+
+    @Test
     void incompleteOfferListsAnActiveCourseWithoutResponsibleOrSectionsAndSkipsACompleteOne() {
         Course incomplete = persistCourse();
         Course complete = courseService.create(request(List.of(preceptors.createPreceptorId())));
@@ -197,6 +256,12 @@ class CoursePreceptorReadinessIT extends AbstractIntegrationTest {
         assertThat(offer.courses()).filteredOn(item -> item.id().equals(complete.getId())).singleElement()
                 .satisfies(item -> assertThat(item.missingCodes()).containsExactly("COURSE_SECTIONS"));
         assertThat(offer.incompleteCourseCount()).isEqualTo(offer.courses().size());
+    }
+
+    private void withdraw(Long personId) {
+        entityManager.flush();
+        entityManager.find(Person.class, personId).setStatus(StatusType.INACTIVE);
+        entityManager.flush();
     }
 
     private CreateCourseRequest request(List<Long> responsibleIds) {

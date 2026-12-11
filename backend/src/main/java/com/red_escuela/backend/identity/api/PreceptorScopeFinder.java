@@ -8,7 +8,6 @@ import com.red_escuela.backend.shared.time.ApplicationTime;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.Collection;
 import java.util.HashSet;
 import java.util.Objects;
 import java.util.Set;
@@ -44,30 +43,6 @@ public class PreceptorScopeFinder {
     public Set<Long> responsiblePersonIdsOfCohort(Long programCohortId) {
         return preceptorAssignmentRepository.findByProgramCohortId(programCohortId).stream()
                 .map(PreceptorAssignment::getPersonId)
-                .collect(Collectors.toUnmodifiableSet());
-    }
-
-    public Set<Long> subjectSectionIdsWithPreceptor(Collection<Long> subjectSectionIds) {
-        if (subjectSectionIds.isEmpty()) {
-            return Set.of();
-        }
-        return preceptorAssignmentRepository.findBySubjectSectionIdIn(subjectSectionIds).stream()
-                .map(PreceptorAssignment::getSubjectSectionId)
-                .collect(Collectors.toUnmodifiableSet());
-    }
-
-    public Set<Long> responsiblePersonIdsOfCourse(Long courseId) {
-        return preceptorAssignmentRepository.findByCourseId(courseId).stream()
-                .map(PreceptorAssignment::getPersonId)
-                .collect(Collectors.toUnmodifiableSet());
-    }
-
-    public Set<Long> courseSectionIdsWithPreceptor(Collection<Long> courseSectionIds) {
-        if (courseSectionIds.isEmpty()) {
-            return Set.of();
-        }
-        return preceptorAssignmentRepository.findByCourseSectionIdIn(courseSectionIds).stream()
-                .map(PreceptorAssignment::getCourseSectionId)
                 .collect(Collectors.toUnmodifiableSet());
     }
 

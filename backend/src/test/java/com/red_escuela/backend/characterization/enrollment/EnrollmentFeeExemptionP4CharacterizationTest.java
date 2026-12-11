@@ -22,6 +22,8 @@ class EnrollmentFeeExemptionP4CharacterizationTest extends EnrollmentFeeP4Suppor
     private static final String REASON = "Plan de pago acordado con el alumno";
 
     @Autowired
+    private com.red_escuela.backend.enrollment.api.ProgramEnrollmentFinder programEnrollmentFinder;
+    @Autowired
     private SubjectSectionEnrollmentService sectionEnrollmentService;
     @Autowired
     private EnrollmentFeeRequirementService requirementService;
@@ -33,7 +35,7 @@ class EnrollmentFeeExemptionP4CharacterizationTest extends EnrollmentFeeP4Suppor
     }
 
     private List<EnrollmentFeeRequirementService.Obligation> obligationsOf(Long enrollmentId) {
-        return requirementService.statusOf(transactionTemplate.execute(s -> entityManager.find(ProgramEnrollment.class, enrollmentId)));
+        return requirementService.statusOf(transactionTemplate.execute(s -> programEnrollmentFinder.requireBilling(enrollmentId)));
     }
 
     @Test

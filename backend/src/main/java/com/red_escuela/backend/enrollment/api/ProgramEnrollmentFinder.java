@@ -39,6 +39,11 @@ public class ProgramEnrollmentFinder {
         return find(id);
     }
 
+    public List<Long> findIdsInStatuses(Collection<Long> ids, Collection<ProgramEnrollmentStatus> statuses) {
+        return programEnrollmentRepository.findAllById(ids).stream().filter(enrollment -> statuses.contains(enrollment.getStatus()))
+                .map(ProgramEnrollment::getId).sorted().toList();
+    }
+
     public ProgramEnrollmentBilling requireBilling(Long id) {
         return billingOf(find(id));
     }

@@ -1,6 +1,6 @@
 package com.red_escuela.backend.billing.service;
 
-import com.red_escuela.backend.academicstructure.entity.Term;
+import com.red_escuela.backend.academicstructure.api.TermRef;
 import com.red_escuela.backend.billing.entity.BankTransferReceiptStatus;
 import com.red_escuela.backend.billing.invoice.domain.Invoice;
 import com.red_escuela.backend.billing.invoice.domain.InvoiceIssuingReason;
@@ -26,7 +26,7 @@ import com.red_escuela.backend.billing.invoice.repository.InvoiceRepository;
 import com.red_escuela.backend.shared.domain.Money;
 import com.red_escuela.backend.shared.domain.policy.PolicyEvaluationResult;
 import com.red_escuela.backend.shared.domain.policy.PolicyVerdict;
-import com.red_escuela.backend.enrollment.entity.ProgramEnrollment;
+import com.red_escuela.backend.enrollment.api.ProgramEnrollmentBilling;
 import com.red_escuela.backend.enrollment.api.EnrollmentFeeNotPaidForTermException;
 import com.red_escuela.backend.enrollment.api.EnrollmentFeeExemptionFinder;
 import com.red_escuela.backend.enrollment.api.ProgramEnrollmentFinder;
@@ -87,32 +87,32 @@ public class EnrollmentFeeRequirementService {
     }
 
     @Transactional
-    public void requireForTerm(ProgramEnrollment enrollment, Term term) {
+    public void requireForTerm(ProgramEnrollmentBilling enrollment, TermRef term) {
         requireForTerm(enrollment, term, EnrollmentFeeRequirementScope.SUBJECT_ENROLLMENT);
     }
 
     @Transactional
-    public void requireForTerm(ProgramEnrollment enrollment, Term term, EnrollmentFeeRequirementScope scope) {
+    public void requireForTerm(ProgramEnrollmentBilling enrollment, TermRef term, EnrollmentFeeRequirementScope scope) {
         LocalDate today = LocalDate.now(clock);
-        YearMonth reference = Optional.ofNullable(term.getStartDate()).or(() -> Optional.ofNullable(term.getEnrollmentStart()))
+        YearMonth reference = Optional.ofNullable(term.startDate()).or(() -> Optional.ofNullable(term.enrollmentStart()))
                 .map(YearMonth::from).orElseGet(() -> YearMonth.from(today));
-        InvoicePlanningContextLoader.PlanningContext context = contextLoader.load(enrollment.getId(), YearMonth.from(today), today);
+        InvoicePlanningContextLoader.PlanningContext context = contextLoader.load(enrollment.id(), YearMonth.from(today), today);
         referenceSlotResolver.resolveReferenceSlotForPeriod(context.facts(), reference)
                 .ifPresent(slot -> requireEnrollmentFee(enrollment, context, slot, scope));
     }
 
     @Transactional
-    public void requireForCurrentPeriod(ProgramEnrollment enrollment, EnrollmentFeeRequirementScope scope) {
+    public void requireForCurrentPeriod(ProgramEnrollmentBilling enrollment, EnrollmentFeeRequirementScope scope) {
         LocalDate today = LocalDate.now(clock);
-        InvoicePlanningContextLoader.PlanningContext context = contextLoader.load(enrollment.getId(), YearMonth.from(today), today);
+        InvoicePlanningContextLoader.PlanningContext context = contextLoader.load(enrollment.id(), YearMonth.from(today), today);
         referenceSlotResolver.resolveLatestDueSlot(context.facts()).ifPresent(slot -> requireEnrollmentFee(enrollment, context, slot, scope));
     }
 
     @Transactional(readOnly = true)
-    public List<Obligation> statusOf(ProgramEnrollment enrollment) {
+    public List<Obligation> statusOf(ProgramEnrollmentBilling enrollment) {
         LocalDate today = LocalDate.now(clock);
         YearMonth currentMonth = YearMonth.from(today);
-        ProgramInvoicePlanningFacts facts = contextLoader.load(enrollment.getId(), currentMonth, today).facts();
+        ProgramInvoicePlanningFacts facts = contextLoader.load(enrollment.id(), currentMonth, today).facts();
         Stream<YearCycle> relevantCycles = Stream.concat(facts.cycles().latestStartedOn(currentMonth).stream(),
                 facts.cycles().all().stream().filter(cycle -> cycle.start().isAfter(currentMonth)).findFirst().stream());
         return relevantCycles
@@ -122,27 +122,27 @@ public class EnrollmentFeeRequirementService {
                 .toList();
     }
 
-    private void requireEnrollmentFee(ProgramEnrollment enrollment, InvoicePlanningContextLoader.PlanningContext context, EnrollmentFeeSlotReference reference,
+    private void requireEnrollmentFee(ProgramEnrollmentBilling enrollment, InvoicePlanningContextLoader.PlanningContext context, EnrollmentFeeSlotReference reference,
                                       EnrollmentFeeRequirementScope scope) {
         ProgramInvoicePlanningFacts facts = context.facts();
         YearCycle cycle = reference.cycle();
         EnrollmentFeeRequirementContext requirementContext = new EnrollmentFeeRequirementContext(scope, facts, cycle, reference.slot(), cycle.terms(),
-                exemptionFinder.isExempted(enrollment.getId(), cycle.templateId(), reference.slot()),
+                exemptionFinder.isExempted(enrollment.id(), cycle.templateId(), reference.slot()),
                 facts.feeOf(cycle, reference.slot()));
         outcomeOf(enrollment, context, requirementContext).resolveEnrollmentFeeRequirement(
                 charge -> issueOnDemand(enrollment, context, cycle, charge),
-                violations -> new EnrollmentFeeNotPaidForTermException(enrollment.getId(), cycle.templateId(), reference.slot()));
+                violations -> new EnrollmentFeeNotPaidForTermException(enrollment.id(), cycle.templateId(), reference.slot()));
     }
 
-    private EnrollmentFeeRequirementOutcome outcomeOf(ProgramEnrollment enrollment, InvoicePlanningContextLoader.PlanningContext context,
+    private EnrollmentFeeRequirementOutcome outcomeOf(ProgramEnrollmentBilling enrollment, InvoicePlanningContextLoader.PlanningContext context,
                                                       EnrollmentFeeRequirementContext requirementContext) {
         return policySets.enrollmentFeeRequirementApplicability().evaluateRulesUntilFirstViolation(requirementContext).firstDenial()
                 .<EnrollmentFeeRequirementOutcome>map(exemption -> notRequired(enrollment, exemption))
                 .orElseGet(() -> outcomeOfRequirement(context, requirementContext));
     }
 
-    private EnrollmentFeeRequirementOutcome notRequired(ProgramEnrollment enrollment, PolicyVerdict exemption) {
-        log.info("Matrícula no exigida: inscripcion={}, policy={}, code={}", enrollment.getId(), exemption.policy(), exemption.code());
+    private EnrollmentFeeRequirementOutcome notRequired(ProgramEnrollmentBilling enrollment, PolicyVerdict exemption) {
+        log.info("Matrícula no exigida: inscripcion={}, policy={}, code={}", enrollment.id(), exemption.policy(), exemption.code());
         return new EnrollmentFeeRequirementOutcome.NotRequired(exemption.code());
     }
 
@@ -165,21 +165,21 @@ public class EnrollmentFeeRequirementService {
                 .orElseGet(() -> new EnrollmentFeeRequirementOutcome.NotRequired("ENROLLMENT_FEE_NOT_ISSUED"));
     }
 
-    private void issueOnDemand(ProgramEnrollment enrollment, InvoicePlanningContextLoader.PlanningContext context, YearCycle cycle, PlannedInvoice charge) {
+    private void issueOnDemand(ProgramEnrollmentBilling enrollment, InvoicePlanningContextLoader.PlanningContext context, YearCycle cycle, PlannedInvoice charge) {
         log.info("Matrícula emitida a demanda: inscripcion={}, plantilla={}, matricula={}, periodo={}",
-                enrollment.getId(), cycle.templateId(), charge.slot(), charge.period());
-        plannedInvoiceIssuingService.issuePlannedProgramInvoice(programEnrollmentFinder.requireBilling(enrollment.getId()), context.selection(), charge, InvoiceIssuingReason.ENROLLMENT_FEE_ON_DEMAND, false);
+                enrollment.id(), cycle.templateId(), charge.slot(), charge.period());
+        plannedInvoiceIssuingService.issuePlannedProgramInvoice(programEnrollmentFinder.requireBilling(enrollment.id()), context.selection(), charge, InvoiceIssuingReason.ENROLLMENT_FEE_ON_DEMAND, false);
     }
 
-    private Obligation describeObligation(ProgramEnrollment enrollment, ProgramInvoicePlanningFacts facts, YearCycle cycle, int slot, YearMonth currentMonth) {
-        boolean exempted = exemptionFinder.isExempted(enrollment.getId(), cycle.templateId(), slot);
+    private Obligation describeObligation(ProgramEnrollmentBilling enrollment, ProgramInvoicePlanningFacts facts, YearCycle cycle, int slot, YearMonth currentMonth) {
+        boolean exempted = exemptionFinder.isExempted(enrollment.id(), cycle.templateId(), slot);
         Optional<Invoice> invoice = facts.feeOf(cycle, slot).flatMap(fee -> invoiceRepository.findById(fee.invoiceId()));
         EnrollmentFeeObligationStatus status = statusClassifier.classifyEnrollmentFeeObligation(
                 new EnrollmentFeeObligationStatusClassifier.Evidence(exempted, invoice.map(this::invoiceFactsOf)));
         return new Obligation(cycle.templateId(), slot, cycle.slotCount(), cycle.slotFrom(slot), cycle.slotTo(slot), status,
                 invoice.map(Invoice::getId).orElse(null), invoice.map(Invoice::getDueDate).orElse(null),
                 invoice.filter(found -> !status.isSatisfied()).map(found -> found.getAmounts().outstandingAmount().value()).orElse(null), status.isSatisfied(),
-                availabilityReader.availabilityOfNextYearFirstSlot(enrollment.getId(), facts, cycle, slot, currentMonth).orElse(null));
+                availabilityReader.availabilityOfNextYearFirstSlot(enrollment.id(), facts, cycle, slot, currentMonth).orElse(null));
     }
 
     ObligationInvoiceFacts invoiceFactsOf(Invoice invoice) {
