@@ -14,6 +14,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import com.red_escuela.backend.academicstructure.dto.DebtBlockSettingRequest;
 import java.util.Optional;
 
 @Service
@@ -37,6 +38,8 @@ public class SubjectService {
                 .gradeMode(request.gradeMode())
                 .build();
         subject.setMaxFinalExamAttempts(request.maxFinalExamAttempts());
+        Optional.ofNullable(request.enrollmentDebtBlock()).map(DebtBlockSettingRequest::toOverride).ifPresent(subject::changeEnrollmentDebtBlock);
+        Optional.ofNullable(request.finalDebtBlock()).map(DebtBlockSettingRequest::toOverride).ifPresent(subject::changeFinalDebtBlock);
         try {
             return subjectRepository.saveAndFlush(subject);
         } catch (DataIntegrityViolationException e) {
@@ -59,6 +62,8 @@ public class SubjectService {
         Optional.ofNullable(request.weeklyHoursLab()).ifPresent(subject::setWeeklyHoursLab);
         Optional.ofNullable(request.gradeMode()).ifPresent(subject::setGradeMode);
         Optional.ofNullable(request.maxFinalExamAttempts()).ifPresent(subject::setMaxFinalExamAttempts);
+        Optional.ofNullable(request.enrollmentDebtBlock()).map(DebtBlockSettingRequest::toOverride).ifPresent(subject::changeEnrollmentDebtBlock);
+        Optional.ofNullable(request.finalDebtBlock()).map(DebtBlockSettingRequest::toOverride).ifPresent(subject::changeFinalDebtBlock);
         try {
             return subjectRepository.saveAndFlush(subject);
         } catch (DataIntegrityViolationException e) {

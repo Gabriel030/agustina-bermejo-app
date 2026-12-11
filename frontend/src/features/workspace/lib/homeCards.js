@@ -52,7 +52,7 @@ export function splitCards(cards) {
   const ready = cards.filter((card) => card.state === 'ready');
   const pending = ready
     .filter((card) => card.count > 0)
-    .sort((a, b) => Number(a.agenda ?? false) - Number(b.agenda ?? false) || (b.ageDays ?? -1) - (a.ageDays ?? -1) || b.count - a.count);
+    .sort((a, b) => Number(a.agenda ?? false) - Number(b.agenda ?? false) || (a.priority ?? 0) - (b.priority ?? 0) || (b.ageDays ?? -1) - (a.ageDays ?? -1) || b.count - a.count);
   const unsettled = cards.filter((card) => card.state !== 'ready' && card.state !== 'forbidden');
   const forbidden = cards.filter((card) => card.state === 'forbidden');
   const clear = ready.filter((card) => card.count === 0);
