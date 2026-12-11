@@ -5,7 +5,9 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import {
   coverageTargetId,
+  formatWithdrawalDay,
   isSelectableTarget,
+  latestWithdrawalDate,
   previousHolderNames,
 } from '@/features/academic-structure/lib/preceptorCoverage';
 
@@ -66,10 +68,13 @@ function PreviousHolderCell({ target }) {
     );
   }
   const names = previousHolderNames(target);
+  const withdrawnOn = latestWithdrawalDate(target);
   return (
     <div className="flex flex-col items-start gap-1">
       <span className="text-size-14 text-ink">{names.length ? names.join(', ') : 'Sin preceptor anterior'}</span>
-      {names.length > 0 && <StatusPill tone="danger">Dado de baja</StatusPill>}
+      {names.length > 0 && (
+        <StatusPill tone="danger">{withdrawnOn ? `Dado de baja ${formatWithdrawalDay(withdrawnOn)}` : 'Dado de baja'}</StatusPill>
+      )}
     </div>
   );
 }
@@ -107,6 +112,13 @@ export function CoverageTargetsTable({ targets, isLoading, selection, onToggleTa
       cell: ({ row }) => <TargetNameCell target={row.original} selection={selection} onToggleTarget={onToggleTarget} />,
       enableSorting: false,
       meta: { cardTitle: true },
+    },
+    {
+      id: 'students',
+      header: 'Alumnos',
+      accessorKey: 'studentCount',
+      cell: ({ row }) => <span className="text-size-14 text-ink">{row.original.studentCount}</span>,
+      enableSorting: false,
     },
     {
       id: 'holder',

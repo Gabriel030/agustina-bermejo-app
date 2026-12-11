@@ -14240,6 +14240,10 @@
           },
           "personName" : {
             "type" : "string"
+          },
+          "withdrawnAt" : {
+            "format" : "date-time",
+            "type" : "string"
           }
         },
         "required" : [ "personId", "personName" ],
@@ -19502,6 +19506,9 @@
       },
       "UncoveredPreceptorTargetResponse" : {
         "properties" : {
+          "code" : {
+            "type" : "string"
+          },
           "context" : {
             "type" : "string"
           },
@@ -19522,12 +19529,16 @@
             "enum" : [ "WITHOUT_ACTIVE_PRECEPTOR", "WITH_ACTIVE_REPLACEMENT" ],
             "type" : "string"
           },
+          "studentCount" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
           "targetId" : {
             "format" : "int64",
             "type" : "integer"
           }
         },
-        "required" : [ "kind", "name", "previousHolders", "status", "targetId" ],
+        "required" : [ "kind", "name", "previousHolders", "status", "studentCount", "targetId" ],
         "type" : "object"
       },
       "UnreadNotificationCountResponse" : {

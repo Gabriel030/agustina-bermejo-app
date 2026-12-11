@@ -5,6 +5,7 @@ export function uncoveredTarget(extra = {}) {
     name: 'Taller de Proyectos · 3º A',
     context: 'Carrera · turno mañana',
     status: 'WITHOUT_ACTIVE_PRECEPTOR',
+    studentCount: 0,
     previousHolders: [{ personId: 41, personName: 'Hernán Vidal' }],
     ...extra,
   };
