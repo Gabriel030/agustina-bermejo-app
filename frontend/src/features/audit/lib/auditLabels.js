@@ -82,6 +82,7 @@ const ACTIONS = {
   DEBT_BLOCK_EXCEPTION_REVOKED: ['Habilitación al bloqueo por deuda revocada', 'warning'],
   LISTING_EXPORTED: ['Listado exportado', 'neutral'],
   SUBJECT_DEBT_BLOCK_CHANGED: ['Bloqueo por deuda de una materia modificado', 'accent'],
+  PROSPECT_FOLLOW_UP_CHANGED: ['Seguimiento de un interesado modificado', 'accent'],
 };
 
 const ENTITIES = {
@@ -116,6 +117,7 @@ const ENTITIES = {
   PROSPECT_LISTING: 'Listado de interesados',
   PROGRAM_APPLICATION_LISTING: 'Solicitudes de ingreso',
   SUBJECT: 'Materia',
+  PROSPECT_FOLLOW_UP: 'Seguimiento de un interesado',
 };
 
 const ROLES = {

@@ -16,7 +16,7 @@ public class ListProspectsService implements ListProspectsUseCase {
     }
 
     @Override
-    public PageResponse<ProspectListItemResponse> list(String search, int page, int size) {
-        return prospectService.listProspects(search, page, size);
+    public PageResponse<ProspectListItemResponse> list(ListProspectsCommand command) {
+        return prospectService.listProspects(command.search(), command.filter(), command.page(), command.size());
     }
 }

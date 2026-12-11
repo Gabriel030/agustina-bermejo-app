@@ -353,6 +353,8 @@ begin
       ('informative_session', 'modality', array['IN_PERSON', 'ONLINE']),
       ('informative_session', 'status', array['CANCELLED', 'COMPLETED', 'SCHEDULED']),
       ('news_item', 'status', array['DRAFT', 'PUBLISHED']),
+      ('prospect_follow_up', 'source', array['INFORMATIVE_SESSION', 'OTHER', 'REFERRAL', 'SOCIAL_MEDIA', 'WALK_IN', 'WEB']),
+      ('prospect_follow_up', 'stage', array['APPLICATION_SUBMITTED', 'CONTACTED', 'DOCUMENTATION', 'ENROLLED', 'LOST', 'MEETING', 'NEW']),
       ('subject_section_instructor', 'role', array['ASSISTANT', 'GUEST', 'LAB', 'LEAD', 'PRACTICAL']),
       ('term', 'enrollment_override', array['CLOSED', 'OPEN']),
       ('term', 'status', array['ACTIVE', 'DELETED', 'INACTIVE']),

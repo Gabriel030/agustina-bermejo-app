@@ -221,6 +221,8 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `PRICE_FILTER_CONFLICT` | no | `PriceFilterConflictException` | billing |
 | `PROGRAM_ENROLLMENT_COHORT_REQUIRED` | no | `ProgramEnrollmentCohortRequiredException` | enrollment |
 | `PROGRAM_ENROLLMENT_REQUIRED` | no | `ProgramEnrollmentRequiredException` | enrollment |
+| `PROSPECT_ASSIGNEE_NOT_ELIGIBLE` | no | `ProspectAssigneeNotEligibleException` | enrollment |
+| `PROSPECT_STAGE_NOT_SELECTABLE` | no | `ProspectStageNotSelectableException` | enrollment |
 | `RECEIPT_INVOICE_CURRENCY_MISMATCH` | no | `ReceiptInvoiceCurrencyMismatchException` | billing |
 | `REFUND_AMOUNT_INVALID` | no | `RefundAmountInvalidException` | billing |
 | `REFUND_COMPLETION_INVALID` | no | `RefundCompletionInvalidException` | billing |
@@ -381,6 +383,7 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `PROGRAM_SUBJECT_NOT_FOUND` | no | `ProgramSubjectNotFoundException` | academicstructure |
 | `PROGRAM_YEAR_BILLING_TEMPLATE_NOT_FOUND` | no | `ProgramYearBillingTemplateNotFoundException` | enrollment |
 | `PROMOTION_NOT_FOUND` | no | `PromotionNotFoundException` | billing |
+| `PROSPECT_NOT_FOUND` | no | `ProspectNotFoundException` | enrollment |
 | `RECEIPT_INVOICE_OF_ANOTHER_ACCOUNT` | no | `ReceiptInvoiceOfAnotherAccountException` | billing |
 | `REFUND_NOT_FOUND` | no | `RefundNotFoundException` | billing |
 | `REGULAR_CERTIFICATE_NOT_FOUND` | no | `RegularCertificateNotFoundException` | graduation |
@@ -684,6 +687,7 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `PROPOSAL_EXPIRED` | no | `ProposalExpiredException` | billing |
 | `PROPOSAL_NO_LONGER_OPEN` | no | `ProposalNoLongerOpenException` | billing |
 | `PROSPECT_ALREADY_CONFIRMED` | no | `ProspectAlreadyConfirmedException` | identity |
+| `PROSPECT_FOLLOW_UP_STALE` | no | `ProspectFollowUpStaleException` | enrollment |
 | `PUBLISHED_GRADES_INCOMPLETE` | no | `PublishedGradesIncompleteException` | evaluation |
 | `PUBLISHED_NEWS_ITEM_LIMIT_REACHED` | no | `PublishedNewsItemLimitReachedException` | announcement |
 | `RECEIPT_INVOICE_NOT_PAYABLE` | no | `ReceiptInvoiceNotPayableException` | billing |

@@ -279,6 +279,17 @@ elegibilidad de egreso y anularla marca `graduation_request.outdated_at`
 (`SubjectEquivalenceGraduationListener`, por evento síncrono); anular exige
 matrícula activa y una materia `REGULAR` no admite equivalencia.
 
+**Seguimiento de interesados (E40, #1951).** El interesado es un `Student` en `PROSPECTO` (identity); su
+seguimiento vive en `enrollment` como `ProspectFollowUp` (tabla `prospect_follow_up`, clave `student_id`): etapa
+(`ProspectStage`), origen (`ProspectSource`, opcional), responsable (`assigned_person_id`, opcional) y `@Version`.
+Toda alta de interesado abre su fila por `RegisterProspectTransaction` (el auto-registro con origen `WEB`, el alta
+del personal sin origen); un interesado sin fila se lee como `NEW` y su primer cambio la crea. El cambio va por
+`PUT /prospects/{id}/follow-up` con la versión que vio el cliente (otra versión: 409
+`PROSPECT_FOLLOW_UP_STALE`), exige `enrollment.manage_prospects`, deja `PROSPECT_FOLLOW_UP_CHANGED` en la
+auditoría y no deja elegir a mano `ENROLLED` ni `LOST` (los fijan los flujos de solicitud y de pérdida). Los
+filtros del listado (`stage`, `source`, `assignedPersonId`) se resuelven en `enrollment` y se pasan a
+`StudentFinder.listProspectsPage` como lista de ids.
+
 ## Paquete por feature: `evaluation`
 
 Mesas de examen, notas, esquemas de evaluación y configuración de

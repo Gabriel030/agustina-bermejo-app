@@ -54,7 +54,7 @@ class StudentDocumentUploadSignatureTest {
         StudentFinder studentFinder = mock(StudentFinder.class);
         when(studentFinder.requireById(STUDENT_ID)).thenReturn(student);
         when(documentRepository.save(any())).thenAnswer(invocation -> invocation.getArgument(0));
-        prospectService = new ProspectService(studentFinder, null, documentRepository,
+        prospectService = new ProspectService(studentFinder, null, null, null, documentRepository,
                 new FileStorageService(uploads.toString()), mock(TransactionBoundFileCleanup.class),
                 null, null, null, Clock.fixed(Instant.parse("2026-03-06T10:00:00Z"), ZoneOffset.UTC));
     }
