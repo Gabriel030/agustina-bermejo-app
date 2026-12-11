@@ -14,7 +14,6 @@ import com.red_escuela.backend.academicstructure.api.ProgramCohortFinder;
 import com.red_escuela.backend.academicstructure.api.ProgramCohortRecorder;
 import com.red_escuela.backend.billing.repository.ProgramYearBillingTemplateRepository;
 import com.red_escuela.backend.identity.api.CurrentActorFinder;
-import com.red_escuela.backend.identity.entity.Person;
 import jakarta.persistence.EntityManager;
 import java.time.LocalDate;
 import org.springframework.stereotype.Component;
@@ -70,7 +69,7 @@ public class HistoricalProgramCohortRecorder {
         ProgramYearBillingTemplate template = new ProgramYearBillingTemplate();
         template.setProgram(entityManager.getReference(Program.class, programId));
         template.setTerm(entityManager.getReference(Term.class, termId));
-        template.setCreatedBy(actor());
+        template.setCreatedByPersonId(currentActorFinder.currentPersonId());
         return template;
     }
 
@@ -79,9 +78,5 @@ public class HistoricalProgramCohortRecorder {
         LocalDate closedAdmissionDay = LocalDate.of(historical.year(), 1, 1);
         return new NewProgramCohort(template.getId(), template.programId(), template.termId(), intake, closedAdmissionDay,
                 closedAdmissionDay, LocalDate.of(historical.year(), startMonth, 1), currentActorFinder.currentPersonId());
-    }
-
-    private Person actor() {
-        return entityManager.getReference(Person.class, currentActorFinder.currentPersonId());
     }
 }

@@ -50,7 +50,7 @@ abstract class CohortP3CharacterizationSupport extends WithdrawalP2Characterizat
         template.setProgram(program);
         template.setTerm(term);
         TestTemplateTerms.setRecurringFeeInvoicesCount(template, 10);
-        template.setCreatedBy(persistPerson("cohort.p3.creator"));
+        template.setCreatedByPersonId(persistPerson("cohort.p3.creator").getId());
         return TestTemplateTerms.publish(configurationVersionRepository, templateRepository.save(template));
     }
 

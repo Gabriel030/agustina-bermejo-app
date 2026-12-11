@@ -41,8 +41,7 @@ public class StudentPageReader {
         this.cohortPort = cohortPort;
     }
 
-    public PageResponse<StudentResponse> readPage(StatusType status, String onboardingStatus, String search,
-                                                  int page, int size, boolean includeWithdrawalReason,
+    public Specification<Student> specificationOf(StatusType status, String onboardingStatus, String search,
                                                   String cohort, boolean withoutCohort) {
         StudentOnboardingStatus effectiveOnboarding = onboardingStatus == null
                 ? StudentOnboardingStatus.CONFIRMADO
@@ -60,6 +59,13 @@ public class StudentPageReader {
         if (effectiveOnboarding == StudentOnboardingStatus.CONFIRMADO) {
             spec = spec.and(StudentSpecifications.withRole(STUDENT_ROLE));
         }
+        return spec;
+    }
+
+    public PageResponse<StudentResponse> readPage(StatusType status, String onboardingStatus, String search,
+                                                  int page, int size, boolean includeWithdrawalReason,
+                                                  String cohort, boolean withoutCohort) {
+        Specification<Student> spec = specificationOf(status, onboardingStatus, search, cohort, withoutCohort);
 
         int boundedPage = Math.max(page, 0);
         int boundedSize = Math.min(Math.max(size, 1), PageResponse.MAX_SIZE);

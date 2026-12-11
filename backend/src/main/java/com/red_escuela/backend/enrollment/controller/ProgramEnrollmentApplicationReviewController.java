@@ -4,15 +4,21 @@ import com.red_escuela.backend.enrollment.dto.ProgramApplicationDocumentFile;
 import com.red_escuela.backend.enrollment.dto.ProgramEnrollmentApplicationApprovalCheckResponse;
 import com.red_escuela.backend.enrollment.dto.ProgramEnrollmentApplicationPage;
 import com.red_escuela.backend.enrollment.dto.ProgramEnrollmentApplicationResponse;
+import com.red_escuela.backend.enrollment.usecase.programenrollmentapplication.ExportProgramEnrollmentApplicationsCommand;
+import com.red_escuela.backend.enrollment.usecase.programenrollmentapplication.ExportProgramEnrollmentApplicationsUseCase;
 import com.red_escuela.backend.enrollment.usecase.programenrollmentapplication.GetProgramEnrollmentApplicationApprovalCheckUseCase;
 import com.red_escuela.backend.enrollment.usecase.programenrollmentapplication.GetProgramEnrollmentApplicationDocumentUseCase;
 import com.red_escuela.backend.enrollment.usecase.programenrollmentapplication.GetProgramEnrollmentApplicationForReviewUseCase;
 import com.red_escuela.backend.enrollment.usecase.programenrollmentapplication.ListPendingProgramEnrollmentApplicationsForReviewUseCase;
 import com.red_escuela.backend.enrollment.usecase.programenrollmentapplication.ListResolvedProgramEnrollmentApplicationsUseCase;
+import com.red_escuela.backend.shared.export.ExportFormat;
+import com.red_escuela.backend.shared.export.ExportPersonalDataVisibility;
+import com.red_escuela.backend.shared.export.ExportedFileResponse;
 import org.springframework.http.ContentDisposition;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import com.red_escuela.backend.shared.permission.RequiresPermission;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -29,17 +35,23 @@ public class ProgramEnrollmentApplicationReviewController {
     private final GetProgramEnrollmentApplicationForReviewUseCase getApplicationUseCase;
     private final GetProgramEnrollmentApplicationApprovalCheckUseCase approvalCheckUseCase;
     private final GetProgramEnrollmentApplicationDocumentUseCase documentUseCase;
+    private final ExportProgramEnrollmentApplicationsUseCase exportUseCase;
+    private final ExportPersonalDataVisibility exportPersonalDataVisibility;
 
     public ProgramEnrollmentApplicationReviewController(ListPendingProgramEnrollmentApplicationsForReviewUseCase listPendingUseCase,
                                                         ListResolvedProgramEnrollmentApplicationsUseCase listResolvedUseCase,
                                                         GetProgramEnrollmentApplicationForReviewUseCase getApplicationUseCase,
                                                         GetProgramEnrollmentApplicationApprovalCheckUseCase approvalCheckUseCase,
-                                                        GetProgramEnrollmentApplicationDocumentUseCase documentUseCase) {
+                                                        GetProgramEnrollmentApplicationDocumentUseCase documentUseCase,
+                                                        ExportProgramEnrollmentApplicationsUseCase exportUseCase,
+                                                        ExportPersonalDataVisibility exportPersonalDataVisibility) {
         this.listPendingUseCase = listPendingUseCase;
         this.listResolvedUseCase = listResolvedUseCase;
         this.getApplicationUseCase = getApplicationUseCase;
         this.approvalCheckUseCase = approvalCheckUseCase;
         this.documentUseCase = documentUseCase;
+        this.exportUseCase = exportUseCase;
+        this.exportPersonalDataVisibility = exportPersonalDataVisibility;
     }
 
     @GetMapping("/program-enrollment-applications/pending")
@@ -55,6 +67,17 @@ public class ProgramEnrollmentApplicationReviewController {
             @RequestParam(required = false) String search,
             @RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "10") int size) {
         return listResolvedUseCase.list(status, search, page, size);
+    }
+
+    @GetMapping("/program-enrollment-applications/export")
+    @PreAuthorize("@permissionGate.allows(authentication, 'enrollment.read_program_applications') and @permissionGate.allows(authentication, 'enrollment.export_program_applications')")
+    public ResponseEntity<byte[]> export(
+            @RequestParam(defaultValue = "false") boolean pending,
+            @RequestParam(required = false) String status,
+            @RequestParam(required = false) String search,
+            @RequestParam String format) {
+        return ExportedFileResponse.of(exportUseCase.exportApplications(new ExportProgramEnrollmentApplicationsCommand(
+                pending, status, search, ExportFormat.parse(format), exportPersonalDataVisibility.currentActorSeesPersonalData())));
     }
 
     @GetMapping("/program-enrollment-applications/{id}")

@@ -28,13 +28,13 @@ public class InvoiceController {
     @GetMapping("/course-enrollments/{id}/invoices")
     @RequiresPermission(code = "billing.read_student_billing")
     public EnrollmentBillingStatusResponse byCourse(@PathVariable Long id) {
-        return EnrollmentBillingStatusResponse.of(invoiceQueryService.courseBillable(id), invoiceQueryService.courseStanding(id), invoiceQueryService.byCourse(id));
+        return EnrollmentBillingStatusResponse.ofCourse(invoiceQueryService.courseBillable(id), invoiceQueryService.courseStanding(id), invoiceQueryService.byCourse(id));
     }
 
     @GetMapping("/program-enrollments/{id}/invoices")
     @RequiresPermission(code = "billing.read_student_billing")
     public EnrollmentBillingStatusResponse byProgram(@PathVariable Long id) {
-        return EnrollmentBillingStatusResponse.of(invoiceQueryService.programBillable(id), invoiceQueryService.programStanding(id), invoiceQueryService.byProgram(id));
+        return EnrollmentBillingStatusResponse.ofProgram(invoiceQueryService.programBillable(id), invoiceQueryService.programStanding(id), invoiceQueryService.byProgram(id));
     }
 
     @GetMapping("/invoices/{id}/price-breakdown")

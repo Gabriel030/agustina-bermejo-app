@@ -80,6 +80,7 @@ const ACTIONS = {
   DEBT_BLOCK_RULE_CHANGED: ['Regla general de bloqueo por deuda modificada', 'accent'],
   DEBT_BLOCK_EXCEPTION_GRANTED: ['Habilitación al bloqueo por deuda otorgada', 'accent'],
   DEBT_BLOCK_EXCEPTION_REVOKED: ['Habilitación al bloqueo por deuda revocada', 'warning'],
+  LISTING_EXPORTED: ['Listado exportado', 'neutral'],
   SUBJECT_DEBT_BLOCK_CHANGED: ['Bloqueo por deuda de una materia modificado', 'accent'],
 };
 
@@ -111,6 +112,9 @@ const ENTITIES = {
   PRECEPTOR_COVERAGE: 'Reemplazo temporal de preceptor',
   DEBT_BLOCK_RULE: 'Regla de bloqueo por deuda',
   DEBT_BLOCK_EXCEPTION: 'Habilitación al bloqueo por deuda',
+  STUDENT_LISTING: 'Padrón de alumnos',
+  PROSPECT_LISTING: 'Listado de interesados',
+  PROGRAM_APPLICATION_LISTING: 'Solicitudes de ingreso',
   SUBJECT: 'Materia',
 };
 
