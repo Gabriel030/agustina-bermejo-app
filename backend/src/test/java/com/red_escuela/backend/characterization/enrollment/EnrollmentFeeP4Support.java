@@ -163,7 +163,7 @@ abstract class EnrollmentFeeP4Support extends AbstractIntegrationTest {
             template.setTerm(term);
             TestTemplateTerms.setRecurringFeeInvoicesCount(template, installments);
             TestTemplateTerms.configureEnrollmentFees(template, feeCount, firstFeeMonth, secondFeeMonth);
-            template.setCreatedBy(entityManager.getReference(Person.class, career.directorId()));
+            template.setCreatedByPersonId(entityManager.getReference(Person.class, career.directorId()).getId());
             entityManager.persist(template);
             TestTemplateTerms.publish(entityManager, template);
             return new Year(template.getId(), term.getId(), year);

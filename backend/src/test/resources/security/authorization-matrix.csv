@@ -357,6 +357,7 @@ POST,/prices/{priceId}/versions,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,"{""
 POST,/prices/{priceId}/versions/impact,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,"{""amount"":{""amount"":1,""currency"":""ARS""},""changeReason"":""x"",""effectiveFrom"":""2026-01-15"",""marketingDiscount"":{""type"":""PERCENTAGE"",""percent"":10}}"
 POST,/prices/{priceId}/versions/validation,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,"{""amount"":{""amount"":1,""currency"":""ARS""},""changeReason"":""x"",""effectiveFrom"":""2026-01-15"",""marketingDiscount"":{""type"":""PERCENTAGE"",""percent"":10}}"
 GET,/program-enrollment-applications,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,
+GET,/program-enrollment-applications/export,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
 GET,/program-enrollment-applications/pending,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,
 GET,/program-enrollment-applications/history,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,
 GET,/program-enrollment-applications/{id},DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,
@@ -442,6 +443,7 @@ POST,/promotions/{id}/close,DENY,DENY,DENY,DENY,DENY,DENY,ALLOW,DENY,,
 POST,/prospects,PUBLIC,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,,
 POST,/prospects/by-staff,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,"{""nombre"":""x"",""apellido"":""x"",""email"":""x@example.com"",""telefono"":""1"",""institutionId"":1}"
 GET,/prospects,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,
+GET,/prospects/export,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
 PUT,/prospects/{id},DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,
 POST,/prospects/{id}/confirm,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,
 GET,/prospects/{id}/documents,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,
@@ -485,6 +487,7 @@ POST,/staff/{id}/withdraw,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
 GET,/student-discounts,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
 POST,/student-discounts/{id}/revocation,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
 GET,/students,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,
+GET,/students/export,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
 GET,/students/cohort-codes,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,
 GET,/students/{id},DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,
 GET,/students/{id}/billing-overview,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,

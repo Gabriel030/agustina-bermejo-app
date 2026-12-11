@@ -101,7 +101,7 @@ public final class TestTemplateTerms {
 
     public static void publish(EntityManager entityManager, ProgramYearBillingTemplate template) {
         ConfigurationTopic topic = ConfigurationTopic.ofYearTerms(template.programId(), template.getTerm().getId());
-        entityManager.persist(ConfigurationVersion.publish(topic, termsOf(template), ALWAYS_EFFECTIVE, "Fixture de prueba", template.getCreatedBy().getId(), LocalDate.now(), null, Instant.now()));
+        entityManager.persist(ConfigurationVersion.publish(topic, termsOf(template), ALWAYS_EFFECTIVE, "Fixture de prueba", template.getCreatedByPersonId(), LocalDate.now(), null, Instant.now()));
         entityManager.flush();
     }
 
@@ -139,7 +139,7 @@ public final class TestTemplateTerms {
 
     public static ProgramYearBillingTemplate publish(com.red_escuela.backend.billing.configuration.repository.ConfigurationVersionRepository repository, ProgramYearBillingTemplate template) {
         ConfigurationTopic topic = ConfigurationTopic.ofYearTerms(template.programId(), template.getTerm().getId());
-        repository.saveAndFlush(ConfigurationVersion.publish(topic, termsOf(template), ALWAYS_EFFECTIVE, "Fixture de prueba", template.getCreatedBy().getId(), LocalDate.now(), null, Instant.now()));
+        repository.saveAndFlush(ConfigurationVersion.publish(topic, termsOf(template), ALWAYS_EFFECTIVE, "Fixture de prueba", template.getCreatedByPersonId(), LocalDate.now(), null, Instant.now()));
         return template;
     }
 
