@@ -18257,6 +18257,9 @@
               "type" : "null"
             } ]
           },
+          "enrollmentFeePending" : {
+            "type" : "boolean"
+          },
           "enrollmentId" : {
             "format" : "int64",
             "type" : "integer"
