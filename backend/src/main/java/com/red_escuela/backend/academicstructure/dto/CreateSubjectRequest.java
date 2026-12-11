@@ -3,6 +3,7 @@ package com.red_escuela.backend.academicstructure.dto;
 import io.swagger.v3.oas.annotations.media.Schema;
 import com.red_escuela.backend.academicstructure.entity.GradeMode;
 import com.red_escuela.backend.academicstructure.entity.SubjectPeriodType;
+import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Positive;
 import jakarta.validation.constraints.PositiveOrZero;
@@ -16,10 +17,18 @@ public record CreateSubjectRequest(
         @PositiveOrZero @Schema(requiredMode = Schema.RequiredMode.NOT_REQUIRED) Integer weeklyHoursLab,
         @Schema(requiredMode = Schema.RequiredMode.NOT_REQUIRED) GradeMode gradeMode,
         @Positive @Schema(requiredMode = Schema.RequiredMode.NOT_REQUIRED) Integer maxFinalExamAttempts,
+        @Valid @Schema(requiredMode = Schema.RequiredMode.NOT_REQUIRED) DebtBlockSettingRequest enrollmentDebtBlock,
+        @Valid @Schema(requiredMode = Schema.RequiredMode.NOT_REQUIRED) DebtBlockSettingRequest finalDebtBlock,
         @Schema(requiredMode = Schema.RequiredMode.NOT_REQUIRED) Long evaluationSchemeId,
         @Schema(requiredMode = Schema.RequiredMode.NOT_REQUIRED) SubjectPeriodType periodType) {
-    public CreateSubjectRequest(String name, String code, String description, Integer weeklyHours, Integer weeklyHoursLab,
-                                GradeMode gradeMode, Integer maxFinalExamAttempts) {
-        this(name, code, description, weeklyHours, weeklyHoursLab, gradeMode, maxFinalExamAttempts, null, null);
+
+    public CreateSubjectRequest(String name, String code, String description, Integer weeklyHours, Integer weeklyHoursLab, GradeMode gradeMode,
+                                Integer maxFinalExamAttempts, DebtBlockSettingRequest enrollmentDebtBlock, DebtBlockSettingRequest finalDebtBlock) {
+        this(name, code, description, weeklyHours, weeklyHoursLab, gradeMode, maxFinalExamAttempts, enrollmentDebtBlock, finalDebtBlock, null, null);
+    }
+
+    public CreateSubjectRequest(String name, String code, String description, Integer weeklyHours, Integer weeklyHoursLab, GradeMode gradeMode,
+                                Integer maxFinalExamAttempts) {
+        this(name, code, description, weeklyHours, weeklyHoursLab, gradeMode, maxFinalExamAttempts, null, null, null, null);
     }
 }

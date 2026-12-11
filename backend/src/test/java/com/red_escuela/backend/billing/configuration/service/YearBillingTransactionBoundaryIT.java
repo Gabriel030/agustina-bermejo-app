@@ -116,6 +116,8 @@ class YearBillingTransactionBoundaryIT extends AbstractIntegrationTest {
 
         assertThat(count("program_year_billing_template where id = " + template.getId())).isEqualTo(1);
         assertThat(count("configuration_version")).isGreaterThan(versionsBefore);
+        assertThat(jdbcTemplate.queryForObject("select created_by_id from program_year_billing_template where id = ?", Long.class, template.getId()))
+                .isEqualTo(Long.valueOf(SecurityContextHolder.getContext().getAuthentication().getName()));
     }
 
     @Test

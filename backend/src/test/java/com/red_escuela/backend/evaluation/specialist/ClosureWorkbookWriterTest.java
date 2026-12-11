@@ -64,6 +64,13 @@ class ClosureWorkbookWriterTest {
     }
 
     @Test
+    void theSpreadsheetIncludesAttemptAndCohortColumns() throws IOException {
+        List<String> cells = cellsOf(writer.write(ClosureSheetFixtures.sheetOf(ClosureStatus.CLOSED, true), ClosureViewerProfile.STAFF));
+
+        assertThat(cells).contains("Intento", "Cohorte", "2020-1C");
+    }
+
+    @Test
     void theTeacherSpreadsheetOmitsPaymentsAndMissingDocumentsWhileStaffSeesThem() throws IOException {
         List<String> staff = cellsOf(writer.write(ClosureSheetFixtures.sheetOf(ClosureStatus.CLOSED, true), ClosureViewerProfile.STAFF));
         List<String> teacher = cellsOf(writer.write(ClosureSheetFixtures.sheetOf(ClosureStatus.CLOSED, false), ClosureViewerProfile.TEACHER));

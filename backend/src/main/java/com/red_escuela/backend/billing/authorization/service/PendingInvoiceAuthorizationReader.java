@@ -38,12 +38,12 @@ public class PendingInvoiceAuthorizationReader {
         }
         Map<Long, AuthorizationRequest> requestById = requests.findAllById(links.stream().map(AuthorizationRequestRepository.InvoiceRequestLink::getRequestId).collect(Collectors.toSet()))
                 .stream().collect(Collectors.toMap(AuthorizationRequest::getId, Function.identity()));
-        Set<Long> requesterIds = requestById.values().stream().map(request -> request.getRequestedBy().getId()).collect(Collectors.toSet());
+        Set<Long> requesterIds = requestById.values().stream().map(request -> request.getRequestedByPersonId()).collect(Collectors.toSet());
         Map<Long, String> names = personNames.findFullNamesByPersonId(requesterIds);
         Map<Long, List<PendingInvoiceAuthorization>> pendingByInvoice = new HashMap<>();
         links.stream().sorted(Comparator.comparing(AuthorizationRequestRepository.InvoiceRequestLink::getRequestId).reversed()).forEach(link -> {
             AuthorizationRequest request = requestById.get(link.getRequestId());
-            Long requesterId = request.getRequestedBy().getId();
+            Long requesterId = request.getRequestedByPersonId();
             pendingByInvoice.computeIfAbsent(link.getInvoiceId(), invoiceId -> new ArrayList<>())
                     .add(new PendingInvoiceAuthorization(request.getId(), request.getOperationType(), requesterId, names.get(requesterId), request.getRequestedAt()));
         });

@@ -20,6 +20,7 @@ const DiscountsPage = lazyPage(() => import('@/features/billing/discounts/Discou
 const DiscountDefinitionFormPage = lazyPage(() => import('@/features/billing/discounts/DiscountDefinitionFormPage'), 'DiscountDefinitionFormPage');
 const DiscountDefinitionDetailPage = lazyPage(() => import('@/features/billing/discounts/DiscountDefinitionDetailPage'), 'DiscountDefinitionDetailPage');
 const GrantDiscountPage = lazyPage(() => import('@/features/billing/discounts/GrantDiscountPage'), 'GrantDiscountPage');
+const DebtBlockRulesPage = lazyPage(() => import('@/features/billing/debt-block/DebtBlockRulesPage'), 'DebtBlockRulesPage');
 const FeeSimulatorPage = lazyPage(() => import('@/features/billing/fee-simulator/FeeSimulatorPage'), 'FeeSimulatorPage');
 
 const PricesPage = lazyPage(() => import('@/features/billing/pricing/PricesPage'), 'PricesPage');
@@ -70,6 +71,7 @@ export const routes = {
     { roles: ['administrativo', 'director'], path: 'recordatorios-de-pago', trail: [['Recordatorios de pago']], element: <ReminderSettingsPage /> },
     { roles: ['administrativo', 'director'], path: 'recordatorios-de-pago/mails-simulados', trail: [['Recordatorios de pago', 'recordatorios-de-pago'], ['Mails simulados']], element: <SimulatedMailsPage /> },
     { roles: ['administrativo', 'director'], path: 'medios-de-pago', trail: [['Medios de pago']], element: <PaymentMethodsPage /> },
+    { roles: ['director'], path: 'bloqueo-por-deuda', trail: [['Bloqueo por deuda']], element: <DebtBlockRulesPage /> },
     { roles: ['director'], path: 'terminos-del-pago-anual', trail: [['Términos del pago anual']], element: <AnnualTermsAdminPage /> },
     { roles: ['director'], path: 'aprobaciones/facturacion', trail: HOOK_TRAIL, element: <AuthorizationInboxPage /> },
     { roles: ['director'], path: 'aprobaciones/facturacion/:id', trail: HOOK_TRAIL, element: <AuthorizationRequestDetailPage /> },

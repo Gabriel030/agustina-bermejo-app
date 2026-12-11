@@ -1,13 +1,11 @@
 package com.red_escuela.backend.billing.service;
 
 import com.red_escuela.backend.billing.configuration.service.YearCycleFactory;
-import com.red_escuela.backend.enrollment.entity.CourseEnrollment;
+import com.red_escuela.backend.enrollment.api.CourseEnrollmentBilling;
 import com.red_escuela.backend.billing.invoice.domain.FeeType;
 import com.red_escuela.backend.billing.invoice.domain.Invoice;
 import com.red_escuela.backend.enrollment.entity.ProgramEnrollment;
 import com.red_escuela.backend.billing.entity.ProgramYearBillingTemplate;
-import com.red_escuela.backend.academicstructure.entity.Term;
-import com.red_escuela.backend.enrollment.api.CourseEnrollmentFinder;
 import com.red_escuela.backend.enrollment.api.ProgramEnrollmentFinder;
 import com.red_escuela.backend.billing.invoice.repository.InvoiceRepository;
 import org.springframework.stereotype.Service;
@@ -17,26 +15,22 @@ import java.time.YearMonth;
 import com.red_escuela.backend.billing.planning.domain.YearCycle;
 import com.red_escuela.backend.billing.planning.domain.YearCycles;
 import com.red_escuela.backend.billing.repository.ProgramYearBillingTemplateRepository;
-import java.util.List;
 
 @Service
 public class RecurringFeeWindowService {
     private final InvoiceRepository invoiceRepository;
     private final ProgramEnrollmentFinder programEnrollmentFinder;
-    private final CourseEnrollmentFinder courseEnrollmentFinder;
     private final ProgramYearBillingTemplateRepository templateRepository;
     private final YearCycleFactory cycleFactory;
     private final Clock clock;
 
     public RecurringFeeWindowService(InvoiceRepository invoiceRepository, ProgramEnrollmentFinder programEnrollmentFinder,
-                                        CourseEnrollmentFinder courseEnrollmentFinder,
                                         ProgramYearBillingTemplateRepository templateRepository, YearCycleFactory cycleFactory, Clock clock) {
         this.templateRepository = templateRepository;
         this.cycleFactory = cycleFactory;
         this.clock = clock;
         this.invoiceRepository = invoiceRepository;
         this.programEnrollmentFinder = programEnrollmentFinder;
-        this.courseEnrollmentFinder = courseEnrollmentFinder;
     }
 
     public boolean canBeBilled(ProgramEnrollment programEnrollment, YearMonth period) {
@@ -60,18 +54,12 @@ public class RecurringFeeWindowService {
         return cycle.yearTerms().remainingInstallments(generatedInCycle(programEnrollment, cycle));
     }
 
-    public boolean canBeBilled(CourseEnrollment courseEnrollment, YearMonth period) {
-        var course = managedCourseEnrollment(courseEnrollment).getCourse();
-        long generated = recurringFeeInvoicesGeneratedInWindow(
-                invoiceRepository.findByCourseEnrollmentIdOrderByPeriod(courseEnrollment.getId()), course.getTerm());
-        return course.canGenerateInvoice(period, generated);
+    public boolean canBeBilled(CourseEnrollmentBilling enrollment, YearMonth period) {
+        return enrollment.canGenerateInvoice(period, recurringFeeInvoicesGeneratedInTerm(enrollment));
     }
 
-    public Integer remainingInvoices(CourseEnrollment courseEnrollment) {
-        var course = managedCourseEnrollment(courseEnrollment).getCourse();
-        long generated = recurringFeeInvoicesGeneratedInWindow(
-                invoiceRepository.findByCourseEnrollmentIdOrderByPeriod(courseEnrollment.getId()), course.getTerm());
-        return course.remainingInvoices(generated);
+    public Integer remainingInvoices(CourseEnrollmentBilling enrollment) {
+        return enrollment.remainingInvoices(recurringFeeInvoicesGeneratedInTerm(enrollment));
     }
 
     private long generatedInCycle(ProgramEnrollment programEnrollment, YearCycle cycle) {
@@ -100,14 +88,10 @@ public class RecurringFeeWindowService {
         return programEnrollmentFinder.find(programEnrollment.getId());
     }
 
-    private CourseEnrollment managedCourseEnrollment(CourseEnrollment courseEnrollment) {
-        return courseEnrollmentFinder.requireById(courseEnrollment.getId());
-    }
-
-    private long recurringFeeInvoicesGeneratedInWindow(List<Invoice> invoices, Term term) {
-        return invoices.stream()
+    private long recurringFeeInvoicesGeneratedInTerm(CourseEnrollmentBilling enrollment) {
+        return invoiceRepository.findByCourseEnrollmentIdOrderByPeriod(enrollment.id()).stream()
                 .filter(i -> i.getFeeType() == FeeType.MONTHLY_INSTALLMENT && !i.getPrimaryLine().getChargeKeyReleased())
-                .filter(i -> term.contains(i.getPeriod()))
+                .filter(i -> enrollment.termContains(i.getPeriod()))
                 .count();
     }
 }

@@ -184,7 +184,7 @@ class EnrollmentWithBillingOffIT extends AbstractIntegrationTest {
             template.setProgram(program);
             template.setTerm(term);
             TestTemplateTerms.setRecurringFeeInvoicesCount(template, 10);
-            template.setCreatedBy(director);
+            template.setCreatedByPersonId(director.getId());
             entityManager.persist(template);
             TestTemplateTerms.publish(entityManager, template);
             ProgramCohort cohort = new ProgramCohort();

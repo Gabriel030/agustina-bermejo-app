@@ -8,7 +8,10 @@ import com.red_escuela.backend.identity.dto.WithdrawStudentRequest;
 import com.red_escuela.backend.shared.domain.StatusType;
 import com.red_escuela.backend.shared.pagination.PageResponse;
 import com.red_escuela.backend.identity.entity.StudentOnboardingStatus;
+import com.red_escuela.backend.identity.usecase.student.ExportStudentsCommand;
+import com.red_escuela.backend.identity.usecase.student.ExportStudentsUseCase;
 import com.red_escuela.backend.identity.usecase.student.GetStudentRecordUseCase;
+import com.red_escuela.backend.identity.usecase.student.ListStudentCohortCodesUseCase;
 import com.red_escuela.backend.identity.usecase.student.ListStudentsCommand;
 import com.red_escuela.backend.identity.usecase.student.ListStudentsUseCase;
 import com.red_escuela.backend.identity.usecase.student.ReactivateStudentCommand;
@@ -18,7 +21,12 @@ import com.red_escuela.backend.identity.usecase.student.UpdateStudentCommand;
 import com.red_escuela.backend.identity.usecase.student.UpdateStudentUseCase;
 import com.red_escuela.backend.identity.usecase.student.WithdrawStudentCommand;
 import com.red_escuela.backend.identity.usecase.student.WithdrawStudentUseCase;
+import com.red_escuela.backend.shared.export.ExportFormat;
+import com.red_escuela.backend.shared.export.ExportPersonalDataVisibility;
+import com.red_escuela.backend.shared.export.ExportedFileResponse;
 import jakarta.validation.Valid;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.http.HttpStatus;
 import com.red_escuela.backend.shared.permission.RequiresPermission;
 import com.red_escuela.backend.identity.infrastructure.SensitiveFieldVisibility;
@@ -32,6 +40,8 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.util.List;
+
 @RestController
 @RequestMapping("/students")
 public class StudentController {
@@ -42,11 +52,18 @@ public class StudentController {
     private final ReactivateStudentUseCase reactivateStudentUseCase;
     private final UpdateStudentUseCase updateStudentUseCase;
     private final SensitiveFieldVisibility sensitiveFieldVisibility;
+    private final ListStudentCohortCodesUseCase listStudentCohortCodesUseCase;
+    private final ExportStudentsUseCase exportStudentsUseCase;
+    private final ExportPersonalDataVisibility exportPersonalDataVisibility;
 
     public StudentController(ListStudentsUseCase listStudentsUseCase, GetStudentRecordUseCase getStudentRecordUseCase,
                               WithdrawStudentUseCase withdrawStudentUseCase, ResetStudentPasswordUseCase resetStudentPasswordUseCase,
                               ReactivateStudentUseCase reactivateStudentUseCase, UpdateStudentUseCase updateStudentUseCase,
-                              SensitiveFieldVisibility sensitiveFieldVisibility) {
+                              SensitiveFieldVisibility sensitiveFieldVisibility,
+                              ListStudentCohortCodesUseCase listStudentCohortCodesUseCase,
+                              ExportStudentsUseCase exportStudentsUseCase,
+                              ExportPersonalDataVisibility exportPersonalDataVisibility) {
+        this.listStudentCohortCodesUseCase = listStudentCohortCodesUseCase;
         this.listStudentsUseCase = listStudentsUseCase;
         this.getStudentRecordUseCase = getStudentRecordUseCase;
         this.withdrawStudentUseCase = withdrawStudentUseCase;
@@ -54,6 +71,8 @@ public class StudentController {
         this.reactivateStudentUseCase = reactivateStudentUseCase;
         this.updateStudentUseCase = updateStudentUseCase;
         this.sensitiveFieldVisibility = sensitiveFieldVisibility;
+        this.exportStudentsUseCase = exportStudentsUseCase;
+        this.exportPersonalDataVisibility = exportPersonalDataVisibility;
     }
 
     @GetMapping
@@ -62,9 +81,32 @@ public class StudentController {
             @RequestParam(required = false) StatusType status,
             @RequestParam(required = false) StudentOnboardingStatus onboardingStatus,
             @RequestParam(required = false) String search,
+            @RequestParam(required = false) String cohort,
+            @RequestParam(defaultValue = "false") boolean withoutCohort,
+            @RequestParam(defaultValue = "false") boolean missingDocuments,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "25") int size) {
-        return listStudentsUseCase.list(new ListStudentsCommand(status, onboardingStatus == null ? null : onboardingStatus.name(), search, page, size, sensitiveFieldVisibility.currentActorSeesStudentWithdrawalReason()));
+        return listStudentsUseCase.list(new ListStudentsCommand(status, onboardingStatus == null ? null : onboardingStatus.name(), search, page, size, sensitiveFieldVisibility.currentActorSeesStudentWithdrawalReason(), cohort, withoutCohort, missingDocuments));
+    }
+
+    @GetMapping("/cohort-codes")
+    @RequiresPermission(code = "identity.read_students")
+    public List<String> listCohortCodes() {
+        return listStudentCohortCodesUseCase.list();
+    }
+
+    @GetMapping("/export")
+    @PreAuthorize("@permissionGate.allows(authentication, 'identity.read_students') and @permissionGate.allows(authentication, 'identity.export_students')")
+    public ResponseEntity<byte[]> export(
+            @RequestParam(required = false) StatusType status,
+            @RequestParam(required = false) StudentOnboardingStatus onboardingStatus,
+            @RequestParam(required = false) String search,
+            @RequestParam(required = false) String cohort,
+            @RequestParam(defaultValue = "false") boolean withoutCohort,
+            @RequestParam String format) {
+        return ExportedFileResponse.of(exportStudentsUseCase.exportStudents(new ExportStudentsCommand(status,
+                onboardingStatus == null ? null : onboardingStatus.name(), search, cohort, withoutCohort, ExportFormat.parse(format),
+                exportPersonalDataVisibility.currentActorSeesPersonalData())));
     }
 
     @GetMapping("/{id}")

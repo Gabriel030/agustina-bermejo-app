@@ -7,6 +7,8 @@ import { server } from '@/test/mocks/server';
 import { renderWithProviders } from '@/test/renderWithProviders';
 import { AdministrativoSubjectWizard } from './AdministrativoSubjectWizard';
 
+vi.mock('@/context/AuthContext', () => ({ useAuth: () => ({ usuario: { roles: ['DIRECTOR'] } }) }));
+
 vi.setConfig({ testTimeout: 20000 });
 
 const API = 'http://localhost:8080';
@@ -52,6 +54,8 @@ describe('AdministrativoSubjectWizard — exit protection', () => {
           status: 'DRAFT',
           evaluationSchemeId: null,
           periodType: 'QUARTERLY',
+          enrollmentDebtBlock: { mode: 'GENERAL', cap: null },
+          finalDebtBlock: { mode: 'GENERAL', cap: null },
         }),
       ),
     );

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useActiveRole } from '@/hooks/useActiveRole';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { Search, ChevronRight, MailWarning, FileWarning, CalendarX, MessageSquareText } from 'lucide-react';
 import { PageContainer } from '@/components/PageContainer';
 import { Card } from '@/components/Card';
@@ -14,7 +14,9 @@ import { Button } from '@/components/ui/button';
 import { StatusPill } from '@/components/StatusPill';
 import { formatDate } from '@/lib/billing';
 import { Paginador } from '@/components/Paginador';
-import { useAlumnos } from '@/features/identity/hooks/useAlumnos';
+import { useAlumnos, useStudentCohortCodes } from '@/features/identity/hooks/useAlumnos';
+import { CohortCodeList } from '@/components/CohortCode';
+import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select';
 import { useStaffProspects } from '@/features/identity/hooks/useProspectos';
 import { missingDocumentsSummary } from '@/features/identity/lib/studentRegistration';
 
@@ -23,6 +25,8 @@ const TABS = [
   { id: 'prospectos', label: 'Prospectos', params: { onboardingStatus: 'PROSPECTO' } },
   { id: 'bajas', label: 'Bajas', params: { status: 'DELETED' } },
 ];
+
+const WITHOUT_COHORT = 'sin-cohorte';
 
 const STAFF_REGISTRATION_ROLES = ['preceptor', 'administrativo', 'subdirector', 'director'];
 
@@ -74,7 +78,7 @@ function withdrawnStudentSignals(alumno) {
   return signals;
 }
 
-function FilaAlumno({ alumno, onClick, withdrawn }) {
+function FilaAlumno({ alumno, onClick, withdrawn, missingCohortLabel }) {
   const signals = withdrawn ? withdrawnStudentSignals(alumno) : activeStudentSignals(alumno);
   return (
     <Button
@@ -89,6 +93,9 @@ function FilaAlumno({ alumno, onClick, withdrawn }) {
           {alumno.apellido}, {alumno.nombre}
         </span>
         <span className="max-w-full truncate text-size-12 text-ink-faint">{alumno.email}</span>
+        <span className="mt-1">
+          <CohortCodeList codes={alumno.cohortCodes ?? []} missingLabel={missingCohortLabel} />
+        </span>
       </div>
       <div className="flex shrink-0 items-center gap-3">
         <div className="flex flex-col items-end gap-0.5">
@@ -167,7 +174,7 @@ function ListaProspectos({ search, page, onPageChange, navigate, rolBase, tabAct
   );
 }
 
-function ListaAlumnos({ alumnos, isLoading, isError, error, onRetry, navigate, rolBase, tabActivo }) {
+function ListaAlumnos({ alumnos, isLoading, isError, error, onRetry, navigate, rolBase, tabActivo, missingCohortLabel }) {
   if (isLoading) {
     return (
       <div className="flex flex-col gap-1">
@@ -195,6 +202,7 @@ function ListaAlumnos({ alumnos, isLoading, isError, error, onRetry, navigate, r
           key={alumno.id}
           alumno={alumno}
           withdrawn={tabActivo === 'bajas'}
+          missingCohortLabel={missingCohortLabel}
           onClick={() => navigate(`/${rolBase}/alumnos/${alumno.id}?tab=${tabActivo}`)}
         />
       ))}
@@ -210,8 +218,15 @@ export function PadronAlumnos() {
   const tabDesdeUrl = searchParams.get('tab');
   const tabInicial = TABS.find((t) => t.id === tabDesdeUrl) ? tabDesdeUrl : 'activos';
   const [tabActivo, setTabActivo] = useState(tabInicial);
-  const [searchInput, setSearchInput] = useState('');
+  const location = useLocation();
+  const [searchInput, setSearchInput] = useState(() => location.state?.search ?? '');
   const searchDebounced = useDebounce(searchInput, 300);
+
+  useEffect(() => {
+    if (location.state?.search !== undefined) {
+      navigate(`${location.pathname}${location.search}`, { replace: true, state: null });
+    }
+  }, [location, navigate]);
 
   function handleTabChange(tab) {
     setTabActivo(tab);
@@ -221,7 +236,35 @@ export function PadronAlumnos() {
 
   const tabParams = TABS.find((t) => t.id === tabActivo)?.params ?? {};
   const [page, setPage] = useState(0);
-  const { data: alumnosPage, isLoading, isError, error, refetch } = useAlumnos({ ...tabParams, search: searchDebounced || undefined, page, enabled: tabActivo !== 'prospectos' });
+  const cohortFilter = searchParams.get('cohorte') ?? '';
+  const missingDocuments = searchParams.get('documentacion') === 'pendiente';
+  const cohortCodes = useStudentCohortCodes(tabActivo !== 'prospectos');
+  const { data: alumnosPage, isLoading, isError, error, refetch } = useAlumnos({
+    ...tabParams,
+    search: searchDebounced || undefined,
+    cohort: cohortFilter && cohortFilter !== WITHOUT_COHORT ? cohortFilter : undefined,
+    withoutCohort: cohortFilter === WITHOUT_COHORT,
+    missingDocuments,
+    page,
+    enabled: tabActivo !== 'prospectos',
+  });
+
+  function handleCohortChange(value) {
+    setPage(0);
+    setSearchParams((prev) => {
+      if (value) prev.set('cohorte', value);
+      else prev.delete('cohorte');
+      return prev;
+    }, { replace: true });
+  }
+  function handleMissingDocumentsToggle() {
+    setPage(0);
+    setSearchParams((prev) => {
+      if (missingDocuments) prev.delete('documentacion');
+      else prev.set('documentacion', 'pendiente');
+      return prev;
+    }, { replace: true });
+  }
   const alumnos = alumnosPage?.items;
   const totalPages = alumnosPage ? Math.max(1, Math.ceil(alumnosPage.totalElements / alumnosPage.size)) : 1;
 
@@ -247,17 +290,44 @@ export function PadronAlumnos() {
       </KpiSegmentedGroup>
 
       <Card className="flex flex-col gap-3 p-4">
-        <div className="relative">
-          <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-ink-faint" />
-          <Input
-            placeholder="Buscar por nombre, apellido, DNI o legajo…"
-            value={searchInput}
-            onChange={(e) => {
-              setSearchInput(e.target.value);
-              setPage(0);
-            }}
-            className="pl-9"
-          />
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+          <div className="relative min-w-0 flex-1">
+            <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-ink-faint" />
+            <Input
+              placeholder="Buscar por nombre, apellido, DNI o legajo…"
+              value={searchInput}
+              onChange={(e) => {
+                setSearchInput(e.target.value);
+                setPage(0);
+              }}
+              className="pl-9"
+            />
+          </div>
+          {tabActivo !== 'prospectos' && (
+            <label className="flex items-center gap-2 text-size-13 text-ink-faint">
+              <span>Cohorte</span>
+              <NativeSelect
+                className="sm:w-44"
+                value={cohortFilter}
+                disabled={cohortCodes.isError}
+                onChange={(event) => handleCohortChange(event.target.value)}
+              >
+                <NativeSelectOption value="">Todas</NativeSelectOption>
+                {(cohortCodes.data ?? []).map((code) => (
+                  <NativeSelectOption key={code} value={code}>
+                    {code}
+                  </NativeSelectOption>
+                ))}
+                <NativeSelectOption value={WITHOUT_COHORT}>Sin cohorte</NativeSelectOption>
+              </NativeSelect>
+            </label>
+          )}
+          {tabActivo !== 'prospectos' && (
+            <Button type="button" variant={missingDocuments ? 'default' : 'outline'} aria-pressed={missingDocuments} onClick={handleMissingDocumentsToggle}>
+              <FileWarning className="h-4 w-4" aria-hidden="true" />
+              Falta documentación
+            </Button>
+          )}
         </div>
 
         {tabActivo === 'prospectos' ? (
@@ -280,6 +350,7 @@ export function PadronAlumnos() {
               navigate={navigate}
               rolBase={rolBase}
               tabActivo={tabActivo}
+              missingCohortLabel={rolBase === 'administrativo' ? 'Sin cohorte' : null}
             />
             <Paginador page={page + 1} totalPages={totalPages} onChange={(next) => setPage(next - 1)} />
           </>

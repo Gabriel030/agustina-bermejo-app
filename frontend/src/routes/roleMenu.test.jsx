@@ -138,7 +138,7 @@ describe('role menu manifest', () => {
     const billing = groups.find((group) => group.id === 'billing');
     expect(billing.sections).toBeUndefined();
     expect(billing.items.map((item) => item.to.replace('/director/', ''))).toEqual([
-      'facturacion', 'simulador-de-cuota', 'emision-mensual', 'recordatorios-de-pago', 'medios-de-pago', 'terminos-del-pago-anual', 'precios', 'descuentos', 'financiero',
+      'facturacion', 'simulador-de-cuota', 'emision-mensual', 'recordatorios-de-pago', 'medios-de-pago', 'bloqueo-por-deuda', 'terminos-del-pago-anual', 'precios', 'descuentos', 'financiero',
     ]);
     const institution = groups.find((group) => group.id === 'institution');
     expect(institution.sections).toBeUndefined();

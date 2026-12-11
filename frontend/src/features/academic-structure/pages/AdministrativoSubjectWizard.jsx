@@ -12,6 +12,9 @@ import { useUnsavedChangesGuard } from '@/features/academic-structure/components
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
+import { useAuth } from '@/context/AuthContext';
+import { SubjectDebtBlockFields } from '@/features/academic-structure/components/SubjectDebtBlockFields';
+import { useMyModules } from '@/hooks/useMyModules';
 import SubjectLifecycleAction from '@/features/academic-structure/components/SubjectLifecycleAction';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { ChoiceChip } from '@/components/ChoiceChip';
@@ -67,7 +70,7 @@ function mapApprovalStatus(subject) {
   return map[subject.status] ?? 'locked';
 }
 
-const FORM_FIELDS = ['code', 'name', 'weeklyHours', 'weeklyHoursLab', 'description', 'gradeMode', 'maxFinalExamAttempts', 'periodType', 'evaluation'];
+const FORM_FIELDS = ['code', 'name', 'weeklyHours', 'weeklyHoursLab', 'description', 'gradeMode', 'maxFinalExamAttempts', 'periodType', 'evaluation', 'enrollmentDebtMode', 'enrollmentDebtCap', 'finalDebtMode', 'finalDebtCap'];
 
 function pickFormFields(state) {
   return Object.fromEntries(FORM_FIELDS.map((key) => [key, state[key]]));
@@ -99,6 +102,10 @@ function initialState(subject) {
     periodType: subject?.periodType ?? '',
     evaluationSchemeId: subject?.evaluationSchemeId ?? null,
     evaluation: subject?.evaluationSchemeId ? null : defaultEvaluation(),
+    enrollmentDebtMode: subject?.enrollmentDebtBlock?.mode ?? 'GENERAL',
+    enrollmentDebtCap: subject?.enrollmentDebtBlock?.cap != null ? String(subject.enrollmentDebtBlock.cap) : '0',
+    finalDebtMode: subject?.finalDebtBlock?.mode ?? 'GENERAL',
+    finalDebtCap: subject?.finalDebtBlock?.cap != null ? String(subject.finalDebtBlock.cap) : '0',
   });
 }
 
@@ -135,6 +142,15 @@ function reducer(state, action) {
     default:
       return state;
   }
+}
+
+function useCanChangeDebtBlock() {
+  const { usuario } = useAuth();
+  return (usuario?.roles ?? []).includes('DIRECTOR');
+}
+
+function debtBlockOf(mode, cap) {
+  return { mode, cap: mode === 'OWN_CAP' ? Number(cap || 0) : undefined };
 }
 
 function updatePayloadFor(payload, savedStatus) {
@@ -268,6 +284,9 @@ function Step2DetalleProgramatico({ state, dispatch }) {
 }
 
 function Step3DictadoEvaluacion({ state, dispatch, evaluation, schemes }) {
+  const { billingMode } = useMyModules();
+  const canChangeDebtBlock = useCanChangeDebtBlock();
+  const pending = state.approvalStatus === 'pending';
   return (
     <div className="flex flex-col gap-5">
       <div className="flex flex-col gap-1.5">
@@ -326,6 +345,14 @@ function Step3DictadoEvaluacion({ state, dispatch, evaluation, schemes }) {
           <p className="text-size-13 text-ink-faint">Cargando la evaluación…</p>
         )}
       </div>
+      {billingMode === 'FULL' && (
+        <SubjectDebtBlockFields
+          state={state}
+          disabled={pending || !canChangeDebtBlock}
+          onlyDirectionCanChange={!canChangeDebtBlock}
+          onChange={(field, value) => dispatch({ type: 'UPDATE_FIELD', field, value })}
+        />
+      )}
     </div>
   );
 }
@@ -463,6 +490,7 @@ function WizardContent({ state, dispatch, evaluation, schemes, onSubmit, isSubmi
 function WizardForm({ isEdit, existingSubject }) {
   const createSubject = useCreateSubject();
   const updateSubject = useUpdateSubject();
+  const canChangeDebtBlock = useCanChangeDebtBlock();
   const submitForApproval = useSubmitForApproval();
 
   const createScheme = useCrearEsquema();
@@ -520,6 +548,10 @@ function WizardForm({ isEdit, existingSubject }) {
       maxFinalExamAttempts: state.maxFinalExamAttempts ? Number(state.maxFinalExamAttempts) : undefined,
       periodType: state.periodType || undefined,
       evaluationSchemeId: evaluationSchemeId ?? undefined,
+      ...(canChangeDebtBlock && {
+        enrollmentDebtBlock: debtBlockOf(state.enrollmentDebtMode, state.enrollmentDebtCap),
+        finalDebtBlock: debtBlockOf(state.finalDebtMode, state.finalDebtCap),
+      }),
     };
 
     try {

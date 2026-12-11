@@ -139,7 +139,7 @@ class WaitlistSectionExpiryIT extends AbstractIntegrationTest {
     }
 
     private List<WaitlistQueueSummaryResponse> listed(WaitlistKind kind, Integer expiringWithinDays) {
-        return new WaitlistQueueLister(waitlistQueues, FIXED_CLOCK).list(kind, null, expiringWithinDays, 0, 100).items();
+        return new WaitlistQueueLister(waitlistQueues, FIXED_CLOCK).list(kind, null, expiringWithinDays, false, 0, 100).items();
     }
 
     private CourseSubjectSection courseSectionQueue(int year, LocalDateTime enrollmentEnd) {

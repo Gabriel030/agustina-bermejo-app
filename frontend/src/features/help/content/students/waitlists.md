@@ -20,7 +20,7 @@ Cuando una comisión o un curso se llena, los alumnos que se anotan después que
 
 ## Pasos
 
-1. Entrá a **Listas de espera** y filtrá por tipo, o buscá la comisión o el curso.
+1. Entrá a **Listas de espera** y filtrá por tipo, por las que vencen pronto o por **Con cupo libre** (lugar libre y gente esperando), o buscá la comisión o el curso.
 2. Abrí la lista. Ves la cola, los lugares libres y el próximo en orden.
 3. En el menú de la persona elegí una acción:
    - **Promover ahora:** le da el lugar.

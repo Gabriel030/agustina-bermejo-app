@@ -24,9 +24,11 @@ public class SubjectService {
     private final SubjectSectionRepository subjectSectionRepository;
 
     private final SectionEvaluationSetupPort evaluationSetupPort;
+    private final SubjectDebtBlockChanger debtBlockChanger;
 
     public SubjectService(SubjectRepository subjectRepository, SubjectSectionRepository subjectSectionRepository,
-                          SectionEvaluationSetupPort evaluationSetupPort) {
+                          SectionEvaluationSetupPort evaluationSetupPort, SubjectDebtBlockChanger debtBlockChanger) {
+        this.debtBlockChanger = debtBlockChanger;
         this.subjectRepository = subjectRepository;
         this.subjectSectionRepository = subjectSectionRepository;
         this.evaluationSetupPort = evaluationSetupPort;
@@ -48,8 +50,11 @@ public class SubjectService {
                 .periodType(request.periodType())
                 .build();
         subject.setMaxFinalExamAttempts(request.maxFinalExamAttempts());
+        Optional<String> previousDebtBlock = debtBlockChanger.changeSubjectDebtBlock(subject, request.enrollmentDebtBlock(), request.finalDebtBlock());
         try {
-            return subjectRepository.saveAndFlush(subject);
+            Subject saved = subjectRepository.saveAndFlush(subject);
+            previousDebtBlock.ifPresent(previous -> debtBlockChanger.recordSubjectDebtBlockChange(saved, previous));
+            return saved;
         } catch (DataIntegrityViolationException e) {
             throw new SubjectAlreadyExistsException(request.name());
         }
@@ -76,8 +81,11 @@ public class SubjectService {
         Optional.ofNullable(request.maxFinalExamAttempts()).ifPresent(subject::setMaxFinalExamAttempts);
         Optional.ofNullable(request.evaluationSchemeId()).ifPresent(subject::setEvaluationSchemeId);
         Optional.ofNullable(request.periodType()).ifPresent(subject::setPeriodType);
+        Optional<String> previousDebtBlock = debtBlockChanger.changeSubjectDebtBlock(subject, request.enrollmentDebtBlock(), request.finalDebtBlock());
         try {
-            return subjectRepository.saveAndFlush(subject);
+            Subject saved = subjectRepository.saveAndFlush(subject);
+            previousDebtBlock.ifPresent(previous -> debtBlockChanger.recordSubjectDebtBlockChange(saved, previous));
+            return saved;
         } catch (DataIntegrityViolationException e) {
             throw new SubjectAlreadyExistsException(subject.getName());
         }

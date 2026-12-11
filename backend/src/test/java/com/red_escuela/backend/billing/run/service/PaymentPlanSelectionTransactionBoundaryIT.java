@@ -1,5 +1,6 @@
 package com.red_escuela.backend.billing.run.service;
 
+import com.red_escuela.backend.enrollment.api.CourseEnrollmentBilling;
 import com.red_escuela.backend.academicstructure.entity.Course;
 import com.red_escuela.backend.academicstructure.entity.Program;
 import com.red_escuela.backend.academicstructure.entity.Term;
@@ -14,7 +15,6 @@ import com.red_escuela.backend.billing.usecase.paymentplan.SelectPaymentPlanForP
 import com.red_escuela.backend.config.AbstractIntegrationTest;
 import com.red_escuela.backend.enrollment.entity.CourseEnrollment;
 import com.red_escuela.backend.enrollment.entity.EnrollmentStatus;
-import com.red_escuela.backend.identity.entity.Person;
 import com.red_escuela.backend.identity.repository.StudentRepository;
 import com.red_escuela.backend.shared.domain.Currency;
 import com.red_escuela.backend.shared.domain.StatusType;
@@ -92,7 +92,7 @@ class PaymentPlanSelectionTransactionBoundaryIT extends AbstractIntegrationTest 
             Mockito.doAnswer(invocation -> {
                 steps.run(() -> { });
                 return null;
-            }).when(cohortPromotionAcquirer).acquireWhenEligible(any(CourseEnrollment.class), any());
+            }).when(cohortPromotionAcquirer).acquireWhenEligible(any(CourseEnrollmentBilling.class), any());
             selectForCourse.select(scenario.enrollmentId(), new SelectPaymentPlanRequest(scenario.optionId(), null));
         });
 
@@ -169,7 +169,7 @@ class PaymentPlanSelectionTransactionBoundaryIT extends AbstractIntegrationTest 
             option.setCourseId(course.getId());
             option.setDescription("Mensual");
             option.setCadence(PaymentPlanCadence.MONTHLY);
-            option.setCreatedBy(entityManager.getReference(Person.class, offering.directorId()));
+            option.setCreatedByPersonId(offering.directorId());
             entityManager.persist(option);
             return new CourseScenario(enrollment.getId(), option.getId());
         });
@@ -181,7 +181,7 @@ class PaymentPlanSelectionTransactionBoundaryIT extends AbstractIntegrationTest 
             option.setProgramId(offering.programId());
             option.setDescription("Otro plan");
             option.setCadence(PaymentPlanCadence.MONTHLY);
-            option.setCreatedBy(entityManager.getReference(Person.class, offering.directorId()));
+            option.setCreatedByPersonId(offering.directorId());
             entityManager.persist(option);
             return option.getId();
         });

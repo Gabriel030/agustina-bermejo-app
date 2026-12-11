@@ -2,7 +2,6 @@ package com.red_escuela.backend.billing.usecase.paymentgateway;
 
 import com.red_escuela.backend.billing.dto.PaymentGatewayConfigResponse;
 import com.red_escuela.backend.billing.payment.service.UploadQrImageTransaction;
-import com.red_escuela.backend.identity.entity.Person;
 import com.red_escuela.backend.shared.UseCase;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -16,7 +15,7 @@ public class UploadQrImageService implements UploadQrImageUseCase {
     }
 
     @Override
-    public PaymentGatewayConfigResponse upload(MultipartFile file, Person updatedBy) {
-        return uploadTransaction.upload(file, updatedBy);
+    public PaymentGatewayConfigResponse upload(MultipartFile file, Long actorPersonId) {
+        return uploadTransaction.upload(file, actorPersonId);
     }
 }

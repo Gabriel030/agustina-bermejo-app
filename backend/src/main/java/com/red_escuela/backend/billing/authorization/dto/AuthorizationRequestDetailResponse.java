@@ -23,7 +23,7 @@ public record AuthorizationRequestDetailResponse(AuthorizationRequestListItemRes
         AuthorizationRequestDescription description = detail.entry().description();
         Map<Long, String> names = detail.personNames();
         return new AuthorizationRequestDetailResponse(AuthorizationRequestListItemResponse.from(detail.entry(), names), request.getReason(),
-                AuthorizationRequestPersonResponse.of(request.getDecidedBy(), names, List.of()), request.getDecisionReason(), description.requestLines(),
+                AuthorizationRequestPersonResponse.of(request.getDecidedByPersonId(), names, List.of()), request.getDecisionReason(), description.requestLines(),
                 description.effectLines(), description.detailBlock(), request.getStatusChanges().stream().map(change -> StatusChangeResponse.from(change, names)).toList());
     }
 

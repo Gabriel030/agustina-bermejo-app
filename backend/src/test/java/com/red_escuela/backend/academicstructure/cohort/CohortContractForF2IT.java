@@ -79,7 +79,7 @@ class CohortContractForF2IT extends AbstractIntegrationTest {
         template.setProgram(program);
         template.setTerm(term);
         TestTemplateTerms.setRecurringFeeInvoicesCount(template, 10);
-        template.setCreatedBy(administrative);
+        template.setCreatedByPersonId(administrative.getId());
         entityManager.persist(template);
         TestTemplateTerms.publish(entityManager, template);
         cohort = new ProgramCohort();

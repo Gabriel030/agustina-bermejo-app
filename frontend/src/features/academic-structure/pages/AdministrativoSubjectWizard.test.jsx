@@ -11,6 +11,9 @@ import { AdministrativoSubjectWizard } from './AdministrativoSubjectWizard';
 const toastMock = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn() }));
 vi.mock('@/components/ui/toast-store', async (importOriginal) => ({ ...(await importOriginal()), toast: toastMock }));
 
+const auth = vi.hoisted(() => ({ roles: ['DIRECTOR'] }));
+vi.mock('@/context/AuthContext', () => ({ useAuth: () => ({ usuario: { roles: auth.roles } }) }));
+
 const API = 'http://localhost:8080';
 
 vi.setConfig({ testTimeout: 20000 });
@@ -44,6 +47,8 @@ function subject(extra = {}) {
     rejectionReason: null,
     evaluationSchemeId: null,
     periodType: 'QUARTERLY',
+    enrollmentDebtBlock: { mode: 'GENERAL', cap: null },
+    finalDebtBlock: { mode: 'GENERAL', cap: null },
     ...extra,
   };
 }
@@ -70,6 +75,7 @@ describe('AdministrativoSubjectWizard', () => {
     server.use(
       http.post(`${API}/evaluation-schemes`, () => HttpResponse.json({ ...DEFAULT_CREATED_SCHEME, id: 50 }, { status: 201 })),
     );
+    auth.roles = ['DIRECTOR'];
   });
 
   it('a new subject starts with a single regular final attempt', async () => {
@@ -80,6 +86,68 @@ describe('AdministrativoSubjectWizard', () => {
 
     expect(screen.getByLabelText('Intentos máximos de examen final')).toHaveValue(1);
     expect(screen.getByText('Si lo dejás vacío, el final regular tiene un solo intento.')).toBeInTheDocument();
+  });
+
+  it('shows the debt block options only with full billing', async () => {
+    const user = userEvent.setup();
+    mount('/administrativo/gestion-academica/nueva');
+    await goToTeachingStep(user);
+
+    expect(await screen.findByText('Bloqueo por deuda')).toBeInTheDocument();
+  });
+
+  it('hides the debt block options when billing is off', async () => {
+    server.use(http.get(`${API}/me/modules`, () => HttpResponse.json({ billing: { mode: 'OFF' }, fiscalInvoicing: { enabled: false }, analytics: { enabled: false }, paymentMethods: [], billingNotifications: { enabled: false }, externalBilling: { enabled: false } })));
+    const user = userEvent.setup();
+    mount('/administrativo/gestion-academica/nueva');
+    await goToTeachingStep(user);
+    await screen.findByText('Intentos máximos de examen final');
+
+    expect(screen.queryByText('Bloqueo por deuda')).toBeNull();
+  });
+
+  it('sends the debt block chosen for the final when saving', async () => {
+    const puts = [];
+    server.use(
+      http.get(`${API}/subjects/5`, () => HttpResponse.json(subject())),
+      http.put(`${API}/subjects/5`, async ({ request }) => {
+        puts.push(await request.json());
+        return HttpResponse.json(subject());
+      }),
+    );
+    const user = userEvent.setup();
+    mount('/administrativo/gestion-academica/5');
+    await goToTeachingStep(user);
+
+    await user.click((await screen.findAllByLabelText('Nunca bloquear'))[1]);
+    await user.click(screen.getByRole('button', { name: /Guardar/ }));
+
+    await waitFor(() => expect(puts).toHaveLength(1));
+    expect(puts[0].finalDebtBlock).toEqual({ mode: 'NEVER' });
+    expect(puts[0].enrollmentDebtBlock).toEqual({ mode: 'GENERAL' });
+  });
+
+  it('shows the debt block read only to non Direction staff and saves without it', async () => {
+    auth.roles = ['ADMINISTRATIVO'];
+    const puts = [];
+    server.use(
+      http.get(`${API}/subjects/5`, () => HttpResponse.json(subject({ finalDebtBlock: { mode: 'NEVER', cap: null } }))),
+      http.put(`${API}/subjects/5`, async ({ request }) => {
+        puts.push(await request.json());
+        return HttpResponse.json(subject());
+      }),
+    );
+    const user = userEvent.setup();
+    mount('/administrativo/gestion-academica/5');
+    await goToTeachingStep(user);
+
+    expect(await screen.findByText(/Solo Dirección puede cambiarlo/)).toBeInTheDocument();
+    expect(screen.getAllByRole('radio', { name: 'Nunca bloquear' })[1]).toBeDisabled();
+    await user.click(screen.getByRole('button', { name: 'Guardar cambios' }));
+
+    await waitFor(() => expect(puts).toHaveLength(1));
+    expect(puts[0]).not.toHaveProperty('finalDebtBlock');
+    expect(puts[0]).not.toHaveProperty('enrollmentDebtBlock');
   });
 
   it('keeps an active subject active after saving changes instead of offering to send it for approval', async () => {

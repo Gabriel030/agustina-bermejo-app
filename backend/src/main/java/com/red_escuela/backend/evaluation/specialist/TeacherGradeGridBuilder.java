@@ -128,7 +128,7 @@ public class TeacherGradeGridBuilder {
         List<GradeGridStudentResponse> students = enrollments.stream()
                 .map(enrollment -> studentRow(enrollment.getId(), enrollment.getStudent().getPerson(), enrollment.getStatus(),
                         enrollment.getFinalScore(), itemsByEnrollment, freeEnrollmentIds, publications, correctedItemIds,
-                        pendingRequirements.getOrDefault(enrollment.getId(), List.of()), enrollment.getAttemptNumber()))
+                        pendingRequirements.getOrDefault(enrollment.getId(), List.of()), enrollment.getAttemptNumber(), enrollment.getCohortCode()))
                 .sorted(byName())
                 .toList();
         return response(SectionKind.PROGRAM, sectionId, schemeLoader.ofProgramSection(section), config.orElse(null), students, publications);
@@ -160,7 +160,7 @@ public class TeacherGradeGridBuilder {
         List<GradeGridStudentResponse> students = enrollments.stream()
                 .map(enrollment -> studentRow(enrollment.getId(), enrollment.getStudent().getPerson(), enrollment.getStatus(),
                         enrollment.getFinalScore(), itemsByEnrollment, freeEnrollmentIds, publications, correctedItemIds,
-                        List.of(), enrollment.getAttemptNumber()))
+                        List.of(), enrollment.getAttemptNumber(), null))
                 .sorted(byName())
                 .toList();
         return response(SectionKind.COURSE, sectionId, schemeLoader.ofCourseSection(section), null, students, publications);
@@ -194,7 +194,7 @@ public class TeacherGradeGridBuilder {
     private GradeGridStudentResponse studentRow(Long enrollmentId, Person person, EnrollmentStatus status, Grade finalScore,
                                                 Map<Long, List<GradeItem>> itemsByEnrollment, Set<Long> freeEnrollmentIds,
                                                 Map<String, LocalDateTime> publications, Set<Long> correctedItemIds,
-                                                List<String> pendingRequirements, Integer attemptNumber) {
+                                                List<String> pendingRequirements, Integer attemptNumber, String cohortCode) {
         List<GradeItem> items = itemsByEnrollment.getOrDefault(enrollmentId, List.of());
         boolean hasLoadedFinal = items.stream().anyMatch(item -> item.getType() == GradeItemType.FINAL);
         List<GradeGridCellResponse> cells = items.stream()
@@ -213,7 +213,8 @@ public class TeacherGradeGridBuilder {
                 status == EnrollmentStatus.REGULAR || hasLoadedFinal,
                 cells,
                 pendingRequirements,
-                attemptNumber);
+                attemptNumber,
+                cohortCode);
     }
 
     private Comparator<GradeGridStudentResponse> byName() {

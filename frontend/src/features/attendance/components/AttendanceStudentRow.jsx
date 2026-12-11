@@ -2,6 +2,7 @@ import { Paperclip } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { StatusPill } from '@/components/StatusPill';
 import { RepeaterMark } from '@/components/RepeaterMark';
+import { OtherCohortMark } from '@/components/OtherCohortMark';
 import { attendanceRisk } from '@/features/attendance/lib/attendanceRisk';
 import { MARKABLE_STATUSES, STATUS_BY_VALUE, UNMARKED_STATUS } from '@/features/attendance/lib/attendanceStatuses';
 import { cn } from '@/lib/utils';
@@ -14,7 +15,7 @@ const RISK_TEXT_CLASS = {
 const STATUS_BUTTON_BASE =
   'h-auto min-h-13 gap-1.5 px-1.5 text-size-13 font-bold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--focus-ring) disabled:cursor-not-allowed sm:min-h-11';
 
-export function AttendanceStudentRow({ student, status, onChangeStatus, locked, onRequestChange, justification, onAttachProof }) {
+export function AttendanceStudentRow({ student, otherCohort = null, status, onChangeStatus, locked, onRequestChange, justification, onAttachProof }) {
   const config = status ? STATUS_BY_VALUE[status] : null;
   const risk = attendanceRisk(student);
   const showStatusPill = !status || !MARKABLE_STATUSES.some((option) => option.value === status);
@@ -33,6 +34,7 @@ export function AttendanceStudentRow({ student, status, onChangeStatus, locked, 
       <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 font-heading text-size-14-5 font-semibold text-ink">
         <span>{student.studentName}</span>
         <RepeaterMark attemptNumber={student.attemptNumber} />
+        <OtherCohortMark cohortCode={otherCohort} />
         {showStatusPill && (
           <StatusPill tone={pill.tone} icon={PillIcon}>
             {pill.label}

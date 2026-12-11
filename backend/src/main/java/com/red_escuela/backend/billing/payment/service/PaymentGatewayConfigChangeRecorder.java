@@ -5,7 +5,6 @@ import com.red_escuela.backend.billing.operation.PaymentGatewayConfigChangeRecor
 import com.red_escuela.backend.billing.operation.PaymentGatewayConfigSnapshot;
 import com.red_escuela.backend.billing.payment.domain.PaymentGatewayConfigChange;
 import com.red_escuela.backend.billing.payment.repository.PaymentGatewayConfigChangeRepository;
-import com.red_escuela.backend.identity.entity.Person;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
@@ -27,13 +26,13 @@ public class PaymentGatewayConfigChangeRecorder implements PaymentGatewayConfigC
 
     @Override
     public void recordChangeIfDifferent(PaymentGatewayConfigSnapshot before, PaymentGatewayConfigSnapshot after,
-                                        Person changedBy, LocalDateTime changedAt) {
+                                        Long actorPersonId, LocalDateTime changedAt) {
         if (before.equals(after)) {
             return;
         }
         changeRepository.save(PaymentGatewayConfigChange.builder()
                 .changedAt(changedAt)
-                .changedBy(changedBy)
+                .changedByPersonId(actorPersonId)
                 .mpEnabledBefore(before.mpEnabled())
                 .mpEnabledAfter(after.mpEnabled())
                 .bankAliasBefore(before.bankAlias())

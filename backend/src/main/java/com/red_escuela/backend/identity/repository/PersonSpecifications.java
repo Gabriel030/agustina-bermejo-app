@@ -5,11 +5,14 @@ import com.red_escuela.backend.shared.domain.StatusType;
 import com.red_escuela.backend.identity.entity.Person;
 import jakarta.persistence.criteria.CriteriaBuilder;
 import jakarta.persistence.criteria.CriteriaQuery;
+import jakarta.persistence.criteria.Expression;
+import jakarta.persistence.criteria.Predicate;
 import jakarta.persistence.criteria.JoinType;
 import jakarta.persistence.criteria.Root;
 import jakarta.persistence.criteria.Subquery;
 import org.springframework.data.jpa.domain.Specification;
 
+import java.util.Arrays;
 import java.util.Locale;
 import java.util.Set;
 
@@ -68,6 +71,24 @@ public final class PersonSpecifications {
                     cb.like(cb.function("unaccent", String.class, cb.lower(root.get("lastname"))), unaccentedPattern, LikePatterns.ESCAPE_CHARACTER),
                     cb.like(cb.lower(root.get("dni")), pattern, LikePatterns.ESCAPE_CHARACTER)
             );
+        };
+    }
+
+    public static Specification<Person> withEveryTerm(String q) {
+        return (root, query, cb) -> {
+            if (q == null || q.isBlank()) return cb.conjunction();
+            query.distinct(true);
+            Predicate[] everyTermMatches = Arrays.stream(q.trim().split("\\s+"))
+                    .map(term -> {
+                        String pattern = LikePatterns.contains(term.toLowerCase(Locale.ROOT));
+                        Expression<String> unaccented = cb.function("unaccent", String.class, cb.literal(pattern));
+                        return cb.or(
+                                cb.like(cb.function("unaccent", String.class, cb.lower(root.get("name"))), unaccented, LikePatterns.ESCAPE_CHARACTER),
+                                cb.like(cb.function("unaccent", String.class, cb.lower(root.get("lastname"))), unaccented, LikePatterns.ESCAPE_CHARACTER),
+                                cb.like(cb.lower(root.get("dni")), pattern, LikePatterns.ESCAPE_CHARACTER));
+                    })
+                    .toArray(Predicate[]::new);
+            return cb.and(everyTermMatches);
         };
     }
 }
