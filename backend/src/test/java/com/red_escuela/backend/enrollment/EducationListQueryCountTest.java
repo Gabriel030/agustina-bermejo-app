@@ -101,7 +101,7 @@ class EducationListQueryCountTest extends AbstractIntegrationTest {
         entityManager.clear();
 
         List<StudentResponse> responses = QueryCountAssertions.assertAtMostQueries(entityManagerFactory, STUDENT_LIST_QUERIES,
-                () -> listStudentsUseCase.list(new ListStudentsCommand(null, "CONFIRMADO", null, 0, 100, false, null, false)).items());
+                () -> listStudentsUseCase.list(new ListStudentsCommand(null, "CONFIRMADO", null, 0, 100, false, null, false, false)).items());
 
         assertThat(responses).hasSize(MANY);
         assertThat(responses).allSatisfy(response -> assertThat(response.dni()).isNotNull());
@@ -118,7 +118,7 @@ class EducationListQueryCountTest extends AbstractIntegrationTest {
         entityManager.clear();
 
         List<StudentResponse> responses = QueryCountAssertions.assertAtMostQueries(entityManagerFactory, STUDENT_LIST_QUERIES,
-                () -> listStudentsUseCase.list(new ListStudentsCommand(null, "CONFIRMADO", null, 0, 100, false, null, false)).items());
+                () -> listStudentsUseCase.list(new ListStudentsCommand(null, "CONFIRMADO", null, 0, 100, false, null, false, false)).items());
 
         assertThat(responses).hasSize(MANY + 1);
         assertThat(responses).allSatisfy(response -> assertThat(response.missingRequiredDocuments()).hasSize(3));
@@ -132,7 +132,7 @@ class EducationListQueryCountTest extends AbstractIntegrationTest {
         entityManager.flush();
         entityManager.clear();
 
-        List<StudentResponse> responses = listStudentsUseCase.list(new ListStudentsCommand(null, "CONFIRMADO", null, 0, 100, false, null, false)).items();
+        List<StudentResponse> responses = listStudentsUseCase.list(new ListStudentsCommand(null, "CONFIRMADO", null, 0, 100, false, null, false, false)).items();
 
         assertThat(riskOf(responses, nearLimitStudentId)).isEqualTo(StudentAttendanceRisk.NEAR_LIMIT);
         assertThat(riskOf(responses, freeStudentId)).isEqualTo(StudentAttendanceRisk.FREE);

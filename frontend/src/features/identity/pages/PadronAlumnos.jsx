@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useActiveRole } from '@/hooks/useActiveRole';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { Search, ChevronRight, MailWarning, FileWarning, CalendarX, MessageSquareText } from 'lucide-react';
 import { PageContainer } from '@/components/PageContainer';
 import { Card } from '@/components/Card';
@@ -218,8 +218,15 @@ export function PadronAlumnos() {
   const tabDesdeUrl = searchParams.get('tab');
   const tabInicial = TABS.find((t) => t.id === tabDesdeUrl) ? tabDesdeUrl : 'activos';
   const [tabActivo, setTabActivo] = useState(tabInicial);
-  const [searchInput, setSearchInput] = useState('');
+  const location = useLocation();
+  const [searchInput, setSearchInput] = useState(() => location.state?.search ?? '');
   const searchDebounced = useDebounce(searchInput, 300);
+
+  useEffect(() => {
+    if (location.state?.search !== undefined) {
+      navigate(`${location.pathname}${location.search}`, { replace: true, state: null });
+    }
+  }, [location, navigate]);
 
   function handleTabChange(tab) {
     setTabActivo(tab);
@@ -230,12 +237,14 @@ export function PadronAlumnos() {
   const tabParams = TABS.find((t) => t.id === tabActivo)?.params ?? {};
   const [page, setPage] = useState(0);
   const cohortFilter = searchParams.get('cohorte') ?? '';
+  const missingDocuments = searchParams.get('documentacion') === 'pendiente';
   const cohortCodes = useStudentCohortCodes(tabActivo !== 'prospectos');
   const { data: alumnosPage, isLoading, isError, error, refetch } = useAlumnos({
     ...tabParams,
     search: searchDebounced || undefined,
     cohort: cohortFilter && cohortFilter !== WITHOUT_COHORT ? cohortFilter : undefined,
     withoutCohort: cohortFilter === WITHOUT_COHORT,
+    missingDocuments,
     page,
     enabled: tabActivo !== 'prospectos',
   });
@@ -245,6 +254,14 @@ export function PadronAlumnos() {
     setSearchParams((prev) => {
       if (value) prev.set('cohorte', value);
       else prev.delete('cohorte');
+      return prev;
+    }, { replace: true });
+  }
+  function handleMissingDocumentsToggle() {
+    setPage(0);
+    setSearchParams((prev) => {
+      if (missingDocuments) prev.delete('documentacion');
+      else prev.set('documentacion', 'pendiente');
       return prev;
     }, { replace: true });
   }
@@ -304,6 +321,12 @@ export function PadronAlumnos() {
                 <NativeSelectOption value={WITHOUT_COHORT}>Sin cohorte</NativeSelectOption>
               </NativeSelect>
             </label>
+          )}
+          {tabActivo !== 'prospectos' && (
+            <Button type="button" variant={missingDocuments ? 'default' : 'outline'} aria-pressed={missingDocuments} onClick={handleMissingDocumentsToggle}>
+              <FileWarning className="h-4 w-4" aria-hidden="true" />
+              Falta documentación
+            </Button>
           )}
         </div>
 

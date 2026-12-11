@@ -453,6 +453,8 @@ export const DOMAIN_ERROR_MESSAGES = {
   INVALID_CURRICULUM_PLAN_TRANSITION: 'El plan de estudios no puede pasar a ese estado.',
   INVALID_CURRICULUM_PLAN_DATES: 'Las fechas del plan de estudios no son válidas.',
   PROGRAM_ENROLLMENT_COHORT_REQUIRED: 'Elegí la cohorte para matricular al alumno.',
+  PROGRAM_ENROLLMENT_COHORT_ALREADY_SET: 'Otra persona ya completó la cohorte de esta inscripción. Se actualizó la pantalla.',
+  PROGRAM_ENROLLMENT_COHORT_SUGGESTION_MISSING: 'No hay una cohorte de la carrera para sugerir a esta inscripción.',
   SUBJECT_NOT_IN_ENROLLMENT_PLAN: 'La materia no está en el plan de estudios de la matrícula del alumno.',
   PROGRAM_ENROLLMENT_COHORT_PROGRAM_MISMATCH: 'La cohorte elegida no pertenece a la carrera indicada.',
   PROGRAM_ENROLLMENT_PLAN_MISMATCH: 'El plan de estudios elegido no pertenece a la carrera de la matrícula.',

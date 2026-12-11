@@ -195,6 +195,14 @@ export const curriculumProgressHandlers = [
  * body (ver docs/context/backend.md) — acá se replica ese contrato a propósito.
  */
 export const handlers = [
+  http.get(`${API}/me/people-search-access`, () => HttpResponse.json({ students: true, prospects: true, staff: true })),
+  http.get(`${API}/people/search`, () =>
+    HttpResponse.json({
+      students: { items: [], total: 0 },
+      prospects: { items: [], total: 0 },
+      staff: { items: [], total: 0 },
+    }),
+  ),
   ...curriculumProgressHandlers,
   ...preceptorCoverageHandlers,
   http.get(`${API}/regular-certificate-requests`, () => HttpResponse.json([])),
@@ -775,6 +783,9 @@ export const handlers = [
   ),
   http.get(`${API}/students`, () => HttpResponse.json({ items: [], page: 0, size: 25, totalElements: 0 })),
   http.get(`${API}/students/cohort-codes`, () => HttpResponse.json([])),
+  http.get(`${API}/program-enrollments/:id/cohort-suggestion`, () =>
+    HttpResponse.json({ cohortCode: null, enrollmentDate: '2023-03-14' }),
+  ),
   http.get(`${API}/students/:id/documents`, () => HttpResponse.json([])),
   http.get(`${API}/students/:id/program-enrollments`, () => HttpResponse.json([])),
   http.get(`${API}/students/:id/course-enrollments`, () => HttpResponse.json([])),

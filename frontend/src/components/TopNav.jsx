@@ -8,6 +8,7 @@ import { MENU_ROW, MenuLink, TOP_NAV_BUTTON, TOP_NAV_BUTTON_ACTIVE, TopNavMenu }
 import { TopNavGridPanel } from '@/components/TopNavGridPanel';
 import { TopNavCatalogPanel } from '@/features/enrollment';
 import { NotificationBell } from '@/features/notifications';
+import { PeopleSearch } from '@/features/people-search';
 import { canReadHelp } from '@/lib/helpAccess';
 import { useAuth } from '@/context/AuthContext';
 import { useActiveRole } from '@/hooks/useActiveRole';
@@ -137,6 +138,7 @@ export function TopNav({ titulo, items, groups, breakpoint = TOP_NAV_BREAKPOINTS
         })}
       </nav>
       <div className="ml-auto flex shrink-0 items-center gap-1">
+        <PeopleSearch />
         <ThemeToggle />
         <NotificationBell />
         {usuario && <UserMenu titulo={titulo} usuario={usuario} menus={menus} breakpoint={breakpoint} />}

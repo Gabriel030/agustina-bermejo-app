@@ -14,6 +14,8 @@ public interface ProgramCohortRepository extends JpaRepository<ProgramCohort, Lo
 
     List<ProgramCohort> findByTemplateId(Long templateId);
 
+    List<ProgramCohort> findByProgramId(Long programId);
+
     long countByTemplateIdIsNull();
 
     List<ProgramCohort> findByTemplateIdIn(Collection<Long> templateIds);

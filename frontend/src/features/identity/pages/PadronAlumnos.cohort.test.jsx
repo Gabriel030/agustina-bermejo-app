@@ -108,4 +108,28 @@ describe('PadronAlumnos cohort', () => {
 
     expect(screen.queryByRole('combobox')).not.toBeInTheDocument();
   });
+
+  it('asks only for students with missing documents when the filter is pressed', async () => {
+    authMock.roles = ['ADMINISTRATIVO'];
+    const requests = mockStudents([student({ missingRequiredDocuments: ['DNI_FRENTE'] })]);
+    const user = userEvent.setup();
+    renderWithProviders(<PadronAlumnos />);
+    await screen.findByText('Acosta, Lucía');
+
+    await user.click(screen.getByRole('button', { name: 'Falta documentación' }));
+
+    await vi.waitFor(() => expect(requests.at(-1).get('missingDocuments')).toBe('true'));
+    expect(requests.at(-1).get('page')).toBe('0');
+  });
+
+  it('starts filtered by missing documents when the link carries the parameter', async () => {
+    authMock.roles = ['ADMINISTRATIVO'];
+    const requests = mockStudents([student({ missingRequiredDocuments: ['DNI_FRENTE'] })]);
+    renderWithProviders(<PadronAlumnos />, { route: '/administrativo/alumnos?documentacion=pendiente' });
+
+    await screen.findByText('Acosta, Lucía');
+
+    expect(requests.at(-1).get('missingDocuments')).toBe('true');
+    expect(screen.getByRole('button', { name: 'Falta documentación' })).toHaveAttribute('aria-pressed', 'true');
+  });
 });

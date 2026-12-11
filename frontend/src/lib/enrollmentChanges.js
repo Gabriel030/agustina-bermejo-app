@@ -21,6 +21,7 @@ export function permissionsFor(roleBase) {
     canWithdrawModule: isStaff,
     canWithdrawProgram: canWithdrawWhole,
     canWithdrawCourse: canWithdrawWhole,
+    canCompleteCohort: canWithdrawWhole,
   };
 }
 
