@@ -181,7 +181,7 @@ class CourseEnrollmentApplicationServiceTest extends AbstractIntegrationTest {
         CourseEnrollmentApplication older = legacySeeder.requestWithLegacyReceipt(student.getId(), olderCourse.getId());
         CourseEnrollmentApplication application = legacySeeder.requestWithLegacyReceipt(student.getId(), course.getId());
 
-        approvePaymentReceiptUseCase.approve(application.getPaymentReceiptId(), persistAdministrativeReviewer(), PaymentVerification.none());
+        approvePaymentReceiptUseCase.approve(application.getPaymentReceiptId(), persistAdministrativeReviewer().getId(), PaymentVerification.none());
         entityManager.flush();
         entityManager.clear();
 
@@ -206,7 +206,7 @@ class CourseEnrollmentApplicationServiceTest extends AbstractIntegrationTest {
         CourseEnrollmentApplication older = courseEnrollmentApplicationService.requestWithPayment(signedInAs(student), new CreateCourseEnrollmentRequest(olderCourse.getId(), null), transferReceiptOf(15000), newIdempotencyKey());
         CourseEnrollmentApplication application = courseEnrollmentApplicationService.requestWithPayment(signedInAs(student), new CreateCourseEnrollmentRequest(course.getId(), null), transferReceiptOf(15000), newIdempotencyKey());
 
-        BankTransferReceipt approved = approvePaymentReceiptUseCase.approve(application.getPaymentReceiptId(), persistAdministrativeReviewer(), PaymentVerification.none());
+        BankTransferReceipt approved = approvePaymentReceiptUseCase.approve(application.getPaymentReceiptId(), persistAdministrativeReviewer().getId(), PaymentVerification.none());
 
         assertThat(approved.getStatus()).isEqualTo(BankTransferReceiptStatus.APPROVED);
         assertThatInvoice(invoiceRepository.findById(application.getInvoiceId()).orElseThrow()).isPaid();
@@ -222,7 +222,7 @@ class CourseEnrollmentApplicationServiceTest extends AbstractIntegrationTest {
         entityManager.flush();
         CourseEnrollmentApplication application = courseEnrollmentApplicationService.requestWithPayment(signedInAs(student), new CreateCourseEnrollmentRequest(course.getId(), null), transferReceiptOf(15000), newIdempotencyKey());
 
-        BankTransferReceipt approved = approvePaymentReceiptUseCase.approve(application.getPaymentReceiptId(), persistAdministrativeReviewer(), PaymentVerification.none());
+        BankTransferReceipt approved = approvePaymentReceiptUseCase.approve(application.getPaymentReceiptId(), persistAdministrativeReviewer().getId(), PaymentVerification.none());
 
         assertThat(approved.getStatus()).isEqualTo(BankTransferReceiptStatus.APPROVED);
         assertThatInvoice(invoiceRepository.findById(application.getInvoiceId()).orElseThrow()).isPaid();
