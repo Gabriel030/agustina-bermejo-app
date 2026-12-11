@@ -122,7 +122,7 @@ export function StaffClosureSheet({ role }) {
           />
         </div>
         <p className="text-size-14 text-ink-soft">
-          {[sheet.subjectName, sheet.sectionName, sheet.programName, sheet.termLabel].filter(Boolean).join(' · ')}
+          {[sheet.subjectName, sheet.sectionName, sheet.code, sheet.programName, sheet.termLabel].filter(Boolean).join(' · ')}
           {sheet.termEndDate ? ` (cierra ${formatearFecha(sheet.termEndDate)})` : ''}
         </p>
         <p className="text-size-12 text-ink-faint">{STAFF_STATUS_DESCRIPTION[sheet.status]}</p>
