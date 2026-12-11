@@ -67,7 +67,7 @@ public class SelectPaymentPlanForCourseTransaction {
             guard.validateScope(request.scopeMonths(), recurringFeeWindowService.remainingInvoices(courseEnrollment));
             selection.setScopeMonths(request.scopeMonths());
         }
-        selection.setCreatedBy(currentActorFinder.currentPerson());
+        selection.setCreatedByPersonId(currentActorFinder.currentPersonId());
         PaymentPlanSelection saved = paymentPlanSelectionRepository.save(selection);
         cohortPromotionAcquirer.acquireWhenEligible(courseEnrollment, saved);
         return saved;

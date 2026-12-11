@@ -6,13 +6,13 @@ import com.red_escuela.backend.billing.authorization.domain.AuthorizationRequest
 import com.red_escuela.backend.billing.authorization.domain.AuthorizationRequestNotFoundException;
 import com.red_escuela.backend.billing.authorization.domain.OwnAuthorizationRequestDecisionException;
 import com.red_escuela.backend.billing.operation.AuthorizationRole;
-import com.red_escuela.backend.identity.entity.Person;
 import com.red_escuela.backend.shared.permission.PermissionGate;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
 
+import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -44,17 +44,17 @@ public class AuthorizationCallerAccess {
         }
     }
 
-    public void requireMayDecide(AuthorizationRequest request, Person decider) {
+    public void requireMayDecide(AuthorizationRequest request, Long deciderPersonId) {
         if (!AuthorizationRole.DIRECTOR.isSatisfiedByAnyOf(currentRoleNames())) {
             throw new AuthorizationRequestAccessDeniedException(request.getId());
         }
-        if (request.getRequestedBy().getId().equals(decider.getId())) {
+        if (Objects.equals(request.getRequestedByPersonId(), deciderPersonId)) {
             throw new OwnAuthorizationRequestDecisionException(request.getId());
         }
     }
 
-    public void requireIsRequester(AuthorizationRequest request, Person person) {
-        if (!request.getRequestedBy().getId().equals(person.getId())) {
+    public void requireIsRequester(AuthorizationRequest request, Long personId) {
+        if (!Objects.equals(request.getRequestedByPersonId(), personId)) {
             throw new AuthorizationRequestNotFoundException(request.getId());
         }
     }
@@ -77,7 +77,7 @@ public class AuthorizationCallerAccess {
         }
 
         public boolean includes(AuthorizationRequest request) {
-            return onlyRequestedBy == null || onlyRequestedBy.equals(request.getRequestedBy().getId());
+            return onlyRequestedBy == null || onlyRequestedBy.equals(request.getRequestedByPersonId());
         }
     }
 }

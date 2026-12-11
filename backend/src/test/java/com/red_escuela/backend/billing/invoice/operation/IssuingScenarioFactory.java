@@ -181,14 +181,14 @@ public class IssuingScenarioFactory {
             option.setProgramId(program.getId());
             option.setDescription("Plan");
             option.setCadence(PaymentPlanCadence.MONTHLY);
-            option.setCreatedBy(entityManager.getReference(Person.class, offering.directorId()));
+            option.setCreatedByPersonId(offering.directorId());
             entityManager.persist(option);
             PaymentPlanSelection selection = new PaymentPlanSelection();
             selection.setProgramEnrollment(enrollment);
             selection.setPaymentPlanOption(option);
             selection.setEffectiveFrom(YearMonth.of(2027, 2));
             selection.setScopeMonths(10);
-            selection.setCreatedBy(entityManager.getReference(Person.class, offering.directorId()));
+            selection.setCreatedByPersonId(offering.directorId());
             entityManager.persist(selection);
             return new Learner(student.getId(), enrollment.getId(), selection.getId());
         });

@@ -5,7 +5,6 @@ import com.red_escuela.backend.billing.authorization.domain.AuthorizationRequest
 import com.red_escuela.backend.billing.authorization.domain.AuthorizationResumeOutcome;
 import com.red_escuela.backend.billing.authorization.repository.AuthorizationRequestRepository;
 import com.red_escuela.backend.billing.operation.AuthorizationRequestObservers;
-import com.red_escuela.backend.identity.entity.Person;
 import com.red_escuela.backend.identity.api.CurrentActorFinder;
 import com.red_escuela.backend.shared.exception.BadRequestException;
 import com.red_escuela.backend.shared.exception.ConflictException;
@@ -55,10 +54,10 @@ public class AuthorizationRequestDecider {
     public AuthorizationRequest reject(Long id, String decisionReason) {
         return decisionTransaction.execute(status -> {
             AuthorizationRequest request = findRequest(id);
-            Person decider = currentActorFinder.currentPerson();
-            callerAccess.requireMayDecide(request, decider);
-            request.reject(decider, decisionReason, Instant.now(clock));
-            observers.afterRejected(id, request.getOperationType(), decider.getId(), decisionReason);
+            Long deciderPersonId = currentActorFinder.currentPersonId();
+            callerAccess.requireMayDecide(request, deciderPersonId);
+            request.reject(deciderPersonId, decisionReason, Instant.now(clock));
+            observers.afterRejected(id, request.getOperationType(), deciderPersonId, decisionReason);
             return repository.save(request);
         });
     }
@@ -66,19 +65,19 @@ public class AuthorizationRequestDecider {
     public AuthorizationRequest withdraw(Long id) {
         return decisionTransaction.execute(status -> {
             AuthorizationRequest request = findRequest(id);
-            Person requester = currentActorFinder.currentPerson();
-            callerAccess.requireIsRequester(request, requester);
-            request.withdraw(requester, Instant.now(clock));
-            observers.afterWithdrawn(id, request.getOperationType(), requester.getId());
+            Long requesterPersonId = currentActorFinder.currentPersonId();
+            callerAccess.requireIsRequester(request, requesterPersonId);
+            request.withdraw(requesterPersonId, Instant.now(clock));
+            observers.afterWithdrawn(id, request.getOperationType(), requesterPersonId);
             return repository.save(request);
         });
     }
 
     private void approve(Long id, String decisionReason) {
         AuthorizationRequest request = findRequest(id);
-        Person decider = currentActorFinder.currentPerson();
-        callerAccess.requireMayDecide(request, decider);
-        request.approve(decider, decisionReason, Instant.now(clock));
+        Long deciderPersonId = currentActorFinder.currentPersonId();
+        callerAccess.requireMayDecide(request, deciderPersonId);
+        request.approve(deciderPersonId, decisionReason, Instant.now(clock));
         repository.save(request);
     }
 
@@ -91,7 +90,7 @@ public class AuthorizationRequestDecider {
     private void recordRejectedOnResume(Long id, String rejectionMessage) {
         AuthorizationRequest request = findRequest(id);
         request.recordResumeOutcome(AuthorizationResumeOutcome.REJECTED_ON_RESUME);
-        observers.afterResumeRejected(id, request.getOperationType(), request.getDecidedBy().getId(), rejectionMessage);
+        observers.afterResumeRejected(id, request.getOperationType(), request.getDecidedByPersonId(), rejectionMessage);
         repository.save(request);
     }
 
