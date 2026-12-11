@@ -172,3 +172,5 @@ Billing tiene tres modos (`BillingMode`): `OFF`, `MIRROR` y `FULL`. Con `OFF` to
 | StudentPaymentController | previewCashPayment | POST | `/students/{studentId}/cash-payments/preview` | READ | Vista previa de un pago en efectivo: PreviewCashPaymentService es de solo lectura |
 | AnnualUpfrontCashPaymentController | registerAnnualUpfrontCashPayment | POST | `/students/{studentId}/annual-upfront-requests/{requestId}/cash-payment` | WRITE | Registra el cobro en efectivo del pago anual |
 | StudentPaymentController | listPaymentsOfStudent | GET | `/students/{studentId}/payments` | READ | Lectura |
+| ExamDebtCapController | get | GET | `/exam-debt-cap` | READ | Lectura |
+| ExamDebtCapController | change | PUT | `/exam-debt-cap` | WRITE | Modifica configuración |

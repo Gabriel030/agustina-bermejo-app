@@ -4,6 +4,7 @@ import com.red_escuela.backend.billing.examdebtcap.dto.ChangeExamDebtCapRequest;
 import com.red_escuela.backend.billing.examdebtcap.dto.ExamDebtCapResponse;
 import com.red_escuela.backend.billing.examdebtcap.usecase.ChangeExamDebtCapUseCase;
 import com.red_escuela.backend.billing.examdebtcap.usecase.GetExamDebtCapUseCase;
+import com.red_escuela.backend.shared.module.BillingMode;
 import com.red_escuela.backend.shared.module.RequiresModule;
 import com.red_escuela.backend.shared.permission.RequiresPermission;
 import jakarta.validation.Valid;
@@ -30,6 +31,7 @@ public class ExamDebtCapController {
         return ExamDebtCapResponse.from(getUseCase.getExamDebtCap());
     }
 
+    @RequiresModule(value = RequiresModule.BILLING, minMode = BillingMode.FULL)
     @PutMapping("/exam-debt-cap")
     @RequiresPermission(code = "billing.change_exam_debt_cap")
     public ExamDebtCapResponse change(@Valid @RequestBody ChangeExamDebtCapRequest request) {
