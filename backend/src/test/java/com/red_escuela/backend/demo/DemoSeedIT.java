@@ -192,7 +192,7 @@ class DemoSeedIT extends AbstractIntegrationTest {
             long enrollmentId = sectionEnrollments.get(sectionPosition).get("id").asLong();
             DemoAcademicProfile profile = DemoAcademicProfile.of(enrollmentId);
             assertThat(api.get(DemoPersona.ADMIN, "/section-enrollments/" + enrollmentId + "/grade-items"))
-                    .hasSize(profile.examScores().size());
+                    .hasSize(profile.examScores(2).size());
             JsonNode attendance = api.get(username, "/me/section-enrollments/" + enrollmentId + "/attendance");
             assertThat(attendance).hasSize(DemoAttendanceSeedStep.CLASSES_PER_SECTION);
             assertThat(attendance.valueStream().filter(record -> "ABSENT".equals(record.path("status").asString(""))).count())

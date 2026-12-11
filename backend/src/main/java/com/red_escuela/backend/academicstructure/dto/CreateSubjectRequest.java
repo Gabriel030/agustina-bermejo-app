@@ -2,6 +2,7 @@ package com.red_escuela.backend.academicstructure.dto;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import com.red_escuela.backend.academicstructure.entity.GradeMode;
+import com.red_escuela.backend.academicstructure.entity.SubjectPeriodType;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Positive;
 import jakarta.validation.constraints.PositiveOrZero;
@@ -14,5 +15,11 @@ public record CreateSubjectRequest(
         @PositiveOrZero @Schema(requiredMode = Schema.RequiredMode.NOT_REQUIRED) Integer weeklyHours,
         @PositiveOrZero @Schema(requiredMode = Schema.RequiredMode.NOT_REQUIRED) Integer weeklyHoursLab,
         @Schema(requiredMode = Schema.RequiredMode.NOT_REQUIRED) GradeMode gradeMode,
-        @Positive @Schema(requiredMode = Schema.RequiredMode.NOT_REQUIRED) Integer maxFinalExamAttempts) {
+        @Positive @Schema(requiredMode = Schema.RequiredMode.NOT_REQUIRED) Integer maxFinalExamAttempts,
+        @Schema(requiredMode = Schema.RequiredMode.NOT_REQUIRED) Long evaluationSchemeId,
+        @Schema(requiredMode = Schema.RequiredMode.NOT_REQUIRED) SubjectPeriodType periodType) {
+    public CreateSubjectRequest(String name, String code, String description, Integer weeklyHours, Integer weeklyHoursLab,
+                                GradeMode gradeMode, Integer maxFinalExamAttempts) {
+        this(name, code, description, weeklyHours, weeklyHoursLab, gradeMode, maxFinalExamAttempts, null, null);
+    }
 }

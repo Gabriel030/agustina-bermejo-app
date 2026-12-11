@@ -6,7 +6,8 @@ import com.red_escuela.backend.academicstructure.entity.Subject;
 public record SubjectResponse(
         Long id, String code, String name, @Schema(nullable = true) String description,
         Integer weeklyHours, @Schema(nullable = true) Integer weeklyHoursLab, String gradeMode,
-        Integer maxFinalExamAttempts, String status, @Schema(nullable = true) String rejectionReason) {
+        Integer maxFinalExamAttempts, String status, @Schema(nullable = true) String rejectionReason,
+        @Schema(nullable = true) Long evaluationSchemeId, @Schema(nullable = true) String periodType) {
 
     public static SubjectResponse from(Subject subject) {
         return new SubjectResponse(
@@ -15,6 +16,7 @@ public record SubjectResponse(
                 subject.getGradeMode() == null ? null : subject.getGradeMode().name(),
                 subject.getMaxFinalExamAttempts(),
                 subject.getStatus() == null ? null : subject.getStatus().name(),
-                subject.getRejectionReason());
+                subject.getRejectionReason(), subject.getEvaluationSchemeId(),
+                subject.getPeriodType() == null ? null : subject.getPeriodType().name());
     }
 }
