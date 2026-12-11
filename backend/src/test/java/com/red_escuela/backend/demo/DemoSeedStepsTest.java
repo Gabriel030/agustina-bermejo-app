@@ -25,7 +25,7 @@ class DemoSeedStepsTest {
         scanner.addIncludeFilter(new AssignableTypeFilter(DemoSeedStep.class));
         Set<BeanDefinition> stepClasses = scanner.findCandidateComponents(DemoSeedStep.class.getPackageName());
 
-        assertThat(stepClasses).hasSize(5);
+        assertThat(stepClasses).hasSize(6);
         for (BeanDefinition definition : stepClasses) {
             Class<?> stepClass = Class.forName(definition.getBeanClassName());
             assertThat(stepClass.isAnnotationPresent(Component.class)).isTrue();
@@ -36,7 +36,7 @@ class DemoSeedStepsTest {
     @Test
     void seedStepsHaveDistinctOrdersAndRunAfterEachOther() {
         List<Integer> orders = List.of(DemoPeopleSeedStep.STEP_ORDER, DemoAcademicOfferSeedStep.STEP_ORDER, DemoEnrollmentSeedStep.STEP_ORDER,
-                DemoAttendanceSeedStep.STEP_ORDER, DemoEvaluationSeedStep.STEP_ORDER);
+                DemoAttendanceSeedStep.STEP_ORDER, DemoEvaluationSeedStep.STEP_ORDER, DemoCourseBillingSeedStep.STEP_ORDER);
 
         assertThat(orders).doesNotHaveDuplicates().isSorted();
     }

@@ -14,6 +14,7 @@ import com.red_escuela.backend.identity.specialist.LocalSeedRunner;
 import com.red_escuela.backend.identity.specialist.PersonFactory;
 import com.red_escuela.backend.testsupport.NightlyTest;
 import com.red_escuela.backend.testsupport.SlowTest;
+import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.TestInstance;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -25,6 +26,8 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.TestPropertySource;
+
+import java.time.LocalDate;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @ActiveProfiles({"test", "demo"})
@@ -59,11 +62,27 @@ abstract class AbstractFullDemoSeedIT extends AbstractIntegrationTest {
     @Autowired
     private DemoSeedRunner demoSeedRunner;
 
+    @Autowired
+    private DemoClock demoClock;
+
     protected DemoHttpClient api;
     protected long seedMillis;
 
+    protected LocalDate pinnedSeedDay() {
+        return null;
+    }
+
+    @AfterAll
+    void releaseTheClock() {
+        demoClock.backToPresent();
+    }
+
     @BeforeAll
     void seedFullDatasetOnce() {
+        LocalDate pinnedDay = pinnedSeedDay();
+        if (pinnedDay != null) {
+            demoClock.travelTo(pinnedDay);
+        }
         jdbcTemplate.queryForObject("select setval(pg_get_serial_sequence('student', 'id'), 5000)", Long.class);
         LocalSeedRunner localSeedRunner = new LocalSeedRunner(personRepository, roleRepository, personFactory, passwordEncoder);
         new DemoLearnerAccountsSeeder(localSeedRunner, personRepository, roleRepository, personFactory, passwordEncoder,

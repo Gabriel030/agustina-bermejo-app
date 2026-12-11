@@ -147,7 +147,7 @@ jobs:
 
       - name: Seed the demo with the ci dataset, the educational seed and the full dataset
         working-directory: backend
-        run: ./mvnw -B test -Dtest=DemoSeedIT,DemoEducationalSeedIT,DemoFullSeedIT -Dsurefire.failIfNoSpecifiedTests=false -Darchunit.freeze.store.default.allowStoreUpdate=false -Dtest.exploration=nightly -Dtest.excludedGroups=none
+        run: ./mvnw -B test -Dtest=DemoSeedIT,DemoEducationalSeedIT,DemoFullSeedIT,DemoCourseBillingSeedIT -Dsurefire.failIfNoSpecifiedTests=false -Darchunit.freeze.store.default.allowStoreUpdate=false -Dtest.exploration=nightly -Dtest.excludedGroups=none
 
       - name: Verify the seed tests ran and were not skipped
         if: always()

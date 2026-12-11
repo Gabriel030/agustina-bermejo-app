@@ -1,12 +1,16 @@
 package com.red_escuela.backend.demo.infrastructure;
 
 import com.red_escuela.backend.demo.DemoPersona;
+import org.springframework.core.io.ByteArrayResource;
 import org.springframework.http.MediaType;
+import org.springframework.util.LinkedMultiValueMap;
+import org.springframework.util.MultiValueMap;
 import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientResponseException;
 import tools.jackson.databind.JsonNode;
 
+import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.function.Supplier;
@@ -25,6 +29,34 @@ public class DemoHttpClient {
                 .header("Authorization", "Bearer " + tokenFor(username))
                 .contentType(MediaType.APPLICATION_JSON)
                 .body(body == null ? Map.of() : body)
+                .retrieve()
+                .body(JsonNode.class));
+    }
+
+    public JsonNode post(String username, String path, Object body, String idempotencyKey) {
+        return describingFailure("POST", path, () -> restClient.post().uri(path)
+                .header("Authorization", "Bearer " + tokenFor(username))
+                .header("Idempotency-Key", idempotencyKey)
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(body == null ? Map.of() : body)
+                .retrieve()
+                .body(JsonNode.class));
+    }
+
+    public JsonNode postPdfReceipt(String username, String path, Map<String, String> fields, String idempotencyKey) {
+        MultiValueMap<String, Object> parts = new LinkedMultiValueMap<>();
+        fields.forEach(parts::add);
+        parts.add("file", new ByteArrayResource(("%PDF-1.4 " + idempotencyKey).getBytes(StandardCharsets.UTF_8)) {
+            @Override
+            public String getFilename() {
+                return "comprobante.pdf";
+            }
+        });
+        return describingFailure("POST", path, () -> restClient.post().uri(path)
+                .header("Authorization", "Bearer " + tokenFor(username))
+                .header("Idempotency-Key", idempotencyKey)
+                .contentType(MediaType.MULTIPART_FORM_DATA)
+                .body(parts)
                 .retrieve()
                 .body(JsonNode.class));
     }
