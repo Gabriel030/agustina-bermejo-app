@@ -55,7 +55,7 @@ class GatewayPaymentArrivedWithGatewayDisabledNotificationListenerIT extends Abs
             person.setEmail(dni + "@example.com");
             person.setAddress(address);
             person.setStatus(StatusType.ACTIVE);
-            person.getRoles().add(roleRepository.findByName("PRECEPTOR").orElseThrow());
+            person.getRoles().add(roleRepository.findByName("ADMINISTRATIVO").orElseThrow());
             entityManager.persist(person);
             return person;
         });

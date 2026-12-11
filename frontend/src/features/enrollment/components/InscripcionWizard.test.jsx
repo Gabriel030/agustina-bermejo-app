@@ -433,6 +433,20 @@ describe('InscripcionWizard validation with zod', () => {
     expect(screen.getByText('Revisá los datos del comprobante.')).toBeInTheDocument();
   });
 
+  it('tells the student the debt block rejected the request before paying', async () => {
+    server.use(
+      http.put(`${API}/me`, () => HttpResponse.json({})),
+      http.post(`${API}/me/course-enrollments`, () => HttpResponse.json(errorBody('SUBJECT_ENROLLMENT_BLOCKED_BY_DEBT'), { status: 409 })),
+    );
+    const user = userEvent.setup();
+    const { container } = renderWizard('curso');
+    await goToPaymentStep(user);
+    await fillReceipt(user, container);
+    await user.click(sendButton());
+
+    expect(await screen.findByText(/No podés anotarte: tenés documentos vencidos/)).toBeInTheDocument();
+  });
+
   it('explains a duplicated transfer and reuses the idempotency key only while the data is unchanged', async () => {
     const keys = [];
     server.use(

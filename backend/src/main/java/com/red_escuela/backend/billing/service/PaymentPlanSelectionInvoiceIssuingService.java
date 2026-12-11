@@ -4,7 +4,7 @@ import com.red_escuela.backend.billing.invoice.domain.InvoiceIssuingReason;
 import com.red_escuela.backend.billing.planning.domain.MonthlyInvoicePlan;
 import com.red_escuela.backend.billing.planning.domain.InvoicePlanningScope;
 import com.red_escuela.backend.billing.planning.service.ProgramMonthlyInvoicePlanner;
-import com.red_escuela.backend.enrollment.entity.ProgramEnrollment;
+import com.red_escuela.backend.enrollment.api.ProgramEnrollmentBilling;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -24,8 +24,8 @@ public class PaymentPlanSelectionInvoiceIssuingService {
     }
 
     @Transactional
-    public void issueInvoicesForNewPaymentPlan(ProgramEnrollment programEnrollment, YearMonth month, LocalDate today) {
-        InvoicePlanningContextLoader.PlanningContext context = contextLoader.load(programEnrollment, month, today);
+    public void issueInvoicesForNewPaymentPlan(ProgramEnrollmentBilling programEnrollment, YearMonth month, LocalDate today) {
+        InvoicePlanningContextLoader.PlanningContext context = contextLoader.load(programEnrollment.id(), month, today);
         MonthlyInvoicePlan plan = planner.planInvoicesForMonth(context.facts(), InvoicePlanningScope.ALL, true);
         plannedInvoiceIssuingService.issuePlannedProgramInvoices(programEnrollment, context.selection(), plan, InvoiceIssuingReason.PAYMENT_PLAN_SELECTION, true);
     }

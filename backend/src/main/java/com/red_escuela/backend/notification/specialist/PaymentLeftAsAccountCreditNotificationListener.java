@@ -45,6 +45,6 @@ public class PaymentLeftAsAccountCreditNotificationListener {
                 NotificationType.PAYMENT_LEFT_AS_ACCOUNT_CREDIT,
                 "Un pago de Mercado Pago de " + event.currency() + " " + event.amount() + " llegó sobre la factura " + event.reportedInvoiceId()
                         + " que ya no estaba pendiente; quedó como saldo a favor del alumno. Revisá si corresponde devolverlo.",
-                List.of(NotificationTopic.ENROLLMENT_SECRETARIAT), "Payment", event.paymentId())));
+                List.of(NotificationTopic.COLLECTION_SUPERVISION), "Payment", event.paymentId())));
     }
 }

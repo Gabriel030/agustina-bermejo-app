@@ -11,7 +11,7 @@ import com.red_escuela.backend.billing.planning.policy.EnrollmentFeeSlotPlanning
 import com.red_escuela.backend.billing.planning.service.EnrollmentFeeChargeFactory;
 import com.red_escuela.backend.billing.service.InvoicePlanningContextLoader;
 import com.red_escuela.backend.enrollment.api.ProgramEnrollmentFinder;
-import com.red_escuela.backend.enrollment.entity.ProgramEnrollment;
+import com.red_escuela.backend.enrollment.api.ProgramEnrollmentBilling;
 import com.red_escuela.backend.shared.domain.statemachine.StatusChangeActor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -46,18 +46,18 @@ public class AdvanceEnrollmentFeeRequestAssembler {
 
     @Transactional(readOnly = true)
     public AdvanceEnrollmentFeeRequest assembleForStudent(Long enrollmentId, Long studentId, StatusChangeActor requestedBy) {
-        return assemble(enrollmentFinder.requireOwnedBy(enrollmentId, studentId), requestedBy);
+        return assemble(enrollmentFinder.requireBillingOwnedBy(enrollmentId, studentId), requestedBy);
     }
 
     @Transactional(readOnly = true)
     public AdvanceEnrollmentFeeRequest assembleForStaff(Long enrollmentId, StatusChangeActor requestedBy) {
-        return assemble(enrollmentFinder.find(enrollmentId), requestedBy);
+        return assemble(enrollmentFinder.requireBilling(enrollmentId), requestedBy);
     }
 
-    private AdvanceEnrollmentFeeRequest assemble(ProgramEnrollment enrollment, StatusChangeActor requestedBy) {
+    private AdvanceEnrollmentFeeRequest assemble(ProgramEnrollmentBilling enrollment, StatusChangeActor requestedBy) {
         LocalDate today = LocalDate.now(clock);
         YearMonth currentMonth = YearMonth.from(today);
-        InvoicePlanningContextLoader.PlanningContext context = contextLoader.load(enrollment, currentMonth, today);
+        InvoicePlanningContextLoader.PlanningContext context = contextLoader.load(enrollment.id(), currentMonth, today);
         ProgramInvoicePlanningFacts facts = context.facts();
         YearCycle nextCycle = facts.cycles().all().stream().filter(cycle -> cycle.start().isAfter(currentMonth)).findFirst()
                 .orElseThrow(() -> new AdvanceEnrollmentFeeNotAvailableException(NOT_CONFIGURED_CODE, NOT_CONFIGURED_CODE));
@@ -70,7 +70,7 @@ public class AdvanceEnrollmentFeeRequestAssembler {
         }
         PlannedInvoice charge = chargeFactory.createEnrollmentFeeCharge(EnrollmentFeeSlotPlanningContext.of(facts, nextCycle, FIRST_SLOT, false));
         InvoiceIssuingRequest request = InvoiceIssuingRequestFactory.createAdvanceEnrollmentFeeRequest(enrollment, context.selection(), charge, requestedBy);
-        log.info("Matrícula anticipada solicitada: inscripcion={}, plantilla={}, matricula={}, periodo={}", enrollment.getId(), nextCycle.templateId(), FIRST_SLOT, charge.period());
+        log.info("Matrícula anticipada solicitada: inscripcion={}, plantilla={}, matricula={}, periodo={}", enrollment.id(), nextCycle.templateId(), FIRST_SLOT, charge.period());
         return AdvanceEnrollmentFeeRequest.toIssue(request);
     }
 

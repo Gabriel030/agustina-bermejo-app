@@ -146,14 +146,14 @@ class AnnualUpfrontDeadlineExpiryIT extends AbstractAnnualUpfrontRequestIT {
         requestTheYear();
         ProgramEnrollment enrollment = enrollmentRepository.findById(learner.programEnrollmentId()).orElseThrow();
 
-        var waiting = transactionTemplate.execute(status -> planningLoader.load(enrollment, YearMonth.of(2027, 3), LocalDate.of(2027, 3, 2)).facts());
+        var waiting = transactionTemplate.execute(status -> planningLoader.load(enrollment.getId(), YearMonth.of(2027, 3), LocalDate.of(2027, 3, 2)).facts());
 
         assertThat(waiting.annualUpfrontAwaitingPaymentPeriods()).contains(YearMonth.of(2027, 3), YearMonth.of(2027, 12)).hasSize(10);
 
         MutableClock.INSTANCE.setDateTime(LocalDateTime.of(2027, 3, 4, 10, 1));
         expirer.expireRequestsPastDeadline();
 
-        var afterExpiry = transactionTemplate.execute(status -> planningLoader.load(enrollment, YearMonth.of(2027, 3), LocalDate.of(2027, 3, 4)).facts());
+        var afterExpiry = transactionTemplate.execute(status -> planningLoader.load(enrollment.getId(), YearMonth.of(2027, 3), LocalDate.of(2027, 3, 4)).facts());
         assertThat(afterExpiry.annualUpfrontAwaitingPaymentPeriods()).isEmpty();
     }
 
