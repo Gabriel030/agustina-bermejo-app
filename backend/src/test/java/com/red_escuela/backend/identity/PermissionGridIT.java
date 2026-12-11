@@ -150,6 +150,12 @@ class PermissionGridIT extends AbstractIntegrationTest {
     }
 
     @Test
+    void unusedCertificatePermissionsAreNotInTheCatalogNorGranted() {
+        assertThat(jdbcTemplate.queryForObject("select count(*) from permission where code in ('certificate.approve', 'certificate.audit_view')", Integer.class)).isZero();
+        assertThat(jdbcTemplate.queryForObject("select count(*) from role_permission rp left join permission p on p.id = rp.permission_id where p.id is null", Integer.class)).isZero();
+    }
+
+    @Test
     void nonSensitivePermissionStillEditsWithoutConfirmation() throws Exception {
         assertThat(updateGrid(body("PRECEPTOR", true, "announcement.read", "Sin confirmacion reforzada"))).isEqualTo(200);
         jdbcTemplate.update("delete from role_permission where role = 'PRECEPTOR' and permission_id = (select id from permission where code = 'announcement.read')");
@@ -263,7 +269,7 @@ void anIrrevocableReadPermissionCanStillBeDelegatedToAnotherRole() throws Except
     void gridAndCatalogExposeTheSeedGroupedByModuleWithDirectorHoldingEverything() throws Exception {
         mockMvc.perform(get("/permissions/catalog").with(user("director-it").roles("DIRECTOR")))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.modules[?(@.module=='certificate')].permissions.length()").value(org.hamcrest.Matchers.contains(27)))
+                .andExpect(jsonPath("$.modules[?(@.module=='certificate')].permissions.length()").value(org.hamcrest.Matchers.contains(25)))
                 .andExpect(jsonPath("$.modules[?(@.module=='audit')].permissions[0].code").value(org.hamcrest.Matchers.contains("audit.read")));
         mockMvc.perform(get("/permissions/grid").with(user("director-it").roles("DIRECTOR")))
                 .andExpect(status().isOk())
