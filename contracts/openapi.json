@@ -19538,7 +19538,7 @@
             "type" : "integer"
           }
         },
-        "required" : [ "kind", "name", "previousHolders", "status", "studentCount", "targetId" ],
+        "required" : [ "kind", "name", "previousHolders", "status", "targetId" ],
         "type" : "object"
       },
       "UnreadNotificationCountResponse" : {

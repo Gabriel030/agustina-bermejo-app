@@ -117,7 +117,7 @@ export function CoverageTargetsTable({ targets, isLoading, selection, onToggleTa
       id: 'students',
       header: 'Alumnos',
       accessorKey: 'studentCount',
-      cell: ({ row }) => <span className="text-size-14 text-ink">{row.original.studentCount}</span>,
+      cell: ({ row }) => <span className="text-size-14 text-ink">{row.original.studentCount ?? '—'}</span>,
       enableSorting: false,
     },
     {
