@@ -27,6 +27,8 @@ function subject(extra = {}) {
     maxFinalExamAttempts: 3,
     status: 'ACTIVE',
     rejectionReason: null,
+    enrollmentDebtBlock: { mode: 'GENERAL', cap: null },
+    finalDebtBlock: { mode: 'GENERAL', cap: null },
     ...extra,
   };
 }
