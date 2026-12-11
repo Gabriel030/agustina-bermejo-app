@@ -24,8 +24,16 @@ function config(id, status, extra = {}) {
   return { id, subjectSectionId: id, subjectName: `Materia ${id}`, sectionName: 'Comisión A', status, instructors: [], courseSectionId: null, sectionKind: 'PROGRAM', ...CURRENT_TERM, ...extra };
 }
 
-function serve(sections, configs = []) {
+function progress(sectionId, overrides = {}) {
+  return {
+    kind: 'PROGRAM', sectionId, unpublishedGradeCount: 0, unpublishedAssessmentName: null,
+    lastUntakenClassDate: null, result: null, ...overrides,
+  };
+}
+
+function serve(sections, configs = [], progressList = []) {
   server.use(
+    http.get(`${API}/me/teaching-sections/progress`, () => HttpResponse.json(progressList)),
     http.get(`${API}/me/teaching-sections`, () => HttpResponse.json(sections)),
     http.get(`${API}/me/section-evaluation-configs`, () => HttpResponse.json(configs)),
   );
@@ -149,5 +157,111 @@ describe('DocenteMisComisiones', () => {
     renderWithProviders(<DocenteMisComisiones />);
 
     expect(await screen.findByText('Todavía no tenés comisiones para mostrar')).toBeInTheDocument();
+  });
+
+  it('showsUnpublishedGradesWithTheirActionAndCountsThemAsAttention', async () => {
+    serve(
+      [section(1, 'Con notas'), section(2, 'Al día')],
+      [],
+      [progress(1, { unpublishedGradeCount: 22, unpublishedAssessmentName: '1er parcial' })],
+    );
+
+    renderWithProviders(<DocenteMisComisiones />);
+
+    expect(await screen.findByText('1 requiere tu atención')).toBeInTheDocument();
+    const row = screen.getByRole('link', { name: 'Con notas · Comisión A' }).closest('tr');
+    expect(row).toHaveTextContent('Notas sin publicar');
+    expect(row).toHaveTextContent('1er parcial · 22 notas');
+    expect(within(row).getByRole('link', { name: 'Publicar' })).toHaveAttribute('href', '/docente/mis-comisiones/1?tab=notas');
+  });
+
+  it('linksCourseGradesToTheCourseDetailNotesTab', async () => {
+    serve(
+      [section(5, 'Curso', { type: 'COURSE' })],
+      [],
+      [progress(5, { kind: 'COURSE', unpublishedGradeCount: 1, unpublishedAssessmentName: 'TP 2' })],
+    );
+
+    renderWithProviders(<DocenteMisComisiones />);
+
+    const row = (await screen.findByRole('link', { name: 'Curso · Comisión A' })).closest('tr');
+    expect(row).toHaveTextContent('TP 2 · 1 nota');
+    expect(within(row).getByRole('link', { name: 'Publicar' })).toHaveAttribute('href', '/docente/mis-comisiones/5?type=COURSE&tab=notas');
+  });
+
+  it('showsUntakenAttendanceWithLinkToTakeIt', async () => {
+    serve(
+      [section(3, 'Sin asistencia', { type: 'COURSE' })],
+      [],
+      [progress(3, { kind: 'COURSE', lastUntakenClassDate: '2026-10-01' })],
+    );
+
+    renderWithProviders(<DocenteMisComisiones />);
+
+    const row = (await screen.findByRole('link', { name: 'Sin asistencia · Comisión A' })).closest('tr');
+    expect(row).toHaveTextContent('Asistencia sin tomar');
+    expect(row).toHaveTextContent('Clase del 01/10');
+    expect(within(row).getByRole('link', { name: 'Tomar' })).toHaveAttribute('href', '/docente/tomar-asistencia?seccion=COURSE-3');
+  });
+
+  it('ordersPendingsByPriorityAndKeepsLateAndRejectedAboveProgress', async () => {
+    serve(
+      [section(1, 'Asistencia'), section(2, 'Notas'), section(3, 'Rechazada'), section(4, 'Sin enviar'), section(5, 'Al día')],
+      [config(3, 'REJECTED', { rejectionReason: 'Falta una fecha' }), config(4, 'DRAFT')],
+      [
+        progress(1, { lastUntakenClassDate: '2026-10-01' }),
+        progress(2, { unpublishedGradeCount: 3, unpublishedAssessmentName: 'TP 1', lastUntakenClassDate: '2026-10-01' }),
+        progress(3, { unpublishedGradeCount: 9, unpublishedAssessmentName: 'TP 1' }),
+      ],
+    );
+
+    renderWithProviders(<DocenteMisComisiones />);
+
+    expect(await screen.findByText('4 requieren tu atención')).toBeInTheDocument();
+    const links = screen.getAllByRole('link', { name: / · Comisión A$/ });
+    expect(links.map((link) => link.textContent)).toEqual([
+      'Rechazada · Comisión A',
+      'Notas · Comisión A',
+      'Asistencia · Comisión A',
+      'Sin enviar · Comisión A',
+      'Al día · Comisión A',
+    ]);
+    expect(links[0].closest('tr')).toHaveTextContent('Rechazada');
+    expect(links[1].closest('tr')).toHaveTextContent('Notas sin publicar');
+  });
+
+  it('showsTheResultOfClosedSectionsInTheHistory', async () => {
+    const user = userEvent.setup();
+    serve(
+      [section(1, 'Con acta', OLD_TERM), section(2, 'Sin acta', OLD_TERM), section(3, 'Uno solo', OLD_TERM)],
+      [],
+      [
+        progress(1, { result: { approved: 21, toFinal: 5, free: 2 } }),
+        progress(3, { result: { approved: 1, toFinal: 0, free: 1 } }),
+      ],
+    );
+
+    renderWithProviders(<DocenteMisComisiones />);
+
+    await user.click(await screen.findByRole('tab', { name: /Historial/ }));
+
+    expect(screen.getByRole('columnheader', { name: /Resultado/ })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Con acta · Comisión A' }).closest('tr')).toHaveTextContent('21 aprobados · 5 a final · 2 libres');
+    expect(screen.getByRole('link', { name: 'Sin acta · Comisión A' }).closest('tr')).toHaveTextContent('Sin resultado');
+    expect(screen.getByRole('link', { name: 'Uno solo · Comisión A' }).closest('tr')).toHaveTextContent('1 aprobado · 0 a final · 1 libre');
+  });
+
+  it('degradesWithoutProgressWhenTheProgressEndpointFails', async () => {
+    const user = userEvent.setup();
+    serve([section(1, 'Vigente'), section(2, 'Terminada', OLD_TERM)], [config(1, 'APPROVED')]);
+    server.use(http.get(`${API}/me/teaching-sections/progress`, () => new HttpResponse(null, { status: 500 })));
+
+    renderWithProviders(<DocenteMisComisiones />);
+
+    const row = (await screen.findByRole('link', { name: 'Vigente · Comisión A' }, { timeout: 5000 })).closest('tr');
+    expect(row).toHaveTextContent('Al día');
+    expect(screen.queryByText('No pudimos cargar tus comisiones')).not.toBeInTheDocument();
+    await user.click(screen.getByRole('tab', { name: /Historial/ }));
+    expect(screen.getByRole('link', { name: 'Terminada · Comisión A' }).closest('tr')).not.toHaveTextContent('Sin resultado');
   });
 });

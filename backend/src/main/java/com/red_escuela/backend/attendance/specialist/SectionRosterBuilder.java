@@ -38,7 +38,7 @@ public class SectionRosterBuilder {
         return enrollments.stream()
                 .map(enrollment -> buildEntry(enrollment.getId(), enrollment.getStudent(),
                         standings.getOrDefault(enrollment.getId(), attendanceStandingReader.emptyStanding(max)),
-                        enrollment.getAttemptNumber()))
+                        enrollment.getAttemptNumber(), enrollment.getCohortCode()))
                 .toList();
     }
 
@@ -52,7 +52,7 @@ public class SectionRosterBuilder {
         return enrollments.stream()
                 .map(enrollment -> buildEntry(enrollment.getId(), enrollment.getStudent(),
                         standings.getOrDefault(enrollment.getId(), attendanceStandingReader.emptyStanding(max)),
-                        enrollment.getAttemptNumber()))
+                        enrollment.getAttemptNumber(), null))
                 .toList();
     }
 
@@ -63,14 +63,14 @@ public class SectionRosterBuilder {
                 .toList();
     }
 
-    private RosterEntryResponse buildEntry(Long enrollmentId, Student student, AttendanceStanding standing, Integer attemptNumber) {
+    private RosterEntryResponse buildEntry(Long enrollmentId, Student student, AttendanceStanding standing, Integer attemptNumber, String cohortCode) {
         Person person = student.getPerson();
         return new RosterEntryResponse(
                 enrollmentId, student.getId(), fullName(person), person.getDni(),
                 standing.countableAbsences(), standing.presencePercent(), standing.exceedsAbsenceLimit(),
                 standing.classesHeld(), standing.maxAbsencePercent(), standing.remainingAbsences(),
                 standing.absencePercent(), standing.pendingJustificationAbsences(),
-                AttendanceStandingResponse.from(standing), attemptNumber);
+                AttendanceStandingResponse.from(standing), attemptNumber, cohortCode);
     }
 
     private String fullName(Person person) {
