@@ -1,6 +1,5 @@
 package com.red_escuela.backend.billing.entity;
 
-import com.red_escuela.backend.academicstructure.entity.Program;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
@@ -21,9 +20,8 @@ public class BillingConfigurationAlert {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "program_id", nullable = false)
-    private Program program;
+    @Column(name = "program_id", nullable = false)
+    private Long programId;
 
     @Column(name = "period", nullable = false)
     private YearMonth period;

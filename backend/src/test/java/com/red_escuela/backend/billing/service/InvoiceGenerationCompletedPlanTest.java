@@ -175,7 +175,7 @@ class InvoiceGenerationCompletedPlanTest extends AbstractIntegrationTest {
         entityManager.persist(enrollment);
 
         PaymentPlanOption option = new PaymentPlanOption();
-        option.setProgram(program);
+        option.setProgramId(program.getId());
         option.setDescription("Mensual");
         option.setCadence(PaymentPlanCadence.MONTHLY);
         option.setCreatedBy(director);

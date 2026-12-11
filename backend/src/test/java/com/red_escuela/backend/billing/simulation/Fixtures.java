@@ -168,7 +168,7 @@ public final class Fixtures {
             enrollment.setEnrollmentDate(enrolledOn.atTime(10, 0));
             entityManager.persist(enrollment);
             PaymentPlanOption option = new PaymentPlanOption();
-            option.setProgram(program);
+            option.setProgramId(program.getId());
             option.setDescription("Plan");
             option.setCadence(PaymentPlanCadence.MONTHLY);
             option.setCreatedBy(entityManager.getReference(Person.class, catalog.directorId()));

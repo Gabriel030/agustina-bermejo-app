@@ -81,8 +81,9 @@ class InvoiceSequenceLateEnrollmentTest extends AbstractInvoiceSequenceScenarioT
 
         assertThat(sequence(enrollment)).isEmpty();
         assertThat(openAlerts(career)).hasSize(1);
-        assertThat(openAlerts(career).get(0).getPeriod()).isEqualTo(YearMonth.of(2027, 2));
-        assertThat(openAlerts(career).get(0).getAffectedEnrollments()).isEqualTo(1);
+        assertThat(openAlerts(career).get(0).period()).isEqualTo(YearMonth.of(2027, 2));
+        assertThat(openAlerts(career).get(0).affectedEnrollments()).isEqualTo(1);
+        assertThat(openAlerts(career).get(0).programName()).startsWith("Carrera ");
 
         Year y27 = newYear(career, 2027, 10, 1, 2, null);
         publishYearBillingConfigured(career);

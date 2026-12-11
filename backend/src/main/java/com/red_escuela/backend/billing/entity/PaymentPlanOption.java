@@ -10,9 +10,7 @@ import org.hibernate.annotations.ColumnTransformer;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
-import com.red_escuela.backend.academicstructure.entity.Course;
 import com.red_escuela.backend.identity.entity.Person;
-import com.red_escuela.backend.academicstructure.entity.Program;
 
 @Getter
 @Setter
@@ -24,13 +22,11 @@ public class PaymentPlanOption {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "course_id")
-    private Course course;
+    @Column(name = "course_id")
+    private Long courseId;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "program_id")
-    private Program program;
+    @Column(name = "program_id")
+    private Long programId;
 
     @Column(name = "description", nullable = false, length = 200)
     private String description;

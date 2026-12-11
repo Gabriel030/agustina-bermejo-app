@@ -4,6 +4,8 @@ const WINDOW_DAYS = 30;
 const MAX_EVENTS = 5;
 
 const DESTINATIONS_BY_ROLE = {
+  preceptor: { exam: 'mesas-de-examen', enrollment: 'mesas-de-examen', start: 'periodos' },
+  docente: { exam: 'mesas-de-examen' },
   director: { exam: 'mesas-de-examen', enrollment: 'mesas-de-examen', close: 'cierres-de-comision', start: 'periodos' },
   administrativo: { exam: 'mesas-de-examen', holiday: 'feriados', enrollment: 'mesas-de-examen', close: 'cierres-de-comision', start: 'periodos' },
   subdirector: { exam: 'mesas-de-examen', holiday: 'feriados', enrollment: 'mesas-de-examen', close: 'cierres-de-comision', start: 'periodos' },

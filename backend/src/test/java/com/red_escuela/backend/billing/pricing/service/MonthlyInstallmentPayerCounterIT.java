@@ -125,8 +125,8 @@ class MonthlyInstallmentPayerCounterIT extends AbstractIntegrationTest {
 
     private PaymentPlanOption option(Program ofProgram, Course ofCourse, PaymentPlanCadence cadence) {
         PaymentPlanOption option = new PaymentPlanOption();
-        option.setProgram(ofProgram);
-        option.setCourse(ofCourse);
+        option.setProgramId(ofProgram == null ? null : ofProgram.getId());
+        option.setCourseId(ofCourse == null ? null : ofCourse.getId());
         option.setDescription(cadence.name());
         option.setCadence(cadence);
         option.setCreatedBy(creator);

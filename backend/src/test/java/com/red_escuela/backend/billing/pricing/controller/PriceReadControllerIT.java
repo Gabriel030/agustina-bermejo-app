@@ -118,7 +118,7 @@ class PriceReadControllerIT extends AbstractIntegrationTest {
 
     private PaymentPlanOption planOption(PaymentPlanCadence cadence) {
         PaymentPlanOption option = new PaymentPlanOption();
-        option.setProgram(entityManager.find(Program.class, programId));
+        option.setProgramId(programId);
         option.setDescription(cadence.name());
         option.setCadence(cadence);
         option.setCreatedBy(entityManager.find(Person.class, directorPersonId));
