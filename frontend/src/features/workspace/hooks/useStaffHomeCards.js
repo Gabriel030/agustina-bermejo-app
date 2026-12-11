@@ -4,6 +4,7 @@ import { useEgresosPendientes, useEgresosPorVerificar, usePendingRegularRequests
 import { useExcepcionesPendientes, usePendingApplications, useWaitlists } from '@/features/enrollment';
 import { useAuthorizationRequests } from '@/features/billing';
 import { usePendingOfferCycles } from '@/features/academic-structure';
+import { useAlumnos } from '@/features/identity';
 import { useJustificacionesPendientes, useSolicitudesPendientes } from '@/features/attendance';
 import { formatearFecha } from '@/lib/comisiones';
 import { oldestAgeDays, toCard, upcomingBoards } from '@/features/workspace/lib/homeCards';
@@ -110,11 +111,13 @@ export function usePreceptorHomeCards() {
   const applications = usePendingApplications();
   const justifications = useJustificacionesPendientes();
   const attendanceChanges = useSolicitudesPendientes();
+  const documents = useAlumnos({ status: 'ACTIVE', onboardingStatus: 'CONFIRMADO', missingDocuments: true, page: 0, size: 1 });
   const waitlists = useWaitlists({ withFreeSeat: true, page: 0 });
 
   return [
     ...attendanceCards('preceptor', justifications, attendanceChanges),
     listCard({ id: 'applications', title: 'Solicitudes de ingreso', icon: 'userPlus', to: '/preceptor/solicitudes-de-ingreso', unit: 'pendientes', tip: 'Postulantes con solicitud de ingreso sin resolver.' }, applications, 'requestedAt'),
+    pagedCard({ id: 'documents', title: 'Documentación pendiente', icon: 'file', to: '/preceptor/alumnos?documentacion=pendiente', unit: 'alumnos', tip: 'Alumnos activos a los que les falta algún documento obligatorio.' }, documents, null),
     toCard(
       { id: 'waitlists', title: 'Listas de espera con cupo libre', icon: 'seat', to: '/preceptor/inscripciones/listas-de-espera?withFreeSeat=true', unit: 'listas', tip: 'Comisiones y cursos con lugar libre y personas esperando: hay que promover a alguien.' },
       [waitlists],
