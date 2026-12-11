@@ -122,7 +122,7 @@ public class IssuingScenarioFactory {
             template.setTerm(term);
             com.red_escuela.backend.billing.planning.TestTemplateTerms.setRecurringFeeInvoicesCount(template, 10);
             com.red_escuela.backend.billing.planning.TestTemplateTerms.configureEnrollmentFees(template, 2, 2, 8);
-            template.setCreatedBy(entityManager.getReference(Person.class, offering.directorId()));
+            template.setCreatedByPersonId(entityManager.getReference(Person.class, offering.directorId()).getId());
             entityManager.persist(template);
             com.red_escuela.backend.billing.planning.TestTemplateTerms.publish(entityManager, template);
             return template.getId();
