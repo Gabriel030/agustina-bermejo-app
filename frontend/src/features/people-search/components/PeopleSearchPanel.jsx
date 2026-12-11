@@ -194,7 +194,7 @@ export function PeopleSearchPanel({ roleBase, onClose, screen = false, closeButt
           placeholder="Nombre, apellido, DNI o legajo"
           className="h-11 min-w-0 flex-1 bg-transparent text-size-15 text-ink outline-none placeholder:text-ink-faint"
         />
-        {waiting && <Loader2 aria-hidden="true" className="size-[18px] shrink-0 animate-spin text-accent motion-reduce:animate-none" />}
+        {waiting && <Loader2 aria-hidden="true" className="size-[18px] shrink-0 animate-spin text-accent-ink motion-reduce:animate-none" />}
         {term && (
           <Button type="button" variant="ghost" size="icon" aria-label="Borrar texto" className="size-11 shrink-0 text-ink-faint" onClick={() => setTerm('')}>
             <X aria-hidden="true" className="size-4" />

@@ -8,7 +8,7 @@ const PROGRAM_STATUS = {
 const COURSE_STATUS = {
   ENROLLED: { label: 'Inscripto', tone: 'accent' },
   IN_PROGRESS: { label: 'Cursando', tone: 'accent' },
-  REGULAR: { label: 'Regular', tone: 'success' },
+  REGULAR: { label: 'Alumno regular', tone: 'success' },
   APPROVED: { label: 'Aprobado', tone: 'success' },
   FAILED: { label: 'Desaprobado', tone: 'danger' },
   WITHDRAWN: { label: 'Baja', tone: 'neutral' },
