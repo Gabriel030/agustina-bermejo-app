@@ -98,7 +98,7 @@ public class PreceptorCoverageReader {
         return ids.stream().map(id -> {
             PreceptorCoverageTargetDescription description = descriptions.get(id);
             return new PreceptorCoverageTargetSummary(id, description == null ? "Sin nombre" : description.name(),
-                    description == null ? null : description.context());
+                    description == null ? null : description.context(), description == null ? null : description.code());
         }).toList();
     }
 

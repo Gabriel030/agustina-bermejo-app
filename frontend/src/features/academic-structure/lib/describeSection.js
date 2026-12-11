@@ -10,6 +10,7 @@ export function describeSection(section) {
   return [
     section.subjectName,
     section.name,
+    section.code,
     slot && `${DAY_LABELS[slot.dayOfWeek] ?? ''} ${slot.startTime?.slice(0, 5) ?? ''}`.trim(),
     lead && `Prof. ${lead.name}`,
   ]
