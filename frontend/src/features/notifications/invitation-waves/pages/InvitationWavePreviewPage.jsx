@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { ArrowLeft, Check } from 'lucide-react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Check } from 'lucide-react';
+import { useNavigate, useParams } from 'react-router-dom';
 import { EmptyState } from '@/components/EmptyState';
 import { Card } from '@/components/Card';
 import { LoadErrorState } from '@/components/LoadErrorState';
@@ -97,14 +97,8 @@ export function InvitationWavePreviewPage() {
   const goToList = () => navigate(basePath);
 
   return (
-    <PageContainer>
-      <Button asChild variant="text" className="min-h-11 w-fit px-0 md:min-h-8">
-        <Link to={basePath}>
-          <ArrowLeft aria-hidden="true" />
-          Volver a Invitaciones
-        </Link>
-      </Button>
-      <PageContainer
+    <PageContainer
+        back={{ to: basePath, label: 'Volver a Invitaciones' }}
         title="Vista previa de la oleada"
         description="Revisá a quién se invita antes de iniciarla."
         action={
@@ -182,7 +176,6 @@ export function InvitationWavePreviewPage() {
             Ir a la oleada
           </Button>
         </StickyActionBar>
-      </PageContainer>
     </PageContainer>
   );
 }
