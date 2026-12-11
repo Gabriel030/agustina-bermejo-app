@@ -2,6 +2,9 @@ import { useMemo, useState } from 'react';
 import { Card } from '@/components/Card';
 import { StatCard } from '@/components/StatCard';
 import { StatusPill } from '@/components/StatusPill';
+import { KpiFilterChip } from '@/components/KpiFilterChip';
+import { RepeaterMark } from '@/components/RepeaterMark';
+import { isRepeater } from '@/lib/repeater';
 import { Stagger } from '@/components/Stagger';
 import { Skeleton } from '@/components/Skeleton';
 import { EmptyState } from '@/components/EmptyState';
@@ -42,7 +45,12 @@ const COLUMNS = [
     accessorKey: 'studentName',
     meta: { cardTitle: true },
     sortingFn: (a, b) => a.original.studentName.localeCompare(b.original.studentName, 'es'),
-    cell: ({ row }) => <span className="font-semibold text-ink">{row.original.studentName}</span>,
+    cell: ({ row }) => (
+      <span className="flex items-center gap-1.5">
+        <span className="font-semibold text-ink">{row.original.studentName}</span>
+        <RepeaterMark attemptNumber={row.original.attemptNumber} />
+      </span>
+    ),
   },
   {
     id: 'dni',
@@ -99,7 +107,11 @@ export function TabAlumnos({ type, sectionId }) {
   const { data: roster, isLoading, isError, refetch } = useRosterDeAsistencia(type, sectionId);
   const [search, setSearch] = useState('');
   const rows = useMemo(() => (roster ?? []).map(toStudentRow), [roster]);
-  const visibleRows = useMemo(() => rows.filter((row) => matchesSearch(row, search)), [rows, search]);
+  const [onlyRepeaters, setOnlyRepeaters] = useState(false);
+  const visibleRows = useMemo(
+    () => rows.filter((row) => matchesSearch(row, search) && (!onlyRepeaters || isRepeater(row.attemptNumber))),
+    [rows, search, onlyRepeaters],
+  );
 
   if (isLoading) {
     return (
@@ -150,6 +162,7 @@ export function TabAlumnos({ type, sectionId }) {
     );
   }
 
+  const repeaterCount = rows.filter((row) => isRepeater(row.attemptNumber)).length;
   const atRiskCount = rows.filter((row) => row.risk.level !== 'ok').length;
   const totalAbsences = rows.reduce((sum, row) => sum + row.absenceStanding.countableAbsences, 0);
   const note = maxRuleNote(rows);
@@ -172,6 +185,13 @@ export function TabAlumnos({ type, sectionId }) {
       <Card className="flex flex-col gap-3 p-3 md:p-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <Buscador value={search} onChange={setSearch} placeholder="Buscar por nombre o DNI" />
+          <KpiFilterChip
+            variant="inline"
+            label="Solo recursantes"
+            count={repeaterCount}
+            pressed={onlyRepeaters}
+            onClick={() => setOnlyRepeaters((value) => !value)}
+          />
           {note && <span className="text-size-12-5 text-ink-faint">{note}</span>}
         </div>
         <DataTable
@@ -180,7 +200,13 @@ export function TabAlumnos({ type, sectionId }) {
           getRowId={(row) => String(row.enrollmentId)}
           initialSorting={[{ id: 'studentName', desc: false }]}
           minWidth={560}
-          emptyState={<EmptyState icon="🔎" title="Ningún alumno coincide" description="Probá con otro nombre o DNI." />}
+          emptyState={
+            onlyRepeaters && repeaterCount === 0 ? (
+              <EmptyState icon="🔎" title="Ningún alumno recursa en esta comisión" description="Los alumnos que cursan por segunda vez o más aparecen acá." />
+            ) : (
+              <EmptyState icon="🔎" title="Ningún alumno coincide" description="Probá con otro nombre o DNI." />
+            )
+          }
         />
       </Card>
     </div>

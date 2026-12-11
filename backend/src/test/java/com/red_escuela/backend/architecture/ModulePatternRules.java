@@ -30,6 +30,13 @@ public final class ModulePatternRules {
 
     static final String[] SPECIALIST_PACKAGES = {"..service..", "..specialist.."};
 
+    private static final String[] FOREIGN_INTERNAL_PACKAGES = {"..repository..", "..specialist..", "..service.."};
+
+    private static final Set<String> BILLING_AND_SHARED = Set.of("billing", "shared");
+
+    private static final Set<String> PERSISTENCE_ANNOTATIONS = Set.of(
+            "jakarta.persistence.Entity", "jakarta.persistence.Embeddable", "jakarta.persistence.MappedSuperclass");
+
     private static final String USE_CASE_ANNOTATION = ArchitectureRules.ROOT + ".shared.UseCase";
 
     private static final String NAMED_INTERFACE_ANNOTATION = "org.springframework.modulith.NamedInterface";
@@ -125,6 +132,26 @@ public final class ModulePatternRules {
                 javaClass -> javaClass.getPackageName().startsWith(root + ".billing")
                         && !javaClass.getPackageName().startsWith(root + ".billing.api")
                         && !javaClass.getPackageName().startsWith(root + ".billing.events"));
+    }
+
+    public static ArchRule billingDoesNotDependOnForeignEntitiesOrInternals(String root) {
+        return noClasses()
+                .that().resideInAPackage(root + ".billing..")
+                .should().dependOnClassesThat(areForeignPersistentClassesOrInternals(root))
+                .allowEmptyShould(true)
+                .because("billing uses another module through its api, ids and values, never through its persistent classes, repositories or specialists");
+    }
+
+    private static DescribedPredicate<JavaClass> areForeignPersistentClassesOrInternals(String root) {
+        DescribedPredicate<JavaClass> internal = JavaClass.Predicates.resideInAnyPackage(FOREIGN_INTERNAL_PACKAGES);
+        return DescribedPredicate.describe("persistent classes or internals of another module",
+                javaClass -> javaClass.getPackageName().startsWith(root + ".")
+                        && !BILLING_AND_SHARED.contains(moduleOf(javaClass, root))
+                        && (isPersistentClass(javaClass) || internal.test(javaClass)));
+    }
+
+    private static boolean isPersistentClass(JavaClass javaClass) {
+        return PERSISTENCE_ANNOTATIONS.stream().anyMatch(javaClass::isAnnotatedWith);
     }
 
     static String moduleOf(JavaClass javaClass, String root) {

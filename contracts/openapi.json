@@ -3933,6 +3933,10 @@
             },
             "type" : "array"
           },
+          "attemptNumber" : {
+            "format" : "int32",
+            "type" : [ "integer", "null" ]
+          },
           "attendancePercent" : {
             "oneOf" : [ {
               "description" : "Porcentaje en puntos, de 0 a 100 (por ejemplo 12.5 es 12,5 %)",
@@ -8710,6 +8714,10 @@
       },
       "GradeGridStudentResponse" : {
         "properties" : {
+          "attemptNumber" : {
+            "format" : "int32",
+            "type" : [ "integer", "null" ]
+          },
           "condition" : {
             "enum" : [ "IN_PROGRESS", "REGULAR", "FREE", "APPROVED", "FAILED", "APPROVAL_PENDING" ],
             "type" : "string"
@@ -16733,6 +16741,10 @@
             "description" : "Usar absenceStanding.exceedsAbsenceLimit",
             "type" : "boolean"
           },
+          "attemptNumber" : {
+            "format" : "int32",
+            "type" : [ "integer", "null" ]
+          },
           "attendancePercent" : {
             "description" : "Porcentaje en puntos, de 0 a 100 (por ejemplo 12.5 es 12,5 %)",
             "maximum" : 100,
@@ -17084,6 +17096,9 @@
           },
           "reviewedByName" : {
             "type" : "string"
+          },
+          "sectionCode" : {
+            "type" : [ "string", "null" ]
           },
           "sectionKind" : {
             "type" : "string"
@@ -18764,12 +18779,38 @@
       },
       "TeachingSectionResponse" : {
         "properties" : {
+          "closed" : {
+            "type" : "boolean"
+          },
+          "code" : {
+            "type" : [ "string", "null" ]
+          },
           "id" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "instructorRole" : {
+            "type" : "string"
+          },
+          "offeringName" : {
+            "type" : [ "string", "null" ]
+          },
+          "repeatingStudentCount" : {
             "format" : "int64",
             "type" : "integer"
           },
           "sectionName" : {
             "type" : "string"
+          },
+          "slots" : {
+            "items" : {
+              "$ref" : "#/components/schemas/TeachingSectionSlotResponse"
+            },
+            "type" : "array"
+          },
+          "studentCount" : {
+            "format" : "int64",
+            "type" : "integer"
           },
           "subjectName" : {
             "type" : "string"
@@ -18787,6 +18828,27 @@
           }
         },
         "required" : [ "id", "sectionName", "subjectName", "termEndDate", "termStartDate", "type" ],
+        "type" : "object"
+      },
+      "TeachingSectionSlotResponse" : {
+        "properties" : {
+          "classroomName" : {
+            "type" : "string"
+          },
+          "dayOfWeek" : {
+            "enum" : [ "MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY", "SUNDAY" ],
+            "type" : "string"
+          },
+          "endTime" : {
+            "format" : "time-local",
+            "type" : "string"
+          },
+          "startTime" : {
+            "format" : "time-local",
+            "type" : "string"
+          }
+        },
+        "required" : [ "classroomName", "dayOfWeek", "endTime", "startTime" ],
         "type" : "object"
       },
       "TermResponse" : {
