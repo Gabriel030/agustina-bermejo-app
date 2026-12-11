@@ -668,7 +668,9 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `PROGRAM_COHORT_ALREADY_OPEN` | no | `ProgramCohortAlreadyOpenException` | academicstructure |
 | `PROGRAM_COHORT_BILLING_TEMPLATE_REQUIRED` | no | `ProgramCohortBillingTemplateRequiredException` | academicstructure |
 | `PROGRAM_COHORT_NOT_READY` | no | `ProgramCohortNotReadyException` | academicstructure |
+| `PROGRAM_ENROLLMENT_COHORT_ALREADY_SET` | no | `ProgramEnrollmentCohortAlreadySetException` | enrollment |
 | `PROGRAM_ENROLLMENT_COHORT_PROGRAM_MISMATCH` | no | `ProgramEnrollmentCohortProgramMismatchException` | enrollment |
+| `PROGRAM_ENROLLMENT_COHORT_SUGGESTION_MISSING` | no | `ProgramEnrollmentCohortSuggestionMissingException` | enrollment |
 | `PROGRAM_ENROLLMENT_MISSING_COHORT` | no | `ProgramEnrollmentMissingCohortException` | billing |
 | `PROGRAM_ENROLLMENT_PLAN_MISMATCH` | no | `ProgramEnrollmentPlanMismatchException` | enrollment |
 | `PROGRAM_NOT_AVAILABLE` | no | `ProgramNotAvailableException` | enrollment |
@@ -1094,6 +1096,7 @@ Se asume idempotentes por contrato HTTP los PUT y DELETE. Los POST y PATCH de ab
 | POST | `/prices/{priceId}/versions/validation` | `PriceController#validatePriceChange` |
 | POST | `/program-enrollments/{id}/advance-billing-year` | `ProgramEnrollmentController#advanceAcademicYear` |
 | POST | `/program-enrollments/{id}/advance-enrollment-fee` | `AdvanceEnrollmentFeeController#requestForStudent` |
+| POST | `/program-enrollments/{id}/cohort` | `ProgramEnrollmentCohortController#complete` |
 | POST | `/program-enrollments/{id}/enrollment-fee-exemptions` | `EnrollmentFeeController#grant` |
 | POST | `/program-enrollments/{id}/equivalences` | `SubjectEquivalenceController#record` |
 | POST | `/program-enrollments/{id}/equivalences/{equivalenceId}/void` | `SubjectEquivalenceController#voidEquivalence` |
