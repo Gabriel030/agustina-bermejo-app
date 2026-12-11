@@ -124,7 +124,7 @@ class VersionedCohortEntryDiscountIntegrationTest extends AbstractInvoiceSequenc
         Year year = newYear(career, 2027, 10, 2, 2, 7);
         today(TODAY);
         LocalDate start = LocalDate.of(2027, 3, 1);
-        return createCohort.create(year.templateId(), new CreateProgramCohortRequest(CohortIntake.FIRST, start.minusMonths(2), start.minusDays(1), start, List.of(preceptorTestFactory.createPreceptorId()), discount)).getId();
+        return createCohort.create(year.templateId(), new CreateProgramCohortRequest(CohortIntake.FIRST, start.minusMonths(2), start.minusDays(1), start, List.of(preceptorTestFactory.createPreceptorId()), discount)).cohort().id();
     }
 
     private long versionsOf(Long cohortId) {
