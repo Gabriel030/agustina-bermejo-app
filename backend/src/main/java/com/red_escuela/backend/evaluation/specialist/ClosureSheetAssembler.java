@@ -125,7 +125,7 @@ public class ClosureSheetAssembler {
                 instructorsOf(kind, sectionId), closure.getStatus(),
                 availabilityOf(closure, columns, viewer), schemeOf(context), columns, students, summaryOf(students),
                 closure.getReportNumber(), closure.getClosedAt(), closure.getReportVersion(), closure.getBook(),
-                closure.getFolio());
+                closure.getFolio(), context.code());
     }
 
     private List<ClosureSheetStudentResponse> withdrawnOf(SectionKind kind, Long sectionId, ClosureViewerProfile viewer) {
@@ -304,7 +304,7 @@ public class ClosureSheetAssembler {
             Map<Long, EnrollmentRow> rows = enrollments.stream().collect(Collectors.toMap(enrollment -> enrollment.getId(),
                     enrollment -> new EnrollmentRow(enrollment.getStudent().getPerson(), enrollment.getStatus(), enrollment.getAttemptNumber())));
             AcademicOfferingCycle cycle = section.getAcademicOfferingCycle();
-            return new SectionContext(section.getName(), section.getSubject().getName(),
+            return new SectionContext(section.getName(), section.getCode(), section.getSubject().getName(),
                     cycle == null || cycle.getProgram() == null ? null : cycle.getProgram().getName(),
                     section.getTerm() == null ? null : section.getTerm().getDescription(), schemeLoader.ofProgramSection(section),
                     section.getMaxAbsenceRate(), rows, items,
@@ -319,7 +319,7 @@ public class ClosureSheetAssembler {
         Map<Long, EnrollmentRow> rows = enrollments.stream().collect(Collectors.toMap(enrollment -> enrollment.getId(),
                 enrollment -> new EnrollmentRow(enrollment.getStudent().getPerson(), enrollment.getStatus(), enrollment.getAttemptNumber())));
         AcademicOfferingCycle cycle = section.getAcademicOfferingCycle();
-        return new SectionContext(section.getName(), section.getCourseSubject().getName(),
+        return new SectionContext(section.getName(), section.getCode(), section.getCourseSubject().getName(),
                 cycle == null || cycle.getCourse() == null ? null : cycle.getCourse().getName(),
                 section.getTerm() == null ? null : section.getTerm().getDescription(), schemeLoader.ofCourseSection(section),
                 section.getMaxAbsenceRate(), rows, items,
@@ -335,7 +335,7 @@ public class ClosureSheetAssembler {
     private record EnrollmentRow(Person person, EnrollmentStatus status, Integer attemptNumber) {
     }
 
-    private record SectionContext(String sectionName, String subjectName, String programName, String termLabel,
+    private record SectionContext(String sectionName, String code, String subjectName, String programName, String termLabel,
             EvaluationScheme scheme, Percentage maxAbsenceRate, Map<Long, EnrollmentRow> enrollmentsById,
             Map<Long, List<GradeItem>> itemsByEnrollment, int courseworkCountExpected) {
     }

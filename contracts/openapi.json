@@ -1172,6 +1172,9 @@
             "format" : "date",
             "type" : "string"
           },
+          "code" : {
+            "type" : [ "string", "null" ]
+          },
           "createdAt" : {
             "format" : "date-time",
             "type" : "string"
@@ -1296,6 +1299,9 @@
           "classDate" : {
             "format" : "date",
             "type" : "string"
+          },
+          "code" : {
+            "type" : [ "string", "null" ]
           },
           "decidedAt" : {
             "format" : "date-time",
@@ -3822,6 +3828,9 @@
             "format" : "int64",
             "type" : "integer"
           },
+          "code" : {
+            "type" : [ "string", "null" ]
+          },
           "columns" : {
             "items" : {
               "$ref" : "#/components/schemas/ClosureSheetColumnResponse"
@@ -4293,6 +4302,9 @@
           "closureId" : {
             "format" : "int64",
             "type" : [ "integer", "null" ]
+          },
+          "code" : {
+            "type" : [ "string", "null" ]
           },
           "folio" : {
             "type" : [ "string", "null" ]
@@ -13716,6 +13728,9 @@
       },
       "PreceptorCoverageTargetSummary" : {
         "properties" : {
+          "code" : {
+            "type" : [ "string", "null" ]
+          },
           "context" : {
             "type" : "string"
           },

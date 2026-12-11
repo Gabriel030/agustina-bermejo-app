@@ -82,7 +82,7 @@ function toRequestItem(s) {
     key: `correction-${s.id}`,
     kind: 'correction',
     ref: s.id,
-    title: `${s.subjectName} · ${s.sectionName}`,
+    title: [s.subjectName, s.sectionName, s.code].filter(Boolean).join(' · '),
     caption: `Solicitud #${s.id}`,
     fields: [
       { label: 'Docente', value: s.requestedByName },
@@ -101,7 +101,7 @@ function toJustificationItem(j) {
     key: `justification-${j.attendanceId}`,
     kind: 'justification',
     ref: j.attendanceId,
-    title: `${j.subjectName} · ${j.sectionName}`,
+    title: [j.subjectName, j.sectionName, j.code].filter(Boolean).join(' · '),
     caption: `Inasistencia #${j.attendanceId}`,
     fields: [
       { label: 'Alumno', value: j.studentName },
