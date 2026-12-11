@@ -23,6 +23,7 @@ import { subjectEquivalenceHandlers } from '@/test/mocks/subjectEquivalenceHandl
 import { termClosureHandlers } from '@/test/mocks/termClosureHandlers';
 import { invitationWaveHandlers } from '@/test/mocks/invitationWaveHandlers';
 import { informativeSessionHandlers } from '@/test/mocks/informativeSessionHandlers';
+import { newsItemHandlers } from '@/test/mocks/newsItemHandlers';
 import { recipientsPageResponse } from '@/test/mocks/announcementRecipientsHandler';
 
 import { staffMember, staffRoleChangeImpact } from '@/test/fixtures/staffRoleChange';
@@ -765,6 +766,7 @@ export const handlers = [
       externalBilling: { enabled: false },
     }),
   ),
+  http.get(`${API}/students/:id/debt-block-exceptions`, () => HttpResponse.json([])),
   http.get(`${API}/me/teaching-sections`, () => HttpResponse.json([])),
   http.get(`${API}/me/teaching-sections/progress`, () => HttpResponse.json([])),
   http.get(`${API}/me/course-enrollments`, () => HttpResponse.json([])),
@@ -823,4 +825,5 @@ export const handlers = [
   ...termClosureHandlers,
   ...invitationWaveHandlers,
   ...informativeSessionHandlers,
+  ...newsItemHandlers,
 ];
