@@ -1,4 +1,6 @@
 import { RepeaterMark } from '@/components/RepeaterMark';
+import { OtherCohortMark } from '@/components/OtherCohortMark';
+import { otherCohortCode, referenceCohort } from '@/lib/cohortReference';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { flexRender, getCoreRowModel, getFacetedRowModel, getFacetedUniqueValues, getFilteredRowModel, getSortedRowModel, useReactTable } from '@tanstack/react-table';
 import { ChevronDown, ChevronRight, ChevronUp, ChevronsUpDown, Lock } from 'lucide-react';
@@ -97,6 +99,7 @@ export function GradeGridTable({ students, columns = NO_COLUMNS, mode = 'course'
                   {`${row.original.lastname}, ${row.original.name}`}
                 </Button>
                 <RepeaterMark attemptNumber={row.original.attemptNumber} />
+                <OtherCohortMark cohortCode={otherCohortCode(row.original, instance.options.meta.cohortReference)} />
               </div>
               {condition && <StatusPill tone={condition.tone} className="px-2 py-0.5">{condition.label}</StatusPill>}
               {pendingRequirementsText(row.original.pendingRequirements) && (
@@ -153,11 +156,13 @@ export function GradeGridTable({ students, columns = NO_COLUMNS, mode = 'course'
     [columns, boardMode],
   );
 
+  const cohortReference = useMemo(() => referenceCohort(students), [students]);
+
   const table = useReactTable({
     data: students,
     columns: tableColumns,
     getRowId: (row) => String(boardMode ? row.id : row.enrollmentId),
-    meta: { drafts, statuses, readOnly, onChange, onSettle, onRetry, onOpenStudent, onOpenCell, board },
+    meta: { drafts, statuses, readOnly, onChange, onSettle, onRetry, onOpenStudent, onOpenCell, board, cohortReference },
     state: { columnVisibility: boardMode ? {} : { condition: false } },
     initialState: { sorting: [{ id: 'student', desc: false }] },
     getCoreRowModel: getCoreRowModel(),
