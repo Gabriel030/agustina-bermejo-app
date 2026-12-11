@@ -54,7 +54,7 @@ public class SelectPaymentPlanForProgramTransaction {
         ProgramEnrollment programEnrollment = programEnrollmentFinder.requireById(programEnrollmentId);
         guard.validateOwnershipIfStudent(programEnrollment.getStudent().getId(), programEnrollmentId);
         PaymentPlanOption option = paymentPlanOptionFinder.findOrThrow(request.paymentPlanOptionId());
-        if (option.getProgram() == null || !option.getProgram().getId().equals(programEnrollment.getProgram().getId())) {
+        if (option.getProgramId() == null || !option.getProgramId().equals(programEnrollment.getProgram().getId())) {
             throw new PaymentPlanOptionMismatchException(option.getId());
         }
         guard.requireAnnualUpfrontAvailableForProgram(option);

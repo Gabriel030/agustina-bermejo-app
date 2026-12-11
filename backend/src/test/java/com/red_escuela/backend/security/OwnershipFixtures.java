@@ -586,8 +586,8 @@ final class OwnershipFixtures {
 
     private Long persistPlanOption(Person creator, Program program, Course course) {
         PaymentPlanOption option = new PaymentPlanOption();
-        option.setProgram(program);
-        option.setCourse(course);
+        option.setProgramId(program == null ? null : program.getId());
+        option.setCourseId(course == null ? null : course.getId());
         option.setDescription("Opcion matriz");
         option.setCadence(PaymentPlanCadence.MONTHLY);
         option.setCreatedBy(creator);

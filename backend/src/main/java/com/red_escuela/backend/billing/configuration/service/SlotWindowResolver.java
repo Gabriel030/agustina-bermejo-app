@@ -1,8 +1,8 @@
 package com.red_escuela.backend.billing.configuration.service;
 
-import com.red_escuela.backend.academicstructure.api.AcademicReferenceFinder;
+import com.red_escuela.backend.academicstructure.api.AcademicOfferingFinder;
+import com.red_escuela.backend.academicstructure.api.TermRef;
 import com.red_escuela.backend.academicstructure.domain.TermType;
-import com.red_escuela.backend.academicstructure.entity.Term;
 import com.red_escuela.backend.billing.planning.domain.SlotWindow;
 import com.red_escuela.backend.billing.planning.domain.YearCycle;
 import org.springframework.stereotype.Component;
@@ -15,33 +15,33 @@ import java.util.Set;
 
 @Component
 public class SlotWindowResolver {
-    private final AcademicReferenceFinder academicReferenceFinder;
+    private final AcademicOfferingFinder academicOfferingFinder;
     private final BillingConfigurationReader configurationReader;
 
-    public SlotWindowResolver(AcademicReferenceFinder academicReferenceFinder, BillingConfigurationReader configurationReader) {
-        this.academicReferenceFinder = academicReferenceFinder;
+    public SlotWindowResolver(AcademicOfferingFinder academicOfferingFinder, BillingConfigurationReader configurationReader) {
+        this.academicOfferingFinder = academicOfferingFinder;
         this.configurationReader = configurationReader;
     }
 
     public Optional<SlotWindow> windowOf(Long programId, YearCycle cycle, int slot, LocalDate today) {
         Set<TermType> irregularTypes = Set.copyOf(configurationReader.irregularTermTypesEffectiveOn(today).types());
-        return windowOfAmong(regularTerms(academicReferenceFinder.findTermsOfProgram(programId), irregularTypes), cycle, slot);
+        return windowOfAmong(regularTerms(academicOfferingFinder.findTermsOfProgram(programId), irregularTypes), cycle, slot);
     }
 
-    public static List<Term> regularTerms(List<Term> programTerms, Set<TermType> irregularTypes) {
+    public static List<TermRef> regularTerms(List<TermRef> programTerms, Set<TermType> irregularTypes) {
         return programTerms.stream()
-                .filter(t -> t.getEnrollmentStart() != null && t.getStartDate() != null)
-                .filter(t -> t.getType() == null || !irregularTypes.contains(t.getType())).toList();
+                .filter(t -> t.enrollmentStart() != null && t.startDate() != null)
+                .filter(t -> t.type() == null || !irregularTypes.contains(t.type())).toList();
     }
 
-    public static Optional<SlotWindow> windowOfAmong(List<Term> regularTerms, YearCycle cycle, int slot) {
-        List<Term> inSlot = regularTerms.stream().filter(t -> cycle.slotContains(slot, YearMonth.from(t.getStartDate()))).toList();
+    public static Optional<SlotWindow> windowOfAmong(List<TermRef> regularTerms, YearCycle cycle, int slot) {
+        List<TermRef> inSlot = regularTerms.stream().filter(t -> cycle.slotContains(slot, YearMonth.from(t.startDate()))).toList();
         if (inSlot.isEmpty()) {
             return Optional.empty();
         }
-        LocalDate opens = inSlot.stream().map(t -> t.getEnrollmentStart().toLocalDate()).min(LocalDate::compareTo).orElseThrow();
+        LocalDate opens = inSlot.stream().map(t -> t.enrollmentStart().toLocalDate()).min(LocalDate::compareTo).orElseThrow();
         LocalDate closes = inSlot.stream()
-                .map(t -> t.getEnrollmentEnd() != null ? t.getEnrollmentEnd().toLocalDate() : t.getStartDate().toLocalDate())
+                .map(t -> t.enrollmentEnd() != null ? t.enrollmentEnd().toLocalDate() : t.startDate().toLocalDate())
                 .min(LocalDate::compareTo).orElseThrow();
         return Optional.of(new SlotWindow(opens, closes));
     }
