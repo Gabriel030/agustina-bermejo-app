@@ -38,6 +38,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 class InvoiceIssuingServiceTest extends AbstractInvoiceSequenceTest {
+    @Autowired
+    private com.red_escuela.backend.enrollment.api.ProgramEnrollmentFinder programEnrollmentFinder;
 
     @org.springframework.beans.factory.annotation.Autowired
     private ProgramCohortFinder programCohortFinder;
@@ -67,7 +69,7 @@ class InvoiceIssuingServiceTest extends AbstractInvoiceSequenceTest {
     }
 
     private InvoiceIssuingRequest installmentRequest(Long enrollmentId, YearMonth period, LocalDate due, InvoiceIssuingReason reason, FeeType type) {
-        ProgramEnrollment reference = transactionTemplate.execute(status -> entityManager.find(ProgramEnrollment.class, enrollmentId));
+        com.red_escuela.backend.enrollment.api.ProgramEnrollmentBilling reference = transactionTemplate.execute(status -> programEnrollmentFinder.requireBilling(enrollmentId));
         if (reason == InvoiceIssuingReason.AD_HOC_CHARGE) {
             return InvoiceIssuingRequestFactory.createProgramAdHocRequest(reference, type, due, com.red_escuela.backend.shared.domain.NonNegativeMoney.of(ars(100)), null, null, null, "key-" + period + type);
         }

@@ -1283,7 +1283,7 @@ class GradeItemRecorderTest extends AbstractIntegrationTest {
         assertThat(enrollment.getStatus()).isEqualTo(EnrollmentStatus.APPROVED);
         assertThat(enrollment.getFinalScore()).isEqualTo(Grade.of(BigDecimal.valueOf(8.0)));
 
-        correct(examOf(enrollment, 1), 3.0, "Error de carga del docente");
+        correct(examOf(enrollment, 1), 5.0, "Error de carga del docente");
         entityManager.flush();
         entityManager.refresh(enrollment);
 
@@ -1605,7 +1605,7 @@ class GradeItemRecorderTest extends AbstractIntegrationTest {
         GradeItem secondExam = gradeItemRepository.findByProgramSubjectSectionEnrollmentId(pending.enrollment().getId()).stream()
                 .filter(item -> item.getSequenceNumber() == 2).findFirst().orElseThrow();
 
-        correct(secondExam, 3.0, "Error de carga");
+        correct(secondExam, 5.0, "Error de carga");
         entityManager.flush();
         entityManager.refresh(pending.enrollment());
 

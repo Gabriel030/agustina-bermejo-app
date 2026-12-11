@@ -33,10 +33,13 @@ public class BillingTestTrigger {
     private final Clock clock;
     private final InvoiceIssuingService invoiceIssuingService;
     private final jakarta.persistence.EntityManager entityManager;
+    private final com.red_escuela.backend.enrollment.api.ProgramEnrollmentFinder programEnrollmentFinder;
 
     public BillingTestTrigger(InvoicePlanningContextLoader contextLoader, CourseInvoicePlanningContextLoader courseContextLoader, ProgramMonthlyInvoicePlanner planner,
                               CourseMonthlyInvoicePlanner coursePlanner, PlannedInvoiceIssuingService executor, PaymentPlanSelectionInvoiceIssuingService invoiceGenerationService, Clock clock, InvoiceIssuingService invoiceIssuingService,
-                              jakarta.persistence.EntityManager entityManager) {
+                              jakarta.persistence.EntityManager entityManager,
+                              com.red_escuela.backend.enrollment.api.ProgramEnrollmentFinder programEnrollmentFinder) {
+        this.programEnrollmentFinder = programEnrollmentFinder;
         this.entityManager = entityManager;
         this.invoiceIssuingService = invoiceIssuingService;
         this.contextLoader = contextLoader;
@@ -49,9 +52,9 @@ public class BillingTestTrigger {
     }
 
     public void generateNextInstallmentForProgram(ProgramEnrollment enrollment, YearMonth month) {
-        InvoicePlanningContextLoader.PlanningContext context = contextLoader.load(enrollment, month, LocalDate.now(clock));
+        InvoicePlanningContextLoader.PlanningContext context = contextLoader.load(enrollment.getId(), month, LocalDate.now(clock));
         MonthlyInvoicePlan plan = planner.planInvoicesForMonth(context.facts(), InvoicePlanningScope.MONTHLY_INSTALLMENT_ONLY);
-        executor.issuePlannedProgramInvoices(enrollment, context.selection(), plan, InvoiceIssuingReason.MONTHLY_RUN);
+        executor.issuePlannedProgramInvoices(programEnrollmentFinder.requireBilling(enrollment.getId()), context.selection(), plan, InvoiceIssuingReason.MONTHLY_RUN);
     }
 
     public void generateNextInstallmentForCourse(CourseEnrollment enrollment, YearMonth month) {
@@ -60,7 +63,7 @@ public class BillingTestTrigger {
     }
 
     public void issueInvoicesForNewPaymentPlan(ProgramEnrollment enrollment, YearMonth month, LocalDate today) {
-        invoiceGenerationService.issueInvoicesForNewPaymentPlan(enrollment, month, today);
+        invoiceGenerationService.issueInvoicesForNewPaymentPlan(programEnrollmentFinder.requireBilling(enrollment.getId()), month, today);
     }
 
     public void issueEntryFee(ProgramEnrollment enrollment) {
@@ -75,13 +78,13 @@ public class BillingTestTrigger {
         int slot = com.red_escuela.backend.billing.planning.domain.YearCycle.of(template, com.red_escuela.backend.billing.planning.TestTemplateTerms.latest(template), entryMonth.getYear()).slotOf(entryMonth);
         LocalDate due = cohort.getCursadaStart().isBefore(today) ? today.plusDays(com.red_escuela.backend.billing.planning.TestTemplateTerms.latest(template).lateEnrollmentFeeDueDays()) : cohort.getCursadaStart();
         PlannedInvoice planned = new PlannedInvoice(FeeType.ENROLLMENT_FEE, entryMonth, due, today, template.getId(), slot, null, true, false);
-        invoiceIssuingService.issueInvoiceInCallerTransaction(InvoiceIssuingRequestFactory.createProgramEnrollmentRequest(enrollment, selection, planned,
+        invoiceIssuingService.issueInvoiceInCallerTransaction(InvoiceIssuingRequestFactory.createProgramEnrollmentRequest(programEnrollmentFinder.requireBilling(enrollment.getId()), selection, planned,
                 InvoiceIssuingReason.PAYMENT_PLAN_SELECTION));
     }
 
     public Invoice issueInstallment(ProgramEnrollment enrollment, YearMonth period, LocalDate dueDate) {
         PlannedInvoice planned = new PlannedInvoice(FeeType.MONTHLY_INSTALLMENT, period, dueDate, LocalDate.now(clock), null, null, null, false, false);
-        InvoiceIssuingRequest request = InvoiceIssuingRequestFactory.createProgramEnrollmentRequest(enrollment, null, planned, InvoiceIssuingReason.MONTHLY_RUN);
+        InvoiceIssuingRequest request = InvoiceIssuingRequestFactory.createProgramEnrollmentRequest(programEnrollmentFinder.requireBilling(enrollment.getId()), null, planned, InvoiceIssuingReason.MONTHLY_RUN);
         return ((InvoiceIssuingResult.InvoiceIssued) invoiceIssuingService.issueInvoiceInNewTransaction(request)).invoice();
     }
 }

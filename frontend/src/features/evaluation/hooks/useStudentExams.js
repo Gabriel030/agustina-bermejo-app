@@ -37,3 +37,11 @@ export function useNotasDeMateria(sectionEnrollmentId) {
     enabled: !!sectionEnrollmentId,
   });
 }
+
+export function useEvaluationDatesOfSubject(sectionEnrollmentId) {
+  return useQuery({
+    queryKey: ['me', 'section-enrollments', sectionEnrollmentId, 'evaluation-dates'],
+    queryFn: () => apiFetch(`/me/section-enrollments/${sectionEnrollmentId}/evaluation-dates`),
+    enabled: !!sectionEnrollmentId,
+  });
+}

@@ -39,10 +39,13 @@ import org.springframework.security.authentication.TestingAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.transaction.support.TransactionTemplate;
+import com.red_escuela.backend.billing.debtblock.domain.DebtBlockException;
+import com.red_escuela.backend.shared.module.DebtBlockContext;
 
 import java.math.BigDecimal;
 import java.time.Duration;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.YearMonth;
 import java.util.List;
 import com.red_escuela.backend.billing.payment.exception.ReceiptMustCoverOldestInvoicesFirstException;
@@ -67,6 +70,7 @@ class CourseEnrollmentAdmissionPaymentIT extends AbstractIntegrationTest {
     @Autowired private CourseEnrollmentAdmissionPaymentListener admissionPaymentListener;
     @Autowired private RoleRepository roleRepository;
     @Autowired private TransactionTemplate transactionTemplate;
+    @Autowired private com.red_escuela.backend.billing.debtblock.repository.DebtBlockExceptionRepository debtBlockExceptionRepository;
     @Autowired private PreviewCashPaymentUseCase previewCashPaymentUseCase;
     @Autowired private RegisterCashPaymentUseCase registerCashPaymentUseCase;
     @Autowired private EntityManager entityManager;
@@ -187,8 +191,22 @@ class CourseEnrollmentAdmissionPaymentIT extends AbstractIntegrationTest {
         Student student = persistStudent();
         Course course = persistPricedCourse();
         persistOverdueInstallment(student);
+        transactionTemplate.executeWithoutResult(status -> debtBlockExceptionRepository.saveAndFlush(
+                DebtBlockException.grant(student.getId(), DebtBlockContext.SUBJECT_ENROLLMENT, "habilitacion de prueba", LocalDateTime.now(), null)));
 
         assertThatThrownBy(() -> request(student, course)).isInstanceOf(ReceiptMustCoverOldestInvoicesFirstException.class);
+
+        assertThat(applicationRepository.findByStudentIdOrderByIdDesc(student.getId())).isEmpty();
+    }
+
+    @Test
+    @Tag("D-553")
+    void requestingACourseWithAnOverdueInstallmentNotIncludedIsRejectedByTheDebtBlockAndLeavesNothingBehind() {
+        Student student = persistStudent();
+        Course course = persistPricedCourse();
+        persistOverdueInstallment(student);
+
+        assertThatThrownBy(() -> request(student, course)).isInstanceOf(com.red_escuela.backend.billing.debtblock.exception.SubjectEnrollmentBlockedByDebtException.class);
 
         assertThat(applicationRepository.findByStudentIdOrderByIdDesc(student.getId())).isEmpty();
     }

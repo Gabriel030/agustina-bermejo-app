@@ -25,7 +25,7 @@ public class SectionEvaluationSchemeFinder {
         if (!sectionFinder.exists(SectionKind.PROGRAM, sectionId)) {
             return Optional.empty();
         }
-        return Optional.ofNullable(sectionFinder.findProgramSectionEntity(sectionId).getEvaluationSchemeId())
+        return Optional.ofNullable(sectionFinder.findProgramSectionEntity(sectionId).effectiveEvaluationSchemeId())
                 .flatMap(schemeRepository::findById)
                 .map(this::summarize);
     }
@@ -34,7 +34,7 @@ public class SectionEvaluationSchemeFinder {
         if (!sectionFinder.exists(SectionKind.COURSE, sectionId)) {
             return Optional.empty();
         }
-        return Optional.ofNullable(sectionFinder.findCourseSectionEntity(sectionId).getEvaluationSchemeId())
+        return Optional.ofNullable(sectionFinder.findCourseSectionEntity(sectionId).effectiveEvaluationSchemeId())
                 .flatMap(schemeRepository::findById)
                 .map(this::summarize);
     }

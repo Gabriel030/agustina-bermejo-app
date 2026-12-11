@@ -51,9 +51,17 @@ public class EvaluationScheme {
     @Column(name = "notes", length = 1000)
     private String notes;
 
+    public Grade recoveryCeiling() {
+        if (promotionMinGrade != null) {
+            return promotionMinGrade;
+        }
+        return Boolean.TRUE.equals(hasFinal) ? minRegularGrade : minApprovalGrade;
+    }
+
     public static final int DEFAULT_RECOVERY_QUOTA = 1;
     public static final int MAX_RECOVERY_QUOTA = 10;
     private static final int MAX_EXAM_COUNT = 4;
+    public static final int MAX_TP_COUNT = 3;
 
     public void define(String name, Integer examCountExpected, Boolean hasFinal, Double finalWeight,
                        GradeAggregationMethod aggregationMethod, Grade minRegularGrade, Grade minApprovalGrade,
@@ -78,6 +86,14 @@ public class EvaluationScheme {
         this.minApprovalGrade = minApprovalGrade;
         this.promotionMinGrade = promotionMinGrade;
         this.notes = notes;
+    }
+
+    public void defineCourseworkCount(Integer tpCountExpected) {
+        int count = tpCountExpected == null ? 0 : tpCountExpected;
+        if (count < 0 || count > MAX_TP_COUNT) {
+            throw new InvalidEvaluationSchemeException("la cantidad de TPs va de 0 a " + MAX_TP_COUNT);
+        }
+        this.tpCountExpected = count;
     }
 
     @Version

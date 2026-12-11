@@ -18,7 +18,7 @@ public record ActiveStaffRolesRecipient(List<String> roles) implements Notificat
     public List<Person> resolve(PersonRecipientFinder personRecipientFinder) {
         Map<Long, Person> activeById = new LinkedHashMap<>();
         for (String role : roles) {
-            personRecipientFinder.findByRoleName(role).stream()
+            personRecipientFinder.findByExactRoleName(role).stream()
                     .filter(person -> person.getStatus() == StatusType.ACTIVE)
                     .forEach(person -> activeById.putIfAbsent(person.getId(), person));
         }
