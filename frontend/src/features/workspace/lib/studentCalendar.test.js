@@ -104,7 +104,7 @@ describe('filtering', () => {
   it('counts events of the visible month by type, honoring the subject but not the holidays', () => {
     const december = holidayEvent({ id: 'h-dec', date: '2026-12-08' });
     const counts = countEventsByType([...events, december], '2026-11', 'Programación II');
-    expect(counts).toEqual({ CLASS: 1, HOLIDAY: 1, EXAM_BOARD: 0 });
+    expect(counts).toEqual({ CLASS: 1, HOLIDAY: 1, EXAM_BOARD: 0, EVALUATION: 0 });
   });
 
   it('groups events by day', () => {

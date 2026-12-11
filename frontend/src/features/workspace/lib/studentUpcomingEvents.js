@@ -1,6 +1,6 @@
 import { upcomingWindow } from '@/features/workspace/lib/upcomingEvents';
 
-const MAX_EVENTS = 4;
+export const STUDENT_UPCOMING_WINDOW_DAYS = 14;
 const CALENDAR_DESTINATION = '/alumno/calendario';
 
 const EVENT_TYPE_BY_CALENDAR_TYPE = {
@@ -9,6 +9,7 @@ const EVENT_TYPE_BY_CALENDAR_TYPE = {
   EXAM_BOARD: 'exam',
   DUE_DATE: 'due',
   ASSIGNMENT: 'assignment',
+  EVALUATION: 'evaluation',
 };
 
 function hasEnded(event, now) {
@@ -19,15 +20,22 @@ function hasEnded(event, now) {
 }
 
 function subtitleOf(event) {
-  return [event.startTime?.slice(0, 5), event.place].filter(Boolean).join(' · ') || null;
+  const subject = event.type === 'EVALUATION' ? event.subjectName : null;
+  return [subject, event.startTime?.slice(0, 5), event.place].filter(Boolean).join(' · ') || null;
+}
+
+export function studentUpcomingRange(now = new Date()) {
+  const { from } = upcomingWindow(now);
+  const limit = new Date(now.getFullYear(), now.getMonth(), now.getDate() + STUDENT_UPCOMING_WINDOW_DAYS);
+  const to = `${limit.getFullYear()}-${String(limit.getMonth() + 1).padStart(2, '0')}-${String(limit.getDate()).padStart(2, '0')}`;
+  return { from, to };
 }
 
 export function studentUpcomingEvents(calendarEvents, now = new Date()) {
-  const { from } = upcomingWindow(now);
+  const { from, to } = studentUpcomingRange(now);
   return calendarEvents
-    .filter((event) => event.status !== 'CANCELED' && event.date >= from && EVENT_TYPE_BY_CALENDAR_TYPE[event.type] && !hasEnded(event, now))
+    .filter((event) => event.status !== 'CANCELED' && event.date >= from && event.date <= to && EVENT_TYPE_BY_CALENDAR_TYPE[event.type] && !hasEnded(event, now))
     .sort((a, b) => a.date.localeCompare(b.date) || (a.startTime ?? '').localeCompare(b.startTime ?? '') || a.id.localeCompare(b.id))
-    .slice(0, MAX_EVENTS)
     .map((event) => ({
       id: event.id,
       type: EVENT_TYPE_BY_CALENDAR_TYPE[event.type],

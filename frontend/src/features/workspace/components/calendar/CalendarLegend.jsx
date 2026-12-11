@@ -11,7 +11,7 @@ export function CalendarLegend() {
         <span aria-hidden="true" className="text-success-ink">■</span> Mesa de examen
       </li>
       <li>
-        <span aria-hidden="true" className="text-neutral-ink">▲</span> Vencimiento (después)
+        <span aria-hidden="true" className="text-highlight-ink">▲</span> Evaluación
       </li>
       <li>
         <span className="line-through">Tachado</span> cancelado

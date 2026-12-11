@@ -3,8 +3,10 @@ package com.red_escuela.backend.academicrecord.controller;
 import com.red_escuela.backend.academicrecord.dto.MyScheduleResponse;
 import com.red_escuela.backend.academicrecord.dto.StudentAttendanceResponse;
 import com.red_escuela.backend.academicrecord.dto.StudentAttendanceRiskResponse;
+import com.red_escuela.backend.academicrecord.dto.StudentEvaluationDatesResponse;
 import com.red_escuela.backend.academicrecord.dto.StudentGradeItemResponse;
 import com.red_escuela.backend.academicrecord.usecase.ListMyActiveSectionSchedulesUseCase;
+import com.red_escuela.backend.academicrecord.usecase.ListMyEnrollmentEvaluationDatesUseCase;
 import com.red_escuela.backend.academicrecord.usecase.ListMyEnrollmentGradeItemsUseCase;
 import com.red_escuela.backend.academicrecord.usecase.ListMyEnrollmentAttendanceUseCase;
 import com.red_escuela.backend.academicrecord.usecase.ReadMyEnrollmentAttendanceRiskUseCase;
@@ -27,6 +29,7 @@ import java.util.List;
 public class MeAcademicRecordController {
     private final CurrentStudentService currentStudentService;
     private final ListMyEnrollmentGradeItemsUseCase listMyEnrollmentGradeItemsUseCase;
+    private final ListMyEnrollmentEvaluationDatesUseCase listMyEnrollmentEvaluationDatesUseCase;
     private final ListMyEnrollmentAttendanceUseCase listMyEnrollmentAttendanceUseCase;
     private final ReadMyEnrollmentAttendanceRiskUseCase readMyEnrollmentAttendanceRiskUseCase;
     private final SubmitMyAbsenceProofUseCase submitMyAbsenceProofUseCase;
@@ -35,12 +38,14 @@ public class MeAcademicRecordController {
     public MeAcademicRecordController(
             CurrentStudentService currentStudentService,
             ListMyEnrollmentGradeItemsUseCase listMyEnrollmentGradeItemsUseCase,
+            ListMyEnrollmentEvaluationDatesUseCase listMyEnrollmentEvaluationDatesUseCase,
             ListMyEnrollmentAttendanceUseCase listMyEnrollmentAttendanceUseCase,
             ReadMyEnrollmentAttendanceRiskUseCase readMyEnrollmentAttendanceRiskUseCase,
             SubmitMyAbsenceProofUseCase submitMyAbsenceProofUseCase,
             ListMyActiveSectionSchedulesUseCase listMyActiveSectionSchedulesUseCase) {
         this.currentStudentService = currentStudentService;
         this.listMyEnrollmentGradeItemsUseCase = listMyEnrollmentGradeItemsUseCase;
+        this.listMyEnrollmentEvaluationDatesUseCase = listMyEnrollmentEvaluationDatesUseCase;
         this.listMyEnrollmentAttendanceUseCase = listMyEnrollmentAttendanceUseCase;
         this.readMyEnrollmentAttendanceRiskUseCase = readMyEnrollmentAttendanceRiskUseCase;
         this.submitMyAbsenceProofUseCase = submitMyAbsenceProofUseCase;
@@ -67,6 +72,11 @@ public class MeAcademicRecordController {
     @GetMapping("/section-enrollments/{id}/grade-items")
     public List<StudentGradeItemResponse> myGrades(@PathVariable Long id) {
         return listMyEnrollmentGradeItemsUseCase.list(currentStudentService.resolveCurrentStudent().getId(), id);
+    }
+
+    @GetMapping("/section-enrollments/{id}/evaluation-dates")
+    public StudentEvaluationDatesResponse myEvaluationDates(@PathVariable Long id) {
+        return listMyEnrollmentEvaluationDatesUseCase.list(currentStudentService.resolveCurrentStudent().getId(), id);
     }
 
     @PostMapping(value = "/attendance/{id}/justify", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)

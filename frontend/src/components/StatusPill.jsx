@@ -7,6 +7,7 @@ const TONOS = {
   danger: 'bg-tone-danger-bg text-tone-danger-fg',
   accent: 'bg-tone-accent-bg text-tone-accent-fg',
   neutral: 'bg-tone-neutral-bg text-tone-neutral-fg',
+  highlight: 'bg-highlight-bg text-highlight-ink',
 };
 
 const COLOR_DOT = {
@@ -15,6 +16,7 @@ const COLOR_DOT = {
   danger: 'bg-tone-danger-mark',
   accent: 'bg-tone-accent-mark',
   neutral: 'bg-tone-neutral-mark',
+  highlight: 'bg-highlight',
 };
 
 const ICONO_POR_TONO = {

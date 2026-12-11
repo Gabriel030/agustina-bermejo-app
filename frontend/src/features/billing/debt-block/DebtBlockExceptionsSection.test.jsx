@@ -19,8 +19,10 @@ function exception(overrides = {}) {
     reason: 'Plan de pago acordado',
     grantedAt: '2026-12-09T10:00:00',
     grantedById: 3,
+    grantedByName: 'Ana Pérez',
     revokedAt: null,
     revokedById: null,
+    revokedByName: null,
     revokeReason: null,
     active: true,
     ...overrides,
@@ -40,11 +42,13 @@ describe('DebtBlockExceptionsSection', () => {
   });
 
   it('lists active and revoked exceptions and offers revoking only the active one', async () => {
-    useExceptions([exception(), exception({ id: 2, context: 'SUBJECT_ENROLLMENT', active: false, revokedAt: '2026-11-20T09:00:00', revokeReason: 'Ya no corresponde' })]);
+    useExceptions([exception(), exception({ id: 2, context: 'SUBJECT_ENROLLMENT', active: false, revokedAt: '2026-11-20T09:00:00', revokedByName: 'Luis Gómez', revokeReason: 'Ya no corresponde' })]);
     renderWithProviders(<DebtBlockExceptionsSection studentId={7} />);
 
     expect(await screen.findByText('Vigente')).toBeInTheDocument();
     expect(screen.getByText('Revocada')).toBeInTheDocument();
+    expect(screen.getAllByText(/Ana Pérez/)).toHaveLength(2);
+    expect(screen.getByText(/Luis Gómez/)).toBeInTheDocument();
     expect(screen.getAllByRole('button', { name: /Revocar habilitación/ })).toHaveLength(1);
   });
 

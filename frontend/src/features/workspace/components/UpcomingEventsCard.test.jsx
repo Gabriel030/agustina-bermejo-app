@@ -91,4 +91,26 @@ describe('UpcomingEventsCard', () => {
     expect(screen.queryByText('Todo al día')).not.toBeInTheDocument();
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   });
+
+  it('paginatesWhenThereAreMoreEventsThanOnePageHolds', async () => {
+    const user = userEvent.setup();
+    const events = Array.from({ length: 7 }, (_, index) => ({
+      id: `e${index}`, type: 'evaluation', date: `2026-11-${String(10 + index).padStart(2, '0')}`, title: `Parcial ${index + 1}`, to: '/alumno/calendario',
+    }));
+    renderCard({ ...definition, state: 'ready', events });
+    expect(screen.getByText('Parcial 1')).toBeInTheDocument();
+    expect(screen.queryByText('Parcial 6')).not.toBeInTheDocument();
+    expect(screen.getByText('1 de 2')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /Siguiente/ }));
+    expect(screen.getByText('Parcial 6')).toBeInTheDocument();
+    expect(screen.queryByText('Parcial 1')).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Siguiente/ })).toBeDisabled();
+  });
+
+  it('showsNoPagerWhenEverythingFitsInOnePage', () => {
+    const events = [{ id: 'e1', type: 'evaluation', date: '2026-11-10', title: 'Parcial 1', to: '/alumno/calendario' }];
+    renderCard({ ...definition, state: 'ready', events });
+    expect(screen.queryByRole('navigation', { name: /Páginas/ })).not.toBeInTheDocument();
+    expect(screen.getByText('Evaluación')).toBeInTheDocument();
+  });
 });
