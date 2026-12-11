@@ -8,13 +8,13 @@ import com.red_escuela.backend.billing.configuration.service.ChangeBillingConfig
 import com.red_escuela.backend.billing.configuration.service.DirectConfigurationPublisher;
 import com.red_escuela.backend.billing.dto.CreateProgramCohortRequest;
 import com.red_escuela.backend.academicstructure.domain.CohortIntake;
-import com.red_escuela.backend.academicstructure.entity.ProgramCohort;
+import com.red_escuela.backend.academicstructure.api.NewProgramCohort;
+import com.red_escuela.backend.academicstructure.api.ProgramCohortView;
 import com.red_escuela.backend.billing.entity.ProgramYearBillingTemplate;
 import com.red_escuela.backend.billing.operation.BillingOperationPipeline;
 import com.red_escuela.backend.academicstructure.api.ProgramCohortRecorder;
 import com.red_escuela.backend.billing.service.ProgramYearBillingTemplateService;
 import com.red_escuela.backend.identity.api.CohortResponsibleAssigner;
-import com.red_escuela.backend.identity.entity.Person;
 import com.red_escuela.backend.identity.api.CurrentActorFinder;
 import com.red_escuela.backend.shared.domain.Percentage;
 import org.springframework.stereotype.Service;
@@ -55,34 +55,24 @@ public class CreateProgramCohortTransaction {
     }
 
     @Transactional
-    public ProgramCohort create(Long templateId, CreateProgramCohortRequest request) {
+    public ProgramCohortView create(Long templateId, CreateProgramCohortRequest request) {
         ProgramYearBillingTemplate template = templateService.findOrThrow(templateId);
-        Person actor = currentActorFinder.currentPerson();
+        Long actorId = currentActorFinder.currentPersonId();
 
-        ProgramCohort cohort = new ProgramCohort();
-        cohort.setTemplateId(template.getId());
-        cohort.setProgramId(template.programId());
-        cohort.setTermId(template.termId());
-        cohort.setProgramId(template.programId());
-        cohort.setTermId(template.termId());
-        cohort.setIntake(request.intake());
-        cohort.setAdmissionStart(request.admissionStart());
-        cohort.setAdmissionEnd(request.admissionEnd());
-        cohort.setCursadaStart(request.cursadaStart());
-        cohort.setCreatedBy(actor);
-        ProgramCohort saved = programCohortRecorder.save(cohort);
-        cohortResponsibleAssigner.assign(saved.getId(), request.responsiblePreceptorIds(), actor.getId());
+        ProgramCohortView saved = programCohortRecorder.openCohort(new NewProgramCohort(template.getId(), template.programId(), template.termId(),
+                request.intake(), request.admissionStart(), request.admissionEnd(), request.cursadaStart(), actorId));
+        cohortResponsibleAssigner.assign(saved.id(), request.responsiblePreceptorIds(), actorId);
         Percentage defaultDiscount = Percentage.ofFraction(request.intake() == CohortIntake.SECOND ? new BigDecimal("0.5") : BigDecimal.ZERO);
         Percentage requested = request.entryFeeDiscountPercent() != null ? request.entryFeeDiscountPercent() : defaultDiscount;
         LocalDate today = LocalDate.now(clock);
-        ConfigurationTopic topic = ConfigurationTopic.ofCohortEntry(saved.getId());
+        ConfigurationTopic topic = ConfigurationTopic.ofCohortEntry(saved.id());
         boolean proposalRequired = !requested.equals(defaultDiscount) && !actorResolver.currentActorIsDirector();
         Percentage published = proposalRequired ? defaultDiscount : requested;
         if (published.points().signum() > 0) {
-            publisher.publishVersion(topic, new CohortEntryDiscount(published), today, INITIAL_VERSION_REASON, actor.getId());
+            publisher.publishVersion(topic, new CohortEntryDiscount(published), today, INITIAL_VERSION_REASON, actorId);
         }
         if (proposalRequired) {
-            pipeline.runOperation(operation, new ChangeBillingConfigurationCommand(topic, new CohortEntryDiscount(requested), today, PROPOSAL_REASON, actor.getId(), false));
+            pipeline.runOperation(operation, new ChangeBillingConfigurationCommand(topic, new CohortEntryDiscount(requested), today, PROPOSAL_REASON, actorId, false));
         }
         return saved;
     }
