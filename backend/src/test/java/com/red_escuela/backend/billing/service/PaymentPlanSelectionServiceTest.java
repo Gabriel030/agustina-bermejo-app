@@ -434,7 +434,7 @@ class PaymentPlanSelectionServiceTest extends AbstractIntegrationTest {
 
         assertThat(selection.getPaymentPlanOption().getId()).isEqualTo(mensual.getId());
         assertThat(selection.getCourseEnrollment().getId()).isEqualTo(enrollment.getId());
-        assertThat(selection.getCreatedBy().getId()).isEqualTo(student.getPerson().getId());
+        assertThat(selection.getCreatedByPersonId()).isEqualTo(student.getPerson().getId());
     }
 
     @Test

@@ -5,7 +5,6 @@ import com.red_escuela.backend.shared.domain.MonetaryAdjustment;
 import com.red_escuela.backend.billing.dto.CreatePaymentPlanOptionRequest;
 import com.red_escuela.backend.billing.entity.PaymentPlanOption;
 import com.red_escuela.backend.enrollment.api.InvalidWindowConfigurationException;
-import com.red_escuela.backend.identity.entity.Person;
 import com.red_escuela.backend.identity.api.CurrentActorFinder;
 import org.springframework.stereotype.Service;
 
@@ -19,7 +18,7 @@ public class PaymentPlanOptionBuilder {
 
     public PaymentPlanOption build(CreatePaymentPlanOptionRequest request, Currency currency) {
         validateUpfrontWindow(request);
-        Person actor = currentActorFinder.currentPerson();
+        Long actorPersonId = currentActorFinder.currentPersonId();
         PaymentPlanOption option = new PaymentPlanOption();
         option.setDescription(request.description());
         option.setCadence(request.cadence());
@@ -31,7 +30,7 @@ public class PaymentPlanOptionBuilder {
         option.setUpfrontWindowEnabled(request.upfrontWindowEnabled());
         option.setUpfrontWindowStart(request.upfrontWindowStart());
         option.setUpfrontWindowEnd(request.upfrontWindowEnd());
-        option.setCreatedBy(actor);
+        option.setCreatedByPersonId(actorPersonId);
         return option;
     }
 

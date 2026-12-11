@@ -202,14 +202,14 @@ class InvoiceGenerationSuspensionTest extends AbstractIntegrationTest {
         option.setCourseId(enrollment.getCourse().getId());
         option.setDescription("Mensual");
         option.setCadence(PaymentPlanCadence.MONTHLY);
-        option.setCreatedBy(director);
+        option.setCreatedByPersonId(director.getId());
         option = paymentPlanOptionRepository.save(option);
 
         PaymentPlanSelection selection = new PaymentPlanSelection();
         selection.setCourseEnrollment(enrollment);
         selection.setPaymentPlanOption(option);
         selection.setEffectiveFrom(YearMonth.now().minusMonths(3));
-        selection.setCreatedBy(director);
+        selection.setCreatedByPersonId(director.getId());
         paymentPlanSelectionRepository.save(selection);
 
         courseEnrollmentRepository.save(enrollment);

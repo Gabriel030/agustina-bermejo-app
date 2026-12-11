@@ -1,7 +1,7 @@
 import { useId } from 'react';
 import { StatusPill } from '@/components/StatusPill';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { formatMoney } from '@/lib/utils';
+import { formatMoney, moneyValue } from '@/lib/utils';
 import { discardReasonLabel, discountTypeLabel } from './feeSimulatorLabels';
 
 function DiscountResult({ discount, total }) {
@@ -33,9 +33,9 @@ export function FeeDiscountsTable({ discounts, total }) {
       <Table aria-labelledby={titleId} className="table-fixed">
         <TableHeader>
           <TableRow>
-            <TableHead className="w-[42%]">Descuento</TableHead>
-            <TableHead className="w-[22%] text-right">Ahorro</TableHead>
-            <TableHead className="w-[36%]">Resultado</TableHead>
+            <TableHead scope="col" className="w-[42%]">Descuento</TableHead>
+            <TableHead scope="col" className="w-[22%] text-right">Ahorro</TableHead>
+            <TableHead scope="col" className="w-[36%]">Resultado</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -45,7 +45,7 @@ export function FeeDiscountsTable({ discounts, total }) {
                 <span className="block font-medium text-ink">{discount.name}</span>
                 <span className="block text-xs text-ink-faint">{discountTypeLabel(discount.discountType)}</span>
               </TableCell>
-              <TableCell className="whitespace-normal text-right align-top tabular-nums">{formatMoney(discount.saving)}</TableCell>
+              <TableCell className="whitespace-normal text-right align-top tabular-nums">{moneyValue(discount.saving) > 0 ? formatMoney(discount.saving) : '—'}</TableCell>
               <TableCell className="whitespace-normal align-top">
                 <DiscountResult discount={discount} total={total} />
               </TableCell>

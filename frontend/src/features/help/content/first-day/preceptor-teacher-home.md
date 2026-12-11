@@ -21,12 +21,13 @@ Preceptor y Docente. Se abre desde **Inicio**, la primera entrada de la barra su
 2. Si hay pendientes, tocá **Empezar por lo más urgente** para ir al primero.
 3. Mirá las tarjetas. Cada una tiene un número grande y, si corresponde, cuánto hace que espera el más antiguo.
 4. Tocá una tarjeta para ir a su lista. Las de asistencia llevan a la solapa que corresponde.
-5. Abajo, **Próximos eventos** muestra lo que viene en los próximos 30 días. Tocá un evento para ir a su pantalla.
+5. Abajo, **Próximos eventos** muestra lo que viene en los próximos 30 días. Tocá un evento para ir a su pantalla. Si sos docente, también ves hasta tres próximas clases de tus comisiones; tocarlas lleva a **Tomar asistencia**.
 
 ## Reglas
 
-- Preceptor ve **Justificaciones**, **Cambios de asistencia**, **Solicitudes de ingreso** y **Alumnos en riesgo**.
-- Docente ve **Evaluaciones sin enviar a aprobación**, que cuenta las comisiones de carrera con la configuración en borrador, y **Mesas de examen**, solo las mesas que integrás en los próximos 7 días.
+- Preceptor ve **Justificaciones**, **Cambios de asistencia**, **Solicitudes de ingreso**, **Listas de espera con cupo libre** (listas con lugar libre y gente esperando; abre las listas ya filtradas), **Documentación pendiente** (alumnos activos a los que les falta un documento obligatorio; abre el padrón ya filtrado) y **Alumnos en riesgo**.
+- Docente ve **Evaluaciones sin enviar a aprobación** (comisiones de carrera con la configuración en borrador), **Comisiones con notas sin publicar**, **Asistencia sin tomar** (comisiones con una clase reciente sin asistencia) y **Mesas de examen** (solo las que integrás, en los próximos 7 días).
+- Para el docente el orden es: configuraciones fuera de plazo, notas sin publicar, asistencia sin tomar y, al final, configuraciones en borrador dentro de plazo.
 - Las tarjetas con más días de espera van primero. Se ponen amarillas a partir de 3 días y rojas a partir de 7.
 - Si una tarjeta no carga, tocá **Reintentar** en esa tarjeta; las demás siguen funcionando.
 - Si no hay nada pendiente, ves «Todo al día».

@@ -50,7 +50,7 @@ public class LegacyCourseRequestSeeder {
     private CourseEnrollmentApplication seed(Long studentId, Long courseId, boolean withReceipt) {
         Student student = studentRepository.findById(studentId).orElseThrow();
         Course course = courseRepository.findById(courseId).orElseThrow();
-        Invoice invoice = switch (invoiceIssuingService.issueInvoiceInCallerTransaction(InvoiceIssuingRequestFactory.createCourseAdmissionRequest(studentId, course, LocalDate.now(clock)))) {
+        Invoice invoice = switch (invoiceIssuingService.issueInvoiceInCallerTransaction(InvoiceIssuingRequestFactory.createCourseAdmissionRequest(studentId, course.getId(), LocalDate.now(clock)))) {
             case InvoiceIssuingResult.InvoiceIssued issued -> issued.invoice();
             default -> throw new IllegalStateException("The admission invoice was not issued");
         };

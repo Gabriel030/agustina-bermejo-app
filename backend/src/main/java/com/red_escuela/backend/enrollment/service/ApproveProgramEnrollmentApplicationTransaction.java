@@ -48,7 +48,8 @@ public class ApproveProgramEnrollmentApplicationTransaction {
         programEnrollmentService.validateStudentCanEnrollInProgram(student, application.getProgram());
         programEnrollmentService.verifyStudentHasNoOutstandingDebt(student.getId());
 
-        Optional<Long> admissionInvoiceId = programAdmissionInvoicePort.issueAdmissionInvoice(student.getId(), application.getProgram(), application.getProgramCohort());
+        Optional<Long> admissionInvoiceId = programAdmissionInvoicePort.issueAdmissionInvoice(student.getId(), application.getProgram().getId(),
+                application.getProgramCohort() == null ? null : application.getProgramCohort().getId());
         application.approve(decidedBy, admissionInvoiceId.orElse(null));
         ApplicationDecisionIdempotencyKeys.remember(application, idempotencyKey);
         if (admissionInvoiceId.isEmpty()) {

@@ -38,6 +38,7 @@ class PermissionGateCoverageTest {
 
     private static final Set<String> CONTROLLERS_WITHOUT_ROLE_RULE = Set.of(
             ROOT + ".announcement.controller.MeAnnouncementController",
+            ROOT + ".announcement.controller.MeNewsItemController",
             ROOT + ".identity.controller.AuthController",
             ROOT + ".identity.controller.CancelEmailChangeController",
             ROOT + ".identity.controller.InstitutionController",
@@ -65,6 +66,7 @@ class PermissionGateCoverageTest {
             ROOT + ".enrollment.controller.ProgramEnrollmentApplicationWithDocumentsController",
             ROOT + ".academicrecord.controller.MeAcademicRecordController",
             ROOT + ".academicrecord.controller.MeCalendarFeedController",
+            ROOT + ".academicrecord.controller.MePeopleSearchAccessController",
             ROOT + ".academicrecord.controller.MeCourseEnrollmentDetailController",
             ROOT + ".academicrecord.controller.MeCourseSectionEnrollmentController",
             ROOT + ".academicrecord.controller.PublicCalendarFeedController");

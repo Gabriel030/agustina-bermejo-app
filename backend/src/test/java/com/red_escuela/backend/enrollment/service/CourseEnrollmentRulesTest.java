@@ -1,5 +1,8 @@
 package com.red_escuela.backend.enrollment.service;
 
+import com.red_escuela.backend.shared.module.DebtBlockContext;
+import com.red_escuela.backend.shared.module.DebtBlockGuardPort;
+import com.red_escuela.backend.shared.module.DebtBlockOverride;
 import com.red_escuela.backend.academicstructure.api.CourseCatalogFinder;
 import com.red_escuela.backend.academicstructure.api.SectionClosureGuard;
 import com.red_escuela.backend.academicstructure.domain.SectionKind;
@@ -90,6 +93,8 @@ class CourseEnrollmentRulesTest {
     @Mock
     private EnrollmentDebtGuardPort enrollmentDebtGuard;
     @Mock
+    private DebtBlockGuardPort debtBlockGuard;
+    @Mock
     private EnrollmentWithdrawalDateResolver withdrawalDateResolver;
     @Mock
     private EnrollmentWithdrawalBillingPort withdrawalBillingPort;
@@ -106,7 +111,7 @@ class CourseEnrollmentRulesTest {
     void setUp() {
         service = new CourseEnrollmentService(courseEnrollmentRepository, studentFinder, studentEnrollmentEligibility, courseCatalogFinder,
                 sectionFinder, subEnrollmentRepository, studentRoleGranter, enrollmentDebtGuard, withdrawalDateResolver,
-                withdrawalBillingPort, new CatalogAvailabilityGuard(), sectionClosureGuard, CLOCK, waitlistPromoter);
+                withdrawalBillingPort, new CatalogAvailabilityGuard(), sectionClosureGuard, CLOCK, waitlistPromoter, debtBlockGuard);
         Person person = new Person();
         person.setId(70L);
         student = new Student();
@@ -167,6 +172,17 @@ class CourseEnrollmentRulesTest {
         assertThatThrownBy(() -> service.enroll(7L, new CreateCourseEnrollmentRequest(COURSE_ID, null)))
                 .isInstanceOf(IllegalStateException.class);
         verify(courseEnrollmentRepository, never()).save(any());
+    }
+
+    @Test
+    void selfServiceEnrollmentStopsAtTheGeneralDebtBlockRule() {
+        when(studentFinder.requireByIdForUpdate(7L)).thenReturn(student);
+        doThrow(new IllegalStateException("blocked")).when(debtBlockGuard)
+                .verifyAllowed(7L, DebtBlockContext.SUBJECT_ENROLLMENT, DebtBlockOverride.GENERAL);
+
+        assertThatThrownBy(() -> service.enrollSelfService(7L, new CreateCourseEnrollmentRequest(COURSE_ID, null)))
+                .hasMessage("blocked");
+        verify(courseEnrollmentRepository, never()).saveAndFlush(any());
     }
 
     @Test

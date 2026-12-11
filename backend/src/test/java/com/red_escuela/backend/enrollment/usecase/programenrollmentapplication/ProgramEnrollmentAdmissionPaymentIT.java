@@ -149,7 +149,7 @@ class ProgramEnrollmentAdmissionPaymentIT extends AbstractIntegrationTest {
             template.setProgram(program);
             template.setTerm(term);
             com.red_escuela.backend.billing.planning.TestTemplateTerms.setRecurringFeeInvoicesCount(template, 10);
-            template.setCreatedBy(director);
+            template.setCreatedByPersonId(director.getId());
             entityManager.persist(template);
             com.red_escuela.backend.billing.planning.TestTemplateTerms.publish(entityManager, template);
             ProgramCohort cohort = new ProgramCohort();

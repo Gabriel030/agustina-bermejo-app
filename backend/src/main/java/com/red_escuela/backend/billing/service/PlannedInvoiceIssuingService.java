@@ -10,7 +10,7 @@ import com.red_escuela.backend.billing.invoice.domain.issuing.InvoiceIssuanceDes
 import com.red_escuela.backend.billing.invoice.domain.issuing.InvoiceIssuingResult;
 import com.red_escuela.backend.billing.planning.domain.MonthlyInvoicePlan;
 import com.red_escuela.backend.billing.planning.domain.PlannedInvoice;
-import com.red_escuela.backend.enrollment.entity.CourseEnrollment;
+import com.red_escuela.backend.enrollment.api.CourseEnrollmentBilling;
 import com.red_escuela.backend.enrollment.entity.ProgramEnrollment;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -58,7 +58,7 @@ public class PlannedInvoiceIssuingService {
         return result;
     }
 
-    public int issuePlannedCourseInvoices(CourseEnrollment enrollment, PaymentPlanSelection selection, MonthlyInvoicePlan plan) {
+    public int issuePlannedCourseInvoices(CourseEnrollmentBilling enrollment, PaymentPlanSelection selection, MonthlyInvoicePlan plan) {
         log.info("Plan de cargos de curso: inscripcion={}, mes={}, cargos={}, decisiones={}", plan.enrollmentId(), plan.month(), plan.charges().size(), plan.describe());
         int issued = 0;
         for (PlannedInvoice charge : plan.charges()) {
@@ -69,11 +69,11 @@ public class PlannedInvoiceIssuingService {
         return issued;
     }
 
-    public InvoiceIssuingResult issuePlannedCourseInvoice(CourseEnrollment enrollment, PaymentPlanSelection selection, PlannedInvoice charge) {
+    public InvoiceIssuingResult issuePlannedCourseInvoice(CourseEnrollmentBilling enrollment, PaymentPlanSelection selection, PlannedInvoice charge) {
         return issuePlannedCourseInvoice(enrollment, selection, charge, InvoiceIssuanceDestination.EMIT_NOW);
     }
 
-    public InvoiceIssuingResult issuePlannedCourseInvoice(CourseEnrollment enrollment, PaymentPlanSelection selection, PlannedInvoice charge, InvoiceIssuanceDestination destination) {
+    public InvoiceIssuingResult issuePlannedCourseInvoice(CourseEnrollmentBilling enrollment, PaymentPlanSelection selection, PlannedInvoice charge, InvoiceIssuanceDestination destination) {
         var request = InvoiceIssuingRequestFactory.createCourseEnrollmentRequest(enrollment, selection, charge, InvoiceIssuingReason.COURSE_MONTHLY_RUN);
         InvoiceIssuingResult result = invoiceIssuingService.issueInvoiceInNewTransaction(request, destination);
         if (result instanceof InvoiceIssuingResult.InvoiceIssuingRejected rejected) {

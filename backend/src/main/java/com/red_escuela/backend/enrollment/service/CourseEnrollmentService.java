@@ -46,6 +46,9 @@ import com.red_escuela.backend.enrollment.api.WithdrawalCause;
 import com.red_escuela.backend.enrollment.api.EnrollmentWithdrawalBillingPort;
 import com.red_escuela.backend.enrollment.api.WithdrawnEnrollmentFacts;
 import com.red_escuela.backend.enrollment.api.EnrollmentDebtGuardPort;
+import com.red_escuela.backend.shared.module.DebtBlockContext;
+import com.red_escuela.backend.shared.module.DebtBlockGuardPort;
+import com.red_escuela.backend.shared.module.DebtBlockOverride;
 
 @Service
 public class CourseEnrollmentService {
@@ -60,6 +63,7 @@ public class CourseEnrollmentService {
     private final CourseSubjectSectionEnrollmentRepository courseSubjectSectionEnrollmentRepository;
     private final StudentRoleGranter studentRoleGranter;
     private final EnrollmentDebtGuardPort enrollmentDebtGuard;
+    private final DebtBlockGuardPort debtBlockGuard;
     private final EnrollmentWithdrawalDateResolver withdrawalDateResolver;
     private final EnrollmentWithdrawalBillingPort withdrawalBillingPort;
     private final CatalogAvailabilityGuard catalogAvailabilityGuard;
@@ -78,7 +82,8 @@ public class CourseEnrollmentService {
             CatalogAvailabilityGuard catalogAvailabilityGuard,
             SectionClosureGuard sectionClosureGuard,
             Clock clock,
-            WaitlistPromoter waitlistPromoter) {
+            WaitlistPromoter waitlistPromoter,
+            DebtBlockGuardPort debtBlockGuard) {
         this.courseEnrollmentRepository = courseEnrollmentRepository;
         this.waitlistPromoter = waitlistPromoter;
         this.studentFinder = studentFinder;
@@ -93,6 +98,7 @@ public class CourseEnrollmentService {
         this.catalogAvailabilityGuard = catalogAvailabilityGuard;
         this.sectionClosureGuard = sectionClosureGuard;
         this.clock = clock;
+        this.debtBlockGuard = debtBlockGuard;
     }
 
     @Transactional
@@ -106,6 +112,7 @@ public class CourseEnrollmentService {
     public CourseEnrollment enroll(Long studentId, CreateCourseEnrollmentRequest request) {
         Student student = studentFinder.requireByIdForUpdate(studentId);
         enrollmentDebtGuard.verifyNoOutstandingDebt(studentId);
+        debtBlockGuard.verifyAllowed(studentId, DebtBlockContext.SUBJECT_ENROLLMENT, DebtBlockOverride.GENERAL);
         CourseRegistrationView registration = validateCanEnroll(student, request.courseId());
         LocalDateTime now = LocalDateTime.now(clock);
 
