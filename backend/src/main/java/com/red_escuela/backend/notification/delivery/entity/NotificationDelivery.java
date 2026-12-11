@@ -186,6 +186,14 @@ public class NotificationDelivery {
         return true;
     }
 
+    public boolean annotateProviderIssue(String providerErrorCode) {
+        if (providerErrorCode == null || this.providerErrorCode != null || !DeliveryStatus.LEFT_THE_PROVIDER.contains(status)) {
+            return false;
+        }
+        this.providerErrorCode = providerErrorCode;
+        return true;
+    }
+
     public void failForGood(String reason, String providerErrorCode) {
         this.providerErrorCode = providerErrorCode;
         recordFailedAttempt(reason, 1);

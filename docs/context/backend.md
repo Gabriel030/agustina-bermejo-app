@@ -449,6 +449,16 @@ proveedor real. `EmailDeliveryDispatchJob` despacha solo en días hábiles
 nunca espera a otro. El buzón `GET /notification-deliveries/simulated` existe solo con
 los perfiles `local` o `demo`.
 
+**Seguimiento de entrega de correo (E41-C):** con `app.mail.transactional.provider=brevo`,
+`EmailDeliveryStatusScheduler` (cada 5 min, `@SchedulerLock`) corre `EmailDeliveryStatusJob`, que consulta
+`GET /v3/smtp/statistics/events` de Brevo (consulta periódica, no webhook: la instalación objetivo es un servidor
+local sin entrada desde internet). No guarda cursor: arranca en el día del envío `SENT`/`DELIVERED` más viejo de las
+últimas 72 h y sin entregas en seguimiento no llama al proveedor. `EmailDeliveryEventRecorder` aplica los eventos con
+la máquina de estados existente (`delivered` → `DELIVERED`; rebote duro, bloqueo, dirección inválida o error →
+`FAILED` con `PROVIDER_REPORTED_FAILURE` y el tipo en `provider_error_code`), así que repetir o desordenar eventos no
+retrocede el estado. Un rebote o una queja de spam posterior a la entrega no cambia el estado: queda en
+`provider_error_code`. No se guarda el texto libre del proveedor (puede traer la dirección) ni se mide la apertura.
+
 ## Transacciones: del caso de uso al compositor (D4, regla R10)
 
 Los casos de uso nuevos no declaran `@Transactional` (regla R10, `transactionsAreDeclaredOnlyInSpecialists`, sin violaciones congeladas: la Épica 22 migró los casos de uso existentes). La transacción la abre un especialista de `service/`, `operation/`, `repository/` o `api/`.

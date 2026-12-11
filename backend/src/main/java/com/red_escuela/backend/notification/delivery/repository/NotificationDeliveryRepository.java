@@ -17,6 +17,7 @@ import org.springframework.stereotype.Repository;
 
 import java.time.Instant;
 import java.time.LocalDate;
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 
@@ -30,6 +31,14 @@ public interface NotificationDeliveryRepository extends JpaRepository<Notificati
     Optional<NotificationDelivery> findByDedupKeyAndChannel(String dedupKey, DeliveryChannel channel);
 
     List<NotificationDelivery> findByChannelAndProviderMessageId(DeliveryChannel channel, String providerMessageId);
+
+    List<NotificationDelivery> findByChannelAndProviderMessageIdIn(DeliveryChannel channel, Collection<String> providerMessageIds);
+
+    @Query("""
+            select min(d.sentAt) from NotificationDelivery d
+            where d.channel = :channel and d.status in :statuses and d.providerMessageId is not null and d.sentAt >= :since""")
+    Optional<Instant> findOldestSentAtSince(@Param("channel") DeliveryChannel channel, @Param("statuses") Collection<DeliveryStatus> statuses,
+                                            @Param("since") Instant since);
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @QueryHints(@QueryHint(name = "jakarta.persistence.lock.timeout", value = SKIP_LOCKED_TIMEOUT))
