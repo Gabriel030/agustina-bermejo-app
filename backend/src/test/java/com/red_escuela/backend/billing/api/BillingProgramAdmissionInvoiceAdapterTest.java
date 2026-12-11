@@ -5,8 +5,6 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
-import com.red_escuela.backend.academicstructure.entity.Program;
-import com.red_escuela.backend.academicstructure.entity.ProgramCohort;
 import com.red_escuela.backend.billing.invoice.domain.Invoice;
 import com.red_escuela.backend.billing.invoice.service.ProgramAdmissionInvoiceIssuer;
 import com.red_escuela.backend.shared.module.BillingMode;
@@ -21,8 +19,6 @@ class BillingProgramAdmissionInvoiceAdapterTest {
     private final ProgramAdmissionInvoiceIssuer issuer = mock(ProgramAdmissionInvoiceIssuer.class);
     private final CurrentBillingModePort billingMode = mock(CurrentBillingModePort.class);
     private final BillingProgramAdmissionInvoiceAdapter adapter = new BillingProgramAdmissionInvoiceAdapter(issuer, billingMode);
-    private final Program program = mock(Program.class);
-    private final ProgramCohort cohort = mock(ProgramCohort.class);
 
     @ParameterizedTest
     @EnumSource(value = BillingMode.class, names = {"OFF", "MIRROR"})
@@ -30,7 +26,7 @@ class BillingProgramAdmissionInvoiceAdapterTest {
     void returnsNoInvoiceOutsideFullBilling(BillingMode mode) {
         when(billingMode.currentMode()).thenReturn(mode);
 
-        assertThat(adapter.issueAdmissionInvoice(1L, program, cohort)).isEmpty();
+        assertThat(adapter.issueAdmissionInvoice(1L, 2L, 3L)).isEmpty();
         verifyNoInteractions(issuer);
     }
 
@@ -39,8 +35,8 @@ class BillingProgramAdmissionInvoiceAdapterTest {
         when(billingMode.currentMode()).thenReturn(BillingMode.FULL);
         Invoice invoice = mock(Invoice.class);
         when(invoice.getId()).thenReturn(55L);
-        when(issuer.issueAdmissionInvoice(1L, program, cohort)).thenReturn(invoice);
+        when(issuer.issueAdmissionInvoice(1L, 2L, 3L)).thenReturn(invoice);
 
-        assertThat(adapter.issueAdmissionInvoice(1L, program, cohort)).contains(55L);
+        assertThat(adapter.issueAdmissionInvoice(1L, 2L, 3L)).contains(55L);
     }
 }

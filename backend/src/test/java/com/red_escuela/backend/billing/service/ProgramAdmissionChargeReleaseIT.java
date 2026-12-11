@@ -1,6 +1,5 @@
 package com.red_escuela.backend.billing.service;
 
-import com.red_escuela.backend.academicstructure.entity.Program;
 import com.red_escuela.backend.academicstructure.domain.CohortIntake;
 import com.red_escuela.backend.billing.entity.PaymentPlanCadence;
 import com.red_escuela.backend.academicstructure.entity.ProgramCohort;
@@ -48,8 +47,7 @@ class ProgramAdmissionChargeReleaseIT extends AbstractInvoiceSequenceTest {
     }
 
     private Invoice requestAdmission() {
-        return transactionTemplate.execute(status -> admissionIssuer.issueAdmissionInvoice(studentId, entityManager.find(Program.class, programId),
-                entityManager.find(ProgramCohort.class, cohortId)));
+        return transactionTemplate.execute(status -> admissionIssuer.issueAdmissionInvoice(studentId, programId, cohortId));
     }
 
     @Test

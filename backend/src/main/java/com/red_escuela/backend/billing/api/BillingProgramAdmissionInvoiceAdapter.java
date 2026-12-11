@@ -1,7 +1,5 @@
 package com.red_escuela.backend.billing.api;
 
-import com.red_escuela.backend.academicstructure.entity.Program;
-import com.red_escuela.backend.academicstructure.entity.ProgramCohort;
 import com.red_escuela.backend.billing.invoice.service.ProgramAdmissionInvoiceIssuer;
 import com.red_escuela.backend.enrollment.api.ProgramAdmissionInvoicePort;
 import com.red_escuela.backend.shared.module.BillingMode;
@@ -21,10 +19,10 @@ public class BillingProgramAdmissionInvoiceAdapter implements ProgramAdmissionIn
     }
 
     @Override
-    public Optional<Long> issueAdmissionInvoice(Long studentId, Program program, ProgramCohort cohort) {
+    public Optional<Long> issueAdmissionInvoice(Long studentId, Long programId, Long programCohortId) {
         if (billingMode.currentMode() != BillingMode.FULL) {
             return Optional.empty();
         }
-        return Optional.of(issuer.issueAdmissionInvoice(studentId, program, cohort).getId());
+        return Optional.of(issuer.issueAdmissionInvoice(studentId, programId, programCohortId).getId());
     }
 }
