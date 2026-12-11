@@ -34,6 +34,8 @@ abstract class AbstractAdvanceEnrollmentFeeTest extends AbstractInvoiceSequenceT
     protected AdvanceEnrollmentFeeIssuer issuer;
     @Autowired
     protected EnrollmentFeeRequirementService requirementService;
+    @org.springframework.beans.factory.annotation.Autowired
+    protected com.red_escuela.backend.enrollment.api.ProgramEnrollmentFinder programEnrollmentFinder;
 
     @AfterEach
     void clearSecurity() {

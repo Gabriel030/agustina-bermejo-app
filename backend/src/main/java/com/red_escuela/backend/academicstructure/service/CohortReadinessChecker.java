@@ -16,7 +16,7 @@ import com.red_escuela.backend.academicstructure.repository.ProgramCohortReposit
 import com.red_escuela.backend.academicstructure.repository.SectionScheduleSlotRepository;
 import com.red_escuela.backend.academicstructure.repository.SubjectSectionRepository;
 import com.red_escuela.backend.academicstructure.repository.TermRepository;
-import com.red_escuela.backend.identity.api.PreceptorScopeFinder;
+import com.red_escuela.backend.identity.api.PreceptorCoverageFinder;
 import com.red_escuela.backend.shared.domain.StatusType;
 import com.red_escuela.backend.shared.module.BillingMode;
 import com.red_escuela.backend.shared.module.CurrentBillingModePort;
@@ -42,7 +42,7 @@ public class CohortReadinessChecker {
     private final SubjectSectionRepository sectionRepository;
     private final SectionScheduleSlotRepository slotRepository;
     private final SectionEvaluationApprovalPort evaluationApprovalPort;
-    private final PreceptorScopeFinder preceptorScopeFinder;
+    private final PreceptorCoverageFinder preceptorCoverageFinder;
     private final HolidayRepository holidayRepository;
     private final TermRepository termRepository;
     private final CurrentBillingModePort billingMode;
@@ -50,7 +50,7 @@ public class CohortReadinessChecker {
 
     public CohortReadinessChecker(ProgramCohortRepository cohortRepository, ProgramCurriculumFinder curriculumFinder,
                                   SubjectSectionRepository sectionRepository, SectionScheduleSlotRepository slotRepository,
-                                  SectionEvaluationApprovalPort evaluationApprovalPort, PreceptorScopeFinder preceptorScopeFinder,
+                                  SectionEvaluationApprovalPort evaluationApprovalPort, PreceptorCoverageFinder preceptorCoverageFinder,
                                   HolidayRepository holidayRepository, TermRepository termRepository, CurrentBillingModePort billingMode,
                                   Clock clock) {
         this.cohortRepository = cohortRepository;
@@ -58,7 +58,7 @@ public class CohortReadinessChecker {
         this.sectionRepository = sectionRepository;
         this.slotRepository = slotRepository;
         this.evaluationApprovalPort = evaluationApprovalPort;
-        this.preceptorScopeFinder = preceptorScopeFinder;
+        this.preceptorCoverageFinder = preceptorCoverageFinder;
         this.holidayRepository = holidayRepository;
         this.termRepository = termRepository;
         this.billingMode = billingMode;
@@ -136,16 +136,16 @@ public class CohortReadinessChecker {
     }
 
     private CohortReadinessItemResponse sectionPreceptorsItem(List<SubjectSection> sections, Set<Long> sectionIds) {
-        Set<Long> withPreceptor = preceptorScopeFinder.subjectSectionIdsWithPreceptor(sectionIds);
+        Set<Long> withoutActivePreceptor = preceptorCoverageFinder.subjectSectionIdsWithoutActivePreceptor(sectionIds);
         List<String> reasons = sections.stream()
-                .filter(section -> !withPreceptor.contains(section.getId()))
+                .filter(section -> withoutActivePreceptor.contains(section.getId()))
                 .map(section -> section.getSubject().getName() + " (" + section.getName() + "): sin preceptor")
                 .toList();
         return item(CohortReadinessItemCode.SECTION_PRECEPTORS, reasons.isEmpty(), reasons);
     }
 
     private CohortReadinessItemResponse cohortResponsibleItem(ProgramCohort cohort) {
-        boolean fulfilled = !preceptorScopeFinder.responsiblePersonIdsOfCohort(cohort.getId()).isEmpty();
+        boolean fulfilled = preceptorCoverageFinder.programCohortIdsWithoutActivePreceptor(List.of(cohort.getId())).isEmpty();
         return item(CohortReadinessItemCode.COHORT_RESPONSIBLE, fulfilled, fulfilled ? List.of() : List.of("La cohorte no tiene preceptor responsable"));
     }
 
