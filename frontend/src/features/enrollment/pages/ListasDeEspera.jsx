@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { Clock } from 'lucide-react';
+import { useNavigate, useSearchParams } from 'react-router-dom';
+import { Armchair, Clock } from 'lucide-react';
 import { PageContainer } from '@/components/PageContainer';
 import { Card } from '@/components/Card';
 import { EmptyState } from '@/components/EmptyState';
@@ -96,20 +96,24 @@ export function ListasDeEspera() {
   const navigate = useNavigate();
   const basePath = useReviewBasePath();
   const [kind, setKind] = useState('ALL');
+  const [searchParams] = useSearchParams();
   const [expiringSoon, setExpiringSoon] = useState(false);
+  const [withFreeSeat, setWithFreeSeat] = useState(searchParams.get('withFreeSeat') === 'true');
   const [page, setPage] = useState(1);
   const waitlists = useWaitlists({
     kind,
     expiringWithinDays: expiringSoon ? EXPIRING_WITHIN_DAYS : null,
+    withFreeSeat,
     page: page - 1,
   });
   const columns = useMemo(() => buildColumns(), []);
   const totalPages = Math.max(1, Math.ceil((waitlists.data?.totalElements ?? 0) / WAITLIST_PAGE_SIZE));
-  const isFiltered = kind !== 'ALL' || expiringSoon;
+  const isFiltered = kind !== 'ALL' || expiringSoon || withFreeSeat;
 
   function clearFilters() {
     setKind('ALL');
     setExpiringSoon(false);
+    setWithFreeSeat(false);
     setPage(1);
   }
 
@@ -151,6 +155,19 @@ export function ListasDeEspera() {
           >
             <Clock className="h-4 w-4" aria-hidden="true" />
             Vence en {EXPIRING_WITHIN_DAYS} días
+          </Button>
+          <Button
+            type="button"
+            variant={withFreeSeat ? 'default' : 'outline'}
+            className="h-11 md:h-8"
+            aria-pressed={withFreeSeat}
+            onClick={() => {
+              setWithFreeSeat((current) => !current);
+              setPage(1);
+            }}
+          >
+            <Armchair className="h-4 w-4" aria-hidden="true" />
+            Con cupo libre
           </Button>
         </div>
         <DataTable

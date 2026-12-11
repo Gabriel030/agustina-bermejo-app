@@ -53,9 +53,10 @@ public class WaitlistController {
     public PageResponse<WaitlistQueueSummaryResponse> listQueues(@RequestParam(required = false) WaitlistKind kind,
                                                                  @RequestParam(required = false) Long termId,
                                                                  @RequestParam(required = false) Integer expiringWithinDays,
+                                                                 @RequestParam(defaultValue = "false") boolean withFreeSeat,
                                                                  @RequestParam(defaultValue = "0") int page,
                                                                  @RequestParam(defaultValue = "20") int size) {
-        return listWaitlistQueuesUseCase.list(new ListWaitlistQueuesCommand(kind, termId, expiringWithinDays, page, size));
+        return listWaitlistQueuesUseCase.list(new ListWaitlistQueuesCommand(kind, termId, expiringWithinDays, withFreeSeat, page, size));
     }
 
     @GetMapping("/{kind}/{id}")
