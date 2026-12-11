@@ -1,5 +1,10 @@
 package com.red_escuela.backend.notification.specialist;
 
+import static org.mockito.Mockito.verifyNoInteractions;
+import org.junit.jupiter.params.provider.EnumSource;
+import org.junit.jupiter.params.ParameterizedTest;
+import com.red_escuela.backend.shared.module.CurrentBillingModePort;
+import com.red_escuela.backend.shared.module.BillingMode;
 import com.red_escuela.backend.notification.domain.PersonRecipient;
 import com.red_escuela.backend.notification.domain.DomainNotificationEvent;
 import com.red_escuela.backend.enrollment.events.CourseWaitlistExpiredEvent;
@@ -30,12 +35,14 @@ class EnrollmentEventsNotificationListenerTest {
     private final ApplicationEventPublisher publisher = mock(ApplicationEventPublisher.class);
     private final EntityManager entityManager = mock(EntityManager.class);
     private final ProcessedEffectGuard effectGuard = mock(ProcessedEffectGuard.class);
-    private final EnrollmentEventsNotificationListener listener = new EnrollmentEventsNotificationListener(effectGuard, publisher, entityManager);
+    private final CurrentBillingModePort billingMode = mock(CurrentBillingModePort.class);
+    private final EnrollmentEventsNotificationListener listener = new EnrollmentEventsNotificationListener(effectGuard, publisher, entityManager, billingMode);
     private final Person student = personWithId(10L);
     private final Person requester = personWithId(20L);
 
     @BeforeEach
     void stubPersonReferences() {
+        when(billingMode.currentMode()).thenReturn(BillingMode.FULL);
         when(effectGuard.runEffectOnce(any(), anyString(), any())).thenAnswer(invocation -> {
             invocation.<Runnable>getArgument(2).run();
             return true;
@@ -58,6 +65,18 @@ class EnrollmentEventsNotificationListenerTest {
 
     private static PersonRecipient recipientOf(Person person) {
         return new PersonRecipient(person);
+    }
+
+    @ParameterizedTest
+    @EnumSource(value = BillingMode.class, names = {"OFF", "MIRROR"})
+    @org.junit.jupiter.api.Tag("D-546")
+    void feeExemptionChangesDoNotNotifyOutsideFullBilling(BillingMode mode) {
+        when(billingMode.currentMode()).thenReturn(mode);
+
+        listener.notifyFeeExemptionGranted(new EnrollmentFeeExemptionGrantedEvent("c", Instant.EPOCH, 5L, 10L));
+        listener.notifyFeeExemptionRevoked(new EnrollmentFeeExemptionRevokedEvent("c", Instant.EPOCH, 5L, 10L));
+
+        verifyNoInteractions(publisher);
     }
 
     @Test

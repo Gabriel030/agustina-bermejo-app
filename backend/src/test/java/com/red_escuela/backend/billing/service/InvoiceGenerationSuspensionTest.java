@@ -199,7 +199,7 @@ class InvoiceGenerationSuspensionTest extends AbstractIntegrationTest {
         com.red_escuela.backend.billing.support.PriceFixtures.persistPriceVersion(null, enrollment.getCourse().getId(), FeeType.MONTHLY_INSTALLMENT, "Cuota mensual de prueba", ars(1000), java.time.LocalDate.now().minusYears(1), director.getId());
 
         PaymentPlanOption option = new PaymentPlanOption();
-        option.setCourse(enrollment.getCourse());
+        option.setCourseId(enrollment.getCourse().getId());
         option.setDescription("Mensual");
         option.setCadence(PaymentPlanCadence.MONTHLY);
         option.setCreatedBy(director);

@@ -1,9 +1,10 @@
-import { describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
 import { http, HttpResponse } from 'msw';
 import { server } from '@/test/mocks/server';
+import { homeScreenHandlers } from '@/test/mocks/homeScreenHandlers';
 import { profileFixture } from '@/test/fixtures/profile';
 import { contractList } from '@/test/fixtures/fromContract';
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
@@ -57,6 +58,10 @@ const DIRECTOR_HOME_SOURCES = [
 ];
 
 describe('flujo de login end-to-end', () => {
+  beforeEach(() => {
+    server.use(...homeScreenHandlers());
+  });
+
   it('login válido redirige a /preceptor/inicio para un usuario con rol PRECEPTOR (mock default)', async () => {
     renderApp();
     await login();
@@ -65,7 +70,8 @@ describe('flujo de login end-to-end', () => {
     // mobile de TopHeader + rol junto al nombre en TopHeader, RoleShell.jsx) —
     // la visibilidad entre ellos es puramente CSS (hidden/lg:hidden/sm:block),
     // jsdom no oculta ninguno.
-    expect(await screen.findAllByText('Preceptor')).toHaveLength(3);
+    await waitFor(() => expect(screen.getAllByText('Preceptor')).toHaveLength(3), { timeout: 10000 });
+    expect(await screen.findByRole('heading', { name: 'Hola, Prueba' }, { timeout: 10000 })).toBeInTheDocument();
     // "Prueba Login" aparece 3 veces (botón y encabezado del menú de usuario de
     // la barra superior + TopHeader) — mismo criterio que "Preceptor" arriba.
     expect(await screen.findAllByText('Prueba Login')).toHaveLength(3);
@@ -83,7 +89,7 @@ describe('flujo de login end-to-end', () => {
     const user = userEvent.setup();
     renderApp();
     await login();
-    expect(await screen.findAllByText('Preceptor')).toHaveLength(3);
+    await waitFor(() => expect(screen.getAllByText('Preceptor')).toHaveLength(3), { timeout: 10000 });
 
     server.use(
       http.get('http://localhost:8080/me', () =>
@@ -99,6 +105,7 @@ describe('flujo de login end-to-end', () => {
     await login();
 
     expect(await screen.findAllByText('Otra Persona')).toHaveLength(3);
+    await waitFor(() => expect(document.querySelector('[aria-busy="true"]')).toBeNull(), { timeout: 10000 });
     expect(screen.queryByText('No autorizado')).not.toBeInTheDocument();
   });
 

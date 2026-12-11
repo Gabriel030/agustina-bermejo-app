@@ -13,6 +13,7 @@ import { useAuthorizationRequests } from '@/features/billing';
 import { usePendingOfferCycles, SectionScheduleApprovalsPanel } from '@/features/academic-structure';
 import { ageLabel } from '@/lib/aprobaciones';
 import { TIPO_EXCEPCION_LABEL } from '@/lib/aprobaciones';
+import { useMyModules } from '@/hooks/useMyModules';
 
 const PREVIEW = 3;
 const BILLING_PENDING_SEARCH = { statuses: ['PENDING'], sort: 'EXPIRES_ON', descending: false, page: 0, size: 50 };
@@ -77,7 +78,8 @@ export function DirectorAprobaciones() {
   const configsQuery = useConfigsPendientes();
   const graduationsQuery = useEgresosPendientes();
   const exceptionsQuery = useExcepcionesPendientes();
-  const billingQuery = useAuthorizationRequests(BILLING_PENDING_SEARCH);
+  const { billingEnabled } = useMyModules();
+  const billingQuery = useAuthorizationRequests(BILLING_PENDING_SEARCH, { enabled: billingEnabled });
   const offerQuery = usePendingOfferCycles();
 
   const listaPendientes = configsQuery.data ?? [];
@@ -108,37 +110,41 @@ export function DirectorAprobaciones() {
             <PendingCounter query={offerQuery} />
           </StatCard>
         </Link>
-        <Link to="/director/aprobaciones/facturacion" className="block rounded-[inherit]">
-          <StatCard label="Operaciones de facturación">
-            <PendingCounter query={billingQuery} count={billingQuery.data?.totalElements} />
-          </StatCard>
-        </Link>
+        {billingEnabled && (
+          <Link to="/director/aprobaciones/facturacion" className="block rounded-[inherit]">
+            <StatCard label="Operaciones de facturación">
+              <PendingCounter query={billingQuery} count={billingQuery.data?.totalElements} />
+            </StatCard>
+          </Link>
+        )}
       </div>
 
       <SectionScheduleApprovalsPanel />
 
       <DirectorExceptionsCard />
 
-      <SeccionPreview
-        titulo="Operaciones de facturación"
-        ruta="/director/aprobaciones/facturacion"
-        cargando={billingQuery.isLoading}
-        fallo={billingQuery.isError}
-        items={listaBillingPendientes}
-        tituloVacio="Nada de facturación esperando tu decisión"
-        renderItem={(r) => (
-          <Link
-            key={r.id}
-            to="/director/aprobaciones/facturacion"
-            className="flex items-center justify-between gap-4 rounded-control px-4 py-2.5 transition-colors hover:bg-(--row-hover)"
-          >
-            <div className="text-size-13-5 font-semibold text-ink">
-              {r.operationLabel} · {r.studentName ?? r.summary}
-            </div>
-            <div className="text-size-12 text-ink-faint">pedido por {r.requestedBy?.name ?? '—'}</div>
-          </Link>
-        )}
-      />
+      {billingEnabled && (
+        <SeccionPreview
+          titulo="Operaciones de facturación"
+          ruta="/director/aprobaciones/facturacion"
+          cargando={billingQuery.isLoading}
+          fallo={billingQuery.isError}
+          items={listaBillingPendientes}
+          tituloVacio="Nada de facturación esperando tu decisión"
+          renderItem={(r) => (
+            <Link
+              key={r.id}
+              to="/director/aprobaciones/facturacion"
+              className="flex items-center justify-between gap-4 rounded-control px-4 py-2.5 transition-colors hover:bg-(--row-hover)"
+            >
+              <div className="text-size-13-5 font-semibold text-ink">
+                {r.operationLabel} · {r.studentName ?? r.summary}
+              </div>
+              <div className="text-size-12 text-ink-faint">pedido por {r.requestedBy?.name ?? '—'}</div>
+            </Link>
+          )}
+        />
+      )}
 
       <SeccionPreview
         titulo="Configuración de evaluación pendiente"
@@ -151,7 +157,7 @@ export function DirectorAprobaciones() {
           <PreviewRow
             key={c.id}
             to={`/director/revisar-configuracion/${sectionConfigSectionId(c)}`}
-            title={`${c.subjectName} · ${c.sectionName}`}
+            title={[c.subjectName, c.sectionName, c.sectionCode].filter(Boolean).join(' · ')}
             dateLabel="enviada"
             date={c.submittedAt}
           />

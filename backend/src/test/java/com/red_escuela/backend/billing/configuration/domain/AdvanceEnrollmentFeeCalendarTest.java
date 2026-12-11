@@ -1,13 +1,12 @@
 package com.red_escuela.backend.billing.configuration.domain;
 
-import com.red_escuela.backend.academicstructure.entity.Term;
+import com.red_escuela.backend.academicstructure.api.TermRef;
 import com.red_escuela.backend.billing.entity.ProgramYearBillingTemplate;
 import com.red_escuela.backend.billing.planning.domain.SlotWindow;
 import com.red_escuela.backend.billing.planning.domain.YearCycle;
 import com.red_escuela.backend.billing.planning.policy.EnrollmentFeeSlotDueThisMonthSpecification;
 import com.red_escuela.backend.billing.planning.policy.PlanningFixtures_;
 import com.red_escuela.backend.billing.configuration.service.SlotWindowResolver;
-import com.red_escuela.backend.testsupport.TermFixtures;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
@@ -29,12 +28,8 @@ class AdvanceEnrollmentFeeCalendarTest {
         return YearCycle.of(template, terms, 2027);
     }
 
-    private static Term term(LocalDateTime enrollmentStart, LocalDateTime enrollmentEnd, LocalDateTime start) {
-        Term term = TermFixtures.newTerm();
-        term.setEnrollmentStart(enrollmentStart);
-        term.setEnrollmentEnd(enrollmentEnd);
-        term.setStartDate(start);
-        return term;
+    private static TermRef term(LocalDateTime enrollmentStart, LocalDateTime enrollmentEnd, LocalDateTime start) {
+        return new TermRef(null, null, start, null, enrollmentStart, enrollmentEnd);
     }
 
     @Test
@@ -78,15 +73,15 @@ class AdvanceEnrollmentFeeCalendarTest {
 
     @Test
     void oneTermInTheSlotGivesItsOwnEnrollmentWindow() {
-        Term only = term(LocalDateTime.of(2026, 12, 1, 0, 0), LocalDateTime.of(2027, 2, 28, 0, 0), LocalDateTime.of(2027, 3, 1, 0, 0));
+        TermRef only = term(LocalDateTime.of(2026, 12, 1, 0, 0), LocalDateTime.of(2027, 2, 28, 0, 0), LocalDateTime.of(2027, 3, 1, 0, 0));
 
         assertThat(SlotWindowResolver.windowOfAmong(List.of(only), cycle(1, null), 1)).contains(WINDOW);
     }
 
     @Test
     void severalTermsInTheSlotTakeTheEarliestOpeningAndTheEarliestClose() {
-        Term first = term(LocalDateTime.of(2026, 12, 10, 0, 0), LocalDateTime.of(2027, 2, 20, 0, 0), LocalDateTime.of(2027, 3, 1, 0, 0));
-        Term second = term(LocalDateTime.of(2026, 11, 20, 0, 0), null, LocalDateTime.of(2027, 8, 1, 0, 0));
+        TermRef first = term(LocalDateTime.of(2026, 12, 10, 0, 0), LocalDateTime.of(2027, 2, 20, 0, 0), LocalDateTime.of(2027, 3, 1, 0, 0));
+        TermRef second = term(LocalDateTime.of(2026, 11, 20, 0, 0), null, LocalDateTime.of(2027, 8, 1, 0, 0));
 
         SlotWindow window = SlotWindowResolver.windowOfAmong(List.of(first, second), cycle(1, null), 1).orElseThrow();
         AdvanceEnrollmentFeeCalendar calendar = AdvanceEnrollmentFeeCalendar.of(Optional.of(window), cycle(1, null)).orElseThrow();
@@ -98,8 +93,8 @@ class AdvanceEnrollmentFeeCalendarTest {
 
     @Test
     void irregularTermsAndTermsWithoutDatesDoNotShapeTheWindow() {
-        Term withoutDates = term(null, null, LocalDateTime.of(2027, 3, 1, 0, 0));
-        Term regular = term(LocalDateTime.of(2026, 12, 1, 0, 0), LocalDateTime.of(2027, 2, 28, 0, 0), LocalDateTime.of(2027, 3, 1, 0, 0));
+        TermRef withoutDates = term(null, null, LocalDateTime.of(2027, 3, 1, 0, 0));
+        TermRef regular = term(LocalDateTime.of(2026, 12, 1, 0, 0), LocalDateTime.of(2027, 2, 28, 0, 0), LocalDateTime.of(2027, 3, 1, 0, 0));
 
         assertThat(SlotWindowResolver.regularTerms(List.of(withoutDates, regular), Set.of())).containsExactly(regular);
     }

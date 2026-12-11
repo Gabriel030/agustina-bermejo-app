@@ -66,7 +66,7 @@ export function DocenteComisionDetalle() {
     );
   }
 
-  const nombre = [encabezado.subjectName, encabezado.sectionName].filter(Boolean).join(' · ');
+  const nombre = [encabezado.subjectName, encabezado.sectionName, encabezado.code ?? encabezado.sectionCode].filter(Boolean).join(' · ');
   const pill = esCurso || sinConfig ? null : (ESTADO_CONFIG_LABEL[config.status] ?? { label: config.status, tone: 'neutral' });
   const cerrada = esCurso ? false : comisionCerrada(encabezado.termEndDate);
 

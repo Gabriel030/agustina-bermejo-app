@@ -12,7 +12,7 @@ import com.red_escuela.backend.billing.operation.CohortPromotionAcquirer;
 import com.red_escuela.backend.billing.service.PaymentPlanOptionFinder;
 import com.red_escuela.backend.billing.service.PaymentPlanSelectionGuard;
 import com.red_escuela.backend.enrollment.entity.CourseEnrollment;
-import com.red_escuela.backend.identity.specialist.CurrentPersonService;
+import com.red_escuela.backend.identity.api.CurrentActorFinder;
 import com.red_escuela.backend.enrollment.api.CourseEnrollmentFinder;
 import com.red_escuela.backend.billing.service.RecurringFeeWindowService;
 import org.springframework.stereotype.Service;
@@ -25,21 +25,21 @@ public class SelectPaymentPlanForCourseTransaction {
     private final PaymentPlanSelectionRepository paymentPlanSelectionRepository;
     private final PaymentPlanOptionFinder paymentPlanOptionFinder;
     private final CourseEnrollmentFinder courseEnrollmentFinder;
-    private final CurrentPersonService currentPersonService;
+    private final CurrentActorFinder currentActorFinder;
     private final PaymentPlanSelectionGuard guard;
     private final RecurringFeeWindowService recurringFeeWindowService;
     private final CohortPromotionAcquirer cohortPromotionAcquirer;
     private final Clock clock;
 
     public SelectPaymentPlanForCourseTransaction(PaymentPlanSelectionRepository paymentPlanSelectionRepository, PaymentPlanOptionFinder paymentPlanOptionFinder,
-                                              CourseEnrollmentFinder courseEnrollmentFinder, CurrentPersonService currentPersonService,
+                                              CourseEnrollmentFinder courseEnrollmentFinder, CurrentActorFinder currentActorFinder,
                                               PaymentPlanSelectionGuard guard, RecurringFeeWindowService recurringFeeWindowService,
                                               CohortPromotionAcquirer cohortPromotionAcquirer,
                                               Clock clock) {
         this.paymentPlanSelectionRepository = paymentPlanSelectionRepository;
         this.paymentPlanOptionFinder = paymentPlanOptionFinder;
         this.courseEnrollmentFinder = courseEnrollmentFinder;
-        this.currentPersonService = currentPersonService;
+        this.currentActorFinder = currentActorFinder;
         this.guard = guard;
         this.recurringFeeWindowService = recurringFeeWindowService;
         this.cohortPromotionAcquirer = cohortPromotionAcquirer;
@@ -54,7 +54,7 @@ public class SelectPaymentPlanForCourseTransaction {
             throw new CoursePaymentPlanAlreadySetException(courseEnrollmentId);
         }
         PaymentPlanOption option = paymentPlanOptionFinder.findOrThrow(request.paymentPlanOptionId());
-        if (option.getCourse() == null || !option.getCourse().getId().equals(courseEnrollment.getCourse().getId())) {
+        if (option.getCourseId() == null || !option.getCourseId().equals(courseEnrollment.getCourse().getId())) {
             throw new PaymentPlanOptionMismatchException(option.getId());
         }
         guard.validateUpfrontWindow(option);
@@ -67,7 +67,7 @@ public class SelectPaymentPlanForCourseTransaction {
             guard.validateScope(request.scopeMonths(), recurringFeeWindowService.remainingInvoices(courseEnrollment));
             selection.setScopeMonths(request.scopeMonths());
         }
-        selection.setCreatedBy(currentPersonService.resolveCurrentPerson());
+        selection.setCreatedBy(currentActorFinder.currentPerson());
         PaymentPlanSelection saved = paymentPlanSelectionRepository.save(selection);
         cohortPromotionAcquirer.acquireWhenEligible(courseEnrollment, saved);
         return saved;

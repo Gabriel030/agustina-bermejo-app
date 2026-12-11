@@ -22,7 +22,7 @@ public class BillingProgramAdmissionInvoiceAdapter implements ProgramAdmissionIn
 
     @Override
     public Optional<Long> issueAdmissionInvoice(Long studentId, Program program, ProgramCohort cohort) {
-        if (billingMode.currentMode() == BillingMode.OFF) {
+        if (billingMode.currentMode() != BillingMode.FULL) {
             return Optional.empty();
         }
         return Optional.of(issuer.issueAdmissionInvoice(studentId, program, cohort).getId());

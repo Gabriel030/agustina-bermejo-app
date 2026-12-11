@@ -1,6 +1,6 @@
 package com.red_escuela.backend.billing.service;
 
-import com.red_escuela.backend.billing.entity.BillingConfigurationAlert;
+import com.red_escuela.backend.billing.dto.BillingConfigurationAlertResponse;
 import com.red_escuela.backend.academicstructure.domain.CohortIntake;
 import com.red_escuela.backend.billing.entity.EnrollmentPaymentStatus;
 import com.red_escuela.backend.billing.invoice.domain.FeeType;
@@ -35,8 +35,8 @@ abstract class AbstractInvoiceSequenceScenarioTest extends AbstractInvoiceSequen
     protected static final YearMonth JAN_2026 = YearMonth.of(2026, 1);
     protected static final YearMonth DEC_2027 = YearMonth.of(2027, 12);
 
-    protected List<BillingConfigurationAlert> openAlerts(Career career) {
-        return alertService.listOpen().stream().filter(a -> a.getProgram().getId().equals(career.programId())).toList();
+    protected List<BillingConfigurationAlertResponse> openAlerts(Career career) {
+        return alertService.listOpen().stream().filter(a -> a.programId().equals(career.programId())).toList();
     }
 
     protected void publishYearBillingConfigured(Career career) {

@@ -20,11 +20,12 @@ public record AttendanceChangeRequestResponse(
         @Schema(requiredMode = Schema.RequiredMode.NOT_REQUIRED) boolean revertible,
         @Schema(nullable = true, requiredMode = Schema.RequiredMode.NOT_REQUIRED) String revertedByName,
         @Schema(nullable = true, requiredMode = Schema.RequiredMode.NOT_REQUIRED) LocalDateTime revertedAt,
-        @Schema(nullable = true, requiredMode = Schema.RequiredMode.NOT_REQUIRED) String revertReason) {
+        @Schema(nullable = true, requiredMode = Schema.RequiredMode.NOT_REQUIRED) String revertReason,
+        @Schema(nullable = true, requiredMode = Schema.RequiredMode.NOT_REQUIRED) String code) {
 
     public static AttendanceChangeRequestResponse from(
             AttendanceChangeRequest request, String requestedByName, String subjectName, String sectionName,
-            LocalDate classDate, String studentName, String decidedByName, String revertedByName) {
+            String sectionCode, LocalDate classDate, String studentName, String decidedByName, String revertedByName) {
         boolean decided = request.getStatus() != AttendanceChangeRequestStatus.PENDING;
         LocalDateTime decidedAt = decided ? request.getApprovedAt() : null;
         return new AttendanceChangeRequestResponse(
@@ -33,6 +34,6 @@ public record AttendanceChangeRequestResponse(
                 request.getReason(), request.getStatus().name(), request.getCreatedAt(), request.getRejectionReason(),
                 decidedAt, decidedByName, AttendanceDecisionRevertWindow.lastRevertibleDay(decidedAt),
                 AttendanceDecisionRevertWindow.isOpen(decidedAt, ApplicationTime.today()),
-                revertedByName, request.getRevertedAt(), request.getRevertReason());
+                revertedByName, request.getRevertedAt(), request.getRevertReason(), sectionCode);
     }
 }

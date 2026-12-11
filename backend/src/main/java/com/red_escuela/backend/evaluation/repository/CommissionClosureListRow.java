@@ -14,6 +14,8 @@ public interface CommissionClosureListRow {
 
     String getSectionName();
 
+    String getCode();
+
     Long getTermId();
 
     String getTermLabel();
