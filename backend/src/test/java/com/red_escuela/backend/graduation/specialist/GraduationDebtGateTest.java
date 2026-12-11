@@ -16,13 +16,14 @@ class GraduationDebtGateTest {
     }
 
     @Test
-    void debtIsNotCheckedWhileBillingIsOff() {
+    @org.junit.jupiter.api.Tag("D-546")
+    void debtIsNotCheckedOutsideFullBilling() {
         assertThat(gateWhileBillingIs(BillingMode.OFF).mustCheckDebt()).isFalse();
+        assertThat(gateWhileBillingIs(BillingMode.MIRROR).mustCheckDebt()).isFalse();
     }
 
     @Test
-    void debtIsCheckedWhileBillingMirrorsOrIsFull() {
-        assertThat(gateWhileBillingIs(BillingMode.MIRROR).mustCheckDebt()).isTrue();
+    void debtIsCheckedWhileBillingIsFull() {
         assertThat(gateWhileBillingIs(BillingMode.FULL).mustCheckDebt()).isTrue();
     }
 }

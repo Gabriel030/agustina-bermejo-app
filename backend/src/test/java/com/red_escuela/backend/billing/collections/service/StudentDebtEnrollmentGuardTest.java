@@ -111,18 +111,19 @@ class StudentDebtEnrollmentGuardTest {
         org.mockito.Mockito.verify(overdueDebtFinder, org.mockito.Mockito.never()).hasOverdueDebt(eq(STUDENT_ID), any());
     }
 
-    @Test
-    void nothingIsCheckedWhileBillingIsOff() {
-        mode = BillingMode.OFF;
+    @ParameterizedTest
+    @EnumSource(value = BillingMode.class, names = {"OFF", "MIRROR"})
+    @org.junit.jupiter.api.Tag("D-546")
+    void nothingIsCheckedOutsideFullBilling(BillingMode disabledMode) {
+        mode = disabledMode;
 
         assertThatCode(() -> guard.verifyNoOutstandingDebt(STUDENT_ID)).doesNotThrowAnyException();
         verifyNoInteractions(withdrawnDebtFacts, overdueDebtFinder, configurationReader);
     }
 
-    @ParameterizedTest
-    @EnumSource(value = BillingMode.class, names = {"MIRROR", "FULL"})
-    void debtIsCheckedWhileBillingMirrorsOrIsFull(BillingMode enabledMode) {
-        mode = enabledMode;
+    @Test
+    void debtIsCheckedWhileBillingIsFull() {
+        mode = BillingMode.FULL;
         blockingRuleIs(true);
         studentHasOverdueDebt();
 

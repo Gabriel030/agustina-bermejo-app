@@ -24,7 +24,7 @@ public class BillingCourseAdmissionInvoiceAdapter implements CourseAdmissionInvo
 
     @Override
     public CourseAdmissionInvoiceView issueCourseAdmissionInvoice(Long studentId, Long courseId) {
-        if (billingMode.currentMode() == BillingMode.OFF) {
+        if (billingMode.currentMode() != BillingMode.FULL) {
             return NO_INVOICE;
         }
         return issuer.issueCourseAdmissionInvoice(studentId, courseId);

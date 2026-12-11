@@ -14,6 +14,6 @@ public class GraduationDebtGate {
     }
 
     public boolean mustCheckDebt() {
-        return billingModeGate.allows(BillingMode.MIRROR);
+        return billingModeGate.allows(BillingMode.FULL);
     }
 }
