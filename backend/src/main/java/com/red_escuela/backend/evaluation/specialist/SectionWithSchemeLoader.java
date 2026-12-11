@@ -12,10 +12,12 @@ import java.util.Optional;
 public class SectionWithSchemeLoader {
 
     private static final String PROGRAM_QUERY = "select s, e from SubjectSection s "
-            + "left join EvaluationScheme e on e.id = s.evaluationSchemeId "
+            + "left join fetch s.subject sub "
+            + "left join EvaluationScheme e on e.id = coalesce(sub.evaluationSchemeId, s.evaluationSchemeId) "
             + "left join fetch s.term left join fetch s.academicOfferingCycle c left join fetch c.term where s.id = :id";
     private static final String COURSE_QUERY = "select s, e from CourseSubjectSection s "
-            + "left join EvaluationScheme e on e.id = s.evaluationSchemeId "
+            + "left join fetch s.courseSubject cs "
+            + "left join EvaluationScheme e on e.id = coalesce(cs.evaluationSchemeId, s.evaluationSchemeId) "
             + "left join fetch s.term left join fetch s.academicOfferingCycle c left join fetch c.term where s.id = :id";
 
     private final EntityManager entityManager;

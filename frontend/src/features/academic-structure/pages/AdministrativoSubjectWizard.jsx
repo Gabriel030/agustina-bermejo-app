@@ -17,6 +17,18 @@ import { SubjectDebtBlockFields } from '@/features/academic-structure/components
 import { useMyModules } from '@/hooks/useMyModules';
 import SubjectLifecycleAction from '@/features/academic-structure/components/SubjectLifecycleAction';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { ChoiceChip } from '@/components/ChoiceChip';
+import {
+  EvaluationFields,
+  PERIOD_TYPE_OPTIONS,
+  defaultEvaluation,
+  evaluationFromScheme,
+  evaluationSchemePayload,
+  findMatchingScheme,
+  isEvaluationValid,
+  useCrearEsquema,
+  useEvaluationSchemes,
+} from '@/features/evaluation';
 import {
   useSubject,
   useCreateSubject,
@@ -38,6 +50,7 @@ const CODE_EDITABLE_STATUSES = ['DRAFT', 'REJECTED'];
 const SAVE_ERROR_MESSAGES = {
   SUBJECT_ALREADY_EXISTS: 'Ya existe una materia con ese código o ese nombre.',
   SUBJECT_INVALID_TRANSITION: 'La materia está pendiente de aprobación y no se puede editar hasta que dirección la revise.',
+  SUBJECT_EVALUATION_SCHEME_LOCKED: 'No se puede cambiar la evaluación: ya hay comisiones con notas cargadas.',
 };
 
 const SUBMIT_ERROR_MESSAGES = {
@@ -57,7 +70,7 @@ function mapApprovalStatus(subject) {
   return map[subject.status] ?? 'locked';
 }
 
-const FORM_FIELDS = ['code', 'name', 'weeklyHours', 'weeklyHoursLab', 'description', 'gradeMode', 'maxFinalExamAttempts', 'enrollmentDebtMode', 'enrollmentDebtCap', 'finalDebtMode', 'finalDebtCap'];
+const FORM_FIELDS = ['code', 'name', 'weeklyHours', 'weeklyHoursLab', 'description', 'gradeMode', 'maxFinalExamAttempts', 'periodType', 'evaluation', 'enrollmentDebtMode', 'enrollmentDebtCap', 'finalDebtMode', 'finalDebtCap'];
 
 function pickFormFields(state) {
   return Object.fromEntries(FORM_FIELDS.map((key) => [key, state[key]]));
@@ -86,6 +99,9 @@ function initialState(subject) {
     description: subject?.description ?? '',
     gradeMode: subject?.gradeMode ?? '',
     maxFinalExamAttempts: subject?.maxFinalExamAttempts != null ? String(subject.maxFinalExamAttempts) : '1',
+    periodType: subject?.periodType ?? '',
+    evaluationSchemeId: subject?.evaluationSchemeId ?? null,
+    evaluation: subject?.evaluationSchemeId ? null : defaultEvaluation(),
     enrollmentDebtMode: subject?.enrollmentDebtBlock?.mode ?? 'GENERAL',
     enrollmentDebtCap: subject?.enrollmentDebtBlock?.cap != null ? String(subject.enrollmentDebtBlock.cap) : '0',
     finalDebtMode: subject?.finalDebtBlock?.mode ?? 'GENERAL',
@@ -109,6 +125,7 @@ function reducer(state, action) {
           ...withBaseline(state),
           savedSubjectId: action.subject.id,
           savedStatus: action.subject.status,
+          evaluationSchemeId: action.subject.evaluationSchemeId ?? state.evaluationSchemeId,
           approvalStatus: mapApprovalStatus(action.subject),
           step: 'approval',
         },
@@ -142,22 +159,30 @@ function updatePayloadFor(payload, savedStatus) {
   return rest;
 }
 
-function computeValidity(state) {
+function effectiveEvaluation(state, schemes) {
+  if (state.evaluation) return state.evaluation;
+  const scheme = (schemes ?? []).find((item) => item.id === state.evaluationSchemeId);
+  return scheme ? evaluationFromScheme(scheme) : null;
+}
+
+function computeValidity(state, evaluation) {
   const hasHours = Number(state.weeklyHours) > 0 || Number(state.weeklyHoursLab) > 0;
   return {
     identification: !!(state.code.trim() && state.name.trim() && hasHours),
     programmaticDetail: null,
-    teachingEvaluation: !!state.gradeMode,
+    teachingEvaluation: !!state.gradeMode && !!state.periodType && !!evaluation && isEvaluationValid(evaluation),
     approval: null,
   };
 }
 
-function missingFieldLabels(state) {
+function missingFieldLabels(state, evaluation) {
   const missing = [];
   if (!state.code.trim()) missing.push('el código');
   if (!state.name.trim()) missing.push('el nombre');
   if (!(Number(state.weeklyHours) > 0 || Number(state.weeklyHoursLab) > 0)) missing.push('las horas semanales (teóricas o prácticas)');
   if (!state.gradeMode) missing.push('la modalidad de calificación');
+  if (!state.periodType) missing.push('el tipo de materia');
+  if (!evaluation || !isEvaluationValid(evaluation)) missing.push('la evaluación');
   return missing;
 }
 
@@ -258,12 +283,30 @@ function Step2DetalleProgramatico({ state, dispatch }) {
   );
 }
 
-function Step3DictadoEvaluacion({ state, dispatch }) {
+function Step3DictadoEvaluacion({ state, dispatch, evaluation, schemes }) {
   const { billingMode } = useMyModules();
   const canChangeDebtBlock = useCanChangeDebtBlock();
   const pending = state.approvalStatus === 'pending';
   return (
     <div className="flex flex-col gap-5">
+      <div className="flex flex-col gap-1.5">
+        <span id="subject-period-type-label" className="text-size-13 font-semibold text-ink">
+          Tipo de materia<span className="ml-1 text-danger">*</span>
+        </span>
+        <div role="group" aria-labelledby="subject-period-type-label" className="flex flex-wrap gap-2">
+          {PERIOD_TYPE_OPTIONS.map((option) => (
+            <ChoiceChip
+              key={option.value}
+              shape="pill"
+              selected={state.periodType === option.value}
+              aria-pressed={state.periodType === option.value}
+              onClick={() => dispatch({ type: 'UPDATE_FIELD', field: 'periodType', value: option.value })}
+            >
+              {option.label}
+            </ChoiceChip>
+          ))}
+        </div>
+      </div>
       <FieldGroup label="Modalidad de calificación" htmlFor="subject-grade-mode" required>
         <Select
           value={state.gradeMode}
@@ -288,6 +331,20 @@ function Step3DictadoEvaluacion({ state, dispatch }) {
           placeholder="1"
         />
       </FieldGroup>
+      <div className="flex flex-col gap-4 border-t border-neutral-bg pt-5">
+        <h3 className="text-size-14 font-semibold text-ink">Evaluación</h3>
+        {evaluation ? (
+          <EvaluationFields
+            value={evaluation}
+            schemes={schemes}
+            periodType={state.periodType}
+            idPrefix="subject-evaluation"
+            onChange={(value) => dispatch({ type: 'UPDATE_FIELD', field: 'evaluation', value })}
+          />
+        ) : (
+          <p className="text-size-13 text-ink-faint">Cargando la evaluación…</p>
+        )}
+      </div>
       {billingMode === 'FULL' && (
         <SubjectDebtBlockFields
           state={state}
@@ -412,7 +469,7 @@ function ReviewLockNotice() {
   );
 }
 
-function WizardContent({ state, dispatch, onSubmit, isSubmitting, onStatusChanged }) {
+function WizardContent({ state, dispatch, evaluation, schemes, onSubmit, isSubmitting, onStatusChanged }) {
   const underReview = state.savedStatus === 'PENDING_APPROVAL';
   const isFormStep = state.step !== 'approval';
   return (
@@ -421,7 +478,7 @@ function WizardContent({ state, dispatch, onSubmit, isSubmitting, onStatusChange
       <fieldset disabled={underReview && isFormStep} className="min-w-0 border-0 p-0">
         {state.step === 'identification' && <Step1Identificacion state={state} dispatch={dispatch} />}
         {state.step === 'programmaticDetail' && <Step2DetalleProgramatico state={state} dispatch={dispatch} />}
-        {state.step === 'teachingEvaluation' && <Step3DictadoEvaluacion state={state} dispatch={dispatch} />}
+        {state.step === 'teachingEvaluation' && <Step3DictadoEvaluacion state={state} dispatch={dispatch} evaluation={evaluation} schemes={schemes} />}
       </fieldset>
       {state.step === 'approval' && (
         <Step4Aprobacion state={state} onSubmit={onSubmit} isSubmitting={isSubmitting} onStatusChanged={onStatusChanged} />
@@ -436,9 +493,13 @@ function WizardForm({ isEdit, existingSubject }) {
   const canChangeDebtBlock = useCanChangeDebtBlock();
   const submitForApproval = useSubmitForApproval();
 
+  const createScheme = useCrearEsquema();
+  const { data: schemes } = useEvaluationSchemes();
+
   const [state, dispatch] = useReducer(reducer, existingSubject, initialState);
 
-  const validity = computeValidity(state);
+  const evaluation = effectiveEvaluation(state, schemes);
+  const validity = computeValidity(state, evaluation);
   const { requestNavigation, guardDialog } = useUnsavedChangesGuard(isDirty(state));
   const bankPath = state.savedStatus ? `${SUBJECT_BANK}?section=materias&tab=${state.savedStatus}` : SUBJECT_BANK;
   const allValid = validity.identification && validity.teachingEvaluation;
@@ -461,7 +522,22 @@ function WizardForm({ isEdit, existingSubject }) {
     if (prev) goTo(prev.key);
   }
 
+  async function resolveSchemeId() {
+    if (!state.evaluation) return state.evaluationSchemeId;
+    const existing = findMatchingScheme(schemes, state.evaluation);
+    if (existing) return existing.id;
+    const created = await createScheme.mutateAsync(evaluationSchemePayload(state.evaluation));
+    return created.id;
+  }
+
   async function handleSave() {
+    let evaluationSchemeId;
+    try {
+      evaluationSchemeId = await resolveSchemeId();
+    } catch {
+      toast.error('No se pudo guardar la evaluación. Revisá los datos e intentá de nuevo.');
+      return;
+    }
     const payload = {
       code: state.code.trim(),
       name: state.name.trim(),
@@ -470,6 +546,8 @@ function WizardForm({ isEdit, existingSubject }) {
       weeklyHoursLab: state.weeklyHoursLab ? Number(state.weeklyHoursLab) : undefined,
       gradeMode: state.gradeMode || undefined,
       maxFinalExamAttempts: state.maxFinalExamAttempts ? Number(state.maxFinalExamAttempts) : undefined,
+      periodType: state.periodType || undefined,
+      evaluationSchemeId: evaluationSchemeId ?? undefined,
       ...(canChangeDebtBlock && {
         enrollmentDebtBlock: debtBlockOf(state.enrollmentDebtMode, state.enrollmentDebtCap),
         finalDebtBlock: debtBlockOf(state.finalDebtMode, state.finalDebtCap),
@@ -500,8 +578,8 @@ function WizardForm({ isEdit, existingSubject }) {
     }
   }
 
-  const missing = missingFieldLabels(state);
-  const isSaving = createSubject.isPending || updateSubject.isPending;
+  const missing = missingFieldLabels(state, evaluation);
+  const isSaving = createSubject.isPending || updateSubject.isPending || createScheme.isPending;
   const isSubmitting = submitForApproval.isPending;
 
   return (
@@ -524,6 +602,8 @@ function WizardForm({ isEdit, existingSubject }) {
           <WizardContent
             state={state}
             dispatch={dispatch}
+            evaluation={evaluation}
+            schemes={schemes}
             onSubmit={handleSubmitForApproval}
             isSubmitting={isSubmitting}
             onStatusChanged={(status) => dispatch({ type: 'STATUS_CHANGED', status })}
@@ -567,7 +647,7 @@ function WizardForm({ isEdit, existingSubject }) {
            </div>
             {isLastEditableStep && missing.length > 0 && (
               <p role="status" className="max-w-sm text-right text-size-12 text-ink-faint">
-                Para guardar falta completar: {missing.join(', ')}.
+                Para continuar falta completar: {missing.join(', ')}.
               </p>
             )}
           </div>

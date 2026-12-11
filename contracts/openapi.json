@@ -4920,12 +4920,19 @@
             "format" : "int64",
             "type" : "integer"
           },
+          "evaluationSchemeId" : {
+            "format" : "int64",
+            "type" : [ "integer", "null" ]
+          },
           "id" : {
             "format" : "int64",
             "type" : "integer"
           },
           "name" : {
             "type" : "string"
+          },
+          "periodType" : {
+            "type" : [ "string", "null" ]
           },
           "sortOrder" : {
             "format" : "int32",
@@ -4939,7 +4946,7 @@
             "type" : "integer"
           }
         },
-        "required" : [ "courseId", "id", "name", "sortOrder", "status", "weeklyWorkload" ],
+        "required" : [ "courseId", "evaluationSchemeId", "id", "name", "periodType", "sortOrder", "status", "weeklyWorkload" ],
         "type" : "object"
       },
       "CourseSubjectSectionResponse" : {
@@ -5234,8 +5241,16 @@
       },
       "CreateCourseSubjectRequest" : {
         "properties" : {
+          "evaluationSchemeId" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
           "name" : {
             "minLength" : 1,
+            "type" : "string"
+          },
+          "periodType" : {
+            "enum" : [ "QUARTERLY", "BIMONTHLY", "ANNUAL" ],
             "type" : "string"
           },
           "qualificationType" : {
@@ -5492,6 +5507,10 @@
             "type" : [ "number", "null" ]
           },
           "recoveryQuota" : {
+            "format" : "int32",
+            "type" : [ "integer", "null" ]
+          },
+          "tpCountExpected" : {
             "format" : "int32",
             "type" : [ "integer", "null" ]
           }
@@ -6114,6 +6133,10 @@
           "enrollmentDebtBlock" : {
             "$ref" : "#/components/schemas/DebtBlockSettingRequest"
           },
+          "evaluationSchemeId" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
           "finalDebtBlock" : {
             "$ref" : "#/components/schemas/DebtBlockSettingRequest"
           },
@@ -6128,6 +6151,10 @@
           },
           "name" : {
             "minLength" : 1,
+            "type" : "string"
+          },
+          "periodType" : {
+            "enum" : [ "QUARTERLY", "BIMONTHLY", "ANNUAL" ],
             "type" : "string"
           },
           "weeklyHours" : {
@@ -8095,6 +8122,10 @@
             "type" : [ "number", "null" ]
           },
           "recoveryQuota" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "tpCountExpected" : {
             "format" : "int32",
             "type" : "integer"
           }
@@ -19133,6 +19164,10 @@
           "enrollmentDebtBlock" : {
             "$ref" : "#/components/schemas/DebtBlockSettingResponse"
           },
+          "evaluationSchemeId" : {
+            "format" : "int64",
+            "type" : [ "integer", "null" ]
+          },
           "finalDebtBlock" : {
             "$ref" : "#/components/schemas/DebtBlockSettingResponse"
           },
@@ -19150,6 +19185,9 @@
           "name" : {
             "type" : "string"
           },
+          "periodType" : {
+            "type" : [ "string", "null" ]
+          },
           "rejectionReason" : {
             "type" : [ "string", "null" ]
           },
@@ -19165,7 +19203,7 @@
             "type" : [ "integer", "null" ]
           }
         },
-        "required" : [ "code", "description", "enrollmentDebtBlock", "finalDebtBlock", "gradeMode", "id", "maxFinalExamAttempts", "name", "rejectionReason", "status", "weeklyHours", "weeklyHoursLab" ],
+        "required" : [ "code", "description", "enrollmentDebtBlock", "evaluationSchemeId", "finalDebtBlock", "gradeMode", "id", "maxFinalExamAttempts", "name", "periodType", "rejectionReason", "status", "weeklyHours", "weeklyHoursLab" ],
         "type" : "object"
       },
       "SubjectSectionResponse" : {
@@ -19636,7 +19674,15 @@
       },
       "UpdateCourseSubjectRequest" : {
         "properties" : {
+          "evaluationSchemeId" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
           "name" : {
+            "type" : "string"
+          },
+          "periodType" : {
+            "enum" : [ "QUARTERLY", "BIMONTHLY", "ANNUAL" ],
             "type" : "string"
           },
           "qualificationType" : {
@@ -20176,6 +20222,10 @@
           "enrollmentDebtBlock" : {
             "$ref" : "#/components/schemas/DebtBlockSettingRequest"
           },
+          "evaluationSchemeId" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
           "finalDebtBlock" : {
             "$ref" : "#/components/schemas/DebtBlockSettingRequest"
           },
@@ -20189,6 +20239,10 @@
             "type" : "integer"
           },
           "name" : {
+            "type" : "string"
+          },
+          "periodType" : {
+            "enum" : [ "QUARTERLY", "BIMONTHLY", "ANNUAL" ],
             "type" : "string"
           },
           "weeklyHours" : {
