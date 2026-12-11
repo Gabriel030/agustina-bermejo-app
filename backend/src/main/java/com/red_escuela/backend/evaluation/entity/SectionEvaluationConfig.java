@@ -138,6 +138,10 @@ public class SectionEvaluationConfig {
         return courseSection != null ? courseSection.getCourseSubject().getId() : null;
     }
 
+    public String sectionCode() {
+        return courseSection != null ? courseSection.getCode() : subjectSection.getCode();
+    }
+
     public String sectionName() {
         return courseSection != null ? courseSection.getName() : subjectSection.getName();
     }

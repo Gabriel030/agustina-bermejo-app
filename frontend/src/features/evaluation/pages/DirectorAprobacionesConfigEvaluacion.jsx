@@ -1,3 +1,4 @@
+import { SectionCode } from '@/components/SectionCode';
 import { Link } from 'react-router-dom';
 import { sectionConfigSectionId } from '../lib/sectionConfigKey';
 import { ChevronRight } from 'lucide-react';
@@ -19,7 +20,7 @@ function Fila({ c, esHistorial }) {
       className="flex items-center justify-between gap-4 rounded-control px-4 py-3 transition-colors hover:bg-row-hover"
     >
       <div>
-        <div className="font-heading text-size-14 font-semibold text-ink">{c.subjectName} · {c.sectionName}</div>
+        <div className="font-heading text-size-14 font-semibold text-ink">{c.subjectName} · {c.sectionName}<SectionCode code={c.code} className="ml-2 text-size-12" /></div>
         {esHistorial ? (
           <>
             <div className="mt-0.5 text-size-12 text-ink-faint">
@@ -52,7 +53,7 @@ export function DirectorAprobacionesConfigEvaluacion() {
         useListaPendientes={useConfigsPendientes}
         useListaHistorial={useHistorialAprobaciones}
         renderFila={(c, { esHistorial }) => <Fila key={c.id} c={c} esHistorial={esHistorial} />}
-        extraerTextoBusqueda={(c) => `${c.subjectName} ${c.sectionName}`}
+        extraerTextoBusqueda={(c) => `${c.subjectName} ${c.sectionName} ${c.code ?? ''}`}
         extraerFecha={(c, tab) => {
           const valor = tab === 'historial' ? c.reviewedAt : c.submittedAt;
           return valor ? new Date(valor) : null;

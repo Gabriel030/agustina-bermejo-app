@@ -33,6 +33,17 @@ describe('DirectorRevisarConfiguracion', () => {
     expect(screen.getByDisplayValue(/^15 de may/)).toBeInTheDocument();
   });
 
+  it('showsTheSectionCodeInTheHeader', async () => {
+    server.use(
+      http.get(`${API}/section-evaluation-configs/42`, () => HttpResponse.json({ ...fullConfig(), code: 'PE11-2026A-01' })),
+      http.get(`${API}/holidays`, () => HttpResponse.json([])),
+    );
+
+    montar(42);
+
+    expect(await screen.findByText('PE11-2026A-01')).toBeInTheDocument();
+  });
+
   it('una configuración inexistente muestra un estado de error en vez de cargar para siempre', async () => {
     server.use(
       http.get(`${API}/section-evaluation-configs/99999`, () => new HttpResponse(null, { status: 404 })),
@@ -89,6 +100,7 @@ describe('DirectorRevisarConfiguracion', () => {
           subjectSectionId: 42,
           subjectName: 'Sujeto y Educación',
           sectionName: 'Comisión A',
+          code: 'DM01-2026A-01',
           status,
           tpCount: 1,
           examCountExpected: 2,

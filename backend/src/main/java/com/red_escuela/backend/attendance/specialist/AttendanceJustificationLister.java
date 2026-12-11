@@ -43,10 +43,12 @@ public class AttendanceJustificationLister {
                 : attendance.getCourseSubjectSectionEnrollment().getCourseSubjectSection().getCourseSubject().getName();
         String sectionName = program != null ? program.getSubjectSection().getName()
                 : attendance.getCourseSubjectSectionEnrollment().getCourseSubjectSection().getName();
+        String sectionCode = program != null ? program.getSubjectSection().getCode()
+                : attendance.getCourseSubjectSectionEnrollment().getCourseSubjectSection().getCode();
         var decidedAt = status == AttendanceJustificationStatus.REJECTED ? attendance.getJustificationRejectedAt()
                 : status == AttendanceJustificationStatus.APPROVED ? attendance.getJustifiedAt() : null;
         return new AttendanceJustificationResponse(attendance.getId(), student.getName() + " " + student.getLastname(), subjectName,
                 sectionName, attendance.getClassDate(), attendance.getJustificationReason(), attendance.getJustificationAttachmentUrl(),
-                status.name(), attendance.getJustificationRejectionReason(), decidedAt);
+                status.name(), attendance.getJustificationRejectionReason(), decidedAt, sectionCode);
     }
 }

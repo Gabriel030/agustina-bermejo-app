@@ -1172,6 +1172,9 @@
             "format" : "date",
             "type" : "string"
           },
+          "code" : {
+            "type" : [ "string", "null" ]
+          },
           "createdAt" : {
             "format" : "date-time",
             "type" : "string"
@@ -1296,6 +1299,9 @@
           "classDate" : {
             "format" : "date",
             "type" : "string"
+          },
+          "code" : {
+            "type" : [ "string", "null" ]
           },
           "decidedAt" : {
             "format" : "date-time",
@@ -3822,6 +3828,9 @@
             "format" : "int64",
             "type" : "integer"
           },
+          "code" : {
+            "type" : [ "string", "null" ]
+          },
           "columns" : {
             "items" : {
               "$ref" : "#/components/schemas/ClosureSheetColumnResponse"
@@ -4289,6 +4298,9 @@
           "closureId" : {
             "format" : "int64",
             "type" : [ "integer", "null" ]
+          },
+          "code" : {
+            "type" : [ "string", "null" ]
           },
           "folio" : {
             "type" : [ "string", "null" ]
@@ -13708,6 +13720,9 @@
       },
       "PreceptorCoverageTargetSummary" : {
         "properties" : {
+          "code" : {
+            "type" : [ "string", "null" ]
+          },
           "context" : {
             "type" : "string"
           },
@@ -16976,6 +16991,9 @@
           "canSubmit" : {
             "type" : "boolean"
           },
+          "code" : {
+            "type" : [ "string", "null" ]
+          },
           "courseSectionId" : {
             "format" : "int64",
             "type" : [ "integer", "null" ]
@@ -17102,7 +17120,7 @@
             "type" : "integer"
           }
         },
-        "required" : [ "canEdit", "canSubmit", "courseSectionId", "evaluationConfigDeadline", "evaluationSchemeName", "exam1Date", "exam2Date", "exam3Date", "exam4Date", "examCountExpected", "finalCall1Date", "finalCall2Date", "hasFinal", "id", "instructors", "minApprovalGrade", "minRegularGrade", "promotionMinGrade", "rejectionReason", "reviewedAt", "reviewedByName", "sectionKind", "sectionName", "status", "subjectName", "subjectSectionId", "submissionWouldBeLate", "submittedAfterDeadline", "submittedAt", "termEndDate", "termEnrollmentStart", "termStartDate", "tp1DueDate", "tp2DueDate", "tp3DueDate", "tpCount" ],
+        "required" : [ "canEdit", "canSubmit", "code", "courseSectionId", "evaluationConfigDeadline", "evaluationSchemeName", "exam1Date", "exam2Date", "exam3Date", "exam4Date", "examCountExpected", "finalCall1Date", "finalCall2Date", "hasFinal", "id", "instructors", "minApprovalGrade", "minRegularGrade", "promotionMinGrade", "rejectionReason", "reviewedAt", "reviewedByName", "sectionKind", "sectionName", "status", "subjectName", "subjectSectionId", "submissionWouldBeLate", "submittedAfterDeadline", "submittedAt", "termEndDate", "termEnrollmentStart", "termStartDate", "tp1DueDate", "tp2DueDate", "tp3DueDate", "tpCount" ],
         "type" : "object"
       },
       "SectionInstructorResponse" : {
@@ -18580,6 +18598,87 @@
         "required" : [ "enrollmentId", "kind" ],
         "type" : "object"
       },
+      "TeacherCurrentSectionRowResponse" : {
+        "properties" : {
+          "careerName" : {
+            "type" : [ "string", "null" ]
+          },
+          "code" : {
+            "type" : [ "string", "null" ]
+          },
+          "kind" : {
+            "enum" : [ "PROGRAM", "COURSE" ],
+            "type" : "string"
+          },
+          "nextClass" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/TeacherSectionNextClassResponse"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "pending" : {
+            "$ref" : "#/components/schemas/TeacherSectionPendingResponse"
+          },
+          "repeatingCount" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "role" : {
+            "enum" : [ "LEAD", "ASSISTANT", "PRACTICAL", "LAB", "GUEST" ],
+            "type" : "string"
+          },
+          "sectionId" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "sectionName" : {
+            "type" : "string"
+          },
+          "slots" : {
+            "items" : {
+              "$ref" : "#/components/schemas/TeacherSectionSlotResponse"
+            },
+            "type" : "array"
+          },
+          "studentCount" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "subjectName" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "careerName", "code", "kind", "nextClass", "pending", "repeatingCount", "role", "sectionId", "sectionName", "slots", "studentCount", "subjectName" ],
+        "type" : "object"
+      },
+      "TeacherCurrentSectionsPageResponse" : {
+        "properties" : {
+          "items" : {
+            "items" : {
+              "$ref" : "#/components/schemas/TeacherCurrentSectionRowResponse"
+            },
+            "type" : "array"
+          },
+          "page" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "size" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "summary" : {
+            "$ref" : "#/components/schemas/TeacherSectionsSummaryResponse"
+          },
+          "totalElements" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "items", "page", "size", "summary", "totalElements" ],
+        "type" : "object"
+      },
       "TeacherGradeGridResponse" : {
         "properties" : {
           "columns" : {
@@ -18618,6 +18717,92 @@
         "required" : [ "columns", "correctionDeadline", "sectionId", "students" ],
         "type" : "object"
       },
+      "TeacherHistoryResultResponse" : {
+        "properties" : {
+          "approved" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "free" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "toFinal" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "approved", "free", "toFinal" ],
+        "type" : "object"
+      },
+      "TeacherHistorySectionRowResponse" : {
+        "properties" : {
+          "closureStatus" : {
+            "enum" : [ "CLOSED", "PENDING_APPROVAL", "OPEN" ],
+            "type" : "string"
+          },
+          "code" : {
+            "type" : [ "string", "null" ]
+          },
+          "kind" : {
+            "enum" : [ "PROGRAM", "COURSE" ],
+            "type" : "string"
+          },
+          "result" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/TeacherHistoryResultResponse"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "sectionId" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "sectionName" : {
+            "type" : "string"
+          },
+          "studentCount" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "subjectName" : {
+            "type" : "string"
+          },
+          "termName" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "closureStatus", "code", "kind", "result", "sectionId", "sectionName", "studentCount", "subjectName", "termName" ],
+        "type" : "object"
+      },
+      "TeacherHistorySectionsPageResponse" : {
+        "properties" : {
+          "items" : {
+            "items" : {
+              "$ref" : "#/components/schemas/TeacherHistorySectionRowResponse"
+            },
+            "type" : "array"
+          },
+          "page" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "size" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "summary" : {
+            "$ref" : "#/components/schemas/TeacherSectionsSummaryResponse"
+          },
+          "totalElements" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "items", "page", "size", "summary", "totalElements" ],
+        "type" : "object"
+      },
       "TeacherObservationRequest" : {
         "properties" : {
           "observation" : {
@@ -18629,8 +18814,91 @@
         "required" : [ "observation" ],
         "type" : "object"
       },
+      "TeacherSectionNextClassResponse" : {
+        "properties" : {
+          "assessmentLabel" : {
+            "type" : [ "string", "null" ]
+          },
+          "date" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "startTime" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "assessmentLabel", "date", "startTime" ],
+        "type" : "object"
+      },
+      "TeacherSectionPendingResponse" : {
+        "properties" : {
+          "assessmentName" : {
+            "type" : [ "string", "null" ]
+          },
+          "count" : {
+            "format" : "int32",
+            "type" : [ "integer", "null" ]
+          },
+          "date" : {
+            "format" : "date",
+            "type" : [ "string", "null" ]
+          },
+          "kind" : {
+            "enum" : [ "LATE", "REJECTED", "GRADES_UNPUBLISHED", "ATTENDANCE_PENDING", "AWAITING_DIRECTION", "UP_TO_DATE" ],
+            "type" : "string"
+          }
+        },
+        "required" : [ "assessmentName", "count", "date", "kind" ],
+        "type" : "object"
+      },
+      "TeacherSectionSlotResponse" : {
+        "properties" : {
+          "classroomName" : {
+            "type" : "string"
+          },
+          "dayOfWeek" : {
+            "enum" : [ "MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY", "SUNDAY" ],
+            "type" : "string"
+          },
+          "endTime" : {
+            "type" : "string"
+          },
+          "startTime" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "classroomName", "dayOfWeek", "endTime", "startTime" ],
+        "type" : "object"
+      },
+      "TeacherSectionsSummaryResponse" : {
+        "properties" : {
+          "attentionCount" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "careers" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "currentCount" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "historyCount" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "attentionCount", "careers", "currentCount", "historyCount" ],
+        "type" : "object"
+      },
       "TeachingSectionResponse" : {
         "properties" : {
+          "code" : {
+            "type" : [ "string", "null" ]
+          },
           "id" : {
             "format" : "int64",
             "type" : "integer"
@@ -18653,7 +18921,7 @@
             "type" : "string"
           }
         },
-        "required" : [ "id", "sectionName", "subjectName", "termEndDate", "termStartDate", "type" ],
+        "required" : [ "code", "id", "sectionName", "subjectName", "termEndDate", "termStartDate", "type" ],
         "type" : "object"
       },
       "TermResponse" : {
@@ -82723,6 +82991,338 @@
           }
         },
         "tags" : [ "me-teaching-section-controller" ]
+      }
+    },
+    "/me/teaching-sections/current" : {
+      "get" : {
+        "operationId" : "MeTeachingSectionOverview_current",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "q",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "career",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "pending",
+          "required" : false,
+          "schema" : {
+            "enum" : [ "ATTENTION", "LATE", "REJECTED", "GRADES_UNPUBLISHED", "ATTENDANCE_PENDING", "AWAITING_DIRECTION", "UP_TO_DATE" ],
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "sort",
+          "required" : false,
+          "schema" : {
+            "default" : "PENDING",
+            "enum" : [ "PENDING", "STUDENTS_DESC", "STUDENTS_ASC" ],
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "default" : 0,
+            "format" : "int32",
+            "type" : "integer"
+          }
+        }, {
+          "in" : "query",
+          "name" : "size",
+          "required" : false,
+          "schema" : {
+            "default" : 10,
+            "format" : "int32",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TeacherCurrentSectionsPageResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "400" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Bad Request"
+          },
+          "401" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Unauthorized"
+          },
+          "403" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Forbidden"
+          },
+          "404" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Not Found"
+          },
+          "409" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Conflict"
+          },
+          "413" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Content Too Large"
+          },
+          "422" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Unprocessable Content"
+          },
+          "429" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Too Many Requests"
+          },
+          "500" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Internal Server Error"
+          },
+          "502" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Bad Gateway"
+          },
+          "503" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Service Unavailable"
+          }
+        },
+        "tags" : [ "me-teaching-section-overview-controller" ]
+      }
+    },
+    "/me/teaching-sections/history" : {
+      "get" : {
+        "operationId" : "MeTeachingSectionOverview_history",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "q",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "default" : 0,
+            "format" : "int32",
+            "type" : "integer"
+          }
+        }, {
+          "in" : "query",
+          "name" : "size",
+          "required" : false,
+          "schema" : {
+            "default" : 10,
+            "format" : "int32",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TeacherHistorySectionsPageResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "400" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Bad Request"
+          },
+          "401" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Unauthorized"
+          },
+          "403" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Forbidden"
+          },
+          "404" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Not Found"
+          },
+          "409" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Conflict"
+          },
+          "413" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Content Too Large"
+          },
+          "422" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Unprocessable Content"
+          },
+          "429" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Too Many Requests"
+          },
+          "500" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Internal Server Error"
+          },
+          "502" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Bad Gateway"
+          },
+          "503" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Service Unavailable"
+          }
+        },
+        "tags" : [ "me-teaching-section-overview-controller" ]
       }
     },
     "/me/waitlist-positions" : {

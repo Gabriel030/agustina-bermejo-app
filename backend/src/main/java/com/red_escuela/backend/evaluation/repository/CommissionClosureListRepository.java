@@ -14,14 +14,14 @@ public interface CommissionClosureListRepository extends Repository<CommissionCl
 
     String FILTERED_SECTIONS = """
             with sections as (
-                select 'PROGRAM' as section_kind, s.id as section_id, sub.name as subject_name, s.name as section_name,
+                select 'PROGRAM' as section_kind, s.id as section_id, sub.name as subject_name, s.name as section_name, s.code as section_code,
                        t.id as term_id, t.description as term_label, t.end_date as term_end
                 from subject_section s
                 join subject sub on sub.id = s.subject_id
                 left join academic_offering_cycle cy on cy.id = s.academic_offering_cycle_id
                 join term t on t.id = coalesce(cy.term_id, s.term_id)
                 union all
-                select 'COURSE', s.id, cs.name, s.name, t.id, t.description, t.end_date
+                select 'COURSE', s.id, cs.name, s.name, s.code, t.id, t.description, t.end_date
                 from course_section s
                 join course_subject cs on cs.id = s.course_subject_id
                 left join academic_offering_cycle cy on cy.id = s.academic_offering_cycle_id
@@ -34,7 +34,7 @@ public interface CommissionClosureListRepository extends Repository<CommissionCl
                 group by closure_id
             ),
             filtered as (
-                select sec.section_kind, sec.section_id, sec.subject_name, sec.section_name, sec.term_id, sec.term_label,
+                select sec.section_kind, sec.section_id, sec.subject_name, sec.section_name, sec.section_code, sec.term_id, sec.term_label,
                        c.id as closure_id, coalesce(c.status, 'DRAFT_AVAILABLE') as status, c.report_number, c.report_version,
                        c.book, c.folio,
                        case coalesce(c.status, 'DRAFT_AVAILABLE')
@@ -49,7 +49,8 @@ public interface CommissionClosureListRepository extends Repository<CommissionCl
                   and (cast(:termId as bigint) is null or sec.term_id = :termId)
                   and (cast(:pattern as text) is null
                        or unaccent(lower(sec.subject_name)) like unaccent(:pattern) escape '\\'
-                       or unaccent(lower(sec.section_name)) like unaccent(:pattern) escape '\\')
+                       or unaccent(lower(sec.section_name)) like unaccent(:pattern) escape '\\'
+                       or unaccent(lower(sec.section_code)) like unaccent(:pattern) escape '\\')
             )
             """;
 
@@ -63,7 +64,7 @@ public interface CommissionClosureListRepository extends Repository<CommissionCl
 
     @Query(value = FILTERED_SECTIONS + """
             select p.section_kind as sectionKind, p.section_id as sectionId, p.closure_id as closureId,
-                   p.subject_name as subjectName, p.section_name as sectionName, p.term_id as termId,
+                   p.subject_name as subjectName, p.section_name as sectionName, p.section_code as code, p.term_id as termId,
                    p.term_label as termLabel, p.status as status, p.status_date as statusDate,
                    p.report_number as reportNumber, p.report_version as reportVersion, p.book as book, p.folio as folio,
                    case p.section_kind

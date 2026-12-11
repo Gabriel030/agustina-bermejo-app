@@ -755,6 +755,12 @@ export const handlers = [
     }),
   ),
   http.get(`${API}/me/teaching-sections`, () => HttpResponse.json([])),
+  http.get(`${API}/me/teaching-sections/current`, () =>
+    HttpResponse.json({ items: [], page: 0, size: 10, totalElements: 0, summary: { currentCount: 0, historyCount: 0, attentionCount: 0, careers: [] } }),
+  ),
+  http.get(`${API}/me/teaching-sections/history`, () =>
+    HttpResponse.json({ items: [], page: 0, size: 10, totalElements: 0, summary: { currentCount: 0, historyCount: 0, attentionCount: 0, careers: [] } }),
+  ),
   http.get(`${API}/me/course-enrollments`, () => HttpResponse.json([])),
   http.get(`${API}/me/course-enrollments/:id`, ({ params }) =>
     HttpResponse.json({

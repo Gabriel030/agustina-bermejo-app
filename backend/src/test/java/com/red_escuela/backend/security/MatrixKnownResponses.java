@@ -46,6 +46,8 @@ final class MatrixKnownResponses {
             Map.entry("GET /me/course-section-evaluation-configs", NO_PROFILE),
             Map.entry("GET /me/student-discounts", NO_PROFILE),
             Map.entry("GET /me/teaching-sections", NO_PROFILE),
+            Map.entry("GET /me/teaching-sections/current", NO_PROFILE),
+            Map.entry("GET /me/teaching-sections/history", NO_PROFILE),
             Map.entry("POST /public/monitoring/tunnel", "el túnel de Sentry responde 404 mientras SENTRY_DSN esté vacío"),
             Map.entry("POST /courses", REFERENCED_ENTITY),
             Map.entry("POST /prospects", REFERENCED_ENTITY),

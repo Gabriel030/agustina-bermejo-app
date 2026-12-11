@@ -77,6 +77,15 @@ function mockearAvisos(avisos) {
 }
 
 describe('DocenteComisionDetalle', () => {
+  it('showsTheSectionCodeNextToTheTitle', async () => {
+    mockearConfig(unaConfig({ code: 'MA01-2026A-01' }));
+    mockearAvisos([]);
+    montar();
+
+    await screen.findByRole('heading', { name: 'Análisis Matemático I · C1' });
+    expect(screen.getByText('MA01-2026A-01')).toBeInTheDocument();
+  });
+
   it('sin query param abre la pestaña Evaluación', async () => {
     mockearConfig();
     mockearAvisos([]);
@@ -99,7 +108,7 @@ describe('DocenteComisionDetalle', () => {
   it('un curso suelto ofrece Avisos, Alumnos y Notas pero no Evaluación', async () => {
     server.use(
       http.get(`${API}/me/teaching-sections`, () =>
-        HttpResponse.json([{ id: SECTION_ID, type: 'COURSE', subjectName: 'Illustrator', sectionName: 'Turno noche', termStartDate: '2024-03-04T00:00:00', termEndDate: '2024-12-13T00:00:00' }]),
+        HttpResponse.json([{ id: SECTION_ID, type: 'COURSE', subjectName: 'Illustrator', sectionName: 'Turno noche', code: null, termStartDate: '2024-03-04T00:00:00', termEndDate: '2024-12-13T00:00:00' }]),
       ),
       http.get(`${API}/course-sections/${SECTION_ID}/announcements`, () => HttpResponse.json([unAviso()])),
     );
@@ -231,7 +240,7 @@ describe('DocenteComisionDetalle', () => {
       http.get(`${API}/me/section-evaluation-configs/${SECTION_ID}`, () => new HttpResponse(null, { status: 404 })),
       http.get(`${API}/me/teaching-sections`, () =>
         HttpResponse.json([
-          { id: SECTION_ID, type: 'PROGRAM', subjectName: 'Pedagogía', sectionName: 'Comisión A', termStartDate: '2024-03-04T00:00:00', termEndDate: '2024-12-13T00:00:00' },
+          { id: SECTION_ID, type: 'PROGRAM', subjectName: 'Pedagogía', sectionName: 'Comisión A', code: null, termStartDate: '2024-03-04T00:00:00', termEndDate: '2024-12-13T00:00:00' },
         ]),
       ),
     );

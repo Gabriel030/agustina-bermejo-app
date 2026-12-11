@@ -13,8 +13,8 @@ import { DocenteTomarAsistencia } from '@/features/attendance/pages/DocenteTomar
 const API = 'http://localhost:8080';
 
 const SECTIONS = [
-  { type: 'PROGRAM', id: 5, subjectName: 'Programación II', sectionName: 'Comisión A', termStartDate: '2026-03-01T00:00:00Z', termEndDate: '2026-12-15T00:00:00Z' },
-  { type: 'PROGRAM', id: 6, subjectName: 'Bases de Datos', sectionName: 'Comisión B', termStartDate: '2026-03-01T00:00:00Z', termEndDate: '2026-12-15T00:00:00Z' },
+  { type: 'PROGRAM', id: 5, subjectName: 'Programación II', sectionName: 'Comisión A', code: null, termStartDate: '2026-03-01T00:00:00Z', termEndDate: '2026-12-15T00:00:00Z' },
+  { type: 'PROGRAM', id: 6, subjectName: 'Bases de Datos', sectionName: 'Comisión B', code: null, termStartDate: '2026-03-01T00:00:00Z', termEndDate: '2026-12-15T00:00:00Z' },
 ];
 
 const HISTORY = {

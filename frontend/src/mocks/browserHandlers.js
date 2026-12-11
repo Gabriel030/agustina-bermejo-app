@@ -3,6 +3,7 @@ import { handlers } from '@/test/mocks/handlers';
 import { mockProfileFor } from '@/mocks/mockRoles';
 import { informativeSession } from '@/test/mocks/informativeSessionHandlers';
 import { buildCurriculumPlanBrowserHandlers } from '@/mocks/curriculumPlanBrowserHandlers';
+import { teacherSectionsBrowserHandlers } from '@/mocks/teacherSectionsBrowserHandlers';
 
 const API = 'http://localhost:8080';
 
@@ -94,6 +95,7 @@ export function buildBrowserHandlers(roleKey) {
   return [
     http.get(`${API}/me`, () => HttpResponse.json(mockProfileFor(roleKey))),
     ...buildCurriculumPlanBrowserHandlers(),
+    ...teacherSectionsBrowserHandlers(),
     ...courseCycleHandlers(),
     ...informativeSessionBrowserHandlers(),
     ...handlers,

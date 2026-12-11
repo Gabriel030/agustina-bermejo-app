@@ -7,3 +7,4 @@ export { TeacherGradeGrid } from './components/TeacherGradeGrid';
 export { useClosureList } from './hooks/useClosureList';
 export { useMesas } from './hooks/useMesasDeExamen';
 export { sectionConfigKey, sectionConfigKind, sectionConfigSectionId } from './lib/sectionConfigKey';
+export { useTeacherCurrentSections, useTeacherHistorySections, TEACHER_SECTIONS_PAGE_SIZE } from './hooks/useTeacherSections';

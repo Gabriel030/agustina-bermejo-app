@@ -1,3 +1,4 @@
+import { SectionCode } from '@/components/SectionCode';
 import { useRef, useState } from 'react';
 import { useNavigate, useParams, Link } from 'react-router-dom';
 import { ChevronRight, Users, Calendar, ClipboardList, Pencil, Plus } from 'lucide-react';
@@ -66,6 +67,7 @@ function FilaSeccion({ seccion, ciclo, editingId, onEdit, onCloseEdit }) {
           <div className="flex items-center gap-2">
             <span className="font-heading text-size-13-5 font-semibold text-ink">{seccion.subjectName}</span>
             <span className="text-size-12 text-ink-faint">· {seccion.name}</span>
+            <SectionCode code={seccion.code} className="text-size-12" />
             {seccion.pendingApproval && (
               <StatusPill tone="accent" className="text-size-12">Modificación pendiente</StatusPill>
             )}

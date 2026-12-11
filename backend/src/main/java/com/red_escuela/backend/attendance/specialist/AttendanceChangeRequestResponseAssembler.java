@@ -13,22 +13,25 @@ public class AttendanceChangeRequestResponseAssembler {
         Person studentPerson;
         String subjectName;
         String sectionName;
+        String sectionCode;
         if (attendance.getProgramSubjectSectionEnrollment() != null) {
             var enrollment = attendance.getProgramSubjectSectionEnrollment();
             studentPerson = enrollment.getStudent().getPerson();
             subjectName = enrollment.getSubjectSection().getSubject().getName();
             sectionName = enrollment.getSubjectSection().getName();
+            sectionCode = enrollment.getSubjectSection().getCode();
         } else {
             var enrollment = attendance.getCourseSubjectSectionEnrollment();
             studentPerson = enrollment.getStudent().getPerson();
             subjectName = enrollment.getCourseSubjectSection().getCourseSubject().getName();
             sectionName = enrollment.getCourseSubjectSection().getName();
+            sectionCode = enrollment.getCourseSubjectSection().getCode();
         }
         Person requestedByPerson = request.getRequestedBy().getPerson();
         Person decidedByPerson = request.getApprovedBy();
         Person revertedByPerson = request.getRevertedBy();
         return AttendanceChangeRequestResponse.from(
-                request, fullName(requestedByPerson), subjectName, sectionName,
+                request, fullName(requestedByPerson), subjectName, sectionName, sectionCode,
                 attendance.getClassDate(), fullName(studentPerson),
                 decidedByPerson == null ? null : fullName(decidedByPerson),
                 revertedByPerson == null ? null : fullName(revertedByPerson));

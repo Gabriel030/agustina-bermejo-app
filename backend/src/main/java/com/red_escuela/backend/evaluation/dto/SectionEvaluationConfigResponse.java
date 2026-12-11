@@ -26,7 +26,8 @@ public record SectionEvaluationConfigResponse(
         BigDecimal minRegularGrade, BigDecimal minApprovalGrade, BigDecimal promotionMinGrade,
         List<SectionInstructorSummary> instructors, boolean canEdit, boolean canSubmit,
         @Schema(nullable = true) Long courseSectionId, String sectionKind,
-        boolean submittedAfterDeadline, boolean submissionWouldBeLate) {
+        boolean submittedAfterDeadline, boolean submissionWouldBeLate,
+        @Schema(nullable = true) String code) {
 
     public SectionEvaluationConfigResponse(
             Long id, Long subjectSectionId, String subjectName, String sectionName, String status,
@@ -47,7 +48,7 @@ public record SectionEvaluationConfigResponse(
                 termStartDate, termEndDate, termEnrollmentStart, evaluationConfigDeadline,
                 evaluationSchemeName, examCountExpected, hasFinal,
                 minRegularGrade, minApprovalGrade, promotionMinGrade,
-                instructors, canEdit, canSubmit, null, SectionKind.PROGRAM.name(), false, false);
+                instructors, canEdit, canSubmit, null, SectionKind.PROGRAM.name(), false, false, null);
     }
 
     public static SectionEvaluationConfigResponse from(SectionEvaluationConfig config, EvaluationScheme scheme,
@@ -82,7 +83,7 @@ public record SectionEvaluationConfigResponse(
                 instructors, canEdit, canSubmit,
                 courseOwned ? config.ownerSectionId() : null,
                 (courseOwned ? SectionKind.COURSE : SectionKind.PROGRAM).name(),
-                config.isSubmittedAfterDeadline(), submissionWouldBeLate);
+                config.isSubmittedAfterDeadline(), submissionWouldBeLate, config.sectionCode());
     }
 
     public SectionEvaluationConfigResponse withEvaluationConfigDueDays(int dueDays) {
@@ -96,6 +97,6 @@ public record SectionEvaluationConfigResponse(
                 evaluationSchemeName, examCountExpected, hasFinal,
                 minRegularGrade, minApprovalGrade, promotionMinGrade,
                 instructors, canEdit, canSubmit, courseSectionId, sectionKind,
-                submittedAfterDeadline, submissionWouldBeLate);
+                submittedAfterDeadline, submissionWouldBeLate, code);
     }
 }

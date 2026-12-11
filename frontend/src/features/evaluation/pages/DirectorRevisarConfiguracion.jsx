@@ -1,3 +1,4 @@
+import { SectionCode } from '@/components/SectionCode';
 import { useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { Card } from '@/components/Card';
@@ -107,6 +108,7 @@ export function DirectorRevisarConfiguracion() {
       title={`${config.subjectName} · ${config.sectionName}`}
       titleHelp={
         <span className="flex flex-wrap items-center gap-2">
+          <SectionCode code={config.code} className="text-size-12" />
           <StatusPill tone={pill.tone}>{pill.label}</StatusPill>
           {config.submittedAfterDeadline && <StatusPill tone="warning">Fuera de plazo</StatusPill>}
         </span>
@@ -242,7 +244,7 @@ export function DirectorRevisarConfiguracion() {
         onConfirmar={aprobarComision}
         resumen={
           <>
-            <div className="font-semibold">{config.subjectName} · {config.sectionName}</div>
+            <div className="font-semibold">{config.subjectName} · {config.sectionName}<SectionCode code={config.code} className="ml-2 text-size-12" /></div>
             <div>{config.tpCount ?? 0} trabajos prácticos · {cantidadParciales} parciales · 2 llamados a final</div>
           </>
         }

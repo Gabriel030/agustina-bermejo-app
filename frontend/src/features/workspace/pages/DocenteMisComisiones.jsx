@@ -1,184 +1,232 @@
-import { Link } from 'react-router-dom';
-import { AlertTriangle, ChevronRight, Clock } from 'lucide-react';
-import { Card } from '@/components/Card';
-import { PageContainer } from '@/components/PageContainer';
-import { StatCard } from '@/components/StatCard';
-import { StatusPill } from '@/components/StatusPill';
-import { EmptyState } from '@/components/EmptyState';
-import { Skeleton } from '@/components/Skeleton';
-import { Button } from '@/components/ui/button';
-import { useComisionesDictadas } from '@/features/academic-structure';
-import { useMisComisiones, sectionConfigKey, sectionConfigKind, sectionConfigSectionId } from '@/features/evaluation';
+import { useRef, useState } from "react";
+import { useNavigate, useSearchParams } from "react-router-dom";
+import { Card } from "@/components/Card";
+import { PageContainer } from "@/components/PageContainer";
+import { StatusPill } from "@/components/StatusPill";
+import { EmptyState } from "@/components/EmptyState";
+import { LoadErrorState } from "@/components/LoadErrorState";
+import { Buscador } from "@/components/Buscador";
+import { Paginador } from "@/components/Paginador";
+import { TabCount } from "@/components/TabCount";
+import { Button } from "@/components/ui/button";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { DataTable } from "@/components/table/DataTable";
+import { useMediaQuery } from "@/hooks/useMediaQuery";
 import {
-  agruparComisionesPorFase,
-  formatearDiaMes,
-  formatearFecha,
-  plazoConfiguracionVencido,
-  ESTADO_CONFIG_LABEL,
-} from '@/lib/comisiones';
+  TEACHER_SECTIONS_PAGE_SIZE,
+  useTeacherCurrentSections,
+  useTeacherHistorySections,
+} from "@/features/evaluation";
+import {
+  FilterSelects,
+  MobileFilterSheet,
+} from "../components/TeacherSectionFilters";
+import {
+  CURRENT_COLUMNS,
+  HISTORY_COLUMNS,
+} from "../components/teacherSectionColumns";
+import { StudentsSortContext } from "../lib/studentsSortContext";
+import {
+  nextStudentsSort,
+  readTeacherFilters,
+  sectionDetailPath,
+  writeTeacherFilters,
+} from "../lib/teacherSections";
 
-const ESTADOS_SIN_ENVIAR = new Set(['DRAFT']);
+const NO_CAREERS = [];
 
-function AlertaPlazoConfiguracion({ comision, destino }) {
-  const esCurso = comision.type === 'COURSE';
-  if (esCurso || !comision.evaluationConfigDeadline || !ESTADOS_SIN_ENVIAR.has(comision.status)) return null;
-  const vencido = plazoConfiguracionVencido(comision.evaluationConfigDeadline);
-  const dia = formatearDiaMes(comision.evaluationConfigDeadline);
-  return (
-    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 px-4 pb-2" data-testid="evaluation-config-deadline-alert">
-      <StatusPill tone={vencido ? 'danger' : 'warning'} icon={vencido ? AlertTriangle : Clock} className="whitespace-nowrap">
-        {vencido ? `Configuración vencida el ${dia}` : `Completá la configuración antes del ${dia}`}
-      </StatusPill>
-      <Link to={destino} className="text-size-12 font-semibold text-primary underline-offset-2 hover:underline">
-        Configurar evaluación
-      </Link>
-    </div>
-  );
-}
-
-function FilaComision({ comision }) {
-  const esCurso = comision.type === 'COURSE';
-  const pill = esCurso || !comision.status ? null : (ESTADO_CONFIG_LABEL[comision.status] ?? { label: comision.status, tone: 'neutral' });
-  const coDictantes = comision.instructors?.filter((i) => i.role !== 'LEAD') ?? [];
-  const destino = esCurso
-    ? `/docente/mis-comisiones/${comision.sectionId}?type=COURSE`
-    : `/docente/mis-comisiones/${comision.sectionId}`;
-
-  return (
-    <div className="rounded-control transition-colors hover:bg-row-hover">
-    <Link
-      to={destino}
-      className="flex flex-col gap-2 rounded-control px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4"
-    >
-      <div className="min-w-0">
-        <div className="font-heading text-size-13-5 font-semibold text-ink">
-          {comision.subjectName} · {comision.sectionName}{comision.termStartDate ? ` (${new Date(comision.termStartDate).getFullYear()})` : ''}
-        </div>
-        {coDictantes.length > 0 && (
-          <div className="mt-0.5 text-size-12 text-ink-faint">Co-dictada con {coDictantes.map((i) => i.name).join(', ')}</div>
-        )}
-      </div>
-      <div className="flex flex-wrap items-center gap-2 sm:shrink-0 sm:flex-nowrap sm:gap-4">
-        <StatusPill tone="neutral">{esCurso ? 'Curso' : 'Carrera'}</StatusPill>
-        <span className="text-size-12 text-ink-faint">{formatearFecha(comision.termStartDate) ?? '—'}</span>
-        {pill && <StatusPill tone={pill.tone}>{pill.label}</StatusPill>}
-        <ChevronRight className="ml-auto h-4 w-4 text-ink-faint sm:ml-0" />
-      </div>
-    </Link>
-    <AlertaPlazoConfiguracion comision={comision} destino={destino} />
-    </div>
-  );
-}
-
-function SeccionComisiones({ titulo, comisiones, vacio }) {
-  if (comisiones.length === 0) return null;
-  return (
-    <Card className="flex flex-col gap-1 p-4">
-      <div className="px-2 pb-2 font-heading text-size-14-5 font-semibold text-ink">
-        {titulo} <span className="font-normal text-ink-faint">{comisiones.length}</span>
-      </div>
-      {comisiones.length === 0 ? (
-        <EmptyState title={vacio} className="py-4" />
-      ) : (
-        comisiones.map((c) => <FilaComision key={c.id} comision={c} />)
-      )}
-    </Card>
-  );
-}
-
-// `/me/section-evaluation-configs` solo trae materias de carrera y es el único que
-// sabe el estado de la configuración y los co-dictantes; `/me/teaching-sections` trae
-// además los cursos sueltos pero sin esos datos. Se mergean por sección para que un
-// docente que solo dicta cursos deje de ver la pantalla vacía, sin perder el estado ni
-// las métricas de las materias de carrera.
-function unificarComisiones(configs, dictadas) {
-  const porSeccion = new Map();
-  for (const config of configs) {
-    porSeccion.set(sectionConfigKey(config), {
-      ...config,
-      type: sectionConfigKind(config),
-      sectionId: sectionConfigSectionId(config),
+function useTeacherFilters() {
+  const [searchParams, setSearchParams] = useSearchParams();
+  const filters = readTeacherFilters(searchParams);
+  const update = (changes) => {
+    setSearchParams(writeTeacherFilters({ ...filters, page: 1, ...changes }), {
+      replace: true,
     });
+  };
+  return { filters, update };
+}
+
+function EmptyList({ tab, hasFilters, onClear }) {
+  if (hasFilters) {
+    return (
+      <EmptyState
+        title="No hay comisiones para mostrar"
+        description="Probá con otra búsqueda o limpiá los filtros."
+        action={
+          <Button
+            variant="outline"
+            onClick={onClear}
+            className="min-h-11 md:min-h-8"
+          >
+            Limpiar filtros
+          </Button>
+        }
+      />
+    );
   }
-  for (const dictada of dictadas) {
-    const clave = `${dictada.type}-${dictada.id}`;
-    if (porSeccion.has(clave)) continue;
-    porSeccion.set(clave, { ...dictada, sectionId: dictada.id, id: clave });
-  }
-  return [...porSeccion.values()];
+  return tab === "current" ? (
+    <EmptyState
+      title="Todavía no tenés comisiones en curso"
+      description="Las comisiones aparecen acá cuando Dirección te las asigna y el ciclo se aprueba."
+    />
+  ) : (
+    <EmptyState
+      title="Todavía no tenés comisiones en el historial"
+      description="Las comisiones cuyo período terminó aparecen acá."
+    />
+  );
 }
 
 export function DocenteMisComisiones() {
-  const { data: configs, isLoading, isError, refetch } = useMisComisiones();
-  const { data: dictadas, isLoading: cargandoDictadas, isError: errorDictadas, refetch: refetchDictadas } = useComisionesDictadas();
+  const navigate = useNavigate();
+  const isMobile = useMediaQuery("(max-width: 767px)");
+  const { filters, update } = useTeacherFilters();
+  const [searchText, setSearchText] = useState(filters.q);
+  const [sheetOpen, setSheetOpen] = useState(false);
+  const searchTimer = useRef(null);
+  const isCurrent = filters.tab === "current";
 
-  if (isLoading || cargandoDictadas) {
-    return (
-      <PageContainer>
-        <div className="flex flex-col gap-2">
-          <Skeleton className="h-10" />
-          <Skeleton className="h-10" />
-          <Skeleton className="h-10" />
-        </div>
-      </PageContainer>
-    );
-  }
+  const current = useTeacherCurrentSections(filters, isCurrent);
+  const history = useTeacherHistorySections(filters, !isCurrent);
+  const active = isCurrent ? current : history;
+  const summary =
+    active.data?.summary ?? current.data?.summary ?? history.data?.summary;
 
-  if (isError || errorDictadas) {
-    return (
-      <PageContainer title="Mis comisiones">
-        <Card className="p-4">
-          <EmptyState
-            icon="⚠️"
-            title="No pudimos cargar tus comisiones"
-            description="Puede ser un problema de conexión. Probá de nuevo en un momento."
-            action={
-              <Button
-                variant="outline"
-                onClick={() => {
-                  refetch();
-                  refetchDictadas();
-                }}
-              >
-                Reintentar
-              </Button>
-            }
-          />
-        </Card>
-      </PageContainer>
-    );
-  }
+  const sortControl = {
+    sort: filters.sort,
+    onToggleSort: () => update({ sort: nextStudentsSort(filters.sort) }),
+  };
 
-  const lista = unificarComisiones(configs ?? [], dictadas ?? []);
-  const { bandejaDeAprobacion, enCurso, cerradas } = agruparComisionesPorFase(lista);
-  const vigentes = lista.filter((c) => !cerradas.includes(c));
+  const changeSearch = (text) => {
+    setSearchText(text);
+    clearTimeout(searchTimer.current);
+    searchTimer.current = setTimeout(() => update({ q: text.trim() }), 300);
+  };
+
+  const hasFilters = Boolean(
+    filters.q ||
+    (isCurrent && (filters.career || filters.pending || filters.sort)),
+  );
+  const activeFilterCount = isCurrent
+    ? [filters.career, filters.pending, filters.sort].filter(Boolean).length
+    : 0;
+  const clearFilters = () => {
+    clearTimeout(searchTimer.current);
+    setSearchText("");
+    update({ q: "", career: "", pending: "", sort: "" });
+  };
+
+  const changeTab = (tab) => {
+    clearTimeout(searchTimer.current);
+    update({ tab, q: searchText.trim(), career: "", pending: "", sort: "" });
+  };
+
+  const failed = active.isError && !active.data;
+
+  const total = active.data?.totalElements ?? 0;
+  const totalPages = Math.max(1, Math.ceil(total / TEACHER_SECTIONS_PAGE_SIZE));
+  const attention = summary?.attentionCount ?? 0;
 
   return (
-    <PageContainer title="Mis comisiones" description="Evaluación, mesas y avisos de tus comisiones">
-
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        <StatCard label="Comisiones y cursos este período">
-          <div className="font-heading text-size-22 font-bold text-ink">{vigentes.length}</div>
-        </StatCard>
-        <StatCard label="Pendientes de completar/aprobar">
-          <div className="font-heading text-size-22 font-bold text-ink">{bandejaDeAprobacion.length}</div>
-        </StatCard>
-      </div>
-
-      {lista.length === 0 ? (
-        <Card className="p-4">
-          <EmptyState
-            title="Todavía no tenés comisiones para mostrar"
-            description="Las comisiones aparecen acá cuando Dirección te las asigna y el ciclo se aprueba. Si ya te asignaron una, puede que su ciclo todavía no esté aprobado."
-          />
-        </Card>
-      ) : (
-        <div className="flex flex-col gap-4">
-          <SeccionComisiones titulo="Bandeja de aprobación" comisiones={bandejaDeAprobacion} vacio="Nada pendiente" />
-          <SeccionComisiones titulo="En curso" comisiones={enCurso} vacio="Nada en curso" />
-          <SeccionComisiones titulo="Cerradas" comisiones={cerradas} vacio="Nada cerrado todavía" />
-        </div>
-      )}
+    <PageContainer title="Mis comisiones">
+      <Tabs value={filters.tab} onValueChange={changeTab}>
+        <TabsList variant="line">
+          <TabsTrigger value="current">
+            En curso
+            {summary && <TabCount count={summary.currentCount} />}
+          </TabsTrigger>
+          <TabsTrigger value="history">
+            Historial
+            {summary && <TabCount count={summary.historyCount} />}
+          </TabsTrigger>
+        </TabsList>
+        <TabsContent value={filters.tab}>
+          {failed ? (
+            <LoadErrorState
+              error={active.error}
+              resource="tus comisiones"
+              onRetry={active.refetch}
+              distinguishForbidden
+            />
+          ) : (
+            <Card className="flex flex-col gap-3 p-4">
+              <div className="flex flex-wrap items-center gap-3">
+                <Buscador
+                  value={searchText}
+                  onChange={changeSearch}
+                  ariaLabel="Buscar por materia o código"
+                  placeholder="Buscar por materia o código"
+                  className="w-full basis-full max-md:min-h-11 md:w-72 md:basis-auto"
+                />
+                {isCurrent && !isMobile && (
+                  <FilterSelects
+                    filters={filters}
+                    careers={summary?.careers ?? NO_CAREERS}
+                    onChange={update}
+                    showSort={false}
+                  />
+                )}
+                {isCurrent && attention > 0 && (
+                  <StatusPill tone="warning">
+                    {attention} {attention === 1 ? "requiere" : "requieren"} tu
+                    atención
+                  </StatusPill>
+                )}
+                {isCurrent && isMobile && (
+                  <MobileFilterSheet
+                    open={sheetOpen}
+                    onOpenChange={setSheetOpen}
+                    activeCount={activeFilterCount}
+                    filters={filters}
+                    careers={summary?.careers ?? NO_CAREERS}
+                    onChange={update}
+                    onClear={clearFilters}
+                  />
+                )}
+                {hasFilters &&
+                  !isMobile &&
+                  Boolean(active.data?.items?.length) && (
+                    <Button variant="link" type="button" onClick={clearFilters}>
+                      Limpiar filtros
+                    </Button>
+                  )}
+                <span
+                  role="status"
+                  aria-live="polite"
+                  className="text-size-14 text-ink-soft sm:ml-auto"
+                >
+                  {active.data
+                    ? `${total} ${total === 1 ? "comisión" : "comisiones"}`
+                    : ""}
+                </span>
+              </div>
+              <StudentsSortContext.Provider value={sortControl}>
+                <DataTable
+                  columns={isCurrent ? CURRENT_COLUMNS : HISTORY_COLUMNS}
+                  data={active.data?.items}
+                  getRowId={(item) => `${item.kind}-${item.sectionId}`}
+                  isLoading={active.isLoading}
+                  minWidth={980}
+                  className="table-fixed"
+                  onRowClick={(item) => navigate(sectionDetailPath(item, null))}
+                  emptyState={
+                    <EmptyList
+                      tab={filters.tab}
+                      hasFilters={hasFilters}
+                      onClear={clearFilters}
+                    />
+                  }
+                />
+              </StudentsSortContext.Provider>
+              <Paginador
+                page={filters.page}
+                totalPages={totalPages}
+                onChange={(page) => update({ page })}
+              />
+            </Card>
+          )}
+        </TabsContent>
+      </Tabs>
     </PageContainer>
   );
 }

@@ -42,6 +42,60 @@ describe('DirectorAprobaciones', () => {
     expect(counterOf('Config. de evaluación pendientes')).not.toHaveTextContent('0');
   });
 
+  it('shows the section code next to each pending evaluation configuration', async () => {
+    server.use(
+      http.get(`${API}/section-evaluation-configs`, () =>
+        HttpResponse.json([
+          {
+            id: 9,
+            subjectSectionId: 9,
+            courseSectionId: null,
+            sectionKind: 'PROGRAM',
+            subjectName: 'Pedagogía',
+            sectionName: 'Comisión A',
+            code: 'PE11-2026A-01',
+            status: 'PENDING_APPROVAL',
+            tpCount: 1,
+            tp1DueDate: '2026-04-24',
+            tp2DueDate: '2026-05-01',
+            tp3DueDate: '2026-05-02',
+            exam1Date: '2026-05-15',
+            exam2Date: '2026-09-11',
+            exam3Date: '2026-06-01',
+            exam4Date: '2026-06-02',
+            finalCall1Date: '2026-12-02',
+            finalCall2Date: '2026-12-16',
+            rejectionReason: 'x',
+            submittedAt: '2026-12-01T10:00:00',
+            reviewedByName: 'Marcela',
+            reviewedAt: '2026-10-02T10:00:00',
+            termStartDate: '2026-03-02T00:00:00',
+            termEndDate: '2026-12-11T00:00:00',
+            termEnrollmentStart: '2026-02-01T00:00:00',
+            evaluationConfigDeadline: null,
+            evaluationSchemeName: 'Esquema',
+            examCountExpected: 2,
+            hasFinal: true,
+            minRegularGrade: 4,
+            minApprovalGrade: 4,
+            promotionMinGrade: 7,
+            instructors: [],
+            canEdit: false,
+            canSubmit: false,
+            submittedAfterDeadline: false,
+            submissionWouldBeLate: false,
+          },
+        ]),
+      ),
+      http.get(`${API}/graduation-requests`, () => HttpResponse.json([])),
+      http.get(`${API}/director-approval-requests`, () => HttpResponse.json([])),
+    );
+
+    renderWithProviders(<DirectorAprobaciones />);
+
+    expect(await screen.findByText('PE11-2026A-01')).toBeInTheDocument();
+  });
+
   it('shows an error instead of "nothing pending" when a tray fails to load', async () => {
     server.use(
       http.get(`${API}/section-evaluation-configs`, () => HttpResponse.json([])),

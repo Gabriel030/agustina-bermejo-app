@@ -1,3 +1,4 @@
+import { SectionCode } from '@/components/SectionCode';
 import { useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { PageContainer } from '@/components/PageContainer';
@@ -91,8 +92,9 @@ export function DocenteComisionDetalle() {
     <PageContainer
       title={nombre}
       description={
-        (pill || config?.instructors?.length > 0) && (
+        (encabezado.code || pill || config?.instructors?.length > 0) && (
           <span className="flex flex-wrap items-center gap-2">
+            <SectionCode code={encabezado.code} className="text-size-12" />
             {pill && <StatusPill tone={pill.tone}>{pill.label}</StatusPill>}
             {config?.instructors?.length > 0 && (
               <>

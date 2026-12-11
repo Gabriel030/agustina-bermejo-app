@@ -17,30 +17,6 @@ function hoy() {
   return new Date();
 }
 
-export function agruparComisionesPorFase(comisiones) {
-  const ahora = hoy();
-  const bandejaDeAprobacion = [];
-  const enCurso = [];
-  const cerradas = [];
-
-  for (const comision of comisiones) {
-    const fin = comision.termEndDate ? new Date(comision.termEndDate) : null;
-    const yaCerro = fin && ahora > fin;
-
-    if (yaCerro) {
-      cerradas.push(comision);
-    } else if (ESTADOS_EN_BANDEJA.has(comision.status)) {
-      bandejaDeAprobacion.push(comision);
-    } else {
-      enCurso.push(comision);
-    }
-  }
-
-  return { bandejaDeAprobacion, enCurso, cerradas };
-}
-
-const ESTADOS_EN_BANDEJA = new Set(['DRAFT', 'PENDING_APPROVAL', 'REJECTED']);
-
 export function comisionCerrada(termEndDate) {
   return !!termEndDate && hoy() > new Date(termEndDate);
 }

@@ -33,7 +33,8 @@ class PermissionGateCoverageTest {
             ROOT + ".platform.controller.PlatformAuditLogController",
             ROOT + ".platform.controller.PlatformFeatureController",
             ROOT + ".platform.controller.PlatformProvisioningController",
-            ROOT + ".evaluation.controller.MeSectionEvaluationConfigController");
+            ROOT + ".evaluation.controller.MeSectionEvaluationConfigController",
+            ROOT + ".evaluation.controller.MeTeachingSectionOverviewController");
 
     private static final Set<String> CONTROLLERS_WITHOUT_ROLE_RULE = Set.of(
             ROOT + ".announcement.controller.MeAnnouncementController",

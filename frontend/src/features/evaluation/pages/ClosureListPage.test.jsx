@@ -94,6 +94,14 @@ describe('ClosureListPage', () => {
     await waitFor(() => expect(requests.at(-1)).toMatchObject({ termId: '5', page: '0' }));
   });
 
+  it('showsTheSectionCodeInEachRow', async () => {
+    mockClosureList(server, () => closureListPage([closureListItem({ code: 'DM01-2026A-01' })]));
+    renderList();
+
+    const row = (await screen.findByRole('rowheader', { name: /Teorías Socioculturales/ })).closest('tr');
+    expect(within(row).getByText('DM01-2026A-01')).toBeInTheDocument();
+  });
+
   it('searchingByTextSendsTheQueryAndClearFiltersRestoresTheList', async () => {
     const requests = mockClosureList(server, () => closureListPage(threeItems()));
     renderList();

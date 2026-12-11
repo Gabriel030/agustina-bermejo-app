@@ -5,6 +5,7 @@ import { PageContainer } from '@/components/PageContainer';
 import { StatCard } from '@/components/StatCard';
 import { EmptyState } from '@/components/EmptyState';
 import { Skeleton } from '@/components/Skeleton';
+import { SectionCode } from '@/components/SectionCode';
 import { formatearFecha } from '@/lib/comisiones';
 import { useConfigsPendientes, sectionConfigSectionId } from '@/features/evaluation';
 import { DirectorExceptionsCard, useEgresosPendientes } from '@/features/graduation';
@@ -31,13 +32,16 @@ function PendingCounter({ query, count }) {
   return <div className="font-heading text-size-22 font-bold text-ink">{query.isError ? '—' : (count ?? (query.data ?? []).length)}</div>;
 }
 
-function PreviewRow({ to, title, dateLabel, date }) {
+function PreviewRow({ to, title, code, dateLabel, date }) {
   return (
     <Link
       to={to}
       className="flex items-center justify-between gap-4 rounded-control px-4 py-2.5 transition-colors hover:bg-(--row-hover)"
     >
-      <div className="text-size-13-5 font-semibold text-ink">{title}</div>
+      <div className="text-size-13-5 font-semibold text-ink">
+        {title}
+        {code && <SectionCode code={code} className="ml-2 text-size-12" />}
+      </div>
       <div className="text-size-12 text-ink-faint">{dateLabel} {formatearFecha(date) ?? '—'} · {ageLabel(date)}</div>
     </Link>
   );
@@ -152,6 +156,7 @@ export function DirectorAprobaciones() {
             key={c.id}
             to={`/director/revisar-configuracion/${sectionConfigSectionId(c)}`}
             title={`${c.subjectName} · ${c.sectionName}`}
+            code={c.code}
             dateLabel="enviada"
             date={c.submittedAt}
           />

@@ -1,3 +1,4 @@
+import { SectionCode } from '@/components/SectionCode';
 import { useRef, useState } from 'react';
 import { useNavigate, useParams, Link } from 'react-router-dom';
 import { useRoleBasePath } from '@/features/academic-structure/hooks/useRoleBasePath';
@@ -74,7 +75,7 @@ function SeccionDetalle({ ciclo }) {
         <EmptyState title="Este ciclo aún no tiene comisión cargada." className="py-4" />
       ) : (
         <div className="grid grid-cols-2 gap-x-8 gap-y-3">
-          <Campo label="Comisión" valor={seccion.name} />
+          <Campo label="Comisión" valor={<>{seccion.name} <SectionCode code={seccion.code} className="ml-1 text-size-12" /></>} />
           <Campo
             label="Cupo"
             valor={

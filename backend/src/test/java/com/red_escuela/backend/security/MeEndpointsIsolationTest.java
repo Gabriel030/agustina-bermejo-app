@@ -58,6 +58,8 @@ class MeEndpointsIsolationTest extends AuthorizationMatrixSupport {
                 fixtures -> idOf(fixtures.resourceIdFor(OwnershipKind.SESSION)), "[]"),
         TEACHING_SECTIONS("GET /me/teaching-sections", MatrixRole.DOCENTE, "/me/teaching-sections",
                 fixtures -> literal("Comision matriz"), "[]"),
+        TEACHING_SECTIONS_CURRENT("GET /me/teaching-sections/current", MatrixRole.DOCENTE, "/me/teaching-sections/current",
+                fixtures -> literal("Comision matriz"), "\"items\":[]"),
         SECTION_EVALUATION_CONFIGS("GET /me/section-evaluation-configs", MatrixRole.DOCENTE, "/me/section-evaluation-configs",
                 fixtures -> literal("Comision matriz"), "[]"),
         COURSE_SECTION_EVALUATION_CONFIGS("GET /me/course-section-evaluation-configs", MatrixRole.DOCENTE,
@@ -91,7 +93,7 @@ class MeEndpointsIsolationTest extends AuthorizationMatrixSupport {
             "DELETE /me/sessions");
 
     private static final Set<String> FUNCTIONAL_ONLY_WITHOUT_SECOND_USER = Set.of(
-            "GET /me", "PUT /me", "POST /me/approved-subjects-certificates", "GET /me/attendance-change-requests",
+            "GET /me", "GET /me/teaching-sections/history", "PUT /me", "POST /me/approved-subjects-certificates", "GET /me/attendance-change-requests",
             "GET /me/avatar", "POST /me/avatar", "POST /me/bank-transfer-receipts", "GET /me/contact-consents",
             "GET /me/course-enrollment-preview", "POST /me/course-enrollments", "GET /me/credit-balance",
             "GET /me/credit-notes", "GET /me/documents", "POST /me/exam-board-registrations",

@@ -1,3 +1,4 @@
+import { SectionCode } from '@/components/SectionCode';
 import { Link } from 'react-router-dom';
 import { ChevronRight } from 'lucide-react';
 import { InfoTip } from '@/components/charts/InfoTip';
@@ -35,6 +36,7 @@ export function buildClosureListColumns(role) {
             {row.original.subjectName}
           </Link>
           <span className="text-size-12 text-ink-soft">{row.original.sectionName}</span>
+          <SectionCode code={row.original.code} className="text-size-12" />
           {row.original.termLabel && <span className="text-size-12 text-ink-faint">{row.original.termLabel}</span>}
         </div>
       ),
