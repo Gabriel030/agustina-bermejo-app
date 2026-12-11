@@ -44,7 +44,7 @@ describe('short role layouts', () => {
 
     const bar = screen.getByRole('navigation', { name: 'Principal' });
     const labels = [...bar.children].map((node) => (node.matches('a') ? node : node.querySelector('button')).textContent);
-    expect(labels).toEqual(['Alumnos', 'Inscripciones', 'Oferta académica', 'Mesas de examen', 'Solicitudes de asistencia', 'Alumnos en riesgo', 'Períodos']);
+    expect(labels).toEqual(['Alumnos', 'Inscripciones', 'Académico']);
   });
 
   it('shows the platform admin entries as plain links in the top bar without home', () => {

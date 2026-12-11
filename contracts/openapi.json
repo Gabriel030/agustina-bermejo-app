@@ -17063,6 +17063,12 @@
             "format" : "int64",
             "type" : [ "integer", "null" ]
           },
+          "submissionWouldBeLate" : {
+            "type" : "boolean"
+          },
+          "submittedAfterDeadline" : {
+            "type" : "boolean"
+          },
           "submittedAt" : {
             "format" : "date-time",
             "type" : "string"
@@ -17096,7 +17102,7 @@
             "type" : "integer"
           }
         },
-        "required" : [ "canEdit", "canSubmit", "courseSectionId", "evaluationConfigDeadline", "evaluationSchemeName", "exam1Date", "exam2Date", "exam3Date", "exam4Date", "examCountExpected", "finalCall1Date", "finalCall2Date", "hasFinal", "id", "instructors", "minApprovalGrade", "minRegularGrade", "promotionMinGrade", "rejectionReason", "reviewedAt", "reviewedByName", "sectionKind", "sectionName", "status", "subjectName", "subjectSectionId", "submittedAt", "termEndDate", "termEnrollmentStart", "termStartDate", "tp1DueDate", "tp2DueDate", "tp3DueDate", "tpCount" ],
+        "required" : [ "canEdit", "canSubmit", "courseSectionId", "evaluationConfigDeadline", "evaluationSchemeName", "exam1Date", "exam2Date", "exam3Date", "exam4Date", "examCountExpected", "finalCall1Date", "finalCall2Date", "hasFinal", "id", "instructors", "minApprovalGrade", "minRegularGrade", "promotionMinGrade", "rejectionReason", "reviewedAt", "reviewedByName", "sectionKind", "sectionName", "status", "subjectName", "subjectSectionId", "submissionWouldBeLate", "submittedAfterDeadline", "submittedAt", "termEndDate", "termEnrollmentStart", "termStartDate", "tp1DueDate", "tp2DueDate", "tp3DueDate", "tpCount" ],
         "type" : "object"
       },
       "SectionInstructorResponse" : {

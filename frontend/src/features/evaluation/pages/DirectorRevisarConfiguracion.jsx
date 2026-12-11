@@ -105,7 +105,12 @@ export function DirectorRevisarConfiguracion() {
   return (
     <PageContainer
       title={`${config.subjectName} · ${config.sectionName}`}
-      titleHelp={<StatusPill tone={pill.tone}>{pill.label}</StatusPill>}
+      titleHelp={
+        <span className="flex flex-wrap items-center gap-2">
+          <StatusPill tone={pill.tone}>{pill.label}</StatusPill>
+          {config.submittedAfterDeadline && <StatusPill tone="warning">Fuera de plazo</StatusPill>}
+        </span>
+      }
     >
       {config.instructors?.length > 0 && (
         <div className="flex flex-wrap items-center gap-2">

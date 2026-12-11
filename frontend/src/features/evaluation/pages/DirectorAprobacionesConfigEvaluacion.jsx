@@ -36,6 +36,7 @@ function Fila({ c, esHistorial }) {
         )}
       </div>
       <div className="flex items-center gap-3">
+        {c.submittedAfterDeadline && <StatusPill tone="warning">Fuera de plazo</StatusPill>}
         <StatusPill tone={pill.tone}>{pill.label}</StatusPill>
         <ChevronRight className="h-4 w-4 text-ink-faint" />
       </div>

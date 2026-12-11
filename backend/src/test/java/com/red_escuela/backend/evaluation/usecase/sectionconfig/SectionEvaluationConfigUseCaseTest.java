@@ -33,7 +33,6 @@ import com.red_escuela.backend.evaluation.exception.IncompleteSectionEvaluationC
 import com.red_escuela.backend.evaluation.exception.InvalidSectionEvaluationConfigTransitionException;
 import com.red_escuela.backend.academicstructure.exception.NotOwnSectionException;
 import com.red_escuela.backend.evaluation.exception.NotSectionLeadInstructorException;
-import com.red_escuela.backend.evaluation.exception.SubmissionWindowClosedException;
 import com.red_escuela.backend.evaluation.repository.ExamBoardRepository;
 import com.red_escuela.backend.evaluation.repository.SectionEvaluationConfigRepository;
 import com.red_escuela.backend.notification.repository.NotificationRepository;
@@ -169,9 +168,13 @@ class SectionEvaluationConfigUseCaseTest extends AbstractIntegrationTest {
         entityManager.persist(assignment);
     }
 
+    private boolean isHolidayOrSunday(LocalDate date) {
+        return date.getDayOfWeek() == java.time.DayOfWeek.SUNDAY || holidayRepository.existsByDate(date);
+    }
+
     private LocalDate nonHolidayDate(int daysFromNow) {
         LocalDate date = LocalDate.now().plusDays(daysFromNow);
-        while (holidayRepository.existsByDate(date)) {
+        while (isHolidayOrSunday(date)) {
             date = date.plusDays(1);
         }
         return date;
@@ -179,7 +182,7 @@ class SectionEvaluationConfigUseCaseTest extends AbstractIntegrationTest {
 
     private UpdateSectionEvaluationConfigRequest validRequest(LocalDate exam1, LocalDate exam2, LocalDate finalCall) {
         LocalDate tp1DueDate = exam1.plusDays(20);
-        while (holidayRepository.existsByDate(tp1DueDate)) {
+        while (isHolidayOrSunday(tp1DueDate)) {
             tp1DueDate = tp1DueDate.plusDays(1);
         }
         return new UpdateSectionEvaluationConfigRequest(2, tp1DueDate, null, null, exam1, exam2, null, null, finalCall, null);
@@ -296,21 +299,22 @@ class SectionEvaluationConfigUseCaseTest extends AbstractIntegrationTest {
     }
 
     @Test
-    void submittingAfterTermStartedFails() {
-        Subject subject = persistSubject("MateriaVentanaVencida");
-        Term term = persistTerm(LocalDateTime.now().minusDays(20), LocalDateTime.now().plusMonths(4));
-        entityManager.flush();
-        SubjectSection section = sectionFactory.create(subject, term, "Comisión A", 30, null);
+    void draftSubmittedAfterTheDeadlineIsAcceptedAndMarkedAsLate() {
         Instructor leadInstructor = persistInstructor("90000005");
-        assignInstructor(section, leadInstructor, InstructorRole.LEAD);
-        entityManager.flush();
+        SubjectSection section = sectionInPastTermWithLead("MateriaVentanaVencida", leadInstructor);
 
-        assertThatThrownBy(() -> submitSectionEvaluationConfigForApprovalUseCase.submit(new SubmitSectionEvaluationConfigForApprovalCommand(section.getId(), leadInstructor.getId())))
-                .isInstanceOf(SubmissionWindowClosedException.class);
+        SectionEvaluationConfigResponse submitted = submitSectionEvaluationConfigForApprovalUseCase.submit(
+                new SubmitSectionEvaluationConfigForApprovalCommand(section.getId(), leadInstructor.getId()));
+        entityManager.flush();
+        entityManager.clear();
+
+        assertThat(submitted.status()).isEqualTo(SectionEvaluationConfigStatus.PENDING_APPROVAL.name());
+        assertThat(submitted.submittedAfterDeadline()).isTrue();
+        assertThat(configRepository.findBySubjectSectionId(section.getId()).orElseThrow().isSubmittedAfterDeadline()).isTrue();
     }
 
     @Test
-    void submissionWindowClosesTheDayAfterTheEvaluationConfigDueDays() {
+    void submissionTheDayAfterTheEvaluationConfigDueDaysIsMarkedAsLate() {
         Subject subject = persistSubject("MateriaVentanaPorReloj");
         LocalDateTime termStart = LocalDateTime.now().plusDays(30);
         Term term = persistTerm(termStart, LocalDateTime.now().plusMonths(4));
@@ -319,13 +323,12 @@ class SectionEvaluationConfigUseCaseTest extends AbstractIntegrationTest {
         Instructor leadInstructor = persistInstructor("90000015");
         assignInstructor(section, leadInstructor, InstructorRole.LEAD);
         entityManager.flush();
-        saveSectionEvaluationConfigDraftUseCase.save(new SaveSectionEvaluationConfigDraftCommand(section.getId(), leadInstructor.getId(),
-                validRequest(nonHolidayDate(40), nonHolidayDate(60), nonHolidayDate(80))));
 
         MutableClock.INSTANCE.setDateTime(termStart.plusDays(16));
 
-        assertThatThrownBy(() -> submitSectionEvaluationConfigForApprovalUseCase.submit(new SubmitSectionEvaluationConfigForApprovalCommand(section.getId(), leadInstructor.getId())))
-                .isInstanceOf(SubmissionWindowClosedException.class);
+        assertThat(submitSectionEvaluationConfigForApprovalUseCase.submit(
+                new SubmitSectionEvaluationConfigForApprovalCommand(section.getId(), leadInstructor.getId()))
+                .submittedAfterDeadline()).isTrue();
     }
 
     @Test
@@ -519,22 +522,23 @@ class SectionEvaluationConfigUseCaseTest extends AbstractIntegrationTest {
         assertThat(resubmitted.status()).isEqualTo(SectionEvaluationConfigStatus.PENDING_APPROVAL.name());
         assertThat(resubmitted.rejectionReason()).isNull();
         assertThat(resubmitted.submittedAt()).isNotNull();
+        assertThat(resubmitted.submittedAfterDeadline()).isFalse();
     }
 
     @Test
-    void draftOfAStartedTermCannotBeSubmittedButRejectedOneCan() {
+    void submittingAStoredSundayDateFailsAndKeepsTheDraft() {
         Instructor leadInstructor = persistInstructor("90000021");
-        SubjectSection section = sectionInPastTermWithLead("MateriaVentanaCerrada", leadInstructor);
+        SubjectSection section = sectionInPastTermWithLead("MateriaDomingoGuardado", leadInstructor);
         getMySectionEvaluationConfigUseCase.get(
                 new GetMySectionEvaluationConfigCommand(section.getId(), leadInstructor.getId()));
         SectionEvaluationConfig config = configRepository.findBySubjectSectionId(section.getId()).orElseThrow();
-        LocalDateTime now = LocalDateTime.of(2020, 6, 1, 10, 0);
+        config.setExam1Date(LocalDate.of(2020, 5, 17));
+        entityManager.flush();
 
-        assertThat(config.withEvaluationConfigDueDays(15).canBeSubmitted(now)).isFalse();
-        config.setStatus(SectionEvaluationConfigStatus.REJECTED);
-        assertThat(config.withEvaluationConfigDueDays(15).canBeSubmitted(now)).isTrue();
-        config.setStatus(SectionEvaluationConfigStatus.PENDING_APPROVAL);
-        assertThat(config.withEvaluationConfigDueDays(15).canBeSubmitted(now)).isFalse();
+        assertThatThrownBy(() -> submitSectionEvaluationConfigForApprovalUseCase.submit(
+                new SubmitSectionEvaluationConfigForApprovalCommand(section.getId(), leadInstructor.getId())))
+                .isInstanceOf(com.red_escuela.backend.evaluation.exception.EvaluationDateOnSundayException.class);
+        assertThat(config.getStatus()).isEqualTo(SectionEvaluationConfigStatus.DRAFT);
     }
 
     @Test

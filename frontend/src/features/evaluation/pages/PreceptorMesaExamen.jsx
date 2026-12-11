@@ -398,9 +398,6 @@ export function PreceptorMesaExamen({ role = 'preceptor' }) {
               <TabsTrigger value="CANCELED">Canceladas</TabsTrigger>
             </TabsList>
           </Tabs>
-          {!isLoading && lista.length > 0 && (
-            <BuscadorMesas mesas={lista} mesaId={mesaId} onElegir={setMesaId} />
-          )}
         </div>
       }
     >
@@ -410,12 +407,17 @@ export function PreceptorMesaExamen({ role = 'preceptor' }) {
         <Card className="p-4">
           <EmptyState title={TITULO_VACIO[tab]} />
         </Card>
-      ) : !mesaId ? (
-        <Card className="p-4">
-          <EmptyState title="Elegí una mesa" description="Buscá arriba la mesa de examen sobre la que querés trabajar." />
-        </Card>
       ) : (
-        <DetalleMesa key={mesaId} mesaId={mesaId} role={role} onBack={() => setMesaId(null)} />
+        <div className="flex flex-col gap-4">
+          <BuscadorMesas mesas={lista} mesaId={mesaId} onElegir={setMesaId} />
+          {!mesaId ? (
+            <Card className="p-4">
+              <EmptyState title="Elegí una mesa" description="Buscá arriba la mesa de examen sobre la que querés trabajar." />
+            </Card>
+          ) : (
+            <DetalleMesa key={mesaId} mesaId={mesaId} role={role} onBack={() => setMesaId(null)} />
+          )}
+        </div>
       )}
     </PageContainer>
   );

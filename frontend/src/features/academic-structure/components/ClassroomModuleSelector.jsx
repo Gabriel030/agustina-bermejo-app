@@ -25,8 +25,8 @@ export function ClassroomModuleSelector({ shift, selection, onChange }) {
   }
 
   return (
-    <div className="flex flex-col gap-2">
-      <div role="group" aria-label="Módulos del turno" className="grid grid-cols-2 gap-1.5 sm:grid-cols-3 lg:grid-cols-6">
+    <div className="@container flex w-full flex-col gap-2">
+      <div role="group" aria-label="Módulos del turno" className="grid grid-cols-2 gap-1.5 @sm:grid-cols-3 @2xl:grid-cols-6">
         {modules.map((module) => {
           const selected = selection.includes(module.index);
           return (
