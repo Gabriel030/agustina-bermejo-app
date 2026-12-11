@@ -4,7 +4,7 @@ import com.red_escuela.backend.billing.configuration.service.BillingActorResolve
 import com.red_escuela.backend.billing.discount.service.DiscountActorResolver;
 import com.red_escuela.backend.billing.note.service.CreditNoteActorResolver;
 import com.red_escuela.backend.billing.payment.service.PaymentActorResolver;
-import com.red_escuela.backend.identity.specialist.CurrentPersonService;
+import com.red_escuela.backend.identity.api.CurrentActorFinder;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -25,7 +25,7 @@ import static org.mockito.Mockito.mock;
 @Tag("D-114")
 @Tag("D-217")
 class DirectorActorResolversTest {
-    private static final CurrentPersonService PEOPLE = mock(CurrentPersonService.class);
+    private static final CurrentActorFinder PEOPLE = mock(CurrentActorFinder.class);
 
     @AfterEach
     void clearContext() {

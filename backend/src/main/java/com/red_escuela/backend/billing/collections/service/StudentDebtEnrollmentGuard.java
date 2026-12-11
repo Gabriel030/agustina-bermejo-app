@@ -1,5 +1,6 @@
 package com.red_escuela.backend.billing.collections.service;
 
+import com.red_escuela.backend.shared.module.BillingMode;
 import com.red_escuela.backend.billing.configuration.domain.LatePaymentTerms;
 import com.red_escuela.backend.billing.configuration.service.BillingConfigurationReader;
 import com.red_escuela.backend.billing.invoice.exception.OutstandingDebtBlocksReenrollmentException;
@@ -42,7 +43,7 @@ public class StudentDebtEnrollmentGuard implements EnrollmentDebtGuardPort {
     @Override
     @Transactional(readOnly = true)
     public void verifyNoOutstandingDebt(Long studentId) {
-        if (!billingMode.currentMode().isEnabled()) {
+        if (billingMode.currentMode() != BillingMode.FULL) {
             return;
         }
         reenrollmentDebtPolicySet.evaluateAllRules(withdrawnDebtFacts.loadFactsOf(studentId)).throwIfDenied(OutstandingDebtBlocksReenrollmentException::new);

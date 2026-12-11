@@ -7,6 +7,7 @@ import { server } from '@/test/mocks/server';
 import { renderWithProviders } from '@/test/renderWithProviders';
 import { LegajoAlumno } from './LegajoAlumno';
 import { studentFixture } from '@/test/fixtures/students';
+import { myModulesFixture } from '@/test/fixtures/myModules';
 
 const auth = vi.hoisted(() => ({ roles: ['ADMINISTRATIVO'] }));
 const toasts = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn() }));
@@ -25,6 +26,7 @@ function renderAs(role, record = STUDENT) {
   auth.roles = [role.toUpperCase()];
   server.use(
     http.get(`${API}/students/9`, () => HttpResponse.json(record)),
+    http.get(`${API}/me/modules`, () => HttpResponse.json(myModulesFixture('FULL'))),
     http.get(`${API}/*`, () => HttpResponse.json([])),
   );
   renderWithProviders(

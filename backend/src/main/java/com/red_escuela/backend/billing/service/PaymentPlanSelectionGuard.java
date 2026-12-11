@@ -10,29 +10,29 @@ import com.red_escuela.backend.billing.entity.PaymentPlanOption;
 import com.red_escuela.backend.billing.exception.InvalidPaymentPlanScopeException;
 import com.red_escuela.backend.billing.exception.UpfrontWindowClosedException;
 import com.red_escuela.backend.billing.exception.NotOwnEnrollmentException;
-import com.red_escuela.backend.identity.specialist.CurrentStudentService;
+import com.red_escuela.backend.identity.api.CurrentActorFinder;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
 
 @Service
 public class PaymentPlanSelectionGuard {
-    private final CurrentStudentService currentStudentService;
+    private final CurrentActorFinder currentActorFinder;
     private final Clock clock;
     private final PolicySet<PaymentPlanChoice> annualUpfrontPolicies;
     private final AnnualUpfrontPlanChangeGuard planChangeGuard;
 
-    public PaymentPlanSelectionGuard(CurrentStudentService currentStudentService, Clock clock, PolicySet<PaymentPlanChoice> paymentPlanSelectionPolicySet, AnnualUpfrontPlanChangeGuard planChangeGuard) {
+    public PaymentPlanSelectionGuard(CurrentActorFinder currentActorFinder, Clock clock, PolicySet<PaymentPlanChoice> paymentPlanSelectionPolicySet, AnnualUpfrontPlanChangeGuard planChangeGuard) {
         this.planChangeGuard = planChangeGuard;
-        this.currentStudentService = currentStudentService;
+        this.currentActorFinder = currentActorFinder;
         this.clock = clock;
         this.annualUpfrontPolicies = paymentPlanSelectionPolicySet;
     }
 
     public void validateOwnershipIfStudent(Long ownerStudentId, Long enrollmentId) {
-        currentStudentService.findCurrentStudent().ifPresent(student -> {
-            if (!student.getId().equals(ownerStudentId)) {
-                throw new NotOwnEnrollmentException(student.getId(), enrollmentId);
+        currentActorFinder.findCurrentStudentId().ifPresent(studentId -> {
+            if (!studentId.equals(ownerStudentId)) {
+                throw new NotOwnEnrollmentException(studentId, enrollmentId);
             }
         });
     }

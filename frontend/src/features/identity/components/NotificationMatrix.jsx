@@ -6,6 +6,7 @@ import { Switch } from '@/components/ui/switch';
 import { Skeleton } from '@/components/Skeleton';
 import { LoadErrorState } from '@/components/LoadErrorState';
 import { useAuth } from '@/context/AuthContext';
+import { useMyModules } from '@/hooks/useMyModules';
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from '@/components/ui/table';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import {
@@ -106,6 +107,7 @@ function SectionRow({ title }) {
 
 export function NotificationMatrix() {
   const { roles } = useAuth();
+  const { billingEnabled } = useMyModules();
   const { data, isError, error, refetch } = usePreferenciasNotificaciones();
   const update = useActualizarPreferenciasNotificaciones();
   const [pending, setPending] = useState(null);
@@ -115,7 +117,7 @@ export function NotificationMatrix() {
   const prefs = pending ?? original;
   const isLocked = (event, channel) => (mandatory[event] ?? []).includes(channel);
   const isActive = (event, channel) => isLocked(event, channel) || (prefs[event]?.[channel] ?? true);
-  const emailOffForCollection = !isActive(COLLECTION_EVENT, 'EMAIL');
+  const emailOffForCollection = billingEnabled && !isActive(COLLECTION_EVENT, 'EMAIL');
 
   function toggle(event, channel) {
     if (isLocked(event, channel)) return;
@@ -180,18 +182,22 @@ export function NotificationMatrix() {
             </TableRow>
           </TableHeader>
           <TableBody>
-            <SectionRow title="Cobranza" />
-            {renderRow(COLLECTION_EVENT)}
-            {ALWAYS_ON_COLLECTION_ROWS.map((label) => (
-              <TableRow key={label}>
-                <NotificationName alwaysOn>{label}</NotificationName>
-                {CHANNELS.map((channel) => (
-                  <TableCell key={channel} className="text-center">
-                    <LockedMark label={`${label} — ${CHANNEL_LABELS[channel]}`} />
-                  </TableCell>
+            {billingEnabled && (
+              <>
+                <SectionRow title="Cobranza" />
+                {renderRow(COLLECTION_EVENT)}
+                {ALWAYS_ON_COLLECTION_ROWS.map((label) => (
+                  <TableRow key={label}>
+                    <NotificationName alwaysOn>{label}</NotificationName>
+                    {CHANNELS.map((channel) => (
+                      <TableCell key={channel} className="text-center">
+                        <LockedMark label={`${label} — ${CHANNEL_LABELS[channel]}`} />
+                      </TableCell>
+                    ))}
+                  </TableRow>
                 ))}
-              </TableRow>
-            ))}
+              </>
+            )}
             <SectionRow title="General" />
             {GENERAL_EVENTS.map(renderRow)}
             {(roles.includes('ADMINISTRATIVO') || roles.includes('SUBDIRECTOR')) && ADMINISTRATIVE_EVENTS.map(renderRow)}

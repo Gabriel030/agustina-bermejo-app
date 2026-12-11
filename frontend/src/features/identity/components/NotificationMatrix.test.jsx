@@ -5,6 +5,7 @@ import { http, HttpResponse } from 'msw';
 import { server } from '@/test/mocks/server';
 import { renderWithProviders } from '@/test/renderWithProviders';
 import { NotificationMatrix } from './NotificationMatrix';
+import { myModulesFixture } from '@/test/fixtures/myModules';
 
 const API = 'http://localhost:8080';
 
@@ -145,5 +146,21 @@ describe('NotificationMatrix load failure', () => {
     fail = false;
     await userEvent.setup().click(screen.getByRole('button', { name: 'Reintentar' }));
     await screen.findByText('Cobranza');
+  });
+});
+
+describe('NotificationMatrix — billing module off', () => {
+  it('hides the collection rows and keeps the general ones', async () => {
+    auth.roles = ['ALUMNO'];
+    server.use(http.get(`${API}/me/modules`, () => HttpResponse.json(myModulesFixture('OFF'))));
+    mockPreferences({ preferences: { PAYMENT_DUE_SOON: { EMAIL: false } }, mandatoryChannels: {} });
+    renderWithProviders(<NotificationMatrix />);
+
+    expect(await screen.findByText('Nota publicada')).toBeInTheDocument();
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    expect(screen.queryByText('Cobranza')).not.toBeInTheDocument();
+    expect(screen.queryByText('Recordatorio antes del vencimiento')).not.toBeInTheDocument();
+    expect(screen.queryByText('Cuota vencida')).not.toBeInTheDocument();
+    expect(screen.queryByText(/Si apagás el mail/)).not.toBeInTheDocument();
   });
 });

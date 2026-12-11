@@ -134,12 +134,12 @@ describe('CohortesSection — opening a cohort', () => {
     expect(await screen.findByText('Sin cohortes')).toBeInTheDocument();
   });
 
-  it('shows a loading placeholder before the cohorts arrive', () => {
+  it('shows a loading placeholder before the cohorts arrive', async () => {
     server.use(http.get(`${API}/programs/7/cohorts`, () => new Promise(() => {})));
     renderWithProviders(<CohortesSection programId={7} />);
 
     expect(screen.queryByText('Sin cohortes')).not.toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /Nueva cohorte/ })).toBeEnabled();
+    expect(await screen.findByRole('button', { name: /Nueva cohorte/ })).toBeEnabled();
   });
 
   it('shows the responsible preceptors and the plan name from the cohort listing', async () => {

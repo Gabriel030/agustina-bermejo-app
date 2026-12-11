@@ -7,6 +7,7 @@ import { renderWithProviders } from '@/test/renderWithProviders';
 import { AniosLectivosSection } from './AniosLectivosSection';
 import { descripcionMatriculas } from '@/features/academic-structure/lib/aniosLectivos';
 import { termFixture } from '@/test/fixtures/terms';
+import { myModulesFixture } from '@/test/fixtures/myModules';
 
 const API = 'http://localhost:8080';
 
@@ -131,5 +132,18 @@ describe('AniosLectivosSection', () => {
     await user.click(screen.getByRole('button', { name: 'Guardar cambios' }));
 
     await waitFor(() => expect(body).toMatchObject({ advanceEnrollmentFeeOpensOn: '2026-09-01' }));
+  });
+});
+
+describe('AniosLectivosSection — mirror mode', () => {
+  it('lets the director read the years but not configure the charging', async () => {
+    mockApi();
+    server.use(http.get(`${API}/me/modules`, () => HttpResponse.json(myModulesFixture('MIRROR'))));
+    renderWithProviders(<AniosLectivosSection programId={12} canEdit />);
+
+    expect(await screen.findByText(/Facturación está en modo espejo/)).toBeInTheDocument();
+    expect(await screen.findByText(/Año lectivo 2027/)).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Configurar cobro/ })).not.toBeInTheDocument();
+    expect(screen.queryByText('Solo el director puede modificar la configuración de cobro.')).not.toBeInTheDocument();
   });
 });

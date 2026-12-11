@@ -8,6 +8,7 @@ import { installFixedClock } from '@/test/fixedClock';
 import { AdministrativoSubjects } from '@/features/academic-structure/pages/AdministrativoSubjects';
 import { subjectFixture } from '@/test/fixtures/subjects';
 import { AcademicManagementHome } from './AcademicManagementHome';
+import { myModulesFixture } from '@/test/fixtures/myModules';
 
 const API = 'http://localhost:8080';
 const ROUTE = '/administrativo/gestion-academica';
@@ -292,5 +293,18 @@ describe('AcademicManagementHome', () => {
     await user.click(within(recentPanel).getByRole('button', { name: /Ver todas las carreras publicadas/ }));
 
     expect(await screen.findByRole('tab', { name: 'Cursos publicados' })).toBeInTheDocument();
+  });
+});
+
+describe('AcademicManagementHome — billing not full', () => {
+  it('keeps the missing cohort warning without offering to create one', async () => {
+    server.use(http.get(`${API}/me/modules`, () => HttpResponse.json(myModulesFixture('MIRROR'))));
+    mockManagementData({ programs: [program({ id: 1, name: 'Licenciatura', visibleInCatalog: true })] });
+    renderHome();
+
+    expect(await screen.findByRole('status')).toHaveTextContent('Licenciatura está publicada');
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    expect(screen.queryByRole('button', { name: 'Agregar cohorte' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Nueva cohorte' })).not.toBeInTheDocument();
   });
 });

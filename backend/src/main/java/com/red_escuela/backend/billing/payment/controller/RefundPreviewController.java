@@ -5,7 +5,7 @@ import com.red_escuela.backend.billing.payment.dto.RefundEligibilityResponse;
 import com.red_escuela.backend.billing.payment.dto.RefundPreviewResponse;
 import com.red_escuela.backend.billing.payment.dto.RequestRefundRequest;
 import com.red_escuela.backend.billing.payment.usecase.PreviewRefundUseCase;
-import com.red_escuela.backend.identity.specialist.CurrentStudentService;
+import com.red_escuela.backend.identity.api.CurrentActorFinder;
 import com.red_escuela.backend.shared.module.RequiresModule;
 import com.red_escuela.backend.shared.domain.Currency;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
@@ -25,18 +25,18 @@ public class RefundPreviewController {
     private static final String CURRENCY_DEFAULT = "ARS";
 
     private final PreviewRefundUseCase previewRefundUseCase;
-    private final CurrentStudentService currentStudentService;
+    private final CurrentActorFinder currentActorFinder;
 
-    public RefundPreviewController(PreviewRefundUseCase previewRefundUseCase, CurrentStudentService currentStudentService) {
+    public RefundPreviewController(PreviewRefundUseCase previewRefundUseCase, CurrentActorFinder currentActorFinder) {
         this.previewRefundUseCase = previewRefundUseCase;
-        this.currentStudentService = currentStudentService;
+        this.currentActorFinder = currentActorFinder;
     }
 
     @PostMapping("/me/refund-requests/preview")
     @PreAuthorize("hasRole('ALUMNO')")
     @ApiResponses({@ApiResponse(responseCode = "200", description = "Reparto que el sistema aplicaría; si hay bloqueo, allowed=false y blockedBy con el código de la regla")})
     public RefundPreviewResponse previewOwnRefund(@Valid @RequestBody RequestRefundRequest request) {
-        return RefundPreviewResponse.from(previewRefundUseCase.previewOwnRefund(currentStudentService.resolveCurrentStudent().getId(), request));
+        return RefundPreviewResponse.from(previewRefundUseCase.previewOwnRefund(currentActorFinder.currentStudentId(), request));
     }
 
     @PostMapping("/students/{studentId}/refund-requests/preview")
@@ -51,7 +51,7 @@ public class RefundPreviewController {
     @GetMapping("/me/refund-eligibility")
     @PreAuthorize("hasRole('ALUMNO')")
     public RefundEligibilityResponse describeOwnRefundEligibility(@RequestParam(name = "currency", defaultValue = CURRENCY_DEFAULT) Currency currency) {
-        return RefundEligibilityResponse.from(previewRefundUseCase.describeOwnRefundEligibility(currentStudentService.resolveCurrentStudent().getId(), currency));
+        return RefundEligibilityResponse.from(previewRefundUseCase.describeOwnRefundEligibility(currentActorFinder.currentStudentId(), currency));
     }
 
     @GetMapping("/students/{studentId}/refund-eligibility")
