@@ -30,6 +30,7 @@ const STUDENT_GRADES = alumnoOrUnknown('/alumno/mis-carreras?tab=notas');
 const STUDENT_PROGRAMS = alumnoOrUnknown('/alumno/mis-carreras');
 const ACADEMIC_MANAGEMENT = staff(['administrativo'], 'gestion-academica');
 const STUDENT_GRADES_TAB = alumno('/alumno/mis-carreras?tab=notas');
+const INFORMATIVE_SESSIONS = alumnoOrUnknown('/alumno/reuniones-informativas');
 const PAYMENT_PROOF_BILLING = billingStaff('facturacion');
 
 export const NOTIFICATION_DESTINATIONS = {
@@ -124,6 +125,11 @@ export const NOTIFICATION_DESTINATIONS = {
   PROGRAM_APPLICATION_APPROVED: [
     anyone(withId(({ id }) => `/mis-solicitudes/${id}`, toPath('/catalogo?tab=mis-solicitudes'))),
   ],
+  PROGRAM_APPLICATION_REJECTED: [
+    anyone(withId(({ id }) => `/mis-solicitudes/${id}`, toPath('/catalogo?tab=mis-solicitudes'))),
+  ],
+  INFORMATIVE_SESSION_CANCELLED: [INFORMATIVE_SESSIONS],
+  INFORMATIVE_SESSION_CHANGED: [INFORMATIVE_SESSIONS],
   PROGRAM_APPLICATION_RECEIVED: [
     forRoles(STAFF_INTAKE, withId(({ id, base }) => `/${base}/solicitudes-de-ingreso/${id}`, ({ base }) => `/${base}/solicitudes-de-ingreso`)),
   ],

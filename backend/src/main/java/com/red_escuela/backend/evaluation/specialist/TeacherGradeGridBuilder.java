@@ -239,7 +239,7 @@ public class TeacherGradeGridBuilder {
 
     private int tpColumnCount(SectionKind kind, EvaluationScheme scheme, SectionEvaluationConfig config) {
         if (kind == SectionKind.PROGRAM) {
-            return courseworkCountFinder.expectedCountOf(config);
+            return courseworkCountFinder.expectedCountOf(config, scheme);
         }
         return scheme.getTpCountExpected() == null ? 0 : scheme.getTpCountExpected();
     }

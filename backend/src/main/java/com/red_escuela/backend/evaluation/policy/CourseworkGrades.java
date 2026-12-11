@@ -18,6 +18,10 @@ final class CourseworkGrades {
     private CourseworkGrades() {
     }
 
+    static boolean examsJudgedIndividually(GradeAggregationMethod method) {
+        return method == null || method == GradeAggregationMethod.SIMPLE_AVERAGE;
+    }
+
     static boolean allApprovedIndividually(List<GradeItem> items, Grade threshold) {
         return !items.isEmpty() && items.stream().allMatch(i -> i.getScore() != null && i.getScore().meets(threshold));
     }
