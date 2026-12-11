@@ -5,7 +5,7 @@ import { http, HttpResponse } from 'msw';
 import { Route, Routes } from 'react-router-dom';
 import { server } from '@/test/mocks/server';
 import { renderWithProviders } from '@/test/renderWithProviders';
-import { feeSimulationCharge, feeSimulationFixture, studentSearchItem } from '@/test/fixtures/feeSimulation';
+import { feeSimulationCharge, feeSimulationDiscount, feeSimulationFixture, simulationMoney, studentSearchItem } from '@/test/fixtures/feeSimulation';
 import { currentMonth } from '@/features/billing/discounts/grantForm';
 import { FeeSimulatorPage } from './FeeSimulatorPage';
 
@@ -239,6 +239,70 @@ describe('FeeSimulatorPage', () => {
     expect(screen.getAllByText('Simulación · no se emite ni se cobra')).toHaveLength(1);
   });
 
+  it('explainsTheRejectionWithAnActionableMessageWhenTheCodeIsKnown', async () => {
+    mockStudents();
+    mockSimulation({
+      body: feeSimulationFixture({
+        charges: [feeSimulationCharge({ outcome: 'REJECTED', rejectionCodes: ['ENROLLMENT_FEE_SLOT_NOT_CONFIGURED'], discounts: [] })],
+      }),
+    });
+    const user = userEvent.setup();
+    renderSimulator();
+
+    await chooseStudentAndEnrollment(user);
+    await user.click(screen.getByRole('button', { name: 'Simular' }));
+
+    expect(await screen.findByText('La carrera no tiene configurada esta matrícula. Configurala en el año lectivo.')).toBeInTheDocument();
+  });
+
+  it('showsADashWhenADiscountSavesNothing', async () => {
+    mockStudents();
+    mockSimulation({
+      body: feeSimulationFixture({
+        charges: [feeSimulationCharge({ discounts: [feeSimulationDiscount({ saving: simulationMoney('0.00'), winner: false, discardCode: 'DISCOUNT_NOT_APPLICABLE_TO_INVOICE_TYPE' })] })],
+      }),
+    });
+    const user = userEvent.setup();
+    renderSimulator();
+
+    await chooseStudentAndEnrollment(user);
+    await user.click(screen.getByRole('button', { name: 'Simular' }));
+
+    expect(await screen.findByText('—')).toBeInTheDocument();
+  });
+
+  it('showsTheLoadingStateWhileTheSimulationRuns', async () => {
+    mockStudents();
+    server.use(http.post(`${API}/fee-simulations`, async () => {
+      await new Promise(() => {});
+    }));
+    const user = userEvent.setup();
+    renderSimulator();
+
+    await chooseStudentAndEnrollment(user);
+    await user.click(screen.getByRole('button', { name: 'Simular' }));
+
+    expect(await screen.findByText('Calculando la cuota…')).toBeInTheDocument();
+  });
+
+  it('movesThroughTheStudentsWithTheArrowKeysAndClosesTheListWithEscape', async () => {
+    mockStudents();
+    const user = userEvent.setup();
+    renderSimulator();
+
+    const input = screen.getByRole('combobox', { name: 'Alumno' });
+    await user.type(input, 'Pérez');
+    expect(await screen.findByRole('option', { name: /Pérez, Lucía/ })).toBeInTheDocument();
+
+    await user.keyboard('{ArrowDown}');
+    expect(screen.getByRole('option', { name: /Pérez, Lucía/ })).toHaveAttribute('aria-selected', 'true');
+    expect(input).toHaveAttribute('aria-activedescendant', screen.getByRole('option', { name: /Pérez, Lucía/ }).id);
+
+    await user.keyboard('{Escape}');
+    expect(screen.queryByRole('option', { name: /Pérez, Lucía/ })).not.toBeInTheDocument();
+    expect(input).toHaveAttribute('aria-expanded', 'false');
+  });
+
   it('saysThatNoDiscountApplieswhenTheChargeHasNone', async () => {
     mockStudents();
     mockSimulation({ body: feeSimulationFixture({ charges: [feeSimulationCharge({ discounts: [] })] }) });
@@ -258,6 +322,6 @@ describe('FeeSimulatorPage', () => {
 
     await user.type(screen.getByRole('combobox', { name: 'Alumno' }), 'Zzzz');
 
-    expect(await screen.findByText('Sin resultados')).toBeInTheDocument();
+    expect((await screen.findAllByText('Sin resultados para esa búsqueda.')).length).toBeGreaterThan(0);
   });
 });
