@@ -9,6 +9,7 @@ const HOME_SOURCES = [
   '/attendance/change-requests',
   '/exam-boards',
   '/me/section-evaluation-configs',
+  '/me/teaching-sections/progress',
 ];
 
 export function homeScreenHandlers() {
