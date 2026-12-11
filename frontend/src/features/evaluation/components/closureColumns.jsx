@@ -1,4 +1,6 @@
 import { RepeaterMark } from '@/components/RepeaterMark';
+import { OtherCohortMark } from '@/components/OtherCohortMark';
+import { otherCohortCode, referenceCohort } from '@/lib/cohortReference';
 import { StatusPill } from '@/components/StatusPill';
 import { Button } from '@/components/ui/button';
 import { multiSelectFilter } from '@/components/table/multiSelectFilter';
@@ -51,6 +53,7 @@ function gradeCell(row, column) {
 export function buildClosureColumns(sheet, { onOpenPrerequisites, detail = false, rowActions = null }) {
   const exams = examColumns(sheet);
   const hasAbsenceLimit = sheet.scheme.maxAbsenceRate != null;
+  const cohortReference = referenceCohort(sheet.students);
   return [
     {
       id: 'student',
@@ -64,6 +67,7 @@ export function buildClosureColumns(sheet, { onOpenPrerequisites, detail = false
             {studentFullName(row.original)}
           </span>
           <RepeaterMark attemptNumber={row.original.attemptNumber} />
+          <OtherCohortMark cohortCode={otherCohortCode(row.original, cohortReference)} />
         </span>
       ),
     },
