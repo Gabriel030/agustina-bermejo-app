@@ -75,4 +75,8 @@ abstract class AbstractFullDemoSeedIT extends AbstractIntegrationTest {
         System.out.println(getClass().getSimpleName() + ": seed full en " + seedMillis + " ms");
         api = new DemoHttpClient(port);
     }
+
+    protected void seedAgain() {
+        demoSeedRunner.seedThroughPort(port);
+    }
 }

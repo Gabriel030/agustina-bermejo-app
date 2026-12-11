@@ -8,6 +8,7 @@ import com.red_escuela.backend.academicstructure.domain.SectionKind;
 import com.red_escuela.backend.academicstructure.entity.CourseSubjectSection;
 import com.red_escuela.backend.academicstructure.entity.Instructor;
 import com.red_escuela.backend.academicstructure.entity.SubjectSection;
+import com.red_escuela.backend.attendance.domain.ClassBookSectionKind;
 import com.red_escuela.backend.attendance.entity.Attendance;
 import jakarta.persistence.EntityManager;
 import org.springframework.stereotype.Service;
@@ -61,6 +62,27 @@ public class AttendanceSectionAccessChecker {
         if (instructorIdIfDocente != null) {
             requireOwnCourseSection(sectionId, instructorIdIfDocente);
         }
+    }
+
+    public void requireSectionExists(ClassBookSectionKind kind, Long sectionId) {
+        sectionFinder.requireExists(academicKindOf(kind), sectionId);
+    }
+
+    public void requireOwnSectionIfInstructorGiven(ClassBookSectionKind kind, Long sectionId, Long instructorIdIfDocente) {
+        if (instructorIdIfDocente != null) {
+            sectionTeachingFinder.requireTeaches(academicKindOf(kind), sectionId, instructorIdIfDocente);
+        }
+    }
+
+    public void requireOwnSection(ClassBookSectionKind kind, Long sectionId, Long instructorId) {
+        sectionTeachingFinder.requireTeaches(academicKindOf(kind), sectionId, instructorId);
+    }
+
+    private SectionKind academicKindOf(ClassBookSectionKind kind) {
+        return switch (kind) {
+            case PROGRAM -> SectionKind.PROGRAM;
+            case COURSE -> SectionKind.COURSE;
+        };
     }
 
     public void requireProgramSectionExists(Long sectionId) {

@@ -2,6 +2,9 @@ package com.red_escuela.backend.attendance.repository;
 
 import com.red_escuela.backend.attendance.entity.ClassSession;
 import com.red_escuela.backend.attendance.entity.ClassSessionStatus;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
@@ -30,4 +33,16 @@ public interface ClassSessionRepository extends JpaRepository<ClassSession, Long
     List<ClassSession> findBySubjectSectionId(Long subjectSectionId);
 
     List<ClassSession> findByCourseSubjectSectionId(Long courseSubjectSectionId);
+
+    @EntityGraph(attributePaths = {"createdBy", "createdBy.person"})
+    Page<ClassSession> findBySubjectSectionIdOrderByClassDateAsc(Long subjectSectionId, Pageable pageable);
+
+    @EntityGraph(attributePaths = {"createdBy", "createdBy.person"})
+    Page<ClassSession> findByCourseSubjectSectionIdOrderByClassDateAsc(Long courseSubjectSectionId, Pageable pageable);
+
+    @EntityGraph(attributePaths = {"createdBy", "createdBy.person"})
+    List<ClassSession> findAllBySubjectSectionIdOrderByClassDateAsc(Long subjectSectionId);
+
+    @EntityGraph(attributePaths = {"createdBy", "createdBy.person"})
+    List<ClassSession> findAllByCourseSubjectSectionIdOrderByClassDateAsc(Long courseSubjectSectionId);
 }

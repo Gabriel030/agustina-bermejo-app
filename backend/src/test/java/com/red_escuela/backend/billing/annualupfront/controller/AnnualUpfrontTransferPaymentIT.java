@@ -135,7 +135,7 @@ class AnnualUpfrontTransferPaymentIT extends AbstractAnnualUpfrontRequestIT {
         BankTransferReceiptSubmissionResult submitted = submit(requested, totalOf(requested), DAY_TWO);
         MutableClock.INSTANCE.setDateTime(LocalDateTime.of(2027, 3, 6, 11, 0));
 
-        approveReceipt.approve(submitted.receiptId(), director, PaymentVerification.none());
+        approveReceipt.approve(submitted.receiptId(), director.getId(), PaymentVerification.none());
 
         assertThat(count("select count(*) from invoice where id = " + invoiceId + " and document_status = 'ISSUED' and payment_status = 'PAID' and issue_date = date '2027-03-06' and invoice_number is not null"))
                 .isEqualTo(1);
@@ -153,9 +153,9 @@ class AnnualUpfrontTransferPaymentIT extends AbstractAnnualUpfrontRequestIT {
         Long invoiceId = requested.get("invoiceId").asLong();
         MutableClock.INSTANCE.setDateTime(LocalDateTime.of(2027, 3, 3, 10, 0));
         BankTransferReceiptSubmissionResult submitted = submit(requested, totalOf(requested), DAY_TWO);
-        approveReceipt.approve(submitted.receiptId(), director, PaymentVerification.none());
+        approveReceipt.approve(submitted.receiptId(), director.getId(), PaymentVerification.none());
 
-        assertThatThrownBy(() -> approveReceipt.approve(submitted.receiptId(), director, PaymentVerification.none())).isInstanceOf(com.red_escuela.backend.billing.payment.exception.PaymentReceiptAlreadyReviewedException.class);
+        assertThatThrownBy(() -> approveReceipt.approve(submitted.receiptId(), director.getId(), PaymentVerification.none())).isInstanceOf(com.red_escuela.backend.billing.payment.exception.PaymentReceiptAlreadyReviewedException.class);
 
         assertThat(count("select count(*) from current_account_entry where invoice_id = " + invoiceId + " and entry_type = 'INVOICE_ISSUED'")).isEqualTo(1);
         assertThat(count("select count(*) from current_account_entry where payment_id = " + submitted.paymentId() + " and entry_type = 'PAYMENT_RECEIVED'")).isEqualTo(1);
@@ -212,7 +212,7 @@ class AnnualUpfrontTransferPaymentIT extends AbstractAnnualUpfrontRequestIT {
         BankTransferReceiptSubmissionResult submitted = submit(requested, totalOf(requested), DAY_TWO);
         MutableClock.INSTANCE.setDateTime(LocalDateTime.of(2027, 3, 6, 11, 0));
 
-        rejectReceipt.reject(submitted.receiptId(), "No encontramos la transferencia", director);
+        rejectReceipt.reject(submitted.receiptId(), "No encontramos la transferencia", director.getId());
 
         assertThat(count("select count(*) from annual_upfront_request where id = " + requested.get("id").asLong() + " and status = 'DISCARDED' and discard_reason = 'PAYMENT_REJECTED' and decided_at is not null"))
                 .isEqualTo(1);
@@ -254,8 +254,8 @@ class AnnualUpfrontTransferPaymentIT extends AbstractAnnualUpfrontRequestIT {
         BankTransferReceiptSubmissionResult submitted = submit(requested, totalOf(requested), DAY_TWO);
         MutableClock.INSTANCE.setDateTime(LocalDateTime.of(2027, 3, 6, 11, 0));
 
-        Throwable[] outcomes = runConcurrently(() -> approveReceipt.approve(submitted.receiptId(), director, PaymentVerification.none()),
-                () -> approveReceipt.approve(submitted.receiptId(), director, PaymentVerification.none()));
+        Throwable[] outcomes = runConcurrently(() -> approveReceipt.approve(submitted.receiptId(), director.getId(), PaymentVerification.none()),
+                () -> approveReceipt.approve(submitted.receiptId(), director.getId(), PaymentVerification.none()));
 
         long failures = java.util.Arrays.stream(outcomes).filter(java.util.Objects::nonNull).count();
         assertThat(failures).as(java.util.Arrays.toString(outcomes)).isEqualTo(1);
@@ -315,7 +315,7 @@ class AnnualUpfrontTransferPaymentIT extends AbstractAnnualUpfrontRequestIT {
         BankTransferReceiptSubmissionResult submitted = submit(requested, totalOf(requested), DAY_TWO);
         MutableClock.INSTANCE.setDateTime(LocalDateTime.of(2027, 3, 3, 12, 0));
 
-        approveReceipt.approve(submitted.receiptId(), director, PaymentVerification.none());
+        approveReceipt.approve(submitted.receiptId(), director.getId(), PaymentVerification.none());
 
         assertThat(count("select count(*) from invoice where id = " + invoiceId + " and payment_status = 'PAID'")).isEqualTo(1);
         assertThat(count("select count(*) from invoice where id = " + olderDebt + " and payment_status = 'PAID'")).isZero();

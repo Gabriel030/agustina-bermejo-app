@@ -7,6 +7,6 @@ import com.red_escuela.backend.billing.invoice.service.InvoiceView;
 import java.util.List;
 import java.util.Map;
 
-public record InvoiceWithReceipts(InvoiceView view, List<BankTransferReceipt> receipts, Map<Long, String> uploaderNamesByPersonId,
+public record InvoiceWithReceipts(InvoiceView view, List<BankTransferReceipt> receipts, Map<Long, String> namesByPersonId,
                                   List<PendingInvoiceAuthorization> pendingAuthorizations) {
 }

@@ -112,7 +112,7 @@ class AnnualUpfrontMonthlyReceiptIT extends AbstractAnnualUpfrontRequestIT {
         BankTransferReceiptSubmissionResult submitted = submitReceiptOf(invoiceId);
         assertThat(reasonOfQuote()).isEqualTo(MONTHLY_ALREADY_USED);
 
-        rejectReceipt.reject(submitted.receiptId(), "No encontramos la transferencia", director);
+        rejectReceipt.reject(submitted.receiptId(), "No encontramos la transferencia", director.getId());
 
         assertThat(paymentStatusOf(invoiceId)).isIn("PENDING", "OVERDUE");
         assertThat(reasonOfQuote()).isEqualTo("NO_MONTHS_LEFT_FOR_ANNUAL_UPFRONT");
@@ -139,7 +139,7 @@ class AnnualUpfrontMonthlyReceiptIT extends AbstractAnnualUpfrontRequestIT {
     void d520jAPaidInstallmentThatIsLaterFullyCreditedKeepsTheOptionSpent() throws Exception {
         Long invoiceId = issueMarchInstallment();
         BankTransferReceiptSubmissionResult submitted = submitReceiptOf(invoiceId);
-        approveReceipt.approve(submitted.receiptId(), director, PaymentVerification.none());
+        approveReceipt.approve(submitted.receiptId(), director.getId(), PaymentVerification.none());
         assertThat(paymentStatusOf(invoiceId)).isEqualTo("PAID");
         assertThat(reasonOfQuote()).isEqualTo(MONTHLY_ALREADY_USED);
 
@@ -157,7 +157,7 @@ class AnnualUpfrontMonthlyReceiptIT extends AbstractAnnualUpfrontRequestIT {
         BankTransferReceiptSubmissionResult submitted = submitReceiptOf(invoiceId);
         assertThat(reasonOfQuote()).isEqualTo("ANNUAL_UPFRONT_PAYMENT_ALREADY_REQUESTED");
 
-        rejectReceipt.reject(submitted.receiptId(), "No encontramos la transferencia", director);
+        rejectReceipt.reject(submitted.receiptId(), "No encontramos la transferencia", director.getId());
 
         assertThat(count("select count(*) from annual_upfront_request where id = " + requested.get("id").asLong() + " and status = 'DISCARDED' and discard_reason = 'PAYMENT_REJECTED'"))
                 .isEqualTo(1);

@@ -15,14 +15,14 @@ public record AdminEnrollmentBillingStatusResponse(String paymentStatus, LocalDa
     public static AdminEnrollmentBillingStatusResponse ofCourse(EnrollmentHeader enrollment, EnrollmentPaymentStandingView standing, List<InvoiceWithReceipts> invoices) {
         return new AdminEnrollmentBillingStatusResponse(
                 EnrollmentPaymentStandingView.statusOrUpToDate(standing).name(), EnrollmentPaymentStandingView.statusChangedAtOrNull(standing),
-                invoices.stream().map(i -> AdminInvoiceResponse.of(i.view(), i.receipts(), i.uploaderNamesByPersonId(), i.pendingAuthorizations())).toList(),
+                invoices.stream().map(i -> AdminInvoiceResponse.of(i.view(), i.receipts(), i.namesByPersonId(), i.pendingAuthorizations())).toList(),
                 "COURSE", enrollment.enrollmentId(), enrollment.offeringName(), enrollment.offeringId());
     }
 
     public static AdminEnrollmentBillingStatusResponse ofProgram(EnrollmentHeader enrollment, EnrollmentPaymentStandingView standing, List<InvoiceWithReceipts> invoices) {
         return new AdminEnrollmentBillingStatusResponse(
                 EnrollmentPaymentStandingView.statusOrUpToDate(standing).name(), EnrollmentPaymentStandingView.statusChangedAtOrNull(standing),
-                invoices.stream().map(i -> AdminInvoiceResponse.of(i.view(), i.receipts(), i.uploaderNamesByPersonId(), i.pendingAuthorizations())).toList(),
+                invoices.stream().map(i -> AdminInvoiceResponse.of(i.view(), i.receipts(), i.namesByPersonId(), i.pendingAuthorizations())).toList(),
                 "PROGRAM", enrollment.enrollmentId(), enrollment.offeringName(), enrollment.offeringId());
     }
 }
