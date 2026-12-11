@@ -176,7 +176,7 @@ class MonthlyInvoiceRunIssuanceTest extends AbstractIntegrationTest {
             template.setProgram(program);
             template.setTerm(term);
             com.red_escuela.backend.billing.planning.TestTemplateTerms.setRecurringFeeInvoicesCount(template, recurringCount);
-            template.setCreatedBy(director);
+            template.setCreatedByPersonId(director.getId());
             entityManager.persist(template);
             com.red_escuela.backend.billing.planning.TestTemplateTerms.publish(entityManager, template);
 
@@ -282,7 +282,7 @@ class MonthlyInvoiceRunIssuanceTest extends AbstractIntegrationTest {
             nextTemplate.setProgram(enrollment.getProgram());
             nextTemplate.setTerm(nextTerm);
             com.red_escuela.backend.billing.planning.TestTemplateTerms.setRecurringFeeInvoicesCount(nextTemplate, 10);
-            nextTemplate.setCreatedBy(fixture.director());
+            nextTemplate.setCreatedByPersonId(fixture.director().getId());
             entityManager.persist(nextTemplate);
             com.red_escuela.backend.billing.planning.TestTemplateTerms.publish(entityManager, nextTemplate);
         });
