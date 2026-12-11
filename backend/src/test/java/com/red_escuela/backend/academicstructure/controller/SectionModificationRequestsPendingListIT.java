@@ -170,7 +170,7 @@ class SectionModificationRequestsPendingListIT extends AbstractIntegrationTest {
         fixtures.flushAndClear();
 
         var responses = QueryCountAssertions.assertAtMostQueries(
-                entityManagerFactory, 2, requestLister::listPendingRequests);
+                entityManagerFactory, 3, requestLister::listPendingRequests);
 
         assertThat(responses).hasSize(5);
     }

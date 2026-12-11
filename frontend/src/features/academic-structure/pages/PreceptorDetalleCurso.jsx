@@ -16,6 +16,7 @@ import { ResumeCycleButton } from '@/features/academic-structure/components/Resu
 import { RejectionReasonNotice } from '@/features/academic-structure/components/RejectionReasonNotice';
 import { SectionPreceptorsEditor } from '@/features/academic-structure/components/SectionPreceptorsEditor';
 import { SectionPendingScheduleNotice } from '@/features/academic-structure/components/SectionPendingScheduleNotice';
+import { SectionScheduleRequestAction } from '@/features/academic-structure/components/SectionScheduleRequestAction';
 import { formatCourseDuration } from '@/lib/courseDuration';
 
 const CICLO_STATUS_CONFIG = {
@@ -149,6 +150,7 @@ function SeccionDetalle({ ciclo }) {
                 {preceptors.length === 0 ? 'Asignar preceptor' : 'Preceptores'}
               </Button>
             )}
+            {basePath !== '/director' && <SectionScheduleRequestAction section={seccion} cycle={ciclo} sectionKind="COURSE" />}
           </div>
           {seccion.pendingApproval && !seccion.pendingModification && (
             <div className="col-span-2">

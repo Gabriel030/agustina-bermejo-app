@@ -510,6 +510,10 @@ POST,/subject-sections/{id}/modification-request,DENY,DENY,DENY,ALLOW,ALLOW,ALLO
 POST,/subject-sections/{id}/modification-request/preview,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,
 POST,/subject-sections/{id}/modification-request/approve,DENY,DENY,DENY,DENY,DENY,DENY,ALLOW,DENY,,
 POST,/subject-sections/{id}/modification-request/reject,DENY,DENY,DENY,DENY,DENY,DENY,ALLOW,DENY,,
+POST,/course-sections/{id}/modification-request,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,
+POST,/course-sections/{id}/modification-request/preview,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,
+POST,/course-sections/{id}/modification-request/approve,DENY,DENY,DENY,DENY,DENY,DENY,ALLOW,DENY,,
+POST,/course-sections/{id}/modification-request/reject,DENY,DENY,DENY,DENY,DENY,DENY,ALLOW,DENY,,
 GET,/subject-sections/{sectionId}/announcements,DENY,DENY,OWNER,DENY,DENY,DENY,ALLOW,DENY,section-instructor,
 GET,/subject-sections/{sectionId}/announcements/read-receipts,DENY,DENY,DENY,ALLOW,DENY,DENY,ALLOW,DENY,,
 POST,/subject-sections/{sectionId}/announcements,DENY,DENY,OWNER,DENY,DENY,DENY,ALLOW,DENY,section-instructor,"{""title"":""x"",""body"":""x"",""category"":""REMINDER"",""urgent"":false}"

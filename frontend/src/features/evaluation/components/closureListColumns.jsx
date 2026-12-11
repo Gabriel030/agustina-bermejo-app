@@ -19,7 +19,7 @@ function countOrDash(value) {
   return value == null ? EMPTY : value;
 }
 
-export function buildClosureListColumns(role) {
+export function buildClosureListColumns(role, from) {
   return [
     {
       id: 'subject',
@@ -30,6 +30,7 @@ export function buildClosureListColumns(role) {
         <div className="flex min-w-0 flex-col whitespace-normal">
           <Link
             to={closureSheetPath(role, row.original)}
+            state={{ from }}
             aria-label={closureSheetLinkLabel(row.original)}
             className="font-bold text-ink hover:underline"
           >

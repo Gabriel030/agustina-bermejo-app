@@ -61,7 +61,7 @@ public class SectionConflictChecker {
                 slot.getStartTime(), slot.getEndTime(), Set.of(slot.getId()));
     }
 
-    private void checkCourseSectionInstructorsAvailability(Term term, Long courseSectionId, DayOfWeek dayOfWeek,
+    public void checkCourseSectionInstructorsAvailability(Term term, Long courseSectionId, DayOfWeek dayOfWeek,
                                                           LocalTime startTime, LocalTime endTime, Set<Long> ignoredSlotIds) {
         for (CourseSubjectSectionInstructor link : courseInstructorRepository.findBySectionId(courseSectionId)) {
             checkInstructorAvailabilityIgnoringSlots(
@@ -103,6 +103,17 @@ public class SectionConflictChecker {
     public List<InstructorOccupation> findSectionInstructorsOccupations(Term term, Long subjectSectionId, DayOfWeek dayOfWeek,
                                                                         LocalTime startTime, LocalTime endTime, Set<Long> ignoredSlotIds) {
         return subjectInstructorRepository.findBySectionId(subjectSectionId).stream()
+                .flatMap(link -> slotRepository.findInstructorOccupyingSlots(
+                                link.getInstructor().getId(), term.getId(), term.getStartDate(), term.getEndDate(), dayOfWeek, startTime, endTime)
+                        .stream()
+                        .filter(slot -> !ignoredSlotIds.contains(slot.getId()))
+                        .map(slot -> new InstructorOccupation(link.getInstructor().getId(), slot)))
+                .toList();
+    }
+
+    public List<InstructorOccupation> findCourseSectionInstructorsOccupations(Term term, Long courseSectionId, DayOfWeek dayOfWeek,
+                                                                              LocalTime startTime, LocalTime endTime, Set<Long> ignoredSlotIds) {
+        return courseInstructorRepository.findBySectionId(courseSectionId).stream()
                 .flatMap(link -> slotRepository.findInstructorOccupyingSlots(
                                 link.getInstructor().getId(), term.getId(), term.getStartDate(), term.getEndDate(), dayOfWeek, startTime, endTime)
                         .stream()
