@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AlertTriangle, Settings2 } from 'lucide-react';
 import { Card } from '@/components/Card';
+import { Notice } from '@/components/Notice';
 import { Skeleton } from '@/components/Skeleton';
 import { EmptyState } from '@/components/EmptyState';
 import { LoadErrorState } from '@/components/LoadErrorState';
@@ -74,9 +75,9 @@ export function AniosLectivosSection({ programId, canEdit: roleAllowsEdit = fals
       )}
 
       {roleAllowsEdit && billingMode === 'MIRROR' && (
-        <p role="status" className="rounded-control border border-warning/40 bg-warning-bg px-4 py-3 text-sm text-ink">
+        <Notice tone="warning" role="status">
           Facturación está en modo espejo: podés ver los años lectivos, pero no configurar el cobro.
-        </p>
+        </Notice>
       )}
 
       {isLoading ? (
