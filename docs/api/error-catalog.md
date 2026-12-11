@@ -270,6 +270,7 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 |---|---|---|---|
 | `INVALID_CREDENTIALS` | no | `InvalidCredentialsException` | identity |
 | `INVALID_GOOGLE_TOKEN` | no | `InvalidGoogleTokenException` | identity |
+| `INVALID_INSTITUTE_CREDENTIAL` | no | `InvalidInstituteCredentialException` | platform |
 | `INVALID_MP_WEBHOOK_SIGNATURE` | no | `InvalidMpWebhookSignatureException` | billing |
 | `INVALID_PASSWORD_RESET_TOKEN` | no | `InvalidPasswordResetTokenException` | identity |
 | `INVALID_REFRESH_TOKEN` | no | `InvalidRefreshTokenException` | identity |
@@ -585,6 +586,7 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `IMPORT_ROLLBACK_BLOCKED` | no | `ImportRollbackBlockedException` | dataimport |
 | `INCOMPLETE_SECTION_EVALUATION_CONFIG` | no | `IncompleteSectionEvaluationConfigException` | evaluation |
 | `INCOMPLETE_SECTION_SETUP` | no | `IncompleteSectionSetupException` | enrollment |
+| `INSTITUTE_ALREADY_REGISTERED` | no | `InstituteAlreadyRegisteredException` | platform |
 | `INSTITUTE_SETTING_ALREADY_IN_REQUESTED_STATE` | no | `InstituteSettingAlreadyInRequestedStateException` | platform |
 | `INSTRUCTOR_ALREADY_ASSIGNED` | no | `InstructorAlreadyAssignedException` | academicstructure |
 | `INSTRUCTOR_SCHEDULE_CONFLICT` | no | `InstructorScheduleConflictException` | academicstructure |
