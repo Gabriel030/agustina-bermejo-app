@@ -13,5 +13,6 @@ public record RosterEntryResponse(
         @Schema(nullable = true, requiredMode = Schema.RequiredMode.NOT_REQUIRED) Integer remainingAbsences,
         @Schema(nullable = true, requiredMode = Schema.RequiredMode.NOT_REQUIRED) Percentage absencePercent,
         @Schema(requiredMode = Schema.RequiredMode.NOT_REQUIRED) long pendingJustificationAbsences,
-        @Schema(requiredMode = Schema.RequiredMode.NOT_REQUIRED) AttendanceStandingResponse absenceStanding) {
+        @Schema(requiredMode = Schema.RequiredMode.NOT_REQUIRED) AttendanceStandingResponse absenceStanding,
+        @Schema(nullable = true, requiredMode = Schema.RequiredMode.NOT_REQUIRED) Integer attemptNumber) {
 }

@@ -122,6 +122,28 @@ class SectionRosterBuilderTest {
         assertThat(roster).extracting(RosterEntryResponse::remainingAbsences).containsExactly(2, 1);
     }
 
+    @Test
+    void attemptNumberIsCarriedFromTheEnrollment() {
+        CourseSubjectSectionEnrollment repeater = enrollment(1L);
+        CourseSubjectSectionEnrollment firstTimer = enrollment(2L);
+        when(repeater.getAttemptNumber()).thenReturn(2);
+        when(firstTimer.getAttemptNumber()).thenReturn(1);
+        givenCourseSection(points(25), List.of(repeater, firstTimer), List.of());
+
+        List<RosterEntryResponse> roster = builder.buildForCourseSection(SECTION_ID);
+
+        assertThat(roster).extracting(RosterEntryResponse::attemptNumber).containsExactly(2, 1);
+    }
+
+    @Test
+    void attemptNumberIsNullWhenTheEnrollmentHasNone() {
+        CourseSubjectSectionEnrollment enrollment = enrollment(1L);
+        when(enrollment.getAttemptNumber()).thenReturn(null);
+        givenCourseSection(points(25), enrollment);
+
+        assertThat(onlyEntry().attemptNumber()).isNull();
+    }
+
     private RosterEntryResponse onlyEntry() {
         List<RosterEntryResponse> roster = builder.buildForCourseSection(SECTION_ID);
         assertThat(roster).hasSize(1);

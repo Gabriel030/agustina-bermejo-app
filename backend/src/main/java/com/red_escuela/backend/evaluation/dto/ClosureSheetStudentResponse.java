@@ -26,5 +26,6 @@ public record ClosureSheetStudentResponse(
         boolean exempted,
         @Schema(requiredMode = Schema.RequiredMode.NOT_REQUIRED, nullable = true) String teacherObservation,
         boolean promotionExempted,
-        List<String> pendingRequirements) {
+        List<String> pendingRequirements,
+        @Schema(requiredMode = Schema.RequiredMode.NOT_REQUIRED, nullable = true) Integer attemptNumber) {
 }

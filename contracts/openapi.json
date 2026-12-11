@@ -3933,6 +3933,10 @@
             },
             "type" : "array"
           },
+          "attemptNumber" : {
+            "format" : "int32",
+            "type" : [ "integer", "null" ]
+          },
           "attendancePercent" : {
             "oneOf" : [ {
               "description" : "Porcentaje en puntos, de 0 a 100 (por ejemplo 12.5 es 12,5 %)",
@@ -8672,6 +8676,10 @@
       },
       "GradeGridStudentResponse" : {
         "properties" : {
+          "attemptNumber" : {
+            "format" : "int32",
+            "type" : [ "integer", "null" ]
+          },
           "condition" : {
             "enum" : [ "IN_PROGRESS", "REGULAR", "FREE", "APPROVED", "FAILED", "APPROVAL_PENDING" ],
             "type" : "string"
@@ -16694,6 +16702,10 @@
             "deprecated" : true,
             "description" : "Usar absenceStanding.exceedsAbsenceLimit",
             "type" : "boolean"
+          },
+          "attemptNumber" : {
+            "format" : "int32",
+            "type" : [ "integer", "null" ]
           },
           "attendancePercent" : {
             "description" : "Porcentaje en puntos, de 0 a 100 (por ejemplo 12.5 es 12,5 %)",
