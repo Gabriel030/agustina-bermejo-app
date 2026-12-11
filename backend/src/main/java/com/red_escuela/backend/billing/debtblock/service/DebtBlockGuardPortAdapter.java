@@ -17,6 +17,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Clock;
 import java.time.LocalDate;
+import java.util.Collection;
 import java.util.OptionalInt;
 import java.util.Set;
 
@@ -41,6 +42,11 @@ public class DebtBlockGuardPortAdapter implements DebtBlockGuardPort {
 
     @Override
     public void verifyAllowed(Long studentId, DebtBlockContext context, DebtBlockOverride override) {
+        verifyAllowedWhilePaying(studentId, context, override, Set.of());
+    }
+
+    @Override
+    public void verifyAllowedWhilePaying(Long studentId, DebtBlockContext context, DebtBlockOverride override, Collection<Long> invoiceIdsBeingPaid) {
         if (billingMode.currentMode() != BillingMode.FULL || override.mode() == DebtBlockMode.NEVER) {
             return;
         }
@@ -50,7 +56,7 @@ public class DebtBlockGuardPortAdapter implements DebtBlockGuardPort {
             return;
         }
         int overdue = overdueDebtFinder.countOverdueDocumentsCountingPendingReceipts(studentId, LocalDate.now(clock),
-                rule == null ? Set.of() : rule.countedTypeNames());
+                rule == null ? Set.of() : rule.countedTypeNames(), Set.copyOf(invoiceIdsBeingPaid));
         if (overdue > allowed.getAsInt()) {
             throw blockedBy(context, studentId, overdue, allowed.getAsInt());
         }

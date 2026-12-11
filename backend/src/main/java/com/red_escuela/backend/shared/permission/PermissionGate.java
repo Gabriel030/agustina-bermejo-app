@@ -6,6 +6,7 @@ import org.springframework.security.core.GrantedAuthority;
 import org.springframework.stereotype.Component;
 
 import java.util.Set;
+import java.util.TreeSet;
 import java.util.stream.Collectors;
 
 @Component("permissionGate")
@@ -25,6 +26,16 @@ public class PermissionGate {
 
     public boolean allowsWithoutInheritance(Authentication authentication, String permission) {
         return decide(authentication, permission, true);
+    }
+
+    public Set<String> grantedTo(Authentication authentication) {
+        if (authentication == null || !authentication.isAuthenticated() || authentication instanceof AnonymousAuthenticationToken) {
+            return Set.of();
+        }
+        PermissionSnapshot snapshot = cache.current();
+        return AuthenticatedRoles.namesOf(authentication).stream()
+                .flatMap(role -> snapshot.permissionsOf(role).stream())
+                .collect(Collectors.toCollection(TreeSet::new));
     }
 
     private boolean decide(Authentication authentication, String permission, boolean ignoreInheritedRoles) {

@@ -15,7 +15,7 @@ import com.red_escuela.backend.billing.planning.domain.YearCycle;
 import com.red_escuela.backend.billing.planning.domain.YearCycles;
 import com.red_escuela.backend.billing.invoice.repository.InvoiceRepository;
 import com.red_escuela.backend.billing.repository.ProgramYearBillingTemplateRepository;
-import com.red_escuela.backend.enrollment.entity.ProgramEnrollment;
+import com.red_escuela.backend.enrollment.api.ProgramEnrollmentBilling;
 import com.red_escuela.backend.enrollment.entity.ProgramEnrollmentStatus;
 import com.red_escuela.backend.enrollment.api.ProgramEnrollmentFinder;
 import com.red_escuela.backend.shared.module.ProgramEnrollmentNonpaymentWithdrawalPort;
@@ -84,8 +84,7 @@ public class SuspendedEnrollmentClosureService {
     }
 
     public SuspendedEnrollmentClosureReport closeFinishedCyclesReportingFailures() {
-        List<Long> candidateIds = programEnrollmentFinder.findAllById(standingRepository.findSuspendedProgramEnrollmentIds()).stream()
-                .filter(enrollment -> ACTIVE.contains(enrollment.getStatus())).map(ProgramEnrollment::getId).sorted().toList();
+        List<Long> candidateIds = programEnrollmentFinder.findIdsInStatuses(standingRepository.findSuspendedProgramEnrollmentIds(), ACTIVE);
         int closed = 0;
         List<SuspendedEnrollmentClosureReport.EnrollmentClosureFailure> failures = new ArrayList<>();
         for (Long id : candidateIds) {
@@ -119,11 +118,11 @@ public class SuspendedEnrollmentClosureService {
     }
 
     private boolean closeIfCycleEnded(Long enrollmentId) {
-        ProgramEnrollment enrollment = programEnrollmentFinder.find(enrollmentId);
+        ProgramEnrollmentBilling enrollment = programEnrollmentFinder.requireBilling(enrollmentId);
         LocalDate today = LocalDate.now(clock);
         LocalDate suspendedOn = standingQuery.findStandingOfProgramEnrollment(enrollmentId).map(EnrollmentPaymentStandingView::suspendedSince).orElse(today);
         YearMonth suspensionMonth = YearMonth.from(suspendedOn);
-        YearCycles cycles = new YearCycles(cycleFactory.cyclesOf(templateRepository.findAllByProgramId(enrollment.getProgram().getId()), suspensionMonth.getYear()), null);
+        YearCycles cycles = new YearCycles(cycleFactory.cyclesOf(templateRepository.findAllByProgramId(enrollment.programId()), suspensionMonth.getYear()), null);
         Optional<YearCycle> cycle = cycles.covering(suspensionMonth).or(() -> cycles.latestStartedOn(suspensionMonth));
         if (cycle.isEmpty() || !cycleOrTermEnded(enrollment, cycle.get(), suspendedOn, today)) {
             return false;
@@ -134,9 +133,9 @@ public class SuspendedEnrollmentClosureService {
         return true;
     }
 
-    private boolean cycleOrTermEnded(ProgramEnrollment enrollment, YearCycle cycle, LocalDate suspendedOn, LocalDate today) {
+    private boolean cycleOrTermEnded(ProgramEnrollmentBilling enrollment, YearCycle cycle, LocalDate suspendedOn, LocalDate today) {
         if (cycle.yearTerms().withdrawSuspendedAtTermEnd()) {
-            Optional<LocalDate> termEnd = academicOfferingFinder.findTermsOfProgram(enrollment.getProgram().getId()).stream()
+            Optional<LocalDate> termEnd = academicOfferingFinder.findTermsOfProgram(enrollment.programId()).stream()
                     .filter(t -> t.startDate() != null && t.endDate() != null)
                     .filter(t -> !t.id().equals(cycle.template().termId()))
                     .filter(t -> !suspendedOn.isBefore(t.startDate().toLocalDate()) && !suspendedOn.isAfter(t.endDate().toLocalDate()))

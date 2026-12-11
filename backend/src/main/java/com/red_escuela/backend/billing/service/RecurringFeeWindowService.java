@@ -4,7 +4,7 @@ import com.red_escuela.backend.billing.configuration.service.YearCycleFactory;
 import com.red_escuela.backend.enrollment.api.CourseEnrollmentBilling;
 import com.red_escuela.backend.billing.invoice.domain.FeeType;
 import com.red_escuela.backend.billing.invoice.domain.Invoice;
-import com.red_escuela.backend.enrollment.entity.ProgramEnrollment;
+import com.red_escuela.backend.enrollment.api.ProgramEnrollmentBilling;
 import com.red_escuela.backend.billing.entity.ProgramYearBillingTemplate;
 import com.red_escuela.backend.enrollment.api.ProgramEnrollmentFinder;
 import com.red_escuela.backend.billing.invoice.repository.InvoiceRepository;
@@ -33,25 +33,25 @@ public class RecurringFeeWindowService {
         this.programEnrollmentFinder = programEnrollmentFinder;
     }
 
-    public boolean canBeBilled(ProgramEnrollment programEnrollment, YearMonth period) {
-        YearCycle cycle = cycleFor(programEnrollment, period);
+    public boolean canBeBilled(Long programEnrollmentId, YearMonth period) {
+        YearCycle cycle = cycleFor(programEnrollmentId, period);
         if (cycle == null) {
             return false;
         }
-        long generated = generatedInCycle(programEnrollment, cycle);
+        long generated = generatedInCycle(programEnrollmentId, cycle);
         return cycle.installmentRangeContains(period) && generated < cycle.yearTerms().recurringFeeInvoicesCount();
     }
 
-    public int remainingInvoices(ProgramEnrollment programEnrollment) {
-        YearCycle cycle = cycleFor(programEnrollment, YearMonth.now(clock));
+    public int remainingInvoices(Long programEnrollmentId) {
+        YearCycle cycle = cycleFor(programEnrollmentId, YearMonth.now(clock));
         if (cycle == null) {
-            ProgramYearBillingTemplate template = fallbackTemplate(programEnrollment);
+            ProgramYearBillingTemplate template = fallbackTemplate(programEnrollmentId);
             if (template == null) {
                 return 0;
             }
             cycle = cycleFactory.cycleOf(template, YearMonth.now(clock).getYear());
         }
-        return cycle.yearTerms().remainingInstallments(generatedInCycle(programEnrollment, cycle));
+        return cycle.yearTerms().remainingInstallments(generatedInCycle(programEnrollmentId, cycle));
     }
 
     public boolean canBeBilled(CourseEnrollmentBilling enrollment, YearMonth period) {
@@ -62,30 +62,26 @@ public class RecurringFeeWindowService {
         return enrollment.remainingInvoices(recurringFeeInvoicesGeneratedInTerm(enrollment));
     }
 
-    private long generatedInCycle(ProgramEnrollment programEnrollment, YearCycle cycle) {
-        return invoiceRepository.findByProgramEnrollmentIdOrderByPeriod(programEnrollment.getId()).stream()
+    private long generatedInCycle(Long programEnrollmentId, YearCycle cycle) {
+        return invoiceRepository.findByProgramEnrollmentIdOrderByPeriod(programEnrollmentId).stream()
                 .filter(i -> i.getFeeType() == FeeType.MONTHLY_INSTALLMENT && !i.getPrimaryLine().getChargeKeyReleased())
                 .filter(i -> cycle.installmentRangeContains(i.getPeriod()))
                 .count();
     }
 
-    private YearCycle cycleFor(ProgramEnrollment programEnrollment, YearMonth period) {
-        ProgramEnrollment managed = managedProgramEnrollment(programEnrollment);
-        Long hint = managed.getCurrentBillingTemplateId();
-        YearCycles cycles = new YearCycles(cycleFactory.cyclesOf(templateRepository.findAllByProgramId(managed.getProgram().getId()), period.getYear()), hint);
+    private YearCycle cycleFor(Long programEnrollmentId, YearMonth period) {
+        ProgramEnrollmentBilling enrollment = programEnrollmentFinder.requireBilling(programEnrollmentId);
+        Long hint = enrollment.currentBillingTemplateId();
+        YearCycles cycles = new YearCycles(cycleFactory.cyclesOf(templateRepository.findAllByProgramId(enrollment.programId()), period.getYear()), hint);
         return cycles.forInstallment(period).orElse(null);
     }
 
-    private ProgramYearBillingTemplate fallbackTemplate(ProgramEnrollment programEnrollment) {
-        ProgramEnrollment managed = managedProgramEnrollment(programEnrollment);
-        if (managed.getCurrentBillingTemplateId() != null) {
-            return templateRepository.getReferenceById(managed.getCurrentBillingTemplateId());
+    private ProgramYearBillingTemplate fallbackTemplate(Long programEnrollmentId) {
+        ProgramEnrollmentBilling enrollment = programEnrollmentFinder.requireBilling(programEnrollmentId);
+        if (enrollment.currentBillingTemplateId() != null) {
+            return templateRepository.getReferenceById(enrollment.currentBillingTemplateId());
         }
-        return managed.getProgramCohort() != null && managed.getProgramCohort().getTemplateId() != null ? templateRepository.getReferenceById(managed.getProgramCohort().getTemplateId()) : null;
-    }
-
-    private ProgramEnrollment managedProgramEnrollment(ProgramEnrollment programEnrollment) {
-        return programEnrollmentFinder.find(programEnrollment.getId());
+        return enrollment.cohortTemplateId() != null ? templateRepository.getReferenceById(enrollment.cohortTemplateId()) : null;
     }
 
     private long recurringFeeInvoicesGeneratedInTerm(CourseEnrollmentBilling enrollment) {

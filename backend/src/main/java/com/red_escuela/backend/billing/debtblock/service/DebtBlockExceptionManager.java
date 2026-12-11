@@ -11,6 +11,7 @@ import com.red_escuela.backend.billing.debtblock.exception.DebtBlockStudentNotFo
 import com.red_escuela.backend.billing.debtblock.repository.DebtBlockExceptionRepository;
 import com.red_escuela.backend.billing.debtblock.repository.DebtBlockStudentLookup;
 import com.red_escuela.backend.identity.api.CurrentActorFinder;
+import com.red_escuela.backend.identity.api.PersonNameFinder;
 import com.red_escuela.backend.shared.audit.AuditAction;
 import com.red_escuela.backend.shared.audit.AuditEntityType;
 import com.red_escuela.backend.shared.audit.AuditRecord;
@@ -20,7 +21,10 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Clock;
 import java.time.LocalDateTime;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 
 @Service
 public class DebtBlockExceptionManager {
@@ -28,14 +32,16 @@ public class DebtBlockExceptionManager {
     private final DebtBlockExceptionRepository repository;
     private final DebtBlockStudentLookup studentLookup;
     private final CurrentActorFinder currentActorFinder;
+    private final PersonNameFinder personNames;
     private final AuditTrail auditTrail;
     private final Clock clock;
 
     public DebtBlockExceptionManager(DebtBlockExceptionRepository repository, DebtBlockStudentLookup studentLookup, CurrentActorFinder currentActorFinder,
-                                     AuditTrail auditTrail, Clock clock) {
+                                     PersonNameFinder personNames, AuditTrail auditTrail, Clock clock) {
         this.repository = repository;
         this.studentLookup = studentLookup;
         this.currentActorFinder = currentActorFinder;
+        this.personNames = personNames;
         this.auditTrail = auditTrail;
         this.clock = clock;
     }
@@ -52,7 +58,7 @@ public class DebtBlockExceptionManager {
                 LocalDateTime.now(clock), currentActorFinder.currentPersonId()));
         auditTrail.record(new AuditRecord(AuditAction.DEBT_BLOCK_EXCEPTION_GRANTED, AuditEntityType.DEBT_BLOCK_EXCEPTION, saved.getId(), null,
                 "{\"studentId\":" + studentId + ",\"context\":\"" + request.context() + "\"}", saved.getReason()));
-        return DebtBlockExceptionResponse.from(saved);
+        return toResponses(List.of(saved)).get(0);
     }
 
     @Transactional
@@ -65,11 +71,22 @@ public class DebtBlockExceptionManager {
         DebtBlockException saved = repository.saveAndFlush(exception);
         auditTrail.record(new AuditRecord(AuditAction.DEBT_BLOCK_EXCEPTION_REVOKED, AuditEntityType.DEBT_BLOCK_EXCEPTION, id,
                 "{\"studentId\":" + saved.getStudentId() + ",\"context\":\"" + saved.getContext() + "\"}", null, saved.getRevokeReason()));
-        return DebtBlockExceptionResponse.from(saved);
+        return toResponses(List.of(saved)).get(0);
     }
 
     @Transactional(readOnly = true)
     public List<DebtBlockExceptionResponse> list(Long studentId) {
-        return repository.findByStudentIdOrderByGrantedAtDescIdDesc(studentId).stream().map(DebtBlockExceptionResponse::from).toList();
+        return toResponses(repository.findByStudentIdOrderByGrantedAtDescIdDesc(studentId));
+    }
+
+    private List<DebtBlockExceptionResponse> toResponses(List<DebtBlockException> exceptions) {
+        Set<Long> personIds = new HashSet<>();
+        for (DebtBlockException exception : exceptions) {
+            personIds.add(exception.getGrantedById());
+            personIds.add(exception.getRevokedById());
+        }
+        personIds.remove(null);
+        Map<Long, String> names = personNames.findFullNamesByPersonId(personIds);
+        return exceptions.stream().map(exception -> DebtBlockExceptionResponse.from(exception, names)).toList();
     }
 }

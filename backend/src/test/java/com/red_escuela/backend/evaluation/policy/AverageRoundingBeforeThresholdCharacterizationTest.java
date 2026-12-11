@@ -36,17 +36,18 @@ class AverageRoundingBeforeThresholdCharacterizationTest {
     }
 
     @Test
-    void averageIsRoundedToTwoDecimalsBeforeComparingAgainstTheRegularThreshold() {
+    void anExamJustBelowTheRegularThresholdFailsRegularityEvenWhenTheAverageMeetsIt() {
         List<GradeItem> items = List.of(exam(1, "4", 1.0), exam(2, "4", 1.0), exam(3, "3.99", 1.0));
 
-        assertThat(new RegularityPolicy().failsRegularAverage(scheme(GradeAggregationMethod.SIMPLE_AVERAGE), items)).isFalse();
+        assertThat(new RegularityPolicy().failsRegularIndividually(scheme(GradeAggregationMethod.SIMPLE_AVERAGE), items)).isTrue();
     }
 
     @Test
-    void averageIsRoundedToTwoDecimalsBeforeComparingAgainstTheApprovalThreshold() {
+    void anExamJustBelowTheApprovalThresholdFailsTheStudentWithoutFinalEvenWhenTheAverageMeetsIt() {
         List<GradeItem> items = List.of(exam(1, "7", 1.0), exam(2, "7", 1.0), exam(3, "6.99", 1.0));
 
-        assertThat(new PromotionPolicy().decideByAggregateGrade(scheme(GradeAggregationMethod.SIMPLE_AVERAGE), items)).isPresent();
+        assertThat(new PromotionPolicy().decideByExamGrades(scheme(GradeAggregationMethod.SIMPLE_AVERAGE), items, items))
+                .hasValueSatisfying(outcome -> assertThat(outcome.status()).isEqualTo(com.red_escuela.backend.enrollment.entity.EnrollmentStatus.FAILED));
     }
 
     @Test

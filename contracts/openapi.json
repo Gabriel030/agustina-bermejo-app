@@ -2693,7 +2693,7 @@
             "type" : "string"
           },
           "type" : {
-            "enum" : [ "CLASS", "HOLIDAY", "EXAM_BOARD", "DUE_DATE", "ASSIGNMENT" ],
+            "enum" : [ "CLASS", "HOLIDAY", "EXAM_BOARD", "DUE_DATE", "ASSIGNMENT", "EVALUATION" ],
             "type" : "string"
           }
         },
@@ -4920,12 +4920,19 @@
             "format" : "int64",
             "type" : "integer"
           },
+          "evaluationSchemeId" : {
+            "format" : "int64",
+            "type" : [ "integer", "null" ]
+          },
           "id" : {
             "format" : "int64",
             "type" : "integer"
           },
           "name" : {
             "type" : "string"
+          },
+          "periodType" : {
+            "type" : [ "string", "null" ]
           },
           "sortOrder" : {
             "format" : "int32",
@@ -4939,7 +4946,7 @@
             "type" : "integer"
           }
         },
-        "required" : [ "courseId", "id", "name", "sortOrder", "status", "weeklyWorkload" ],
+        "required" : [ "courseId", "evaluationSchemeId", "id", "name", "periodType", "sortOrder", "status", "weeklyWorkload" ],
         "type" : "object"
       },
       "CourseSubjectSectionResponse" : {
@@ -5234,8 +5241,16 @@
       },
       "CreateCourseSubjectRequest" : {
         "properties" : {
+          "evaluationSchemeId" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
           "name" : {
             "minLength" : 1,
+            "type" : "string"
+          },
+          "periodType" : {
+            "enum" : [ "QUARTERLY", "BIMONTHLY", "ANNUAL" ],
             "type" : "string"
           },
           "qualificationType" : {
@@ -5492,6 +5507,10 @@
             "type" : [ "number", "null" ]
           },
           "recoveryQuota" : {
+            "format" : "int32",
+            "type" : [ "integer", "null" ]
+          },
+          "tpCountExpected" : {
             "format" : "int32",
             "type" : [ "integer", "null" ]
           }
@@ -6114,6 +6133,10 @@
           "enrollmentDebtBlock" : {
             "$ref" : "#/components/schemas/DebtBlockSettingRequest"
           },
+          "evaluationSchemeId" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
           "finalDebtBlock" : {
             "$ref" : "#/components/schemas/DebtBlockSettingRequest"
           },
@@ -6128,6 +6151,10 @@
           },
           "name" : {
             "minLength" : 1,
+            "type" : "string"
+          },
+          "periodType" : {
+            "enum" : [ "QUARTERLY", "BIMONTHLY", "ANNUAL" ],
             "type" : "string"
           },
           "weeklyHours" : {
@@ -6803,6 +6830,9 @@
             "format" : "int64",
             "type" : [ "integer", "null" ]
           },
+          "grantedByName" : {
+            "type" : [ "string", "null" ]
+          },
           "id" : {
             "format" : "int64",
             "type" : "integer"
@@ -6821,12 +6851,15 @@
             "format" : "int64",
             "type" : [ "integer", "null" ]
           },
+          "revokedByName" : {
+            "type" : [ "string", "null" ]
+          },
           "studentId" : {
             "format" : "int64",
             "type" : "integer"
           }
         },
-        "required" : [ "active", "context", "grantedAt", "grantedById", "id", "reason", "revokeReason", "revokedAt", "revokedById", "studentId" ],
+        "required" : [ "active", "context", "grantedAt", "grantedById", "grantedByName", "id", "reason", "revokeReason", "revokedAt", "revokedById", "revokedByName", "studentId" ],
         "type" : "object"
       },
       "DebtBlockRuleResponse" : {
@@ -8089,6 +8122,10 @@
             "type" : [ "number", "null" ]
           },
           "recoveryQuota" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "tpCountExpected" : {
             "format" : "int32",
             "type" : "integer"
           }
@@ -11901,6 +11938,18 @@
           }
         },
         "required" : [ "available", "code" ],
+        "type" : "object"
+      },
+      "MyPermissionsResponse" : {
+        "properties" : {
+          "permissionCodes" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          }
+        },
+        "required" : [ "permissionCodes" ],
         "type" : "object"
       },
       "MyScheduleItemResponse" : {
@@ -18600,6 +18649,41 @@
         "required" : [ "id", "type", "uploadedAt" ],
         "type" : "object"
       },
+      "StudentEvaluationDateItem" : {
+        "properties" : {
+          "date" : {
+            "format" : "date",
+            "type" : [ "string", "null" ]
+          },
+          "kind" : {
+            "type" : "string"
+          },
+          "label" : {
+            "type" : "string"
+          },
+          "sequence" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "date", "kind", "label", "sequence" ],
+        "type" : "object"
+      },
+      "StudentEvaluationDatesResponse" : {
+        "properties" : {
+          "dates" : {
+            "items" : {
+              "$ref" : "#/components/schemas/StudentEvaluationDateItem"
+            },
+            "type" : "array"
+          },
+          "published" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "dates", "published" ],
+        "type" : "object"
+      },
       "StudentGradeItemResponse" : {
         "properties" : {
           "correction" : {
@@ -19080,6 +19164,10 @@
           "enrollmentDebtBlock" : {
             "$ref" : "#/components/schemas/DebtBlockSettingResponse"
           },
+          "evaluationSchemeId" : {
+            "format" : "int64",
+            "type" : [ "integer", "null" ]
+          },
           "finalDebtBlock" : {
             "$ref" : "#/components/schemas/DebtBlockSettingResponse"
           },
@@ -19097,6 +19185,9 @@
           "name" : {
             "type" : "string"
           },
+          "periodType" : {
+            "type" : [ "string", "null" ]
+          },
           "rejectionReason" : {
             "type" : [ "string", "null" ]
           },
@@ -19112,7 +19203,7 @@
             "type" : [ "integer", "null" ]
           }
         },
-        "required" : [ "code", "description", "enrollmentDebtBlock", "finalDebtBlock", "gradeMode", "id", "maxFinalExamAttempts", "name", "rejectionReason", "status", "weeklyHours", "weeklyHoursLab" ],
+        "required" : [ "code", "description", "enrollmentDebtBlock", "evaluationSchemeId", "finalDebtBlock", "gradeMode", "id", "maxFinalExamAttempts", "name", "periodType", "rejectionReason", "status", "weeklyHours", "weeklyHoursLab" ],
         "type" : "object"
       },
       "SubjectSectionResponse" : {
@@ -19583,7 +19674,15 @@
       },
       "UpdateCourseSubjectRequest" : {
         "properties" : {
+          "evaluationSchemeId" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
           "name" : {
+            "type" : "string"
+          },
+          "periodType" : {
+            "enum" : [ "QUARTERLY", "BIMONTHLY", "ANNUAL" ],
             "type" : "string"
           },
           "qualificationType" : {
@@ -20123,6 +20222,10 @@
           "enrollmentDebtBlock" : {
             "$ref" : "#/components/schemas/DebtBlockSettingRequest"
           },
+          "evaluationSchemeId" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
           "finalDebtBlock" : {
             "$ref" : "#/components/schemas/DebtBlockSettingRequest"
           },
@@ -20136,6 +20239,10 @@
             "type" : "integer"
           },
           "name" : {
+            "type" : "string"
+          },
+          "periodType" : {
+            "enum" : [ "QUARTERLY", "BIMONTHLY", "ANNUAL" ],
             "type" : "string"
           },
           "weeklyHours" : {
@@ -73758,6 +73865,143 @@
         "tags" : [ "me-course-section-enrollment-controller" ]
       }
     },
+    "/me/course-section-enrollments/{id}/evaluation-dates" : {
+      "get" : {
+        "operationId" : "MeCourseSectionEnrollment_myEvaluationDates",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/StudentEvaluationDatesResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "400" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Bad Request"
+          },
+          "401" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Unauthorized"
+          },
+          "403" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Forbidden"
+          },
+          "404" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Not Found"
+          },
+          "409" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Conflict"
+          },
+          "413" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Content Too Large"
+          },
+          "422" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Unprocessable Content"
+          },
+          "429" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Too Many Requests"
+          },
+          "500" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Internal Server Error"
+          },
+          "502" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Bad Gateway"
+          },
+          "503" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Service Unavailable"
+          }
+        },
+        "tags" : [ "me-course-section-enrollment-controller" ]
+      }
+    },
     "/me/course-section-enrollments/{id}/grade-items" : {
       "get" : {
         "operationId" : "MeCourseSectionEnrollment_myGrades",
@@ -78184,6 +78428,134 @@
           }
         },
         "tags" : [ "me-people-search-access-controller" ]
+      }
+    },
+    "/me/permissions" : {
+      "get" : {
+        "operationId" : "MePermission_getMyPermissions",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MyPermissionsResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "400" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Bad Request"
+          },
+          "401" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Unauthorized"
+          },
+          "403" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Forbidden"
+          },
+          "404" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Not Found"
+          },
+          "409" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Conflict"
+          },
+          "413" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Content Too Large"
+          },
+          "422" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Unprocessable Content"
+          },
+          "429" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Too Many Requests"
+          },
+          "500" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Internal Server Error"
+          },
+          "502" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Bad Gateway"
+          },
+          "503" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Service Unavailable"
+          }
+        },
+        "tags" : [ "me-permission-controller" ]
       }
     },
     "/me/procedures/approved" : {
@@ -83352,6 +83724,143 @@
           }
         },
         "tags" : [ "me-enrollment-change-controller" ]
+      }
+    },
+    "/me/section-enrollments/{id}/evaluation-dates" : {
+      "get" : {
+        "operationId" : "MeAcademicRecord_myEvaluationDates",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/StudentEvaluationDatesResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "400" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Bad Request"
+          },
+          "401" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Unauthorized"
+          },
+          "403" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Forbidden"
+          },
+          "404" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Not Found"
+          },
+          "409" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Conflict"
+          },
+          "413" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Content Too Large"
+          },
+          "422" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Unprocessable Content"
+          },
+          "429" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Too Many Requests"
+          },
+          "500" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Internal Server Error"
+          },
+          "502" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Bad Gateway"
+          },
+          "503" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Service Unavailable"
+          }
+        },
+        "tags" : [ "me-academic-record-controller" ]
       }
     },
     "/me/section-enrollments/{id}/grade-items" : {

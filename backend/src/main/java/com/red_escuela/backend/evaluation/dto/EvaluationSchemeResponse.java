@@ -10,7 +10,8 @@ public record EvaluationSchemeResponse(
         Long id, String name, Integer examCountExpected, Boolean hasFinal, Double finalWeight,
         String aggregationMethod, BigDecimal minRegularGrade, BigDecimal minApprovalGrade,
         @Schema(nullable = true) BigDecimal promotionMinGrade, String notes, boolean inUse,
-        @Schema(requiredMode = Schema.RequiredMode.NOT_REQUIRED) Integer recoveryQuota) {
+        @Schema(requiredMode = Schema.RequiredMode.NOT_REQUIRED) Integer recoveryQuota,
+        @Schema(requiredMode = Schema.RequiredMode.NOT_REQUIRED) Integer tpCountExpected) {
 
     public static EvaluationSchemeResponse from(EvaluationScheme scheme, boolean inUse) {
         return new EvaluationSchemeResponse(
@@ -19,6 +20,6 @@ public record EvaluationSchemeResponse(
                 scheme.getAggregationMethod() == null ? null : scheme.getAggregationMethod().name(),
                 Grade.valueOrNull(scheme.getMinRegularGrade()), Grade.valueOrNull(scheme.getMinApprovalGrade()),
                 Grade.valueOrNull(scheme.getPromotionMinGrade()),
-                scheme.getNotes(), inUse, scheme.getRecoveryQuota());
+                scheme.getNotes(), inUse, scheme.getRecoveryQuota(), scheme.getTpCountExpected());
     }
 }
