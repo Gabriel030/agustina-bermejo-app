@@ -62,7 +62,7 @@ class DebtBlockGuardPortAdapterTest {
     }
 
     private void overdue(int count) {
-        when(overdueDebtFinder.countOverdueDocumentsCountingPendingReceipts(eq(STUDENT_ID), eq(TODAY), any())).thenReturn(count);
+        when(overdueDebtFinder.countOverdueDocumentsCountingPendingReceipts(eq(STUDENT_ID), eq(TODAY), any(), eq(Set.of()))).thenReturn(count);
     }
 
     @Test
@@ -156,7 +156,17 @@ class DebtBlockGuardPortAdapterTest {
 
         guard.verifyAllowed(STUDENT_ID, FINAL_EXAM, DebtBlockOverride.GENERAL);
 
-        verify(overdueDebtFinder).countOverdueDocumentsCountingPendingReceipts(STUDENT_ID, TODAY, Set.of("EXAM_FEE", "LATE_FEE"));
+        verify(overdueDebtFinder).countOverdueDocumentsCountingPendingReceipts(STUDENT_ID, TODAY, Set.of("EXAM_FEE", "LATE_FEE"), Set.of());
+    }
+
+    @Test
+    void invoicesBeingPaidAreHandedToTheDebtCount() {
+        rule(DebtBlockContext.SUBJECT_ENROLLMENT, true, 0, List.of());
+        when(overdueDebtFinder.countOverdueDocumentsCountingPendingReceipts(STUDENT_ID, TODAY, Set.of(), Set.of(11L, 12L))).thenReturn(0);
+
+        assertThatCode(() -> guard.verifyAllowedWhilePaying(STUDENT_ID, DebtBlockContext.SUBJECT_ENROLLMENT, DebtBlockOverride.GENERAL, List.of(11L, 12L)))
+                .doesNotThrowAnyException();
+        verify(overdueDebtFinder).countOverdueDocumentsCountingPendingReceipts(STUDENT_ID, TODAY, Set.of(), Set.of(11L, 12L));
     }
 
     @Test

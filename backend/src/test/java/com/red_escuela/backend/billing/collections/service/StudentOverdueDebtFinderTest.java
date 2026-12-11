@@ -10,6 +10,7 @@ import org.junit.jupiter.api.Test;
 
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Set;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -97,5 +98,16 @@ class StudentOverdueDebtFinderTest {
         when(query.findUnprotectedDueBefore(STUDENT_ID, TODAY, FLOOR)).thenReturn(List.of());
 
         assertThat(finder.hasOverdueDebt(STUDENT_ID, TODAY)).isFalse();
+    }
+
+    @Test
+    void invoicesBeingPaidDoNotCountAsOverdueDocuments() {
+        LocalDate dueDate = TODAY.minusDays(30);
+        graceOf(dueDate, 0);
+        when(query.findUnprotectedDueBefore(STUDENT_ID, TODAY, TODAY.plusDays(1))).thenReturn(List.of(
+                new UnprotectedUnpaidDocument(1L, dueDate, true), new UnprotectedUnpaidDocument(2L, dueDate, true), new UnprotectedUnpaidDocument(3L, dueDate, true)));
+
+        assertThat(finder.countOverdueDocumentsCountingPendingReceipts(STUDENT_ID, TODAY, Set.of(), Set.of())).isEqualTo(3);
+        assertThat(finder.countOverdueDocumentsCountingPendingReceipts(STUDENT_ID, TODAY, Set.of(), Set.of(1L, 3L))).isEqualTo(1);
     }
 }
