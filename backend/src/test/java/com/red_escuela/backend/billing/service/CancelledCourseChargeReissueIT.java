@@ -90,7 +90,7 @@ class CancelledCourseChargeReissueIT extends AbstractIntegrationTest {
             Person director = persistPerson("9" + System.nanoTime());
             PriceFixtures.persistPriceVersion(null, course.getId(), FeeType.MONTHLY_INSTALLMENT, "Cuota", ars(1000), java.time.LocalDate.now().minusYears(1), director.getId());
             PaymentPlanOption option = new PaymentPlanOption();
-            option.setCourse(course);
+            option.setCourseId(course.getId());
             option.setDescription("Mensual");
             option.setCadence(PaymentPlanCadence.MONTHLY);
             option.setCreatedBy(director);

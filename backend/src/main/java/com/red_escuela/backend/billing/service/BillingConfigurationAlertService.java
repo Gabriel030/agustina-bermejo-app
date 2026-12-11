@@ -1,7 +1,8 @@
 package com.red_escuela.backend.billing.service;
 
-import com.red_escuela.backend.academicstructure.api.AcademicReferenceFinder;
+import com.red_escuela.backend.academicstructure.api.AcademicOfferingFinder;
 import com.red_escuela.backend.billing.configuration.service.YearCycleFactory;
+import com.red_escuela.backend.billing.dto.BillingConfigurationAlertResponse;
 import com.red_escuela.backend.billing.entity.BillingConfigurationAlert;
 import com.red_escuela.backend.billing.planning.domain.YearCycle;
 import com.red_escuela.backend.billing.planning.domain.YearCycles;
@@ -17,6 +18,7 @@ import java.time.Clock;
 import java.time.LocalDateTime;
 import java.time.YearMonth;
 import java.util.List;
+import java.util.Map;
 
 @Service
 public class BillingConfigurationAlertService {
@@ -25,17 +27,17 @@ public class BillingConfigurationAlertService {
 
     private final BillingConfigurationAlertRepository alertRepository;
     private final ProgramYearBillingTemplateRepository templateRepository;
-    private final AcademicReferenceFinder academicReferenceFinder;
+    private final AcademicOfferingFinder academicOfferingFinder;
     private final YearCycleFactory cycleFactory;
     private final Clock clock;
 
     public BillingConfigurationAlertService(BillingConfigurationAlertRepository alertRepository,
                                             ProgramYearBillingTemplateRepository templateRepository,
-                                            AcademicReferenceFinder academicReferenceFinder, YearCycleFactory cycleFactory, Clock clock) {
+                                            AcademicOfferingFinder academicOfferingFinder, YearCycleFactory cycleFactory, Clock clock) {
         this.cycleFactory = cycleFactory;
         this.alertRepository = alertRepository;
         this.templateRepository = templateRepository;
-        this.academicReferenceFinder = academicReferenceFinder;
+        this.academicOfferingFinder = academicOfferingFinder;
         this.clock = clock;
     }
 
@@ -61,7 +63,7 @@ public class BillingConfigurationAlertService {
         }
         if (alert == null) {
             alert = new BillingConfigurationAlert();
-            alert.setProgram(academicReferenceFinder.getProgramReference(programId));
+            alert.setProgramId(programId);
             alert.setPeriod(month);
             alert.setReason(reason);
             alert.setDetectedAt(now);
@@ -85,8 +87,11 @@ public class BillingConfigurationAlertService {
     }
 
     @Transactional(readOnly = true)
-    public List<BillingConfigurationAlert> listOpen() {
-        return alertRepository.findByResolvedAtIsNullOrderByPeriodDesc();
+    public List<BillingConfigurationAlertResponse> listOpen() {
+        List<BillingConfigurationAlert> alerts = alertRepository.findByResolvedAtIsNullOrderByPeriodDesc();
+        Map<Long, String> programNames = academicOfferingFinder.findProgramNames(
+                alerts.stream().map(BillingConfigurationAlert::getProgramId).distinct().toList());
+        return alerts.stream().map(alert -> BillingConfigurationAlertResponse.from(alert, programNames.get(alert.getProgramId()))).toList();
     }
 
     private boolean isResolved(Long programId, BillingConfigurationAlert alert) {

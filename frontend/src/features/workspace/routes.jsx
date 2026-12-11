@@ -7,6 +7,8 @@ const StaffSectionRoster = lazyPage(() => import('@/features/workspace/pages/Sta
 const DirectorAprobaciones = lazyPage(() => import('@/features/workspace/pages/DirectorAprobaciones'), 'DirectorAprobaciones');
 const DirectorInicio = lazyPage(() => import('@/features/workspace/pages/StaffHome'), 'DirectorInicio');
 const AdministrativoInicio = lazyPage(() => import('@/features/workspace/pages/StaffHome'), 'AdministrativoInicio');
+const PreceptorInicio = lazyPage(() => import('@/features/workspace/pages/StaffHome'), 'PreceptorInicio');
+const DocenteInicio = lazyPage(() => import('@/features/workspace/pages/StaffHome'), 'DocenteInicio');
 const SubdirectorInicio = lazyPage(() => import('@/features/workspace/pages/StaffHome'), 'SubdirectorInicio');
 
 export const routes = {
@@ -18,6 +20,8 @@ export const routes = {
     { roles: ['director'], path: 'inicio', element: <DirectorInicio /> },
     { roles: ['administrativo'], path: 'inicio', excludeSubdirector: true, element: <AdministrativoInicio /> },
     { roles: ['subdirector'], path: 'inicio', element: <SubdirectorInicio /> },
+    { roles: ['preceptor'], path: 'inicio', element: <PreceptorInicio /> },
+    { roles: ['docente'], path: 'inicio', element: <DocenteInicio /> },
     { roles: ['docente'], path: 'mis-comisiones', trail: [['Mis comisiones']], element: <DocenteMisComisiones /> },
     { roles: ['preceptor', 'director'], path: 'oferta-academica/ciclos/:cycleId/comisiones/:sectionId/inscriptos', trail: PAGE_TRAIL, element: <StaffSectionRoster /> },
     { roles: ['director'], path: 'aprobaciones', trail: [['Aprobaciones']], element: <DirectorAprobaciones /> },

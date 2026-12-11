@@ -5,6 +5,7 @@ import { QueryClientProvider } from '@tanstack/react-query';
 import { MemoryRouter } from 'react-router-dom';
 import { GoogleOAuthProvider } from '@react-oauth/google';
 import { server } from '@/test/mocks/server';
+import { homeScreenHandlers } from '@/test/mocks/homeScreenHandlers';
 import { AuthProvider } from '@/context/AuthContext';
 import { ThemeProvider } from '@/context/ThemeContext';
 import { AppRouter } from '@/routes/AppRouter';
@@ -34,6 +35,7 @@ describe('authenticated bootstrap', () => {
     localStorage.setItem('sessionHint', '1');
     tracker = trackRequests();
     queryClient = createQueryClient();
+    server.use(...homeScreenHandlers());
   });
 
   afterEach(() => {

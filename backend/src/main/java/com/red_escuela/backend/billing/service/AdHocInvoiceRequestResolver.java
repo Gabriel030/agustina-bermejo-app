@@ -1,12 +1,12 @@
 package com.red_escuela.backend.billing.service;
 
-import com.red_escuela.backend.academicstructure.api.AcademicReferenceFinder;
+import com.red_escuela.backend.academicstructure.api.AcademicOfferingFinder;
+import com.red_escuela.backend.academicstructure.api.SubjectRef;
 import com.red_escuela.backend.billing.invoice.domain.FeeType;
 import com.red_escuela.backend.billing.collections.service.ExamFeeOverdueDebtGuard;
 import com.red_escuela.backend.billing.exception.InvalidAdHocFeeTypeException;
 import com.red_escuela.backend.enrollment.entity.CourseEnrollment;
 import com.red_escuela.backend.enrollment.entity.ProgramEnrollment;
-import com.red_escuela.backend.academicstructure.entity.Subject;
 import com.red_escuela.backend.evaluation.api.ExamBoardRegistrationFinder;
 import com.red_escuela.backend.evaluation.api.ExamBoardRegistrationView;
 import org.springframework.stereotype.Service;
@@ -20,13 +20,13 @@ public class AdHocInvoiceRequestResolver {
     private static final Set<FeeType> AD_HOC_FEE_TYPES = EnumSet.of(
             FeeType.EXAM_FEE, FeeType.RETAKEN_SUBJECT_FEE, FeeType.DEGREE_ISSUANCE_FEE, FeeType.ADMINISTRATIVE_FEE);
 
-    private final AcademicReferenceFinder academicReferenceFinder;
+    private final AcademicOfferingFinder academicOfferingFinder;
     private final ExamBoardRegistrationFinder examBoardRegistrationFinder;
     private final ExamFeeOverdueDebtGuard examFeeDebtGuard;
 
-    public AdHocInvoiceRequestResolver(AcademicReferenceFinder academicReferenceFinder, ExamBoardRegistrationFinder examBoardRegistrationFinder,
+    public AdHocInvoiceRequestResolver(AcademicOfferingFinder academicOfferingFinder, ExamBoardRegistrationFinder examBoardRegistrationFinder,
                                      ExamFeeOverdueDebtGuard examFeeDebtGuard) {
-        this.academicReferenceFinder = academicReferenceFinder;
+        this.academicOfferingFinder = academicOfferingFinder;
         this.examBoardRegistrationFinder = examBoardRegistrationFinder;
         this.examFeeDebtGuard = examFeeDebtGuard;
     }
@@ -45,11 +45,11 @@ public class AdHocInvoiceRequestResolver {
         examFeeDebtGuard.verifyExamFeeMayBeIssued(enrollment.getStudent().getId(), feeType);
     }
 
-    public Subject resolveSubject(Long subjectId) {
+    public SubjectRef resolveSubject(Long subjectId) {
         if (subjectId == null) {
             return null;
         }
-        return academicReferenceFinder.findSubject(subjectId);
+        return academicOfferingFinder.findSubject(subjectId);
     }
 
     public ExamBoardRegistrationView resolveExamBoardRegistration(Long examBoardRegistrationId) {

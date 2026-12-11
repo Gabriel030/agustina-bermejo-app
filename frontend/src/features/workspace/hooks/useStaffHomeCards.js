@@ -105,3 +105,14 @@ export function useAdministrativeHomeCards(role) {
     closuresCard({ id: 'closures', title: 'Cierres a aprobar', icon: 'lock', to: `/${role}/cierres-de-comision?status=TEACHER_CONFIRMED`, unit: 'pendientes', tip: 'Cierres de comisión que esperan la aprobación administrativa.' }, closures),
   ];
 }
+
+export function usePreceptorHomeCards() {
+  const applications = usePendingApplications();
+  const justifications = useJustificacionesPendientes();
+  const attendanceChanges = useSolicitudesPendientes();
+
+  return [
+    ...attendanceCards('preceptor', justifications, attendanceChanges),
+    listCard({ id: 'applications', title: 'Solicitudes de ingreso', icon: 'userPlus', to: '/preceptor/solicitudes-de-ingreso', unit: 'pendientes', tip: 'Postulantes con solicitud de ingreso sin resolver.' }, applications, 'requestedAt'),
+  ];
+}
