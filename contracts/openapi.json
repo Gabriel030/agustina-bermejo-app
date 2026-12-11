@@ -17047,6 +17047,9 @@
           "reviewedByName" : {
             "type" : "string"
           },
+          "sectionCode" : {
+            "type" : [ "string", "null" ]
+          },
           "sectionKind" : {
             "type" : "string"
           },
@@ -18631,12 +18634,38 @@
       },
       "TeachingSectionResponse" : {
         "properties" : {
+          "closed" : {
+            "type" : "boolean"
+          },
+          "code" : {
+            "type" : [ "string", "null" ]
+          },
           "id" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "instructorRole" : {
+            "type" : "string"
+          },
+          "offeringName" : {
+            "type" : [ "string", "null" ]
+          },
+          "repeatingStudentCount" : {
             "format" : "int64",
             "type" : "integer"
           },
           "sectionName" : {
             "type" : "string"
+          },
+          "slots" : {
+            "items" : {
+              "$ref" : "#/components/schemas/TeachingSectionSlotResponse"
+            },
+            "type" : "array"
+          },
+          "studentCount" : {
+            "format" : "int64",
+            "type" : "integer"
           },
           "subjectName" : {
             "type" : "string"
@@ -18654,6 +18683,27 @@
           }
         },
         "required" : [ "id", "sectionName", "subjectName", "termEndDate", "termStartDate", "type" ],
+        "type" : "object"
+      },
+      "TeachingSectionSlotResponse" : {
+        "properties" : {
+          "classroomName" : {
+            "type" : "string"
+          },
+          "dayOfWeek" : {
+            "enum" : [ "MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY", "SUNDAY" ],
+            "type" : "string"
+          },
+          "endTime" : {
+            "format" : "time-local",
+            "type" : "string"
+          },
+          "startTime" : {
+            "format" : "time-local",
+            "type" : "string"
+          }
+        },
+        "required" : [ "classroomName", "dayOfWeek", "endTime", "startTime" ],
         "type" : "object"
       },
       "TermResponse" : {

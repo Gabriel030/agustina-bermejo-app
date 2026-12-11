@@ -65,7 +65,7 @@ function FilaSeccion({ seccion, ciclo, editingId, onEdit, onCloseEdit }) {
         <div className="min-w-0">
           <div className="flex items-center gap-2">
             <span className="font-heading text-size-13-5 font-semibold text-ink">{seccion.subjectName}</span>
-            <span className="text-size-12 text-ink-faint">· {seccion.name}</span>
+            <span className="text-size-12 text-ink-faint">· {[seccion.name, seccion.code].filter(Boolean).join(' · ')}</span>
             {seccion.pendingApproval && (
               <StatusPill tone="accent" className="text-size-12">Modificación pendiente</StatusPill>
             )}
