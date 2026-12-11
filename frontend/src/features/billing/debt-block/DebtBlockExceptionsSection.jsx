@@ -95,7 +95,10 @@ function ExceptionsTable({ items, onRevoke }) {
           <TableRow key={item.id}>
             <TableCell>{DEBT_BLOCK_CONTEXT_LABELS[item.context]}</TableCell>
             <TableCell>{item.reason}</TableCell>
-            <TableCell>{formatearFechaCorta(item.grantedAt)}</TableCell>
+            <TableCell>
+              {formatearFechaCorta(item.grantedAt)}
+              {item.grantedByName ? ` · ${item.grantedByName}` : ''}
+            </TableCell>
             <TableCell>
               <StatusPill tone={item.active ? 'success' : 'neutral'}>{item.active ? 'Vigente' : 'Revocada'}</StatusPill>
             </TableCell>
@@ -112,6 +115,7 @@ function ExceptionsTable({ items, onRevoke }) {
               ) : (
                 <span className="text-size-13 text-ink-faint">
                   {formatearFechaCorta(item.revokedAt)}
+                  {item.revokedByName ? ` · ${item.revokedByName}` : ''}
                   {item.revokeReason ? ` · ${item.revokeReason}` : ''}
                 </span>
               )}

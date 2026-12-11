@@ -5,5 +5,6 @@ public enum CalendarEventType {
     HOLIDAY,
     EXAM_BOARD,
     DUE_DATE,
-    ASSIGNMENT
+    ASSIGNMENT,
+    EVALUATION
 }

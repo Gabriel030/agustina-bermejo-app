@@ -107,6 +107,22 @@ public class SectionEnrollmentFinder {
         return programEnrollmentRepository.findWithSectionByIdIn(ids);
     }
 
+    public Long requireLiveProgramSectionIdOf(Long id, Long studentId) {
+        SubjectSectionEnrollment enrollment = requireProgramEnrollmentOf(id, studentId);
+        if (!MEMBER_STATUSES.contains(enrollment.getStatus())) {
+            throw new SectionEnrollmentNotFoundException(id);
+        }
+        return enrollment.getSubjectSection().getId();
+    }
+
+    public Long requireLiveCourseSectionIdOf(Long id, Long studentId) {
+        CourseSubjectSectionEnrollment enrollment = requireCourseEnrollmentOf(id, studentId);
+        if (!MEMBER_STATUSES.contains(enrollment.getStatus())) {
+            throw new SectionEnrollmentNotFoundException(id);
+        }
+        return enrollment.getCourseSubjectSection().getId();
+    }
+
     public CourseSubjectSectionEnrollment findCourseEnrollment(Long id) {
         return courseEnrollmentRepository.findById(id)
                 .orElseThrow(() -> new SectionEnrollmentNotFoundException(id));

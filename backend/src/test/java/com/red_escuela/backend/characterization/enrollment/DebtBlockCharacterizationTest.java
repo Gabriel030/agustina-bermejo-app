@@ -24,6 +24,7 @@ import java.time.YearMonth;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -262,6 +263,21 @@ class DebtBlockCharacterizationTest extends EnrollmentFeeP4Support {
         assertThat(jdbc.queryForObject("select count(*) from audit_log where entity_type = 'DEBT_BLOCK_EXCEPTION' and entity_id = ?", Long.class, exceptionId)).isEqualTo(2);
         mockMvc.perform(post("/debt-block-exceptions/{id}/revoke", exceptionId).contentType(MediaType.APPLICATION_JSON)
                 .header("Authorization", "Bearer " + administrative).content("{\"reason\":\"Otra vez\"}")).andExpect(status().isConflict());
+    }
+
+    @Test
+    @Tag("D-550")
+    void exceptionListShowsWhoGrantedAndRevokedIt() throws Exception {
+        Scenario scenario = finalExamScenario();
+        Long studentId = studentIdOf(scenario.world().enrollment());
+        String director = tokenWithRole("DIRECTOR");
+        grantException(director, studentId, "FINAL_EXAM").andExpect(status().isCreated()).andExpect(jsonPath("$.grantedByName").isNotEmpty());
+        Long exceptionId = jdbc.queryForObject("select id from debt_block_exception where student_id = ? and revoked_at is null", Long.class, studentId);
+        mockMvc.perform(post("/debt-block-exceptions/{id}/revoke", exceptionId).contentType(MediaType.APPLICATION_JSON)
+                .header("Authorization", "Bearer " + director).content("{\"reason\":\"Ya no corresponde\"}")).andExpect(status().isOk());
+
+        mockMvc.perform(get("/students/{id}/debt-block-exceptions", studentId).header("Authorization", "Bearer " + director)).andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].grantedByName").isNotEmpty()).andExpect(jsonPath("$[0].revokedByName").isNotEmpty());
     }
 
     @Test
