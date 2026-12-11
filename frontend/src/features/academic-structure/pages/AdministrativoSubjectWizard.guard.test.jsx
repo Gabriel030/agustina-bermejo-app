@@ -50,6 +50,8 @@ describe('AdministrativoSubjectWizard — exit protection', () => {
           gradeMode: 'NUMERIC',
           maxFinalExamAttempts: 3,
           status: 'DRAFT',
+          enrollmentDebtBlock: { mode: 'GENERAL', cap: null },
+          finalDebtBlock: { mode: 'GENERAL', cap: null },
         }),
       ),
     );
