@@ -16,6 +16,9 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.DayOfWeek;
+import java.time.LocalTime;
+
 import static org.assertj.core.api.Assertions.assertThat;
 
 @SpringBootTest
@@ -67,5 +70,29 @@ class TeachingSectionServiceTest extends AbstractIntegrationTest {
         assertThat(teachingSectionService.listByInstructor(instructor.getId()))
                 .extracting(TeachingSectionResponse::id)
                 .containsExactlyInAnyOrder(approved.getId(), standalone.getId());
+    }
+
+    @Test
+    void listedSectionCarriesCodeRoleOfferingScheduleAndOpenClosure() {
+        Instructor instructor = fixtures.instructor();
+        Term term = fixtures.term(2027);
+        var program = fixtures.program();
+        var cycle = fixtures.programCycle(program, term, AcademicOfferingCycleStatus.APPROVED);
+        SubjectSection section = fixtures.section(fixtures.subject(), term, StatusType.ACTIVE, cycle);
+        entityManager.createQuery("update SubjectSection s set s.code = :code where s.id = :id")
+                .setParameter("code", "DM01-2027A-01")
+                .setParameter("id", section.getId())
+                .executeUpdate();
+        fixtures.assignLead(section, instructor);
+        fixtures.slot(section, fixtures.classroom(30), DayOfWeek.MONDAY, LocalTime.of(18, 0), LocalTime.of(20, 0));
+        fixtures.flushAndClear();
+
+        TeachingSectionResponse listed = teachingSectionService.listByInstructor(instructor.getId()).getFirst();
+
+        assertThat(listed.code()).isEqualTo("DM01-2027A-01");
+        assertThat(listed.instructorRole()).isEqualTo("LEAD");
+        assertThat(listed.offeringName()).isEqualTo(program.getName());
+        assertThat(listed.slots()).extracting(slot -> slot.dayOfWeek()).containsExactly(DayOfWeek.MONDAY);
+        assertThat(listed.closed()).isFalse();
     }
 }
