@@ -13,7 +13,7 @@ import com.red_escuela.backend.billing.service.PaymentPlanOptionFinder;
 import com.red_escuela.backend.billing.service.PaymentPlanSelectionGuard;
 import com.red_escuela.backend.billing.service.ProgramEnrollmentBillingSetup;
 import com.red_escuela.backend.enrollment.entity.ProgramEnrollment;
-import com.red_escuela.backend.identity.specialist.CurrentPersonService;
+import com.red_escuela.backend.identity.api.CurrentActorFinder;
 import com.red_escuela.backend.enrollment.api.ProgramEnrollmentFinder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -25,7 +25,7 @@ public class SelectPaymentPlanForProgramTransaction {
     private final PaymentPlanSelectionRepository paymentPlanSelectionRepository;
     private final PaymentPlanOptionFinder paymentPlanOptionFinder;
     private final ProgramEnrollmentFinder programEnrollmentFinder;
-    private final CurrentPersonService currentPersonService;
+    private final CurrentActorFinder currentActorFinder;
     private final PaymentPlanSelectionGuard guard;
     private final ProgramEnrollmentBillingSetup programEnrollmentBillingSetup;
     private final CohortPromotionAcquirer cohortPromotionAcquirer;
@@ -33,7 +33,7 @@ public class SelectPaymentPlanForProgramTransaction {
     private final Clock clock;
 
     public SelectPaymentPlanForProgramTransaction(PaymentPlanSelectionRepository paymentPlanSelectionRepository, PaymentPlanOptionFinder paymentPlanOptionFinder,
-                                               ProgramEnrollmentFinder programEnrollmentFinder, CurrentPersonService currentPersonService,
+                                               ProgramEnrollmentFinder programEnrollmentFinder, CurrentActorFinder currentActorFinder,
                                                PaymentPlanSelectionGuard guard, ProgramEnrollmentBillingSetup programEnrollmentBillingSetup,
                                                CohortPromotionAcquirer cohortPromotionAcquirer,
                                                PaymentPlanSelectionInvoiceIssuingService invoiceGenerationService,
@@ -42,7 +42,7 @@ public class SelectPaymentPlanForProgramTransaction {
         this.paymentPlanSelectionRepository = paymentPlanSelectionRepository;
         this.paymentPlanOptionFinder = paymentPlanOptionFinder;
         this.programEnrollmentFinder = programEnrollmentFinder;
-        this.currentPersonService = currentPersonService;
+        this.currentActorFinder = currentActorFinder;
         this.guard = guard;
         this.programEnrollmentBillingSetup = programEnrollmentBillingSetup;
         this.cohortPromotionAcquirer = cohortPromotionAcquirer;
@@ -72,7 +72,7 @@ public class SelectPaymentPlanForProgramTransaction {
         selection.setProgramEnrollment(programEnrollment);
         selection.setPaymentPlanOption(option);
         selection.setEffectiveFrom(YearMonth.now(clock));
-        selection.setCreatedBy(currentPersonService.resolveCurrentPerson());
+        selection.setCreatedBy(currentActorFinder.currentPerson());
         PaymentPlanSelection saved = paymentPlanSelectionRepository.save(selection);
         if (isFirstSelection) {
             cohortPromotionAcquirer.acquireWhenEligible(programEnrollment, saved);

@@ -1,6 +1,6 @@
 package com.red_escuela.backend.billing.note.service;
 
-import com.red_escuela.backend.identity.specialist.CurrentPersonService;
+import com.red_escuela.backend.identity.api.CurrentActorFinder;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
@@ -9,14 +9,14 @@ import org.springframework.stereotype.Component;
 public class CreditNoteActorResolver {
     private static final String DIRECTOR_AUTHORITY = "ROLE_DIRECTOR";
 
-    private final CurrentPersonService currentPersonService;
+    private final CurrentActorFinder currentActorFinder;
 
-    public CreditNoteActorResolver(CurrentPersonService currentPersonService) {
-        this.currentPersonService = currentPersonService;
+    public CreditNoteActorResolver(CurrentActorFinder currentActorFinder) {
+        this.currentActorFinder = currentActorFinder;
     }
 
     public Long currentPersonId() {
-        return currentPersonService.resolveCurrentPerson().getId();
+        return currentActorFinder.currentPersonId();
     }
 
     public boolean currentActorIsDirector() {

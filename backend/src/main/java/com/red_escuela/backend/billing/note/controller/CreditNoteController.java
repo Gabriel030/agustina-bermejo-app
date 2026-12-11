@@ -9,7 +9,7 @@ import com.red_escuela.backend.billing.note.usecase.IssueCreditNoteUseCase;
 import com.red_escuela.backend.billing.note.usecase.ListCreditNotesOfStudentUseCase;
 import com.red_escuela.backend.billing.note.usecase.ListCreditNotesOfStudentWithAuthorshipUseCase;
 import com.red_escuela.backend.billing.operation.BillingOperationOutcome;
-import com.red_escuela.backend.identity.specialist.CurrentStudentService;
+import com.red_escuela.backend.identity.api.CurrentActorFinder;
 import com.red_escuela.backend.shared.module.BillingMode;
 import com.red_escuela.backend.shared.module.RequiresModule;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
@@ -32,16 +32,16 @@ import java.util.List;
 public class CreditNoteController {
     private final IssueCreditNoteUseCase issueCreditNoteUseCase;
     private final ListCreditNotesOfStudentUseCase listCreditNotesOfStudentUseCase;
-    private final CurrentStudentService currentStudentService;
+    private final CurrentActorFinder currentActorFinder;
 
     private final ListCreditNotesOfStudentWithAuthorshipUseCase listCreditNotesWithAuthorshipUseCase;
 
     public CreditNoteController(IssueCreditNoteUseCase issueCreditNoteUseCase, ListCreditNotesOfStudentUseCase listCreditNotesOfStudentUseCase,
-                                CurrentStudentService currentStudentService, ListCreditNotesOfStudentWithAuthorshipUseCase listCreditNotesWithAuthorshipUseCase) {
+                                CurrentActorFinder currentActorFinder, ListCreditNotesOfStudentWithAuthorshipUseCase listCreditNotesWithAuthorshipUseCase) {
         this.listCreditNotesWithAuthorshipUseCase = listCreditNotesWithAuthorshipUseCase;
         this.issueCreditNoteUseCase = issueCreditNoteUseCase;
         this.listCreditNotesOfStudentUseCase = listCreditNotesOfStudentUseCase;
-        this.currentStudentService = currentStudentService;
+        this.currentActorFinder = currentActorFinder;
     }
 
     @RequiresModule(value = RequiresModule.BILLING, minMode = BillingMode.FULL)
@@ -70,7 +70,7 @@ public class CreditNoteController {
     @GetMapping("/me/credit-notes")
     @PreAuthorize("hasRole('ALUMNO')")
     public List<CreditNoteResponse> listMyCreditNotes() {
-        Long studentId = currentStudentService.resolveCurrentStudent().getId();
+        Long studentId = currentActorFinder.currentStudentId();
         return listCreditNotesOfStudentUseCase.listCreditNotesOfStudent(studentId);
     }
 }

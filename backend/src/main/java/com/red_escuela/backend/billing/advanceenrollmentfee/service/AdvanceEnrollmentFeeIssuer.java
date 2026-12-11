@@ -7,26 +7,26 @@ import com.red_escuela.backend.billing.invoice.domain.issuing.InvoiceIssuingRequ
 import com.red_escuela.backend.billing.invoice.domain.issuing.InvoiceIssuingResult;
 import com.red_escuela.backend.billing.invoice.service.InvoiceIssuingService;
 import com.red_escuela.backend.shared.domain.statemachine.StatusChangeActor;
-import com.red_escuela.backend.identity.specialist.CurrentStudentService;
+import com.red_escuela.backend.identity.api.CurrentActorFinder;
 import org.springframework.stereotype.Component;
 
 @Component
 public class AdvanceEnrollmentFeeIssuer {
     private final AdvanceEnrollmentFeeRequestAssembler assembler;
     private final InvoiceIssuingService invoiceIssuingService;
-    private final CurrentStudentService currentStudentService;
+    private final CurrentActorFinder currentActorFinder;
     private final BillingActorResolver actorResolver;
 
     public AdvanceEnrollmentFeeIssuer(AdvanceEnrollmentFeeRequestAssembler assembler, InvoiceIssuingService invoiceIssuingService,
-                                      CurrentStudentService currentStudentService, BillingActorResolver actorResolver) {
+                                      CurrentActorFinder currentActorFinder, BillingActorResolver actorResolver) {
         this.assembler = assembler;
         this.invoiceIssuingService = invoiceIssuingService;
-        this.currentStudentService = currentStudentService;
+        this.currentActorFinder = currentActorFinder;
         this.actorResolver = actorResolver;
     }
 
     public AdvanceEnrollmentFeeIssuance issueForCurrentStudent(Long enrollmentId) {
-        return issue(assembler.assembleForStudent(enrollmentId, currentStudentService.resolveCurrentStudent().getId(), requestedBy()));
+        return issue(assembler.assembleForStudent(enrollmentId, currentActorFinder.currentStudentId(), requestedBy()));
     }
 
     public AdvanceEnrollmentFeeIssuance issueForStaff(Long enrollmentId) {
