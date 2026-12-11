@@ -1,5 +1,6 @@
 package com.red_escuela.backend.platform.specialist;
 
+import com.red_escuela.backend.platform.domain.FeatureChangeOutcome;
 import com.red_escuela.backend.platform.domain.FeatureSnapshot;
 import com.red_escuela.backend.platform.domain.FeatureState;
 import com.red_escuela.backend.platform.domain.InstituteHeartbeat;
@@ -23,12 +24,12 @@ public class PanelHeartbeatReportBuilder {
         this.appVersion = appVersion;
     }
 
-    public InstituteHeartbeat build() {
+    public InstituteHeartbeat build(List<FeatureChangeOutcome> results) {
         FeatureSnapshot snapshot = snapshotHolder.current();
         List<ReportedModule> modules = Arrays.stream(FeatureCode.values())
                 .map(code -> reportedModule(code, snapshot.stateOf(code)))
                 .toList();
-        return new InstituteHeartbeat(appVersion, modules);
+        return new InstituteHeartbeat(appVersion, modules, results);
     }
 
     private static ReportedModule reportedModule(FeatureCode code, FeatureState state) {

@@ -22,12 +22,17 @@ public class InstituteHeartbeatRecorder {
 
     private final PlatformInstituteRepository instituteRepository;
     private final PlatformInstituteModuleRepository moduleRepository;
+    private final InstituteFeatureChangeResolver changeResolver;
     private final Clock clock;
 
     public InstituteHeartbeatRecorder(
-            PlatformInstituteRepository instituteRepository, PlatformInstituteModuleRepository moduleRepository, Clock clock) {
+            PlatformInstituteRepository instituteRepository,
+            PlatformInstituteModuleRepository moduleRepository,
+            InstituteFeatureChangeResolver changeResolver,
+            Clock clock) {
         this.instituteRepository = instituteRepository;
         this.moduleRepository = moduleRepository;
+        this.changeResolver = changeResolver;
         this.clock = clock;
     }
 
@@ -48,5 +53,6 @@ public class InstituteHeartbeatRecorder {
                 module.update(reported.enabled(), reported.mode(), reported.version(), now);
             }
         }
+        changeResolver.resolve(instituteId, heartbeat.modules(), heartbeat.results(), now);
     }
 }

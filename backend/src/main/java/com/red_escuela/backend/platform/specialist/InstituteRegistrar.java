@@ -55,6 +55,6 @@ public class InstituteRegistrar {
                 PlatformInstitute.register(name, command.webAddress().strip(), now, actorPersonId));
         String credential = credentialGenerator.generate();
         credentialRepository.save(PlatformInstituteCredential.issue(institute.getId(), credentialHasher.hash(credential), now, actorPersonId));
-        return new RegisteredInstitute(overviewAssembler.assemble(institute, List.of()), credential);
+        return new RegisteredInstitute(overviewAssembler.assemble(institute, List.of(), List.of()), credential);
     }
 }
