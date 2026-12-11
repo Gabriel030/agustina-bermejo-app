@@ -1,5 +1,6 @@
 package com.red_escuela.backend.academicstructure.dto;
 
+import io.swagger.v3.oas.annotations.media.Schema;
 import com.red_escuela.backend.shared.validation.RequestLimits;
 import com.red_escuela.backend.shared.validation.SelfValidatingRequest;
 import com.red_escuela.backend.academicstructure.entity.SubjectPeriodType;
@@ -8,7 +9,8 @@ import com.red_escuela.backend.academicstructure.entity.SubjectRecurrence;
 public record UpdateCourseSubjectRequest(
         String name, Integer sortOrder, Integer weeklyWorkload,
         SubjectRecurrence subjectRecurrence, String qualificationType,
-        Long evaluationSchemeId, SubjectPeriodType periodType) implements SelfValidatingRequest {
+        @Schema(requiredMode = Schema.RequiredMode.NOT_REQUIRED) Long evaluationSchemeId,
+        @Schema(requiredMode = Schema.RequiredMode.NOT_REQUIRED) SubjectPeriodType periodType) implements SelfValidatingRequest {
     public UpdateCourseSubjectRequest(String name, Integer sortOrder, Integer weeklyWorkload,
             SubjectRecurrence subjectRecurrence, String qualificationType) {
         this(name, sortOrder, weeklyWorkload, subjectRecurrence, qualificationType, null, null);
