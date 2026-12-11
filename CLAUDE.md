@@ -41,6 +41,10 @@ y `~/.claude/instructions/workflow-git.md`):
   pasar. No se abre un PR que pueda romper el CI (GitHub Actions cobra minutos).
 - **PRs siempre contra `develop`** (`--base develop` explícito); rama propia por cambio;
   aprobación explícita antes de cada commit y de cada push; el merge lo hace el Líder Técnico de la célula (dominio delegado por Gabriel el 17-nov, release a master incluido).
+  **Excepción para trabajo autónomo:** si el encargo (el prompt de una sesión en la nube o de un agente)
+  autoriza abrir el PR y mergearlo con la CI verde, esa autorización reemplaza la aprobación
+  commit por commit; las decisiones del día a día se toman solas según
+  [docs/context/criterio-agentes.md](docs/context/criterio-agentes.md). Nunca `master` ni despliegue.
 - **Migraciones Flyway**: `scripts/next-migration.sh` da el próximo número libre (máximo de
   `origin/develop` y `origin/master` + 1); revalidarlo con `--check <n>` antes de mergear.
 - **Abrir o mergear un release**: skill `cell-release`.
@@ -75,6 +79,7 @@ y `~/.claude/instructions/workflow-git.md`):
 | **Diseñar o mockear** una pantalla (flujo con `ux-advisor`) | [docs/context/frontend.md](docs/context/frontend.md), sección "Flujo de diseño" |
 | Escribir una **spec técnica/funcional nueva** antes de implementar | Skill `spec-writing` — no leas un doc, disparala directamente |
 | Trabajar en la **célula de agentes** (líder, backend, frontend, revisores, mecánico; sesiones locales o en la nube) | [docs/context/cell.md](docs/context/cell.md) |
+| **Trabajar sin supervisión** (agente o sesión en la nube): qué se decide solo, cuándo y cómo se pregunta, qué se informa | [docs/context/criterio-agentes.md](docs/context/criterio-agentes.md) — leerlo ANTES de preguntar algo |
 | Elegir un **patrón de diseño** (GoF o táctico DDD) para una feature o refactor | Skill `design-patterns` |
 
 Si la tarea no encaja en ninguna fila, seguí con el juicio normal — este índice
