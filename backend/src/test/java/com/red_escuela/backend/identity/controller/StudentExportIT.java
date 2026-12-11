@@ -208,6 +208,27 @@ class StudentExportIT extends AbstractIntegrationTest {
     }
 
     @Test
+    void exportMatchesTheScreenForEveryCohortFilter() throws Exception {
+        persistStudent(MARKER + "L", "Ana", "30888001", StudentOnboardingStatus.CONFIRMADO);
+        persistStudent(MARKER + "M", "Luis", "30888002", StudentOnboardingStatus.CONFIRMADO);
+        String token = tokenWithRole("administrativo.cohorte", "ADMINISTRATIVO");
+
+        for (var filter : List.of(java.util.Map.entry("withoutCohort", "true"), java.util.Map.entry("cohort", "NO-EXISTE-2099"))) {
+            String body = mockMvc.perform(get("/students").param("search", MARKER).param(filter.getKey(), filter.getValue())
+                            .header("Authorization", token))
+                    .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+            int onScreen = Integer.parseInt(body.replaceAll(".*\"totalElements\":(\\d+).*", "$1"));
+            var export = mockMvc.perform(get("/students/export").param("search", MARKER).param(filter.getKey(), filter.getValue())
+                    .param("format", "xlsx").header("Authorization", token));
+            if (onScreen == 0) {
+                export.andExpect(status().isUnprocessableEntity()).andExpect(jsonPath("$.code").value("NOTHING_TO_EXPORT"));
+            } else {
+                assertThat(sheetOf(export.andExpect(status().isOk()).andReturn()).getLastRowNum()).isEqualTo(onScreen);
+            }
+        }
+    }
+
+    @Test
     void namesStartingWithAFormulaTriggerAreExportedAsText() throws Exception {
         persistStudent(MARKER + "G", "=HYPERLINK(\"http://x\")", "30555001", StudentOnboardingStatus.CONFIRMADO);
         persistStudent(MARKER + "H", "@SUM(1)", "30555002", StudentOnboardingStatus.CONFIRMADO);

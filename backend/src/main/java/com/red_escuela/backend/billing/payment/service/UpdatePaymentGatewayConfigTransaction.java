@@ -6,7 +6,6 @@ import com.red_escuela.backend.billing.entity.PaymentGatewayConfig;
 import com.red_escuela.backend.billing.operation.PaymentGatewayConfigChangeRecordingPort;
 import com.red_escuela.backend.billing.operation.PaymentGatewayConfigSnapshot;
 import com.red_escuela.backend.billing.repository.PaymentGatewayConfigRepository;
-import com.red_escuela.backend.identity.entity.Person;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -30,7 +29,7 @@ public class UpdatePaymentGatewayConfigTransaction {
     }
 
     @Transactional
-    public PaymentGatewayConfigResponse update(UpdatePaymentGatewayConfigRequest request, Person updatedBy) {
+    public PaymentGatewayConfigResponse update(UpdatePaymentGatewayConfigRequest request, Long actorPersonId) {
         PaymentGatewayConfig config = configRepository.findFirstByOrderByIdAsc()
                 .orElseGet(PaymentGatewayConfig::new);
         PaymentGatewayConfigSnapshot before = changeRecordingPort.captureSnapshot(config);
@@ -49,10 +48,10 @@ public class UpdatePaymentGatewayConfigTransaction {
         }
         LocalDateTime now = LocalDateTime.now(clock);
         config.setUpdatedAt(now);
-        config.setUpdatedBy(updatedBy);
+        config.setUpdatedByPersonId(actorPersonId);
 
         PaymentGatewayConfig saved = configRepository.save(config);
-        changeRecordingPort.recordChangeIfDifferent(before, changeRecordingPort.captureSnapshot(saved), updatedBy, now);
+        changeRecordingPort.recordChangeIfDifferent(before, changeRecordingPort.captureSnapshot(saved), actorPersonId, now);
         String qrImageUrl = saved.getQrImagePath() != null ? "/payment-config/qr-image" : null;
         return PaymentGatewayConfigResponse.from(saved, qrImageUrl);
     }

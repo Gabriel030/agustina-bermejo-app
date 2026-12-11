@@ -25,8 +25,9 @@ public class ExportStudentsService implements ExportStudentsUseCase {
                 AuditEntityType.STUDENT_LISTING, "alumnos", "Padrón de alumnos",
                 StudentExportReader.headers(command.includePersonalData()), command.format(), command.includePersonalData(),
                 ExportFilters.describe("estado", command.status() == null ? null : command.status().name(),
-                        "alta", command.onboardingStatus(), "búsqueda", command.search()),
+                        "alta", command.onboardingStatus(), "búsqueda", command.search(),
+                        "cohorte", command.withoutCohort() ? "sin cohorte" : command.cohort()),
                 (page, size) -> exportReader.readPage(command.status(), command.onboardingStatus(), command.search(),
-                        page, size, command.includePersonalData())));
+                        command.cohort(), command.withoutCohort(), page, size, command.includePersonalData())));
     }
 }

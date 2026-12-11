@@ -41,7 +41,7 @@ public class AuthorizationRequestOpener implements AuthorizationRequestPort {
     @Transactional
     public Long openAuthorizationRequest(BillingOperationType type, Object context, AuthorizationRole requiredRole, String reason, LocalDate expiresOn) {
         AuthorizationRequest request = repository.save(AuthorizationRequest.open(type, serialize(context), requiredRole, reason,
-                currentActorFinder.currentPerson(), expiresOn, Instant.now(clock)));
+                currentActorFinder.currentPersonId(), expiresOn, Instant.now(clock)));
         eventPublisher.publishEvent(AuthorizationRequestedEvent.requestedFor(request.getId(), type.name(), requiredRole.name(), reason));
         observers.afterOpened(request.getId(), type, context);
         return request.getId();

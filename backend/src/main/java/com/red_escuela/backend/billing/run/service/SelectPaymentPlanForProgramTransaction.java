@@ -72,7 +72,7 @@ public class SelectPaymentPlanForProgramTransaction {
         selection.setProgramEnrollment(programEnrollment);
         selection.setPaymentPlanOption(option);
         selection.setEffectiveFrom(YearMonth.now(clock));
-        selection.setCreatedBy(currentActorFinder.currentPerson());
+        selection.setCreatedByPersonId(currentActorFinder.currentPersonId());
         PaymentPlanSelection saved = paymentPlanSelectionRepository.save(selection);
         if (isFirstSelection) {
             cohortPromotionAcquirer.acquireWhenEligible(programEnrollment, saved);

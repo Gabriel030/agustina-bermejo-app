@@ -129,7 +129,7 @@ class PaymentGatewayConfigDirectorOnlyMockMvcTest extends AbstractIntegrationTes
         assertThat(latest.getBankCbuAfter()).isEqualTo("2222222222222222222222");
         assertThat(latest.getAccountHolderBefore()).isEqualTo("Titular Uno");
         assertThat(latest.getAccountHolderAfter()).isEqualTo("Titular Dos");
-        assertThat(latest.getChangedBy().getUsername()).startsWith("config.mockmvc.director.");
+        assertThat(personRepository.findById(latest.getChangedByPersonId()).orElseThrow().getUsername()).startsWith("config.mockmvc.director.");
         assertThat(latest.getChangedAt()).isEqualTo(configRepository.findFirstByOrderByIdAsc().orElseThrow().getUpdatedAt());
     }
 
@@ -170,7 +170,7 @@ class PaymentGatewayConfigDirectorOnlyMockMvcTest extends AbstractIntegrationTes
         assertThat(latest.getQrImagePathBefore()).isEqualTo(firstPath);
         assertThat(latest.getQrImagePathAfter()).isEqualTo(secondPath);
         assertThat(latest.getQrImagePathBefore()).isNotEqualTo(latest.getQrImagePathAfter());
-        assertThat(latest.getChangedBy().getUsername()).startsWith("config.mockmvc.director.");
+        assertThat(personRepository.findById(latest.getChangedByPersonId()).orElseThrow().getUsername()).startsWith("config.mockmvc.director.");
         assertThat(latest.getChangedAt()).isEqualTo(configRepository.findFirstByOrderByIdAsc().orElseThrow().getUpdatedAt());
     }
 

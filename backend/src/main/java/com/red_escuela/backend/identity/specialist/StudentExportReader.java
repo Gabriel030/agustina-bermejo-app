@@ -24,9 +24,11 @@ public class StudentExportReader {
     private static final DateTimeFormatter DATE = DateTimeFormatter.ofPattern("dd/MM/yyyy");
 
     private final StudentRepository studentRepository;
+    private final StudentPageReader pageReader;
 
-    public StudentExportReader(StudentRepository studentRepository) {
+    public StudentExportReader(StudentRepository studentRepository, StudentPageReader pageReader) {
         this.studentRepository = studentRepository;
+        this.pageReader = pageReader;
     }
 
     public static List<String> headers(boolean includePersonalData) {
@@ -38,9 +40,9 @@ public class StudentExportReader {
         return headers;
     }
 
-    public ExportPage readPage(StatusType status, String onboardingStatus, String search, int page, int size,
-                               boolean includePersonalData) {
-        Page<Student> students = studentRepository.findAll(StudentPageReader.specificationOf(status, onboardingStatus, search),
+    public ExportPage readPage(StatusType status, String onboardingStatus, String search, String cohort,
+                               boolean withoutCohort, int page, int size, boolean includePersonalData) {
+        Page<Student> students = studentRepository.findAll(pageReader.specificationOf(status, onboardingStatus, search, cohort, withoutCohort),
                 PageRequest.of(page, size, Sort.by("person.lastname", "person.name").and(Sort.by("id"))));
         List<List<String>> rows = students.getContent().stream().map(student -> rowOf(student, includePersonalData)).toList();
         return new ExportPage(rows, students.getTotalElements());

@@ -171,14 +171,14 @@ public final class Fixtures {
             option.setProgramId(program.getId());
             option.setDescription("Plan");
             option.setCadence(PaymentPlanCadence.MONTHLY);
-            option.setCreatedBy(entityManager.getReference(Person.class, catalog.directorId()));
+            option.setCreatedByPersonId(catalog.directorId());
             entityManager.persist(option);
             PaymentPlanSelection selection = new PaymentPlanSelection();
             selection.setProgramEnrollment(enrollment);
             selection.setPaymentPlanOption(option);
             selection.setEffectiveFrom(YearMonth.from(enrolledOn));
             selection.setScopeMonths(INSTALLMENTS);
-            selection.setCreatedBy(entityManager.getReference(Person.class, catalog.directorId()));
+            selection.setCreatedByPersonId(catalog.directorId());
             entityManager.persist(selection);
             entityManager.flush();
             billingTrigger.issueInvoicesForNewPaymentPlan(enrollment, YearMonth.from(enrolledOn), enrolledOn);

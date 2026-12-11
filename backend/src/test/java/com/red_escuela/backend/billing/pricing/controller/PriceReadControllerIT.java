@@ -121,7 +121,7 @@ class PriceReadControllerIT extends AbstractIntegrationTest {
         option.setProgramId(programId);
         option.setDescription(cadence.name());
         option.setCadence(cadence);
-        option.setCreatedBy(entityManager.find(Person.class, directorPersonId));
+        option.setCreatedByPersonId(directorPersonId);
         entityManager.persist(option);
         return option;
     }
@@ -154,7 +154,7 @@ class PriceReadControllerIT extends AbstractIntegrationTest {
         selection.setPaymentPlanOption(planOptions.computeIfAbsent(cadence, this::planOption));
         selection.setEffectiveFrom(YearMonth.of(2027, 8));
         selection.setScopeMonths(cadence == PaymentPlanCadence.ANNUAL_UPFRONT ? 12 : null);
-        selection.setCreatedBy(entityManager.find(Person.class, directorPersonId));
+        selection.setCreatedByPersonId(directorPersonId);
         entityManager.persist(selection);
         entityManager.flush();
     }
