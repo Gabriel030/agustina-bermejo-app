@@ -33,7 +33,6 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import { Label } from '@/components/ui/label';
 import { AttendanceHistoryRow } from '@/features/attendance/components/AttendanceHistoryRow';
 import { historyDateDivider, rejectionText } from '@/features/attendance/lib/attendanceHistory';
-import { otherCohortCode, referenceCohort } from '@/lib/cohortReference';
 import { AttendanceStudentRow } from '@/features/attendance/components/AttendanceStudentRow';
 import { AttendanceSummaryCard } from '@/features/attendance/components/AttendanceSummaryCard';
 import { AttendanceSaveBar } from '@/features/attendance/components/AttendanceSaveBar';
@@ -100,7 +99,6 @@ export function TabAsistencia({ type, sectionId }) {
   const [requestedChange, setRequestedChange] = useState(null);
   const [absenceToJustify, setAbsenceToJustify] = useState(null);
 
-  const cohortReference = useMemo(() => referenceCohort(form.students), [form.students]);
   const { rosterQuery, historyQuery, classQuery, classDate, students, filteredStudents, statuses, savedCells, savedStatuses, canceled } = form;
   const unmarkedCount = form.unmarkedCount;
 
@@ -235,7 +233,6 @@ export function TabAsistencia({ type, sectionId }) {
                   <AttendanceStudentRow
                     key={enrollmentId}
                     student={student}
-                    otherCohort={otherCohortCode(student, cohortReference)}
                     status={statuses[enrollmentId]}
                     onChangeStatus={form.changeStatus}
                     locked={locked}
