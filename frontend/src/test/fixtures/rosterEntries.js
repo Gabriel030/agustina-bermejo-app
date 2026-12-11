@@ -28,6 +28,7 @@ export function rosterEntryFixture(overrides = {}, standing = {}) {
     absencePercent: absenceStanding.absencePercent,
     pendingJustificationAbsences: absenceStanding.pendingJustificationAbsences,
     absenceStanding,
+    attemptNumber: 1,
     ...overrides,
   };
 }

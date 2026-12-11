@@ -30,6 +30,7 @@ last_review: 2026-12-02
 - Si pasó el plazo para enviar la configuración, la tarjeta lo marca («Configuración vencida el…»). Hay que pedirle el ajuste a Dirección.
 - Cuando el cuatrimestre cierra, los avisos quedan como registro: no se crean ni se editan.
 - Si tenés notas sin guardar y cambiás de pestaña, se pierden.
+- En la pestaña **Alumnos**, el filtro **Solo recursantes** muestra únicamente a quienes cursan la materia por segunda vez o más. El número del filtro cuenta a todos los recursantes de la comisión.
 
 ## Qué pasa después
 

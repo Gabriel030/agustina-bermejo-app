@@ -141,4 +141,8 @@ public class SectionEvaluationConfig {
     public String sectionName() {
         return courseSection != null ? courseSection.getName() : subjectSection.getName();
     }
+
+    public String sectionCode() {
+        return courseSection != null ? courseSection.getCode() : subjectSection.getCode();
+    }
 }

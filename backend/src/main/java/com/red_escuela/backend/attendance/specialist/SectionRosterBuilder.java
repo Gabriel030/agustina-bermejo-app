@@ -37,7 +37,8 @@ public class SectionRosterBuilder {
         Map<Long, AttendanceStanding> standings = attendanceStandingReader.readProgramSectionStandings(sectionId, max);
         return enrollments.stream()
                 .map(enrollment -> buildEntry(enrollment.getId(), enrollment.getStudent(),
-                        standings.getOrDefault(enrollment.getId(), attendanceStandingReader.emptyStanding(max))))
+                        standings.getOrDefault(enrollment.getId(), attendanceStandingReader.emptyStanding(max)),
+                        enrollment.getAttemptNumber()))
                 .toList();
     }
 
@@ -50,7 +51,8 @@ public class SectionRosterBuilder {
         Map<Long, AttendanceStanding> standings = attendanceStandingReader.readCourseSectionStandings(sectionId, max);
         return enrollments.stream()
                 .map(enrollment -> buildEntry(enrollment.getId(), enrollment.getStudent(),
-                        standings.getOrDefault(enrollment.getId(), attendanceStandingReader.emptyStanding(max))))
+                        standings.getOrDefault(enrollment.getId(), attendanceStandingReader.emptyStanding(max)),
+                        enrollment.getAttemptNumber()))
                 .toList();
     }
 
@@ -61,14 +63,14 @@ public class SectionRosterBuilder {
                 .toList();
     }
 
-    private RosterEntryResponse buildEntry(Long enrollmentId, Student student, AttendanceStanding standing) {
+    private RosterEntryResponse buildEntry(Long enrollmentId, Student student, AttendanceStanding standing, Integer attemptNumber) {
         Person person = student.getPerson();
         return new RosterEntryResponse(
                 enrollmentId, student.getId(), fullName(person), person.getDni(),
                 standing.countableAbsences(), standing.presencePercent(), standing.exceedsAbsenceLimit(),
                 standing.classesHeld(), standing.maxAbsencePercent(), standing.remainingAbsences(),
                 standing.absencePercent(), standing.pendingJustificationAbsences(),
-                AttendanceStandingResponse.from(standing));
+                AttendanceStandingResponse.from(standing), attemptNumber);
     }
 
     private String fullName(Person person) {
