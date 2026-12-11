@@ -29,13 +29,14 @@ public final class PromotionPolicy {
         return Optional.of(new CourseworkOutcome(EnrollmentStatus.APPROVED, average, FinalGradeType.PROMOTION));
     }
 
-    public Optional<CourseworkOutcome> approveByAggregateGrade(EvaluationScheme scheme, List<GradeItem> items) {
+    public Optional<CourseworkOutcome> decideByAggregateGrade(EvaluationScheme scheme, List<GradeItem> items) {
         if (scheme.getMinApprovalGrade() == null) {
             return Optional.empty();
         }
         return CourseworkGrades.aggregate(scheme.getAggregationMethod(), items)
-                .filter(aggregate -> aggregate.meets(scheme.getMinApprovalGrade()))
-                .map(aggregate -> new CourseworkOutcome(EnrollmentStatus.APPROVED, aggregate, FinalGradeType.PROMOTION));
+                .map(aggregate -> aggregate.meets(scheme.getMinApprovalGrade())
+                        ? new CourseworkOutcome(EnrollmentStatus.APPROVED, aggregate, FinalGradeType.PROMOTION)
+                        : new CourseworkOutcome(EnrollmentStatus.FAILED, null, null));
     }
 
     public RequirementGatedOutcome restrictPromotionWhenPrerequisitesUnmet(
