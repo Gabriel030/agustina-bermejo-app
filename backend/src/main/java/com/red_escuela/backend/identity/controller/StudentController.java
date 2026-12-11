@@ -9,6 +9,7 @@ import com.red_escuela.backend.shared.domain.StatusType;
 import com.red_escuela.backend.shared.pagination.PageResponse;
 import com.red_escuela.backend.identity.entity.StudentOnboardingStatus;
 import com.red_escuela.backend.identity.usecase.student.GetStudentRecordUseCase;
+import com.red_escuela.backend.identity.usecase.student.ListStudentCohortCodesUseCase;
 import com.red_escuela.backend.identity.usecase.student.ListStudentsCommand;
 import com.red_escuela.backend.identity.usecase.student.ListStudentsUseCase;
 import com.red_escuela.backend.identity.usecase.student.ReactivateStudentCommand;
@@ -32,6 +33,8 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.util.List;
+
 @RestController
 @RequestMapping("/students")
 public class StudentController {
@@ -42,11 +45,14 @@ public class StudentController {
     private final ReactivateStudentUseCase reactivateStudentUseCase;
     private final UpdateStudentUseCase updateStudentUseCase;
     private final SensitiveFieldVisibility sensitiveFieldVisibility;
+    private final ListStudentCohortCodesUseCase listStudentCohortCodesUseCase;
 
     public StudentController(ListStudentsUseCase listStudentsUseCase, GetStudentRecordUseCase getStudentRecordUseCase,
                               WithdrawStudentUseCase withdrawStudentUseCase, ResetStudentPasswordUseCase resetStudentPasswordUseCase,
                               ReactivateStudentUseCase reactivateStudentUseCase, UpdateStudentUseCase updateStudentUseCase,
-                              SensitiveFieldVisibility sensitiveFieldVisibility) {
+                              SensitiveFieldVisibility sensitiveFieldVisibility,
+                              ListStudentCohortCodesUseCase listStudentCohortCodesUseCase) {
+        this.listStudentCohortCodesUseCase = listStudentCohortCodesUseCase;
         this.listStudentsUseCase = listStudentsUseCase;
         this.getStudentRecordUseCase = getStudentRecordUseCase;
         this.withdrawStudentUseCase = withdrawStudentUseCase;
@@ -62,9 +68,17 @@ public class StudentController {
             @RequestParam(required = false) StatusType status,
             @RequestParam(required = false) StudentOnboardingStatus onboardingStatus,
             @RequestParam(required = false) String search,
+            @RequestParam(required = false) String cohort,
+            @RequestParam(defaultValue = "false") boolean withoutCohort,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "25") int size) {
-        return listStudentsUseCase.list(new ListStudentsCommand(status, onboardingStatus == null ? null : onboardingStatus.name(), search, page, size, sensitiveFieldVisibility.currentActorSeesStudentWithdrawalReason()));
+        return listStudentsUseCase.list(new ListStudentsCommand(status, onboardingStatus == null ? null : onboardingStatus.name(), search, page, size, sensitiveFieldVisibility.currentActorSeesStudentWithdrawalReason(), cohort, withoutCohort));
+    }
+
+    @GetMapping("/cohort-codes")
+    @RequiresPermission(code = "identity.read_students")
+    public List<String> listCohortCodes() {
+        return listStudentCohortCodesUseCase.list();
     }
 
     @GetMapping("/{id}")

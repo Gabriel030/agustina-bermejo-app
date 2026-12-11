@@ -51,7 +51,7 @@ class AuthorizationRequestInboxIT extends AbstractRefundIT {
     }
 
     private long seededRequest(Person requester, BillingOperationType type, LocalDate expiresOn) {
-        long id = inTransaction(() -> authorizationRequests.save(AuthorizationRequest.open(type, "{}", AuthorizationRole.DIRECTOR, "Pedido sembrado " + type, entityManager.find(Person.class, requester.getId()),
+        long id = inTransaction(() -> authorizationRequests.save(AuthorizationRequest.open(type, "{}", AuthorizationRole.DIRECTOR, "Pedido sembrado " + type, requester.getId(),
                 expiresOn, Instant.now())).getId());
         seededRequestIds.add(id);
         return id;

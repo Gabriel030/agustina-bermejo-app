@@ -46,6 +46,10 @@ public final class StudentSpecifications {
         };
     }
 
+    public static Specification<Student> withIdIn(java.util.Collection<Long> ids) {
+        return (root, query, cb) -> ids.isEmpty() ? cb.disjunction() : root.get("id").in(ids);
+    }
+
     public static Specification<Student> withSearch(String q) {
         return (root, query, cb) -> {
             if (q == null || q.isBlank()) return cb.conjunction();

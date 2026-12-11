@@ -1,6 +1,5 @@
 package com.red_escuela.backend.billing.entity;
 
-import com.red_escuela.backend.identity.entity.Person;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
@@ -35,7 +34,6 @@ public class PaymentGatewayConfig {
     @Column(name = "updated_at", nullable = false)
     private LocalDateTime updatedAt;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "updated_by_id")
-    private Person updatedBy;
+    @Column(name = "updated_by_id")
+    private Long updatedByPersonId;
 }

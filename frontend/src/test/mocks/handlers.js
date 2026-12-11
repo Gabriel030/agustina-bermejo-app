@@ -772,6 +772,7 @@ export const handlers = [
     }),
   ),
   http.get(`${API}/students`, () => HttpResponse.json({ items: [], page: 0, size: 25, totalElements: 0 })),
+  http.get(`${API}/students/cohort-codes`, () => HttpResponse.json([])),
   http.get(`${API}/students/:id/documents`, () => HttpResponse.json([])),
   http.get(`${API}/students/:id/program-enrollments`, () => HttpResponse.json([])),
   http.get(`${API}/students/:id/course-enrollments`, () => HttpResponse.json([])),

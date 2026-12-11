@@ -91,7 +91,7 @@ class PaymentGatewayTransactionBoundaryIT extends AbstractIntegrationTest {
                 steps.run(() -> { });
                 return null;
             }).when(changeRecordingPort).recordChangeIfDifferent(any(), any(), any(), any());
-            updateConfig.update(new UpdatePaymentGatewayConfigRequest("nuevo.alias", "1234567890123456789012", "Titular Nuevo", true), actor);
+            updateConfig.update(new UpdatePaymentGatewayConfigRequest("nuevo.alias", "1234567890123456789012", "Titular Nuevo", true), actor.getId());
         });
 
         assertThat(firstConfigRow()).isEqualTo(configBefore);
@@ -102,7 +102,7 @@ class PaymentGatewayTransactionBoundaryIT extends AbstractIntegrationTest {
         long changesBefore = count("payment_gateway_config_change");
         Map<String, Object> configBefore = firstConfigRow();
 
-        updateConfig.update(new UpdatePaymentGatewayConfigRequest("alias.ok", "1234567890123456789012", "Titular Ok", true), actor);
+        updateConfig.update(new UpdatePaymentGatewayConfigRequest("alias.ok", "1234567890123456789012", "Titular Ok", true), actor.getId());
 
         Map<String, Object> config = firstConfigRow();
         assertThat(config.get("bank_alias")).isEqualTo("alias.ok");
@@ -128,7 +128,7 @@ class PaymentGatewayTransactionBoundaryIT extends AbstractIntegrationTest {
                 steps.run(() -> { });
                 return null;
             }).when(changeRecordingPort).recordChangeIfDifferent(any(), any(), any(), any());
-            uploadQrImage.upload(new MockMultipartFile("qr", "qr.png", "image/png", PNG), actor);
+            uploadQrImage.upload(new MockMultipartFile("qr", "qr.png", "image/png", PNG), actor.getId());
         });
 
         assertThat(firstConfigRow()).isEqualTo(configBefore);
@@ -140,7 +140,7 @@ class PaymentGatewayTransactionBoundaryIT extends AbstractIntegrationTest {
         long changesBefore = count("payment_gateway_config_change");
         Object pathBefore = firstConfigRow().get("qr_image_path");
 
-        uploadQrImage.upload(new MockMultipartFile("qr", "qr.png", "image/png", PNG), actor);
+        uploadQrImage.upload(new MockMultipartFile("qr", "qr.png", "image/png", PNG), actor.getId());
 
         String path = (String) firstConfigRow().get("qr_image_path");
         assertThat(path).isNotNull();
@@ -155,7 +155,7 @@ class PaymentGatewayTransactionBoundaryIT extends AbstractIntegrationTest {
 
     @Test
     void qrReplacementFailingWhileRecordingTheChangeKeepsThePreviousFileAndLeavesNoOrphan() throws IOException {
-        uploadQrImage.upload(new MockMultipartFile("qr", "qr.png", "image/png", PNG), actor);
+        uploadQrImage.upload(new MockMultipartFile("qr", "qr.png", "image/png", PNG), actor.getId());
         String previousPath = (String) firstConfigRow().get("qr_image_path");
         Map<String, Object> configBefore = firstConfigRow();
         List<String> filesBefore = storedQrFiles();
@@ -167,7 +167,7 @@ class PaymentGatewayTransactionBoundaryIT extends AbstractIntegrationTest {
                 steps.run(() -> { });
                 return null;
             }).when(changeRecordingPort).recordChangeIfDifferent(any(), any(), any(), any());
-            uploadQrImage.upload(new MockMultipartFile("qr", "qr2.png", "image/png", PNG), actor);
+            uploadQrImage.upload(new MockMultipartFile("qr", "qr2.png", "image/png", PNG), actor.getId());
         });
 
         assertThat(firstConfigRow()).isEqualTo(configBefore);
@@ -177,10 +177,10 @@ class PaymentGatewayTransactionBoundaryIT extends AbstractIntegrationTest {
 
     @Test
     void qrReplacementWithoutFailuresDeletesThePreviousFileAfterCommit() throws IOException {
-        uploadQrImage.upload(new MockMultipartFile("qr", "qr.png", "image/png", PNG), actor);
+        uploadQrImage.upload(new MockMultipartFile("qr", "qr.png", "image/png", PNG), actor.getId());
         String previousPath = (String) firstConfigRow().get("qr_image_path");
 
-        uploadQrImage.upload(new MockMultipartFile("qr", "qr2.png", "image/png", PNG), actor);
+        uploadQrImage.upload(new MockMultipartFile("qr", "qr2.png", "image/png", PNG), actor.getId());
 
         String newPath = (String) firstConfigRow().get("qr_image_path");
         assertThat(newPath).isNotEqualTo(previousPath);
