@@ -32,6 +32,13 @@ export function closureSheetPath(role, item) {
   return `/${role}/cierre-de-comision/${item.sectionId}?type=${item.sectionKind}`;
 }
 
+export function closureBackTarget(role, from) {
+  if (from?.includes('/inscriptos')) return { to: from, label: 'Volver a la comisión' };
+  if (from) return { to: from, label: 'Volver a Cierres de comisión' };
+  if (role === 'preceptor') return { to: '/preceptor/oferta-academica', label: 'Volver a Oferta académica' };
+  return { to: `/${role}/cierres-de-comision`, label: 'Volver a Cierres de comisión' };
+}
+
 export function firstInstructorLabel(names) {
   if (names.length === 0) return '—';
   return names.length === 1 ? names[0] : `${names[0]} +${names.length - 1}`;

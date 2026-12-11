@@ -4,11 +4,13 @@ import com.red_escuela.backend.academicstructure.dto.AcademicOfferingCycleRespon
 import com.red_escuela.backend.academicstructure.dto.CycleSectionResponse;
 import com.red_escuela.backend.academicstructure.entity.AcademicOfferingCycle;
 import com.red_escuela.backend.academicstructure.entity.AcademicOfferingCycleStatus;
+import com.red_escuela.backend.academicstructure.entity.CourseSectionModificationProposal;
 import com.red_escuela.backend.academicstructure.entity.SectionModificationProposal;
 import com.red_escuela.backend.academicstructure.entity.SectionScheduleSlot;
 import com.red_escuela.backend.academicstructure.exception.CycleNotFoundException;
 import com.red_escuela.backend.academicstructure.repository.AcademicOfferingCycleRepository;
 import com.red_escuela.backend.academicstructure.repository.CourseSubjectSectionRepository;
+import com.red_escuela.backend.academicstructure.repository.CourseSectionModificationProposalRepository;
 import com.red_escuela.backend.academicstructure.repository.SectionModificationProposalRepository;
 import com.red_escuela.backend.academicstructure.repository.SectionScheduleSlotRepository;
 import com.red_escuela.backend.academicstructure.repository.SubjectSectionRepository;
@@ -28,6 +30,7 @@ public class AcademicOfferingCycleReader {
     private final CourseSubjectSectionRepository courseSectionRepository;
     private final SectionScheduleSlotRepository slotRepository;
     private final SectionModificationProposalRepository proposalRepository;
+    private final CourseSectionModificationProposalRepository courseProposalRepository;
     private final CycleSectionPreceptorsResolver preceptorsResolver;
 
     public AcademicOfferingCycleReader(
@@ -36,6 +39,7 @@ public class AcademicOfferingCycleReader {
             CourseSubjectSectionRepository courseSectionRepository,
             SectionScheduleSlotRepository slotRepository,
             SectionModificationProposalRepository proposalRepository,
+            CourseSectionModificationProposalRepository courseProposalRepository,
             CycleSectionPreceptorsResolver preceptorsResolver
     ) {
         this.cycleRepository = cycleRepository;
@@ -43,6 +47,7 @@ public class AcademicOfferingCycleReader {
         this.courseSectionRepository = courseSectionRepository;
         this.slotRepository = slotRepository;
         this.proposalRepository = proposalRepository;
+        this.courseProposalRepository = courseProposalRepository;
         this.preceptorsResolver = preceptorsResolver;
     }
 
@@ -112,9 +117,13 @@ public class AcademicOfferingCycleReader {
         var slotsBySection = ids.isEmpty() ? Map.<Long, List<SectionScheduleSlot>>of()
                 : slotRepository.findByCourseSectionIdInOrderByIdAsc(ids).stream()
                         .collect(Collectors.groupingBy(sl -> sl.getCourseSection().getId()));
+        var proposalBySection = ids.isEmpty() ? Map.<Long, CourseSectionModificationProposal>of()
+                : courseProposalRepository.findLatestByCourseSectionIds(ids).stream()
+                        .collect(Collectors.toMap(p -> p.getCourseSection().getId(), p -> p));
         var preceptorsBySection = preceptorsResolver.resolveForCourseSections(ids);
         return sections.stream()
                 .map(s -> CycleSectionResponse.fromCourseSection(s, slotsBySection.getOrDefault(s.getId(), List.of()),
+                        proposalBySection.get(s.getId()),
                         preceptorsBySection.getOrDefault(s.getId(), List.of())))
                 .toList();
     }
