@@ -77,6 +77,7 @@ const ACTIONS = {
   PRECEPTOR_COVERAGE_ENDED: ['Reemplazo temporal de preceptor finalizado antes de tiempo', 'warning'],
   PRECEPTOR_COVERAGE_CANCELLED: ['Reemplazo temporal de preceptor cancelado', 'warning'],
   DOCUMENT_SETTINGS_CHANGED: ['Configuración de emisión de documentos modificada', 'accent'],
+  LISTING_EXPORTED: ['Listado exportado', 'neutral'],
 };
 
 const ENTITIES = {
@@ -105,6 +106,9 @@ const ENTITIES = {
   ATTENDANCE_CHANGE_REQUEST: 'Solicitud de cambio de asistencia',
   PRECEPTOR_ASSIGNMENT: 'Asignación de preceptor',
   PRECEPTOR_COVERAGE: 'Reemplazo temporal de preceptor',
+  STUDENT_LISTING: 'Padrón de alumnos',
+  PROSPECT_LISTING: 'Listado de interesados',
+  PROGRAM_APPLICATION_LISTING: 'Solicitudes de ingreso',
 };
 
 const ROLES = {

@@ -38,8 +38,7 @@ public class StudentPageReader {
         this.missingDocumentsPort = missingDocumentsPort;
     }
 
-    public PageResponse<StudentResponse> readPage(StatusType status, String onboardingStatus, String search,
-                                                  int page, int size, boolean includeWithdrawalReason) {
+    public static Specification<Student> specificationOf(StatusType status, String onboardingStatus, String search) {
         StudentOnboardingStatus effectiveOnboarding = onboardingStatus == null
                 ? StudentOnboardingStatus.CONFIRMADO
                 : StudentOnboardingStatus.valueOf(onboardingStatus);
@@ -51,6 +50,12 @@ public class StudentPageReader {
         if (effectiveOnboarding == StudentOnboardingStatus.CONFIRMADO) {
             spec = spec.and(StudentSpecifications.withRole(STUDENT_ROLE));
         }
+        return spec;
+    }
+
+    public PageResponse<StudentResponse> readPage(StatusType status, String onboardingStatus, String search,
+                                                  int page, int size, boolean includeWithdrawalReason) {
+        Specification<Student> spec = specificationOf(status, onboardingStatus, search);
 
         int boundedPage = Math.max(page, 0);
         int boundedSize = Math.min(Math.max(size, 1), PageResponse.MAX_SIZE);
