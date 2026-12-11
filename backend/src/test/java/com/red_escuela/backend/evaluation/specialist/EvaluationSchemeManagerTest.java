@@ -64,6 +64,24 @@ class EvaluationSchemeManagerTest extends AbstractIntegrationTest {
     }
 
     @Test
+    void schemeWithoutFinalRejectsAPromotionGrade() {
+        assertThatThrownBy(() -> evaluationSchemeService.create(
+                new CreateEvaluationSchemeRequest("Sin final promocional", 2, false, null, null,
+                        BigDecimal.valueOf(4.0), BigDecimal.valueOf(7.0), BigDecimal.valueOf(7.0), null, null)))
+                .isInstanceOf(InvalidEvaluationSchemeException.class);
+    }
+
+    @Test
+    void schemeWithoutFinalAndNoPromotionGradeIsCreated() {
+        EvaluationScheme created = evaluationSchemeService.create(
+                new CreateEvaluationSchemeRequest("Sin final aprueba con 4", 2, false, null, null,
+                        BigDecimal.valueOf(4.0), BigDecimal.valueOf(4.0), null, null, null));
+
+        assertThat(created.getPromotionMinGrade()).isNull();
+        assertThat(created.getMinApprovalGrade()).isEqualTo(Grade.of(BigDecimal.valueOf(4.0)));
+    }
+
+    @Test
     void createPersistsANewScheme() {
         EvaluationScheme scheme = evaluationSchemeService.create(validRequest("Reglamento 2026"));
 

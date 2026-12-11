@@ -7,8 +7,8 @@ export const routes = {
   public: [],
   shared: [],
   role: [
-    { roles: ['docente'], path: 'tomar-asistencia', element: <DocenteTomarAsistencia /> },
-    { roles: ['preceptor', 'administrativo', 'director'], path: 'solicitudes-de-asistencia', element: <SolicitudesAsistencia /> },
-    { roles: ['preceptor', 'administrativo', 'director'], path: 'asistencia/en-riesgo', element: <AttendanceRiskListPage /> },
+    { roles: ['docente'], path: 'tomar-asistencia', trail: [['Tomar asistencia']], element: <DocenteTomarAsistencia /> },
+    { roles: ['preceptor', 'administrativo', 'director'], path: 'solicitudes-de-asistencia', trail: [['Solicitudes de asistencia']], element: <SolicitudesAsistencia /> },
+    { roles: ['preceptor', 'administrativo', 'director'], path: 'asistencia/en-riesgo', trail: [['Alumnos en riesgo']], element: <AttendanceRiskListPage /> },
   ],
 };

@@ -8,5 +8,5 @@ const InformativeSessionsManagement = lazyPage(
 export const routes = {
   public: [],
   shared: [],
-  role: [{ roles: ['preceptor', 'director'], path: 'reuniones-informativas', element: <InformativeSessionsManagement /> }],
+  role: [{ roles: ['preceptor', 'director'], path: 'reuniones-informativas', trail: [['Reuniones informativas']], element: <InformativeSessionsManagement /> }],
 };

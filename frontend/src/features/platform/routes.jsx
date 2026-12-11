@@ -8,7 +8,7 @@ export const routes = {
   shared: [],
   role: [
     { roles: ['platform_admin'], path: 'inicio', element: <Navigate to="/platform_admin/primer-director" replace /> },
-    { roles: ['platform_admin'], path: 'modulos', element: <ModulosPlataforma /> },
-    { roles: ['platform_admin'], path: 'primer-director', element: <PrimerDirector /> },
+    { roles: ['platform_admin'], path: 'modulos', trail: [['Módulos']], element: <ModulosPlataforma /> },
+    { roles: ['platform_admin'], path: 'primer-director', trail: [['Primer director']], element: <PrimerDirector /> },
   ],
 };

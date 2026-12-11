@@ -1,4 +1,3 @@
-import { ArrowLeft } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import { LoadErrorState } from '@/components/LoadErrorState';
 import { PageContainer } from '@/components/PageContainer';
@@ -14,17 +13,6 @@ const MANAGE_PERMISSION = 'notification.manage_invitation_waves';
 const TITLE = 'Nueva oleada';
 const DESCRIPTION = 'Elegí a quiénes invitar y a qué ritmo. Al crearla queda como borrador: todavía no se envía ningún mail.';
 
-function BackLink({ to }) {
-  return (
-    <Button asChild variant="text" className="min-h-11 w-fit px-0 md:min-h-8">
-      <Link to={to}>
-        <ArrowLeft aria-hidden="true" />
-        Volver a Invitaciones
-      </Link>
-    </Button>
-  );
-}
-
 export function InvitationWaveCreatePage() {
   const navigate = useNavigate();
   const basePath = useInvitationsBasePath();
@@ -36,11 +24,8 @@ export function InvitationWaveCreatePage() {
 
   if (!canCreate) {
     return (
-      <PageContainer>
-        <BackLink to={basePath} />
-        <PageContainer title={TITLE}>
+      <PageContainer back={{ to: basePath, label: 'Volver a Invitaciones' }} title={TITLE}>
           <NoAccessState permission={MANAGE_PERMISSION} />
-        </PageContainer>
       </PageContainer>
     );
   }
@@ -90,11 +75,8 @@ export function InvitationWaveCreatePage() {
   }
 
   return (
-    <PageContainer>
-      <BackLink to={basePath} />
-      <PageContainer title={TITLE} description={DESCRIPTION}>
+    <PageContainer back={{ to: basePath, label: 'Volver a Invitaciones' }} title={TITLE} description={DESCRIPTION}>
         {content}
-      </PageContainer>
     </PageContainer>
   );
 }
