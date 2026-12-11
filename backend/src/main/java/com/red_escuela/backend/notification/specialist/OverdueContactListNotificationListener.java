@@ -27,7 +27,7 @@ public class OverdueContactListNotificationListener {
     @ApplicationModuleListener
     public void notifySecretariat(OverdueContactListUpdatedEvent event) {
         effectGuard.runEffectOnce(event, HANDLER, () -> eventPublisher.publishEvent(new BillingOperationNotification(
-                NotificationType.OVERDUE_CONTACT_LIST_UPDATED, messageOf(event.count(), event.newCount()), List.of(NotificationTopic.ENROLLMENT_SECRETARIAT),
+                NotificationType.OVERDUE_CONTACT_LIST_UPDATED, messageOf(event.count(), event.newCount()), List.of(NotificationTopic.COLLECTION_SUPERVISION),
                 RELATED_ENTITY_TYPE, null)));
     }
 

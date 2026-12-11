@@ -188,7 +188,7 @@ class AdvanceEnrollmentFeeLifecycleIT extends AbstractAdvanceEnrollmentFeeTest {
     void characterizationWhenTheEnrollmentWindowOpensInSeptemberTheNextYearFeeBlocksCurrentYearCertificatesWithoutAnyAdvanceRequest() {
         Setup setup = september(java.time.LocalDateTime.of(2027, 9, 1, 0, 0));
         today(date(2027, 3, 3));
-        var enrollment = transactionTemplate.execute(status -> entityManager.find(com.red_escuela.backend.enrollment.entity.ProgramEnrollment.class, setup.enrollment()));
+        var enrollment = transactionTemplate.execute(status -> programEnrollmentFinder.requireBilling(setup.enrollment()));
         assertThatThrownBy(() -> requirementService.requireForCurrentPeriod(enrollment, com.red_escuela.backend.billing.planning.domain.EnrollmentFeeRequirementScope.CERTIFICATE));
         markAllEnrollmentFees(setup.enrollment(), InvoicePaymentStatus.PAID);
         today(date(2027, 10, 10));

@@ -5,7 +5,10 @@ import com.red_escuela.backend.academicstructure.dto.UpdateCourseSubjectRequest;
 import com.red_escuela.backend.academicstructure.entity.Course;
 import com.red_escuela.backend.academicstructure.entity.CourseSubject;
 import com.red_escuela.backend.shared.domain.StatusType;
+import com.red_escuela.backend.academicstructure.api.SectionEvaluationSetupPort;
 import com.red_escuela.backend.academicstructure.domain.CourseNotFoundException;
+import com.red_escuela.backend.academicstructure.exception.SubjectEvaluationSchemeLockedException;
+import com.red_escuela.backend.academicstructure.repository.CourseSubjectSectionRepository;
 import com.red_escuela.backend.academicstructure.exception.CourseSubjectNotFoundException;
 import com.red_escuela.backend.academicstructure.repository.CourseRepository;
 import com.red_escuela.backend.academicstructure.repository.CourseSubjectRepository;
@@ -20,9 +23,16 @@ public class CourseSubjectService {
     private final CourseSubjectRepository courseSubjectRepository;
     private final CourseRepository courseRepository;
 
-    public CourseSubjectService(CourseSubjectRepository courseSubjectRepository, CourseRepository courseRepository) {
+    private final CourseSubjectSectionRepository courseSectionRepository;
+    private final SectionEvaluationSetupPort evaluationSetupPort;
+
+    public CourseSubjectService(CourseSubjectRepository courseSubjectRepository, CourseRepository courseRepository,
+                                CourseSubjectSectionRepository courseSectionRepository,
+                                SectionEvaluationSetupPort evaluationSetupPort) {
         this.courseSubjectRepository = courseSubjectRepository;
         this.courseRepository = courseRepository;
+        this.courseSectionRepository = courseSectionRepository;
+        this.evaluationSetupPort = evaluationSetupPort;
     }
 
     @Transactional
@@ -30,8 +40,13 @@ public class CourseSubjectService {
         Course course = courseRepository.findById(courseId)
                 .orElseThrow(() -> new CourseNotFoundException(courseId));
 
+        if (request.evaluationSchemeId() != null) {
+            evaluationSetupPort.requireEvaluationSchemeExists(request.evaluationSchemeId());
+        }
         CourseSubject courseSubject = new CourseSubject();
         courseSubject.setCourse(course);
+        courseSubject.setEvaluationSchemeId(request.evaluationSchemeId());
+        courseSubject.setPeriodType(request.periodType());
         courseSubject.setName(request.name());
         courseSubject.setSortOrder(request.sortOrder());
         courseSubject.setWeeklyWorkload(request.weeklyWorkload());
@@ -59,7 +74,23 @@ public class CourseSubjectService {
         if (request.qualificationType() != null) {
             courseSubject.setQualificationType(request.qualificationType());
         }
+        if (request.evaluationSchemeId() != null && !request.evaluationSchemeId().equals(courseSubject.getEvaluationSchemeId())) {
+            requireEvaluationSchemeReassignable(courseSubject);
+            evaluationSetupPort.requireEvaluationSchemeExists(request.evaluationSchemeId());
+            courseSubject.setEvaluationSchemeId(request.evaluationSchemeId());
+        }
+        if (request.periodType() != null) {
+            courseSubject.setPeriodType(request.periodType());
+        }
         return courseSubjectRepository.save(courseSubject);
+    }
+
+    private void requireEvaluationSchemeReassignable(CourseSubject courseSubject) {
+        boolean hasGrades = courseSectionRepository.findByCourseSubjectId(courseSubject.getId()).stream()
+                .anyMatch(section -> evaluationSetupPort.hasGradesLoadedInCourseSection(section.getId()));
+        if (hasGrades) {
+            throw new SubjectEvaluationSchemeLockedException(courseSubject.getId());
+        }
     }
 
     public List<CourseSubject> listByCourse(Long courseId, StatusType status) {

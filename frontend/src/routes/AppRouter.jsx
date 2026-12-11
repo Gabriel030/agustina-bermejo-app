@@ -10,6 +10,7 @@ import { AnyAuthenticatedRoute } from '@/routes/AnyAuthenticatedRoute';
 import { ROLE_CONFIG } from '@/routes/roleConfig';
 import { firstRealPage, pageLabel } from '@/routes/menuAccess';
 import { ModuleGate, SharedModuleGate } from '@/routes/ModuleGate';
+import { PermissionGate } from '@/routes/PermissionGate';
 import { PUBLIC_ROUTES, SHARED_ROUTES, roleRoutesFor } from '@/routes/featureRoutes';
 import { Card } from '@/components/Card';
 import { OfflineState } from '@/pwa/OfflineState';
@@ -46,7 +47,7 @@ function renderRoleRoutes(role, pages) {
   const routes = roleRoutesFor(role);
   const covered = new Set(routes.map((route) => route.path));
   return [
-    ...routes.map(({ path, element }) => <Route key={path} path={path} element={<ModuleGate role={role} path={path}>{element}</ModuleGate>} />),
+    ...routes.map(({ path, element }) => <Route key={path} path={path} element={<ModuleGate role={role} path={path}><PermissionGate role={role} path={path}>{element}</PermissionGate></ModuleGate>} />),
     ...pages
       .filter((page) => !covered.has(page))
       .map((page) => <Route key={page} path={page} element={placeholderElement(role, page, pages)} />),

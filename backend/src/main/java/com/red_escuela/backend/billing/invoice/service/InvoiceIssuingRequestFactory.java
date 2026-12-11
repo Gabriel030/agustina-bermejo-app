@@ -10,7 +10,7 @@ import com.red_escuela.backend.billing.invoice.domain.issuing.InvoiceIssuingRequ
 import com.red_escuela.backend.billing.planning.domain.PlannedInvoice;
 import com.red_escuela.backend.billing.planning.domain.YearCycle;
 import com.red_escuela.backend.enrollment.api.CourseEnrollmentBilling;
-import com.red_escuela.backend.enrollment.entity.ProgramEnrollment;
+import com.red_escuela.backend.enrollment.api.ProgramEnrollmentBilling;
 import com.red_escuela.backend.shared.domain.NonNegativeMoney;
 import com.red_escuela.backend.shared.domain.statemachine.StatusChangeActor;
 
@@ -36,18 +36,18 @@ public final class InvoiceIssuingRequestFactory {
                 InvoiceIssuingReason.COURSE_ADMISSION, null, null, null, false, null, null, null, null, null, actor());
     }
 
-    public static InvoiceIssuingRequest createProgramEnrollmentRequest(ProgramEnrollment enrollment, PaymentPlanSelection selection, PlannedInvoice planned,
+    public static InvoiceIssuingRequest createProgramEnrollmentRequest(ProgramEnrollmentBilling enrollment, PaymentPlanSelection selection, PlannedInvoice planned,
                                                                        InvoiceIssuingReason reason) {
-        return new InvoiceIssuingRequest(enrollment.getStudent().getId(), enrollment.getId(), null, enrollment.getProgram().getId(), null,
-                enrollment.getProgramCohort() == null ? null : enrollment.getProgramCohort().getId(),
+        return new InvoiceIssuingRequest(enrollment.studentId(), enrollment.id(), null, enrollment.programId(), null,
+                enrollment.cohortId(),
                 planned.kind(), planned.period(), planned.dueDate(), planned.priceDate(), reason, selection == null ? null : selection.getId(),
                 planned.templateId(), planned.slot(), planned.entry(), null, null, null, null, null, actor());
     }
 
-    public static InvoiceIssuingRequest createAdvanceEnrollmentFeeRequest(ProgramEnrollment enrollment, PaymentPlanSelection selection, PlannedInvoice planned,
+    public static InvoiceIssuingRequest createAdvanceEnrollmentFeeRequest(ProgramEnrollmentBilling enrollment, PaymentPlanSelection selection, PlannedInvoice planned,
                                                                           StatusChangeActor requestedBy) {
-        return new InvoiceIssuingRequest(enrollment.getStudent().getId(), enrollment.getId(), null, enrollment.getProgram().getId(), null,
-                enrollment.getProgramCohort() == null ? null : enrollment.getProgramCohort().getId(),
+        return new InvoiceIssuingRequest(enrollment.studentId(), enrollment.id(), null, enrollment.programId(), null,
+                enrollment.cohortId(),
                 planned.kind(), planned.period(), planned.dueDate(), planned.priceDate(), InvoiceIssuingReason.ENROLLMENT_FEE_ADVANCE,
                 selection == null ? null : selection.getId(), planned.templateId(), planned.slot(), false, null, null, null, null, null, requestedBy);
     }
@@ -59,9 +59,9 @@ public final class InvoiceIssuingRequestFactory {
                 null, null, false, null, null, null, null, null, actor());
     }
 
-    public static InvoiceIssuingRequest createProgramAdHocRequest(ProgramEnrollment enrollment, FeeType feeType, LocalDate dueDate, NonNegativeMoney amount,
+    public static InvoiceIssuingRequest createProgramAdHocRequest(ProgramEnrollmentBilling enrollment, FeeType feeType, LocalDate dueDate, NonNegativeMoney amount,
                                                                   String description, Long subjectId, Long examBoardRegistrationId, String idempotencyKey) {
-        return new InvoiceIssuingRequest(enrollment.getStudent().getId(), enrollment.getId(), null, enrollment.getProgram().getId(), null, null, feeType,
+        return new InvoiceIssuingRequest(enrollment.studentId(), enrollment.id(), null, enrollment.programId(), null, null, feeType,
                 YearMonth.from(dueDate), dueDate, dueDate, InvoiceIssuingReason.AD_HOC_CHARGE, null, null, null, false, amount, description, subjectId,
                 examBoardRegistrationId, idempotencyKey, actor());
     }

@@ -59,6 +59,13 @@ public class Subject {
     @Column(name = "rejection_reason", length = 500)
     private String rejectionReason;
 
+    @Column(name = "evaluation_scheme_id")
+    private Long evaluationSchemeId;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "period_type")
+    private SubjectPeriodType periodType;
+
     public void requireEditable() {
         if (status == SubjectStatus.PENDING_APPROVAL) {
             throw new SubjectInvalidTransitionException(id, status, "editar");

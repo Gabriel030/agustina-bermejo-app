@@ -7,6 +7,7 @@ const TYPE_CHIPS = [
   { type: 'CLASS', label: 'Clases' },
   { type: 'HOLIDAY', label: 'Feriados' },
   { type: 'EXAM_BOARD', label: 'Mesas' },
+  { type: 'EVALUATION', label: 'Evaluaciones' },
 ];
 
 export function CalendarFilters({ activeTypes, counts, subject, subjects, onToggleType, onChangeSubject }) {

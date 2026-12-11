@@ -3,8 +3,10 @@ package com.red_escuela.backend.academicrecord.controller;
 import com.red_escuela.backend.academicrecord.dto.StudentAttendanceResponse;
 import com.red_escuela.backend.academicrecord.dto.StudentAttendanceRiskResponse;
 import com.red_escuela.backend.academicrecord.dto.StudentCourseSectionEnrollmentResponse;
+import com.red_escuela.backend.academicrecord.dto.StudentEvaluationDatesResponse;
 import com.red_escuela.backend.academicrecord.dto.StudentGradeItemResponse;
 import com.red_escuela.backend.academicrecord.usecase.ListMyCourseEnrollmentAttendanceUseCase;
+import com.red_escuela.backend.academicrecord.usecase.ListMyCourseEnrollmentEvaluationDatesUseCase;
 import com.red_escuela.backend.academicrecord.usecase.ListMyCourseEnrollmentGradeItemsUseCase;
 import com.red_escuela.backend.academicrecord.usecase.ListMyCourseSectionEnrollmentsUseCase;
 import com.red_escuela.backend.academicrecord.usecase.ReadMyCourseEnrollmentAttendanceRiskUseCase;
@@ -27,6 +29,7 @@ public class MeCourseSectionEnrollmentController {
     private final ListMyCourseEnrollmentAttendanceUseCase listMyCourseEnrollmentAttendanceUseCase;
     private final ReadMyCourseEnrollmentAttendanceRiskUseCase readMyCourseEnrollmentAttendanceRiskUseCase;
     private final ListMyCourseEnrollmentGradeItemsUseCase listMyCourseEnrollmentGradeItemsUseCase;
+    private final ListMyCourseEnrollmentEvaluationDatesUseCase listMyCourseEnrollmentEvaluationDatesUseCase;
 
     public MeCourseSectionEnrollmentController(
             CurrentStudentService currentStudentService,
@@ -34,13 +37,15 @@ public class MeCourseSectionEnrollmentController {
             ReadMyCourseSectionEnrollmentUseCase readMyCourseSectionEnrollmentUseCase,
             ListMyCourseEnrollmentAttendanceUseCase listMyCourseEnrollmentAttendanceUseCase,
             ReadMyCourseEnrollmentAttendanceRiskUseCase readMyCourseEnrollmentAttendanceRiskUseCase,
-            ListMyCourseEnrollmentGradeItemsUseCase listMyCourseEnrollmentGradeItemsUseCase) {
+            ListMyCourseEnrollmentGradeItemsUseCase listMyCourseEnrollmentGradeItemsUseCase,
+            ListMyCourseEnrollmentEvaluationDatesUseCase listMyCourseEnrollmentEvaluationDatesUseCase) {
         this.currentStudentService = currentStudentService;
         this.listMyCourseSectionEnrollmentsUseCase = listMyCourseSectionEnrollmentsUseCase;
         this.readMyCourseSectionEnrollmentUseCase = readMyCourseSectionEnrollmentUseCase;
         this.listMyCourseEnrollmentAttendanceUseCase = listMyCourseEnrollmentAttendanceUseCase;
         this.readMyCourseEnrollmentAttendanceRiskUseCase = readMyCourseEnrollmentAttendanceRiskUseCase;
         this.listMyCourseEnrollmentGradeItemsUseCase = listMyCourseEnrollmentGradeItemsUseCase;
+        this.listMyCourseEnrollmentEvaluationDatesUseCase = listMyCourseEnrollmentEvaluationDatesUseCase;
     }
 
     @GetMapping
@@ -66,5 +71,10 @@ public class MeCourseSectionEnrollmentController {
     @GetMapping("/{id}/grade-items")
     public List<StudentGradeItemResponse> myGrades(@PathVariable Long id) {
         return listMyCourseEnrollmentGradeItemsUseCase.list(currentStudentService.resolveCurrentStudent().getId(), id);
+    }
+
+    @GetMapping("/{id}/evaluation-dates")
+    public StudentEvaluationDatesResponse myEvaluationDates(@PathVariable Long id) {
+        return listMyCourseEnrollmentEvaluationDatesUseCase.list(currentStudentService.resolveCurrentStudent().getId(), id);
     }
 }

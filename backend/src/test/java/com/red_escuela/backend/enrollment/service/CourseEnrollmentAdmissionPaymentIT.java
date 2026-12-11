@@ -39,10 +39,13 @@ import org.springframework.security.authentication.TestingAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.transaction.support.TransactionTemplate;
+import com.red_escuela.backend.billing.debtblock.domain.DebtBlockException;
+import com.red_escuela.backend.shared.module.DebtBlockContext;
 
 import java.math.BigDecimal;
 import java.time.Duration;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.YearMonth;
 import java.util.List;
 import com.red_escuela.backend.billing.payment.exception.ReceiptMustCoverOldestInvoicesFirstException;
@@ -67,6 +70,7 @@ class CourseEnrollmentAdmissionPaymentIT extends AbstractIntegrationTest {
     @Autowired private CourseEnrollmentAdmissionPaymentListener admissionPaymentListener;
     @Autowired private RoleRepository roleRepository;
     @Autowired private TransactionTemplate transactionTemplate;
+    @Autowired private com.red_escuela.backend.billing.debtblock.repository.DebtBlockExceptionRepository debtBlockExceptionRepository;
     @Autowired private PreviewCashPaymentUseCase previewCashPaymentUseCase;
     @Autowired private RegisterCashPaymentUseCase registerCashPaymentUseCase;
     @Autowired private EntityManager entityManager;
@@ -152,12 +156,12 @@ class CourseEnrollmentAdmissionPaymentIT extends AbstractIntegrationTest {
         CourseEnrollmentApplication application = legacySeeder.requestWithLegacyReceipt(student.getId(), course.getId());
         Long invoiceId = application.getInvoiceId();
 
-        var first = approvePaymentReceiptUseCase.approve(application.getPaymentReceiptId(), admin, PaymentVerification.none());
+        var first = approvePaymentReceiptUseCase.approve(application.getPaymentReceiptId(), admin.getId(), PaymentVerification.none());
 
         assertThat(first.getStatus()).isEqualTo(BankTransferReceiptStatus.APPLIED_TO_DEBT);
         assertThat(courseEnrollmentRepository.findByStudentId(student.getId())).isEmpty();
         var second = uploadPaymentReceiptUseCase.upload(invoiceId, student.getId(), new MockMultipartFile("comprobante", "comprobante.pdf", "application/pdf", "%PDF-1.4 contenido de prueba".getBytes()));
-        approvePaymentReceiptUseCase.approve(second.getId(), admin, PaymentVerification.none());
+        approvePaymentReceiptUseCase.approve(second.getId(), admin.getId(), PaymentVerification.none());
 
         awaitEnrollments(student, 1);
         assertThat(invoiceRepository.findById(invoiceId).orElseThrow().getPaymentStatus()).isEqualTo(InvoicePaymentStatus.PAID);
@@ -173,7 +177,7 @@ class CourseEnrollmentAdmissionPaymentIT extends AbstractIntegrationTest {
         CourseEnrollmentApplication application = request(student, course);
         Long invoiceId = application.getInvoiceId();
 
-        approvePaymentReceiptUseCase.approve(application.getPaymentReceiptId(), admin, PaymentVerification.none());
+        approvePaymentReceiptUseCase.approve(application.getPaymentReceiptId(), admin.getId(), PaymentVerification.none());
 
         awaitEnrollments(student, 1);
         Long enrollmentId = courseEnrollmentRepository.findByStudentId(student.getId()).get(0).getId();
@@ -187,8 +191,22 @@ class CourseEnrollmentAdmissionPaymentIT extends AbstractIntegrationTest {
         Student student = persistStudent();
         Course course = persistPricedCourse();
         persistOverdueInstallment(student);
+        transactionTemplate.executeWithoutResult(status -> debtBlockExceptionRepository.saveAndFlush(
+                DebtBlockException.grant(student.getId(), DebtBlockContext.SUBJECT_ENROLLMENT, "habilitacion de prueba", LocalDateTime.now(), null)));
 
         assertThatThrownBy(() -> request(student, course)).isInstanceOf(ReceiptMustCoverOldestInvoicesFirstException.class);
+
+        assertThat(applicationRepository.findByStudentIdOrderByIdDesc(student.getId())).isEmpty();
+    }
+
+    @Test
+    @Tag("D-553")
+    void requestingACourseWithAnOverdueInstallmentNotIncludedIsRejectedByTheDebtBlockAndLeavesNothingBehind() {
+        Student student = persistStudent();
+        Course course = persistPricedCourse();
+        persistOverdueInstallment(student);
+
+        assertThatThrownBy(() -> request(student, course)).isInstanceOf(com.red_escuela.backend.billing.debtblock.exception.SubjectEnrollmentBlockedByDebtException.class);
 
         assertThat(applicationRepository.findByStudentIdOrderByIdDesc(student.getId())).isEmpty();
     }
@@ -204,7 +222,7 @@ class CourseEnrollmentAdmissionPaymentIT extends AbstractIntegrationTest {
         CourseEnrollmentApplication application = applicationService.requestWithPayment(signedInAs(student), new CreateCourseEnrollmentRequest(course.getId(), null),
                 transferReceiptOf(25000, List.of(overdue.getId())), newIdempotencyKey());
 
-        approvePaymentReceiptUseCase.approve(application.getPaymentReceiptId(), admin, PaymentVerification.none());
+        approvePaymentReceiptUseCase.approve(application.getPaymentReceiptId(), admin.getId(), PaymentVerification.none());
 
         awaitEnrollments(student, 1);
         assertThat(invoiceRepository.findById(overdue.getId()).orElseThrow().getPaymentStatus()).isEqualTo(InvoicePaymentStatus.PAID);
@@ -255,7 +273,7 @@ class CourseEnrollmentAdmissionPaymentIT extends AbstractIntegrationTest {
 
         assertThat(invoiceRepository.findById(invoiceId).orElseThrow().getPaymentStatus()).isEqualTo(InvoicePaymentStatus.PAYMENT_UNDER_REVIEW);
         assertThat(courseEnrollmentRepository.findByStudentId(student.getId())).isEmpty();
-        approvePaymentReceiptUseCase.approve(application.getPaymentReceiptId(), admin, PaymentVerification.none());
+        approvePaymentReceiptUseCase.approve(application.getPaymentReceiptId(), admin.getId(), PaymentVerification.none());
         awaitEnrollments(student, 1);
     }
 
@@ -279,7 +297,7 @@ class CourseEnrollmentAdmissionPaymentIT extends AbstractIntegrationTest {
         Person admin = persistAdministrative();
         CourseEnrollmentApplication application = request(student, course);
         Long invoiceId = application.getInvoiceId();
-        approvePaymentReceiptUseCase.approve(application.getPaymentReceiptId(), admin, PaymentVerification.none());
+        approvePaymentReceiptUseCase.approve(application.getPaymentReceiptId(), admin.getId(), PaymentVerification.none());
         awaitEnrollments(student, 1);
 
         transactionTemplate.executeWithoutResult(status -> admissionPaymentListener.confirmCourseEnrollmentOfPaidAdmission(AdmissionInvoicePaidEvent.paidFor(invoiceId)));
@@ -296,7 +314,7 @@ class CourseEnrollmentAdmissionPaymentIT extends AbstractIntegrationTest {
         CourseEnrollmentApplication application = request(student, course);
         Long invoiceId = application.getInvoiceId();
 
-        approvePaymentReceiptUseCase.approve(application.getPaymentReceiptId(), persistAdministrative(), PaymentVerification.none());
+        approvePaymentReceiptUseCase.approve(application.getPaymentReceiptId(), persistAdministrative().getId(), PaymentVerification.none());
 
         awaitEnrollments(student, 1);
         Long enrollmentId = courseEnrollmentRepository.findByStudentId(student.getId()).get(0).getId();
@@ -326,7 +344,7 @@ class CourseEnrollmentAdmissionPaymentIT extends AbstractIntegrationTest {
         Student student = persistStudent();
         CourseEnrollmentApplication application = request(student, course);
 
-        approvePaymentReceiptUseCase.approve(application.getPaymentReceiptId(), persistAdministrative(), PaymentVerification.none());
+        approvePaymentReceiptUseCase.approve(application.getPaymentReceiptId(), persistAdministrative().getId(), PaymentVerification.none());
 
         awaitEnrollments(student, 1);
         assertThat(courseEnrollmentRepository.findByStudentId(student.getId()).get(0).getStatus())

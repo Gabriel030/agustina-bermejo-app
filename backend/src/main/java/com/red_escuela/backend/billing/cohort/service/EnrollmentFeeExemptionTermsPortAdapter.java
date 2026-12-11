@@ -30,7 +30,7 @@ public class EnrollmentFeeExemptionTermsPortAdapter implements EnrollmentFeeExem
     public EnrollmentFeeExemptionTermsView requireTermsForExemption(Long templateId, Long programId, int slot, LocalDate effectiveOn) {
         ProgramYearBillingTemplate template = templateRepository.findById(templateId)
                 .orElseThrow(() -> new ProgramYearBillingTemplateNotFoundException(templateId));
-        if (!template.getProgram().getId().equals(programId)) {
+        if (!template.programId().equals(programId)) {
             throw new ProgramYearBillingTemplateMismatchException(template.getId());
         }
         YearEnrollmentFeeTerms terms = termsLookup.requireEnrollmentFeeTermsEffectiveOn(template.programId(), template.termId(), effectiveOn);

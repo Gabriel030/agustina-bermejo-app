@@ -75,9 +75,9 @@ public class SelectPaymentPlanForProgramTransaction {
         selection.setCreatedByPersonId(currentActorFinder.currentPersonId());
         PaymentPlanSelection saved = paymentPlanSelectionRepository.save(selection);
         if (isFirstSelection) {
-            cohortPromotionAcquirer.acquireWhenEligible(programEnrollment, saved);
-            programEnrollmentBillingSetup.assignTemplateIfMissing(programEnrollment);
-            invoiceGenerationService.issueInvoicesForNewPaymentPlan(programEnrollment, YearMonth.now(clock), LocalDate.now(clock));
+            cohortPromotionAcquirer.acquireWhenEligible(programEnrollmentFinder.requireBilling(programEnrollmentId), saved);
+            programEnrollmentBillingSetup.assignTemplateIfMissing(programEnrollmentId);
+            invoiceGenerationService.issueInvoicesForNewPaymentPlan(programEnrollmentFinder.requireBilling(programEnrollmentId), YearMonth.now(clock), LocalDate.now(clock));
         }
         return saved;
     }

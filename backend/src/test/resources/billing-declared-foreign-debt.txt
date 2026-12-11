@@ -1,0 +1,4 @@
+com.red_escuela.backend.billing.api.HistoricalProgramCohortRecorder
+com.red_escuela.backend.billing.entity.PaymentPlanSelection
+com.red_escuela.backend.billing.entity.ProgramYearBillingTemplate
+com.red_escuela.backend.billing.run.service.SelectPaymentPlanForProgramTransaction

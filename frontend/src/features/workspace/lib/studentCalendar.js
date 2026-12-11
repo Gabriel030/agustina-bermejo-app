@@ -1,6 +1,6 @@
 import { localIsoDate } from '@/lib/calendario';
 
-export const CALENDAR_EVENT_TYPES = ['CLASS', 'HOLIDAY', 'EXAM_BOARD'];
+export const CALENDAR_EVENT_TYPES = ['CLASS', 'HOLIDAY', 'EXAM_BOARD', 'EVALUATION'];
 const INSTITUTION_TIME_ZONE = 'America/Argentina/Buenos_Aires';
 const institutionDayFormat = new Intl.DateTimeFormat('en-CA', {
   timeZone: INSTITUTION_TIME_ZONE,
@@ -122,7 +122,7 @@ export function subjectNamesOf(events) {
 }
 
 export function countEventsByType(events, monthKey, subject) {
-  const counts = { CLASS: 0, HOLIDAY: 0, EXAM_BOARD: 0 };
+  const counts = { CLASS: 0, HOLIDAY: 0, EXAM_BOARD: 0, EVALUATION: 0 };
   events.forEach((event) => {
     if (!event.date.startsWith(monthKey)) return;
     if (event.type !== 'HOLIDAY' && subject && event.subjectName !== subject) return;

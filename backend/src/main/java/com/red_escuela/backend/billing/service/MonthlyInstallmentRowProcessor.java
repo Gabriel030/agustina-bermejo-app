@@ -10,7 +10,7 @@ import com.red_escuela.backend.billing.invoice.operation.InvoiceIssuingPreviewer
 import com.red_escuela.backend.billing.invoice.service.InvoiceIssuingRequestFactory;
 import com.red_escuela.backend.shared.domain.NonNegativeMoney;
 import org.springframework.transaction.interceptor.TransactionAspectSupport;
-import com.red_escuela.backend.enrollment.entity.ProgramEnrollment;
+import com.red_escuela.backend.enrollment.api.ProgramEnrollmentBilling;
 import com.red_escuela.backend.enrollment.api.ProgramEnrollmentFinder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
@@ -64,17 +64,17 @@ public class MonthlyInstallmentRowProcessor {
 
     @Transactional(propagation = Propagation.REQUIRES_NEW)
     public InstallmentIssuanceOutcome issueForProgramEnrollmentCatchingUp(Long enrollmentId, YearMonth month) {
-        ProgramEnrollment enrollment = programEnrollmentFinder.find(enrollmentId);
+        ProgramEnrollmentBilling enrollment = programEnrollmentFinder.requireBilling(enrollmentId);
         LocalDate today = LocalDate.now(clock);
-        InvoicePlanningContextLoader.PlanningContext context = contextLoader.load(enrollment, month, today);
+        InvoicePlanningContextLoader.PlanningContext context = contextLoader.load(enrollmentId, month, today);
         MonthlyInvoicePlan plan = planner.planInvoicesForMonth(context.facts(), InvoicePlanningScope.ALL, true);
         return outcome(plannedInvoiceIssuingService.issuePlannedProgramInvoices(enrollment, context.selection(), plan, InvoiceIssuingReason.REACTIVATION) > 0);
     }
 
     @Transactional(propagation = Propagation.REQUIRES_NEW)
     public int issueEnrollmentFeesOnly(Long enrollmentId, YearMonth month, LocalDate today) {
-        ProgramEnrollment enrollment = programEnrollmentFinder.find(enrollmentId);
-        InvoicePlanningContextLoader.PlanningContext context = contextLoader.load(enrollment, month, today);
+        ProgramEnrollmentBilling enrollment = programEnrollmentFinder.requireBilling(enrollmentId);
+        InvoicePlanningContextLoader.PlanningContext context = contextLoader.load(enrollmentId, month, today);
         MonthlyInvoicePlan plan = planner.planInvoicesForMonth(context.facts(), InvoicePlanningScope.ENROLLMENT_FEE_ONLY, true);
         return plannedInvoiceIssuingService.issuePlannedProgramInvoices(enrollment, context.selection(), plan, InvoiceIssuingReason.YEAR_CONFIGURATION_CHANGE);
     }
@@ -139,8 +139,8 @@ public class MonthlyInstallmentRowProcessor {
     }
 
     private ProgramMonthPlan planProgramMonth(Long enrollmentId, YearMonth month, LocalDate pricingDate, LocalDate issueDate) {
-        ProgramEnrollment enrollment = programEnrollmentFinder.find(enrollmentId);
-        InvoicePlanningContextLoader.PlanningContext context = contextLoader.load(enrollment, month, pricingDate, issueDate);
+        ProgramEnrollmentBilling enrollment = programEnrollmentFinder.requireBilling(enrollmentId);
+        InvoicePlanningContextLoader.PlanningContext context = contextLoader.load(enrollmentId, month, pricingDate, issueDate);
         return new ProgramMonthPlan(enrollment, context.selection(), planner.planInvoicesForMonth(context.facts(), InvoicePlanningScope.ALL));
     }
 
@@ -149,7 +149,7 @@ public class MonthlyInstallmentRowProcessor {
         return new CourseMonthPlan(context, courseMonthlyInvoicePlanner.planInvoicesForMonth(context.facts()));
     }
 
-    private record ProgramMonthPlan(ProgramEnrollment enrollment, PaymentPlanSelection selection, MonthlyInvoicePlan plan) {
+    private record ProgramMonthPlan(ProgramEnrollmentBilling enrollment, PaymentPlanSelection selection, MonthlyInvoicePlan plan) {
     }
 
     private record CourseMonthPlan(CourseInvoicePlanningContextLoader.CourseContext context, MonthlyInvoicePlan plan) {
