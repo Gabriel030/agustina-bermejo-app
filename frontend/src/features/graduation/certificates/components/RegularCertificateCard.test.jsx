@@ -203,6 +203,15 @@ describe('RegularCertificateCard', () => {
     expect(screen.queryByText(/\$/)).not.toBeInTheDocument();
   });
 
+  it('says the enrollment fee is missing when nothing is overdue', async () => {
+    mockState(stateBody({ state: 'UNAVAILABLE', unavailableType: 'PAYMENTS', enrollmentFeePending: true, staffConfirmationRequired: false }));
+    renderCard();
+
+    expect(await screen.findByText(/Falta pagar la matrícula/)).toBeInTheDocument();
+    expect(screen.queryByText(/Tenés pagos pendientes/)).not.toBeInTheDocument();
+    expect(await screen.findByRole('link', { name: 'Ver mis pagos' })).toHaveAttribute('href', '/alumno/pagos');
+  });
+
   it('does not link to the payments page when billing is off', async () => {
     server.use(
       http.get(`${API}/me/modules`, () =>

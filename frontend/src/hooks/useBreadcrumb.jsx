@@ -1,10 +1,12 @@
-import { useLocation, useParams, useSearchParams } from 'react-router-dom';
+import { generatePath, matchRoutes, useLocation, useParams, useSearchParams } from 'react-router-dom';
 import { useMiInscripcion, useMisCursos, useMisMatriculaciones, useMyCourseEnrollment } from '@/features/enrollment';
 import { useComisionesDictadas } from '@/features/academic-structure';
 import { useConfiguracionComision, useConfiguracionComisionStaff } from '@/features/evaluation';
 import { useLegajoAlumno } from '@/features/identity/hooks/useLegajoAlumno';
 import { useLegajoPersonal } from '@/features/identity/hooks/useLegajoPersonal';
 import { Skeleton } from '@/components/Skeleton';
+import { ROLE_ROUTES, SHARED_ROUTES } from '@/routes/featureRoutes';
+import { procedureOf } from '@/features/graduation/procedures/lib/procedures';
 
 const ETIQUETA_TAB_COMISION = {
   avisos: 'Avisos',
@@ -25,6 +27,20 @@ const ETIQUETA_TAB_PADRON = {
   bajas: 'Bajas',
 };
 
+function declaredTrail(pathname) {
+  const routes = [
+    ...ROLE_ROUTES.flatMap((route) => route.roles.map((role) => ({ path: `/${role}/${route.path}`, trail: route.trail, base: `/${role}/` }))),
+    ...SHARED_ROUTES.map((route) => ({ path: route.path, trail: route.trail, base: '/' })),
+  ];
+  const match = matchRoutes(routes, pathname)?.at(-1);
+  if (!Array.isArray(match?.route.trail)) return [];
+  const { base, trail } = match.route;
+  return trail.map(([label, to]) => {
+    if (!to) return { label };
+    return { label, to: generatePath(to.startsWith('/') ? to : `${base}${to}`, match.params) };
+  });
+}
+
 export function useBreadcrumb() {
   const location = useLocation();
   const params = useParams();
@@ -43,7 +59,7 @@ export function useBreadcrumb() {
   const { data: cursos } = useMisCursos(enDetallePagosCurso);
   const { data: carreras } = useMisMatriculaciones(enDetallePagosCarrera || enMatriculaAnticipada);
 
-  const enLegajoAlumno = /^\/(preceptor|administrativo|subdirector|director)\/alumnos\/[^/]+$/.test(location.pathname);
+  const enLegajoAlumno = /^\/(preceptor|administrativo|subdirector|director)\/alumnos\/(?!nuevo$)[^/]+$/.test(location.pathname);
   const { data: legajo } = useLegajoAlumno(params.id, enLegajoAlumno);
 
   const enPedirReembolso = /^\/(administrativo|subdirector|director)\/alumnos\/[^/]+\/reembolsos\/nuevo$/.test(location.pathname);
@@ -240,8 +256,20 @@ export function useBreadcrumb() {
     if (tab === 'materias') {
       return [{ label: 'Mis carreras' }];
     }
+    const openProcedure = searchParams.get('tramite');
+    const procedureLabel = openProcedure === 'egreso' ? 'Solicitud de egreso' : procedureOf(openProcedure)?.title;
+    if (procedureLabel && ETIQUETA_TAB[tab] === 'Trámites') {
+      const proceduresParams = new URLSearchParams(searchParams);
+      proceduresParams.set('tab', 'tramites');
+      proceduresParams.delete('tramite');
+      return [
+        { label: 'Mis carreras', to: '/alumno/mis-carreras' },
+        { label: 'Trámites', to: `/alumno/mis-carreras?${proceduresParams}` },
+        { label: procedureLabel },
+      ];
+    }
     return [{ label: 'Mis carreras', to: '/alumno/mis-carreras' }, { label: ETIQUETA_TAB[tab] ?? tab }];
   }
 
-  return [];
+  return declaredTrail(location.pathname);
 }

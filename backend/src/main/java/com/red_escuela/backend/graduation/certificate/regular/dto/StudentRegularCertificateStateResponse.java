@@ -10,5 +10,6 @@ public record StudentRegularCertificateStateResponse(RegularityKind kind, Long e
                                                      @Schema(nullable = true) RegularCertificateRequestResponse pendingRequest,
                                                      @Schema(nullable = true) RegularUnavailabilityType unavailableType,
                                                      @Schema(nullable = true) String rejectionReason, List<String> reasons,
-                                                     List<RegularCertificateResponse> history) {
+                                                     List<RegularCertificateResponse> history,
+                                                     @Schema(requiredMode = Schema.RequiredMode.NOT_REQUIRED) boolean enrollmentFeePending) {
 }

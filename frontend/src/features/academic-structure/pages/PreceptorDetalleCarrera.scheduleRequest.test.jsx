@@ -109,6 +109,18 @@ describe('section schedule request', () => {
     expect(screen.queryByRole('button', { name: 'Modificar horario' })).not.toBeInTheDocument();
   });
 
+  it('says there is no schedule loaded and asks for the first slot', async () => {
+    mockOffer({ sections: [aSection({ slots: [] })] });
+    const user = userEvent.setup();
+    renderDetail();
+
+    const dialog = await openSheet(user);
+
+    expect(within(dialog).getByText('Sin horario cargado')).toBeInTheDocument();
+    expect(within(dialog).getByRole('status')).toHaveTextContent('Agregá la primera franja para continuar.');
+    expect(within(dialog).queryByText(/No hay cambios respecto del horario actual/)).not.toBeInTheDocument();
+  });
+
   it('does not offer the action in a closed cycle', async () => {
     mockOffer({ cycle: aCycle({ status: 'CLOSED' }) });
     const user = userEvent.setup();

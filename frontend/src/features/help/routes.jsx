@@ -3,6 +3,6 @@ const HelpPage = lazyPage(() => import('@/features/help/pages/HelpPage'), 'HelpP
 
 export const routes = {
   public: [],
-  shared: [{ path: '/ayuda', element: <HelpPage /> }],
+  shared: [{ path: '/ayuda', trail: [['Ayuda']], element: <HelpPage /> }],
   role: [],
 };

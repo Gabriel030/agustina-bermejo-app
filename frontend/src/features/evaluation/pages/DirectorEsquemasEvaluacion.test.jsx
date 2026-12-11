@@ -64,6 +64,29 @@ describe('DirectorEsquemasEvaluacion', () => {
     expect(screen.getByRole('button', { name: 'Crear esquema' })).toBeDisabled();
   });
 
+  it('sin examen final oculta la promoción y no envía nota de promoción', async () => {
+    mockearEsquemas();
+    let enviado;
+    server.use(
+      http.post(`${API}/evaluation-schemes`, async ({ request }) => {
+        enviado = await request.json();
+        return HttpResponse.json({ id: 9, ...enviado, inUse: false }, { status: 201 });
+      }),
+    );
+    const user = userEvent.setup();
+    renderWithProviders(<DirectorEsquemasEvaluacion />);
+
+    await user.type(await screen.findByPlaceholderText('Ej: Reglamento 2027...'), 'Sin final');
+    await user.click(screen.getAllByRole('button', { name: 'No' })[0]);
+    expect(screen.queryByText('¿Es promocional?')).not.toBeInTheDocument();
+    expect(screen.getByLabelText('Nota para aprobar la materia')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Crear esquema' }));
+
+    await waitFor(() => expect(enviado).toBeDefined());
+    expect(enviado.hasFinal).toBe(false);
+    expect(enviado.promotionMinGrade).toBeNull();
+  });
+
   it('un esquema editable se puede editar y se guarda con PUT', async () => {
     mockearEsquemas();
     let enviado;

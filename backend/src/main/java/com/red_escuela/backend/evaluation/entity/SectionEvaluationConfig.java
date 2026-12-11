@@ -11,7 +11,6 @@ import com.red_escuela.backend.academicstructure.entity.CourseSubjectSection;
 import com.red_escuela.backend.academicstructure.entity.SubjectSection;
 import com.red_escuela.backend.academicstructure.entity.Term;
 import com.red_escuela.backend.evaluation.exception.InvalidSectionEvaluationConfigTransitionException;
-import com.red_escuela.backend.evaluation.exception.SubmissionWindowClosedException;
 
 @Getter
 @Setter
@@ -74,6 +73,9 @@ public class SectionEvaluationConfig {
     @Column(name = "submitted_at")
     private LocalDateTime submittedAt;
 
+    @Column(name = "submitted_after_deadline", nullable = false)
+    private boolean submittedAfterDeadline;
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "reviewed_by_id")
     private Person reviewedBy;
@@ -93,18 +95,15 @@ public class SectionEvaluationConfig {
         return status == SectionEvaluationConfigStatus.DRAFT || status == SectionEvaluationConfigStatus.REJECTED;
     }
 
-    public boolean canBeSubmitted(LocalDateTime now) {
-        return status == SectionEvaluationConfigStatus.REJECTED
-                || (status == SectionEvaluationConfigStatus.DRAFT && isSubmissionWindowOpen(now));
+    public boolean wouldBeMarkedLate(LocalDateTime now) {
+        return status == SectionEvaluationConfigStatus.DRAFT ? !isSubmissionWindowOpen(now) : submittedAfterDeadline;
     }
 
     public void submitForApproval(LocalDateTime now) {
         if (!isEditable()) {
             throw new InvalidSectionEvaluationConfigTransitionException(status, "enviar a aprobación");
         }
-        if (!canBeSubmitted(now)) {
-            throw new SubmissionWindowClosedException(ownerSectionId());
-        }
+        submittedAfterDeadline = wouldBeMarkedLate(now);
         status = SectionEvaluationConfigStatus.PENDING_APPROVAL;
         submittedAt = now;
         rejectionReason = null;

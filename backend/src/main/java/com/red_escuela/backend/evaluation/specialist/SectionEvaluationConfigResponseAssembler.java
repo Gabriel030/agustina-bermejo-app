@@ -37,9 +37,12 @@ public class SectionEvaluationConfigResponseAssembler {
         SectionEvaluationConfig config = reload(detachedConfig);
         SectionRef section = SectionEvaluationConfigOwner.sectionRefOf(config);
         boolean isLead = instructorAccess.isLeadInstructor(section, instructorId);
+        boolean editableByLead = isLead && config.isEditable();
+        boolean submissionWouldBeLate = editableByLead
+                && config.withEvaluationConfigDueDays(dueDaysReader.read()).wouldBeMarkedLate(ApplicationTime.now());
         return SectionEvaluationConfigResponse.from(
                 config, schemeLoader.ofConfig(config), instructorAccess.listInstructors(section),
-                isLead && config.isEditable(), isLead && config.withEvaluationConfigDueDays(dueDaysReader.read()).canBeSubmitted(ApplicationTime.now()));
+                editableByLead, editableByLead, submissionWouldBeLate);
     }
 
     private SectionEvaluationConfig reload(SectionEvaluationConfig config) {

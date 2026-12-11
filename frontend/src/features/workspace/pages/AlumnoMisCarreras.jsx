@@ -70,6 +70,7 @@ export function AlumnoMisCarreras() {
 
   function cambiarTab(nuevoTab) {
     searchParams.set('tab', nuevoTab);
+    searchParams.delete('tramite');
     searchParams.delete('estado');
     searchParams.delete('materia');
     setSearchParams(searchParams, { replace: true });

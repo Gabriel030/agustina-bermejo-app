@@ -1,7 +1,7 @@
 import { Fragment, useState } from 'react';
 import { useLocation, useMatch, useParams, useNavigate } from 'react-router-dom';
 import { paymentOriginState } from '@/hooks/usePaymentReturn';
-import { ChevronDown, ChevronLeft, ChevronRight, ChevronUp, ArrowLeft } from 'lucide-react';
+import { ChevronDown, ChevronLeft, ChevronRight, ChevronUp } from 'lucide-react';
 import { Card } from '@/components/Card';
 import { PageContainer } from '@/components/PageContainer';
 import { StatusPill } from '@/components/StatusPill';
@@ -159,7 +159,6 @@ function InvoiceTable({ invoices, receiptsByInvoice }) {
 
 export function AlumnoPagoDetalle() {
   const { enrollmentId } = useParams();
-  const navigate = useNavigate();
   const [page, setPage] = useState(1);
 
   const isCurso = useMatch('/alumno/pagos/curso/:enrollmentId') != null;
@@ -188,19 +187,8 @@ export function AlumnoPagoDetalle() {
 
   return (
     <PageContainer>
-      <Button
-        variant="subtle"
-        size="inline"
-        type="button"
-        onClick={() => navigate('/alumno/pagos')}
-        className="min-h-11 mb-4 flex items-center gap-1.5 text-sm"
-        >
-        <ArrowLeft size={16} />
-        Mis pagos
-      </Button>
-
       {enrollmentName && (
-        <h1 className="mb-4 font-heading text-xl font-bold text-ink">
+        <h1 className="font-heading text-xl font-bold text-ink">
           {enrollmentLabel}: {enrollmentName}
         </h1>
       )}

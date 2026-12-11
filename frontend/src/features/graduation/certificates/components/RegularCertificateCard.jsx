@@ -39,7 +39,9 @@ function summaryFor(view, state) {
     case REGULAR_VIEW.UNAVAILABLE_ATTENDANCE:
       return 'Estás libre en todas tus materias por inasistencias, así que no figurás como alumno regular.';
     case REGULAR_VIEW.UNAVAILABLE_PAYMENTS:
-      return 'Tenés pagos pendientes. Cuando estés al día podés volver a pedirla.';
+      return state.enrollmentFeePending
+        ? 'Falta pagar la matrícula. Cuando la pagues podés volver a pedirla.'
+        : 'Tenés pagos pendientes. Cuando estés al día podés volver a pedirla.';
     case REGULAR_VIEW.UNAVAILABLE_ENROLLMENT:
       return 'No tenés una inscripción activa en esta carrera.';
     default:

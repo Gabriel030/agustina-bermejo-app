@@ -2,10 +2,13 @@ import { describe, expect, it } from 'vitest';
 import { ROLE_CONFIG } from '@/routes/roleConfig';
 import { ROLE_MENU, groupMenuItems, menuGroupSlugs, menuItemsFor, pagesFor } from '@/routes/roleMenu';
 import { roleRoutesFor } from '@/routes/featureRoutes';
+import { buildTopNavEntries } from '@/routes/navModel';
 import { hasRealScreen } from '@/routes/menuAccess';
 
 const LEGACY_REDIRECT_PATHS = ['listas-de-espera', 'opciones'];
 const PENDING_SCREENS = { alumno: [], administrativo: [], director: [] };
+const MAX_BAR_ENTRIES = 7;
+const MAX_BAR_LABEL_CHARACTERS = 80;
 
 describe('role menu manifest', () => {
   it('defines a manifest entry for every configured role', () => {
@@ -257,6 +260,26 @@ describe('role menu manifest', () => {
       'Solicitudes de asistencia',
       'Alumnos en riesgo',
       'Períodos',
+    ]);
+  });
+
+  it.each(Object.keys(ROLE_MENU))('keeps the %s top bar narrow enough to fit', (role) => {
+    const items = menuItemsFor(role);
+    const entries = buildTopNavEntries(items, groupMenuItems(role, items));
+    const labels = entries.map((entry) => entry.label ?? entry.item.label);
+
+    expect(labels.length).toBeLessThanOrEqual(MAX_BAR_ENTRIES);
+    expect(labels.join('').length).toBeLessThanOrEqual(MAX_BAR_LABEL_CHARACTERS);
+  });
+
+  it('groups the preceptor academic screens in two sections', () => {
+    const groups = groupMenuItems('preceptor', menuItemsFor('preceptor'));
+    expect(groups.map((group) => group.id)).toEqual(['main', 'enrollment', 'academic']);
+    const academic = groups.find((group) => group.id === 'academic');
+    expect(academic.label).toBe('Académico');
+    expect(academic.sections.map((section) => [section.label, section.items.map((item) => item.label)])).toEqual([
+      ['Oferta y períodos', ['Oferta académica', 'Períodos']],
+      ['Cursada', ['Mesas de examen', 'Solicitudes de asistencia', 'Alumnos en riesgo']],
     ]);
   });
 
