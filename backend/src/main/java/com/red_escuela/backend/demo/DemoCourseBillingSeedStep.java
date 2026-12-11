@@ -7,13 +7,15 @@ import com.red_escuela.backend.shared.time.ApplicationTime;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.context.annotation.Profile;
+import org.springframework.core.io.ByteArrayResource;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Component;
+import org.springframework.util.LinkedMultiValueMap;
+import org.springframework.util.MultiValueMap;
 import tools.jackson.databind.JsonNode;
 
 import java.math.BigDecimal;
-import java.time.Instant;
-import java.time.LocalDate;
+import java.nio.charset.StandardCharsets;
 import java.time.YearMonth;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -22,7 +24,7 @@ import java.util.Map;
 
 @Component
 @Profile("demo")
-public class DemoCourseBillingSeedStep implements DemoSeedStep {
+public class DemoCourseBillingSeedStep implements DemoSeedStep, DemoBillingTimelineParticipant {
     public static final int STEP_ORDER = 60;
 
     public static final String SINGLE_PAYMENT_COURSE = "Taller de pago único (demo de facturación)";
@@ -50,23 +52,24 @@ public class DemoCourseBillingSeedStep implements DemoSeedStep {
     public static final BigDecimal FIXED_DISCOUNT_AMOUNT = new BigDecimal("5000");
 
     private static final Logger log = LoggerFactory.getLogger(DemoCourseBillingSeedStep.class);
-    private static final LocalDate SETUP_DAY = LocalDate.of(2026, 3, 2);
-    private static final LocalDate EARLIEST_SEED_DAY = LocalDate.of(2026, 6, 1);
-    private static final LocalDate LAST_SEED_DAY = LocalDate.of(2026, 12, 19);
+    private static final YearMonth SETUP_MONTH = YearMonth.of(2026, 3);
+    private static final YearMonth FIRST_MONTH = YearMonth.of(2026, 9);
+    private static final YearMonth SECOND_MONTH = YearMonth.of(2026, 10);
+    private static final YearMonth THIRD_MONTH = YearMonth.of(2026, 11);
+    private static final YearMonth CURRENT_MONTH = YearMonth.of(2026, 12);
     private static final int PROMOTION_DAYS = 10;
     private static final String CURRENCY = "ARS";
 
     private final DemoSeedSession session;
-    private final DemoClock demoClock;
     private final JdbcTemplate jdbcTemplate;
     private final CohortResponsibleAssigner preceptorAssigner;
     private final CurrentBillingModePort billingMode;
     private int operationSequence;
+    private Scenario scenario;
 
-    public DemoCourseBillingSeedStep(DemoSeedSession session, DemoClock demoClock, JdbcTemplate jdbcTemplate,
+    public DemoCourseBillingSeedStep(DemoSeedSession session, JdbcTemplate jdbcTemplate,
                                      CohortResponsibleAssigner preceptorAssigner, CurrentBillingModePort billingMode) {
         this.session = session;
-        this.demoClock = demoClock;
         this.jdbcTemplate = jdbcTemplate;
         this.preceptorAssigner = preceptorAssigner;
         this.billingMode = billingMode;
@@ -84,7 +87,6 @@ public class DemoCourseBillingSeedStep implements DemoSeedStep {
 
     @Override
     public void seed(DemoDataset dataset) {
-        LocalDate today = ApplicationTime.today();
         if (!DemoDataset.FULL.equals(dataset.name())) {
             log.info("Seed demo: facturación de cursos solo con el dataset full");
             return;
@@ -93,110 +95,100 @@ public class DemoCourseBillingSeedStep implements DemoSeedStep {
             log.info("Seed demo: facturación de cursos requiere el módulo de facturación en modo FULL, no se siembra");
             return;
         }
-        if (today.isBefore(EARLIEST_SEED_DAY) || today.isAfter(LAST_SEED_DAY)) {
-            log.info("Seed demo: facturación de cursos solo se siembra entre {} y {}", EARLIEST_SEED_DAY, LAST_SEED_DAY);
-            return;
-        }
         if (session.findIdByName(session.api().get(DemoPersona.ADMIN, "/courses"), SINGLE_PAYMENT_COURSE) != null) {
             log.info("Seed demo: la facturación de cursos ya está sembrada");
             return;
         }
-        Instant pinned = demoClock.pinnedInstant();
-        try {
-            new Scenario(today, pinned).run();
-        } finally {
-            demoClock.restore(pinned);
+        scenario = new Scenario();
+    }
+
+    @Override
+    public void beforeIssuance(YearMonth month) {
+        if (scenario == null) {
+            return;
+        }
+        if (month.equals(SETUP_MONTH)) {
+            scenario.setUp();
+        } else if (month.equals(FIRST_MONTH)) {
+            scenario.startFirstMonth();
+        } else if (month.equals(SECOND_MONTH)) {
+            scenario.startSecondMonth();
+        }
+    }
+
+    @Override
+    public void afterCollections(YearMonth month) {
+        if (scenario == null) {
+            return;
+        }
+        if (month.equals(FIRST_MONTH)) {
+            scenario.collectFirstMonth();
+        } else if (month.equals(SECOND_MONTH)) {
+            scenario.collectSecondMonth();
+        } else if (month.equals(THIRD_MONTH)) {
+            scenario.collectThirdMonth();
+        } else if (month.equals(CURRENT_MONTH)) {
+            scenario.collectCurrentMonth();
         }
     }
 
     private final class Scenario {
-        private final Instant pinned;
-        private final YearMonth current;
-        private final YearMonth firstMonth;
         private final Map<Integer, Long> enrollmentIdsByStudent = new LinkedHashMap<>();
         private long singleCourseId;
         private long installmentsCourseId;
         private long promotionCourseId;
 
-        Scenario(LocalDate today, Instant pinned) {
-            this.pinned = pinned;
-            this.current = YearMonth.from(today);
-            this.firstMonth = current.minusMonths(3);
-        }
-
-        void run() {
-            demoClock.travelTo(SETUP_DAY);
-            configureLatePayment();
+        void setUp() {
             singleCourseId = createCourse(SINGLE_PAYMENT_COURSE, 1, SINGLE_PAYMENT_PRICE);
             installmentsCourseId = createCourse(INSTALLMENTS_COURSE, 6, INSTALLMENT_PRICE);
             promotionCourseId = createCourse(PROMOTION_COURSE, 3, PROMOTION_PRICE);
             session.api().put(DemoPersona.DIRECTOR, "/courses/" + promotionCourseId + "/catalog-visibility", Map.of("visible", true));
-            for (int student : List.of(UP_TO_DATE_STUDENT, LATE_STUDENT, ENABLED_DEBTOR_STUDENT, SCHOLARSHIP_STUDENT, FIXED_DISCOUNT_STUDENT,
-                    WITHDRAWN_STUDENT, PENDING_RECEIPT_STUDENT, APPROVED_RECEIPT_STUDENT, REJECTED_RECEIPT_STUDENT)) {
+            for (int student : installmentsStudents()) {
                 enroll(student, installmentsCourseId);
             }
             enroll(SINGLE_PAYMENT_STUDENT, singleCourseId);
             createPromotion();
             enroll(PROMOTION_APPLIED_STUDENT, promotionCourseId);
+        }
 
-            demoClock.travelTo(firstMonth.atDay(1));
+        void startFirstMonth() {
+            enableLateFeeCharging();
             for (int student : installmentsStudents()) {
                 selectPlan(student, installmentsCourseId);
             }
             selectPlan(PROMOTION_APPLIED_STUDENT, promotionCourseId);
             grantDiscounts();
-            runMonth(firstMonth);
-            demoClock.travelTo(firstMonth.atDay(5));
-            payInvoices(UP_TO_DATE_STUDENT, 1);
-            payInvoices(LATE_STUDENT, 1);
-            payInvoices(ENABLED_DEBTOR_STUDENT, 1);
-            payInvoices(SCHOLARSHIP_STUDENT, 1);
-            payInvoices(FIXED_DISCOUNT_STUDENT, 1);
-            payInvoices(WITHDRAWN_STUDENT, 1);
-            payInvoices(PENDING_RECEIPT_STUDENT, 1);
-            payInvoices(APPROVED_RECEIPT_STUDENT, 1);
-            payInvoices(REJECTED_RECEIPT_STUDENT, 1);
-            payInvoices(PROMOTION_APPLIED_STUDENT, 1);
+        }
 
-            YearMonth second = firstMonth.plusMonths(1);
-            demoClock.travelTo(second.atDay(1));
+        void collectFirstMonth() {
+            for (int student : List.of(UP_TO_DATE_STUDENT, LATE_STUDENT, ENABLED_DEBTOR_STUDENT, SCHOLARSHIP_STUDENT, FIXED_DISCOUNT_STUDENT,
+                    WITHDRAWN_STUDENT, PENDING_RECEIPT_STUDENT, APPROVED_RECEIPT_STUDENT, REJECTED_RECEIPT_STUDENT, PROMOTION_APPLIED_STUDENT)) {
+                payInvoices(student, 1);
+            }
+        }
+
+        void startSecondMonth() {
             selectPlan(SINGLE_PAYMENT_STUDENT, singleCourseId);
             enroll(PROMOTION_MISSED_STUDENT, promotionCourseId);
             selectPlan(PROMOTION_MISSED_STUDENT, promotionCourseId);
-            runMonth(second);
-            demoClock.travelTo(second.atDay(5));
+        }
+
+        void collectSecondMonth() {
             withdraw(WITHDRAWN_STUDENT);
-            payInvoices(SINGLE_PAYMENT_STUDENT, 1);
-            payInvoices(UP_TO_DATE_STUDENT, 1);
-            payInvoices(LATE_STUDENT, 1);
-            payInvoices(ENABLED_DEBTOR_STUDENT, 1);
-            payInvoices(SCHOLARSHIP_STUDENT, 1);
-            payInvoices(FIXED_DISCOUNT_STUDENT, 1);
-            payInvoices(PENDING_RECEIPT_STUDENT, 1);
-            payInvoices(APPROVED_RECEIPT_STUDENT, 1);
-            payInvoices(REJECTED_RECEIPT_STUDENT, 1);
-            payInvoices(PROMOTION_APPLIED_STUDENT, 1);
-            payInvoices(PROMOTION_MISSED_STUDENT, 1);
-            demoClock.travelTo(second.atDay(25));
-            runNightly();
+            for (int student : List.of(SINGLE_PAYMENT_STUDENT, UP_TO_DATE_STUDENT, LATE_STUDENT, ENABLED_DEBTOR_STUDENT, SCHOLARSHIP_STUDENT, FIXED_DISCOUNT_STUDENT,
+                    PENDING_RECEIPT_STUDENT, APPROVED_RECEIPT_STUDENT, REJECTED_RECEIPT_STUDENT, PROMOTION_APPLIED_STUDENT, PROMOTION_MISSED_STUDENT)) {
+                payInvoices(student, 1);
+            }
+        }
 
-            YearMonth third = second.plusMonths(1);
-            demoClock.travelTo(third.atDay(1));
-            runMonth(third);
-            demoClock.travelTo(third.atDay(5));
-            payInvoices(UP_TO_DATE_STUDENT, 1);
-            payInvoices(SCHOLARSHIP_STUDENT, 1);
-            payInvoices(FIXED_DISCOUNT_STUDENT, 1);
-            payInvoices(PENDING_RECEIPT_STUDENT, 1);
-            payInvoices(APPROVED_RECEIPT_STUDENT, 1);
-            payInvoices(REJECTED_RECEIPT_STUDENT, 1);
-            payInvoices(PROMOTION_APPLIED_STUDENT, 1);
-            payInvoices(PROMOTION_MISSED_STUDENT, 1);
-            demoClock.travelTo(third.atDay(25));
-            runNightly();
+        void collectThirdMonth() {
+            for (int student : List.of(UP_TO_DATE_STUDENT, SCHOLARSHIP_STUDENT, FIXED_DISCOUNT_STUDENT, PENDING_RECEIPT_STUDENT, APPROVED_RECEIPT_STUDENT,
+                    REJECTED_RECEIPT_STUDENT, PROMOTION_APPLIED_STUDENT, PROMOTION_MISSED_STUDENT)) {
+                payInvoices(student, 1);
+            }
+        }
 
-            demoClock.restore(pinned);
-            runMonth(current);
+        void collectCurrentMonth() {
             grantDebtBlockException(ENABLED_DEBTOR_STUDENT);
             submitReceipt(PENDING_RECEIPT_STUDENT);
             long approved = submitReceipt(APPROVED_RECEIPT_STUDENT);
@@ -206,20 +198,13 @@ public class DemoCourseBillingSeedStep implements DemoSeedStep {
                     Map.of("rejectionReason", "El comprobante no coincide con el importe de la cuota"));
         }
 
+        private void enableLateFeeCharging() {
+            jdbcTemplate.update("update configuration_version set config_values = config_values || jsonb_build_object('lateFeeChargingEnabled', true) where scope = 'LATE_PAYMENT'");
+        }
+
         private List<Integer> installmentsStudents() {
             return List.of(UP_TO_DATE_STUDENT, LATE_STUDENT, ENABLED_DEBTOR_STUDENT, SCHOLARSHIP_STUDENT, FIXED_DISCOUNT_STUDENT,
                     WITHDRAWN_STUDENT, PENDING_RECEIPT_STUDENT, APPROVED_RECEIPT_STUDENT, REJECTED_RECEIPT_STUDENT);
-        }
-
-        private void configureLatePayment() {
-            Map<String, Object> settings = new LinkedHashMap<>();
-            settings.put("gracePeriodDays", 5);
-            settings.put("dailyLateFeeRatePercent", new BigDecimal("0.5"));
-            settings.put("suspensionAfterDays", 60);
-            settings.put("suspensionAfterInvoiceCount", 3);
-            settings.put("effectiveFrom", SETUP_DAY.toString());
-            session.api().post(DemoPersona.DIRECTOR, "/late-payment-settings", settings);
-            jdbcTemplate.update("update configuration_version set config_values = config_values || jsonb_build_object('lateFeeChargingEnabled', true) where scope = 'LATE_PAYMENT'");
         }
 
         private long createCourse(String name, int durationMonths, BigDecimal price) {
@@ -296,8 +281,8 @@ public class DemoCourseBillingSeedStep implements DemoSeedStep {
             benefit.put("value", Map.of("type", "PROPORTIONAL", "ratePercent", PROMOTION_PERCENT));
             Map<String, Object> promotion = new LinkedHashMap<>();
             promotion.put("description", "Promoción de inscripción temprana");
-            promotion.put("eligibilityValidFrom", SETUP_DAY.toString());
-            promotion.put("eligibilityValidTo", SETUP_DAY.plusDays(PROMOTION_DAYS).toString());
+            promotion.put("eligibilityValidFrom", ApplicationTime.today().toString());
+            promotion.put("eligibilityValidTo", ApplicationTime.today().plusDays(PROMOTION_DAYS).toString());
             promotion.put("benefits", List.of(benefit));
             session.api().post(DemoPersona.DIRECTOR, "/courses/" + promotionCourseId + "/promotions", promotion);
         }
@@ -306,41 +291,17 @@ public class DemoCourseBillingSeedStep implements DemoSeedStep {
             Map<String, Object> scholarship = new LinkedHashMap<>();
             scholarship.put("type", "SCHOLARSHIP");
             scholarship.put("percent", SCHOLARSHIP_PERCENT);
-            scholarship.put("fromPeriod", firstMonth.toString());
+            scholarship.put("fromPeriod", FIRST_MONTH.toString());
             scholarship.put("reason", "Beca por situación económica");
             session.api().post(DemoPersona.DIRECTOR, "/course-enrollments/" + enrollmentIdsByStudent.get(SCHOLARSHIP_STUDENT) + "/student-discounts", scholarship);
             Map<String, Object> fixed = new LinkedHashMap<>();
             fixed.put("type", "INDIVIDUAL");
             fixed.put("amount", money(FIXED_DISCOUNT_AMOUNT));
             fixed.put("invoiceType", "MONTHLY_INSTALLMENT");
-            fixed.put("fromPeriod", firstMonth.toString());
-            fixed.put("toPeriod", current.toString());
+            fixed.put("fromPeriod", FIRST_MONTH.toString());
+            fixed.put("toPeriod", CURRENT_MONTH.toString());
             fixed.put("reason", "Descuento por convenio con una empresa");
             session.api().post(DemoPersona.DIRECTOR, "/course-enrollments/" + enrollmentIdsByStudent.get(FIXED_DISCOUNT_STUDENT) + "/student-discounts", fixed);
-        }
-
-        private void runNightly() {
-            session.api().post(DemoPersona.DIRECTOR, "/billing-runs/executions", null);
-        }
-
-        private void runMonth(YearMonth period) {
-            runNightly();
-            long simulationId = session.api().post(DemoPersona.DIRECTOR, "/monthly-invoice-runs/simulations", Map.of("period", period.toString())).get("runId").asLong();
-            JsonNode run = session.api().post(DemoPersona.DIRECTOR, "/monthly-invoice-runs/manual-issuances",
-                    Map.of("period", period.toString(), "simulationRunId", simulationId));
-            long runId = run.get("id").asLong();
-            List<Long> draftIds = new ArrayList<>();
-            for (JsonNode group : session.api().get(DemoPersona.DIRECTOR, "/monthly-invoice-runs/" + runId + "/draft-invoices")) {
-                for (JsonNode id : group.path("invoiceIds")) {
-                    if (!draftIds.contains(id.asLong())) {
-                        draftIds.add(id.asLong());
-                    }
-                }
-            }
-            if (!draftIds.isEmpty()) {
-                session.api().post(DemoPersona.DIRECTOR, "/monthly-invoice-runs/" + runId + "/draft-invoices/approvals", Map.of("invoiceIds", draftIds),
-                        "demo-course-billing-approve-" + period);
-            }
         }
 
         private List<JsonNode> openInvoices(int studentIndex) {
@@ -372,7 +333,8 @@ public class DemoCourseBillingSeedStep implements DemoSeedStep {
             payment.put("paidOn", ApplicationTime.today().toString());
             payment.put("receiptNumber", "DEMO-" + String.format("%05d", ++operationSequence));
             payment.put("previewFingerprint", fingerprint);
-            session.api().post(DemoPersona.ADMIN, "/students/" + studentId + "/cash-payments", payment, "demo-course-billing-cash-" + operationSequence);
+            session.api().post(DemoPersona.ADMIN, "/students/" + studentId + "/cash-payments", payment,
+                    Map.of("Idempotency-Key", "demo-course-billing-cash-" + operationSequence));
         }
 
         private void withdraw(int studentIndex) {
@@ -393,16 +355,23 @@ public class DemoCourseBillingSeedStep implements DemoSeedStep {
             List<JsonNode> open = openInvoices(studentIndex);
             JsonNode invoice = open.get(0);
             String amount = invoice.path("outstandingAmount").path("amount").asString();
-            Map<String, String> fields = new LinkedHashMap<>();
-            fields.put("invoiceIds", invoice.get("id").asString());
-            fields.put("declaredAmount", amount);
-            fields.put("currency", CURRENCY);
-            fields.put("transferDate", ApplicationTime.today().toString());
-            fields.put("operationNumber", "OP-DEMO-" + String.format("%05d", ++operationSequence));
-            fields.put("originAccount", "0170099220000067797370");
-            fields.put("holderName", "Titular de la cuenta");
-            JsonNode response = session.api().postPdfReceipt(DemoPersona.ADMIN, "/students/" + studentId(studentIndex) + "/bank-transfer-receipts", fields,
-                    "demo-course-billing-receipt-" + operationSequence);
+            MultiValueMap<String, Object> parts = new LinkedMultiValueMap<>();
+            parts.add("invoiceIds", invoice.get("id").asString());
+            parts.add("declaredAmount", amount);
+            parts.add("currency", CURRENCY);
+            parts.add("transferDate", ApplicationTime.today().toString());
+            parts.add("operationNumber", "OP-DEMO-" + String.format("%05d", ++operationSequence));
+            parts.add("originAccount", "0170099220000067797370");
+            parts.add("holderName", "Titular de la cuenta");
+            String key = "demo-course-billing-receipt-" + operationSequence;
+            parts.add("file", new ByteArrayResource(("%PDF-1.4 " + key).getBytes(StandardCharsets.UTF_8)) {
+                @Override
+                public String getFilename() {
+                    return "comprobante.pdf";
+                }
+            });
+            JsonNode response = session.api().postMultipart(DemoPersona.ADMIN, "/students/" + studentId(studentIndex) + "/bank-transfer-receipts", parts,
+                    Map.of("Idempotency-Key", key));
             return response.path("receiptId").asLong(response.path("id").asLong());
         }
     }

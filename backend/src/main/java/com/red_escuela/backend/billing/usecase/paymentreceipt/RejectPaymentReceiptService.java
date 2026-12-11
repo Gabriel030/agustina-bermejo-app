@@ -2,7 +2,6 @@ package com.red_escuela.backend.billing.usecase.paymentreceipt;
 
 import com.red_escuela.backend.billing.entity.BankTransferReceipt;
 import com.red_escuela.backend.billing.operation.BankTransferReceiptReviewPort;
-import com.red_escuela.backend.identity.entity.Person;
 import com.red_escuela.backend.shared.UseCase;
 
 @UseCase
@@ -14,7 +13,7 @@ public class RejectPaymentReceiptService implements RejectPaymentReceiptUseCase 
     }
 
     @Override
-    public BankTransferReceipt reject(Long id, String motivo, Person decidedBy) {
-        return reviewer.rejectReceipt(id, motivo, decidedBy);
+    public BankTransferReceipt reject(Long id, String motivo, Long decidedByPersonId) {
+        return reviewer.rejectReceipt(id, motivo, decidedByPersonId);
     }
 }

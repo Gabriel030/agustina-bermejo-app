@@ -27,7 +27,7 @@ public record AdminInvoiceResponse(
         List<AdminInvoicePaymentResponse> payments, List<AdminInvoiceReceiptResponse> receipts,
         List<PriceBreakdownCreditNoteResponse> creditNotes, List<PendingAuthorizationResponse> pendingAuthorizations) {
 
-    public static AdminInvoiceResponse of(InvoiceView view, List<BankTransferReceipt> receipts, Map<Long, String> uploaderNamesByPersonId,
+    public static AdminInvoiceResponse of(InvoiceView view, List<BankTransferReceipt> receipts, Map<Long, String> namesByPersonId,
                                           List<PendingInvoiceAuthorization> pendingAuthorizations) {
         InvoiceResponse base = InvoiceResponse.from(view);
         Map<Long, Long> receiptIdByPaymentId = receipts.stream()
@@ -47,7 +47,7 @@ public record AdminInvoiceResponse(
                 base.studentId(), base.studentDni(), base.productRef(),
                 base.description(), base.subjectId(), base.examBoardRegistrationId(),
                 base.paymentDate(), base.paymentMethod(),
-                payments, receipts.stream().map(receipt -> AdminInvoiceReceiptResponse.from(receipt, uploaderNamesByPersonId)).toList(),
+                payments, receipts.stream().map(receipt -> AdminInvoiceReceiptResponse.from(receipt, namesByPersonId)).toList(),
                 base.creditNotes(), pendingAuthorizations.stream().map(PendingAuthorizationResponse::from).toList());
     }
 }

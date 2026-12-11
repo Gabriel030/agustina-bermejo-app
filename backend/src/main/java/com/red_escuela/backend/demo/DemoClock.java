@@ -23,14 +23,6 @@ public class DemoClock extends Clock {
         this.fixedInstant = dateTime.atZone(zone).toInstant();
     }
 
-    public Instant pinnedInstant() {
-        return fixedInstant;
-    }
-
-    public void restore(Instant pinned) {
-        this.fixedInstant = pinned;
-    }
-
     public void backToPresent() {
         this.fixedInstant = null;
     }

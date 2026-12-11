@@ -331,7 +331,7 @@ class PendingTransferApprovalBridgeIT extends AbstractPendingTransferBridgeIT {
         assertThat(jdbc.queryForObject("select payment_id from bank_transfer_receipt where id = ?", Long.class, uploaded.getId())).isNull();
         assertThat(paymentsOf(debtor.accountId())).isZero();
 
-        BankTransferReceipt approved = approveReceipt.approve(uploaded.getId(), staff, PaymentVerification.none());
+        BankTransferReceipt approved = approveReceipt.approve(uploaded.getId(), staff.getId(), PaymentVerification.none());
 
         assertThat(approved.getStatus().name()).isEqualTo("APPROVED");
         assertThat(paymentsOf(debtor.accountId())).isEqualTo(1L);

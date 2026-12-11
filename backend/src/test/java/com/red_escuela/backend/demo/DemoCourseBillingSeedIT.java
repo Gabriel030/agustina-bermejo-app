@@ -2,9 +2,13 @@ package com.red_escuela.backend.demo;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.core.io.ByteArrayResource;
+import org.springframework.util.LinkedMultiValueMap;
+import org.springframework.util.MultiValueMap;
 import tools.jackson.databind.JsonNode;
 
 import java.math.BigDecimal;
+import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -16,8 +20,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 class DemoCourseBillingSeedIT extends AbstractFullDemoSeedIT {
-    private static final LocalDate SEED_DAY = LocalDate.of(2026, 12, 11);
-    private static final BigDecimal DAILY_LATE_FEE = new BigDecimal("150.00");
+    private static final LocalDate SEED_DAY = LocalDate.of(2026, 12, 10);
+    private static final BigDecimal DAILY_LATE_FEE = new BigDecimal("60.00");
 
     @Autowired
     private DemoSeedSession session;
@@ -27,11 +31,6 @@ class DemoCourseBillingSeedIT extends AbstractFullDemoSeedIT {
     private DemoSeedRunner seedRunner;
     @org.springframework.boot.test.web.server.LocalServerPort
     private int port;
-
-    @Override
-    protected LocalDate pinnedSeedDay() {
-        return SEED_DAY;
-    }
 
     private long studentId(int index) {
         return DemoPeopleSeedStep.findStudentId(session, DemoPeopleSeedStep.studentUsername(index));
@@ -148,10 +147,17 @@ class DemoCourseBillingSeedIT extends AbstractFullDemoSeedIT {
 
     @Test
     void debtorIsBlockedFromEnrollingInAnotherCourseUnlessTheyHaveAnException() {
-        Map<String, String> request = Map.of("courseId", String.valueOf(courseIdOf(DemoCourseBillingSeedStep.PROMOTION_COURSE)), "declaredAmount", "40000", "currency", "ARS",
-                "transferDate", SEED_DAY.toString(), "operationNumber", "OP-BLOCK-1", "originAccount", "0170099220000067797370", "holderName", "Titular");
+        MultiValueMap<String, Object> request = new LinkedMultiValueMap<>();
+        Map.of("courseId", String.valueOf(courseIdOf(DemoCourseBillingSeedStep.PROMOTION_COURSE)), "declaredAmount", "40000", "currency", "ARS",
+                "transferDate", SEED_DAY.toString(), "operationNumber", "OP-BLOCK-1", "originAccount", "0170099220000067797370", "holderName", "Titular").forEach(request::add);
+        request.add("file", new ByteArrayResource("%PDF-1.4 block".getBytes(StandardCharsets.UTF_8)) {
+            @Override
+            public String getFilename() {
+                return "comprobante.pdf";
+            }
+        });
 
-        assertThatThrownBy(() -> api.postPdfReceipt(DemoPeopleSeedStep.studentUsername(DemoCourseBillingSeedStep.LATE_STUDENT), "/me/course-enrollments", request, "block-late"))
+        assertThatThrownBy(() -> api.postMultipart(DemoPeopleSeedStep.studentUsername(DemoCourseBillingSeedStep.LATE_STUDENT), "/me/course-enrollments", request, Map.of("Idempotency-Key", "block-late")))
                 .hasMessageContaining("SUBJECT_ENROLLMENT_BLOCKED_BY_DEBT");
         JsonNode exceptions = api.get(DemoPersona.DIRECTOR, "/students/" + studentId(DemoCourseBillingSeedStep.ENABLED_DEBTOR_STUDENT) + "/debt-block-exceptions");
         assertThat(exceptions).hasSize(1);

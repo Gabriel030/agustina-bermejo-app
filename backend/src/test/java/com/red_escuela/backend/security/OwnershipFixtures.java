@@ -16,6 +16,8 @@ import com.red_escuela.backend.academicstructure.entity.SubjectSectionInstructor
 import com.red_escuela.backend.academicstructure.entity.Term;
 import com.red_escuela.backend.attendance.entity.Attendance;
 import com.red_escuela.backend.attendance.entity.AttendanceStatus;
+import com.red_escuela.backend.attendance.entity.ClassSession;
+import com.red_escuela.backend.attendance.entity.ClassSessionStatus;
 import com.red_escuela.backend.graduation.certificate.regular.entity.CertificateExceptionApproval;
 import com.red_escuela.backend.graduation.certificate.regular.entity.OrganismKind;
 import com.red_escuela.backend.graduation.certificate.regular.entity.RegularityKind;
@@ -344,7 +346,18 @@ final class OwnershipFixtures {
         programEnrollmentId = programEnrollment.getId();
         sectionEnrollmentId = enrollment.getId();
         sectionId = section.getId();
+        persistClassSession(section, null, instructor);
         instructorPersonId = instructorPerson.getId();
+    }
+
+    private void persistClassSession(SubjectSection programSection, CourseSubjectSection courseSection, Instructor instructor) {
+        ClassSession classSession = new ClassSession();
+        classSession.setSubjectSection(programSection);
+        classSession.setCourseSubjectSection(courseSection);
+        classSession.setClassDate(LocalDate.of(2026, 1, 15));
+        classSession.setStatus(ClassSessionStatus.HELD);
+        classSession.setCreatedBy(instructor);
+        entityManager.persist(classSession);
     }
 
     private Long persistExamBoard(Subject subject, Term term, Instructor tribunalMember) {
@@ -520,6 +533,7 @@ final class OwnershipFixtures {
         courseAssignment.setRole(InstructorRole.LEAD);
         entityManager.persist(courseAssignment);
         courseSectionId = courseSection.getId();
+        persistClassSession(null, courseSection, instructor);
         SectionEvaluationConfig courseEvaluationConfig = new SectionEvaluationConfig();
         courseEvaluationConfig.setCourseSection(courseSection);
         courseEvaluationConfig.setStatus(SectionEvaluationConfigStatus.DRAFT);
