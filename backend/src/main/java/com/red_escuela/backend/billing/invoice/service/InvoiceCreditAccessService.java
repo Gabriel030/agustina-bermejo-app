@@ -40,6 +40,6 @@ public class InvoiceCreditAccessService {
 
     @Transactional(readOnly = true)
     public Optional<Long> findAccountOwnerPersonId(Long invoiceId) {
-        return invoiceRepository.findOwnerPersonByInvoiceId(invoiceId).map(person -> person.getId());
+        return invoiceRepository.findOwnerPersonIdByInvoiceId(invoiceId);
     }
 }

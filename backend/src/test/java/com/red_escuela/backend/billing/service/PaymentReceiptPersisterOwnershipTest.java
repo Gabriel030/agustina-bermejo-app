@@ -7,7 +7,6 @@ import com.red_escuela.backend.billing.invoice.domain.InvoicePaymentStatus;
 import com.red_escuela.backend.billing.invoice.repository.InvoiceRepository;
 import com.red_escuela.backend.billing.repository.BankTransferReceiptRepository;
 import com.red_escuela.backend.billing.entity.BankTransferReceipt;
-import com.red_escuela.backend.identity.entity.Student;
 import com.red_escuela.backend.identity.api.StudentFinder;
 import org.junit.jupiter.api.Test;
 
@@ -53,12 +52,13 @@ class PaymentReceiptPersisterOwnershipTest {
         when(invoice.isPayable()).thenReturn(true);
         when(invoices.findByIdForUpdate(10L)).thenReturn(Optional.of(invoice));
         when(invoices.findOwnerStudentIdByInvoiceId(10L)).thenReturn(Optional.of(7L));
-        when(students.requireById(7L)).thenReturn(new Student());
+        when(students.requirePersonIdByStudentId(7L)).thenReturn(70L);
         when(receipts.save(any(BankTransferReceipt.class))).thenAnswer(call -> call.getArgument(0));
 
         BankTransferReceipt saved = persister.persist(10L, 7L, "students/7/c.pdf");
 
         assertThat(saved.getFilePath()).isEqualTo("students/7/c.pdf");
+        assertThat(saved.getUploadedByPersonId()).isEqualTo(70L);
     }
 
     @Test

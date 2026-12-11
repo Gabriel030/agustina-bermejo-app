@@ -74,6 +74,7 @@ describe('CohortesSection — opening a cohort', () => {
           programId: 7,
           termId: 1,
           planId: 1,
+          code: '2027-1C',
           intake: 'FIRST',
           admissionStart: '2027-02-01',
           admissionEnd: '2027-03-31',
