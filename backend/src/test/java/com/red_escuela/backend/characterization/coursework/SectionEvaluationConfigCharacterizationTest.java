@@ -9,8 +9,10 @@ import com.red_escuela.backend.evaluation.entity.SectionEvaluationConfigStatus;
 import com.red_escuela.backend.identity.entity.Person;
 import org.junit.jupiter.api.Test;
 
+import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.temporal.TemporalAdjusters;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -18,7 +20,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 class SectionEvaluationConfigCharacterizationTest extends CourseworkCharacterizationSupport {
 
-    private static final LocalDate TERM_START = LocalDate.now().plusYears(5);
+    private static final LocalDate TERM_START = LocalDate.now().plusYears(5).with(TemporalAdjusters.next(DayOfWeek.THURSDAY));
 
     private Classroom classroomWithDraftConfig(String key, String dniBase, InstructorRole role, LocalDateTime termStart) {
         Classroom classroom = persistClassroom(key, dniBase, persistScheme(2, true, null), null, 10, 10, role);
@@ -162,15 +164,40 @@ class SectionEvaluationConfigCharacterizationTest extends CourseworkCharacteriza
     }
 
     @Test
-    void submissionIsRejectedOnceTheTermHasStartedAndStillAllowedAfterARejection() throws Exception {
+    void submissionAfterTheDeadlineIsAcceptedAndShownToTheDirectorAsLate() throws Exception {
         Classroom classroom = classroomWithDraftConfig("cfg6", "7800006", InstructorRole.LEAD, LocalDateTime.now().minusDays(20));
+        Person director = persistPerson("cfg6.director", "78000067", "DIRECTOR");
 
-        postEmpty(classroom.teacher(), configPath(classroom) + "/submit")
-                .andExpect(status().isConflict())
-                .andExpect(jsonPath("$.code").value("SUBMISSION_WINDOW_CLOSED"));
         getAs(classroom.teacher(), configPath(classroom))
-                .andExpect(jsonPath("$.status").value("DRAFT"))
-                .andExpect(jsonPath("$.canSubmit").value(false));
+                .andExpect(jsonPath("$.canSubmit").value(true))
+                .andExpect(jsonPath("$.submissionWouldBeLate").value(true))
+                .andExpect(jsonPath("$.submittedAfterDeadline").value(false));
+        postEmpty(classroom.teacher(), configPath(classroom) + "/submit")
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("PENDING_APPROVAL"))
+                .andExpect(jsonPath("$.submittedAfterDeadline").value(true));
+        getAs(director, "/section-evaluation-configs/" + classroom.section().getId())
+                .andExpect(jsonPath("$.submittedAfterDeadline").value(true));
+        getAs(director, "/section-evaluation-configs?status=PENDING_APPROVAL")
+                .andExpect(jsonPath("$[?(@.id != null && @.subjectSectionId == " + classroom.section().getId()
+                        + ")].submittedAfterDeadline").value(true));
+    }
+
+    @Test
+    void sundaysAndFinalCallsNotAfterTheLastExamReportTheirOwnCodes() throws Exception {
+        Classroom classroom = classroomWithDraftConfig("cfg9", "7800009");
+        LocalDate lastExam = TERM_START.plusDays(60);
+
+        putJson(classroom.teacher(), configPath(classroom),
+                new UpdateSectionEvaluationConfigRequest(null, null, null, null, TERM_START.plusDays(31).with(TemporalAdjusters.next(DayOfWeek.SUNDAY)),
+                        null, null, null, null, null))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("EVALUATION_DATE_ON_SUNDAY"));
+        putJson(classroom.teacher(), configPath(classroom),
+                new UpdateSectionEvaluationConfigRequest(null, null, null, null, TERM_START.plusDays(30), lastExam, null, null,
+                        lastExam, null))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("FINAL_CALL_NOT_AFTER_LAST_EXAM"));
     }
 
     @Test
