@@ -66,6 +66,10 @@ public class CourseSubject {
     @Column(name = "period_type")
     private SubjectPeriodType periodType;
 
+    @Enumerated(EnumType.STRING)
+    @Column(name = "grade_publication_circuit", nullable = false)
+    private GradePublicationCircuit gradePublicationCircuit = GradePublicationCircuit.DIRECT;
+
     @Column(name = "max_final_exam_attempts", nullable = false)
     private Integer maxFinalExamAttempts = Subject.DEFAULT_MAX_FINAL_EXAM_ATTEMPTS;
 
