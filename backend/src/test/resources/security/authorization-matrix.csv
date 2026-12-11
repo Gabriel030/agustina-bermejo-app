@@ -364,6 +364,8 @@ POST,/program-enrollment-applications/{id}/reject,DENY,DENY,DENY,ALLOW,ALLOW,ALL
 GET,/program-enrollments/{id},DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,
 POST,/program-enrollments/{id}/advance-billing-year,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,
 GET,/program-enrollments/{id}/attendance-summary,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,
+POST,/program-enrollments/{id}/cohort,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
+GET,/program-enrollments/{id}/cohort-suggestion,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
 GET,/program-enrollments/{id}/enrollment-fee-exemptions,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,
 POST,/program-enrollments/{id}/enrollment-fee-exemptions,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
 GET,/program-enrollments/{id}/enrollment-fee-status,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,

@@ -46,6 +46,11 @@ public class ProgramCohortFinder {
     }
 
     @Transactional(readOnly = true)
+    public List<ProgramCohortView> findViewsByProgramId(Long programId) {
+        return programCohortRepository.findByProgramId(programId).stream().map(ProgramCohortView::of).toList();
+    }
+
+    @Transactional(readOnly = true)
     public List<ProgramCohortView> findViewsByTemplateId(Long templateId) {
         return findByTemplateId(templateId).stream().map(ProgramCohortView::of).toList();
     }

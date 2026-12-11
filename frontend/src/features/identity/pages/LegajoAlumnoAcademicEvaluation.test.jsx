@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { screen, within } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { Route, Routes } from 'react-router-dom';
@@ -136,6 +136,86 @@ describe('LegajoAlumno academic and evaluation tabs', () => {
     await user.click(await screen.findByRole('tab', { name: 'Académico' }));
 
     expect(await screen.findByText('Sin cohorte')).toBeInTheDocument();
+  });
+
+  it('offers Completar to Administrativo and only explains who completes it to a preceptor', async () => {
+    mockStudent();
+    mockRegularity();
+    const user = userEvent.setup();
+
+    auth.roles = ['PRECEPTOR'];
+    const preceptor = renderLegajo();
+    await user.click(await screen.findByRole('tab', { name: 'Académico' }));
+    expect(await screen.findByText('Lo completa Administrativo')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Completar' })).not.toBeInTheDocument();
+    preceptor.unmount();
+
+    auth.roles = ['ADMINISTRATIVO'];
+    renderLegajo();
+    await user.click(await screen.findByRole('tab', { name: 'Académico' }));
+    expect(await screen.findByRole('button', { name: 'Completar' })).toBeInTheDocument();
+  });
+
+  it('completes the missing cohort with the suggestion after confirming', async () => {
+    auth.roles = ['ADMINISTRATIVO'];
+    let completed = false;
+    mockStudent();
+    mockRegularity();
+    server.use(
+      http.get(`${API}/students/9/program-enrollments`, () =>
+        HttpResponse.json([completed ? { ...PROGRAM_ENROLLMENT, enrollmentDate: '2023-03-14T10:00:00', cohortCode: '2023-1C' } : PROGRAM_ENROLLMENT]),
+      ),
+      http.get(`${API}/program-enrollments/4/cohort-suggestion`, () => HttpResponse.json({ cohortCode: '2023-1C', enrollmentDate: '2023-03-14' })),
+      http.post(`${API}/program-enrollments/4/cohort`, () => {
+        completed = true;
+        return HttpResponse.json({ ...PROGRAM_ENROLLMENT, enrollmentDate: '2023-03-14T10:00:00', cohortCode: '2023-1C' });
+      }),
+    );
+    const user = userEvent.setup();
+    renderLegajo();
+    await user.click(await screen.findByRole('tab', { name: 'Académico' }));
+    await user.click(await screen.findByRole('button', { name: 'Completar' }));
+
+    const dialog = await screen.findByRole('alertdialog');
+    expect(await within(dialog).findByText(/Cohorte 2023-1C, según su inscripción del 14\/03\/2023/)).toBeInTheDocument();
+    await user.click(within(dialog).getByRole('button', { name: 'Confirmar 2023-1C' }));
+
+    await waitFor(() => expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument());
+    expect(await screen.findByText('2023-1C')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Completar' })).not.toBeInTheDocument();
+  });
+
+  it('disables the confirmation when there is no cohort to suggest', async () => {
+    auth.roles = ['ADMINISTRATIVO'];
+    mockStudent();
+    mockRegularity();
+    const user = userEvent.setup();
+    renderLegajo();
+    await user.click(await screen.findByRole('tab', { name: 'Académico' }));
+    await user.click(await screen.findByRole('button', { name: 'Completar' }));
+
+    const dialog = await screen.findByRole('alertdialog');
+    expect(await within(dialog).findByText(/No hay una cohorte de la carrera para sugerir/)).toBeInTheDocument();
+    expect(within(dialog).getByRole('button', { name: 'Confirmar' })).toBeDisabled();
+  });
+
+  it('shows the server message and keeps the dialog open when saving the cohort fails', async () => {
+    auth.roles = ['ADMINISTRATIVO'];
+    mockStudent();
+    mockRegularity();
+    server.use(
+      http.get(`${API}/program-enrollments/4/cohort-suggestion`, () => HttpResponse.json({ cohortCode: '2023-1C', enrollmentDate: '2023-03-14' })),
+      http.post(`${API}/program-enrollments/4/cohort`, () => HttpResponse.json({ code: 'INTERNAL_ERROR', retryable: false }, { status: 500 })),
+    );
+    const user = userEvent.setup();
+    renderLegajo();
+    await user.click(await screen.findByRole('tab', { name: 'Académico' }));
+    await user.click(await screen.findByRole('button', { name: 'Completar' }));
+    const dialog = await screen.findByRole('alertdialog');
+    await user.click(await within(dialog).findByRole('button', { name: 'Confirmar 2023-1C' }));
+
+    expect(await within(dialog).findByRole('alert')).toHaveTextContent(/problema de nuestro lado/);
+    expect(screen.getByRole('alertdialog')).toBeInTheDocument();
   });
 
   it('shows Alumno regular once, apart from the career state, with a confirmar when payments cannot be verified', async () => {
