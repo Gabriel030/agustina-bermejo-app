@@ -204,7 +204,7 @@ describe('TopNav', () => {
 
     await user.click(trigger('Facturación'));
     expect(within(screen.getByRole('list', { name: 'Facturación' })).getAllByRole('link').map((node) => node.textContent)).toEqual([
-      'Facturación', 'Emisión mensual', 'Recordatorios de pago', 'Medios de pago', 'Términos del pago anual', 'Precios', 'Descuentos', 'Financiero',
+      'Facturación', 'Simulador de cuota', 'Emisión mensual', 'Recordatorios de pago', 'Medios de pago', 'Términos del pago anual', 'Precios', 'Descuentos', 'Financiero',
     ]);
     await user.click(trigger('Institución'));
     expect(within(screen.getByRole('list', { name: 'Institución' })).getAllByRole('link')).toHaveLength(6);

@@ -138,7 +138,7 @@ describe('role menu manifest', () => {
     const billing = groups.find((group) => group.id === 'billing');
     expect(billing.sections).toBeUndefined();
     expect(billing.items.map((item) => item.to.replace('/director/', ''))).toEqual([
-      'facturacion', 'emision-mensual', 'recordatorios-de-pago', 'medios-de-pago', 'terminos-del-pago-anual', 'precios', 'descuentos', 'financiero',
+      'facturacion', 'simulador-de-cuota', 'emision-mensual', 'recordatorios-de-pago', 'medios-de-pago', 'terminos-del-pago-anual', 'precios', 'descuentos', 'financiero',
     ]);
     const institution = groups.find((group) => group.id === 'institution');
     expect(institution.sections).toBeUndefined();
@@ -207,7 +207,7 @@ describe('role menu manifest', () => {
   it('orders the administrative groups with the academic grid in the middle', () => {
     const groups = groupMenuItems('administrativo', menuItemsFor('administrativo'));
     expect(groups.map((group) => group.id)).toEqual(['main', 'people', 'enrollment', 'academic', 'billing', 'approvals']);
-    expect(groups.find((group) => group.id === 'billing').items).toHaveLength(7);
+    expect(groups.find((group) => group.id === 'billing').items).toHaveLength(8);
     expect(groups.find((group) => group.id === 'billing').sections).toBeUndefined();
     expect(groups.find((group) => group.id === 'enrollment').items.map((item) => item.label)).toEqual(['Solicitudes de ingreso', 'Listas de espera']);
   });
