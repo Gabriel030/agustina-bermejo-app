@@ -778,6 +778,8 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | Código | Reintentable | Excepción | Módulo |
 |---|---|---|---|
 | `APPROVED_SUBJECTS_GRADE_UNAVAILABLE` | no | `ApprovedSubjectsGradeUnavailableException` | graduation |
+| `CLASS_SESSION_OBSERVATIONS_TOO_LONG` | no | `ClassSessionObservationsTooLongException` | attendance |
+| `CLASS_SESSION_TOPIC_TOO_LONG` | no | `ClassSessionTopicTooLongException` | attendance |
 | `DOCUMENT_OPERATION_PENDING` | no | `DocumentOperationPendingException` | graduation |
 | `DUPLICATE_PERMISSION_GRID_CHANGE` | no | `DuplicatePermissionGridChangeException` | identity |
 | `EQUIVALENCE_DOCUMENT_INVALID` | no | `EquivalenceDocumentInvalidException` | enrollment |
@@ -966,6 +968,7 @@ Se asume idempotentes por contrato HTTP los PUT y DELETE. Los POST y PATCH de ab
 | POST | `/course-section-evaluation-configs/{courseSectionId}/reject` | `CourseSectionEvaluationConfigController#reject` |
 | POST | `/course-sections/{id}/activate` | `CourseSectionController#reactivate` |
 | POST | `/course-sections/{id}/attendance` | `AttendanceController#loadCourseSectionAttendance` |
+| PATCH | `/course-sections/{id}/class-sessions/{date}` | `ClassBookController#updateCourseSectionClassSessionNotes` |
 | POST | `/course-sections/{id}/class-sessions/{date}/cancel` | `AttendanceController#cancelCourseSectionClassSession` |
 | POST | `/course-sections/{id}/closure/approve` | `CommissionClosureController#approveCourseSectionClosure` |
 | POST | `/course-sections/{id}/closure/confirm` | `CommissionClosureController#confirmCourseSectionClosure` |
@@ -1111,6 +1114,7 @@ Se asume idempotentes por contrato HTTP los PUT y DELETE. Los POST y PATCH de ab
 | POST | `/program-enrollments/{id}/withdraw` | `StaffEnrollmentChangeController#withdrawProgram` |
 | POST | `/program-sections/{id}/activate` | `SubjectSectionController#reactivate` |
 | POST | `/program-sections/{id}/attendance` | `AttendanceController#loadProgramSectionAttendance` |
+| PATCH | `/program-sections/{id}/class-sessions/{date}` | `ClassBookController#updateProgramSectionClassSessionNotes` |
 | POST | `/program-sections/{id}/class-sessions/{date}/cancel` | `AttendanceController#cancelProgramSectionClassSession` |
 | POST | `/program-sections/{id}/closure/approve` | `CommissionClosureController#approveProgramSectionClosure` |
 | POST | `/program-sections/{id}/closure/confirm` | `CommissionClosureController#confirmProgramSectionClosure` |
