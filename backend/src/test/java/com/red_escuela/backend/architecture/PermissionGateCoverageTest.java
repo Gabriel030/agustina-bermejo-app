@@ -74,6 +74,7 @@ class PermissionGateCoverageTest {
 
     private static final Set<String> ENROLLMENT_ENDPOINTS_WITHOUT_ROLE_RULE = Set.of(
             "CurriculumProgressController#myCurriculumProgress", "CurriculumProgressController#myGraduationProjection",
+            "IntermediateTitleEligibilityController#getOwn",
             "EnrollmentFeeController#myStatus", "ProgramEnrollmentApplicationController#request",
             "ProgramEnrollmentApplicationController#mine", "ProgramEnrollmentApplicationController#addDocument",
             "ProgramEnrollmentApplicationController#myDocuments", "ProspectController#createProspect",
