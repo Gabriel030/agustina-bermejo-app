@@ -6,6 +6,7 @@ import com.red_escuela.backend.academicstructure.entity.Subject;
 import com.red_escuela.backend.academicstructure.entity.SubjectSection;
 import com.red_escuela.backend.academicstructure.entity.SubjectSectionInstructor;
 import com.red_escuela.backend.academicstructure.entity.SubjectStatus;
+import com.red_escuela.backend.academicstructure.api.HolidayFinder;
 import com.red_escuela.backend.academicstructure.entity.Term;
 import com.red_escuela.backend.testsupport.ActiveProgramSectionTestFactory;
 import com.red_escuela.backend.config.AbstractIntegrationTest;
@@ -45,6 +46,7 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
 
+import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 
@@ -82,6 +84,9 @@ class SectionEvaluationConfigTransactionBoundaryIT extends AbstractIntegrationTe
 
     @Autowired
     private EntityManager entityManager;
+
+    @Autowired
+    private HolidayFinder holidayFinder;
 
     @Autowired
     private PlatformTransactionManager transactionManager;
@@ -126,15 +131,24 @@ class SectionEvaluationConfigTransactionBoundaryIT extends AbstractIntegrationTe
                     new TestingAuthenticationToken(director.getId().toString(), null));
         });
         saveDraft.save(new SaveSectionEvaluationConfigDraftCommand(sectionId, instructorId,
-                new UpdateSectionEvaluationConfigRequest(2, LocalDate.now().plusDays(60), null, null,
-                        LocalDate.now().plusDays(45), LocalDate.now().plusDays(50), null, null,
-                        LocalDate.now().plusDays(80), LocalDate.now().plusDays(92))));
+                new UpdateSectionEvaluationConfigRequest(2, nextWorkingDayFromToday(60), null, null,
+                        nextWorkingDayFromToday(45), nextWorkingDayFromToday(50), null, null,
+                        nextWorkingDayFromToday(80), nextWorkingDayFromToday(92))));
     }
 
     @AfterEach
     void cleanUp() {
         failingListener.stopFailing();
         SecurityContextHolder.clearContext();
+    }
+
+    private LocalDate nextWorkingDayFromToday(int daysAhead) {
+        LocalDate date = LocalDate.now().plusDays(daysAhead);
+        while (date.getDayOfWeek() == DayOfWeek.SATURDAY || date.getDayOfWeek() == DayOfWeek.SUNDAY
+                || holidayFinder.isHoliday(date)) {
+            date = date.plusDays(1);
+        }
+        return date;
     }
 
     private Person persistPerson(String key, String roleName) {
