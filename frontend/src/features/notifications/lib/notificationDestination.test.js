@@ -53,6 +53,8 @@ describe('notificationDestination', () => {
     ['PAYMENT_RECEIPT_REJECTED', 'ALUMNO', '/alumno/pagos'],
     ['PAYMENT_CHARGED_BACK', 'ADMINISTRATIVO', '/administrativo/facturacion'],
     ['CLOSURE_REOPENED', 'DIRECTOR', '/director/cierres-de-comision'],
+    ['INFORMATIVE_SESSION_CANCELLED', 'ALUMNO', '/alumno/reuniones-informativas'],
+    ['INFORMATIVE_SESSION_CHANGED', 'ALUMNO', '/alumno/reuniones-informativas'],
     ['TERM_CLOSURE_OVERDUE', 'DIRECTOR', '/director/cierres-de-comision'],
     ['EXAM_BOARD_AUTO_CLOSED', 'DIRECTOR', '/director/mesas-de-examen'],
     ['CERTIFICATE_INVALIDATED', 'ALUMNO', '/alumno/mis-carreras?tab=tramites'],
@@ -79,6 +81,9 @@ describe('notificationDestination', () => {
     OVERDUE_CONTACT_LIST_UPDATED: ['DIRECTOR', 'ADMINISTRATIVO', 'SUBDIRECTOR'],
     LATE_FEE_ISSUED_AFTER_FISCAL_WINDOW: ['DIRECTOR', 'ADMINISTRATIVO', 'SUBDIRECTOR'],
     LATE_FEE_CORRECTION_AFTER_FISCAL_WINDOW: ['DIRECTOR', 'ADMINISTRATIVO', 'SUBDIRECTOR'],
+    PROGRAM_APPLICATION_REJECTED: ['ALUMNO'],
+    INFORMATIVE_SESSION_CANCELLED: ['ALUMNO'],
+    INFORMATIVE_SESSION_CHANGED: ['ALUMNO'],
     PRECEPTOR_WITHDRAWN: ['DIRECTOR', 'ADMINISTRATIVO'],
     PRECEPTOR_COVERAGE_EXPIRED: ['DIRECTOR', 'ADMINISTRATIVO'],
   };
