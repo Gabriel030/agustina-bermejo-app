@@ -57,7 +57,7 @@ class AttendanceChangeRequestScopeCharacterizationTest extends CourseworkCharact
         template.setProgram(classroom.programEnrollment().getProgram());
         template.setTerm(term);
         TestTemplateTerms.setRecurringFeeInvoicesCount(template, 10);
-        template.setCreatedBy(createdBy);
+        template.setCreatedByPersonId(createdBy.getId());
         entityManager.persist(template);
         TestTemplateTerms.publish(entityManager, template);
         ProgramCohort cohort = new ProgramCohort();

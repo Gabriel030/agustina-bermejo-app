@@ -69,7 +69,7 @@ class MonthlyInvoicePlannerCorrectionsTest extends AbstractInvoiceSequenceTest {
             template.setTerm(term);
             com.red_escuela.backend.billing.planning.TestTemplateTerms.setRecurringFeeInvoicesCount(template, installments);
             com.red_escuela.backend.billing.planning.TestTemplateTerms.configureEnrollmentFees(template, 1, 2, null);
-            template.setCreatedBy(entityManager.getReference(Person.class, career.directorId()));
+            template.setCreatedByPersonId(entityManager.getReference(Person.class, career.directorId()).getId());
             entityManager.persist(template);
             com.red_escuela.backend.billing.planning.TestTemplateTerms.publish(entityManager, template);
             return new Year(template.getId(), term.getId(), year);
