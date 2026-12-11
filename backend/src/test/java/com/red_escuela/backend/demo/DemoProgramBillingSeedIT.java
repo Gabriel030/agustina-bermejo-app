@@ -137,7 +137,7 @@ class DemoProgramBillingSeedIT extends AbstractFullDemoSeedIT {
         assertThat(sum("""
                 select sum(i.outstanding_amount) from invoice_line l join invoice i on i.id = l.invoice_id join program_enrollment pe on pe.id = l.program_enrollment_id
                 join student s on s.id = pe.student_id join person p on p.id = s.person_id
-                where p.username = 'noelia.paz' and l.fee_type = 'ENROLLMENT_FEE' and """ + ACTIVE)).isEqualByComparingTo("0");
+                where p.username = 'noelia.paz' and l.fee_type = 'ENROLLMENT_FEE' and """ + " " + ACTIVE)).isEqualByComparingTo("0");
         assertThat(allLines("noelia.paz", "ENROLLMENT_FEE")).isLessThanOrEqualTo(1);
         assertThat(count("""
                 select count(*) from enrollment_fee_exemption e join program_enrollment pe on pe.id = e.program_enrollment_id join student s on s.id = pe.student_id

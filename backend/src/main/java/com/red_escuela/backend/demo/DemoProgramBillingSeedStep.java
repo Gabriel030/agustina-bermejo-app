@@ -388,7 +388,7 @@ public class DemoProgramBillingSeedStep implements DemoSeedStep {
 
     private void createAcademicOffer(DemoBillingCatalog.ProgramSpec spec, long termId) {
         long programId = programIds.get(spec.name());
-        long schemeId = session.findIdByName(session.api().get(DemoPersona.DIRECTOR, "/evaluation-schemes"), DemoAcademicOfferSeedStep.SCHEME_NAME);
+        long schemeId = session.findIdByName(session.api().get(DemoPersona.DIRECTOR, "/evaluation-schemes"), DemoEvaluationRegime.QUARTERLY_TWO_EXAMS_PROMOTIONAL.schemeName());
         long teacherId = 0;
         for (JsonNode instructor : session.api().get(DemoPersona.ADMIN, "/instructors")) {
             if (DemoPersona.TEACHER_FULL_NAME.equals(instructor.path("name").asString(""))) {
