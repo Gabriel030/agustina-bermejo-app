@@ -475,12 +475,7 @@ function WizardForm({ isEdit, existingSubject }) {
   return (
     <PageContainer
       title={isEdit ? 'Editar materia' : 'Nueva materia'}
-      action={
-        <Button variant="outline" onClick={() => requestNavigation(bankPath)}>
-          <ArrowLeft className="mr-2 h-4 w-4" />
-          Volver al banco
-        </Button>
-      }
+      back={{ to: bankPath, label: 'Volver al banco de materias' }}
     >
       <Card className="p-6">
         <Stepper
