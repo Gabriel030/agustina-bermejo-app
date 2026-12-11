@@ -195,6 +195,14 @@ export const curriculumProgressHandlers = [
  * body (ver docs/context/backend.md) — acá se replica ese contrato a propósito.
  */
 export const handlers = [
+  http.get(`${API}/me/people-search-access`, () => HttpResponse.json({ students: true, prospects: true, staff: true })),
+  http.get(`${API}/people/search`, () =>
+    HttpResponse.json({
+      students: { items: [], total: 0 },
+      prospects: { items: [], total: 0 },
+      staff: { items: [], total: 0 },
+    }),
+  ),
   ...curriculumProgressHandlers,
   ...preceptorCoverageHandlers,
   http.get(`${API}/regular-certificate-requests`, () => HttpResponse.json([])),
