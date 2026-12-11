@@ -151,6 +151,7 @@ function NotReadyNotice({ pending, sections, courseId, basePath }) {
           <li key={section.id} className="flex flex-wrap items-center justify-between gap-2 border-t border-danger/30 py-2 text-size-13 text-ink">
             <span>
               <b className="font-semibold">Comisión {section.name}</b>
+              {section.code && <span className="text-xs text-ink-faint">{section.code}</span>}
               {subjectBySectionId.get(section.id) && <span className="text-ink-soft"> · {subjectBySectionId.get(section.id)}</span>}
             </span>
             <Button variant="outline" size="sm" className="max-sm:h-11 max-sm:w-full" asChild>

@@ -35,6 +35,7 @@ Registrar quién vino a cada clase, corregir lo ya cargado y ver el historial de
 - Si salís con cambios sin guardar, te pregunta si los descartás.
 - Si no se pudo guardar, tus cambios quedan en el dispositivo hasta que reintentes.
 - Si un alumno supera el máximo de inasistencias figura como **Libre por inasistencias**.
+- Si un alumno cursa la materia por segunda vez o más, aparece un ícono de reciclado junto a su nombre. Tocalo o pasale el mouse por encima para ver en qué intento está.
 
 ## Qué pasa después
 

@@ -68,7 +68,7 @@ final class ClosureSheetFixtures {
                 1, grade("8.50"), Percentage.ofPoints(new BigDecimal("90")), result,
                 new ClosureSheetRequirementsResponse(null, true, true, false),
                 new ClosureSheetAdministrativeResponse(PaymentsStanding.OK, true, staff ? List.of("DNI") : null),
-                List.of(), false, "Observación: ñandú", false, pendingRequirements);
+                List.of(), false, "Observación: ñandú", false, pendingRequirements, null);
     }
 
     private static Grade grade(String value) {

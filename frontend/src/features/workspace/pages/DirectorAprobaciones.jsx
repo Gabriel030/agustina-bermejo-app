@@ -157,7 +157,7 @@ export function DirectorAprobaciones() {
           <PreviewRow
             key={c.id}
             to={`/director/revisar-configuracion/${sectionConfigSectionId(c)}`}
-            title={`${c.subjectName} · ${c.sectionName}`}
+            title={[c.subjectName, c.sectionName, c.sectionCode].filter(Boolean).join(' · ')}
             dateLabel="enviada"
             date={c.submittedAt}
           />

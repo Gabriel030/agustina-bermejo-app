@@ -74,7 +74,7 @@ class PricingAndAttendanceContractJsonTest {
 
         com.red_escuela.backend.attendance.dto.AttendanceStandingResponse standing =
                 new com.red_escuela.backend.attendance.dto.AttendanceStandingResponse(4, 2, 1, half, half, 2, 0, true);
-        JsonNode roster = json(new RosterEntryResponse(1L, 2L, "Ana", "30", 1, half, false, 4, half, 1, half, 0, standing));
+        JsonNode roster = json(new RosterEntryResponse(1L, 2L, "Ana", "30", 1, half, false, 4, half, 1, half, 0, standing, 2));
         JsonNode history = json(new AttendanceHistoryResponse.StudentHistoryRow(2L, "Ana", Map.of(), half));
         JsonNode summary = json(new SubjectAttendanceSummaryResponse("Matematica", half));
 
