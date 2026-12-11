@@ -39,7 +39,7 @@ export const routes = {
     { roles: ['administrativo'], path: 'gestion-academica/cursos/:id/editar', trail: PAGE_TRAIL, element: <CursoEditarDatos /> },
     { roles: ['administrativo'], path: 'feriados', trail: [['Feriados']], element: <AdministrativoHolidays /> },
     { roles: ['director'], path: 'gestion-academica', trail: [['Gestión académica']], element: <DirectorSubjectReview /> },
-    { roles: ['director'], path: 'financiero/anios-lectivos', trail: PAGE_TRAIL, element: <DirectorAniosLectivos /> },
+    { roles: ['director'], path: 'financiero/anios-lectivos', module: 'billing', trail: PAGE_TRAIL, element: <DirectorAniosLectivos /> },
     { roles: ['director', 'administrativo'], path: 'preceptores', trail: HOOK_TRAIL, element: <PreceptorCoverage />, excludeSubdirector: true },
     { roles: ['preceptor', 'director'], path: 'oferta-academica', trail: [['Oferta académica']], element: <PreceptorOfertaAcademica /> },
     { roles: ['preceptor', 'director'], path: 'oferta-academica/carreras/:programaId', trail: PAGE_TRAIL, element: <PreceptorDetalleCarrera /> },

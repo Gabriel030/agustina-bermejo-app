@@ -53,6 +53,7 @@ import java.time.YearMonth;
 import static com.red_escuela.backend.billing.support.InvoiceAssertions.assertThatInvoice;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.assertj.core.api.Assertions.assertThatCode;
 import com.red_escuela.backend.enrollment.service.ProgramEnrollmentService;
 import static com.red_escuela.backend.shared.domain.TestMoney.ars;
 
@@ -662,13 +663,13 @@ class EnrollmentDebtGuardTest extends AbstractIntegrationTest {
     }
 
     @Test
-    @Tag("D-065")
-    void theDebtStillBlocksWhileBillingMirrorsAnotherSystem() {
+    @Tag("D-546")
+    void theDebtDoesNotBlockWhileBillingMirrorsAnotherSystem() {
         Student student = persistStudent("88012009");
         persistInstallmentOfActiveEnrollment(student, LocalDate.now().minusDays(10));
         setBillingMode("MIRROR");
         try {
-            assertThat(newEnrollmentViolationCodesOf(student, persistProgram())).containsExactly("OVERDUE_DEBT_BLOCKS_NEW_ENROLLMENT");
+            assertThatCode(() -> enrollmentDebtGuard.verifyNoOutstandingDebt(student.getId())).doesNotThrowAnyException();
         } finally {
             setBillingMode("FULL");
         }

@@ -97,22 +97,23 @@ class MeCourseAdmissionPreviewBillingModeIT extends AbstractIntegrationTest {
     }
 
     @Test
-    void billingOffKeepsTheAdmissionAmountForStaff() throws Exception {
+    void billingOffKeepsTheAdmissionAmountForStaffWithoutDemandingPayment() throws Exception {
         switchBillingTo("OFF", false);
 
         mockMvc.perform(preview(staffStudentToken))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.requiresPayment").value(true))
+                .andExpect(jsonPath("$.requiresPayment").value(false))
                 .andExpect(jsonPath("$.amount.amount").value(15000.00));
     }
 
     @Test
-    void billingMirrorKeepsTheAdmissionAmountForStudents() throws Exception {
+    @org.junit.jupiter.api.Tag("D-546")
+    void billingMirrorShowsTheAdmissionAmountWithoutDemandingPayment() throws Exception {
         switchBillingTo("MIRROR", true);
 
         mockMvc.perform(preview(studentToken))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.requiresPayment").value(true))
+                .andExpect(jsonPath("$.requiresPayment").value(false))
                 .andExpect(jsonPath("$.amount.amount").value(15000.00));
     }
 

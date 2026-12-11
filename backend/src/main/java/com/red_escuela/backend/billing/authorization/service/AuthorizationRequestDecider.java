@@ -6,7 +6,7 @@ import com.red_escuela.backend.billing.authorization.domain.AuthorizationResumeO
 import com.red_escuela.backend.billing.authorization.repository.AuthorizationRequestRepository;
 import com.red_escuela.backend.billing.operation.AuthorizationRequestObservers;
 import com.red_escuela.backend.identity.entity.Person;
-import com.red_escuela.backend.identity.specialist.CurrentPersonService;
+import com.red_escuela.backend.identity.api.CurrentActorFinder;
 import com.red_escuela.backend.shared.exception.BadRequestException;
 import com.red_escuela.backend.shared.exception.ConflictException;
 import org.springframework.stereotype.Component;
@@ -21,18 +21,18 @@ import java.time.Instant;
 public class AuthorizationRequestDecider {
     private final AuthorizationRequestRepository repository;
     private final AuthorizationCallerAccess callerAccess;
-    private final CurrentPersonService currentPersonService;
+    private final CurrentActorFinder currentActorFinder;
     private final AuthorizedOperationResumer resumer;
     private final TransactionTemplate decisionTransaction;
     private final TransactionTemplate resumeTransaction;
     private final AuthorizationRequestObservers observers;
     private final Clock clock;
 
-    public AuthorizationRequestDecider(AuthorizationRequestRepository repository, AuthorizationCallerAccess callerAccess, CurrentPersonService currentPersonService,
+    public AuthorizationRequestDecider(AuthorizationRequestRepository repository, AuthorizationCallerAccess callerAccess, CurrentActorFinder currentActorFinder,
                                        AuthorizedOperationResumer resumer, PlatformTransactionManager transactionManager, AuthorizationRequestObservers observers, Clock clock) {
         this.repository = repository;
         this.callerAccess = callerAccess;
-        this.currentPersonService = currentPersonService;
+        this.currentActorFinder = currentActorFinder;
         this.resumer = resumer;
         this.decisionTransaction = new TransactionTemplate(transactionManager);
         this.resumeTransaction = new TransactionTemplate(transactionManager);
@@ -55,7 +55,7 @@ public class AuthorizationRequestDecider {
     public AuthorizationRequest reject(Long id, String decisionReason) {
         return decisionTransaction.execute(status -> {
             AuthorizationRequest request = findRequest(id);
-            Person decider = currentPersonService.resolveCurrentPerson();
+            Person decider = currentActorFinder.currentPerson();
             callerAccess.requireMayDecide(request, decider);
             request.reject(decider, decisionReason, Instant.now(clock));
             observers.afterRejected(id, request.getOperationType(), decider.getId(), decisionReason);
@@ -66,7 +66,7 @@ public class AuthorizationRequestDecider {
     public AuthorizationRequest withdraw(Long id) {
         return decisionTransaction.execute(status -> {
             AuthorizationRequest request = findRequest(id);
-            Person requester = currentPersonService.resolveCurrentPerson();
+            Person requester = currentActorFinder.currentPerson();
             callerAccess.requireIsRequester(request, requester);
             request.withdraw(requester, Instant.now(clock));
             observers.afterWithdrawn(id, request.getOperationType(), requester.getId());
@@ -76,7 +76,7 @@ public class AuthorizationRequestDecider {
 
     private void approve(Long id, String decisionReason) {
         AuthorizationRequest request = findRequest(id);
-        Person decider = currentPersonService.resolveCurrentPerson();
+        Person decider = currentActorFinder.currentPerson();
         callerAccess.requireMayDecide(request, decider);
         request.approve(decider, decisionReason, Instant.now(clock));
         repository.save(request);

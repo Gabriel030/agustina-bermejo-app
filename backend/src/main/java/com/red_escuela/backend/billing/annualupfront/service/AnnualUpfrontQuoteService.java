@@ -24,7 +24,7 @@ import com.red_escuela.backend.billing.pricing.domain.PriceVersionResolution;
 import com.red_escuela.backend.billing.pricing.service.PriceReader;
 import com.red_escuela.backend.enrollment.api.BillingEnrollmentFacts;
 import com.red_escuela.backend.enrollment.api.BillingEnrollmentFactsFinder;
-import com.red_escuela.backend.identity.specialist.CurrentStudentService;
+import com.red_escuela.backend.identity.api.CurrentActorFinder;
 import com.red_escuela.backend.shared.domain.NonNegativeMoney;
 import com.red_escuela.backend.shared.domain.policy.PolicyEvaluationResult;
 import com.red_escuela.backend.shared.domain.policy.PolicySet;
@@ -47,7 +47,7 @@ import java.util.stream.IntStream;
 @Service
 public class AnnualUpfrontQuoteService {
     private final BillingEnrollmentFactsFinder enrollmentLookup;
-    private final CurrentStudentService currentStudentService;
+    private final CurrentActorFinder currentActorFinder;
     private final AnnualUpfrontCycleReader cycleReader;
     private final BillingConfigurationReader configurationReader;
     private final PriceReader priceReader;
@@ -60,13 +60,13 @@ public class AnnualUpfrontQuoteService {
     private final Clock clock;
     private final EntityManager entityManager;
 
-    public AnnualUpfrontQuoteService(BillingEnrollmentFactsFinder enrollmentLookup, CurrentStudentService currentStudentService, AnnualUpfrontCycleReader cycleReader,
+    public AnnualUpfrontQuoteService(BillingEnrollmentFactsFinder enrollmentLookup, CurrentActorFinder currentActorFinder, AnnualUpfrontCycleReader cycleReader,
                                      BillingConfigurationReader configurationReader, PriceReader priceReader, EnrollmentInvoiceQueryService enrollmentInvoices,
                                      StudentOverdueDebtFinder overdueDebtFinder, ScholarshipCoverageReader scholarshipCoverage,
                                      AnnualUpfrontDiscountCandidateFinder candidateFinder, AnnualUpfrontDiscountSelector discountSelector,
                                      PolicySet<AnnualUpfrontRequestCheck> annualUpfrontRequestPolicies, Clock clock, EntityManager entityManager) {
         this.enrollmentLookup = enrollmentLookup;
-        this.currentStudentService = currentStudentService;
+        this.currentActorFinder = currentActorFinder;
         this.cycleReader = cycleReader;
         this.configurationReader = configurationReader;
         this.priceReader = priceReader;
@@ -88,7 +88,7 @@ public class AnnualUpfrontQuoteService {
     @Transactional(readOnly = true)
     public AnnualUpfrontEligibility quoteForCurrentStudent(Long programEnrollmentId) {
         BillingEnrollmentFacts facts = findFactsOrThrow(programEnrollmentId);
-        if (!facts.studentId().equals(currentStudentService.resolveCurrentStudent().getId())) {
+        if (!facts.studentId().equals(currentActorFinder.currentStudentId())) {
             throw new AnnualUpfrontEnrollmentNotFoundException(programEnrollmentId);
         }
         return quoteFor(programEnrollmentId, facts);
@@ -114,7 +114,7 @@ public class AnnualUpfrontQuoteService {
     @Transactional(readOnly = true)
     public BillingEnrollmentFacts requireEnrollmentOfCurrentStudent(Long programEnrollmentId) {
         BillingEnrollmentFacts facts = findFactsOrThrow(programEnrollmentId);
-        if (!facts.studentId().equals(currentStudentService.resolveCurrentStudent().getId())) {
+        if (!facts.studentId().equals(currentActorFinder.currentStudentId())) {
             throw new AnnualUpfrontEnrollmentNotFoundException(programEnrollmentId);
         }
         return facts;

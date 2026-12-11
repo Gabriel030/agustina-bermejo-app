@@ -1,5 +1,6 @@
 package com.red_escuela.backend.billing.api;
 
+import com.red_escuela.backend.shared.module.BillingMode;
 import com.red_escuela.backend.billing.collections.service.OverdueContactSegment;
 import com.red_escuela.backend.shared.module.CurrentBillingModePort;
 import org.springframework.stereotype.Component;
@@ -24,7 +25,7 @@ public class OverdueDebtAudience {
     }
 
     public boolean isAvailable() {
-        return billingMode.currentMode().isEnabled();
+        return billingMode.currentMode() == BillingMode.FULL;
     }
 
     public Optional<Set<Long>> overdueStudentIds() {
