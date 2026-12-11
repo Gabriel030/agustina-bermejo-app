@@ -6,7 +6,7 @@ import com.red_escuela.backend.academicstructure.entity.Term;
 import com.red_escuela.backend.billing.entity.ProgramYearBillingTemplate;
 import com.red_escuela.backend.billing.repository.ProgramYearBillingTemplateRepository;
 import com.red_escuela.backend.identity.entity.Person;
-import com.red_escuela.backend.identity.specialist.CurrentPersonService;
+import com.red_escuela.backend.identity.api.CurrentActorFinder;
 import com.red_escuela.backend.billing.configuration.domain.AnnualUpfrontSettings;
 import com.red_escuela.backend.billing.configuration.domain.ConfigurationTopic;
 import com.red_escuela.backend.billing.configuration.domain.YearBillingTerms;
@@ -25,7 +25,7 @@ public class CreateProgramYearBillingTemplateTransaction {
 
     private final ProgramYearBillingTemplateRepository templateRepository;
     private final AcademicReferenceFinder academicReferenceFinder;
-    private final CurrentPersonService currentPersonService;
+    private final CurrentActorFinder currentActorFinder;
     private final YearBillingTermsOverlay termsOverlay;
     private final ApplicationEventPublisher eventPublisher;
     private final YearBillingConfigurationChangeLoader changeLoader;
@@ -35,7 +35,7 @@ public class CreateProgramYearBillingTemplateTransaction {
     private final Clock clock;
 
     public CreateProgramYearBillingTemplateTransaction(ProgramYearBillingTemplateRepository templateRepository, AcademicReferenceFinder academicReferenceFinder,
-                                                     CurrentPersonService currentPersonService,
+                                                     CurrentActorFinder currentActorFinder,
                                                      YearBillingTermsOverlay termsOverlay, ApplicationEventPublisher eventPublisher,
                                                      YearBillingConfigurationChangeLoader changeLoader, ConfigurationPolicyEvaluator policyEvaluator,
                                                      YearBillingConfigurationDefaults configurationDefaults, DirectConfigurationPublisher publisher, Clock clock) {
@@ -48,14 +48,14 @@ public class CreateProgramYearBillingTemplateTransaction {
         this.eventPublisher = eventPublisher;
         this.templateRepository = templateRepository;
         this.academicReferenceFinder = academicReferenceFinder;
-        this.currentPersonService = currentPersonService;
+        this.currentActorFinder = currentActorFinder;
     }
 
     @Transactional
     public ProgramYearBillingTemplate create(Long programId, Long termId, Integer requestedInstallmentsCount, YearBillingConfigurationRequest configuration) {
         Program program = academicReferenceFinder.findProgram(programId);
         Term term = academicReferenceFinder.findTerm(termId);
-        Person actor = currentPersonService.resolveCurrentPerson();
+        Person actor = currentActorFinder.currentPerson();
         Integer recurringFeeInvoicesCount = requestedInstallmentsCount != null ? requestedInstallmentsCount : configurationDefaults.defaultInstallmentsCount(term);
         YearBillingConfigurationRequest effectiveConfiguration = configurationDefaults.completeForCreation(term.getStartDate(), configuration);
         policyEvaluator.requireCoherentYearConfiguration(changeLoader.loadCreation(term.getStartDate(), term.getEndDate(), recurringFeeInvoicesCount, effectiveConfiguration));
