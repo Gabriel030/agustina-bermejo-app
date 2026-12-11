@@ -2,7 +2,7 @@ package com.red_escuela.backend.billing.invoice.service;
 
 import com.red_escuela.backend.billing.configuration.domain.YearBillingTerms;
 import com.red_escuela.backend.billing.entity.PaymentPlanSelection;
-import com.red_escuela.backend.academicstructure.entity.ProgramCohort;
+import com.red_escuela.backend.academicstructure.api.ProgramCohortView;
 import com.red_escuela.backend.billing.entity.ProgramYearBillingTemplate;
 import com.red_escuela.backend.billing.invoice.domain.FeeType;
 import com.red_escuela.backend.billing.invoice.domain.InvoiceIssuingReason;
@@ -12,7 +12,6 @@ import com.red_escuela.backend.billing.planning.domain.YearCycle;
 import com.red_escuela.backend.academicstructure.entity.Course;
 import com.red_escuela.backend.enrollment.entity.CourseEnrollment;
 import com.red_escuela.backend.enrollment.entity.ProgramEnrollment;
-import com.red_escuela.backend.academicstructure.entity.Program;
 import com.red_escuela.backend.shared.domain.NonNegativeMoney;
 import com.red_escuela.backend.shared.domain.statemachine.StatusChangeActor;
 
@@ -26,10 +25,10 @@ public final class InvoiceIssuingRequestFactory {
     private InvoiceIssuingRequestFactory() {
     }
 
-    public static InvoiceIssuingRequest createProgramAdmissionRequest(Long studentId, Program program, ProgramCohort cohort, ProgramYearBillingTemplate template, YearBillingTerms terms, LocalDate today) {
-        YearMonth entryMonth = YearMonth.from(cohort.getCursadaStart());
+    public static InvoiceIssuingRequest createProgramAdmissionRequest(Long studentId, Long programId, ProgramCohortView cohort, ProgramYearBillingTemplate template, YearBillingTerms terms, LocalDate today) {
+        YearMonth entryMonth = YearMonth.from(cohort.cursadaStart());
         int slot = YearCycle.of(template, terms, entryMonth.getYear()).slotOf(entryMonth);
-        return new InvoiceIssuingRequest(studentId, null, null, program.getId(), null, cohort.getId(), FeeType.ENROLLMENT_FEE, entryMonth, today.plusDays(terms.lateEnrollmentFeeDueDays()), today,
+        return new InvoiceIssuingRequest(studentId, null, null, programId, null, cohort.id(), FeeType.ENROLLMENT_FEE, entryMonth, today.plusDays(terms.lateEnrollmentFeeDueDays()), today,
                 InvoiceIssuingReason.PROGRAM_ADMISSION, null, template.getId(), slot, true, null, null, null, null, null, actor());
     }
 
