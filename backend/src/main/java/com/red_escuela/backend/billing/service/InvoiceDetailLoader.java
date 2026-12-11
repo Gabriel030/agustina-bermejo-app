@@ -10,11 +10,13 @@ import com.red_escuela.backend.billing.entity.BankTransferReceipt;
 import com.red_escuela.backend.billing.invoice.domain.Invoice;
 import com.red_escuela.backend.billing.invoice.repository.InvoiceRepository;
 import com.red_escuela.backend.billing.repository.BankTransferReceiptRepository;
+import com.red_escuela.backend.identity.api.PersonNameFinder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.stream.Collectors;
 
 @Service
@@ -26,10 +28,12 @@ public class InvoiceDetailLoader {
 
     private final PendingInvoiceAuthorizationReader pendingAuthorizations;
     private final EnrollmentPaymentStandingQuery standingQuery;
+    private final PersonNameFinder personNames;
 
     public InvoiceDetailLoader(InvoiceRepository invoiceRepository, InvoiceViewLoader invoiceViewLoader,
                                BankTransferReceiptRepository bankTransferReceiptRepository, PendingInvoiceAuthorizationReader pendingAuthorizations,
-                               EnrollmentPaymentStandingQuery standingQuery) {
+                               EnrollmentPaymentStandingQuery standingQuery, PersonNameFinder personNames) {
+        this.personNames = personNames;
         this.standingQuery = standingQuery;
         this.pendingAuthorizations = pendingAuthorizations;
         this.invoiceRepository = invoiceRepository;
@@ -64,9 +68,11 @@ public class InvoiceDetailLoader {
         List<Long> ids = invoices.stream().map(Invoice::getId).toList();
         Map<Long, List<BankTransferReceipt>> receiptsByInvoiceId = bankTransferReceiptRepository.findByInvoiceIdsWithPeople(ids).stream()
                 .collect(Collectors.groupingBy(receipt -> receipt.getInvoice().getId()));
+        Map<Long, String> uploaderNames = personNames.findFullNamesByPersonId(receiptsByInvoiceId.values().stream().flatMap(List::stream)
+                .map(BankTransferReceipt::getUploadedByPersonId).filter(Objects::nonNull).distinct().toList());
         Map<Long, List<PendingInvoiceAuthorization>> pendingByInvoiceId = pendingAuthorizations.findPendingByInvoiceIdNewestFirst(ids);
         return invoiceViewLoader.loadInvoiceViews(invoices).stream()
-                .map(view -> new InvoiceWithReceipts(view, receiptsByInvoiceId.getOrDefault(view.invoice().getId(), List.of()), pendingByInvoiceId.getOrDefault(view.invoice().getId(), List.of())))
+                .map(view -> new InvoiceWithReceipts(view, receiptsByInvoiceId.getOrDefault(view.invoice().getId(), List.of()), uploaderNames, pendingByInvoiceId.getOrDefault(view.invoice().getId(), List.of())))
                 .toList();
     }
 }

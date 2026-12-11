@@ -55,9 +55,8 @@ public class BankTransferReceipt {
     @Column(name = "reviewed_at")
     private LocalDateTime reviewedAt;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "uploaded_by_id")
-    private Person uploadedBy;
+    @Column(name = "uploaded_by_id")
+    private Long uploadedByPersonId;
 
     @Column(name = "payment_id")
     private Long paymentId;

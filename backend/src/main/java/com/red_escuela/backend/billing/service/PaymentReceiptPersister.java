@@ -47,7 +47,7 @@ public class PaymentReceiptPersister {
         receipt.setInvoice(invoice);
         receipt.setFilePath(filePath);
         receipt.setStatus(BankTransferReceiptStatus.PENDING_REVIEW);
-        receipt.setUploadedBy(studentFinder.requireById(studentId).getPerson());
+        receipt.setUploadedByPersonId(studentFinder.requirePersonIdByStudentId(studentId));
         return bankTransferReceiptRepository.save(receipt);
     }
 

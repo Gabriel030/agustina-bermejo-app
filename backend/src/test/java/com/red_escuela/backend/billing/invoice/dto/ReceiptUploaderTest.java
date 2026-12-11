@@ -1,6 +1,5 @@
 package com.red_escuela.backend.billing.invoice.dto;
 
-import com.red_escuela.backend.identity.entity.Person;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -9,22 +8,26 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 class ReceiptUploaderTest {
 
-    private Person uploader() {
-        Person person = new Person();
-        person.setId(3L);
-        person.setName("Ana");
-        person.setLastname("Paz");
-        return person;
-    }
-
     @Test
     void subdirectorUploaderIsReportedWithItsOwnRole() {
-        assertThat(ReceiptUploader.of(uploader(), null, List.of("SUBDIRECTOR")).role()).isEqualTo("SUBDIRECTOR");
+        assertThat(ReceiptUploader.of(3L, "Ana Paz", null, List.of("SUBDIRECTOR")).role()).isEqualTo("SUBDIRECTOR");
     }
 
     @Test
     void directorOutranksSubdirectorAndSubdirectorOutranksAdministrative() {
-        assertThat(ReceiptUploader.of(uploader(), null, List.of("SUBDIRECTOR", "DIRECTOR")).role()).isEqualTo("DIRECTOR");
-        assertThat(ReceiptUploader.of(uploader(), null, List.of("ADMINISTRATIVO", "SUBDIRECTOR")).role()).isEqualTo("SUBDIRECTOR");
+        assertThat(ReceiptUploader.of(3L, "Ana Paz", null, List.of("SUBDIRECTOR", "DIRECTOR")).role()).isEqualTo("DIRECTOR");
+        assertThat(ReceiptUploader.of(3L, "Ana Paz", null, List.of("ADMINISTRATIVO", "SUBDIRECTOR")).role()).isEqualTo("SUBDIRECTOR");
+    }
+
+    @Test
+    void uploaderIsInternalOnlyWhenItIsNotThePayer() {
+        assertThat(ReceiptUploader.of(1000L, "Ana Paz", Long.valueOf(1000L), List.of()).internal()).isFalse();
+        assertThat(ReceiptUploader.of(1000L, "Ana Paz", 1001L, List.of()).internal()).isTrue();
+        assertThat(ReceiptUploader.of(1000L, "Ana Paz", null, List.of()).internal()).isTrue();
+    }
+
+    @Test
+    void receiptWithoutUploaderHasNoUploader() {
+        assertThat(ReceiptUploader.of(null, null, 1000L, List.of())).isNull();
     }
 }

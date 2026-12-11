@@ -29,6 +29,11 @@ public class StudentFinder {
     }
 
     @Transactional(readOnly = true)
+    public Long requirePersonIdByStudentId(Long studentId) {
+        return requireById(studentId).getPerson().getId();
+    }
+
+    @Transactional(readOnly = true)
     public Optional<Long> findIdByPersonId(Long personId) {
         return studentRepository.findByPerson_Id(personId).map(Student::getId);
     }
