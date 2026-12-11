@@ -170,7 +170,7 @@ export const BILLING_ERROR_MESSAGES = {
   OUTSTANDING_DEBT_BLOCKS_REENROLLMENT: 'Tenés deuda pendiente que impide reinscribirte.',
   OVERDUE_DEBT_BLOCKS_EXAM_FEE: 'Tenés deuda vencida que impide pagar el derecho de examen.',
   OVERDUE_DEBT_BLOCKS_NEW_ENROLLMENT: 'Tenés deuda vencida que impide inscribirte.',
-  SUBJECT_ENROLLMENT_BLOCKED_BY_DEBT: 'No se puede anotar a la materia: hay documentos vencidos por encima de lo permitido. Se regulariza pagando en Pagos o con una habilitación de Administración.',
+  SUBJECT_ENROLLMENT_BLOCKED_BY_DEBT: 'No se puede anotar: hay documentos vencidos por encima de lo permitido. Se regulariza pagando en Pagos o con una habilitación de Administración.',
   FINAL_EXAM_REGISTRATION_BLOCKED_BY_DEBT: 'No se puede anotar al final: hay documentos vencidos por encima de lo permitido. Se regulariza pagando en Pagos o con una habilitación de Administración.',
   PARTIAL_PAYMENT_NOT_ALLOWED: 'Esta factura no admite pagos parciales.',
   PAYMENT_ALLOCATION_REJECTED: 'No se pudo imputar el pago a las facturas.',
