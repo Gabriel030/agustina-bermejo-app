@@ -46,6 +46,7 @@ describe('NuevaCohortDialog', () => {
           {
             id: 1,
             planId: 21,
+            code: '2027-1C',
             intake: 'FIRST',
             admissionStart: '2027-02-01',
             admissionEnd: '2027-03-01',

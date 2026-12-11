@@ -32,7 +32,7 @@ class ProgramCohortCreatorNameResolverTest {
 
     private ProgramCohortView cohort(Long id, Long createdByPersonId) {
         LocalDate day = LocalDate.of(2027, 1, 1);
-        return new ProgramCohortView(id, 2L, 3L, 4L, 5L, "Plan", CohortIntake.FIRST, day, day, day, LocalDateTime.of(2027, 1, 1, 8, 0), null,
+        return new ProgramCohortView(id, "2027-1C", 2L, 3L, 4L, 5L, "Plan", CohortIntake.FIRST, day, day, day, LocalDateTime.of(2027, 1, 1, 8, 0), null,
                 createdByPersonId);
     }
 }

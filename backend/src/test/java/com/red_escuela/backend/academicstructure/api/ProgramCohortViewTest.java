@@ -29,6 +29,6 @@ class ProgramCohortViewTest {
     }
 
     private ProgramCohortView cohort(LocalDateTime openedAt) {
-        return new ProgramCohortView(1L, 2L, 3L, 4L, 5L, "Plan", CohortIntake.FIRST, START, END, START, openedAt, openedAt, 6L);
+        return new ProgramCohortView(1L, "2027-1C", 2L, 3L, 4L, 5L, "Plan", CohortIntake.FIRST, START, END, START, openedAt, openedAt, 6L);
     }
 }

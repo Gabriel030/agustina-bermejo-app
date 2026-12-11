@@ -6,8 +6,7 @@ import com.red_escuela.backend.billing.invoice.domain.Invoice;
 import com.red_escuela.backend.billing.invoice.dto.ReceiptInvoiceSummary;
 import com.red_escuela.backend.billing.invoice.dto.ReceiptUploader;
 import com.red_escuela.backend.billing.invoice.dto.ReceiptReviewDetail;
-import com.red_escuela.backend.identity.entity.Person;
-import com.red_escuela.backend.identity.entity.Student;
+import com.red_escuela.backend.identity.api.PersonIdentityView;
 import com.red_escuela.backend.shared.domain.Money;
 
 import java.time.LocalDate;
@@ -21,20 +20,15 @@ public record BankTransferReceiptResponse(Long id, Long invoiceId, String filePa
                                      List<ReceiptInvoiceSummary> invoices, Integer pendingBusinessDays, Boolean reviewAlertSent,
                                      LocalDateTime reviewAlertSentAt, ReceiptUploader uploadedBy) {
 
-    public static BankTransferReceiptResponse from(BankTransferReceipt receipt, Student student, String productName, List<Long> invoiceIds) {
-        return from(receipt, student, productName, invoiceIds, null, null);
-    }
-
-    public static BankTransferReceiptResponse from(BankTransferReceipt receipt, Student student, String productName, List<Long> invoiceIds,
+    public static BankTransferReceiptResponse from(BankTransferReceipt receipt, PersonIdentityView payer, String productName, List<Long> invoiceIds,
                                                    ReceiptReviewDetail detail, ReceiptUploader uploadedBy) {
         Invoice invoice = receipt.getInvoice();
-        Person payer = student == null ? null : student.getPerson();
         return new BankTransferReceiptResponse(
                 receipt.getId(), invoice.getId(), receipt.getFilePath(),
                 receipt.getStatus().name(), receipt.getRejectionReason(), codeOf(receipt), receipt.getUploadedAt(),
-                student == null ? null : student.getId(),
-                payer == null ? null : payer.getName() + " " + payer.getLastname(),
-                payer == null ? null : payer.getDni(),
+                payer == null ? null : payer.studentId(),
+                payer == null ? null : payer.fullName(),
+                payer == null ? null : payer.dni(),
                 invoice.getPrimaryLine().getPeriod().toString(),
                 invoice.getPrimaryLine().getFeeType().name(),
                 productName,

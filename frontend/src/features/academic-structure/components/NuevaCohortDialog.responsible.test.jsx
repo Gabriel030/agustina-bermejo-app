@@ -33,6 +33,7 @@ function mockCreation() {
         {
           id: 1,
           planId: 21,
+          code: '2027-1C',
           intake: 'FIRST',
           admissionStart: '2026-11-01',
           admissionEnd: '2026-12-15',
