@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Card } from '@/components/Card';
 import { StatCard } from '@/components/StatCard';
+import { CohortCode } from '@/components/CohortCode';
 import { StatusPill } from '@/components/StatusPill';
 import { ProgressBar } from '@/components/ProgressBar';
 import { Skeleton } from '@/components/Skeleton';
@@ -246,6 +247,10 @@ function ProgramRecord({ option, programEnrollmentId, onViewGrades, absences, pe
           />
         </div>
       )}
+      <div className="flex flex-wrap items-center gap-2 text-size-13 text-ink-faint">
+        <span>Cohorte</span>
+        <CohortCode code={option.cohortCode} missingLabel="Sin cohorte" />
+      </div>
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         {progress.isLoading ? (
           [1, 2, 3, 4].map((item) => <Skeleton key={item} className="h-24 w-full rounded-card" />)

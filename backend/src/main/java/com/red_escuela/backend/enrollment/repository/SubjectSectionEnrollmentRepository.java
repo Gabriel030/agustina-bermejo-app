@@ -91,6 +91,7 @@ public interface SubjectSectionEnrollmentRepository extends JpaRepository<Subjec
     @Query("""
             select e from SubjectSectionEnrollment e
             join fetch e.student s join fetch s.person join fetch e.subjectSection
+            join fetch e.programEnrollment pe left join fetch pe.programCohort
             where e.subjectSection.id = :sectionId and e.status in :statuses
             """)
     List<SubjectSectionEnrollment> findWithStudentBySectionIdAndStatusIn(

@@ -17,6 +17,7 @@ export function buildEnrollmentOptions(programEnrollments = [], courseEnrollment
       name: enrollment.programName,
       status: enrollment.status,
       enrollmentDate: enrollment.enrollmentDate,
+      cohortCode: enrollment.cohortCode ?? null,
     })),
     ...courseEnrollments.map((enrollment) => ({
       key: enrollmentKey('course', enrollment.id),
