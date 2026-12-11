@@ -108,7 +108,7 @@ class SubmitProgramEnrollmentApplicationWithDocumentsIT extends AbstractIntegrat
             template.setProgram(program);
             template.setTerm(term);
             com.red_escuela.backend.billing.planning.TestTemplateTerms.setRecurringFeeInvoicesCount(template, 10);
-            template.setCreatedBy(person);
+            template.setCreatedByPersonId(person.getId());
             entityManager.persist(template);
             com.red_escuela.backend.billing.planning.TestTemplateTerms.publish(entityManager, template);
             ProgramCohort cohort = new ProgramCohort();

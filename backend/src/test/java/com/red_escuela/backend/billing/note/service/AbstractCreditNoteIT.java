@@ -121,7 +121,7 @@ public abstract class AbstractCreditNoteIT extends AbstractCurrentAccountIT {
             template.setProgram(entityManager.find(Program.class, program.getId()));
             template.setTerm(term);
             TestTemplateTerms.setRecurringFeeInvoicesCount(template, 10);
-            template.setCreatedBy(entityManager.find(Person.class, creatorId));
+            template.setCreatedByPersonId(entityManager.find(Person.class, creatorId).getId());
             entityManager.persist(template);
             return template.getId();
         });

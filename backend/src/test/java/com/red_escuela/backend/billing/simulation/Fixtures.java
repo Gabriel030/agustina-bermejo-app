@@ -117,7 +117,7 @@ public final class Fixtures {
             TestTemplateTerms.setRecurringFeeInvoicesCount(template, INSTALLMENTS);
             TestTemplateTerms.configureEnrollmentFees(template, 1, 3, null);
             TestTemplateTerms.setRecurringFeeDueDays(template, DUE_DAYS);
-            template.setCreatedBy(director);
+            template.setCreatedByPersonId(director.getId());
             entityManager.persist(template);
             TestTemplateTerms.publish(entityManager, template);
             ProgramCohort cohort = new ProgramCohort();
