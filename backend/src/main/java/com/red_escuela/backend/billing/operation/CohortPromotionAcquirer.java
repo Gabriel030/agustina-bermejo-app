@@ -16,11 +16,11 @@ public class CohortPromotionAcquirer {
     public void acquireWhenEligible(ProgramEnrollment enrollment, PaymentPlanSelection selection) {
         Long cohortId = enrollment.getProgramCohort() == null ? null : enrollment.getProgramCohort().getId();
         acquisitionPort.acquireCohortPromotionWhenEligible(CohortPromotionAcquisitionRequest.forProgramEnrollment(enrollment.getId(), enrollment.getProgram().getId(),
-                cohortId, enrollment.getEnrollmentDate().toLocalDate(), selection.getCreatedBy().getId()));
+                cohortId, enrollment.getEnrollmentDate().toLocalDate(), selection.getCreatedByPersonId()));
     }
 
     public void acquireWhenEligible(CourseEnrollment enrollment, PaymentPlanSelection selection) {
         acquisitionPort.acquireCohortPromotionWhenEligible(CohortPromotionAcquisitionRequest.forCourseEnrollment(enrollment.getId(), enrollment.getCourse().getId(),
-                enrollment.getEnrollmentDate().toLocalDate(), selection.getCreatedBy().getId()));
+                enrollment.getEnrollmentDate().toLocalDate(), selection.getCreatedByPersonId()));
     }
 }

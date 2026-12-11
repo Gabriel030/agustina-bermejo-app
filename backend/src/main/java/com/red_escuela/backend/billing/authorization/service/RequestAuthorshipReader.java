@@ -21,7 +21,7 @@ public class RequestAuthorshipReader {
     @Transactional(readOnly = true)
     public Map<Long, RequestAuthorship> findAuthorshipByRequestId(Collection<Long> requestIds) {
         return requests.findAllById(requestIds).stream()
-                .collect(Collectors.toMap(AuthorizationRequest::getId, request -> new RequestAuthorship(request.getRequestedBy().getId(),
-                        request.getDecidedBy() == null ? null : request.getDecidedBy().getId(), request.getDecidedAt())));
+                .collect(Collectors.toMap(AuthorizationRequest::getId, request -> new RequestAuthorship(request.getRequestedByPersonId(),
+                        request.getDecidedByPersonId(), request.getDecidedAt())));
     }
 }

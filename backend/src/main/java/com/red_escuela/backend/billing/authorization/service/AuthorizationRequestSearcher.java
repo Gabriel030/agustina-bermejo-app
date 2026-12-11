@@ -31,15 +31,14 @@ public class AuthorizationRequestSearcher {
     private Specification<AuthorizationRequest> specificationFor(AuthorizationRequestSearch search, AuthorizationCallerAccess.InboxScope scope) {
         return (root, query, builder) -> {
             if (!Long.class.equals(query.getResultType()) && !long.class.equals(query.getResultType())) {
-                root.fetch("requestedBy");
                 query.orderBy(orderingOf(search, root, builder));
             }
             List<Predicate> filters = new ArrayList<>();
             if (scope.onlyRequestedBy() != null) {
-                filters.add(builder.equal(root.get("requestedBy").get("id"), scope.onlyRequestedBy()));
+                filters.add(builder.equal(root.get("requestedByPersonId"), scope.onlyRequestedBy()));
             }
             if (search.requestedBy() != null) {
-                filters.add(builder.equal(root.get("requestedBy").get("id"), search.requestedBy()));
+                filters.add(builder.equal(root.get("requestedByPersonId"), search.requestedBy()));
             }
             if (!search.statuses().isEmpty()) {
                 filters.add(root.get("status").in(search.statuses()));

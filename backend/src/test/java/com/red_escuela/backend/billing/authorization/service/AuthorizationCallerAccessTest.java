@@ -4,7 +4,6 @@ import com.red_escuela.backend.billing.authorization.domain.AuthorizationInboxAc
 import com.red_escuela.backend.billing.authorization.domain.AuthorizationRequest;
 import com.red_escuela.backend.billing.authorization.domain.AuthorizationRequestAccessDeniedException;
 import com.red_escuela.backend.billing.authorization.domain.OwnAuthorizationRequestDecisionException;
-import com.red_escuela.backend.identity.entity.Person;
 import com.red_escuela.backend.shared.permission.InMemoryPermissionPolicyStore;
 import com.red_escuela.backend.shared.permission.PermissionGate;
 import com.red_escuela.backend.shared.permission.PermissionSnapshot;
@@ -54,17 +53,9 @@ class AuthorizationCallerAccessTest {
     }
 
     private static AuthorizationRequest requestedBy(long personId) {
-        Person requester = new Person();
-        requester.setId(personId);
         AuthorizationRequest request = mock(AuthorizationRequest.class);
-        when(request.getRequestedBy()).thenReturn(requester);
+        when(request.getRequestedByPersonId()).thenReturn(personId);
         return request;
-    }
-
-    private static Person decider() {
-        Person person = new Person();
-        person.setId(DECIDER_ID);
-        return person;
     }
 
     private static Map<String, Set<String>> administrativeReads() {
@@ -127,7 +118,7 @@ class AuthorizationCallerAccessTest {
         useGrid(administrativeReads());
         callerWithRoles("DIRECTOR");
 
-        access.requireMayDecide(requestedBy(REQUESTER_ID), decider());
+        access.requireMayDecide(requestedBy(REQUESTER_ID), DECIDER_ID);
     }
 
     @Test
@@ -135,7 +126,7 @@ class AuthorizationCallerAccessTest {
         useGrid(administrativeReads());
         callerWithRoles("DIRECTOR");
 
-        assertThatThrownBy(() -> access.requireMayDecide(requestedBy(DECIDER_ID), decider())).isInstanceOf(OwnAuthorizationRequestDecisionException.class);
+        assertThatThrownBy(() -> access.requireMayDecide(requestedBy(DECIDER_ID), DECIDER_ID)).isInstanceOf(OwnAuthorizationRequestDecisionException.class);
     }
 
     @Test
@@ -144,7 +135,7 @@ class AuthorizationCallerAccessTest {
         for (String[] roles : new String[][]{{"ADMINISTRATIVO"}, {"SUBDIRECTOR", "ADMINISTRATIVO"}, {"PRECEPTOR"}}) {
             callerWithRoles(roles);
 
-            assertThatThrownBy(() -> access.requireMayDecide(requestedBy(REQUESTER_ID), decider())).isInstanceOf(AuthorizationRequestAccessDeniedException.class);
+            assertThatThrownBy(() -> access.requireMayDecide(requestedBy(REQUESTER_ID), DECIDER_ID)).isInstanceOf(AuthorizationRequestAccessDeniedException.class);
         }
     }
 }

@@ -128,7 +128,7 @@ class CoursePaymentPlanScholarshipIT extends AbstractIntegrationTest {
             option.setUpfrontWindowStart(TODAY.minusDays(5));
             option.setUpfrontWindowEnd(TODAY.plusDays(20));
         }
-        option.setCreatedBy(createdBy);
+        option.setCreatedByPersonId(createdBy.getId());
         entityManager.persist(option);
         return option.getId();
     }

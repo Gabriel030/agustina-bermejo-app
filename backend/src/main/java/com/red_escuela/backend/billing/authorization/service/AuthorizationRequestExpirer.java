@@ -38,7 +38,7 @@ public class AuthorizationRequestExpirer {
         for (AuthorizationRequest request : due) {
             request.expire(Instant.now(clock));
             observers.afterExpired(request.getId(), request.getOperationType());
-            eventPublisher.publishEvent(AuthorizationRequestExpiredEvent.expiredFor(request.getId(), request.getRequestedBy().getId(), request.getOperationType().name()));
+            eventPublisher.publishEvent(AuthorizationRequestExpiredEvent.expiredFor(request.getId(), request.getRequestedByPersonId(), request.getOperationType().name()));
         }
         log.info("Authorization requests expired: count={}", due.size());
         return due.size();
