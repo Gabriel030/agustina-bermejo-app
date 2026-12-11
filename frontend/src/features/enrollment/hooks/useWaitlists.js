@@ -5,12 +5,13 @@ const ROOT = 'waitlists';
 export const WAITLIST_PAGE_SIZE = 20;
 export const WAITLIST_HISTORY_PAGE_SIZE = 20;
 
-export function useWaitlists({ kind, expiringWithinDays, page }) {
+export function useWaitlists({ kind, expiringWithinDays, withFreeSeat = false, page }) {
   const params = new URLSearchParams({ page: String(page), size: String(WAITLIST_PAGE_SIZE) });
   if (kind && kind !== 'ALL') params.set('kind', kind);
   if (expiringWithinDays) params.set('expiringWithinDays', String(expiringWithinDays));
+  if (withFreeSeat) params.set('withFreeSeat', 'true');
   return useQuery({
-    queryKey: [ROOT, 'list', { kind: kind ?? 'ALL', expiringWithinDays: expiringWithinDays ?? null, page }],
+    queryKey: [ROOT, 'list', { kind: kind ?? 'ALL', expiringWithinDays: expiringWithinDays ?? null, withFreeSeat, page }],
     queryFn: () => apiFetch(`/waitlists?${params.toString()}`),
     placeholderData: keepPreviousData,
   });

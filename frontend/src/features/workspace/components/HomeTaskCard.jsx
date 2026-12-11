@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { ChevronRight, ClipboardCheck, FileText, GraduationCap, Inbox, Lock, Receipt, RefreshCw, TriangleAlert, UserCheck, UserPlus, Wallet, CalendarClock } from 'lucide-react';
+import { ChevronRight, ClipboardCheck, FileText, GraduationCap, Inbox, Lock, Receipt, RefreshCw, TriangleAlert, UserCheck, UserPlus, Wallet, CalendarClock, Armchair } from 'lucide-react';
 import { Skeleton } from '@/components/Skeleton';
 import { Button } from '@/components/ui/button';
 import { InfoTip } from '@/components/charts/InfoTip';
@@ -18,6 +18,7 @@ const ICONS = {
   clip: ClipboardCheck,
   userCheck: UserCheck,
   wallet: Wallet,
+  seat: Armchair,
 };
 
 const ICON_TONE = {

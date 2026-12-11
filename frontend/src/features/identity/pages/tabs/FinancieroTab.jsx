@@ -9,7 +9,7 @@ import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
-import { RefundsSection, StudentDiscountsSection } from '@/features/billing';
+import { DebtBlockExceptionsSection, RefundsSection, StudentDiscountsSection } from '@/features/billing';
 import { useMyModules } from '@/hooks/useMyModules';
 import {
   useInscripcionesACarrera,
@@ -270,6 +270,12 @@ function EnrollmentFinance({ studentId, roleBase }) {
   );
 }
 
+function DebtBlockExceptionsPanel({ studentId }) {
+  const { billingMode } = useMyModules();
+  if (billingMode !== 'FULL') return null;
+  return <DebtBlockExceptionsSection studentId={studentId} />;
+}
+
 export function FinancieroTab({ studentId, puedeHabilitar = false, roleBase }) {
   if (!puedeHabilitar) {
     return (
@@ -281,6 +287,7 @@ export function FinancieroTab({ studentId, puedeHabilitar = false, roleBase }) {
   return (
     <div className="flex flex-col gap-6">
       <EnrollmentFinance studentId={studentId} roleBase={roleBase} />
+      <DebtBlockExceptionsPanel studentId={studentId} />
       <RefundsSection studentId={studentId} />
     </div>
   );

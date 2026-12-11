@@ -1,5 +1,9 @@
 package com.red_escuela.backend.billing.reporting.service;
 
+import com.red_escuela.backend.enrollment.entity.CourseEnrollment;
+import com.red_escuela.backend.enrollment.entity.ProgramEnrollment;
+import com.red_escuela.backend.enrollment.repository.CourseEnrollmentRepository;
+import com.red_escuela.backend.enrollment.repository.ProgramEnrollmentRepository;
 import com.red_escuela.backend.billing.invoice.service.InvoiceView;
 import com.red_escuela.backend.billing.invoice.service.InvoiceViewLoader;
 import java.time.Clock;
@@ -25,11 +29,16 @@ public class DebtorListingReader {
     private final InvoiceRepository invoiceRepository;
     private final InvoiceViewLoader invoiceViewLoader;
     private final Clock clock;
+    private final CourseEnrollmentRepository courseEnrollmentRepository;
+    private final ProgramEnrollmentRepository programEnrollmentRepository;
 
-    public DebtorListingReader(InvoiceRepository invoiceRepository, InvoiceViewLoader invoiceViewLoader, Clock clock) {
+    public DebtorListingReader(InvoiceRepository invoiceRepository, InvoiceViewLoader invoiceViewLoader, Clock clock,
+                               CourseEnrollmentRepository courseEnrollmentRepository, ProgramEnrollmentRepository programEnrollmentRepository) {
         this.invoiceRepository = invoiceRepository;
         this.invoiceViewLoader = invoiceViewLoader;
         this.clock = clock;
+        this.courseEnrollmentRepository = courseEnrollmentRepository;
+        this.programEnrollmentRepository = programEnrollmentRepository;
     }
 
     @Transactional(readOnly = true)
@@ -38,13 +47,15 @@ public class DebtorListingReader {
         for (InvoiceView view : invoiceViewLoader.loadInvoiceViews(invoiceRepository.findByPaymentStatusWithLines(InvoicePaymentStatus.OVERDUE))) {
             Invoice invoice = view.invoice();
             if (view.courseEnrollment() != null) {
-                Student student = view.courseEnrollment().getStudent();
+                CourseEnrollment enrollment = courseEnrollmentRepository.findById(view.courseEnrollment().enrollmentId()).orElseThrow();
+                Student student = enrollment.getStudent();
                 accumulators.computeIfAbsent(student.getId() + "/" + invoice.currency(), key -> new DebtorAccumulator(student, invoice.currency()))
-                        .add(view.courseEnrollment().getCourse().getName(), invoice);
+                        .add(enrollment.getCourse().getName(), invoice);
             } else if (view.programEnrollment() != null) {
-                Student student = view.programEnrollment().getStudent();
+                ProgramEnrollment enrollment = programEnrollmentRepository.findById(view.programEnrollment().enrollmentId()).orElseThrow();
+                Student student = enrollment.getStudent();
                 accumulators.computeIfAbsent(student.getId() + "/" + invoice.currency(), key -> new DebtorAccumulator(student, invoice.currency()))
-                        .add(view.programEnrollment().getProgram().getName(), invoice);
+                        .add(enrollment.getProgram().getName(), invoice);
             }
         }
         Comparator<DebtorSummaryResponse> comparator = "DEBT_AMOUNT".equals(sortBy)

@@ -1,7 +1,7 @@
 import { useMyModules } from '@/hooks/useMyModules';
 import { useConfigsPendientes, useClosureList, useMesas } from '@/features/evaluation';
 import { useEgresosPendientes, useEgresosPorVerificar, usePendingRegularRequests } from '@/features/graduation';
-import { useExcepcionesPendientes, usePendingApplications } from '@/features/enrollment';
+import { useExcepcionesPendientes, usePendingApplications, useWaitlists } from '@/features/enrollment';
 import { useAuthorizationRequests } from '@/features/billing';
 import { usePendingOfferCycles } from '@/features/academic-structure';
 import { useAlumnos } from '@/features/identity';
@@ -111,11 +111,23 @@ export function usePreceptorHomeCards() {
   const applications = usePendingApplications();
   const justifications = useJustificacionesPendientes();
   const attendanceChanges = useSolicitudesPendientes();
+<<<<<<< HEAD
   const documents = useAlumnos({ status: 'ACTIVE', onboardingStatus: 'CONFIRMADO', missingDocuments: true, page: 0, size: 1 });
+=======
+  const waitlists = useWaitlists({ withFreeSeat: true, page: 0 });
+>>>>>>> origin/develop
 
   return [
     ...attendanceCards('preceptor', justifications, attendanceChanges),
     listCard({ id: 'applications', title: 'Solicitudes de ingreso', icon: 'userPlus', to: '/preceptor/solicitudes-de-ingreso', unit: 'pendientes', tip: 'Postulantes con solicitud de ingreso sin resolver.' }, applications, 'requestedAt'),
+<<<<<<< HEAD
     pagedCard({ id: 'documents', title: 'Documentación pendiente', icon: 'file', to: '/preceptor/alumnos?documentacion=pendiente', unit: 'alumnos', tip: 'Alumnos activos a los que les falta algún documento obligatorio.' }, documents, null),
+=======
+    toCard(
+      { id: 'waitlists', title: 'Listas de espera con cupo libre', icon: 'seat', to: '/preceptor/inscripciones/listas-de-espera?withFreeSeat=true', unit: 'listas', tip: 'Comisiones y cursos con lugar libre y personas esperando: hay que promover a alguien.' },
+      [waitlists],
+      () => ({ count: waitlists.data?.totalElements ?? waitlists.data?.items?.length ?? 0, ageDays: null }),
+    ),
+>>>>>>> origin/develop
   ];
 }
