@@ -31,6 +31,12 @@ function rowOf(name) {
 
 afterEach(restoreViewport);
 
+const ROSTER_WITH_REPEATERS = [
+  rosterEntryFixture({ attemptNumber: 1 }),
+  rosterEntryFixture({ enrollmentId: 2, studentId: 12, studentName: 'Benítez, Lucía', dni: '41222333', attemptNumber: 2 }),
+  rosterEntryFixture({ enrollmentId: 3, studentId: 13, studentName: 'Cabrera, Julieta', dni: '42555666', attemptNumber: 3 }),
+];
+
 describe('TabAlumnos', () => {
   it('shows the student name as the card title on a compact viewport without repeating its column label', async () => {
     mockRoster();
@@ -107,5 +113,41 @@ describe('TabAlumnos', () => {
 
     await screen.findByText('Acosta, Joaquín');
     expect(await axe(container)).toHaveNoViolations();
+  });
+
+  it('marks only repeaters and keeps the repeater count over the whole section', async () => {
+    mockRoster(ROSTER_WITH_REPEATERS);
+    renderWithProviders(<TabAlumnos type="PROGRAM" sectionId={5} />);
+
+    await screen.findByText('Acosta, Joaquín');
+    expect(within(rowOf('Acosta, Joaquín')).queryByRole('button', { name: /Recursa/ })).not.toBeInTheDocument();
+    expect(within(rowOf('Benítez, Lucía')).getByRole('button', { name: /2\.º intento/ })).toBeInTheDocument();
+    expect(within(rowOf('Cabrera, Julieta')).getByRole('button', { name: /3\.º intento/ })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Solo recursantes/ })).toHaveTextContent('2');
+  });
+
+  it('lists only repeaters when the filter is on and the count matches the list', async () => {
+    const user = userEvent.setup();
+    mockRoster(ROSTER_WITH_REPEATERS);
+    renderWithProviders(<TabAlumnos type="PROGRAM" sectionId={5} />);
+
+    await screen.findByText('Acosta, Joaquín');
+    await user.click(screen.getByRole('button', { name: /Solo recursantes/ }));
+
+    expect(screen.queryByText('Acosta, Joaquín')).not.toBeInTheDocument();
+    expect(screen.getByText('Benítez, Lucía')).toBeInTheDocument();
+    expect(screen.getByText('Cabrera, Julieta')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Solo recursantes/ })).toHaveTextContent('2');
+  });
+
+  it('explains there are no repeaters when the filter finds none', async () => {
+    const user = userEvent.setup();
+    mockRoster([rosterEntryFixture({ attemptNumber: 1 })]);
+    renderWithProviders(<TabAlumnos type="PROGRAM" sectionId={5} />);
+
+    await screen.findByText('Acosta, Joaquín');
+    await user.click(screen.getByRole('button', { name: /Solo recursantes/ }));
+
+    expect(screen.getByText('Ningún alumno recursa en esta comisión')).toBeInTheDocument();
   });
 });

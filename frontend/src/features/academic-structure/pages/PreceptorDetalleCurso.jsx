@@ -75,7 +75,7 @@ function SeccionDetalle({ ciclo }) {
         <EmptyState title="Este ciclo aún no tiene comisión cargada." className="py-4" />
       ) : (
         <div className="grid grid-cols-2 gap-x-8 gap-y-3">
-          <Campo label="Comisión" valor={seccion.name} />
+          <Campo label="Comisión" valor={[seccion.name, seccion.code].filter(Boolean).join(' · ')} />
           <Campo
             label="Cupo"
             valor={
