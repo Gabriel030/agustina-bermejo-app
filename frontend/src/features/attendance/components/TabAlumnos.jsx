@@ -3,6 +3,7 @@ import { Card } from '@/components/Card';
 import { StatCard } from '@/components/StatCard';
 import { StatusPill } from '@/components/StatusPill';
 import { KpiFilterChip } from '@/components/KpiFilterChip';
+import { CohortCode } from '@/components/CohortCode';
 import { RepeaterMark } from '@/components/RepeaterMark';
 import { isRepeater } from '@/lib/repeater';
 import { Stagger } from '@/components/Stagger';
@@ -37,6 +38,13 @@ function matchesSearch(row, term) {
 }
 
 const PILL_TONE = { warning: 'warning', danger: 'danger' };
+
+const COHORT_COLUMN = {
+  id: 'cohortCode',
+  header: 'Cohorte',
+  accessorFn: (row) => row.cohortCode ?? '',
+  cell: ({ row }) => <CohortCode code={row.original.cohortCode} missingLabel="Sin cohorte" />,
+};
 
 const COLUMNS = [
   {
@@ -95,6 +103,8 @@ const COLUMNS = [
       ),
   },
 ];
+
+const PROGRAM_COLUMNS = [...COLUMNS.slice(0, 2), COHORT_COLUMN, ...COLUMNS.slice(2)];
 
 function maxRuleNote(rows) {
   const reference = rows.find((row) => row.absenceStanding.maxAbsencePercent != null && row.absenceStanding.classesHeld > 0);
@@ -195,7 +205,7 @@ export function TabAlumnos({ type, sectionId }) {
           {note && <span className="text-size-12-5 text-ink-faint">{note}</span>}
         </div>
         <DataTable
-          columns={COLUMNS}
+          columns={type === 'PROGRAM' ? PROGRAM_COLUMNS : COLUMNS}
           data={visibleRows}
           getRowId={(row) => String(row.enrollmentId)}
           initialSorting={[{ id: 'studentName', desc: false }]}

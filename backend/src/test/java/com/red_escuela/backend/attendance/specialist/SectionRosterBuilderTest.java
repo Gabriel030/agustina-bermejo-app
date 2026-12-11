@@ -7,6 +7,8 @@ import com.red_escuela.backend.attendance.repository.EnrollmentAttendanceCounts;
 import com.red_escuela.backend.academicstructure.entity.CourseSubjectSection;
 import com.red_escuela.backend.enrollment.api.SectionEnrollmentFinder;
 import com.red_escuela.backend.enrollment.entity.CourseSubjectSectionEnrollment;
+import com.red_escuela.backend.enrollment.entity.SubjectSectionEnrollment;
+import com.red_escuela.backend.academicstructure.entity.SubjectSection;
 import com.red_escuela.backend.identity.entity.Person;
 import com.red_escuela.backend.identity.entity.Student;
 import com.red_escuela.backend.shared.domain.Percentage;
@@ -142,6 +144,44 @@ class SectionRosterBuilderTest {
         givenCourseSection(points(25), enrollment);
 
         assertThat(onlyEntry().attemptNumber()).isNull();
+    }
+
+    @Test
+    void courseSectionEntriesHaveNoCohortCode() {
+        givenCourseSection(points(25), enrollment(1L));
+
+        assertThat(onlyEntry().cohortCode()).isNull();
+    }
+
+    @Test
+    void programSectionEntriesCarryTheCohortCodeOfTheirProgramEnrollment() {
+        SubjectSectionEnrollment withCohort = programEnrollment(1L, "2020-1C");
+        SubjectSectionEnrollment withoutCohort = programEnrollment(2L, null);
+        SubjectSection section = mock(SubjectSection.class);
+        when(section.getMaxAbsenceRate()).thenReturn(points(25));
+        when(withCohort.getSubjectSection()).thenReturn(section);
+        when(withoutCohort.getSubjectSection()).thenReturn(section);
+        when(finder.findActiveWithStudentInProgramSection(SECTION_ID)).thenReturn(List.of(withCohort, withoutCohort));
+        when(attendanceRepository.countsByProgramSection(eq(SECTION_ID), any(), any(), any())).thenReturn(List.of());
+
+        List<RosterEntryResponse> roster = builder.buildForProgramSection(SECTION_ID);
+
+        assertThat(roster).extracting(RosterEntryResponse::cohortCode).containsExactly("2020-1C", null);
+    }
+
+    private SubjectSectionEnrollment programEnrollment(Long id, String cohortCode) {
+        Person person = mock(Person.class);
+        when(person.getName()).thenReturn("Ana");
+        when(person.getLastname()).thenReturn("Perez");
+        when(person.getDni()).thenReturn("30111222");
+        Student student = mock(Student.class);
+        when(student.getId()).thenReturn(id + 100);
+        when(student.getPerson()).thenReturn(person);
+        SubjectSectionEnrollment enrollment = mock(SubjectSectionEnrollment.class);
+        when(enrollment.getId()).thenReturn(id);
+        when(enrollment.getStudent()).thenReturn(student);
+        when(enrollment.getCohortCode()).thenReturn(cohortCode);
+        return enrollment;
     }
 
     private RosterEntryResponse onlyEntry() {

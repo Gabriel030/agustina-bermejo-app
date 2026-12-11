@@ -58,6 +58,8 @@ class MeEndpointsIsolationTest extends AuthorizationMatrixSupport {
                 fixtures -> idOf(fixtures.resourceIdFor(OwnershipKind.SESSION)), "[]"),
         TEACHING_SECTIONS("GET /me/teaching-sections", MatrixRole.DOCENTE, "/me/teaching-sections",
                 fixtures -> literal("Comision matriz"), "[]"),
+        TEACHING_SECTIONS_PROGRESS("GET /me/teaching-sections/progress", MatrixRole.DOCENTE, "/me/teaching-sections/progress",
+                fixtures -> literal("unpublishedGradeCount"), "[]"),
         SECTION_EVALUATION_CONFIGS("GET /me/section-evaluation-configs", MatrixRole.DOCENTE, "/me/section-evaluation-configs",
                 fixtures -> literal("Comision matriz"), "[]"),
         COURSE_SECTION_EVALUATION_CONFIGS("GET /me/course-section-evaluation-configs", MatrixRole.DOCENTE,
