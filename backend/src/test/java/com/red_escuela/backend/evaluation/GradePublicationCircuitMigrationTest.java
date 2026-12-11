@@ -13,7 +13,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 @Tag("migration")
 class GradePublicationCircuitMigrationTest {
 
-    private static final String BEFORE_CIRCUIT = "548";
+    private static final String BEFORE_CIRCUIT = "549";
 
     private JdbcTemplate migrated(MigrationTestDatabase dataSource) {
         Flyway.configure().dataSource(dataSource).locations("classpath:db/migration").load().migrate();
