@@ -66,6 +66,11 @@ public class Subject {
     @Column(name = "period_type")
     private SubjectPeriodType periodType;
 
+    @Builder.Default
+    @Enumerated(EnumType.STRING)
+    @Column(name = "grade_publication_circuit", nullable = false)
+    private GradePublicationCircuit gradePublicationCircuit = GradePublicationCircuit.DIRECT;
+
     public void requireEditable() {
         if (status == SubjectStatus.PENDING_APPROVAL) {
             throw new SubjectInvalidTransitionException(id, status, "editar");
