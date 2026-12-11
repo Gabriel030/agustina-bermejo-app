@@ -24,6 +24,11 @@ public class ProgramCohortFinder {
         return programCohortRepository.findById(id).orElseThrow(() -> new ProgramCohortNotFoundException(id));
     }
 
+    @Transactional(readOnly = true)
+    public Long findProgramIdOrThrow(Long id) {
+        return findOrThrow(id).getProgramId();
+    }
+
     public Optional<ProgramCohort> findById(Long id) {
         return programCohortRepository.findById(id);
     }
