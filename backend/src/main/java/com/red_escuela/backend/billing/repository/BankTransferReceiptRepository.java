@@ -15,7 +15,6 @@ public interface BankTransferReceiptRepository extends JpaRepository<BankTransfe
             select distinct r from BankTransferReceipt r
             join fetch r.invoice i
             join fetch i.lines
-            left join fetch r.uploadedBy
             where r.status = :status
             order by r.uploadedAt asc, r.id asc
             """)
@@ -23,7 +22,6 @@ public interface BankTransferReceiptRepository extends JpaRepository<BankTransfe
 
     @Query("""
             select r from BankTransferReceipt r
-            left join fetch r.uploadedBy
             left join fetch r.reviewedBy
             where r.invoice.id in :invoiceIds
             order by r.uploadedAt desc, r.id desc

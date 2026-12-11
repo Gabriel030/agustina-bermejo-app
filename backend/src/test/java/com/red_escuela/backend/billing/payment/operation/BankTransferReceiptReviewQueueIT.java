@@ -303,6 +303,40 @@ class BankTransferReceiptReviewQueueIT extends AbstractBankTransferReceiptHttpIT
         assertThat(entry.get("uploadedBy").isNull()).isTrue();
     }
 
+    @Test
+    @Tag("D-464")
+    @Tag("D-268")
+    void everyReceiptCarriesTheDataOfItsOwnPayerAndUploader() throws Exception {
+        clockAt(MONDAY, 10);
+        Debtor first = debtor();
+        Debtor second = debtor();
+        com.red_escuela.backend.identity.entity.Person staff = newStaffPerson();
+        String staffToken = tokenOf(staff, "ADMINISTRATIVO");
+        Long firstInvoice = invoiceOf(first, "80000.00", LATER_DUE);
+        Long secondInvoice = invoiceOf(second, "30000.00", LATER_DUE);
+        Long firstReceipt = bodyOf(mockMvc.perform(staffSubmission(first, staffToken, List.of(firstInvoice), "80000.00").request())
+                .andExpect(status().isCreated()).andReturn()).get("receiptId").asLong();
+        Long secondReceipt = bodyOf(mockMvc.perform(ownSubmission(second, List.of(secondInvoice), "30000.00").request())
+                .andExpect(status().isCreated()).andReturn()).get("receiptId").asLong();
+
+        assertPayerOf(queueEntryOf(firstReceipt, staffToken), first);
+        assertPayerOf(queueEntryOf(secondReceipt, staffToken), second);
+        assertPayerOf(ownEntryOf(firstReceipt, studentTokenOf(first)), first);
+        assertThat(queueEntryOf(firstReceipt, staffToken).get("uploadedBy").get("name").asString("")).isEqualTo(staff.getName() + " " + staff.getLastname());
+        assertThat(queueEntryOf(secondReceipt, staffToken).get("uploadedBy").get("personId").asLong()).isEqualTo(personOf(second).getId());
+        assertThat(jdbc.queryForObject("select uploaded_by_id from bank_transfer_receipt where id = ?", Long.class, secondReceipt)).isEqualTo(personOf(second).getId());
+    }
+
+    private void assertPayerOf(JsonNode entry, Debtor debtor) {
+        java.util.List<String> payer = inTransaction(() -> {
+            com.red_escuela.backend.identity.entity.Person person = studentRepository.findById(debtor.studentId()).orElseThrow().getPerson();
+            return java.util.List.of(person.getName() + " " + person.getLastname(), person.getDni());
+        });
+        assertThat(entry.get("studentId").asLong()).isEqualTo(debtor.studentId());
+        assertThat(entry.get("studentName").asString("")).isEqualTo(payer.get(0));
+        assertThat(entry.get("studentDni").asString("")).isEqualTo(payer.get(1));
+    }
+
     private JsonNode ownEntryOf(Long receiptId, String token) throws Exception {
         MvcResult result = mockMvc.perform(get("/me/bank-transfer-receipts").header("Authorization", "Bearer " + token)).andExpect(status().isOk()).andReturn();
         return StreamSupport.stream(bodyOf(result).spliterator(), false).filter(node -> node.get("id").asLong() == receiptId).findFirst().orElseThrow();
