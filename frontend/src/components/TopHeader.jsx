@@ -3,6 +3,7 @@ import { cn } from '@/lib/utils';
 import { Card } from '@/components/Card';
 import { MobileMenu } from '@/components/MobileMenu';
 import { NotificationBell } from '@/features/notifications';
+import { PeopleSearch } from '@/features/people-search';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import { useAuth } from '@/context/AuthContext';
 import { useActiveRole } from '@/hooks/useActiveRole';
@@ -61,6 +62,7 @@ export function TopHeader({ titulo, items, groups, className, breakpoint = TOP_N
                 <span className="sr-only">Mi cuenta</span>
               </Link>
             )}
+            <PeopleSearch iconOnly />
             <ThemeToggle />
             <NotificationBell />
           </div>

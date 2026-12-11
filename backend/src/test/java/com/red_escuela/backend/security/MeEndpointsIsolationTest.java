@@ -103,7 +103,7 @@ class MeEndpointsIsolationTest extends AuthorizationMatrixSupport {
             "GET /me/program-enrollment-applications", "POST /me/program-enrollment-applications",
             "POST /me/program-enrollment-applications/with-documents", "GET /me/refund-eligibility",
             "GET /me/refund-requests", "POST /me/refund-requests", "POST /me/refund-requests/preview",
-            "GET /me/schedule", "POST /me/section-enrollments");
+            "GET /me/people-search-access", "GET /me/schedule", "POST /me/section-enrollments");
 
     private MockHttpServletResponse call(String uri, String token) throws Exception {
         return mockMvc.perform(get(uri).header("Authorization", "Bearer " + token)).andReturn().getResponse();

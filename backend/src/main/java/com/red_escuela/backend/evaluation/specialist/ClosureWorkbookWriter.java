@@ -75,7 +75,7 @@ public class ClosureWorkbookWriter {
     }
 
     private List<String> headersOf(ClosureSheetResponse sheet, boolean staff) {
-        List<String> headers = new ArrayList<>(List.of("N.°", "Apellido", "Nombre", "DNI", "Condición final"));
+        List<String> headers = new ArrayList<>(List.of("N.°", "Apellido", "Nombre", "DNI", "Intento", "Cohorte", "Condición final"));
         for (ClosureSheetColumnResponse column : sheet.columns()) {
             String label = column.type().displayName() + " " + column.sequenceNumber();
             headers.add(label);
@@ -103,7 +103,8 @@ public class ClosureWorkbookWriter {
     private List<String> rowOf(int number, ClosureSheetStudentResponse student, List<ClosureSheetColumnResponse> columns,
             boolean staff, boolean withdrawn, boolean closed) {
         List<String> cells = new ArrayList<>(List.of(String.valueOf(number), student.lastname(), student.name(),
-                valueOrDash(student.dni()), withdrawn ? "Baja" : conditionOf(student, closed)));
+                valueOrDash(student.dni()), student.attemptNumber() == null ? "-" : String.valueOf(student.attemptNumber()),
+                valueOrDash(student.cohortCode()), withdrawn ? "Baja" : conditionOf(student, closed)));
         for (ClosureSheetColumnResponse column : columns) {
             ClosureSheetGradeResponse grade = gradeOf(student, column);
             cells.add(effectiveScoreOf(grade));

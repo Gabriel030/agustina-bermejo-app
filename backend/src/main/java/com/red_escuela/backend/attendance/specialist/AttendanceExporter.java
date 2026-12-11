@@ -23,7 +23,9 @@ import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 @Service
 public class AttendanceExporter {
@@ -52,7 +54,8 @@ public class AttendanceExporter {
                     sectionAccess.requireProgramSectionExists(sectionId);
                     sectionAccess.requireOwnProgramSectionIfInstructorGiven(sectionId, instructorIdIfDocente);
                     return rosterBuilder.sortByAbsences(rosterBuilder.buildForProgramSection(sectionId), null);
-                });
+                },
+                () -> rosterBuilder.buildForProgramSection(sectionId));
         return generate(table, scope, format);
     }
 
@@ -68,7 +71,8 @@ public class AttendanceExporter {
                     sectionAccess.requireCourseSectionExists(sectionId);
                     sectionAccess.requireOwnCourseSectionIfInstructorGiven(sectionId, instructorIdIfDocente);
                     return rosterBuilder.sortByAbsences(rosterBuilder.buildForCourseSection(sectionId), null);
-                });
+                },
+                () -> rosterBuilder.buildForCourseSection(sectionId));
         return generate(table, scope, format);
     }
 
@@ -78,37 +82,59 @@ public class AttendanceExporter {
     private Table buildTable(
             String scope, LocalDate classDate,
             java.util.function.Supplier<AttendanceHistoryResponse> history,
-            java.util.function.Supplier<List<RosterEntryResponse>> absenceReport) {
+            java.util.function.Supplier<List<RosterEntryResponse>> absenceReport,
+            java.util.function.Supplier<List<RosterEntryResponse>> roster) {
         return switch (scope) {
-            case "class" -> classTable(history.get(), classDate != null ? classDate : ApplicationTime.today());
-            case "history" -> historyTable(history.get());
+            case "class" -> classTable(history.get(), classDate != null ? classDate : ApplicationTime.today(), roster.get());
+            case "history" -> historyTable(history.get(), roster.get());
             case "absence-report" -> reportTable(absenceReport.get());
             default -> throw new IllegalArgumentException("scope de exportación desconocido: " + scope);
         };
     }
 
-    private Table classTable(AttendanceHistoryResponse history, LocalDate classDate) {
-        List<String> headers = List.of("Alumno", "Estado");
+    private Table classTable(AttendanceHistoryResponse history, LocalDate classDate, List<RosterEntryResponse> roster) {
+        List<String> headers = List.of("Alumno", "Intento", "Cohorte", "Estado");
+        Map<Long, RosterEntryResponse> byStudent = byStudent(roster);
         List<List<String>> rows = history.rows().stream()
-                .map(row -> List.of(row.studentName(), statusOf(row, classDate)))
+                .map(row -> List.of(row.studentName(), attemptOf(byStudent.get(row.studentId())),
+                        cohortOf(byStudent.get(row.studentId())), statusOf(row, classDate)))
                 .toList();
         return new Table("Asistencia · " + classDate, headers, rows);
     }
 
-    private Table historyTable(AttendanceHistoryResponse history) {
+    private Table historyTable(AttendanceHistoryResponse history, List<RosterEntryResponse> roster) {
+        Map<Long, RosterEntryResponse> byStudent = byStudent(roster);
         List<String> headers = new ArrayList<>();
         headers.add("Alumno");
+        headers.add("Intento");
+        headers.add("Cohorte");
         history.classDates().forEach(date -> headers.add(date.toString()));
         headers.add("% Asistencia");
 
         List<List<String>> rows = history.rows().stream().map(row -> {
             List<String> values = new ArrayList<>();
             values.add(row.studentName());
+            values.add(attemptOf(byStudent.get(row.studentId())));
+            values.add(cohortOf(byStudent.get(row.studentId())));
             history.classDates().forEach(date -> values.add(statusOf(row, date)));
             values.add(AttendancePercentFormat.plain(row.attendancePercent()));
             return values;
         }).toList();
         return new Table("Historial de asistencia", headers, rows);
+    }
+
+    private Map<Long, RosterEntryResponse> byStudent(List<RosterEntryResponse> roster) {
+        Map<Long, RosterEntryResponse> byStudent = new HashMap<>();
+        roster.forEach(entry -> byStudent.put(entry.studentId(), entry));
+        return byStudent;
+    }
+
+    private String attemptOf(RosterEntryResponse entry) {
+        return entry == null || entry.attemptNumber() == null ? "-" : String.valueOf(entry.attemptNumber());
+    }
+
+    private String cohortOf(RosterEntryResponse entry) {
+        return entry == null || entry.cohortCode() == null ? "-" : entry.cohortCode();
     }
 
     private String statusOf(AttendanceHistoryResponse.StudentHistoryRow row, LocalDate date) {
@@ -117,10 +143,11 @@ public class AttendanceExporter {
     }
 
     private Table reportTable(List<RosterEntryResponse> report) {
-        List<String> headers = List.of("Alumno", "DNI", "Inasistencias", "Por justificar", "% Inasistencia", "% Asistencia");
+        List<String> headers = List.of("Alumno", "DNI", "Intento", "Cohorte", "Inasistencias", "Por justificar", "% Inasistencia", "% Asistencia");
         List<List<String>> rows = report.stream()
                 .map(entry -> List.of(
                         entry.studentName(), entry.dni() == null ? "-" : entry.dni(),
+                        attemptOf(entry), cohortOf(entry),
                         String.valueOf(entry.absenceCount()),
                         String.valueOf(entry.pendingJustificationAbsences()),
                         AttendancePercentFormat.absence(entry.absencePercent(), entry.maxAbsenceRate(), entry.atRisk()),
