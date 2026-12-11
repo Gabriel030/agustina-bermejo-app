@@ -309,7 +309,7 @@ class AdmissionApplicationExpirationIT extends AbstractIntegrationTest {
         assertThat(paymentStatusOf(invoice)).isNotEqualTo("CANCELLED");
 
         MutableClock.INSTANCE.setDate(ADMISSION_END.plusDays(3));
-        approvePaymentReceiptUseCase.approve(receipt.getId(), persistPreceptor(), PaymentVerification.none());
+        approvePaymentReceiptUseCase.approve(receipt.getId(), persistPreceptor().getId(), PaymentVerification.none());
 
         await().atMost(Duration.ofSeconds(30)).untilAsserted(() -> assertThat(isEnrolled(application)).isTrue());
         assertThat(jdbc.queryForObject("select count(*) from credit_note where invoice_id = ?", Long.class, invoice.getId())).isZero();
@@ -348,7 +348,7 @@ class AdmissionApplicationExpirationIT extends AbstractIntegrationTest {
         MutableClock.INSTANCE.setDate(ADMISSION_END.plusDays(1));
         assertThat(expiration.expireWhenAdmissionClosedAndUnpaid(application.getId())).isFalse();
 
-        rejectPaymentReceiptUseCase.reject(receipt.getId(), "Comprobante ilegible", persistPreceptor());
+        rejectPaymentReceiptUseCase.reject(receipt.getId(), "Comprobante ilegible", persistPreceptor().getId());
         assertThat(expiration.expireWhenAdmissionClosedAndUnpaid(application.getId())).isTrue();
 
         assertThat(statusOf(application)).isEqualTo(ProgramEnrollmentApplicationStatus.EXPIRED);
