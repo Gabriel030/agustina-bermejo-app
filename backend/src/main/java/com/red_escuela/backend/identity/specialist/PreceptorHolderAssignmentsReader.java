@@ -62,7 +62,8 @@ public class PreceptorHolderAssignmentsReader {
         return ids.stream()
                 .map(id -> new PreceptorCoverageTargetSummary(id,
                         descriptions.containsKey(id) ? descriptions.get(id).name() : "Sin nombre",
-                        descriptions.containsKey(id) ? descriptions.get(id).context() : null))
+                        descriptions.containsKey(id) ? descriptions.get(id).context() : null,
+                        descriptions.containsKey(id) ? descriptions.get(id).code() : null))
                 .sorted(Comparator.comparing(PreceptorCoverageTargetSummary::name, String.CASE_INSENSITIVE_ORDER)
                         .thenComparing(PreceptorCoverageTargetSummary::id))
                 .toList();

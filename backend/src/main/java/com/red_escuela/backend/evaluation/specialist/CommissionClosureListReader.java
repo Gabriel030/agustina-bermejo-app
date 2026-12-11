@@ -86,7 +86,7 @@ public class CommissionClosureListReader {
                 hasSnapshot && status != ClosureStatus.DRAFT_AVAILABLE ? row.getPromoteCount() : null,
                 hasSnapshot ? row.getToReviewCount() : null, status, row.getStatusDate(), ClosureStatusFact.of(status),
                 closureExists ? row.getReportNumber() : null, closureExists ? row.getReportVersion() : null,
-                status == ClosureStatus.CLOSED ? row.getBook() : null, status == ClosureStatus.CLOSED ? row.getFolio() : null);
+                status == ClosureStatus.CLOSED ? row.getBook() : null, status == ClosureStatus.CLOSED ? row.getFolio() : null, row.getCode());
     }
 
     private static List<String> instructorNamesOf(String joined) {

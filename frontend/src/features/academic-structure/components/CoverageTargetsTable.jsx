@@ -1,3 +1,4 @@
+import { SectionCode } from '@/components/SectionCode';
 import { DataTable } from '@/components/table/DataTable';
 import { StatusPill } from '@/components/StatusPill';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -42,6 +43,7 @@ function TargetNameCell({ target, selection, onToggleTarget }) {
     <div className="flex min-w-0 items-start justify-between gap-3">
       <div className="flex min-w-0 flex-col">
         <span className="truncate text-size-14 font-semibold text-ink">{target.name}</span>
+        <SectionCode code={target.code} className="truncate text-size-12" />
         <span className="truncate text-size-12 text-ink-faint">{target.context}</span>
       </div>
       {compact && (
