@@ -73,7 +73,7 @@ function StudentChips({ student }) {
 }
 
 const ITEM_CLASS =
-  'group/row min-h-14 gap-3 rounded-control px-2.5 py-2.5 data-[selected=true]:shadow-[inset_3px_0_0_var(--accent)]';
+  'group/row min-h-14 gap-3 rounded-control px-2.5 py-2.5 relative before:absolute before:inset-y-2 before:left-0 before:w-[3px] before:rounded-full data-[selected=true]:before:bg-(--accent)';
 
 function Results({ data, dualPeople, onOpen, onSeeAll }) {
   const groups = [
@@ -192,7 +192,7 @@ export function PeopleSearchPanel({ roleBase, onClose, screen = false, closeButt
           onValueChange={setTerm}
           aria-label="Buscar persona"
           placeholder="Nombre, apellido, DNI o legajo"
-          className="h-11 min-w-0 flex-1 bg-transparent text-size-15 text-ink outline-none placeholder:text-ink-faint"
+          className="h-11 min-w-0 flex-1 bg-transparent rounded-control text-size-15 text-ink focus-visible:outline-2 focus-visible:outline-(--focus-ring) placeholder:text-ink-faint"
         />
         {waiting && <Loader2 aria-hidden="true" className="size-[18px] shrink-0 animate-spin text-accent-ink motion-reduce:animate-none" />}
         {term && (
