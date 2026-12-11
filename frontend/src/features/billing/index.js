@@ -11,3 +11,4 @@ export { AnnualUpfrontStaffSection } from './annual-upfront/AnnualUpfrontStaffSe
 export { useDebtors } from './hooks/useFinancialDashboard';
 export { REASON_MAX, REASON_MIN } from './payment-methods/paymentMethods';
 export { AUDIT_FETCH_SIZE, INSTITUTE_SETTINGS_AUDIT_KEY } from './payment-methods/useInstituteSettings';
+export { DebtBlockExceptionsSection } from './debt-block/DebtBlockExceptionsSection';

@@ -16,6 +16,6 @@ public class ListWaitlistQueuesService implements ListWaitlistQueuesUseCase {
 
     @Override
     public PageResponse<WaitlistQueueSummaryResponse> list(ListWaitlistQueuesCommand command) {
-        return waitlistQueueLister.list(command.kind(), command.termId(), command.expiringWithinDays(), command.page(), command.size());
+        return waitlistQueueLister.list(command.kind(), command.termId(), command.expiringWithinDays(), command.withFreeSeat(), command.page(), command.size());
     }
 }
