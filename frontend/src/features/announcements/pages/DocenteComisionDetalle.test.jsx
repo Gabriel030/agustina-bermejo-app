@@ -252,12 +252,33 @@ describe('DocenteComisionDetalle', () => {
     expect(screen.getByRole('link', { name: 'Volver a Mis comisiones' })).toBeInTheDocument();
   });
 
-  it('un borrador con el plazo vencido no se puede enviar y explica por qué', async () => {
-    mockearConfig(unaConfig({ status: 'DRAFT', canEdit: true, canSubmit: false, hasFinal: true }));
+  it('lets the teacher send a draft past the deadline and warns it will be flagged as late', async () => {
+    mockearConfig(
+      unaConfig({
+        status: 'DRAFT',
+        canEdit: true,
+        canSubmit: true,
+        submissionWouldBeLate: true,
+        submittedAfterDeadline: false,
+        evaluationConfigDeadline: '2026-03-16',
+        termStartDate: '2026-03-02T00:00:00',
+        termEndDate: '2026-12-18T00:00:00',
+        hasFinal: true,
+        tpCount: 1,
+        tp1DueDate: '2026-04-24',
+        exam1Date: '2026-05-15',
+        exam2Date: '2026-09-11',
+        finalCall1Date: '2026-12-02',
+        finalCall2Date: '2026-12-16',
+        minRegularGrade: 4,
+        minApprovalGrade: 4,
+        promotionMinGrade: 7,
+      }),
+    );
     montar();
 
-    expect(await screen.findByText(/Venció el plazo para enviarla/)).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Enviar a aprobación' })).toBeDisabled();
+    expect(await screen.findByText(/El plazo venció el 16.*marcada como fuera de plazo/)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Enviar a aprobación' })).toBeEnabled();
   });
 
   it('una configuración rechazada muestra el motivo y se puede reenviar', async () => {

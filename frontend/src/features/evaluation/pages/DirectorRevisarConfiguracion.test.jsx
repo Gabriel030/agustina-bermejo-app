@@ -94,6 +94,8 @@ describe('DirectorRevisarConfiguracion', () => {
           examCountExpected: 2,
           hasFinal: true,
           instructors: [],
+          submittedAfterDeadline: false,
+          submissionWouldBeLate: false,
     };
   }
 
