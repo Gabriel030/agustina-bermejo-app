@@ -39,6 +39,10 @@ public class ProgramCohortFinder {
         return programCohortRepository.findByTemplateIdAndIntake(templateId, intake);
     }
 
+    public String codeOf(ProgramCohort cohort) {
+        return cohort.getCode();
+    }
+
     public boolean isWithinAdmissionWindow(ProgramCohort cohort, LocalDate at) {
         return !at.isBefore(cohort.getAdmissionStart()) && !at.isAfter(cohort.getAdmissionEnd());
     }
