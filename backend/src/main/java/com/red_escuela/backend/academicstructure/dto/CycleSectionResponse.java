@@ -1,6 +1,7 @@
 package com.red_escuela.backend.academicstructure.dto;
 
 import com.red_escuela.backend.academicstructure.domain.SectionShift;
+import com.red_escuela.backend.academicstructure.entity.CourseSectionModificationProposal;
 import com.red_escuela.backend.academicstructure.entity.CourseSubjectSection;
 import com.red_escuela.backend.academicstructure.entity.SectionModificationProposal;
 import com.red_escuela.backend.academicstructure.entity.SectionScheduleSlot;
@@ -69,7 +70,7 @@ public record CycleSectionResponse(
                 preceptors);
     }
 
-    public static CycleSectionResponse fromCourseSection(CourseSubjectSection s, List<SectionScheduleSlot> slots, List<PreceptorInfo> preceptors) {
+    public static CycleSectionResponse fromCourseSection(CourseSubjectSection s, List<SectionScheduleSlot> slots, CourseSectionModificationProposal latestProposal, List<PreceptorInfo> preceptors) {
         var instructors = s.getInstructors().stream()
                 .map(i -> new InstructorInfo(
                         i.getInstructor().getPerson().getName() + " " + i.getInstructor().getPerson().getLastname(),
@@ -92,8 +93,8 @@ public record CycleSectionResponse(
                 s.isPendingApproval(),
                 instructors,
                 slotInfos,
-                null,
-                null,
+                pendingModificationOf(latestProposal),
+                lastRejectionReasonOf(latestProposal),
                 s.getShift(),
                 s.getCode(),
                 s.getDescription(),
@@ -116,6 +117,28 @@ public record CycleSectionResponse(
     }
 
     private static String lastRejectionReasonOf(SectionModificationProposal proposal) {
+        if (proposal == null || proposal.getStatus() != com.red_escuela.backend.academicstructure.entity.SectionModificationStatus.REJECTED) {
+            return null;
+        }
+        return proposal.getRejectionReason();
+    }
+
+    private static PendingModificationInfo pendingModificationOf(CourseSectionModificationProposal proposal) {
+        if (proposal == null || !proposal.isPending()) {
+            return null;
+        }
+        var proposed = proposal.getSlots().stream()
+                .map(sl -> new SlotInfo(
+                        sl.getDayOfWeek().name(),
+                        sl.getStartTime().toString(),
+                        sl.getEndTime().toString(),
+                        sl.getClassroom().getId(),
+                        sl.getClassroom().getName()))
+                .toList();
+        return new PendingModificationInfo(proposal.isReplacesSchedule(), proposal.getRequestedAt().toString(), proposed);
+    }
+
+    private static String lastRejectionReasonOf(CourseSectionModificationProposal proposal) {
         if (proposal == null || proposal.getStatus() != com.red_escuela.backend.academicstructure.entity.SectionModificationStatus.REJECTED) {
             return null;
         }

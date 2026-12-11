@@ -8,8 +8,9 @@ import {
   hasPendingModification,
   shiftForSection,
 } from '@/features/academic-structure/lib/sectionScheduleRequest';
+import { DEFAULT_SECTION_KIND } from '@/features/academic-structure/lib/sectionScheduleApprovals';
 
-export function SectionScheduleRequestAction({ section, cycle }) {
+export function SectionScheduleRequestAction({ section, cycle, sectionKind = DEFAULT_SECTION_KIND }) {
   const [open, setOpen] = useState(false);
   if (!canRequestScheduleChange(cycle) || !shiftForSection(section)) return null;
   const pending = hasPendingModification(section);
@@ -36,7 +37,13 @@ export function SectionScheduleRequestAction({ section, cycle }) {
         button
       )}
       {open && (
-        <SectionScheduleRequestSheet section={section} cycleId={cycle.id} open={open} onClose={() => setOpen(false)} />
+        <SectionScheduleRequestSheet
+          section={section}
+          cycleId={cycle.id}
+          sectionKind={sectionKind}
+          open={open}
+          onClose={() => setOpen(false)}
+        />
       )}
     </>
   );
