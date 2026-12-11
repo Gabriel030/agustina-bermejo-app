@@ -1,6 +1,5 @@
 package com.red_escuela.backend.billing.payment.domain;
 
-import com.red_escuela.backend.identity.entity.Person;
 import jakarta.persistence.*;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
@@ -25,9 +24,8 @@ public class PaymentGatewayConfigChange {
     @Column(name = "changed_at", nullable = false)
     private LocalDateTime changedAt;
 
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "changed_by_id", nullable = false)
-    private Person changedBy;
+    @Column(name = "changed_by_id", nullable = false)
+    private Long changedByPersonId;
 
     @Column(name = "mp_enabled_before", nullable = false)
     private boolean mpEnabledBefore;
