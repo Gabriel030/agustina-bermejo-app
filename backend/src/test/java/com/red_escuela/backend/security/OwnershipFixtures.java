@@ -468,7 +468,7 @@ final class OwnershipFixtures {
 
     private Long persistAuthorizationRequest(Person requester) {
         AuthorizationRequest request = AuthorizationRequest.open(BillingOperationType.CREATE_LATE_PAYMENT_SETTINGS, "{}",
-                AuthorizationRole.DIRECTOR, "Pedido de matriz", requester, null, Instant.now());
+                AuthorizationRole.DIRECTOR, "Pedido de matriz", requester.getId(), null, Instant.now());
         entityManager.persist(request);
         entityManager.flush();
         return request.getId();
@@ -590,7 +590,7 @@ final class OwnershipFixtures {
         option.setCourseId(course == null ? null : course.getId());
         option.setDescription("Opcion matriz");
         option.setCadence(PaymentPlanCadence.MONTHLY);
-        option.setCreatedBy(creator);
+        option.setCreatedByPersonId(creator.getId());
         entityManager.persist(option);
         entityManager.flush();
         return option.getId();

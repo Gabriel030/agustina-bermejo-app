@@ -60,14 +60,14 @@ public class PaymentGatewayConfigController {
     @PutMapping
     @RequiresPermission(code = "billing.manage_payment_gateway")
     public PaymentGatewayConfigResponse updateConfig(@Valid @RequestBody UpdatePaymentGatewayConfigRequest request) {
-        return updateConfigUseCase.update(request, currentActorFinder.currentPerson());
+        return updateConfigUseCase.update(request, currentActorFinder.currentPersonId());
     }
 
     @RequiresModule(value = RequiresModule.BILLING, minMode = BillingMode.FULL)
     @PostMapping("/qr")
     @RequiresPermission(code = "billing.manage_payment_gateway")
     public PaymentGatewayConfigResponse uploadQr(@RequestPart MultipartFile qr) {
-        return uploadQrImageUseCase.upload(qr, currentActorFinder.currentPerson());
+        return uploadQrImageUseCase.upload(qr, currentActorFinder.currentPersonId());
     }
 
     @GetMapping(value = "/qr-image", produces = { MediaType.IMAGE_PNG_VALUE, MediaType.IMAGE_JPEG_VALUE })

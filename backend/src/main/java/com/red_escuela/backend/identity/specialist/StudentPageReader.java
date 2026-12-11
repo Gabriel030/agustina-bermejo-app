@@ -2,6 +2,7 @@ package com.red_escuela.backend.identity.specialist;
 
 import com.red_escuela.backend.identity.api.StudentAttendanceRisk;
 import com.red_escuela.backend.identity.api.StudentAttendanceRiskPort;
+import com.red_escuela.backend.identity.api.StudentCohortPort;
 import com.red_escuela.backend.identity.api.StudentMissingDocumentsPort;
 import com.red_escuela.backend.identity.dto.StudentResponse;
 import com.red_escuela.backend.identity.entity.Student;
@@ -30,16 +31,19 @@ public class StudentPageReader {
 
     private final StudentAttendanceRiskPort attendanceRiskPort;
     private final StudentMissingDocumentsPort missingDocumentsPort;
+    private final StudentCohortPort cohortPort;
 
     public StudentPageReader(StudentRepository studentRepository, StudentAttendanceRiskPort attendanceRiskPort,
-                             StudentMissingDocumentsPort missingDocumentsPort) {
+                             StudentMissingDocumentsPort missingDocumentsPort, StudentCohortPort cohortPort) {
         this.studentRepository = studentRepository;
         this.attendanceRiskPort = attendanceRiskPort;
         this.missingDocumentsPort = missingDocumentsPort;
+        this.cohortPort = cohortPort;
     }
 
     public PageResponse<StudentResponse> readPage(StatusType status, String onboardingStatus, String search,
-                                                  int page, int size, boolean includeWithdrawalReason) {
+                                                  int page, int size, boolean includeWithdrawalReason,
+                                                  String cohort, boolean withoutCohort) {
         StudentOnboardingStatus effectiveOnboarding = onboardingStatus == null
                 ? StudentOnboardingStatus.CONFIRMADO
                 : StudentOnboardingStatus.valueOf(onboardingStatus);
@@ -48,6 +52,11 @@ public class StudentPageReader {
                 .where(StudentSpecifications.withPersonStatus(status))
                 .and(StudentSpecifications.withOnboardingStatus(effectiveOnboarding))
                 .and(StudentSpecifications.withSearch(search));
+        if (withoutCohort) {
+            spec = spec.and(StudentSpecifications.withIdIn(cohortPort.studentIdsWithoutCohort()));
+        } else if (cohort != null && !cohort.isBlank()) {
+            spec = spec.and(StudentSpecifications.withIdIn(cohortPort.studentIdsWithCohortCode(cohort.trim())));
+        }
         if (effectiveOnboarding == StudentOnboardingStatus.CONFIRMADO) {
             spec = spec.and(StudentSpecifications.withRole(STUDENT_ROLE));
         }
@@ -59,10 +68,12 @@ public class StudentPageReader {
         List<Long> studentIds = students.getContent().stream().map(Student::getId).toList();
         Map<Long, StudentAttendanceRisk> risks = attendanceRiskPort.riskByStudent(studentIds);
         Map<Long, List<String>> missingDocuments = missingDocumentsPort.missingRequiredDocumentsByStudent(studentIds);
+        Map<Long, List<String>> cohortCodes = cohortPort.cohortCodesByStudent(studentIds);
         List<StudentResponse> items = students.getContent().stream()
                 .map(student -> StudentResponse.from(student, includeWithdrawalReason,
                         risks.getOrDefault(student.getId(), StudentAttendanceRisk.NONE),
-                        missingDocuments.getOrDefault(student.getId(), List.of()))).toList();
+                        missingDocuments.getOrDefault(student.getId(), List.of()),
+                        cohortCodes.getOrDefault(student.getId(), List.of()))).toList();
         return new PageResponse<>(items, boundedPage, boundedSize, students.getTotalElements());
     }
 }

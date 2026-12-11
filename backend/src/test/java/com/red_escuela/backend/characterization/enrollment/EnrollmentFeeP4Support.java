@@ -198,14 +198,14 @@ abstract class EnrollmentFeeP4Support extends AbstractIntegrationTest {
             option.setProgramId(program.getId());
             option.setDescription("Plan");
             option.setCadence(PaymentPlanCadence.MONTHLY);
-            option.setCreatedBy(entityManager.getReference(Person.class, career.directorId()));
+            option.setCreatedByPersonId(career.directorId());
             entityManager.persist(option);
             PaymentPlanSelection selection = new PaymentPlanSelection();
             selection.setProgramEnrollment(enrollment);
             selection.setPaymentPlanOption(option);
             selection.setEffectiveFrom(planFrom);
             selection.setScopeMonths(10);
-            selection.setCreatedBy(entityManager.getReference(Person.class, career.directorId()));
+            selection.setCreatedByPersonId(career.directorId());
             entityManager.persist(selection);
             return enrollment.getId();
         });

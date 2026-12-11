@@ -39,10 +39,10 @@ public class AuthorizationRequestInboxReader {
     public InboxPage readPage(AuthorizationRequestSearch search) {
         Page<AuthorizationRequest> found = searcher.search(search, callerAccess.scopeOfCurrentCaller());
         Set<Long> people = new HashSet<>();
-        found.getContent().forEach(request -> people.add(request.getRequestedBy().getId()));
+        found.getContent().forEach(request -> people.add(request.getRequestedByPersonId()));
         Map<Long, List<String>> roles = personRoles.findRoleNamesByPersonId(people);
         List<InboxEntry> entries = found.getContent().stream()
-                .map(request -> new InboxEntry(request, descriptions.describe(request), roles.getOrDefault(request.getRequestedBy().getId(), List.of()))).toList();
+                .map(request -> new InboxEntry(request, descriptions.describe(request), roles.getOrDefault(request.getRequestedByPersonId(), List.of()))).toList();
         return new InboxPage(entries, personNames.findFullNamesByPersonId(people), search.page(), search.size(), found.getTotalElements());
     }
 
@@ -51,16 +51,16 @@ public class AuthorizationRequestInboxReader {
         AuthorizationRequest request = repository.findById(id).orElseThrow(() -> new AuthorizationRequestNotFoundException(id));
         callerAccess.requireMayRead(request);
         Set<Long> people = new HashSet<>();
-        people.add(request.getRequestedBy().getId());
-        if (request.getDecidedBy() != null) {
-            people.add(request.getDecidedBy().getId());
+        people.add(request.getRequestedByPersonId());
+        if (request.getDecidedByPersonId() != null) {
+            people.add(request.getDecidedByPersonId());
         }
         request.getStatusChanges().forEach(change -> {
             if (change.getActorPersonId() != null) {
                 people.add(change.getActorPersonId());
             }
         });
-        return new InboxDetail(new InboxEntry(request, descriptions.describe(request), personRoles.findRoleNamesByPersonId(List.of(request.getRequestedBy().getId())).getOrDefault(request.getRequestedBy().getId(), List.of())), personNames.findFullNamesByPersonId(people));
+        return new InboxDetail(new InboxEntry(request, descriptions.describe(request), personRoles.findRoleNamesByPersonId(List.of(request.getRequestedByPersonId())).getOrDefault(request.getRequestedByPersonId(), List.of())), personNames.findFullNamesByPersonId(people));
     }
 
     public record InboxEntry(AuthorizationRequest request, AuthorizationRequestDescription description, List<String> requesterRoles) {
