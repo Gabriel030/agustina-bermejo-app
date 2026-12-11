@@ -11,6 +11,7 @@ const API = 'http://localhost:8080';
 const SECTION_TITLE = 'Matemática I · Comisión A';
 
 const pendingRequest = {
+  sectionKind: 'PROGRAM',
   sectionId: 7,
   sectionName: 'Comisión A',
   subjectName: 'Matemática I',
@@ -218,5 +219,124 @@ describe('SectionScheduleApprovalsPanel', () => {
 
     expect(await screen.findByText('Sin conflictos con el nuevo horario.')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Confirmar aprobación' })).toBeEnabled();
+  });
+
+  describe('course and subject requests that share a section id', () => {
+    const COURSE_TITLE = 'Primeros auxilios · Comisión A';
+    const courseRequest = {
+      ...pendingRequest,
+      sectionKind: 'COURSE',
+      subjectName: 'Primeros auxilios',
+      offeringName: 'Curso de primeros auxilios 2027',
+    };
+    const subjectRequest = { ...pendingRequest, sectionKind: 'PROGRAM' };
+
+    it('lists both requests separately and marks the course one', async () => {
+      pendingWith([subjectRequest, courseRequest]);
+      renderWithProviders(<SectionScheduleApprovalsPanel />);
+
+      expect(await screen.findByText(SECTION_TITLE)).toBeInTheDocument();
+      expect(screen.getByText(COURSE_TITLE)).toBeInTheDocument();
+      expect(screen.getByText('Curso')).toBeInTheDocument();
+      expect(screen.getByText('2 pendientes')).toBeInTheDocument();
+    });
+
+    it('approves a course request through the course-sections endpoint only', async () => {
+      const approvals = [];
+      let subjectApprovals = 0;
+      pendingWith([courseRequest]);
+      server.use(
+        http.post(`${API}/course-sections/:id/modification-request/approve`, ({ params }) => {
+          approvals.push(Number(params.id));
+          return new HttpResponse(null, { status: 204 });
+        }),
+        http.post(`${API}/subject-sections/:id/modification-request/approve`, () => {
+          subjectApprovals += 1;
+          return new HttpResponse(null, { status: 204 });
+        }),
+      );
+      renderWithProviders(<SectionScheduleApprovalsPanel />);
+      const user = userEvent.setup();
+
+      await user.click(await screen.findByRole('button', { name: `Aprobar el horario de ${COURSE_TITLE}` }));
+      await user.click(await screen.findByRole('button', { name: 'Confirmar aprobación' }));
+
+      await waitFor(() => expect(approvals).toEqual([7]));
+      expect(subjectApprovals).toBe(0);
+    });
+
+    it('previews the conflicts of a course request through the course-sections endpoint', async () => {
+      const previewedKinds = [];
+      pendingWith([courseRequest]);
+      server.use(
+        http.post(`${API}/course-sections/:id/modification-request/preview`, () => {
+          previewedKinds.push('COURSE');
+          return HttpResponse.json({
+            conflicts: [{ type: 'CLASSROOM_OCCUPIED', conflictingSectionLabel: 'Taller de RCP · Comisión B', slotIndex: 0 }],
+          });
+        }),
+        http.post(`${API}/subject-sections/:id/modification-request/preview`, () => {
+          previewedKinds.push('PROGRAM');
+          return HttpResponse.json({ conflicts: [] });
+        }),
+      );
+      renderWithProviders(<SectionScheduleApprovalsPanel />);
+      const user = userEvent.setup();
+
+      await user.click(await screen.findByRole('button', { name: `Aprobar el horario de ${COURSE_TITLE}` }));
+
+      expect(await screen.findByText('El aula ya está ocupada · Taller de RCP · Comisión B · franja 1')).toBeInTheDocument();
+      expect(previewedKinds).toEqual(['COURSE']);
+    });
+
+    it('rejects a course request through the course-sections endpoint with its reason', async () => {
+      const rejections = [];
+      let subjectRejections = 0;
+      pendingWith([courseRequest]);
+      server.use(
+        http.post(`${API}/course-sections/:id/modification-request/reject`, async ({ params, request }) => {
+          rejections.push({ id: Number(params.id), body: await request.json() });
+          return new HttpResponse(null, { status: 204 });
+        }),
+        http.post(`${API}/subject-sections/:id/modification-request/reject`, () => {
+          subjectRejections += 1;
+          return new HttpResponse(null, { status: 204 });
+        }),
+      );
+      renderWithProviders(<SectionScheduleApprovalsPanel />);
+      const user = userEvent.setup();
+
+      await user.click(await screen.findByRole('button', { name: `Rechazar el horario de ${COURSE_TITLE}` }));
+      await user.type(screen.getByPlaceholderText('Motivo del rechazo'), LONG_REASON);
+      await user.click(screen.getByRole('button', { name: 'Rechazar horario' }));
+
+      await waitFor(() => expect(rejections).toEqual([{ id: 7, body: { reason: LONG_REASON } }]));
+      expect(subjectRejections).toBe(0);
+    });
+
+    it('rejects a subject request through the subject-sections endpoint when a course request shares its id', async () => {
+      const rejections = [];
+      let courseRejections = 0;
+      pendingWith([subjectRequest, courseRequest]);
+      server.use(
+        http.post(`${API}/subject-sections/:id/modification-request/reject`, async ({ params, request }) => {
+          rejections.push({ id: Number(params.id), body: await request.json() });
+          return new HttpResponse(null, { status: 204 });
+        }),
+        http.post(`${API}/course-sections/:id/modification-request/reject`, () => {
+          courseRejections += 1;
+          return new HttpResponse(null, { status: 204 });
+        }),
+      );
+      renderWithProviders(<SectionScheduleApprovalsPanel />);
+      const user = userEvent.setup();
+
+      await user.click(await screen.findByRole('button', { name: `Rechazar el horario de ${SECTION_TITLE}` }));
+      await user.type(screen.getByPlaceholderText('Motivo del rechazo'), LONG_REASON);
+      await user.click(screen.getByRole('button', { name: 'Rechazar horario' }));
+
+      await waitFor(() => expect(rejections).toEqual([{ id: 7, body: { reason: LONG_REASON } }]));
+      expect(courseRejections).toBe(0);
+    });
   });
 });

@@ -2,7 +2,7 @@ import { Button } from '@/components/ui/button';
 import { StatusPill } from '@/components/StatusPill';
 import { ageLabel } from '@/lib/aprobaciones';
 import { formatSlot } from '@/features/academic-structure/lib/sectionScheduleRequest';
-import { sectionScheduleTitle } from '@/features/academic-structure/lib/sectionScheduleApprovals';
+import { sectionKindOf, sectionScheduleTitle } from '@/features/academic-structure/lib/sectionScheduleApprovals';
 
 function SlotsLine({ label, slots }) {
   return (
@@ -21,6 +21,7 @@ export function SectionScheduleApprovalRow({ request, onApprove, onReject, disab
         <div className="flex flex-wrap items-center gap-2">
           <span className="font-heading text-size-14 font-semibold text-ink">{title}</span>
           {request.replacesSchedule && <StatusPill tone="neutral">Reemplaza el horario</StatusPill>}
+          {sectionKindOf(request) === 'COURSE' && <StatusPill tone="neutral">Curso</StatusPill>}
         </div>
         <div className="min-w-0 break-words text-size-12 text-ink-faint">
           {[request.offeringName, request.requestedByName && `pedido por ${request.requestedByName}`, ageLabel(request.requestedAt)]
