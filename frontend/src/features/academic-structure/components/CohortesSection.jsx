@@ -16,6 +16,7 @@ import {
   useOpenCohort,
   useProgramCohorts,
 } from '@/features/academic-structure/hooks/useCohorts';
+import { useMyModules } from '@/hooks/useMyModules';
 import { NuevaCohortDialog } from './NuevaCohortDialog';
 import { CohortResponsibleDialog } from './CohortResponsibleDialog';
 import { cohortStatus, cohortTitle, readinessChecklist } from '@/features/academic-structure/lib/cohorts';
@@ -169,12 +170,15 @@ function CohortCard({ cohort, canManage }) {
 export function CohortesSection({ programId, canManage = true }) {
   const { data: cohorts, isLoading, isError, error, refetch } = useProgramCohorts(programId);
   const [dialogOpen, setDialogOpen] = useState(false);
+  const { billingMode } = useMyModules();
+  const canCreate = canManage && billingMode === 'FULL';
+  const creationBlocked = Boolean(billingMode) && billingMode !== 'FULL';
 
   return (
     <div className="flex flex-col gap-4">
       <div className="flex items-center justify-between">
         <h2 className="text-size-12 font-bold uppercase tracking-widest text-ink-faint">Cohortes de ingreso</h2>
-        {canManage && (
+        {canCreate && (
           <Button variant="primary" size="sm" disabled={isError} onClick={() => setDialogOpen(true)}>
             <Plus className="mr-1.5 h-3.5 w-3.5" />
             Nueva cohorte
@@ -190,7 +194,9 @@ export function CohortesSection({ programId, canManage = true }) {
         <Card className="p-6">
           <EmptyState
             title="Sin cohortes"
-            description="Creá una cohorte de ingreso para empezar a recibir inscripciones."
+            description={creationBlocked
+              ? 'No se pueden crear cohortes mientras tu instituto no facture desde la plataforma.'
+              : 'Creá una cohorte de ingreso para empezar a recibir inscripciones.'}
           />
         </Card>
       ) : (
@@ -201,7 +207,7 @@ export function CohortesSection({ programId, canManage = true }) {
         </div>
       )}
 
-      {canManage && (
+      {canCreate && (
         <NuevaCohortDialog open={dialogOpen} onClose={() => setDialogOpen(false)} programId={programId} />
       )}
     </div>

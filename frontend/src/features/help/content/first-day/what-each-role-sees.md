@@ -4,7 +4,7 @@ section: first-day
 roles: [alumno, docente, preceptor, administrativo, subdirector, director, platform_admin]
 status: publicado
 screens: ["inicio"]
-last_review: 2026-12-02
+last_review: 2026-12-11
 ---
 
 ## Para qué sirve
@@ -42,8 +42,8 @@ Todos los roles: Alumno, Docente, Preceptor, Administrativo, Subdirector, Direct
 **Pantalla de inicio por rol**
 
 - Alumno: «Inicio», con sus novedades, los próximos eventos y el resumen de sus cursos.
-- Docente: abre directo en «Mis comisiones». No tiene pantalla de inicio propia.
-- Preceptor: abre directo en «Alumnos». No tiene pantalla de inicio propia.
+- Docente: abre en su Inicio, con las evaluaciones sin enviar y las mesas de examen.
+- Preceptor: abre en su Inicio, con justificaciones, cambios de asistencia, solicitudes de ingreso y alumnos en riesgo.
 - Administrativo y Subdirector: «Hola» y tu nombre, con tarjetas de lo pendiente: «Egresos por verificar», «Constancias solicitadas», «Solicitudes de ingreso», «Justificaciones», «Cambios de asistencia» y «Cierres a aprobar». Arriba aparece «Empezar por lo más urgente». Si no hay nada, ves «Todo al día».
 - Director: «Hola» y tu nombre, con un resumen de cuántos trámites esperan y desde hace cuánto, y el botón «Empezar por lo más urgente». Abajo, tarjetas como «Otras aprobaciones», «Cierres sin acta», «Excepciones elevadas», «Mesas de examen» y, si el módulo de facturación está activo, «Facturación por autorizar».
 - Admin de plataforma: abre en «Primer director».
@@ -51,8 +51,8 @@ Todos los roles: Alumno, Docente, Preceptor, Administrativo, Subdirector, Direct
 **Menú por rol**
 
 - Alumno: Inicio, Calendario, Mis cursos, Mis carreras, Mis certificados, Pagos, Oferta académica y Reuniones informativas.
-- Docente: Mis comisiones, Tomar asistencia y Mesas de examen.
-- Preceptor: Alumnos, Solicitudes de ingreso, Listas de espera, Oferta académica, Mesas de examen, Solicitudes de asistencia y Períodos.
+- Docente: Inicio, Mis comisiones, Tomar asistencia y Mesas de examen.
+- Preceptor: Inicio, Alumnos, Solicitudes de ingreso, Listas de espera, Oferta académica, Mesas de examen, Solicitudes de asistencia y Períodos.
 - Administrativo: Inicio, y los grupos Personas (Alumnos, Personal, Comunicaciones, Invitaciones), Inscripciones (Solicitudes de ingreso, Listas de espera), Académico, Facturación y Aprobaciones.
 - Subdirector: lo mismo que Administrativo, sin «Emitir por excepción», y con «Roles y permisos».
 - Director: Inicio, y los grupos Personas, Listas de espera, Académico, Facturación, Institución (Ajustes del instituto, Importación inicial, Auditoría, Roles y permisos, Backups) y Aprobaciones.

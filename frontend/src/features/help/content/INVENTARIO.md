@@ -18,6 +18,7 @@ Carpetas en inglés (kebab-case) por regla de nombres de archivo. Equivalencia c
 | `first-day/what-each-role-sees.md` | Entender qué ve cada rol | Alumno, Docente, Preceptor, Administrativo, Subdirector, Director, Admin de plataforma | E |
 | `first-day/director-home.md` | Leer el inicio del Director | Director | E |
 | `first-day/staff-home.md` | Leer el inicio de Administrativo y Subdirector | Administrativo, Subdirector | E |
+| `first-day/preceptor-teacher-home.md` | Leer el inicio de Preceptor y Docente | Preceptor, Docente | E |
 | `roles-and-permissions/who-can-do-what.md` | Saber quién puede hacer qué | Alumno, Docente, Preceptor, Administrativo, Subdirector, Director, Admin de plataforma | E |
 | `roles-and-permissions/roles-and-permissions.md` | Asignar roles y permisos | Director, Subdirector | E |
 | `roles-and-permissions/request-authorization.md` | Pedir y resolver una autorización | Administrativo, Subdirector, Director | E |
@@ -163,7 +164,7 @@ Una fila por ruta. «En menú de» indica roles donde la ruta aparece como entra
 | `importacion-inicial/:id` | director | — | data-import/import-initial-data | J |  |
 | `importacion-inicial/:id/deshacer` | director | — | data-import/undo-import | J |  |
 | `importacion-inicial/nueva` | director | — | data-import/import-initial-data | J |  |
-| `inicio` | alumno, administrativo, subdirector, director, platform_admin | alumno, docente, preceptor, administrativo, subdirector, director, platform_admin (oculto) | first-day/what-each-role-sees; first-day/director-home (Director); first-day/staff-home (Administrativo y Subdirector) | E | Inicio por rol: pantalla propia en Director, Administrativo y Subdirector (E36-E) |
+| `inicio` | alumno, docente, preceptor, administrativo, subdirector, director, platform_admin | alumno, docente, preceptor, administrativo, subdirector, director, platform_admin (oculto) | first-day/what-each-role-sees; first-day/director-home (Director); first-day/staff-home (Administrativo y Subdirector); first-day/preceptor-teacher-home (Preceptor y Docente) | E | Inicio por rol: pantalla propia en Director, Administrativo, Subdirector, Preceptor y Docente (E36-E, #1978) |
 | `inscripciones/listas-de-espera` | preceptor, administrativo, subdirector, director | preceptor, administrativo, subdirector, director | students/waitlists | H |  |
 | `inscripciones/listas-de-espera/:kind/:id` | preceptor, administrativo, subdirector, director | — | students/waitlists | H |  |
 | `invitaciones` | administrativo, subdirector, director | administrativo, subdirector, director | notices-and-invitations/invitations | J |  |

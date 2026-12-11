@@ -6,6 +6,7 @@ import { Routes, Route, useLocation } from 'react-router-dom';
 import { server } from '@/test/mocks/server';
 import { renderWithProviders } from '@/test/renderWithProviders';
 import { CarreraDetalle } from './CarreraDetalle';
+import { myModulesFixture } from '@/test/fixtures/myModules';
 
 vi.setConfig({ testTimeout: 20000 });
 
@@ -51,5 +52,16 @@ describe('CarreraDetalle — tab in the URL', () => {
     await user.click(await screen.findByRole('tab', { name: 'Años lectivos' }));
 
     expect(screen.getByTestId('search')).toHaveTextContent('?tab=anios');
+  });
+});
+
+describe('CarreraDetalle — billing module off', () => {
+  it('drops the lective years tab and falls back to the plan', async () => {
+    server.use(http.get(`${API}/me/modules`, () => HttpResponse.json(myModulesFixture('OFF'))));
+    mount('?tab=anios');
+
+    expect(await screen.findByRole('tab', { name: 'Plan de estudios' })).toHaveAttribute('aria-selected', 'true');
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    expect(screen.queryByRole('tab', { name: 'Años lectivos' })).not.toBeInTheDocument();
   });
 });

@@ -4,7 +4,7 @@ import com.red_escuela.backend.shared.permission.RequiresPermission;
 import com.red_escuela.backend.billing.payment.dto.BankTransferReceiptSubmissionRequest;
 import com.red_escuela.backend.billing.payment.dto.BankTransferReceiptSubmissionResponse;
 import com.red_escuela.backend.billing.payment.usecase.SubmitBankTransferReceiptUseCase;
-import com.red_escuela.backend.identity.specialist.CurrentStudentService;
+import com.red_escuela.backend.identity.api.CurrentActorFinder;
 import com.red_escuela.backend.shared.module.BillingMode;
 import com.red_escuela.backend.shared.module.RequiresModule;
 import com.red_escuela.backend.shared.domain.Currency;
@@ -34,11 +34,11 @@ public class BankTransferReceiptSubmissionController {
             + "RECEIPT_INVOICE_CURRENCY_MISMATCH, RECEIPT_INVOICE_NOT_PAYABLE, IDEMPOTENCY_KEY_INVALID";
 
     private final SubmitBankTransferReceiptUseCase submitBankTransferReceiptUseCase;
-    private final CurrentStudentService currentStudentService;
+    private final CurrentActorFinder currentActorFinder;
 
-    public BankTransferReceiptSubmissionController(SubmitBankTransferReceiptUseCase submitBankTransferReceiptUseCase, CurrentStudentService currentStudentService) {
+    public BankTransferReceiptSubmissionController(SubmitBankTransferReceiptUseCase submitBankTransferReceiptUseCase, CurrentActorFinder currentActorFinder) {
         this.submitBankTransferReceiptUseCase = submitBankTransferReceiptUseCase;
-        this.currentStudentService = currentStudentService;
+        this.currentActorFinder = currentActorFinder;
     }
 
     @RequiresModule(value = RequiresModule.BILLING, minMode = BillingMode.FULL)
@@ -59,7 +59,7 @@ public class BankTransferReceiptSubmissionController {
                                                                   @RequestParam(name = "originAccount", required = false) String originAccount,
                                                                   @RequestParam(name = "holderName", required = false) String holderName,
                                                                   @RequestParam(name = "bankName", required = false) String bankName) {
-        Long studentId = currentStudentService.resolveCurrentStudent().getId();
+        Long studentId = currentActorFinder.currentStudentId();
         BankTransferReceiptSubmissionRequest request = BankTransferReceiptSubmissionRequest.fromForm(file, invoiceIds, declaredAmount, currency, transferDate,
                 operationNumber, originAccount, holderName, bankName);
         return BankTransferReceiptSubmissionResponse.from(submitBankTransferReceiptUseCase.submitReceiptOfOwnAccount(studentId, request, idempotencyKey));

@@ -1,3 +1,4 @@
+import { SectionCode } from '@/components/SectionCode';
 import { Link } from 'react-router-dom';
 import { ChevronRight } from 'lucide-react';
 import {
@@ -35,6 +36,7 @@ function ClosureCard({ item, role, from }) {
             {item.sectionName}
             {item.termLabel && ` · ${item.termLabel}`}
           </span>
+          <SectionCode code={item.code} className="text-size-12" />
         </div>
         <ChevronRight aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-ink-faint" />
       </div>

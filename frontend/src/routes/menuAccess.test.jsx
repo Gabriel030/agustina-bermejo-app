@@ -15,7 +15,7 @@ vi.mock('@/context/AuthContext', () => ({
 describe('menuAccess', () => {
   it('detects which pages of a role have a real screen', () => {
     expect(hasRealScreen('alumno', 'inicio')).toBe(true);
-    expect(hasRealScreen('docente', 'inicio')).toBe(false);
+    expect(hasRealScreen('docente', 'inicio')).toBe(true);
     expect(hasRealScreen('alumno', 'opciones')).toBe(true);
     expect(pagesFor('alumno')).not.toContain('opciones');
     expect(hasRealScreen('administrativo', 'constancias')).toBe(true);
@@ -26,11 +26,11 @@ describe('menuAccess', () => {
 
   it('picks the first page with a real screen as the landing page', () => {
     expect(firstRealPage('alumno', ROLE_CONFIG.alumno.pages)).toBe('inicio');
-    expect(firstRealPage('docente', ROLE_CONFIG.docente.pages)).toBe('mis-comisiones');
-    expect(firstRealPage('preceptor', ROLE_CONFIG.preceptor.pages)).toBe('alumnos');
+    expect(firstRealPage('docente', ROLE_CONFIG.docente.pages)).toBe('inicio');
+    expect(firstRealPage('preceptor', ROLE_CONFIG.preceptor.pages)).toBe('inicio');
     expect(firstRealPage('administrativo', ROLE_CONFIG.administrativo.pages)).toBe('inicio');
     expect(firstRealPage('director', ROLE_CONFIG.director.pages)).toBe('inicio');
-    expect(firstRealPage('docente', ['inicio'])).toBeNull();
+    expect(firstRealPage('docente', ['pendiente'])).toBeNull();
   });
 
   it('hides role items without a screen and keeps shared links', () => {

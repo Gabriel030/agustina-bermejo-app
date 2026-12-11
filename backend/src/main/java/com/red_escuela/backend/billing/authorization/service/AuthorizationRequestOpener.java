@@ -9,7 +9,7 @@ import com.red_escuela.backend.billing.operation.AuthorizationRequestPort;
 import com.red_escuela.backend.billing.operation.AuthorizationRequestObservers;
 import com.red_escuela.backend.billing.operation.AuthorizationRole;
 import com.red_escuela.backend.billing.operation.BillingOperationType;
-import com.red_escuela.backend.identity.specialist.CurrentPersonService;
+import com.red_escuela.backend.identity.api.CurrentActorFinder;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
@@ -21,16 +21,16 @@ import java.time.LocalDate;
 @Component
 public class AuthorizationRequestOpener implements AuthorizationRequestPort {
     private final AuthorizationRequestRepository repository;
-    private final CurrentPersonService currentPersonService;
+    private final CurrentActorFinder currentActorFinder;
     private final ObjectMapper objectMapper;
     private final ApplicationEventPublisher eventPublisher;
     private final AuthorizationRequestObservers observers;
     private final Clock clock;
 
-    public AuthorizationRequestOpener(AuthorizationRequestRepository repository, CurrentPersonService currentPersonService,
+    public AuthorizationRequestOpener(AuthorizationRequestRepository repository, CurrentActorFinder currentActorFinder,
                                       ObjectMapper objectMapper, ApplicationEventPublisher eventPublisher, AuthorizationRequestObservers observers, Clock clock) {
         this.repository = repository;
-        this.currentPersonService = currentPersonService;
+        this.currentActorFinder = currentActorFinder;
         this.objectMapper = objectMapper;
         this.eventPublisher = eventPublisher;
         this.observers = observers;
@@ -41,7 +41,7 @@ public class AuthorizationRequestOpener implements AuthorizationRequestPort {
     @Transactional
     public Long openAuthorizationRequest(BillingOperationType type, Object context, AuthorizationRole requiredRole, String reason, LocalDate expiresOn) {
         AuthorizationRequest request = repository.save(AuthorizationRequest.open(type, serialize(context), requiredRole, reason,
-                currentPersonService.resolveCurrentPerson(), expiresOn, Instant.now(clock)));
+                currentActorFinder.currentPerson(), expiresOn, Instant.now(clock)));
         eventPublisher.publishEvent(AuthorizationRequestedEvent.requestedFor(request.getId(), type.name(), requiredRole.name(), reason));
         observers.afterOpened(request.getId(), type, context);
         return request.getId();

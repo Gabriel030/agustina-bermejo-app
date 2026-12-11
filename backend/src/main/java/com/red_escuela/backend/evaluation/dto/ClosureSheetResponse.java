@@ -26,5 +26,6 @@ public record ClosureSheetResponse(
         @Schema(requiredMode = Schema.RequiredMode.NOT_REQUIRED, nullable = true) LocalDateTime closedAt,
         int reportVersion,
         @Schema(requiredMode = Schema.RequiredMode.NOT_REQUIRED, nullable = true) String book,
-        @Schema(requiredMode = Schema.RequiredMode.NOT_REQUIRED, nullable = true) String folio) {
+        @Schema(requiredMode = Schema.RequiredMode.NOT_REQUIRED, nullable = true) String folio,
+        @Schema(requiredMode = Schema.RequiredMode.NOT_REQUIRED, nullable = true) String code) {
 }

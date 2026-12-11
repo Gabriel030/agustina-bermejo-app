@@ -6,20 +6,20 @@ import com.red_escuela.backend.billing.dto.CreatePaymentPlanOptionRequest;
 import com.red_escuela.backend.billing.entity.PaymentPlanOption;
 import com.red_escuela.backend.enrollment.api.InvalidWindowConfigurationException;
 import com.red_escuela.backend.identity.entity.Person;
-import com.red_escuela.backend.identity.specialist.CurrentPersonService;
+import com.red_escuela.backend.identity.api.CurrentActorFinder;
 import org.springframework.stereotype.Service;
 
 @Service
 public class PaymentPlanOptionBuilder {
-    private final CurrentPersonService currentPersonService;
+    private final CurrentActorFinder currentActorFinder;
 
-    public PaymentPlanOptionBuilder(CurrentPersonService currentPersonService) {
-        this.currentPersonService = currentPersonService;
+    public PaymentPlanOptionBuilder(CurrentActorFinder currentActorFinder) {
+        this.currentActorFinder = currentActorFinder;
     }
 
     public PaymentPlanOption build(CreatePaymentPlanOptionRequest request, Currency currency) {
         validateUpfrontWindow(request);
-        Person actor = currentPersonService.resolveCurrentPerson();
+        Person actor = currentActorFinder.currentPerson();
         PaymentPlanOption option = new PaymentPlanOption();
         option.setDescription(request.description());
         option.setCadence(request.cadence());

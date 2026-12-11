@@ -3,7 +3,7 @@ package com.red_escuela.backend.billing.payment.controller;
 import com.red_escuela.backend.shared.permission.RequiresPermission;
 import com.red_escuela.backend.billing.payment.dto.StudentCreditBalanceResponse;
 import com.red_escuela.backend.billing.payment.usecase.DescribeStudentCreditBalanceUseCase;
-import com.red_escuela.backend.identity.specialist.CurrentStudentService;
+import com.red_escuela.backend.identity.api.CurrentActorFinder;
 import com.red_escuela.backend.shared.module.RequiresModule;
 import com.red_escuela.backend.shared.domain.Currency;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
@@ -20,17 +20,17 @@ public class StudentCreditBalanceController {
     private static final String CURRENCY_DEFAULT = "ARS";
 
     private final DescribeStudentCreditBalanceUseCase describeCreditBalanceUseCase;
-    private final CurrentStudentService currentStudentService;
+    private final CurrentActorFinder currentActorFinder;
 
-    public StudentCreditBalanceController(DescribeStudentCreditBalanceUseCase describeCreditBalanceUseCase, CurrentStudentService currentStudentService) {
+    public StudentCreditBalanceController(DescribeStudentCreditBalanceUseCase describeCreditBalanceUseCase, CurrentActorFinder currentActorFinder) {
         this.describeCreditBalanceUseCase = describeCreditBalanceUseCase;
-        this.currentStudentService = currentStudentService;
+        this.currentActorFinder = currentActorFinder;
     }
 
     @GetMapping("/me/credit-balance")
     @PreAuthorize("hasRole('ALUMNO')")
     public StudentCreditBalanceResponse describeOwnCreditBalance(@RequestParam(name = "currency", defaultValue = CURRENCY_DEFAULT) Currency currency) {
-        return StudentCreditBalanceResponse.from(describeCreditBalanceUseCase.describeOwnCreditBalance(currentStudentService.resolveCurrentStudent().getId(), currency));
+        return StudentCreditBalanceResponse.from(describeCreditBalanceUseCase.describeOwnCreditBalance(currentActorFinder.currentStudentId(), currency));
     }
 
     @GetMapping("/students/{studentId}/credit-balance")

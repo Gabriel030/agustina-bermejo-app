@@ -1,5 +1,7 @@
 package com.red_escuela.backend.billing.advanceenrollmentfee.service;
 
+import com.red_escuela.backend.shared.module.CurrentBillingModePort;
+import com.red_escuela.backend.shared.module.BillingMode;
 import com.red_escuela.backend.academicstructure.api.AcademicReferenceFinder;
 import com.red_escuela.backend.billing.planning.domain.EnrollmentFeeRequirementScope;
 import com.red_escuela.backend.billing.service.EnrollmentFeeRequirementService;
@@ -18,34 +20,50 @@ public class EnrollmentFeeRequirementPortAdapter implements EnrollmentFeeRequire
     private final ProgramEnrollmentFinder programEnrollmentFinder;
     private final AcademicReferenceFinder academicReferenceFinder;
     private final EnrollmentFeeRequirementService requirementService;
+    private final CurrentBillingModePort billingMode;
 
     public EnrollmentFeeRequirementPortAdapter(ProgramEnrollmentFinder programEnrollmentFinder, AcademicReferenceFinder academicReferenceFinder,
-                                               EnrollmentFeeRequirementService requirementService) {
+                                               EnrollmentFeeRequirementService requirementService, CurrentBillingModePort billingMode) {
         this.programEnrollmentFinder = programEnrollmentFinder;
         this.academicReferenceFinder = academicReferenceFinder;
         this.requirementService = requirementService;
+        this.billingMode = billingMode;
     }
 
     @Override
     @Transactional
     public void requireForTerm(Long programEnrollmentId, Long termId, EnrollmentFeeRequirementPurpose purpose) {
+        if (!chargesLocalDebt()) {
+            return;
+        }
         requirementService.requireForTerm(programEnrollmentFinder.requireById(programEnrollmentId), academicReferenceFinder.findTerm(termId), scopeOf(purpose));
     }
 
     @Override
     @Transactional
     public void requireForCurrentPeriod(Long programEnrollmentId, EnrollmentFeeRequirementPurpose purpose) {
+        if (!chargesLocalDebt()) {
+            return;
+        }
         requirementService.requireForCurrentPeriod(programEnrollmentFinder.requireById(programEnrollmentId), scopeOf(purpose));
     }
 
     @Override
     @Transactional(readOnly = true)
     public List<EnrollmentFeeObligationView> statusOf(Long programEnrollmentId) {
-        return requirementService.statusOf(programEnrollmentFinder.requireById(programEnrollmentId)).stream()
+        var enrollment = programEnrollmentFinder.requireById(programEnrollmentId);
+        if (!chargesLocalDebt()) {
+            return List.of();
+        }
+        return requirementService.statusOf(enrollment).stream()
                 .map(obligation -> new EnrollmentFeeObligationView(obligation.templateId(), obligation.slot(), obligation.slotCount(), obligation.periodFrom(),
                         obligation.periodTo(), obligation.statusName(), obligation.invoiceId(), obligation.dueDate(), obligation.remainingBalance(),
                         obligation.satisfied(), obligation.advance()))
                 .toList();
+    }
+
+    private boolean chargesLocalDebt() {
+        return billingMode.currentMode() == BillingMode.FULL;
     }
 
     private EnrollmentFeeRequirementScope scopeOf(EnrollmentFeeRequirementPurpose purpose) {

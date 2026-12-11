@@ -120,7 +120,7 @@ class CoursePaymentPlanScholarshipIT extends AbstractIntegrationTest {
 
     private Long persistOption(Course course, Person createdBy, PaymentPlanCadence cadence, boolean upfrontWindow) {
         PaymentPlanOption option = new PaymentPlanOption();
-        option.setCourse(course);
+        option.setCourseId(course.getId());
         option.setDescription(cadence.name());
         option.setCadence(cadence);
         option.setUpfrontWindowEnabled(upfrontWindow);

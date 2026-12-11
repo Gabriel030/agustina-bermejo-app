@@ -12,11 +12,13 @@ const EXPECTED_TOP_ENTRIES = {
     "link|/alumno/reuniones-informativas|Reuniones informativas|/alumno/reuniones-informativas",
   ],
   docente: [
+    "link|/docente/inicio|Inicio|/docente/inicio",
     "link|/docente/mis-comisiones|Mis comisiones|/docente/mis-comisiones",
     "link|/docente/tomar-asistencia|Tomar asistencia|/docente/tomar-asistencia",
     "link|/docente/mesas-de-examen|Mesas de examen|/docente/mesas-de-examen",
   ],
   preceptor: [
+    "link|/preceptor/inicio|Inicio|/preceptor/inicio",
     "link|/preceptor/alumnos|Alumnos|/preceptor/alumnos",
     "group|enrollment|Inscripciones|/preceptor/solicitudes-de-ingreso,/preceptor/inscripciones/listas-de-espera,/preceptor/reuniones-informativas",
     "group|academic|Académico|wide|offering=/preceptor/oferta-academica,/preceptor/periodos;coursework=/preceptor/mesas-de-examen,/preceptor/solicitudes-de-asistencia,/preceptor/asistencia/en-riesgo",
@@ -64,11 +66,13 @@ const EXPECTED_DRAWER_ENTRIES = {
     "link|/alumno/reuniones-informativas|Reuniones informativas",
   ],
   docente: [
+    "link|/docente/inicio|Inicio",
     "link|/docente/mis-comisiones|Mis comisiones",
     "link|/docente/tomar-asistencia|Tomar asistencia",
     "link|/docente/mesas-de-examen|Mesas de examen",
   ],
   preceptor: [
+    "link|/preceptor/inicio|Inicio",
     "link|/preceptor/alumnos|Alumnos",
     "group|enrollment|Inscripciones{link|/preceptor/solicitudes-de-ingreso|Solicitudes de ingreso;link|/preceptor/inscripciones/listas-de-espera|Listas de espera;link|/preceptor/reuniones-informativas|Reuniones informativas}",
     "group|academic|Académico{group|academic/offering|Oferta y períodos|count{link|/preceptor/oferta-academica|Oferta académica;link|/preceptor/periodos|Períodos};group|academic/coursework|Cursada|count{link|/preceptor/mesas-de-examen|Mesas de examen;link|/preceptor/solicitudes-de-asistencia|Solicitudes de asistencia;link|/preceptor/asistencia/en-riesgo|Alumnos en riesgo}}",

@@ -1,0 +1,16 @@
+import { http, HttpResponse } from 'msw';
+import { contractList } from '@/test/fixtures/fromContract';
+
+const API = 'http://localhost:8080';
+
+const HOME_SOURCES = [
+  '/program-enrollment-applications/pending',
+  '/attendance/justifications',
+  '/attendance/change-requests',
+  '/exam-boards',
+  '/me/section-evaluation-configs',
+];
+
+export function homeScreenHandlers() {
+  return HOME_SOURCES.map((path) => http.get(`${API}${path}`, () => HttpResponse.json(contractList(path, []))));
+}

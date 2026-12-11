@@ -99,7 +99,7 @@ export function DocenteClosureSheet() {
       title="Cierre de comisión"
       titleHelp={<StatusPill tone={status.tone}>{status.label}</StatusPill>}
       back={{ to: back, label: 'Volver a la comisión' }}
-      description={`${[sheet.subjectName, sheet.sectionName, sheet.programName, sheet.termLabel].filter(Boolean).join(' · ')}${sheet.termEndDate ? ` (cierra ${formatearFecha(sheet.termEndDate)})` : ''}`}
+      description={`${[sheet.subjectName, sheet.sectionName, sheet.code, sheet.programName, sheet.termLabel].filter(Boolean).join(' · ')}${sheet.termEndDate ? ` (cierra ${formatearFecha(sheet.termEndDate)})` : ''}`}
     >
       <p className="text-size-12 text-ink-faint">{status.description}</p>
 
