@@ -772,6 +772,7 @@ export const handlers = [
   http.get(`${API}/terms`, () => HttpResponse.json([])),
   http.get(`${API}/holidays`, () => HttpResponse.json([])),
   http.get(`${API}/subjects`, () => HttpResponse.json([])),
+  http.get(`${API}/evaluation-schemes`, () => HttpResponse.json([])),
   http.get(`${API}/programs/:id/elective-groups`, () => HttpResponse.json([])),
   http.get(`${API}/elective-groups`, () => HttpResponse.json([])),
   http.get(`${API}/programs/:id/year-billing-templates`, () => HttpResponse.json([])),

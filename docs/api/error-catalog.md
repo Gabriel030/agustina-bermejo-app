@@ -528,6 +528,7 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `GLOBAL_ACCOUNT_INCONSISTENCY` | no | `GlobalAccountInconsistencyException` | billing |
 | `GRADE_CORRECTION_NO_CHANGE` | no | `GradeCorrectionNoChangeException` | evaluation |
 | `GRADE_CORRECTION_PERIOD_ENDED` | no | `GradeCorrectionPeriodEndedException` | evaluation |
+| `GRADE_ITEM_ALREADY_REACHES_RECOVERY_CEILING` | no | `GradeItemAlreadyReachesRecoveryCeilingException` | evaluation |
 | `GRADE_ITEM_ALREADY_RECOVERED` | no | `GradeItemAlreadyRecoveredException` | evaluation |
 | `GRADE_ITEM_NOT_PUBLISHED` | no | `GradeItemNotPublishedException` | evaluation |
 | `GRADE_ITEM_NOT_RECOVERABLE` | no | `GradeItemNotRecoverableException` | evaluation |
@@ -727,6 +728,7 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `SUBJECT_ALREADY_REGULAR` | no | `SubjectAlreadyRegularException` | enrollment |
 | `SUBJECT_APPROVED_BY_EQUIVALENCE` | no | `SubjectApprovedByEquivalenceException` | enrollment |
 | `SUBJECT_CRITICAL_FIELDS_LOCKED` | no | `SubjectCriticalFieldsLockedException` | academicstructure |
+| `SUBJECT_EVALUATION_SCHEME_LOCKED` | no | `SubjectEvaluationSchemeLockedException` | academicstructure |
 | `SUBJECT_INVALID_TRANSITION` | no | `SubjectInvalidTransitionException` | academicstructure |
 | `SUBJECT_IN_PROGRESS` | no | `SubjectInProgressException` | enrollment |
 | `SUBJECT_IS_PREREQUISITE_OF_ACTIVE_SUBJECT` | no | `SubjectIsPrerequisiteOfActiveSubjectException` | academicstructure |

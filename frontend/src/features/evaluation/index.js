@@ -7,3 +7,16 @@ export { TeacherGradeGrid } from './components/TeacherGradeGrid';
 export { useClosureList } from './hooks/useClosureList';
 export { useMesas } from './hooks/useMesasDeExamen';
 export { sectionConfigKey, sectionConfigKind, sectionConfigSectionId } from './lib/sectionConfigKey';
+export { EvaluationFields } from './components/EvaluationFields';
+export { useEvaluationSchemes, useCrearEsquema } from './hooks/useEvaluationConfig';
+export {
+  PERIOD_TYPE_OPTIONS,
+  defaultEvaluation,
+  evaluationFromScheme,
+  evaluationSchemePayload,
+  evaluationSummaryLines,
+  findMatchingScheme,
+  isEvaluationValid,
+  periodTypeLabel,
+  REGIME_OPTIONS,
+} from './evaluationRegime';

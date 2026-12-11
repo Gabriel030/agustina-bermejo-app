@@ -10,6 +10,8 @@ export function subjectFixture(overrides = {}) {
     maxFinalExamAttempts: 3,
     weeklyHours: 4,
     weeklyHoursLab: null,
+    evaluationSchemeId: null,
+    periodType: null,
     ...overrides,
   };
 }

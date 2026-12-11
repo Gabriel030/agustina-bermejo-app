@@ -32,6 +32,8 @@ export function examBoardSubjectFixture(overrides = {}) {
     status: 'ACTIVE',
     weeklyHours: 4,
     weeklyHoursLab: 0,
+    evaluationSchemeId: null,
+    periodType: null,
     ...overrides,
   };
 }

@@ -476,6 +476,7 @@ export const DOMAIN_ERROR_MESSAGES = {
   STUDENT_HAS_DEBT: 'El alumno tiene deuda pendiente.',
   SUBJECT_ALREADY_EXISTS: 'Ya existe una materia con ese nombre o código.',
   SUBJECT_CRITICAL_FIELDS_LOCKED: 'No se puede cambiar la modalidad de calificación, los intentos ni las horas de una materia aprobada con comisiones previas.',
+  SUBJECT_EVALUATION_SCHEME_LOCKED: 'No se puede cambiar la evaluación: ya hay comisiones con notas cargadas.',
   SUBJECT_INVALID_TRANSITION: 'La materia no puede pasar a ese estado.',
   SUBJECT_NOT_ASSIGNABLE_TO_PLAN: 'La materia no se puede asignar a ese plan.',
   SUBJECT_NOT_OFFERABLE_IN_PROGRAM_PLAN: 'La materia no está en el plan vigente de la carrera, no se puede ofrecer.',

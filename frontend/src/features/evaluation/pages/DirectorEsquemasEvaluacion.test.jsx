@@ -17,74 +17,112 @@ function mockearEsquemas() {
   server.use(http.get(`${API}/evaluation-schemes`, () => HttpResponse.json(ESQUEMAS)));
 }
 
+function mockCreateScheme(capture) {
+  server.use(
+    http.post(`${API}/evaluation-schemes`, async ({ request }) => {
+      capture.body = await request.json();
+      return HttpResponse.json({ id: 9, ...capture.body, inUse: false }, { status: 201 });
+    }),
+  );
+}
+
 describe('DirectorEsquemasEvaluacion', () => {
-  it('crea el esquema con el método de promedio explícito', async () => {
+  it('createsPromotionalSchemeWithCourseworkAndRecoveryQuota', async () => {
     mockearEsquemas();
-    let enviado;
-    server.use(
-      http.post(`${API}/evaluation-schemes`, async ({ request }) => {
-        enviado = await request.json();
-        return HttpResponse.json({ id: 9, ...enviado, inUse: false }, { status: 201 });
-      }),
-    );
+    const sent = {};
+    mockCreateScheme(sent);
     const user = userEvent.setup();
     renderWithProviders(<DirectorEsquemasEvaluacion />);
 
-    await user.type(await screen.findByPlaceholderText('Ej: Reglamento 2027...'), 'Reglamento 2027');
+    await user.type(await screen.findByLabelText('Nombre (opcional)'), 'Reglamento 2027');
+    const courseworkGroup = screen.getByText('Cantidad de TPs').parentElement;
+    await user.click(within(courseworkGroup).getByRole('button', { name: '2' }));
+    const recovery = screen.getByLabelText('Máximo de recuperatorios por alumno');
+    await user.clear(recovery);
+    await user.type(recovery, '3');
     await user.click(screen.getByRole('button', { name: 'Crear esquema' }));
 
-    await waitFor(() => expect(enviado).toBeDefined());
-    expect(enviado.aggregationMethod).toBe('SIMPLE_AVERAGE');
+    await waitFor(() => expect(sent.body).toBeDefined());
+    expect(sent.body).toMatchObject({
+      name: 'Reglamento 2027',
+      aggregationMethod: 'SIMPLE_AVERAGE',
+      examCountExpected: 2,
+      tpCountExpected: 2,
+      hasFinal: true,
+      promotionMinGrade: 7,
+      recoveryQuota: 3,
+    });
   });
 
-  it('no deja crear un esquema con notas fuera de 1 a 10', async () => {
+  it('blocksSchemeWithGradesOutsideOneToTen', async () => {
     mockearEsquemas();
     const user = userEvent.setup();
     renderWithProviders(<DirectorEsquemasEvaluacion />);
 
-    await user.type(await screen.findByPlaceholderText('Ej: Reglamento 2027...'), 'Inválido');
-    const aprobar = screen.getByLabelText('Nota para aprobar el final');
-    await user.clear(aprobar);
-    await user.type(aprobar, '15');
+    const approval = await screen.findByLabelText('Nota mínima para aprobar el final');
+    await user.clear(approval);
+    await user.type(approval, '15');
 
-    expect(screen.getByText('Las notas van de 1 a 10.')).toBeInTheDocument();
+    expect(screen.getAllByText('Ingresá una nota del 1 al 10.').length).toBeGreaterThan(0);
     expect(screen.getByRole('button', { name: 'Crear esquema' })).toBeDisabled();
   });
 
-  it('no deja una nota de promoción menor que la de aprobación', async () => {
+  it('blocksPromotionGradeLowerThanApprovalGrade', async () => {
     mockearEsquemas();
     const user = userEvent.setup();
     renderWithProviders(<DirectorEsquemasEvaluacion />);
 
-    await user.type(await screen.findByPlaceholderText('Ej: Reglamento 2027...'), 'Promo baja');
-    await user.click(within(screen.getByText('¿Es promocional?').parentElement).getByRole('button', { name: 'Sí' }));
-    await user.type(screen.getByPlaceholderText('Nota de corte'), '3');
+    const promotion = await screen.findByLabelText('Nota mínima de parcial para promocionar');
+    await user.clear(promotion);
+    await user.type(promotion, '3');
 
-    expect(screen.getByText('La nota de promoción no puede ser menor que la de aprobación ni que la de regularidad.')).toBeInTheDocument();
+    expect(screen.getByText(/El mínimo para promocionar no puede ser menor/)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Crear esquema' })).toBeDisabled();
   });
 
-  it('sin examen final oculta la promoción y no envía nota de promoción', async () => {
+  it('withoutFinalHidesPromotionAndSendsNoPromotionGrade', async () => {
     mockearEsquemas();
-    let enviado;
-    server.use(
-      http.post(`${API}/evaluation-schemes`, async ({ request }) => {
-        enviado = await request.json();
-        return HttpResponse.json({ id: 9, ...enviado, inUse: false }, { status: 201 });
-      }),
-    );
+    const sent = {};
+    mockCreateScheme(sent);
     const user = userEvent.setup();
     renderWithProviders(<DirectorEsquemasEvaluacion />);
 
-    await user.type(await screen.findByPlaceholderText('Ej: Reglamento 2027...'), 'Sin final');
-    await user.click(screen.getAllByRole('button', { name: 'No' })[0]);
-    expect(screen.queryByText('¿Es promocional?')).not.toBeInTheDocument();
-    expect(screen.getByLabelText('Nota para aprobar la materia')).toBeInTheDocument();
+    await user.click(await screen.findByRole('button', { name: 'Sin final' }));
+    expect(screen.queryByLabelText('Nota mínima de parcial para promocionar')).not.toBeInTheDocument();
+    expect(screen.getByLabelText('Nota mínima de parcial para aprobar')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Crear esquema' }));
 
-    await waitFor(() => expect(enviado).toBeDefined());
-    expect(enviado.hasFinal).toBe(false);
-    expect(enviado.promotionMinGrade).toBeNull();
+    await waitFor(() => expect(sent.body).toBeDefined());
+    expect(sent.body.hasFinal).toBe(false);
+    expect(sent.body.promotionMinGrade).toBeNull();
+    expect(sent.body.minRegularGrade).toBe(sent.body.minApprovalGrade);
+  });
+
+  it('mandatoryFinalSendsNoPromotionGrade', async () => {
+    mockearEsquemas();
+    const sent = {};
+    mockCreateScheme(sent);
+    const user = userEvent.setup();
+    renderWithProviders(<DirectorEsquemasEvaluacion />);
+
+    await user.click(await screen.findByRole('button', { name: 'Final obligatorio' }));
+    expect(screen.getByText('Con final obligatorio la materia no puede ser promocional.')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Crear esquema' }));
+
+    await waitFor(() => expect(sent.body).toBeDefined());
+    expect(sent.body.hasFinal).toBe(true);
+    expect(sent.body.promotionMinGrade).toBeNull();
+  });
+
+  it('loadsAnExistingSchemeIntoTheFields', async () => {
+    mockearEsquemas();
+    const user = userEvent.setup();
+    renderWithProviders(<DirectorEsquemasEvaluacion />);
+
+    await user.click(await screen.findByLabelText('Partir de un esquema existente (opcional)'));
+    await user.click(await screen.findByRole('option', { name: 'Promocional' }));
+
+    expect(screen.getByLabelText('Nota mínima de parcial para promocionar')).toHaveValue(8);
   });
 
   it('un esquema editable se puede editar y se guarda con PUT', async () => {
@@ -101,7 +139,7 @@ describe('DirectorEsquemasEvaluacion', () => {
 
     await user.click(await screen.findByRole('button', { name: 'Editar Reglamento borrador' }));
     expect(screen.getByText('Editar esquema')).toBeInTheDocument();
-    const nombre = screen.getByDisplayValue('Reglamento borrador');
+    const nombre = screen.getByLabelText('Nombre (opcional)');
     await user.clear(nombre);
     await user.type(nombre, 'Reglamento 2027');
     await user.click(screen.getByRole('button', { name: 'Guardar cambios' }));
