@@ -1,7 +1,7 @@
 package com.red_escuela.backend.billing.cohort.service;
 
 import com.red_escuela.backend.academicstructure.api.ProgramCohortFinder;
-import com.red_escuela.backend.academicstructure.entity.ProgramCohort;
+import com.red_escuela.backend.academicstructure.api.ProgramCohortView;
 import com.red_escuela.backend.billing.entity.ProgramYearBillingTemplate;
 import com.red_escuela.backend.billing.repository.ProgramYearBillingTemplateRepository;
 import org.springframework.stereotype.Service;
@@ -19,11 +19,11 @@ public class ProgramCohortLister {
         this.templateRepository = templateRepository;
     }
 
-    public List<ProgramCohort> listForTemplate(Long templateId) {
-        return programCohortFinder.findByTemplateId(templateId);
+    public List<ProgramCohortView> listForTemplate(Long templateId) {
+        return programCohortFinder.findViewsByTemplateId(templateId);
     }
 
-    public List<ProgramCohort> listForProgram(Long programId) {
-        return programCohortFinder.findByTemplateIds(templateRepository.findAllByProgramId(programId).stream().map(ProgramYearBillingTemplate::getId).toList());
+    public List<ProgramCohortView> listForProgram(Long programId) {
+        return programCohortFinder.findViewsByTemplateIds(templateRepository.findAllByProgramId(programId).stream().map(ProgramYearBillingTemplate::getId).toList());
     }
 }

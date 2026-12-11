@@ -1,5 +1,7 @@
 package com.red_escuela.backend.enrollment.api;
 
+import com.red_escuela.backend.academicstructure.entity.Course;
+import com.red_escuela.backend.academicstructure.entity.Term;
 import com.red_escuela.backend.enrollment.entity.CourseEnrollment;
 import com.red_escuela.backend.enrollment.entity.EnrollmentStatus;
 import com.red_escuela.backend.enrollment.api.CourseEnrollmentNotFoundException;
@@ -7,6 +9,7 @@ import com.red_escuela.backend.enrollment.repository.CourseEnrollmentRepository;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.YearMonth;
 import java.time.LocalDateTime;
 import java.util.Collection;
 import java.util.List;
@@ -24,6 +27,19 @@ public class CourseEnrollmentFinder {
 
     public CourseEnrollment requireById(Long id) {
         return courseEnrollmentRepository.findById(id).orElseThrow(() -> new CourseEnrollmentNotFoundException(id));
+    }
+
+    public CourseEnrollmentBilling requireBilling(Long id) {
+        CourseEnrollment enrollment = requireById(id);
+        Course course = enrollment.getCourse();
+        Term term = course.getTerm();
+        return new CourseEnrollmentBilling(enrollment.getId(), enrollment.getStudent().getId(), course.getId(), course.getCurrency(),
+                enrollment.getStatus(), course.getDurationMonths(), monthOf(term.getStartDate()), monthOf(term.getEndDate()),
+                enrollment.getEnrollmentDate() == null ? null : enrollment.getEnrollmentDate().toLocalDate());
+    }
+
+    private static YearMonth monthOf(LocalDateTime date) {
+        return date == null ? null : YearMonth.from(date);
     }
 
     public CourseEnrollmentDetailView readDetailOfStudent(Long id, Long studentId) {

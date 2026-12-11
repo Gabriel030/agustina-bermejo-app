@@ -550,7 +550,7 @@ class PaymentReceiptServiceTest extends AbstractIntegrationTest {
         Long invoiceId = invoice.getId();
 
         BankTransferReceiptResponse response = new org.springframework.transaction.support.TransactionTemplate(transactionManager).execute(status ->
-                BankTransferReceiptResponse.from(bankTransferReceiptRepository.findByInvoiceIdsWithPeople(List.of(invoiceId)).get(0), student, null, List.of(invoiceId)));
+                receiptResponseAssembler.assembleBankTransferReceiptResponse(bankTransferReceiptRepository.findByInvoiceIdsWithPeople(List.of(invoiceId)).get(0)));
 
         assertThat(response.studentName()).isEqualTo("Ana Comprobante");
         assertThat(response.studentDni()).isEqualTo("97000013");
@@ -570,5 +570,19 @@ class PaymentReceiptServiceTest extends AbstractIntegrationTest {
 
         assertThat(reviewer.get(0).studentId()).isEqualTo(student.getId()).isNotEqualTo(student.getPerson().getId());
         assertThat(own.get(0).studentId()).isEqualTo(student.getId());
+    }
+
+    @Test
+    void receiptResponsesNameTheCourseOfTheInvoice() {
+        Student student = persistStudent("97000015");
+        CourseEnrollment enrollment = persistCourseEnrollment(student);
+        Invoice invoice = BillingTestFixtures.invoice().forCourseEnrollment(enrollment).ofType(FeeType.MONTHLY_INSTALLMENT).forPeriod(YearMonth.now()).dueOn(LocalDate.now()).withBaseAmount(ars(10000)).build();
+        uploadPaymentReceiptUseCase.upload(invoice.getId(), student.getId(), receiptFile());
+        Long invoiceId = invoice.getId();
+
+        List<BankTransferReceiptResponse> reviewer = new org.springframework.transaction.support.TransactionTemplate(transactionManager).execute(status ->
+                receiptResponseAssembler.assembleReviewerReceiptResponses(bankTransferReceiptRepository.findByInvoiceIdsWithPeople(List.of(invoiceId))));
+
+        assertThat(reviewer.get(0).productName()).isEqualTo(enrollment.getCourse().getName());
     }
 }

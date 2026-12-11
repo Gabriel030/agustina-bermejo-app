@@ -28,8 +28,7 @@ import com.red_escuela.backend.billing.invoice.domain.InvoiceDocumentStatus;
 import com.red_escuela.backend.billing.invoice.domain.InvoicePaymentStatus;
 import com.red_escuela.backend.billing.invoice.domain.InvoiceLine;
 import com.red_escuela.backend.billing.invoice.repository.InvoiceRepository;
-import com.red_escuela.backend.enrollment.entity.CourseEnrollment;
-import com.red_escuela.backend.enrollment.entity.ProgramEnrollment;
+import com.red_escuela.backend.enrollment.api.EnrollmentHeader;
 import com.red_escuela.backend.enrollment.api.CourseEnrollmentNotFoundException;
 import com.red_escuela.backend.enrollment.api.ProgramEnrollmentNotFoundException;
 import com.red_escuela.backend.shared.domain.Money;
@@ -86,21 +85,21 @@ public class InvoiceQueryService {
         return standingQuery.findStandingOfProgramEnrollment(programEnrollmentId).orElse(null);
     }
 
-    public CourseEnrollment courseBillable(Long courseEnrollmentId) {
-        return invoiceViewLoader.findCourseEnrollment(courseEnrollmentId)
+    public EnrollmentHeader courseBillable(Long courseEnrollmentId) {
+        return invoiceViewLoader.findCourseEnrollmentHeader(courseEnrollmentId)
                 .orElseThrow(() -> new CourseEnrollmentNotFoundException(courseEnrollmentId));
     }
 
-    public ProgramEnrollment programBillable(Long programEnrollmentId) {
-        return invoiceViewLoader.findProgramEnrollment(programEnrollmentId)
+    public EnrollmentHeader programBillable(Long programEnrollmentId) {
+        return invoiceViewLoader.findProgramEnrollmentHeader(programEnrollmentId)
                 .orElseThrow(() -> new ProgramEnrollmentNotFoundException(programEnrollmentId));
     }
 
     @Transactional(readOnly = true)
     public List<InvoiceView> byOwnCourse(Long studentId, Long courseEnrollmentId) {
-        CourseEnrollment enrollment = invoiceViewLoader.findCourseEnrollment(courseEnrollmentId)
+        EnrollmentHeader enrollment = invoiceViewLoader.findCourseEnrollmentHeader(courseEnrollmentId)
                 .orElseThrow(() -> new CourseEnrollmentNotFoundException(courseEnrollmentId));
-        if (!enrollment.getStudent().getId().equals(studentId)) {
+        if (!enrollment.studentId().equals(studentId)) {
             throw new NotOwnEnrollmentException(studentId, courseEnrollmentId);
         }
         return byCourse(courseEnrollmentId);
@@ -108,9 +107,9 @@ public class InvoiceQueryService {
 
     @Transactional(readOnly = true)
     public List<InvoiceView> byOwnProgram(Long studentId, Long programEnrollmentId) {
-        ProgramEnrollment enrollment = invoiceViewLoader.findProgramEnrollment(programEnrollmentId)
+        EnrollmentHeader enrollment = invoiceViewLoader.findProgramEnrollmentHeader(programEnrollmentId)
                 .orElseThrow(() -> new ProgramEnrollmentNotFoundException(programEnrollmentId));
-        if (!enrollment.getStudent().getId().equals(studentId)) {
+        if (!enrollment.studentId().equals(studentId)) {
             throw new NotOwnEnrollmentException(studentId, programEnrollmentId);
         }
         return byProgram(programEnrollmentId);
@@ -143,13 +142,13 @@ public class InvoiceQueryService {
     }
 
     public boolean hasDebt(Long studentId) {
-        for (CourseEnrollment enrollment : invoiceViewLoader.findCourseEnrollmentsOfStudent(studentId)) {
-            if (hasAnyUnpaidInstallment(invoiceRepository.findByCourseEnrollmentIdOrderByPeriod(enrollment.getId()))) {
+        for (Long courseEnrollmentId : invoiceViewLoader.findCourseEnrollmentIdsOfStudent(studentId)) {
+            if (hasAnyUnpaidInstallment(invoiceRepository.findByCourseEnrollmentIdOrderByPeriod(courseEnrollmentId))) {
                 return true;
             }
         }
-        for (ProgramEnrollment enrollment : invoiceViewLoader.findProgramEnrollmentsOfStudent(studentId)) {
-            if (hasAnyUnpaidInstallment(invoiceRepository.findByProgramEnrollmentIdOrderByPeriod(enrollment.getId()))) {
+        for (Long programEnrollmentId : invoiceViewLoader.findProgramEnrollmentIdsOfStudent(studentId)) {
+            if (hasAnyUnpaidInstallment(invoiceRepository.findByProgramEnrollmentIdOrderByPeriod(programEnrollmentId))) {
                 return true;
             }
         }
@@ -158,11 +157,11 @@ public class InvoiceQueryService {
 
     public StudentDebtView debtOf(Long studentId) {
         List<Invoice> unpaid = new ArrayList<>();
-        for (CourseEnrollment enrollment : invoiceViewLoader.findCourseEnrollmentsOfStudent(studentId)) {
-            unpaid.addAll(unpaidOf(invoiceRepository.findByCourseEnrollmentIdOrderByPeriod(enrollment.getId())));
+        for (Long courseEnrollmentId : invoiceViewLoader.findCourseEnrollmentIdsOfStudent(studentId)) {
+            unpaid.addAll(unpaidOf(invoiceRepository.findByCourseEnrollmentIdOrderByPeriod(courseEnrollmentId)));
         }
-        for (ProgramEnrollment enrollment : invoiceViewLoader.findProgramEnrollmentsOfStudent(studentId)) {
-            unpaid.addAll(unpaidOf(invoiceRepository.findByProgramEnrollmentIdOrderByPeriod(enrollment.getId())));
+        for (Long programEnrollmentId : invoiceViewLoader.findProgramEnrollmentIdsOfStudent(studentId)) {
+            unpaid.addAll(unpaidOf(invoiceRepository.findByProgramEnrollmentIdOrderByPeriod(programEnrollmentId)));
         }
         if (unpaid.isEmpty()) {
             return StudentDebtView.none();

@@ -148,7 +148,7 @@ class InvoiceGenerationCompletedPlanTest extends AbstractIntegrationTest {
         template.setProgram(program);
         template.setTerm(term);
         com.red_escuela.backend.billing.planning.TestTemplateTerms.setRecurringFeeInvoicesCount(template, 10);
-        template.setCreatedBy(director);
+        template.setCreatedByPersonId(director.getId());
         entityManager.persist(template);
         com.red_escuela.backend.billing.planning.TestTemplateTerms.publish(entityManager, template);
 
@@ -178,14 +178,14 @@ class InvoiceGenerationCompletedPlanTest extends AbstractIntegrationTest {
         option.setProgramId(program.getId());
         option.setDescription("Mensual");
         option.setCadence(PaymentPlanCadence.MONTHLY);
-        option.setCreatedBy(director);
+        option.setCreatedByPersonId(director.getId());
         entityManager.persist(option);
 
         PaymentPlanSelection selection = new PaymentPlanSelection();
         selection.setProgramEnrollment(enrollment);
         selection.setPaymentPlanOption(option);
         selection.setEffectiveFrom(FIRST_MONTH);
-        selection.setCreatedBy(director);
+        selection.setCreatedByPersonId(director.getId());
         entityManager.persist(selection);
         entityManager.flush();
         return enrollment;

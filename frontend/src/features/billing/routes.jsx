@@ -20,6 +20,8 @@ const DiscountsPage = lazyPage(() => import('@/features/billing/discounts/Discou
 const DiscountDefinitionFormPage = lazyPage(() => import('@/features/billing/discounts/DiscountDefinitionFormPage'), 'DiscountDefinitionFormPage');
 const DiscountDefinitionDetailPage = lazyPage(() => import('@/features/billing/discounts/DiscountDefinitionDetailPage'), 'DiscountDefinitionDetailPage');
 const GrantDiscountPage = lazyPage(() => import('@/features/billing/discounts/GrantDiscountPage'), 'GrantDiscountPage');
+const DebtBlockRulesPage = lazyPage(() => import('@/features/billing/debt-block/DebtBlockRulesPage'), 'DebtBlockRulesPage');
+const FeeSimulatorPage = lazyPage(() => import('@/features/billing/fee-simulator/FeeSimulatorPage'), 'FeeSimulatorPage');
 
 const PricesPage = lazyPage(() => import('@/features/billing/pricing/PricesPage'), 'PricesPage');
 const PriceDetailPage = lazyPage(() => import('@/features/billing/pricing/PriceDetailPage'), 'PriceDetailPage');
@@ -51,6 +53,7 @@ export const routes = {
     { roles: ['alumno'], path: 'pagos/:invoiceId/transferencia', trail: [['Mis pagos', 'pagos'], ['Transferencia']], element: <RequiresConnection><AlumnoPagarTransferencia /></RequiresConnection> },
     { roles: ['alumno'], path: 'pagos/:invoiceId/online', trail: [['Mis pagos', 'pagos'], ['Pago online']], element: <RequiresConnection><AlumnoPagarOnline /></RequiresConnection> },
     { roles: ['administrativo', 'director'], path: 'facturacion', trail: [['Facturación']], element: <AdministrativoFacturacion /> },
+    { roles: ['administrativo', 'director'], path: 'simulador-de-cuota', trail: [['Facturación', 'facturacion'], ['Simulador de cuota']], element: <FeeSimulatorPage /> },
     { roles: ['administrativo', 'director'], path: 'facturacion/alumnos/:studentId/cargar-comprobante', trail: PAGE_TRAIL, element: <AdministrativoCargarComprobante /> },
     { roles: ['administrativo', 'director'], path: 'facturacion/cuotas/:invoiceId/nota-de-credito', trail: HOOK_TRAIL, element: <CreateCreditNotePage /> },
     { roles: ['administrativo', 'director'], path: 'alumnos/:id/reembolsos/nuevo', trail: HOOK_TRAIL, element: <RequestRefundPage /> },
@@ -68,6 +71,7 @@ export const routes = {
     { roles: ['administrativo', 'director'], path: 'recordatorios-de-pago', trail: [['Recordatorios de pago']], element: <ReminderSettingsPage /> },
     { roles: ['administrativo', 'director'], path: 'recordatorios-de-pago/mails-simulados', trail: [['Recordatorios de pago', 'recordatorios-de-pago'], ['Mails simulados']], element: <SimulatedMailsPage /> },
     { roles: ['administrativo', 'director'], path: 'medios-de-pago', trail: [['Medios de pago']], element: <PaymentMethodsPage /> },
+    { roles: ['director'], path: 'bloqueo-por-deuda', trail: [['Bloqueo por deuda']], element: <DebtBlockRulesPage /> },
     { roles: ['director'], path: 'terminos-del-pago-anual', trail: [['Términos del pago anual']], element: <AnnualTermsAdminPage /> },
     { roles: ['director'], path: 'aprobaciones/facturacion', trail: HOOK_TRAIL, element: <AuthorizationInboxPage /> },
     { roles: ['director'], path: 'aprobaciones/facturacion/:id', trail: HOOK_TRAIL, element: <AuthorizationRequestDetailPage /> },

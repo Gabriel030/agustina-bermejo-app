@@ -122,7 +122,7 @@ class ProgramEnrollmentBillingSchedulerTest extends AbstractIntegrationTest {
         template.setProgram(program);
         template.setTerm(term);
         com.red_escuela.backend.billing.planning.TestTemplateTerms.setRecurringFeeInvoicesCount(template, 5);
-        template.setCreatedBy(persistPerson(dni + "-creador"));
+        template.setCreatedByPersonId(persistPerson(dni + "-creador").getId());
         template = com.red_escuela.backend.billing.planning.TestTemplateTerms.publish(configurationVersionRepository, templateRepository.save(template));
 
         ProgramCohort cohort = new ProgramCohort();
@@ -134,10 +134,10 @@ class ProgramEnrollmentBillingSchedulerTest extends AbstractIntegrationTest {
         cohort.setAdmissionStart(LocalDate.now().minusMonths(1));
         cohort.setAdmissionEnd(LocalDate.now().plusMonths(1));
         cohort.setCursadaStart(LocalDate.now());
-        cohort.setCreatedBy(template.getCreatedBy());
+        cohort.setCreatedBy(personRepository.getReferenceById(template.getCreatedByPersonId()));
         cohort = programCohortRepository.save(cohort);
 
-        com.red_escuela.backend.billing.support.PriceFixtures.persistPriceVersion(program.getId(), null, FeeType.ENROLLMENT_FEE, "Matrícula de prueba", ars(10000), LocalDate.now().minusYears(1), template.getCreatedBy().getId());
+        com.red_escuela.backend.billing.support.PriceFixtures.persistPriceVersion(program.getId(), null, FeeType.ENROLLMENT_FEE, "Matrícula de prueba", ars(10000), LocalDate.now().minusYears(1), template.getCreatedByPersonId());
 
         ProgramEnrollment enrollment = new ProgramEnrollment();
         enrollment.setStudent(student);

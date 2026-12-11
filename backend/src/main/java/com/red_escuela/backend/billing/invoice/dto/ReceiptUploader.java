@@ -1,19 +1,19 @@
 package com.red_escuela.backend.billing.invoice.dto;
 
-import com.red_escuela.backend.identity.entity.Person;
 
 import java.util.List;
+import java.util.Objects;
 
 public record ReceiptUploader(Long personId, String name, String role, boolean internal) {
 
     private static final List<String> ROLE_PRIORITY = List.of("DIRECTOR", "SUBDIRECTOR", "ADMINISTRATIVO", "PRECEPTOR", "DOCENTE", "ALUMNO");
 
-    public static ReceiptUploader of(Person uploadedBy, Person payer, List<String> roleNames) {
-        if (uploadedBy == null) {
+    public static ReceiptUploader of(Long uploaderPersonId, String uploaderName, Long payerPersonId, List<String> roleNames) {
+        if (uploaderPersonId == null) {
             return null;
         }
-        boolean internal = payer == null || !uploadedBy.getId().equals(payer.getId());
+        boolean internal = !Objects.equals(uploaderPersonId, payerPersonId);
         String role = ROLE_PRIORITY.stream().filter(roleNames::contains).findFirst().orElse(null);
-        return new ReceiptUploader(uploadedBy.getId(), uploadedBy.getName() + " " + uploadedBy.getLastname(), role, internal);
+        return new ReceiptUploader(uploaderPersonId, uploaderName, role, internal);
     }
 }

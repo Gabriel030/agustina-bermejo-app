@@ -316,6 +316,11 @@ class InvoiceDetailOverviewTest extends AbstractIntegrationTest {
         assertThat(overview.get(0).invoices().get(0).payments()).hasSize(1);
         assertThat(overview.get(0).invoices().get(1).receipts()).hasSize(1);
         assertThat(overview.get(0).invoices().get(1).payments()).hasSize(1);
+        assertThat(overview.get(0).productName()).isEqualTo(enrollment.getCourse().getName());
+        assertThat(overview.get(0).productId()).isEqualTo(enrollment.getCourse().getId());
+        assertThat(overview.get(0).enrollmentId()).isEqualTo(enrollment.getId());
+        assertThat(overview.get(0).invoices().get(0).studentId()).isEqualTo(student.getId());
+        assertThat(overview.get(0).invoices().get(0).studentDni()).isEqualTo(student.getPerson().getDni());
     }
 
     private Long mercadoPagoPays(Long invoiceId, long amount) {

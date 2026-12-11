@@ -16,5 +16,6 @@ public record GradeGridStudentResponse(
         boolean finalEnabled,
         List<GradeGridCellResponse> grades,
         List<String> pendingRequirements,
-        @Schema(requiredMode = Schema.RequiredMode.NOT_REQUIRED, nullable = true) Integer attemptNumber) {
+        @Schema(requiredMode = Schema.RequiredMode.NOT_REQUIRED, nullable = true) Integer attemptNumber,
+        @Schema(requiredMode = Schema.RequiredMode.NOT_REQUIRED, nullable = true) String cohortCode) {
 }

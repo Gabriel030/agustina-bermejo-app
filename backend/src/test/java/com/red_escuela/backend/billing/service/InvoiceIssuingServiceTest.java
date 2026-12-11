@@ -1,5 +1,6 @@
 package com.red_escuela.backend.billing.service;
 
+import com.red_escuela.backend.academicstructure.api.ProgramCohortFinder;
 import com.red_escuela.backend.academicstructure.domain.CohortIntake;
 import com.red_escuela.backend.billing.invoice.domain.FeeType;
 import com.red_escuela.backend.billing.invoice.domain.Invoice;
@@ -37,6 +38,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 class InvoiceIssuingServiceTest extends AbstractInvoiceSequenceTest {
+
+    @org.springframework.beans.factory.annotation.Autowired
+    private ProgramCohortFinder programCohortFinder;
     @Autowired
     private BillingTestTrigger trigger;
     @Autowired
@@ -192,7 +196,6 @@ class InvoiceIssuingServiceTest extends AbstractInvoiceSequenceTest {
 
     private Invoice admissionInvoice(Career career, Long cohortId) {
         return transactionTemplate.execute(status -> {
-            Program program = entityManager.find(Program.class, career.programId());
             ProgramCohort cohort = entityManager.find(ProgramCohort.class, cohortId);
             var admissionTemplate = entityManager.find(com.red_escuela.backend.billing.entity.ProgramYearBillingTemplate.class, cohort.getTemplateId());
             var student = new com.red_escuela.backend.identity.entity.Student();
@@ -200,7 +203,10 @@ class InvoiceIssuingServiceTest extends AbstractInvoiceSequenceTest {
             student.setInstitution(entityManager.getReference(com.red_escuela.backend.identity.entity.Institution.class, career.institutionId()));
             student.setOnboardingStatus(com.red_escuela.backend.identity.entity.StudentOnboardingStatus.CONFIRMADO);
             entityManager.persist(student);
-            InvoiceIssuingResult result = issuer.issueInvoiceInCallerTransaction(InvoiceIssuingRequestFactory.createProgramAdmissionRequest(student.getId(), program, cohort, admissionTemplate, com.red_escuela.backend.billing.planning.TestTemplateTerms.latest(admissionTemplate), java.time.LocalDate.now(clockOf())));
+            var request = InvoiceIssuingRequestFactory.createProgramAdmissionRequest(student.getId(), career.programId(), programCohortFinder.findViewOrThrow(cohortId), admissionTemplate, com.red_escuela.backend.billing.planning.TestTemplateTerms.latest(admissionTemplate), java.time.LocalDate.now(clockOf()));
+            assertThat(request.programId()).isEqualTo(career.programId());
+            assertThat(request.cohortId()).isEqualTo(cohortId);
+            InvoiceIssuingResult result = issuer.issueInvoiceInCallerTransaction(request);
             return ((InvoiceIssuingResult.InvoiceIssued) result).invoice();
         });
     }

@@ -14,10 +14,10 @@ import java.util.List;
 public class StudentUnpaidDocumentsQuery {
 
     public record UnprotectedUnpaidDocument(Long invoiceId, LocalDate dueDate, boolean markedOverdue, BigDecimal outstandingAmount,
-                                            String currency) {
+                                            String currency, String invoiceType) {
 
         public UnprotectedUnpaidDocument(Long invoiceId, LocalDate dueDate, boolean markedOverdue) {
-            this(invoiceId, dueDate, markedOverdue, null, null);
+            this(invoiceId, dueDate, markedOverdue, null, null, null);
         }
     }
 
@@ -39,7 +39,7 @@ public class StudentUnpaidDocumentsQuery {
         MapSqlParameterSource parameters = new MapSqlParameterSource().addValue("studentIds", studentIds)
                 .addValue("today", Date.valueOf(today)).addValue("protectionFloor", Date.valueOf(protectionFloor));
         return jdbc.query("""
-                select a.student_id, i.id, i.due_date, i.payment_status, i.outstanding_amount, a.currency
+                select a.student_id, i.id, i.due_date, i.payment_status, i.outstanding_amount, a.currency, i.invoice_type
                 from invoice i
                 join student_current_account a on a.id = i.student_current_account_id
                 where a.student_id in (:studentIds)
@@ -57,6 +57,6 @@ public class StudentUnpaidDocumentsQuery {
                 order by a.student_id, i.id
                 """, parameters, (row, index) -> new StudentUnprotectedUnpaidDocument(row.getLong("student_id"),
                 new UnprotectedUnpaidDocument(row.getLong("id"), row.getDate("due_date").toLocalDate(),
-                        "OVERDUE".equals(row.getString("payment_status")), row.getBigDecimal("outstanding_amount"), row.getString("currency"))));
+                        "OVERDUE".equals(row.getString("payment_status")), row.getBigDecimal("outstanding_amount"), row.getString("currency"), row.getString("invoice_type"))));
     }
 }

@@ -13,7 +13,7 @@ import com.red_escuela.backend.billing.usecase.paymentreceipt.GetPaymentReceiptF
 import com.red_escuela.backend.billing.usecase.paymentreceipt.PaymentReceiptFile;
 import com.red_escuela.backend.billing.usecase.paymentreceipt.ListPendingPaymentReceiptsUseCase;
 import com.red_escuela.backend.billing.usecase.paymentreceipt.RejectPaymentReceiptUseCase;
-import com.red_escuela.backend.identity.specialist.CurrentPersonService;
+import com.red_escuela.backend.identity.api.CurrentActorFinder;
 import com.red_escuela.backend.shared.module.BillingMode;
 import com.red_escuela.backend.shared.module.RequiresModule;
 import org.springframework.http.ContentDisposition;
@@ -39,19 +39,19 @@ public class BankTransferReceiptController {
     private final ApprovePaymentReceiptUseCase approvePaymentReceiptUseCase;
     private final RejectPaymentReceiptUseCase rejectPaymentReceiptUseCase;
     private final GetPaymentReceiptFileUseCase getPaymentReceiptFileUseCase;
-    private final CurrentPersonService currentPersonService;
+    private final CurrentActorFinder currentActorFinder;
     private final BankTransferReceiptResponseAssembler receiptResponseAssembler;
 
     public BankTransferReceiptController(ListPendingPaymentReceiptsUseCase listPendingPaymentReceiptsUseCase,
                                      ApprovePaymentReceiptUseCase approvePaymentReceiptUseCase, RejectPaymentReceiptUseCase rejectPaymentReceiptUseCase,
                                      GetPaymentReceiptFileUseCase getPaymentReceiptFileUseCase,
-                                     CurrentPersonService currentPersonService,
+                                     CurrentActorFinder currentActorFinder,
                                      BankTransferReceiptResponseAssembler receiptResponseAssembler) {
         this.listPendingPaymentReceiptsUseCase = listPendingPaymentReceiptsUseCase;
         this.approvePaymentReceiptUseCase = approvePaymentReceiptUseCase;
         this.rejectPaymentReceiptUseCase = rejectPaymentReceiptUseCase;
         this.getPaymentReceiptFileUseCase = getPaymentReceiptFileUseCase;
-        this.currentPersonService = currentPersonService;
+        this.currentActorFinder = currentActorFinder;
         this.receiptResponseAssembler = receiptResponseAssembler;
     }
 
@@ -76,7 +76,7 @@ public class BankTransferReceiptController {
     @RequiresPermission(code = "billing.review_bank_transfer_receipt")
     public BankTransferReceiptResponse approve(@PathVariable Long id, @Valid @RequestBody(required = false) ApproveBankTransferReceiptRequest request) {
         PaymentVerification verification = request == null ? PaymentVerification.none() : request.toVerification();
-        return receiptResponseAssembler.assembleReviewerReceiptResponse(approvePaymentReceiptUseCase.approve(id, currentPersonService.resolveCurrentPerson(), verification));
+        return receiptResponseAssembler.assembleReviewerReceiptResponse(approvePaymentReceiptUseCase.approve(id, currentActorFinder.currentPerson(), verification));
     }
 
     @RequiresModule(value = RequiresModule.BILLING, minMode = BillingMode.FULL)
@@ -85,6 +85,6 @@ public class BankTransferReceiptController {
     public BankTransferReceiptResponse reject(@PathVariable Long id, @Valid @RequestBody(required = false) RejectPaymentReceiptRequest request) {
         String rejectionReason = request == null ? null : request.rejectionReason();
         return receiptResponseAssembler.assembleReviewerReceiptResponse(
-                rejectPaymentReceiptUseCase.reject(id, rejectionReason, currentPersonService.resolveCurrentPerson()));
+                rejectPaymentReceiptUseCase.reject(id, rejectionReason, currentActorFinder.currentPerson()));
     }
 }

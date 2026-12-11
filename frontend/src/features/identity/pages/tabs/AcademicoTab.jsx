@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Card } from '@/components/Card';
 import { StatCard } from '@/components/StatCard';
+import { CohortCode } from '@/components/CohortCode';
 import { StatusPill } from '@/components/StatusPill';
 import { ProgressBar } from '@/components/ProgressBar';
 import { Skeleton } from '@/components/Skeleton';
@@ -12,6 +13,7 @@ import { useActiveRole } from '@/hooks/useActiveRole';
 import { FaltasDeMateria } from '@/features/attendance';
 import { EnrollmentPicker } from '@/features/identity/components/EnrollmentPicker';
 import { EnrollmentActionsMenu } from '@/features/identity/components/EnrollmentActionsMenu';
+import { CompleteCohortDialog } from '@/features/identity/components/CompleteCohortDialog';
 import { WithdrawEnrollmentDialog } from '@/features/identity/components/WithdrawEnrollmentDialog';
 import { ChangeSectionSheet } from '@/components/ChangeSectionSheet';
 import { useEnrollmentChangeFlow } from '@/features/identity/hooks/useEnrollmentChangeFlow';
@@ -192,7 +194,8 @@ function RegularityLine({ programEnrollmentId }) {
   );
 }
 
-function ProgramRecord({ option, programEnrollmentId, onViewGrades, absences, permissions, flow }) {
+function ProgramRecord({ studentId, option, programEnrollmentId, onViewGrades, absences, permissions, flow }) {
+  const [completingCohort, setCompletingCohort] = useState(false);
   const progress = useProgramProgress(programEnrollmentId);
   const sections = useProgramSectionEnrollments(programEnrollmentId);
   const attendance = useProgramAttendanceSummary(programEnrollmentId);
@@ -245,6 +248,26 @@ function ProgramRecord({ option, programEnrollmentId, onViewGrades, absences, pe
             }
           />
         </div>
+      )}
+      <div className="flex flex-wrap items-center gap-2 text-size-13 text-ink-faint">
+        <span>Cohorte</span>
+        <CohortCode code={option.cohortCode} missingLabel="Sin cohorte" />
+        {!option.cohortCode &&
+          (permissions.canCompleteCohort ? (
+            <Button type="button" variant="outline" onClick={() => setCompletingCohort(true)}>
+              Completar
+            </Button>
+          ) : (
+            <span>Lo completa Administrativo</span>
+          ))}
+      </div>
+      {!option.cohortCode && permissions.canCompleteCohort && (
+        <CompleteCohortDialog
+          open={completingCohort}
+          onOpenChange={setCompletingCohort}
+          studentId={studentId}
+          programEnrollmentId={programEnrollmentId}
+        />
       )}
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         {progress.isLoading ? (
@@ -419,6 +442,7 @@ export function AcademicoTab({ studentId, enrollmentKey, onEnrollmentChange, onV
       {kind === 'program' ? (
         <ProgramRecord
           key={selected.key}
+          studentId={studentId}
           option={selected}
           permissions={permissions}
           flow={flow}

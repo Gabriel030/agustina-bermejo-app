@@ -12,7 +12,6 @@ import com.red_escuela.backend.billing.operation.AuthorizationRole;
 import com.red_escuela.backend.billing.operation.BillingOperation;
 import com.red_escuela.backend.billing.operation.BillingOperationType;
 import com.red_escuela.backend.billing.operation.BillingOperations;
-import com.red_escuela.backend.identity.entity.Person;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
@@ -41,9 +40,7 @@ class AuthorizationRequestDescriptionAssemblerTest {
     }
 
     private AuthorizationRequest requestOf(BillingOperationType type, String payload) {
-        Person requester = new Person();
-        requester.setId(3L);
-        return AuthorizationRequest.open(type, payload, AuthorizationRole.DIRECTOR, "Motivo del pedido", requester, null, Instant.parse("2026-10-20T10:00:00Z"));
+        return AuthorizationRequest.open(type, payload, AuthorizationRole.DIRECTOR, "Motivo del pedido", 3L, null, Instant.parse("2026-10-20T10:00:00Z"));
     }
 
     private AuthorizationRequestDescriber<StubContext> describerOf(BillingOperationType type, java.util.function.Function<StubContext, AuthorizationRequestDescription> description) {
@@ -82,9 +79,7 @@ class AuthorizationRequestDescriptionAssemblerTest {
         AuthorizationRequestDescriptionAssembler assembler = new AuthorizationRequestDescriptionAssembler(
                 List.of(describerOf(BillingOperationType.CANCEL_INVOICE, this::full)), operations, objectMapper);
         AuthorizationRequest request = requestOf(BillingOperationType.CANCEL_INVOICE, "{\"name\":\"factura\"}");
-        Person decider = new Person();
-        decider.setId(4L);
-        request.reject(decider, "No corresponde", Instant.parse("2026-10-21T10:00:00Z"));
+        request.reject(4L, "No corresponde", Instant.parse("2026-10-21T10:00:00Z"));
 
         AuthorizationRequestDescription description = assembler.describe(request);
 
@@ -103,13 +98,11 @@ class AuthorizationRequestDescriptionAssemblerTest {
         AuthorizationRequestDescriptionAssembler assembler = new AuthorizationRequestDescriptionAssembler(List.of(
                 describerOf(BillingOperationType.CHANGE_BILLING_CONFIGURATION, context -> withTable), describerOf(BillingOperationType.ISSUE_REFUND, context -> withParts)),
                 operations, objectMapper);
-        Person decider = new Person();
-        decider.setId(4L);
         AuthorizationRequest pendingChange = requestOf(BillingOperationType.CHANGE_BILLING_CONFIGURATION, "{\"name\":\"x\"}");
         AuthorizationRequest rejectedChange = requestOf(BillingOperationType.CHANGE_BILLING_CONFIGURATION, "{\"name\":\"x\"}");
-        rejectedChange.reject(decider, "No corresponde", Instant.parse("2026-10-21T10:00:00Z"));
+        rejectedChange.reject(4L, "No corresponde", Instant.parse("2026-10-21T10:00:00Z"));
         AuthorizationRequest rejectedRefund = requestOf(BillingOperationType.ISSUE_REFUND, "{\"name\":\"x\"}");
-        rejectedRefund.reject(decider, "No corresponde", Instant.parse("2026-10-21T10:00:00Z"));
+        rejectedRefund.reject(4L, "No corresponde", Instant.parse("2026-10-21T10:00:00Z"));
 
         assertThat(assembler.describe(pendingChange).detailBlock().changeRows()).hasSize(1);
         assertThat(assembler.describe(rejectedChange).detailBlock().type()).isEqualTo(AuthorizationRequestDescription.DetailBlockType.NONE);

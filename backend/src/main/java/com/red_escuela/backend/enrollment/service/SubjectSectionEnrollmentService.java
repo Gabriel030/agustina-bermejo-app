@@ -38,6 +38,8 @@ import com.red_escuela.backend.enrollment.exception.TermEnrollmentOverrideClosed
 import com.red_escuela.backend.enrollment.repository.ProgramEnrollmentRepository;
 import com.red_escuela.backend.enrollment.repository.SubjectSectionEnrollmentRepository;
 import com.red_escuela.backend.shared.domain.Grade;
+import com.red_escuela.backend.shared.module.DebtBlockContext;
+import com.red_escuela.backend.shared.module.DebtBlockGuardPort;
 import org.hibernate.exception.ConstraintViolationException;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
@@ -76,6 +78,7 @@ public class SubjectSectionEnrollmentService {
     private final SectionClosureGuard sectionClosureGuard;
     private final ProgramPlanSubjectGuard programPlanSubjectGuard;
     private final StudentWithdrawalTermGuard studentWithdrawalTermGuard;
+    private final DebtBlockGuardPort debtBlockGuard;
     private final Clock clock;
 
     public SubjectSectionEnrollmentService(SubjectSectionEnrollmentRepository subjectSectionEnrollmentRepository,
@@ -96,6 +99,7 @@ public class SubjectSectionEnrollmentService {
             SectionClosureGuard sectionClosureGuard,
             ProgramPlanSubjectGuard programPlanSubjectGuard,
             StudentWithdrawalTermGuard studentWithdrawalTermGuard,
+            DebtBlockGuardPort debtBlockGuard,
             Clock clock) {
         this.ownSectionChangeRecordsGuard = ownSectionChangeRecordsGuard;
         this.scheduleOverlapGuard = scheduleOverlapGuard;
@@ -115,6 +119,7 @@ public class SubjectSectionEnrollmentService {
         this.sectionClosureGuard = sectionClosureGuard;
         this.programPlanSubjectGuard = programPlanSubjectGuard;
         this.studentWithdrawalTermGuard = studentWithdrawalTermGuard;
+        this.debtBlockGuard = debtBlockGuard;
         this.clock = clock;
     }
 
@@ -129,6 +134,8 @@ public class SubjectSectionEnrollmentService {
         sectionClosureGuard.requireNotClosed(SectionKind.PROGRAM, request.sectionId());
         validateEnrollmentWindow(section.termId());
         enrollmentFeeRequirementPort.requireForTerm(programEnrollment.getId(), section.termId(), EnrollmentFeeRequirementPurpose.SUBJECT_ENROLLMENT);
+        debtBlockGuard.verifyAllowed(student.getId(), DebtBlockContext.SUBJECT_ENROLLMENT,
+                sectionFinder.findProgramSectionEntity(section.id()).getSubject().enrollmentDebtBlock());
 
         programEnrollment = lockProgramEnrollmentOrThrow(programEnrollmentId);
         validateActiveProgramEnrollment(programEnrollment);

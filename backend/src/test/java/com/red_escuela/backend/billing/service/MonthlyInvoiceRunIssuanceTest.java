@@ -176,7 +176,7 @@ class MonthlyInvoiceRunIssuanceTest extends AbstractIntegrationTest {
             template.setProgram(program);
             template.setTerm(term);
             com.red_escuela.backend.billing.planning.TestTemplateTerms.setRecurringFeeInvoicesCount(template, recurringCount);
-            template.setCreatedBy(director);
+            template.setCreatedByPersonId(director.getId());
             entityManager.persist(template);
             com.red_escuela.backend.billing.planning.TestTemplateTerms.publish(entityManager, template);
 
@@ -208,7 +208,7 @@ class MonthlyInvoiceRunIssuanceTest extends AbstractIntegrationTest {
             option.setProgramId(program.getId());
             option.setDescription("Plan");
             option.setCadence(cadence);
-            option.setCreatedBy(director);
+            option.setCreatedByPersonId(director.getId());
             entityManager.persist(option);
 
             PaymentPlanSelection selection = new PaymentPlanSelection();
@@ -216,7 +216,7 @@ class MonthlyInvoiceRunIssuanceTest extends AbstractIntegrationTest {
             selection.setPaymentPlanOption(option);
             selection.setEffectiveFrom(selectionFrom);
             selection.setScopeMonths(10);
-            selection.setCreatedBy(director);
+            selection.setCreatedByPersonId(director.getId());
             entityManager.persist(selection);
             entityManager.flush();
             return new Fixture(director, student, subject, term, enrollment);
@@ -282,7 +282,7 @@ class MonthlyInvoiceRunIssuanceTest extends AbstractIntegrationTest {
             nextTemplate.setProgram(enrollment.getProgram());
             nextTemplate.setTerm(nextTerm);
             com.red_escuela.backend.billing.planning.TestTemplateTerms.setRecurringFeeInvoicesCount(nextTemplate, 10);
-            nextTemplate.setCreatedBy(fixture.director());
+            nextTemplate.setCreatedByPersonId(fixture.director().getId());
             entityManager.persist(nextTemplate);
             com.red_escuela.backend.billing.planning.TestTemplateTerms.publish(entityManager, nextTemplate);
         });
@@ -500,13 +500,13 @@ class MonthlyInvoiceRunIssuanceTest extends AbstractIntegrationTest {
             option.setCourseId(course.getId());
             option.setDescription("Mensual");
             option.setCadence(PaymentPlanCadence.MONTHLY);
-            option.setCreatedBy(director);
+            option.setCreatedByPersonId(director.getId());
             entityManager.persist(option);
             PaymentPlanSelection selection = new PaymentPlanSelection();
             selection.setCourseEnrollment(courseEnrollment);
             selection.setPaymentPlanOption(option);
             selection.setEffectiveFrom(YearMonth.of(2026, 2));
-            selection.setCreatedBy(director);
+            selection.setCreatedByPersonId(director.getId());
             entityManager.persist(selection);
             entityManager.flush();
             return courseEnrollment;

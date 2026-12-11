@@ -1,6 +1,7 @@
 import { preceptorCoverageHandlers } from '@/test/mocks/preceptorCoverageHandlers';
 import { http, HttpResponse } from 'msw';
 import { studentFixture } from '@/test/fixtures/students';
+import { feeSimulationFixture } from '@/test/fixtures/feeSimulation';
 import { annualTerms, auditedAnnualTerms } from '@/test/fixtures/annualTerms';
 import { backupStatusForPlatformAdmin } from '@/test/fixtures/backupStatus';
 import {
@@ -22,6 +23,7 @@ import { subjectEquivalenceHandlers } from '@/test/mocks/subjectEquivalenceHandl
 import { termClosureHandlers } from '@/test/mocks/termClosureHandlers';
 import { invitationWaveHandlers } from '@/test/mocks/invitationWaveHandlers';
 import { informativeSessionHandlers } from '@/test/mocks/informativeSessionHandlers';
+import { newsItemHandlers } from '@/test/mocks/newsItemHandlers';
 import { recipientsPageResponse } from '@/test/mocks/announcementRecipientsHandler';
 
 import { staffMember, staffRoleChangeImpact } from '@/test/fixtures/staffRoleChange';
@@ -193,6 +195,14 @@ export const curriculumProgressHandlers = [
  * body (ver docs/context/backend.md) — acá se replica ese contrato a propósito.
  */
 export const handlers = [
+  http.get(`${API}/me/people-search-access`, () => HttpResponse.json({ students: true, prospects: true, staff: true })),
+  http.get(`${API}/people/search`, () =>
+    HttpResponse.json({
+      students: { items: [], total: 0 },
+      prospects: { items: [], total: 0 },
+      staff: { items: [], total: 0 },
+    }),
+  ),
   ...curriculumProgressHandlers,
   ...preceptorCoverageHandlers,
   http.get(`${API}/regular-certificate-requests`, () => HttpResponse.json([])),
@@ -210,6 +220,7 @@ export const handlers = [
         programId: Number(params.programId),
         termId: Number(params.termId),
         planId: 21,
+        code: '2027-1C',
         intake: 'FIRST',
         admissionStart: '2027-01-01',
         admissionEnd: '2027-02-01',
@@ -555,6 +566,7 @@ export const handlers = [
       programId: 1,
       termId: 1,
       planId: 1,
+      code: '2026-1C',
       intake: 'FIRST',
       admissionStart: '2026-02-01',
       admissionEnd: '2026-03-31',
@@ -754,7 +766,9 @@ export const handlers = [
       externalBilling: { enabled: false },
     }),
   ),
+  http.get(`${API}/students/:id/debt-block-exceptions`, () => HttpResponse.json([])),
   http.get(`${API}/me/teaching-sections`, () => HttpResponse.json([])),
+  http.get(`${API}/me/teaching-sections/progress`, () => HttpResponse.json([])),
   http.get(`${API}/me/course-enrollments`, () => HttpResponse.json([])),
   http.get(`${API}/me/course-enrollments/:id`, ({ params }) =>
     HttpResponse.json({
@@ -768,7 +782,14 @@ export const handlers = [
     }),
   ),
   http.get(`${API}/students`, () => HttpResponse.json({ items: [], page: 0, size: 25, totalElements: 0 })),
+  http.get(`${API}/students/cohort-codes`, () => HttpResponse.json([])),
+  http.get(`${API}/program-enrollments/:id/cohort-suggestion`, () =>
+    HttpResponse.json({ cohortCode: null, enrollmentDate: '2023-03-14' }),
+  ),
   http.get(`${API}/students/:id/documents`, () => HttpResponse.json([])),
+  http.get(`${API}/students/:id/program-enrollments`, () => HttpResponse.json([])),
+  http.get(`${API}/students/:id/course-enrollments`, () => HttpResponse.json([])),
+  http.post(`${API}/fee-simulations`, () => HttpResponse.json(feeSimulationFixture())),
   http.get(`${API}/terms`, () => HttpResponse.json([])),
   http.get(`${API}/holidays`, () => HttpResponse.json([])),
   http.get(`${API}/subjects`, () => HttpResponse.json([])),
@@ -807,4 +828,5 @@ export const handlers = [
   ...termClosureHandlers,
   ...invitationWaveHandlers,
   ...informativeSessionHandlers,
+  ...newsItemHandlers,
 ];

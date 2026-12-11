@@ -2,10 +2,13 @@ import { TERM_TYPE_LABELS } from '@/features/academic-structure';
 
 const WINDOW_DAYS = 30;
 const MAX_EVENTS = 5;
+const CLASS_WINDOW_DAYS = 7;
+const MAX_CLASS_EVENTS = 3;
+const WEEKDAYS = ['SUNDAY', 'MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY'];
 
 const DESTINATIONS_BY_ROLE = {
   preceptor: { exam: 'mesas-de-examen', enrollment: 'mesas-de-examen', start: 'periodos' },
-  docente: { exam: 'mesas-de-examen' },
+  docente: { exam: 'mesas-de-examen', class: 'tomar-asistencia' },
   director: { exam: 'mesas-de-examen', enrollment: 'mesas-de-examen', close: 'cierres-de-comision', start: 'periodos' },
   administrativo: { exam: 'mesas-de-examen', holiday: 'feriados', enrollment: 'mesas-de-examen', close: 'cierres-de-comision', start: 'periodos' },
   subdirector: { exam: 'mesas-de-examen', holiday: 'feriados', enrollment: 'mesas-de-examen', close: 'cierres-de-comision', start: 'periodos' },
@@ -56,15 +59,48 @@ function termEvents(terms) {
   });
 }
 
+function clockOf(now) {
+  return `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+}
+
+function classEvents(sections, holidayDates, now) {
+  const events = [];
+  for (let offset = 0; offset < CLASS_WINDOW_DAYS; offset += 1) {
+    const day = new Date(now.getFullYear(), now.getMonth(), now.getDate() + offset);
+    const date = dayKey(day);
+    const weekday = WEEKDAYS[day.getDay()];
+    if (!holidayDates.has(date)) {
+      sections
+        .filter((section) => !section.closed && (!section.termEndDate || dateOnly(section.termEndDate) >= date))
+        .forEach((section) => {
+          (section.slots ?? [])
+            .filter((slot) => slot.dayOfWeek === weekday && (offset > 0 || slot.endTime.slice(0, 5) > clockOf(now)))
+            .forEach((slot) => {
+              events.push({
+                id: `class-${section.id}-${date}-${slot.startTime}`,
+                type: 'class',
+                date,
+                title: section.subjectName,
+                subtitle: `${slot.startTime.slice(0, 5)} · ${section.sectionName}`,
+                startTime: slot.startTime,
+              });
+            });
+        });
+    }
+  }
+  return events.sort((a, b) => a.date.localeCompare(b.date) || a.startTime.localeCompare(b.startTime)).slice(0, MAX_CLASS_EVENTS);
+}
+
 export function upcomingWindow(now = new Date()) {
   const from = dayKey(now);
   const to = dayKey(new Date(now.getFullYear(), now.getMonth(), now.getDate() + WINDOW_DAYS));
   return { from, to };
 }
 
-export function upcomingEvents({ boards = [], holidays = [], terms = [], role }, now = new Date()) {
+export function upcomingEvents({ boards = [], holidays = [], terms = [], sections = [], role }, now = new Date()) {
   const { from, to } = upcomingWindow(now);
-  return [...examEvents(boards), ...holidayEvents(holidays), ...termEvents(terms)]
+  const holidayDates = new Set(holidays.map((holiday) => holiday.date));
+  return [...examEvents(boards), ...holidayEvents(holidays), ...termEvents(terms), ...classEvents(sections, holidayDates, now)]
     .filter((event) => event.date >= from && event.date <= to)
     .sort((a, b) => a.date.localeCompare(b.date) || a.type.localeCompare(b.type) || a.title.localeCompare(b.title) || a.id.localeCompare(b.id))
     .slice(0, MAX_EVENTS)

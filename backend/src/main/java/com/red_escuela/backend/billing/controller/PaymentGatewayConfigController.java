@@ -10,7 +10,7 @@ import com.red_escuela.backend.billing.repository.PaymentGatewayConfigRepository
 import com.red_escuela.backend.billing.usecase.paymentgateway.GetPaymentGatewayConfigUseCase;
 import com.red_escuela.backend.billing.usecase.paymentgateway.UpdatePaymentGatewayConfigUseCase;
 import com.red_escuela.backend.billing.usecase.paymentgateway.UploadQrImageUseCase;
-import com.red_escuela.backend.identity.specialist.CurrentPersonService;
+import com.red_escuela.backend.identity.api.CurrentActorFinder;
 import com.red_escuela.backend.shared.module.BillingMode;
 import com.red_escuela.backend.shared.module.RequiresModule;
 import com.red_escuela.backend.shared.storage.FileStorageService;
@@ -32,7 +32,7 @@ public class PaymentGatewayConfigController {
     private final GetPaymentGatewayConfigUseCase getConfigUseCase;
     private final UpdatePaymentGatewayConfigUseCase updateConfigUseCase;
     private final UploadQrImageUseCase uploadQrImageUseCase;
-    private final CurrentPersonService currentPersonService;
+    private final CurrentActorFinder currentActorFinder;
     private final PaymentGatewayConfigRepository configRepository;
     private final FileStorageService fileStorageService;
 
@@ -40,13 +40,13 @@ public class PaymentGatewayConfigController {
             GetPaymentGatewayConfigUseCase getConfigUseCase,
             UpdatePaymentGatewayConfigUseCase updateConfigUseCase,
             UploadQrImageUseCase uploadQrImageUseCase,
-            CurrentPersonService currentPersonService,
+            CurrentActorFinder currentActorFinder,
             PaymentGatewayConfigRepository configRepository,
             FileStorageService fileStorageService) {
         this.getConfigUseCase = getConfigUseCase;
         this.updateConfigUseCase = updateConfigUseCase;
         this.uploadQrImageUseCase = uploadQrImageUseCase;
-        this.currentPersonService = currentPersonService;
+        this.currentActorFinder = currentActorFinder;
         this.configRepository = configRepository;
         this.fileStorageService = fileStorageService;
     }
@@ -60,14 +60,14 @@ public class PaymentGatewayConfigController {
     @PutMapping
     @RequiresPermission(code = "billing.manage_payment_gateway")
     public PaymentGatewayConfigResponse updateConfig(@Valid @RequestBody UpdatePaymentGatewayConfigRequest request) {
-        return updateConfigUseCase.update(request, currentPersonService.resolveCurrentPerson());
+        return updateConfigUseCase.update(request, currentActorFinder.currentPersonId());
     }
 
     @RequiresModule(value = RequiresModule.BILLING, minMode = BillingMode.FULL)
     @PostMapping("/qr")
     @RequiresPermission(code = "billing.manage_payment_gateway")
     public PaymentGatewayConfigResponse uploadQr(@RequestPart MultipartFile qr) {
-        return uploadQrImageUseCase.upload(qr, currentPersonService.resolveCurrentPerson());
+        return uploadQrImageUseCase.upload(qr, currentActorFinder.currentPersonId());
     }
 
     @GetMapping(value = "/qr-image", produces = { MediaType.IMAGE_PNG_VALUE, MediaType.IMAGE_JPEG_VALUE })

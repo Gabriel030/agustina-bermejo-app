@@ -83,6 +83,7 @@ Billing tiene tres modos (`BillingMode`): `OFF`, `MIRROR` y `FULL`. Con `OFF` to
 | EnrollmentPaymentStandingController | listCourseEnrollmentStandingHistory | GET | `/course-enrollments/{id}/payment-standing/history` | READ | Lectura |
 | EnrollmentPaymentStandingController | getProgramEnrollmentStanding | GET | `/program-enrollments/{id}/payment-standing` | READ | Lectura |
 | EnrollmentPaymentStandingController | listProgramEnrollmentStandingHistory | GET | `/program-enrollments/{id}/payment-standing/history` | READ | Lectura |
+| FeeSimulationController | simulateFee | POST | `/fee-simulations` | READ | Simulación que no persiste: calcula con el motor de emisión y descarta la transacción (rollback-only) |
 | FinancialDashboardController | getDashboard | GET | `/financial-dashboard` | READ | Lectura |
 | FinancialDashboardController | getDebtorsPage | GET | `/financial-dashboard/debtors/page` | READ | Lectura |
 | InvoiceCancellationController | cancelOrRequestInvoiceCancellation | POST | `/invoices/{invoiceId}/cancellations` | WRITE | Anula o solicita anular una factura |
@@ -172,3 +173,8 @@ Billing tiene tres modos (`BillingMode`): `OFF`, `MIRROR` y `FULL`. Con `OFF` to
 | StudentPaymentController | previewCashPayment | POST | `/students/{studentId}/cash-payments/preview` | READ | Vista previa de un pago en efectivo: PreviewCashPaymentService es de solo lectura |
 | AnnualUpfrontCashPaymentController | registerAnnualUpfrontCashPayment | POST | `/students/{studentId}/annual-upfront-requests/{requestId}/cash-payment` | WRITE | Registra el cobro en efectivo del pago anual |
 | StudentPaymentController | listPaymentsOfStudent | GET | `/students/{studentId}/payments` | READ | Lectura |
+| DebtBlockController | listRules | GET | `/debt-block-rules` | READ | Lectura |
+| DebtBlockController | changeRule | PUT | `/debt-block-rules/{context}` | WRITE | Modifica configuración |
+| DebtBlockController | grantException | POST | `/students/{studentId}/debt-block-exceptions` | WRITE | Habilita a un alumno pese al bloqueo |
+| DebtBlockController | listExceptions | GET | `/students/{studentId}/debt-block-exceptions` | READ | Lectura |
+| DebtBlockController | revokeException | POST | `/debt-block-exceptions/{id}/revoke` | WRITE | Revoca una habilitación |

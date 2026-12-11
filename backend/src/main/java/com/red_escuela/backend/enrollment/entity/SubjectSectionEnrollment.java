@@ -112,4 +112,8 @@ public class SubjectSectionEnrollment {
     public Long termId() {
         return subjectSection.getTerm().getId();
     }
+
+    public String getCohortCode() {
+        return programEnrollment.getProgramCohort() == null ? null : programEnrollment.getProgramCohort().getCode();
+    }
 }

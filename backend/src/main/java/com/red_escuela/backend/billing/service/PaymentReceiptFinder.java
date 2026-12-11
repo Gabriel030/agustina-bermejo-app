@@ -40,13 +40,8 @@ public class PaymentReceiptFinder {
         return receipt.getReviewedBy().getId();
     }
 
-    public Person payerOf(BankTransferReceipt receipt) {
-        return invoiceRepository.findOwnerPersonByInvoiceId(receipt.getInvoice().getId()).orElse(null);
-    }
-
     public Long payerIdOf(BankTransferReceipt receipt) {
-        Person payer = payerOf(receipt);
-        return payer == null ? null : payer.getId();
+        return invoiceRepository.findOwnerPersonIdByInvoiceId(receipt.getInvoice().getId()).orElse(null);
     }
 
     public boolean hasPendingPayment(BankTransferReceipt receipt) {
@@ -66,11 +61,11 @@ public class PaymentReceiptFinder {
     }
 
     public void publishApproved(BankTransferReceipt receipt) {
-        eventPublisher.publishEvent(PaymentReceiptApprovedEvent.approvedFor(receipt, payerOf(receipt)));
+        eventPublisher.publishEvent(PaymentReceiptApprovedEvent.approvedFor(receipt, payerIdOf(receipt)));
     }
 
     public void publishRejected(BankTransferReceipt receipt) {
-        eventPublisher.publishEvent(PaymentReceiptRejectedEvent.rejectedFor(receipt, payerOf(receipt)));
+        eventPublisher.publishEvent(PaymentReceiptRejectedEvent.rejectedFor(receipt, payerIdOf(receipt)));
     }
 
     public void linkApprovedPayment(BankTransferReceipt receipt, Long paymentId) {

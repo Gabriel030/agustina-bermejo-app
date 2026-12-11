@@ -17,7 +17,7 @@ public class ReportedInvoiceLookup {
         Long accountId = invoiceRepository.findStudentCurrentAccountIdByInvoiceId(invoiceId).orElseThrow(() -> new InvoiceNotFoundException(invoiceId));
         Invoice invoice = invoiceRepository.findById(invoiceId).orElseThrow(() -> new InvoiceNotFoundException(invoiceId));
         boolean programAdmission = invoice.getIssuingReason() != null && invoice.getIssuingReason().isProgramAdmission();
-        Long ownerPersonId = invoiceRepository.findOwnerPersonByInvoiceId(invoiceId).orElseThrow(() -> new InvoiceNotFoundException(invoiceId)).getId();
+        Long ownerPersonId = invoiceRepository.findOwnerPersonIdByInvoiceId(invoiceId).orElseThrow(() -> new InvoiceNotFoundException(invoiceId));
         return new ReportedInvoice(invoiceId, accountId, programAdmission, ownerPersonId);
     }
 

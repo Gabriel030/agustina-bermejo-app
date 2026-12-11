@@ -8,8 +8,7 @@ import com.red_escuela.backend.billing.invoice.domain.Invoice;
 import com.red_escuela.backend.billing.invoice.domain.InvoiceAmounts;
 import com.red_escuela.backend.billing.invoice.domain.InvoiceLine;
 import com.red_escuela.backend.billing.invoice.service.InvoiceView;
-import com.red_escuela.backend.enrollment.entity.CourseEnrollment;
-import com.red_escuela.backend.enrollment.entity.ProgramEnrollment;
+import com.red_escuela.backend.enrollment.api.EnrollmentHeader;
 import com.red_escuela.backend.shared.domain.Money;
 
 import java.time.LocalDate;
@@ -33,16 +32,16 @@ public record InvoiceResponse(
         Long studentId = null;
         String studentDni = null;
         ProductRef productRef = null;
-        CourseEnrollment courseEnrollment = view.courseEnrollment();
-        ProgramEnrollment programEnrollment = view.programEnrollment();
+        EnrollmentHeader courseEnrollment = view.courseEnrollment();
+        EnrollmentHeader programEnrollment = view.programEnrollment();
         if (courseEnrollment != null) {
-            studentId = courseEnrollment.getStudent().getId();
-            studentDni = courseEnrollment.getStudent().getPerson().getDni();
-            productRef = new ProductRef("COURSE", courseEnrollment.getCourse().getId(), courseEnrollment.getId());
+            studentId = courseEnrollment.studentId();
+            studentDni = courseEnrollment.studentDni();
+            productRef = new ProductRef("COURSE", courseEnrollment.offeringId(), courseEnrollment.enrollmentId());
         } else if (programEnrollment != null) {
-            studentId = programEnrollment.getStudent().getId();
-            studentDni = programEnrollment.getStudent().getPerson().getDni();
-            productRef = new ProductRef("PROGRAM", programEnrollment.getProgram().getId(), programEnrollment.getId());
+            studentId = programEnrollment.studentId();
+            studentDni = programEnrollment.studentDni();
+            productRef = new ProductRef("PROGRAM", programEnrollment.offeringId(), programEnrollment.enrollmentId());
         }
         InvoicePaymentShare latest = view.paymentShares().stream().max(InvoicePaymentShare.CHRONOLOGICAL).orElse(null);
         InvoiceAmounts amounts = invoice.getAmounts();

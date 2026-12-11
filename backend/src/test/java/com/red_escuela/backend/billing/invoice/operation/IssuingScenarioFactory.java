@@ -122,7 +122,7 @@ public class IssuingScenarioFactory {
             template.setTerm(term);
             com.red_escuela.backend.billing.planning.TestTemplateTerms.setRecurringFeeInvoicesCount(template, 10);
             com.red_escuela.backend.billing.planning.TestTemplateTerms.configureEnrollmentFees(template, 2, 2, 8);
-            template.setCreatedBy(entityManager.getReference(Person.class, offering.directorId()));
+            template.setCreatedByPersonId(entityManager.getReference(Person.class, offering.directorId()).getId());
             entityManager.persist(template);
             com.red_escuela.backend.billing.planning.TestTemplateTerms.publish(entityManager, template);
             return template.getId();
@@ -138,6 +138,7 @@ public class IssuingScenarioFactory {
             cohort.setProgramId(cohortTemplate.programId());
             cohort.setTermId(cohortTemplate.termId());
             cohort.setIntake(intake);
+            cohort.setCode("T" + cohortTemplate.termId() + "-" + intake.name().charAt(0));
             cohort.setAdmissionStart(cursadaStart.minusMonths(2));
             cohort.setAdmissionEnd(cursadaStart.minusDays(1));
             cohort.setCursadaStart(cursadaStart);
@@ -180,14 +181,14 @@ public class IssuingScenarioFactory {
             option.setProgramId(program.getId());
             option.setDescription("Plan");
             option.setCadence(PaymentPlanCadence.MONTHLY);
-            option.setCreatedBy(entityManager.getReference(Person.class, offering.directorId()));
+            option.setCreatedByPersonId(offering.directorId());
             entityManager.persist(option);
             PaymentPlanSelection selection = new PaymentPlanSelection();
             selection.setProgramEnrollment(enrollment);
             selection.setPaymentPlanOption(option);
             selection.setEffectiveFrom(YearMonth.of(2027, 2));
             selection.setScopeMonths(10);
-            selection.setCreatedBy(entityManager.getReference(Person.class, offering.directorId()));
+            selection.setCreatedByPersonId(offering.directorId());
             entityManager.persist(selection);
             return new Learner(student.getId(), enrollment.getId(), selection.getId());
         });

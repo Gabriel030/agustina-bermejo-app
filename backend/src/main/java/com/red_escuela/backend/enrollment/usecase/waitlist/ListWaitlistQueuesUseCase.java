@@ -7,6 +7,6 @@ import com.red_escuela.backend.shared.pagination.PageResponse;
 public interface ListWaitlistQueuesUseCase {
     PageResponse<WaitlistQueueSummaryResponse> list(ListWaitlistQueuesCommand command);
 
-    record ListWaitlistQueuesCommand(WaitlistKind kind, Long termId, Integer expiringWithinDays, int page, int size) {
+    record ListWaitlistQueuesCommand(WaitlistKind kind, Long termId, Integer expiringWithinDays, boolean withFreeSeat, int page, int size) {
     }
 }

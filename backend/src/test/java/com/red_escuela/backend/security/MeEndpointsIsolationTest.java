@@ -58,6 +58,8 @@ class MeEndpointsIsolationTest extends AuthorizationMatrixSupport {
                 fixtures -> idOf(fixtures.resourceIdFor(OwnershipKind.SESSION)), "[]"),
         TEACHING_SECTIONS("GET /me/teaching-sections", MatrixRole.DOCENTE, "/me/teaching-sections",
                 fixtures -> literal("Comision matriz"), "[]"),
+        TEACHING_SECTIONS_PROGRESS("GET /me/teaching-sections/progress", MatrixRole.DOCENTE, "/me/teaching-sections/progress",
+                fixtures -> literal("unpublishedGradeCount"), "[]"),
         SECTION_EVALUATION_CONFIGS("GET /me/section-evaluation-configs", MatrixRole.DOCENTE, "/me/section-evaluation-configs",
                 fixtures -> literal("Comision matriz"), "[]"),
         COURSE_SECTION_EVALUATION_CONFIGS("GET /me/course-section-evaluation-configs", MatrixRole.DOCENTE,
@@ -96,12 +98,12 @@ class MeEndpointsIsolationTest extends AuthorizationMatrixSupport {
             "GET /me/course-enrollment-preview", "POST /me/course-enrollments", "GET /me/credit-balance",
             "GET /me/credit-notes", "GET /me/documents", "POST /me/exam-board-registrations",
             "POST /me/legal-acceptances", "POST /me/legal-acceptances/guardian-confirmation/resend",
-            "GET /me/legal-acceptances/pending", "GET /me/modules", "GET /me/newsletter-preference",
+            "GET /me/legal-acceptances/pending", "GET /me/modules", "GET /me/news-items", "GET /me/newsletter-preference",
             "PUT /me/newsletter-preference", "PUT /me/password", "GET /me/payment-methods",
             "GET /me/program-enrollment-applications", "POST /me/program-enrollment-applications",
             "POST /me/program-enrollment-applications/with-documents", "GET /me/refund-eligibility",
             "GET /me/refund-requests", "POST /me/refund-requests", "POST /me/refund-requests/preview",
-            "GET /me/schedule", "POST /me/section-enrollments");
+            "GET /me/people-search-access", "GET /me/schedule", "POST /me/section-enrollments");
 
     private MockHttpServletResponse call(String uri, String token) throws Exception {
         return mockMvc.perform(get(uri).header("Authorization", "Bearer " + token)).andReturn().getResponse();

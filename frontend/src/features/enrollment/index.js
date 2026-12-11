@@ -24,6 +24,7 @@ export { useExcepcionesPendientes } from './hooks/useExceptionApprovals';
 export { useMisSolicitudesCarrera } from './hooks/useCatalogo';
 export { useEstadoMatricula } from './hooks/useStudentEnrollment';
 export { usePendingApplications } from './hooks/useApplicationReview';
+export { useWaitlists } from './hooks/useWaitlists';
 export { TopNavCatalogPanel } from './components/TopNavCatalogPanel';
 export { useInformativeSessions, INFORMATIVE_SESSIONS_KEY } from './hooks/useInformativeSessions';
 export { describeSessionDate, remainingSeats, isSessionFull, ALL_PROGRAMS_LABEL } from './lib/informativeSessions';
