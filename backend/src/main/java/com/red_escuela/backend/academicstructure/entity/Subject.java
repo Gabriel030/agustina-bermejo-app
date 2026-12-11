@@ -155,4 +155,38 @@ public class Subject {
     private static <T> boolean differs(T requested, T current) {
         return requested != null && !requested.equals(current);
     }
+
+    @Builder.Default
+    @Enumerated(EnumType.STRING)
+    @Column(name = "enrollment_debt_mode", nullable = false, length = 10)
+    private com.red_escuela.backend.shared.module.DebtBlockMode enrollmentDebtMode = com.red_escuela.backend.shared.module.DebtBlockMode.GENERAL;
+
+    @Column(name = "enrollment_debt_cap")
+    private Integer enrollmentDebtCap;
+
+    @Builder.Default
+    @Enumerated(EnumType.STRING)
+    @Column(name = "final_debt_mode", nullable = false, length = 10)
+    private com.red_escuela.backend.shared.module.DebtBlockMode finalDebtMode = com.red_escuela.backend.shared.module.DebtBlockMode.GENERAL;
+
+    @Column(name = "final_debt_cap")
+    private Integer finalDebtCap;
+
+    public com.red_escuela.backend.shared.module.DebtBlockOverride enrollmentDebtBlock() {
+        return new com.red_escuela.backend.shared.module.DebtBlockOverride(enrollmentDebtMode, enrollmentDebtCap);
+    }
+
+    public com.red_escuela.backend.shared.module.DebtBlockOverride finalDebtBlock() {
+        return new com.red_escuela.backend.shared.module.DebtBlockOverride(finalDebtMode, finalDebtCap);
+    }
+
+    public void changeEnrollmentDebtBlock(com.red_escuela.backend.shared.module.DebtBlockOverride override) {
+        enrollmentDebtMode = override.mode();
+        enrollmentDebtCap = override.cap();
+    }
+
+    public void changeFinalDebtBlock(com.red_escuela.backend.shared.module.DebtBlockOverride override) {
+        finalDebtMode = override.mode();
+        finalDebtCap = override.cap();
+    }
 }

@@ -12,6 +12,8 @@ import { useUnsavedChangesGuard } from '@/features/academic-structure/components
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
+import { SubjectDebtBlockFields } from '@/features/academic-structure/components/SubjectDebtBlockFields';
+import { useMyModules } from '@/hooks/useMyModules';
 import SubjectLifecycleAction from '@/features/academic-structure/components/SubjectLifecycleAction';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import {
@@ -54,7 +56,7 @@ function mapApprovalStatus(subject) {
   return map[subject.status] ?? 'locked';
 }
 
-const FORM_FIELDS = ['code', 'name', 'weeklyHours', 'weeklyHoursLab', 'description', 'gradeMode', 'maxFinalExamAttempts'];
+const FORM_FIELDS = ['code', 'name', 'weeklyHours', 'weeklyHoursLab', 'description', 'gradeMode', 'maxFinalExamAttempts', 'enrollmentDebtMode', 'enrollmentDebtCap', 'finalDebtMode', 'finalDebtCap'];
 
 function pickFormFields(state) {
   return Object.fromEntries(FORM_FIELDS.map((key) => [key, state[key]]));
@@ -83,6 +85,10 @@ function initialState(subject) {
     description: subject?.description ?? '',
     gradeMode: subject?.gradeMode ?? '',
     maxFinalExamAttempts: subject?.maxFinalExamAttempts != null ? String(subject.maxFinalExamAttempts) : '1',
+    enrollmentDebtMode: subject?.enrollmentDebtBlock?.mode ?? 'GENERAL',
+    enrollmentDebtCap: subject?.enrollmentDebtBlock?.cap != null ? String(subject.enrollmentDebtBlock.cap) : '0',
+    finalDebtMode: subject?.finalDebtBlock?.mode ?? 'GENERAL',
+    finalDebtCap: subject?.finalDebtBlock?.cap != null ? String(subject.finalDebtBlock.cap) : '0',
   });
 }
 
@@ -118,6 +124,10 @@ function reducer(state, action) {
     default:
       return state;
   }
+}
+
+function debtBlockOf(mode, cap) {
+  return { mode, cap: mode === 'OWN_CAP' ? Number(cap || 0) : undefined };
 }
 
 function updatePayloadFor(payload, savedStatus) {
@@ -243,6 +253,8 @@ function Step2DetalleProgramatico({ state, dispatch }) {
 }
 
 function Step3DictadoEvaluacion({ state, dispatch }) {
+  const { billingMode } = useMyModules();
+  const pending = state.approvalStatus === 'pending';
   return (
     <div className="flex flex-col gap-5">
       <FieldGroup label="Modalidad de calificación" htmlFor="subject-grade-mode" required>
@@ -269,6 +281,13 @@ function Step3DictadoEvaluacion({ state, dispatch }) {
           placeholder="1"
         />
       </FieldGroup>
+      {billingMode === 'FULL' && (
+        <SubjectDebtBlockFields
+          state={state}
+          disabled={pending}
+          onChange={(field, value) => dispatch({ type: 'UPDATE_FIELD', field, value })}
+        />
+      )}
     </div>
   );
 }
@@ -442,6 +461,8 @@ function WizardForm({ isEdit, existingSubject }) {
       weeklyHoursLab: state.weeklyHoursLab ? Number(state.weeklyHoursLab) : undefined,
       gradeMode: state.gradeMode || undefined,
       maxFinalExamAttempts: state.maxFinalExamAttempts ? Number(state.maxFinalExamAttempts) : undefined,
+      enrollmentDebtBlock: debtBlockOf(state.enrollmentDebtMode, state.enrollmentDebtCap),
+      finalDebtBlock: debtBlockOf(state.finalDebtMode, state.finalDebtCap),
     };
 
     try {
