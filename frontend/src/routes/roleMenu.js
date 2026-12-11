@@ -1,4 +1,4 @@
-import { UserRoundCheck, PenLine, Megaphone, History, BadgeDollarSign, BellRing, BookMarked, BookOpen, CalendarCheck, CalendarClock, CalendarDays, CalendarRange, CheckCircle2, ClipboardCheck, ClipboardList, CreditCard, FileCheck2, FileSignature, FileText, GraduationCap, Home, LayoutGrid, Receipt, ShieldCheck, Tag, UserCog, UserPlus, Users, BarChart2, Puzzle, SlidersHorizontal, Wallet, ScrollText, Upload, ListOrdered, DatabaseBackup, KeyRound, Award, FileKey, MailPlus, MessageCircle, TriangleAlert } from 'lucide-react';
+import { Calculator, UserRoundCheck, PenLine, Megaphone, History, BadgeDollarSign, BellRing, BookMarked, BookOpen, CalendarCheck, CalendarClock, CalendarDays, CalendarRange, CheckCircle2, ClipboardCheck, ClipboardList, CreditCard, FileCheck2, FileSignature, FileText, GraduationCap, Home, LayoutGrid, Receipt, ShieldCheck, Tag, UserCog, UserPlus, Users, BarChart2, Puzzle, SlidersHorizontal, Wallet, ScrollText, Upload, ListOrdered, DatabaseBackup, KeyRound, Award, FileKey, MailPlus, MessageCircle, TriangleAlert } from 'lucide-react';
 
 const inicio = { slug: 'inicio', label: 'Inicio', icon: Home };
 const alumnos = { slug: 'alumnos', label: 'Alumnos', icon: Users };
@@ -16,6 +16,7 @@ const billingItems = [
   { slug: 'emision-mensual', label: 'Emisión mensual', icon: CalendarClock },
 ];
 const [invoicing, discounts, prices, reminders, runs, monthlyRun] = billingItems;
+const feeSimulator = { slug: 'simulador-de-cuota', label: 'Simulador de cuota', icon: Calculator };
 const paymentMethods = { slug: 'medios-de-pago', label: 'Medios de pago', icon: Wallet };
 const annualTerms = { slug: 'terminos-del-pago-anual', label: 'Términos del pago anual', icon: ScrollText };
 const financial ={ slug: 'financiero', label: 'Financiero', icon: BarChart2 };
@@ -47,6 +48,7 @@ const administrativeMenu = [
   { slug: 'mesas-de-examen', label: 'Mesas de examen', icon: FileCheck2 },
   closures,
   invoicing,
+  feeSimulator,
   discounts,
   prices,
   reminders,
@@ -129,6 +131,7 @@ export const ROLE_MENU = {
     permissions,
     backups,
     invoicing,
+    feeSimulator,
     discounts,
     prices,
     reminders,
@@ -174,7 +177,7 @@ const administrativeGroups = [
   {
     id: 'billing',
     label: 'Facturación',
-    slugs: ['facturacion', 'emision-mensual', 'recordatorios-de-pago', 'medios-de-pago', 'precios', 'descuentos', 'financiero'],
+    slugs: ['facturacion', 'simulador-de-cuota', 'emision-mensual', 'recordatorios-de-pago', 'medios-de-pago', 'precios', 'descuentos', 'financiero'],
   },
   { id: 'approvals', label: null, slugs: ['aprobaciones'] },
 ];
@@ -244,6 +247,7 @@ const MENU_GROUPS = {
       label: 'Facturación',
       slugs: [
         'facturacion',
+        'simulador-de-cuota',
         'emision-mensual',
         'recordatorios-de-pago',
         'medios-de-pago',

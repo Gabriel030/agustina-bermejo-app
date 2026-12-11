@@ -38,6 +38,27 @@ const ROSTER_WITH_REPEATERS = [
 ];
 
 describe('TabAlumnos', () => {
+  it('shows the cohort of each student in a program commission and Sin cohorte when there is none', async () => {
+    mockRoster([
+      rosterEntryFixture({ cohortCode: '2020-1C' }),
+      rosterEntryFixture({ enrollmentId: 2, studentId: 12, studentName: 'Benítez, Lucía', dni: '41222333', cohortCode: null }),
+    ]);
+    renderWithProviders(<TabAlumnos type="PROGRAM" sectionId={5} />);
+
+    await screen.findByText('Acosta, Joaquín');
+    expect(within(rowOf('Acosta, Joaquín')).getByText('2020-1C')).toBeInTheDocument();
+    expect(within(rowOf('Benítez, Lucía')).getByText('Sin cohorte')).toBeInTheDocument();
+    expect(screen.getByRole('columnheader', { name: /Cohorte/ })).toBeInTheDocument();
+  });
+
+  it('has no cohort column in a free course commission', async () => {
+    server.use(http.get(`${API}/course-sections/5/roster`, () => HttpResponse.json([rosterEntryFixture()])));
+    renderWithProviders(<TabAlumnos type="COURSE" sectionId={5} />);
+
+    await screen.findByText('Acosta, Joaquín');
+    expect(screen.queryByRole('columnheader', { name: /Cohorte/ })).not.toBeInTheDocument();
+  });
+
   it('shows the student name as the card title on a compact viewport without repeating its column label', async () => {
     mockRoster();
     useCompactViewport();

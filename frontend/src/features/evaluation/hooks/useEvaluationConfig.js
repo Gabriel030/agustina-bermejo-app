@@ -112,3 +112,11 @@ export function useHolidays() {
 export function useMisComisiones() {
   return useQuery({ queryKey: ['me', 'section-evaluation-configs'], queryFn: () => apiFetch('/me/section-evaluation-configs') });
 }
+
+export function useTeachingSectionProgress() {
+  return useQuery({
+    queryKey: ['me', 'teaching-sections', 'progress'],
+    queryFn: () => apiFetch('/me/teaching-sections/progress'),
+    retry: false,
+  });
+}

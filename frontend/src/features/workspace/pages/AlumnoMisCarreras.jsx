@@ -5,6 +5,7 @@ import { PageContainer } from '@/components/PageContainer';
 import { StatCard } from '@/components/StatCard';
 import { Stagger } from '@/components/Stagger';
 import { ProgressBar } from '@/components/ProgressBar';
+import { CohortCode } from '@/components/CohortCode';
 import { StatusPill } from '@/components/StatusPill';
 import { EmptyState } from '@/components/EmptyState';
 import { Skeleton } from '@/components/Skeleton';
@@ -141,6 +142,14 @@ export function AlumnoMisCarreras() {
             {regularityView && <StatusPill tone={regularityView.tone}>{regularityView.label}</StatusPill>}
             {regularityView?.details.length > 0 && (
               <span className="text-size-12 text-ink-faint">{regularityView.details.join(' · ')}</span>
+            )}
+          </span>
+          <span className="flex flex-wrap items-center gap-2">
+            <span>Mi cohorte</span>
+            {matricula.cohortCode ? (
+              <CohortCode code={matricula.cohortCode} />
+            ) : (
+              <span className="text-ink-faint">Todavía no tenés cohorte asignada</span>
             )}
           </span>
           <span>Progreso del plan de estudios</span>
