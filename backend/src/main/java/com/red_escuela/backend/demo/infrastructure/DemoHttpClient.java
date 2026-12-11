@@ -2,6 +2,7 @@ package com.red_escuela.backend.demo.infrastructure;
 
 import com.red_escuela.backend.demo.DemoPersona;
 import org.springframework.http.MediaType;
+import org.springframework.util.MultiValueMap;
 import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientResponseException;
@@ -27,6 +28,53 @@ public class DemoHttpClient {
                 .body(body == null ? Map.of() : body)
                 .retrieve()
                 .body(JsonNode.class));
+    }
+
+    public JsonNode post(String username, String path, Object body, Map<String, String> headers) {
+        return describingFailure("POST", path, () -> restClient.post().uri(path)
+                .header("Authorization", "Bearer " + tokenFor(username))
+                .headers(target -> headers.forEach(target::set))
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(body == null ? Map.of() : body)
+                .retrieve()
+                .body(JsonNode.class));
+    }
+
+    public JsonNode postMultipart(String username, String path, MultiValueMap<String, Object> parts, Map<String, String> headers) {
+        return describingFailure("POST", path, () -> restClient.post().uri(path)
+                .header("Authorization", "Bearer " + tokenFor(username))
+                .headers(target -> headers.forEach(target::set))
+                .contentType(MediaType.MULTIPART_FORM_DATA)
+                .body(parts)
+                .retrieve()
+                .body(JsonNode.class));
+    }
+
+    public Outcome tryPost(String username, String path, Object body) {
+        try {
+            return new Outcome(201, restClient.post().uri(path)
+                    .header("Authorization", "Bearer " + tokenFor(username))
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .body(body == null ? Map.of() : body)
+                    .retrieve()
+                    .body(JsonNode.class));
+        } catch (RestClientResponseException failure) {
+            return new Outcome(failure.getStatusCode().value(), failure.getResponseBodyAs(JsonNode.class));
+        }
+    }
+
+    public void forgetTokens() {
+        tokensByUsername.clear();
+    }
+
+    public record Outcome(int status, JsonNode body) {
+        public boolean succeeded() {
+            return status < 400;
+        }
+
+        public String code() {
+            return body == null ? "" : body.path("code").asString("");
+        }
     }
 
     public JsonNode put(String username, String path, Object body) {
