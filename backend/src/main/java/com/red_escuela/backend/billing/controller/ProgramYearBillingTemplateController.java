@@ -4,6 +4,7 @@ import com.red_escuela.backend.shared.permission.RequiresPermission;
 import com.red_escuela.backend.billing.dto.CreateProgramCohortRequest;
 import com.red_escuela.backend.billing.dto.CreateProgramYearBillingTemplateRequest;
 import com.red_escuela.backend.billing.dto.ProgramCohortCatalogResponse;
+import com.red_escuela.backend.academicstructure.api.ProgramCohortFinder;
 import com.red_escuela.backend.billing.dto.ProgramCohortResponse;
 import com.red_escuela.backend.billing.advanceenrollmentfee.usecase.FindAdvanceEnrollmentFeeAlertsUseCase;
 import com.red_escuela.backend.billing.dto.ProgramYearBillingTemplateResponse;
@@ -46,6 +47,7 @@ public class ProgramYearBillingTemplateController {
     private final UpdateYearBillingConfigurationUseCase updateYearConfigurationUseCase;
     private final UpdateCohortEntryFeeDiscountUseCase updateEntryFeeDiscountUseCase;
     private final FindAdvanceEnrollmentFeeAlertsUseCase findAdvanceAlertsUseCase;
+    private final ProgramCohortFinder programCohortFinder;
 
     public ProgramYearBillingTemplateController(CreateProgramYearBillingTemplateUseCase createTemplateUseCase,
                                                   CreateProgramCohortUseCase createCohortUseCase,
@@ -54,7 +56,9 @@ public class ProgramYearBillingTemplateController {
                                                   ListProgramBillingTemplatesUseCase listBillingTemplatesUseCase,
                                                   UpdateYearBillingConfigurationUseCase updateYearConfigurationUseCase,
                                                   UpdateCohortEntryFeeDiscountUseCase updateEntryFeeDiscountUseCase,
-                                                  FindAdvanceEnrollmentFeeAlertsUseCase findAdvanceAlertsUseCase) {
+                                                  FindAdvanceEnrollmentFeeAlertsUseCase findAdvanceAlertsUseCase,
+                                                  ProgramCohortFinder programCohortFinder) {
+        this.programCohortFinder = programCohortFinder;
         this.updateYearConfigurationUseCase = updateYearConfigurationUseCase;
         this.updateEntryFeeDiscountUseCase = updateEntryFeeDiscountUseCase;
         this.createTemplateUseCase = createTemplateUseCase;
@@ -72,7 +76,7 @@ public class ProgramYearBillingTemplateController {
     }
 
     private ProgramCohortResponse cohortResponse(ProgramCohort cohort) {
-        return ProgramCohortResponse.from(cohort, findConfigurationUseCase.findEntryDiscountInEffect(cohort.getId()));
+        return ProgramCohortResponse.from(cohort, findConfigurationUseCase.findEntryDiscountInEffect(cohort.getId())).withCode(programCohortFinder.codeOf(cohort));
     }
 
     @RequiresModule(value = RequiresModule.BILLING, minMode = BillingMode.FULL)

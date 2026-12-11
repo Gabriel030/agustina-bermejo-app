@@ -4,7 +4,7 @@ import com.red_escuela.backend.academicstructure.domain.CohortIntake;
 import com.red_escuela.backend.academicstructure.entity.Term;
 import com.red_escuela.backend.academicstructure.repository.ProgramCohortRepository;
 import com.red_escuela.backend.academicstructure.repository.TermRepository;
-import com.red_escuela.backend.academicstructure.service.ProgramCohortCodeGenerator;
+import com.red_escuela.backend.academicstructure.api.ProgramCohortCodeGenerator;
 import org.junit.jupiter.api.Test;
 
 import java.time.LocalDate;

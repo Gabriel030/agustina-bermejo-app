@@ -2,7 +2,6 @@ package com.red_escuela.backend.academicstructure.api;
 
 import com.red_escuela.backend.academicstructure.entity.ProgramCohort;
 import com.red_escuela.backend.academicstructure.repository.ProgramCohortRepository;
-import com.red_escuela.backend.academicstructure.service.ProgramCohortCodeGenerator;
 import org.springframework.stereotype.Service;
 
 @Service

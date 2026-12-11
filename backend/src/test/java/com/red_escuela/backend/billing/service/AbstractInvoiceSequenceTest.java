@@ -210,6 +210,7 @@ abstract class AbstractInvoiceSequenceTest extends AbstractIntegrationTest {
             cohort.setProgramId(cohortTemplate.programId());
             cohort.setTermId(cohortTemplate.termId());
             cohort.setIntake(intake);
+            cohort.setCode("T" + cohortTemplate.termId() + "-" + intake.name().charAt(0));
             cohort.setAdmissionStart(cursadaStart.minusMonths(2));
             cohort.setAdmissionEnd(cursadaStart.minusDays(1));
             cohort.setCursadaStart(cursadaStart);

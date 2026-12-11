@@ -12,8 +12,12 @@ public record ProgramCohortResponse(Long id, String code, String intake, LocalDa
 
     public static ProgramCohortResponse from(ProgramCohort cohort, Percentage entryFeeDiscount) {
         return new ProgramCohortResponse(
-                cohort.getId(), cohort.getCode(), cohort.getIntake().name(), cohort.getAdmissionStart(), cohort.getAdmissionEnd(), cohort.getCursadaStart(),
+                cohort.getId(), null, cohort.getIntake().name(), cohort.getAdmissionStart(), cohort.getAdmissionEnd(), cohort.getCursadaStart(),
                 cohort.getCreatedBy().getName() + " " + cohort.getCreatedBy().getLastname(), cohort.getCreatedAt(),
                 entryFeeDiscount, cohort.getPlan().getId());
+    }
+
+    public ProgramCohortResponse withCode(String code) {
+        return new ProgramCohortResponse(id, code, intake, admissionStart, admissionEnd, cursadaStart, createdByName, createdAt, entryFeeDiscountPercent, planId);
     }
 }
