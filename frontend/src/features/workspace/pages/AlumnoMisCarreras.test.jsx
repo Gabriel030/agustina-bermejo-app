@@ -29,6 +29,48 @@ const REGULAR_STUDENT = {
 };
 
 describe('AlumnoMisCarreras', () => {
+  function mockProgram(extra) {
+    server.use(
+      http.get(`${API}/me/program-enrollments`, () =>
+        HttpResponse.json([
+          { id: 5, studentId: 1, programId: 2, programName: 'Profesorado de Educación Inicial', status: 'ACTIVE', enrollmentDate: '2022-03-01T10:00:00', ...extra },
+        ]),
+      ),
+      http.get(`${API}/me/program-enrollments/5/progress`, () =>
+        HttpResponse.json({
+          programEnrollmentId: 5,
+          creditosAcumulados: 10,
+          creditosRequeridos: 144,
+          obligatoriasPendientes: [],
+          gruposElectivos: [],
+          elegibleParaCompletar: false,
+          esRegular: true,
+          promedioGeneral: 8,
+        }),
+      ),
+      http.get(`${API}/me/regular-certificates/eligibility`, () => HttpResponse.json(REGULAR_STUDENT)),
+      http.get(`${API}/me/modules`, () => HttpResponse.json(MODULES_FULL)),
+      ...curriculumProgressHandlers,
+      ...constanciasHandlers,
+      http.get(`${API}/*`, () => HttpResponse.json([])),
+    );
+  }
+
+  it('shows the student their own cohort code', async () => {
+    mockProgram({ cohortCode: '2020-1C' });
+    renderWithProviders(<AlumnoMisCarreras />);
+
+    expect(await screen.findByText('2020-1C')).toBeInTheDocument();
+    expect(screen.getByText('Mi cohorte')).toBeInTheDocument();
+  });
+
+  it('tells the student when they have no cohort yet', async () => {
+    mockProgram({ cohortCode: null });
+    renderWithProviders(<AlumnoMisCarreras />);
+
+    expect(await screen.findByText('Todavía no tenés cohorte asignada')).toBeInTheDocument();
+  });
+
   it('keeps showing a graduated program with its finished state instead of the "not enrolled" empty state', async () => {
     server.use(
       http.get(`${API}/me/program-enrollments`, () =>

@@ -116,6 +116,28 @@ function mockRegularity(overrides) {
 }
 
 describe('LegajoAlumno academic and evaluation tabs', () => {
+  it('shows the cohort code of the selected program in the academic tab', async () => {
+    auth.roles = ['ADMINISTRATIVO'];
+    mockStudent({ programs: [{ ...PROGRAM_ENROLLMENT, cohortCode: '2020-1C' }] });
+    mockRegularity();
+    const user = userEvent.setup();
+    renderLegajo();
+    await user.click(await screen.findByRole('tab', { name: 'Académico' }));
+
+    expect(await screen.findByText('2020-1C')).toBeInTheDocument();
+  });
+
+  it('shows Sin cohorte when the selected program has no cohort', async () => {
+    auth.roles = ['ADMINISTRATIVO'];
+    mockStudent();
+    mockRegularity();
+    const user = userEvent.setup();
+    renderLegajo();
+    await user.click(await screen.findByRole('tab', { name: 'Académico' }));
+
+    expect(await screen.findByText('Sin cohorte')).toBeInTheDocument();
+  });
+
   it('shows Alumno regular once, apart from the career state, with a confirmar when payments cannot be verified', async () => {
     auth.roles = ['ADMINISTRATIVO'];
     mockStudent();

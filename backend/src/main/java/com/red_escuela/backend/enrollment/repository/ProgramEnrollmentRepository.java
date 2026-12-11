@@ -67,6 +67,7 @@ public interface ProgramEnrollmentRepository extends JpaRepository<ProgramEnroll
 
     boolean existsByStudentIdAndStatusIn(Long studentId, Collection<ProgramEnrollmentStatus> statuses);
 
+    @EntityGraph(attributePaths = {"program", "programCohort"})
     List<ProgramEnrollment> findByStudentId(Long studentId);
 
     @EntityGraph(attributePaths = {"student", "student.person", "program"})

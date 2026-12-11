@@ -14622,6 +14622,9 @@
       },
       "ProgramEnrollmentResponse" : {
         "properties" : {
+          "cohortCode" : {
+            "type" : [ "string", "null" ]
+          },
           "completionDate" : {
             "format" : "date-time",
             "type" : [ "string", "null" ]
@@ -16775,6 +16778,9 @@
           "classesHeld" : {
             "format" : "int64",
             "type" : "integer"
+          },
+          "cohortCode" : {
+            "type" : [ "string", "null" ]
           },
           "dni" : {
             "type" : "string"
