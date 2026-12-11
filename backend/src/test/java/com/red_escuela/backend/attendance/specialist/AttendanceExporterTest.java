@@ -96,10 +96,9 @@ class AttendanceExporterTest {
         assertThat(file.contentType()).isEqualTo("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
         assertThat(sheetName(file)).isEqualTo("Historial de asistencia");
         assertThat(sheetRows(file)).containsExactly(
-                List.of("Alumno", "2026-05-04", "2026-05-11", "% Asistencia"),
-                List.of("Ana Perez", "PRESENT", "-", "33.3%"),
-                List.of("Beto Gomez", "-", "-", "-"));
-        verifyNoInteractions(rosterBuilder);
+                List.of("Alumno", "Intento", "Cohorte", "2026-05-04", "2026-05-11", "% Asistencia"),
+                List.of("Ana Perez", "-", "-", "PRESENT", "-", "33.3%"),
+                List.of("Beto Gomez", "-", "-", "-", "-", "-"));
     }
 
     @Test
@@ -132,7 +131,6 @@ class AttendanceExporterTest {
 
         assertThat(file.filename()).isEqualTo("history.xlsx");
         assertThat(sheetRows(file)).hasSize(3);
-        verifyNoInteractions(rosterBuilder);
     }
 
     @Test
@@ -143,9 +141,23 @@ class AttendanceExporterTest {
 
         assertThat(sheetName(file)).isEqualTo("Asistencia · 2026-05-04");
         assertThat(sheetRows(file)).containsExactly(
-                List.of("Alumno", "Estado"),
-                List.of("Ana Perez", "PRESENT"),
-                List.of("Beto Gomez", "-"));
+                List.of("Alumno", "Intento", "Cohorte", "Estado"),
+                List.of("Ana Perez", "-", "-", "PRESENT"),
+                List.of("Beto Gomez", "-", "-", "-"));
+    }
+
+    @Test
+    void classScopeExportsAttemptAndCohortOfEachStudent() throws IOException {
+        when(historyBuilder.buildForProgramSection(SECTION_ID)).thenReturn(history());
+        when(rosterBuilder.buildForProgramSection(SECTION_ID)).thenReturn(List.of(
+                new RosterEntryResponse(1L, 1L, "Ana Perez", null, 0, null, false, 0, null, null, null, 0, null, 2, "2020-1C")));
+
+        ExportedAttendanceFile file = service().exportProgramSection(SECTION_ID, INSTRUCTOR_ID, "class", XLSX, FIRST_DAY);
+
+        assertThat(sheetRows(file)).containsExactly(
+                List.of("Alumno", "Intento", "Cohorte", "Estado"),
+                List.of("Ana Perez", "2", "2020-1C", "PRESENT"),
+                List.of("Beto Gomez", "-", "-", "-"));
     }
 
     @Test
@@ -166,9 +178,9 @@ class AttendanceExporterTest {
 
         assertThat(file.filename()).isEqualTo("absence-report.xlsx");
         assertThat(sheetRows(file)).containsExactly(
-                List.of("Alumno", "DNI", "Inasistencias", "Por justificar", "% Inasistencia", "% Asistencia"),
-                List.of("Ana Perez", "30111222", "4", "1", "66.7%", "66.7%"),
-                List.of("Beto Gomez", "-", "0", "0", "-", "-"));
+                List.of("Alumno", "DNI", "Intento", "Cohorte", "Inasistencias", "Por justificar", "% Inasistencia", "% Asistencia"),
+                List.of("Ana Perez", "30111222", "-", "-", "4", "1", "66.7%", "66.7%"),
+                List.of("Beto Gomez", "-", "-", "-", "0", "0", "-", "-"));
         verifyNoInteractions(historyBuilder);
     }
 

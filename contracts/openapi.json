@@ -3986,6 +3986,9 @@
           "average" : {
             "type" : "number"
           },
+          "cohortCode" : {
+            "type" : [ "string", "null" ]
+          },
           "dni" : {
             "type" : "string"
           },
@@ -8869,6 +8872,9 @@
           "attemptNumber" : {
             "format" : "int32",
             "type" : [ "integer", "null" ]
+          },
+          "cohortCode" : {
+            "type" : [ "string", "null" ]
           },
           "condition" : {
             "enum" : [ "IN_PROGRESS", "REGULAR", "FREE", "APPROVED", "FAILED", "APPROVAL_PENDING" ],
