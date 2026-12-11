@@ -1,7 +1,26 @@
 import { useId } from 'react';
 import { EmptyState } from '@/components/EmptyState';
 import { FeeChargeCard } from './FeeChargeCard';
-import { simulationTitle } from './feeSimulatorLabels';
+import { planningReasonLabels, simulationTitle } from './feeSimulatorLabels';
+
+function NoChargesReasons({ codes }) {
+  const reasons = planningReasonLabels(codes);
+  if (reasons.length === 0) {
+    return <EmptyState title="No hay cargos para este período" description="No hay nada para emitir en el mes elegido." />;
+  }
+  return (
+    <EmptyState
+      title="No se emite ningún cargo en este período"
+      description={
+        <ul className="flex list-none flex-col gap-1">
+          {reasons.map((reason) => (
+            <li key={reason}>{reason}</li>
+          ))}
+        </ul>
+      }
+    />
+  );
+}
 
 export function FeeSimulationResult({ simulation, studentName, stale, invoicesPath }) {
   const titleId = useId();
@@ -16,7 +35,7 @@ export function FeeSimulationResult({ simulation, studentName, stale, invoicesPa
         </p>
       )}
       {simulation.charges.length === 0 ? (
-        <EmptyState title="No hay cargos para este período" description="La inscripción no tiene cargos en el mes elegido." />
+        <NoChargesReasons codes={simulation.planningDecisionCodes} />
       ) : (
         simulation.charges.map((charge, index) => (
           <FeeChargeCard key={`${charge.feeType}-${charge.dueDate}-${index}`} charge={charge} invoicesPath={invoicesPath} />

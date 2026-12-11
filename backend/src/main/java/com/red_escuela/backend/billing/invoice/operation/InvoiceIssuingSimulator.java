@@ -6,6 +6,7 @@ import com.red_escuela.backend.billing.invoice.domain.issuing.InvoiceDiscountCan
 import com.red_escuela.backend.billing.invoice.domain.issuing.InvoiceIssuingContext;
 import com.red_escuela.backend.billing.invoice.domain.issuing.InvoiceIssuingRequest;
 import com.red_escuela.backend.billing.invoice.domain.issuing.InvoiceIssuingSimulation;
+import com.red_escuela.backend.billing.pricing.exception.NoEffectivePriceException;
 import com.red_escuela.backend.shared.domain.NonNegativeMoney;
 import com.red_escuela.backend.shared.domain.policy.PolicySet;
 import com.red_escuela.backend.shared.domain.policy.PolicyEvaluationResult;
@@ -37,7 +38,12 @@ public class InvoiceIssuingSimulator {
 
     @Transactional(propagation = Propagation.MANDATORY)
     public InvoiceIssuingSimulation simulateInvoiceIssuing(InvoiceIssuingRequest request) {
-        InvoiceIssuingContext context = contextLoader.loadContextLockingRecipient(request);
+        InvoiceIssuingContext context;
+        try {
+            context = contextLoader.loadContextLockingRecipient(request);
+        } catch (NoEffectivePriceException noPrice) {
+            return new InvoiceIssuingSimulation.InvoiceWouldHaveNoPrice();
+        }
         PolicyEvaluationResult evaluation = issuingPolicies.evaluateRulesUntilFirstViolation(context);
         if (!evaluation.allowed()) {
             return simulationOfRejection(context, evaluation);

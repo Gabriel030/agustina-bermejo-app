@@ -193,6 +193,52 @@ describe('FeeSimulatorPage', () => {
     expect(screen.getByText('No se puede emitir este cargo con la configuración actual.')).toBeInTheDocument();
   });
 
+  it('explainsWhyThereAreNoChargesWhenTheInstallmentWasAlreadyIssued', async () => {
+    mockStudents();
+    mockSimulation({ body: feeSimulationFixture({ charges: [], planningDecisionCodes: ['ELIGIBLE', 'ALREADY_ISSUED'] }) });
+    const user = userEvent.setup();
+    renderSimulator();
+
+    await chooseStudentAndEnrollment(user);
+    await user.click(screen.getByRole('button', { name: 'Simular' }));
+
+    expect(await screen.findByText('No se emite ningún cargo en este período')).toBeInTheDocument();
+    expect(screen.getByText('La cuota de este período ya fue emitida.')).toBeInTheDocument();
+  });
+
+  it('explainsWhyThereAreNoChargesWhenTheEnrollmentIsNotEligible', async () => {
+    mockStudents();
+    mockSimulation({ body: feeSimulationFixture({ charges: [], planningDecisionCodes: ['SUSPENDED_OR_WITHDRAWN'] }) });
+    const user = userEvent.setup();
+    renderSimulator();
+
+    await chooseStudentAndEnrollment(user);
+    await user.click(screen.getByRole('button', { name: 'Simular' }));
+
+    expect(await screen.findByText('La inscripción está suspendida o dada de baja por falta de pago.')).toBeInTheDocument();
+  });
+
+  it('showsAChargeWithoutAPriceAndKeepsTheOtherChargesOfTheSimulation', async () => {
+    mockStudents();
+    mockSimulation({
+      body: feeSimulationFixture({
+        charges: [
+          feeSimulationCharge({ feeType: 'ENROLLMENT_FEE', outcome: 'NO_PRICE', listPrice: null, marketingDiscount: null, priceWithMarketing: null, total: null, discounts: [] }),
+          feeSimulationCharge(),
+        ],
+      }),
+    });
+    const user = userEvent.setup();
+    renderSimulator();
+
+    await chooseStudentAndEnrollment(user);
+    await user.click(screen.getByRole('button', { name: 'Simular' }));
+
+    expect(await screen.findByText('Sin precio vigente')).toBeInTheDocument();
+    expect(screen.getByText('Este cargo no tiene un precio vigente en el período elegido. Cargá el precio para poder simularlo.')).toBeInTheDocument();
+    expect(screen.getAllByText('Simulación · no se emite ni se cobra')).toHaveLength(1);
+  });
+
   it('saysThatNoDiscountApplieswhenTheChargeHasNone', async () => {
     mockStudents();
     mockSimulation({ body: feeSimulationFixture({ charges: [feeSimulationCharge({ discounts: [] })] }) });

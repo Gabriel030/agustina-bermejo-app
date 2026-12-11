@@ -29,6 +29,22 @@ function ChargeOutcomeNotice({ charge, invoicesPath }) {
 
 export function FeeChargeCard({ charge, invoicesPath }) {
   const outcome = CHARGE_OUTCOME_STATUS[charge.outcome] ?? { label: charge.outcome, tone: 'neutral' };
+  if (charge.outcome === 'NO_PRICE') {
+    return (
+      <Card className="flex flex-col gap-4 p-4 md:p-5">
+        <div className="flex flex-wrap items-start justify-between gap-2">
+          <div className="flex min-w-0 flex-col gap-0.5">
+            <h3 className="font-heading text-size-15 font-semibold text-ink">{feeTypeLabel(charge.feeType)}</h3>
+            <span className="text-xs text-ink-faint">{dueDateLabel(charge.dueDate)}</span>
+          </div>
+          <StatusPill tone={outcome.tone}>{outcome.label}</StatusPill>
+        </div>
+        <p className="rounded-control bg-tone-warning-bg p-3 text-sm text-tone-warning-fg">
+          Este cargo no tiene un precio vigente en el período elegido. Cargá el precio para poder simularlo.
+        </p>
+      </Card>
+    );
+  }
   return (
     <Card className="flex flex-col gap-4 p-4 md:p-5">
       <div className="flex flex-wrap items-start justify-between gap-2">

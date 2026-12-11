@@ -20,4 +20,7 @@ public sealed interface InvoiceIssuingSimulation {
 
     record InvoiceWouldBeRejected(PolicyEvaluationResult evaluationResult) implements InvoiceIssuingSimulation {
     }
+
+    record InvoiceWouldHaveNoPrice() implements InvoiceIssuingSimulation {
+    }
 }

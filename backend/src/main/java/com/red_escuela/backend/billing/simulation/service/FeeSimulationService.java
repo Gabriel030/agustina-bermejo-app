@@ -21,7 +21,6 @@ import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.interceptor.TransactionAspectSupport;
 
-import java.time.Clock;
 import java.time.LocalDate;
 import java.time.YearMonth;
 import java.util.List;
@@ -35,22 +34,20 @@ public class FeeSimulationService {
     private final CourseInvoicePlanningContextLoader courseContextLoader;
     private final CourseMonthlyInvoicePlanner coursePlanner;
     private final InvoiceIssuingSimulator simulator;
-    private final Clock clock;
 
     public FeeSimulationService(ProgramEnrollmentFinder programEnrollmentFinder, InvoicePlanningContextLoader programContextLoader, ProgramMonthlyInvoicePlanner programPlanner,
-                                CourseInvoicePlanningContextLoader courseContextLoader, CourseMonthlyInvoicePlanner coursePlanner, InvoiceIssuingSimulator simulator, Clock clock) {
+                                CourseInvoicePlanningContextLoader courseContextLoader, CourseMonthlyInvoicePlanner coursePlanner, InvoiceIssuingSimulator simulator) {
         this.programEnrollmentFinder = programEnrollmentFinder;
         this.programContextLoader = programContextLoader;
         this.programPlanner = programPlanner;
         this.courseContextLoader = courseContextLoader;
         this.coursePlanner = coursePlanner;
         this.simulator = simulator;
-        this.clock = clock;
     }
 
     @Transactional(propagation = Propagation.REQUIRES_NEW)
     public FeeSimulation simulateProgramEnrollmentMonth(Long enrollmentId, YearMonth month) {
-        LocalDate issueDate = LocalDate.now(clock);
+        LocalDate issueDate = month.atDay(1);
         ProgramEnrollment enrollment = programEnrollmentFinder.find(enrollmentId);
         InvoicePlanningContextLoader.PlanningContext context = programContextLoader.load(enrollment, month, month.atDay(1), issueDate);
         MonthlyInvoicePlan plan = programPlanner.planInvoicesForMonth(context.facts(), InvoicePlanningScope.ALL);
@@ -63,7 +60,7 @@ public class FeeSimulationService {
 
     @Transactional(propagation = Propagation.REQUIRES_NEW)
     public FeeSimulation simulateCourseEnrollmentMonth(Long enrollmentId, YearMonth month) {
-        LocalDate issueDate = LocalDate.now(clock);
+        LocalDate issueDate = month.atDay(1);
         CourseInvoicePlanningContextLoader.CourseContext context = courseContextLoader.load(enrollmentId, month, month.atDay(1), issueDate);
         MonthlyInvoicePlan plan = coursePlanner.planInvoicesForMonth(context.facts());
         FeeSimulation simulation = simulationOf(plan, charge -> simulator.simulateInvoiceIssuing(

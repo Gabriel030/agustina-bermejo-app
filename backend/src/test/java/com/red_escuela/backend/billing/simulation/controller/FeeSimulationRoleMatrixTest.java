@@ -34,7 +34,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
 @Transactional
-@Tag("D-542")
+@Tag("D-547")
 class FeeSimulationRoleMatrixTest extends AbstractIntegrationTest {
     private static final String BODY = """
             {"enrollmentType":"PROGRAM","enrollmentId":%d,"period":"2027-04"}

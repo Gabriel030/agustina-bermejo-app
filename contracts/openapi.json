@@ -17589,7 +17589,7 @@
             } ]
           },
           "outcome" : {
-            "enum" : [ "WOULD_BE_ISSUED", "ALREADY_ISSUED", "REJECTED" ],
+            "enum" : [ "WOULD_BE_ISSUED", "ALREADY_ISSUED", "REJECTED", "NO_PRICE" ],
             "type" : "string"
           },
           "priceWithMarketing" : {

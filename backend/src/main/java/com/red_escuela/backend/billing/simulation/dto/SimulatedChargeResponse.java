@@ -24,6 +24,8 @@ public record SimulatedChargeResponse(FeeType feeType, LocalDate dueDate, Simula
                     SimulatedChargeOutcome.ALREADY_ISSUED, existing.invoiceId(), List.of(), null, null, null, null, List.of());
             case InvoiceIssuingSimulation.InvoiceWouldBeRejected rejected -> new SimulatedChargeResponse(charge.feeType(), charge.dueDate(), SimulatedChargeOutcome.REJECTED,
                     null, rejected.evaluationResult().violations().stream().map(PolicyViolation::code).toList(), null, null, null, null, List.of());
+            case InvoiceIssuingSimulation.InvoiceWouldHaveNoPrice ignored -> new SimulatedChargeResponse(charge.feeType(), charge.dueDate(), SimulatedChargeOutcome.NO_PRICE,
+                    null, List.of(), null, null, null, null, List.of());
         };
     }
 }

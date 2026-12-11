@@ -1,6 +1,8 @@
 package com.red_escuela.backend.billing.invoice.operation;
 
 import com.red_escuela.backend.billing.invoice.domain.DiscountType;
+import com.red_escuela.backend.billing.pricing.exception.NoEffectivePriceException;
+import com.red_escuela.backend.billing.invoice.domain.FeeType;
 import com.red_escuela.backend.billing.invoice.domain.InvoiceType;
 import com.red_escuela.backend.billing.invoice.domain.issuing.DiscountCandidateOrigin;
 import com.red_escuela.backend.billing.invoice.domain.issuing.DiscountSimulationEntry;
@@ -29,7 +31,7 @@ import static org.mockito.Mockito.when;
 @Tag("D-129")
 @Tag("D-295")
 @Tag("D-323")
-@Tag("D-542")
+@Tag("D-547")
 class InvoiceIssuingSimulatorTest {
 
     private static final InvoiceType MONTHLY = InvoiceType.MONTHLY_INSTALLMENT;
@@ -97,6 +99,16 @@ class InvoiceIssuingSimulatorTest {
         assertThat(result.discounts()).filteredOn(entry -> entry.candidate() == annual).extracting(DiscountSimulationEntry::discardCode)
                 .containsExactly("DISCOUNT_NOT_APPLICABLE_TO_INVOICE_TYPE");
         assertThat(result.total()).isEqualTo(ars("90.00"));
+    }
+
+    @Test
+    void aChargeWithoutAnEffectivePriceIsReportedAsPricelessInsteadOfFailing() {
+        InvoiceIssuingContext context = IssuingTestData.context(IssuingTestData.monthly(), Currency.ARS, null, null);
+        when(contextLoader.loadContextLockingRecipient(context.request())).thenThrow(new NoEffectivePriceException(FeeType.MONTHLY_INSTALLMENT, java.time.LocalDate.of(2026, 4, 1)));
+
+        InvoiceIssuingSimulation result = simulator(PolicySet.of(List.of())).simulateInvoiceIssuing(context.request());
+
+        assertThat(result).isInstanceOf(InvoiceIssuingSimulation.InvoiceWouldHaveNoPrice.class);
     }
 
     @Test

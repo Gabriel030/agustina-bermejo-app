@@ -32,7 +32,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 @Tag("D-129")
 @Tag("D-295")
 @Tag("D-323")
-@Tag("D-542")
+@Tag("D-547")
 class FeeSimulationServiceTest extends AbstractInvoiceSequenceTest {
     private static final YearMonth APRIL = YearMonth.of(2026, 4);
 
@@ -96,7 +96,7 @@ class FeeSimulationServiceTest extends AbstractInvoiceSequenceTest {
     }
 
     @Test
-    void theSimulatedAmountIsTheOneThatTheMonthlyRunThenIssues() {
+    void theSimulatedAmountAndDueDateAreTheOnesThatTheMonthlyRunThenIssuesEvenIfSimulatedBeforeThePeriod() {
         grantScholarshipAndCohortPromotion();
         FeeSimulation simulation = simulationService.simulateProgramEnrollmentMonth(enrollmentId, APRIL);
         InvoiceIssuingSimulation.InvoiceWouldBeIssued simulated = (InvoiceIssuingSimulation.InvoiceWouldBeIssued) monthlyInstallmentOf(simulation).simulation();
@@ -111,6 +111,11 @@ class FeeSimulationServiceTest extends AbstractInvoiceSequenceTest {
                 where l.program_enrollment_id = ? and l.fee_type = 'MONTHLY_INSTALLMENT' and l.period = ?
                 """, BigDecimal.class, enrollmentId, java.sql.Date.valueOf(APRIL.atDay(1)));
         assertThat(simulated.total().value().amount()).isEqualByComparingTo(issued);
+        java.time.LocalDate issuedDueDate = jdbcTemplate.queryForObject("""
+                select i.due_date from invoice i join invoice_line l on l.invoice_id = i.id
+                where l.program_enrollment_id = ? and l.fee_type = 'MONTHLY_INSTALLMENT' and l.period = ?
+                """, java.time.LocalDate.class, enrollmentId, java.sql.Date.valueOf(APRIL.atDay(1)));
+        assertThat(monthlyInstallmentOf(simulation).dueDate()).isEqualTo(issuedDueDate);
     }
 
     @Test
