@@ -15,7 +15,7 @@ import {
   useEnviarComisionAAprobacion,
   useHolidays,
 } from '@/features/evaluation/hooks/useEvaluationConfig';
-import { formatearFecha } from '@/lib/comisiones';
+import { formatearDiaMes, formatearFecha } from '@/lib/comisiones';
 
 function campoFecha(valor) {
   return valor ?? '';
@@ -26,7 +26,8 @@ const COLUMNAS_PARCIALES = { 1: 'sm:grid-cols-1', 2: 'sm:grid-cols-2', 3: 'sm:gr
 const MENSAJES_ERROR_CONFIGURACION = {
   EVALUATION_DATE_OUTSIDE_TERM: 'Una de las fechas cae fuera del cuatrimestre. Revisá las fechas marcadas.',
   EVALUATION_DATE_ON_HOLIDAY: 'Una de las fechas cae en un feriado. Revisá las fechas marcadas.',
-  SUBMISSION_WINDOW_CLOSED: 'Venció el plazo para enviar la configuración (inicio del cuatrimestre más los días de plazo). Si necesitás un ajuste, pedíselo a Dirección.',
+  EVALUATION_DATE_ON_SUNDAY: 'Una de las fechas cae en domingo. Revisá las fechas marcadas.',
+  FINAL_CALL_NOT_AFTER_LAST_EXAM: 'Los llamados a final tienen que ser posteriores al último parcial. Revisá las fechas marcadas.',
   INVALID_SECTION_EVALUATION_CONFIG_TRANSITION: 'La configuración ya no se puede modificar en su estado actual. Recargá la página.',
 };
 
@@ -34,12 +35,26 @@ function soloDia(fechaIso) {
   return fechaIso ? fechaIso.slice(0, 10) : null;
 }
 
-function problemaDeFecha(valor, config, feriados) {
+function esDomingo(valor) {
+  return new Date(`${valor}T00:00:00`).getDay() === 0;
+}
+
+function ultimoParcial(form) {
+  return [form.exam1Date, form.exam2Date, form.exam3Date, form.exam4Date].filter(Boolean).sort().at(-1);
+}
+
+function problemaDeFecha(campo, form, config, feriados) {
+  const valor = form[campo];
   if (!valor) return null;
   const inicio = soloDia(config.termStartDate);
   const fin = soloDia(config.termEndDate);
   if ((inicio && valor < inicio) || (fin && valor > fin)) return 'Fuera del cuatrimestre';
   if (feriados?.some((f) => f.date === valor)) return 'Cae en un feriado';
+  if (esDomingo(valor)) return 'Es domingo. Elegí otro día.';
+  const parcial = campo.startsWith('finalCall') ? ultimoParcial(form) : null;
+  if (parcial && valor <= parcial) {
+    return `El final tiene que ser posterior al último parcial (${formatearDiaMes(parcial)}).`;
+  }
   return null;
 }
 
@@ -117,10 +132,9 @@ export function DocenteConfiguracionEvaluacion() {
   const camposParcial = Array.from({ length: cantidadParciales }, (_, i) => i + 1);
   const soloLectura = !config.canEdit;
   const tieneFinal = config.hasFinal !== false;
-  const plazoVencido = config.canEdit && !config.canSubmit;
   const minimo = soloDia(config.termStartDate);
   const maximo = soloDia(config.termEndDate);
-  const errorDe = (campo) => (soloLectura ? null : problemaDeFecha(form[campo], config, feriados));
+  const errorDe = (campo) => (soloLectura ? null : problemaDeFecha(campo, form, config, feriados));
   const camposConFecha = [
     ...[1, 2, 3].slice(0, form.tpCount ?? 0).map((n) => `tp${n}DueDate`),
     ...camposParcial.map((n) => `exam${n}Date`),
@@ -317,10 +331,10 @@ export function DocenteConfiguracionEvaluacion() {
 
         {error && <div className="text-size-14 font-semibold text-danger">{error}</div>}
 
-        {plazoVencido && (
+        {config.submissionWouldBeLate && (
           <Notice tone="warning" className="text-size-12">
-            Venció el plazo para enviarla: el cuatrimestre empezó el {formatearFecha(config.termStartDate)}. Podés guardar cambios,
-            pero si necesitás que rija una configuración, pedíselo a Dirección.
+            El plazo venció el {formatearDiaMes(config.evaluationConfigDeadline)}. Podés enviarla igual: Dirección la va a ver
+            marcada como fuera de plazo.
           </Notice>
         )}
 
