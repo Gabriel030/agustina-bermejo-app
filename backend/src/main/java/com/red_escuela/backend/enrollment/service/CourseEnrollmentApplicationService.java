@@ -19,6 +19,9 @@ import com.red_escuela.backend.enrollment.exception.InvalidSectionOverridesExcep
 import com.red_escuela.backend.enrollment.exception.DniRequiredException;
 import com.red_escuela.backend.enrollment.repository.CourseEnrollmentApplicationRepository;
 import com.red_escuela.backend.identity.api.StudentFinder;
+import com.red_escuela.backend.shared.module.DebtBlockContext;
+import com.red_escuela.backend.shared.module.DebtBlockGuardPort;
+import com.red_escuela.backend.shared.module.DebtBlockOverride;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -39,13 +42,14 @@ public class CourseEnrollmentApplicationService {
     private final CourseReceiptStatusPort courseReceiptStatusPort;
     private final EntityManager entityManager;
     private final ObjectMapper objectMapper;
+    private final DebtBlockGuardPort debtBlockGuard;
 
     public CourseEnrollmentApplicationService(StudentFinder studentFinder, CourseCatalogFinder courseCatalogFinder,
             CourseEnrollmentService courseEnrollmentService,
             CourseEnrollmentApplicationRepository courseEnrollmentApplicationRepository,
             CourseAdmissionInvoicePort courseAdmissionInvoicePort, CourseAdmissionReceiptSubmissionPort courseAdmissionReceiptSubmissionPort,
             CourseReceiptStatusPort courseReceiptStatusPort, EntityManager entityManager,
-            ObjectMapper objectMapper) {
+            ObjectMapper objectMapper, DebtBlockGuardPort debtBlockGuard) {
         this.studentFinder = studentFinder;
         this.courseCatalogFinder = courseCatalogFinder;
         this.courseEnrollmentService = courseEnrollmentService;
@@ -55,6 +59,7 @@ public class CourseEnrollmentApplicationService {
         this.courseReceiptStatusPort = courseReceiptStatusPort;
         this.entityManager = entityManager;
         this.objectMapper = objectMapper;
+        this.debtBlockGuard = debtBlockGuard;
     }
 
     @Transactional
@@ -70,6 +75,8 @@ public class CourseEnrollmentApplicationService {
         if (hasReceiptPendingReview(studentId, course.getId())) {
             throw new PendingCourseEnrollmentApplicationException(studentId, course.getId());
         }
+        debtBlockGuard.verifyAllowedWhilePaying(studentId, DebtBlockContext.SUBJECT_ENROLLMENT, DebtBlockOverride.GENERAL,
+                receipt.olderInvoiceIds() == null ? List.of() : receipt.olderInvoiceIds());
 
         CourseAdmissionInvoiceView invoice = courseAdmissionInvoicePort.issueCourseAdmissionInvoice(studentId, course.getId());
         CourseEnrollmentApplication application = new CourseEnrollmentApplication();
