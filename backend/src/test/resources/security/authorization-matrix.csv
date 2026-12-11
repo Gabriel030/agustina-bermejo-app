@@ -737,3 +737,6 @@ POST,/invitation-waves/{id}/cancel,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
 POST,/invitation-waves/{id}/retry-failed,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
 GET,/people/search,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,
 GET,/me/people-search-access,DENY,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,
+GET,/reports/catalog,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
+GET,/reports/{type}/signatories,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
+PUT,/reports/{type}/signatories,DENY,DENY,DENY,DENY,DENY,DENY,ALLOW,DENY,,"{}"

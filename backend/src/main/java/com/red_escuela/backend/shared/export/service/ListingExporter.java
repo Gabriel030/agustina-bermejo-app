@@ -49,7 +49,7 @@ public class ListingExporter {
         for (int page = 1; page < pageCount; page++) {
             rows.addAll(request.pageReader().apply(page, PageResponse.MAX_SIZE).rows());
         }
-        byte[] content = fileWriter.write(new ExportTable(request.title(), request.headers(), rows), request.format());
+        byte[] content = fileWriter.write(new ExportTable(request.title(), request.headers(), rows, request.frame()), request.format());
         auditTrail.record(new AuditRecord(AuditAction.LISTING_EXPORTED, request.listing(), NO_AUDITED_ENTITY, null,
                 "filas=" + rows.size() + "; formato=" + request.format().extension()
                         + "; datos personales=" + (request.includesPersonalData() ? "sí" : "no"),
