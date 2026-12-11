@@ -39,6 +39,9 @@ public class ProgramCohort {
     @Column(name = "intake", nullable = false)
     private CohortIntake intake;
 
+    @Column(name = "code", nullable = false, length = 20, updatable = false)
+    private String code;
+
     @Column(name = "admission_start", nullable = false)
     private LocalDate admissionStart;
 
@@ -75,5 +78,12 @@ public class ProgramCohort {
         if (this.createdAt == null) {
             this.createdAt = ApplicationTime.now();
         }
+        if (this.code == null && this.intake != null && this.cursadaStart != null) {
+            this.code = baseCode(this.cursadaStart.getYear(), this.intake);
+        }
+    }
+
+    public static String baseCode(int year, CohortIntake intake) {
+        return year + "-" + (intake == CohortIntake.FIRST ? 1 : 2) + "C";
     }
 }

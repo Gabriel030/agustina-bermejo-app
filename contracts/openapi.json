@@ -14376,6 +14376,9 @@
             "format" : "date",
             "type" : "string"
           },
+          "code" : {
+            "type" : "string"
+          },
           "createdAt" : {
             "format" : "date-time",
             "type" : "string"
@@ -14405,7 +14408,7 @@
             "type" : "integer"
           }
         },
-        "required" : [ "admissionEnd", "admissionStart", "createdAt", "createdByName", "cursadaStart", "id", "intake", "planId" ],
+        "required" : [ "admissionEnd", "admissionStart", "code", "createdAt", "createdByName", "cursadaStart", "id", "intake", "planId" ],
         "type" : "object"
       },
       "ProgramElectiveGroupResponse" : {
@@ -14788,6 +14791,9 @@
             "format" : "date",
             "type" : "string"
           },
+          "code" : {
+            "type" : "string"
+          },
           "createdAt" : {
             "format" : "date-time",
             "type" : "string"
@@ -14820,7 +14826,7 @@
             "type" : "integer"
           }
         },
-        "required" : [ "admissionEnd", "admissionStart", "createdAt", "cursadaStart", "id", "intake", "planId", "programId", "termId" ],
+        "required" : [ "admissionEnd", "admissionStart", "code", "createdAt", "cursadaStart", "id", "intake", "planId", "programId", "termId" ],
         "type" : "object"
       },
       "ProgramYearBillingTemplateResponse" : {
