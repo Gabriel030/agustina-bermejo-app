@@ -239,4 +239,16 @@ class SectionReactivationAvailabilityIT extends AbstractIntegrationTest {
         assertThatCode(() -> subjectSectionService.reactivate(original.getId())).doesNotThrowAnyException();
         assertThat(subjectSectionService.get(original.getId()).getStatus()).isEqualTo(StatusType.ACTIVE);
     }
+
+    @Test
+    void anInactiveSectionHoldingTheSameClassroomAndTeacherDoesNotBlockReactivation() {
+        SubjectSection original = subjectSection(StatusType.INACTIVE, roomA, DayOfWeek.MONDAY);
+        fixtures.assignLead(original, teacher);
+        SubjectSection inactiveOther = subjectSection(StatusType.INACTIVE, roomA, DayOfWeek.MONDAY);
+        fixtures.assignLead(inactiveOther, teacher);
+        fixtures.flushAndClear();
+
+        assertThatCode(() -> subjectSectionService.reactivate(original.getId())).doesNotThrowAnyException();
+        assertThat(subjectSectionService.get(original.getId()).getStatus()).isEqualTo(StatusType.ACTIVE);
+    }
 }
