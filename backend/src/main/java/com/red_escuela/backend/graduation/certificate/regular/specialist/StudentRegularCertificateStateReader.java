@@ -63,13 +63,21 @@ public class StudentRegularCertificateStateReader {
             return response(kind, enrollmentId, StudentRegularCertificateState.UNAVAILABLE, staffConfirmationRequired, null, null,
                     unavailabilityOf(verdict), lastRejection, verdict.reasons().stream().map(RegularityReason::name).toList(), history);
         }
-        if (!staffConfirmationRequired
-                && (!overdueDebtProbe.isEnrollmentFeePaid(kind, enrollmentId) || overdueDebtProbe.hasOverdueDebt(studentId))) {
-            return response(kind, enrollmentId, StudentRegularCertificateState.UNAVAILABLE, false, null, null,
-                    RegularUnavailabilityType.PAYMENTS, lastRejection, List.of(), history);
+        if (!staffConfirmationRequired) {
+            boolean overdue = overdueDebtProbe.hasOverdueDebt(studentId);
+            if (overdue || !overdueDebtProbe.isEnrollmentFeePaid(kind, enrollmentId)) {
+                return unavailableByPayments(kind, enrollmentId, !overdue, lastRejection, history);
+            }
         }
         return response(kind, enrollmentId, StudentRegularCertificateState.AVAILABLE, staffConfirmationRequired, null, null, null,
                 lastRejection, List.of(), history);
+    }
+
+    private StudentRegularCertificateStateResponse unavailableByPayments(RegularityKind kind, Long enrollmentId,
+                                                                         boolean enrollmentFeePending, String rejectionReason,
+                                                                         List<RegularCertificateResponse> history) {
+        return new StudentRegularCertificateStateResponse(kind, enrollmentId, StudentRegularCertificateState.UNAVAILABLE, false, null,
+                null, RegularUnavailabilityType.PAYMENTS, rejectionReason, List.of(), history, enrollmentFeePending);
     }
 
     private Optional<RegularCertificateRequest> pendingOf(RegularityKind kind, Long enrollmentId) {
@@ -96,6 +104,6 @@ public class StudentRegularCertificateStateReader {
                                                             RegularUnavailabilityType unavailableType, String rejectionReason,
                                                             List<String> reasons, List<RegularCertificateResponse> history) {
         return new StudentRegularCertificateStateResponse(kind, enrollmentId, state, staffConfirmationRequired, certificate,
-                pendingRequest, unavailableType, rejectionReason, reasons, history);
+                pendingRequest, unavailableType, rejectionReason, reasons, history, false);
     }
 }

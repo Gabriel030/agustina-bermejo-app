@@ -104,8 +104,13 @@ export function DirectorRevisarConfiguracion() {
 
   return (
     <PageContainer
-      title={`${config.subjectName} · ${config.sectionName}`}
-      titleHelp={<StatusPill tone={pill.tone}>{pill.label}</StatusPill>}
+      title={[config.subjectName, config.sectionName, config.sectionCode].filter(Boolean).join(' · ')}
+      titleHelp={
+        <span className="flex flex-wrap items-center gap-2">
+          <StatusPill tone={pill.tone}>{pill.label}</StatusPill>
+          {config.submittedAfterDeadline && <StatusPill tone="warning">Fuera de plazo</StatusPill>}
+        </span>
+      }
     >
       {config.instructors?.length > 0 && (
         <div className="flex flex-wrap items-center gap-2">
@@ -237,7 +242,7 @@ export function DirectorRevisarConfiguracion() {
         onConfirmar={aprobarComision}
         resumen={
           <>
-            <div className="font-semibold">{config.subjectName} · {config.sectionName}</div>
+            <div className="font-semibold">{[config.subjectName, config.sectionName, config.sectionCode].filter(Boolean).join(' · ')}</div>
             <div>{config.tpCount ?? 0} trabajos prácticos · {cantidadParciales} parciales · 2 llamados a final</div>
           </>
         }

@@ -46,7 +46,7 @@ class AverageRoundingBeforeThresholdCharacterizationTest {
     void averageIsRoundedToTwoDecimalsBeforeComparingAgainstTheApprovalThreshold() {
         List<GradeItem> items = List.of(exam(1, "7", 1.0), exam(2, "7", 1.0), exam(3, "6.99", 1.0));
 
-        assertThat(new PromotionPolicy().approveByAggregateGrade(scheme(GradeAggregationMethod.SIMPLE_AVERAGE), items)).isPresent();
+        assertThat(new PromotionPolicy().decideByAggregateGrade(scheme(GradeAggregationMethod.SIMPLE_AVERAGE), items)).isPresent();
     }
 
     @Test

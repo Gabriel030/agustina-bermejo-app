@@ -11,6 +11,7 @@ import com.red_escuela.backend.billing.invoice.domain.Invoice;
 import com.red_escuela.backend.billing.invoice.service.ProgramAdmissionInvoiceIssuer;
 import com.red_escuela.backend.shared.module.BillingMode;
 import com.red_escuela.backend.shared.module.CurrentBillingModePort;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
@@ -23,18 +24,19 @@ class BillingProgramAdmissionInvoiceAdapterTest {
     private final Program program = mock(Program.class);
     private final ProgramCohort cohort = mock(ProgramCohort.class);
 
-    @Test
-    void returnsNoInvoiceWhenBillingIsOff() {
-        when(billingMode.currentMode()).thenReturn(BillingMode.OFF);
+    @ParameterizedTest
+    @EnumSource(value = BillingMode.class, names = {"OFF", "MIRROR"})
+    @Tag("D-546")
+    void returnsNoInvoiceOutsideFullBilling(BillingMode mode) {
+        when(billingMode.currentMode()).thenReturn(mode);
 
         assertThat(adapter.issueAdmissionInvoice(1L, program, cohort)).isEmpty();
         verifyNoInteractions(issuer);
     }
 
-    @ParameterizedTest
-    @EnumSource(value = BillingMode.class, names = {"MIRROR", "FULL"})
-    void delegatesToTheIssuerWhenBillingIsMirrorOrFull(BillingMode mode) {
-        when(billingMode.currentMode()).thenReturn(mode);
+    @Test
+    void delegatesToTheIssuerWhenBillingIsFull() {
+        when(billingMode.currentMode()).thenReturn(BillingMode.FULL);
         Invoice invoice = mock(Invoice.class);
         when(invoice.getId()).thenReturn(55L);
         when(issuer.issueAdmissionInvoice(1L, program, cohort)).thenReturn(invoice);

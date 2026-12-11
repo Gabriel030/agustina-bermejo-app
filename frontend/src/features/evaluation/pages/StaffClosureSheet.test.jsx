@@ -37,6 +37,12 @@ function rowOf(name) {
 }
 
 describe('StaffClosureSheet', () => {
+  it('offersTheSharedBackLinkToTheClosuresList', async () => {
+    renderSheet('director', confirmedSheet());
+
+    expect(await screen.findByRole('link', { name: 'Volver a Cierres de comisión' })).toHaveAttribute('href', '/director/cierres-de-comision');
+  });
+
   it('showsMissingDocumentsAndNoTeacherActionsForPreceptor', async () => {
     renderSheet('preceptor', confirmedSheet());
 

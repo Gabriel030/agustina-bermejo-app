@@ -3,7 +3,7 @@ import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/component
 import { roleLabel } from '@/features/permissions/lib/permissionGrid';
 import { staffFullName } from '@/features/permissions/lib/roleChange';
 
-export function AffectedPeopleNotice({ roleId, people, notes = [] }) {
+export function AffectedPeopleNotice({ roleId, people }) {
   const count = people.length;
   const roleName = roleLabel(roleId);
   const headline = count === 1 ? `Este cambio afecta a la persona con rol ${roleName}` : `Este cambio afecta a las ${count} personas con rol ${roleName}`;
@@ -13,15 +13,6 @@ export function AffectedPeopleNotice({ roleId, people, notes = [] }) {
         <Users className="size-4 shrink-0 text-primary" aria-hidden="true" />
         {headline}
       </p>
-      {notes.length > 0 && (
-        <ul className="flex flex-col gap-0.5 text-size-12 text-ink-soft">
-          {notes.map((entry) => (
-            <li key={entry.mode}>
-              {entry.modules.join(', ')}: {entry.note}
-            </li>
-          ))}
-        </ul>
-      )}
       {count > 0 && (
         <Collapsible>
           <CollapsibleTrigger className="group flex min-h-11 items-center gap-1.5 text-size-13 font-semibold text-primary md:min-h-8">

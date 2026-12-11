@@ -33,6 +33,7 @@ import {
 } from '@/features/academic-structure/lib/curriculumPlans';
 import { useScrollEdgeMask } from '@/hooks/useScrollEdgeMask';
 import { todayIsoDate } from '@/lib/billing';
+import { useMyModules } from '@/hooks/useMyModules';
 import { PanelAgregarMateria } from './PanelAgregarMateria';
 import { PanelCorrelativas } from './PanelCorrelativas';
 import { AniosLectivosSection } from '@/features/academic-structure/components/AniosLectivosSection';
@@ -188,7 +189,9 @@ export function CarreraDetalle() {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const requestedTab = searchParams.get('tab');
-  const activeTab = DETAIL_TABS.includes(requestedTab) ? requestedTab : 'plan';
+  const { billingEnabled } = useMyModules();
+  const visibleTabs = billingEnabled ? DETAIL_TABS : DETAIL_TABS.filter((tab) => tab !== 'anios');
+  const activeTab = visibleTabs.includes(requestedTab) ? requestedTab : 'plan';
   const {
     data: program,
     isLoading: loadingProgram,
@@ -470,7 +473,7 @@ export function CarreraDetalle() {
           >
             <TabsTrigger value="plan">Plan de estudios</TabsTrigger>
             <TabsTrigger value="versiones">Versiones</TabsTrigger>
-            <TabsTrigger value="anios">Años lectivos</TabsTrigger>
+            {billingEnabled && <TabsTrigger value="anios">Años lectivos</TabsTrigger>}
             <TabsTrigger value="cohortes">Cohortes</TabsTrigger>
           </TabsList>
 
@@ -576,11 +579,13 @@ export function CarreraDetalle() {
             <PlanVersionsTab programId={id} onViewSubjects={handleViewPlanSubjects} />
           </TabsContent>
 
-          <TabsContent value="anios">
-            <div className="mt-4">
-              <AniosLectivosSection programId={id} />
-            </div>
-          </TabsContent>
+          {billingEnabled && (
+            <TabsContent value="anios">
+              <div className="mt-4">
+                <AniosLectivosSection programId={id} />
+              </div>
+            </TabsContent>
+          )}
 
           <TabsContent value="cohortes">
             <div className="pt-2">

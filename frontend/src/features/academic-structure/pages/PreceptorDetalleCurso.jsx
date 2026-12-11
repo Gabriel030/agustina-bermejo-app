@@ -13,9 +13,9 @@ import { useCurso } from '@/hooks/useCatalogo';
 import { useCiclos, useCicloSecciones } from '@/features/academic-structure/hooks/useCiclos';
 import { ResumeCycleButton } from '@/features/academic-structure/components/ResumeCycleButton';
 import { RejectionReasonNotice } from '@/features/academic-structure/components/RejectionReasonNotice';
-import { SectionScheduleRequestAction } from '@/features/academic-structure/components/SectionScheduleRequestAction';
 import { SectionPreceptorsEditor } from '@/features/academic-structure/components/SectionPreceptorsEditor';
 import { SectionPendingScheduleNotice } from '@/features/academic-structure/components/SectionPendingScheduleNotice';
+import { SectionScheduleRequestAction } from '@/features/academic-structure/components/SectionScheduleRequestAction';
 import { formatCourseDuration } from '@/lib/courseDuration';
 
 const CICLO_STATUS_CONFIG = {
@@ -75,7 +75,7 @@ function SeccionDetalle({ ciclo }) {
         <EmptyState title="Este ciclo aún no tiene comisión cargada." className="py-4" />
       ) : (
         <div className="grid grid-cols-2 gap-x-8 gap-y-3">
-          <Campo label="Comisión" valor={seccion.name} />
+          <Campo label="Comisión" valor={[seccion.name, seccion.code].filter(Boolean).join(' · ')} />
           <Campo
             label="Cupo"
             valor={
@@ -149,7 +149,7 @@ function SeccionDetalle({ ciclo }) {
                 {preceptors.length === 0 ? 'Asignar preceptor' : 'Preceptores'}
               </Button>
             )}
-            {basePath !== '/director' && <SectionScheduleRequestAction section={seccion} cycle={ciclo} />}
+            {basePath !== '/director' && <SectionScheduleRequestAction section={seccion} cycle={ciclo} sectionKind="COURSE" />}
           </div>
           {seccion.pendingApproval && !seccion.pendingModification && (
             <div className="col-span-2">

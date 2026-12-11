@@ -1,3 +1,4 @@
+import { RepeaterMark } from '@/components/RepeaterMark';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { flexRender, getCoreRowModel, getFacetedRowModel, getFacetedUniqueValues, getFilteredRowModel, getSortedRowModel, useReactTable } from '@tanstack/react-table';
 import { ChevronDown, ChevronRight, ChevronUp, ChevronsUpDown, Lock } from 'lucide-react';
@@ -85,15 +86,18 @@ export function GradeGridTable({ students, columns = NO_COLUMNS, mode = 'course'
           const condition = GRID_CONDITION[row.original.condition];
           return (
             <div className="flex flex-col items-start gap-1">
-              <Button
-                variant="link"
-                size="inline"
-                type="button"
-                onClick={() => onOpenStudent(row.original.enrollmentId)}
-                className="text-left text-size-13 font-semibold leading-tight text-ink"
-                >
-                {`${row.original.lastname}, ${row.original.name}`}
-              </Button>
+              <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1">
+                <Button
+                  variant="link"
+                  size="inline"
+                  type="button"
+                  onClick={() => onOpenStudent(row.original.enrollmentId)}
+                  className="text-left text-size-13 font-semibold leading-tight text-ink"
+                  >
+                  {`${row.original.lastname}, ${row.original.name}`}
+                </Button>
+                <RepeaterMark attemptNumber={row.original.attemptNumber} />
+              </div>
               {condition && <StatusPill tone={condition.tone} className="px-2 py-0.5">{condition.label}</StatusPill>}
               {pendingRequirementsText(row.original.pendingRequirements) && (
                 <span className="text-size-12 text-ink-faint">{pendingRequirementsText(row.original.pendingRequirements)}</span>

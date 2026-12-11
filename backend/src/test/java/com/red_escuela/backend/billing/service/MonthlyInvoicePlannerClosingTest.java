@@ -136,7 +136,7 @@ class MonthlyInvoicePlannerClosingTest extends AbstractInvoiceSequenceTest {
     private Long monthlyOption(Career career) {
         return transactionTemplate.execute(status -> {
             PaymentPlanOption option = new PaymentPlanOption();
-            option.setProgram(entityManager.getReference(Program.class, career.programId()));
+            option.setProgramId(career.programId());
             option.setDescription("Mensual");
             option.setCadence(PaymentPlanCadence.MONTHLY);
             option.setCreatedBy(entityManager.getReference(Person.class, career.directorId()));

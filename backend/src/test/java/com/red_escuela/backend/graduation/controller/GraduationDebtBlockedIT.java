@@ -181,13 +181,14 @@ class GraduationDebtBlockedIT extends AbstractIntegrationTest {
     }
 
     @Test
-    void withBillingInMirrorModeTheNoticeSendsTheStudentToAdministrationWithoutPaymentLink() throws Exception {
+    @org.junit.jupiter.api.Tag("D-546")
+    void withBillingInMirrorModeTheLocalDebtNeitherBlocksNorNotifies() throws Exception {
         setBillingMode("MIRROR");
 
-        verifyDebt();
+        mockMvc.perform(post("/graduation-requests/" + requestId + "/verify-debt").header("Authorization", "Bearer " + adminToken))
+                .andExpect(status().is2xxSuccessful());
 
-        awaitDebtNotifications(1);
-        assertThat(debtNotifications().get(0).getMessage()).contains("administración").doesNotContain("/alumno/pagos");
+        assertStaysAt(0);
     }
 
     @Test

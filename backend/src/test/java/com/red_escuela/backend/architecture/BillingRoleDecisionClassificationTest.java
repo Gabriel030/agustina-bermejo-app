@@ -28,7 +28,6 @@ class BillingRoleDecisionClassificationTest {
             "authorization/service/AuthorizationCallerAccess.java",
             "authorization/service/DirectorAuthorizationHandler.java",
             "configuration/service/BillingActorResolver.java",
-            "configuration/usecase/CancelScheduledConfigurationVersionService.java",
             "discount/service/DiscountActorResolver.java",
             "note/service/CreditNoteActorResolver.java",
             "payment/service/PaymentActorResolver.java");
@@ -65,7 +64,7 @@ class BillingRoleDecisionClassificationTest {
 
     private static boolean declaresRoleDecision(Path file) {
         try {
-            return Files.readAllLines(file).stream().filter(line -> !line.contains("legacyRoles")).anyMatch(line -> ROLE_DECISION.matcher(line).find());
+            return Files.readAllLines(file).stream().anyMatch(line -> ROLE_DECISION.matcher(line).find());
         } catch (IOException e) {
             throw new UncheckedIOException(e);
         }

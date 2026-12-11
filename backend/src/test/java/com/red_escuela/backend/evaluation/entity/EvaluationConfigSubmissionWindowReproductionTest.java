@@ -34,7 +34,7 @@ class EvaluationConfigSubmissionWindowReproductionTest {
     }
 
     @Test
-    void submissionRemainsOpenUntilTheAnnouncedEvaluationConfigDeadline() {
+    void submissionIsOnTimeUntilTheAnnouncedEvaluationConfigDeadline() {
         SectionEvaluationConfig config = draftConfig();
         LocalDate announcedDeadline = SectionEvaluationConfigResponse.from(config, null, List.of())
                 .withEvaluationConfigDueDays(DUE_DAYS).evaluationConfigDeadline();
@@ -42,15 +42,42 @@ class EvaluationConfigSubmissionWindowReproductionTest {
 
         assertThat(announcedDeadline).isEqualTo(TERM_START.toLocalDate().plusDays(DUE_DAYS));
         assertThat(insideAnnouncedWindow.toLocalDate()).isBeforeOrEqualTo(announcedDeadline);
-        assertThat(config.withEvaluationConfigDueDays(DUE_DAYS).canBeSubmitted(insideAnnouncedWindow)).isTrue();
+        assertThat(config.withEvaluationConfigDueDays(DUE_DAYS).wouldBeMarkedLate(insideAnnouncedWindow)).isFalse();
     }
 
     @Test
-    void submissionWindowClosesTheDayAfterTheAnnouncedDeadline() {
-        SectionEvaluationConfig config = draftConfig();
+    void submissionBecomesLateTheDayAfterTheAnnouncedDeadline() {
+        SectionEvaluationConfig config = draftConfig().withEvaluationConfigDueDays(DUE_DAYS);
         LocalDateTime lastDay = TERM_START.plusDays(DUE_DAYS).withHour(23).withMinute(59);
 
-        assertThat(config.withEvaluationConfigDueDays(DUE_DAYS).canBeSubmitted(lastDay)).isTrue();
-        assertThat(config.canBeSubmitted(lastDay.plusMinutes(1))).isFalse();
+        assertThat(config.wouldBeMarkedLate(lastDay)).isFalse();
+        assertThat(config.wouldBeMarkedLate(lastDay.plusMinutes(1))).isTrue();
+    }
+
+    @Test
+    void lateMarkSetOnSubmissionIsNotRecalculatedWhenTheDeadlineChanges() {
+        SectionEvaluationConfig config = draftConfig().withEvaluationConfigDueDays(DUE_DAYS);
+
+        config.submitForApproval(TERM_START.plusDays(DUE_DAYS + 1));
+        config.withEvaluationConfigDueDays(100);
+
+        assertThat(config.isSubmittedAfterDeadline()).isTrue();
+        assertThat(config.wouldBeMarkedLate(TERM_START)).isTrue();
+    }
+
+    @Test
+    void resubmissionAfterARejectionKeepsTheMarkOfTheDraftSubmission() {
+        SectionEvaluationConfig onTime = draftConfig().withEvaluationConfigDueDays(DUE_DAYS);
+        onTime.submitForApproval(TERM_START);
+        onTime.setStatus(SectionEvaluationConfigStatus.REJECTED);
+        SectionEvaluationConfig late = draftConfig().withEvaluationConfigDueDays(DUE_DAYS);
+        late.submitForApproval(TERM_START.plusDays(DUE_DAYS + 1));
+        late.setStatus(SectionEvaluationConfigStatus.REJECTED);
+
+        onTime.submitForApproval(TERM_START.plusDays(DUE_DAYS + 30));
+        late.withEvaluationConfigDueDays(100).submitForApproval(TERM_START.plusDays(DUE_DAYS + 30));
+
+        assertThat(onTime.isSubmittedAfterDeadline()).isFalse();
+        assertThat(late.isSubmittedAfterDeadline()).isTrue();
     }
 }

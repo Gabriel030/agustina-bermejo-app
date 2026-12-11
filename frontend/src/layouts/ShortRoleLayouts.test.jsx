@@ -33,10 +33,10 @@ function barLinks() {
 }
 
 describe('short role layouts', () => {
-  it('shows the teacher entries without the unavailable home as plain links in the top bar', () => {
+  it('shows the teacher entries with the home as plain links in the top bar', () => {
     renderLayout(DocenteLayout, 'DOCENTE', '/docente/inicio');
 
-    expect(barLinks()).toEqual(['Mis comisiones', 'Tomar asistencia', 'Mesas de examen']);
+    expect(barLinks()).toEqual(['Inicio', 'Mis comisiones', 'Tomar asistencia', 'Mesas de examen']);
   });
 
   it('shows the preceptor enrollment entries under one Inscripciones group in the top bar', () => {
@@ -44,7 +44,7 @@ describe('short role layouts', () => {
 
     const bar = screen.getByRole('navigation', { name: 'Principal' });
     const labels = [...bar.children].map((node) => (node.matches('a') ? node : node.querySelector('button')).textContent);
-    expect(labels).toEqual(['Alumnos', 'Inscripciones', 'Oferta académica', 'Mesas de examen', 'Solicitudes de asistencia', 'Alumnos en riesgo', 'Períodos']);
+    expect(labels).toEqual(['Inicio', 'Alumnos', 'Inscripciones', 'Académico']);
   });
 
   it('shows the platform admin entries as plain links in the top bar without home', () => {

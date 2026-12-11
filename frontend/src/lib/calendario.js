@@ -60,6 +60,12 @@ export function indiceDelMesActual(meses) {
   return indice === -1 ? 0 : indice;
 }
 
+export function indiceDelMesDeLaPrimeraFecha(meses, eventos) {
+  const primera = eventos.map((e) => e.fecha).sort()[0];
+  const indice = primera ? meses.findIndex((m) => m.clave === aClaveMes(primera)) : -1;
+  return indice === -1 ? indiceDelMesActual(meses) : indice;
+}
+
 export function construirGrillaDeMes(anio, mes) {
   const primerDia = new Date(anio, mes, 1);
   const cantidadDias = new Date(anio, mes + 1, 0).getDate();

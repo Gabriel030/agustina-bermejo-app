@@ -1,44 +1,20 @@
-import { AlertTriangle, ChevronDown, ChevronRight, Info } from 'lucide-react';
+import { AlertTriangle, ChevronRight, Info } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { StatusPill } from '@/components/StatusPill';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { cn } from '@/lib/utils';
 import { PermissionCell } from '@/features/permissions/components/PermissionCell';
-import { PERMISSION_MODES, SENSITIVE_TOOLTIP, modeFor, moduleLabel, pluralize, roleLabel } from '@/features/permissions/lib/permissionGrid';
+import { SENSITIVE_TOOLTIP, moduleLabel, pluralize } from '@/features/permissions/lib/permissionGrid';
 
 export const GRID_COLUMNS = 'md:grid md:grid-cols-[minmax(260px,1fr)_repeat(var(--role-count),108px)] md:items-center';
 
-function ModeIndicator({ mode, role, module, onChangeMode }) {
-  const config = PERMISSION_MODES[mode];
-  const pill = (
-    <StatusPill tone={config.tone} dot>
-      <span className="sr-only">{`Modo de ${roleLabel(role)} en ${moduleLabel(module)}: `}</span>
-      {config.label}
-      {onChangeMode && <ChevronDown className="size-3" aria-hidden="true" />}
-    </StatusPill>
-  );
-  if (!onChangeMode) return <span title={config.description}>{pill}</span>;
-  return (
-    <Button
-      type="button"
-      variant="ghost"
-      title={`${config.description} Tocá para cambiar.`}
-      aria-label={`Modo de ${roleLabel(role)} en ${moduleLabel(module)}: ${config.label}. Cambiar`}
-      onClick={() => onChangeMode(role, module)}
-      className="h-auto min-h-11 rounded-full p-0 hover:bg-transparent"
-    >
-      {pill}
-    </Button>
-  );
-}
-
-export function PermissionModuleSection({ module, grid, roles, permissions, open, editable, highlighted, discrepancyCount, onToggleOpen, onChangeMode, draft, personRole }) {
+export function PermissionModuleSection({ module, roles, permissions, open, editable, onToggleOpen, draft, personRole }) {
   const total = module.permissions.length;
   const sensitiveCount = module.permissions.filter((permission) => permission.sensitive).length;
   const panelId = `permission-module-${module.module}`;
 
   return (
-    <section id={`permission-section-${module.module}`} className={cn('border-b border-border last:border-b-0', highlighted && 'outline-2 -outline-offset-2 outline-primary')} aria-label={moduleLabel(module.module)}>
+    <section className="border-b border-border last:border-b-0" aria-label={moduleLabel(module.module)}>
       <div className={cn(GRID_COLUMNS, open && 'border-b border-border md:sticky md:top-0 md:z-1 md:bg-surface')}>
         <Button
           type="button"
@@ -52,16 +28,11 @@ export function PermissionModuleSection({ module, grid, roles, permissions, open
           <span className="flex min-w-0 flex-col gap-0.5">
             <b className="text-size-14 text-ink">{moduleLabel(module.module)}</b>
             <span className="text-size-12 text-ink-faint">
-              {total} permisos
+              {pluralize(total, 'permiso', 'permisos')}
               {permissions.length !== total && ` · ${permissions.length} coinciden`}
               {sensitiveCount > 0 && ` · ${pluralize(sensitiveCount, 'sensible', 'sensibles')}`}
             </span>
           </span>
-          {discrepancyCount > 0 && (
-            <span className="ml-auto" title="Diferencias entre la regla vieja y la grilla">
-              <StatusPill tone="warning">{pluralize(discrepancyCount, 'discrepancia', 'discrepancias')}</StatusPill>
-            </span>
-          )}
         </Button>
         <div className="flex flex-wrap gap-x-4 gap-y-1.5 pb-3 pl-12 pr-3 md:contents">
           {roles.map((role) => {
@@ -74,7 +45,6 @@ export function PermissionModuleSection({ module, grid, roles, permissions, open
                   {granted}
                   <small className="font-medium text-ink-faint"> de {total}</small>
                 </span>
-                <ModeIndicator mode={modeFor(grid, role.id, module.module)} role={role.id} module={module.module} onChangeMode={editable ? onChangeMode : undefined} />
               </div>
             );
           })}

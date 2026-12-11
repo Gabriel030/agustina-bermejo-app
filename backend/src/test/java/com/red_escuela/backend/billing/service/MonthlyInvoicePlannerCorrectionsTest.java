@@ -87,7 +87,7 @@ class MonthlyInvoicePlannerCorrectionsTest extends AbstractInvoiceSequenceTest {
         Long optionId = transactionTemplate.execute(status -> {
             entityManager.createQuery("delete from PaymentPlanSelection s where s.programEnrollment.id = :id").setParameter("id", enrollment).executeUpdate();
             PaymentPlanOption option = new PaymentPlanOption();
-            option.setProgram(entityManager.getReference(Program.class, career.programId()));
+            option.setProgramId(career.programId());
             option.setDescription("Mensual");
             option.setCadence(PaymentPlanCadence.MONTHLY);
             option.setCreatedBy(entityManager.getReference(Person.class, career.directorId()));

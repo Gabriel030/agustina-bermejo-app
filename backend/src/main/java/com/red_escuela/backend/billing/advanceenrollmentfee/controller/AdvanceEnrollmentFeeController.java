@@ -28,7 +28,7 @@ public class AdvanceEnrollmentFeeController {
 
     @RequiresModule(value = RequiresModule.BILLING, minMode = BillingMode.FULL)
     @PostMapping("/program-enrollments/{id}/advance-enrollment-fee")
-    @RequiresPermission(code = "billing.request_advance_enrollment_fee", legacyRoles = "ROLE_ADMINISTRATIVO,ROLE_DIRECTOR")
+    @RequiresPermission(code = "billing.request_advance_enrollment_fee")
     public AdvanceEnrollmentFeeResponse requestForStudent(@PathVariable Long id) {
         return AdvanceEnrollmentFeeResponse.from(requestUseCase.requestForStudentAtCounter(id));
     }

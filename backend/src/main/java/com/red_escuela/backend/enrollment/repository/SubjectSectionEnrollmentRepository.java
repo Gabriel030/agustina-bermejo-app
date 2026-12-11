@@ -237,4 +237,6 @@ public interface SubjectSectionEnrollmentRepository extends JpaRepository<Subjec
 
     @Query("select new com.red_escuela.backend.enrollment.repository.ActiveEnrollmentLimitRow(e.id, e.student.id, e.subjectSection.maxAbsenceRate) from SubjectSectionEnrollment e where e.student.id in :studentIds and e.status in :statuses")
     List<ActiveEnrollmentLimitRow> findActiveLimitRowsByStudentIdIn(@Param("studentIds") java.util.Collection<Long> studentIds, @Param("statuses") java.util.Collection<EnrollmentStatus> statuses);
+
+    long countBySubjectSectionIdAndStatusInAndAttemptNumberGreaterThan(Long sectionId, Collection<EnrollmentStatus> statuses, Integer attemptNumber);
 }

@@ -1,3 +1,4 @@
+import { SectionCode } from '@/components/SectionCode';
 import { Link } from 'react-router-dom';
 import { ChevronRight } from 'lucide-react';
 import {
@@ -15,7 +16,7 @@ function StatValue({ value }) {
   return value == null ? <span className="text-ink-faint">—</span> : value;
 }
 
-function ClosureCard({ item, role }) {
+function ClosureCard({ item, role, from }) {
   const news = relativeStatusDate(item.statusDate);
   const report = reportLabel(item);
   const incomplete = item.promoteCount == null || item.toReviewCount == null;
@@ -25,6 +26,7 @@ function ClosureCard({ item, role }) {
         <div className="flex min-w-0 flex-col">
           <Link
             to={closureSheetPath(role, item)}
+            state={{ from }}
             aria-label={closureSheetLinkLabel(item)}
             className="text-size-16 font-bold text-ink after:absolute after:inset-0 after:rounded-(--r-card) after:content-[''] focus-visible:underline focus-visible:outline-none"
           >
@@ -34,6 +36,7 @@ function ClosureCard({ item, role }) {
             {item.sectionName}
             {item.termLabel && ` · ${item.termLabel}`}
           </span>
+          <SectionCode code={item.code} className="text-size-12" />
         </div>
         <ChevronRight aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-ink-faint" />
       </div>
@@ -80,11 +83,11 @@ function ClosureCard({ item, role }) {
   );
 }
 
-export function ClosureCardList({ items, role }) {
+export function ClosureCardList({ items, role, from }) {
   return (
     <div className="flex flex-col gap-3">
       {items.map((item) => (
-        <ClosureCard key={`${item.sectionKind}-${item.sectionId}`} item={item} role={role} />
+        <ClosureCard key={`${item.sectionKind}-${item.sectionId}`} item={item} role={role} from={from} />
       ))}
     </div>
   );

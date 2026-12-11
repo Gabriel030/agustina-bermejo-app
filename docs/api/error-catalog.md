@@ -115,6 +115,7 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `ENROLLMENT_FEE_NOT_PAID_FOR_TERM` | no | `EnrollmentFeeNotPaidForTermException` | enrollment |
 | `ENROLLMENT_WINDOW_CLOSED` | no | `EnrollmentWindowClosedException` | enrollment |
 | `EVALUATION_DATE_ON_HOLIDAY` | no | `EvaluationDateOnHolidayException` | evaluation |
+| `EVALUATION_DATE_ON_SUNDAY` | no | `EvaluationDateOnSundayException` | evaluation |
 | `EVALUATION_DATE_OUTSIDE_TERM` | no | `EvaluationDateOutsideTermException` | evaluation |
 | `EXAM_BOARD_DATE_IN_PAST` | no | `ExamBoardDateInPastException` | evaluation |
 | `EXAM_BOARD_DATE_ON_WEEKEND` | no | `ExamBoardDateOnWeekendException` | evaluation |
@@ -124,6 +125,7 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `EXAM_DATE_ON_HOLIDAY` | no | `ExamDateOnHolidayException` | evaluation |
 | `FEATURE_CHANGE_REASON_INVALID` | no | `FeatureChangeReasonInvalidException` | platform |
 | `FEATURE_VALUE_INVALID` | no | `FeatureValueInvalidException` | platform |
+| `FINAL_CALL_NOT_AFTER_LAST_EXAM` | no | `FinalCallNotAfterLastExamException` | evaluation |
 | `FINAL_EXAM_REQUIRES_REGULAR_STUDENT` | no | `FinalExamRequiresRegularStudentException` | evaluation |
 | `FINAL_GRADE_REQUIRES_EXAM_BOARD` | no | `FinalGradeRequiresExamBoardException` | evaluation |
 | `GATEWAY_CURRENCY_NOT_SUPPORTED` | no | `GatewayCurrencyNotSupportedException` | billing |
@@ -734,7 +736,6 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `SUBJECT_NOT_OPENABLE_FOR_SECTIONS` | no | `SubjectNotOpenableForSectionsException` | academicstructure |
 | `SUBJECT_RECURRENCE_INCOMPATIBLE_WITH_TERM` | no | `SubjectRecurrenceIncompatibleWithTermException` | academicstructure |
 | `SUBJECT_REGULAR` | no | `SubjectRegularException` | enrollment |
-| `SUBMISSION_WINDOW_CLOSED` | no | `SubmissionWindowClosedException` | evaluation |
 | `TEMPLATE_NOTHING_TO_DISCARD` | no | `TemplateNothingToDiscardException` | graduation |
 | `TEMPLATE_NOTHING_TO_PUBLISH` | no | `TemplateNothingToPublishException` | graduation |
 | `TERM_ENROLLMENT_OVERRIDE_CLOSED` | no | `TermEnrollmentOverrideClosedException` | enrollment |
@@ -766,7 +767,6 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `APPROVED_SUBJECTS_GRADE_UNAVAILABLE` | no | `ApprovedSubjectsGradeUnavailableException` | graduation |
 | `DOCUMENT_OPERATION_PENDING` | no | `DocumentOperationPendingException` | graduation |
 | `DUPLICATE_PERMISSION_GRID_CHANGE` | no | `DuplicatePermissionGridChangeException` | identity |
-| `DUPLICATE_PERMISSION_MODE_CHANGE` | no | `DuplicatePermissionModeChangeException` | identity |
 | `EQUIVALENCE_DOCUMENT_INVALID` | no | `EquivalenceDocumentInvalidException` | enrollment |
 | `EQUIVALENCE_REASON_INVALID` | no | `EquivalenceReasonInvalidException` | enrollment |
 | `EXAM_BOARD_TRIBUNAL_INSTRUCTOR_INACTIVE` | no | `ExamBoardTribunalInstructorInactiveException` | evaluation |
@@ -780,7 +780,6 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `INFORMATIVE_SESSION_NOT_SCHEDULED` | no | `InformativeSessionNotScheduledException` | enrollment |
 | `INVALID_SCORE` | no | `InvalidScoreException` | enrollment |
 | `MISSING_REQUIRED_VARIABLE` | no | `MissingRequiredVariableException` | notification |
-| `PERMISSION_MODE_NOT_ALLOWED` | no | `PermissionModeNotAllowedException` | identity |
 | `PROCEDURE_NOT_ELIGIBLE` | no | `ProcedureNotEligibleException` | graduation |
 | `SENSITIVE_PERMISSION_CONFIRMATION_REQUIRED` | no | `SensitivePermissionConfirmationRequiredException` | identity |
 | `SIGNATORY_DUPLICATED_IN_TEMPLATE` | no | `SignatoryDuplicatedInTemplateException` | graduation |
@@ -959,6 +958,10 @@ Se asume idempotentes por contrato HTTP los PUT y DELETE. Los POST y PATCH de ab
 | POST | `/course-sections/{id}/deactivate` | `CourseSectionController#deactivate` |
 | POST | `/course-sections/{id}/grade-items/publish` | `GradePublicationController#publishCourseSectionGradeItem` |
 | POST | `/course-sections/{id}/instructors` | `CourseSectionController#assignInstructor` |
+| POST | `/course-sections/{id}/modification-request` | `CourseSectionModificationController#requestCourseSectionModification` |
+| POST | `/course-sections/{id}/modification-request/approve` | `CourseSectionModificationController#approveCourseSectionModification` |
+| POST | `/course-sections/{id}/modification-request/preview` | `CourseSectionModificationController#previewCourseSectionModification` |
+| POST | `/course-sections/{id}/modification-request/reject` | `CourseSectionModificationController#rejectCourseSectionModification` |
 | POST | `/course-sections/{sectionId}/announcements` | `AnnouncementController#createForCourseSection` |
 | POST | `/course-sections/{sectionId}/audience-preview` | `AnnouncementController#previewForCourseSection` |
 | POST | `/course-subjects/{id}/activate` | `CourseSubjectController#reactivate` |

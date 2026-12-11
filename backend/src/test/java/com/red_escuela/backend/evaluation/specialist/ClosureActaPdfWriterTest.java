@@ -65,7 +65,7 @@ class ClosureActaPdfWriterTest {
         var long_sheet = new com.red_escuela.backend.evaluation.dto.ClosureSheetResponse(sheet.closureId(), sheet.sectionId(),
                 sheet.sectionName(), sheet.subjectName(), sheet.programName(), sheet.termLabel(), sheet.termEndDate(), sheet.instructors(),
                 sheet.status(), sheet.availability(), sheet.scheme(), sheet.columns(), many, sheet.summary(), sheet.reportNumber(),
-                sheet.closedAt(), sheet.reportVersion(), sheet.book(), sheet.folio());
+                sheet.closedAt(), sheet.reportVersion(), sheet.book(), sheet.folio(), sheet.code());
 
         byte[] content = writer.write(long_sheet);
 

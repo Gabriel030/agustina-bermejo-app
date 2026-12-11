@@ -32,14 +32,23 @@ describe('PermissionsPage for a subdirector (read-only grid)', () => {
     expect(screen.queryByText(/Cada cambio pide un motivo/)).not.toBeInTheDocument();
   });
 
-  it('offers no edit controls and hides the discrepancies tab', async () => {
+  it('offers no edit controls', async () => {
     serveReadOnlyGrid();
     renderWithProviders(<PermissionsPage />);
 
     await screen.findByText('Estás viendo la grilla en modo lectura.');
     expect(screen.queryByRole('checkbox')).not.toBeInTheDocument();
-    expect(screen.queryByRole('tab', { name: /Discrepancias/ })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Revisar y guardar' })).not.toBeInTheDocument();
+  });
+
+  it('hides the tab list when the only view is by role', async () => {
+    serveReadOnlyGrid();
+    renderWithProviders(<PermissionsPage />);
+
+    expect(await screen.findByText('Estás viendo la grilla en modo lectura.')).toBeInTheDocument();
+    expect(screen.queryByRole('tablist')).not.toBeInTheDocument();
+    expect(screen.queryByRole('tabpanel', { hidden: true })).not.toBeInTheDocument();
+    expect(screen.getByRole('region', { name: 'Permisos por módulo y rol' })).toBeInTheDocument();
   });
 
   it('hides the by person tab and never requests staff data', async () => {
@@ -52,7 +61,6 @@ describe('PermissionsPage for a subdirector (read-only grid)', () => {
 
     await screen.findByText('Estás viendo la grilla en modo lectura.');
     expect(screen.queryByRole('tab', { name: 'Por persona' })).not.toBeInTheDocument();
-    expect(screen.getByRole('tab', { name: 'Por rol' })).toHaveAttribute('aria-selected', 'true');
     expect(staffRequests).toEqual([]);
     server.events.removeAllListeners();
   });
@@ -66,7 +74,7 @@ describe('PermissionsPage for a subdirector (read-only grid)', () => {
     renderWithProviders(<PermissionsPage />, { route: '/subdirector/permisos?persona=31' });
 
     await screen.findByText('Estás viendo la grilla en modo lectura.');
-    expect(screen.getByRole('tab', { name: 'Por rol' })).toHaveAttribute('aria-selected', 'true');
+    expect(screen.queryByRole('tablist')).not.toBeInTheDocument();
     expect(screen.queryByText('Su rol')).not.toBeInTheDocument();
     expect(staffRequests).toEqual([]);
     server.events.removeAllListeners();

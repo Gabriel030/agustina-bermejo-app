@@ -5,7 +5,7 @@ export const routes = {
   public: [],
   shared: [],
   role: [
-    { roles: ['director'], path: 'backups', element: <BackupsPage viewer="director" /> },
-    { roles: ['platform_admin'], path: 'backups', element: <BackupsPage viewer="platform_admin" /> },
+    { roles: ['director'], path: 'backups', trail: [['Backups']], element: <BackupsPage viewer="director" /> },
+    { roles: ['platform_admin'], path: 'backups', trail: [['Backups']], element: <BackupsPage viewer="platform_admin" /> },
   ],
 };

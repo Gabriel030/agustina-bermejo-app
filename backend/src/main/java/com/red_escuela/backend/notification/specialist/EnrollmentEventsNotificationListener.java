@@ -1,5 +1,7 @@
 package com.red_escuela.backend.notification.specialist;
 
+import com.red_escuela.backend.shared.module.CurrentBillingModePort;
+import com.red_escuela.backend.shared.module.BillingMode;
 import com.red_escuela.backend.notification.domain.EnrollmentFeeExemptionRevokedNotification;
 import com.red_escuela.backend.notification.domain.EnrollmentFeeExemptionGrantedNotification;
 import com.red_escuela.backend.notification.domain.DirectorApprovalRequestRejectedNotification;
@@ -27,11 +29,14 @@ public class EnrollmentEventsNotificationListener {
     private final ProcessedEffectGuard effectGuard;
     private final ApplicationEventPublisher eventPublisher;
     private final EntityManager entityManager;
+    private final CurrentBillingModePort billingMode;
 
-    public EnrollmentEventsNotificationListener(ProcessedEffectGuard effectGuard, ApplicationEventPublisher eventPublisher, EntityManager entityManager) {
+    public EnrollmentEventsNotificationListener(ProcessedEffectGuard effectGuard, ApplicationEventPublisher eventPublisher, EntityManager entityManager,
+                                              CurrentBillingModePort billingMode) {
         this.effectGuard = effectGuard;
         this.eventPublisher = eventPublisher;
         this.entityManager = entityManager;
+        this.billingMode = billingMode;
     }
 
     @ApplicationModuleListener
@@ -53,11 +58,17 @@ public class EnrollmentEventsNotificationListener {
 
     @ApplicationModuleListener
     public void notifyFeeExemptionGranted(EnrollmentFeeExemptionGrantedEvent event) {
+        if (billingMode.currentMode() != BillingMode.FULL) {
+            return;
+        }
         effectGuard.runEffectOnce(DerivedEventIdentity.of(event), NOTIFY_FEE_EXEMPTION_GRANTED_HANDLER, () -> eventPublisher.publishEvent(new EnrollmentFeeExemptionGrantedNotification(event.programEnrollmentId(), personOf(event.studentPersonId()))));
     }
 
     @ApplicationModuleListener
     public void notifyFeeExemptionRevoked(EnrollmentFeeExemptionRevokedEvent event) {
+        if (billingMode.currentMode() != BillingMode.FULL) {
+            return;
+        }
         effectGuard.runEffectOnce(DerivedEventIdentity.of(event), NOTIFY_FEE_EXEMPTION_REVOKED_HANDLER, () -> eventPublisher.publishEvent(new EnrollmentFeeExemptionRevokedNotification(event.programEnrollmentId(), personOf(event.studentPersonId()))));
     }
 

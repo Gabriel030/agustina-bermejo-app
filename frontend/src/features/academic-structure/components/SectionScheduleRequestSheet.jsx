@@ -11,6 +11,7 @@ import { describeError } from '@/api/describeError';
 import { cn } from '@/lib/utils';
 import { useClassrooms } from '@/features/academic-structure/hooks/useClassrooms';
 import { useRequestSectionModification } from '@/features/academic-structure/hooks/useRequestSectionModification';
+import { DEFAULT_SECTION_KIND } from '@/features/academic-structure/lib/sectionScheduleApprovals';
 import { ClassroomModuleSelector } from '@/features/academic-structure/components/ClassroomModuleSelector';
 import { WEEKDAYS } from '@/features/academic-structure/lib/classroomAvailability';
 import {
@@ -110,16 +111,17 @@ function ScheduleDiffTable({ rows }) {
   );
 }
 
-export function SectionScheduleRequestSheet({ section, cycleId, open, onClose }) {
+export function SectionScheduleRequestSheet({ section, cycleId, open, onClose, sectionKind = DEFAULT_SECTION_KIND }) {
   const compact = useMediaQuery('(max-width: 767px)');
   const shift = shiftForSection(section);
   const { data: classrooms = [] } = useClassrooms();
-  const mutation = useRequestSectionModification(cycleId);
+  const mutation = useRequestSectionModification(cycleId, sectionKind);
   const [step, setStep] = useState('edit');
   const [drafts, setDrafts] = useState(() => slotsToDrafts(section.slots ?? [], shift));
   const [nextKey, setNextKey] = useState(() => (section.slots ?? []).length);
   const [serverError, setServerError] = useState(null);
   const reviewHeadingRef = useRef(null);
+  const hasCurrentSlots = (section.slots ?? []).length > 0;
 
   useEffect(() => {
     if (step === 'review') reviewHeadingRef.current?.focus();
@@ -173,11 +175,15 @@ export function SectionScheduleRequestSheet({ section, cycleId, open, onClose })
             </p>
             <div className="rounded-control bg-surface/50 px-4 py-3">
               <p className="text-size-12 font-medium uppercase tracking-wide text-ink-faint">Horario actual</p>
-              <ul className="mt-1 flex flex-col gap-0.5 text-size-13 text-ink">
-                {(section.slots ?? []).map((slot, index) => (
-                  <li key={index}>{formatSlot(slot)}</li>
-                ))}
-              </ul>
+              {hasCurrentSlots ? (
+                <ul className="mt-1 flex flex-col gap-0.5 text-size-13 text-ink">
+                  {section.slots.map((slot, index) => (
+                    <li key={index}>{formatSlot(slot)}</li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="mt-1 text-size-13 text-ink-soft">Sin horario cargado</p>
+              )}
             </div>
             <h3 className="font-heading text-size-15 font-semibold text-ink">Horario nuevo</h3>
             {drafts.map((draft, index) => (
@@ -205,7 +211,9 @@ export function SectionScheduleRequestSheet({ section, cycleId, open, onClose })
             )}
             {errors.length === 0 && !changed && (
               <p role="status" className="text-size-12 text-ink-faint">
-                No hay cambios respecto del horario actual. Modificá una franja para continuar.
+                {hasCurrentSlots
+                  ? 'No hay cambios respecto del horario actual. Modificá una franja para continuar.'
+                  : 'Agregá la primera franja para continuar.'}
               </p>
             )}
             <div className="flex justify-end gap-2">

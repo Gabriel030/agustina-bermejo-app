@@ -1,7 +1,7 @@
 import { useCallback, useState } from 'react';
-import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { useLocation, useParams, useSearchParams } from 'react-router-dom';
 import { toast } from '@/components/ui/toast-store';
-import { ArrowLeft } from 'lucide-react';
+import { BackLink } from '@/components/BackLink';
 import { PageContainer } from '@/components/PageContainer';
 import { PageTitle } from '@/components/PageTitle';
 import { Card } from '@/components/Card';
@@ -10,7 +10,6 @@ import { StatusPill } from '@/components/StatusPill';
 import { Notice } from '@/components/Notice';
 import { LoadErrorState } from '@/components/LoadErrorState';
 import { describeError } from '@/api/describeError';
-import { Button } from '@/components/ui/button';
 import { formatearFecha } from '@/lib/comisiones';
 import {
   useApproveClosure,
@@ -20,6 +19,7 @@ import {
   useReopenClosure,
   useRevokeClosureException,
 } from '../hooks/useClosureSheet';
+import { closureBackTarget } from '../lib/closureList';
 import { CLOSURE_STATUS, STAFF_STATUS_DESCRIPTION, activeStudents, columnLabel, toggleResultKpi, unpublishedColumns, withdrawnCount } from '../lib/closureSheet';
 import { ClosureActionBar } from '../components/ClosureActionBar';
 import { ClosureNoAbsenceLimitNotice } from '../components/ClosureNoAbsenceLimitNotice';
@@ -53,7 +53,7 @@ function ReportLine({ sheet }) {
 
 export function StaffClosureSheet({ role }) {
   const { sectionId } = useParams();
-  const navigate = useNavigate();
+  const location = useLocation();
   const [searchParams] = useSearchParams();
   const kind = searchParams.get('type') === 'COURSE' ? 'COURSE' : 'PROGRAM';
   const { data: sheet, isLoading, isError, error, refetch } = useClosureSheet(sectionId, kind);
@@ -65,7 +65,7 @@ export function StaffClosureSheet({ role }) {
   const [columnFilters, setColumnFilters] = useState([]);
   const [prerequisitesFor, setPrerequisitesFor] = useState(null);
   const closePrerequisites = useCallback(() => setPrerequisitesFor(null), []);
-  const goBack = useCallback(() => navigate(-1), [navigate]);
+  const back = closureBackTarget(role, location.state?.from);
   const isDirector = role === 'director';
   const mutationPending = approve.isPending || reopen.isPending || grant.isPending || revoke.isPending;
 
@@ -109,9 +109,7 @@ export function StaffClosureSheet({ role }) {
   return (
     <PageContainer>
       <div className="flex flex-col gap-2">
-        <Button type="button" variant="ghost" className="min-h-11 md:min-h-8 w-fit px-0" onClick={goBack}>
-          <ArrowLeft className="size-4" /> Volver
-        </Button>
+        <BackLink to={back.to} label={back.label} />
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-3">
             <PageTitle>Cierre de comisión</PageTitle>
@@ -124,7 +122,7 @@ export function StaffClosureSheet({ role }) {
           />
         </div>
         <p className="text-size-14 text-ink-soft">
-          {[sheet.subjectName, sheet.sectionName, sheet.programName, sheet.termLabel].filter(Boolean).join(' · ')}
+          {[sheet.subjectName, sheet.sectionName, sheet.code, sheet.programName, sheet.termLabel].filter(Boolean).join(' · ')}
           {sheet.termEndDate ? ` (cierra ${formatearFecha(sheet.termEndDate)})` : ''}
         </p>
         <p className="text-size-12 text-ink-faint">{STAFF_STATUS_DESCRIPTION[sheet.status]}</p>

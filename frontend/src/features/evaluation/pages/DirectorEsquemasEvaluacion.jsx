@@ -26,9 +26,9 @@ function enEscala(valor) {
 }
 
 function problemaDelEsquema(form) {
-  const notas = [form.minRegularGrade, form.minApprovalGrade, ...(form.esPromocional && form.promotionMinGrade !== '' ? [form.promotionMinGrade] : [])];
+  const notas = [form.minRegularGrade, form.minApprovalGrade, ...(form.hasFinal && form.esPromocional && form.promotionMinGrade !== '' ? [form.promotionMinGrade] : [])];
   if (!notas.every(enEscala)) return 'Las notas van de 1 a 10.';
-  if (form.esPromocional && form.promotionMinGrade !== '') {
+  if (form.hasFinal && form.esPromocional && form.promotionMinGrade !== '') {
     const corte = Number(form.promotionMinGrade);
     if (corte < Number(form.minApprovalGrade) || corte < Number(form.minRegularGrade)) {
       return 'La nota de promoción no puede ser menor que la de aprobación ni que la de regularidad.';
@@ -44,8 +44,8 @@ function formDesdeEsquema(esquema) {
     hasFinal: esquema.hasFinal,
     minRegularGrade: esquema.minRegularGrade,
     minApprovalGrade: esquema.minApprovalGrade,
-    esPromocional: esquema.promotionMinGrade != null,
-    promotionMinGrade: esquema.promotionMinGrade ?? '',
+    esPromocional: esquema.hasFinal && esquema.promotionMinGrade != null,
+    promotionMinGrade: esquema.hasFinal ? (esquema.promotionMinGrade ?? '') : '',
   };
 }
 
@@ -113,7 +113,7 @@ export function DirectorEsquemasEvaluacion() {
       aggregationMethod: editando?.aggregationMethod ?? 'SIMPLE_AVERAGE',
       minRegularGrade: Number(form.minRegularGrade),
       minApprovalGrade: Number(form.minApprovalGrade),
-      promotionMinGrade: form.esPromocional ? Number(form.promotionMinGrade) : null,
+      promotionMinGrade: form.hasFinal && form.esPromocional ? Number(form.promotionMinGrade) : null,
       notes: editando?.notes ?? null,
     };
     try {
@@ -158,7 +158,7 @@ export function DirectorEsquemasEvaluacion() {
                 <div className="text-size-13-5 font-semibold text-ink">{e.name}</div>
                 <div className="text-size-13 font-semibold text-ink">{e.minRegularGrade}</div>
                 <div className="text-size-13 font-semibold text-ink">{e.minApprovalGrade}</div>
-                <div className="text-size-13 font-semibold text-ink">{e.promotionMinGrade ? `Desde ${e.promotionMinGrade}` : 'No ofrece'}</div>
+                <div className="text-size-13 font-semibold text-ink">{e.hasFinal && e.promotionMinGrade ? `Desde ${e.promotionMinGrade}` : 'No ofrece'}</div>
                 <div className="flex flex-wrap items-center gap-2">
                   <StatusPill tone={e.inUse ? 'warning' : 'success'}>{e.inUse ? 'En uso' : 'Editable'}</StatusPill>
                   {!e.inUse && (
@@ -183,10 +183,10 @@ export function DirectorEsquemasEvaluacion() {
           </Campo>
 
           <div className="grid grid-cols-2 gap-3">
-            <Campo label="Mínimo para la cursada regular" htmlFor="esquema-regular">
+            <Campo label={form.hasFinal ? 'Mínimo para la cursada regular' : 'Nota mínima de cada TP'} htmlFor="esquema-regular">
               <Input id="esquema-regular" type="number" step="0.1" min="0" max="10" value={form.minRegularGrade} onChange={(e) => setForm((f) => ({ ...f, minRegularGrade: e.target.value }))} />
             </Campo>
-            <Campo label="Nota para aprobar el final" htmlFor="esquema-aprobar">
+            <Campo label={form.hasFinal ? 'Nota para aprobar el final' : 'Nota para aprobar la materia'} htmlFor="esquema-aprobar">
               <Input id="esquema-aprobar" type="number" step="0.1" min="0" max="10" value={form.minApprovalGrade} onChange={(e) => setForm((f) => ({ ...f, minApprovalGrade: e.target.value }))} />
             </Campo>
           </div>
@@ -203,31 +203,35 @@ export function DirectorEsquemasEvaluacion() {
             <ChipSelector
               opciones={[{ value: true, label: 'Sí' }, { value: false, label: 'No' }]}
               valor={form.hasFinal}
-              onChange={(v) => setForm((f) => ({ ...f, hasFinal: v }))}
+              onChange={(v) => setForm((f) => ({ ...f, hasFinal: v, ...(v ? {} : { esPromocional: false, promotionMinGrade: '' }) }))}
             />
           </Campo>
 
-          <Campo label="¿Es promocional?">
-            <div className="flex items-center gap-3">
-              <ChipSelector
-                opciones={[{ value: true, label: 'Sí' }, { value: false, label: 'No' }]}
-                valor={form.esPromocional}
-                onChange={(v) => setForm((f) => ({ ...f, esPromocional: v }))}
-              />
-              {form.esPromocional && (
-                <Input
-                  type="number"
-                  step="0.1"
-                  min="0"
-                  max="10"
-                  placeholder="Nota de corte"
-                  value={form.promotionMinGrade}
-                  onChange={(e) => setForm((f) => ({ ...f, promotionMinGrade: e.target.value }))}
-                  className="w-32"
+          {form.hasFinal ? (
+            <Campo label="¿Es promocional?">
+              <div className="flex items-center gap-3">
+                <ChipSelector
+                  opciones={[{ value: true, label: 'Sí' }, { value: false, label: 'No' }]}
+                  valor={form.esPromocional}
+                  onChange={(v) => setForm((f) => ({ ...f, esPromocional: v }))}
                 />
-              )}
-            </div>
-          </Campo>
+                {form.esPromocional && (
+                  <Input
+                    type="number"
+                    step="0.1"
+                    min="0"
+                    max="10"
+                    placeholder="Nota de corte"
+                    value={form.promotionMinGrade}
+                    onChange={(e) => setForm((f) => ({ ...f, promotionMinGrade: e.target.value }))}
+                    className="w-32"
+                  />
+                )}
+              </div>
+            </Campo>
+          ) : (
+            <div className="text-size-12 text-ink-faint">Sin examen final hay una sola nota de aprobación: el alumno aprueba si el promedio llega a esa nota (por ejemplo 7 si es promocionable, 4 si no) y desaprueba si no llega.</div>
+          )}
 
           {problema && <div className="text-size-14 font-semibold text-danger">{problema}</div>}
           {error && <div className="text-size-14 font-semibold text-danger">{error}</div>}

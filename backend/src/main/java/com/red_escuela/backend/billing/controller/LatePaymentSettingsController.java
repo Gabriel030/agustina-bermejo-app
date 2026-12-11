@@ -30,7 +30,7 @@ public class LatePaymentSettingsController {
     @RequiresModule(value = RequiresModule.BILLING, minMode = BillingMode.FULL)
     @PostMapping("/late-payment-settings")
     @ResponseStatus(HttpStatus.CREATED)
-    @RequiresPermission(code = "billing.set_late_payment_settings", legacyRoles = "ROLE_DIRECTOR")
+    @RequiresPermission(code = "billing.set_late_payment_settings")
     public LatePaymentSettingsResponse create(@Valid @RequestBody CreateLatePaymentSettingsRequest request) {
         return LatePaymentSettingsResponse.from(createLatePaymentSettingsUseCase.create(request));
     }

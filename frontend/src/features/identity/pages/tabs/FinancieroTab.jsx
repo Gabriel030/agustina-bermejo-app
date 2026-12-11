@@ -10,6 +10,7 @@ import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
 import { RefundsSection, StudentDiscountsSection } from '@/features/billing';
+import { useMyModules } from '@/hooks/useMyModules';
 import {
   useInscripcionesACarrera,
   useInscripcionesACurso,
@@ -245,6 +246,7 @@ function EnrollmentFinance({ studentId, roleBase }) {
   const programs = useInscripcionesACarrera(studentId);
   const courses = useInscripcionesACurso(studentId);
   const [selectedKey, setSelectedKey] = useState(null);
+  const { billingMode } = useMyModules();
   const options = useMemo(() => buildEnrollmentOptions(programs.data, courses.data), [programs.data, courses.data]);
 
   if (programs.isLoading || courses.isLoading) {
@@ -262,7 +264,7 @@ function EnrollmentFinance({ studentId, roleBase }) {
   return (
     <>
       <EnrollmentSelector options={options} value={selected.key} onChange={setSelectedKey} />
-      {selected.kind === 'program' && selected.active && <MatriculaDeInscripcion inscripcion={selected.raw} />}
+      {billingMode === 'FULL' && selected.kind === 'program' && selected.active && <MatriculaDeInscripcion inscripcion={selected.raw} />}
       <StudentDiscountsSection key={selected.key} studentId={studentId} enrollment={{ kind: selected.kind, id: selected.id }} roleBase={roleBase} />
     </>
   );

@@ -90,14 +90,14 @@ public class MonthlyInvoiceRunController {
 
     @RequiresModule(value = RequiresModule.BILLING, minMode = BillingMode.FULL)
     @PostMapping("/{monthlyRunId}/items/{itemId}/retries")
-    @RequiresPermission(code = "billing.retry_draft_invoice_items", legacyRoles = "ROLE_ADMINISTRATIVO,ROLE_DIRECTOR")
+    @RequiresPermission(code = "billing.retry_draft_invoice_items")
     public MonthlyInvoiceRunItemResponse retryItem(@PathVariable Long monthlyRunId, @PathVariable Long itemId) {
         return manualRetryUseCase.retryMonthlyInvoiceRunItemManually(monthlyRunId, itemId);
     }
 
     @RequiresModule(value = RequiresModule.BILLING, minMode = BillingMode.FULL)
     @PostMapping("/{monthlyRunId}/draft-invoices/approvals")
-    @RequiresPermission(code = "billing.approve_draft_invoices", legacyRoles = "ROLE_ADMINISTRATIVO,ROLE_DIRECTOR")
+    @RequiresPermission(code = "billing.approve_draft_invoices")
     public DraftInvoiceBatchResponse approveDraftInvoices(@PathVariable Long monthlyRunId, @RequestHeader("Idempotency-Key") String idempotencyKey,
                                                           @Valid @RequestBody ApproveDraftInvoicesRequest request) {
         return approveDraftsUseCase.approveDraftInvoicesOfRun(monthlyRunId, request.invoiceIds(), idempotencyKey);
@@ -105,7 +105,7 @@ public class MonthlyInvoiceRunController {
 
     @RequiresModule(value = RequiresModule.BILLING, minMode = BillingMode.FULL)
     @PostMapping("/{monthlyRunId}/draft-invoices/discards")
-    @RequiresPermission(code = "billing.discard_draft_invoices", legacyRoles = "ROLE_ADMINISTRATIVO,ROLE_DIRECTOR")
+    @RequiresPermission(code = "billing.discard_draft_invoices")
     public DraftInvoiceBatchResponse discardDraftInvoices(@PathVariable Long monthlyRunId, @Valid @RequestBody DiscardDraftInvoicesRequest request) {
         return discardDraftsUseCase.discardDraftInvoicesOfRun(monthlyRunId, request.invoiceIds(), request.reason());
     }

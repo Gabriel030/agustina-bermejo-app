@@ -5,6 +5,10 @@ import com.red_escuela.backend.testsupport.TermFixtures;
 import com.red_escuela.backend.academicstructure.entity.AcademicOfferingCycle;
 import com.red_escuela.backend.academicstructure.entity.AcademicOfferingCycleStatus;
 import com.red_escuela.backend.academicstructure.entity.Classroom;
+import com.red_escuela.backend.academicstructure.entity.Course;
+import com.red_escuela.backend.academicstructure.entity.CourseSubject;
+import com.red_escuela.backend.academicstructure.entity.CourseSubjectSection;
+import com.red_escuela.backend.academicstructure.entity.TeachingMode;
 import com.red_escuela.backend.academicstructure.entity.ProgramSubject;
 import com.red_escuela.backend.academicstructure.entity.Instructor;
 import com.red_escuela.backend.academicstructure.domain.InstructorRole;
@@ -134,6 +138,56 @@ public class CycleTestFixtures {
         cycle.setCreatedAt(LocalDateTime.of(2026, 9, 1, 10, 0));
         entityManager.persist(cycle);
         return cycle;
+    }
+
+    public Course course(Term term) {
+        Course course = new Course();
+        course.setName("Curso " + UUID.randomUUID());
+        course.setTerm(term);
+        course.setCapacity(20);
+        course.setIsActive(StatusType.ACTIVE);
+        course.setTeachingMode(TeachingMode.ONLINE);
+        entityManager.persist(course);
+        return course;
+    }
+
+    public AcademicOfferingCycle courseCycle(Course course, Term term, AcademicOfferingCycleStatus status) {
+        AcademicOfferingCycle cycle = new AcademicOfferingCycle();
+        cycle.setCourse(course);
+        cycle.setTerm(term);
+        cycle.setStatus(status);
+        cycle.setCreatedBy(person());
+        cycle.setCreatedAt(LocalDateTime.of(2026, 9, 1, 10, 0));
+        entityManager.persist(cycle);
+        return cycle;
+    }
+
+    public CourseSubjectSection courseSection(Course course, Term term, AcademicOfferingCycle cycle) {
+        CourseSubject module = new CourseSubject();
+        module.setCourse(course);
+        module.setName("Módulo " + UUID.randomUUID());
+        module.setStatus(StatusType.ACTIVE);
+        entityManager.persist(module);
+        CourseSubjectSection section = new CourseSubjectSection();
+        section.setName("Comisión " + UUID.randomUUID());
+        section.setCourseSubject(module);
+        section.setTerm(term);
+        section.setCapacity(20);
+        section.setStatus(StatusType.ACTIVE);
+        section.setAcademicOfferingCycle(cycle);
+        entityManager.persist(section);
+        return section;
+    }
+
+    public SectionScheduleSlot courseSlot(CourseSubjectSection section, Classroom classroom, DayOfWeek day, LocalTime start, LocalTime end) {
+        SectionScheduleSlot slot = new SectionScheduleSlot();
+        slot.setCourseSection(section);
+        slot.setClassroom(classroom);
+        slot.setDayOfWeek(day);
+        slot.setStartTime(start);
+        slot.setEndTime(end);
+        entityManager.persist(slot);
+        return slot;
     }
 
     public SubjectSection section(Subject subject, Term term, StatusType status, AcademicOfferingCycle cycle) {

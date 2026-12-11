@@ -55,7 +55,7 @@ public class PreceptorCoverageTargetLookup implements PreceptorCoverageTargetPor
     private Map<Long, PreceptorCoverageTargetDescription> describeSubjectSections(Collection<Long> ids) {
         Map<Long, PreceptorCoverageTargetDescription> descriptions = new HashMap<>();
         subjectSectionRepository.findAllById(ids).forEach(section -> descriptions.put(section.getId(),
-                new PreceptorCoverageTargetDescription(section.getName(), section.getSubject().getName())));
+                new PreceptorCoverageTargetDescription(section.getName(), section.getSubject().getName(), section.getCode())));
         return descriptions;
     }
 
@@ -63,7 +63,8 @@ public class PreceptorCoverageTargetLookup implements PreceptorCoverageTargetPor
         Map<Long, PreceptorCoverageTargetDescription> descriptions = new HashMap<>();
         courseSectionRepository.findAllById(ids).forEach(section -> descriptions.put(section.getId(),
                 new PreceptorCoverageTargetDescription(section.getName(),
-                        section.getCourseSubject().getCourse().getName() + " - " + section.getCourseSubject().getName())));
+                        section.getCourseSubject().getCourse().getName() + " - " + section.getCourseSubject().getName(),
+                        section.getCode())));
         return descriptions;
     }
 

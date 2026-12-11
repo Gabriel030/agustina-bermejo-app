@@ -9,7 +9,7 @@ import com.red_escuela.backend.billing.payment.dto.StudentPaymentResponse;
 import com.red_escuela.backend.billing.payment.usecase.ListStudentPaymentsUseCase;
 import com.red_escuela.backend.billing.payment.usecase.PreviewCashPaymentUseCase;
 import com.red_escuela.backend.billing.payment.usecase.RegisterCashPaymentUseCase;
-import com.red_escuela.backend.identity.specialist.CurrentStudentService;
+import com.red_escuela.backend.identity.api.CurrentActorFinder;
 import com.red_escuela.backend.shared.module.BillingMode;
 import com.red_escuela.backend.shared.module.RequiresModule;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
@@ -33,20 +33,20 @@ public class StudentPaymentController {
     private final RegisterCashPaymentUseCase registerCashPaymentUseCase;
     private final PreviewCashPaymentUseCase previewCashPaymentUseCase;
     private final ListStudentPaymentsUseCase listStudentPaymentsUseCase;
-    private final CurrentStudentService currentStudentService;
+    private final CurrentActorFinder currentActorFinder;
 
     public StudentPaymentController(RegisterCashPaymentUseCase registerCashPaymentUseCase, PreviewCashPaymentUseCase previewCashPaymentUseCase,
-                                    ListStudentPaymentsUseCase listStudentPaymentsUseCase, CurrentStudentService currentStudentService) {
+                                    ListStudentPaymentsUseCase listStudentPaymentsUseCase, CurrentActorFinder currentActorFinder) {
         this.registerCashPaymentUseCase = registerCashPaymentUseCase;
         this.previewCashPaymentUseCase = previewCashPaymentUseCase;
         this.listStudentPaymentsUseCase = listStudentPaymentsUseCase;
-        this.currentStudentService = currentStudentService;
+        this.currentActorFinder = currentActorFinder;
     }
 
     @RequiresModule(value = RequiresModule.BILLING, minMode = BillingMode.FULL)
     @PostMapping("/students/{studentId}/cash-payments")
     @ResponseStatus(HttpStatus.CREATED)
-    @RequiresPermission(code = "billing.register_cash_payment", legacyRoles = "ROLE_ADMINISTRATIVO,ROLE_DIRECTOR")
+    @RequiresPermission(code = "billing.register_cash_payment")
     @ApiResponses({
             @ApiResponse(responseCode = "400", description = "IDEMPOTENCY_KEY_INVALID, CASH_PAYMENT_AMOUNT_INVALID, CASH_PAYMENT_RECEIPT_NUMBER_INVALID, PAYMENT_DATE_IN_FUTURE, CASH_PAYMENT_DATE_TOO_OLD (más de 5 días atrás para el administrativo), CASH_PAYMENT_BACKDATE_REASON_REQUIRED (director, más de 5 días atrás sin motivo), CASH_PAYMENT_BACKDATE_REASON_INVALID (motivo de más de 500 caracteres)"),
             @ApiResponse(responseCode = "404", description = "STUDENT_NOT_FOUND: el alumno no existe"),
@@ -74,7 +74,7 @@ public class StudentPaymentController {
     @GetMapping("/me/payments")
     @PreAuthorize("hasRole('ALUMNO')")
     public List<StudentPaymentResponse> listOwnPayments() {
-        return listStudentPaymentsUseCase.listPaymentsOfCurrentStudent(currentStudentService.resolveCurrentStudent().getId()).stream()
+        return listStudentPaymentsUseCase.listPaymentsOfCurrentStudent(currentActorFinder.currentStudentId()).stream()
                 .map(StudentPaymentResponse::from).toList();
     }
 }

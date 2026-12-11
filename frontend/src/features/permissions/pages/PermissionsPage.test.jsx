@@ -66,11 +66,29 @@ describe('PermissionsPage', () => {
     expect(screen.getByRole('checkbox', { name: 'Crear avisos — Administrativo' })).toHaveAttribute('aria-checked', 'true');
   });
 
-  it('shows the mode of each role and the legend', async () => {
+  it('shows only the by role and by person tabs to the Director', async () => {
     renderWithProviders(<PermissionsPage />);
     await screen.findByRole('button', { name: /^Avisos/ });
-    expect(screen.getByText('Modo de Administrativo en Avisos:', { exact: false })).toBeInTheDocument();
-    expect(screen.getByText('¿Qué significan Legado, Sombra y Activo?')).toBeInTheDocument();
+    expect(screen.getAllByRole('tab').map((tab) => tab.textContent)).toEqual(['Por rol', 'Por persona']);
+    expect(screen.queryByRole('button', { name: /^Modo de / })).not.toBeInTheDocument();
+  });
+
+  it('uses the singular for a module with a single permission', async () => {
+    server.use(
+      http.get(`${API}/permissions/catalog`, () =>
+        HttpResponse.json({
+          modules: [
+            { module: 'attendance', permissions: [{ code: 'attendance.register', description: 'Registrar asistencia', fixedToDirector: false, directorIrrevocable: false, sensitive: false }] },
+            { module: 'audit', permissions: [{ code: 'audit.read', description: 'Ver auditoría', fixedToDirector: false, directorIrrevocable: false, sensitive: false }] },
+          ],
+        }),
+      ),
+    );
+    renderWithProviders(<PermissionsPage />);
+
+    expect(await screen.findByRole('button', { name: /^Asistencia/ })).toHaveTextContent('1 permiso');
+    expect(screen.getByRole('button', { name: /^Auditoría/ })).toHaveTextContent('1 permiso');
+    expect(screen.queryByText(/1 permisos/)).not.toBeInTheDocument();
   });
 
   it('expands matching modules while searching', async () => {

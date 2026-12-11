@@ -10,6 +10,7 @@ import { LoadErrorState } from '@/components/LoadErrorState';
 import { Button } from '@/components/ui/button';
 import { useAcademicManagementSummary } from '@/features/academic-structure/hooks/useAcademicManagementSummary';
 import { MAX_VISIBLE_EVENTS, describeEventDate } from '@/features/academic-structure/lib/academicManagementSummary';
+import { useMyModules } from '@/hooks/useMyModules';
 import { NuevaCohortDialog } from './NuevaCohortDialog';
 import { CohortProgramPickerDialog } from './CohortProgramPickerDialog';
 
@@ -125,10 +126,12 @@ function PublishedWithoutCohortsAlerts({ programs, onAddCohort }) {
           <span className="min-w-48 flex-1">
             <b className="font-bold">{program.name}</b> está publicada pero no tiene cohortes de ingreso abiertas.
           </span>
-          <Button variant="outline" size="sm" className="min-h-11 md:min-h-0" onClick={() => onAddCohort(program.id)}>
-            <Plus className="mr-1 h-3.5 w-3.5" />
-            Agregar cohorte
-          </Button>
+          {onAddCohort && (
+            <Button variant="outline" size="sm" className="min-h-11 md:min-h-0" onClick={() => onAddCohort(program.id)}>
+              <Plus className="mr-1 h-3.5 w-3.5" />
+              Agregar cohorte
+            </Button>
+          )}
         </Notice>
       ))}
       {hidden > 0 && (
@@ -246,15 +249,17 @@ function QuickActionsPanel({ summary, onNewCohort, onViewAllPublished }) {
           <Plus className="mr-1.5 h-3.5 w-3.5" />
           Nuevo curso
         </Button>
-        <Button
-          variant="primary"
-          className="min-h-11 justify-start md:min-h-8"
-          disabled={summary.activePrograms.length === 0}
-          onClick={onNewCohort}
-        >
-          <Plus className="mr-1.5 h-3.5 w-3.5" />
-          Nueva cohorte
-        </Button>
+        {onNewCohort && (
+          <Button
+            variant="primary"
+            className="min-h-11 justify-start md:min-h-8"
+            disabled={summary.activePrograms.length === 0}
+            onClick={onNewCohort}
+          >
+            <Plus className="mr-1.5 h-3.5 w-3.5" />
+            Nueva cohorte
+          </Button>
+        )}
       </div>
       <SectionHeading id="management-home-recent" className="mt-2">Carreras publicadas recientemente</SectionHeading>
       <RecentPublishedPrograms programs={summary.recentPublishedPrograms} onViewAll={onViewAllPublished} />
@@ -266,6 +271,8 @@ export function AcademicManagementHome({ onViewAllPublishedPrograms }) {
   const { summary, isLoading, isError, refetch } = useAcademicManagementSummary();
   const [pickerOpen, setPickerOpen] = useState(false);
   const [cohortProgramId, setCohortProgramId] = useState(null);
+  const { billingMode } = useMyModules();
+  const canCreateCohort = billingMode === 'FULL';
 
   if (isLoading) {
     return (
@@ -290,12 +297,12 @@ export function AcademicManagementHome({ onViewAllPublishedPrograms }) {
   return (
     <div className="flex flex-col gap-4">
       <KpiGrid summary={summary} />
-      <PublishedWithoutCohortsAlerts programs={summary.publishedWithoutOpenCohorts} onAddCohort={setCohortProgramId} />
+      <PublishedWithoutCohortsAlerts programs={summary.publishedWithoutOpenCohorts} onAddCohort={canCreateCohort ? setCohortProgramId : undefined} />
       <div className="grid gap-4 lg:grid-cols-[55fr_45fr]">
         <UpcomingEventsPanel events={summary.upcomingEvents} />
         <QuickActionsPanel
           summary={summary}
-          onNewCohort={() => setPickerOpen(true)}
+          onNewCohort={canCreateCohort ? () => setPickerOpen(true) : undefined}
           onViewAllPublished={onViewAllPublishedPrograms}
         />
       </div>
@@ -308,11 +315,13 @@ export function AcademicManagementHome({ onViewAllPublishedPrograms }) {
           setCohortProgramId(programId);
         }}
       />
-      <NuevaCohortDialog
-        open={cohortProgramId !== null}
-        onClose={() => setCohortProgramId(null)}
-        programId={cohortProgramId}
-      />
+      {canCreateCohort && (
+        <NuevaCohortDialog
+          open={cohortProgramId !== null}
+          onClose={() => setCohortProgramId(null)}
+          programId={cohortProgramId}
+        />
+      )}
     </div>
   );
 }

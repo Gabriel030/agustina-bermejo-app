@@ -20,27 +20,6 @@ export function rolesPresentIn(grid) {
   return GRID_ROLES.filter((role) => present.has(role.id));
 }
 
-export const PERMISSION_MODES = {
-  LEGACY: {
-    label: 'Legado',
-    tone: 'neutral',
-    effect: 'Todavía sin efecto',
-    description: 'Manda la regla vieja. Lo que marques en la grilla se guarda, pero todavía no se aplica.',
-  },
-  SHADOW: {
-    label: 'Sombra',
-    tone: 'warning',
-    effect: 'Solo se compara',
-    description: 'Sigue mandando la regla vieja. El sistema compara cada acceso con la grilla y anota las diferencias.',
-  },
-  ENFORCE: {
-    label: 'Activo',
-    tone: 'success',
-    effect: 'Se aplica ya',
-    description: 'Manda la grilla. La regla vieja deja de usarse para ese rol y ese módulo.',
-  },
-};
-
 const MODULE_LABELS = {
   announcement: 'Avisos',
   billing: 'Facturación y cobranza',
@@ -73,10 +52,6 @@ export function grantedByRole(grid) {
   return byRole;
 }
 
-export function modeFor(grid, role, module) {
-  return grid.modes.find((entry) => entry.role === role && entry.module === module)?.mode ?? 'ENFORCE';
-}
-
 export function permissionMatches(module, permission, query) {
   const needle = query.trim().toLowerCase();
   if (!needle) return true;
@@ -87,19 +62,6 @@ export function chunkChanges(changes, size = MAX_CHANGES_PER_CALL) {
   const chunks = [];
   for (let start = 0; start < changes.length; start += size) chunks.push(changes.slice(start, start + size));
   return chunks;
-}
-
-export const MODE_OPTIONS = ['LEGACY', 'SHADOW', 'ENFORCE'];
-
-export const DISCREPANCY_DIRECTIONS = {
-  LEGACY_ALLOWED_GRID_DENIED: { label: 'La regla vieja permitía y la grilla negaría', tone: 'warning' },
-  LEGACY_DENIED_GRID_ALLOWED: { label: 'La regla vieja negaba y la grilla permitiría', tone: 'accent' },
-};
-
-export const DISCREPANCY_PAGE_SIZE = 20;
-
-export function discrepancyCountFor(summary, module) {
-  return summary?.modules.find((entry) => entry.module === module)?.total ?? 0;
 }
 
 export function pluralize(count, singular, plural) {

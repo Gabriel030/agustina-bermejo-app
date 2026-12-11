@@ -21,10 +21,6 @@ export const permissionGrid = (overrides = {}) => ({
     { role: 'PRECEPTOR', permissionCodes: [] },
     { role: 'DOCENTE', permissionCodes: [] },
   ],
-  modes: [
-    { role: 'ADMINISTRATIVO', module: 'announcement', mode: 'SHADOW' },
-    { role: 'DOCENTE', module: 'announcement', mode: 'LEGACY' },
-  ],
   editable: true,
   ...overrides,
 });
@@ -40,19 +36,3 @@ export const permissionGridReadOnly = () =>
       { role: 'DOCENTE', permissionCodes: [] },
     ],
   });
-
-export const permissionDiscrepancy = (overrides = {}) => ({
-  role: 'ADMINISTRATIVO',
-  module: 'announcement',
-  permissionCode: 'announcement.delete',
-  direction: 'LEGACY_DENIED_GRID_ALLOWED',
-  count: 3,
-  lastSeenAt: '2026-11-21T12:00:00Z',
-  ...overrides,
-});
-
-export const permissionDiscrepancySummary = () => ({
-  modules: [
-    { module: 'announcement', legacyAllowedGridDenied: 1, legacyDeniedGridAllowed: 2, total: 3, lastSeenAt: '2026-11-21T12:00:00Z' },
-  ],
-});

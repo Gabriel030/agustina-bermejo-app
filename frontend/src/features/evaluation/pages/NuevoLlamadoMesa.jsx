@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ArrowLeft, CircleCheck } from 'lucide-react';
+import { CircleCheck } from 'lucide-react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { EmptyState } from '@/components/EmptyState';
 import { Card } from '@/components/Card';
@@ -27,17 +27,6 @@ const STEPS = [
   { key: 'changes', label: 'Cambios' },
   { key: 'confirm', label: 'Confirmar' },
 ];
-
-function BackToBoards({ to }) {
-  return (
-    <Button asChild variant="text" className="min-h-11 w-fit px-0 md:min-h-8">
-      <Link to={to}>
-        <ArrowLeft aria-hidden="true" />
-        Volver a Mesas de examen
-      </Link>
-    </Button>
-  );
-}
 
 function FormSkeleton() {
   return (
@@ -90,17 +79,14 @@ export function NuevoLlamadoMesa({ role }) {
 
   if (!allowed) {
     return (
-      <PageContainer>
-        <BackToBoards to={boardsPath} />
-        <PageContainer title="Nuevo llamado">
-          <Card className="flex flex-1 flex-col p-8 sm:p-12" role="note">
-            <EmptyState
-              icon="🔒"
-              title="No tenés acceso a esta pantalla"
-              description={`Pedile al Director que te habilite el permiso correspondiente (${MANAGE_PERMISSION}).`}
-            />
-          </Card>
-        </PageContainer>
+    <PageContainer title="Nuevo llamado" back={{ to: boardsPath, label: 'Volver a Mesas de examen' }}>
+        <Card className="flex flex-1 flex-col p-8 sm:p-12" role="note">
+          <EmptyState
+            icon="🔒"
+            title="No tenés acceso a esta pantalla"
+            description={`Pedile al Director que te habilite el permiso correspondiente (${MANAGE_PERMISSION}).`}
+          />
+        </Card>
       </PageContainer>
     );
   }
@@ -177,9 +163,8 @@ export function NuevoLlamadoMesa({ role }) {
   }
 
   return (
-    <PageContainer>
-      <BackToBoards to={boardsPath} />
-      <PageContainer title="Nuevo llamado">{content}</PageContainer>
+    <PageContainer title="Nuevo llamado" back={{ to: boardsPath, label: 'Volver a Mesas de examen' }}>
+      {content}
     </PageContainer>
   );
 }

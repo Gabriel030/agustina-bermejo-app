@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AlertTriangle, Settings2 } from 'lucide-react';
 import { Card } from '@/components/Card';
+import { Notice } from '@/components/Notice';
 import { Skeleton } from '@/components/Skeleton';
 import { EmptyState } from '@/components/EmptyState';
 import { LoadErrorState } from '@/components/LoadErrorState';
@@ -15,6 +16,7 @@ import { formatIso } from '@/features/academic-structure/lib/billingConfigForm';
 import { useTerminos } from '@/features/academic-structure/hooks/useTerminos';
 import { useRoleBasePath } from '@/features/academic-structure/hooks/useRoleBasePath';
 import { YearBillingConfigPage } from './YearBillingConfigPage';
+import { useMyModules } from '@/hooks/useMyModules';
 
 function advanceLine(template, term) {
   if (template.advanceEnrollmentFeeOpensOn) return `Matrícula anticipada: abre el ${formatIso(template.advanceEnrollmentFeeOpensOn)}`;
@@ -33,7 +35,9 @@ function Alert({ tone, children }) {
   );
 }
 
-export function AniosLectivosSection({ programId, canEdit = false }) {
+export function AniosLectivosSection({ programId, canEdit: roleAllowsEdit = false }) {
+  const { billingMode } = useMyModules();
+  const canEdit = roleAllowsEdit && billingMode === 'FULL';
   const { data: templates, isLoading, isError, error, refetch } = useProgramBillingTemplates(programId);
   const { data: alertas } = useBillingConfigurationAlerts();
   const { data: terminos } = useTerminos();
@@ -66,8 +70,14 @@ export function AniosLectivosSection({ programId, canEdit = false }) {
         </Alert>
       )}
 
-      {!canEdit && (
+      {!roleAllowsEdit && (
         <p className="text-size-13 text-ink-faint">Solo el director puede modificar la configuración de cobro.</p>
+      )}
+
+      {roleAllowsEdit && billingMode === 'MIRROR' && (
+        <Notice tone="warning" role="status">
+          Facturación está en modo espejo: podés ver los años lectivos, pero no configurar el cobro.
+        </Notice>
       )}
 
       {isLoading ? (

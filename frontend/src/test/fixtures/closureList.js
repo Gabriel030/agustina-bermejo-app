@@ -11,6 +11,7 @@ export function closureListItem(overrides = {}) {
     closureId: 31,
     subjectName: 'Teorías Socioculturales',
     sectionName: 'Comisión A · Mañana',
+    code: 'DM01-2026A-01',
     termId: 5,
     termLabel: '1.er cuatrimestre 2026',
     instructorNames: ['E. Staib'],

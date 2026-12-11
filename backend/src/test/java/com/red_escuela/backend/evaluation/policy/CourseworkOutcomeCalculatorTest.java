@@ -135,9 +135,11 @@ class CourseworkOutcomeCalculatorTest {
     }
 
     @Test
-    void withoutFinalAnAverageBetweenRegularAndApprovalLeavesTheOutcomeUndecided() {
-        assertThat(calculate(scheme(2, 0, false), EnrollmentStatus.IN_PROGRESS,
-                item(GradeItemType.EXAM, 1, "5"), item(GradeItemType.EXAM, 2, "6"))).isEmpty();
+    void withoutFinalAnAverageBetweenRegularAndApprovalFails() {
+        Optional<CourseworkOutcome> outcome = calculate(scheme(2, 0, false), EnrollmentStatus.IN_PROGRESS,
+                item(GradeItemType.EXAM, 1, "5"), item(GradeItemType.EXAM, 2, "6"));
+
+        assertThat(outcome).contains(new CourseworkOutcome(EnrollmentStatus.FAILED, null, null));
     }
 
     @Test
@@ -146,6 +148,40 @@ class CourseworkOutcomeCalculatorTest {
                 item(GradeItemType.EXAM, 1, "2"), item(GradeItemType.EXAM, 2, "3"));
 
         assertThat(outcome).contains(new CourseworkOutcome(EnrollmentStatus.FAILED, null, null));
+    }
+
+    @Test
+    void withoutFinalReproducedIssueCaseWithExamsFiveAndSixAndCourseworkFiveFails() {
+        EvaluationScheme noFinal = scheme(2, 1, false);
+        Optional<CourseworkOutcome> outcome = calculate(noFinal, EnrollmentStatus.IN_PROGRESS,
+                item(GradeItemType.EXAM, 1, "5"), item(GradeItemType.EXAM, 2, "6"), item(GradeItemType.TP, 1, "5"));
+
+        assertThat(outcome).contains(new CourseworkOutcome(EnrollmentStatus.FAILED, null, null));
+    }
+
+    @Test
+    void withoutFinalAnApprovalGradeOfFourApprovesAnAverageOfFour() {
+        EvaluationScheme noFinal = scheme(2, 0, false);
+        noFinal.setMinApprovalGrade(grade("4"));
+        noFinal.setPromotionMinGrade(null);
+
+        Optional<CourseworkOutcome> outcome = calculate(noFinal, EnrollmentStatus.IN_PROGRESS,
+                item(GradeItemType.EXAM, 1, "4"), item(GradeItemType.EXAM, 2, "4"));
+
+        assertThat(outcome).contains(new CourseworkOutcome(EnrollmentStatus.APPROVED, grade("4"), FinalGradeType.PROMOTION));
+    }
+
+    @Test
+    void withoutFinalAFailedCourseworkItemFailsEvenWithAnApprovingAverage() {
+        Optional<CourseworkOutcome> outcome = calculate(scheme(2, 1, false), EnrollmentStatus.IN_PROGRESS,
+                item(GradeItemType.EXAM, 1, "10"), item(GradeItemType.EXAM, 2, "10"), item(GradeItemType.TP, 1, "3"));
+
+        assertThat(outcome).contains(new CourseworkOutcome(EnrollmentStatus.FAILED, null, null));
+    }
+
+    @Test
+    void withoutFinalTheOutcomeStaysUndecidedUntilEverythingIsLoaded() {
+        assertThat(calculate(scheme(2, 0, false), EnrollmentStatus.IN_PROGRESS, item(GradeItemType.EXAM, 1, "2"))).isEmpty();
     }
 
     @Test

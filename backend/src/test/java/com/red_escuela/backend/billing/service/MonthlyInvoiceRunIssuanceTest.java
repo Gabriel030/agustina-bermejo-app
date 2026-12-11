@@ -205,7 +205,7 @@ class MonthlyInvoiceRunIssuanceTest extends AbstractIntegrationTest {
             entityManager.persist(enrollment);
 
             PaymentPlanOption option = new PaymentPlanOption();
-            option.setProgram(program);
+            option.setProgramId(program.getId());
             option.setDescription("Plan");
             option.setCadence(cadence);
             option.setCreatedBy(director);
@@ -497,7 +497,7 @@ class MonthlyInvoiceRunIssuanceTest extends AbstractIntegrationTest {
             courseEnrollment.setEnrollmentDate(LocalDateTime.of(2026, 2, 1, 10, 0));
             entityManager.persist(courseEnrollment);
             PaymentPlanOption option = new PaymentPlanOption();
-            option.setCourse(course);
+            option.setCourseId(course.getId());
             option.setDescription("Mensual");
             option.setCadence(PaymentPlanCadence.MONTHLY);
             option.setCreatedBy(director);

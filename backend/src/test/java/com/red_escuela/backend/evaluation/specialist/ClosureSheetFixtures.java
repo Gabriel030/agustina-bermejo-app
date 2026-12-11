@@ -41,7 +41,7 @@ final class ClosureSheetFixtures {
                 new ClosureSheetAvailabilityResponse(false, false, null),
                 new ClosureSheetSchemeResponse(null, null, null, 2, 0, 1, null), columns, students,
                 new ClosureSheetSummaryResponse(1, 1, 0, 0, 0, 0), closed ? "ACTA-2026-0042" : null,
-                closed ? LocalDateTime.of(2026, 12, 20, 10, 0) : null, 1, closed ? "Libro 3" : null, closed ? "Folio 12" : null);
+                closed ? LocalDateTime.of(2026, 12, 20, 10, 0) : null, 1, closed ? "Libro 3" : null, closed ? "Folio 12" : null, "TS01-2026A-01");
     }
 
     static ClosureSheetResponse sheetWithApprovalPending(List<String> pendingRequirements) {
@@ -52,7 +52,7 @@ final class ClosureSheetFixtures {
         return new ClosureSheetResponse(base.closureId(), base.sectionId(), base.sectionName(), base.subjectName(),
                 base.programName(), base.termLabel(), base.termEndDate(), base.instructors(), base.status(), base.availability(),
                 base.scheme(), base.columns(), students, new ClosureSheetSummaryResponse(0, 0, 0, 0, 0, 1), base.reportNumber(), base.closedAt(),
-                base.reportVersion(), base.book(), base.folio());
+                base.reportVersion(), base.book(), base.folio(), base.code());
     }
 
     private static ClosureSheetStudentResponse student(String lastname, String name, ClosureSuggestedResult result,
@@ -68,7 +68,7 @@ final class ClosureSheetFixtures {
                 1, grade("8.50"), Percentage.ofPoints(new BigDecimal("90")), result,
                 new ClosureSheetRequirementsResponse(null, true, true, false),
                 new ClosureSheetAdministrativeResponse(PaymentsStanding.OK, true, staff ? List.of("DNI") : null),
-                List.of(), false, "Observación: ñandú", false, pendingRequirements);
+                List.of(), false, "Observación: ñandú", false, pendingRequirements, null);
     }
 
     private static Grade grade(String value) {

@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { ClipboardList, FileCheck2, Megaphone } from 'lucide-react';
 import { PageContainer } from '@/components/PageContainer';
 import { PageTitle } from '@/components/PageTitle';
@@ -119,6 +119,7 @@ function matchesSearch(entry, term) {
 export function StaffSectionRoster() {
   const { cycleId, sectionId } = useParams();
   const navigate = useNavigate();
+  const location = useLocation();
   const basePath = useRoleBasePath();
   const [search, setSearch] = useState('');
   const { data: cycle } = useCycle(cycleId);
@@ -161,7 +162,7 @@ export function StaffSectionRoster() {
                 Notas
               </Button>
             )}
-            <Button variant="outline" className="max-md:flex-1" disabled={!cycle} onClick={() => navigate(`${basePath}/cierre-de-comision/${sectionId}?type=${sectionType}`)}>
+            <Button variant="outline" className="max-md:flex-1" disabled={!cycle} onClick={() => navigate(`${basePath}/cierre-de-comision/${sectionId}?type=${sectionType}`, { state: { from: `${location.pathname}${location.search}` } })}>
               <FileCheck2 className="mr-1.5 h-4 w-4" />
               Cierre
             </Button>

@@ -15,7 +15,7 @@ import com.red_escuela.backend.academicstructure.api.ProgramCohortRecorder;
 import com.red_escuela.backend.billing.service.ProgramYearBillingTemplateService;
 import com.red_escuela.backend.identity.api.CohortResponsibleAssigner;
 import com.red_escuela.backend.identity.entity.Person;
-import com.red_escuela.backend.identity.specialist.CurrentPersonService;
+import com.red_escuela.backend.identity.api.CurrentActorFinder;
 import com.red_escuela.backend.shared.domain.Percentage;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -31,7 +31,7 @@ public class CreateProgramCohortTransaction {
 
     private final ProgramCohortRecorder programCohortRecorder;
     private final ProgramYearBillingTemplateService templateService;
-    private final CurrentPersonService currentPersonService;
+    private final CurrentActorFinder currentActorFinder;
     private final DirectConfigurationPublisher publisher;
     private final BillingOperationPipeline pipeline;
     private final ChangeBillingConfigurationOperation operation;
@@ -40,7 +40,7 @@ public class CreateProgramCohortTransaction {
     private final CohortResponsibleAssigner cohortResponsibleAssigner;
 
     public CreateProgramCohortTransaction(ProgramCohortRecorder programCohortRecorder, ProgramYearBillingTemplateService templateService,
-                                          CurrentPersonService currentPersonService, DirectConfigurationPublisher publisher, BillingOperationPipeline pipeline,
+                                          CurrentActorFinder currentActorFinder, DirectConfigurationPublisher publisher, BillingOperationPipeline pipeline,
                                           ChangeBillingConfigurationOperation operation, BillingActorResolver actorResolver, Clock clock,
                                           CohortResponsibleAssigner cohortResponsibleAssigner) {
         this.pipeline = pipeline;
@@ -51,13 +51,13 @@ public class CreateProgramCohortTransaction {
         this.cohortResponsibleAssigner = cohortResponsibleAssigner;
         this.programCohortRecorder = programCohortRecorder;
         this.templateService = templateService;
-        this.currentPersonService = currentPersonService;
+        this.currentActorFinder = currentActorFinder;
     }
 
     @Transactional
     public ProgramCohort create(Long templateId, CreateProgramCohortRequest request) {
         ProgramYearBillingTemplate template = templateService.findOrThrow(templateId);
-        Person actor = currentPersonService.resolveCurrentPerson();
+        Person actor = currentActorFinder.currentPerson();
 
         ProgramCohort cohort = new ProgramCohort();
         cohort.setTemplateId(template.getId());

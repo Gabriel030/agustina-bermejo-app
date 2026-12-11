@@ -24,7 +24,7 @@ export function findPendingRequestForAttendance(requests, attendanceId) {
 }
 
 export function sectionLabelOf(request) {
-  return `${request.subjectName} · ${request.sectionName}`;
+  return [request.subjectName, request.sectionName, request.code].filter(Boolean).join(' · ');
 }
 
 const ATTENDANCE_PATH = '/docente/tomar-asistencia';

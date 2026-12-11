@@ -1,3 +1,0 @@
-role,endpoint,legacy,enforce,issue
-DIRECTOR,POST /course-enrollments/{id}/invoices/ad-hoc,DENIED,ALLOWED,#1216
-DIRECTOR,POST /program-enrollments/{id}/invoices/ad-hoc,DENIED,ALLOWED,#1216

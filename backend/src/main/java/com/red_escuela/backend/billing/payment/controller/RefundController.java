@@ -12,7 +12,7 @@ import com.red_escuela.backend.billing.payment.usecase.CompleteRefundUseCase;
 import com.red_escuela.backend.billing.payment.usecase.FailRefundUseCase;
 import com.red_escuela.backend.billing.payment.usecase.ListStudentRefundsUseCase;
 import com.red_escuela.backend.billing.payment.usecase.RequestRefundUseCase;
-import com.red_escuela.backend.identity.specialist.CurrentStudentService;
+import com.red_escuela.backend.identity.api.CurrentActorFinder;
 import com.red_escuela.backend.shared.module.BillingMode;
 import com.red_escuela.backend.shared.module.RequiresModule;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
@@ -37,15 +37,15 @@ public class RefundController {
     private final CompleteRefundUseCase completeRefundUseCase;
     private final FailRefundUseCase failRefundUseCase;
     private final ListStudentRefundsUseCase listStudentRefundsUseCase;
-    private final CurrentStudentService currentStudentService;
+    private final CurrentActorFinder currentActorFinder;
 
     public RefundController(RequestRefundUseCase requestRefundUseCase, CompleteRefundUseCase completeRefundUseCase, FailRefundUseCase failRefundUseCase,
-                            ListStudentRefundsUseCase listStudentRefundsUseCase, CurrentStudentService currentStudentService) {
+                            ListStudentRefundsUseCase listStudentRefundsUseCase, CurrentActorFinder currentActorFinder) {
         this.requestRefundUseCase = requestRefundUseCase;
         this.completeRefundUseCase = completeRefundUseCase;
         this.failRefundUseCase = failRefundUseCase;
         this.listStudentRefundsUseCase = listStudentRefundsUseCase;
-        this.currentStudentService = currentStudentService;
+        this.currentActorFinder = currentActorFinder;
     }
 
     @RequiresModule(value = RequiresModule.BILLING, minMode = BillingMode.FULL)
@@ -57,13 +57,13 @@ public class RefundController {
             @ApiResponse(responseCode = "409", description = "INSUFFICIENT_ACCOUNT_CREDIT, REFUND_BLOCKED_BY_OVERDUE_DEBT (D-264), REFUND_EXCEEDS_AVAILABLE_AMOUNT o IDEMPOTENCY_KEY_CONFLICT (misma clave con otro pedido)")})
     public ResponseEntity<RefundRequestResponse> requestOwnRefund(@RequestHeader(value = "Idempotency-Key", required = false) String idempotencyKey,
                                                               @Valid @RequestBody RequestRefundRequest request) {
-        Long studentId = currentStudentService.resolveCurrentStudent().getId();
+        Long studentId = currentActorFinder.currentStudentId();
         return respondTo(requestRefundUseCase.requestOwnRefund(studentId, request, idempotencyKey));
     }
 
     @RequiresModule(value = RequiresModule.BILLING, minMode = BillingMode.FULL)
     @PostMapping("/students/{studentId}/refund-requests")
-    @RequiresPermission(code = "billing.request_refund", legacyRoles = "ROLE_ADMINISTRATIVO,ROLE_DIRECTOR")
+    @RequiresPermission(code = "billing.request_refund")
     @ApiResponses({
             @ApiResponse(responseCode = "201", description = "Pedido cargado por el director: partes aprobadas directo (D-216)"),
             @ApiResponse(responseCode = "202", description = "Pedido del administrativo abierto en Aprobaciones"),
@@ -77,7 +77,7 @@ public class RefundController {
 
     @RequiresModule(value = RequiresModule.BILLING, minMode = BillingMode.FULL)
     @PostMapping("/refunds/{refundId}/completion")
-    @RequiresPermission(code = "billing.complete_refund", legacyRoles = "ROLE_ADMINISTRATIVO,ROLE_DIRECTOR")
+    @RequiresPermission(code = "billing.complete_refund")
     @ApiResponses({
             @ApiResponse(responseCode = "400", description = "REFUND_COMPLETION_INVALID"),
             @ApiResponse(responseCode = "404", description = "REFUND_NOT_FOUND"),
@@ -88,7 +88,7 @@ public class RefundController {
 
     @RequiresModule(value = RequiresModule.BILLING, minMode = BillingMode.FULL)
     @PostMapping("/refunds/{refundId}/failure")
-    @RequiresPermission(code = "billing.fail_refund", legacyRoles = "ROLE_ADMINISTRATIVO,ROLE_DIRECTOR")
+    @RequiresPermission(code = "billing.fail_refund")
     @ApiResponses({
             @ApiResponse(responseCode = "400", description = "REFUND_FAILURE_REASON_INVALID"),
             @ApiResponse(responseCode = "404", description = "REFUND_NOT_FOUND"),
@@ -107,7 +107,7 @@ public class RefundController {
     @GetMapping("/me/refunds")
     @PreAuthorize("hasRole('ALUMNO')")
     public List<RefundResponse> listOwnRefunds() {
-        return listStudentRefundsUseCase.listRefundsOfCurrentStudent(currentStudentService.resolveCurrentStudent().getId()).stream().map(RefundResponse::from).toList();
+        return listStudentRefundsUseCase.listRefundsOfCurrentStudent(currentActorFinder.currentStudentId()).stream().map(RefundResponse::from).toList();
     }
 
     @GetMapping("/students/{studentId}/refund-requests")
@@ -120,7 +120,7 @@ public class RefundController {
     @GetMapping("/me/refund-requests")
     @PreAuthorize("hasRole('ALUMNO')")
     public List<RefundRequestGroupResponse> listOwnRefundRequests() {
-        return listStudentRefundsUseCase.listRefundRequestsOfCurrentStudent(currentStudentService.resolveCurrentStudent().getId()).stream()
+        return listStudentRefundsUseCase.listRefundRequestsOfCurrentStudent(currentActorFinder.currentStudentId()).stream()
                 .map(RefundRequestGroupResponse::from).toList();
     }
 

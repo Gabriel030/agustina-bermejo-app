@@ -325,11 +325,8 @@ POST,/payments/{paymentId}/approval-revocation/preview,DENY,DENY,DENY,DENY,DENY,
 POST,/payments/{paymentId}/chargebacks,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
 POST,/payments/{paymentId}/chargebacks/preview,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
 GET,/permissions/catalog,DENY,DENY,DENY,DENY,DENY,ALLOW,ALLOW,DENY,,
-GET,/permissions/discrepancies,DENY,DENY,DENY,DENY,DENY,DENY,ALLOW,DENY,,
-GET,/permissions/discrepancies/summary,DENY,DENY,DENY,DENY,DENY,DENY,ALLOW,DENY,,
 GET,/permissions/grid,DENY,DENY,DENY,DENY,DENY,ALLOW,ALLOW,DENY,,
 PUT,/permissions/grid,DENY,DENY,DENY,DENY,DENY,DENY,ALLOW,DENY,,"{""reason"":""x"",""changes"":[{""role"":""DOCENTE"",""permissionCode"":""announcement.create"",""granted"":true}]}"
-PUT,/permissions/modes,DENY,DENY,DENY,DENY,DENY,DENY,ALLOW,DENY,,"{""reason"":""x"",""changes"":[{""role"":""DOCENTE"",""module"":""announcement"",""mode"":""SHADOW""}]}"
 PUT,/platform/features/{code},DENY,DENY,DENY,DENY,DENY,DENY,DENY,ALLOW,,
 GET,/platform/features/{code}/preview,DENY,DENY,DENY,DENY,DENY,DENY,DENY,ALLOW,,
 GET,/platform/features,DENY,DENY,DENY,DENY,DENY,DENY,DENY,ALLOW,,
@@ -511,6 +508,10 @@ POST,/subject-sections/{id}/modification-request,DENY,DENY,DENY,ALLOW,ALLOW,ALLO
 POST,/subject-sections/{id}/modification-request/preview,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,
 POST,/subject-sections/{id}/modification-request/approve,DENY,DENY,DENY,DENY,DENY,DENY,ALLOW,DENY,,
 POST,/subject-sections/{id}/modification-request/reject,DENY,DENY,DENY,DENY,DENY,DENY,ALLOW,DENY,,
+POST,/course-sections/{id}/modification-request,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,
+POST,/course-sections/{id}/modification-request/preview,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,
+POST,/course-sections/{id}/modification-request/approve,DENY,DENY,DENY,DENY,DENY,DENY,ALLOW,DENY,,
+POST,/course-sections/{id}/modification-request/reject,DENY,DENY,DENY,DENY,DENY,DENY,ALLOW,DENY,,
 GET,/subject-sections/{sectionId}/announcements,DENY,DENY,OWNER,DENY,DENY,DENY,ALLOW,DENY,section-instructor,
 GET,/subject-sections/{sectionId}/announcements/read-receipts,DENY,DENY,DENY,ALLOW,DENY,DENY,ALLOW,DENY,,
 POST,/subject-sections/{sectionId}/announcements,DENY,DENY,OWNER,DENY,DENY,DENY,ALLOW,DENY,section-instructor,"{""title"":""x"",""body"":""x"",""category"":""REMINDER"",""urgent"":false}"

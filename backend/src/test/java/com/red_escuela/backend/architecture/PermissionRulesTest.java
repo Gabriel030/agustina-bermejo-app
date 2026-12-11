@@ -24,7 +24,7 @@ class PermissionRulesTest {
 
     @Test
     void noPreAuthorizeDecidesByRole() {
-        FreezingArchRule.freeze(PermissionRules.noPreAuthorizeDecidesByRole()).check(MAIN_CLASSES);
+        PermissionRules.noPreAuthorizeDecidesByRole().check(MAIN_CLASSES);
     }
 
     @Test
@@ -42,21 +42,6 @@ class PermissionRulesTest {
                 .hasMessageNotContaining("keepsDocenteFixedInSelfService")
                 .hasMessageNotContaining("keepsFixedRolesOutsideTheGrid")
                 .hasMessageNotContaining("onlyAuthenticates");
-    }
-
-    @Test
-    void noPermissionGateCallCarriesLegacyRoles() {
-        FreezingArchRule.freeze(PermissionRules.noPermissionGateCallCarriesLegacyRoles()).check(MAIN_CLASSES);
-    }
-
-    @Test
-    void legacyRolesRuleDetectsTheAttributeAndTheGateCallWithRoles() {
-        assertThatThrownBy(() -> PermissionRules.noPermissionGateCallCarriesLegacyRoles().check(fixtures()))
-                .isInstanceOf(AssertionError.class)
-                .hasMessageContaining("LegacyRolesFixture.carriesLegacyRoles() declares legacyRoles")
-                .hasMessageContaining("LegacyRolesFixture.callsGateWithLegacyRoles(")
-                .hasMessageNotContaining("carriesNoLegacyRoles")
-                .hasMessageNotContaining("callsGateWithoutLegacyRoles");
     }
 
     @Test

@@ -53,6 +53,7 @@ Preceptor: desde la comisión, en **Inscriptos y asistencia**, tocá **Cierre** 
 - No se puede aprobar el cierre antes de la fecha de fin del período.
 - Tampoco se puede aprobar si hay evaluaciones sin publicar. Si el docente no confirmó, además no puede haber alumnos pendientes de nota.
 - Si el docente no confirmó, el botón es **Cerrar sin confirmación del docente** y el acta deja constancia de que no confirmó.
+- Los alumnos que recursan la materia llevan un ícono de reciclado junto al nombre. Tocalo o pasale el mouse por encima para ver el intento.
 - Libro y folio son obligatorios (hasta 50 caracteres cada uno).
 - Un cierre cerrado no se modifica. Solo se reabre, con motivo.
 - Pagos y legajo se muestran como Sí o No, sin importes.

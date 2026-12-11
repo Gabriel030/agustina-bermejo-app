@@ -1,3 +1,4 @@
+import { RepeaterMark } from '@/components/RepeaterMark';
 import { StatusPill } from '@/components/StatusPill';
 import { Button } from '@/components/ui/button';
 import { multiSelectFilter } from '@/components/table/multiSelectFilter';
@@ -58,8 +59,11 @@ export function buildClosureColumns(sheet, { onOpenPrerequisites, detail = false
       sortingFn: (a, b) => studentFullName(a.original).localeCompare(studentFullName(b.original), 'es'),
       meta: { stickyStart: true, rowHeader: true },
       cell: ({ row }) => (
-        <span className={cn('block min-w-[9rem] max-w-[13rem] truncate font-semibold text-ink', isWithdrawn(row.original) && 'font-normal text-ink-faint line-through decoration-danger')}>
-          {studentFullName(row.original)}
+        <span className="flex min-w-[9rem] max-w-[13rem] items-center gap-1.5">
+          <span className={cn('truncate font-semibold text-ink', isWithdrawn(row.original) && 'font-normal text-ink-faint line-through decoration-danger')}>
+            {studentFullName(row.original)}
+          </span>
+          <RepeaterMark attemptNumber={row.original.attemptNumber} />
         </span>
       ),
     },

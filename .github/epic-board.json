@@ -412,7 +412,7 @@
       "total": 56,
       "done_at_baseline": null,
       "done_at_seed": 35,
-      "next_step": "Compuerta cubre todos los endpoints; bloqueantes #1216, #1228, #1246 y #1254 cerrados; paridad R1/R2 mergeada (#1789, #1784); ningún módulo en ENFORCE; R3 a R15 pendientes",
+      "next_step": "R3 a R15 mergeados en develop (R14 #1934 V536 y R15 #1935 cierran el mecanismo de modos; contrato roto con contract-break-approved). R14 y R15 deben ir juntos al próximo release; pendiente: regenerar la captura de ayuda permisos.webp (PR aparte). Release 41 (#1932) ya en master con R3 a R12; desplegar según docs/release y pre-migration-checks [V528].",
       "refs": [
         "p1108"
       ],

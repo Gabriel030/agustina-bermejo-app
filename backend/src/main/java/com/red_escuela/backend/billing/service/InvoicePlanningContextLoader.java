@@ -1,9 +1,9 @@
 package com.red_escuela.backend.billing.service;
 
-import com.red_escuela.backend.academicstructure.api.AcademicReferenceFinder;
+import com.red_escuela.backend.academicstructure.api.AcademicOfferingFinder;
+import com.red_escuela.backend.academicstructure.api.TermRef;
 import com.red_escuela.backend.billing.configuration.service.YearCycleFactory;
 import com.red_escuela.backend.academicstructure.domain.TermType;
-import com.red_escuela.backend.academicstructure.entity.Term;
 import com.red_escuela.backend.billing.configuration.service.BillingConfigurationReader;
 import com.red_escuela.backend.billing.api.EnrollmentPaymentStandingQuery;
 import com.red_escuela.backend.billing.invoice.domain.FeeType;
@@ -41,7 +41,7 @@ import java.util.stream.Collectors;
 @Service
 public class InvoicePlanningContextLoader {
     private final ProgramYearBillingTemplateRepository templateRepository;
-    private final AcademicReferenceFinder academicReferenceFinder;
+    private final AcademicOfferingFinder academicOfferingFinder;
     private final InvoiceRepository invoiceRepository;
     private final CreditNoteRepository creditNoteRepository;
     private final PaymentPlanSelectionRepository selectionRepository;
@@ -52,7 +52,7 @@ public class InvoicePlanningContextLoader {
 
     private final EnrollmentPaymentStandingQuery standingQuery;
 
-    public InvoicePlanningContextLoader(ProgramYearBillingTemplateRepository templateRepository, AcademicReferenceFinder academicReferenceFinder,
+    public InvoicePlanningContextLoader(ProgramYearBillingTemplateRepository templateRepository, AcademicOfferingFinder academicOfferingFinder,
                                        InvoiceRepository invoiceRepository, CreditNoteRepository creditNoteRepository, PaymentPlanSelectionRepository selectionRepository,
                                        ProgramProgressReader programProgressReader,
                                        ProgramEnrollmentFinder programEnrollmentFinder,
@@ -63,7 +63,7 @@ public class InvoicePlanningContextLoader {
         this.configurationReader = configurationReader;
         this.programEnrollmentFinder = programEnrollmentFinder;
         this.templateRepository = templateRepository;
-        this.academicReferenceFinder = academicReferenceFinder;
+        this.academicOfferingFinder = academicOfferingFinder;
         this.invoiceRepository = invoiceRepository;
         this.creditNoteRepository = creditNoteRepository;
         this.selectionRepository = selectionRepository;
@@ -147,7 +147,7 @@ public class InvoicePlanningContextLoader {
             return windows;
         }
         Set<TermType> irregularTypes = Set.copyOf(configurationReader.irregularTermTypesEffectiveOn(today).types());
-        List<Term> terms = SlotWindowResolver.regularTerms(academicReferenceFinder.findTermsOfProgram(programId), irregularTypes);
+        List<TermRef> terms = SlotWindowResolver.regularTerms(academicOfferingFinder.findTermsOfProgram(programId), irregularTypes);
         for (YearCycle cycle : cycles) {
             for (int slot = 1; slot <= cycle.slotCount(); slot++) {
                 final int currentSlot = slot;

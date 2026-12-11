@@ -25,7 +25,6 @@ public class PaymentStandingResolver {
             return PaymentStanding.TO_CONFIRM;
         }
         Long studentId = enrollmentFactsFinder.find(kind, enrollmentId).student().getId();
-        boolean settled = overdueDebtProbe.isEnrollmentFeePaid(kind, enrollmentId) && !overdueDebtProbe.hasOverdueDebt(studentId);
-        return settled ? PaymentStanding.VERIFIED : PaymentStanding.OVERDUE;
+        return overdueDebtProbe.hasOverdueDebt(studentId) ? PaymentStanding.OVERDUE : PaymentStanding.VERIFIED;
     }
 }

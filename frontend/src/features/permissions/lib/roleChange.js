@@ -1,4 +1,4 @@
-import { DIRECTOR_ROLE, GRID_ROLES, grantedByRole, moduleLabel, pluralize, roleLabel } from '@/features/permissions/lib/permissionGrid';
+import { DIRECTOR_ROLE, GRID_ROLES, grantedByRole, pluralize, roleLabel } from '@/features/permissions/lib/permissionGrid';
 
 export const ASSIGNABLE_ROLES = GRID_ROLES.filter((role) => role.id !== DIRECTOR_ROLE);
 
@@ -11,12 +11,6 @@ export const TEACHING_KIND_LABELS = {
   COMMISSION: 'Comisión',
   OPEN_CLOSURE_REPORT: 'Acta abierta',
   EXAM_BOARD: 'Mesa de examen',
-};
-
-export const MODE_APPLICATION_NOTES = {
-  LEGACY: 'todavía no se aplica',
-  SHADOW: 'se registra, no se aplica',
-  ENFORCE: 'se aplica apenas guardes',
 };
 
 export const staffFullName = (person) => `${person.apellido}, ${person.nombre}`;
@@ -45,13 +39,4 @@ export function buildRoleChangeRows({ fromRole, toRole, impact, grid }) {
       unchanged,
     },
   ];
-}
-
-export function describeModeNotes(roleId, modules, grid, modeFor) {
-  const byMode = new Map();
-  modules.forEach((module) => {
-    const mode = modeFor(grid, roleId, module);
-    byMode.set(mode, [...(byMode.get(mode) ?? []), moduleLabel(module)]);
-  });
-  return [...byMode.entries()].map(([mode, labels]) => ({ mode, modules: labels, note: MODE_APPLICATION_NOTES[mode] }));
 }
