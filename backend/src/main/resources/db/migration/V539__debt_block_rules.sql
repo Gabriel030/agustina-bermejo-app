@@ -28,6 +28,8 @@ create table debt_block_exception (
     constraint ck_debt_block_exception_revocation check ((revoked_at is null) = (revoke_reason is null))
 );
 
+create index idx_debt_block_exception_student on debt_block_exception (student_id);
+
 create unique index uq_debt_block_exception_active on debt_block_exception (student_id, context) where revoked_at is null;
 
 alter table subject
