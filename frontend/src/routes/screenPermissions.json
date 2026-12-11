@@ -1,6 +1,198 @@
 {
   "screens": {
-    "permisos": { "codes": ["identity.read_permission_grid"] },
-    "auditoria": { "codes": ["audit.read"] }
+    "ajustes-del-instituto": {
+      "codes": [
+        "identity.read_academic_settings"
+      ]
+    },
+    "alumnos": {
+      "codes": [
+        "identity.read_students"
+      ]
+    },
+    "aprobaciones": {
+      "byRole": {
+        "administrativo": [
+          "billing.read_authorization_requests"
+        ],
+        "subdirector": [
+          "billing.read_authorization_requests"
+        ]
+      }
+    },
+    "asistencia/en-riesgo": {
+      "codes": [
+        "analytics.read_attendance_risk"
+      ]
+    },
+    "auditoria": {
+      "byRole": {
+        "director": [
+          "audit.read"
+        ]
+      }
+    },
+    "backups": {
+      "byRole": {
+        "director": [
+          "platform.read_backup_status"
+        ]
+      }
+    },
+    "bloqueo-por-deuda": {
+      "codes": [
+        "billing.read_debt_block_rules"
+      ]
+    },
+    "cierres-de-comision": {
+      "codes": [
+        "evaluation.read_commission_closures"
+      ]
+    },
+    "comunicaciones": {
+      "codes": [
+        "notification.read_broadcasts"
+      ]
+    },
+    "constancias": {
+      "codes": [
+        "certificate.regular_requests_view",
+        "certificate.regular_view"
+      ]
+    },
+    "constancias-por-excepcion": {
+      "codes": [
+        "document.debt-exception.issue"
+      ]
+    },
+    "corridas-de-facturacion": {
+      "codes": [
+        "billing.read_billing_runs"
+      ]
+    },
+    "descuentos": {
+      "codes": [
+        "billing.read_discounts"
+      ]
+    },
+    "egresos": {
+      "codes": [
+        "certificate.issue",
+        "graduation.read_certificates"
+      ]
+    },
+    "egresos-por-verificar": {
+      "codes": [
+        "graduation.read_requests"
+      ]
+    },
+    "emision-mensual": {
+      "codes": [
+        "billing.read_billing_runs"
+      ]
+    },
+    "esquemas-evaluacion": {
+      "codes": [
+        "evaluation.read_evaluation_settings"
+      ]
+    },
+    "facturacion": {
+      "codes": [
+        "billing.read_student_billing_overview",
+        "billing.read_bank_transfer_receipts",
+        "billing.read_overdue_contacts"
+      ]
+    },
+    "financiero": {
+      "codes": [
+        "billing.read_financial_dashboard"
+      ]
+    },
+    "firmantes": {
+      "codes": [
+        "certificate.signers_view"
+      ]
+    },
+    "importacion-inicial": {
+      "codes": [
+        "dataimport.read"
+      ]
+    },
+    "inscripciones/listas-de-espera": {
+      "codes": [
+        "enrollment.read_waitlists"
+      ]
+    },
+    "invitaciones": {
+      "codes": [
+        "notification.read_invitation_waves"
+      ]
+    },
+    "medios-de-pago": {
+      "codes": [
+        "platform.read_institute_settings"
+      ]
+    },
+    "mesas-de-examen": {
+      "codes": [
+        "evaluation.read_exam_boards"
+      ]
+    },
+    "permisos": {
+      "codes": [
+        "identity.read_permission_grid"
+      ]
+    },
+    "personal": {
+      "codes": [
+        "identity.read_staff"
+      ]
+    },
+    "plantilla-de-certificados": {
+      "codes": [
+        "certificate.templates_view"
+      ]
+    },
+    "preceptores": {
+      "codes": [
+        "academicstructure.manage_preceptor_coverage"
+      ]
+    },
+    "precios": {
+      "codes": [
+        "billing.read_prices"
+      ]
+    },
+    "recordatorios-de-pago": {
+      "codes": [
+        "billing.read_reminder_config"
+      ]
+    },
+    "simulador-de-cuota": {
+      "codes": [
+        "billing.read_student_billing"
+      ]
+    },
+    "solicitudes-de-asistencia": {
+      "codes": [
+        "attendance.read_change_requests",
+        "attendance.read_justifications"
+      ]
+    },
+    "solicitudes-de-ingreso": {
+      "codes": [
+        "enrollment.read_program_applications"
+      ]
+    },
+    "terminos-del-pago-anual": {
+      "codes": [
+        "billing.read_annual_upfront_terms_versions"
+      ]
+    },
+    "whatsapp": {
+      "codes": [
+        "platform.read_whatsapp_settings"
+      ]
+    }
   }
 }
