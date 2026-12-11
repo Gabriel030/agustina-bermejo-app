@@ -26,7 +26,8 @@ Preceptor y Docente. Se abre desde **Inicio**, la primera entrada de la barra su
 ## Reglas
 
 - Preceptor ve **Justificaciones**, **Cambios de asistencia**, **Solicitudes de ingreso** y **Alumnos en riesgo**.
-- Docente ve **Evaluaciones sin enviar a aprobación**, que cuenta las comisiones de carrera con la configuración en borrador, y **Mesas de examen**, solo las mesas que integrás en los próximos 7 días.
+- Docente ve **Evaluaciones sin enviar a aprobación** (comisiones de carrera con la configuración en borrador), **Comisiones con notas sin publicar**, **Asistencia sin tomar** (comisiones con una clase reciente sin asistencia) y **Mesas de examen** (solo las que integrás, en los próximos 7 días).
+- Para el docente el orden es: configuraciones fuera de plazo, notas sin publicar, asistencia sin tomar y, al final, configuraciones en borrador dentro de plazo.
 - Las tarjetas con más días de espera van primero. Se ponen amarillas a partir de 3 días y rojas a partir de 7.
 - Si una tarjeta no carga, tocá **Reintentar** en esa tarjeta; las demás siguen funcionando.
 - Si no hay nada pendiente, ves «Todo al día».

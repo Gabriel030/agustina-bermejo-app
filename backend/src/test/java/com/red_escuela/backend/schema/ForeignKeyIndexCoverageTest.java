@@ -151,6 +151,9 @@ class ForeignKeyIndexCoverageTest {
         accepted.put("import_batch.sealed_by_person_id", AUDIT_ACTOR);
         accepted.put("import_batch_event.actor_person_id", AUDIT_ACTOR);
         accepted.put("institute_setting.updated_by_id", AUDIT_ACTOR);
+        accepted.put("debt_block_rule.updated_by_id", AUDIT_ACTOR);
+        accepted.put("debt_block_exception.granted_by_id", AUDIT_ACTOR);
+        accepted.put("debt_block_exception.revoked_by_id", AUDIT_ACTOR);
         accepted.put("institute_setting_change_log.actor_person_id", AUDIT_ACTOR);
         accepted.put("invitation_wave.cancelled_by_person_id", AUDIT_ACTOR);
         accepted.put("invitation_wave.paused_by_person_id", AUDIT_ACTOR);

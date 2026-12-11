@@ -173,3 +173,8 @@ Billing tiene tres modos (`BillingMode`): `OFF`, `MIRROR` y `FULL`. Con `OFF` to
 | StudentPaymentController | previewCashPayment | POST | `/students/{studentId}/cash-payments/preview` | READ | Vista previa de un pago en efectivo: PreviewCashPaymentService es de solo lectura |
 | AnnualUpfrontCashPaymentController | registerAnnualUpfrontCashPayment | POST | `/students/{studentId}/annual-upfront-requests/{requestId}/cash-payment` | WRITE | Registra el cobro en efectivo del pago anual |
 | StudentPaymentController | listPaymentsOfStudent | GET | `/students/{studentId}/payments` | READ | Lectura |
+| DebtBlockController | listRules | GET | `/debt-block-rules` | READ | Lectura |
+| DebtBlockController | changeRule | PUT | `/debt-block-rules/{context}` | WRITE | Modifica configuración |
+| DebtBlockController | grantException | POST | `/students/{studentId}/debt-block-exceptions` | WRITE | Habilita a un alumno pese al bloqueo |
+| DebtBlockController | listExceptions | GET | `/students/{studentId}/debt-block-exceptions` | READ | Lectura |
+| DebtBlockController | revokeException | POST | `/debt-block-exceptions/{id}/revoke` | WRITE | Revoca una habilitación |
