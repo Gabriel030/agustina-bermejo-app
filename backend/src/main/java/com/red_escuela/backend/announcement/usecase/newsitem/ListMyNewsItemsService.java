@@ -17,6 +17,6 @@ public class ListMyNewsItemsService implements ListMyNewsItemsUseCase {
 
     @Override
     public List<MyNewsItemResponse> listForMe() {
-        return newsItemReader.listPublished();
+        return newsItemReader.listPublished().stream().map(MyNewsItemResponse::from).toList();
     }
 }

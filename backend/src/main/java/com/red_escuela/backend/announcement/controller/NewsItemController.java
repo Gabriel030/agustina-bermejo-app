@@ -1,11 +1,9 @@
 package com.red_escuela.backend.announcement.controller;
 
-import com.red_escuela.backend.announcement.dto.MyNewsItemResponse;
 import com.red_escuela.backend.announcement.dto.NewsItemResponse;
 import com.red_escuela.backend.announcement.dto.SaveNewsItemRequest;
 import com.red_escuela.backend.announcement.usecase.newsitem.CreateNewsItemUseCase;
 import com.red_escuela.backend.announcement.usecase.newsitem.DeleteNewsItemUseCase;
-import com.red_escuela.backend.announcement.usecase.newsitem.ListMyNewsItemsUseCase;
 import com.red_escuela.backend.announcement.usecase.newsitem.ListNewsItemsUseCase;
 import com.red_escuela.backend.announcement.usecase.newsitem.PublishNewsItemUseCase;
 import com.red_escuela.backend.announcement.usecase.newsitem.UpdateNewsItemCommand;
@@ -34,19 +32,16 @@ public class NewsItemController {
     private final WithdrawNewsItemUseCase withdrawNewsItem;
     private final DeleteNewsItemUseCase deleteNewsItem;
     private final ListNewsItemsUseCase listNewsItems;
-    private final ListMyNewsItemsUseCase listMyNewsItems;
 
     public NewsItemController(CreateNewsItemUseCase createNewsItem, UpdateNewsItemUseCase updateNewsItem,
                               PublishNewsItemUseCase publishNewsItem, WithdrawNewsItemUseCase withdrawNewsItem,
-                              DeleteNewsItemUseCase deleteNewsItem, ListNewsItemsUseCase listNewsItems,
-                              ListMyNewsItemsUseCase listMyNewsItems) {
+                              DeleteNewsItemUseCase deleteNewsItem, ListNewsItemsUseCase listNewsItems) {
         this.createNewsItem = createNewsItem;
         this.updateNewsItem = updateNewsItem;
         this.publishNewsItem = publishNewsItem;
         this.withdrawNewsItem = withdrawNewsItem;
         this.deleteNewsItem = deleteNewsItem;
         this.listNewsItems = listNewsItems;
-        this.listMyNewsItems = listMyNewsItems;
     }
 
     @GetMapping("/news-items")
@@ -85,10 +80,5 @@ public class NewsItemController {
     @RequiresPermission(code = "news.manage")
     public void delete(@PathVariable Long id) {
         deleteNewsItem.delete(id);
-    }
-
-    @GetMapping("/me/news-items")
-    public List<MyNewsItemResponse> mine() {
-        return listMyNewsItems.listForMe();
     }
 }

@@ -1,7 +1,6 @@
 package com.red_escuela.backend.announcement.specialist;
 
-import com.red_escuela.backend.announcement.dto.MyNewsItemResponse;
-import com.red_escuela.backend.announcement.dto.NewsItemResponse;
+import com.red_escuela.backend.announcement.entity.NewsItem;
 import com.red_escuela.backend.announcement.entity.NewsItemStatus;
 import com.red_escuela.backend.announcement.repository.NewsItemRepository;
 import org.springframework.stereotype.Service;
@@ -19,12 +18,11 @@ public class NewsItemReader {
         this.newsItemRepository = newsItemRepository;
     }
 
-    public List<NewsItemResponse> listAll() {
-        return newsItemRepository.findAllByOrderByCreatedAtDescIdDesc().stream().map(NewsItemResponse::from).toList();
+    public List<NewsItem> listAll() {
+        return newsItemRepository.findAllByOrderByCreatedAtDescIdDesc();
     }
 
-    public List<MyNewsItemResponse> listPublished() {
-        return newsItemRepository.findByStatusOrderByPublishedAtDescIdDesc(NewsItemStatus.PUBLISHED).stream()
-                .map(MyNewsItemResponse::from).toList();
+    public List<NewsItem> listPublished() {
+        return newsItemRepository.findByStatusOrderByPublishedAtDescIdDesc(NewsItemStatus.PUBLISHED);
     }
 }

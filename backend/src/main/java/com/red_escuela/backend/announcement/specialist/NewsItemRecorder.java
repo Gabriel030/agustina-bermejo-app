@@ -1,7 +1,5 @@
 package com.red_escuela.backend.announcement.specialist;
 
-import com.red_escuela.backend.announcement.dto.NewsItemResponse;
-import com.red_escuela.backend.announcement.dto.SaveNewsItemRequest;
 import com.red_escuela.backend.announcement.entity.NewsItem;
 import com.red_escuela.backend.announcement.entity.NewsItemStatus;
 import com.red_escuela.backend.announcement.exception.NewsItemNotFoundException;
@@ -31,42 +29,42 @@ public class NewsItemRecorder {
     }
 
     @Transactional
-    public NewsItemResponse create(SaveNewsItemRequest request) {
+    public NewsItem create(String title, String body, String linkUrl) {
         LocalDateTime now = LocalDateTime.now(clock);
-        return NewsItemResponse.from(newsItemRepository.save(NewsItem.builder()
-                .title(request.title().trim())
-                .body(request.body().trim())
-                .linkUrl(blankToNull(request.linkUrl()))
+        return newsItemRepository.save(NewsItem.builder()
+                .title(title.trim())
+                .body(body.trim())
+                .linkUrl(blankToNull(linkUrl))
                 .createdById(currentActorFinder.currentPersonId())
                 .createdAt(now)
                 .updatedAt(now)
-                .build()));
+                .build());
     }
 
     @Transactional
-    public NewsItemResponse update(Long id, SaveNewsItemRequest request) {
+    public NewsItem update(Long id, String title, String body, String linkUrl) {
         NewsItem item = find(id);
-        item.rewrite(request.title().trim(), request.body().trim(), blankToNull(request.linkUrl()), LocalDateTime.now(clock));
-        return NewsItemResponse.from(item);
+        item.rewrite(title.trim(), body.trim(), blankToNull(linkUrl), LocalDateTime.now(clock));
+        return item;
     }
 
     @Transactional
-    public NewsItemResponse publish(Long id) {
+    public NewsItem publish(Long id) {
         NewsItem item = find(id);
         if (!item.isPublished()) {
             requireRoomToPublish();
             item.publish(currentActorFinder.currentPersonId(), LocalDateTime.now(clock));
         }
-        return NewsItemResponse.from(item);
+        return item;
     }
 
     @Transactional
-    public NewsItemResponse withdraw(Long id) {
+    public NewsItem withdraw(Long id) {
         NewsItem item = find(id);
         if (item.isPublished()) {
             item.withdraw(LocalDateTime.now(clock));
         }
-        return NewsItemResponse.from(item);
+        return item;
     }
 
     @Transactional

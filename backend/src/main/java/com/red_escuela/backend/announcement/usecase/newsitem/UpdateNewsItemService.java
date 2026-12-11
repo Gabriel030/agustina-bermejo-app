@@ -15,6 +15,6 @@ public class UpdateNewsItemService implements UpdateNewsItemUseCase {
 
     @Override
     public NewsItemResponse update(UpdateNewsItemCommand command) {
-        return newsItemRecorder.update(command.id(), command.request());
+        return NewsItemResponse.from(newsItemRecorder.update(command.id(), command.request().title(), command.request().body(), command.request().linkUrl()));
     }
 }

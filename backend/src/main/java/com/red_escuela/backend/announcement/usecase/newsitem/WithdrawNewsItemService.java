@@ -15,6 +15,6 @@ public class WithdrawNewsItemService implements WithdrawNewsItemUseCase {
 
     @Override
     public NewsItemResponse withdraw(Long id) {
-        return newsItemRecorder.withdraw(id);
+        return NewsItemResponse.from(newsItemRecorder.withdraw(id));
     }
 }

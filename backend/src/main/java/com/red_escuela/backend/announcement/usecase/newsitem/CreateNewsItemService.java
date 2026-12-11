@@ -16,6 +16,6 @@ public class CreateNewsItemService implements CreateNewsItemUseCase {
 
     @Override
     public NewsItemResponse create(SaveNewsItemRequest request) {
-        return newsItemRecorder.create(request);
+        return NewsItemResponse.from(newsItemRecorder.create(request.title(), request.body(), request.linkUrl()));
     }
 }

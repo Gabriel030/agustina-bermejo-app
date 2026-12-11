@@ -75807,7 +75807,7 @@
     },
     "/me/news-items" : {
       "get" : {
-        "operationId" : "NewsItem_mine",
+        "operationId" : "MeNewsItem_mine",
         "responses" : {
           "200" : {
             "content" : {
@@ -75933,7 +75933,7 @@
             "description" : "Service Unavailable"
           }
         },
-        "tags" : [ "news-item-controller" ]
+        "tags" : [ "me-news-item-controller" ]
       }
     },
     "/me/newsletter-preference" : {

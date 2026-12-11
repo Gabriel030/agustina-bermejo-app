@@ -15,6 +15,6 @@ public class PublishNewsItemService implements PublishNewsItemUseCase {
 
     @Override
     public NewsItemResponse publish(Long id) {
-        return newsItemRecorder.publish(id);
+        return NewsItemResponse.from(newsItemRecorder.publish(id));
     }
 }
