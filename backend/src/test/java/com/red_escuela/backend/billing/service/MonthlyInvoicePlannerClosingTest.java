@@ -73,6 +73,10 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 class MonthlyInvoicePlannerClosingTest extends AbstractInvoiceSequenceTest {
     @Autowired
+    private com.red_escuela.backend.enrollment.api.ProgramEnrollmentFinder programEnrollmentFinder;
+    @Autowired
+    private com.red_escuela.backend.academicstructure.api.AcademicOfferingFinder academicOfferingFinder;
+    @Autowired
     private SubjectSectionEnrollmentService enrollmentService;
     @Autowired
     private EnrollmentFeeRequirementService requirementService;
@@ -129,7 +133,7 @@ class MonthlyInvoicePlannerClosingTest extends AbstractInvoiceSequenceTest {
     }
 
     private EnrollmentFeeObligationStatus feeStatus(Long enrollmentId, int slot) {
-        return transactionTemplate.execute(status -> requirementService.statusOf(entityManager.find(ProgramEnrollment.class, enrollmentId))
+        return transactionTemplate.execute(status -> requirementService.statusOf(programEnrollmentFinder.requireBilling(enrollmentId))
                 .stream().filter(o -> o.slot() == slot).findFirst().orElseThrow().status());
     }
 
@@ -319,7 +323,7 @@ class MonthlyInvoicePlannerClosingTest extends AbstractInvoiceSequenceTest {
 
     private void requireForTerm(Long enrollmentId, Term term) {
         transactionTemplate.executeWithoutResult(status -> requirementService.requireForTerm(
-                entityManager.find(ProgramEnrollment.class, enrollmentId), entityManager.find(Term.class, term.getId()),
+                programEnrollmentFinder.requireBilling(enrollmentId), academicOfferingFinder.findTerm(term.getId()),
                 EnrollmentFeeRequirementScope.EXAM_REGISTRATION));
     }
 
@@ -459,7 +463,7 @@ class MonthlyInvoicePlannerClosingTest extends AbstractInvoiceSequenceTest {
     }
 
     private List<LocalDate> windowOpeningDates(Long enrollment) {
-        return transactionTemplate.execute(status -> contextLoader.load(entityManager.find(ProgramEnrollment.class, enrollment), YearMonth.of(2027, 1), date(2027, 1, 10))
+        return transactionTemplate.execute(status -> contextLoader.load(enrollment, YearMonth.of(2027, 1), date(2027, 1, 10))
                 .facts().windows().values().stream().map(SlotWindow::opensOn).toList());
     }
 

@@ -40,7 +40,7 @@ class ProgramYearBillingTemplateCharacterizationTest extends CohortP3Characteriz
         ProgramCohort cohort = persistOpenCohortOf(program);
         ProgramEnrollment enrollment = enrollmentInCohort(program, cohort);
 
-        billingSetup.assignTemplateIfMissing(enrollment);
+        billingSetup.assignTemplateIfMissing(enrollment.getId());
 
         assertThat(storedTemplateIdOf(enrollment.getId())).isEqualTo(cohort.getTemplateId());
     }
@@ -54,7 +54,7 @@ class ProgramYearBillingTemplateCharacterizationTest extends CohortP3Characteriz
         enrollment.setCurrentBillingTemplateId(other.getId());
         programEnrollmentRepository.save(enrollment);
 
-        billingSetup.assignTemplateIfMissing(enrollment);
+        billingSetup.assignTemplateIfMissing(enrollment.getId());
 
         assertThat(storedTemplateIdOf(enrollment.getId())).isEqualTo(other.getId());
     }
@@ -63,7 +63,7 @@ class ProgramYearBillingTemplateCharacterizationTest extends CohortP3Characteriz
     void assigningTheTemplateIfMissingDoesNothingWhenTheEnrollmentHasNoCohort() {
         ProgramEnrollment enrollment = persistProgramEnrollment(persistStudent(), persistProgram(), ProgramEnrollmentStatus.ENROLLED);
 
-        billingSetup.assignTemplateIfMissing(enrollment);
+        billingSetup.assignTemplateIfMissing(enrollment.getId());
 
         assertThat(storedTemplateIdOf(enrollment.getId())).isNull();
     }
@@ -73,7 +73,7 @@ class ProgramYearBillingTemplateCharacterizationTest extends CohortP3Characteriz
         Program program = persistProgram();
         ProgramCohort cohort = persistOpenCohortOf(program);
         ProgramEnrollment enrollment = enrollmentInCohort(program, cohort);
-        billingSetup.assignTemplateIfMissing(enrollment);
+        billingSetup.assignTemplateIfMissing(enrollment.getId());
         ProgramYearBillingTemplate nextYear = persistTemplate(program, today.getYear() + 1);
 
         programEnrollmentService.advanceAcademicYear(enrollment.getId(), nextYear.getId());
@@ -86,7 +86,7 @@ class ProgramYearBillingTemplateCharacterizationTest extends CohortP3Characteriz
     void advancingTheBillingYearWithATemplateOfAnotherProgramIsRejectedThroughHttpWithConflictAndKeepsTheTemplate() throws Exception {
         Program program = persistProgram();
         ProgramEnrollment enrollment = enrollmentInCohort(program, persistOpenCohortOf(program));
-        billingSetup.assignTemplateIfMissing(enrollment);
+        billingSetup.assignTemplateIfMissing(enrollment.getId());
         Long before = storedTemplateIdOf(enrollment.getId());
         ProgramYearBillingTemplate foreign = persistTemplate(persistProgram(), today.getYear() + 1);
 

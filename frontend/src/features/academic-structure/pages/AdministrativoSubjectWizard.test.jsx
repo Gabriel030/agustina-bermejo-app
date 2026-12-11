@@ -18,6 +18,21 @@ const API = 'http://localhost:8080';
 
 vi.setConfig({ testTimeout: 20000 });
 
+const DEFAULT_CREATED_SCHEME = {
+  name: 'Esquema',
+  examCountExpected: 2,
+  tpCountExpected: 0,
+  hasFinal: true,
+  minRegularGrade: 4,
+  minApprovalGrade: 6,
+  promotionMinGrade: 7,
+  recoveryQuota: 1,
+  aggregationMethod: 'SIMPLE_AVERAGE',
+  finalWeight: 0,
+  notes: '',
+  inUse: false,
+};
+
 function subject(extra = {}) {
   return {
     id: 5,
@@ -30,6 +45,8 @@ function subject(extra = {}) {
     maxFinalExamAttempts: 3,
     status: 'ACTIVE',
     rejectionReason: null,
+    evaluationSchemeId: null,
+    periodType: 'QUARTERLY',
     enrollmentDebtBlock: { mode: 'GENERAL', cap: null },
     finalDebtBlock: { mode: 'GENERAL', cap: null },
     ...extra,
@@ -55,6 +72,9 @@ describe('AdministrativoSubjectWizard', () => {
   beforeEach(() => {
     toastMock.success.mockClear();
     toastMock.error.mockClear();
+    server.use(
+      http.post(`${API}/evaluation-schemes`, () => HttpResponse.json({ ...DEFAULT_CREATED_SCHEME, id: 50 }, { status: 201 })),
+    );
     auth.roles = ['DIRECTOR'];
   });
 
@@ -64,7 +84,7 @@ describe('AdministrativoSubjectWizard', () => {
 
     await goToTeachingStep(user);
 
-    expect(screen.getByRole('spinbutton')).toHaveValue(1);
+    expect(screen.getByLabelText('Intentos máximos de examen final')).toHaveValue(1);
     expect(screen.getByText('Si lo dejás vacío, el final regular tiene un solo intento.')).toBeInTheDocument();
   });
 
@@ -169,6 +189,7 @@ describe('AdministrativoSubjectWizard', () => {
     await goToTeachingStep(user);
     await user.click(screen.getByRole('combobox'));
     await user.click(await screen.findByRole('option', { name: 'Numérica (1–10)' }));
+    await user.click(screen.getByRole('button', { name: 'Cuatrimestral' }));
     await user.click(screen.getByRole('button', { name: 'Guardar borrador' }));
     await screen.findByText('Borrador guardado');
 
@@ -218,6 +239,7 @@ describe('AdministrativoSubjectWizard', () => {
     await goToTeachingStep(user);
     await user.click(screen.getByRole('combobox'));
     await user.click(await screen.findByRole('option', { name: 'Numérica (1–10)' }));
+    await user.click(screen.getByRole('button', { name: 'Cuatrimestral' }));
     await user.click(screen.getByRole('button', { name: 'Guardar borrador' }));
 
     await waitFor(() =>
@@ -360,7 +382,114 @@ describe('AdministrativoSubjectWizard', () => {
 
     expect(screen.getByRole('button', { name: 'Guardar borrador' })).toBeDisabled();
     expect(
-      screen.getByText('Para guardar falta completar: el código, el nombre, las horas semanales (teóricas o prácticas), la modalidad de calificación.'),
+      screen.getByText('Para continuar falta completar: el código, el nombre, las horas semanales (teóricas o prácticas), la modalidad de calificación, el tipo de materia.'),
     ).toBeInTheDocument();
+  });
+
+  const PROMOTIONAL_SCHEME = {
+    id: 3,
+    name: '2 parciales promocional',
+    examCountExpected: 2,
+    tpCountExpected: 0,
+    hasFinal: true,
+    minRegularGrade: 4,
+    minApprovalGrade: 6,
+    promotionMinGrade: 7,
+    recoveryQuota: 1,
+    aggregationMethod: 'SIMPLE_AVERAGE',
+    finalWeight: 0,
+    notes: '',
+    inUse: true,
+  };
+
+  async function fillNewSubject(user) {
+    await user.type(screen.getByPlaceholderText('MAT1'), 'QGA');
+    await user.type(screen.getByPlaceholderText('Matemática I'), 'Química');
+    await user.type(screen.getByPlaceholderText('3'), '4');
+    await goToTeachingStep(user);
+    await user.click(screen.getByLabelText(/Modalidad de calificación/));
+    await user.click(await screen.findByRole('option', { name: 'Numérica (1–10)' }));
+    await user.click(screen.getByRole('button', { name: 'Bimestral' }));
+  }
+
+  it('reusesTheIdenticalSchemeAndSendsItWithThePeriodType', async () => {
+    const posts = [];
+    const createdSchemes = [];
+    server.use(
+      http.get(`${API}/evaluation-schemes`, () => HttpResponse.json([PROMOTIONAL_SCHEME])),
+      http.post(`${API}/evaluation-schemes`, async ({ request }) => {
+        createdSchemes.push(await request.json());
+        return HttpResponse.json({ ...PROMOTIONAL_SCHEME, id: 99 }, { status: 201 });
+      }),
+      http.post(`${API}/subjects`, async ({ request }) => {
+        posts.push(await request.json());
+        return HttpResponse.json(subject({ id: 9, status: 'DRAFT', evaluationSchemeId: 3, periodType: 'BIMONTHLY' }), { status: 201 });
+      }),
+    );
+    const user = userEvent.setup();
+    mount('/administrativo/gestion-academica/nueva');
+
+    await fillNewSubject(user);
+    await user.click(screen.getByRole('button', { name: 'Guardar borrador' }));
+
+    await waitFor(() => expect(posts).toHaveLength(1));
+    expect(createdSchemes).toHaveLength(0);
+    expect(posts[0]).toMatchObject({ evaluationSchemeId: 3, periodType: 'BIMONTHLY' });
+  });
+
+  it('createsANewSchemeWhenNoneMatchesTheFields', async () => {
+    const posts = [];
+    const createdSchemes = [];
+    server.use(
+      http.get(`${API}/evaluation-schemes`, () => HttpResponse.json([PROMOTIONAL_SCHEME])),
+      http.post(`${API}/evaluation-schemes`, async ({ request }) => {
+        createdSchemes.push(await request.json());
+        return HttpResponse.json({ ...PROMOTIONAL_SCHEME, id: 99 }, { status: 201 });
+      }),
+      http.post(`${API}/subjects`, async ({ request }) => {
+        posts.push(await request.json());
+        return HttpResponse.json(subject({ id: 9, status: 'DRAFT', evaluationSchemeId: 99 }), { status: 201 });
+      }),
+    );
+    const user = userEvent.setup();
+    mount('/administrativo/gestion-academica/nueva');
+
+    await fillNewSubject(user);
+    await user.click(screen.getByRole('button', { name: 'Sin final' }));
+    await user.click(screen.getByRole('button', { name: 'Guardar borrador' }));
+
+    await waitFor(() => expect(posts).toHaveLength(1));
+    expect(createdSchemes).toHaveLength(1);
+    expect(createdSchemes[0]).toMatchObject({ hasFinal: false, promotionMinGrade: null });
+    expect(posts[0].evaluationSchemeId).toBe(99);
+  });
+
+  it('autofillsTheFieldsFromAnExistingScheme', async () => {
+    server.use(http.get(`${API}/evaluation-schemes`, () => HttpResponse.json([PROMOTIONAL_SCHEME])));
+    const user = userEvent.setup();
+    mount('/administrativo/gestion-academica/nueva');
+
+    await user.type(screen.getByPlaceholderText('MAT1'), 'QGA');
+    await goToTeachingStep(user);
+    await user.click(await screen.findByLabelText('Partir de un esquema existente (opcional)'));
+    await user.click(await screen.findByRole('option', { name: '2 parciales promocional' }));
+
+    expect(screen.getByLabelText('Nota mínima de parcial para promocionar')).toHaveValue(7);
+  });
+
+  it('showsAMessageWhenTheSchemeIsLockedByLoadedGrades', async () => {
+    server.use(
+      http.get(`${API}/subjects/5`, () => HttpResponse.json(subject())),
+      http.put(`${API}/subjects/5`, () => HttpResponse.json(errorBody('SUBJECT_EVALUATION_SCHEME_LOCKED'), { status: 409 })),
+    );
+    const user = userEvent.setup();
+    mount('/administrativo/gestion-academica/5');
+
+    await goToTeachingStep(user);
+    await user.click(screen.getByRole('button', { name: 'Guardar cambios' }));
+
+    await waitFor(() =>
+      expect(toastMock.error).toHaveBeenCalledWith('No se puede cambiar la evaluación: ya hay comisiones con notas cargadas.'),
+    );
   });
 });

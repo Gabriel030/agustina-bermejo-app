@@ -15,6 +15,7 @@ import com.red_escuela.backend.evaluation.entity.GradeItemType;
 import com.red_escuela.backend.evaluation.entity.SectionGradeItemPublication;
 import com.red_escuela.backend.evaluation.events.GradeCorrectedEvent;
 import com.red_escuela.backend.evaluation.exception.GradeItemAlreadyRecoveredException;
+import com.red_escuela.backend.evaluation.exception.GradeItemAlreadyReachesRecoveryCeilingException;
 import com.red_escuela.backend.evaluation.exception.GradeItemNotFoundException;
 import com.red_escuela.backend.evaluation.exception.GradeItemNotPublishedException;
 import com.red_escuela.backend.evaluation.exception.GradeItemNotRecoverableException;
@@ -85,6 +86,7 @@ public class ExamRecoveryRecorder {
         sectionClosureGuard.requireNotClosed(target.kind(), target.sectionId());
         requireTeaches(target, instructorId);
         requireRecoverable(gradeItem, target);
+        requireBelowRecoveryCeiling(gradeItem, target.scheme());
         List<GradeItem> enrollmentItems = enrollmentItems(target);
         requireQuotaAvailable(target.scheme(), enrollmentItems);
         courseworkApprovalChecker.requireApprovedBeforeExam(
@@ -134,6 +136,13 @@ public class ExamRecoveryRecorder {
         }
         if (gradeItem.isRecovered()) {
             throw new GradeItemAlreadyRecoveredException(gradeItem.getId());
+        }
+    }
+
+    private void requireBelowRecoveryCeiling(GradeItem gradeItem, EvaluationScheme scheme) {
+        Grade ceiling = scheme.recoveryCeiling();
+        if (ceiling != null && gradeItem.getScore() != null && gradeItem.getScore().meets(ceiling)) {
+            throw new GradeItemAlreadyReachesRecoveryCeilingException(gradeItem.getId());
         }
     }
 

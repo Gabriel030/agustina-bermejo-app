@@ -19,12 +19,15 @@ public final class RegularityPolicy {
                 && !CourseworkGrades.allApprovedIndividually(coursework, scheme.getMinRegularGrade());
     }
 
-    public boolean failsRegularAverage(EvaluationScheme scheme, List<GradeItem> items) {
-        if (scheme.getMinRegularGrade() == null) {
+    public boolean failsRegularIndividually(EvaluationScheme scheme, List<GradeItem> exams) {
+        if (scheme.getMinRegularGrade() == null || exams.isEmpty()) {
             return false;
         }
-        return CourseworkGrades.aggregate(scheme.getAggregationMethod(), items)
-                .map(average -> !average.meets(scheme.getMinRegularGrade()))
+        if (CourseworkGrades.examsJudgedIndividually(scheme.getAggregationMethod())) {
+            return !CourseworkGrades.allApprovedIndividually(exams, scheme.getMinRegularGrade());
+        }
+        return CourseworkGrades.aggregate(scheme.getAggregationMethod(), exams)
+                .map(aggregate -> !aggregate.meets(scheme.getMinRegularGrade()))
                 .orElse(false);
     }
 
@@ -34,7 +37,7 @@ public final class RegularityPolicy {
         boolean regularReached = currentStatus == EnrollmentStatus.REGULAR;
 
         if (allCourseworkLoaded && scheme.getMinRegularGrade() != null) {
-            if (failsRegularAverage(scheme, exams)) {
+            if (failsRegularIndividually(scheme, exams)) {
                 return Optional.of(new CourseworkOutcome(EnrollmentStatus.FAILED, null, null));
             }
             regularReached = true;

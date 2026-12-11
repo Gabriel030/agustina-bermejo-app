@@ -18,5 +18,13 @@ public record CreateEvaluationSchemeRequest(
         @NotNull BigDecimal minApprovalGrade,
         @Schema(nullable = true, requiredMode = Schema.RequiredMode.NOT_REQUIRED) BigDecimal promotionMinGrade,
         @Schema(nullable = true, requiredMode = Schema.RequiredMode.NOT_REQUIRED) String notes,
-        @Schema(nullable = true, requiredMode = Schema.RequiredMode.NOT_REQUIRED) Integer recoveryQuota) {
+        @Schema(nullable = true, requiredMode = Schema.RequiredMode.NOT_REQUIRED) Integer recoveryQuota,
+        @Schema(nullable = true, requiredMode = Schema.RequiredMode.NOT_REQUIRED) Integer tpCountExpected) {
+    public CreateEvaluationSchemeRequest(String name, Integer examCountExpected, Boolean hasFinal, Double finalWeight,
+                                         GradeAggregationMethod aggregationMethod, BigDecimal minRegularGrade,
+                                         BigDecimal minApprovalGrade, BigDecimal promotionMinGrade, String notes,
+                                         Integer recoveryQuota) {
+        this(name, examCountExpected, hasFinal, finalWeight, aggregationMethod, minRegularGrade, minApprovalGrade,
+                promotionMinGrade, notes, recoveryQuota, null);
+    }
 }

@@ -20,6 +20,13 @@ public class PersonRecipientFinder {
     }
 
     @Transactional(readOnly = true)
+    public List<Person> findByExactRoleName(String roleName) {
+        return List.copyOf(personRepository.findByRolesNameIn(List.of(roleName)).stream()
+                .collect(Collectors.toMap(Person::getId, Function.identity(), (first, second) -> first))
+                .values());
+    }
+
+    @Transactional(readOnly = true)
     public List<Person> findByRoleName(String roleName) {
         List<String> effectiveRoleNames = new ArrayList<>(List.of(roleName));
         effectiveRoleNames.addAll(RoleInheritance.inheritors(roleName));

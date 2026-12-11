@@ -1,0 +1,13 @@
+com.red_escuela.backend.billing.api.HistoricalProgramCohortRecorder
+com.red_escuela.backend.billing.dto.AdminInvoiceReceiptResponse
+com.red_escuela.backend.billing.entity.BankTransferReceipt
+com.red_escuela.backend.billing.entity.PaymentPlanSelection
+com.red_escuela.backend.billing.entity.ProgramYearBillingTemplate
+com.red_escuela.backend.billing.operation.BankTransferReceiptReviewPort
+com.red_escuela.backend.billing.payment.service.BankTransferReceiptReviewer
+com.red_escuela.backend.billing.run.service.SelectPaymentPlanForProgramTransaction
+com.red_escuela.backend.billing.service.PaymentReceiptFinder
+com.red_escuela.backend.billing.usecase.paymentreceipt.ApprovePaymentReceiptService
+com.red_escuela.backend.billing.usecase.paymentreceipt.ApprovePaymentReceiptUseCase
+com.red_escuela.backend.billing.usecase.paymentreceipt.RejectPaymentReceiptService
+com.red_escuela.backend.billing.usecase.paymentreceipt.RejectPaymentReceiptUseCase

@@ -114,7 +114,7 @@ abstract class AbstractLateFeeCorrectionIT extends AbstractLateFeeScenarioIT {
             secretariat.setEmail(dni + "@example.com");
             secretariat.setAddress(address);
             secretariat.setStatus(StatusType.ACTIVE);
-            secretariat.getRoles().add(roleRepository.findByName("PRECEPTOR").orElseThrow());
+            secretariat.getRoles().add(roleRepository.findByName("ADMINISTRATIVO").orElseThrow());
             entityManager.persist(secretariat);
             return secretariat;
         });

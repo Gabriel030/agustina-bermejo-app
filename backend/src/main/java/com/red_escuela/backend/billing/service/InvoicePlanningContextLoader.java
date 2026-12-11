@@ -23,9 +23,8 @@ import com.red_escuela.backend.billing.invoice.repository.InvoiceRepository;
 import com.red_escuela.backend.billing.note.repository.CreditNoteRepository;
 import com.red_escuela.backend.billing.repository.PaymentPlanSelectionRepository;
 import com.red_escuela.backend.billing.repository.ProgramYearBillingTemplateRepository;
-import com.red_escuela.backend.enrollment.entity.ProgramEnrollment;
+import com.red_escuela.backend.enrollment.api.ProgramEnrollmentBilling;
 import com.red_escuela.backend.enrollment.api.ProgramEnrollmentFinder;
-import com.red_escuela.backend.enrollment.entity.ProgramEnrollmentStatus;
 import com.red_escuela.backend.enrollment.api.ProgramProgressReader;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
@@ -73,17 +72,17 @@ public class InvoicePlanningContextLoader {
     public record PlanningContext(ProgramInvoicePlanningFacts facts, PaymentPlanSelection selection) {
     }
 
-    public PlanningContext load(ProgramEnrollment detached, YearMonth month, LocalDate today) {
-        return load(detached, month, today, today);
+    public PlanningContext load(Long id, YearMonth month, LocalDate today) {
+        return load(id, month, today, today);
     }
 
-    public PlanningContext load(ProgramEnrollment detached, YearMonth month, LocalDate today, LocalDate issueDate) {
-        ProgramEnrollment enrollment = programEnrollmentFinder.find(detached.getId());
-        Long enrollmentId = enrollment.getId();
-        boolean active = enrollment.getStatus() == ProgramEnrollmentStatus.ENROLLED || enrollment.getStatus() == ProgramEnrollmentStatus.PAUSED;
-        boolean suspended = standingQuery.findStandingOfProgramEnrollment(enrollment.getId())
+    public PlanningContext load(Long id, YearMonth month, LocalDate today, LocalDate issueDate) {
+        ProgramEnrollmentBilling enrollment = programEnrollmentFinder.requireBilling(id);
+        Long enrollmentId = enrollment.id();
+        boolean active = enrollment.isActive();
+        boolean suspended = standingQuery.findStandingOfProgramEnrollment(enrollment.id())
                 .map(standing -> standing.status().stopsBilling()).orElse(false);
-        boolean paused = enrollment.getStatus() == ProgramEnrollmentStatus.PAUSED;
+        boolean paused = enrollment.isPaused();
         boolean completed = false;
         boolean onlyFinals = false;
         if (active && !suspended) {
@@ -96,8 +95,8 @@ public class InvoicePlanningContextLoader {
                 : new PaymentPlanCoverage(selectionAtMonth.getPaymentPlanOption().getCadence(), selectionAtMonth.getEffectiveFrom(), selectionAtMonth.getScopeMonths());
         PaymentPlanSelection selection = selectionAtMonth == null || coverage.isAnnualScopeExpiredAt(month) ? null : selectionAtMonth;
 
-        Long hint = enrollment.getCurrentBillingTemplateId();
-        List<YearCycle> cycleList = templateRepository.findAllByProgramId(enrollment.getProgram().getId()).stream().map(t -> cycleFactory.cycleOf(t, month.getYear(), today)).toList();
+        Long hint = enrollment.currentBillingTemplateId();
+        List<YearCycle> cycleList = templateRepository.findAllByProgramId(enrollment.programId()).stream().map(t -> cycleFactory.cycleOf(t, month.getYear(), today)).toList();
         YearCycles cycles = new YearCycles(cycleList, hint);
 
         List<Invoice> invoices = invoiceRepository.findByProgramEnrollmentIdOrderByPeriod(enrollmentId);
@@ -112,23 +111,21 @@ public class InvoicePlanningContextLoader {
                 .filter(i -> i.getInvoiceType() == InvoiceType.ANNUAL_UPFRONT && i.getDocumentStatus() == InvoiceDocumentStatus.AWAITING_PAYMENT)
                 .flatMap(i -> i.getLines().stream()).filter(line -> !line.getChargeKeyReleased()).map(InvoiceLine::getPeriod).collect(Collectors.toSet());
 
-        YearMonth entryMonth = enrollment.getProgramCohort() != null ? YearMonth.from(enrollment.getProgramCohort().getCursadaStart())
-                : (enrollment.getEnrollmentDate() != null ? YearMonth.from(enrollment.getEnrollmentDate()) : null);
+        YearMonth entryMonth = enrollment.entryMonth();
 
-        var cohort = enrollment.getProgramCohort();
         Long entryTemplateId = null;
         Integer entrySlot = null;
         java.time.LocalDate cursadaStart = null;
-        if (cohort != null) {
-            if (cohort.getTemplateId() != null) {
-                entryTemplateId = cohort.getTemplateId();
-                entrySlot = cycleFactory.cycleOf(templateRepository.getReferenceById(cohort.getTemplateId()), YearMonth.from(cohort.getCursadaStart()).getYear(), today).slotOf(YearMonth.from(cohort.getCursadaStart()));
+        if (enrollment.hasCohort()) {
+            if (enrollment.cohortTemplateId() != null) {
+                entryTemplateId = enrollment.cohortTemplateId();
+                entrySlot = cycleFactory.cycleOf(templateRepository.getReferenceById(enrollment.cohortTemplateId()), YearMonth.from(enrollment.cohortCursadaStart()).getYear(), today).slotOf(YearMonth.from(enrollment.cohortCursadaStart()));
             }
-            cursadaStart = cohort.getCursadaStart();
+            cursadaStart = enrollment.cohortCursadaStart();
         }
         ProgramInvoicePlanningFacts facts = new ProgramInvoicePlanningFacts(enrollmentId, month, today, active, suspended, completed, paused, onlyFinals, entryMonth,
                 coverage, !selections.isEmpty(),
-                cycles, fees, recurringPeriods, windowsOf(enrollment.getProgram().getId(), cycleList, today),
+                cycles, fees, recurringPeriods, windowsOf(enrollment.programId(), cycleList, today),
                 entryTemplateId, entrySlot, cursadaStart, issueDate, awaitingAnnualPeriods);
         return new PlanningContext(facts, selection != null ? selection : (selectionAtMonth == null ? latest(selections) : null));
     }
