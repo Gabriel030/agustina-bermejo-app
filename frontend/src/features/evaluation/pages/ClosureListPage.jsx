@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { PageContainer } from '@/components/PageContainer';
 import { Card } from '@/components/Card';
 import { KpiFilterChip } from '@/components/KpiFilterChip';
@@ -52,6 +52,8 @@ const PAGE_HELP = (
 
 export function ClosureListPage({ role }) {
   const navigate = useNavigate();
+  const location = useLocation();
+  const from = `${location.pathname}${location.search}`;
   const isMobile = useMediaQuery('(max-width: 767px)');
   const { filters, update } = useClosureFilters();
   const [searchText, setSearchText] = useState(filters.q);
@@ -123,16 +125,16 @@ export function ClosureListPage({ role }) {
           </span>
         </div>
         {isMobile && data?.items?.length ? (
-          <ClosureCardList items={data.items} role={role} />
+          <ClosureCardList items={data.items} role={role} from={from} />
         ) : (
           <DataTable
-            columns={buildClosureListColumns(role)}
+            columns={buildClosureListColumns(role, from)}
             data={data?.items}
             getRowId={(item) => `${item.sectionKind}-${item.sectionId}`}
             isLoading={isLoading}
             minWidth={1040}
             className="table-fixed"
-            onRowClick={(item) => navigate(closureSheetPath(role, item))}
+            onRowClick={(item) => navigate(closureSheetPath(role, item), { state: { from } })}
             emptyState={
               <EmptyState
                 title="Ninguna comisión coincide con la búsqueda."

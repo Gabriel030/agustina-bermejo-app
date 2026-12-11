@@ -31,7 +31,7 @@ describe('AdministrativoSubjectWizard — exit protection', () => {
     const user = userEvent.setup();
     mount('/administrativo/gestion-academica/nueva');
 
-    await user.click(screen.getByRole('button', { name: /Volver al banco/ }));
+    await user.click(screen.getByRole('link', { name: /Volver al banco/ }));
 
     expect(await screen.findByTestId('bank')).toHaveTextContent('');
   });
@@ -57,7 +57,7 @@ describe('AdministrativoSubjectWizard — exit protection', () => {
     mount('/administrativo/gestion-academica/5');
 
     await user.type(await screen.findByDisplayValue('Anatomía'), ' I');
-    await user.click(screen.getByRole('button', { name: /Volver al banco/ }));
+    await user.click(screen.getByRole('link', { name: /Volver al banco/ }));
     expect(await screen.findByRole('alertdialog', { name: '¿Salir sin guardar?' })).toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: 'Salir sin guardar' }));

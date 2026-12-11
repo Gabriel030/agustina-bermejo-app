@@ -8,6 +8,7 @@ import com.red_escuela.backend.academicstructure.entity.SectionModificationPropo
 import com.red_escuela.backend.academicstructure.entity.SectionScheduleSlot;
 import com.red_escuela.backend.academicstructure.entity.Subject;
 import com.red_escuela.backend.academicstructure.entity.SubjectSection;
+import com.red_escuela.backend.academicstructure.repository.CourseSectionModificationProposalRepository;
 import com.red_escuela.backend.academicstructure.repository.SectionModificationProposalRepository;
 import com.red_escuela.backend.academicstructure.repository.SectionScheduleSlotRepository;
 import com.red_escuela.backend.identity.entity.Person;
@@ -33,13 +34,15 @@ class SectionModificationRequestListerTest {
     @Mock
     private SectionModificationProposalRepository proposalRepository;
     @Mock
+    private CourseSectionModificationProposalRepository courseProposalRepository;
+    @Mock
     private SectionScheduleSlotRepository slotRepository;
 
     private SectionModificationRequestLister lister;
 
     @BeforeEach
     void createLister() {
-        lister = new SectionModificationRequestLister(proposalRepository, slotRepository);
+        lister = new SectionModificationRequestLister(proposalRepository, courseProposalRepository, slotRepository);
     }
 
     @Test

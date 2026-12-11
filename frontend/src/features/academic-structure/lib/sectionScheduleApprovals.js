@@ -1,3 +1,18 @@
+export const DEFAULT_SECTION_KIND = 'PROGRAM';
+
+const SECTION_PATH_BY_KIND = {
+  PROGRAM: 'subject-sections',
+  COURSE: 'course-sections',
+};
+
+export function sectionModificationPath(sectionKind, sectionId) {
+  return `/${SECTION_PATH_BY_KIND[sectionKind]}/${sectionId}/modification-request`;
+}
+
+export function sectionKindOf(request) {
+  return request.sectionKind ?? DEFAULT_SECTION_KIND;
+}
+
 export const SCHEDULE_CONFLICT_LABEL = {
   SLOT_OUTSIDE_SHIFT: 'Fuera del turno de la comisión',
   CLASSROOM_CAPACITY_EXCEEDED: 'El aula no tiene capacidad',
