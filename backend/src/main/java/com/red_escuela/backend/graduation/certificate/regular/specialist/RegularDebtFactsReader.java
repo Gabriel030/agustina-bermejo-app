@@ -22,7 +22,7 @@ public class RegularDebtFactsReader {
     }
 
     public boolean tracksDebt() {
-        return billingModeGate.allows(BillingMode.MIRROR);
+        return billingModeGate.allows(BillingMode.FULL);
     }
 
     public Map<Long, RegularDebtFacts> factsOf(Collection<Long> studentIds) {
