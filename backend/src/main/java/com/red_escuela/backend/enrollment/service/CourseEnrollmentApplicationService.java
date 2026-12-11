@@ -76,7 +76,7 @@ public class CourseEnrollmentApplicationService {
             throw new PendingCourseEnrollmentApplicationException(studentId, course.getId());
         }
         debtBlockGuard.verifyAllowedWhilePaying(studentId, DebtBlockContext.SUBJECT_ENROLLMENT, DebtBlockOverride.GENERAL,
-                receipt.olderInvoiceIds() == null ? List.of() : receipt.olderInvoiceIds());
+                receipt == null || receipt.olderInvoiceIds() == null ? List.of() : receipt.olderInvoiceIds());
 
         CourseAdmissionInvoiceView invoice = courseAdmissionInvoicePort.issueCourseAdmissionInvoice(studentId, course.getId());
         CourseEnrollmentApplication application = new CourseEnrollmentApplication();
