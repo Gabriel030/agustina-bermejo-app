@@ -29,6 +29,7 @@ import com.red_escuela.backend.shared.domain.policy.PolicyVerdict;
 import com.red_escuela.backend.enrollment.entity.ProgramEnrollment;
 import com.red_escuela.backend.enrollment.api.EnrollmentFeeNotPaidForTermException;
 import com.red_escuela.backend.enrollment.api.EnrollmentFeeExemptionFinder;
+import com.red_escuela.backend.enrollment.api.ProgramEnrollmentFinder;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -60,6 +61,7 @@ public class EnrollmentFeeRequirementService {
     private final InvoiceRepository invoiceRepository;
     private final BankTransferReceiptRepository receiptRepository;
     private final EnrollmentFeeExemptionFinder exemptionFinder;
+    private final ProgramEnrollmentFinder programEnrollmentFinder;
     private final PlannedInvoiceIssuingService plannedInvoiceIssuingService;
     private final ProgramMonthlyInvoicePlanner planner;
     private final PlanningPolicySetsConfiguration policySets;
@@ -71,7 +73,8 @@ public class EnrollmentFeeRequirementService {
     public EnrollmentFeeRequirementService(InvoicePlanningContextLoader contextLoader, InvoiceRepository invoiceRepository,
                                            BankTransferReceiptRepository receiptRepository, EnrollmentFeeExemptionFinder exemptionFinder,
                                            PlannedInvoiceIssuingService plannedInvoiceIssuingService, ProgramMonthlyInvoicePlanner planner,
-                                           PlanningPolicySetsConfiguration policySets, AdvanceEnrollmentFeeAvailabilityReader availabilityReader, Clock clock) {
+                                           PlanningPolicySetsConfiguration policySets, AdvanceEnrollmentFeeAvailabilityReader availabilityReader, ProgramEnrollmentFinder programEnrollmentFinder, Clock clock) {
+        this.programEnrollmentFinder = programEnrollmentFinder;
         this.contextLoader = contextLoader;
         this.invoiceRepository = invoiceRepository;
         this.receiptRepository = receiptRepository;
@@ -93,7 +96,7 @@ public class EnrollmentFeeRequirementService {
         LocalDate today = LocalDate.now(clock);
         YearMonth reference = Optional.ofNullable(term.getStartDate()).or(() -> Optional.ofNullable(term.getEnrollmentStart()))
                 .map(YearMonth::from).orElseGet(() -> YearMonth.from(today));
-        InvoicePlanningContextLoader.PlanningContext context = contextLoader.load(enrollment, YearMonth.from(today), today);
+        InvoicePlanningContextLoader.PlanningContext context = contextLoader.load(enrollment.getId(), YearMonth.from(today), today);
         referenceSlotResolver.resolveReferenceSlotForPeriod(context.facts(), reference)
                 .ifPresent(slot -> requireEnrollmentFee(enrollment, context, slot, scope));
     }
@@ -101,7 +104,7 @@ public class EnrollmentFeeRequirementService {
     @Transactional
     public void requireForCurrentPeriod(ProgramEnrollment enrollment, EnrollmentFeeRequirementScope scope) {
         LocalDate today = LocalDate.now(clock);
-        InvoicePlanningContextLoader.PlanningContext context = contextLoader.load(enrollment, YearMonth.from(today), today);
+        InvoicePlanningContextLoader.PlanningContext context = contextLoader.load(enrollment.getId(), YearMonth.from(today), today);
         referenceSlotResolver.resolveLatestDueSlot(context.facts()).ifPresent(slot -> requireEnrollmentFee(enrollment, context, slot, scope));
     }
 
@@ -109,7 +112,7 @@ public class EnrollmentFeeRequirementService {
     public List<Obligation> statusOf(ProgramEnrollment enrollment) {
         LocalDate today = LocalDate.now(clock);
         YearMonth currentMonth = YearMonth.from(today);
-        ProgramInvoicePlanningFacts facts = contextLoader.load(enrollment, currentMonth, today).facts();
+        ProgramInvoicePlanningFacts facts = contextLoader.load(enrollment.getId(), currentMonth, today).facts();
         Stream<YearCycle> relevantCycles = Stream.concat(facts.cycles().latestStartedOn(currentMonth).stream(),
                 facts.cycles().all().stream().filter(cycle -> cycle.start().isAfter(currentMonth)).findFirst().stream());
         return relevantCycles
@@ -165,7 +168,7 @@ public class EnrollmentFeeRequirementService {
     private void issueOnDemand(ProgramEnrollment enrollment, InvoicePlanningContextLoader.PlanningContext context, YearCycle cycle, PlannedInvoice charge) {
         log.info("Matrícula emitida a demanda: inscripcion={}, plantilla={}, matricula={}, periodo={}",
                 enrollment.getId(), cycle.templateId(), charge.slot(), charge.period());
-        plannedInvoiceIssuingService.issuePlannedProgramInvoice(enrollment, context.selection(), charge, InvoiceIssuingReason.ENROLLMENT_FEE_ON_DEMAND, false);
+        plannedInvoiceIssuingService.issuePlannedProgramInvoice(programEnrollmentFinder.requireBilling(enrollment.getId()), context.selection(), charge, InvoiceIssuingReason.ENROLLMENT_FEE_ON_DEMAND, false);
     }
 
     private Obligation describeObligation(ProgramEnrollment enrollment, ProgramInvoicePlanningFacts facts, YearCycle cycle, int slot, YearMonth currentMonth) {
@@ -176,7 +179,7 @@ public class EnrollmentFeeRequirementService {
         return new Obligation(cycle.templateId(), slot, cycle.slotCount(), cycle.slotFrom(slot), cycle.slotTo(slot), status,
                 invoice.map(Invoice::getId).orElse(null), invoice.map(Invoice::getDueDate).orElse(null),
                 invoice.filter(found -> !status.isSatisfied()).map(found -> found.getAmounts().outstandingAmount().value()).orElse(null), status.isSatisfied(),
-                availabilityReader.availabilityOfNextYearFirstSlot(enrollment, facts, cycle, slot, currentMonth).orElse(null));
+                availabilityReader.availabilityOfNextYearFirstSlot(enrollment.getId(), facts, cycle, slot, currentMonth).orElse(null));
     }
 
     ObligationInvoiceFacts invoiceFactsOf(Invoice invoice) {
