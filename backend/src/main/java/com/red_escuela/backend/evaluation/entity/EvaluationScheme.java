@@ -67,6 +67,9 @@ public class EvaluationScheme {
         if (promotionMinGrade != null && promotionMinGrade.compareTo(minApprovalGrade) < 0) {
             throw new InvalidEvaluationSchemeException("la nota de promoción no puede ser menor que la de aprobación ni que la de regularidad");
         }
+        if (!Boolean.TRUE.equals(hasFinal) && promotionMinGrade != null) {
+            throw new InvalidEvaluationSchemeException("una materia sin examen final tiene una sola nota de aprobación: no admite nota de promoción");
+        }
         this.name = name;
         this.examCountExpected = examCountExpected;
         this.hasFinal = hasFinal;
