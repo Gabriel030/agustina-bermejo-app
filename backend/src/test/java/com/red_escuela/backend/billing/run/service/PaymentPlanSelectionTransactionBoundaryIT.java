@@ -1,5 +1,6 @@
 package com.red_escuela.backend.billing.run.service;
 
+import com.red_escuela.backend.enrollment.api.CourseEnrollmentBilling;
 import com.red_escuela.backend.academicstructure.entity.Course;
 import com.red_escuela.backend.academicstructure.entity.Program;
 import com.red_escuela.backend.academicstructure.entity.Term;
@@ -91,7 +92,7 @@ class PaymentPlanSelectionTransactionBoundaryIT extends AbstractIntegrationTest 
             Mockito.doAnswer(invocation -> {
                 steps.run(() -> { });
                 return null;
-            }).when(cohortPromotionAcquirer).acquireWhenEligible(any(CourseEnrollment.class), any());
+            }).when(cohortPromotionAcquirer).acquireWhenEligible(any(CourseEnrollmentBilling.class), any());
             selectForCourse.select(scenario.enrollmentId(), new SelectPaymentPlanRequest(scenario.optionId(), null));
         });
 

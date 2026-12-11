@@ -9,8 +9,7 @@ import com.red_escuela.backend.billing.entity.PaymentPlanSelection;
 import com.red_escuela.backend.billing.planning.domain.CourseInvoicePlanningFacts;
 import com.red_escuela.backend.billing.invoice.repository.InvoiceRepository;
 import com.red_escuela.backend.billing.repository.PaymentPlanSelectionRepository;
-import com.red_escuela.backend.academicstructure.entity.Course;
-import com.red_escuela.backend.enrollment.entity.CourseEnrollment;
+import com.red_escuela.backend.enrollment.api.CourseEnrollmentBilling;
 import com.red_escuela.backend.enrollment.entity.EnrollmentStatus;
 import com.red_escuela.backend.enrollment.api.CourseEnrollmentFinder;
 import org.springframework.stereotype.Service;
@@ -39,7 +38,7 @@ public class CourseInvoicePlanningContextLoader {
         this.configurationReader = configurationReader;
     }
 
-    public record CourseContext(CourseInvoicePlanningFacts facts, PaymentPlanSelection selection, CourseEnrollment enrollment) {
+    public record CourseContext(CourseInvoicePlanningFacts facts, PaymentPlanSelection selection, CourseEnrollmentBilling enrollment) {
     }
 
     public CourseContext load(Long enrollmentId, YearMonth month, LocalDate today) {
@@ -47,19 +46,18 @@ public class CourseInvoicePlanningContextLoader {
     }
 
     public CourseContext load(Long enrollmentId, YearMonth month, LocalDate today, LocalDate issueDate) {
-        CourseEnrollment enrollment = courseEnrollmentFinder.requireById(enrollmentId);
-        Course course = enrollment.getCourse();
+        CourseEnrollmentBilling enrollment = courseEnrollmentFinder.requireBilling(enrollmentId);
         PaymentPlanSelection selection = selectionRepository.findActiveForCourseEnrollment(enrollmentId, month).orElse(null);
         PaymentPlanCadence cadence = selection == null ? null : selection.getPaymentPlanOption().getCadence();
         List<Invoice> recurring = invoiceRepository.findByCourseEnrollmentIdOrderByPeriod(enrollmentId).stream()
                 .filter(i -> i.getFeeType() == FeeType.MONTHLY_INSTALLMENT && !i.getPrimaryLine().getChargeKeyReleased()).toList();
         Set<YearMonth> periods = recurring.stream().map(Invoice::getPeriod).collect(Collectors.toSet());
-        long inTerm = recurring.stream().filter(i -> course.getTerm().contains(i.getPeriod())).count();
-        boolean suspended = standingQuery.findStandingOfCourseEnrollment(enrollment.getId())
+        long inTerm = recurring.stream().filter(i -> enrollment.termContains(i.getPeriod())).count();
+        boolean suspended = standingQuery.findStandingOfCourseEnrollment(enrollment.id())
                 .map(standing -> standing.status().stopsBilling()).orElse(false);
-        CourseInvoicePlanningFacts facts = new CourseInvoicePlanningFacts(enrollmentId, month, today, enrollment.getStatus() == EnrollmentStatus.ENROLLED, suspended,
+        CourseInvoicePlanningFacts facts = new CourseInvoicePlanningFacts(enrollmentId, month, today, enrollment.status() == EnrollmentStatus.ENROLLED, suspended,
                 selection != null, cadence, selection == null ? null : selection.getEffectiveFrom(), selection == null ? null : selection.getScopeMonths(),
-                course.getTerm()::contains, course.getDurationMonths(), periods, inTerm, configurationReader.courseTermsEffectiveOn(course.getId(), today).monthlyInstallmentDueDays(), issueDate);
+                enrollment::termContains, enrollment.durationMonths(), periods, inTerm, configurationReader.courseTermsEffectiveOn(enrollment.courseId(), today).monthlyInstallmentDueDays(), issueDate);
         return new CourseContext(facts, selection, enrollment);
     }
 }

@@ -11,6 +11,7 @@ import com.red_escuela.backend.billing.repository.PaymentPlanSelectionRepository
 import com.red_escuela.backend.billing.operation.CohortPromotionAcquirer;
 import com.red_escuela.backend.billing.service.PaymentPlanOptionFinder;
 import com.red_escuela.backend.billing.service.PaymentPlanSelectionGuard;
+import com.red_escuela.backend.enrollment.api.CourseEnrollmentBilling;
 import com.red_escuela.backend.enrollment.entity.CourseEnrollment;
 import com.red_escuela.backend.identity.api.CurrentActorFinder;
 import com.red_escuela.backend.enrollment.api.CourseEnrollmentFinder;
@@ -49,12 +50,13 @@ public class SelectPaymentPlanForCourseTransaction {
     @Transactional
     public PaymentPlanSelection select(Long courseEnrollmentId, SelectPaymentPlanRequest request) {
         CourseEnrollment courseEnrollment = courseEnrollmentFinder.requireById(courseEnrollmentId);
-        guard.validateOwnershipIfStudent(courseEnrollment.getStudent().getId(), courseEnrollmentId);
+        CourseEnrollmentBilling billing = courseEnrollmentFinder.requireBilling(courseEnrollmentId);
+        guard.validateOwnershipIfStudent(billing.studentId(), courseEnrollmentId);
         if (paymentPlanSelectionRepository.findByCourseEnrollmentIdAndEffectiveToIsNull(courseEnrollmentId).isPresent()) {
             throw new CoursePaymentPlanAlreadySetException(courseEnrollmentId);
         }
         PaymentPlanOption option = paymentPlanOptionFinder.findOrThrow(request.paymentPlanOptionId());
-        if (option.getCourseId() == null || !option.getCourseId().equals(courseEnrollment.getCourse().getId())) {
+        if (option.getCourseId() == null || !option.getCourseId().equals(billing.courseId())) {
             throw new PaymentPlanOptionMismatchException(option.getId());
         }
         guard.validateUpfrontWindow(option);
@@ -64,12 +66,12 @@ public class SelectPaymentPlanForCourseTransaction {
         selection.setPaymentPlanOption(option);
         selection.setEffectiveFrom(YearMonth.now(clock));
         if (option.getCadence() == PaymentPlanCadence.ANNUAL_UPFRONT) {
-            guard.validateScope(request.scopeMonths(), recurringFeeWindowService.remainingInvoices(courseEnrollment));
+            guard.validateScope(request.scopeMonths(), recurringFeeWindowService.remainingInvoices(billing));
             selection.setScopeMonths(request.scopeMonths());
         }
         selection.setCreatedByPersonId(currentActorFinder.currentPersonId());
         PaymentPlanSelection saved = paymentPlanSelectionRepository.save(selection);
-        cohortPromotionAcquirer.acquireWhenEligible(courseEnrollment, saved);
+        cohortPromotionAcquirer.acquireWhenEligible(billing, saved);
         return saved;
     }
 }

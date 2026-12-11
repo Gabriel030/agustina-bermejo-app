@@ -9,8 +9,7 @@ import com.red_escuela.backend.billing.invoice.domain.InvoiceIssuingReason;
 import com.red_escuela.backend.billing.invoice.domain.issuing.InvoiceIssuingRequest;
 import com.red_escuela.backend.billing.planning.domain.PlannedInvoice;
 import com.red_escuela.backend.billing.planning.domain.YearCycle;
-import com.red_escuela.backend.academicstructure.entity.Course;
-import com.red_escuela.backend.enrollment.entity.CourseEnrollment;
+import com.red_escuela.backend.enrollment.api.CourseEnrollmentBilling;
 import com.red_escuela.backend.enrollment.entity.ProgramEnrollment;
 import com.red_escuela.backend.shared.domain.NonNegativeMoney;
 import com.red_escuela.backend.shared.domain.statemachine.StatusChangeActor;
@@ -30,10 +29,6 @@ public final class InvoiceIssuingRequestFactory {
         int slot = YearCycle.of(template, terms, entryMonth.getYear()).slotOf(entryMonth);
         return new InvoiceIssuingRequest(studentId, null, null, programId, null, cohort.id(), FeeType.ENROLLMENT_FEE, entryMonth, today.plusDays(terms.lateEnrollmentFeeDueDays()), today,
                 InvoiceIssuingReason.PROGRAM_ADMISSION, null, template.getId(), slot, true, null, null, null, null, null, actor());
-    }
-
-    public static InvoiceIssuingRequest createCourseAdmissionRequest(Long studentId, Course course, LocalDate today) {
-        return createCourseAdmissionRequest(studentId, course.getId(), today);
     }
 
     public static InvoiceIssuingRequest createCourseAdmissionRequest(Long studentId, Long courseId, LocalDate today) {
@@ -57,9 +52,9 @@ public final class InvoiceIssuingRequestFactory {
                 selection == null ? null : selection.getId(), planned.templateId(), planned.slot(), false, null, null, null, null, null, requestedBy);
     }
 
-    public static InvoiceIssuingRequest createCourseEnrollmentRequest(CourseEnrollment enrollment, PaymentPlanSelection selection, PlannedInvoice planned,
+    public static InvoiceIssuingRequest createCourseEnrollmentRequest(CourseEnrollmentBilling enrollment, PaymentPlanSelection selection, PlannedInvoice planned,
                                                                       InvoiceIssuingReason reason) {
-        return new InvoiceIssuingRequest(enrollment.getStudent().getId(), null, enrollment.getId(), null, enrollment.getCourse().getId(), null,
+        return new InvoiceIssuingRequest(enrollment.studentId(), null, enrollment.id(), null, enrollment.courseId(), null,
                 FeeType.MONTHLY_INSTALLMENT, planned.period(), planned.dueDate(), planned.priceDate(), reason, selection == null ? null : selection.getId(),
                 null, null, false, null, null, null, null, null, actor());
     }
@@ -71,9 +66,9 @@ public final class InvoiceIssuingRequestFactory {
                 examBoardRegistrationId, idempotencyKey, actor());
     }
 
-    public static InvoiceIssuingRequest createCourseAdHocRequest(CourseEnrollment enrollment, FeeType feeType, LocalDate dueDate, NonNegativeMoney amount,
+    public static InvoiceIssuingRequest createCourseAdHocRequest(CourseEnrollmentBilling enrollment, FeeType feeType, LocalDate dueDate, NonNegativeMoney amount,
                                                                  String description, Long subjectId, Long examBoardRegistrationId, String idempotencyKey) {
-        return new InvoiceIssuingRequest(enrollment.getStudent().getId(), null, enrollment.getId(), null, enrollment.getCourse().getId(), null, feeType,
+        return new InvoiceIssuingRequest(enrollment.studentId(), null, enrollment.id(), null, enrollment.courseId(), null, feeType,
                 YearMonth.from(dueDate), dueDate, dueDate, InvoiceIssuingReason.AD_HOC_CHARGE, null, null, null, false, amount, description, subjectId,
                 examBoardRegistrationId, idempotencyKey, actor());
     }
