@@ -37,6 +37,7 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
 
+import static org.hamcrest.Matchers.contains;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -376,5 +377,40 @@ class BroadcastLifecycleIT extends AbstractIntegrationTest {
                 .andExpect(jsonPath("$.items[?(@.personId == " + unverified.getId() + ")].exclusionReason").value("NO_VERIFIED_EMAIL"));
         mockMvc.perform(get("/broadcasts/999999999").header("Authorization", bearer(director))).andExpect(status().isNotFound());
         mockMvc.perform(get("/broadcasts/999999999/recipients").header("Authorization", bearer(director))).andExpect(status().isNotFound());
+    }
+
+    @Test
+    void recipientsShowTheProviderDeliveryOutcomeAndKeepOlderSendsAsSent() throws Exception {
+        Person director = director("lc-delivery-director");
+        Person delivered = person("lc-delivery-a", true, "PRECEPTOR");
+        Person bounced = person("lc-delivery-b", true, "PRECEPTOR");
+        Person plainSent = person("lc-delivery-c", true, "PRECEPTOR");
+        Broadcast broadcast = draft(director);
+        confirm(broadcast, director);
+        jdbc.update("update notification_delivery set status = 'SENT', sent_at = now(), provider_message_id = 'p-1' where recipient_person_id in (?, ?, ?) and related_entity_type = 'BROADCAST'",
+                delivered.getId(), bounced.getId(), plainSent.getId());
+        jdbc.update("update notification_delivery set status = 'DELIVERED' where recipient_person_id = ? and related_entity_type = 'BROADCAST'", delivered.getId());
+        jdbc.update("update notification_delivery set status = 'FAILED', status_reason = 'PROVIDER_REPORTED_FAILURE', provider_error_code = 'HARD_BOUNCE' where recipient_person_id = ? and related_entity_type = 'BROADCAST'", bounced.getId());
+
+        mockMvc.perform(get("/broadcasts/" + broadcast.getId() + "/recipients").header("Authorization", bearer(director)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.items[?(@.personId == " + delivered.getId() + ")].deliveryStatus").value("DELIVERED"))
+                .andExpect(jsonPath("$.items[?(@.personId == " + bounced.getId() + ")].deliveryStatus").value("FAILED"))
+                .andExpect(jsonPath("$.items[?(@.personId == " + bounced.getId() + ")].deliveryIssue").value("HARD_BOUNCE"))
+                .andExpect(jsonPath("$.items[?(@.personId == " + plainSent.getId() + ")].deliveryStatus").value("SENT"))
+                .andExpect(jsonPath("$.items[?(@.personId == " + plainSent.getId() + ")].deliveryIssue").value(contains((Object) null)));
+    }
+
+    @Test
+    void excludedRecipientsHaveNoDeliveryOutcome() throws Exception {
+        Person director = director("lc-nodelivery-director");
+        person("lc-nodelivery-a", true, "PRECEPTOR");
+        Person unverified = person("lc-nodelivery-b", false, "PRECEPTOR");
+        Broadcast broadcast = draft(director);
+        confirm(broadcast, director);
+
+        mockMvc.perform(get("/broadcasts/" + broadcast.getId() + "/recipients").header("Authorization", bearer(director)).param("status", "EXCLUDED"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.items[?(@.personId == " + unverified.getId() + ")].deliveryStatus").value(contains((Object) null)));
     }
 }
