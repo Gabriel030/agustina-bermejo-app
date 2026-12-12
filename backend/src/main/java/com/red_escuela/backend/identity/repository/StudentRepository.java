@@ -1,6 +1,7 @@
 package com.red_escuela.backend.identity.repository;
 
 import com.red_escuela.backend.identity.entity.Student;
+import com.red_escuela.backend.identity.entity.StudentOnboardingStatus;
 import com.red_escuela.backend.shared.domain.DocumentType;
 import com.red_escuela.backend.shared.domain.StatusType;
 import org.springframework.data.domain.Page;
@@ -50,6 +51,10 @@ public interface StudentRepository extends JpaRepository<Student, Long>, JpaSpec
     Optional<Student> findByPerson_File(String file);
 
     Optional<Student> findByPerson_Id(Long personId);
+
+    @Query("select s from Student s where s.person.id in :personIds and s.onboardingStatus = :onboardingStatus")
+    List<Student> findByPersonIdInAndOnboardingStatus(@Param("personIds") Collection<Long> personIds,
+                                                      @Param("onboardingStatus") StudentOnboardingStatus onboardingStatus);
 
     @Modifying(flushAutomatically = true, clearAutomatically = true)
     @Query("delete from Student s where s.person.id in :personIds")

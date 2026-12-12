@@ -290,6 +290,8 @@ auditoría y no deja elegir a mano `ENROLLED` ni `LOST` (los fijan los flujos de
 filtros del listado (`stage`, `source`, `assignedPersonId`) se resuelven en `enrollment` y se pasan a
 `StudentFinder.listProspectsPage` como lista de ids.
 
+Contactos y tareas del interesado (E40-B): se guardan por **persona** con un **contexto** (`FollowUpContext`: `ADMISSION`, `RETENTION`, `COLLECTION`; hoy solo se usa `ADMISSION`) en `person_contact_note` (tipo `CALL`/`MESSAGE`/`VISIT`/`NOTE`, autor, fecha) y `person_follow_up_task` (vencimiento, responsable, `OPEN`/`DONE`, `@Version`), para que retención y cobranza los reutilicen sin tablas nuevas. `ProspectActivityController`: `GET`/`POST /prospects/{id}/contacts`, `GET`/`POST /prospects/{id}/tasks`, `POST /prospect-tasks/{taskId}/completion` (idempotente, bloqueo pesimista), `GET /prospect-tasks/mine?filter=OVERDUE|TODAY|UPCOMING` (solo las abiertas asignadas a quien consulta de personas que siguen en `PROSPECTO`) y `POST /prospects/{id}/follow-up/claim` («Tomar»: 409 `PROSPECT_ALREADY_ASSIGNED` si ya tiene responsable, 409 `PROSPECT_FOLLOW_UP_STALE` con otra versión). Lectura con `enrollment.read_prospects`, escritura con `enrollment.manage_prospects`; ninguna operación envía avisos ni notificaciones, y un interesado no recibe esos permisos.
+
 ## Paquete por feature: `evaluation`
 
 Mesas de examen, notas, esquemas de evaluación y configuración de
