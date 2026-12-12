@@ -100,17 +100,45 @@ class ProgramYearBillingTemplateCharacterizationTest extends CohortP3Characteriz
     }
 
     @Test
-    void advancingTheBillingYearThroughHttpWithATemplateOfTheSameProgramReturnsTheEnrollment() throws Exception {
+    void advancingTheBillingYearThroughHttpAsDirectorWithTheNextYearTemplateReturnsTheEnrollment() throws Exception {
+        Program program = persistProgram();
+        ProgramEnrollment enrollment = enrollmentInCohort(program, persistOpenCohortOf(program));
+        ProgramYearBillingTemplate nextYear = persistTemplate(program, today.getYear() + 1);
+
+        mockMvc.perform(post("/program-enrollments/" + enrollment.getId() + "/advance-billing-year").header("Authorization", bearerWithRole("DIRECTOR"))
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"templateId\":" + nextYear.getId() + "}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(enrollment.getId()));
+
+        assertThat(storedTemplateIdOf(enrollment.getId())).isEqualTo(nextYear.getId());
+    }
+
+    @Test
+    void advancingTheBillingYearThroughHttpAsPreceptorWaitsForTheDirectorAndKeepsTheTemplate() throws Exception {
         Program program = persistProgram();
         ProgramEnrollment enrollment = enrollmentInCohort(program, persistOpenCohortOf(program));
         ProgramYearBillingTemplate nextYear = persistTemplate(program, today.getYear() + 1);
 
         mockMvc.perform(post("/program-enrollments/" + enrollment.getId() + "/advance-billing-year").header("Authorization", bearerWithRole("PRECEPTOR"))
                         .contentType(MediaType.APPLICATION_JSON).content("{\"templateId\":" + nextYear.getId() + "}"))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.id").value(enrollment.getId()));
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("AUTHORIZATION_PENDING"));
 
-        assertThat(storedTemplateIdOf(enrollment.getId())).isEqualTo(nextYear.getId());
+        assertThat(storedTemplateIdOf(enrollment.getId())).isNull();
+    }
+
+    @Test
+    void advancingTheBillingYearThroughHttpWithATemplateThatIsNotTheNextYearIsRejectedWithConflict() throws Exception {
+        Program program = persistProgram();
+        ProgramEnrollment enrollment = enrollmentInCohort(program, persistOpenCohortOf(program));
+        ProgramYearBillingTemplate skippedYear = persistTemplate(program, today.getYear() + 2);
+
+        mockMvc.perform(post("/program-enrollments/" + enrollment.getId() + "/advance-billing-year").header("Authorization", bearerWithRole("DIRECTOR"))
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"templateId\":" + skippedYear.getId() + "}"))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value(org.hamcrest.Matchers.not("AUTHORIZATION_PENDING")));
+
+        assertThat(storedTemplateIdOf(enrollment.getId())).isNull();
     }
 
     @Test
