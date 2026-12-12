@@ -424,6 +424,8 @@ export const DOMAIN_ERROR_MESSAGES = {
   SIGNATORY_NOT_ALLOWED_FOR_DOCUMENT_TYPE: 'Ese firmante no tiene permiso para firmar este tipo de documento.',
   SIGNATORY_DUPLICATED_IN_TEMPLATE: 'El firmante 1 y el firmante 2 deben ser personas distintas.',
   SIGNATORY_ROLE_INVALID: 'El rol del firmante es obligatorio y admite hasta 80 caracteres.',
+  REPORT_SIGNATORIES_DUPLICATED: 'El firmante 1 y el firmante 2 deben ser personas distintas.',
+  REPORT_SIGNATORY_NOT_AVAILABLE: 'El firmante elegido no existe o está inactivo.',
   SIGNATORY_SIGNATURE_INVALID: 'La firma debe ser un PNG de hasta 2 MB.',
   GRADUATION_REQUEST_ALREADY_ACTIVE: 'Ya tenés una solicitud de egreso en curso.',
   GRADUATION_REQUIREMENTS_NOT_MET: 'Todavía faltan requisitos para egresar.',

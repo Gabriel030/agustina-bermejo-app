@@ -808,6 +808,8 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `MISSING_REQUIRED_VARIABLE` | no | `MissingRequiredVariableException` | notification |
 | `NOTHING_TO_EXPORT` | no | `NothingToExportException` | shared |
 | `PROCEDURE_NOT_ELIGIBLE` | no | `ProcedureNotEligibleException` | graduation |
+| `REPORT_SIGNATORIES_DUPLICATED` | no | `ReportSignatoriesDuplicatedException` | reports |
+| `REPORT_SIGNATORY_NOT_AVAILABLE` | no | `ReportSignatoryNotAvailableException` | reports |
 | `SENSITIVE_PERMISSION_CONFIRMATION_REQUIRED` | no | `SensitivePermissionConfirmationRequiredException` | identity |
 | `SIGNATORY_DUPLICATED_IN_TEMPLATE` | no | `SignatoryDuplicatedInTemplateException` | graduation |
 | `SIGNATORY_ROLE_INVALID` | no | `SignatoryRoleInvalidException` | graduation |

@@ -2918,6 +2918,25 @@
         "required" : [ "allocatedFromRemainingCredit", "allocatedInvoices", "amount", "paidOn", "paymentId", "registeredAt", "unallocatedCredit" ],
         "type" : "object"
       },
+      "Category" : {
+        "properties" : {
+          "category" : {
+            "enum" : [ "STUDENTS", "STATISTICS", "ABSENCES", "ACADEMIC_STANDING" ],
+            "type" : "string"
+          },
+          "label" : {
+            "type" : "string"
+          },
+          "reports" : {
+            "items" : {
+              "$ref" : "#/components/schemas/Entry"
+            },
+            "type" : "array"
+          }
+        },
+        "required" : [ "category", "label", "reports" ],
+        "type" : "object"
+      },
       "CertificateExceptionResponse" : {
         "properties" : {
           "createdByDirector" : {
@@ -8147,6 +8166,22 @@
           }
         },
         "required" : [ "kind", "name", "status" ],
+        "type" : "object"
+      },
+      "Entry" : {
+        "properties" : {
+          "available" : {
+            "type" : "boolean"
+          },
+          "label" : {
+            "type" : "string"
+          },
+          "type" : {
+            "enum" : [ "REGULAR_STUDENTS_NOT_ATTENDING", "SCHOLARSHIP_HISTORY", "FEDERAL_TITLES_SYSTEM", "APPROVED_SUBJECTS", "NEXT_CYCLE_SUBJECTS", "CURRENT_SUBJECTS", "CURRENT_SUBJECTS_WITH_GRADES", "CYCLE_SUBJECTS_BY_STUDENT", "STATUS_MATRIX", "STUDENT_ROSTER", "COUNT_BY_PROGRAM", "COUNT_BY_PROGRAM_YEAR", "COUNT_BY_PROGRAM_YEAR_GENDER", "COUNT_BY_PROGRAM_GENDER", "COUNT_BY_AGE_GENDER", "COUNT_BY_NATIONALITY", "COUNT_BY_PROGRAM_YEAR_SHIFT_SECTION", "COUNT_BY_SECTION_GENDER", "COUNT_BY_SUBJECT_GENDER", "SUBJECTS_PER_STUDENT_COUNT", "ATTENDANCE_SHEET", "ABSENCE_COUNT", "INSTRUCTOR_ABSENCE_COUNT", "GRADUATES", "AVERAGES", "STANDING_BY_SUBJECT" ],
+            "type" : "string"
+          }
+        },
+        "required" : [ "available", "label", "type" ],
         "type" : "object"
       },
       "EquivalenceActorResponse" : {
@@ -17211,6 +17246,19 @@
         "required" : [ "body", "subject" ],
         "type" : "object"
       },
+      "ReplaceReportSignatoriesRequest" : {
+        "properties" : {
+          "firstSignatoryId" : {
+            "format" : "int64",
+            "type" : [ "integer", "null" ]
+          },
+          "secondSignatoryId" : {
+            "format" : "int64",
+            "type" : [ "integer", "null" ]
+          }
+        },
+        "type" : "object"
+      },
       "ReplaceSectionPreceptorsRequest" : {
         "properties" : {
           "personIds" : {
@@ -17222,6 +17270,43 @@
           }
         },
         "required" : [ "personIds" ],
+        "type" : "object"
+      },
+      "ReportCatalogResponse" : {
+        "properties" : {
+          "categories" : {
+            "items" : {
+              "$ref" : "#/components/schemas/Category"
+            },
+            "type" : "array"
+          }
+        },
+        "required" : [ "categories" ],
+        "type" : "object"
+      },
+      "ReportSignatoriesResponse" : {
+        "properties" : {
+          "candidates" : {
+            "items" : {
+              "$ref" : "#/components/schemas/Signatory"
+            },
+            "type" : "array"
+          },
+          "configured" : {
+            "type" : "boolean"
+          },
+          "reportType" : {
+            "enum" : [ "REGULAR_STUDENTS_NOT_ATTENDING", "SCHOLARSHIP_HISTORY", "FEDERAL_TITLES_SYSTEM", "APPROVED_SUBJECTS", "NEXT_CYCLE_SUBJECTS", "CURRENT_SUBJECTS", "CURRENT_SUBJECTS_WITH_GRADES", "CYCLE_SUBJECTS_BY_STUDENT", "STATUS_MATRIX", "STUDENT_ROSTER", "COUNT_BY_PROGRAM", "COUNT_BY_PROGRAM_YEAR", "COUNT_BY_PROGRAM_YEAR_GENDER", "COUNT_BY_PROGRAM_GENDER", "COUNT_BY_AGE_GENDER", "COUNT_BY_NATIONALITY", "COUNT_BY_PROGRAM_YEAR_SHIFT_SECTION", "COUNT_BY_SECTION_GENDER", "COUNT_BY_SUBJECT_GENDER", "SUBJECTS_PER_STUDENT_COUNT", "ATTENDANCE_SHEET", "ABSENCE_COUNT", "INSTRUCTOR_ABSENCE_COUNT", "GRADUATES", "AVERAGES", "STANDING_BY_SUBJECT" ],
+            "type" : "string"
+          },
+          "signers" : {
+            "items" : {
+              "$ref" : "#/components/schemas/Signatory"
+            },
+            "type" : "array"
+          }
+        },
+        "required" : [ "candidates", "configured", "reportType", "signers" ],
         "type" : "object"
       },
       "RequestAnnualUpfrontBody" : {
@@ -18326,6 +18411,25 @@
           }
         },
         "required" : [ "cycleId", "sectionId", "sectionName", "subjectName" ],
+        "type" : "object"
+      },
+      "Signatory" : {
+        "properties" : {
+          "hasSignature" : {
+            "type" : "boolean"
+          },
+          "id" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "role" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "hasSignature", "id", "name", "role" ],
         "type" : "object"
       },
       "SignatoryTemplateUsageResponse" : {
@@ -114421,6 +114525,416 @@
           }
         },
         "tags" : [ "promotion-controller" ]
+      }
+    },
+    "/reports/catalog" : {
+      "get" : {
+        "operationId" : "ReportCatalog_listReportCatalog",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ReportCatalogResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "400" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Bad Request"
+          },
+          "401" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Unauthorized"
+          },
+          "403" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Forbidden"
+          },
+          "404" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Not Found"
+          },
+          "409" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Conflict"
+          },
+          "413" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Content Too Large"
+          },
+          "422" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Unprocessable Content"
+          },
+          "429" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Too Many Requests"
+          },
+          "500" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Internal Server Error"
+          },
+          "502" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Bad Gateway"
+          },
+          "503" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Service Unavailable"
+          }
+        },
+        "tags" : [ "report-catalog-controller" ]
+      }
+    },
+    "/reports/{type}/signatories" : {
+      "get" : {
+        "operationId" : "ReportSignatory_getReportSignatories",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "type",
+          "required" : true,
+          "schema" : {
+            "enum" : [ "REGULAR_STUDENTS_NOT_ATTENDING", "SCHOLARSHIP_HISTORY", "FEDERAL_TITLES_SYSTEM", "APPROVED_SUBJECTS", "NEXT_CYCLE_SUBJECTS", "CURRENT_SUBJECTS", "CURRENT_SUBJECTS_WITH_GRADES", "CYCLE_SUBJECTS_BY_STUDENT", "STATUS_MATRIX", "STUDENT_ROSTER", "COUNT_BY_PROGRAM", "COUNT_BY_PROGRAM_YEAR", "COUNT_BY_PROGRAM_YEAR_GENDER", "COUNT_BY_PROGRAM_GENDER", "COUNT_BY_AGE_GENDER", "COUNT_BY_NATIONALITY", "COUNT_BY_PROGRAM_YEAR_SHIFT_SECTION", "COUNT_BY_SECTION_GENDER", "COUNT_BY_SUBJECT_GENDER", "SUBJECTS_PER_STUDENT_COUNT", "ATTENDANCE_SHEET", "ABSENCE_COUNT", "INSTRUCTOR_ABSENCE_COUNT", "GRADUATES", "AVERAGES", "STANDING_BY_SUBJECT" ],
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ReportSignatoriesResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "400" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Bad Request"
+          },
+          "401" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Unauthorized"
+          },
+          "403" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Forbidden"
+          },
+          "404" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Not Found"
+          },
+          "409" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Conflict"
+          },
+          "413" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Content Too Large"
+          },
+          "422" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Unprocessable Content"
+          },
+          "429" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Too Many Requests"
+          },
+          "500" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Internal Server Error"
+          },
+          "502" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Bad Gateway"
+          },
+          "503" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Service Unavailable"
+          }
+        },
+        "tags" : [ "report-signatory-controller" ]
+      },
+      "put" : {
+        "operationId" : "ReportSignatory_replaceReportSignatories",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "type",
+          "required" : true,
+          "schema" : {
+            "enum" : [ "REGULAR_STUDENTS_NOT_ATTENDING", "SCHOLARSHIP_HISTORY", "FEDERAL_TITLES_SYSTEM", "APPROVED_SUBJECTS", "NEXT_CYCLE_SUBJECTS", "CURRENT_SUBJECTS", "CURRENT_SUBJECTS_WITH_GRADES", "CYCLE_SUBJECTS_BY_STUDENT", "STATUS_MATRIX", "STUDENT_ROSTER", "COUNT_BY_PROGRAM", "COUNT_BY_PROGRAM_YEAR", "COUNT_BY_PROGRAM_YEAR_GENDER", "COUNT_BY_PROGRAM_GENDER", "COUNT_BY_AGE_GENDER", "COUNT_BY_NATIONALITY", "COUNT_BY_PROGRAM_YEAR_SHIFT_SECTION", "COUNT_BY_SECTION_GENDER", "COUNT_BY_SUBJECT_GENDER", "SUBJECTS_PER_STUDENT_COUNT", "ATTENDANCE_SHEET", "ABSENCE_COUNT", "INSTRUCTOR_ABSENCE_COUNT", "GRADUATES", "AVERAGES", "STANDING_BY_SUBJECT" ],
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ReplaceReportSignatoriesRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ReportSignatoriesResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "400" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Bad Request"
+          },
+          "401" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Unauthorized"
+          },
+          "403" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Forbidden"
+          },
+          "404" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Not Found"
+          },
+          "409" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Conflict"
+          },
+          "413" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Content Too Large"
+          },
+          "422" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Unprocessable Content"
+          },
+          "429" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Too Many Requests"
+          },
+          "500" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Internal Server Error"
+          },
+          "502" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Bad Gateway"
+          },
+          "503" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Service Unavailable"
+          }
+        },
+        "tags" : [ "report-signatory-controller" ]
       }
     },
     "/section-enrollments/{id}/attendance" : {
