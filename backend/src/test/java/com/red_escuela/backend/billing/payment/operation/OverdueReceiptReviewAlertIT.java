@@ -174,7 +174,7 @@ class OverdueReceiptReviewAlertIT extends AbstractBankTransferReceiptHttpIT {
     void anApprovedReceiptIsNotAlerted() {
         BankTransferReceiptSubmissionResult receipt = uploadedAt(MONDAY, 10, 0);
         clockAt(TUESDAY, 10, 0);
-        approveUseCase.approve(receipt.receiptId(), director, PaymentVerification.none());
+        approveUseCase.approve(receipt.receiptId(), director.getId(), PaymentVerification.none());
 
         assertThat(alertOn(THURSDAY)).isZero();
 
@@ -186,7 +186,7 @@ class OverdueReceiptReviewAlertIT extends AbstractBankTransferReceiptHttpIT {
     void aRejectedReceiptIsNotAlerted() {
         BankTransferReceiptSubmissionResult receipt = uploadedAt(MONDAY, 10, 0);
         clockAt(TUESDAY, 10, 0);
-        rejectUseCase.reject(receipt.receiptId(), "No coincide", director);
+        rejectUseCase.reject(receipt.receiptId(), "No coincide", director.getId());
 
         assertThat(alertOn(THURSDAY)).isZero();
 

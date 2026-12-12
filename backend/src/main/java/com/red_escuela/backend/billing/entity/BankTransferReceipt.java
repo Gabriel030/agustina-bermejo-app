@@ -11,7 +11,6 @@ import java.time.LocalDateTime;
 import com.red_escuela.backend.billing.exception.InvalidPaymentReceiptStateException;
 import com.red_escuela.backend.billing.payment.exception.PaymentReceiptAlreadyReviewedException;
 import com.red_escuela.backend.billing.exception.InvoiceNotPayableException;
-import com.red_escuela.backend.identity.entity.Person;
 
 @Getter
 @Setter
@@ -48,9 +47,8 @@ public class BankTransferReceipt {
     @Column(name = "rejection_code", length = 30)
     private BankTransferReceiptRejectionCode rejectionCode;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "reviewed_by_id")
-    private Person reviewedBy;
+    @Column(name = "reviewed_by_id")
+    private Long reviewedByPersonId;
 
     @Column(name = "reviewed_at")
     private LocalDateTime reviewedAt;
@@ -76,12 +74,12 @@ public class BankTransferReceipt {
         return status == BankTransferReceiptStatus.PENDING_REVIEW;
     }
 
-    public void approve(Person reviewer) {
+    public void approve(Long reviewerPersonId) {
         requirePendingReview();
         if (paymentId == null && !invoice.isPayable()) {
             throw new InvoiceNotPayableException(invoice.getId(), invoice.getPaymentStatus().name());
         }
-        markReviewed(BankTransferReceiptStatus.APPROVED, reviewer);
+        markReviewed(BankTransferReceiptStatus.APPROVED, reviewerPersonId);
     }
 
     public void markAsAppliedToOlderDebt() {
@@ -91,24 +89,24 @@ public class BankTransferReceipt {
         this.status = BankTransferReceiptStatus.APPLIED_TO_DEBT;
     }
 
-    public void reject(Person reviewer, String reason) {
-        rejectWithCode(reviewer, reason, BankTransferReceiptRejectionCode.REVIEWER_REJECTION);
+    public void reject(Long reviewerPersonId, String reason) {
+        rejectWithCode(reviewerPersonId, reason, BankTransferReceiptRejectionCode.REVIEWER_REJECTION);
     }
 
-    public void rejectBecauseTransferDateDiffersFromUploadDate(Person reviewer, String reason) {
-        rejectWithCode(reviewer, reason, BankTransferReceiptRejectionCode.TRANSFER_DATE_MISMATCH);
+    public void rejectBecauseTransferDateDiffersFromUploadDate(Long reviewerPersonId, String reason) {
+        rejectWithCode(reviewerPersonId, reason, BankTransferReceiptRejectionCode.TRANSFER_DATE_MISMATCH);
     }
 
-    private void rejectWithCode(Person reviewer, String reason, BankTransferReceiptRejectionCode code) {
+    private void rejectWithCode(Long reviewerPersonId, String reason, BankTransferReceiptRejectionCode code) {
         requirePendingReview();
         this.rejectionReason = reason;
         this.rejectionCode = code;
-        markReviewed(BankTransferReceiptStatus.REJECTED, reviewer);
+        markReviewed(BankTransferReceiptStatus.REJECTED, reviewerPersonId);
     }
 
-    private void markReviewed(BankTransferReceiptStatus newStatus, Person reviewer) {
+    private void markReviewed(BankTransferReceiptStatus newStatus, Long reviewerPersonId) {
         this.status = newStatus;
-        this.reviewedBy = reviewer;
+        this.reviewedByPersonId = reviewerPersonId;
         this.reviewedAt = ApplicationTime.now();
     }
 

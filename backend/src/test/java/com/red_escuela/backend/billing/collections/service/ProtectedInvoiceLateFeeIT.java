@@ -63,7 +63,7 @@ class ProtectedInvoiceLateFeeIT extends AbstractLateFeeScenarioIT {
         assertThat(reload(origin).getPaymentStatus().name()).isEqualTo("PAYMENT_UNDER_REVIEW");
 
         MutableClock.INSTANCE.setDate(d(2027, 4, 2));
-        approveReceipt.approve(submitted[0].receiptId(), person, PaymentVerification.none());
+        approveReceipt.approve(submitted[0].receiptId(), person.getId(), PaymentVerification.none());
         awaitEventsDrained();
         reconcile(origin, d(2027, 4, 2));
         reconcile(origin, d(2027, 5, 1));
@@ -82,7 +82,7 @@ class ProtectedInvoiceLateFeeIT extends AbstractLateFeeScenarioIT {
         assertThat(chargesOf(origin)).isEmpty();
 
         MutableClock.INSTANCE.setDate(d(2027, 4, 2));
-        rejectReceipt.reject(submitted[0].receiptId(), "Comprobante ilegible", person);
+        rejectReceipt.reject(submitted[0].receiptId(), "Comprobante ilegible", person.getId());
         awaitEventsDrained();
         reconcile(origin, d(2027, 5, 1));
 

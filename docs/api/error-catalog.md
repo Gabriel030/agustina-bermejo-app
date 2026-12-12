@@ -131,6 +131,7 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `GATEWAY_CURRENCY_NOT_SUPPORTED` | no | `GatewayCurrencyNotSupportedException` | billing |
 | `GRADE_ITEM_OUTSIDE_CONFIGURED_SLOTS` | no | `GradeItemOutsideConfiguredSlotsException` | evaluation |
 | `GRADE_ITEM_TYPE_NOT_PUBLISHABLE` | no | `GradeItemTypeNotPublishableException` | evaluation |
+| `GRADE_PUBLICATION_SLOT_INCOMPLETE` | no | `GradePublicationSlotIncompleteException` | evaluation |
 | `GUARDIAN_REQUIRED_FOR_MINOR` | no | `GuardianRequiredForMinorException` | identity |
 | `IDEMPOTENCY_KEY_INVALID` | no | `IdempotencyKeyInvalidException` | billing |
 | `IMPORT_CONFIRMATION_INVALID` | no | `ImportConfirmationInvalidException` | dataimport |
@@ -221,6 +222,8 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `PRICE_FILTER_CONFLICT` | no | `PriceFilterConflictException` | billing |
 | `PROGRAM_ENROLLMENT_COHORT_REQUIRED` | no | `ProgramEnrollmentCohortRequiredException` | enrollment |
 | `PROGRAM_ENROLLMENT_REQUIRED` | no | `ProgramEnrollmentRequiredException` | enrollment |
+| `PROSPECT_ASSIGNEE_NOT_ELIGIBLE` | no | `ProspectAssigneeNotEligibleException` | enrollment |
+| `PROSPECT_STAGE_NOT_SELECTABLE` | no | `ProspectStageNotSelectableException` | enrollment |
 | `RECEIPT_INVOICE_CURRENCY_MISMATCH` | no | `ReceiptInvoiceCurrencyMismatchException` | billing |
 | `REFUND_AMOUNT_INVALID` | no | `RefundAmountInvalidException` | billing |
 | `REFUND_COMPLETION_INVALID` | no | `RefundCompletionInvalidException` | billing |
@@ -381,6 +384,7 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `PROGRAM_SUBJECT_NOT_FOUND` | no | `ProgramSubjectNotFoundException` | academicstructure |
 | `PROGRAM_YEAR_BILLING_TEMPLATE_NOT_FOUND` | no | `ProgramYearBillingTemplateNotFoundException` | enrollment |
 | `PROMOTION_NOT_FOUND` | no | `PromotionNotFoundException` | billing |
+| `PROSPECT_NOT_FOUND` | no | `ProspectNotFoundException` | enrollment |
 | `RECEIPT_INVOICE_OF_ANOTHER_ACCOUNT` | no | `ReceiptInvoiceOfAnotherAccountException` | billing |
 | `REFUND_NOT_FOUND` | no | `RefundNotFoundException` | billing |
 | `REGULAR_CERTIFICATE_NOT_FOUND` | no | `RegularCertificateNotFoundException` | graduation |
@@ -537,9 +541,14 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `GRADE_CORRECTION_PERIOD_ENDED` | no | `GradeCorrectionPeriodEndedException` | evaluation |
 | `GRADE_ITEM_ALREADY_REACHES_RECOVERY_CEILING` | no | `GradeItemAlreadyReachesRecoveryCeilingException` | evaluation |
 | `GRADE_ITEM_ALREADY_RECOVERED` | no | `GradeItemAlreadyRecoveredException` | evaluation |
+| `GRADE_ITEM_ALREADY_SUBMITTED` | no | `GradeItemAlreadySubmittedException` | evaluation |
 | `GRADE_ITEM_NOT_PUBLISHED` | no | `GradeItemNotPublishedException` | evaluation |
 | `GRADE_ITEM_NOT_RECOVERABLE` | no | `GradeItemNotRecoverableException` | evaluation |
+| `GRADE_ITEM_PENDING_AUTHORIZATION_LOCKED` | no | `GradeItemPendingAuthorizationLockedException` | evaluation |
 | `GRADE_ITEM_PUBLISHED_LOCKED` | no | `GradeItemPublishedLockedException` | evaluation |
+| `GRADE_ITEM_SUBMISSION_NOT_PENDING` | no | `GradeItemSubmissionNotPendingException` | evaluation |
+| `GRADE_PUBLICATION_CIRCUIT_IS_DIRECT` | no | `GradePublicationCircuitIsDirectException` | evaluation |
+| `GRADE_PUBLICATION_REQUIRES_AUTHORIZATION` | no | `GradePublicationRequiresAuthorizationException` | evaluation |
 | `GRADUATION_CERTIFICATE_ALREADY_ISSUED` | no | `GraduationCertificateAlreadyIssuedException` | graduation |
 | `GRADUATION_CERTIFICATE_BLOCKED_BY_DEBT` | no | `GraduationCertificateBlockedByDebtException` | graduation |
 | `GRADUATION_CERTIFICATE_NOT_AVAILABLE` | no | `GraduationCertificateNotAvailableException` | graduation |
@@ -684,6 +693,7 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `PROPOSAL_EXPIRED` | no | `ProposalExpiredException` | billing |
 | `PROPOSAL_NO_LONGER_OPEN` | no | `ProposalNoLongerOpenException` | billing |
 | `PROSPECT_ALREADY_CONFIRMED` | no | `ProspectAlreadyConfirmedException` | identity |
+| `PROSPECT_FOLLOW_UP_STALE` | no | `ProspectFollowUpStaleException` | enrollment |
 | `PUBLISHED_GRADES_INCOMPLETE` | no | `PublishedGradesIncompleteException` | evaluation |
 | `PUBLISHED_NEWS_ITEM_LIMIT_REACHED` | no | `PublishedNewsItemLimitReachedException` | announcement |
 | `RECEIPT_INVOICE_NOT_PAYABLE` | no | `ReceiptInvoiceNotPayableException` | billing |
@@ -778,6 +788,8 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | Código | Reintentable | Excepción | Módulo |
 |---|---|---|---|
 | `APPROVED_SUBJECTS_GRADE_UNAVAILABLE` | no | `ApprovedSubjectsGradeUnavailableException` | graduation |
+| `CLASS_SESSION_OBSERVATIONS_TOO_LONG` | no | `ClassSessionObservationsTooLongException` | attendance |
+| `CLASS_SESSION_TOPIC_TOO_LONG` | no | `ClassSessionTopicTooLongException` | attendance |
 | `DOCUMENT_OPERATION_PENDING` | no | `DocumentOperationPendingException` | graduation |
 | `DUPLICATE_PERMISSION_GRID_CHANGE` | no | `DuplicatePermissionGridChangeException` | identity |
 | `EQUIVALENCE_DOCUMENT_INVALID` | no | `EquivalenceDocumentInvalidException` | enrollment |
@@ -796,6 +808,8 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `MISSING_REQUIRED_VARIABLE` | no | `MissingRequiredVariableException` | notification |
 | `NOTHING_TO_EXPORT` | no | `NothingToExportException` | shared |
 | `PROCEDURE_NOT_ELIGIBLE` | no | `ProcedureNotEligibleException` | graduation |
+| `REPORT_SIGNATORIES_DUPLICATED` | no | `ReportSignatoriesDuplicatedException` | reports |
+| `REPORT_SIGNATORY_NOT_AVAILABLE` | no | `ReportSignatoryNotAvailableException` | reports |
 | `SENSITIVE_PERMISSION_CONFIRMATION_REQUIRED` | no | `SensitivePermissionConfirmationRequiredException` | identity |
 | `SIGNATORY_DUPLICATED_IN_TEMPLATE` | no | `SignatoryDuplicatedInTemplateException` | graduation |
 | `SIGNATORY_ROLE_INVALID` | no | `SignatoryRoleInvalidException` | graduation |
@@ -966,12 +980,16 @@ Se asume idempotentes por contrato HTTP los PUT y DELETE. Los POST y PATCH de ab
 | POST | `/course-section-evaluation-configs/{courseSectionId}/reject` | `CourseSectionEvaluationConfigController#reject` |
 | POST | `/course-sections/{id}/activate` | `CourseSectionController#reactivate` |
 | POST | `/course-sections/{id}/attendance` | `AttendanceController#loadCourseSectionAttendance` |
+| PATCH | `/course-sections/{id}/class-sessions/{date}` | `ClassBookController#updateCourseSectionClassSessionNotes` |
 | POST | `/course-sections/{id}/class-sessions/{date}/cancel` | `AttendanceController#cancelCourseSectionClassSession` |
 | POST | `/course-sections/{id}/closure/approve` | `CommissionClosureController#approveCourseSectionClosure` |
 | POST | `/course-sections/{id}/closure/confirm` | `CommissionClosureController#confirmCourseSectionClosure` |
 | POST | `/course-sections/{id}/closure/reopen` | `CommissionClosureController#reopenCourseSectionClosure` |
 | POST | `/course-sections/{id}/deactivate` | `CourseSectionController#deactivate` |
+| POST | `/course-sections/{id}/grade-items/authorize` | `GradePublicationAuthorizationController#authorizeCourseSectionGradeItem` |
 | POST | `/course-sections/{id}/grade-items/publish` | `GradePublicationController#publishCourseSectionGradeItem` |
+| POST | `/course-sections/{id}/grade-items/return` | `GradePublicationAuthorizationController#returnCourseSectionGradeItem` |
+| POST | `/course-sections/{id}/grade-items/submit` | `GradePublicationAuthorizationController#submitCourseSectionGradeItem` |
 | POST | `/course-sections/{id}/instructors` | `CourseSectionController#assignInstructor` |
 | POST | `/course-sections/{id}/modification-request` | `CourseSectionModificationController#requestCourseSectionModification` |
 | POST | `/course-sections/{id}/modification-request/approve` | `CourseSectionModificationController#approveCourseSectionModification` |
@@ -1022,6 +1040,7 @@ Se asume idempotentes por contrato HTTP los PUT y DELETE. Los POST y PATCH de ab
 | POST | `/fee-simulations` | `FeeSimulationController#simulateFee` |
 | POST | `/grade-items/{id}/corrections` | `GradeCorrectionController#correctPublishedGrade` |
 | POST | `/grade-items/{id}/recovery` | `ExamRecoveryController#recordExamRecovery` |
+| POST | `/grade-publication/inbox/authorize` | `GradePublicationInboxController#authorizeAll` |
 | POST | `/graduation-certificate-reviews/batch` | `GraduationCertificateReviewController#decideBatch` |
 | POST | `/graduation-certificate-reviews/{graduationRequestId}/disable` | `GraduationCertificateReviewController#disable` |
 | POST | `/graduation-certificate-reviews/{graduationRequestId}/enable` | `GraduationCertificateReviewController#enable` |
@@ -1111,12 +1130,16 @@ Se asume idempotentes por contrato HTTP los PUT y DELETE. Los POST y PATCH de ab
 | POST | `/program-enrollments/{id}/withdraw` | `StaffEnrollmentChangeController#withdrawProgram` |
 | POST | `/program-sections/{id}/activate` | `SubjectSectionController#reactivate` |
 | POST | `/program-sections/{id}/attendance` | `AttendanceController#loadProgramSectionAttendance` |
+| PATCH | `/program-sections/{id}/class-sessions/{date}` | `ClassBookController#updateProgramSectionClassSessionNotes` |
 | POST | `/program-sections/{id}/class-sessions/{date}/cancel` | `AttendanceController#cancelProgramSectionClassSession` |
 | POST | `/program-sections/{id}/closure/approve` | `CommissionClosureController#approveProgramSectionClosure` |
 | POST | `/program-sections/{id}/closure/confirm` | `CommissionClosureController#confirmProgramSectionClosure` |
 | POST | `/program-sections/{id}/closure/reopen` | `CommissionClosureController#reopenProgramSectionClosure` |
 | POST | `/program-sections/{id}/deactivate` | `SubjectSectionController#deactivate` |
+| POST | `/program-sections/{id}/grade-items/authorize` | `GradePublicationAuthorizationController#authorizeProgramSectionGradeItem` |
 | POST | `/program-sections/{id}/grade-items/publish` | `GradePublicationController#publishProgramSectionGradeItem` |
+| POST | `/program-sections/{id}/grade-items/return` | `GradePublicationAuthorizationController#returnProgramSectionGradeItem` |
+| POST | `/program-sections/{id}/grade-items/submit` | `GradePublicationAuthorizationController#submitProgramSectionGradeItem` |
 | POST | `/program-sections/{id}/instructors` | `SubjectSectionController#assignInstructor` |
 | POST | `/program-subjects/{id}/activate` | `ProgramSubjectController#reactivate` |
 | POST | `/program-subjects/{id}/corequisites` | `ProgramSubjectController#addCorequisite` |

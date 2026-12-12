@@ -24,7 +24,7 @@ class ModularityTest {
 
     private static final List<String> EXPECTED_MODULES = List.of(
             "academicrecord", "academicstructure", "analytics", "announcement", "attendance", "billing", "config", "dataimport",
-            "demo", "enrollment", "evaluation", "graduation", "identity", "notification", "platform", "shared");
+            "demo", "enrollment", "evaluation", "graduation", "identity", "notification", "platform", "reports", "shared");
 
     private final ApplicationModules modules = ImportedApplicationClasses.modules();
 

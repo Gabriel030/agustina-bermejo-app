@@ -1,7 +1,10 @@
 package com.red_escuela.backend.enrollment.dto;
 
 import com.red_escuela.backend.enrollment.entity.DocumentType;
+import com.red_escuela.backend.enrollment.entity.ProspectSource;
+import com.red_escuela.backend.enrollment.entity.ProspectStage;
 import com.red_escuela.backend.identity.api.StudentOnboardingSummary;
+import io.swagger.v3.oas.annotations.media.Schema;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -15,11 +18,18 @@ public record ProspectListItemResponse(
         String telefono,
         Boolean emailVerified,
         LocalDateTime registeredAt,
-        List<DocumentType> missingDocuments) {
+        List<DocumentType> missingDocuments,
+        ProspectStage stage,
+        @Schema(nullable = true) ProspectSource source,
+        @Schema(nullable = true) Long assignedPersonId,
+        @Schema(nullable = true) String assignedPersonName,
+        Long followUpVersion) {
 
-    public static ProspectListItemResponse of(StudentOnboardingSummary prospect, List<DocumentType> missingDocuments) {
+    public static ProspectListItemResponse of(StudentOnboardingSummary prospect, List<DocumentType> missingDocuments,
+                                              ProspectFollowUpResponse followUp) {
         return new ProspectListItemResponse(prospect.studentId(), prospect.personId(), prospect.firstName(),
                 prospect.lastName(), prospect.email(), prospect.phoneNumber(), prospect.emailVerified(),
-                prospect.registeredAt(), missingDocuments);
+                prospect.registeredAt(), missingDocuments, followUp.stage(), followUp.source(),
+                followUp.assignedPersonId(), followUp.assignedPersonName(), followUp.version());
     }
 }

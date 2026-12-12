@@ -48,6 +48,10 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @AutoConfigureMockMvc
 class EnrollmentFeeGateTest extends AbstractInvoiceSequenceTest {
     @Autowired
+    private com.red_escuela.backend.enrollment.api.ProgramEnrollmentFinder programEnrollmentFinder;
+    @Autowired
+    private com.red_escuela.backend.academicstructure.api.AcademicOfferingFinder academicOfferingFinder;
+    @Autowired
     private SubjectSectionEnrollmentService enrollmentService;
     @Autowired
     private EnrollmentFeeRequirementService requirementService;
@@ -144,7 +148,7 @@ class EnrollmentFeeGateTest extends AbstractInvoiceSequenceTest {
         newPrice(world.career(), FeeType.ENROLLMENT_FEE, 8000, date(2027, 1, 15));
         today(date(2027, 1, 20));
 
-        assertThatThrownBy(() -> requirementService.requireForTerm(load(world.enrollment()), world.firstTerm()))
+        assertThatThrownBy(() -> requirementService.requireForTerm(billingOf(world.enrollment()), termRefOf(world.firstTerm())))
                 .isInstanceOf(EnrollmentFeeNotPaidForTermException.class);
 
         Invoice fee = invoices(world.enrollment(), FeeType.ENROLLMENT_FEE).get(0);
@@ -267,11 +271,11 @@ class EnrollmentFeeGateTest extends AbstractInvoiceSequenceTest {
         mockMvc.perform(get("/me/program-enrollments/{id}/enrollment-fee-status", other.enrollment()).header("Authorization", "Bearer " + ownerToken))
                 .andExpect(status().isNotFound());
 
-        assertThat(requirementService.statusOf(load(world.enrollment()))).extracting(o -> o.status().name()).containsExactly("NOT_ISSUED", "NOT_ISSUED");
+        assertThat(requirementService.statusOf(billingOf(world.enrollment()))).extracting(o -> o.status().name()).containsExactly("NOT_ISSUED", "NOT_ISSUED");
         assertThatThrownBy(() -> enrollIn(world, world.firstSection())).isInstanceOf(EnrollmentFeeNotPaidForTermException.class);
-        assertThat(requirementService.statusOf(load(world.enrollment())).get(0).status().name()).isEqualTo("PENDING");
+        assertThat(requirementService.statusOf(billingOf(world.enrollment())).get(0).status().name()).isEqualTo("PENDING");
         markInvoices(world.enrollment(), FeeType.ENROLLMENT_FEE, YearMonth.of(2027, 2), InvoicePaymentStatus.PAID);
-        assertThat(requirementService.statusOf(load(world.enrollment())).get(0).satisfied()).isTrue();
+        assertThat(requirementService.statusOf(billingOf(world.enrollment())).get(0).satisfied()).isTrue();
     }
 
     @Test
@@ -281,15 +285,15 @@ class EnrollmentFeeGateTest extends AbstractInvoiceSequenceTest {
         today(date(2027, 5, 10));
         authenticateAs(world.career());
 
-        assertThatThrownBy(() -> requirementService.requireForCurrentPeriod(load(world.enrollment()), EnrollmentFeeRequirementScope.EXAM_REGISTRATION))
+        assertThatThrownBy(() -> requirementService.requireForCurrentPeriod(billingOf(world.enrollment()), EnrollmentFeeRequirementScope.EXAM_REGISTRATION))
                 .isInstanceOf(EnrollmentFeeNotPaidForTermException.class);
-        assertThatThrownBy(() -> requirementService.requireForCurrentPeriod(load(world.enrollment()), EnrollmentFeeRequirementScope.CERTIFICATE))
+        assertThatThrownBy(() -> requirementService.requireForCurrentPeriod(billingOf(world.enrollment()), EnrollmentFeeRequirementScope.CERTIFICATE))
                 .isInstanceOf(EnrollmentFeeNotPaidForTermException.class);
 
         markAllEnrollmentFees(world.enrollment(), InvoicePaymentStatus.PAID);
-        assertThatCode(() -> requirementService.requireForCurrentPeriod(load(world.enrollment()), EnrollmentFeeRequirementScope.EXAM_REGISTRATION))
+        assertThatCode(() -> requirementService.requireForCurrentPeriod(billingOf(world.enrollment()), EnrollmentFeeRequirementScope.EXAM_REGISTRATION))
                 .doesNotThrowAnyException();
-        assertThatCode(() -> requirementService.requireForCurrentPeriod(load(world.enrollment()), EnrollmentFeeRequirementScope.CERTIFICATE))
+        assertThatCode(() -> requirementService.requireForCurrentPeriod(billingOf(world.enrollment()), EnrollmentFeeRequirementScope.CERTIFICATE))
                 .doesNotThrowAnyException();
     }
 
@@ -304,9 +308,9 @@ class EnrollmentFeeGateTest extends AbstractInvoiceSequenceTest {
         today(date(2027, 5, 10));
         authenticateAs(world.career());
 
-        assertThatCode(() -> requirementService.requireForCurrentPeriod(load(world.enrollment()), EnrollmentFeeRequirementScope.EXAM_REGISTRATION))
+        assertThatCode(() -> requirementService.requireForCurrentPeriod(billingOf(world.enrollment()), EnrollmentFeeRequirementScope.EXAM_REGISTRATION))
                 .doesNotThrowAnyException();
-        assertThatCode(() -> requirementService.requireForCurrentPeriod(load(world.enrollment()), EnrollmentFeeRequirementScope.CERTIFICATE))
+        assertThatCode(() -> requirementService.requireForCurrentPeriod(billingOf(world.enrollment()), EnrollmentFeeRequirementScope.CERTIFICATE))
                 .doesNotThrowAnyException();
     }
 
@@ -317,12 +321,12 @@ class EnrollmentFeeGateTest extends AbstractInvoiceSequenceTest {
         addSectionEnrollment(world.enrollment(), world.career(), world.firstTerm(), EnrollmentStatus.REGULAR);
         today(date(2027, 5, 10));
 
-        assertThatCode(() -> requirementService.requireForCurrentPeriod(load(world.enrollment()), EnrollmentFeeRequirementScope.EXAM_REGISTRATION))
+        assertThatCode(() -> requirementService.requireForCurrentPeriod(billingOf(world.enrollment()), EnrollmentFeeRequirementScope.EXAM_REGISTRATION))
                 .doesNotThrowAnyException();
         assertThat(invoices(world.enrollment(), FeeType.ENROLLMENT_FEE)).isEmpty();
 
         configureYear(world.year(), template -> com.red_escuela.backend.billing.planning.TestTemplateTerms.setRequireEnrollmentFeeForFinalExamOnlyStudents(template, true));
-        assertThatThrownBy(() -> requirementService.requireForCurrentPeriod(load(world.enrollment()), EnrollmentFeeRequirementScope.EXAM_REGISTRATION))
+        assertThatThrownBy(() -> requirementService.requireForCurrentPeriod(billingOf(world.enrollment()), EnrollmentFeeRequirementScope.EXAM_REGISTRATION))
                 .isInstanceOf(EnrollmentFeeNotPaidForTermException.class);
     }
 
@@ -372,6 +376,14 @@ class EnrollmentFeeGateTest extends AbstractInvoiceSequenceTest {
 
     private List<NotificationType> notificationTypesOf(Long personId) {
         return notificationRepository.findByRecipientIdOrderByCreatedAtDesc(personId).stream().map(Notification::getType).toList();
+    }
+
+    private com.red_escuela.backend.enrollment.api.ProgramEnrollmentBilling billingOf(Long id) {
+        return transactionTemplate.execute(s -> programEnrollmentFinder.requireBilling(id));
+    }
+
+    private com.red_escuela.backend.academicstructure.api.TermRef termRefOf(Term term) {
+        return transactionTemplate.execute(s -> academicOfferingFinder.findTerm(term.getId()));
     }
 
     private ProgramEnrollment load(Long id) {

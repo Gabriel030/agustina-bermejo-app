@@ -6,6 +6,10 @@ import com.red_escuela.backend.notification.domain.SubjectApprovalRevertedNotifi
 import com.red_escuela.backend.evaluation.events.SubjectApprovalRevertedEvent;
 import com.red_escuela.backend.evaluation.events.GradeCorrectedEvent;
 import com.red_escuela.backend.evaluation.events.GradesPublishedEvent;
+import com.red_escuela.backend.evaluation.events.GradesReturnedEvent;
+import com.red_escuela.backend.evaluation.events.GradesSubmittedForAuthorizationEvent;
+import com.red_escuela.backend.notification.domain.GradesReturnedNotification;
+import com.red_escuela.backend.notification.domain.GradesSubmittedForAuthorizationNotification;
 import com.red_escuela.backend.identity.entity.Person;
 import com.red_escuela.backend.shared.event.service.ProcessedEffectGuard;
 import jakarta.persistence.EntityManager;
@@ -19,6 +23,9 @@ import java.util.List;
 public class GradeEventsNotificationListener {
     static final String NOTIFY_GRADES_PUBLISHED_HANDLER = "GradeEventsNotificationListener.notifyGradesPublished";
     static final String NOTIFY_GRADE_CORRECTED_HANDLER = "GradeEventsNotificationListener.notifyGradeCorrected";
+
+    static final String NOTIFY_GRADES_SUBMITTED_HANDLER = "GradeEventsNotificationListener.notifyGradesSubmittedForAuthorization";
+    static final String NOTIFY_GRADES_RETURNED_HANDLER = "GradeEventsNotificationListener.notifyGradesReturned";
 
     static final String NOTIFY_SUBJECT_APPROVAL_REVERTED_HANDLER = "GradeEventsNotificationListener.notifySubjectApprovalReverted";
 
@@ -37,6 +44,20 @@ public class GradeEventsNotificationListener {
         effectGuard.runEffectOnce(DerivedEventIdentity.of(event), NOTIFY_GRADES_PUBLISHED_HANDLER, () -> eventPublisher.publishEvent(
                 new GradesPublishedNotification(event.sectionId(), event.sectionName(), event.gradeTypeLabel(), event.sequenceNumber(),
                         personsOf(event.studentPersonIds()))));
+    }
+
+    @ApplicationModuleListener
+    public void notifyGradesSubmittedForAuthorization(GradesSubmittedForAuthorizationEvent event) {
+        effectGuard.runEffectOnce(DerivedEventIdentity.of(event), NOTIFY_GRADES_SUBMITTED_HANDLER, () -> eventPublisher.publishEvent(
+                new GradesSubmittedForAuthorizationNotification(event.sectionId(), event.sectionName(), event.gradeTypeLabel(),
+                        event.sequenceNumber())));
+    }
+
+    @ApplicationModuleListener
+    public void notifyGradesReturned(GradesReturnedEvent event) {
+        effectGuard.runEffectOnce(DerivedEventIdentity.of(event), NOTIFY_GRADES_RETURNED_HANDLER, () -> eventPublisher.publishEvent(
+                new GradesReturnedNotification(event.sectionId(), event.sectionName(), event.gradeTypeLabel(), event.sequenceNumber(),
+                        event.reason(), entityManager.getReference(Person.class, event.teacherPersonId()))));
     }
 
     @ApplicationModuleListener

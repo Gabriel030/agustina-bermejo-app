@@ -29,6 +29,11 @@ function prospect(overrides = {}) {
     emailVerified: false,
     registeredAt: '2026-11-05T10:00:00',
     missingDocuments: ['ANALITICO_SECUNDARIO'],
+    stage: 'NEW',
+    source: null,
+    assignedPersonId: null,
+    assignedPersonName: null,
+    followUpVersion: 0,
     ...overrides,
   };
 }

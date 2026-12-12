@@ -80,15 +80,15 @@ abstract class AbstractPendingTransferBridgeIT extends AbstractBankTransferRecei
     }
 
     BankTransferReceipt approve(BankTransferReceiptSubmissionResult submitted) {
-        return approveReceipt.approve(submitted.receiptId(), staff, PaymentVerification.none());
+        return approveReceipt.approve(submitted.receiptId(), staff.getId(), PaymentVerification.none());
     }
 
     BankTransferReceipt approve(BankTransferReceiptSubmissionResult submitted, PaymentVerification verification) {
-        return approveReceipt.approve(submitted.receiptId(), staff, verification);
+        return approveReceipt.approve(submitted.receiptId(), staff.getId(), verification);
     }
 
     BankTransferReceipt reject(BankTransferReceiptSubmissionResult submitted, String reason) {
-        return rejectReceipt.reject(submitted.receiptId(), reason, staff);
+        return rejectReceipt.reject(submitted.receiptId(), reason, staff.getId());
     }
 
     BankTransferReceiptSubmissionResult submitOn(Debtor debtor, List<Long> invoiceIds, String amount, String operationNumber) {

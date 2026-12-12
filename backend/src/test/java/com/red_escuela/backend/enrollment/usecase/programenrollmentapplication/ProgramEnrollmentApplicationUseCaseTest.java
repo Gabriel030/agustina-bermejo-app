@@ -427,7 +427,7 @@ class ProgramEnrollmentApplicationUseCaseTest extends AbstractIntegrationTest {
                 new org.springframework.mock.web.MockMultipartFile("comprobante", "c.pdf", "application/pdf", "%PDF-1.4".getBytes()));
         entityManager.flush();
 
-        approvePaymentReceiptUseCase.approve(receipt.getId(), preceptor, PaymentVerification.none());
+        approvePaymentReceiptUseCase.approve(receipt.getId(), preceptor.getId(), PaymentVerification.none());
         entityManager.flush();
         entityManager.clear();
 

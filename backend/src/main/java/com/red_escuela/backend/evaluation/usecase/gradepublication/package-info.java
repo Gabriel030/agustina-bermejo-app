@@ -1,5 +1,5 @@
 /**
- * <b>Qué es</b>: los casos de uso de publicación de notas por ítem en comisiones de cursos y de programas.
+ * <b>Qué es</b>: los casos de uso de publicación, envío a autorización, autorización y devolución de notas por ítem en comisiones de cursos y de programas.
  *
  * <p><b>Expone</b>: nada. Lo llaman los controllers del módulo.
  *

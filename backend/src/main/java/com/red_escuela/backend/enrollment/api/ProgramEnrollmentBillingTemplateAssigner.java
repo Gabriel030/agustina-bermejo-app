@@ -15,6 +15,11 @@ public class ProgramEnrollmentBillingTemplateAssigner {
     }
 
     @Transactional
+    public void assignCohortTemplateIfMissing(Long programEnrollmentId) {
+        assignCohortTemplateIfMissing(programEnrollmentRepository.findById(programEnrollmentId).orElseThrow());
+    }
+
+    @Transactional
     public void assignCohortTemplateIfMissing(ProgramEnrollment enrollment) {
         if (enrollment.getCurrentBillingTemplateId() == null && enrollment.getProgramCohort() != null
                 && enrollment.getProgramCohort().getTemplateId() != null) {
