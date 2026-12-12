@@ -31,6 +31,7 @@ function prospect(overrides = {}) {
     missingDocuments: ['ANALITICO_SECUNDARIO'],
     stage: 'NEW',
     source: null,
+    lossReason: null,
     assignedPersonId: null,
     assignedPersonName: null,
     followUpVersion: 0,
