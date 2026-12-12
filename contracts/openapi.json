@@ -2606,6 +2606,13 @@
           "addressMasked" : {
             "type" : "string"
           },
+          "deliveryIssue" : {
+            "type" : "string"
+          },
+          "deliveryStatus" : {
+            "enum" : [ "QUEUED", "SENT", "SENT_SIMULATED", "DELIVERED", "READ", "SUPPRESSED", "DEFERRED", "DISCARDED", "FAILED" ],
+            "type" : "string"
+          },
           "exclusionReason" : {
             "enum" : [ "NO_VERIFIED_EMAIL", "OPTED_OUT", "NO_CONSENT", "NO_VALID_PHONE", "NO_CHANNEL_ADDRESS", "MISSING_TEMPLATE_VARIABLE" ],
             "type" : "string"
