@@ -385,6 +385,7 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `PROGRAM_YEAR_BILLING_TEMPLATE_NOT_FOUND` | no | `ProgramYearBillingTemplateNotFoundException` | enrollment |
 | `PROMOTION_NOT_FOUND` | no | `PromotionNotFoundException` | billing |
 | `PROSPECT_NOT_FOUND` | no | `ProspectNotFoundException` | enrollment |
+| `PROSPECT_TASK_NOT_FOUND` | no | `ProspectTaskNotFoundException` | enrollment |
 | `RECEIPT_INVOICE_OF_ANOTHER_ACCOUNT` | no | `ReceiptInvoiceOfAnotherAccountException` | billing |
 | `REFUND_NOT_FOUND` | no | `RefundNotFoundException` | billing |
 | `REGULAR_CERTIFICATE_NOT_FOUND` | no | `RegularCertificateNotFoundException` | graduation |
@@ -692,6 +693,7 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `PROPOSAL_ALREADY_OPEN` | no | `ProposalAlreadyOpenException` | billing |
 | `PROPOSAL_EXPIRED` | no | `ProposalExpiredException` | billing |
 | `PROPOSAL_NO_LONGER_OPEN` | no | `ProposalNoLongerOpenException` | billing |
+| `PROSPECT_ALREADY_ASSIGNED` | no | `ProspectAlreadyAssignedException` | enrollment |
 | `PROSPECT_ALREADY_CONFIRMED` | no | `ProspectAlreadyConfirmedException` | identity |
 | `PROSPECT_FOLLOW_UP_STALE` | no | `ProspectFollowUpStaleException` | enrollment |
 | `PUBLISHED_GRADES_INCOMPLETE` | no | `PublishedGradesIncompleteException` | evaluation |
@@ -1156,11 +1158,15 @@ Se asume idempotentes por contrato HTTP los PUT y DELETE. Los POST y PATCH de ab
 | POST | `/programs/{id}/year-billing-templates` | `ProgramYearBillingTemplateController#create` |
 | POST | `/programs/{programId}/terms/{termId}/cohorts` | `ProgramCohortController#createProgramTermCohort` |
 | POST | `/promotions/{id}/close` | `PromotionController#close` |
+| POST | `/prospect-tasks/{taskId}/completion` | `ProspectActivityController#completeTask` |
 | POST | `/prospects` | `ProspectController#createProspect` |
 | POST | `/prospects/by-staff` | `ProspectStaffController#createProspectByStaff` |
 | POST | `/prospects/{id}/confirm` | `ProspectController#confirm` |
+| POST | `/prospects/{id}/contacts` | `ProspectActivityController#registerContact` |
 | POST | `/prospects/{id}/documents` | `ProspectController#addDocument` |
+| POST | `/prospects/{id}/follow-up/claim` | `ProspectActivityController#claim` |
 | POST | `/prospects/{id}/send-verification` | `ProspectController#sendVerification` |
+| POST | `/prospects/{id}/tasks` | `ProspectActivityController#createTask` |
 | POST | `/public/monitoring/tunnel` | `SentryTunnelController#forwardEnvelope` |
 | POST | `/public/unsubscribe/{token}` | `PublicUnsubscribeController#confirmUnsubscribe` |
 | POST | `/refunds/{refundId}/completion` | `RefundController#completeRefund` |

@@ -290,6 +290,8 @@ auditoría y no deja elegir a mano `ENROLLED` ni `LOST` (los fijan los flujos de
 filtros del listado (`stage`, `source`, `assignedPersonId`) se resuelven en `enrollment` y se pasan a
 `StudentFinder.listProspectsPage` como lista de ids.
 
+Contactos y tareas del interesado (E40-B): se guardan por **persona** con un **contexto** (`FollowUpContext`: `ADMISSION`, `RETENTION`, `COLLECTION`; hoy solo se usa `ADMISSION`) en `person_contact_note` (tipo `CALL`/`MESSAGE`/`VISIT`/`NOTE`, autor, fecha) y `person_follow_up_task` (vencimiento, responsable, `OPEN`/`DONE`, `@Version`), para que retención y cobranza los reutilicen sin tablas nuevas. `ProspectActivityController`: `GET`/`POST /prospects/{id}/contacts`, `GET`/`POST /prospects/{id}/tasks`, `POST /prospect-tasks/{taskId}/completion` (idempotente, bloqueo pesimista), `GET /prospect-tasks/mine?filter=OVERDUE|TODAY|UPCOMING` (solo las abiertas asignadas a quien consulta de personas que siguen en `PROSPECTO`) y `POST /prospects/{id}/follow-up/claim` («Tomar»: 409 `PROSPECT_ALREADY_ASSIGNED` si ya tiene responsable, 409 `PROSPECT_FOLLOW_UP_STALE` con otra versión). Lectura con `enrollment.read_prospects`, escritura con `enrollment.manage_prospects`; ninguna operación envía avisos ni notificaciones, y un interesado no recibe esos permisos.
+
 ## Paquete por feature: `evaluation`
 
 Mesas de examen, notas, esquemas de evaluación y configuración de
@@ -459,6 +461,16 @@ proveedor real. `EmailDeliveryDispatchJob` despacha solo en días hábiles
 (09:00–11:00, fin exclusivo), y toma cada fila con `for update skip locked`: un worker
 nunca espera a otro. El buzón `GET /notification-deliveries/simulated` existe solo con
 los perfiles `local` o `demo`.
+
+**Seguimiento de entrega de correo (E41-C):** con `app.mail.transactional.provider=brevo`,
+`EmailDeliveryStatusScheduler` (cada 5 min, `@SchedulerLock`) corre `EmailDeliveryStatusJob`, que consulta
+`GET /v3/smtp/statistics/events` de Brevo (consulta periódica, no webhook: la instalación objetivo es un servidor
+local sin entrada desde internet). No guarda cursor: arranca en el día del envío `SENT`/`DELIVERED` más viejo de las
+últimas 72 h y sin entregas en seguimiento no llama al proveedor. `EmailDeliveryEventRecorder` aplica los eventos con
+la máquina de estados existente (`delivered` → `DELIVERED`; rebote duro, bloqueo, dirección inválida o error →
+`FAILED` con `PROVIDER_REPORTED_FAILURE` y el tipo en `provider_error_code`), así que repetir o desordenar eventos no
+retrocede el estado. Un rebote o una queja de spam posterior a la entrega no cambia el estado: queda en
+`provider_error_code`. No se guarda el texto libre del proveedor (puede traer la dirección) ni se mide la apertura.
 
 ## Transacciones: del caso de uso al compositor (D4, regla R10)
 
