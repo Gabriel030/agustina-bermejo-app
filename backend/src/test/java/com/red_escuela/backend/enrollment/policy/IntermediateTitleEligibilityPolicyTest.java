@@ -63,14 +63,18 @@ class IntermediateTitleEligibilityPolicyTest {
     }
 
     @Test
-    void subjectsAndCreditsMustBothBeMetAndTheLaterMilestoneWins() {
+    void creditsOfATitleWithSubjectsCountOnlyItsOwnSubjectsAndTheLaterMilestoneWins() {
         List<PlanEntryApproval> entries = List.of(entry(1, 4, true, NOVEMBER), entry(2, 4, true, MARCH),
                 entry(3, 4, true, JUNE));
 
-        IntermediateTitleEligibility result = policy.evaluate(title(12, 1L), entries);
+        IntermediateTitleEligibility partial = policy.evaluate(title(8, 1L), entries);
+        IntermediateTitleEligibility enough = policy.evaluate(title(8, 1L, 2L), entries);
 
-        assertThat(result.eligible()).isTrue();
-        assertThat(result.eligibleSince()).isEqualTo(NOVEMBER);
+        assertThat(partial.eligible()).isFalse();
+        assertThat(partial.accumulatedCredits()).isEqualTo(4);
+        assertThat(partial.missingCredits()).isEqualTo(4);
+        assertThat(enough.eligible()).isTrue();
+        assertThat(enough.eligibleSince()).isEqualTo(NOVEMBER);
     }
 
     @Test

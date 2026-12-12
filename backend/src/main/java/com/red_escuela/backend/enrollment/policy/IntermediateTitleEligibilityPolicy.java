@@ -16,7 +16,8 @@ public class IntermediateTitleEligibilityPolicy {
                 .filter(entry -> requirement.requiredProgramSubjectIds().contains(entry.programSubjectId()))
                 .toList();
         List<PlanEntryApproval> missing = required.stream().filter(entry -> !entry.approved()).toList();
-        List<PlanEntryApproval> approved = planEntries.stream().filter(PlanEntryApproval::approved).sorted(OLDEST_FIRST).toList();
+        List<PlanEntryApproval> creditScope = required.isEmpty() ? planEntries : required;
+        List<PlanEntryApproval> approved = creditScope.stream().filter(PlanEntryApproval::approved).sorted(OLDEST_FIRST).toList();
         int accumulatedCredits = approved.stream().mapToInt(PlanEntryApproval::credits).sum();
         int missingCredits = requirement.minCredits() == null ? 0 : Math.max(0, requirement.minCredits() - accumulatedCredits);
         boolean hasRequirements = !required.isEmpty() || requirement.minCredits() != null;

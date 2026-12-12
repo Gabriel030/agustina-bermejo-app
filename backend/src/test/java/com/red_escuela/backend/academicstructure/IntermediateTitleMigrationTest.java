@@ -28,7 +28,7 @@ class IntermediateTitleMigrationTest {
 
     @Test
     void validityEndingBeforeItStartsIsRejectedByTheDatabase() {
-        try (MigrationTestDatabase dataSource = MigrationTestDatabase.migratedTo("549")) {
+        try (MigrationTestDatabase dataSource = MigrationTestDatabase.migratedTo("556")) {
             JdbcTemplate jdbc = new JdbcTemplate(dataSource);
             long planId = insertPlan(jdbc);
 
@@ -41,7 +41,7 @@ class IntermediateTitleMigrationTest {
 
     @Test
     void nonPositiveMinimumCreditsAreRejected() {
-        try (MigrationTestDatabase dataSource = MigrationTestDatabase.migratedTo("549")) {
+        try (MigrationTestDatabase dataSource = MigrationTestDatabase.migratedTo("556")) {
             JdbcTemplate jdbc = new JdbcTemplate(dataSource);
             long planId = insertPlan(jdbc);
 
@@ -52,7 +52,7 @@ class IntermediateTitleMigrationTest {
 
     @Test
     void deletingThePlanDeletesItsTitlesAndTheirSubjects() {
-        try (MigrationTestDatabase dataSource = MigrationTestDatabase.migratedTo("549")) {
+        try (MigrationTestDatabase dataSource = MigrationTestDatabase.migratedTo("556")) {
             JdbcTemplate jdbc = new JdbcTemplate(dataSource);
             long planId = insertPlan(jdbc);
             insertTitle(jdbc, planId, "2026-03-01", null, 10);
@@ -65,13 +65,13 @@ class IntermediateTitleMigrationTest {
 
     @Test
     void existingPlansAndTheirSubjectsAreUntouchedByTheMigration() {
-        try (MigrationTestDatabase dataSource = MigrationTestDatabase.migratedTo("548")) {
+        try (MigrationTestDatabase dataSource = MigrationTestDatabase.migratedTo("555")) {
             JdbcTemplate jdbc = new JdbcTemplate(dataSource);
             long planId = insertPlan(jdbc);
             String planBefore = jdbc.queryForObject("select name || status || valid_from from curriculum_plan where id = ?",
                     String.class, planId);
 
-            Flyway.configure().dataSource(dataSource).locations("classpath:db/migration").target("549").load().migrate();
+            Flyway.configure().dataSource(dataSource).locations("classpath:db/migration").target("556").load().migrate();
 
             assertThat(jdbc.queryForObject("select name || status || valid_from from curriculum_plan where id = ?",
                     String.class, planId)).isEqualTo(planBefore);
