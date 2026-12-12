@@ -88,3 +88,14 @@ El cambio de la regla de `@Transactional` altera su descripción, así que ArchU
 ## Nota: módulo `demo` (7-nov-2026)
 
 El seed de la demo vive en el módulo `demo`, de composición, con `allowedDependencies = {"shared"}` y beans solo bajo `@Profile("demo")`. No importa ningún tipo de otro módulo: siembra llamando a la API HTTP real (mismas rutas y permisos que el frontend), por eso `ModularityTest` no cambia su línea base. Se descartó portar el seed con repositorios y entidades internas (66 violaciones nuevas) y declarar dependencias a otros módulos (solo permitiría `api`, `events` y `model`).
+
+## Nota: cierre de la modularización de billing (E18 B10, 11-dic-2026)
+
+La regla R12 (billing no usa entidades ni internos de otros módulos) entró congelada en B0 con 147 líneas y cierra con 44 tras B1 a B9 y B10. Lo que queda es deuda declarada, fijada por un test que compara el almacén contra una lista de clases y un tope de líneas (ver `docs/context/modules.md`):
+
+- **B11, no recomendado antes de probar billing**: las relaciones JPA de `PaymentPlanSelection` y `ProgramYearBillingTemplate` hacia `ProgramEnrollment`, `CourseEnrollment`, `Program` y `Term`, y quienes las escriben (23 líneas). Mueven plata (corrida mensual) y la alternativa limpia reescribe JPQL.
+- **B11a, mecánico**: `BankTransferReceipt.reviewedBy` y la cadena aprobar/rechazar comprobante pasan a un id de persona (21 líneas); no toca importes pero cambia la firma de dos casos de uso con unos 30 tests clientes.
+- No cambia: el JPQL sobre entidades ajenas, que ArchUnit no ve.
+
+El registro de decisiones de facturación no cambia: ninguna D-xxx se modifica.
+

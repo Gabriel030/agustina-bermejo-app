@@ -8,7 +8,6 @@ import com.red_escuela.backend.billing.operation.PaymentVerification;
 import com.red_escuela.backend.billing.operation.PendingBankTransferReviewPort;
 import com.red_escuela.backend.billing.operation.PendingTransferApprovalAssessment;
 import com.red_escuela.backend.billing.operation.PendingTransferApprovalOutcome;
-import com.red_escuela.backend.identity.entity.Person;
 import com.red_escuela.backend.billing.events.PaymentReceiptApprovedEvent;
 import com.red_escuela.backend.billing.events.PaymentReceiptRejectedEvent;
 import org.springframework.context.ApplicationEventPublisher;
@@ -37,7 +36,7 @@ public class PaymentReceiptFinder {
     }
 
     public Long reviewerIdOf(BankTransferReceipt receipt) {
-        return receipt.getReviewedBy().getId();
+        return receipt.getReviewedByPersonId();
     }
 
     public Long payerIdOf(BankTransferReceipt receipt) {

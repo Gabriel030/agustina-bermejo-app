@@ -99,7 +99,7 @@ class AdvanceEnrollmentFeeIssuanceIT extends AbstractAdvanceEnrollmentFeeTest {
     @Test
     void anUnpaidAdvanceFeeOfNextYearDoesNotBlockCertificatesOfTheCurrentYear() {
         Setup setup = september();
-        ProgramEnrollment enrollment = transactionTemplate.execute(status -> entityManager.find(ProgramEnrollment.class, setup.enrollment()));
+        var enrollment = transactionTemplate.execute(status -> programEnrollmentFinder.requireBilling(setup.enrollment()));
         today(date(2027, 3, 3));
         assertThatThrownBy(() -> requirementService.requireForCurrentPeriod(enrollment, EnrollmentFeeRequirementScope.CERTIFICATE));
         markAllEnrollmentFees(setup.enrollment(), InvoicePaymentStatus.PAID);

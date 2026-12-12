@@ -76,7 +76,7 @@ public class SelectPaymentPlanForProgramTransaction {
         PaymentPlanSelection saved = paymentPlanSelectionRepository.save(selection);
         if (isFirstSelection) {
             cohortPromotionAcquirer.acquireWhenEligible(programEnrollmentFinder.requireBilling(programEnrollmentId), saved);
-            programEnrollmentBillingSetup.assignTemplateIfMissing(programEnrollment);
+            programEnrollmentBillingSetup.assignTemplateIfMissing(programEnrollmentId);
             invoiceGenerationService.issueInvoicesForNewPaymentPlan(programEnrollmentFinder.requireBilling(programEnrollmentId), YearMonth.now(clock), LocalDate.now(clock));
         }
         return saved;

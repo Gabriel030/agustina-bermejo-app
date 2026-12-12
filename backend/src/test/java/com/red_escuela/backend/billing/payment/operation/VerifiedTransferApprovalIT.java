@@ -39,7 +39,7 @@ class VerifiedTransferApprovalIT extends AbstractPendingTransferBridgeIT {
     }
 
     private BankTransferReceipt approveWith(BankTransferReceiptSubmissionResult submitted, PaymentVerification verification) {
-        return approveReceipt.approve(submitted.receiptId(), staff, verification);
+        return approveReceipt.approve(submitted.receiptId(), staff.getId(), verification);
     }
 
     private BigDecimal unallocatedCreditOf(Debtor debtor) {
@@ -223,7 +223,7 @@ class VerifiedTransferApprovalIT extends AbstractPendingTransferBridgeIT {
         MutableClock.INSTANCE.setDate(LocalDate.of(2027, 3, 10));
         BankTransferReceiptSubmissionResult submitted = submit(command(debtor, List.of(march), "80000.00", LocalDate.of(2027, 3, 9), "OP-B17-DECLARED"));
 
-        assertThatThrownBy(() -> approveReceipt.approve(submitted.receiptId(), staff, PaymentVerification.none())).isInstanceOf(ReceiptTransferDateMismatchException.class);
+        assertThatThrownBy(() -> approveReceipt.approve(submitted.receiptId(), staff.getId(), PaymentVerification.none())).isInstanceOf(ReceiptTransferDateMismatchException.class);
 
         assertThat(receiptStatus(submitted.receiptId())).isEqualTo("REJECTED");
         assertThat(creditEntriesOf(debtor)).isZero();
@@ -339,7 +339,7 @@ class VerifiedTransferApprovalIT extends AbstractPendingTransferBridgeIT {
         BankTransferReceipt uploaded = legacyUpload.upload(march, debtor.studentId(),
                 new MockMultipartFile("comprobante", "comprobante.pdf", "application/pdf", "%PDF-1.4 legado".getBytes()));
 
-        assertThatThrownBy(() -> approveReceipt.approve(uploaded.getId(), staff, amountOf("80000.00")))
+        assertThatThrownBy(() -> approveReceipt.approve(uploaded.getId(), staff.getId(), amountOf("80000.00")))
                 .isInstanceOf(LegacyReceiptHasNoVerifiablePaymentException.class);
 
         assertThat(receiptStatus(uploaded.getId())).isEqualTo("PENDING_REVIEW");

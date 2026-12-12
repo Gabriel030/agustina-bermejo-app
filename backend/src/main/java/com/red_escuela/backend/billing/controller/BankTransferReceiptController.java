@@ -76,7 +76,7 @@ public class BankTransferReceiptController {
     @RequiresPermission(code = "billing.review_bank_transfer_receipt")
     public BankTransferReceiptResponse approve(@PathVariable Long id, @Valid @RequestBody(required = false) ApproveBankTransferReceiptRequest request) {
         PaymentVerification verification = request == null ? PaymentVerification.none() : request.toVerification();
-        return receiptResponseAssembler.assembleReviewerReceiptResponse(approvePaymentReceiptUseCase.approve(id, currentActorFinder.currentPerson(), verification));
+        return receiptResponseAssembler.assembleReviewerReceiptResponse(approvePaymentReceiptUseCase.approve(id, currentActorFinder.currentPersonId(), verification));
     }
 
     @RequiresModule(value = RequiresModule.BILLING, minMode = BillingMode.FULL)
@@ -85,6 +85,6 @@ public class BankTransferReceiptController {
     public BankTransferReceiptResponse reject(@PathVariable Long id, @Valid @RequestBody(required = false) RejectPaymentReceiptRequest request) {
         String rejectionReason = request == null ? null : request.rejectionReason();
         return receiptResponseAssembler.assembleReviewerReceiptResponse(
-                rejectPaymentReceiptUseCase.reject(id, rejectionReason, currentActorFinder.currentPerson()));
+                rejectPaymentReceiptUseCase.reject(id, rejectionReason, currentActorFinder.currentPersonId()));
     }
 }
