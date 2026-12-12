@@ -18,6 +18,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 @Service
 public class InvoiceDetailLoader {
@@ -68,11 +69,11 @@ public class InvoiceDetailLoader {
         List<Long> ids = invoices.stream().map(Invoice::getId).toList();
         Map<Long, List<BankTransferReceipt>> receiptsByInvoiceId = bankTransferReceiptRepository.findByInvoiceIdsWithPeople(ids).stream()
                 .collect(Collectors.groupingBy(receipt -> receipt.getInvoice().getId()));
-        Map<Long, String> uploaderNames = personNames.findFullNamesByPersonId(receiptsByInvoiceId.values().stream().flatMap(List::stream)
-                .map(BankTransferReceipt::getUploadedByPersonId).filter(Objects::nonNull).distinct().toList());
+        Map<Long, String> receiptPersonNames = personNames.findFullNamesByPersonId(receiptsByInvoiceId.values().stream().flatMap(List::stream)
+                .flatMap(receipt -> Stream.of(receipt.getUploadedByPersonId(), receipt.getReviewedByPersonId())).filter(Objects::nonNull).distinct().toList());
         Map<Long, List<PendingInvoiceAuthorization>> pendingByInvoiceId = pendingAuthorizations.findPendingByInvoiceIdNewestFirst(ids);
         return invoiceViewLoader.loadInvoiceViews(invoices).stream()
-                .map(view -> new InvoiceWithReceipts(view, receiptsByInvoiceId.getOrDefault(view.invoice().getId(), List.of()), uploaderNames, pendingByInvoiceId.getOrDefault(view.invoice().getId(), List.of())))
+                .map(view -> new InvoiceWithReceipts(view, receiptsByInvoiceId.getOrDefault(view.invoice().getId(), List.of()), receiptPersonNames, pendingByInvoiceId.getOrDefault(view.invoice().getId(), List.of())))
                 .toList();
     }
 }

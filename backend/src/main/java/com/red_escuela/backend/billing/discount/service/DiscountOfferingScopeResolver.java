@@ -20,7 +20,7 @@ public class DiscountOfferingScopeResolver {
 
     public DiscountDefinitionCheck resolveScopeOf(DiscountDefinitionDraft draft) {
         Currency offeringCurrency = findOfferingCurrency(draft);
-        Long cohortProgramId = draft.programCohortId() == null ? null : programCohortFinder.findOrThrow(draft.programCohortId()).getProgramId();
+        Long cohortProgramId = draft.programCohortId() == null ? null : programCohortFinder.findProgramIdOrThrow(draft.programCohortId());
         return new DiscountDefinitionCheck(draft, offeringCurrency, cohortProgramId);
     }
 

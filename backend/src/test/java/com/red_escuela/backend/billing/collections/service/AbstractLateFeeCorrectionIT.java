@@ -74,12 +74,12 @@ abstract class AbstractLateFeeCorrectionIT extends AbstractLateFeeScenarioIT {
 
     protected void approveReceiptOn(LocalDate decisionDate, BankTransferReceiptSubmissionResult submitted, PaymentVerification verification) {
         MutableClock.INSTANCE.setDate(decisionDate);
-        approveReceipt.approve(submitted.receiptId(), person, verification);
+        approveReceipt.approve(submitted.receiptId(), person.getId(), verification);
     }
 
     protected void rejectReceiptOn(LocalDate decisionDate, BankTransferReceiptSubmissionResult submitted) {
         MutableClock.INSTANCE.setDate(decisionDate);
-        rejectReceipt.reject(submitted.receiptId(), "Comprobante ilegible", person);
+        rejectReceipt.reject(submitted.receiptId(), "Comprobante ilegible", person.getId());
     }
 
     protected Long debitNoteIdOf(Invoice origin, int index) {

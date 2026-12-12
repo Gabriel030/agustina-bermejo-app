@@ -61,7 +61,7 @@ class ChargebackNoticeRetryIT extends AbstractRefundIT {
         Debtor debtor = debtor();
         Long march = invoiceOf(debtor, "80000.00", MARCH_DUE);
         BankTransferReceiptSubmissionResult submitted = submit(command(debtor, List.of(march), "80000.00", TODAY, nextOperationNumber()));
-        approveReceipt.approve(submitted.receiptId(), staff, PaymentVerification.none());
+        approveReceipt.approve(submitted.receiptId(), staff.getId(), PaymentVerification.none());
         long paymentId = submitted.paymentId();
         Person director = newStaffPerson();
         String directorToken = tokenOf(director, "DIRECTOR");

@@ -263,7 +263,7 @@ class CourseReceiptReviewIT extends AbstractIntegrationTest {
         Student student = persistStudent();
         NewFlowRequest requested = requestWithTheNewFlowReceipt(student, persistPricedCourse(), "15000.00");
 
-        approveReceipt.approve(requested.receiptId(), persistStaff(), PaymentVerification.none());
+        approveReceipt.approve(requested.receiptId(), persistStaff().getId(), PaymentVerification.none());
 
         awaitEnrollments(student, 1);
         assertThat(invoiceStatus(requested.invoiceId())).isEqualTo("PAID");
@@ -281,7 +281,7 @@ class CourseReceiptReviewIT extends AbstractIntegrationTest {
         Long invoiceId = requested.invoiceId();
         assertThat(invoiceStatus(invoiceId)).isEqualTo("PAYMENT_UNDER_REVIEW");
 
-        approveReceipt.approve(requested.receiptId(), persistStaff(), new PaymentVerification(ars("10000.00"), null, null));
+        approveReceipt.approve(requested.receiptId(), persistStaff().getId(), new PaymentVerification(ars("10000.00"), null, null));
 
         assertEnrollmentsStay(student, 0);
         assertThat(invoiceStatus(invoiceId)).isNotEqualTo("PAID").isNotEqualTo("CANCELLED");
@@ -311,7 +311,7 @@ class CourseReceiptReviewIT extends AbstractIntegrationTest {
         Student student = persistStudent();
         CourseEnrollmentApplication application = requestLegacy(student, persistPricedCourse());
 
-        approveReceipt.approve(application.getPaymentReceiptId(), persistStaff(), PaymentVerification.none());
+        approveReceipt.approve(application.getPaymentReceiptId(), persistStaff().getId(), PaymentVerification.none());
 
         awaitEnrollments(student, 1);
         assertThat(invoiceStatus(application.getInvoiceId())).isEqualTo("PAID");
@@ -327,7 +327,7 @@ class CourseReceiptReviewIT extends AbstractIntegrationTest {
         Course course = persistPricedCourse();
         NewFlowRequest requested = requestWithTheNewFlowReceipt(student, course, "15000.00");
 
-        rejectReceipt.reject(requested.receiptId(), "Comprobante ilegible", persistStaff());
+        rejectReceipt.reject(requested.receiptId(), "Comprobante ilegible", persistStaff().getId());
 
         assertThat(receiptStatus(requested.receiptId())).isEqualTo("REJECTED");
         assertRequestCancelledAndCanBeMadeAgain(student, course, requested.application());
@@ -357,7 +357,7 @@ class CourseReceiptReviewIT extends AbstractIntegrationTest {
         assertThat(invoiceStatus(requested.invoiceId())).isEqualTo("PAYMENT_UNDER_REVIEW");
         assertThat(creditAvailableIn(requested.invoiceId())).isEqualByComparingTo("15000.00");
 
-        rejectReceipt.reject(requested.receiptId(), "Comprobante ilegible", persistStaff());
+        rejectReceipt.reject(requested.receiptId(), "Comprobante ilegible", persistStaff().getId());
 
         assertThat(receiptStatus(requested.receiptId())).isEqualTo("REJECTED");
         assertThat(invoiceStatus(requested.invoiceId())).isEqualTo("PAID");
@@ -377,7 +377,7 @@ class CourseReceiptReviewIT extends AbstractIntegrationTest {
         NewFlowRequest requested = requestWithTheNewFlowReceipt(student, course, "15000.00");
         registerCashOf(student, "5000.00");
 
-        rejectReceipt.reject(requested.receiptId(), "Comprobante ilegible", persistStaff());
+        rejectReceipt.reject(requested.receiptId(), "Comprobante ilegible", persistStaff().getId());
 
         assertThat(receiptStatus(requested.receiptId())).isEqualTo("REJECTED");
         assertThat(invoiceStatus(requested.invoiceId())).isEqualTo("CANCELLED");
@@ -396,7 +396,7 @@ class CourseReceiptReviewIT extends AbstractIntegrationTest {
         Course course = persistPricedCourse();
         CourseEnrollmentApplication first = requestLegacy(student, course);
 
-        rejectReceipt.reject(first.getPaymentReceiptId(), "Comprobante ilegible", persistStaff());
+        rejectReceipt.reject(first.getPaymentReceiptId(), "Comprobante ilegible", persistStaff().getId());
 
         assertThat(receiptStatus(first.getPaymentReceiptId())).isEqualTo("REJECTED");
         assertRequestCancelledAndCanBeMadeAgain(student, course, first);
@@ -413,7 +413,7 @@ class CourseReceiptReviewIT extends AbstractIntegrationTest {
         Course course = persistPricedCourse();
         NewFlowRequest requested = requestWithTheNewFlowReceipt(student, course, "15000.00");
 
-        assertThatThrownBy(() -> approveReceipt.approve(requested.receiptId(), persistStaff(), new PaymentVerification(null, UPLOAD_DAY.minusDays(1), null)))
+        assertThatThrownBy(() -> approveReceipt.approve(requested.receiptId(), persistStaff().getId(), new PaymentVerification(null, UPLOAD_DAY.minusDays(1), null)))
                 .isInstanceOf(ReceiptTransferDateMismatchException.class);
 
         assertThat(receiptStatus(requested.receiptId())).isEqualTo("REJECTED");
@@ -428,7 +428,7 @@ class CourseReceiptReviewIT extends AbstractIntegrationTest {
         Student student = persistStudent();
         NewFlowRequest requested = requestWithTheNewFlowReceipt(student, persistPricedCourse(), "15000.00");
         assertThat(pendingApplicationsOf(requested.invoiceId())).hasSize(1);
-        rejectReceipt.reject(requested.receiptId(), "Comprobante ilegible", persistStaff());
+        rejectReceipt.reject(requested.receiptId(), "Comprobante ilegible", persistStaff().getId());
 
         assertThat(pendingApplicationsOf(requested.invoiceId())).isEmpty();
         assertThat(applicationCancelled(requested.application().getId())).isTrue();
@@ -450,7 +450,7 @@ class CourseReceiptReviewIT extends AbstractIntegrationTest {
         Person staff = persistStaff();
 
         Throwable[] race = raceWhileTheAccountIsHeld(accountOf(requested.invoiceId()),
-                () -> rejectReceipt.reject(receiptId, "Rechazo en carrera", staff), () -> approveReceipt.approve(receiptId, staff, PaymentVerification.none()));
+                () -> rejectReceipt.reject(receiptId, "Rechazo en carrera", staff.getId()), () -> approveReceipt.approve(receiptId, staff.getId(), PaymentVerification.none()));
 
         assertThat(race[0]).isNull();
         assertThat(race[1]).isInstanceOf(PaymentReceiptAlreadyReviewedException.class);
@@ -473,7 +473,7 @@ class CourseReceiptReviewIT extends AbstractIntegrationTest {
         Person staff = persistStaff();
 
         Throwable[] race = raceWhileTheAccountIsHeld(accountOf(requested.invoiceId()),
-                () -> approveReceipt.approve(receiptId, staff, PaymentVerification.none()), () -> rejectReceipt.reject(receiptId, "Rechazo en carrera", staff));
+                () -> approveReceipt.approve(receiptId, staff.getId(), PaymentVerification.none()), () -> rejectReceipt.reject(receiptId, "Rechazo en carrera", staff.getId()));
 
         assertThat(race[0]).isNull();
         assertThat(race[1]).isInstanceOf(PaymentReceiptAlreadyReviewedException.class);

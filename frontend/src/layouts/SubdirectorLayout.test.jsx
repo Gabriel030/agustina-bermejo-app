@@ -20,7 +20,7 @@ describe('SubdirectorLayout', () => {
     await screen.findByRole('link', { name: 'Aprobaciones' });
     const bar = screen.getByRole('navigation', { name: 'Principal' });
     expect(within(bar).getAllByRole('link').map((link) => link.textContent)).toEqual(['Inicio', 'Aprobaciones', 'Roles y permisos']);
-    expect(within(bar).getAllByRole('button').map((button) => button.textContent)).toEqual(['Personas', 'Inscripciones', 'Académico', 'Facturación']);
+    expect(within(bar).getAllByRole('button').map((button) => button.textContent)).toEqual(['Personas', 'Inscripciones', 'CRM', 'Académico', 'Facturación']);
   });
 
   it('shows the same home entry as the administrative role', () => {

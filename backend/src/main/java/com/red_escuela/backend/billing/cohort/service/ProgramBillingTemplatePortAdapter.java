@@ -3,7 +3,6 @@ package com.red_escuela.backend.billing.cohort.service;
 import com.red_escuela.backend.billing.entity.ProgramYearBillingTemplate;
 import com.red_escuela.backend.billing.repository.ProgramYearBillingTemplateRepository;
 import com.red_escuela.backend.enrollment.api.ProgramBillingTemplatePort;
-import com.red_escuela.backend.enrollment.entity.ProgramEnrollment;
 import com.red_escuela.backend.enrollment.api.ProgramYearBillingTemplateMismatchException;
 import com.red_escuela.backend.enrollment.api.ProgramYearBillingTemplateNotFoundException;
 import org.springframework.stereotype.Component;
@@ -18,12 +17,11 @@ public class ProgramBillingTemplatePortAdapter implements ProgramBillingTemplate
     }
 
     @Override
-    public void assignCurrentTemplateOfSameProgram(ProgramEnrollment enrollment, Long templateId) {
+    public void requireTemplateOfProgram(Long templateId, Long programId) {
         ProgramYearBillingTemplate template = templateRepository.findById(templateId)
                 .orElseThrow(() -> new ProgramYearBillingTemplateNotFoundException(templateId));
-        if (!template.getProgram().getId().equals(enrollment.getProgram().getId())) {
+        if (!template.programId().equals(programId)) {
             throw new ProgramYearBillingTemplateMismatchException(templateId);
         }
-        enrollment.setCurrentBillingTemplateId(template.getId());
     }
 }

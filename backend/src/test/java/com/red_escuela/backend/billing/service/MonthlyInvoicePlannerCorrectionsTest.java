@@ -41,6 +41,8 @@ class MonthlyInvoicePlannerCorrectionsTest extends AbstractInvoiceSequenceTest {
     private static final YearMonth JAN_2026 = YearMonth.of(2026, 1);
 
     @Autowired
+    private com.red_escuela.backend.enrollment.api.ProgramEnrollmentFinder programEnrollmentFinder;
+    @Autowired
     private SelectPaymentPlanForProgramUseCase selectPaymentPlanUseCase;
     @Autowired
     private EnrollmentFeeRequirementService requirementService;
@@ -52,7 +54,7 @@ class MonthlyInvoicePlannerCorrectionsTest extends AbstractInvoiceSequenceTest {
 
     private void requireCertificate(Long enrollmentId) {
         transactionTemplate.executeWithoutResult(status -> requirementService.requireForCurrentPeriod(
-                entityManager.find(ProgramEnrollment.class, enrollmentId), EnrollmentFeeRequirementScope.CERTIFICATE));
+                programEnrollmentFinder.requireBilling(enrollmentId), EnrollmentFeeRequirementScope.CERTIFICATE));
     }
 
     private Year newMarchToDecemberYear(Career career, int year, int installments) {

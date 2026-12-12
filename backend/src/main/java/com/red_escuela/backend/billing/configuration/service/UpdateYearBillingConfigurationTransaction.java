@@ -56,7 +56,7 @@ public class UpdateYearBillingConfigurationTransaction {
                             actorResolver.currentPersonIdOr(templateRepository.findCreatedByIdById(templateId)), actorResolver.currentActorIsDirector()))
                     .resultOrThrowIfAwaitingAuthorization(AuthorizationPendingException::new);
         }
-        eventPublisher.publishEvent(YearBillingConfiguredEvent.configuredFor(template.getProgram().getId()));
+        eventPublisher.publishEvent(YearBillingConfiguredEvent.configuredFor(template.programId()));
         return template;
     }
 }

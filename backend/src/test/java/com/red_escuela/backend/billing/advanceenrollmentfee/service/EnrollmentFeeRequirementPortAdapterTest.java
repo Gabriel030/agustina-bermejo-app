@@ -1,6 +1,6 @@
 package com.red_escuela.backend.billing.advanceenrollmentfee.service;
 
-import com.red_escuela.backend.academicstructure.api.AcademicReferenceFinder;
+import com.red_escuela.backend.academicstructure.api.AcademicOfferingFinder;
 import com.red_escuela.backend.billing.planning.domain.EnrollmentFeeRequirementScope;
 import com.red_escuela.backend.billing.service.EnrollmentFeeRequirementService;
 import com.red_escuela.backend.enrollment.api.EnrollmentFeeRequirementPurpose;
@@ -23,11 +23,11 @@ import static org.mockito.Mockito.when;
 class EnrollmentFeeRequirementPortAdapterTest {
 
     private final ProgramEnrollmentFinder programEnrollmentFinder = mock(ProgramEnrollmentFinder.class);
-    private final AcademicReferenceFinder academicReferenceFinder = mock(AcademicReferenceFinder.class);
+    private final AcademicOfferingFinder academicOfferingFinder = mock(AcademicOfferingFinder.class);
     private final EnrollmentFeeRequirementService requirementService = mock(EnrollmentFeeRequirementService.class);
     private final CurrentBillingModePort billingMode = mock(CurrentBillingModePort.class);
     private final EnrollmentFeeRequirementPortAdapter adapter =
-            new EnrollmentFeeRequirementPortAdapter(programEnrollmentFinder, academicReferenceFinder, requirementService, billingMode);
+            new EnrollmentFeeRequirementPortAdapter(programEnrollmentFinder, academicOfferingFinder, requirementService, billingMode);
 
     @ParameterizedTest
     @EnumSource(value = BillingMode.class, names = {"OFF", "MIRROR"})

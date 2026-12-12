@@ -32,6 +32,16 @@ export function previousHolderNames(target) {
   return target.previousHolders.map((holder) => holder.personName);
 }
 
+export function latestWithdrawalDate(target) {
+  const dates = target.previousHolders.map((holder) => holder.withdrawnAt).filter(Boolean).sort();
+  return dates.length ? dates.at(-1) : null;
+}
+
+export function formatWithdrawalDay(value) {
+  const [, month, day] = value.split('T')[0].split('-');
+  return `${day}/${month}`;
+}
+
 export function pluralize(count, singular, plural) {
   return count === 1 ? singular : plural;
 }

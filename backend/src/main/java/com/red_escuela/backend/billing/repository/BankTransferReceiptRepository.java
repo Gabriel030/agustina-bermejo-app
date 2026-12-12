@@ -22,7 +22,6 @@ public interface BankTransferReceiptRepository extends JpaRepository<BankTransfe
 
     @Query("""
             select r from BankTransferReceipt r
-            left join fetch r.reviewedBy
             where r.invoice.id in :invoiceIds
             order by r.uploadedAt desc, r.id desc
             """)

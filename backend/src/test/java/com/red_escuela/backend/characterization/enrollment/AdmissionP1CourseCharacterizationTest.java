@@ -65,7 +65,7 @@ class AdmissionP1CourseCharacterizationTest extends AdmissionP1CharacterizationS
         CourseEnrollmentApplication application = request(student, persistPricedCourse());
         Long invoiceId = application.getInvoiceId();
 
-        approvePaymentReceiptUseCase.approve(application.getPaymentReceiptId(), persistStaff("ADMINISTRATIVO"), PaymentVerification.none());
+        approvePaymentReceiptUseCase.approve(application.getPaymentReceiptId(), persistStaff("ADMINISTRATIVO").getId(), PaymentVerification.none());
 
         await().atMost(Duration.ofSeconds(30)).untilAsserted(() -> assertThat(courseEnrollmentRepository.findByStudentId(student.getId())).hasSize(1));
         Long enrollmentId = courseEnrollmentRepository.findByStudentId(student.getId()).get(0).getId();
@@ -83,7 +83,7 @@ class AdmissionP1CourseCharacterizationTest extends AdmissionP1CharacterizationS
         Student student = persistConfirmedStudent();
         CourseEnrollmentApplication application = request(student, persistPricedCourse());
 
-        approvePaymentReceiptUseCase.approve(application.getPaymentReceiptId(), persistStaff("ADMINISTRATIVO"), PaymentVerification.none());
+        approvePaymentReceiptUseCase.approve(application.getPaymentReceiptId(), persistStaff("ADMINISTRATIVO").getId(), PaymentVerification.none());
 
         await().atMost(Duration.ofSeconds(30)).untilAsserted(() -> assertThat(publicationsOf(application.getInvoiceId())).isZero());
         assertThat(courseEnrollmentRepository.findByStudentId(student.getId())).hasSize(1);
@@ -95,7 +95,7 @@ class AdmissionP1CourseCharacterizationTest extends AdmissionP1CharacterizationS
         Student student = persistConfirmedStudent();
         CourseEnrollmentApplication application = request(student, persistPricedCourse());
 
-        rejectPaymentReceiptUseCase.reject(application.getPaymentReceiptId(), "Comprobante ilegible", persistStaff("ADMINISTRATIVO"));
+        rejectPaymentReceiptUseCase.reject(application.getPaymentReceiptId(), "Comprobante ilegible", persistStaff("ADMINISTRATIVO").getId());
 
         assertThat(invoiceRow(application.getInvoiceId()).get("payment_status")).isEqualTo("CANCELLED");
         assertThat(courseEnrollmentRepository.findByStudentId(student.getId())).isEmpty();

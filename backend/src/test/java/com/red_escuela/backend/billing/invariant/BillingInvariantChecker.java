@@ -638,6 +638,24 @@ public final class BillingInvariantChecker {
         return found;
     }
 
+    public List<String> aStudentIsChargedEachConceptOnlyOncePerProgramAndPeriod() {
+        List<String> found = new ArrayList<>(violations("I-20 installment charged twice to the same student for the same period", """
+                select 'student ' || e.student_id || ' program ' || e.program_id || ' period ' || l.period || ' lines ' || count(*)
+                from invoice_line l join program_enrollment e on e.id = l.program_enrollment_id
+                where e.id > ? and l.fee_type = 'MONTHLY_INSTALLMENT' and l.charge_key_released_at is null
+                group by e.student_id, e.program_id, l.period
+                having count(*) > 1
+                """, baselineEnrollmentId));
+        found.addAll(violations("I-20 enrollment fee charged twice to the same student for the same year cycle and slot", """
+                select 'student ' || e.student_id || ' program ' || e.program_id || ' template ' || l.template_id || ' slot ' || l.enrollment_fee_slot || ' lines ' || count(*)
+                from invoice_line l join program_enrollment e on e.id = l.program_enrollment_id
+                where e.id > ? and l.fee_type = 'ENROLLMENT_FEE' and l.enrollment_fee_slot is not null and l.charge_key_released_at is null
+                group by e.student_id, e.program_id, l.template_id, l.enrollment_fee_slot
+                having count(*) > 1
+                """, baselineEnrollmentId));
+        return found;
+    }
+
     public List<String> noEventPublicationIsPending() {
         return jdbc.queryForList("select 'publication ' || id || ' ' || event_type from event_publication where completion_date is null order by publication_date",
                 String.class).stream().map(row -> "I-18 pending event publication: " + row).toList();
