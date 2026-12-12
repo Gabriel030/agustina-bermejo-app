@@ -15,7 +15,9 @@ import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Collection;
+import java.util.Map;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 @Component
 public class StudentFinder {
@@ -38,6 +40,15 @@ public class StudentFinder {
     @Transactional(readOnly = true)
     public Optional<Long> findIdByPersonId(Long personId) {
         return studentRepository.findByPerson_Id(personId).map(Student::getId);
+    }
+
+    @Transactional(readOnly = true)
+    public Map<Long, Long> findProspectIdsByPersonIds(Collection<Long> personIds) {
+        if (personIds.isEmpty()) {
+            return Map.of();
+        }
+        return studentRepository.findByPersonIdInAndOnboardingStatus(personIds, StudentOnboardingStatus.PROSPECTO).stream()
+                .collect(Collectors.toMap(student -> student.getPerson().getId(), Student::getId));
     }
 
     @Transactional(propagation = Propagation.MANDATORY)
