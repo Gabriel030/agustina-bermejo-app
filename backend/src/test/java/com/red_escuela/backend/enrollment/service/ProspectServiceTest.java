@@ -130,7 +130,7 @@ class ProspectServiceTest {
     void listProspectsReturnsMissingDocuments() {
         StudentOnboardingSummary withFront = prospect(1L);
         StudentOnboardingSummary withNothing = prospect(2L);
-        when(studentFinder.listProspectsPage("ana", 1, 2))
+        when(studentFinder.listFunnelPage("ana", null, List.of(), 1, 2))
                 .thenReturn(new PageResponse<>(List.of(withFront, withNothing), 1, 2, 7));
         Student student = new Student();
         student.setId(1L);
@@ -155,7 +155,7 @@ class ProspectServiceTest {
 
     @Test
     void listProspectsOfEmptyPageDoesNotFailAndKeepsTotals() {
-        when(studentFinder.listProspectsPage(null, 0, 25)).thenReturn(new PageResponse<>(List.of(), 0, 25, 0));
+        when(studentFinder.listFunnelPage(null, null, List.of(), 0, 25)).thenReturn(new PageResponse<>(List.of(), 0, 25, 0));
         when(studentDocumentRepository.findByStudentIdIn(List.of())).thenReturn(List.of());
 
         PageResponse<ProspectListItemResponse> page = service.listProspects(null, 0, 25);
@@ -165,7 +165,7 @@ class ProspectServiceTest {
     }
 
     private static ProspectFollowUpResponse newFollowUp(Long studentId) {
-        return new ProspectFollowUpResponse(studentId, ProspectStage.NEW, null, null, null, 0L, null);
+        return new ProspectFollowUpResponse(studentId, ProspectStage.NEW, null, null, null, null, 0L, null);
     }
 
     private static StudentOnboardingSummary prospect(Long id) {

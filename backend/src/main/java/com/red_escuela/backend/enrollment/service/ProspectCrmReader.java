@@ -61,7 +61,7 @@ public class ProspectCrmReader {
         Page<PersonContactNote> found = contactRepository
                 .findByPersonIdAndContextOrderByCreatedAtDescIdDesc(personId, FollowUpContext.ADMISSION, pageable);
         Map<Long, String> names = names(found.getContent().stream().map(PersonContactNote::getAuthorPersonId).toList());
-        return pageOf(found, contact -> ProspectContactResponse.from(contact, names.get(contact.getAuthorPersonId())));
+        return pageOf(found, contact -> ProspectContactResponse.from(contact, authorName(contact, names)));
     }
 
     public PageResponse<ProspectTaskResponse> tasks(Long studentId, int page, int size) {
@@ -89,7 +89,8 @@ public class ProspectCrmReader {
     }
 
     public ProspectContactResponse toContactResponse(PersonContactNote contact) {
-        return ProspectContactResponse.from(contact, names(List.of(contact.getAuthorPersonId())).get(contact.getAuthorPersonId()));
+        return ProspectContactResponse.from(contact,
+                authorName(contact, names(java.util.Collections.singletonList(contact.getAuthorPersonId()))));
     }
 
     public ProspectTaskResponse toTaskResponse(PersonFollowUpTask task, Long studentId) {
@@ -98,8 +99,12 @@ public class ProspectCrmReader {
                 names.get(task.getAssigneePersonId()), LocalDate.now(clock));
     }
 
+    private static String authorName(PersonContactNote contact, Map<Long, String> names) {
+        return contact.getAuthorPersonId() == null ? null : names.get(contact.getAuthorPersonId());
+    }
+
     private Map<Long, String> names(Collection<Long> personIds) {
-        return personNameFinder.findFullNamesByPersonId(new HashSet<>(personIds));
+        return personNameFinder.findFullNamesByPersonId(personIds.stream().filter(java.util.Objects::nonNull).collect(java.util.stream.Collectors.toSet()));
     }
 
     private static LocalDate lowerBound(MyProspectTaskFilter filter, LocalDate today) {
