@@ -167,6 +167,8 @@ Una fila por ruta. «En menú de» indica roles donde la ruta aparece como entra
 | `importacion-inicial/nueva` | director | — | data-import/import-initial-data | J |  |
 | `inicio` | alumno, docente, preceptor, administrativo, subdirector, director, platform_admin | alumno, docente, preceptor, administrativo, subdirector, director, platform_admin (oculto) | first-day/what-each-role-sees; first-day/director-home (Director); first-day/staff-home (Administrativo y Subdirector); first-day/preceptor-teacher-home (Preceptor y Docente) | E | Inicio por rol: pantalla propia en Director, Administrativo, Subdirector, Preceptor y Docente (E36-E, #1978) |
 | `inscripciones/listas-de-espera` | preceptor, administrativo, subdirector, director | preceptor, administrativo, subdirector, director | students/waitlists | H |  |
+| `crm/interesados` | preceptor, administrativo, subdirector, director | preceptor, administrativo, subdirector, director | students/crm-prospects | H |  |
+| `crm/mis-tareas` | preceptor, administrativo, subdirector, director | preceptor, administrativo, subdirector, director | students/crm-prospects | H |  |
 | `inscripciones/listas-de-espera/:kind/:id` | preceptor, administrativo, subdirector, director | — | students/waitlists | H |  |
 | `invitaciones` | administrativo, subdirector, director | administrativo, subdirector, director | notices-and-invitations/invitations | J |  |
 | `invitaciones/:waveId` | administrativo, subdirector, director | — | notices-and-invitations/invitations | J |  |
