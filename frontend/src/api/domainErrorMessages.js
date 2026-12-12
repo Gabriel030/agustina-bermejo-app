@@ -517,4 +517,6 @@ export const DOMAIN_ERROR_MESSAGES = {
   SECTION_WITHDRAWAL_TERM_ENDED: 'El término ya terminó: para darte de baja hablá con Administración.',
   INSTITUTE_ALREADY_REGISTERED: 'Ya hay un instituto registrado con ese nombre.',
   INVALID_INSTITUTE_CREDENTIAL: 'La credencial del instituto no es válida o fue revocada.',
+  FEATURE_CHANGE_NOT_SUPPORTED_FROM_PANEL: 'Ese módulo no se puede cambiar desde el panel central. Hay que hacerlo en la instalación del instituto.',
+  INSTITUTE_NOT_FOUND: 'No encontramos ese instituto.',
 };
