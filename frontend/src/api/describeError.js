@@ -25,6 +25,7 @@ const CORE_ERROR_MESSAGES = {
   GRADE_ITEM_SUBMISSION_NOT_PENDING: 'Esa evaluación no está pendiente de autorización.',
   GRADE_PUBLICATION_CIRCUIT_IS_DIRECT: 'Esta materia publica las notas directamente, sin autorización.',
   GRADE_PUBLICATION_REQUIRES_AUTHORIZATION: 'Esta materia requiere autorización: enviá las notas a autorización en lugar de publicarlas.',
+  GRADE_PUBLICATION_SLOT_INCOMPLETE: 'Faltan datos de la evaluación para consultar el detalle.',
   NO_PENDING_GRADES_TO_PUBLISH: 'No hay notas cargadas para publicar en esta evaluación.',
   JUSTIFICATION_DEADLINE_EXPIRED: 'Venció el plazo para justificar esta inasistencia. Si corresponde, la resuelve el preceptor como excepción.',
   INVALID_JUSTIFICATION_INPUT: 'El motivo de la justificación supera los 500 caracteres. Acortalo e intentá de nuevo.',
