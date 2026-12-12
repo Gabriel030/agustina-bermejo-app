@@ -65,6 +65,15 @@ public interface ProgramEnrollmentRepository extends JpaRepository<ProgramEnroll
 
     long countByPlanIdAndStatusIn(Long planId, Collection<ProgramEnrollmentStatus> statuses);
 
+    @Query("""
+            select e.programCohort.id as targetId, count(distinct e.student.id) as total
+            from ProgramEnrollment e
+            where e.programCohort.id in :cohortIds and e.status = :status
+            group by e.programCohort.id
+            """)
+    List<TargetStudentCount> countStudentsByCohortIds(@Param("cohortIds") Collection<Long> cohortIds,
+                                                      @Param("status") ProgramEnrollmentStatus status);
+
     boolean existsByStudentIdAndStatusIn(Long studentId, Collection<ProgramEnrollmentStatus> statuses);
 
     @EntityGraph(attributePaths = {"program", "programCohort"})

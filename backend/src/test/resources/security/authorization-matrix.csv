@@ -460,6 +460,8 @@ POST,/prospects,PUBLIC,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,,
 POST,/prospects/by-staff,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,"{""nombre"":""x"",""apellido"":""x"",""email"":""x@example.com"",""telefono"":""1"",""institutionId"":1}"
 GET,/prospects,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,
 GET,/prospects/export,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
+GET,/prospects/{id}/follow-up,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,
+PUT,/prospects/{id}/follow-up,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,"{""stage"":""NEW"",""version"":0}"
 PUT,/prospects/{id},DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,
 POST,/prospects/{id}/confirm,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,
 GET,/prospects/{id}/documents,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,
@@ -752,3 +754,8 @@ POST,/course-sections/{id}/grade-items/return,DENY,DENY,DENY,DENY,DENY,ALLOW,ALL
 POST,/program-sections/{id}/grade-items/submit,DENY,DENY,OWNER,DENY,DENY,DENY,ALLOW,DENY,section-instructor,"{""gradeType"":""EXAM"",""sequenceNumber"":1}"
 POST,/program-sections/{id}/grade-items/authorize,DENY,DENY,DENY,DENY,DENY,ALLOW,ALLOW,DENY,,"{""gradeType"":""EXAM"",""sequenceNumber"":1}"
 POST,/program-sections/{id}/grade-items/return,DENY,DENY,DENY,DENY,DENY,ALLOW,ALLOW,DENY,,"{""gradeType"":""EXAM"",""sequenceNumber"":1,""reason"":""Revisar""}"
+GET,/grade-publication/inbox,DENY,DENY,DENY,DENY,DENY,ALLOW,ALLOW,DENY,,
+GET,/grade-publication/inbox/summary,DENY,DENY,DENY,DENY,DENY,ALLOW,ALLOW,DENY,,
+GET,/grade-publication/inbox/detail,DENY,DENY,DENY,DENY,DENY,ALLOW,ALLOW,DENY,,
+GET,/grade-publication/inbox/history,DENY,DENY,DENY,DENY,DENY,ALLOW,ALLOW,DENY,,
+POST,/grade-publication/inbox/authorize,DENY,DENY,DENY,DENY,DENY,ALLOW,ALLOW,DENY,,"{""items"":[{""sectionKind"":""PROGRAM"",""sectionId"":1,""gradeType"":""EXAM"",""sequenceNumber"":1}]}"

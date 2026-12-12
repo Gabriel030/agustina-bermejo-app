@@ -2,7 +2,9 @@ package com.red_escuela.backend.enrollment.service;
 
 import com.red_escuela.backend.enrollment.dto.ConfirmProspectRequest;
 import com.red_escuela.backend.enrollment.dto.CreateProspectRequest;
+import com.red_escuela.backend.enrollment.dto.ProspectFollowUpResponse;
 import com.red_escuela.backend.enrollment.dto.ProspectListItemResponse;
+import com.red_escuela.backend.enrollment.entity.ProspectStage;
 import com.red_escuela.backend.enrollment.entity.DocumentType;
 import com.red_escuela.backend.enrollment.entity.StudentDocument;
 import com.red_escuela.backend.identity.api.CurrentActorFinder;
@@ -42,8 +44,10 @@ class ProspectServiceTest {
     private final StudentFinder studentFinder = mock(StudentFinder.class);
     private final StudentDocumentRepository studentDocumentRepository = mock(StudentDocumentRepository.class);
     private final CurrentActorFinder currentActorFinder = mock(CurrentActorFinder.class);
+    private final RegisterProspectTransaction registerProspectTransaction = mock(RegisterProspectTransaction.class);
+    private final ProspectFollowUpReader prospectFollowUpReader = mock(ProspectFollowUpReader.class);
     private final ProspectService service = new ProspectService(studentFinder, studentOnboarding,
-            studentDocumentRepository, mock(FileStorageService.class),
+            registerProspectTransaction, prospectFollowUpReader, studentDocumentRepository, mock(FileStorageService.class),
             mock(TransactionBoundFileCleanup.class), passwordResetCodeIssuer, emailVerificationSender,
             currentActorFinder, Clock.systemUTC());
 
@@ -51,12 +55,12 @@ class ProspectServiceTest {
     void createProspectPublicSendsVerificationAndLeavesActorNull() {
         StudentOnboardingSummary summary = mock(StudentOnboardingSummary.class);
         when(summary.studentId()).thenReturn(5L);
-        when(studentOnboarding.registerProspectIfEmailIsFree(any(NewProspect.class))).thenReturn(java.util.Optional.of(summary));
+        when(registerProspectTransaction.registerSelfServiceIfEmailIsFree(any(NewProspect.class))).thenReturn(java.util.Optional.of(summary));
 
         service.createProspect(new CreateProspectRequest("Ana", "Perez", "ana@test.com", null, 1L));
 
         ArgumentCaptor<NewProspect> captor = ArgumentCaptor.forClass(NewProspect.class);
-        verify(studentOnboarding).registerProspectIfEmailIsFree(captor.capture());
+        verify(registerProspectTransaction).registerSelfServiceIfEmailIsFree(captor.capture());
         assertThat(captor.getValue().registeredByPersonId()).isNull();
         verify(emailVerificationSender).sendVerificationToStudent(5L);
         verifyNoInteractions(currentActorFinder);
@@ -64,7 +68,7 @@ class ProspectServiceTest {
 
     @Test
     void createProspectPublicSendsNothingWhenTheEmailIsAlreadyRegistered() {
-        when(studentOnboarding.registerProspectIfEmailIsFree(any(NewProspect.class))).thenReturn(java.util.Optional.empty());
+        when(registerProspectTransaction.registerSelfServiceIfEmailIsFree(any(NewProspect.class))).thenReturn(java.util.Optional.empty());
 
         service.createProspect(new CreateProspectRequest("Ana", "Perez", "ana@test.com", null, 1L));
 
@@ -73,7 +77,7 @@ class ProspectServiceTest {
 
     @Test
     void createProspectPublicSwallowsAConcurrentDuplicateRegistration() {
-        when(studentOnboarding.registerProspectIfEmailIsFree(any(NewProspect.class)))
+        when(registerProspectTransaction.registerSelfServiceIfEmailIsFree(any(NewProspect.class)))
                 .thenThrow(new org.springframework.dao.DataIntegrityViolationException("x",
                         new RuntimeException("duplicate key value violates unique constraint \"uk_person_email_normalized\"")));
 
@@ -84,7 +88,7 @@ class ProspectServiceTest {
 
     @Test
     void createProspectPublicPropagatesOtherIntegrityViolations() {
-        when(studentOnboarding.registerProspectIfEmailIsFree(any(NewProspect.class)))
+        when(registerProspectTransaction.registerSelfServiceIfEmailIsFree(any(NewProspect.class)))
                 .thenThrow(new org.springframework.dao.DataIntegrityViolationException("x",
                         new RuntimeException("null value in column \"name\" violates not-null constraint")));
 
@@ -97,7 +101,7 @@ class ProspectServiceTest {
     void createProspectPublicDoesNotFailWhenTheVerificationEmailFails() {
         StudentOnboardingSummary summary = mock(StudentOnboardingSummary.class);
         when(summary.studentId()).thenReturn(5L);
-        when(studentOnboarding.registerProspectIfEmailIsFree(any(NewProspect.class))).thenReturn(java.util.Optional.of(summary));
+        when(registerProspectTransaction.registerSelfServiceIfEmailIsFree(any(NewProspect.class))).thenReturn(java.util.Optional.of(summary));
         org.mockito.Mockito.doThrow(new IllegalStateException("smtp down")).when(emailVerificationSender).sendVerificationToStudent(5L);
 
         service.createProspect(new CreateProspectRequest("Ana", "Perez", "ana@test.com", null, 1L));
@@ -108,14 +112,14 @@ class ProspectServiceTest {
     @Test
     void createProspectByStaffStoresActorAndDoesNotSendVerification() {
         StudentOnboardingSummary summary = mock(StudentOnboardingSummary.class);
-        when(studentOnboarding.registerProspect(any(NewProspect.class))).thenReturn(summary);
+        when(registerProspectTransaction.registerByStaff(any(NewProspect.class))).thenReturn(summary);
         when(currentActorFinder.currentPersonId()).thenReturn(77L);
 
         StudentOnboardingSummary created = service.createProspectByStaff(
                 new CreateProspectRequest("Ana", "Perez", "ana@test.com", "11", 1L));
 
         ArgumentCaptor<NewProspect> captor = ArgumentCaptor.forClass(NewProspect.class);
-        verify(studentOnboarding).registerProspect(captor.capture());
+        verify(registerProspectTransaction).registerByStaff(captor.capture());
         assertThat(captor.getValue().registeredByPersonId()).isEqualTo(77L);
         assertThat(captor.getValue().institutionId()).isEqualTo(1L);
         assertThat(created).isSameAs(summary);
@@ -134,6 +138,8 @@ class ProspectServiceTest {
         front.setStudent(student);
         front.setType(DocumentType.DNI_FRENTE);
         when(studentDocumentRepository.findByStudentIdIn(List.of(1L, 2L))).thenReturn(List.of(front));
+        when(prospectFollowUpReader.findByStudentIds(List.of(1L, 2L)))
+                .thenReturn(java.util.Map.of(1L, newFollowUp(1L), 2L, newFollowUp(2L)));
 
         PageResponse<ProspectListItemResponse> page = service.listProspects("ana", 1, 2);
         List<ProspectListItemResponse> items = page.items();
@@ -156,6 +162,10 @@ class ProspectServiceTest {
 
         assertThat(page.items()).isEmpty();
         assertThat(page.totalElements()).isZero();
+    }
+
+    private static ProspectFollowUpResponse newFollowUp(Long studentId) {
+        return new ProspectFollowUpResponse(studentId, ProspectStage.NEW, null, null, null, 0L, null);
     }
 
     private static StudentOnboardingSummary prospect(Long id) {

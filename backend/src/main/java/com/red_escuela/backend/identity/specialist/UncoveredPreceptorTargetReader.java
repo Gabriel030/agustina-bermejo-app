@@ -1,6 +1,7 @@
 package com.red_escuela.backend.identity.specialist;
 
 import com.red_escuela.backend.identity.api.PreceptorCoverageFinder;
+import com.red_escuela.backend.identity.api.PreceptorCoverageStudentCountPort;
 import com.red_escuela.backend.identity.api.PreceptorCoverageTargetDescription;
 import com.red_escuela.backend.identity.api.PreceptorCoverageTargetPort;
 import com.red_escuela.backend.identity.domain.PreceptorCoverageStatus;
@@ -11,11 +12,16 @@ import com.red_escuela.backend.identity.entity.Person;
 import com.red_escuela.backend.identity.events.OrphanedPreceptorAssignment;
 import com.red_escuela.backend.identity.events.PreceptorTargetKind;
 import com.red_escuela.backend.identity.repository.PersonRepository;
+import com.red_escuela.backend.shared.audit.AuditAction;
+import com.red_escuela.backend.shared.audit.AuditEntityType;
+import com.red_escuela.backend.shared.audit.AuditLatestOccurrence;
+import com.red_escuela.backend.shared.audit.AuditLogRepository;
 import com.red_escuela.backend.shared.pagination.PageResponse;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.text.Normalizer;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
@@ -32,14 +38,20 @@ public class UncoveredPreceptorTargetReader {
 
     private final PreceptorCoverageFinder preceptorCoverageFinder;
     private final PreceptorCoverageTargetPort preceptorCoverageTargetPort;
+    private final PreceptorCoverageStudentCountPort studentCountPort;
     private final PersonRepository personRepository;
+    private final AuditLogRepository auditLogRepository;
 
     public UncoveredPreceptorTargetReader(PreceptorCoverageFinder preceptorCoverageFinder,
                                           PreceptorCoverageTargetPort preceptorCoverageTargetPort,
-                                          PersonRepository personRepository) {
+                                          PreceptorCoverageStudentCountPort studentCountPort,
+                                          PersonRepository personRepository,
+                                          AuditLogRepository auditLogRepository) {
         this.preceptorCoverageFinder = preceptorCoverageFinder;
         this.preceptorCoverageTargetPort = preceptorCoverageTargetPort;
+        this.studentCountPort = studentCountPort;
         this.personRepository = personRepository;
+        this.auditLogRepository = auditLogRepository;
     }
 
     public PageResponse<UncoveredPreceptorTargetResponse> list(ListUncoveredPreceptorTargetsCommand command) {
@@ -48,8 +60,9 @@ public class UncoveredPreceptorTargetReader {
         }
         Map<PreceptorTargetKind, Map<Long, List<OrphanedPreceptorAssignment>>> orphansByKind = groupOrphans(command.kind());
         Map<Long, String> holderNames = holderNames(orphansByKind);
+        Map<Long, LocalDateTime> withdrawnAt = withdrawalDates(holderNames.keySet());
         List<UncoveredPreceptorTargetResponse> matching = orphansByKind.entrySet().stream()
-                .flatMap(entry -> describeUncovered(entry.getKey(), entry.getValue(), holderNames).stream())
+                .flatMap(entry -> describeUncovered(entry.getKey(), entry.getValue(), holderNames, withdrawnAt).stream())
                 .filter(target -> matchesSearch(target, command.search()))
                 .sorted(Comparator.comparing(UncoveredPreceptorTargetResponse::kind)
                         .thenComparing(UncoveredPreceptorTargetResponse::name, String.CASE_INSENSITIVE_ORDER)
@@ -84,22 +97,34 @@ public class UncoveredPreceptorTargetReader {
                 .collect(Collectors.toMap(Person::getId, person -> person.getName() + " " + person.getLastname()));
     }
 
+    private Map<Long, LocalDateTime> withdrawalDates(Set<Long> personIds) {
+        if (personIds.isEmpty()) {
+            return Map.of();
+        }
+        return auditLogRepository.findLatestOccurrences(AuditAction.STAFF_WITHDRAWN, AuditEntityType.PERSON, personIds).stream()
+                .collect(Collectors.toMap(AuditLatestOccurrence::getEntityId, AuditLatestOccurrence::getOccurredAt));
+    }
+
     private List<UncoveredPreceptorTargetResponse> describeUncovered(PreceptorTargetKind kind,
                                                                       Map<Long, List<OrphanedPreceptorAssignment>> orphansByTarget,
-                                                                      Map<Long, String> holderNames) {
+                                                                      Map<Long, String> holderNames,
+                                                                      Map<Long, LocalDateTime> withdrawnAt) {
         Set<Long> uncoveredIds = preceptorCoverageFinder.targetIdsWithoutActivePreceptor(kind, orphansByTarget.keySet());
         if (uncoveredIds.isEmpty()) {
             return List.of();
         }
         Map<Long, PreceptorCoverageTargetDescription> descriptions = preceptorCoverageTargetPort.describe(kind, uncoveredIds);
+        Map<Long, Integer> studentCounts = studentCountPort.countStudents(kind, uncoveredIds);
         return uncoveredIds.stream()
                 .filter(descriptions::containsKey)
                 .map(targetId -> new UncoveredPreceptorTargetResponse(kind, targetId,
-                        descriptions.get(targetId).name(), descriptions.get(targetId).context(),
+                        descriptions.get(targetId).name(), descriptions.get(targetId).code(), descriptions.get(targetId).context(),
+                        studentCounts.getOrDefault(targetId, 0),
                         PreceptorCoverageStatus.WITHOUT_ACTIVE_PRECEPTOR,
                         orphansByTarget.get(targetId).stream()
                                 .map(orphan -> new PreviousPreceptorHolderResponse(orphan.personId(),
-                                        holderNames.getOrDefault(orphan.personId(), "")))
+                                        holderNames.getOrDefault(orphan.personId(), ""),
+                                        withdrawnAt.get(orphan.personId())))
                                 .toList()))
                 .toList();
     }
