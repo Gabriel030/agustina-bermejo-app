@@ -223,6 +223,7 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `PROGRAM_ENROLLMENT_COHORT_REQUIRED` | no | `ProgramEnrollmentCohortRequiredException` | enrollment |
 | `PROGRAM_ENROLLMENT_REQUIRED` | no | `ProgramEnrollmentRequiredException` | enrollment |
 | `PROSPECT_ASSIGNEE_NOT_ELIGIBLE` | no | `ProspectAssigneeNotEligibleException` | enrollment |
+| `PROSPECT_LOSS_REASON_REQUIRED` | no | `ProspectLossReasonRequiredException` | enrollment |
 | `PROSPECT_STAGE_NOT_SELECTABLE` | no | `ProspectStageNotSelectableException` | enrollment |
 | `RECEIPT_INVOICE_CURRENCY_MISMATCH` | no | `ReceiptInvoiceCurrencyMismatchException` | billing |
 | `REFUND_AMOUNT_INVALID` | no | `RefundAmountInvalidException` | billing |
@@ -695,6 +696,7 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `PROPOSAL_NO_LONGER_OPEN` | no | `ProposalNoLongerOpenException` | billing |
 | `PROSPECT_ALREADY_ASSIGNED` | no | `ProspectAlreadyAssignedException` | enrollment |
 | `PROSPECT_ALREADY_CONFIRMED` | no | `ProspectAlreadyConfirmedException` | identity |
+| `PROSPECT_ENROLLED_STAGE_LOCKED` | no | `ProspectEnrolledStageLockedException` | enrollment |
 | `PROSPECT_FOLLOW_UP_STALE` | no | `ProspectFollowUpStaleException` | enrollment |
 | `PUBLISHED_GRADES_INCOMPLETE` | no | `PublishedGradesIncompleteException` | evaluation |
 | `PUBLISHED_NEWS_ITEM_LIMIT_REACHED` | no | `PublishedNewsItemLimitReachedException` | announcement |
@@ -1161,6 +1163,7 @@ Se asume idempotentes por contrato HTTP los PUT y DELETE. Los POST y PATCH de ab
 | POST | `/prospect-tasks/{taskId}/completion` | `ProspectActivityController#completeTask` |
 | POST | `/prospects` | `ProspectController#createProspect` |
 | POST | `/prospects/by-staff` | `ProspectStaffController#createProspectByStaff` |
+| POST | `/prospects/{id}/applications` | `ProspectFunnelController#startApplication` |
 | POST | `/prospects/{id}/confirm` | `ProspectController#confirm` |
 | POST | `/prospects/{id}/contacts` | `ProspectActivityController#registerContact` |
 | POST | `/prospects/{id}/documents` | `ProspectController#addDocument` |

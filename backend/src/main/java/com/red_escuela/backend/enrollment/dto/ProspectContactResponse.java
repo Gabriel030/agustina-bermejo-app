@@ -10,7 +10,7 @@ public record ProspectContactResponse(
         Long id,
         ContactType type,
         String note,
-        Long authorPersonId,
+        @Schema(nullable = true) Long authorPersonId,
         @Schema(nullable = true) String authorName,
         LocalDateTime createdAt) {
 

@@ -31,6 +31,10 @@ public class ProspectFollowUp {
     @Column(name = "source", length = 30)
     private ProspectSource source;
 
+    @Enumerated(EnumType.STRING)
+    @Column(name = "loss_reason", length = 30)
+    private ProspectLossReason lossReason;
+
     @Column(name = "assigned_person_id")
     private Long assignedPersonId;
 
@@ -58,18 +62,31 @@ public class ProspectFollowUp {
         return version.equals(expectedVersion);
     }
 
-    public boolean differsFrom(ProspectStage stage, ProspectSource source, Long assignedPersonId) {
-        return this.stage != stage || this.source != source || !Objects.equals(this.assignedPersonId, assignedPersonId);
+    public boolean differsFrom(ProspectStage stage, ProspectSource source, Long assignedPersonId,
+                               ProspectLossReason lossReason) {
+        return this.stage != stage || this.source != source || !Objects.equals(this.assignedPersonId, assignedPersonId)
+                || this.lossReason != lossReason;
     }
 
-    public void update(ProspectStage stage, ProspectSource source, Long assignedPersonId, LocalDateTime now) {
+    public void update(ProspectStage stage, ProspectSource source, Long assignedPersonId, ProspectLossReason lossReason,
+                       LocalDateTime now) {
         this.stage = stage;
         this.source = source;
         this.assignedPersonId = assignedPersonId;
+        this.lossReason = stage == ProspectStage.LOST ? lossReason : null;
         this.updatedAt = now;
     }
 
+    public void moveTo(ProspectStage stage, LocalDateTime now) {
+        update(stage, source, assignedPersonId, null, now);
+    }
+
+    public boolean isIn(ProspectStage stage) {
+        return this.stage == stage;
+    }
+
     public String auditSnapshot() {
-        return "stage=" + stage + ",source=" + source + ",assignedPersonId=" + assignedPersonId;
+        String snapshot = "stage=" + stage + ",source=" + source + ",assignedPersonId=" + assignedPersonId;
+        return lossReason == null ? snapshot : snapshot + ",lossReason=" + lossReason;
     }
 }
