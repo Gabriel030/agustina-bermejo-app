@@ -5,6 +5,6 @@ import com.red_escuela.backend.shared.exception.UnprocessableEntityException;
 public class ReportSignatoryNotAvailableException extends UnprocessableEntityException {
 
     public ReportSignatoryNotAvailableException() {
-        super("El firmante elegido no existe o está inactivo");
+        super("El firmante elegido no existe, está inactivo o no está autorizado para firmar reportes");
     }
 }

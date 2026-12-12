@@ -3085,7 +3085,7 @@
           },
           "allowedDocumentTypes" : {
             "items" : {
-              "enum" : [ "GRADUATION_APPROVAL", "REGULAR_STUDENT_CERTIFICATE", "APPROVED_SUBJECTS_CERTIFICATE", "EXAM_REGISTRATION_CERTIFICATE", "EXAM_CERTIFICATE" ],
+              "enum" : [ "GRADUATION_APPROVAL", "REGULAR_STUDENT_CERTIFICATE", "APPROVED_SUBJECTS_CERTIFICATE", "EXAM_REGISTRATION_CERTIFICATE", "EXAM_CERTIFICATE", "REPORT" ],
               "type" : "string"
             },
             "type" : "array"
@@ -3132,7 +3132,7 @@
           },
           "allowedDocumentTypes" : {
             "items" : {
-              "enum" : [ "GRADUATION_APPROVAL", "REGULAR_STUDENT_CERTIFICATE", "APPROVED_SUBJECTS_CERTIFICATE", "EXAM_REGISTRATION_CERTIFICATE", "EXAM_CERTIFICATE" ],
+              "enum" : [ "GRADUATION_APPROVAL", "REGULAR_STUDENT_CERTIFICATE", "APPROVED_SUBJECTS_CERTIFICATE", "EXAM_REGISTRATION_CERTIFICATE", "EXAM_CERTIFICATE", "REPORT" ],
               "type" : "string"
             },
             "type" : "array"
@@ -17990,7 +17990,7 @@
         "properties" : {
           "allowedDocumentTypes" : {
             "items" : {
-              "enum" : [ "GRADUATION_APPROVAL", "REGULAR_STUDENT_CERTIFICATE", "APPROVED_SUBJECTS_CERTIFICATE", "EXAM_REGISTRATION_CERTIFICATE", "EXAM_CERTIFICATE" ],
+              "enum" : [ "GRADUATION_APPROVAL", "REGULAR_STUDENT_CERTIFICATE", "APPROVED_SUBJECTS_CERTIFICATE", "EXAM_REGISTRATION_CERTIFICATE", "EXAM_CERTIFICATE", "REPORT" ],
               "type" : "string"
             },
             "type" : "array"
@@ -18757,7 +18757,7 @@
       "SignatoryTemplateUsageResponse" : {
         "properties" : {
           "documentType" : {
-            "enum" : [ "GRADUATION_APPROVAL", "REGULAR_STUDENT_CERTIFICATE", "APPROVED_SUBJECTS_CERTIFICATE", "EXAM_REGISTRATION_CERTIFICATE", "EXAM_CERTIFICATE" ],
+            "enum" : [ "GRADUATION_APPROVAL", "REGULAR_STUDENT_CERTIFICATE", "APPROVED_SUBJECTS_CERTIFICATE", "EXAM_REGISTRATION_CERTIFICATE", "EXAM_CERTIFICATE", "REPORT" ],
             "type" : "string"
           },
           "status" : {
@@ -35835,7 +35835,7 @@
           "name" : "documentType",
           "required" : false,
           "schema" : {
-            "enum" : [ "GRADUATION_APPROVAL", "REGULAR_STUDENT_CERTIFICATE", "APPROVED_SUBJECTS_CERTIFICATE", "EXAM_REGISTRATION_CERTIFICATE", "EXAM_CERTIFICATE" ],
+            "enum" : [ "GRADUATION_APPROVAL", "REGULAR_STUDENT_CERTIFICATE", "APPROVED_SUBJECTS_CERTIFICATE", "EXAM_REGISTRATION_CERTIFICATE", "EXAM_CERTIFICATE", "REPORT" ],
             "type" : "string"
           }
         }, {
