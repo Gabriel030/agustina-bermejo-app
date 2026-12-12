@@ -123,6 +123,7 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `EXAM_BOARD_REGISTRATION_WINDOW_CLOSED` | no | `ExamBoardRegistrationWindowClosedException` | evaluation |
 | `EXAM_BOARD_SUBJECT_MISMATCH` | no | `ExamBoardSubjectMismatchException` | evaluation |
 | `EXAM_DATE_ON_HOLIDAY` | no | `ExamDateOnHolidayException` | evaluation |
+| `FEATURE_CHANGE_NOT_SUPPORTED_FROM_PANEL` | no | `FeatureChangeNotSupportedFromPanelException` | platform |
 | `FEATURE_CHANGE_REASON_INVALID` | no | `FeatureChangeReasonInvalidException` | platform |
 | `FEATURE_VALUE_INVALID` | no | `FeatureValueInvalidException` | platform |
 | `FINAL_CALL_NOT_AFTER_LAST_EXAM` | no | `FinalCallNotAfterLastExamException` | evaluation |
@@ -273,6 +274,7 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 |---|---|---|---|
 | `INVALID_CREDENTIALS` | no | `InvalidCredentialsException` | identity |
 | `INVALID_GOOGLE_TOKEN` | no | `InvalidGoogleTokenException` | identity |
+| `INVALID_INSTITUTE_CREDENTIAL` | no | `InvalidInstituteCredentialException` | platform |
 | `INVALID_MP_WEBHOOK_SIGNATURE` | no | `InvalidMpWebhookSignatureException` | billing |
 | `INVALID_PASSWORD_RESET_TOKEN` | no | `InvalidPasswordResetTokenException` | identity |
 | `INVALID_REFRESH_TOKEN` | no | `InvalidRefreshTokenException` | identity |
@@ -346,6 +348,7 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `IMPORT_BATCH_NOT_FOUND` | no | `ImportBatchNotFoundException` | dataimport |
 | `IMPORT_INSTITUTION_NOT_FOUND` | no | `ImportInstitutionNotFoundException` | dataimport |
 | `INFORMATIVE_SESSION_NOT_FOUND` | no | `InformativeSessionNotFoundException` | enrollment |
+| `INSTITUTE_NOT_FOUND` | no | `InstituteNotFoundException` | platform |
 | `INSTITUTION_NOT_FOUND` | no | `InstitutionNotFoundException` | identity |
 | `INSTRUCTOR_NOT_FOUND` | no | `InstructorNotFoundException` | academicstructure |
 | `INVALID_UNSUBSCRIBE_TOKEN` | no | `InvalidUnsubscribeTokenException` | notification |
@@ -594,6 +597,7 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `IMPORT_ROLLBACK_BLOCKED` | no | `ImportRollbackBlockedException` | dataimport |
 | `INCOMPLETE_SECTION_EVALUATION_CONFIG` | no | `IncompleteSectionEvaluationConfigException` | evaluation |
 | `INCOMPLETE_SECTION_SETUP` | no | `IncompleteSectionSetupException` | enrollment |
+| `INSTITUTE_ALREADY_REGISTERED` | no | `InstituteAlreadyRegisteredException` | platform |
 | `INSTITUTE_SETTING_ALREADY_IN_REQUESTED_STATE` | no | `InstituteSettingAlreadyInRequestedStateException` | platform |
 | `INSTRUCTOR_ALREADY_ASSIGNED` | no | `InstructorAlreadyAssignedException` | academicstructure |
 | `INSTRUCTOR_SCHEDULE_CONFLICT` | no | `InstructorScheduleConflictException` | academicstructure |

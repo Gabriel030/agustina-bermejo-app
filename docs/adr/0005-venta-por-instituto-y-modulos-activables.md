@@ -23,6 +23,6 @@
 
 ## Falta confirmar
 
-- Consola central o pantalla dentro de cada instituto (decisión postergada el 3-oct-2026).
+- ~~Consola central o pantalla dentro de cada instituto~~ Resuelto el 11-dic-2026: el panel es central, uno para todos los institutos, y cada instituto sigue con su instalación y su base (épica E56, Issue #1986). El instituto consulta al panel (sin puertos abiertos en el instituto) y el panel ve solo estado, versión y módulos.
 - Cuenta única de `PLATFORM_ADMIN` y su política de MFA (supuesto: la de Gabriel, sin MFA).
 - Número de migración y estado real de las olas 1A/1B al momento de leer este ADR.

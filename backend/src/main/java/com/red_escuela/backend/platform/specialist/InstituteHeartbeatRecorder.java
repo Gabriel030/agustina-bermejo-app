@@ -1,0 +1,58 @@
+package com.red_escuela.backend.platform.specialist;
+
+import com.red_escuela.backend.platform.domain.InstituteHeartbeat;
+import com.red_escuela.backend.platform.domain.ReportedModule;
+import com.red_escuela.backend.platform.entity.PlatformInstitute;
+import com.red_escuela.backend.platform.entity.PlatformInstituteModule;
+import com.red_escuela.backend.platform.exception.InvalidInstituteCredentialException;
+import com.red_escuela.backend.platform.repository.PlatformInstituteModuleRepository;
+import com.red_escuela.backend.platform.repository.PlatformInstituteRepository;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.time.Clock;
+import java.time.LocalDateTime;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.function.Function;
+import java.util.stream.Collectors;
+
+@Service
+public class InstituteHeartbeatRecorder {
+
+    private final PlatformInstituteRepository instituteRepository;
+    private final PlatformInstituteModuleRepository moduleRepository;
+    private final InstituteFeatureChangeResolver changeResolver;
+    private final Clock clock;
+
+    public InstituteHeartbeatRecorder(
+            PlatformInstituteRepository instituteRepository,
+            PlatformInstituteModuleRepository moduleRepository,
+            InstituteFeatureChangeResolver changeResolver,
+            Clock clock) {
+        this.instituteRepository = instituteRepository;
+        this.moduleRepository = moduleRepository;
+        this.changeResolver = changeResolver;
+        this.clock = clock;
+    }
+
+    @Transactional
+    public void record(Long instituteId, InstituteHeartbeat heartbeat) {
+        PlatformInstitute institute = instituteRepository.findByIdForUpdate(instituteId)
+                .orElseThrow(InvalidInstituteCredentialException::new);
+        LocalDateTime now = LocalDateTime.now(clock);
+        institute.recordContact(heartbeat.appVersion(), now);
+        Map<String, PlatformInstituteModule> known = new HashMap<>(moduleRepository.findByInstituteId(instituteId).stream()
+                .collect(Collectors.toMap(PlatformInstituteModule::getCode, Function.identity())));
+        for (ReportedModule reported : heartbeat.modules()) {
+            PlatformInstituteModule module = known.get(reported.code());
+            if (module == null) {
+                moduleRepository.save(PlatformInstituteModule.report(
+                        instituteId, reported.code(), reported.enabled(), reported.mode(), reported.version(), now));
+            } else {
+                module.update(reported.enabled(), reported.mode(), reported.version(), now);
+            }
+        }
+        changeResolver.resolve(instituteId, heartbeat.modules(), heartbeat.results(), now);
+    }
+}
