@@ -63,7 +63,7 @@ class ReportExportTemplateIT extends AbstractIntegrationTest {
 
     private CertificateSignatory signatory(String name, String role, boolean active) {
         CertificateSignatory created = signatoryRepository.saveAndFlush(
-                CertificateSignatory.create(name, role, EnumSet.of(SignatoryDocumentType.GRADUATION_APPROVAL), NOW));
+                CertificateSignatory.create(name, role, EnumSet.of(SignatoryDocumentType.REPORT), NOW));
         if (!active) {
             created.changeActive(false, NOW);
             signatoryRepository.saveAndFlush(created);
@@ -111,6 +111,17 @@ class ReportExportTemplateIT extends AbstractIntegrationTest {
 
         assertThat(signatoryResolver.isConfigured(ReportType.AVERAGES)).isFalse();
         assertThat(namesOf(ReportType.AVERAGES)).containsExactly(legal.getName(), director.getName());
+    }
+
+    @Test
+    void aSignerWithoutTheReportAuthorizationIsNeitherOfferedNorAccepted() {
+        CertificateSignatory certificatesOnly = signatoryRepository.saveAndFlush(CertificateSignatory.create(
+                "Elena Paz", "Directora", EnumSet.of(SignatoryDocumentType.GRADUATION_APPROVAL), NOW));
+        CertificateSignatory authorized = signatory("Pablo Ledesma", "Director", true);
+
+        assertThat(namesOf(ReportType.GRADUATES)).containsExactly("Pablo Ledesma");
+        assertThatThrownBy(() -> settingWriter.replace(ReportType.GRADUATES, certificatesOnly.getId(), authorized.getId()))
+                .isInstanceOf(ReportSignatoryNotAvailableException.class);
     }
 
     @Test
