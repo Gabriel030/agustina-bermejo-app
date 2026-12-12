@@ -119,9 +119,9 @@ public class ProspectService {
 
     @Transactional(readOnly = true)
     public PageResponse<ProspectListItemResponse> listProspects(String search, ProspectListFilter filter, int page, int size) {
-        PageResponse<StudentOnboardingSummary> prospects = prospectFollowUpReader.findStudentIdsMatching(filter)
-                .map(studentIds -> studentFinder.listProspectsPage(search, studentIds, page, size))
-                .orElseGet(() -> studentFinder.listProspectsPage(search, page, size));
+        PageResponse<StudentOnboardingSummary> prospects = studentFinder.listFunnelPage(search,
+                prospectFollowUpReader.findStudentIdsMatching(filter).orElse(null),
+                prospectFollowUpReader.findStudentIdsKeptAfterConfirmation(), page, size);
         List<Long> studentIds = prospects.items().stream().map(StudentOnboardingSummary::studentId).toList();
         Map<Long, Set<DocumentType>> uploadedByStudent = studentDocumentRepository
                 .findByStudentIdIn(studentIds)
@@ -139,7 +139,8 @@ public class ProspectService {
 
     @Transactional(readOnly = true)
     public void requireProspect(Long studentId) {
-        if (findStudentOrThrow(studentId).getOnboardingStatus() != StudentOnboardingStatus.PROSPECTO) {
+        if (findStudentOrThrow(studentId).getOnboardingStatus() != StudentOnboardingStatus.PROSPECTO
+                && !prospectFollowUpReader.isKeptAfterConfirmation(studentId)) {
             throw new ProspectNotFoundException(studentId);
         }
     }

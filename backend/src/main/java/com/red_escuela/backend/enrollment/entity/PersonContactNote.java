@@ -37,7 +37,7 @@ public class PersonContactNote {
     @Column(name = "note", nullable = false, length = 2000)
     private String note;
 
-    @Column(name = "author_person_id", nullable = false)
+    @Column(name = "author_person_id")
     private Long authorPersonId;
 
     @Column(name = "created_at", nullable = false)
@@ -53,6 +53,10 @@ public class PersonContactNote {
         contact.authorPersonId = authorPersonId;
         contact.createdAt = now;
         return contact;
+    }
+
+    public static PersonContactNote registerBySystem(Long personId, FollowUpContext context, String note, LocalDateTime now) {
+        return register(personId, context, ContactType.NOTE, note, null, now);
     }
 
     public String auditSnapshot() {

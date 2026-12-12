@@ -60,7 +60,7 @@ public class ClaimProspectTransaction {
         Person me = currentPersonService.resolveCurrentPerson();
         requireEligible(me.getId());
         String before = followUp.auditSnapshot();
-        followUp.update(followUp.getStage(), followUp.getSource(), me.getId(), now);
+        followUp.update(followUp.getStage(), followUp.getSource(), me.getId(), followUp.getLossReason(), now);
         followUpRepository.saveAndFlush(followUp);
         auditTrail.record(new AuditRecord(AuditAction.PROSPECT_CLAIMED, AuditEntityType.PROSPECT_FOLLOW_UP, studentId,
                 before, followUp.auditSnapshot(), null));

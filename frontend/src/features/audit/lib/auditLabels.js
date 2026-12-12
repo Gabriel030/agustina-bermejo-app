@@ -87,6 +87,7 @@ const ACTIONS = {
   PROSPECT_TASK_CREATED: ['Tarea de un interesado creada', 'accent'],
   PROSPECT_TASK_COMPLETED: ['Tarea de un interesado completada', 'success'],
   PROSPECT_CLAIMED: ['Interesado tomado por un responsable', 'accent'],
+  PROSPECT_APPLICATION_STARTED: ['Solicitud de ingreso iniciada para un interesado', 'accent'],
 };
 
 const ENTITIES = {

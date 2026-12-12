@@ -62,9 +62,18 @@ public class StudentFinder {
     }
 
     @Transactional(readOnly = true)
-    public PageResponse<StudentOnboardingSummary> listProspectsPage(String search, Collection<Long> studentIds, int page, int size) {
-        return pageOfProspects(StudentSpecifications.withProspectSearch(search)
-                .and(StudentSpecifications.withIdIn(studentIds)), page, size);
+    public PageResponse<StudentOnboardingSummary> listFunnelPage(String search, Collection<Long> restrictToIds,
+                                                                 Collection<Long> alsoIncludedIds, int page, int size) {
+        Specification<Student> inFunnel = StudentSpecifications.withOnboardingStatus(StudentOnboardingStatus.PROSPECTO)
+                .or(StudentSpecifications.withIdIn(alsoIncludedIds));
+        Specification<Student> matching = restrictToIds == null ? inFunnel
+                : inFunnel.and(StudentSpecifications.withIdIn(restrictToIds));
+        int boundedPage = Math.max(page, 0);
+        int boundedSize = Math.min(Math.max(size, 1), PageResponse.MAX_SIZE);
+        Page<Student> students = studentRepository.findAll(matching.and(StudentSpecifications.withProspectSearch(search)),
+                PageRequest.of(boundedPage, boundedSize, Sort.by("person.lastname", "person.name").and(Sort.by("id"))));
+        return new PageResponse<>(students.getContent().stream().map(StudentOnboardingSummary::of).toList(),
+                boundedPage, boundedSize, students.getTotalElements());
     }
 
     private PageResponse<StudentOnboardingSummary> pageOfProspects(Specification<Student> search, int page, int size) {

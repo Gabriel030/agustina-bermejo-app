@@ -8,6 +8,7 @@ import { VitePWA } from 'vite-plugin-pwa'
 import { manifest } from './pwa.manifest.js'
 import { selectCriticalEntries } from './pwa.precache.js'
 import { readFileSync } from 'node:fs'
+import { pruneContract, serializePrunedContract } from './src/mocks/pruneContract.js'
 import { extractInlineScripts, replaceCspMetaWithNonceTemplate, resolveApiOrigin } from './csp.js'
 
 const cspInHeader = (env) => env.VITE_CSP_IN_HEADER === 'true'
@@ -55,8 +56,14 @@ export default defineConfig(({ mode }) => ({
       enforce: 'pre',
       resolveId(source) {
         if (loadEnv(mode, '.', 'VITE_').VITE_ENABLE_MSW !== 'true') return null
+        if (/(^|\/)withContract(\.js)?$/.test(source)) return fileURLToPath(new URL('./src/mocks/withoutContractValidation.js', import.meta.url))
         if (!/(^|\/)loadContract(\.js)?$/.test(source)) return null
-        return fileURLToPath(new URL('./src/mocks/loadContractInBrowser.js', import.meta.url))
+        return '\0pruned-contract'
+      },
+      load(id) {
+        if (id !== '\0pruned-contract') return null
+        const contract = JSON.parse(readFileSync(fileURLToPath(new URL('../contracts/openapi.json', import.meta.url)), 'utf8'))
+        return serializePrunedContract(pruneContract(contract))
       },
     },
     {
