@@ -9,10 +9,12 @@ import com.red_escuela.backend.shared.pagination.PageResponse;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.Collection;
 import java.util.Optional;
 
 @Component
@@ -45,11 +47,20 @@ public class StudentFinder {
 
     @Transactional(readOnly = true)
     public PageResponse<StudentOnboardingSummary> listProspectsPage(String search, int page, int size) {
+        return pageOfProspects(StudentSpecifications.withProspectSearch(search), page, size);
+    }
+
+    @Transactional(readOnly = true)
+    public PageResponse<StudentOnboardingSummary> listProspectsPage(String search, Collection<Long> studentIds, int page, int size) {
+        return pageOfProspects(StudentSpecifications.withProspectSearch(search)
+                .and(StudentSpecifications.withIdIn(studentIds)), page, size);
+    }
+
+    private PageResponse<StudentOnboardingSummary> pageOfProspects(Specification<Student> search, int page, int size) {
         int boundedPage = Math.max(page, 0);
         int boundedSize = Math.min(Math.max(size, 1), PageResponse.MAX_SIZE);
         Page<Student> students = studentRepository.findAll(
-                StudentSpecifications.withOnboardingStatus(StudentOnboardingStatus.PROSPECTO)
-                        .and(StudentSpecifications.withProspectSearch(search)),
+                StudentSpecifications.withOnboardingStatus(StudentOnboardingStatus.PROSPECTO).and(search),
                 PageRequest.of(boundedPage, boundedSize,
                         Sort.by("person.lastname", "person.name").and(Sort.by("id"))));
         return new PageResponse<>(students.getContent().stream().map(StudentOnboardingSummary::of).toList(),

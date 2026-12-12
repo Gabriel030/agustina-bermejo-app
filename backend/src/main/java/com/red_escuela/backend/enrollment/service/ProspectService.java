@@ -11,7 +11,11 @@ import com.red_escuela.backend.identity.api.EmergencyContact;
 import com.red_escuela.backend.identity.api.GuardianContact;
 import com.red_escuela.backend.enrollment.dto.SaveProspectDraftRequest;
 import com.red_escuela.backend.enrollment.entity.DocumentType;
+import com.red_escuela.backend.enrollment.dto.ProspectFollowUpResponse;
+import com.red_escuela.backend.enrollment.dto.ProspectListFilter;
 import com.red_escuela.backend.enrollment.dto.ProspectListItemResponse;
+import com.red_escuela.backend.enrollment.exception.ProspectNotFoundException;
+import com.red_escuela.backend.identity.entity.StudentOnboardingStatus;
 import com.red_escuela.backend.shared.pagination.PageResponse;
 import com.red_escuela.backend.identity.api.ConfirmedProspect;
 import com.red_escuela.backend.identity.api.CurrentActorFinder;
@@ -45,6 +49,8 @@ public class ProspectService {
     private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(ProspectService.class);
     private final StudentFinder studentFinder;
     private final StudentOnboarding studentOnboarding;
+    private final RegisterProspectTransaction registerProspectTransaction;
+    private final ProspectFollowUpReader prospectFollowUpReader;
     private final StudentDocumentRepository studentDocumentRepository;
     private final FileStorageService fileStorageService;
     private final TransactionBoundFileCleanup transactionBoundFileCleanup;
@@ -54,6 +60,7 @@ public class ProspectService {
     private final Clock clock;
 
     public ProspectService(StudentFinder studentFinder, StudentOnboarding studentOnboarding,
+            RegisterProspectTransaction registerProspectTransaction, ProspectFollowUpReader prospectFollowUpReader,
             StudentDocumentRepository studentDocumentRepository,
             FileStorageService fileStorageService, TransactionBoundFileCleanup transactionBoundFileCleanup,
             PasswordResetCodeIssuer passwordResetCodeIssuer,
@@ -62,6 +69,8 @@ public class ProspectService {
             Clock clock) {
         this.studentFinder = studentFinder;
         this.studentOnboarding = studentOnboarding;
+        this.registerProspectTransaction = registerProspectTransaction;
+        this.prospectFollowUpReader = prospectFollowUpReader;
         this.studentDocumentRepository = studentDocumentRepository;
         this.fileStorageService = fileStorageService;
         this.transactionBoundFileCleanup = transactionBoundFileCleanup;
@@ -73,7 +82,7 @@ public class ProspectService {
 
     public void createProspect(CreateProspectRequest request) {
         try {
-            studentOnboarding.registerProspectIfEmailIsFree(new NewProspect(
+            registerProspectTransaction.registerSelfServiceIfEmailIsFree(new NewProspect(
                     request.nombre(), request.apellido(), request.email(), request.telefono(), request.institutionId(), null))
                     .ifPresent(this::sendVerificationWithoutFailingTheRegistration);
         } catch (DataIntegrityViolationException violation) {
@@ -99,24 +108,40 @@ public class ProspectService {
 
     @Transactional
     public StudentOnboardingSummary createProspectByStaff(CreateProspectRequest request) {
-        return studentOnboarding.registerProspect(new NewProspect(
+        return registerProspectTransaction.registerByStaff(new NewProspect(
                 request.nombre(), request.apellido(), request.email(), request.telefono(), request.institutionId(),
                 currentActorFinder.currentPersonId()));
     }
 
-    @Transactional(readOnly = true)
     public PageResponse<ProspectListItemResponse> listProspects(String search, int page, int size) {
-        PageResponse<StudentOnboardingSummary> prospects = studentFinder.listProspectsPage(search, page, size);
+        return listProspects(search, ProspectListFilter.none(), page, size);
+    }
+
+    @Transactional(readOnly = true)
+    public PageResponse<ProspectListItemResponse> listProspects(String search, ProspectListFilter filter, int page, int size) {
+        PageResponse<StudentOnboardingSummary> prospects = prospectFollowUpReader.findStudentIdsMatching(filter)
+                .map(studentIds -> studentFinder.listProspectsPage(search, studentIds, page, size))
+                .orElseGet(() -> studentFinder.listProspectsPage(search, page, size));
+        List<Long> studentIds = prospects.items().stream().map(StudentOnboardingSummary::studentId).toList();
         Map<Long, Set<DocumentType>> uploadedByStudent = studentDocumentRepository
-                .findByStudentIdIn(prospects.items().stream().map(StudentOnboardingSummary::studentId).toList())
+                .findByStudentIdIn(studentIds)
                 .stream()
                 .collect(Collectors.groupingBy(document -> document.getStudent().getId(),
                         Collectors.mapping(StudentDocument::getType, Collectors.toCollection(() -> EnumSet.noneOf(DocumentType.class)))));
+        Map<Long, ProspectFollowUpResponse> followUps = prospectFollowUpReader.findByStudentIds(studentIds);
         List<ProspectListItemResponse> items = prospects.items().stream()
                 .map(prospect -> ProspectListItemResponse.of(prospect,
-                        missingDocuments(uploadedByStudent.getOrDefault(prospect.studentId(), Set.of()))))
+                        missingDocuments(uploadedByStudent.getOrDefault(prospect.studentId(), Set.of())),
+                        followUps.get(prospect.studentId())))
                 .toList();
         return new PageResponse<>(items, prospects.page(), prospects.size(), prospects.totalElements());
+    }
+
+    @Transactional(readOnly = true)
+    public void requireProspect(Long studentId) {
+        if (findStudentOrThrow(studentId).getOnboardingStatus() != StudentOnboardingStatus.PROSPECTO) {
+            throw new ProspectNotFoundException(studentId);
+        }
     }
 
     private static List<DocumentType> missingDocuments(Set<DocumentType> uploaded) {
