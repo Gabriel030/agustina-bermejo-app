@@ -63,3 +63,17 @@ describe('menuAccess', () => {
     });
   });
 });
+
+describe('visibleMenuItems with permissions', () => {
+  const items = [
+    { to: '/director/inicio', label: 'Inicio' },
+    { to: '/director/permisos', label: 'Roles y permisos' },
+  ];
+
+  it('drops the items whose permission is missing and keeps unmapped ones', () => {
+    const labels = (permissionCodes) => visibleMenuItems('director', items, { permissionCodes }).map((item) => item.label);
+    expect(labels(new Set())).toEqual(['Inicio']);
+    expect(labels(new Set(['identity.read_permission_grid']))).toEqual(['Inicio', 'Roles y permisos']);
+    expect(labels(null)).toEqual(['Inicio', 'Roles y permisos']);
+  });
+});

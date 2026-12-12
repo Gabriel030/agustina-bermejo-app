@@ -1,6 +1,7 @@
 package com.red_escuela.backend.academicstructure.api;
 
 import com.red_escuela.backend.academicstructure.entity.CourseSubjectSection;
+import com.red_escuela.backend.academicstructure.entity.GradePublicationCircuit;
 import com.red_escuela.backend.academicstructure.entity.SubjectSection;
 import com.red_escuela.backend.academicstructure.exception.CycleNotFoundException;
 import com.red_escuela.backend.academicstructure.exception.SectionNotFoundException;
@@ -8,6 +9,8 @@ import com.red_escuela.backend.academicstructure.exception.SectionNotOpenForEnro
 import com.red_escuela.backend.shared.domain.StatusType;
 import com.red_escuela.backend.academicstructure.repository.AcademicOfferingCycleRepository;
 import com.red_escuela.backend.academicstructure.repository.CourseSubjectSectionRepository;
+import com.red_escuela.backend.academicstructure.repository.CourseSubjectRepository;
+import com.red_escuela.backend.academicstructure.repository.SubjectRepository;
 import com.red_escuela.backend.academicstructure.repository.SubjectSectionRepository;
 import com.red_escuela.backend.academicstructure.domain.SectionKind;
 import org.springframework.stereotype.Component;
@@ -24,13 +27,19 @@ public class SectionFinder {
     private final SubjectSectionRepository programSectionRepository;
     private final CourseSubjectSectionRepository courseSectionRepository;
     private final AcademicOfferingCycleRepository cycleRepository;
+    private final SubjectRepository subjectRepository;
+    private final CourseSubjectRepository courseSubjectRepository;
 
     public SectionFinder(SubjectSectionRepository programSectionRepository,
                                     CourseSubjectSectionRepository courseSectionRepository,
-                                    AcademicOfferingCycleRepository cycleRepository) {
+                                    AcademicOfferingCycleRepository cycleRepository,
+                                    SubjectRepository subjectRepository,
+                                    CourseSubjectRepository courseSubjectRepository) {
         this.programSectionRepository = programSectionRepository;
         this.courseSectionRepository = courseSectionRepository;
         this.cycleRepository = cycleRepository;
+        this.subjectRepository = subjectRepository;
+        this.courseSubjectRepository = courseSubjectRepository;
     }
 
     public List<CycleSectionRef> listSectionsOfCycle(Long cycleId) {
@@ -149,6 +158,17 @@ public class SectionFinder {
 
     public boolean isEvaluationSchemeAssigned(Long schemeId) {
         return programSectionRepository.existsByEvaluationSchemeId(schemeId)
-                || courseSectionRepository.existsByEvaluationSchemeId(schemeId);
+                || courseSectionRepository.existsByEvaluationSchemeId(schemeId)
+                || subjectRepository.existsByEvaluationSchemeId(schemeId)
+                || courseSubjectRepository.existsByEvaluationSchemeId(schemeId);
+    }
+
+    public GradePublicationCircuit gradePublicationCircuitOf(SectionKind kind, Long id) {
+        return switch (kind) {
+            case PROGRAM -> programSectionRepository.findById(id)
+                    .orElseThrow(() -> new SectionNotFoundException(id)).getSubject().getGradePublicationCircuit();
+            case COURSE -> courseSectionRepository.findById(id)
+                    .orElseThrow(() -> new SectionNotFoundException(id)).getCourseSubject().getGradePublicationCircuit();
+        };
     }
 }

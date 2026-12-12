@@ -14,7 +14,7 @@
   "screen:/director/oferta-academica": {"requests": 12, "duplicates": 0},
   "screen:/director/oferta-academica/calendario": {"requests": 10, "duplicates": 0},
   "screen:/director/gestion-academica": {"requests": 10, "duplicates": 0},
-  "screen:/director/aprobaciones": {"requests": 16, "duplicates": 0},
+  "screen:/director/aprobaciones": {"requests": 17, "duplicates": 0},
   "screen:/director/cierres-de-comision": {"requests": 11, "duplicates": 0},
   "screen:/director/mesas-de-examen": {"requests": 10, "duplicates": 0},
   "screen:/director/esquemas-evaluacion": {"requests": 10, "duplicates": 0},

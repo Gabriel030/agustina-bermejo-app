@@ -34,7 +34,7 @@ class InvoicePlanningCompletionFactsIT extends ReproductionFixture {
 
     private ProgramInvoicePlanningFacts factsOf(ProgramEnrollment enrollment) {
         flushAndClear();
-        return loader.load(enrollment, YearMonth.from(TODAY), TODAY).facts();
+        return loader.load(enrollment.getId(), YearMonth.from(TODAY), TODAY).facts();
     }
 
     private SubjectSectionEnrollment attempt(ProgramEnrollment enrollment, Subject subject, EnrollmentStatus status, String score) {

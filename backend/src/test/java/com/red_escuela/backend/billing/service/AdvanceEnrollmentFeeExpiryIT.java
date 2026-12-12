@@ -254,7 +254,7 @@ class AdvanceEnrollmentFeeExpiryIT extends AbstractAdvanceEnrollmentFeeTest {
         invoices(setup.enrollment(), FeeType.ENROLLMENT_FEE).stream().filter(invoice -> !setup.nextYear().templateId().equals(invoice.getTemplateId()))
                 .forEach(com.red_escuela.backend.billing.support.BillingTestFixtures::payInvoiceInFull);
         today(date(2028, 3, 10));
-        ProgramEnrollment enrollment = transactionTemplate.execute(status -> entityManager.find(ProgramEnrollment.class, setup.enrollment()));
+        var enrollment = transactionTemplate.execute(status -> programEnrollmentFinder.requireBilling(setup.enrollment()));
 
         assertThatThrownBy(() -> requirementService.requireForCurrentPeriod(enrollment, EnrollmentFeeRequirementScope.CERTIFICATE))
                 .hasMessageContaining("year cycle " + setup.nextYear().templateId());

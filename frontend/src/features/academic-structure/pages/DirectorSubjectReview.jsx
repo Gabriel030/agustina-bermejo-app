@@ -9,6 +9,11 @@ import { StatusPill } from '@/components/StatusPill';
 import { Skeleton } from '@/components/Skeleton';
 import { EmptyState } from '@/components/EmptyState';
 import { ModalMotivo } from '@/components/ModalMotivo';
+import {
+  evaluationFromScheme,
+  evaluationSummaryLines,
+  useEvaluationSchemes,
+} from '@/features/evaluation';
 import { useSubjects, useApproveSubject, useRejectSubject } from '@/features/academic-structure/hooks/useSubjects';
 
 const GRADE_MODE_LABELS = {
@@ -16,7 +21,19 @@ const GRADE_MODE_LABELS = {
   PASS_FAIL: 'Aprobado / Desaprobado',
 };
 
-function SubjectReviewRow({ subject, onApprove, onReject, isActing }) {
+function EvaluationSummary({ subject, scheme }) {
+  if (!scheme) return null;
+  const lines = evaluationSummaryLines(evaluationFromScheme(scheme), subject.periodType);
+  return (
+    <ul aria-label="Evaluación" className="mt-1 flex flex-col text-size-12 text-ink-faint">
+      {lines.map((line) => (
+        <li key={line}>{line}</li>
+      ))}
+    </ul>
+  );
+}
+
+function SubjectReviewRow({ subject, scheme, onApprove, onReject, isActing }) {
   return (
     <div
       data-testid="subject-review-row"
@@ -30,6 +47,7 @@ function SubjectReviewRow({ subject, onApprove, onReject, isActing }) {
         {subject.gradeMode && (
           <span className="text-size-12 text-ink-faint">{GRADE_MODE_LABELS[subject.gradeMode] ?? subject.gradeMode}</span>
         )}
+        <EvaluationSummary subject={subject} scheme={scheme} />
         {subject.description && (
           <p className="mt-1 line-clamp-2 text-size-12 text-ink-faint">{subject.description}</p>
         )}
@@ -64,6 +82,7 @@ export function DirectorSubjectReview() {
   const [search, setSearch] = useState('');
   const [subjectToReject, setSubjectToReject] = useState(null);
   const { data, isLoading, isError } = useSubjects('PENDING_APPROVAL');
+  const { data: schemes } = useEvaluationSchemes();
   const approveSubject = useApproveSubject();
   const rejectSubject = useRejectSubject();
 
@@ -129,6 +148,7 @@ export function DirectorSubjectReview() {
               <SubjectReviewRow
                 key={s.id}
                 subject={s}
+                scheme={(schemes ?? []).find((scheme) => scheme.id === s.evaluationSchemeId)}
                 onApprove={handleApprove}
                 onReject={setSubjectToReject}
                 isActing={isActing}

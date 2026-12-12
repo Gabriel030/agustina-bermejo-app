@@ -52,6 +52,6 @@ public class LateFeeNotificationListener {
                         + event.chargedDays() + " días, de la factura " + event.originInvoiceNumber()
                         + ") tiene fecha del hecho " + event.periodEnd() + " y se emitió el " + event.issueDate()
                         + ", fuera de los 15 días de la RG 4540. Revisala con el contador.",
-                List.of(NotificationTopic.ENROLLMENT_SECRETARIAT), "Invoice", event.debitNoteId())));
+                List.of(NotificationTopic.COLLECTION_SUPERVISION), "Invoice", event.debitNoteId())));
     }
 }

@@ -11,7 +11,7 @@ import com.red_escuela.backend.billing.invoice.domain.issuing.InvoiceIssuingResu
 import com.red_escuela.backend.billing.planning.domain.MonthlyInvoicePlan;
 import com.red_escuela.backend.billing.planning.domain.PlannedInvoice;
 import com.red_escuela.backend.enrollment.api.CourseEnrollmentBilling;
-import com.red_escuela.backend.enrollment.entity.ProgramEnrollment;
+import com.red_escuela.backend.enrollment.api.ProgramEnrollmentBilling;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -25,11 +25,11 @@ public class PlannedInvoiceIssuingService {
         this.invoiceIssuingService = invoiceIssuingService;
     }
 
-    public int issuePlannedProgramInvoices(ProgramEnrollment enrollment, PaymentPlanSelection selection, MonthlyInvoicePlan plan, InvoiceIssuingReason reason) {
+    public int issuePlannedProgramInvoices(ProgramEnrollmentBilling enrollment, PaymentPlanSelection selection, MonthlyInvoicePlan plan, InvoiceIssuingReason reason) {
         return issuePlannedProgramInvoices(enrollment, selection, plan, reason, false);
     }
 
-    public int issuePlannedProgramInvoices(ProgramEnrollment enrollment, PaymentPlanSelection selection, MonthlyInvoicePlan plan, InvoiceIssuingReason reason, boolean inCurrentTransaction) {
+    public int issuePlannedProgramInvoices(ProgramEnrollmentBilling enrollment, PaymentPlanSelection selection, MonthlyInvoicePlan plan, InvoiceIssuingReason reason, boolean inCurrentTransaction) {
         log.info("Plan de cargos: inscripcion={}, mes={}, cargos={}, motivo={}, decisiones={}",
                 plan.enrollmentId(), plan.month(), plan.charges().size(), reason, plan.describe());
         int issued = 0;
@@ -41,11 +41,11 @@ public class PlannedInvoiceIssuingService {
         return issued;
     }
 
-    public InvoiceIssuingResult issuePlannedProgramInvoice(ProgramEnrollment enrollment, PaymentPlanSelection selection, PlannedInvoice charge, InvoiceIssuingReason reason, boolean inCurrentTransaction) {
+    public InvoiceIssuingResult issuePlannedProgramInvoice(ProgramEnrollmentBilling enrollment, PaymentPlanSelection selection, PlannedInvoice charge, InvoiceIssuingReason reason, boolean inCurrentTransaction) {
         return issuePlannedProgramInvoice(enrollment, selection, charge, reason, inCurrentTransaction, InvoiceIssuanceDestination.EMIT_NOW);
     }
 
-    public InvoiceIssuingResult issuePlannedProgramInvoice(ProgramEnrollment enrollment, PaymentPlanSelection selection, PlannedInvoice charge, InvoiceIssuingReason reason,
+    public InvoiceIssuingResult issuePlannedProgramInvoice(ProgramEnrollmentBilling enrollment, PaymentPlanSelection selection, PlannedInvoice charge, InvoiceIssuingReason reason,
                                                            boolean inCurrentTransaction, InvoiceIssuanceDestination destination) {
         if (inCurrentTransaction && !InvoiceIssuanceDestination.EMIT_NOW.equals(destination)) {
             throw new IllegalArgumentException("Issuing in the caller transaction only supports immediate emission, got " + destination);

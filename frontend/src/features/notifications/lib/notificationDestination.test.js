@@ -53,6 +53,8 @@ describe('notificationDestination', () => {
     ['PAYMENT_RECEIPT_REJECTED', 'ALUMNO', '/alumno/pagos'],
     ['PAYMENT_CHARGED_BACK', 'ADMINISTRATIVO', '/administrativo/facturacion'],
     ['CLOSURE_REOPENED', 'DIRECTOR', '/director/cierres-de-comision'],
+    ['INFORMATIVE_SESSION_CANCELLED', 'ALUMNO', '/alumno/reuniones-informativas'],
+    ['INFORMATIVE_SESSION_CHANGED', 'ALUMNO', '/alumno/reuniones-informativas'],
     ['TERM_CLOSURE_OVERDUE', 'DIRECTOR', '/director/cierres-de-comision'],
     ['EXAM_BOARD_AUTO_CLOSED', 'DIRECTOR', '/director/mesas-de-examen'],
     ['CERTIFICATE_INVALIDATED', 'ALUMNO', '/alumno/mis-carreras?tab=tramites'],
@@ -61,6 +63,39 @@ describe('notificationDestination', () => {
     ['SUBJECT_EQUIVALENCE_VOIDED', 'ALUMNO', '/alumno/mis-carreras?tab=plan-de-estudio'],
   ])('sends %s to the right screen for %s', (type, role, expected) => {
     expect(notificationDestination({ type, relatedEntityId: null }, role)).toBe(expected);
+  });
+
+  const EMITTED_TO_ROLES = {
+    CLOSURE_REOPENED: ['DOCENTE', 'ALUMNO'],
+    CLOSURE_EXCEPTION_GRANTED: ['ADMINISTRATIVO', 'SUBDIRECTOR'],
+    OFFER_CYCLE_APPROVED: ['PRECEPTOR', 'DIRECTOR', 'ADMINISTRATIVO', 'SUBDIRECTOR'],
+    OFFER_CYCLE_REJECTED: ['PRECEPTOR', 'DIRECTOR', 'ADMINISTRATIVO', 'SUBDIRECTOR'],
+    SECTION_MODIFICATION_APPROVED: ['PRECEPTOR', 'ADMINISTRATIVO', 'SUBDIRECTOR'],
+    SECTION_MODIFICATION_REJECTED: ['PRECEPTOR', 'ADMINISTRATIVO', 'SUBDIRECTOR'],
+    DIRECTOR_APPROVAL_REQUEST_APPROVED: ['ALUMNO', 'PRECEPTOR', 'ADMINISTRATIVO', 'SUBDIRECTOR'],
+    DIRECTOR_APPROVAL_REQUEST_REJECTED: ['ALUMNO', 'PRECEPTOR', 'ADMINISTRATIVO', 'SUBDIRECTOR'],
+    GRADUATION_REQUEST_PENDING_REVIEW: ['ALUMNO', 'ADMINISTRATIVO', 'SUBDIRECTOR', 'DIRECTOR'],
+    GRADUATION_REQUEST_OUTDATED: ['ALUMNO', 'ADMINISTRATIVO', 'SUBDIRECTOR', 'DIRECTOR'],
+    GATEWAY_PAYMENT_WITH_GATEWAY_OFF: ['DIRECTOR', 'ADMINISTRATIVO', 'SUBDIRECTOR'],
+    PAYMENT_LEFT_AS_ACCOUNT_CREDIT: ['ALUMNO', 'DIRECTOR', 'ADMINISTRATIVO', 'SUBDIRECTOR'],
+    OVERDUE_CONTACT_LIST_UPDATED: ['DIRECTOR', 'ADMINISTRATIVO', 'SUBDIRECTOR'],
+    LATE_FEE_ISSUED_AFTER_FISCAL_WINDOW: ['DIRECTOR', 'ADMINISTRATIVO', 'SUBDIRECTOR'],
+    LATE_FEE_CORRECTION_AFTER_FISCAL_WINDOW: ['DIRECTOR', 'ADMINISTRATIVO', 'SUBDIRECTOR'],
+    PROGRAM_APPLICATION_REJECTED: ['ALUMNO'],
+    INFORMATIVE_SESSION_CANCELLED: ['ALUMNO'],
+    INFORMATIVE_SESSION_CHANGED: ['ALUMNO'],
+    PRECEPTOR_WITHDRAWN: ['DIRECTOR', 'ADMINISTRATIVO'],
+    PRECEPTOR_COVERAGE_EXPIRED: ['DIRECTOR', 'ADMINISTRATIVO'],
+  };
+
+  const emittedCases = Object.entries(EMITTED_TO_ROLES).flatMap(([type, roles]) => roles.map((role) => [type, role]));
+
+  it.each(emittedCases)('%s reaches a screen that exists for the %s who receives it', (type, role) => {
+    const destination = notificationDestination({ type, relatedEntityId: 7 }, role);
+    expect(destination, `${role} receives ${type} without a link`).not.toBeNull();
+    const base = role === 'SUBDIRECTOR' ? '/subdirector' : null;
+    if (base) expect(destination.startsWith(base)).toBe(true);
+    expect(routeExists(role, destination), `${role}: ${destination}`).toBe(true);
   });
 
   it('uses the entity id when the destination is a detail screen', () => {

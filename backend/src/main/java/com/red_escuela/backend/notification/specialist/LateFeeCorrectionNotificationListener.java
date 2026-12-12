@@ -36,7 +36,7 @@ public class LateFeeCorrectionNotificationListener {
     @ApplicationModuleListener
     public void notifySecretariatWhenIssuedAfterFiscalWindow(LateFeeCorrectionIssuedAfterFiscalWindowEvent event) {
         effectGuard.runEffectOnce(event, SECRETARIAT_HANDLER, () -> eventPublisher.publishEvent(new BillingOperationNotification(
-                NotificationType.LATE_FEE_CORRECTION_AFTER_FISCAL_WINDOW, secretariatMessageOf(event), List.of(NotificationTopic.ENROLLMENT_SECRETARIAT), "Invoice",
+                NotificationType.LATE_FEE_CORRECTION_AFTER_FISCAL_WINDOW, secretariatMessageOf(event), List.of(NotificationTopic.COLLECTION_SUPERVISION), "Invoice",
                 event.debitNoteId())));
     }
 

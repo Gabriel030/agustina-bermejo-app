@@ -8,7 +8,15 @@ public record SubjectResponse(
         Long id, String code, String name, @Schema(nullable = true) String description,
         Integer weeklyHours, @Schema(nullable = true) Integer weeklyHoursLab, String gradeMode,
         Integer maxFinalExamAttempts, String status, @Schema(nullable = true) String rejectionReason,
-        DebtBlockSettingResponse enrollmentDebtBlock, DebtBlockSettingResponse finalDebtBlock) {
+        DebtBlockSettingResponse enrollmentDebtBlock, DebtBlockSettingResponse finalDebtBlock,
+        @Schema(nullable = true) Long evaluationSchemeId, @Schema(nullable = true) String periodType) {
+
+    public SubjectResponse(Long id, String code, String name, String description, Integer weeklyHours, Integer weeklyHoursLab, String gradeMode,
+                           Integer maxFinalExamAttempts, String status, String rejectionReason,
+                           DebtBlockSettingResponse enrollmentDebtBlock, DebtBlockSettingResponse finalDebtBlock) {
+        this(id, code, name, description, weeklyHours, weeklyHoursLab, gradeMode, maxFinalExamAttempts, status, rejectionReason,
+                enrollmentDebtBlock, finalDebtBlock, null, null);
+    }
 
     public SubjectResponse(Long id, String code, String name, String description, Integer weeklyHours, Integer weeklyHoursLab, String gradeMode,
                            Integer maxFinalExamAttempts, String status, String rejectionReason) {
@@ -25,6 +33,8 @@ public record SubjectResponse(
                 subject.getMaxFinalExamAttempts(),
                 subject.getStatus() == null ? null : subject.getStatus().name(),
                 subject.getRejectionReason(),
-                DebtBlockSettingResponse.from(subject.enrollmentDebtBlock()), DebtBlockSettingResponse.from(subject.finalDebtBlock()));
+                DebtBlockSettingResponse.from(subject.enrollmentDebtBlock()), DebtBlockSettingResponse.from(subject.finalDebtBlock()),
+                subject.getEvaluationSchemeId(),
+                subject.getPeriodType() == null ? null : subject.getPeriodType().name());
     }
 }

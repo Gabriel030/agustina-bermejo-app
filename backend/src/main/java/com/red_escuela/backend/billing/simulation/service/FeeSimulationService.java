@@ -15,7 +15,7 @@ import com.red_escuela.backend.billing.planning.service.ProgramMonthlyInvoicePla
 import com.red_escuela.backend.billing.service.CourseInvoicePlanningContextLoader;
 import com.red_escuela.backend.billing.service.InvoicePlanningContextLoader;
 import com.red_escuela.backend.enrollment.api.ProgramEnrollmentFinder;
-import com.red_escuela.backend.enrollment.entity.ProgramEnrollment;
+import com.red_escuela.backend.enrollment.api.ProgramEnrollmentBilling;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
@@ -48,8 +48,8 @@ public class FeeSimulationService {
     @Transactional(propagation = Propagation.REQUIRES_NEW)
     public FeeSimulation simulateProgramEnrollmentMonth(Long enrollmentId, YearMonth month) {
         LocalDate issueDate = month.atDay(1);
-        ProgramEnrollment enrollment = programEnrollmentFinder.find(enrollmentId);
-        InvoicePlanningContextLoader.PlanningContext context = programContextLoader.load(enrollment, month, month.atDay(1), issueDate);
+        ProgramEnrollmentBilling enrollment = programEnrollmentFinder.requireBilling(enrollmentId);
+        InvoicePlanningContextLoader.PlanningContext context = programContextLoader.load(enrollmentId, month, month.atDay(1), issueDate);
         MonthlyInvoicePlan plan = programPlanner.planInvoicesForMonth(context.facts(), InvoicePlanningScope.ALL);
         PaymentPlanSelection selection = context.selection();
         FeeSimulation simulation = simulationOf(plan, charge -> simulator.simulateInvoiceIssuing(

@@ -25,7 +25,7 @@ class CourseEnrollmentApplicationListMineTest {
     private final CourseEnrollmentApplicationRepository applicationRepository = mock(CourseEnrollmentApplicationRepository.class);
     private final CourseReceiptStatusPort receiptStatusPort = mock(CourseReceiptStatusPort.class);
     private final CourseEnrollmentApplicationService service = new CourseEnrollmentApplicationService(
-            null, null, null, applicationRepository, null, null, receiptStatusPort, null, null);
+            null, null, null, applicationRepository, null, null, receiptStatusPort, null, null, null);
 
     private CourseEnrollmentApplication application(Long id, Long receiptId) {
         Student student = new Student();

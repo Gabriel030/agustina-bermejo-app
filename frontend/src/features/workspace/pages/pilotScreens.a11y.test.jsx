@@ -147,6 +147,7 @@ describe('pilot screens accessibility (jsdom does not measure color contrast, co
       http.get(`${API}/me/section-enrollments/7/attendance/risk`, () =>
         HttpResponse.json({ absencePercent: 0, calculable: false, libre: false, maxAbsencePercent: 25 }),
       ),
+      http.get(`${API}/me/section-enrollments/7/evaluation-dates`, () => HttpResponse.json({ published: false, dates: [] })),
       ...curriculumProgressHandlers,
       http.get(`${API}/*`, () => HttpResponse.json([])),
     );

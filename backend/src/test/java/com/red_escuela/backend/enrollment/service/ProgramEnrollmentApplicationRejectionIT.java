@@ -21,10 +21,12 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
 
+import java.time.Duration;
 import java.time.LocalDateTime;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.awaitility.Awaitility.await;
 
 @SpringBootTest
 @ActiveProfiles("test")
@@ -90,6 +92,19 @@ class ProgramEnrollmentApplicationRejectionIT extends AbstractIntegrationTest {
                 .isInstanceOf(InvalidProgramEnrollmentApplicationStateException.class);
 
         assertThat(rejectionReason()).isEqualTo("Primera decisión");
+    }
+
+    @Test
+    void rejectionNotifiesTheStudentOnceWithTheReasonAndAReplayDoesNotNotifyAgain() {
+        applicationRejection.reject(applicationId, decidedBy, "Documentación ilegible", "key-1");
+        applicationRejection.reject(applicationId, decidedBy, "Documentación ilegible", "key-1");
+
+        await().pollDelay(Duration.ofSeconds(2)).atMost(Duration.ofSeconds(30)).untilAsserted(() -> {
+            assertThat(jdbcTemplate.queryForObject("select count(*) from notification where type = 'PROGRAM_APPLICATION_REJECTED' and related_entity_id = ?",
+                    Integer.class, applicationId)).isEqualTo(1);
+            assertThat(jdbcTemplate.queryForObject("select message from notification where type = 'PROGRAM_APPLICATION_REJECTED' and related_entity_id = ?",
+                    String.class, applicationId)).contains("Diseño Gráfico").contains("Documentación ilegible");
+        });
     }
 
     private String rejectionReason() {

@@ -114,6 +114,7 @@ class CourseEnrollmentWithTransferReceiptIT extends AbstractBankTransferReceiptH
         Debtor student = debtor();
         invoiceOf(student, "80000.00", TODAY.minusDays(20));
         Course course = persistPricedCourse();
+        jdbc.update("insert into debt_block_exception (student_id, context, reason, granted_at) values (?, 'SUBJECT_ENROLLMENT', 'habilitacion de prueba', now())", student.studentId());
 
         MvcResult result = mockMvc.perform(enrollment(student, course, true)).andExpect(status().isConflict()).andReturn();
 
@@ -136,5 +137,20 @@ class CourseEnrollmentWithTransferReceiptIT extends AbstractBankTransferReceiptH
         Long paymentId = jdbc.queryForObject("select payment_id from bank_transfer_receipt where invoice_id = ?", Long.class, older);
         assertThat(jdbc.queryForList("select invoice_id from payment_checkout_item where payment_id = ? order by position", Long.class, paymentId))
                 .isEqualTo(List.of(older, invoiceId));
+    }
+
+    @Test
+    @Tag("D-553")
+    void courseRequestWithAnOverdueInvoiceNotIncludedIsRejectedByTheDebtBlockBeforeAnythingIsCreated() throws Exception {
+        Debtor student = debtor();
+        invoiceOf(student, "80000.00", TODAY.minusDays(20));
+        Course course = persistPricedCourse();
+
+        MvcResult result = mockMvc.perform(enrollment(student, course, true)).andExpect(status().isConflict()).andReturn();
+
+        assertThat(bodyOf(result).get("code").asString("")).isEqualTo("SUBJECT_ENROLLMENT_BLOCKED_BY_DEBT");
+        assertThat(jdbc.queryForObject("select count(*) from course_enrollment_application where student_id = ?", Long.class, student.studentId())).isZero();
+        assertThat(paymentsOf(student.accountId())).isZero();
+        assertThat(filesStoredFor(student.studentId())).isZero();
     }
 }

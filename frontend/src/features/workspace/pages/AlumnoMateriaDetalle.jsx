@@ -12,7 +12,7 @@ import { EmptyState } from '@/components/EmptyState';
 import { LoadErrorState } from '@/components/LoadErrorState';
 import { DataTable } from '@/components/table/DataTable';
 import { useMiInscripcion, useDarmeDeBajaDeMateria } from '@/features/enrollment';
-import { useNotasDeMateria } from '@/features/evaluation';
+import { useNotasDeMateria, EvaluationDatesSection } from '@/features/evaluation';
 import { COLUMNAS_NOTAS, TIPO_NOTA_LABEL, mapearNotasAColumnas } from '@/lib/notas';
 import { SeccionAsistencia } from '@/features/attendance';
 
@@ -182,6 +182,8 @@ export function AlumnoMateriaDetalle() {
       </Card>
 
       <SeccionAsistencia sectionEnrollmentId={id} />
+
+      <EvaluationDatesSection sectionEnrollmentId={id} />
 
       <Card className="flex flex-col gap-4 p-5">
         <h2 className="flex items-center gap-2 font-heading text-size-15 font-semibold text-ink">

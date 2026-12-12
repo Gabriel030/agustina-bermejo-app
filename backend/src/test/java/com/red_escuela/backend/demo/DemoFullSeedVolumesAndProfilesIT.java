@@ -46,7 +46,7 @@ class DemoFullSeedVolumesAndProfilesIT extends AbstractFullDemoSeedIT {
                 List<BigDecimal> scores = examScoresOf(enrollmentId);
                 int absences = absencesOf(enrollmentId);
                 DemoAcademicProfile profile = Arrays.stream(DemoAcademicProfile.values())
-                        .filter(candidate -> candidate.absences() == absences && sameScores(candidate.examScores(), scores))
+                        .filter(candidate -> candidate.absences() == absences && java.util.stream.IntStream.rangeClosed(1, 4).anyMatch(examCount -> sameScores(candidate.scoresAfterRecovery(examCount), scores)))
                         .findFirst()
                         .orElseThrow(() -> new AssertionError("Enrollment " + enrollmentId + " matches no academic profile: scores=" + scores + " absences=" + absences));
                 profilesSeen.add(profile);
@@ -63,6 +63,7 @@ class DemoFullSeedVolumesAndProfilesIT extends AbstractFullDemoSeedIT {
         List<JsonNode> items = new ArrayList<>();
         api.get(DemoPersona.ADMIN, "/section-enrollments/" + enrollmentId + "/grade-items").forEach(items::add);
         return items.stream()
+                .filter(item -> "EXAM".equals(item.path("type").asString("")))
                 .sorted(Comparator.comparingInt(item -> item.path("sequenceNumber").asInt(0)))
                 .map(item -> item.get("score").decimalValue())
                 .toList();

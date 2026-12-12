@@ -42,6 +42,10 @@ public class SubjectSection {
     @Column(name = "evaluation_scheme_id")
     private Long evaluationSchemeId;
 
+    public Long effectiveEvaluationSchemeId() {
+        return subject != null && subject.getEvaluationSchemeId() != null ? subject.getEvaluationSchemeId() : evaluationSchemeId;
+    }
+
     @Column(name = "schedule")
     private String schedule;
 

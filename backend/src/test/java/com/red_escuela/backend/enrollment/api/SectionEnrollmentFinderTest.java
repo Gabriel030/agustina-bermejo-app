@@ -186,4 +186,36 @@ class SectionEnrollmentFinderTest {
 
         assertThat(finder.findCourseEnrollmentIfPresent(6L)).containsSame(enrollment);
     }
+
+    @Test
+    void liveProgramSectionIdIsResolvedForAnAttendingStudent() {
+        SubjectSectionEnrollment enrollment = programEnrollmentOf(7L);
+        com.red_escuela.backend.academicstructure.entity.SubjectSection section =
+                mock(com.red_escuela.backend.academicstructure.entity.SubjectSection.class);
+        when(section.getId()).thenReturn(5L);
+        when(enrollment.getSubjectSection()).thenReturn(section);
+        when(enrollment.getStatus()).thenReturn(EnrollmentStatus.IN_PROGRESS);
+        when(programEnrollmentRepository.findById(4L)).thenReturn(Optional.of(enrollment));
+
+        assertThat(finder.requireLiveProgramSectionIdOf(4L, 7L)).isEqualTo(5L);
+    }
+
+    @Test
+    void liveSectionIdIsRejectedForAWithdrawnEnrollment() {
+        SubjectSectionEnrollment enrollment = programEnrollmentOf(7L);
+        when(enrollment.getStatus()).thenReturn(EnrollmentStatus.WITHDRAWN);
+        when(programEnrollmentRepository.findById(4L)).thenReturn(Optional.of(enrollment));
+
+        assertThatThrownBy(() -> finder.requireLiveProgramSectionIdOf(4L, 7L))
+                .isInstanceOf(SectionEnrollmentNotFoundException.class);
+    }
+
+    @Test
+    void liveCourseSectionIdIsRejectedForAnotherStudent() {
+        CourseSubjectSectionEnrollment enrollment = courseEnrollmentOf(8L);
+        when(courseEnrollmentRepository.findById(4L)).thenReturn(Optional.of(enrollment));
+
+        assertThatThrownBy(() -> finder.requireLiveCourseSectionIdOf(4L, 7L))
+                .isInstanceOf(SectionEnrollmentNotFoundException.class);
+    }
 }

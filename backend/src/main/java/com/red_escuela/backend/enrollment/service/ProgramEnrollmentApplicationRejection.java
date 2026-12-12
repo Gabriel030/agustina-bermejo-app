@@ -2,6 +2,8 @@ package com.red_escuela.backend.enrollment.service;
 
 import com.red_escuela.backend.enrollment.entity.ProgramEnrollmentApplication;
 import com.red_escuela.backend.identity.entity.Person;
+import com.red_escuela.backend.enrollment.events.ProgramApplicationRejectedEvent;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -10,8 +12,11 @@ public class ProgramEnrollmentApplicationRejection {
 
     private final ProgramEnrollmentApplicationFinder applicationFinder;
 
-    public ProgramEnrollmentApplicationRejection(ProgramEnrollmentApplicationFinder applicationFinder) {
+    private final ApplicationEventPublisher eventPublisher;
+
+    public ProgramEnrollmentApplicationRejection(ProgramEnrollmentApplicationFinder applicationFinder, ApplicationEventPublisher eventPublisher) {
         this.applicationFinder = applicationFinder;
+        this.eventPublisher = eventPublisher;
     }
 
     @Transactional
@@ -28,6 +33,8 @@ public class ProgramEnrollmentApplicationRejection {
         }
         application.reject(decidedBy, reason);
         application.recordDecisionKey(key);
+        eventPublisher.publishEvent(ProgramApplicationRejectedEvent.rejectedFor(application.getId(), application.getStudent().getPerson().getId(),
+                application.getProgram().getName(), reason));
         return application;
     }
 }

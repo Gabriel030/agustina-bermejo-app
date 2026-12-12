@@ -50,6 +50,14 @@ class PersonRecipientFinderTest {
         assertThat(finder.findByRoleName("SUBDIRECTOR")).containsExactly(subdirector);
     }
 
+    @Test
+    void exactRoleSearchDoesNotAddInheritingRoles() {
+        Person administrative = personWithId(1L);
+        when(personRepository.findByRolesNameIn(List.of("ADMINISTRATIVO"))).thenReturn(List.of(administrative, administrative));
+
+        assertThat(finder.findByExactRoleName("ADMINISTRATIVO")).containsExactly(administrative);
+    }
+
     private static Person personWithId(Long id) {
         Person person = new Person();
         person.setId(id);

@@ -17,11 +17,11 @@ class EvaluationSchemeCountsReproductionTest {
     }
 
     @Test
-    void h2StudentWithoutAnyExamGradeDoesNotFailTheRegularAverage() {
+    void h2StudentWithoutAnyExamGradeDoesNotFailRegularity() {
         EvaluationScheme scheme = new EvaluationScheme();
         scheme.setAggregationMethod(GradeAggregationMethod.SIMPLE_AVERAGE);
         scheme.setMinRegularGrade(grade("4"));
 
-        assertThat(new RegularityPolicy().failsRegularAverage(scheme, List.of())).isFalse();
+        assertThat(new RegularityPolicy().failsRegularIndividually(scheme, List.of())).isFalse();
     }
 }

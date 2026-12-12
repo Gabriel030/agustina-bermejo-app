@@ -14,7 +14,6 @@ import java.util.Map;
 @Profile("demo")
 public class DemoAcademicOfferSeedStep implements DemoSeedStep {
     public static final int STEP_ORDER = 20;
-    public static final String SCHEME_NAME = "Esquema demo v2: 2 parciales y final";
 
     private static final int CREDITS_PER_SUBJECT = 5;
     private static final int SUBJECTS_PER_TERM_HALF = 3;
@@ -24,7 +23,8 @@ public class DemoAcademicOfferSeedStep implements DemoSeedStep {
     private final CohortResponsibleAssigner preceptorAssigner;
     private final Map<String, Long> subjectIdsByName = new LinkedHashMap<>();
     private long leadTeacherId;
-    private long schemeId;
+    private final Map<DemoEvaluationRegime, Long> schemeIdsByRegime = new java.util.EnumMap<>(DemoEvaluationRegime.class);
+    private int subjectOrdinal;
 
     public DemoAcademicOfferSeedStep(DemoSeedSession session, org.springframework.jdbc.core.JdbcTemplate jdbcTemplate,
                                       CohortResponsibleAssigner preceptorAssigner) {
@@ -47,11 +47,14 @@ public class DemoAcademicOfferSeedStep implements DemoSeedStep {
     public void seed(DemoDataset dataset) {
         subjectIdsByName.clear();
         leadTeacherId = findLeadTeacherId();
-        schemeId = findOrCreateScheme();
-        boolean firstProgram = true;
-        for (DemoCatalog.ProgramSpec program : dataset.programs()) {
-            seedProgram(program, firstProgram);
-            firstProgram = false;
+        schemeIdsByRegime.clear();
+        subjectOrdinal = 0;
+        for (DemoEvaluationRegime regime : DemoEvaluationRegime.values()) {
+            schemeIdsByRegime.put(regime, findOrCreateScheme(regime));
+        }
+        List<DemoCatalog.ProgramSpec> programs = dataset.programs();
+        for (int programIndex = 0; programIndex < programs.size(); programIndex++) {
+            seedProgram(programs.get(programIndex), programIndex, programIndex == 0);
         }
         for (DemoCatalog.CourseSpec course : dataset.courses()) {
             seedCourse(course);
@@ -75,20 +78,12 @@ public class DemoAcademicOfferSeedStep implements DemoSeedStep {
         throw new IllegalStateException("No existe el perfil de docente de " + DemoPersona.TEACHER);
     }
 
-    private long findOrCreateScheme() {
-        Long existing = session.findIdByName(session.api().get(DemoPersona.DIRECTOR, "/evaluation-schemes"), SCHEME_NAME);
+    private long findOrCreateScheme(DemoEvaluationRegime regime) {
+        Long existing = session.findIdByName(session.api().get(DemoPersona.DIRECTOR, "/evaluation-schemes"), regime.schemeName());
         if (existing != null) {
             return existing;
         }
-        Map<String, Object> scheme = new LinkedHashMap<>();
-        scheme.put("name", SCHEME_NAME);
-        scheme.put("examCountExpected", 2);
-        scheme.put("hasFinal", true);
-        scheme.put("finalWeight", 0.5);
-        scheme.put("aggregationMethod", "SIMPLE_AVERAGE");
-        scheme.put("minRegularGrade", 4);
-        scheme.put("minApprovalGrade", 6);
-        return session.api().post(DemoPersona.DIRECTOR, "/evaluation-schemes", scheme).get("id").asLong();
+        return session.api().post(DemoPersona.DIRECTOR, "/evaluation-schemes", regime.schemeRequest()).get("id").asLong();
     }
 
     private void ensureHolidaysLoaded(int year) {
@@ -123,7 +118,7 @@ public class DemoAcademicOfferSeedStep implements DemoSeedStep {
         return termId;
     }
 
-    private void seedProgram(DemoCatalog.ProgramSpec spec, boolean assignPreceptor) {
+    private void seedProgram(DemoCatalog.ProgramSpec spec, int programIndex, boolean assignPreceptor) {
         if (session.findIdByName(session.api().get(DemoPersona.ADMIN, "/programs"), spec.name()) != null) {
             throw new IllegalStateException("La carrera " + spec.name() + " ya existe sin el marcador de la demo");
         }
@@ -142,7 +137,8 @@ public class DemoAcademicOfferSeedStep implements DemoSeedStep {
         for (int yearIndex = 0; yearIndex < spec.subjectsByYear().size(); yearIndex++) {
             List<String> subjects = spec.subjectsByYear().get(yearIndex);
             for (int position = 0; position < subjects.size(); position++) {
-                long subjectId = findOrCreateSubject(subjects.get(position));
+                DemoEvaluationRegime regime = DemoEvaluationRegime.at(yearIndex == 0 ? programIndex * DemoEnrollmentSeedStep.SECTIONS_PER_STUDENT + position : subjectOrdinal);
+                long subjectId = findOrCreateSubject(subjects.get(position), regime);
                 programSubjectIdsByName.put(subjects.get(position), linkSubject(programId, subjectId, yearIndex + 1, position));
                 long sectionId = createProgramSection(cycleId, subjectId);
                 if (yearIndex == 0) {
@@ -158,7 +154,7 @@ public class DemoAcademicOfferSeedStep implements DemoSeedStep {
         seedPrerequisites(programSubjectIdsByName);
     }
 
-    private long findOrCreateSubject(String name) {
+    private long findOrCreateSubject(String name, DemoEvaluationRegime regime) {
         Long cached = subjectIdsByName.get(name);
         if (cached != null) {
             return cached;
@@ -173,10 +169,13 @@ public class DemoAcademicOfferSeedStep implements DemoSeedStep {
         draft.put("code", subjectCode(name));
         draft.put("weeklyHours", 4);
         draft.put("gradeMode", "NUMERIC");
+        draft.put("evaluationSchemeId", schemeIdsByRegime.get(regime));
+        draft.put("periodType", regime.periodType());
         long subjectId = session.api().post(DemoPersona.ADMIN, "/subjects", draft).get("id").asLong();
         session.api().post(DemoPersona.ADMIN, "/subjects/" + subjectId + "/submit-for-approval", null);
         session.api().post(DemoPersona.DIRECTOR, "/subjects/" + subjectId + "/approve", null);
         subjectIdsByName.put(name, subjectId);
+        subjectOrdinal++;
         return subjectId;
     }
 
@@ -207,7 +206,6 @@ public class DemoAcademicOfferSeedStep implements DemoSeedStep {
         section.put("capacity", 30);
         section.put("shift", "MORNING");
         long sectionId = session.api().post(DemoPersona.ADMIN, "/academic-offering-cycles/" + cycleId + "/sections", section).asLong();
-        session.api().put(DemoPersona.ADMIN, "/program-sections/" + sectionId, Map.of("evaluationSchemeId", schemeId));
         session.api().post(DemoPersona.ADMIN, "/program-sections/" + sectionId + "/instructors",
                 Map.of("instructorId", leadTeacherId, "role", "LEAD"));
         return sectionId;
@@ -246,15 +244,15 @@ public class DemoAcademicOfferSeedStep implements DemoSeedStep {
         long cycleId = createCycle("courseId", courseId, termId);
         int order = 1;
         for (String module : spec.subjects()) {
+            DemoEvaluationRegime regime = DemoEvaluationRegime.at((int) (order + courseId));
             long moduleId = session.api().post(DemoPersona.ADMIN, "/courses/" + courseId + "/subjects",
-                    Map.of("name", module, "sortOrder", order++)).get("id").asLong();
+                    Map.of("name", module, "sortOrder", order++, "evaluationSchemeId", schemeIdsByRegime.get(regime), "periodType", regime.periodType())).get("id").asLong();
             Map<String, Object> section = new LinkedHashMap<>();
             section.put("name", "Comisión única");
             section.put("courseSubjectId", moduleId);
             section.put("capacity", spec.capacity());
             section.put("shift", "MORNING");
             long sectionId = session.api().post(DemoPersona.ADMIN, "/academic-offering-cycles/" + cycleId + "/sections", section).asLong();
-            session.api().put(DemoPersona.ADMIN, "/course-sections/" + sectionId, Map.of("evaluationSchemeId", schemeId));
             session.api().post(DemoPersona.ADMIN, "/course-sections/" + sectionId + "/instructors",
                     Map.of("instructorId", leadTeacherId, "role", "LEAD"));
             preceptorAssigner.assignToCourseSection(sectionId, List.of(preceptorId), preceptorId);

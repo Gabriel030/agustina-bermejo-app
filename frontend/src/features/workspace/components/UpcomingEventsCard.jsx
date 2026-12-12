@@ -1,5 +1,6 @@
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ChevronRight, Lock, RefreshCw, TriangleAlert } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Lock, RefreshCw, TriangleAlert } from 'lucide-react';
 import { Skeleton } from '@/components/Skeleton';
 import { StatusPill } from '@/components/StatusPill';
 import { Button } from '@/components/ui/button';
@@ -8,7 +9,7 @@ import { cn } from '@/lib/utils';
 import { InfoTip } from '@/components/charts/InfoTip';
 import { CardFrame } from '@/features/workspace/components/HomeTaskCard';
 
-const UPCOMING_TIP = 'Lo que viene en el calendario: mesas de examen, feriados, cierres de período e inscripciones.';
+const UPCOMING_TIP = 'Lo que viene en el calendario: clases, mesas de examen, evaluaciones, feriados, cierres de período e inscripciones.';
 
 const EVENT_TYPE_PILL = {
   exam: { tone: 'accent', label: 'Mesa de examen' },
@@ -19,7 +20,10 @@ const EVENT_TYPE_PILL = {
   class: { tone: 'accent', label: 'Clase' },
   due: { tone: 'warning', label: 'Vencimiento' },
   assignment: { tone: 'neutral', label: 'Entrega' },
+  evaluation: { tone: 'highlight', label: 'Evaluación' },
 };
+
+const PAGE_SIZE = 5;
 
 const EVENT_ROW_CLASS = 'grid grid-cols-[3.5rem_minmax(0,1fr)_auto] min-[521px]:grid-cols-[3.5rem_minmax(0,1fr)_auto_auto] items-center gap-3 border-t border-border px-1 py-2';
 
@@ -129,7 +133,29 @@ function UpcomingEventsForbidden({ card }) {
   );
 }
 
+function UpcomingEventsPager({ page, pageCount, onChange }) {
+  return (
+    <nav aria-label="Páginas de próximos eventos" className="flex items-center justify-between border-t border-border px-1 pt-2">
+      <Button type="button" variant="ghost" size="inline" className="min-h-11 gap-1 px-2" disabled={page === 0} onClick={() => onChange(page - 1)}>
+        <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+        Anterior
+      </Button>
+      <span className="text-size-12 text-ink-faint tabular-nums" aria-live="polite">
+        {page + 1} de {pageCount}
+      </span>
+      <Button type="button" variant="ghost" size="inline" className="min-h-11 gap-1 px-2" disabled={page >= pageCount - 1} onClick={() => onChange(page + 1)}>
+        Siguiente
+        <ChevronRight className="h-4 w-4" aria-hidden="true" />
+      </Button>
+    </nav>
+  );
+}
+
 function UpcomingEventsReady({ card }) {
+  const [page, setPage] = useState(0);
+  const pageCount = Math.max(1, Math.ceil(card.events.length / PAGE_SIZE));
+  const currentPage = Math.min(page, pageCount - 1);
+  const visibleEvents = card.events.slice(currentPage * PAGE_SIZE, (currentPage + 1) * PAGE_SIZE);
   return (
     <CardFrame card={card} tone="neutral">
       <div className="col-span-2 flex min-w-0 flex-col">
@@ -141,11 +167,12 @@ function UpcomingEventsReady({ card }) {
           </div>
         ) : (
           <ol className="flex flex-col">
-            {card.events.map((event) => (
+            {visibleEvents.map((event) => (
               <UpcomingEventRow key={event.id} event={event} />
             ))}
           </ol>
         )}
+        {pageCount > 1 && <UpcomingEventsPager page={currentPage} pageCount={pageCount} onChange={setPage} />}
       </div>
       <div className="col-start-3 flex h-9 items-center">
         <InfoTip label={`Qué significa ${card.title}`}>{UPCOMING_TIP}</InfoTip>

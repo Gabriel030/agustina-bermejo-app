@@ -42,6 +42,7 @@ function renderDetail(status, gradeItems = [{ id: 1, enrollmentId: 7, type: 'EXA
     http.get(`${API}/me/section-enrollments/7/attendance/risk`, () =>
       HttpResponse.json({ absencePercent: 0, calculable: false, libre: false, maxAbsencePercent: 25 }),
     ),
+    http.get(`${API}/me/section-enrollments/7/evaluation-dates`, () => HttpResponse.json({ published: false, dates: [] })),
     http.get(`${API}/*`, () => HttpResponse.json([])),
   );
   return renderWithProviders(
@@ -165,6 +166,7 @@ describe('AlumnoMateriaDetalle', () => {
         HttpResponse.json({ absencePercent: 0, calculable: false, libre: false, maxAbsencePercent: 25 }),
       ),
       http.post(`${API}/me/section-enrollments/7/withdraw`, () => new HttpResponse(null, { status: 204 })),
+      http.get(`${API}/me/section-enrollments/7/evaluation-dates`, () => HttpResponse.json({ published: false, dates: [] })),
       http.get(`${API}/*`, () => HttpResponse.json([])),
     );
     renderWithProviders(

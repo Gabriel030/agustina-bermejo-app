@@ -26,6 +26,7 @@ import com.red_escuela.backend.evaluation.entity.GradeItemAuditKind;
 import com.red_escuela.backend.evaluation.entity.GradeItemType;
 import com.red_escuela.backend.evaluation.events.GradeCorrectedEvent;
 import com.red_escuela.backend.evaluation.exception.GradeItemAlreadyRecoveredException;
+import com.red_escuela.backend.evaluation.exception.GradeItemAlreadyReachesRecoveryCeilingException;
 import com.red_escuela.backend.evaluation.exception.GradeItemNotPublishedException;
 import com.red_escuela.backend.evaluation.exception.GradeItemNotRecoverableException;
 import com.red_escuela.backend.evaluation.exception.PendingCourseworkException;
@@ -111,6 +112,10 @@ class ExamRecoveryRecorderTest extends AbstractIntegrationTest {
     }
 
     private Fixture fixture(int examCount, int tpCount, Integer recoveryQuota) {
+        return fixture(examCount, tpCount, recoveryQuota, null);
+    }
+
+    private Fixture fixture(int examCount, int tpCount, Integer recoveryQuota, Double promotionMinGrade) {
         Instructor instructor = persistInstructor();
         EvaluationScheme scheme = new EvaluationScheme();
         scheme.setName("Esquema de recuperatorios");
@@ -120,6 +125,9 @@ class ExamRecoveryRecorderTest extends AbstractIntegrationTest {
         scheme.setAggregationMethod(GradeAggregationMethod.SIMPLE_AVERAGE);
         scheme.setMinRegularGrade(Grade.of(BigDecimal.valueOf(4.0)));
         scheme.setMinApprovalGrade(Grade.of(BigDecimal.valueOf(6.0)));
+        if (promotionMinGrade != null) {
+            scheme.setPromotionMinGrade(Grade.of(BigDecimal.valueOf(promotionMinGrade)));
+        }
         if (recoveryQuota != null) {
             scheme.setRecoveryQuota(recoveryQuota);
         }
@@ -189,7 +197,11 @@ class ExamRecoveryRecorderTest extends AbstractIntegrationTest {
     }
 
     private Fixture publishedExams(int tpCount, Integer recoveryQuota, double first, double second) {
-        Fixture fixture = fixture(2, tpCount, recoveryQuota);
+        return publishedExams(tpCount, recoveryQuota, null, first, second);
+    }
+
+    private Fixture publishedExams(int tpCount, Integer recoveryQuota, Double promotionMinGrade, double first, double second) {
+        Fixture fixture = fixture(2, tpCount, recoveryQuota, promotionMinGrade);
         for (int sequence = 1; sequence <= tpCount; sequence++) {
             load(fixture, GradeItemType.TP, sequence, 7.0);
         }
@@ -233,18 +245,16 @@ class ExamRecoveryRecorderTest extends AbstractIntegrationTest {
     }
 
     @Test
-    void recoveryScoreCountsForTheConditionEvenWhenItIsLowerThanTheOriginal() {
-        Fixture fixture = publishedExams(0, null, 8.0, 6.0);
-        entityManager.refresh(fixture.enrollment());
-        assertThat(fixture.enrollment().getStatus()).isEqualTo(EnrollmentStatus.REGULAR);
+    void recoveryScoreWinsEvenWhenItIsLowerThanTheOriginal() {
+        Fixture fixture = publishedExams(0, null, 3.0, 6.0);
 
-        recover(fixture, item(fixture, GradeItemType.EXAM, 1), 1.0);
+        recover(fixture, item(fixture, GradeItemType.EXAM, 1), 2.0);
         entityManager.flush();
         entityManager.refresh(fixture.enrollment());
 
         GradeItem first = item(fixture, GradeItemType.EXAM, 1);
-        assertThat(first.getScore()).isEqualTo(Grade.of(BigDecimal.valueOf(1.0)));
-        assertThat(first.getOriginalScore()).isEqualTo(Grade.of(BigDecimal.valueOf(8.0)));
+        assertThat(first.getScore()).isEqualTo(Grade.of(BigDecimal.valueOf(2.0)));
+        assertThat(first.getOriginalScore()).isEqualTo(Grade.of(BigDecimal.valueOf(3.0)));
         assertThat(fixture.enrollment().getStatus()).isEqualTo(EnrollmentStatus.FAILED);
     }
 
@@ -263,7 +273,7 @@ class ExamRecoveryRecorderTest extends AbstractIntegrationTest {
 
     @Test
     void defaultQuotaOfOneIsSharedBetweenTheExamsOfTheSubject() {
-        Fixture fixture = publishedExams(0, null, 3.0, 4.0);
+        Fixture fixture = publishedExams(0, null, 3.0, 3.5);
         recover(fixture, item(fixture, GradeItemType.EXAM, 1), 6.0);
 
         assertThatThrownBy(() -> recover(fixture, item(fixture, GradeItemType.EXAM, 2), 6.0))
@@ -273,7 +283,7 @@ class ExamRecoveryRecorderTest extends AbstractIntegrationTest {
 
     @Test
     void aLargerQuotaAllowsRecoveringMoreThanOneExam() {
-        Fixture fixture = publishedExams(0, 2, 3.0, 4.0);
+        Fixture fixture = publishedExams(0, 2, 3.0, 3.5);
 
         recover(fixture, item(fixture, GradeItemType.EXAM, 1), 6.0);
         recover(fixture, item(fixture, GradeItemType.EXAM, 2), 7.0);
@@ -299,14 +309,33 @@ class ExamRecoveryRecorderTest extends AbstractIntegrationTest {
     }
 
     @Test
-    void anApprovedExamCanBeRecovered() {
-        Fixture fixture = publishedExams(0, null, 8.0, 9.0);
+    void withoutPromotionAnExamAtTheRegularGradeCannotBeRecovered() {
+        Fixture fixture = publishedExams(0, null, 4.0, 9.0);
 
-        recover(fixture, item(fixture, GradeItemType.EXAM, 1), 5.0);
+        assertThatThrownBy(() -> recover(fixture, item(fixture, GradeItemType.EXAM, 1), 5.0))
+                .isInstanceOf(GradeItemAlreadyReachesRecoveryCeilingException.class);
+    }
+
+    @Test
+    void anExamApprovedButBelowThePromotionGradeCanBeRecovered() {
+        Fixture fixture = publishedExams(0, null, 7.0, 6.0, 9.0);
+
+        recover(fixture, item(fixture, GradeItemType.EXAM, 1), 8.0);
 
         GradeItem first = item(fixture, GradeItemType.EXAM, 1);
-        assertThat(first.getScore()).isEqualTo(Grade.of(BigDecimal.valueOf(5.0)));
-        assertThat(first.getOriginalScore()).isEqualTo(Grade.of(BigDecimal.valueOf(8.0)));
+        assertThat(first.getScore()).isEqualTo(Grade.of(BigDecimal.valueOf(8.0)));
+        assertThat(first.getOriginalScore()).isEqualTo(Grade.of(BigDecimal.valueOf(6.0)));
+    }
+
+    @Test
+    void anExamAtThePromotionGradeCannotBeRecoveredButTheFailedOneCan() {
+        Fixture fixture = publishedExams(0, null, 7.0, 8.0, 3.0);
+
+        assertThatThrownBy(() -> recover(fixture, item(fixture, GradeItemType.EXAM, 1), 9.0))
+                .isInstanceOf(GradeItemAlreadyReachesRecoveryCeilingException.class);
+        recover(fixture, item(fixture, GradeItemType.EXAM, 2), 9.0);
+
+        assertThat(item(fixture, GradeItemType.EXAM, 2).getScore()).isEqualTo(Grade.of(BigDecimal.valueOf(9.0)));
     }
 
     @Test

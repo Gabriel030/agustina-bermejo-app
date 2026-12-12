@@ -89,9 +89,9 @@ class OverdueContactListNotificationListenerIT extends AbstractIntegrationTest {
         await().atMost(Duration.ofSeconds(30)).untilAsserted(() -> {
             assertThat(processedHandlersOf(event)).isEqualTo(1L);
             assertThat(contactListMessagesOf(administrative)).containsExactly("12 alumnos para contactar, 3 nuevos");
-            assertThat(contactListMessagesOf(preceptor)).containsExactly("12 alumnos para contactar, 3 nuevos");
+            assertThat(contactListMessagesOf(director)).containsExactly("12 alumnos para contactar, 3 nuevos");
         });
-        assertThat(contactListMessagesOf(director)).isEmpty();
+        assertThat(contactListMessagesOf(preceptor)).isEmpty();
 
         publish(OverdueContactListUpdatedEvent.updatedOn(day, 14, 5));
 

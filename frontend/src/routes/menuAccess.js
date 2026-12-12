@@ -1,5 +1,6 @@
 import { roleRoutesFor } from '@/routes/featureRoutes';
 import { isBillingPath } from '@/routes/moduleGating';
+import { isScreenGranted } from '@/routes/permissionGating';
 import { pageLabels } from '@/routes/roleMenu';
 
 const PAGE_LABELS = pageLabels();
@@ -23,11 +24,12 @@ function slugOf(role, item) {
   return item.to.startsWith(prefix) ? item.to.slice(prefix.length) : null;
 }
 
-export function visibleMenuItems(role, items, { billingEnabled = true } = {}) {
+export function visibleMenuItems(role, items, { billingEnabled = true, permissionCodes = null } = {}) {
   return items.filter((item) => {
     const slug = slugOf(role, item);
     if (slug === null) return true;
     if (!hasRealScreen(role, slug)) return false;
+    if (!isScreenGranted(role, slug, permissionCodes)) return false;
     return billingEnabled || !isBillingPath(role, slug);
   });
 }

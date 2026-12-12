@@ -29,7 +29,7 @@ const STUDENT = studentFixture({
 
 const PROGRAM = { id: 3, name: 'Tecnicatura en Programación', status: 'ACTIVE', totalYears: 3 };
 const COURSE = { id: 5, name: 'Inglés B1', status: 'ACTIVE', registrationOpen: true, full: false, termId: 7, schedule: 'Mar y jue' };
-const SUBJECT = { id: 11, courseId: 5, name: 'Módulo 1', sortOrder: 1, status: 'ACTIVE', weeklyWorkload: 4 };
+const SUBJECT = { id: 11, courseId: 5, name: 'Módulo 1', sortOrder: 1, status: 'ACTIVE', weeklyWorkload: 4, evaluationSchemeId: null, periodType: null };
 
 const section = (id, code, overrides = {}) => ({
   id,

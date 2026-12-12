@@ -19,4 +19,12 @@ public class AcademicRecordEnrollmentOwnershipChecker {
     public void requireCourseEnrollmentOf(Long enrollmentId, Long studentId) {
         sectionEnrollmentFinder.requireCourseEnrollmentOf(enrollmentId, studentId);
     }
+
+    public Long requireLiveProgramSectionIdOf(Long enrollmentId, Long studentId) {
+        return sectionEnrollmentFinder.requireLiveProgramSectionIdOf(enrollmentId, studentId);
+    }
+
+    public Long requireLiveCourseSectionIdOf(Long enrollmentId, Long studentId) {
+        return sectionEnrollmentFinder.requireLiveCourseSectionIdOf(enrollmentId, studentId);
+    }
 }

@@ -29,7 +29,7 @@ public class GatewayPaymentArrivedWithGatewayDisabledNotificationListener {
                 NotificationType.GATEWAY_PAYMENT_WITH_GATEWAY_OFF,
                 "Entró un pago de " + event.currency() + " " + event.amount() + " por " + gatewayLabelOf(event.gateway())
                         + " con la pasarela apagada" + invoiceSuffixOf(event.reportedInvoiceId()) + ". Quedó acreditado en la cuenta del alumno.",
-                List.of(NotificationTopic.ENROLLMENT_SECRETARIAT), "Payment", event.paymentId())));
+                List.of(NotificationTopic.COLLECTION_SUPERVISION), "Payment", event.paymentId())));
     }
 
     private static String gatewayLabelOf(String gateway) {

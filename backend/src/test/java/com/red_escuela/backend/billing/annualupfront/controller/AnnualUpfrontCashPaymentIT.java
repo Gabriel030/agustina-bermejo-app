@@ -228,7 +228,7 @@ class AnnualUpfrontCashPaymentIT extends AbstractAnnualUpfrontRequestIT {
                 LocalDate.of(2027, 3, 3), "OP-REV-" + System.nanoTime(), "0170099220000067797370", "Ana Pérez", "Banco Nación", "sha-rev-" + System.nanoTime(),
                 studentId -> "students/" + studentId + "/rev.pdf", "rev-key-" + System.nanoTime(), StatusChangeActor.ofPerson(director.getId()));
         BankTransferReceiptSubmissionResult submitted = ((BillingOperationOutcome.Processed<BankTransferReceiptSubmissionResult>) pipeline.runOperation(submitOperation, command)).result();
-        approveReceipt.approve(submitted.receiptId(), director, PaymentVerification.none());
+        approveReceipt.approve(submitted.receiptId(), director.getId(), PaymentVerification.none());
 
         mockMvc.perform(post("/payments/" + submitted.paymentId() + "/approval-revocation").header("Authorization", "Bearer " + directorToken())
                 .contentType("application/json").content("{\"reason\":\"Aprobada por error\"}")).andExpect(status().is2xxSuccessful());

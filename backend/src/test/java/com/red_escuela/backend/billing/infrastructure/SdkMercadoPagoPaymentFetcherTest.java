@@ -49,9 +49,9 @@ class SdkMercadoPagoPaymentFetcherTest {
     }
 
     @Test
-    @Tag("contradicts-D-098")
-    void aMissingCurrencyDefaultsToArsAndUsdIsRecognized() {
-        assertEquals(Optional.of(Currency.ARS), SdkMercadoPagoPaymentFetcher.toCurrency(null));
+    @Tag("D-098")
+    void aMissingCurrencyIsNotAssumedAsArsAndUsdIsRecognized() {
+        assertEquals(Optional.empty(), SdkMercadoPagoPaymentFetcher.toCurrency(null));
         assertEquals(Optional.of(Currency.USD), SdkMercadoPagoPaymentFetcher.toCurrency("USD"));
     }
 
@@ -121,11 +121,12 @@ class SdkMercadoPagoPaymentFetcherTest {
     }
 
     @Test
-    void anApprovedPaymentWithoutCurrencyIsTakenAsArs() {
+    @Tag("D-098")
+    void anApprovedPaymentWithoutCurrencyIsNotCreditedAndRaisesAnAlert(CapturedOutput output) {
         Optional<MercadoPagoApprovedPayment> fetched = fetchWith(payment("approved", null, "account_money", REFERENCE, "10.00", 1), "999");
 
-        assertThat(fetched.orElseThrow().reportedAllocation().amountApplied().currency()).isEqualTo(Currency.ARS);
-        assertThat(fetched.get().cardType()).isNull();
+        assertThat(fetched).isEmpty();
+        assertThat(output.getAll()).contains("ALERTA_PASARELA tipo=PAGO_SIN_MONEDA pagoMp=999");
     }
 
     @Test

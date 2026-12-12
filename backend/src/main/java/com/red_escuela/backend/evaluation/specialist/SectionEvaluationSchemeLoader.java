@@ -17,11 +17,11 @@ public class SectionEvaluationSchemeLoader {
     }
 
     public EvaluationScheme ofProgramSection(SubjectSection section) {
-        return section == null ? null : resolve(section.getEvaluationSchemeId());
+        return section == null ? null : resolve(section.effectiveEvaluationSchemeId());
     }
 
     public EvaluationScheme ofCourseSection(CourseSubjectSection section) {
-        return section == null ? null : resolve(section.getEvaluationSchemeId());
+        return section == null ? null : resolve(section.effectiveEvaluationSchemeId());
     }
 
     public EvaluationScheme ofConfig(SectionEvaluationConfig config) {

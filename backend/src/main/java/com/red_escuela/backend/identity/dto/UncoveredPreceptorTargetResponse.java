@@ -10,7 +10,9 @@ public record UncoveredPreceptorTargetResponse(
         @Schema(requiredMode = Schema.RequiredMode.REQUIRED) PreceptorTargetKind kind,
         @Schema(requiredMode = Schema.RequiredMode.REQUIRED) Long targetId,
         @Schema(requiredMode = Schema.RequiredMode.REQUIRED) String name,
+        @Schema(requiredMode = Schema.RequiredMode.NOT_REQUIRED) String code,
         @Schema(requiredMode = Schema.RequiredMode.NOT_REQUIRED) String context,
+        @Schema(requiredMode = Schema.RequiredMode.NOT_REQUIRED) Integer studentCount,
         @Schema(requiredMode = Schema.RequiredMode.REQUIRED) PreceptorCoverageStatus status,
         @Schema(requiredMode = Schema.RequiredMode.REQUIRED) List<PreviousPreceptorHolderResponse> previousHolders) {
 }

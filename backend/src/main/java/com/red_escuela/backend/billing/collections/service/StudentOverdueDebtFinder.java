@@ -67,9 +67,11 @@ public class StudentOverdueDebtFinder {
     }
 
     @Transactional(readOnly = true)
-    public int countOverdueDocumentsCountingPendingReceipts(Long studentId, LocalDate today, Set<String> countedInvoiceTypes) {
+    public int countOverdueDocumentsCountingPendingReceipts(Long studentId, LocalDate today, Set<String> countedInvoiceTypes,
+                                                            Set<Long> invoiceIdsBeingPaid) {
         Map<LocalDate, Integer> graceByDueDate = new HashMap<>();
         return (int) unpaidDocuments.findUnprotectedDueBefore(studentId, today, today.plusDays(1)).stream()
+                .filter(document -> !invoiceIdsBeingPaid.contains(document.invoiceId()))
                 .filter(document -> countedInvoiceTypes.isEmpty() || countedInvoiceTypes.contains(document.invoiceType()))
                 .filter(document -> isPastGrace(document, today, graceByDueDate))
                 .count();

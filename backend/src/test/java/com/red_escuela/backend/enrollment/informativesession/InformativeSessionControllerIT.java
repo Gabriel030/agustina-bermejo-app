@@ -16,7 +16,10 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 
+import java.time.Duration;
+
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.awaitility.Awaitility.await;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -113,6 +116,34 @@ class InformativeSessionControllerIT extends AbstractIntegrationTest {
                 .andExpect(jsonPath("$[?(@.id==" + id + ")].registeredByMe").value(true));
         mockMvc.perform(get("/informative-sessions").header("Authorization", "Bearer " + preceptor))
                 .andExpect(jsonPath("$[?(@.id==" + id + ")].registeredByMe").value(false));
+    }
+
+    @Test
+    void registeredPeopleAreToldAboutADateChangeAndTheCancellationButNotAboutACapacityChange() throws Exception {
+        String preceptor = fixtures.tokenOfNewPersonWithRole("PRECEPTOR");
+        long id = createSession(preceptor, "2045-06-10T18:00:00", 10);
+        register(id, fixtures.tokenOfNewPersonWithRole("ALUMNO")).andExpect(status().isOk());
+        register(id, fixtures.tokenOfNewPersonWithRole("ALUMNO")).andExpect(status().isOk());
+
+        mockMvc.perform(put("/informative-sessions/{id}", id).header("Authorization", "Bearer " + preceptor)
+                        .contentType(MediaType.APPLICATION_JSON).content(body("Charla", "2045-06-10T18:00:00", 30)))
+                .andExpect(status().isOk());
+        mockMvc.perform(put("/informative-sessions/{id}", id).header("Authorization", "Bearer " + preceptor)
+                        .contentType(MediaType.APPLICATION_JSON).content(body("Charla", "2045-06-12T20:00:00", 30)))
+                .andExpect(status().isOk());
+        await().atMost(Duration.ofSeconds(30)).untilAsserted(() ->
+                assertThat(notificationsOf("INFORMATIVE_SESSION_CHANGED", id)).isEqualTo(2));
+
+        mockMvc.perform(post("/informative-sessions/{id}/cancel", id).header("Authorization", "Bearer " + preceptor))
+                .andExpect(status().isOk());
+        await().atMost(Duration.ofSeconds(30)).untilAsserted(() ->
+                assertThat(notificationsOf("INFORMATIVE_SESSION_CANCELLED", id)).isEqualTo(2));
+        assertThat(notificationsOf("INFORMATIVE_SESSION_CHANGED", id)).isEqualTo(2);
+    }
+
+    private int notificationsOf(String type, long sessionId) {
+        return jdbc.queryForObject("select count(*) from notification where type = ? and related_entity_type = 'InformativeSession' and related_entity_id = ?",
+                Integer.class, type, sessionId);
     }
 
     @Test

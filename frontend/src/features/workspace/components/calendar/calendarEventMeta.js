@@ -4,6 +4,7 @@ const TYPE_META = {
   CLASS: { label: 'Clase', glyph: '●', tone: 'text-primary', bar: 'border-l-primary' },
   HOLIDAY: { label: 'Feriado', glyph: '◆', tone: 'text-warning-ink', bar: 'border-l-warning' },
   EXAM_BOARD: { label: 'Mesa de examen', glyph: '■', tone: 'text-success-ink', bar: 'border-l-success' },
+  EVALUATION: { label: 'Evaluación', glyph: '▲', tone: 'text-highlight-ink', bar: 'border-l-highlight' },
 };
 
 const CANCELED_META = { tone: 'text-danger-ink', bar: 'border-l-danger' };
@@ -37,6 +38,7 @@ export function eventAriaLabel(event) {
 
 export function eventStatusPill(event) {
   if (event.type === 'HOLIDAY') return { tone: 'warning', label: 'Feriado' };
+  if (event.type === 'EVALUATION') return { tone: 'highlight', label: 'Evaluación' };
   if (event.type === 'CLASS') {
     return isCanceled(event) ? { tone: 'danger', label: 'Clase cancelada' } : { tone: 'neutral', label: 'Programada' };
   }

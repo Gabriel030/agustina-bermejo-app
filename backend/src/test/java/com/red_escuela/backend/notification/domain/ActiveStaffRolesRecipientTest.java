@@ -27,13 +27,13 @@ class ActiveStaffRolesRecipientTest {
         Person director = person(1L, StatusType.ACTIVE);
         Person inactiveDirector = person(2L, StatusType.INACTIVE);
         Person administrative = person(3L, StatusType.ACTIVE);
-        Person subdirector = person(4L, StatusType.ACTIVE);
-        Person inactiveSubdirector = person(5L, StatusType.INACTIVE);
-        when(finder.findByRoleName("DIRECTOR")).thenReturn(List.of(director, inactiveDirector, administrative));
-        when(finder.findByRoleName("ADMINISTRATIVO")).thenReturn(List.of(administrative, subdirector, inactiveSubdirector));
+        Person other = person(4L, StatusType.ACTIVE);
+        Person inactiveOther = person(5L, StatusType.INACTIVE);
+        when(finder.findByExactRoleName("DIRECTOR")).thenReturn(List.of(director, inactiveDirector, administrative));
+        when(finder.findByExactRoleName("ADMINISTRATIVO")).thenReturn(List.of(administrative, other, inactiveOther));
 
         List<Person> resolved = new ActiveStaffRolesRecipient("DIRECTOR", "ADMINISTRATIVO").resolve(finder);
 
-        assertThat(resolved).containsExactlyInAnyOrder(director, administrative, subdirector);
+        assertThat(resolved).containsExactlyInAnyOrder(director, administrative, other);
     }
 }

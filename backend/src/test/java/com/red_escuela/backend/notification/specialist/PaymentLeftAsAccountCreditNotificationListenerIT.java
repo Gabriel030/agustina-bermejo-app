@@ -82,7 +82,7 @@ class PaymentLeftAsAccountCreditNotificationListenerIT extends AbstractIntegrati
     @Test
     void aPaymentThatLeftAsAccountCreditNotifiesTheStudentAndTheSecretariatOnce() {
         Person student = persistPerson("7" + System.nanoTime(), null);
-        Person secretariat = persistPerson("8" + System.nanoTime(), "PRECEPTOR");
+        Person secretariat = persistPerson("8" + System.nanoTime(), "ADMINISTRATIVO");
         Long paymentId = System.nanoTime();
         PaymentLeftAsAccountCreditEvent event = publish(PaymentLeftAsAccountCreditEvent.leftFor(paymentId, 55L, student.getId(), new BigDecimal("5000.00"), "ARS"));
 

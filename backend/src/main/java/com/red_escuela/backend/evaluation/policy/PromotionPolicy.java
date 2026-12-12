@@ -29,12 +29,16 @@ public final class PromotionPolicy {
         return Optional.of(new CourseworkOutcome(EnrollmentStatus.APPROVED, average, FinalGradeType.PROMOTION));
     }
 
-    public Optional<CourseworkOutcome> decideByAggregateGrade(EvaluationScheme scheme, List<GradeItem> items) {
+    public Optional<CourseworkOutcome> decideByExamGrades(
+            EvaluationScheme scheme, List<GradeItem> exams, List<GradeItem> items) {
         if (scheme.getMinApprovalGrade() == null) {
             return Optional.empty();
         }
+        boolean examsApproved = exams.isEmpty()
+                || !CourseworkGrades.examsJudgedIndividually(scheme.getAggregationMethod())
+                || CourseworkGrades.allApprovedIndividually(exams, scheme.getMinApprovalGrade());
         return CourseworkGrades.aggregate(scheme.getAggregationMethod(), items)
-                .map(aggregate -> aggregate.meets(scheme.getMinApprovalGrade())
+                .map(aggregate -> examsApproved && aggregate.meets(scheme.getMinApprovalGrade())
                         ? new CourseworkOutcome(EnrollmentStatus.APPROVED, aggregate, FinalGradeType.PROMOTION)
                         : new CourseworkOutcome(EnrollmentStatus.FAILED, null, null));
     }

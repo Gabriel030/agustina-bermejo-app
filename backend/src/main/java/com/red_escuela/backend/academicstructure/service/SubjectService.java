@@ -6,7 +6,9 @@ import com.red_escuela.backend.academicstructure.entity.Subject;
 import com.red_escuela.backend.academicstructure.entity.SubjectStatus;
 import com.red_escuela.backend.academicstructure.exception.SubjectAlreadyExistsException;
 import com.red_escuela.backend.academicstructure.exception.SubjectCriticalFieldsLockedException;
+import com.red_escuela.backend.academicstructure.api.SectionEvaluationSetupPort;
 import com.red_escuela.backend.academicstructure.api.SubjectNotFoundException;
+import com.red_escuela.backend.academicstructure.exception.SubjectEvaluationSchemeLockedException;
 import com.red_escuela.backend.academicstructure.repository.SubjectRepository;
 import com.red_escuela.backend.academicstructure.repository.SubjectSectionRepository;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -21,17 +23,22 @@ public class SubjectService {
     private final SubjectRepository subjectRepository;
     private final SubjectSectionRepository subjectSectionRepository;
 
+    private final SectionEvaluationSetupPort evaluationSetupPort;
     private final SubjectDebtBlockChanger debtBlockChanger;
 
     public SubjectService(SubjectRepository subjectRepository, SubjectSectionRepository subjectSectionRepository,
-            SubjectDebtBlockChanger debtBlockChanger) {
+                          SectionEvaluationSetupPort evaluationSetupPort, SubjectDebtBlockChanger debtBlockChanger) {
         this.debtBlockChanger = debtBlockChanger;
         this.subjectRepository = subjectRepository;
         this.subjectSectionRepository = subjectSectionRepository;
+        this.evaluationSetupPort = evaluationSetupPort;
     }
 
     @Transactional
     public Subject create(CreateSubjectRequest request) {
+        if (request.evaluationSchemeId() != null) {
+            evaluationSetupPort.requireEvaluationSchemeExists(request.evaluationSchemeId());
+        }
         Subject subject = Subject.builder()
                 .name(request.name())
                 .code(request.code())
@@ -39,6 +46,8 @@ public class SubjectService {
                 .weeklyHours(request.weeklyHours())
                 .weeklyHoursLab(request.weeklyHoursLab())
                 .gradeMode(request.gradeMode())
+                .evaluationSchemeId(request.evaluationSchemeId())
+                .periodType(request.periodType())
                 .build();
         subject.setMaxFinalExamAttempts(request.maxFinalExamAttempts());
         Optional<String> previousDebtBlock = debtBlockChanger.changeSubjectDebtBlock(subject, request.enrollmentDebtBlock(), request.finalDebtBlock());
@@ -59,6 +68,10 @@ public class SubjectService {
                 request.maxFinalExamAttempts(), request.weeklyHours(), request.weeklyHoursLab())) {
             throw new SubjectCriticalFieldsLockedException(id);
         }
+        if (request.evaluationSchemeId() != null && !request.evaluationSchemeId().equals(subject.getEvaluationSchemeId())) {
+            requireEvaluationSchemeReassignable(subject);
+            evaluationSetupPort.requireEvaluationSchemeExists(request.evaluationSchemeId());
+        }
         Optional.ofNullable(request.code()).ifPresent(subject::changeCode);
         Optional.ofNullable(request.name()).ifPresent(subject::setName);
         Optional.ofNullable(request.description()).ifPresent(subject::setDescription);
@@ -66,6 +79,8 @@ public class SubjectService {
         Optional.ofNullable(request.weeklyHoursLab()).ifPresent(subject::setWeeklyHoursLab);
         Optional.ofNullable(request.gradeMode()).ifPresent(subject::setGradeMode);
         Optional.ofNullable(request.maxFinalExamAttempts()).ifPresent(subject::setMaxFinalExamAttempts);
+        Optional.ofNullable(request.evaluationSchemeId()).ifPresent(subject::setEvaluationSchemeId);
+        Optional.ofNullable(request.periodType()).ifPresent(subject::setPeriodType);
         Optional<String> previousDebtBlock = debtBlockChanger.changeSubjectDebtBlock(subject, request.enrollmentDebtBlock(), request.finalDebtBlock());
         try {
             Subject saved = subjectRepository.saveAndFlush(subject);
@@ -73,6 +88,14 @@ public class SubjectService {
             return saved;
         } catch (DataIntegrityViolationException e) {
             throw new SubjectAlreadyExistsException(subject.getName());
+        }
+    }
+
+    private void requireEvaluationSchemeReassignable(Subject subject) {
+        boolean hasGrades = subjectSectionRepository.findBySubjectId(subject.getId()).stream()
+                .anyMatch(section -> evaluationSetupPort.hasGradesLoadedInProgramSection(section.getId()));
+        if (hasGrades) {
+            throw new SubjectEvaluationSchemeLockedException(subject.getId());
         }
     }
 

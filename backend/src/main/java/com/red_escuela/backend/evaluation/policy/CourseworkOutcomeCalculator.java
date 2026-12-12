@@ -76,6 +76,6 @@ public final class CourseworkOutcomeCalculator {
         }
         List<GradeItem> all = new ArrayList<>(exams);
         all.addAll(coursework);
-        return promotionPolicy.decideByAggregateGrade(scheme, all);
+        return promotionPolicy.decideByExamGrades(scheme, exams, all);
     }
 }

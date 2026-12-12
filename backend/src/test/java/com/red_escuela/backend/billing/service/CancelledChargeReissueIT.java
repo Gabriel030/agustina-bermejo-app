@@ -166,12 +166,12 @@ class CancelledChargeReissueIT extends AbstractInvoiceSequenceTest {
         Long enrollment = enrolledInApril();
         job.run(APRIL);
         Invoice april = invoices(enrollment, FeeType.MONTHLY_INSTALLMENT).get(0);
-        int remainingBefore = transactionTemplate.execute(status -> windowService.remainingInvoices(entityManager.find(com.red_escuela.backend.enrollment.entity.ProgramEnrollment.class, enrollment)));
+        int remainingBefore = transactionTemplate.execute(status -> windowService.remainingInvoices(enrollment));
 
         cancel(april, CreditNoteReason.BILLING_ERROR);
         job.run(APRIL);
 
-        int remainingAfter = transactionTemplate.execute(status -> windowService.remainingInvoices(entityManager.find(com.red_escuela.backend.enrollment.entity.ProgramEnrollment.class, enrollment)));
+        int remainingAfter = transactionTemplate.execute(status -> windowService.remainingInvoices(enrollment));
         assertThat(remainingAfter).isEqualTo(remainingBefore);
     }
 }

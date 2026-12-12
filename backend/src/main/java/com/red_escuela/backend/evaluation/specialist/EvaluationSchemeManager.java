@@ -63,6 +63,7 @@ public class EvaluationSchemeManager {
                     request.aggregationMethod(), Grade.of(request.minRegularGrade()), Grade.of(request.minApprovalGrade()),
                     Grade.ofNullable(request.promotionMinGrade()), request.notes());
             scheme.setRecoveryQuota(recoveryQuota);
+            scheme.defineCourseworkCount(request.tpCountExpected());
         } catch (InvalidGradeException exception) {
             throw new InvalidEvaluationSchemeException(exception.getMessage());
         }

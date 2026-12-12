@@ -9,7 +9,7 @@ import com.red_escuela.backend.billing.service.AdHocInvoiceRequestResolver;
 import com.red_escuela.backend.billing.exception.ChargeRejectedException;
 import com.red_escuela.backend.billing.invoice.domain.issuing.InvoiceIssuingResult;
 import com.red_escuela.backend.shared.domain.NonNegativeMoney;
-import com.red_escuela.backend.enrollment.entity.ProgramEnrollment;
+import com.red_escuela.backend.enrollment.api.ProgramEnrollmentBilling;
 import com.red_escuela.backend.enrollment.api.ProgramEnrollmentFinder;
 import com.red_escuela.backend.shared.domain.CurrencyMismatchException;
 import org.springframework.stereotype.Service;
@@ -34,10 +34,10 @@ public class CreateAdHocInvoiceForProgramEnrollmentTransaction {
     @Transactional
     public InvoiceView create(Long programEnrollmentId, CreateAdHocInvoiceRequest request, String idempotencyKey) {
         requestResolver.validateFeeType(request.feeType());
-        ProgramEnrollment enrollment = programEnrollmentFinder.requireById(programEnrollmentId);
+        ProgramEnrollmentBilling enrollment = programEnrollmentFinder.requireBilling(programEnrollmentId);
         requestResolver.requireExamFeeAllowed(enrollment, request.feeType());
-        if (request.amount().currency() != enrollment.getProgram().getCurrency()) {
-            throw new CurrencyMismatchException(enrollment.getProgram().getCurrency(), request.amount().currency());
+        if (request.amount().currency() != enrollment.currency()) {
+            throw new CurrencyMismatchException(enrollment.currency(), request.amount().currency());
         }
         Long subjectId = requestResolver.resolveSubject(request.subjectId()) == null ? null : request.subjectId();
         Long examBoardRegistrationId = requestResolver.resolveExamBoardRegistration(request.examBoardRegistrationId()) == null ? null : request.examBoardRegistrationId();

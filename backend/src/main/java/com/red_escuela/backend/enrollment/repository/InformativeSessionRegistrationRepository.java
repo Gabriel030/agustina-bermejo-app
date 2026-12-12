@@ -20,6 +20,9 @@ public interface InformativeSessionRegistrationRepository extends JpaRepository<
     @Query("select r.sessionId from InformativeSessionRegistration r where r.personId = :personId and r.sessionId in :sessionIds")
     List<Long> findSessionIdsRegisteredBy(@Param("personId") Long personId, @Param("sessionIds") Collection<Long> sessionIds);
 
+    @Query("select r.personId from InformativeSessionRegistration r where r.sessionId = :sessionId order by r.personId")
+    List<Long> findPersonIdsBySessionId(@Param("sessionId") Long sessionId);
+
     interface RegistrationTotal {
         Long getSessionId();
 

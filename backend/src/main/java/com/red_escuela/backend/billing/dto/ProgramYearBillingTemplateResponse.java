@@ -16,7 +16,7 @@ public record ProgramYearBillingTemplateResponse(Long id, Long programId, Long t
 
     public static ProgramYearBillingTemplateResponse from(ProgramYearBillingTemplate template, YearBillingTerms terms, AdvanceEnrollmentFeeAlerts alerts) {
         return new ProgramYearBillingTemplateResponse(
-                template.getId(), template.getProgram().getId(), template.termId(), terms.recurringFeeInvoicesCount(),
+                template.getId(), template.programId(), template.termId(), terms.recurringFeeInvoicesCount(),
                 terms.enrollmentFeeCount(), terms.firstEnrollmentFeeMonth(), terms.secondEnrollmentFeeMonth(),
                 terms.enrollmentFeeLeadMonths(), terms.lateEnrollmentFeeDueDays(), terms.recurringFeeDueDays(), terms.withdrawSuspendedAtTermEnd(), terms.paysWhilePaused(), terms.blocksEnrollment(), terms.blocksExamRegistration(),
                 terms.blocksCertificates(), terms.requireEnrollmentFeeForFinalExamOnlyStudents(),

@@ -13,6 +13,8 @@ import com.red_escuela.backend.academicstructure.entity.AcademicOfferingCycle;
 import com.red_escuela.backend.academicstructure.exception.CycleNotFoundException;
 import com.red_escuela.backend.academicstructure.repository.AcademicOfferingCycleRepository;
 import com.red_escuela.backend.academicstructure.repository.CourseSubjectSectionRepository;
+import com.red_escuela.backend.academicstructure.repository.CourseSubjectRepository;
+import com.red_escuela.backend.academicstructure.repository.SubjectRepository;
 import com.red_escuela.backend.academicstructure.repository.SubjectSectionRepository;
 import com.red_escuela.backend.academicstructure.domain.SectionKind;
 import org.junit.jupiter.api.Test;
@@ -37,6 +39,10 @@ class SectionFinderTest {
     private CourseSubjectSectionRepository courseSectionRepository;
     @Mock
     private AcademicOfferingCycleRepository cycleRepository;
+    @Mock
+    private SubjectRepository subjectRepository;
+    @Mock
+    private CourseSubjectRepository courseSubjectRepository;
     @InjectMocks
     private SectionFinder queries;
 
@@ -142,6 +148,16 @@ class SectionFinderTest {
         assertThat(queries.isEvaluationSchemeAssigned(1L)).isTrue();
         assertThat(queries.isEvaluationSchemeAssigned(2L)).isTrue();
         assertThat(queries.isEvaluationSchemeAssigned(3L)).isFalse();
+    }
+
+    @Test
+    void isEvaluationSchemeAssignedChecksSubjectsAndCourseSubjects() {
+        when(subjectRepository.existsByEvaluationSchemeId(4L)).thenReturn(true);
+        when(courseSubjectRepository.existsByEvaluationSchemeId(5L)).thenReturn(true);
+
+        assertThat(queries.isEvaluationSchemeAssigned(4L)).isTrue();
+        assertThat(queries.isEvaluationSchemeAssigned(5L)).isTrue();
+        assertThat(queries.isEvaluationSchemeAssigned(6L)).isFalse();
     }
 
     @Test

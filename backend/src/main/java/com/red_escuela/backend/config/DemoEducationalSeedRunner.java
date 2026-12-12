@@ -84,12 +84,12 @@ public class DemoEducationalSeedRunner implements ApplicationRunner {
             return;
         }
         long programId = createProgram(api, PROGRAM_NAME, 15);
-        List<Long> subjectIds = createActiveSubjects(api, programId);
         long schemeId = createEvaluationScheme(api);
+        List<Long> subjectIds = createActiveSubjects(api, programId, schemeId);
         long termId = createOpenTerm(api);
         long instructorId = findTeacherInstructorId(api);
         long cycleId = createCycle(api, "programId", programId, termId);
-        List<Long> sectionIds = createSectionsWithLeadTeacher(api, subjectIds, cycleId, schemeId, instructorId);
+        List<Long> sectionIds = createSectionsWithLeadTeacher(api, subjectIds, cycleId, instructorId);
         approveCycle(api, cycleId);
         long regularStudentId = findStudentId(api, REGULAR_STUDENT);
         enrollRegularStudent(api, regularStudentId, programId, termId, sectionIds);
@@ -113,16 +113,16 @@ public class DemoEducationalSeedRunner implements ApplicationRunner {
                 "price", Map.of("amount", "48000", "currency", "ARS"), "enrollmentFeeAmount", Map.of("amount", "95000", "currency", "ARS"))).get("id").asLong();
     }
 
-    private List<Long> createActiveSubjects(DemoApiClient api, long programId) {
+    private List<Long> createActiveSubjects(DemoApiClient api, long programId, long schemeId) {
         List<Long> subjectIds = new ArrayList<>();
         for (String[] subject : SUBJECTS) {
-            subjectIds.add(createActiveSubjectInProgram(api, programId, subject));
+            subjectIds.add(createActiveSubjectInProgram(api, programId, subject, schemeId));
         }
         return subjectIds;
     }
 
-    private long createActiveSubjectInProgram(DemoApiClient api, long programId, String[] subject) {
-        long subjectId = api.post(ADMIN, "/subjects", subjectDraft(subject)).get("id").asLong();
+    private long createActiveSubjectInProgram(DemoApiClient api, long programId, String[] subject, long schemeId) {
+        long subjectId = api.post(ADMIN, "/subjects", subjectDraft(subject, schemeId)).get("id").asLong();
         api.post(ADMIN, "/subjects/" + subjectId + "/submit-for-approval", null);
         api.post(DIRECTOR, "/subjects/" + subjectId + "/approve", null);
         Map<String, Object> link = new LinkedHashMap<>();
@@ -135,12 +135,14 @@ public class DemoEducationalSeedRunner implements ApplicationRunner {
         return subjectId;
     }
 
-    private Map<String, Object> subjectDraft(String[] subject) {
+    private Map<String, Object> subjectDraft(String[] subject, long schemeId) {
         Map<String, Object> draft = new LinkedHashMap<>();
         draft.put("name", subject[0]);
         draft.put("code", subject[1]);
         draft.put("weeklyHours", 4);
         draft.put("gradeMode", "NUMERIC");
+        draft.put("evaluationSchemeId", schemeId);
+        draft.put("periodType", "QUARTERLY");
         return draft;
     }
 
@@ -195,22 +197,21 @@ public class DemoEducationalSeedRunner implements ApplicationRunner {
         api.post(DIRECTOR, "/academic-offering-cycles/" + cycleId + "/approve", null);
     }
 
-    private List<Long> createSectionsWithLeadTeacher(DemoApiClient api, List<Long> subjectIds, long cycleId, long schemeId, long instructorId) {
+    private List<Long> createSectionsWithLeadTeacher(DemoApiClient api, List<Long> subjectIds, long cycleId, long instructorId) {
         List<Long> sectionIds = new ArrayList<>();
         for (Long subjectId : subjectIds) {
-            sectionIds.add(createSectionWithLeadTeacher(api, subjectId, cycleId, schemeId, instructorId, "Comisión A"));
+            sectionIds.add(createSectionWithLeadTeacher(api, subjectId, cycleId, instructorId, "Comisión A"));
         }
         return sectionIds;
     }
 
-    private long createSectionWithLeadTeacher(DemoApiClient api, long subjectId, long cycleId, long schemeId, long instructorId, String name) {
+    private long createSectionWithLeadTeacher(DemoApiClient api, long subjectId, long cycleId, long instructorId, String name) {
         Map<String, Object> section = new LinkedHashMap<>();
         section.put("name", name);
         section.put("subjectId", subjectId);
         section.put("capacity", 30);
         section.put("shift", "MORNING");
         long sectionId = api.post(ADMIN, "/academic-offering-cycles/" + cycleId + "/sections", section).asLong();
-        api.put(ADMIN, "/program-sections/" + sectionId, Map.of("evaluationSchemeId", schemeId));
         api.post(ADMIN, "/program-sections/" + sectionId + "/instructors", Map.of("instructorId", instructorId, "role", "LEAD"));
         long preceptorId = findPreceptorId();
         preceptorAssigner.assignToSubjectSection(sectionId, List.of(preceptorId), preceptorId);
@@ -260,9 +261,9 @@ public class DemoEducationalSeedRunner implements ApplicationRunner {
 
     private void enrollGraduatingStudent(DemoApiClient api, long termId, long schemeId, long instructorId) {
         long programId = createProgram(api, GRADUATING_PROGRAM_NAME, 5);
-        long subjectId = createActiveSubjectInProgram(api, programId, GRADUATING_SUBJECT);
+        long subjectId = createActiveSubjectInProgram(api, programId, GRADUATING_SUBJECT, schemeId);
         long cycleId = createCycle(api, "programId", programId, termId);
-        long sectionId = createSectionWithLeadTeacher(api, subjectId, cycleId, schemeId, instructorId, "Comisión A");
+        long sectionId = createSectionWithLeadTeacher(api, subjectId, cycleId, instructorId, "Comisión A");
         approveCycle(api, cycleId);
         long studentId = findStudentId(api, GRADUATING_STUDENT);
         long programEnrollmentId = api.post(ADMIN, "/students/" + studentId + "/program-enrollments",
@@ -371,7 +372,7 @@ public class DemoEducationalSeedRunner implements ApplicationRunner {
         List<Long> moduleIds = new ArrayList<>();
         int order = 1;
         for (String module : COURSE_MODULES) {
-            long moduleId = api.post(ADMIN, "/courses/" + courseId + "/subjects", Map.of("name", module, "sortOrder", order++)).get("id").asLong();
+            long moduleId = api.post(ADMIN, "/courses/" + courseId + "/subjects", Map.of("name", module, "sortOrder", order++, "evaluationSchemeId", schemeId, "periodType", "QUARTERLY")).get("id").asLong();
             moduleIds.add(moduleId);
             Map<String, Object> section = new LinkedHashMap<>();
             section.put("name", "Comisión única");
@@ -379,7 +380,6 @@ public class DemoEducationalSeedRunner implements ApplicationRunner {
             section.put("capacity", 20);
             section.put("shift", "MORNING");
             long sectionId = api.post(ADMIN, "/academic-offering-cycles/" + cycleId + "/sections", section).asLong();
-            api.put(ADMIN, "/course-sections/" + sectionId, Map.of("evaluationSchemeId", schemeId));
             api.post(ADMIN, "/course-sections/" + sectionId + "/instructors", Map.of("instructorId", instructorId, "role", "LEAD"));
             preceptorAssigner.assignToCourseSection(sectionId, List.of(preceptorId), preceptorId);
             moduleSectionIds.add(sectionId);

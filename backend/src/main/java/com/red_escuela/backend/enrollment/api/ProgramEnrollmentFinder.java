@@ -1,5 +1,6 @@
 package com.red_escuela.backend.enrollment.api;
 
+import com.red_escuela.backend.academicstructure.entity.ProgramCohort;
 import com.red_escuela.backend.enrollment.entity.ProgramEnrollment;
 import com.red_escuela.backend.enrollment.entity.ProgramEnrollmentStatus;
 import com.red_escuela.backend.enrollment.api.ProgramEnrollmentNotFoundException;
@@ -38,6 +39,26 @@ public class ProgramEnrollmentFinder {
         return find(id);
     }
 
+    public List<Long> findIdsInStatuses(Collection<Long> ids, Collection<ProgramEnrollmentStatus> statuses) {
+        return programEnrollmentRepository.findAllById(ids).stream().filter(enrollment -> statuses.contains(enrollment.getStatus()))
+                .map(ProgramEnrollment::getId).sorted().toList();
+    }
+
+    public ProgramEnrollmentBilling requireBilling(Long id) {
+        return billingOf(find(id));
+    }
+
+    public ProgramEnrollmentBilling requireBillingOwnedBy(Long id, Long studentId) {
+        return billingOf(requireOwnedBy(id, studentId));
+    }
+
+    private static ProgramEnrollmentBilling billingOf(ProgramEnrollment enrollment) {
+        ProgramCohort cohort = enrollment.getProgramCohort();
+        return new ProgramEnrollmentBilling(enrollment.getId(), enrollment.getStudent().getId(), enrollment.getProgram().getId(),
+                enrollment.getProgram().getCurrency(), enrollment.getStatus(), enrollment.getEnrollmentDate(), enrollment.getCurrentBillingTemplateId(),
+                cohort == null ? null : cohort.getId(), cohort == null ? null : cohort.getTemplateId(), cohort == null ? null : cohort.getCursadaStart());
+    }
+
     public EnrollmentBillingView requireBillingViewById(Long id) {
         ProgramEnrollment enrollment = find(id);
         Long templateId = programEnrollmentRepository.findBillingTemplateRef(id)
@@ -48,6 +69,10 @@ public class ProgramEnrollmentFinder {
 
     public List<Long> findIdsByStudentId(Long studentId) {
         return programEnrollmentRepository.findByStudentId(studentId).stream().map(ProgramEnrollment::getId).toList();
+    }
+
+    public List<Long> findIdsByStudentIdAndProgramId(Long studentId, Long programId) {
+        return programEnrollmentRepository.findIdsByStudentIdAndProgramId(studentId, programId);
     }
 
     public List<ProgramEnrollment> findByStudent(Long studentId) {

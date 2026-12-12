@@ -18,4 +18,6 @@ public interface SubjectRepository extends JpaRepository<Subject, Long> {
     List<Subject> findByStatus(SubjectStatus status);
 
     Optional<Subject> findTopByOrderByCodeDesc();
+
+    boolean existsByEvaluationSchemeId(Long evaluationSchemeId);
 }
