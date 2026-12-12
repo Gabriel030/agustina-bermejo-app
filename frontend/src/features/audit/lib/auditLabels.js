@@ -83,6 +83,10 @@ const ACTIONS = {
   LISTING_EXPORTED: ['Listado exportado', 'neutral'],
   SUBJECT_DEBT_BLOCK_CHANGED: ['Bloqueo por deuda de una materia modificado', 'accent'],
   PROSPECT_FOLLOW_UP_CHANGED: ['Seguimiento de un interesado modificado', 'accent'],
+  PROSPECT_CONTACT_REGISTERED: ['Contacto con un interesado registrado', 'accent'],
+  PROSPECT_TASK_CREATED: ['Tarea de un interesado creada', 'accent'],
+  PROSPECT_TASK_COMPLETED: ['Tarea de un interesado completada', 'success'],
+  PROSPECT_CLAIMED: ['Interesado tomado por un responsable', 'accent'],
 };
 
 const ENTITIES = {
@@ -118,6 +122,8 @@ const ENTITIES = {
   PROGRAM_APPLICATION_LISTING: 'Solicitudes de ingreso',
   SUBJECT: 'Materia',
   PROSPECT_FOLLOW_UP: 'Seguimiento de un interesado',
+  PROSPECT_CONTACT: 'Contacto con un interesado',
+  PROSPECT_TASK: 'Tarea de un interesado',
 };
 
 const ROLES = {
