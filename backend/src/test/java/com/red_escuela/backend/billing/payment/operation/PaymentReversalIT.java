@@ -42,7 +42,7 @@ class PaymentReversalIT extends AbstractBankTransferReceiptHttpIT {
 
     private long approvedTransfer(Debtor debtor, List<Long> invoiceIds, String amount) {
         BankTransferReceiptSubmissionResult submitted = submitOn(debtor, invoiceIds, amount);
-        approveReceipt.approve(submitted.receiptId(), staff, PaymentVerification.none());
+        approveReceipt.approve(submitted.receiptId(), staff.getId(), PaymentVerification.none());
         return submitted.paymentId();
     }
 
@@ -381,7 +381,7 @@ class PaymentReversalIT extends AbstractBankTransferReceiptHttpIT {
         Long withoutGrace = invoiceOf(debtor, "80000.00", LocalDate.of(2028, 12, 10));
         Long withTenDaysOfGrace = invoiceOf(debtor, "80000.00", LocalDate.of(2029, 1, 10));
         BankTransferReceiptSubmissionResult submitted = submit(command(debtor, List.of(withoutGrace, withTenDaysOfGrace), "160000.00", paymentDay, nextOperationNumber()));
-        approveReceipt.approve(submitted.receiptId(), staff, PaymentVerification.none());
+        approveReceipt.approve(submitted.receiptId(), staff.getId(), PaymentVerification.none());
         MutableClock.INSTANCE.setDate(LocalDate.of(2029, 1, 15));
 
         mockMvc.perform(revocation(submitted.paymentId(), staffToken("DIRECTOR"), "Error")).andExpect(status().isOk());

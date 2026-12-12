@@ -6,8 +6,17 @@ import com.tngtech.archunit.core.domain.JavaClasses;
 import com.tngtech.archunit.library.freeze.FreezingArchRule;
 import org.junit.jupiter.api.Test;
 
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Properties;
 import java.util.Set;
+import java.util.TreeSet;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 class ModulePatternRulesTest {
@@ -163,5 +172,40 @@ class ModulePatternRulesTest {
                 .hasMessageNotContaining("ForeignPersonStatus")
                 .hasMessageNotContaining("SharedMoneyRecord")
                 .hasMessageNotContaining("OwnInvoiceRecord");
+    }
+
+    private static final int MAX_FOREIGN_DEBT_LINES = 23;
+
+    private static final Pattern FROZEN_LINE_OWNER = Pattern.compile("^\\w+ <((?:[\\w$]+\\.)+[\\w$]+)\\.[\\w$<>]+[(>]");
+
+    private static List<String> frozenForeignDebtLines() throws IOException {
+        Properties rules = new Properties();
+        try (var in = ModulePatternRulesTest.class.getResourceAsStream("/archunit-frozen/stored.rules")) {
+            rules.load(in);
+        }
+        String id = rules.stringPropertyNames().stream()
+                .filter(rule -> rule.contains("billing uses another module through its api, ids and values"))
+                .map(rules::getProperty)
+                .findFirst().orElseThrow();
+        try (var in = ModulePatternRulesTest.class.getResourceAsStream("/archunit-frozen/" + id)) {
+            return Arrays.stream(new String(in.readAllBytes(), StandardCharsets.UTF_8).split("\\R")).filter(line -> !line.isBlank()).toList();
+        }
+    }
+
+    @Test
+    void billingForeignDebtStoreOnlyHoldsTheDeclaredClassesAndNeverGrows() throws IOException {
+        List<String> lines = frozenForeignDebtLines();
+        Set<String> owners = new TreeSet<>();
+        for (String line : lines) {
+            Matcher matcher = FROZEN_LINE_OWNER.matcher(line);
+            assertThat(matcher.find()).as(line).isTrue();
+            owners.add(matcher.group(1));
+        }
+        Set<String> declared;
+        try (var in = ModulePatternRulesTest.class.getResourceAsStream("/billing-declared-foreign-debt.txt")) {
+            declared = new TreeSet<>(Arrays.asList(new String(in.readAllBytes(), StandardCharsets.UTF_8).split("\\R")));
+        }
+        assertThat(owners).isEqualTo(declared);
+        assertThat(lines.size()).isLessThanOrEqualTo(MAX_FOREIGN_DEBT_LINES);
     }
 }

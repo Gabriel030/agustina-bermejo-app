@@ -73,6 +73,23 @@ Cada una entra con `FreezingArchRule` y su test negativo de fixture (como `trans
 - **R7**: una interfaz en `api` se llama `*Port` y la implementa una clase de otro módulo.
 - **R10** (`@Transactional`, D4): los casos de uso nuevos no pueden declararlo; `..api..` se agrega a `TRANSACTION_BOUNDARY_PACKAGES`. Los ~100 existentes quedan congelados (el almacén se re-indexa con ~100 líneas nuevas que son deuda declarada, no violaciones escondidas).
 
+- **R12** (`billingDoesNotDependOnForeignEntitiesOrInternals`): ninguna clase de `billing` depende de entidades JPA, repositorios, especialistas o servicios de otro módulo; billing consume otros módulos por su `api`, ids y valores. Los enums quedan permitidos. Cualquier violación nueva falla: no entra al almacén.
+
+#### Estado de la modularización de billing (E18 B0 a B10)
+
+El almacén de R12 pasó de 147 líneas medidas en B0 a **44** al cierre de B10. Lo que queda es deuda declarada a propósito, y `ModulePatternRulesTest.billingForeignDebtStoreOnlyHoldsTheDeclaredClassesAndNeverGrows` la fija: las clases dueñas de las líneas del almacén tienen que coincidir exactamente con `backend/src/test/resources/billing-declared-foreign-debt.txt` y las líneas no pueden superar 44. Si se cierra deuda, hay que borrar la clase de esa lista; si alguien regenera el almacén para esconder una violación nueva, el test falla.
+
+| Deuda declarada | Líneas | Por qué no se cerró |
+|---|---:|---|
+| `PaymentPlanSelection.courseEnrollment/programEnrollment` y `ProgramYearBillingTemplate.program/term` (relaciones JPA a entidades ajenas) y sus accesores | 17 | Plata (corrida mensual y plantilla anual). Pasarlas a ids exige doble mapeo o reescribir JPQL; ver B11 |
+| `HistoricalProgramCohortRecorder.newTemplate` (`getReference(Program/Term)`) | 2 | Escribe esas mismas relaciones; cae con B11 |
+| `SelectPaymentPlanForProgramTransaction.select` (lee `ProgramEnrollment.getStudent/getProgram`) | 4 | Escribe `PaymentPlanSelection`; cae con B11 |
+| `BankTransferReceipt.reviewedBy` (`Person`) y la cadena aprobar/rechazar comprobante (entidad, puerto, revisor, finder, 4 casos de uso, respuesta de admin) | 21 | El cambio es mecánico y sin importes, pero cambia la firma de `ApprovePaymentReceiptUseCase` y `RejectPaymentReceiptUseCase`, usadas por unos 30 tests de billing y enrollment. Va en un paquete aparte (B11a) para no mezclar |
+
+Fuera del almacén de R12 y también declarado: el JPQL que nombra entidades ajenas (ArchUnit no lo ve), los enums `ProgramEnrollmentStatus` y `EnrollmentStatus` dentro de `enrollment.entity`, y `billing.api` exponiendo `EnrollmentPaymentStatus` (es de billing).
+
+**B11 (opcional, no antes de probar billing):** las 4 relaciones restantes. La técnica menos invasiva es el doble mapeo (`@Column` que escribe más la relación `insertable=false, updatable=false` para el JPQL), pero la entidad sigue importando el tipo y la relación queda nula en memoria justo después de guardar; eliminarla del todo obliga a reescribir el JPQL con theta-join. Se recomienda no hacerlo: riesgo alto sobre cobros por una ganancia solo nominal.
+
 Ya existentes y sin cambios: R1 (un caso de uso depende solo de su subdominio), R8 (línea base de `ModularityTest`) y R9 (`subdomainsDoNotUseOtherSubdomainRepositories`). Límite: ArchUnit no ve SQL/JPQL nativo que lea tablas de otro módulo.
 
 ## Línea base y `ModularityTest`
