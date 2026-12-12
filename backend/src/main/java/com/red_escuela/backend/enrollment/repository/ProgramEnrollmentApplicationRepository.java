@@ -61,6 +61,14 @@ public interface ProgramEnrollmentApplicationRepository extends JpaRepository<Pr
 
     @Query("""
             select a.id from ProgramEnrollmentApplication a
+            where a.status = com.red_escuela.backend.enrollment.entity.ProgramEnrollmentApplicationStatus.PENDING
+              and a.requestedAt < :cutoff
+            order by a.id
+            """)
+    List<Long> findIdsOfPendingRequestedBefore(@Param("cutoff") java.time.LocalDateTime cutoff);
+
+    @Query("""
+            select a.id from ProgramEnrollmentApplication a
             where a.status = com.red_escuela.backend.enrollment.entity.ProgramEnrollmentApplicationStatus.APPROVED
               and a.admissionInvoiceId is not null and a.programCohort.admissionEnd < :today
             order by a.id

@@ -19,6 +19,7 @@ import com.red_escuela.backend.billing.planning.TestTemplateTerms;
 import com.red_escuela.backend.billing.support.PriceFixtures;
 import com.red_escuela.backend.config.AbstractIntegrationTest;
 import com.red_escuela.backend.enrollment.dto.CreateProspectRequest;
+import com.red_escuela.backend.enrollment.service.PendingApplicationExpiryJob;
 import com.red_escuela.backend.enrollment.support.StudentDocumentFixtures;
 import com.red_escuela.backend.enrollment.usecase.programenrollmentapplication.ApproveProgramEnrollmentApplicationCommand;
 import com.red_escuela.backend.enrollment.usecase.programenrollmentapplication.ApproveProgramEnrollmentApplicationUseCase;
@@ -35,6 +36,7 @@ import com.red_escuela.backend.shared.domain.StatusType;
 import com.red_escuela.backend.testsupport.TermFixtures;
 import jakarta.persistence.EntityManager;
 import java.math.BigDecimal;
+import java.time.Clock;
 import java.time.Duration;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -65,6 +67,8 @@ class ProspectFunnelIT extends AbstractIntegrationTest {
     @Autowired private RoleRepository roleRepository;
     @Autowired private ApproveProgramEnrollmentApplicationUseCase approveApplication;
     @Autowired private RejectProgramEnrollmentApplicationUseCase rejectApplication;
+    @Autowired private PendingApplicationExpiryJob expiryJob;
+    @Autowired private Clock clock;
 
     private Long institutionId;
     private Person preceptor;
@@ -186,6 +190,74 @@ class ProspectFunnelIT extends AbstractIntegrationTest {
 
         mockMvc.perform(get("/prospects/summary").header("Authorization", "Bearer " + studentToken))
                 .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void applicationPendingForMoreThanThirtyDaysExpiresAndReturnsTheProspectToContacted() throws Exception {
+        Long studentId = createProspect();
+        Long applicationId = startApplicationAndGetId(studentId);
+        backdate(applicationId, 31);
+
+        expiryJob.expireOlderThanConfiguredDays();
+
+        assertThat(statusOf(applicationId)).isEqualTo("EXPIRED");
+        assertThat(stageOf(studentId)).isEqualTo("CONTACTED");
+        mockMvc.perform(get("/prospects/{id}/contacts", studentId).header("Authorization", "Bearer " + token))
+                .andExpect(jsonPath("$.items[0].note").value(org.hamcrest.Matchers.containsString("venció")));
+        assertThat(jdbc.queryForObject("select count(*) from audit_log where action = 'PROSPECT_FOLLOW_UP_CHANGED' and entity_id = ?",
+                Integer.class, studentId)).isEqualTo(1);
+    }
+
+    @Test
+    void applicationYoungerThanThirtyDaysIsNotExpired() throws Exception {
+        Long studentId = createProspect();
+        Long applicationId = startApplicationAndGetId(studentId);
+        backdate(applicationId, 29);
+
+        expiryJob.expireOlderThanConfiguredDays();
+
+        assertThat(statusOf(applicationId)).isEqualTo("PENDING");
+        assertThat(stageOf(studentId)).isEqualTo("APPLICATION_SUBMITTED");
+    }
+
+    @Test
+    void runningTheExpiryTwiceDoesNotDuplicateTheContactOrTheAudit() throws Exception {
+        Long studentId = createProspect();
+        Long applicationId = startApplicationAndGetId(studentId);
+        backdate(applicationId, 40);
+
+        expiryJob.expireOlderThanConfiguredDays();
+        expiryJob.expireOlderThanConfiguredDays();
+
+        assertThat(jdbc.queryForObject("select count(*) from person_contact_note n join student s on s.person_id = n.person_id where s.id = ?",
+                Integer.class, studentId)).isEqualTo(1);
+        assertThat(jdbc.queryForObject("select count(*) from audit_log where action = 'PROSPECT_FOLLOW_UP_CHANGED' and entity_id = ?",
+                Integer.class, studentId)).isEqualTo(1);
+    }
+
+    @Test
+    void expiringAnApplicationDoesNotTouchAProspectThatMovedToAnotherStage() throws Exception {
+        Long studentId = createProspect();
+        Long applicationId = startApplicationAndGetId(studentId);
+        change(studentId, "{\"stage\":\"LOST\",\"lossReason\":\"COST\",\"version\":" + versionOf(studentId) + "}")
+                .andExpect(status().isOk());
+        backdate(applicationId, 45);
+
+        expiryJob.expireOlderThanConfiguredDays();
+
+        assertThat(statusOf(applicationId)).isEqualTo("EXPIRED");
+        assertThat(stageOf(studentId)).isEqualTo("LOST");
+        assertThat(jdbc.queryForObject("select count(*) from person_contact_note n join student s on s.person_id = n.person_id where s.id = ?",
+                Integer.class, studentId)).isZero();
+    }
+
+    private void backdate(Long applicationId, int days) {
+        jdbc.update("update program_enrollment_application set requested_at = ? where id = ?",
+                LocalDateTime.now(clock).minusDays(days), applicationId);
+    }
+
+    private String statusOf(Long applicationId) {
+        return jdbc.queryForObject("select status from program_enrollment_application where id = ?", String.class, applicationId);
     }
 
     private ResultActions startApplication(Long studentId) throws Exception {

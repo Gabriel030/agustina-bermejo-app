@@ -52,6 +52,15 @@ public class SyncProspectStageTransaction {
                         rejectionNote(programName, reason)));
     }
 
+    @Transactional
+    public void applicationExpired(Long personId, String programName, int days) {
+        findFollowUp(personId)
+                .filter(followUp -> followUp.isIn(ProspectStage.APPLICATION_SUBMITTED))
+                .ifPresent(followUp -> moveAndNote(followUp, personId, ProspectStage.CONTACTED,
+                        "La solicitud de ingreso a " + programName + " venció a los " + days
+                                + " días sin resolverse: el interesado volvió a Contactado"));
+    }
+
     private Optional<ProspectFollowUp> findFollowUp(Long personId) {
         return studentFinder.findIdByPersonId(personId).flatMap(followUpRepository::findById);
     }
