@@ -17,7 +17,8 @@ public enum NotificationTopic implements NotificationRecipient {
     BILLING_RUN_SUPERVISION(new RoleRecipient("DIRECTOR"), new RoleRecipient("ADMINISTRATIVO")),
     HOLIDAY_CALENDAR_ADMINISTRATION(new RoleRecipient("ADMINISTRATIVO")),
     CLOSURE_SECRETARIAT(new RoleRecipient("ADMINISTRATIVO")),
-    TERM_CLOSURE_SUPERVISION(new RoleRecipient("DIRECTOR"), new RoleRecipient("ADMINISTRATIVO"));
+    TERM_CLOSURE_SUPERVISION(new RoleRecipient("DIRECTOR"), new RoleRecipient("ADMINISTRATIVO")),
+    GRADE_PUBLICATION_AUTHORIZATION(new RoleRecipient("DIRECTOR"), new RoleRecipient("SUBDIRECTOR"));
 
     private final List<NotificationRecipient> members;
 

@@ -29,7 +29,7 @@ public class PreceptorWithdrawnNotificationListener {
         effectGuard.runEffectOnce(event, NOTIFY_PRECEPTOR_WITHDRAWN_HANDLER,
                 () -> eventPublisher.publishEvent(new ClosureNotification(NotificationType.PRECEPTOR_WITHDRAWN,
                         messageOf(event),
-                        List.of(new ActiveStaffRolesRecipient("DIRECTOR", "ADMINISTRATIVO")),
+                        List.of(new ActiveStaffRolesRecipient("DIRECTOR", "ADMINISTRATIVO", "SUBDIRECTOR")),
                         PERSON_ENTITY_TYPE, event.personId())));
     }
 

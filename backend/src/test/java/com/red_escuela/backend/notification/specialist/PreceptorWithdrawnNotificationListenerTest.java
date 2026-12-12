@@ -44,7 +44,7 @@ class PreceptorWithdrawnNotificationListenerTest {
     }
 
     @Test
-    void notifiesDirectorsAndAdministrativesWithNameAndAssignmentCount() {
+    void notifiesDirectorsAdministrativesAndSubdirectorsWithNameAndAssignmentCount() {
         runGuardedEffects();
 
         listener.notifyPreceptorWithdrawn(eventWith(3));
@@ -54,7 +54,7 @@ class PreceptorWithdrawnNotificationListenerTest {
         ClosureNotification notification = published.getValue();
         assertThat(notification.type()).isEqualTo(NotificationType.PRECEPTOR_WITHDRAWN);
         assertThat(notification.message()).contains("Marta Gomez").contains("3 asignaciones");
-        assertThat(notification.recipients()).containsExactly(new ActiveStaffRolesRecipient("DIRECTOR", "ADMINISTRATIVO"));
+        assertThat(notification.recipients()).containsExactly(new ActiveStaffRolesRecipient("DIRECTOR", "ADMINISTRATIVO", "SUBDIRECTOR"));
         assertThat(notification.relatedEntityId()).isEqualTo(9L);
     }
 

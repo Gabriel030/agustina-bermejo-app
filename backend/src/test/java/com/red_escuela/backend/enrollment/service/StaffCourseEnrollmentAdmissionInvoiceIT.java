@@ -179,7 +179,7 @@ class StaffCourseEnrollmentAdmissionInvoiceIT extends AbstractIntegrationTest {
         Course course = persistPricedCourse(1);
         CourseEnrollment seated = enrollByStaff(persistStudent(), course);
         CourseEnrollment waiting = enrollByStaff(persistStudent(), course);
-        approvePaymentReceiptUseCase.approve(uploadAdmissionReceipt(waiting), persistAdministrative(), PaymentVerification.none());
+        approvePaymentReceiptUseCase.approve(uploadAdmissionReceipt(waiting), persistAdministrative().getId(), PaymentVerification.none());
 
         releaseSeat(seated);
 

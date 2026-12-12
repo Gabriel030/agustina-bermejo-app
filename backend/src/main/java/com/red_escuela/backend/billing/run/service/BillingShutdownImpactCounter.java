@@ -35,6 +35,7 @@ public class BillingShutdownImpactCounter implements BillingShutdownImpactPort {
             "MissedMonthlyInvoiceRunAlertJob",
             "MonthlyInvoiceIssuanceJob",
             "MonthlyInvoiceSimulationJob",
+            "MpWebhookReceivedEventReprocessingJob",
             "NightlyBillingJob",
             "OverdueReceiptReviewAlertJob");
 
