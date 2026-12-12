@@ -70,4 +70,24 @@ public class SectionGradeItemSubmission {
         submission.submittedById = submittedById;
         return submission;
     }
+
+    public boolean isPending() {
+        return status == GradeItemSubmissionStatus.PENDING_AUTHORIZATION;
+    }
+
+    public void resubmit(LocalDateTime at, Long personId) {
+        status = GradeItemSubmissionStatus.PENDING_AUTHORIZATION;
+        submittedAt = at;
+        submittedById = personId;
+        returnedAt = null;
+        returnedById = null;
+        returnReason = null;
+    }
+
+    public void returnToDraft(LocalDateTime at, Long personId, String reason) {
+        status = GradeItemSubmissionStatus.RETURNED;
+        returnedAt = at;
+        returnedById = personId;
+        returnReason = reason;
+    }
 }
