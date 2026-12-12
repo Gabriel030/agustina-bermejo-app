@@ -1,19 +1,18 @@
 package com.red_escuela.backend.enrollment.usecase.enrollmentfee;
 
-import com.red_escuela.backend.enrollment.service.RevokeEnrollmentFeeExemptionTransaction;
+import com.red_escuela.backend.enrollment.api.EnrollmentFeeExemptionAuthorizationPort;
 import com.red_escuela.backend.shared.UseCase;
 
 @UseCase
 public class RevokeEnrollmentFeeExemptionService implements RevokeEnrollmentFeeExemptionUseCase {
+    private final EnrollmentFeeExemptionAuthorizationPort authorizationPort;
 
-    private final RevokeEnrollmentFeeExemptionTransaction revokeEnrollmentFeeExemptionTransaction;
-
-    public RevokeEnrollmentFeeExemptionService(RevokeEnrollmentFeeExemptionTransaction revokeEnrollmentFeeExemptionTransaction) {
-        this.revokeEnrollmentFeeExemptionTransaction = revokeEnrollmentFeeExemptionTransaction;
+    public RevokeEnrollmentFeeExemptionService(EnrollmentFeeExemptionAuthorizationPort authorizationPort) {
+        this.authorizationPort = authorizationPort;
     }
 
     @Override
-    public void revoke(Long exemptionId, String notes) {
-        revokeEnrollmentFeeExemptionTransaction.revoke(exemptionId, notes);
+    public Long revoke(Long exemptionId, String notes) {
+        return authorizationPort.requestRevocation(exemptionId, notes).authorizationRequestId();
     }
 }

@@ -7,6 +7,7 @@ import com.red_escuela.backend.enrollment.repository.EnrollmentFeeExemptionRepos
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.red_escuela.backend.enrollment.exception.EnrollmentFeeExemptionNotFoundException;
 import java.util.List;
 
 @Component
@@ -29,5 +30,10 @@ public class EnrollmentFeeReader {
     public List<EnrollmentFeeExemptionResponse> listExemptions(Long programEnrollmentId) {
         return exemptionRepository.findByProgramEnrollmentIdOrderByGrantedAtDesc(programEnrollmentId).stream()
                 .map(EnrollmentFeeExemptionResponse::from).toList();
+    }
+
+    @Transactional(readOnly = true)
+    public EnrollmentFeeExemptionResponse getExemption(Long exemptionId) {
+        return EnrollmentFeeExemptionResponse.from(exemptionRepository.findById(exemptionId).orElseThrow(() -> new EnrollmentFeeExemptionNotFoundException(exemptionId)));
     }
 }

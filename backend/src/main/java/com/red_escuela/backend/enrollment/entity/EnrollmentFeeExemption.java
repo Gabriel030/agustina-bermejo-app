@@ -52,6 +52,12 @@ public class EnrollmentFeeExemption {
     @Column(name = "revocation_notes", length = 500)
     private String revocationNotes;
 
+    @Column(name = "granted_authorization_request_id")
+    private Long grantedAuthorizationRequestId;
+
+    @Column(name = "revoked_authorization_request_id")
+    private Long revokedAuthorizationRequestId;
+
     public boolean isActive() {
         return revokedAt == null;
     }
