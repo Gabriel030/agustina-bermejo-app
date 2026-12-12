@@ -71,6 +71,10 @@ public class ProgramEnrollmentFinder {
         return programEnrollmentRepository.findByStudentId(studentId).stream().map(ProgramEnrollment::getId).toList();
     }
 
+    public List<Long> findIdsByStudentIdAndProgramId(Long studentId, Long programId) {
+        return programEnrollmentRepository.findIdsByStudentIdAndProgramId(studentId, programId);
+    }
+
     public List<ProgramEnrollment> findByStudent(Long studentId) {
         return programEnrollmentRepository.findByStudentId(studentId);
     }
