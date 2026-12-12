@@ -50,10 +50,13 @@ public class DemoProgramBillingSeedStep implements DemoSeedStep {
     private final Map<String, List<Long>> sectionIds = new LinkedHashMap<>();
     private final Map<String, Long> pendingReceiptIds = new LinkedHashMap<>();
     private final List<String> activeStudents = new ArrayList<>();
+    private final List<DemoBillingTimelineParticipant> participants;
     private DemoBillingLedger ledger;
 
     public DemoProgramBillingSeedStep(DemoSeedSession session, DemoClock clock, JdbcTemplate jdbcTemplate, CurrentBillingModePort billingMode,
-                                      DemoStudentIdentityCompleter identityCompleter) {
+                                      DemoStudentIdentityCompleter identityCompleter,
+                                      List<DemoBillingTimelineParticipant> participants) {
+        this.participants = participants;
         this.session = session;
         this.clock = clock;
         this.jdbcTemplate = jdbcTemplate;
@@ -245,9 +248,11 @@ public class DemoProgramBillingSeedStep implements DemoSeedStep {
     private void runMonth(YearMonth month) {
         travelTo(month.atDay(1));
         closeNight();
+        participants.forEach(participant -> participant.beforeIssuance(month));
         issueMonthlyInvoices(month);
         travelTo(month.atDay(5));
         collectPayments(month);
+        participants.forEach(participant -> participant.afterCollections(month));
         for (DatedEvent event : eventsOf(month)) {
             travelTo(event.date());
             event.action().run();

@@ -88,7 +88,7 @@ class DemoProgramBillingSeedIT extends AbstractFullDemoSeedIT {
     void noEnrollmentHasTwoActiveLinesForTheSamePeriodAndConcept() {
         List<Map<String, Object>> duplicates = jdbcTemplate.queryForList("""
                 select l.program_enrollment_id, l.period, l.fee_type, count(*) c from invoice_line l join invoice i on i.id = l.invoice_id
-                where %s and l.program_enrollment_id is not null group by 1,2,3 having count(*) > 1""".formatted(ACTIVE));
+                where %s and l.program_enrollment_id is not null and l.fee_type <> 'LATE_FEE' group by 1,2,3 having count(*) > 1""".formatted(ACTIVE));
         assertThat(duplicates).isEmpty();
         assertThat(count("select count(*) from (select period from monthly_invoice_run where mode = 'REAL' and status <> 'FAILED' group by period having count(*) > 1) x"))
                 .isZero();
@@ -146,8 +146,8 @@ class DemoProgramBillingSeedIT extends AbstractFullDemoSeedIT {
 
     @Test
     void receiptsAreApprovedRejectedAndPending() {
-        assertThat(count("select count(*) from bank_transfer_receipt where status = 'REJECTED'")).isEqualTo(1);
-        assertThat(count("select count(*) from bank_transfer_receipt where status = 'PENDING_REVIEW'")).isEqualTo(1);
+        assertThat(count("select count(*) from bank_transfer_receipt r where r.status = 'REJECTED' and exists (select 1 from invoice_line l where l.invoice_id = r.invoice_id and l.program_enrollment_id is not null)")).isEqualTo(1);
+        assertThat(count("select count(*) from bank_transfer_receipt r where r.status = 'PENDING_REVIEW' and exists (select 1 from invoice_line l where l.invoice_id = r.invoice_id and l.program_enrollment_id is not null)")).isEqualTo(1);
         assertThat(count("select count(*) from bank_transfer_receipt where status = 'APPROVED'")).isGreaterThanOrEqualTo(10);
         assertThat(lines("lisandro.vera", "MONTHLY_INSTALLMENT", "PAYMENT_UNDER_REVIEW")).isEqualTo(1);
     }

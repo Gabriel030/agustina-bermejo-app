@@ -517,7 +517,7 @@ jobs:
 
       - name: Run the demo seed tests that the shards skip
         working-directory: backend
-        run: ./mvnw -B test -Dtest=DemoSeedIT,DemoEducationalSeedIT,DemoFullSeedIT -Dtest.exploration=nightly -Dtest.excludedGroups=none -Dsurefire.failIfNoSpecifiedTests=false -Darchunit.freeze.store.default.allowStoreUpdate=false
+        run: ./mvnw -B test -Dtest=DemoSeedIT,DemoEducationalSeedIT,DemoFullSeedIT,DemoCourseBillingSeedIT -Dtest.exploration=nightly -Dtest.excludedGroups=none -Dsurefire.failIfNoSpecifiedTests=false -Darchunit.freeze.store.default.allowStoreUpdate=false
 
   backend:
     runs-on: ubuntu-latest
