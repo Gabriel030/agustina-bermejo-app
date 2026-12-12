@@ -6,7 +6,8 @@ import com.red_escuela.backend.evaluation.dto.GradePublicationHistoryRow;
 import com.red_escuela.backend.evaluation.dto.GradePublicationInboxFilter;
 import com.red_escuela.backend.evaluation.dto.GradePublicationInboxRow;
 import com.red_escuela.backend.evaluation.dto.GradePublicationInboxSummary;
-import com.red_escuela.backend.evaluation.dto.GradePublicationSlotRequest;
+import com.red_escuela.backend.evaluation.dto.GradePublicationSlotQuery;
+import com.red_escuela.backend.evaluation.exception.GradePublicationSlotIncompleteException;
 import com.red_escuela.backend.evaluation.repository.GradePublicationInboxRepository;
 import com.red_escuela.backend.shared.persistence.LikePatterns;
 import org.springframework.stereotype.Service;
@@ -45,7 +46,8 @@ public class GradePublicationInboxReader {
                 .toList();
     }
 
-    public List<GradePublicationDetailRow> detail(GradePublicationSlotRequest slot) {
+    public List<GradePublicationDetailRow> detail(GradePublicationSlotQuery slot) {
+        requireComplete(slot);
         sectionFinder.requireExists(slot.sectionKind(), slot.sectionId());
         return repository.findDetail(slot.sectionKind().name(), slot.sectionId(), slot.gradeType().name(), slot.sequenceNumber())
                 .stream()
@@ -53,12 +55,20 @@ public class GradePublicationInboxReader {
                 .toList();
     }
 
-    public List<GradePublicationHistoryRow> history(GradePublicationSlotRequest slot) {
+    public List<GradePublicationHistoryRow> history(GradePublicationSlotQuery slot) {
+        requireComplete(slot);
         sectionFinder.requireExists(slot.sectionKind(), slot.sectionId());
         return repository.findHistory(slot.sectionKind().name(), slot.sectionId(), slot.gradeType().name(), slot.sequenceNumber())
                 .stream()
                 .map(row -> new GradePublicationHistoryRow(row.getAction(), row.getActorPersonId(), row.getActorName(),
                         row.getOccurredAt(), row.getReason()))
                 .toList();
+    }
+
+    private static void requireComplete(GradePublicationSlotQuery slot) {
+        if (slot.sectionKind() == null || slot.sectionId() == null || slot.gradeType() == null
+                || slot.sequenceNumber() == null || slot.sequenceNumber() < 1) {
+            throw new GradePublicationSlotIncompleteException();
+        }
     }
 }

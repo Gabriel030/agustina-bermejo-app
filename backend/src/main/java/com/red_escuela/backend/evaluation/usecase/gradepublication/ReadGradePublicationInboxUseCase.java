@@ -5,7 +5,7 @@ import com.red_escuela.backend.evaluation.dto.GradePublicationHistoryRow;
 import com.red_escuela.backend.evaluation.dto.GradePublicationInboxFilter;
 import com.red_escuela.backend.evaluation.dto.GradePublicationInboxRow;
 import com.red_escuela.backend.evaluation.dto.GradePublicationInboxSummary;
-import com.red_escuela.backend.evaluation.dto.GradePublicationSlotRequest;
+import com.red_escuela.backend.evaluation.dto.GradePublicationSlotQuery;
 
 import java.util.List;
 
@@ -14,7 +14,7 @@ public interface ReadGradePublicationInboxUseCase {
 
     List<GradePublicationInboxRow> pending(GradePublicationInboxFilter filter);
 
-    List<GradePublicationDetailRow> detail(GradePublicationSlotRequest slot);
+    List<GradePublicationDetailRow> detail(GradePublicationSlotQuery slot);
 
-    List<GradePublicationHistoryRow> history(GradePublicationSlotRequest slot);
+    List<GradePublicationHistoryRow> history(GradePublicationSlotQuery slot);
 }

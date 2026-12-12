@@ -9268,6 +9268,28 @@
         "required" : [ "enabled", "pendingCount" ],
         "type" : "object"
       },
+      "GradePublicationSlotQuery" : {
+        "properties" : {
+          "gradeType" : {
+            "enum" : [ "EXAM", "TP", "FINAL" ],
+            "type" : "string"
+          },
+          "sectionId" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "sectionKind" : {
+            "enum" : [ "PROGRAM", "COURSE" ],
+            "type" : "string"
+          },
+          "sequenceNumber" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "gradeType", "sectionId", "sectionKind", "sequenceNumber" ],
+        "type" : "object"
+      },
       "GradePublicationSlotRequest" : {
         "properties" : {
           "gradeType" : {
@@ -62112,7 +62134,7 @@
           "name" : "slot",
           "required" : true,
           "schema" : {
-            "$ref" : "#/components/schemas/GradePublicationSlotRequest"
+            "$ref" : "#/components/schemas/GradePublicationSlotQuery"
           }
         } ],
         "responses" : {
@@ -62251,7 +62273,7 @@
           "name" : "slot",
           "required" : true,
           "schema" : {
-            "$ref" : "#/components/schemas/GradePublicationSlotRequest"
+            "$ref" : "#/components/schemas/GradePublicationSlotQuery"
           }
         } ],
         "responses" : {

@@ -7,7 +7,7 @@ import com.red_escuela.backend.evaluation.dto.GradePublicationHistoryRow;
 import com.red_escuela.backend.evaluation.dto.GradePublicationInboxFilter;
 import com.red_escuela.backend.evaluation.dto.GradePublicationInboxRow;
 import com.red_escuela.backend.evaluation.dto.GradePublicationInboxSummary;
-import com.red_escuela.backend.evaluation.dto.GradePublicationSlotRequest;
+import com.red_escuela.backend.evaluation.dto.GradePublicationSlotQuery;
 import com.red_escuela.backend.evaluation.usecase.gradepublication.AuthorizeGradeItemsCommand;
 import com.red_escuela.backend.evaluation.usecase.gradepublication.AuthorizeGradeItemsUseCase;
 import com.red_escuela.backend.evaluation.usecase.gradepublication.ReadGradePublicationInboxUseCase;
@@ -52,13 +52,13 @@ public class GradePublicationInboxController {
 
     @GetMapping("/grade-publication/inbox/detail")
     @RequiresPermission(code = "evaluation.authorize_grade_publication")
-    public List<GradePublicationDetailRow> detail(@Valid GradePublicationSlotRequest slot) {
+    public List<GradePublicationDetailRow> detail(GradePublicationSlotQuery slot) {
         return readUseCase.detail(slot);
     }
 
     @GetMapping("/grade-publication/inbox/history")
     @RequiresPermission(code = "evaluation.authorize_grade_publication")
-    public List<GradePublicationHistoryRow> history(@Valid GradePublicationSlotRequest slot) {
+    public List<GradePublicationHistoryRow> history(GradePublicationSlotQuery slot) {
         return readUseCase.history(slot);
     }
 

@@ -1,6 +1,5 @@
 package com.red_escuela.backend.evaluation.specialist;
 
-import com.red_escuela.backend.academicstructure.api.SectionFinder;
 import com.red_escuela.backend.academicstructure.domain.SectionKind;
 import com.red_escuela.backend.evaluation.dto.AuthorizeGradeItemsRequest;
 import com.red_escuela.backend.evaluation.dto.AuthorizedGradeItemsSummary;
@@ -24,18 +23,15 @@ import java.util.List;
 @Service
 public class SectionGradeItemAuthorizer {
 
-    private final SectionFinder sectionFinder;
     private final SectionGradeItemPublisher publisher;
     private final SectionGradeItemSubmissionRepository submissionRepository;
     private final SectionGradeItemSubmissionAuditRepository auditRepository;
     private final Clock clock;
 
-    public SectionGradeItemAuthorizer(SectionFinder sectionFinder,
-                                      SectionGradeItemPublisher publisher,
+    public SectionGradeItemAuthorizer(SectionGradeItemPublisher publisher,
                                       SectionGradeItemSubmissionRepository submissionRepository,
                                       SectionGradeItemSubmissionAuditRepository auditRepository,
                                       Clock clock) {
-        this.sectionFinder = sectionFinder;
         this.publisher = publisher;
         this.submissionRepository = submissionRepository;
         this.auditRepository = auditRepository;
@@ -68,7 +64,6 @@ public class SectionGradeItemAuthorizer {
 
     private PublishedGradesSummary authorize(
             SectionKind kind, Long sectionId, Long personId, GradeItemType type, Integer sequenceNumber) {
-        sectionFinder.requireExists(kind, sectionId);
         SectionGradeItemSubmission submission = submissionRepository
                 .findBySectionKindAndSectionIdAndGradeItemTypeAndSequenceNumber(kind, sectionId, type, sequenceNumber)
                 .filter(SectionGradeItemSubmission::isPending)

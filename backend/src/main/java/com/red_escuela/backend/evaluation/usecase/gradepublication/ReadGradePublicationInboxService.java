@@ -5,7 +5,7 @@ import com.red_escuela.backend.evaluation.dto.GradePublicationHistoryRow;
 import com.red_escuela.backend.evaluation.dto.GradePublicationInboxFilter;
 import com.red_escuela.backend.evaluation.dto.GradePublicationInboxRow;
 import com.red_escuela.backend.evaluation.dto.GradePublicationInboxSummary;
-import com.red_escuela.backend.evaluation.dto.GradePublicationSlotRequest;
+import com.red_escuela.backend.evaluation.dto.GradePublicationSlotQuery;
 import com.red_escuela.backend.evaluation.specialist.GradePublicationInboxReader;
 import com.red_escuela.backend.shared.UseCase;
 
@@ -31,12 +31,12 @@ public class ReadGradePublicationInboxService implements ReadGradePublicationInb
     }
 
     @Override
-    public List<GradePublicationDetailRow> detail(GradePublicationSlotRequest slot) {
+    public List<GradePublicationDetailRow> detail(GradePublicationSlotQuery slot) {
         return reader.detail(slot);
     }
 
     @Override
-    public List<GradePublicationHistoryRow> history(GradePublicationSlotRequest slot) {
+    public List<GradePublicationHistoryRow> history(GradePublicationSlotQuery slot) {
         return reader.history(slot);
     }
 }
