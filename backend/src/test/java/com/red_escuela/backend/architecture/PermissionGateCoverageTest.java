@@ -32,6 +32,7 @@ class PermissionGateCoverageTest {
     private static final Set<String> CONTROLLERS_FIXED_BY_ROLE = Set.of(
             ROOT + ".platform.controller.PlatformAuditLogController",
             ROOT + ".platform.controller.PlatformFeatureController",
+            ROOT + ".platform.controller.PlatformInstituteController",
             ROOT + ".platform.controller.PlatformProvisioningController",
             ROOT + ".evaluation.controller.MeSectionEvaluationConfigController",
             ROOT + ".evaluation.controller.MeTeachingSectionProgressController");
@@ -47,6 +48,7 @@ class PermissionGateCoverageTest {
             ROOT + ".identity.controller.PersonController",
             ROOT + ".identity.controller.VerifyEmailController",
             ROOT + ".platform.controller.ModulesController",
+            ROOT + ".platform.controller.InstituteSyncController",
             ROOT + ".notification.controller.MeNotificationController",
             ROOT + ".notification.broadcast.controller.ContactConsentController",
             ROOT + ".notification.broadcast.controller.PublicUnsubscribeController",
