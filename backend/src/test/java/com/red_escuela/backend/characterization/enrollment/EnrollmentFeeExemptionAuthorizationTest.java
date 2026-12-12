@@ -13,7 +13,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-@Tag("D-556")
+@Tag("D-557")
 class EnrollmentFeeExemptionAuthorizationTest extends EnrollmentFeeP4Support {
     private static final String REASON = "Plan de pago acordado con el alumno";
 
