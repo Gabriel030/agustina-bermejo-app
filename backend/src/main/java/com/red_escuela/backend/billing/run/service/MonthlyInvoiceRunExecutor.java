@@ -155,7 +155,27 @@ public class MonthlyInvoiceRunExecutor {
                 counters.getOrDefault(MonthlyInvoiceRunItemResult.ISSUED, 0), counters.getOrDefault(MonthlyInvoiceRunItemResult.NOT_APPLICABLE, 0),
                 counters.getOrDefault(MonthlyInvoiceRunItemResult.ALREADY_ISSUED, 0), failed);
         refreshConfigurationAlerts(period);
+        alertEnrollmentsWithoutItemOf(finished, period, processed);
         return finished;
+    }
+
+    private void alertEnrollmentsWithoutItemOf(MonthlyInvoiceRun finished, YearMonth period, Set<EnrollmentKey> processed) {
+        if (finished.getStatus() != MonthlyInvoiceRunStatus.COMPLETED) {
+            return;
+        }
+        try {
+            int[] withoutItem = {0};
+            candidateFinder.forEachMonthlyCandidate(period, (type, enrollmentId) -> {
+                if (!processed.contains(new EnrollmentKey(type, enrollmentId))) {
+                    withoutItem[0]++;
+                }
+            });
+            if (withoutItem[0] > 0) {
+                log.error("ALERTA_FACTURACION tipo=INSCRIPCION_SIN_ITEM periodo={} corrida={} cantidad={}", period, finished.getId(), withoutItem[0]);
+            }
+        } catch (RuntimeException e) {
+            log.error("Falló el control de inscripciones sin ítem de la corrida mensual: periodo={}", period, e);
+        }
     }
 
     private void refreshConfigurationAlerts(YearMonth period) {

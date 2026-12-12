@@ -102,6 +102,45 @@ class NoDoubleChargeMultiYearIT extends AbstractInvoiceSequenceTest {
     }
 
     @Test
+    void twoThreadsRunningTheMonthlyJobAtTheSameTimeLeaveOneCompleteRealRunWithoutRerunningTheJob() throws Exception {
+        deleteEveryMonthlyRunLeftByOtherTests();
+        Fleet fleet = newFleet();
+        ExecutorService pool = Executors.newFixedThreadPool(2);
+        try {
+            for (YearMonth month = FIRST; !month.isAfter(LAST); month = month.plusMonths(1)) {
+                today(month.atDay(1));
+                job.completeTheNightOf(month.atDay(1));
+                runTwoThreadsAtOnce(pool, month);
+                assertThat(realRunStatusesOf(month)).as("real runs of %s", month).containsExactly("COMPLETED");
+                assertThat(failedItemsOf(month)).as("failed items of %s", month).isZero();
+                assertThat(invariantChecker.aStudentIsChargedEachConceptOnlyOncePerProgramAndPeriod()).isEmpty();
+            }
+        } finally {
+            pool.shutdownNow();
+        }
+
+        assertExpectedSequences(fleet);
+        assertNothingIsChargedTwice(fleet);
+    }
+
+    private void deleteEveryMonthlyRunLeftByOtherTests() {
+        jdbcTemplate.update("delete from monthly_invoice_run_item_attempt");
+        jdbcTemplate.update("delete from monthly_invoice_run_item");
+        jdbcTemplate.update("delete from monthly_invoice_run");
+    }
+
+    private List<String> realRunStatusesOf(YearMonth month) {
+        return jdbcTemplate.queryForList("select status from monthly_invoice_run where period = ? and mode = 'REAL'", String.class, month.atDay(1));
+    }
+
+    private Integer failedItemsOf(YearMonth month) {
+        return jdbcTemplate.queryForObject("""
+                select count(*) from monthly_invoice_run_item i join monthly_invoice_run r on r.id = i.monthly_invoice_run_id
+                where r.period = ? and r.mode = 'REAL' and i.result in ('FAILED', 'RETRIES_EXHAUSTED')
+                """, Integer.class, month.atDay(1));
+    }
+
+    @Test
     void replacementRunsOfPastMonthsNeverReissueAnInstallmentAlreadyIssued() {
         Fleet fleet = newFleet();
         runEveryMonth(FIRST, YearMonth.of(2025, 12), () -> { });
