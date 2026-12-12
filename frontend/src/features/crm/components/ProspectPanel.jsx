@@ -1,9 +1,10 @@
 import { useState } from 'react';
-import { ClipboardPlus, MessageSquarePlus } from 'lucide-react';
+import { ClipboardPlus, Lock, MessageSquarePlus, TriangleAlert } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { toast } from '@/components/ui/toast-store';
 import { Skeleton } from '@/components/Skeleton';
 import { StatusPill } from '@/components/StatusPill';
@@ -12,6 +13,7 @@ import { LoadErrorState } from '@/components/LoadErrorState';
 import { describeError } from '@/api/describeError';
 import { formatearFecha } from '@/lib/comisiones';
 import { ContactDialog } from '@/features/crm/components/ContactDialog';
+import { CrmNoAccess } from '@/features/crm/components/CrmNoAccess';
 import { TaskDialog } from '@/features/crm/components/TaskDialog';
 import {
   useChangeFollowUp,
@@ -25,122 +27,32 @@ import {
   SELECTABLE_STAGES,
   SOURCE_LABEL,
   STAGE_LABEL,
-  STAGE_TONE,
-  fullName,
   totalPagesOf,
 } from '@/features/crm/lib/prospectCrm';
 
 const SELECT_CLASS = 'max-md:[&_select]:h-11';
+const STALE_CODES = ['PROSPECT_FOLLOW_UP_STALE', 'PROSPECT_ALREADY_ASSIGNED'];
 
-function FollowUpForm({ prospectId, followUp, assignees, canManage, currentPersonId }) {
-  const [stage, setStage] = useState(followUp.stage);
-  const [source, setSource] = useState(followUp.source ?? '');
-  const [assigneeId, setAssigneeId] = useState(followUp.assignedPersonId ? String(followUp.assignedPersonId) : '');
-  const [version, setVersion] = useState(followUp.version);
-  const [conflict, setConflict] = useState(false);
-  const [error, setError] = useState(null);
-  const change = useChangeFollowUp(prospectId);
-  const claim = useClaimProspect(prospectId);
-  const closed = followUp.stage === 'ENROLLED' || followUp.stage === 'LOST';
-  const unassigned = !followUp.assignedPersonId;
-  const dirty =
-    stage !== followUp.stage ||
-    source !== (followUp.source ?? '') ||
-    assigneeId !== (followUp.assignedPersonId ? String(followUp.assignedPersonId) : '');
+function toForm(followUp) {
+  return {
+    stage: followUp.stage,
+    source: followUp.source ?? '',
+    assigneeId: followUp.assignedPersonId ? String(followUp.assignedPersonId) : '',
+    version: followUp.version,
+  };
+}
 
-  function handleFailure(e) {
-    const described = describeError(e);
-    if (e?.code === 'PROSPECT_FOLLOW_UP_STALE' || e?.code === 'PROSPECT_ALREADY_ASSIGNED') setConflict(true);
-    setError(described.message);
-  }
-
-  async function save() {
-    setError(null);
-    try {
-      const saved = await change.mutateAsync({
-        stage,
-        source: source || null,
-        assignedPersonId: assigneeId ? Number(assigneeId) : null,
-        version,
-      });
-      setVersion(saved.version);
-      toast.success('Seguimiento guardado');
-    } catch (e) {
-      handleFailure(e);
-    }
-  }
-
-  async function take() {
-    setError(null);
-    try {
-      const saved = await claim.mutateAsync({ version });
-      setVersion(saved.version);
-      setAssigneeId(String(saved.assignedPersonId));
-      toast.success('Ahora sos responsable de este interesado');
-    } catch (e) {
-      handleFailure(e);
-    }
-  }
-
-  const disabled = !canManage || closed;
-
+function Notice({ icon: Icon, tone = 'info', children }) {
+  const toneClass = tone === 'warning' ? 'bg-tone-warning-bg text-tone-warning-fg' : 'bg-tone-accent-bg text-tone-accent-fg';
   return (
-    <section aria-labelledby="follow-up-title" className="flex flex-col gap-3">
-      <h3 id="follow-up-title" className="font-heading text-size-14 font-semibold text-ink">Seguimiento</h3>
-      <div className="flex flex-col gap-1.5">
-        <Label htmlFor="follow-up-stage">Etapa</Label>
-        <NativeSelect id="follow-up-stage" className={SELECT_CLASS} value={stage} disabled={disabled} onChange={(e) => setStage(e.target.value)}>
-          {closed && <NativeSelectOption value={followUp.stage}>{STAGE_LABEL[followUp.stage]}</NativeSelectOption>}
-          {SELECTABLE_STAGES.map((value) => (
-            <NativeSelectOption key={value} value={value}>{STAGE_LABEL[value]}</NativeSelectOption>
-          ))}
-        </NativeSelect>
-      </div>
-      <div className="flex flex-col gap-1.5">
-        <Label htmlFor="follow-up-source">Origen</Label>
-        <NativeSelect id="follow-up-source" className={SELECT_CLASS} value={source} disabled={disabled} onChange={(e) => setSource(e.target.value)}>
-          <NativeSelectOption value="">Sin origen</NativeSelectOption>
-          {Object.entries(SOURCE_LABEL).map(([value, label]) => (
-            <NativeSelectOption key={value} value={value}>{label}</NativeSelectOption>
-          ))}
-        </NativeSelect>
-      </div>
-      <div className="flex flex-col gap-1.5">
-        <Label htmlFor="follow-up-assignee">Responsable</Label>
-        <NativeSelect id="follow-up-assignee" className={SELECT_CLASS} value={assigneeId} disabled={disabled} onChange={(e) => setAssigneeId(e.target.value)}>
-          <NativeSelectOption value="">Sin responsable</NativeSelectOption>
-          {assignees.map((person) => (
-            <NativeSelectOption key={person.id} value={person.id}>{person.apellido}, {person.nombre}</NativeSelectOption>
-          ))}
-        </NativeSelect>
-      </div>
-      {error && (
-        <div role="alert" className="flex flex-col gap-2 rounded-control bg-tone-warning-bg p-3 text-size-13 text-tone-warning-fg">
-          <span>{error}</span>
-          {conflict && (
-            <Button type="button" variant="outline" className="self-start max-md:h-11" onClick={() => followUp.reload()}>
-              Recargar
-            </Button>
-          )}
-        </div>
-      )}
-      {canManage && !closed && (
-        <div className="flex flex-wrap gap-2">
-          {unassigned && currentPersonId && (
-            <Button type="button" variant="outline" className="max-md:h-11" disabled={claim.isPending || conflict} onClick={take}>
-              Tomar este interesado
-            </Button>
-          )}
-          <Button type="button" className="max-md:h-11" disabled={!dirty || change.isPending || conflict} onClick={save}>
-            Guardar
-          </Button>
-        </div>
-      )}
-    </section>
+    <div className={`flex items-start gap-2 rounded-control p-3 text-size-13 ${toneClass}`}>
+      <Icon className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+      <div className="flex flex-col gap-2">{children}</div>
+    </div>
   );
 }
 
-function ContactsList({ prospectId }) {
+function ContactsTimeline({ prospectId }) {
   const [page, setPage] = useState(0);
   const contacts = useProspectContacts(prospectId, page);
   if (contacts.isLoading) return <Skeleton className="h-16 w-full" />;
@@ -149,22 +61,25 @@ function ContactsList({ prospectId }) {
   if (!items.length) return <p className="text-size-13 text-ink-soft">Todavía no hay contactos registrados.</p>;
   return (
     <>
-      <ul className="flex flex-col gap-2">
+      <ol className="flex flex-col gap-3">
         {items.map((contact) => (
-          <li key={contact.id} className="flex flex-col gap-0.5 rounded-control border border-border p-2.5">
-            <span className="text-size-12 text-ink-soft">
-              {CONTACT_TYPE_LABEL[contact.type] ?? contact.type} · {contact.authorName} · {formatearFecha(contact.createdAt)}
-            </span>
-            <span className="whitespace-pre-wrap text-size-13 text-ink">{contact.note}</span>
+          <li key={contact.id} className="flex gap-3 border-l-2 border-border pl-3">
+            <div className="flex min-w-0 flex-col gap-0.5">
+              <span className="text-size-13 text-ink">
+                <b>{CONTACT_TYPE_LABEL[contact.type] ?? contact.type}</b>
+                <span className="text-ink-soft"> · {contact.authorName} · {formatearFecha(contact.createdAt)}</span>
+              </span>
+              <span className="whitespace-pre-wrap text-size-13 text-ink">{contact.note}</span>
+            </div>
           </li>
         ))}
-      </ul>
+      </ol>
       <Paginador page={page + 1} totalPages={totalPagesOf(contacts.data)} onChange={(next) => setPage(next - 1)} />
     </>
   );
 }
 
-function TasksList({ prospectId }) {
+function TasksTimeline({ prospectId }) {
   const [page, setPage] = useState(0);
   const tasks = useProspectTasks(prospectId, page);
   if (tasks.isLoading) return <Skeleton className="h-16 w-full" />;
@@ -173,9 +88,9 @@ function TasksList({ prospectId }) {
   if (!items.length) return <p className="text-size-13 text-ink-soft">No hay tareas para este interesado.</p>;
   return (
     <>
-      <ul className="flex flex-col gap-2">
+      <ol className="flex flex-col gap-3">
         {items.map((task) => (
-          <li key={task.id} className="flex flex-col gap-1 rounded-control border border-border p-2.5">
+          <li key={task.id} className="flex flex-col gap-1 border-l-2 border-border pl-3">
             <span className="text-size-13 text-ink">{task.description}</span>
             <span className="flex flex-wrap items-center gap-2 text-size-12 text-ink-soft">
               Vence {formatearFecha(task.dueDate)} · {task.assignedPersonName}
@@ -189,8 +104,149 @@ function TasksList({ prospectId }) {
             </span>
           </li>
         ))}
-      </ul>
+      </ol>
       <Paginador page={page + 1} totalPages={totalPagesOf(tasks.data)} onChange={(next) => setPage(next - 1)} />
+    </>
+  );
+}
+
+function PanelContent({ prospectId, followUp, reload, assignees, canManage, currentPersonId, onContact, onTask }) {
+  const [form, setForm] = useState(() => toForm(followUp));
+  const [conflict, setConflict] = useState(false);
+  const [error, setError] = useState(null);
+  const change = useChangeFollowUp(prospectId);
+  const claim = useClaimProspect(prospectId);
+  const closed = followUp.stage === 'ENROLLED' || followUp.stage === 'LOST';
+  const unassigned = !form.assigneeId;
+  const base = toForm(followUp);
+  const dirty = form.stage !== base.stage || form.source !== base.source || form.assigneeId !== base.assigneeId;
+  const disabled = !canManage || closed || conflict;
+
+  function setField(field, value) {
+    setForm((current) => ({ ...current, [field]: value }));
+  }
+
+  function handleFailure(e) {
+    if (STALE_CODES.includes(e?.code)) {
+      setConflict(true);
+      setError(null);
+      return;
+    }
+    setError(describeError(e).message);
+  }
+
+  async function save() {
+    setError(null);
+    try {
+      const saved = await change.mutateAsync({
+        stage: form.stage,
+        source: form.source || null,
+        assignedPersonId: form.assigneeId ? Number(form.assigneeId) : null,
+        version: form.version,
+      });
+      setForm(toForm(saved));
+      toast.success('Seguimiento guardado');
+    } catch (e) {
+      handleFailure(e);
+    }
+  }
+
+  async function take() {
+    setError(null);
+    try {
+      const saved = await claim.mutateAsync({ version: form.version });
+      setForm(toForm(saved));
+      toast.success('Ahora sos responsable de este interesado');
+    } catch (e) {
+      handleFailure(e);
+    }
+  }
+
+  async function reloadData() {
+    const result = await reload();
+    if (result?.data) setForm(toForm(result.data));
+    setConflict(false);
+    setError(null);
+  }
+
+  return (
+    <>
+      <div className="flex flex-1 flex-col gap-4 overflow-y-auto px-4">
+        {!canManage && (
+          <Notice icon={Lock}>
+            <span>Tu rol puede ver este interesado pero no modificarlo. Para cambiarlo pedile acceso a un Director.</span>
+          </Notice>
+        )}
+        {conflict && (
+          <div role="alert">
+            <Notice icon={TriangleAlert} tone="warning">
+              <b>Otra persona modificó este interesado.</b>
+              <span>Recargá para ver los cambios antes de guardar los tuyos.</span>
+              <Button type="button" variant="outline" size="sm" className="self-start max-md:h-11" onClick={reloadData}>
+                Recargar datos
+              </Button>
+            </Notice>
+          </div>
+        )}
+        {error && <p role="alert" className="text-size-13 text-danger">{error}</p>}
+        <div className="grid gap-3 sm:grid-cols-2">
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="follow-up-stage">Etapa</Label>
+            <NativeSelect id="follow-up-stage" className={SELECT_CLASS} value={form.stage} disabled={disabled} onChange={(e) => setField('stage', e.target.value)}>
+              {closed && <NativeSelectOption value={followUp.stage}>{STAGE_LABEL[followUp.stage]}</NativeSelectOption>}
+              {SELECTABLE_STAGES.map((value) => (
+                <NativeSelectOption key={value} value={value}>{STAGE_LABEL[value]}</NativeSelectOption>
+              ))}
+            </NativeSelect>
+          </div>
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="follow-up-assignee">Responsable</Label>
+            <NativeSelect id="follow-up-assignee" className={SELECT_CLASS} value={form.assigneeId} disabled={disabled} onChange={(e) => setField('assigneeId', e.target.value)}>
+              <NativeSelectOption value="">Sin asignar</NativeSelectOption>
+              {assignees.map((person) => (
+                <NativeSelectOption key={person.id} value={person.id}>{person.apellido}, {person.nombre}</NativeSelectOption>
+              ))}
+            </NativeSelect>
+          </div>
+        </div>
+        {canManage && !closed && unassigned && currentPersonId && (
+          <Button type="button" className="self-start max-md:h-11" disabled={claim.isPending || conflict} onClick={take}>
+            Tomar este interesado
+          </Button>
+        )}
+        <div className="flex flex-col gap-1.5">
+          <Label htmlFor="follow-up-source">Origen</Label>
+          <NativeSelect id="follow-up-source" className={SELECT_CLASS} value={form.source} disabled={disabled} onChange={(e) => setField('source', e.target.value)}>
+            <NativeSelectOption value="">Sin origen</NativeSelectOption>
+            {Object.entries(SOURCE_LABEL).map(([value, label]) => (
+              <NativeSelectOption key={value} value={value}>{label}</NativeSelectOption>
+            ))}
+          </NativeSelect>
+        </div>
+        <Tabs defaultValue="contacts">
+          <TabsList variant="line">
+            <TabsTrigger value="contacts">Contactos</TabsTrigger>
+            <TabsTrigger value="tasks">Tareas</TabsTrigger>
+          </TabsList>
+          <TabsContent value="contacts" className="pt-3">
+            <ContactsTimeline prospectId={prospectId} />
+          </TabsContent>
+          <TabsContent value="tasks" className="pt-3">
+            <TasksTimeline prospectId={prospectId} />
+          </TabsContent>
+        </Tabs>
+      </div>
+      <div className="flex flex-wrap items-center justify-end gap-2 border-t border-border p-4">
+        <Button type="button" variant="outline" className="max-md:h-11" disabled={!canManage} onClick={onContact}>
+          <MessageSquarePlus className="size-4" aria-hidden="true" /> Registrar contacto
+        </Button>
+        <Button type="button" variant="outline" className="max-md:h-11" disabled={!canManage} onClick={onTask}>
+          <ClipboardPlus className="size-4" aria-hidden="true" /> Nueva tarea
+        </Button>
+        <Button type="button" className="max-md:h-11" disabled={!canManage || closed || !dirty || change.isPending || conflict} onClick={save}>
+          Guardar cambios
+        </Button>
+      </div>
     </>
   );
 }
@@ -199,50 +255,32 @@ export function ProspectPanel({ prospect, assignees, canManage, currentPersonId,
   const [contactOpen, setContactOpen] = useState(false);
   const [taskOpen, setTaskOpen] = useState(false);
   const followUp = useProspectFollowUp(prospect?.id);
-  const name = prospect ? fullName(prospect) : '';
+  const name = prospect?.displayName ?? '';
 
   return (
     <>
       <Sheet open={Boolean(prospect)} onOpenChange={(open) => !open && onClose()}>
-        <SheetContent side="right" className="overflow-y-auto p-4 sm:max-w-md">
-          <SheetHeader className="p-0">
+        <SheetContent side="right" className="gap-4 p-0 sm:max-w-md">
+          <SheetHeader className="px-4 pt-4">
             <SheetTitle>{name}</SheetTitle>
-            <SheetDescription>{prospect?.email}</SheetDescription>
+            <SheetDescription>{prospect?.email ?? 'Interesado'}</SheetDescription>
           </SheetHeader>
-          {followUp.isLoading && <Skeleton className="h-40 w-full" />}
-          {followUp.isError && <LoadErrorState bare error={followUp.error} onRetry={followUp.refetch} resource="el seguimiento" />}
+          {followUp.isLoading && <Skeleton className="mx-4 h-40" />}
+          {followUp.isError &&
+            (followUp.error?.status === 403 ? <CrmNoAccess /> : <LoadErrorState bare error={followUp.error} onRetry={followUp.refetch} resource="el seguimiento" />)}
           {followUp.data && (
-            <FollowUpForm
-              key={followUp.data.version}
+            <PanelContent
+              key={`${prospect.id}-${followUp.data.version}`}
               prospectId={prospect.id}
-              followUp={{ ...followUp.data, reload: followUp.refetch }}
+              followUp={followUp.data}
+              reload={followUp.refetch}
               assignees={assignees}
               canManage={canManage}
               currentPersonId={currentPersonId}
+              onContact={() => setContactOpen(true)}
+              onTask={() => setTaskOpen(true)}
             />
           )}
-          <section aria-labelledby="contacts-title" className="flex flex-col gap-2">
-            <div className="flex items-center justify-between gap-2">
-              <h3 id="contacts-title" className="font-heading text-size-14 font-semibold text-ink">Contactos</h3>
-              {canManage && (
-                <Button type="button" variant="outline" size="sm" className="max-md:h-11" onClick={() => setContactOpen(true)}>
-                  <MessageSquarePlus className="size-4" aria-hidden="true" /> Registrar contacto
-                </Button>
-              )}
-            </div>
-            {prospect && <ContactsList prospectId={prospect.id} />}
-          </section>
-          <section aria-labelledby="tasks-title" className="flex flex-col gap-2">
-            <div className="flex items-center justify-between gap-2">
-              <h3 id="tasks-title" className="font-heading text-size-14 font-semibold text-ink">Tareas</h3>
-              {canManage && (
-                <Button type="button" variant="outline" size="sm" className="max-md:h-11" onClick={() => setTaskOpen(true)}>
-                  <ClipboardPlus className="size-4" aria-hidden="true" /> Nueva tarea
-                </Button>
-              )}
-            </div>
-            {prospect && <TasksList prospectId={prospect.id} />}
-          </section>
         </SheetContent>
       </Sheet>
       {prospect && (

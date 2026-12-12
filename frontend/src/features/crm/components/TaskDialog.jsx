@@ -50,23 +50,25 @@ export function TaskDialog({ prospectId, prospectName, assignees, defaultAssigne
             <Label htmlFor="task-description">Qué hay que hacer</Label>
             <Input id="task-description" value={description} maxLength={300} required onChange={(e) => setDescription(e.target.value)} />
           </div>
-          <div className="flex flex-col gap-1.5">
-            <Label htmlFor="task-due">Fecha límite</Label>
-            <Input id="task-due" type="date" value={dueDate} required onChange={(e) => setDueDate(e.target.value)} />
-          </div>
-          <div className="flex flex-col gap-1.5">
-            <Label htmlFor="task-assignee">Responsable</Label>
-            <NativeSelect id="task-assignee" className="max-md:[&_select]:h-11" value={assigneeId} onChange={(e) => setAssigneeId(e.target.value)}>
-              <NativeSelectOption value="">Elegí una persona</NativeSelectOption>
-              {assignees.map((person) => (
-                <NativeSelectOption key={person.id} value={person.id}>{person.apellido}, {person.nombre}</NativeSelectOption>
-              ))}
-            </NativeSelect>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor="task-due">Fecha</Label>
+              <Input id="task-due" type="date" value={dueDate} required onChange={(e) => setDueDate(e.target.value)} />
+            </div>
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor="task-assignee">Responsable</Label>
+              <NativeSelect id="task-assignee" className="max-md:[&_select]:h-11" value={assigneeId} onChange={(e) => setAssigneeId(e.target.value)}>
+                <NativeSelectOption value="">Elegí una persona</NativeSelectOption>
+                {assignees.map((person) => (
+                  <NativeSelectOption key={person.id} value={person.id}>{person.apellido}, {person.nombre}</NativeSelectOption>
+                ))}
+              </NativeSelect>
+            </div>
           </div>
           {error && <p role="alert" className="text-size-13 text-danger">{error}</p>}
           <DialogFooter>
             <Button type="button" variant="outline" className="max-md:h-11" onClick={() => close(false)}>Cancelar</Button>
-            <Button type="submit" className="max-md:h-11" disabled={create.isPending || !ready}>Crear tarea</Button>
+            <Button type="submit" className="max-md:h-11" disabled={create.isPending || !ready}>Guardar</Button>
           </DialogFooter>
         </form>
       </DialogContent>

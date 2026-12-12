@@ -67,8 +67,8 @@ describe('Interesados', () => {
 
     expect(await screen.findByText('Gómez, Ana')).toBeInTheDocument();
     expect(within(screen.getByRole('table')).getByText('Nuevo')).toBeInTheDocument();
-    expect(within(screen.getByRole('table')).getByText('Sitio web')).toBeInTheDocument();
-    expect(screen.getByText('Sin responsable')).toBeInTheDocument();
+    expect(within(screen.getByRole('table')).getByText('Web')).toBeInTheDocument();
+    expect(screen.getByText('Sin asignar')).toBeInTheDocument();
   });
 
   it('sends the filters chosen by the user to the API', async () => {
@@ -83,8 +83,8 @@ describe('Interesados', () => {
     renderPage();
     await screen.findByText('Gómez, Ana');
 
-    await userEvent.selectOptions(screen.getByLabelText('Filtrar por etapa'), 'MEETING');
-    await userEvent.selectOptions(screen.getByLabelText('Filtrar por origen'), 'REFERRAL');
+    await userEvent.selectOptions(screen.getByLabelText('Etapa'), 'MEETING');
+    await userEvent.selectOptions(screen.getByLabelText('Origen'), 'REFERRAL');
     await userEvent.click(screen.getByRole('button', { name: 'Mis interesados' }));
 
     await waitFor(() => {
@@ -103,7 +103,7 @@ describe('Interesados', () => {
     expect(await screen.findByText('Todavía no hay interesados')).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'Mis interesados' }));
     expect(await screen.findByText('Ningún interesado coincide')).toBeInTheDocument();
-    await userEvent.click(screen.getByRole('button', { name: 'Quitar filtros' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Borrar filtros' }));
     expect(await screen.findByText('Todavía no hay interesados')).toBeInTheDocument();
   });
 
@@ -120,7 +120,7 @@ describe('Interesados', () => {
     server.use(http.get(`${API}/prospects`, () => new HttpResponse(null, { status: 403 })));
     renderPage();
 
-    expect(await screen.findByText('No tenés acceso a esta pantalla')).toBeInTheDocument();
+    expect(await screen.findByText('No tenés acceso al CRM')).toBeInTheDocument();
   });
 
   it('opens the panel with follow-up, contacts and tasks', async () => {
@@ -132,7 +132,8 @@ describe('Interesados', () => {
     const panel = await screen.findByRole('dialog');
     expect(await within(panel).findByLabelText('Etapa')).toHaveValue('NEW');
     expect(within(panel).getByText('Todavía no hay contactos registrados.')).toBeInTheDocument();
-    expect(within(panel).getByText('No hay tareas para este interesado.')).toBeInTheDocument();
+    await userEvent.click(within(panel).getByRole('tab', { name: 'Tareas' }));
+    expect(await within(panel).findByText('No hay tareas para este interesado.')).toBeInTheDocument();
   });
 
   it('takes the prospect and shows the new responsible', async () => {
@@ -150,7 +151,8 @@ describe('Interesados', () => {
     await userEvent.click(await screen.findByRole('button', { name: 'Tomar este interesado' }));
 
     await waitFor(() => expect(claimBody).toEqual({ version: 0 }));
-    await waitFor(() => expect(screen.getByLabelText('Responsable')).toHaveValue('7'));
+    const panel = screen.getByRole('dialog');
+    await waitFor(() => expect(within(panel).getByLabelText('Responsable', { selector: '#follow-up-assignee' })).toHaveValue('7'));
   });
 
   it('warns about a stale follow-up and blocks saving until reloaded', async () => {
@@ -163,12 +165,16 @@ describe('Interesados', () => {
     renderPage();
 
     await userEvent.click(await screen.findByText('Gómez, Ana'));
-    await userEvent.selectOptions(await screen.findByLabelText('Etapa'), 'MEETING');
-    await userEvent.click(screen.getByRole('button', { name: 'Guardar' }));
+    await userEvent.selectOptions(await screen.findByLabelText('Etapa', { selector: '#follow-up-stage' }), 'MEETING');
+    await userEvent.click(screen.getByRole('button', { name: 'Guardar cambios' }));
 
-    expect(await screen.findByText(/Otra persona modificó el seguimiento/)).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Guardar' })).toBeDisabled();
-    expect(screen.getByRole('button', { name: 'Recargar' })).toBeInTheDocument();
+    expect(await screen.findByText('Otra persona modificó este interesado.')).toBeInTheDocument();
+    expect(screen.getByText('Recargá para ver los cambios antes de guardar los tuyos.')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Guardar cambios' })).toBeDisabled();
+    const panel = screen.getByRole('dialog');
+    expect(within(panel).getByLabelText('Etapa', { selector: '#follow-up-stage' })).toBeDisabled();
+    expect(within(panel).getByLabelText('Responsable', { selector: '#follow-up-assignee' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Recargar datos' })).toBeInTheDocument();
   });
 
   it('registers a contact from the dialog', async () => {
@@ -184,8 +190,8 @@ describe('Interesados', () => {
 
     await userEvent.click(await screen.findByText('Gómez, Ana'));
     await userEvent.click(await screen.findByRole('button', { name: /Registrar contacto/ }));
-    await userEvent.type(await screen.findByLabelText('Nota'), 'Quiere visitar el instituto');
-    await userEvent.click(screen.getByRole('button', { name: 'Registrar' }));
+    await userEvent.type(await screen.findByLabelText('Qué se habló'), 'Quiere visitar el instituto');
+    await userEvent.click(screen.getByRole('button', { name: 'Guardar' }));
 
     await waitFor(() => expect(body).toEqual({ type: 'CALL', note: 'Quiere visitar el instituto' }));
   });
@@ -204,23 +210,32 @@ describe('Interesados', () => {
     await userEvent.click(await screen.findByText('Gómez, Ana'));
     await userEvent.click(await screen.findByRole('button', { name: /Nueva tarea/ }));
     await userEvent.type(await screen.findByLabelText('Qué hay que hacer'), 'Llamar el lunes');
-    await userEvent.type(screen.getByLabelText('Fecha límite'), '2026-12-21');
+    await userEvent.type(screen.getByLabelText('Fecha'), '2026-12-21');
     await userEvent.selectOptions(screen.getByLabelText('Responsable', { selector: '#task-assignee' }), '7');
-    await userEvent.click(screen.getByRole('button', { name: 'Crear tarea' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Guardar' }));
 
     await waitFor(() => expect(body).toEqual({ assignedPersonId: 7, description: 'Llamar el lunes', dueDate: '2026-12-21' }));
   });
 
-  it('hides every write action when the user can only read', async () => {
+  it('explains the read-only mode and disables every write action', async () => {
     useHappyPath({ manage: false });
     renderPage();
 
     await userEvent.click(await screen.findByText('Gómez, Ana'));
 
-    expect(await screen.findByLabelText('Etapa')).toBeDisabled();
-    expect(screen.queryByRole('button', { name: 'Guardar' })).not.toBeInTheDocument();
+    expect(await screen.findByText('Tu rol puede ver este interesado pero no modificarlo. Para cambiarlo pedile acceso a un Director.')).toBeInTheDocument();
+    expect(screen.getByLabelText('Etapa', { selector: '#follow-up-stage' })).toBeDisabled();
     expect(screen.queryByRole('button', { name: 'Tomar este interesado' })).not.toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: /Registrar contacto/ })).not.toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: /Nueva tarea/ })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Registrar contacto/ })).toBeDisabled();
+    expect(screen.getByRole('button', { name: /Nueva tarea/ })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Guardar cambios' })).toBeDisabled();
+  });
+
+  it('opens the panel of the prospect named in the link', async () => {
+    useHappyPath();
+    renderPage('/preceptor/crm/interesados?open=11&name=Gómez,%20Ana');
+
+    expect(await screen.findByRole('heading', { name: 'Gómez, Ana' })).toBeInTheDocument();
+    expect(await screen.findByLabelText('Etapa', { selector: '#follow-up-stage' })).toHaveValue('NEW');
   });
 });

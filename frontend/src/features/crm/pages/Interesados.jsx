@@ -1,9 +1,12 @@
 import { useMemo, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select';
 import { Breadcrumb } from '@/components/Breadcrumb';
 import { Buscador } from '@/components/Buscador';
+import { CrmNoAccess } from '@/features/crm/components/CrmNoAccess';
+import { Label } from '@/components/ui/label';
+import { useReviewBasePath } from '@/features/enrollment/hooks/useReviewBasePath';
 import { Card } from '@/components/Card';
 import { EmptyState } from '@/components/EmptyState';
 import { LoadErrorState } from '@/components/LoadErrorState';
@@ -52,13 +55,13 @@ function buildColumns() {
     {
       id: 'assignee',
       header: 'Responsable',
-      accessorFn: (prospect) => prospect.assignedPersonName ?? 'Sin responsable',
+      accessorFn: (prospect) => prospect.assignedPersonName ?? 'Sin asignar',
       enableSorting: false,
       cell: ({ row }) =>
         row.original.assignedPersonName ? (
           <span className="text-size-13 text-ink">{row.original.assignedPersonName}</span>
         ) : (
-          <span className="text-size-13 text-ink-faint">Sin responsable</span>
+          <span className="text-size-13 text-ink-faint">Sin asignar</span>
         ),
     },
     {
@@ -88,11 +91,19 @@ export function Interesados() {
   const [assignedPersonId, setAssignedPersonId] = useState('');
   const [mineOnly, setMineOnly] = useState(false);
   const [page, setPage] = useState(1);
-  const [selected, setSelected] = useState(null);
+  const [selectedId, setSelectedId] = useState(() => Number(searchParams.get('open')) || null);
+  const basePath = useReviewBasePath();
 
   const effectiveAssignee = mineOnly ? currentPersonId : assignedPersonId;
   const prospects = useCrmProspects({ search: search.trim(), stage, source, assignedPersonId: effectiveAssignee, page: page - 1 });
   const staff = useAssignableStaff();
+  const items = prospects.data?.items;
+  const selected = useMemo(() => {
+    if (!selectedId) return null;
+    const found = items?.find((item) => item.id === selectedId);
+    if (found) return { ...found, displayName: fullName(found) };
+    return { id: selectedId, displayName: searchParams.get('name') ?? 'Interesado' };
+  }, [items, selectedId, searchParams]);
   const assignees = useMemo(() => {
     if (staff.data) return staff.data;
     return usuario ? [{ id: usuario.id, nombre: usuario.nombre, apellido: usuario.apellido }] : [];
@@ -120,41 +131,54 @@ export function Interesados() {
     return (
       <PageContainer title="Interesados">
         <Breadcrumb items={[{ label: 'CRM' }, { label: 'Interesados' }]} />
-        <LoadErrorState error={prospects.error} onRetry={prospects.refetch} resource="los interesados" distinguishForbidden />
+        {prospects.error?.status === 403 ? <CrmNoAccess /> : <LoadErrorState error={prospects.error} onRetry={prospects.refetch} resource="los interesados" />}
       </PageContainer>
     );
   }
 
   return (
-    <PageContainer title="Interesados" description="Personas que preguntaron por una carrera o curso y todavía no se inscribieron.">
+    <PageContainer
+      title="Interesados"
+      description="Personas que preguntaron por una carrera o curso y todavía no se inscribieron."
+      action={
+        canManage ? (
+          <Button asChild className="max-md:h-11">
+            <Link to={`${basePath}/alumnos/nuevo`}>Nuevo interesado</Link>
+          </Button>
+        ) : null
+      }
+    >
       <Breadcrumb items={[{ label: 'CRM' }, { label: 'Interesados' }]} />
       <Card className="flex flex-col gap-3 p-3 md:p-4">
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="flex flex-wrap items-end gap-3">
           <Buscador value={search} onChange={resetPage(setSearch)} placeholder="Buscar por nombre o email" ariaLabel="Buscar interesados" className="max-md:h-11" />
-          <NativeSelect aria-label="Filtrar por etapa" className={FILTER_CLASS} value={stage} onChange={(e) => resetPage(setStage)(e.target.value)}>
-            <NativeSelectOption value="">Todas las etapas</NativeSelectOption>
-            {Object.entries(STAGE_LABEL).map(([value, label]) => (
-              <NativeSelectOption key={value} value={value}>{label}</NativeSelectOption>
-            ))}
-          </NativeSelect>
-          <NativeSelect aria-label="Filtrar por origen" className={FILTER_CLASS} value={source} onChange={(e) => resetPage(setSource)(e.target.value)}>
-            <NativeSelectOption value="">Todos los orígenes</NativeSelectOption>
-            {Object.entries(SOURCE_LABEL).map(([value, label]) => (
-              <NativeSelectOption key={value} value={value}>{label}</NativeSelectOption>
-            ))}
-          </NativeSelect>
-          <NativeSelect
-            aria-label="Filtrar por responsable"
-            className={FILTER_CLASS}
-            value={assignedPersonId}
-            disabled={mineOnly}
-            onChange={(e) => resetPage(setAssignedPersonId)(e.target.value)}
-          >
-            <NativeSelectOption value="">Todos los responsables</NativeSelectOption>
-            {assignees.map((person) => (
-              <NativeSelectOption key={person.id} value={person.id}>{person.apellido}, {person.nombre}</NativeSelectOption>
-            ))}
-          </NativeSelect>
+          <div className="flex flex-col gap-1">
+            <Label htmlFor="filter-stage">Etapa</Label>
+            <NativeSelect id="filter-stage" className={FILTER_CLASS} value={stage} onChange={(e) => resetPage(setStage)(e.target.value)}>
+              <NativeSelectOption value="">Todas</NativeSelectOption>
+              {Object.entries(STAGE_LABEL).map(([value, label]) => (
+                <NativeSelectOption key={value} value={value}>{label}</NativeSelectOption>
+              ))}
+            </NativeSelect>
+          </div>
+          <div className="flex flex-col gap-1">
+            <Label htmlFor="filter-source">Origen</Label>
+            <NativeSelect id="filter-source" className={FILTER_CLASS} value={source} onChange={(e) => resetPage(setSource)(e.target.value)}>
+              <NativeSelectOption value="">Todos</NativeSelectOption>
+              {Object.entries(SOURCE_LABEL).map(([value, label]) => (
+                <NativeSelectOption key={value} value={value}>{label}</NativeSelectOption>
+              ))}
+            </NativeSelect>
+          </div>
+          <div className="flex flex-col gap-1">
+            <Label htmlFor="filter-assignee">Responsable</Label>
+            <NativeSelect id="filter-assignee" className={FILTER_CLASS} value={assignedPersonId} disabled={mineOnly} onChange={(e) => resetPage(setAssignedPersonId)(e.target.value)}>
+              <NativeSelectOption value="">Todos</NativeSelectOption>
+              {assignees.map((person) => (
+                <NativeSelectOption key={person.id} value={person.id}>{person.apellido}, {person.nombre}</NativeSelectOption>
+              ))}
+            </NativeSelect>
+          </div>
           <Button type="button" variant={mineOnly ? 'default' : 'outline'} className="h-11 md:h-8" aria-pressed={mineOnly} onClick={() => resetPage(setMineOnly)(!mineOnly)}>
             Mis interesados
           </Button>
@@ -169,19 +193,19 @@ export function Interesados() {
           isError={prospects.isError}
           onRetry={prospects.refetch}
           errorMessage="No pudimos cargar los interesados"
-          onRowClick={setSelected}
+          onRowClick={(prospect) => setSelectedId(prospect.id)}
           emptyState={
             isFiltered ? (
               <EmptyState
                 title="Ningún interesado coincide"
-                description="Probá quitar algún filtro."
-                action={<Button variant="outline" className="max-md:h-11" onClick={clearFilters}>Quitar filtros</Button>}
+                description="Probá con otros filtros o borrá la búsqueda."
+                action={<Button variant="outline" className="max-md:h-11" onClick={clearFilters}>Borrar filtros</Button>}
               />
             ) : (
               <EmptyState
                 icon="🙋"
                 title="Todavía no hay interesados"
-                description="Las personas que se registren sin completar la inscripción aparecen acá."
+                description="Cuando se registre un interesado va a aparecer acá."
               />
             )
           }
@@ -193,7 +217,7 @@ export function Interesados() {
         assignees={assignees}
         canManage={canManage}
         currentPersonId={currentPersonId}
-        onClose={() => setSelected(null)}
+        onClose={() => setSelectedId(null)}
       />
     </PageContainer>
   );

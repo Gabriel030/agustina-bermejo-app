@@ -21,7 +21,7 @@ export const STAGE_TONE = {
 export const SELECTABLE_STAGES = ['NEW', 'CONTACTED', 'MEETING', 'DOCUMENTATION', 'APPLICATION_SUBMITTED'];
 
 export const SOURCE_LABEL = {
-  WEB: 'Sitio web',
+  WEB: 'Web',
   INFORMATIVE_SESSION: 'Reunión informativa',
   SOCIAL_MEDIA: 'Redes sociales',
   REFERRAL: 'Recomendación',
