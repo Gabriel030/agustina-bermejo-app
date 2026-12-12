@@ -67,7 +67,7 @@ function ContactsTimeline({ prospectId }) {
             <div className="flex min-w-0 flex-col gap-0.5">
               <span className="text-size-13 text-ink">
                 <b>{CONTACT_TYPE_LABEL[contact.type] ?? contact.type}</b>
-                <span className="text-ink-soft"> · {contact.authorName} · {formatearFecha(contact.createdAt)}</span>
+                <span className="text-ink-soft"> · {contact.authorName ?? 'Sistema'} · {formatearFecha(contact.createdAt)}</span>
               </span>
               <span className="whitespace-pre-wrap text-size-13 text-ink">{contact.note}</span>
             </div>
@@ -236,12 +236,16 @@ function PanelContent({ prospectId, followUp, reload, assignees, canManage, curr
           </TabsContent>
         </Tabs>
       </div>
-      <div className="flex flex-wrap items-center justify-end gap-2 border-t border-border p-4">
-        <Button type="button" variant="outline" className="max-md:h-11" disabled={!canManage} onClick={onContact}>
-          <MessageSquarePlus className="size-4" aria-hidden="true" /> Registrar contacto
+      <div className="flex flex-wrap items-center justify-end gap-2 border-t border-border p-4 max-md:gap-1.5 max-md:px-3">
+        <Button type="button" variant="outline" className="max-md:h-11 max-md:px-2" disabled={!canManage} aria-label="Registrar contacto" onClick={onContact}>
+          <MessageSquarePlus className="size-4" aria-hidden="true" />
+          <span className="md:hidden">Contacto</span>
+          <span className="max-md:hidden">Registrar contacto</span>
         </Button>
-        <Button type="button" variant="outline" className="max-md:h-11" disabled={!canManage} onClick={onTask}>
-          <ClipboardPlus className="size-4" aria-hidden="true" /> Nueva tarea
+        <Button type="button" variant="outline" className="max-md:h-11 max-md:px-2" disabled={!canManage} aria-label="Nueva tarea" onClick={onTask}>
+          <ClipboardPlus className="size-4" aria-hidden="true" />
+          <span className="md:hidden">Tarea</span>
+          <span className="max-md:hidden">Nueva tarea</span>
         </Button>
         <Button type="button" className="max-md:h-11" disabled={!canManage || closed || !dirty || change.isPending || conflict} onClick={save}>
           Guardar cambios

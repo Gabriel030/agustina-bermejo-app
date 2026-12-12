@@ -3,7 +3,6 @@ import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { toast } from '@/components/ui/toast-store';
-import { Breadcrumb } from '@/components/Breadcrumb';
 import { Card } from '@/components/Card';
 import { EmptyState } from '@/components/EmptyState';
 import { LoadErrorState } from '@/components/LoadErrorState';
@@ -69,7 +68,6 @@ export function MisTareas() {
 
   return (
     <PageContainer title="Mis tareas" description="Solo las que te asignaron a vos">
-      <Breadcrumb items={[{ label: 'CRM' }, { label: 'Mis tareas' }]} />
       <Card className="flex flex-col gap-3 p-3 md:p-4">
         {forbidden ? (
           <CrmNoAccess />
@@ -95,19 +93,20 @@ export function MisTareas() {
             {items.length > 0 && (
               <ul className="flex flex-col gap-2">
                 {items.map((task) => (
-                  <li key={task.id} className="flex flex-wrap items-center gap-3 rounded-control border border-border p-3">
+                  <li key={task.id} className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-control border border-border p-3">
                     <Checkbox
+                      className="relative before:absolute before:-inset-3.5 before:content-['']"
                       aria-label={`Marcar como hecha: ${task.description}`}
                       checked={task.status === 'DONE'}
                       disabled={!canManage || complete.isPending}
                       onCheckedChange={() => markDone(task)}
                     />
-                    <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+                    <div className="flex min-w-0 basis-[calc(100%-2.5rem)] flex-col gap-0.5 md:basis-0 md:flex-1">
                       <span className="text-size-14 font-medium text-ink">{task.description}</span>
                       <span className="text-size-12 text-ink-soft">{task.prospectName}</span>
                     </div>
                     <DuePill task={task} filter={filter} />
-                    <Button type="button" variant="outline" size="sm" className="max-md:h-11" onClick={() => open(task)}>Abrir</Button>
+                    <Button type="button" variant="outline" size="sm" className="max-md:h-11 max-md:ml-auto" onClick={() => open(task)}>Abrir</Button>
                   </li>
                 ))}
               </ul>

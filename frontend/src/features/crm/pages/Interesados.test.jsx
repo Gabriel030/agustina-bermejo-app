@@ -231,6 +231,25 @@ describe('Interesados', () => {
     expect(screen.getByRole('button', { name: 'Guardar cambios' })).toBeDisabled();
   });
 
+  it('labels contact notes without an author as coming from the system', async () => {
+    useHappyPath();
+    server.use(
+      http.get(`${API}/prospects/:id/contacts`, () =>
+        HttpResponse.json({
+          items: [{ id: 3, type: 'NOTE', note: 'Solicitud enviada', authorPersonId: 1, authorName: null, createdAt: '2026-12-10T10:00:00Z' }],
+          page: 0,
+          size: 5,
+          totalElements: 1,
+        }),
+      ),
+    );
+    renderPage();
+
+    await userEvent.click(await screen.findByText('Gómez, Ana'));
+
+    expect(await screen.findByText(/Sistema/)).toBeInTheDocument();
+  });
+
   it('opens the panel of the prospect named in the link', async () => {
     useHappyPath();
     renderPage('/preceptor/crm/interesados?open=11&name=Gómez,%20Ana');

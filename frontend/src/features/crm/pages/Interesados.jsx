@@ -2,7 +2,6 @@ import { useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select';
-import { Breadcrumb } from '@/components/Breadcrumb';
 import { Buscador } from '@/components/Buscador';
 import { CrmNoAccess } from '@/features/crm/components/CrmNoAccess';
 import { Label } from '@/components/ui/label';
@@ -130,7 +129,6 @@ export function Interesados() {
   if (prospects.isError && !prospects.data) {
     return (
       <PageContainer title="Interesados">
-        <Breadcrumb items={[{ label: 'CRM' }, { label: 'Interesados' }]} />
         {prospects.error?.status === 403 ? <CrmNoAccess /> : <LoadErrorState error={prospects.error} onRetry={prospects.refetch} resource="los interesados" />}
       </PageContainer>
     );
@@ -148,36 +146,37 @@ export function Interesados() {
         ) : null
       }
     >
-      <Breadcrumb items={[{ label: 'CRM' }, { label: 'Interesados' }]} />
       <Card className="flex flex-col gap-3 p-3 md:p-4">
         <div className="flex flex-wrap items-end gap-3">
           <Buscador value={search} onChange={resetPage(setSearch)} placeholder="Buscar por nombre o email" ariaLabel="Buscar interesados" className="max-md:h-11" />
-          <div className="flex flex-col gap-1">
-            <Label htmlFor="filter-stage">Etapa</Label>
-            <NativeSelect id="filter-stage" className={FILTER_CLASS} value={stage} onChange={(e) => resetPage(setStage)(e.target.value)}>
-              <NativeSelectOption value="">Todas</NativeSelectOption>
-              {Object.entries(STAGE_LABEL).map(([value, label]) => (
-                <NativeSelectOption key={value} value={value}>{label}</NativeSelectOption>
-              ))}
-            </NativeSelect>
-          </div>
-          <div className="flex flex-col gap-1">
-            <Label htmlFor="filter-source">Origen</Label>
-            <NativeSelect id="filter-source" className={FILTER_CLASS} value={source} onChange={(e) => resetPage(setSource)(e.target.value)}>
-              <NativeSelectOption value="">Todos</NativeSelectOption>
-              {Object.entries(SOURCE_LABEL).map(([value, label]) => (
-                <NativeSelectOption key={value} value={value}>{label}</NativeSelectOption>
-              ))}
-            </NativeSelect>
-          </div>
-          <div className="flex flex-col gap-1">
-            <Label htmlFor="filter-assignee">Responsable</Label>
-            <NativeSelect id="filter-assignee" className={FILTER_CLASS} value={assignedPersonId} disabled={mineOnly} onChange={(e) => resetPage(setAssignedPersonId)(e.target.value)}>
-              <NativeSelectOption value="">Todos</NativeSelectOption>
-              {assignees.map((person) => (
-                <NativeSelectOption key={person.id} value={person.id}>{person.apellido}, {person.nombre}</NativeSelectOption>
-              ))}
-            </NativeSelect>
+          <div className="grid w-full grid-cols-1 gap-3 min-[480px]:grid-cols-3 md:flex md:w-auto">
+            <div className="flex flex-col gap-1">
+              <Label htmlFor="filter-stage">Etapa</Label>
+              <NativeSelect id="filter-stage" className={FILTER_CLASS} value={stage} onChange={(e) => resetPage(setStage)(e.target.value)}>
+                <NativeSelectOption value="">Todas</NativeSelectOption>
+                {Object.entries(STAGE_LABEL).map(([value, label]) => (
+                  <NativeSelectOption key={value} value={value}>{label}</NativeSelectOption>
+                ))}
+              </NativeSelect>
+            </div>
+            <div className="flex flex-col gap-1">
+              <Label htmlFor="filter-source">Origen</Label>
+              <NativeSelect id="filter-source" className={FILTER_CLASS} value={source} onChange={(e) => resetPage(setSource)(e.target.value)}>
+                <NativeSelectOption value="">Todos</NativeSelectOption>
+                {Object.entries(SOURCE_LABEL).map(([value, label]) => (
+                  <NativeSelectOption key={value} value={value}>{label}</NativeSelectOption>
+                ))}
+              </NativeSelect>
+            </div>
+            <div className="flex flex-col gap-1">
+              <Label htmlFor="filter-assignee">Responsable</Label>
+              <NativeSelect id="filter-assignee" className={FILTER_CLASS} value={assignedPersonId} disabled={mineOnly} onChange={(e) => resetPage(setAssignedPersonId)(e.target.value)}>
+                <NativeSelectOption value="">Todos</NativeSelectOption>
+                {assignees.map((person) => (
+                  <NativeSelectOption key={person.id} value={person.id}>{person.apellido}, {person.nombre}</NativeSelectOption>
+                ))}
+              </NativeSelect>
+            </div>
           </div>
           <Button type="button" variant={mineOnly ? 'default' : 'outline'} className="h-11 md:h-8" aria-pressed={mineOnly} onClick={() => resetPage(setMineOnly)(!mineOnly)}>
             Mis interesados
@@ -185,6 +184,7 @@ export function Interesados() {
         </div>
         <DataTable
           compact
+          className="w-full"
           columns={columns}
           data={prospects.data?.items}
           getRowId={(prospect) => String(prospect.id)}
