@@ -20,6 +20,7 @@ describe('feature routes', () => {
         'backups',
         'billing',
         'broadcasts',
+        'crm',
         'data-import',
         'enrollment',
         'evaluation',

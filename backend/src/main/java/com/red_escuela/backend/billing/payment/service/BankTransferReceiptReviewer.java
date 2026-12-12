@@ -17,7 +17,6 @@ import com.red_escuela.backend.billing.repository.BankTransferReceiptRepository;
 import com.red_escuela.backend.billing.service.PaymentReceiptFinder;
 import com.red_escuela.backend.shared.domain.policy.PolicyEvaluationResult;
 import com.red_escuela.backend.shared.domain.policy.PolicySet;
-import com.red_escuela.backend.identity.entity.Person;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.context.ApplicationEventPublisher;
@@ -56,7 +55,7 @@ public class BankTransferReceiptReviewer implements BankTransferReceiptReviewPor
 
     @Override
     @Transactional(noRollbackFor = ReceiptTransferDateMismatchException.class)
-    public BankTransferReceipt approveReceipt(Long id, Person decidedBy, PaymentVerification verification) {
+    public BankTransferReceipt approveReceipt(Long id, Long decidedByPersonId, PaymentVerification verification) {
         BankTransferReceipt receipt = paymentReceiptFinder.findOrThrow(id);
         boolean hasPendingPayment = paymentReceiptFinder.hasPendingPayment(receipt);
         PendingTransferApprovalAssessment assessment = hasPendingPayment ? paymentReceiptFinder.assessApproval(receipt, verification) : null;
@@ -65,11 +64,11 @@ public class BankTransferReceiptReviewer implements BankTransferReceiptReviewPor
                 assessment == null ? null : assessment.uploadDate(), assessment == null ? null : assessment.verifiedTransferDate()));
         if (!approvalCheck.allowed()) {
             if (assessment != null && !assessment.transferDateMatchesUploadDate()) {
-                rejectBecauseTransferDateDiffersFromUploadDate(receipt, decidedBy, assessment);
+                rejectBecauseTransferDateDiffersFromUploadDate(receipt, decidedByPersonId, assessment);
             }
             approvalCheck.throwIfDenied(PaymentReviewRejections::rejectionOf);
         }
-        receipt.approve(decidedBy);
+        receipt.approve(decidedByPersonId);
         flushReviewOf(receipt);
 
         Invoice invoice = receipt.getInvoice();
@@ -78,7 +77,7 @@ public class BankTransferReceiptReviewer implements BankTransferReceiptReviewPor
             PendingTransferApprovalOutcome outcome = paymentReceiptFinder.approvePendingPayment(receipt, verification);
             appliedToOlderDebt = outcome.settledAnInvoiceOutsideTheReceipt();
         } else {
-            Long paymentId = registrationPort.registerApprovedBankTransferPayment(invoice.getId(), paymentReceiptFinder.reviewerIdOf(receipt));
+            Long paymentId = registrationPort.registerApprovedBankTransferPayment(invoice.getId(), decidedByPersonId);
             paymentReceiptFinder.linkApprovedPayment(receipt, paymentId);
             appliedToOlderDebt = invoice.getPaymentStatus() != InvoicePaymentStatus.PAID;
         }
@@ -103,11 +102,11 @@ public class BankTransferReceiptReviewer implements BankTransferReceiptReviewPor
 
     @Override
     @Transactional
-    public BankTransferReceipt rejectReceipt(Long id, String reason, Person decidedBy) {
+    public BankTransferReceipt rejectReceipt(Long id, String reason, Long decidedByPersonId) {
         rejectionReasonPolicies.evaluateRulesUntilFirstViolation(new PaymentRejectionCheck(reason)).throwIfDenied(PaymentReviewRejections::rejectionOf);
         BankTransferReceipt receipt = paymentReceiptFinder.findOrThrow(id);
         boolean hasPendingPayment = paymentReceiptFinder.hasPendingPayment(receipt);
-        receipt.reject(decidedBy, reason);
+        receipt.reject(decidedByPersonId, reason);
         flushReviewOf(receipt);
         List<Long> receiptItemInvoiceIds = hasPendingPayment ? paymentReceiptFinder.rejectPendingPayment(receipt, reason) : List.of(receipt.getInvoice().getId());
         rejectedCourseReceiptCancellation.cancelCourseAdmissionsOfRejectedReceipt(receiptItemInvoiceIds);
@@ -117,10 +116,10 @@ public class BankTransferReceiptReviewer implements BankTransferReceiptReviewPor
         return saved;
     }
 
-    private void rejectBecauseTransferDateDiffersFromUploadDate(BankTransferReceipt receipt, Person decidedBy, PendingTransferApprovalAssessment assessment) {
+    private void rejectBecauseTransferDateDiffersFromUploadDate(BankTransferReceipt receipt, Long decidedByPersonId, PendingTransferApprovalAssessment assessment) {
         String reason = "La fecha de la transferencia (" + assessment.verifiedTransferDate().format(DATE_FORMAT)
                 + ") no coincide con la fecha en que se subió el comprobante (" + assessment.uploadDate().format(DATE_FORMAT) + ")";
-        receipt.rejectBecauseTransferDateDiffersFromUploadDate(decidedBy, reason);
+        receipt.rejectBecauseTransferDateDiffersFromUploadDate(decidedByPersonId, reason);
         flushReviewOf(receipt);
         List<Long> receiptItemInvoiceIds = paymentReceiptFinder.rejectPendingPayment(receipt, reason);
         rejectedCourseReceiptCancellation.cancelCourseAdmissionsOfRejectedReceipt(receiptItemInvoiceIds);

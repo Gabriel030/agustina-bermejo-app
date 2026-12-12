@@ -28,7 +28,7 @@ public class CertificateEnrollmentFeeCheck {
     public boolean isProgramEnrollmentFeeSettled(Long programEnrollmentId) {
         try {
             isolatedTransaction.executeWithoutResult(status -> enrollmentFeeRequirementService.requireForCurrentPeriod(
-                    programEnrollmentFinder.requireById(programEnrollmentId), EnrollmentFeeRequirementScope.CERTIFICATE));
+                    programEnrollmentFinder.requireBilling(programEnrollmentId), EnrollmentFeeRequirementScope.CERTIFICATE));
             return true;
         } catch (EnrollmentFeeNotPaidException e) {
             return false;

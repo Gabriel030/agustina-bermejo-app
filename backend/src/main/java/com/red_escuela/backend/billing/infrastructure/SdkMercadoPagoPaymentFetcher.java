@@ -73,6 +73,9 @@ public class SdkMercadoPagoPaymentFetcher implements MercadoPagoPaymentFetcher {
             return Optional.empty();
         }
         Optional<Currency> currency = toCurrency(payment.getCurrencyId());
+        if (payment.getCurrencyId() == null) {
+            log.error("ALERTA_PASARELA tipo=PAGO_SIN_MONEDA pagoMp={}", LogSanitizer.sanitize(mpPaymentId));
+        }
         if (currency.isEmpty()) {
             log.warn("Pago de Mercado Pago ignorado, moneda no soportada: pagoMp={}, moneda={}", mpPaymentId, payment.getCurrencyId());
             return Optional.empty();
@@ -110,7 +113,7 @@ public class SdkMercadoPagoPaymentFetcher implements MercadoPagoPaymentFetcher {
 
     static Optional<Currency> toCurrency(String currencyId) {
         if (currencyId == null) {
-            return Optional.of(Currency.ARS);
+            return Optional.empty();
         }
         try {
             return Optional.of(Currency.valueOf(currencyId));

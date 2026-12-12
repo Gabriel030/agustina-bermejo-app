@@ -22,6 +22,15 @@ public interface CourseSubjectSectionEnrollmentRepository extends JpaRepository<
 
     long countByCourseSubjectSectionIdAndStatusIn(Long sectionId, List<EnrollmentStatus> statuses);
 
+    @Query("""
+            select e.courseSubjectSection.id as targetId, count(distinct e.student.id) as total
+            from CourseSubjectSectionEnrollment e
+            where e.courseSubjectSection.id in :sectionIds and e.status in :statuses
+            group by e.courseSubjectSection.id
+            """)
+    List<TargetStudentCount> countStudentsBySectionIds(@Param("sectionIds") Collection<Long> sectionIds,
+                                                       @Param("statuses") Collection<EnrollmentStatus> statuses);
+
 
     List<CourseSubjectSectionEnrollment> findByCourseEnrollmentId(Long courseEnrollmentId);
 

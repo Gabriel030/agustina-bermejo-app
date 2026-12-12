@@ -256,7 +256,8 @@ public class ProgramEnrollmentService {
     @Transactional
     public ProgramEnrollment advanceAcademicYear(Long programEnrollmentId, Long newTemplateId) {
         ProgramEnrollment enrollment = findOrThrow(programEnrollmentId);
-        programBillingTemplatePort.assignCurrentTemplateOfSameProgram(enrollment, newTemplateId);
+        programBillingTemplatePort.requireTemplateOfProgram(newTemplateId, enrollment.getProgram().getId());
+        enrollment.setCurrentBillingTemplateId(newTemplateId);
         return programEnrollmentRepository.save(enrollment);
     }
 
