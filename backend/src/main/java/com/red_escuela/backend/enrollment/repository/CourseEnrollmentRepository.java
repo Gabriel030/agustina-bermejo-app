@@ -62,6 +62,15 @@ public interface CourseEnrollmentRepository extends JpaRepository<CourseEnrollme
 
     long countByCourseIdAndStatusIn(Long courseId, List<EnrollmentStatus> statuses);
 
+    @Query("""
+            select e.course.id as targetId, count(distinct e.student.id) as total
+            from CourseEnrollment e
+            where e.course.id in :courseIds and e.status in :statuses
+            group by e.course.id
+            """)
+    List<TargetStudentCount> countStudentsByCourseIds(@Param("courseIds") Collection<Long> courseIds,
+                                                      @Param("statuses") Collection<EnrollmentStatus> statuses);
+
     Optional<CourseEnrollment> findFirstByCourseIdAndStatusOrderByEnrollmentDateAsc(Long courseId, EnrollmentStatus status);
 
     List<CourseEnrollment> findByCourseIdAndStatus(Long courseId, EnrollmentStatus status);
