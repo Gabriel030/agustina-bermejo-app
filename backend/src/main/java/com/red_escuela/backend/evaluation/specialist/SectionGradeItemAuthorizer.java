@@ -2,6 +2,9 @@ package com.red_escuela.backend.evaluation.specialist;
 
 import com.red_escuela.backend.academicstructure.api.SectionFinder;
 import com.red_escuela.backend.academicstructure.domain.SectionKind;
+import com.red_escuela.backend.evaluation.dto.AuthorizeGradeItemsRequest;
+import com.red_escuela.backend.evaluation.dto.AuthorizedGradeItemsSummary;
+import com.red_escuela.backend.evaluation.dto.GradePublicationSlotRequest;
 import com.red_escuela.backend.evaluation.dto.PublishGradeItemRequest;
 import com.red_escuela.backend.evaluation.dto.PublishedGradesSummary;
 import com.red_escuela.backend.evaluation.entity.GradeItemSubmissionAction;
@@ -16,6 +19,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Clock;
 import java.time.LocalDateTime;
+import java.util.List;
 
 @Service
 public class SectionGradeItemAuthorizer {
@@ -46,6 +50,20 @@ public class SectionGradeItemAuthorizer {
     @Transactional
     public PublishedGradesSummary authorizeCourseSection(Long sectionId, Long personId, PublishGradeItemRequest request) {
         return authorize(SectionKind.COURSE, sectionId, personId, request.gradeType(), request.sequenceNumber());
+    }
+
+    @Transactional
+    public AuthorizedGradeItemsSummary authorizeAll(Long personId, AuthorizeGradeItemsRequest request) {
+        int gradeCount = 0;
+        int studentCount = 0;
+        List<GradePublicationSlotRequest> slots = request.items().stream().distinct().toList();
+        for (GradePublicationSlotRequest slot : slots) {
+            PublishedGradesSummary summary = authorize(
+                    slot.sectionKind(), slot.sectionId(), personId, slot.gradeType(), slot.sequenceNumber());
+            gradeCount += summary.gradeCount();
+            studentCount += summary.studentCount();
+        }
+        return new AuthorizedGradeItemsSummary(slots.size(), gradeCount, studentCount);
     }
 
     private PublishedGradesSummary authorize(
