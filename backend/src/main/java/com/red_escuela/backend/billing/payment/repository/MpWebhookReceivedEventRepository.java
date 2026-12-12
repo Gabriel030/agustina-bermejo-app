@@ -1,7 +1,10 @@
 package com.red_escuela.backend.billing.payment.repository;
 
 import com.red_escuela.backend.billing.payment.domain.MpWebhookReceivedEvent;
+import com.red_escuela.backend.billing.payment.domain.MpWebhookProcessingStatus;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import java.util.List;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -20,4 +23,9 @@ public interface MpWebhookReceivedEventRepository extends JpaRepository<MpWebhoo
     int insertIfRequestIdIsNew(@Param("receivedAt") LocalDateTime receivedAt, @Param("xSignature") String xSignature,
                                @Param("xRequestId") String xRequestId, @Param("mpPaymentId") String mpPaymentId,
                                @Param("billingMode") String billingMode);
+
+    List<MpWebhookReceivedEvent> findByProcessingStatusAndReceivedAtGreaterThanEqualOrderByIdAsc(
+            MpWebhookProcessingStatus processingStatus, LocalDateTime receivedAtFrom, Pageable pageable);
+
+    long countByProcessingStatusAndReceivedAtLessThan(MpWebhookProcessingStatus processingStatus, LocalDateTime receivedBefore);
 }
