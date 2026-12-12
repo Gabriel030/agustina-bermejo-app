@@ -46,7 +46,7 @@ public class ProspectFollowUpReader {
         for (Long studentId : new HashSet<>(studentIds)) {
             ProspectFollowUp followUp = stored.get(studentId);
             responses.put(studentId, followUp == null
-                    ? new ProspectFollowUpResponse(studentId, ProspectStage.NEW, null, null, null, INITIAL_VERSION, null)
+                    ? new ProspectFollowUpResponse(studentId, ProspectStage.NEW, null, null, null, null, INITIAL_VERSION, null)
                     : ProspectFollowUpResponse.from(followUp, assigneeNameOf(followUp, assigneeNames)));
         }
         return responses;
@@ -54,6 +54,14 @@ public class ProspectFollowUpReader {
 
     private static String assigneeNameOf(ProspectFollowUp followUp, Map<Long, String> assigneeNames) {
         return Optional.ofNullable(followUp.getAssignedPersonId()).map(assigneeNames::get).orElse(null);
+    }
+
+    public boolean isKeptAfterConfirmation(Long studentId) {
+        return followUpRepository.existsByStudentIdAndStageIn(studentId, ProspectStage.KEPT_AFTER_CONFIRMATION);
+    }
+
+    public List<Long> findStudentIdsKeptAfterConfirmation() {
+        return followUpRepository.findStudentIdsByStageIn(ProspectStage.KEPT_AFTER_CONFIRMATION);
     }
 
     public Optional<Set<Long>> findStudentIdsMatching(ProspectListFilter filter) {

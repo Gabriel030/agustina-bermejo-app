@@ -1,4 +1,4 @@
-import { Calculator, UserRoundCheck, PenLine, Megaphone, History, BadgeDollarSign, BellRing, BookMarked, BookOpen, CalendarCheck, CalendarClock, CalendarDays, CalendarRange, CheckCircle2, ClipboardCheck, ClipboardList, CreditCard, FileCheck2, FileSignature, FileText, GraduationCap, Home, LayoutGrid, Receipt, ShieldAlert, ShieldCheck, Tag, UserCog, UserPlus, Users, BarChart2, Puzzle, SlidersHorizontal, Wallet, ScrollText, Upload, ListOrdered, DatabaseBackup, KeyRound, Award, FileKey, MailPlus, MessageCircle, TriangleAlert } from 'lucide-react';
+import { Calculator, UserRoundCheck, PenLine, Megaphone, History, BadgeDollarSign, BellRing, BookMarked, BookOpen, CalendarCheck, CalendarClock, CalendarDays, CalendarRange, CheckCircle2, ClipboardCheck, ClipboardList, CreditCard, FileCheck2, FileSignature, FileText, GraduationCap, Home, LayoutGrid, Receipt, ShieldAlert, ShieldCheck, Tag, UserCog, UserPlus, Users, BarChart2, Puzzle, SlidersHorizontal, Wallet, ScrollText, Upload, ListOrdered, DatabaseBackup, KeyRound, Award, FileKey, MailPlus, MessageCircle, TriangleAlert, Contact, ListChecks } from 'lucide-react';
 
 const inicio = { slug: 'inicio', label: 'Inicio', icon: Home };
 const alumnos = { slug: 'alumnos', label: 'Alumnos', icon: Users };
@@ -25,6 +25,8 @@ const certificates = { slug: 'constancias', label: 'Constancias', icon: FileText
 const debtExceptionCertificates = { slug: 'constancias-por-excepcion', label: 'Emitir por excepción', icon: FileKey };
 const enrollmentApplications = { slug: 'solicitudes-de-ingreso', label: 'Solicitudes de ingreso', icon: UserPlus };
 const informativeSessionsManagement = { slug: 'reuniones-informativas', label: 'Reuniones informativas', icon: CalendarClock };
+const crmProspects = { slug: 'crm/interesados', label: 'Interesados', icon: Contact };
+const crmMyTasks = { slug: 'crm/mis-tareas', label: 'Mis tareas', icon: ListChecks };
 const waitlists = { slug: 'inscripciones/listas-de-espera', label: 'Listas de espera', icon: ListOrdered };
 const graduationVerification = { slug: 'egresos-por-verificar', label: 'Egresos por verificar', icon: ShieldCheck };
 const graduationCertificates = { slug: 'egresos', label: 'Egresos', icon: GraduationCap };
@@ -46,6 +48,8 @@ const administrativeMenu = [
   personal,
   enrollmentApplications,
   waitlists,
+  crmProspects,
+  crmMyTasks,
   { slug: 'mesas-de-examen', label: 'Mesas de examen', icon: FileCheck2 },
   closures,
   invoicing,
@@ -96,6 +100,8 @@ export const ROLE_MENU = {
     alumnos,
     enrollmentApplications,
     waitlists,
+    crmProspects,
+    crmMyTasks,
     informativeSessionsManagement,
     academicOffering,
     { slug: 'mesas-de-examen', label: 'Mesas de examen', icon: FileCheck2 },
@@ -109,6 +115,8 @@ export const ROLE_MENU = {
     inicio,
     alumnos,
     waitlists,
+    crmProspects,
+    crmMyTasks,
     informativeSessionsManagement,
     broadcasts,
     invitations,
@@ -164,6 +172,14 @@ const administrativeGroups = [
   { id: 'people', label: 'Personas', slugs: ['alumnos', 'personal', 'comunicaciones', 'invitaciones'] },
   { id: 'enrollment', label: 'Inscripciones', slugs: ['solicitudes-de-ingreso', 'inscripciones/listas-de-espera'] },
   {
+    id: 'crm',
+    label: 'CRM',
+    sections: [
+      { id: 'follow-up', label: 'Seguimiento', slugs: ['crm/interesados'] },
+      { id: 'daily', label: 'Trabajo diario', slugs: ['crm/mis-tareas'] },
+    ],
+  },
+  {
     id: 'academic',
     label: 'Académico',
     sections: [
@@ -207,6 +223,14 @@ const preceptorGroups = [
     slugs: ['solicitudes-de-ingreso', 'inscripciones/listas-de-espera', 'reuniones-informativas'],
   },
   {
+    id: 'crm',
+    label: 'CRM',
+    sections: [
+      { id: 'follow-up', label: 'Seguimiento', slugs: ['crm/interesados'] },
+      { id: 'daily', label: 'Trabajo diario', slugs: ['crm/mis-tareas'] },
+    ],
+  },
+  {
     id: 'academic',
     label: 'Académico',
     sections: [
@@ -231,6 +255,14 @@ const MENU_GROUPS = {
     { id: 'main', label: null, slugs: ['inicio'] },
     { id: 'people', label: 'Personas', slugs: ['alumnos', 'personal', 'comunicaciones', 'invitaciones'] },
     { id: 'enrollment', label: 'Inscripciones', slugs: ['inscripciones/listas-de-espera', 'reuniones-informativas'] },
+    {
+      id: 'crm',
+      label: 'CRM',
+      sections: [
+        { id: 'follow-up', label: 'Seguimiento', slugs: ['crm/interesados'] },
+        { id: 'daily', label: 'Trabajo diario', slugs: ['crm/mis-tareas'] },
+      ],
+    },
     {
       id: 'academic',
       label: 'Académico',

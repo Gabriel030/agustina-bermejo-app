@@ -1,6 +1,7 @@
 package com.red_escuela.backend.enrollment.dto;
 
 import com.red_escuela.backend.enrollment.entity.DocumentType;
+import com.red_escuela.backend.enrollment.entity.ProspectLossReason;
 import com.red_escuela.backend.enrollment.entity.ProspectSource;
 import com.red_escuela.backend.enrollment.entity.ProspectStage;
 import com.red_escuela.backend.identity.api.StudentOnboardingSummary;
@@ -21,6 +22,7 @@ public record ProspectListItemResponse(
         List<DocumentType> missingDocuments,
         ProspectStage stage,
         @Schema(nullable = true) ProspectSource source,
+        @Schema(nullable = true) ProspectLossReason lossReason,
         @Schema(nullable = true) Long assignedPersonId,
         @Schema(nullable = true) String assignedPersonName,
         Long followUpVersion) {
@@ -29,7 +31,7 @@ public record ProspectListItemResponse(
                                               ProspectFollowUpResponse followUp) {
         return new ProspectListItemResponse(prospect.studentId(), prospect.personId(), prospect.firstName(),
                 prospect.lastName(), prospect.email(), prospect.phoneNumber(), prospect.emailVerified(),
-                prospect.registeredAt(), missingDocuments, followUp.stage(), followUp.source(),
+                prospect.registeredAt(), missingDocuments, followUp.stage(), followUp.source(), followUp.lossReason(),
                 followUp.assignedPersonId(), followUp.assignedPersonName(), followUp.version());
     }
 }

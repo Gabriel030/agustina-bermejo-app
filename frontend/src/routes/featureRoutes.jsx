@@ -1,6 +1,7 @@
 import { routes as identity } from '@/features/identity/routes';
 import { routes as academicStructure } from '@/features/academic-structure/routes';
 import { routes as enrollment } from '@/features/enrollment/routes';
+import { routes as crm } from '@/features/crm/routes';
 import { routes as attendance } from '@/features/attendance/routes';
 import { routes as evaluation } from '@/features/evaluation/routes';
 import { routes as billing } from '@/features/billing/routes';
@@ -22,6 +23,7 @@ export const FEATURE_ROUTES = {
   identity,
   'academic-structure': academicStructure,
   enrollment,
+  crm,
   attendance,
   evaluation,
   billing,
