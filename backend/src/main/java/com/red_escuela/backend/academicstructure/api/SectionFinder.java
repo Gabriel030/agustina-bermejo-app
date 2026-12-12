@@ -1,6 +1,7 @@
 package com.red_escuela.backend.academicstructure.api;
 
 import com.red_escuela.backend.academicstructure.entity.CourseSubjectSection;
+import com.red_escuela.backend.academicstructure.entity.GradePublicationCircuit;
 import com.red_escuela.backend.academicstructure.entity.SubjectSection;
 import com.red_escuela.backend.academicstructure.exception.CycleNotFoundException;
 import com.red_escuela.backend.academicstructure.exception.SectionNotFoundException;
@@ -160,5 +161,14 @@ public class SectionFinder {
                 || courseSectionRepository.existsByEvaluationSchemeId(schemeId)
                 || subjectRepository.existsByEvaluationSchemeId(schemeId)
                 || courseSubjectRepository.existsByEvaluationSchemeId(schemeId);
+    }
+
+    public GradePublicationCircuit gradePublicationCircuitOf(SectionKind kind, Long id) {
+        return switch (kind) {
+            case PROGRAM -> programSectionRepository.findById(id)
+                    .orElseThrow(() -> new SectionNotFoundException(id)).getSubject().getGradePublicationCircuit();
+            case COURSE -> courseSectionRepository.findById(id)
+                    .orElseThrow(() -> new SectionNotFoundException(id)).getCourseSubject().getGradePublicationCircuit();
+        };
     }
 }

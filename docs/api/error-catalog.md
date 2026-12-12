@@ -537,9 +537,14 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `GRADE_CORRECTION_PERIOD_ENDED` | no | `GradeCorrectionPeriodEndedException` | evaluation |
 | `GRADE_ITEM_ALREADY_REACHES_RECOVERY_CEILING` | no | `GradeItemAlreadyReachesRecoveryCeilingException` | evaluation |
 | `GRADE_ITEM_ALREADY_RECOVERED` | no | `GradeItemAlreadyRecoveredException` | evaluation |
+| `GRADE_ITEM_ALREADY_SUBMITTED` | no | `GradeItemAlreadySubmittedException` | evaluation |
 | `GRADE_ITEM_NOT_PUBLISHED` | no | `GradeItemNotPublishedException` | evaluation |
 | `GRADE_ITEM_NOT_RECOVERABLE` | no | `GradeItemNotRecoverableException` | evaluation |
+| `GRADE_ITEM_PENDING_AUTHORIZATION_LOCKED` | no | `GradeItemPendingAuthorizationLockedException` | evaluation |
 | `GRADE_ITEM_PUBLISHED_LOCKED` | no | `GradeItemPublishedLockedException` | evaluation |
+| `GRADE_ITEM_SUBMISSION_NOT_PENDING` | no | `GradeItemSubmissionNotPendingException` | evaluation |
+| `GRADE_PUBLICATION_CIRCUIT_IS_DIRECT` | no | `GradePublicationCircuitIsDirectException` | evaluation |
+| `GRADE_PUBLICATION_REQUIRES_AUTHORIZATION` | no | `GradePublicationRequiresAuthorizationException` | evaluation |
 | `GRADUATION_CERTIFICATE_ALREADY_ISSUED` | no | `GraduationCertificateAlreadyIssuedException` | graduation |
 | `GRADUATION_CERTIFICATE_BLOCKED_BY_DEBT` | no | `GraduationCertificateBlockedByDebtException` | graduation |
 | `GRADUATION_CERTIFICATE_NOT_AVAILABLE` | no | `GraduationCertificateNotAvailableException` | graduation |
@@ -974,7 +979,10 @@ Se asume idempotentes por contrato HTTP los PUT y DELETE. Los POST y PATCH de ab
 | POST | `/course-sections/{id}/closure/confirm` | `CommissionClosureController#confirmCourseSectionClosure` |
 | POST | `/course-sections/{id}/closure/reopen` | `CommissionClosureController#reopenCourseSectionClosure` |
 | POST | `/course-sections/{id}/deactivate` | `CourseSectionController#deactivate` |
+| POST | `/course-sections/{id}/grade-items/authorize` | `GradePublicationAuthorizationController#authorizeCourseSectionGradeItem` |
 | POST | `/course-sections/{id}/grade-items/publish` | `GradePublicationController#publishCourseSectionGradeItem` |
+| POST | `/course-sections/{id}/grade-items/return` | `GradePublicationAuthorizationController#returnCourseSectionGradeItem` |
+| POST | `/course-sections/{id}/grade-items/submit` | `GradePublicationAuthorizationController#submitCourseSectionGradeItem` |
 | POST | `/course-sections/{id}/instructors` | `CourseSectionController#assignInstructor` |
 | POST | `/course-sections/{id}/modification-request` | `CourseSectionModificationController#requestCourseSectionModification` |
 | POST | `/course-sections/{id}/modification-request/approve` | `CourseSectionModificationController#approveCourseSectionModification` |
@@ -1120,7 +1128,10 @@ Se asume idempotentes por contrato HTTP los PUT y DELETE. Los POST y PATCH de ab
 | POST | `/program-sections/{id}/closure/confirm` | `CommissionClosureController#confirmProgramSectionClosure` |
 | POST | `/program-sections/{id}/closure/reopen` | `CommissionClosureController#reopenProgramSectionClosure` |
 | POST | `/program-sections/{id}/deactivate` | `SubjectSectionController#deactivate` |
+| POST | `/program-sections/{id}/grade-items/authorize` | `GradePublicationAuthorizationController#authorizeProgramSectionGradeItem` |
 | POST | `/program-sections/{id}/grade-items/publish` | `GradePublicationController#publishProgramSectionGradeItem` |
+| POST | `/program-sections/{id}/grade-items/return` | `GradePublicationAuthorizationController#returnProgramSectionGradeItem` |
+| POST | `/program-sections/{id}/grade-items/submit` | `GradePublicationAuthorizationController#submitProgramSectionGradeItem` |
 | POST | `/program-sections/{id}/instructors` | `SubjectSectionController#assignInstructor` |
 | POST | `/program-subjects/{id}/activate` | `ProgramSubjectController#reactivate` |
 | POST | `/program-subjects/{id}/corequisites` | `ProgramSubjectController#addCorequisite` |
