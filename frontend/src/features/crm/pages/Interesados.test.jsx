@@ -28,10 +28,11 @@ const prospect = {
   source: 'WEB',
   assignedPersonId: null,
   assignedPersonName: null,
+  lossReason: null,
   followUpVersion: 0,
 };
 
-const followUp = { studentId: 11, stage: 'NEW', source: 'WEB', assignedPersonId: null, assignedPersonName: null, version: 0, updatedAt: '2026-12-01T10:00:00Z' };
+const followUp = { studentId: 11, stage: 'NEW', source: 'WEB', lossReason: null, assignedPersonId: null, assignedPersonName: null, version: 0, updatedAt: '2026-12-01T10:00:00Z' };
 const emptyPage = { items: [], page: 0, size: 5, totalElements: 0 };
 
 function page(items, totalElements = items.length) {
