@@ -8,8 +8,6 @@ import org.springframework.stereotype.Component;
 
 @Component
 public class BillingActorResolver {
-    private static final String DIRECTOR_AUTHORITY = "ROLE_DIRECTOR";
-
     private final CurrentActorFinder currentActorFinder;
 
     public BillingActorResolver(CurrentActorFinder currentActorFinder) {
@@ -23,11 +21,6 @@ public class BillingActorResolver {
     public Long currentPersonIdOr(Long fallbackPersonId) {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         return authentication == null || !authentication.isAuthenticated() ? fallbackPersonId : currentPersonId();
-    }
-
-    public boolean currentActorIsDirector() {
-        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        return authentication != null && authentication.getAuthorities().stream().anyMatch(authority -> DIRECTOR_AUTHORITY.equals(authority.getAuthority()));
     }
 
     public boolean currentActorIsDirectorOrSubdirector() {

@@ -14,6 +14,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @Tag("D-557")
+@Tag("D-560")
 class EnrollmentFeeExemptionAuthorizationTest extends EnrollmentFeeP4Support {
     private static final String REASON = "Plan de pago acordado con el alumno";
 
@@ -58,13 +59,14 @@ class EnrollmentFeeExemptionAuthorizationTest extends EnrollmentFeeP4Support {
     }
 
     @Test
-    void subdirectorGrantOnlyLeavesAPendingRequestAndCreatesNoExemption() throws Exception {
+    void subdirectorGrantsImmediatelyWithoutAnAuthorizationRequest() throws Exception {
         World world = worldWithFees(1, null);
 
-        Long requestId = pendingRequestIdOf(grantExemption(tokenWithRole("SUBDIRECTOR"), world.enrollment(), world.year().templateId(), 1, REASON));
+        grantExemption(tokenWithRole("SUBDIRECTOR"), world.enrollment(), world.year().templateId(), 1, REASON).andExpect(status().isCreated());
 
-        assertThat(countExemptions(world.enrollment())).isZero();
-        assertThat(operationTypeOf(requestId)).isEqualTo("GRANT_ENROLLMENT_FEE_EXEMPTION");
+        assertThat(countExemptions(world.enrollment())).isEqualTo(1);
+        assertThat(jdbc.queryForObject("select granted_authorization_request_id from enrollment_fee_exemption where program_enrollment_id = ?", Long.class,
+                world.enrollment())).isNull();
     }
 
     @Test
@@ -112,14 +114,14 @@ class EnrollmentFeeExemptionAuthorizationTest extends EnrollmentFeeP4Support {
     }
 
     @Test
-    void subdirectorRevocationLeavesAPendingRequest() throws Exception {
+    void subdirectorRevokesImmediatelyWithoutAnAuthorizationRequest() throws Exception {
         World world = worldWithFees(1, null);
         grantExemption(tokenWithRole("DIRECTOR"), world.enrollment(), world.year().templateId(), 1, REASON).andExpect(status().isCreated());
         Long exemptionId = jdbc.queryForObject("select id from enrollment_fee_exemption where program_enrollment_id = ?", Long.class, world.enrollment());
 
-        pendingRequestIdOf(revokeExemption(tokenWithRole("SUBDIRECTOR"), exemptionId, "Todavia debe la matricula"));
+        revokeExemption(tokenWithRole("SUBDIRECTOR"), exemptionId, "Todavia debe la matricula").andExpect(status().is2xxSuccessful());
 
-        assertThat(jdbc.queryForObject("select revoked_at is null from enrollment_fee_exemption where id = ?", Boolean.class, exemptionId)).isTrue();
+        assertThat(jdbc.queryForObject("select revoked_at is not null from enrollment_fee_exemption where id = ?", Boolean.class, exemptionId)).isTrue();
     }
 
     @Test

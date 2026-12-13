@@ -24,7 +24,7 @@ public class CreditNoteCommandFactory {
     }
 
     public CancelInvoiceCommand buildCancellationCommandForCurrentUser(Long invoiceId, CreditNoteReason reason, String justification) {
-        return CancelInvoiceCommand.byPerson(invoiceId, reason, justification, actorResolver.currentPersonId(), actorResolver.currentActorIsDirector());
+        return CancelInvoiceCommand.byPerson(invoiceId, reason, justification, actorResolver.currentPersonId(), actorResolver.currentActorIsDirectorOrSubdirector());
     }
 
     @Transactional(readOnly = true)
@@ -33,6 +33,6 @@ public class CreditNoteCommandFactory {
         Invoice invoice = invoices.findInvoice(invoiceId).orElseThrow(() -> new CreditNoteInvoiceNotFoundException(invoiceId));
         CreditNoteDestination destination = CreditNoteDestination.ofInvoiceStatus(invoice.getPaymentStatus());
         return new IssueCreditNoteCommand(invoiceId, reason, justification, lines, destination, actorResolver.currentPersonId(),
-                actorResolver.currentActorIsDirector(), null, idempotencyKey);
+                actorResolver.currentActorIsDirectorOrSubdirector(), null, idempotencyKey);
     }
 }
