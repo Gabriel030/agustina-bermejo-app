@@ -5890,7 +5890,7 @@
             "type" : "integer"
           }
         },
-        "required" : [ "dailyLateFeeRatePercent", "effectiveFrom", "gracePeriodDays", "lateFeeChargingEnabled", "suspensionAfterDays", "suspensionAfterInvoiceCount" ],
+        "required" : [ "dailyLateFeeRatePercent", "effectiveFrom", "gracePeriodDays", "suspensionAfterDays", "suspensionAfterInvoiceCount" ],
         "type" : "object"
       },
       "CreateOwnSectionEnrollmentRequest" : {
