@@ -189,6 +189,7 @@ export const BILLING_ERROR_MESSAGES = {
   PRICE_CHANGED_CONCURRENTLY: 'El precio cambió mientras operabas. Recargá y volvé a intentar.',
   PROGRAM_ENROLLMENT_MISSING_COHORT: 'La inscripción a la carrera no tiene cohorte asignada.',
   PROGRAM_YEAR_BILLING_TEMPLATE_MISMATCH: 'La plantilla de facturación anual no corresponde a esta carrera.',
+  PROGRAM_YEAR_BILLING_TEMPLATE_NOT_NEXT_YEAR: 'La plantilla elegida no es la del año de cobro siguiente de esta inscripción.',
   PROMOTION_ALREADY_CLOSED: 'La promoción ya está cerrada.',
   PROPOSAL_ALREADY_OPEN: 'Ya hay una propuesta abierta.',
   PROPOSAL_EXPIRED: 'La propuesta venció.',
