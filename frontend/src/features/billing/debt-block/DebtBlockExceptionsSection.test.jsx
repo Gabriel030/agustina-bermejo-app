@@ -34,8 +34,9 @@ function exception(overrides = {}) {
   };
 }
 
-const OPEN_TERM = { id: 3, year: 2999, description: 'Ciclo lectivo', endDate: '2999-12-20T00:00:00' };
-const ENDED_TERM = { id: 4, year: 2020, description: 'Ciclo viejo', endDate: '2020-12-20T00:00:00' };
+const TERM_BASE = { type: 'ANNUAL', status: 'ACTIVE', enrollmentOpen: false, enrollmentStart: '2019-12-01T00:00:00', enrollmentEnd: '2020-03-01T00:00:00', startDate: '2020-03-01T00:00:00' };
+const OPEN_TERM = { ...TERM_BASE, id: 3, year: 2999, description: 'Ciclo lectivo', endDate: '2999-12-20T00:00:00' };
+const ENDED_TERM = { ...TERM_BASE, id: 4, year: 2020, description: 'Ciclo viejo', endDate: '2020-12-20T00:00:00' };
 
 function useTerms() {
   server.use(http.get(`${API}/terms`, () => HttpResponse.json([OPEN_TERM, ENDED_TERM])));
