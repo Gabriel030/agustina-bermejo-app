@@ -98,7 +98,8 @@ public class ExamBoardRegistrationManager {
         SubjectSectionEnrollment enrollment = sectionEnrollmentFinder.findProgramEnrollment(enrollmentId);
         enrollment.getProgramEnrollment().requireActive();
         requireEnrollmentFeeOfExamTerm(examBoard, enrollment);
-        debtBlockGuard.verifyAllowed(enrollment.getStudent().getId(), DebtBlockContext.FINAL_EXAM, enrollment.getSubjectSection().getSubject().finalDebtBlock());
+        debtBlockGuard.verifyAllowedInTerm(enrollment.getStudent().getId(), DebtBlockContext.FINAL_EXAM, enrollment.getSubjectSection().getSubject().finalDebtBlock(),
+                examBoard.getTerm().getId());
         Long programEnrollmentId = enrollment.getProgramEnrollment().getId();
         Long enrollmentSubjectId = enrollment.getSubjectSection().getSubject().getId();
         boolean lateExamRequired = !isRegistrationWindowOpen(examBoard);
@@ -172,7 +173,7 @@ public class ExamBoardRegistrationManager {
         requireOpenExamBoard(examBoard);
 
         CourseSubjectSectionEnrollment enrollment = sectionEnrollmentFinder.findCourseEnrollment(enrollmentId);
-        debtBlockGuard.verifyAllowed(enrollment.getStudent().getId(), DebtBlockContext.FINAL_EXAM, DebtBlockOverride.GENERAL);
+        debtBlockGuard.verifyAllowedInTerm(enrollment.getStudent().getId(), DebtBlockContext.FINAL_EXAM, DebtBlockOverride.GENERAL, examBoard.getTerm().getId());
         requireNoOverlappingExamBoard(examBoard, enrollment.getStudent().getId());
         finalExamEligibilityEvaluator.requireEligibleToRegister(enrollment);
         Long courseSubjectId = enrollment.getCourseSubjectSection().getCourseSubject().getId();

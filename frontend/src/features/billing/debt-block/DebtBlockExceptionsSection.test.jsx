@@ -5,6 +5,7 @@ import { http, HttpResponse } from 'msw';
 import { server } from '@/test/mocks/server';
 import { renderWithProviders } from '@/test/renderWithProviders';
 import { errorBody } from '@/test/fixtures/errors';
+import { toast } from '@/components/ui/toast-store';
 import { DebtBlockExceptionsSection } from './DebtBlockExceptionsSection';
 
 const API = 'http://localhost:8080';
@@ -16,6 +17,10 @@ function exception(overrides = {}) {
     id: 1,
     studentId: 7,
     context: 'FINAL_EXAM',
+    termId: 3,
+    expiresAt: '2027-07-31T23:59:00',
+    expiredAt: null,
+    grantedByDirector: false,
     reason: 'Plan de pago acordado',
     grantedAt: '2026-12-09T10:00:00',
     grantedById: 3,
@@ -27,6 +32,13 @@ function exception(overrides = {}) {
     active: true,
     ...overrides,
   };
+}
+
+const OPEN_TERM = { id: 3, year: 2999, description: 'Ciclo lectivo', endDate: '2999-12-20T00:00:00' };
+const ENDED_TERM = { id: 4, year: 2020, description: 'Ciclo viejo', endDate: '2020-12-20T00:00:00' };
+
+function useTerms() {
+  server.use(http.get(`${API}/terms`, () => HttpResponse.json([OPEN_TERM, ENDED_TERM])));
 }
 
 function useExceptions(items) {
@@ -54,6 +66,7 @@ describe('DebtBlockExceptionsSection', () => {
 
   it('grants an exception with the chosen context and the reason', async () => {
     useExceptions([]);
+    useTerms();
     const posts = [];
     server.use(
       http.post(`${API}/students/7/debt-block-exceptions`, async ({ request }) => {
@@ -67,11 +80,49 @@ describe('DebtBlockExceptionsSection', () => {
     await user.click(await screen.findByRole('button', { name: 'Habilitar excepción' }));
     const dialog = await screen.findByRole('dialog');
     await user.click(within(dialog).getByLabelText('Rendir finales'));
+    await user.selectOptions(await within(dialog).findByLabelText(/Período/), '3');
     await user.type(within(dialog).getByLabelText(/Motivo/), 'Plan de pago acordado');
     await user.click(within(dialog).getByRole('button', { name: 'Habilitar' }));
 
     await waitFor(() => expect(posts).toHaveLength(1));
-    expect(posts[0]).toEqual({ context: 'FINAL_EXAM', reason: 'Plan de pago acordado' });
+    expect(posts[0]).toEqual({ context: 'FINAL_EXAM', termId: 3, reason: 'Plan de pago acordado' });
+  });
+
+  it('only offers terms that have not ended', async () => {
+    useExceptions([]);
+    useTerms();
+    const user = userEvent.setup();
+    renderWithProviders(<DebtBlockExceptionsSection studentId={7} />);
+
+    await user.click(await screen.findByRole('button', { name: 'Habilitar excepción' }));
+    const dialog = await screen.findByRole('dialog');
+
+    expect(await within(dialog).findByRole('option', { name: /Ciclo lectivo/ })).toBeInTheDocument();
+    expect(within(dialog).queryByRole('option', { name: /Ciclo viejo/ })).not.toBeInTheDocument();
+  });
+
+  it('tells the user the request was sent to the Director when the grant is pending', async () => {
+    useExceptions([]);
+    useTerms();
+    server.use(http.post(`${API}/students/7/debt-block-exceptions`, () => HttpResponse.json({ authorizationRequestId: 55 }, { status: 202 })));
+    const user = userEvent.setup();
+    renderWithProviders(<DebtBlockExceptionsSection studentId={7} />);
+
+    await user.click(await screen.findByRole('button', { name: 'Habilitar excepción' }));
+    const dialog = await screen.findByRole('dialog');
+    await user.selectOptions(await within(dialog).findByLabelText(/Período/), '3');
+    await user.type(within(dialog).getByLabelText(/Motivo/), 'Plan de pago acordado');
+    await user.click(within(dialog).getByRole('button', { name: 'Habilitar' }));
+
+    await waitFor(() => expect(toast.success).toHaveBeenCalledWith('Pedido enviado al Director'));
+  });
+
+  it('shows the expiry date and marks an expired exception', async () => {
+    useExceptions([exception(), exception({ id: 2, active: false, expiredAt: '2027-08-01T00:25:00' })]);
+    renderWithProviders(<DebtBlockExceptionsSection studentId={7} />);
+
+    expect(await screen.findByText('Vencida')).toBeInTheDocument();
+    expect(screen.getAllByText(/31\/07\/2027|31\/7\/2027|2027/).length).toBeGreaterThan(0);
   });
 
   it('requires a reason to grant', async () => {
