@@ -5,6 +5,7 @@ import { http, HttpResponse } from 'msw';
 import { server } from '@/test/mocks/server';
 import { renderWithProviders } from '@/test/renderWithProviders';
 import { errorBody } from '@/test/fixtures/errors';
+import { contractList } from '@/test/fixtures/fromContract';
 import { Interesados } from '@/features/crm/pages/Interesados';
 
 vi.mock('@/hooks/useMediaQuery', () => ({ useMediaQuery: vi.fn(() => false) }));
@@ -30,6 +31,26 @@ const prospect = {
   assignedPersonName: null,
   lossReason: null,
   followUpVersion: 0,
+  lastContactAt: null,
+  nextTaskDueDate: null,
+};
+
+const facets = {
+  total: 3,
+  stage: [
+    { value: 'NEW', count: 1 },
+    { value: 'MEETING', count: 2 },
+  ],
+  source: [
+    { value: 'WEB', count: 1 },
+    { value: null, count: 2 },
+  ],
+  assignee: [
+    { personId: 7, label: 'Paz, Lucía', count: 1 },
+    { personId: null, label: null, count: 2 },
+  ],
+  assigneeTruncated: false,
+  lastContact: [{ value: 'NEVER', count: 3 }],
 };
 
 const followUp = { studentId: 11, stage: 'NEW', source: 'WEB', lossReason: null, assignedPersonId: null, assignedPersonName: null, version: 0, updatedAt: '2026-12-01T10:00:00Z' };
@@ -51,6 +72,7 @@ function useHappyPath({ manage = true, list = [prospect] } = {}) {
       ]),
     ),
     http.get(`${API}/prospects`, () => HttpResponse.json(page(list))),
+    http.get(`${API}/prospects/facets`, () => HttpResponse.json(facets)),
     http.get(`${API}/prospects/:id/follow-up`, () => HttpResponse.json(followUp)),
     http.get(`${API}/prospects/:id/contacts`, () => HttpResponse.json(emptyPage)),
     http.get(`${API}/prospects/:id/tasks`, () => HttpResponse.json(emptyPage)),
@@ -72,7 +94,7 @@ describe('Interesados', () => {
     expect(screen.getByText('Sin asignar')).toBeInTheDocument();
   });
 
-  it('sends the filters chosen by the user to the API', async () => {
+  it('sends the column filters, the sort and the search to the API', async () => {
     useHappyPath();
     const seen = [];
     server.use(
@@ -84,27 +106,82 @@ describe('Interesados', () => {
     renderPage();
     await screen.findByText('Gómez, Ana');
 
-    await userEvent.selectOptions(screen.getByLabelText('Etapa'), 'MEETING');
-    await userEvent.selectOptions(screen.getByLabelText('Origen'), 'REFERRAL');
-    await userEvent.click(screen.getByRole('button', { name: 'Mis interesados' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Filtrar por etapa' }));
+    await userEvent.click(await screen.findByRole('checkbox', { name: /Reunión/ }));
+    await waitFor(() => expect(seen.at(-1).getAll('stages')).toEqual(['NEW']));
+    expect(seen.at(-1).get('page')).toBe('0');
 
-    await waitFor(() => {
-      const last = seen.at(-1);
-      expect(last.get('stage')).toBe('MEETING');
-      expect(last.get('source')).toBe('REFERRAL');
-      expect(last.get('assignedPersonId')).toBe('7');
-      expect(last.get('page')).toBe('0');
-    });
+    await userEvent.keyboard('{Escape}');
+    await userEvent.click(screen.getByRole('button', { name: /^Interesado/ }));
+    await waitFor(() => expect(seen.at(-1).get('sort')).toBe('name,asc'));
+    expect(seen.at(-1).getAll('stages')).toEqual(['NEW']);
+
+    await userEvent.type(screen.getByRole('searchbox', { name: 'Buscar interesados' }), 'ana');
+    await waitFor(() => expect(seen.at(-1).get('search')).toBe('ana'));
+  });
+
+  it('maps the empty values of origin and responsible to their own parameters', async () => {
+    useHappyPath();
+    const seen = [];
+    server.use(
+      http.get(`${API}/prospects`, ({ request }) => {
+        seen.push(new URL(request.url).searchParams);
+        return HttpResponse.json(page([prospect]));
+      }),
+    );
+    renderPage();
+    await screen.findByText('Gómez, Ana');
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Filtrar por origen' }));
+    await userEvent.click(await screen.findByRole('checkbox', { name: /Web/ }));
+    await waitFor(() => expect(seen.at(-1).get('withoutSource')).toBe('true'));
+    expect(seen.at(-1).getAll('sources')).toEqual([]);
+    await userEvent.keyboard('{Escape}');
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Filtrar por responsable' }));
+    await userEvent.click(await screen.findByRole('checkbox', { name: /Sin asignar/ }));
+    await waitFor(() => expect(seen.at(-1).getAll('assignedPersonIds')).toEqual(['7']));
+    expect(seen.at(-1).get('unassigned')).toBeNull();
+  });
+
+  it('keeps the filters in the address so the list can be shared', async () => {
+    useHappyPath();
+    const seen = [];
+    server.use(
+      http.get(`${API}/prospects`, ({ request }) => {
+        seen.push(new URL(request.url).searchParams);
+        return HttpResponse.json(page([prospect]));
+      }),
+    );
+    renderPage('/preceptor/crm/interesados?f_stage=MEETING,NEW&sort=registeredAt,desc&page=2');
+
+    await screen.findByText('Gómez, Ana');
+
+    expect(seen.at(-1).getAll('stages')).toEqual(['MEETING', 'NEW']);
+    expect(seen.at(-1).get('sort')).toBe('registeredAt,desc');
+    expect(seen.at(-1).get('page')).toBe('1');
+    expect(await screen.findByText('1 filtro activo')).toBeInTheDocument();
+  });
+
+  it('shows the last contact as relative days and flags an overdue next task with text', async () => {
+    const day = (offset) => {
+      const date = new Date();
+      date.setDate(date.getDate() + offset);
+      return date.toLocaleDateString('en-CA');
+    };
+    useHappyPath({ list: [{ ...prospect, lastContactAt: `${day(-1)}T10:00:00`, nextTaskDueDate: day(-3) }] });
+    renderPage();
+
+    expect(await screen.findByText('Ayer')).toBeInTheDocument();
+    expect(screen.getByText(/^Vencida · /)).toBeInTheDocument();
   });
 
   it('shows the empty state with a way to clear the filters', async () => {
     useHappyPath({ list: [] });
-    renderPage();
+    renderPage('/preceptor/crm/interesados?f_stage=LOST');
 
-    expect(await screen.findByText('Todavía no hay interesados')).toBeInTheDocument();
-    await userEvent.click(screen.getByRole('button', { name: 'Mis interesados' }));
     expect(await screen.findByText('Ningún interesado coincide')).toBeInTheDocument();
-    await userEvent.click(screen.getByRole('button', { name: 'Borrar filtros' }));
+    await userEvent.click(screen.getAllByRole('button', { name: 'Limpiar todos los filtros' })[0]);
     expect(await screen.findByText('Todavía no hay interesados')).toBeInTheDocument();
   });
 
@@ -257,5 +334,92 @@ describe('Interesados', () => {
 
     expect(await screen.findByRole('heading', { name: 'Gómez, Ana' })).toBeInTheDocument();
     expect(await screen.findByLabelText('Etapa', { selector: '#follow-up-stage' })).toHaveValue('NEW');
+  });
+
+  it('marks the prospect as lost with a reason from the closed list', async () => {
+    useHappyPath();
+    let body = null;
+    server.use(
+      http.put(`${API}/prospects/11/follow-up`, async ({ request }) => {
+        body = await request.json();
+        return HttpResponse.json({ ...followUp, stage: 'LOST', lossReason: 'COST', version: 1 });
+      }),
+    );
+    renderPage();
+
+    await userEvent.click(await screen.findByText('Gómez, Ana'));
+    await userEvent.click(await screen.findByRole('button', { name: 'Marcar como perdido' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Marcar como perdido' });
+    expect(within(dialog).getByRole('button', { name: 'Marcar como perdido' })).toBeDisabled();
+    await userEvent.selectOptions(within(dialog).getByLabelText('Motivo'), 'COST');
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Marcar como perdido' }));
+
+    await waitFor(() => expect(body).toEqual({ stage: 'LOST', lossReason: 'COST', source: 'WEB', assignedPersonId: null, version: 0 }));
+  });
+
+  it('reopens a lost prospect in the stage chosen by the user', async () => {
+    useHappyPath({ list: [{ ...prospect, stage: 'LOST', lossReason: 'COST' }] });
+    server.use(http.get(`${API}/prospects/11/follow-up`, () => HttpResponse.json({ ...followUp, stage: 'LOST', lossReason: 'COST' })));
+    let body = null;
+    server.use(
+      http.put(`${API}/prospects/11/follow-up`, async ({ request }) => {
+        body = await request.json();
+        return HttpResponse.json({ ...followUp, stage: 'MEETING', version: 1 });
+      }),
+    );
+    renderPage();
+
+    await userEvent.click(await screen.findByText('Gómez, Ana'));
+    expect(await screen.findByText(/Marcado como perdido \(Costo\)/)).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Reabrir interesado' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Reabrir interesado' });
+    await userEvent.selectOptions(within(dialog).getByLabelText('Etapa'), 'MEETING');
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Reabrir interesado' }));
+
+    await waitFor(() => expect(body).toEqual({ stage: 'MEETING', lossReason: null, source: 'WEB', assignedPersonId: null, version: 0 }));
+  });
+
+  it('starts the admission application choosing a program and an open cohort', async () => {
+    useHappyPath();
+    let body = null;
+    server.use(
+      http.get(`${API}/programs`, () => HttpResponse.json(contractList('/programs', [{ id: 3, name: 'Tec. en Administración' }]))),
+      http.get(`${API}/programs/3/cohorts`, () =>
+        HttpResponse.json(contractList('/programs/{id}/cohorts', [{ id: 9, programId: 3, label: 'Cohorte 2027', admissionOpen: true }])),
+      ),
+      http.post(`${API}/prospects/11/applications`, async ({ request }) => {
+        body = await request.json();
+        return HttpResponse.json({
+          alreadyExisted: false,
+          applicationId: 1,
+          cohortId: 9,
+          followUp: { ...followUp, stage: 'APPLICATION_SUBMITTED', version: 1 },
+          programId: 3,
+          programName: 'Tec. en Administración',
+          status: 'PENDING',
+        });
+      }),
+    );
+    renderPage();
+
+    await userEvent.click(await screen.findByText('Gómez, Ana'));
+    await userEvent.click(await screen.findByRole('button', { name: 'Iniciar solicitud de ingreso' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Iniciar solicitud de ingreso' });
+    await userEvent.selectOptions(await within(dialog).findByLabelText('Carrera'), '3');
+    await userEvent.selectOptions(await within(dialog).findByLabelText('Cohorte'), '9');
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Iniciar solicitud' }));
+
+    await waitFor(() => expect(body).toEqual({ programId: 3, cohortId: 9 }));
+  });
+
+  it('warns that an application is under review when the prospect already submitted one', async () => {
+    useHappyPath({ list: [{ ...prospect, stage: 'APPLICATION_SUBMITTED' }] });
+    server.use(http.get(`${API}/prospects/11/follow-up`, () => HttpResponse.json({ ...followUp, stage: 'APPLICATION_SUBMITTED' })));
+    renderPage();
+
+    await userEvent.click(await screen.findByText('Gómez, Ana'));
+
+    expect(await screen.findByText(/Tiene una solicitud de ingreso en revisión/)).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Iniciar solicitud de ingreso' })).not.toBeInTheDocument();
   });
 });

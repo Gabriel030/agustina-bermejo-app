@@ -23,6 +23,7 @@ function SelectFilterBody({ options, selected, onChange, touch }) {
   const allValues = options.map((option) => option.value);
   const effectiveSelected = selected ?? allValues;
   const allChecked = allValues.every((value) => effectiveSelected.includes(value));
+  const noneChecked = allValues.every((value) => !effectiveSelected.includes(value));
   const isFiltering = selected != null && !(allChecked && effectiveSelected.length === allValues.length);
 
   function commit(nextValues) {
@@ -48,7 +49,7 @@ function SelectFilterBody({ options, selected, onChange, touch }) {
   return (
     <>
       <label className={cn(rowClass, 'font-semibold')}>
-        <Checkbox checked={allChecked} onCheckedChange={toggleAll} />
+        <Checkbox checked={allChecked || (noneChecked ? false : 'indeterminate')} onCheckedChange={toggleAll} />
         Seleccionar todo
       </label>
       <div className="flex max-h-60 flex-col overflow-y-auto border-t border-border pt-1">

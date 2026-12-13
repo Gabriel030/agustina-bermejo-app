@@ -18,5 +18,5 @@ export function columnFilterOptions(column, facets) {
       ...option,
       label: option.label ?? (meta.filterLabel ? meta.filterLabel(option.value) : String(option.value)),
     }))
-    .sort((a, b) => a.label.localeCompare(b.label, 'es'));
+    .sort((a, b) => (meta.keepOrder ? 0 : a.label.localeCompare(b.label, 'es')));
 }
