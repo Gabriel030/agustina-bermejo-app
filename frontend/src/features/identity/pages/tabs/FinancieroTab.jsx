@@ -47,8 +47,8 @@ function HabilitarDialog({ obligacion, programEnrollmentId, onClose }) {
     e.preventDefault();
     if (!motivoValido) return;
     try {
-      await otorgar.mutateAsync({ templateId: obligacion.templateId, slot: obligacion.slot, reason: motivo.trim() });
-      toast.success('Habilitación registrada.');
+      const result = await otorgar.mutateAsync({ templateId: obligacion.templateId, slot: obligacion.slot, reason: motivo.trim() });
+      toast.success(result?.authorizationRequestId != null ? 'Pedido enviado al Director para su aprobación.' : 'Habilitación registrada.');
       onClose();
     } catch {
       toast.error('No se pudo registrar la habilitación.');
@@ -97,8 +97,8 @@ function MatriculaDeInscripcion({ inscripcion }) {
 
   async function handleRevocar(habilitacion) {
     try {
-      await revocar.mutateAsync({ exemptionId: habilitacion.id, notes: null });
-      toast.success('Habilitación revocada.');
+      const result = await revocar.mutateAsync({ exemptionId: habilitacion.id, notes: null });
+      toast.success(result?.authorizationRequestId != null ? 'Pedido enviado al Director para su aprobación.' : 'Habilitación revocada.');
     } catch {
       toast.error('No se pudo revocar la habilitación.');
     }
