@@ -133,6 +133,8 @@ class ForeignKeyIndexCoverageTest {
         accepted.put("discount_definition_status_change.actor_person_id", AUDIT_ACTOR);
         accepted.put("document_debt_exception.issued_by_id", AUDIT_ACTOR);
         accepted.put("document_debt_exception.used_by_id", AUDIT_ACTOR);
+        accepted.put("enrollment_fee_exemption.granted_authorization_request_id", PENDING_USAGE_REVIEW);
+        accepted.put("enrollment_fee_exemption.revoked_authorization_request_id", PENDING_USAGE_REVIEW);
         accepted.put("enrollment_fee_exemption.granted_by_id", AUDIT_ACTOR);
         accepted.put("enrollment_fee_exemption.revoked_by_id", AUDIT_ACTOR);
         accepted.put("enrollment_fee_exemption.template_id", LEADING_COLUMN_SERVED);
