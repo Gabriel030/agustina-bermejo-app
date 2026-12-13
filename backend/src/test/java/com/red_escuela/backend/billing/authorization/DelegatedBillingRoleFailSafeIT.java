@@ -165,12 +165,12 @@ class DelegatedBillingRoleFailSafeIT extends AbstractIntegrationTest {
         assertThat(definitionsNamed(mode + " delegado")).isZero();
         assertThat(statusOfRequest(delegatedRequestId)).isEqualTo("PENDING");
 
-        Long subdirectorRequestId = pendingRequestIdOf(postJson(DEFINITIONS, subdirector, annualUpfront(mode + " subdirector")));
-        assertThat(definitionsNamed(mode + " subdirector")).isZero();
+        postJson(DEFINITIONS, subdirector, annualUpfront(mode + " subdirector")).andExpect(status().isCreated());
+        assertThat(definitionsNamed(mode + " subdirector")).isEqualTo(1L);
 
         Map<String, Object> decision = Map.of("decisionReason", "de acuerdo");
-        postJson("/authorization-requests/" + subdirectorRequestId + "/approve", subdirector, decision).andExpect(status().isForbidden());
-        assertThat(statusOfRequest(subdirectorRequestId)).isEqualTo("PENDING");
+        postJson("/authorization-requests/" + administrativeRequestId + "/approve", subdirector, decision).andExpect(status().isForbidden());
+        assertThat(statusOfRequest(administrativeRequestId)).isEqualTo("PENDING");
         postJson("/authorization-requests/" + administrativeRequestId + "/approve", administrative, decision).andExpect(status().isForbidden());
         postJson("/authorization-requests/" + administrativeRequestId + "/approve", preceptor, decision).andExpect(status().isForbidden());
         assertThat(statusOfRequest(administrativeRequestId)).isEqualTo("PENDING");
@@ -181,7 +181,7 @@ class DelegatedBillingRoleFailSafeIT extends AbstractIntegrationTest {
     }
 
     @Test
-    void inEnforceADelegatedRoleActsLikeAnAdministrativeAndNeverAppliesDirectly() throws Exception {
+    void inEnforceTheSubdirectorAppliesDirectlyAndEveryOtherRoleLeavesARequest() throws Exception {
         assertEveryRoleBehavesFailSafe("ENFORCE");
     }
 
