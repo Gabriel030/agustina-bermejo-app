@@ -231,7 +231,7 @@ class EnrollmentFeeGateTest extends AbstractInvoiceSequenceTest {
     void exemptionIsPerEnrollmentFeeSlotWhenTheYearHasTwo() throws Exception {
         World world = world(2, 7, false);
         today(date(2027, 2, 5));
-        grant(tokenWithRole("ADMINISTRATIVO"), world, 1, "Habilitación administrativa por convenio").andExpect(status().isCreated());
+        grant(tokenWithRole("DIRECTOR"), world, 1, "Habilitación administrativa por convenio").andExpect(status().isCreated());
 
         assertThatCode(() -> enrollIn(world, world.firstSection())).doesNotThrowAnyException();
         today(date(2027, 7, 3));

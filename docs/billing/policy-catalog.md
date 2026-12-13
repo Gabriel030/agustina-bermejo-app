@@ -1060,7 +1060,7 @@ Transiciones válidas: 7 de 30. Pares inválidos: (sin estado) × START; (sin es
 - Pre-procesamiento (en orden): —
 - Eventos que publica: —
 
-## Operación GRANT_DEBT_BLOCK_EXCEPTION
+## Operación GRANT_ENROLLMENT_FEE_EXEMPTION
 
 - Validaciones (momentos): —
 - Pre-procesamiento (en orden): DirectorAuthorizationHandler
@@ -1180,6 +1180,12 @@ Transiciones válidas: 7 de 30. Pares inválidos: (sin estado) × START; (sin es
 - Post-procesamiento de PaymentAllocationReversedEvent: LateFeeOnPaymentAllocationReversedListener#reconcileLateFeesOfInvoiceWithReversedPayment
 - Post-procesamiento de AccountCreditAllocatedEvent: —
 - Post-procesamiento de InvoicePaidDomainEvent: EnrollmentPaymentStandingOnInvoicePaidListener#reevaluateStandingOfPaidInvoice, LateFeeCorrectionOnPaymentReviewDecidedListener#retryCorrectionOfDebitNoteWhoseReceiptWasApproved, LateFeeOnInvoiceSettledListener#reconcileLateFeesOfSettledInvoice
+
+## Operación REVOKE_ENROLLMENT_FEE_EXEMPTION
+
+- Validaciones (momentos): —
+- Pre-procesamiento (en orden): DirectorAuthorizationHandler
+- Eventos que publica: —
 
 ## Operación REVOKE_STUDENT_DISCOUNT
 
