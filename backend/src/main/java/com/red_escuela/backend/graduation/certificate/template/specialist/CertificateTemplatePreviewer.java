@@ -1,6 +1,6 @@
 package com.red_escuela.backend.graduation.certificate.template.specialist;
 
-import com.red_escuela.backend.graduation.api.ReportDocument;
+import com.red_escuela.backend.graduation.certificate.report.render.ReportPage;
 import com.red_escuela.backend.graduation.certificate.dto.GraduationCertificatePdf;
 import com.red_escuela.backend.graduation.certificate.engine.BuiltInCertificateTemplate;
 import com.red_escuela.backend.graduation.certificate.engine.CertificateCode;
@@ -69,7 +69,7 @@ public class CertificateTemplatePreviewer {
         for (int index = 1; index <= SAMPLE_REPORT_ROWS; index++) {
             rows.add(List.of("Apellido " + index + ", Nombre", "Carrera de ejemplo", "Aprobada", "En curso"));
         }
-        ReportDocument sample = new ReportDocument("Reporte de ejemplo", "carrera=Carrera de ejemplo",
+        ReportPage sample = new ReportPage("Reporte de ejemplo", "carrera=Carrera de ejemplo",
                 LocalDate.now(clock).format(EXAM_DATE_FORMAT), DEFAULT_INSTITUTION,
                 List.of("Alumno", "Carrera", "Materia 1", "Materia 2"), rows, List.of());
         return new GraduationCertificatePdf(code.value(), watermark.apply(reportRenderer.render(sample, version)));

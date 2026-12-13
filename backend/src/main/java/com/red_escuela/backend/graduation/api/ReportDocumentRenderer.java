@@ -1,5 +1,7 @@
 package com.red_escuela.backend.graduation.api;
 
+import com.red_escuela.backend.graduation.certificate.report.render.ReportPage;
+import com.red_escuela.backend.graduation.certificate.report.render.ReportSigner;
 import com.red_escuela.backend.graduation.certificate.template.dto.DocumentTemplateType;
 import com.red_escuela.backend.graduation.certificate.template.specialist.CertificateTemplateRenderSource;
 import com.red_escuela.backend.graduation.certificate.template.specialist.ReportTemplateRenderer;
@@ -19,6 +21,11 @@ public class ReportDocumentRenderer {
     }
 
     public byte[] renderPdf(ReportDocument document) {
-        return templateRenderer.render(document, renderSource.currentPublished(DocumentTemplateType.REPORT));
+        ReportPage page = new ReportPage(document.title(), document.filtersDescription(), document.issuedAt(),
+                document.fallbackInstitutionName(), document.headers(), document.rows(),
+                document.signers().stream()
+                        .map(signer -> new ReportSigner(signer.name(), signer.role(), signer.signaturePng()))
+                        .toList());
+        return templateRenderer.render(page, renderSource.currentPublished(DocumentTemplateType.REPORT));
     }
 }

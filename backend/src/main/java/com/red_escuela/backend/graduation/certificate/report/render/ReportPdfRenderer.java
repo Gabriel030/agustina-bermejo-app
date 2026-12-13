@@ -1,7 +1,5 @@
 package com.red_escuela.backend.graduation.certificate.report.render;
 
-import com.red_escuela.backend.graduation.api.ReportDocument;
-import com.red_escuela.backend.graduation.api.ReportSignatoryView;
 import com.red_escuela.backend.graduation.certificate.engine.CertificateAssets;
 import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.pdmodel.PDPage;
@@ -34,7 +32,7 @@ public class ReportPdfRenderer {
     private static final float TABLE_FONT = 9;
     private static final float SIGNATURE_WIDTH = 170;
 
-    public byte[] render(ReportDocument document, CertificateAssets assets) {
+    public byte[] render(ReportPage document, CertificateAssets assets) {
         try (PDDocument pdf = new PDDocument(); InputStream fontStream = ReportPdfRenderer.class.getResourceAsStream(FONT_RESOURCE)) {
             PDFont font = PDType0Font.load(pdf, fontStream, true);
             PDRectangle size = new PDRectangle(PDRectangle.A4.getHeight(), PDRectangle.A4.getWidth());
@@ -91,7 +89,7 @@ public class ReportPdfRenderer {
         return pages;
     }
 
-    private String instituteOf(ReportDocument document, CertificateAssets assets) {
+    private String instituteOf(ReportPage document, CertificateAssets assets) {
         String custom = assets.texts().instituteName();
         return custom == null || custom.isBlank() ? blankToDash(document.fallbackInstitutionName()) : custom;
     }
@@ -142,11 +140,11 @@ public class ReportPdfRenderer {
     }
 
     private void drawSigners(PDDocument pdf, PDPageContentStream content, PDFont font, PDRectangle size,
-                             List<ReportSignatoryView> signers) throws IOException {
+                             List<ReportSigner> signers) throws IOException {
         float slot = (size.getWidth() - 2 * MARGIN) / signers.size();
         float lineY = BOTTOM_LIMIT + 34;
         for (int index = 0; index < signers.size(); index++) {
-            ReportSignatoryView signer = signers.get(index);
+            ReportSigner signer = signers.get(index);
             float x = MARGIN + index * slot + (slot - SIGNATURE_WIDTH) / 2;
             drawImage(pdf, content, signer.signaturePng(), x + 30, lineY + 4, 110, 36);
             content.moveTo(x, lineY);

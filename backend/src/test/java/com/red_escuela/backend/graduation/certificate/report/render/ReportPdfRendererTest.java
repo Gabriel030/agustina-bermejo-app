@@ -1,7 +1,5 @@
 package com.red_escuela.backend.graduation.certificate.report.render;
 
-import com.red_escuela.backend.graduation.api.ReportDocument;
-import com.red_escuela.backend.graduation.api.ReportSignatoryView;
 import com.red_escuela.backend.graduation.certificate.engine.CertificateAssets;
 import com.red_escuela.backend.graduation.certificate.engine.CertificateTexts;
 import org.apache.pdfbox.Loader;
@@ -21,12 +19,12 @@ class ReportPdfRendererTest {
     private final CertificateAssets assets = new CertificateAssets(null, List.of(), null,
             new CertificateTexts("Instituto de Prueba", null, null, null, null, null, "Reporte emitido digitalmente."));
 
-    private ReportDocument document(int rows, List<ReportSignatoryView> signers) {
+    private ReportPage document(int rows, List<ReportSigner> signers) {
         List<List<String>> data = new ArrayList<>();
         for (int index = 0; index < rows; index++) {
             data.add(List.of("Apellido " + index, "Nombre " + index, "Aprobada"));
         }
-        return new ReportDocument("Matriz de estados por materia", "carrera=Teología", "13/12/2026 09:41", "Respaldo",
+        return new ReportPage("Matriz de estados por materia", "carrera=Teología", "13/12/2026 09:41", "Respaldo",
                 List.of("Apellido", "Nombre", "Estado"), data, signers);
     }
 
@@ -60,8 +58,8 @@ class ReportPdfRendererTest {
 
     @Test
     void longReportsPaginateWithContinuationHeaderAndSignOnlyOnTheLastPage() throws Exception {
-        List<ReportSignatoryView> signers = List.of(new ReportSignatoryView(1L, "María Quiroga", "Representante legal", null),
-                new ReportSignatoryView(2L, "Pablo Ledesma", "Director", null));
+        List<ReportSigner> signers = List.of(new ReportSigner("María Quiroga", "Representante legal", null),
+                new ReportSigner("Pablo Ledesma", "Director", null));
 
         List<String> pages = pagesOf(renderer.render(document(120, signers), assets));
 

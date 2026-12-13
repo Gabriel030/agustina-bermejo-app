@@ -1,7 +1,7 @@
 package com.red_escuela.backend.graduation.certificate.template.specialist;
 
-import com.red_escuela.backend.graduation.api.ReportDocument;
-import com.red_escuela.backend.graduation.api.ReportSignatoryView;
+import com.red_escuela.backend.graduation.certificate.report.render.ReportPage;
+import com.red_escuela.backend.graduation.certificate.report.render.ReportSigner;
 import com.red_escuela.backend.graduation.certificate.engine.CertificateAssets;
 import com.red_escuela.backend.graduation.certificate.report.render.ReportPdfRenderer;
 import com.red_escuela.backend.graduation.certificate.template.dto.CertificateTemplateContent;
@@ -23,31 +23,31 @@ public class ReportTemplateRenderer {
         this.renderSource = renderSource;
     }
 
-    public byte[] render(ReportDocument document, CertificateTemplateVersion version) {
+    public byte[] render(ReportPage document, CertificateTemplateVersion version) {
         CertificateAssets assets = renderSource.assetsOf(version, null);
-        ReportDocument resolved = document.signers().isEmpty()
+        ReportPage resolved = document.signers().isEmpty()
                 ? withSigners(document, templateSigners(version.content(), assets))
                 : document;
         return renderer.render(resolved, assets);
     }
 
-    private ReportDocument withSigners(ReportDocument document, List<ReportSignatoryView> signers) {
-        return new ReportDocument(document.title(), document.filtersDescription(), document.issuedAt(),
+    private ReportPage withSigners(ReportPage document, List<ReportSigner> signers) {
+        return new ReportPage(document.title(), document.filtersDescription(), document.issuedAt(),
                 document.fallbackInstitutionName(), document.headers(), document.rows(), signers);
     }
 
-    private List<ReportSignatoryView> templateSigners(CertificateTemplateContent content, CertificateAssets assets) {
-        List<ReportSignatoryView> signers = new ArrayList<>();
+    private List<ReportSigner> templateSigners(CertificateTemplateContent content, CertificateAssets assets) {
+        List<ReportSigner> signers = new ArrayList<>();
         addSigner(signers, content.firstSigner(), assets, 0);
         addSigner(signers, content.secondSigner(), assets, 1);
         return signers;
     }
 
-    private void addSigner(List<ReportSignatoryView> signers, CertificateTemplateSigner signer, CertificateAssets assets, int index) {
+    private void addSigner(List<ReportSigner> signers, CertificateTemplateSigner signer, CertificateAssets assets, int index) {
         if (signer == null || signer.name() == null || signer.name().isBlank()) {
             return;
         }
         byte[] signature = index < assets.signatureImages().size() ? assets.signatureImages().get(index) : null;
-        signers.add(new ReportSignatoryView(null, signer.name(), signer.role() == null ? "" : signer.role(), signature));
+        signers.add(new ReportSigner(signer.name(), signer.role() == null ? "" : signer.role(), signature));
     }
 }
