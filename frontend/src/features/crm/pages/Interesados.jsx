@@ -11,11 +11,10 @@ import { StatusPill } from '@/components/StatusPill';
 import { DataTable } from '@/components/table/DataTable';
 import { TableToolbar } from '@/components/table/TableToolbar';
 import { countActiveFilters } from '@/components/table/filterState';
-import { useAuth } from '@/context/AuthContext';
-import { useMyPermissions } from '@/hooks/useMyPermissions';
 import { formatearFecha } from '@/lib/comisiones';
 import { ProspectPanel } from '@/features/crm/components/ProspectPanel';
-import { useAssignableStaff, useCrmProspectFacets, useCrmProspects, CRM_PAGE_SIZE } from '@/features/crm/hooks/useProspectCrm';
+import { useCrmProspectFacets, useCrmProspects, CRM_PAGE_SIZE } from '@/features/crm/hooks/useProspectCrm';
+import { useCrmPanelContext } from '@/features/crm/hooks/useCrmPanelContext';
 import { useGridUrlState } from '@/features/crm/hooks/useGridUrlState';
 import {
   PROSPECT_GRID_COLUMNS,
@@ -24,8 +23,6 @@ import {
   toProspectFacets,
 } from '@/features/crm/lib/prospectGrid';
 import { SOURCE_LABEL, STAGE_LABEL, STAGE_TONE, fullName, totalPagesOf } from '@/features/crm/lib/prospectCrm';
-
-const MANAGE_PERMISSION = 'enrollment.manage_prospects';
 
 function buildColumns() {
   return [
@@ -114,10 +111,7 @@ function buildColumns() {
 }
 
 export function Interesados() {
-  const { usuario } = useAuth();
-  const { permissionCodes } = useMyPermissions();
-  const canManage = permissionCodes?.has(MANAGE_PERMISSION) ?? false;
-  const currentPersonId = usuario?.id ?? null;
+  const { assignees, canManage, currentPersonId } = useCrmPanelContext();
   const [searchParams] = useSearchParams();
   const [selectedId, setSelectedId] = useState(() => Number(searchParams.get('open')) || null);
   const basePath = useReviewBasePath();
@@ -125,7 +119,6 @@ export function Interesados() {
 
   const prospects = useCrmProspects(buildProspectListParams(grid, CRM_PAGE_SIZE));
   const facets = useCrmProspectFacets(buildProspectParams(grid));
-  const staff = useAssignableStaff();
   const items = prospects.data?.items;
   const selected = useMemo(() => {
     if (!selectedId) return null;
@@ -133,10 +126,6 @@ export function Interesados() {
     if (found) return { ...found, displayName: fullName(found) };
     return { id: selectedId, displayName: searchParams.get('name') ?? 'Interesado' };
   }, [items, selectedId, searchParams]);
-  const assignees = useMemo(() => {
-    if (staff.data) return staff.data;
-    return usuario ? [{ id: usuario.id, nombre: usuario.nombre, apellido: usuario.apellido }] : [];
-  }, [staff.data, usuario]);
   const columns = useMemo(() => buildColumns(), []);
   const gridFacets = useMemo(() => toProspectFacets(facets.data), [facets.data]);
   const activeFilters = countActiveFilters(grid.columnFilters);

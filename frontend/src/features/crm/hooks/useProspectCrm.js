@@ -128,3 +128,9 @@ export function useCompleteProspectTask() {
     apiFetch(`/prospect-tasks/${taskId}/completion`, { method: 'POST' }),
   );
 }
+
+export function useStartApplication(prospectId) {
+  return useInvalidatingMutation((body) =>
+    apiFetch(`/prospects/${prospectId}/applications`, { method: 'POST', body: JSON.stringify(body) }),
+  );
+}

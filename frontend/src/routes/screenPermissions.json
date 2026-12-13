@@ -70,6 +70,16 @@
         "billing.read_billing_runs"
       ]
     },
+    "crm/resumen": {
+      "codes": [
+        "enrollment.read_prospects"
+      ]
+    },
+    "crm/tablero": {
+      "codes": [
+        "enrollment.read_prospects"
+      ]
+    },
     "crm/interesados": {
       "codes": [
         "enrollment.read_prospects"
