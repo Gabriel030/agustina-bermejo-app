@@ -1060,6 +1060,12 @@ Transiciones válidas: 7 de 30. Pares inválidos: (sin estado) × START; (sin es
 - Pre-procesamiento (en orden): —
 - Eventos que publica: —
 
+## Operación GRANT_DEBT_BLOCK_EXCEPTION
+
+- Validaciones (momentos): —
+- Pre-procesamiento (en orden): DirectorAuthorizationHandler
+- Eventos que publica: —
+
 ## Operación GRANT_ENROLLMENT_FEE_EXEMPTION
 
 - Validaciones (momentos): —

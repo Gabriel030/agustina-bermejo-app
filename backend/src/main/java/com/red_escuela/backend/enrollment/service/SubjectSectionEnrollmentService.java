@@ -134,8 +134,8 @@ public class SubjectSectionEnrollmentService {
         sectionClosureGuard.requireNotClosed(SectionKind.PROGRAM, request.sectionId());
         validateEnrollmentWindow(section.termId());
         enrollmentFeeRequirementPort.requireForTerm(programEnrollment.getId(), section.termId(), EnrollmentFeeRequirementPurpose.SUBJECT_ENROLLMENT);
-        debtBlockGuard.verifyAllowed(student.getId(), DebtBlockContext.SUBJECT_ENROLLMENT,
-                sectionFinder.findProgramSectionEntity(section.id()).getSubject().enrollmentDebtBlock());
+        debtBlockGuard.verifyAllowedInTerm(student.getId(), DebtBlockContext.SUBJECT_ENROLLMENT,
+                sectionFinder.findProgramSectionEntity(section.id()).getSubject().enrollmentDebtBlock(), section.termId());
 
         programEnrollment = lockProgramEnrollmentOrThrow(programEnrollmentId);
         validateActiveProgramEnrollment(programEnrollment);

@@ -1,6 +1,7 @@
 package com.red_escuela.backend.billing.configuration.service;
 
 import com.red_escuela.backend.identity.api.CurrentActorFinder;
+import com.red_escuela.backend.shared.permission.AuthenticatedRoles;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
@@ -27,5 +28,10 @@ public class BillingActorResolver {
     public boolean currentActorIsDirector() {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         return authentication != null && authentication.getAuthorities().stream().anyMatch(authority -> DIRECTOR_AUTHORITY.equals(authority.getAuthority()));
+    }
+
+    public boolean currentActorIsDirectorOrSubdirector() {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        return authentication != null && (AuthenticatedRoles.has(authentication, "DIRECTOR") || AuthenticatedRoles.has(authentication, "SUBDIRECTOR"));
     }
 }
