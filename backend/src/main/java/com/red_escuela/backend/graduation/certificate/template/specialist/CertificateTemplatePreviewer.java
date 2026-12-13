@@ -1,5 +1,6 @@
 package com.red_escuela.backend.graduation.certificate.template.specialist;
 
+import com.red_escuela.backend.graduation.api.ReportDocument;
 import com.red_escuela.backend.graduation.certificate.dto.GraduationCertificatePdf;
 import com.red_escuela.backend.graduation.certificate.engine.BuiltInCertificateTemplate;
 import com.red_escuela.backend.graduation.certificate.engine.CertificateCode;
@@ -26,10 +27,12 @@ import java.util.Map;
 public class CertificateTemplatePreviewer {
 
     private static final int SAMPLE_VALIDITY_DAYS = 30;
+    private static final int SAMPLE_REPORT_ROWS = 12;
     private static final DateTimeFormatter EXAM_DATE_FORMAT = DateTimeFormatter.ofPattern("dd/MM/yyyy");
     private static final String DEFAULT_INSTITUTION = "INSTITUTO AGUSTINA BERMEJO";
 
     private final CertificateTemplateRenderSource renderSource;
+    private final ReportTemplateRenderer reportRenderer;
     private final BuiltInCertificateTemplate builtInTemplate;
     private final CertificatePdfRenderer renderer;
     private final CertificateVerificationUrl verificationUrl;
@@ -37,10 +40,11 @@ public class CertificateTemplatePreviewer {
     private final SecureRandom random = new SecureRandom();
     private final Clock clock;
 
-    public CertificateTemplatePreviewer(CertificateTemplateRenderSource renderSource, BuiltInCertificateTemplate builtInTemplate,
-                                        CertificatePdfRenderer renderer, CertificateVerificationUrl verificationUrl,
+    public CertificateTemplatePreviewer(CertificateTemplateRenderSource renderSource, ReportTemplateRenderer reportRenderer,
+                                        BuiltInCertificateTemplate builtInTemplate, CertificatePdfRenderer renderer, CertificateVerificationUrl verificationUrl,
                                         PreviewWatermarker watermark, Clock clock) {
         this.renderSource = renderSource;
+        this.reportRenderer = reportRenderer;
         this.builtInTemplate = builtInTemplate;
         this.renderer = renderer;
         this.verificationUrl = verificationUrl;
@@ -53,7 +57,22 @@ public class CertificateTemplatePreviewer {
     }
 
     public GraduationCertificatePdf preview(DocumentTemplateType type, TemplatePreviewSource source) {
+        if (type == DocumentTemplateType.REPORT) {
+            return previewReport(renderSource.forPreview(type, source));
+        }
         return render(GraduationCertificateKind.PROGRAM, renderSource.forPreview(type, source), sampleDocumentSnapshot(type));
+    }
+
+    private GraduationCertificatePdf previewReport(CertificateTemplateVersion version) {
+        CertificateCode code = CertificateCode.generate(random);
+        List<List<String>> rows = new java.util.ArrayList<>();
+        for (int index = 1; index <= SAMPLE_REPORT_ROWS; index++) {
+            rows.add(List.of("Apellido " + index + ", Nombre", "Carrera de ejemplo", "Aprobada", "En curso"));
+        }
+        ReportDocument sample = new ReportDocument("Reporte de ejemplo", "carrera=Carrera de ejemplo",
+                LocalDate.now(clock).format(EXAM_DATE_FORMAT), DEFAULT_INSTITUTION,
+                List.of("Alumno", "Carrera", "Materia 1", "Materia 2"), rows, List.of());
+        return new GraduationCertificatePdf(code.value(), watermark.apply(reportRenderer.render(sample, version)));
     }
 
     private GraduationCertificatePdf render(GraduationCertificateKind kind, CertificateTemplateVersion version, CertificateSnapshot sample) {
@@ -69,6 +88,7 @@ public class CertificateTemplatePreviewer {
         String subject = switch (type) {
             case REGULAR_STUDENT_CERTIFICATE, APPROVED_SUBJECTS_CERTIFICATE -> "Nombre de la carrera de ejemplo";
             case EXAM_REGISTRATION_CERTIFICATE, EXAM_CERTIFICATE -> "Nombre de la materia de ejemplo";
+            case REPORT -> "Reporte de ejemplo";
         };
         return new CertificateSnapshot(
                 "APELLIDO, NOMBRE DE EJEMPLO",
@@ -94,6 +114,7 @@ public class CertificateTemplatePreviewer {
             case EXAM_CERTIFICATE -> Map.of("recipient", "A quien corresponda",
                     "subjectName", "Nombre de la materia de ejemplo", "examDate", LocalDate.now(clock).format(EXAM_DATE_FORMAT),
                     "validUntil", sampleValidUntil());
+            case REPORT -> Map.of();
         };
     }
 
