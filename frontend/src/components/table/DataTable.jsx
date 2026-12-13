@@ -20,6 +20,9 @@ import { EmptyState } from '@/components/EmptyState';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { cn } from '@/lib/utils';
 import { ColumnFilter } from './ColumnFilter';
+import { MobileFilterPanel } from './MobileFilterPanel';
+import { columnFilterOptions, filterConfig } from './columnFilterConfig';
+import { countActiveFilters, filterFnFor, isFilterActive } from './filterState';
 import { multiSelectFilter } from './multiSelectFilter';
 
 const EXPANDER_COLUMN_ID = 'expander';
@@ -79,7 +82,7 @@ function useHorizontalOverflow(dependency) {
   return { scrollRef, hasMoreToRight, measure };
 }
 
-function HeaderCell({ header, compact }) {
+function HeaderCell({ header, compact, facets }) {
   'use no memo';
   const column = header.column;
   const meta = column.columnDef.meta ?? {};
@@ -93,13 +96,10 @@ function HeaderCell({ header, compact }) {
   const ariaSort = sortDirection === 'asc' ? 'ascending' : sortDirection === 'desc' ? 'descending' : undefined;
 
   const filterColumn = meta.filterColumnId ? header.getContext().table.getColumn(meta.filterColumnId) : column;
-  const filterMeta = filterColumn.columnDef.meta ?? {};
-
-  const filterOptions = filterMeta.filterable
-    ? Array.from(filterColumn.getFacetedUniqueValues().entries())
-        .map(([value, count]) => ({ value, count, label: filterMeta.filterLabel ? filterMeta.filterLabel(value) : String(value) }))
-        .sort((a, b) => a.label.localeCompare(b.label, 'es'))
-    : [];
+  const config = filterConfig(filterColumn);
+  const filterOptions = config.filterable && config.type === 'select' ? columnFilterOptions(filterColumn, facets) : [];
+  const showFilter =
+    config.filterable && (config.type !== 'select' || filterOptions.length > 1 || isFilterActive(filterColumn.getFilterValue()));
 
   return (
     <TableHead
@@ -118,7 +118,7 @@ function HeaderCell({ header, compact }) {
           <button
             type="button"
             onClick={column.getToggleSortingHandler()}
-            className="flex items-center gap-1 uppercase hover:text-foreground"
+            className="flex items-center gap-1 uppercase hover:text-foreground pointer-coarse:min-h-11"
           >
             {label}
             <SortIcon direction={sortDirection} />
@@ -126,9 +126,11 @@ function HeaderCell({ header, compact }) {
         ) : (
           label
         )}
-        {filterMeta.filterable && filterOptions.length > 1 && (
+        {showFilter && (
           <ColumnFilter
-            label={filterMeta.filterTitle ?? String(column.columnDef.header)}
+            type={config.type}
+            rangeKind={config.rangeKind}
+            label={config.title}
             options={filterOptions}
             selected={filterColumn.getFilterValue()}
             onChange={(value) => filterColumn.setFilterValue(value)}
@@ -137,13 +139,6 @@ function HeaderCell({ header, compact }) {
       </div>
     </TableHead>
   );
-}
-
-function facetOptions(column) {
-  const meta = column.columnDef.meta ?? {};
-  return Array.from(column.getFacetedUniqueValues().entries())
-    .map(([value, count]) => ({ value, count, label: meta.filterLabel ? meta.filterLabel(value) : String(value) }))
-    .sort((a, b) => a.label.localeCompare(b.label, 'es'));
 }
 
 function capitalize(text) {
@@ -155,7 +150,7 @@ function CardToolbar({ table }) {
   'use no memo';
   const columns = table.getAllLeafColumns();
   const sortable = columns.filter((column) => column.getCanSort() && typeof column.columnDef.header === 'string' && column.columnDef.header !== '');
-  const filterable = columns.filter((column) => column.columnDef.meta?.filterable && facetOptions(column).length > 1);
+  const filterable = columns.filter((column) => filterConfig(column).filterable && columnFilterOptions(column).length > 1);
   if (!sortable.length && !filterable.length) return null;
   const current = table.getState().sorting[0];
   const value = current ? `${current.id}:${current.desc ? 'desc' : 'asc'}` : undefined;
@@ -185,13 +180,13 @@ function CardToolbar({ table }) {
         </Select>
       )}
       {filterable.map((column) => {
-        const meta = column.columnDef.meta;
+        const config = filterConfig(column);
         return (
           <span key={column.id} className="inline-flex items-center gap-1 text-xs font-semibold text-ink-soft">
-            {capitalize(meta.filterTitle ?? column.columnDef.header)}
+            {capitalize(config.title)}
             <ColumnFilter
-              label={meta.filterTitle ?? String(column.columnDef.header)}
-              options={facetOptions(column)}
+              label={config.title}
+              options={columnFilterOptions(column)}
               selected={column.getFilterValue()}
               onChange={(next) => column.setFilterValue(next)}
             />
@@ -276,6 +271,80 @@ function RowCard({ row, renderExpanded, expandLabel, onRowClick, expandOnRowClic
   );
 }
 
+function resolveUpdater(updater, current) {
+  return typeof updater === 'function' ? updater(current) : updater;
+}
+
+function withFilterType(columns) {
+  if (!columns.some((column) => column.meta?.filterType)) return columns;
+  return columns.map((column) => {
+    const fn = column.filterFn ? undefined : filterFnFor(column.meta?.filterType);
+    return fn ? { ...column, filterFn: fn } : column;
+  });
+}
+
+function StateBlock({ kind, errorMessage, onRetry, emptyState, activeCount, onClearFilters }) {
+  if (kind === 'loading') {
+    return (
+      <div className="flex flex-col gap-2 p-2" aria-label="Cargando">
+        {Array.from({ length: LOADING_ROWS }, (_, index) => (
+          <Skeleton key={index} className="h-12 w-full rounded-card" />
+        ))}
+      </div>
+    );
+  }
+  const clearAll =
+    activeCount > 0 ? (
+      <Button type="button" variant="outline" className="pointer-coarse:min-h-11" onClick={onClearFilters}>
+        Limpiar todos los filtros
+      </Button>
+    ) : null;
+  if (kind === 'error') {
+    return (
+      <EmptyState
+        title={errorMessage}
+        action={
+          (onRetry || clearAll) && (
+            <div className="flex flex-wrap items-center justify-center gap-2">
+              {onRetry && (
+                <Button type="button" variant="outline" className="pointer-coarse:min-h-11" onClick={onRetry}>
+                  Reintentar
+                </Button>
+              )}
+              {clearAll}
+            </div>
+          )
+        }
+      />
+    );
+  }
+  if (activeCount > 0) {
+    return (
+      <EmptyState
+        title="Ningún resultado con estos filtros"
+        description="Probá quitar algún filtro para ver más filas."
+        action={clearAll}
+      />
+    );
+  }
+  return emptyState ?? <EmptyState title="Sin resultados" />;
+}
+
+function ServerFooter({ stateKind, isFetching, pagination, onPageChange }) {
+  const showCount = !stateKind && pagination?.totalCount != null;
+  const text = isFetching ? 'Actualizando…' : showCount ? `${pagination.totalCount} ${pagination.totalCount === 1 ? 'resultado' : 'resultados'}` : '';
+  return (
+    <div className="flex flex-col items-center gap-1 sm:flex-row sm:justify-between">
+      <p role="status" className="min-h-4 text-size-12-5 text-ink-faint tabular-nums">
+        {text}
+      </p>
+      {pagination && !stateKind && onPageChange && (
+        <Paginador page={pagination.page} totalPages={pagination.totalPages} onChange={onPageChange} />
+      )}
+    </div>
+  );
+}
+
 export function DataTable({
   columns,
   data,
@@ -297,6 +366,13 @@ export function DataTable({
   initialExpanded = {},
   columnFilters,
   onColumnFiltersChange,
+  manual = false,
+  sorting,
+  onSortingChange,
+  facets,
+  pagination,
+  onPageChange,
+  isFetching = false,
   pageSize,
   className,
   caption,
@@ -305,9 +381,10 @@ export function DataTable({
   const isCompactViewport = useMediaQuery('(max-width: 767px)');
   const isCardMode = isCompactViewport && mobileLayout === 'cards';
 
+  const baseColumns = withFilterType(columns);
   const allColumns = renderExpanded
     ? [
-        ...columns,
+        ...baseColumns,
         {
           id: EXPANDER_COLUMN_ID,
           header: '',
@@ -317,9 +394,28 @@ export function DataTable({
           cell: ({ row }) => <ExpandToggle row={row} label={resolveExpandLabel(expandLabel, row)} />,
         },
       ]
-    : columns;
+    : baseColumns;
 
   const overflow = useHorizontalOverflow(data);
+
+  const controlledFilters = columnFilters ?? (manual ? [] : undefined);
+  const controlledSorting = sorting ?? (manual ? [] : undefined);
+
+  function handleFiltersChange(updater) {
+    if (!manual) return onColumnFiltersChange?.(updater);
+    onColumnFiltersChange?.(resolveUpdater(updater, controlledFilters));
+    return onPageChange?.(1);
+  }
+
+  function handleSortingChange(updater) {
+    onSortingChange?.(resolveUpdater(updater, controlledSorting));
+    return manual ? onPageChange?.(1) : undefined;
+  }
+
+  const controlledState = {
+    ...(controlledFilters !== undefined ? { columnFilters: controlledFilters } : {}),
+    ...(controlledSorting !== undefined ? { sorting: controlledSorting } : {}),
+  };
 
   const table = useReactTable({
     data: data ?? [],
@@ -331,20 +427,38 @@ export function DataTable({
       expanded: initialExpanded,
       ...(pageSize ? { pagination: { pageIndex: 0, pageSize } } : {}),
     },
-    ...(columnFilters !== undefined ? { state: { columnFilters }, onColumnFiltersChange } : {}),
+    ...(Object.keys(controlledState).length ? { state: controlledState } : {}),
+    ...(controlledFilters !== undefined ? { onColumnFiltersChange: handleFiltersChange } : {}),
+    ...(controlledSorting !== undefined ? { onSortingChange: handleSortingChange } : {}),
+    ...(manual
+      ? { manualFiltering: true, manualSorting: true, manualPagination: true, enableMultiSort: false, sortDescFirst: false }
+      : {}),
     defaultColumn: { filterFn: multiSelectFilter, enableColumnFilter: false },
     getRowCanExpand: () => Boolean(renderExpanded),
     autoResetExpanded: false,
     getCoreRowModel: getCoreRowModel(),
     getFilteredRowModel: getFilteredRowModel(),
     getSortedRowModel: getSortedRowModel(),
-    ...(pageSize ? { getPaginationRowModel: getPaginationRowModel() } : {}),
+    ...(pageSize && !manual ? { getPaginationRowModel: getPaginationRowModel() } : {}),
     getExpandedRowModel: getExpandedRowModel(),
     getFacetedRowModel: getFacetedRowModel(),
     getFacetedUniqueValues: getFacetedUniqueValues(),
   });
 
-  if (isLoading) {
+  const activeCount = countActiveFilters(table.getState().columnFilters);
+  const stateKind = isLoading ? 'loading' : isError ? 'error' : !data?.length ? 'empty' : null;
+  const stateNode = stateKind ? (
+    <StateBlock
+      kind={stateKind}
+      errorMessage={errorMessage}
+      onRetry={onRetry}
+      emptyState={emptyState}
+      activeCount={activeCount}
+      onClearFilters={() => table.resetColumnFilters(true)}
+    />
+  ) : null;
+
+  if (!manual && stateKind === 'loading') {
     return (
       <div className="flex flex-col gap-2 p-4" aria-busy="true" aria-label="Cargando">
         {Array.from({ length: LOADING_ROWS }, (_, index) => (
@@ -354,7 +468,7 @@ export function DataTable({
     );
   }
 
-  if (isError) {
+  if (!manual && stateKind === 'error') {
     return (
       <EmptyState
         title={errorMessage}
@@ -369,20 +483,21 @@ export function DataTable({
     );
   }
 
-  if (!data?.length) {
+  if (!manual && stateKind === 'empty') {
     return emptyState ?? <EmptyState title="Sin resultados" />;
   }
 
-  const rows = table.getRowModel().rows;
-  const pager = pageSize ? (
-    <Paginador
-      page={table.getState().pagination.pageIndex + 1}
-      totalPages={table.getPageCount()}
-      onChange={(next) => table.setPageIndex(next - 1)}
-    />
-  ) : null;
+  const rows = stateKind ? [] : table.getRowModel().rows;
+  const pager =
+    pageSize && !manual ? (
+      <Paginador
+        page={table.getState().pagination.pageIndex + 1}
+        totalPages={table.getPageCount()}
+        onChange={(next) => table.setPageIndex(next - 1)}
+      />
+    ) : null;
 
-  if (!rows.length) {
+  if (!manual && !rows.length) {
     return (
       <EmptyState
         title="Ningún resultado con estos filtros"
@@ -396,21 +511,39 @@ export function DataTable({
     );
   }
 
+  const footer = manual ? (
+    <ServerFooter stateKind={stateKind} isFetching={isFetching} pagination={pagination} onPageChange={onPageChange} />
+  ) : null;
+
   if (isCardMode) {
     return (
       <div role={caption ? 'group' : undefined} aria-label={caption || undefined} className={cn('flex flex-col gap-2 p-3', className)}>
-        <CardToolbar table={table} />
-        {rows.map((row) => (
-          <RowCard
-            key={row.id}
-            row={row}
-            renderExpanded={renderExpanded}
-            expandLabel={expandLabel}
-            onRowClick={onRowClick}
-            expandOnRowClick={expandOnRowClick}
+        {manual ? (
+          <MobileFilterPanel
+            table={table}
+            facets={facets}
+            activeCount={activeCount}
+            onClearAll={() => table.resetColumnFilters(true)}
+            totalCount={pagination?.totalCount}
           />
-        ))}
+        ) : (
+          <CardToolbar table={table} />
+        )}
+        {stateNode && <div aria-busy={stateKind === 'loading' ? 'true' : undefined}>{stateNode}</div>}
+        <div className={cn('flex flex-col gap-2', isFetching && 'opacity-60')} aria-busy={isFetching ? 'true' : undefined}>
+          {rows.map((row) => (
+            <RowCard
+              key={row.id}
+              row={row}
+              renderExpanded={renderExpanded}
+              expandLabel={expandLabel}
+              onRowClick={onRowClick}
+              expandOnRowClick={expandOnRowClick}
+            />
+          ))}
+        </div>
         {pager}
+        {footer}
       </div>
     );
   }
@@ -426,12 +559,19 @@ export function DataTable({
         {table.getHeaderGroups().map((headerGroup) => (
           <TableRow key={headerGroup.id}>
             {headerGroup.headers.map((header) => (
-              <HeaderCell key={header.id} header={header} compact={compact} />
+              <HeaderCell key={header.id} header={header} compact={compact} facets={manual ? (facets ?? {}) : undefined} />
             ))}
           </TableRow>
         ))}
       </TableHeader>
-      <TableBody>
+      <TableBody aria-busy={stateKind === 'loading' || isFetching ? 'true' : undefined} className={cn(isFetching && 'opacity-60')}>
+        {stateNode && (
+          <TableRow className="hover:bg-transparent">
+            <TableCell colSpan={allColumns.length} className="p-0 whitespace-normal">
+              {stateNode}
+            </TableCell>
+          </TableRow>
+        )}
         {rows.map((row) => (
           <Fragment key={row.id}>
             <TableRow
@@ -473,10 +613,11 @@ export function DataTable({
   );
 
   if (!compact) {
-    return pager ? (
+    return pager || footer ? (
       <div className="flex flex-col gap-2">
         {tableNode}
         {pager}
+        {footer}
       </div>
     ) : (
       tableNode
@@ -507,6 +648,7 @@ export function DataTable({
         </div>
       </div>
       {pager}
+      {footer}
     </div>
   );
 }
