@@ -28,6 +28,7 @@ import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.ArgumentMatchers.isNull;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
@@ -172,7 +173,7 @@ class DebtBlockGuardPortAdapterTest {
     @Test
     void activeExceptionLetsTheStudentThroughWithoutCounting() {
         rule(FINAL_EXAM, true, 0, List.of());
-        when(exceptionRepository.existsByStudentIdAndContextAndRevokedAtIsNull(STUDENT_ID, FINAL_EXAM)).thenReturn(true);
+        when(exceptionRepository.existsInEffect(eq(STUDENT_ID), eq(FINAL_EXAM), isNull(), any())).thenReturn(true);
 
         assertThatCode(() -> guard.verifyAllowed(STUDENT_ID, FINAL_EXAM, DebtBlockOverride.GENERAL)).doesNotThrowAnyException();
 
@@ -182,10 +183,22 @@ class DebtBlockGuardPortAdapterTest {
     @Test
     void exceptionForAnotherContextDoesNotUnblock() {
         rule(FINAL_EXAM, true, 0, List.of());
-        when(exceptionRepository.existsByStudentIdAndContextAndRevokedAtIsNull(STUDENT_ID, DebtBlockContext.SUBJECT_ENROLLMENT)).thenReturn(true);
+        when(exceptionRepository.existsInEffect(eq(STUDENT_ID), eq(DebtBlockContext.SUBJECT_ENROLLMENT), isNull(), any())).thenReturn(true);
         overdue(1);
 
         assertThatThrownBy(() -> guard.verifyAllowed(STUDENT_ID, FINAL_EXAM, DebtBlockOverride.GENERAL))
+                .isInstanceOf(FinalExamRegistrationBlockedByDebtException.class);
+    }
+
+    @Test
+    @org.junit.jupiter.api.Tag("D-559")
+    void exceptionOfOneTermDoesNotUnblockAnotherTerm() {
+        rule(FINAL_EXAM, true, 0, List.of());
+        when(exceptionRepository.existsInEffect(eq(STUDENT_ID), eq(FINAL_EXAM), eq(7L), any())).thenReturn(true);
+        overdue(1);
+
+        assertThatCode(() -> guard.verifyAllowedInTerm(STUDENT_ID, FINAL_EXAM, DebtBlockOverride.GENERAL, 7L)).doesNotThrowAnyException();
+        assertThatThrownBy(() -> guard.verifyAllowedInTerm(STUDENT_ID, FINAL_EXAM, DebtBlockOverride.GENERAL, 8L))
                 .isInstanceOf(FinalExamRegistrationBlockedByDebtException.class);
     }
 }

@@ -100,6 +100,36 @@ class PreceptorCoverageIT extends AbstractIntegrationTest {
     }
 
     @Test
+    void listCarriesTheStudentCountTheSectionCodeAndTheLatestWithdrawalDateOfThePreviousHolder() throws Exception {
+        SubjectSection section = programSection();
+        assign(withdrawn, section.getId(), null, null, null);
+        jdbc.update("update subject_section set code = ? where id = ?", "COM-" + section.getId(), section.getId());
+        jdbc.update("insert into audit_log (occurred_at, action, entity_type, entity_id) values (?, 'STAFF_WITHDRAWN', 'PERSON', ?)",
+                java.time.LocalDateTime.of(2026, 11, 3, 10, 0), withdrawn.getId());
+        jdbc.update("insert into audit_log (occurred_at, action, entity_type, entity_id) values (?, 'STAFF_WITHDRAWN', 'PERSON', ?)",
+                java.time.LocalDateTime.of(2026, 12, 4, 15, 30), withdrawn.getId());
+
+        try {
+            mockMvc.perform(get("/preceptor-coverage/uncovered").header("Authorization", bearer(director)))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.items[0].studentCount").value(0))
+                    .andExpect(jsonPath("$.items[0].code").value("COM-" + section.getId()))
+                    .andExpect(jsonPath("$.items[0].previousHolders[0].withdrawnAt").value("2026-12-04T15:30:00"));
+        } finally {
+            jdbc.update("delete from audit_log where action = 'STAFF_WITHDRAWN' and entity_type = 'PERSON' and entity_id = ?", withdrawn.getId());
+        }
+    }
+
+    @Test
+    void thePreviousHolderHasNoWithdrawalDateWhenTheAuditHasNoRecordOfIt() throws Exception {
+        assign(withdrawn, programSection().getId(), null, null, null);
+
+        mockMvc.perform(get("/preceptor-coverage/uncovered").header("Authorization", bearer(director)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.items[0].previousHolders[0].withdrawnAt").doesNotExist());
+    }
+
+    @Test
     void listCoversSectionsCoursesAndCohortsAndFiltersByKindAndSearch() throws Exception {
         CourseSubjectSection courseSection = courseSection();
         Course course = courseSection.getCourseSubject().getCourse();

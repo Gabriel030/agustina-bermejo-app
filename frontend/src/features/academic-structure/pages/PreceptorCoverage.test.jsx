@@ -64,6 +64,30 @@ afterEach(() => {
 });
 
 describe('PreceptorCoverage', () => {
+  it('shows the student count and the withdrawal day of the previous preceptor', async () => {
+    overrideList([
+      uncoveredTarget({
+        targetId: 1,
+        name: 'Taller de Proyectos · 3º A',
+        studentCount: 27,
+        previousHolders: [
+          { personId: 41, personName: 'Hernán Vidal', withdrawnAt: '2026-11-03T10:00:00' },
+          { personId: 42, personName: 'Mario Pereyra', withdrawnAt: '2026-12-04T15:30:00' },
+        ],
+      }),
+      uncoveredTarget({ targetId: 2, name: 'Redacción · 1º B', studentCount: 0, previousHolders: [{ personId: 43, personName: 'Sofía Díaz' }] }),
+    ]);
+    renderScreen();
+
+    const withDate = (await screen.findByText('Taller de Proyectos · 3º A')).closest('tr');
+    expect(within(withDate).getByText('27')).toBeInTheDocument();
+    expect(within(withDate).getByText('Dado de baja 04/12')).toBeInTheDocument();
+    const withoutDate = screen.getByText('Redacción · 1º B').closest('tr');
+    expect(within(withoutDate).getByText('0')).toBeInTheDocument();
+    expect(within(withoutDate).getByText('Dado de baja')).toBeInTheDocument();
+    expect(screen.getByRole('columnheader', { name: 'Alumnos' })).toBeInTheDocument();
+  });
+
   it('lists only the targets without an active preceptor by default, with counts per status', async () => {
     renderScreen();
 
