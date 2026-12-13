@@ -7,6 +7,7 @@ import com.red_escuela.backend.enrollment.entity.ProspectStage;
 import com.red_escuela.backend.identity.api.StudentOnboardingSummary;
 import io.swagger.v3.oas.annotations.media.Schema;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -25,13 +26,15 @@ public record ProspectListItemResponse(
         @Schema(nullable = true) ProspectLossReason lossReason,
         @Schema(nullable = true) Long assignedPersonId,
         @Schema(nullable = true) String assignedPersonName,
-        Long followUpVersion) {
+        Long followUpVersion,
+        @Schema(nullable = true, requiredMode = Schema.RequiredMode.NOT_REQUIRED) LocalDateTime lastContactAt,
+        @Schema(nullable = true, requiredMode = Schema.RequiredMode.NOT_REQUIRED) LocalDate nextTaskDueDate) {
 
     public static ProspectListItemResponse of(StudentOnboardingSummary prospect, List<DocumentType> missingDocuments,
                                               ProspectFollowUpResponse followUp) {
         return new ProspectListItemResponse(prospect.studentId(), prospect.personId(), prospect.firstName(),
                 prospect.lastName(), prospect.email(), prospect.phoneNumber(), prospect.emailVerified(),
                 prospect.registeredAt(), missingDocuments, followUp.stage(), followUp.source(), followUp.lossReason(),
-                followUp.assignedPersonId(), followUp.assignedPersonName(), followUp.version());
+                followUp.assignedPersonId(), followUp.assignedPersonName(), followUp.version(), null, null);
     }
 }

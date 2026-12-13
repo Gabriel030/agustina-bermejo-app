@@ -223,6 +223,7 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `PROGRAM_ENROLLMENT_COHORT_REQUIRED` | no | `ProgramEnrollmentCohortRequiredException` | enrollment |
 | `PROGRAM_ENROLLMENT_REQUIRED` | no | `ProgramEnrollmentRequiredException` | enrollment |
 | `PROSPECT_ASSIGNEE_NOT_ELIGIBLE` | no | `ProspectAssigneeNotEligibleException` | enrollment |
+| `PROSPECT_LIST_SORT_INVALID` | no | `ProspectListSortInvalidException` | enrollment |
 | `PROSPECT_LOSS_REASON_REQUIRED` | no | `ProspectLossReasonRequiredException` | enrollment |
 | `PROSPECT_STAGE_NOT_SELECTABLE` | no | `ProspectStageNotSelectableException` | enrollment |
 | `RECEIPT_INVOICE_CURRENCY_MISMATCH` | no | `ReceiptInvoiceCurrencyMismatchException` | billing |

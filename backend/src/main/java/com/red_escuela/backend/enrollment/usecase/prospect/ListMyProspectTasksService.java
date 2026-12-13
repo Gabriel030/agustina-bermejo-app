@@ -16,6 +16,6 @@ public class ListMyProspectTasksService implements ListMyProspectTasksUseCase {
 
     @Override
     public PageResponse<ProspectTaskResponse> list(ListMyProspectTasksCommand command) {
-        return prospectCrmReader.myTasks(command.filter(), command.page(), command.size());
+        return prospectCrmReader.myTasks(command.filter(), command.sort(), command.page(), command.size());
     }
 }
