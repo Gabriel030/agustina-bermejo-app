@@ -114,7 +114,7 @@ class CourseEnrollmentWithTransferReceiptIT extends AbstractBankTransferReceiptH
         Debtor student = debtor();
         invoiceOf(student, "80000.00", TODAY.minusDays(20));
         Course course = persistPricedCourse();
-        jdbc.update("insert into debt_block_exception (student_id, context, reason, granted_at) values (?, 'SUBJECT_ENROLLMENT', 'habilitacion de prueba', now())", student.studentId());
+        jdbc.update("insert into debt_block_exception (student_id, context, reason, granted_at, expires_at) values (?, 'SUBJECT_ENROLLMENT', 'habilitacion de prueba', now(), now() + interval '1 year')", student.studentId());
 
         MvcResult result = mockMvc.perform(enrollment(student, course, true)).andExpect(status().isConflict()).andReturn();
 

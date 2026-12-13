@@ -88,6 +88,7 @@ const ACTIONS = {
   PROSPECT_TASK_COMPLETED: ['Tarea de un interesado completada', 'success'],
   PROSPECT_CLAIMED: ['Interesado tomado por un responsable', 'accent'],
   PROSPECT_APPLICATION_STARTED: ['Solicitud de ingreso iniciada para un interesado', 'accent'],
+  DEBT_BLOCK_EXCEPTION_EXPIRED: ['Habilitación al bloqueo por deuda vencida', 'neutral'],
   ENROLLMENT_BILLING_TEMPLATE_CHANGED: ['Plantilla de cobro de una inscripción cambiada', 'warning'],
 };
 

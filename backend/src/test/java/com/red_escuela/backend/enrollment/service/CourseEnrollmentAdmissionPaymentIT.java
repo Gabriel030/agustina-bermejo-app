@@ -192,7 +192,7 @@ class CourseEnrollmentAdmissionPaymentIT extends AbstractIntegrationTest {
         Course course = persistPricedCourse();
         persistOverdueInstallment(student);
         transactionTemplate.executeWithoutResult(status -> debtBlockExceptionRepository.saveAndFlush(
-                DebtBlockException.grant(student.getId(), DebtBlockContext.SUBJECT_ENROLLMENT, "habilitacion de prueba", LocalDateTime.now(), null)));
+                DebtBlockException.grant(student.getId(), DebtBlockContext.SUBJECT_ENROLLMENT, null, LocalDateTime.now().plusYears(1), "habilitacion de prueba", LocalDateTime.now(), null, true)));
 
         assertThatThrownBy(() -> request(student, course)).isInstanceOf(ReceiptMustCoverOldestInvoicesFirstException.class);
 
