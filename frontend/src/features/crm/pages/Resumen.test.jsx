@@ -44,7 +44,7 @@ function giveSummary(body = summary, status = 200) {
 }
 
 describe('Resumen', () => {
-  it('shows the four indicators as links to the filtered lists', async () => {
+  it('shows the five indicators as links to the filtered lists', async () => {
     giveSummary();
     renderWithProviders(<Resumen />, { route: '/director/crm/resumen' });
 
@@ -52,6 +52,7 @@ describe('Resumen', () => {
     expect(within(active).getByText('106')).toBeInTheDocument();
     expect(active).toHaveAttribute('href', expect.stringContaining('/crm/interesados?f_stage=NEW,CONTACTED,MEETING,DOCUMENTATION,APPLICATION_SUBMITTED'));
     expect(screen.getByRole('link', { name: /Sin contactar/ })).toHaveAttribute('href', expect.stringContaining('f_lastContactAt=NEVER,BETWEEN_3_AND_7_DAYS,OVER_7_DAYS'));
+    expect(screen.getByRole('link', { name: /Nadie los atiende/ })).toHaveAttribute('href', expect.stringContaining('f_assignee=none'));
     expect(await screen.findByRole('link', { name: /Mis tareas hoy/ })).toHaveTextContent('6');
     expect(screen.getByRole('link', { name: /Vencidas/ })).toHaveTextContent('2');
   });

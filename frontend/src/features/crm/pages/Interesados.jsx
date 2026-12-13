@@ -22,7 +22,16 @@ import {
   buildProspectParams,
   toProspectFacets,
 } from '@/features/crm/lib/prospectGrid';
-import { SOURCE_LABEL, STAGE_LABEL, STAGE_TONE, fullName, totalPagesOf } from '@/features/crm/lib/prospectCrm';
+import {
+  SOURCE_LABEL,
+  STAGE_LABEL,
+  STAGE_TONE,
+  formatDayMonth,
+  fullName,
+  isPastDay,
+  relativeDays,
+  totalPagesOf,
+} from '@/features/crm/lib/prospectCrm';
 
 function buildColumns() {
   return [
@@ -42,7 +51,7 @@ function buildColumns() {
       id: 'stage',
       header: 'Etapa',
       accessorFn: (prospect) => STAGE_LABEL[prospect.stage],
-      meta: { filterable: true, filterTitle: 'etapa' },
+      meta: { filterable: true, filterTitle: 'etapa', keepOrder: true },
       cell: ({ row }) => <StatusPill tone={STAGE_TONE[row.original.stage] ?? 'neutral'}>{STAGE_LABEL[row.original.stage] ?? row.original.stage}</StatusPill>,
     },
     {
@@ -68,10 +77,13 @@ function buildColumns() {
       id: 'lastContactAt',
       header: 'Último contacto',
       accessorFn: (prospect) => prospect.lastContactAt,
-      meta: { filterable: true, filterTitle: 'último contacto' },
+      meta: { filterable: true, filterTitle: 'último contacto', keepOrder: true },
       cell: ({ row }) =>
         row.original.lastContactAt ? (
-          <span className="text-size-13 text-ink">{formatearFecha(row.original.lastContactAt)}</span>
+          <span className="text-size-13 text-ink" title={formatearFecha(row.original.lastContactAt)}>
+            {relativeDays(row.original.lastContactAt)}
+            <span className="sr-only"> ({formatearFecha(row.original.lastContactAt)})</span>
+          </span>
         ) : (
           <span className="text-size-13 text-ink-faint">Sin contacto</span>
         ),
@@ -83,7 +95,11 @@ function buildColumns() {
       meta: { hideInCard: false },
       cell: ({ row }) =>
         row.original.nextTaskDueDate ? (
-          <span className="text-size-13 text-ink">{formatearFecha(row.original.nextTaskDueDate)}</span>
+          isPastDay(row.original.nextTaskDueDate) ? (
+            <StatusPill tone="danger">Vencida · {formatDayMonth(row.original.nextTaskDueDate)}</StatusPill>
+          ) : (
+            <span className="text-size-13 text-ink">{formatDayMonth(row.original.nextTaskDueDate)}</span>
+          )
         ) : (
           <span className="text-size-13 text-ink-faint">—</span>
         ),
@@ -134,26 +150,20 @@ export function Interesados() {
   const changeSearch = useCallback((value) => update({ search: value, page: 1 }), [update]);
   const clearFilters = useCallback(() => update({ columnFilters: [], search: '', page: 1 }), [update]);
 
-  if (prospects.isError && !prospects.data) {
-    return (
-      <PageContainer title="Interesados">
-        {prospects.error?.status === 403 ? <CrmNoAccess /> : <LoadErrorState error={prospects.error} onRetry={prospects.refetch} resource="los interesados" />}
-      </PageContainer>
-    );
-  }
+  const forbidden = prospects.isError && !prospects.data && prospects.error?.status === 403;
+  const failed = prospects.isError && !prospects.data && !forbidden;
+  const emptyNode = isFiltered ? (
+    <EmptyState
+      title="Ningún interesado coincide"
+      description="Probá con otros filtros o borrá la búsqueda."
+      action={<Button variant="outline" className="max-md:h-11" onClick={clearFilters}>Limpiar todos los filtros</Button>}
+    />
+  ) : (
+    <EmptyState icon="🙋" title="Todavía no hay interesados" description="Cuando se registre un interesado va a aparecer acá." />
+  );
 
   return (
-    <PageContainer
-      title="Interesados"
-      description="Personas que preguntaron por una carrera o curso y todavía no se inscribieron."
-      action={
-        canManage ? (
-          <Button asChild className="max-md:h-11">
-            <Link to={`${basePath}/alumnos/nuevo`}>Nuevo interesado</Link>
-          </Button>
-        ) : null
-      }
-    >
+    <PageContainer title="Interesados" description="Personas que preguntaron por una carrera o curso y todavía no se inscribieron.">
       <Card className="flex flex-col gap-3 p-3 md:p-4">
         <TableToolbar
           search={grid.search}
@@ -162,7 +172,17 @@ export function Interesados() {
           searchPlaceholder="Buscar por nombre o email"
           activeFilters={activeFilters}
           onClearFilters={clearFilters}
-        />
+          searchHint="Buscá por nombre o email. Ordená y filtrá desde el encabezado de cada columna."
+        >
+          {canManage && (
+            <Button asChild className="max-md:h-11">
+              <Link to={`${basePath}/alumnos/nuevo`}>Nuevo interesado</Link>
+            </Button>
+          )}
+        </TableToolbar>
+        {forbidden && <CrmNoAccess />}
+        {failed && <LoadErrorState bare error={prospects.error} onRetry={prospects.refetch} resource="los interesados" />}
+        {!forbidden && !failed && (
         <DataTable
           manual
           compact
@@ -184,18 +204,10 @@ export function Interesados() {
           pagination={{ page: grid.page, totalPages: totalPagesOf(prospects.data), totalCount: prospects.data?.totalElements }}
           onPageChange={(page) => update({ page })}
           onRowClick={(prospect) => setSelectedId(prospect.id)}
-          emptyState={
-            isFiltered ? (
-              <EmptyState
-                title="Ningún interesado coincide"
-                description="Probá con otros filtros o borrá la búsqueda."
-                action={<Button variant="outline" className="max-md:h-11" onClick={clearFilters}>Limpiar todos los filtros</Button>}
-              />
-            ) : (
-              <EmptyState icon="🙋" title="Todavía no hay interesados" description="Cuando se registre un interesado va a aparecer acá." />
-            )
-          }
+          emptyState={emptyNode}
+          filteredEmptyState={emptyNode}
         />
+        )}
       </Card>
       <ProspectPanel
         prospect={selected}

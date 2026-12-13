@@ -283,7 +283,7 @@ function withFilterType(columns) {
   });
 }
 
-function StateBlock({ kind, errorMessage, onRetry, emptyState, activeCount, onClearFilters }) {
+function StateBlock({ kind, errorMessage, onRetry, emptyState, filteredEmptyState, activeCount, onClearFilters }) {
   if (kind === 'loading') {
     return (
       <div className="flex flex-col gap-2 p-2" aria-label="Cargando">
@@ -318,6 +318,7 @@ function StateBlock({ kind, errorMessage, onRetry, emptyState, activeCount, onCl
       />
     );
   }
+  if (activeCount > 0 && filteredEmptyState) return filteredEmptyState;
   if (activeCount > 0) {
     return (
       <EmptyState
@@ -354,6 +355,7 @@ export function DataTable({
   onRetry,
   errorMessage = 'No pudimos cargar los datos.',
   emptyState,
+  filteredEmptyState,
   renderExpanded,
   expandLabel = 'Ver detalle',
   expandOnRowClick = false,
@@ -453,6 +455,7 @@ export function DataTable({
       errorMessage={errorMessage}
       onRetry={onRetry}
       emptyState={emptyState}
+      filteredEmptyState={filteredEmptyState}
       activeCount={activeCount}
       onClearFilters={() => table.resetColumnFilters(true)}
     />
@@ -519,13 +522,15 @@ export function DataTable({
     return (
       <div role={caption ? 'group' : undefined} aria-label={caption || undefined} className={cn('flex flex-col gap-2 p-3', className)}>
         {manual ? (
-          <MobileFilterPanel
-            table={table}
-            facets={facets}
-            activeCount={activeCount}
-            onClearAll={() => table.resetColumnFilters(true)}
-            totalCount={pagination?.totalCount}
-          />
+          !(stateKind === 'empty' && activeCount === 0) && (
+            <MobileFilterPanel
+              table={table}
+              facets={facets}
+              activeCount={activeCount}
+              onClearAll={() => table.resetColumnFilters(true)}
+              totalCount={pagination?.totalCount}
+            />
+          )
         ) : (
           <CardToolbar table={table} />
         )}

@@ -52,13 +52,16 @@ function buildColumns({ canManage, completing, onDone, onOpen }) {
       enableSorting: false,
       meta: { cardAction: true, headerClassName: 'w-12' },
       cell: ({ row }) => (
-        <Checkbox
-          className="relative before:absolute before:-inset-3.5 before:content-['']"
-          aria-label={`Marcar como hecha: ${row.original.description}`}
-          checked={row.original.status === 'DONE'}
-          disabled={!canManage || completing}
-          onCheckedChange={() => onDone(row.original)}
-        />
+        <label className="flex min-h-11 items-center gap-2 text-size-13 text-ink md:min-h-0">
+          <Checkbox
+            className="relative before:absolute before:-inset-3.5 before:content-['']"
+            aria-label={`Marcar como hecha: ${row.original.description}`}
+            checked={row.original.status === 'DONE'}
+            disabled={!canManage || completing}
+            onCheckedChange={() => onDone(row.original)}
+          />
+          <span className="md:sr-only">Marcar como hecha</span>
+        </label>
       ),
     },
     {
@@ -79,7 +82,7 @@ function buildColumns({ canManage, completing, onDone, onOpen }) {
       id: 'dueDate',
       header: 'Vence',
       accessorFn: (task) => task.dueDate,
-      meta: { filterable: true, filterTitle: 'vencimiento' },
+      meta: { filterable: true, filterTitle: 'vencimiento', keepOrder: true },
       cell: ({ row }) => <DuePill task={row.original} />,
     },
     {

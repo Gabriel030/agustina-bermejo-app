@@ -95,7 +95,7 @@ function SummaryBody({ summary, taskFacets, basePath }) {
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
         <KpiLink
           to={`${crm}/interesados?f_stage=${ACTIVE_STAGES.join(',')}`}
           label="Interesados activos"
@@ -107,6 +107,13 @@ function SummaryBody({ summary, taskFacets, basePath }) {
           label="Sin contactar"
           value={summary.notContactedOverThreeDays}
           caption="Más de 3 días sin contacto"
+          tone="text-warning-ink"
+        />
+        <KpiLink
+          to={`${crm}/interesados?f_assignee=none`}
+          label="Sin asignar"
+          value={summary.unassigned}
+          caption="Nadie los atiende todavía"
           tone="text-warning-ink"
         />
         <KpiLink to={`${crm}/mis-tareas?f_dueDate=TODAY`} label="Mis tareas hoy" value={today} caption="Para hacer hoy" />
@@ -182,7 +189,7 @@ export function Resumen() {
   const body = useMemo(() => {
     if (summary.isLoading) {
       return (
-        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4" aria-busy="true" aria-label="Cargando">
+        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5" aria-busy="true" aria-label="Cargando">
           {Array.from({ length: 4 }, (_, index) => (
             <Skeleton key={index} className="h-28 w-full rounded-card" />
           ))}

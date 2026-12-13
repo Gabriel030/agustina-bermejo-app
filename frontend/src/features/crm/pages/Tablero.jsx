@@ -4,12 +4,11 @@ import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/Skeleton';
 import { LoadErrorState } from '@/components/LoadErrorState';
 import { PageContainer } from '@/components/PageContainer';
-import { formatearFecha } from '@/lib/comisiones';
 import { CrmNoAccess } from '@/features/crm/components/CrmNoAccess';
 import { ProspectPanel } from '@/features/crm/components/ProspectPanel';
 import { useCrmPanelContext } from '@/features/crm/hooks/useCrmPanelContext';
 import { useCrmProspects, useCrmSummary } from '@/features/crm/hooks/useProspectCrm';
-import { STAGE_LABEL, fullName } from '@/features/crm/lib/prospectCrm';
+import { STAGE_LABEL, fullName, relativeDays } from '@/features/crm/lib/prospectCrm';
 import { useReviewBasePath } from '@/features/enrollment/hooks/useReviewBasePath';
 
 const BOARD_STAGES = ['NEW', 'CONTACTED', 'MEETING', 'DOCUMENTATION', 'APPLICATION_SUBMITTED', 'ENROLLED'];
@@ -25,9 +24,9 @@ function ProspectCard({ prospect, onOpen }) {
         onClick={() => onOpen(prospect)}
       >
         <span className="font-heading text-size-14 font-semibold leading-tight text-ink">{fullName(prospect)}</span>
-        <span className="flex items-center justify-between gap-2 text-size-12 text-ink-soft">
-          <span className="truncate">{prospect.assignedPersonName ?? 'Sin asignar'}</span>
-          <span className="shrink-0">{prospect.lastContactAt ? formatearFecha(prospect.lastContactAt) : 'Sin contacto'}</span>
+        <span className="flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5 text-size-12 text-ink-soft">
+          <span title={prospect.assignedPersonName ?? 'Sin asignar'}>{prospect.assignedPersonName ?? 'Sin asignar'}</span>
+          <span className="shrink-0">{prospect.lastContactAt ? relativeDays(prospect.lastContactAt) : 'Sin contacto'}</span>
         </span>
       </Button>
     </li>

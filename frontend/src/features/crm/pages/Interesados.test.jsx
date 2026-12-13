@@ -163,11 +163,24 @@ describe('Interesados', () => {
     expect(await screen.findByText('1 filtro activo')).toBeInTheDocument();
   });
 
+  it('shows the last contact as relative days and flags an overdue next task with text', async () => {
+    const day = (offset) => {
+      const date = new Date();
+      date.setDate(date.getDate() + offset);
+      return date.toLocaleDateString('en-CA');
+    };
+    useHappyPath({ list: [{ ...prospect, lastContactAt: `${day(-1)}T10:00:00`, nextTaskDueDate: day(-3) }] });
+    renderPage();
+
+    expect(await screen.findByText('Ayer')).toBeInTheDocument();
+    expect(screen.getByText(/^Vencida · /)).toBeInTheDocument();
+  });
+
   it('shows the empty state with a way to clear the filters', async () => {
     useHappyPath({ list: [] });
     renderPage('/preceptor/crm/interesados?f_stage=LOST');
 
-    expect(await screen.findByText('Ningún resultado con estos filtros')).toBeInTheDocument();
+    expect(await screen.findByText('Ningún interesado coincide')).toBeInTheDocument();
     await userEvent.click(screen.getAllByRole('button', { name: 'Limpiar todos los filtros' })[0]);
     expect(await screen.findByText('Todavía no hay interesados')).toBeInTheDocument();
   });

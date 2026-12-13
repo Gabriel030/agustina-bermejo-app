@@ -67,3 +67,33 @@ export function totalPagesOf(data) {
 export function fullName(prospect) {
   return `${prospect.apellido}, ${prospect.nombre}`;
 }
+
+const MS_PER_DAY = 86400000;
+
+function startOfDay(date) {
+  return new Date(date.getFullYear(), date.getMonth(), date.getDate());
+}
+
+function parseDay(value) {
+  const text = String(value);
+  return text.length === 10 ? new Date(`${text}T00:00:00`) : new Date(text);
+}
+
+export function daysSince(value, now = new Date()) {
+  return Math.round((startOfDay(now) - startOfDay(parseDay(value))) / MS_PER_DAY);
+}
+
+export function relativeDays(value, now = new Date()) {
+  const days = daysSince(value, now);
+  if (days <= 0) return 'Hoy';
+  if (days === 1) return 'Ayer';
+  return `Hace ${days} días`;
+}
+
+export function isPastDay(value, now = new Date()) {
+  return daysSince(value, now) > 0;
+}
+
+export function formatDayMonth(value) {
+  return parseDay(value).toLocaleDateString('es-AR', { day: 'numeric', month: 'short' }).replace('.', '');
+}
