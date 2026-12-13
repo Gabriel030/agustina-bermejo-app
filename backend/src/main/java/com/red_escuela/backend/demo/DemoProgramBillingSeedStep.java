@@ -357,7 +357,7 @@ public class DemoProgramBillingSeedStep implements DemoSeedStep {
         long enabledStudentId = DemoPeopleSeedStep.findStudentId(session, enabled.username());
         for (String context : List.of("SUBJECT_ENROLLMENT", "FINAL_EXAM")) {
             session.api().post(DemoPersona.DIRECTOR, "/students/" + enabledStudentId + "/debt-block-exceptions",
-                    Map.of("context", context, "reason", "Plan de pagos acordado con Dirección"));
+                    Map.of("context", context, "termId", termIds.getOrDefault(clockDate().getYear(), List.copyOf(termIds.values()).get(termIds.size() - 1)), "reason", "Plan de pagos acordado con Dirección"));
         }
         Long sectionId = sectionIds.get(DemoBillingCatalog.LOGISTICS).get(0);
         session.api().post(DemoPersona.ADMIN, "/program-enrollments/" + enrollmentIds.get(enabled.username()) + "/section-enrollments", Map.of("sectionId", sectionId));

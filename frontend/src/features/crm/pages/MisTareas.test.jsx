@@ -38,54 +38,82 @@ function givePermissions(manage = true) {
   );
 }
 
-function respondWith(buckets) {
+const facets = {
+  total: 3,
+  due: [
+    { value: 'OVERDUE', count: 1 },
+    { value: 'TODAY', count: 2 },
+    { value: 'UPCOMING', count: 0 },
+  ],
+};
+
+function respondWith(items, seen = []) {
   server.use(
     http.get(`${API}/prospect-tasks/mine`, ({ request }) => {
-      const items = buckets[new URL(request.url).searchParams.get('filter')] ?? [];
+      seen.push(new URL(request.url).searchParams);
       return HttpResponse.json({ items, page: 0, size: 20, totalElements: items.length });
     }),
+    http.get(`${API}/prospect-tasks/mine/facets`, () => HttpResponse.json(facets)),
   );
 }
 
-function renderPage() {
-  return renderWithProviders(<MisTareas />, { route: '/preceptor/crm/mis-tareas' });
+function renderPage(route = '/preceptor/crm/mis-tareas') {
+  return renderWithProviders(<MisTareas />, { route });
 }
 
 describe('MisTareas', () => {
-  it('starts on overdue tasks and shows a counter on every chip', async () => {
+  it('starts filtered on overdue tasks and shows the active filter', async () => {
     givePermissions();
-    respondWith({ OVERDUE: [task], TODAY: [{ ...task, id: 6 }, { ...task, id: 7 }], UPCOMING: [] });
+    const seen = [];
+    respondWith([task], seen);
     renderPage();
 
     expect(await screen.findByText('Llamar para confirmar la reunión')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /Vencidas/ })).toHaveAttribute('aria-pressed', 'true');
-    await waitFor(() => expect(screen.getByRole('button', { name: /Hoy/ })).toHaveTextContent('2'));
+    expect(seen.at(-1).getAll('due')).toEqual(['OVERDUE']);
+    expect(await screen.findByText('1 filtro activo')).toBeInTheDocument();
     expect(screen.getByText(/^Vencida · /)).toBeInTheDocument();
     expect(screen.getByText('Solo las que te asignaron a vos')).toBeInTheDocument();
   });
 
-  it('requests the chosen bucket when switching chips', async () => {
+  it('asks for every task once the default filter is cleared', async () => {
     givePermissions();
     const seen = [];
-    server.use(
-      http.get(`${API}/prospect-tasks/mine`, ({ request }) => {
-        seen.push(new URL(request.url).searchParams.get('filter'));
-        return HttpResponse.json({ items: [], page: 0, size: 20, totalElements: 0 });
-      }),
-    );
+    respondWith([task], seen);
     renderPage();
+    await screen.findByText('Llamar para confirmar la reunión');
 
-    await userEvent.click(await screen.findByRole('button', { name: /Próximas/ }));
+    await userEvent.click(screen.getByRole('button', { name: 'Limpiar todos' }));
 
-    expect(await screen.findByText('No tenés tareas próximas')).toBeInTheDocument();
+    await waitFor(() => expect(seen.at(-1).getAll('due')).toEqual([]));
+  });
+
+  it('sends the sort and the text filters chosen in the headers', async () => {
+    givePermissions();
+    const seen = [];
+    respondWith([task], seen);
+    renderPage();
+    await screen.findByText('Llamar para confirmar la reunión');
+
+    await userEvent.click(screen.getByRole('button', { name: /^Vence/ }));
+    await waitFor(() => expect(seen.at(-1).get('sort')).toBe('dueDate,asc'));
+
+    await userEvent.type(screen.getByRole('searchbox', { name: 'Buscar tareas' }), 'reunión');
+    await waitFor(() => expect(seen.at(-1).get('search')).toBe('reunión'));
+  });
+
+  it('shows the empty state when nobody has tasks', async () => {
+    givePermissions();
+    respondWith([]);
+    renderPage('/preceptor/crm/mis-tareas?f_dueDate=');
+
+    expect(await screen.findByText('No tenés tareas')).toBeInTheDocument();
     expect(screen.getByText('Las tareas nuevas aparecen acá apenas se asignan.')).toBeInTheDocument();
-    expect(seen).toContain('UPCOMING');
   });
 
   it('marks a task as done from its checkbox', async () => {
     givePermissions();
     let completed = null;
-    respondWith({ OVERDUE: [task] });
+    respondWith([task]);
     server.use(
       http.post(`${API}/prospect-tasks/5/completion`, () => {
         completed = 5;
@@ -101,7 +129,7 @@ describe('MisTareas', () => {
 
   it('opens the prospect detail from the Abrir button', async () => {
     givePermissions();
-    respondWith({ OVERDUE: [task] });
+    respondWith([task]);
     renderWithProviders(
       <Routes>
         <Route path="/preceptor/crm/mis-tareas" element={<MisTareas />} />
@@ -117,7 +145,7 @@ describe('MisTareas', () => {
 
   it('does not let users without manage permission complete tasks', async () => {
     givePermissions(false);
-    respondWith({ OVERDUE: [task] });
+    respondWith([task]);
     renderPage();
 
     expect(await screen.findByRole('checkbox', { name: /Marcar como hecha/ })).toBeDisabled();
@@ -125,7 +153,10 @@ describe('MisTareas', () => {
 
   it('shows the no-access state on 403', async () => {
     givePermissions();
-    server.use(http.get(`${API}/prospect-tasks/mine`, () => new HttpResponse(null, { status: 403 })));
+    server.use(
+      http.get(`${API}/prospect-tasks/mine`, () => new HttpResponse(null, { status: 403 })),
+      http.get(`${API}/prospect-tasks/mine/facets`, () => new HttpResponse(null, { status: 403 })),
+    );
     renderPage();
 
     expect(await screen.findByText('No tenés acceso al CRM')).toBeInTheDocument();

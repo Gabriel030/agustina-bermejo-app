@@ -1,5 +1,6 @@
 package com.red_escuela.backend.evaluation.specialist;
 
+import com.red_escuela.backend.academicstructure.entity.Term;
 import com.red_escuela.backend.academicstructure.entity.CourseSubject;
 import com.red_escuela.backend.academicstructure.entity.Subject;
 import com.red_escuela.backend.academicstructure.entity.SubjectSection;
@@ -33,6 +34,7 @@ import java.util.Optional;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.ArgumentMatchers.isNull;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.mock;
@@ -96,7 +98,7 @@ class ExamBoardRegistrationDebtGuardTest {
     @Test
     void debtBlockRejectsProgramRegistrationAndNothingIsSaved() {
         programEnrollment();
-        doThrow(new IllegalStateException("blocked by debt")).when(debtGuard).verifyAllowed(eq(STUDENT_ID), eq(DebtBlockContext.FINAL_EXAM), any());
+        doThrow(new IllegalStateException("blocked by debt")).when(debtGuard).verifyAllowedInTerm(eq(STUDENT_ID), eq(DebtBlockContext.FINAL_EXAM), any(), isNull());
 
         assertThatThrownBy(() -> manager.registerProgramEnrollment(10L, 5L)).hasMessage("blocked by debt");
 
@@ -107,12 +109,25 @@ class ExamBoardRegistrationDebtGuardTest {
     @Test
     void debtBlockRejectsCourseRegistrationAndNothingIsSaved() {
         courseEnrollment();
-        doThrow(new IllegalStateException("blocked by debt")).when(debtGuard).verifyAllowed(eq(STUDENT_ID), eq(DebtBlockContext.FINAL_EXAM), eq(DebtBlockOverride.GENERAL));
+        doThrow(new IllegalStateException("blocked by debt")).when(debtGuard).verifyAllowedInTerm(eq(STUDENT_ID), eq(DebtBlockContext.FINAL_EXAM), eq(DebtBlockOverride.GENERAL), isNull());
 
         assertThatThrownBy(() -> manager.registerCourseEnrollment(10L, 6L)).hasMessage("blocked by debt");
 
         verify(registrationRepository, never()).save(any());
         verify(registrationRepository, never()).saveAndFlush(any());
+    }
+
+    @Test
+    void debtGuardReceivesTheTermOfTheExamBoard() {
+        programEnrollment();
+        Term term = new Term();
+        term.setId(33L);
+        examBoardRepository.findById(10L).orElseThrow().setTerm(term);
+        doThrow(new IllegalStateException("stop")).when(eligibilityEvaluator).requireEligibleToRegister(any(SubjectSectionEnrollment.class));
+
+        assertThatThrownBy(() -> manager.registerProgramEnrollment(10L, 5L)).hasMessage("stop");
+
+        verify(debtGuard).verifyAllowedInTerm(eq(STUDENT_ID), eq(DebtBlockContext.FINAL_EXAM), any(), eq(33L));
     }
 
     @Test
@@ -124,7 +139,7 @@ class ExamBoardRegistrationDebtGuardTest {
 
         InOrder order = inOrder(feePort, debtGuard);
         order.verify(feePort).requireForCurrentPeriod(any(), any());
-        verify(debtGuard, never()).verifyAllowed(any(), any(), any());
+        verify(debtGuard, never()).verifyAllowedInTerm(any(), any(), any(), any());
     }
 
     @Test
@@ -136,6 +151,6 @@ class ExamBoardRegistrationDebtGuardTest {
 
         InOrder order = inOrder(feePort, debtGuard);
         order.verify(feePort).requireForCurrentPeriod(any(), any());
-        order.verify(debtGuard).verifyAllowed(eq(STUDENT_ID), eq(DebtBlockContext.FINAL_EXAM), any());
+        order.verify(debtGuard).verifyAllowedInTerm(eq(STUDENT_ID), eq(DebtBlockContext.FINAL_EXAM), any(), isNull());
     }
 }

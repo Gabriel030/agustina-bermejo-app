@@ -32,6 +32,18 @@ public class DebtBlockException {
     @Column(name = "context", nullable = false, length = 30)
     private DebtBlockContext context;
 
+    @Column(name = "term_id")
+    private Long termId;
+
+    @Column(name = "expires_at")
+    private LocalDateTime expiresAt;
+
+    @Column(name = "expired_at")
+    private LocalDateTime expiredAt;
+
+    @Column(name = "granted_by_director", nullable = false)
+    private boolean grantedByDirector;
+
     @Column(name = "reason", nullable = false, length = 500)
     private String reason;
 
@@ -50,18 +62,34 @@ public class DebtBlockException {
     @Column(name = "revoke_reason", length = 500)
     private String revokeReason;
 
-    public static DebtBlockException grant(Long studentId, DebtBlockContext context, String reason, LocalDateTime grantedAt, Long actorPersonId) {
+    public static DebtBlockException grant(Long studentId, DebtBlockContext context, Long termId, LocalDateTime expiresAt, String reason, LocalDateTime grantedAt,
+                                           Long actorPersonId, boolean grantedByDirector) {
         DebtBlockException exception = new DebtBlockException();
         exception.studentId = studentId;
         exception.context = context;
+        exception.termId = termId;
+        exception.expiresAt = expiresAt;
         exception.reason = reason;
         exception.grantedAt = grantedAt;
         exception.grantedById = actorPersonId;
+        exception.grantedByDirector = grantedByDirector;
         return exception;
     }
 
     public boolean isActive() {
-        return revokedAt == null;
+        return revokedAt == null && expiredAt == null;
+    }
+
+    public boolean isInEffectAt(LocalDateTime moment) {
+        return isActive() && expiresAt != null && expiresAt.isAfter(moment);
+    }
+
+    public boolean isDueToExpireAt(LocalDateTime moment) {
+        return isActive() && expiresAt != null && !expiresAt.isAfter(moment);
+    }
+
+    public void expire(LocalDateTime moment) {
+        this.expiredAt = moment;
     }
 
     public void revoke(String reason, LocalDateTime revokedAt, Long actorPersonId) {
