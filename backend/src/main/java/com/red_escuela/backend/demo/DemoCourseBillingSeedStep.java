@@ -348,7 +348,7 @@ public class DemoCourseBillingSeedStep implements DemoSeedStep, DemoBillingTimel
 
         private void grantDebtBlockException(int studentIndex) {
             session.api().post(DemoPersona.DIRECTOR, "/students/" + studentId(studentIndex) + "/debt-block-exceptions",
-                    Map.of("context", "SUBJECT_ENROLLMENT", "reason", "Plan de pagos acordado con Administración"));
+                    Map.of("context", "SUBJECT_ENROLLMENT", "termId", annualTermId(), "reason", "Plan de pagos acordado con Administración"));
         }
 
         private long submitReceipt(int studentIndex) {
