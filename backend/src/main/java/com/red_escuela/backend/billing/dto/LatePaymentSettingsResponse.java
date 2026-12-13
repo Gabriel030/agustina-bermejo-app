@@ -9,13 +9,13 @@ import java.time.LocalDate;
 public record LatePaymentSettingsResponse(
         Long id, Integer gracePeriodDays, Percentage dailyLateFeeRatePercent,
         Integer suspensionAfterDays, Integer suspensionAfterInvoiceCount,
-        LocalDate effectiveFrom) {
+        LocalDate effectiveFrom, boolean lateFeeChargingEnabled) {
 
     public static LatePaymentSettingsResponse from(ConfigurationVersion version) {
         LatePaymentTerms terms = (LatePaymentTerms) version.values();
         return new LatePaymentSettingsResponse(
                 version.getId(), terms.gracePeriodDays(), terms.dailyLateFeeRate(),
                 terms.suspensionAfterDays(), terms.suspensionAfterInvoiceCount(),
-                version.getEffectiveFrom());
+                version.getEffectiveFrom(), terms.lateFeeChargingEnabled());
     }
 }
