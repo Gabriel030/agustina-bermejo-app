@@ -5878,6 +5878,9 @@
             "format" : "int32",
             "type" : "integer"
           },
+          "lateFeeChargingEnabled" : {
+            "type" : "boolean"
+          },
           "suspensionAfterDays" : {
             "format" : "int32",
             "type" : "integer"
@@ -11245,6 +11248,9 @@
             "format" : "int64",
             "type" : "integer"
           },
+          "lateFeeChargingEnabled" : {
+            "type" : "boolean"
+          },
           "suspensionAfterDays" : {
             "format" : "int32",
             "type" : "integer"
@@ -11254,7 +11260,7 @@
             "type" : "integer"
           }
         },
-        "required" : [ "dailyLateFeeRatePercent", "effectiveFrom", "gracePeriodDays", "id", "suspensionAfterDays", "suspensionAfterInvoiceCount" ],
+        "required" : [ "dailyLateFeeRatePercent", "effectiveFrom", "gracePeriodDays", "id", "lateFeeChargingEnabled", "suspensionAfterDays", "suspensionAfterInvoiceCount" ],
         "type" : "object"
       },
       "LegalAcceptanceResponse" : {

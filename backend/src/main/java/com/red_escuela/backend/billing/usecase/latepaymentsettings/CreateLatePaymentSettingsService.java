@@ -27,6 +27,7 @@ public class CreateLatePaymentSettingsService implements CreateLatePaymentSettin
     public ConfigurationVersion create(CreateLatePaymentSettingsRequest request) {
         CreateLatePaymentSettingsCommand command = new CreateLatePaymentSettingsCommand(request.gracePeriodDays(), request.dailyLateFeeRatePercent(),
                 request.suspensionAfterDays(), request.suspensionAfterInvoiceCount(), request.effectiveFrom(),
+                request.lateFeeChargingEnabled(),
                 actorResolver.currentPersonId());
         return pipeline.runOperation(operation, command).resultOrThrowIfAwaitingAuthorization(AuthorizationPendingException::new);
     }
