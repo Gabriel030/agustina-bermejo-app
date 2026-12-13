@@ -21,7 +21,7 @@ public final class AuthorizationOperationCatalog {
                  APPROVE_PENDING_BANK_TRANSFER_PAYMENT, REJECT_PENDING_BANK_TRANSFER_PAYMENT, REVOKE_BANK_TRANSFER_APPROVAL, REGISTER_CHARGEBACK, REVERSE_CHARGEBACK ->
                     AuthorizationOperationFamily.PAYMENTS_AND_CHARGEBACKS;
             case CREATE_DISCOUNT_DEFINITION, CLOSE_DISCOUNT_DEFINITION, GRANT_STUDENT_DISCOUNT, REVOKE_STUDENT_DISCOUNT, GRANT_ENROLLMENT_FEE_EXEMPTION, REVOKE_ENROLLMENT_FEE_EXEMPTION, ACQUIRE_COHORT_PROMOTION, CHANGE_PRICE,
-                 CANCEL_PRICE_VERSION -> AuthorizationOperationFamily.DISCOUNTS_AND_PRICES;
+                 CANCEL_PRICE_VERSION, CHANGE_ENROLLMENT_BILLING_TEMPLATE -> AuthorizationOperationFamily.DISCOUNTS_AND_PRICES;
             case CREATE_LATE_PAYMENT_SETTINGS, CHANGE_BILLING_CONFIGURATION, CANCEL_CONFIGURATION_VERSION -> AuthorizationOperationFamily.CONFIGURATION;
         };
     }
@@ -63,6 +63,7 @@ public final class AuthorizationOperationCatalog {
             case REQUEST_ANNUAL_UPFRONT -> "Pedido de pago anual";
             case DISCARD_ANNUAL_UPFRONT_REQUEST -> "Descarte de pedido de pago anual";
             case REGISTER_ANNUAL_UPFRONT_CASH_PAYMENT -> "Cobro en efectivo del pago anual";
+            case CHANGE_ENROLLMENT_BILLING_TEMPLATE -> "Cambio de la plantilla de cobro de una inscripción";
         };
     }
 

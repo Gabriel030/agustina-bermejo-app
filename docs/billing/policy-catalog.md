@@ -1008,6 +1008,12 @@ Transiciones válidas: 7 de 30. Pares inválidos: (sin estado) × START; (sin es
 - Eventos que publica: ConfigurationChangeDecidedEvent
 - Post-procesamiento de ConfigurationChangeDecidedEvent: BillingOperationNotificationListener#notifyConfigurationChangeDecided
 
+## Operación CHANGE_ENROLLMENT_BILLING_TEMPLATE
+
+- Validaciones (momentos): —
+- Pre-procesamiento (en orden): DirectorAuthorizationHandler
+- Eventos que publica: —
+
 ## Operación CHANGE_PRICE
 
 - Validaciones (momentos): PRICE_CHANGE, PRICE_VERSION, PRICE_PROPOSAL, PRICE_PROPOSAL_APPROVAL, PRICE_PROPOSAL_REJECTION

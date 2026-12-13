@@ -14,7 +14,9 @@ import com.red_escuela.backend.billing.payment.domain.PaymentGatewayCode;
 import com.red_escuela.backend.billing.payment.gateway.PaymentGatewayRegistry;
 import com.red_escuela.backend.billing.payment.repository.PaymentRepository;
 import com.red_escuela.backend.shared.domain.Currency;
+import com.red_escuela.backend.billing.events.PaymentLeftAsAccountCreditEvent;
 import com.red_escuela.backend.shared.domain.Money;
+import com.red_escuela.backend.shared.domain.NonNegativeMoney;
 import com.red_escuela.backend.shared.domain.statemachine.StatusChangeActor;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
@@ -55,7 +57,7 @@ class RegisterGatewayPaymentOperationTest {
                 .thenReturn(AccountCreditAllocationResult.nothingAllocated());
         when(registry.isEnabledByConfiguration(gateway)).thenReturn(enabledByConfiguration);
         RegisterGatewayPaymentCommand command = new RegisterGatewayPaymentCommand(10L, 5L, Set.of(), Money.of(new BigDecimal("1000.00"), Currency.ARS), gateway,
-                new CardPaymentDetails(CardPaymentType.CREDIT, 1, null), "gw-1", new GatewayRawStatus("approved", "accredited"), StatusChangeActor.ofProcess("WEBHOOK"));
+                new CardPaymentDetails(CardPaymentType.CREDIT, 1, null), "gw-1", new GatewayRawStatus("approved", "accredited"), StatusChangeActor.ofProcess("WEBHOOK"), 77L);
         return operation.processOperation(command);
     }
 
@@ -72,5 +74,33 @@ class RegisterGatewayPaymentOperationTest {
     @Test
     void anotherOnlineGatewayNeverRaisesTheMercadoPagoDisabledNotice() {
         assertThat(register(PaymentGatewayCode.DLOCAL, false).arrivedWithGatewayDisabled()).isFalse();
+    }
+
+    @Test
+    @Tag("D-558")
+    void leftOverCreditNoticeGoesToTheBeneficiaryStudentWhenTheActorIsTheWebhookProcess() {
+        StudentCurrentAccount account = PaymentFixtures.arsAccount();
+        ReflectionTestUtils.setField(account, "id", 10L);
+        Money paid = Money.of(new BigDecimal("1000.00"), Currency.ARS);
+        when(accountService.lockStudentCurrentAccount(10L)).thenReturn(account);
+        when(accountService.creditAvailableForAllocation(account)).thenReturn(NonNegativeMoney.of(paid));
+        when(payments.save(any(Payment.class))).thenAnswer(call -> {
+            Payment saved = call.getArgument(0);
+            ReflectionTestUtils.setField(saved, "id", 99L);
+            return saved;
+        });
+        when(allocationService.allocateAccountCreditSettlingProgramAdmissionInvoicesFirst(any(), any(), any(), any()))
+                .thenReturn(AccountCreditAllocationResult.nothingAllocated());
+        when(registry.isEnabledByConfiguration(PaymentGatewayCode.MERCADO_PAGO)).thenReturn(true);
+        RegisterGatewayPaymentCommand command = new RegisterGatewayPaymentCommand(10L, 5L, Set.of(), paid, PaymentGatewayCode.MERCADO_PAGO,
+                new CardPaymentDetails(CardPaymentType.CREDIT, 1, null), "gw-2", new GatewayRawStatus("approved", "accredited"),
+                StatusChangeActor.ofProcess("MERCADO_PAGO_WEBHOOK"), 77L);
+
+        ApprovedPaymentRegistrationResult result = operation.processOperation(command);
+
+        assertThat(result.actorPersonId()).isNull();
+        PaymentLeftAsAccountCreditEvent notice = operation.domainEventsOf(command, result).stream()
+                .filter(PaymentLeftAsAccountCreditEvent.class::isInstance).map(PaymentLeftAsAccountCreditEvent.class::cast).findFirst().orElseThrow();
+        assertThat(notice.studentPersonId()).isEqualTo(77L);
     }
 }
