@@ -27,4 +27,11 @@ public class ProgramEnrollmentBillingTemplateAssigner {
             programEnrollmentRepository.save(enrollment);
         }
     }
+
+    @Transactional
+    public void replaceBillingTemplate(Long programEnrollmentId, Long newTemplateId) {
+        ProgramEnrollment enrollment = programEnrollmentRepository.findById(programEnrollmentId).orElseThrow();
+        enrollment.setCurrentBillingTemplateId(newTemplateId);
+        programEnrollmentRepository.save(enrollment);
+    }
 }
