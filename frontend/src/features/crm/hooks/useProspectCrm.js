@@ -8,17 +8,32 @@ const CRM_KEY = ['crm'];
 function toQuery(params) {
   const query = new URLSearchParams();
   Object.entries(params).forEach(([key, value]) => {
-    if (value !== undefined && value !== null && value !== '') query.set(key, String(value));
+    if (Array.isArray(value)) value.forEach((item) => query.append(key, String(item)));
+    else if (value !== undefined && value !== null && value !== '') query.set(key, String(value));
   });
   return query.toString();
 }
 
-export function useCrmProspects({ search, stage, source, assignedPersonId, page = 0 }) {
-  const params = { search, stage, source, assignedPersonId, page, size: CRM_PAGE_SIZE };
+export function useCrmProspects(params) {
   return useQuery({
     queryKey: [...CRM_KEY, 'prospects', params],
     queryFn: () => apiFetch(`/prospects?${toQuery(params)}`),
     placeholderData: (previous) => previous,
+  });
+}
+
+export function useCrmProspectFacets(params) {
+  return useQuery({
+    queryKey: [...CRM_KEY, 'prospect-facets', params],
+    queryFn: () => apiFetch(`/prospects/facets?${toQuery(params)}`),
+    placeholderData: (previous) => previous,
+  });
+}
+
+export function useCrmSummary() {
+  return useQuery({
+    queryKey: [...CRM_KEY, 'summary'],
+    queryFn: () => apiFetch('/prospects/summary'),
   });
 }
 
@@ -48,10 +63,18 @@ export function useProspectTasks(prospectId, page = 0) {
   });
 }
 
-export function useMyProspectTasks({ filter, page = 0 }) {
+export function useMyProspectTasks(params) {
   return useQuery({
-    queryKey: [...CRM_KEY, 'my-tasks', filter, page],
-    queryFn: () => apiFetch(`/prospect-tasks/mine?${toQuery({ filter, page, size: CRM_PAGE_SIZE })}`),
+    queryKey: [...CRM_KEY, 'my-tasks', params],
+    queryFn: () => apiFetch(`/prospect-tasks/mine?${toQuery(params)}`),
+    placeholderData: (previous) => previous,
+  });
+}
+
+export function useMyProspectTaskFacets(params) {
+  return useQuery({
+    queryKey: [...CRM_KEY, 'my-task-facets', params],
+    queryFn: () => apiFetch(`/prospect-tasks/mine/facets?${toQuery(params)}`),
     placeholderData: (previous) => previous,
   });
 }

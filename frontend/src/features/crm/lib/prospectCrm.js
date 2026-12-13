@@ -42,6 +42,21 @@ export const TASK_FILTER_LABEL = {
   UPCOMING: 'Próximas',
 };
 
+export const LAST_CONTACT_LABEL = {
+  NEVER: 'Sin contacto',
+  WITHIN_3_DAYS: 'Hace menos de 3 días',
+  BETWEEN_3_AND_7_DAYS: 'De 3 a 7 días',
+  OVER_7_DAYS: 'Hace más de 7 días',
+};
+
+export const LOSS_REASON_LABEL = {
+  OTHER_INSTITUTION: 'Eligió otra institución',
+  NO_RESPONSE: 'No responde',
+  SCHEDULE: 'Horario',
+  COST: 'Costo',
+  OTHER: 'Otro',
+};
+
 export const ASSIGNABLE_ROLES = ['PRECEPTOR', 'ADMINISTRATIVO', 'SUBDIRECTOR', 'DIRECTOR'];
 
 export function totalPagesOf(data) {

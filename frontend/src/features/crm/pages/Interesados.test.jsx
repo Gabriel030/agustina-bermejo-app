@@ -30,6 +30,26 @@ const prospect = {
   assignedPersonName: null,
   lossReason: null,
   followUpVersion: 0,
+  lastContactAt: null,
+  nextTaskDueDate: null,
+};
+
+const facets = {
+  total: 3,
+  stage: [
+    { value: 'NEW', count: 1 },
+    { value: 'MEETING', count: 2 },
+  ],
+  source: [
+    { value: 'WEB', count: 1 },
+    { value: null, count: 2 },
+  ],
+  assignee: [
+    { personId: 7, label: 'Paz, Lucía', count: 1 },
+    { personId: null, label: null, count: 2 },
+  ],
+  assigneeTruncated: false,
+  lastContact: [{ value: 'NEVER', count: 3 }],
 };
 
 const followUp = { studentId: 11, stage: 'NEW', source: 'WEB', lossReason: null, assignedPersonId: null, assignedPersonName: null, version: 0, updatedAt: '2026-12-01T10:00:00Z' };
@@ -51,6 +71,7 @@ function useHappyPath({ manage = true, list = [prospect] } = {}) {
       ]),
     ),
     http.get(`${API}/prospects`, () => HttpResponse.json(page(list))),
+    http.get(`${API}/prospects/facets`, () => HttpResponse.json(facets)),
     http.get(`${API}/prospects/:id/follow-up`, () => HttpResponse.json(followUp)),
     http.get(`${API}/prospects/:id/contacts`, () => HttpResponse.json(emptyPage)),
     http.get(`${API}/prospects/:id/tasks`, () => HttpResponse.json(emptyPage)),
@@ -72,7 +93,7 @@ describe('Interesados', () => {
     expect(screen.getByText('Sin asignar')).toBeInTheDocument();
   });
 
-  it('sends the filters chosen by the user to the API', async () => {
+  it('sends the column filters, the sort and the search to the API', async () => {
     useHappyPath();
     const seen = [];
     server.use(
@@ -84,27 +105,69 @@ describe('Interesados', () => {
     renderPage();
     await screen.findByText('Gómez, Ana');
 
-    await userEvent.selectOptions(screen.getByLabelText('Etapa'), 'MEETING');
-    await userEvent.selectOptions(screen.getByLabelText('Origen'), 'REFERRAL');
-    await userEvent.click(screen.getByRole('button', { name: 'Mis interesados' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Filtrar por etapa' }));
+    await userEvent.click(await screen.findByRole('checkbox', { name: /Reunión/ }));
+    await waitFor(() => expect(seen.at(-1).getAll('stages')).toEqual(['NEW']));
+    expect(seen.at(-1).get('page')).toBe('0');
 
-    await waitFor(() => {
-      const last = seen.at(-1);
-      expect(last.get('stage')).toBe('MEETING');
-      expect(last.get('source')).toBe('REFERRAL');
-      expect(last.get('assignedPersonId')).toBe('7');
-      expect(last.get('page')).toBe('0');
-    });
+    await userEvent.keyboard('{Escape}');
+    await userEvent.click(screen.getByRole('button', { name: /^Interesado/ }));
+    await waitFor(() => expect(seen.at(-1).get('sort')).toBe('name,asc'));
+    expect(seen.at(-1).getAll('stages')).toEqual(['NEW']);
+
+    await userEvent.type(screen.getByRole('searchbox', { name: 'Buscar interesados' }), 'ana');
+    await waitFor(() => expect(seen.at(-1).get('search')).toBe('ana'));
+  });
+
+  it('maps the empty values of origin and responsible to their own parameters', async () => {
+    useHappyPath();
+    const seen = [];
+    server.use(
+      http.get(`${API}/prospects`, ({ request }) => {
+        seen.push(new URL(request.url).searchParams);
+        return HttpResponse.json(page([prospect]));
+      }),
+    );
+    renderPage();
+    await screen.findByText('Gómez, Ana');
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Filtrar por origen' }));
+    await userEvent.click(await screen.findByRole('checkbox', { name: /Web/ }));
+    await waitFor(() => expect(seen.at(-1).get('withoutSource')).toBe('true'));
+    expect(seen.at(-1).getAll('sources')).toEqual([]);
+    await userEvent.keyboard('{Escape}');
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Filtrar por responsable' }));
+    await userEvent.click(await screen.findByRole('checkbox', { name: /Sin asignar/ }));
+    await waitFor(() => expect(seen.at(-1).getAll('assignedPersonIds')).toEqual(['7']));
+    expect(seen.at(-1).get('unassigned')).toBeNull();
+  });
+
+  it('keeps the filters in the address so the list can be shared', async () => {
+    useHappyPath();
+    const seen = [];
+    server.use(
+      http.get(`${API}/prospects`, ({ request }) => {
+        seen.push(new URL(request.url).searchParams);
+        return HttpResponse.json(page([prospect]));
+      }),
+    );
+    renderPage('/preceptor/crm/interesados?f_stage=MEETING,NEW&sort=registeredAt,desc&page=2');
+
+    await screen.findByText('Gómez, Ana');
+
+    expect(seen.at(-1).getAll('stages')).toEqual(['MEETING', 'NEW']);
+    expect(seen.at(-1).get('sort')).toBe('registeredAt,desc');
+    expect(seen.at(-1).get('page')).toBe('1');
+    expect(await screen.findByText('1 filtro activo')).toBeInTheDocument();
   });
 
   it('shows the empty state with a way to clear the filters', async () => {
     useHappyPath({ list: [] });
-    renderPage();
+    renderPage('/preceptor/crm/interesados?f_stage=LOST');
 
-    expect(await screen.findByText('Todavía no hay interesados')).toBeInTheDocument();
-    await userEvent.click(screen.getByRole('button', { name: 'Mis interesados' }));
-    expect(await screen.findByText('Ningún interesado coincide')).toBeInTheDocument();
-    await userEvent.click(screen.getByRole('button', { name: 'Borrar filtros' }));
+    expect(await screen.findByText('Ningún resultado con estos filtros')).toBeInTheDocument();
+    await userEvent.click(screen.getAllByRole('button', { name: 'Limpiar todos los filtros' })[0]);
     expect(await screen.findByText('Todavía no hay interesados')).toBeInTheDocument();
   });
 
