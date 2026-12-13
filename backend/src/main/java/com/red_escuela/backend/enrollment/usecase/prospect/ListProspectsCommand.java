@@ -1,6 +1,7 @@
 package com.red_escuela.backend.enrollment.usecase.prospect;
 
-import com.red_escuela.backend.enrollment.dto.ProspectListFilter;
+import com.red_escuela.backend.enrollment.dto.ProspectGridFilter;
+import com.red_escuela.backend.enrollment.dto.ProspectSort;
 
-public record ListProspectsCommand(String search, ProspectListFilter filter, int page, int size) {
+public record ListProspectsCommand(ProspectGridFilter filter, ProspectSort sort, int page, int size) {
 }
