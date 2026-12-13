@@ -11,7 +11,7 @@ import java.util.Set;
 
 public record RegisterGatewayPaymentCommand(Long studentCurrentAccountId, Long reportedInvoiceId, Set<Long> programAdmissionInvoiceIds, Money amount,
                                             PaymentGatewayCode gateway, CardPaymentDetails details, String gatewayPaymentId, GatewayRawStatus rawStatus,
-                                            StatusChangeActor actor) {
+                                            StatusChangeActor actor, Long beneficiaryPersonId) {
 
     public RegisterGatewayPaymentCommand {
         Objects.requireNonNull(studentCurrentAccountId, "studentCurrentAccountId");
@@ -21,6 +21,7 @@ public record RegisterGatewayPaymentCommand(Long studentCurrentAccountId, Long r
         Objects.requireNonNull(details, "details");
         Objects.requireNonNull(gatewayPaymentId, "gatewayPaymentId");
         Objects.requireNonNull(actor, "actor");
+        Objects.requireNonNull(beneficiaryPersonId, "beneficiaryPersonId");
         programAdmissionInvoiceIds = Set.copyOf(programAdmissionInvoiceIds);
     }
 }
