@@ -168,6 +168,7 @@ class DebtBlockExceptionAuthorizationIT extends AbstractStudentDiscountIssuingIT
         assertThat(repository.existsInEffect(learner.studentId(), DebtBlockContext.FINAL_EXAM, termId, LocalDateTime.now(com.red_escuela.backend.shared.time.MutableClock.INSTANCE)))
                 .isFalse();
         assertThat(listUseCase.listDebtBlockExceptions(learner.studentId()).get(0).active()).isFalse();
+        org.springframework.security.core.context.SecurityContextHolder.clearContext();
         assertThat(expirer.expireDue()).isEqualTo(1);
 
         assertThat(auditRows("DEBT_BLOCK_EXCEPTION_EXPIRED")).singleElement().satisfies(row -> assertThat(row.get("actor_person_id")).isNull());

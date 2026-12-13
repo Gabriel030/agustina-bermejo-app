@@ -49,12 +49,12 @@ function GrantDialog({ open, onClose, onGrant, granting }) {
   const [error, setError] = useState('');
 
   async function confirm() {
-    if (!termId) {
-      setError('Elegí el período para el que rige la habilitación.');
-      return;
-    }
     if (!reason.trim()) {
       setError('El motivo es obligatorio.');
+      return;
+    }
+    if (!termId) {
+      setError('Elegí el período para el que rige la habilitación.');
       return;
     }
     const saved = await onGrant({ context, termId: Number(termId), reason: reason.trim() });
