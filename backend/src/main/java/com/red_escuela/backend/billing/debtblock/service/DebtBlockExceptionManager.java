@@ -89,7 +89,7 @@ public class DebtBlockExceptionManager {
         if (!exception.isActive()) {
             throw new DebtBlockExceptionAlreadyRevokedException(id);
         }
-        if (exception.isGrantedByDirector() && !actorResolver.currentActorIsDirector()) {
+        if (exception.isGrantedByDirector() && !actorResolver.currentActorIsDirectorOrSubdirector()) {
             throw new DebtBlockExceptionGrantedByDirectorException(id);
         }
         LocalDateTime now = LocalDateTime.now(clock);

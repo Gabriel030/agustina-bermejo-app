@@ -37,7 +37,7 @@ const GRANT_ERROR_MESSAGES = {
 const REVOKE_ERROR_MESSAGES = {
   DEBT_BLOCK_EXCEPTION_ALREADY_REVOKED: 'La habilitación ya estaba revocada.',
   DEBT_BLOCK_EXCEPTION_NOT_FOUND: 'No se encontró la habilitación.',
-  DEBT_BLOCK_EXCEPTION_GRANTED_BY_DIRECTOR: 'La otorgó el Director: solo el Director puede revocarla.',
+  DEBT_BLOCK_EXCEPTION_GRANTED_BY_DIRECTOR: 'La otorgó el Director o el Subdirector: solo ellos pueden revocarla.',
 };
 
 function GrantDialog({ open, onClose, onGrant, granting }) {

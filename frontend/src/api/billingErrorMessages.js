@@ -167,7 +167,7 @@ export const BILLING_ERROR_MESSAGES = {
   DEBT_BLOCK_STUDENT_NOT_FOUND: 'No se encontró el alumno.',
   DEBT_BLOCK_EXCEPTION_ALREADY_ACTIVE: 'El alumno ya tiene una habilitación vigente para esta inscripción.',
   DEBT_BLOCK_EXCEPTION_ALREADY_REVOKED: 'La habilitación ya estaba revocada.',
-  DEBT_BLOCK_EXCEPTION_GRANTED_BY_DIRECTOR: 'La otorgó el Director: solo el Director puede revocarla.',
+  DEBT_BLOCK_EXCEPTION_GRANTED_BY_DIRECTOR: 'La otorgó el Director o el Subdirector: solo ellos pueden revocarla.',
   DEBT_BLOCK_EXCEPTION_TERM_ALREADY_ENDED: 'El período elegido ya terminó. Elegí otro.',
   OUTSTANDING_DEBT_BLOCKS_REENROLLMENT: 'Tenés deuda pendiente que impide reinscribirte.',
   OVERDUE_DEBT_BLOCKS_EXAM_FEE: 'Tenés deuda vencida que impide pagar el derecho de examen.',

@@ -108,17 +108,17 @@ class DebtBlockExceptionAuthorizationIT extends AbstractStudentDiscountIssuingIT
     }
 
     @Test
-    void subdirectorInheritsTheAdministrativePermissionAndAlsoRequests() {
+    void subdirectorGrantsDirectlyAuditedWithTheSubdirectorAsActor() {
         newTermEndingAt(TERM_END);
         Person subdirector = persistPerson("sdi.subdirector", "SUBDIRECTOR");
 
         BillingOperationOutcome<DebtBlockExceptionResponse> outcome = grantAs(subdirector, DebtBlockContext.FINAL_EXAM);
 
-        assertThat(outcome).isInstanceOf(BillingOperationOutcome.AwaitingAuthorization.class);
-        assertThat(requestsOf(subdirector)).isEqualTo(1L);
-        jdbc.update("delete from authorization_request_status_change where authorization_request_id in (select id from authorization_request where requested_by_id = ?)",
-                subdirector.getId());
-        jdbc.update("delete from authorization_request where requested_by_id = ?", subdirector.getId());
+        assertThat(outcome).isInstanceOf(BillingOperationOutcome.Processed.class);
+        assertThat(requestsOf(subdirector)).isZero();
+        assertThat(exceptionRows()).isEqualTo(1L);
+        assertThat(auditRows("DEBT_BLOCK_EXCEPTION_GRANTED")).singleElement().satisfies(row -> assertThat(row.get("actor_person_id")).isEqualTo(subdirector.getId()));
+        assertThat(listUseCase.listDebtBlockExceptions(learner.studentId()).get(0).grantedByDirector()).isTrue();
     }
 
     @Test
@@ -203,6 +203,35 @@ class DebtBlockExceptionAuthorizationIT extends AbstractStudentDiscountIssuingIT
         revokeUseCase.revokeDebtBlockException(granted.id(), new RevokeDebtBlockExceptionRequest("Se resolvió"));
         assertThat(repository.findById(granted.id()).orElseThrow().isActive()).isFalse();
         assertThat(auditRows("DEBT_BLOCK_EXCEPTION_REVOKED")).singleElement().satisfies(row -> assertThat(row.get("actor_person_id")).isEqualTo(director.getId()));
+    }
+
+    @Test
+    void administrativeCannotRevokeWhatTheSubdirectorGrantedButTheSubdirectorAndTheDirectorCan() {
+        newTermEndingAt(TERM_END);
+        Person subdirector = persistPerson("sdi.subdirector", "SUBDIRECTOR");
+        DebtBlockExceptionResponse granted = ((BillingOperationOutcome.Processed<DebtBlockExceptionResponse>) grantAs(subdirector, DebtBlockContext.FINAL_EXAM)).result();
+
+        authenticateAs(administrative);
+        assertThatThrownBy(() -> revokeUseCase.revokeDebtBlockException(granted.id(), new RevokeDebtBlockExceptionRequest("No corresponde")))
+                .isInstanceOf(DebtBlockExceptionGrantedByDirectorException.class);
+        assertThat(repository.findById(granted.id()).orElseThrow().isActive()).isTrue();
+
+        authenticateAs(subdirector);
+        revokeUseCase.revokeDebtBlockException(granted.id(), new RevokeDebtBlockExceptionRequest("Se resolvió"));
+        assertThat(repository.findById(granted.id()).orElseThrow().isActive()).isFalse();
+        assertThat(auditRows("DEBT_BLOCK_EXCEPTION_REVOKED")).singleElement().satisfies(row -> assertThat(row.get("actor_person_id")).isEqualTo(subdirector.getId()));
+    }
+
+    @Test
+    void subdirectorRevokesWhatTheDirectorGrantedDirectly() {
+        newTermEndingAt(TERM_END);
+        Person subdirector = persistPerson("sdi.subdirector", "SUBDIRECTOR");
+        DebtBlockExceptionResponse granted = ((BillingOperationOutcome.Processed<DebtBlockExceptionResponse>) grantAs(director, DebtBlockContext.FINAL_EXAM)).result();
+
+        authenticateAs(subdirector);
+        revokeUseCase.revokeDebtBlockException(granted.id(), new RevokeDebtBlockExceptionRequest("Se resolvió"));
+
+        assertThat(repository.findById(granted.id()).orElseThrow().isActive()).isFalse();
     }
 
     @Test
