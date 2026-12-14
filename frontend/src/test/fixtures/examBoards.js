@@ -24,6 +24,7 @@ export function examBoardSubjectFixture(overrides = {}) {
   return {
     id: 3,
     code: 'DID-1',
+    gradePublicationCircuit: 'DIRECT',
     name: 'Didáctica',
     description: null,
     gradeMode: 'NUMERIC',

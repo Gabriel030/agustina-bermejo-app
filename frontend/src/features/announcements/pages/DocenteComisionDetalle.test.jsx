@@ -133,6 +133,7 @@ describe('DocenteComisionDetalle', () => {
         HttpResponse.json({
           sectionId: SECTION_ID,
           correctionDeadline: '2026-12-18',
+          gradePublicationCircuit: 'DIRECT',
           columns: [{ type: 'EXAM', sequenceNumber: 1, date: null }],
           students: [{ enrollmentId: 3, lastname: 'Rossi', name: 'Camila', dni: '42114673', condition: 'IN_PROGRESS', finalEnabled: false, pendingRequirements: [], grades: [] }],
         }),

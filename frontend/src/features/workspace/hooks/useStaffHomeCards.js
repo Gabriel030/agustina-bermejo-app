@@ -1,5 +1,5 @@
 import { useMyModules } from '@/hooks/useMyModules';
-import { useConfigsPendientes, useClosureList, useMesas } from '@/features/evaluation';
+import { useConfigsPendientes, useClosureList, useGradePublicationSummary, useMesas } from '@/features/evaluation';
 import { useEgresosPendientes, useEgresosPorVerificar, usePendingRegularRequests } from '@/features/graduation';
 import { useExcepcionesPendientes, usePendingApplications, useWaitlists } from '@/features/enrollment';
 import { useAuthorizationRequests } from '@/features/billing';
@@ -43,6 +43,7 @@ export function useDirectorHomeCards() {
   const exceptions = useExcepcionesPendientes();
   const closures = useClosureList(CLOSURES_WAITING);
   const boards = useMesas('SCHEDULED');
+  const gradeInbox = useGradePublicationSummary();
   const authorizations = useAuthorizationRequests(BILLING_PENDING_SEARCH, { enabled: modules.billingEnabled });
 
   const approvalRows = [
@@ -65,6 +66,15 @@ export function useDirectorHomeCards() {
         rows: approvalRows,
       }),
     ),
+    ...(gradeInbox.data?.enabled === true
+      ? [
+          toCard(
+            { id: 'gradePublication', title: 'Notas por publicar', icon: 'inbox', to: '/director/aprobaciones/notas-por-publicar', unit: 'pendientes', tip: 'Evaluaciones que los docentes enviaron a autorización y esperan que las publiques o las devuelvas.' },
+            [gradeInbox],
+            () => ({ count: gradeInbox.data.pendingCount, ageDays: null }),
+          ),
+        ]
+      : []),
     closuresCard({ id: 'closures', title: 'Cierres sin acta', icon: 'lock', to: '/director/cierres-de-comision?status=TEACHER_CONFIRMED', unit: 'pendientes', tip: 'Comisiones confirmadas por el docente que esperan el acta de cierre.' }, closures),
     listCard({ id: 'exceptions', title: 'Excepciones elevadas', icon: 'alert', to: '/director/aprobaciones/excepciones?status=PENDING', unit: 'pendientes', tip: 'Excepciones que Secretaría elevó a Dirección para decidir.' }, exceptions, 'requestedAt'),
     toCard(
