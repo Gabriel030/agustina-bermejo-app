@@ -1837,23 +1837,6 @@
         "required" : [ "accessToken", "expiresIn" ],
         "type" : "object"
       },
-      "AuthorFacet" : {
-        "properties" : {
-          "count" : {
-            "format" : "int64",
-            "type" : "integer"
-          },
-          "label" : {
-            "type" : [ "string", "null" ]
-          },
-          "personId" : {
-            "format" : "int64",
-            "type" : [ "integer", "null" ]
-          }
-        },
-        "required" : [ "count", "label", "personId" ],
-        "type" : "object"
-      },
       "AuthorizationRequestDecisionRequest" : {
         "properties" : {
           "decisionReason" : {
@@ -4828,6 +4811,23 @@
         "required" : [ "classroomId", "classroomName", "dayOfWeek", "endTime", "instructorId", "instructorName", "otherSection", "ownSection", "startTime", "type" ],
         "type" : "object"
       },
+      "ContactAuthorFacet" : {
+        "properties" : {
+          "count" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "label" : {
+            "type" : [ "string", "null" ]
+          },
+          "personId" : {
+            "format" : "int64",
+            "type" : [ "integer", "null" ]
+          }
+        },
+        "required" : [ "count", "label", "personId" ],
+        "type" : "object"
+      },
       "ContactConsentEntry" : {
         "properties" : {
           "category" : {
@@ -4850,6 +4850,20 @@
           }
         },
         "required" : [ "category", "channel", "granted", "hasRecord", "recordedAt" ],
+        "type" : "object"
+      },
+      "ContactTypeFacet" : {
+        "properties" : {
+          "count" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "value" : {
+            "enum" : [ "CALL", "MESSAGE", "VISIT", "NOTE" ],
+            "type" : "string"
+          }
+        },
+        "required" : [ "count", "value" ],
         "type" : "object"
       },
       "CorequisiteResponse" : {
@@ -16470,7 +16484,7 @@
         "properties" : {
           "author" : {
             "items" : {
-              "$ref" : "#/components/schemas/AuthorFacet"
+              "$ref" : "#/components/schemas/ContactAuthorFacet"
             },
             "type" : "array"
           },
@@ -16483,7 +16497,7 @@
           },
           "type" : {
             "items" : {
-              "$ref" : "#/components/schemas/TypeFacet"
+              "$ref" : "#/components/schemas/ContactTypeFacet"
             },
             "type" : "array"
           }
@@ -21174,7 +21188,7 @@
             "type" : "integer"
           },
           "value" : {
-            "enum" : [ "CALL", "MESSAGE", "VISIT", "NOTE" ],
+            "enum" : [ "RESERVATION", "CONSUMPTION", "RELEASE" ],
             "type" : "string"
           }
         },

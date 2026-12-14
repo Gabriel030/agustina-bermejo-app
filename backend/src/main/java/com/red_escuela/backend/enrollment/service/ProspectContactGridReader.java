@@ -57,25 +57,25 @@ public class ProspectContactGridReader {
     public ProspectContactFacetsResponse facets(ProspectContactGridFilter filter, String authorQuery, Integer limit) {
         int boundedLimit = limit == null ? DEFAULT_FACET_LIMIT : Math.min(Math.max(limit, 1), MAX_FACET_LIMIT);
         ProspectContactGridQuery.Facets facets = gridQuery.facets(filter, authorQuery, boundedLimit);
-        List<ProspectContactFacetsResponse.TypeFacet> type = Arrays.stream(ContactType.values())
-                .map(value -> new ProspectContactFacetsResponse.TypeFacet(value, facets.type().getOrDefault(value, 0L)))
+        List<ProspectContactFacetsResponse.ContactTypeFacet> type = Arrays.stream(ContactType.values())
+                .map(value -> new ProspectContactFacetsResponse.ContactTypeFacet(value, facets.type().getOrDefault(value, 0L)))
                 .toList();
         return new ProspectContactFacetsResponse(facets.total(), type, authors(facets, authorQuery),
                 facets.authorTruncated());
     }
 
-    private List<ProspectContactFacetsResponse.AuthorFacet> authors(ProspectContactGridQuery.Facets facets,
+    private List<ProspectContactFacetsResponse.ContactAuthorFacet> authors(ProspectContactGridQuery.Facets facets,
                                                                     String authorQuery) {
         Map<Long, String> names = personNameFinder.findFullNamesByPersonId(facets.author().stream()
                 .map(ProspectContactGridQuery.AuthorCount::personId).filter(Objects::nonNull)
                 .collect(Collectors.toCollection(HashSet::new)));
-        List<ProspectContactFacetsResponse.AuthorFacet> authors = new ArrayList<>(facets.author().stream()
-                .map(entry -> new ProspectContactFacetsResponse.AuthorFacet(entry.personId(), names.get(entry.personId()),
+        List<ProspectContactFacetsResponse.ContactAuthorFacet> authors = new ArrayList<>(facets.author().stream()
+                .map(entry -> new ProspectContactFacetsResponse.ContactAuthorFacet(entry.personId(), names.get(entry.personId()),
                         entry.count()))
-                .sorted(Comparator.comparingLong(ProspectContactFacetsResponse.AuthorFacet::count).reversed()
+                .sorted(Comparator.comparingLong(ProspectContactFacetsResponse.ContactAuthorFacet::count).reversed()
                         .thenComparing(facet -> facet.label() == null ? "" : facet.label())).toList());
         if (authorQuery == null || authorQuery.isBlank()) {
-            authors.add(0, new ProspectContactFacetsResponse.AuthorFacet(null, null, facets.system()));
+            authors.add(0, new ProspectContactFacetsResponse.ContactAuthorFacet(null, null, facets.system()));
         }
         return authors;
     }
