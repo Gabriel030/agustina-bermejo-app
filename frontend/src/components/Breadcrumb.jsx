@@ -42,7 +42,7 @@ function BreadcrumbLevel({ item, isLast, truncate }) {
     return <span className={`font-semibold text-ink ${truncation}`}>{item.label}</span>;
   }
   return (
-    <Link to={item.to} className={`font-medium text-ink-faint hover:text-primary ${truncation}`}>
+    <Link to={item.to} className={`relative font-medium text-ink-faint hover:text-primary max-md:before:absolute max-md:before:-inset-y-3 max-md:before:inset-x-0 max-md:before:content-[''] ${truncation}`}>
       {item.label}
     </Link>
   );

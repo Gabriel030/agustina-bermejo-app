@@ -16,6 +16,7 @@ import { ApplicationDialog } from '@/features/crm/components/ApplicationDialog';
 import { ContactDialog } from '@/features/crm/components/ContactDialog';
 import { LossDialog, ReopenDialog } from '@/features/crm/components/StageActionDialogs';
 import { CrmNoAccess } from '@/features/crm/components/CrmNoAccess';
+import { CrmNotice } from '@/features/crm/components/CrmNotice';
 import { TaskDialog } from '@/features/crm/components/TaskDialog';
 import {
   useChangeFollowUp,
@@ -43,16 +44,6 @@ function toForm(followUp) {
     assigneeId: followUp.assignedPersonId ? String(followUp.assignedPersonId) : '',
     version: followUp.version,
   };
-}
-
-function Notice({ icon: Icon, tone = 'info', children }) {
-  const toneClass = tone === 'warning' ? 'bg-tone-warning-bg text-tone-warning-fg' : 'bg-tone-accent-bg text-tone-accent-fg';
-  return (
-    <div className={`flex items-start gap-2 rounded-control p-3 text-size-13 ${toneClass}`}>
-      <Icon className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-      <div className="flex flex-col gap-2">{children}</div>
-    </div>
-  );
 }
 
 function ContactsTimeline({ prospectId }) {
@@ -185,37 +176,37 @@ function PanelContent({ prospectId, prospectName, followUp, reload, assignees, c
     <>
       <div className="flex flex-1 flex-col gap-4 overflow-y-auto px-4">
         {!canManage && (
-          <Notice icon={Lock}>
+          <CrmNotice icon={Lock}>
             <span>Tu rol puede ver este interesado pero no modificarlo. Para cambiarlo pedile acceso a un Director.</span>
-          </Notice>
+          </CrmNotice>
         )}
         {conflict && (
           <div role="alert">
-            <Notice icon={TriangleAlert} tone="warning">
+            <CrmNotice icon={TriangleAlert} tone="warning">
               <b>Otra persona modificó este interesado.</b>
               <span>Recargá para ver los cambios antes de guardar los tuyos.</span>
               <Button type="button" variant="outline" size="sm" className="self-start max-md:h-11" onClick={reloadData}>
                 Recargar datos
               </Button>
-            </Notice>
+            </CrmNotice>
           </div>
         )}
         {followUp.stage === 'LOST' && (
-          <Notice icon={Info}>
+          <CrmNotice icon={Info}>
             <span>
               Marcado como perdido{followUp.lossReason ? ` (${LOSS_REASON_LABEL[followUp.lossReason] ?? followUp.lossReason})` : ''}. Podés reabrirlo y elegir en qué etapa vuelve.
             </span>
-          </Notice>
+          </CrmNotice>
         )}
         {followUp.stage === 'ENROLLED' && (
-          <Notice icon={Info}>
+          <CrmNotice icon={Info}>
             <span>Ya está inscripto. La etapa se completa sola cuando se aprueba la solicitud de ingreso.</span>
-          </Notice>
+          </CrmNotice>
         )}
         {followUp.stage === 'APPLICATION_SUBMITTED' && (
-          <Notice icon={Info}>
+          <CrmNotice icon={Info}>
             <span>Tiene una solicitud de ingreso en revisión. Si se aprueba pasa a Inscripto; si se rechaza o vence vuelve a Contactado.</span>
-          </Notice>
+          </CrmNotice>
         )}
         {error && <p role="alert" className="text-size-13 text-danger">{error}</p>}
         <div className="grid gap-3 sm:grid-cols-2">

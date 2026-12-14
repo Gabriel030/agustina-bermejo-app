@@ -5,7 +5,7 @@ import { ASSIGNABLE_ROLES } from '@/features/crm/lib/prospectCrm';
 export const CRM_PAGE_SIZE = 20;
 const CRM_KEY = ['crm'];
 
-function toQuery(params) {
+export function toQuery(params) {
   const query = new URLSearchParams();
   Object.entries(params).forEach(([key, value]) => {
     if (Array.isArray(value)) value.forEach((item) => query.append(key, String(item)));
