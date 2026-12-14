@@ -152,6 +152,13 @@ POST,/director-approval-requests,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,
 GET,/director-approval-requests/{id},DENY,DENY,DENY,DENY,DENY,DENY,ALLOW,DENY,,
 POST,/director-approval-requests/{id}/approve,DENY,DENY,DENY,DENY,DENY,DENY,ALLOW,DENY,,
 POST,/director-approval-requests/{id}/reject,DENY,DENY,DENY,DENY,DENY,DENY,ALLOW,DENY,,
+GET,/discount-budgets,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,
+POST,/discount-budgets,DENY,DENY,DENY,DENY,DENY,DENY,ALLOW,DENY,,"{}"
+GET,/discount-budgets/facets,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,
+GET,/discount-budgets/{id},DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,
+PUT,/discount-budgets/{id},DENY,DENY,DENY,DENY,DENY,DENY,ALLOW,DENY,,"{}"
+GET,/discount-budgets/{id}/entries,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,
+GET,/discount-budgets/{id}/entries/facets,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,
 GET,/discount-definitions,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
 POST,/discount-definitions,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
 POST,/discount-definitions/validation,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
