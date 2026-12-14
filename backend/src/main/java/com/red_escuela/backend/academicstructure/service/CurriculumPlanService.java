@@ -13,10 +13,12 @@ import com.red_escuela.backend.academicstructure.dto.ExpireCurriculumPlanRequest
 import com.red_escuela.backend.academicstructure.dto.ProgramSubjectResponse;
 import com.red_escuela.backend.academicstructure.dto.UpdateCurriculumPlanRequest;
 import com.red_escuela.backend.academicstructure.entity.CurriculumPlan;
+import com.red_escuela.backend.academicstructure.entity.CurriculumPlanIntermediateTitle;
 import com.red_escuela.backend.academicstructure.entity.Program;
 import com.red_escuela.backend.academicstructure.entity.ProgramSubject;
 import com.red_escuela.backend.academicstructure.entity.ProgramSubjectCorequisite;
 import com.red_escuela.backend.academicstructure.entity.ProgramSubjectPrerequisite;
+import com.red_escuela.backend.academicstructure.repository.CurriculumPlanIntermediateTitleRepository;
 import com.red_escuela.backend.academicstructure.repository.CurriculumPlanRepository;
 import com.red_escuela.backend.academicstructure.repository.ProgramRepository;
 import com.red_escuela.backend.academicstructure.repository.ProgramSubjectCorequisiteRepository;
@@ -27,11 +29,14 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Clock;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 @Service
@@ -45,6 +50,7 @@ public class CurriculumPlanService {
     private final CurriculumPlanEditPolicy editPolicy;
     private final ProgramSubjectService programSubjectService;
     private final CurriculumPlanEnrollmentActivityPort enrollmentActivityPort;
+    private final CurriculumPlanIntermediateTitleRepository intermediateTitleRepository;
     private final Clock clock;
 
     public CurriculumPlanService(ProgramRepository programRepository,
@@ -55,6 +61,7 @@ public class CurriculumPlanService {
                                  CurriculumPlanEditPolicy editPolicy,
                                  ProgramSubjectService programSubjectService,
                                  CurriculumPlanEnrollmentActivityPort enrollmentActivityPort,
+                                 CurriculumPlanIntermediateTitleRepository intermediateTitleRepository,
                                  Clock clock) {
         this.programRepository = programRepository;
         this.curriculumPlanRepository = curriculumPlanRepository;
@@ -64,6 +71,7 @@ public class CurriculumPlanService {
         this.editPolicy = editPolicy;
         this.programSubjectService = programSubjectService;
         this.enrollmentActivityPort = enrollmentActivityPort;
+        this.intermediateTitleRepository = intermediateTitleRepository;
         this.clock = clock;
     }
 
@@ -125,6 +133,23 @@ public class CurriculumPlanService {
                 copy.setCorequisiteProgramSubject(copiesBySourceEntryId.get(corequisite.getCorequisiteProgramSubject().getId()));
                 corequisiteRepository.save(copy);
             }
+        }
+        copyIntermediateTitles(source, draft, copiesBySourceEntryId);
+    }
+
+    private void copyIntermediateTitles(CurriculumPlan source, CurriculumPlan draft,
+                                        Map<Long, ProgramSubject> copiesBySourceEntryId) {
+        LocalDateTime now = LocalDateTime.now(clock);
+        for (CurriculumPlanIntermediateTitle title : intermediateTitleRepository.findByPlanIdAndActiveTrueOrderById(source.getId())) {
+            Set<Long> copiedEntryIds = new LinkedHashSet<>();
+            for (Long sourceEntryId : title.getProgramSubjectIds()) {
+                ProgramSubject copy = copiesBySourceEntryId.get(sourceEntryId);
+                if (copy != null) {
+                    copiedEntryIds.add(copy.getId());
+                }
+            }
+            intermediateTitleRepository.save(CurriculumPlanIntermediateTitle.define(draft, title.getName(),
+                    title.getValidFrom(), title.getValidTo(), title.getMinCredits(), copiedEntryIds, now));
         }
     }
 
