@@ -12,7 +12,7 @@ public enum ReportType {
     CURRENT_SUBJECTS(ReportCategory.STUDENTS, "Materias en curso actual", false),
     CURRENT_SUBJECTS_WITH_GRADES(ReportCategory.STUDENTS, "Materias en curso actual con calificaciones", false),
     CYCLE_SUBJECTS_BY_STUDENT(ReportCategory.STUDENTS, "Materias que están cursando los alumnos en el ciclo actual", false),
-    STATUS_MATRIX(ReportCategory.STUDENTS, "Matriz de estados por materia", false),
+    STATUS_MATRIX(ReportCategory.STUDENTS, "Matriz de estados por materia", true),
     STUDENT_ROSTER(ReportCategory.STUDENTS, "Nómina de alumnos", false),
     COUNT_BY_PROGRAM(ReportCategory.STATISTICS, "Cantidad de alumnos por carrera", false),
     COUNT_BY_PROGRAM_YEAR(ReportCategory.STATISTICS, "Cantidad de alumnos por carrera y año", false),

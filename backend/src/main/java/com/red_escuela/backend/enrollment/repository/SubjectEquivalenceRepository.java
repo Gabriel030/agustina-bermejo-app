@@ -20,4 +20,18 @@ public interface SubjectEquivalenceRepository extends JpaRepository<SubjectEquiv
 
     @Query("select e from SubjectEquivalence e where e.programEnrollment.id in :programEnrollmentIds and e.status = :status")
     List<SubjectEquivalence> findByProgramEnrollmentIdsAndStatus(@Param("programEnrollmentIds") Collection<Long> programEnrollmentIds, @Param("status") SubjectEquivalenceStatus status);
+
+    interface StatusMatrixEquivalenceRow {
+        Long getProgramEnrollmentId();
+
+        Long getSubjectId();
+    }
+
+    @Query("""
+            select e.programEnrollment.id as programEnrollmentId, e.subjectId as subjectId
+            from SubjectEquivalence e
+            where e.programEnrollment.plan.id = :planId and e.status = :status
+            """)
+    List<StatusMatrixEquivalenceRow> findStatusMatrixEquivalences(@Param("planId") Long planId,
+            @Param("status") SubjectEquivalenceStatus status);
 }
