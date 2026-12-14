@@ -5,16 +5,16 @@ import { EmptyState } from '@/components/EmptyState';
 import { LoadErrorState } from '@/components/LoadErrorState';
 import { Skeleton } from '@/components/Skeleton';
 import { Buscador } from '@/components/Buscador';
+import { DataTable } from '@/components/table/DataTable';
+import { Notice } from '@/components/Notice';
 import { ModalMotivo } from '@/components/ModalMotivo';
 import { StickyActionBar } from '@/components/StickyActionBar';
 import ConfirmActionDialog from '@/components/ConfirmActionDialog';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { NativeSelect } from '@/components/ui/native-select';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { toast } from '@/components/ui/toast-store';
 import { describeError } from '@/api/describeError';
-import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { formatearFecha } from '@/lib/comisiones';
 import { GradePublicationDetailSheet } from '../components/GradePublicationDetailSheet';
 import {
@@ -26,7 +26,6 @@ import { evaluationLabel, sectionKindFilterLabel, slotId, summarizeAuthorization
 
 const NO_FILTERS = {};
 const NO_ROWS = [];
-const COMPACT_QUERY = '(width < 48rem)';
 
 function Filters({ filters, onChange, terms, submitters }) {
   return (
@@ -59,84 +58,56 @@ function Filters({ filters, onChange, terms, submitters }) {
   );
 }
 
-function RowsTable({ rows, selected, allSelected, someSelected, onToggle, onToggleAll, onOpen }) {
-  return (
-    <div className="overflow-x-auto">
-      <Table>
-        <caption className="sr-only">Evaluaciones pendientes de publicar</caption>
-        <TableHeader>
-          <TableRow>
-            <TableHead scope="col" className="w-14">
-              <Checkbox checked={allSelected ? true : someSelected ? 'indeterminate' : false} onCheckedChange={onToggleAll} aria-label="Elegir todas" className="size-6" />
-            </TableHead>
-            <TableHead scope="col">Materia · comisión</TableHead>
-            <TableHead scope="col">Evaluación</TableHead>
-            <TableHead scope="col">Notas</TableHead>
-            <TableHead scope="col">Enviada por</TableHead>
-            <TableHead scope="col">Enviada</TableHead>
-            <TableHead scope="col">
-              <span className="sr-only">Acciones</span>
-            </TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {rows.map((row) => (
-            <TableRow key={slotId(row)} data-state={selected.has(slotId(row)) ? 'selected' : undefined}>
-              <TableCell>
-                <Checkbox checked={selected.has(slotId(row))} onCheckedChange={() => onToggle(row)} aria-label={`Elegir ${evaluationLabel(row)} de ${row.subjectName}`} className="size-6" />
-              </TableCell>
-              <TableCell>
-                <div className="font-semibold text-ink">{row.subjectName}</div>
-                <div className="text-size-12 text-ink-faint">{row.sectionName}</div>
-              </TableCell>
-              <TableCell>{evaluationLabel(row)}</TableCell>
-              <TableCell className="tabular-nums">{row.gradeCount === 1 ? '1 nota' : `${row.gradeCount} notas`}</TableCell>
-              <TableCell>{row.submittedByName}</TableCell>
-              <TableCell className="text-ink-faint">{formatearFecha(row.submittedAt) ?? '—'}</TableCell>
-              <TableCell>
-                <Button type="button" variant="outline" onClick={() => onOpen(row)} className="min-h-11 md:min-h-8">
-                  Revisar
-                </Button>
-              </TableCell>
-            </TableRow>
-          ))}
-        </TableBody>
-      </Table>
-    </div>
-  );
-}
-
-function RowsCards({ rows, selected, allSelected, someSelected, onToggle, onToggleAll, onOpen }) {
-  return (
-    <div className="flex flex-col gap-2 p-3">
-      <label className="flex min-h-11 items-center gap-3 text-size-13 text-ink-soft">
-        <Checkbox checked={allSelected ? true : someSelected ? 'indeterminate' : false} onCheckedChange={onToggleAll} className="size-6" />
-        Elegir todas
-      </label>
-      {rows.map((row) => (
-        <div key={slotId(row)} className="flex items-start gap-2 rounded-card border border-border p-3 data-[selected=true]:border-primary data-[selected=true]:bg-accent-soft" data-selected={selected.has(slotId(row))}>
-          <Checkbox checked={selected.has(slotId(row))} onCheckedChange={() => onToggle(row)} aria-label={`Elegir ${evaluationLabel(row)} de ${row.subjectName}`} className="mt-1 size-6" />
-          <div className="flex min-w-0 flex-1 flex-col gap-1">
-            <b className="text-ink">{row.subjectName}</b>
-            <span className="text-size-12 text-ink-faint">{row.sectionName}</span>
-            <span className="text-size-13">
-              {evaluationLabel(row)} · {row.gradeCount === 1 ? '1 nota' : `${row.gradeCount} notas`}
-            </span>
-            <span className="text-size-12 text-ink-faint">
-              {row.submittedByName} · {formatearFecha(row.submittedAt) ?? '—'}
-            </span>
-            <Button type="button" variant="outline" onClick={() => onOpen(row)} className="mt-1 min-h-11 self-start">
-              Revisar
-            </Button>
-          </div>
+function buildColumns({ selected, onToggle, onOpen }) {
+  return [
+    {
+      id: 'select',
+      header: '',
+      enableSorting: false,
+      meta: { cardTitle: true },
+      cell: ({ row }) => (
+        <Checkbox checked={selected.has(slotId(row.original))} onCheckedChange={() => onToggle(row.original)} aria-label={`Elegir ${evaluationLabel(row.original)} de ${row.original.subjectName}`} className="size-6" />
+      ),
+    },
+    {
+      id: 'subject',
+      header: 'Materia · comisión',
+      accessorFn: (row) => `${row.subjectName} ${row.sectionName}`,
+      cell: ({ row }) => (
+        <div>
+          <div className="font-semibold text-ink">{row.original.subjectName}</div>
+          <div className="text-size-12 text-ink-faint">{row.original.sectionName}</div>
         </div>
-      ))}
-    </div>
-  );
+      ),
+    },
+    { id: 'evaluation', header: 'Evaluación', accessorFn: evaluationLabel },
+    {
+      id: 'grades',
+      header: 'Notas',
+      accessorFn: (row) => row.gradeCount,
+      cell: ({ row }) => (row.original.gradeCount === 1 ? '1 nota' : `${row.original.gradeCount} notas`),
+    },
+    { id: 'submittedBy', header: 'Enviada por', accessorFn: (row) => row.submittedByName },
+    {
+      id: 'submittedAt',
+      header: 'Enviada',
+      accessorFn: (row) => row.submittedAt,
+      cell: ({ row }) => formatearFecha(row.original.submittedAt) ?? '—',
+    },
+    {
+      id: 'open',
+      header: '',
+      enableSorting: false,
+      cell: ({ row }) => (
+        <Button type="button" variant="outline" onClick={() => onOpen(row.original)} className="min-h-11 md:min-h-8">
+          Revisar
+        </Button>
+      ),
+    },
+  ];
 }
 
 export function DirectorAprobacionesNotas() {
-  const compact = useMediaQuery(COMPACT_QUERY);
   const [filters, setFilters] = useState(NO_FILTERS);
   const all = useGradePublicationInbox(NO_FILTERS);
   const list = useGradePublicationInbox(filters);
@@ -224,10 +195,21 @@ export function DirectorAprobacionesNotas() {
                 title={filtered ? 'Ninguna evaluación coincide' : 'Nada para publicar'}
                 description={filtered ? 'Probá con otros filtros.' : 'Cuando un docente envíe notas a autorización, van a aparecer acá.'}
               />
-            ) : compact ? (
-              <RowsCards rows={rows} selected={selected} allSelected={allSelected} someSelected={someSelected} onToggle={toggle} onToggleAll={toggleAll} onOpen={setOpened} />
             ) : (
-              <RowsTable rows={rows} selected={selected} allSelected={allSelected} someSelected={someSelected} onToggle={toggle} onToggleAll={toggleAll} onOpen={setOpened} />
+              <>
+                <label className="flex min-h-11 items-center gap-3 border-b border-border px-4 text-size-13 text-ink-soft">
+                  <Checkbox checked={allSelected ? true : someSelected ? 'indeterminate' : false} onCheckedChange={toggleAll} className="size-6" />
+                  Elegir todas
+                </label>
+                <DataTable
+                  columns={buildColumns({ selected, onToggle: toggle, onOpen: setOpened })}
+                  data={rows}
+                  getRowId={slotId}
+                  minWidth={720}
+                  caption="Evaluaciones pendientes de publicar"
+                  emptyState={<EmptyState title="No hay evaluaciones pendientes de publicar." />}
+                />
+              </>
             )}
             <div className="border-t border-border px-4 py-2.5 text-size-12 text-ink-faint">
               {rows.length === 1 ? '1 evaluación pendiente' : `${rows.length} evaluaciones pendientes`}
@@ -258,9 +240,9 @@ export function DirectorAprobacionesNotas() {
         onConfirm={confirmPublish}
       >
         {publishError && (
-          <p role="alert" className="rounded-card bg-danger-bg px-3 py-2.5 text-size-12-5 text-ink">
-            <b>No se publicó ninguna.</b> {publishError} Actualizamos la lista; tu selección sigue.
-          </p>
+          <Notice tone="danger" role="alert" title="No se publicó ninguna.">
+            {publishError} Actualizamos la lista; tu selección sigue.
+          </Notice>
         )}
       </ConfirmActionDialog>
       <ModalMotivo

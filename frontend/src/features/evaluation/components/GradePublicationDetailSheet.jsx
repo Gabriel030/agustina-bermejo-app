@@ -1,7 +1,6 @@
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { Skeleton } from '@/components/Skeleton';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { formatearFecha } from '@/lib/comisiones';
 import { useGradePublicationDetail, useGradePublicationHistory } from '../hooks/useGradePublicationInbox';
 import { HISTORY_ACTION_LABEL, rowTitle } from '../lib/gradePublicationInbox';
@@ -55,25 +54,14 @@ function Grades({ slot }) {
           Promedio <b className="text-ink">{average}</b>
         </span>
       </div>
-      <div className="max-h-80 overflow-auto rounded-card border border-border">
-        <Table>
-          <caption className="sr-only">Notas de la evaluación</caption>
-          <TableHeader>
-            <TableRow>
-              <TableHead scope="col">Alumno</TableHead>
-              <TableHead scope="col">Nota</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {data.map((row) => (
-              <TableRow key={row.dni}>
-                <TableCell>{row.studentName}</TableCell>
-                <TableCell className="tabular-nums">{row.score}</TableCell>
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
-      </div>
+      <ul aria-label="Notas de la evaluación" className="max-h-80 divide-y divide-border overflow-auto rounded-card border border-border">
+        {data.map((row) => (
+          <li key={row.dni} className="flex items-center justify-between gap-3 px-3 py-2 text-size-13">
+            <span className="text-ink">{row.studentName}</span>
+            <span className="tabular-nums font-semibold text-ink">{row.score}</span>
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }

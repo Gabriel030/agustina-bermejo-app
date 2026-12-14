@@ -51104,7 +51104,7 @@
     },
     "/course-subjects/{id}/grade-publication-circuit" : {
       "put" : {
-        "operationId" : "CourseSubject_changeGradePublicationCircuit",
+        "operationId" : "GradePublicationCircuit_changeCourseSubject",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -51246,7 +51246,7 @@
             "description" : "Service Unavailable"
           }
         },
-        "tags" : [ "course-subject-controller" ]
+        "tags" : [ "grade-publication-circuit-controller" ]
       }
     },
     "/course-subjects/{id}/sections" : {
@@ -128260,7 +128260,7 @@
     },
     "/subjects/{id}/grade-publication-circuit" : {
       "put" : {
-        "operationId" : "Subject_changeGradePublicationCircuit",
+        "operationId" : "GradePublicationCircuit_changeSubject",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -128402,7 +128402,7 @@
             "description" : "Service Unavailable"
           }
         },
-        "tags" : [ "subject-controller" ]
+        "tags" : [ "grade-publication-circuit-controller" ]
       }
     },
     "/subjects/{id}/reject" : {

@@ -2,7 +2,8 @@ package com.red_escuela.backend.academicstructure.service;
 
 import com.red_escuela.backend.academicstructure.dto.CreateSubjectRequest;
 import com.red_escuela.backend.academicstructure.dto.UpdateSubjectRequest;
-import com.red_escuela.backend.academicstructure.entity.GradePublicationCircuit;
+import com.red_escuela.backend.academicstructure.dto.ChangeGradePublicationCircuitRequest;
+import com.red_escuela.backend.academicstructure.dto.SubjectResponse;
 import com.red_escuela.backend.academicstructure.entity.Subject;
 import com.red_escuela.backend.academicstructure.entity.SubjectStatus;
 import com.red_escuela.backend.academicstructure.exception.SubjectAlreadyExistsException;
@@ -101,10 +102,10 @@ public class SubjectService {
     }
 
     @Transactional
-    public Subject changeGradePublicationCircuit(Long id, GradePublicationCircuit circuit) {
+    public SubjectResponse changeGradePublicationCircuit(Long id, ChangeGradePublicationCircuitRequest request) {
         Subject subject = findOrThrow(id);
-        subject.setGradePublicationCircuit(circuit);
-        return subjectRepository.save(subject);
+        subject.setGradePublicationCircuit(request.gradePublicationCircuit());
+        return SubjectResponse.from(subjectRepository.save(subject));
     }
 
     @Transactional
