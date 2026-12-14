@@ -24,6 +24,6 @@ public class ValidateBillingConfigurationChangeService implements ValidateBillin
     @Override
     public List<PolicyViolation> validateChange(ConfigurationTopic topic, ConfigurationValues values, LocalDate effectiveFrom, String changeReason) {
         return validator.collectViolations(new ChangeBillingConfigurationCommand(topic, values, effectiveFrom, changeReason,
-                actorResolver.currentPersonId(), actorResolver.currentActorIsDirector()));
+                actorResolver.currentPersonId(), actorResolver.currentActorIsDirectorOrSubdirector()));
     }
 }

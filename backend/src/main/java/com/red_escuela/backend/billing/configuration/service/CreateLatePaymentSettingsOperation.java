@@ -60,24 +60,37 @@ public class CreateLatePaymentSettingsOperation implements BillingOperation<Crea
         LocalDate today = LocalDate.now(clock);
         policyEvaluator.requireCoherentLatePaymentSettings(new LatePaymentSettingsValues(command.gracePeriodDays(), command.surchargeRate(),
                 command.suspensionAfterDays(), command.suspensionAfterInvoiceCount(), effectiveFromOf(command, today), today));
+        LatePaymentTerms terms = termsOf(command, latePaymentTopic(), effectiveFromOf(command, today));
+        if (terms.lateFeeChargingEnabled()) {
+            policyEvaluator.requireCoherentLatePaymentTerms(terms);
+        }
     }
 
     @Override
     public ConfigurationVersion processOperation(CreateLatePaymentSettingsCommand command) {
         LocalDate effectiveFrom = effectiveFromOf(command, LocalDate.now(clock));
-        ConfigurationTopic topic = ConfigurationTopic.ofGlobal(ConfigurationScope.LATE_PAYMENT);
-        LatePaymentTerms base = repository.findEffectiveVersion(topic.scope().name(), topic.key(), effectiveFrom)
-                .map(version -> (LatePaymentTerms) version.values())
-                .orElseGet(LatePaymentTerms::initial);
-        LatePaymentTerms terms = new LatePaymentTerms(command.gracePeriodDays(), command.surchargeRate(),
-                command.suspensionAfterDays(), command.suspensionAfterInvoiceCount(), base.blockNewEnrollmentsWhenOverdue(), base.lateFeeDebitNoteDueDays(),
-                base.freezeLateFeesOnWithdrawal(), base.lateFeeChargingEnabled(), base.pendingReceiptProtectionBusinessDays());
+        ConfigurationTopic topic = latePaymentTopic();
+        LatePaymentTerms terms = termsOf(command, topic, effectiveFrom);
         return publisher.publishVersion(topic, terms, effectiveFrom, LATE_PAYMENT_CHANGE_REASON, command.requestedByPersonId());
     }
 
     @Override
     public List<LatePaymentSettingsCreatedEvent> domainEventsOf(CreateLatePaymentSettingsCommand command, ConfigurationVersion policy) {
         return List.of(LatePaymentSettingsCreatedEvent.createdFor(policy.getId(), policy.getEffectiveFrom(), command.requestedByPersonId()));
+    }
+
+    private ConfigurationTopic latePaymentTopic() {
+        return ConfigurationTopic.ofGlobal(ConfigurationScope.LATE_PAYMENT);
+    }
+
+    private LatePaymentTerms termsOf(CreateLatePaymentSettingsCommand command, ConfigurationTopic topic, LocalDate effectiveFrom) {
+        LatePaymentTerms base = repository.findEffectiveVersion(topic.scope().name(), topic.key(), effectiveFrom)
+                .map(version -> (LatePaymentTerms) version.values())
+                .orElseGet(LatePaymentTerms::initial);
+        return new LatePaymentTerms(command.gracePeriodDays(), command.surchargeRate(),
+                command.suspensionAfterDays(), command.suspensionAfterInvoiceCount(), base.blockNewEnrollmentsWhenOverdue(), base.lateFeeDebitNoteDueDays(),
+                base.freezeLateFeesOnWithdrawal(),
+                Optional.ofNullable(command.lateFeeChargingEnabled()).orElse(base.lateFeeChargingEnabled()), base.pendingReceiptProtectionBusinessDays());
     }
 
     private LocalDate effectiveFromOf(CreateLatePaymentSettingsCommand command, LocalDate today) {

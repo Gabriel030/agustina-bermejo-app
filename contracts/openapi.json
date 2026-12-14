@@ -5878,6 +5878,9 @@
             "format" : "int32",
             "type" : "integer"
           },
+          "lateFeeChargingEnabled" : {
+            "type" : "boolean"
+          },
           "suspensionAfterDays" : {
             "format" : "int32",
             "type" : "integer"
@@ -7752,7 +7755,7 @@
             "type" : "array"
           },
           "documentType" : {
-            "enum" : [ "REGULAR_STUDENT_CERTIFICATE", "APPROVED_SUBJECTS_CERTIFICATE", "EXAM_REGISTRATION_CERTIFICATE", "EXAM_CERTIFICATE" ],
+            "enum" : [ "REGULAR_STUDENT_CERTIFICATE", "APPROVED_SUBJECTS_CERTIFICATE", "EXAM_REGISTRATION_CERTIFICATE", "EXAM_CERTIFICATE", "REPORT" ],
             "type" : "string"
           },
           "draft" : {
@@ -11245,6 +11248,9 @@
             "format" : "int64",
             "type" : "integer"
           },
+          "lateFeeChargingEnabled" : {
+            "type" : "boolean"
+          },
           "suspensionAfterDays" : {
             "format" : "int32",
             "type" : "integer"
@@ -11254,7 +11260,7 @@
             "type" : "integer"
           }
         },
-        "required" : [ "dailyLateFeeRatePercent", "effectiveFrom", "gracePeriodDays", "id", "suspensionAfterDays", "suspensionAfterInvoiceCount" ],
+        "required" : [ "dailyLateFeeRatePercent", "effectiveFrom", "gracePeriodDays", "id", "lateFeeChargingEnabled", "suspensionAfterDays", "suspensionAfterInvoiceCount" ],
         "type" : "object"
       },
       "LegalAcceptanceResponse" : {
@@ -37349,7 +37355,7 @@
           "name" : "documentType",
           "required" : true,
           "schema" : {
-            "enum" : [ "REGULAR_STUDENT_CERTIFICATE", "APPROVED_SUBJECTS_CERTIFICATE", "EXAM_REGISTRATION_CERTIFICATE", "EXAM_CERTIFICATE" ],
+            "enum" : [ "REGULAR_STUDENT_CERTIFICATE", "APPROVED_SUBJECTS_CERTIFICATE", "EXAM_REGISTRATION_CERTIFICATE", "EXAM_CERTIFICATE", "REPORT" ],
             "type" : "string"
           }
         } ],
@@ -37486,7 +37492,7 @@
           "name" : "documentType",
           "required" : true,
           "schema" : {
-            "enum" : [ "REGULAR_STUDENT_CERTIFICATE", "APPROVED_SUBJECTS_CERTIFICATE", "EXAM_REGISTRATION_CERTIFICATE", "EXAM_CERTIFICATE" ],
+            "enum" : [ "REGULAR_STUDENT_CERTIFICATE", "APPROVED_SUBJECTS_CERTIFICATE", "EXAM_REGISTRATION_CERTIFICATE", "EXAM_CERTIFICATE", "REPORT" ],
             "type" : "string"
           }
         } ],
@@ -37614,7 +37620,7 @@
           "name" : "documentType",
           "required" : true,
           "schema" : {
-            "enum" : [ "REGULAR_STUDENT_CERTIFICATE", "APPROVED_SUBJECTS_CERTIFICATE", "EXAM_REGISTRATION_CERTIFICATE", "EXAM_CERTIFICATE" ],
+            "enum" : [ "REGULAR_STUDENT_CERTIFICATE", "APPROVED_SUBJECTS_CERTIFICATE", "EXAM_REGISTRATION_CERTIFICATE", "EXAM_CERTIFICATE", "REPORT" ],
             "type" : "string"
           }
         } ],
@@ -37762,7 +37768,7 @@
           "name" : "documentType",
           "required" : true,
           "schema" : {
-            "enum" : [ "REGULAR_STUDENT_CERTIFICATE", "APPROVED_SUBJECTS_CERTIFICATE", "EXAM_REGISTRATION_CERTIFICATE", "EXAM_CERTIFICATE" ],
+            "enum" : [ "REGULAR_STUDENT_CERTIFICATE", "APPROVED_SUBJECTS_CERTIFICATE", "EXAM_REGISTRATION_CERTIFICATE", "EXAM_CERTIFICATE", "REPORT" ],
             "type" : "string"
           }
         }, {
@@ -37923,7 +37929,7 @@
           "name" : "documentType",
           "required" : true,
           "schema" : {
-            "enum" : [ "REGULAR_STUDENT_CERTIFICATE", "APPROVED_SUBJECTS_CERTIFICATE", "EXAM_REGISTRATION_CERTIFICATE", "EXAM_CERTIFICATE" ],
+            "enum" : [ "REGULAR_STUDENT_CERTIFICATE", "APPROVED_SUBJECTS_CERTIFICATE", "EXAM_REGISTRATION_CERTIFICATE", "EXAM_CERTIFICATE", "REPORT" ],
             "type" : "string"
           }
         }, {
@@ -38069,7 +38075,7 @@
           "name" : "documentType",
           "required" : true,
           "schema" : {
-            "enum" : [ "REGULAR_STUDENT_CERTIFICATE", "APPROVED_SUBJECTS_CERTIFICATE", "EXAM_REGISTRATION_CERTIFICATE", "EXAM_CERTIFICATE" ],
+            "enum" : [ "REGULAR_STUDENT_CERTIFICATE", "APPROVED_SUBJECTS_CERTIFICATE", "EXAM_REGISTRATION_CERTIFICATE", "EXAM_CERTIFICATE", "REPORT" ],
             "type" : "string"
           }
         } ],
@@ -38217,7 +38223,7 @@
           "name" : "documentType",
           "required" : true,
           "schema" : {
-            "enum" : [ "REGULAR_STUDENT_CERTIFICATE", "APPROVED_SUBJECTS_CERTIFICATE", "EXAM_REGISTRATION_CERTIFICATE", "EXAM_CERTIFICATE" ],
+            "enum" : [ "REGULAR_STUDENT_CERTIFICATE", "APPROVED_SUBJECTS_CERTIFICATE", "EXAM_REGISTRATION_CERTIFICATE", "EXAM_CERTIFICATE", "REPORT" ],
             "type" : "string"
           }
         } ],
@@ -38354,7 +38360,7 @@
           "name" : "documentType",
           "required" : true,
           "schema" : {
-            "enum" : [ "REGULAR_STUDENT_CERTIFICATE", "APPROVED_SUBJECTS_CERTIFICATE", "EXAM_REGISTRATION_CERTIFICATE", "EXAM_CERTIFICATE" ],
+            "enum" : [ "REGULAR_STUDENT_CERTIFICATE", "APPROVED_SUBJECTS_CERTIFICATE", "EXAM_REGISTRATION_CERTIFICATE", "EXAM_CERTIFICATE", "REPORT" ],
             "type" : "string"
           }
         } ],
@@ -38494,7 +38500,7 @@
           "name" : "documentType",
           "required" : true,
           "schema" : {
-            "enum" : [ "REGULAR_STUDENT_CERTIFICATE", "APPROVED_SUBJECTS_CERTIFICATE", "EXAM_REGISTRATION_CERTIFICATE", "EXAM_CERTIFICATE" ],
+            "enum" : [ "REGULAR_STUDENT_CERTIFICATE", "APPROVED_SUBJECTS_CERTIFICATE", "EXAM_REGISTRATION_CERTIFICATE", "EXAM_CERTIFICATE", "REPORT" ],
             "type" : "string"
           }
         }, {

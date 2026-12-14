@@ -1,5 +1,6 @@
 package com.red_escuela.backend.billing.cohort.operation;
 
+import com.red_escuela.backend.identity.entity.Person;
 import com.red_escuela.backend.billing.authorization.usecase.ApproveAuthorizationRequestUseCase;
 import com.red_escuela.backend.billing.cohort.exception.ProgramYearBillingTemplateNotNextYearException;
 import com.red_escuela.backend.billing.discount.operation.AbstractStudentDiscountIssuingIT;
@@ -19,6 +20,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 @Tag("D-556")
+@Tag("D-560")
 class EnrollmentBillingTemplateChangeIT extends AbstractStudentDiscountIssuingIT {
 
     @Autowired
@@ -105,6 +107,19 @@ class EnrollmentBillingTemplateChangeIT extends AbstractStudentDiscountIssuingIT
             assertThat(row.get("after_value")).isEqualTo(String.valueOf(yearTwoTemplateId));
             assertThat(row.get("actor_person_id")).isEqualTo(director.getId());
         });
+    }
+
+    @Test
+    void subdirectorChangesDirectlyWithoutARequestAndTheChangeIsAuditedWithTheirActor() {
+        givenAnEnrollmentInYearOneWithTheNextTwoYearsPublished();
+        Person subdirector = persistPerson("sdi.subdirector", "SUBDIRECTOR");
+        authenticateAs(subdirector);
+
+        changePort.changeBillingTemplate(learner.programEnrollmentId(), yearTwoTemplateId);
+
+        assertThat(currentTemplateOfEnrollment()).isEqualTo(yearTwoTemplateId);
+        assertThat(authorizationRequestsOf(subdirector.getId())).isZero();
+        assertThat(auditRowsOfEnrollment()).singleElement().satisfies(row -> assertThat(row.get("actor_person_id")).isEqualTo(subdirector.getId()));
     }
 
     @Test

@@ -71,6 +71,7 @@ public class CertificateTemplateSignatoryUsages {
                 case APPROVED_SUBJECTS_CERTIFICATE -> "Constancia de materias aprobadas";
                 case EXAM_REGISTRATION_CERTIFICATE -> "Constancia de inscripción a examen";
                 case EXAM_CERTIFICATE -> "Constancia de examen rendido";
+                case REPORT -> "Reportes";
             };
         }
         return template.getKind() == GraduationCertificateKind.PROGRAM

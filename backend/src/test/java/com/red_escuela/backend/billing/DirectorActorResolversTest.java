@@ -24,8 +24,10 @@ import static org.mockito.Mockito.mock;
 
 @Tag("D-114")
 @Tag("D-217")
+@Tag("D-560")
 class DirectorActorResolversTest {
     private static final CurrentActorFinder PEOPLE = mock(CurrentActorFinder.class);
+    private static final BillingActorResolver BILLING = new BillingActorResolver(PEOPLE);
 
     @AfterEach
     void clearContext() {
@@ -34,10 +36,10 @@ class DirectorActorResolversTest {
 
     static Stream<Arguments> resolvers() {
         return Stream.of(
-                Arguments.of("billing", (BooleanSupplier) new BillingActorResolver(PEOPLE)::currentActorIsDirector),
-                Arguments.of("discount", (BooleanSupplier) new DiscountActorResolver(PEOPLE)::currentActorIsDirector),
-                Arguments.of("payment", (BooleanSupplier) new PaymentActorResolver(PEOPLE)::currentActorIsDirector),
-                Arguments.of("credit note", (BooleanSupplier) new CreditNoteActorResolver(PEOPLE)::currentActorIsDirector));
+                Arguments.of("billing", (BooleanSupplier) BILLING::currentActorIsDirectorOrSubdirector),
+                Arguments.of("discount", (BooleanSupplier) new DiscountActorResolver(PEOPLE, BILLING)::currentActorIsDirectorOrSubdirector),
+                Arguments.of("payment", (BooleanSupplier) new PaymentActorResolver(PEOPLE, BILLING)::currentActorIsDirectorOrSubdirector),
+                Arguments.of("credit note", (BooleanSupplier) new CreditNoteActorResolver(PEOPLE, BILLING)::currentActorIsDirectorOrSubdirector));
     }
 
     private static void callerWithRoles(String... roles) {
@@ -47,30 +49,38 @@ class DirectorActorResolversTest {
 
     @ParameterizedTest(name = "{0}")
     @MethodSource("resolvers")
-    void givenDirector_whenAskingIfActorIsDirector_thenIsTrue(String name, BooleanSupplier currentActorIsDirector) {
-        callerWithRoles("DIRECTOR");
-
-        assertThat(currentActorIsDirector.getAsBoolean()).isTrue();
-    }
-
-    @ParameterizedTest(name = "{0}")
-    @MethodSource("resolvers")
-    void givenAnyRoleOtherThanDirector_whenAskingIfActorIsDirector_thenIsFalseWhateverTheGridGrants(String name, BooleanSupplier currentActorIsDirector) {
-        List<String[]> nonDirectorCallers = List.of(
-                new String[]{"ADMINISTRATIVO"}, new String[]{"SUBDIRECTOR", "ADMINISTRATIVO"}, new String[]{"PRECEPTOR"}, new String[]{"DOCENTE"}, new String[]{"PLATFORM_ADMIN"});
-
-        for (String[] roles : nonDirectorCallers) {
+    void givenDirectorOrSubdirector_whenAskingIfActorAppliesDirectly_thenIsTrue(String name, BooleanSupplier appliesDirectly) {
+        for (String[] roles : List.of(new String[]{"DIRECTOR"}, new String[]{"SUBDIRECTOR", "ADMINISTRATIVO"}, new String[]{"SUBDIRECTOR"})) {
             callerWithRoles(roles);
 
-            assertThat(currentActorIsDirector.getAsBoolean()).as(String.join("+", roles)).isFalse();
+            assertThat(appliesDirectly.getAsBoolean()).as(String.join("+", roles)).isTrue();
         }
     }
 
     @ParameterizedTest(name = "{0}")
     @MethodSource("resolvers")
-    void givenNoAuthentication_whenAskingIfActorIsDirector_thenIsFalse(String name, BooleanSupplier currentActorIsDirector) {
+    void givenAnyRoleOtherThanDirectorOrSubdirector_whenAskingIfActorAppliesDirectly_thenIsFalseWhateverTheGridGrants(String name, BooleanSupplier appliesDirectly) {
+        List<String[]> delegatedCallers = List.of(new String[]{"ADMINISTRATIVO"}, new String[]{"PRECEPTOR"}, new String[]{"DOCENTE"}, new String[]{"PLATFORM_ADMIN"});
+
+        for (String[] roles : delegatedCallers) {
+            callerWithRoles(roles);
+
+            assertThat(appliesDirectly.getAsBoolean()).as(String.join("+", roles)).isFalse();
+        }
+    }
+
+    @org.junit.jupiter.api.Test
+    void givenSubdirector_whenAskingIfCashPaymentActorIsDirector_thenIsFalseBecauseBackdatingStaysDirectorOnly() {
+        callerWithRoles("SUBDIRECTOR", "ADMINISTRATIVO");
+
+        assertThat(new PaymentActorResolver(PEOPLE, BILLING).currentActorIsDirector()).isFalse();
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("resolvers")
+    void givenNoAuthentication_whenAskingIfActorAppliesDirectly_thenIsFalse(String name, BooleanSupplier appliesDirectly) {
         SecurityContextHolder.clearContext();
 
-        assertThat(currentActorIsDirector.getAsBoolean()).isFalse();
+        assertThat(appliesDirectly.getAsBoolean()).isFalse();
     }
 }
