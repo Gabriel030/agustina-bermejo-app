@@ -113,7 +113,7 @@ export function CertificateSignatories() {
   return (
     <PageContainer
       title="Firmantes"
-      description="Quiénes firman los certificados y constancias y qué documentos puede firmar cada uno."
+      description="Quiénes firman los certificados, las constancias y los reportes, y qué documentos puede firmar cada uno."
       action={action || undefined}
     >
       {!isDirector && !signatories.isError && <ReadOnlyNotice />}
