@@ -4,6 +4,7 @@ export const SIGNATORY_DOCUMENT_TYPES = [
   'APPROVED_SUBJECTS_CERTIFICATE',
   'EXAM_REGISTRATION_CERTIFICATE',
   'EXAM_CERTIFICATE',
+  'REPORT',
 ];
 
 export function signatoryTemplateUsage(overrides = {}) {

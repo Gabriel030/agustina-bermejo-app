@@ -175,6 +175,7 @@ const ALLOWED_MARKERS = {
   APPROVED_SUBJECTS_CERTIFICATE: [...COMMON_MARKERS, 'titleName', 'average', 'completionPercent'],
   EXAM_REGISTRATION_CERTIFICATE: [...COMMON_MARKERS, 'subjectName', 'examDate', 'recipient'],
   EXAM_CERTIFICATE: [...COMMON_MARKERS, 'subjectName', 'examDate', 'recipient'],
+  REPORT: ['issuedOn'],
 };
 
 export function documentTemplate(documentType = 'EXAM_CERTIFICATE', overrides = {}) {

@@ -1,4 +1,4 @@
-import { Calculator, UserRoundCheck, PenLine, Megaphone, History, BadgeDollarSign, BellRing, BookMarked, BookOpen, CalendarCheck, CalendarClock, CalendarDays, CalendarRange, CheckCircle2, ClipboardCheck, ClipboardList, CreditCard, FileCheck2, FileSignature, FileText, GraduationCap, Home, LayoutGrid, Receipt, ShieldAlert, ShieldCheck, Tag, UserCog, UserPlus, Users, BarChart2, Puzzle, SlidersHorizontal, Wallet, ScrollText, Upload, ListOrdered, DatabaseBackup, KeyRound, Award, FileKey, MailPlus, MessageCircle, TriangleAlert, Contact, ListChecks, HandCoins } from 'lucide-react';
+import { Calculator, UserRoundCheck, PenLine, Megaphone, History, BadgeDollarSign, BellRing, BookMarked, BookOpen, CalendarCheck, CalendarClock, CalendarDays, CalendarRange, CheckCircle2, ClipboardCheck, ClipboardList, CreditCard, FileCheck2, FileChartColumn, FileSignature, FileText, GraduationCap, Home, LayoutGrid, Receipt, ShieldAlert, ShieldCheck, Tag, UserCog, UserPlus, Users, BarChart2, Puzzle, SlidersHorizontal, Wallet, ScrollText, Upload, ListOrdered, DatabaseBackup, KeyRound, Award, FileKey, MailPlus, MessageCircle, TriangleAlert, Contact, ListChecks, HandCoins } from 'lucide-react';
 
 const inicio = { slug: 'inicio', label: 'Inicio', icon: Home };
 const alumnos = { slug: 'alumnos', label: 'Alumnos', icon: Users };
@@ -35,6 +35,7 @@ const graduationVerification = { slug: 'egresos-por-verificar', label: 'Egresos 
 const graduationCertificates = { slug: 'egresos', label: 'Egresos', icon: GraduationCap };
 const certificateTemplate = { slug: 'plantilla-de-certificados', label: 'Plantilla de certificados', icon: FileSignature };
 const graduationSignatories = { slug: 'firmantes', label: 'Firmantes', icon: PenLine };
+const reports = { slug: 'reportes', label: 'Reportes', icon: FileChartColumn };
 const academicOffering = { slug: 'oferta-academica', label: 'Oferta académica', icon: BookMarked };
 const closures = { slug: 'cierres-de-comision', label: 'Cierres de comisión', icon: FileSignature };
 const preceptorCoverage = { slug: 'preceptores', label: 'Preceptores', icon: UserRoundCheck };
@@ -74,6 +75,7 @@ const administrativeMenu = [
   financial,
   certificates,
   debtExceptionCertificates,
+  reports,
   solicitudes,
   atRiskAttendance,
   academicManagement,
@@ -164,6 +166,7 @@ export const ROLE_MENU = {
     financial,
     certificates,
     debtExceptionCertificates,
+    reports,
     periodos,
   ],
   platform_admin: [{ ...inicio, hidden: true }, { slug: 'modulos', label: 'Módulos', icon: Puzzle }, { slug: 'primer-director', label: 'Primer director', icon: UserPlus }, audit, backups],
@@ -203,6 +206,7 @@ const administrativeGroups = [
         label: 'Egresos y certificados',
         slugs: ['egresos-por-verificar', 'egresos', 'plantilla-de-certificados', 'firmantes', 'constancias', 'constancias-por-excepcion'],
       },
+      { id: 'reports', label: 'Reportes', slugs: ['reportes'] },
     ],
   },
   {
@@ -289,6 +293,7 @@ const MENU_GROUPS = {
           label: 'Egresos y certificados',
           slugs: ['egresos', 'plantilla-de-certificados', 'firmantes', 'constancias', 'constancias-por-excepcion'],
         },
+        { id: 'reports', label: 'Reportes', slugs: ['reportes'] },
       ],
     },
     {
