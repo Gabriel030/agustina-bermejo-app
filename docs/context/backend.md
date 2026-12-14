@@ -476,6 +476,8 @@ la máquina de estados existente (`delivered` → `DELIVERED`; rebote duro, bloq
 retrocede el estado. Un rebote o una queja de spam posterior a la entrega no cambia el estado: queda en
 `provider_error_code`. No se guarda el texto libre del proveedor (puede traer la dirección) ni se mide la apertura.
 
+`GET /broadcasts/{id}/recipients` suma `deliveryStatus` y `deliveryIssue` (estado y código de la entrega; nulos si el destinatario no tiene entrega). Los lee `BroadcastRecipientDeliveryReader` y los ve quien ya tiene `notification.read_broadcasts`. El motivo en castellano lo arma el frontend a partir del código.
+
 ## Transacciones: del caso de uso al compositor (D4, regla R10)
 
 Los casos de uso nuevos no declaran `@Transactional` (regla R10, `transactionsAreDeclaredOnlyInSpecialists`, sin violaciones congeladas: la Épica 22 migró los casos de uso existentes). La transacción la abre un especialista de `service/`, `operation/`, `repository/` o `api/`.
