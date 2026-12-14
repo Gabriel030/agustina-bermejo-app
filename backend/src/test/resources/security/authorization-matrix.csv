@@ -779,3 +779,9 @@ GET,/grade-publication/inbox/summary,DENY,DENY,DENY,DENY,DENY,ALLOW,ALLOW,DENY,,
 GET,/grade-publication/inbox/detail,DENY,DENY,DENY,DENY,DENY,ALLOW,ALLOW,DENY,,
 GET,/grade-publication/inbox/history,DENY,DENY,DENY,DENY,DENY,ALLOW,ALLOW,DENY,,
 POST,/grade-publication/inbox/authorize,DENY,DENY,DENY,DENY,DENY,ALLOW,ALLOW,DENY,,"{""items"":[{""sectionKind"":""PROGRAM"",""sectionId"":1,""gradeType"":""EXAM"",""sequenceNumber"":1}]}"
+GET,/curriculum-plans/{planId}/intermediate-titles,DENY,DENY,DENY,DENY,DENY,ALLOW,ALLOW,DENY,,
+POST,/curriculum-plans/{planId}/intermediate-titles,DENY,DENY,DENY,DENY,DENY,ALLOW,ALLOW,DENY,,"{""name"":""Titulo"",""validFrom"":""2026-01-01"",""minCredits"":1,""programSubjectIds"":[]}"
+PUT,/curriculum-plans/{planId}/intermediate-titles/{titleId},DENY,DENY,DENY,DENY,DENY,ALLOW,ALLOW,DENY,,"{""name"":""Titulo"",""validFrom"":""2026-01-01"",""minCredits"":1,""programSubjectIds"":[]}"
+DELETE,/curriculum-plans/{planId}/intermediate-titles/{titleId},DENY,DENY,DENY,DENY,DENY,ALLOW,ALLOW,DENY,,
+GET,/program-enrollments/{id}/intermediate-titles,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,
+GET,/me/program-enrollments/{id}/intermediate-titles,DENY,OWNER,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,DENY,program-enrollment,
