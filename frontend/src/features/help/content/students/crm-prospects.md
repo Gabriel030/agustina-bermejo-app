@@ -3,8 +3,8 @@ title: Dar seguimiento a los interesados
 section: students
 roles: [preceptor, administrativo, subdirector, director]
 status: publicado
-screens: ["crm/resumen", "crm/tablero", "crm/interesados", "crm/mis-tareas"]
-last_review: 2026-12-12
+screens: ["crm/resumen", "crm/tablero", "crm/interesados", "crm/mis-tareas", "crm/contactos"]
+last_review: 2026-12-15
 ---
 
 ## Para qué sirve
@@ -28,7 +28,8 @@ last_review: 2026-12-12
 8. Con **Nueva tarea** dejás algo pendiente con fecha límite y responsable.
 9. Con **Iniciar solicitud de ingreso** elegís la carrera y la cohorte con admisión abierta. La persona queda en **Solicitud enviada** hasta que se resuelva.
 10. Con **Marcar como perdido** elegís el motivo. Más tarde podés usar **Reabrir interesado** y elegir en qué etapa vuelve.
-11. En **CRM › Mis tareas** arrancás viendo las vencidas; cambiá el filtro de **Vence** para ver las de hoy o las próximas, y marcá cada tarea como hecha.
+11. En **CRM › Contactos** ves el historial de llamadas, mensajes y visitas de todos los interesados. Ordená y filtrá desde el encabezado (tipo, quién atendió, fecha o texto) y tocá **Abrir** para ir a la persona. Las notas que carga el sistema figuran como **Sistema**.
+12. En **CRM › Mis tareas** arrancás viendo las vencidas; cambiá el filtro de **Vence** para ver las de hoy o las próximas, y marcá cada tarea como hecha.
 
 ## Reglas
 
