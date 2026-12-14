@@ -183,15 +183,15 @@ describe('TopNav', () => {
     expect(order).toEqual(['Inicio', 'Personas', 'Inscripciones', 'CRM', 'Académico', 'Facturación', 'Institución', 'Aprobaciones']);
   });
 
-  it('opensTheDirectorAcademicGridWithThreeSectionsAndFourteenItems', async () => {
+  it('opensTheDirectorAcademicGridWithFourSectionsAndFifteenItems', async () => {
     const user = userEvent.setup();
     renderTopNav();
 
     await user.click(trigger('Académico'));
     const panel = document.getElementById(trigger('Académico').getAttribute('aria-controls'));
     const rows = within(panel).getAllByRole('button', { pressed: false });
-    expect(rows.map((row) => row.textContent)).toEqual(['Oferta y períodos(4)', 'Cursada(5)', 'Egresos y certificados(5)']);
-    expect(rows.reduce((total, row) => total + Number(/\((\d+)\)/.exec(row.textContent)[1]), 0)).toBe(14);
+    expect(rows.map((row) => row.textContent)).toEqual(['Oferta y períodos(4)', 'Cursada(5)', 'Egresos y certificados(5)', 'Reportes(1)']);
+    expect(rows.reduce((total, row) => total + Number(/\((\d+)\)/.exec(row.textContent)[1]), 0)).toBe(15);
     await user.click(within(panel).getByRole('button', { name: /Egresos y certificados/ }));
     expect(within(panel).getAllByRole('link').map((link) => link.textContent)).toEqual([
       'Egresos', 'Plantilla de certificados', 'Firmantes', 'Constancias', 'Emitir por excepción',

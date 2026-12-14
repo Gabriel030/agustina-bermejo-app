@@ -132,6 +132,7 @@ const ENTITIES = {
   PROSPECT_FOLLOW_UP: 'Seguimiento de un interesado',
   PROSPECT_CONTACT: 'Contacto con un interesado',
   PROSPECT_TASK: 'Tarea de un interesado',
+  STATUS_MATRIX_LISTING: 'Matriz de estados',
 };
 
 const ROLES = {

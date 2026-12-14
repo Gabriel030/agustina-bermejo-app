@@ -66,7 +66,7 @@ describe('role menu manifest', () => {
 
   it('drops groups left without visible items', () => {
     const withoutAcademic = menuItemsFor('director').filter(
-      (item) => !['oferta-academica', 'gestion-academica', 'esquemas-evaluacion', 'mesas-de-examen', 'cierres-de-comision', 'solicitudes-de-asistencia', 'asistencia/en-riesgo', 'preceptores', 'periodos', 'constancias', 'constancias-por-excepcion', 'egresos', 'plantilla-de-certificados', 'firmantes'].some((slug) => item.to.endsWith(slug)),
+      (item) => !['oferta-academica', 'gestion-academica', 'esquemas-evaluacion', 'mesas-de-examen', 'cierres-de-comision', 'solicitudes-de-asistencia', 'asistencia/en-riesgo', 'preceptores', 'periodos', 'constancias', 'constancias-por-excepcion', 'egresos', 'plantilla-de-certificados', 'firmantes', 'reportes'].some((slug) => item.to.endsWith(slug)),
     );
     expect(groupMenuItems('director', withoutAcademic).map((group) => group.id)).not.toContain('academic');
   });
@@ -129,8 +129,9 @@ describe('role menu manifest', () => {
       ['Oferta y períodos', ['Oferta académica', 'Gestión académica', 'Esquemas de evaluación', 'Períodos']],
       ['Cursada', ['Mesas de examen', 'Cierres de comisión', 'Solicitudes de asistencia', 'Alumnos en riesgo', 'Preceptores']],
       ['Egresos y certificados', ['Egresos', 'Plantilla de certificados', 'Firmantes', 'Constancias', 'Emitir por excepción']],
+      ['Reportes', ['Reportes']],
     ]);
-    expect(academic.items).toHaveLength(14);
+    expect(academic.items).toHaveLength(15);
   });
 
   it('keeps the director billing and institution menus as plain ordered lists', () => {
@@ -218,15 +219,16 @@ describe('role menu manifest', () => {
       ['Oferta y períodos', 3],
       ['Cursada', 5],
       ['Egresos y certificados', 6],
+      ['Reportes', 1],
     ]);
-    expect(academic.items).toHaveLength(14);
+    expect(academic.items).toHaveLength(15);
     expect(academic.items.map((item) => item.to)).toEqual(academic.sections.flatMap((section) => section.items.map((item) => item.to)));
   });
 
   it('keeps the exception certificates out of the subdirector and adds the permissions link last', () => {
     const groups = groupMenuItems('subdirector', menuItemsFor('subdirector'));
     const academic = groups.find((group) => group.id === 'academic');
-    expect(academic.items).toHaveLength(12);
+    expect(academic.items).toHaveLength(13);
     expect(academic.items.map((item) => item.to)).not.toContain('/subdirector/constancias-por-excepcion');
     expect(groups.at(-1).items.map((item) => item.to)).toEqual(['/subdirector/permisos']);
   });
@@ -234,7 +236,7 @@ describe('role menu manifest', () => {
   it('drops academic sections left without visible items and the group when none remain', () => {
     const without = (slugs) => menuItemsFor('administrativo').filter((item) => !slugs.some((slug) => item.to.endsWith(`/${slug}`)));
     const noCoursework = groupMenuItems('administrativo', without(['mesas-de-examen', 'cierres-de-comision', 'solicitudes-de-asistencia', 'asistencia/en-riesgo', 'preceptores']));
-    expect(noCoursework.find((group) => group.id === 'academic').sections.map((section) => section.label)).toEqual(['Oferta y períodos', 'Egresos y certificados']);
+    expect(noCoursework.find((group) => group.id === 'academic').sections.map((section) => section.label)).toEqual(['Oferta y períodos', 'Egresos y certificados', 'Reportes']);
 
     const allAcademic = menuGroupSlugs('administrativo').filter((slug) => !['inicio', 'aprobaciones'].includes(slug));
     const noAcademic = groupMenuItems('administrativo', without(allAcademic));
