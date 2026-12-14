@@ -55,10 +55,11 @@ function PublishHeader({ column, students, hasDrafts, boardHref, circuit, onPubl
   }
   if (isColumnPending(column)) {
     return (
-      <span title="Dirección la está revisando. No se puede editar hasta que la publique o la devuelva.">
+      <span className="flex flex-col items-end gap-0.5" title="Dirección la está revisando. No se puede editar hasta que la publique o la devuelva.">
         <StatusPill tone="warning" className="px-2 py-0.5 normal-case tracking-normal" icon={Lock}>
           Pendiente de autorización
         </StatusPill>
+        <span className="text-size-11 text-ink-faint">Bloqueada · en revisión</span>
       </span>
     );
   }
