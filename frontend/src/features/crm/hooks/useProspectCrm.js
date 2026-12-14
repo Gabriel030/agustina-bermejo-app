@@ -78,6 +78,22 @@ export function useMyProspectTaskFacets(params) {
   });
 }
 
+export function useCrmContacts(params) {
+  return useQuery({
+    queryKey: [...CRM_KEY, 'contacts-grid', params],
+    queryFn: () => apiFetch(`/prospect-contacts?${toQuery(params)}`),
+    placeholderData: (previous) => previous,
+  });
+}
+
+export function useCrmContactFacets(params) {
+  return useQuery({
+    queryKey: [...CRM_KEY, 'contact-facets', params],
+    queryFn: () => apiFetch(`/prospect-contacts/facets?${toQuery(params)}`),
+    placeholderData: (previous) => previous,
+  });
+}
+
 export function useAssignableStaff() {
   return useQuery({
     queryKey: [...CRM_KEY, 'assignable-staff'],

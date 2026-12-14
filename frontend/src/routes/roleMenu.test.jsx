@@ -260,6 +260,7 @@ describe('role menu manifest', () => {
       'Tablero',
       'Interesados',
       'Mis tareas',
+      'Contactos',
       'Presupuesto',
       'Reuniones informativas',
       'Oferta académica',
