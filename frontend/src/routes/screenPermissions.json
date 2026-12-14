@@ -178,6 +178,11 @@
         "reports.read"
       ]
     },
+    "reportes/matriz-de-estados": {
+      "codes": [
+        "reports.read_status_matrix"
+      ]
+    },
     "plantilla-de-certificados": {
       "codes": [
         "certificate.templates_view"
