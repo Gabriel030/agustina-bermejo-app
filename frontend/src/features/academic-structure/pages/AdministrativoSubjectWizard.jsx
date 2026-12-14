@@ -7,6 +7,7 @@ import { Card } from '@/components/Card';
 import { Skeleton } from '@/components/Skeleton';
 import { EmptyState } from '@/components/EmptyState';
 import { Stepper } from '@/components/Stepper';
+import { GradePublicationCircuitField } from '../components/GradePublicationCircuitField';
 import { RejectionReasonNotice } from '@/features/academic-structure/components/RejectionReasonNotice';
 import { useUnsavedChangesGuard } from '@/features/academic-structure/components/UnsavedChangesGuard';
 import { Button } from '@/components/ui/button';
@@ -90,6 +91,7 @@ function initialState(subject) {
     visitedSteps: subject ? STEPS.map((step) => step.key) : ['identification'],
     savedSubjectId: subject?.id ?? null,
     savedStatus: subject?.status ?? null,
+    gradePublicationCircuit: subject?.gradePublicationCircuit ?? 'DIRECT',
     approvalStatus: mapApprovalStatus(subject),
     rejectionReason: subject?.rejectionReason ?? null,
     code: subject?.code ?? '',
@@ -147,6 +149,12 @@ function reducer(state, action) {
 function useCanChangeDebtBlock() {
   const { usuario } = useAuth();
   return (usuario?.roles ?? []).includes('DIRECTOR');
+}
+
+function useCanChangeGradeCircuit() {
+  const { usuario } = useAuth();
+  const roles = usuario?.roles ?? [];
+  return roles.includes('DIRECTOR') || roles.includes('SUBDIRECTOR');
 }
 
 function debtBlockOf(mode, cap) {
@@ -286,6 +294,7 @@ function Step2DetalleProgramatico({ state, dispatch }) {
 function Step3DictadoEvaluacion({ state, dispatch, evaluation, schemes }) {
   const { billingMode } = useMyModules();
   const canChangeDebtBlock = useCanChangeDebtBlock();
+  const canChangeGradeCircuit = useCanChangeGradeCircuit();
   const pending = state.approvalStatus === 'pending';
   return (
     <div className="flex flex-col gap-5">
@@ -345,6 +354,9 @@ function Step3DictadoEvaluacion({ state, dispatch, evaluation, schemes }) {
           <p className="text-size-13 text-ink-faint">Cargando la evaluación…</p>
         )}
       </div>
+      {canChangeGradeCircuit && state.savedSubjectId && (
+        <GradePublicationCircuitField subjectId={state.savedSubjectId} initial={state.gradePublicationCircuit} />
+      )}
       {billingMode === 'FULL' && (
         <SubjectDebtBlockFields
           state={state}

@@ -18,6 +18,7 @@ function buildGrid(correctionDeadline = '2026-12-18') {
   return {
     sectionId: 7,
     correctionDeadline,
+    gradePublicationCircuit: 'DIRECT',
     evaluationSchemeName: 'Cuatrimestral',
     minRegularGrade: 6,
     minApprovalGrade: 7,

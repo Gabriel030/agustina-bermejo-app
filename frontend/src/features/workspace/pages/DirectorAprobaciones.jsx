@@ -6,7 +6,7 @@ import { StatCard } from '@/components/StatCard';
 import { EmptyState } from '@/components/EmptyState';
 import { Skeleton } from '@/components/Skeleton';
 import { formatearFecha } from '@/lib/comisiones';
-import { useConfigsPendientes, sectionConfigSectionId } from '@/features/evaluation';
+import { useConfigsPendientes, useGradePublicationSummary, sectionConfigSectionId } from '@/features/evaluation';
 import { DirectorExceptionsCard, useEgresosPendientes } from '@/features/graduation';
 import { useExcepcionesPendientes } from '@/features/enrollment';
 import { useAuthorizationRequests } from '@/features/billing';
@@ -81,6 +81,8 @@ export function DirectorAprobaciones() {
   const { billingEnabled } = useMyModules();
   const billingQuery = useAuthorizationRequests(BILLING_PENDING_SEARCH, { enabled: billingEnabled });
   const offerQuery = usePendingOfferCycles();
+  const gradesQuery = useGradePublicationSummary();
+  const gradesEnabled = gradesQuery.data?.enabled === true;
 
   const listaPendientes = configsQuery.data ?? [];
   const listaEgresosPendientes = graduationsQuery.data ?? [];
@@ -110,6 +112,13 @@ export function DirectorAprobaciones() {
             <PendingCounter query={offerQuery} />
           </StatCard>
         </Link>
+        {gradesEnabled && (
+          <Link to="/director/aprobaciones/notas-por-publicar" className="block rounded-[inherit]">
+            <StatCard label="Notas por publicar">
+              <PendingCounter query={gradesQuery} count={gradesQuery.data.pendingCount} />
+            </StatCard>
+          </Link>
+        )}
         {billingEnabled && (
           <Link to="/director/aprobaciones/facturacion" className="block rounded-[inherit]">
             <StatCard label="Operaciones de facturación">
