@@ -18398,6 +18398,46 @@
         "required" : [ "absenceCount", "atRisk", "attendancePercent", "dni", "enrollmentId", "studentId", "studentName" ],
         "type" : "object"
       },
+      "Row" : {
+        "properties" : {
+          "approvedCount" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "cells" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "cohortCode" : {
+            "type" : "string"
+          },
+          "documentNumber" : {
+            "type" : "string"
+          },
+          "enrollmentId" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "entryYear" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "lastname" : {
+            "type" : "string"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "studentId" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "approvedCount", "cells", "cohortCode", "documentNumber", "enrollmentId", "entryYear", "lastname", "name", "studentId" ],
+        "type" : "object"
+      },
       "SaveCertificateSignatoryRequest" : {
         "properties" : {
           "allowedDocumentTypes" : {
@@ -19666,6 +19706,36 @@
         "required" : [ "actorName", "actorPersonId", "actorProcess", "changedAt", "event", "fromStatus", "reason", "toStatus" ],
         "type" : "object"
       },
+      "StatusMatrixResponse" : {
+        "properties" : {
+          "items" : {
+            "items" : {
+              "$ref" : "#/components/schemas/Row"
+            },
+            "type" : "array"
+          },
+          "page" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "size" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "subjects" : {
+            "items" : {
+              "$ref" : "#/components/schemas/Subject"
+            },
+            "type" : "array"
+          },
+          "totalElements" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "items", "page", "size", "subjects", "totalElements" ],
+        "type" : "object"
+      },
       "StudentCreditBalanceResponse" : {
         "properties" : {
           "availableCredit" : {
@@ -20329,6 +20399,26 @@
           }
         },
         "required" : [ "dni", "enrollments", "file", "firstName", "id", "lastName", "withdrawn" ],
+        "type" : "object"
+      },
+      "Subject" : {
+        "properties" : {
+          "curricularYear" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "elective" : {
+            "type" : "boolean"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "subjectId" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "curricularYear", "elective", "name", "subjectId" ],
         "type" : "object"
       },
       "SubjectAttendanceSummaryResponse" : {
@@ -27206,7 +27296,7 @@
           "name" : "entityType",
           "required" : false,
           "schema" : {
-            "enum" : [ "PERSON", "STUDENT", "SECTION_ENROLLMENT", "COURSE_SECTION_ENROLLMENT", "PROGRAM_ENROLLMENT", "COURSE_ENROLLMENT", "DATA_IMPORT_BATCH", "DATA_IMPORT_TEMPLATE", "BROADCAST", "INSTITUTE_SETTING", "INVOICE", "GATEWAY_PAYMENT", "CERTIFICATE_SIGNATORY", "CERTIFICATE_EXCEPTION", "PERMISSION", "GRADUATION_CERTIFICATE", "CERTIFICATE_DOCUMENT", "CERTIFICATE_TEMPLATE", "EXAM_CERTIFICATE", "DOCUMENT_DEBT_EXCEPTION", "GRADUATION_REQUEST", "SUBJECT_EQUIVALENCE", "ATTENDANCE_CHANGE_REQUEST", "PRECEPTOR_ASSIGNMENT", "PRECEPTOR_COVERAGE", "DEBT_BLOCK_RULE", "DEBT_BLOCK_EXCEPTION", "STUDENT_LISTING", "PROSPECT_LISTING", "PROGRAM_APPLICATION_LISTING", "SUBJECT", "PROSPECT_FOLLOW_UP", "PROSPECT_CONTACT", "PROSPECT_TASK", "DISCOUNT_BUDGET", "DISCOUNT_BUDGET_ENTRY" ],
+            "enum" : [ "PERSON", "STUDENT", "SECTION_ENROLLMENT", "COURSE_SECTION_ENROLLMENT", "PROGRAM_ENROLLMENT", "COURSE_ENROLLMENT", "DATA_IMPORT_BATCH", "DATA_IMPORT_TEMPLATE", "BROADCAST", "INSTITUTE_SETTING", "INVOICE", "GATEWAY_PAYMENT", "CERTIFICATE_SIGNATORY", "CERTIFICATE_EXCEPTION", "PERMISSION", "GRADUATION_CERTIFICATE", "CERTIFICATE_DOCUMENT", "CERTIFICATE_TEMPLATE", "EXAM_CERTIFICATE", "DOCUMENT_DEBT_EXCEPTION", "GRADUATION_REQUEST", "SUBJECT_EQUIVALENCE", "ATTENDANCE_CHANGE_REQUEST", "PRECEPTOR_ASSIGNMENT", "PRECEPTOR_COVERAGE", "DEBT_BLOCK_RULE", "DEBT_BLOCK_EXCEPTION", "STUDENT_LISTING", "PROSPECT_LISTING", "PROGRAM_APPLICATION_LISTING", "SUBJECT", "PROSPECT_FOLLOW_UP", "PROSPECT_CONTACT", "PROSPECT_TASK", "STATUS_MATRIX_LISTING", "DISCOUNT_BUDGET", "DISCOUNT_BUDGET_ENTRY" ],
             "type" : "string"
           }
         }, {
@@ -94471,7 +94561,7 @@
           "name" : "entityType",
           "required" : false,
           "schema" : {
-            "enum" : [ "PERSON", "STUDENT", "SECTION_ENROLLMENT", "COURSE_SECTION_ENROLLMENT", "PROGRAM_ENROLLMENT", "COURSE_ENROLLMENT", "DATA_IMPORT_BATCH", "DATA_IMPORT_TEMPLATE", "BROADCAST", "INSTITUTE_SETTING", "INVOICE", "GATEWAY_PAYMENT", "CERTIFICATE_SIGNATORY", "CERTIFICATE_EXCEPTION", "PERMISSION", "GRADUATION_CERTIFICATE", "CERTIFICATE_DOCUMENT", "CERTIFICATE_TEMPLATE", "EXAM_CERTIFICATE", "DOCUMENT_DEBT_EXCEPTION", "GRADUATION_REQUEST", "SUBJECT_EQUIVALENCE", "ATTENDANCE_CHANGE_REQUEST", "PRECEPTOR_ASSIGNMENT", "PRECEPTOR_COVERAGE", "DEBT_BLOCK_RULE", "DEBT_BLOCK_EXCEPTION", "STUDENT_LISTING", "PROSPECT_LISTING", "PROGRAM_APPLICATION_LISTING", "SUBJECT", "PROSPECT_FOLLOW_UP", "PROSPECT_CONTACT", "PROSPECT_TASK", "DISCOUNT_BUDGET", "DISCOUNT_BUDGET_ENTRY" ],
+            "enum" : [ "PERSON", "STUDENT", "SECTION_ENROLLMENT", "COURSE_SECTION_ENROLLMENT", "PROGRAM_ENROLLMENT", "COURSE_ENROLLMENT", "DATA_IMPORT_BATCH", "DATA_IMPORT_TEMPLATE", "BROADCAST", "INSTITUTE_SETTING", "INVOICE", "GATEWAY_PAYMENT", "CERTIFICATE_SIGNATORY", "CERTIFICATE_EXCEPTION", "PERMISSION", "GRADUATION_CERTIFICATE", "CERTIFICATE_DOCUMENT", "CERTIFICATE_TEMPLATE", "EXAM_CERTIFICATE", "DOCUMENT_DEBT_EXCEPTION", "GRADUATION_REQUEST", "SUBJECT_EQUIVALENCE", "ATTENDANCE_CHANGE_REQUEST", "PRECEPTOR_ASSIGNMENT", "PRECEPTOR_COVERAGE", "DEBT_BLOCK_RULE", "DEBT_BLOCK_EXCEPTION", "STUDENT_LISTING", "PROSPECT_LISTING", "PROGRAM_APPLICATION_LISTING", "SUBJECT", "PROSPECT_FOLLOW_UP", "PROSPECT_CONTACT", "PROSPECT_TASK", "STATUS_MATRIX_LISTING", "DISCOUNT_BUDGET", "DISCOUNT_BUDGET_ENTRY" ],
             "type" : "string"
           }
         }, {
@@ -118586,6 +118676,428 @@
           }
         },
         "tags" : [ "report-catalog-controller" ]
+      }
+    },
+    "/reports/status-matrix" : {
+      "get" : {
+        "operationId" : "StatusMatrix_statusMatrix",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "planId",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        }, {
+          "in" : "query",
+          "name" : "remainingSubjects",
+          "required" : false,
+          "schema" : {
+            "default" : false,
+            "type" : "boolean"
+          }
+        }, {
+          "in" : "query",
+          "name" : "pendingFinals",
+          "required" : false,
+          "schema" : {
+            "default" : false,
+            "type" : "boolean"
+          }
+        }, {
+          "in" : "query",
+          "name" : "retakes",
+          "required" : false,
+          "schema" : {
+            "default" : false,
+            "type" : "boolean"
+          }
+        }, {
+          "in" : "query",
+          "name" : "cell",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "q",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "cohortId",
+          "required" : false,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        }, {
+          "in" : "query",
+          "name" : "entryYear",
+          "required" : false,
+          "schema" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        }, {
+          "in" : "query",
+          "name" : "sort",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "default" : 0,
+            "format" : "int32",
+            "type" : "integer"
+          }
+        }, {
+          "in" : "query",
+          "name" : "size",
+          "required" : false,
+          "schema" : {
+            "default" : 50,
+            "format" : "int32",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/StatusMatrixResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "400" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Bad Request"
+          },
+          "401" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Unauthorized"
+          },
+          "403" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Forbidden"
+          },
+          "404" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Not Found"
+          },
+          "409" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Conflict"
+          },
+          "413" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Content Too Large"
+          },
+          "422" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Unprocessable Content"
+          },
+          "429" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Too Many Requests"
+          },
+          "500" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Internal Server Error"
+          },
+          "502" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Bad Gateway"
+          },
+          "503" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Service Unavailable"
+          }
+        },
+        "tags" : [ "status-matrix-controller" ]
+      }
+    },
+    "/reports/status-matrix/export" : {
+      "get" : {
+        "operationId" : "StatusMatrix_export",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "planId",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        }, {
+          "in" : "query",
+          "name" : "remainingSubjects",
+          "required" : false,
+          "schema" : {
+            "default" : false,
+            "type" : "boolean"
+          }
+        }, {
+          "in" : "query",
+          "name" : "pendingFinals",
+          "required" : false,
+          "schema" : {
+            "default" : false,
+            "type" : "boolean"
+          }
+        }, {
+          "in" : "query",
+          "name" : "retakes",
+          "required" : false,
+          "schema" : {
+            "default" : false,
+            "type" : "boolean"
+          }
+        }, {
+          "in" : "query",
+          "name" : "cell",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "q",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "cohortId",
+          "required" : false,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        }, {
+          "in" : "query",
+          "name" : "entryYear",
+          "required" : false,
+          "schema" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        }, {
+          "in" : "query",
+          "name" : "sort",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "format",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "format" : "byte",
+                  "type" : "string"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "400" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Bad Request"
+          },
+          "401" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Unauthorized"
+          },
+          "403" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Forbidden"
+          },
+          "404" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Not Found"
+          },
+          "409" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Conflict"
+          },
+          "413" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Content Too Large"
+          },
+          "422" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Unprocessable Content"
+          },
+          "429" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Too Many Requests"
+          },
+          "500" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Internal Server Error"
+          },
+          "502" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Bad Gateway"
+          },
+          "503" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Service Unavailable"
+          }
+        },
+        "tags" : [ "status-matrix-controller" ]
       }
     },
     "/reports/{type}/signatories" : {
