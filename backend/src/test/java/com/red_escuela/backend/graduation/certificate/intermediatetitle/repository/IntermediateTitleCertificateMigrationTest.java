@@ -41,7 +41,7 @@ class IntermediateTitleCertificateMigrationTest {
 
     @Test
     void existingTitlesKeepWorkingWithoutResolution() {
-        try (MigrationTestDatabase dataSource = MigrationTestDatabase.migratedTo("571")) {
+        try (MigrationTestDatabase dataSource = MigrationTestDatabase.migratedTo("572")) {
             JdbcTemplate jdbc = new JdbcTemplate(dataSource);
             jdbc.execute("alter table curriculum_plan_intermediate_title disable trigger all");
             jdbc.update("insert into curriculum_plan_intermediate_title (curriculum_plan_id, name, valid_from) values (1, 'Técnico', date '2026-01-01')");
@@ -54,7 +54,7 @@ class IntermediateTitleCertificateMigrationTest {
 
     @Test
     void resolutionRejectsLineBreaksBlanksAndOverlongValues() {
-        try (MigrationTestDatabase dataSource = MigrationTestDatabase.migratedTo("571")) {
+        try (MigrationTestDatabase dataSource = MigrationTestDatabase.migratedTo("572")) {
             JdbcTemplate jdbc = migratedJdbc(dataSource);
             String insert = "insert into curriculum_plan_intermediate_title (curriculum_plan_id, name, valid_from, resolution) values (1, 'T', date '2026-01-01', ?)";
 
@@ -67,7 +67,7 @@ class IntermediateTitleCertificateMigrationTest {
 
     @Test
     void requestStatusAndChannelMustBeKnownValues() {
-        try (MigrationTestDatabase dataSource = MigrationTestDatabase.migratedTo("571")) {
+        try (MigrationTestDatabase dataSource = MigrationTestDatabase.migratedTo("572")) {
             JdbcTemplate jdbc = migratedJdbc(dataSource);
 
             assertThatThrownBy(() -> jdbc.update(INSERT_REQUEST, "STUDENT", "BOGUS", null, null, null))
@@ -79,7 +79,7 @@ class IntermediateTitleCertificateMigrationTest {
 
     @Test
     void aSecondPendingRequestForTheSameEnrollmentAndTitleIsRejectedButARejectedOneIsNot() {
-        try (MigrationTestDatabase dataSource = MigrationTestDatabase.migratedTo("571")) {
+        try (MigrationTestDatabase dataSource = MigrationTestDatabase.migratedTo("572")) {
             JdbcTemplate jdbc = migratedJdbc(dataSource);
             insertPending(jdbc);
 
@@ -93,7 +93,7 @@ class IntermediateTitleCertificateMigrationTest {
 
     @Test
     void resolvedRequestsNeedResolverAndRejectionNeedsReason() {
-        try (MigrationTestDatabase dataSource = MigrationTestDatabase.migratedTo("571")) {
+        try (MigrationTestDatabase dataSource = MigrationTestDatabase.migratedTo("572")) {
             JdbcTemplate jdbc = migratedJdbc(dataSource);
 
             assertThatThrownBy(() -> jdbc.update(INSERT_REQUEST, "STUDENT", "REJECTED", null, 1, java.time.LocalDateTime.of(2026, 1, 1, 0, 0)))
@@ -105,7 +105,7 @@ class IntermediateTitleCertificateMigrationTest {
 
     @Test
     void onlyOneValidCertificatePerEnrollmentAndTitleButRevokedOnesDoNotCount() {
-        try (MigrationTestDatabase dataSource = MigrationTestDatabase.migratedTo("571")) {
+        try (MigrationTestDatabase dataSource = MigrationTestDatabase.migratedTo("572")) {
             JdbcTemplate jdbc = migratedJdbc(dataSource);
             insertValidCertificate(jdbc, "CODE-A");
 
@@ -119,7 +119,7 @@ class IntermediateTitleCertificateMigrationTest {
 
     @Test
     void revokedCertificateNeedsAllRevocationFieldsAndCodeIsUnique() {
-        try (MigrationTestDatabase dataSource = MigrationTestDatabase.migratedTo("571")) {
+        try (MigrationTestDatabase dataSource = MigrationTestDatabase.migratedTo("572")) {
             JdbcTemplate jdbc = migratedJdbc(dataSource);
 
             assertThatThrownBy(() -> jdbc.update(INSERT_CERTIFICATE, "CODE-A", "REVOKED", SHA, null, null, null))
@@ -131,7 +131,7 @@ class IntermediateTitleCertificateMigrationTest {
 
     @Test
     void verifiableDocumentRegistryAcceptsTheNewTypeAndTheIssuePermissionIsGranted() {
-        try (MigrationTestDatabase dataSource = MigrationTestDatabase.migratedTo("571")) {
+        try (MigrationTestDatabase dataSource = MigrationTestDatabase.migratedTo("572")) {
             JdbcTemplate jdbc = migratedJdbc(dataSource);
 
             jdbc.update("insert into verifiable_document (code, document_type, source_id, registered_at) values ('C1', 'INTERMEDIATE_TITLE_CERTIFICATE', 1, now())");
