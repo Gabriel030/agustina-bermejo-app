@@ -3448,6 +3448,16 @@
         "required" : [ "reason" ],
         "type" : "object"
       },
+      "ChangeGradePublicationCircuitRequest" : {
+        "properties" : {
+          "gradePublicationCircuit" : {
+            "enum" : [ "DIRECT", "SECRETARIAT_AUTHORIZATION" ],
+            "type" : "string"
+          }
+        },
+        "required" : [ "gradePublicationCircuit" ],
+        "type" : "object"
+      },
       "ChangeInstituteSettingRequest" : {
         "properties" : {
           "enabled" : {
@@ -5115,6 +5125,9 @@
             "format" : "int64",
             "type" : [ "integer", "null" ]
           },
+          "gradePublicationCircuit" : {
+            "type" : "string"
+          },
           "id" : {
             "format" : "int64",
             "type" : "integer"
@@ -5137,7 +5150,7 @@
             "type" : "integer"
           }
         },
-        "required" : [ "courseId", "evaluationSchemeId", "id", "name", "periodType", "sortOrder", "status", "weeklyWorkload" ],
+        "required" : [ "courseId", "evaluationSchemeId", "gradePublicationCircuit", "id", "name", "periodType", "sortOrder", "status", "weeklyWorkload" ],
         "type" : "object"
       },
       "CourseSubjectSectionResponse" : {
@@ -9185,9 +9198,16 @@
             "format" : "date-time",
             "type" : [ "string", "null" ]
           },
+          "returnReason" : {
+            "type" : [ "string", "null" ]
+          },
           "sequenceNumber" : {
             "format" : "int32",
             "type" : "integer"
+          },
+          "submissionStatus" : {
+            "enum" : [ "PENDING_AUTHORIZATION", "RETURNED", null ],
+            "type" : [ "string", "null" ]
           },
           "type" : {
             "enum" : [ "EXAM", "TP", "FINAL" ],
@@ -15709,6 +15729,9 @@
             "format" : "int64",
             "type" : [ "integer", "null" ]
           },
+          "gradePublicationCircuit" : {
+            "type" : "string"
+          },
           "id" : {
             "format" : "int64",
             "type" : "integer"
@@ -20173,6 +20196,9 @@
           "gradeMode" : {
             "type" : "string"
           },
+          "gradePublicationCircuit" : {
+            "type" : "string"
+          },
           "id" : {
             "format" : "int64",
             "type" : "integer"
@@ -20202,7 +20228,7 @@
             "type" : [ "integer", "null" ]
           }
         },
-        "required" : [ "code", "description", "enrollmentDebtBlock", "evaluationSchemeId", "finalDebtBlock", "gradeMode", "id", "maxFinalExamAttempts", "name", "periodType", "rejectionReason", "status", "weeklyHours", "weeklyHoursLab" ],
+        "required" : [ "code", "description", "enrollmentDebtBlock", "evaluationSchemeId", "finalDebtBlock", "gradeMode", "gradePublicationCircuit", "id", "maxFinalExamAttempts", "name", "periodType", "rejectionReason", "status", "weeklyHours", "weeklyHoursLab" ],
         "type" : "object"
       },
       "SubjectSectionResponse" : {
@@ -20294,6 +20320,10 @@
           "evaluationSchemeName" : {
             "type" : [ "string", "null" ]
           },
+          "gradePublicationCircuit" : {
+            "enum" : [ "DIRECT", "SECRETARIAT_AUTHORIZATION" ],
+            "type" : "string"
+          },
           "minApprovalGrade" : {
             "type" : "number"
           },
@@ -20314,7 +20344,7 @@
             "type" : "array"
           }
         },
-        "required" : [ "columns", "correctionDeadline", "sectionId", "students" ],
+        "required" : [ "columns", "correctionDeadline", "gradePublicationCircuit", "sectionId", "students" ],
         "type" : "object"
       },
       "TeacherObservationRequest" : {
@@ -50957,6 +50987,153 @@
         "responses" : {
           "204" : {
             "description" : "No Content"
+          },
+          "400" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Bad Request"
+          },
+          "401" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Unauthorized"
+          },
+          "403" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Forbidden"
+          },
+          "404" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Not Found"
+          },
+          "409" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Conflict"
+          },
+          "413" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Content Too Large"
+          },
+          "422" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Unprocessable Content"
+          },
+          "429" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Too Many Requests"
+          },
+          "500" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Internal Server Error"
+          },
+          "502" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Bad Gateway"
+          },
+          "503" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Service Unavailable"
+          }
+        },
+        "tags" : [ "course-subject-controller" ]
+      }
+    },
+    "/course-subjects/{id}/grade-publication-circuit" : {
+      "put" : {
+        "operationId" : "CourseSubject_changeGradePublicationCircuit",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ChangeGradePublicationCircuitRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CourseSubjectResponse"
+                }
+              }
+            },
+            "description" : "OK"
           },
           "400" : {
             "content" : {
@@ -127966,6 +128143,153 @@
         "responses" : {
           "204" : {
             "description" : "No Content"
+          },
+          "400" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Bad Request"
+          },
+          "401" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Unauthorized"
+          },
+          "403" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Forbidden"
+          },
+          "404" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Not Found"
+          },
+          "409" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Conflict"
+          },
+          "413" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Content Too Large"
+          },
+          "422" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Unprocessable Content"
+          },
+          "429" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Too Many Requests"
+          },
+          "500" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Internal Server Error"
+          },
+          "502" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Bad Gateway"
+          },
+          "503" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Service Unavailable"
+          }
+        },
+        "tags" : [ "subject-controller" ]
+      }
+    },
+    "/subjects/{id}/grade-publication-circuit" : {
+      "put" : {
+        "operationId" : "Subject_changeGradePublicationCircuit",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ChangeGradePublicationCircuitRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SubjectResponse"
+                }
+              }
+            },
+            "description" : "OK"
           },
           "400" : {
             "content" : {

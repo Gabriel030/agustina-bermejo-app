@@ -2,6 +2,7 @@ package com.red_escuela.backend.academicstructure.service;
 
 import com.red_escuela.backend.academicstructure.dto.CreateSubjectRequest;
 import com.red_escuela.backend.academicstructure.dto.UpdateSubjectRequest;
+import com.red_escuela.backend.academicstructure.entity.GradePublicationCircuit;
 import com.red_escuela.backend.academicstructure.entity.Subject;
 import com.red_escuela.backend.academicstructure.entity.SubjectStatus;
 import com.red_escuela.backend.academicstructure.exception.SubjectAlreadyExistsException;
@@ -97,6 +98,13 @@ public class SubjectService {
         if (hasGrades) {
             throw new SubjectEvaluationSchemeLockedException(subject.getId());
         }
+    }
+
+    @Transactional
+    public Subject changeGradePublicationCircuit(Long id, GradePublicationCircuit circuit) {
+        Subject subject = findOrThrow(id);
+        subject.setGradePublicationCircuit(circuit);
+        return subjectRepository.save(subject);
     }
 
     @Transactional

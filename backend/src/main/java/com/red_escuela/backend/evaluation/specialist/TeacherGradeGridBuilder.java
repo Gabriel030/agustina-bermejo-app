@@ -15,7 +15,10 @@ import com.red_escuela.backend.enrollment.entity.EnrollmentStatus;
 import com.red_escuela.backend.enrollment.entity.SubjectSectionEnrollment;
 import com.red_escuela.backend.evaluation.domain.GradeGridCondition;
 import com.red_escuela.backend.evaluation.dto.GradeGridCellResponse;
+import com.red_escuela.backend.academicstructure.api.SectionFinder;
 import com.red_escuela.backend.evaluation.dto.GradeGridColumnResponse;
+import com.red_escuela.backend.evaluation.entity.SectionGradeItemSubmission;
+import com.red_escuela.backend.evaluation.repository.SectionGradeItemSubmissionRepository;
 import com.red_escuela.backend.evaluation.dto.GradeGridStudentResponse;
 import com.red_escuela.backend.evaluation.dto.TeacherGradeGridResponse;
 import com.red_escuela.backend.evaluation.entity.EvaluationScheme;
@@ -58,6 +61,8 @@ public class TeacherGradeGridBuilder {
     private final GradeItemRepository gradeItemRepository;
     private final SectionEvaluationConfigRepository configRepository;
     private final SectionGradeItemPublicationRepository publicationRepository;
+    private final SectionGradeItemSubmissionRepository submissionRepository;
+    private final SectionFinder sectionFinder;
     private final GradeItemAuditRepository auditRepository;
     private final SectionTermEndFinder sectionTermEndFinder;
     private final ApprovedCourseworkCountFinder courseworkCountFinder;
@@ -69,6 +74,8 @@ public class TeacherGradeGridBuilder {
                                    GradeItemRepository gradeItemRepository,
                                    SectionEvaluationConfigRepository configRepository,
                                    SectionGradeItemPublicationRepository publicationRepository,
+                                   SectionGradeItemSubmissionRepository submissionRepository,
+                                   SectionFinder sectionFinder,
                                    GradeItemAuditRepository auditRepository,
                                    SectionTermEndFinder sectionTermEndFinder,
                                    ApprovedCourseworkCountFinder courseworkCountFinder, SectionEvaluationSchemeLoader schemeLoader,
@@ -83,6 +90,8 @@ public class TeacherGradeGridBuilder {
         this.gradeItemRepository = gradeItemRepository;
         this.configRepository = configRepository;
         this.publicationRepository = publicationRepository;
+        this.submissionRepository = submissionRepository;
+        this.sectionFinder = sectionFinder;
         this.auditRepository = auditRepository;
         this.sectionTermEndFinder = sectionTermEndFinder;
         this.courseworkCountFinder = courseworkCountFinder;
@@ -227,14 +236,16 @@ public class TeacherGradeGridBuilder {
                                               Map<String, LocalDateTime> publications) {
         LocalDate correctionDeadline = sectionTermEndFinder.termEndDate(kind, sectionId);
         if (scheme == null) {
-            return new TeacherGradeGridResponse(sectionId, null, null, null, null, List.of(), students, correctionDeadline);
+            return new TeacherGradeGridResponse(sectionId, null, null, null, null, List.of(), students, correctionDeadline,
+                    sectionFinder.gradePublicationCircuitOf(kind, sectionId));
         }
         return new TeacherGradeGridResponse(
                 sectionId, scheme.getName(),
                 scheme.getMinRegularGrade(),
                 scheme.getMinApprovalGrade(),
                 scheme.getPromotionMinGrade(),
-                columns(scheme, tpColumnCount(kind, scheme, config), config, publications), students, correctionDeadline);
+                columns(scheme, tpColumnCount(kind, scheme, config), config, publications, submissionsOf(kind, sectionId)), students, correctionDeadline,
+                sectionFinder.gradePublicationCircuitOf(kind, sectionId));
     }
 
     private int tpColumnCount(SectionKind kind, EvaluationScheme scheme, SectionEvaluationConfig config) {
@@ -244,27 +255,39 @@ public class TeacherGradeGridBuilder {
         return scheme.getTpCountExpected() == null ? 0 : scheme.getTpCountExpected();
     }
 
+    private Map<String, SectionGradeItemSubmission> submissionsOf(SectionKind kind, Long sectionId) {
+        Map<String, SectionGradeItemSubmission> submissions = new HashMap<>();
+        submissionRepository.findBySectionKindAndSectionId(kind, sectionId).forEach(submission ->
+                submissions.put(slotKey(submission.getGradeItemType(), submission.getSequenceNumber()), submission));
+        return submissions;
+    }
+
     private List<GradeGridColumnResponse> columns(EvaluationScheme scheme, int tps, SectionEvaluationConfig config,
-                                                  Map<String, LocalDateTime> publications) {
+                                                  Map<String, LocalDateTime> publications,
+                                                  Map<String, SectionGradeItemSubmission> submissions) {
         List<GradeGridColumnResponse> columns = new ArrayList<>();
         int exams = scheme.getExamCountExpected() == null ? 0 : scheme.getExamCountExpected();
         for (int sequence = 1; sequence <= exams; sequence++) {
-            columns.add(column(GradeItemType.EXAM, sequence, examDate(config, sequence), publications));
+            columns.add(column(GradeItemType.EXAM, sequence, examDate(config, sequence), publications, submissions));
         }
         for (int sequence = 1; sequence <= tps; sequence++) {
-            columns.add(column(GradeItemType.TP, sequence, tpDate(config, sequence), publications));
+            columns.add(column(GradeItemType.TP, sequence, tpDate(config, sequence), publications, submissions));
         }
         if (Boolean.TRUE.equals(scheme.getHasFinal())) {
             columns.add(new GradeGridColumnResponse(
-                    GradeItemType.FINAL, 1, config == null ? null : config.getFinalCall1Date(), true, null));
+                    GradeItemType.FINAL, 1, config == null ? null : config.getFinalCall1Date(), true, null, null, null));
         }
         return columns;
     }
 
     private GradeGridColumnResponse column(GradeItemType type, int sequence, LocalDate date,
-                                           Map<String, LocalDateTime> publications) {
+                                           Map<String, LocalDateTime> publications,
+                                           Map<String, SectionGradeItemSubmission> submissions) {
         LocalDateTime publishedAt = publications.get(slotKey(type, sequence));
-        return new GradeGridColumnResponse(type, sequence, date, publishedAt != null, publishedAt);
+        SectionGradeItemSubmission submission = publishedAt != null ? null : submissions.get(slotKey(type, sequence));
+        return new GradeGridColumnResponse(type, sequence, date, publishedAt != null, publishedAt,
+                submission == null ? null : submission.getStatus(),
+                submission == null ? null : submission.getReturnReason());
     }
 
     private LocalDate examDate(SectionEvaluationConfig config, int sequence) {

@@ -1,5 +1,6 @@
 package com.red_escuela.backend.academicstructure.controller;
 
+import com.red_escuela.backend.academicstructure.dto.ChangeGradePublicationCircuitRequest;
 import com.red_escuela.backend.academicstructure.dto.CourseSubjectResponse;
 import com.red_escuela.backend.academicstructure.dto.CreateCourseSubjectRequest;
 import com.red_escuela.backend.academicstructure.dto.UpdateCourseSubjectRequest;
@@ -39,6 +40,12 @@ public class CourseSubjectController {
     @RequiresPermission(code = "academicstructure.manage_courses")
     public CourseSubjectResponse update(@PathVariable Long id, @RequestBody UpdateCourseSubjectRequest request) {
         return CourseSubjectResponse.from(courseSubjectService.update(id, request));
+    }
+
+    @PutMapping("/course-subjects/{id}/grade-publication-circuit")
+    @RequiresPermission(code = "evaluation.authorize_grade_publication")
+    public CourseSubjectResponse changeGradePublicationCircuit(@PathVariable Long id, @Valid @RequestBody ChangeGradePublicationCircuitRequest request) {
+        return CourseSubjectResponse.from(courseSubjectService.changeGradePublicationCircuit(id, request.gradePublicationCircuit()));
     }
 
     @GetMapping("/courses/{id}/subjects")
