@@ -11,25 +11,40 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Label } from '@/components/ui/label';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select';
 import { Textarea } from '@/components/ui/textarea';
+import { useTerminos } from '@/features/academic-structure';
 import { useDebtBlockExceptions, useGrantDebtBlockException, useRevokeDebtBlockException } from '@/features/billing/hooks/useDebtBlock';
 import { formatearFechaCorta } from '@/lib/avisos';
 import { DEBT_BLOCK_CONTEXTS, DEBT_BLOCK_CONTEXT_LABELS } from './debtBlockLabels';
 
 const REASON_MAX = 500;
 
+function isTermStillOpen(term) {
+  return Boolean(term.endDate) && new Date(term.endDate) > new Date();
+}
+
+function termLabel(term) {
+  return term.description ? `${term.description} (${term.year})` : String(term.year);
+}
+
 const GRANT_ERROR_MESSAGES = {
   DEBT_BLOCK_EXCEPTION_ALREADY_ACTIVE: 'El alumno ya tiene una habilitación vigente para esta inscripción.',
   DEBT_BLOCK_STUDENT_NOT_FOUND: 'No se encontró el alumno.',
+  DEBT_BLOCK_EXCEPTION_TERM_ALREADY_ENDED: 'El período elegido ya terminó. Elegí otro.',
 };
 
 const REVOKE_ERROR_MESSAGES = {
   DEBT_BLOCK_EXCEPTION_ALREADY_REVOKED: 'La habilitación ya estaba revocada.',
   DEBT_BLOCK_EXCEPTION_NOT_FOUND: 'No se encontró la habilitación.',
+  DEBT_BLOCK_EXCEPTION_GRANTED_BY_DIRECTOR: 'La otorgó el Director o el Subdirector: solo ellos pueden revocarla.',
 };
 
 function GrantDialog({ open, onClose, onGrant, granting }) {
+  const termsQuery = useTerminos();
+  const terms = (termsQuery.data ?? []).filter(isTermStillOpen);
   const [context, setContext] = useState(DEBT_BLOCK_CONTEXTS[0].key);
+  const [termId, setTermId] = useState('');
   const [reason, setReason] = useState('');
   const [error, setError] = useState('');
 
@@ -38,9 +53,14 @@ function GrantDialog({ open, onClose, onGrant, granting }) {
       setError('El motivo es obligatorio.');
       return;
     }
-    const saved = await onGrant({ context, reason: reason.trim() });
+    if (!termId) {
+      setError('Elegí el período para el que rige la habilitación.');
+      return;
+    }
+    const saved = await onGrant({ context, termId: Number(termId), reason: reason.trim() });
     if (saved) {
       setReason('');
+      setTermId('');
       setError('');
     }
   }
@@ -50,7 +70,7 @@ function GrantDialog({ open, onClose, onGrant, granting }) {
       <DialogContent>
         <DialogHeader>
           <DialogTitle>Habilitar excepción</DialogTitle>
-          <DialogDescription>Rige hasta que se revoque y queda registrada con tu nombre y la fecha.</DialogDescription>
+          <DialogDescription>Vence cuando termina el período elegido. Si no sos Director, queda como pedido para que lo apruebe.</DialogDescription>
         </DialogHeader>
         <fieldset className="flex flex-col gap-1">
           <legend className="mb-1 text-size-14 font-semibold text-ink">Habilitar al alumno para</legend>
@@ -63,6 +83,15 @@ function GrantDialog({ open, onClose, onGrant, granting }) {
             ))}
           </RadioGroup>
         </fieldset>
+        <div className="flex flex-col gap-1.5">
+          <Label htmlFor="grant-term" className="font-semibold">Período (obligatorio)</Label>
+          <NativeSelect id="grant-term" value={termId} onChange={(event) => setTermId(event.target.value)}>
+            <NativeSelectOption value="">Elegí un período</NativeSelectOption>
+            {terms.map((term) => (
+              <NativeSelectOption key={term.id} value={term.id}>{termLabel(term)}</NativeSelectOption>
+            ))}
+          </NativeSelect>
+        </div>
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="grant-reason" className="font-semibold">Motivo (obligatorio)</Label>
           <Textarea id="grant-reason" rows={3} maxLength={REASON_MAX} value={reason} onChange={(event) => setReason(event.target.value)} />
@@ -78,6 +107,13 @@ function GrantDialog({ open, onClose, onGrant, granting }) {
   );
 }
 
+function statusLabel(item) {
+  if (item.active) {
+    return 'Vigente';
+  }
+  return item.revokedAt ? 'Revocada' : 'Vencida';
+}
+
 function ExceptionsTable({ items, onRevoke }) {
   return (
     <Table aria-label="Habilitaciones por deuda">
@@ -86,6 +122,7 @@ function ExceptionsTable({ items, onRevoke }) {
           <TableHead scope="col">Habilita para</TableHead>
           <TableHead scope="col">Motivo</TableHead>
           <TableHead scope="col">Otorgada</TableHead>
+          <TableHead scope="col">Vence</TableHead>
           <TableHead scope="col">Estado</TableHead>
           <TableHead scope="col">Revocación</TableHead>
         </TableRow>
@@ -99,8 +136,9 @@ function ExceptionsTable({ items, onRevoke }) {
               {formatearFechaCorta(item.grantedAt)}
               {item.grantedByName ? ` · ${item.grantedByName}` : ''}
             </TableCell>
+            <TableCell>{item.expiresAt ? formatearFechaCorta(item.expiresAt) : '—'}</TableCell>
             <TableCell>
-              <StatusPill tone={item.active ? 'success' : 'neutral'}>{item.active ? 'Vigente' : 'Revocada'}</StatusPill>
+              <StatusPill tone={item.active ? 'success' : 'neutral'}>{statusLabel(item)}</StatusPill>
             </TableCell>
             <TableCell>
               {item.active ? (
@@ -137,8 +175,8 @@ export function DebtBlockExceptionsSection({ studentId }) {
 
   async function handleGrant(payload) {
     try {
-      await grant.mutateAsync(payload);
-      toast.success('Habilitación registrada');
+      const result = await grant.mutateAsync(payload);
+      toast.success(result?.authorizationRequestId != null ? 'Pedido enviado al Director' : 'Habilitación registrada');
       setGranting(false);
       return true;
     } catch (error) {
@@ -165,7 +203,7 @@ export function DebtBlockExceptionsSection({ studentId }) {
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h2 className="text-size-16 font-semibold text-ink">Habilitaciones por deuda</h2>
-          <p className="text-size-13 text-ink-faint">Una habilitación rige hasta que se revoca y no cambia la deuda ni las inscripciones ya hechas.</p>
+          <p className="text-size-13 text-ink-faint">Una habilitación vence con el período para el que se otorga y no cambia la deuda ni las inscripciones ya hechas. Un pedido de un delegado lo aprueba el Director.</p>
         </div>
         <Button className="min-h-11" onClick={() => setGranting(true)}>Habilitar excepción</Button>
       </div>

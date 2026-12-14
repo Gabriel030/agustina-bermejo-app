@@ -5,5 +5,5 @@ import com.red_escuela.backend.shared.domain.Percentage;
 import java.time.LocalDate;
 
 public record CreateLatePaymentSettingsCommand(int gracePeriodDays, Percentage surchargeRate, int suspensionAfterDays,
-                                               int suspensionAfterInvoiceCount, LocalDate effectiveFrom, Long requestedByPersonId) {
+                                               int suspensionAfterInvoiceCount, LocalDate effectiveFrom, Boolean lateFeeChargingEnabled, Long requestedByPersonId) {
 }

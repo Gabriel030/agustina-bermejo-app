@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ClipboardPlus, Lock, MessageSquarePlus, TriangleAlert } from 'lucide-react';
+import { ClipboardPlus, FileInput, Info, Lock, MessageSquarePlus, TriangleAlert } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select';
@@ -12,7 +12,9 @@ import { Paginador } from '@/components/Paginador';
 import { LoadErrorState } from '@/components/LoadErrorState';
 import { describeError } from '@/api/describeError';
 import { formatearFecha } from '@/lib/comisiones';
+import { ApplicationDialog } from '@/features/crm/components/ApplicationDialog';
 import { ContactDialog } from '@/features/crm/components/ContactDialog';
+import { LossDialog, ReopenDialog } from '@/features/crm/components/StageActionDialogs';
 import { CrmNoAccess } from '@/features/crm/components/CrmNoAccess';
 import { TaskDialog } from '@/features/crm/components/TaskDialog';
 import {
@@ -24,6 +26,7 @@ import {
 } from '@/features/crm/hooks/useProspectCrm';
 import {
   CONTACT_TYPE_LABEL,
+  LOSS_REASON_LABEL,
   SELECTABLE_STAGES,
   SOURCE_LABEL,
   STAGE_LABEL,
@@ -110,8 +113,9 @@ function TasksTimeline({ prospectId }) {
   );
 }
 
-function PanelContent({ prospectId, followUp, reload, assignees, canManage, currentPersonId, onContact, onTask }) {
+function PanelContent({ prospectId, prospectName, followUp, reload, assignees, canManage, currentPersonId, onContact, onTask }) {
   const [form, setForm] = useState(() => toForm(followUp));
+  const [dialog, setDialog] = useState(null);
   const [conflict, setConflict] = useState(false);
   const [error, setError] = useState(null);
   const change = useChangeFollowUp(prospectId);
@@ -121,6 +125,9 @@ function PanelContent({ prospectId, followUp, reload, assignees, canManage, curr
   const base = toForm(followUp);
   const dirty = form.stage !== base.stage || form.source !== base.source || form.assigneeId !== base.assigneeId;
   const disabled = !canManage || closed || conflict;
+  const canStartApplication = canManage && !conflict && ['NEW', 'CONTACTED', 'MEETING', 'DOCUMENTATION'].includes(followUp.stage);
+  const canMarkLost = canManage && !conflict && !closed;
+  const canReopen = canManage && !conflict && followUp.stage === 'LOST';
 
   function setField(field, value) {
     setForm((current) => ({ ...current, [field]: value }));
@@ -162,6 +169,11 @@ function PanelContent({ prospectId, followUp, reload, assignees, canManage, curr
     }
   }
 
+  function markStale() {
+    setConflict(true);
+    setError(null);
+  }
+
   async function reloadData() {
     const result = await reload();
     if (result?.data) setForm(toForm(result.data));
@@ -187,6 +199,23 @@ function PanelContent({ prospectId, followUp, reload, assignees, canManage, curr
               </Button>
             </Notice>
           </div>
+        )}
+        {followUp.stage === 'LOST' && (
+          <Notice icon={Info}>
+            <span>
+              Marcado como perdido{followUp.lossReason ? ` (${LOSS_REASON_LABEL[followUp.lossReason] ?? followUp.lossReason})` : ''}. Podés reabrirlo y elegir en qué etapa vuelve.
+            </span>
+          </Notice>
+        )}
+        {followUp.stage === 'ENROLLED' && (
+          <Notice icon={Info}>
+            <span>Ya está inscripto. La etapa se completa sola cuando se aprueba la solicitud de ingreso.</span>
+          </Notice>
+        )}
+        {followUp.stage === 'APPLICATION_SUBMITTED' && (
+          <Notice icon={Info}>
+            <span>Tiene una solicitud de ingreso en revisión. Si se aprueba pasa a Inscripto; si se rechaza o vence vuelve a Contactado.</span>
+          </Notice>
         )}
         {error && <p role="alert" className="text-size-13 text-danger">{error}</p>}
         <div className="grid gap-3 sm:grid-cols-2">
@@ -223,6 +252,26 @@ function PanelContent({ prospectId, followUp, reload, assignees, canManage, curr
             ))}
           </NativeSelect>
         </div>
+        {(canStartApplication || canMarkLost || canReopen) && (
+          <div className="flex flex-wrap gap-2">
+            {canStartApplication && (
+              <Button type="button" variant="outline" className="max-md:h-11" onClick={() => setDialog('application')}>
+                <FileInput className="size-4" aria-hidden="true" />
+                Iniciar solicitud de ingreso
+              </Button>
+            )}
+            {canMarkLost && (
+              <Button type="button" variant="outline" className="max-md:h-11" onClick={() => setDialog('loss')}>
+                Marcar como perdido
+              </Button>
+            )}
+            {canReopen && (
+              <Button type="button" variant="outline" className="max-md:h-11" onClick={() => setDialog('reopen')}>
+                Reabrir interesado
+              </Button>
+            )}
+          </div>
+        )}
         <Tabs defaultValue="contacts">
           <TabsList variant="line">
             <TabsTrigger value="contacts">Contactos</TabsTrigger>
@@ -251,6 +300,9 @@ function PanelContent({ prospectId, followUp, reload, assignees, canManage, curr
           Guardar cambios
         </Button>
       </div>
+      <ApplicationDialog prospectId={prospectId} prospectName={prospectName} open={dialog === 'application'} onOpenChange={(open) => setDialog(open ? 'application' : null)} />
+      <LossDialog prospectId={prospectId} prospectName={prospectName} followUp={followUp} open={dialog === 'loss'} onOpenChange={(open) => setDialog(open ? 'loss' : null)} onStale={markStale} />
+      <ReopenDialog prospectId={prospectId} prospectName={prospectName} followUp={followUp} open={dialog === 'reopen'} onOpenChange={(open) => setDialog(open ? 'reopen' : null)} onStale={markStale} />
     </>
   );
 }
@@ -276,6 +328,7 @@ export function ProspectPanel({ prospect, assignees, canManage, currentPersonId,
             <PanelContent
               key={`${prospect.id}-${followUp.data.version}`}
               prospectId={prospect.id}
+              prospectName={name}
               followUp={followUp.data}
               reload={followUp.refetch}
               assignees={assignees}

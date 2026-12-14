@@ -6,5 +6,7 @@ public interface DebtBlockGuardPort {
 
     void verifyAllowed(Long studentId, DebtBlockContext context, DebtBlockOverride override);
 
+    void verifyAllowedInTerm(Long studentId, DebtBlockContext context, DebtBlockOverride override, Long termId);
+
     void verifyAllowedWhilePaying(Long studentId, DebtBlockContext context, DebtBlockOverride override, Collection<Long> invoiceIdsBeingPaid);
 }

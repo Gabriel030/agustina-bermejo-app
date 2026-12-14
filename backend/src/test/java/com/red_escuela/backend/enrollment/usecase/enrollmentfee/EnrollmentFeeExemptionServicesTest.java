@@ -1,11 +1,9 @@
 package com.red_escuela.backend.enrollment.usecase.enrollmentfee;
 
-import com.red_escuela.backend.enrollment.service.GrantEnrollmentFeeExemptionTransaction;
-import com.red_escuela.backend.enrollment.service.RevokeEnrollmentFeeExemptionTransaction;
+import com.red_escuela.backend.enrollment.api.EnrollmentFeeExemptionRegistrar;
 import com.red_escuela.backend.academicstructure.entity.Program;
 import com.red_escuela.backend.enrollment.api.EnrollmentFeeExemptionTermsPort;
 import com.red_escuela.backend.enrollment.api.EnrollmentFeeExemptionTermsView;
-import com.red_escuela.backend.enrollment.dto.GrantEnrollmentFeeExemptionRequest;
 import com.red_escuela.backend.enrollment.entity.EnrollmentFeeExemption;
 import com.red_escuela.backend.enrollment.entity.ProgramEnrollment;
 import com.red_escuela.backend.enrollment.exception.EnrollmentFeeExemptionAlreadyExistsException;
@@ -17,10 +15,11 @@ import com.red_escuela.backend.enrollment.repository.EnrollmentFeeExemptionRepos
 import com.red_escuela.backend.enrollment.repository.ProgramEnrollmentRepository;
 import com.red_escuela.backend.identity.entity.Person;
 import com.red_escuela.backend.identity.entity.Student;
-import com.red_escuela.backend.identity.specialist.CurrentPersonService;
+import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.context.ApplicationEventPublisher;
@@ -55,22 +54,17 @@ class EnrollmentFeeExemptionServicesTest {
     @Mock
     private EnrollmentFeeExemptionRepository exemptionRepository;
     @Mock
-    private CurrentPersonService currentPersonService;
+    private EntityManager entityManager;
     @Mock
     private ApplicationEventPublisher eventPublisher;
 
-    private GrantEnrollmentFeeExemptionService grantService;
-    private RevokeEnrollmentFeeExemptionService revokeService;
+    private EnrollmentFeeExemptionRegistrar registrar;
     private ProgramEnrollment enrollment;
     private Person director;
 
     @BeforeEach
     void setUp() {
-        grantService = new GrantEnrollmentFeeExemptionService(new GrantEnrollmentFeeExemptionTransaction(
-                programEnrollmentRepository, exemptionTermsPort,
-                exemptionRepository, currentPersonService, eventPublisher, CLOCK));
-        revokeService = new RevokeEnrollmentFeeExemptionService(new RevokeEnrollmentFeeExemptionTransaction(
-                exemptionRepository, currentPersonService, eventPublisher, CLOCK));
+        registrar = new EnrollmentFeeExemptionRegistrar(programEnrollmentRepository, exemptionTermsPort, exemptionRepository, entityManager, eventPublisher, CLOCK);
         Person studentPerson = new Person();
         studentPerson.setId(50L);
         Student student = new Student();
@@ -85,8 +79,8 @@ class EnrollmentFeeExemptionServicesTest {
         director.setId(99L);
     }
 
-    private GrantEnrollmentFeeExemptionRequest request(int slot) {
-        return new GrantEnrollmentFeeExemptionRequest(20L, slot, "  " + REASON + "  ");
+    private Long grant(int slot) {
+        return registrar.registerGrant(10L, 20L, slot, "  " + REASON + "  ", 99L, null);
     }
 
     private void givenEnrollmentAndTemplate() {
@@ -115,10 +109,14 @@ class EnrollmentFeeExemptionServicesTest {
         givenEnrollmentAndTemplate();
         givenTerms(2, true);
         when(exemptionRepository.findByProgramEnrollmentIdAndTemplateIdAndSlotAndRevokedAtIsNull(10L, 20L, 2)).thenReturn(Optional.empty());
-        when(currentPersonService.resolveCurrentPerson()).thenReturn(director);
+        when(programEnrollmentRepository.getReferenceById(10L)).thenReturn(enrollment);
+        when(entityManager.getReference(Person.class, 99L)).thenReturn(director);
         when(exemptionRepository.saveAndFlush(any(EnrollmentFeeExemption.class))).thenAnswer(inv -> inv.getArgument(0));
 
-        EnrollmentFeeExemption saved = grantService.grant(10L, request(2));
+        grant(2);
+        ArgumentCaptor<EnrollmentFeeExemption> captor = ArgumentCaptor.forClass(EnrollmentFeeExemption.class);
+        verify(exemptionRepository).saveAndFlush(captor.capture());
+        EnrollmentFeeExemption saved = captor.getValue();
 
         assertThat(saved.getReason()).isEqualTo(REASON);
         assertThat(saved.getSlot()).isEqualTo(2);
@@ -132,7 +130,7 @@ class EnrollmentFeeExemptionServicesTest {
     void grantFailsWhenProgramEnrollmentDoesNotExist() {
         when(programEnrollmentRepository.findById(10L)).thenReturn(Optional.empty());
 
-        assertThatThrownBy(() -> grantService.grant(10L, request(1))).isInstanceOf(ProgramEnrollmentNotFoundException.class);
+        assertThatThrownBy(() -> grant(1)).isInstanceOf(ProgramEnrollmentNotFoundException.class);
         verify(exemptionRepository, never()).saveAndFlush(any());
     }
 
@@ -141,7 +139,7 @@ class EnrollmentFeeExemptionServicesTest {
         givenEnrollmentAndTemplate();
         givenTerms(1, false);
 
-        assertThatThrownBy(() -> grantService.grant(10L, request(1))).isInstanceOf(EnrollmentFeeExemptionNotNeededException.class);
+        assertThatThrownBy(() -> grant(1)).isInstanceOf(EnrollmentFeeExemptionNotNeededException.class);
         verify(exemptionRepository, never()).saveAndFlush(any());
     }
 
@@ -152,7 +150,7 @@ class EnrollmentFeeExemptionServicesTest {
         when(exemptionRepository.findByProgramEnrollmentIdAndTemplateIdAndSlotAndRevokedAtIsNull(10L, 20L, 1))
                 .thenReturn(Optional.of(activeExemption()));
 
-        assertThatThrownBy(() -> grantService.grant(10L, request(1))).isInstanceOf(EnrollmentFeeExemptionAlreadyExistsException.class);
+        assertThatThrownBy(() -> grant(1)).isInstanceOf(EnrollmentFeeExemptionAlreadyExistsException.class);
         verify(exemptionRepository, never()).saveAndFlush(any());
     }
 
@@ -161,10 +159,11 @@ class EnrollmentFeeExemptionServicesTest {
         givenEnrollmentAndTemplate();
         givenTerms(1, true);
         when(exemptionRepository.findByProgramEnrollmentIdAndTemplateIdAndSlotAndRevokedAtIsNull(10L, 20L, 1)).thenReturn(Optional.empty());
-        when(currentPersonService.resolveCurrentPerson()).thenReturn(director);
+        when(programEnrollmentRepository.getReferenceById(10L)).thenReturn(enrollment);
+        when(entityManager.getReference(Person.class, 99L)).thenReturn(director);
         when(exemptionRepository.saveAndFlush(any(EnrollmentFeeExemption.class))).thenThrow(new DataIntegrityViolationException("dup"));
 
-        assertThatThrownBy(() -> grantService.grant(10L, request(1))).isInstanceOf(EnrollmentFeeExemptionAlreadyExistsException.class);
+        assertThatThrownBy(() -> grant(1)).isInstanceOf(EnrollmentFeeExemptionAlreadyExistsException.class);
         verify(eventPublisher, never()).publishEvent(any(Object.class));
     }
 
@@ -172,9 +171,9 @@ class EnrollmentFeeExemptionServicesTest {
     void revokeMarksExemptionRevokedWithActorTimestampAndNotes() {
         EnrollmentFeeExemption exemption = activeExemption();
         when(exemptionRepository.findById(5L)).thenReturn(Optional.of(exemption));
-        when(currentPersonService.resolveCurrentPerson()).thenReturn(director);
+        when(entityManager.getReference(Person.class, 99L)).thenReturn(director);
 
-        revokeService.revoke(5L, "Se regularizo el pago");
+        registrar.registerRevocation(5L, "Se regularizo el pago", 99L, null);
 
         assertThat(exemption.isActive()).isFalse();
         assertThat(exemption.getRevokedBy()).isSameAs(director);
@@ -188,7 +187,7 @@ class EnrollmentFeeExemptionServicesTest {
     void revokeFailsWhenExemptionDoesNotExist() {
         when(exemptionRepository.findById(5L)).thenReturn(Optional.empty());
 
-        assertThatThrownBy(() -> revokeService.revoke(5L, null)).isInstanceOf(EnrollmentFeeExemptionNotFoundException.class);
+        assertThatThrownBy(() -> registrar.registerRevocation(5L, null, 99L, null)).isInstanceOf(EnrollmentFeeExemptionNotFoundException.class);
     }
 
     @Test
@@ -196,9 +195,9 @@ class EnrollmentFeeExemptionServicesTest {
         EnrollmentFeeExemption exemption = activeExemption();
         exemption.setRevokedAt(NOW.minusDays(1));
         when(exemptionRepository.findById(5L)).thenReturn(Optional.of(exemption));
-        when(currentPersonService.resolveCurrentPerson()).thenReturn(director);
+        when(entityManager.getReference(Person.class, 99L)).thenReturn(director);
 
-        assertThatThrownBy(() -> revokeService.revoke(5L, null)).isInstanceOf(EnrollmentFeeExemptionAlreadyRevokedException.class);
+        assertThatThrownBy(() -> registrar.registerRevocation(5L, null, 99L, null)).isInstanceOf(EnrollmentFeeExemptionAlreadyRevokedException.class);
         verify(exemptionRepository, never()).saveAndFlush(any());
         verify(eventPublisher, never()).publishEvent(any(Object.class));
     }
@@ -207,10 +206,10 @@ class EnrollmentFeeExemptionServicesTest {
     void revokeTranslatesConcurrentRevocationIntoAlreadyRevoked() {
         EnrollmentFeeExemption exemption = activeExemption();
         when(exemptionRepository.findById(5L)).thenReturn(Optional.of(exemption));
-        when(currentPersonService.resolveCurrentPerson()).thenReturn(director);
+        when(entityManager.getReference(Person.class, 99L)).thenReturn(director);
         when(exemptionRepository.saveAndFlush(exemption)).thenThrow(new ObjectOptimisticLockingFailureException(EnrollmentFeeExemption.class, 5L));
 
-        assertThatThrownBy(() -> revokeService.revoke(5L, null)).isInstanceOf(EnrollmentFeeExemptionAlreadyRevokedException.class);
+        assertThatThrownBy(() -> registrar.registerRevocation(5L, null, 99L, null)).isInstanceOf(EnrollmentFeeExemptionAlreadyRevokedException.class);
         verify(eventPublisher, never()).publishEvent(any(Object.class));
     }
 }

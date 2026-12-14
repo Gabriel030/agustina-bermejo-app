@@ -347,6 +347,7 @@ export const DOMAIN_ERROR_MESSAGES = {
   PROSPECT_ASSIGNEE_NOT_ELIGIBLE: 'Esa persona no puede ser responsable de un interesado.',
   PROSPECT_ALREADY_ASSIGNED: 'Otra persona ya tomó este interesado. Recargá para ver quién es su responsable.',
   PROSPECT_TASK_NOT_FOUND: 'No se encontró la tarea.',
+  PROSPECT_LIST_SORT_INVALID: 'No se puede ordenar el listado por esa columna.',
   SESSION_FULL: 'La charla no tiene lugares disponibles.',
   ADMISSION_FEE_AWAITING_PAYMENT: 'El arancel de admisión está pendiente de pago.',
   ALREADY_ENROLLED_IN_COURSE: 'Ya estás inscripto en este curso.',

@@ -17,6 +17,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Clock;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.Collection;
 import java.util.OptionalInt;
 import java.util.Set;
@@ -46,13 +47,22 @@ public class DebtBlockGuardPortAdapter implements DebtBlockGuardPort {
     }
 
     @Override
+    public void verifyAllowedInTerm(Long studentId, DebtBlockContext context, DebtBlockOverride override, Long termId) {
+        verifyAllowedInTermWhilePaying(studentId, context, override, termId, Set.of());
+    }
+
+    @Override
     public void verifyAllowedWhilePaying(Long studentId, DebtBlockContext context, DebtBlockOverride override, Collection<Long> invoiceIdsBeingPaid) {
+        verifyAllowedInTermWhilePaying(studentId, context, override, null, invoiceIdsBeingPaid);
+    }
+
+    private void verifyAllowedInTermWhilePaying(Long studentId, DebtBlockContext context, DebtBlockOverride override, Long termId, Collection<Long> invoiceIdsBeingPaid) {
         if (billingMode.currentMode() != BillingMode.FULL || override.mode() == DebtBlockMode.NEVER) {
             return;
         }
         DebtBlockRule rule = ruleRepository.findById(context).orElse(null);
         OptionalInt allowed = allowedOverdueDocuments(rule, override);
-        if (allowed.isEmpty() || exceptionRepository.existsByStudentIdAndContextAndRevokedAtIsNull(studentId, context)) {
+        if (allowed.isEmpty() || exceptionRepository.existsInEffect(studentId, context, termId, LocalDateTime.now(clock))) {
             return;
         }
         int overdue = overdueDebtFinder.countOverdueDocumentsCountingPendingReceipts(studentId, LocalDate.now(clock),

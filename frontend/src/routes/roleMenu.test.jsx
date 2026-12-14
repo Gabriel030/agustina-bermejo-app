@@ -254,6 +254,8 @@ describe('role menu manifest', () => {
       'Alumnos',
       'Solicitudes de ingreso',
       'Listas de espera',
+      'Resumen',
+      'Tablero',
       'Interesados',
       'Mis tareas',
       'Reuniones informativas',
