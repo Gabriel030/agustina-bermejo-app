@@ -137,12 +137,18 @@ emulate_diagnostic() {
 }
 
 new_scenario real-diagnostic
+latest_threshold="$(grep -oE '^select :current_version < [0-9]+' "$checks_sql" | awk '{print $NF}' | sort -n | tail -n 1)"
 emulate_diagnostic 527 > "$scenario/at527.txt"
 emulate_diagnostic 500 > "$scenario/at500.txt"
-emulate_diagnostic 528 > "$scenario/at528.txt"
-expect "real SQL at V527 is destructive only because of V528" 'diagnostic_marks_destructive "$scenario/at527.txt" && [ "$(grep -c "\[DESTRUCTIVO\]" "$scenario/at527.txt")" -eq 1 ] && grep "\[DESTRUCTIVO\]" "$scenario/at527.txt" | grep -q "\[V528\]"'
-expect "real SQL with V528 applied is not destructive although the always-on V470 blocks say ABORTA" '! diagnostic_marks_destructive "$scenario/at528.txt" && grep -q "V470 ABORTA" "$scenario/at528.txt"'
-expect "real SQL at V500 lists non-destructive pending blocks without flagging them" 'grep -q "\[V508\]\|\[V507/V508\]" "$scenario/at500.txt" && [ "$(grep "\[DESTRUCTIVO\]" "$scenario/at500.txt" | grep -vc "\[V528\]")" -eq 0 ]'
+emulate_diagnostic "$latest_threshold" > "$scenario/atlatest.txt"
+
+destructive_below() {
+  grep '\[DESTRUCTIVO\]' "$1" | grep -oE '\[V[0-9]+' | tr -d '[V' | awk -v limit="$2" '$1 < limit' | wc -l
+}
+
+expect "real SQL at V527 flags V528 and no older block as destructive" 'diagnostic_marks_destructive "$scenario/at527.txt" && grep "\[DESTRUCTIVO\]" "$scenario/at527.txt" | grep -q "\[V528\]" && [ "$(destructive_below "$scenario/at527.txt" 528)" -eq 0 ]'
+expect "real SQL with every migration applied is not destructive although the always-on V470 blocks say ABORTA" '! diagnostic_marks_destructive "$scenario/atlatest.txt" && grep -q "V470 ABORTA" "$scenario/atlatest.txt"'
+expect "real SQL at V500 lists non-destructive pending blocks without flagging them" 'grep -q "\[V508\]\|\[V507/V508\]" "$scenario/at500.txt" && [ "$(destructive_below "$scenario/at500.txt" 528)" -eq 0 ]'
 expect "real SQL from an empty base flags the old destructive blocks" '[ "$(emulate_diagnostic 0 | grep -c "\[DESTRUCTIVO\]")" -ge 12 ]'
 
 new_scenario happy

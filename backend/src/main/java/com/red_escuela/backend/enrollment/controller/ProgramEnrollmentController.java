@@ -6,9 +6,12 @@ import com.red_escuela.backend.enrollment.dto.ProgramEnrollmentResponse;
 import com.red_escuela.backend.enrollment.dto.ProgramProgressResponse;
 import com.red_escuela.backend.enrollment.dto.SubjectAttendanceSummaryResponse;
 import com.red_escuela.backend.enrollment.service.ProgramEnrollmentService;
+import com.red_escuela.backend.enrollment.usecase.ChangeEnrollmentBillingYear;
 import com.red_escuela.backend.identity.specialist.CurrentPersonService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
+import com.red_escuela.backend.shared.module.BillingMode;
+import com.red_escuela.backend.shared.module.RequiresModule;
 import com.red_escuela.backend.shared.permission.RequiresPermission;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -23,8 +26,11 @@ import java.util.List;
 public class ProgramEnrollmentController {
     private final ProgramEnrollmentService programEnrollmentService;
     private final CurrentPersonService currentPersonService;
+    private final ChangeEnrollmentBillingYear changeBillingYear;
 
-    public ProgramEnrollmentController(ProgramEnrollmentService programEnrollmentService, CurrentPersonService currentPersonService) {
+    public ProgramEnrollmentController(ProgramEnrollmentService programEnrollmentService, CurrentPersonService currentPersonService,
+                                       ChangeEnrollmentBillingYear changeBillingYear) {
+        this.changeBillingYear = changeBillingYear;
         this.programEnrollmentService = programEnrollmentService;
         this.currentPersonService = currentPersonService;
     }
@@ -60,9 +66,10 @@ public class ProgramEnrollmentController {
         return programEnrollmentService.attendanceSummaryBySubject(id);
     }
 
+    @RequiresModule(value = RequiresModule.BILLING, minMode = BillingMode.FULL)
     @PostMapping("/program-enrollments/{id}/advance-billing-year")
     @RequiresPermission(code = "enrollment.advance_billing_year")
     public ProgramEnrollmentResponse advanceAcademicYear(@PathVariable Long id, @Valid @RequestBody AdvanceBillingYearRequest request) {
-        return ProgramEnrollmentResponse.from(programEnrollmentService.advanceAcademicYear(id, request.templateId()));
+        return changeBillingYear.change(id, request.templateId());
     }
 }

@@ -1,7 +1,7 @@
 import { generatePath, matchRoutes, useLocation, useParams, useSearchParams } from 'react-router-dom';
-import { useMiInscripcion, useMisCursos, useMisMatriculaciones, useMyCourseEnrollment } from '@/features/enrollment';
-import { useComisionesDictadas } from '@/features/academic-structure';
-import { useConfiguracionComision, useConfiguracionComisionStaff } from '@/features/evaluation';
+import { useMiInscripcion, useMisCursos, useMisMatriculaciones, useMyCourseEnrollment } from '@/features/enrollment/hooks/useStudentEnrollment';
+import { useComisionesDictadas } from '@/features/academic-structure/hooks/useTeachingSections';
+import { useConfiguracionComision, useConfiguracionComisionStaff } from '@/features/evaluation/hooks/useEvaluationConfig';
 import { useLegajoAlumno } from '@/features/identity/hooks/useLegajoAlumno';
 import { useLegajoPersonal } from '@/features/identity/hooks/useLegajoPersonal';
 import { Skeleton } from '@/components/Skeleton';

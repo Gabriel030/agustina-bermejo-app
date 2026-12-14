@@ -83,6 +83,16 @@ const ACTIONS = {
   LISTING_EXPORTED: ['Listado exportado', 'neutral'],
   SUBJECT_DEBT_BLOCK_CHANGED: ['Bloqueo por deuda de una materia modificado', 'accent'],
   PROSPECT_FOLLOW_UP_CHANGED: ['Seguimiento de un interesado modificado', 'accent'],
+  PROSPECT_CONTACT_REGISTERED: ['Contacto con un interesado registrado', 'accent'],
+  PROSPECT_TASK_CREATED: ['Tarea de un interesado creada', 'accent'],
+  PROSPECT_TASK_COMPLETED: ['Tarea de un interesado completada', 'success'],
+  PROSPECT_CLAIMED: ['Interesado tomado por un responsable', 'accent'],
+  PROSPECT_APPLICATION_STARTED: ['Solicitud de ingreso iniciada para un interesado', 'accent'],
+  DISCOUNT_BUDGET_CREATED: ['Presupuesto de descuentos creado', 'accent'],
+  DISCOUNT_BUDGET_LIMIT_CHANGED: ['Tope de un presupuesto de descuentos modificado', 'accent'],
+  DISCOUNT_BUDGET_ENTRY_RECORDED: ['Movimiento de un presupuesto de descuentos registrado', 'accent'],
+  DEBT_BLOCK_EXCEPTION_EXPIRED: ['Habilitación al bloqueo por deuda vencida', 'neutral'],
+  ENROLLMENT_BILLING_TEMPLATE_CHANGED: ['Plantilla de cobro de una inscripción cambiada', 'warning'],
 };
 
 const ENTITIES = {
@@ -115,9 +125,13 @@ const ENTITIES = {
   DEBT_BLOCK_EXCEPTION: 'Habilitación al bloqueo por deuda',
   STUDENT_LISTING: 'Padrón de alumnos',
   PROSPECT_LISTING: 'Listado de interesados',
+  DISCOUNT_BUDGET: 'Presupuesto de descuentos',
+  DISCOUNT_BUDGET_ENTRY: 'Movimiento de presupuesto de descuentos',
   PROGRAM_APPLICATION_LISTING: 'Solicitudes de ingreso',
   SUBJECT: 'Materia',
   PROSPECT_FOLLOW_UP: 'Seguimiento de un interesado',
+  PROSPECT_CONTACT: 'Contacto con un interesado',
+  PROSPECT_TASK: 'Tarea de un interesado',
 };
 
 const ROLES = {

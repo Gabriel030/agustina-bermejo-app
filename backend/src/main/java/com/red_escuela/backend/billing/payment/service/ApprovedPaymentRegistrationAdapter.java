@@ -31,6 +31,7 @@ import java.util.UUID;
 @Component
 public class ApprovedPaymentRegistrationAdapter implements ApprovedPaymentRegistrationPort {
     private static final String APPROVED_RAW_STATUS = "approved";
+    private static final StatusChangeActor MERCADO_PAGO_WEBHOOK_ACTOR = StatusChangeActor.ofProcess("MERCADO_PAGO_WEBHOOK");
 
     private final BillingOperationPipeline pipeline;
     private final RegisterGatewayPaymentOperation gatewayOperation;
@@ -113,7 +114,7 @@ public class ApprovedPaymentRegistrationAdapter implements ApprovedPaymentRegist
         Set<Long> programAdmissionInvoiceIds = invoice.programAdmission() ? Set.of(reportedInvoiceId) : Set.of();
         RegisterGatewayPaymentCommand command = new RegisterGatewayPaymentCommand(invoice.studentCurrentAccountId(), reportedInvoiceId, programAdmissionInvoiceIds,
                 amount, PaymentGatewayCode.MERCADO_PAGO, new CardPaymentDetails(cardType, installments, null), mercadoPagoPaymentId,
-                new GatewayRawStatus(APPROVED_RAW_STATUS, null), StatusChangeActor.ofPerson(invoice.ownerPersonId()));
+                new GatewayRawStatus(APPROVED_RAW_STATUS, null), MERCADO_PAGO_WEBHOOK_ACTOR, invoice.ownerPersonId());
         return pipeline.runOperation(gatewayOperation, command).resultOrThrowIfAwaitingAuthorization(requestId -> new IllegalStateException("Unexpected authorization request " + requestId)).paymentId();
     }
 

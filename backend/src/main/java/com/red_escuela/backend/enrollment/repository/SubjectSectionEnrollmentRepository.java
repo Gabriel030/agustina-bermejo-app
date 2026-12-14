@@ -141,6 +141,30 @@ public interface SubjectSectionEnrollmentRepository extends JpaRepository<Subjec
             @Param("subjectIds") java.util.Collection<Long> subjectIds,
             @Param("statuses") java.util.Collection<EnrollmentStatus> statuses);
 
+    interface StatusMatrixCourseworkRow {
+        Long getProgramEnrollmentId();
+
+        Long getSubjectId();
+
+        Long getEnrollmentId();
+
+        EnrollmentStatus getStatus();
+
+        com.red_escuela.backend.shared.domain.Grade getFinalScore();
+
+        java.time.LocalDate getFinalScoreDate();
+    }
+
+    @Query("""
+            select e.programEnrollment.id as programEnrollmentId, e.subjectSection.subject.id as subjectId,
+                   e.id as enrollmentId, e.status as status, e.finalScore as finalScore,
+                   e.finalScoreDate as finalScoreDate
+            from SubjectSectionEnrollment e
+            where e.programEnrollment.plan.id = :planId and e.status in :statuses
+            """)
+    List<StatusMatrixCourseworkRow> findStatusMatrixCourseworkRows(@Param("planId") Long planId,
+            @Param("statuses") java.util.Collection<EnrollmentStatus> statuses);
+
     interface CurriculumProgressRow {
         Long getEnrollmentId();
 

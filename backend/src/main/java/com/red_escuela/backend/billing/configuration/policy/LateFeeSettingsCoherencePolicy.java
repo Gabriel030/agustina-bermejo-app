@@ -8,7 +8,7 @@ import com.red_escuela.backend.shared.domain.policy.PolicyVerdict;
 
 import java.math.BigDecimal;
 
-@PolicyRule(violationCodes = "INVALID_LATE_PAYMENT_SETTINGS", decisions = {"D-061", "D-147", "D-149", "D-239", "D-330"})
+@PolicyRule(violationCodes = "INVALID_LATE_PAYMENT_SETTINGS", decisions = {"D-061", "D-147", "D-149", "D-239", "D-330", "D-561"})
 public final class LateFeeSettingsCoherencePolicy implements Policy<LatePaymentTerms> {
     private static final String CODE = "INVALID_LATE_PAYMENT_SETTINGS";
     private static final int MAX_RATE_FRACTION_DECIMALS = 4;
