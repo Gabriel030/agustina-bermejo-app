@@ -173,6 +173,11 @@
         "identity.read_staff"
       ]
     },
+    "reportes": {
+      "codes": [
+        "reports.read"
+      ]
+    },
     "plantilla-de-certificados": {
       "codes": [
         "certificate.templates_view"

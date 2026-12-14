@@ -10,6 +10,12 @@ const EGRESS_MARKERS = [
   'registryNumber',
 ];
 
+const REPORT_TEXT_FIELDS = [
+  { name: 'instituteName', label: 'Nombre del instituto', max: 120, required: true },
+  { name: 'title', label: 'Título del reporte', max: 80, required: true },
+  { name: 'footerLegend', label: 'Leyenda al pie', max: 240, multiline: true },
+];
+
 export const TEMPLATE_TABS = [
   { value: 'PROGRAM', label: 'Egreso carrera', group: 'EGRESS', kind: true, signatoryDocumentType: 'GRADUATION_APPROVAL', documentName: 'Certificado de egreso de carrera', markers: EGRESS_MARKERS },
   { value: 'COURSE', label: 'Egreso curso', group: 'EGRESS', kind: true, signatoryDocumentType: 'GRADUATION_APPROVAL', documentName: 'Certificado de egreso de curso', markers: EGRESS_MARKERS },
@@ -41,11 +47,13 @@ export const TEMPLATE_TABS = [
     signatoryDocumentType: 'APPROVED_SUBJECTS_CERTIFICATE',
     documentName: 'Constancia de materias aprobadas',
   },
+  { value: 'REPORT', label: 'Reportes', group: 'REPORTS', signatoryDocumentType: 'REPORT', documentName: 'Reporte', textFields: REPORT_TEXT_FIELDS },
 ];
 
 export const TEMPLATE_GROUPS = [
   { value: 'EGRESS', label: 'Egresos' },
   { value: 'DOCUMENTS', label: 'Constancias' },
+  { value: 'REPORTS', label: 'Reportes' },
 ];
 
 export function tabOf(value) {
@@ -80,7 +88,9 @@ const DOCUMENT_TEXT_FIELDS = [
 export const TEXT_FIELDS = EGRESS_TEXT_FIELDS;
 
 export function textFieldsOf(value) {
-  return tabOf(value).kind ? EGRESS_TEXT_FIELDS : DOCUMENT_TEXT_FIELDS;
+  const tab = tabOf(value);
+  if (tab.textFields) return tab.textFields;
+  return tab.kind ? EGRESS_TEXT_FIELDS : DOCUMENT_TEXT_FIELDS;
 }
 
 export function markersOf(value, allowedMarkers) {

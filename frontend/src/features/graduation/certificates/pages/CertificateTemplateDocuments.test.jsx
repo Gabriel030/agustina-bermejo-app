@@ -83,9 +83,39 @@ describe('CertificateTemplateEditor document tabs', () => {
     const select = screen.getByLabelText('Documento');
     const groups = within(select).getAllByRole('group');
 
-    expect(tabs).toEqual(['Egreso carrera', 'Egreso curso', 'Alumno regular', 'Inscripción a examen', 'Examen rendido', 'Materias aprobadas']);
-    expect(groups.map((group) => group.getAttribute('label'))).toEqual(['Egresos', 'Constancias']);
+    expect(tabs).toEqual(['Egreso carrera', 'Egreso curso', 'Alumno regular', 'Inscripción a examen', 'Examen rendido', 'Materias aprobadas', 'Reportes']);
+    expect(groups.map((group) => group.getAttribute('label'))).toEqual(['Egresos', 'Constancias', 'Reportes']);
     expect(within(groups[1]).getAllByRole('option')).toHaveLength(4);
+    expect(within(groups[2]).getAllByRole('option')).toHaveLength(1);
+  });
+
+  it('edits the report template with only its name, title and footer', async () => {
+    const user = userEvent.setup({ delay: null });
+    server.use(
+      http.get(`${API}/certificate-templates/documents/REPORT`, () =>
+        HttpResponse.json(documentTemplate('REPORT', { published: certificateTemplateVersion({ content: certificateTemplateContent({ instituteName: 'INSTITUTO AGUSTINA BERMEJO', title: 'REPORTE' }) }) })),
+      ),
+    );
+    const saved = captureDocumentDraft();
+    renderPage();
+
+    await user.click(await screen.findByRole('tab', { name: 'Reportes' }));
+
+    const title = await screen.findByLabelText('Título del reporte');
+    expect(title).toHaveValue('REPORTE');
+    expect(screen.getByLabelText('Nombre del instituto')).toHaveValue('INSTITUTO AGUSTINA BERMEJO');
+    expect(screen.getByLabelText('Leyenda al pie')).toBeInTheDocument();
+    expect(screen.queryByLabelText('Texto principal')).not.toBeInTheDocument();
+    expect(screen.queryByLabelText('Rótulo del QR')).not.toBeInTheDocument();
+    expect(screen.getByText('{issuedOn}')).toBeInTheDocument();
+
+    await user.clear(title);
+    await user.type(title, 'REPORTE ANUAL');
+    await user.click(screen.getByRole('button', { name: 'Guardar borrador' }));
+
+    await waitFor(() => expect(saved).toHaveLength(1));
+    expect(saved[0].documentType).toBe('REPORT');
+    expect(saved[0].body.content.title).toBe('REPORTE ANUAL');
   });
 
   it('switches the document from the select', async () => {

@@ -12,6 +12,7 @@ export const DOCUMENT_TYPE_OPTIONS = [
   { value: 'APPROVED_SUBJECTS_CERTIFICATE', label: 'Constancia de materias aprobadas' },
   { value: 'EXAM_REGISTRATION_CERTIFICATE', label: 'Constancia de inscripción a examen' },
   { value: 'EXAM_CERTIFICATE', label: 'Constancia de examen' },
+  { value: 'REPORT', label: 'Reportes' },
 ];
 
 const TEMPLATE_STATUS_LABEL = { PUBLISHED: 'Publicada', DRAFT: 'Borrador' };

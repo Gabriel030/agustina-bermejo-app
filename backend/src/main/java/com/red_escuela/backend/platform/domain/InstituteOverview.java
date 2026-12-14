@@ -10,9 +10,11 @@ public record InstituteOverview(
         String appVersion,
         LocalDateTime lastSeenAt,
         InstituteConnectionState connectionState,
-        List<ReportedModule> modules) {
+        List<ReportedModule> modules,
+        List<PendingFeatureChange> pendingChanges) {
 
     public InstituteOverview {
         modules = List.copyOf(modules);
+        pendingChanges = List.copyOf(pendingChanges);
     }
 }

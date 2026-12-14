@@ -6,6 +6,7 @@ import { routes as attendance } from '@/features/attendance/routes';
 import { routes as evaluation } from '@/features/evaluation/routes';
 import { routes as billing } from '@/features/billing/routes';
 import { routes as graduation } from '@/features/graduation/routes';
+import { routes as reports } from '@/features/reports/routes';
 import { routes as announcements } from '@/features/announcements/routes';
 import { routes as broadcasts } from '@/features/broadcasts/routes';
 import { routes as notifications } from '@/features/notifications/routes';
@@ -28,6 +29,7 @@ export const FEATURE_ROUTES = {
   evaluation,
   billing,
   graduation,
+  reports,
   announcements,
   broadcasts,
   notifications,

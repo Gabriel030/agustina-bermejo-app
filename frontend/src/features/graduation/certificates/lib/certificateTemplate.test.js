@@ -42,7 +42,9 @@ describe('certificateTemplate lib', () => {
     expect(templatePath('PROGRAM')).toBe('/certificate-templates/PROGRAM');
     expect(templatePath('COURSE')).toBe('/certificate-templates/COURSE');
     expect(templatePath('EXAM_CERTIFICATE')).toBe('/certificate-templates/documents/EXAM_CERTIFICATE');
-    expect(TEMPLATE_TABS).toHaveLength(6);
+    expect(TEMPLATE_TABS).toHaveLength(7);
+    expect(templatePath('REPORT')).toBe('/certificate-templates/documents/REPORT');
+    expect(tabOf('REPORT').signatoryDocumentType).toBe('REPORT');
     expect(tabOf('APPROVED_SUBJECTS_CERTIFICATE').signatoryDocumentType).toBe('APPROVED_SUBJECTS_CERTIFICATE');
     expect(tabOf('PROGRAM').signatoryDocumentType).toBe('GRADUATION_APPROVAL');
   });
@@ -54,6 +56,11 @@ describe('certificateTemplate lib', () => {
     expect(textFieldsOf('EXAM_CERTIFICATE').find((field) => field.name === 'introText')).toMatchObject({ label: 'Texto principal', max: 240 });
     expect(textFieldsOf('EXAM_CERTIFICATE').map((field) => field.name)).not.toContain('dictationText');
     expect(textFieldsOf('PROGRAM').map((field) => field.name)).toContain('dictationText');
+  });
+
+  it('limits the report template to its name, title and footer', () => {
+    expect(textFieldsOf('REPORT').map((field) => field.name)).toEqual(['instituteName', 'title', 'footerLegend']);
+    expect(textFieldsOf('REPORT').find((field) => field.name === 'title')).toMatchObject({ label: 'Título del reporte', required: true });
   });
 
   it('sends blank texts as null and the signers as null', () => {

@@ -99,7 +99,7 @@ describe('TopNavGridPanel', () => {
     await user.keyboard('{ArrowDown}');
     expect(row('Cursada')).toHaveFocus();
     await user.keyboard('{End}');
-    expect(row('Egresos y certificados')).toHaveFocus();
+    expect(row('Reportes')).toHaveFocus();
     await user.keyboard('{Home}');
     expect(row('Oferta y períodos')).toHaveFocus();
 

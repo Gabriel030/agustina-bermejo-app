@@ -77,6 +77,7 @@ class ForeignKeyIndexCoverageTest {
         accepted.put("platform_institute.created_by_id", AUDIT_ACTOR);
         accepted.put("platform_institute_credential.created_by_id", AUDIT_ACTOR);
         accepted.put("platform_institute_credential.institute_id", PENDING_USAGE_REVIEW);
+        accepted.put("platform_institute_feature_change.requested_by_id", AUDIT_ACTOR);
         accepted.put("authorization_request.decided_by_id", AUDIT_ACTOR);
         accepted.put("authorization_request.requested_by_id", AUDIT_ACTOR);
         accepted.put("authorization_request_status_change.actor_person_id", AUDIT_ACTOR);

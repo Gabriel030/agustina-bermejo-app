@@ -28,6 +28,10 @@ public class PanelSyncSchedule {
         nextAttemptAt = now.plus(clamp(requestedInterval));
     }
 
+    public synchronized void expedite(Instant now) {
+        nextAttemptAt = now;
+    }
+
     public synchronized void recordFailure(Instant now) {
         consecutiveFailures++;
         long multiplier = 1L << Math.min(consecutiveFailures - 1, 20);

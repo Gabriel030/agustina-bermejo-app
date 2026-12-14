@@ -15,7 +15,7 @@ public class PanelSyncJob {
         this.synchronizer = synchronizer;
     }
 
-    @Scheduled(fixedDelayString = "PT30S", initialDelayString = "PT30S", zone = "${app.timezone}")
+    @Scheduled(fixedDelayString = "${app.platform.panel-client.tick:PT30S}", initialDelayString = "${app.platform.panel-client.initial-delay:PT30S}", zone = "${app.timezone}")
     @SchedulerLock(name = "PanelSyncJob", lockAtMostFor = "PT2M", lockAtLeastFor = "PT5S")
     public void run() {
         synchronizer.synchronizeIfDue();
