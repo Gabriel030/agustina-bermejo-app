@@ -4,6 +4,8 @@ const Resumen = lazyPage(() => import('@/features/crm/pages/Resumen'), 'Resumen'
 const Tablero = lazyPage(() => import('@/features/crm/pages/Tablero'), 'Tablero');
 const Interesados = lazyPage(() => import('@/features/crm/pages/Interesados'), 'Interesados');
 const MisTareas = lazyPage(() => import('@/features/crm/pages/MisTareas'), 'MisTareas');
+const Presupuesto = lazyPage(() => import('@/features/crm/pages/Presupuesto'), 'Presupuesto');
+const PresupuestoDetalle = lazyPage(() => import('@/features/crm/pages/PresupuestoDetalle'), 'PresupuestoDetalle');
 
 const CRM_ROLES = ['preceptor', 'administrativo', 'director', 'subdirector'];
 
@@ -15,5 +17,7 @@ export const routes = {
     { roles: CRM_ROLES, path: 'crm/tablero', trail: [['CRM'], ['Tablero']], element: <Tablero /> },
     { roles: CRM_ROLES, path: 'crm/interesados', trail: [['CRM'], ['Interesados']], element: <Interesados /> },
     { roles: CRM_ROLES, path: 'crm/mis-tareas', trail: [['CRM'], ['Mis tareas']], element: <MisTareas /> },
+    { roles: CRM_ROLES, path: 'crm/presupuesto', trail: [['CRM'], ['Presupuesto']], element: <Presupuesto /> },
+    { roles: CRM_ROLES, path: 'crm/presupuesto/:budgetId', trail: [['CRM'], ['Presupuesto', 'crm/presupuesto'], ['Movimientos']], element: <PresupuestoDetalle /> },
   ],
 };

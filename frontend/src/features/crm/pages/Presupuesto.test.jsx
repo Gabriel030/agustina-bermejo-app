@@ -1,0 +1,239 @@
+import { describe, expect, it, vi } from 'vitest';
+import { screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { http, HttpResponse } from 'msw';
+import { server } from '@/test/mocks/server';
+import { renderWithProviders } from '@/test/renderWithProviders';
+import { errorBody } from '@/test/fixtures/errors';
+import { Presupuesto } from '@/features/crm/pages/Presupuesto';
+
+vi.mock('@/hooks/useMediaQuery', () => ({ useMediaQuery: vi.fn(() => false) }));
+
+const API = 'http://localhost:8080';
+const money = (amount) => ({ amount, currency: 'ARS' });
+
+function budget(patch) {
+  return {
+    id: 1,
+    category: 'ENROLLMENT_FEE',
+    year: 2026,
+    quarter: 4,
+    periodStart: '2026-10-01',
+    periodEnd: '2026-12-31',
+    limit: money('1200000.00'),
+    reserved: money('240000.00'),
+    consumed: money('560000.00'),
+    exceeded: money('0.00'),
+    remaining: money('400000.00'),
+    version: 3,
+    createdByPersonId: 7,
+    createdByName: 'Paz, Lucía',
+    createdAt: '2026-10-01T10:00:00Z',
+    ...patch,
+  };
+}
+
+const matricula = budget({});
+const becas = budget({
+  id: 2,
+  category: 'SCHOLARSHIP_INSTALLMENTS',
+  limit: money('4800000.00'),
+  reserved: money('1200000.00'),
+  consumed: money('3600000.00'),
+  exceeded: money('450000.00'),
+  remaining: money('0.00'),
+});
+
+const facets = {
+  total: 2,
+  category: [
+    { value: 'ENROLLMENT_FEE', count: 1 },
+    { value: 'SCHOLARSHIP_INSTALLMENTS', count: 1 },
+  ],
+  year: [{ value: 2026, count: 2 }],
+  quarter: [{ value: 4, count: 2 }],
+};
+
+function page(items) {
+  return { items, page: 0, size: 25, totalElements: items.length };
+}
+
+function useBudgets({ manage = true, items = [matricula, becas], seen = [] } = {}) {
+  server.use(
+    http.get(`${API}/me/permissions`, () =>
+      HttpResponse.json({ permissionCodes: manage ? ['crm.read_budget', 'crm.manage_budget'] : ['crm.read_budget'] }),
+    ),
+    http.get(`${API}/discount-budgets`, ({ request }) => {
+      seen.push(new URL(request.url).searchParams);
+      return HttpResponse.json(page(items));
+    }),
+    http.get(`${API}/discount-budgets/facets`, () => HttpResponse.json(facets)),
+  );
+}
+
+function renderPage(route = '/director/crm/presupuesto?year=2026&quarter=4') {
+  return renderWithProviders(<Presupuesto />, { route });
+}
+
+describe('Presupuesto', () => {
+  it('shows the totals of the period and one row per category', async () => {
+    useBudgets();
+    renderPage();
+
+    const table = await screen.findByRole('table');
+    expect(await within(table).findByText('Matrícula')).toBeInTheDocument();
+    expect(within(table).getByText('Cuotas (beca)')).toBeInTheDocument();
+    expect(await screen.findByText('Tope total')).toBeInTheDocument();
+    expect(screen.getByText('Fuera del tope, aprobado por Dirección')).toBeInTheDocument();
+    expect(screen.getByText('Tope y saldo por categoría · Oct a dic 2026')).toBeInTheDocument();
+  });
+
+  it('writes the exact use of each budget in text and not only with color', async () => {
+    useBudgets();
+    renderPage();
+
+    const bar = await screen.findByRole('img', { name: /Matrícula: consumido/ });
+    expect(bar).toHaveAccessibleName(/por excepción/);
+    expect(screen.getAllByText('Consumido').length).toBeGreaterThan(0);
+    expect(screen.getByText('67 %')).toBeInTheDocument();
+  });
+
+  it('asks the API for the chosen period and sorts from the header', async () => {
+    const seen = [];
+    useBudgets({ seen });
+    renderPage();
+    await screen.findByText('Cuotas (beca)');
+
+    expect(seen.at(-1).getAll('years')).toEqual(['2026']);
+    expect(seen.at(-1).getAll('quarters')).toEqual(['4']);
+
+    await userEvent.click(screen.getByRole('button', { name: /^Saldo/ }));
+    await waitFor(() => expect(seen.at(-1).get('sort')).toBe('remaining,asc'));
+  });
+
+  it('filters by category from the column header', async () => {
+    const seen = [];
+    useBudgets({ seen });
+    renderPage();
+    await screen.findByText('Cuotas (beca)');
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Filtrar por categoría' }));
+    await userEvent.click(await screen.findByRole('checkbox', { name: /Matrícula/ }));
+    await waitFor(() => expect(seen.at(-1).getAll('categories')).toEqual(['SCHOLARSHIP_INSTALLMENTS']));
+  });
+
+  it('explains read-only mode and hides every write action', async () => {
+    useBudgets({ manage: false });
+    renderPage();
+
+    await screen.findByText('Cuotas (beca)');
+    expect(screen.getByText(/Tu rol puede ver esta pantalla pero no gestionarla/)).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Cargar presupuesto' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Editar tope/ })).not.toBeInTheDocument();
+    expect(screen.getAllByRole('link', { name: /Ver movimientos de/ })).toHaveLength(2);
+  });
+
+  it('shows an empty state that invites to load the first budget', async () => {
+    useBudgets({ items: [] });
+    renderPage();
+
+    expect(await screen.findByText('Todavía no hay presupuestos cargados')).toBeInTheDocument();
+    expect(screen.getByText('Cargá el tope de cada categoría para este trimestre.')).toBeInTheDocument();
+  });
+
+  it('shows the no-access state when the API answers 403', async () => {
+    server.use(
+      http.get(`${API}/me/permissions`, () => HttpResponse.json({ permissionCodes: ['crm.read_budget'] })),
+      http.get(`${API}/discount-budgets`, () => HttpResponse.json(errorBody('FORBIDDEN'), { status: 403 })),
+      http.get(`${API}/discount-budgets/facets`, () => HttpResponse.json(errorBody('FORBIDDEN'), { status: 403 })),
+    );
+    renderPage();
+
+    expect(await screen.findByText('No tenés acceso al CRM')).toBeInTheDocument();
+  });
+
+  it('shows an error state with retry when the list fails', async () => {
+    server.use(
+      http.get(`${API}/me/permissions`, () => HttpResponse.json({ permissionCodes: ['crm.read_budget'] })),
+      http.get(`${API}/discount-budgets`, () => HttpResponse.json(errorBody('INTERNAL_ERROR'), { status: 500 })),
+      http.get(`${API}/discount-budgets/facets`, () => HttpResponse.json(facets)),
+    );
+    renderPage();
+
+    expect(await screen.findByRole('button', { name: /Reintentar/ })).toBeInTheDocument();
+  });
+
+  it('creates a budget with the amount typed in Argentine format', async () => {
+    useBudgets({ items: [] });
+    const posted = [];
+    server.use(
+      http.post(`${API}/discount-budgets`, async ({ request }) => {
+        posted.push(await request.json());
+        return HttpResponse.json(matricula, { status: 201 });
+      }),
+    );
+    renderPage();
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Cargar presupuesto' }));
+    const dialog = await screen.findByRole('dialog');
+    expect(within(dialog).getByRole('button', { name: 'Guardar' })).toBeDisabled();
+    await userEvent.selectOptions(within(dialog).getByLabelText('Categoría'), 'COURSE');
+    await userEvent.type(within(dialog).getByLabelText('Tope en pesos'), '900.000,50');
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Guardar' }));
+
+    await waitFor(() => expect(posted).toEqual([{ category: 'COURSE', year: 2026, quarter: 4, limit: { amount: '900000.50', currency: 'ARS' } }]));
+  });
+
+  it('shows the reason when the period already has a budget for that category', async () => {
+    useBudgets({ items: [] });
+    server.use(
+      http.post(`${API}/discount-budgets`, () => HttpResponse.json(errorBody('DISCOUNT_BUDGET_PERIOD_OVERLAP'), { status: 409 })),
+    );
+    renderPage();
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Cargar presupuesto' }));
+    const dialog = await screen.findByRole('dialog');
+    await userEvent.selectOptions(within(dialog).getByLabelText('Categoría'), 'COURSE');
+    await userEvent.type(within(dialog).getByLabelText('Tope en pesos'), '1000');
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Guardar' }));
+
+    expect(await within(dialog).findByRole('alert')).toHaveTextContent('Ya existe un presupuesto para esa categoría y ese período.');
+  });
+
+  it('changes the limit sending the version it read', async () => {
+    useBudgets();
+    const sent = [];
+    server.use(
+      http.put(`${API}/discount-budgets/1`, async ({ request }) => {
+        sent.push(await request.json());
+        return HttpResponse.json(matricula);
+      }),
+    );
+    renderPage();
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Editar tope de Matrícula' }));
+    const dialog = await screen.findByRole('dialog');
+    const field = within(dialog).getByLabelText('Tope en pesos');
+    await userEvent.clear(field);
+    await userEvent.type(field, '1500000');
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Guardar' }));
+
+    await waitFor(() => expect(sent).toEqual([{ limit: { amount: '1500000.00', currency: 'ARS' }, version: 3 }]));
+  });
+
+  it('warns about a stale budget and blocks saving until reloaded', async () => {
+    useBudgets();
+    server.use(
+      http.put(`${API}/discount-budgets/1`, () => HttpResponse.json(errorBody('DISCOUNT_BUDGET_STALE'), { status: 409 })),
+    );
+    renderPage();
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Editar tope de Matrícula' }));
+    const dialog = await screen.findByRole('dialog');
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Guardar' }));
+
+    expect(await within(dialog).findByText('Otra persona modificó este presupuesto.')).toBeInTheDocument();
+    expect(within(dialog).getByRole('button', { name: 'Guardar' })).toBeDisabled();
+    expect(within(dialog).getByRole('button', { name: 'Recargar datos' })).toBeInTheDocument();
+  });
+});
