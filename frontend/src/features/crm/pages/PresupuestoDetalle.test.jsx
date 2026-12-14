@@ -113,12 +113,12 @@ describe('PresupuestoDetalle', () => {
     await waitFor(() => expect(seen.at(-1).get('sort')).toBe('amount,asc'));
   });
 
-  it('offers to edit the limit only to who can manage budgets', async () => {
+  it('disables the limit edition for who cannot manage budgets', async () => {
     useDetail({ manage: false });
     renderPage();
 
     await screen.findByText('Oferta aprobada para Lautaro Medina');
-    expect(screen.queryByRole('button', { name: 'Editar tope' })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Editar tope' })).toBeDisabled();
     expect(screen.getByText(/Tu rol puede ver este presupuesto pero no modificarlo/)).toBeInTheDocument();
   });
 

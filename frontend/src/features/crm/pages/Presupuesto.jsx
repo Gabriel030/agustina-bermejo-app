@@ -9,6 +9,7 @@ import { EmptyState } from '@/components/EmptyState';
 import { LoadErrorState } from '@/components/LoadErrorState';
 import { PageContainer } from '@/components/PageContainer';
 import { StatCard } from '@/components/StatCard';
+import { InfoTip } from '@/components/charts/InfoTip';
 import { DataTable } from '@/components/table/DataTable';
 import { TableToolbar } from '@/components/table/TableToolbar';
 import { countActiveFilters } from '@/components/table/filterState';
@@ -30,6 +31,7 @@ import {
   periodKey,
   periodLabel,
   periodOptions,
+  QUARTER_FULL_LABEL,
   readPeriod,
   sumBudgets,
   toBudgetFacets,
@@ -106,39 +108,38 @@ function buildColumns({ canManage, basePath, onEdit }) {
               Movimientos
             </Link>
           </Button>
-          {canManage && (
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              className="max-md:h-11"
-              aria-label={`Editar tope de ${BUDGET_CATEGORY_LABEL[row.original.category]}`}
-              onClick={() => onEdit(row.original)}
-            >
-              Editar tope
-            </Button>
-          )}
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            className="max-md:h-11"
+            disabled={!canManage}
+            aria-label={`Editar tope de ${BUDGET_CATEGORY_LABEL[row.original.category]}`}
+            onClick={(event) => onEdit(row.original, event.currentTarget)}
+          >
+            Editar tope
+          </Button>
         </div>
       ),
     },
   ];
 }
 
-function Kpis({ totals, isLoading }) {
+function Kpis({ totals, ready, isFetching }) {
   const cards = [
     { label: 'Tope total', value: totals.limit, hint: `${totals.count} ${totals.count === 1 ? 'categoría' : 'categorías'}` },
     { label: 'Consumido', value: totals.consumed, hint: `${totals.consumedPercent} % del tope` },
-    { label: 'Reservado', value: totals.reserved, hint: 'En ofertas aprobadas' },
-    { label: 'Por excepción', value: totals.exceeded, hint: 'Fuera del tope, aprobado por Dirección', danger: totals.exceeded > 0 },
+    { label: 'Reservado', value: totals.reserved, hint: 'En ofertas aprobadas', tone: 'text-warning-ink' },
+    { label: 'Por excepción', value: totals.exceeded, hint: 'Fuera del tope, aprobado por Dirección', tone: totals.exceeded > 0 ? 'text-danger' : 'text-ink' },
   ];
   return (
-    <div className="grid grid-cols-2 gap-3 lg:grid-cols-4" aria-busy={isLoading}>
+    <div className="grid grid-cols-2 gap-3 lg:grid-cols-4" aria-busy={!ready || isFetching}>
       {cards.map((card) => (
         <StatCard key={card.label} label={card.label} className="max-md:p-3">
-          <div className={`font-heading text-size-14 font-bold leading-tight md:text-size-22 ${card.danger ? 'text-danger' : 'text-ink'}`}>
-            {formatMoney({ amount: card.value.toFixed(2), currency: 'ARS' })}
+          <div className={`font-heading text-size-14 font-bold leading-tight md:text-size-22 ${ready ? (card.tone ?? 'text-ink') : 'text-ink-faint'}`}>
+            {ready ? formatMoney({ amount: card.value.toFixed(2), currency: 'ARS' }) : '—'}
           </div>
-          <div className="text-size-12 text-ink-soft">{card.hint}</div>
+          <div className="text-size-12 text-ink-soft">{ready ? card.hint : 'Cargando…'}</div>
         </StatCard>
       ))}
     </div>
@@ -154,7 +155,7 @@ export function Presupuesto() {
   const current = useMemo(() => currentPeriod(), []);
   const period = readPeriod(searchParams, current);
   const { grid, update } = useGridUrlState(BUDGET_GRID_COLUMNS);
-  const [creating, setCreating] = useState(false);
+  const [creating, setCreating] = useState(null);
   const [editing, setEditing] = useState(null);
 
   const knownYears = useDiscountBudgetFacets(NO_PARAMS);
@@ -170,7 +171,8 @@ export function Presupuesto() {
   const years = useMemo(() => [...new Set(options.map((option) => option.year))], [options]);
   const totals = useMemo(() => sumBudgets(scope.data?.items ?? []), [scope.data]);
   const gridFacets = useMemo(() => toBudgetFacets(facets.data), [facets.data]);
-  const columns = useMemo(() => buildColumns({ canManage, basePath, onEdit: setEditing }), [canManage, basePath]);
+  const openEdit = useCallback((budget, trigger) => setEditing({ budget, trigger }), []);
+  const columns = useMemo(() => buildColumns({ canManage, basePath, onEdit: openEdit }), [canManage, basePath, openEdit]);
   const activeFilters = countActiveFilters(grid.columnFilters);
   const isFiltered = Boolean(activeFilters);
 
@@ -211,7 +213,14 @@ export function Presupuesto() {
   return (
     <PageContainer
       title="Presupuesto"
-      description={`Tope y saldo por categoría · ${periodLabel(period)}`}
+      description={
+        <>
+          Trimestre {QUARTER_FULL_LABEL[period.quarter]} {period.year}{' '}
+          <InfoTip label="Cómo funciona el presupuesto">
+            Dirección fija un tope por categoría y trimestre. Al aprobar una oferta se reserva su costo estimado; al inscribirse la persona, pasa a consumido. El saldo que sobra no se arrastra al trimestre siguiente.
+          </InfoTip>
+        </>
+      }
       action={
         !forbidden && (
           <div className="flex flex-wrap items-end gap-3">
@@ -223,9 +232,14 @@ export function Presupuesto() {
                 ))}
               </NativeSelect>
             </div>
-            {canManage && (
-              <Button type="button" className="max-md:h-11" onClick={() => setCreating(true)}>Cargar presupuesto</Button>
-            )}
+            <Button
+              type="button"
+              className="max-md:h-11"
+              disabled={!canManage}
+              onClick={(event) => setCreating({ trigger: event.currentTarget })}
+            >
+              Cargar presupuesto
+            </Button>
           </div>
         )
       }
@@ -236,10 +250,10 @@ export function Presupuesto() {
         <>
           {!canManage && (
             <CrmNotice icon={Lock}>
-              <span>Tu rol puede ver esta pantalla pero no gestionarla. Para cargar o cambiar topes pedí acceso a un Director.</span>
+              <span>Tu rol puede ver esta pantalla pero no gestionarla. Los botones de acción están deshabilitados; pedí acceso a un Director.</span>
             </CrmNotice>
           )}
-          <Kpis totals={totals} isLoading={scope.isFetching} />
+          <Kpis totals={totals} ready={Boolean(scope.data)} isFetching={scope.isFetching} />
           <Card className="flex flex-col gap-3 p-3 md:p-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h2 className="font-heading text-size-15 font-bold text-ink">Por categoría</h2>
@@ -277,9 +291,17 @@ export function Presupuesto() {
           </Card>
         </>
       )}
-      {creating && <CreateBudgetDialog open onOpenChange={setCreating} defaultPeriod={period} years={years} />}
+      {creating && (
+        <CreateBudgetDialog open onOpenChange={() => setCreating(null)} defaultPeriod={period} years={years} returnFocusTo={creating.trigger} />
+      )}
       {editing && (
-        <EditLimitDialog key={`${editing.id}-${editing.version}`} budget={editing} open onOpenChange={(open) => !open && setEditing(null)} />
+        <EditLimitDialog
+          key={`${editing.budget.id}-${editing.budget.version}`}
+          budget={editing.budget}
+          open
+          onOpenChange={(open) => !open && setEditing(null)}
+          returnFocusTo={editing.trigger}
+        />
       )}
     </PageContainer>
   );

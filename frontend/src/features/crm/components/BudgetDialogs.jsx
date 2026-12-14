@@ -22,6 +22,12 @@ import {
 const SELECT_CLASS = 'max-md:[&_select]:h-11';
 const STALE_CODE = 'DISCOUNT_BUDGET_STALE';
 
+function restoreFocus(event, trigger) {
+  if (!trigger?.isConnected) return;
+  event.preventDefault();
+  trigger.focus();
+}
+
 function LimitField({ id, value, onChange }) {
   return (
     <div className="flex flex-col gap-1.5">
@@ -35,7 +41,7 @@ function LimitField({ id, value, onChange }) {
   );
 }
 
-export function CreateBudgetDialog({ open, onOpenChange, defaultPeriod, years }) {
+export function CreateBudgetDialog({ open, onOpenChange, defaultPeriod, years, returnFocusTo }) {
   const [category, setCategory] = useState('');
   const [year, setYear] = useState(String(defaultPeriod.year));
   const [quarter, setQuarter] = useState(String(defaultPeriod.quarter));
@@ -73,7 +79,7 @@ export function CreateBudgetDialog({ open, onOpenChange, defaultPeriod, years })
 
   return (
     <Dialog open={open} onOpenChange={close}>
-      <DialogContent>
+      <DialogContent onCloseAutoFocus={(event) => restoreFocus(event, returnFocusTo)}>
         <form onSubmit={submit} className="flex flex-col gap-4">
           <DialogHeader>
             <DialogTitle>Cargar presupuesto</DialogTitle>
@@ -118,7 +124,7 @@ export function CreateBudgetDialog({ open, onOpenChange, defaultPeriod, years })
   );
 }
 
-export function EditLimitDialog({ budget, open, onOpenChange }) {
+export function EditLimitDialog({ budget, open, onOpenChange, returnFocusTo }) {
   const [limit, setLimit] = useState(() => toLimitInput(budget.limit));
   const [error, setError] = useState(null);
   const [conflict, setConflict] = useState(false);
@@ -158,7 +164,7 @@ export function EditLimitDialog({ budget, open, onOpenChange }) {
 
   return (
     <Dialog open={open} onOpenChange={close}>
-      <DialogContent>
+      <DialogContent onCloseAutoFocus={(event) => restoreFocus(event, returnFocusTo)}>
         <form onSubmit={submit} className="flex flex-col gap-4">
           <DialogHeader>
             <DialogTitle>Editar tope</DialogTitle>

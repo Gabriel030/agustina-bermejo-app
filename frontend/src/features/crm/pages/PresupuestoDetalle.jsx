@@ -117,7 +117,7 @@ export function PresupuestoDetalle() {
   const { permissionCodes } = useMyPermissions();
   const canManage = permissionCodes?.has(MANAGE_PERMISSION) ?? false;
   const { grid, update } = useGridUrlState(ENTRY_GRID_COLUMNS);
-  const [editing, setEditing] = useState(false);
+  const [editing, setEditing] = useState(null);
   const budget = useDiscountBudget(budgetId);
   const entries = useBudgetEntries(budgetId, buildEntryListParams(grid, ENTRY_PAGE_SIZE));
   const facets = useBudgetEntryFacets(budgetId, buildEntryParams(grid));
@@ -157,7 +157,7 @@ export function PresupuestoDetalle() {
       <>
         {!canManage && (
           <CrmNotice icon={Lock}>
-            <span>Tu rol puede ver este presupuesto pero no modificarlo. Para cambiar el tope pedí acceso a un Director.</span>
+            <span>Tu rol puede ver este presupuesto pero no modificarlo. Los botones de acción están deshabilitados; pedí acceso a un Director.</span>
           </CrmNotice>
         )}
         {budget.data ? <Summary budget={budget.data} /> : <Skeleton className="h-40 w-full" />}
@@ -202,14 +202,21 @@ export function PresupuestoDetalle() {
       title={title}
       description="Cómo se usó el tope de este trimestre"
       action={
-        canManage && budget.data && !forbidden && (
-          <Button type="button" className="max-md:h-11" onClick={() => setEditing(true)}>Editar tope</Button>
+        budget.data && !forbidden && (
+          <Button
+            type="button"
+            className="max-md:h-11"
+            disabled={!canManage}
+            onClick={(event) => setEditing({ trigger: event.currentTarget })}
+          >
+            Editar tope
+          </Button>
         )
       }
     >
       {body}
       {editing && budget.data && (
-        <EditLimitDialog key={budget.data.version} budget={budget.data} open onOpenChange={setEditing} />
+        <EditLimitDialog key={budget.data.version} budget={budget.data} open onOpenChange={() => setEditing(null)} returnFocusTo={editing.trigger} />
       )}
     </PageContainer>
   );

@@ -8,7 +8,7 @@ export function BudgetUsageBar({ budget }) {
     <div className="flex min-w-36 items-center gap-2">
       <div role="img" aria-label={label} className="flex h-2.5 min-w-20 flex-1 overflow-hidden rounded-full bg-neutral-bg">
         <span className="h-full bg-primary" style={{ width: `${usage.consumedShare}%` }} />
-        <span className="h-full bg-warning" style={{ width: `${usage.reservedShare}%` }} />
+        <span className="h-full bg-ink-faint" style={{ width: `${usage.reservedShare}%` }} />
         <span className="h-full bg-danger" style={{ width: `${usage.exceededShare}%` }} />
       </div>
       <span className="w-10 text-right text-size-13 font-semibold tabular-nums text-ink">{usage.percent} %</span>
@@ -19,7 +19,7 @@ export function BudgetUsageBar({ budget }) {
 export function BudgetUsageLegend() {
   const items = [
     { key: 'consumed', label: 'Consumido', color: 'bg-primary' },
-    { key: 'reserved', label: 'Reservado', color: 'bg-warning' },
+    { key: 'reserved', label: 'Reservado', color: 'bg-ink-faint' },
     { key: 'exceeded', label: 'Por excepción (fuera del tope)', color: 'bg-danger' },
   ];
   return (

@@ -85,7 +85,7 @@ describe('Presupuesto', () => {
     expect(within(table).getByText('Cuotas (beca)')).toBeInTheDocument();
     expect(await screen.findByText('Tope total')).toBeInTheDocument();
     expect(screen.getByText('Fuera del tope, aprobado por Dirección')).toBeInTheDocument();
-    expect(screen.getByText('Tope y saldo por categoría · Oct a dic 2026')).toBeInTheDocument();
+    expect(screen.getByText(/Trimestre octubre a diciembre 2026/)).toBeInTheDocument();
   });
 
   it('writes the exact use of each budget in text and not only with color', async () => {
@@ -122,15 +122,52 @@ describe('Presupuesto', () => {
     await waitFor(() => expect(seen.at(-1).getAll('categories')).toEqual(['SCHOLARSHIP_INSTALLMENTS']));
   });
 
-  it('explains read-only mode and hides every write action', async () => {
+  it('explains read-only mode and disables every write action', async () => {
     useBudgets({ manage: false });
     renderPage();
 
     await screen.findByText('Cuotas (beca)');
-    expect(screen.getByText(/Tu rol puede ver esta pantalla pero no gestionarla/)).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Cargar presupuesto' })).not.toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: /Editar tope/ })).not.toBeInTheDocument();
+    expect(screen.getByText(/Los botones de acción están deshabilitados/)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Cargar presupuesto' })).toBeDisabled();
+    screen.getAllByRole('button', { name: /Editar tope/ }).forEach((button) => expect(button).toBeDisabled());
     expect(screen.getAllByRole('link', { name: /Ver movimientos de/ })).toHaveLength(2);
+  });
+
+  it('shows dashes instead of zeros in the totals while loading and when the list fails', async () => {
+    server.use(
+      http.get(`${API}/me/permissions`, () => HttpResponse.json({ permissionCodes: ['crm.read_budget'] })),
+      http.get(`${API}/discount-budgets`, () => HttpResponse.json(errorBody('INTERNAL_ERROR'), { status: 500 })),
+      http.get(`${API}/discount-budgets/facets`, () => HttpResponse.json(facets)),
+    );
+    renderPage();
+
+    expect(await screen.findByRole('button', { name: /Reintentar/ })).toBeInTheDocument();
+    expect(screen.getAllByText('—').length).toBeGreaterThanOrEqual(4);
+    expect(screen.queryByText('$ 0,00')).not.toBeInTheDocument();
+    expect(screen.queryByText('0 categorías')).not.toBeInTheDocument();
+  });
+
+  it('returns the focus to the button that opened the dialog when it is cancelled', async () => {
+    useBudgets();
+    renderPage();
+
+    const trigger = await screen.findByRole('button', { name: 'Editar tope de Matrícula' });
+    await userEvent.click(trigger);
+    await userEvent.click(await screen.findByRole('button', { name: 'Cancelar' }));
+
+    await waitFor(() => expect(trigger).toHaveFocus());
+  });
+
+  it('returns the focus to the load button when the dialog is closed with Escape', async () => {
+    useBudgets({ items: [] });
+    renderPage();
+
+    const trigger = await screen.findByRole('button', { name: 'Cargar presupuesto' });
+    await userEvent.click(trigger);
+    await screen.findByRole('dialog');
+    await userEvent.keyboard('{Escape}');
+
+    await waitFor(() => expect(trigger).toHaveFocus());
   });
 
   it('shows an empty state that invites to load the first budget', async () => {
