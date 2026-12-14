@@ -469,6 +469,7 @@ GET,/prospects,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,
 GET,/prospects/export,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
 GET,/prospects/summary,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,
 GET,/prospects/facets,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,
+GET,/prospects/assignable-staff,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,
 POST,/prospects/{id}/applications,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,"{""programId"":1,""cohortId"":1}"
 GET,/prospects/{id}/follow-up,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,
 PUT,/prospects/{id}/follow-up,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,"{""stage"":""NEW"",""version"":0}"

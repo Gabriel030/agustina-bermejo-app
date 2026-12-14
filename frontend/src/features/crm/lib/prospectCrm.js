@@ -57,8 +57,6 @@ export const LOSS_REASON_LABEL = {
   OTHER: 'Otro',
 };
 
-export const ASSIGNABLE_ROLES = ['PRECEPTOR', 'ADMINISTRATIVO', 'SUBDIRECTOR', 'DIRECTOR'];
-
 export function totalPagesOf(data) {
   if (!data || !data.size) return 1;
   return Math.max(1, Math.ceil(data.totalElements / data.size));

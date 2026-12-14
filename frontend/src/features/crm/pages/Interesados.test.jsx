@@ -65,10 +65,10 @@ function useHappyPath({ manage = true, list = [prospect] } = {}) {
     http.get(`${API}/me/permissions`, () =>
       HttpResponse.json({ permissionCodes: manage ? ['enrollment.read_prospects', 'enrollment.manage_prospects'] : ['enrollment.read_prospects'] }),
     ),
-    http.get(`${API}/staff`, () =>
+    http.get(`${API}/prospects/assignable-staff`, () =>
       HttpResponse.json([
-        { id: 7, nombre: 'Lucía', apellido: 'Paz', role: 'PRECEPTOR', status: 'ACTIVE', email: 'l@x.com', dni: '1', telefono: null, username: 'lp' },
-        { id: 8, nombre: 'Marta', apellido: 'Ruiz', role: 'DOCENTE', status: 'ACTIVE', email: 'm@x.com', dni: '2', telefono: null, username: 'mr' },
+        { id: 7, firstName: 'Lucía', lastName: 'Paz' },
+        { id: 8, firstName: 'Marta', lastName: 'Ruiz' },
       ]),
     ),
     http.get(`${API}/prospects`, () => HttpResponse.json(page(list))),
@@ -231,6 +231,17 @@ describe('Interesados', () => {
     await waitFor(() => expect(claimBody).toEqual({ version: 0 }));
     const panel = screen.getByRole('dialog');
     await waitFor(() => expect(within(panel).getByLabelText('Responsable', { selector: '#follow-up-assignee' })).toHaveValue('7'));
+  });
+
+  it('offers every assignable staff member returned by the server as responsible', async () => {
+    useHappyPath();
+    renderPage();
+
+    await userEvent.click(await screen.findByText('Gómez, Ana'));
+    const select = await screen.findByLabelText('Responsable', { selector: '#follow-up-assignee' });
+
+    await waitFor(() => expect(within(select).getByRole('option', { name: 'Paz, Lucía' })).toBeInTheDocument());
+    expect(within(select).getByRole('option', { name: 'Ruiz, Marta' })).toBeInTheDocument();
   });
 
   it('warns about a stale follow-up and blocks saving until reloaded', async () => {

@@ -224,7 +224,7 @@ function PanelContent({ prospectId, prospectName, followUp, reload, assignees, c
             <NativeSelect id="follow-up-assignee" className={SELECT_CLASS} value={form.assigneeId} disabled={disabled} onChange={(e) => setField('assigneeId', e.target.value)}>
               <NativeSelectOption value="">Sin asignar</NativeSelectOption>
               {assignees.map((person) => (
-                <NativeSelectOption key={person.id} value={person.id}>{person.apellido}, {person.nombre}</NativeSelectOption>
+                <NativeSelectOption key={person.id} value={person.id}>{person.lastName}, {person.firstName}</NativeSelectOption>
               ))}
             </NativeSelect>
           </div>
