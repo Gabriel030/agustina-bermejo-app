@@ -160,6 +160,28 @@ class CurriculumPlanIntermediateTitleControllerTest extends AbstractIntegrationT
     }
 
     @Test
+    void resolutionIsStoredTrimmedAndReturnedAndBlankMeansNone() throws Exception {
+        String token = token("DIRECTOR");
+
+        create(token, plan.getId(), body("Técnico", null, 4).replace("\"validFrom\"", "\"resolution\":\"  Res. 55/26  \",\"validFrom\""))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.resolution").value("Res. 55/26"));
+        create(token, plan.getId(), body("Otro", null, 4).replace("\"validFrom\"", "\"resolution\":\"   \",\"validFrom\""))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.resolution").doesNotExist());
+    }
+
+    @Test
+    void resolutionWithLineBreakOrOverTheLimitFailsValidation() throws Exception {
+        String token = token("DIRECTOR");
+
+        create(token, plan.getId(), body("Técnico", null, 4).replace("\"validFrom\"", "\"resolution\":\"a\\nb\",\"validFrom\""))
+                .andExpect(status().isBadRequest());
+        create(token, plan.getId(), body("Técnico", null, 4).replace("\"validFrom\"", "\"resolution\":\"" + "x".repeat(121) + "\",\"validFrom\""))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
     void activePlanWithEnrolledStudentsRejectsEveryChangeWith409() throws Exception {
         String token = token("DIRECTOR");
         Long titleId = titleIdOf(create(token, plan.getId(), body("Técnico", null, 4)).andReturn().getResponse().getContentAsString());

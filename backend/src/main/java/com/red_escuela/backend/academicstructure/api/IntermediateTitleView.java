@@ -7,5 +7,5 @@ import java.util.Set;
 
 @NamedInterface("api")
 public record IntermediateTitleView(Long id, Long planId, String name, LocalDate validFrom, LocalDate validTo,
-                                    Integer minCredits, Set<Long> programSubjectIds) {
+                                    Integer minCredits, String resolution, Set<Long> programSubjectIds) {
 }

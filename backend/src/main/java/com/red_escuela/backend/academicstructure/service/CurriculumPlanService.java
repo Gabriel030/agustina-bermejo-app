@@ -149,7 +149,7 @@ public class CurriculumPlanService {
                 }
             }
             intermediateTitleRepository.save(CurriculumPlanIntermediateTitle.define(draft, title.getName(),
-                    title.getValidFrom(), title.getValidTo(), title.getMinCredits(), copiedEntryIds, now));
+                    title.getValidFrom(), title.getValidTo(), title.getMinCredits(), title.getResolution(), copiedEntryIds, now));
         }
     }
 
