@@ -11,7 +11,7 @@ export function useCrmPanelContext() {
   const staff = useAssignableStaff();
   const assignees = useMemo(() => {
     if (staff.data) return staff.data;
-    return usuario ? [{ id: usuario.id, nombre: usuario.nombre, apellido: usuario.apellido }] : [];
+    return usuario ? [{ id: usuario.id, firstName: usuario.nombre, lastName: usuario.apellido }] : [];
   }, [staff.data, usuario]);
   return {
     assignees,
