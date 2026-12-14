@@ -26,6 +26,7 @@ import java.util.UUID;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -68,6 +69,7 @@ class PlatformInstitutePanelIT extends AbstractIntegrationTest {
 
     @AfterEach
     void clearRegistry() {
+        jdbc.update("delete from platform_institute_feature_change");
         jdbc.update("delete from platform_institute_module");
         jdbc.update("delete from platform_institute_credential");
         jdbc.update("delete from platform_institute");
@@ -211,6 +213,163 @@ class PlatformInstitutePanelIT extends AbstractIntegrationTest {
                         .content("{\"name\":\"Instituto Sur\",\"webAddress\":\"https://sur.example.org\"}"))
                 .andExpect(status().isForbidden());
         mockMvc.perform(get("/platform/institutes")).andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void requestedChangeStaysPendingUntilTheInstituteConfirmsAndTheHistoryKeepsWhoWhenAndWhy() throws Exception {
+        String credential = register("Instituto Norte", "https://norte.example.org");
+        Long instituteId = instituteId("Instituto Norte");
+        heartbeat(credential, HEARTBEAT_BODY);
+
+        String body = requestChange(instituteId, "ANALYTICS", true, "Habilitamos analítica para el cierre").andExpect(status().isAccepted())
+                .andExpect(jsonPath("$.status").value("PENDING"))
+                .andExpect(jsonPath("$.code").value("ANALYTICS"))
+                .andExpect(jsonPath("$.enabled").value(true))
+                .andExpect(jsonPath("$.reason").value("Habilitamos analítica para el cierre"))
+                .andExpect(jsonPath("$.requestedBy.fullName").value("Paula Plataforma"))
+                .andExpect(jsonPath("$.requestedAt").isString())
+                .andReturn().getResponse().getContentAsString();
+        Integer changeId = JsonPath.read(body, "$.id");
+
+        mockMvc.perform(get("/platform/institutes").header("Authorization", "Bearer " + adminToken))
+                .andExpect(jsonPath("$[0].pendingChanges.length()").value(1))
+                .andExpect(jsonPath("$[0].pendingChanges[0].changeId").value(changeId))
+                .andExpect(jsonPath("$[0].pendingChanges[0].code").value("ANALYTICS"))
+                .andExpect(jsonPath("$[0].modules[0].enabled").value(false));
+        mockMvc.perform(post("/platform-sync/heartbeat").header(CREDENTIAL_HEADER, credential)
+                        .contentType(MediaType.APPLICATION_JSON).content(HEARTBEAT_BODY))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.desired.length()").value(1))
+                .andExpect(jsonPath("$.desired[0].changeId").value(changeId))
+                .andExpect(jsonPath("$.desired[0].code").value("ANALYTICS"))
+                .andExpect(jsonPath("$.desired[0].enabled").value(true))
+                .andExpect(jsonPath("$.desired[0].reason").value("Habilitamos analítica para el cierre"));
+        mockMvc.perform(get("/platform/institutes/" + instituteId + "/feature-changes").header("Authorization", "Bearer " + adminToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.totalElements").value(1))
+                .andExpect(jsonPath("$.content[0].status").value("PENDING"));
+
+        mockMvc.perform(post("/platform-sync/heartbeat").header(CREDENTIAL_HEADER, credential)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"modules\":[{\"code\":\"ANALYTICS\",\"enabled\":true,\"version\":2}],\"results\":[{\"changeId\":" + changeId + ",\"applied\":true}]}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.desired.length()").value(0));
+
+        mockMvc.perform(get("/platform/institutes").header("Authorization", "Bearer " + adminToken))
+                .andExpect(jsonPath("$[0].pendingChanges.length()").value(0));
+        mockMvc.perform(get("/platform/institutes/" + instituteId + "/feature-changes").header("Authorization", "Bearer " + adminToken))
+                .andExpect(jsonPath("$.content[0].status").value("APPLIED"))
+                .andExpect(jsonPath("$.content[0].resolvedAt").isString());
+    }
+
+    @Test
+    void changeIsResolvedAsAppliedWhenTheInstituteReportsTheRequestedStateWithoutAnOutcome() throws Exception {
+        String credential = register("Instituto Norte", "https://norte.example.org");
+        Long instituteId = instituteId("Instituto Norte");
+        heartbeat(credential, HEARTBEAT_BODY);
+        requestChange(instituteId, "ANALYTICS", true, "Habilitamos analítica para el cierre").andExpect(status().isAccepted());
+
+        heartbeat(credential, "{\"modules\":[{\"code\":\"ANALYTICS\",\"enabled\":true,\"version\":2}]}");
+
+        mockMvc.perform(get("/platform/institutes/" + instituteId + "/feature-changes").header("Authorization", "Bearer " + adminToken))
+                .andExpect(jsonPath("$.content[0].status").value("APPLIED"));
+    }
+
+    @Test
+    void rejectionReportedByTheInstituteIsRecordedWithItsCode() throws Exception {
+        String credential = register("Instituto Norte", "https://norte.example.org");
+        Long instituteId = instituteId("Instituto Norte");
+        heartbeat(credential, HEARTBEAT_BODY);
+        Integer changeId = JsonPath.read(requestChange(instituteId, "ANALYTICS", true, "Habilitamos analítica para el cierre")
+                .andReturn().getResponse().getContentAsString(), "$.id");
+
+        heartbeat(credential, "{\"modules\":[],\"results\":[{\"changeId\":" + changeId + ",\"applied\":false,\"rejectionCode\":\"UNKNOWN_FEATURE\"}]}");
+
+        mockMvc.perform(get("/platform/institutes/" + instituteId + "/feature-changes").header("Authorization", "Bearer " + adminToken))
+                .andExpect(jsonPath("$.content[0].status").value("REJECTED"))
+                .andExpect(jsonPath("$.content[0].rejectionCode").value("UNKNOWN_FEATURE"));
+        mockMvc.perform(get("/platform/institutes").header("Authorization", "Bearer " + adminToken))
+                .andExpect(jsonPath("$[0].pendingChanges.length()").value(0));
+    }
+
+    @Test
+    void aNewRequestForTheSameModuleSupersedesThePendingOne() throws Exception {
+        String credential = register("Instituto Norte", "https://norte.example.org");
+        Long instituteId = instituteId("Instituto Norte");
+        heartbeat(credential, HEARTBEAT_BODY);
+        requestChange(instituteId, "ANALYTICS", true, "Primer pedido de analítica").andExpect(status().isAccepted());
+
+        requestChange(instituteId, "ANALYTICS", true, "Segundo pedido de analítica").andExpect(status().isAccepted());
+
+        mockMvc.perform(get("/platform/institutes/" + instituteId + "/feature-changes").header("Authorization", "Bearer " + adminToken))
+                .andExpect(jsonPath("$.totalElements").value(2))
+                .andExpect(jsonPath("$.content[0].reason").value("Segundo pedido de analítica"))
+                .andExpect(jsonPath("$.content[0].status").value("PENDING"))
+                .andExpect(jsonPath("$.content[1].status").value("SUPERSEDED"));
+        mockMvc.perform(get("/platform/institutes").header("Authorization", "Bearer " + adminToken))
+                .andExpect(jsonPath("$[0].pendingChanges.length()").value(1));
+    }
+
+    @Test
+    void requestIsRefusedWithAShortReasonAModeFeatureAnUnknownInstituteOrAnUnchangedState() throws Exception {
+        String credential = register("Instituto Norte", "https://norte.example.org");
+        Long instituteId = instituteId("Instituto Norte");
+        heartbeat(credential, HEARTBEAT_BODY);
+
+        requestChange(instituteId, "ANALYTICS", true, "ok").andExpect(status().isBadRequest());
+        requestChange(instituteId, "BILLING", false, "Apagamos facturación").andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("FEATURE_CHANGE_NOT_SUPPORTED_FROM_PANEL"));
+        requestChange(instituteId + 999, "ANALYTICS", true, "Habilitamos analítica").andExpect(status().isNotFound());
+        requestChange(instituteId, "ANALYTICS", false, "Dejamos analítica como está").andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("FEATURE_ALREADY_IN_REQUESTED_STATE"));
+        mockMvc.perform(put("/platform/institutes/" + instituteId + "/features/ANALYTICS").header("Authorization", "Bearer " + adminToken)
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"reason\":\"Sin estado pedido\"}"))
+                .andExpect(status().isBadRequest());
+        assertThat(jdbc.queryForObject("select count(*) from platform_institute_feature_change", Long.class)).isZero();
+    }
+
+    @Test
+    void aChangeIsOnlyOfferedToItsOwnInstituteAndAnotherCredentialCannotResolveIt() throws Exception {
+        String northCredential = register("Instituto Norte", "https://norte.example.org");
+        String southCredential = register("Instituto Sur", "https://sur.example.org");
+        Long northId = instituteId("Instituto Norte");
+        heartbeat(northCredential, HEARTBEAT_BODY);
+        heartbeat(southCredential, HEARTBEAT_BODY);
+        Integer changeId = JsonPath.read(requestChange(northId, "ANALYTICS", true, "Habilitamos analítica para el cierre")
+                .andReturn().getResponse().getContentAsString(), "$.id");
+
+        mockMvc.perform(post("/platform-sync/heartbeat").header(CREDENTIAL_HEADER, southCredential)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"modules\":[],\"results\":[{\"changeId\":" + changeId + ",\"applied\":true}]}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.desired.length()").value(0));
+
+        mockMvc.perform(get("/platform/institutes/" + northId + "/feature-changes").header("Authorization", "Bearer " + adminToken))
+                .andExpect(jsonPath("$.content[0].status").value("PENDING"));
+    }
+
+    @Test
+    void otherRolesCannotRequestOrReadFeatureChanges() throws Exception {
+        String credential = register("Instituto Norte", "https://norte.example.org");
+        Long instituteId = instituteId("Instituto Norte");
+        heartbeat(credential, HEARTBEAT_BODY);
+
+        mockMvc.perform(put("/platform/institutes/" + instituteId + "/features/ANALYTICS").header("Authorization", "Bearer " + directorToken)
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"enabled\":true,\"reason\":\"Habilitamos analítica\"}"))
+                .andExpect(status().isForbidden());
+        mockMvc.perform(get("/platform/institutes/" + instituteId + "/feature-changes").header("Authorization", "Bearer " + directorToken))
+                .andExpect(status().isForbidden());
+        mockMvc.perform(get("/platform/institutes/" + instituteId + "/feature-changes")).andExpect(status().isUnauthorized());
+    }
+
+    private org.springframework.test.web.servlet.ResultActions requestChange(Long instituteId, String code, boolean enabled, String reason) throws Exception {
+        return mockMvc.perform(put("/platform/institutes/" + instituteId + "/features/" + code).header("Authorization", "Bearer " + adminToken)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"enabled\":" + enabled + ",\"reason\":\"" + reason + "\"}"));
+    }
+
+    private Long instituteId(String name) {
+        return jdbc.queryForObject("select id from platform_institute where name = ?", Long.class, name);
     }
 
     private String register(String name, String webAddress) throws Exception {

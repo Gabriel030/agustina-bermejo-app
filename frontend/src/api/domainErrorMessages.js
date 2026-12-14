@@ -534,6 +534,8 @@ export const DOMAIN_ERROR_MESSAGES = {
   SECTION_WITHDRAWAL_TERM_ENDED: 'El término ya terminó: para darte de baja hablá con Administración.',
   INSTITUTE_ALREADY_REGISTERED: 'Ya hay un instituto registrado con ese nombre.',
   INVALID_INSTITUTE_CREDENTIAL: 'La credencial del instituto no es válida o fue revocada.',
+  FEATURE_CHANGE_NOT_SUPPORTED_FROM_PANEL: 'Ese módulo no se puede cambiar desde el panel central. Hay que hacerlo en la instalación del instituto.',
+  INSTITUTE_NOT_FOUND: 'No encontramos ese instituto.',
   DISCOUNT_BUDGET_SORT_INVALID: 'El orden pedido no es válido.',
   DISCOUNT_BUDGET_NOT_FOUND: 'No encontramos el presupuesto de descuentos.',
   DISCOUNT_BUDGET_PERIOD_OVERLAP: 'Ya existe un presupuesto para esa categoría y ese período.',

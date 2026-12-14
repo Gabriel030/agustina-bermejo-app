@@ -27,6 +27,6 @@ public class RecordInstituteHeartbeatService implements RecordInstituteHeartbeat
     public InstituteHeartbeatReply recordInstituteHeartbeat(RecordInstituteHeartbeatCommand command) {
         Long instituteId = credentialAuthenticator.authenticate(command.credential());
         heartbeatRecorder.record(instituteId, command.heartbeat());
-        return heartbeatReplier.reply();
+        return heartbeatReplier.reply(instituteId);
     }
 }
