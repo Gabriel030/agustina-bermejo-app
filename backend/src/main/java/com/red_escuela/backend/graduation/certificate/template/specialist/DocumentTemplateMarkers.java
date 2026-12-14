@@ -16,6 +16,7 @@ public class DocumentTemplateMarkers {
             case APPROVED_SUBJECTS_CERTIFICATE -> with("titleName", "average", "completionPercent");
             case EXAM_REGISTRATION_CERTIFICATE -> with("subjectName", "examDate", "recipient");
             case EXAM_CERTIFICATE -> with("subjectName", "examDate", "recipient", "validUntil");
+            case REPORT -> Set.of("issuedOn");
         };
     }
 

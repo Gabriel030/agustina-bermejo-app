@@ -95,4 +95,32 @@ class NotificationDeliveryProviderStatusTest {
         assertThat(delivery.reportDeliveryFailure("PROVIDER_REPORTED_FAILURE", "x")).isFalse();
         assertThat(delivery.getStatus()).isEqualTo(DeliveryStatus.QUEUED);
     }
+
+    @Test
+    void sentDeliveryRecordsAProviderIssueOnceWithoutChangingItsStatus() {
+        NotificationDelivery delivery = sentDelivery();
+
+        assertThat(delivery.annotateProviderIssue("SPAM_COMPLAINT")).isTrue();
+        assertThat(delivery.annotateProviderIssue("HARD_BOUNCE")).isFalse();
+
+        assertThat(delivery.getStatus()).isEqualTo(DeliveryStatus.SENT);
+        assertThat(delivery.getProviderErrorCode()).isEqualTo("SPAM_COMPLAINT");
+    }
+
+    @Test
+    void queuedDeliveryIgnoresAProviderIssue() {
+        NotificationDelivery delivery = queuedDelivery();
+
+        assertThat(delivery.annotateProviderIssue("SPAM_COMPLAINT")).isFalse();
+        assertThat(delivery.getProviderErrorCode()).isNull();
+    }
+
+    @Test
+    void failedDeliveryKeepsItsOwnProviderCodeWhenAnotherIssueArrives() {
+        NotificationDelivery delivery = sentDelivery();
+        delivery.reportDeliveryFailure("PROVIDER_REPORTED_FAILURE", "HARD_BOUNCE");
+
+        assertThat(delivery.annotateProviderIssue("SPAM_COMPLAINT")).isFalse();
+        assertThat(delivery.getProviderErrorCode()).isEqualTo("HARD_BOUNCE");
+    }
 }

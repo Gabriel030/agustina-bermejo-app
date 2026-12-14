@@ -351,7 +351,7 @@ describe('DataTable', () => {
 
     expect(bodyNames()).toEqual(['Alfa']);
 
-    await user.click(screen.getByRole('button', { name: 'Filtrar por estado' }));
+    await user.click(screen.getByRole('button', { name: 'Filtrar por estado (filtro activo)' }));
     await user.click(screen.getByRole('checkbox', { name: /Activo/ }));
 
     expect(onColumnFiltersChange).toHaveBeenCalled();

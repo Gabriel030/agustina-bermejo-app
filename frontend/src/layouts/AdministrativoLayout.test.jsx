@@ -19,13 +19,13 @@ describe('AdministrativoLayout', () => {
     expect(screen.getByRole('link', { name: 'Períodos' })).toHaveAttribute('href', '/administrativo/periodos');
   });
 
-  it('shows the six staff entries in order in the top bar', async () => {
+  it('shows the seven staff entries in order in the top bar', async () => {
     renderWithProviders(<ThemeProvider><AdministrativoLayout /></ThemeProvider>, { route: '/administrativo/inicio' });
 
     await screen.findByRole('link', { name: 'Aprobaciones' });
     const bar = screen.getByRole('navigation', { name: 'Principal' });
     expect(within(bar).getAllByRole('link').map((link) => link.textContent)).toEqual(['Inicio', 'Aprobaciones']);
-    expect(within(bar).getAllByRole('button').map((button) => button.textContent)).toEqual(['Personas', 'Inscripciones', 'Académico', 'Facturación']);
+    expect(within(bar).getAllByRole('button').map((button) => button.textContent)).toEqual(['Personas', 'Inscripciones', 'CRM', 'Académico', 'Facturación']);
   });
 
   it('shows the home entry of the administrative role', () => {

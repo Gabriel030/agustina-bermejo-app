@@ -185,7 +185,7 @@ begin
       ('attendance_change_request', 'status', array['APPROVED', 'PENDING', 'REJECTED']),
       ('attendance_correction', 'corrected_status', array['ABSENT', 'JUSTIFICATION_PENDING', 'JUSTIFIED', 'LATE', 'PRESENT']),
       ('attendance_correction', 'previous_status', array['ABSENT', 'JUSTIFICATION_PENDING', 'JUSTIFIED', 'LATE', 'PRESENT']),
-      ('authorization_request', 'operation_type', array['ACQUIRE_COHORT_PROMOTION', 'ALLOCATE_ACCOUNT_CREDIT', 'APPROVE_BANK_TRANSFER_RECEIPT_PAYMENT', 'APPROVE_DRAFT_INVOICES', 'APPROVE_PENDING_BANK_TRANSFER_PAYMENT', 'CANCEL_CONFIGURATION_VERSION', 'CANCEL_INVOICE', 'CANCEL_INVOICES_AFTER_WITHDRAWAL', 'CANCEL_PRICE_VERSION', 'CHANGE_BILLING_CONFIGURATION', 'CHANGE_PRICE', 'CLOSE_DISCOUNT_DEFINITION', 'COMPLETE_REFUND', 'CREATE_DISCOUNT_DEFINITION', 'CREATE_LATE_PAYMENT_SETTINGS', 'DISCARD_ANNUAL_UPFRONT_REQUEST', 'FAIL_REFUND', 'GRANT_STUDENT_DISCOUNT', 'ISSUE_CREDIT_NOTE', 'ISSUE_INVOICE', 'ISSUE_LATE_FEE_CORRECTION_CREDIT_NOTE', 'ISSUE_LATE_FEE_DEBIT_NOTE', 'ISSUE_REFUND', 'REGISTER_ANNUAL_UPFRONT_CASH_PAYMENT', 'REGISTER_CHARGEBACK', 'REGISTER_GATEWAY_PAYMENT', 'REGISTER_PAYMENT', 'REJECT_PENDING_BANK_TRANSFER_PAYMENT', 'REQUEST_ANNUAL_UPFRONT', 'REVERSE_CHARGEBACK', 'REVOKE_BANK_TRANSFER_APPROVAL', 'REVOKE_STUDENT_DISCOUNT', 'SUBMIT_BANK_TRANSFER_RECEIPT']),
+      ('authorization_request', 'operation_type', array['ACQUIRE_COHORT_PROMOTION', 'ALLOCATE_ACCOUNT_CREDIT', 'APPROVE_BANK_TRANSFER_RECEIPT_PAYMENT', 'APPROVE_DRAFT_INVOICES', 'APPROVE_PENDING_BANK_TRANSFER_PAYMENT', 'CANCEL_CONFIGURATION_VERSION', 'CANCEL_INVOICE', 'CANCEL_INVOICES_AFTER_WITHDRAWAL', 'CANCEL_PRICE_VERSION', 'CHANGE_BILLING_CONFIGURATION', 'CHANGE_ENROLLMENT_BILLING_TEMPLATE', 'CHANGE_PRICE', 'CLOSE_DISCOUNT_DEFINITION', 'COMPLETE_REFUND', 'CREATE_DISCOUNT_DEFINITION', 'CREATE_LATE_PAYMENT_SETTINGS', 'DISCARD_ANNUAL_UPFRONT_REQUEST', 'FAIL_REFUND', 'GRANT_DEBT_BLOCK_EXCEPTION', 'GRANT_ENROLLMENT_FEE_EXEMPTION', 'GRANT_STUDENT_DISCOUNT', 'ISSUE_CREDIT_NOTE', 'ISSUE_INVOICE', 'ISSUE_LATE_FEE_CORRECTION_CREDIT_NOTE', 'ISSUE_LATE_FEE_DEBIT_NOTE', 'ISSUE_REFUND', 'REGISTER_ANNUAL_UPFRONT_CASH_PAYMENT', 'REGISTER_CHARGEBACK', 'REGISTER_GATEWAY_PAYMENT', 'REGISTER_PAYMENT', 'REJECT_PENDING_BANK_TRANSFER_PAYMENT', 'REQUEST_ANNUAL_UPFRONT', 'REVERSE_CHARGEBACK', 'REVOKE_BANK_TRANSFER_APPROVAL', 'REVOKE_ENROLLMENT_FEE_EXEMPTION', 'REVOKE_STUDENT_DISCOUNT', 'SUBMIT_BANK_TRANSFER_RECEIPT']),
       ('authorization_request', 'required_role', array['DIRECTOR', 'DIRECTOR_OR_ADMINISTRATIVE']),
       ('authorization_request_status_change', 'event', array['APPROVE', 'EXPIRE', 'OPEN', 'REJECT', 'WITHDRAW']),
       ('authorization_request_status_change', 'from_status', array['APPROVED', 'EXPIRED', 'PENDING', 'REJECTED', 'WITHDRAWN']),
@@ -202,7 +202,7 @@ begin
       ('certificate_exception_status_change', 'from_status', array['APPROVED', 'CONSUMED', 'EXPIRED', 'PENDING', 'REJECTED', 'WITHDRAWN']),
       ('certificate_exception_status_change', 'to_status', array['APPROVED', 'CONSUMED', 'EXPIRED', 'PENDING', 'REJECTED', 'WITHDRAWN']),
       ('certificate_issuance', 'type', array['APPROVED_SUBJECTS', 'REGULAR_STUDENT']),
-      ('certificate_template', 'document_type', array['APPROVED_SUBJECTS_CERTIFICATE', 'EXAM_CERTIFICATE', 'EXAM_REGISTRATION_CERTIFICATE', 'REGULAR_STUDENT_CERTIFICATE']),
+      ('certificate_template', 'document_type', array['APPROVED_SUBJECTS_CERTIFICATE', 'EXAM_CERTIFICATE', 'EXAM_REGISTRATION_CERTIFICATE', 'REGULAR_STUDENT_CERTIFICATE', 'REPORT']),
       ('certificate_template', 'kind', array['COURSE', 'PROGRAM']),
       ('certificate_template_image', 'purpose', array['LOGO', 'SIGNATURE']),
       ('certificate_template_version', 'status', array['DRAFT', 'PUBLISHED']),
@@ -353,6 +353,13 @@ begin
       ('informative_session', 'modality', array['IN_PERSON', 'ONLINE']),
       ('informative_session', 'status', array['CANCELLED', 'COMPLETED', 'SCHEDULED']),
       ('news_item', 'status', array['DRAFT', 'PUBLISHED']),
+      ('person_contact_note', 'context', array['ADMISSION', 'COLLECTION', 'RETENTION']),
+      ('person_contact_note', 'type', array['CALL', 'MESSAGE', 'NOTE', 'VISIT']),
+      ('person_follow_up_task', 'context', array['ADMISSION', 'COLLECTION', 'RETENTION']),
+      ('person_follow_up_task', 'status', array['DONE', 'OPEN']),
+      ('prospect_follow_up', 'loss_reason', array['COST', 'NO_RESPONSE', 'OTHER', 'OTHER_INSTITUTION', 'SCHEDULE']),
+      ('prospect_follow_up', 'source', array['INFORMATIVE_SESSION', 'OTHER', 'REFERRAL', 'SOCIAL_MEDIA', 'WALK_IN', 'WEB']),
+      ('prospect_follow_up', 'stage', array['APPLICATION_SUBMITTED', 'CONTACTED', 'DOCUMENTATION', 'ENROLLED', 'LOST', 'MEETING', 'NEW']),
       ('subject_section_instructor', 'role', array['ASSISTANT', 'GUEST', 'LAB', 'LEAD', 'PRACTICAL']),
       ('term', 'enrollment_override', array['CLOSED', 'OPEN']),
       ('term', 'status', array['ACTIVE', 'DELETED', 'INACTIVE']),
@@ -1225,6 +1232,18 @@ order by e.student_id, l.period;
 \endif
 
 \echo
+select :current_version < 549 as run_block \gset
+\if :run_block
+\echo
+\echo [E18 duplicados, issue 2068] Cuotas mensuales vivas duplicadas para el mismo alumno, carrera y periodo (inscripciones distintas); una migracion con indice unico por alumno las rechazaria (resolver antes: cancelar la cuota repetida con nota de credito; no se borran datos):
+select e.student_id, e.program_id, l.period, count(*) as live_lines
+from invoice_line l join program_enrollment e on e.id = l.program_enrollment_id
+where l.fee_type = 'MONTHLY_INSTALLMENT' and l.charge_key_released_at is null
+group by e.student_id, e.program_id, l.period
+having count(*) > 1
+order by e.student_id, l.period;
+\endif
+
 \echo [V470] Franjas de aula solapadas (misma aula, mismo dia y hora, periodos de termino que se pisan, ambas de comisiones ACTIVE); V470 ABORTA al crear el EXCLUDE si hay filas (corregir antes: mover una franja a otra aula u horario o desactivar la comision; no se borran datos):
 with active_slots as (
     select s.id, s.classroom_id, s.day_of_week, s.start_time, s.end_time,

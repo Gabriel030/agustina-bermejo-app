@@ -53,7 +53,7 @@ public class UpdateYearBillingConfigurationTransaction {
         YearBillingTerms proposed = termsOverlay.overlay(current, request);
         if (!proposed.equals(current)) {
             pipeline.runOperation(operation, new ChangeBillingConfigurationCommand(ConfigurationTopic.ofYearTerms(template.programId(), termId), proposed, today, CHANGE_REASON,
-                            actorResolver.currentPersonIdOr(templateRepository.findCreatedByIdById(templateId)), actorResolver.currentActorIsDirector()))
+                            actorResolver.currentPersonIdOr(templateRepository.findCreatedByIdById(templateId)), actorResolver.currentActorIsDirectorOrSubdirector()))
                     .resultOrThrowIfAwaitingAuthorization(AuthorizationPendingException::new);
         }
         eventPublisher.publishEvent(YearBillingConfiguredEvent.configuredFor(template.programId()));

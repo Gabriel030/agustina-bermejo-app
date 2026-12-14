@@ -35,7 +35,7 @@ public class DiscountDefinitionOperationRunner {
 
     public BillingOperationOutcome<DiscountDefinition> runClosure(Long discountDefinitionId, String reason) {
         CloseDiscountDefinitionCommand command = new CloseDiscountDefinitionCommand(discountDefinitionId, reason, actorResolver.currentPersonId(),
-                actorResolver.currentActorIsDirector());
+                actorResolver.currentActorIsDirectorOrSubdirector());
         return pipeline.runOperation(closeOperation, command);
     }
 
@@ -52,6 +52,6 @@ public class DiscountDefinitionOperationRunner {
     }
 
     private CreateDiscountDefinitionCommand creationCommandOf(DiscountDefinitionDraft draft) {
-        return CreateDiscountDefinitionCommand.byPerson(draft, actorResolver.currentPersonId(), actorResolver.currentActorIsDirector());
+        return CreateDiscountDefinitionCommand.byPerson(draft, actorResolver.currentPersonId(), actorResolver.currentActorIsDirectorOrSubdirector());
     }
 }

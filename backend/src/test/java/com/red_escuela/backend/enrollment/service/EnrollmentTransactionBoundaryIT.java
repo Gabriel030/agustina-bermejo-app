@@ -81,6 +81,12 @@ class EnrollmentTransactionBoundaryIT extends AbstractIntegrationTest {
     private RoleRepository roleRepository;
 
     private Long exemptionId;
+    private Long staffId;
+
+    private void authenticateAs(String... roles) {
+        SecurityContextHolder.getContext().setAuthentication(
+                new TestingAuthenticationToken(staffId.toString(), null, roles));
+    }
 
     @BeforeEach
     void seedAnActiveExemption() {
@@ -131,9 +137,9 @@ class EnrollmentTransactionBoundaryIT extends AbstractIntegrationTest {
             entityManager.persist(exemption);
             exemptionId = exemption.getId();
 
-            SecurityContextHolder.getContext().setAuthentication(
-                    new TestingAuthenticationToken(staff.getId().toString(), null));
+            staffId = staff.getId();
         });
+        authenticateAs("ROLE_DIRECTOR");
     }
 
     @AfterEach
@@ -177,6 +183,16 @@ class EnrollmentTransactionBoundaryIT extends AbstractIntegrationTest {
         revokeExemption.revoke(exemptionId, "Ya no corresponde");
 
         assertThat(revokedByOf(exemptionId)).isNotNull();
+    }
+
+    @Test
+    void revocationRequestedByADelegateLeavesTheExemptionActiveAndReturnsAPendingRequest() {
+        authenticateAs("ROLE_ADMINISTRATIVE");
+
+        Long requestId = revokeExemption.revoke(exemptionId, "Ya no corresponde");
+
+        assertThat(requestId).isNotNull();
+        assertThat(revokedByOf(exemptionId)).isNull();
     }
 
     private ProgramEnrollmentApplication seedPendingApplication() {
