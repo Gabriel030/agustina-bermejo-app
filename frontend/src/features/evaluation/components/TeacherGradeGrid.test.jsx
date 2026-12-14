@@ -15,6 +15,7 @@ const API = 'http://localhost:8080';
 const grid = {
   sectionId: 7,
   correctionDeadline: '2026-12-18',
+  gradePublicationCircuit: 'DIRECT',
   evaluationSchemeName: 'Cuatrimestral',
   minRegularGrade: 6,
   minApprovalGrade: 7,

@@ -7,6 +7,8 @@ import com.red_escuela.backend.academicstructure.entity.CourseSubject;
 import com.red_escuela.backend.shared.domain.StatusType;
 import com.red_escuela.backend.academicstructure.api.SectionEvaluationSetupPort;
 import com.red_escuela.backend.academicstructure.domain.CourseNotFoundException;
+import com.red_escuela.backend.academicstructure.dto.ChangeGradePublicationCircuitRequest;
+import com.red_escuela.backend.academicstructure.dto.CourseSubjectResponse;
 import com.red_escuela.backend.academicstructure.exception.SubjectEvaluationSchemeLockedException;
 import com.red_escuela.backend.academicstructure.repository.CourseSubjectSectionRepository;
 import com.red_escuela.backend.academicstructure.exception.CourseSubjectNotFoundException;
@@ -91,6 +93,13 @@ public class CourseSubjectService {
         if (hasGrades) {
             throw new SubjectEvaluationSchemeLockedException(courseSubject.getId());
         }
+    }
+
+    @Transactional
+    public CourseSubjectResponse changeGradePublicationCircuit(Long id, ChangeGradePublicationCircuitRequest request) {
+        CourseSubject courseSubject = findOrThrow(id);
+        courseSubject.setGradePublicationCircuit(request.gradePublicationCircuit());
+        return CourseSubjectResponse.from(courseSubjectRepository.save(courseSubject));
     }
 
     public List<CourseSubject> listByCourse(Long courseId, StatusType status) {

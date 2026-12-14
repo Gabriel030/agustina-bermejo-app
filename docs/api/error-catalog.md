@@ -356,6 +356,7 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `INSTITUTE_NOT_FOUND` | no | `InstituteNotFoundException` | platform |
 | `INSTITUTION_NOT_FOUND` | no | `InstitutionNotFoundException` | identity |
 | `INSTRUCTOR_NOT_FOUND` | no | `InstructorNotFoundException` | academicstructure |
+| `INTERMEDIATE_TITLE_NOT_FOUND` | no | `IntermediateTitleNotFoundException` | academicstructure |
 | `INVALID_UNSUBSCRIBE_TOKEN` | no | `InvalidUnsubscribeTokenException` | notification |
 | `INVITATION_WAVE_IMPORT_BATCH_NOT_FOUND` | no | `InvitationWaveImportBatchNotFoundException` | notification |
 | `INVITATION_WAVE_NOT_FOUND` | no | `InvitationWaveNotFoundException` | notification |
@@ -828,6 +829,9 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `INFORMATIVE_SESSION_ALREADY_STARTED` | no | `InformativeSessionAlreadyStartedException` | enrollment |
 | `INFORMATIVE_SESSION_CAPACITY_BELOW_REGISTRATIONS` | no | `InformativeSessionCapacityBelowRegistrationsException` | enrollment |
 | `INFORMATIVE_SESSION_NOT_SCHEDULED` | no | `InformativeSessionNotScheduledException` | enrollment |
+| `INTERMEDIATE_TITLE_SUBJECT_OUTSIDE_PLAN` | no | `IntermediateTitleSubjectOutsidePlanException` | academicstructure |
+| `INTERMEDIATE_TITLE_WITHOUT_REQUIREMENTS` | no | `IntermediateTitleWithoutRequirementsException` | academicstructure |
+| `INVALID_INTERMEDIATE_TITLE_VALIDITY` | no | `InvalidIntermediateTitleValidityException` | academicstructure |
 | `INVALID_SCORE` | no | `InvalidScoreException` | enrollment |
 | `MISSING_REQUIRED_VARIABLE` | no | `MissingRequiredVariableException` | notification |
 | `NOTHING_TO_EXPORT` | no | `NothingToExportException` | shared |
@@ -1032,6 +1036,7 @@ Se asume idempotentes por contrato HTTP los PUT y DELETE. Los POST y PATCH de ab
 | POST | `/curriculum-plans/{id}/activate` | `CurriculumPlanController#activate` |
 | POST | `/curriculum-plans/{id}/expire` | `CurriculumPlanController#expire` |
 | POST | `/curriculum-plans/{id}/subjects` | `CurriculumPlanController#addSubject` |
+| POST | `/curriculum-plans/{planId}/intermediate-titles` | `CurriculumPlanIntermediateTitleController#create` |
 | POST | `/data-imports` | `DataImportController#createBatch` |
 | POST | `/data-imports/{id}/commit` | `DataImportController#commitBatch` |
 | POST | `/data-imports/{id}/files/{entityType}` | `DataImportController#uploadFile` |

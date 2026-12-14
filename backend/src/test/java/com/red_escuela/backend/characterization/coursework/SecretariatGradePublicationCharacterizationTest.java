@@ -1,6 +1,8 @@
 package com.red_escuela.backend.characterization.coursework;
 
 import com.red_escuela.backend.academicstructure.domain.InstructorRole;
+import com.red_escuela.backend.academicstructure.dto.ChangeGradePublicationCircuitRequest;
+import com.red_escuela.backend.academicstructure.entity.GradePublicationCircuit;
 import com.red_escuela.backend.evaluation.dto.CreateGradeItemRequest;
 import com.red_escuela.backend.evaluation.dto.PublishGradeItemRequest;
 import com.red_escuela.backend.evaluation.dto.ReturnGradeItemRequest;
@@ -162,5 +164,40 @@ class SecretariatGradePublicationCharacterizationTest extends CourseworkCharacte
         action(classroom.teacher(), classroom, "submit").andExpect(status().isConflict());
 
         assertThat(count("SectionGradeItemSubmission", classroom)).isZero();
+    }
+
+    @Test
+    void gridExposesTheCircuitAndTheSubmissionStateOfEachColumn() throws Exception {
+        Classroom classroom = classroom("sgp10", "7800010", true);
+        Person director = persistPerson("sgp10.director", "78000107", "DIRECTOR");
+        String gridPath = "/program-sections/" + classroom.section().getId() + "/grade-grid";
+        load(classroom, 1, "7").andExpect(status().isCreated());
+
+        getAs(classroom.teacher(), gridPath)
+                .andExpect(jsonPath("$.gradePublicationCircuit").value("SECRETARIAT_AUTHORIZATION"))
+                .andExpect(jsonPath("$.columns[0].submissionStatus").doesNotExist());
+
+        action(classroom.teacher(), classroom, "submit").andExpect(status().isOk());
+        getAs(classroom.teacher(), gridPath)
+                .andExpect(jsonPath("$.columns[0].submissionStatus").value("PENDING_AUTHORIZATION"));
+
+        giveBack(director, classroom, "Revisar la nota").andExpect(status().isNoContent());
+        getAs(classroom.teacher(), gridPath)
+                .andExpect(jsonPath("$.columns[0].submissionStatus").value("RETURNED"))
+                .andExpect(jsonPath("$.columns[0].returnReason").value("Revisar la nota"));
+    }
+
+    @Test
+    void directorChangesTheCircuitOfASubjectAndTheGridFollows() throws Exception {
+        Classroom classroom = classroom("sgp11", "7800011", false);
+        Person director = persistPerson("sgp11.director", "78000117", "DIRECTOR");
+        String gridPath = "/program-sections/" + classroom.section().getId() + "/grade-grid";
+
+        putJson(director, "/subjects/" + classroom.subject().getId() + "/grade-publication-circuit",
+                new ChangeGradePublicationCircuitRequest(GradePublicationCircuit.SECRETARIAT_AUTHORIZATION))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.gradePublicationCircuit").value("SECRETARIAT_AUTHORIZATION"));
+
+        getAs(classroom.teacher(), gridPath).andExpect(jsonPath("$.gradePublicationCircuit").value("SECRETARIAT_AUTHORIZATION"));
     }
 }

@@ -72,3 +72,12 @@ export function useActivateSubject() {
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['subjects'] }),
   });
 }
+
+export function useChangeGradePublicationCircuit(kind = 'subjects') {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, gradePublicationCircuit }) =>
+      apiFetch(`/${kind}/${id}/grade-publication-circuit`, { method: 'PUT', body: JSON.stringify({ gradePublicationCircuit }) }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: [kind === 'subjects' ? 'subjects' : 'course-subjects'] }),
+  });
+}

@@ -206,6 +206,7 @@ export const handlers = [
   ),
   ...curriculumProgressHandlers,
   ...preceptorCoverageHandlers,
+  http.get(`${API}/grade-publication/inbox/summary`, () => HttpResponse.json({ enabled: false, pendingCount: 0 })),
   http.get(`${API}/regular-certificate-requests`, () => HttpResponse.json([])),
   http.get(`${API}/graduation-requests`, () => HttpResponse.json([])),
   http.get(`${API}/graduation-certificates/eligible`, () => HttpResponse.json(springPage([eligibleGraduate()]))),

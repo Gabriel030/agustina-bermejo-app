@@ -9,13 +9,14 @@ public record SubjectResponse(
         Integer weeklyHours, @Schema(nullable = true) Integer weeklyHoursLab, String gradeMode,
         Integer maxFinalExamAttempts, String status, @Schema(nullable = true) String rejectionReason,
         DebtBlockSettingResponse enrollmentDebtBlock, DebtBlockSettingResponse finalDebtBlock,
-        @Schema(nullable = true) Long evaluationSchemeId, @Schema(nullable = true) String periodType) {
+        @Schema(nullable = true) Long evaluationSchemeId, @Schema(nullable = true) String periodType,
+        String gradePublicationCircuit) {
 
     public SubjectResponse(Long id, String code, String name, String description, Integer weeklyHours, Integer weeklyHoursLab, String gradeMode,
                            Integer maxFinalExamAttempts, String status, String rejectionReason,
                            DebtBlockSettingResponse enrollmentDebtBlock, DebtBlockSettingResponse finalDebtBlock) {
         this(id, code, name, description, weeklyHours, weeklyHoursLab, gradeMode, maxFinalExamAttempts, status, rejectionReason,
-                enrollmentDebtBlock, finalDebtBlock, null, null);
+                enrollmentDebtBlock, finalDebtBlock, null, null, "DIRECT");
     }
 
     public SubjectResponse(Long id, String code, String name, String description, Integer weeklyHours, Integer weeklyHoursLab, String gradeMode,
@@ -35,6 +36,7 @@ public record SubjectResponse(
                 subject.getRejectionReason(),
                 DebtBlockSettingResponse.from(subject.enrollmentDebtBlock()), DebtBlockSettingResponse.from(subject.finalDebtBlock()),
                 subject.getEvaluationSchemeId(),
-                subject.getPeriodType() == null ? null : subject.getPeriodType().name());
+                subject.getPeriodType() == null ? null : subject.getPeriodType().name(),
+                subject.getGradePublicationCircuit().name());
     }
 }
