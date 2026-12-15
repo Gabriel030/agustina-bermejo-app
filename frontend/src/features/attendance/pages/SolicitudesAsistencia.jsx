@@ -233,7 +233,7 @@ function RequestCard({ item, busy, onApprove, onReject, onRevert }) {
       ) : (
         <div className="flex justify-end gap-2">
           <Button variant="outline" size="sm" className="min-h-11 flex-1 sm:min-h-0 sm:flex-none" onClick={() => onReject(item)} disabled={busy}>Rechazar</Button>
-          <Button variant="secondary" size="sm" className="min-h-11 flex-1 sm:min-h-0 sm:flex-none" onClick={() => onApprove(item)} disabled={busy}>Aprobar</Button>
+          <Button variant="primary" size="sm" className="min-h-11 flex-1 sm:min-h-0 sm:flex-none" onClick={() => onApprove(item)} disabled={busy}>Aprobar</Button>
         </div>
       )}
     </Card>

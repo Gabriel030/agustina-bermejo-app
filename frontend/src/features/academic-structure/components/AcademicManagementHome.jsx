@@ -237,10 +237,6 @@ function QuickActionsPanel({ summary, onNewCohort, onViewAllPublished }) {
     <Card className="flex min-w-0 flex-col gap-3 p-4" aria-labelledby="management-home-actions" role="region">
       <SectionHeading id="management-home-actions">Acciones frecuentes</SectionHeading>
       <div className="grid grid-cols-2 gap-2">
-        <Button variant="outline" className="min-h-11 justify-start md:min-h-8" onClick={() => navigate(`${BASE_PATH}/nueva`)}>
-          <Plus className="mr-1.5 h-3.5 w-3.5" />
-          Nueva materia
-        </Button>
         <Button variant="outline" className="min-h-11 justify-start md:min-h-8" onClick={() => navigate(`${BASE_PATH}/carreras/nueva`)}>
           <Plus className="mr-1.5 h-3.5 w-3.5" />
           Nueva carrera
@@ -251,7 +247,7 @@ function QuickActionsPanel({ summary, onNewCohort, onViewAllPublished }) {
         </Button>
         {onNewCohort && (
           <Button
-            variant="primary"
+            variant="outline"
             className="min-h-11 justify-start md:min-h-8"
             disabled={summary.activePrograms.length === 0}
             onClick={onNewCohort}

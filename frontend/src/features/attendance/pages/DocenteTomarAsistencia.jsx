@@ -724,7 +724,7 @@ const TAB_TRIGGER_CLASS = 'min-h-11';
 
 function exportDisabledReason({ ordersOpen, section, historyLoading, hasClasses }) {
   if (ordersOpen) return 'Elegí Pasar lista, Historial o Reporte para exportar';
-  if (!section) return 'Elegí una comisión para exportar';
+  if (!section) return 'Elegí una comisión para pasar lista';
   if (historyLoading) return 'Cargando clases…';
   if (!hasClasses) return 'Todavía no diste ninguna clase';
   return null;
@@ -900,7 +900,7 @@ export function DocenteTomarAsistencia() {
       ) : (
         <div className="flex flex-col gap-4">
           <Select value={seccionId ?? undefined} onValueChange={(value) => updateParams({ seccion: value })}>
-            <SelectTrigger className="w-full sm:w-[280px]"><SelectValue placeholder="Elegí una comisión" /></SelectTrigger>
+            <SelectTrigger className="w-full sm:w-[280px]"><SelectValue placeholder="Comisión" /></SelectTrigger>
             <SelectContent>
               {lista.map((c) => (
                 <SelectItem key={sectionParamOf(c)} value={sectionParamOf(c)}>{c.subjectName} · {c.sectionName}{c.termStartDate ? ` (${new Date(c.termStartDate).getFullYear()})` : ''}</SelectItem>
@@ -910,7 +910,7 @@ export function DocenteTomarAsistencia() {
 
           {!seccion ? (
             <Card className="p-4">
-              <EmptyState title="Elegí una comisión" description="Seleccioná arriba la comisión de la que querés tomar asistencia." />
+              <EmptyState title="Sin comisión elegida" description="Seleccioná arriba la comisión de la que querés tomar asistencia." />
             </Card>
           ) : (
             <Tabs value={activeView} onValueChange={(value) => updateParams({ tab: value, pedido: null, fecha: null })}>
