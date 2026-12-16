@@ -9,7 +9,7 @@ import { Skeleton } from '@/components/Skeleton';
 import { StatusPill } from '@/components/StatusPill';
 import { Button } from '@/components/ui/button';
 import { useDebouncedValue } from '@/hooks/useDebouncedValue';
-import { auditActionLabel, auditActionTone, auditEntityLabel, auditRoleLabel, auditRoleTone } from '@/features/audit/lib/auditLabels';
+import { auditActionLabel, auditActionTone, auditEntityLabel, auditRoleLabel } from '@/features/audit/lib/auditLabels';
 import { formatDate } from '@/lib/billing';
 import { auditActorName } from '@/features/audit/lib/auditPayload';
 import { AuditDetailSheet } from '@/features/audit/components/AuditDetailSheet';
@@ -50,7 +50,7 @@ const COLUMNS = [
     id: 'actorRole',
     header: 'Rol',
     accessorFn: (event) => event.actorRole,
-    cell: ({ row }) => <StatusPill tone={auditRoleTone(row.original.actorRole)}>{auditRoleLabel(row.original.actorRole)}</StatusPill>,
+    cell: ({ row }) => <StatusPill tone="neutral">{auditRoleLabel(row.original.actorRole)}</StatusPill>,
     enableSorting: false,
   },
   {

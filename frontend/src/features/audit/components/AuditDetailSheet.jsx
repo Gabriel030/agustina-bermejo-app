@@ -1,6 +1,6 @@
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { StatusPill } from '@/components/StatusPill';
-import { auditActionLabel, auditActionTone, auditEntityLabel, auditRoleLabel, auditRoleTone } from '@/features/audit/lib/auditLabels';
+import { auditActionLabel, auditActionTone, auditEntityLabel, auditRoleLabel } from '@/features/audit/lib/auditLabels';
 import { formatDateTime } from '@/lib/billing';
 import { auditActorName, diffAuditValues, formatAuditValue, MASK } from '@/features/audit/lib/auditPayload';
 import { AuditChangeSummary } from '@/features/audit/components/AuditChangeSummary';
@@ -41,7 +41,7 @@ export function AuditDetailSheet({ event, onClose }) {
                 <dd>{auditActorName(event)}</dd>
                 <dt className="text-ink-faint">Rol</dt>
                 <dd>
-                  <StatusPill tone={auditRoleTone(event.actorRole)}>{auditRoleLabel(event.actorRole)}</StatusPill>
+                  <StatusPill tone="neutral">{auditRoleLabel(event.actorRole)}</StatusPill>
                 </dd>
                 <dt className="text-ink-faint">Motivo</dt>
                 <dd>{event.reason || <span className="text-ink-faint">Sin motivo registrado</span>}</dd>
