@@ -58,7 +58,7 @@ export function DefinitionsSection({
         <Tabs value={activeGroup.id} onValueChange={setGroup}>
           <TabsList variant="line">
             {mobileGroups.map((candidate) => (
-              <TabsTrigger key={candidate.id} value={candidate.id} className="flex-1">
+              <TabsTrigger key={candidate.id} value={candidate.id}>
                 {candidate.label}
               </TabsTrigger>
             ))}

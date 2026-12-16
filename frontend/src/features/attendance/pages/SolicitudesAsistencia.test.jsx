@@ -134,6 +134,16 @@ describe('SolicitudesAsistencia', () => {
     expect(screen.getByText('Valentina Suárez')).toBeInTheDocument();
   });
 
+  it('renders Aprobar as the primary action and Rechazar as outline', async () => {
+    mockInbox({ corrections: [] });
+    renderWithProviders(<SolicitudesAsistencia />);
+
+    await screen.findByText('Valentina Suárez');
+    expect(screen.getByRole('button', { name: 'Aprobar' })).toHaveClass('bg-(--btn-primary-bg)');
+    expect(screen.getByRole('button', { name: 'Rechazar' })).toHaveClass('bg-control');
+    expect(screen.getByRole('button', { name: 'Aprobar' })).not.toHaveClass('bg-neutral-bg');
+  });
+
   it('aprobar una justificación llama al endpoint de la inasistencia', async () => {
     const calls = mockInbox({ corrections: [] });
     renderWithProviders(<SolicitudesAsistencia />);

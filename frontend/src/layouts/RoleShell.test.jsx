@@ -55,6 +55,18 @@ describe('RoleShell', () => {
     expect(screen.queryByTestId('version-label')).not.toBeInTheDocument();
   });
 
+  it('hides the breadcrumb on a single level route', () => {
+    renderShell('/alumno/pagos');
+
+    expect(screen.queryByRole('navigation', { name: 'Ruta de navegación' })).not.toBeInTheDocument();
+  });
+
+  it('shows the breadcrumb on a route with two levels', () => {
+    renderShell('/alumno/pagos/notas-de-credito');
+
+    expect(screen.getByRole('navigation', { name: 'Ruta de navegación' })).toBeInTheDocument();
+  });
+
   it('shell wrapper reads the spacing variables', () => {
     const { container } = renderShell();
 

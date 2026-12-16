@@ -81,7 +81,7 @@ export function RoleHome({ roleLabel, riskRole, cards, upcoming }) {
         <div className="flex flex-wrap items-center gap-2 text-size-13 font-semibold text-success-ink">
           <span className="mr-1 text-size-12 font-bold uppercase tracking-wide text-ink-faint">Al día</span>
           <CircleCheck className="size-4" aria-hidden="true" />
-          {clear.map((card) => card.title).join(' · ')}: sin pendientes
+          Sin pendientes: {clear.map((card) => card.title).join(' · ')}
         </div>
       )}
 

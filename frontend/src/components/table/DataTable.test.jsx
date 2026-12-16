@@ -38,6 +38,39 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
+function manyRows(count) {
+  return Array.from({ length: count }, (_, index) => ({ id: index + 1, name: `Fila ${index + 1}`, status: 'A', statusLabel: 'Activo' }));
+}
+
+describe('DataTable client pagination footer', () => {
+  it('shows the range inside the table footer and moves it with the page', async () => {
+    const user = userEvent.setup();
+    renderTable({ data: manyRows(60), pageSize: 25 });
+
+    expect(screen.getByRole('status')).toHaveTextContent('Mostrando 1–25 de 60');
+    expect(bodyNames()).toHaveLength(25);
+
+    await user.click(screen.getByRole('button', { name: /Siguiente/ }));
+    await user.click(screen.getByRole('button', { name: /Siguiente/ }));
+
+    expect(screen.getByRole('status')).toHaveTextContent('Mostrando 51–60 de 60');
+    expect(bodyNames()).toHaveLength(10);
+  });
+
+  it('counts only the filtered rows in the footer total', () => {
+    renderTable({ data: [...manyRows(40), { id: 99, name: 'Baja', status: 'B', statusLabel: 'Baja' }], pageSize: 25, columnFilters: undefined });
+
+    expect(screen.getByRole('status')).toHaveTextContent('Mostrando 1–25 de 41');
+  });
+
+  it('draws no footer when the rows fit in one page', () => {
+    renderTable({ data: manyRows(25), pageSize: 25 });
+
+    expect(screen.queryByText(/Mostrando/)).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Siguiente/ })).not.toBeInTheDocument();
+  });
+});
+
 describe('DataTable', () => {
   it('renders one row per item', () => {
     renderTable();

@@ -12,7 +12,7 @@ export function BillingRunsPage() {
     <PageContainer title="Corridas de facturación" description="Qué hizo el sistema cada noche">
       <Tabs defaultValue="nightly" className="gap-4">
         <TabsList variant="line">
-          <TabsTrigger value="nightly" className="flex-1">
+          <TabsTrigger value="nightly">
             Procesos nocturnos
             <TabCount count={countNightsWithErrors(runs.data)} />
           </TabsTrigger>

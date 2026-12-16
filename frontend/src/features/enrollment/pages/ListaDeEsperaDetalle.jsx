@@ -9,7 +9,6 @@ import { LoadErrorState } from '@/components/LoadErrorState';
 import { Paginador } from '@/components/Paginador';
 import { StatCard } from '@/components/StatCard';
 import { StatusPill } from '@/components/StatusPill';
-import { Breadcrumb } from '@/components/Breadcrumb';
 import { Notice } from '@/components/Notice';
 import { Skeleton } from '@/components/Skeleton';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -220,14 +219,12 @@ export function ListaDeEsperaDetalle() {
     <PageContainer
       title={data.name}
       description={`${WAITLIST_KIND_LABEL[data.kind]} · ${data.termName}${data.nextExpiry ? ` · la espera vence el ${formatearFecha(data.nextExpiry)}` : ''}`}
+      breadcrumb={[
+        { label: 'Inscripciones' },
+        { label: 'Listas de espera', to: listPath },
+        { label: data.name },
+      ]}
     >
-      <Breadcrumb
-        items={[
-          { label: 'Inscripciones' },
-          { label: 'Listas de espera', to: listPath },
-          { label: data.name },
-        ]}
-      />
       {isReadOnly && <ReadOnlyNotice>Promover, mover y quitar lo hacen Administrativo y Dirección.</ReadOnlyNotice>}
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
         <StatCard label="Cupo">

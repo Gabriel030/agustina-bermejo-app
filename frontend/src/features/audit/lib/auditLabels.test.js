@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { AUDIT_ACTION_CODES, auditActionLabel, auditActionTone } from './auditLabels';
+import { AUDIT_ACTION_CODES, AUDIT_ROLE_CODES, auditActionLabel, auditActionTone, auditRoleLabel } from './auditLabels';
 
 const AUDIT_ACTION_JAVA_FILE = join(import.meta.dirname, '..', '..', '..', '..', '..', 'backend', 'src', 'main', 'java', 'com', 'red_escuela', 'backend', 'shared', 'audit', 'AuditAction.java');
 
@@ -18,6 +18,13 @@ describe('auditLabels', () => {
   it('unknown action shows raw code', () => {
     expect(auditActionLabel('LEGACY_SYNC_FIXED')).toBe('LEGACY_SYNC_FIXED');
     expect(auditActionTone('LEGACY_SYNC_FIXED')).toBe('neutral');
+  });
+
+  it('every role has a spanish label and unknown roles show the raw code', () => {
+    expect(auditRoleLabel('PLATFORM_ADMIN')).toBe('Plataforma');
+    expect(AUDIT_ROLE_CODES.every((code) => auditRoleLabel(code) !== code)).toBe(true);
+    expect(auditRoleLabel('LEGACY_ROLE')).toBe('LEGACY_ROLE');
+    expect(auditRoleLabel(null)).toBe('—');
   });
 
   it('known action shows spanish label', () => {
