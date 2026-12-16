@@ -115,7 +115,6 @@ export function MonthlyRunPage() {
               <Card className="p-0">
                 <MonthlyRunHistoryTable
                   runs={history}
-                  total={history.length}
                   isLoading={allRuns.isLoading}
                   isError={allRuns.isError}
                   onRetry={allRuns.refetch}
