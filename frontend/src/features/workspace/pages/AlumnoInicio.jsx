@@ -20,6 +20,7 @@ import { NewsCarousel } from '@/features/news';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { Bell } from 'lucide-react';
 import { StudentHomeIdentity } from '@/features/workspace/components/StudentHomeIdentity';
+import { StudentRegularityNotice } from '@/features/workspace/components/StudentRegularityNotice';
 import { StudentHomeKpis } from '@/features/workspace/components/StudentHomeKpis';
 import { StudentCurrentSubjects } from '@/features/workspace/components/StudentCurrentSubjects';
 import { UpcomingEventsCard } from '@/features/workspace/components/UpcomingEventsCard';
@@ -213,6 +214,7 @@ export function AlumnoInicio() {
         ) : (
           <>
             <StudentHomeIdentity user={usuario} program={home.program} regularityView={home.regularityView} isLoading={identityLoading} />
+            <StudentRegularityNotice notice={home.notRegularNotice} />
             <StudentHomeKpis
               activeCount={home.activeCount}
               progress={home.progress.data}
