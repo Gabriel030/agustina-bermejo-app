@@ -62,11 +62,42 @@ describe('DataTable in server mode', () => {
     expect(screen.getAllByRole('row').slice(1).map((row) => within(row).getAllByRole('cell')[0].textContent)).toEqual(['Beta', 'Alfa']);
   });
 
-  it('shows the total count and the page from the server', () => {
-    renderServer();
+  it('shows the range footer and the page from the server', () => {
+    renderServer({ pagination: { page: 1, totalPages: 5, totalCount: 34, pageSize: 10 } });
 
-    expect(screen.getByRole('status')).toHaveTextContent('34 resultados');
+    expect(screen.getByRole('status')).toHaveTextContent('Mostrando 1–10 de 34');
     expect(screen.getByText('Página 1 de 5')).toBeInTheDocument();
+  });
+
+  it('infers the page size from the rows when the server does not send it', () => {
+    renderServer({ data: Array.from({ length: 10 }, (_, index) => ({ id: index + 1, name: `N${index}`, cost: 1, status: 'A' })), pagination: { page: 2, totalPages: 4, totalCount: 34 } });
+
+    expect(screen.getByRole('status')).toHaveTextContent('Mostrando 11–20 de 34');
+  });
+
+  it('closes the range at the total on the last page', () => {
+    renderServer({ data: data.concat(data).slice(0, 4), pagination: { page: 3, totalPages: 3, totalCount: 24, pageSize: 10 } });
+
+    expect(screen.getByRole('status')).toHaveTextContent('Mostrando 21–24 de 24');
+  });
+
+  it('infers the first row of the last page from the total', () => {
+    renderServer({ data: data.concat(data).slice(0, 4), pagination: { page: 3, totalPages: 3, totalCount: 24 } });
+
+    expect(screen.getByRole('status')).toHaveTextContent('Mostrando 21–24 de 24');
+  });
+
+  it('keeps the plain count when everything fits in one page', () => {
+    renderServer({ pagination: { page: 1, totalPages: 1, totalCount: 2 } });
+
+    expect(screen.getByRole('status')).toHaveTextContent('2 resultados');
+    expect(screen.queryByText(/Mostrando/)).not.toBeInTheDocument();
+  });
+
+  it('says it is updating instead of the range while fetching', () => {
+    renderServer({ isFetching: true, pagination: { page: 1, totalPages: 5, totalCount: 34, pageSize: 10 } });
+
+    expect(screen.getByRole('status')).toHaveTextContent('Actualizando…');
   });
 
   it('asks for the next page through onPageChange', async () => {

@@ -5,6 +5,8 @@ import { ThemeProvider } from '@/context/ThemeContext';
 import { DocenteLayout } from '@/layouts/DocenteLayout';
 import { PreceptorLayout } from '@/layouts/PreceptorLayout';
 import { PlatformLayout } from '@/layouts/PlatformLayout';
+import { DirectorLayout } from '@/layouts/DirectorLayout';
+import { AdministrativoLayout } from '@/layouts/AdministrativoLayout';
 
 const authState = { roles: ['DOCENTE'] };
 
@@ -57,6 +59,8 @@ describe('short role layouts', () => {
     [DocenteLayout, 'DOCENTE', '/docente/inicio', 'lg:flex', 'lg:hidden'],
     [PlatformLayout, 'PLATFORM_ADMIN', '/platform_admin/modulos', 'lg:flex', 'lg:hidden'],
     [PreceptorLayout, 'PRECEPTOR', '/preceptor/inicio', 'min-[1220px]:flex', 'min-[1220px]:hidden'],
+    [DirectorLayout, 'DIRECTOR', '/director/inicio', 'min-[1220px]:flex', 'min-[1220px]:hidden'],
+    [AdministrativoLayout, 'ADMINISTRATIVO', '/administrativo/inicio', 'min-[1220px]:flex', 'min-[1220px]:hidden'],
   ])('renders one top bar with the drawer header hidden from the same width', (Layout, role, route, barClass, drawerClass) => {
     renderLayout(Layout, role, route);
 

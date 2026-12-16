@@ -20,6 +20,12 @@ function renderPagos() {
 }
 
 describe('AlumnoPagos', () => {
+  it('renders the page title as the first heading', () => {
+    renderPagos();
+
+    expect(screen.getByRole('heading', { level: 1, name: 'Pagos' })).toBeInTheDocument();
+  });
+
   it('ofrece pagar la matrícula de ingreso de una solicitud aprobada sin inscripción todavía (D-227)', async () => {
     server.use(
       http.get(`${API}/me/program-enrollment-applications`, () =>

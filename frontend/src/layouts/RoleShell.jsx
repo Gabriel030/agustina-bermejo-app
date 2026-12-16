@@ -114,7 +114,7 @@ export function RoleShell({ titulo, items, groups, topNav = false }) {
               pantallas de un solo nivel (Inicio, placeholders, etc). max-w-[1248px]
               replica el ancho de PageContainer para que quede alineado con el
               contenido de abajo. */}
-          {breadcrumbItems.length > 0 && (
+          {breadcrumbItems.length > 1 && (
             <div className="mx-auto w-full max-w-[1248px] pb-3">
               <Breadcrumb items={breadcrumbItems} />
             </div>

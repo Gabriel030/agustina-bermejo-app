@@ -7,5 +7,5 @@ const ITEMS = menuItemsFor('administrativo');
 
 export function AdministrativoLayout() {
   const items = useVisibleMenuItems('administrativo', ITEMS);
-  return <RoleShell titulo="Administrativo" items={items} groups={buildNavModel('administrativo', items).groups} topNav />;
+  return <RoleShell titulo="Administrativo" items={items} groups={buildNavModel('administrativo', items).groups} topNav="wide" />;
 }

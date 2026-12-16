@@ -136,14 +136,14 @@ const ENTITIES = {
 };
 
 const ROLES = {
-  DIRECTOR: ['Director', 'accent'],
-  SUBDIRECTOR: ['Subdirector', 'neutral'],
-  ADMINISTRATIVO: ['Administrativo', 'neutral'],
-  PRECEPTOR: ['Preceptor', 'success'],
-  DOCENTE: ['Docente', 'warning'],
-  ALUMNO: ['Alumno', 'neutral'],
-  PLATFORM_ADMIN: ['Plataforma', 'accent'],
-  SYSTEM: ['Sistema', 'neutral'],
+  DIRECTOR: 'Director',
+  SUBDIRECTOR: 'Subdirector',
+  ADMINISTRATIVO: 'Administrativo',
+  PRECEPTOR: 'Preceptor',
+  DOCENTE: 'Docente',
+  ALUMNO: 'Alumno',
+  PLATFORM_ADMIN: 'Plataforma',
+  SYSTEM: 'Sistema',
 };
 
 export const AUDIT_ACTION_CODES = Object.keys(ACTIONS);
@@ -153,5 +153,4 @@ export const AUDIT_ROLE_CODES = Object.keys(ROLES);
 export const auditActionLabel = (code) => ACTIONS[code]?.[0] ?? code;
 export const auditActionTone = (code) => ACTIONS[code]?.[1] ?? 'neutral';
 export const auditEntityLabel = (code) => ENTITIES[code] ?? code;
-export const auditRoleLabel = (code) => ROLES[code]?.[0] ?? code ?? '—';
-export const auditRoleTone = (code) => ROLES[code]?.[1] ?? 'neutral';
+export const auditRoleLabel = (code) => ROLES[code] ?? code ?? '—';

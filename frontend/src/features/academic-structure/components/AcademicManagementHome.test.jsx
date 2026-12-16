@@ -296,6 +296,29 @@ describe('AcademicManagementHome', () => {
   });
 });
 
+describe('AcademicManagementHome — button hierarchy', () => {
+  it('does not repeat Nueva materia and leaves no primary action in the quick actions', async () => {
+    mockManagementData({ programs: [program({ id: 1, name: 'Licenciatura', visibleInCatalog: true })] });
+    renderHome();
+
+    const cohortButton = await screen.findByRole('button', { name: 'Nueva cohorte' });
+    expect(screen.queryByRole('button', { name: 'Nueva materia' })).not.toBeInTheDocument();
+    expect(cohortButton).toHaveClass('bg-control');
+    expect(cohortButton).not.toHaveClass('bg-(--btn-primary-bg)');
+  });
+});
+
+describe('AcademicManagementHome — oferta section', () => {
+  it('offers Nueva materia as the only primary action when the page has no primary action', async () => {
+    mockManagementData({ programs: [program({ id: 1, name: 'Licenciatura', visibleInCatalog: true })] });
+    renderHome({ showNewSubject: true });
+
+    const subjectButton = await screen.findByRole('button', { name: 'Nueva materia' });
+    expect(subjectButton).toHaveClass('bg-(--btn-primary-bg)');
+    expect(screen.getByRole('button', { name: 'Nueva cohorte' })).not.toHaveClass('bg-(--btn-primary-bg)');
+  });
+});
+
 describe('AcademicManagementHome — billing not full', () => {
   it('keeps the missing cohort warning without offering to create one', async () => {
     server.use(http.get(`${API}/me/modules`, () => HttpResponse.json(myModulesFixture('MIRROR'))));

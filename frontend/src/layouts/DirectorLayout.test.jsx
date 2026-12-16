@@ -30,6 +30,6 @@ describe('DirectorLayout', () => {
     renderWithProviders(<ThemeProvider><DirectorLayout /></ThemeProvider>, { route: '/director/cierre-de-comision/abc' });
 
     const title = await screen.findAllByText('Cierre de comisión');
-    expect(title.some((node) => node.className.includes('lg:hidden'))).toBe(true);
+    expect(title.some((node) => node.className.includes('min-[1220px]:hidden'))).toBe(true);
   });
 });
