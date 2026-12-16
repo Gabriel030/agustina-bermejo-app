@@ -85,24 +85,11 @@ describe('RoleShell', () => {
     expect(screen.getByRole('main')).toHaveClass('scroll-pb-32');
   });
 
-  it('mobile header shows the page title', () => {
+  it('mobile header shows the brand mark instead of the page title', () => {
     renderShell();
 
-    const title = screen.getAllByText('Inicio').find((node) => node.className.includes('lg:hidden'));
-    expect(title).toBeDefined();
-  });
-
-  it('mobile header uses the singular closure title on the closure sheet', () => {
-    const items = [{ to: '/administrativo/cierres-de-comision', label: 'Cierres de comisión', icon: Home }];
-    renderWithProviders(
-      <ThemeProvider>
-        <RoleShell titulo="Administrativo" items={items} />
-      </ThemeProvider>,
-      { route: '/administrativo/cierre-de-comision/5' },
-    );
-
-    const title = screen.getAllByText('Cierre de comisión').find((node) => node.className.includes('lg:hidden'));
-    expect(title).toBeDefined();
+    const titles = screen.queryAllByText('Inicio').filter((node) => node.className.includes('lg:hidden'));
+    expect(titles).toHaveLength(0);
   });
 
   it('keeps the theme toggle out of the drawer', async () => {
