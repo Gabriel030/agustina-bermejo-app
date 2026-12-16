@@ -616,7 +616,7 @@ describe('FinancialDashboardPage', () => {
 
     await waitFor(() => expect(screen.getByRole('button', { name: /^Mes, / })).toHaveAttribute('aria-disabled', 'true'));
     await userEvent.hover(screen.getByRole('button', { name: /^Mes, / }));
-    expect(await screen.findByRole('tooltip')).toHaveTextContent('Todavía no hay meses con datos');
+    expect(await screen.findByRole('tooltip')).toHaveTextContent('Todavía no hay facturación emitida');
   });
 
   it('labels the cards of today as independent from the offer filter', async () => {

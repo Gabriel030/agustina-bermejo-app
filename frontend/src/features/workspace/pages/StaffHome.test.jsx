@@ -370,7 +370,7 @@ describe('StaffHome', () => {
     const failed = alert.closest('article');
     expect(failed).toHaveAccessibleName('Constancias solicitadas');
     expect(alert).toHaveTextContent('No pudimos cargar esta tarjeta');
-    expect(await screen.findByText(/Cierres a aprobar.*sin pendientes/)).not.toHaveTextContent('Constancias solicitadas');
+    expect(await screen.findByText(/^Sin pendientes: .*Cierres a aprobar/)).not.toHaveTextContent('Constancias solicitadas');
     expect(screen.queryByText('Todo al día')).not.toBeInTheDocument();
     serve({ empty: true });
     await userEvent.click(within(failed).getByRole('button', { name: 'Reintentar' }));
@@ -382,7 +382,7 @@ describe('StaffHome', () => {
     renderWithAppCache(<DirectorInicio />, { route: '/director/inicio' });
     expect(await screen.findByRole('alert')).toHaveTextContent('No pudimos cargar esta tarjeta');
     expect(screen.getByRole('article', { name: 'Cierres sin acta' })).toBeInTheDocument();
-    expect(await screen.findByText(/Mesas de examen.*sin pendientes/)).not.toHaveTextContent('Cierres sin acta');
+    expect(await screen.findByText(/^Sin pendientes: .*Mesas de examen/)).not.toHaveTextContent('Cierres sin acta');
     expect(screen.queryByText('Todo al día')).not.toBeInTheDocument();
   });
 
