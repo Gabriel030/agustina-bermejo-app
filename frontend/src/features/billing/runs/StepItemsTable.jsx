@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import { StatusPill } from '@/components/StatusPill';
 import { EmptyState } from '@/components/EmptyState';
 import { DataTable } from '@/components/table/DataTable';
+import { STANDARD_PAGE_SIZE } from '@/lib/pagination';
 import { useNightlyRunStepItems } from '@/features/billing/hooks/useNightlyRuns';
 import { HELD_ACCOUNT_CODE, ITEM_STATUS_LABELS, ITEM_STATUS_TONES, SUBJECT_TYPE_LABELS } from './nightlyRunLabels';
 
@@ -58,6 +59,7 @@ export function StepItemsTable({ nightlyRunId, step }) {
       errorMessage="No pudimos cargar los omitidos y con error de este paso."
       emptyState={<EmptyState icon="✅" title="Nada omitido ni con error" />}
       minWidth={520}
+      pageSize={STANDARD_PAGE_SIZE}
     />
   );
 }
