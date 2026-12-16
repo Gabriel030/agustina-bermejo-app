@@ -74,7 +74,7 @@ describe('AdministrativoEgresosPorVerificar', () => {
     server.use(http.get(`${API}/graduation-requests`, () => HttpResponse.json(errorBody('INTERNAL_ERROR'), { status: 500 })));
     renderWithProviders(<AdministrativoEgresosPorVerificar />, { route: '/administrativo/egresos-por-verificar' });
 
-    expect(await screen.findByText('No pudimos cargar los egresos')).toBeInTheDocument();
+    expect(await screen.findByText('No pudimos cargar los egresos.')).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'Reintentar' }));
   });
 });

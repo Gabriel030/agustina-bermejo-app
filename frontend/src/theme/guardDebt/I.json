@@ -14,8 +14,6 @@
     "/src/features/academic-structure/pages/DirectorOfertaCicloDetalle.jsx",
     "/src/features/attendance/components/SeccionAsistencia.jsx",
     "/src/features/enrollment/components/InformativeSessionCard.jsx",
-    "/src/features/graduation/pages/AdministrativoEgresosPorVerificar.jsx",
-    "/src/features/graduation/pages/DirectorAprobacionesEgresos.jsx",
     "/src/features/graduation/procedures/components/ProcedureDetail.jsx",
     "/src/features/help/components/HelpMarkdown.jsx",
     "/src/features/identity/components/ContactConsentMatrix.jsx",
