@@ -32,7 +32,7 @@ describe('UpcomingEventsCard', () => {
     expect(screen.getByRole('status')).toHaveAttribute('aria-busy', 'true');
   });
 
-  it('keeps the event type in the accessible name of the row when the pill is hidden on small screens', () => {
+  it('keeps the event type in the accessible name of the row and never hides the pill on small screens', () => {
     renderCard({
       ...definition,
       state: 'ready',
@@ -40,7 +40,43 @@ describe('UpcomingEventsCard', () => {
     });
     const link = screen.getByRole('link', { name: /Didáctica/ });
     expect(link).toHaveAccessibleName(/Mesa de examen/);
-    expect(within(link).getByText('Mesa de examen')).toHaveClass('max-[520px]:sr-only', 'min-[521px]:not-sr-only');
+    const pill = within(link).getByText('Mesa de examen');
+    expect(pill.className).not.toMatch(/sr-only/);
+  });
+
+  it('puts the info tip next to the title instead of on a separate row', () => {
+    renderCard({ ...definition, state: 'ready', events: [] });
+    const title = screen.getByRole('heading', { name: 'Próximos eventos' });
+    const tip = screen.getByRole('button', { name: 'Qué significa Próximos eventos' });
+    expect(title.parentElement).toContainElement(tip);
+  });
+
+  it('links to the calendar of the role next to the title when the card has a destination', () => {
+    renderCard({ ...definition, calendarTo: '/alumno/calendario', state: 'ready', events: [] });
+    const header = screen.getByRole('heading', { name: 'Próximos eventos' }).parentElement.parentElement;
+    expect(within(header).getByRole('link', { name: 'Ver calendario' })).toHaveAttribute('href', '/alumno/calendario');
+  });
+
+  it('omits the calendar link for roles without a calendar', () => {
+    renderCard({ ...definition, state: 'ready', events: [] });
+    expect(screen.queryByRole('link', { name: 'Ver calendario' })).not.toBeInTheDocument();
+  });
+
+  it('draws every event as its own bordered card', () => {
+    renderCard({
+      ...definition,
+      state: 'ready',
+      events: [
+        { id: 'exam-1', type: 'exam', date: '2026-11-10', title: 'Didáctica', to: '/director/mesas-de-examen' },
+        { id: 'holiday-2', type: 'holiday', date: '2026-11-11', title: 'Feriado de prueba', to: null },
+      ],
+    });
+    const items = screen.getAllByRole('listitem');
+    const frames = items.map((item) => item.firstElementChild?.matches('a') ? item.firstElementChild : item);
+    frames.forEach((frame) => {
+      expect(frame).toHaveClass('border', 'rounded-control');
+      expect(frame.className).not.toMatch(/border-t/);
+    });
   });
 
   it('shows an alert and retries the failed sources when the card errors', async () => {
