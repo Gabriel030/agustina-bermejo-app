@@ -18,6 +18,7 @@ import { Skeleton } from '@/components/Skeleton';
 import { Paginador } from '@/components/Paginador';
 import { EmptyState } from '@/components/EmptyState';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
+import { inferServerPageSize } from '@/lib/pagination';
 import { cn } from '@/lib/utils';
 import { ColumnFilter } from './ColumnFilter';
 import { MobileFilterPanel } from './MobileFilterPanel';
@@ -331,11 +332,25 @@ function StateBlock({ kind, errorMessage, onRetry, emptyState, filteredEmptyStat
   return emptyState ?? <EmptyState title="Sin resultados" />;
 }
 
-function ServerFooter({ stateKind, isFetching, pagination, onPageChange }) {
+function ServerFooter({ stateKind, isFetching, pagination, onPageChange, rowCount }) {
+  const showPager = pagination && !stateKind && onPageChange && pagination.totalPages > 1 && pagination.totalCount != null;
+  if (showPager) {
+    const pageSize = inferServerPageSize({ ...pagination, rowCount });
+    return (
+      <Paginador
+        page={pagination.page}
+        totalPages={pagination.totalPages}
+        onChange={onPageChange}
+        total={pagination.totalCount}
+        pageSize={pageSize}
+        busy={isFetching}
+      />
+    );
+  }
   const showCount = !stateKind && pagination?.totalCount != null;
   const text = isFetching ? 'Actualizando…' : showCount ? `${pagination.totalCount} ${pagination.totalCount === 1 ? 'resultado' : 'resultados'}` : '';
   return (
-    <div className="flex flex-col items-center gap-1 sm:flex-row sm:justify-between">
+    <div className="flex flex-col items-center gap-1 pt-2 sm:flex-row sm:justify-between">
       <p role="status" className="min-h-4 text-size-12-5 text-ink-faint tabular-nums">
         {text}
       </p>
@@ -497,6 +512,8 @@ export function DataTable({
         page={table.getState().pagination.pageIndex + 1}
         totalPages={table.getPageCount()}
         onChange={(next) => table.setPageIndex(next - 1)}
+        total={table.getFilteredRowModel().rows.length}
+        pageSize={pageSize}
       />
     ) : null;
 
@@ -515,7 +532,7 @@ export function DataTable({
   }
 
   const footer = manual ? (
-    <ServerFooter stateKind={stateKind} isFetching={isFetching} pagination={pagination} onPageChange={onPageChange} />
+    <ServerFooter stateKind={stateKind} isFetching={isFetching} pagination={pagination} onPageChange={onPageChange} rowCount={data?.length ?? 0} />
   ) : null;
 
   if (isCardMode) {
@@ -619,7 +636,7 @@ export function DataTable({
 
   if (!compact) {
     return pager || footer ? (
-      <div className="flex flex-col gap-2">
+      <div className="flex flex-col">
         {tableNode}
         {pager}
         {footer}

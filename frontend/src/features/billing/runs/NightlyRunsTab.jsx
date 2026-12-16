@@ -5,6 +5,8 @@ import { Card } from '@/components/Card';
 import { Skeleton } from '@/components/Skeleton';
 import { StatusPill } from '@/components/StatusPill';
 import { DataTable } from '@/components/table/DataTable';
+import { Paginador } from '@/components/Paginador';
+import { STANDARD_PAGE_SIZE } from '@/lib/pagination';
 import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
@@ -104,8 +106,12 @@ function NightOption({ run }) {
 export function NightlyRunsTab() {
   const runs = useNightlyRuns();
   const [selectedId, setSelectedId] = useState(null);
+  const [requestedPage, setRequestedPage] = useState(1);
   const list = useMemo(() => runs.data ?? [], [runs.data]);
-  const selected = list.find((run) => String(run.id) === selectedId) ?? list[0];
+  const totalPages = Math.max(1, Math.ceil(list.length / STANDARD_PAGE_SIZE));
+  const page = Math.min(requestedPage, totalPages);
+  const pageRuns = useMemo(() => list.slice((page - 1) * STANDARD_PAGE_SIZE, page * STANDARD_PAGE_SIZE), [list, page]);
+  const selected = pageRuns.find((run) => String(run.id) === selectedId) ?? pageRuns[0];
   const columns = useMemo(() => buildColumns(selected?.id), [selected?.id]);
   const steps = useMemo(() => (selected?.steps ?? []).map((step, index) => ({ ...step, position: index + 1 })), [selected]);
 
@@ -151,7 +157,7 @@ export function NightlyRunsTab() {
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              {list.map((run) => (
+              {pageRuns.map((run) => (
                 <SelectItem key={run.id} value={String(run.id)}>
                   <NightOption run={run} />
                 </SelectItem>
@@ -179,6 +185,14 @@ export function NightlyRunsTab() {
           </Tooltip>
         </TooltipProvider>
       </div>
+      <Paginador
+        page={page}
+        totalPages={totalPages}
+        onChange={setRequestedPage}
+        total={list.length}
+        pageSize={STANDARD_PAGE_SIZE}
+        className="border-t-0 px-0 py-0 sm:justify-start sm:gap-4"
+      />
       <Card className="p-0">
         <DataTable
           columns={columns}
