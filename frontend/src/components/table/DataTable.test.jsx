@@ -320,6 +320,26 @@ describe('DataTable', () => {
       expect(screen.getAllByRole('columnheader')[0]).toHaveClass('sticky', 'left-0');
     });
 
+    it('paints the header with the table head token and never the dialog background', () => {
+      const { container } = renderTable({ compact: true, columns: stickyColumns });
+
+      expect(container.querySelector('thead')).toHaveClass('bg-(--table-head-bg)');
+      expect(container.querySelector('thead')).not.toHaveClass('bg-dialog-bg');
+      screen.getAllByRole('columnheader').forEach((header) => {
+        expect(header).not.toHaveClass('bg-dialog-bg');
+      });
+      expect(screen.getAllByRole('columnheader')[0]).toHaveClass('bg-(--table-head-bg)');
+    });
+
+    it('renders the same header classes with and without compact', () => {
+      const compactRender = renderTable({ compact: true });
+      const compactHead = compactRender.container.querySelector('thead').className;
+      compactRender.unmount();
+      const regularRender = renderTable({});
+
+      expect(regularRender.container.querySelector('thead').className).toBe(compactHead);
+    });
+
     it('renders the overflow indicator hidden while nothing overflows', () => {
       renderTable({ compact: true, columns: stickyColumns });
 
