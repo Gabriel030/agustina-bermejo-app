@@ -209,7 +209,7 @@ export function DocenteMisComisiones() {
   return (
     <PageContainer title="Mis comisiones">
       <Tabs defaultValue="current" className="flex flex-col gap-4">
-        <TabsList>
+        <TabsList variant="line">
           <TabsTrigger value="current">
             En curso <TabCount count={current.length} />
           </TabsTrigger>

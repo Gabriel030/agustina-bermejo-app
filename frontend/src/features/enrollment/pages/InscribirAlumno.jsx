@@ -389,8 +389,8 @@ export function InscribirAlumno() {
             <Card className="flex flex-col gap-3 p-5">
               <Tabs value={tab} onValueChange={changeTab}>
                 <TabsList variant="line">
-                  <TabsTrigger value="career" className="flex-1">Carrera</TabsTrigger>
-                  <TabsTrigger value="course" className="flex-1">Curso</TabsTrigger>
+                  <TabsTrigger value="career">Carrera</TabsTrigger>
+                  <TabsTrigger value="course">Curso</TabsTrigger>
                 </TabsList>
               </Tabs>
               <Input

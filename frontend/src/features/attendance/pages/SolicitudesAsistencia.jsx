@@ -332,11 +332,11 @@ export function SolicitudesAsistencia() {
 
       <Tabs value={section} onValueChange={setSection}>
         <TabsList variant="line">
-          <TabsTrigger value="pending" className="flex-1">
+          <TabsTrigger value="pending">
             Pendientes
             <TabCount count={pendingTotal} />
           </TabsTrigger>
-          <TabsTrigger value="resolved" className="flex-1">Resueltas</TabsTrigger>
+          <TabsTrigger value="resolved">Resueltas</TabsTrigger>
         </TabsList>
       </Tabs>
 

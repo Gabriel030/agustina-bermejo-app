@@ -62,6 +62,15 @@ describe('DocenteMisComisiones', () => {
     expect(row).toHaveTextContent('Al día');
   });
 
+  it('showsTheCurrentAndHistoryTabsAsACompactLineStrip', async () => {
+    serve([section(1, 'Pedagogía')], [config(1, 'APPROVED')]);
+
+    renderWithProviders(<DocenteMisComisiones />);
+
+    expect(await screen.findByRole('tablist')).toHaveAttribute('data-variant', 'line');
+    expect(screen.getByRole('tab', { name: /En curso/ })).not.toHaveClass('flex-1');
+  });
+
   it('separatesPastAndClosedSectionsIntoHistory', async () => {
     const user = userEvent.setup();
     serve([

@@ -119,11 +119,11 @@ export function StaffAnnouncementReaders() {
       <Card className="flex flex-col gap-3 p-3 md:p-5">
         <Tabs value={tab} onValueChange={changeTab}>
           <TabsList variant="line">
-            <TabsTrigger value="unread" className="flex-1">
+            <TabsTrigger value="unread">
               Sin abrir
               <TabCount count={unread.length} />
             </TabsTrigger>
-            <TabsTrigger value="read" className="flex-1">
+            <TabsTrigger value="read">
               Lo abrieron
               <TabCount count={read.length} />
             </TabsTrigger>

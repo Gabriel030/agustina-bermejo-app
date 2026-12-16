@@ -94,11 +94,11 @@ export function MonthlyRunPage() {
           {run && !isRunning && <RunCounterCards counters={run.counters} />}
           <Tabs defaultValue="items" className="gap-4">
             <TabsList variant="line">
-              <TabsTrigger value="items" className="flex-1">
+              <TabsTrigger value="items">
                 Ítems
                 <TabCount count={problemCount} />
               </TabsTrigger>
-              <TabsTrigger value="history" className="flex-1">
+              <TabsTrigger value="history">
                 Historial
               </TabsTrigger>
             </TabsList>
