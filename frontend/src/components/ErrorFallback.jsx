@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { RefreshCw } from 'lucide-react';
 import { Card } from '@/components/Card';
 import { EmptyState } from '@/components/EmptyState';
 import { Button } from '@/components/ui/button';
@@ -10,7 +11,7 @@ function StaleVersionState() {
   const [reloadBlocked, setReloadBlocked] = useState(false);
   return (
     <EmptyState
-      icon="🔄"
+      icon={RefreshCw}
       title="Hay una versión nueva"
       description={
         reloadBlocked
@@ -36,7 +37,7 @@ export function ErrorFallback({ error, reset, fullScreen = false }) {
         <StaleVersionState />
       ) : (
       <EmptyState
-        icon="⚠️"
+        variant="error"
         title="Algo salió mal"
         description="Tuvimos un problema al mostrar esta pantalla. Podés reintentar o volver al inicio."
         action={
