@@ -347,6 +347,7 @@ export const DOMAIN_ERROR_MESSAGES = {
   PROSPECT_ASSIGNEE_NOT_ELIGIBLE: 'Esa persona no puede ser responsable de un interesado.',
   PROSPECT_ALREADY_ASSIGNED: 'Otra persona ya tomó este interesado. Recargá para ver quién es su responsable.',
   PROSPECT_TASK_NOT_FOUND: 'No se encontró la tarea.',
+  PROSPECT_LIST_SORT_INVALID: 'No se puede ordenar el listado por esa columna.',
   SESSION_FULL: 'La charla no tiene lugares disponibles.',
   ADMISSION_FEE_AWAITING_PAYMENT: 'El arancel de admisión está pendiente de pago.',
   ALREADY_ENROLLED_IN_COURSE: 'Ya estás inscripto en este curso.',
@@ -429,7 +430,7 @@ export const DOMAIN_ERROR_MESSAGES = {
   SIGNATORY_DUPLICATED_IN_TEMPLATE: 'El firmante 1 y el firmante 2 deben ser personas distintas.',
   SIGNATORY_ROLE_INVALID: 'El rol del firmante es obligatorio y admite hasta 80 caracteres.',
   REPORT_SIGNATORIES_DUPLICATED: 'El firmante 1 y el firmante 2 deben ser personas distintas.',
-  REPORT_SIGNATORY_NOT_AVAILABLE: 'El firmante elegido no existe o está inactivo.',
+  REPORT_SIGNATORY_NOT_AVAILABLE: 'El firmante elegido no existe, está inactivo o no está autorizado para firmar reportes.',
   SIGNATORY_SIGNATURE_INVALID: 'La firma debe ser un PNG de hasta 2 MB.',
   GRADUATION_REQUEST_ALREADY_ACTIVE: 'Ya tenés una solicitud de egreso en curso.',
   GRADUATION_REQUIREMENTS_NOT_MET: 'Todavía faltan requisitos para egresar.',
@@ -527,4 +528,6 @@ export const DOMAIN_ERROR_MESSAGES = {
   DEBT_EXCEPTION_EXPIRED: 'La excepción venció.',
   SECTION_HAS_RECORDS: 'Para cambiar de comisión hablá con Administración.',
   SECTION_WITHDRAWAL_TERM_ENDED: 'El término ya terminó: para darte de baja hablá con Administración.',
+  INSTITUTE_ALREADY_REGISTERED: 'Ya hay un instituto registrado con ese nombre.',
+  INVALID_INSTITUTE_CREDENTIAL: 'La credencial del instituto no es válida o fue revocada.',
 };

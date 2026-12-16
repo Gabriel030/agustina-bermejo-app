@@ -81,6 +81,27 @@ Los avisos de cobranza (por vencer y vencidas) quedan en `notification_delivery`
 
 `SystemTestApplication` (solo `src/test`, nunca en el jar) levanta el backend con Postgres de Testcontainers nuevo en cada arranque: las 5 cuentas `.demo` con `Test1234` (vía `LocalSeedRunner`), más un `Student` para `alumno.demo` con dos cuotas administrativas abiertas de ARS 80.000. Se usa desde `scripts/system-tests.sh`.
 
+## 2c. Seed demo de facturación de cursos (perfil `local,demo`, módulo de facturación en FULL)
+
+El paso `DemoCourseBillingSeedStep` (dataset `full`) crea tres cursos propios, la mora (gracia 5 días, 0,5 % diario, recargo activo) y viaja en el tiempo con `DemoClock` para emitir y cobrar las cuotas de los últimos cuatro meses por los mismos endpoints que usa la UI. Los alumnos se loguean con su `username` y la clave común del seed demo; para mirar sus cuentas usar `administrativo.demo` o `director.demo` en `/administrativo/facturacion`.
+
+| Alumno | Curso | Qué ilustra |
+|---|---|---|
+| `ramiro.suarez` | Taller de pago único (demo de facturación) | Un solo cobro de ARS 60.000, factura pagada |
+| `sofia.sosa` | Curso en cuotas (demo de facturación) | Tres cuotas pagadas y la del mes por vencer |
+| `benjamin.romero` | Curso en cuotas | Una cuota vencida con recargo por mora y aviso de cobranza; bloqueado para anotarse a otro curso (regla de Dirección con tope 0) |
+| `martina.alvarez` | Curso en cuotas | Igual que el anterior, pero con una habilitación por deuda vigente otorgada por Dirección |
+| `tomas.torres` | Curso en cuotas | Beca del 50 % (descuento porcentual) en todas las cuotas |
+| `julieta.ruiz` | Curso en cuotas | Descuento de monto fijo (ARS 5.000) por convenio |
+| `facundo.ramirez` | Curso en cuotas | Baja del curso: cuota impaga anulada y sin cuotas posteriores |
+| `agustina.flores` | Curso en cuotas | Comprobante de transferencia pendiente de revisión |
+| `nicolas.acosta` | Curso en cuotas | Comprobante aprobado: cuota del mes pagada |
+| `milagros.benitez` | Curso en cuotas | Comprobante rechazado con motivo; la cuota sigue pendiente |
+| `lautaro.medina` | Curso con promoción de inscripción (demo de facturación) | Promoción del 20 % obtenida por inscribirse dentro de la ventana |
+| `florencia.herrera` | Curso con promoción de inscripción | Se inscribió fuera de la ventana: paga el precio de lista |
+
+Todavía no existen los descuentos por cantidad de materias ni por medio de pago (épica E44, rebanadas A, B y C): por eso el descuento «con y sin aplicar» se ilustra con la promoción de inscripción.
+
 ## 3. Casos de uso y con qué usuario probarlos
 
 Rutas reales de `ROLE_CONFIG` (`frontend/src/routes/roleConfig.js`) y `FEATURE_ROUTES` (`frontend/src/routes/featureRoutes.jsx`). "Necesita datos" = la pantalla se ve vacía con la cuenta demo pelada.

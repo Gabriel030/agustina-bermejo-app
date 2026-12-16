@@ -75,6 +75,11 @@ public class ExamBoardRegistrationManager {
         this.clock = clock;
     }
 
+    private Long termIdOf(ExamBoard examBoard) {
+        Term term = examBoard.getTerm();
+        return term == null ? null : term.getId();
+    }
+
     private void requireEnrollmentFeeOfExamTerm(ExamBoard examBoard, SubjectSectionEnrollment enrollment) {
         Term term = examBoard.getTerm();
         if (term == null) {
@@ -98,7 +103,8 @@ public class ExamBoardRegistrationManager {
         SubjectSectionEnrollment enrollment = sectionEnrollmentFinder.findProgramEnrollment(enrollmentId);
         enrollment.getProgramEnrollment().requireActive();
         requireEnrollmentFeeOfExamTerm(examBoard, enrollment);
-        debtBlockGuard.verifyAllowed(enrollment.getStudent().getId(), DebtBlockContext.FINAL_EXAM, enrollment.getSubjectSection().getSubject().finalDebtBlock());
+        debtBlockGuard.verifyAllowedInTerm(enrollment.getStudent().getId(), DebtBlockContext.FINAL_EXAM, enrollment.getSubjectSection().getSubject().finalDebtBlock(),
+                termIdOf(examBoard));
         Long programEnrollmentId = enrollment.getProgramEnrollment().getId();
         Long enrollmentSubjectId = enrollment.getSubjectSection().getSubject().getId();
         boolean lateExamRequired = !isRegistrationWindowOpen(examBoard);
@@ -172,7 +178,7 @@ public class ExamBoardRegistrationManager {
         requireOpenExamBoard(examBoard);
 
         CourseSubjectSectionEnrollment enrollment = sectionEnrollmentFinder.findCourseEnrollment(enrollmentId);
-        debtBlockGuard.verifyAllowed(enrollment.getStudent().getId(), DebtBlockContext.FINAL_EXAM, DebtBlockOverride.GENERAL);
+        debtBlockGuard.verifyAllowedInTerm(enrollment.getStudent().getId(), DebtBlockContext.FINAL_EXAM, DebtBlockOverride.GENERAL, termIdOf(examBoard));
         requireNoOverlappingExamBoard(examBoard, enrollment.getStudent().getId());
         finalExamEligibilityEvaluator.requireEligibleToRegister(enrollment);
         Long courseSubjectId = enrollment.getCourseSubjectSection().getCourseSubject().getId();

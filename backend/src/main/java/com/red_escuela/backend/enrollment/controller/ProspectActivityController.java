@@ -3,8 +3,11 @@ package com.red_escuela.backend.enrollment.controller;
 import com.red_escuela.backend.enrollment.dto.ClaimProspectRequest;
 import com.red_escuela.backend.enrollment.dto.CreateProspectTaskRequest;
 import com.red_escuela.backend.enrollment.dto.MyProspectTaskFilter;
+import com.red_escuela.backend.enrollment.dto.MyTaskGridFilter;
+import com.red_escuela.backend.enrollment.dto.MyTaskSort;
 import com.red_escuela.backend.enrollment.dto.ProspectContactResponse;
 import com.red_escuela.backend.enrollment.dto.ProspectFollowUpResponse;
+import com.red_escuela.backend.enrollment.dto.ProspectTaskFacetsResponse;
 import com.red_escuela.backend.enrollment.dto.ProspectTaskResponse;
 import com.red_escuela.backend.enrollment.dto.RegisterProspectContactRequest;
 import com.red_escuela.backend.enrollment.usecase.prospect.ClaimProspectCommand;
@@ -12,6 +15,7 @@ import com.red_escuela.backend.enrollment.usecase.prospect.ClaimProspectUseCase;
 import com.red_escuela.backend.enrollment.usecase.prospect.CompleteProspectTaskUseCase;
 import com.red_escuela.backend.enrollment.usecase.prospect.CreateProspectTaskCommand;
 import com.red_escuela.backend.enrollment.usecase.prospect.CreateProspectTaskUseCase;
+import com.red_escuela.backend.enrollment.usecase.prospect.GetMyProspectTaskFacetsUseCase;
 import com.red_escuela.backend.enrollment.usecase.prospect.ListMyProspectTasksCommand;
 import com.red_escuela.backend.enrollment.usecase.prospect.ListMyProspectTasksUseCase;
 import com.red_escuela.backend.enrollment.usecase.prospect.ListProspectActivityCommand;
@@ -22,6 +26,9 @@ import com.red_escuela.backend.enrollment.usecase.prospect.RegisterProspectConta
 import com.red_escuela.backend.shared.pagination.PageResponse;
 import com.red_escuela.backend.shared.permission.RequiresPermission;
 import jakarta.validation.Valid;
+import java.time.LocalDate;
+import java.util.List;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -41,12 +48,14 @@ public class ProspectActivityController {
     private final CompleteProspectTaskUseCase completeProspectTask;
     private final ListMyProspectTasksUseCase listMyProspectTasks;
     private final ClaimProspectUseCase claimProspect;
+    private final GetMyProspectTaskFacetsUseCase getMyProspectTaskFacets;
 
     public ProspectActivityController(RegisterProspectContactUseCase registerProspectContact,
                                       ListProspectContactsUseCase listProspectContacts,
                                       CreateProspectTaskUseCase createProspectTask, ListProspectTasksUseCase listProspectTasks,
                                       CompleteProspectTaskUseCase completeProspectTask,
-                                      ListMyProspectTasksUseCase listMyProspectTasks, ClaimProspectUseCase claimProspect) {
+                                      ListMyProspectTasksUseCase listMyProspectTasks, ClaimProspectUseCase claimProspect,
+                                      GetMyProspectTaskFacetsUseCase getMyProspectTaskFacets) {
         this.registerProspectContact = registerProspectContact;
         this.listProspectContacts = listProspectContacts;
         this.createProspectTask = createProspectTask;
@@ -54,6 +63,7 @@ public class ProspectActivityController {
         this.completeProspectTask = completeProspectTask;
         this.listMyProspectTasks = listMyProspectTasks;
         this.claimProspect = claimProspect;
+        this.getMyProspectTaskFacets = getMyProspectTaskFacets;
     }
 
     @GetMapping("/prospects/{id}/contacts")
@@ -101,8 +111,29 @@ public class ProspectActivityController {
     @GetMapping("/prospect-tasks/mine")
     @RequiresPermission(code = "enrollment.read_prospects")
     public PageResponse<ProspectTaskResponse> listMyTasks(@RequestParam(required = false) MyProspectTaskFilter filter,
+                                                          @RequestParam(required = false) List<MyProspectTaskFilter> due,
+                                                          @RequestParam(required = false) String search,
+                                                          @RequestParam(required = false) String description,
+                                                          @RequestParam(required = false) String prospectName,
+                                                          @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate dueFrom,
+                                                          @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate dueTo,
+                                                          @RequestParam(required = false) String sort,
                                                           @RequestParam(defaultValue = "0") int page,
                                                           @RequestParam(defaultValue = "25") int size) {
-        return listMyProspectTasks.list(new ListMyProspectTasksCommand(filter, page, size));
+        return listMyProspectTasks.list(new ListMyProspectTasksCommand(MyTaskGridFilter.of(search, description, prospectName,
+                filter, due, dueFrom, dueTo), MyTaskSort.parse(sort), page, size));
+    }
+
+    @GetMapping("/prospect-tasks/mine/facets")
+    @RequiresPermission(code = "enrollment.read_prospects")
+    public ProspectTaskFacetsResponse getMyTaskFacets(@RequestParam(required = false) MyProspectTaskFilter filter,
+                                                      @RequestParam(required = false) List<MyProspectTaskFilter> due,
+                                                      @RequestParam(required = false) String search,
+                                                      @RequestParam(required = false) String description,
+                                                      @RequestParam(required = false) String prospectName,
+                                                      @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate dueFrom,
+                                                      @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate dueTo) {
+        return getMyProspectTaskFacets.getMyTaskFacets(MyTaskGridFilter.of(search, description, prospectName, filter, due,
+                dueFrom, dueTo));
     }
 }

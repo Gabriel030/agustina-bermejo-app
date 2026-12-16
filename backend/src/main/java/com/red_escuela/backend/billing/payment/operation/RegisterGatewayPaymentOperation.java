@@ -19,6 +19,7 @@ import com.red_escuela.backend.billing.payment.repository.PaymentRepository;
 import com.red_escuela.backend.shared.domain.Money;
 import com.red_escuela.backend.shared.domain.NonNegativeMoney;
 import com.red_escuela.backend.shared.event.DomainEvent;
+import com.red_escuela.backend.shared.domain.statemachine.StatusChangeActor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
@@ -86,8 +87,8 @@ public class RegisterGatewayPaymentOperation implements BillingOperation<Registe
                 command.programAdmissionInvoiceIds());
         Money unallocatedAfterwards = accountService.creditAvailableForAllocation(account).value();
         Money leftAsCredit = unallocatedAfterwards.isGreaterThan(command.amount()) ? command.amount() : unallocatedAfterwards;
-        log.info("Pago de pasarela acreditado en la cuenta corriente: pago={}, pasarela={}, monto={}, factura={}, facturas saldadas={}", payment.getId(),
-                command.gateway(), command.amount().amount(), command.reportedInvoiceId(), allocated.settledInvoices().stream().map(invoice -> invoice.getId()).toList());
+        log.info("Pago de pasarela acreditado en la cuenta corriente: pago={}, pasarela={}, actor={}, beneficiario={}, monto={}, factura={}, facturas saldadas={}", payment.getId(),
+                command.gateway(), describeActor(command.actor()), command.beneficiaryPersonId(), command.amount().amount(), command.reportedInvoiceId(), allocated.settledInvoices().stream().map(invoice -> invoice.getId()).toList());
         return new ApprovedPaymentRegistrationResult(payment.getId(), account.getId(), today, amount, command.reportedInvoiceId(), leftAsCredit,
                 command.actor().personId(), command.gateway() == PaymentGatewayCode.MERCADO_PAGO && !gatewayRegistry.isEnabledByConfiguration(command.gateway()));
     }
@@ -101,9 +102,13 @@ public class RegisterGatewayPaymentOperation implements BillingOperation<Registe
                     result.amount().value().amount(), result.amount().value().currency().name()));
         }
         if (result.leavesCreditInFavor()) {
-            events.add(PaymentLeftAsAccountCreditEvent.leftFor(result.paymentId(), result.reportedInvoiceId(), result.actorPersonId(),
+            events.add(PaymentLeftAsAccountCreditEvent.leftFor(result.paymentId(), result.reportedInvoiceId(), command.beneficiaryPersonId(),
                     result.leftAsAccountCredit().amount(), result.leftAsAccountCredit().currency().name()));
         }
         return events;
+    }
+
+    private static String describeActor(StatusChangeActor actor) {
+        return actor.processName() != null ? "proceso:" + actor.processName() : "persona:" + actor.personId();
     }
 }

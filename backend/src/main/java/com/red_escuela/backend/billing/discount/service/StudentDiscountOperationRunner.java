@@ -34,16 +34,16 @@ public class StudentDiscountOperationRunner {
 
     public BillingOperationOutcome<StudentDiscount> runGrant(EnrollmentReference enrollment, StudentDiscountGrantRequest request) {
         return pipeline.runOperation(grantOperation,
-                GrantStudentDiscountCommand.byPerson(enrollment, request, actorResolver.currentPersonId(), actorResolver.currentActorIsDirector()));
+                GrantStudentDiscountCommand.byPerson(enrollment, request, actorResolver.currentPersonId(), actorResolver.currentActorIsDirectorOrSubdirector()));
     }
 
     public StudentDiscountGrantPreview previewGrant(EnrollmentReference enrollment, StudentDiscountGrantRequest request) {
         return grantOperation.previewGrant(
-                GrantStudentDiscountCommand.byPerson(enrollment, request, actorResolver.currentPersonId(), actorResolver.currentActorIsDirector()));
+                GrantStudentDiscountCommand.byPerson(enrollment, request, actorResolver.currentPersonId(), actorResolver.currentActorIsDirectorOrSubdirector()));
     }
 
     public BillingOperationOutcome<StudentDiscount> runRevocation(Long studentDiscountId, String reason) {
         return pipeline.runOperation(revokeOperation,
-                new RevokeStudentDiscountCommand(studentDiscountId, reason, actorResolver.currentPersonId(), actorResolver.currentActorIsDirector(), LocalDate.now(clock)));
+                new RevokeStudentDiscountCommand(studentDiscountId, reason, actorResolver.currentPersonId(), actorResolver.currentActorIsDirectorOrSubdirector(), LocalDate.now(clock)));
     }
 }

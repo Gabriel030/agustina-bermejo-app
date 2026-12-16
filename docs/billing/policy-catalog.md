@@ -393,7 +393,7 @@ Generado por `PolicyCatalogTest`; no se edita a mano. Para regenerarlo: `./mvnw 
 
 | Orden | Policy | Códigos de violación | Decisiones |
 |---|---|---|---|
-| 1 | LateFeeSettingsCoherencePolicy | INVALID_LATE_PAYMENT_SETTINGS | D-061, D-147, D-149, D-239, D-330 |
+| 1 | LateFeeSettingsCoherencePolicy | INVALID_LATE_PAYMENT_SETTINGS | D-061, D-147, D-149, D-239, D-330, D-561 |
 
 ## Momento MANUAL_ISSUANCE_REQUIRES_SIMULATION
 
@@ -1008,6 +1008,12 @@ Transiciones válidas: 7 de 30. Pares inválidos: (sin estado) × START; (sin es
 - Eventos que publica: ConfigurationChangeDecidedEvent
 - Post-procesamiento de ConfigurationChangeDecidedEvent: BillingOperationNotificationListener#notifyConfigurationChangeDecided
 
+## Operación CHANGE_ENROLLMENT_BILLING_TEMPLATE
+
+- Validaciones (momentos): —
+- Pre-procesamiento (en orden): DirectorAuthorizationHandler
+- Eventos que publica: —
+
 ## Operación CHANGE_PRICE
 
 - Validaciones (momentos): PRICE_CHANGE, PRICE_VERSION, PRICE_PROPOSAL, PRICE_PROPOSAL_APPROVAL, PRICE_PROPOSAL_REJECTION
@@ -1052,6 +1058,18 @@ Transiciones válidas: 7 de 30. Pares inválidos: (sin estado) × START; (sin es
 
 - Validaciones (momentos): REFUND_FAILURE
 - Pre-procesamiento (en orden): —
+- Eventos que publica: —
+
+## Operación GRANT_DEBT_BLOCK_EXCEPTION
+
+- Validaciones (momentos): —
+- Pre-procesamiento (en orden): DirectorAuthorizationHandler
+- Eventos que publica: —
+
+## Operación GRANT_ENROLLMENT_FEE_EXEMPTION
+
+- Validaciones (momentos): —
+- Pre-procesamiento (en orden): DirectorAuthorizationHandler
 - Eventos que publica: —
 
 ## Operación GRANT_STUDENT_DISCOUNT
@@ -1168,6 +1186,12 @@ Transiciones válidas: 7 de 30. Pares inválidos: (sin estado) × START; (sin es
 - Post-procesamiento de PaymentAllocationReversedEvent: LateFeeOnPaymentAllocationReversedListener#reconcileLateFeesOfInvoiceWithReversedPayment
 - Post-procesamiento de AccountCreditAllocatedEvent: —
 - Post-procesamiento de InvoicePaidDomainEvent: EnrollmentPaymentStandingOnInvoicePaidListener#reevaluateStandingOfPaidInvoice, LateFeeCorrectionOnPaymentReviewDecidedListener#retryCorrectionOfDebitNoteWhoseReceiptWasApproved, LateFeeOnInvoiceSettledListener#reconcileLateFeesOfSettledInvoice
+
+## Operación REVOKE_ENROLLMENT_FEE_EXEMPTION
+
+- Validaciones (momentos): —
+- Pre-procesamiento (en orden): DirectorAuthorizationHandler
+- Eventos que publica: —
 
 ## Operación REVOKE_STUDENT_DISCOUNT
 

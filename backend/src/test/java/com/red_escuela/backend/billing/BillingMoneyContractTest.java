@@ -127,7 +127,7 @@ class BillingMoneyContractTest {
     void thePolicyResponseExposesThePercentInPoints() throws Exception {
         String json = objectMapper.writeValueAsString(new LatePaymentSettingsResponse(
                 1L, 10, com.red_escuela.backend.shared.domain.Percentage.ofPoints(new java.math.BigDecimal("10")),
-                30, 2, java.time.LocalDate.of(2026, 1, 1)));
+                30, 2, java.time.LocalDate.of(2026, 1, 1), false));
         org.assertj.core.api.Assertions.assertThat(objectMapper.readTree(json).get("dailyLateFeeRatePercent").decimalValue())
                 .isEqualByComparingTo("10");
     }
