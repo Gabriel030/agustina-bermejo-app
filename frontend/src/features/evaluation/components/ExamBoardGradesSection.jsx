@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { ReadOnlyNotice } from '@/components/ReadOnlyNotice';
 import { toast } from '@/components/ui/toast-store';
 import { ChangesTable } from '@/components/ChangesTable';
 import { EmptyState } from '@/components/EmptyState';
@@ -171,7 +172,7 @@ export function ExamBoardGradesSection({ mesa, rows, role, canWithdraw, onWithdr
         </Notice>
       )}
       {mode === 'read' && mesa.status === 'SCHEDULED' && role !== 'docente' && (
-        <Notice title="Solo lectura.">Las notas las carga el tribunal de la mesa.</Notice>
+        <ReadOnlyNotice>Las notas las carga el tribunal de la mesa.</ReadOnlyNotice>
       )}
       {mesa.status === 'CLOSED' && (
         <Notice title="Acta cerrada.">Las notas quedaron firmes y ya no se pueden corregir. Si hay un error, hablá con Dirección.</Notice>

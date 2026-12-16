@@ -1,3 +1,4 @@
+import { ReadOnlyNotice } from '@/components/ReadOnlyNotice';
 import { Card } from '@/components/Card';
 import { StatusPill } from '@/components/StatusPill';
 import { InfoTip } from '@/components/charts/InfoTip';
@@ -43,11 +44,7 @@ function SettingRow({ entry, readOnly, tip, onToggle }) {
 export function PaymentMethodsTab({ entries, readOnly, onToggle }) {
   return (
     <>
-      {readOnly && (
-        <div role="status" className="rounded-card bg-accent-soft p-3 text-sm text-ink">
-          Solo lectura. Los cambios los hace el director.
-        </div>
-      )}
+      {readOnly && <ReadOnlyNotice role="status">Los cambios los hace el director.</ReadOnlyNotice>}
       <Card className="flex flex-col py-2">
         <h2 className="px-5 pb-1 pt-3 font-heading text-size-17 font-semibold text-ink">Medios de pago</h2>
         <ul className="divide-y divide-border">

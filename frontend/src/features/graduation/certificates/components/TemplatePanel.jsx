@@ -1,11 +1,11 @@
 import { useState } from 'react';
-import { History, Eye, Lock } from 'lucide-react';
+import { History, Eye } from 'lucide-react';
 import { describeError } from '@/api/describeError';
+import { ReadOnlyNotice } from '@/components/ReadOnlyNotice';
 import ConfirmActionDialog from '@/components/ConfirmActionDialog';
 import { EmptyState } from '@/components/EmptyState';
 import { Card } from '@/components/Card';
 import { LoadErrorState } from '@/components/LoadErrorState';
-import { Notice } from '@/components/Notice';
 import { Skeleton } from '@/components/Skeleton';
 import { Button } from '@/components/ui/button';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
@@ -163,10 +163,7 @@ export function TemplatePanel({ templateKey, readOnly, edit, onEdit, onSettled }
     <div className="flex flex-col gap-4 xl:grid xl:grid-cols-[minmax(0,1fr)_400px] xl:items-start">
       <div className="flex min-w-0 flex-col gap-4">
         {readOnly && (
-          <Notice tone="neutral" title="Solo lectura.">
-            <Lock aria-hidden="true" className="mr-1 inline size-3.5 align-text-bottom" />
-            Esta plantilla la edita el Director. Podés ver cómo está configurada, pero no modificarla.
-          </Notice>
+          <ReadOnlyNotice>Esta plantilla la edita el Director. Podés ver cómo está configurada, pero no modificarla.</ReadOnlyNotice>
         )}
 
         <div className="flex flex-wrap items-center justify-end gap-2">

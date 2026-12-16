@@ -108,13 +108,13 @@ describe('EquivalencesSection', () => {
   it('shows the read-only notice only when asked and never offers load or void actions', async () => {
     const { unmount } = renderSection(mixed, { readOnlyNotice: true });
 
-    expect(await screen.findByText('Solo lectura')).toBeInTheDocument();
+    expect(await screen.findByText('Solo lectura.')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /Cargar|Anular/ })).not.toBeInTheDocument();
     unmount();
 
     renderSection(mixed);
     await screen.findByText('Matemática I');
-    expect(screen.queryByText('Solo lectura')).not.toBeInTheDocument();
+    expect(screen.queryByText('Solo lectura.')).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /Cargar|Anular/ })).not.toBeInTheDocument();
   });
 

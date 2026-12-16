@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { ClipboardPlus, FileInput, Info, Lock, MessageSquarePlus, TriangleAlert } from 'lucide-react';
+import { ClipboardPlus, FileInput, Info, MessageSquarePlus, TriangleAlert } from 'lucide-react';
+import { ReadOnlyNotice } from '@/components/ReadOnlyNotice';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select';
@@ -176,9 +177,7 @@ function PanelContent({ prospectId, prospectName, followUp, reload, assignees, c
     <>
       <div className="flex flex-1 flex-col gap-4 overflow-y-auto px-4">
         {!canManage && (
-          <CrmNotice icon={Lock}>
-            <span>Tu rol puede ver este interesado pero no modificarlo. Para cambiarlo pedile acceso a un Director.</span>
-          </CrmNotice>
+          <ReadOnlyNotice>Tu rol puede ver este interesado pero no modificarlo. Para cambiarlo pedile acceso a un Director.</ReadOnlyNotice>
         )}
         {conflict && (
           <div role="alert">

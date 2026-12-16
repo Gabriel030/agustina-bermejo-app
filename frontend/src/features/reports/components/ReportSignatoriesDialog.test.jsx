@@ -158,7 +158,7 @@ describe('ReportSignatoriesDialog', () => {
   it('shows the current signatories read-only for roles that cannot configure them', async () => {
     renderDialog({ canConfigure: false });
 
-    expect(await screen.findByText('Solo lectura. Los firmantes los elige el Director.')).toBeInTheDocument();
+    expect(await screen.findByText('Los firmantes los elige el Director.')).toBeInTheDocument();
     expect(screen.getByText('María Quiroga')).toBeInTheDocument();
     expect(screen.queryByRole('combobox')).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Guardar' })).not.toBeInTheDocument();
