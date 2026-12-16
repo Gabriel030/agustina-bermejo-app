@@ -93,7 +93,7 @@ export function AlumnoPagos() {
   }, [allEnrollments, busqueda]);
 
   return (
-    <PageContainer>
+    <PageContainer title="Pagos">
       <Tabs value={tab} onValueChange={(next) => setSearchParams(next === 'cuotas' ? {} : { tab: next }, { replace: true })} className="gap-4">
         <TabsList variant="line">
           <TabsTrigger value="cuotas" className="flex-1">Cuotas</TabsTrigger>

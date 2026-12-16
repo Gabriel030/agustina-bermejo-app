@@ -27,6 +27,32 @@ describe('PageContainer', () => {
     expect(screen.getByText('Los mails que el sistema enviaría en producción.')).not.toHaveClass('truncate');
   });
 
+  it('renders a breadcrumb with two or more levels before the title', () => {
+    render(
+      <MemoryRouter>
+        <PageContainer title="Notas" breadcrumb={[{ label: 'Oferta', to: '/oferta' }, { label: 'Notas' }]}>
+          <p>contenido</p>
+        </PageContainer>
+      </MemoryRouter>,
+    );
+
+    const nav = screen.getByRole('navigation', { name: 'Ruta de navegación' });
+    const heading = screen.getByRole('heading', { name: 'Notas' });
+    expect(nav.compareDocumentPosition(heading) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it('renders no breadcrumb with a single level', () => {
+    render(
+      <MemoryRouter>
+        <PageContainer title="Notas" breadcrumb={[{ label: 'Notas' }]}>
+          <p>contenido</p>
+        </PageContainer>
+      </MemoryRouter>,
+    );
+
+    expect(screen.queryByRole('navigation', { name: 'Ruta de navegación' })).not.toBeInTheDocument();
+  });
+
   it('renders no header when there is neither title nor action', () => {
     render(
       <PageContainer>
