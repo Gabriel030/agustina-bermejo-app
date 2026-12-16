@@ -96,8 +96,8 @@ export function AlumnoPagos() {
     <PageContainer>
       <Tabs value={tab} onValueChange={(next) => setSearchParams(next === 'cuotas' ? {} : { tab: next }, { replace: true })} className="gap-4">
         <TabsList variant="line">
-          <TabsTrigger value="cuotas" className="flex-1">Cuotas</TabsTrigger>
-          <TabsTrigger value="descuentos" className="flex-1">Mis descuentos</TabsTrigger>
+          <TabsTrigger value="cuotas">Cuotas</TabsTrigger>
+          <TabsTrigger value="descuentos">Mis descuentos</TabsTrigger>
         </TabsList>
         <TabsContent value="cuotas" className="flex flex-col gap-6">
         <div className="relative">
