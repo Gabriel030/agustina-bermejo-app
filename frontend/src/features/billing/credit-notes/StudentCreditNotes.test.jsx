@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { screen, within } from '@testing-library/react';
+import { act, screen, waitFor, within } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
 import { server } from '@/test/mocks/server';
 import { renderWithProviders } from '@/test/renderWithProviders';
@@ -23,24 +23,38 @@ describe('Saldo a favor del alumno', () => {
     expect(screen.getByRole('link', { name: 'Ver mis notas de crédito' })).toHaveAttribute('href', '/alumno/pagos/notas-de-credito');
   });
 
-  it('does not show the card without credit and keeps a quiet link to the credit notes', async () => {
-    server.use(http.get(`${API}/me/credit-balance`, () => HttpResponse.json(creditBalanceFixture('0.00'))));
-    renderWithProviders(<CreditBalanceCard />);
+  it('renders nothing without credit', async () => {
+    let requested = false;
+    server.use(
+      http.get(`${API}/me/credit-balance`, () => {
+        requested = true;
+        return HttpResponse.json(creditBalanceFixture('0.00'));
+      }),
+    );
+    const { container } = renderWithProviders(<CreditBalanceCard />);
 
-    expect(await screen.findByRole('link', { name: 'Mis notas de crédito' })).toBeInTheDocument();
-    expect(screen.queryByText('Saldo a favor')).not.toBeInTheDocument();
+    await waitFor(() => expect(requested).toBe(true));
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 50));
+    });
+    expect(container).toBeEmptyDOMElement();
   });
 
   it('does not count the credit reserved by pending refunds as available', async () => {
+    let requested = false;
     server.use(
-      http.get(`${API}/me/credit-balance`, () =>
-        HttpResponse.json({ ...creditBalanceFixture('0.00'), unallocatedCredit: money('6000.00'), reservedByPendingRefunds: money('6000.00') }),
-      ),
+      http.get(`${API}/me/credit-balance`, () => {
+        requested = true;
+        return HttpResponse.json({ ...creditBalanceFixture('0.00'), unallocatedCredit: money('6000.00'), reservedByPendingRefunds: money('6000.00') });
+      }),
     );
-    renderWithProviders(<CreditBalanceCard />);
+    const { container } = renderWithProviders(<CreditBalanceCard />);
 
-    await screen.findByRole('link', { name: 'Mis notas de crédito' });
-    expect(screen.queryByText('Saldo a favor')).not.toBeInTheDocument();
+    await waitFor(() => expect(requested).toBe(true));
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 50));
+    });
+    expect(container).toBeEmptyDOMElement();
   });
 });
 

@@ -35,11 +35,5 @@ export function CreditBalanceCard() {
     );
   }
 
-  return (
-    <div className="flex justify-end">
-      <Link to={MY_CREDIT_NOTES_PATH} className="text-sm font-semibold text-primary hover:underline">
-        Mis notas de crédito
-      </Link>
-    </div>
-  );
+  return null;
 }
