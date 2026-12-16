@@ -2,7 +2,6 @@ import { newIdempotencyKey } from '@/api/idempotencyKey';
 import { useMemo, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { CheckCircle, Info } from 'lucide-react';
-import { Breadcrumb } from '@/components/Breadcrumb';
 import { EmptyState } from '@/components/EmptyState';
 import { StickyActionBar } from '@/components/StickyActionBar';
 import { Card } from '@/components/Card';
@@ -355,8 +354,7 @@ export function AdministrativoCargarComprobante() {
   }
 
   return (
-    <PageContainer title="Cargar comprobante" className="max-w-3xl">
-      <Breadcrumb items={crumbs} />
+    <PageContainer title="Cargar comprobante" className="max-w-3xl" breadcrumb={crumbs}>
       {student && <StudentHeader student={student} />}
       {content}
     </PageContainer>
