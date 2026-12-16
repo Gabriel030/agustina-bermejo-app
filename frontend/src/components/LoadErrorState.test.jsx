@@ -13,6 +13,11 @@ describe('LoadErrorState', () => {
     expect(onRetry).toHaveBeenCalledTimes(1);
   });
 
+  it('draws the error variant for a generic failure', () => {
+    const { container } = renderWithProviders(<LoadErrorState error={{ status: 500 }} onRetry={vi.fn()} />);
+    expect(container.querySelector('[data-variant="error"]')).not.toBeNull();
+  });
+
   it('makes the retry button a touch target on mobile without changing desktop', () => {
     renderWithProviders(<LoadErrorState error={{ status: 500 }} onRetry={vi.fn()} />);
     const retry = screen.getByRole('button', { name: 'Reintentar' });
@@ -30,7 +35,8 @@ describe('LoadErrorState', () => {
   });
 
   it('shows no access and no retry on 403', () => {
-    renderWithProviders(<LoadErrorState error={{ status: 403 }} onRetry={vi.fn()} distinguishForbidden />);
+    const { container } = renderWithProviders(<LoadErrorState error={{ status: 403 }} onRetry={vi.fn()} distinguishForbidden />);
+    expect(container.querySelector('[data-variant="forbidden"]')).not.toBeNull();
     expect(screen.getByText('No tenés acceso a esta pantalla')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Reintentar' })).not.toBeInTheDocument();
   });

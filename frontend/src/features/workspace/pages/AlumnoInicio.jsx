@@ -262,7 +262,7 @@ export function AlumnoInicio() {
               <LoadErrorState bare distinguishForbidden error={errorDeNovedades} resource="las novedades" onRetry={refetchNovedades} />
             ) : novedades.length === 0 ? (
               <EmptyState
-                icon="🔔"
+                icon={Bell}
                 title="Todavía no hay novedades"
                 description="Acá vas a ver avisos de tus docentes y recordatorios de tu institución."
               />
