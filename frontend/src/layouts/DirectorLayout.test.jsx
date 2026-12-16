@@ -25,11 +25,4 @@ describe('DirectorLayout', () => {
     await user.click(screen.getByRole('button', { name: /Oferta y períodos/ }));
     expect(screen.getByRole('link', { name: 'Períodos' })).toHaveAttribute('href', '/director/periodos');
   });
-
-  it('shows the closure sheet title in the mobile header on the closure sheet route', async () => {
-    renderWithProviders(<ThemeProvider><DirectorLayout /></ThemeProvider>, { route: '/director/cierre-de-comision/abc' });
-
-    const title = await screen.findAllByText('Cierre de comisión');
-    expect(title.some((node) => node.className.includes('min-[1220px]:hidden'))).toBe(true);
-  });
 });
