@@ -31,7 +31,7 @@ const LOADING_ROWS = 4;
 const END_FADE_MASK = 'linear-gradient(to right, black calc(100% - 36px), transparent)';
 const END_FADE_STYLE = { maskImage: END_FADE_MASK, WebkitMaskImage: END_FADE_MASK };
 const STICKY_SHADOW = 'shadow-(--sh-sticky-left)';
-const STICKY_HEAD_CLASS = `sticky left-0 z-20 bg-dialog-bg ${STICKY_SHADOW}`;
+const STICKY_HEAD_CLASS = `sticky left-0 z-20 bg-(--table-head-bg) ${STICKY_SHADOW}`;
 const STICKY_CELL_CLASS = `sticky left-0 z-10 bg-dialog-bg ${STICKY_SHADOW}`;
 
 function resolveExpandLabel(expandLabel, row) {
@@ -110,8 +110,7 @@ function HeaderCell({ header, compact, facets }) {
         meta.align === 'right' && 'text-right',
         meta.sticky && STICKY_HEAD_CLASS,
         meta.headerClassName,
-        compact && 'bg-dialog-bg',
-        compact && meta.stickyStart && 'sticky left-0 z-30 shadow-(--sh-sticky-left)',
+        compact && meta.stickyStart && 'sticky left-0 z-30 bg-(--table-head-bg) shadow-(--sh-sticky-left)',
       )}
     >
       <div className={cn('flex items-center gap-1', meta.align === 'right' && 'justify-end')}>
@@ -577,7 +576,7 @@ export function DataTable({
       style={{ minWidth }}
     >
       {caption && <caption className="sr-only">{caption}</caption>}
-      <TableHeader className={compact ? 'bg-dialog-bg' : undefined}>
+      <TableHeader>
         {table.getHeaderGroups().map((headerGroup) => (
           <TableRow key={headerGroup.id}>
             {headerGroup.headers.map((header) => (
