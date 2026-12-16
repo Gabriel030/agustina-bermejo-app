@@ -724,7 +724,7 @@ const TAB_TRIGGER_CLASS = 'min-h-11';
 
 function exportDisabledReason({ ordersOpen, section, historyLoading, hasClasses }) {
   if (ordersOpen) return 'Elegí Pasar lista, Historial o Reporte para exportar';
-  if (!section) return 'Elegí una comisión para pasar lista';
+  if (!section) return 'Elegí una comisión para exportar';
   if (historyLoading) return 'Cargando clases…';
   if (!hasClasses) return 'Todavía no diste ninguna clase';
   return null;
@@ -910,7 +910,7 @@ export function DocenteTomarAsistencia() {
 
           {!seccion ? (
             <Card className="p-4">
-              <EmptyState title="Sin comisión elegida" description="Seleccioná arriba la comisión de la que querés tomar asistencia." />
+              <EmptyState title="Elegí una comisión para pasar lista" description="Seleccionala arriba para tomar asistencia." />
             </Card>
           ) : (
             <Tabs value={activeView} onValueChange={(value) => updateParams({ tab: value, pedido: null, fecha: null })}>

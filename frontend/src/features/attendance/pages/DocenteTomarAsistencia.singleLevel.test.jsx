@@ -210,7 +210,8 @@ describe('DocenteTomarAsistencia single tab level', () => {
 
     const exportButton = await screen.findByRole('button', { name: 'Exportar' });
     expect(exportButton).toHaveAttribute('aria-disabled', 'true');
-    expect(screen.getAllByText(/Elegí una comisión/)).toHaveLength(1);
+    expect(screen.getByText('Elegí una comisión para exportar')).toBeInTheDocument();
+    expect(screen.getAllByText(/pasar lista/)).toHaveLength(1);
     expect(screen.getByText('Elegí una comisión para pasar lista')).toBeInTheDocument();
     await user.click(exportButton);
     expect(screen.queryByRole('menu')).not.toBeInTheDocument();
