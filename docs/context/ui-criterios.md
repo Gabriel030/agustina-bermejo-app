@@ -24,5 +24,6 @@ Origen: revisión pantalla por pantalla con el dueño (16/12). Cada patrón se v
 | P18 | Montos | Sin decimales si son ,00; coma y centavos solo si existen; formateador Money compartido | decidido (16/12) | #2197 |
 | P19 | Barra superior móvil | Izquierda: hamburguesa + logo AB (sin título de página); derecha: selector de tema, campana, avatar (avatar siempre último). También en la PWA | decidido (16/12) | todas, #2197 |
 | P20 | Vistas del calendario | Mes / Semana / Agenda como segmentado relleno; en móvil abre en Semana; filtros con chips por tipo de evento; botón principal «Agregar a mi calendario» relleno | decidido (16/12) | Calendario, #2201 |
+| P21 | Inicio del Docente | DECIDIDO 16/12: Calendario del Docente entra como rebanada propia (verificar /me/calendar con eventos del Docente, reutilizar la pantalla del Alumno); 3 tarjetas (Evaluaciones sin enviar, Notas sin publicar, Asistencia de hoy solo si hay clase hoy, si no «Al día»); eyebrow de rol sobre el saludo; tarjetas sin borde rojo, con texto de apoyo y enlace | decidido (16/12) | Inicio Docente, #2205 |
 
 Orden de revisión por pantalla: 1) estructura y bloques, 2) P2/P3/P4/P1 (tabla y navegación), 3) botones y filtros, 4) textos, 5) cabecera y barra superior, 6) móvil/PWA, 7) datos.
