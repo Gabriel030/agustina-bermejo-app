@@ -353,8 +353,22 @@ describe('AlumnoMisCarreras — regularity', () => {
     });
     renderWithProviders(<AlumnoMisCarreras />);
 
-    expect(await screen.findByText('No es alumno regular')).toBeInTheDocument();
-    expect(screen.getByText('Libre por inasistencias en una cursada activa · Pagos vencidos')).toBeInTheDocument();
+    const notice = await screen.findByRole('note');
+    expect(notice).toHaveTextContent('No es alumno regular');
+    expect(screen.queryByText('Libre por inasistencias en una cursada activa')).not.toBeInTheDocument();
+
+    await userEvent.setup().click(screen.getByRole('button', { name: 'Ver por qué no es alumno regular' }));
+
+    expect(await screen.findByText('Libre por inasistencias en una cursada activa')).toBeInTheDocument();
+    expect(screen.getByText('Pagos vencidos')).toBeInTheDocument();
+  });
+
+  it('does not show the non regular notice for a regular student', async () => {
+    mockRegularity({});
+    renderWithProviders(<AlumnoMisCarreras />);
+
+    expect(await screen.findByText('Alumno regular')).toBeInTheDocument();
+    expect(screen.queryByRole('note')).not.toBeInTheDocument();
   });
 
   describe('progress cards', () => {

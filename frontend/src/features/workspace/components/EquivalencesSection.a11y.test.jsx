@@ -170,7 +170,7 @@ describe('EquivalencesSection accessibility', () => {
     auth.roles = ['PRECEPTOR'];
     const { container } = renderSection({ readOnlyNotice: true });
 
-    expect(await screen.findByText('Solo lectura')).toBeInTheDocument();
+    expect(await screen.findByText('Solo lectura.')).toBeInTheDocument();
     expect(await axe(container)).toHaveNoViolations();
   });
 

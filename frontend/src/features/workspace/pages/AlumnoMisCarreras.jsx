@@ -7,6 +7,8 @@ import { Stagger } from '@/components/Stagger';
 import { ProgressBar } from '@/components/ProgressBar';
 import { CohortCode } from '@/components/CohortCode';
 import { StatusPill } from '@/components/StatusPill';
+import { Notice } from '@/components/Notice';
+import { InfoTip } from '@/components/InfoTip';
 import { EmptyState } from '@/components/EmptyState';
 import { Skeleton } from '@/components/Skeleton';
 import { LoadErrorState } from '@/components/LoadErrorState';
@@ -139,8 +141,8 @@ export function AlumnoMisCarreras() {
                 {progreso.hasActiveCoursework ? 'Con cursada activa' : 'Sin cursada activa'}
               </StatusPill>
             )}
-            {regularityView && <StatusPill tone={regularityView.tone}>{regularityView.label}</StatusPill>}
-            {regularityView?.details.length > 0 && (
+            {regularityView && regularityView.tone !== 'neutral' && <StatusPill tone={regularityView.tone}>{regularityView.label}</StatusPill>}
+            {regularityView && regularityView.tone !== 'neutral' && regularityView.details.length > 0 && (
               <span className="text-size-12 text-ink-faint">{regularityView.details.join(' · ')}</span>
             )}
           </span>
@@ -173,6 +175,20 @@ export function AlumnoMisCarreras() {
         </div>
       }
     >
+      {regularityView && regularityView.tone === 'neutral' && (
+        <Notice className="flex items-center gap-2">
+          <b className="font-bold">{regularityView.label}</b>
+          {regularityView.details.length > 0 && (
+            <InfoTip label="Ver por qué no es alumno regular">
+              <ul className="flex flex-col gap-1">
+                {regularityView.details.map((detail) => (
+                  <li key={detail}>{detail}</li>
+                ))}
+              </ul>
+            </InfoTip>
+          )}
+        </Notice>
+      )}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <Stagger>
           <StatCard label={<StatLabel icon={CheckCircle2}>Materias aprobadas</StatLabel>}>

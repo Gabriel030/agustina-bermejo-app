@@ -257,7 +257,7 @@ describe('LegajoAlumno study plan tab', () => {
 
     const section = await screen.findByRole('region', { name: 'Equivalencias' });
     expect(await within(section).findByText('Lengua y Comunicación')).toBeInTheDocument();
-    expect(within(section).getByText('Solo lectura')).toBeInTheDocument();
+    expect(within(section).getByText('Solo lectura.')).toBeInTheDocument();
     expect(within(section).queryByRole('button', { name: /Cargar|Anular/ })).not.toBeInTheDocument();
   });
 
@@ -270,7 +270,7 @@ describe('LegajoAlumno study plan tab', () => {
 
     const section = await screen.findByRole('region', { name: 'Equivalencias' });
     expect(await within(section).findByText('Lengua y Comunicación')).toBeInTheDocument();
-    expect(within(section).queryByText('Solo lectura')).not.toBeInTheDocument();
+    expect(within(section).queryByText('Solo lectura.')).not.toBeInTheDocument();
     expect(within(section).getByRole('button', { name: 'Cargar equivalencia' })).toBeEnabled();
   });
 

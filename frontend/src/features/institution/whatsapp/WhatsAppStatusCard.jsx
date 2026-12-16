@@ -1,4 +1,5 @@
-import { Info, LockKeyhole, MessageCircle, TriangleAlert } from 'lucide-react';
+import { Info, MessageCircle, TriangleAlert } from 'lucide-react';
+import { ReadOnlyNotice } from '@/components/ReadOnlyNotice';
 import { Card } from '@/components/Card';
 import { Notice } from '@/components/Notice';
 import { StatusPill } from '@/components/StatusPill';
@@ -62,12 +63,7 @@ export function WhatsAppStatusCard({ setting, readOnly, approvedTemplates, onTog
           </div>
         )}
       </div>
-      {readOnly && (
-        <Notice tone="accent" role="status" className="flex items-center gap-2.5 text-size-13">
-          <LockKeyhole className="size-4 shrink-0" aria-hidden="true" />
-          <span>Solo lectura. Los cambios los hace el director.</span>
-        </Notice>
-      )}
+      {readOnly && <ReadOnlyNotice role="status">Los cambios los hace el director.</ReadOnlyNotice>}
       {unavailable && !setting.enabled && (
         <Notice tone="warning" role="status" className="flex items-start gap-2.5 text-size-13">
           <TriangleAlert className="mt-0.5 size-4 shrink-0 text-warning-ink" aria-hidden="true" />

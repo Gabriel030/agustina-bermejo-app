@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { useParams } from 'react-router-dom';
-import { Eye, Info } from 'lucide-react';
+import { Info } from 'lucide-react';
+import { ReadOnlyNotice } from '@/components/ReadOnlyNotice';
 import { PageContainer } from '@/components/PageContainer';
 import { Card } from '@/components/Card';
 import { EmptyState } from '@/components/EmptyState';
@@ -224,11 +225,7 @@ export function ListaDeEsperaDetalle() {
         { label: data.name },
       ]}
     >
-      {isReadOnly && (
-        <IconNotice icon={Eye} tone="accent">
-          Modo solo lectura. Promover, mover y quitar lo hacen Administrativo y Dirección.
-        </IconNotice>
-      )}
+      {isReadOnly && <ReadOnlyNotice>Promover, mover y quitar lo hacen Administrativo y Dirección.</ReadOnlyNotice>}
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
         <StatCard label="Cupo">
           <span className="font-heading text-size-22 font-bold text-ink">{data.capacity ?? 'Sin límite'}</span>
