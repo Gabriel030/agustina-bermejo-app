@@ -5,6 +5,11 @@ import { upcomingEvents, upcomingWindow } from '@/features/workspace/lib/upcomin
 
 const UPCOMING_CARD = { id: 'upcomingEvents', title: 'Próximos eventos', icon: 'calendar' };
 
+const CALENDAR_DESTINATION_BY_ROLE = {
+  director: '/director/oferta-academica/calendario',
+  preceptor: '/preceptor/oferta-academica/calendario',
+};
+
 function withoutDuplicateHolidays(holidays) {
   return [...new Map(holidays.map((holiday) => [holiday.id, holiday])).values()];
 }
@@ -24,7 +29,7 @@ export function useUpcomingEvents(role) {
   const sections = useComisionesDictadas(showsClasses);
   const sources = [boards, holidaysOfStartYear, holidaysOfEndYear, terms, ...(showsClasses ? [sections] : [])];
 
-  return toCard(UPCOMING_CARD, sources.map(asLoadingWhenPending), () => {
+  return toCard({ ...UPCOMING_CARD, calendarTo: CALENDAR_DESTINATION_BY_ROLE[role] }, sources.map(asLoadingWhenPending), () => {
     const events = upcomingEvents(
       {
         boards: boards.data ?? [],
