@@ -3,6 +3,7 @@ import { EmptyState } from '@/components/EmptyState';
 import { StatusPill } from '@/components/StatusPill';
 import { DataTable } from '@/components/table/DataTable';
 import { formatDateTime } from '@/lib/billing';
+import { STANDARD_PAGE_SIZE } from '@/lib/pagination';
 import { RUN_STATUS_LABELS, RUN_STATUS_TONES, RUN_TRIGGER_LABELS, formatPeriod, periodOf } from './monthlyRunLabels';
 
 const COLUMNS = [
@@ -49,7 +50,7 @@ const COLUMNS = [
   },
 ];
 
-export function MonthlyRunHistoryTable({ runs, total, isLoading, isError, onRetry, onSelectRun }) {
+export function MonthlyRunHistoryTable({ runs, isLoading, isError, onRetry, onSelectRun }) {
   const columns = useMemo(() => COLUMNS, []);
   return (
     <div className="flex flex-col gap-2">
@@ -64,12 +65,8 @@ export function MonthlyRunHistoryTable({ runs, total, isLoading, isError, onRetr
         emptyState={<EmptyState icon="🗓️" title="Todavía no hay corridas anteriores" />}
         onRowClick={onSelectRun}
         minWidth={640}
+        pageSize={STANDARD_PAGE_SIZE}
       />
-      {!isLoading && !isError && runs.length > 0 && (
-        <p className="px-4 pb-2 text-xs text-ink-faint">
-          Mostrando {runs.length} de {total}
-        </p>
-      )}
     </div>
   );
 }
