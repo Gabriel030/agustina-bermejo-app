@@ -16,13 +16,15 @@ const API = 'http://localhost:8080';
 const VALID_REASON = 'Necesitan revisar comprobantes';
 
 function bigCatalog(count) {
+  const modulesCount = Math.ceil(count / 10);
   return {
-    modules: [
-      {
-        module: 'announcement',
-        permissions: Array.from({ length: count }, (_, index) => ({ code: `announcement.perm${index}`, description: `Permiso ${index}`, fixedToDirector: false, directorIrrevocable: false, sensitive: false })),
-      },
-    ],
+    modules: Array.from({ length: modulesCount }, (_, moduleIndex) => ({
+      module: `announcement${moduleIndex}`,
+      permissions: Array.from({ length: Math.min(10, count - moduleIndex * 10) }, (_, index) => {
+        const number = moduleIndex * 10 + index;
+        return { code: `announcement${moduleIndex}.perm${number}`, description: `Permiso ${number}`, fixedToDirector: false, directorIrrevocable: false, sensitive: false };
+      }),
+    })),
   };
 }
 
@@ -86,6 +88,54 @@ describe('PermissionsPage', () => {
     const row = counter.parentElement;
     expect(row).toContainElement(search);
     expect(row).toContainElement(screen.getByRole('button', { name: 'Expandir todo' }));
+  });
+
+  it('does not show the technical permission code in the expanded rows', async () => {
+    const user = userEvent.setup();
+    renderWithProviders(<PermissionsPage />);
+    await openModule(user);
+
+    expect(screen.getByText('Crear avisos')).toBeInTheDocument();
+    expect(screen.queryByText('announcement.create')).not.toBeInTheDocument();
+  });
+
+  it('filters the permission list by whether a role has the permission', async () => {
+    const user = userEvent.setup();
+    renderWithProviders(<PermissionsPage />);
+    await openModule(user);
+
+    await user.click(screen.getAllByRole('button', { name: 'Filtrar por Administrativo' })[0]);
+    const popover = await screen.findByRole('dialog', { name: 'Filtro de Administrativo' });
+    await user.click(within(popover).getByRole('checkbox', { name: 'Con el permiso' }));
+
+    expect(screen.queryByText('Crear avisos')).not.toBeInTheDocument();
+    expect(screen.getByText('Eliminar avisos')).toBeInTheDocument();
+    expect(screen.getByText('2 de 3 permisos')).toBeInTheDocument();
+  });
+
+  it('shows the range summary and pages a module with more than ten permissions', async () => {
+    const user = userEvent.setup();
+    server.use(
+      http.get(`${API}/permissions/catalog`, () =>
+        HttpResponse.json({
+          modules: [
+            {
+              module: 'announcement',
+              permissions: Array.from({ length: 25 }, (_, index) => ({ code: `announcement.perm${index}`, description: `Permiso ${index}`, fixedToDirector: false, directorIrrevocable: false, sensitive: false })),
+            },
+          ],
+        }),
+      ),
+      http.get(`${API}/permissions/grid`, () => HttpResponse.json(permissionGrid())),
+    );
+    renderWithProviders(<PermissionsPage />);
+    await openModule(user);
+
+    expect(screen.getByText('Mostrando 1–10 de 25')).toBeInTheDocument();
+    expect(screen.queryByText('Permiso 10')).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /Siguiente/ }));
+    expect(screen.getByText('Mostrando 11–20 de 25')).toBeInTheDocument();
+    expect(screen.getByText('Permiso 10')).toBeInTheDocument();
   });
 
   it('shows only the by role and by person tabs to the Director', async () => {
@@ -315,7 +365,7 @@ describe('PermissionsPage', () => {
     );
     const bodies = recordPuts();
     renderWithProviders(<PermissionsPage />);
-    await openModule(user);
+    await user.click(await screen.findByRole('button', { name: 'Expandir todo' }));
     const boxes = await screen.findAllByRole('checkbox', { name: /— Preceptor$/ });
     expect(boxes).toHaveLength(201);
     for (const box of boxes) await user.click(box);
@@ -327,8 +377,8 @@ describe('PermissionsPage', () => {
     await waitFor(() => expect(bodies).toHaveLength(2));
     expect(bodies[0].changes).toHaveLength(200);
     expect(bodies[1].changes).toHaveLength(1);
-    expect(bodies[0].changes[0].permissionCode).toBe('announcement.perm0');
-    expect(bodies[1].changes[0].permissionCode).toBe('announcement.perm200');
+    expect(bodies[0].changes[0].permissionCode).toBe('announcement0.perm0');
+    expect(bodies[1].changes[0].permissionCode).toBe('announcement20.perm200');
     await waitFor(() => expect(toastMock.success).toHaveBeenCalledWith('Guardamos 201 cambios. Quedaron en la auditoría.'));
   }, 30000);
 
@@ -360,7 +410,7 @@ describe('PermissionsPage', () => {
     );
     recordPuts([HttpResponse.json(permissionGrid()), HttpResponse.json(errorBody('UNKNOWN_PERMISSION_CODE'), { status: 422 })]);
     renderWithProviders(<PermissionsPage />);
-    await openModule(user);
+    await user.click(await screen.findByRole('button', { name: 'Expandir todo' }));
     for (const box of await screen.findAllByRole('checkbox', { name: /— Preceptor$/ })) await user.click(box);
 
     const dialog = await openReview(user);
