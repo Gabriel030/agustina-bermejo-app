@@ -1,3 +1,4 @@
+import { TriangleAlert, GraduationCap, BookOpen } from 'lucide-react';
 import { Skeleton } from '@/components/Skeleton';
 import { EmptyState } from '@/components/EmptyState';
 import { Button } from '@/components/ui/button';
@@ -22,7 +23,7 @@ export function PlanDeEstudioTab({ studentId, enrollmentKey, onEnrollmentChange,
   if (isError) {
     return (
       <EmptyState
-        icon="⚠️"
+        icon={TriangleAlert}
         title="No se pudo cargar el plan de estudio"
         description="Revisá tu conexión e intentá de nuevo."
         action={
@@ -35,7 +36,7 @@ export function PlanDeEstudioTab({ studentId, enrollmentKey, onEnrollmentChange,
   }
   if (!options.length) {
     return (
-      <EmptyState icon="🎓" title="Sin inscripciones" description="Este alumno todavía no se inscribió a una carrera ni a un curso." />
+      <EmptyState icon={GraduationCap} title="Sin inscripciones" description="Este alumno todavía no se inscribió a una carrera ni a un curso." />
     );
   }
 
@@ -46,7 +47,7 @@ export function PlanDeEstudioTab({ studentId, enrollmentKey, onEnrollmentChange,
     <div className="flex flex-col gap-4">
       <EnrollmentPicker id="plan-enrollment" label="Inscripción" options={options} value={selected.key} onChange={onEnrollmentChange} />
       {kind === 'course' ? (
-        <EmptyState icon="📚" title="Los cursos no tienen plan de estudio" />
+        <EmptyState icon={BookOpen} title="Los cursos no tienen plan de estudio" />
       ) : (
         <EquivalenceActionsProvider studentId={studentId} programEnrollmentId={id}>
           <TabPlanDeEstudio

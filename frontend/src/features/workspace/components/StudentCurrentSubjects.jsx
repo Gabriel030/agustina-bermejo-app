@@ -88,7 +88,7 @@ export function StudentCurrentSubjects({ subjects, hasProgram, isLoading, isErro
   } else {
     const emptyState = (
       <EmptyState
-        icon="📚"
+        icon={BookOpen}
         title="Sin materias en curso"
         description={hasProgram ? 'Inscribite a una materia desde tu plan de estudio.' : 'Cuando te matricules en una carrera, tus materias aparecen acá.'}
         action={hasProgram && (

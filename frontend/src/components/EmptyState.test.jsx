@@ -82,8 +82,8 @@ describe('EmptyState', () => {
     expect(screen.getByTestId('custom-icon')).toBeInTheDocument();
   });
 
-  it('keepsRenderingALegacyStringIcon', () => {
-    render(<EmptyState icon="🔔" title="x" />);
-    expect(screen.getByText('🔔')).toBeInTheDocument();
+  it('rendersALucideComponentPassedAsIcon', () => {
+    const { container } = render(<EmptyState icon={Calendar} title="x" />);
+    expect(iconOf(container)).not.toBeNull();
   });
 });

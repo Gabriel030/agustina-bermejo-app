@@ -1,3 +1,4 @@
+import { Receipt } from 'lucide-react';
 import { useCallback, useMemo, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { ReadOnlyNotice } from '@/components/ReadOnlyNotice';
@@ -137,7 +138,7 @@ export function PresupuestoDetalle() {
       action={<Button variant="outline" className="max-md:h-11" onClick={clearFilters}>Limpiar todos los filtros</Button>}
     />
   ) : (
-    <EmptyState icon="🧾" title="Todavía no hay movimientos" description="Las reservas, los consumos y las liberaciones de este presupuesto aparecen acá." />
+    <EmptyState icon={Receipt} title="Todavía no hay movimientos" description="Las reservas, los consumos y las liberaciones de este presupuesto aparecen acá." />
   );
 
   let body;
