@@ -59,12 +59,12 @@ export function MobileFilterPanel({ table, facets, activeCount, onClearAll, tota
       <SheetTrigger asChild>
         <Button type="button" variant="outline" className="min-h-11 gap-2 self-start px-3 font-semibold" data-filtering={activeCount > 0}>
           <SlidersHorizontal className="size-4" />
-          {activeCount > 0 ? `Filtros (${activeCount})` : 'Filtros'}
+          {activeCount > 0 ? `Ordenar y filtrar (${activeCount})` : 'Ordenar y filtrar'}
         </Button>
       </SheetTrigger>
       <SheetContent side="bottom" className="max-h-[85dvh] overflow-y-auto">
         <SheetHeader>
-          <SheetTitle>Filtros y orden</SheetTitle>
+          <SheetTitle>Ordenar y filtrar</SheetTitle>
           <SheetDescription>Los filtros se aplican al instante.</SheetDescription>
         </SheetHeader>
         <div className="flex flex-col gap-4 px-4">

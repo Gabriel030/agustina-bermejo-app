@@ -4,7 +4,6 @@ import { PageContainer } from '@/components/PageContainer';
 import { Card } from '@/components/Card';
 import { EmptyState } from '@/components/EmptyState';
 import { LoadErrorState } from '@/components/LoadErrorState';
-import { Paginador } from '@/components/Paginador';
 import { Skeleton } from '@/components/Skeleton';
 import { StatusPill } from '@/components/StatusPill';
 import { Button } from '@/components/ui/button';
@@ -149,6 +148,8 @@ export function AuditLogPage({ endpoint, deniedAudience }) {
     body = (
       <>
         <DataTable
+          pagination={{ page: page, totalPages: totalPages, totalCount: query.data?.totalElements ?? 0 }}
+          onPageChange={setPage}
           columns={COLUMNS}
           data={events}
           getRowId={(event) => String(event.id)} onRowClick={setSelected}
@@ -158,7 +159,6 @@ export function AuditLogPage({ endpoint, deniedAudience }) {
         <p className="px-4 pb-2 text-size-12 text-ink-faint">
           {query.data.totalElements} {query.data.totalElements === 1 ? 'evento' : 'eventos'}
         </p>
-        <Paginador page={page} totalPages={totalPages} onChange={setPage} />
       </>
     );
   }

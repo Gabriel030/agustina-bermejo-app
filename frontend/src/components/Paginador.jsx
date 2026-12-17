@@ -12,11 +12,12 @@ function RangeSummary({ page, pageSize, total, busy }) {
   );
 }
 
-export function Paginador({ page, totalPages, onChange, total, pageSize, busy = false, className }) {
-  if (totalPages <= 1) return null;
+export function Paginador({ page, totalPages, onChange, total, pageSize, busy = false, alwaysShowRange = false, className }) {
   const showRange = total != null && pageSize > 0;
+  if (totalPages <= 1 && !(alwaysShowRange && showRange && total > 0)) return null;
 
-  const controls = (
+  const controls =
+    totalPages <= 1 ? null : (
     <>
       <Button
         variant="outline"
@@ -49,7 +50,7 @@ export function Paginador({ page, totalPages, onChange, total, pageSize, busy = 
   return (
     <div className={cn('flex flex-col items-center gap-2 border-t border-border px-4 py-3 sm:flex-row sm:justify-between', className)}>
       <RangeSummary page={page} pageSize={pageSize} total={total} busy={busy} />
-      <div className="flex items-center justify-center gap-3">{controls}</div>
+      {controls && <div className="flex items-center justify-center gap-3">{controls}</div>}
     </div>
   );
 }

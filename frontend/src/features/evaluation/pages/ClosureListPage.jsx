@@ -6,7 +6,6 @@ import { KpiFilterChip } from '@/components/KpiFilterChip';
 import { KpiSegmentedGroup } from '@/components/KpiSegmentedGroup';
 import { InfoTip } from '@/components/charts/InfoTip';
 import { Buscador } from '@/components/Buscador';
-import { Paginador } from '@/components/Paginador';
 import { LoadErrorState } from '@/components/LoadErrorState';
 import { Button } from '@/components/ui/button';
 import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select';
@@ -128,6 +127,8 @@ export function ClosureListPage({ role }) {
           <ClosureCardList items={data.items} role={role} from={from} />
         ) : (
           <DataTable
+            pagination={{ page: filters.page, totalPages: totalPages, totalCount: total }}
+            onPageChange={(page) => update({ page })}
             columns={buildClosureListColumns(role, from)}
             data={data?.items}
             getRowId={(item) => `${item.sectionKind}-${item.sectionId}`}
@@ -144,7 +145,6 @@ export function ClosureListPage({ role }) {
             }
           />
         )}
-        <Paginador page={filters.page} totalPages={totalPages} onChange={(page) => update({ page })} />
       </Card>
     </PageContainer>
   );

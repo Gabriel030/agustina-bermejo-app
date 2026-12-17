@@ -7,7 +7,6 @@ import { Card } from '@/components/Card';
 import { StatCard } from '@/components/StatCard';
 import { EmptyState } from '@/components/EmptyState';
 import { Buscador } from '@/components/Buscador';
-import { Paginador } from '@/components/Paginador';
 import { InfoTip } from '@/components/charts/InfoTip';
 import { DataTable } from '@/components/table/DataTable';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -156,6 +155,8 @@ export function AuthorizationInboxPage() {
 
       <Card className="overflow-hidden">
         <DataTable
+          pagination={{ page: page + 1, totalPages: totalPages, totalCount: query.data?.totalElements ?? 0 }}
+          onPageChange={changePage}
           key={tab}
           columns={columns}
           data={items}
@@ -177,7 +178,6 @@ export function AuthorizationInboxPage() {
         {!isDirector && <p className="px-5 py-3 text-xs text-ink-faint">Podés retirar tus pedidos mientras sigan pendientes.</p>}
       </Card>
 
-      <Paginador page={page + 1} totalPages={totalPages} onChange={changePage} />
 
       {withdrawing && <WithdrawRequestDialog request={withdrawing} onClose={() => setWithdrawing(null)} />}
     </PageContainer>

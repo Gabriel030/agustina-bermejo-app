@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { screen, within } from '@testing-library/react';
+import { useLocation } from 'react-router-dom';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { server } from '@/test/mocks/server';
@@ -37,6 +38,10 @@ function serve(sections, configs = [], progressList = []) {
     http.get(`${API}/me/teaching-sections`, () => HttpResponse.json(sections)),
     http.get(`${API}/me/section-evaluation-configs`, () => HttpResponse.json(configs)),
   );
+}
+
+function LocationProbe() {
+  return <output data-testid="location">{useLocation().pathname}</output>;
 }
 
 describe('DocenteMisComisiones', () => {
@@ -111,6 +116,33 @@ describe('DocenteMisComisiones', () => {
 
     expect(await screen.findByRole('link', { name: 'Materia 01 · Comisión A' })).toBeInTheDocument();
     expect(screen.queryByRole('link', { name: 'Materia 11 · Comisión A' })).not.toBeInTheDocument();
+  });
+
+  it('showsTheRangeFooterAndAChevronOnEveryClickableRow', async () => {
+    serve(Array.from({ length: 11 }, (_, index) => section(index + 1, `Materia ${String(index + 1).padStart(2, '0')}`)));
+
+    const { container } = renderWithProviders(<DocenteMisComisiones />);
+
+    await screen.findByRole('link', { name: 'Materia 01 · Comisión A' });
+    expect(screen.getByRole('status')).toHaveTextContent('Mostrando 1–10 de 11');
+    expect(container.querySelectorAll('tbody tr svg.lucide-chevron-right')).toHaveLength(10);
+  });
+
+  it('opensTheSectionWhenTheRowIsClicked', async () => {
+    serve([section(1, 'Pedagogía')]);
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+
+    renderWithProviders(
+      <>
+        <DocenteMisComisiones />
+        <LocationProbe />
+      </>,
+    );
+
+    const row = (await screen.findByRole('link', { name: 'Pedagogía · Comisión A' })).closest('tr');
+    await user.click(within(row).getByText('Lun 18:00 · Aula 3'));
+
+    expect(screen.getByTestId('location')).toHaveTextContent('/docente/mis-comisiones/1');
   });
 
   it('listsSectionsNeedingAttentionFirstWithTheirAction', async () => {

@@ -1,5 +1,6 @@
-export const STANDARD_PAGE_SIZE = 25;
-export const TALL_ROW_PAGE_SIZE = 10;
+export const STANDARD_PAGE_SIZE = 10;
+export const TALL_ROW_PAGE_SIZE = 5;
+export const DEFAULT_PAGE_SIZE = STANDARD_PAGE_SIZE;
 
 export function pageRange(page, pageSize, total) {
   const from = (page - 1) * pageSize + 1;

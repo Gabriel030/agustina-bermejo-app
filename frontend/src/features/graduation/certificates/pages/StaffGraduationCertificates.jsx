@@ -1,7 +1,6 @@
 import { useCallback, useState } from 'react';
 import { PageContainer } from '@/components/PageContainer';
 import { Card } from '@/components/Card';
-import { Paginador } from '@/components/Paginador';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { TabCount } from '@/components/TabCount';
@@ -153,8 +152,9 @@ export function StaffGraduationCertificates() {
           onToggle={toggleRow}
           onPreview={openPreview}
           onIssue={(row) => setIssuance([row])}
+          pagination={{ page, totalPages, totalCount: eligible.data?.totalElements ?? 0 }}
+          onPageChange={setPage}
         />
-        <Paginador page={page} totalPages={totalPages} onChange={setPage} />
       </Card>
     </div>
   );

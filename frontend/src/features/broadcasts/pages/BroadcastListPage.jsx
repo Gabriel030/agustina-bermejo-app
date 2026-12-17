@@ -5,7 +5,6 @@ import { PageContainer } from '@/components/PageContainer';
 import { Card } from '@/components/Card';
 import { ChoiceChip } from '@/components/ChoiceChip';
 import { EmptyState } from '@/components/EmptyState';
-import { Paginador } from '@/components/Paginador';
 import { StatusPill } from '@/components/StatusPill';
 import { DataTable } from '@/components/table/DataTable';
 import { Button } from '@/components/ui/button';
@@ -84,6 +83,8 @@ export function BroadcastListPage() {
       </div>
       <Card className="p-2 sm:p-4">
         <DataTable
+          pagination={{ page: page, totalPages: totalPages, totalCount: data?.totalElements ?? 0 }}
+          onPageChange={setPage}
           columns={COLUMNS}
           data={data?.items ?? []}
           getRowId={(broadcast) => String(broadcast.id)}
@@ -101,7 +102,6 @@ export function BroadcastListPage() {
             />
           }
         />
-        <Paginador page={page} totalPages={totalPages} onChange={setPage} />
       </Card>
     </PageContainer>
   );

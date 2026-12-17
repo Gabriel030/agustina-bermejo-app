@@ -85,13 +85,15 @@ function eligibleColumns({ selected, canSelectMore, onToggle, onPreview, onIssue
   ];
 }
 
-export function EligibleGraduatesTable({ rows, query, isLoading, isError, onRetry, selected, canSelectMore, onToggle, onPreview, onIssue }) {
+export function EligibleGraduatesTable({ rows, query, isLoading, isError, onRetry, selected, canSelectMore, onToggle, onPreview, onIssue, pagination, onPageChange }) {
   const columns = useMemo(
     () => eligibleColumns({ selected, canSelectMore, onToggle, onPreview, onIssue }),
     [selected, canSelectMore, onToggle, onPreview, onIssue],
   );
   return (
     <DataTable
+      pagination={pagination}
+      onPageChange={onPageChange}
       columns={columns}
       data={rows}
       getRowId={eligibleKey}

@@ -63,11 +63,18 @@ describe('DataTable client pagination footer', () => {
     expect(screen.getByRole('status')).toHaveTextContent('Mostrando 1–25 de 41');
   });
 
-  it('draws no footer when the rows fit in one page', () => {
-    renderTable({ data: manyRows(25), pageSize: 25 });
+  it('always draws the range footer and no pager when the rows fit in one page', () => {
+    renderTable({ data: manyRows(7), pageSize: 25 });
 
-    expect(screen.queryByText(/Mostrando/)).not.toBeInTheDocument();
+    expect(screen.getByRole('status')).toHaveTextContent('Mostrando 1–7 de 7');
     expect(screen.queryByRole('button', { name: /Siguiente/ })).not.toBeInTheDocument();
+  });
+
+  it('paginates ten rows per page by default', () => {
+    renderTable({ data: manyRows(23) });
+
+    expect(screen.getByRole('status')).toHaveTextContent('Mostrando 1–10 de 23');
+    expect(screen.getByText('Página 1 de 3')).toBeInTheDocument();
   });
 });
 
@@ -219,7 +226,7 @@ describe('DataTable', () => {
 
     expect(screen.getByText('Gamma')).toBeInTheDocument();
     expect(screen.queryByText('Nombre')).not.toBeInTheDocument();
-    expect(screen.getAllByText('Estado')).toHaveLength(4);
+    expect(screen.getAllByText('Estado')).toHaveLength(3);
   });
 
   it('keeps sorting and filtering reachable on mobile cards', async () => {
@@ -227,20 +234,20 @@ describe('DataTable', () => {
     const user = userEvent.setup();
     renderTable();
 
-    expect(screen.getByRole('combobox', { name: 'Ordenar por' })).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: 'Filtrar por estado' }));
-    await user.click(screen.getByRole('checkbox', { name: /Baja/ }));
+    await user.click(screen.getByRole('button', { name: 'Ordenar y filtrar' }));
+    const panel = await screen.findByRole('dialog');
+    expect(within(panel).getByRole('combobox', { name: 'Ordenar por' })).toBeInTheDocument();
+    await user.click(within(panel).getByRole('checkbox', { name: /Baja/ }));
 
     expect(screen.queryByText('Alfa')).not.toBeInTheDocument();
     expect(screen.getByText('Beta')).toBeInTheDocument();
   });
 
-  it('raises the sort select, the filter trigger and the expand toggle to a 44px touch target on mobile', () => {
+  it('raises the sort and filter button and the expand toggle to a 44px touch target on mobile', () => {
     vi.spyOn(window, 'matchMedia').mockImplementation(() => ({ matches: true, addEventListener() {}, removeEventListener() {} }));
     renderTable({ renderExpanded: () => <p>Detalle</p>, expandLabel: 'Ver partes' });
 
-    expect(screen.getByRole('combobox', { name: 'Ordenar por' })).toHaveClass('max-md:data-[size=default]:h-11');
-    expect(screen.getByRole('button', { name: 'Filtrar por estado' })).toHaveClass('max-md:after:-inset-2.5');
+    expect(screen.getByRole('button', { name: 'Ordenar y filtrar' })).toHaveClass('min-h-11');
     expect(screen.getAllByRole('button', { name: 'Ver partes' })[0]).toHaveClass('max-md:size-11');
   });
 
@@ -437,5 +444,61 @@ describe('DataTable', () => {
     render(<DataTable columns={columns} data={data} getRowId={(row) => String(row.id)} />);
 
     expect(screen.queryByRole('group')).toBeNull();
+  });
+});
+
+describe('DataTable standard box and rows', () => {
+  it('draws a single rounded box around the table and its footer', () => {
+    const { container } = renderTable();
+
+    const frame = container.firstElementChild;
+    expect(frame).toHaveClass('rounded-card', 'border', 'px-4');
+    expect(frame).toContainElement(screen.getByRole('table'));
+    expect(frame).toContainElement(screen.getByRole('status'));
+  });
+
+  it('adds a chevron and calls onRowClick when the row opens a detail', async () => {
+    const onRowClick = vi.fn();
+    const user = userEvent.setup();
+    const { container } = renderTable({ onRowClick });
+
+    expect(container.querySelectorAll('tbody tr svg.lucide-chevron-right')).toHaveLength(3);
+    await user.click(screen.getByText('Alfa'));
+
+    expect(onRowClick).toHaveBeenCalledWith(expect.objectContaining({ id: 2 }));
+  });
+
+  it('draws no chevron when rows are not clickable', () => {
+    const { container } = renderTable();
+
+    expect(container.querySelector('svg.lucide-chevron-right')).toBeNull();
+  });
+
+  it('shows the chevron and one label per field on mobile cards', () => {
+    vi.spyOn(window, 'matchMedia').mockImplementation(() => ({ matches: true, addEventListener() {}, removeEventListener() {} }));
+    const titled = [{ ...columns[0], meta: { cardTitle: true } }, columns[1]];
+    const { container } = renderTable({ columns: titled, onRowClick: vi.fn() });
+
+    expect(container.querySelectorAll('svg.lucide-chevron-right')).toHaveLength(3);
+    expect(screen.getAllByText('Estado')).toHaveLength(3);
+    expect(screen.getByRole('status')).toHaveTextContent('Mostrando 1–3 de 3');
+  });
+
+  it('keeps the empty state inside the box', () => {
+    const { container } = renderTable({ data: [], emptyState: <p>Todavía no hay filas</p> });
+
+    expect(container.firstElementChild).toHaveClass('rounded-card');
+    expect(container.firstElementChild).toHaveTextContent('Todavía no hay filas');
+  });
+
+  it('keeps the error state inside the box with a retry action', async () => {
+    const onRetry = vi.fn();
+    const user = userEvent.setup();
+    const { container } = renderTable({ isError: true, onRetry });
+
+    expect(container.firstElementChild).toHaveClass('rounded-card');
+    await user.click(screen.getByRole('button', { name: 'Reintentar' }));
+
+    expect(onRetry).toHaveBeenCalled();
   });
 });

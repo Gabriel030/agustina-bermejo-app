@@ -139,7 +139,7 @@ describe('StudentCourseDetail', () => {
 
     renderDetail();
 
-    const alert = await screen.findByRole('status');
+    const alert = (await screen.findAllByRole('status')).find((node) => node.hasAttribute('data-risk'));
     expect(alert).toHaveAttribute('data-risk', 'danger');
     expect(alert).toHaveTextContent('Quedaste libre en esta materia');
     expect(alert).toHaveTextContent('60%');

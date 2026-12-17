@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Search } from 'lucide-react';
-import { Input } from '@/components/ui/input';
+import { SearchInput } from '@/components/Buscador';
 import { InfoTip } from '@/components/charts/InfoTip';
 import { FILTER_DEBOUNCE_MS } from './ColumnFilter';
 import { FilterSummary } from './FilterSummary';
@@ -18,17 +17,13 @@ function SearchBox({ value, onChange, label, placeholder }) {
   }, [draft, onChange]);
 
   return (
-    <div className="relative min-w-0 flex-1">
-      <Search aria-hidden="true" className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-ink-faint" />
-      <Input
-        type="search"
-        aria-label={label}
-        placeholder={placeholder}
-        value={draft ?? value ?? ''}
-        className="pl-8 max-md:h-11"
-        onChange={(event) => setDraft(event.target.value)}
-      />
-    </div>
+    <SearchInput
+      ariaLabel={label}
+      placeholder={placeholder}
+      value={draft ?? value ?? ''}
+      onChange={(event) => setDraft(event.target.value)}
+      className="md:max-w-none"
+    />
   );
 }
 
@@ -36,7 +31,7 @@ export function TableToolbar({ search, onSearchChange, searchLabel = 'Buscar', s
   return (
     <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
       {onSearchChange && (
-        <div className="flex min-w-52 max-w-md flex-1 items-center gap-1">
+        <div className="flex w-full min-w-52 items-center gap-1 md:w-1/3 md:max-w-sm">
           <SearchBox value={search} onChange={onSearchChange} label={searchLabel} placeholder={searchPlaceholder} />
           {searchHint && <InfoTip label="Cómo buscar y filtrar">{searchHint}</InfoTip>}
         </div>
