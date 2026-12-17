@@ -109,7 +109,8 @@ function HeaderCell({ header, compact, facets }) {
   const config = filterConfig(filterColumn);
   const filterOptions = config.filterable && config.type === 'select' ? columnFilterOptions(filterColumn, facets) : [];
   const showFilter =
-    config.filterable && (config.type !== 'select' || filterOptions.length > 1 || isFilterActive(filterColumn.getFilterValue()));
+    config.filterable &&
+    (config.type !== 'select' || filterOptions.length > 1 || meta.filterAlways || isFilterActive(filterColumn.getFilterValue()));
 
   return (
     <TableHead

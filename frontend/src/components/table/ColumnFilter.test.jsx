@@ -160,4 +160,30 @@ describe('ColumnFilter', () => {
       expect(await screen.findByRole('alert')).toHaveTextContent(/fecha/);
     });
   });
+
+  describe('single selection', () => {
+    it('starts with nothing checked and replaces the selection with the chosen option', async () => {
+      const user = userEvent.setup();
+      const onChange = vi.fn();
+      render(<ColumnFilter label="estado" options={options} onChange={onChange} single />);
+
+      await user.click(screen.getByRole('button', { name: 'Filtrar por estado' }));
+
+      expect(screen.queryByText('Seleccionar todo')).not.toBeInTheDocument();
+      expect(screen.getByRole('checkbox', { name: /Activo/ })).not.toBeChecked();
+      await user.click(screen.getByRole('checkbox', { name: /Baja/ }));
+      expect(onChange).toHaveBeenCalledWith(['B']);
+    });
+
+    it('clears the filter when the chosen option is pressed again', async () => {
+      const user = userEvent.setup();
+      const onChange = vi.fn();
+      render(<ColumnFilter label="estado" options={options} selected={['A']} onChange={onChange} single />);
+
+      await user.click(screen.getByRole('button', { name: 'Filtrar por estado (filtro activo)' }));
+      await user.click(screen.getByRole('checkbox', { name: /Activo/ }));
+
+      expect(onChange).toHaveBeenCalledWith(undefined);
+    });
+  });
 });
