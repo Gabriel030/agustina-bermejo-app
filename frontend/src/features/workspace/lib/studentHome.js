@@ -13,8 +13,12 @@ export function listedSubjects(sectionEnrollments) {
     .sort((a, b) => a.subjectName.localeCompare(b.subjectName));
 }
 
+export function activeSubjects(sectionEnrollments) {
+  return (sectionEnrollments ?? []).filter((enrollment) => ACTIVE_SUBJECT_STATUSES.has(enrollment.status));
+}
+
 export function activeSubjectsCount(sectionEnrollments) {
-  return (sectionEnrollments ?? []).filter((enrollment) => ACTIVE_SUBJECT_STATUSES.has(enrollment.status)).length;
+  return activeSubjects(sectionEnrollments).length;
 }
 
 export function creditsPercent(progress) {

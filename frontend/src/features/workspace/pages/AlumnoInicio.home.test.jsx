@@ -35,6 +35,31 @@ describe('AlumnoInicio — identidad y KPIs', () => {
     expect(await screen.findByText('Alumno regular')).toBeInTheDocument();
   });
 
+  it('hidesTheRegularityPillAndShowsAnActionableNoticeNamingTheFreeSubject', async () => {
+    mountHome(
+      ...studentHomeHandlers({
+        sectionEnrollments: [
+          sectionEnrollment({ id: 1, subjectName: 'Álgebra', status: 'IN_PROGRESS' }),
+          sectionEnrollment({ id: 2, subjectName: 'Sistemas Operativos', status: 'IN_PROGRESS' }),
+        ],
+        regularity: { institutionallyRegular: false, regular: false, paymentStanding: 'VERIFIED', reasons: ['FREE_IN_ACTIVE_SECTION'], kind: 'PROGRAM', enrollmentId: 1, attendanceControlled: true, billingMode: 'MONTHLY' },
+      }),
+      http.get(`${API}/me/section-enrollments/:id/attendance/risk`, ({ params }) =>
+        HttpResponse.json({ calculable: true, libre: params.id === '1', absencePercent: 40, maxAbsencePercent: 25 }),
+      ),
+    );
+    const notice = await screen.findByText('No sos alumno regular en Álgebra.');
+    expect(within(notice.parentElement).getByRole('link', { name: 'Ver asistencia' })).toHaveAttribute('href', '/alumno/mis-carreras?tab=asistencia');
+    expect(screen.queryByText('No es alumno regular')).not.toBeInTheDocument();
+  });
+
+  it('showsNoNoticeForARegularStudent', async () => {
+    mountHome(...studentHomeHandlers());
+    await screen.findByText('Alumno regular');
+    expect(screen.queryByText(/No sos alumno regular/)).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Ver asistencia' })).not.toBeInTheDocument();
+  });
+
   it('showsActiveSubjectsAndCreditsFromTheRealProgress', async () => {
     mountHome(
       ...studentHomeHandlers({

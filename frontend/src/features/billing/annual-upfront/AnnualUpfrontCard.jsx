@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { ChevronDown, ChevronUp, Info } from 'lucide-react';
 import { toast } from '@/components/ui/toast-store';
 import { Card } from '@/components/Card';
@@ -29,6 +29,9 @@ import {
   useDiscardAnnualUpfront,
   useRequestAnnualUpfront,
 } from './useAnnualUpfront';
+
+const OVERDUE_DEBT_REASON = 'OVERDUE_DEBT_BLOCKS_ANNUAL_UPFRONT';
+const OVERDUE_INSTALLMENTS_PATH = '/alumno/pagos?status=overdue';
 
 const REQUEST_ERRORS = {
   ANNUAL_UPFRONT_TERMS_NOT_ACCEPTED: 'Para pedir el año tenés que aceptar los términos.',
@@ -265,16 +268,20 @@ function Offer({ enrollmentId, programName, eligibility, lastDiscarded, primary 
   );
 }
 
-function Unavailable({ programName, eligibility, lastDiscarded }) {
-  const known = INELIGIBLE_REASONS[eligibility.reasonCode];
+function DebtBlocked({ programName, eligibility, lastDiscarded }) {
+  const known = INELIGIBLE_REASONS[OVERDUE_DEBT_REASON];
   return (
-    <Frame title={`Pagá el año completo · ${programName}`} pill={<StatusPill tone={known?.tone ?? 'neutral'}>{known?.label ?? 'No disponible'}</StatusPill>}>
+    <Frame title={`Pagá el año completo · ${programName}`} pill={<StatusPill tone={known.tone}>{known.label}</StatusPill>}>
       <p className="text-size-13 text-ink-soft">{eligibility.reasonMessage}</p>
+      <p className="text-size-13 text-ink-soft">Regularizá tus cuotas vencidas y vas a poder pedir el año completo.</p>
       {lastDiscarded && (
         <p className="text-size-13 text-ink-faint">
           {DISCARDED_TITLES[lastDiscarded.discardReason] ?? 'Pedido descartado'}.
         </p>
       )}
+      <Button asChild variant="outline" className="w-full sm:w-fit">
+        <Link to={OVERDUE_INSTALLMENTS_PATH}>Ver cuotas vencidas</Link>
+      </Button>
     </Frame>
   );
 }
@@ -377,6 +384,6 @@ export function AnnualUpfrontCard({ enrollmentId, programName, primary = false }
   if (eligibility.eligible && eligibility.quote) {
     return <Offer enrollmentId={enrollmentId} programName={programName} eligibility={eligibility} lastDiscarded={lastDiscarded} primary={primary} />;
   }
-  if (!eligibility.reasonCode || eligibility.reasonCode === 'ENROLLMENT_NOT_ACTIVE') return null;
-  return <Unavailable programName={programName} eligibility={eligibility} lastDiscarded={lastDiscarded} />;
+  if (eligibility.reasonCode !== OVERDUE_DEBT_REASON) return null;
+  return <DebtBlocked programName={programName} eligibility={eligibility} lastDiscarded={lastDiscarded} />;
 }

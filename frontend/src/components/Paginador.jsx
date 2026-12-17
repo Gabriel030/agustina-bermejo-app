@@ -3,7 +3,7 @@ import { formatDecimal } from '@/lib/formatNumber';
 import { pageRange } from '@/lib/pagination';
 import { cn } from '@/lib/utils';
 
-function RangeSummary({ page, pageSize, total, busy }) {
+export function RangeSummary({ page, pageSize, total, busy }) {
   const { from, to } = pageRange(page, pageSize, total);
   return (
     <p role="status" className="text-size-12-5 text-ink-faint tabular-nums">

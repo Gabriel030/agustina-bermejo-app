@@ -1,3 +1,5 @@
+import { readFileSync, readdirSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { moduleLabel } from '@/features/permissions/lib/permissionGrid';
 
@@ -13,6 +15,27 @@ describe('moduleLabel', () => {
     expect(moduleLabel('notification')).toBe('Notificaciones');
     expect(moduleLabel('platform')).toBe('Configuración del instituto');
     expect(moduleLabel('evaluation')).toBe('Evaluación');
+  });
+
+  it('has a Spanish label for every module seeded by the backend migrations', () => {
+    const directory = resolve(import.meta.dirname, '../../../../../backend/src/main/resources/db/migration');
+    const seededModules = new Set(
+      readdirSync(directory)
+        .filter((name) => name.endsWith('.sql'))
+        .flatMap((name) => [...readFileSync(resolve(directory, name), 'utf8').matchAll(/\('[a-z_]+(?:\.[a-z_-]+)+',\s*'([a-z_]+)'/g)].map((match) => match[1])),
+    );
+    expect(seededModules.size).toBeGreaterThanOrEqual(19);
+    const withoutLabel = [...seededModules].filter((module) => moduleLabel(module) === module.charAt(0).toUpperCase() + module.slice(1).replace(/[._-]+/g, ' '));
+    expect(withoutLabel).toEqual([]);
+  });
+
+  it('translates the modules that used to show an English name', () => {
+    expect(moduleLabel('analytics')).toBe('Analítica');
+    expect(moduleLabel('document')).toBe('Documentos');
+    expect(moduleLabel('news')).toBe('Novedades');
+    expect(moduleLabel('informative_session')).toBe('Reuniones informativas');
+    expect(moduleLabel('crm')).toBe('Comercial');
+    expect(moduleLabel('reports')).toBe('Reportes');
   });
 
   it('does not keep a label for the retired academic module', () => {
