@@ -4,7 +4,6 @@ import { toast } from '@/components/ui/toast-store';
 import { EmptyState } from '@/components/EmptyState';
 import { StatusPill } from '@/components/StatusPill';
 import { DataTable } from '@/components/table/DataTable';
-import { Paginador } from '@/components/Paginador';
 import { Button } from '@/components/ui/button';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { formatDateTime } from '@/lib/billing';
@@ -140,6 +139,9 @@ export function MonthlyRunItemsTable({ monthlyRunId }) {
         </Button>
       </div>
       <DataTable
+        pagination={{ page, totalPages, totalCount: total, pageSize: STANDARD_PAGE_SIZE }}
+        onPageChange={setPage}
+        isFetching={items.isFetching && !items.isLoading}
         columns={columns}
         data={data}
         getRowId={(item) => String(item.id)}
@@ -151,7 +153,6 @@ export function MonthlyRunItemsTable({ monthlyRunId }) {
         renderExpanded={(row) => <ItemDetail item={row.original} />}
         minWidth={640}
       />
-      <Paginador page={page} totalPages={totalPages} onChange={setPage} total={total} pageSize={STANDARD_PAGE_SIZE} busy={items.isFetching} className="px-4 pb-3" />
     </div>
   );
 }

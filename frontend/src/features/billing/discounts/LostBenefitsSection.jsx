@@ -2,7 +2,6 @@ import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Gift } from 'lucide-react';
 import { Card } from '@/components/Card';
-import { Paginador } from '@/components/Paginador';
 import { EmptyState } from '@/components/EmptyState';
 import { StatusPill } from '@/components/StatusPill';
 import { InfoTip } from '@/components/charts/InfoTip';
@@ -97,6 +96,8 @@ export function LostBenefitsSection({ roleBase, promotions }) {
       </div>
       <Card className="overflow-x-auto p-0">
         <DataTable
+          pagination={{ page: page, totalPages: Math.max(1, Math.ceil(total / LOST_BENEFITS_PAGE_SIZE)), totalCount: total }}
+          onPageChange={setPage}
           columns={columns}
           data={query.data?.items}
           getRowId={(item) => String(item.promotionRedemptionId)}
@@ -114,7 +115,6 @@ export function LostBenefitsSection({ roleBase, promotions }) {
           }
         />
       </Card>
-      <Paginador page={page} totalPages={Math.max(1, Math.ceil(total / LOST_BENEFITS_PAGE_SIZE))} onChange={setPage} />
     </section>
   );
 }

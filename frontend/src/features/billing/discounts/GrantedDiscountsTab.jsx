@@ -3,7 +3,6 @@ import { Link } from 'react-router-dom';
 import { Gift } from 'lucide-react';
 import { Card } from '@/components/Card';
 import { EmptyState } from '@/components/EmptyState';
-import { Paginador } from '@/components/Paginador';
 import { InfoTip } from '@/components/charts/InfoTip';
 import { DataTable } from '@/components/table/DataTable';
 import { Label } from '@/components/ui/label';
@@ -106,6 +105,8 @@ export function GrantedDiscountsTab({ roleBase }) {
       </div>
       <Card className="overflow-x-auto p-0">
         <DataTable
+          pagination={{ page: page, totalPages: totalPages, totalCount: query.data?.totalElements ?? 0 }}
+          onPageChange={setPage}
           columns={columns}
           data={query.data?.items}
           getRowId={(discount) => String(discount.id)}
@@ -123,7 +124,6 @@ export function GrantedDiscountsTab({ roleBase }) {
           }
         />
       </Card>
-      <Paginador page={page} totalPages={totalPages} onChange={setPage} />
     </section>
   );
 }

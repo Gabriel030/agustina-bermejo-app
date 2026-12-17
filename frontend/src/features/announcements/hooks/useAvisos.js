@@ -48,6 +48,7 @@ export function useRosterDeAviso(announcementId) {
       setPagina(1);
     },
     pagina,
+    total,
     totalPaginas: Math.max(1, Math.ceil(total / TAMANIO_PAGINA_DESTINATARIOS)),
     onCambiarPagina: setPagina,
   };

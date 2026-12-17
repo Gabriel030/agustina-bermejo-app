@@ -1,13 +1,13 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { Card } from '@/components/Card';
+import { Buscador } from '@/components/Buscador';
 import { PageContainer } from '@/components/PageContainer';
 import { StatusPill } from '@/components/StatusPill';
 import { EmptyState } from '@/components/EmptyState';
 import { TabCount } from '@/components/TabCount';
 import { DataTable } from '@/components/table/DataTable';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useComisionesDictadas } from '@/features/academic-structure';
 import { useMisComisiones, useTeachingSectionProgress } from '@/features/evaluation';
@@ -124,6 +124,7 @@ const HISTORY_COLUMNS = [
 ];
 
 function SectionList({ rows, columns, initialSorting, emptyTitle, emptyDescription, isLoading, caption }) {
+  const navigate = useNavigate();
   const [query, setQuery] = useState('');
   const matches = searchTeachingRows(rows, query);
   const attention = rows.filter((row) => !row.past && row.state.needsAttention).length;
@@ -131,13 +132,11 @@ function SectionList({ rows, columns, initialSorting, emptyTitle, emptyDescripti
   return (
     <div className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center gap-3">
-        <Input
-          type="search"
-          aria-label="Buscar por materia o código"
+        <Buscador
+          ariaLabel="Buscar por materia o código"
           placeholder="Buscar por materia o código"
           value={query}
-          onChange={(event) => setQuery(event.target.value)}
-          className="max-w-md flex-1 bg-card"
+          onChange={setQuery}
         />
         {attention > 0 && (
           <StatusPill tone="warning">
@@ -145,25 +144,24 @@ function SectionList({ rows, columns, initialSorting, emptyTitle, emptyDescripti
           </StatusPill>
         )}
       </div>
-      <Card className="p-0">
-        <DataTable
-          columns={columns}
-          data={matches}
-          getRowId={(row) => row.key}
-          isLoading={isLoading}
-          initialSorting={initialSorting}
-          pageSize={PAGE_SIZE}
-          minWidth={920}
-          caption={caption}
-          emptyState={
-            <EmptyState
-              title={query ? 'No hay comisiones para mostrar' : emptyTitle}
-              description={query ? 'Probá con otra búsqueda.' : emptyDescription}
-              className="py-8"
-            />
-          }
-        />
-      </Card>
+      <DataTable
+        columns={columns}
+        data={matches}
+        getRowId={(row) => row.key}
+        isLoading={isLoading}
+        initialSorting={initialSorting}
+        pageSize={PAGE_SIZE}
+        minWidth={920}
+        caption={caption}
+        onRowClick={(row) => navigate(row.destination)}
+        emptyState={
+          <EmptyState
+            title={query ? 'No hay comisiones para mostrar' : emptyTitle}
+            description={query ? 'Probá con otra búsqueda.' : emptyDescription}
+            className="py-8"
+          />
+        }
+      />
     </div>
   );
 }
@@ -180,7 +178,7 @@ export function DocenteMisComisiones() {
       <PageContainer title="Mis comisiones">
         <Card className="p-4">
           <EmptyState
-            icon="⚠️"
+            variant="error"
             title={forbidden ? 'No tenés permiso para ver esta pantalla' : 'No pudimos cargar tus comisiones'}
             description={forbidden ? undefined : 'Puede ser un problema de conexión. Probá de nuevo en un momento.'}
             action={

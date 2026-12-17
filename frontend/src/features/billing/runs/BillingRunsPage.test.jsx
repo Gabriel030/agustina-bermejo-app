@@ -117,20 +117,20 @@ describe('BillingRunsPage', () => {
     expect(listCalls).toBe(1);
   });
 
-  it('pages the nights by 25 and lists only the current page in the selector', async () => {
+  it('pages the nights by 10 and lists only the current page in the selector', async () => {
     const nights = Array.from({ length: 60 }, (_, index) => night({ id: 100 + index, businessDate: `2026-09-${String((index % 28) + 1).padStart(2, '0')}`, steps: [step({ id: 500 + index })] }));
     useRuns(nights);
     const user = userEvent.setup();
     renderWithProviders(<BillingRunsPage />);
 
-    expect(await screen.findByText('Mostrando 1–25 de 60')).toBeInTheDocument();
+    expect(await screen.findByText('Mostrando 1–10 de 60')).toBeInTheDocument();
     await user.click(screen.getByRole('combobox', { name: 'Noche' }));
-    expect(await screen.findAllByRole('option')).toHaveLength(25);
+    expect(await screen.findAllByRole('option')).toHaveLength(10);
     await user.keyboard('{Escape}');
 
     await user.click(screen.getByRole('button', { name: /Siguiente/ }));
 
-    expect(await screen.findByText('Mostrando 26–50 de 60')).toBeInTheDocument();
+    expect(await screen.findByText('Mostrando 11–20 de 60')).toBeInTheDocument();
   });
 
   it('does not show the nights pager when they fit in one page', async () => {
@@ -139,10 +139,10 @@ describe('BillingRunsPage', () => {
 
     await screen.findByText('Sincronización con pasarelas');
 
-    expect(screen.queryByText(/Mostrando/)).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Siguiente/ })).not.toBeInTheDocument();
   });
 
-  it('pages the skipped and failed items of a step by 25', async () => {
+  it('pages the skipped and failed items of a step by 10', async () => {
     useRuns([failingNight]);
     const items = Array.from({ length: 30 }, (_, index) => ({ ...heldAccountItem, id: 1000 + index, subjectId: index + 1 }));
     server.use(http.get(`${API}/billing-runs/11/steps/ACCOUNT_CONSISTENCY/items`, () => HttpResponse.json(items)));
@@ -151,9 +151,9 @@ describe('BillingRunsPage', () => {
 
     await user.click((await screen.findAllByRole('button', { name: 'Ver omitidos y con error' }))[0]);
 
-    expect(await screen.findByText('Mostrando 1–25 de 30')).toBeInTheDocument();
+    expect(await screen.findByText('Mostrando 1–10 de 30')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: /Siguiente/ }));
-    expect(await screen.findByText('Mostrando 26–30 de 30')).toBeInTheDocument();
+    expect(await screen.findByText('Mostrando 11–20 de 30')).toBeInTheDocument();
   });
 
   it('labels the annual upfront expiry step and its failed requests', async () => {

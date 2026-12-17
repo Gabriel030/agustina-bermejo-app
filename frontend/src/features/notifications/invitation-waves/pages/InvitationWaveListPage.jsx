@@ -4,7 +4,6 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { EmptyState } from '@/components/EmptyState';
 import { Card } from '@/components/Card';
 import { PageContainer } from '@/components/PageContainer';
-import { Paginador } from '@/components/Paginador';
 import { DataTable } from '@/components/table/DataTable';
 import { Button } from '@/components/ui/button';
 import { formatInstantDate, totalPagesOf } from '../lib/invitationWaveMath';
@@ -83,6 +82,8 @@ export function InvitationWaveListPage() {
     <PageContainer title="Invitaciones" description={description} action={createAction}>
       <Card className="p-2 sm:p-4">
         <DataTable
+          pagination={{ page: page, totalPages: totalPagesOf(query.data), totalCount: query.data?.totalElements ?? 0 }}
+          onPageChange={changePage}
           columns={columns}
           data={query.data?.items ?? []}
           getRowId={(wave) => String(wave.id)}
@@ -112,7 +113,6 @@ export function InvitationWaveListPage() {
             />
           }
         />
-        <Paginador page={page} totalPages={totalPagesOf(query.data)} onChange={changePage} />
       </Card>
     </PageContainer>
   );

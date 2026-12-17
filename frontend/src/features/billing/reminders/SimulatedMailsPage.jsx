@@ -3,7 +3,6 @@ import { useNavigate } from 'react-router-dom';
 import { EmptyState } from '@/components/EmptyState';
 import { Card } from '@/components/Card';
 import { PageContainer } from '@/components/PageContainer';
-import { Paginador } from '@/components/Paginador';
 import { StatusPill } from '@/components/StatusPill';
 import { DataTable } from '@/components/table/DataTable';
 import { Button } from '@/components/ui/button';
@@ -144,6 +143,8 @@ export function SimulatedMailsPage() {
     <PageContainer title="Mails simulados" description="Los mails que el sistema enviaría en producción. Acá no sale ninguno de verdad.">
       <Card className="p-0">
         <DataTable
+          pagination={{ page: page, totalPages: Math.ceil(total / PAGE_SIZE), totalCount: total }}
+          onPageChange={setPage}
           columns={columns}
           data={mails.data?.items ?? []}
           getRowId={(mail) => String(mail.id)}
@@ -156,7 +157,6 @@ export function SimulatedMailsPage() {
           minWidth={760}
         />
         </Card>
-      <Paginador page={page} totalPages={Math.ceil(total / PAGE_SIZE)} onChange={setPage} />
       <Sheet open={opened !== null} onOpenChange={(open) => !open && setOpened(null)}>
         <SheetContent className="w-full overflow-y-auto sm:max-w-lg">
           {opened && (

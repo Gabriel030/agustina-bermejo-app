@@ -123,13 +123,15 @@ function reviewColumns({ selected, lockedIds, canSelectMore, onToggle, onEnable,
   ];
 }
 
-export function ImportedReviewTable({ rows, query, isLoading, isError, onRetry, selected, lockedIds, canSelectMore, onToggle, onEnable, onDisable }) {
+export function ImportedReviewTable({ rows, query, isLoading, isError, onRetry, selected, lockedIds, canSelectMore, onToggle, onEnable, onDisable, pagination, onPageChange }) {
   const columns = useMemo(
     () => reviewColumns({ selected, lockedIds, canSelectMore, onToggle, onEnable, onDisable }),
     [selected, lockedIds, canSelectMore, onToggle, onEnable, onDisable],
   );
   return (
     <DataTable
+      pagination={pagination}
+      onPageChange={onPageChange}
       columns={columns}
       data={rows}
       getRowId={(row) => String(row.graduationRequestId)}

@@ -217,11 +217,11 @@ describe('AlumnoPagos installments', () => {
     );
     mountWithInstallments({ programInvoices: many });
 
-    expect(await screen.findByRole('status')).toHaveTextContent('Mostrando 1–25 de 30');
-    expect(screen.getAllByRole('row')).toHaveLength(26);
+    expect(await screen.findByRole('status')).toHaveTextContent('Mostrando 1–10 de 30');
+    expect(screen.getAllByRole('row')).toHaveLength(11);
     await user.click(screen.getByRole('button', { name: /Siguiente/ }));
-    expect(screen.getByRole('status')).toHaveTextContent('Mostrando 26–30 de 30');
-    expect(screen.getAllByRole('row')).toHaveLength(6);
+    expect(screen.getByRole('status')).toHaveTextContent('Mostrando 11–20 de 30');
+    expect(screen.getAllByRole('row')).toHaveLength(11);
   });
 
   it('keepsTheDiscountsTab', async () => {
