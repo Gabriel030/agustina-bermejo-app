@@ -14,7 +14,7 @@ function detailKey(id) {
 async function fetchAllBatches() {
   const items = [];
   let page = 0;
-  let total = 0;
+  let total;
   do {
     const response = await apiFetch(`/data-imports?page=${page}&size=${LIST_FETCH_SIZE}`);
     items.push(...response.items);
