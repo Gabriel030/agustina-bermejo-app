@@ -24,6 +24,7 @@ Leyenda: **[ui]** = `components/ui/` (shadcn, agregar con `npx shadcn add`) · *
 | Componente | Uso | API relevante |
 |---|---|---|
 | `TopNav` [shared] | **Menú aprobado de toda la app** (barra superior, sin hamburguesa en escritorio): pestañas por rol; cada nivel abre al pasar el mouse (90 ms al abrir, 140 ms entre filas, 220 ms al salir), el clic fija y un segundo clic suelta; teclado como alternativa. Todo layout de rol lo usa; una pantalla nueva vive DENTRO de un layout de rol y se agrega con una entrada en `frontend/src/routes/navModel.js` (`buildNavModel`), nunca con un menú propio | `titulo`, `items`, `groups` (armados con `buildNavModel`), `breakpoint` |
+| `ApprovalsShortcut` [shared] | Atajo de bandeja de la barra superior del Director (ícono inbox + contador de pendientes; también en la barra móvil). Se activa con `approvalsTo` en `RoleShell` y saca «Aprobaciones» de las pestañas | `to` |
 | `TopNavMenu` [shared] | Contenedor del desplegable de una pestaña de `TopNav` (lista simple o grilla) | `id`, `active`, `open`, `menus`, `wide`, `align`, `trigger` |
 | `MobileDrawerLevel` / `MobileMenu` [shared] | Cajón móvil por niveles con «Volver» (menú de usuario, «Cambiar de rol» y «Cerrar sesión» al pie) | `titulo`, `items`, `groups`, `hiddenFrom` |
 | `Sidebar` [shared] | Nav lateral (resto histórico; los menús nuevos van por `TopNav`) | por rol |

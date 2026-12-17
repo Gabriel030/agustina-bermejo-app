@@ -72,9 +72,9 @@ describe('flujo de login end-to-end', () => {
     // jsdom no oculta ninguno.
     await waitFor(() => expect(screen.getAllByText('Preceptor')).toHaveLength(3), { timeout: 10000 });
     expect(await screen.findByRole('heading', { name: 'Hola, Prueba' }, { timeout: 10000 })).toBeInTheDocument();
-    // "Prueba Login" aparece 3 veces (botón y encabezado del menú de usuario de
-    // la barra superior + TopHeader) — mismo criterio que "Preceptor" arriba.
-    expect(await screen.findAllByText('Prueba Login')).toHaveLength(3);
+    // "Prueba Login" aparece 2 veces (encabezado del menú de usuario de la
+    // barra superior + TopHeader): el botón del avatar ya no muestra el nombre.
+    expect(await screen.findAllByText('Prueba Login')).toHaveLength(2);
   });
 
   it('un Preceptor logueado que entra a /director/aprobaciones es redirigido a No autorizado', async () => {
@@ -104,7 +104,7 @@ describe('flujo de login end-to-end', () => {
     await screen.findByPlaceholderText('DNI o email');
     await login();
 
-    expect(await screen.findAllByText('Otra Persona')).toHaveLength(3);
+    expect(await screen.findAllByText('Otra Persona')).toHaveLength(2);
     await waitFor(() => expect(document.querySelector('[aria-busy="true"]')).toBeNull(), { timeout: 10000 });
     expect(screen.queryByText('No autorizado')).not.toBeInTheDocument();
   });
@@ -128,6 +128,6 @@ describe('flujo de login end-to-end', () => {
     localStorage.setItem('sessionHint', '1');
     renderApp('/preceptor/inicio');
 
-    expect(await screen.findAllByText('Prueba Login')).toHaveLength(3);
+    expect(await screen.findAllByText('Prueba Login')).toHaveLength(2);
   });
 });

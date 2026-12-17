@@ -216,9 +216,8 @@ const administrativeGroups = [
   {
     id: 'billing',
     label: 'Facturación',
-    slugs: ['facturacion', 'simulador-de-cuota', 'emision-mensual', 'recordatorios-de-pago', 'medios-de-pago', 'precios', 'descuentos', 'financiero'],
+    slugs: ['facturacion', 'simulador-de-cuota', 'emision-mensual', 'recordatorios-de-pago', 'medios-de-pago', 'precios', 'descuentos', 'financiero', 'aprobaciones'],
   },
-  { id: 'approvals', label: null, slugs: ['aprobaciones'] },
 ];
 
 const subdirectorGroups = [
@@ -231,8 +230,11 @@ const subdirectorGroups = [
             slugs: section.slugs.filter((slug) => slug !== debtExceptionCertificates.slug && slug !== preceptorCoverage.slug),
           })),
         }
-      : group,
+      : group.id === 'billing'
+        ? { ...group, slugs: group.slugs.filter((slug) => slug !== approvals.slug) }
+        : group,
   ),
+  { id: 'approvals', label: null, slugs: ['aprobaciones'] },
   { id: 'permissions', label: null, slugs: ['permisos'] },
 ];
 

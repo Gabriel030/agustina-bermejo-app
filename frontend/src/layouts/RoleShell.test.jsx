@@ -168,12 +168,12 @@ describe('RoleShell', () => {
       expect(trigger.closest('.pt-4.px-4')).toHaveClass('min-[1220px]:hidden');
     });
 
-    it('wide top bar collapses the brand text and the user name until 2xl', () => {
+    it('top bar shows only the AB logo and the avatar initials without the user name', () => {
       renderTopBar('wide');
 
       const bar = screen.getByRole('navigation', { name: 'Principal' }).parentElement;
-      expect(bar.querySelector('[class*="max-2xl"]')).not.toBeNull();
-      expect(within(bar).getAllByText('Ana Perez').some((node) => node.className.includes('2xl:inline'))).toBe(true);
+      expect(within(bar).getByRole('link', { name: 'Ir al inicio' }).firstElementChild.className).toContain('[&>div:last-child]:hidden');
+      expect(within(bar).getByRole('button', { name: 'Mi cuenta' })).not.toHaveTextContent('Ana');
     });
 
     it('exposes a single main navigation', () => {

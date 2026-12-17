@@ -19,13 +19,18 @@ describe('AdministrativoLayout', () => {
     expect(screen.getByRole('link', { name: 'Períodos' })).toHaveAttribute('href', '/administrativo/periodos');
   });
 
-  it('shows the seven staff entries in order in the top bar', async () => {
+  it('shows the six staff entries in order in the top bar with approvals last in billing', async () => {
+    const user = userEvent.setup();
     renderWithProviders(<ThemeProvider><AdministrativoLayout /></ThemeProvider>, { route: '/administrativo/inicio' });
 
-    await screen.findByRole('link', { name: 'Aprobaciones' });
+    await screen.findByRole('button', { name: 'Facturación' });
     const bar = screen.getByRole('navigation', { name: 'Principal' });
-    expect(within(bar).getAllByRole('link').map((link) => link.textContent)).toEqual(['Inicio', 'Aprobaciones']);
+    expect(within(bar).getAllByRole('link').map((link) => link.textContent)).toEqual(['Inicio']);
     expect(within(bar).getAllByRole('button').map((button) => button.textContent)).toEqual(['Personas', 'Inscripciones', 'CRM', 'Académico', 'Facturación']);
+    await user.click(screen.getByRole('button', { name: 'Facturación' }));
+    const billingLinks = within(screen.getByRole('list', { name: 'Facturación' })).getAllByRole('link');
+    expect(billingLinks.at(-1)).toHaveAccessibleName('Aprobaciones');
+    expect(billingLinks.at(-1)).toHaveAttribute('href', '/administrativo/aprobaciones');
   });
 
   it('shows the home entry of the administrative role', () => {
