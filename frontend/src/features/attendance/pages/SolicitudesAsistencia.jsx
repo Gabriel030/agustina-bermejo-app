@@ -137,7 +137,7 @@ function ReversalLine({ reversal, prefix }) {
 
 function StudentCell({ item }) {
   return (
-    <div className="min-w-0 whitespace-normal">
+    <div className="min-w-0 whitespace-normal" data-testid={`attendance-request-${item.key}`}>
       <div className="font-semibold text-ink">{item.studentName}</div>
       {item.requestedBy && <div className="text-size-12 text-ink-faint">Pedido por {item.requestedBy}</div>}
     </div>
