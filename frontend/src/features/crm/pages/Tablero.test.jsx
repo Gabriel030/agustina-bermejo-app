@@ -74,9 +74,27 @@ describe('Tablero', () => {
     const column = await screen.findByRole('region', { name: 'Nuevo' });
     expect(await within(column).findByText('Apellido1, Nombre1')).toBeInTheDocument();
     expect(within(column).getByText('33')).toBeInTheDocument();
-    expect(within(column).getByText('Paz, Lucía')).toBeInTheDocument();
-    expect(within(column).getByText('Sin asignar')).toBeInTheDocument();
-    expect(await within(screen.getByRole('region', { name: 'Reunión' })).findByText('Nadie en esta etapa.')).toBeInTheDocument();
+    expect(within(column).getByText(/Paz, Lucía/)).toBeInTheDocument();
+    expect(within(column).getByText(/sin responsable/)).toBeInTheDocument();
+    expect(within(column).getAllByText('Sin contacto')).toHaveLength(2);
+    const emptyColumn = screen.getByRole('region', { name: 'Reunión' });
+    expect(await within(emptyColumn).findByText('0')).toBeInTheDocument();
+    expect(within(emptyColumn).queryByText('Nadie en esta etapa.')).not.toBeInTheDocument();
+  });
+
+  it('shows the last contact date on the card', async () => {
+    useBoard();
+    server.use(
+      http.get(`${API}/prospects`, ({ request }) => {
+        const stage = new URL(request.url).searchParams.get('stages');
+        const items = stage === 'NEW' ? [prospectOf(1, 'NEW', { lastContactAt: '2026-12-10T12:00:00Z' })] : [];
+        return HttpResponse.json({ items, page: 0, size: 5, totalElements: items.length });
+      }),
+    );
+    renderWithProviders(<Tablero />, { route: '/director/crm/tablero' });
+
+    expect(await screen.findByText('Último contacto 10/12/2026')).toBeInTheDocument();
+    expect(screen.getByText('Un vistazo a cada etapa. Tocá una tarjeta para abrir el detalle y cambiar la etapa; «Inscripto» se completa solo cuando se aprueba la solicitud.')).toBeInTheDocument();
   });
 
   it('links to the filtered list for the cards that do not fit in the column', async () => {

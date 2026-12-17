@@ -1,6 +1,8 @@
 import { useMemo } from 'react';
 import { Link } from 'react-router-dom';
+import { TriangleAlert, UserCheck } from 'lucide-react';
 import { Card } from '@/components/Card';
+import { EmptyState } from '@/components/EmptyState';
 import { LoadErrorState } from '@/components/LoadErrorState';
 import { PageContainer } from '@/components/PageContainer';
 import { Skeleton } from '@/components/Skeleton';
@@ -21,19 +23,29 @@ function countOf(list, key, value) {
   return list?.find((entry) => entry[key] === value)?.total ?? 0;
 }
 
+const MONTH_LABELS = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
+
 function monthLabel(month) {
-  return new Date(`${month}-01T00:00:00`).toLocaleDateString('es-AR', { month: 'short' }).replace('.', '');
+  return MONTH_LABELS[Number(month.slice(5, 7)) - 1];
 }
 
 function formatDays(hours) {
   return (hours / HOURS_PER_DAY).toLocaleString('es-AR', { maximumFractionDigits: 1, minimumFractionDigits: 1 });
 }
 
-function KpiLink({ to, label, value, caption, tone }) {
+function KpiLink({ to, label, value, caption, tone, alert = false }) {
   return (
     <Link to={to} className="block rounded-card focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--focus-ring)">
       <StatCard label={label} className="h-full hover:border-primary">
-        <div className={`font-heading text-size-30 font-bold leading-tight ${tone ?? 'text-ink'}`}>{value}</div>
+        <div className="flex items-center gap-2">
+          <span className={`font-heading text-size-30 font-bold leading-tight ${tone ?? 'text-ink'}`}>{value}</span>
+          {alert && value > 0 && (
+            <>
+              <TriangleAlert className={`size-5 ${tone ?? 'text-warning-ink'}`} aria-hidden="true" />
+              <span className="sr-only">Requiere atención</span>
+            </>
+          )}
+        </div>
         <div className="text-size-12 text-ink-soft">{caption}</div>
       </StatCard>
     </Link>
@@ -41,13 +53,15 @@ function KpiLink({ to, label, value, caption, tone }) {
 }
 
 function BarChartCard({ title, subtitle, info, rows, categoryLabel, valueLabel, tone, emptyTitle }) {
+  const hasValues = rows.some((row) => row.value > 0);
   return (
     <ChartFrame
       title={title}
       subtitle={subtitle}
       info={info}
       ariaLabel={`${title}: ${rows.map((row) => `${row.label} ${row.value}`).join(', ')}`}
-      data={rows.map((row) => ({ label: row.label, total: row.value }))}
+      data={hasValues ? rows.map((row) => ({ label: row.label, total: row.value })) : []}
+      toggleWhenEmpty
       series={[{ key: 'total', label: valueLabel }]}
       categoryLabel={categoryLabel}
       height={Math.max(1, rows.length) * BAR_ROW_HEIGHT}
@@ -100,14 +114,15 @@ function SummaryBody({ summary, taskFacets, basePath }) {
           to={`${crm}/interesados?f_stage=${ACTIVE_STAGES.join(',')}`}
           label="Interesados activos"
           value={active}
-          caption="Sin Inscriptos ni Perdidos"
+          caption="Sin inscriptos ni perdidos"
         />
         <KpiLink
           to={`${crm}/interesados?f_lastContactAt=${NOT_CONTACTED.join(',')}`}
           label="Sin contactar"
           value={summary.notContactedOverThreeDays}
-          caption="Más de 3 días sin contacto"
+          caption="Nuevos con más de 3 días sin contacto"
           tone="text-warning-ink"
+          alert
         />
         <KpiLink
           to={`${crm}/interesados?f_assignee=none`}
@@ -115,11 +130,12 @@ function SummaryBody({ summary, taskFacets, basePath }) {
           value={summary.unassigned}
           caption="Nadie los atiende todavía"
           tone="text-warning-ink"
+          alert
         />
         <KpiLink to={`${crm}/mis-tareas?f_dueDate=TODAY`} label="Mis tareas hoy" value={today} caption="Para hacer hoy" />
-        <KpiLink to={`${crm}/mis-tareas`} label="Vencidas" value={overdue} caption="Mías, ordenadas por antigüedad" tone="text-danger" />
+        <KpiLink to={`${crm}/mis-tareas?f_dueDate=OVERDUE`} label="Vencidas" value={overdue} caption="Mías, ordenadas por antigüedad" tone="text-danger" alert />
       </div>
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="grid items-start gap-4 lg:grid-cols-2">
         <BarChartCard
           title="Embudo"
           subtitle="Interesados en cada etapa"
@@ -152,6 +168,8 @@ function SummaryBody({ summary, taskFacets, basePath }) {
           data={monthRows}
           series={[{ key: 'total', label: 'Interesados nuevos' }]}
           categoryLabel="Mes"
+          valueLabels
+          toggleWhenEmpty
           height={240}
           emptyTitle="Todavía no hay registros"
         />
@@ -164,16 +182,21 @@ function SummaryBody({ summary, taskFacets, basePath }) {
           tone="danger"
           emptyTitle="Todavía no hay interesados perdidos"
         />
-        <Card className="flex min-w-0 flex-col gap-2 p-5">
-          <h3 className="font-heading text-size-15 font-semibold text-ink">Primer contacto</h3>
-          <p className="text-size-12 text-ink-soft">Tiempo desde que entra el interesado hasta el primer registro</p>
+        <Card className="flex min-w-0 flex-col gap-3 p-5">
+          <div>
+            <h3 className="font-heading text-size-15 font-semibold text-ink">Primer contacto</h3>
+            <p className="text-xs text-ink-soft">Tiempo desde que entra el interesado hasta el primer registro</p>
+          </div>
           {summary.averageHoursToFirstContact == null ? (
-            <p className="text-size-14 text-ink-soft">Todavía no hay contactos registrados.</p>
+            <EmptyState icon={UserCheck} title="Todavía no hay contactos registrados" />
           ) : (
-            <p className="flex items-baseline gap-2">
-              <span className="font-heading text-size-30 font-bold tabular-nums text-ink">{formatDays(summary.averageHoursToFirstContact)}</span>
-              <span className="text-size-14 text-ink-soft">días hasta el primer contacto</span>
-            </p>
+            <div className="flex flex-col gap-1">
+              <p className="flex items-baseline gap-2">
+                <span className="font-heading text-size-30 font-bold tabular-nums text-ink">{formatDays(summary.averageHoursToFirstContact)}</span>
+                <span className="text-size-14 font-semibold text-ink">días</span>
+              </p>
+              <p className="text-size-13 text-ink-soft">Promedio de días hasta el primer contacto registrado</p>
+            </div>
           )}
         </Card>
       </div>
@@ -202,7 +225,7 @@ export function Resumen() {
   }, [summary.isLoading, summary.isError, summary.error, summary.data, summary.refetch, forbidden, taskFacets.data, basePath]);
 
   return (
-    <PageContainer title="Resumen" description="Cómo viene el embudo de admisiones">
+    <PageContainer title="Resumen" description="Cómo viene el embudo de admisiones.">
       {body}
     </PageContainer>
   );
