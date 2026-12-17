@@ -213,7 +213,13 @@ export function AlumnoInicio() {
           <LoadErrorState distinguishForbidden error={home.enrollments.error} resource="tus datos" onRetry={home.enrollments.refetch} />
         ) : (
           <>
-            <StudentHomeIdentity user={usuario} program={home.program} regularityView={home.regularityView} isLoading={identityLoading} />
+            <StudentHomeIdentity
+              user={usuario}
+              program={home.program}
+              regularityView={home.regularityView}
+              paymentsUpToDate={modules.billingEnabled && standing.data?.standing === 'AL_DIA'}
+              isLoading={identityLoading}
+            />
             <StudentRegularityNotice notice={home.notRegularNotice} />
             <StudentHomeKpis
               activeCount={home.activeCount}
