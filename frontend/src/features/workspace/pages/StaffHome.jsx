@@ -20,5 +20,5 @@ export function PreceptorInicio() {
 }
 
 export function DocenteInicio() {
-  return <RoleHome roleLabel="Docente" cards={useTeacherHomeCards()} upcoming={useUpcomingEvents('docente')} />;
+  return <RoleHome roleLabel="Docente" cards={useTeacherHomeCards()} upcoming={useUpcomingEvents('docente')} highlightUrgent={false} showAllCards />;
 }

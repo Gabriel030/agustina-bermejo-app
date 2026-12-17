@@ -31,6 +31,7 @@ import { ExportAttendanceDialog } from '@/features/attendance/components/ExportA
 import { EXPORT_SCOPES } from '@/features/attendance/lib/exportScopes';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Label } from '@/components/ui/label';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { AttendanceHistoryRow } from '@/features/attendance/components/AttendanceHistoryRow';
 import { historyDateDivider, rejectionText } from '@/features/attendance/lib/attendanceHistory';
 import { otherCohortCode, referenceCohort } from '@/lib/cohortReference';
@@ -751,21 +752,29 @@ function AttendanceHeaderActions({ ordersOpen, ordersLink, pendingCount, activeS
         </Link>
       </Button>
       <DropdownMenu>
-        <DropdownMenuTrigger asChild>
-          <Button
-            ref={exportRef}
-            variant="outline"
-            className="min-h-11 aria-disabled:cursor-not-allowed aria-disabled:text-(--disabled-fg) aria-disabled:hover:text-(--disabled-fg)"
-            aria-disabled={exportDisabled || undefined}
-            aria-describedby={exportDisabled ? 'export-disabled-reason' : undefined}
-            onPointerDown={blockWhenDisabled}
-            onKeyDown={blockWhenDisabled}
-          >
-            <Download aria-hidden="true" />
-            Exportar
-            <ChevronDown aria-hidden="true" />
-          </Button>
-        </DropdownMenuTrigger>
+        <TooltipProvider>
+          <Tooltip open={exportDisabled ? undefined : false}>
+            <TooltipTrigger asChild>
+              <DropdownMenuTrigger asChild>
+                <Button
+                  ref={exportRef}
+                  variant="outline"
+                  className="min-h-11 aria-disabled:cursor-not-allowed aria-disabled:text-(--disabled-fg) aria-disabled:hover:text-(--disabled-fg)"
+                  aria-disabled={exportDisabled || undefined}
+                  aria-describedby={exportDisabled ? 'export-disabled-reason' : undefined}
+                  onPointerDown={blockWhenDisabled}
+                  onKeyDown={blockWhenDisabled}
+                >
+                  <Download aria-hidden="true" />
+                  Exportar
+                  <ChevronDown aria-hidden="true" />
+                </Button>
+              </DropdownMenuTrigger>
+            </TooltipTrigger>
+            {exportDisabled && <TooltipContent>{disabledReason}</TooltipContent>}
+          </Tooltip>
+        </TooltipProvider>
+        {exportDisabled && <span id="export-disabled-reason" className="sr-only">{disabledReason}</span>}
         <DropdownMenuContent className="w-72" align="end" collisionPadding={8}>
           {scopes.map((scope) => (
             <DropdownMenuItem key={scope} onSelect={() => onExport(scope)}>
@@ -874,6 +883,7 @@ export function DocenteTomarAsistencia() {
   return (
     <PageContainer
       title="Tomar asistencia"
+      description="Pasá lista en tus clases y consultá la asistencia acumulada."
       action={
         <AttendanceHeaderActions
           ordersOpen={ordersOpen}
@@ -887,10 +897,6 @@ export function DocenteTomarAsistencia() {
         />
       }
     >
-      {disabledReason && (
-        <p id="export-disabled-reason" className="-mt-2 text-size-12-5 text-ink-faint">{disabledReason}</p>
-      )}
-
       {ordersOpen ? (
         <OrdersSubview backLink={attendanceHref({ seccion: backSection })} expandedRequestId={requestIdParam} headingRef={ordersHeadingRef} />
       ) : lista.length === 0 ? (
@@ -899,14 +905,17 @@ export function DocenteTomarAsistencia() {
         </Card>
       ) : (
         <div className="flex flex-col gap-4">
-          <Select value={seccionId ?? undefined} onValueChange={(value) => updateParams({ seccion: value })}>
-            <SelectTrigger className="w-full sm:w-[280px]"><SelectValue placeholder="Comisión" /></SelectTrigger>
-            <SelectContent>
-              {lista.map((c) => (
-                <SelectItem key={sectionParamOf(c)} value={sectionParamOf(c)}>{c.subjectName} · {c.sectionName}{c.termStartDate ? ` (${new Date(c.termStartDate).getFullYear()})` : ''}</SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="attendance-section">Comisión</Label>
+            <Select value={seccionId ?? undefined} onValueChange={(value) => updateParams({ seccion: value })}>
+              <SelectTrigger id="attendance-section" className="w-full sm:w-[280px]"><SelectValue placeholder="Seleccionar" /></SelectTrigger>
+              <SelectContent>
+                {lista.map((c) => (
+                  <SelectItem key={sectionParamOf(c)} value={sectionParamOf(c)}>{c.subjectName} · {c.sectionName}{c.termStartDate ? ` (${new Date(c.termStartDate).getFullYear()})` : ''}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
 
           {!seccion ? (
             <Card className="p-4">
