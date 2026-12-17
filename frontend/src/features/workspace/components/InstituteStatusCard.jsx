@@ -74,7 +74,12 @@ export function InstituteStatusCard({ rows }) {
   return (
     <section aria-label={TITLE} className="flex min-w-0 flex-col gap-3 rounded-card border border-border bg-surface p-4">
       <div className="flex min-h-9 items-center gap-3">
-        <span className="grid size-9 shrink-0 place-items-center rounded-control bg-neutral-bg text-neutral-ink">
+        <span
+          className={cn(
+            'grid size-9 shrink-0 place-items-center rounded-control',
+            'bg-neutral-bg text-neutral-ink',
+          )}
+        >
           <ShieldCheck className="size-[18px]" aria-hidden="true" />
         </span>
         <h3 className="font-heading text-size-16 font-semibold leading-tight text-ink">{TITLE}</h3>
