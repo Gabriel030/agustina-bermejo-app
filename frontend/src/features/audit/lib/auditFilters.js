@@ -14,3 +14,21 @@ export const actorSearchFor = (text) => {
   if (isActorPersonId(trimmed)) return { actorPersonId: trimmed, actorName: '' };
   return { actorPersonId: '', actorName: trimmed.length >= ACTOR_NAME_MIN_LENGTH ? trimmed : '' };
 };
+
+export const activeAuditPopoverFilters = (filters) =>
+  [Boolean(filters.from || filters.to), Boolean(filters.entityType)].filter(Boolean).length;
+
+export const auditColumnFilters = (filters) =>
+  [
+    filters.actor.trim() ? { id: 'actor', value: filters.actor } : null,
+    filters.roles ? { id: 'actorRole', value: filters.roles } : null,
+    filters.actions ? { id: 'action', value: filters.actions } : null,
+  ].filter(Boolean);
+
+export const applyAuditColumnFilters = (filters, columnFilters) => {
+  const valueOf = (id) => columnFilters.find((filter) => filter.id === id)?.value;
+  return { ...filters, actor: valueOf('actor') ?? '', roles: valueOf('actorRole') ?? null, actions: valueOf('action') ?? null };
+};
+
+export const activeAuditFilterCount = (filters) =>
+  auditColumnFilters(filters).length + activeAuditPopoverFilters(filters);
