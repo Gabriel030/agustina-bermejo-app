@@ -1,9 +1,9 @@
 import { useCallback, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
+import { Plus, Users } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { CrmNoAccess } from '@/features/crm/components/CrmNoAccess';
 import { useReviewBasePath } from '@/features/enrollment/hooks/useReviewBasePath';
-import { Card } from '@/components/Card';
 import { EmptyState } from '@/components/EmptyState';
 import { LoadErrorState } from '@/components/LoadErrorState';
 import { PageContainer } from '@/components/PageContainer';
@@ -25,7 +25,6 @@ import {
 import {
   SOURCE_LABEL,
   STAGE_LABEL,
-  STAGE_TONE,
   formatDayMonth,
   fullName,
   isPastDay,
@@ -52,7 +51,7 @@ function buildColumns() {
       header: 'Etapa',
       accessorFn: (prospect) => STAGE_LABEL[prospect.stage],
       meta: { filterable: true, filterTitle: 'etapa', keepOrder: true },
-      cell: ({ row }) => <StatusPill tone={STAGE_TONE[row.original.stage] ?? 'neutral'}>{STAGE_LABEL[row.original.stage] ?? row.original.stage}</StatusPill>,
+      cell: ({ row }) => <StatusPill tone="neutral">{STAGE_LABEL[row.original.stage] ?? row.original.stage}</StatusPill>,
     },
     {
       id: 'source',
@@ -70,7 +69,7 @@ function buildColumns() {
         row.original.assignedPersonName ? (
           <span className="text-size-13 text-ink">{row.original.assignedPersonName}</span>
         ) : (
-          <span className="text-size-13 text-ink-faint">Sin asignar</span>
+          <span className="text-size-13 font-semibold text-danger">Sin asignar</span>
         ),
     },
     {
@@ -92,7 +91,6 @@ function buildColumns() {
       id: 'nextTaskDueDate',
       header: 'Próxima tarea',
       accessorFn: (prospect) => prospect.nextTaskDueDate,
-      meta: { hideInCard: false },
       cell: ({ row }) =>
         row.original.nextTaskDueDate ? (
           isPastDay(row.original.nextTaskDueDate) ? (
@@ -118,9 +116,9 @@ function buildColumns() {
       enableSorting: false,
       cell: ({ row }) =>
         row.original.missingDocuments.length === 0 ? (
-          <span className="text-size-13 text-success">Completa</span>
+          <StatusPill tone="success">Completa</StatusPill>
         ) : (
-          <span className="text-size-13 text-warning-ink">Faltan {row.original.missingDocuments.length}</span>
+          <StatusPill tone="warning" icon={null}>Falta</StatusPill>
         ),
     },
   ];
@@ -159,56 +157,64 @@ export function Interesados() {
       action={<Button variant="outline" className="max-md:h-11" onClick={clearFilters}>Limpiar todos los filtros</Button>}
     />
   ) : (
-    <EmptyState icon="🙋" title="Todavía no hay interesados" description="Cuando se registre un interesado va a aparecer acá." />
+    <EmptyState icon={Users} title="Todavía no hay interesados" description="Cuando se registre un interesado va a aparecer acá." />
   );
 
   return (
-    <PageContainer title="Interesados" description="Personas que preguntaron por una carrera o curso y todavía no se inscribieron.">
-      <Card className="flex flex-col gap-3 p-3 md:p-4">
+    <PageContainer
+      title="Interesados"
+      description="Personas que preguntaron por una carrera o curso y todavía no se inscribieron."
+      action={
+        canManage ? (
+          <Button asChild variant="primary" className="max-md:h-11 max-md:w-full">
+            <Link to={`${basePath}/alumnos/nuevo`}>
+              <Plus className="size-4" aria-hidden="true" />
+              Nuevo interesado
+            </Link>
+          </Button>
+        ) : null
+      }
+    >
+      <div className="flex flex-col gap-3">
         <TableToolbar
           search={grid.search}
           onSearchChange={changeSearch}
           searchLabel="Buscar interesados"
-          searchPlaceholder="Buscar por nombre o email"
+          searchPlaceholder="Buscar por nombre o correo"
           activeFilters={activeFilters}
           onClearFilters={clearFilters}
-          searchHint="Buscá por nombre o email. Ordená y filtrá desde el encabezado de cada columna."
-        >
-          {canManage && (
-            <Button asChild className="max-md:h-11">
-              <Link to={`${basePath}/alumnos/nuevo`}>Nuevo interesado</Link>
-            </Button>
-          )}
-        </TableToolbar>
+        />
         {forbidden && <CrmNoAccess />}
         {failed && <LoadErrorState bare error={prospects.error} onRetry={prospects.refetch} resource="los interesados" />}
         {!forbidden && !failed && (
-        <DataTable
-          manual
-          compact
-          className="w-full"
-          columns={columns}
-          data={prospects.data?.items}
-          getRowId={(prospect) => String(prospect.id)}
-          minWidth={980}
-          isLoading={prospects.isLoading}
-          isFetching={prospects.isFetching && !prospects.isLoading}
-          isError={prospects.isError}
-          onRetry={prospects.refetch}
-          errorMessage="No pudimos cargar los interesados"
-          columnFilters={grid.columnFilters}
-          onColumnFiltersChange={(columnFilters) => update({ columnFilters })}
-          sorting={grid.sorting}
-          onSortingChange={(sorting) => update({ sorting })}
-          facets={gridFacets}
-          pagination={{ page: grid.page, totalPages: totalPagesOf(prospects.data), totalCount: prospects.data?.totalElements }}
-          onPageChange={(page) => update({ page })}
-          onRowClick={(prospect) => setSelectedId(prospect.id)}
-          emptyState={emptyNode}
-          filteredEmptyState={emptyNode}
-        />
+          <DataTable
+            manual
+            compact
+            className="w-full"
+            columns={columns}
+            data={prospects.data?.items}
+            getRowId={(prospect) => String(prospect.id)}
+            minWidth={980}
+            caption="Interesados"
+            initialColumnVisibility={{ registeredAt: false }}
+            isLoading={prospects.isLoading}
+            isFetching={prospects.isFetching && !prospects.isLoading}
+            isError={prospects.isError}
+            onRetry={prospects.refetch}
+            errorMessage="No pudimos cargar los interesados"
+            columnFilters={grid.columnFilters}
+            onColumnFiltersChange={(columnFilters) => update({ columnFilters })}
+            sorting={grid.sorting}
+            onSortingChange={(sorting) => update({ sorting })}
+            facets={gridFacets}
+            pagination={{ page: grid.page, totalPages: totalPagesOf(prospects.data), totalCount: prospects.data?.totalElements }}
+            onPageChange={(page) => update({ page })}
+            onRowClick={(prospect) => setSelectedId(prospect.id)}
+            emptyState={emptyNode}
+            filteredEmptyState={emptyNode}
+          />
         )}
-      </Card>
+      </div>
       <ProspectPanel
         prospect={selected}
         assignees={assignees}

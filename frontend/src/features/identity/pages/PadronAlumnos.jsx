@@ -1,22 +1,18 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useActiveRole } from '@/hooks/useActiveRole';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
-import { Search, ChevronRight, MailWarning, FileWarning, CalendarX, MessageSquareText } from 'lucide-react';
+import { CalendarX, FileWarning, MailWarning, MessageSquareText, UserPlus } from 'lucide-react';
 import { PageContainer } from '@/components/PageContainer';
-import { Card } from '@/components/Card';
 import { KpiFilterChip } from '@/components/KpiFilterChip';
 import { KpiSegmentedGroup } from '@/components/KpiSegmentedGroup';
-import { Input } from '@/components/ui/input';
-import { Skeleton } from '@/components/Skeleton';
 import { EmptyState } from '@/components/EmptyState';
-import { LoadErrorState } from '@/components/LoadErrorState';
-import { Button } from '@/components/ui/button';
 import { StatusPill } from '@/components/StatusPill';
+import { Button } from '@/components/ui/button';
+import { DataTable } from '@/components/table/DataTable';
+import { TableToolbar } from '@/components/table/TableToolbar';
 import { formatDate } from '@/lib/billing';
-import { Paginador } from '@/components/Paginador';
+import { STANDARD_PAGE_SIZE } from '@/lib/pagination';
 import { useAlumnos, useStudentCohortCodes } from '@/features/identity/hooks/useAlumnos';
-import { CohortCodeList } from '@/components/CohortCode';
-import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select';
 import { useStaffProspects } from '@/features/identity/hooks/useProspectos';
 import { missingDocumentsSummary } from '@/features/identity/lib/studentRegistration';
 
@@ -27,200 +23,184 @@ const TABS = [
 ];
 
 const WITHOUT_COHORT = 'sin-cohorte';
+const MISSING_DOCUMENTS = 'documentacion-pendiente';
+const MAX_VISIBLE_ALERTS = 2;
 
 const STAFF_REGISTRATION_ROLES = ['preceptor', 'administrativo', 'subdirector', 'director'];
 
-const ESTADO_ONBOARDING = {
-  CONFIRMADO: 'Confirmado',
-  PROSPECTO: 'Prospecto',
-};
-
-function useDebounce(value, delay) {
-  const [debounced, setDebounced] = useState(value);
-  useEffect(() => {
-    const timer = setTimeout(() => setDebounced(value), delay);
-    return () => clearTimeout(timer);
-  }, [value, delay]);
-  return debounced;
+function fullName(person) {
+  return `${person.apellido}, ${person.nombre}`;
 }
 
-function activeStudentSignals(alumno) {
-  const signals = [];
-  if (alumno.attendanceRisk === 'FREE') {
-    signals.push(<StatusPill key="attendance" tone="danger">Libre por inasistencias</StatusPill>);
-  } else if (alumno.attendanceRisk === 'NEAR_LIMIT') {
-    signals.push(<StatusPill key="attendance" tone="warning">Asistencia en riesgo</StatusPill>);
+function activeStudentAlerts(student) {
+  const alerts = [];
+  if (student.attendanceRisk === 'FREE') {
+    alerts.push({ key: 'attendance', tone: 'danger', label: 'Libre por inasistencias' });
+  } else if (student.attendanceRisk === 'NEAR_LIMIT') {
+    alerts.push({ key: 'attendance', tone: 'warning', label: 'Asistencia en riesgo' });
   }
-  if (alumno.emailVerified === false) {
-    signals.push(<StatusPill key="email" tone="neutral" icon={MailWarning}>Email sin verificar</StatusPill>);
+  if ((student.missingRequiredDocuments ?? []).length > 0) {
+    alerts.push({
+      key: 'documents',
+      tone: 'warning',
+      icon: FileWarning,
+      label: 'Documentación pendiente',
+      detail: missingDocumentsSummary(student.missingRequiredDocuments),
+    });
   }
-  const missingDocuments = alumno.missingRequiredDocuments ?? [];
-  if (missingDocuments.length > 0) {
-    const detail = missingDocumentsSummary(missingDocuments);
-    signals.push(
-      <StatusPill key="documents" tone="warning" icon={FileWarning}>
-        <span title={detail}>Documentación pendiente</span>
-        <span className="sr-only">. {detail}</span>
-      </StatusPill>,
-    );
+  if (student.emailVerified === false) {
+    alerts.push({ key: 'email', tone: 'neutral', icon: MailWarning, label: 'Email sin verificar' });
   }
-  return signals.slice(0, 3);
+  return alerts;
 }
 
-function withdrawnStudentSignals(alumno) {
-  const signals = [];
-  if (alumno.withdrawnAt) {
-    signals.push(<StatusPill key="withdrawnAt" tone="neutral" icon={CalendarX}>Baja el {formatDate(alumno.withdrawnAt)}</StatusPill>);
-  }
-  if (alumno.withdrawalReason) {
-    signals.push(<StatusPill key="reason" tone="neutral" icon={MessageSquareText}>Motivo: {alumno.withdrawalReason}</StatusPill>);
-  }
-  return signals;
-}
-
-function FilaAlumno({ alumno, onClick, withdrawn, missingCohortLabel }) {
-  const signals = withdrawn ? withdrawnStudentSignals(alumno) : activeStudentSignals(alumno);
+function AlertPills({ alerts }) {
+  if (alerts.length === 0) return <span className="text-size-13 text-ink-faint">Sin alertas</span>;
+  const visible = alerts.slice(0, MAX_VISIBLE_ALERTS);
+  const hidden = alerts.slice(MAX_VISIBLE_ALERTS);
   return (
-    <Button
-      variant="row"
-      size="row"
-      type="button"
-      onClick={onClick}
-      className="flex-wrap gap-y-1.5"
-      >
-      <div className="flex min-w-0 flex-1 flex-col items-start">
-        <span className="max-w-full truncate text-size-14 font-medium text-ink">
-          {alumno.apellido}, {alumno.nombre}
-        </span>
-        <span className="max-w-full truncate text-size-12 text-ink-faint">{alumno.email}</span>
-        <span className="mt-1">
-          <CohortCodeList codes={alumno.cohortCodes ?? []} missingLabel={missingCohortLabel} />
-        </span>
-      </div>
-      <div className="flex shrink-0 items-center gap-3">
-        <div className="flex flex-col items-end gap-0.5">
-          <span className="font-mono text-size-13 text-ink-soft">{alumno.dni}</span>
-          <span className="text-size-12 text-ink-faint">
-            {ESTADO_ONBOARDING[alumno.onboardingStatus] ?? alumno.onboardingStatus}
-          </span>
-        </div>
-        <ChevronRight className="h-4 w-4 shrink-0 text-ink-faint" />
-      </div>
-      {signals.length > 0 && <div className="flex basis-full flex-wrap gap-1.5 text-left">{signals}</div>}
-    </Button>
-  );
-}
-
-function FilaProspecto({ prospect, onClick }) {
-  const complete = prospect.missingDocuments.length === 0;
-  return (
-    <Button
-      variant="row"
-      size="row"
-      type="button"
-      onClick={onClick}
-      >
-      <div className="flex min-w-0 flex-col">
-        <span className="truncate text-size-14 font-medium text-ink">
-          {prospect.apellido}, {prospect.nombre}
-        </span>
-        <span className="text-size-12 text-ink-faint">{prospect.email}</span>
-      </div>
-      <div className="flex shrink-0 items-center gap-3">
-        <span className={`text-size-12 ${complete ? 'text-success' : 'text-warning-ink'}`}>
-          {missingDocumentsSummary(prospect.missingDocuments)}
-        </span>
-        <ChevronRight className="h-4 w-4 shrink-0 text-ink-faint" />
-      </div>
-    </Button>
-  );
-}
-
-function ListaProspectos({ search, page, onPageChange, navigate, rolBase, tabActivo }) {
-  const { data, isLoading, isError, error, refetch } = useStaffProspects({ search: search || undefined, page });
-  if (isLoading) {
-    return (
-      <div className="flex flex-col gap-1">
-        {Array.from({ length: 5 }).map((_, i) => (
-          <Skeleton key={i} className="h-[60px] w-full rounded-control" />
-        ))}
-      </div>
-    );
-  }
-  if (isError) return <LoadErrorState bare error={error} onRetry={refetch} resource="los prospectos" />;
-  const prospects = data?.items ?? [];
-  const totalPages = data ? Math.max(1, Math.ceil(data.totalElements / data.size)) : 1;
-  if (!prospects.length) {
-    return (
-      <EmptyState
-        title={search ? 'Ningún prospecto coincide con la búsqueda' : 'No hay prospectos'}
-        description={search ? 'Probá con otro nombre o email.' : 'Los alumnos dados de alta sin confirmar aparecen acá.'}
-      />
-    );
-  }
-  return (
-    <>
-      <div className="flex flex-col gap-1">
-        {prospects.map((prospect) => (
-          <FilaProspecto
-            key={prospect.id}
-            prospect={prospect}
-            onClick={() => navigate(`/${rolBase}/alumnos/${prospect.id}?tab=${tabActivo}`)}
-          />
-        ))}
-      </div>
-      <Paginador page={page + 1} totalPages={totalPages} onChange={(next) => onPageChange(next - 1)} />
-    </>
-  );
-}
-
-function ListaAlumnos({ alumnos, isLoading, isError, error, onRetry, navigate, rolBase, tabActivo, missingCohortLabel }) {
-  if (isLoading) {
-    return (
-      <div className="flex flex-col gap-1">
-        {Array.from({ length: 5 }).map((_, i) => (
-          <Skeleton key={i} className="h-[60px] w-full rounded-control" />
-        ))}
-      </div>
-    );
-  }
-
-  if (isError) return <LoadErrorState bare error={error} onRetry={onRetry} resource="los alumnos" />;
-
-  if (!alumnos?.length) {
-    return (
-      <div className="flex min-h-[160px] items-center justify-center text-size-13 text-ink-faint">
-        No se encontraron alumnos que coincidan con la búsqueda.
-      </div>
-    );
-  }
-
-  return (
-    <div className="flex flex-col gap-1">
-      {alumnos.map((alumno) => (
-        <FilaAlumno
-          key={alumno.id}
-          alumno={alumno}
-          withdrawn={tabActivo === 'bajas'}
-          missingCohortLabel={missingCohortLabel}
-          onClick={() => navigate(`/${rolBase}/alumnos/${alumno.id}?tab=${tabActivo}`)}
-        />
+    <div className="flex flex-wrap items-center gap-1.5">
+      {visible.map((alert) => (
+        <StatusPill key={alert.key} tone={alert.tone} icon={alert.icon}>
+          <span title={alert.detail}>{alert.label}</span>
+          {alert.detail && <span className="sr-only">. {alert.detail}</span>}
+        </StatusPill>
       ))}
+      {hidden.length > 0 && (
+        <StatusPill tone="neutral">
+          <span aria-hidden="true">+{hidden.length}</span>
+          <span className="sr-only">{hidden.length === 1 ? ' alerta más: ' : ' alertas más: '}{hidden.map((alert) => alert.label).join(', ')}</span>
+        </StatusPill>
+      )}
     </div>
   );
 }
 
+function WithdrawnPills({ student }) {
+  if (!student.withdrawnAt && !student.withdrawalReason) return <span className="text-size-13 text-ink-faint">—</span>;
+  return (
+    <div className="flex flex-wrap items-center gap-1.5">
+      {student.withdrawnAt && (
+        <StatusPill tone="neutral" icon={CalendarX}>Baja el {formatDate(student.withdrawnAt)}</StatusPill>
+      )}
+      {student.withdrawalReason && (
+        <StatusPill tone="neutral" icon={MessageSquareText}>Motivo: {student.withdrawalReason}</StatusPill>
+      )}
+    </div>
+  );
+}
+
+function NameCell({ person }) {
+  return (
+    <div className="flex min-w-0 flex-col whitespace-normal">
+      <span className="font-heading text-size-14 font-semibold leading-tight text-ink">{fullName(person)}</span>
+      <span className="break-all text-size-12 text-ink-faint">{person.email}</span>
+    </div>
+  );
+}
+
+function cohortText(student, missingCohortLabel) {
+  const codes = student.cohortCodes ?? [];
+  if (codes.length > 0) return codes.join(', ');
+  return missingCohortLabel ?? '—';
+}
+
+function buildStudentColumns({ withdrawn, missingCohortLabel }) {
+  return [
+    {
+      id: 'name',
+      header: 'Alumno',
+      enableSorting: false,
+      meta: { cardTitle: true, headerClassName: 'min-w-[220px]' },
+      cell: ({ row }) => <NameCell person={row.original} />,
+    },
+    {
+      id: 'dni',
+      header: 'DNI',
+      enableSorting: false,
+      cell: ({ row }) => <span className="font-mono text-size-13 text-ink-soft">{row.original.dni}</span>,
+    },
+    {
+      id: 'cohort',
+      header: 'Cohorte',
+      enableSorting: false,
+      meta: { filterable: true, filterSingle: true, filterTitle: 'cohorte', keepOrder: true },
+      cell: ({ row }) => <span className="text-size-13 text-ink">{cohortText(row.original, missingCohortLabel)}</span>,
+    },
+    withdrawn
+      ? {
+          id: 'alerts',
+          header: 'Baja',
+          enableSorting: false,
+          meta: { cardBlock: true },
+          cell: ({ row }) => <WithdrawnPills student={row.original} />,
+        }
+      : {
+          id: 'alerts',
+          header: 'Alertas',
+          enableSorting: false,
+          meta: { filterable: true, filterAlways: true, filterSingle: true, filterTitle: 'alertas', cardBlock: true },
+          cell: ({ row }) => <AlertPills alerts={activeStudentAlerts(row.original)} />,
+        },
+  ];
+}
+
+function buildProspectColumns() {
+  return [
+    {
+      id: 'name',
+      header: 'Alumno',
+      enableSorting: false,
+      meta: { cardTitle: true, headerClassName: 'min-w-[220px]' },
+      cell: ({ row }) => <NameCell person={row.original} />,
+    },
+    {
+      id: 'documents',
+      header: 'Documentación',
+      enableSorting: false,
+      cell: ({ row }) => (
+        <StatusPill tone={row.original.missingDocuments.length === 0 ? 'success' : 'warning'}>
+          {missingDocumentsSummary(row.original.missingDocuments)}
+        </StatusPill>
+      ),
+    },
+  ];
+}
+
+function totalPagesOf(data) {
+  return data ? Math.max(1, Math.ceil(data.totalElements / (data.size || STANDARD_PAGE_SIZE))) : 1;
+}
+
+function emptyStateFor({ isFiltered, tabId, onClear }) {
+  if (isFiltered) {
+    return (
+      <EmptyState
+        variant="filtered"
+        title="Ningún alumno coincide con la búsqueda"
+        description="Probá con otro nombre, DNI o legajo, o quitá los filtros."
+        action={<Button type="button" variant="outline" className="max-md:h-11" onClick={onClear}>Limpiar filtros</Button>}
+      />
+    );
+  }
+  const title = { activos: 'Todavía no hay alumnos activos', prospectos: 'No hay prospectos', bajas: 'No hay alumnos dados de baja' }[tabId];
+  const description = tabId === 'prospectos' ? 'Los alumnos dados de alta sin confirmar aparecen acá.' : undefined;
+  return <EmptyState title={title} description={description} />;
+}
+
 export function PadronAlumnos() {
   const navigate = useNavigate();
+  const location = useLocation();
   const [searchParams, setSearchParams] = useSearchParams();
   const { roleBase: rolBase } = useActiveRole();
 
-  const tabDesdeUrl = searchParams.get('tab');
-  const tabInicial = TABS.find((t) => t.id === tabDesdeUrl) ? tabDesdeUrl : 'activos';
-  const [tabActivo, setTabActivo] = useState(tabInicial);
-  const location = useLocation();
-  const [searchInput, setSearchInput] = useState(() => location.state?.search ?? '');
-  const searchDebounced = useDebounce(searchInput, 300);
+  const tabFromUrl = searchParams.get('tab');
+  const tabId = TABS.find((tab) => tab.id === tabFromUrl) ? tabFromUrl : 'activos';
+  const isProspects = tabId === 'prospectos';
+  const isWithdrawn = tabId === 'bajas';
+  const [search, setSearch] = useState(() => location.state?.search ?? '');
+  const [page, setPage] = useState(0);
+  const cohortFilter = searchParams.get('cohorte') ?? '';
+  const missingDocuments = searchParams.get('documentacion') === 'pendiente';
 
   useEffect(() => {
     if (location.state?.search !== undefined) {
@@ -228,134 +208,148 @@ export function PadronAlumnos() {
     }
   }, [location, navigate]);
 
-  function handleTabChange(tab) {
-    setTabActivo(tab);
+  function changeTab(nextTab) {
     setPage(0);
-    setSearchParams((prev) => { prev.set('tab', tab); return prev; }, { replace: true });
+    setSearchParams((prev) => { prev.set('tab', nextTab); return prev; }, { replace: true });
   }
 
-  const tabParams = TABS.find((t) => t.id === tabActivo)?.params ?? {};
-  const [page, setPage] = useState(0);
-  const cohortFilter = searchParams.get('cohorte') ?? '';
-  const missingDocuments = searchParams.get('documentacion') === 'pendiente';
-  const cohortCodes = useStudentCohortCodes(tabActivo !== 'prospectos');
-  const { data: alumnosPage, isLoading, isError, error, refetch } = useAlumnos({
+  function changeSearch(value) {
+    setSearch(value);
+    setPage(0);
+  }
+
+  function clearFilters() {
+    setSearch('');
+    setPage(0);
+    setSearchParams((prev) => { prev.delete('cohorte'); prev.delete('documentacion'); return prev; }, { replace: true });
+  }
+
+  const tabParams = TABS.find((tab) => tab.id === tabId).params;
+  const searchTerm = search.trim() || undefined;
+  const cohortCodes = useStudentCohortCodes(!isProspects);
+  const students = useAlumnos({
     ...tabParams,
-    search: searchDebounced || undefined,
+    search: searchTerm,
     cohort: cohortFilter && cohortFilter !== WITHOUT_COHORT ? cohortFilter : undefined,
     withoutCohort: cohortFilter === WITHOUT_COHORT,
     missingDocuments,
     page,
-    enabled: tabActivo !== 'prospectos',
+    size: STANDARD_PAGE_SIZE,
+    enabled: !isProspects,
   });
+  const prospects = useStaffProspects({ search: searchTerm, page, size: STANDARD_PAGE_SIZE, enabled: isProspects });
 
-  function handleCohortChange(value) {
-    setPage(0);
+  const activeCount = useAlumnos({ ...TABS[0].params, size: 1 });
+  const withdrawnCount = useAlumnos({ ...TABS[2].params, size: 1 });
+  const prospectsCount = useStaffProspects({ size: 1 });
+  const counts = {
+    activos: activeCount.data?.totalElements,
+    prospectos: prospectsCount.data?.totalElements,
+    bajas: withdrawnCount.data?.totalElements,
+  };
+
+  const missingCohortLabel = rolBase === 'administrativo' ? 'Sin cohorte' : null;
+  const columns = useMemo(
+    () => (isProspects ? buildProspectColumns() : buildStudentColumns({ withdrawn: isWithdrawn, missingCohortLabel })),
+    [isProspects, isWithdrawn, missingCohortLabel],
+  );
+
+  const columnFilters = useMemo(() => {
+    const filters = [];
+    if (cohortFilter) filters.push({ id: 'cohort', value: [cohortFilter] });
+    if (missingDocuments) filters.push({ id: 'alerts', value: [MISSING_DOCUMENTS] });
+    return filters;
+  }, [cohortFilter, missingDocuments]);
+
+  const facets = useMemo(
+    () => ({
+      cohort: [
+        ...(cohortCodes.data ?? []).map((code) => ({ value: code, label: code })),
+        { value: WITHOUT_COHORT, label: 'Sin cohorte' },
+      ],
+      alerts: [{ value: MISSING_DOCUMENTS, label: 'Documentación pendiente' }],
+    }),
+    [cohortCodes.data],
+  );
+
+  function changeColumnFilters(nextFilters) {
+    const nextCohort = nextFilters.find((filter) => filter.id === 'cohort')?.value?.[0];
+    const nextMissing = (nextFilters.find((filter) => filter.id === 'alerts')?.value ?? []).includes(MISSING_DOCUMENTS);
     setSearchParams((prev) => {
-      if (value) prev.set('cohorte', value);
+      if (nextCohort) prev.set('cohorte', nextCohort);
       else prev.delete('cohorte');
+      if (nextMissing) prev.set('documentacion', 'pendiente');
+      else prev.delete('documentacion');
       return prev;
     }, { replace: true });
   }
-  function handleMissingDocumentsToggle() {
-    setPage(0);
-    setSearchParams((prev) => {
-      if (missingDocuments) prev.delete('documentacion');
-      else prev.set('documentacion', 'pendiente');
-      return prev;
-    }, { replace: true });
-  }
-  const alumnos = alumnosPage?.items;
-  const totalPages = alumnosPage ? Math.max(1, Math.ceil(alumnosPage.totalElements / alumnosPage.size)) : 1;
+
+  const query = isProspects ? prospects : students;
+  const isFiltered = Boolean(searchTerm || cohortFilter || missingDocuments);
+  const emptyState = emptyStateFor({ isFiltered, tabId, onClear: clearFilters });
 
   return (
     <PageContainer
-      title="Padrón de alumnos"
+      title="Alumnos"
+      description="Padrón de alumnos del instituto."
       action={
         STAFF_REGISTRATION_ROLES.includes(rolBase) ? (
-          <Button variant="primary" onClick={() => navigate(`/${rolBase}/alumnos/nuevo`)}>Nuevo alumno</Button>
+          <Button variant="primary" className="max-md:h-11 max-md:w-full" onClick={() => navigate(`/${rolBase}/alumnos/nuevo`)}>
+            <UserPlus className="size-4" aria-hidden="true" />
+            Nuevo alumno
+          </Button>
         ) : null
       }
     >
-      <KpiSegmentedGroup label="Filtrar por estado">
+      <KpiSegmentedGroup label="Filtrar por estado" className="max-sm:grid-cols-3 max-sm:[&>button:last-of-type:nth-of-type(odd)]:col-span-1">
         {TABS.map((tab) => (
           <KpiFilterChip
             key={tab.id}
             variant="segmented"
             label={tab.label}
-            pressed={tabActivo === tab.id}
-            onClick={() => handleTabChange(tab.id)}
+            count={counts[tab.id] ?? '–'}
+            pressed={tabId === tab.id}
+            onClick={() => changeTab(tab.id)}
           />
         ))}
       </KpiSegmentedGroup>
 
-      <Card className="flex flex-col gap-3 p-4">
-        <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-          <div className="relative min-w-0 flex-1">
-            <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-ink-faint" />
-            <Input
-              placeholder="Buscar por nombre, apellido, DNI o legajo…"
-              value={searchInput}
-              onChange={(e) => {
-                setSearchInput(e.target.value);
-                setPage(0);
-              }}
-              className="pl-9"
-            />
-          </div>
-          {tabActivo !== 'prospectos' && (
-            <label className="flex items-center gap-2 text-size-13 text-ink-faint">
-              <span>Cohorte</span>
-              <NativeSelect
-                className="sm:w-44"
-                value={cohortFilter}
-                disabled={cohortCodes.isError}
-                onChange={(event) => handleCohortChange(event.target.value)}
-              >
-                <NativeSelectOption value="">Todas</NativeSelectOption>
-                {(cohortCodes.data ?? []).map((code) => (
-                  <NativeSelectOption key={code} value={code}>
-                    {code}
-                  </NativeSelectOption>
-                ))}
-                <NativeSelectOption value={WITHOUT_COHORT}>Sin cohorte</NativeSelectOption>
-              </NativeSelect>
-            </label>
-          )}
-          {tabActivo !== 'prospectos' && (
-            <Button type="button" variant={missingDocuments ? 'default' : 'outline'} aria-pressed={missingDocuments} onClick={handleMissingDocumentsToggle}>
-              <FileWarning className="h-4 w-4" aria-hidden="true" />
-              Falta documentación
-            </Button>
-          )}
-        </div>
-
-        {tabActivo === 'prospectos' ? (
-          <ListaProspectos
-            search={searchDebounced}
-            page={page}
-            onPageChange={setPage}
-            navigate={navigate}
-            rolBase={rolBase}
-            tabActivo={tabActivo}
-          />
-        ) : (
-          <>
-            <ListaAlumnos
-              alumnos={alumnos}
-              isLoading={isLoading}
-              isError={isError}
-              error={error}
-              onRetry={refetch}
-              navigate={navigate}
-              rolBase={rolBase}
-              tabActivo={tabActivo}
-              missingCohortLabel={rolBase === 'administrativo' ? 'Sin cohorte' : null}
-            />
-            <Paginador page={page + 1} totalPages={totalPages} onChange={(next) => setPage(next - 1)} />
-          </>
-        )}
-      </Card>
+      <div className="flex flex-col gap-3">
+        <TableToolbar
+          search={search}
+          onSearchChange={changeSearch}
+          searchLabel="Buscar alumnos"
+          searchPlaceholder="Buscar por nombre, DNI o legajo"
+        />
+        <DataTable
+          key={tabId}
+          manual
+          columns={columns}
+          data={isProspects ? prospects.data?.items : students.data?.items}
+          getRowId={(row) => String(row.id)}
+          isLoading={query.isLoading}
+          isFetching={query.isFetching && !query.isLoading}
+          isError={query.isError}
+          onRetry={query.refetch}
+          errorMessage="No pudimos cargar los alumnos"
+          minWidth={820}
+          caption="Alumnos del instituto"
+          columnFilters={isProspects ? [] : columnFilters}
+          onColumnFiltersChange={changeColumnFilters}
+          sorting={[]}
+          onSortingChange={() => {}}
+          facets={facets}
+          pagination={{
+            page: page + 1,
+            totalPages: totalPagesOf(query.data),
+            totalCount: query.data?.totalElements,
+          }}
+          onPageChange={(next) => setPage(next - 1)}
+          onRowClick={(row) => navigate(`/${rolBase}/alumnos/${row.id}?tab=${tabId}`)}
+          emptyState={emptyState}
+          filteredEmptyState={emptyState}
+        />
+      </div>
     </PageContainer>
   );
 }

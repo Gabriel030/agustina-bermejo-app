@@ -3,7 +3,7 @@ import { apiFetch } from '@/api/client';
 
 export const PROSPECTS_PAGE_SIZE = 25;
 
-export function useStaffProspects({ search, page = 0, size = PROSPECTS_PAGE_SIZE } = {}) {
+export function useStaffProspects({ search, page = 0, size = PROSPECTS_PAGE_SIZE, enabled = true } = {}) {
   return useQuery({
     queryKey: ['prospects', 'list', { search, page, size }],
     queryFn: () => {
@@ -14,6 +14,7 @@ export function useStaffProspects({ search, page = 0, size = PROSPECTS_PAGE_SIZE
       return apiFetch(`/prospects?${params.toString()}`);
     },
     placeholderData: (previous) => previous,
+    enabled,
   });
 }
 
