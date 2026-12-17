@@ -1,3 +1,4 @@
+import { Lock } from 'lucide-react';
 import { PageContainer } from '@/components/PageContainer';
 import { Card } from '@/components/Card';
 import { EmptyState } from '@/components/EmptyState';
@@ -21,7 +22,7 @@ function ReportCatalogLoading() {
 function ReportCatalogForbidden() {
   return (
     <Card role="alert" className="flex flex-col p-12">
-      <EmptyState icon="🔒" title="No tenés permiso para ver los reportes" description="Pedile acceso a Dirección." />
+      <EmptyState icon={Lock} title="No tenés permiso para ver los reportes" description="Pedile acceso a Dirección." />
     </Card>
   );
 }

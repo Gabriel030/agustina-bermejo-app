@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { ClipboardList, PenLine } from 'lucide-react';
+import { ClipboardList, PenLine, Lock } from 'lucide-react';
 import { PageContainer } from '@/components/PageContainer';
 import { Card } from '@/components/Card';
 import { EmptyState } from '@/components/EmptyState';
@@ -38,7 +38,7 @@ function exportStateOf(exportMatrix) {
 function StatusMatrixForbidden() {
   return (
     <Card role="alert" className="flex flex-col p-12">
-      <EmptyState icon="🔒" title="No tenés permiso para ver esta matriz" description="Pedile acceso a Dirección." />
+      <EmptyState icon={Lock} title="No tenés permiso para ver esta matriz" description="Pedile acceso a Dirección." />
     </Card>
   );
 }

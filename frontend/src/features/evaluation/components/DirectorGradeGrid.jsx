@@ -1,6 +1,6 @@
 import { Notice } from '@/components/Notice';
 import { useMemo, useState } from 'react';
-import { TriangleAlert } from 'lucide-react';
+import { TriangleAlert, Users, ClipboardList } from 'lucide-react';
 import { EmptyState } from '@/components/EmptyState';
 import { Card } from '@/components/Card';
 import { Skeleton } from '@/components/Skeleton';
@@ -40,7 +40,7 @@ export function DirectorGradeGrid({ sectionId, kind }) {
     return (
       <Card className="p-4">
         <EmptyState
-          icon="⚠️"
+          icon={TriangleAlert}
           title="No pudimos cargar las notas"
           description="Revisá tu conexión e intentá de nuevo."
           action={
@@ -56,7 +56,7 @@ export function DirectorGradeGrid({ sectionId, kind }) {
   if (!students.length) {
     return (
       <Card className="p-4">
-        <EmptyState icon="👥" title="Todavía no hay alumnos inscriptos" description="Cuando se inscriba el primero vas a ver sus notas acá." />
+        <EmptyState icon={Users} title="Todavía no hay alumnos inscriptos" description="Cuando se inscriba el primero vas a ver sus notas acá." />
       </Card>
     );
   }
@@ -64,7 +64,7 @@ export function DirectorGradeGrid({ sectionId, kind }) {
   if (!columns.length) {
     return (
       <Card className="p-4">
-        <EmptyState icon="📋" title="Esta comisión todavía no tiene un esquema de evaluación" description="Sin esquema no hay notas para ver ni corregir." />
+        <EmptyState icon={ClipboardList} title="Esta comisión todavía no tiene un esquema de evaluación" description="Sin esquema no hay notas para ver ni corregir." />
       </Card>
     );
   }

@@ -1,3 +1,4 @@
+import { HardDrive } from 'lucide-react';
 import { DataTable } from '@/components/table/DataTable';
 import { EmptyState } from '@/components/EmptyState';
 import { Card } from '@/components/Card';
@@ -78,7 +79,7 @@ export function BackupTiersTable({ tiers, isPlatformAdmin }) {
           data={tiers}
           getRowId={(tier) => `${tier.tier}-${tier.takenAt}`}
           minWidth={720}
-          emptyState={<EmptyState icon="💾" title="Todavía no hay backups" />}
+          emptyState={<EmptyState icon={HardDrive} title="Todavía no hay backups" />}
         />
         {hasUnverified && (
           <p className="px-5 pt-1 pb-3 text-size-12-5 text-ink-soft">

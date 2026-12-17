@@ -1,3 +1,4 @@
+import { SearchX } from 'lucide-react';
 import { useState } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { toast } from '@/components/ui/toast-store';
@@ -78,7 +79,7 @@ export function AvisoEditar() {
       <PageContainer title="Editar aviso">
         <Card className="p-4">
           <EmptyState
-            icon="🔎"
+            icon={SearchX}
             title="No encontramos este aviso"
             description="Puede que haya sido eliminado o que el enlace sea incorrecto."
             action={

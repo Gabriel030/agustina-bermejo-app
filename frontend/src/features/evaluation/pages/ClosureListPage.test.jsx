@@ -245,8 +245,17 @@ describe('ClosureListPage', () => {
     mockClosureList(server, () => closureListPage([], { counts: { all: 0, teacherConfirmed: 0, draftAvailable: 0, closed: 0, reopened: 0 } }));
     renderList('/administrativo/cierres-de-comision?q=zzz');
 
-    expect(await screen.findByText('Ninguna comisión coincide con la búsqueda.')).toBeInTheDocument();
+    expect(await screen.findByText('Ninguna comisión coincide con la búsqueda')).toBeInTheDocument();
     expect(screen.getAllByRole('button', { name: 'Limpiar filtros' })).toHaveLength(1);
+  });
+
+  it('showsTheInitialEmptyStateWhenThereAreNoFiltersAndNoData', async () => {
+    mockClosureList(server, () => closureListPage([], { counts: { all: 0, teacherConfirmed: 0, draftAvailable: 0, closed: 0, reopened: 0 } }));
+    renderList();
+
+    expect(await screen.findByText('Todavía no hay cierres de comisión')).toBeInTheDocument();
+    expect(screen.queryByText(/coincide con la búsqueda/)).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Limpiar filtros' })).not.toBeInTheDocument();
   });
 
   it('showsTheLoadErrorWithRetry', async () => {
