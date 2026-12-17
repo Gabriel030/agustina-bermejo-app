@@ -6,9 +6,8 @@ import { EmptyState } from '@/components/EmptyState';
 import { LoadErrorState } from '@/components/LoadErrorState';
 import { Skeleton } from '@/components/Skeleton';
 import { StatusPill } from '@/components/StatusPill';
-import { OfflineAwareButton } from '@/components/offline/OfflineAwareButton';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { InscripcionMaterias } from '@/features/enrollment';
+import { KpiFilterChip } from '@/components/KpiFilterChip';
+import { KpiSegmentedGroup } from '@/components/KpiSegmentedGroup';
 import { useMisInscripciones } from '@/features/enrollment';
 import { ESTADOS_EN_CURSO, FINAL_GRADE_TYPE_LABEL } from '@/lib/notas';
 
@@ -29,29 +28,10 @@ const ESTADO_PILL = {
   WITHDRAWN: { label: 'De baja', tone: 'neutral' },
 };
 
-// Pestaña "Materias" de Mis carreras (Épica 2 Fase 2) — rediseñada con el mismo
-// criterio que TabAsistencia.jsx: pedido explícito del usuario, "priorizá
-// mostrar las materias en las que estoy inscripto, las demás ya aparecen en
-// Plan de estudio" — esta pestaña dejó de traer el plan completo (con
-// "disponible"/"bloqueada"), ahora son solo las inscripciones reales del
-// alumno (/me/section-enrollments), separadas en dos sub-pestañas En
-// curso/Cursadas. "Cursadas" NO implica aprobada — el estado real de cada fila
-// se muestra tal cual (Regular pendiente de final, Aprobada, Desaprobada, De
-// baja), pedido explícito del usuario para no esconder que "cursada" y
-// "aprobada" son cosas distintas.
-// Encontrar materias nuevas para anotarse es un flujo aparte (+ Inscribirme a
-// materias → InscripcionMaterias.jsx), que sí mira el plan completo para
-// ofrecer lo "disponible" — no depende de esta lista, así que sacar
-// disponible/bloqueada de acá no le afecta.
 export function TabMaterias({ carreraId }) {
   const navigate = useNavigate();
-  const [inscribiendo, setInscribiendo] = useState(false);
   const { data: inscripciones, isLoading, isError, error, refetch } = useMisInscripciones();
   const [subTab, setSubTab] = useState('en-curso');
-
-  if (inscribiendo) {
-    return <InscripcionMaterias carreraId={carreraId} onCerrar={() => setInscribiendo(false)} />;
-  }
 
   const deEstaCarrera = (inscripciones ?? []).filter((i) => !carreraId || i.programEnrollmentId === carreraId);
   const enCurso = deEstaCarrera.filter((i) => ESTADOS_EN_CURSO.has(i.status));
@@ -66,19 +46,21 @@ export function TabMaterias({ carreraId }) {
   const lista = subTab === 'en-curso' ? enCurso : cursadas;
 
   return (
-    <Tabs value={subTab} onValueChange={setSubTab} className="flex flex-col gap-5">
-      <div className="flex items-center justify-between gap-4">
-        <TabsList variant="line">
-          {SUB_TABS.map(({ id, label }) => (
-            <TabsTrigger key={id} value={id}>{label}</TabsTrigger>
-          ))}
-        </TabsList>
-        <OfflineAwareButton variant="primary" onClick={() => setInscribiendo(true)}>
-          + Inscribirme a materias
-        </OfflineAwareButton>
-      </div>
+    <div className="flex flex-col gap-5">
+      <KpiSegmentedGroup label="Materias">
+        {SUB_TABS.map(({ id, label }) => (
+          <KpiFilterChip
+            key={id}
+            variant="segmented"
+            label={label}
+            count={id === 'en-curso' ? enCurso.length : cursadas.length}
+            pressed={subTab === id}
+            onClick={() => setSubTab(id)}
+          />
+        ))}
+      </KpiSegmentedGroup>
 
-      <TabsContent value={subTab} className="mt-0">
+      <div>
       {isLoading ? (
         <div className="flex flex-col gap-2">
           <Skeleton className="h-16" />
@@ -116,6 +98,11 @@ export function TabMaterias({ carreraId }) {
                   {inscripcion.attemptNumber > 1 && (
                     <span className="ml-1.5 text-size-12 font-semibold text-ink-faint">· {inscripcion.attemptNumber}° intento</span>
                   )}
+                  {inscripcion.status === 'WAITLISTED' && (
+                    <span className="block text-size-12 font-normal text-ink-soft">
+                      Tu inscripción no está confirmada: quedaste en la lista de espera
+                    </span>
+                  )}
                 </span>
                 {inscripcion.curricularYear != null && (
                   <span className="hidden text-size-12 text-ink-faint sm:inline">{inscripcion.curricularYear}° año</span>
@@ -133,7 +120,7 @@ export function TabMaterias({ carreraId }) {
           })}
         </div>
       )}
-      </TabsContent>
-    </Tabs>
+      </div>
+    </div>
   );
 }
