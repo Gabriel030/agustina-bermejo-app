@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { screen, waitFor, within } from '@testing-library/react';
+import { useLocation } from 'react-router-dom';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { server } from '@/test/mocks/server';
@@ -9,6 +10,11 @@ import { AdministrativoSubjects } from './AdministrativoSubjects';
 import { subjectFixture } from '@/test/fixtures/subjects';
 
 const API = 'http://localhost:8080';
+
+function CurrentLocation() {
+  const location = useLocation();
+  return <div data-testid="location">{location.pathname}</div>;
+}
 
 describe('AdministrativoSubjects', () => {
   it('lists rejected subjects in their own tab so they can be fixed and resubmitted', async () => {
@@ -89,28 +95,29 @@ describe('AdministrativoSubjects', () => {
     expect(screen.queryByText('Materia 01')).not.toBeInTheDocument();
   });
 
-  it('reactivates an inactive subject from its row', async () => {
-    let reactivated = 0;
+  it('opens the subject detail from the whole row without repeating lifecycle buttons', async () => {
     server.use(
-      http.get(`${API}/subjects`, ({ request }) =>
-        HttpResponse.json(
-          new URL(request.url).searchParams.get('status') === 'INACTIVE'
-            ? [subjectFixture({ id: 9, code: 'OLD1', name: 'Histología', status: 'INACTIVE', gradeMode: 'NUMERIC' })]
-            : [],
-        ),
+      http.get(`${API}/subjects`, () =>
+        HttpResponse.json([
+          subjectFixture({ id: 3, code: 'MAT1', name: 'Matemática I', status: 'ACTIVE', gradeMode: 'NUMERIC' }),
+          subjectFixture({ id: 4, code: 'FIS1', name: 'Física I', status: 'ACTIVE', gradeMode: 'NUMERIC' }),
+        ]),
       ),
-      http.post(`${API}/subjects/9/activate`, () => {
-        reactivated += 1;
-        return new HttpResponse(null, { status: 204 });
-      }),
     );
     const user = userEvent.setup();
-    renderWithProviders(<AdministrativoSubjects />, { route: '/administrativo/gestion-academica' });
-    await user.click(await screen.findByRole('tab', { name: 'Inactivas' }));
+    renderWithProviders(
+      <>
+        <AdministrativoSubjects />
+        <CurrentLocation />
+      </>,
+      { route: '/administrativo/gestion-academica' },
+    );
 
-    await user.click(await screen.findByRole('button', { name: 'Reactivar' }));
-
-    await waitFor(() => expect(reactivated).toBe(1));
+    expect(await screen.findByText('Matemática I')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Dar de baja' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Reactivar' })).not.toBeInTheDocument();
+    await user.click(screen.getByText('Física I').closest('tr'));
+    expect(screen.getByTestId('location')).toHaveTextContent('/administrativo/gestion-academica/4');
   });
 
   it('has no accessibility violations in the bank table', async () => {

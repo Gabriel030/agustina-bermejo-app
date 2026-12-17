@@ -16,7 +16,6 @@ import { DataTable } from '@/components/table/DataTable';
 import { matchesSearch } from '@/lib/catalog';
 import { TEACHING_MODE_LABELS } from '@/lib/teachingMode';
 import { AcademicManagementHome } from '@/features/academic-structure/components/AcademicManagementHome';
-import SubjectLifecycleAction from '@/features/academic-structure/components/SubjectLifecycleAction';
 import { useSubjects } from '@/features/academic-structure/hooks/useSubjects';
 import { usePrograms, useSetProgramCatalogVisibility } from '@/features/academic-structure/hooks/usePrograms';
 import { useCourses, useSetCourseCatalogVisibility } from '@/features/academic-structure/hooks/useCourses';
@@ -117,12 +116,6 @@ function buildSubjectColumns() {
         const cfg = SUBJECT_STATUS_CONFIG[row.original.status] ?? { label: row.original.status, tone: 'neutral' };
         return <StatusPill tone={cfg.tone}>{cfg.label}</StatusPill>;
       },
-    },
-    {
-      id: 'actions',
-      header: '',
-      enableSorting: false,
-      cell: ({ row }) => <SubjectLifecycleAction subject={row.original} />,
     },
   ];
 }
