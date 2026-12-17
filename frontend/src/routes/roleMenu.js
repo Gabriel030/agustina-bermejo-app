@@ -188,7 +188,7 @@ export function menuItemsFor(role) {
 
 const administrativeGroups = [
   { id: 'main', label: null, slugs: ['inicio'] },
-  { id: 'people', label: 'Personas', slugs: ['alumnos', 'personal', 'comunicaciones', 'invitaciones'] },
+  { id: 'people', label: 'Personas', slugs: ['alumnos', 'personal', 'preceptores', 'invitaciones', 'comunicaciones'] },
   { id: 'enrollment', label: 'Inscripciones', slugs: ['solicitudes-de-ingreso', 'inscripciones/listas-de-espera'] },
   {
     id: 'crm',
@@ -204,12 +204,7 @@ const administrativeGroups = [
     label: 'Académico',
     sections: [
       { id: 'offering', label: 'Oferta y períodos', slugs: ['gestion-academica', 'periodos', 'feriados'] },
-      { id: 'coursework', label: 'Cursada', slugs: ['mesas-de-examen', 'cierres-de-comision', 'solicitudes-de-asistencia', 'asistencia/en-riesgo', 'preceptores'] },
-      {
-        id: 'graduation',
-        label: 'Egresos y certificados',
-        slugs: ['egresos-por-verificar', 'egresos', 'plantilla-de-certificados', 'firmantes', 'constancias', 'constancias-por-excepcion'],
-      },
+      { id: 'coursework', label: 'Cursada', slugs: ['mesas-de-examen', 'cierres-de-comision', 'solicitudes-de-asistencia', 'asistencia/en-riesgo'] },
       { id: 'reports', label: 'Reportes', slugs: ['reportes'] },
     ],
   },
@@ -218,22 +213,34 @@ const administrativeGroups = [
     label: 'Facturación',
     slugs: ['facturacion', 'simulador-de-cuota', 'emision-mensual', 'recordatorios-de-pago', 'medios-de-pago', 'precios', 'descuentos', 'financiero', 'aprobaciones'],
   },
+  {
+    id: 'graduation',
+    label: 'Titulaciones',
+    slugs: ['egresos-por-verificar', 'egresos', 'constancias', 'constancias-por-excepcion', 'plantilla-de-certificados', 'firmantes'],
+  },
 ];
 
+const subdirectorExcluded = [debtExceptionCertificates.slug, preceptorCoverage.slug];
+
+const subdirectorGraduationSection = {
+  id: 'graduation',
+  label: 'Egresos y certificados',
+  slugs: ['egresos-por-verificar', 'egresos', 'plantilla-de-certificados', 'firmantes', 'constancias'],
+};
+
 const subdirectorGroups = [
-  ...administrativeGroups.map((group) =>
-    group.sections
-      ? {
-          ...group,
-          sections: group.sections.map((section) => ({
-            ...section,
-            slugs: section.slugs.filter((slug) => slug !== debtExceptionCertificates.slug && slug !== preceptorCoverage.slug),
-          })),
-        }
-      : group.id === 'billing'
-        ? { ...group, slugs: group.slugs.filter((slug) => slug !== approvals.slug) }
-        : group,
-  ),
+  ...administrativeGroups
+    .filter((group) => group.id !== 'graduation')
+    .map((group) => {
+      if (group.sections) {
+        const sections = group.sections.map((section) => ({ ...section, slugs: section.slugs.filter((slug) => !subdirectorExcluded.includes(slug)) }));
+        if (group.id !== 'academic') return { ...group, sections };
+        const reportsIndex = sections.findIndex((section) => section.id === 'reports');
+        return { ...group, sections: [...sections.slice(0, reportsIndex), subdirectorGraduationSection, ...sections.slice(reportsIndex)] };
+      }
+      const slugs = group.slugs.filter((slug) => !subdirectorExcluded.includes(slug) && (group.id !== 'billing' || slug !== approvals.slug));
+      return { ...group, slugs };
+    }),
   { id: 'approvals', label: null, slugs: ['aprobaciones'] },
   { id: 'permissions', label: null, slugs: ['permisos'] },
 ];
