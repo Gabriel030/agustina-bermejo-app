@@ -353,8 +353,9 @@ describe('AlumnoMisCarreras — regularity', () => {
     });
     renderWithProviders(<AlumnoMisCarreras />);
 
-    const notice = await screen.findByRole('note');
-    expect(notice).toHaveTextContent('No es alumno regular');
+    const notice = await screen.findByRole('status');
+    expect(notice).toHaveTextContent('No sos alumno regular');
+    expect(screen.getByRole('link', { name: 'Ver asistencia' })).toHaveAttribute('href', '/alumno/mis-carreras?tab=asistencia&carrera=5');
     expect(screen.queryByText('Libre por inasistencias en una cursada activa')).not.toBeInTheDocument();
 
     await userEvent.setup().click(screen.getByRole('button', { name: 'Ver por qué no es alumno regular' }));
@@ -363,12 +364,21 @@ describe('AlumnoMisCarreras — regularity', () => {
     expect(screen.getByText('Pagos vencidos')).toBeInTheDocument();
   });
 
+  it('showsTheCareerNameWithItsSelectorAndTheEnrollmentActionInTheHeader', async () => {
+    mockRegularity({});
+    renderWithProviders(<AlumnoMisCarreras />);
+
+    expect(await screen.findByRole('heading', { name: 'Profesorado de Educación Inicial' })).toBeInTheDocument();
+    expect(screen.getByRole('combobox', { name: 'Carrera' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Inscribirme a materias' })).toBeInTheDocument();
+  });
+
   it('does not show the non regular notice for a regular student', async () => {
     mockRegularity({});
     renderWithProviders(<AlumnoMisCarreras />);
 
     expect(await screen.findByText('Alumno regular')).toBeInTheDocument();
-    expect(screen.queryByRole('note')).not.toBeInTheDocument();
+    expect(screen.queryByText(/No sos alumno regular/)).not.toBeInTheDocument();
   });
 
   describe('progress cards', () => {

@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, SearchX, BookOpen, Lock } from 'lucide-react';
 import { EmptyState } from '@/components/EmptyState';
 import { LoadErrorState } from '@/components/LoadErrorState';
 import { PageContainer } from '@/components/PageContainer';
@@ -58,7 +58,7 @@ function SectionBlock({ section, results, onOpenTask }) {
 
 function SearchResults({ sections, results, onOpenTask }) {
   if (results.length === 0) {
-    return <EmptyState icon="🔎" title="Sin resultados" description="Probá con otra palabra o activá «Ver todos los roles»." />;
+    return <EmptyState icon={SearchX} title="Sin resultados" description="Probá con otra palabra o activá «Ver todos los roles»." />;
   }
   return (
     <div className="flex flex-col gap-4">
@@ -115,7 +115,7 @@ function HelpBody({ browser, headingRef }) {
     return <SectionTasks section={browser.activeSection} onBack={browser.closeSection} onOpenTask={browser.openTask} headingRef={headingRef} />;
   }
   if (!browser.hasTasks) {
-    return <EmptyState icon="📖" title="Todavía no hay tareas para tu rol" description="Activá «Ver todos los roles» para ver el resto." />;
+    return <EmptyState icon={BookOpen} title="Todavía no hay tareas para tu rol" description="Activá «Ver todos los roles» para ver el resto." />;
   }
   return <SectionGrid sections={browser.sections} onOpenSection={browser.openSection} />;
 }
@@ -135,7 +135,7 @@ export function HelpPage() {
   if (!browser.allowed) {
     return (
       <PageContainer title="Ayuda">
-        <EmptyState icon="🔒" title="La ayuda es para el personal del instituto" />
+        <EmptyState icon={Lock} title="La ayuda es para el personal del instituto" />
       </PageContainer>
     );
   }

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { CircleCheck } from 'lucide-react';
+import { CircleCheck, Lock } from 'lucide-react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { EmptyState } from '@/components/EmptyState';
 import { Card } from '@/components/Card';
@@ -82,7 +82,7 @@ export function NuevoLlamadoMesa({ role }) {
     <PageContainer title="Nuevo llamado" back={{ to: boardsPath, label: 'Volver a Mesas de examen' }}>
         <Card className="flex flex-1 flex-col p-8 sm:p-12" role="note">
           <EmptyState
-            icon="🔒"
+            icon={Lock}
             title="No tenés acceso a esta pantalla"
             description={`Pedile al Director que te habilite el permiso correspondiente (${MANAGE_PERMISSION}).`}
           />

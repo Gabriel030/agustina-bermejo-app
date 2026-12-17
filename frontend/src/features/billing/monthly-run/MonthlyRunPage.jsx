@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { FlaskConical } from 'lucide-react';
+import { FlaskConical, CalendarDays } from 'lucide-react';
 import { EmptyState } from '@/components/EmptyState';
 import { Card } from '@/components/Card';
 import { PageContainer } from '@/components/PageContainer';
@@ -107,7 +107,7 @@ export function MonthlyRunPage() {
                 {run ? (
                   <MonthlyRunItemsTable key={run.id} monthlyRunId={run.id} />
                 ) : (
-                  <EmptyState icon="🗓️" title={`No hay corrida de ${formatPeriod(period)}`} description="Cuando corra, vas a ver acá cada inscripción y su resultado." />
+                  <EmptyState icon={CalendarDays} title={`No hay corrida de ${formatPeriod(period)}`} description="Cuando corra, vas a ver acá cada inscripción y su resultado." />
                 )}
               </Card>
             </TabsContent>

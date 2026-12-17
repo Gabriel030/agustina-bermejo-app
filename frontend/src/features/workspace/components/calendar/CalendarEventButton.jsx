@@ -19,7 +19,7 @@ export function CalendarEventButton({ event, onSelectEvent, showTime = true }) {
         </span>
         {showTime && event.startTime && <span className="shrink-0 tabular-nums text-ink-soft">{eventTimeLabel(event)}</span>}
       </span>
-      <span className={cn('w-full truncate', isCanceled(event) && 'line-through')}>{event.title}</span>
+      <span className={cn('w-full whitespace-normal wrap-break-word', isCanceled(event) && 'line-through')}>{event.title}</span>
     </Button>
   );
 }

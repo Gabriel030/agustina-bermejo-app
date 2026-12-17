@@ -1,5 +1,6 @@
 import { ChevronLeft, ChevronRight } from 'lucide-react';
-import { ChoiceChip } from '@/components/ChoiceChip';
+import { KpiFilterChip } from '@/components/KpiFilterChip';
+import { KpiSegmentedGroup } from '@/components/KpiSegmentedGroup';
 import { Button } from '@/components/ui/button';
 
 const VIEWS = [
@@ -26,13 +27,11 @@ export function CalendarToolbar({ view, title, onChangeView, onToday, onShift })
           {title}
         </h2>
       </div>
-      <div role="group" aria-label="Vista del calendario" className="flex gap-1">
+      <KpiSegmentedGroup label="Vista del calendario">
         {VIEWS.map(({ value, label }) => (
-          <ChoiceChip key={value} selected={view === value} onClick={() => onChangeView(value)} className="min-h-11 sm:min-h-0">
-            {label}
-          </ChoiceChip>
+          <KpiFilterChip key={value} variant="segmented" label={label} pressed={view === value} onClick={() => onChangeView(value)} className="min-h-11 sm:min-h-0" />
         ))}
-      </div>
+      </KpiSegmentedGroup>
     </div>
   );
 }
