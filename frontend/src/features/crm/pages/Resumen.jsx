@@ -185,7 +185,7 @@ function SummaryBody({ summary, taskFacets, basePath }) {
         <Card className="flex min-w-0 flex-col gap-3 p-5">
           <div>
             <h3 className="font-heading text-size-15 font-semibold text-ink">Primer contacto</h3>
-            <p className="text-xs text-ink-soft">Tiempo desde que entra el interesado hasta el primer registro</p>
+            <p className="text-size-12 text-ink-soft">Tiempo desde que entra el interesado hasta el primer registro</p>
           </div>
           {summary.averageHoursToFirstContact == null ? (
             <EmptyState icon={UserCheck} title="Todavía no hay contactos registrados" />
