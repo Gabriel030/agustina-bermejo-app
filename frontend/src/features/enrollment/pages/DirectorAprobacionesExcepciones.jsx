@@ -30,9 +30,10 @@ function getDate(exception, tab) {
   return value ? new Date(value) : null;
 }
 
-export function DirectorAprobacionesExcepciones() {
+export function DirectorAprobacionesExcepciones({ embedded = false }) {
   return (
     <BandejaTramites
+      embedded={embedded}
       title="Excepciones"
       description="Pedidos de excepción que esperan tu decisión."
       usePendingList={useExcepcionesPendientes}

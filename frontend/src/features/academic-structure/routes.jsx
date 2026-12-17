@@ -1,4 +1,5 @@
 import { lazyPage } from '@/routes/lazyPage';
+import { ApprovalsTypeRedirect } from '@/features/workspace';
 import { PAGE_TRAIL } from '@/routes/trails';
 const AdministrativoSubjects = lazyPage(() => import('@/features/academic-structure/pages/AdministrativoSubjects'), 'AdministrativoSubjects');
 const AdministrativoSubjectWizard = lazyPage(() => import('@/features/academic-structure/pages/AdministrativoSubjectWizard'), 'AdministrativoSubjectWizard');
@@ -18,7 +19,6 @@ const PreceptorPeriodos = lazyPage(() => import('@/features/academic-structure/p
 const PreceptorPeriodoForm = lazyPage(() => import('@/features/academic-structure/pages/PreceptorPeriodoForm'), 'PreceptorPeriodoForm');
 const AdministrativoHolidays = lazyPage(() => import('@/features/academic-structure/pages/AdministrativoHolidays'), 'AdministrativoHolidays');
 const PreceptorNuevoCiclo = lazyPage(() => import('@/features/academic-structure/pages/PreceptorNuevoCiclo'), 'PreceptorNuevoCiclo');
-const DirectorOfertaPorAprobar = lazyPage(() => import('@/features/academic-structure/pages/DirectorOfertaPorAprobar'), 'DirectorOfertaPorAprobar');
 const DirectorOfertaCicloDetalle = lazyPage(() => import('@/features/academic-structure/pages/DirectorOfertaCicloDetalle'), 'DirectorOfertaCicloDetalle');
 const PreceptorCoverage = lazyPage(() => import('@/features/academic-structure/pages/PreceptorCoverage'), 'PreceptorCoverage');
 
@@ -26,7 +26,7 @@ export const routes = {
   public: [],
   shared: [],
   role: [
-    { roles: ['director'], path: 'aprobaciones/oferta-academica', trail: PAGE_TRAIL, element: <DirectorOfertaPorAprobar /> },
+    { roles: ['director'], path: 'aprobaciones/oferta-academica', trail: PAGE_TRAIL, element: <ApprovalsTypeRedirect type="oferta-academica" /> },
     { roles: ['director'], path: 'aprobaciones/oferta-academica/:id', trail: PAGE_TRAIL, element: <DirectorOfertaCicloDetalle /> },
     { roles: ['administrativo'], path: 'gestion-academica', trail: [['Gestión académica']], element: <AdministrativoSubjects /> },
     { roles: ['administrativo'], path: 'gestion-academica/nueva', trail: PAGE_TRAIL, element: <AdministrativoSubjectWizard /> },

@@ -40,8 +40,8 @@ describe('AdministrativoEgresosPorVerificar', () => {
     mockTray({ requested: [graduation(41, 'Valentina Suárez', 'REQUESTED'), graduation(43, 'Joaquín Benítez', 'REQUESTED')] });
     const { container } = renderWithProviders(<AdministrativoEgresosPorVerificar />, { route: '/administrativo/egresos-por-verificar' });
 
-    expect(await screen.findByRole('tab', { name: 'Por verificar (2)' })).toBeInTheDocument();
-    expect(screen.getByRole('tab', { name: 'Historial' })).toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: /^Por verificar\s?2$/ })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Historial' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /Valentina Suárez/ })).toHaveAttribute('href', '/administrativo/egresos-por-verificar/41');
     expect(screen.queryByText(/Con deuda/)).not.toBeInTheDocument();
     expect(screen.queryByText(/Aprobaciones/)).not.toBeInTheDocument();

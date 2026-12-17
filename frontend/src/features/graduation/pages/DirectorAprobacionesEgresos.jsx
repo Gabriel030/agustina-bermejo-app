@@ -32,9 +32,10 @@ function getDate(graduation, tab) {
   return value ? new Date(value) : null;
 }
 
-export function DirectorAprobacionesEgresos() {
+export function DirectorAprobacionesEgresos({ embedded = false }) {
   return (
     <BandejaTramites
+      embedded={embedded}
       title="Egresos"
       description="Solicitudes de egreso que esperan tu decisión."
       usePendingList={useEgresosPendientes}

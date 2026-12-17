@@ -1,6 +1,6 @@
 import { Link, useNavigate } from 'react-router-dom';
 import { ChevronRight } from 'lucide-react';
-import { PageContainer } from '@/components/PageContainer';
+import { EmbeddablePage } from '@/components/EmbeddablePage';
 import { Card } from '@/components/Card';
 import { EmptyState } from '@/components/EmptyState';
 import { DataTable } from '@/components/table/DataTable';
@@ -66,12 +66,12 @@ function buildColumns() {
 
 const COLUMNS = buildColumns();
 
-export function DirectorOfertaPorAprobar() {
+export function DirectorOfertaPorAprobar({ embedded = false }) {
   const navigate = useNavigate();
   const { data, isLoading, isError, refetch } = usePendingOfferCycles();
 
   return (
-    <PageContainer
+    <EmbeddablePage embedded={embedded}
       title="Oferta por aprobar"
       description="Ciclos de oferta académica enviados por Preceptoría."
       back={{ to: '/director/aprobaciones', label: 'Volver a Aprobaciones' }}
@@ -96,6 +96,6 @@ export function DirectorOfertaPorAprobar() {
           }
         />
       </Card>
-    </PageContainer>
+    </EmbeddablePage>
   );
 }
