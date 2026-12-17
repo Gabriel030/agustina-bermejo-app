@@ -1,10 +1,11 @@
 import { useQuery } from '@tanstack/react-query';
 import { apiFetch } from '@/api/client';
 
-export function useFinancialDashboard() {
+export function useFinancialDashboard({ enabled = true } = {}) {
   return useQuery({
     queryKey: ['financial-dashboard'],
     queryFn: () => apiFetch('/financial-dashboard'),
+    enabled,
   });
 }
 

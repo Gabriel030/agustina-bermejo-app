@@ -1,4 +1,5 @@
 import { RoleHome } from '@/features/workspace/pages/RoleHome';
+import { AdministrativoHome } from '@/features/workspace/pages/AdministrativoHome';
 import { useAdministrativeHomeCards, useDirectorHomeCards, usePreceptorHomeCards } from '@/features/workspace/hooks/useStaffHomeCards';
 import { useTeacherHomeCards } from '@/features/workspace/hooks/useTeacherHomeCards';
 import { useUpcomingEvents } from '@/features/workspace/hooks/useUpcomingEvents';
@@ -8,7 +9,7 @@ export function DirectorInicio() {
 }
 
 export function AdministrativoInicio() {
-  return <RoleHome roleLabel="Administrativo" riskRole="administrativo" cards={useAdministrativeHomeCards('administrativo')} upcoming={useUpcomingEvents('administrativo')} />;
+  return <AdministrativoHome />;
 }
 
 export function SubdirectorInicio() {
