@@ -63,7 +63,7 @@ describe('AlumnoPagos', () => {
     );
     const { container } = renderPagos();
 
-    await screen.findByPlaceholderText('Buscar curso o carrera…');
+    await screen.findByPlaceholderText('Buscar concepto o carrera…');
     expect(container.querySelector('.skeleton-shimmer.h-28')).toBeInTheDocument();
     applications.resolve();
     await waitFor(() => expect(container.querySelector('.skeleton-shimmer.h-28')).not.toBeInTheDocument());
@@ -121,7 +121,7 @@ describe('AlumnoPagos', () => {
     expect(await screen.findByRole('heading', { name: 'Vigentes' })).toBeInTheDocument();
     expect(screen.getByText('15 %')).toBeInTheDocument();
     await user.click(screen.getByRole('tab', { name: 'Cuotas' }));
-    expect(await screen.findByPlaceholderText('Buscar curso o carrera…')).toBeInTheDocument();
+    expect(await screen.findByPlaceholderText('Buscar concepto o carrera…')).toBeInTheDocument();
   });
 
   it('muestra el saldo a favor con el enlace a las notas de crédito cuando hay crédito disponible', async () => {

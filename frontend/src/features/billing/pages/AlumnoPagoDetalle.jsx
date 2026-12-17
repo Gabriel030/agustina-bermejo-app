@@ -22,23 +22,13 @@ import {
   isAdvanceEnrollmentFeeInvoice,
   invoicePrimaryPeriod,
   invoiceStatusInfo,
+  latestReceiptByInvoice,
   invoiceSubtitle,
   invoiceTitle,
   isInvoicePayable,
 } from '@/lib/billing';
 
 const PAGE_SIZE = 10;
-
-function latestReceiptByInvoice(receipts) {
-  const latest = new Map();
-  for (const receipt of receipts ?? []) {
-    const current = latest.get(receipt.invoiceId);
-    if (!current || receipt.uploadedAt > current.uploadedAt) {
-      latest.set(receipt.invoiceId, receipt);
-    }
-  }
-  return latest;
-}
 
 function InvoiceTable({ invoices, receiptsByInvoice }) {
   const navigate = useNavigate();
