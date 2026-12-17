@@ -1,3 +1,4 @@
+import { Lock } from 'lucide-react';
 import { Link } from "react-router-dom";
 import { PageContainer } from "@/components/PageContainer";
 import { Card } from "@/components/Card";
@@ -9,7 +10,7 @@ export function ModuleDisabled({ role }) {
     <PageContainer>
       <Card className="flex flex-1 flex-col p-12">
         <EmptyState
-          icon="🔒"
+          icon={Lock}
           title="Este módulo no está habilitado en tu instituto"
           description="Si lo necesitás, consultalo con quien administra tu instituto."
           action={

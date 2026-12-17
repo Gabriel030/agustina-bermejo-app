@@ -1,8 +1,7 @@
 import { Link } from 'react-router-dom';
-import { ArrowRight, CheckCircle2, TriangleAlert } from 'lucide-react';
+import { ArrowRight, TriangleAlert } from 'lucide-react';
 import { Card } from '@/components/Card';
 import { Skeleton } from '@/components/Skeleton';
-import { StatusPill } from '@/components/StatusPill';
 import { Button } from '@/components/ui/button';
 
 export function StudentBalanceNotice({ standing, isLoading, isError, onRetry }) {
@@ -41,16 +40,6 @@ export function StudentBalanceNotice({ standing, isLoading, isError, onRetry }) 
           <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
         </Link>
       </Card>
-    );
-  }
-
-  if (standing === 'AL_DIA') {
-    return (
-      <div className="flex">
-        <StatusPill tone="success" icon={CheckCircle2}>
-          Pagos al día
-        </StatusPill>
-      </div>
     );
   }
 

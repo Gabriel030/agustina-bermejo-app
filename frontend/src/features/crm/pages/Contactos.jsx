@@ -1,6 +1,6 @@
 import { useCallback, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { MapPin, MessageCircle, Phone, StickyNote } from 'lucide-react';
+import { MapPin, MessageCircle, Phone, StickyNote, MessageSquare } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/Card';
 import { EmptyState } from '@/components/EmptyState';
@@ -123,7 +123,7 @@ export function Contactos() {
       action={<Button variant="outline" className="max-md:h-11" onClick={clearFilters}>Limpiar todos los filtros</Button>}
     />
   ) : (
-    <EmptyState icon="💬" title="Todavía no hay contactos" description="Cuando se registre una llamada, un mensaje o una visita, aparece acá." />
+    <EmptyState icon={MessageSquare} title="Todavía no hay contactos" description="Cuando se registre una llamada, un mensaje o una visita, aparece acá." />
   );
   const forbidden = contacts.isError && !contacts.data && contacts.error?.status === 403;
 

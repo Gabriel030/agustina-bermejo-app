@@ -29,11 +29,7 @@ export function EmptyState({ variant = 'initial', icon, title, description, acti
         data-testid="empty-state-tile"
         className={cn('mb-1 flex size-12 items-center justify-center rounded-card', tile)}
       >
-        {typeof Icon === 'string' ? (
-          <span aria-hidden="true" className="text-2xl leading-none">
-            {Icon}
-          </span>
-        ) : isValidElement(Icon) ? (
+        {isValidElement(Icon) ? (
           Icon
         ) : (
           <Icon aria-hidden="true" className="size-6" />
