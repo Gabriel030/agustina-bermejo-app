@@ -8,7 +8,7 @@ function metricKey(basePath, panel, { from, to, currency, invoiceType, programId
 }
 
 export function useMonthlyMetric(panel, filters, basePath = '/billing/metrics') {
-  const { from, to, currencyPending = false, invoiceType, programId, courseId } = filters;
+  const { from, to, currencyPending = false, enabled = true, invoiceType, programId, courseId } = filters;
   const queryClient = useQueryClient();
   const resolvedByServer = filters.currency && queryClient.getQueryData(metricKey(basePath, panel, { ...filters, currency: undefined }))?.currency === filters.currency;
   const currency = resolvedByServer ? undefined : filters.currency;
@@ -20,7 +20,7 @@ export function useMonthlyMetric(panel, filters, basePath = '/billing/metrics') 
   const query = useQuery({
     queryKey: metricKey(basePath, panel, { from, to, currency, invoiceType, programId, courseId }),
     queryFn: () => apiFetch(`${basePath}/${panel}?${params.toString()}`),
-    enabled: Boolean(from && to),
+    enabled: enabled && Boolean(from && to),
     placeholderData: (previous) => previous,
   });
   const awaitsCurrency = currencyPending && query.error?.code === CURRENCY_REQUIRED;

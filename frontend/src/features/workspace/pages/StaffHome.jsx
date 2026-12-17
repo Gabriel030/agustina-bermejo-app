@@ -1,10 +1,11 @@
 import { RoleHome } from '@/features/workspace/pages/RoleHome';
-import { useAdministrativeHomeCards, useDirectorHomeCards, usePreceptorHomeCards } from '@/features/workspace/hooks/useStaffHomeCards';
+import { DirectorHome } from '@/features/workspace/pages/DirectorHome';
+import { useAdministrativeHomeCards, usePreceptorHomeCards } from '@/features/workspace/hooks/useStaffHomeCards';
 import { useTeacherHomeCards } from '@/features/workspace/hooks/useTeacherHomeCards';
 import { useUpcomingEvents } from '@/features/workspace/hooks/useUpcomingEvents';
 
 export function DirectorInicio() {
-  return <RoleHome roleLabel="Director" riskRole="director" cards={useDirectorHomeCards()} upcoming={useUpcomingEvents('director')} />;
+  return <DirectorHome />;
 }
 
 export function AdministrativoInicio() {

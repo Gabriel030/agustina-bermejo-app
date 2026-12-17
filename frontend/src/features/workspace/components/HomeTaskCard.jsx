@@ -138,7 +138,7 @@ export function HomeTaskCard({ card, highlighted = false }) {
           </Link>
         </h3>
         <div className="flex min-h-8 items-baseline gap-1.5">
-          <span className="font-heading text-size-greeting font-semibold leading-none tabular-nums text-ink">{card.count}</span>
+          <span className="font-heading text-size-greeting font-semibold leading-none tabular-nums text-ink">{card.display ?? card.count}</span>
           <span className="text-size-13 text-ink-faint">{card.unit}</span>
         </div>
         {card.support && <p className="text-size-13 text-ink-soft">{card.support}</p>}
