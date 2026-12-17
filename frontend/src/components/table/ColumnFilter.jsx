@@ -19,6 +19,35 @@ function useLatest(value) {
   return ref;
 }
 
+function SingleSelectFilterBody({ options, selected, onChange, touch }) {
+  const current = selected?.[0];
+  const rowClass = cn(
+    'flex cursor-pointer items-center gap-2 rounded-control px-2 py-1.5 text-sm text-ink hover:bg-neutral-bg pointer-coarse:min-h-11',
+    touch && 'min-h-11',
+  );
+  return (
+    <>
+      <div className="flex max-h-60 flex-col overflow-y-auto">
+        {options.map((option) => (
+          <label key={String(option.value)} className={rowClass}>
+            <Checkbox
+              checked={current === option.value}
+              onCheckedChange={() => onChange(current === option.value ? undefined : [option.value])}
+            />
+            <span className="min-w-0 flex-1 truncate">{option.label}</span>
+            {option.count != null && <span className="text-xs tabular-nums text-ink-faint">{option.count}</span>}
+          </label>
+        ))}
+      </div>
+      {current !== undefined && (
+        <Button type="button" variant="ghost" size="xs" className="self-start pointer-coarse:min-h-11" onClick={() => onChange(undefined)}>
+          Limpiar filtro
+        </Button>
+      )}
+    </>
+  );
+}
+
 function SelectFilterBody({ options, selected, onChange, touch }) {
   const allValues = options.map((option) => option.value);
   const effectiveSelected = selected ?? allValues;
@@ -176,21 +205,23 @@ function RangeFilterBody({ label, rangeKind, selected, onChange }) {
   );
 }
 
-export function ColumnFilterBody({ type = 'select', label, options = [], selected, onChange, rangeKind = 'amount', touch = false }) {
+export function ColumnFilterBody({ type = 'select', label, options = [], selected, onChange, rangeKind = 'amount', touch = false, single = false }) {
   if (type === 'text') return <TextFilterBody label={label} selected={selected} onChange={onChange} />;
   if (type === 'range') return <RangeFilterBody label={label} rangeKind={rangeKind} selected={selected} onChange={onChange} />;
+  if (single) return <SingleSelectFilterBody options={options} selected={selected} onChange={onChange} touch={touch} />;
   return <SelectFilterBody options={options} selected={selected} onChange={onChange} touch={touch} />;
 }
 
-function selectIsFiltering(options, selected) {
+function selectIsFiltering(options, selected, single) {
   if (selected == null) return false;
+  if (single) return selected.length > 0;
   const allValues = options.map((option) => option.value);
   return !(selected.length === allValues.length && allValues.every((value) => selected.includes(value)));
 }
 
-export function ColumnFilter({ label, options = [], selected, onChange, triggerLabel, type = 'select', rangeKind = 'amount' }) {
+export function ColumnFilter({ label, options = [], selected, onChange, triggerLabel, type = 'select', rangeKind = 'amount', single = false }) {
   const [open, setOpen] = useState(false);
-  const isFiltering = type === 'select' ? selectIsFiltering(options, selected) : isFilterActive(selected);
+  const isFiltering = type === 'select' ? selectIsFiltering(options, selected, single) : isFilterActive(selected);
   const badge = isFiltering ? activeFilterBadge(selected) : 0;
   const accessibleName = `Filtrar por ${label}${isFiltering ? ' (filtro activo)' : ''}`;
 
@@ -225,7 +256,7 @@ export function ColumnFilter({ label, options = [], selected, onChange, triggerL
         )}
       </PopoverTrigger>
       <PopoverContent align="start" className="w-60 gap-1 bg-dialog-bg p-2" aria-label={`Filtro de ${label}`}>
-        <ColumnFilterBody type={type} label={label} options={options} selected={selected} onChange={onChange} rangeKind={rangeKind} touch={Boolean(triggerLabel)} />
+        <ColumnFilterBody type={type} label={label} options={options} selected={selected} onChange={onChange} rangeKind={rangeKind} touch={Boolean(triggerLabel)} single={single} />
         <Button type="button" variant="outline" size="sm" className="mt-1 self-end pointer-coarse:min-h-11" onClick={() => setOpen(false)}>
           Listo
         </Button>

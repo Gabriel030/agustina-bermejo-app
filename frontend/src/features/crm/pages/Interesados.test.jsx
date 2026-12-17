@@ -94,6 +94,26 @@ describe('Interesados', () => {
     expect(screen.getByText('Sin asignar')).toBeInTheDocument();
   });
 
+  it('shows the create button with its icon, the short search and no search hint', async () => {
+    useHappyPath();
+    renderPage();
+
+    expect(await screen.findByRole('link', { name: 'Nuevo interesado' })).toHaveAttribute('href', '/preceptor/alumnos/nuevo');
+    expect(screen.getByPlaceholderText('Buscar por nombre o correo')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Cómo buscar y filtrar' })).not.toBeInTheDocument();
+  });
+
+  it('keeps Registrado out of the table and shows Documentación as a pill', async () => {
+    useHappyPath({ list: [prospect, { ...prospect, id: 12, nombre: 'Beto', missingDocuments: ['DNI_FRENTE'] }] });
+    renderPage();
+
+    await screen.findByText('Gómez, Ana');
+    const table = screen.getByRole('table');
+    expect(within(table).queryByRole('columnheader', { name: /Registrado/ })).not.toBeInTheDocument();
+    expect(within(table).getByText('Completa')).toBeInTheDocument();
+    expect(within(table).getByText('Falta')).toBeInTheDocument();
+  });
+
   it('sends the column filters, the sort and the search to the API', async () => {
     useHappyPath();
     const seen = [];
