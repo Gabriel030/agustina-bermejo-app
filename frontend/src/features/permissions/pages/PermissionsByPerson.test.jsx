@@ -236,7 +236,7 @@ describe('PermissionsPage filtered by person', () => {
     renderWithProviders(<PermissionsPage />);
     await user.click(await screen.findByRole('button', { name: /^Avisos/ }));
     await user.click(await screen.findByRole('checkbox', { name: 'Crear avisos — Administrativo' }));
-    await user.click(screen.getByRole('button', { name: 'Revisar y guardar' }));
+    await user.click(screen.getByRole('button', { name: 'Revisar cambios' }));
 
     const dialog = await screen.findByRole('dialog');
     const notice = await within(dialog).findByRole('region', { name: 'Personas afectadas: Administrativo' });

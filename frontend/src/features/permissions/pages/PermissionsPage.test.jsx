@@ -43,7 +43,7 @@ async function openModule(user, name = /^Avisos/) {
 }
 
 async function openReview(user) {
-  await user.click(screen.getByRole('button', { name: 'Revisar y guardar' }));
+  await user.click(screen.getByRole('button', { name: 'Revisar cambios' }));
   return screen.findByRole('dialog');
 }
 
@@ -135,19 +135,18 @@ describe('PermissionsPage', () => {
     await user.click(checkbox);
 
     expect(checkbox).toHaveAttribute('aria-checked', 'true');
-    const bar = screen.getByRole('region', { name: 'Cambios sin guardar' });
-    expect(within(bar).getByText(/1 cambio sin guardar/)).toBeInTheDocument();
-    expect(within(bar).getByText(/en 1 módulo/)).toBeInTheDocument();
+    const bar = screen.getByRole('region', { name: 'Cambios por aplicar' });
+    expect(within(bar).getByText(/1 cambio por aplicar/)).toBeInTheDocument();
 
     await user.click(within(bar).getByRole('button', { name: 'Descartar' }));
     expect(checkbox).toHaveAttribute('aria-checked', 'false');
-    expect(screen.queryByRole('region', { name: 'Cambios sin guardar' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: 'Cambios por aplicar' })).not.toBeInTheDocument();
   });
 
   describe('on a compact viewport', () => {
     afterEach(restoreViewport);
 
-    it('discards the pending change from the more menu', async () => {
+    it('shows both bar buttons and discards the pending change', async () => {
       useCompactViewport();
       const user = userEvent.setup();
       renderWithProviders(<PermissionsPage />);
@@ -155,15 +154,13 @@ describe('PermissionsPage', () => {
 
       const checkbox = screen.getByRole('checkbox', { name: 'Eliminar avisos — Preceptor' });
       await user.click(checkbox);
-      const bar = screen.getByRole('region', { name: 'Cambios sin guardar' });
-      expect(within(bar).getByText('1 cambio')).toBeInTheDocument();
-      expect(within(bar).queryByRole('button', { name: 'Descartar' })).not.toBeInTheDocument();
-      expect(within(bar).getByRole('button', { name: 'Revisar y guardar' })).toBeInTheDocument();
+      const bar = screen.getByRole('region', { name: 'Cambios por aplicar' });
+      expect(within(bar).getByText('1 cambio por aplicar')).toBeInTheDocument();
+      expect(within(bar).getByRole('button', { name: 'Revisar cambios' })).toBeInTheDocument();
 
-      await user.click(within(bar).getByRole('button', { name: 'Más acciones' }));
-      await user.click(await screen.findByRole('menuitem', { name: 'Descartar' }));
+      await user.click(within(bar).getByRole('button', { name: 'Descartar' }));
       expect(checkbox).toHaveAttribute('aria-checked', 'false');
-      expect(screen.queryByRole('region', { name: 'Cambios sin guardar' })).not.toBeInTheDocument();
+      expect(screen.queryByRole('region', { name: 'Cambios por aplicar' })).not.toBeInTheDocument();
     });
   });
 
@@ -176,7 +173,7 @@ describe('PermissionsPage', () => {
     await user.click(checkbox);
     await user.click(checkbox);
 
-    expect(screen.queryByRole('region', { name: 'Cambios sin guardar' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: 'Cambios por aplicar' })).not.toBeInTheDocument();
   });
 
   it('shows sensitive permissions with a keyboard reachable pill and keeps them editable', async () => {
@@ -247,7 +244,7 @@ describe('PermissionsPage', () => {
 
     expect(await within(dialog).findByRole('alert')).toHaveTextContent('Cambiar un permiso sensible exige una confirmación reforzada.');
     expect(screen.getByRole('dialog')).toBeInTheDocument();
-    expect(screen.getByRole('region', { name: 'Cambios sin guardar' })).toHaveTextContent('1 cambio sin guardar');
+    expect(screen.getByRole('region', { name: 'Cambios por aplicar' })).toHaveTextContent('1 cambio por aplicar');
   });
 
   it('shows the Subdirector column only when the backend returns that role', async () => {
@@ -275,7 +272,7 @@ describe('PermissionsPage', () => {
     expect(screen.queryByRole('checkbox')).not.toBeInTheDocument();
     expect(screen.getByRole('img', { name: 'Crear avisos — Administrativo: tiene el permiso' })).toBeInTheDocument();
     expect(screen.getByRole('img', { name: 'Eliminar avisos — Preceptor: no lo tiene' })).toBeInTheDocument();
-    expect(screen.queryByRole('region', { name: 'Cambios sin guardar' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: 'Cambios por aplicar' })).not.toBeInTheDocument();
   });
 
   it('requires a reason of at least 10 characters and sends the right body', async () => {
@@ -352,7 +349,7 @@ describe('PermissionsPage', () => {
     expect(await within(dialog).findByRole('alert')).toHaveTextContent(message);
     expect(screen.getByRole('dialog')).toBeInTheDocument();
     expect(toastMock.success).not.toHaveBeenCalled();
-    expect(screen.getByRole('region', { name: 'Cambios sin guardar' })).toHaveTextContent('1 cambio sin guardar');
+    expect(screen.getByRole('region', { name: 'Cambios por aplicar' })).toHaveTextContent('1 cambio por aplicar');
   });
 
   it('keeps the unsaved chunk when a later call fails', async () => {
@@ -372,7 +369,7 @@ describe('PermissionsPage', () => {
 
     expect(await within(dialog).findByRole('alert')).toHaveTextContent('El permiso indicado no existe en el catálogo.');
     expect(within(dialog).getByRole('alert')).toHaveTextContent('Se guardaron 200 cambios; quedan 1.');
-    expect(screen.getByRole('region', { name: 'Cambios sin guardar' })).toHaveTextContent('1 cambio sin guardar');
+    expect(screen.getByRole('region', { name: 'Cambios por aplicar' })).toHaveTextContent('1 cambio por aplicar');
   }, 30000);
 
   it('shows the loading skeleton', () => {
