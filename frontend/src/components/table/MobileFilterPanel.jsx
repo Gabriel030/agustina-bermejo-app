@@ -82,7 +82,7 @@ export function MobileFilterPanel({ table, facets, activeCount, onClearAll, tota
                 <ColumnFilterBody
                   type={config.type}
                   rangeKind={config.rangeKind}
-                  single={Boolean(column.columnDef.meta?.filterSingle)}
+                  single={config.single}
                   label={config.title}
                   options={columnFilterOptions(column, facets)}
                   selected={column.getFilterValue()}

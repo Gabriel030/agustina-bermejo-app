@@ -140,7 +140,7 @@ function HeaderCell({ header, compact, facets }) {
           <ColumnFilter
             type={config.type}
             rangeKind={config.rangeKind}
-            single={Boolean(meta.filterSingle)}
+            single={config.single}
             label={config.title}
             options={filterOptions}
             selected={filterColumn.getFilterValue()}

@@ -7,7 +7,7 @@ import { server } from '@/test/mocks/server';
 import { renderWithProviders } from '@/test/renderWithProviders';
 import { DataImportDetailPage } from './pages/DataImportDetailPage';
 import { DataImportListPage } from './pages/DataImportListPage';
-import { blockProgress, phaseOf } from './importLabels';
+import { batchErrorCount, batchFileNames, batchRowCount, blockProgress, phaseOf } from './importLabels';
 
 const API = 'http://localhost:8080';
 const STAMP = '2026-11-12T10:00:00';
@@ -55,42 +55,135 @@ describe('DataImport helpers', () => {
     expect(blockProgress({ rowsByStatus: { COMMITTED: 50, VALID: 50, ERROR: 10, UNCHANGED: 5 } })).toBe(50);
     expect(blockProgress({ rowsByStatus: { ERROR: 3 } })).toBe(0);
   });
+
+  it('summarizes rows, errors and file names of a batch', () => {
+    const files = [PERSONS_FILE, { ...PERSONS_FILE, entityType: 'PROGRAMS', originalName: 'carreras.csv', rowCount: 8 }];
+    const counters = [{ entityType: 'PERSONS', rowsByStatus: { ERROR: 2, FAILED: 1, VALID: 5 } }];
+
+    expect(batchRowCount({ files })).toBe(128);
+    expect(batchFileNames({ files })).toBe('personas.csv +1');
+    expect(batchFileNames({ files: [] })).toBeNull();
+    expect(batchErrorCount({ counters })).toBe(3);
+    expect(batchErrorCount({ counters: [] })).toBeNull();
+  });
 });
 
+function servePage(items) {
+  server.use(http.get(`${API}/data-imports`, () => HttpResponse.json({ items, page: 0, size: 100, totalElements: items.length })));
+}
+
+function renderList() {
+  return renderWithProviders(<DataImportListPage />, { route: '/director/importacion-inicial' });
+}
+
 describe('DataImportListPage', () => {
-  it('lists imports with a readable status and content summary', async () => {
-    server.use(
-      http.get(`${API}/data-imports`, () =>
-        HttpResponse.json({ items: [batch({ status: 'VALIDATION_FAILED', files: [PERSONS_FILE] })], page: 0, size: 20, totalElements: 1 }),
-      ),
-    );
-    renderWithProviders(<DataImportListPage />, { route: '/director/importacion-inicial' });
-    expect(await screen.findByText('Carga inicial 2026')).toBeInTheDocument();
-    expect(screen.getAllByText('Con errores').length).toBeGreaterThan(0);
-    expect(screen.getByText('1 bloque · 120 filas')).toBeInTheDocument();
+  it('lists imports with template, file, date with time, rows, errors and a readable status', async () => {
+    servePage([
+      batch({
+        status: 'VALIDATION_FAILED',
+        files: [PERSONS_FILE],
+        counters: [{ entityType: 'PERSONS', rowsByStatus: { VALID: 110, ERROR: 10 } }],
+      }),
+    ]);
+    renderList();
+
+    const row = (await screen.findByText('personas.csv')).closest('tr');
+    ['Plantilla', 'Fecha', 'Filas', 'Errores', 'Estado'].forEach((name) => {
+      expect(screen.getByRole('columnheader', { name: new RegExp(name) })).toBeInTheDocument();
+    });
+    expect(within(row).getByText('Personas')).toBeInTheDocument();
+    expect(within(row).getByText('12/11/2026 10:00')).toBeInTheDocument();
+    expect(within(row).getByText('120')).toBeInTheDocument();
+    expect(within(row).getByText('10')).toBeInTheDocument();
+    expect(within(row).getByText('Con errores')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /Nueva importación/ })).toHaveAttribute('href', '/director/importacion-inicial/nueva');
   });
 
-  it('requests the next page when the user moves forward', async () => {
+  it('shows a dash in errors while the batch has not been reviewed yet', async () => {
+    servePage([batch({ files: [PERSONS_FILE], counters: [] })]);
+    renderList();
+
+    const row = (await screen.findByText('personas.csv')).closest('tr');
+
+    expect(within(row).getByText('—')).toBeInTheDocument();
+    expect(within(row).getByText('Borrador')).toBeInTheDocument();
+  });
+
+  it('shows the batch name when it has no files yet', async () => {
+    servePage([batch({ files: [] })]);
+    renderList();
+
+    expect(await screen.findByText('Carga inicial 2026')).toBeInTheDocument();
+    expect(screen.getByText('Sin archivos')).toBeInTheDocument();
+  });
+
+  it('pages locally ten at a time with the range footer', async () => {
+    servePage(Array.from({ length: 12 }, (_, index) => batch({ id: index + 1, name: `Lote ${index + 1}`, createdAt: `2026-11-${String(index + 1).padStart(2, '0')}T10:00:00` })));
+    renderList();
+
+    expect(await screen.findByText('Mostrando 1–10 de 12')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: /Siguiente/ }));
+    expect(await screen.findByText('Mostrando 11–12 de 12')).toBeInTheDocument();
+  });
+
+  it('requests every backend page so the table can sort and filter the whole list', async () => {
     const requestedPages = [];
     server.use(
       http.get(`${API}/data-imports`, ({ request }) => {
         const page = Number(new URL(request.url).searchParams.get('page'));
         requestedPages.push(page);
-        return HttpResponse.json({ items: [batch({ name: `Lote ${page}` })], page, size: 20, totalElements: 45 });
+        const items = page === 0 ? Array.from({ length: 100 }, (_, index) => batch({ id: index + 1 })) : [batch({ id: 101 })];
+        return HttpResponse.json({ items, page, size: 100, totalElements: 101 });
       }),
     );
-    renderWithProviders(<DataImportListPage />, { route: '/director/importacion-inicial' });
-    expect(await screen.findByText('Lote 0')).toBeInTheDocument();
-    await userEvent.click(screen.getByRole('button', { name: /Siguiente/ }));
-    expect(await screen.findByText('Lote 1')).toBeInTheDocument();
+    renderList();
+
+    expect(await screen.findByText('Mostrando 1–10 de 101')).toBeInTheDocument();
     expect(requestedPages).toEqual([0, 1]);
   });
 
-  it('shows an empty state when there are no imports', async () => {
-    server.use(http.get(`${API}/data-imports`, () => HttpResponse.json({ items: [], page: 0, size: 20, totalElements: 0 })));
-    renderWithProviders(<DataImportListPage />, { route: '/director/importacion-inicial' });
+  it('searches by template or file name', async () => {
+    servePage([
+      batch({ id: 1, files: [PERSONS_FILE] }),
+      batch({ id: 2, files: [{ ...PERSONS_FILE, entityType: 'PROGRAMS', originalName: 'carreras.csv' }] }),
+    ]);
+    renderList();
+    await screen.findByText('personas.csv');
+
+    await userEvent.type(screen.getByRole('searchbox'), 'carreras');
+
+    await waitFor(() => expect(screen.queryByText('personas.csv')).not.toBeInTheDocument());
+    expect(screen.getByText('carreras.csv')).toBeInTheDocument();
+  });
+
+  it('shows the filtered empty state when the search matches nothing', async () => {
+    servePage([batch({ files: [PERSONS_FILE] })]);
+    renderList();
+    await screen.findByText('personas.csv');
+
+    await userEvent.type(screen.getByRole('searchbox'), 'zzz');
+
+    expect(await screen.findByText('Ninguna importación coincide')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Limpiar búsqueda' }));
+    expect(await screen.findByText('personas.csv')).toBeInTheDocument();
+  });
+
+  it('shows an empty state with an icon when there are no imports', async () => {
+    servePage([]);
+    renderList();
+
     expect(await screen.findByText('Todavía no hay importaciones')).toBeInTheDocument();
+    expect(screen.queryByText('📥')).not.toBeInTheDocument();
+    expect(screen.getByTestId('empty-state-tile').querySelector('svg')).not.toBeNull();
+  });
+
+  it('opens the import when the row is clicked', async () => {
+    servePage([batch({ id: 7, files: [PERSONS_FILE] })]);
+    renderList();
+
+    const row = (await screen.findByText('personas.csv')).closest('tr');
+
+    expect(within(row).getByRole('link', { name: 'Abrir importación Carga inicial 2026' })).toHaveAttribute('href', '/director/importacion-inicial/7');
   });
 });
 

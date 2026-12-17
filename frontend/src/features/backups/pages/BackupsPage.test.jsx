@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { screen, within } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { axe } from '@/test/axe';
@@ -29,7 +29,7 @@ describe('BackupsPage', () => {
     respondWith(backupStatusForDirector());
     renderWithProviders(<BackupsPage viewer="director" />);
 
-    expect(await screen.findByText(/el último backup terminó hace 2 h/)).toBeInTheDocument();
+    expect(await screen.findByText(/El último backup terminó hace 2 h/)).toBeInTheDocument();
     expect(screen.getByText('Hasta 2 h')).toBeInTheDocument();
     expect(screen.getByText('Objetivo: 4 h')).toBeInTheDocument();
     expect(screen.getByText('Fallos seguidos')).toBeInTheDocument();
@@ -40,7 +40,7 @@ describe('BackupsPage', () => {
     respondWith(attentionBackupStatus());
     renderWithProviders(<BackupsPage viewer="director" />);
 
-    expect(await screen.findByText(/hace 9 h que no hay un backup completo/)).toBeInTheDocument();
+    expect(await screen.findByText(/Hace 9 h que no hay un backup completo/)).toBeInTheDocument();
     expect(screen.getByText('Avisá a soporte técnico.')).toBeInTheDocument();
     expect(screen.getByText('Supera el objetivo')).toBeInTheDocument();
     expect(screen.getByText('Un backup quedó dañado y no se puede usar')).toBeInTheDocument();
@@ -51,7 +51,7 @@ describe('BackupsPage', () => {
     respondWith(staleBackupStatus());
     renderWithProviders(<BackupsPage viewer="director" />);
 
-    expect(await screen.findByText(/el estado no se actualiza desde el/)).toBeInTheDocument();
+    expect(await screen.findByText(/El estado no se actualiza desde el/)).toBeInTheDocument();
     expect(screen.getByText('Fallida')).toBeInTheDocument();
     expect(screen.getByText('Crítico')).toBeInTheDocument();
     expect(screen.getByText('El disco de backups está casi lleno')).toBeInTheDocument();
@@ -62,7 +62,7 @@ describe('BackupsPage', () => {
     renderWithProviders(<BackupsPage viewer="director" />);
 
     expect(await screen.findByText('Todavía no hay backups')).toBeInTheDocument();
-    expect(screen.getByText(/los backups todavía no están activos/)).toBeInTheDocument();
+    expect(screen.getByText(/Los backups todavía no están activos/)).toBeInTheDocument();
     expect(screen.queryByRole('tab')).not.toBeInTheDocument();
   });
 
@@ -79,7 +79,7 @@ describe('BackupsPage', () => {
     const user = userEvent.setup();
     renderWithProviders(<BackupsPage viewer="director" />);
 
-    await screen.findByText(/el último backup terminó/);
+    await screen.findByText(/El último backup terminó/);
     expect(screen.queryByText(/\.dump\.age/)).not.toBeInTheDocument();
     expect(screen.queryByText('/var/backups/agustina')).not.toBeInTheDocument();
 
@@ -197,7 +197,7 @@ describe('BackupsPage', () => {
     respondWith(backupStatusForDirector({ lastRestoreTest: { ranAt: ranDaysBefore(13), result: 'PASSED', failureCode: null } }));
     renderWithProviders(<BackupsPage viewer="director" />);
 
-    await screen.findByText(/el último backup terminó/);
+    await screen.findByText(/El último backup terminó/);
     expect(screen.queryByText(/sin una prueba completa de restauración/)).not.toBeInTheDocument();
     expect(screen.getByText('Sin alertas')).toBeInTheDocument();
   });
@@ -214,7 +214,7 @@ describe('BackupsPage', () => {
     respondWith(backupStatusForPlatformAdmin());
     const user = userEvent.setup();
     const { container } = renderWithProviders(<BackupsPage viewer="platform_admin" />);
-    await screen.findByText(/el último backup terminó/);
+    await screen.findByText(/El último backup terminó/);
     expect(await axe(container)).toHaveNoViolations();
 
     await user.click(screen.getByRole('tab', { name: 'Qué se respalda' }));
@@ -235,5 +235,63 @@ describe('backups routes', () => {
     ['alumno', false],
   ])('exposesTheScreenOnlyToAllowedRoles %s', (role, allowed) => {
     expect(roleRoutesFor(role).some((route) => route.path === 'backups')).toBe(allowed);
+  });
+
+  it('showsTheSubtitleAndAHeadlineWithAStatusPill', async () => {
+    respondWith(backupStatusForDirector());
+    renderWithProviders(<BackupsPage viewer="director" />);
+
+    expect(await screen.findByText('Estado de las copias de seguridad. Solo lectura: las configura soporte técnico.')).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Todo en orden' })).toBeInTheDocument();
+    expect(screen.getByText('Al día')).toHaveAttribute('data-tone', 'success');
+  });
+
+  it('listsTheTiersInATableWithRangeFooterAndSearch', async () => {
+    respondWith(backupStatusForDirector());
+    const user = userEvent.setup();
+    renderWithProviders(<BackupsPage viewer="director" />);
+
+    const table = await screen.findByRole('table', { name: 'Último backup por nivel' });
+    expect(within(table).getAllByRole('row').length).toBe(6);
+    expect(screen.getByText(/Mostrando 1.5 de 5/)).toBeInTheDocument();
+    await user.type(screen.getByRole('searchbox', { name: 'Buscar en los niveles' }), 'semanal');
+    await waitFor(() => expect(within(table).getAllByRole('row').length).toBe(2));
+    expect(within(table).getByText('Semanal')).toBeInTheDocument();
+  });
+
+  it('letsTheTiersBeSortedAndFilteredByColumn', async () => {
+    respondWith(backupStatusForDirector());
+    renderWithProviders(<BackupsPage viewer="director" />);
+
+    const table = await screen.findByRole('table', { name: 'Último backup por nivel' });
+    expect(within(table).getByRole('button', { name: /Fecha y hora/ })).toBeInTheDocument();
+    expect(within(table).getByRole('button', { name: 'Filtrar por nivel' })).toBeInTheDocument();
+  });
+
+  it('showsTheAlertsAsATableWithDateAlertAndDetail', async () => {
+    respondWith(attentionBackupStatus());
+    renderWithProviders(<BackupsPage viewer="director" />);
+
+    const table = await screen.findByRole('table', { name: 'Alertas recientes' });
+    const headers = within(table).getAllByRole('columnheader').map((header) => header.textContent.trim().toLowerCase());
+    expect(headers).toEqual(expect.arrayContaining(['fecha', 'alerta', 'detalle']));
+    expect(within(table).getByText('Un backup quedó dañado y no se puede usar')).toBeInTheDocument();
+  });
+
+  it('showsTheEmptyAlertsMessageInsideTheTable', async () => {
+    respondWith(backupStatusForDirector({ alerts: [], lastRestoreTest: { ranAt: ranDaysBefore(1), result: 'PASSED', failureCode: null } }));
+    renderWithProviders(<BackupsPage viewer="director" />);
+
+    expect(await screen.findByText('Sin alertas')).toBeInTheDocument();
+    expect(screen.getByText('No hubo alertas en los últimos 30 días.')).toBeInTheDocument();
+  });
+
+  it('usesAnIconInsteadOfAnEmojiWhenNotConfigured', async () => {
+    respondWith(notConfiguredBackupStatus());
+    renderWithProviders(<BackupsPage viewer="director" />);
+
+    const tile = await screen.findByTestId('empty-state-tile');
+    expect(tile.querySelector('svg')).not.toBeNull();
+    expect(tile).not.toHaveTextContent('🗄️');
   });
 });

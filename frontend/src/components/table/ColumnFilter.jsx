@@ -20,26 +20,28 @@ function useLatest(value) {
 }
 
 function SingleSelectFilterBody({ options, selected, onChange, touch }) {
-  const current = selected?.[0];
-  const rowClass = cn(
-    'flex cursor-pointer items-center gap-2 rounded-control px-2 py-1.5 text-sm text-ink hover:bg-neutral-bg pointer-coarse:min-h-11',
-    touch && 'min-h-11',
-  );
+  const chosen = selected?.[0];
   return (
     <>
       <div className="flex max-h-60 flex-col overflow-y-auto">
         {options.map((option) => (
-          <label key={String(option.value)} className={rowClass}>
+          <label
+            key={String(option.value)}
+            className={cn(
+              'flex cursor-pointer items-center gap-2 rounded-control px-2 py-1.5 text-sm text-ink hover:bg-neutral-bg pointer-coarse:min-h-11',
+              touch && 'min-h-11',
+            )}
+          >
             <Checkbox
-              checked={current === option.value}
-              onCheckedChange={() => onChange(current === option.value ? undefined : [option.value])}
+              checked={chosen === option.value}
+              onCheckedChange={() => onChange(chosen === option.value ? undefined : [option.value])}
             />
             <span className="min-w-0 flex-1 truncate">{option.label}</span>
             {option.count != null && <span className="text-xs tabular-nums text-ink-faint">{option.count}</span>}
           </label>
         ))}
       </div>
-      {current !== undefined && (
+      {chosen !== undefined && (
         <Button type="button" variant="ghost" size="xs" className="self-start pointer-coarse:min-h-11" onClick={() => onChange(undefined)}>
           Limpiar filtro
         </Button>
