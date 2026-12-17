@@ -9,6 +9,23 @@ const options = [
 ];
 
 describe('ColumnFilter', () => {
+  it('chooses a single option and clears it when it is chosen again in single mode', async () => {
+    const user = userEvent.setup();
+    const onChange = vi.fn();
+    const { rerender } = render(<ColumnFilter label="término" options={options} onChange={onChange} single />);
+
+    await user.click(screen.getByRole('button', { name: 'Filtrar por término' }));
+    expect(screen.queryByRole('checkbox', { name: 'Seleccionar todo' })).not.toBeInTheDocument();
+    await user.click(screen.getByRole('checkbox', { name: /Baja/ }));
+
+    expect(onChange).toHaveBeenLastCalledWith(['B']);
+
+    rerender(<ColumnFilter label="término" options={options} selected={['B']} onChange={onChange} single />);
+    await user.click(screen.getByRole('checkbox', { name: /Baja/ }));
+
+    expect(onChange).toHaveBeenLastCalledWith(undefined);
+  });
+
   it('shows the value counts next to each option', async () => {
     const user = userEvent.setup();
     render(<ColumnFilter label="estado" options={options} onChange={vi.fn()} />);

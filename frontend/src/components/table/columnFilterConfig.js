@@ -4,6 +4,7 @@ export function filterConfig(column) {
     filterable: Boolean(meta.filterable),
     type: meta.filterType ?? 'select',
     rangeKind: meta.rangeKind ?? 'amount',
+    single: Boolean(meta.filterSingle),
     title: meta.filterTitle ?? String(column.columnDef.header),
   };
 }
