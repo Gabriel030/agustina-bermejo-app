@@ -1,9 +1,8 @@
 package com.red_escuela.backend.evaluation.api;
 
-import com.red_escuela.backend.evaluation.dto.GradePublicationInboxSummary;
 import com.red_escuela.backend.evaluation.entity.SectionEvaluationConfigStatus;
 import com.red_escuela.backend.evaluation.repository.SectionEvaluationConfigRepository;
-import com.red_escuela.backend.evaluation.specialist.GradePublicationInboxReader;
+import com.red_escuela.backend.evaluation.repository.GradePublicationInboxRepository;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -12,12 +11,12 @@ import org.springframework.transaction.annotation.Transactional;
 public class PendingEvaluationApprovalCounter {
 
     private final SectionEvaluationConfigRepository configRepository;
-    private final GradePublicationInboxReader gradePublicationInboxReader;
+    private final GradePublicationInboxRepository gradePublicationInboxRepository;
 
     public PendingEvaluationApprovalCounter(SectionEvaluationConfigRepository configRepository,
-                                            GradePublicationInboxReader gradePublicationInboxReader) {
+                                            GradePublicationInboxRepository gradePublicationInboxRepository) {
         this.configRepository = configRepository;
-        this.gradePublicationInboxReader = gradePublicationInboxReader;
+        this.gradePublicationInboxRepository = gradePublicationInboxRepository;
     }
 
     public long countConfigurationsAwaitingApproval() {
@@ -25,7 +24,6 @@ public class PendingEvaluationApprovalCounter {
     }
 
     public long countGradesAwaitingPublication() {
-        GradePublicationInboxSummary summary = gradePublicationInboxReader.summary();
-        return summary.enabled() ? summary.pendingCount() : 0;
+        return gradePublicationInboxRepository.countPending();
     }
 }

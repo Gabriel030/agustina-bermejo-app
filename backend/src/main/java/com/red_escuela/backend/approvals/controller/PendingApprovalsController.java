@@ -16,7 +16,12 @@ public class PendingApprovalsController {
     }
 
     @GetMapping("/approvals/pending-count")
-    @PreAuthorize("hasAnyRole('DIRECTOR', 'SUBDIRECTOR')")
+    @PreAuthorize("@permissionGate.allows(authentication, 'graduation.approve_request')"
+            + " or @permissionGate.allows(authentication, 'academicstructure.review_offering_cycle')"
+            + " or @permissionGate.allows(authentication, 'evaluation.review_section_evaluation_config')"
+            + " or @permissionGate.allows(authentication, 'enrollment.decide_director_approval_request')"
+            + " or @permissionGate.allows(authentication, 'evaluation.authorize_grade_publication')"
+            + " or @permissionGate.allows(authentication, 'billing.decide_authorization_request')")
     public PendingApprovalsCountResponse pendingCount() {
         return readPendingApprovalsCountUseCase.readPendingApprovalsCount();
     }
