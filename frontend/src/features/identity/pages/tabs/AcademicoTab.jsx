@@ -1,3 +1,4 @@
+import { TriangleAlert, BookOpen, GraduationCap } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { Card } from '@/components/Card';
 import { StatCard } from '@/components/StatCard';
@@ -41,7 +42,7 @@ const BIG_NUMBER = 'font-heading text-size-22 font-bold text-ink';
 function LoadError({ onRetry }) {
   return (
     <EmptyState
-      icon="⚠️"
+      icon={TriangleAlert}
       title="No se pudo cargar el avance académico"
       description="Revisá tu conexión e intentá de nuevo."
       action={
@@ -306,7 +307,7 @@ function ProgramRecord({ studentId, option, programEnrollmentId, onViewGrades, a
           isLoading={sections.isLoading}
           minWidth={0}
           expandLabel="Ver detalle de la cursada"
-          emptyState={<EmptyState icon="📚" title="Sin cursadas" description="Todavía no se inscribió a ninguna materia." />}
+          emptyState={<EmptyState icon={BookOpen} title="Sin cursadas" description="Todavía no se inscribió a ninguna materia." />}
           renderExpanded={(row) => <SubjectDetail row={row.original} onViewGrades={onViewGrades} absences={absences} />}
         />
       </Card>
@@ -429,7 +430,7 @@ export function AcademicoTab({ studentId, enrollmentKey, onEnrollmentChange, onV
   if (isError) return <LoadError onRetry={() => refetch()} />;
   if (!options.length) {
     return (
-      <EmptyState icon="🎓" title="Sin inscripciones" description="Este alumno todavía no se inscribió a una carrera ni a un curso." />
+      <EmptyState icon={GraduationCap} title="Sin inscripciones" description="Este alumno todavía no se inscribió a una carrera ni a un curso." />
     );
   }
 

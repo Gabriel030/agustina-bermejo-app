@@ -93,13 +93,13 @@ describe('BroadcastListPage new broadcast button', () => {
     expect(await screen.findByRole('heading', { name: 'Asistente de envío' })).toBeInTheDocument();
   });
 
-  it('shows one button with data and the same action inside the empty state', async () => {
+  it('shows the new broadcast button only once when the list is empty', async () => {
     server.use(http.get(`${API}/broadcasts`, () => HttpResponse.json({ items: [], page: 0, size: 20, totalElements: 0 })));
     renderList();
     expect(await screen.findByText('Todavía no hay comunicaciones')).toBeInTheDocument();
     const links = screen.getAllByRole('link', { name: 'Nuevo envío' });
-    expect(links).toHaveLength(2);
-    links.forEach((link) => expect(link).toHaveAttribute('href', '/director/comunicaciones/nuevo'));
+    expect(links).toHaveLength(1);
+    expect(links[0]).toHaveAttribute('href', '/director/comunicaciones/nuevo');
   });
 
   it('keeps the button while loading and after an error', async () => {

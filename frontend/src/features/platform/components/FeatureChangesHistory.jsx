@@ -1,3 +1,4 @@
+import { Clock } from 'lucide-react';
 import { useState } from 'react';
 import { Card } from '@/components/Card';
 import { Skeleton } from '@/components/Skeleton';
@@ -104,9 +105,9 @@ export function FeatureChangesHistory() {
     body = <LoadErrorState bare error={query.error} onRetry={query.refetch} resource="el historial" />;
   } else if (query.data.content.length === 0) {
     body = filtered ? (
-      <EmptyState icon="🕘" title="Sin cambios con esos filtros" description="Probá con otro módulo, otro tipo de actor u otras fechas." />
+      <EmptyState icon={Clock} title="Sin cambios con esos filtros" description="Probá con otro módulo, otro tipo de actor u otras fechas." />
     ) : (
-      <EmptyState icon="🕘" title="Todavía no hay cambios" description="Cuando se prenda, apague o cambie un módulo, queda registrado acá." />
+      <EmptyState icon={Clock} title="Todavía no hay cambios" description="Cuando se prenda, apague o cambie un módulo, queda registrado acá." />
     );
   } else {
     body = (
@@ -118,7 +119,7 @@ export function FeatureChangesHistory() {
           data={query.data.content}
           getRowId={(change) => String(change.id)}
           caption="Historial de cambios de módulos"
-          emptyState={<EmptyState icon="🕘" title="Todavía no hay cambios" />}
+          emptyState={<EmptyState icon={Clock} title="Todavía no hay cambios" />}
         />
       </div>
     );

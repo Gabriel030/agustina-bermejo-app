@@ -1,3 +1,4 @@
+import { Lock, SearchX, FolderOpen } from 'lucide-react';
 import { useState } from 'react';
 import { DataTable } from '@/components/table/DataTable';
 import { PageContainer } from '@/components/PageContainer';
@@ -109,7 +110,7 @@ export function AuditLogPage({ endpoint, deniedAudience }) {
     return (
       <PageContainer title="Auditoría">
         <Card className="flex flex-1 flex-col p-12" role="alert">
-          <EmptyState icon="🔒" title="No tenés acceso a esta pantalla" description={`La auditoría está disponible solo para ${deniedAudience}.`} />
+          <EmptyState icon={Lock} title="No tenés acceso a esta pantalla" description={`La auditoría está disponible solo para ${deniedAudience}.`} />
         </Card>
       </PageContainer>
     );
@@ -132,14 +133,14 @@ export function AuditLogPage({ endpoint, deniedAudience }) {
   } else if (!events.length) {
     body = filtered ? (
       <EmptyState
-        icon="🔎"
+        icon={SearchX}
         title="Ningún evento coincide"
         description="Probá con otros filtros o quitá alguno para ver más resultados."
         action={<Button className="min-h-11 md:min-h-8" type="button" variant="outline" onClick={clearFilters}>Limpiar filtros</Button>}
       />
     ) : (
       <EmptyState
-        icon="🗂️"
+        icon={FolderOpen}
         title="Todavía no hay actividad registrada"
         description="Las bajas, cambios de comisión, reseteos de clave e importaciones van a aparecer acá."
       />
@@ -154,7 +155,7 @@ export function AuditLogPage({ endpoint, deniedAudience }) {
           data={events}
           getRowId={(event) => String(event.id)} onRowClick={setSelected}
           minWidth={880}
-          emptyState={<EmptyState icon="🗂️" title="Todavía no hay actividad registrada" />}
+          emptyState={<EmptyState icon={FolderOpen} title="Todavía no hay actividad registrada" />}
         />
         <p className="px-4 pb-2 text-size-12 text-ink-faint">
           {query.data.totalElements} {query.data.totalElements === 1 ? 'evento' : 'eventos'}

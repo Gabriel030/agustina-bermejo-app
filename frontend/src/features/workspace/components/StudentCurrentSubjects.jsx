@@ -54,6 +54,7 @@ const SUBJECT_COLUMNS = [
     header: 'Horario',
     accessorFn: (subject) => subject.schedule,
     cell: ({ row }) => <span className="whitespace-normal tabular-nums">{row.original.schedule ?? '—'}</span>,
+    meta: { hideInCard: true },
     enableSorting: false,
   },
   {
@@ -61,6 +62,7 @@ const SUBJECT_COLUMNS = [
     header: 'Docente',
     accessorFn: (subject) => subject.instructorTitular,
     cell: ({ row }) => <span className="whitespace-normal">{row.original.instructorTitular ?? '—'}</span>,
+    meta: { hideInCard: true },
     enableSorting: false,
   },
   {
@@ -88,7 +90,7 @@ export function StudentCurrentSubjects({ subjects, hasProgram, isLoading, isErro
   } else {
     const emptyState = (
       <EmptyState
-        icon="📚"
+        icon={BookOpen}
         title="Sin materias en curso"
         description={hasProgram ? 'Inscribite a una materia desde tu plan de estudio.' : 'Cuando te matricules en una carrera, tus materias aparecen acá.'}
         action={hasProgram && (

@@ -1,3 +1,4 @@
+import { Wallet } from 'lucide-react';
 import { useCallback, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { ReadOnlyNotice } from '@/components/ReadOnlyNotice';
@@ -203,7 +204,7 @@ export function Presupuesto() {
     />
   ) : (
     <EmptyState
-      icon="💰"
+      icon={Wallet}
       title="Todavía no hay presupuestos cargados"
       description={canManage ? 'Cargá el tope de cada categoría para este trimestre.' : 'Cuando Dirección cargue los topes de este trimestre van a aparecer acá.'}
     />

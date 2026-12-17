@@ -38,6 +38,17 @@ describe('AlumnoMisCursos', () => {
     expect(screen.getByRole('link', { name: /Ver oferta de cursos/ })).toHaveAttribute('href', '/catalogo?tab=cursos');
   });
 
+  it('showsTheSubtitleAndTheStateFilterAsAFilledSegmentedControl', async () => {
+    respondWith([enrollment()]);
+
+    renderWithProviders(<AlumnoMisCursos />);
+
+    expect(await screen.findByText('Cursos libres en los que estás inscripto.')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /En curso/ })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByRole('button', { name: /Terminados/ })).toHaveAttribute('aria-pressed', 'false');
+    expect(screen.queryByRole('tab')).not.toBeInTheDocument();
+  });
+
   it('links each course card to its detail page', async () => {
     respondWith([enrollment({ id: 42 })]);
 
@@ -78,7 +89,7 @@ describe('AlumnoMisCursos', () => {
     await screen.findByText('Excel Avanzado');
     expect(screen.queryByText('Inglés B1')).not.toBeInTheDocument();
 
-    await user.click(screen.getByRole('tab', { name: /Terminados/ }));
+    await user.click(screen.getByRole('button', { name: /Terminados/ }));
 
     expect(await screen.findByText('Inglés B1')).toBeInTheDocument();
     expect(screen.getByText('Aprobado')).toBeInTheDocument();
@@ -95,7 +106,7 @@ describe('AlumnoMisCursos', () => {
     renderWithProviders(<AlumnoMisCursos />);
 
     expect(await screen.findByText('No estás cursando ningún curso')).toBeInTheDocument();
-    await user.click(screen.getByRole('tab', { name: /Terminados/ }));
+    await user.click(screen.getByRole('button', { name: /Terminados/ }));
     expect(await screen.findByText('Todavía no terminaste ningún curso')).toBeInTheDocument();
   });
 });

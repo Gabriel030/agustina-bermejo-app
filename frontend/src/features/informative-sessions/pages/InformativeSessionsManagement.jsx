@@ -1,5 +1,5 @@
 import { useCallback, useMemo, useState } from 'react';
-import { Plus } from 'lucide-react';
+import { Plus, CalendarDays } from 'lucide-react';
 import { EmptyState } from '@/components/EmptyState';
 import { Card } from '@/components/Card';
 import { LoadErrorState } from '@/components/LoadErrorState';
@@ -60,7 +60,7 @@ export function InformativeSessionsManagement() {
       return (
         <Card className="flex flex-1 flex-col p-12">
           <EmptyState
-            icon="🗓️"
+            icon={CalendarDays}
             {...EMPTY_COPY[value]}
             action={
               value === 'upcoming' ? (

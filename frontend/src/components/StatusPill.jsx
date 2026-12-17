@@ -1,4 +1,4 @@
-import { AlertTriangle, XCircle } from 'lucide-react';
+import { AlertTriangle, CircleCheck, XCircle } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 const TONOS = {
@@ -20,6 +20,7 @@ const COLOR_DOT = {
 };
 
 const ICONO_POR_TONO = {
+  success: CircleCheck,
   warning: AlertTriangle,
   danger: XCircle,
 };

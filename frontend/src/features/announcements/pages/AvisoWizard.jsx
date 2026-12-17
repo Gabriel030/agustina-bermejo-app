@@ -1,3 +1,4 @@
+import { Lock } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { toast } from '@/components/ui/toast-store';
@@ -85,7 +86,7 @@ export function AvisoWizard() {
       <PageContainer title="Nuevo aviso">
         <Card className="p-4">
           <EmptyState
-            icon="🔒"
+            icon={Lock}
             title="No podés publicar avisos en esta comisión"
             description="Solo los docentes asignados a la comisión pueden escribirles a sus alumnos."
             action={
