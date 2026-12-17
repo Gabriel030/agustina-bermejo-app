@@ -66,6 +66,28 @@ describe('PermissionsPage', () => {
     expect(screen.getByRole('checkbox', { name: 'Crear avisos — Administrativo' })).toHaveAttribute('aria-checked', 'true');
   });
 
+  it('offers no role filter and keeps every role column visible', async () => {
+    renderWithProviders(<PermissionsPage />);
+
+    await screen.findByRole('button', { name: /^Avisos/ });
+    expect(screen.queryByText('Mostrar solo:')).not.toBeInTheDocument();
+    expect(screen.queryByRole('group', { name: 'Filtrar por rol' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Limpiar' })).not.toBeInTheDocument();
+    ['Director', 'Administrativo'].forEach((role) => {
+      expect(screen.getAllByText(role).length).toBeGreaterThan(0);
+    });
+  });
+
+  it('shows the permission counter in the same row as the search box', async () => {
+    renderWithProviders(<PermissionsPage />);
+
+    const search = await screen.findByRole('searchbox', { name: 'Buscar permisos' });
+    const counter = screen.getByText('3 de 3 permisos');
+    const row = counter.parentElement;
+    expect(row).toContainElement(search);
+    expect(row).toContainElement(screen.getByRole('button', { name: 'Expandir todo' }));
+  });
+
   it('shows only the by role and by person tabs to the Director', async () => {
     renderWithProviders(<PermissionsPage />);
     await screen.findByRole('button', { name: /^Avisos/ });
@@ -233,7 +255,6 @@ describe('PermissionsPage', () => {
     const { unmount } = renderWithProviders(<PermissionsPage />);
     await openModule(user);
     expect(screen.queryByRole('checkbox', { name: /Subdirector/ })).not.toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Subdirector' })).not.toBeInTheDocument();
     unmount();
 
     const grid = permissionGrid();
@@ -242,7 +263,6 @@ describe('PermissionsPage', () => {
     renderWithProviders(<PermissionsPage />);
     await openModule(user);
     expect(screen.getByRole('checkbox', { name: 'Crear avisos — Subdirector' })).toHaveAttribute('aria-checked', 'true');
-    expect(screen.getByRole('button', { name: 'Subdirector' })).toBeInTheDocument();
   });
 
   it('shows the read-only mode without checkboxes or change bar when the grid is not editable', async () => {

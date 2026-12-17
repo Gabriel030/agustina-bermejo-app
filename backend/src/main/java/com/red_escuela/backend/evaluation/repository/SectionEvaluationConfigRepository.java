@@ -25,6 +25,8 @@ public interface SectionEvaluationConfigRepository extends JpaRepository<Section
 
     List<SectionEvaluationConfig> findByStatusAndSubjectSectionIsNotNull(SectionEvaluationConfigStatus status);
 
+    long countByStatusAndSubjectSectionIsNotNull(SectionEvaluationConfigStatus status);
+
     List<SectionEvaluationConfig> findByStatusAndCourseSectionIsNotNull(SectionEvaluationConfigStatus status);
 
     List<SectionEvaluationConfig> findByStatusIn(List<SectionEvaluationConfigStatus> statuses);

@@ -34,6 +34,12 @@ const MODULE_LABELS = {
   audit: 'Auditoría',
   certificate: 'Certificados de egreso',
   platform: 'Configuración del instituto',
+  analytics: 'Analítica',
+  document: 'Documentos',
+  news: 'Novedades',
+  informative_session: 'Reuniones informativas',
+  crm: 'Comercial',
+  reports: 'Reportes',
 };
 
 export function moduleLabel(module) {
