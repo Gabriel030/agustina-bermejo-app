@@ -20,6 +20,7 @@ import { PermissionsByPersonTab } from '@/features/permissions/components/Permis
 import { PersonFilterBanner } from '@/features/permissions/components/PersonFilterBanner';
 import { PendingChangesBar } from '@/features/permissions/components/PendingChangesBar';
 import { GRID_COLUMNS, PermissionModuleSection } from '@/features/permissions/components/PermissionModuleSection';
+import { RolePermissionFilter } from '@/features/permissions/components/RolePermissionFilter';
 import { PermissionToolbar } from '@/features/permissions/components/PermissionToolbar';
 import { ReviewChangesDialog } from '@/features/permissions/components/ReviewChangesDialog';
 import { usePermissionCatalog, usePermissionGridData } from '@/features/permissions/hooks/usePermissionGrid';
@@ -27,7 +28,7 @@ import { usePermissionDraft } from '@/features/permissions/hooks/usePermissionDr
 import { useStaffDirectory, useStaffPerson } from '@/features/permissions/hooks/useStaffDirectory';
 import { useSavePermissionChanges } from '@/features/permissions/hooks/useSavePermissionChanges';
 import { peopleByRole } from '@/features/permissions/lib/roleChange';
-import { GRID_FORBIDDEN_CODE, describeChangeCount, permissionMatches, rolesPresentIn } from '@/features/permissions/lib/permissionGrid';
+import { GRID_FORBIDDEN_CODE, describeChangeCount, grantedByRole, matchesRoleFilters, permissionMatches, rolesPresentIn } from '@/features/permissions/lib/permissionGrid';
 
 const PAGE_TITLE = 'Roles y permisos';
 const PAGE_DESCRIPTION = 'Definí qué puede hacer cada rol en cada módulo. Cada cambio pide un motivo y queda en el registro de auditoría.';
@@ -54,6 +55,7 @@ function PermissionsSkeleton() {
 function PermissionsGrid({ catalog, grid }) {
   const [query, setQuery] = useState('');
   const [moduleFilter, setModuleFilter] = useState('');
+  const [roleFilters, setRoleFilters] = useState({});
   const [openModules, setOpenModules] = useState(() => new Set());
   const [reviewing, setReviewing] = useState(false);
   const [saveError, setSaveError] = useState(null);
@@ -73,6 +75,8 @@ function PermissionsGrid({ catalog, grid }) {
   const total = catalogIndex.size;
   const searching = query.trim() !== '';
   const roles = useMemo(() => rolesPresentIn(grid), [grid]);
+  const savedGrants = useMemo(() => grantedByRole(grid), [grid]);
+  const changeRoleFilter = (roleId, selected) => setRoleFilters((current) => ({ ...current, [roleId]: selected }));
 
   const viewPermissionsOf = (target) => {
     setSearchParams({ persona: String(target.id) });
@@ -83,7 +87,7 @@ function PermissionsGrid({ catalog, grid }) {
 
   const visibleModules = catalog.modules
     .filter((module) => !moduleFilter || module.module === moduleFilter)
-    .map((module) => ({ module, permissions: module.permissions.filter((permission) => permissionMatches(module, permission, query)) }))
+    .map((module) => ({ module, permissions: module.permissions.filter((permission) => permissionMatches(module, permission, query) && matchesRoleFilters(permission, roleFilters, savedGrants)) }))
     .filter((entry) => entry.permissions.length > 0);
   const shown = visibleModules.reduce((sum, entry) => sum + entry.permissions.length, 0);
   const allOpen = openModules.size >= catalog.modules.length;
@@ -99,6 +103,7 @@ function PermissionsGrid({ catalog, grid }) {
   const clearFilters = () => {
     setQuery('');
     setModuleFilter('');
+    setRoleFilters({});
   };
 
   const closeReview = () => {
@@ -160,13 +165,19 @@ function PermissionsGrid({ catalog, grid }) {
         onToggleAll={() => setOpenModules(allOpen ? new Set() : new Set(catalog.modules.map((module) => module.module)))}
         shown={shown}
         total={total}
+        roles={roles}
+        roleFilters={roleFilters}
+        onRoleFilterChange={changeRoleFilter}
       />
       <Card className="overflow-clip p-0" style={{ '--role-count': roles.length }} role="region" aria-label="Permisos por módulo y rol">
         <div className={`hidden border-b border-border bg-table-head text-size-12 font-bold text-ink-soft ${GRID_COLUMNS}`}>
           <div className="px-4 py-2.5">Módulo y permiso</div>
           {roles.map((role) => (
             <div key={role.id} className={cn('px-2 py-2.5 text-center', role.id === person?.role && 'bg-accent-soft text-ink')}>
-              {role.label}
+              <span className="flex flex-col items-center gap-0.5">
+                {role.label}
+                <RolePermissionFilter role={role} selected={roleFilters[role.id]} onChange={(value) => changeRoleFilter(role.id, value)} />
+              </span>
               {role.id === person?.role && <StatusPill tone="accent" className="mt-1 block">Su rol</StatusPill>}
             </div>
           ))}
@@ -189,7 +200,7 @@ function PermissionsGrid({ catalog, grid }) {
           <EmptyState
             icon={<SearchX className="mx-auto size-6 text-ink-faint" aria-hidden="true" />}
             title="No hay permisos que coincidan"
-            description="Probá con otra palabra o quitá los filtros de módulo y rol."
+            description="Probá con otra palabra o quitá los filtros de módulo o de rol."
             action={
               <Button className="min-h-11 md:min-h-8" type="button" variant="outline" onClick={clearFilters}>
                 Limpiar filtros
