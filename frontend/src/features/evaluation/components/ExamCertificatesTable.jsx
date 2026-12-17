@@ -111,6 +111,7 @@ export function ExamCertificatesTable({ candidates, selected, busy, canRevoke, d
   const columns = columnsFor({ selected, busy, canRevoke, downloadingId, onToggle, onRevoke, onDownload });
   return (
     <DataTable
+      pageSize={null}
       columns={columns}
       data={candidates}
       getRowId={(row) => String(row.registrationId)}

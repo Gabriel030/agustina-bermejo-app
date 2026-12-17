@@ -1,12 +1,11 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { Info } from 'lucide-react';
+import { Info, Inbox } from 'lucide-react';
 import { PageContainer } from '@/components/PageContainer';
 import { Card } from '@/components/Card';
 import { StatusPill } from '@/components/StatusPill';
 import { EmptyState } from '@/components/EmptyState';
 import { Buscador } from '@/components/Buscador';
-import { Paginador } from '@/components/Paginador';
 import { TabCount } from '@/components/TabCount';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -246,7 +245,7 @@ function PendingList({ basePath }) {
             />
           ) : (
             <EmptyState
-              icon="📥"
+              icon={Inbox}
               title="No hay solicitudes por revisar"
               description="Cuando alguien pida inscribirse a una carrera, la vas a ver acá y en tus notificaciones."
             />
@@ -307,6 +306,8 @@ function HistoryList({ basePath }) {
         <Buscador value={searchInput} onChange={setSearchInput} placeholder="Buscar por alumno o DNI" ariaLabel="Buscar por alumno o DNI" className="min-h-11 flex-1 md:flex-none" />
       </div>
       <DataTable
+        pagination={{ page, totalPages, totalCount: history.data?.totalElements ?? 0 }}
+        onPageChange={setPage}
         columns={columns}
         data={items}
         getRowId={(application) => String(application.id)}
@@ -335,7 +336,6 @@ function HistoryList({ basePath }) {
           )
         }
       />
-      <Paginador page={page} totalPages={totalPages} onChange={setPage} />
     </div>
   );
 }

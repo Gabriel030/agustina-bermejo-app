@@ -71,16 +71,14 @@ function useRuns(runs) {
 }
 
 describe('BillingRunsPage', () => {
-  it('shows a failing step in red with its reason and counts the nights with errors in the tab badge', async () => {
+  it('shows a failing step in red with its reason and has no single-tab strip', async () => {
     useRuns([night(), failingNight]);
     server.use(http.get(`${API}/billing-runs/11/steps/ACCOUNT_CONSISTENCY/items`, () => HttpResponse.json([heldAccountItem])));
     const user = userEvent.setup();
     renderWithProviders(<BillingRunsPage />);
 
-    const tab = await screen.findByRole('tab', { name: /Procesos nocturnos/ });
-    expect(await within(tab).findByText('1')).toHaveAttribute('data-slot', 'tab-count');
-
-    await user.click(screen.getByRole('combobox', { name: 'Noche' }));
+    await user.click(await screen.findByRole('combobox', { name: 'Noche' }));
+    expect(screen.queryByRole('tab')).not.toBeInTheDocument();
     await user.click(await screen.findByRole('option', { name: /27\/10\/2026/ }));
 
     const row = (await screen.findByText('Consistencia de cuentas')).closest('tr');
@@ -115,6 +113,45 @@ describe('BillingRunsPage', () => {
 
     expect(await screen.findByText('Consistencia de cuentas')).toBeInTheDocument();
     expect(listCalls).toBe(1);
+  });
+
+  it('pages the nights by 10 and lists only the current page in the selector', async () => {
+    const nights = Array.from({ length: 60 }, (_, index) => night({ id: 100 + index, businessDate: `2026-09-${String((index % 28) + 1).padStart(2, '0')}`, steps: [step({ id: 500 + index })] }));
+    useRuns(nights);
+    const user = userEvent.setup();
+    renderWithProviders(<BillingRunsPage />);
+
+    expect(await screen.findByText('Mostrando 1–10 de 60')).toBeInTheDocument();
+    await user.click(screen.getByRole('combobox', { name: 'Noche' }));
+    expect(await screen.findAllByRole('option')).toHaveLength(10);
+    await user.keyboard('{Escape}');
+
+    await user.click(screen.getByRole('button', { name: /Siguiente/ }));
+
+    expect(await screen.findByText('Mostrando 11–20 de 60')).toBeInTheDocument();
+  });
+
+  it('does not show the nights pager when they fit in one page', async () => {
+    useRuns([night(), failingNight]);
+    renderWithProviders(<BillingRunsPage />);
+
+    await screen.findByText('Sincronización con pasarelas');
+
+    expect(screen.queryByRole('button', { name: /Siguiente/ })).not.toBeInTheDocument();
+  });
+
+  it('pages the skipped and failed items of a step by 10', async () => {
+    useRuns([failingNight]);
+    const items = Array.from({ length: 30 }, (_, index) => ({ ...heldAccountItem, id: 1000 + index, subjectId: index + 1 }));
+    server.use(http.get(`${API}/billing-runs/11/steps/ACCOUNT_CONSISTENCY/items`, () => HttpResponse.json(items)));
+    const user = userEvent.setup();
+    renderWithProviders(<BillingRunsPage />);
+
+    await user.click((await screen.findAllByRole('button', { name: 'Ver omitidos y con error' }))[0]);
+
+    expect(await screen.findByText('Mostrando 1–10 de 30')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /Siguiente/ }));
+    expect(await screen.findByText('Mostrando 11–20 de 30')).toBeInTheDocument();
   });
 
   it('labels the annual upfront expiry step and its failed requests', async () => {

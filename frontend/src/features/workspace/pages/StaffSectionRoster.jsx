@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
-import { ClipboardList, FileCheck2, Megaphone } from 'lucide-react';
+import { ClipboardList, FileCheck2, Megaphone, TriangleAlert, Users, SearchX } from 'lucide-react';
 import { PageContainer } from '@/components/PageContainer';
 import { PageTitle } from '@/components/PageTitle';
 import { Card } from '@/components/Card';
@@ -192,7 +192,7 @@ export function StaffSectionRoster() {
       ) : isError ? (
         <Card className="p-6">
           <EmptyState
-            icon="⚠️"
+            icon={TriangleAlert}
             title="No se pudieron cargar los inscriptos"
             description="Revisá tu conexión e intentá de nuevo."
             action={<Button variant="outline" onClick={() => refetch()}>Reintentar</Button>}
@@ -201,7 +201,7 @@ export function StaffSectionRoster() {
       ) : !total ? (
         <Card className="p-6">
           <EmptyState
-            icon="👥"
+            icon={Users}
             title="Esta comisión todavía no tiene inscriptos"
             description="Cuando se inscriba el primer alumno va a aparecer acá."
           />
@@ -232,7 +232,7 @@ export function StaffSectionRoster() {
               minWidth={520}
               initialColumnVisibility={{ exceedsAbsenceLimit: false }}
               onRowClick={(entry) => navigate(`${basePath}/alumnos/${entry.studentId}`)}
-              emptyState={<EmptyState icon="🔎" title="Sin resultados" description="Probá con otro filtro o búsqueda." />}
+              emptyState={<EmptyState icon={SearchX} title="Sin resultados" description="Probá con otro filtro o búsqueda." />}
             />
           </Card>
         </>

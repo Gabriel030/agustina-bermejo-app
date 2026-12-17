@@ -507,7 +507,7 @@ export function AdministrativoSubjects() {
 
   return (
     <PageContainer title="Gestión académica" action={accionBoton}>
-      <AcademicManagementHome onViewAllPublishedPrograms={() => handleSectionChange('oferta')} />
+      <AcademicManagementHome onViewAllPublishedPrograms={() => handleSectionChange('oferta')} showNewSubject={section === 'oferta'} />
       <Card className="p-4">
         <div className="mb-4 flex flex-col gap-3">
           <Tabs value={section} onValueChange={handleSectionChange}>

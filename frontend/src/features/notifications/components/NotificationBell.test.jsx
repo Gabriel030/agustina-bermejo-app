@@ -37,6 +37,16 @@ describe('NotificationBell', () => {
     expect(await screen.findByRole('button', { name: 'Notificaciones, 2 sin leer' })).toBeInTheDocument();
   });
 
+  it('shows a single dot and no counter badge when there are many unread', async () => {
+    server.use(unreadCount(12), http.get(`${API}/me/notifications`, () => HttpResponse.json(pageOf([]))));
+    renderWithProviders(<NotificationBell />);
+
+    const bell = await screen.findByRole('button', { name: 'Notificaciones, 12 sin leer' });
+    expect(bell.querySelectorAll('[data-testid="bell-unread-indicator"]')).toHaveLength(1);
+    expect(bell).not.toHaveTextContent('9+');
+    expect(bell).not.toHaveTextContent('12');
+  });
+
   it('is named just Notificaciones when everything is read', async () => {
     server.use(http.get(`${API}/me/notifications`, () => HttpResponse.json(pageOf([]))));
     renderWithProviders(<NotificationBell />);

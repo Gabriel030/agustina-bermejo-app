@@ -1,6 +1,7 @@
+import { Receipt } from 'lucide-react';
 import { useCallback, useMemo, useState } from 'react';
 import { useParams } from 'react-router-dom';
-import { Lock } from 'lucide-react';
+import { ReadOnlyNotice } from '@/components/ReadOnlyNotice';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/Card';
 import { EmptyState } from '@/components/EmptyState';
@@ -18,7 +19,6 @@ import { useMyPermissions } from '@/hooks/useMyPermissions';
 import { BudgetUsageBar, BudgetUsageLegend } from '@/features/crm/components/BudgetUsageBar';
 import { EditLimitDialog } from '@/features/crm/components/BudgetDialogs';
 import { CrmNoAccess } from '@/features/crm/components/CrmNoAccess';
-import { CrmNotice } from '@/features/crm/components/CrmNotice';
 import { useBudgetEntries, useBudgetEntryFacets, useDiscountBudget } from '@/features/crm/hooks/useDiscountBudgets';
 import { useGridUrlState } from '@/features/crm/hooks/useGridUrlState';
 import {
@@ -138,7 +138,7 @@ export function PresupuestoDetalle() {
       action={<Button variant="outline" className="max-md:h-11" onClick={clearFilters}>Limpiar todos los filtros</Button>}
     />
   ) : (
-    <EmptyState icon="🧾" title="Todavía no hay movimientos" description="Las reservas, los consumos y las liberaciones de este presupuesto aparecen acá." />
+    <EmptyState icon={Receipt} title="Todavía no hay movimientos" description="Las reservas, los consumos y las liberaciones de este presupuesto aparecen acá." />
   );
 
   let body;
@@ -156,9 +156,7 @@ export function PresupuestoDetalle() {
     body = (
       <>
         {!canManage && (
-          <CrmNotice icon={Lock}>
-            <span>Tu rol puede ver este presupuesto pero no modificarlo. Los botones de acción están deshabilitados; pedí acceso a un Director.</span>
-          </CrmNotice>
+          <ReadOnlyNotice>Tu rol puede ver este presupuesto pero no modificarlo. Los botones de acción están deshabilitados; pedí acceso a un Director.</ReadOnlyNotice>
         )}
         {budget.data ? <Summary budget={budget.data} /> : <Skeleton className="h-40 w-full" />}
         <Card className="flex flex-col gap-3 p-3 md:p-4">

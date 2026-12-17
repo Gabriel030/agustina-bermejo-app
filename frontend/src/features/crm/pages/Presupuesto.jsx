@@ -1,6 +1,7 @@
+import { Wallet } from 'lucide-react';
 import { useCallback, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { Lock } from 'lucide-react';
+import { ReadOnlyNotice } from '@/components/ReadOnlyNotice';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select';
@@ -18,7 +19,6 @@ import { useMyPermissions } from '@/hooks/useMyPermissions';
 import { BudgetUsageBar, BudgetUsageLegend } from '@/features/crm/components/BudgetUsageBar';
 import { CreateBudgetDialog, EditLimitDialog } from '@/features/crm/components/BudgetDialogs';
 import { CrmNoAccess } from '@/features/crm/components/CrmNoAccess';
-import { CrmNotice } from '@/features/crm/components/CrmNotice';
 import { useDiscountBudgetFacets, useDiscountBudgets } from '@/features/crm/hooks/useDiscountBudgets';
 import { useGridUrlState } from '@/features/crm/hooks/useGridUrlState';
 import {
@@ -204,7 +204,7 @@ export function Presupuesto() {
     />
   ) : (
     <EmptyState
-      icon="💰"
+      icon={Wallet}
       title="Todavía no hay presupuestos cargados"
       description={canManage ? 'Cargá el tope de cada categoría para este trimestre.' : 'Cuando Dirección cargue los topes de este trimestre van a aparecer acá.'}
     />
@@ -249,9 +249,7 @@ export function Presupuesto() {
       ) : (
         <>
           {!canManage && (
-            <CrmNotice icon={Lock}>
-              <span>Tu rol puede ver esta pantalla pero no gestionarla. Los botones de acción están deshabilitados; pedí acceso a un Director.</span>
-            </CrmNotice>
+            <ReadOnlyNotice>Tu rol puede ver esta pantalla pero no gestionarla. Los botones de acción están deshabilitados; pedí acceso a un Director.</ReadOnlyNotice>
           )}
           <Kpis totals={totals} ready={Boolean(scope.data)} isFetching={scope.isFetching} />
           <Card className="flex flex-col gap-3 p-3 md:p-4">

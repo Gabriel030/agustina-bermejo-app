@@ -30,6 +30,13 @@ function renderList(route = '/preceptor/inscripciones/listas-de-espera') {
 }
 
 describe('ListasDeEspera', () => {
+  it('leaves the breadcrumb to the role shell', () => {
+    renderList();
+
+    expect(screen.getByRole('heading', { level: 1, name: 'Listas de espera' })).toBeInTheDocument();
+    expect(screen.queryByRole('navigation', { name: 'Ruta de navegación' })).not.toBeInTheDocument();
+  });
+
   it('shows each queue as a card with the name as title on a phone', async () => {
     vi.mocked(useMediaQuery).mockReturnValue(true);
     server.use(http.get(`${API}/waitlists`, () => HttpResponse.json({ items: queues, page: 0, size: 20, totalElements: 2 })));

@@ -191,3 +191,14 @@ export function receiptFileError(file) {
   }
   return null;
 }
+
+export function latestReceiptByInvoice(receipts) {
+  const latest = new Map();
+  for (const receipt of receipts ?? []) {
+    const current = latest.get(receipt.invoiceId);
+    if (!current || receipt.uploadedAt > current.uploadedAt) {
+      latest.set(receipt.invoiceId, receipt);
+    }
+  }
+  return latest;
+}

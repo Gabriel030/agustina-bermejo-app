@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { screen, within } from '@testing-library/react';
+import { useLocation } from 'react-router-dom';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { server } from '@/test/mocks/server';
@@ -39,6 +40,10 @@ function serve(sections, configs = [], progressList = []) {
   );
 }
 
+function LocationProbe() {
+  return <output data-testid="location">{useLocation().pathname}</output>;
+}
+
 describe('DocenteMisComisiones', () => {
   beforeEach(() => {
     vi.useFakeTimers({ toFake: ['Date'] });
@@ -60,6 +65,15 @@ describe('DocenteMisComisiones', () => {
     expect(row).toHaveTextContent('Próximo: 1er parcial · 14/10');
     expect(row).toHaveTextContent('2 recursan');
     expect(row).toHaveTextContent('Al día');
+  });
+
+  it('showsTheCurrentAndHistoryTabsAsACompactLineStrip', async () => {
+    serve([section(1, 'Pedagogía')], [config(1, 'APPROVED')]);
+
+    renderWithProviders(<DocenteMisComisiones />);
+
+    expect(await screen.findByRole('tablist')).toHaveAttribute('data-variant', 'line');
+    expect(screen.getByRole('tab', { name: /En curso/ })).not.toHaveClass('flex-1');
   });
 
   it('separatesPastAndClosedSectionsIntoHistory', async () => {
@@ -104,6 +118,33 @@ describe('DocenteMisComisiones', () => {
     expect(screen.queryByRole('link', { name: 'Materia 11 · Comisión A' })).not.toBeInTheDocument();
   });
 
+  it('showsTheRangeFooterAndAChevronOnEveryClickableRow', async () => {
+    serve(Array.from({ length: 11 }, (_, index) => section(index + 1, `Materia ${String(index + 1).padStart(2, '0')}`)));
+
+    const { container } = renderWithProviders(<DocenteMisComisiones />);
+
+    await screen.findByRole('link', { name: 'Materia 01 · Comisión A' });
+    expect(screen.getByRole('status')).toHaveTextContent('Mostrando 1–10 de 11');
+    expect(container.querySelectorAll('tbody tr svg.lucide-chevron-right')).toHaveLength(10);
+  });
+
+  it('opensTheSectionWhenTheRowIsClicked', async () => {
+    serve([section(1, 'Pedagogía')]);
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+
+    renderWithProviders(
+      <>
+        <DocenteMisComisiones />
+        <LocationProbe />
+      </>,
+    );
+
+    const row = (await screen.findByRole('link', { name: 'Pedagogía · Comisión A' })).closest('tr');
+    await user.click(within(row).getByText('Lun 18:00 · Aula 3'));
+
+    expect(screen.getByTestId('location')).toHaveTextContent('/docente/mis-comisiones/1');
+  });
+
   it('listsSectionsNeedingAttentionFirstWithTheirAction', async () => {
     serve(
       [section(1, 'Al día'), section(2, 'Rechazada'), section(3, 'Vencida')],
@@ -115,7 +156,7 @@ describe('DocenteMisComisiones', () => {
 
     renderWithProviders(<DocenteMisComisiones />);
 
-    expect(await screen.findByText('2 requieren tu atención')).toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: 'Requieren atención 2' })).toBeInTheDocument();
     const links = screen.getAllByRole('link', { name: / · Comisión A$/ });
     expect(links.map((link) => link.textContent)).toEqual([
       'Vencida · Comisión A',
@@ -159,6 +200,25 @@ describe('DocenteMisComisiones', () => {
     expect(await screen.findByText('Todavía no tenés comisiones para mostrar')).toBeInTheDocument();
   });
 
+  it('filtersTheCurrentSectionsWithTheAttentionSegments', async () => {
+    const user = userEvent.setup();
+    serve([section(1, 'Al día'), section(2, 'Rechazada')], [config(2, 'REJECTED', { rejectionReason: 'Falta una fecha' })]);
+
+    renderWithProviders(<DocenteMisComisiones />);
+
+    expect(await screen.findByRole('button', { name: 'Todas 2' })).toHaveAttribute('aria-pressed', 'true');
+    await user.click(screen.getByRole('button', { name: 'Requieren atención 1' }));
+    expect(screen.getAllByRole('link', { name: / · Comisión A$/ }).map((link) => link.textContent)).toEqual(['Rechazada · Comisión A']);
+    await user.click(screen.getByRole('button', { name: 'Al día 1' }));
+    expect(screen.getAllByRole('link', { name: / · Comisión A$/ }).map((link) => link.textContent)).toEqual(['Al día · Comisión A']);
+  });
+
+  it('showsTheSubtitleWithTheCurrentYear', async () => {
+    serve([section(1, 'Materia')]);
+    renderWithProviders(<DocenteMisComisiones />);
+    expect(await screen.findByText('Tus comisiones del ciclo 2026. Entrá a una para pasar lista o cargar notas.')).toBeInTheDocument();
+  });
+
   it('showsUnpublishedGradesWithTheirActionAndCountsThemAsAttention', async () => {
     serve(
       [section(1, 'Con notas'), section(2, 'Al día')],
@@ -168,7 +228,7 @@ describe('DocenteMisComisiones', () => {
 
     renderWithProviders(<DocenteMisComisiones />);
 
-    expect(await screen.findByText('1 requiere tu atención')).toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: 'Requieren atención 1' })).toBeInTheDocument();
     const row = screen.getByRole('link', { name: 'Con notas · Comisión A' }).closest('tr');
     expect(row).toHaveTextContent('Notas sin publicar');
     expect(row).toHaveTextContent('1er parcial · 22 notas');
@@ -217,7 +277,7 @@ describe('DocenteMisComisiones', () => {
 
     renderWithProviders(<DocenteMisComisiones />);
 
-    expect(await screen.findByText('4 requieren tu atención')).toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: 'Requieren atención 4' })).toBeInTheDocument();
     const links = screen.getAllByRole('link', { name: / · Comisión A$/ });
     expect(links.map((link) => link.textContent)).toEqual([
       'Rechazada · Comisión A',

@@ -1,5 +1,4 @@
 import { Link, useSearchParams } from 'react-router-dom';
-import { Breadcrumb } from '@/components/Breadcrumb';
 import { PageContainer } from '@/components/PageContainer';
 import { Button } from '@/components/ui/button';
 import { CatalogHero } from '@/features/enrollment/components/CatalogHero';
@@ -18,8 +17,7 @@ const MY_APPLICATIONS_TAB = 'mis-solicitudes';
 
 function MyApplicationsView() {
   return (
-    <PageContainer title="Mis solicitudes">
-      <Breadcrumb items={[{ label: 'Oferta académica', to: CATALOG_PATH }, { label: 'Mis solicitudes' }]} />
+    <PageContainer title="Mis solicitudes" breadcrumb={[{ label: 'Oferta académica', to: CATALOG_PATH }, { label: 'Mis solicitudes' }]}>
       <TabMisSolicitudes />
     </PageContainer>
   );
@@ -44,8 +42,8 @@ function OfferingView({ filters }) {
           <Link to={`${CATALOG_PATH}?tab=${MY_APPLICATIONS_TAB}`}>Mis solicitudes</Link>
         </Button>
       }
+      breadcrumb={filtered ? crumbs : undefined}
     >
-      {filtered && <Breadcrumb items={crumbs} />}
       {!filtered && status === 'ready' && <CatalogHero items={items} />}
       <OfferingResults
         status={status}

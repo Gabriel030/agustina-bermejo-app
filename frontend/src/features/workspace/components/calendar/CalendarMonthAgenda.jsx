@@ -1,3 +1,4 @@
+import { CalendarDays } from 'lucide-react';
 import { EmptyState } from '@/components/EmptyState';
 import { CalendarAgendaRow } from '@/features/workspace/components/calendar/CalendarAgendaRow';
 import { formatAgendaDayTitle } from '@/features/workspace/lib/studentCalendar';
@@ -5,7 +6,7 @@ import { formatAgendaDayTitle } from '@/features/workspace/lib/studentCalendar';
 export function CalendarMonthAgenda({ monthDays, eventsByDay, todayKey, onSelectEvent }) {
   const daysWithEvents = monthDays.filter((key) => eventsByDay.has(key));
   if (daysWithEvents.length === 0) {
-    return <EmptyState icon="🗓️" title="Sin eventos este mes" description="Probá con otro mes o revisá los filtros." />;
+    return <EmptyState icon={CalendarDays} title="Sin eventos este mes" description="Probá con otro mes o revisá los filtros." />;
   }
   return (
     <div className="flex flex-col gap-4">

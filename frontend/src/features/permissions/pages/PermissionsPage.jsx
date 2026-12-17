@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { Lock, SearchX } from 'lucide-react';
+import { Lock, SearchX, FolderOpen } from 'lucide-react';
 import { toast } from '@/components/ui/toast-store';
 import { describeMutationFailure } from '@/api/mutationErrorPolicy';
 import { EmptyState } from '@/components/EmptyState';
@@ -27,7 +27,7 @@ import { usePermissionDraft } from '@/features/permissions/hooks/usePermissionDr
 import { useStaffDirectory, useStaffPerson } from '@/features/permissions/hooks/useStaffDirectory';
 import { useSavePermissionChanges } from '@/features/permissions/hooks/useSavePermissionChanges';
 import { peopleByRole } from '@/features/permissions/lib/roleChange';
-import { DIRECTOR_ROLE, GRID_FORBIDDEN_CODE, describeChangeCount, permissionMatches, rolesPresentIn } from '@/features/permissions/lib/permissionGrid';
+import { GRID_FORBIDDEN_CODE, describeChangeCount, permissionMatches, rolesPresentIn } from '@/features/permissions/lib/permissionGrid';
 
 const PAGE_TITLE = 'Roles y permisos';
 const PAGE_DESCRIPTION = 'Definí qué puede hacer cada rol en cada módulo. Cada cambio pide un motivo y queda en el registro de auditoría.';
@@ -54,7 +54,6 @@ function PermissionsSkeleton() {
 function PermissionsGrid({ catalog, grid }) {
   const [query, setQuery] = useState('');
   const [moduleFilter, setModuleFilter] = useState('');
-  const [roleFilter, setRoleFilter] = useState([]);
   const [openModules, setOpenModules] = useState(() => new Set());
   const [reviewing, setReviewing] = useState(false);
   const [saveError, setSaveError] = useState(null);
@@ -73,9 +72,7 @@ function PermissionsGrid({ catalog, grid }) {
   const catalogIndex = useMemo(() => new Map(catalog.modules.flatMap((module) => module.permissions.map((permission) => [permission.code, { ...permission, module: module.module }]))), [catalog]);
   const total = catalogIndex.size;
   const searching = query.trim() !== '';
-  const gridRoles = useMemo(() => rolesPresentIn(grid), [grid]);
-  const filterableRoles = gridRoles.filter((role) => role.id !== DIRECTOR_ROLE);
-  const roles = roleFilter.length ? gridRoles.filter((role) => roleFilter.includes(role.id)) : gridRoles;
+  const roles = useMemo(() => rolesPresentIn(grid), [grid]);
 
   const viewPermissionsOf = (target) => {
     setSearchParams({ persona: String(target.id) });
@@ -99,11 +96,9 @@ function PermissionsGrid({ catalog, grid }) {
       else next.add(module);
       return next;
     });
-  const toggleRole = (roleId) => setRoleFilter((current) => (current.includes(roleId) ? current.filter((id) => id !== roleId) : [...current, roleId]));
   const clearFilters = () => {
     setQuery('');
     setModuleFilter('');
-    setRoleFilter([]);
   };
 
   const closeReview = () => {
@@ -157,14 +152,10 @@ function PermissionsGrid({ catalog, grid }) {
       {person && personRoleChanged && <AffectedPeopleNotice roleId={person.role} people={staffByRole.get(person.role) ?? []} />}
       <PermissionToolbar
         modules={catalog.modules}
-        filterableRoles={filterableRoles}
         query={query}
         onQueryChange={setQuery}
         moduleFilter={moduleFilter}
         onModuleFilterChange={setModuleFilter}
-        roleFilter={roleFilter}
-        onToggleRole={toggleRole}
-        onClearRoles={() => setRoleFilter([])}
         allOpen={allOpen}
         onToggleAll={() => setOpenModules(allOpen ? new Set() : new Set(catalog.modules.map((module) => module.module)))}
         shown={shown}
@@ -289,7 +280,7 @@ export function PermissionsPage() {
   } else if (!catalogQuery.data.modules.length) {
     body = (
       <Card className="flex flex-1 flex-col p-12">
-        <EmptyState icon="🗂️" title="Todavía no hay permisos cargados" description="El catálogo de permisos está vacío. Cuando el sistema lo cargue, vas a poder asignar permisos a cada rol desde esta pantalla, en la pestaña «Por rol»." />
+        <EmptyState icon={FolderOpen} title="Todavía no hay permisos cargados" description="El catálogo de permisos está vacío. Cuando el sistema lo cargue, vas a poder asignar permisos a cada rol desde esta pantalla, en la pestaña «Por rol»." />
       </Card>
     );
   } else {

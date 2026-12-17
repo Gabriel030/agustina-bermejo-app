@@ -38,10 +38,10 @@ function term(id, overrides = {}) {
   };
 }
 
-function renderUpcomingEvents() {
+function renderUpcomingEvents(role = 'director') {
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   const wrapper = ({ children }) => <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>;
-  return renderHook(() => useUpcomingEvents('director'), { wrapper }).result;
+  return renderHook(() => useUpcomingEvents(role), { wrapper }).result;
 }
 
 function serve({ boards = [], holidays = [], terms = [], failing = [], repeatHolidaysForEveryYear = false } = {}) {
@@ -94,6 +94,16 @@ describe('useUpcomingEvents', () => {
       'Abre inscripción · Primer cuatrimestre',
     ]);
     expect(card.events.map((event) => event.to)).toEqual(['/director/mesas-de-examen', null, '/director/mesas-de-examen']);
+  });
+
+  it('points the calendar link at the role calendar and omits it for roles without one', async () => {
+    serve();
+    const director = await settledCard(renderUpcomingEvents('director'));
+    const preceptor = await settledCard(renderUpcomingEvents('preceptor'));
+    const teacher = await settledCard(renderUpcomingEvents('docente'));
+    expect(director.calendarTo).toBe('/director/oferta-academica/calendario');
+    expect(preceptor.calendarTo).toBe('/preceptor/oferta-academica/calendario');
+    expect(teacher.calendarTo).toBeUndefined();
   });
 
   it('keeps an event on day 30 of the window and drops one on day 31', async () => {

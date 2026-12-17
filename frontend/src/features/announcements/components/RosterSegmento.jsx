@@ -1,7 +1,7 @@
+import { TriangleAlert } from 'lucide-react';
 import { DataTable } from '@/components/table/DataTable';
 import { Buscador } from '@/components/Buscador';
 import { EmptyState } from '@/components/EmptyState';
-import { Paginador } from '@/components/Paginador';
 import { Skeleton } from '@/components/Skeleton';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { nombreDeInstancia } from '@/lib/avisos';
@@ -74,7 +74,7 @@ export function RosterSegmento({ abierto, titulo, descripcion, destinatarios, se
 
         {isLoading && <Skeleton className="h-32" />}
 
-        {isError && <EmptyState icon="⚠️" title="No pudimos cargar los destinatarios" />}
+        {isError && <EmptyState icon={TriangleAlert} title="No pudimos cargar los destinatarios" />}
 
         {!isLoading && !isError && lista.length === 0 && paginacion?.termino && (
           <EmptyState title="Ningún destinatario coincide con la búsqueda" />
@@ -90,6 +90,8 @@ export function RosterSegmento({ abierto, titulo, descripcion, destinatarios, se
         {!isLoading && !isError && lista.length > 0 && (
           <div className="max-h-80 overflow-auto rounded-card border border-border">
             <DataTable
+              pagination={paginacion ? { page: paginacion.pagina, totalPages: paginacion.totalPaginas, totalCount: paginacion.total } : undefined}
+              onPageChange={paginacion?.onCambiarPagina}
               columns={columnasDeRoster}
               data={lista}
               getRowId={(alumno) => String(alumno.studentId)}
@@ -99,9 +101,6 @@ export function RosterSegmento({ abierto, titulo, descripcion, destinatarios, se
           </div>
         )}
 
-        {paginacion && (
-          <Paginador page={paginacion.pagina} totalPages={paginacion.totalPaginas} onChange={paginacion.onCambiarPagina} />
-        )}
       </DialogContent>
     </Dialog>
   );

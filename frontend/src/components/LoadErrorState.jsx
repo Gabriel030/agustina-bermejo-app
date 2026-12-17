@@ -18,7 +18,7 @@ export function LoadErrorState({ error, onRetry, resource = 'los datos', backTo,
   );
   const content = (
     <EmptyState
-      icon={forbidden ? '🔒' : '⚠️'}
+      variant={forbidden ? 'forbidden' : 'error'}
       title={forbidden ? 'No tenés acceso a esta pantalla' : notFound ? 'No encontramos lo que buscabas' : `No pudimos cargar ${resource}`}
       description={
         forbidden
@@ -32,7 +32,7 @@ export function LoadErrorState({ error, onRetry, resource = 'los datos', backTo,
   );
   if (bare) return <div role="alert">{content}</div>;
   return (
-    <Card className="flex flex-1 flex-col p-12" role="alert">
+    <Card className="flex flex-1 flex-col" role="alert">
       {content}
     </Card>
   );

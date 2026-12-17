@@ -8,6 +8,7 @@ import { cn } from '@/lib/utils';
 import { Breadcrumb } from '@/components/Breadcrumb';
 import { TopHeader } from '@/components/TopHeader';
 import { useBreadcrumb } from '@/hooks/useBreadcrumb';
+import { composeMenuTrail } from '@/routes/menuTrail';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
 import { ErrorFallback } from '@/components/ErrorFallback';
 import { SkipToContent } from '@/components/SkipToContent';
@@ -51,7 +52,7 @@ function useFocusHeadingOnNavigation(mainRef, pathname, focusOnMount) {
 
 // Estructura compartida por los 5 layouts de rol: sidebar + área de contenido.
 // Lo que varía por rol (título, ítems de nav) lo define cada *Layout.jsx.
-export function RoleShell({ titulo, items, groups, topNav = false }) {
+export function RoleShell({ titulo, items, groups, approvalsTo, topNav = false }) {
   const location = useLocation();
   // useOutlet() (no <Outlet /> directo): captura el elemento ya resuelto de la
   // ruta actual en esta pasada de render. Con <Outlet /> puesto directo dentro
@@ -62,7 +63,8 @@ export function RoleShell({ titulo, items, groups, topNav = false }) {
   // la pantalla vieja saliendo y el otro la nueva entrando.
   const element = useOutlet();
   const breakpoint = topNavBreakpointFor(topNav);
-  const breadcrumbItems = useBreadcrumb();
+  const detailTrail = useBreadcrumb();
+  const breadcrumbItems = composeMenuTrail(groups, location.pathname, detailTrail);
   const mainRef = useRef(null);
   const { usuario } = useAuth();
   const isDirector = Boolean(usuario?.roles?.includes('DIRECTOR'));
@@ -84,14 +86,14 @@ export function RoleShell({ titulo, items, groups, topNav = false }) {
     // no a una bottom tab bar — decisión revisada con el usuario (ver docs/context/frontend.md).
     <div className={cn('flex h-screen flex-col gap-(--shell-gap) overflow-hidden p-(--shell-pad)', !topNav && 'lg:flex-row')}>
       <SkipToContent />
-      {topNav ? <TopNav titulo={titulo} items={items} groups={groups} breakpoint={breakpoint} /> : <Sidebar titulo={titulo} items={items} groups={groups} />}
+      {topNav ? <TopNav titulo={titulo} items={items} groups={groups} approvalsTo={approvalsTo} breakpoint={breakpoint} /> : <Sidebar titulo={titulo} items={items} groups={groups} />}
       {/* Columna de contenido junto al Sidebar, en mobile y desktop por igual —
           apila TopHeader arriba de <main>. Antes este wrapper colapsaba con
           lg:contents porque solo contenía <main>; con TopHeader también
           persistiendo en desktop, colapsarlo lo deja como columna angosta
           suelta en el flex-row de arriba en vez de ocupar el resto del ancho. */}
       <div className="flex min-w-0 flex-1 flex-col gap-(--shell-gap) overflow-hidden">
-        <TopHeader titulo={titulo} items={items} groups={groups} breakpoint={breakpoint} className={topNav ? breakpoint.mobileHidden : undefined} />
+        <TopHeader titulo={titulo} items={items} groups={groups} approvalsTo={approvalsTo} showName={!topNav} breakpoint={breakpoint} className={topNav ? breakpoint.mobileHidden : undefined} />
         <SystemBar />
         <LegalNoticeBanner />
         {/* min-w-0: sin esto, un flex item no se achica más allá del ancho
@@ -114,7 +116,7 @@ export function RoleShell({ titulo, items, groups, topNav = false }) {
               pantallas de un solo nivel (Inicio, placeholders, etc). max-w-[1248px]
               replica el ancho de PageContainer para que quede alineado con el
               contenido de abajo. */}
-          {breadcrumbItems.length > 0 && (
+          {breadcrumbItems.length > 1 && (
             <div className="mx-auto w-full max-w-[1248px] pb-3">
               <Breadcrumb items={breadcrumbItems} />
             </div>

@@ -2,7 +2,6 @@ import { useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { toast } from '@/components/ui/toast-store';
 import { PageContainer } from '@/components/PageContainer';
-import { Paginador } from '@/components/Paginador';
 import { EmptyState } from '@/components/EmptyState';
 import { StickyActionBar } from '@/components/StickyActionBar';
 import { Button } from '@/components/ui/button';
@@ -156,13 +155,14 @@ export function PreceptorCoverage() {
                 onToggleTarget={toggleTarget}
                 onToggleAllOnPage={toggleAllOnPage}
                 emptyState={emptyMessageFor({ status, kind, search: debouncedSearch })}
+                pagination={{ page, totalPages, totalCount: total }}
+                onPageChange={goToPage}
               />
               {total > 0 && (
                 <div className="flex flex-wrap items-center justify-between gap-3 text-size-13 text-ink-soft">
                   <span className="tabular-nums">
                     {total} {pluralize(total, 'resultado', 'resultados')} · {selectionSummary(selectedTargets.length)} en total
                   </span>
-                  <Paginador page={page} totalPages={totalPages} onChange={goToPage} />
                 </div>
               )}
             </div>

@@ -6,6 +6,7 @@ import { Home } from 'lucide-react';
 import { renderWithProviders } from '@/test/renderWithProviders';
 import { ThemeProvider } from '@/context/ThemeContext';
 import { RoleShell } from '@/layouts/RoleShell';
+import { groupMenuItems, menuItemsFor } from '@/routes/roleMenu';
 
 const session = vi.hoisted(() => ({ roles: ['DIRECTOR'] }));
 
@@ -55,6 +56,18 @@ describe('RoleShell', () => {
     expect(screen.queryByTestId('version-label')).not.toBeInTheDocument();
   });
 
+  it('hides the breadcrumb on a single level route', () => {
+    renderShell('/alumno/pagos');
+
+    expect(screen.queryByRole('navigation', { name: 'Ruta de navegación' })).not.toBeInTheDocument();
+  });
+
+  it('shows the breadcrumb on a route with two levels', () => {
+    renderShell('/alumno/pagos/notas-de-credito');
+
+    expect(screen.getByRole('navigation', { name: 'Ruta de navegación' })).toBeInTheDocument();
+  });
+
   it('shell wrapper reads the spacing variables', () => {
     const { container } = renderShell();
 
@@ -73,24 +86,11 @@ describe('RoleShell', () => {
     expect(screen.getByRole('main')).toHaveClass('scroll-pb-32');
   });
 
-  it('mobile header shows the page title', () => {
+  it('mobile header shows the brand mark instead of the page title', () => {
     renderShell();
 
-    const title = screen.getAllByText('Inicio').find((node) => node.className.includes('lg:hidden'));
-    expect(title).toBeDefined();
-  });
-
-  it('mobile header uses the singular closure title on the closure sheet', () => {
-    const items = [{ to: '/administrativo/cierres-de-comision', label: 'Cierres de comisión', icon: Home }];
-    renderWithProviders(
-      <ThemeProvider>
-        <RoleShell titulo="Administrativo" items={items} />
-      </ThemeProvider>,
-      { route: '/administrativo/cierre-de-comision/5' },
-    );
-
-    const title = screen.getAllByText('Cierre de comisión').find((node) => node.className.includes('lg:hidden'));
-    expect(title).toBeDefined();
+    const titles = screen.queryAllByText('Inicio').filter((node) => node.className.includes('lg:hidden'));
+    expect(titles).toHaveLength(0);
   });
 
   it('keeps the theme toggle out of the drawer', async () => {
@@ -169,12 +169,12 @@ describe('RoleShell', () => {
       expect(trigger.closest('.pt-4.px-4')).toHaveClass('min-[1220px]:hidden');
     });
 
-    it('wide top bar collapses the brand text and the user name until 2xl', () => {
+    it('top bar shows only the AB logo and the avatar initials without the user name', () => {
       renderTopBar('wide');
 
       const bar = screen.getByRole('navigation', { name: 'Principal' }).parentElement;
-      expect(bar.querySelector('[class*="max-2xl"]')).not.toBeNull();
-      expect(within(bar).getAllByText('Ana Perez').some((node) => node.className.includes('2xl:inline'))).toBe(true);
+      expect(within(bar).getByRole('link', { name: 'Ir al inicio' }).firstElementChild.className).toContain('[&>div:last-child]:hidden');
+      expect(within(bar).getByRole('button', { name: 'Mi cuenta' })).not.toHaveTextContent('Ana');
     });
 
     it('exposes a single main navigation', () => {
@@ -182,5 +182,28 @@ describe('RoleShell', () => {
 
       expect(screen.getAllByRole('navigation', { name: 'Principal' })).toHaveLength(1);
     });
+  });
+  it('shows Grupo > Pantalla from the role menu', () => {
+    renderWithProviders(
+      <ThemeProvider>
+        <RoleShell titulo="Administrativo" items={menuItemsFor('administrativo')} groups={groupMenuItems('administrativo', menuItemsFor('administrativo'))} topNav="wide" />
+      </ThemeProvider>,
+      { route: '/administrativo/crm/resumen' },
+    );
+
+    const trail = screen.getByRole('navigation', { name: 'Ruta de navegación' });
+    expect(within(trail).getByRole('link', { name: 'CRM' })).toHaveAttribute('href', '/administrativo/crm/resumen');
+    expect(within(trail).getByText('Resumen')).toBeInTheDocument();
+  });
+
+  it('shows no breadcrumb on Inicio of a role with groups', () => {
+    renderWithProviders(
+      <ThemeProvider>
+        <RoleShell titulo="Administrativo" items={menuItemsFor('administrativo')} groups={groupMenuItems('administrativo', menuItemsFor('administrativo'))} topNav="wide" />
+      </ThemeProvider>,
+      { route: '/administrativo/inicio' },
+    );
+
+    expect(screen.queryByRole('navigation', { name: 'Ruta de navegación' })).not.toBeInTheDocument();
   });
 });

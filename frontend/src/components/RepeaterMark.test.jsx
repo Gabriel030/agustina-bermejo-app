@@ -32,15 +32,23 @@ describe('RepeaterMark', () => {
     expect(screen.queryByText('2.º intento')).not.toBeInTheDocument();
   });
 
-  it('keeps the detail open when a click follows the hover', async () => {
+  it('does not open the detail on hover', async () => {
     const user = userEvent.setup();
     render(<RepeaterMark attemptNumber={2} />);
 
     await user.hover(screen.getByRole('button'));
-    expect(await screen.findByText('2.º intento')).toBeInTheDocument();
-    await user.click(screen.getByRole('button'));
 
-    expect(screen.getByText('2.º intento')).toBeInTheDocument();
+    expect(screen.queryByText('2.º intento')).not.toBeInTheDocument();
+  });
+
+  it('opens the detail with the keyboard', async () => {
+    const user = userEvent.setup();
+    render(<RepeaterMark attemptNumber={2} />);
+
+    await user.tab();
+    await user.keyboard('{Enter}');
+
+    expect(await screen.findByText('2.º intento')).toBeInTheDocument();
   });
 
   it('treats only attempts above one as repeaters', () => {

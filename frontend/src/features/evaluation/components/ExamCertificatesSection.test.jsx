@@ -33,6 +33,10 @@ function renderSection(role = 'docente') {
   return renderWithProviders(<ExamCertificatesSection mesaId={9} role={role} />);
 }
 
+function resultNotice() {
+  return screen.getAllByRole('status').find((node) => node.querySelector('[role="note"]')) ?? screen.getAllByRole('status')[0];
+}
+
 describe('ExamCertificatesSection', () => {
   beforeEach(() => {
     vi.clearAllMocks();
@@ -131,7 +135,7 @@ describe('ExamCertificatesSection', () => {
     await user.click(screen.getByRole('button', { name: 'Emitir constancias (1)' }));
     await user.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Emitir' }));
 
-    await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('1 emitida.'));
+    await waitFor(() => expect(resultNotice()).toHaveTextContent('1 emitida.'));
     expect(body).toEqual({ registrationIds: [59] });
   });
 
@@ -168,7 +172,7 @@ describe('ExamCertificatesSection', () => {
     await user.click(screen.getByRole('button', { name: 'Emitir constancias (1)' }));
     await user.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Emitir' }));
 
-    await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('Ana Paz: debe regularizar sus pagos y no se emitió.'));
+    await waitFor(() => expect(resultNotice()).toHaveTextContent('Ana Paz: debe regularizar sus pagos y no se emitió.'));
   });
 
   it.each(['docente', 'administrativo', 'director'])('downloads the PDF with the header filename for the %s', async (role) => {
@@ -272,8 +276,8 @@ describe('ExamCertificatesSection', () => {
     await user.click(screen.getByRole('button', { name: 'Emitir constancias (1)' }));
     await user.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Emitir' }));
 
-    await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('emitida'));
-    await waitFor(() => expect(screen.getByRole('status').firstElementChild).toHaveFocus());
+    await waitFor(() => expect(resultNotice()).toHaveTextContent('emitida'));
+    await waitFor(() => expect(resultNotice().firstElementChild).toHaveFocus());
   });
 
   it('moves the focus to the result notice after revoking', async () => {
@@ -285,8 +289,8 @@ describe('ExamCertificatesSection', () => {
     await user.type(within(dialog).getByPlaceholderText('Motivo'), 'Error en el DNI');
     await user.click(within(dialog).getByRole('button', { name: 'Revocar constancia' }));
 
-    await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('Constancia revocada.'));
-    await waitFor(() => expect(screen.getByRole('status').firstElementChild).toHaveFocus());
+    await waitFor(() => expect(resultNotice()).toHaveTextContent('Constancia revocada.'));
+    await waitFor(() => expect(resultNotice().firstElementChild).toHaveFocus());
   });
 
   it('selects every eligible student with the select all checkbox', async () => {
@@ -328,7 +332,7 @@ describe('ExamCertificatesSection', () => {
     expect(within(dialog).getByText('Emitir 1 constancia')).toBeInTheDocument();
     await user.click(within(dialog).getByRole('button', { name: 'Emitir' }));
 
-    await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('1 emitida.'));
+    await waitFor(() => expect(resultNotice()).toHaveTextContent('1 emitida.'));
     expect(body).toEqual({ registrationIds: [55] });
     expect(screen.getByRole('button', { name: 'Emitir constancias' })).toBeDisabled();
   });
@@ -358,8 +362,8 @@ describe('ExamCertificatesSection', () => {
     await user.click(screen.getByRole('button', { name: 'Emitir constancias (2)' }));
     await user.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Emitir' }));
 
-    await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('1 emitida, 1 omitida.'));
-    expect(screen.getByRole('status')).toHaveTextContent('Sofía Luna: ya no está inscripto y no se emitió.');
+    await waitFor(() => expect(resultNotice()).toHaveTextContent('1 emitida, 1 omitida.'));
+    expect(resultNotice()).toHaveTextContent('Sofía Luna: ya no está inscripto y no se emitió.');
   });
 
   it('shows that nothing was issued on a total failure and keeps the selection', async () => {
@@ -436,7 +440,7 @@ describe('ExamCertificatesSection', () => {
     await user.click(screen.getByRole('button', { name: 'Emitir constancias (1)' }));
     await user.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Emitir' }));
 
-    await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('1 emitida.'));
+    await waitFor(() => expect(resultNotice()).toHaveTextContent('1 emitida.'));
     expect(issueBody).toEqual({ registrationIds: [56] });
   });
 

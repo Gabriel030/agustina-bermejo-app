@@ -82,7 +82,7 @@ class CohortAdmissionCharacterizationTest extends CohortP3CharacterizationSuppor
     void admissionWindowBoundariesAreInclusiveOnBothEnds() {
         Program program = persistProgram();
         ProgramCohort endsToday = persistCohort(persistTemplate(program, today.getYear()), today.minusDays(30), today);
-        ProgramCohort startsToday = persistCohort(persistTemplate(program, today.getYear() + 1), today, today.plusDays(30));
+        ProgramCohort startsToday = persistCohort(persistTemplate(persistProgram(), today.getYear() + 1), today, today.plusDays(30));
 
         programEnrollmentService.validateAdmissionWindow(endsToday);
         programEnrollmentService.validateAdmissionWindow(startsToday);

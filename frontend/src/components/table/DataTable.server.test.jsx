@@ -62,11 +62,42 @@ describe('DataTable in server mode', () => {
     expect(screen.getAllByRole('row').slice(1).map((row) => within(row).getAllByRole('cell')[0].textContent)).toEqual(['Beta', 'Alfa']);
   });
 
-  it('shows the total count and the page from the server', () => {
-    renderServer();
+  it('shows the range footer and the page from the server', () => {
+    renderServer({ pagination: { page: 1, totalPages: 5, totalCount: 34, pageSize: 10 } });
 
-    expect(screen.getByRole('status')).toHaveTextContent('34 resultados');
+    expect(screen.getByRole('status')).toHaveTextContent('Mostrando 1–10 de 34');
     expect(screen.getByText('Página 1 de 5')).toBeInTheDocument();
+  });
+
+  it('infers the page size from the rows when the server does not send it', () => {
+    renderServer({ data: Array.from({ length: 10 }, (_, index) => ({ id: index + 1, name: `N${index}`, cost: 1, status: 'A' })), pagination: { page: 2, totalPages: 4, totalCount: 34 } });
+
+    expect(screen.getByRole('status')).toHaveTextContent('Mostrando 11–20 de 34');
+  });
+
+  it('closes the range at the total on the last page', () => {
+    renderServer({ data: data.concat(data).slice(0, 4), pagination: { page: 3, totalPages: 3, totalCount: 24, pageSize: 10 } });
+
+    expect(screen.getByRole('status')).toHaveTextContent('Mostrando 21–24 de 24');
+  });
+
+  it('infers the first row of the last page from the total', () => {
+    renderServer({ data: data.concat(data).slice(0, 4), pagination: { page: 3, totalPages: 3, totalCount: 24 } });
+
+    expect(screen.getByRole('status')).toHaveTextContent('Mostrando 21–24 de 24');
+  });
+
+  it('keeps the range footer without a pager when everything fits in one page', () => {
+    renderServer({ pagination: { page: 1, totalPages: 1, totalCount: 2 } });
+
+    expect(screen.getByRole('status')).toHaveTextContent('Mostrando 1–2 de 2');
+    expect(screen.queryByRole('button', { name: /Siguiente/ })).not.toBeInTheDocument();
+  });
+
+  it('says it is updating instead of the range while fetching', () => {
+    renderServer({ isFetching: true, pagination: { page: 1, totalPages: 5, totalCount: 34, pageSize: 10 } });
+
+    expect(screen.getByRole('status')).toHaveTextContent('Actualizando…');
   });
 
   it('asks for the next page through onPageChange', async () => {
@@ -192,11 +223,11 @@ describe('DataTable in server mode', () => {
   });
 
   describe('on mobile', () => {
-    it('replaces the inline filters with a single Filtros button that counts the active filters', () => {
+    it('replaces the inline filters with a single Ordenar y filtrar button that counts the active filters', () => {
       stubMobile();
       renderServer({ columnFilters: [{ id: 'status', value: ['A'] }, { id: 'name', value: 'be' }] });
 
-      expect(screen.getByRole('button', { name: 'Filtros (2)' })).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'Ordenar y filtrar (2)' })).toBeInTheDocument();
       expect(screen.queryByRole('button', { name: /^Filtrar por/ })).not.toBeInTheDocument();
     });
 
@@ -205,7 +236,7 @@ describe('DataTable in server mode', () => {
       const user = userEvent.setup();
       renderServer();
 
-      await user.click(screen.getByRole('button', { name: 'Filtros' }));
+      await user.click(screen.getByRole('button', { name: 'Ordenar y filtrar' }));
 
       const panel = await screen.findByRole('dialog');
 
@@ -222,7 +253,7 @@ describe('DataTable in server mode', () => {
       const user = userEvent.setup();
       renderServer({ onColumnFiltersChange, columnFilters: [{ id: 'status', value: ['A'] }] });
 
-      await user.click(screen.getByRole('button', { name: 'Filtros (1)' }));
+      await user.click(screen.getByRole('button', { name: 'Ordenar y filtrar (1)' }));
       await user.click(await screen.findByRole('button', { name: 'Limpiar todos' }));
 
       expect(onColumnFiltersChange).toHaveBeenCalledWith([]);
@@ -232,7 +263,7 @@ describe('DataTable in server mode', () => {
       stubMobile();
       renderServer({ isLoading: true, data: undefined });
 
-      expect(screen.getByRole('button', { name: 'Filtros' })).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'Ordenar y filtrar' })).toBeInTheDocument();
       expect(screen.getByLabelText('Cargando')).toBeInTheDocument();
     });
   });

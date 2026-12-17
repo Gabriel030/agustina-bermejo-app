@@ -1,5 +1,5 @@
 import { filterValue, sortParam } from '@/features/crm/lib/gridState';
-import { LAST_CONTACT_LABEL, SOURCE_LABEL, STAGE_LABEL, TASK_FILTER_LABEL } from '@/features/crm/lib/prospectCrm';
+import { CONTACT_TYPE_LABEL, LAST_CONTACT_LABEL, SOURCE_LABEL, STAGE_LABEL, TASK_FILTER_LABEL } from '@/features/crm/lib/prospectCrm';
 
 export const NONE = 'none';
 
@@ -17,6 +17,16 @@ export const TASK_GRID_COLUMNS = {
   prospectName: 'text',
   dueDate: 'select',
 };
+
+export const CONTACT_GRID_COLUMNS = {
+  prospectName: 'text',
+  type: 'select',
+  note: 'text',
+  author: 'select',
+  createdAt: 'range',
+};
+
+export const CONTACT_GRID_DEFAULTS = {};
 
 export const TASK_GRID_DEFAULTS = { dueDate: ['OVERDUE'] };
 
@@ -60,6 +70,25 @@ export function buildTaskListParams(grid, size) {
   return { ...buildTaskParams(grid), sort: sortParam(grid.sorting), page: grid.page - 1, size };
 }
 
+export function buildContactParams(grid) {
+  const author = splitNone(filterValue(grid.columnFilters, 'author'));
+  const created = filterValue(grid.columnFilters, 'createdAt');
+  return {
+    search: grid.search.trim() || undefined,
+    prospectName: filterValue(grid.columnFilters, 'prospectName'),
+    note: filterValue(grid.columnFilters, 'note'),
+    types: filterValue(grid.columnFilters, 'type'),
+    authorPersonIds: author.ids,
+    systemAuthored: author.none || undefined,
+    createdFrom: created?.from || undefined,
+    createdTo: created?.to || undefined,
+  };
+}
+
+export function buildContactListParams(grid, size) {
+  return { ...buildContactParams(grid), sort: sortParam(grid.sorting), page: grid.page - 1, size };
+}
+
 export function toProspectFacets(data) {
   if (!data) return undefined;
   return {
@@ -81,4 +110,16 @@ export function toProspectFacets(data) {
 export function toTaskFacets(data) {
   if (!data) return undefined;
   return { dueDate: data.due.map(({ value, count }) => ({ value, label: TASK_FILTER_LABEL[value] ?? value, count })) };
+}
+
+export function toContactFacets(data) {
+  if (!data) return undefined;
+  return {
+    type: data.type.map(({ value, count }) => ({ value, label: CONTACT_TYPE_LABEL[value] ?? value, count })),
+    author: data.author.map(({ personId, label, count }) => ({
+      value: personId == null ? NONE : String(personId),
+      label: personId == null ? 'Sistema' : (label ?? `Persona ${personId}`),
+      count,
+    })),
+  };
 }

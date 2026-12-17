@@ -1,11 +1,11 @@
 import { useState } from 'react';
-import { Plus } from 'lucide-react';
+import { Plus, Lock, Send } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import { PageContainer } from '@/components/PageContainer';
 import { Card } from '@/components/Card';
-import { ChoiceChip } from '@/components/ChoiceChip';
+import { KpiFilterChip } from '@/components/KpiFilterChip';
+import { KpiSegmentedGroup } from '@/components/KpiSegmentedGroup';
 import { EmptyState } from '@/components/EmptyState';
-import { Paginador } from '@/components/Paginador';
 import { StatusPill } from '@/components/StatusPill';
 import { DataTable } from '@/components/table/DataTable';
 import { Button } from '@/components/ui/button';
@@ -63,7 +63,7 @@ export function BroadcastListPage() {
       <PageContainer title="Comunicaciones" description="Registro de envíos masivos.">
         <Card className="flex flex-1 flex-col p-8 sm:p-12" role="note">
           <EmptyState
-            icon="🔒"
+            icon={Lock}
             title="No tenés acceso a Comunicaciones"
             description="Tu usuario no puede enviar ni ver comunicaciones. Pedí el permiso a Dirección."
           />
@@ -74,16 +74,22 @@ export function BroadcastListPage() {
 
   return (
     <PageContainer title="Comunicaciones" description="Registro de envíos masivos." action={<NewBroadcastButton />}>
-      <div className="flex flex-wrap gap-2" role="group" aria-label="Filtrar por estado">
-        <ChoiceChip selected={status === null} onClick={() => selectStatus(null)}>Todos</ChoiceChip>
+      <KpiSegmentedGroup label="Filtrar por estado">
+        <KpiFilterChip variant="segmented" label="Todos" pressed={status === null} onClick={() => selectStatus(null)} />
         {STATUS_FILTERS.map((value) => (
-          <ChoiceChip key={value} selected={status === value} onClick={() => selectStatus(value)}>
-            {BROADCAST_STATUS[value].label}
-          </ChoiceChip>
+          <KpiFilterChip
+            key={value}
+            variant="segmented"
+            label={BROADCAST_STATUS[value].label}
+            pressed={status === value}
+            onClick={() => selectStatus(value)}
+          />
         ))}
-      </div>
+      </KpiSegmentedGroup>
       <Card className="p-2 sm:p-4">
         <DataTable
+          pagination={{ page: page, totalPages: totalPages, totalCount: data?.totalElements ?? 0 }}
+          onPageChange={setPage}
           columns={COLUMNS}
           data={data?.items ?? []}
           getRowId={(broadcast) => String(broadcast.id)}
@@ -94,14 +100,12 @@ export function BroadcastListPage() {
           onRowClick={(row) => navigate(String(row.original.id))}
           emptyState={
             <EmptyState
-              icon="📨"
+              icon={Send}
               title="Todavía no hay comunicaciones"
               description="Cuando crees un envío masivo, vas a ver acá su estado y avance."
-              action={<NewBroadcastButton />}
             />
           }
         />
-        <Paginador page={page} totalPages={totalPages} onChange={setPage} />
       </Card>
     </PageContainer>
   );

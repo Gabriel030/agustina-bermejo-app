@@ -39,7 +39,7 @@ function prospectOf(id, stage, patch = {}) {
 function useBoard() {
   server.use(
     http.get(`${API}/me/permissions`, () => HttpResponse.json({ permissionCodes: ['enrollment.read_prospects', 'enrollment.manage_prospects'] })),
-    http.get(`${API}/staff`, () => HttpResponse.json([])),
+    http.get(`${API}/prospects/assignable-staff`, () => HttpResponse.json([])),
     http.get(`${API}/prospects/summary`, () =>
       HttpResponse.json({
         total: 1,

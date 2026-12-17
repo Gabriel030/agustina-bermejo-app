@@ -1,12 +1,9 @@
 import { useMemo, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { Armchair, Clock } from 'lucide-react';
+import { Armchair, ClipboardList, Clock } from 'lucide-react';
 import { PageContainer } from '@/components/PageContainer';
-import { Card } from '@/components/Card';
 import { EmptyState } from '@/components/EmptyState';
-import { Paginador } from '@/components/Paginador';
 import { StatusPill } from '@/components/StatusPill';
-import { Breadcrumb } from '@/components/Breadcrumb';
 import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { DataTable } from '@/components/table/DataTable';
@@ -122,8 +119,7 @@ export function ListasDeEspera() {
       title="Listas de espera"
       description="Quién espera lugar, en qué orden y hasta cuándo."
     >
-      <Breadcrumb items={[{ label: 'Inscripciones' }, { label: 'Listas de espera' }]} />
-      <Card className="flex flex-col gap-3 p-3 md:p-4">
+      <div className="flex flex-col gap-3">
         <div className="flex flex-wrap items-center gap-3">
           <Select
             value={kind}
@@ -171,6 +167,7 @@ export function ListasDeEspera() {
           </Button>
         </div>
         <DataTable
+          manual
           compact
           columns={columns}
           data={waitlists.data?.items}
@@ -180,6 +177,9 @@ export function ListasDeEspera() {
           isError={waitlists.isError}
           onRetry={waitlists.refetch}
           errorMessage="No pudimos cargar las listas de espera"
+          pagination={{ page, totalPages, totalCount: waitlists.data?.totalElements ?? 0, pageSize: WAITLIST_PAGE_SIZE }}
+          onPageChange={setPage}
+          isFetching={waitlists.isFetching && !waitlists.isLoading}
           onRowClick={(queue) => navigate(`${basePath}/${waitlistPath(queue.kind, queue.id)}`)}
           emptyState={
             isFiltered ? (
@@ -190,15 +190,14 @@ export function ListasDeEspera() {
               />
             ) : (
               <EmptyState
-                icon="📋"
+                icon={ClipboardList}
                 title="Nadie está esperando"
                 description="Cuando una comisión se llene y alguien se anote, aparece acá."
               />
             )
           }
         />
-        <Paginador page={page} totalPages={totalPages} onChange={setPage} />
-      </Card>
+      </div>
     </PageContainer>
   );
 }

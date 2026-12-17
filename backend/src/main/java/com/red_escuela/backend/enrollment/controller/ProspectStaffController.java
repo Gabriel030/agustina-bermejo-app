@@ -1,5 +1,6 @@
 package com.red_escuela.backend.enrollment.controller;
 
+import com.red_escuela.backend.enrollment.dto.AssignableProspectStaffResponse;
 import com.red_escuela.backend.enrollment.dto.CreateProspectRequest;
 import com.red_escuela.backend.enrollment.dto.ChangeProspectFollowUpRequest;
 import com.red_escuela.backend.enrollment.dto.ProspectFollowUpResponse;
@@ -19,6 +20,7 @@ import com.red_escuela.backend.enrollment.usecase.prospect.ExportProspectsUseCas
 import com.red_escuela.backend.enrollment.usecase.prospect.GetProspectFacetsCommand;
 import com.red_escuela.backend.enrollment.usecase.prospect.GetProspectFacetsUseCase;
 import com.red_escuela.backend.enrollment.usecase.prospect.GetProspectFollowUpUseCase;
+import com.red_escuela.backend.enrollment.usecase.prospect.ListAssignableProspectStaffUseCase;
 import com.red_escuela.backend.enrollment.usecase.prospect.ListProspectsCommand;
 import com.red_escuela.backend.enrollment.usecase.prospect.ListProspectsUseCase;
 import com.red_escuela.backend.shared.export.ExportFormat;
@@ -54,11 +56,13 @@ public class ProspectStaffController {
     private final ChangeProspectFollowUpUseCase changeProspectFollowUp;
     private final ExportProspectsUseCase exportProspects;
     private final ExportPersonalDataVisibility exportPersonalDataVisibility;
+    private final ListAssignableProspectStaffUseCase listAssignableProspectStaff;
 
     public ProspectStaffController(CreateProspectByStaffUseCase createProspectByStaff, ListProspectsUseCase listProspects,
                                    GetProspectFollowUpUseCase getProspectFollowUp, GetProspectFacetsUseCase getProspectFacets,
                                    ChangeProspectFollowUpUseCase changeProspectFollowUp,
-                                   ExportProspectsUseCase exportProspects, ExportPersonalDataVisibility exportPersonalDataVisibility) {
+                                   ExportProspectsUseCase exportProspects, ExportPersonalDataVisibility exportPersonalDataVisibility,
+                                   ListAssignableProspectStaffUseCase listAssignableProspectStaff) {
         this.createProspectByStaff = createProspectByStaff;
         this.listProspects = listProspects;
         this.getProspectFollowUp = getProspectFollowUp;
@@ -66,6 +70,7 @@ public class ProspectStaffController {
         this.changeProspectFollowUp = changeProspectFollowUp;
         this.exportProspects = exportProspects;
         this.exportPersonalDataVisibility = exportPersonalDataVisibility;
+        this.listAssignableProspectStaff = listAssignableProspectStaff;
     }
 
     @PostMapping("/by-staff")
@@ -98,6 +103,12 @@ public class ProspectStaffController {
         return listProspects.list(new ListProspectsCommand(ProspectGridFilter.of(search, name, email, stage, stages, source,
                 sources, withoutSource, assignedPersonId, assignedPersonIds, unassigned, lastContact, registeredFrom,
                 registeredTo), ProspectSort.parse(sort), page, size));
+    }
+
+    @GetMapping("/assignable-staff")
+    @RequiresPermission(code = "enrollment.read_prospects")
+    public List<AssignableProspectStaffResponse> listAssignableStaff() {
+        return listAssignableProspectStaff.listAssignableProspectStaff();
     }
 
     @GetMapping("/facets")

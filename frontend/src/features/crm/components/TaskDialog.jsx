@@ -60,7 +60,7 @@ export function TaskDialog({ prospectId, prospectName, assignees, defaultAssigne
               <NativeSelect id="task-assignee" className="max-md:[&_select]:h-11" value={assigneeId} onChange={(e) => setAssigneeId(e.target.value)}>
                 <NativeSelectOption value="">Elegí una persona</NativeSelectOption>
                 {assignees.map((person) => (
-                  <NativeSelectOption key={person.id} value={person.id}>{person.apellido}, {person.nombre}</NativeSelectOption>
+                  <NativeSelectOption key={person.id} value={person.id}>{person.lastName}, {person.firstName}</NativeSelectOption>
                 ))}
               </NativeSelect>
             </div>

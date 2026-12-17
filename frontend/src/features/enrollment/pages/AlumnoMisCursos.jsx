@@ -102,7 +102,7 @@ export function AlumnoMisCursos() {
       ) : isError ? (
         <LoadErrorState error={error} onRetry={refetch} resource="tus cursos" />
       ) : visible.length === 0 ? (
-        <Card className="flex flex-1 flex-col p-12">
+        <Card>
           {tab === 'en-curso' ? (
             <EmptyState
               title="No estás cursando ningún curso"

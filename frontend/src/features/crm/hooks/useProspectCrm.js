@@ -1,6 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { apiFetch } from '@/api/client';
-import { ASSIGNABLE_ROLES } from '@/features/crm/lib/prospectCrm';
 
 export const CRM_PAGE_SIZE = 20;
 const CRM_KEY = ['crm'];
@@ -79,13 +78,26 @@ export function useMyProspectTaskFacets(params) {
   });
 }
 
+export function useCrmContacts(params) {
+  return useQuery({
+    queryKey: [...CRM_KEY, 'contacts-grid', params],
+    queryFn: () => apiFetch(`/prospect-contacts?${toQuery(params)}`),
+    placeholderData: (previous) => previous,
+  });
+}
+
+export function useCrmContactFacets(params) {
+  return useQuery({
+    queryKey: [...CRM_KEY, 'contact-facets', params],
+    queryFn: () => apiFetch(`/prospect-contacts/facets?${toQuery(params)}`),
+    placeholderData: (previous) => previous,
+  });
+}
+
 export function useAssignableStaff() {
   return useQuery({
     queryKey: [...CRM_KEY, 'assignable-staff'],
-    queryFn: async () => {
-      const staff = await apiFetch('/staff?status=ACTIVE');
-      return staff.filter((person) => ASSIGNABLE_ROLES.includes(person.role));
-    },
+    queryFn: () => apiFetch('/prospects/assignable-staff'),
     staleTime: 5 * 60 * 1000,
     retry: false,
   });

@@ -79,7 +79,7 @@ function PreviousHolderCell({ target }) {
   );
 }
 
-export function CoverageTargetsTable({ targets, isLoading, selection, onToggleTarget, onToggleAllOnPage, emptyState }) {
+export function CoverageTargetsTable({ targets, isLoading, selection, onToggleTarget, onToggleAllOnPage, emptyState, pagination, onPageChange }) {
   const columns = [
     {
       id: 'select',
@@ -130,6 +130,8 @@ export function CoverageTargetsTable({ targets, isLoading, selection, onToggleTa
 
   return (
     <DataTable
+      pagination={pagination}
+      onPageChange={onPageChange}
       columns={columns}
       data={targets}
       getRowId={coverageTargetId}

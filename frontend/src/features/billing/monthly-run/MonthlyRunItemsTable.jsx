@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { MoreHorizontal, RotateCw } from 'lucide-react';
+import { MoreHorizontal, RotateCw, Inbox } from 'lucide-react';
 import { toast } from '@/components/ui/toast-store';
 import { EmptyState } from '@/components/EmptyState';
 import { StatusPill } from '@/components/StatusPill';
@@ -7,10 +7,9 @@ import { DataTable } from '@/components/table/DataTable';
 import { Button } from '@/components/ui/button';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { formatDateTime } from '@/lib/billing';
+import { STANDARD_PAGE_SIZE } from '@/lib/pagination';
 import { useMonthlyRunItems, useRetryFailedMonthlyRunItems, useRetryMonthlyRunItem } from '@/features/billing/hooks/useMonthlyRuns';
 import { ENROLLMENT_TYPE_LABELS, ITEM_RESULT_LABELS, ITEM_RESULT_TONES, isRetryableResult } from './monthlyRunLabels';
-
-const PAGE_STEP = 100;
 
 function enrollmentLabel(item) {
   return `Inscripción #${item.enrollmentId}`;
@@ -70,11 +69,12 @@ function RowMenu({ item, monthlyRunId }) {
 }
 
 export function MonthlyRunItemsTable({ monthlyRunId }) {
-  const [size, setSize] = useState(PAGE_STEP);
-  const items = useMonthlyRunItems(monthlyRunId, { size });
+  const [page, setPage] = useState(1);
+  const items = useMonthlyRunItems(monthlyRunId, { page: page - 1, size: STANDARD_PAGE_SIZE });
   const retryFailed = useRetryFailedMonthlyRunItems();
   const data = items.data?.items ?? [];
   const total = items.data?.total ?? 0;
+  const totalPages = Math.max(1, Math.ceil(total / STANDARD_PAGE_SIZE));
   const retryable = data.filter((item) => isRetryableResult(item.result));
 
   const handleRetryFailed = () =>
@@ -133,14 +133,15 @@ export function MonthlyRunItemsTable({ monthlyRunId }) {
   return (
     <div className="flex flex-col gap-2">
       <div className="flex flex-wrap items-center justify-between gap-2 px-4 pt-3">
-        <p className="text-xs text-ink-faint">
-          Mostrando {data.length} de {total}
-        </p>
+        <p className="text-xs text-ink-faint">{total} {total === 1 ? 'inscripción' : 'inscripciones'}</p>
         <Button type="button" variant="outline" size="sm" disabled={retryFailed.isPending || retryable.length === 0} onClick={handleRetryFailed}>
-          <RotateCw aria-hidden="true" /> Reintentar fallidos
+          <RotateCw aria-hidden="true" /> Reintentar fallidos de esta página
         </Button>
       </div>
       <DataTable
+        pagination={{ page, totalPages, totalCount: total, pageSize: STANDARD_PAGE_SIZE }}
+        onPageChange={setPage}
+        isFetching={items.isFetching && !items.isLoading}
         columns={columns}
         data={data}
         getRowId={(item) => String(item.id)}
@@ -148,17 +149,10 @@ export function MonthlyRunItemsTable({ monthlyRunId }) {
         isError={items.isError}
         onRetry={items.refetch}
         errorMessage="No pudimos cargar los ítems de la corrida."
-        emptyState={<EmptyState icon="📭" title="Esta corrida no tiene ítems" />}
+        emptyState={<EmptyState icon={Inbox} title="Esta corrida no tiene ítems" />}
         renderExpanded={(row) => <ItemDetail item={row.original} />}
         minWidth={640}
       />
-      {data.length < total && (
-        <div className="flex justify-center pb-3">
-          <Button type="button" variant="outline" size="sm" onClick={() => setSize((current) => current + PAGE_STEP)}>
-            Ver más
-          </Button>
-        </div>
-      )}
     </div>
   );
 }

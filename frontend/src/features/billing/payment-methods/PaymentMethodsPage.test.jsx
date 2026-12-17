@@ -228,8 +228,8 @@ describe('PaymentMethodsPage', () => {
     serveSettings();
     renderWithProviders(<PaymentMethodsPage />);
 
-    expect(await screen.findByText('Solo lectura. Los cambios los hace el director.')).toBeInTheDocument();
-    expect(screen.getAllByText('Solo lectura. Los cambios los hace el director.')).toHaveLength(1);
+    expect(await screen.findByText('Los cambios los hace el director.')).toBeInTheDocument();
+    expect(screen.getAllByText('Solo lectura.')).toHaveLength(1);
     expect(screen.queryByRole('switch')).not.toBeInTheDocument();
     expect(screen.getAllByText('Activo')).toHaveLength(3);
     expect(screen.queryByRole('tab', { name: 'Auditoría' })).not.toBeInTheDocument();

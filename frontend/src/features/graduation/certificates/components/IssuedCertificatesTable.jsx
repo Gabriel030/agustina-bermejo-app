@@ -4,7 +4,6 @@ import { toast } from '@/components/ui/toast-store';
 import { describeError } from '@/api/describeError';
 import { useAuth } from '@/context/AuthContext';
 import { Card } from '@/components/Card';
-import { Paginador } from '@/components/Paginador';
 import { StatusPill } from '@/components/StatusPill';
 import { EmptyState } from '@/components/EmptyState';
 import { Button } from '@/components/ui/button';
@@ -274,6 +273,8 @@ export function IssuedCertificatesTable() {
         </div>
 
         <DataTable
+          pagination={{ page: page, totalPages: totalPages, totalCount: issued.data?.totalElements ?? 0 }}
+          onPageChange={setPage}
           columns={columns}
           data={rows}
           getRowId={(row) => String(row.id)}
@@ -288,7 +289,6 @@ export function IssuedCertificatesTable() {
             />
           }
         />
-        <Paginador page={page} totalPages={totalPages} onChange={setPage} />
       </Card>
 
       {detailId != null && (

@@ -1,3 +1,4 @@
+import { SearchX } from 'lucide-react';
 import { useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { PageContainer } from '@/components/PageContainer';
@@ -52,7 +53,7 @@ export function DocenteComisionDetalle() {
       <PageContainer>
         <Card className="p-4">
           <EmptyState
-            icon="🔎"
+            icon={SearchX}
             title="No encontramos esta comisión"
             description="Puede que no exista o que no esté asignada a vos."
             action={

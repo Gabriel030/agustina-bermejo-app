@@ -140,6 +140,29 @@ describe('AuditLogPage', () => {
     expect(within(row).getByText('#7')).toBeInTheDocument();
   });
 
+  it('every role pill in the list is neutral and has no alert icon', async () => {
+    const roles = ['DIRECTOR', 'PRECEPTOR', 'DOCENTE', 'PLATFORM_ADMIN'];
+    server.use(http.get(AUDIT_URL, () => HttpResponse.json(pageOf(roles.map((actorRole, index) => event(index + 1, { actorRole, reason: `Motivo ${actorRole}` }))))));
+    renderPage();
+    for (const actorRole of roles) {
+      const row = (await screen.findByText(`Motivo ${actorRole}`)).closest('tr');
+      const pill = within(row).getByText(actorRole === 'PLATFORM_ADMIN' ? 'Plataforma' : actorRole[0] + actorRole.slice(1).toLowerCase());
+      expect(pill).toHaveAttribute('data-tone', 'neutral');
+      expect(pill.querySelector('svg')).toBeNull();
+    }
+  });
+
+  it('the role pill in the detail is neutral and has no alert icon', async () => {
+    server.use(http.get(AUDIT_URL, () => HttpResponse.json(pageOf([event(1, { actorRole: 'DOCENTE' })]))));
+    const user = userEvent.setup();
+    renderPage();
+    await user.click(await screen.findByText('Baja voluntaria'));
+    const dialog = await screen.findByRole('dialog');
+    const pill = within(dialog).getByText('Docente');
+    expect(pill).toHaveAttribute('data-tone', 'neutral');
+    expect(pill.querySelector('svg')).toBeNull();
+  });
+
   it('role filter narrows the list', async () => {
     server.use(
       http.get(AUDIT_URL, ({ request }) => {

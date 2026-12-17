@@ -71,6 +71,7 @@ export function ChartFrame({
       )}
       {error && (
         <EmptyState
+          variant="error"
           title="No se pudo cargar"
           action={
             onRetry && (

@@ -6,7 +6,6 @@ import { KpiFilterChip } from '@/components/KpiFilterChip';
 import { KpiSegmentedGroup } from '@/components/KpiSegmentedGroup';
 import { InfoTip } from '@/components/charts/InfoTip';
 import { Buscador } from '@/components/Buscador';
-import { Paginador } from '@/components/Paginador';
 import { LoadErrorState } from '@/components/LoadErrorState';
 import { Button } from '@/components/ui/button';
 import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select';
@@ -115,7 +114,7 @@ export function ClosureListPage({ role }) {
               </NativeSelectOption>
             ))}
           </NativeSelect>
-          {hasFilters && Boolean(data?.items?.length) && (
+          {hasFilters && (
             <Button variant="link" type="button" onClick={clearFilters}>
               Limpiar filtros
             </Button>
@@ -128,6 +127,8 @@ export function ClosureListPage({ role }) {
           <ClosureCardList items={data.items} role={role} from={from} />
         ) : (
           <DataTable
+            pagination={{ page: filters.page, totalPages: totalPages, totalCount: total }}
+            onPageChange={(page) => update({ page })}
             columns={buildClosureListColumns(role, from)}
             data={data?.items}
             getRowId={(item) => `${item.sectionKind}-${item.sectionId}`}
@@ -136,15 +137,21 @@ export function ClosureListPage({ role }) {
             className="table-fixed"
             onRowClick={(item) => navigate(closureSheetPath(role, item), { state: { from } })}
             emptyState={
-              <EmptyState
-                title="Ninguna comisión coincide con la búsqueda."
-                description="Probá con otro nombre o quitá los filtros."
-                action={hasFilters ? <Button variant="outline" onClick={clearFilters} className="min-h-11 md:min-h-8">Limpiar filtros</Button> : null}
-              />
+              hasFilters ? (
+                <EmptyState
+                  variant="filtered"
+                  title="Ninguna comisión coincide con la búsqueda"
+                  description="Probá con otro nombre o quitá los filtros."
+                />
+              ) : (
+                <EmptyState
+                  title="Todavía no hay cierres de comisión"
+                  description="Cuando una comisión termine de cursarse, aparece acá para cerrarla."
+                />
+              )
             }
           />
         )}
-        <Paginador page={filters.page} totalPages={totalPages} onChange={(page) => update({ page })} />
       </Card>
     </PageContainer>
   );

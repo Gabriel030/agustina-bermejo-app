@@ -1,6 +1,6 @@
 import { Notice } from '@/components/Notice';
 import { useMemo, useRef, useState } from 'react';
-import { AlertTriangle, ChevronLeft, ChevronRight, Plus } from 'lucide-react';
+import { AlertTriangle, ChevronLeft, ChevronRight, Plus, TriangleAlert } from 'lucide-react';
 import { toast } from '@/components/ui/toast-store';
 import { EmptyState } from '@/components/EmptyState';
 import { Card } from '@/components/Card';
@@ -157,7 +157,7 @@ export function AdministrativoHolidays() {
       {holidaysQuery.isError ? (
         <Card className="p-4">
           <EmptyState
-            icon="⚠️"
+            icon={TriangleAlert}
             title={`No pudimos cargar los feriados de ${year}`}
             description="Revisá tu conexión e intentá de nuevo."
             action={<Button type="button" variant="outline" onClick={() => holidaysQuery.refetch()}>Reintentar</Button>}

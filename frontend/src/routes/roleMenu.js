@@ -1,4 +1,4 @@
-import { Calculator, UserRoundCheck, PenLine, Megaphone, History, BadgeDollarSign, BellRing, BookMarked, BookOpen, CalendarCheck, CalendarClock, CalendarDays, CalendarRange, CheckCircle2, ClipboardCheck, ClipboardList, CreditCard, FileCheck2, FileChartColumn, FileSignature, FileText, GraduationCap, Home, LayoutGrid, Receipt, ShieldAlert, ShieldCheck, Tag, UserCog, UserPlus, Users, BarChart2, Puzzle, SlidersHorizontal, Wallet, ScrollText, Upload, ListOrdered, DatabaseBackup, KeyRound, Award, FileKey, MailPlus, MessageCircle, TriangleAlert, Contact, ListChecks, HandCoins } from 'lucide-react';
+import { Calculator, UserRoundCheck, PenLine, Megaphone, History, BadgeDollarSign, BellRing, BookMarked, BookOpen, CalendarCheck, CalendarClock, CalendarDays, CalendarRange, CheckCircle2, ClipboardCheck, ClipboardList, CreditCard, FileCheck2, FileChartColumn, FileSignature, FileText, GraduationCap, Home, LayoutGrid, Receipt, ShieldAlert, ShieldCheck, Tag, UserCog, UserPlus, Users, BarChart2, Puzzle, SlidersHorizontal, Wallet, ScrollText, Upload, ListOrdered, DatabaseBackup, KeyRound, Award, FileKey, MailPlus, MessageCircle, TriangleAlert, Contact, ListChecks, HandCoins, MessageSquareText } from 'lucide-react';
 
 const inicio = { slug: 'inicio', label: 'Inicio', icon: Home };
 const alumnos = { slug: 'alumnos', label: 'Alumnos', icon: Users };
@@ -8,7 +8,7 @@ const atRiskAttendance = { slug: 'asistencia/en-riesgo', label: 'Alumnos en ries
 const periodos = { slug: 'periodos', label: 'Períodos', icon: CalendarRange };
 const academicManagement = { slug: 'gestion-academica', label: 'Gestión académica', icon: BookOpen };
 const billingItems = [
-  { slug: 'facturacion', label: 'Facturación', icon: Receipt },
+  { slug: 'facturacion', label: 'Estados de cuenta', icon: Receipt },
   { slug: 'descuentos', label: 'Descuentos', icon: Tag },
   { slug: 'precios', label: 'Precios', icon: BadgeDollarSign },
   { slug: 'recordatorios-de-pago', label: 'Recordatorios de pago', icon: BellRing },
@@ -29,6 +29,7 @@ const crmSummary = { slug: 'crm/resumen', label: 'Resumen', icon: BarChart2 };
 const crmBoard = { slug: 'crm/tablero', label: 'Tablero', icon: LayoutGrid };
 const crmProspects = { slug: 'crm/interesados', label: 'Interesados', icon: Contact };
 const crmMyTasks = { slug: 'crm/mis-tareas', label: 'Mis tareas', icon: ListChecks };
+const crmContacts = { slug: 'crm/contactos', label: 'Contactos', icon: MessageSquareText };
 const crmBudget = { slug: 'crm/presupuesto', label: 'Presupuesto', icon: HandCoins };
 const waitlists = { slug: 'inscripciones/listas-de-espera', label: 'Listas de espera', icon: ListOrdered };
 const graduationVerification = { slug: 'egresos-por-verificar', label: 'Egresos por verificar', icon: ShieldCheck };
@@ -56,7 +57,8 @@ const administrativeMenu = [
   crmBoard,
   crmProspects,
   crmMyTasks,
-    crmBudget,
+  crmContacts,
+  crmBudget,
   { slug: 'mesas-de-examen', label: 'Mesas de examen', icon: FileCheck2 },
   closures,
   invoicing,
@@ -112,6 +114,7 @@ export const ROLE_MENU = {
     crmBoard,
     crmProspects,
     crmMyTasks,
+    crmContacts,
     crmBudget,
     informativeSessionsManagement,
     academicOffering,
@@ -130,6 +133,7 @@ export const ROLE_MENU = {
     crmBoard,
     crmProspects,
     crmMyTasks,
+    crmContacts,
     crmBudget,
     informativeSessionsManagement,
     broadcasts,
@@ -191,7 +195,7 @@ const administrativeGroups = [
     label: 'CRM',
     sections: [
       { id: 'follow-up', label: 'Seguimiento', slugs: ['crm/resumen', 'crm/tablero', 'crm/interesados'] },
-      { id: 'daily', label: 'Trabajo diario', slugs: ['crm/mis-tareas'] },
+      { id: 'daily', label: 'Trabajo diario', slugs: ['crm/mis-tareas', 'crm/contactos'] },
       { id: 'discounts', label: 'Descuentos', slugs: ['crm/presupuesto'] },
     ],
   },
@@ -212,9 +216,8 @@ const administrativeGroups = [
   {
     id: 'billing',
     label: 'Facturación',
-    slugs: ['facturacion', 'simulador-de-cuota', 'emision-mensual', 'recordatorios-de-pago', 'medios-de-pago', 'precios', 'descuentos', 'financiero'],
+    slugs: ['facturacion', 'simulador-de-cuota', 'emision-mensual', 'recordatorios-de-pago', 'medios-de-pago', 'precios', 'descuentos', 'financiero', 'aprobaciones'],
   },
-  { id: 'approvals', label: null, slugs: ['aprobaciones'] },
 ];
 
 const subdirectorGroups = [
@@ -227,8 +230,11 @@ const subdirectorGroups = [
             slugs: section.slugs.filter((slug) => slug !== debtExceptionCertificates.slug && slug !== preceptorCoverage.slug),
           })),
         }
-      : group,
+      : group.id === 'billing'
+        ? { ...group, slugs: group.slugs.filter((slug) => slug !== approvals.slug) }
+        : group,
   ),
+  { id: 'approvals', label: null, slugs: ['aprobaciones'] },
   { id: 'permissions', label: null, slugs: ['permisos'] },
 ];
 
@@ -244,7 +250,7 @@ const preceptorGroups = [
     label: 'CRM',
     sections: [
       { id: 'follow-up', label: 'Seguimiento', slugs: ['crm/resumen', 'crm/tablero', 'crm/interesados'] },
-      { id: 'daily', label: 'Trabajo diario', slugs: ['crm/mis-tareas'] },
+      { id: 'daily', label: 'Trabajo diario', slugs: ['crm/mis-tareas', 'crm/contactos'] },
       { id: 'discounts', label: 'Descuentos', slugs: ['crm/presupuesto'] },
     ],
   },
@@ -278,7 +284,7 @@ const MENU_GROUPS = {
       label: 'CRM',
       sections: [
         { id: 'follow-up', label: 'Seguimiento', slugs: ['crm/resumen', 'crm/tablero', 'crm/interesados'] },
-        { id: 'daily', label: 'Trabajo diario', slugs: ['crm/mis-tareas'] },
+        { id: 'daily', label: 'Trabajo diario', slugs: ['crm/mis-tareas', 'crm/contactos'] },
         { id: 'discounts', label: 'Descuentos', slugs: ['crm/presupuesto'] },
       ],
     },

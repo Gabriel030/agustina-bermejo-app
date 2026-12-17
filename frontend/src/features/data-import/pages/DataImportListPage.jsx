@@ -1,9 +1,8 @@
 import { useMemo, useState } from 'react';
-import { Plus } from 'lucide-react';
+import { Plus, Inbox } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import { EmptyState } from '@/components/EmptyState';
 import { PageContainer } from '@/components/PageContainer';
-import { Paginador } from '@/components/Paginador';
 import { StatusPill } from '@/components/StatusPill';
 import { DataTable } from '@/components/table/DataTable';
 import { Button } from '@/components/ui/button';
@@ -65,6 +64,8 @@ export function DataImportListPage() {
       }
     >
       <DataTable
+        pagination={{ page: page, totalPages: totalPages, totalCount: query.data?.totalElements ?? 0 }}
+        onPageChange={setPage}
         columns={columns}
         data={batches}
         getRowId={(batch) => String(batch.id)}
@@ -72,11 +73,10 @@ export function DataImportListPage() {
         isError={query.isError}
         onRetry={query.refetch}
         errorMessage="No pudimos cargar las importaciones."
-        emptyState={<EmptyState icon="📥" title="Todavía no hay importaciones" description="Creá la primera para cargar personas desde una plantilla." />}
+        emptyState={<EmptyState icon={Inbox} title="Todavía no hay importaciones" description="Creá la primera para cargar personas desde una plantilla." />}
         onRowClick={(batch) => navigate(`${BASE_PATH}/${batch.id}`)}
         minWidth={640}
       />
-      <Paginador page={page} totalPages={totalPages} onChange={setPage} />
     </PageContainer>
   );
 }

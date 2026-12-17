@@ -1,8 +1,9 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { apiFetch } from '@/api/client';
+import { STANDARD_PAGE_SIZE } from '@/lib/pagination';
 
 const ROOT = 'waitlists';
-export const WAITLIST_PAGE_SIZE = 20;
+export const WAITLIST_PAGE_SIZE = STANDARD_PAGE_SIZE;
 export const WAITLIST_HISTORY_PAGE_SIZE = 20;
 
 export function useWaitlists({ kind, expiringWithinDays, withFreeSeat = false, page }) {

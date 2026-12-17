@@ -1,6 +1,7 @@
 import process from 'node:process';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { fireEvent, screen } from '@testing-library/react';
+import { fireEvent, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { server } from '@/test/mocks/server';
 import { renderWithProviders } from '@/test/renderWithProviders';
@@ -46,14 +47,14 @@ describe('DirectorAprobacionesExcepciones', () => {
             ]),
       ),
     );
-    const { container } = renderWithProviders(<DirectorAprobacionesExcepciones />);
+    renderWithProviders(<DirectorAprobacionesExcepciones />);
     await screen.findByText(/Pedido de anoche/);
 
-    const [fromInput] = container.querySelectorAll('input[type="date"]');
-    fireEvent.change(fromInput, { target: { value: '2026-10-03' } });
+    await userEvent.click(screen.getByRole('button', { name: 'Filtrar por solicitado' }));
+    fireEvent.change(screen.getByLabelText('solicitado: desde'), { target: { value: '2026-10-03' } });
 
+    await waitFor(() => expect(screen.queryByText(/Pedido de anoche/)).not.toBeInTheDocument());
     expect(screen.getByText(/Pedido de hoy/)).toBeInTheDocument();
-    expect(screen.queryByText(/Pedido de anoche/)).not.toBeInTheDocument();
   });
 
   it('opens the pending list when the URL asks for status PENDING', async () => {
@@ -75,7 +76,7 @@ describe('DirectorAprobacionesExcepciones', () => {
 
     renderWithProviders(<DirectorAprobacionesExcepciones />);
 
-    expect(await screen.findByText('No pudimos cargar los trámites')).toBeInTheDocument();
+    expect(await screen.findByText('No pudimos cargar los trámites.')).toBeInTheDocument();
     expect(screen.queryByText('Ninguna excepción pendiente')).not.toBeInTheDocument();
   });
 });
