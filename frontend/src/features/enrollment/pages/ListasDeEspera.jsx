@@ -120,7 +120,6 @@ export function ListasDeEspera() {
     <PageContainer
       title="Listas de espera"
       description="Quién espera lugar, en qué orden y hasta cuándo."
-      breadcrumb={[{ label: 'Inscripciones' }, { label: 'Listas de espera' }]}
     >
       <Card className="flex flex-col gap-3 p-3 md:p-4">
         <div className="flex flex-wrap items-center gap-3">

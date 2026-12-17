@@ -121,7 +121,7 @@ export function PreceptorPeriodos() {
 
   return (
     <PageContainer
-      title="Períodos lectivos"
+      title="Períodos"
       description="Calendario de cursada e inscripción"
       action={<CreateTermButton onClick={() => navigate(`${basePath}/periodos/nuevo`)} />}
     >

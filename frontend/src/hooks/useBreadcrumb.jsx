@@ -110,10 +110,6 @@ export function useBreadcrumb() {
     ];
   }
 
-  if (/^\/(director|administrativo)\/preceptores$/.test(location.pathname)) {
-    return [{ label: 'Académico' }, { label: 'Preceptores' }];
-  }
-
   if (location.pathname === '/director/aprobaciones/excepciones-por-reclamo') {
     return [{ label: 'Aprobaciones', to: '/director/aprobaciones' }, { label: 'Excepciones por reclamo' }];
   }
@@ -126,7 +122,7 @@ export function useBreadcrumb() {
     const rolBase = location.pathname.split('/')[1];
     const alumno = searchParams.get('alumno');
     return [
-      { label: 'Facturación', to: `/${rolBase}/facturacion${alumno ? `?alumno=${alumno}` : ''}` },
+      { label: 'Estados de cuenta', to: `/${rolBase}/facturacion${alumno ? `?alumno=${alumno}` : ''}` },
       { label: 'Nota de crédito' },
     ];
   }
