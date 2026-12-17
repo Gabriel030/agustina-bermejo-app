@@ -791,6 +791,7 @@ export const handlers = [
     }),
   ),
   http.get(`${API}/students`, () => HttpResponse.json({ items: [], page: 0, size: 25, totalElements: 0 })),
+  http.get(`${API}/prospects`, () => HttpResponse.json({ items: [], page: 0, size: 10, totalElements: 0 })),
   http.get(`${API}/students/cohort-codes`, () => HttpResponse.json([])),
   http.get(`${API}/program-enrollments/:id/cohort-suggestion`, () =>
     HttpResponse.json({ cohortCode: null, enrollmentDate: '2023-03-14' }),
