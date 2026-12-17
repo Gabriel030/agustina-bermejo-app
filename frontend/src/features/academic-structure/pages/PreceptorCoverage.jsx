@@ -71,13 +71,15 @@ export function PreceptorCoverage() {
   const listQuery = usePreceptorCoverageTargets({ ...listFilters, status, page: page - 1 });
   const withoutCount = usePreceptorCoverageTargets({ ...listFilters, status: 'WITHOUT_ACTIVE_PRECEPTOR', size: 1 });
   const withReplacementCount = usePreceptorCoverageTargets({ ...listFilters, status: 'WITH_ACTIVE_REPLACEMENT', size: 1 });
-  const allCount = usePreceptorCoverageTargets({ ...listFilters, status: 'ALL', size: 1 });
 
   const counts = {
     WITHOUT_ACTIVE_PRECEPTOR: withoutCount.data?.totalElements,
     WITH_ACTIVE_REPLACEMENT: withReplacementCount.data?.totalElements,
-    ALL: allCount.data?.totalElements,
+    ALL: status === 'ALL' ? listQuery.data?.totalElements : undefined,
   };
+  if (counts.ALL === undefined && counts.WITHOUT_ACTIVE_PRECEPTOR !== undefined && counts.WITH_ACTIVE_REPLACEMENT !== undefined) {
+    counts.ALL = counts.WITHOUT_ACTIVE_PRECEPTOR + counts.WITH_ACTIVE_REPLACEMENT;
+  }
   const targets = listQuery.data?.items ?? [];
   const total = listQuery.data?.totalElements ?? 0;
   const totalPages = Math.max(1, Math.ceil(total / COVERAGE_PAGE_SIZE));
