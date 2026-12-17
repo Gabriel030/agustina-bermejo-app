@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { Lock, SearchX } from 'lucide-react';
+import { Lock, SearchX, FolderOpen } from 'lucide-react';
 import { toast } from '@/components/ui/toast-store';
 import { describeMutationFailure } from '@/api/mutationErrorPolicy';
 import { EmptyState } from '@/components/EmptyState';
@@ -291,7 +291,7 @@ export function PermissionsPage() {
   } else if (!catalogQuery.data.modules.length) {
     body = (
       <Card className="flex flex-1 flex-col p-12">
-        <EmptyState icon="🗂️" title="Todavía no hay permisos cargados" description="El catálogo de permisos está vacío. Cuando el sistema lo cargue, vas a poder asignar permisos a cada rol desde esta pantalla, en la pestaña «Por rol»." />
+        <EmptyState icon={FolderOpen} title="Todavía no hay permisos cargados" description="El catálogo de permisos está vacío. Cuando el sistema lo cargue, vas a poder asignar permisos a cada rol desde esta pantalla, en la pestaña «Por rol»." />
       </Card>
     );
   } else {

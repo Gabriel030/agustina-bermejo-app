@@ -8,7 +8,7 @@ const chip = cva(
       variant: {
         card: 'items-baseline rounded-card border border-border bg-surface px-3.5 py-2 hover:bg-neutral-bg',
         inline: 'items-baseline rounded-control border border-transparent px-3 py-1.5 hover:bg-neutral-bg/60',
-        segmented: 'relative z-10 items-center rounded-(--r-seg-indicator) px-3.5 font-semibold duration-(--dur-base) max-sm:justify-between',
+        segmented: 'relative z-10 items-center gap-2 rounded-(--r-seg-indicator) px-3 font-semibold duration-(--dur-base) max-sm:justify-between',
       },
       pressed: { true: '', false: '' },
     },
@@ -25,28 +25,13 @@ const chip = cva(
 const COUNT = {
   card: 'text-size-22 leading-tight font-bold tabular-nums text-ink',
   inline: 'font-heading text-xl font-bold tabular-nums text-ink',
-  segmented: 'font-heading text-size-16 font-bold tabular-nums',
+  segmented: '',
 };
 
-export function KpiFilterChip({ label, count, pressed, onClick, variant = 'card', ariaLabel, tone, countFirst = false, className }) {
+export function KpiFilterChip({ label, count, pressed, onClick, variant = 'card', ariaLabel, tone, className }) {
   const isCard = variant === 'card';
   const isSegmented = variant === 'segmented';
-  const countClass = cn(COUNT[variant], isSegmented && !pressed && 'text-ink', tone === 'danger' && !pressed && 'text-danger');
-  if (countFirst && isSegmented) {
-    return (
-      <button
-        type="button"
-        aria-pressed={pressed}
-        aria-label={ariaLabel}
-        data-state={pressed ? 'on' : 'off'}
-        onClick={onClick}
-        className={cn(chip({ variant, pressed: !!pressed }), 'gap-2.5', className)}
-      >
-        <b className={countClass}>{count}</b>
-        <span className="whitespace-nowrap text-size-14">{label}</span>
-      </button>
-    );
-  }
+  const countClass = cn(COUNT[variant], tone === 'danger' && !pressed && 'text-danger');
   return (
     <button
       type="button"
@@ -56,11 +41,23 @@ export function KpiFilterChip({ label, count, pressed, onClick, variant = 'card'
       onClick={onClick}
       className={cn(chip({ variant, pressed: !!pressed }), className)}
     >
-      {isCard ? <b className={countClass}>{count}</b> : isSegmented ? null : <span className={countClass}>{count}</span>}
+      {isCard ? <b className={countClass}>{count}</b> : null}
       {isCard && ' '}
-      <span className={cn(isSegmented ? 'text-size-14' : 'text-sm text-ink-soft', isCard && pressed && 'font-semibold text-primary')}>{label}</span>
+      <span className={cn(isSegmented ? 'whitespace-nowrap text-size-13' : 'text-sm text-ink-soft', isCard && pressed && 'font-semibold text-primary')}>{label}</span>
       {isSegmented && ' '}
-      {isSegmented && <b className={countClass}>{count}</b>}
+      {isSegmented && count !== undefined && (
+        <b
+          data-slot="segment-count"
+          className={cn(
+            'inline-flex h-5.5 min-w-5.5 items-center justify-center rounded-full px-1.5 text-size-12 leading-none font-bold tabular-nums',
+            pressed ? 'bg-on-accent/20 text-(--seg-active-fg)' : 'bg-surface text-ink',
+            tone === 'danger' && !pressed && 'text-danger',
+          )}
+        >
+          {count}
+        </b>
+      )}
+      {!isCard && !isSegmented && <span className={countClass}>{count}</span>}
     </button>
   );
 }

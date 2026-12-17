@@ -1,5 +1,5 @@
 import { useEffect, useMemo } from 'react';
-import { Plus } from 'lucide-react';
+import { Plus, Mail } from 'lucide-react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { EmptyState } from '@/components/EmptyState';
 import { Card } from '@/components/Card';
@@ -95,18 +95,11 @@ export function InvitationWaveListPage() {
           minWidth={720}
           emptyState={
             <EmptyState
-              icon="✉️"
+              icon={Mail}
               title="Todavía no hay oleadas"
               description="Una oleada invita por mail, de a tandas, a las personas de un lote importado. Creá la primera para empezar."
               action={
-                access.manage ? (
-                  <Button asChild variant="primary" className="min-h-11 md:min-h-8">
-                    <Link to={`${basePath}/nueva`}>
-                      <Plus aria-hidden="true" />
-                      Nueva oleada
-                    </Link>
-                  </Button>
-                ) : (
+                access.manage ? null : (
                   <p className="text-size-14 text-ink-faint">Un Director o Administrativo con permiso puede crearla.</p>
                 )
               }

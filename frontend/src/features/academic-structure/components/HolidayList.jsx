@@ -1,4 +1,4 @@
-import { ChevronRight } from 'lucide-react';
+import { ChevronRight, CalendarDays } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { EmptyState } from '@/components/EmptyState';
 import { Card } from '@/components/Card';
@@ -49,7 +49,7 @@ export function HolidayList({ holidays, year, loading, scopeMonth, selectedId, o
       )}
       {!loading && holidays.length === 0 && (
         <EmptyState
-          icon="📅"
+          icon={CalendarDays}
           title={holidayCountLabel(0, year)}
           description="Cargá los feriados para poder crear períodos y cohortes de ese año."
           action={emptyAction}

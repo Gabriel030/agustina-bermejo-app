@@ -1,3 +1,4 @@
+import { UserRound } from 'lucide-react';
 import { useCallback, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
@@ -159,7 +160,7 @@ export function Interesados() {
       action={<Button variant="outline" className="max-md:h-11" onClick={clearFilters}>Limpiar todos los filtros</Button>}
     />
   ) : (
-    <EmptyState icon="🙋" title="Todavía no hay interesados" description="Cuando se registre un interesado va a aparecer acá." />
+    <EmptyState icon={UserRound} title="Todavía no hay interesados" description="Cuando se registre un interesado va a aparecer acá." />
   );
 
   return (

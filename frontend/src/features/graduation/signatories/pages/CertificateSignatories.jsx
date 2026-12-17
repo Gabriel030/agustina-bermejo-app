@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Plus } from 'lucide-react';
+import { Plus, Lock, PenLine } from 'lucide-react';
 import { ReadOnlyNotice } from '@/components/ReadOnlyNotice';
 import { PageContainer } from '@/components/PageContainer';
 import { Card } from '@/components/Card';
@@ -47,7 +47,7 @@ export function CertificateSignatories() {
     if (forbidden) {
       return (
         <Card className="flex flex-1 flex-col p-12" role="alert">
-          <EmptyState icon="🔒" title="No tenés permiso para ver los firmantes" description="Pedile acceso al Director del instituto." />
+          <EmptyState icon={Lock} title="No tenés permiso para ver los firmantes" description="Pedile acceso al Director del instituto." />
         </Card>
       );
     }
@@ -58,7 +58,7 @@ export function CertificateSignatories() {
       return (
         <Card className="flex flex-1 flex-col p-8">
           <EmptyState
-            icon="✍️"
+            icon={PenLine}
             title="Todavía no hay firmantes cargados"
             description={
               isDirector

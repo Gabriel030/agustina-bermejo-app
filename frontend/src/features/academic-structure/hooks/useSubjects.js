@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQueries, useQuery, useQueryClient } from '@tanstack/react-query';
 import { apiFetch } from '@/api/client';
 
 export function useSubjects(status) {
@@ -7,6 +7,18 @@ export function useSubjects(status) {
     queryKey: ['subjects', { status }],
     queryFn: () => apiFetch(`/subjects${qs}`),
   });
+}
+
+export function useSubjectStatusCounts(statuses) {
+  const results = useQueries({
+    queries: statuses.map((status) => ({
+      queryKey: ['subjects', { status }],
+      queryFn: () => apiFetch(`/subjects?status=${status}`),
+    })),
+  });
+  return Object.fromEntries(
+    statuses.map((status, index) => [status, results[index].data ? results[index].data.length : '–']),
+  );
 }
 
 export function useSubject(id) {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { screen, waitFor, within } from '@testing-library/react';
+import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { server } from '@/test/mocks/server';
@@ -26,25 +26,29 @@ describe('AdministrativoSubjects', () => {
     const user = userEvent.setup();
     renderWithProviders(<AdministrativoSubjects />, { route: '/administrativo/gestion-academica' });
 
-    await user.click(await screen.findByRole('tab', { name: 'Rechazadas' }));
+    await user.click(await screen.findByRole('button', { name: /^Rechazadas/ }));
 
     expect(await screen.findByText('Gestión de Datos Clínicos')).toBeInTheDocument();
     expect(screen.getByText('Rechazada')).toBeInTheDocument();
   });
 
   it('shows a retryable load error when the subject list fails', async () => {
-    let calls = 0;
+    let failed = false;
     server.use(
-      http.get(`${API}/subjects`, () => {
-        calls += 1;
-        return calls === 1 ? new HttpResponse(null, { status: 500 }) : HttpResponse.json([]);
+      http.get(`${API}/subjects`, ({ request }) => {
+        const status = new URL(request.url).searchParams.get('status');
+        if (status === 'ACTIVE' && !failed) {
+          failed = true;
+          return new HttpResponse(null, { status: 500 });
+        }
+        return HttpResponse.json([]);
       }),
     );
     const user = userEvent.setup();
     renderWithProviders(<AdministrativoSubjects />, { route: '/administrativo/gestion-academica' });
 
     expect(await screen.findByText('No pudimos cargar las materias')).toBeInTheDocument();
-    await user.click(within(screen.getByRole('tabpanel')).getByRole('button', { name: 'Reintentar' }));
+    await user.click(screen.getAllByRole('button', { name: 'Reintentar' })[0]);
 
     await waitFor(() => expect(screen.queryByText('No pudimos cargar las materias')).not.toBeInTheDocument());
   });
@@ -62,7 +66,7 @@ describe('AdministrativoSubjects', () => {
     renderWithProviders(<AdministrativoSubjects />, { route: '/administrativo/gestion-academica' });
     await screen.findByText('Matemática I');
 
-    await user.type(screen.getByRole('textbox', { name: 'Buscar' }), 'matematica');
+    await user.type(screen.getByRole('searchbox', { name: 'Buscar' }), 'matematica');
 
     expect(screen.getByText('Matemática I')).toBeInTheDocument();
     expect(screen.queryByText('Anatomía')).not.toBeInTheDocument();
@@ -82,15 +86,14 @@ describe('AdministrativoSubjects', () => {
 
     expect(await screen.findByText('Materia 01')).toBeInTheDocument();
     expect(screen.queryByText('Materia 11')).not.toBeInTheDocument();
-    expect(screen.getByText('Página 1 de 2')).toBeInTheDocument();
+    expect(screen.getByText(/Mostrando 1–10 de 12/)).toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: /Siguiente/ }));
     expect(await screen.findByText('Materia 11')).toBeInTheDocument();
     expect(screen.queryByText('Materia 01')).not.toBeInTheDocument();
   });
 
-  it('reactivates an inactive subject from its row', async () => {
-    let reactivated = 0;
+  it('keeps dar de baja and reactivar out of the rows so the table only navigates', async () => {
     server.use(
       http.get(`${API}/subjects`, ({ request }) =>
         HttpResponse.json(
@@ -99,18 +102,14 @@ describe('AdministrativoSubjects', () => {
             : [],
         ),
       ),
-      http.post(`${API}/subjects/9/activate`, () => {
-        reactivated += 1;
-        return new HttpResponse(null, { status: 204 });
-      }),
     );
     const user = userEvent.setup();
     renderWithProviders(<AdministrativoSubjects />, { route: '/administrativo/gestion-academica' });
-    await user.click(await screen.findByRole('tab', { name: 'Inactivas' }));
+    await user.click(await screen.findByRole('button', { name: /^Inactivas/ }));
 
-    await user.click(await screen.findByRole('button', { name: 'Reactivar' }));
-
-    await waitFor(() => expect(reactivated).toBe(1));
+    expect(await screen.findByText('Histología')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Reactivar' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Dar de baja' })).not.toBeInTheDocument();
   });
 
   it('has no accessibility violations in the bank table', async () => {
@@ -130,10 +129,10 @@ describe('AdministrativoSubjects', () => {
     const user = userEvent.setup();
     renderWithProviders(<AdministrativoSubjects />, { route: '/administrativo/gestion-academica' });
 
-    await user.click(await screen.findByRole('tab', { name: 'Inactivas' }));
+    await user.click(await screen.findByRole('button', { name: /^Inactivas/ }));
     await user.click(screen.getByRole('tab', { name: 'Carreras' }));
     await user.click(screen.getByRole('tab', { name: 'Banco de materias' }));
 
-    expect(await screen.findByRole('tab', { name: 'Inactivas' })).toHaveAttribute('aria-selected', 'true');
+    expect(await screen.findByRole('button', { name: /^Inactivas/ })).toHaveAttribute('aria-pressed', 'true');
   });
 });
