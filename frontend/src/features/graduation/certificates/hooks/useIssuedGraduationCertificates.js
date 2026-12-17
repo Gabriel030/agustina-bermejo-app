@@ -1,16 +1,15 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { apiFetch, apiFetchBlob } from '@/api/client';
-import { CERTIFICATES_KEY } from '@/features/graduation/certificates/hooks/useStaffGraduationCertificates';
+import { CERTIFICATES_KEY, CERTIFICATES_PAGE_SIZE } from '@/features/graduation/certificates/hooks/useStaffGraduationCertificates';
 
-const PAGE_SIZE = 20;
-
-export function useIssuedGraduationCertificates({ kind, status, query, page }) {
+export function useIssuedGraduationCertificates({ kind, status = 'ALL', query, page, size = CERTIFICATES_PAGE_SIZE }) {
   const trimmedQuery = query.trim();
-  const params = new URLSearchParams({ kind, page: String(page - 1), size: String(PAGE_SIZE) });
+  const params = new URLSearchParams({ page: String(page - 1), size: String(size) });
+  if (kind) params.set('kind', kind);
   if (status !== 'ALL') params.set('status', status);
   if (trimmedQuery) params.set('query', trimmedQuery);
   return useQuery({
-    queryKey: [...CERTIFICATES_KEY, 'issued', kind, status, trimmedQuery, page],
+    queryKey: [...CERTIFICATES_KEY, 'issued', kind ?? 'ALL', status, trimmedQuery, page, size],
     queryFn: () => apiFetch(`/graduation-certificates?${params}`),
     placeholderData: keepPreviousData,
   });

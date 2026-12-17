@@ -152,6 +152,47 @@ describe('StaffGraduationCertificates', () => {
     expect(screen.getByText(`${BATCH_LIMIT} seleccionados · máximo ${BATCH_LIMIT}`)).toBeInTheDocument();
   }, 60000);
 
+  it('shows the segmented control with the counts and a single level of navigation', async () => {
+    eligibleList([pendingRow, blockedRow]);
+    server.use(http.get(`${API}/graduation-certificates`, () => HttpResponse.json(springPage([], { totalElements: 4 }))));
+    renderPage();
+
+    expect(await screen.findByRole('button', { name: /^Por emitir 2/ })).toHaveAttribute('aria-pressed', 'true');
+    expect(await screen.findByRole('button', { name: /^Emitidos 4/ })).toHaveAttribute('aria-pressed', 'false');
+    expect(screen.queryByRole('tab')).not.toBeInTheDocument();
+  });
+
+  it('keeps Emitir seleccionados locked with its reason until a graduate is selected', async () => {
+    const user = userEvent.setup();
+    eligibleList([pendingRow]);
+    renderPage();
+
+    const button = await screen.findByRole('button', { name: 'Emitir seleccionados' });
+    expect(button).toHaveAttribute('aria-disabled', 'true');
+    expect(button).toHaveAccessibleDescription('Seleccioná al menos un egresado listo para emitir.');
+
+    await user.click(await screen.findByRole('checkbox', { name: 'Seleccionar a Gómez, Tomás' }));
+
+    expect(screen.getByRole('button', { name: 'Emitir seleccionados' })).not.toHaveAttribute('aria-disabled');
+  });
+
+  it('sends the type column filter to the backend as the kind', async () => {
+    const user = userEvent.setup();
+    const kinds = [];
+    server.use(
+      http.get(`${API}/graduation-certificates/eligible`, ({ request }) => {
+        kinds.push(new URL(request.url).searchParams.get('kind'));
+        return HttpResponse.json(springPage([pendingRow]));
+      }),
+    );
+    renderPage();
+
+    await user.click(await screen.findByRole('button', { name: 'Filtrar por Tipo' }));
+    await user.click(screen.getByRole('checkbox', { name: /Curso/ }));
+
+    await waitFor(() => expect(kinds).toContain('PROGRAM'));
+  });
+
   it('has no accessibility violations', async () => {
     eligibleList([pendingRow, blockedRow]);
     const { container } = renderPage();

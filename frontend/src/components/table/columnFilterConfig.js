@@ -12,7 +12,9 @@ export function columnFilterOptions(column, facets) {
   const meta = column.columnDef.meta ?? {};
   const source = facets
     ? (facets[column.id] ?? [])
-    : Array.from(column.getFacetedUniqueValues().entries()).map(([value, count]) => ({ value, count }));
+    : meta.filterOptions
+      ? meta.filterOptions
+      : Array.from(column.getFacetedUniqueValues().entries()).map(([value, count]) => ({ value, count }));
   return source
     .map((option) => ({
       ...option,

@@ -3,15 +3,12 @@ import { Download, Eye } from 'lucide-react';
 import { toast } from '@/components/ui/toast-store';
 import { describeError } from '@/api/describeError';
 import { useAuth } from '@/context/AuthContext';
-import { Card } from '@/components/Card';
 import { StatusPill } from '@/components/StatusPill';
 import { EmptyState } from '@/components/EmptyState';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { DataTable } from '@/components/table/DataTable';
+import { TableToolbar } from '@/components/table/TableToolbar';
 import { formatearFecha } from '@/lib/comisiones';
 import { RevokeReissueDialog } from '@/features/graduation/certificates/components/RevokeReissueDialogs';
 import {
@@ -22,12 +19,13 @@ import {
   useRevokeGraduationCertificate,
 } from '@/features/graduation/certificates/hooks/useIssuedGraduationCertificates';
 import {
-  ISSUED_KIND_TABS,
   ISSUED_STATUS_OPTIONS,
   isDownloadable,
   isRevocable,
   issuedStatusOf,
+  singleStatusOf,
 } from '@/features/graduation/certificates/lib/issuedGraduationCertificates';
+import { KIND_OPTIONS, kindLabelOf, resolveFilters, singleKindOf } from '@/features/graduation/certificates/lib/staffGraduationCertificates';
 import { saveBlob } from '@/features/graduation/certificates/lib/saveBlob';
 
 const DASH = '—';
@@ -49,16 +47,23 @@ function issuedColumns({ onDetail, onDownload }) {
       id: 'holder',
       header: 'Alumno',
       accessorFn: (row) => row.holderFullName,
-      enableSorting: false,
       meta: { cardTitle: true },
       cell: ({ row }) => <span className="font-heading text-size-14 font-semibold leading-tight text-ink">{row.original.holderFullName}</span>,
     },
     {
       id: 'title',
-      header: 'Título',
+      header: 'Carrera o curso',
       accessorFn: (row) => row.titleName,
-      enableSorting: false,
+      meta: { cardBlock: true },
       cell: ({ row }) => <span className="text-size-13 text-ink">{row.original.titleName}</span>,
+    },
+    {
+      id: 'kind',
+      header: 'Tipo',
+      accessorFn: (row) => row.kind,
+      enableSorting: false,
+      meta: { filterable: true, filterOptions: KIND_OPTIONS, cardBlock: true },
+      cell: ({ row }) => <StatusPill tone="neutral">{kindLabelOf(row.original.kind)}</StatusPill>,
     },
     {
       id: 'issuedAt',
@@ -70,8 +75,9 @@ function issuedColumns({ onDetail, onDownload }) {
     {
       id: 'status',
       header: 'Estado',
-      accessorFn: (row) => issuedStatusOf(row.status).label,
+      accessorFn: (row) => row.status,
       enableSorting: false,
+      meta: { filterable: true, filterOptions: ISSUED_STATUS_OPTIONS, cardBlock: true },
       cell: ({ row }) => {
         const status = issuedStatusOf(row.original.status);
         return <StatusPill tone={status.tone}>{status.label}</StatusPill>;
@@ -202,14 +208,13 @@ function CertificateOperationDialog({ operation, revoke, reissue, onClose }) {
 export function IssuedCertificatesTable() {
   const { usuario } = useAuth();
   const isDirector = (usuario?.roles ?? []).includes('DIRECTOR');
-  const [kind, setKind] = useState('PROGRAM');
-  const [status, setStatus] = useState('ALL');
+  const [filters, setFilters] = useState([]);
   const [query, setQuery] = useState('');
   const [page, setPage] = useState(1);
   const [detailId, setDetailId] = useState(null);
   const [operation, setOperation] = useState(null);
 
-  const issued = useIssuedGraduationCertificates({ kind, status, query, page });
+  const issued = useIssuedGraduationCertificates({ kind: singleKindOf(filters), status: singleStatusOf(filters), query, page });
   const revoke = useRevokeGraduationCertificate();
   const reissue = useReissueGraduationCertificate();
 
@@ -218,13 +223,8 @@ export function IssuedCertificatesTable() {
 
   const columns = useMemo(() => issuedColumns({ onDetail: (row) => setDetailId(row.id), onDownload: downloadCertificate }), []);
 
-  function changeKind(nextKind) {
-    setKind(nextKind);
-    setPage(1);
-  }
-
-  function changeStatus(nextStatus) {
-    setStatus(nextStatus);
+  function changeFilters(nextFilters) {
+    setFilters(nextFilters);
     setPage(1);
   }
 
@@ -240,56 +240,35 @@ export function IssuedCertificatesTable() {
 
   return (
     <div className="flex flex-col gap-4">
-      <Tabs value={kind} onValueChange={changeKind}>
-        <TabsList variant="line">
-          {ISSUED_KIND_TABS.map((tab) => (
-            <TabsTrigger key={tab.value} value={tab.value}>
-              {tab.label}
-            </TabsTrigger>
-          ))}
-        </TabsList>
-        {ISSUED_KIND_TABS.map((tab) => (
-          <TabsContent key={tab.value} value={tab.value} className="hidden" />
-        ))}
-      </Tabs>
+      <TableToolbar
+        search={query}
+        onSearchChange={changeQuery}
+        searchLabel="Buscar por nombre, documento o código"
+        searchPlaceholder="Buscar por nombre, documento o código"
+        activeFilters={filters.filter((filter) => filter.value?.length).length}
+        onClearFilters={() => changeFilters([])}
+      />
 
-      <Card className="flex flex-col gap-3 p-3 md:p-4">
-        <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-          <Input
-            type="search"
-            aria-label="Buscar por nombre, documento o código"
-            placeholder="Buscar por nombre, documento o código"
-            value={query}
-            onChange={(event) => changeQuery(event.target.value)}
-            className="md:max-w-xs"
+      <DataTable
+        pagination={{ page, totalPages, totalCount: issued.data?.totalElements ?? 0 }}
+        onPageChange={setPage}
+        columnFilters={filters}
+        onColumnFiltersChange={(updater) => changeFilters(resolveFilters(updater, filters))}
+        columns={columns}
+        data={rows}
+        getRowId={(row) => String(row.id)}
+        isLoading={issued.isPending}
+        isError={issued.isError}
+        onRetry={issued.refetch}
+        errorMessage="No pudimos cargar los certificados emitidos"
+        emptyState={
+          <EmptyState
+            variant={query ? 'filtered' : 'initial'}
+            title="No hay certificados emitidos para mostrar"
+            description={query ? 'Probá con otro nombre, documento o código.' : 'Los certificados que emitas aparecen acá.'}
           />
-          <NativeSelect className="md:w-56" aria-label="Filtrar por estado" value={status} onChange={(event) => changeStatus(event.target.value)}>
-            {ISSUED_STATUS_OPTIONS.map((option) => (
-              <NativeSelectOption key={option.value} value={option.value}>
-                {option.label}
-              </NativeSelectOption>
-            ))}
-          </NativeSelect>
-        </div>
-
-        <DataTable
-          pagination={{ page: page, totalPages: totalPages, totalCount: issued.data?.totalElements ?? 0 }}
-          onPageChange={setPage}
-          columns={columns}
-          data={rows}
-          getRowId={(row) => String(row.id)}
-          isLoading={issued.isPending}
-          isError={issued.isError}
-          onRetry={issued.refetch}
-          errorMessage="No pudimos cargar los certificados emitidos"
-          emptyState={
-            <EmptyState
-              title="No hay certificados emitidos para mostrar"
-              description={query ? 'Probá con otro nombre, documento o código.' : 'Los certificados que emitas aparecen acá.'}
-            />
-          }
-        />
-      </Card>
+        }
+      />
 
       {detailId != null && (
         <IssuedCertificateDetail
