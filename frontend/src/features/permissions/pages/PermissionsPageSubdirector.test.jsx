@@ -38,7 +38,7 @@ describe('PermissionsPage for a subdirector (read-only grid)', () => {
 
     await screen.findByText('Estás viendo la grilla en modo lectura.');
     expect(screen.queryByRole('checkbox')).not.toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Revisar y guardar' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Revisar cambios' })).not.toBeInTheDocument();
   });
 
   it('hides the tab list when the only view is by role', async () => {

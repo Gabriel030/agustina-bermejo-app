@@ -7,6 +7,7 @@ import { LoadErrorState } from '@/components/LoadErrorState';
 import { PageContainer } from '@/components/PageContainer';
 import { Notice } from '@/components/Notice';
 import { Skeleton } from '@/components/Skeleton';
+import { ChangesBar } from '@/components/ChangesBar';
 import { StickyActionBar } from '@/components/StickyActionBar';
 import { Stepper } from '@/components/Stepper';
 import { StatusPill } from '@/components/StatusPill';
@@ -92,49 +93,18 @@ function SettingRow({ field, saved, value, error, changed, onChange, onBlur }) {
   );
 }
 
-function describeBlockReason(invalidCount, changedCount) {
-  if (invalidCount > 0) return `Corregí ${invalidCount} ${invalidCount === 1 ? 'campo' : 'campos'} para poder guardar`;
-  if (changedCount === 0) return 'Cambiá un valor para habilitar Guardar';
-  return 'Vas a revisar qué cambia antes de guardar';
+function describeBlockReason(invalidCount) {
+  return invalidCount > 0 ? `Corregí ${invalidCount} ${invalidCount === 1 ? 'campo' : 'campos'} para poder revisar` : undefined;
 }
 
-function compactBlockReason(invalidCount, changedCount) {
-  if (invalidCount > 0) return `Corregí ${invalidCount} ${invalidCount === 1 ? 'campo' : 'campos'}`;
-  if (changedCount === 0) return 'Cambiá un valor';
-  return 'Se revisa antes';
-}
-
-function ChangesBar({ count, invalidCount, onDiscard, onReview }) {
-  const blocked = count === 0 || invalidCount > 0;
+function SettingsChangesBar({ count, invalidCount, onDiscard, onReview }) {
   return (
-    <StickyActionBar
-      compact="menu"
-      aria-label="Cambios sin guardar"
-      compactSummary={count === 0 ? 'Sin cambios' : `${count} ${count === 1 ? 'cambio' : 'cambios'}`}
-      compactHint={compactBlockReason(invalidCount, count)}
-      primary={{
-        label: 'Guardar cambios',
-        onClick: onReview,
-        className: 'px-5 aria-disabled:cursor-not-allowed aria-disabled:border-(--border) aria-disabled:bg-(--disabled-bg) aria-disabled:text-(--disabled-fg)',
-        'aria-disabled': blocked ? 'true' : undefined,
-      }}
-      secondary={[{ key: 'discard', label: 'Descartar', destructive: true, onSelect: onDiscard, className: 'px-4 aria-disabled:cursor-not-allowed aria-disabled:bg-(--disabled-bg) aria-disabled:text-(--disabled-fg)', 'aria-disabled': count === 0 ? 'true' : undefined }]}
-      summary={
-        <span aria-live="polite" aria-atomic="true">
-        {count === 0 ? (
-          <span className="text-size-14 font-semibold text-ink-faint">Sin cambios por guardar</span>
-        ) : (
-          <StatusPill tone="accent" className="text-size-13" icon={AlertCircle}>
-            {count} {count === 1 ? 'cambio sin guardar' : 'cambios sin guardar'}
-          </StatusPill>
-        )}
-        </span>
-      }
-      hint={
-        <span aria-live="polite" className={invalidCount > 0 ? 'font-semibold text-danger' : undefined}>
-          {describeBlockReason(invalidCount, count)}
-        </span>
-      }
+    <ChangesBar
+      changeCount={count}
+      blockedReason={describeBlockReason(invalidCount)}
+      info="Primero revisás qué cambia y después confirmás. Se aplica a toda la institución."
+      onDiscard={onDiscard}
+      onReview={onReview}
     />
   );
 }
@@ -289,7 +259,7 @@ function SettingsEditor({ settings }) {
           </section>
         ))}
       </Card>
-      <ChangesBar count={changedCount} invalidCount={invalidFields.length} onDiscard={discard} onReview={review} />
+      <SettingsChangesBar count={changedCount} invalidCount={invalidFields.length} onDiscard={discard} onReview={review} />
       {guardDialog}
     </>
   );

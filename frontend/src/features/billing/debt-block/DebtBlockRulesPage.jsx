@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { toast } from '@/components/ui/toast-store';
 import { Card } from '@/components/Card';
+import { ChangesBar } from '@/components/ChangesBar';
 import { ChangesTable } from '@/components/ChangesTable';
 import { LoadErrorState } from '@/components/LoadErrorState';
 import { Notice } from '@/components/Notice';
@@ -209,6 +210,10 @@ export function DebtBlockRulesPage() {
     setEdits((current) => ({ ...current, [key]: { ...drafts[key], ...patch } }));
   }
 
+  function discardAll() {
+    setEdits({});
+  }
+
   async function save() {
     try {
       for (const key of changedKeys) {
@@ -250,9 +255,13 @@ export function DebtBlockRulesPage() {
           {DEBT_BLOCK_CONTEXTS.map((context) => (
             <ContextCard key={context.key} context={context} rule={rules[context.key]} draft={drafts[context.key]} onChange={(patch) => update(context.key, patch)} />
           ))}
-          <div className="flex justify-end">
-            <Button className="min-h-11" disabled={changedKeys.length === 0 || invalid} onClick={() => setStep('confirm')}>Revisar cambios</Button>
-          </div>
+          <ChangesBar
+            changeCount={changedKeys.length}
+            blockedReason={invalid ? 'Corregí los campos marcados para poder revisar' : undefined}
+            info="Primero revisás qué cambia y después confirmás con un motivo."
+            onDiscard={discardAll}
+            onReview={() => !invalid && setStep('confirm')}
+          />
         </div>
       )}
     </PageContainer>
