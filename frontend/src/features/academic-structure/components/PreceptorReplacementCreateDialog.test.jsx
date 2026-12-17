@@ -24,8 +24,7 @@ function renderScreen() {
 }
 
 async function openCreateDialog(user) {
-  await user.click(await screen.findByRole('tab', { name: 'Licencias y reemplazos' }));
-  await user.click(await screen.findByRole('button', { name: 'Nuevo reemplazo' }));
+  await user.click(await screen.findByRole('button', { name: 'Registrar licencia' }));
   return screen.findByRole('dialog', { name: 'Nuevo reemplazo' });
 }
 
