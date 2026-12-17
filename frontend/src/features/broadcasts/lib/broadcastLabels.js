@@ -1,9 +1,11 @@
+import { Check, Clock, X } from 'lucide-react';
+
 export const BROADCAST_STATUS = {
   DRAFT: { label: 'Borrador', tone: 'neutral' },
-  CONFIRMED: { label: 'Confirmado', tone: 'accent' },
-  SENDING: { label: 'Enviando', tone: 'warning' },
-  COMPLETED: { label: 'Completado', tone: 'success' },
-  CANCELLED: { label: 'Cancelado', tone: 'danger' },
+  CONFIRMED: { label: 'Confirmado', tone: 'accent', icon: Check },
+  SENDING: { label: 'Enviando', tone: 'warning', icon: Clock },
+  COMPLETED: { label: 'Completado', tone: 'success', icon: Check },
+  CANCELLED: { label: 'Cancelado', tone: 'neutral', icon: X },
 };
 
 export const STATUS_FILTERS = ['DRAFT', 'CONFIRMED', 'SENDING', 'COMPLETED', 'CANCELLED'];

@@ -67,21 +67,38 @@ describe('BroadcastListPage', () => {
     const table = within(screen.getByRole('table'));
     expect(table.getByText('Confirmado')).toBeInTheDocument();
     expect(table.getByText('Correo')).toBeInTheDocument();
-    expect(table.getByText('Institucional')).toBeInTheDocument();
   });
 
-  it('status chip filters the list through the backend', async () => {
-    const requested = [];
+  it('segmented control counts every status and filters the table', async () => {
+    const broadcast = (id, name, status) => ({ id, name, status, channel: 'EMAIL', category: 'INSTITUTIONAL', createdAt: '2026-11-17T10:00:00Z', confirmedAt: '2026-11-17T10:05:00Z', confirmedByName: 'Laura Gómez', createdByName: 'Laura Gómez', recipientCounts: { SENT: 3, QUEUED: 1 } });
     server.use(
-      http.get(`${API}/broadcasts`, ({ request }) => {
-        requested.push(new URL(request.url).searchParams.get('status'));
-        return HttpResponse.json({ items: [], page: 0, size: 20, totalElements: 0 });
-      }),
+      http.get(`${API}/broadcasts`, () =>
+        HttpResponse.json({
+          items: [broadcast(1, 'Uno', 'DRAFT'), broadcast(2, 'Dos', 'CANCELLED'), broadcast(3, 'Tres', 'CANCELLED')],
+          page: 0,
+          size: 200,
+          totalElements: 3,
+        }),
+      ),
     );
     renderList();
-    await userEvent.click(await screen.findByRole('button', { name: 'Cancelado' }));
-    await waitFor(() => expect(requested).toContain('CANCELLED'));
-    expect(await screen.findByText('Todavía no hay comunicaciones')).toBeInTheDocument();
+    await screen.findByText('Uno');
+    const cancelled = screen.getByRole('button', { name: /Cancelado/ });
+    expect(cancelled).toHaveTextContent('2');
+    expect(screen.getByRole('button', { name: /Todos/ })).toHaveTextContent('3');
+    await userEvent.click(cancelled);
+    expect(screen.queryByText('Uno')).not.toBeInTheDocument();
+    expect(screen.getByText('Dos')).toBeInTheDocument();
+    expect(screen.getByText('Mostrando 1–2 de 2')).toBeInTheDocument();
+  });
+
+  it('searches by subject and shows reach and delivered counts', async () => {
+    renderList();
+    await screen.findByText('Aviso de inicio de clases');
+    const row = screen.getByText('Aviso de inicio de clases').closest('tr');
+    expect(within(row).getByText('1')).toBeInTheDocument();
+    await userEvent.type(screen.getByRole('searchbox', { name: 'Buscar por asunto' }), 'zzz');
+    expect(await screen.findByText('Ningún envío coincide')).toBeInTheDocument();
   });
 });
 
@@ -93,7 +110,7 @@ describe('BroadcastListPage new broadcast button', () => {
     expect(await screen.findByRole('heading', { name: 'Asistente de envío' })).toBeInTheDocument();
   });
 
-  it('shows the new broadcast button only once when the list is empty', async () => {
+  it('shows a single button also inside the empty state', async () => {
     server.use(http.get(`${API}/broadcasts`, () => HttpResponse.json({ items: [], page: 0, size: 20, totalElements: 0 })));
     renderList();
     expect(await screen.findByText('Todavía no hay comunicaciones')).toBeInTheDocument();
