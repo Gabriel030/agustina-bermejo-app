@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
 import { PageContainer } from '@/components/PageContainer';
+import { PageTitle } from '@/components/PageTitle';
 import { LoadErrorState } from '@/components/LoadErrorState';
 import { Skeleton } from '@/components/Skeleton';
 import { Button } from '@/components/ui/button';
@@ -64,9 +65,9 @@ export function AdministrativoHome() {
       <div className="flex flex-wrap items-end justify-between gap-4 max-sm:items-stretch">
         <div className="flex min-w-0 flex-col gap-1.5">
           <span className="text-size-13 font-semibold text-ink-faint">Administrativo</span>
-          <h1 className="font-heading text-size-greeting font-semibold leading-tight tracking-tight text-ink max-sm:text-size-page-title">
+          <PageTitle className="text-size-greeting font-semibold leading-tight max-sm:text-size-page-title">
             {firstName ? `Hola, ${firstName}` : 'Hola'}
-          </h1>
+          </PageTitle>
           <HomeSummary summary={summarizePending(allCards)} />
         </div>
         {urgent && (
