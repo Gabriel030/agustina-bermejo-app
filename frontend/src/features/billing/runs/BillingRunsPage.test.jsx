@@ -71,16 +71,14 @@ function useRuns(runs) {
 }
 
 describe('BillingRunsPage', () => {
-  it('shows a failing step in red with its reason and counts the nights with errors in the tab badge', async () => {
+  it('shows a failing step in red with its reason and has no single-tab strip', async () => {
     useRuns([night(), failingNight]);
     server.use(http.get(`${API}/billing-runs/11/steps/ACCOUNT_CONSISTENCY/items`, () => HttpResponse.json([heldAccountItem])));
     const user = userEvent.setup();
     renderWithProviders(<BillingRunsPage />);
 
-    const tab = await screen.findByRole('tab', { name: /Procesos nocturnos/ });
-    expect(await within(tab).findByText('1')).toHaveAttribute('data-slot', 'tab-count');
-
-    await user.click(screen.getByRole('combobox', { name: 'Noche' }));
+    await user.click(await screen.findByRole('combobox', { name: 'Noche' }));
+    expect(screen.queryByRole('tab')).not.toBeInTheDocument();
     await user.click(await screen.findByRole('option', { name: /27\/10\/2026/ }));
 
     const row = (await screen.findByText('Consistencia de cuentas')).closest('tr');

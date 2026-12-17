@@ -1,5 +1,5 @@
 import { Link, useSearchParams } from 'react-router-dom';
-import { CheckCircle2, Star, TrendingUp } from 'lucide-react';
+import { CheckCircle2, Star, TrendingUp, GraduationCap } from 'lucide-react';
 import { Card } from '@/components/Card';
 import { PageContainer } from '@/components/PageContainer';
 import { StatCard } from '@/components/StatCard';
@@ -110,7 +110,7 @@ export function AlumnoMisCarreras() {
       <PageContainer title="Mis carreras">
         <Card className="flex flex-1 flex-col p-12">
           <EmptyState
-            icon="🎓"
+            icon={GraduationCap}
             title="Todavía no estás matriculado en ninguna carrera"
             description="Elegí una carrera en el Catálogo para solicitar tu alta."
             action={

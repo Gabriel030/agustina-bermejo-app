@@ -1,3 +1,4 @@
+import { Database } from 'lucide-react';
 import { Card } from '@/components/Card';
 import { EmptyState } from '@/components/EmptyState';
 import { LoadErrorState } from '@/components/LoadErrorState';
@@ -24,7 +25,7 @@ function BackupsContent({ status, isPlatformAdmin }) {
         <BackupSummaryCard {...summary} />
         <Card className="flex flex-1 flex-col p-12">
           <EmptyState
-            icon="🗄️"
+            icon={Database}
             title="Todavía no hay backups"
             description="Cuando el servicio esté activo, acá vas a ver el último backup de cada nivel."
           />

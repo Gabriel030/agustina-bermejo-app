@@ -1,3 +1,4 @@
+import { Lock } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { PageContainer } from '@/components/PageContainer';
 import { Card } from '@/components/Card';
@@ -13,7 +14,7 @@ export function PermissionGate({ role, path, children }) {
     <PageContainer>
       <Card className="flex flex-1 flex-col p-12">
         <EmptyState
-          icon="🔒"
+          icon={Lock}
           title="No tenés acceso a esta pantalla"
           description="Tu rol no tiene permiso para usarla. Si lo necesitás, pedíselo a Dirección."
           action={

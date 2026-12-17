@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Download } from 'lucide-react';
+import { Download, CircleCheck } from 'lucide-react';
 import { toast } from '@/components/ui/toast-store';
 import ConfirmActionDialog from '@/components/ConfirmActionDialog';
 import { EmptyState } from '@/components/EmptyState';
@@ -145,7 +145,7 @@ export function ImportReviewStep({ batch, onBackToFiles, onCommitting }) {
             isError={errors.isError}
             onRetry={errors.refetch}
             errorMessage="No pudimos cargar los errores."
-            emptyState={<EmptyState icon="✅" title="No hay errores para mostrar" />}
+            emptyState={<EmptyState icon={CircleCheck} title="No hay errores para mostrar" />}
             pageSize={PAGE_SIZE}
             minWidth={720}
           />

@@ -1,3 +1,4 @@
+import { CalendarDays } from 'lucide-react';
 import { useMemo } from 'react';
 import { EmptyState } from '@/components/EmptyState';
 import { StatusPill } from '@/components/StatusPill';
@@ -62,7 +63,7 @@ export function MonthlyRunHistoryTable({ runs, isLoading, isError, onRetry, onSe
         isError={isError}
         onRetry={onRetry}
         errorMessage="No pudimos cargar el historial de corridas."
-        emptyState={<EmptyState icon="🗓️" title="Todavía no hay corridas anteriores" />}
+        emptyState={<EmptyState icon={CalendarDays} title="Todavía no hay corridas anteriores" />}
         onRowClick={onSelectRun}
         minWidth={640}
         pageSize={STANDARD_PAGE_SIZE}

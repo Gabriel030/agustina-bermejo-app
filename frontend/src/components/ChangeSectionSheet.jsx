@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ChevronRight } from 'lucide-react';
+import { ChevronRight, TriangleAlert, FolderOpen, Lock } from 'lucide-react';
 import { describeError } from '@/api/describeError';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
@@ -41,7 +41,7 @@ function SubjectPicker({ rows, loading, error, onRetry, onPick, onClose }) {
         </div>
       ) : error ? (
         <EmptyState
-          icon="⚠️"
+          icon={TriangleAlert}
           title="No pudimos cargar tus materias"
           description="Intentá de nuevo en un momento."
           action={
@@ -51,7 +51,7 @@ function SubjectPicker({ rows, loading, error, onRetry, onPick, onClose }) {
           }
         />
       ) : rows.length === 0 ? (
-        <EmptyState icon="🗂️" title="No hay materias para cambiar" description="El cambio de comisión se pide sobre materias que estás cursando." />
+        <EmptyState icon={FolderOpen} title="No hay materias para cambiar" description="El cambio de comisión se pide sobre materias que estás cursando." />
       ) : (
         <ul className="flex flex-col gap-1" aria-label="Materias en curso">
           {rows.map((candidateRow) => (
@@ -165,11 +165,11 @@ export function ChangeSectionSheet({
               </div>
             )}
             {candidates.isError && blockingCode && (
-              <EmptyState icon="🔒" title="No se puede cambiar de comisión" description={describeError(candidates.error).message} />
+              <EmptyState icon={Lock} title="No se puede cambiar de comisión" description={describeError(candidates.error).message} />
             )}
             {candidates.isError && !blockingCode && (
               <EmptyState
-                icon="⚠️"
+                icon={TriangleAlert}
                 title="No pudimos cargar las comisiones"
                 description="Intentá de nuevo en un momento."
                 action={
@@ -180,7 +180,7 @@ export function ChangeSectionSheet({
               />
             )}
             {candidates.isSuccess && available.length === 0 && (
-              <EmptyState icon="🗂️" title="No hay otra comisión disponible" description="Esta materia no tiene otra comisión a la que se pueda pasar." />
+              <EmptyState icon={FolderOpen} title="No hay otra comisión disponible" description="Esta materia no tiene otra comisión a la que se pueda pasar." />
             )}
             {staleTarget && (
               <Notice tone="danger" role="alert" title="La comisión se llenó mientras confirmabas.">

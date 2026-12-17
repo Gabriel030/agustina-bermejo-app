@@ -1,3 +1,4 @@
+import { Target, Users } from 'lucide-react';
 import { Card } from '@/components/Card';
 import { StatCard } from '@/components/StatCard';
 import { KpiFilterChip } from '@/components/KpiFilterChip';
@@ -10,7 +11,7 @@ export function AudienceCounter({ preview, isError, error, onRetry, recalculatin
   if (idle) {
     return (
       <Card className="p-5">
-        <EmptyState icon="🎯" title="Elegí un criterio" description="Seleccioná al menos una carrera, materia, estado o rol para ver quiénes reciben el envío." />
+        <EmptyState icon={Target} title="Elegí un criterio" description="Seleccioná al menos una carrera, materia, estado o rol para ver quiénes reciben el envío." />
       </Card>
     );
   }
@@ -28,7 +29,7 @@ export function AudienceCounter({ preview, isError, error, onRetry, recalculatin
   if (preview.total === 0) {
     return (
       <Card className="p-5">
-        <EmptyState icon="👥" title="Sin destinatarios" description="Nadie coincide con estos criterios." />
+        <EmptyState icon={Users} title="Sin destinatarios" description="Nadie coincide con estos criterios." />
       </Card>
     );
   }
