@@ -139,6 +139,7 @@ function HeaderCell({ header, compact, facets }) {
           <ColumnFilter
             type={config.type}
             rangeKind={config.rangeKind}
+            single={config.single}
             label={config.title}
             options={filterOptions}
             selected={filterColumn.getFilterValue()}
