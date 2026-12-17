@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { History, Eye } from 'lucide-react';
+import { History, Eye, Construction, FileText } from 'lucide-react';
 import { describeError } from '@/api/describeError';
 import { ReadOnlyNotice } from '@/components/ReadOnlyNotice';
 import ConfirmActionDialog from '@/components/ConfirmActionDialog';
@@ -51,7 +51,7 @@ function PanelLoadError({ error, onRetry }) {
     return (
       <Card className="flex flex-1 flex-col p-12" role="alert">
         <EmptyState
-          icon="🚧"
+          icon={Construction}
           title="Esta plantilla todavía no está disponible"
           description={describeError(error).message}
           action={<Button onClick={onRetry}>Reintentar</Button>}
@@ -196,7 +196,7 @@ export function TemplatePanel({ templateKey, readOnly, edit, onEdit, onSettled }
         {neverConfigured && !dirty && (
           <Card className="p-4">
             <EmptyState
-              icon="📄"
+              icon={FileText}
               title="Todavía no hay plantilla"
               description={
                 readOnly

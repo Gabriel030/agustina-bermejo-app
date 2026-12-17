@@ -1,3 +1,4 @@
+import { Users } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { Card } from '@/components/Card';
 import { EmptyState } from '@/components/EmptyState';
@@ -29,7 +30,7 @@ export function TemplateSignatories({ documentName, form, readOnly, signatories,
     return (
       <Card className="p-4">
         <EmptyState
-          icon="👥"
+          icon={Users}
           title="Nadie puede firmar este documento"
           description={
             readOnly

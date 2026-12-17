@@ -93,7 +93,8 @@ describe('AlumnoInicio balance notice by billing mode', () => {
       modulesWith('FULL'),
       http.get(`${API}/me/enrollment-payment-status`, () => HttpResponse.json([paymentEntry('UP_TO_DATE')])),
     );
-    expect(await screen.findByText('Pagos al día')).toBeInTheDocument();
+    const pill = await screen.findByText('Pagos al día');
+    expect(pill.closest('.p-5')).toContainElement(screen.getByText(/Legajo N°/));
     expect(screen.queryByText('Saldo pendiente')).not.toBeInTheDocument();
   });
 

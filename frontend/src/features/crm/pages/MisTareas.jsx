@@ -1,3 +1,4 @@
+import { CircleCheck } from 'lucide-react';
 import { useCallback, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
@@ -185,7 +186,7 @@ export function MisTareas() {
                       action={<Button variant="outline" className="max-md:h-11" onClick={clearFilters}>Limpiar todos los filtros</Button>}
                     />
                   ) : (
-                    <EmptyState icon="✅" title="No tenés tareas" description="Las tareas nuevas aparecen acá apenas se asignan." />
+                    <EmptyState icon={CircleCheck} title="No tenés tareas" description="Las tareas nuevas aparecen acá apenas se asignan." />
                   )
                 }
               />

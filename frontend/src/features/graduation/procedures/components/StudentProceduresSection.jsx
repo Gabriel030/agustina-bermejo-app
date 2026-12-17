@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { ArrowRight, GraduationCap, RefreshCw } from 'lucide-react';
+import { ArrowRight, GraduationCap, RefreshCw, Lock } from 'lucide-react';
 import { Card } from '@/components/Card';
 import { BackLink } from '@/components/BackLink';
 import { Skeleton } from '@/components/Skeleton';
@@ -59,7 +59,7 @@ export function StudentProceduresSection({ carreraId, onSeeStudyPlan }) {
   if (approved.error?.status === 403) {
     return (
       <Card className="p-4">
-        <EmptyState icon="🔒" title="No tenés permiso para ver los trámites" description="Esta sección es solo para alumnos." />
+        <EmptyState icon={Lock} title="No tenés permiso para ver los trámites" description="Esta sección es solo para alumnos." />
       </Card>
     );
   }

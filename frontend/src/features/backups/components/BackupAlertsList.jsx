@@ -1,3 +1,4 @@
+import { CircleCheck } from 'lucide-react';
 import { Card } from '@/components/Card';
 import { EmptyState } from '@/components/EmptyState';
 import { StatusPill } from '@/components/StatusPill';
@@ -18,7 +19,7 @@ export function BackupAlertsList({ alerts, restoreTest }) {
         </div>
         {alerts.length === 0 && !reminder ? (
           <div className="border-t border-border">
-            <EmptyState icon="✅" title="Sin alertas" description="No hubo alertas en los últimos 30 días." />
+            <EmptyState icon={CircleCheck} title="Sin alertas" description="No hubo alertas en los últimos 30 días." />
           </div>
         ) : (
           <ul className="border-t border-border">

@@ -22,11 +22,11 @@ describe('StatusPill', () => {
     expect(container.querySelectorAll('span span')).toHaveLength(1);
   });
 
-  it('renders a decorative icon before the text only when given', () => {
-    const { container, rerender } = render(<StatusPill tone="success">Activo</StatusPill>);
+  it('renders a decorative icon before the text', () => {
+    const { container, rerender } = render(<StatusPill tone="neutral">Activo</StatusPill>);
     expect(container.querySelector('svg')).toBeNull();
     rerender(
-      <StatusPill tone="success" icon={Check}>
+      <StatusPill tone="neutral" icon={Check}>
         Activo
       </StatusPill>,
     );
@@ -46,7 +46,12 @@ describe('StatusPill', () => {
     expect(container.querySelector('svg')).toHaveClass('lucide-circle-x');
   });
 
-  it.each(['neutral', 'accent', 'success'])('%s tone has no automatic icon', (tone) => {
+  it('success tone shows a check circle icon by default', () => {
+    const { container } = render(<StatusPill tone="success">Activo</StatusPill>);
+    expect(container.querySelector('svg')).toHaveClass('lucide-circle-check');
+  });
+
+  it.each(['neutral', 'accent'])('%s tone has no automatic icon', (tone) => {
     const { container } = render(<StatusPill tone={tone}>Estado</StatusPill>);
     expect(container.querySelector('svg')).toBeNull();
   });
