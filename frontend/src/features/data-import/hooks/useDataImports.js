@@ -5,18 +5,28 @@ import { pollWhenOnline } from '@/api/cachePolicy';
 const RUNNING_STATUSES = ['VALIDATING', 'COMMITTING', 'ROLLING_BACK'];
 const RUNNING_REFETCH_MS = 3000;
 const LIST_KEY = ['data-imports', 'list'];
-export const LIST_PAGE_SIZE = 20;
+const LIST_FETCH_SIZE = 100;
 
 function detailKey(id) {
   return ['data-imports', 'detail', String(id)];
 }
 
-export function useDataImports(page) {
-  return useQuery({
-    queryKey: [...LIST_KEY, page],
-    queryFn: () => apiFetch(`/data-imports?page=${page - 1}&size=${LIST_PAGE_SIZE}`),
-    placeholderData: keepPreviousData,
-  });
+async function fetchAllBatches() {
+  const items = [];
+  let page = 0;
+  let total;
+  do {
+    const response = await apiFetch(`/data-imports?page=${page}&size=${LIST_FETCH_SIZE}`);
+    items.push(...response.items);
+    total = response.totalElements;
+    page += 1;
+    if (response.items.length === 0) break;
+  } while (items.length < total);
+  return items;
+}
+
+export function useDataImports() {
+  return useQuery({ queryKey: [...LIST_KEY, 'all'], queryFn: fetchAllBatches });
 }
 
 export function useDataImport(id) {
