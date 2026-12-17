@@ -1,3 +1,4 @@
+import { FileText } from 'lucide-react';
 import { useState } from 'react';
 import { describeError } from '@/api/describeError';
 import { EmptyState } from '@/components/EmptyState';
@@ -15,7 +16,7 @@ function PreviewFrame({ templateKey, source, stamp }) {
   const preview = useTemplatePreview(templateKey, source, stamp);
   const url = useBlobUrl(preview.data ?? null);
   if (source === null) {
-    return <EmptyState icon="📄" title="No hay versión publicada para previsualizar." className="py-6" />;
+    return <EmptyState icon={FileText} title="No hay versión publicada para previsualizar." className="py-6" />;
   }
   if (preview.isError) {
     return (

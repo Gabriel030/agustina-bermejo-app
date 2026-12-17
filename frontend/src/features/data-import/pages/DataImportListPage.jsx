@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Plus } from 'lucide-react';
+import { Plus, Inbox } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import { EmptyState } from '@/components/EmptyState';
 import { PageContainer } from '@/components/PageContainer';
@@ -73,7 +73,7 @@ export function DataImportListPage() {
         isError={query.isError}
         onRetry={query.refetch}
         errorMessage="No pudimos cargar las importaciones."
-        emptyState={<EmptyState icon="📥" title="Todavía no hay importaciones" description="Creá la primera para cargar personas desde una plantilla." />}
+        emptyState={<EmptyState icon={Inbox} title="Todavía no hay importaciones" description="Creá la primera para cargar personas desde una plantilla." />}
         onRowClick={(batch) => navigate(`${BASE_PATH}/${batch.id}`)}
         minWidth={640}
       />

@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { MoreHorizontal, RotateCw } from 'lucide-react';
+import { MoreHorizontal, RotateCw, Inbox } from 'lucide-react';
 import { toast } from '@/components/ui/toast-store';
 import { EmptyState } from '@/components/EmptyState';
 import { StatusPill } from '@/components/StatusPill';
@@ -149,7 +149,7 @@ export function MonthlyRunItemsTable({ monthlyRunId }) {
         isError={items.isError}
         onRetry={items.refetch}
         errorMessage="No pudimos cargar los ítems de la corrida."
-        emptyState={<EmptyState icon="📭" title="Esta corrida no tiene ítems" />}
+        emptyState={<EmptyState icon={Inbox} title="Esta corrida no tiene ítems" />}
         renderExpanded={(row) => <ItemDetail item={row.original} />}
         minWidth={640}
       />

@@ -64,7 +64,7 @@ function anotado(id, status, finalScore = null) {
 
 async function abrirMesa(user, tab) {
   server.use(http.get(`${API}/instructors`, () => HttpResponse.json([])));
-  if (tab) await user.click(await screen.findByRole('tab', { name: tab }));
+  if (tab) await user.click(await screen.findByRole('button', { name: tab }));
   await user.click(await screen.findByRole('button', { name: /Buscar una mesa por materia/ }));
   await user.click(await screen.findByRole('option', { name: /Didáctica General/ }));
 }
@@ -186,18 +186,19 @@ describe('PreceptorMesaExamen', () => {
     expect(screen.queryByLabelText('Nota del final de Alumno 1')).not.toBeInTheDocument();
   });
 
-  it('keeps the new board button and the tabs apart from the board search', async () => {
+  it('keeps the state filter out of the header and apart from the board search', async () => {
     server.use(http.get(`${API}/exam-boards`, () => HttpResponse.json([mesa()])));
     renderWithProviders(<PreceptorMesaExamen />);
 
     const search = await screen.findByRole('button', { name: /Buscar una mesa por materia/ });
     const header = screen.getByRole('link', { name: 'Nuevo llamado' }).parentElement;
 
-    expect(header).toContainElement(screen.getByRole('tablist'));
+    const filter = screen.getByRole('group', { name: 'Filtrar por estado' });
+    expect(header).not.toContainElement(filter);
     expect(header).not.toContainElement(search);
   });
 
-  it('keeps the new board button and the tabs in the header when switching tabs', async () => {
+  it('keeps the new board button in the header and the state filter in place when switching state', async () => {
     const closed = mesa({ id: 7, status: 'CLOSED', subjectName: 'Historia' });
     server.use(
       http.get(`${API}/exam-boards`, ({ request }) =>
@@ -209,18 +210,18 @@ describe('PreceptorMesaExamen', () => {
 
     await screen.findByRole('button', { name: /Buscar una mesa por materia/ });
     const header = screen.getByRole('link', { name: 'Nuevo llamado' }).parentElement;
-    const tablist = screen.getByRole('tablist');
+    const filter = screen.getByRole('group', { name: 'Filtrar por estado' });
 
-    await user.click(screen.getByRole('tab', { name: 'Cerradas' }));
+    await user.click(screen.getByRole('button', { name: 'Cerradas' }));
     await screen.findByRole('button', { name: /Buscar una mesa por materia/ });
 
     expect(screen.getByRole('link', { name: 'Nuevo llamado' }).parentElement).toBe(header);
-    expect(screen.getByRole('tablist')).toBe(tablist);
-    expect(header).toContainElement(tablist);
+    expect(screen.getByRole('group', { name: 'Filtrar por estado' })).toBe(filter);
+    expect(header).not.toContainElement(filter);
     expect(header).not.toContainElement(screen.getByRole('button', { name: /Buscar una mesa por materia/ }));
   });
 
-  it('keeps the new board button and the tabs when a tab has no boards', async () => {
+  it('keeps the new board button and the state filter when a state has no boards', async () => {
     server.use(
       http.get(`${API}/exam-boards`, ({ request }) =>
         HttpResponse.json(new URL(request.url).searchParams.get('status') === 'CANCELED' ? [] : [mesa()]),
@@ -232,11 +233,11 @@ describe('PreceptorMesaExamen', () => {
     await screen.findByRole('button', { name: /Buscar una mesa por materia/ });
     const header = screen.getByRole('link', { name: 'Nuevo llamado' }).parentElement;
 
-    await user.click(screen.getByRole('tab', { name: 'Canceladas' }));
+    await user.click(screen.getByRole('button', { name: 'Canceladas' }));
     await screen.findByText('Todavía no hay mesas canceladas');
 
     expect(screen.getByRole('link', { name: 'Nuevo llamado' }).parentElement).toBe(header);
-    expect(header).toContainElement(screen.getByRole('tablist'));
+    expect(header).not.toContainElement(screen.getByRole('group', { name: 'Filtrar por estado' }));
     expect(screen.queryByRole('button', { name: /Buscar una mesa por materia/ })).not.toBeInTheDocument();
   });
 

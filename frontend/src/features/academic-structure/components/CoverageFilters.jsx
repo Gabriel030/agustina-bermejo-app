@@ -38,7 +38,6 @@ export function CoverageFilters({ search, onSearchChange, kind, onKindChange, st
             variant="segmented"
             label={filter.label}
             count={counts[filter.value] ?? '–'}
-            countFirst
             pressed={status === filter.value}
             onClick={() => onStatusChange(filter.value)}
           />

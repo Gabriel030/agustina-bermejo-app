@@ -8,7 +8,7 @@ function initialsOf(firstName, lastName) {
   return `${firstName?.[0] ?? ''}${lastName?.[0] ?? ''}`.toUpperCase();
 }
 
-export function StudentHomeIdentity({ user, program, regularityView, isLoading }) {
+export function StudentHomeIdentity({ user, program, regularityView, paymentsUpToDate = false, isLoading }) {
   if (isLoading) {
     return (
       <Card className="p-5" role="status" aria-busy="true">
@@ -36,11 +36,20 @@ export function StudentHomeIdentity({ user, program, regularityView, isLoading }
           {details && <div className="text-size-13 text-ink-faint">{details}</div>}
         </div>
       </div>
-      {regularityView && (
-        <StatusPill tone={regularityView.tone}>
-          {regularityView.tone === 'success' && <CheckCircle2 className="h-3 w-3" aria-hidden="true" />}
-          {regularityView.label}
-        </StatusPill>
+      {(regularityView || paymentsUpToDate) && (
+        <div className="flex flex-wrap items-center gap-2">
+          {regularityView && (
+            <StatusPill tone={regularityView.tone}>
+              {regularityView.tone === 'success' && <CheckCircle2 className="h-3 w-3" aria-hidden="true" />}
+              {regularityView.label}
+            </StatusPill>
+          )}
+          {paymentsUpToDate && (
+            <StatusPill tone="success" icon={CheckCircle2}>
+              Pagos al día
+            </StatusPill>
+          )}
+        </div>
       )}
     </Card>
   );

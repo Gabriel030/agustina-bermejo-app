@@ -1,3 +1,4 @@
+import { Puzzle } from 'lucide-react';
 import { useState } from 'react';
 import { PageContainer } from '@/components/PageContainer';
 import { Card } from '@/components/Card';
@@ -45,7 +46,7 @@ export function ModulosPlataforma() {
     return (
       <PageContainer title="Módulos">
         <Card className="flex flex-1 flex-col p-12">
-          <EmptyState icon="🧩" title="Todavía no hay módulos configurados" description="Cuando el instituto tenga módulos, vas a poder prenderlos y apagarlos desde acá." />
+          <EmptyState icon={Puzzle} title="Todavía no hay módulos configurados" description="Cuando el instituto tenga módulos, vas a poder prenderlos y apagarlos desde acá." />
         </Card>
       </PageContainer>
     );
