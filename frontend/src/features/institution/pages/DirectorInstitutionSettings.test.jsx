@@ -39,6 +39,14 @@ describe('DirectorInstitutionSettings', () => {
     expect(screen.getByText('Cambiá un valor para habilitar «Revisar cambios»')).toBeInTheDocument();
   });
 
+  it('shows the subtitle, the compact stepper and the note about the absence limit', async () => {
+    await openScreen();
+    expect(screen.getByText('Plazos y avisos que valen para todo el instituto.')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Cambios/ })).toHaveAttribute('aria-current', 'step');
+    expect(screen.getByText(/El máximo de inasistencias no se define acá/)).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Guardar cambios' })).not.toBeInTheDocument();
+  });
+
   it('counts unsaved changes and discards them', async () => {
     const { user, justification } = await openScreen();
     await user.clear(justification);
