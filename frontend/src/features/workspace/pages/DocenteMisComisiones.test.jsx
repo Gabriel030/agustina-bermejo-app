@@ -156,7 +156,7 @@ describe('DocenteMisComisiones', () => {
 
     renderWithProviders(<DocenteMisComisiones />);
 
-    expect(await screen.findByText('2 requieren tu atención')).toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: 'Requieren atención 2' })).toBeInTheDocument();
     const links = screen.getAllByRole('link', { name: / · Comisión A$/ });
     expect(links.map((link) => link.textContent)).toEqual([
       'Vencida · Comisión A',
@@ -200,6 +200,25 @@ describe('DocenteMisComisiones', () => {
     expect(await screen.findByText('Todavía no tenés comisiones para mostrar')).toBeInTheDocument();
   });
 
+  it('filtersTheCurrentSectionsWithTheAttentionSegments', async () => {
+    const user = userEvent.setup();
+    serve([section(1, 'Al día'), section(2, 'Rechazada')], [config(2, 'REJECTED', { rejectionReason: 'Falta una fecha' })]);
+
+    renderWithProviders(<DocenteMisComisiones />);
+
+    expect(await screen.findByRole('button', { name: 'Todas 2' })).toHaveAttribute('aria-pressed', 'true');
+    await user.click(screen.getByRole('button', { name: 'Requieren atención 1' }));
+    expect(screen.getAllByRole('link', { name: / · Comisión A$/ }).map((link) => link.textContent)).toEqual(['Rechazada · Comisión A']);
+    await user.click(screen.getByRole('button', { name: 'Al día 1' }));
+    expect(screen.getAllByRole('link', { name: / · Comisión A$/ }).map((link) => link.textContent)).toEqual(['Al día · Comisión A']);
+  });
+
+  it('showsTheSubtitleWithTheCurrentYear', async () => {
+    serve([section(1, 'Materia')]);
+    renderWithProviders(<DocenteMisComisiones />);
+    expect(await screen.findByText('Tus comisiones del ciclo 2026. Entrá a una para pasar lista o cargar notas.')).toBeInTheDocument();
+  });
+
   it('showsUnpublishedGradesWithTheirActionAndCountsThemAsAttention', async () => {
     serve(
       [section(1, 'Con notas'), section(2, 'Al día')],
@@ -209,7 +228,7 @@ describe('DocenteMisComisiones', () => {
 
     renderWithProviders(<DocenteMisComisiones />);
 
-    expect(await screen.findByText('1 requiere tu atención')).toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: 'Requieren atención 1' })).toBeInTheDocument();
     const row = screen.getByRole('link', { name: 'Con notas · Comisión A' }).closest('tr');
     expect(row).toHaveTextContent('Notas sin publicar');
     expect(row).toHaveTextContent('1er parcial · 22 notas');
@@ -258,7 +277,7 @@ describe('DocenteMisComisiones', () => {
 
     renderWithProviders(<DocenteMisComisiones />);
 
-    expect(await screen.findByText('4 requieren tu atención')).toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: 'Requieren atención 4' })).toBeInTheDocument();
     const links = screen.getAllByRole('link', { name: / · Comisión A$/ });
     expect(links.map((link) => link.textContent)).toEqual([
       'Rechazada · Comisión A',

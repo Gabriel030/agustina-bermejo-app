@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { ChevronRight, ClipboardCheck, FileText, GraduationCap, Inbox, Lock, Receipt, RefreshCw, TriangleAlert, UserCheck, UserPlus, Wallet, CalendarClock, Armchair } from 'lucide-react';
+import { ChevronRight, CircleCheck, ClipboardCheck, FileText, GraduationCap, Inbox, Lock, Receipt, RefreshCw, TriangleAlert, UserCheck, UserPlus, Wallet, CalendarClock, Armchair } from 'lucide-react';
 import { Skeleton } from '@/components/Skeleton';
 import { Button } from '@/components/ui/button';
 import { InfoTip } from '@/components/charts/InfoTip';
@@ -121,6 +121,7 @@ export function HomeTaskCard({ card, highlighted = false }) {
   if (card.state === 'error') return <ErrorCard card={card} />;
   const tone = card.tone ?? ageTone(card.ageDays);
   const foot = card.foot ?? (highlighted ? null : ageText(card.ageDays));
+  const isClear = card.count === 0;
   return (
     <CardFrame
       card={card}
@@ -140,11 +141,25 @@ export function HomeTaskCard({ card, highlighted = false }) {
           <span className="font-heading text-size-greeting font-semibold leading-none tabular-nums text-ink">{card.count}</span>
           <span className="text-size-13 text-ink-faint">{card.unit}</span>
         </div>
-        {foot && (
-          <div className={cn('flex items-center gap-1.5 text-size-12 font-semibold', FOOT_TONE[tone])}>
-            <span className="h-1.5 w-1.5 rounded-full bg-current" />
-            {foot}
+        {card.support && <p className="text-size-13 text-ink-soft">{card.support}</p>}
+        {isClear && card.showWhenClear ? (
+          <div className="flex items-center gap-1.5 text-size-12 font-semibold text-success-ink">
+            <CircleCheck className="size-3.5" aria-hidden="true" />
+            Al día
           </div>
+        ) : (
+          foot && (
+            <div className={cn('flex items-center gap-1.5 text-size-12 font-semibold', FOOT_TONE[tone])}>
+              <span className="h-1.5 w-1.5 rounded-full bg-current" />
+              {foot}
+            </div>
+          )
+        )}
+        {card.linkLabel && (
+          <span aria-hidden="true" className="inline-flex items-center gap-1 text-size-13 font-semibold text-primary">
+            {card.linkLabel}
+            <ChevronRight className="size-4" />
+          </span>
         )}
       </div>
       <div className="col-start-3 flex h-9 items-center">

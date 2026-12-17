@@ -17,6 +17,7 @@ const dateOnly = (days) => daysAgo(days).slice(0, 10);
 const tomorrow = () => new Date(Date.now() + 86400000).toISOString();
 const WEEKDAYS = ['SUNDAY', 'MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY'];
 const tomorrowWeekday = () => WEEKDAYS[new Date(Date.now() + 86400000).getDay()];
+const todayWeekday = () => WEEKDAYS[new Date().getDay()];
 
 const PRECEPTOR_SOURCES = {
   '/holidays': () => [],
@@ -45,6 +46,14 @@ const TEACHER_SOURCES = {
       sectionName: 'DM01',
       termEndDate: `${dateOnly(-60)}T00:00:00`,
       slots: [{ dayOfWeek: tomorrowWeekday(), startTime: '18:00:00', endTime: '20:00:00', classroomName: 'A' }],
+    },
+    {
+      id: 2,
+      closed: false,
+      subjectName: 'Taller de Hoy',
+      sectionName: 'TH01',
+      termEndDate: `${dateOnly(-60)}T00:00:00`,
+      slots: [{ dayOfWeek: todayWeekday(), startTime: '07:00:00', endTime: '23:59:00', classroomName: 'B' }],
     },
   ],
   '/me/teaching-sections/progress': () => [
@@ -127,48 +136,50 @@ describe('PreceptorInicio', () => {
 });
 
 describe('DocenteInicio', () => {
-  it('counts only unsent evaluation configurations of careers', async () => {
+  it('counts only unsent evaluation configurations of careers with support text and a link label', async () => {
     serve(TEACHER_SOURCES);
     renderWithAppCache(<DocenteInicio />, { route: '/docente/inicio' });
-    const card = await readyCard('Evaluaciones sin enviar a aprobación');
+    const card = await readyCard('Evaluaciones sin enviar');
     expect(within(card).getByText('2')).toBeInTheDocument();
-    expect(within(card).getByRole('link', { name: 'Evaluaciones sin enviar a aprobación' })).toHaveAttribute('href', '/docente/mis-comisiones');
+    expect(within(card).getByRole('link', { name: 'Evaluaciones sin enviar' })).toHaveAttribute('href', '/docente/mis-comisiones');
+    expect(within(card).getByText(/Enviá la evaluación de cada comisión/)).toBeInTheDocument();
+    expect(within(card).getByText('Ver comisiones')).toBeInTheDocument();
   });
 
-  it('shows the urgent card footer with the overdue count', async () => {
+  it('shows the overdue count in the footer without a highlighted border', async () => {
     serve(TEACHER_SOURCES);
     renderWithAppCache(<DocenteInicio />, { route: '/docente/inicio' });
-    const card = await readyCard('Evaluaciones sin enviar a aprobación');
-    expect(card.className).toContain('border-highlight');
+    const card = await readyCard('Evaluaciones sin enviar');
+    expect(card.className).not.toContain('border-highlight');
     expect(within(card).getByText('Fuera de plazo: 1')).toBeInTheDocument();
   });
 
-  it('counts sections with unpublished grades and untaken attendance and links each to its screen', async () => {
+  it('counts sections with unpublished grades and classes of today and links each to its screen', async () => {
     serve(TEACHER_SOURCES);
     renderWithAppCache(<DocenteInicio />, { route: '/docente/inicio' });
-    const grades = await readyCard('Comisiones con notas sin publicar');
+    const grades = await readyCard('Notas sin publicar');
     expect(within(grades).getByText('1')).toBeInTheDocument();
-    expect(within(grades).getByRole('link', { name: 'Comisiones con notas sin publicar' })).toHaveAttribute('href', '/docente/mis-comisiones');
-    const attendance = await readyCard('Asistencia sin tomar');
+    expect(within(grades).getByRole('link', { name: 'Notas sin publicar' })).toHaveAttribute('href', '/docente/mis-comisiones');
+    const attendance = await readyCard('Asistencia de hoy');
     expect(within(attendance).getByText('1')).toBeInTheDocument();
-    expect(within(attendance).getByRole('link', { name: 'Asistencia sin tomar' })).toHaveAttribute('href', '/docente/tomar-asistencia');
+    expect(within(attendance).getByText('Pasar lista')).toBeInTheDocument();
+    expect(within(attendance).getByRole('link', { name: 'Asistencia de hoy' })).toHaveAttribute('href', '/docente/tomar-asistencia');
   });
 
-  it('orders overdue configurations, then unpublished grades, then untaken attendance', async () => {
+  it('always shows the three cards in a fixed order', async () => {
     serve(TEACHER_SOURCES);
     renderWithAppCache(<DocenteInicio />, { route: '/docente/inicio' });
-    await readyCard('Asistencia sin tomar');
-    await readyCard('Comisiones con notas sin publicar');
-    await readyCard('Evaluaciones sin enviar a aprobación');
+    await readyCard('Asistencia de hoy');
+    await readyCard('Notas sin publicar');
+    await readyCard('Evaluaciones sin enviar');
     const titles = screen.getAllByRole('article').map((article) => article.getAttribute('aria-label'));
-    expect(titles.slice(0, 3)).toEqual(['Evaluaciones sin enviar a aprobación', 'Comisiones con notas sin publicar', 'Asistencia sin tomar']);
+    expect(titles.slice(0, 3)).toEqual(['Evaluaciones sin enviar', 'Notas sin publicar', 'Asistencia de hoy']);
   });
 
   it('starts with the unsent configurations and shows no attendance risk card', async () => {
     serve(TEACHER_SOURCES);
     renderWithAppCache(<DocenteInicio />, { route: '/docente/inicio' });
-    await readyCard('Evaluaciones sin enviar a aprobación');
-    await readyCard('Mesas de examen');
+    await readyCard('Evaluaciones sin enviar');
     expect(await screen.findByRole('link', { name: 'Empezar por lo más urgente' })).toHaveAttribute('href', '/docente/mis-comisiones');
     expect(screen.queryByRole('region', { name: 'Alumnos en riesgo' })).not.toBeInTheDocument();
   });
@@ -187,18 +198,21 @@ describe('DocenteInicio', () => {
     expect(link).toHaveTextContent('18:00 · DM01');
   });
 
-  it('says everything is up to date without a risk card when nothing is pending', async () => {
+  it('keeps the three cards marked as up to date when nothing is pending', async () => {
     serve(TEACHER_SOURCES, { empty: true });
     renderWithAppCache(<DocenteInicio />, { route: '/docente/inicio' });
-    expect(await screen.findByText('Todo al día')).toBeInTheDocument();
+    const attendance = await readyCard('Asistencia de hoy');
+    expect(within(attendance).getByText('0')).toBeInTheDocument();
+    expect(within(attendance).getByText('Al día')).toBeInTheDocument();
+    expect(within(await readyCard('Notas sin publicar')).getByText('Al día')).toBeInTheDocument();
     expect(screen.queryByRole('region', { name: 'Alumnos en riesgo' })).not.toBeInTheDocument();
   });
 
-  it('shows an error with retry on the failed card without affecting the exam boards card', async () => {
+  it('shows an error with retry on the failed card without affecting the other cards', async () => {
     serve(TEACHER_SOURCES, { failing: ['/me/section-evaluation-configs'] });
     renderWithAppCache(<DocenteInicio />, { route: '/docente/inicio' });
     const alert = await screen.findByRole('alert');
     expect(within(alert.closest('article')).getByRole('button', { name: /Reintentar/ })).toBeInTheDocument();
-    expect(within(await readyCard('Mesas de examen')).getByText('1')).toBeInTheDocument();
+    expect(within(await readyCard('Notas sin publicar')).getByText('1')).toBeInTheDocument();
   });
 });

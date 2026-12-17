@@ -27,7 +27,7 @@ function AllClearState() {
   );
 }
 
-export function RoleHome({ roleLabel, riskRole, cards, upcoming }) {
+export function RoleHome({ roleLabel, riskRole, cards, upcoming, highlightUrgent = true, showAllCards = false }) {
   const { usuario } = useAuth();
   const firstName = usuario?.nombre ?? '';
   const everyCardForbidden = cards.length > 0 && cards.every((card) => card.forbidden);
@@ -64,20 +64,22 @@ export function RoleHome({ roleLabel, riskRole, cards, upcoming }) {
         )}
       </div>
 
-      {allClear ? (
+      {allClear && !showAllCards ? (
         <AllClearState />
       ) : (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           <Stagger className={gridItemClass}>
             {[
-              ...[...pending, ...unsettled, ...forbidden].map((card) => <HomeTaskCard key={card.id} card={card} highlighted={card === urgent} />),
+              ...(showAllCards ? cards : [...pending, ...unsettled, ...forbidden]).map((card) => (
+                <HomeTaskCard key={card.id} card={card} highlighted={highlightUrgent && card === urgent} />
+              )),
               ...(riskRole ? [<AttendanceRiskCard key="at-risk" role={riskRole} />] : []),
             ]}
           </Stagger>
         </div>
       )}
 
-      {!allClear && clear.length > 0 && (
+      {!allClear && !showAllCards && clear.length > 0 && (
         <div className="flex flex-wrap items-center gap-2 text-size-13 font-semibold text-success-ink">
           <span className="mr-1 text-size-12 font-bold uppercase tracking-wide text-ink-faint">Al día</span>
           <CircleCheck className="size-4" aria-hidden="true" />

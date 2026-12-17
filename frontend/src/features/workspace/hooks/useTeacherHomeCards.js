@@ -1,20 +1,26 @@
-import { useMisComisiones, useMesas, useTeachingSectionProgress } from '@/features/evaluation';
-import { formatearFecha, plazoConfiguracionVencido } from '@/lib/comisiones';
-import { oldestAgeDays, toCard, upcomingBoards } from '@/features/workspace/lib/homeCards';
+import { useMisComisiones, useTeachingSectionProgress } from '@/features/evaluation';
+import { useComisionesDictadas } from '@/features/academic-structure';
+import { plazoConfiguracionVencido } from '@/lib/comisiones';
+import { oldestAgeDays, toCard } from '@/features/workspace/lib/homeCards';
+import { classesToday } from '@/features/workspace/lib/todayClasses';
 
 const UNSENT_STATUS = 'DRAFT';
 const COURSE_KIND = 'COURSE';
 const SECTIONS_PATH = '/docente/mis-comisiones';
 const ATTENDANCE_PATH = '/docente/tomar-asistencia';
-const PRIORITY = { overdueConfig: 1, unpublishedGrades: 2, untakenAttendance: 3, unsentConfig: 4 };
+const PRIORITY = { overdueConfig: 1, unpublishedGrades: 2, unsentConfig: 4, todayAttendance: 5 };
+const SECTIONS_LINK_LABEL = 'Ver comisiones';
 
 function unsentCard(configs) {
   const definition = {
     id: 'unsentConfigs',
-    title: 'Evaluaciones sin enviar a aprobación',
+    title: 'Evaluaciones sin enviar',
     icon: 'clip',
     to: SECTIONS_PATH,
     unit: 'comisiones',
+    support: 'Enviá la evaluación de cada comisión a Dirección antes del plazo.',
+    linkLabel: SECTIONS_LINK_LABEL,
+    showWhenClear: true,
     tip: 'Comisiones cuya configuración de evaluación sigue en borrador. Las vencidas van primero.',
   };
   return toCard(definition, [configs], () => {
@@ -33,10 +39,13 @@ function unsentCard(configs) {
 function unpublishedGradesCard(progress) {
   const definition = {
     id: 'unpublishedGrades',
-    title: 'Comisiones con notas sin publicar',
+    title: 'Notas sin publicar',
     icon: 'clip',
     to: SECTIONS_PATH,
     unit: 'comisiones',
+    support: 'Publicá las notas cargadas para que los alumnos las vean.',
+    linkLabel: SECTIONS_LINK_LABEL,
+    showWhenClear: true,
     tip: 'Comisiones con notas cargadas que los alumnos todavía no ven.',
   };
   return toCard(definition, [progress], () => {
@@ -45,44 +54,33 @@ function unpublishedGradesCard(progress) {
   });
 }
 
-function untakenAttendanceCard(progress) {
+function todayAttendanceCard(sections) {
   const definition = {
-    id: 'untakenAttendance',
-    title: 'Asistencia sin tomar',
+    id: 'todayAttendance',
+    title: 'Asistencia de hoy',
     icon: 'userCheck',
     to: ATTENDANCE_PATH,
-    unit: 'comisiones',
-    tip: 'Comisiones con una clase reciente sin asistencia cargada.',
+    unit: 'clases hoy',
+    support: 'Pasá lista en las clases del día.',
+    linkLabel: 'Pasar lista',
+    showWhenClear: true,
+    tip: 'Clases que tenés hoy en tus comisiones. Si no hay ninguna, no tenés asistencia para tomar.',
   };
-  return toCard(definition, [progress], () => {
-    const pending = (progress.data ?? []).filter((section) => section.lastUntakenClassDate);
+  return toCard(definition, [sections], () => {
+    const today = classesToday(sections.data ?? []);
     return {
-      count: pending.length,
-      priority: PRIORITY.untakenAttendance,
-      ageDays: oldestAgeDays(pending.map((section) => section.lastUntakenClassDate)),
+      count: today.length,
+      priority: PRIORITY.todayAttendance,
+      ageDays: null,
+      tone: 'warning',
+      foot: today[0] ? `Próxima: ${today[0].startTime} · ${today[0].sectionName}` : null,
     };
-  });
-}
-
-function boardsCard(boards) {
-  const definition = {
-    id: 'boards',
-    title: 'Mesas de examen',
-    icon: 'calendar',
-    to: '/docente/mesas-de-examen',
-    unit: 'esta semana',
-    agenda: true,
-    tip: 'Mesas de examen que integrás, programadas para los próximos 7 días.',
-  };
-  return toCard(definition, [boards], () => {
-    const upcoming = upcomingBoards(boards.data ?? []);
-    return { count: upcoming.length, ageDays: null, foot: upcoming[0] ? `Próxima: ${formatearFecha(upcoming[0].examDate)}` : null, tone: 'warning' };
   });
 }
 
 export function useTeacherHomeCards() {
   const configs = useMisComisiones();
   const progress = useTeachingSectionProgress();
-  const boards = useMesas('SCHEDULED');
-  return [unsentCard(configs), unpublishedGradesCard(progress), untakenAttendanceCard(progress), boardsCard(boards)];
+  const sections = useComisionesDictadas();
+  return [unsentCard(configs), unpublishedGradesCard(progress), todayAttendanceCard(sections)];
 }
