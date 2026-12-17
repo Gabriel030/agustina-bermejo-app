@@ -1,3 +1,5 @@
+import { CircleCheck, CircleX, Loader, Lock, PencilLine, TriangleAlert, Undo2 } from 'lucide-react';
+
 export const BATCH_STATUS_LABELS = {
   DRAFT: 'Borrador',
   FILES_UPLOADED: 'Borrador',
@@ -26,6 +28,21 @@ export const BATCH_STATUS_TONES = {
   SEALED: 'neutral',
   ROLLING_BACK: 'accent',
   ROLLED_BACK: 'neutral',
+};
+
+export const BATCH_STATUS_ICONS = {
+  DRAFT: PencilLine,
+  FILES_UPLOADED: PencilLine,
+  VALIDATING: Loader,
+  VALIDATED: CircleCheck,
+  VALIDATION_FAILED: CircleX,
+  COMMITTING: Loader,
+  COMMITTED: CircleCheck,
+  PARTIAL: TriangleAlert,
+  FAILED: CircleX,
+  SEALED: Lock,
+  ROLLING_BACK: Undo2,
+  ROLLED_BACK: Undo2,
 };
 
 export const ROW_STATUS_LABELS = {
@@ -66,11 +83,26 @@ export function blockProgress(block) {
   return total <= 0 ? 0 : Math.round((done / total) * 100);
 }
 
-export function contentSummary(batch) {
-  const files = batch.files?.length ?? 0;
-  if (files === 0) return 'Sin archivos';
-  const rows = batch.files.reduce((sum, file) => sum + file.rowCount, 0);
-  return `${files} ${files === 1 ? 'bloque' : 'bloques'} · ${rows.toLocaleString('es-AR')} filas`;
+const ERROR_ROW_STATUSES = ['ERROR', 'FAILED'];
+
+export function batchTemplateLabels(batch) {
+  const labels = (batch.files ?? []).map((file) => entityTypeLabel(file.entityType));
+  return labels.length ? labels.join(', ') : null;
+}
+
+export function batchFileNames(batch) {
+  const names = (batch.files ?? []).map((file) => file.originalName);
+  if (names.length === 0) return null;
+  return names.length === 1 ? names[0] : `${names[0]} +${names.length - 1}`;
+}
+
+export function batchRowCount(batch) {
+  return (batch.files ?? []).reduce((sum, file) => sum + file.rowCount, 0);
+}
+
+export function batchErrorCount(batch) {
+  if (!batch.counters?.length) return null;
+  return ERROR_ROW_STATUSES.reduce((sum, status) => sum + countOf(batch.counters, status), 0);
 }
 
 export function formatSize(bytes) {
