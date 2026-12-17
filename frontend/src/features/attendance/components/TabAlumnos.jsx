@@ -1,3 +1,4 @@
+import { TriangleAlert, Users, SearchX } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { Card } from '@/components/Card';
 import { StatCard } from '@/components/StatCard';
@@ -147,7 +148,7 @@ export function TabAlumnos({ type, sectionId }) {
     return (
       <Card className="p-6">
         <EmptyState
-          icon="⚠️"
+          icon={TriangleAlert}
           title="No pudimos cargar los alumnos"
           description="Revisá tu conexión e intentá de nuevo."
           action={
@@ -164,7 +165,7 @@ export function TabAlumnos({ type, sectionId }) {
     return (
       <Card className="p-6">
         <EmptyState
-          icon="👥"
+          icon={Users}
           title="Todavía no hay alumnos inscriptos"
           description="Cuando se inscriba el primero vas a verlo acá con sus inasistencias y su riesgo."
         />
@@ -212,9 +213,9 @@ export function TabAlumnos({ type, sectionId }) {
           minWidth={560}
           emptyState={
             onlyRepeaters && repeaterCount === 0 ? (
-              <EmptyState icon="🔎" title="Ningún alumno recursa en esta comisión" description="Los alumnos que cursan por segunda vez o más aparecen acá." />
+              <EmptyState icon={SearchX} title="Ningún alumno recursa en esta comisión" description="Los alumnos que cursan por segunda vez o más aparecen acá." />
             ) : (
-              <EmptyState icon="🔎" title="Ningún alumno coincide" description="Probá con otro nombre o DNI." />
+              <EmptyState icon={SearchX} title="Ningún alumno coincide" description="Probá con otro nombre o DNI." />
             )
           }
         />

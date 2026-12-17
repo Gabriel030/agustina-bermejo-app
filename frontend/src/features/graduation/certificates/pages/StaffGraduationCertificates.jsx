@@ -1,4 +1,6 @@
 import { useCallback, useState } from 'react';
+import { KpiFilterChip } from '@/components/KpiFilterChip';
+import { KpiSegmentedGroup } from '@/components/KpiSegmentedGroup';
 import { PageContainer } from '@/components/PageContainer';
 import { Card } from '@/components/Card';
 import { Button } from '@/components/ui/button';
@@ -178,18 +180,17 @@ export function StaffGraduationCertificates() {
           )}
         </TabsList>
         <TabsContent value="eligible" className="mt-0 flex flex-col gap-4">
-          <Tabs value={kind} onValueChange={changeKind} className="gap-4">
-            <TabsList variant="line">
-              {KIND_TABS.map((tab) => (
-                <TabsTrigger key={tab.value} value={tab.value}>
-                  {tab.label}
-                </TabsTrigger>
-              ))}
-            </TabsList>
+          <KpiSegmentedGroup label="Filtrar por tipo de oferta">
             {KIND_TABS.map((tab) => (
-              <TabsContent key={tab.value} value={tab.value} className="hidden" />
+              <KpiFilterChip
+                key={tab.value}
+                variant="segmented"
+                label={tab.label}
+                pressed={kind === tab.value}
+                onClick={() => changeKind(tab.value)}
+              />
             ))}
-          </Tabs>
+          </KpiSegmentedGroup>
           {panel}
         </TabsContent>
         <TabsContent value="issued" className="mt-0">

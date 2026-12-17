@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { Info } from 'lucide-react';
+import { Info, Inbox } from 'lucide-react';
 import { PageContainer } from '@/components/PageContainer';
 import { Card } from '@/components/Card';
 import { StatusPill } from '@/components/StatusPill';
@@ -245,7 +245,7 @@ function PendingList({ basePath }) {
             />
           ) : (
             <EmptyState
-              icon="📥"
+              icon={Inbox}
               title="No hay solicitudes por revisar"
               description="Cuando alguien pida inscribirse a una carrera, la vas a ver acá y en tus notificaciones."
             />

@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Info } from 'lucide-react';
+import { Info, TriangleAlert, Moon } from 'lucide-react';
 import { EmptyState } from '@/components/EmptyState';
 import { Card } from '@/components/Card';
 import { Skeleton } from '@/components/Skeleton';
@@ -128,7 +128,7 @@ export function NightlyRunsTab() {
     return (
       <Card>
         <EmptyState
-          icon="⚠️"
+          icon={TriangleAlert}
           title="No pudimos cargar los procesos nocturnos"
           action={
             <Button variant="outline" onClick={() => runs.refetch()}>
@@ -143,7 +143,7 @@ export function NightlyRunsTab() {
   if (list.length === 0) {
     return (
       <Card>
-        <EmptyState icon="🌙" title="Todavía no hay noches registradas" description="Cuando corra el proceso de las 03:00 va a aparecer acá." />
+        <EmptyState icon={Moon} title="Todavía no hay noches registradas" description="Cuando corra el proceso de las 03:00 va a aparecer acá." />
       </Card>
     );
   }
@@ -200,7 +200,7 @@ export function NightlyRunsTab() {
           getRowId={(step) => String(step.id)}
           renderExpanded={(row) => <StepItemsTable nightlyRunId={selected.id} step={row.original.step} />}
           expandLabel="Ver omitidos y con error"
-          emptyState={<EmptyState icon="🌙" title="Esta noche no registró pasos" />}
+          emptyState={<EmptyState icon={Moon} title="Esta noche no registró pasos" />}
           minWidth={820}
         />
       </Card>
