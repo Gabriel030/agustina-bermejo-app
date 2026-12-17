@@ -1,3 +1,4 @@
+import { TriangleAlert, Megaphone } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { DataTable } from '@/components/table/DataTable';
 import { Card } from '@/components/Card';
@@ -45,7 +46,7 @@ export function TablaAvisos({ avisos, isLoading, isError, onReintentar, soloLect
     return (
       <Card className="p-4">
         <EmptyState
-          icon="⚠️"
+          icon={TriangleAlert}
           title="No pudimos cargar los avisos"
           description="Puede ser un problema de conexión. Probá de nuevo en un momento."
           action={
@@ -64,7 +65,7 @@ export function TablaAvisos({ avisos, isLoading, isError, onReintentar, soloLect
     return (
       <Card className="p-4">
         <EmptyState
-          icon="📣"
+          icon={Megaphone}
           title="Todavía no publicaste avisos en esta comisión"
           description="Los avisos les llegan a tus alumnos en Novedades y en su campana de notificaciones."
           action={soloLectura ? null : <Button variant="primary" onClick={onNuevoAviso}>Nuevo aviso</Button>}
@@ -90,7 +91,7 @@ export function TablaAvisos({ avisos, isLoading, isError, onReintentar, soloLect
           minWidth={980}
           expandLabel={(aviso) => `Ver detalle: ${aviso.title}`}
           expandOnRowClick
-          emptyState={<EmptyState icon="📣" title="Todavía no publicaste avisos en esta comisión" />}
+          emptyState={<EmptyState icon={Megaphone} title="Todavía no publicaste avisos en esta comisión" />}
           renderExpanded={(row) => (
             <DetalleDeAviso
               aviso={row.original}

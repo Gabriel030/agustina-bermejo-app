@@ -1,3 +1,4 @@
+import { CircleCheck } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Buscador } from '@/components/Buscador';
@@ -151,7 +152,7 @@ export function ContactListTab({ accountBase }) {
 
   const emptyState =
     items.length === 0 && !hasServerFilters ? (
-      <EmptyState icon="✅" title="Nadie para contactar hoy" description="Ningún alumno cumple el criterio de contacto." />
+      <EmptyState icon={CircleCheck} title="Nadie para contactar hoy" description="Ningún alumno cumple el criterio de contacto." />
     ) : (
       <EmptyState
         title="Ningún resultado con estos filtros"

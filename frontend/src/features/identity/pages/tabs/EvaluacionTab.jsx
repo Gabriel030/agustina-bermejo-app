@@ -1,3 +1,4 @@
+import { FileText, TriangleAlert, GraduationCap } from 'lucide-react';
 import { useMemo } from 'react';
 import { Card } from '@/components/Card';
 import { StatusPill } from '@/components/StatusPill';
@@ -81,7 +82,7 @@ function GradesPanel({ kind, section }) {
         onRetry={() => grades.refetch()}
         errorMessage="No se pudieron cargar las notas."
         minWidth={0}
-        emptyState={<EmptyState icon="📝" title="Sin notas cargadas" description="Esta cursada todavía no tiene notas." />}
+        emptyState={<EmptyState icon={FileText} title="Sin notas cargadas" description="Esta cursada todavía no tiene notas." />}
       />
     </Card>
   );
@@ -96,7 +97,7 @@ function SectionGrades({ kind, enrollmentId, sectionEnrollmentId, onSectionChang
   if (query.isError) {
     return (
       <EmptyState
-        icon="⚠️"
+        icon={TriangleAlert}
         title="No se pudieron cargar las notas"
         description="Revisá tu conexión e intentá de nuevo."
         action={
@@ -109,7 +110,7 @@ function SectionGrades({ kind, enrollmentId, sectionEnrollmentId, onSectionChang
   }
   if (query.isLoading) return <Skeleton className="h-40 w-full" />;
   if (!sections.length) {
-    return <EmptyState icon="📝" title="Sin cursadas" description="Todavía no se inscribió a ninguna materia." />;
+    return <EmptyState icon={FileText} title="Sin cursadas" description="Todavía no se inscribió a ninguna materia." />;
   }
 
   const selected = sections.find((section) => section.id === sectionEnrollmentId) ?? sections[0];
@@ -143,7 +144,7 @@ export function EvaluacionTab({ studentId, enrollmentKey, onEnrollmentChange, se
   if (isError) {
     return (
       <EmptyState
-        icon="⚠️"
+        icon={TriangleAlert}
         title="No se pudieron cargar las notas"
         description="Revisá tu conexión e intentá de nuevo."
         action={
@@ -156,7 +157,7 @@ export function EvaluacionTab({ studentId, enrollmentKey, onEnrollmentChange, se
   }
   if (!options.length) {
     return (
-      <EmptyState icon="🎓" title="Sin inscripciones" description="Este alumno todavía no se inscribió a una carrera ni a un curso." />
+      <EmptyState icon={GraduationCap} title="Sin inscripciones" description="Este alumno todavía no se inscribió a una carrera ni a un curso." />
     );
   }
 

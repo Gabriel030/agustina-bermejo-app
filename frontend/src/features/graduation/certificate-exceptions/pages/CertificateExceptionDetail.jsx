@@ -1,3 +1,4 @@
+import { Lock, TriangleAlert } from 'lucide-react';
 import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { toast } from '@/components/ui/toast-store';
@@ -67,7 +68,7 @@ function ForbiddenOrMissing({ error, backTo }) {
   return (
     <Card className="flex flex-1 flex-col p-12" role="alert">
       <EmptyState
-        icon={forbidden ? '🔒' : '⚠️'}
+        icon={forbidden ? Lock : TriangleAlert}
         title={forbidden ? 'No tenés permiso para ver esta pantalla' : notFound ? 'No encontramos este pedido' : 'No pudimos cargar este pedido'}
         description={forbidden || notFound ? undefined : 'Es un problema de conexión o del servidor. Podés reintentar en un momento.'}
         action={

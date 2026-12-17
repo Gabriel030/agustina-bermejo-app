@@ -236,6 +236,15 @@ describe('ClosureListPage', () => {
     expect(screen.getAllByRole('button', { name: 'Limpiar filtros' }).length).toBeGreaterThan(0);
   });
 
+  it('showsTheInitialEmptyStateWhenThereAreNoFiltersAndNoData', async () => {
+    mockClosureList(server, () => closureListPage([], { counts: { all: 0, teacherConfirmed: 0, draftAvailable: 0, closed: 0, reopened: 0 } }));
+    renderList();
+
+    expect(await screen.findByText('Todavía no hay cierres de comisión')).toBeInTheDocument();
+    expect(screen.queryByText(/coincide con la búsqueda/)).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Limpiar filtros' })).not.toBeInTheDocument();
+  });
+
   it('showsTheLoadErrorWithRetry', async () => {
     server.use(http.get(closureListPath, () => new HttpResponse(null, { status: 500 })));
     renderList();

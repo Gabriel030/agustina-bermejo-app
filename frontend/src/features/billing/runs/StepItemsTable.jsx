@@ -1,3 +1,4 @@
+import { CircleCheck } from 'lucide-react';
 import { useMemo } from 'react';
 import { StatusPill } from '@/components/StatusPill';
 import { EmptyState } from '@/components/EmptyState';
@@ -57,7 +58,7 @@ export function StepItemsTable({ nightlyRunId, step }) {
       isError={items.isError}
       onRetry={items.refetch}
       errorMessage="No pudimos cargar los omitidos y con error de este paso."
-      emptyState={<EmptyState icon="✅" title="Nada omitido ni con error" />}
+      emptyState={<EmptyState icon={CircleCheck} title="Nada omitido ni con error" />}
       minWidth={520}
       pageSize={STANDARD_PAGE_SIZE}
     />

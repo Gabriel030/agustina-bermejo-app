@@ -2,6 +2,8 @@ import { useState } from 'react';
 import { ChevronsUpDownIcon, Plus } from 'lucide-react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { toast } from '@/components/ui/toast-store';
+import { KpiFilterChip } from '@/components/KpiFilterChip';
+import { KpiSegmentedGroup } from '@/components/KpiSegmentedGroup';
 import { PageContainer } from '@/components/PageContainer';
 import { Card } from '@/components/Card';
 import { StatCard } from '@/components/StatCard';
@@ -364,6 +366,12 @@ function BuscadorMesas({ mesas, mesaId, onElegir }) {
   );
 }
 
+const MESA_ESTADOS = [
+  { value: 'SCHEDULED', label: 'Agendadas' },
+  { value: 'CLOSED', label: 'Cerradas' },
+  { value: 'CANCELED', label: 'Canceladas' },
+];
+
 export function PreceptorMesaExamen({ role = 'preceptor' }) {
   const [tab, setTab] = useState('SCHEDULED');
   const basePath = useRoleBasePath();
@@ -391,16 +399,14 @@ export function PreceptorMesaExamen({ role = 'preceptor' }) {
               </Link>
             </Button>
           )}
-          <Tabs value={tab} onValueChange={cambiarTab}>
-            <TabsList variant="line">
-              <TabsTrigger value="SCHEDULED">Agendadas</TabsTrigger>
-              <TabsTrigger value="CLOSED">Cerradas</TabsTrigger>
-              <TabsTrigger value="CANCELED">Canceladas</TabsTrigger>
-            </TabsList>
-          </Tabs>
         </div>
       }
     >
+      <KpiSegmentedGroup label="Filtrar por estado">
+        {MESA_ESTADOS.map(({ value, label }) => (
+          <KpiFilterChip key={value} variant="segmented" label={label} pressed={tab === value} onClick={() => cambiarTab(value)} />
+        ))}
+      </KpiSegmentedGroup>
       {isLoading ? (
         <Skeleton className="h-40" />
       ) : lista.length === 0 ? (

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { CheckCircle2, CircleHelp, Clock, Flag, Star, UserX, XCircle } from 'lucide-react';
+import { CheckCircle2, CircleHelp, Clock, Flag, Star, UserX, XCircle, BookOpen } from 'lucide-react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { Notice } from '@/components/Notice';
 import { Card } from '@/components/Card';
@@ -97,7 +97,7 @@ export function AlumnoMateriaDetalle() {
       <PageContainer>
         <Card className="flex flex-1 flex-col p-12">
           <EmptyState
-            icon="📚"
+            icon={BookOpen}
             title="Materia no encontrada"
             description="Puede que ya no esté disponible."
             action={
