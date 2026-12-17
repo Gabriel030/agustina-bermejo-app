@@ -9,7 +9,6 @@ import { cn } from '@/lib/utils';
 import { usePeopleSearchAccess } from '../hooks/usePeopleSearchAccess';
 import { PeopleSearchPanel } from './PeopleSearchPanel';
 
-const SHORTCUT_HINT = 'Ctrl K';
 const DESKTOP_QUERY = '(min-width: 768px)';
 
 function isShortcut(event) {
@@ -77,12 +76,10 @@ export function PeopleSearch({ iconOnly = false, className }) {
                 variant="outline"
                 onClick={() => setOpen(true)}
                 aria-label="Buscar persona"
-                aria-keyshortcuts="Control+K Meta+K"
-                className={cn('h-11 w-60 justify-start gap-2 px-2.5 font-normal text-ink-faint', wide)}
+                className={cn('h-11 w-44 justify-start bg-surface gap-2 px-2.5 font-normal text-ink-faint', wide)}
               >
                 <SearchIcon aria-hidden="true" className="size-4" />
                 <span className="flex-1 text-left text-size-14">Buscar persona</span>
-                <kbd className="rounded-control border border-border px-1.5 text-size-12 text-ink-faint">{SHORTCUT_HINT}</kbd>
               </Button>
             )}
             <Button
