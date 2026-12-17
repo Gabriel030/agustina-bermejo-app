@@ -65,24 +65,37 @@ export function describeBackupState(status) {
   const lastBackupAge = formatHours(summary.hoursSinceLastCompleteBackup);
   const possibleLoss = formatHours(summary.potentialLossHours);
   if (state === 'OK') {
-    return { tone: 'success', lead: 'Todo en orden:', text: `el último backup terminó hace ${lastBackupAge}.`, needsSupport: false };
+    return {
+      tone: 'success',
+      title: 'Todo en orden',
+      pill: 'Al día',
+      text: `El último backup terminó hace ${lastBackupAge}.`,
+      needsSupport: false,
+    };
   }
   if (state === 'ATTENTION') {
     const text =
       summary.hoursSinceLastCompleteBackup == null
-        ? 'todavía no hay un backup completo registrado.'
-        : `hace ${lastBackupAge} que no hay un backup completo. Si hoy se cae el servidor, podrías perder hasta ${possibleLoss} de datos.`;
-    return { tone: 'danger', lead: 'Atención:', text, needsSupport: true };
+        ? 'Todavía no hay un backup completo registrado.'
+        : `Hace ${lastBackupAge} que no hay un backup completo. Si hoy se cae el servidor, podrías perder hasta ${possibleLoss} de datos.`;
+    return { tone: 'danger', title: 'Hay algo para revisar', pill: 'Atención', text, needsSupport: true };
   }
   if (state === 'STALE') {
     return {
       tone: 'warning',
-      lead: 'Sin noticias:',
-      text: `el estado no se actualiza desde el ${formatBackupMoment(generatedAt)}. Los backups podrían estar frenados.`,
+      title: 'Sin noticias del servicio',
+      pill: 'Sin novedades',
+      text: `El estado no se actualiza desde el ${formatBackupMoment(generatedAt)}. Los backups podrían estar frenados.`,
       needsSupport: true,
     };
   }
-  return { tone: 'neutral', lead: 'Sin configurar:', text: 'los backups todavía no están activos en el servidor.', needsSupport: true };
+  return {
+    tone: 'neutral',
+    title: 'Backups sin configurar',
+    pill: 'Sin configurar',
+    text: 'Los backups todavía no están activos en el servidor.',
+    needsSupport: true,
+  };
 }
 
 export function diskFreePercent(disk) {
