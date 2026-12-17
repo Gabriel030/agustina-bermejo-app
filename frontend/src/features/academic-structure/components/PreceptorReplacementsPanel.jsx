@@ -12,7 +12,6 @@ import { CoverageAccessDenied } from '@/features/academic-structure/components/C
 import { CoverageLoadError } from '@/features/academic-structure/components/CoverageLoadError';
 import { PreceptorReplacementActionDialog } from '@/features/academic-structure/components/PreceptorReplacementActionDialog';
 import { PreceptorReplacementCards } from '@/features/academic-structure/components/PreceptorReplacementCards';
-import { PreceptorReplacementCreateDialog } from '@/features/academic-structure/components/PreceptorReplacementCreateDialog';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { useRoleBasePath } from '@/features/academic-structure/hooks/useRoleBasePath';
 import { usePreceptorReplacements } from '@/features/academic-structure/hooks/usePreceptorReplacements';
@@ -76,7 +75,6 @@ export function PreceptorReplacementsPanel() {
   const [searchParams, setSearchParams] = useSearchParams();
   const group = groupFromParam(searchParams.get(GROUP_PARAM));
   const [pendingAction, setPendingAction] = useState(null);
-  const [creating, setCreating] = useState(false);
   const replacementsQuery = usePreceptorReplacements();
   const cardLayout = useMediaQuery('(max-width: 1023px)');
 
@@ -87,7 +85,6 @@ export function PreceptorReplacementsPanel() {
   const coverages = replacementsQuery.data ?? [];
   const counts = replacementGroupCounts(coverages);
   const rows = replacementsInGroup(coverages, group);
-  const isEmptyList = replacementsQuery.isSuccess && coverages.length === 0;
   const hasCoverages = replacementsQuery.isSuccess && coverages.length > 0;
 
   function changeGroup(value) {
@@ -156,12 +153,6 @@ export function PreceptorReplacementsPanel() {
     },
   ];
 
-  const newReplacementButton = (
-    <Button type="button" variant="primary" className="min-h-11 w-full md:w-auto" onClick={() => setCreating(true)}>
-      Nuevo reemplazo
-    </Button>
-  );
-
   let body;
   if (replacementsQuery.isError) {
     body = <CoverageLoadError title="No pudimos cargar los reemplazos" onRetry={replacementsQuery.refetch} />;
@@ -172,8 +163,7 @@ export function PreceptorReplacementsPanel() {
       <EmptyState
         icon={<CalendarDays className="size-6 text-ink-soft" aria-hidden="true" />}
         title="Todavía no hay reemplazos"
-        description="Creá uno cuando un titular activo se ausente."
-        action={newReplacementButton}
+        description="Registrá una licencia cuando un titular activo se ausente."
       />
     );
   } else {
@@ -215,9 +205,7 @@ export function PreceptorReplacementsPanel() {
 
   return (
     <div className="flex flex-col gap-4">
-      {!isEmptyList && <div className="flex justify-end">{newReplacementButton}</div>}
       {body}
-      {creating && <PreceptorReplacementCreateDialog onClose={() => setCreating(false)} />}
       {pendingAction && (
         <PreceptorReplacementActionDialog
           coverage={pendingAction.coverage}
