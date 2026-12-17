@@ -3,6 +3,7 @@ import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { InstitutionBrand } from '@/components/InstitutionBrand';
 import { RoleSwitcher } from '@/components/RoleSwitcher';
+import { ApprovalsShortcut } from '@/components/ApprovalsShortcut';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import { MENU_ROW, MenuLink, TOP_NAV_BUTTON, TOP_NAV_BUTTON_ACTIVE, TopNavMenu } from '@/components/TopNavMenu';
 import { TopNavGridPanel } from '@/components/TopNavGridPanel';
@@ -68,7 +69,7 @@ function CatalogMenu({ entry, pathname, menus }) {
   );
 }
 
-function UserMenu({ titulo, usuario, menus, breakpoint }) {
+function UserMenu({ titulo, usuario, menus }) {
   const { logout } = useAuth();
   const { canSwitch, roleBase } = useActiveRole();
   return (
@@ -77,6 +78,7 @@ function UserMenu({ titulo, usuario, menus, breakpoint }) {
       menus={menus}
       open={menus.openId === 'user'}
       align="end"
+      chevron={false}
       trigger={
         <>
           <span
@@ -85,10 +87,7 @@ function UserMenu({ titulo, usuario, menus, breakpoint }) {
           >
             {initialsOf(usuario)}
           </span>
-          <span className={cn('hidden max-w-40 truncate', breakpoint.nameVisible)}>
-            {usuario.nombre} {usuario.apellido}
-          </span>
-          <span className={cn('sr-only', breakpoint.nameHidden)}>Mi cuenta</span>
+          <span className="sr-only">Mi cuenta</span>
         </>
       }
     >
@@ -115,11 +114,11 @@ function UserMenu({ titulo, usuario, menus, breakpoint }) {
   );
 }
 
-export function TopNav({ titulo, items, groups, breakpoint = TOP_NAV_BREAKPOINTS.standard }) {
+export function TopNav({ titulo, items, groups, approvalsTo, breakpoint = TOP_NAV_BREAKPOINTS.standard }) {
   const { usuario } = useAuth();
   const { pathname } = useLocation();
   const menus = useTopNavMenus(pathname);
-  const entries = buildTopNavEntries(items, groups);
+  const entries = buildTopNavEntries(items, groups).filter((entry) => !(approvalsTo && entry.type === 'link' && entry.item.to === approvalsTo));
 
   return (
     <div className={cn('relative z-30 mx-auto mt-4 hidden min-h-14 w-[calc(100%-2rem)] max-w-[1248px] shrink-0 items-center gap-0.5 rounded-card border border-border bg-surface px-3', breakpoint.barVisible)}>
@@ -128,7 +127,7 @@ export function TopNav({ titulo, items, groups, breakpoint = TOP_NAV_BREAKPOINTS
         aria-label="Ir al inicio"
         className="mr-3 shrink-0 rounded-control py-2 focus-visible:ring-0 focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-(--focus-ring)"
       >
-        <InstitutionBrand layout="horizontal" size="md" className={breakpoint.brandCollapsed} />
+        <InstitutionBrand layout="horizontal" size="md" className="[&>div:last-child]:hidden" />
       </Link>
       <nav aria-label="Principal" className="flex min-w-0 flex-1 items-center gap-0.5">
         {entries.map((entry) => {
@@ -138,10 +137,11 @@ export function TopNav({ titulo, items, groups, breakpoint = TOP_NAV_BREAKPOINTS
         })}
       </nav>
       <div className="ml-auto flex shrink-0 items-center gap-1">
+        {approvalsTo && <ApprovalsShortcut to={approvalsTo} />}
         <PeopleSearch />
         <ThemeToggle />
         <NotificationBell />
-        {usuario && <UserMenu titulo={titulo} usuario={usuario} menus={menus} breakpoint={breakpoint} />}
+        {usuario && <UserMenu titulo={titulo} usuario={usuario} menus={menus} />}
       </div>
     </div>
   );

@@ -94,7 +94,7 @@ describe('director screens request profile', () => {
       requests: tracker.requests.length,
       duplicates: tracker.duplicates().length,
     };
-    expect(tracker.duplicates()).toEqual([]);
+    expect([...tracker.duplicates()].sort()).toEqual([]);
   });
 
   afterAll(() => {

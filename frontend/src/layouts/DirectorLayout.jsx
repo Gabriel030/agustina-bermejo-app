@@ -7,5 +7,5 @@ const ITEMS = menuItemsFor('director');
 
 export function DirectorLayout() {
   const items = useVisibleMenuItems('director', ITEMS);
-  return <RoleShell titulo="Director" items={items} groups={buildNavModel('director', items).groups} topNav="wide" />;
+  return <RoleShell titulo="Director" items={items} groups={buildNavModel('director', items).groups} approvalsTo="/director/aprobaciones" topNav="wide" />;
 }

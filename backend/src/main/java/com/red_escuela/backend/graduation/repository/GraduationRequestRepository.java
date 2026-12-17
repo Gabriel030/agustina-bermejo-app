@@ -24,6 +24,8 @@ public interface GraduationRequestRepository extends JpaRepository<GraduationReq
 
     List<GraduationRequest> findByStatus(GraduationRequestStatus status);
 
+    long countByStatus(GraduationRequestStatus status);
+
     List<GraduationRequest> findByProgramEnrollmentIdAndStatusNot(Long programEnrollmentId, GraduationRequestStatus status);
 
     List<GraduationRequest> findByProgramEnrollmentIdAndStatusIn(Long programEnrollmentId, java.util.Collection<GraduationRequestStatus> statuses);

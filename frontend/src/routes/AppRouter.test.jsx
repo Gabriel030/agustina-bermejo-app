@@ -272,7 +272,7 @@ describe('AppRouter', () => {
     await signIn(userEvent.setup());
 
     expect(await screen.findByText('Página no encontrada')).toBeInTheDocument();
-    expect(screen.getAllByText('Aprobaciones').length).toBeGreaterThan(0);
+    expect((await screen.findAllByRole('link', { name: /Aprobaciones/ }))[0]).toHaveAttribute('href', '/director/aprobaciones');
   });
 
   it('sendsAnAnonymousVisitorOnAnUnknownPathToLoginInsteadOfTheNotFoundPage', async () => {
