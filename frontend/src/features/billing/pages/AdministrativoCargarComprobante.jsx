@@ -249,7 +249,7 @@ export function AdministrativoCargarComprobante() {
 
   const studentName = student ? `${student.apellido}, ${student.nombre}` : '…';
   const crumbs = [
-    { label: 'Facturación', to: `${base}/facturacion` },
+    { label: 'Estados de cuenta', to: `${base}/facturacion` },
     { label: studentName, to: accountPath },
     { label: done ? 'Comprobante cargado' : 'Cargar comprobante' },
   ];

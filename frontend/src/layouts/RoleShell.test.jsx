@@ -6,6 +6,7 @@ import { Home } from 'lucide-react';
 import { renderWithProviders } from '@/test/renderWithProviders';
 import { ThemeProvider } from '@/context/ThemeContext';
 import { RoleShell } from '@/layouts/RoleShell';
+import { groupMenuItems, menuItemsFor } from '@/routes/roleMenu';
 
 const session = vi.hoisted(() => ({ roles: ['DIRECTOR'] }));
 
@@ -181,5 +182,28 @@ describe('RoleShell', () => {
 
       expect(screen.getAllByRole('navigation', { name: 'Principal' })).toHaveLength(1);
     });
+  });
+  it('shows Grupo > Pantalla from the role menu', () => {
+    renderWithProviders(
+      <ThemeProvider>
+        <RoleShell titulo="Administrativo" items={menuItemsFor('administrativo')} groups={groupMenuItems('administrativo', menuItemsFor('administrativo'))} topNav="wide" />
+      </ThemeProvider>,
+      { route: '/administrativo/crm/resumen' },
+    );
+
+    const trail = screen.getByRole('navigation', { name: 'Ruta de navegación' });
+    expect(within(trail).getByRole('link', { name: 'CRM' })).toHaveAttribute('href', '/administrativo/crm/resumen');
+    expect(within(trail).getByText('Resumen')).toBeInTheDocument();
+  });
+
+  it('shows no breadcrumb on Inicio of a role with groups', () => {
+    renderWithProviders(
+      <ThemeProvider>
+        <RoleShell titulo="Administrativo" items={menuItemsFor('administrativo')} groups={groupMenuItems('administrativo', menuItemsFor('administrativo'))} topNav="wide" />
+      </ThemeProvider>,
+      { route: '/administrativo/inicio' },
+    );
+
+    expect(screen.queryByRole('navigation', { name: 'Ruta de navegación' })).not.toBeInTheDocument();
   });
 });

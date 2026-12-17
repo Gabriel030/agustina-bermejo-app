@@ -1,5 +1,5 @@
 import { lazyPage } from '@/routes/lazyPage';
-import { HOOK_TRAIL, PAGE_TRAIL } from '@/routes/trails';
+import { PAGE_TRAIL } from '@/routes/trails';
 const AdministrativoSubjects = lazyPage(() => import('@/features/academic-structure/pages/AdministrativoSubjects'), 'AdministrativoSubjects');
 const AdministrativoSubjectWizard = lazyPage(() => import('@/features/academic-structure/pages/AdministrativoSubjectWizard'), 'AdministrativoSubjectWizard');
 const CarreraWizard = lazyPage(() => import('@/features/academic-structure/pages/CarreraWizard'), 'CarreraWizard');
@@ -40,7 +40,7 @@ export const routes = {
     { roles: ['administrativo'], path: 'feriados', trail: [['Feriados']], element: <AdministrativoHolidays /> },
     { roles: ['director'], path: 'gestion-academica', trail: [['Gestión académica']], element: <DirectorSubjectReview /> },
     { roles: ['director'], path: 'financiero/anios-lectivos', module: 'billing', trail: PAGE_TRAIL, element: <DirectorAniosLectivos /> },
-    { roles: ['director', 'administrativo'], path: 'preceptores', trail: HOOK_TRAIL, element: <PreceptorCoverage />, excludeSubdirector: true },
+    { roles: ['director', 'administrativo'], path: 'preceptores', trail: [['Preceptores']], element: <PreceptorCoverage />, excludeSubdirector: true },
     { roles: ['preceptor', 'director'], path: 'oferta-academica', trail: [['Oferta académica']], element: <PreceptorOfertaAcademica /> },
     { roles: ['preceptor', 'director'], path: 'oferta-academica/carreras/:programaId', trail: PAGE_TRAIL, element: <PreceptorDetalleCarrera /> },
     { roles: ['preceptor', 'director'], path: 'oferta-academica/cursos/:cursoId', trail: PAGE_TRAIL, element: <PreceptorDetalleCurso /> },

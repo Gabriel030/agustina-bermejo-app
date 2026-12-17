@@ -91,7 +91,7 @@ describe('AdministrativoCargarComprobante', () => {
     expect(screen.getByText('DNI 41256903')).toBeInTheDocument();
     expect(screen.getByText('Carga por secretaría')).toBeInTheDocument();
     const crumbs = screen.getByRole('navigation', { name: 'Ruta de navegación' });
-    expect(within(crumbs).getByRole('link', { name: 'Facturación' })).toHaveAttribute('href', '/administrativo/facturacion');
+    expect(within(crumbs).getByRole('link', { name: 'Estados de cuenta' })).toHaveAttribute('href', '/administrativo/facturacion');
     expect(within(crumbs).getByRole('link', { name: 'Suárez, Valentina' })).toHaveAttribute('href', '/administrativo/facturacion?alumno=2');
     expect(screen.getByRole('button', { name: /Datos del comprobante/ })).toHaveAttribute('aria-current', 'step');
     expect(screen.getAllByRole('button', { name: /Revisar y confirmar/ })).toHaveLength(2);

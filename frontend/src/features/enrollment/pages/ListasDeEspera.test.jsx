@@ -30,12 +30,11 @@ function renderList(route = '/preceptor/inscripciones/listas-de-espera') {
 }
 
 describe('ListasDeEspera', () => {
-  it('places the breadcrumb before the title', () => {
+  it('leaves the breadcrumb to the role shell', () => {
     renderList();
 
-    const nav = screen.getByRole('navigation', { name: 'Ruta de navegación' });
-    const heading = screen.getByRole('heading', { level: 1, name: 'Listas de espera' });
-    expect(nav.compareDocumentPosition(heading) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(screen.getByRole('heading', { level: 1, name: 'Listas de espera' })).toBeInTheDocument();
+    expect(screen.queryByRole('navigation', { name: 'Ruta de navegación' })).not.toBeInTheDocument();
   });
 
   it('shows each queue as a card with the name as title on a phone', async () => {

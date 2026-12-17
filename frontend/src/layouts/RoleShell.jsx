@@ -8,6 +8,7 @@ import { cn } from '@/lib/utils';
 import { Breadcrumb } from '@/components/Breadcrumb';
 import { TopHeader } from '@/components/TopHeader';
 import { useBreadcrumb } from '@/hooks/useBreadcrumb';
+import { composeMenuTrail } from '@/routes/menuTrail';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
 import { ErrorFallback } from '@/components/ErrorFallback';
 import { SkipToContent } from '@/components/SkipToContent';
@@ -62,7 +63,8 @@ export function RoleShell({ titulo, items, groups, topNav = false }) {
   // la pantalla vieja saliendo y el otro la nueva entrando.
   const element = useOutlet();
   const breakpoint = topNavBreakpointFor(topNav);
-  const breadcrumbItems = useBreadcrumb();
+  const detailTrail = useBreadcrumb();
+  const breadcrumbItems = composeMenuTrail(groups, location.pathname, detailTrail);
   const mainRef = useRef(null);
   const { usuario } = useAuth();
   const isDirector = Boolean(usuario?.roles?.includes('DIRECTOR'));

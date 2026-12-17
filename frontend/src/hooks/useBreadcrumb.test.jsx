@@ -16,8 +16,8 @@ function labelsFor(url) {
 }
 
 describe('useBreadcrumb en Preceptores', () => {
-  it.each(['/director/preceptores', '/administrativo/preceptores'])('%s muestra Académico › Preceptores', (url) => {
-    expect(labelsFor(url)).toEqual(['Académico', 'Preceptores']);
+  it.each(['/director/preceptores', '/administrativo/preceptores'])('%s declara solo su pantalla', (url) => {
+    expect(labelsFor(url)).toEqual(['Preceptores']);
   });
 });
 

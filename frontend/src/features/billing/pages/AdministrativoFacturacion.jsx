@@ -717,7 +717,7 @@ export function AdministrativoFacturacion() {
 
   return (
     <PageContainer
-      title="Facturación"
+      title="Estados de cuenta"
       action={
         <Button variant="outline" onClick={() => navigate(`${accountBase}/corridas-de-facturacion`)}>
           Corridas

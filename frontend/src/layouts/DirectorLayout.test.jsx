@@ -13,7 +13,7 @@ describe('DirectorLayout', () => {
   it('offers the billing screen in the menu', async () => {
     renderWithProviders(<ThemeProvider><DirectorLayout /></ThemeProvider>, { route: '/director/inicio' });
 
-    const links = await screen.findAllByRole('link', { name: 'Facturación', hidden: true });
+    const links = await screen.findAllByRole('link', { name: 'Estados de cuenta', hidden: true });
     expect(links[0]).toHaveAttribute('href', '/director/facturacion');
   });
 

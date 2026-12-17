@@ -26,8 +26,8 @@ const modulesWith = (mode) => ({
 });
 
 const BILLING_LABELS = {
-  ADMINISTRATIVO: ['Facturación', 'Descuentos', 'Recordatorios de pago', 'Emisión mensual', 'Aprobaciones', 'Financiero'],
-  DIRECTOR: ['Facturación', 'Descuentos', 'Recordatorios de pago', 'Emisión mensual', 'Financiero'],
+  ADMINISTRATIVO: ['Estados de cuenta', 'Descuentos', 'Recordatorios de pago', 'Emisión mensual', 'Aprobaciones', 'Financiero'],
+  DIRECTOR: ['Estados de cuenta', 'Descuentos', 'Recordatorios de pago', 'Emisión mensual', 'Financiero'],
   ALUMNO: ['Pagos'],
 };
 

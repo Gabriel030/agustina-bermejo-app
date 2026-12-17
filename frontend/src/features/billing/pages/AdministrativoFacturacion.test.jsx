@@ -898,7 +898,7 @@ describe('AdministrativoFacturacion — pestañas', () => {
   it('shows the page title and compact tabs with the pending receipts count', async () => {
     renderPage();
 
-    expect(screen.getByRole('heading', { name: 'Facturación' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Estados de cuenta' })).toBeInTheDocument();
     expect(screen.getByRole('tab', { name: 'Estado de cuenta' })).toHaveAttribute('aria-selected', 'true');
     expect(await screen.findByRole('tab', { name: 'Comprobantes 1' })).toBeInTheDocument();
   });

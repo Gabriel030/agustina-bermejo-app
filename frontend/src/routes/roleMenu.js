@@ -8,7 +8,7 @@ const atRiskAttendance = { slug: 'asistencia/en-riesgo', label: 'Alumnos en ries
 const periodos = { slug: 'periodos', label: 'Períodos', icon: CalendarRange };
 const academicManagement = { slug: 'gestion-academica', label: 'Gestión académica', icon: BookOpen };
 const billingItems = [
-  { slug: 'facturacion', label: 'Facturación', icon: Receipt },
+  { slug: 'facturacion', label: 'Estados de cuenta', icon: Receipt },
   { slug: 'descuentos', label: 'Descuentos', icon: Tag },
   { slug: 'precios', label: 'Precios', icon: BadgeDollarSign },
   { slug: 'recordatorios-de-pago', label: 'Recordatorios de pago', icon: BellRing },
