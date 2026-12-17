@@ -119,13 +119,16 @@ describe('AlumnoInicio — Mis materias', () => {
     expect(within(rows[1]).getByText('Lun y Mié 19:00–21:00')).toBeInTheDocument();
   });
 
-  it('rendersTheSameSubjectsAsCardsForNarrowScreens', async () => {
+  it('rendersShortSubjectCardsWithoutScheduleAndTeacherForNarrowScreens', async () => {
     vi.spyOn(window, 'matchMedia').mockImplementation(() => ({ matches: true, addEventListener() {}, removeEventListener() {} }));
     mountHome(...studentHomeHandlers({ sectionEnrollments: [sectionEnrollment()] }));
     expect(await screen.findByRole('link', { name: 'Bases de Datos' })).toBeInTheDocument();
     expect(screen.queryByRole('table')).not.toBeInTheDocument();
-    expect(screen.getByText('Marcos Giménez')).toBeInTheDocument();
-    expect(screen.getByText('Docente')).toBeInTheDocument();
+    expect(screen.getByText('Comisión')).toBeInTheDocument();
+    expect(screen.getByText('Estado')).toBeInTheDocument();
+    expect(screen.queryByText('Marcos Giménez')).not.toBeInTheDocument();
+    expect(screen.queryByText('Docente')).not.toBeInTheDocument();
+    expect(screen.queryByText('Horario')).not.toBeInTheDocument();
   });
 
   it('showsAnEmptyStateWithAPathToTheStudyPlan', async () => {

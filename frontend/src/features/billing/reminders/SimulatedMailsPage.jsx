@@ -1,3 +1,4 @@
+import { Inbox } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { EmptyState } from '@/components/EmptyState';
@@ -152,7 +153,7 @@ export function SimulatedMailsPage() {
           isError={mails.isError}
           onRetry={mails.refetch}
           errorMessage="No pudimos cargar los mails simulados."
-          emptyState={<EmptyState icon="📭" title="Todavía no hay mails simulados" />}
+          emptyState={<EmptyState icon={Inbox} title="Todavía no hay mails simulados" />}
           initialSorting={[{ id: 'date', desc: true }]}
           minWidth={760}
         />

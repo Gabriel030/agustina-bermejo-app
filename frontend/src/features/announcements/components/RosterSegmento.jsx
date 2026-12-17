@@ -1,3 +1,4 @@
+import { TriangleAlert } from 'lucide-react';
 import { DataTable } from '@/components/table/DataTable';
 import { Buscador } from '@/components/Buscador';
 import { EmptyState } from '@/components/EmptyState';
@@ -73,7 +74,7 @@ export function RosterSegmento({ abierto, titulo, descripcion, destinatarios, se
 
         {isLoading && <Skeleton className="h-32" />}
 
-        {isError && <EmptyState icon="⚠️" title="No pudimos cargar los destinatarios" />}
+        {isError && <EmptyState icon={TriangleAlert} title="No pudimos cargar los destinatarios" />}
 
         {!isLoading && !isError && lista.length === 0 && paginacion?.termino && (
           <EmptyState title="Ningún destinatario coincide con la búsqueda" />

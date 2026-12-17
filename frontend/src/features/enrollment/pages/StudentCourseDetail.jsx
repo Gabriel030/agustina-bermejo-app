@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useParams } from 'react-router-dom';
-import { Info } from 'lucide-react';
+import { Info, Hourglass } from 'lucide-react';
 import { EmptyState } from '@/components/EmptyState';
 import { Card } from '@/components/Card';
 import { LoadErrorState } from '@/components/LoadErrorState';
@@ -30,7 +30,7 @@ function CourseBody({ enrollment }) {
         <OwnWaitlistPosition kind="COURSE" enrollmentId={enrollment.id} showName={false} />
         <Card className="flex flex-col p-10">
           <EmptyState
-            icon="⏳"
+            icon={Hourglass}
             title="Estás en lista de espera"
             description="Cuando se libere un lugar te inscribimos y te avisamos. Hasta entonces no hay asistencia ni notas."
           />

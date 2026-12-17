@@ -1,3 +1,4 @@
+import { Clock } from 'lucide-react';
 import { EmptyState } from '@/components/EmptyState';
 import { Card } from '@/components/Card';
 import { StatusPill } from '@/components/StatusPill';
@@ -62,7 +63,7 @@ export function PaymentMethodsAuditTab() {
         isError={query.isError}
         onRetry={() => query.refetch()}
         errorMessage="No pudimos cargar el historial."
-        emptyState={<EmptyState icon="🕘" title="Todavía no hay cambios" description="Cuando se active o desactive algo, queda registrado acá." />}
+        emptyState={<EmptyState icon={Clock} title="Todavía no hay cambios" description="Cuando se active o desactive algo, queda registrado acá." />}
         pageSize={PAGE_SIZE}
       />
       {truncated && <p className="px-2 text-xs text-ink-faint">Se muestran los {AUDIT_FETCH_SIZE} cambios más recientes.</p>}
