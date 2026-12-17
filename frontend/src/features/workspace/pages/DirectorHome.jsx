@@ -1,4 +1,5 @@
 import { PageContainer } from '@/components/PageContainer';
+import { PageTitle } from '@/components/PageTitle';
 import { Stagger } from '@/components/Stagger';
 import { LoadErrorState } from '@/components/LoadErrorState';
 import { useAuth } from '@/context/AuthContext';
@@ -28,9 +29,7 @@ export function DirectorHome() {
     <PageContainer>
       <div className="flex min-w-0 flex-col gap-1.5">
         <span className="text-size-13 font-semibold text-ink-faint">Director</span>
-        <h1 className="font-heading text-size-greeting font-semibold leading-tight tracking-tight text-ink max-sm:text-size-page-title">
-          {firstName ? `Hola, ${firstName}` : 'Hola'}
-        </h1>
+        <PageTitle className="text-size-greeting font-semibold leading-tight max-sm:text-size-page-title">{firstName ? `Hola, ${firstName}` : 'Hola'}</PageTitle>
       </div>
 
       <h2 className="sr-only">Resumen del instituto</h2>
