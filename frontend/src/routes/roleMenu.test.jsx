@@ -207,8 +207,9 @@ describe('role menu manifest', () => {
 
   it('orders the administrative groups with the academic grid in the middle', () => {
     const groups = groupMenuItems('administrativo', menuItemsFor('administrativo'));
-    expect(groups.map((group) => group.id)).toEqual(['main', 'people', 'enrollment', 'crm', 'academic', 'billing', 'approvals']);
-    expect(groups.find((group) => group.id === 'billing').items).toHaveLength(8);
+    expect(groups.map((group) => group.id)).toEqual(['main', 'people', 'enrollment', 'crm', 'academic', 'billing']);
+    expect(groups.find((group) => group.id === 'billing').items).toHaveLength(9);
+    expect(groups.find((group) => group.id === 'billing').items.at(-1).label).toBe('Aprobaciones');
     expect(groups.find((group) => group.id === 'billing').sections).toBeUndefined();
     expect(groups.find((group) => group.id === 'enrollment').items.map((item) => item.label)).toEqual(['Solicitudes de ingreso', 'Listas de espera']);
   });
@@ -240,7 +241,7 @@ describe('role menu manifest', () => {
 
     const allAcademic = menuGroupSlugs('administrativo').filter((slug) => !['inicio', 'aprobaciones'].includes(slug));
     const noAcademic = groupMenuItems('administrativo', without(allAcademic));
-    expect(noAcademic.map((group) => group.id)).toEqual(['main', 'approvals']);
+    expect(noAcademic.map((group) => group.id)).toEqual(['main', 'billing']);
   });
 
   it.each(['docente', 'platform_admin'])('keeps %s as a flat list without groups and with unique entries', (role) => {

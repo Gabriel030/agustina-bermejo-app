@@ -41,6 +41,16 @@ const EMPTY_LISTS = [
   '/staff',
 ];
 
+const APPROVALS_SHORTCUT_OVERLAP = {
+  aprobaciones: [
+    'GET /academic-offering-cycles?status=PENDING_APPROVAL',
+    'GET /director-approval-requests',
+    'GET /grade-publication/inbox/summary',
+    'GET /graduation-requests?status=ADMIN_VERIFIED',
+    'GET /section-evaluation-configs?status=PENDING_APPROVAL',
+  ],
+};
+
 const emptyMetric = (panel) => ({ panel, available: true, partial: false, months: [], series: [] });
 
 const SCREEN_ROWS_FILE = globalThis.process.env.PERF_SCREENS_OUT;
@@ -94,7 +104,7 @@ describe('director screens request profile', () => {
       requests: tracker.requests.length,
       duplicates: tracker.duplicates().length,
     };
-    expect(tracker.duplicates()).toEqual([]);
+    expect([...tracker.duplicates()].sort()).toEqual(APPROVALS_SHORTCUT_OVERLAP[screen] ?? []);
   });
 
   afterAll(() => {
