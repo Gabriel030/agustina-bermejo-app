@@ -95,6 +95,12 @@ export function buildBrowserHandlers(roleKey) {
     http.get(`${API}/me`, () => HttpResponse.json(mockProfileFor(roleKey))),
     ...buildCurriculumPlanBrowserHandlers(),
     ...courseCycleHandlers(),
+    http.get(`${API}/debt-block-rules`, () =>
+      HttpResponse.json([
+        { context: 'SUBJECT_ENROLLMENT', blocks: true, maxOverdueDocuments: 1, countedInvoiceTypes: [], version: 3, billingMode: 'FULL', effective: true },
+        { context: 'FINAL_EXAM', blocks: false, maxOverdueDocuments: 0, countedInvoiceTypes: [], version: 1, billingMode: 'FULL', effective: true },
+      ]),
+    ),
     ...informativeSessionBrowserHandlers(),
     ...handlers,
     http.get(`${API}/*`, ({ request }) => {
