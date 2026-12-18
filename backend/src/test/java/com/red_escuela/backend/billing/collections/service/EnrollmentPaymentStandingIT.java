@@ -89,6 +89,12 @@ class EnrollmentPaymentStandingIT extends AbstractLateFeeScenarioIT {
     private CourseRepository courseRepository;
     @Autowired
     private CourseEnrollmentRepository courseEnrollmentRepository;
+    @Autowired
+    private jakarta.persistence.EntityManager entityManager;
+    @Autowired
+    private com.red_escuela.backend.identity.repository.RoleRepository roleRepository;
+    @Autowired
+    private com.red_escuela.backend.identity.repository.PreceptorAssignmentRepository preceptorAssignmentRepository;
 
     @AfterEach
     void restoreTheClock() {
@@ -1012,5 +1018,58 @@ class EnrollmentPaymentStandingIT extends AbstractLateFeeScenarioIT {
         assertThat(jdbc.queryForObject("select payment_status from invoice where id = ?", String.class, suspending.getId())).isEqualTo("OVERDUE");
         assertThat(statusOf(enrollment.getId())).isEqualTo(EnrollmentPaymentStatus.SUSPENDED);
         assertThat(eventsOf(enrollment.getId())).doesNotContain("ACCOUNT_SETTLED");
+    }
+
+    private com.red_escuela.backend.identity.entity.Person preceptorAssignedToTheSectionOfTheEnrollment(boolean assigned) {
+        return transactionTemplate.execute(status -> {
+            var fixtures = new com.red_escuela.backend.identity.coverage.PreceptorCoverageFixtures(entityManager, roleRepository, preceptorAssignmentRepository);
+            var preceptor = fixtures.person("PRECEPTOR");
+            var enrolledSection = fixtures.courseSection();
+            var sectionEnrollment = new com.red_escuela.backend.enrollment.entity.CourseSubjectSectionEnrollment();
+            sectionEnrollment.setStudent(student);
+            sectionEnrollment.setCourseEnrollment(courseEnrollmentRepository.getReferenceById(enrollment.getId()));
+            sectionEnrollment.setCourseSubjectSection(enrolledSection);
+            sectionEnrollment.setStatus(EnrollmentStatus.ENROLLED);
+            sectionEnrollment.setEnrolledAt(LocalDateTime.now());
+            entityManager.persist(sectionEnrollment);
+            fixtures.assignToCourseSection(preceptor, assigned ? enrolledSection : fixtures.courseSection());
+            return preceptor;
+        });
+    }
+
+    private void authenticateAsPreceptor(com.red_escuela.backend.identity.entity.Person preceptor) {
+        SecurityContextHolder.getContext().setAuthentication(new TestingAuthenticationToken(String.valueOf(preceptor.getId()), null, "ROLE_PRECEPTOR"));
+    }
+
+    @Test
+    @Tag("D-563")
+    void preceptorReadsTheStandingAndTheHistoryOfAnEnrollmentOfHisScope() {
+        arrange(YEAR);
+        overdueInstallmentDueOn(d(YEAR, 5, 10));
+        evaluate(d(YEAR, 5, 20));
+        authenticateAsPreceptor(preceptorAssignedToTheSectionOfTheEnrollment(true));
+        try {
+            assertThat(standingUseCase.getStandingOfEnrollment(EnrollmentKind.COURSE, enrollment.getId()).status()).isEqualTo("OVERDUE");
+            assertThat(standingUseCase.listStatusChangesOfEnrollment(EnrollmentKind.COURSE, enrollment.getId())).isNotEmpty();
+        } finally {
+            SecurityContextHolder.clearContext();
+        }
+    }
+
+    @Test
+    @Tag("D-563")
+    void preceptorCannotReadTheStandingNorTheHistoryOfAnEnrollmentOutsideHisScope() {
+        arrange(YEAR);
+        overdueInstallmentDueOn(d(YEAR, 5, 10));
+        evaluate(d(YEAR, 5, 20));
+        authenticateAsPreceptor(preceptorAssignedToTheSectionOfTheEnrollment(false));
+        try {
+            assertThatThrownBy(() -> standingUseCase.getStandingOfEnrollment(EnrollmentKind.COURSE, enrollment.getId()))
+                    .isInstanceOf(EnrollmentPaymentStandingNotFoundException.class);
+            assertThatThrownBy(() -> standingUseCase.listStatusChangesOfEnrollment(EnrollmentKind.COURSE, enrollment.getId()))
+                    .isInstanceOf(EnrollmentPaymentStandingNotFoundException.class);
+        } finally {
+            SecurityContextHolder.clearContext();
+        }
     }
 }
