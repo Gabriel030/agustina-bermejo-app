@@ -171,7 +171,7 @@ describe('StaffRegularCertificates exceptions', () => {
     );
     renderScreen();
 
-    const tab = await screen.findByRole('tab', { name: /Excepciones/ });
+    const tab = await screen.findByRole('button', { name: /^Excepciones/ });
     await waitFor(() => expect(tab).toHaveTextContent('1'));
     await user.click(tab);
     expect(await screen.findByText('Causa 77/2026')).toBeInTheDocument();
@@ -185,10 +185,10 @@ describe('StaffRegularCertificates exceptions', () => {
     server.use(http.get(`${API}/certificate-exceptions`, () => HttpResponse.json([])));
     renderScreen();
 
-    await user.click(await screen.findByRole('tab', { name: /Excepciones/ }));
+    await user.click(await screen.findByRole('button', { name: /^Excepciones/ }));
     expect(await screen.findByText('Todavía no pediste ninguna excepción')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Ir a los pedidos' }));
-    expect(screen.getByRole('tab', { name: /Pedidos/ })).toHaveAttribute('data-state', 'active');
+    expect(screen.getByRole('button', { name: /^Pedidos/ })).toHaveAttribute('aria-pressed', 'true');
   });
 
   it('hidesTheExceptionsTabAndRequestButtonFromTheDirector', async () => {
@@ -197,7 +197,7 @@ describe('StaffRegularCertificates exceptions', () => {
     renderScreen();
 
     expect(await screen.findByText('Lucía Fernández')).toBeInTheDocument();
-    expect(screen.queryByRole('tab', { name: /Excepciones/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /^Excepciones/ })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /Pedir excepción/ })).not.toBeInTheDocument();
     auth.roles = ['ADMINISTRATIVO'];
   });
@@ -252,7 +252,7 @@ describe('StaffRegularCertificates exceptions', () => {
     renderScreen();
 
     expect(await screen.findByText('Lucía Fernández')).toBeInTheDocument();
-    expect(screen.queryByRole('tab', { name: /Excepciones/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /^Excepciones/ })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /Pedir excepción/ })).not.toBeInTheDocument();
     expect(listCalls).not.toHaveBeenCalled();
     auth.roles = ['ADMINISTRATIVO'];
