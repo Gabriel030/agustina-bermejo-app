@@ -4,7 +4,7 @@ section: data-import
 roles: [director]
 status: publicado
 screens: ["importacion-inicial", "importacion-inicial/nueva", "importacion-inicial/:id"]
-last_review: 2026-12-02
+last_review: 2026-12-18
 ---
 
 ## Para qué sirve
@@ -40,6 +40,9 @@ Solo el Director. Se entra desde el menú Instituto, en «Importación inicial»
 - Cada archivo tiene que ser un CSV y pesar como máximo 5 MB.
 - La importación tiene doce bloques: Personas, Carreras, Materias, Plan de estudios, Correlativas, Períodos lectivos, Comisiones, Inscripciones a carrera, Cursadas, Notas por examen y parcial, Asistencia por clase y Egresos.
 - En Personas, el mail es obligatorio y no puede repetirse.
+- En Personas, la columna «legacyFile» lleva el legajo que la persona tenía en el sistema anterior. Es opcional: el legajo nuevo lo asigna el sistema y el anterior se ve en el legajo del alumno como «Legajo anterior».
+- En Cursadas, una materia «libre» se carga con el estado FREE y sin nota ni fecha. Se guarda como desaprobada con la observación «Libre en el sistema anterior».
+- En Personas, el documento del tutor tiene que ser un DNI de 7 u 8 dígitos.
 - En Egresos, la inscripción tiene que estar cargada como completada.
 - «Importar» está bloqueado mientras haya filas con error o en conflicto.
 - Al importar, la facturación no se toca (tiene que estar apagada) y no se envía ningún aviso ni mail.

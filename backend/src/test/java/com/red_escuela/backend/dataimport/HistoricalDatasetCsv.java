@@ -1,7 +1,7 @@
 package com.red_escuela.backend.dataimport;
 
 final class HistoricalDatasetCsv {
-    static final String PERSON_HEADER = "documentType,dni,firstName,lastName,role,sex,birthDate,email,phone,nationality,street,city,province,postalCode,legajo,registeredAt,status,withdrawalDate,guardianFirstName,guardianLastName,guardianDocumentType,guardianDni,guardianRelationship,guardianPhone,guardianEmail,emergencyContactFirstName,emergencyContactLastName,emergencyContactRelationship,emergencyContactPhone\n";
+    static final String PERSON_HEADER = "documentType,dni,firstName,lastName,role,sex,birthDate,email,phone,nationality,street,city,province,postalCode,legacyFile,registeredAt,status,withdrawalDate,guardianFirstName,guardianLastName,guardianDocumentType,guardianDni,guardianRelationship,guardianPhone,guardianEmail,emergencyContactFirstName,emergencyContactLastName,emergencyContactRelationship,emergencyContactPhone\n";
     static final String PROGRAM_HEADER = "programName,level,totalYears,totalCreditsRequired,totalHours,teachingMode,status,listPrice,listEnrollmentFee,currency,graduationProfile\n";
     static final String SUBJECT_HEADER = "subjectCode,name,weeklyHours,gradeMode,maxFinalExamAttempts,status\n";
     static final String CURRICULUM_HEADER = "programName,subjectCode,curricularYear,curricularTerm,credits,category,recurrence,sortOrder\n";

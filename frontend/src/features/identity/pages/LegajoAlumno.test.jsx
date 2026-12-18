@@ -265,3 +265,38 @@ describe('LegajoAlumno — failed actions', () => {
   });
 });
 
+
+describe('LegajoAlumno — legacy file', () => {
+  it('shows the previous file number when the student has one', async () => {
+    server.use(
+      http.get(`${API}/students/9`, () => HttpResponse.json({ ...STUDENT, legacyFile: 'L-4471' })),
+      http.get(`${API}/me/modules`, () => HttpResponse.json(myModulesFixture('FULL'))),
+      http.get(`${API}/*`, () => HttpResponse.json([])),
+    );
+    renderWithProviders(
+      <Routes>
+        <Route path="/:rol/alumnos/:id" element={<LegajoAlumno />} />
+      </Routes>,
+      { route: '/preceptor/alumnos/9' },
+    );
+
+    expect(await screen.findByText('Legajo anterior L-4471')).toBeInTheDocument();
+  });
+
+  it('hides the previous file number when the student has none', async () => {
+    server.use(
+      http.get(`${API}/students/9`, () => HttpResponse.json(STUDENT)),
+      http.get(`${API}/me/modules`, () => HttpResponse.json(myModulesFixture('FULL'))),
+      http.get(`${API}/*`, () => HttpResponse.json([])),
+    );
+    renderWithProviders(
+      <Routes>
+        <Route path="/:rol/alumnos/:id" element={<LegajoAlumno />} />
+      </Routes>,
+      { route: '/preceptor/alumnos/9' },
+    );
+
+    expect(await screen.findByText('DNI 30111222')).toBeInTheDocument();
+    expect(screen.queryByText(/Legajo anterior/)).not.toBeInTheDocument();
+  });
+});

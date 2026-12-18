@@ -94,6 +94,7 @@ export function LegajoAlumno() {
         isReady ? (
           <span className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
             {legajo.dni && <span>DNI {legajo.dni}</span>}
+            {legajo.legacyFile && <span>Legajo anterior {legajo.legacyFile}</span>}
             {badge && <StatusPill tone={badge.tone}>{badge.label}</StatusPill>}
             {legajo.minor && <StatusPill tone="accent">Menor de edad</StatusPill>}
           </span>
