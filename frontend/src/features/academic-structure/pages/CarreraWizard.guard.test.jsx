@@ -25,7 +25,7 @@ describe('CarreraWizard — stepper and exit protection', () => {
 
     await user.type(screen.getByPlaceholderText('Ej. Licenciatura en Enfermería'), 'Enfermería');
     await user.type(screen.getByPlaceholderText('Ej. 3'), '3');
-    await user.click(screen.getByRole('button', { name: 'Continuar' }));
+    await user.click(screen.getByRole('button', { name: 'Siguiente' }));
     await user.click(await screen.findByRole('button', { name: 'Datos básicos' }));
     await user.clear(screen.getByPlaceholderText('Ej. Licenciatura en Enfermería'));
     await user.click(screen.getByRole('button', { name: 'Contenido académico' }));
@@ -38,7 +38,7 @@ describe('CarreraWizard — stepper and exit protection', () => {
     const user = userEvent.setup();
     mount();
 
-    await user.click(screen.getByRole('link', { name: /Carreras/ }));
+    await user.click(screen.getByRole('link', { name: /Gestión académica/ }));
 
     expect(await screen.findByText('Banco')).toBeInTheDocument();
   });
@@ -48,7 +48,7 @@ describe('CarreraWizard — stepper and exit protection', () => {
     mount();
 
     await user.type(screen.getByPlaceholderText('Ej. Licenciatura en Enfermería'), 'Enfermería');
-    await user.click(screen.getByRole('link', { name: /Carreras/ }));
+    await user.click(screen.getByRole('link', { name: /Gestión académica/ }));
 
     expect(await screen.findByRole('alertdialog', { name: '¿Salir sin guardar?' })).toBeInTheDocument();
     expect(await axe(document.body)).toHaveNoViolations();
@@ -57,7 +57,7 @@ describe('CarreraWizard — stepper and exit protection', () => {
     expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
     expect(screen.getByPlaceholderText('Ej. Licenciatura en Enfermería')).toHaveValue('Enfermería');
 
-    await user.click(screen.getByRole('link', { name: /Carreras/ }));
+    await user.click(screen.getByRole('link', { name: /Gestión académica/ }));
     await user.click(await screen.findByRole('button', { name: 'Salir sin guardar' }));
     expect(await screen.findByText('Banco')).toBeInTheDocument();
   });

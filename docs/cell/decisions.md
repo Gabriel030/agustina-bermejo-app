@@ -102,3 +102,5 @@ Sembradas el 2-dic-2026 desde los docs del repo, sin inventar. Su vigencia se co
 | DC-60 | 12 a 14-dic-2026 | Barra superior: CRM queda como entrada propia, con 8 entradas (`MAX_BAR_ENTRIES = 8`) | Gabriel | Confirmación de Gabriel del 12 a 14-dic |
 | DC-61 | 12 a 14-dic-2026 | Preceptor (CRM): se resuelve con un endpoint chico de responsables asignables (`GET /prospects/assignable-staff`) en lugar de abrir `/staff` | Gabriel | Confirmación de Gabriel del 12 a 14-dic |
 | DC-62 | 12 a 14-dic-2026 | Contactos globales del CRM: se hacen como rebanada propia | Gabriel | Confirmación de Gabriel del 12 a 14-dic |
+| DC-64 | 18-dic-2026 | D-L4-02 (L4C-03): el Director ve en Aprobaciones de egresos las solicitudes en REQUESTED marcadas «Esperando verificación de deuda» y sin botones de aprobar ni rechazar hasta que el Administrativo verifique la deuda (el backend ya exige ADMIN_VERIFIED) | Gabriel | Decisión del 18-dic sobre #1607 |
+| DC-65 | 18-dic-2026 | D-L4-01: aprobar pide confirmación con `ModalAprobacion`. Ya aplicada antes de este registro (egresos, excepciones y configuración de evaluación); solo se registra | Gabriel | Decisión del 18-dic sobre #1607 |
