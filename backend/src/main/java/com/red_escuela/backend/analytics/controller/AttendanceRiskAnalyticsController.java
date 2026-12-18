@@ -2,6 +2,7 @@ package com.red_escuela.backend.analytics.controller;
 
 import com.red_escuela.backend.analytics.dto.AttendanceRiskCountResponse;
 import com.red_escuela.backend.analytics.dto.AttendanceRiskItemResponse;
+import com.red_escuela.backend.attendance.api.AttendanceRiskSort;
 import com.red_escuela.backend.attendance.api.AttendanceRiskStatus;
 import com.red_escuela.backend.analytics.usecase.attendancerisk.CountAttendanceRiskCommand;
 import com.red_escuela.backend.analytics.usecase.attendancerisk.CountAttendanceRiskUseCase;
@@ -31,14 +32,17 @@ public class AttendanceRiskAnalyticsController {
     }
 
     @GetMapping
-    @Operation(description = "Ordenado por porcentaje de inasistencias descendente y, a igual porcentaje, por enrollmentId ascendente. El filtro status es opcional: FREE (libre) o NEAR_LIMIT (cerca del límite, sin superarlo); sin status devuelve ambos.")
+    @Operation(description = "Sin sort: ordenado por porcentaje de inasistencias descendente y, a igual porcentaje, por enrollmentId ascendente. Con sort (STUDENT, SUBJECT, PROGRAM, ABSENCES, LAST_CLASS o STATUS) ordena por esa columna, ascendente salvo descending=true. La búsqueda q alcanza alumno, DNI, materia, comisión y carrera. El filtro status es opcional: FREE (libre) o NEAR_LIMIT (cerca del límite, sin superarlo); sin status devuelve ambos.")
     @RequiresPermission(code = "analytics.read_attendance_risk")
     public PageResponse<AttendanceRiskItemResponse> listAttendanceRisk(@RequestParam(required = false) Long programId,
                                                                        @RequestParam(required = false) Long termId,
                                                                        @RequestParam(required = false) AttendanceRiskStatus status,
+                                                                       @RequestParam(required = false) String q,
+                                                                       @RequestParam(required = false) AttendanceRiskSort sort,
+                                                                       @RequestParam(defaultValue = "false") boolean descending,
                                                                        @RequestParam(defaultValue = "0") int page,
                                                                        @RequestParam(defaultValue = "20") int size) {
-        return listAttendanceRiskUseCase.list(new ListAttendanceRiskCommand(programId, termId, status, page, size));
+        return listAttendanceRiskUseCase.list(new ListAttendanceRiskCommand(programId, termId, status, q, sort, descending, page, size));
     }
 
     @GetMapping("/count")

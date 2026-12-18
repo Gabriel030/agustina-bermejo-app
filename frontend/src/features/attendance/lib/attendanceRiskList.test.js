@@ -1,35 +1,61 @@
 import { describe, expect, it } from 'vitest';
 import {
   attendanceRiskAbsenceSummary,
+  attendanceRiskColumnOfSort,
   attendanceRiskListQuery,
   attendanceRiskStudentLabel,
   formatAbsencePercent,
   formatDocumentNumber,
   readAttendanceRiskFilters,
+  writeAttendanceRiskFilters,
 } from './attendanceRiskList';
 
 describe('attendanceRiskList', () => {
-  it('readsNoStatusWhenTheUrlHasNone', () => {
-    expect(readAttendanceRiskFilters(new URLSearchParams())).toEqual({ status: null });
+  const empty = { status: null, q: '', programId: '', sort: null, descending: false, page: 1 };
+
+  it('readsNoFiltersWhenTheUrlHasNone', () => {
+    expect(readAttendanceRiskFilters(new URLSearchParams())).toEqual(empty);
   });
 
-  it('ignoresAnUnknownStatus', () => {
-    expect(readAttendanceRiskFilters(new URLSearchParams('status=ANY'))).toEqual({ status: null });
+  it('ignoresAnUnknownStatusAndAnUnknownSort', () => {
+    expect(readAttendanceRiskFilters(new URLSearchParams('status=ANY&sort=NOPE&page=-3'))).toEqual(empty);
   });
 
-  it('readsTheStatusFromTheUrl', () => {
-    expect(readAttendanceRiskFilters(new URLSearchParams('status=NEAR_LIMIT&termId=5'))).toEqual({ status: 'NEAR_LIMIT' });
+  it('readsEveryFilterFromTheUrl', () => {
+    expect(readAttendanceRiskFilters(new URLSearchParams('status=NEAR_LIMIT&q=ana&programId=7&sort=ABSENCES&descending=true&page=3'))).toEqual({
+      status: 'NEAR_LIMIT',
+      q: 'ana',
+      programId: '7',
+      sort: 'ABSENCES',
+      descending: true,
+      page: 3,
+    });
   });
 
-  it('asksForTheMaximumPageSizeWithZeroBasedPages', () => {
-    const query = new URLSearchParams(attendanceRiskListQuery({ status: 'FREE', page: 2 }));
+  it('writesOnlyTheFiltersThatAreSet', () => {
+    expect(writeAttendanceRiskFilters(empty).toString()).toBe('');
+    expect(writeAttendanceRiskFilters({ ...empty, status: 'FREE', sort: 'STATUS', descending: true, page: 2 }).toString()).toBe(
+      'status=FREE&sort=STATUS&descending=true&page=2',
+    );
+  });
+
+  it('asksForOnePageOfTenWithZeroBasedPages', () => {
+    const query = new URLSearchParams(attendanceRiskListQuery({ status: 'FREE', page: 3 }));
     expect(query.get('page')).toBe('2');
-    expect(query.get('size')).toBe('100');
+    expect(query.get('size')).toBe('10');
     expect(query.get('status')).toBe('FREE');
   });
 
-  it('leavesTheStatusOutWhenNoChipIsPressed', () => {
-    expect(new URLSearchParams(attendanceRiskListQuery({ status: null, page: 0 })).has('status')).toBe(false);
+  it('sendsTheSearchTheProgramAndTheSortOnlyWhenSet', () => {
+    expect(attendanceRiskListQuery({ page: 1 })).toBe('page=0&size=10');
+    expect(attendanceRiskListQuery({ q: 'ana', programId: '7', sort: 'PROGRAM', descending: true, page: 1 })).toBe(
+      'q=ana&programId=7&sort=PROGRAM&descending=true&page=0&size=10',
+    );
+  });
+
+  it('mapsEachSortableColumnToItsBackendSortAndBack', () => {
+    expect(attendanceRiskColumnOfSort('LAST_CLASS')).toBe('lastClass');
+    expect(attendanceRiskColumnOfSort('NOPE')).toBeNull();
   });
 
   it('writesTheStudentAsLastNameCommaFirstName', () => {

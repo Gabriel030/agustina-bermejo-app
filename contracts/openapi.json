@@ -24212,7 +24212,7 @@
     },
     "/analytics/attendance-risk" : {
       "get" : {
-        "description" : "Ordenado por porcentaje de inasistencias descendente y, a igual porcentaje, por enrollmentId ascendente. El filtro status es opcional: FREE (libre) o NEAR_LIMIT (cerca del límite, sin superarlo); sin status devuelve ambos.",
+        "description" : "Sin sort: ordenado por porcentaje de inasistencias descendente y, a igual porcentaje, por enrollmentId ascendente. Con sort (STUDENT, SUBJECT, PROGRAM, ABSENCES, LAST_CLASS o STATUS) ordena por esa columna, ascendente salvo descending=true. La búsqueda q alcanza alumno, DNI, materia, comisión y carrera. El filtro status es opcional: FREE (libre) o NEAR_LIMIT (cerca del límite, sin superarlo); sin status devuelve ambos.",
         "operationId" : "AttendanceRiskAnalytics_listAttendanceRisk",
         "parameters" : [ {
           "in" : "query",
@@ -24237,6 +24237,29 @@
           "schema" : {
             "enum" : [ "NEAR_LIMIT", "FREE" ],
             "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "q",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "sort",
+          "required" : false,
+          "schema" : {
+            "enum" : [ "STUDENT", "SUBJECT", "PROGRAM", "ABSENCES", "LAST_CLASS", "STATUS" ],
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "descending",
+          "required" : false,
+          "schema" : {
+            "default" : false,
+            "type" : "boolean"
           }
         }, {
           "in" : "query",
