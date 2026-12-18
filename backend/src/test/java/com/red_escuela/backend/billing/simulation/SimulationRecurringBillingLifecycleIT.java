@@ -11,9 +11,18 @@ import com.red_escuela.backend.enrollment.dto.WithdrawEnrollmentRequest;
 import com.red_escuela.backend.enrollment.usecase.StaffEnrollmentChange;
 import com.red_escuela.backend.notification.delivery.specialist.EmailDeliveryDispatchJob;
 import com.red_escuela.backend.shared.domain.statemachine.StatusChangeActor;
+import com.red_escuela.backend.billing.authorization.service.AuthorizationRequestDecider;
+import com.red_escuela.backend.billing.invoice.domain.FeeType;
+import com.red_escuela.backend.billing.invoice.domain.Invoice;
+import com.red_escuela.backend.billing.support.BillingTestFixtures;
+import com.red_escuela.backend.billing.support.ListenerAtomicityFixtures;
+import com.red_escuela.backend.enrollment.entity.CourseEnrollment;
+import com.red_escuela.backend.enrollment.service.CourseWaitlistExpiration;
+import com.red_escuela.backend.identity.entity.Student;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.transaction.PlatformTransactionManager;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -21,10 +30,12 @@ import java.time.YearMonth;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.time.Duration;
 
 import static com.red_escuela.backend.billing.simulation.Ledger.Row;
 import static com.red_escuela.backend.shared.domain.TestMoney.ars;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.awaitility.Awaitility.await;
 
 @SimulationTest
 class SimulationRecurringBillingLifecycleIT extends AbstractSimulationTest {
@@ -45,6 +56,12 @@ class SimulationRecurringBillingLifecycleIT extends AbstractSimulationTest {
     private CompleteRefundUseCase completeRefund;
     @Autowired
     private EmailDeliveryDispatchJob emailDispatch;
+    @Autowired
+    private CourseWaitlistExpiration waitlistExpiration;
+    @Autowired
+    private AuthorizationRequestDecider authorizationDecider;
+    @Autowired
+    private PlatformTransactionManager transactionManager;
 
     private static LocalDate day(int month, int dayOfMonth) {
         return LocalDate.of(2027, month, dayOfMonth);
@@ -175,6 +192,65 @@ class SimulationRecurringBillingLifecycleIT extends AbstractSimulationTest {
                 select count(*) from current_account_entry where entry_type = 'REFUND_PAID'
                   and student_current_account_id = (select id from student_current_account where student_id = ?)
                 """, Long.class, scenario.studentId())).isEqualTo(1L);
+
+        scenario.finish();
+    }
+
+    @Test
+    @Tag("D-159")
+    @Tag("D-165")
+    @Tag("D-533")
+    @Tag("D-353")
+    void waitlistExpiryAfterLateFeesLeavesAReviewRefundOrderWithoutMovingMoneyAndRemindersStayInAppAndEmail() {
+        Scenario scenario = scenario(Timeline.Mode.SPARSE, 0, 1);
+        scenario.enrollStudent(day(3, 1));
+        jdbcTemplate.update("update person set email_verified = true where id = (select person_id from student where id = ?)", scenario.studentId());
+        scenario.advanceTo(day(3, 5)).payEverythingDue();
+        scenario.advanceTo(day(5, 1));
+        assertThat(standing(scenario)).containsEntry("status", "SUSPENDED");
+        scenario.advanceTo(day(5, 3)).payEverythingDue();
+        scenario.advanceTo(day(5, 10)).payEverythingDue();
+        assertThat(scenario.ledger().outstandingTotal()).isEqualByComparingTo("0");
+        BigDecimal creditBefore = credit(scenario);
+
+        ListenerAtomicityFixtures courseFixtures = new ListenerAtomicityFixtures(entityManager, jdbcTemplate, transactionManager);
+        Student student = entityManager.find(Student.class, scenario.studentId());
+        CourseEnrollment courseEnrollment = courseFixtures.seedCourseEnrollment(student);
+        jdbcTemplate.update("update course_enrollment set status = 'WAITLISTED' where id = ?", courseEnrollment.getId());
+        Invoice admission = BillingTestFixtures.invoice().forStudent(student).forCourseEnrollment(courseEnrollment).ofType(FeeType.ADMINISTRATIVE_FEE)
+                .withBaseAmount(ars(30000)).paid().build();
+        jdbcTemplate.update("update invoice set issuing_reason = 'COURSE_ADMISSION' where id = ?", admission.getId());
+        jdbcTemplate.update("""
+                update payment set method_type = 'BANK_TRANSFER', paid_on = date '2027-05-10', method_details = cast(? as jsonb)
+                where id = (select max(p.id) from payment p join student_current_account a on a.id = p.student_current_account_id where a.student_id = ?)
+                """, """
+                {"type":"BANK_TRANSFER","bankName":"Banco Test","originAccount":"0170099220000067797370","operationNumber":"OP-SIM-1","holderName":"Titular Test","transferDate":"2027-05-10"}
+                """, scenario.studentId());
+
+        waitlistExpiration.expire(courseEnrollment.getCourse().getId());
+
+        Long requestId = jdbcTemplate.queryForObject("""
+                select id from authorization_request where status = 'PENDING' and (operation_payload ->> 'invoiceId')::bigint = ?
+                """, Long.class, admission.getId());
+        scenario.asDirector(() -> authorizationDecider.approveAndResume(requestId, "Se devuelve lo abonado"));
+
+        await().atMost(Duration.ofSeconds(30)).untilAsserted(() -> assertThat(jdbcTemplate.queryForObject("""
+                select count(*) from refund where student_current_account_id = (select id from student_current_account where student_id = ?) and status = 'REQUESTED'
+                """, Long.class, scenario.studentId())).isEqualTo(1L));
+        assertThat(jdbcTemplate.queryForObject("""
+                select count(*) from current_account_entry where entry_type = 'REFUND_PAID'
+                  and student_current_account_id = (select id from student_current_account where student_id = ?)
+                """, Long.class, scenario.studentId())).isZero();
+        assertThat(credit(scenario)).isGreaterThanOrEqualTo(creditBefore);
+
+        int remindersBefore = reminderDeliveries(scenario).size();
+        scenario.advanceTo(day(6, 16));
+        List<String> reminders = reminderDeliveries(scenario);
+        assertThat(reminders.size()).isGreaterThan(remindersBefore);
+        assertThat(reminders).anyMatch(delivery -> delivery.startsWith("IN_APP:")).anyMatch(delivery -> delivery.startsWith("EMAIL:"));
+        assertThat(jdbcTemplate.queryForObject("""
+                select count(*) from notification_delivery where channel = 'WHATSAPP_API' and recipient_person_id = (select person_id from student where id = ?)
+                """, Long.class, scenario.studentId())).isZero();
 
         scenario.finish();
     }
