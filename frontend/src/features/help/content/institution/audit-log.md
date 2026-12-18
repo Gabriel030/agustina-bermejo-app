@@ -15,7 +15,7 @@ Para ver quién hizo qué y cuándo en el sistema: bajas, cambios de comisión, 
 
 ## Quién puede
 
-Director y administrador de la plataforma. Se entra desde el menú Institución (Director) o desde «Auditoría» (plataforma). Cada uno ve su propio registro.
+Director y administrador de la plataforma. Se entra desde el menú Instituto (Director) o desde «Auditoría» (plataforma). Cada uno ve su propio registro.
 
 ## Pasos
 

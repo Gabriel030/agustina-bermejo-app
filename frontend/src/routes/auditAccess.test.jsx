@@ -25,9 +25,9 @@ describe('audit screen access by role', () => {
     expect(menuItemsFor(role).map((item) => item.to)).not.toContain(`/${role}/${AUDIT_SCREEN}`);
   });
 
-  it('places the director item in the institution group', () => {
+  it('places the director item in the institute group', () => {
     const groups = groupMenuItems('director', menuItemsFor('director'));
-    const institution = groups.find((group) => group.id === 'institution');
+    const institution = groups.find((group) => group.id === 'institute');
     expect(institution.items.map((item) => item.to)).toContain(`/director/${AUDIT_SCREEN}`);
   });
 

@@ -15,7 +15,7 @@ Para cambiar tres reglas que valen para todo el instituto: el plazo para justifi
 
 ## Quién puede
 
-Solo el Director. Se entra desde el menú Institución, en «Ajustes del instituto».
+Solo el Director. Se entra desde el menú Instituto, en «Ajustes del instituto».
 
 ## Pasos
 
