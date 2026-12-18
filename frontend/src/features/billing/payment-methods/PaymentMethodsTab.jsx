@@ -12,11 +12,12 @@ const NOTIFICATIONS_TIP =
   'Interruptor maestro del instituto. Si está apagado, no sale ningún aviso de cobranza a los alumnos. Si está encendido, rigen los recordatorios y las preferencias de cada usuario.';
 const GATEWAY_REQUIREMENTS_TIP = 'La pasarela online cobra con tarjeta solo si el instituto cumple lo que sigue.';
 
-function SettingRow({ entry, readOnly, tip, onToggle }) {
+function SettingRow({ entry, checked, readOnly, tip, onToggle }) {
   const catalog = SETTING_CATALOG[entry.key];
   const Icon = catalog.icon;
   const available = entry.platformEnabled;
-  const stateText = switchStateLabel(available && entry.enabled);
+  const on = available && checked;
+  const stateText = switchStateLabel(on);
   return (
     <li className="flex items-center gap-3 px-5 py-3">
       <span
@@ -35,14 +36,14 @@ function SettingRow({ entry, readOnly, tip, onToggle }) {
         <span className="text-size-13 text-ink-soft">{catalog.description}</span>
       </div>
       {readOnly ? (
-        <StatusPill tone={available && entry.enabled ? 'success' : 'neutral'} dot>
+        <StatusPill tone={on ? 'success' : 'neutral'} dot>
           {stateText}
         </StatusPill>
       ) : (
         <>
           <span className="text-size-13 text-ink-soft">{stateText}</span>
           <Switch
-            checked={available && entry.enabled}
+            checked={on}
             disabled={!available}
             aria-labelledby={`setting-${entry.key}-name`}
             onCheckedChange={() => onToggle(entry.key)}
@@ -88,7 +89,7 @@ function GatewayRequirements({ billingMode, isLoading }) {
   );
 }
 
-export function PaymentMethodsTab({ entries, readOnly, onToggle }) {
+export function PaymentMethodsTab({ entries, drafts, readOnly, onToggle }) {
   const modules = useMyModules();
   return (
     <>
@@ -96,12 +97,13 @@ export function PaymentMethodsTab({ entries, readOnly, onToggle }) {
       <Card className="flex flex-col pb-2">
         <Section id="payment-methods-heading" title="Medios de pago">
           {entries.methods.map((entry) => (
-            <SettingRow key={entry.key} entry={entry} readOnly={readOnly} tip={entry.platformEnabled ? null : NOT_ENABLED_TIP} onToggle={onToggle} />
+            <SettingRow key={entry.key} entry={entry} checked={drafts[entry.key] ?? entry.enabled} readOnly={readOnly} tip={entry.platformEnabled ? null : NOT_ENABLED_TIP} onToggle={onToggle} />
           ))}
         </Section>
         <Section id="payment-notifications-heading" title="Avisos">
           <SettingRow
             entry={entries.notifications}
+            checked={drafts[entries.notifications.key] ?? entries.notifications.enabled}
             readOnly={readOnly}
             tip={entries.notifications.platformEnabled ? NOTIFICATIONS_TIP : NOT_ENABLED_TIP}
             onToggle={onToggle}

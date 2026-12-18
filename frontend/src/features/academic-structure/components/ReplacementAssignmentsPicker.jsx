@@ -8,9 +8,6 @@ export function ReplacementAssignmentsPicker({ groups, selectedKeys, error, onTo
     <fieldset aria-describedby={error ? ERROR_ID : undefined} className="flex flex-col gap-3">
       <legend className="text-size-12 font-medium uppercase tracking-wide text-ink-faint">
         Comisiones del titular
-        <span aria-hidden="true" className="ml-1 text-danger">
-          *
-        </span>
       </legend>
       {populatedGroups.map((group) => (
         <div key={group.kind} className="flex flex-col gap-1">

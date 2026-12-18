@@ -76,9 +76,9 @@ describe('RefundsSection', () => {
 
     const link = await screen.findByRole('link', { name: 'Pedir reembolso' });
     expect(link).toHaveAttribute('href', '/reembolsos/nuevo');
-    expect(screen.getByText(/100\.000,00/)).toBeInTheDocument();
-    expect(screen.getByText(/Incluye .*20\.000,00.* reservados/)).toBeInTheDocument();
-    expect(screen.getAllByText(/80\.000,00/).length).toBeGreaterThan(0);
+    expect(screen.getByText(/100\.000/)).toBeInTheDocument();
+    expect(screen.getByText(/Incluye .*20\.000.* reservados/)).toBeInTheDocument();
+    expect(screen.getAllByText(/80\.000/).length).toBeGreaterThan(0);
   });
 
   it('disables the request and explains the overdue debt block', async () => {
@@ -134,7 +134,7 @@ describe('RefundsSection', () => {
     expect(await screen.findByText('2 pedidos')).toBeInTheDocument();
     expect(screen.getByText('En curso · 1 de 2 hechas')).toBeInTheDocument();
     expect(screen.getByText('Rechazado')).toBeInTheDocument();
-    expect(screen.getByText(/30\.000,00/)).toBeInTheDocument();
+    expect(screen.getByText(/30\.000/)).toBeInTheDocument();
   });
 
   it('filters requests by aggregate status', async () => {

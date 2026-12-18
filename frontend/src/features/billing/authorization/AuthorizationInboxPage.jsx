@@ -3,7 +3,7 @@ import { useActiveRole } from '@/hooks/useActiveRole';
 import { CheckCircle2, Clock, ListChecks, Undo2 } from 'lucide-react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { EmbeddablePage } from '@/components/EmbeddablePage';
-import { Card } from '@/components/Card';
+import { StatCard } from '@/components/StatCard';
 import { EmptyState } from '@/components/EmptyState';
 import { InfoTip } from '@/components/charts/InfoTip';
 import { KpiFilterChip } from '@/components/KpiFilterChip';
@@ -23,24 +23,6 @@ import {
   PENDING_STATUSES,
   sumRefundAmount,
 } from './authorizationRequests';
-
-function SummaryCard({ icon: Icon, label, help, value, support, tone }) {
-  return (
-    <Card className="flex min-w-0 items-start gap-4 p-5">
-      <span className={`flex size-11 shrink-0 items-center justify-center rounded-card ${tone}`}>
-        <Icon className="size-5" aria-hidden="true" />
-      </span>
-      <div className="flex min-w-0 flex-col gap-0.5">
-        <span className="inline-flex items-center gap-1 text-size-12 font-bold uppercase tracking-wide text-ink-faint">
-          {label}
-          <InfoTip>{help}</InfoTip>
-        </span>
-        <span className="font-heading text-size-28 font-bold leading-tight tabular-nums text-ink">{value}</span>
-        <span className="text-size-13 text-ink-soft">{support}</span>
-      </div>
-    </Card>
-  );
-}
 
 const PENDING_SEARCH = { statuses: PENDING_STATUSES, sort: 'EXPIRES_ON', descending: false };
 const HISTORY_SEARCH = { statuses: HISTORY_STATUSES, sort: 'REQUESTED_AT', descending: true };
@@ -137,22 +119,30 @@ export function AuthorizationInboxPage({ embedded = false }) {
       description={isDirector ? 'Todo lo de facturación que espera tu decisión' : 'El estado de lo que pediste a Dirección.'}
     >
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-        <SummaryCard
+        <StatCard
           icon={Clock}
-          tone="bg-warning-bg text-ink"
-          label="Vencen en 7 días"
-          help="Si nadie decide a tiempo el pedido expira y no se ejecuta."
-          value={pendingQuery.isLoading ? '…' : expiringSoon}
-          support="Pedidos sin respuesta"
-        />
-        <SummaryCard
+          label={
+            <>
+              Vencen en 7 días
+              <InfoTip>Si nadie decide a tiempo el pedido expira y no se ejecuta.</InfoTip>
+            </>
+          }
+          hint="Pedidos sin respuesta"
+        >
+          <span className="font-heading text-size-28 font-bold leading-tight text-ink">{pendingQuery.isLoading ? '…' : expiringSoon}</span>
+        </StatCard>
+        <StatCard
           icon={Undo2}
-          tone="bg-accent-soft text-accent-ink"
-          label="A devolver"
-          help="Reembolsos pendientes de aprobación."
-          value={pendingQuery.isLoading ? '…' : toReturn ? formatMoney(toReturn) : '—'}
-          support="Reembolsos pendientes de aprobación"
-        />
+          label={
+            <>
+              A devolver
+              <InfoTip>Reembolsos pendientes de aprobación.</InfoTip>
+            </>
+          }
+          hint="Reembolsos pendientes de aprobación"
+        >
+          <span className="font-heading text-size-28 font-bold leading-tight text-ink">{pendingQuery.isLoading ? '…' : toReturn ? formatMoney(toReturn) : '—'}</span>
+        </StatCard>
       </div>
 
       <KpiSegmentedGroup label="Estado de los pedidos">

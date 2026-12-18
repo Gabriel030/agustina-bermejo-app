@@ -51,7 +51,7 @@ describe('chart data contract (Money or numbers)', () => {
   });
 
   it('formats a Money with its own currency and ignores the unit hint', () => {
-    expect(normalize(formatChartValue({ amount: '10.00', currency: 'USD' }, { unit: 'count' }))).toMatch(/US\$\s?10,00/);
+    expect(normalize(formatChartValue({ amount: '10.00', currency: 'USD' }, { unit: 'count' }))).toMatch(/US\$\s?10/);
   });
 
   it('normalizes Money cells of the chart series and keeps the originals untouched', () => {
@@ -131,7 +131,7 @@ describe('chart table and drill-down', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Ver como tabla' }));
 
     expect(normalize(screen.getByText(/1\.234,56/).textContent)).toBe('$ 1.234,56');
-    expect(normalize(screen.getByText(/380\.000,00/).textContent)).toBe('$ 380.000,00');
+    expect(normalize(screen.getByText(/380\.000/).textContent)).toBe('$ 380.000');
   });
 
   it('opens a month from the table with the keyboard', async () => {

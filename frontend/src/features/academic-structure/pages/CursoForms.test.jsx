@@ -54,9 +54,9 @@ describe('CursoWizard form', () => {
     const user = userEvent.setup();
     const { container } = await fillWizard(user);
 
-    expect(screen.getByLabelText('Horario')).toBeInTheDocument();
-    expect(screen.getByLabelText('Inicio de inscripción')).toBeInTheDocument();
-    expect(screen.getByLabelText('Cierre de inscripción')).toBeInTheDocument();
+    expect(screen.getByLabelText(/^Horario/)).toBeInTheDocument();
+    expect(screen.getByLabelText(/^Inicio de inscripción/)).toBeInTheDocument();
+    expect(screen.getByLabelText(/^Cierre de inscripción/)).toBeInTheDocument();
     expect(container.querySelector('.grid-cols-2:not(.sm\\:grid-cols-2)')).toBeNull();
     expect(await axe(container)).toHaveNoViolations();
   });

@@ -5,6 +5,7 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sh
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card } from '@/components/Card';
+import { FormField } from '@/features/academic-structure/components/FormField';
 import { Skeleton } from '@/components/Skeleton';
 import { LoadErrorState } from '@/components/LoadErrorState';
 import {
@@ -147,7 +148,7 @@ function FormAgregarCorrelativa({ programId, planId, programSubjectId, onCancel 
     <Card className="flex flex-col gap-3 p-3">
       <p className="text-size-12 font-semibold uppercase tracking-wide text-ink-faint">Nueva correlativa</p>
       <div className="flex flex-col gap-1.5">
-        <span className="text-size-12 font-medium uppercase tracking-wide text-ink-faint">Materia correlativa *</span>
+        <span className="text-size-12 font-medium uppercase tracking-wide text-ink-faint">Materia correlativa</span>
         <PlanSubjectPicker
           programId={programId}
           planId={planId}
@@ -164,11 +165,9 @@ function FormAgregarCorrelativa({ programId, planId, programSubjectId, onCancel 
         options={REQUIREMENT_TYPE_OPTIONS}
       />
 
-      <div className="flex flex-col gap-1.5">
-        <label className="text-size-12 font-medium uppercase tracking-wide text-ink-faint">
-          Nota mínima (opcional)
-        </label>
+      <FormField id="prerequisite-min-grade" label="Nota mínima" optional>
         <Input
+          id="prerequisite-min-grade"
           type="number"
           min={0}
           max={10}
@@ -177,7 +176,7 @@ function FormAgregarCorrelativa({ programId, planId, programSubjectId, onCancel 
           onChange={(e) => setMinGrade(e.target.value)}
           placeholder="Ej. 4"
         />
-      </div>
+      </FormField>
 
       {error && <p className="text-size-13 text-danger">{error}</p>}
 
@@ -217,7 +216,7 @@ function FormAgregarCorequisito({ programId, planId, programSubjectId, onCancel 
     <Card className="flex flex-col gap-3 p-3">
       <p className="text-size-12 font-semibold uppercase tracking-wide text-ink-faint">Nuevo co-requisito</p>
       <div className="flex flex-col gap-1.5">
-        <span className="text-size-12 font-medium uppercase tracking-wide text-ink-faint">Materia co-requisito *</span>
+        <span className="text-size-12 font-medium uppercase tracking-wide text-ink-faint">Materia co-requisito</span>
         <PlanSubjectPicker
           programId={programId}
           planId={planId}

@@ -56,7 +56,7 @@ describe('AuthorizationRequestDetailPage as director', () => {
     expect(screen.getByText('Si aprobás')).toBeInTheDocument();
     expect(screen.getByText(/quedan listas para transferir/)).toBeInTheDocument();
     expect(screen.getByText('Pedido por Romina Castro')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /Aprobar.*120\.000,00/ })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Aprobar.*120\.000/ })).toBeInTheDocument();
   });
 
   it('shows the Hoy / Nuevo / Diferencia table for a change request', async () => {
@@ -93,7 +93,7 @@ describe('AuthorizationRequestDetailPage as director', () => {
     renderDetail();
 
     await user.type(await screen.findByLabelText('Nota (opcional)'), 'Verificado con el comprobante.');
-    await user.click(screen.getByRole('button', { name: /Aprobar.*120\.000,00/ }));
+    await user.click(screen.getByRole('button', { name: /Aprobar.*120\.000/ }));
     expect(body).toBeUndefined();
     expect(screen.getByText('Se ejecuta ahora y no se puede deshacer.')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Confirmar aprobación' }));
@@ -107,10 +107,10 @@ describe('AuthorizationRequestDetailPage as director', () => {
     const user = userEvent.setup();
     renderDetail();
 
-    await user.click(await screen.findByRole('button', { name: /Aprobar.*120\.000,00/ }));
+    await user.click(await screen.findByRole('button', { name: /Aprobar.*120\.000/ }));
     await user.click(screen.getByRole('button', { name: 'Volver' }));
 
-    expect(screen.getByRole('button', { name: /Aprobar.*120\.000,00/ })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Aprobar.*120\.000/ })).toBeInTheDocument();
   });
 
   it('requires a reason to reject and sends it', async () => {
@@ -155,7 +155,7 @@ describe('AuthorizationRequestDetailPage as director', () => {
     const user = userEvent.setup();
     renderDetail();
 
-    await user.click(await screen.findByRole('button', { name: /Aprobar.*120\.000,00/ }));
+    await user.click(await screen.findByRole('button', { name: /Aprobar.*120\.000/ }));
     await user.click(screen.getByRole('button', { name: 'Confirmar aprobación' }));
 
     await waitFor(() => expect(toastMock.error).toHaveBeenCalledWith('Solo la dirección puede aprobar pedidos.'));
@@ -172,7 +172,7 @@ describe('AuthorizationRequestDetailPage as director', () => {
     const user = userEvent.setup();
     renderDetail();
 
-    await user.click(await screen.findByRole('button', { name: /Aprobar.*120\.000,00/ }));
+    await user.click(await screen.findByRole('button', { name: /Aprobar.*120\.000/ }));
     await user.click(screen.getByRole('button', { name: 'Confirmar aprobación' }));
 
     await waitFor(() =>
@@ -198,7 +198,7 @@ describe('AuthorizationRequestDetailPage as director', () => {
     const user = userEvent.setup();
     renderDetail();
 
-    await user.click(await screen.findByRole('button', { name: /Aprobar.*120\.000,00/ }));
+    await user.click(await screen.findByRole('button', { name: /Aprobar.*120\.000/ }));
     await user.click(screen.getByRole('button', { name: 'Confirmar aprobación' }));
 
     expect(await screen.findByText('Aprobada, pero no se pudo ejecutar.')).toBeInTheDocument();
@@ -292,7 +292,7 @@ describe('AuthorizationRequestDetailPage on a compact viewport', () => {
     const user = userEvent.setup();
     renderDetail();
 
-    expect(await screen.findByRole('button', { name: /Aprobar.*120\.000,00/ })).toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: /Aprobar.*120\.000/ })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Rechazar' })).not.toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: 'Más acciones' }));

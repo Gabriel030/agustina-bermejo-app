@@ -92,6 +92,18 @@ describe('AlumnoCalendario', () => {
       expect(within(block).getByText('Aula 12', { exact: false })).toBeInTheDocument();
     });
 
+    it('wrapsALongEventTitleInTheSelectedDayBlockInsteadOfTruncatingIt', async () => {
+      const title = 'Inmaculada Concepción de la Virgen María';
+      respondWith([classEvent({ id: 'class-long', date: '2026-11-21', title, subjectName: 'Programación II' })]);
+      setViewport(true);
+      renderWithProviders(<AlumnoCalendario />);
+
+      const block = await screen.findByRole('region', { name: /sábado 21 de noviembre/i });
+      const titleNode = within(block).getByText(title);
+      expect(titleNode).not.toHaveClass('truncate');
+      expect(titleNode).toHaveClass('whitespace-normal');
+    });
+
     it('marks each event type with its own shape in the compact grid', async () => {
       const user = userEvent.setup();
       setViewport(false);

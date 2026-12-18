@@ -210,7 +210,7 @@ describe('PreceptorPeriodoForm', () => {
 
     expect(await screen.findByText(/Obligatorio: define desde cuándo/)).toBeInTheDocument();
     expect(screen.getByText(/Obligatorio: define hasta cuándo/)).toBeInTheDocument();
-    expect(screen.getAllByText('*')).toHaveLength(2);
+    expect(screen.queryByText('*')).not.toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: 'Crear período' }));
     expect(await screen.findByText('El inicio de la inscripción es obligatorio.')).toBeInTheDocument();

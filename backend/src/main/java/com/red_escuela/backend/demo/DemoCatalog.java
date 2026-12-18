@@ -25,6 +25,17 @@ public final class DemoCatalog {
             boolean registrationOpen,
             List<String> subjects) {}
 
+    public enum UnlinkedSubjectState { ACTIVE, DRAFT, PENDING_APPROVAL, REJECTED }
+
+    public record UnlinkedSubjectSpec(String name, String code, UnlinkedSubjectState state, String rejectionReason) {}
+
+    public static final List<UnlinkedSubjectSpec> UNLINKED_SUBJECTS = List.of(
+            new UnlinkedSubjectSpec("Taller de Oratoria", "X001", UnlinkedSubjectState.ACTIVE, null),
+            new UnlinkedSubjectSpec("Seminario de Ética Profesional", "X002", UnlinkedSubjectState.PENDING_APPROVAL, null),
+            new UnlinkedSubjectSpec("Introducción a la Robótica Educativa", "X003", UnlinkedSubjectState.REJECTED,
+                    "Falta la bibliografía obligatoria"),
+            new UnlinkedSubjectSpec("Taller de Lectura Crítica", "X004", UnlinkedSubjectState.DRAFT, null));
+
     public static final String EARLY_CHILDHOOD = "Profesorado de Educación Inicial";
     public static final String PRIMARY_TEACHING = "Profesorado de Educación Primaria";
     public static final String BUSINESS_ADMIN = "Tecnicatura Superior en Administración de Empresas";

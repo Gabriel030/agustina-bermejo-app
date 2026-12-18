@@ -13,6 +13,7 @@ Credenciales **solo de desarrollo local** (nunca prod/staging). El campo de logi
 | Preceptor | `preceptor.demo` | `preceptor.demo@demo.local` | `/preceptor/inicio` |
 | Preceptor (solo cursos) | `preceptor2.demo` | `preceptor2.demo@demo.local` | `/preceptor/inicio` |
 | Administrativo | `administrativo.demo` | `administrativo.demo@demo.local` | `/administrativo/inicio` |
+| Subdirector | `subdirector.demo` | `subdirector.demo@demo.local` | `/subdirector/inicio` |
 | Director | `director.demo` | `director.demo@demo.local` | `/director/inicio` |
 
 **Contraseña según el entorno** (ambas son válidas, en bases distintas):
@@ -28,7 +29,7 @@ Arranque local: `JWT_SECRET="dev-secret-local-solo-para-pruebas" SPRING_PROFILES
 
 ## 2. Datos que tiene cada cuenta
 
-- Las 5 cuentas del seeder son **solo `Person` + rol**: sin `Student`/`Instructor` ni datos académicos. Login, layout y ruteo por rol funcionan; las pantallas que dependen de datos propios (mis carreras, pagos, comisiones del docente) salen vacías con `alumno.demo` y `docente.demo`.
+- Las cuentas del seeder son **solo `Person` + rol**: sin `Student`/`Instructor` ni datos académicos. Login, layout y ruteo por rol funcionan; las pantallas que dependen de datos propios (mis carreras, pagos, comisiones del docente) salen vacías con `alumno.demo` y `docente.demo`.
 - **Alumnos con datos más completos** (existen en la base local del usuario, contraseñas desconocidas): `agustin.torres`, `camila.rodriguez`, `mateo.lopez`, `sofia.herrera`, `nicolas.fernandez`. No hace falta loguearse con ellos: se ven desde el padrón como `preceptor.demo`/`administrativo.demo`/`director.demo`.
 - **Alumno nuevo con flujo real:** `/registrarse` crea una persona con `Student` confirmado, sin rol hasta la primera inscripción (sirve para probar catálogo e inscripción). Alta de prospecto: `alumno/nuevo` como Preceptor o Administrativo, y verificación de email en `GET /verify-email`.
 - **Con perfil `local,demo`** hay alumnos y docente con datos académicos y clave conocida: ver 2a.
@@ -43,7 +44,7 @@ Con `SPRING_PROFILES_ACTIVE=local,demo` el arranque deja datos educativos reales
 | `alumno.egreso.demo` | Egreso: solicitar, verificar deuda (administrativo), aprobar (director) | Inscripto a "Tecnicatura en Producción Escénica (Demo)", cursada completa de su única materia, por eso ya es elegible y el sistema le generó la solicitud de egreso en estado REQUESTED |
 | `alumno.cursos.demo` | Mis cursos con módulos | Inscripto a "Taller de Fotografía Digital (Demo)" con 3 módulos: 2 aprobados y 1 pendiente |
 | `alumno.inscripcion.demo`, `alumno.cupo.demo`, `alumno.notas.demo` | Cuentas de los E2E de inscripción y notas (`e2e/specs/demo`): sin inscripciones propias, cada test les crea una carrera y comisión nueva por API | Sin datos; no usarlas a mano |
-| `docente.demo` | Tomar asistencia, configurar evaluación, cargar notas | Titular (LEAD) de las 3 comisiones del ciclo; ya tiene perfil de docente |
+| `docente.demo` | Tomar asistencia, configurar evaluación, cargar notas | Titular (LEAD) de 6 comisiones: 4 de carreras y 2 de cursos, las primeras que crea el seed educativo (con el seed completo, las demás las dictan los docentes que crea `POST /staff`, ver 2d); ya tiene perfil de docente |
 | `docente2.demo` | Segundo instructor del demo para los E2E (`e2e/specs/demo/grades.spec.js`): sirve de titular de una comisión donde `docente.demo` queda fuera | Solo perfil de docente; sin comisiones propias; no usarla a mano |
 | `preceptor.demo` | Aprobar o rechazar la justificación pendiente, oferta académica | Ve en `/attendance/justifications` la justificación de `alumno.demo` |
 | `administrativo.demo` | Aprobar o rechazar la justificación pendiente, verificar deuda de egreso, crear la estructura académica | Bandeja `/administrativo/solicitudes-de-asistencia` con 1 justificación |
@@ -51,7 +52,7 @@ Con `SPRING_PROFILES_ACTIVE=local,demo` el arranque deja datos educativos reales
 
 Los horarios de las comisiones son texto libre (`schedule`), no franjas con aula.
 
-Además, el módulo `demo` (V2-13a) siembra por HTTP alumnos con login `nombre.apellido` / `Test1234` (ej. `lucia.gomez`), con rol ALUMNO y un DNI único de 8 dígitos (desde 40100001, en el orden del seed), inscriptos a comisiones de primer año con asistencia de las últimas clases y notas de parcial en cuatro perfiles (excelente, regular, desaprobado, parcial pendiente). `docente.demo` es titular de todas esas comisiones. Los otros docentes creados por `POST /staff` tienen usuario = DNI y no tienen clave conocida: para probar como docente usar solo `docente.demo`.
+Además, el módulo `demo` (V2-13a) siembra por HTTP alumnos con login `nombre.apellido` / `Test1234` (ej. `lucia.gomez`), con rol ALUMNO y un DNI único de 8 dígitos (desde 40100001, en el orden del seed), inscriptos a comisiones de primer año con asistencia de las últimas clases y notas de parcial en cuatro perfiles (excelente, regular, desaprobado, parcial pendiente). `docente.demo` es titular de las 3 comisiones de primer año de la primera carrera del seed; el resto lo reparte `DemoTeachingLoadSeedStep` entre los docentes creados por `POST /staff`. Los otros docentes creados por `POST /staff` tienen usuario = DNI y no tienen clave conocida: para probar como docente usar solo `docente.demo`.
 
 ## 2c. Seed de facturación de carreras demo (perfil `demo`, dataset `full`, facturación completa)
 
@@ -76,6 +77,22 @@ Lo siembra `DemoProgramBillingSeedStep` (orden 70) con dos carreras propias, **T
 | `ramiro.cardozo` | B-2026 | Cohorte de 2.º cuatrimestre con descuento de ingreso, al día |
 
 Los avisos de cobranza (por vencer y vencidas) quedan en `notification_delivery` por la corrida nocturna.
+
+## 2d. Datos de demo para comparar con los lienzos (perfil `local,demo`, dataset `full`)
+
+Los siembran `DemoCrmSeedStep` (orden 80), `DemoCommunicationsSeedStep` (90), `DemoTeachingLoadSeedStep` (100) y `DemoLearnerInstallmentsParticipant` (se engancha a la línea de tiempo de facturación de carreras). Todo por la API real o por SQL de demo; nada en migraciones.
+
+| Pantalla / rol | Cuenta | Datos |
+|---|---|---|
+| Alumno: Pagos | `alumno.demo` | Cuotas mensuales de Gestión Cultural: de marzo a agosto 2026 pagas, las siguientes vencidas |
+| Alumno: Reuniones informativas | `alumno.demo` | Inscripto a 2 reuniones (una online, una presencial); hay una cuarta sin inscripción y una cancelada |
+| Preceptor: Solicitudes de ingreso | `preceptor.demo` | Solicitudes pendientes y una rechazada con motivo; interesados con contactos y tareas (una vencida por interesado) |
+| Preceptor/Administrativo: CRM | `preceptor.demo`, `administrativo.demo` | 7 interesados en etapas distintas (nuevo, contactado, reunión, documentación, solicitud, perdido) |
+| Docente: Mis comisiones | `docente.demo` | 6 comisiones, con dos avisos (uno urgente) en la primera |
+| Administrativo/Director: Oleadas | `administrativo.demo`, `director.demo` | Una oleada en curso y otra en borrador sobre dos lotes de ingresantes (`ingresanteN.demo`, sin contraseña hasta activar) |
+| Administrativo/Director: Comunicaciones | `administrativo.demo` | Un envío confirmado, uno cancelado y uno en borrador; 3 novedades (2 publicadas) |
+| Director: Presupuesto de descuentos | `director.demo` | 4 presupuestos del 3.er y 4.º trimestre 2026 con reservas, consumos, liberaciones y una excepción |
+| Subdirector | `subdirector.demo` | Clave `Test1234`, mismo acceso que Administrativo más la grilla de permisos |
 
 ## 2b. Seed de sistema (E2E)
 

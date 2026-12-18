@@ -53,7 +53,7 @@ export function StudentSearchCombobox({ id, value, onValueChange, open, loading,
         role="combobox"
         type="text"
         autoComplete="off"
-        placeholder="Apellido o DNI"
+        placeholder="Apellido, nombre o DNI"
         value={value}
         onChange={(event) => handleChange(event.target.value)}
         onKeyDown={handleKeyDown}

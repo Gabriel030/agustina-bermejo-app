@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { ChevronsUpDownIcon, Plus } from 'lucide-react';
+import { useMemo, useState } from 'react';
+import { Plus } from 'lucide-react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { toast } from '@/components/ui/toast-store';
 import { KpiFilterChip } from '@/components/KpiFilterChip';
@@ -10,13 +10,12 @@ import { StatCard } from '@/components/StatCard';
 import { StatusPill } from '@/components/StatusPill';
 import { EmptyState } from '@/components/EmptyState';
 import { Skeleton } from '@/components/Skeleton';
+import { DataTable } from '@/components/table/DataTable';
+import { TableToolbar } from '@/components/table/TableToolbar';
 import { LoadErrorState } from '@/components/LoadErrorState';
 import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
-import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from '@/components/ui/command';
 import { useRoleBasePath } from '@/features/academic-structure';
 import { saveBlob } from '@/lib/saveBlob';
 import { formatearFecha } from '@/lib/comisiones';
@@ -27,6 +26,8 @@ import { ExamBoardGradesSection } from '@/features/evaluation/components/ExamBoa
 import { ExamCertificatesSection } from '@/features/evaluation/components/ExamCertificatesSection';
 import { canCreateExamBoard } from '@/features/evaluation/lib/examBoardForm';
 import { certificateCaps } from '@/features/evaluation/lib/examCertificates';
+import { buildExamBoardListColumns } from '@/features/evaluation/components/examBoardListColumns';
+import { EXAM_BOARD_EMPTY_TITLE, EXAM_BOARD_SEGMENTS, countExamBoardsByStatus, examBoardSegment, filterExamBoards } from '@/features/evaluation/lib/examBoardList';
 import { useMesas, useMesa, useAnotados, useInstructores, useAsignarTribunal, useCerrarActa, useDarDeBajaInscripcion, useReprogramarMesa, useCancelarMesa, useDescargarActaMesa } from '@/features/evaluation/hooks/useMesasDeExamen';
 
 const ESTADO_MESA = {
@@ -42,12 +43,6 @@ const MENSAJES_ERROR_MESA = {
   EXAM_BOARD_REGISTRATION_NOT_FOUND: 'No encontramos la inscripción. Actualizá la pantalla e intentá de nuevo.',
   EXAM_BOARD_REGISTRATION_NOT_WITHDRAWABLE: 'Esta inscripción ya no se puede dar de baja.',
   INSTRUCTOR_NOT_FOUND: 'No encontramos al docente elegido. Probá con otro.',
-};
-
-const TITULO_VACIO = {
-  SCHEDULED: 'Todavía no hay mesas agendadas',
-  CLOSED: 'Todavía no hay mesas cerradas',
-  CANCELED: 'Todavía no hay mesas canceladas',
 };
 
 function mensajeErrorMesa(e) {
@@ -324,107 +319,99 @@ function DetalleMesa({ mesaId, role, onBack }) {
   );
 }
 
-function opcionMesa(m) {
-  return `${m.subjectName ?? m.courseSubjectName ?? 'Materia'} · ${formatearFecha(m.examDate)}`;
-}
-
-function BuscadorMesas({ mesas, mesaId, onElegir }) {
-  const [abierto, setAbierto] = useState(false);
-  const seleccionada = mesas.find((m) => String(m.id) === String(mesaId));
-
-  return (
-    <Popover open={abierto} onOpenChange={setAbierto}>
-      <PopoverTrigger asChild>
-        <Button type="button" variant="outline" className="min-h-11 md:min-h-8 w-full justify-between gap-2 border-input bg-transparent px-2.5 font-normal text-ink sm:w-[340px]">
-          <span className="truncate">{seleccionada ? opcionMesa(seleccionada) : 'Buscar una mesa por materia...'}</span>
-          <ChevronsUpDownIcon className="size-4 shrink-0 text-ink-faint" />
-        </Button>
-      </PopoverTrigger>
-      <PopoverContent className="w-[340px] p-0" align="start">
-        <Command>
-          <CommandInput placeholder="Buscar por materia..." />
-          <CommandList>
-            <CommandEmpty>No se encontró ninguna mesa.</CommandEmpty>
-            <CommandGroup>
-              {mesas.map((m) => (
-                <CommandItem
-                  key={m.id}
-                  value={m.subjectName ?? m.courseSubjectName ?? 'Materia'}
-                  onSelect={() => {
-                    onElegir(String(m.id));
-                    setAbierto(false);
-                  }}
-                >
-                  {opcionMesa(m)}
-                </CommandItem>
-              ))}
-            </CommandGroup>
-          </CommandList>
-        </Command>
-      </PopoverContent>
-    </Popover>
-  );
-}
-
-const MESA_ESTADOS = [
-  { value: 'SCHEDULED', label: 'Agendadas' },
-  { value: 'CLOSED', label: 'Cerradas' },
-  { value: 'CANCELED', label: 'Canceladas' },
-];
-
 export function PreceptorMesaExamen({ role = 'preceptor' }) {
-  const [tab, setTab] = useState('SCHEDULED');
   const basePath = useRoleBasePath();
-  const [searchParams] = useSearchParams();
-  const [mesaId, setMesaId] = useState(() => searchParams.get('mesa'));
-  const { data: mesas, isLoading } = useMesas(tab);
+  const [searchParams, setSearchParams] = useSearchParams();
+  const segment = examBoardSegment(searchParams.get('status'));
+  const query = searchParams.get('q') ?? '';
+  const mesaId = searchParams.get('mesa');
+  const { data: boards, isLoading, isError, error, refetch } = useMesas();
+  const columns = useMemo(() => buildExamBoardListColumns(), []);
+  const listPath = `${basePath}/mesas-de-examen`;
 
-  function cambiarTab(nuevoTab) {
-    setTab(nuevoTab);
-    setMesaId(null);
+  function updateParams(changes) {
+    const next = new URLSearchParams(searchParams);
+    Object.entries(changes).forEach(([key, value]) => (value ? next.set(key, value) : next.delete(key)));
+    setSearchParams(next, { replace: true });
   }
 
-  const lista = mesas ?? [];
+  const all = boards ?? [];
+  const counts = countExamBoardsByStatus(all);
+  const visible = filterExamBoards(all, segment, query);
+
+  if (mesaId) {
+    return (
+      <PageContainer title="Mesas de examen" back={{ to: listPath, label: 'Volver a Mesas de examen' }}>
+        <DetalleMesa key={mesaId} mesaId={mesaId} role={role} onBack={() => updateParams({ mesa: null })} />
+      </PageContainer>
+    );
+  }
+
+  const filteredEmpty = (
+    <EmptyState
+      variant="filtered"
+      title="Ninguna mesa coincide"
+      description="Probá con otra búsqueda o quitá los filtros."
+      action={
+        <Button variant="outline" onClick={() => updateParams({ q: null, status: null })} className="min-h-11 md:min-h-8">
+          Limpiar filtros
+        </Button>
+      }
+    />
+  );
+  const initialEmpty = <EmptyState title={EXAM_BOARD_EMPTY_TITLE[segment]} description="Cuando se agende un llamado, aparece acá." />;
 
   return (
     <PageContainer
-      title="Mesa de examen"
+      title="Mesas de examen"
+      description="Llamados agendados, cerrados y cancelados."
       action={
-        <div className="flex flex-wrap items-center gap-3">
-          {canCreateExamBoard(role) && (
-            <Button asChild variant="primary" className="min-h-11 md:min-h-8">
-              <Link to={`${basePath}/mesas-de-examen/nuevo`}>
-                <Plus aria-hidden="true" />
-                Nuevo llamado
-              </Link>
-            </Button>
-          )}
-        </div>
+        canCreateExamBoard(role) && (
+          <Button asChild variant="primary" className="min-h-11 w-full md:min-h-8 md:w-auto">
+            <Link to={`${listPath}/nuevo`}>
+              <Plus aria-hidden="true" />
+              Nuevo llamado
+            </Link>
+          </Button>
+        )
       }
     >
-      <KpiSegmentedGroup label="Filtrar por estado">
-        {MESA_ESTADOS.map(({ value, label }) => (
-          <KpiFilterChip key={value} variant="segmented" label={label} pressed={tab === value} onClick={() => cambiarTab(value)} />
+      <KpiSegmentedGroup label="Filtrar por estado" className="max-sm:flex max-sm:overflow-x-auto">
+        {EXAM_BOARD_SEGMENTS.map(({ value, label }) => (
+          <KpiFilterChip
+            key={value}
+            variant="segmented"
+            label={label}
+            count={boards ? counts[value] : '–'}
+            pressed={segment === value}
+            className="max-sm:shrink-0"
+            onClick={() => updateParams({ status: value === 'ALL' ? null : value })}
+          />
         ))}
       </KpiSegmentedGroup>
-      {isLoading ? (
-        <Skeleton className="h-40" />
-      ) : lista.length === 0 ? (
-        <Card className="p-4">
-          <EmptyState title={TITULO_VACIO[tab]} />
-        </Card>
-      ) : (
-        <div className="flex flex-col gap-4">
-          <BuscadorMesas mesas={lista} mesaId={mesaId} onElegir={setMesaId} />
-          {!mesaId ? (
-            <Card className="p-4">
-              <EmptyState title="Elegí una mesa" description="Buscá arriba la mesa de examen sobre la que querés trabajar." />
-            </Card>
-          ) : (
-            <DetalleMesa key={mesaId} mesaId={mesaId} role={role} onBack={() => setMesaId(null)} />
-          )}
-        </div>
-      )}
+      <div className="flex flex-col gap-3">
+        <TableToolbar
+          search={query}
+          onSearchChange={(text) => updateParams({ q: text.trim() })}
+          searchLabel="Buscar mesas"
+          searchPlaceholder="Buscar por materia"
+          activeFilters={query ? 1 : 0}
+          onClearFilters={() => updateParams({ q: null })}
+        />
+        <DataTable
+          columns={columns}
+          data={visible}
+          getRowId={(board) => String(board.id)}
+          isLoading={isLoading}
+          isError={isError}
+          onRetry={refetch}
+          errorMessage={error?.message ?? 'No pudimos cargar las mesas de examen'}
+          minWidth={760}
+          onRowClick={(board) => updateParams({ mesa: String(board.id) })}
+          emptyState={query ? filteredEmpty : initialEmpty}
+          filteredEmptyState={filteredEmpty}
+        />
+      </div>
     </PageContainer>
   );
 }

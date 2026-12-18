@@ -46,7 +46,7 @@ describe('StaffRegularCertificates exceptions', () => {
 
     const without = within(await screen.findByText('Alumna Sin').then((node) => node.closest('tr')));
     expect(without.getByText('Con deuda')).toBeInTheDocument();
-    expect(without.getByText(/45\.000,00/)).toBeInTheDocument();
+    expect(without.getByText(/45\.000/)).toBeInTheDocument();
     expect(without.getByText('2 cuotas vencidas')).toBeInTheDocument();
     expect(without.getByRole('button', { name: /Pedir excepción para Alumna Sin/ })).toBeInTheDocument();
 

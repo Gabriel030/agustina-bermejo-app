@@ -197,9 +197,9 @@ describe('Facturación — diálogo de cancelación', () => {
 
     const dialog = await openCancelDialog(user);
 
-    expect(await within(dialog).findByText(/Se emite una nota de crédito por \$ 48\.000,00/)).toBeInTheDocument();
+    expect(await within(dialog).findByText(/Se emite una nota de crédito por \$ 48\.000/)).toBeInTheDocument();
     expect(within(dialog).getByText('La cuota se puede volver a emitir.')).toBeInTheDocument();
-    expect(within(dialog).getByText(/Se anula el recargo RC-0000045 por \$ 2\.400,00/)).toBeInTheDocument();
+    expect(within(dialog).getByText(/Se anula el recargo RC-0000045 por \$ 2\.400/)).toBeInTheDocument();
     expect(within(dialog).getByText(/Se devuelve el consumo del descuento y vuelve a estar disponible/)).toBeInTheDocument();
     expect(previewBodies[0]).toMatchObject({ reason: 'BILLING_ERROR' });
   });

@@ -54,7 +54,7 @@ describe('DirectorAprobaciones', () => {
     const strip = await screen.findByRole('tablist', { name: 'Tipo de trámite' });
     await within(strip).findByRole('tab', { name: /^Egresos2$/ });
     const labels = within(strip).getAllByRole('tab').map((tab) => tab.textContent);
-    expect(labels).toEqual(['Egresos2', 'Excepciones1', 'Excepciones por reclamo', 'Config. de evaluación4', 'Ciclos de oferta0', 'Notas por publicar3', 'Facturación5', 'Horarios de comisión']);
+    expect(labels).toEqual(['Egresos2', 'Excepciones1', 'Excepciones por reclamo', 'Config. de evaluación4', 'Ciclos de oferta', 'Notas por publicar3', 'Facturación5', 'Horarios de comisión']);
   });
 
   it('opens the first type that has pending items', async () => {

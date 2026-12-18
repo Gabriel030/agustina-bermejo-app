@@ -41,7 +41,7 @@ describe('CertificateExceptionDetail', () => {
 
     expect(await screen.findByRole('heading', { name: 'Tomás Acosta' })).toBeInTheDocument();
     expect(screen.getByText('Pendiente')).toBeInTheDocument();
-    expect(screen.getByText(/45\.000,00/)).toBeInTheDocument();
+    expect(screen.getByText(/45\.000/)).toBeInTheDocument();
     expect(screen.getByText(/2 cuotas vencidas/)).toBeInTheDocument();
     expect(screen.queryByText('Cumple')).not.toBeInTheDocument();
     expect(screen.getByText('La excepción no reemplaza la asistencia.')).toBeInTheDocument();
