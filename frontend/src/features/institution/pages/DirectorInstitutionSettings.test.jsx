@@ -30,7 +30,7 @@ describe('DirectorInstitutionSettings', () => {
     expect(screen.getByText('Entre 0 y 60 · Hoy: 5')).toBeInTheDocument();
     expect(screen.getByText('Entre 1 y 120 · Hoy: 30')).toBeInTheDocument();
     expect(screen.getByText('Desactivado')).toBeInTheDocument();
-    expect(screen.getByText('Hoy: desactivado')).toBeInTheDocument();
+    expect(screen.queryByText('Hoy: desactivado')).not.toBeInTheDocument();
     expect(screen.getByText('Cambios')).toBeInTheDocument();
     expect(screen.getByText('Confirmar')).toBeInTheDocument();
     expect(screen.getByRole('switch', { name: 'Avisos no urgentes por email' })).not.toBeChecked();
@@ -55,6 +55,7 @@ describe('DirectorInstitutionSettings', () => {
     expect(screen.getByText('2 cambios por aplicar')).toBeInTheDocument();
     expect(screen.getAllByText('Modificado')).toHaveLength(2);
     expect(screen.getByText('Activado')).toBeInTheDocument();
+    expect(screen.getByText('Hoy: desactivado')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Descartar' }));
     expect(justification).toHaveValue('5');
     expect(screen.getByRole('switch', { name: 'Avisos no urgentes por email' })).not.toBeChecked();

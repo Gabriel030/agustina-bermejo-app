@@ -1,5 +1,6 @@
 import { render, screen } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import userEvent from '@testing-library/user-event';
+import { describe, expect, it, vi } from 'vitest';
 import { Stepper } from './Stepper';
 
 const pasos = [
@@ -37,5 +38,14 @@ describe('Stepper', () => {
     expect(container.querySelector('.ring-4')).toBeNull();
     expect(container.firstChild).toHaveClass('flex', 'items-center');
     expect(container.querySelectorAll('button')).toHaveLength(3);
+  });
+
+  it('draws the compact steps with the library Button and lets visited steps navigate', async () => {
+    const onStepClick = vi.fn();
+    const { container } = render(<Stepper pasos={pasos} pasoActual="b" pasosVisitados={['a', 'b']} onStepClick={onStepClick} compact />);
+    container.querySelectorAll('button').forEach((node) => expect(node).toHaveAttribute('data-slot', 'button'));
+    await userEvent.click(screen.getByRole('button', { name: /Cambios/ }));
+    expect(onStepClick).toHaveBeenCalledWith('a');
+    expect(screen.getByRole('button', { name: /Confirmar/ })).toBeDisabled();
   });
 });
