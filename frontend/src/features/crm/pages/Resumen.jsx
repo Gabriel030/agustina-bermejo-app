@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { Link } from 'react-router-dom';
-import { TriangleAlert, UserCheck } from 'lucide-react';
+import { CalendarCheck, Clock, TriangleAlert, UserCheck, UserRoundX, Users, UsersRound } from 'lucide-react';
 import { Card } from '@/components/Card';
 import { EmptyState } from '@/components/EmptyState';
 import { LoadErrorState } from '@/components/LoadErrorState';
@@ -33,10 +33,10 @@ function formatDays(hours) {
   return (hours / HOURS_PER_DAY).toLocaleString('es-AR', { maximumFractionDigits: 1, minimumFractionDigits: 1 });
 }
 
-function KpiLink({ to, label, value, caption, tone, alert = false }) {
+function KpiLink({ to, label, icon, value, caption, tone, alert = false }) {
   return (
     <Link to={to} className="block rounded-card focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--focus-ring)">
-      <StatCard label={label} className="h-full hover:border-primary">
+      <StatCard label={label} icon={icon} className="h-full hover:border-primary">
         <div className="flex items-center gap-2">
           <span className={`font-heading text-size-30 font-bold leading-tight ${tone ?? 'text-ink'}`}>{value}</span>
           {alert && value > 0 && (
@@ -113,12 +113,14 @@ function SummaryBody({ summary, taskFacets, basePath }) {
         <KpiLink
           to={`${crm}/interesados?f_stage=${ACTIVE_STAGES.join(',')}`}
           label="Interesados activos"
+          icon={Users}
           value={active}
           caption="Sin inscriptos ni perdidos"
         />
         <KpiLink
           to={`${crm}/interesados?f_lastContactAt=${NOT_CONTACTED.join(',')}`}
           label="Sin contactar"
+          icon={UserRoundX}
           value={summary.notContactedOverThreeDays}
           caption="Nuevos con más de 3 días sin contacto"
           tone="text-warning-ink"
@@ -127,13 +129,14 @@ function SummaryBody({ summary, taskFacets, basePath }) {
         <KpiLink
           to={`${crm}/interesados?f_assignee=none`}
           label="Sin asignar"
+          icon={UsersRound}
           value={summary.unassigned}
           caption="Nadie los atiende todavía"
           tone="text-warning-ink"
           alert
         />
-        <KpiLink to={`${crm}/mis-tareas?f_dueDate=TODAY`} label="Mis tareas hoy" value={today} caption="Para hacer hoy" />
-        <KpiLink to={`${crm}/mis-tareas?f_dueDate=OVERDUE`} label="Vencidas" value={overdue} caption="Mías, ordenadas por antigüedad" tone="text-danger" alert />
+        <KpiLink to={`${crm}/mis-tareas?f_dueDate=TODAY`} label="Mis tareas hoy" icon={CalendarCheck} value={today} caption="Para hacer hoy" />
+        <KpiLink to={`${crm}/mis-tareas?f_dueDate=OVERDUE`} label="Vencidas" icon={Clock} value={overdue} caption="Mías, ordenadas por antigüedad" tone="text-danger" alert />
       </div>
       <div className="grid items-start gap-4 lg:grid-cols-2">
         <BarChartCard
