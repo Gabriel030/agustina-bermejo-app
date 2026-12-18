@@ -36,12 +36,7 @@ const COLUMNS = [
     header: 'Motivo',
     enableSorting: false,
     accessorFn: (item) => item.message,
-    cell: ({ row }) => (
-      <span className="flex flex-col gap-0.5">
-        <span className="text-ink">{row.original.message}</span>
-        <span className="text-xs text-ink-faint">{row.original.decisionCode || row.original.errorCode}</span>
-      </span>
-    ),
+    cell: ({ row }) => <span className="text-ink">{row.original.message}</span>,
   },
 ];
 
