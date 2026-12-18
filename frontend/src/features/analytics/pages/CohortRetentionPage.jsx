@@ -1,5 +1,5 @@
 import { useSearchParams } from 'react-router-dom';
-import { GraduationCap, Lock, TriangleAlert, UserMinus, UsersRound } from 'lucide-react';
+import { GraduationCap, Hourglass, Lock, TriangleAlert, UserMinus, UsersRound } from 'lucide-react';
 import { PageContainer } from '@/components/PageContainer';
 import { Card } from '@/components/Card';
 import { EmptyState } from '@/components/EmptyState';
@@ -13,9 +13,12 @@ import { usePrograms } from '@/features/academic-structure';
 import { useCohortRetention } from '@/features/analytics/hooks/useCohortRetention';
 import {
   COHORT_RETENTION_OUTCOMES,
+  averageMonthsToGraduation,
+  cohortGraduationTimeRows,
   cohortOutcomeRows,
   cohortRetentionRows,
   cohortRetentionTotals,
+  formatMonths,
   formatRetention,
 } from '@/features/analytics/lib/cohortRetention';
 import { formatDecimal } from '@/lib/formatNumber';
@@ -85,7 +88,7 @@ function Totals({ cohorts, loading }) {
   const totals = cohortRetentionTotals(cohorts);
   const value = (content) => (loading ? <Skeleton className="h-8 w-20" /> : <span className="font-heading text-size-30 font-bold text-ink">{content}</span>);
   return (
-    <div className="grid gap-4 sm:grid-cols-3">
+    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
       <StatCard label="Retención" icon={UsersRound} hint="De todas las cohortes">
         {value(formatRetention(totals.retention))}
       </StatCard>
@@ -94,6 +97,9 @@ function Totals({ cohorts, loading }) {
       </StatCard>
       <StatCard label="Egresaron" icon={GraduationCap} hint="Inscripción completada">
         {value(formatDecimal(totals.graduated))}
+      </StatCard>
+      <StatCard label="Tiempo a egreso" icon={Hourglass} hint="Promedio entre el alta y el egreso">
+        {value(formatMonths(averageMonthsToGraduation(cohorts)))}
       </StatCard>
     </div>
   );
@@ -146,6 +152,20 @@ export function CohortRetentionPage() {
           categoryLabel="Cohorte"
           loading={retention.isLoading}
           emptyTitle="Todavía no hay cohortes con alumnos"
+          height={260}
+        />
+        <TrendBarChart
+          title="Tiempo a egreso"
+          subtitle="Meses promedio entre el alta y el egreso"
+          info="Promedio de meses entre el alta en la carrera y el egreso de quienes egresaron. Solo aparecen las cohortes con egresados."
+          ariaLabel="Tiempo a egreso por cohorte"
+          data={cohortGraduationTimeRows(cohorts)}
+          series={[{ key: 'months', label: 'Meses promedio' }]}
+          unit="months"
+          categoryLabel="Cohorte"
+          valueLabels
+          loading={retention.isLoading}
+          emptyTitle="Todavía no hay egresados"
           height={260}
         />
       </div>

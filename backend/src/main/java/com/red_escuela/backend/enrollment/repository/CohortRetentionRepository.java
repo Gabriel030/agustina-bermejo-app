@@ -24,6 +24,8 @@ public interface CohortRetentionRepository extends JpaRepository<ProgramEnrollme
             classified as (
                 select pe.id,
                        pe.program_cohort_id,
+                       case when pe.status = 'COMPLETED' and pe.enrollment_date is not null and pe.completion_date is not null
+                            then extract(epoch from (pe.completion_date - pe.enrollment_date)) / 2629746.0 end as months_to_graduation,
                        case
                            when pe.status = 'COMPLETED' then 'GRADUATED'
                            when s.withdrawal_reason = 'ABANDONO' then 'DROPPED_OUT'
@@ -56,7 +58,8 @@ public interface CohortRetentionRepository extends JpaRepository<ProgramEnrollme
                    count(*) filter (where classified.outcome = 'ACTIVE') as active,
                    count(*) filter (where classified.outcome = 'GRADUATED') as graduated,
                    count(*) filter (where classified.outcome = 'DROPPED_OUT') as droppedOut,
-                   count(*) filter (where classified.outcome = 'OTHER_WITHDRAWN') as otherWithdrawn
+                   count(*) filter (where classified.outcome = 'OTHER_WITHDRAWN') as otherWithdrawn,
+                   cast(round(cast(avg(classified.months_to_graduation) as numeric), 1) as double precision) as averageMonthsToGraduation
             from classified
             join program_cohort cohort on cohort.id = classified.program_cohort_id
             join program on program.id = cohort.program_id

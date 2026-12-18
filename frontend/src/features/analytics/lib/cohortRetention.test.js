@@ -1,10 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { cohortRetentionItem } from '@/test/fixtures/cohortRetention';
 import {
+  averageMonthsToGraduation,
+  cohortGraduationTimeRows,
   cohortOutcomeRows,
   cohortRetentionQuery,
   cohortRetentionRows,
   cohortRetentionTotals,
+  formatMonths,
   formatRetention,
 } from './cohortRetention';
 
@@ -34,5 +37,24 @@ describe('cohortRetention', () => {
     expect(cohortRetentionTotals([]).retention).toBeNull();
     expect(formatRetention(null)).toBe('–');
     expect(formatRetention(87.5)).toBe('87,5 %');
+  });
+
+  it('averagesTheTimeToGraduationWeightedByGraduates', () => {
+    const cohorts = [
+      cohortRetentionItem({ graduated: 10, averageMonthsToGraduation: 30 }),
+      cohortRetentionItem({ graduated: 30, averageMonthsToGraduation: 34 }),
+      cohortRetentionItem({ graduated: 0 }),
+    ];
+
+    expect(averageMonthsToGraduation(cohorts)).toBe(33);
+    expect(averageMonthsToGraduation([cohortRetentionItem()])).toBeNull();
+  });
+
+  it('listsOnlyTheCohortsWithGraduatesInTheTimeChart', () => {
+    const cohorts = [cohortRetentionItem({ cohortCode: '2026-1C' }), cohortRetentionItem({ cohortCode: '2024-1C', graduated: 5, averageMonthsToGraduation: 34.5 })];
+
+    expect(cohortGraduationTimeRows(cohorts)).toEqual([{ label: '2024-1C', months: 34.5 }]);
+    expect(formatMonths(34.5)).toBe('34,5 meses');
+    expect(formatMonths(null)).toBe('–');
   });
 });
