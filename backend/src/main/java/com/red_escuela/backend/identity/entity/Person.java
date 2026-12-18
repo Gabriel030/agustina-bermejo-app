@@ -31,6 +31,9 @@ public class Person {
     @Column(name = "file", insertable = false, updatable = false)
     private String file;
 
+    @Column(name = "legacy_file")
+    private String legacyFile;
+
     @Column(name = "name")
     private String name;
 

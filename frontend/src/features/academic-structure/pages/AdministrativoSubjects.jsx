@@ -470,16 +470,26 @@ function ProgramList({ search, navigate }) {
   );
 }
 
+const PUBLISHED_OFFER_KINDS = [
+  { id: 'carreras', label: 'Carreras publicadas' },
+  { id: 'cursos', label: 'Cursos publicados' },
+];
+
 function OfertaAcademica({ navigate }) {
   const [ofertaTab, setOfertaTab] = useState('carreras');
   return (
     <div className="flex flex-col gap-4">
-      <Tabs value={ofertaTab} onValueChange={setOfertaTab}>
-        <TabsList variant="line">
-          <TabsTrigger value="carreras">Carreras publicadas</TabsTrigger>
-          <TabsTrigger value="cursos">Cursos publicados</TabsTrigger>
-        </TabsList>
-      </Tabs>
+      <KpiSegmentedGroup label="Tipo de oferta publicada">
+        {PUBLISHED_OFFER_KINDS.map((kind) => (
+          <KpiFilterChip
+            key={kind.id}
+            variant="segmented"
+            label={kind.label}
+            pressed={ofertaTab === kind.id}
+            onClick={() => setOfertaTab(kind.id)}
+          />
+        ))}
+      </KpiSegmentedGroup>
       {ofertaTab === 'carreras' ? (
         <PublishedProgramList navigate={navigate} />
       ) : (

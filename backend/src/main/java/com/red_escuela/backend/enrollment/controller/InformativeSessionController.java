@@ -1,13 +1,25 @@
 package com.red_escuela.backend.enrollment.controller;
 
+import com.red_escuela.backend.enrollment.dto.InformativeSessionRegistrantResponse;
+import com.red_escuela.backend.enrollment.dto.InformativeSessionRegistrantsExport;
 import com.red_escuela.backend.enrollment.dto.InformativeSessionResponse;
 import com.red_escuela.backend.enrollment.dto.SaveInformativeSessionRequest;
 import com.red_escuela.backend.enrollment.usecase.informativesession.CancelInformativeSessionUseCase;
 import com.red_escuela.backend.enrollment.usecase.informativesession.CreateInformativeSessionUseCase;
+import com.red_escuela.backend.enrollment.usecase.informativesession.ListInformativeSessionRegistrantsUseCase;
 import com.red_escuela.backend.enrollment.usecase.informativesession.UpdateInformativeSessionCommand;
 import com.red_escuela.backend.enrollment.usecase.informativesession.UpdateInformativeSessionUseCase;
 import com.red_escuela.backend.shared.permission.RequiresPermission;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import jakarta.validation.Valid;
+import org.springframework.http.ContentDisposition;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
+import java.util.List;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -25,13 +37,16 @@ public class InformativeSessionController {
     private final CreateInformativeSessionUseCase createInformativeSessionUseCase;
     private final UpdateInformativeSessionUseCase updateInformativeSessionUseCase;
     private final CancelInformativeSessionUseCase cancelInformativeSessionUseCase;
+    private final ListInformativeSessionRegistrantsUseCase listInformativeSessionRegistrantsUseCase;
 
     public InformativeSessionController(CreateInformativeSessionUseCase createInformativeSessionUseCase,
                                         UpdateInformativeSessionUseCase updateInformativeSessionUseCase,
-                                        CancelInformativeSessionUseCase cancelInformativeSessionUseCase) {
+                                        CancelInformativeSessionUseCase cancelInformativeSessionUseCase,
+                                        ListInformativeSessionRegistrantsUseCase listInformativeSessionRegistrantsUseCase) {
         this.createInformativeSessionUseCase = createInformativeSessionUseCase;
         this.updateInformativeSessionUseCase = updateInformativeSessionUseCase;
         this.cancelInformativeSessionUseCase = cancelInformativeSessionUseCase;
+        this.listInformativeSessionRegistrantsUseCase = listInformativeSessionRegistrantsUseCase;
     }
 
     @PostMapping
@@ -51,5 +66,22 @@ public class InformativeSessionController {
     @RequiresPermission(code = "informative_session.manage")
     public InformativeSessionResponse cancel(@PathVariable Long id) {
         return cancelInformativeSessionUseCase.cancel(id);
+    }
+
+    @GetMapping("/{id}/registrants")
+    @RequiresPermission(code = "informative_session.manage")
+    public List<InformativeSessionRegistrantResponse> registrants(@PathVariable Long id) {
+        return listInformativeSessionRegistrantsUseCase.list(id);
+    }
+
+    @GetMapping("/{id}/registrants.csv")
+    @RequiresPermission(code = "informative_session.manage")
+    @ApiResponse(responseCode = "200", content = @Content(mediaType = "text/csv", schema = @Schema(type = "string")))
+    public ResponseEntity<byte[]> exportRegistrants(@PathVariable Long id) {
+        InformativeSessionRegistrantsExport export = listInformativeSessionRegistrantsUseCase.export(id);
+        return ResponseEntity.ok()
+                .header(HttpHeaders.CONTENT_DISPOSITION, ContentDisposition.attachment().filename(export.filename()).build().toString())
+                .contentType(MediaType.parseMediaType("text/csv;charset=UTF-8"))
+                .body(export.content());
     }
 }

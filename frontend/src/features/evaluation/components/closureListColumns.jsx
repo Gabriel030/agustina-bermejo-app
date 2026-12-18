@@ -9,7 +9,6 @@ export function buildClosureListColumns(role, from) {
     {
       id: 'section',
       header: 'Comisión',
-      enableSorting: false,
       meta: { rowHeader: true, cardTitle: true, headerClassName: 'w-[34%]' },
       cell: ({ row }) => (
         <div className="flex min-w-0 flex-col whitespace-normal">
@@ -29,7 +28,6 @@ export function buildClosureListColumns(role, from) {
     {
       id: 'term',
       header: 'Término',
-      enableSorting: false,
       accessorFn: (item) => String(item.termId),
       meta: { filterable: true, filterSingle: true, filterTitle: 'término', keepOrder: true, headerClassName: 'w-[16%]' },
       cell: ({ row }) => <span className="text-ink-soft">{row.original.termLabel ?? '—'}</span>,
@@ -37,7 +35,6 @@ export function buildClosureListColumns(role, from) {
     {
       id: 'instructor',
       header: 'Docente',
-      enableSorting: false,
       accessorFn: (item) => firstInstructorLabel(item.instructorNames),
       meta: { headerClassName: 'w-[18%]' },
       cell: ({ row }) => (
@@ -49,14 +46,12 @@ export function buildClosureListColumns(role, from) {
     {
       id: 'students',
       header: 'Alumnos',
-      enableSorting: false,
       meta: { align: 'right', headerClassName: 'w-[9%]' },
       cell: ({ row }) => <span className="tabular-nums">{row.original.studentCount}</span>,
     },
     {
       id: 'status',
       header: 'Estado',
-      enableSorting: false,
       meta: { headerClassName: 'w-[16%]' },
       cell: ({ row }) => <ClosureStatusPill status={row.original.status} />,
     },

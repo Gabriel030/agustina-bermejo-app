@@ -8,6 +8,7 @@ import com.red_escuela.backend.enrollment.entity.ProgramEnrollmentApplication;
 import com.red_escuela.backend.identity.entity.Person;
 
 import com.red_escuela.backend.shared.domain.Money;
+import com.red_escuela.backend.shared.module.CatalogPriced;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -31,9 +32,20 @@ public record ProgramEnrollmentApplicationResponse(
         @Schema(nullable = true) String studentDni,
         @Schema(nullable = true) String programCohortName,
         @Schema(nullable = true) String decidedByName,
-        @Schema(nullable = true) DocumentationSummary documentation) {
+        @Schema(nullable = true) DocumentationSummary documentation)
+        implements CatalogPriced<ProgramEnrollmentApplicationResponse> {
 
-    public record AdmissionInvoiceSummary(Long id, Money total, LocalDate dueDate, String paymentStatus, String receiptStatus,
+    @Override
+    public ProgramEnrollmentApplicationResponse withoutPrices() {
+        AdmissionInvoiceSummary invoiceWithoutAmount = admissionInvoice == null ? null
+                : new AdmissionInvoiceSummary(admissionInvoice.id(), null, admissionInvoice.dueDate(), admissionInvoice.paymentStatus(),
+                        admissionInvoice.receiptStatus(), admissionInvoice.receiptUploadedAt());
+        return new ProgramEnrollmentApplicationResponse(id, studentId, programId, programName, programCohortId, status, requestedAt, decidedAt,
+                rejectionReason, invoiceWithoutAmount, programEnrollmentId, studentFullName, studentEmail, studentDni, programCohortName,
+                decidedByName, documentation);
+    }
+
+    public record AdmissionInvoiceSummary(Long id, @Schema(nullable = true) Money total, LocalDate dueDate, String paymentStatus, String receiptStatus,
                                           LocalDateTime receiptUploadedAt) {
         static AdmissionInvoiceSummary from(AdmissionInvoiceView invoice, AdmissionReceiptView latestReceipt) {
             return new AdmissionInvoiceSummary(invoice.id(), invoice.total(), invoice.dueDate(), invoice.paymentStatus(),

@@ -51,6 +51,11 @@ class RequestRateLimitFilterTest {
     }
 
     @Test
+    void platformHeartbeatIsLimitedPerIp() throws Exception {
+        assertLimited("POST", "/platform-sync/heartbeat");
+    }
+
+    @Test
     void monitoringTunnelIsLimitedPerIp() throws Exception {
         assertLimited("POST", "/public/monitoring/tunnel");
     }
