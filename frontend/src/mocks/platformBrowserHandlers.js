@@ -65,6 +65,10 @@ const CHANGES = {
 
 export function platformBrowserHandlers() {
   return [
+    http.get(`${API}/platform/mfa`, () => HttpResponse.json({ enabled: true, remainingRecoveryCodes: 8, totalRecoveryCodes: 10 })),
+    http.post(`${API}/platform/mfa/recovery-codes/regenerate`, () =>
+      HttpResponse.json({ recoveryCodes: ['AAAAA-BBBBB', 'CCCCC-DDDDD', 'EEEEE-FFFFF', 'GGGGG-HHHHH', 'JJJJJ-KKKKK', 'LLLLL-MMMMM', 'NNNNN-PPPPP', 'QQQQQ-RRRRR', 'SSSSS-TTTTT', 'UUUUU-VVVVV'] }),
+    ),
     http.get(`${API}/platform/institutes`, () => HttpResponse.json(INSTITUTES)),
     http.get(`${API}/platform/institutes/:id/feature-changes`, () => HttpResponse.json(CHANGES)),
     http.put(`${API}/platform/institutes/:id/features/:code`, () => HttpResponse.json(CHANGES.content[0], { status: 202 })),

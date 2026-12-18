@@ -69,6 +69,7 @@ Carpetas en inglés (kebab-case) por regla de nombres de archivo. Equivalencia c
 | `institution/backups.md` | Hacer y restaurar backups | Director, Admin de plataforma | J |
 | `institution/platform-modules.md` | Activar módulos de la plataforma | Admin de plataforma | J |
 | `institution/platform-institutes.md` | Ver y registrar institutos en el panel central | Admin de plataforma | J |
+| `institution/platform-security.md` | Verificación en dos pasos del administrador de plataforma | Admin de plataforma | J |
 | `institution/first-director.md` | Crear el primer director | Admin de plataforma | J |
 | `institution/whatsapp-api.md` | Encender o apagar WhatsApp | Director | J |
 | `billing/billing-pending-redesign.md` | Cobranza (pendiente de rediseño) | Alumno, Administrativo, Subdirector, Director | J |
@@ -194,6 +195,7 @@ Una fila por ruta. «En menú de» indica roles donde la ruta aparece como entra
 | `mis-cursos/:id` | alumno | — | students/student-courses-and-careers | H |  |
 | `modulos` | platform_admin | platform_admin | institution/platform-modules | J | Solo plataforma |
 | `institutos` | platform_admin | platform_admin | institution/platform-institutes | J | Solo plataforma |
+| `seguridad` | platform_admin | platform_admin | institution/platform-security | J | Solo plataforma |
 | `oferta-academica` | preceptor, director | preceptor, director | set-up-school-year/review-academic-offer | F |  |
 | `oferta-academica/calendario` | preceptor, director | — | set-up-school-year/review-academic-offer | F |  |
 | `oferta-academica/carreras/:programaId` | preceptor, director | — | set-up-school-year/review-academic-offer | F |  |

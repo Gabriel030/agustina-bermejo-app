@@ -141,6 +141,7 @@ exports[`route table > keeps every path, role and page unchanged 1`] = `
   "role|platform_admin|institutos|Institutos",
   "role|platform_admin|modulos|ModulosPlataforma",
   "role|platform_admin|primer-director|PrimerDirector",
+  "role|platform_admin|seguridad|Seguridad",
   "role|preceptor,administrativo,director,subdirector|alumnos/:id/inscribir|InscribirAlumno",
   "role|preceptor,administrativo,director,subdirector|alumnos/:id|LegajoAlumno",
   "role|preceptor,administrativo,director,subdirector|alumnos/nuevo|NuevoAlumno",

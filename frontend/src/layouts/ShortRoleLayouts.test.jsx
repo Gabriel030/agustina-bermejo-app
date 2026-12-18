@@ -52,7 +52,7 @@ describe('short role layouts', () => {
   it('shows the platform admin entries as plain links in the top bar without home', () => {
     renderLayout(PlatformLayout, 'PLATFORM_ADMIN', '/platform_admin/modulos');
 
-    expect(barLinks()).toEqual(['Institutos', 'Módulos', 'Primer director', 'Auditoría', 'Backups']);
+    expect(barLinks()).toEqual(['Institutos', 'Módulos', 'Primer director', 'Auditoría', 'Backups', 'Seguridad']);
   });
 
   it.each([
