@@ -143,7 +143,7 @@ describe('Presupuesto', () => {
 
     expect(await screen.findByRole('button', { name: /Reintentar/ })).toBeInTheDocument();
     expect(screen.getAllByText('—').length).toBeGreaterThanOrEqual(4);
-    expect(screen.queryByText('$ 0,00')).not.toBeInTheDocument();
+    expect(screen.queryByText('$ 0')).not.toBeInTheDocument();
     expect(screen.queryByText('0 categorías')).not.toBeInTheDocument();
   });
 

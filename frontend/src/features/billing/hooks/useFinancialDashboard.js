@@ -9,7 +9,7 @@ export function useFinancialDashboard({ enabled = true } = {}) {
   });
 }
 
-export const DEBTORS_PAGE_SIZE = 25;
+export const DEBTORS_PAGE_SIZE = 10;
 
 export function useDebtors({ sortBy = 'DEBT_AGE', page = 0, size = DEBTORS_PAGE_SIZE, enabled = true } = {}) {
   return useQuery({

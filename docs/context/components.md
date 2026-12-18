@@ -73,6 +73,7 @@ Leyenda: **[ui]** = `components/ui/` (shadcn, agregar con `npx shadcn add`) · *
 ## 4. Formularios y entrada
 | Componente | Uso | API relevante |
 |---|---|---|
+| `FormField` / `SelectField` [shared: `features/academic-structure/components/FormField.jsx`, se importa desde `@/features/academic-structure`] | Etiqueta + control + pista + error (`role="alert"`, id `<id>-error`) de todo formulario. **Sin asterisco de obligatorio (P60, 18-dic):** los obligatorios no llevan marca y los opcionales dicen «(opcional)» con `optional`. La obligatoriedad se expone a lectores de pantalla con `fieldProps(id, error, true)` (`aria-required`). No dibujar etiquetas a mano ni `*`; `OptionalMark` (`components/OptionalMark.jsx`) es la marca que usan también `PreceptorMultiSelect` y el `FormField` de billing/discounts | `id`, `label`, `optional`, `error`, `hint`, `help`, `helpLabel`; `SelectField` suma `value`, `onChange`, `options`, `disabled` y `required` (atributo nativo) |
 | `Input` [ui] | Texto; también campos de solo lectura | `readOnly className="cursor-default"` |
 | `PasswordInput` [ui] | Contraseñas con mostrar/ocultar | — |
 | `Textarea` [ui] | Texto largo | — |

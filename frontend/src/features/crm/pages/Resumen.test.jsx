@@ -59,6 +59,18 @@ describe('Resumen', () => {
     expect(screen.getByRole('link', { name: /Vencidas/ })).toHaveAttribute('href', expect.stringContaining('/crm/mis-tareas?f_dueDate=OVERDUE'));
   });
 
+  it('puts a decorative icon before the label of every indicator', async () => {
+    giveSummary();
+    renderWithProviders(<Resumen />, { route: '/director/crm/resumen' });
+
+    const links = await screen.findAllByRole('link', { name: /Interesados activos|Sin contactar|Nadie los atiende|Mis tareas hoy|Vencidas/ });
+    expect(links).toHaveLength(5);
+    links.forEach((link) => {
+      const icon = link.querySelector('svg[aria-hidden="true"]');
+      expect(icon).not.toBeNull();
+    });
+  });
+
   it('flags the alert indicators with an icon only when they are above zero', async () => {
     giveSummary({ ...summary, unassigned: 0 });
     renderWithProviders(<Resumen />, { route: '/director/crm/resumen' });

@@ -15,7 +15,7 @@ import {
   useProgramElectiveGroups,
 } from '@/features/academic-structure/hooks/usePrograms';
 import { useAddCurriculumPlanSubject } from '@/features/academic-structure/hooks/useCurriculumPlans';
-import { NativeSelect } from '@/components/ui/native-select';
+import { FormField, SelectField } from '@/features/academic-structure/components/FormField';
 
 const CATEGORY_OPTIONS = [
   { value: 'MANDATORY', label: 'Obligatoria' },
@@ -42,26 +42,6 @@ const PLAN_LOCKED_FAILURE = {
   kind: 'stale',
   message: `${DOMAIN_ERROR_MESSAGES.CURRICULUM_PLAN_LOCKED} Podés hacerlo desde la pestaña Versiones.`,
 };
-
-function CampoSelect({ id, label, value, onChange, options, required }) {
-  return (
-    <div className="flex flex-col gap-1.5">
-      <label htmlFor={id} className="text-size-12 font-medium uppercase tracking-wide text-ink-faint">{label}</label>
-      <NativeSelect
-        id={id}
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        required={required}
-      >
-        {options.map((o) => (
-          <option key={o.value} value={o.value}>
-            {o.label}
-          </option>
-        ))}
-      </NativeSelect>
-    </div>
-  );
-}
 
 function validationError({ selectedSubjectId, category, curricularYear, curricularTerm, credits, electiveGroupId, totalYears }) {
   if (!selectedSubjectId) return 'Seleccioná una materia.';
@@ -211,9 +191,9 @@ export function PanelAgregarMateria({ open, onClose, programId, planId = null, d
               </Button>
             </Card>
 
-            <CampoSelect
+            <SelectField
               id="program-subject-category"
-              label="Categoría *"
+              label="Categoría"
               value={category}
               onChange={setCategory}
               options={CATEGORY_OPTIONS}
@@ -226,10 +206,8 @@ export function PanelAgregarMateria({ open, onClose, programId, planId = null, d
               </p>
             ) : (
               <div className="flex gap-3">
-                <div className="flex flex-1 flex-col gap-1.5">
-                  <label htmlFor="program-subject-year" className="text-size-12 font-medium uppercase tracking-wide text-ink-faint">
-                    Año curricular
-                  </label>
+                <div className="flex-1">
+                  <FormField id="program-subject-year" label="Año curricular" optional={category !== 'MANDATORY'}>
                   <Input
                     id="program-subject-year"
                     type="number"
@@ -239,11 +217,13 @@ export function PanelAgregarMateria({ open, onClose, programId, planId = null, d
                     onChange={(e) => setCurricularYear(e.target.value)}
                     placeholder="Ej. 1"
                   />
+                  </FormField>
                 </div>
                 <div className="flex-1">
-                  <CampoSelect
+                  <SelectField
                     id="program-subject-term"
                     label="Cuatrimestre"
+                    optional={category !== 'MANDATORY'}
                     value={curricularTerm}
                     onChange={setCurricularTerm}
                     options={TERM_OPTIONS}
@@ -252,10 +232,7 @@ export function PanelAgregarMateria({ open, onClose, programId, planId = null, d
               </div>
             )}
 
-            <div className="flex flex-col gap-1.5">
-              <label htmlFor="program-subject-credits" className="text-size-12 font-medium uppercase tracking-wide text-ink-faint">
-                Créditos *
-              </label>
+            <FormField id="program-subject-credits" label="Créditos">
               <Input
                 id="program-subject-credits"
                 type="number"
@@ -264,7 +241,7 @@ export function PanelAgregarMateria({ open, onClose, programId, planId = null, d
                 onChange={(e) => setCredits(e.target.value)}
                 placeholder="Ej. 6"
               />
-            </div>
+            </FormField>
 
             {category === 'ELECTIVE' && electiveGroupsFailed && (
               <LoadErrorState
@@ -284,9 +261,9 @@ export function PanelAgregarMateria({ open, onClose, programId, planId = null, d
                   Esta carrera no tiene grupos electivos asignados, así que todavía no se le pueden agregar electivas.
                 </p>
               ) : (
-                <CampoSelect
+                <SelectField
                   id="program-subject-elective-group"
-                  label="Grupo electivo *"
+                  label="Grupo electivo"
                   value={electiveGroupId}
                   onChange={setElectiveGroupId}
                   options={[{ value: '', label: 'Elegí un grupo' }, ...assignedGroups]}

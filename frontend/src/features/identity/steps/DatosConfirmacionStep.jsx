@@ -21,7 +21,7 @@ export function DatosConfirmacionStep({ register, control, errors, values, onCha
     <div className="flex flex-col gap-4">
       <h2 className="text-size-16 font-semibold text-ink">Datos de confirmación</h2>
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-        <FormField id="birthDate" label="Fecha de nacimiento" required error={err('birthDate')}>
+        <FormField id="birthDate" label="Fecha de nacimiento" error={err('birthDate')}>
           <Input
             type="date"
             max={todayIso()}
@@ -34,10 +34,10 @@ export function DatosConfirmacionStep({ register, control, errors, values, onCha
           control={control}
           name="sex"
           render={({ field: sex }) => (
-            <SelectField id="sex" label="Sexo" value={sex.value ?? ''} onChange={sex.onChange} options={SEX_OPTIONS} disabled={isLoading} />
+            <SelectField id="sex" label="Sexo" optional value={sex.value ?? ''} onChange={sex.onChange} options={SEX_OPTIONS} disabled={isLoading} />
           )}
         />
-        <FormField id="nationality" label="Nacionalidad" error={err('nationality')}>
+        <FormField id="nationality" label="Nacionalidad" optional error={err('nationality')}>
           <Input {...field('nationality')} {...fieldProps('nationality', err('nationality'))} placeholder="Argentina" disabled={isLoading} />
         </FormField>
       </div>
@@ -48,8 +48,7 @@ export function DatosConfirmacionStep({ register, control, errors, values, onCha
           </p>
         )}
       </div>
-      <div className="flex flex-col gap-1">
-        <label className="text-size-13 font-medium text-ink">Documento <span className="text-danger">*</span></label>
+      <FormField id="dni" label="Documento">
         <Controller
           control={control}
           name="documentType"
@@ -64,6 +63,7 @@ export function DatosConfirmacionStep({ register, control, errors, values, onCha
                   onTypeChange={tipo.onChange}
                   onNumberChange={numero.onChange}
                   onBlur={numero.onBlur}
+                  inputId="dni"
                   error={err('dni')}
                   disabled={isLoading}
                 />
@@ -71,50 +71,36 @@ export function DatosConfirmacionStep({ register, control, errors, values, onCha
             />
           )}
         />
-      </div>
+      </FormField>
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-        <div className="flex flex-col gap-1 sm:col-span-2">
-          <label className="text-size-13 font-medium text-ink">Calle <span className="text-danger">*</span></label>
-          <Input {...field('street')} placeholder="Av. Corrientes" disabled={isLoading} />
-          {err('street') && <p className="text-size-12 text-danger">{err('street')}</p>}
+        <div className="sm:col-span-2">
+          <FormField id="street" label="Calle" error={err('street')}>
+            <Input {...field('street')} {...fieldProps('street', err('street'), true)} placeholder="Av. Corrientes" disabled={isLoading} />
+          </FormField>
         </div>
-        <div className="flex flex-col gap-1">
-          <label className="text-size-13 font-medium text-ink">Número</label>
-          <Input {...field('number')} placeholder="1234" disabled={isLoading} />
-        </div>
+        <FormField id="number" label="Número" optional>
+          <Input {...field('number')} id="number" placeholder="1234" disabled={isLoading} />
+        </FormField>
       </div>
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-        <div className="flex flex-col gap-1">
-          <label className="text-size-13 font-medium text-ink">
-            Piso / Dpto <span className="text-ink-faint font-normal">(opcional)</span>
-          </label>
-          <Input {...field('floor')} placeholder="3°B" disabled={isLoading} />
-        </div>
-        <div className="flex flex-col gap-1">
-          <label className="text-size-13 font-medium text-ink">Ciudad <span className="text-danger">*</span></label>
-          <Input {...field('city')} placeholder="Buenos Aires" disabled={isLoading} />
-          {err('city') && <p className="text-size-12 text-danger">{err('city')}</p>}
-        </div>
+        <FormField id="floor" label="Piso / Dpto" optional>
+          <Input {...field('floor')} id="floor" placeholder="3°B" disabled={isLoading} />
+        </FormField>
+        <FormField id="city" label="Ciudad" error={err('city')}>
+          <Input {...field('city')} {...fieldProps('city', err('city'), true)} placeholder="Buenos Aires" disabled={isLoading} />
+        </FormField>
       </div>
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-        <div className="flex flex-col gap-1">
-          <label className="text-size-13 font-medium text-ink">Provincia</label>
-          <Input {...field('state')} placeholder="CABA" disabled={isLoading} />
-          {err('state') && <p className="text-size-12 text-danger">{err('state')}</p>}
-        </div>
-        <div className="flex flex-col gap-1">
-          <label className="text-size-13 font-medium text-ink">
-            Código postal <span className="text-ink-faint font-normal">(opcional)</span>
-          </label>
-          <Input {...field('postalCode')} placeholder="C1043" disabled={isLoading} />
-        </div>
+        <FormField id="state" label="Provincia" optional error={err('state')}>
+          <Input {...field('state')} {...fieldProps('state', err('state'))} placeholder="CABA" disabled={isLoading} />
+        </FormField>
+        <FormField id="postalCode" label="Código postal" optional>
+          <Input {...field('postalCode')} id="postalCode" placeholder="C1043" disabled={isLoading} />
+        </FormField>
       </div>
-      <div className="flex flex-col gap-1">
-        <label className="text-size-13 font-medium text-ink">
-          País <span className="text-ink-faint font-normal">(opcional)</span>
-        </label>
-        <Input {...field('country')} placeholder="Argentina" disabled={isLoading} />
-      </div>
+      <FormField id="country" label="País" optional>
+        <Input {...field('country')} id="country" placeholder="Argentina" disabled={isLoading} />
+      </FormField>
     </div>
   );
 }

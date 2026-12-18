@@ -61,7 +61,8 @@ describe('InvitationWaveListPage', () => {
 
     expect(await screen.findByText('Todavía no hay oleadas')).toBeInTheDocument();
     expect(screen.getAllByRole('link', { name: 'Nueva oleada' })).toHaveLength(1);
-    expect(screen.queryByRole('searchbox')).not.toBeInTheDocument();
+    expect(screen.getByRole('searchbox', { name: 'Buscar oleada o lote' })).toBeInTheDocument();
+    expect(screen.getByText('Oleadas de invitaciones para que ingresantes y alumnos creen su cuenta.')).toBeInTheDocument();
   });
 
   it('explainsWhoCanCreateTheFirstWaveToReadOnlyUsers', async () => {

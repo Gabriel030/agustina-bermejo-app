@@ -1,22 +1,15 @@
 import { useMemo, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { Armchair, ClipboardList, Clock } from 'lucide-react';
+import { ClipboardList } from 'lucide-react';
 import { PageContainer } from '@/components/PageContainer';
-import { Buscador } from '@/components/Buscador';
 import { EmptyState } from '@/components/EmptyState';
 import { StatusPill } from '@/components/StatusPill';
-import { Button } from '@/components/ui/button';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { DataTable } from '@/components/table/DataTable';
+import { TableToolbar } from '@/components/table/TableToolbar';
+import { countActiveFilters } from '@/components/table/filterState';
 import { useReviewBasePath } from '@/features/enrollment/hooks/useReviewBasePath';
 import { WAITLIST_FULL_LIST_SIZE, useWaitlists } from '@/features/enrollment/hooks/useWaitlists';
-import {
-  EXPIRING_WITHIN_DAYS,
-  WAITLIST_KIND_LABEL,
-  WAITLIST_KIND_OPTIONS,
-  expiryUrgency,
-  waitlistPath,
-} from '@/features/enrollment/lib/waitlist';
+import { WAITLIST_KIND_LABEL, expiryUrgency, waitlistPath } from '@/features/enrollment/lib/waitlist';
 import { formatearFecha } from '@/lib/comisiones';
 
 const FREE_SEAT_LABEL = 'Con lugar libre';
@@ -69,7 +62,7 @@ function buildColumns() {
       id: 'name',
       header: 'Comisión o curso',
       accessorFn: (queue) => queue.name,
-      meta: { stickyStart: true, cardTitle: true, headerClassName: 'min-w-[200px]' },
+      meta: { stickyStart: true, cardTitle: true, filterable: true, filterType: 'text', filterTitle: 'Comisión o curso', headerClassName: 'min-w-[200px]' },
       cell: ({ row }) => (
         <span className="whitespace-normal font-heading text-size-14 font-semibold leading-tight text-ink">{row.original.name}</span>
       ),
@@ -115,30 +108,26 @@ function buildColumns() {
   ];
 }
 
+const CAPACITY_COLUMN_ID = 'capacity';
+
+function initialColumnFilters(searchParams) {
+  return searchParams.get('withFreeSeat') === 'true' ? [{ id: CAPACITY_COLUMN_ID, value: [FREE_SEAT_LABEL] }] : [];
+}
+
 export function ListasDeEspera() {
   const navigate = useNavigate();
   const basePath = useReviewBasePath();
-  const [kind, setKind] = useState('ALL');
   const [searchParams] = useSearchParams();
-  const [expiringSoon, setExpiringSoon] = useState(false);
-  const [withFreeSeat, setWithFreeSeat] = useState(searchParams.get('withFreeSeat') === 'true');
+  const [columnFilters, setColumnFilters] = useState(() => initialColumnFilters(searchParams));
   const [query, setQuery] = useState('');
-  const waitlists = useWaitlists({
-    kind,
-    expiringWithinDays: expiringSoon ? EXPIRING_WITHIN_DAYS : null,
-    withFreeSeat,
-    page: 0,
-    size: WAITLIST_FULL_LIST_SIZE,
-  });
+  const waitlists = useWaitlists({ page: 0, size: WAITLIST_FULL_LIST_SIZE });
   const columns = useMemo(() => buildColumns(), []);
   const needle = query.trim().toLowerCase();
   const rows = (waitlists.data?.items ?? []).filter((queue) => queue.name.toLowerCase().includes(needle));
-  const isFiltered = kind !== 'ALL' || expiringSoon || withFreeSeat || needle !== '';
+  const activeFilters = countActiveFilters(columnFilters) + (needle ? 1 : 0);
 
   function clearFilters() {
-    setKind('ALL');
-    setExpiringSoon(false);
-    setWithFreeSeat(false);
+    setColumnFilters([]);
     setQuery('');
   }
 
@@ -148,46 +137,14 @@ export function ListasDeEspera() {
       description="Quién espera lugar, en qué orden y hasta cuándo."
     >
       <div className="flex flex-col gap-3">
-        <Buscador
-          ariaLabel="Buscar por comisión"
-          placeholder="Buscar por comisión"
-          value={query}
-          onChange={setQuery}
+        <TableToolbar
+          search={query}
+          onSearchChange={setQuery}
+          searchLabel="Buscar por comisión o curso"
+          searchPlaceholder="Buscar por comisión o curso"
+          activeFilters={activeFilters}
+          onClearFilters={clearFilters}
         />
-        <div className="flex flex-wrap items-center gap-3">
-          <Select value={kind} onValueChange={setKind}>
-            <SelectTrigger aria-label="Filtrar por tipo" className="h-11 w-auto min-w-44 data-[size=default]:h-11 md:h-8 md:data-[size=default]:h-8">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              {WAITLIST_KIND_OPTIONS.map((option) => (
-                <SelectItem key={option.value} value={option.value}>
-                  {option.label}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-          <Button
-            type="button"
-            variant={expiringSoon ? 'default' : 'outline'}
-            className="h-11 md:h-8"
-            aria-pressed={expiringSoon}
-            onClick={() => setExpiringSoon((current) => !current)}
-          >
-            <Clock className="h-4 w-4" aria-hidden="true" />
-            Vence en {EXPIRING_WITHIN_DAYS} días
-          </Button>
-          <Button
-            type="button"
-            variant={withFreeSeat ? 'default' : 'outline'}
-            className="h-11 md:h-8"
-            aria-pressed={withFreeSeat}
-            onClick={() => setWithFreeSeat((current) => !current)}
-          >
-            <Armchair className="h-4 w-4" aria-hidden="true" />
-            Con cupo libre
-          </Button>
-        </div>
         <DataTable
           compact
           columns={columns}
@@ -199,14 +156,12 @@ export function ListasDeEspera() {
           onRetry={waitlists.refetch}
           errorMessage="No pudimos cargar las listas de espera"
           caption="Listas de espera"
+          columnFilters={columnFilters}
+          onColumnFiltersChange={setColumnFilters}
           onRowClick={(queue) => navigate(`${basePath}/${waitlistPath(queue.kind, queue.id)}`)}
           emptyState={
-            isFiltered ? (
-              <EmptyState
-                title="Ninguna lista coincide"
-                description="Probá quitar algún filtro."
-                action={<Button variant="outline" onClick={clearFilters}>Quitar filtros</Button>}
-              />
+            activeFilters > 0 ? (
+              <EmptyState variant="filtered" title="Ninguna lista coincide" description="Probá quitar algún filtro." onClearFilters={clearFilters} />
             ) : (
               <EmptyState
                 icon={ClipboardList}

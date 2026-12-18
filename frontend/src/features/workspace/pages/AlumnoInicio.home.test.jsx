@@ -76,6 +76,13 @@ describe('AlumnoInicio — identidad y KPIs', () => {
     expect(screen.getByText('/ 60')).toBeInTheDocument();
   });
 
+  it('currentSubjectsCardLinksToMySubjects', async () => {
+    mountHome(...studentHomeHandlers());
+    const label = await screen.findByText('Materias en curso', { selector: 'span' });
+    const link = within(label.parentElement.parentElement).getByRole('link', { name: 'Ver mis materias' });
+    expect(link).toHaveAttribute('href', '/alumno/mis-carreras');
+  });
+
   it('doesNotShowAnAttendanceKpiBecauseThereIsNoGlobalSource', async () => {
     mountHome(...studentHomeHandlers());
     await screen.findByText('Créditos');
