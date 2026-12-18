@@ -3926,7 +3926,7 @@
             "type" : "string"
           }
         },
-        "required" : [ "activeSectionCount", "capacity", "id", "name", "status" ],
+        "required" : [ "capacity", "id", "name", "status" ],
         "type" : "object"
       },
       "ClassroomSlotOccupancyResponse" : {

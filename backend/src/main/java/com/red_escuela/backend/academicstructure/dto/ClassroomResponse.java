@@ -8,7 +8,7 @@ public record ClassroomResponse(
         String name,
         Integer capacity,
         String status,
-        Integer activeSectionCount,
+        @Schema(requiredMode = Schema.RequiredMode.NOT_REQUIRED) Integer activeSectionCount,
         @Schema(nullable = true, requiredMode = Schema.RequiredMode.NOT_REQUIRED) Integer minimumCapacity
 ) {
     public static ClassroomResponse from(Classroom c) {
