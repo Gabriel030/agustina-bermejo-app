@@ -82,9 +82,11 @@ export function ExceptionsTable({ group, exceptions, names, selectedId, canAdd, 
   );
 
   return (
-    <div className="flex flex-col gap-3">
+    <section aria-labelledby="exceptions-heading" className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h3 className="font-heading text-base font-semibold text-ink">Excepciones</h3>
+        <h3 id="exceptions-heading" className="font-heading text-base font-semibold text-ink">
+          Excepciones
+        </h3>
         {canAdd && (
           <Button variant="outline" size="sm" onClick={() => setAdding(true)}>
             <Plus className="size-4" /> Agregar excepción
@@ -110,6 +112,6 @@ export function ExceptionsTable({ group, exceptions, names, selectedId, canAdd, 
           }}
         />
       )}
-    </div>
+    </section>
   );
 }
