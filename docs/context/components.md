@@ -59,6 +59,7 @@ Leyenda: **[ui]** = `components/ui/` (shadcn, agregar con `npx shadcn add`) · *
 | `RefundsSection` [domain: billing] | Reembolsos de un alumno (pedidos agrupados, partes expandibles, "Marcar como hecho" / "No se pudo"); vive en el Financiero de la ficha del alumno | `studentId` |
 | `SortableColumnHeader` [domain: evaluation] | Encabezado ordenable (hook `useOrdenamiento`) | — |
 | `AnioColumnFilter` `EstadoColumnFilter` [domain: evaluation] | Filtro tipo Excel en el encabezado de columna (checkboxes + seleccionar todo) | — |
+| `EvaluationSchemeSheet` `buildEvaluationSchemeColumns` [domain: evaluation] | Esquemas de evaluación del Director (P52): `EvaluationSchemeSheet` es el `Sheet` lateral (pantalla completa en móvil) de «Nuevo esquema», «Editar» y «Duplicar» con `EvaluationFields` y el resumen; `buildEvaluationSchemeColumns` arma las columnas de la `DataTable` (Estado «En uso» / «Sin uso» y acciones por fila) | `target` (`{ mode: create/edit/duplicate, scheme }`), `schemes`, `onClose` |
 | `ExamCertificatesSection` `ExamCertificatesTable` [domain: evaluation] | Lote de constancias de examen en la mesa (candidatos con checkbox, confirmación, resultado en `Notice`, revocación con `ModalMotivo` solo para el Director) | `mesaId`, `role` |
 | `AnioGroupHeaderRow` [domain: alumno] | Fila de agrupación por año | — |
 | `AmountBreakdown` [domain: billing] (`features/billing/components/`) | Desglose de una cuota: importe base + recargo, beca, promoción o descuento con signo | `baseAmount`, `lines` (`{ label, amount }` con signo) |
