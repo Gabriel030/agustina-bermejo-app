@@ -1,7 +1,5 @@
 {
-  "dataTableNeedsEmptyState": [
-    "/src/features/informative-sessions/components/SessionsList.jsx"
-  ],
+  "dataTableNeedsEmptyState": [],
   "noHandMadeNoticeBox": [
     "/src/pwa/SystemBar.jsx"
   ],
