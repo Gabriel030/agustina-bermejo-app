@@ -9,7 +9,6 @@ public record ProgramProgressResponse(
         Long programEnrollmentId, Integer creditosAcumulados, Integer creditosRequeridos,
         List<String> obligatoriasPendientes, List<ElectiveGroupProgressResponse> gruposElectivos,
         boolean elegibleParaCompletar,
-        @Deprecated @Schema(deprecated = true, description = "Usar hasActiveCoursework") boolean esRegular,
         BigDecimal promedioGeneral,
         @Schema(requiredMode = Schema.RequiredMode.NOT_REQUIRED) boolean hasActiveCoursework) {
 }

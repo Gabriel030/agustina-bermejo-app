@@ -728,7 +728,6 @@ export const handlers = [
     return HttpResponse.json({
       kind: url.searchParams.get('kind') ?? 'PROGRAM',
       enrollmentId: Number(url.searchParams.get('enrollmentId') ?? 1),
-      regular: true,
       reasons: [],
       attendanceControlled: true,
       billingMode: 'OFF',
