@@ -60,7 +60,6 @@ function mockStudent({ programs = [PROGRAM_ENROLLMENT], courses = [] } = {}) {
         creditosAcumulados: 62,
         creditosRequeridos: 120,
         promedioGeneral: 7.84,
-        esRegular: true,
         hasActiveCoursework: true,
         elegibleParaCompletar: false,
         obligatoriasPendientes: ['Antropología Cultural', 'Legislación Cultural'],
@@ -104,7 +103,6 @@ function mockRegularity(overrides) {
         kind: 'PROGRAM',
         billingMode: 'OFF',
         attendanceControlled: true,
-        regular: true,
         institutionallyRegular: true,
         paymentStanding: 'VERIFIED',
         reasons: [],
@@ -238,7 +236,7 @@ describe('LegajoAlumno academic and evaluation tabs', () => {
   it('explains why a student is not regular', async () => {
     auth.roles = ['DIRECTOR'];
     mockStudent();
-    mockRegularity({ institutionallyRegular: false, regular: false, reasons: ['FREE_IN_ACTIVE_SECTION'] });
+    mockRegularity({ institutionallyRegular: false, reasons: ['FREE_IN_ACTIVE_SECTION'] });
     const user = userEvent.setup();
     renderLegajo();
 
