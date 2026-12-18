@@ -59,6 +59,8 @@ public class SubjectService {
                 .periodType(request.periodType())
                 .build();
         subject.setMaxFinalExamAttempts(request.maxFinalExamAttempts());
+        subject.changeRegularityValidityYears(request.regularityValidityYears());
+        subject.setLateExamAllowed(request.lateExamAllowed() == null || request.lateExamAllowed());
         Optional<String> previousDebtBlock = debtBlockChanger.changeSubjectDebtBlock(subject, request.enrollmentDebtBlock(), request.finalDebtBlock());
         try {
             Subject saved = subjectRepository.saveAndFlush(subject);
@@ -90,6 +92,8 @@ public class SubjectService {
         Optional.ofNullable(request.maxFinalExamAttempts()).ifPresent(subject::setMaxFinalExamAttempts);
         Optional.ofNullable(request.evaluationSchemeId()).ifPresent(subject::setEvaluationSchemeId);
         Optional.ofNullable(request.periodType()).ifPresent(subject::setPeriodType);
+        Optional.ofNullable(request.regularityValidityYears()).ifPresent(subject::changeRegularityValidityYears);
+        Optional.ofNullable(request.lateExamAllowed()).ifPresent(subject::setLateExamAllowed);
         Optional<String> previousDebtBlock = debtBlockChanger.changeSubjectDebtBlock(subject, request.enrollmentDebtBlock(), request.finalDebtBlock());
         try {
             Subject saved = subjectRepository.saveAndFlush(subject);

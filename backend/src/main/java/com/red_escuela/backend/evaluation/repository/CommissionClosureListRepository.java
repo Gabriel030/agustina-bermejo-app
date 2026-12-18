@@ -103,6 +103,14 @@ public interface CommissionClosureListRepository extends Repository<CommissionCl
                                select count(*) from course_section_enrollment e
                                where e.course_section_id = f.section_id and e.status in (:countedStatuses))
                        end as student_count,
+                       case f.section_kind
+                           when 'PROGRAM' then (
+                               select count(*) from subject_section_enrollment e
+                               where e.program_section_id = f.section_id and e.status in (:countedStatuses) and e.final_score is not null)
+                           else (
+                               select count(*) from course_section_enrollment e
+                               where e.course_section_id = f.section_id and e.status in (:countedStatuses) and e.final_score is not null)
+                       end as graded_count,
                        case f.status when 'TEACHER_CONFIRMED' then 0 when 'REOPENED' then 1 when 'DRAFT_AVAILABLE' then 2 else 3 end as status_rank
                 from filtered f
                 where (cast(:status as text) is null or f.status = :status)
@@ -136,7 +144,7 @@ public interface CommissionClosureListRepository extends Repository<CommissionCl
                    p.subject_name as subjectName, p.section_name as sectionName, p.section_code as code, p.term_id as termId,
                    p.term_label as termLabel, p.status as status, p.status_date as statusDate,
                    p.report_number as reportNumber, p.report_version as reportVersion, p.book as book, p.folio as folio,
-                   p.instructor_names as instructorNames, p.student_count as studentCount,
+                   p.instructor_names as instructorNames, p.student_count as studentCount, p.graded_count as gradedCount,
                    (select count(*) from commission_closure_student s where s.closure_id = p.closure_id) as snapshotCount,
                    (select count(*) from commission_closure_student s
                     where s.closure_id = p.closure_id and s.final_condition = 'PROMOTES') as promoteCount,

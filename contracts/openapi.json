@@ -4660,6 +4660,10 @@
           "folio" : {
             "type" : [ "string", "null" ]
           },
+          "gradedCount" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
           "instructorNames" : {
             "items" : {
               "type" : "string"
@@ -4719,7 +4723,7 @@
             "type" : [ "integer", "null" ]
           }
         },
-        "required" : [ "instructorNames", "sectionId", "sectionKind", "sectionName", "status", "statusFact", "studentCount", "subjectName", "termId" ],
+        "required" : [ "gradedCount", "instructorNames", "sectionId", "sectionKind", "sectionName", "status", "statusFact", "studentCount", "subjectName", "termId" ],
         "type" : "object"
       },
       "CommissionClosurePageResponse" : {
@@ -6546,6 +6550,9 @@
             "enum" : [ "NUMERIC", "PASS_FAIL" ],
             "type" : "string"
           },
+          "lateExamAllowed" : {
+            "type" : "boolean"
+          },
           "maxFinalExamAttempts" : {
             "exclusiveMinimum" : 0,
             "format" : "int32",
@@ -6558,6 +6565,12 @@
           "periodType" : {
             "enum" : [ "QUARTERLY", "BIMONTHLY", "ANNUAL" ],
             "type" : "string"
+          },
+          "regularityValidityYears" : {
+            "format" : "int32",
+            "maximum" : 20,
+            "minimum" : 0,
+            "type" : "integer"
           },
           "weeklyHours" : {
             "format" : "int32",
@@ -21567,6 +21580,9 @@
             "format" : "int64",
             "type" : "integer"
           },
+          "lateExamAllowed" : {
+            "type" : "boolean"
+          },
           "maxFinalExamAttempts" : {
             "format" : "int32",
             "type" : "integer"
@@ -21583,6 +21599,10 @@
             },
             "type" : [ "array", "null" ]
           },
+          "regularityValidityYears" : {
+            "format" : "int32",
+            "type" : [ "integer", "null" ]
+          },
           "rejectionReason" : {
             "type" : [ "string", "null" ]
           },
@@ -21598,7 +21618,7 @@
             "type" : [ "integer", "null" ]
           }
         },
-        "required" : [ "code", "description", "enrollmentDebtBlock", "evaluationSchemeId", "finalDebtBlock", "gradeMode", "gradePublicationCircuit", "id", "maxFinalExamAttempts", "name", "periodType", "rejectionReason", "status", "weeklyHours", "weeklyHoursLab" ],
+        "required" : [ "code", "description", "enrollmentDebtBlock", "evaluationSchemeId", "finalDebtBlock", "gradeMode", "gradePublicationCircuit", "id", "lateExamAllowed", "maxFinalExamAttempts", "name", "periodType", "regularityValidityYears", "rejectionReason", "status", "weeklyHours", "weeklyHoursLab" ],
         "type" : "object"
       },
       "SubjectSectionResponse" : {
@@ -22711,6 +22731,9 @@
             "enum" : [ "NUMERIC", "PASS_FAIL" ],
             "type" : "string"
           },
+          "lateExamAllowed" : {
+            "type" : "boolean"
+          },
           "maxFinalExamAttempts" : {
             "exclusiveMinimum" : 0,
             "format" : "int32",
@@ -22722,6 +22745,12 @@
           "periodType" : {
             "enum" : [ "QUARTERLY", "BIMONTHLY", "ANNUAL" ],
             "type" : "string"
+          },
+          "regularityValidityYears" : {
+            "format" : "int32",
+            "maximum" : 20,
+            "minimum" : 0,
+            "type" : "integer"
           },
           "weeklyHours" : {
             "format" : "int32",
