@@ -88,3 +88,13 @@ export function deactivationDescriptionOf(signatory) {
   }
   return 'Está elegido en plantillas. Al desactivarlo, esas plantillas quedan sin este firmante hasta que elijas otro. Los documentos ya emitidos no cambian.';
 }
+
+const SIGNATURE_GROUPS = [
+  { label: 'Certificados', types: ['GRADUATION_APPROVAL'] },
+  { label: 'Constancias', types: ['REGULAR_STUDENT_CERTIFICATE', 'APPROVED_SUBJECTS_CERTIFICATE', 'EXAM_REGISTRATION_CERTIFICATE', 'EXAM_CERTIFICATE'] },
+  { label: 'Reportes', types: ['REPORT'] },
+];
+
+export function signatureGroupsOf(signatory) {
+  return SIGNATURE_GROUPS.filter((group) => group.types.some((type) => signatory.allowedDocumentTypes.includes(type))).map((group) => group.label);
+}
