@@ -20707,6 +20707,9 @@
             "format" : "int64",
             "type" : "integer"
           },
+          "legacyFile" : {
+            "type" : [ "string", "null" ]
+          },
           "legajo" : {
             "type" : "string"
           },
@@ -24209,7 +24212,7 @@
     },
     "/analytics/attendance-risk" : {
       "get" : {
-        "description" : "Ordenado por porcentaje de inasistencias descendente y, a igual porcentaje, por enrollmentId ascendente. El filtro status es opcional: FREE (libre) o NEAR_LIMIT (cerca del límite, sin superarlo); sin status devuelve ambos.",
+        "description" : "Sin sort: ordenado por porcentaje de inasistencias descendente y, a igual porcentaje, por enrollmentId ascendente. Con sort (STUDENT, SUBJECT, PROGRAM, ABSENCES, LAST_CLASS o STATUS) ordena por esa columna, ascendente salvo descending=true. La búsqueda q alcanza alumno, DNI, materia, comisión y carrera. El filtro status es opcional: FREE (libre) o NEAR_LIMIT (cerca del límite, sin superarlo); sin status devuelve ambos.",
         "operationId" : "AttendanceRiskAnalytics_listAttendanceRisk",
         "parameters" : [ {
           "in" : "query",
@@ -24234,6 +24237,29 @@
           "schema" : {
             "enum" : [ "NEAR_LIMIT", "FREE" ],
             "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "q",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "sort",
+          "required" : false,
+          "schema" : {
+            "enum" : [ "STUDENT", "SUBJECT", "PROGRAM", "ABSENCES", "LAST_CLASS", "STATUS" ],
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "descending",
+          "required" : false,
+          "schema" : {
+            "default" : false,
+            "type" : "boolean"
           }
         }, {
           "in" : "query",
@@ -42781,6 +42807,7 @@
     },
     "/commission-closures" : {
       "get" : {
+        "description" : "Sin sort: pendientes de revisión primero y luego por fecha de estado descendente. Con sort (COMMISSION, TERM, INSTRUCTOR, STUDENTS o STATUS) ordena por esa columna, ascendente salvo descending=true. La búsqueda q alcanza materia, comisión, código y nombre del docente.",
         "operationId" : "CommissionClosureList_listCommissionClosures",
         "parameters" : [ {
           "in" : "query",
@@ -42804,6 +42831,22 @@
           "required" : false,
           "schema" : {
             "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "sort",
+          "required" : false,
+          "schema" : {
+            "enum" : [ "COMMISSION", "TERM", "INSTRUCTOR", "STUDENTS", "STATUS" ],
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "descending",
+          "required" : false,
+          "schema" : {
+            "default" : false,
+            "type" : "boolean"
           }
         }, {
           "in" : "query",

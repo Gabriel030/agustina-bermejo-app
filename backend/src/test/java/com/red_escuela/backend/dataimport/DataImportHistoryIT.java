@@ -1,6 +1,7 @@
 package com.red_escuela.backend.dataimport;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -38,7 +39,7 @@ import org.springframework.transaction.support.TransactionTemplate;
 @SpringBootTest
 @ActiveProfiles("test")
 class DataImportHistoryIT extends AbstractIntegrationTest {
-    private static final String PERSON_HEADER = "documentType,dni,firstName,lastName,role,sex,birthDate,email,phone,nationality,street,city,province,postalCode,legajo,registeredAt,status,withdrawalDate,guardianFirstName,guardianLastName,guardianDocumentType,guardianDni,guardianRelationship,guardianPhone,guardianEmail,emergencyContactFirstName,emergencyContactLastName,emergencyContactRelationship,emergencyContactPhone\n";
+    private static final String PERSON_HEADER = "documentType,dni,firstName,lastName,role,sex,birthDate,email,phone,nationality,street,city,province,postalCode,legacyFile,registeredAt,status,withdrawalDate,guardianFirstName,guardianLastName,guardianDocumentType,guardianDni,guardianRelationship,guardianPhone,guardianEmail,emergencyContactFirstName,emergencyContactLastName,emergencyContactRelationship,emergencyContactPhone\n";
     private static final List<String> SIDE_EFFECT_TABLES = List.of("notification", "notification_delivery",
             "event_publication", "invoice", "payment", "current_account_entry");
 
@@ -149,6 +150,60 @@ class DataImportHistoryIT extends AbstractIntegrationTest {
         List<?> approved = transactions.execute(status -> progressReader.listApprovedSubjects(programEnrollmentId));
         assertThat(approved).hasSize(1);
         assertThat(sideEffectCounts()).isEqualTo(before);
+    }
+
+    @Test
+    void freeSubjectIsStoredAsFailedWithObservationAndLegacyFileIsKept() throws Exception {
+        String program = "Tecnicatura " + suffix;
+        String subject = "L" + suffix.substring(0, 3);
+        String section = "LIB-" + suffix;
+        String studentDni = uniqueDni();
+        int year = 2011;
+        long batchId = createBatch();
+        upload(batchId, "PERSONS", PERSON_HEADER
+                + "DNI," + studentDni + ",Ana,Pérez,STUDENT,F,1990-01-01,ana." + suffix + "@example.com,3512345678,Argentina,Av. Colón 1,Córdoba,Córdoba,5000,L-4471," + year + "-03-01,ACTIVE,,,,,,,,,,,,\n");
+        upload(batchId, "PROGRAMS", "programName,level,totalYears,totalCreditsRequired,totalHours,teachingMode,status,listPrice,listEnrollmentFee,currency,graduationProfile\n"
+                + program + ",UNDERGRADUATE,3,120,1800,IN_PERSON,ACTIVE,85000,40000,ARS,\n");
+        upload(batchId, "SUBJECTS", "subjectCode,name,weeklyHours,gradeMode,maxFinalExamAttempts,status\n"
+                + subject + ",Materia " + suffix + ",4,NUMERIC,3,ACTIVE\n");
+        upload(batchId, "CURRICULUM", "programName,subjectCode,curricularYear,curricularTerm,credits,category,recurrence,sortOrder\n"
+                + program + "," + subject + ",1,FIRST,6,MANDATORY,PROMOTIONAL,1\n");
+        upload(batchId, "TERMS", "year,termType,description,startDate,endDate,programName\n"
+                + year + ",FIRST_SEMESTER,Primer cuatrimestre," + year + "-03-15,15/07/" + year + "," + program + "\n"
+                + year + ",ANNUAL,Anual," + year + "-03-01,15/12/" + year + "," + program + "\n");
+        upload(batchId, "SECTIONS", "sectionCode,subjectCode,year,termType,name,shift,instructorDni,closedOn,actaNumber,actaBook,actaFolio,programName\n"
+                + section + "," + subject + "," + year + ",FIRST_SEMESTER,Comisión A,MORNING,," + year + "-07-20,,Libro 7,Folio 45,\n");
+        upload(batchId, "PROGRAM_ENROLLMENTS", "documentType,dni,programName,enrollmentDate,status,completionDate,withdrawalDate,cohortYear,intake\n"
+                + "DNI," + studentDni + "," + program + "," + year + "-03-01,ENROLLED,,," + year + ",FIRST\n");
+        upload(batchId, "SECTION_ENROLLMENTS", "documentType,dni,programName,sectionCode,attemptNumber,status,finalScore,finalGradeType,finalDate\n"
+                + "DNI," + studentDni + "," + program + "," + section + ",1,FREE,,,\n");
+
+        mockMvc.perform(post("/data-imports/" + batchId + "/validate").header("Authorization", "Bearer " + directorToken))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.status").value("VALIDATED"));
+        mockMvc.perform(post("/data-imports/" + batchId + "/commit").header("Authorization", "Bearer " + directorToken)
+                .contentType(MediaType.APPLICATION_JSON).content("{}"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.status").value("COMMITTED"));
+
+        assertThat(jdbc.queryForObject("select legacy_file from person where dni = ?", String.class, studentDni)).isEqualTo("L-4471");
+        Map<String, Object> enrollment = jdbc.queryForMap("select e.status, e.final_score, e.observation from subject_section_enrollment e join subject_section s on s.id = e.program_section_id where s.code = ?", section);
+        assertThat(enrollment.get("status")).isEqualTo("FAILED");
+        assertThat(enrollment.get("final_score")).isNull();
+        assertThat(enrollment.get("observation")).isEqualTo("Libre en el sistema anterior");
+        assertThat(jdbc.queryForObject("select count(*) from commission_closure_student cs join commission_closure c on c.id = cs.closure_id join subject_section s on s.id = c.section_id where s.code = ? and cs.final_condition = 'FAILED'",
+                Integer.class, section)).isEqualTo(1);
+    }
+
+    @Test
+    void freeSubjectWithAGradeIsRejected() throws Exception {
+        String studentDni = uniqueDni();
+        long batchId = createBatch();
+        upload(batchId, "SECTION_ENROLLMENTS", "documentType,dni,programName,sectionCode,attemptNumber,status,finalScore,finalGradeType,finalDate\n"
+                + "DNI," + studentDni + ",Programa X,SEC-X,1,FREE,5,FINAL_EXAM,2020-07-20\n");
+
+        mockMvc.perform(post("/data-imports/" + batchId + "/validate").header("Authorization", "Bearer " + directorToken))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.status").value("VALIDATION_FAILED"));
+        mockMvc.perform(get("/data-imports/" + batchId + "/errors").header("Authorization", "Bearer " + directorToken))
+                .andExpect(jsonPath("$.items[?(@.code == 'FINAL_SCORE_NOT_ALLOWED')]").isNotEmpty());
     }
 
     @Test

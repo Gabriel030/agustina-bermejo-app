@@ -121,6 +121,36 @@ describe('ClosureListPage', () => {
     await waitFor(() => expect(requests.at(-1)).toMatchObject({ termId: '5', page: '0' }));
   });
 
+  it('readsTheSortFromTheUrlAndMarksTheHeader', async () => {
+    const requests = mockClosureList(server, () => closureListPage(threeItems()));
+    renderList('/administrativo/cierres-de-comision?sort=STUDENTS&descending=true');
+
+    await screen.findByRole('button', { name: 'Para cerrar 1' });
+
+    expect(requests[0]).toMatchObject({ sort: 'STUDENTS', descending: 'true' });
+    expect(screen.getByRole('columnheader', { name: /Alumnos/ })).toHaveAttribute('aria-sort', 'descending');
+  });
+
+  it('sortingAColumnHeaderSendsTheSortAndKeepsItInTheUrl', async () => {
+    const requests = mockClosureList(server, () => closureListPage(threeItems()));
+    renderList();
+    await screen.findByRole('button', { name: 'Para cerrar 1' });
+
+    await userEvent.click(screen.getByRole('button', { name: /Docente/ }));
+
+    await waitFor(() => expect(requests.at(-1)).toMatchObject({ sort: 'INSTRUCTOR', page: '0' }));
+    expect(requests.at(-1).descending).toBeUndefined();
+    expect(screen.getByTestId('location')).toHaveTextContent('sort=INSTRUCTOR');
+  });
+
+  it('searchPlaceholderMentionsTheInstructor', async () => {
+    mockClosureList(server, () => closureListPage(threeItems()));
+    renderList();
+    await screen.findByRole('button', { name: 'Para cerrar 1' });
+
+    expect(screen.getByPlaceholderText('Buscar por comisión o docente')).toBeInTheDocument();
+  });
+
   it('showsTheSectionCodeInEachRow', async () => {
     mockClosureList(server, () => closureListPage([closureListItem({ code: 'DM01-2026A-01' })]));
     renderList();
@@ -166,7 +196,7 @@ describe('ClosureListPage', () => {
 
     expect(await screen.findByRole('button', { name: 'Ordenar y filtrar' })).toBeInTheDocument();
     expect(screen.queryByRole('table')).not.toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Cerrar comisión' })).toBeInTheDocument();
+    expect(await screen.findByRole('link', { name: 'Cerrar comisión' })).toBeInTheDocument();
     expect(screen.getByText('Pendiente del docente')).toBeInTheDocument();
   });
 

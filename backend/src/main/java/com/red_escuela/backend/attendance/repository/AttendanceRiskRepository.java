@@ -44,31 +44,81 @@ public interface AttendanceRiskRepository extends JpaRepository<Attendance, Long
             """;
 
     @Query(value = RISKY_ENROLLMENTS + """
-            , page as (
-                select risky.*, count(*) over () as total_count from risky
+            , named as (
+                select risky.*,
+                       person.name as first_name,
+                       person.last_name as last_name,
+                       person.dni as document_number,
+                       program.name as program_name,
+                       subject.name as subject_name,
+                       section.name as section_name
+                from risky
+                join student on student.id = risky.student_id
+                join person on person.id = student.person_id
+                join program on program.id = risky.program_id
+                join subject_section section on section.id = risky.section_id
+                join subject on subject.id = section.subject_id
                 where near_limit
                   and (cast(:status as text) is null or free = (:status = 'FREE'))
-                order by absences::numeric / total desc, enrollment_id
+            ),
+            filtered as (
+                select named.*, count(*) over () as total_count
+                from named
+                where cast(:pattern as text) is null
+                   or unaccent(lower(named.last_name || ' ' || named.first_name)) like unaccent(:pattern) escape '\\'
+                   or unaccent(lower(named.first_name || ' ' || named.last_name)) like unaccent(:pattern) escape '\\'
+                   or lower(named.document_number) like :pattern escape '\\'
+                   or unaccent(lower(named.subject_name)) like unaccent(:pattern) escape '\\'
+                   or unaccent(lower(named.section_name)) like unaccent(:pattern) escape '\\'
+                   or unaccent(lower(named.program_name)) like unaccent(:pattern) escape '\\'
+            ),
+            keyed as (
+                select filtered.*,
+                       case cast(:sort as text)
+                           when 'STUDENT' then lower(filtered.last_name || ' ' || filtered.first_name)
+                           when 'SUBJECT' then lower(filtered.subject_name || ' ' || filtered.section_name)
+                           when 'PROGRAM' then lower(filtered.program_name)
+                       end as sort_text,
+                       case cast(:sort as text)
+                           when 'ABSENCES' then filtered.absences::numeric / filtered.total
+                           when 'STATUS' then case when filtered.free then 1 else 0 end
+                       end as sort_number,
+                       case cast(:sort as text) when 'LAST_CLASS' then filtered.last_class_date end as sort_date
+                from filtered
+            ),
+            page as (
+                select keyed.*
+                from keyed
+                order by case when cast(:sort as text) is null then keyed.absences::numeric / keyed.total end desc,
+                         case when not cast(:descending as boolean) then keyed.sort_text end asc,
+                         case when cast(:descending as boolean) then keyed.sort_text end desc,
+                         case when not cast(:descending as boolean) then keyed.sort_number end asc,
+                         case when cast(:descending as boolean) then keyed.sort_number end desc,
+                         case when not cast(:descending as boolean) then keyed.sort_date end asc,
+                         case when cast(:descending as boolean) then keyed.sort_date end desc,
+                         keyed.enrollment_id
                 limit :size offset :offset
             )
             select page.enrollment_id as enrollmentId,
                    page.student_id as studentId,
-                   person.name as firstName,
-                   person.last_name as lastName,
-                   person.dni as documentNumber,
-                   program.id as programId,
-                   program.name as programName,
-                   subject.name as subjectName,
-                   section.name as sectionName,
+                   page.first_name as firstName,
+                   page.last_name as lastName,
+                   page.document_number as documentNumber,
+                   page.program_id as programId,
+                   page.program_name as programName,
+                   page.subject_name as subjectName,
+                   page.section_name as sectionName,
                    page.last_class_date as lastClassDate,
                    page.total_count as totalCount
             from page
-            join student on student.id = page.student_id
-            join person on person.id = student.person_id
-            join program on program.id = page.program_id
-            join subject_section section on section.id = page.section_id
-            join subject on subject.id = section.subject_id
-            order by page.absences::numeric / page.total desc, page.enrollment_id
+            order by case when cast(:sort as text) is null then page.absences::numeric / page.total end desc,
+                     case when not cast(:descending as boolean) then page.sort_text end asc,
+                     case when cast(:descending as boolean) then page.sort_text end desc,
+                     case when not cast(:descending as boolean) then page.sort_number end asc,
+                     case when cast(:descending as boolean) then page.sort_number end desc,
+                     case when not cast(:descending as boolean) then page.sort_date end asc,
+                     case when cast(:descending as boolean) then page.sort_date end desc,
+                     page.enrollment_id
             """, nativeQuery = true)
     List<AttendanceRiskRow> findRiskPage(@Param("absenceStatuses") Collection<String> absenceStatuses,
                                          @Param("enrollmentStatuses") Collection<String> enrollmentStatuses,
@@ -79,6 +129,9 @@ public interface AttendanceRiskRepository extends JpaRepository<Attendance, Long
                                          @Param("unrestricted") boolean unrestricted,
                                          @Param("subjectSectionIds") Collection<Long> subjectSectionIds,
                                          @Param("programCohortIds") Collection<Long> programCohortIds,
+                                         @Param("pattern") String pattern,
+                                         @Param("sort") String sort,
+                                         @Param("descending") boolean descending,
                                          @Param("size") int size,
                                          @Param("offset") long offset);
 

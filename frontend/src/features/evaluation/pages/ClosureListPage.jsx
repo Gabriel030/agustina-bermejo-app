@@ -10,7 +10,14 @@ import { DataTable } from '@/components/table/DataTable';
 import { TableToolbar } from '@/components/table/TableToolbar';
 import { useClosureList, useClosureTerms } from '../hooks/useClosureList';
 import { buildClosureListColumns } from '../components/closureListColumns';
-import { CLOSURE_KPIS, CLOSURE_LIST_PAGE_SIZE, CLOSURE_LIST_STATUS, closureSheetPath } from '../lib/closureList';
+import {
+  CLOSURE_KPIS,
+  CLOSURE_LIST_PAGE_SIZE,
+  CLOSURE_LIST_STATUS,
+  CLOSURE_SORT_BY_COLUMN,
+  closureColumnOfSort,
+  closureSheetPath,
+} from '../lib/closureList';
 
 const PAGE_DESCRIPTION = 'Notas finales de cada comisión: revisalas y aprobá el cierre.';
 
@@ -21,6 +28,8 @@ function readFilters(searchParams) {
     status: status in CLOSURE_LIST_STATUS ? status : null,
     termId: searchParams.get('termId') ?? '',
     q: searchParams.get('q') ?? '',
+    sort: Object.values(CLOSURE_SORT_BY_COLUMN).includes(searchParams.get('sort')) ? searchParams.get('sort') : null,
+    descending: searchParams.get('descending') === 'true',
     page: Number.isInteger(page) && page > 0 ? page : 1,
   };
 }
@@ -30,6 +39,10 @@ function writeFilters(filters) {
   if (filters.status) params.set('status', filters.status);
   if (filters.termId) params.set('termId', filters.termId);
   if (filters.q) params.set('q', filters.q);
+  if (filters.sort) {
+    params.set('sort', filters.sort);
+    if (filters.descending) params.set('descending', 'true');
+  }
   if (filters.page > 1) params.set('page', String(filters.page));
   return params;
 }
@@ -72,6 +85,9 @@ export function ClosureListPage({ role }) {
     update({ termId: term?.value[0] ?? '' });
   };
   const clearFilters = () => update({ status: null, termId: '', q: '' });
+  const sorting = filters.sort ? [{ id: closureColumnOfSort(filters.sort), desc: filters.descending }] : [];
+  const changeSorting = (next) =>
+    update(next.length ? { sort: CLOSURE_SORT_BY_COLUMN[next[0].id], descending: next[0].desc } : { sort: null, descending: false });
 
   if (isError && !data) {
     return (
@@ -119,7 +135,7 @@ export function ClosureListPage({ role }) {
           search={filters.q}
           onSearchChange={(text) => update({ q: text.trim() })}
           searchLabel="Buscar comisiones"
-          searchPlaceholder="Buscar comisión"
+          searchPlaceholder="Buscar por comisión o docente"
           activeFilters={[filters.status, filters.termId, filters.q].filter(Boolean).length}
           onClearFilters={clearFilters}
         />
@@ -137,8 +153,8 @@ export function ClosureListPage({ role }) {
           minWidth={880}
           columnFilters={columnFilters}
           onColumnFiltersChange={changeColumnFilters}
-          sorting={[]}
-          onSortingChange={() => {}}
+          sorting={sorting}
+          onSortingChange={changeSorting}
           facets={facets}
           pagination={{ page: filters.page, totalPages, totalCount: total, pageSize: CLOSURE_LIST_PAGE_SIZE }}
           onPageChange={(page) => update({ page })}

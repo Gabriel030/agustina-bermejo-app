@@ -32,6 +32,8 @@ public class SectionEnrollmentImportDefinition implements ImportEntityDefinition
             "attemptNumber", "status", "finalScore", "finalGradeType", "finalDate");
     private static final Set<EnrollmentStatus> ACCEPTED = EnumSet.of(EnrollmentStatus.APPROVED, EnrollmentStatus.REGULAR,
             EnrollmentStatus.FAILED, EnrollmentStatus.WITHDRAWN);
+    public static final String FREE_STATUS = "FREE";
+    public static final String FREE_OBSERVATION = "Libre en el sistema anterior";
     private static final Set<EnrollmentStatus> GRADED = EnumSet.of(EnrollmentStatus.APPROVED, EnrollmentStatus.FAILED);
 
     private final HistoricalEnrollmentRecorder enrollmentRecorder;
@@ -79,9 +81,9 @@ public class SectionEnrollmentImportDefinition implements ImportEntityDefinition
         reader.requiredText("programName", 255);
         reader.requiredText("sectionCode", 60);
         reader.integer("attemptNumber", true, 1, 20);
-        EnrollmentStatus status = reader.enumValue("status", EnrollmentStatus.class, true).orElse(null);
+        EnrollmentStatus status = isFree(payload) ? EnrollmentStatus.FAILED : reader.enumValue("status", EnrollmentStatus.class, true).orElse(null);
         if (status != null && !ACCEPTED.contains(status)) {
-            reader.errors().add(new ImportRowError("status", "STATUS_NOT_ACCEPTED", "El estado debe ser APPROVED, REGULAR, FAILED o WITHDRAWN"));
+            reader.errors().add(new ImportRowError("status", "STATUS_NOT_ACCEPTED", "El estado debe ser APPROVED, REGULAR, FAILED, FREE o WITHDRAWN"));
         }
         BigDecimal score = reader.decimal("finalScore", false);
         FinalGradeType gradeType = reader.enumValue("finalGradeType", FinalGradeType.class, false).orElse(null);
@@ -90,7 +92,7 @@ public class SectionEnrollmentImportDefinition implements ImportEntityDefinition
                 || score.stripTrailingZeros().scale() > 2)) {
             reader.errors().add(new ImportRowError("finalScore", "FINAL_SCORE_OUT_OF_RANGE", "La nota va de 1 a 10 con hasta 2 decimales"));
         }
-        if (status != null && GRADED.contains(status)) {
+        if (status != null && GRADED.contains(status) && !isFree(payload)) {
             requireGradeData(reader, score, gradeType, finalDate);
         } else if (status != null && (score != null || gradeType != null || finalDate != null)) {
             reader.errors().add(new ImportRowError("finalScore", "FINAL_SCORE_NOT_ALLOWED", "Este estado no lleva nota ni fecha final"));
@@ -99,6 +101,10 @@ public class SectionEnrollmentImportDefinition implements ImportEntityDefinition
             reader.errors().add(new ImportRowError("finalDate", "FINAL_DATE_IN_FUTURE", "La fecha de la nota es futura"));
         }
         return reader.errors();
+    }
+
+    private static boolean isFree(Map<String, String> payload) {
+        return FREE_STATUS.equalsIgnoreCase(ImportValueParser.cleanText(payload.get("status")));
     }
 
     private static void requireGradeData(ImportRowReader reader, BigDecimal score, FinalGradeType gradeType, LocalDate finalDate) {
@@ -212,11 +218,13 @@ public class SectionEnrollmentImportDefinition implements ImportEntityDefinition
         String number = ImportDocumentKey.numberOf(payload, type);
         Long sectionId = lookups.sectionId(reader.text("sectionCode"))
                 .orElseGet(() -> sectionRecorder.findSectionIdByCode(reader.text("sectionCode")).orElseThrow());
-        EnrollmentStatus status = reader.enumValue("status", EnrollmentStatus.class, true).orElseThrow();
+        EnrollmentStatus status = isFree(payload) ? EnrollmentStatus.FAILED
+                : reader.enumValue("status", EnrollmentStatus.class, true).orElseThrow();
         FinalGradeType gradeType = reader.enumValue("finalGradeType", FinalGradeType.class, false).orElse(null);
         BigDecimal score = reader.decimal("finalScore", false);
         HistoricalSectionEnrollment historical = new HistoricalSectionEnrollment(type, number, reader.text("programName"),
-                sectionId, reader.integer("attemptNumber", true, 1, 20), status, score, gradeType, reader.date("finalDate", false));
+                sectionId, reader.integer("attemptNumber", true, 1, 20), status, score, gradeType, reader.date("finalDate", false),
+                isFree(payload) ? FREE_OBSERVATION : null);
         Long enrollmentId = lookups.sectionEnrollmentReferences(type, number, historical.programName(), sectionId)
                 .map(references -> enrollmentRecorder.recordSectionEnrollment(historical, references))
                 .orElseGet(() -> enrollmentRecorder.recordSectionEnrollment(historical));

@@ -224,6 +224,59 @@ class AttendanceRiskReaderIT extends AbstractIntegrationTest {
                 .containsExactly(first.getId(), second.getId(), third.getId());
     }
 
+    @Test
+    void sortByAbsencesReversesTheDefaultOrderWhenAscending() {
+        SubjectSectionEnrollment worst = enrollWith(ABSENT, ABSENT, ABSENT, ABSENT, PRESENT, PRESENT, PRESENT, PRESENT);
+        SubjectSectionEnrollment lightest = enrollWith(ABSENT, ABSENT, PRESENT, PRESENT, PRESENT, PRESENT, PRESENT, PRESENT);
+
+        assertThat(reader.readProgramEnrollmentRiskPage(scope(), null, AttendanceRiskSort.ABSENCES, false, 0, 10).rows())
+                .extracting(AttendanceRiskRowView::enrollmentId).containsExactly(lightest.getId(), worst.getId());
+        assertThat(reader.readProgramEnrollmentRiskPage(scope(), null, AttendanceRiskSort.ABSENCES, true, 0, 10).rows())
+                .extracting(AttendanceRiskRowView::enrollmentId).containsExactly(worst.getId(), lightest.getId());
+    }
+
+    @Test
+    void sortByStudentOrdersByLastNameAndFirstName() {
+        enrollWith(ABSENT, ABSENT, PRESENT, PRESENT, PRESENT, PRESENT, PRESENT, PRESENT);
+        enrollWith(ABSENT, ABSENT, PRESENT, PRESENT, PRESENT, PRESENT, PRESENT, PRESENT);
+        enrollWith(ABSENT, ABSENT, PRESENT, PRESENT, PRESENT, PRESENT, PRESENT, PRESENT);
+
+        java.util.function.Function<AttendanceRiskRowView, String> key = row -> (row.lastName() + " " + row.firstName()).toLowerCase();
+        java.util.List<String> ascending = reader.readProgramEnrollmentRiskPage(scope(), null, AttendanceRiskSort.STUDENT, false, 0, 10)
+                .rows().stream().map(key).toList();
+        java.util.List<String> descending = reader.readProgramEnrollmentRiskPage(scope(), null, AttendanceRiskSort.STUDENT, true, 0, 10)
+                .rows().stream().map(key).toList();
+
+        assertThat(ascending).hasSize(3).isSorted();
+        assertThat(descending).containsExactlyElementsOf(ascending.reversed());
+    }
+
+    @Test
+    void searchKeepsOnlyTheMatchingStudentAndTheTotalFollowsTheSearch() {
+        enrollWith(ABSENT, ABSENT, PRESENT, PRESENT, PRESENT, PRESENT, PRESENT, PRESENT);
+        enrollWith(ABSENT, ABSENT, PRESENT, PRESENT, PRESENT, PRESENT, PRESENT, PRESENT);
+        AttendanceRiskRowView target = reader.readProgramEnrollmentRiskPage(scope(), 0, 10).rows().get(0);
+
+        AttendanceRiskPageView byLastName = reader.readProgramEnrollmentRiskPage(scope(), target.lastName().toUpperCase(), null, false, 0, 10);
+        AttendanceRiskPageView byDocument = reader.readProgramEnrollmentRiskPage(scope(), target.documentNumber(), null, false, 0, 10);
+
+        assertThat(byLastName.rows()).extracting(AttendanceRiskRowView::enrollmentId).contains(target.enrollmentId());
+        assertThat(byLastName.totalElements()).isEqualTo(byLastName.rows().size());
+        assertThat(byDocument.rows()).extracting(AttendanceRiskRowView::enrollmentId).contains(target.enrollmentId());
+        assertThat(reader.readProgramEnrollmentRiskPage(scope(), "no-such-student-zzz", null, false, 0, 10).totalElements()).isZero();
+    }
+
+    @Test
+    void searchMatchesTheSubjectAndTheSectionName() {
+        SubjectSectionEnrollment enrollment = enrollWith(ABSENT, ABSENT, PRESENT, PRESENT, PRESENT, PRESENT, PRESENT, PRESENT);
+        AttendanceRiskRowView row = reader.readProgramEnrollmentRiskPage(scope(), 0, 10).rows().get(0);
+
+        assertThat(reader.readProgramEnrollmentRiskPage(scope(), row.subjectName(), null, false, 0, 10).rows())
+                .extracting(AttendanceRiskRowView::enrollmentId).containsExactly(enrollment.getId());
+        assertThat(reader.readProgramEnrollmentRiskPage(scope(), row.sectionName(), null, false, 0, 10).rows())
+                .extracting(AttendanceRiskRowView::enrollmentId).containsExactly(enrollment.getId());
+    }
+
     private AttendanceRiskScope scope() {
         return new AttendanceRiskScope(program.getId(), term.getId());
     }
