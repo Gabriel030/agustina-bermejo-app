@@ -1,4 +1,4 @@
-import { Info, Lock, Wallet } from 'lucide-react';
+import { Hourglass, Info, Landmark, Lock, Receipt, TriangleAlert, Wallet } from 'lucide-react';
 import { useCallback, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { Notice } from '@/components/Notice';
@@ -15,6 +15,7 @@ import { InfoTip } from '@/components/charts/InfoTip';
 import { DataTable } from '@/components/table/DataTable';
 import { TableToolbar } from '@/components/table/TableToolbar';
 import { countActiveFilters } from '@/components/table/filterState';
+import { formatMoneyTrimmed } from '@/lib/utils';
 import { useMyPermissions } from '@/hooks/useMyPermissions';
 import { BudgetUsageBar, BudgetUsageLegend } from '@/features/crm/components/BudgetUsageBar';
 import { CreateBudgetDialog, EditLimitDialog } from '@/features/crm/components/BudgetDialogs';
@@ -28,7 +29,6 @@ import {
   buildBudgetListParams,
   buildBudgetParams,
   currentPeriod,
-  formatBudgetMoney,
   periodKey,
   periodLabel,
   periodOptions,
@@ -52,7 +52,7 @@ function numberColumn(id, header, accessor, extra = {}) {
     header,
     accessorFn: accessor,
     meta: { align: 'right', ...extra },
-    cell: ({ row }) => <span className="text-size-13 tabular-nums text-ink">{formatBudgetMoney(accessor(row.original))}</span>,
+    cell: ({ row }) => <span className="text-size-13 tabular-nums text-ink">{formatMoneyTrimmed(accessor(row.original))}</span>,
   };
 }
 
@@ -80,7 +80,7 @@ function buildColumns({ canManage, basePath, onEdit }) {
       meta: { align: 'right' },
       cell: ({ row }) =>
         Number(row.original.exceeded.amount) > 0 ? (
-          <span className="text-size-13 font-bold tabular-nums text-danger">{formatBudgetMoney(row.original.exceeded)}</span>
+          <span className="text-size-13 font-bold tabular-nums text-danger">{formatMoneyTrimmed(row.original.exceeded)}</span>
         ) : (
           <span className="text-size-13 text-ink-faint">—</span>
         ),
@@ -90,7 +90,7 @@ function buildColumns({ canManage, basePath, onEdit }) {
       header: 'Saldo',
       accessorFn: (budget) => budget.remaining,
       meta: { align: 'right' },
-      cell: ({ row }) => <span className="text-size-13 font-bold tabular-nums text-ink">{formatBudgetMoney(row.original.remaining)}</span>,
+      cell: ({ row }) => <span className="text-size-13 font-bold tabular-nums text-ink">{formatMoneyTrimmed(row.original.remaining)}</span>,
     },
     {
       id: 'usage',
@@ -163,19 +163,24 @@ function CreateBudgetButton({ canManage, className, onClick }) {
 
 function Kpis({ totals, ready, isFetching }) {
   const cards = [
-    { label: 'Tope total', value: totals.limit, hint: `${totals.count} ${totals.count === 1 ? 'categoría' : 'categorías'}` },
-    { label: 'Consumido', value: totals.consumed, hint: `${totals.consumedPercent} % del tope` },
-    { label: 'Reservado', value: totals.reserved, hint: 'En ofertas aprobadas', tone: totals.reserved > 0 ? 'text-warning-ink' : 'text-ink' },
-    { label: 'Por excepción', value: totals.exceeded, hint: 'Fuera del tope, aprobado por Dirección', tone: totals.exceeded > 0 ? 'text-danger' : 'text-ink' },
+    { label: 'Tope total', icon: Landmark, value: totals.limit, hint: `${totals.count} ${totals.count === 1 ? 'categoría' : 'categorías'}` },
+    { label: 'Consumido', icon: Receipt, value: totals.consumed, hint: `${totals.consumedPercent} % del tope` },
+    { label: 'Reservado', icon: Hourglass, value: totals.reserved, hint: 'En ofertas aprobadas', tone: totals.reserved > 0 ? 'text-warning-ink' : 'text-ink' },
+    { label: 'Por excepción', icon: TriangleAlert, value: totals.exceeded, hint: 'Fuera del tope, aprobado por Dirección', tone: totals.exceeded > 0 ? 'text-danger' : 'text-ink' },
   ];
   return (
     <div className="grid grid-cols-2 gap-3 lg:grid-cols-4" aria-busy={!ready || isFetching}>
       {cards.map((card) => (
-        <StatCard key={card.label} label={card.label} className="max-md:p-3">
+        <StatCard
+          key={card.label}
+          label={card.label}
+          icon={card.icon}
+          hint={ready ? card.hint : 'Cargando…'}
+          className="w-full max-md:p-3"
+        >
           <div className={`font-heading text-size-14 font-bold leading-tight md:text-size-22 ${ready ? (card.tone ?? 'text-ink') : 'text-ink-faint'}`}>
-            {ready ? formatBudgetMoney({ amount: card.value.toFixed(2), currency: 'ARS' }) : '—'}
+            {ready ? formatMoneyTrimmed({ amount: card.value.toFixed(2), currency: 'ARS' }) : '—'}
           </div>
-          <div className="text-size-12 text-ink-soft">{ready ? card.hint : 'Cargando…'}</div>
         </StatCard>
       ))}
     </div>

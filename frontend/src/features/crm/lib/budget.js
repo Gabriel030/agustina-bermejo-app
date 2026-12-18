@@ -84,18 +84,6 @@ export function toLimitInput(money) {
 
 export const USAGE_WARNING_PERCENT = 90;
 
-export function formatBudgetMoney(money) {
-  if (money == null) return '';
-  const amount = Number(money.amount);
-  const fractionDigits = Math.round(amount * 100) % 100 === 0 ? 0 : 2;
-  return new Intl.NumberFormat('es-AR', {
-    style: 'currency',
-    currency: money.currency,
-    minimumFractionDigits: fractionDigits,
-    maximumFractionDigits: fractionDigits,
-  }).format(amount);
-}
-
 export function budgetUsage(budget) {
   const limit = moneyValue(budget.limit);
   const consumed = moneyValue(budget.consumed);
