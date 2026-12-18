@@ -53,7 +53,7 @@ Solo el Director. Se entra desde el menú Instituto, en «Importación inicial»
 
 - Una importación puede quedar en estos estados: «Borrador», «Revisando», «Listo para importar», «Con errores», «Importando», «Importado», «Importada en parte», «Falló», «Cerrada», «Deshaciendo» y «Deshecha».
 - Si quedó «Importada en parte», una parte de las filas no se pudo importar. Tocá «Reintentar lo que falta»: sigue desde donde quedó y no duplica nada.
-- Si hay egresos que quedaron pendientes de revisión del Director, el reporte lo avisa. Esos egresos no habilitan certificado hasta que se revisen.
+- Si hay egresos que quedaron pendientes de revisión del Director, el reporte lo avisa. Esos egresos no habilitan certificado hasta que se revisen. Una vez habilitados, el certificado de egreso se emite solo a pedido, como cualquier otro, y sigue bloqueado si el alumno tiene deuda. Si el egreso trae número de registro, el certificado lo conserva.
 - Al cerrar la importación queda como constancia, ya no se puede deshacer ni subir archivos.
 - Las importaciones quedan registradas en la Auditoría.
 

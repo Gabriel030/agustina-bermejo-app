@@ -9963,7 +9963,6 @@
             "type" : "string"
           },
           "registryNumber" : {
-            "pattern" : "^\\d{7}/\\d{4}$",
             "type" : [ "string", "null" ]
           },
           "replacedByCertificateId" : {
@@ -10161,7 +10160,6 @@
             "type" : "string"
           },
           "registryNumber" : {
-            "pattern" : "^\\d{7}/\\d{4}$",
             "type" : [ "string", "null" ]
           },
           "status" : {
@@ -13704,7 +13702,6 @@
             "type" : "boolean"
           },
           "registryNumber" : {
-            "pattern" : "^\\d{7}/\\d{4}$",
             "type" : [ "string", "null" ]
           },
           "revokedAt" : {

@@ -359,4 +359,51 @@ class GraduationCertificateReviewHttpIT extends GraduationCertificateOperationsS
 
         assertThat(reviewStatusOf(id)).isEqualTo(CertificateReviewStatus.ENABLED);
     }
+
+    @Test
+    void importedGraduationFullCircuitKeepsDebtCheckAndIssuesWithImportedRegistryNumber() throws Exception {
+        ProgramEnrollment enrollment = completedEnrollment();
+        Long id = historicalGraduationRecorder.recordGraduation(new HistoricalGraduation(DocumentType.DNI,
+                enrollment.getStudent().getPerson().getDni(), enrollment.getProgram().getName(),
+                enrollment.getCompletionDate().toLocalDate(), "REG-2024-0317", "T-5521"));
+
+        postJson(BASE, director, issueBody(enrollment))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("GRADUATION_CERTIFICATE_REVIEW_REQUIRED"));
+
+        postJson(REVIEWS + "/" + id + "/enable", director, "").andExpect(status().isOk());
+
+        org.mockito.Mockito.when(debtCheck.hasDebt(enrollment.getStudent().getId())).thenReturn(true);
+        postJson(BASE, director, issueBody(enrollment))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("GRADUATION_CERTIFICATE_BLOCKED_BY_DEBT"));
+
+        org.mockito.Mockito.when(debtCheck.hasDebt(enrollment.getStudent().getId())).thenReturn(false);
+        postJson(BASE, director, issueBody(enrollment)).andExpect(status().isCreated());
+
+        entityManager.flush();
+        entityManager.clear();
+        assertThat(repository.findAll())
+                .filteredOn(certificate -> enrollment.getId().equals(certificate.getProgramEnrollmentId()))
+                .singleElement()
+                .satisfies(certificate -> assertThat(certificate.getRegistryNumber()).isEqualTo("REG-2024-0317"));
+    }
+
+    @Test
+    void importedGraduationWithoutRegistryNumberGetsTheNextSystemNumber() throws Exception {
+        ProgramEnrollment enrollment = completedEnrollment();
+        Long id = historicalGraduationRecorder.recordGraduation(new HistoricalGraduation(DocumentType.DNI,
+                enrollment.getStudent().getPerson().getDni(), enrollment.getProgram().getName(),
+                enrollment.getCompletionDate().toLocalDate(), null, null));
+        postJson(REVIEWS + "/" + id + "/enable", director, "").andExpect(status().isOk());
+
+        postJson(BASE, director, issueBody(enrollment)).andExpect(status().isCreated());
+
+        entityManager.flush();
+        entityManager.clear();
+        assertThat(repository.findAll())
+                .filteredOn(certificate -> enrollment.getId().equals(certificate.getProgramEnrollmentId()))
+                .singleElement()
+                .satisfies(certificate -> assertThat(certificate.getRegistryNumber()).matches("\\d{7}/\\d{4}"));
+    }
 }
