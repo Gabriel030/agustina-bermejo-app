@@ -25,7 +25,7 @@ const EVENT_TYPE_PILL = {
 
 const PAGE_SIZE = 5;
 
-const EVENT_ROW_CLASS = 'grid grid-cols-[3.5rem_minmax(0,1fr)_auto_auto] items-center gap-3 rounded-control border border-border bg-surface p-2';
+export const EVENT_ROW_CLASS = 'grid grid-cols-[3.5rem_minmax(0,1fr)_auto_auto] items-center gap-3 rounded-control border border-border bg-surface p-2';
 
 function eventDateParts(isoDate) {
   const date = parsearFecha(isoDate);
@@ -35,7 +35,7 @@ function eventDateParts(isoDate) {
   return { day, weekdayMonth: `${weekday} ${month}` };
 }
 
-function EventDateBlock({ isoDate }) {
+export function EventDateBlock({ isoDate }) {
   const { day, weekdayMonth } = eventDateParts(isoDate);
   return (
     <time dateTime={isoDate} className="grid h-11 w-14 place-items-center rounded-control bg-neutral-bg text-center leading-tight">
