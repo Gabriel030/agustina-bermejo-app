@@ -1,5 +1,5 @@
 import { lazyPage } from '@/routes/lazyPage';
-import { ApprovalsTypeRedirect } from '@/features/workspace';
+import { ApprovalsTypeRedirect } from '@/features/workspace/components/ApprovalsTypeRedirect';
 import { HOOK_TRAIL, PAGE_TRAIL } from '@/routes/trails';
 const PreceptorMesaExamen = lazyPage(() => import('@/features/evaluation/pages/PreceptorMesaExamen'), 'PreceptorMesaExamen');
 const NuevoLlamadoMesa = lazyPage(() => import('@/features/evaluation/pages/NuevoLlamadoMesa'), 'NuevoLlamadoMesa');
