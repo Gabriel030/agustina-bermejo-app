@@ -76,7 +76,7 @@ function visibleBasicErrors(state) {
   );
 }
 
-function Paso1Datos({ state, dispatch }) {
+function Paso1Datos({ state, dispatch, onCancel }) {
   const errors = state.showErrors ? visibleBasicErrors(state) : {};
 
   function handleContinuar() {
@@ -89,7 +89,7 @@ function Paso1Datos({ state, dispatch }) {
 
   return (
     <Card className="flex flex-col gap-5 p-6">
-      <FormField id="program-name" label="Nombre de la carrera" required error={errors.name}>
+      <FormField id="program-name" label="Nombre de la carrera" plainLabel required error={errors.name}>
         <Input
           {...fieldProps('program-name', errors.name, true)}
           value={state.name}
@@ -98,7 +98,7 @@ function Paso1Datos({ state, dispatch }) {
         />
       </FormField>
 
-      <FormField id="program-years" label="Duración (años)" required error={errors.totalYears}>
+      <FormField id="program-years" label="Duración (años)" plainLabel required error={errors.totalYears}>
         <Input
           {...fieldProps('program-years', errors.totalYears, true)}
           type="number"
@@ -113,6 +113,7 @@ function Paso1Datos({ state, dispatch }) {
       <SelectField
         id="program-level"
         label="Nivel"
+        plainLabel
         value={state.level}
         onChange={(v) => dispatch({ type: 'SET', campo: 'level', valor: v })}
         options={LEVEL_OPTIONS}
@@ -121,6 +122,7 @@ function Paso1Datos({ state, dispatch }) {
       <SelectField
         id="program-teaching-mode"
         label="Modalidad"
+        plainLabel
         value={state.teachingMode}
         onChange={(v) => dispatch({ type: 'SET', campo: 'teachingMode', valor: v })}
         options={TEACHING_MODE_OPTIONS}
@@ -132,9 +134,12 @@ function Paso1Datos({ state, dispatch }) {
         </p>
       )}
 
-      <div className="flex justify-end">
+      <div className="flex items-center justify-end gap-2">
+        <Button variant="ghost" onClick={onCancel}>
+          Cancelar
+        </Button>
         <Button variant="primary" onClick={handleContinuar}>
-          Continuar
+          Siguiente
         </Button>
       </div>
     </Card>
@@ -282,7 +287,10 @@ export function CarreraWizard() {
   const initial = estadoInicial();
   const dirty = FIELD_KEYS.some((key) => state[key] !== initial[key]);
   const { guardDialog } = useUnsavedChangesGuard(dirty);
+  const navigate = useNavigate();
   const isDirector = useRoleBasePath() === '/director';
+  const exitTo = isDirector ? '/director/oferta-academica' : '/administrativo/gestion-academica?section=carreras';
+  const breadcrumb = [{ label: isDirector ? 'Oferta académica' : 'Gestión académica', to: exitTo }, { label: 'Nueva carrera' }];
 
   function handleStepClick(paso) {
     if (paso !== 'datos' && countErrors(visibleBasicErrors(state)) > 0) {
@@ -295,9 +303,8 @@ export function CarreraWizard() {
 
   return (
     <PageContainer
-      back={isDirector
-        ? { to: '/director/oferta-academica', label: 'Oferta académica' }
-        : { to: '/administrativo/gestion-academica?section=carreras', label: 'Carreras' }}
+      breadcrumb={breadcrumb}
+      description="Completá los datos de la carrera en dos pasos. Queda como borrador hasta que la actives."
       title="Nueva carrera"
     >
       <div className="flex flex-col gap-4">
@@ -306,9 +313,10 @@ export function CarreraWizard() {
           pasoActual={state.paso}
           pasosVisitados={state.pasosVisitados}
           onStepClick={handleStepClick}
+          compact
         />
 
-        {state.paso === 'datos' && <Paso1Datos state={state} dispatch={dispatch} />}
+        {state.paso === 'datos' && <Paso1Datos state={state} dispatch={dispatch} onCancel={() => navigate(exitTo)} />}
         {state.paso === 'contenido' && <Paso2Contenido state={state} dispatch={dispatch} />}
         {guardDialog}
       </div>
