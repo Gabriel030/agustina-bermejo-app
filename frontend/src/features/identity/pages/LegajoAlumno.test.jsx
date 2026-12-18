@@ -258,6 +258,33 @@ describe('LegajoAlumno — failed actions', () => {
     expect(await screen.findByText('Activo')).toBeInTheDocument();
   });
 
+  it('doesNotSendTheReactivationWhenTheReasonHasFewerThanTenCharacters', async () => {
+    let called = false;
+    auth.roles = ['DIRECTOR'];
+    server.use(
+      http.get(`${API}/students/9`, () => HttpResponse.json({ ...STUDENT, status: 'DELETED' })),
+      http.get(`${API}/me/modules`, () => HttpResponse.json(myModulesFixture('FULL'))),
+      http.get(`${API}/*`, () => HttpResponse.json([])),
+      http.post(`${API}/students/9/reactivate`, () => {
+        called = true;
+        return new HttpResponse(null, { status: 204 });
+      }),
+    );
+    const user = userEvent.setup();
+    renderWithProviders(
+      <Routes>
+        <Route path="/:rol/alumnos/:id" element={<LegajoAlumno />} />
+      </Routes>,
+      { route: '/director/alumnos/9' },
+    );
+    await user.click(await screen.findByRole('button', { name: 'Reactivar alumno' }));
+    await user.type(screen.getByPlaceholderText('Motivo de la reactivación'), 'abcdefghi');
+    await user.click(screen.getByRole('button', { name: 'Reactivar' }));
+
+    expect(await screen.findByText('El motivo debe tener al menos 10 caracteres.')).toBeInTheDocument();
+    expect(called).toBe(false);
+  });
+
   it('doesNotOfferReactivationToPreceptorOrForActiveStudents', async () => {
     renderAs('preceptor');
     expect(await screen.findByText('Pérez, Lucía')).toBeInTheDocument();
