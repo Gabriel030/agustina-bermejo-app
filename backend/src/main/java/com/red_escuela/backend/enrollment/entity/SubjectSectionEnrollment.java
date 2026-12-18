@@ -89,6 +89,9 @@ public class SubjectSectionEnrollment {
     @Column(name = "promotion_expired_on")
     private LocalDate promotionExpiredOn;
 
+    @Column(name = "observation")
+    private String observation;
+
     public boolean isPromotionExpired() {
         return promotionExpiredOn != null;
     }

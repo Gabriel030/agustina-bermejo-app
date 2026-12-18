@@ -215,6 +215,7 @@ public class HistoricalEnrollmentRecorder {
         enrollment.setFinalScore(Grade.ofNullable(historical.finalScore()));
         enrollment.setFinalGradeType(historical.finalGradeType());
         enrollment.setFinalScoreDate(historical.finalDate());
+        enrollment.setObservation(historical.observation());
         return sectionEnrollmentRepository.save(enrollment).getId();
     }
 

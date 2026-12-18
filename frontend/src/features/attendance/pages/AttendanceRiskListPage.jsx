@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { CircleCheck, Lock, TriangleAlert } from 'lucide-react';
 import { PageContainer } from '@/components/PageContainer';
@@ -10,12 +10,17 @@ import { Notice } from '@/components/Notice';
 import { InfoTip } from '@/components/charts/InfoTip';
 import { DataTable } from '@/components/table/DataTable';
 import { TableToolbar } from '@/components/table/TableToolbar';
-import { countActiveFilters } from '@/components/table/filterState';
 import { Button } from '@/components/ui/button';
-import { useRoleBasePath } from '@/features/academic-structure';
+import { usePrograms, useRoleBasePath } from '@/features/academic-structure';
 import { buildAttendanceRiskColumns } from '@/features/attendance/components/attendanceRiskColumns';
 import { useAttendanceRiskCount, useAttendanceRiskList } from '@/features/attendance/hooks/useAttendanceRisk';
-import { attendanceRiskStudentLabel, readAttendanceRiskFilters } from '@/features/attendance/lib/attendanceRiskList';
+import {
+  ATTENDANCE_RISK_PAGE_SIZE,
+  ATTENDANCE_RISK_SORT_BY_COLUMN,
+  attendanceRiskColumnOfSort,
+  readAttendanceRiskFilters,
+  writeAttendanceRiskFilters,
+} from '@/features/attendance/lib/attendanceRiskList';
 
 const PAGE_TITLE = 'Alumnos en riesgo';
 const PAGE_DESCRIPTION = 'Por porcentaje de inasistencias, de mayor a menor.';
@@ -69,36 +74,49 @@ function AttendanceRiskEmptyWithoutRisk() {
   );
 }
 
-function matchesSearch(item, needle) {
-  if (!needle) return true;
-  const haystack = [attendanceRiskStudentLabel(item), `${item.firstName} ${item.lastName}`, item.documentNumber, item.subjectName, item.sectionName]
-    .join(' ')
-    .toLowerCase();
-  return haystack.includes(needle);
+function useAttendanceRiskFilters() {
+  const [searchParams, setSearchParams] = useSearchParams();
+  const filters = readAttendanceRiskFilters(searchParams);
+  const latest = useRef(filters);
+  useEffect(() => {
+    latest.current = filters;
+  }, [filters]);
+  const update = useCallback(
+    (changes) => {
+      latest.current = { ...latest.current, page: 1, ...changes };
+      setSearchParams(writeAttendanceRiskFilters(latest.current), { replace: true });
+    },
+    [setSearchParams],
+  );
+  return { filters, update };
 }
 
 export function AttendanceRiskListPage() {
   const basePath = useRoleBasePath();
   const navigate = useNavigate();
-  const [searchParams, setSearchParams] = useSearchParams();
-  const [query, setQuery] = useState('');
-  const [columnFilters, setColumnFilters] = useState([]);
-  const filters = readAttendanceRiskFilters(searchParams);
+  const { filters, update } = useAttendanceRiskFilters();
   const list = useAttendanceRiskList(filters);
   const counts = useAttendanceRiskCount();
+  const { data: programs = [] } = usePrograms();
   const columns = useMemo(() => buildAttendanceRiskColumns(basePath), [basePath]);
+  const facets = useMemo(
+    () => ({ program: programs.map((program) => ({ value: String(program.id), label: program.name })) }),
+    [programs],
+  );
 
-  const setStatus = (status) => setSearchParams(status ? new URLSearchParams({ status }) : new URLSearchParams(), { replace: true });
-  const needle = query.trim().toLowerCase();
-  const rows = useMemo(() => (list.data?.items ?? []).filter((item) => matchesSearch(item, needle)), [list.data, needle]);
-  const activeFilters = countActiveFilters(columnFilters) + (needle ? 1 : 0);
-  const hasFilters = activeFilters > 0 || Boolean(filters.status);
-  const countOf = (value) => (counts.data ? value : '–');
-  const clearFilters = () => {
-    setQuery('');
-    setColumnFilters([]);
-    setStatus(null);
+  const columnFilters = filters.programId ? [{ id: 'program', value: [filters.programId] }] : [];
+  const sorting = filters.sort ? [{ id: attendanceRiskColumnOfSort(filters.sort), desc: filters.descending }] : [];
+  const changeColumnFilters = (next) => {
+    const program = next.find((filter) => filter.id === 'program');
+    update({ programId: program?.value[0] ?? '' });
   };
+  const changeSorting = (next) =>
+    update(next.length ? { sort: ATTENDANCE_RISK_SORT_BY_COLUMN[next[0].id], descending: next[0].desc } : { sort: null, descending: false });
+  const setStatus = (status) => update({ status });
+  const activeFilters = [filters.q, filters.programId, filters.status].filter(Boolean).length;
+  const hasFilters = activeFilters > 0;
+  const countOf = (value) => (counts.data ? value : '–');
+  const clearFilters = () => update({ q: '', programId: '', status: null });
 
   if (list.isError && !list.data) {
     return (
@@ -111,6 +129,9 @@ export function AttendanceRiskListPage() {
       </PageContainer>
     );
   }
+
+  const total = list.data?.totalElements ?? 0;
+  const totalPages = Math.max(1, Math.ceil(total / ATTENDANCE_RISK_PAGE_SIZE));
 
   return (
     <PageContainer title={PAGE_TITLE} description={PAGE_DESCRIPTION} titleHelp={PAGE_HELP}>
@@ -136,33 +157,35 @@ export function AttendanceRiskListPage() {
           No pudimos cargar los contadores. Los números aparecen cuando se recupere la conexión.
         </Notice>
       )}
-      {list.data?.truncated && (
-        <Notice tone="warning" role="status">
-          Hay más alumnos en riesgo de los que se pueden mostrar juntos: acotá con el estado para ver el resto.
-        </Notice>
-      )}
       <div className="flex flex-col gap-3">
         <TableToolbar
-          search={query}
-          onSearchChange={setQuery}
+          search={filters.q}
+          onSearchChange={(text) => update({ q: text.trim() })}
           searchLabel="Buscar por alumno o materia"
           searchPlaceholder="Buscar por alumno o materia"
           activeFilters={activeFilters}
           onClearFilters={clearFilters}
         />
         <DataTable
+          manual
           compact
           columns={columns}
-          data={rows}
+          data={list.data?.items}
           getRowId={(item) => String(item.enrollmentId)}
           isLoading={list.isLoading}
+          isFetching={list.isFetching && !list.isLoading}
           isError={list.isError}
           onRetry={list.refetch}
           errorMessage="No pudimos cargar el listado."
           caption="Alumnos en riesgo"
           minWidth={1000}
           columnFilters={columnFilters}
-          onColumnFiltersChange={setColumnFilters}
+          onColumnFiltersChange={changeColumnFilters}
+          sorting={sorting}
+          onSortingChange={changeSorting}
+          facets={facets}
+          pagination={{ page: filters.page, totalPages, totalCount: total, pageSize: ATTENDANCE_RISK_PAGE_SIZE }}
+          onPageChange={(page) => update({ page })}
           onRowClick={(item) => navigate(`${basePath}/alumnos/${item.studentId}`)}
           emptyState={
             hasFilters ? (
