@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { CircleCheck, Plus } from 'lucide-react';
+import { CircleCheck, Lock, Plus } from 'lucide-react';
 import { PageContainer } from '@/components/PageContainer';
 import { EmptyState } from '@/components/EmptyState';
 import { StatusPill } from '@/components/StatusPill';
@@ -13,13 +13,21 @@ import { TermRowMenu } from '@/features/academic-structure/components/TermRowMen
 import { useRoleBasePath } from '@/features/academic-structure/hooks/useRoleBasePath';
 import { useAllTerms } from '@/features/academic-structure/hooks/useTerms';
 import {
-  TERM_STATUS_LABELS,
+  TERM_PHASE_LABELS,
   dateOnly,
   enrollmentModeOf,
   enrollmentWindowLabel,
   formatTermDate,
+  termPhaseOf,
   termTypeLabel,
 } from '@/features/academic-structure/lib/terms';
+
+const PHASE_PILLS = {
+  current: { tone: 'success', icon: CircleCheck },
+  upcoming: { tone: 'accent', icon: null },
+  closed: { tone: 'neutral', icon: Lock },
+  inactive: { tone: 'neutral', icon: null },
+};
 
 const ENROLLMENT_PILLS = {
   manualOpen: { tone: 'success', label: 'Abierta (manual)', icon: CircleCheck },
@@ -67,13 +75,14 @@ function buildColumns(onEdit, onAction) {
     {
       id: 'status',
       header: 'Estado',
-      accessorKey: 'status',
-      meta: { filterable: true, filterTitle: 'Estado', filterLabel: (value) => TERM_STATUS_LABELS[value] ?? value },
+      accessorFn: (term) => TERM_PHASE_LABELS[termPhaseOf(term)],
+      meta: { filterable: true, filterTitle: 'Estado' },
       cell: ({ row }) => {
-        const active = row.original.status === 'ACTIVE';
+        const phase = termPhaseOf(row.original);
+        const pill = PHASE_PILLS[phase];
         return (
-          <StatusPill tone={active ? 'success' : 'neutral'} icon={active ? CircleCheck : null}>
-            {TERM_STATUS_LABELS[row.original.status] ?? row.original.status}
+          <StatusPill tone={pill.tone} icon={pill.icon}>
+            {TERM_PHASE_LABELS[phase]}
           </StatusPill>
         );
       },
