@@ -120,7 +120,7 @@ function CursoEditarDatosForm({ id, course }) {
     >
       <div className="flex flex-col gap-4">
         <Card className="flex flex-col gap-5 p-6">
-          <FormField id="course-name" label="Nombre" required error={errors.name}>
+          <FormField id="course-name" label="Nombre" error={errors.name}>
             <Input
               {...fieldProps('course-name', errors.name, true)}
               value={name}
@@ -129,7 +129,7 @@ function CursoEditarDatosForm({ id, course }) {
           </FormField>
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <FormField id="course-capacity" label="Cupo" required error={errors.capacity}>
+            <FormField id="course-capacity" label="Cupo" error={errors.capacity}>
               <Input
                 {...fieldProps('course-capacity', errors.capacity, true)}
                 type="number"
@@ -138,7 +138,7 @@ function CursoEditarDatosForm({ id, course }) {
                 onChange={(e) => setCapacity(e.target.value)}
               />
             </FormField>
-            <FormField id="course-price" label="Cuota mensual" required error={errors.price}>
+            <FormField id="course-price" label="Cuota mensual" error={errors.price}>
               <Input
                 {...fieldProps('course-price', errors.price, true)}
                 type="number"
@@ -159,11 +159,11 @@ function CursoEditarDatosForm({ id, course }) {
             options={TEACHING_MODE_OPTIONS}
           />
 
-          <FormField id="course-schedule" label="Horario">
+          <FormField id="course-schedule" label="Horario" optional>
             <Input id="course-schedule" value={schedule} onChange={(e) => setSchedule(e.target.value)} />
           </FormField>
 
-          <FormField id="course-duration" label="Duración (meses)" required error={errors.durationMonths}>
+          <FormField id="course-duration" label="Duración (meses)" error={errors.durationMonths}>
             <Input
               {...fieldProps('course-duration', errors.durationMonths, true)}
               type="number"
@@ -176,7 +176,8 @@ function CursoEditarDatosForm({ id, course }) {
           <FormField
             id="course-hours"
             label="Carga horaria (horas)"
-            hint="Opcional. Total de horas del curso, en números enteros."
+            optional
+            hint="Total de horas del curso, en números enteros."
             error={errors.durationHours}
           >
             <Input
@@ -190,7 +191,7 @@ function CursoEditarDatosForm({ id, course }) {
           </FormField>
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <FormField id="course-registration-start" label="Inicio de inscripción">
+            <FormField id="course-registration-start" label="Inicio de inscripción" optional>
               <Input
                 id="course-registration-start"
                 type="datetime-local"
@@ -198,7 +199,7 @@ function CursoEditarDatosForm({ id, course }) {
                 onChange={(e) => setRegistrationStart(e.target.value)}
               />
             </FormField>
-            <FormField id="course-registration-end" label="Cierre de inscripción" error={errors.registrationEnd}>
+            <FormField id="course-registration-end" label="Cierre de inscripción" optional error={errors.registrationEnd}>
               <Input
                 {...fieldProps('course-registration-end', errors.registrationEnd)}
                 type="datetime-local"

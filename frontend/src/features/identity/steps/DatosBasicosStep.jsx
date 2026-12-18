@@ -11,7 +11,7 @@ export function DatosBasicosStep({ register, errors, isLoading, locked }) {
         </p>
       )}
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-        <FormField id="student-first-name" label="Nombre" required error={errors.nombre?.message}>
+        <FormField id="student-first-name" label="Nombre" error={errors.nombre?.message}>
           <Input
             {...register('nombre')}
             {...fieldProps('student-first-name', errors.nombre, true)}
@@ -20,7 +20,7 @@ export function DatosBasicosStep({ register, errors, isLoading, locked }) {
             readOnly={locked}
           />
         </FormField>
-        <FormField id="student-last-name" label="Apellido" required error={errors.apellido?.message}>
+        <FormField id="student-last-name" label="Apellido" error={errors.apellido?.message}>
           <Input
             {...register('apellido')}
             {...fieldProps('student-last-name', errors.apellido, true)}
@@ -30,7 +30,7 @@ export function DatosBasicosStep({ register, errors, isLoading, locked }) {
           />
         </FormField>
       </div>
-      <FormField id="student-email" label="Email" required error={errors.email?.message}>
+      <FormField id="student-email" label="Email" error={errors.email?.message}>
         <Input
           {...register('email')}
           {...fieldProps('student-email', errors.email, true)}
@@ -40,7 +40,7 @@ export function DatosBasicosStep({ register, errors, isLoading, locked }) {
           readOnly={locked}
         />
       </FormField>
-      <FormField id="student-phone" label="Teléfono (opcional)">
+      <FormField id="student-phone" label="Teléfono" optional>
         <Input
           {...register('telefono')}
           id="student-phone"

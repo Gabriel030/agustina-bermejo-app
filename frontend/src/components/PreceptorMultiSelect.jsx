@@ -1,5 +1,6 @@
 import { useId, useMemo, useState } from 'react';
 import { Check, Search, X } from 'lucide-react';
+import { OptionalMark } from '@/components/OptionalMark';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
@@ -123,7 +124,7 @@ function PreceptorPickerList({ label, preceptors, selectedIds, isLoading, isErro
   );
 }
 
-export function PreceptorMultiSelect({ label = 'Responsable', value, onChange, required = false, disabled = false, error, hint, id }) {
+export function PreceptorMultiSelect({ label = 'Responsable', value, onChange, optional = false, disabled = false, error, hint, id }) {
   const generatedId = useId();
   const fieldId = id ?? generatedId;
   const [open, setOpen] = useState(false);
@@ -161,11 +162,7 @@ export function PreceptorMultiSelect({ label = 'Responsable', value, onChange, r
     <div className="flex flex-col gap-1.5">
       <span id={`${fieldId}-label`} className="text-size-12 font-medium uppercase tracking-wide text-ink-faint">
         {label}
-        {required && (
-          <span aria-hidden="true" className="ml-1 text-danger">
-            *
-          </span>
-        )}
+        {optional && <OptionalMark />}
       </span>
       <div
         role="group"

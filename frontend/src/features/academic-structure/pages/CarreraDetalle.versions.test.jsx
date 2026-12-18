@@ -181,8 +181,8 @@ describe('CarreraDetalle versions tab and selector', () => {
 
     await user.click(screen.getAllByRole('button', { name: 'Agregar materia' })[0]);
     await user.click(await screen.findByRole('button', { name: /Microbiología/ }));
-    await user.selectOptions(screen.getByLabelText('Categoría *'), 'ADDITIONAL_MANDATORY');
-    await user.type(screen.getByLabelText('Créditos *'), '4');
+    await user.selectOptions(screen.getByLabelText('Categoría'), 'ADDITIONAL_MANDATORY');
+    await user.type(screen.getByLabelText('Créditos'), '4');
     await user.click(screen.getByRole('button', { name: 'Agregar' }));
 
     const alert = await screen.findByRole('alert');

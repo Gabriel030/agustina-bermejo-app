@@ -34,7 +34,6 @@ function Field({ id, label, hint, error, children }) {
     <div className="flex min-w-0 flex-col gap-1.5">
       <Label htmlFor={id} className="text-size-13-5 font-semibold">
         {label}
-        <span className="text-danger" aria-hidden="true">*</span>
       </Label>
       {children}
       {hint && (
