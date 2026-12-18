@@ -48,4 +48,11 @@ class CohortRetentionListerTest {
 
         org.mockito.Mockito.verify(reader).readCohortRetention(null, LocalDateTime.of(2026, 12, 18, 12, 0));
     }
+
+    @Test
+    void aMissingRetentionIsOmittedFromTheJsonInsteadOfSentAsNull() throws Exception {
+        CohortRetentionItemResponse item = new CohortRetentionItemResponse(1, "2025-1C", 7, "Programación", 0, 0, 0, 0, 0, null);
+
+        assertThat(new com.fasterxml.jackson.databind.ObjectMapper().writeValueAsString(item)).doesNotContain("retentionPercent");
+    }
 }
