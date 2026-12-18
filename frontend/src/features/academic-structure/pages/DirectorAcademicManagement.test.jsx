@@ -11,7 +11,7 @@ import { contractList } from '@/test/fixtures/fromContract';
 const API = 'http://localhost:8080';
 
 const SUBJECTS = [
-  subjectFixture({ id: 1, code: 'ENF101', name: 'Anatomía', status: 'ACTIVE', weeklyHours: 4, weeklyHoursLab: 2, evaluationSchemeId: 10 }),
+  subjectFixture({ id: 1, code: 'ENF101', name: 'Anatomía', status: 'ACTIVE', weeklyHours: 4, weeklyHoursLab: 2, evaluationSchemeId: 10, programNames: ['Enfermería'], activeSectionCount: 3 }),
   subjectFixture({ id: 2, code: 'ENF102', name: 'Farmacología', status: 'PENDING_APPROVAL', weeklyHours: 3 }),
   subjectFixture({ id: 3, code: 'ENF103', name: 'Bioética', status: 'REJECTED', rejectionReason: 'Sin bibliografía' }),
 ];
@@ -20,12 +20,8 @@ function mockBank(subjects = SUBJECTS) {
   server.use(
     http.get(`${API}/subjects`, () => HttpResponse.json(subjects)),
     http.get(`${API}/programs`, () => HttpResponse.json(contractList('/programs', [{ id: 5, name: 'Enfermería', status: 'ACTIVE' }]))),
-    http.get(`${API}/programs/5/subjects`, () => HttpResponse.json(contractList('/programs/{id}/subjects', [{ id: 90, subjectId: 1 }]))),
     http.get(`${API}/programs/5/cohorts`, () =>
       HttpResponse.json(contractList('/programs/{id}/cohorts', [{ id: 1, admissionStart: '2024-03-01' }, { id: 2, admissionStart: '2025-03-01' }])),
-    ),
-    http.get(`${API}/subjects/1/sections`, () =>
-      HttpResponse.json(contractList('/subjects/{id}/sections', [{ id: 1 }, { id: 2 }, { id: 3 }])),
     ),
     http.get(`${API}/evaluation-schemes`, () =>
       HttpResponse.json(contractList('/evaluation-schemes', [{ id: 10, name: 'Con final', hasFinal: true, promotionMinGrade: null }])),
@@ -71,7 +67,7 @@ describe('DirectorAcademicManagement', () => {
     expect(within(anatomy).getByText('Enfermería')).toBeInTheDocument();
     expect(within(anatomy).getByText('Final obligatorio')).toBeInTheDocument();
     expect(within(anatomy).getByText('6 h')).toBeInTheDocument();
-    await waitFor(() => expect(within(anatomy).getByText('3')).toBeInTheDocument());
+    expect(within(anatomy).getByText('3')).toBeInTheDocument();
 
     const pharmacology = rowOf('Farmacología');
     expect(within(pharmacology).getByText('Pendiente de aprobación')).toBeInTheDocument();
