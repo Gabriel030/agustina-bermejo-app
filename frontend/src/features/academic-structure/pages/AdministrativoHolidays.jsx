@@ -14,7 +14,7 @@ import { HolidayList } from '@/features/academic-structure/components/HolidayLis
 import { HolidayPanelContent } from '@/features/academic-structure/components/HolidayPanelContent';
 import { HolidayTypePill } from '@/features/academic-structure/components/HolidayTypePill';
 import { useDeleteHoliday, useHolidays } from '@/features/academic-structure/hooks/useHolidays';
-import { countByType, defaultNewHolidayDate, holidayCountLabel } from '@/features/academic-structure/lib/holidays';
+import { countByType, defaultNewHolidayDate, holidayCountLabel, isNextYearAlertSeason } from '@/features/academic-structure/lib/holidays';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { localIsoDate } from '@/lib/calendario';
 
@@ -34,7 +34,7 @@ export function AdministrativoHolidays() {
   const deleteHoliday = useDeleteHoliday();
   const holidays = useMemo(() => holidaysQuery.data ?? [], [holidaysQuery.data]);
   const loading = holidaysQuery.isPending;
-  const missingNextYear = nextYearQuery.isSuccess && nextYearQuery.data.length === 0;
+  const missingNextYear = isNextYearAlertSeason(today) && nextYearQuery.isSuccess && nextYearQuery.data.length === 0;
 
   const selectedIso = panel?.date ?? null;
   const selectedHoliday = panel?.holidayId ? holidays.find((holiday) => holiday.id === panel.holidayId) ?? null : null;
@@ -117,6 +117,7 @@ export function AdministrativoHolidays() {
         <Button
           type="button"
           variant={panelOpen ? 'outline' : 'primary'}
+          className="h-11 w-full md:h-10 md:w-auto"
           onClick={() => openCreate(defaultNewHolidayDate(year, month, today))}
         >
           <Plus />

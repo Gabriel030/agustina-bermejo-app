@@ -86,3 +86,9 @@ export function holidayCountLabel(count, year) {
   if (count === 0) return `Sin feriados cargados en ${year}`;
   return count === 1 ? `1 feriado en ${year}` : `${count} feriados en ${year}`;
 }
+
+const NEXT_YEAR_ALERT_FIRST_MONTH = 8;
+
+export function isNextYearAlertSeason(today = new Date()) {
+  return today.getMonth() >= NEXT_YEAR_ALERT_FIRST_MONTH;
+}
