@@ -93,6 +93,12 @@ public class SubjectSectionEnrollment {
         return promotionExpiredOn != null;
     }
 
+    public boolean isRegularityExpiredOn(java.time.LocalDate today) {
+        var term = subjectSection.getTerm();
+        java.time.LocalDate regularizedOn = term == null || term.getEndDate() == null ? null : term.getEndDate().toLocalDate();
+        return subjectSection.getSubject().isRegularityExpired(regularizedOn, today);
+    }
+
     public boolean hasRegularCoursework() {
         return status == EnrollmentStatus.REGULAR;
     }
