@@ -69,6 +69,16 @@ describe('AlumnoPagos installments', () => {
     expect(screen.getByRole('link', { name: 'Mis notas de crédito' })).toHaveAttribute('href', '/alumno/pagos/notas-de-credito');
   });
 
+  it('keepsTheSearchBoxShortInsteadOfStretchingItAcrossTheRow', async () => {
+    mountWithInstallments({ programInvoices: MIXED_INVOICES });
+    await screen.findByText('Cuota mensual · may 2026');
+
+    const box = screen.getByPlaceholderText('Buscar concepto o carrera…').parentElement;
+    expect(box).toHaveClass('md:w-1/3', 'md:max-w-xs');
+    expect(box).not.toHaveClass('sm:flex-1');
+    expect(box).not.toHaveClass('md:max-w-none');
+  });
+
   it('showsEachFilterWithItsCounter', async () => {
     mountWithInstallments({ programInvoices: MIXED_INVOICES });
     await screen.findByText('Cuota mensual · may 2026');

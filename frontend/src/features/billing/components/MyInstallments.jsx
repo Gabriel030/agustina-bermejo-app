@@ -142,30 +142,31 @@ export function MyInstallments({ enrollments, enrollmentsLoading, enrollmentsErr
 
   return (
     <>
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+      <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
         <Buscador
           value={search}
           onChange={setSearch}
           placeholder="Buscar concepto o carrera…"
           ariaLabel="Buscar concepto o carrera"
-          className="md:max-w-none sm:flex-1"
         />
-        <Select value={careerKey} onValueChange={(value) => updateParam('carrera', value, ALL_CAREERS)}>
-          <SelectTrigger aria-label="Carrera" className="w-full data-[size=default]:h-11 sm:w-72">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value={ALL_CAREERS}>Todas las carreras y cursos</SelectItem>
-            {enrollments.map((enrollment) => (
-              <SelectItem key={enrollmentKey(enrollment.type, enrollment.id)} value={enrollmentKey(enrollment.type, enrollment.id)}>
-                {enrollment.name}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-        <Button asChild variant="outline" className="min-h-11">
-          <Link to={MY_CREDIT_NOTES_PATH}>Mis notas de crédito</Link>
-        </Button>
+        <div className="flex flex-col gap-3 sm:ml-auto sm:flex-row sm:items-center">
+          <Select value={careerKey} onValueChange={(value) => updateParam('carrera', value, ALL_CAREERS)}>
+            <SelectTrigger aria-label="Carrera" className="w-full data-[size=default]:h-11 sm:w-72">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value={ALL_CAREERS}>Todas las carreras y cursos</SelectItem>
+              {enrollments.map((enrollment) => (
+                <SelectItem key={enrollmentKey(enrollment.type, enrollment.id)} value={enrollmentKey(enrollment.type, enrollment.id)}>
+                  {enrollment.name}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          <Button asChild variant="outline" className="min-h-11">
+            <Link to={MY_CREDIT_NOTES_PATH}>Mis notas de crédito</Link>
+          </Button>
+        </div>
       </div>
 
       <KpiSegmentedGroup label="Filtrar cuotas por estado">
