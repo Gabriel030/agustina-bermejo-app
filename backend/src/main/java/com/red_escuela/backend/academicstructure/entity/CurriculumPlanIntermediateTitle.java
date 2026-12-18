@@ -46,6 +46,9 @@ public class CurriculumPlanIntermediateTitle {
     @Column(name = "min_credits")
     private Integer minCredits;
 
+    @Column(name = "resolution", length = 120)
+    private String resolution;
+
     @Column(name = "active", nullable = false)
     private boolean active;
 
@@ -63,21 +66,22 @@ public class CurriculumPlanIntermediateTitle {
 
     public static CurriculumPlanIntermediateTitle define(CurriculumPlan plan, String name, LocalDate validFrom,
                                                          LocalDate validTo, Integer minCredits,
-                                                         Set<Long> programSubjectIds, LocalDateTime now) {
+                                                         String resolution, Set<Long> programSubjectIds, LocalDateTime now) {
         CurriculumPlanIntermediateTitle title = new CurriculumPlanIntermediateTitle();
         title.plan = plan;
         title.active = true;
         title.createdAt = now;
-        title.redefine(name, validFrom, validTo, minCredits, programSubjectIds, now);
+        title.redefine(name, validFrom, validTo, minCredits, resolution, programSubjectIds, now);
         return title;
     }
 
     public void redefine(String name, LocalDate validFrom, LocalDate validTo, Integer minCredits,
-                         Set<Long> programSubjectIds, LocalDateTime now) {
+                         String resolution, Set<Long> programSubjectIds, LocalDateTime now) {
         this.name = name;
         this.validFrom = validFrom;
         this.validTo = validTo;
         this.minCredits = minCredits;
+        this.resolution = resolution;
         this.programSubjectIds.clear();
         this.programSubjectIds.addAll(programSubjectIds);
         this.updatedAt = now;

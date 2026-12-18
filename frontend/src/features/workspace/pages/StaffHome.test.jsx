@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { screen, waitFor, within } from '@testing-library/react';
+import { cleanup, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { server } from '@/test/mocks/server';
@@ -56,6 +56,8 @@ const SOURCES = {
   '/program-enrollment-applications/pending': () => contractList('/program-enrollment-applications/pending', [{ requestedAt: daysAgo(5), admissionInvoice: null }]),
   '/attendance/justifications': () => contractList('/attendance/justifications', [{ classDate: daysAgo(4).slice(0, 10) }]),
   '/attendance/change-requests': () => contractList('/attendance/change-requests', [{ createdAt: daysAgo(1) }]),
+  '/monthly-invoice-runs': () => contractList('/monthly-invoice-runs', []),
+  '/financial-dashboard': () => contractObject('/financial-dashboard', { studentsInDebt: 7 }),
 };
 
 function serve({ billing = 'FULL', empty = false, failing = [], boards, holidays = [], terms = [] } = {}) {
@@ -65,6 +67,7 @@ function serve({ billing = 'FULL', empty = false, failing = [], boards, holidays
       if (path === '/holidays' && !empty) return HttpResponse.json(contractList(path, holidays));
       if (path === '/terms' && !empty) return HttpResponse.json(contractList(path, terms));
       if (path === '/exam-boards' && boards) return HttpResponse.json(contractList(path, boards));
+      if (path === '/financial-dashboard') return HttpResponse.json(contractObject(path, { studentsInDebt: empty ? 0 : 7 }));
       return HttpResponse.json(empty ? contractList(path, []) : build());
     }),
   );
@@ -145,7 +148,7 @@ describe('StaffHome', () => {
   it.each(['FULL', 'OFF'])('administrativo does not request director-only endpoints with billing %s', async (billing) => {
     serve({ billing });
     const forbidden = [];
-    ['/financial-dashboard/debtors/page', '/financial-dashboard', '/director-approval-requests', '/authorization-requests'].forEach((path) =>
+    ['/financial-dashboard/debtors/page', '/director-approval-requests', '/authorization-requests'].forEach((path) =>
       server.use(
         http.get(`${API}${path}`, () => {
           forbidden.push(path);
@@ -156,7 +159,7 @@ describe('StaffHome', () => {
     const recorder = recordApiRequests();
     renderWithAppCache(<AdministrativoInicio />, { route: '/administrativo/inicio' });
     await readyCard('Egresos por verificar');
-    await readyCard('Cierres a aprobar');
+    await screen.findByRole('link', { name: /Cierres a aprobar/ });
     await settledRequests(recorder);
     recorder.stop();
     expect(forbidden).toEqual([]);
@@ -179,31 +182,35 @@ describe('StaffHome', () => {
   it('administrativo cards link to their pending destinations', async () => {
     serve();
     renderWithAppCache(<AdministrativoInicio />, { route: '/administrativo/inicio' });
-    const destinations = {
+    const summaryDestinations = {
+      'Solicitudes de asistencia': '/administrativo/solicitudes-de-asistencia',
       'Egresos por verificar': '/administrativo/egresos-por-verificar',
-      'Constancias solicitadas': '/administrativo/constancias',
+      'Alumnos con cuota vencida': '/administrativo/financiero',
+      'Alumnos en riesgo': '/administrativo/asistencia/en-riesgo',
+    };
+    for (const [title, href] of Object.entries(summaryDestinations)) {
+      expect(within(await readyCard(title)).getByRole('link', { name: title })).toHaveAttribute('href', href);
+    }
+    const pendingDestinations = {
       'Solicitudes de ingreso': '/administrativo/solicitudes-de-ingreso',
-      Justificaciones: '/administrativo/solicitudes-de-asistencia?tab=justificaciones',
-      'Cambios de asistencia': '/administrativo/solicitudes-de-asistencia?tab=correcciones',
+      'Constancias pedidas': '/administrativo/constancias',
       'Cierres a aprobar': '/administrativo/cierres-de-comision?status=TEACHER_CONFIRMED',
     };
-    for (const [title, href] of Object.entries(destinations)) {
-      expect(within(await readyCard(title)).getByRole('link', { name: title })).toHaveAttribute('href', href);
+    for (const [title, href] of Object.entries(pendingDestinations)) {
+      expect(await screen.findByRole('link', { name: new RegExp(title) })).toHaveAttribute('href', href);
     }
   });
 
-  it('administrativo failing card shows retry and keeps the all-clear message hidden', async () => {
-    serve({ empty: true, failing: ['/regular-certificate-requests'] });
+  it('administrativo failing card shows retry and recovers on retry', async () => {
+    serve({ failing: ['/attendance/justifications'] });
     renderWithAppCache(<AdministrativoInicio />, { route: '/administrativo/inicio' });
     const alert = await screen.findByRole('alert');
     const failed = alert.closest('article');
-    expect(failed).toHaveAccessibleName('Constancias solicitadas');
+    expect(failed).toHaveAccessibleName('Solicitudes de asistencia');
     expect(alert).toHaveTextContent('No pudimos cargar esta tarjeta');
-    expect(await screen.findByText(/^Sin pendientes: .*Cierres a aprobar/)).not.toHaveTextContent('Constancias solicitadas');
-    expect(screen.queryByText('Todo al día')).not.toBeInTheDocument();
-    serve({ empty: true });
+    serve();
     await userEvent.click(within(failed).getByRole('button', { name: 'Reintentar' }));
-    expect(await screen.findByText('Todo al día')).toBeInTheDocument();
+    expect(await within(await readyCard('Solicitudes de asistencia')).findByText('1 justificación y 1 corrección')).toBeInTheDocument();
   });
 
   it('subdirector home shows its role and the administrative cards', async () => {
@@ -236,5 +243,81 @@ describe('StaffHome', () => {
     renderWithAppCache(<SubdirectorInicio />, { route: '/subdirector/inicio' });
     const upcoming = await readyCard('Próximos eventos');
     expect(within(upcoming).getByRole('link', { name: /Feriado de prueba/ })).toHaveAttribute('href', '/subdirector/feriados');
+  });
+});
+
+describe('AdministrativoHome', () => {
+  it('shows the role label above the greeting', async () => {
+    serve();
+    renderWithAppCache(<AdministrativoInicio />, { route: '/administrativo/inicio' });
+    expect(await screen.findByText('Administrativo')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Hola');
+  });
+
+  it('shows the four summary cards with billing on, leaving out the debt card when billing is off', async () => {
+    serve();
+    renderWithAppCache(<AdministrativoInicio />, { route: '/administrativo/inicio' });
+    for (const title of ['Solicitudes de asistencia', 'Egresos por verificar', 'Alumnos con cuota vencida', 'Alumnos en riesgo']) {
+      expect(await readyCard(title)).toBeInTheDocument();
+    }
+    cleanup();
+    serve({ billing: 'OFF' });
+    renderWithAppCache(<AdministrativoInicio />, { route: '/administrativo/inicio' });
+    await readyCard('Alumnos en riesgo');
+    expect(screen.queryByRole('article', { name: 'Alumnos con cuota vencida' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('article', { name: 'Facturación del mes' })).not.toBeInTheDocument();
+  });
+
+  it('every summary card is clickable and shows a chevron', async () => {
+    serve();
+    renderWithAppCache(<AdministrativoInicio />, { route: '/administrativo/inicio' });
+    for (const title of ['Solicitudes de asistencia', 'Egresos por verificar', 'Alumnos con cuota vencida', 'Alumnos en riesgo']) {
+      const card = await readyCard(title);
+      expect(card.querySelector('svg.lucide-chevron-right')).not.toBeNull();
+    }
+  });
+
+  it('counts students in debt and links the card to Financiero', async () => {
+    serve();
+    renderWithAppCache(<AdministrativoInicio />, { route: '/administrativo/inicio' });
+    const debt = await readyCard('Alumnos con cuota vencida');
+    expect(within(debt).getByText('7')).toBeInTheDocument();
+    expect(within(debt).getByRole('link', { name: 'Alumnos con cuota vencida' })).toHaveAttribute('href', '/administrativo/financiero');
+  });
+
+  it('pending strip shows each pending source as a button with its count', async () => {
+    serve();
+    renderWithAppCache(<AdministrativoInicio />, { route: '/administrativo/inicio' });
+    const strip = await screen.findByRole('region', { name: 'Con pendientes' });
+    const applications = await within(strip).findByRole('link', { name: /Solicitudes de ingreso/ });
+    expect(applications).toHaveAttribute('href', '/administrativo/solicitudes-de-ingreso');
+    expect(within(applications).getByText('1')).toBeInTheDocument();
+    expect(within(strip).getByRole('link', { name: /Constancias pedidas/ })).toHaveAttribute('href', '/administrativo/constancias');
+    expect(within(strip).getByRole('link', { name: /Cierres a aprobar/ })).toHaveAttribute('href', '/administrativo/cierres-de-comision?status=TEACHER_CONFIRMED');
+  });
+
+  it('billing card shows the state of the real run of the month', async () => {
+    serve();
+    server.use(
+      http.get(`${API}/monthly-invoice-runs`, () =>
+        HttpResponse.json(
+          [{ ...contractList('/monthly-invoice-runs', [{ mode: 'REAL', status: 'COMPLETED', counters: { issued: 414, failed: 0, retriesExhausted: 0, alreadyIssued: 0, notApplicable: 0 } }])[0] }],
+          { headers: { 'X-Total-Count': '1' } },
+        ),
+      ),
+    );
+    renderWithAppCache(<AdministrativoInicio />, { route: '/administrativo/inicio' });
+    const billing = await readyCard('Facturación del mes');
+    expect(await within(billing).findByText('Completada')).toBeInTheDocument();
+    expect(within(billing).getByText('414 emitidas')).toBeInTheDocument();
+    expect(within(billing).getByRole('link', { name: /Ver corridas/ })).toHaveAttribute('href', '/administrativo/corridas-de-facturacion');
+  });
+
+  it('billing card says there is no run when the month has none', async () => {
+    serve();
+    renderWithAppCache(<AdministrativoInicio />, { route: '/administrativo/inicio' });
+    const billing = await readyCard('Facturación del mes');
+    expect(await within(billing).findByText('Sin corrida')).toBeInTheDocument();
+    expect(within(billing).getByText('Todavía no corrió.')).toBeInTheDocument();
   });
 });

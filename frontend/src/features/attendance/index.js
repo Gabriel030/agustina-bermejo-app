@@ -6,5 +6,7 @@ export { TabAlumnos } from './components/TabAlumnos';
 export { FaltasDeMateria } from './components/FaltasDeMateria';
 export { useJustificacionesPendientes } from './hooks/useJustificacionesAsistencia';
 export { useSolicitudesPendientes } from './hooks/useSolicitudesAsistencia';
+export { useAttendanceRiskCount } from './hooks/useAttendanceRisk';
+export { exceededMaximumCount } from './lib/attendanceRiskList';
 export { AttendanceRiskCard } from './components/AttendanceRiskCard';
 export { useAttendanceRiskCount } from './hooks/useAttendanceRisk';

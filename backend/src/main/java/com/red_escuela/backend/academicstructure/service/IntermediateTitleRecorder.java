@@ -41,7 +41,7 @@ public class IntermediateTitleRecorder {
         CurriculumPlan plan = editPolicy.lockEditableStructureOf(planId);
         Set<Long> subjectIds = validatedSubjectIds(plan, request);
         return titleRepository.save(CurriculumPlanIntermediateTitle.define(plan, request.name(), request.validFrom(),
-                request.validTo(), request.minCredits(), subjectIds, LocalDateTime.now(clock))).getId();
+                request.validTo(), request.minCredits(), request.resolution(), subjectIds, LocalDateTime.now(clock))).getId();
     }
 
     @Transactional
@@ -49,8 +49,8 @@ public class IntermediateTitleRecorder {
         CurriculumPlan plan = editPolicy.lockEditableStructureOf(planId);
         CurriculumPlanIntermediateTitle title = requireTitle(planId, titleId);
         Set<Long> subjectIds = validatedSubjectIds(plan, request);
-        title.redefine(request.name(), request.validFrom(), request.validTo(), request.minCredits(), subjectIds,
-                LocalDateTime.now(clock));
+        title.redefine(request.name(), request.validFrom(), request.validTo(), request.minCredits(), request.resolution(),
+                subjectIds, LocalDateTime.now(clock));
     }
 
     @Transactional

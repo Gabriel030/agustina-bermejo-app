@@ -356,6 +356,8 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `INSTITUTE_NOT_FOUND` | no | `InstituteNotFoundException` | platform |
 | `INSTITUTION_NOT_FOUND` | no | `InstitutionNotFoundException` | identity |
 | `INSTRUCTOR_NOT_FOUND` | no | `InstructorNotFoundException` | academicstructure |
+| `INTERMEDIATE_TITLE_CERTIFICATE_NOT_FOUND` | no | `IntermediateTitleCertificateNotFoundException` | graduation |
+| `INTERMEDIATE_TITLE_CERTIFICATE_REQUEST_NOT_FOUND` | no | `IntermediateTitleCertificateRequestNotFoundException` | graduation |
 | `INTERMEDIATE_TITLE_NOT_FOUND` | no | `IntermediateTitleNotFoundException` | academicstructure |
 | `INVALID_UNSUBSCRIBE_TOKEN` | no | `InvalidUnsubscribeTokenException` | notification |
 | `INVITATION_WAVE_IMPORT_BATCH_NOT_FOUND` | no | `InvitationWaveImportBatchNotFoundException` | notification |
@@ -617,6 +619,10 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `INSTRUCTOR_ALREADY_ASSIGNED` | no | `InstructorAlreadyAssignedException` | academicstructure |
 | `INSTRUCTOR_SCHEDULE_CONFLICT` | no | `InstructorScheduleConflictException` | academicstructure |
 | `INSUFFICIENT_ACCOUNT_CREDIT` | no | `InsufficientAccountCreditException` | billing |
+| `INTERMEDIATE_TITLE_CERTIFICATE_ALREADY_ISSUED` | no | `IntermediateTitleCertificateAlreadyIssuedException` | graduation |
+| `INTERMEDIATE_TITLE_CERTIFICATE_NOT_REVOCABLE` | no | `IntermediateTitleCertificateNotRevocableException` | graduation |
+| `INTERMEDIATE_TITLE_CERTIFICATE_REQUEST_ALREADY_OPEN` | no | `IntermediateTitleCertificateRequestAlreadyOpenException` | graduation |
+| `INTERMEDIATE_TITLE_CERTIFICATE_REQUEST_NOT_PENDING` | no | `IntermediateTitleCertificateRequestNotPendingException` | graduation |
 | `INVALID_ATTENDANCE_CHANGE_REQUEST_STATE` | no | `InvalidAttendanceChangeRequestStateException` | attendance |
 | `INVALID_BILLING_MODE_TRANSITION` | no | `InvalidBillingModeTransitionException` | platform |
 | `INVALID_CURRICULUM_PLAN_TRANSITION` | no | `InvalidCurriculumPlanTransitionException` | academicstructure |
@@ -829,6 +835,9 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `INFORMATIVE_SESSION_ALREADY_STARTED` | no | `InformativeSessionAlreadyStartedException` | enrollment |
 | `INFORMATIVE_SESSION_CAPACITY_BELOW_REGISTRATIONS` | no | `InformativeSessionCapacityBelowRegistrationsException` | enrollment |
 | `INFORMATIVE_SESSION_NOT_SCHEDULED` | no | `InformativeSessionNotScheduledException` | enrollment |
+| `INTERMEDIATE_TITLE_CERTIFICATE_PENDING_PAYMENTS` | no | `IntermediateTitleCertificatePendingPaymentsException` | graduation |
+| `INTERMEDIATE_TITLE_NOT_ELIGIBLE` | no | `IntermediateTitleNotEligibleException` | graduation |
+| `INTERMEDIATE_TITLE_NOT_IN_PLAN` | no | `IntermediateTitleNotInPlanException` | graduation |
 | `INTERMEDIATE_TITLE_SUBJECT_OUTSIDE_PLAN` | no | `IntermediateTitleSubjectOutsidePlanException` | academicstructure |
 | `INTERMEDIATE_TITLE_WITHOUT_REQUIREMENTS` | no | `IntermediateTitleWithoutRequirementsException` | academicstructure |
 | `INVALID_INTERMEDIATE_TITLE_VALIDITY` | no | `InvalidIntermediateTitleValidityException` | academicstructure |
@@ -1087,6 +1096,9 @@ Se asume idempotentes por contrato HTTP los PUT y DELETE. Los POST y PATCH de ab
 | POST | `/informative-sessions/{id}/cancel` | `InformativeSessionController#cancel` |
 | POST | `/informative-sessions/{id}/register` | `MeInformativeSessionController#register` |
 | POST | `/institute-settings/notifications/whatsapp/templates` | `WhatsAppTemplateMappingController#createMapping` |
+| POST | `/intermediate-title-certificate-requests/{id}/approve` | `IntermediateTitleCertificateController#approve` |
+| POST | `/intermediate-title-certificate-requests/{id}/reject` | `IntermediateTitleCertificateController#reject` |
+| POST | `/intermediate-title-certificates/{id}/revoke` | `IntermediateTitleCertificateController#revoke` |
 | POST | `/invitation-waves` | `InvitationWaveController#createInvitationWave` |
 | POST | `/invitation-waves/{id}/cancel` | `InvitationWaveController#cancelInvitationWave` |
 | POST | `/invitation-waves/{id}/pause` | `InvitationWaveController#pauseInvitationWave` |
@@ -1116,6 +1128,7 @@ Se asume idempotentes por contrato HTTP los PUT y DELETE. Los POST y PATCH de ab
 | POST | `/me/program-enrollment-applications/{id}/documents` | `ProgramEnrollmentApplicationController#addDocument` |
 | POST | `/me/program-enrollments/{id}/advance-enrollment-fee` | `AdvanceEnrollmentFeeController#requestForMe` |
 | POST | `/me/program-enrollments/{id}/graduation-request` | `MeGraduationRequestController#request` |
+| POST | `/me/program-enrollments/{id}/intermediate-titles/{titleId}/certificate-requests` | `MeIntermediateTitleCertificateController#request` |
 | POST | `/me/refund-requests/preview` | `RefundPreviewController#previewOwnRefund` |
 | POST | `/me/regular-certificates` | `MeRegularCertificateController#submit` |
 | POST | `/me/section-enrollments` | `MeEnrollmentController#enroll` |
@@ -1152,6 +1165,7 @@ Se asume idempotentes por contrato HTTP los PUT y DELETE. Los POST y PATCH de ab
 | POST | `/program-enrollments/{id}/enrollment-fee-exemptions` | `EnrollmentFeeController#grant` |
 | POST | `/program-enrollments/{id}/equivalences` | `SubjectEquivalenceController#record` |
 | POST | `/program-enrollments/{id}/equivalences/{equivalenceId}/void` | `SubjectEquivalenceController#voidEquivalence` |
+| POST | `/program-enrollments/{id}/intermediate-titles/{titleId}/certificate-requests` | `IntermediateTitleCertificateController#request` |
 | POST | `/program-enrollments/{id}/payment-plan` | `PaymentPlanSelectionController#selectForProgram` |
 | POST | `/program-enrollments/{id}/plan-change` | `SubjectEquivalenceController#changePlan` |
 | POST | `/program-enrollments/{id}/section-enrollments` | `SubjectSectionEnrollmentController#enroll` |

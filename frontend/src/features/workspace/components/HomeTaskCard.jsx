@@ -165,6 +165,7 @@ export function HomeTaskCard({ card, highlighted = false }) {
       <div className="col-start-3 flex h-9 items-center">
         <InfoTip label={`Qué significa ${card.title}`} className="z-10">{card.tip}</InfoTip>
       </div>
+      {card.chevron && <ChevronRight aria-hidden="true" className="pointer-events-none absolute right-4 bottom-4 size-5 text-ink-faint" />}
       {card.rows && <BreakdownRows rows={card.rows} />}
     </CardFrame>
   );

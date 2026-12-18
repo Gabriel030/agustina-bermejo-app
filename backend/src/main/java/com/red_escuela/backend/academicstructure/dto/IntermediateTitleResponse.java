@@ -12,6 +12,7 @@ public record IntermediateTitleResponse(
         LocalDate validFrom,
         @Schema(nullable = true) LocalDate validTo,
         @Schema(nullable = true) Integer minCredits,
+        @Schema(nullable = true, requiredMode = Schema.RequiredMode.NOT_REQUIRED) String resolution,
         List<IntermediateTitleSubjectResponse> subjects) {
 
     public record IntermediateTitleSubjectResponse(Long programSubjectId, Long subjectId, String subjectName,

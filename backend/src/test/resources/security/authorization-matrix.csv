@@ -791,3 +791,12 @@ PUT,/curriculum-plans/{planId}/intermediate-titles/{titleId},DENY,DENY,DENY,DENY
 DELETE,/curriculum-plans/{planId}/intermediate-titles/{titleId},DENY,DENY,DENY,DENY,DENY,ALLOW,ALLOW,DENY,,
 GET,/program-enrollments/{id}/intermediate-titles,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,
 GET,/me/program-enrollments/{id}/intermediate-titles,DENY,OWNER,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,DENY,program-enrollment,
+POST,/me/program-enrollments/{id}/intermediate-titles/{titleId}/certificate-requests,DENY,OWNER,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,DENY,program-enrollment,
+GET,/me/intermediate-title-certificate-requests,DENY,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,
+GET,/me/intermediate-title-certificates/{id}/pdf,DENY,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,
+POST,/program-enrollments/{id}/intermediate-titles/{titleId}/certificate-requests,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
+GET,/intermediate-title-certificate-requests,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
+POST,/intermediate-title-certificate-requests/{id}/approve,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
+POST,/intermediate-title-certificate-requests/{id}/reject,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,"{""reason"":""Motivo suficiente""}"
+POST,/intermediate-title-certificates/{id}/revoke,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,"{""reason"":""Motivo suficiente""}"
+GET,/intermediate-title-certificates/{id}/pdf,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,

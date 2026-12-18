@@ -284,7 +284,7 @@ void anIrrevocableReadPermissionCanStillBeDelegatedToAnotherRole() throws Except
         mockMvc.perform(get("/permissions/grid").with(user("8").roles("SUBDIRECTOR")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.editable").value(false))
-                .andExpect(jsonPath("$.roles[?(@.role=='SUBDIRECTOR')].permissionCodes").value(org.hamcrest.Matchers.contains(org.hamcrest.Matchers.containsInAnyOrder("evaluation.authorize_grade_publication", "identity.read_permission_grid", "academicstructure.manage_intermediate_titles"))));
+                .andExpect(jsonPath("$.roles[?(@.role=='SUBDIRECTOR')].permissionCodes").value(org.hamcrest.Matchers.contains(org.hamcrest.Matchers.containsInAnyOrder("evaluation.authorize_grade_publication", "identity.read_permission_grid", "academicstructure.manage_intermediate_titles", "graduation.issue_intermediate_title_certificates"))));
         mockMvc.perform(put("/permissions/grid").with(user("8").roles("SUBDIRECTOR")).contentType(APPLICATION_JSON)
                 .content(body("DOCENTE", true, "announcement.read", "Intento"))).andExpect(status().isForbidden());
     }

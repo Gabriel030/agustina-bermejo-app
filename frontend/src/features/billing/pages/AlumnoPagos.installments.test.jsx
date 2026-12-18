@@ -134,6 +134,41 @@ describe('AlumnoPagos installments', () => {
     expect(screen.getByText('Derecho a examen')).toBeInTheDocument();
   });
 
+  it('narrowsTheInstallmentsToTheChosenCareerWithItsSelector', async () => {
+    const user = userEvent.setup();
+    mountWithInstallments({
+      programInvoices: MIXED_INVOICES,
+      courseInvoices: [invoiceFixture({ id: 20, invoiceType: 'EXAM_FEE', period: null, dueDate: '2026-06-01', paymentStatus: 'OVERDUE' })],
+    });
+    await screen.findByText('Cuota mensual · may 2026');
+    expect(chip('Todas 7')).toBeInTheDocument();
+
+    await user.click(screen.getByRole('combobox', { name: 'Carrera' }));
+    await user.click(await screen.findByRole('option', { name: 'Curso de Fotografía' }));
+
+    expect(chip('Todas 1')).toBeInTheDocument();
+    expect(screen.getAllByRole('row')).toHaveLength(2);
+    expect(screen.getByText('Derecho a examen')).toBeInTheDocument();
+    expect(screen.queryByText('Cuota mensual · may 2026')).not.toBeInTheDocument();
+  });
+
+  it('sortsByDueDateDescendingAndLetsTheStudentSortByAmount', async () => {
+    const user = userEvent.setup();
+    mountWithInstallments({
+      programInvoices: [
+        invoiceFixture({ id: 1, period: '2026-03', dueDate: '2026-03-10', paymentStatus: 'PAID', paid: '48000.00' }),
+        invoiceFixture({ id: 2, period: '2026-05', dueDate: '2026-05-10', paymentStatus: 'OVERDUE' }),
+      ],
+    });
+    await screen.findByText('Cuota mensual · may 2026');
+
+    const firstDataRow = () => screen.getAllByRole('row')[1];
+    expect(firstDataRow()).toHaveTextContent('may 2026');
+
+    await user.click(screen.getByRole('columnheader', { name: /Vencimiento/ }).querySelector('button'));
+    expect(firstDataRow()).toHaveTextContent('mar 2026');
+  });
+
   it('showsTheSearchEmptyStateWhenNothingMatches', async () => {
     const user = userEvent.setup();
     mountWithInstallments({ programInvoices: MIXED_INVOICES });

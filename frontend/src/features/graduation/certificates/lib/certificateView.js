@@ -6,6 +6,7 @@ const DOCUMENT_TITLES = {
   APPROVED_SUBJECTS_CERTIFICATE: 'Constancia de materias aprobadas',
   EXAM_REGISTRATION_CERTIFICATE: 'Constancia de inscripción a examen',
   EXAM_CERTIFICATE: 'Constancia de examen',
+  INTERMEDIATE_TITLE_CERTIFICATE: 'Certificado de título intermedio',
 };
 
 function parseDay(value) {

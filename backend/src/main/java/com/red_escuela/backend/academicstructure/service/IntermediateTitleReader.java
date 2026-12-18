@@ -67,6 +67,6 @@ public class IntermediateTitleReader {
                         entry.getSubject().getName(), entry.getCredits()))
                 .toList();
         return new IntermediateTitleResponse(title.getId(), title.getPlan().getId(), title.getName(),
-                title.getValidFrom(), title.getValidTo(), title.getMinCredits(), subjects);
+                title.getValidFrom(), title.getValidTo(), title.getMinCredits(), title.getResolution(), subjects);
     }
 }
