@@ -19,8 +19,8 @@ const API = 'http://localhost:8080';
 
 vi.setConfig({ testTimeout: 20000 });
 
-async function openCreateModal(user) {
-  await user.click(await screen.findByRole('button', { name: 'Nuevo personal' }));
+async function openCreateModal(user, label = 'Nuevo personal') {
+  await user.click(await screen.findByRole('button', { name: label }));
   return screen.findByRole('dialog');
 }
 
@@ -46,7 +46,7 @@ describe('GestionPersonal', () => {
     const user = userEvent.setup();
     renderWithProviders(<GestionPersonal />);
 
-    await openCreateModal(user);
+    await openCreateModal(user, 'Nuevo integrante');
     await user.click(screen.getByRole('combobox', { name: 'Rol' }));
 
     expect(await screen.findByRole('option', { name: 'Administrativo' })).toBeInTheDocument();
