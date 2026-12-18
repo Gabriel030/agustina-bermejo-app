@@ -111,6 +111,24 @@ class DemoSeedIT extends AbstractIntegrationTest {
     }
 
     @Test
+    void seedCreatesSubjectsWithoutProgramInEveryApprovalState() {
+        JsonNode subjects = api.get(DemoPersona.ADMIN, "/subjects");
+
+        for (DemoCatalog.UnlinkedSubjectSpec spec : DemoCatalog.UNLINKED_SUBJECTS) {
+            JsonNode subject = null;
+            for (JsonNode candidate : subjects) {
+                if (spec.name().equals(candidate.path("name").asString(""))) {
+                    subject = candidate;
+                }
+            }
+            assertThat(subject).as(spec.name()).isNotNull();
+            assertThat(subject.path("status").asString("")).isEqualTo(spec.state().name());
+            assertThat(jdbcTemplate.queryForObject("select count(*) from program_subject where subject_id = ?", Integer.class,
+                    subject.get("id").asLong())).isZero();
+        }
+    }
+
+    @Test
     void seedCreatesCorrelativesBetweenSubjectsOfTheSameProgram() {
         long programId = programId(DemoCatalog.EARLY_CHILDHOOD);
         int prerequisites = 0;

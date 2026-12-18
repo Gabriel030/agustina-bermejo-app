@@ -19,7 +19,7 @@ const PadronAlumnos = lazyPage(() => import('@/features/identity/pages/PadronAlu
 import { Navigate } from 'react-router-dom';
 import { LegacyWaitlistDetailRedirect } from '@/features/enrollment/components/LegacyWaitlistDetailRedirect';
 import { lazyPage } from '@/routes/lazyPage';
-import { ApprovalsTypeRedirect } from '@/features/workspace';
+import { ApprovalsTypeRedirect } from '@/features/workspace/components/ApprovalsTypeRedirect';
 import { HOOK_TRAIL, PAGE_TRAIL } from '@/routes/trails';
 
 export const routes = {
