@@ -14,6 +14,7 @@ describe('feature routes', () => {
     expect(Object.keys(FEATURE_ROUTES).sort()).toEqual(
       [
         'academic-structure',
+        'analytics',
         'announcements',
         'attendance',
         'audit',

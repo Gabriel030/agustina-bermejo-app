@@ -116,15 +116,15 @@ class AccountCreationConsentIT extends AbstractIntegrationTest {
     }
 
     @Test
-    void promotionalRejectedWhenDisabled() throws Exception {
+    void promotionalConsentIsRecordedWhenGrantedAtRegistration() throws Exception {
         Long institutionId = institutionId();
 
         mockMvc.perform(post("/auth/register").contentType(MediaType.APPLICATION_JSON)
                         .content(registration("promo", institutionId, "[{\"category\":\"PROMOTIONAL\",\"granted\":true}]")))
-                .andExpect(status().isConflict())
-                .andExpect(jsonPath("$.code").value("PROMOTIONAL_CONSENT_DISABLED"));
+                .andExpect(status().isCreated());
 
-        assertThat(consentRows("promo")).isZero();
+        assertThat(jdbc.queryForObject("select count(*) from contact_consent c join person p on p.id = c.person_id where p.username = ? and c.category = 'PROMOTIONAL' and c.status = 'GRANTED'",
+                Integer.class, "consent.promo")).isEqualTo(1);
     }
 
     @Test

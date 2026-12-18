@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { screen, waitFor } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { server } from '@/test/mocks/server';
@@ -110,6 +110,23 @@ describe('AdministrativoSubjects', () => {
     expect(await screen.findByText('Histología')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Reactivar' })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Dar de baja' })).not.toBeInTheDocument();
+  });
+
+  it('shows the program of each subject and Sin carrera when it has none', async () => {
+    server.use(
+      http.get(`${API}/subjects`, () =>
+        HttpResponse.json([
+          subjectFixture({ id: 1, code: 'MAT1', name: 'Matemática I', programNames: ['Enfermería', 'Kinesiología'] }),
+          subjectFixture({ id: 2, code: 'FIS1', name: 'Física I', programNames: [] }),
+        ]),
+      ),
+    );
+    renderWithProviders(<AdministrativoSubjects />, { route: '/administrativo/gestion-academica' });
+
+    const table = await screen.findByRole('table');
+    expect(within(table).getByRole('columnheader', { name: /Carrera/ })).toBeInTheDocument();
+    expect(within(within(table).getByText('Matemática I').closest('tr')).getByText('Enfermería, Kinesiología')).toBeInTheDocument();
+    expect(within(within(table).getByText('Física I').closest('tr')).getByText('Sin carrera')).toBeInTheDocument();
   });
 
   it('has no accessibility violations in the bank table', async () => {

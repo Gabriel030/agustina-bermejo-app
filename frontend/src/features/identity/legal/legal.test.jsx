@@ -301,10 +301,17 @@ describe('legal documents pages', () => {
     renderPublic(<TermsPage />, '/legal/terminos');
 
     expect(screen.getByRole('heading', { level: 1, name: 'Términos y condiciones' })).toBeInTheDocument();
-    expect(screen.getByRole('note')).toHaveTextContent('BORRADOR: debe revisarlo un abogado antes de publicarse.');
+    expect(screen.getByRole('note')).toHaveTextContent('BORRADOR: texto modelo, falta la validación legal (C4). Debe revisarlo un abogado antes de darlo por definitivo.');
     expect(await screen.findByText('Versión 2026-11-01')).toBeInTheDocument();
     expect(screen.getByText('Contenido')).toBeInTheDocument();
     expect(screen.getAllByText('[Razón social]').length).toBeGreaterThan(0);
+  });
+
+  it('privacyDescribesPromotionalConsentAsOptIn', () => {
+    renderPublic(<PrivacyPage />, '/legal/privacidad');
+
+    expect(screen.getByRole('heading', { name: '3 bis. Novedades y promociones' })).toBeInTheDocument();
+    expect(screen.getByText(/si lo activás vos en Mi perfil/)).toBeInTheDocument();
   });
 
   it('rendersThePrivacyThirdPartiesTable', async () => {

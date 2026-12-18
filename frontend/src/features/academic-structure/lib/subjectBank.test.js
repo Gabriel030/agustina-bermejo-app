@@ -12,12 +12,9 @@ describe('subjectBank', () => {
   it('labels a subject without program as having no program and joins several programs', () => {
     const rows = buildSubjectBankRows({
       subjects: [
-        { id: 1, code: 'A', name: 'A', status: 'ACTIVE', weeklyHours: 2, weeklyHoursLab: null },
-        { id: 2, code: 'B', name: 'B', status: 'DRAFT', weeklyHours: 3, weeklyHoursLab: 1 },
+        { id: 1, code: 'A', name: 'A', status: 'ACTIVE', weeklyHours: 2, weeklyHoursLab: null, programNames: ['Alfa', 'Zeta'], activeSectionCount: 4 },
+        { id: 2, code: 'B', name: 'B', status: 'DRAFT', weeklyHours: 3, weeklyHoursLab: 1, programNames: [] },
       ],
-      programs: [{ id: 5, name: 'Zeta' }, { id: 6, name: 'Alfa' }],
-      programSubjectsByProgramId: { 5: [{ subjectId: 1 }], 6: [{ subjectId: 1 }] },
-      activeSectionCounts: { 1: 4 },
       schemes: [],
     });
 

@@ -20,7 +20,7 @@ function LegalDocumentPage({ type }) {
         className="flex w-full max-w-[760px] items-center gap-2.5 rounded-control bg-warning-bg px-3.5 py-3 text-size-13 font-semibold text-warning-ink"
       >
         <AlertTriangle className="size-4 shrink-0" aria-hidden="true" />
-        <span>BORRADOR: debe revisarlo un abogado antes de publicarse.</span>
+        <span>BORRADOR: texto modelo, falta la validación legal (C4). Debe revisarlo un abogado antes de darlo por definitivo.</span>
       </div>
       <div className="grid w-full max-w-[760px] grid-cols-1 gap-6 lg:grid-cols-[200px_minmax(0,1fr)]">
         <DocumentToc sections={content.sections} />
