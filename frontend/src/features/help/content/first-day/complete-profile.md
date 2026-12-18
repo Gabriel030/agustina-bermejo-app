@@ -50,7 +50,7 @@ Muestra los documentos legales que aceptaste y las «Novedades por correo».
 ## Reglas
 
 - «Nombre» y «Apellido» no se pueden cambiar desde Mi perfil.
-- Cambiar el documento o el email pide tu contraseña actual.
+- Cambiar el documento o el email pide tu contraseña actual. Si tu cuenta ingresa con Google y no tiene contraseña, pide volver a ingresar con Google.
 - El documento nuevo se actualiza en el momento. El email nuevo no rige hasta que lo confirmes (ver «Cambiar el email de la cuenta»).
 - La foto tiene que ser JPG o PNG y no pasar los 5 MB.
 - La contraseña nueva tiene al menos 8 caracteres, una mayúscula y un número.

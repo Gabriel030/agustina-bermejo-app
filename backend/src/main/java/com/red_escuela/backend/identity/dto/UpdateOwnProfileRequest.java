@@ -8,7 +8,8 @@ import jakarta.validation.constraints.Email;
 public record UpdateOwnProfileRequest(
         @Email String email, String telefono, String sexo, String dni, DocumentType documentType, String street, String number, String floor,
         String city, String state, String postalCode, String country,
-        @Schema(requiredMode = Schema.RequiredMode.NOT_REQUIRED) String currentPassword) {
+        @Schema(requiredMode = Schema.RequiredMode.NOT_REQUIRED) String currentPassword,
+        @Schema(requiredMode = Schema.RequiredMode.NOT_REQUIRED) String googleIdToken) {
 
     public UpdateOwnProfileRequest {
         RequestLimits.requireMaxLength("email", email, 254);
@@ -23,11 +24,19 @@ public record UpdateOwnProfileRequest(
         RequestLimits.requireMaxLength("postalCode", postalCode, 20);
         RequestLimits.requireMaxLength("country", country, 100);
         RequestLimits.requireMaxLength("currentPassword", currentPassword, 128);
+        RequestLimits.requireMaxLength("googleIdToken", googleIdToken, 4096);
+    }
+
+    public UpdateOwnProfileRequest(String email, String telefono, String sexo, String dni, DocumentType documentType,
+                                   String street, String number, String floor, String city, String state,
+                                   String postalCode, String country, String currentPassword) {
+        this(email, telefono, sexo, dni, documentType, street, number, floor, city, state, postalCode, country,
+                currentPassword, null);
     }
 
     public UpdateOwnProfileRequest(String email, String telefono, String sexo, String dni, DocumentType documentType,
                                    String street, String number, String floor, String city, String state,
                                    String postalCode, String country) {
-        this(email, telefono, sexo, dni, documentType, street, number, floor, city, state, postalCode, country, null);
+        this(email, telefono, sexo, dni, documentType, street, number, floor, city, state, postalCode, country, null, null);
     }
 }

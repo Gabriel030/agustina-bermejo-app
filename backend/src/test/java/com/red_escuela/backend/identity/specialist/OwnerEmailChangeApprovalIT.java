@@ -149,7 +149,7 @@ class OwnerEmailChangeApprovalIT extends AbstractIntegrationTest {
     void ownChangeKeepsCurrentFlow() {
         Person owner = persistPerson("owner-d", true);
 
-        emailChangeRequester.requestOwnChange(owner, "owner-d-new@example.com", PASSWORD);
+        emailChangeRequester.requestOwnChange(owner, "owner-d-new@example.com", PASSWORD, null);
 
         EmailVerificationToken token = singleTokenOf(owner);
         assertThat(token.isAwaitingOwnerApproval()).isFalse();
@@ -163,7 +163,7 @@ class OwnerEmailChangeApprovalIT extends AbstractIntegrationTest {
     @Test
     void approvalOfANonAwaitingTokenIsRejected() {
         Person owner = persistPerson("owner-e", true);
-        emailChangeRequester.requestOwnChange(owner, "owner-e-new@example.com", PASSWORD);
+        emailChangeRequester.requestOwnChange(owner, "owner-e-new@example.com", PASSWORD, null);
 
         assertThatThrownBy(() -> ownerEmailChangeApprover.approve(singleTokenOf(owner))).isInstanceOf(InvalidEmailVerificationTokenException.class);
     }

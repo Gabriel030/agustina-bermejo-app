@@ -30,7 +30,7 @@ public class OwnProfileUpdateTransaction {
         Person person = currentPersonService.resolveCurrentPerson();
 
         if (request.email() != null) {
-            emailChangeRequester.requestOwnChange(person, request.email(), request.currentPassword());
+            emailChangeRequester.requestOwnChange(person, request.email(), request.currentPassword(), request.googleIdToken());
         }
         if (request.telefono() != null) {
             person.setPhoneNumber(request.telefono());
@@ -39,7 +39,7 @@ public class OwnProfileUpdateTransaction {
             person.setSex(request.sexo());
         }
         if (request.dni() != null && !request.dni().isBlank()) {
-            ownDocumentChanger.changeDocument(person, request.documentType(), request.dni(), request.currentPassword());
+            ownDocumentChanger.changeDocument(person, request.documentType(), request.dni(), request.currentPassword(), request.googleIdToken());
         }
 
         var address = person.getAddress();
