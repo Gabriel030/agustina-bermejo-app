@@ -33,6 +33,10 @@ export function stateLabel(enabled) {
   return enabled ? 'Activo' : 'Inactivo';
 }
 
+export function switchStateLabel(enabled) {
+  return enabled ? 'Activado' : 'Desactivado';
+}
+
 export function buildChangeRows(entry) {
   const next = !entry.enabled;
   return [

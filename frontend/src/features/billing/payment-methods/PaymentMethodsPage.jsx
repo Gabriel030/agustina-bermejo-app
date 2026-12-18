@@ -36,7 +36,7 @@ function SettingsContent({ settings, isDirector, onRefresh }) {
       {isDirector && (
         <TabsList variant="line">
           <TabsTrigger value="methods">Medios</TabsTrigger>
-          <TabsTrigger value="audit">Auditoría</TabsTrigger>
+          <TabsTrigger value="audit">Historial de cambios</TabsTrigger>
         </TabsList>
       )}
       <TabsContent value="methods" className="flex flex-col gap-4">
