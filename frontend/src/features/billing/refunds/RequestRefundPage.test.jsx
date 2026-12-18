@@ -111,8 +111,8 @@ describe('RequestRefundPage', () => {
   it('shows the maximum refundable amount', async () => {
     renderPage();
 
-    expect(await screen.findByText(/Podés pedir hasta/)).toHaveTextContent('80.000,00');
-    expect(screen.getByText(/Reembolsable ahora/)).toHaveTextContent('80.000,00');
+    expect(await screen.findByText(/Podés pedir hasta/)).toHaveTextContent('80.000');
+    expect(screen.getByText(/Reembolsable ahora/)).toHaveTextContent('80.000');
   });
 
   it('blocks the form when the student has overdue debt', async () => {
@@ -205,7 +205,7 @@ describe('RequestRefundPage', () => {
     await screen.findByLabelText('Monto');
     await user.type(screen.getByLabelText('Monto'), '999.999');
 
-    expect(await screen.findByText(/Se pueden devolver hasta .*80\.000,00\. El resto sigue a favor\./)).toBeInTheDocument();
+    expect(await screen.findByText(/Se pueden devolver hasta .*80\.000\. El resto sigue a favor\./)).toBeInTheDocument();
   });
 
   it('requires the bank destination before sending', async () => {

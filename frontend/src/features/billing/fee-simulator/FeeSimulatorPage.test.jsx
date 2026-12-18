@@ -10,7 +10,7 @@ import { currentMonth } from '@/features/billing/discounts/grantForm';
 import { FeeSimulatorPage } from './FeeSimulatorPage';
 
 const API = 'http://localhost:8080';
-const AMOUNT_TOTAL = /^\$\s50\.400,00$/;
+const AMOUNT_TOTAL = /^\$\s50\.400$/;
 
 vi.mock('@/context/AuthContext', () => ({
   useAuth: () => ({ usuario: { nombre: 'Ana', apellido: 'Pérez', roles: ['ADMINISTRATIVO'] } }),

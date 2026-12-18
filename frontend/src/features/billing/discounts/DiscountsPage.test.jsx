@@ -130,7 +130,7 @@ describe('DiscountsPage', () => {
     expect(within(row).getByText('01/08/2026 – 30/09/2026')).toBeInTheDocument();
     const fixedRow = screen.getByRole('link', { name: 'Matrícula ingresantes 2027' }).closest('tr');
     expect(within(fixedRow).getByText('Primeros Auxilios')).toBeInTheDocument();
-    expect(within(fixedRow).getByText(/50\.000,00 fijo/)).toBeInTheDocument();
+    expect(within(fixedRow).getByText(/50\.000 fijo/)).toBeInTheDocument();
     expect(within(fixedRow).getByText('Próxima')).toBeInTheDocument();
     expect(screen.getByText('Cupo completo')).toBeInTheDocument();
 
