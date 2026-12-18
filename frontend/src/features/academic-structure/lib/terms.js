@@ -40,6 +40,17 @@ export const TERM_ACTIONS = {
   },
 };
 
+export function enrollmentModeOf(term) {
+  if (term.enrollmentOverride === 'OPEN') return 'manualOpen';
+  if (term.enrollmentOverride === 'CLOSED') return 'manualClosed';
+  return 'window';
+}
+
+export function enrollmentWindowLabel(term) {
+  if (!term.enrollmentStart || !term.enrollmentEnd) return null;
+  return `Ventana ${formatTermDate(term.enrollmentStart)} → ${formatTermDate(term.enrollmentEnd)}`;
+}
+
 export function termTypeLabel(type) {
   return TERM_TYPE_LABELS[type] ?? type;
 }

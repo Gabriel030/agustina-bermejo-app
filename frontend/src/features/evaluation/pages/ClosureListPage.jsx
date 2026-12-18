@@ -12,6 +12,8 @@ import { useClosureList, useClosureTerms } from '../hooks/useClosureList';
 import { buildClosureListColumns } from '../components/closureListColumns';
 import { CLOSURE_KPIS, CLOSURE_LIST_PAGE_SIZE, CLOSURE_LIST_STATUS, closureSheetPath } from '../lib/closureList';
 
+const PAGE_DESCRIPTION = 'Notas finales de cada comisión: revisalas y aprobá el cierre.';
+
 function readFilters(searchParams) {
   const status = searchParams.get('status');
   const page = Number(searchParams.get('page'));
@@ -73,7 +75,7 @@ export function ClosureListPage({ role }) {
 
   if (isError && !data) {
     return (
-      <PageContainer title="Cierres de comisión" description="Comisiones listas para cerrar y las que todavía tienen notas pendientes.">
+      <PageContainer title="Cierres de comisión" description={PAGE_DESCRIPTION}>
         <LoadErrorState error={error} resource="los cierres de comisión" onRetry={refetch} distinguishForbidden />
       </PageContainer>
     );
@@ -98,7 +100,7 @@ export function ClosureListPage({ role }) {
   );
 
   return (
-    <PageContainer title="Cierres de comisión" description="Comisiones listas para cerrar y las que todavía tienen notas pendientes.">
+    <PageContainer title="Cierres de comisión" description={PAGE_DESCRIPTION}>
       <KpiSegmentedGroup label="Filtrar por estado del cierre" className="max-sm:flex max-sm:overflow-x-auto">
         {CLOSURE_KPIS.map((kpi) => (
           <KpiFilterChip
