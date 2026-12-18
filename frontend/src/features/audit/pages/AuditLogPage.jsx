@@ -1,30 +1,41 @@
 import { useState } from 'react';
+import { FolderOpen } from 'lucide-react';
 import { DataTable } from '@/components/table/DataTable';
 import { PageContainer } from '@/components/PageContainer';
 import { Card } from '@/components/Card';
 import { EmptyState } from '@/components/EmptyState';
-import { LoadErrorState } from '@/components/LoadErrorState';
-import { Paginador } from '@/components/Paginador';
-import { Skeleton } from '@/components/Skeleton';
+import { InfoTip } from '@/components/InfoTip';
+import { TableToolbar } from '@/components/table/TableToolbar';
 import { StatusPill } from '@/components/StatusPill';
 import { Button } from '@/components/ui/button';
 import { useDebouncedValue } from '@/hooks/useDebouncedValue';
-import { auditActionLabel, auditActionTone, auditEntityLabel, auditRoleLabel, auditRoleTone } from '@/features/audit/lib/auditLabels';
+import { AUDIT_ACTION_CODES, AUDIT_ROLE_CODES, auditActionLabel, auditActionTone, auditEntityLabel, auditReasonLabel, auditRoleLabel } from '@/features/audit/lib/auditLabels';
 import { formatDate } from '@/lib/billing';
 import { auditActorName } from '@/features/audit/lib/auditPayload';
 import { AuditDetailSheet } from '@/features/audit/components/AuditDetailSheet';
-import { AuditFilters } from '@/features/audit/components/AuditFilters';
-import { actorSearchFor, actorSearchInput, EMPTY_AUDIT_FILTERS, hasAuditFilters, isAuditRangeInvalid } from '@/features/audit/lib/auditFilters';
+import { AuditFiltersPopover } from '@/features/audit/components/AuditFiltersPopover';
+import { activeAuditFilterCount, actorSearchFor, actorSearchInput, applyAuditColumnFilters, auditColumnFilters, EMPTY_AUDIT_FILTERS, hasAuditFilters, isAuditRangeInvalid } from '@/features/audit/lib/auditFilters';
 import { useAuditLog } from '@/features/audit/hooks/useAuditLog';
 
 const ACTOR_SEARCH_DEBOUNCE_MS = 300;
 
+const PAGE_HELP = (
+  <InfoTip label="Sobre la auditoría">
+    Cada cambio sensible queda registrado con quién lo hizo, cuándo y por qué. Tocá un evento para ver qué cambió.
+  </InfoTip>
+);
+
 const timeOf = (value) => (value?.includes('T') ? `${value.split('T')[1].slice(0, 5)} h` : '');
+
+const ACTOR_FACET_OPTIONS = {
+  actorRole: AUDIT_ROLE_CODES.map((value) => ({ value, label: auditRoleLabel(value) })),
+  action: AUDIT_ACTION_CODES.map((value) => ({ value, label: auditActionLabel(value) })),
+};
 
 const COLUMNS = [
   {
     id: 'occurredAt',
-    header: 'Fecha y hora',
+    header: 'Fecha',
     accessorFn: (event) => event.occurredAt,
     cell: ({ row }) => (
       <span className="whitespace-nowrap tabular-nums">
@@ -38,9 +49,11 @@ const COLUMNS = [
     id: 'actor',
     header: 'Actor',
     accessorFn: auditActorName,
+    meta: { filterable: true, filterType: 'text', filterTitle: 'actor' },
     cell: ({ row }) => (
       <span>
         {auditActorName(row.original)}
+        <span className="text-size-12 text-ink-faint md:hidden"> · {auditRoleLabel(row.original.actorRole)}</span>
         {row.original.actorPersonId && <span className="block text-size-12 text-ink-faint tabular-nums">#{row.original.actorPersonId}</span>}
       </span>
     ),
@@ -50,15 +63,16 @@ const COLUMNS = [
     id: 'actorRole',
     header: 'Rol',
     accessorFn: (event) => event.actorRole,
-    cell: ({ row }) => <StatusPill tone={auditRoleTone(row.original.actorRole)}>{auditRoleLabel(row.original.actorRole)}</StatusPill>,
+    meta: { filterable: true, filterTitle: 'rol', hideInCard: true },
+    cell: ({ row }) => <StatusPill tone="neutral">{auditRoleLabel(row.original.actorRole)}</StatusPill>,
     enableSorting: false,
   },
   {
     id: 'action',
     header: 'Acción',
     accessorFn: (event) => event.action,
+    meta: { cardTitle: true, filterable: true, filterTitle: 'acción' },
     cell: ({ row }) => <StatusPill tone={auditActionTone(row.original.action)}>{auditActionLabel(row.original.action)}</StatusPill>,
-    meta: { cardTitle: true },
     enableSorting: false,
   },
   {
@@ -77,7 +91,8 @@ const COLUMNS = [
     id: 'reason',
     header: 'Motivo',
     accessorFn: (event) => event.reason,
-    cell: ({ row }) => <span className="block max-w-60 truncate text-ink-soft md:max-w-60">{row.original.reason || '—'}</span>,
+    meta: { cardBlock: true },
+    cell: ({ row }) => <span className="block max-w-72 text-ink-soft">{auditReasonLabel(row.original.reason) || '—'}</span>,
     enableSorting: false,
   },
 ];
@@ -110,63 +125,70 @@ export function AuditLogPage({ endpoint, deniedAudience }) {
     return (
       <PageContainer title="Auditoría">
         <Card className="flex flex-1 flex-col p-12" role="alert">
-          <EmptyState icon="🔒" title="No tenés acceso a esta pantalla" description={`La auditoría está disponible solo para ${deniedAudience}.`} />
+          <EmptyState variant="forbidden" title="No tenés acceso a esta pantalla" description={`La auditoría está disponible solo para ${deniedAudience}.`} />
         </Card>
       </PageContainer>
     );
   }
 
   const totalPages = query.data ? Math.max(1, Math.ceil(query.data.totalElements / query.data.size)) : 1;
-  const events = query.data?.items ?? [];
   const filtered = hasAuditFilters(filters);
-  let body;
-  if (query.isLoading) {
-    body = (
-      <div role="status" aria-busy="true" aria-label="Cargando auditoría" className="flex flex-col gap-2 p-4">
-        {Array.from({ length: 7 }, (_, index) => (
-          <Skeleton key={index} className="h-12 w-full" />
-        ))}
-      </div>
-    );
-  } else if (query.isError) {
-    body = <LoadErrorState bare error={query.error} onRetry={query.refetch} resource="la auditoría" />;
-  } else if (!events.length) {
-    body = filtered ? (
-      <EmptyState
-        icon="🔎"
-        title="Ningún evento coincide"
-        description="Probá con otros filtros o quitá alguno para ver más resultados."
-        action={<Button className="min-h-11 md:min-h-8" type="button" variant="outline" onClick={clearFilters}>Limpiar filtros</Button>}
-      />
-    ) : (
-      <EmptyState
-        icon="🗂️"
-        title="Todavía no hay actividad registrada"
-        description="Las bajas, cambios de comisión, reseteos de clave e importaciones van a aparecer acá."
-      />
-    );
-  } else {
-    body = (
-      <>
-        <DataTable
-          columns={COLUMNS}
-          data={events}
-          getRowId={(event) => String(event.id)} onRowClick={setSelected}
-          minWidth={880}
-          emptyState={<EmptyState icon="🗂️" title="Todavía no hay actividad registrada" />}
-        />
-        <p className="px-4 pb-2 text-size-12 text-ink-faint">
-          {query.data.totalElements} {query.data.totalElements === 1 ? 'evento' : 'eventos'}
-        </p>
-        <Paginador page={page} totalPages={totalPages} onChange={setPage} />
-      </>
-    );
-  }
+  const activeCount = activeAuditFilterCount(filters);
+  const clearAction = (
+    <Button className="min-h-11 md:min-h-8" type="button" variant="outline" onClick={clearFilters}>Limpiar filtros</Button>
+  );
+  const emptyState = (
+    <EmptyState
+      icon={FolderOpen}
+      title="Todavía no hay actividad registrada"
+      description="Las bajas, cambios de comisión, reseteos de clave e importaciones van a aparecer acá."
+    />
+  );
+  const filteredEmptyState = (
+    <EmptyState
+      variant="filtered"
+      title="Ningún evento coincide"
+      description="Probá con otros filtros o quitá alguno para ver más resultados."
+      action={clearAction}
+    />
+  );
 
   return (
-    <PageContainer title="Auditoría">
-      <AuditFilters filters={filters} onChange={changeFilters} onClear={clearFilters} />
-      <Card className="p-0">{body}</Card>
+    <PageContainer title="Auditoría" titleHelp={PAGE_HELP} description="Quién hizo qué y cuándo. El registro no se puede editar.">
+      <TableToolbar
+        search={filters.actor}
+        onSearchChange={(actor) => changeFilters({ ...filters, actor })}
+        searchLabel="Buscar en la auditoría"
+        searchPlaceholder="Buscar por actor"
+        activeFilters={activeCount}
+        onClearFilters={clearFilters}
+      >
+        <AuditFiltersPopover filters={filters} onChange={changeFilters} />
+      </TableToolbar>
+      {rangeInvalid && (
+        <p role="alert" className="text-size-14 font-semibold text-danger">La fecha «Desde» no puede ser posterior a «Hasta».</p>
+      )}
+      <DataTable
+        manual
+        caption="Auditoría"
+        columns={COLUMNS}
+        data={query.data?.items}
+        getRowId={(event) => String(event.id)}
+        onRowClick={setSelected}
+        minWidth={880}
+        isLoading={query.isLoading}
+        isFetching={query.isFetching && !query.isLoading}
+        isError={query.isError}
+        onRetry={query.refetch}
+        errorMessage="No pudimos cargar la auditoría"
+        columnFilters={auditColumnFilters(filters)}
+        onColumnFiltersChange={(columnFilters) => changeFilters(applyAuditColumnFilters(filters, columnFilters))}
+        facets={ACTOR_FACET_OPTIONS}
+        pagination={{ page, totalPages, totalCount: query.data?.totalElements ?? 0 }}
+        onPageChange={setPage}
+        emptyState={filtered ? filteredEmptyState : emptyState}
+        filteredEmptyState={filteredEmptyState}
+      />
       <AuditDetailSheet event={selected} onClose={() => setSelected(null)} />
     </PageContainer>
   );

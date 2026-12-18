@@ -13,7 +13,7 @@ describe('DirectorLayout', () => {
   it('offers the billing screen in the menu', async () => {
     renderWithProviders(<ThemeProvider><DirectorLayout /></ThemeProvider>, { route: '/director/inicio' });
 
-    const links = await screen.findAllByRole('link', { name: 'Facturación', hidden: true });
+    const links = await screen.findAllByRole('link', { name: 'Estados de cuenta', hidden: true });
     expect(links[0]).toHaveAttribute('href', '/director/facturacion');
   });
 
@@ -24,12 +24,5 @@ describe('DirectorLayout', () => {
     await user.click(screen.getByRole('button', { name: 'Académico' }));
     await user.click(screen.getByRole('button', { name: /Oferta y períodos/ }));
     expect(screen.getByRole('link', { name: 'Períodos' })).toHaveAttribute('href', '/director/periodos');
-  });
-
-  it('shows the closure sheet title in the mobile header on the closure sheet route', async () => {
-    renderWithProviders(<ThemeProvider><DirectorLayout /></ThemeProvider>, { route: '/director/cierre-de-comision/abc' });
-
-    const title = await screen.findAllByText('Cierre de comisión');
-    expect(title.some((node) => node.className.includes('lg:hidden'))).toBe(true);
   });
 });

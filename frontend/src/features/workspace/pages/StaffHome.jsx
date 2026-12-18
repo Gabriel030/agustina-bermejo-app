@@ -1,5 +1,6 @@
+import { ExamBoardsAttentionCard } from '@/features/workspace/components/ExamBoardsAttentionCard';
 import { RoleHome } from '@/features/workspace/pages/RoleHome';
-import { useAdministrativeHomeCards, useDirectorHomeCards, usePreceptorHomeCards } from '@/features/workspace/hooks/useStaffHomeCards';
+import { useAdministrativeHomeCards, useDirectorHomeCards, usePreceptorExamBoardsAttention, usePreceptorHomeCards } from '@/features/workspace/hooks/useStaffHomeCards';
 import { useTeacherHomeCards } from '@/features/workspace/hooks/useTeacherHomeCards';
 import { useUpcomingEvents } from '@/features/workspace/hooks/useUpcomingEvents';
 
@@ -16,9 +17,19 @@ export function SubdirectorInicio() {
 }
 
 export function PreceptorInicio() {
-  return <RoleHome roleLabel="Preceptor" riskRole="preceptor" cards={usePreceptorHomeCards()} upcoming={useUpcomingEvents('preceptor')} />;
+  const examBoards = usePreceptorExamBoardsAttention();
+  return (
+    <RoleHome
+      roleLabel="Preceptor"
+      riskRole="preceptor"
+      cards={usePreceptorHomeCards()}
+      upcoming={useUpcomingEvents('preceptor')}
+      highlightUrgent={false}
+      attention={<ExamBoardsAttentionCard boards={examBoards} to="/preceptor/mesas-de-examen" />}
+    />
+  );
 }
 
 export function DocenteInicio() {
-  return <RoleHome roleLabel="Docente" cards={useTeacherHomeCards()} upcoming={useUpcomingEvents('docente')} />;
+  return <RoleHome roleLabel="Docente" cards={useTeacherHomeCards()} upcoming={useUpcomingEvents('docente')} highlightUrgent={false} showAllCards />;
 }

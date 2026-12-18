@@ -264,3 +264,24 @@ describe('StaffRegularCertificates', () => {
     expect(await screen.findByText('No pudimos cargar los pedidos')).toBeInTheDocument();
   });
 });
+
+describe('StaffRegularCertificates pagination', () => {
+  it('paginates the pending requests by 10 with the shown range', async () => {
+    mockLists({ requests: Array.from({ length: 30 }, (_, index) => request({ id: index + 1, studentName: `Alumno ${index + 1}` })) });
+    renderScreen();
+
+    expect(await screen.findByText('Mostrando 1–10 de 30')).toBeInTheDocument();
+    expect(screen.queryByText('Alumno 30')).not.toBeInTheDocument();
+  });
+
+  it('paginates the issued certificates by 10 with the shown range', async () => {
+    mockLists({ certificates: Array.from({ length: 30 }, (_, index) => certificate({ id: index + 1, studentName: `Egresado ${index + 1}` })) });
+    renderScreen();
+
+    await userEvent.click(await screen.findByRole('tab', { name: 'Emitidas' }));
+
+    expect(await screen.findByText('Mostrando 1–10 de 30')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: /Siguiente/ }));
+    expect(await screen.findByText('Mostrando 11–20 de 30')).toBeInTheDocument();
+  });
+});

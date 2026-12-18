@@ -30,4 +30,12 @@ describe('Stepper', () => {
     const { container } = render(<Stepper pasos={pasos} pasoActual="b" />);
     expect(container.querySelector('.bg-success.h-full')).toHaveClass('duration-(--dur-slow)', 'ease-(--ease-out)');
   });
+
+  it('renders a compact single-line variant with the number beside the label', () => {
+    const { container } = render(<Stepper pasos={pasos} pasoActual="a" compact />);
+    expect(screen.getByRole('button', { name: /Cambios/ })).toHaveAttribute('aria-current', 'step');
+    expect(container.querySelector('.ring-4')).toBeNull();
+    expect(container.firstChild).toHaveClass('flex', 'items-center');
+    expect(container.querySelectorAll('button')).toHaveLength(3);
+  });
 });

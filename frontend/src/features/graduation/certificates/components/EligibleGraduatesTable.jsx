@@ -6,7 +6,13 @@ import { StatusPill } from '@/components/StatusPill';
 import { EmptyState } from '@/components/EmptyState';
 import { DataTable } from '@/components/table/DataTable';
 import { formatearFecha } from '@/lib/comisiones';
-import { eligibleKey, eligibleStatusOf, isSelectable } from '@/features/graduation/certificates/lib/staffGraduationCertificates';
+import {
+  KIND_OPTIONS,
+  eligibleKey,
+  eligibleStatusOf,
+  isSelectable,
+  kindLabelOf,
+} from '@/features/graduation/certificates/lib/staffGraduationCertificates';
 
 const DASH = '—';
 
@@ -34,22 +40,29 @@ function eligibleColumns({ selected, canSelectMore, onToggle, onPreview, onIssue
       id: 'student',
       header: 'Alumno',
       accessorFn: (row) => row.studentFullName,
-      enableSorting: false,
       meta: { cardTitle: true },
       cell: ({ row }) => <span className="font-heading text-size-14 font-semibold leading-tight text-ink">{row.original.studentFullName}</span>,
     },
     {
       id: 'title',
-      header: 'Título',
+      header: 'Carrera o curso',
       accessorFn: (row) => row.titleName,
-      enableSorting: false,
+      meta: { cardBlock: true },
       cell: ({ row }) => <span className="text-size-13 text-ink">{row.original.titleName}</span>,
+    },
+    {
+      id: 'kind',
+      header: 'Tipo',
+      accessorFn: (row) => row.kind,
+      enableSorting: false,
+      meta: { filterable: true, filterOptions: KIND_OPTIONS, cardBlock: true },
+      cell: ({ row }) => <StatusPill tone="neutral">{kindLabelOf(row.original.kind)}</StatusPill>,
     },
     {
       id: 'graduationDate',
       header: 'Egreso',
       accessorFn: (row) => row.graduationDate,
-      meta: { headerClassName: 'whitespace-nowrap' },
+      meta: { headerClassName: 'whitespace-nowrap', cardBlock: true },
       cell: ({ row }) => <span className="text-size-13 text-ink">{formatearFecha(row.original.graduationDate) ?? DASH}</span>,
     },
     {
@@ -57,9 +70,14 @@ function eligibleColumns({ selected, canSelectMore, onToggle, onPreview, onIssue
       header: 'Estado',
       accessorFn: (row) => eligibleStatusOf(row.status).label,
       enableSorting: false,
+      meta: { cardBlock: true },
       cell: ({ row }) => {
         const status = eligibleStatusOf(row.original.status);
-        return <StatusPill tone={status.tone}>{status.label}</StatusPill>;
+        return (
+          <StatusPill tone={status.tone} icon={status.icon}>
+            {status.label}
+          </StatusPill>
+        );
       },
     },
     {
@@ -85,13 +103,17 @@ function eligibleColumns({ selected, canSelectMore, onToggle, onPreview, onIssue
   ];
 }
 
-export function EligibleGraduatesTable({ rows, query, isLoading, isError, onRetry, selected, canSelectMore, onToggle, onPreview, onIssue }) {
+export function EligibleGraduatesTable({ rows, query, isLoading, isError, onRetry, selected, canSelectMore, onToggle, onPreview, onIssue, pagination, onPageChange, columnFilters, onColumnFiltersChange }) {
   const columns = useMemo(
     () => eligibleColumns({ selected, canSelectMore, onToggle, onPreview, onIssue }),
     [selected, canSelectMore, onToggle, onPreview, onIssue],
   );
   return (
     <DataTable
+      pagination={pagination}
+      onPageChange={onPageChange}
+      columnFilters={columnFilters}
+      onColumnFiltersChange={onColumnFiltersChange}
       columns={columns}
       data={rows}
       getRowId={eligibleKey}
@@ -103,6 +125,7 @@ export function EligibleGraduatesTable({ rows, query, isLoading, isError, onRetr
         <EmptyState
           title="No hay egresados para mostrar"
           description={query ? 'Probá con otro nombre o documento.' : 'Cuando un alumno cumpla los requisitos de egreso, aparece acá.'}
+          variant={query ? 'filtered' : 'initial'}
         />
       }
     />

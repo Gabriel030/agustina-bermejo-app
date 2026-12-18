@@ -1,5 +1,5 @@
 import { useMyModules } from '@/hooks/useMyModules';
-import { useConfigsPendientes, useClosureList, useMesas } from '@/features/evaluation';
+import { useConfigsPendientes, useClosureList, useGradePublicationSummary, useMesas } from '@/features/evaluation';
 import { useEgresosPendientes, useEgresosPorVerificar, usePendingRegularRequests } from '@/features/graduation';
 import { useExcepcionesPendientes, usePendingApplications, useWaitlists } from '@/features/enrollment';
 import { useAuthorizationRequests } from '@/features/billing';
@@ -8,6 +8,10 @@ import { useAlumnos } from '@/features/identity';
 import { useJustificacionesPendientes, useSolicitudesPendientes } from '@/features/attendance';
 import { formatearFecha } from '@/lib/comisiones';
 import { oldestAgeDays, toCard, upcomingBoards } from '@/features/workspace/lib/homeCards';
+import { ATTENTION_LIMIT, boardsNeedingAttention } from '@/features/workspace/lib/examBoardAttention';
+import { daysSince } from '@/lib/aprobaciones';
+
+const DELAYED_DAYS = 3;
 
 const BILLING_PENDING_SEARCH = { statuses: ['PENDING'], sort: 'EXPIRES_ON', descending: false, page: 0, size: 50 };
 const CLOSURES_WAITING = { status: 'TEACHER_CONFIRMED', termId: '', q: '', page: 1 };
@@ -43,6 +47,7 @@ export function useDirectorHomeCards() {
   const exceptions = useExcepcionesPendientes();
   const closures = useClosureList(CLOSURES_WAITING);
   const boards = useMesas('SCHEDULED');
+  const gradeInbox = useGradePublicationSummary();
   const authorizations = useAuthorizationRequests(BILLING_PENDING_SEARCH, { enabled: modules.billingEnabled });
 
   const approvalRows = [
@@ -65,6 +70,15 @@ export function useDirectorHomeCards() {
         rows: approvalRows,
       }),
     ),
+    ...(gradeInbox.data?.enabled === true
+      ? [
+          toCard(
+            { id: 'gradePublication', title: 'Notas por publicar', icon: 'inbox', to: '/director/aprobaciones/notas-por-publicar', unit: 'pendientes', tip: 'Evaluaciones que los docentes enviaron a autorización y esperan que las publiques o las devuelvas.' },
+            [gradeInbox],
+            () => ({ count: gradeInbox.data.pendingCount, ageDays: null }),
+          ),
+        ]
+      : []),
     closuresCard({ id: 'closures', title: 'Cierres sin acta', icon: 'lock', to: '/director/cierres-de-comision?status=TEACHER_CONFIRMED', unit: 'pendientes', tip: 'Comisiones confirmadas por el docente que esperan el acta de cierre.' }, closures),
     listCard({ id: 'exceptions', title: 'Excepciones elevadas', icon: 'alert', to: '/director/aprobaciones/excepciones?status=PENDING', unit: 'pendientes', tip: 'Excepciones que Secretaría elevó a Dirección para decidir.' }, exceptions, 'requestedAt'),
     toCard(
@@ -83,10 +97,21 @@ export function useDirectorHomeCards() {
   return cards;
 }
 
-function attendanceCards(role, justifications, attendanceChanges) {
+function delayedFoot(items, dateField) {
+  const delayed = items.filter((item) => (daysSince(item[dateField]) ?? 0) > DELAYED_DAYS).length;
+  return delayed > 0 ? `${delayed} con más de ${DELAYED_DAYS} días` : null;
+}
+
+function attendanceCards(role, justifications, attendanceChanges, { compact = false } = {}) {
+  const justificationCard = pagedCard({ id: 'justifications', title: 'Justificaciones', icon: 'clip', to: `/${role}/solicitudes-de-asistencia?tab=justificaciones`, unit: 'pendientes', tip: 'Justificaciones de inasistencia que esperan revisión.' }, justifications, 'classDate');
+  const changesCard = listCard({ id: 'attendanceChanges', title: 'Cambios de asistencia', icon: 'userCheck', to: `/${role}/solicitudes-de-asistencia?tab=correcciones`, unit: 'pendientes', tip: 'Cambios de asistencia pedidos por docentes que esperan aprobación.' }, attendanceChanges, 'createdAt');
+  if (!compact) return [justificationCard, changesCard];
+  const justificationItems = justifications.data?.items ?? [];
   return [
-    pagedCard({ id: 'justifications', title: 'Justificaciones', icon: 'clip', to: `/${role}/solicitudes-de-asistencia?tab=justificaciones`, unit: 'pendientes', tip: 'Justificaciones de inasistencia que esperan revisión.' }, justifications, 'classDate'),
-    listCard({ id: 'attendanceChanges', title: 'Cambios de asistencia', icon: 'userCheck', to: `/${role}/solicitudes-de-asistencia?tab=correcciones`, unit: 'pendientes', tip: 'Cambios de asistencia pedidos por docentes que esperan aprobación.' }, attendanceChanges, 'createdAt'),
+    justificationCard.state === 'ready'
+      ? { ...justificationCard, linkLabel: 'Ver solicitudes', tone: 'neutral', foot: delayedFoot(justificationItems, 'classDate') }
+      : justificationCard,
+    { ...changesCard, compact: true },
   ];
 }
 
@@ -115,13 +140,20 @@ export function usePreceptorHomeCards() {
   const waitlists = useWaitlists({ withFreeSeat: true, page: 0 });
 
   return [
-    ...attendanceCards('preceptor', justifications, attendanceChanges),
-    listCard({ id: 'applications', title: 'Solicitudes de ingreso', icon: 'userPlus', to: '/preceptor/solicitudes-de-ingreso', unit: 'pendientes', tip: 'Postulantes con solicitud de ingreso sin resolver.' }, applications, 'requestedAt'),
-    pagedCard({ id: 'documents', title: 'Documentación pendiente', icon: 'file', to: '/preceptor/alumnos?documentacion=pendiente', unit: 'alumnos', tip: 'Alumnos activos a los que les falta algún documento obligatorio.' }, documents, null),
+    ...attendanceCards('preceptor', justifications, attendanceChanges, { compact: true }),
+    { ...listCard({ id: 'applications', title: 'Solicitudes de ingreso', icon: 'userPlus', to: '/preceptor/solicitudes-de-ingreso', unit: 'pendientes', tip: 'Postulantes con solicitud de ingreso sin resolver.' }, applications, 'requestedAt'), compact: true },
+    pagedCard({ id: 'documents', title: 'Documentación pendiente', icon: 'file', to: '/preceptor/alumnos?documentacion=pendiente', unit: 'alumnos', support: 'Les falta al menos un documento', linkLabel: 'Ver en el padrón', tip: 'Alumnos activos a los que les falta algún documento obligatorio.' }, documents, null),
     toCard(
-      { id: 'waitlists', title: 'Listas de espera con cupo libre', icon: 'seat', to: '/preceptor/inscripciones/listas-de-espera?withFreeSeat=true', unit: 'listas', tip: 'Comisiones y cursos con lugar libre y personas esperando: hay que promover a alguien.' },
+      { id: 'waitlists', title: 'Listas de espera con cupo libre', icon: 'seat', compact: true, to: '/preceptor/inscripciones/listas-de-espera?withFreeSeat=true', unit: 'listas', tip: 'Comisiones y cursos con lugar libre y personas esperando: hay que promover a alguien.' },
       [waitlists],
       () => ({ count: waitlists.data?.totalElements ?? waitlists.data?.items?.length ?? 0, ageDays: null }),
     ),
   ];
+}
+
+export function usePreceptorExamBoardsAttention() {
+  const boards = useMesas('SCHEDULED');
+  if (boards.isError) return { state: boards.error?.status === 403 ? 'forbidden' : 'error', items: [] };
+  if (boards.isLoading) return { state: 'loading', items: [] };
+  return { state: 'ready', items: boardsNeedingAttention(boards.data ?? []).slice(0, ATTENTION_LIMIT) };
 }

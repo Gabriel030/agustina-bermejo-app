@@ -35,6 +35,31 @@ describe('AlumnoInicio — identidad y KPIs', () => {
     expect(await screen.findByText('Alumno regular')).toBeInTheDocument();
   });
 
+  it('hidesTheRegularityPillAndShowsAnActionableNoticeNamingTheFreeSubject', async () => {
+    mountHome(
+      ...studentHomeHandlers({
+        sectionEnrollments: [
+          sectionEnrollment({ id: 1, subjectName: 'Álgebra', status: 'IN_PROGRESS' }),
+          sectionEnrollment({ id: 2, subjectName: 'Sistemas Operativos', status: 'IN_PROGRESS' }),
+        ],
+        regularity: { institutionallyRegular: false, regular: false, paymentStanding: 'VERIFIED', reasons: ['FREE_IN_ACTIVE_SECTION'], kind: 'PROGRAM', enrollmentId: 1, attendanceControlled: true, billingMode: 'MONTHLY' },
+      }),
+      http.get(`${API}/me/section-enrollments/:id/attendance/risk`, ({ params }) =>
+        HttpResponse.json({ calculable: true, libre: params.id === '1', absencePercent: 40, maxAbsencePercent: 25 }),
+      ),
+    );
+    const notice = await screen.findByText('No sos alumno regular en Álgebra.');
+    expect(within(notice.parentElement).getByRole('link', { name: 'Ver asistencia' })).toHaveAttribute('href', '/alumno/mis-carreras?tab=asistencia');
+    expect(screen.queryByText('No es alumno regular')).not.toBeInTheDocument();
+  });
+
+  it('showsNoNoticeForARegularStudent', async () => {
+    mountHome(...studentHomeHandlers());
+    await screen.findByText('Alumno regular');
+    expect(screen.queryByText(/No sos alumno regular/)).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Ver asistencia' })).not.toBeInTheDocument();
+  });
+
   it('showsActiveSubjectsAndCreditsFromTheRealProgress', async () => {
     mountHome(
       ...studentHomeHandlers({
@@ -94,13 +119,16 @@ describe('AlumnoInicio — Mis materias', () => {
     expect(within(rows[1]).getByText('Lun y Mié 19:00–21:00')).toBeInTheDocument();
   });
 
-  it('rendersTheSameSubjectsAsCardsForNarrowScreens', async () => {
+  it('rendersShortSubjectCardsWithoutScheduleAndTeacherForNarrowScreens', async () => {
     vi.spyOn(window, 'matchMedia').mockImplementation(() => ({ matches: true, addEventListener() {}, removeEventListener() {} }));
     mountHome(...studentHomeHandlers({ sectionEnrollments: [sectionEnrollment()] }));
     expect(await screen.findByRole('link', { name: 'Bases de Datos' })).toBeInTheDocument();
     expect(screen.queryByRole('table')).not.toBeInTheDocument();
-    expect(screen.getByText('Marcos Giménez')).toBeInTheDocument();
-    expect(screen.getByText('Docente')).toBeInTheDocument();
+    expect(screen.getByText('Comisión')).toBeInTheDocument();
+    expect(screen.getByText('Estado')).toBeInTheDocument();
+    expect(screen.queryByText('Marcos Giménez')).not.toBeInTheDocument();
+    expect(screen.queryByText('Docente')).not.toBeInTheDocument();
+    expect(screen.queryByText('Horario')).not.toBeInTheDocument();
   });
 
   it('showsAnEmptyStateWithAPathToTheStudyPlan', async () => {

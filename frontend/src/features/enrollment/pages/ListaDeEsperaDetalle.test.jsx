@@ -71,7 +71,7 @@ describe('ListaDeEsperaDetalle', () => {
   it('hides actions for preceptor', async () => {
     renderDetail('preceptor');
 
-    expect(await screen.findByText(/Modo solo lectura/)).toBeInTheDocument();
+    expect(await screen.findByText(/Solo lectura\./)).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /Acciones para/ })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /Promover/ })).not.toBeInTheDocument();
   });
@@ -80,7 +80,7 @@ describe('ListaDeEsperaDetalle', () => {
     renderDetail('administrativo');
 
     await screen.findByText('Matías Gómez');
-    expect(screen.queryByText(/Modo solo lectura/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Solo lectura\./)).not.toBeInTheDocument();
   });
 
   it('shows skipped reason tooltip', async () => {

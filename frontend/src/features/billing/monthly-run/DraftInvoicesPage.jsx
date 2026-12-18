@@ -1,6 +1,6 @@
 import { useMemo, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { ArrowLeft, TriangleAlert } from 'lucide-react';
+import { ArrowLeft, TriangleAlert, CircleCheck } from 'lucide-react';
 import { toast } from '@/components/ui/toast-store';
 import ConfirmActionDialog from '@/components/ConfirmActionDialog';
 import { EmptyState } from '@/components/EmptyState';
@@ -162,7 +162,7 @@ export function DraftInvoicesPage() {
       {groupsQuery.isSuccess && groups.length === 0 && (
         <Card>
           <EmptyState
-            icon="✅"
+            icon={CircleCheck}
             title="No quedan borradores por revisar"
             description="Las facturas aprobadas ya las ven los alumnos en su cuenta corriente."
             action={

@@ -31,7 +31,7 @@ function detailOf(id, overrides) {
 }
 
 async function openIssuedTab(user) {
-  await user.click(screen.getByRole('tab', { name: 'Emitidos' }));
+  await user.click(screen.getByRole('button', { name: /^Emitidos/ }));
 }
 
 async function openDetail(user, name) {
@@ -102,7 +102,8 @@ describe('StaffGraduationCertificates · Emitidos', () => {
     renderPage();
     await openIssuedTab(user);
     await screen.findByText('Pérez, Camila');
-    await user.selectOptions(screen.getByRole('combobox', { name: 'Filtrar por estado' }), 'REVOKED');
+    await user.click(screen.getByRole('button', { name: 'Filtrar por Estado' }));
+    await user.click(screen.getByRole('checkbox', { name: /Emitido/ }));
 
     await waitFor(() => expect(statuses).toContain('REVOKED'));
   });

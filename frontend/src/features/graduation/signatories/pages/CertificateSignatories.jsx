@@ -1,25 +1,16 @@
 import { useState } from 'react';
-import { Lock, Plus } from 'lucide-react';
+import { Plus, Lock, PenLine } from 'lucide-react';
+import { ReadOnlyNotice } from '@/components/ReadOnlyNotice';
 import { PageContainer } from '@/components/PageContainer';
 import { Card } from '@/components/Card';
 import { EmptyState } from '@/components/EmptyState';
 import { LoadErrorState } from '@/components/LoadErrorState';
-import { Notice } from '@/components/Notice';
 import { Skeleton } from '@/components/Skeleton';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/context/AuthContext';
 import { SignatoryAccordionItem } from '@/features/graduation/signatories/components/SignatoryAccordionItem';
 import { SignatoryForm } from '@/features/graduation/signatories/components/SignatoryForm';
 import { useCertificateSignatories } from '@/features/graduation/signatories/hooks/useCertificateSignatories';
-
-function ReadOnlyNotice() {
-  return (
-    <Notice>
-      <Lock aria-hidden="true" className="mr-1.5 inline size-3.5 align-text-bottom" />
-      <b className="font-bold">Solo lectura.</b> Los firmantes los administra el Director.
-    </Notice>
-  );
-}
 
 export function CertificateSignatories() {
   const { usuario } = useAuth();
@@ -56,7 +47,7 @@ export function CertificateSignatories() {
     if (forbidden) {
       return (
         <Card className="flex flex-1 flex-col p-12" role="alert">
-          <EmptyState icon="🔒" title="No tenés permiso para ver los firmantes" description="Pedile acceso al Director del instituto." />
+          <EmptyState icon={Lock} title="No tenés permiso para ver los firmantes" description="Pedile acceso al Director del instituto." />
         </Card>
       );
     }
@@ -67,7 +58,7 @@ export function CertificateSignatories() {
       return (
         <Card className="flex flex-1 flex-col p-8">
           <EmptyState
-            icon="✍️"
+            icon={PenLine}
             title="Todavía no hay firmantes cargados"
             description={
               isDirector
@@ -113,10 +104,10 @@ export function CertificateSignatories() {
   return (
     <PageContainer
       title="Firmantes"
-      description="Quiénes firman los certificados y constancias y qué documentos puede firmar cada uno."
+      description="Quiénes firman los certificados, las constancias y los reportes, y qué documentos puede firmar cada uno."
       action={action || undefined}
     >
-      {!isDirector && !signatories.isError && <ReadOnlyNotice />}
+      {!isDirector && !signatories.isError && <ReadOnlyNotice>Los firmantes los administra el Director.</ReadOnlyNotice>}
       {renderBody()}
     </PageContainer>
   );

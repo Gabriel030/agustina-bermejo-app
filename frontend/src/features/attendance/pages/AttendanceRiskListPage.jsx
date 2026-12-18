@@ -7,7 +7,6 @@ import { EmptyState } from '@/components/EmptyState';
 import { KpiFilterChip } from '@/components/KpiFilterChip';
 import { KpiSegmentedGroup } from '@/components/KpiSegmentedGroup';
 import { Notice } from '@/components/Notice';
-import { Paginador } from '@/components/Paginador';
 import { InfoTip } from '@/components/charts/InfoTip';
 import { DataTable } from '@/components/table/DataTable';
 import { Button } from '@/components/ui/button';
@@ -220,6 +219,8 @@ export function AttendanceRiskListPage() {
           </span>
         </div>
         <DataTable
+          pagination={{ page: filters.page, totalPages: totalPages, totalCount: total }}
+          onPageChange={(page) => updateFilters({ page })}
           columns={buildAttendanceRiskColumns(basePath)}
           data={list.data?.items}
           getRowId={(item) => String(item.enrollmentId)}
@@ -247,7 +248,6 @@ export function AttendanceRiskListPage() {
             )
           }
         />
-        <Paginador page={filters.page} totalPages={totalPages} onChange={(page) => updateFilters({ page })} />
       </Card>
     </PageContainer>
   );

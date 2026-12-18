@@ -66,7 +66,7 @@ describe('role menu manifest', () => {
 
   it('drops groups left without visible items', () => {
     const withoutAcademic = menuItemsFor('director').filter(
-      (item) => !['oferta-academica', 'gestion-academica', 'esquemas-evaluacion', 'mesas-de-examen', 'cierres-de-comision', 'solicitudes-de-asistencia', 'asistencia/en-riesgo', 'preceptores', 'periodos', 'constancias', 'constancias-por-excepcion', 'egresos', 'plantilla-de-certificados', 'firmantes'].some((slug) => item.to.endsWith(slug)),
+      (item) => !['oferta-academica', 'gestion-academica', 'esquemas-evaluacion', 'mesas-de-examen', 'cierres-de-comision', 'solicitudes-de-asistencia', 'asistencia/en-riesgo', 'preceptores', 'periodos', 'constancias', 'constancias-por-excepcion', 'egresos', 'plantilla-de-certificados', 'firmantes', 'reportes'].some((slug) => item.to.endsWith(slug)),
     );
     expect(groupMenuItems('director', withoutAcademic).map((group) => group.id)).not.toContain('academic');
   });
@@ -129,8 +129,9 @@ describe('role menu manifest', () => {
       ['Oferta y períodos', ['Oferta académica', 'Gestión académica', 'Esquemas de evaluación', 'Períodos']],
       ['Cursada', ['Mesas de examen', 'Cierres de comisión', 'Solicitudes de asistencia', 'Alumnos en riesgo', 'Preceptores']],
       ['Egresos y certificados', ['Egresos', 'Plantilla de certificados', 'Firmantes', 'Constancias', 'Emitir por excepción']],
+      ['Reportes', ['Reportes']],
     ]);
-    expect(academic.items).toHaveLength(14);
+    expect(academic.items).toHaveLength(15);
   });
 
   it('keeps the director billing and institution menus as plain ordered lists', () => {
@@ -206,8 +207,9 @@ describe('role menu manifest', () => {
 
   it('orders the administrative groups with the academic grid in the middle', () => {
     const groups = groupMenuItems('administrativo', menuItemsFor('administrativo'));
-    expect(groups.map((group) => group.id)).toEqual(['main', 'people', 'enrollment', 'crm', 'academic', 'billing', 'approvals']);
-    expect(groups.find((group) => group.id === 'billing').items).toHaveLength(8);
+    expect(groups.map((group) => group.id)).toEqual(['main', 'people', 'enrollment', 'crm', 'academic', 'billing', 'graduation']);
+    expect(groups.find((group) => group.id === 'billing').items).toHaveLength(9);
+    expect(groups.find((group) => group.id === 'billing').items.at(-1).label).toBe('Aprobaciones');
     expect(groups.find((group) => group.id === 'billing').sections).toBeUndefined();
     expect(groups.find((group) => group.id === 'enrollment').items.map((item) => item.label)).toEqual(['Solicitudes de ingreso', 'Listas de espera']);
   });
@@ -216,29 +218,43 @@ describe('role menu manifest', () => {
     const academic = groupMenuItems('administrativo', menuItemsFor('administrativo')).find((group) => group.id === 'academic');
     expect(academic.sections.map((section) => [section.label, section.items.length])).toEqual([
       ['Oferta y períodos', 3],
-      ['Cursada', 5],
-      ['Egresos y certificados', 6],
+      ['Cursada', 4],
+      ['Reportes', 1],
     ]);
-    expect(academic.items).toHaveLength(14);
+    expect(academic.items).toHaveLength(8);
     expect(academic.items.map((item) => item.to)).toEqual(academic.sections.flatMap((section) => section.items.map((item) => item.to)));
+  });
+
+  it('groups the graduation screens under Titulaciones and the preceptors under Personas for the administrative role', () => {
+    const groups = groupMenuItems('administrativo', menuItemsFor('administrativo'));
+    expect(groups.find((group) => group.id === 'graduation').label).toBe('Titulaciones');
+    expect(groups.find((group) => group.id === 'graduation').items.map((item) => item.label)).toEqual([
+      'Egresos por verificar',
+      'Egresos',
+      'Constancias',
+      'Emitir por excepción',
+      'Plantilla de certificados',
+      'Firmantes',
+    ]);
+    expect(groups.find((group) => group.id === 'people').items.map((item) => item.label)).toEqual(['Alumnos', 'Personal', 'Preceptores', 'Invitaciones', 'Comunicaciones']);
   });
 
   it('keeps the exception certificates out of the subdirector and adds the permissions link last', () => {
     const groups = groupMenuItems('subdirector', menuItemsFor('subdirector'));
     const academic = groups.find((group) => group.id === 'academic');
-    expect(academic.items).toHaveLength(12);
+    expect(academic.items).toHaveLength(13);
     expect(academic.items.map((item) => item.to)).not.toContain('/subdirector/constancias-por-excepcion');
     expect(groups.at(-1).items.map((item) => item.to)).toEqual(['/subdirector/permisos']);
   });
 
   it('drops academic sections left without visible items and the group when none remain', () => {
     const without = (slugs) => menuItemsFor('administrativo').filter((item) => !slugs.some((slug) => item.to.endsWith(`/${slug}`)));
-    const noCoursework = groupMenuItems('administrativo', without(['mesas-de-examen', 'cierres-de-comision', 'solicitudes-de-asistencia', 'asistencia/en-riesgo', 'preceptores']));
-    expect(noCoursework.find((group) => group.id === 'academic').sections.map((section) => section.label)).toEqual(['Oferta y períodos', 'Egresos y certificados']);
+    const noCoursework = groupMenuItems('administrativo', without(['mesas-de-examen', 'cierres-de-comision', 'solicitudes-de-asistencia', 'asistencia/en-riesgo']));
+    expect(noCoursework.find((group) => group.id === 'academic').sections.map((section) => section.label)).toEqual(['Oferta y períodos', 'Reportes']);
 
     const allAcademic = menuGroupSlugs('administrativo').filter((slug) => !['inicio', 'aprobaciones'].includes(slug));
     const noAcademic = groupMenuItems('administrativo', without(allAcademic));
-    expect(noAcademic.map((group) => group.id)).toEqual(['main', 'approvals']);
+    expect(noAcademic.map((group) => group.id)).toEqual(['main', 'billing']);
   });
 
   it.each(['docente', 'platform_admin'])('keeps %s as a flat list without groups and with unique entries', (role) => {
@@ -258,6 +274,8 @@ describe('role menu manifest', () => {
       'Tablero',
       'Interesados',
       'Mis tareas',
+      'Contactos',
+      'Presupuesto',
       'Reuniones informativas',
       'Oferta académica',
       'Mesas de examen',

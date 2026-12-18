@@ -169,6 +169,9 @@ Una fila por ruta. «En menú de» indica roles donde la ruta aparece como entra
 | `inscripciones/listas-de-espera` | preceptor, administrativo, subdirector, director | preceptor, administrativo, subdirector, director | students/waitlists | H |  |
 | `crm/interesados` | preceptor, administrativo, subdirector, director | preceptor, administrativo, subdirector, director | students/crm-prospects | H |  |
 | `crm/mis-tareas` | preceptor, administrativo, subdirector, director | preceptor, administrativo, subdirector, director | students/crm-prospects | H |  |
+| `crm/contactos` | preceptor, administrativo, subdirector, director | preceptor, administrativo, subdirector, director | students/crm-prospects | H |  |
+| `crm/presupuesto` | preceptor, administrativo, subdirector, director | preceptor, administrativo, subdirector, director | students/crm-budget | H |  |
+| `crm/presupuesto/:budgetId` | preceptor, administrativo, subdirector, director | — | students/crm-budget | H |  |
 | `inscripciones/listas-de-espera/:kind/:id` | preceptor, administrativo, subdirector, director | — | students/waitlists | H |  |
 | `invitaciones` | administrativo, subdirector, director | administrativo, subdirector, director | notices-and-invitations/invitations | J |  |
 | `invitaciones/:waveId` | administrativo, subdirector, director | — | notices-and-invitations/invitations | J |  |
@@ -225,6 +228,7 @@ Una fila por ruta. «En menú de» indica roles donde la ruta aparece como entra
 | `revisar-configuracion/:sectionId` | director | — | students/grades-and-evaluation | H |  |
 | `solicitudes-de-asistencia` | preceptor, administrativo, subdirector, director | preceptor, administrativo, subdirector, director | students/attendance-requests | H |  |
 | `asistencia/en-riesgo` | preceptor, administrativo, subdirector, director | preceptor, administrativo, subdirector, director | students/at-risk-students | H |  |
+| `reportes` | administrativo, subdirector, director | administrativo, subdirector, director | students/academic-reports | I |  |
 | `solicitudes-de-ingreso` | preceptor, administrativo, subdirector | preceptor, administrativo, subdirector | students/enrollment-applications | H |  |
 | `solicitudes-de-ingreso/:id` | preceptor, administrativo, subdirector | — | students/enrollment-applications | H |  |
 | `terminos-del-pago-anual` | director | director | billing/billing-pending-redesign | J |  |

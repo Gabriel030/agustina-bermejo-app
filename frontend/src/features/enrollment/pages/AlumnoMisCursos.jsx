@@ -1,5 +1,5 @@
 import { Link, useSearchParams } from 'react-router-dom';
-import { CalendarDays, ChevronRight, Plus } from 'lucide-react';
+import { BookOpen, CalendarDays, ChevronRight, Plus } from 'lucide-react';
 import { EmptyState } from '@/components/EmptyState';
 import { Card } from '@/components/Card';
 import { LoadErrorState } from '@/components/LoadErrorState';
@@ -7,9 +7,9 @@ import { PageContainer } from '@/components/PageContainer';
 import { ProgressBar } from '@/components/ProgressBar';
 import { Skeleton } from '@/components/Skeleton';
 import { StatusPill } from '@/components/StatusPill';
-import { TabCount } from '@/components/TabCount';
+import { KpiFilterChip } from '@/components/KpiFilterChip';
+import { KpiSegmentedGroup } from '@/components/KpiSegmentedGroup';
 import { Button } from '@/components/ui/button';
-import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useMisCursos } from '@/features/enrollment/hooks/useStudentEnrollment';
 import {
   describeCourseEnrollmentStatus,
@@ -81,17 +81,11 @@ export function AlumnoMisCursos() {
   }
 
   return (
-    <PageContainer title="Mis cursos">
-      <Tabs value={tab} onValueChange={changeTab}>
-        <TabsList variant="line">
-          <TabsTrigger value="en-curso">
-            En curso <TabCount count={inProgress.length} />
-          </TabsTrigger>
-          <TabsTrigger value="terminados">
-            Terminados <TabCount count={finished.length} />
-          </TabsTrigger>
-        </TabsList>
-      </Tabs>
+    <PageContainer title="Mis cursos" description="Cursos libres en los que estás inscripto.">
+      <KpiSegmentedGroup label="Estado de los cursos">
+        <KpiFilterChip variant="segmented" label="En curso" count={inProgress.length} pressed={tab === 'en-curso'} onClick={() => changeTab('en-curso')} />
+        <KpiFilterChip variant="segmented" label="Terminados" count={finished.length} pressed={tab === 'terminados'} onClick={() => changeTab('terminados')} />
+      </KpiSegmentedGroup>
 
       {isLoading ? (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -102,9 +96,10 @@ export function AlumnoMisCursos() {
       ) : isError ? (
         <LoadErrorState error={error} onRetry={refetch} resource="tus cursos" />
       ) : visible.length === 0 ? (
-        <Card className="flex flex-1 flex-col p-12">
+        <Card>
           {tab === 'en-curso' ? (
             <EmptyState
+              icon={BookOpen}
               title="No estás cursando ningún curso"
               description="Explorá la oferta de cursos para inscribirte."
               action={
@@ -114,7 +109,7 @@ export function AlumnoMisCursos() {
               }
             />
           ) : (
-            <EmptyState title="Todavía no terminaste ningún curso" description="Cuando completes un curso, aparece en esta pestaña." />
+            <EmptyState icon={BookOpen} title="Todavía no terminaste ningún curso" description="Cuando completes un curso, aparece en esta pestaña." />
           )}
         </Card>
       ) : (

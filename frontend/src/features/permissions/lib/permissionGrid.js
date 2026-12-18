@@ -34,6 +34,12 @@ const MODULE_LABELS = {
   audit: 'Auditoría',
   certificate: 'Certificados de egreso',
   platform: 'Configuración del instituto',
+  analytics: 'Analítica',
+  document: 'Documentos',
+  news: 'Novedades',
+  informative_session: 'Reuniones informativas',
+  crm: 'Comercial',
+  reports: 'Reportes',
 };
 
 export function moduleLabel(module) {
@@ -56,6 +62,19 @@ export function permissionMatches(module, permission, query) {
   const needle = query.trim().toLowerCase();
   if (!needle) return true;
   return [permission.description, permission.code, moduleLabel(module.module)].some((text) => text.toLowerCase().includes(needle));
+}
+
+export const ROLE_FILTER_OPTIONS = [
+  { value: 'granted', label: 'Con el permiso' },
+  { value: 'denied', label: 'Sin el permiso' },
+];
+
+export function matchesRoleFilters(permission, roleFilters, grantedRoles) {
+  return Object.entries(roleFilters).every(([roleId, selected]) => {
+    if (!selected?.length) return true;
+    const state = grantedRoles.get(roleId)?.has(permission.code) ? 'granted' : 'denied';
+    return selected.includes(state);
+  });
 }
 
 export function chunkChanges(changes, size = MAX_CHANGES_PER_CALL) {

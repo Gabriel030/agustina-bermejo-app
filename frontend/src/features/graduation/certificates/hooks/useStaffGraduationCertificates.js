@@ -2,14 +2,15 @@ import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tansta
 import { apiFetch, apiFetchBlob } from '@/api/client';
 
 export const CERTIFICATES_KEY = ['graduation-certificates'];
-const PAGE_SIZE = 20;
+export const CERTIFICATES_PAGE_SIZE = 10;
 
-export function useEligibleGraduates({ kind, query, page }) {
+export function useEligibleGraduates({ kind, query, page, size = CERTIFICATES_PAGE_SIZE }) {
   const trimmedQuery = query.trim();
-  const params = new URLSearchParams({ kind, page: String(page - 1), size: String(PAGE_SIZE) });
+  const params = new URLSearchParams({ page: String(page - 1), size: String(size) });
+  if (kind) params.set('kind', kind);
   if (trimmedQuery) params.set('query', trimmedQuery);
   return useQuery({
-    queryKey: [...CERTIFICATES_KEY, 'eligible', kind, trimmedQuery, page],
+    queryKey: [...CERTIFICATES_KEY, 'eligible', kind ?? 'ALL', trimmedQuery, page, size],
     queryFn: () => apiFetch(`/graduation-certificates/eligible?${params}`),
     placeholderData: keepPreviousData,
   });

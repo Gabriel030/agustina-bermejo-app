@@ -159,8 +159,18 @@ export function schemeSummary(grid) {
   return parts.join(', ');
 }
 
+export const SECRETARIAT_AUTHORIZATION = 'SECRETARIAT_AUTHORIZATION';
+
+export function isColumnPending(column) {
+  return column.type !== 'FINAL' && column.submissionStatus === 'PENDING_AUTHORIZATION';
+}
+
+export function isColumnReturned(column) {
+  return column.type !== 'FINAL' && column.published !== true && column.submissionStatus === 'RETURNED';
+}
+
 export function isColumnLocked(column) {
-  return column.type !== 'FINAL' && column.published === true;
+  return column.type !== 'FINAL' && (column.published === true || isColumnPending(column));
 }
 
 export function isColumnPublishable(column) {
@@ -181,6 +191,10 @@ export function pruneLockedDrafts(drafts, columns) {
   const locked = columns.filter(isColumnLocked).map((column) => `:${gradeColumnKey(column.type, column.sequenceNumber)}`);
   if (!locked.length) return drafts;
   return Object.fromEntries(Object.entries(drafts).filter(([key]) => !locked.some((suffix) => key.endsWith(suffix))));
+}
+
+export function summarizeSubmission({ gradeCount }) {
+  return gradeCount === 1 ? '1 nota enviada a autorización' : `${gradeCount} notas enviadas a autorización`;
 }
 
 export function summarizePublication({ gradeCount, studentCount }) {

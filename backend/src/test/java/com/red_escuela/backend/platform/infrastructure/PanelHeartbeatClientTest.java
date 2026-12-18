@@ -1,5 +1,6 @@
 package com.red_escuela.backend.platform.infrastructure;
 
+import com.red_escuela.backend.platform.domain.DesiredFeatureChange;
 import com.red_escuela.backend.platform.domain.InstituteHeartbeat;
 import com.red_escuela.backend.platform.domain.InstituteHeartbeatReply;
 import com.red_escuela.backend.platform.domain.ReportedModule;
@@ -20,14 +21,14 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 class PanelHeartbeatClientTest {
 
-    private static final InstituteHeartbeat HEARTBEAT = new InstituteHeartbeat("2026.12.1", List.of(new ReportedModule("BILLING", true, "FULL", 3)));
+    private static final InstituteHeartbeat HEARTBEAT = new InstituteHeartbeat("2026.12.1", List.of(new ReportedModule("BILLING", true, "FULL", 3)), List.of());
 
     private HttpServer server;
     private final AtomicReference<String> receivedCredential = new AtomicReference<>();
     private final AtomicReference<String> receivedBody = new AtomicReference<>();
     private final AtomicReference<String> receivedPath = new AtomicReference<>();
     private volatile int status = 200;
-    private volatile String responseBody = "{\"pollIntervalSeconds\":120}";
+    private volatile String responseBody = "{\"pollIntervalSeconds\":120,\"desired\":[{\"changeId\":7,\"code\":\"ANALYTICS\",\"enabled\":false,\"reason\":\"Mantenimiento\"}]}";
 
     @BeforeEach
     void startServer() throws IOException {
@@ -59,6 +60,7 @@ class PanelHeartbeatClientTest {
         InstituteHeartbeatReply reply = client.send(HEARTBEAT);
 
         assertThat(reply.pollIntervalSeconds()).isEqualTo(120);
+        assertThat(reply.desired()).containsExactly(new DesiredFeatureChange(7L, "ANALYTICS", false, "Mantenimiento"));
         assertThat(receivedPath.get()).isEqualTo("/platform-sync/heartbeat");
         assertThat(receivedCredential.get()).isEqualTo("ic_secret");
         assertThat(receivedBody.get()).contains("\"appVersion\":\"2026.12.1\"").contains("\"code\":\"BILLING\"").contains("\"mode\":\"FULL\"");
@@ -80,6 +82,14 @@ class PanelHeartbeatClientTest {
         PanelHeartbeatClient client = new PanelHeartbeatClient("http://127.0.0.1:" + closedPort, "ic_secret", 500, 500);
 
         assertThatThrownBy(() -> client.send(HEARTBEAT)).isInstanceOf(RestClientException.class);
+    }
+
+    @Test
+    void aReplyWithoutDesiredChangesIsAnEmptyList() {
+        responseBody = "{\"pollIntervalSeconds\":120}";
+        PanelHeartbeatClient client = new PanelHeartbeatClient("http://127.0.0.1:" + server.getAddress().getPort(), "ic_secret", 1000, 2000);
+
+        assertThat(client.send(HEARTBEAT).desired()).isEmpty();
     }
 
     @Test

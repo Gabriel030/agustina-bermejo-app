@@ -1,14 +1,28 @@
+import { CheckCircle2 } from 'lucide-react';
 import { DOMAIN_ERROR_MESSAGES } from '@/api/domainErrorMessages';
 
 export const BATCH_LIMIT = 50;
 
-export const KIND_TABS = [
+export const KIND_OPTIONS = [
   { value: 'PROGRAM', label: 'Carrera' },
   { value: 'COURSE', label: 'Curso' },
 ];
 
+export function kindLabelOf(kind) {
+  return KIND_OPTIONS.find((option) => option.value === kind)?.label ?? kind;
+}
+
+export function singleKindOf(filters) {
+  const selected = filters.find((filter) => filter.id === 'kind')?.value ?? [];
+  return selected.length === 1 ? selected[0] : undefined;
+}
+
+export function resolveFilters(updater, current) {
+  return typeof updater === 'function' ? updater(current) : updater;
+}
+
 const ELIGIBLE_STATUS = {
-  PENDING: { label: 'Pendiente', tone: 'warning' },
+  PENDING: { label: 'Listo para emitir', tone: 'success', icon: CheckCircle2 },
   BLOCKED_BY_DEBT: { label: 'Bloqueado por deuda', tone: 'danger' },
   PENDING_REVIEW: { label: 'Pendiente de revisión', tone: 'warning' },
   DISABLED: { label: 'Certificado deshabilitado', tone: 'danger' },

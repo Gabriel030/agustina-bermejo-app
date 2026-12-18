@@ -2,6 +2,7 @@ package com.red_escuela.backend.evaluation.dto;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 
+import com.red_escuela.backend.academicstructure.entity.GradePublicationCircuit;
 import com.red_escuela.backend.shared.domain.Grade;
 import java.time.LocalDate;
 import java.util.List;
@@ -14,5 +15,6 @@ public record TeacherGradeGridResponse(
         @Schema(requiredMode = Schema.RequiredMode.NOT_REQUIRED, nullable = true) Grade promotionMinGrade,
         List<GradeGridColumnResponse> columns,
         List<GradeGridStudentResponse> students,
-        LocalDate correctionDeadline) {
+        LocalDate correctionDeadline,
+        GradePublicationCircuit gradePublicationCircuit) {
 }

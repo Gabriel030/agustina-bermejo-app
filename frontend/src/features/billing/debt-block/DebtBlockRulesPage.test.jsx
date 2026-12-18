@@ -40,7 +40,7 @@ describe('DebtBlockRulesPage', () => {
     useRules();
     renderWithProviders(<DebtBlockRulesPage />);
 
-    expect(await screen.findByRole('button', { name: 'Revisar cambios' })).toBeDisabled();
+    expect(await screen.findByRole('button', { name: 'Revisar cambios' })).toHaveAttribute('aria-disabled', 'true');
   });
 
   it('rejects a cap outside 0 to 120 before reviewing', async () => {
@@ -53,7 +53,7 @@ describe('DebtBlockRulesPage', () => {
     await user.type(caps[1], '121');
 
     expect(screen.getByRole('alert')).toHaveTextContent('entre 0 y 120');
-    expect(screen.getByRole('button', { name: 'Revisar cambios' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Revisar cambios' })).toHaveAttribute('aria-disabled', 'true');
   });
 
   it('asks for a reason in the confirmation step and sends only the changed context', async () => {

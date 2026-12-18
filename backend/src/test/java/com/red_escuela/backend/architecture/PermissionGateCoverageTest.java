@@ -57,6 +57,7 @@ class PermissionGateCoverageTest {
             ROOT + ".graduation.certificate.controller.MeGraduationCertificateController",
             ROOT + ".graduation.certificate.regular.controller.MeRegularCertificateController",
             ROOT + ".graduation.certificate.approvedsubjects.controller.MeApprovedSubjectsCertificateController",
+            ROOT + ".graduation.certificate.intermediatetitle.controller.MeIntermediateTitleCertificateController",
             ROOT + ".graduation.procedure.controller.MeProcedureController",
             ROOT + ".graduation.procedure.controller.MeOwnDocumentController",
             ROOT + ".evaluation.controller.MeExamBoardRegistrationController",
@@ -76,6 +77,7 @@ class PermissionGateCoverageTest {
 
     private static final Set<String> ENROLLMENT_ENDPOINTS_WITHOUT_ROLE_RULE = Set.of(
             "CurriculumProgressController#myCurriculumProgress", "CurriculumProgressController#myGraduationProjection",
+            "IntermediateTitleEligibilityController#getOwn",
             "EnrollmentFeeController#myStatus", "ProgramEnrollmentApplicationController#request",
             "ProgramEnrollmentApplicationController#mine", "ProgramEnrollmentApplicationController#addDocument",
             "ProgramEnrollmentApplicationController#myDocuments", "ProspectController#createProspect",

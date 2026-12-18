@@ -75,6 +75,7 @@ y `~/.claude/instructions/workflow-git.md`):
 | **Debuggear** algo que no arranca o falla localmente | [docs/context/debugging.md](docs/context/debugging.md) |
 | **Git / commits / PRs / ramas / CI local / migraciones / Backport** | [docs/context/workflow.md](docs/context/workflow.md) |
 | Elegir **qué componente usar** / listar componentes en una spec | [docs/context/components.md](docs/context/components.md) |
+| **Crear, modificar o revisar una pantalla** (criterios P1..P20 acordados: tablas, filtros, barra, móvil/PWA) | [docs/context/ui-criterios.md](docs/context/ui-criterios.md) — mirar pantallas hermanas y usar componentes existentes antes de escribir |
 | **Usuarios de prueba** y qué usuario usar para probar cada flujo | [docs/context/test-users.md](docs/context/test-users.md) |
 | **Diseñar o mockear** una pantalla (flujo con `ux-advisor`) | [docs/context/frontend.md](docs/context/frontend.md), sección "Flujo de diseño" |
 | Escribir una **spec técnica/funcional nueva** antes de implementar | Skill `spec-writing` — no leas un doc, disparala directamente |

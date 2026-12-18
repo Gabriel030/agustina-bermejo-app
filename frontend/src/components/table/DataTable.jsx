@@ -13,11 +13,11 @@ import {
 import { ChevronDown, ChevronRight, ChevronUp, ChevronsUpDown } from 'lucide-react';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Button } from '@/components/ui/button';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Skeleton } from '@/components/Skeleton';
 import { Paginador } from '@/components/Paginador';
 import { EmptyState } from '@/components/EmptyState';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
+import { DEFAULT_PAGE_SIZE, inferServerPageSize } from '@/lib/pagination';
 import { cn } from '@/lib/utils';
 import { ColumnFilter } from './ColumnFilter';
 import { MobileFilterPanel } from './MobileFilterPanel';
@@ -26,11 +26,15 @@ import { countActiveFilters, filterFnFor, isFilterActive } from './filterState';
 import { multiSelectFilter } from './multiSelectFilter';
 
 const EXPANDER_COLUMN_ID = 'expander';
+const CHEVRON_COLUMN_ID = 'rowChevron';
+const FRAME_CLASS =
+  'flex flex-col rounded-card border border-border bg-surface px-4 in-data-[slot=card]:rounded-none in-data-[slot=card]:border-0 in-data-[slot=card]:bg-transparent';
+const FOOTER_CLASS = '-mx-4 px-4';
 const LOADING_ROWS = 4;
 const END_FADE_MASK = 'linear-gradient(to right, black calc(100% - 36px), transparent)';
 const END_FADE_STYLE = { maskImage: END_FADE_MASK, WebkitMaskImage: END_FADE_MASK };
 const STICKY_SHADOW = 'shadow-(--sh-sticky-left)';
-const STICKY_HEAD_CLASS = `sticky left-0 z-20 bg-dialog-bg ${STICKY_SHADOW}`;
+const STICKY_HEAD_CLASS = `sticky left-0 z-20 bg-(--table-head-bg) ${STICKY_SHADOW}`;
 const STICKY_CELL_CLASS = `sticky left-0 z-10 bg-dialog-bg ${STICKY_SHADOW}`;
 
 function resolveExpandLabel(expandLabel, row) {
@@ -52,6 +56,10 @@ function ExpandToggle({ row, label }) {
       <ChevronDown className={cn('size-4 transition-transform', row.getIsExpanded() && 'rotate-180')} />
     </Button>
   );
+}
+
+function RowChevron() {
+  return <ChevronRight aria-hidden="true" className="size-4 text-ink-faint" />;
 }
 
 function SortIcon({ direction }) {
@@ -87,7 +95,9 @@ function HeaderCell({ header, compact, facets }) {
   const column = header.column;
   const meta = column.columnDef.meta ?? {};
   const label =
-    column.columnDef.header === '' ? (
+    column.id === CHEVRON_COLUMN_ID ? (
+      <span className="sr-only">Abrir</span>
+    ) : column.columnDef.header === '' ? (
       <span className="sr-only">Acciones</span>
     ) : (
       flexRender(column.columnDef.header, header.getContext())
@@ -99,7 +109,8 @@ function HeaderCell({ header, compact, facets }) {
   const config = filterConfig(filterColumn);
   const filterOptions = config.filterable && config.type === 'select' ? columnFilterOptions(filterColumn, facets) : [];
   const showFilter =
-    config.filterable && (config.type !== 'select' || filterOptions.length > 1 || isFilterActive(filterColumn.getFilterValue()));
+    config.filterable &&
+    (config.type !== 'select' || filterOptions.length > 1 || meta.filterAlways || isFilterActive(filterColumn.getFilterValue()));
 
   return (
     <TableHead
@@ -109,8 +120,7 @@ function HeaderCell({ header, compact, facets }) {
         meta.align === 'right' && 'text-right',
         meta.sticky && STICKY_HEAD_CLASS,
         meta.headerClassName,
-        compact && 'bg-dialog-bg',
-        compact && meta.stickyStart && 'sticky left-0 z-30 shadow-(--sh-sticky-left)',
+        compact && meta.stickyStart && 'sticky left-0 z-30 bg-(--table-head-bg) shadow-(--sh-sticky-left)',
       )}
     >
       <div className={cn('flex items-center gap-1', meta.align === 'right' && 'justify-end')}>
@@ -130,6 +140,7 @@ function HeaderCell({ header, compact, facets }) {
           <ColumnFilter
             type={config.type}
             rangeKind={config.rangeKind}
+            single={config.single}
             label={config.title}
             options={filterOptions}
             selected={filterColumn.getFilterValue()}
@@ -138,62 +149,6 @@ function HeaderCell({ header, compact, facets }) {
         )}
       </div>
     </TableHead>
-  );
-}
-
-function capitalize(text) {
-  const value = String(text);
-  return value.charAt(0).toUpperCase() + value.slice(1);
-}
-
-function CardToolbar({ table }) {
-  'use no memo';
-  const columns = table.getAllLeafColumns();
-  const sortable = columns.filter((column) => column.getCanSort() && typeof column.columnDef.header === 'string' && column.columnDef.header !== '');
-  const filterable = columns.filter((column) => filterConfig(column).filterable && columnFilterOptions(column).length > 1);
-  if (!sortable.length && !filterable.length) return null;
-  const current = table.getState().sorting[0];
-  const value = current ? `${current.id}:${current.desc ? 'desc' : 'asc'}` : undefined;
-  return (
-    <div className="flex flex-wrap items-center gap-x-4 gap-y-2 px-1 pb-1">
-      {sortable.length > 0 && (
-        <Select
-          value={value}
-          onValueChange={(next) => {
-            const [id, direction] = next.split(':');
-            table.setSorting([{ id, desc: direction === 'desc' }]);
-          }}
-        >
-          <SelectTrigger aria-label="Ordenar por" className="h-8 w-auto gap-2 text-xs max-md:data-[size=default]:h-11">
-            <SelectValue placeholder="Ordenar por" />
-          </SelectTrigger>
-          <SelectContent>
-            {sortable.flatMap((column) => [
-              <SelectItem key={`${column.id}:asc`} value={`${column.id}:asc`}>
-                {column.columnDef.header} (menor a mayor)
-              </SelectItem>,
-              <SelectItem key={`${column.id}:desc`} value={`${column.id}:desc`}>
-                {column.columnDef.header} (mayor a menor)
-              </SelectItem>,
-            ])}
-          </SelectContent>
-        </Select>
-      )}
-      {filterable.map((column) => {
-        const config = filterConfig(column);
-        return (
-          <span key={column.id} className="inline-flex items-center gap-1 text-xs font-semibold text-ink-soft">
-            {capitalize(config.title)}
-            <ColumnFilter
-              label={config.title}
-              options={columnFilterOptions(column)}
-              selected={column.getFilterValue()}
-              onChange={(next) => column.setFilterValue(next)}
-            />
-          </span>
-        );
-      })}
-    </div>
   );
 }
 
@@ -212,7 +167,7 @@ function rowClickHandler(row, onRowClick, expandOnRowClick) {
 
 function RowCard({ row, renderExpanded, expandLabel, onRowClick, expandOnRowClick }) {
   'use no memo';
-  const cells = row.getVisibleCells().filter((cell) => cell.column.id !== EXPANDER_COLUMN_ID);
+  const cells = row.getVisibleCells().filter((cell) => cell.column.id !== EXPANDER_COLUMN_ID && cell.column.id !== CHEVRON_COLUMN_ID);
   const titleCells = cells.filter((cell) => cell.column.columnDef.meta?.cardTitle);
   const isActionCell = (cell) => cell.column.columnDef.header === '' || cell.column.columnDef.meta?.cardAction === true;
   const fieldCells = cells.filter((cell) => !cell.column.columnDef.meta?.cardTitle && !isActionCell(cell));
@@ -222,14 +177,15 @@ function RowCard({ row, renderExpanded, expandLabel, onRowClick, expandOnRowClic
       className={cn('flex flex-col gap-2 rounded-control border border-border bg-surface p-4', (onRowClick || expandOnRowClick) && 'cursor-pointer')}
       onClick={rowClickHandler(row, onRowClick, expandOnRowClick && renderExpanded)}
     >
-      {titleCells.map((cell) => (
-        <div key={cell.id} className="min-w-0 text-sm text-ink">
-          {flexRender(cell.column.columnDef.cell, cell.getContext())}
+      {titleCells.map((cell, index) => (
+        <div key={cell.id} className="flex min-w-0 items-center justify-between gap-2 text-sm text-ink">
+          <div className="min-w-0 flex-1">{flexRender(cell.column.columnDef.cell, cell.getContext())}</div>
+          {index === 0 && onRowClick && <RowChevron />}
         </div>
       ))}
       {fieldCells.map((cell) => {
         const meta = cell.column.columnDef.meta ?? {};
-        const header = cell.column.columnDef.header;
+        const header = typeof cell.column.columnDef.header === 'string' ? cell.column.columnDef.header : meta.cardLabel;
         if (meta.hideInCard) return null;
         if (meta.cardBlock) {
           return (
@@ -331,18 +287,23 @@ function StateBlock({ kind, errorMessage, onRetry, emptyState, filteredEmptyStat
   return emptyState ?? <EmptyState title="Sin resultados" />;
 }
 
-function ServerFooter({ stateKind, isFetching, pagination, onPageChange }) {
-  const showCount = !stateKind && pagination?.totalCount != null;
-  const text = isFetching ? 'Actualizando…' : showCount ? `${pagination.totalCount} ${pagination.totalCount === 1 ? 'resultado' : 'resultados'}` : '';
+function ServerFooter({ stateKind, isFetching, pagination, onPageChange, rowCount }) {
+  if (stateKind || !pagination) return null;
+  const totalPages = Math.max(1, pagination.totalPages ?? 1);
+  if (pagination.totalCount == null) {
+    return <Paginador page={pagination.page} totalPages={totalPages} onChange={onPageChange ?? (() => {})} className={FOOTER_CLASS} />;
+  }
   return (
-    <div className="flex flex-col items-center gap-1 sm:flex-row sm:justify-between">
-      <p role="status" className="min-h-4 text-size-12-5 text-ink-faint tabular-nums">
-        {text}
-      </p>
-      {pagination && !stateKind && onPageChange && (
-        <Paginador page={pagination.page} totalPages={pagination.totalPages} onChange={onPageChange} />
-      )}
-    </div>
+    <Paginador
+      page={pagination.page}
+      totalPages={totalPages}
+      onChange={onPageChange ?? (() => {})}
+      total={pagination.totalCount}
+      pageSize={inferServerPageSize({ ...pagination, totalPages, rowCount })}
+      busy={isFetching}
+      alwaysShowRange
+      className={FOOTER_CLASS}
+    />
   );
 }
 
@@ -375,7 +336,7 @@ export function DataTable({
   pagination,
   onPageChange,
   isFetching = false,
-  pageSize,
+  pageSize = DEFAULT_PAGE_SIZE,
   className,
   caption,
 }) {
@@ -384,6 +345,20 @@ export function DataTable({
   const isCardMode = isCompactViewport && mobileLayout === 'cards';
 
   const baseColumns = withFilterType(columns);
+  const chevronColumns =
+    onRowClick && !renderExpanded
+      ? [
+          ...baseColumns,
+          {
+            id: CHEVRON_COLUMN_ID,
+            header: '',
+            enableSorting: false,
+            enableColumnFilter: false,
+            meta: { headerClassName: 'w-10' },
+            cell: RowChevron,
+          },
+        ]
+      : baseColumns;
   const allColumns = renderExpanded
     ? [
         ...baseColumns,
@@ -396,8 +371,10 @@ export function DataTable({
           cell: ({ row }) => <ExpandToggle row={row} label={resolveExpandLabel(expandLabel, row)} />,
         },
       ]
-    : baseColumns;
+    : chevronColumns;
 
+  const externallyPaged = Boolean(pagination) && !manual;
+  const clientPageSize = manual || externallyPaged ? 0 : pageSize;
   const overflow = useHorizontalOverflow(data);
 
   const controlledFilters = columnFilters ?? (manual ? [] : undefined);
@@ -427,7 +404,7 @@ export function DataTable({
       sorting: initialSorting,
       columnVisibility: initialColumnVisibility,
       expanded: initialExpanded,
-      ...(pageSize ? { pagination: { pageIndex: 0, pageSize } } : {}),
+      ...(clientPageSize ? { pagination: { pageIndex: 0, pageSize: clientPageSize } } : {}),
     },
     ...(Object.keys(controlledState).length ? { state: controlledState } : {}),
     ...(controlledFilters !== undefined ? { onColumnFiltersChange: handleFiltersChange } : {}),
@@ -441,7 +418,7 @@ export function DataTable({
     getCoreRowModel: getCoreRowModel(),
     getFilteredRowModel: getFilteredRowModel(),
     getSortedRowModel: getSortedRowModel(),
-    ...(pageSize && !manual ? { getPaginationRowModel: getPaginationRowModel() } : {}),
+    ...(clientPageSize ? { getPaginationRowModel: getPaginationRowModel() } : {}),
     getExpandedRowModel: getExpandedRowModel(),
     getFacetedRowModel: getFacetedRowModel(),
     getFacetedUniqueValues: getFacetedUniqueValues(),
@@ -463,7 +440,7 @@ export function DataTable({
 
   if (!manual && stateKind === 'loading') {
     return (
-      <div className="flex flex-col gap-2 p-4" aria-busy="true" aria-label="Cargando">
+      <div className={cn(FRAME_CLASS, 'gap-2 py-4', className)} aria-busy="true" aria-label="Cargando">
         {Array.from({ length: LOADING_ROWS }, (_, index) => (
           <Skeleton key={index} className="h-12 w-full rounded-card" />
         ))}
@@ -473,66 +450,74 @@ export function DataTable({
 
   if (!manual && stateKind === 'error') {
     return (
-      <EmptyState
-        title={errorMessage}
-        action={
-          onRetry && (
-            <Button type="button" variant="outline" onClick={onRetry}>
-              Reintentar
-            </Button>
-          )
-        }
-      />
+      <div className={cn(FRAME_CLASS, className)}>
+        <EmptyState
+          title={errorMessage}
+          action={
+            onRetry && (
+              <Button type="button" variant="outline" onClick={onRetry}>
+                Reintentar
+              </Button>
+            )
+          }
+        />
+      </div>
     );
   }
 
   if (!manual && stateKind === 'empty') {
-    return emptyState ?? <EmptyState title="Sin resultados" />;
+    return <div className={cn(FRAME_CLASS, className)}>{emptyState ?? <EmptyState title="Sin resultados" />}</div>;
   }
 
   const rows = stateKind ? [] : table.getRowModel().rows;
-  const pager =
-    pageSize && !manual ? (
-      <Paginador
-        page={table.getState().pagination.pageIndex + 1}
-        totalPages={table.getPageCount()}
-        onChange={(next) => table.setPageIndex(next - 1)}
-      />
-    ) : null;
+  const filteredCount = table.getFilteredRowModel().rows.length;
+  const clientPaged = Boolean(clientPageSize);
+  const pager = manual || externallyPaged ? null : (
+    <Paginador
+      page={clientPaged ? table.getState().pagination.pageIndex + 1 : 1}
+      totalPages={clientPaged ? table.getPageCount() : 1}
+      onChange={(next) => table.setPageIndex(next - 1)}
+      total={filteredCount}
+      pageSize={clientPaged ? clientPageSize : Math.max(filteredCount, 1)}
+      alwaysShowRange
+      className={FOOTER_CLASS}
+    />
+  );
 
   if (!manual && !rows.length) {
     return (
-      <EmptyState
-        title="Ningún resultado con estos filtros"
-        description="Probá quitar algún filtro para ver más filas."
-        action={
-          <Button type="button" variant="outline" onClick={() => table.resetColumnFilters()}>
-            Limpiar filtros
-          </Button>
-        }
-      />
+      <div className={cn(FRAME_CLASS, className)}>
+        {filteredEmptyState ?? (
+          <EmptyState
+            variant="filtered"
+            title="Ningún resultado con estos filtros"
+            description="Probá quitar algún filtro para ver más filas."
+            action={
+              <Button type="button" variant="outline" onClick={() => table.resetColumnFilters()}>
+                Limpiar filtros
+              </Button>
+            }
+          />
+        )}
+      </div>
     );
   }
 
-  const footer = manual ? (
-    <ServerFooter stateKind={stateKind} isFetching={isFetching} pagination={pagination} onPageChange={onPageChange} />
+  const footer = manual || externallyPaged ? (
+    <ServerFooter stateKind={stateKind} isFetching={isFetching} pagination={pagination} onPageChange={onPageChange} rowCount={data?.length ?? 0} />
   ) : null;
 
   if (isCardMode) {
     return (
-      <div role={caption ? 'group' : undefined} aria-label={caption || undefined} className={cn('flex flex-col gap-2 p-3', className)}>
-        {manual ? (
-          !(stateKind === 'empty' && activeCount === 0) && (
-            <MobileFilterPanel
-              table={table}
-              facets={facets}
-              activeCount={activeCount}
-              onClearAll={() => table.resetColumnFilters(true)}
-              totalCount={pagination?.totalCount}
-            />
-          )
-        ) : (
-          <CardToolbar table={table} />
+      <div role={caption ? 'group' : undefined} aria-label={caption || undefined} className={cn(FRAME_CLASS, 'gap-2 py-3', className)}>
+        {!(stateKind === 'empty' && activeCount === 0) && (
+          <MobileFilterPanel
+            table={table}
+            facets={manual ? facets : undefined}
+            activeCount={activeCount}
+            onClearAll={() => table.resetColumnFilters(true)}
+            totalCount={manual ? pagination?.totalCount : filteredCount}
+          />
         )}
         {stateNode && <div aria-busy={stateKind === 'loading' ? 'true' : undefined}>{stateNode}</div>}
         <div className={cn('flex flex-col gap-2', isFetching && 'opacity-60')} aria-busy={isFetching ? 'true' : undefined}>
@@ -557,10 +542,10 @@ export function DataTable({
     <Table
       className={cn(compact && 'w-max min-w-full border-separate border-spacing-0', className)}
       containerClassName={compact ? 'overflow-visible' : undefined}
-      style={{ minWidth }}
+      style={{ minWidth: `max(100%, ${minWidth}px)` }}
     >
       {caption && <caption className="sr-only">{caption}</caption>}
-      <TableHeader className={compact ? 'bg-dialog-bg' : undefined}>
+      <TableHeader>
         {table.getHeaderGroups().map((headerGroup) => (
           <TableRow key={headerGroup.id}>
             {headerGroup.headers.map((header) => (
@@ -618,19 +603,17 @@ export function DataTable({
   );
 
   if (!compact) {
-    return pager || footer ? (
-      <div className="flex flex-col gap-2">
+    return (
+      <div className={FRAME_CLASS}>
         {tableNode}
         {pager}
         {footer}
       </div>
-    ) : (
-      tableNode
     );
   }
 
   return (
-    <div>
+    <div className={FRAME_CLASS}>
       <div className="relative">
         <div
           ref={overflow.scrollRef}

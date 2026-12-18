@@ -1,0 +1,306 @@
+import { Wallet } from 'lucide-react';
+import { useCallback, useMemo, useState } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
+import { ReadOnlyNotice } from '@/components/ReadOnlyNotice';
+import { Button } from '@/components/ui/button';
+import { Label } from '@/components/ui/label';
+import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select';
+import { Card } from '@/components/Card';
+import { EmptyState } from '@/components/EmptyState';
+import { LoadErrorState } from '@/components/LoadErrorState';
+import { PageContainer } from '@/components/PageContainer';
+import { StatCard } from '@/components/StatCard';
+import { InfoTip } from '@/components/charts/InfoTip';
+import { DataTable } from '@/components/table/DataTable';
+import { TableToolbar } from '@/components/table/TableToolbar';
+import { countActiveFilters } from '@/components/table/filterState';
+import { formatMoney } from '@/lib/utils';
+import { useMyPermissions } from '@/hooks/useMyPermissions';
+import { BudgetUsageBar, BudgetUsageLegend } from '@/features/crm/components/BudgetUsageBar';
+import { CreateBudgetDialog, EditLimitDialog } from '@/features/crm/components/BudgetDialogs';
+import { CrmNoAccess } from '@/features/crm/components/CrmNoAccess';
+import { useDiscountBudgetFacets, useDiscountBudgets } from '@/features/crm/hooks/useDiscountBudgets';
+import { useGridUrlState } from '@/features/crm/hooks/useGridUrlState';
+import {
+  BUDGET_CATEGORY_LABEL,
+  BUDGET_GRID_COLUMNS,
+  BUDGET_PAGE_SIZE,
+  buildBudgetListParams,
+  buildBudgetParams,
+  currentPeriod,
+  periodKey,
+  periodLabel,
+  periodOptions,
+  QUARTER_FULL_LABEL,
+  readPeriod,
+  sumBudgets,
+  toBudgetFacets,
+} from '@/features/crm/lib/budget';
+import { totalPagesOf } from '@/features/crm/lib/prospectCrm';
+import { useReviewBasePath } from '@/features/enrollment/hooks/useReviewBasePath';
+
+const READ_PERMISSION = 'crm.read_budget';
+const MANAGE_PERMISSION = 'crm.manage_budget';
+const NO_PARAMS = {};
+
+function numberColumn(id, header, accessor, extra = {}) {
+  return {
+    id,
+    header,
+    accessorFn: accessor,
+    meta: { align: 'right', ...extra },
+    cell: ({ row }) => <span className="text-size-13 tabular-nums text-ink">{formatMoney(accessor(row.original))}</span>,
+  };
+}
+
+function buildColumns({ canManage, basePath, onEdit }) {
+  return [
+    {
+      id: 'category',
+      header: 'Categoría',
+      accessorFn: (budget) => budget.category,
+      meta: { cardTitle: true, filterable: true, filterTitle: 'categoría', keepOrder: true },
+      cell: ({ row }) => <span className="text-size-14 font-semibold text-ink">{BUDGET_CATEGORY_LABEL[row.original.category]}</span>,
+    },
+    numberColumn('limit', 'Tope', (budget) => budget.limit, {
+      filterable: true,
+      filterType: 'range',
+      rangeKind: 'amount',
+      filterTitle: 'tope',
+    }),
+    numberColumn('reserved', 'Reservado', (budget) => budget.reserved),
+    numberColumn('consumed', 'Consumido', (budget) => budget.consumed),
+    {
+      id: 'exceeded',
+      header: 'Por excepción',
+      accessorFn: (budget) => budget.exceeded,
+      meta: { align: 'right' },
+      cell: ({ row }) =>
+        Number(row.original.exceeded.amount) > 0 ? (
+          <span className="text-size-13 font-bold tabular-nums text-danger">{formatMoney(row.original.exceeded)}</span>
+        ) : (
+          <span className="text-size-13 text-ink-faint">—</span>
+        ),
+    },
+    {
+      id: 'remaining',
+      header: 'Saldo',
+      accessorFn: (budget) => budget.remaining,
+      meta: { align: 'right' },
+      cell: ({ row }) => <span className="text-size-13 font-bold tabular-nums text-ink">{formatMoney(row.original.remaining)}</span>,
+    },
+    {
+      id: 'usage',
+      header: 'Uso',
+      enableSorting: false,
+      meta: { headerClassName: 'w-52', cardBlock: true },
+      cell: ({ row }) => <BudgetUsageBar budget={row.original} />,
+    },
+    {
+      id: 'actions',
+      header: '',
+      enableSorting: false,
+      meta: { cardAction: true },
+      cell: ({ row }) => (
+        <div className="flex flex-wrap items-center gap-2">
+          <Button asChild variant="outline" size="sm" className="max-md:h-11">
+            <Link to={`${basePath}/crm/presupuesto/${row.original.id}`} aria-label={`Ver movimientos de ${BUDGET_CATEGORY_LABEL[row.original.category]}`}>
+              Movimientos
+            </Link>
+          </Button>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            className="max-md:h-11"
+            disabled={!canManage}
+            aria-label={`Editar tope de ${BUDGET_CATEGORY_LABEL[row.original.category]}`}
+            onClick={(event) => onEdit(row.original, event.currentTarget)}
+          >
+            Editar tope
+          </Button>
+        </div>
+      ),
+    },
+  ];
+}
+
+function Kpis({ totals, ready, isFetching }) {
+  const cards = [
+    { label: 'Tope total', value: totals.limit, hint: `${totals.count} ${totals.count === 1 ? 'categoría' : 'categorías'}` },
+    { label: 'Consumido', value: totals.consumed, hint: `${totals.consumedPercent} % del tope` },
+    { label: 'Reservado', value: totals.reserved, hint: 'En ofertas aprobadas', tone: 'text-warning-ink' },
+    { label: 'Por excepción', value: totals.exceeded, hint: 'Fuera del tope, aprobado por Dirección', tone: totals.exceeded > 0 ? 'text-danger' : 'text-ink' },
+  ];
+  return (
+    <div className="grid grid-cols-2 gap-3 lg:grid-cols-4" aria-busy={!ready || isFetching}>
+      {cards.map((card) => (
+        <StatCard key={card.label} label={card.label} className="max-md:p-3">
+          <div className={`font-heading text-size-14 font-bold leading-tight md:text-size-22 ${ready ? (card.tone ?? 'text-ink') : 'text-ink-faint'}`}>
+            {ready ? formatMoney({ amount: card.value.toFixed(2), currency: 'ARS' }) : '—'}
+          </div>
+          <div className="text-size-12 text-ink-soft">{ready ? card.hint : 'Cargando…'}</div>
+        </StatCard>
+      ))}
+    </div>
+  );
+}
+
+export function Presupuesto() {
+  const basePath = useReviewBasePath();
+  const { permissionCodes } = useMyPermissions();
+  const canRead = permissionCodes?.has(READ_PERMISSION) ?? true;
+  const canManage = permissionCodes?.has(MANAGE_PERMISSION) ?? false;
+  const [searchParams, setSearchParams] = useSearchParams();
+  const current = useMemo(() => currentPeriod(), []);
+  const period = readPeriod(searchParams, current);
+  const { grid, update } = useGridUrlState(BUDGET_GRID_COLUMNS);
+  const [creating, setCreating] = useState(null);
+  const [editing, setEditing] = useState(null);
+
+  const knownYears = useDiscountBudgetFacets(NO_PARAMS);
+  const periodScope = useMemo(() => ({ years: [period.year], quarters: [period.quarter], size: BUDGET_PAGE_SIZE }), [period.year, period.quarter]);
+  const scope = useDiscountBudgets(periodScope);
+  const budgets = useDiscountBudgets(buildBudgetListParams(period, grid, BUDGET_PAGE_SIZE));
+  const facets = useDiscountBudgetFacets(buildBudgetParams(period, grid));
+
+  const options = useMemo(
+    () => periodOptions(knownYears.data?.year.map((entry) => entry.value), current),
+    [knownYears.data, current],
+  );
+  const years = useMemo(() => [...new Set(options.map((option) => option.year))], [options]);
+  const totals = useMemo(() => sumBudgets(scope.data?.items ?? []), [scope.data]);
+  const gridFacets = useMemo(() => toBudgetFacets(facets.data), [facets.data]);
+  const openEdit = useCallback((budget, trigger) => setEditing({ budget, trigger }), []);
+  const columns = useMemo(() => buildColumns({ canManage, basePath, onEdit: openEdit }), [canManage, basePath, openEdit]);
+  const activeFilters = countActiveFilters(grid.columnFilters);
+  const isFiltered = Boolean(activeFilters);
+
+  const clearFilters = useCallback(() => update({ columnFilters: [], page: 1 }), [update]);
+  const changePeriod = useCallback(
+    (event) => {
+      const [year, quarter] = event.target.value.split('-');
+      setSearchParams(
+        (previous) => {
+          const next = new URLSearchParams(previous);
+          next.set('year', year);
+          next.set('quarter', quarter);
+          next.delete('page');
+          return next;
+        },
+        { replace: true },
+      );
+    },
+    [setSearchParams],
+  );
+
+  const forbidden = !canRead || (budgets.isError && !budgets.data && budgets.error?.status === 403);
+  const failed = budgets.isError && !budgets.data && !forbidden;
+  const emptyNode = isFiltered ? (
+    <EmptyState
+      title="Ninguna categoría coincide"
+      description="Probá con otros filtros."
+      action={<Button variant="outline" className="max-md:h-11" onClick={clearFilters}>Limpiar todos los filtros</Button>}
+    />
+  ) : (
+    <EmptyState
+      icon={Wallet}
+      title="Todavía no hay presupuestos cargados"
+      description={canManage ? 'Cargá el tope de cada categoría para este trimestre.' : 'Cuando Dirección cargue los topes de este trimestre van a aparecer acá.'}
+    />
+  );
+
+  return (
+    <PageContainer
+      title="Presupuesto"
+      description={
+        <>
+          Trimestre {QUARTER_FULL_LABEL[period.quarter]} {period.year}{' '}
+          <InfoTip label="Cómo funciona el presupuesto">
+            Dirección fija un tope por categoría y trimestre. Al aprobar una oferta se reserva su costo estimado; al inscribirse la persona, pasa a consumido. El saldo que sobra no se arrastra al trimestre siguiente.
+          </InfoTip>
+        </>
+      }
+      action={
+        !forbidden && (
+          <div className="flex flex-wrap items-end gap-3">
+            <div className="flex flex-col gap-1">
+              <Label htmlFor="budget-period">Período</Label>
+              <NativeSelect id="budget-period" className="max-md:[&_select]:h-11" value={periodKey(period)} onChange={changePeriod}>
+                {options.map((option) => (
+                  <NativeSelectOption key={periodKey(option)} value={periodKey(option)}>{periodLabel(option)}</NativeSelectOption>
+                ))}
+              </NativeSelect>
+            </div>
+            <Button
+              type="button"
+              className="max-md:h-11"
+              disabled={!canManage}
+              onClick={(event) => setCreating({ trigger: event.currentTarget })}
+            >
+              Cargar presupuesto
+            </Button>
+          </div>
+        )
+      }
+    >
+      {forbidden ? (
+        <Card className="p-3 md:p-4"><CrmNoAccess /></Card>
+      ) : (
+        <>
+          {!canManage && (
+            <ReadOnlyNotice>Tu rol puede ver esta pantalla pero no gestionarla. Los botones de acción están deshabilitados; pedí acceso a un Director.</ReadOnlyNotice>
+          )}
+          <Kpis totals={totals} ready={Boolean(scope.data)} isFetching={scope.isFetching} />
+          <Card className="flex flex-col gap-3 p-3 md:p-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 className="font-heading text-size-15 font-bold text-ink">Por categoría</h2>
+              <BudgetUsageLegend />
+            </div>
+            <TableToolbar activeFilters={activeFilters} onClearFilters={clearFilters} />
+            {failed ? (
+              <LoadErrorState bare error={budgets.error} onRetry={budgets.refetch} resource="los presupuestos" />
+            ) : (
+              <DataTable
+                manual
+                compact
+                className="w-full"
+                caption="Presupuesto por categoría"
+                columns={columns}
+                data={budgets.data?.items}
+                getRowId={(budget) => String(budget.id)}
+                minWidth={980}
+                isLoading={budgets.isLoading}
+                isFetching={budgets.isFetching && !budgets.isLoading}
+                isError={budgets.isError}
+                onRetry={budgets.refetch}
+                errorMessage="No pudimos cargar los presupuestos"
+                columnFilters={grid.columnFilters}
+                onColumnFiltersChange={(columnFilters) => update({ columnFilters })}
+                sorting={grid.sorting}
+                onSortingChange={(sorting) => update({ sorting })}
+                facets={gridFacets}
+                pagination={{ page: grid.page, totalPages: totalPagesOf(budgets.data), totalCount: budgets.data?.totalElements }}
+                onPageChange={(page) => update({ page })}
+                emptyState={emptyNode}
+                filteredEmptyState={emptyNode}
+              />
+            )}
+          </Card>
+        </>
+      )}
+      {creating && (
+        <CreateBudgetDialog open onOpenChange={() => setCreating(null)} defaultPeriod={period} years={years} returnFocusTo={creating.trigger} />
+      )}
+      {editing && (
+        <EditLimitDialog
+          key={`${editing.budget.id}-${editing.budget.version}`}
+          budget={editing.budget}
+          open
+          onOpenChange={(open) => !open && setEditing(null)}
+          returnFocusTo={editing.trigger}
+        />
+      )}
+    </PageContainer>
+  );
+}

@@ -38,8 +38,8 @@ describe('TopNavGridPanel', () => {
     await openPanel(user);
 
     expect(row('Oferta y períodos')).toHaveTextContent('(3)');
-    expect(row('Cursada')).toHaveTextContent('(5)');
-    expect(row('Egresos y certificados')).toHaveTextContent('(6)');
+    expect(row('Cursada')).toHaveTextContent('(4)');
+    expect(screen.queryByRole('button', { name: /Egresos y certificados/ })).not.toBeInTheDocument();
     expect(screen.getByText('Elegí un grupo para ver sus pantallas.')).toBeInTheDocument();
   });
 
@@ -99,7 +99,7 @@ describe('TopNavGridPanel', () => {
     await user.keyboard('{ArrowDown}');
     expect(row('Cursada')).toHaveFocus();
     await user.keyboard('{End}');
-    expect(row('Egresos y certificados')).toHaveFocus();
+    expect(row('Reportes')).toHaveFocus();
     await user.keyboard('{Home}');
     expect(row('Oferta y períodos')).toHaveFocus();
 

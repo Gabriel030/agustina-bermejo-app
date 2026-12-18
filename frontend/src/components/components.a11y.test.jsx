@@ -74,7 +74,7 @@ describe('shared components accessibility (jsdom does not measure color contrast
 
   it('emptyStateHasNoAxeViolations', async () => {
     const { container } = render(
-      <EmptyState icon="🔔" title="Sin novedades" description="Cuando haya algo nuevo lo vas a ver acá." action={<Button variant="outline">Actualizar</Button>} />,
+      <EmptyState title="Sin novedades" description="Cuando haya algo nuevo lo vas a ver acá." action={<Button variant="outline">Actualizar</Button>} />,
     );
     expect(await axe(container)).toHaveNoViolations();
   });

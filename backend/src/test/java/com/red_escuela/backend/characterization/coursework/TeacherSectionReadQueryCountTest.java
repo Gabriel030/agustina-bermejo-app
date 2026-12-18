@@ -30,7 +30,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 class TeacherSectionReadQueryCountTest extends CourseworkCharacterizationSupport {
 
     private static final int MANY = 8;
-    private static final int GRID_MAX_STATEMENTS = 9;
+    private static final int GRID_MAX_STATEMENTS = 10;
     private static final int ABSENCE_REPORT_MAX_STATEMENTS = 5;
 
     @Autowired

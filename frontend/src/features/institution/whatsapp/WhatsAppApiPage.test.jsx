@@ -225,7 +225,7 @@ describe('WhatsAppApiPage', () => {
     serve({ current: setting({ enabled: true }) });
     renderWithProviders(<WhatsAppApiPage />);
 
-    expect(await screen.findByText('Solo lectura. Los cambios los hace el director.')).toBeInTheDocument();
+    expect(await screen.findByText('Los cambios los hace el director.')).toBeInTheDocument();
     expect(screen.queryByRole('switch')).not.toBeInTheDocument();
     expect(screen.getByText('Encendido')).toBeInTheDocument();
   });

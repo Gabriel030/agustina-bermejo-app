@@ -8,7 +8,7 @@ export const RAW_BUTTON_EXCEPTIONS = [
   'src/components/Stepper.jsx',
   'src/components/ThemeToggle.jsx',
   'src/features/billing/components/InvoiceCoverageList.jsx',
-  'src/components/charts/InfoTip.jsx',
+  'src/components/InfoTip.jsx',
   'src/components/table/ColumnFilter.jsx',
   'src/components/table/DataTable.jsx',
   'src/features/attendance/components/SeccionAsistencia.jsx',

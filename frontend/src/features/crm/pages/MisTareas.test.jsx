@@ -62,29 +62,30 @@ function renderPage(route = '/preceptor/crm/mis-tareas') {
 }
 
 describe('MisTareas', () => {
-  it('starts filtered on overdue tasks and shows the active filter', async () => {
+  it('starts without filters, ordered by due date, with the overdue pill next to the date', async () => {
     givePermissions();
     const seen = [];
     respondWith([task], seen);
     renderPage();
 
     expect(await screen.findByText('Llamar para confirmar la reunión')).toBeInTheDocument();
-    expect(seen.at(-1).getAll('due')).toEqual(['OVERDUE']);
-    expect(await screen.findByText('1 filtro activo')).toBeInTheDocument();
-    expect(screen.getByText(/^Vencida · /)).toBeInTheDocument();
-    expect(screen.getByText('Solo las que te asignaron a vos')).toBeInTheDocument();
+    expect(seen.at(-1).getAll('due')).toEqual([]);
+    expect(seen.at(-1).get('sort')).toBe('dueDate,asc');
+    expect(screen.queryByText(/filtro activo/)).not.toBeInTheDocument();
+    expect(screen.getByText('Vencida')).toBeInTheDocument();
+    expect(screen.getByText(/^10.*2026$/)).toBeInTheDocument();
+    expect(screen.getByText('Solo las que te asignaron a vos.')).toBeInTheDocument();
+    expect(screen.getByText(/Mostrando 1–1 de 1/)).toBeInTheDocument();
   });
 
-  it('asks for every task once the default filter is cleared', async () => {
+  it('applies the overdue filter coming from the summary link', async () => {
     givePermissions();
     const seen = [];
     respondWith([task], seen);
-    renderPage();
-    await screen.findByText('Llamar para confirmar la reunión');
+    renderPage('/preceptor/crm/mis-tareas?f_dueDate=OVERDUE');
 
-    await userEvent.click(screen.getByRole('button', { name: 'Limpiar todos' }));
-
-    await waitFor(() => expect(seen.at(-1).getAll('due')).toEqual([]));
+    expect(await screen.findByText('1 filtro activo')).toBeInTheDocument();
+    expect(seen.at(-1).getAll('due')).toEqual(['OVERDUE']);
   });
 
   it('sends the sort and the text filters chosen in the headers', async () => {
@@ -95,7 +96,7 @@ describe('MisTareas', () => {
     await screen.findByText('Llamar para confirmar la reunión');
 
     await userEvent.click(screen.getByRole('button', { name: /^Vence/ }));
-    await waitFor(() => expect(seen.at(-1).get('sort')).toBe('dueDate,asc'));
+    await waitFor(() => expect(seen.at(-1).get('sort')).toBe('dueDate,desc'));
 
     await userEvent.type(screen.getByRole('searchbox', { name: 'Buscar tareas' }), 'reunión');
     await waitFor(() => expect(seen.at(-1).get('search')).toBe('reunión'));
@@ -104,13 +105,13 @@ describe('MisTareas', () => {
   it('shows the empty state when nobody has tasks', async () => {
     givePermissions();
     respondWith([]);
-    renderPage('/preceptor/crm/mis-tareas?f_dueDate=');
+    renderPage();
 
-    expect(await screen.findByText('No tenés tareas')).toBeInTheDocument();
+    expect(await screen.findByText('No tenés tareas pendientes')).toBeInTheDocument();
     expect(screen.getByText('Las tareas nuevas aparecen acá apenas se asignan.')).toBeInTheDocument();
   });
 
-  it('marks a task as done from its checkbox', async () => {
+  it('completes a task from its Completar button', async () => {
     givePermissions();
     let completed = null;
     respondWith([task]);
@@ -122,12 +123,12 @@ describe('MisTareas', () => {
     );
     renderPage();
 
-    await userEvent.click(await screen.findByRole('checkbox', { name: 'Marcar como hecha: Llamar para confirmar la reunión' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Completar: Llamar para confirmar la reunión' }));
 
     await waitFor(() => expect(completed).toBe(5));
   });
 
-  it('opens the prospect detail from the Abrir button', async () => {
+  it('opens the prospect detail when the row is clicked', async () => {
     givePermissions();
     respondWith([task]);
     renderWithProviders(
@@ -138,7 +139,7 @@ describe('MisTareas', () => {
       { route: '/preceptor/crm/mis-tareas' },
     );
 
-    await userEvent.click(await screen.findByRole('button', { name: 'Abrir' }));
+    await userEvent.click(await screen.findByText('Llamar para confirmar la reunión'));
 
     expect(await screen.findByText(/open=11/)).toBeInTheDocument();
   });
@@ -148,7 +149,7 @@ describe('MisTareas', () => {
     respondWith([task]);
     renderPage();
 
-    expect(await screen.findByRole('checkbox', { name: /Marcar como hecha/ })).toBeDisabled();
+    expect(await screen.findByRole('button', { name: /^Completar:/ })).toBeDisabled();
   });
 
   it('shows the no-access state on 403', async () => {

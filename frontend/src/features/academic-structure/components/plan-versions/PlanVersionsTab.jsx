@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Plus } from 'lucide-react';
+import { Plus, BookOpen } from 'lucide-react';
 import { EmptyState } from '@/components/EmptyState';
 import { Card } from '@/components/Card';
 import { LoadErrorState } from '@/components/LoadErrorState';
@@ -51,7 +51,7 @@ export function PlanVersionsTab({ programId, onViewSubjects }) {
     body = (
       <Card className="p-6">
         <EmptyState
-          icon="📚"
+          icon={BookOpen}
           title="Esta carrera todavía no tiene versiones"
           description="Creá la primera versión del plan para poder cargar materias."
           action={

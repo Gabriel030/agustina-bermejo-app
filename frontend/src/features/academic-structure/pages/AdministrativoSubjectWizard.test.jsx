@@ -47,6 +47,7 @@ function subject(extra = {}) {
     rejectionReason: null,
     evaluationSchemeId: null,
     periodType: 'QUARTERLY',
+    gradePublicationCircuit: 'DIRECT',
     enrollmentDebtBlock: { mode: 'GENERAL', cap: null },
     finalDebtBlock: { mode: 'GENERAL', cap: null },
     ...extra,

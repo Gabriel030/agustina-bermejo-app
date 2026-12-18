@@ -241,6 +241,7 @@ export function FinancialDashboardPage() {
         minMonth={earliestMonth}
         maxMonth={currentMonth()}
         disabled={noBilling}
+        disabledReason="Todavía no hay facturación emitida"
         className="flex-1 sm:w-52 sm:flex-none"
       />
       {currencies.length > 1 && (

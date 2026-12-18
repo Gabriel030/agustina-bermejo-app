@@ -24,7 +24,7 @@ export function ReunionesInformativas() {
       ) : isError ? (
         <LoadErrorState error={error} onRetry={refetch} resource="las reuniones" distinguishForbidden />
       ) : sessions.length === 0 ? (
-        <Card className="flex flex-1 flex-col p-12">
+        <Card>
           <EmptyState title="Todavía no hay reuniones programadas" description="Cuando se programe una, la vas a ver acá." />
         </Card>
       ) : (

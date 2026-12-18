@@ -1,7 +1,7 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { apiFetch } from '@/api/client';
 
-export const RESOLVED_PAGE_SIZE = 20;
+export const RESOLVED_PAGE_SIZE = 100;
 
 const RESOLVED_KEY = ['attendance', 'change-requests', 'resolved'];
 

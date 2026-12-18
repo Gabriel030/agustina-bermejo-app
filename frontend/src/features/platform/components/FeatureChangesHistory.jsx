@@ -1,10 +1,10 @@
+import { Clock } from 'lucide-react';
 import { useState } from 'react';
 import { Card } from '@/components/Card';
 import { Skeleton } from '@/components/Skeleton';
 import { EmptyState } from '@/components/EmptyState';
 import { LoadErrorState } from '@/components/LoadErrorState';
 import { Input } from '@/components/ui/input';
-import { Paginador } from '@/components/Paginador';
 import { formatDateTime } from '@/lib/billing';
 import { FEATURE_CATALOG } from '@/features/platform/lib/featureCatalog';
 import { describeState } from '@/features/platform/lib/featureChangeRows';
@@ -105,21 +105,22 @@ export function FeatureChangesHistory() {
     body = <LoadErrorState bare error={query.error} onRetry={query.refetch} resource="el historial" />;
   } else if (query.data.content.length === 0) {
     body = filtered ? (
-      <EmptyState icon="🕘" title="Sin cambios con esos filtros" description="Probá con otro módulo, otro tipo de actor u otras fechas." />
+      <EmptyState icon={Clock} title="Sin cambios con esos filtros" description="Probá con otro módulo, otro tipo de actor u otras fechas." />
     ) : (
-      <EmptyState icon="🕘" title="Todavía no hay cambios" description="Cuando se prenda, apague o cambie un módulo, queda registrado acá." />
+      <EmptyState icon={Clock} title="Todavía no hay cambios" description="Cuando se prenda, apague o cambie un módulo, queda registrado acá." />
     );
   } else {
     body = (
       <div className="flex flex-col gap-2">
         <DataTable
+          pagination={{ page: page, totalPages: query.data.totalPages ?? 1, totalCount: query.data.totalElements ?? 0 }}
+          onPageChange={setPage}
           columns={HISTORY_COLUMNS}
           data={query.data.content}
           getRowId={(change) => String(change.id)}
           caption="Historial de cambios de módulos"
-          emptyState={<EmptyState icon="🕘" title="Todavía no hay cambios" />}
+          emptyState={<EmptyState icon={Clock} title="Todavía no hay cambios" />}
         />
-        <Paginador page={page} totalPages={query.data.totalPages ?? 1} onChange={setPage} />
       </div>
     );
   }

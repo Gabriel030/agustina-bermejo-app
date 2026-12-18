@@ -4,7 +4,6 @@ import { describeError } from '@/api/describeError';
 import ConfirmActionDialog from '@/components/ConfirmActionDialog';
 import { Card } from '@/components/Card';
 import { ModalMotivo } from '@/components/ModalMotivo';
-import { Paginador } from '@/components/Paginador';
 import { StickyActionBar } from '@/components/StickyActionBar';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -215,8 +214,9 @@ export function ImportedReviewPanel() {
           onToggle={toggleRow}
           onEnable={enableOne}
           onDisable={askDisableOne}
+          pagination={{ page, totalPages, totalCount: reviews.data?.totalElements ?? 0 }}
+          onPageChange={setPage}
         />
-        <Paginador page={page} totalPages={totalPages} onChange={setPage} />
       </Card>
 
       {selected.size > 0 && (

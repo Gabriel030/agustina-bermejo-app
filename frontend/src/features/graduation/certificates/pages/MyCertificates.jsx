@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Download, Eye } from 'lucide-react';
+import { Download, Eye, GraduationCap } from 'lucide-react';
 import { PageContainer } from '@/components/PageContainer';
 import { Card } from '@/components/Card';
 import { Skeleton } from '@/components/Skeleton';
@@ -131,8 +131,8 @@ export function MyCertificates() {
     content = <LoadErrorState error={error} onRetry={retry} resource="tus certificados" />;
   } else if (data.length === 0) {
     content = (
-      <Card className="p-4">
-        <EmptyState icon="🎓" title="Todavía no tenés certificados" description="Cuando egreses de una carrera o un curso, tu certificado aparece acá." />
+      <Card>
+        <EmptyState icon={GraduationCap} title="Todavía no tenés certificados" description="Cuando egreses de una carrera o un curso, tu certificado aparece acá." />
       </Card>
     );
   } else {

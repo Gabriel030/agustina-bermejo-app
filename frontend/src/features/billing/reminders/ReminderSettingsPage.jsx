@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { useActiveRole } from '@/hooks/useActiveRole';
 import { Link, useSearchParams } from 'react-router-dom';
-import { ChevronDown } from 'lucide-react';
+import { ChevronDown, CircleCheck, Send } from 'lucide-react';
 import { toast } from '@/components/ui/toast-store';
 import { EmptyState } from '@/components/EmptyState';
 import { StickyActionBar } from '@/components/StickyActionBar';
@@ -59,7 +59,7 @@ function ResultView({ result, roleBase, onClose }) {
   return (
     <Card className="p-6">
       <EmptyState
-        icon={result.pending ? '📨' : '✅'}
+        icon={result.pending ? Send : CircleCheck}
         title={result.pending ? 'Propuesta enviada al director' : 'Cambio publicado'}
         description={
           result.pending

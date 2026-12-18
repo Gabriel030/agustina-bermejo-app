@@ -1,9 +1,9 @@
-import { AlertTriangle, Ban, Check, Clock, ListOrdered, Mail, Pause, Pencil, Play, X } from 'lucide-react';
+import { AlertTriangle, Ban, Check, Clock, ListOrdered, Mail, Pencil, RefreshCw, X } from 'lucide-react';
 
 export const WAVE_STATUS = {
   DRAFT: { label: 'Borrador', tone: 'neutral', icon: Pencil },
-  RUNNING: { label: 'En curso', tone: 'accent', icon: Play },
-  PAUSED: { label: 'Pausada', tone: 'warning', icon: Pause },
+  RUNNING: { label: 'En curso', tone: 'accent', icon: RefreshCw },
+  PAUSED: { label: 'Pausada', tone: 'warning', icon: Clock },
   COMPLETED: { label: 'Completada', tone: 'success', icon: Check },
   CANCELLED: { label: 'Cancelada', tone: 'danger', icon: X },
 };

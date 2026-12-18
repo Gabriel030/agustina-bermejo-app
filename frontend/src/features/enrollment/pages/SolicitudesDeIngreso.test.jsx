@@ -43,7 +43,7 @@ describe('SolicitudesDeIngreso', () => {
     const rows = await screen.findAllByRole('row');
     expect(within(rows[1]).getByText('Valentina Suárez')).toBeInTheDocument();
     expect(within(rows[2]).getByText('Joaquín Benítez')).toBeInTheDocument();
-    expect(screen.getByRole('tab', { name: /Pendientes/ })).toHaveTextContent('2');
+    expect(screen.getByRole('button', { name: /Pendientes/ })).toHaveTextContent('2');
     expect(screen.getAllByText('Primer ingreso 2026').length).toBeGreaterThan(0);
     expect(screen.getByText('Falta analítico')).toBeInTheDocument();
     expect(screen.getByText('Completa')).toBeInTheDocument();
@@ -71,23 +71,30 @@ describe('SolicitudesDeIngreso', () => {
     expect(screen.getByText('Joaquín Benítez')).toBeInTheDocument();
   });
 
-  it('shows the filtered count and clears the filters', async () => {
+  it('searches the pending applications by name and clears the search', async () => {
     mockPending();
     renderList();
     await screen.findByText('Joaquín Benítez');
-    expect(screen.getByText('2 de 2 pendientes')).toBeInTheDocument();
 
-    await userEvent.click(screen.getByRole('button', { name: 'Filtrar por documentación' }));
-    await userEvent.click(await screen.findByRole('checkbox', { name: /Completa/ }));
-    await waitFor(() => expect(screen.getByText('1 de 2 pendientes')).toBeInTheDocument());
+    await userEvent.type(screen.getByPlaceholderText('Buscar por nombre o DNI'), 'joaq');
+    await waitFor(() => expect(screen.queryByText('Valentina Suárez')).not.toBeInTheDocument());
+    expect(screen.getByText('Joaquín Benítez')).toBeInTheDocument();
 
-    await userEvent.keyboard('{Escape}');
-    await userEvent.click(screen.getByRole('button', { name: 'Quitar filtros' }));
-    expect(await screen.findByText('2 de 2 pendientes')).toBeInTheDocument();
-    expect(screen.getByText('Valentina Suárez')).toBeInTheDocument();
+    await userEvent.clear(screen.getByPlaceholderText('Buscar por nombre o DNI'));
+    expect(await screen.findByText('Valentina Suárez')).toBeInTheDocument();
   });
 
-  it('filters by program, shows no matches and clears with Quitar filtros', async () => {
+  it('shows the range footer and the standard columns', async () => {
+    mockPending();
+    renderList();
+
+    expect(await screen.findByText(/Mostrando 1–2 de 2/)).toBeInTheDocument();
+    ['Persona', 'DNI', 'Carrera', 'Presentada', 'Documentación'].forEach((name) => {
+      expect(screen.getByRole('columnheader', { name: new RegExp(name) })).toBeInTheDocument();
+    });
+  });
+
+  it('filters by program, shows no matches and clears the filters', async () => {
     mockPending([
       ...pendingRows,
       application({ id: 53, studentFullName: 'Lucía Pérez', programName: 'Tecnicatura en Ciberseguridad' }),
@@ -97,17 +104,16 @@ describe('SolicitudesDeIngreso', () => {
 
     await userEvent.click(screen.getByRole('button', { name: 'Filtrar por carrera' }));
     await userEvent.click(await screen.findByRole('checkbox', { name: /Tecnicatura en Ciberseguridad/ }));
-    await waitFor(() => expect(screen.getByText('2 de 3 pendientes')).toBeInTheDocument());
-    expect(screen.queryByText('Lucía Pérez')).not.toBeInTheDocument();
+    await waitFor(() => expect(screen.queryByText('Lucía Pérez')).not.toBeInTheDocument());
+    expect(screen.getByText('Joaquín Benítez')).toBeInTheDocument();
 
     await userEvent.click(screen.getByRole('checkbox', { name: /Profesorado de Inglés/ }));
     await userEvent.click(screen.getByRole('checkbox', { name: /Tecnicatura en Administración/ }));
-    expect(await screen.findByText('Ninguna solicitud coincide')).toBeInTheDocument();
+    expect(await screen.findByText('Ningún resultado con estos filtros')).toBeInTheDocument();
 
     await userEvent.keyboard('{Escape}');
-    await userEvent.click(screen.getAllByRole('button', { name: 'Quitar filtros' })[0]);
+    await userEvent.click(screen.getAllByRole('button', { name: 'Limpiar filtros' })[0]);
     expect(await screen.findByText('Lucía Pérez')).toBeInTheDocument();
-    expect(screen.getByText('3 de 3 pendientes')).toBeInTheDocument();
   });
 
   it('shows no sort control for the history because the order comes from the server', async () => {
@@ -120,7 +126,7 @@ describe('SolicitudesDeIngreso', () => {
     renderList('/preceptor/solicitudes-de-ingreso?tab=historial');
 
     await screen.findByText('Rechazada');
-    expect(screen.queryByRole('button', { name: /Solicitada/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Presentada/ })).not.toBeInTheDocument();
   });
 
   it('shows a dedicated state when the user has no permission', async () => {
@@ -169,11 +175,11 @@ describe('SolicitudesDeIngreso', () => {
     expect(screen.getByText('Marcela Díaz')).toBeInTheDocument();
     expect(requests[0]).toBe('page=0&size=10');
 
-    await userEvent.type(screen.getByPlaceholderText('Buscar por alumno o DNI'), 'valen');
+    await userEvent.type(screen.getByPlaceholderText('Buscar por nombre o DNI'), 'valen');
     await waitFor(() => expect(requests.at(-1)).toBe('page=0&size=10&search=valen'));
   });
 
-  it('filters the history by state with a segmented chip that sends the status to the server', async () => {
+  it('filters the history by state with the column filter that sends the status to the server', async () => {
     mockPending();
     const requests = [];
     server.use(
@@ -184,13 +190,12 @@ describe('SolicitudesDeIngreso', () => {
     );
     renderList('/preceptor/solicitudes-de-ingreso?tab=historial');
     await screen.findByText('Rechazada');
-    expect(screen.getByRole('button', { name: 'Todas' })).toHaveAttribute('aria-pressed', 'true');
 
-    await userEvent.click(screen.getByRole('button', { name: 'Rechazadas' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Filtrar por estado' }));
+    await userEvent.click(await screen.findByRole('checkbox', { name: 'Rechazadas' }));
 
     await waitFor(() => expect(requests.at(-1)).toBe('page=0&size=10&status=REJECTED'));
-    expect(screen.getByRole('button', { name: 'Rechazadas' })).toHaveAttribute('aria-pressed', 'true');
-    expect(screen.getByRole('button', { name: 'Todas' })).toHaveAttribute('aria-pressed', 'false');
+    expect(screen.getByRole('button', { name: 'Filtrar por estado (filtro activo)' })).toBeInTheDocument();
   });
 
   it('distinguishes an empty history from a search without matches', async () => {
@@ -199,7 +204,7 @@ describe('SolicitudesDeIngreso', () => {
     renderList('/preceptor/solicitudes-de-ingreso?tab=historial');
 
     expect(await screen.findByText('Todavía no hay solicitudes resueltas')).toBeInTheDocument();
-    await userEvent.type(screen.getByPlaceholderText('Buscar por alumno o DNI'), 'zzz');
+    await userEvent.type(screen.getByPlaceholderText('Buscar por nombre o DNI'), 'zzz');
     expect(await screen.findByText('Ninguna solicitud coincide')).toBeInTheDocument();
   });
 

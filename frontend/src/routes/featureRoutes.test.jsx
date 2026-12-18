@@ -32,6 +32,7 @@ describe('feature routes', () => {
         'notifications',
         'permissions',
         'platform',
+        'reports',
         'workspace',
       ].sort(),
     );

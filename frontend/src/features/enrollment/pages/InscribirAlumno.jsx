@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { GraduationCap } from 'lucide-react';
 import { useActiveRole } from '@/hooks/useActiveRole';
 import { useNavigate, useParams } from 'react-router-dom';
 import { PageContainer } from '@/components/PageContainer';
@@ -94,7 +95,7 @@ function ProgramPicker({ query, programId, cohortId, onProgramChange, onCohortCh
   if ((programs.data ?? []).length === 0) {
     return (
       <EmptyState
-        icon="▤"
+        icon={GraduationCap}
         title="No hay carreras con inscripción abierta"
         description="Cuando se abra un período de inscripción, la oferta va a aparecer acá."
         action={<Button variant="outline" onClick={onSwitchTab}>Ver cursos</Button>}
@@ -147,7 +148,7 @@ function CoursePicker({ query, courseId, modulesState, overrides, onCourseChange
   if ((courses.data ?? []).length === 0) {
     return (
       <EmptyState
-        icon="▤"
+        icon={GraduationCap}
         title="No hay cursos con inscripción abierta"
         description="Cuando se abra un período de inscripción, la oferta va a aparecer acá."
         action={<Button variant="outline" onClick={onSwitchTab}>Ver carreras</Button>}
@@ -389,8 +390,8 @@ export function InscribirAlumno() {
             <Card className="flex flex-col gap-3 p-5">
               <Tabs value={tab} onValueChange={changeTab}>
                 <TabsList variant="line">
-                  <TabsTrigger value="career" className="flex-1">Carrera</TabsTrigger>
-                  <TabsTrigger value="course" className="flex-1">Curso</TabsTrigger>
+                  <TabsTrigger value="career">Carrera</TabsTrigger>
+                  <TabsTrigger value="course">Curso</TabsTrigger>
                 </TabsList>
               </Tabs>
               <Input

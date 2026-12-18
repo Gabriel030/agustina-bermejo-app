@@ -132,21 +132,25 @@ describe('AnnualUpfrontCard', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('Ya pasó la fecha límite');
   });
 
-  it.each([
-    ['NO_MONTHS_LEFT_FOR_ANNUAL_UPFRONT', 'Ya no disponible'],
-    ['ANNUAL_UPFRONT_NOT_AVAILABLE_WITH_SCHOLARSHIP', 'Con beca'],
-    ['OVERDUE_DEBT_BLOCKS_ANNUAL_UPFRONT', 'Con deuda'],
-    ['ANNUAL_UPFRONT_REQUEST_WINDOW_CLOSED', 'Fuera de fecha'],
-  ])('showsReasonWithoutButtonWhen%s', async (reasonCode, label) => {
-    mount({ quote: { eligible: false, reasonCode, reasonMessage: 'Motivo del servidor' } });
-    expect(await screen.findByText(label)).toBeInTheDocument();
+  it('showsDebtReasonWithLinkToOverdueInstallments', async () => {
+    mount({ quote: { eligible: false, reasonCode: 'OVERDUE_DEBT_BLOCKS_ANNUAL_UPFRONT', reasonMessage: 'Motivo del servidor' } });
+    expect(await screen.findByText('Con deuda')).toBeInTheDocument();
     expect(screen.getByText('Motivo del servidor')).toBeInTheDocument();
+    expect(screen.getByText(/Regularizá tus cuotas vencidas/)).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Ver cuotas vencidas' })).toHaveAttribute('href', '/alumno/pagos?status=overdue');
     expect(screen.queryByRole('button')).not.toBeInTheDocument();
   });
 
-  it('rendersNothingWhenEnrollmentIsNotActive', async () => {
-    const { container } = mount({ quote: { eligible: false, reasonCode: 'ENROLLMENT_NOT_ACTIVE', reasonMessage: 'x' } });
+  it.each([
+    'ANNUAL_UPFRONT_REQUEST_WINDOW_CLOSED',
+    'NO_MONTHS_LEFT_FOR_ANNUAL_UPFRONT',
+    'NO_EFFECTIVE_PRICE_FOR_ANNUAL_UPFRONT',
+    'ANNUAL_UPFRONT_NOT_AVAILABLE_WITH_SCHOLARSHIP',
+    'ENROLLMENT_NOT_ACTIVE',
+  ])('rendersNothingWhen%s', async (reasonCode) => {
+    const { container } = mount({ quote: { eligible: false, reasonCode, reasonMessage: 'Motivo del servidor' } });
     await waitFor(() => expect(container).toBeEmptyDOMElement());
+    expect(screen.queryByText('Motivo del servidor')).not.toBeInTheDocument();
   });
 
   it('guidesPaymentWhileAwaitingAndOpensReceiptUpload', async () => {

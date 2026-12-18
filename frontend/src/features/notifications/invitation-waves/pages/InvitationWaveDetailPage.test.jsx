@@ -375,7 +375,7 @@ describe('InvitationWaveDetailPage permissions', () => {
     renderDetail({ wave: buildWave('RUNNING'), access: { read: true, manage: false, send: false } });
 
     await screen.findByRole('heading', { level: 1 });
-    expect(screen.getByText(/Tenés acceso de solo lectura/)).toBeInTheDocument();
+    expect(screen.getByText(/Podés ver el avance y exportar el reporte/)).toBeInTheDocument();
     const names = within(desktopActions()).getAllByRole('button').map((button) => button.textContent);
     expect(names).toEqual(['Exportar reporte CSV']);
     expect(screen.queryByRole('button', { name: 'Pausar' })).not.toBeInTheDocument();

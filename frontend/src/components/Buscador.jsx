@@ -1,17 +1,32 @@
-import { Input } from '@/components/ui/input'
-import { cn } from '@/lib/utils'
-// Genérico — reusable por Épica 8 Fase 3 (grilla de pagos, también paginada,
-// ver spec técnica de Épica 7 Fase 3). Estado local: el valor vive en la URL
-// (?search=) de la pantalla que lo usa, no acá.
-export function Buscador({ value, onChange, placeholder = 'Buscar…', ariaLabel, className }) {
+import { Search } from 'lucide-react';
+import { Input } from '@/components/ui/input';
+import { cn } from '@/lib/utils';
+
+export function SearchInput({ value, onChange, placeholder = 'Buscar…', ariaLabel, className, inputClassName, ...rest }) {
   return (
-    <Input
-      type="search"
+    <div className={cn('relative w-full min-w-0 md:w-1/3 md:min-w-56 md:max-w-xs', className)}>
+      <Search aria-hidden="true" className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-ink-faint" />
+      <Input
+        {...rest}
+        type="search"
+        value={value}
+        onChange={onChange}
+        placeholder={placeholder}
+        aria-label={ariaLabel}
+        className={cn('bg-surface pl-9 max-md:h-11 dark:bg-surface', inputClassName)}
+      />
+    </div>
+  );
+}
+
+export function Buscador({ value, onChange, placeholder, ariaLabel, className }) {
+  return (
+    <SearchInput
       value={value}
-      onChange={(e) => onChange(e.target.value)}
+      onChange={(event) => onChange(event.target.value)}
       placeholder={placeholder}
-      aria-label={ariaLabel}
-      className={cn('md:max-w-xs', className)}
+      ariaLabel={ariaLabel}
+      className={className}
     />
   );
 }

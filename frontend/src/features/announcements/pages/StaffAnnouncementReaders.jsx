@@ -1,3 +1,4 @@
+import { SearchX, CircleCheck, Hourglass, Clock, Users } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { PageContainer } from '@/components/PageContainer';
@@ -53,9 +54,9 @@ function buildColumns(basePath, showReadAt) {
 }
 
 function emptyStateFor(tab, search) {
-  if (search.trim()) return <EmptyState icon="🔎" title="Sin resultados" description="Probá con otra búsqueda." />;
-  if (tab === 'unread') return <EmptyState icon="✅" title="Lo abrieron todos" description="Ya no queda nadie sin abrirlo." />;
-  return <EmptyState icon="⏳" title="Todavía nadie lo abrió" description="Puede tardar un rato en registrarse." />;
+  if (search.trim()) return <EmptyState icon={SearchX} title="Sin resultados" description="Probá con otra búsqueda." />;
+  if (tab === 'unread') return <EmptyState icon={CircleCheck} title="Lo abrieron todos" description="Ya no queda nadie sin abrirlo." />;
+  return <EmptyState icon={Hourglass} title="Todavía nadie lo abrió" description="Puede tardar un rato en registrarse." />;
 }
 
 export function StaffAnnouncementReaders() {
@@ -105,13 +106,13 @@ export function StaffAnnouncementReaders() {
   } else if (!canInspectReaders(announcement)) {
     body = (
       <Card className="p-6">
-        <EmptyState icon="🕘" title="Este aviso no tiene registro de aperturas" description="Se envió antes de que existiera el acuse de lectura o todavía no se envió." />
+        <EmptyState icon={Clock} title="Este aviso no tiene registro de aperturas" description="Se envió antes de que existiera el acuse de lectura o todavía no se envió." />
       </Card>
     );
   } else if (!recipientsQuery.data?.length) {
     body = (
       <Card className="p-6">
-        <EmptyState icon="👥" title="Este aviso no tuvo destinatarios" description="No había alumnos inscriptos cuando se envió." />
+        <EmptyState icon={Users} title="Este aviso no tuvo destinatarios" description="No había alumnos inscriptos cuando se envió." />
       </Card>
     );
   } else {
@@ -119,11 +120,11 @@ export function StaffAnnouncementReaders() {
       <Card className="flex flex-col gap-3 p-3 md:p-5">
         <Tabs value={tab} onValueChange={changeTab}>
           <TabsList variant="line">
-            <TabsTrigger value="unread" className="flex-1">
+            <TabsTrigger value="unread">
               Sin abrir
               <TabCount count={unread.length} />
             </TabsTrigger>
-            <TabsTrigger value="read" className="flex-1">
+            <TabsTrigger value="read">
               Lo abrieron
               <TabCount count={read.length} />
             </TabsTrigger>

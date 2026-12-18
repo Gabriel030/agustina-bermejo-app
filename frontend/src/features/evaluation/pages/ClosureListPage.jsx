@@ -1,21 +1,15 @@
-import { useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef } from 'react';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { PageContainer } from '@/components/PageContainer';
-import { Card } from '@/components/Card';
 import { KpiFilterChip } from '@/components/KpiFilterChip';
 import { KpiSegmentedGroup } from '@/components/KpiSegmentedGroup';
-import { InfoTip } from '@/components/charts/InfoTip';
-import { Buscador } from '@/components/Buscador';
-import { Paginador } from '@/components/Paginador';
 import { LoadErrorState } from '@/components/LoadErrorState';
-import { Button } from '@/components/ui/button';
-import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select';
-import { DataTable } from '@/components/table/DataTable';
 import { EmptyState } from '@/components/EmptyState';
-import { useMediaQuery } from '@/hooks/useMediaQuery';
+import { Button } from '@/components/ui/button';
+import { DataTable } from '@/components/table/DataTable';
+import { TableToolbar } from '@/components/table/TableToolbar';
 import { useClosureList, useClosureTerms } from '../hooks/useClosureList';
 import { buildClosureListColumns } from '../components/closureListColumns';
-import { ClosureCardList } from '../components/ClosureCardList';
 import { CLOSURE_KPIS, CLOSURE_LIST_PAGE_SIZE, CLOSURE_LIST_STATUS, closureSheetPath } from '../lib/closureList';
 
 function readFilters(searchParams) {
@@ -29,54 +23,57 @@ function readFilters(searchParams) {
   };
 }
 
+function writeFilters(filters) {
+  const params = new URLSearchParams();
+  if (filters.status) params.set('status', filters.status);
+  if (filters.termId) params.set('termId', filters.termId);
+  if (filters.q) params.set('q', filters.q);
+  if (filters.page > 1) params.set('page', String(filters.page));
+  return params;
+}
+
 function useClosureFilters() {
   const [searchParams, setSearchParams] = useSearchParams();
   const filters = readFilters(searchParams);
-  const update = (changes) => {
-    const next = { ...filters, page: 1, ...changes };
-    const params = new URLSearchParams();
-    if (next.status) params.set('status', next.status);
-    if (next.termId) params.set('termId', next.termId);
-    if (next.q) params.set('q', next.q);
-    if (next.page > 1) params.set('page', String(next.page));
-    setSearchParams(params, { replace: true });
-  };
+  const latest = useRef(filters);
+  useEffect(() => {
+    latest.current = filters;
+  }, [filters]);
+  const update = useCallback(
+    (changes) => {
+      latest.current = { ...latest.current, page: 1, ...changes };
+      setSearchParams(writeFilters(latest.current), { replace: true });
+    },
+    [setSearchParams],
+  );
   return { filters, update };
 }
-
-const PAGE_HELP = (
-  <InfoTip label="Qué es esta pantalla">
-    Aprobá el acta de cada comisión cuando el docente confirmó la planilla. Ordenadas: las confirmadas por el docente primero.
-  </InfoTip>
-);
 
 export function ClosureListPage({ role }) {
   const navigate = useNavigate();
   const location = useLocation();
   const from = `${location.pathname}${location.search}`;
-  const isMobile = useMediaQuery('(max-width: 767px)');
   const { filters, update } = useClosureFilters();
-  const [searchText, setSearchText] = useState(filters.q);
-  const searchTimer = useRef(null);
-  const { data, isLoading, isError, error, refetch } = useClosureList(filters);
+  const { data, isLoading, isFetching, isError, error, refetch } = useClosureList(filters);
   const { data: terms = [] } = useClosureTerms();
 
-  const changeSearch = (text) => {
-    setSearchText(text);
-    clearTimeout(searchTimer.current);
-    searchTimer.current = setTimeout(() => update({ q: text.trim() }), 300);
-  };
-
+  const columns = useMemo(() => buildClosureListColumns(role, from), [role, from]);
+  const facets = useMemo(
+    () => ({ term: terms.map((term) => ({ value: String(term.id), label: term.description })) }),
+    [terms],
+  );
+  const columnFilters = filters.termId ? [{ id: 'term', value: [filters.termId] }] : [];
   const hasFilters = Boolean(filters.status || filters.termId || filters.q);
-  const clearFilters = () => {
-    clearTimeout(searchTimer.current);
-    setSearchText('');
-    update({ status: null, termId: '', q: '' });
+
+  const changeColumnFilters = (next) => {
+    const term = next.find((filter) => filter.id === 'term');
+    update({ termId: term?.value[0] ?? '' });
   };
+  const clearFilters = () => update({ status: null, termId: '', q: '' });
 
   if (isError && !data) {
     return (
-      <PageContainer title="Cierres de comisión" titleHelp={PAGE_HELP}>
+      <PageContainer title="Cierres de comisión" description="Comisiones listas para cerrar y las que todavía tienen notas pendientes.">
         <LoadErrorState error={error} resource="los cierres de comisión" onRetry={refetch} distinguishForbidden />
       </PageContainer>
     );
@@ -84,10 +81,25 @@ export function ClosureListPage({ role }) {
 
   const total = data?.totalElements ?? 0;
   const totalPages = Math.max(1, Math.ceil(total / CLOSURE_LIST_PAGE_SIZE));
+  const filteredEmpty = (
+    <EmptyState
+      variant="filtered"
+      title="Ninguna comisión coincide"
+      description="Probá con otra búsqueda o quitá los filtros."
+      action={
+        <Button variant="outline" onClick={clearFilters} className="min-h-11 md:min-h-8">
+          Limpiar filtros
+        </Button>
+      }
+    />
+  );
+  const initialEmpty = (
+    <EmptyState title="Todavía no hay cierres de comisión" description="Cuando una comisión tenga la planilla lista para cerrar, aparece acá." />
+  );
 
   return (
-    <PageContainer title="Cierres de comisión" titleHelp={PAGE_HELP}>
-      <KpiSegmentedGroup label="Filtrar por estado del cierre">
+    <PageContainer title="Cierres de comisión" description="Comisiones listas para cerrar y las que todavía tienen notas pendientes.">
+      <KpiSegmentedGroup label="Filtrar por estado del cierre" className="max-sm:flex max-sm:overflow-x-auto">
         {CLOSURE_KPIS.map((kpi) => (
           <KpiFilterChip
             key={kpi.countKey}
@@ -95,57 +107,44 @@ export function ClosureListPage({ role }) {
             label={kpi.label}
             count={data ? data.counts[kpi.countKey] : '–'}
             pressed={filters.status === kpi.status}
+            className="max-sm:shrink-0"
             onClick={() => update({ status: filters.status === kpi.status ? null : kpi.status })}
           />
         ))}
       </KpiSegmentedGroup>
-      <Card className="flex flex-col gap-3 p-4">
-        <div className="flex flex-wrap items-center gap-3">
-          <Buscador value={searchText} onChange={changeSearch} placeholder="Buscar por materia o comisión" />
-          <NativeSelect
-            aria-label="Término"
-            className="w-auto min-w-48"
-            value={filters.termId}
-            onChange={(event) => update({ termId: event.target.value })}
-          >
-            <NativeSelectOption value="">Todos los términos</NativeSelectOption>
-            {terms.map((term) => (
-              <NativeSelectOption key={term.id} value={String(term.id)}>
-                {term.description}
-              </NativeSelectOption>
-            ))}
-          </NativeSelect>
-          {hasFilters && Boolean(data?.items?.length) && (
-            <Button variant="link" type="button" onClick={clearFilters}>
-              Limpiar filtros
-            </Button>
-          )}
-          <span role="status" aria-live="polite" className="text-size-14 text-ink-soft sm:ml-auto">
-            {data ? `${total} ${total === 1 ? 'comisión' : 'comisiones'}` : ''}
-          </span>
-        </div>
-        {isMobile && data?.items?.length ? (
-          <ClosureCardList items={data.items} role={role} from={from} />
-        ) : (
-          <DataTable
-            columns={buildClosureListColumns(role, from)}
-            data={data?.items}
-            getRowId={(item) => `${item.sectionKind}-${item.sectionId}`}
-            isLoading={isLoading}
-            minWidth={1040}
-            className="table-fixed"
-            onRowClick={(item) => navigate(closureSheetPath(role, item), { state: { from } })}
-            emptyState={
-              <EmptyState
-                title="Ninguna comisión coincide con la búsqueda."
-                description="Probá con otro nombre o quitá los filtros."
-                action={hasFilters ? <Button variant="outline" onClick={clearFilters} className="min-h-11 md:min-h-8">Limpiar filtros</Button> : null}
-              />
-            }
-          />
-        )}
-        <Paginador page={filters.page} totalPages={totalPages} onChange={(page) => update({ page })} />
-      </Card>
+      <div className="flex flex-col gap-3">
+        <TableToolbar
+          search={filters.q}
+          onSearchChange={(text) => update({ q: text.trim() })}
+          searchLabel="Buscar comisiones"
+          searchPlaceholder="Buscar comisión"
+          activeFilters={[filters.status, filters.termId, filters.q].filter(Boolean).length}
+          onClearFilters={clearFilters}
+        />
+        <DataTable
+          manual
+          compact
+          columns={columns}
+          data={data?.items}
+          getRowId={(item) => `${item.sectionKind}-${item.sectionId}`}
+          isLoading={isLoading}
+          isFetching={isFetching && !isLoading}
+          isError={isError}
+          onRetry={refetch}
+          errorMessage="No pudimos cargar los cierres de comisión"
+          minWidth={880}
+          columnFilters={columnFilters}
+          onColumnFiltersChange={changeColumnFilters}
+          sorting={[]}
+          onSortingChange={() => {}}
+          facets={facets}
+          pagination={{ page: filters.page, totalPages, totalCount: total, pageSize: CLOSURE_LIST_PAGE_SIZE }}
+          onPageChange={(page) => update({ page })}
+          onRowClick={(item) => navigate(closureSheetPath(role, item), { state: { from } })}
+          emptyState={hasFilters ? filteredEmpty : initialEmpty}
+          filteredEmptyState={filteredEmpty}
+        />
+      </div>
     </PageContainer>
   );
 }

@@ -52,6 +52,37 @@ public interface ProgramEnrollmentRepository extends JpaRepository<ProgramEnroll
             """)
     List<GraduationCandidateRow> findGraduationCandidates(@Param("pattern") String pattern);
 
+    interface StatusMatrixStudentRow {
+        Long getEnrollmentId();
+
+        Long getStudentId();
+
+        String getLastname();
+
+        String getName();
+
+        String getDocumentNumber();
+
+        ProgramEnrollmentStatus getStatus();
+
+        Long getCohortId();
+
+        String getCohortCode();
+
+        Integer getEntryYear();
+    }
+
+    @Query("""
+            select e.id as enrollmentId, e.student.id as studentId, p.lastname as lastname, p.name as name,
+                   p.dni as documentNumber, e.status as status, c.id as cohortId, c.code as cohortCode,
+                   e.entryYear as entryYear
+            from ProgramEnrollment e join e.student s join s.person p left join e.programCohort c
+            where e.plan.id = :planId and e.status in :statuses
+            order by p.lastname, p.name, e.id
+            """)
+    List<StatusMatrixStudentRow> findStatusMatrixStudents(@Param("planId") Long planId,
+            @Param("statuses") Collection<ProgramEnrollmentStatus> statuses);
+
     @Query("select e.id as enrollmentId, e.plan.id as planId from ProgramEnrollment e where e.id in :ids")
     List<PlanIdOfEnrollment> findPlanIdsByIdIn(@Param("ids") Collection<Long> ids);
 

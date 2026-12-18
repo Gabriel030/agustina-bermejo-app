@@ -62,9 +62,9 @@ export function DiscountsPage() {
       <PendingRequestsNotice roleBase={roleBase} />
       <Tabs value={tab} onValueChange={changeTab} className="gap-4">
         <TabsList variant="line">
-          <TabsTrigger value="catalog" className="flex-1">Becas y pago anual</TabsTrigger>
-          <TabsTrigger value="promotions" className="flex-1">Promociones de cohorte</TabsTrigger>
-          <TabsTrigger value="granted" className="flex-1">Otorgados</TabsTrigger>
+          <TabsTrigger value="catalog">Becas y pago anual</TabsTrigger>
+          <TabsTrigger value="promotions">Promociones de cohorte</TabsTrigger>
+          <TabsTrigger value="granted">Otorgados</TabsTrigger>
         </TabsList>
 
         <TabsContent value="catalog" className="flex flex-col gap-6">

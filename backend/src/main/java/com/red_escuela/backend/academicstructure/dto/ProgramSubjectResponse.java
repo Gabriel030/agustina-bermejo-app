@@ -26,6 +26,7 @@ public class ProgramSubjectResponse {
     @Schema(nullable = true) private final Integer sortOrder;
     @Schema(nullable = true) private final Long electiveGroupId;
     @Schema(nullable = true) private final String status;
+    private final String gradePublicationCircuit;
 
     public static ProgramSubjectResponse from(ProgramSubject ps) {
         return ProgramSubjectResponse.builder()
@@ -45,6 +46,7 @@ public class ProgramSubjectResponse {
                 .sortOrder(ps.getSortOrder())
                 .electiveGroupId(ps.getElectiveGroup() == null ? null : ps.getElectiveGroup().getId())
                 .status(ps.getStatus() == null ? null : ps.getStatus().name())
+                .gradePublicationCircuit(ps.getSubject().getGradePublicationCircuit().name())
                 .build();
     }
 }

@@ -36,13 +36,13 @@ function CollapsedLevelsMenu({ hiddenItems }) {
   );
 }
 
-function BreadcrumbLevel({ item, isLast, truncate }) {
-  const truncation = truncate ? 'min-w-0 truncate' : '';
+function BreadcrumbLevel({ item, isLast }) {
+  const truncation = isLast ? 'min-w-0 truncate' : 'shrink-0';
   if (isLast || !item.to) {
     return <span className={`font-semibold text-ink ${truncation}`}>{item.label}</span>;
   }
   return (
-    <Link to={item.to} className={`font-medium text-ink-faint hover:text-primary ${truncation}`}>
+    <Link to={item.to} className={`relative font-medium text-ink-faint hover:text-primary max-md:before:absolute max-md:before:-inset-y-3 max-md:before:inset-x-0 max-md:before:content-[''] ${truncation}`}>
       {item.label}
     </Link>
   );
@@ -58,14 +58,14 @@ export function Breadcrumb({ items }) {
   const offset = items.length - visibleItems.length;
 
   return (
-    <nav aria-label="Ruta de navegación" className={`flex items-center gap-1.5 text-size-13 ${isCollapsed ? 'min-w-0 flex-nowrap' : ''}`}>
+    <nav aria-label="Ruta de navegación" className="flex min-w-0 flex-nowrap items-center gap-1.5 text-size-13">
       {isCollapsed && <CollapsedLevelsMenu hiddenItems={hiddenItems} />}
       {visibleItems.map((item, i) => {
         const index = i + offset;
         return (
-          <span key={item.to ?? index} className={`flex items-center gap-1.5 ${isCollapsed ? 'min-w-0' : ''}`}>
+          <span key={item.to ?? index} className={`flex items-center gap-1.5 ${index === items.length - 1 ? 'min-w-0' : 'shrink-0'}`}>
             {(index > 0) && <Separator />}
-            <BreadcrumbLevel item={item} isLast={index === items.length - 1} truncate={isCollapsed} />
+            <BreadcrumbLevel item={item} isLast={index === items.length - 1} />
           </span>
         );
       })}

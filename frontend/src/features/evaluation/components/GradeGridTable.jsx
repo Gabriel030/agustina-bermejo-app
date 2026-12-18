@@ -21,7 +21,10 @@ import {
   columnLoadSummary,
   hasColumnDrafts,
   isColumnLocked,
+  isColumnPending,
   isColumnPublishable,
+  isColumnReturned,
+  SECRETARIAT_AUTHORIZATION,
   pendingRequirementsText,
 } from '../lib/gradeGrid';
 import { GradeEntryCell } from './GradeEntryCell';
@@ -34,7 +37,7 @@ const STICKY_RIGHT = 'sticky right-0 z-20 min-w-[56px] bg-dialog-bg text-right s
 const NO_COLUMNS = [];
 const FINAL_DISABLED_REASON = 'Se carga desde la mesa de examen';
 
-function PublishHeader({ column, students, hasDrafts, boardHref, onPublish }) {
+function PublishHeader({ column, students, hasDrafts, boardHref, circuit, onPublish }) {
   if (column.type === 'FINAL') {
     return boardHref ? (
       <Link to={boardHref} className="text-size-12 font-semibold text-primary underline-offset-2 hover:underline">
@@ -43,24 +46,36 @@ function PublishHeader({ column, students, hasDrafts, boardHref, onPublish }) {
     ) : null;
   }
   const label = gradeColumnLabel(column);
-  if (isColumnLocked(column)) {
+  if (column.published === true) {
     return (
       <StatusPill tone="success" className="px-2 py-0.5 normal-case tracking-normal" icon={Lock}>
         Publicada
       </StatusPill>
     );
   }
+  if (isColumnPending(column)) {
+    return (
+      <span className="flex flex-col items-end gap-0.5" title="Dirección la está revisando. No se puede editar hasta que la publique o la devuelva.">
+        <StatusPill tone="warning" className="px-2 py-0.5 normal-case tracking-normal" icon={Lock}>
+          Pendiente de autorización
+        </StatusPill>
+        <span className="text-size-11 text-ink-faint">Bloqueada · en revisión</span>
+      </span>
+    );
+  }
+  const needsAuthorization = circuit === SECRETARIAT_AUTHORIZATION;
+  const returned = isColumnReturned(column);
   const { loaded, total } = columnLoadSummary(students, column);
-  const reason = hasDrafts ? 'Guardá las notas antes de publicar' : loaded === 0 ? 'Cargá al menos una nota para publicar' : undefined;
+  const reason = hasDrafts ? (needsAuthorization ? 'Guardá las notas antes de enviar' : 'Guardá las notas antes de publicar') : loaded === 0 ? (needsAuthorization ? 'Cargá al menos una nota para enviar' : 'Cargá al menos una nota para publicar') : undefined;
   return (
     <div className="flex flex-col items-end gap-1">
-      <StatusPill tone={loaded ? 'warning' : 'neutral'} className="px-2 py-0.5 normal-case tracking-normal">
-        {loaded ? `Cargada ${loaded}/${total}` : 'Sin notas'}
+      <StatusPill tone={returned ? 'danger' : loaded ? 'warning' : 'neutral'} className="px-2 py-0.5 normal-case tracking-normal">
+        {returned ? 'Devuelta' : loaded ? `Cargada ${loaded}/${total}` : 'Sin notas'}
       </StatusPill>
       {isColumnPublishable(column) && (
         <span title={reason}>
-          <Button type="button" variant="outline" size="xs" aria-label={`Publicar ${label}`} disabled={Boolean(reason)} onClick={() => onPublish(column)} className="min-h-11 md:min-h-6">
-            Publicar
+          <Button type="button" variant="outline" size="xs" aria-label={needsAuthorization ? `${returned ? 'Reenviar' : 'Enviar'} ${label} a autorización` : `Publicar ${label}`} disabled={Boolean(reason)} onClick={() => onPublish(column)} className="min-h-11 md:min-h-6">
+            {needsAuthorization ? (returned ? 'Reenviar' : 'Enviar') : 'Publicar'}
           </Button>
         </span>
       )}
@@ -68,7 +83,7 @@ function PublishHeader({ column, students, hasDrafts, boardHref, onPublish }) {
   );
 }
 
-export function GradeGridTable({ students, columns = NO_COLUMNS, mode = 'course', board, drafts = {}, statuses = {}, readOnly = false, onChange, onSettle, onRetry, onOpenStudent, onOpenCell, onPublish, finalBoardHref }) {
+export function GradeGridTable({ students, columns = NO_COLUMNS, mode = 'course', board, drafts = {}, statuses = {}, readOnly = false, onChange, onSettle, onRetry, onOpenStudent, onOpenCell, onPublish, finalBoardHref, circuit }) {
   'use no memo';
   const scrollRef = useRef(null);
   const [moreToRight, setMoreToRight] = useState(false);
@@ -262,6 +277,7 @@ export function GradeGridTable({ students, columns = NO_COLUMNS, mode = 'course'
                             students={students}
                             hasDrafts={hasColumnDrafts(drafts, header.column.columnDef.meta.column)}
                             boardHref={finalBoardHref}
+                            circuit={circuit}
                             onPublish={onPublish}
                           />
                         )}

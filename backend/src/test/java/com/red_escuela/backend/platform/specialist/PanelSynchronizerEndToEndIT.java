@@ -2,36 +2,48 @@ package com.red_escuela.backend.platform.specialist;
 
 import com.red_escuela.backend.config.AbstractIntegrationTest;
 import com.red_escuela.backend.identity.entity.Person;
+import com.red_escuela.backend.identity.entity.Role;
+import com.red_escuela.backend.identity.infrastructure.JwtService;
+import com.red_escuela.backend.identity.repository.RoleRepository;
+import com.red_escuela.backend.platform.infrastructure.FeatureSnapshotHolder;
 import com.red_escuela.backend.platform.model.FeatureCode;
 import com.red_escuela.backend.shared.domain.Address;
 import com.red_escuela.backend.shared.domain.StatusType;
+import com.red_escuela.backend.shared.time.MutableClock;
 import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.context.TestPropertySource;
+import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.support.TransactionTemplate;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.net.ServerSocket;
+import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.DEFINED_PORT)
 @ActiveProfiles("test")
 @TestPropertySource(properties = {
         "app.platform.panel.enabled=true",
         "app.platform.panel-client.enabled=true",
-        "app.platform.panel-client.credential=ic_end-to-end-credential"})
+        "app.platform.panel-client.credential=ic_end-to-end-credential",
+        "app.platform.panel-client.tick=PT1H",
+        "app.platform.panel-client.initial-delay=PT1H"})
 class PanelSynchronizerEndToEndIT extends AbstractIntegrationTest {
 
     private static final int PORT = freePort();
@@ -49,6 +61,18 @@ class PanelSynchronizerEndToEndIT extends AbstractIntegrationTest {
     private InstituteCredentialHasher credentialHasher;
 
     @Autowired
+    private FeatureSnapshotHolder snapshotHolder;
+
+    @Autowired
+    private JwtService jwtService;
+
+    @Autowired
+    private RoleRepository roleRepository;
+
+    @Autowired
+    private MockMvc mockMvc;
+
+    @Autowired
     private JdbcTemplate jdbc;
 
     @Autowired
@@ -58,10 +82,13 @@ class PanelSynchronizerEndToEndIT extends AbstractIntegrationTest {
     private EntityManager entityManager;
 
     private Long instituteId;
+    private Long personId;
+    private String adminToken;
 
     @BeforeEach
     void registerTheInstituteInThePanel() {
-        Long personId = transactions.execute(status -> persistPerson().getId());
+        personId = transactions.execute(status -> persistPerson("e2e", null).getId());
+        adminToken = transactions.execute(status -> jwtService.generateAccessToken(persistPerson("admin", "PLATFORM_ADMIN")));
         instituteId = jdbc.queryForObject(
                 "insert into platform_institute (name, web_address, created_at, created_by_id) values (?, ?, ?, ?) returning id",
                 Long.class, "Instituto de prueba", "https://prueba.example.org", LocalDateTime.now(), personId);
@@ -70,41 +97,90 @@ class PanelSynchronizerEndToEndIT extends AbstractIntegrationTest {
     }
 
     @AfterEach
-    void clearRegistry() {
+    void restoreState() {
+        jdbc.update("delete from platform_institute_feature_change");
         jdbc.update("delete from platform_institute_module");
         jdbc.update("delete from platform_institute_credential");
         jdbc.update("delete from platform_institute");
+        jdbc.update("update platform_feature set enabled = true, version = 0, updated_by_id = null where code = 'ANALYTICS'");
+        jdbc.update("delete from feature_change_log");
+        snapshotHolder.refresh();
     }
 
     @Test
-    void theInstallationReportsItsModulesToThePanelWithItsOwnCredentialAndThenWaitsForTheInterval() {
+    void theInstallationReportsItsModulesAppliesTheChangesRequestedByThePanelAndReportsTheOutcome() throws Exception {
         synchronizer.synchronizeIfDue();
 
         LocalDateTime firstContact = jdbc.queryForObject("select last_seen_at from platform_institute where id = ?", LocalDateTime.class, instituteId);
         assertThat(firstContact).isNotNull();
         assertThat(jdbc.queryForObject("select count(*) from platform_institute_module where institute_id = ?", Long.class, instituteId))
                 .isEqualTo(FeatureCode.values().length);
-        assertThat(jdbc.queryForObject("select enabled from platform_institute_module where institute_id = ? and code = 'ANALYTICS'", Boolean.class, instituteId))
-                .isEqualTo(jdbc.queryForObject("select enabled from platform_feature where code = 'ANALYTICS'", Boolean.class));
+        assertThat(reportedAnalytics()).isTrue();
         assertThat(jdbc.queryForObject("select mode from platform_institute_module where institute_id = ? and code = 'BILLING'", String.class, instituteId))
                 .isEqualTo(jdbc.queryForObject("select mode from platform_feature where code = 'BILLING'", String.class));
+        synchronizer.synchronizeIfDue();
+        assertThat(jdbc.queryForObject("select last_seen_at from platform_institute where id = ?", LocalDateTime.class, instituteId)).isEqualTo(firstContact);
+
+        mockMvc.perform(put("/platform/institutes/" + instituteId + "/features/ANALYTICS").header("Authorization", "Bearer " + adminToken)
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"enabled\":false,\"reason\":\"Apagamos analítica por mantenimiento\"}"))
+                .andExpect(status().isAccepted());
+        assertThat(changeStatus("ANALYTICS")).isEqualTo("PENDING");
+        assertThat(analyticsEnabledLocally()).isTrue();
+
+        MutableClock.INSTANCE.advance(Duration.ofMinutes(10));
+        synchronizer.synchronizeIfDue();
+
+        assertThat(analyticsEnabledLocally()).isFalse();
+        assertThat(snapshotHolder.current().isEnabled(FeatureCode.ANALYTICS)).isFalse();
+        assertThat(jdbc.queryForObject("select actor_kind from feature_change_log where code = 'ANALYTICS'", String.class)).isEqualTo("SERVICE");
+        assertThat(jdbc.queryForObject("select actor_person_id from feature_change_log where code = 'ANALYTICS'", Long.class)).isNull();
+        assertThat(jdbc.queryForObject("select reason from feature_change_log where code = 'ANALYTICS'", String.class))
+                .isEqualTo("Pedido del panel central: Apagamos analítica por mantenimiento");
+        assertThat(changeStatus("ANALYTICS")).isEqualTo("PENDING");
 
         synchronizer.synchronizeIfDue();
 
-        assertThat(jdbc.queryForObject("select last_seen_at from platform_institute where id = ?", LocalDateTime.class, instituteId)).isEqualTo(firstContact);
+        assertThat(changeStatus("ANALYTICS")).isEqualTo("APPLIED");
+        assertThat(reportedAnalytics()).isFalse();
+
+        jdbc.update("insert into platform_institute_feature_change (institute_id, code, enabled, reason, requested_by_id, requested_at, status) values (?, 'NOT_A_MODULE', true, 'Módulo de una versión futura', ?, ?, 'PENDING')",
+                instituteId, personId, LocalDateTime.now());
+        MutableClock.INSTANCE.advance(Duration.ofMinutes(10));
+        synchronizer.synchronizeIfDue();
+        synchronizer.synchronizeIfDue();
+
+        assertThat(changeStatus("NOT_A_MODULE")).isEqualTo("REJECTED");
+        assertThat(jdbc.queryForObject("select rejection_code from platform_institute_feature_change where code = 'NOT_A_MODULE'", String.class))
+                .isEqualTo("UNKNOWN_FEATURE");
     }
 
-    private Person persistPerson() {
+    private boolean reportedAnalytics() {
+        return jdbc.queryForObject("select enabled from platform_institute_module where institute_id = ? and code = 'ANALYTICS'", Boolean.class, instituteId);
+    }
+
+    private boolean analyticsEnabledLocally() {
+        return jdbc.queryForObject("select enabled from platform_feature where code = 'ANALYTICS'", Boolean.class);
+    }
+
+    private String changeStatus(String code) {
+        return jdbc.queryForObject("select status from platform_institute_feature_change where institute_id = ? and code = ?", String.class, instituteId, code);
+    }
+
+    private Person persistPerson(String prefix, String roleName) {
         Address address = new Address();
         entityManager.persist(address);
         Person person = new Person();
         String suffix = UUID.randomUUID().toString();
-        person.setUsername("e2e." + suffix);
-        person.setEmail("e2e." + suffix + "@example.com");
+        person.setUsername(prefix + "." + suffix);
+        person.setEmail(prefix + "." + suffix + "@example.com");
         person.setName("Paula");
         person.setLastname("Plataforma");
         person.setAddress(address);
         person.setStatus(StatusType.ACTIVE);
+        if (roleName != null) {
+            Role role = roleRepository.findByName(roleName).orElseThrow();
+            person.getRoles().add(role);
+        }
         entityManager.persist(person);
         entityManager.flush();
         return person;

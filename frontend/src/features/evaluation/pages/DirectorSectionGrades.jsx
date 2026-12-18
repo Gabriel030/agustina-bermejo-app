@@ -1,5 +1,4 @@
 import { useParams } from 'react-router-dom';
-import { Breadcrumb } from '@/components/Breadcrumb';
 import { PageContainer } from '@/components/PageContainer';
 import { useCicloSecciones, useCycle, describeSection } from '@/features/academic-structure';
 import { DirectorGradeGrid } from '../components/DirectorGradeGrid';
@@ -24,8 +23,7 @@ export function DirectorSectionGrades() {
   ];
 
   return (
-    <PageContainer className="gap-3 md:gap-6" title="Notas de la comisión" description={section && describeSection(section)}>
-      <Breadcrumb items={breadcrumb} />
+    <PageContainer className="gap-3 md:gap-6" title="Notas de la comisión" description={section && describeSection(section)} breadcrumb={breadcrumb}>
       {cycle && <DirectorGradeGrid sectionId={sectionId} kind={kind} />}
     </PageContainer>
   );

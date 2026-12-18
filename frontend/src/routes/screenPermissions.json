@@ -90,6 +90,16 @@
         "enrollment.read_prospects"
       ]
     },
+    "crm/contactos": {
+      "codes": [
+        "enrollment.read_prospects"
+      ]
+    },
+    "crm/presupuesto": {
+      "codes": [
+        "crm.read_budget"
+      ]
+    },
     "descuentos": {
       "codes": [
         "billing.read_discounts"
@@ -166,6 +176,16 @@
     "personal": {
       "codes": [
         "identity.read_staff"
+      ]
+    },
+    "reportes": {
+      "codes": [
+        "reports.read"
+      ]
+    },
+    "reportes/matriz-de-estados": {
+      "codes": [
+        "reports.read_status_matrix"
       ]
     },
     "plantilla-de-certificados": {

@@ -48,7 +48,7 @@ function mockRuns(runs, items = [], total = items.length) {
 }
 
 describe('MonthlyRunPage', () => {
-  it('shows counters and items translated to Spanish with the total shown', async () => {
+  it('shows counters and items translated to Spanish with the shown range of the total', async () => {
     mockRuns([run()], [item(), item({ id: 2, enrollmentId: 502, result: 'RETRIES_EXHAUSTED' })], 437);
     renderWithProviders(<MonthlyRunPage />);
 
@@ -57,10 +57,47 @@ describe('MonthlyRunPage', () => {
     expect(screen.getByTestId('counter-failed')).toHaveTextContent('5');
     expect(screen.getByTestId('counter-retriesExhausted')).toHaveTextContent('2');
     expect(screen.getByText('Ya emitidas antes: 12')).toBeInTheDocument();
-    expect(screen.getByText('Mostrando 2 de 437')).toBeInTheDocument();
+    expect(screen.getByText('Mostrando 1–10 de 437')).toBeInTheDocument();
+    expect(screen.getByText('Página 1 de 44')).toBeInTheDocument();
     expect(screen.getAllByText('Reintentos agotados').length).toBeGreaterThan(0);
     expect(screen.getByText('Con fallas')).toBeInTheDocument();
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  });
+
+  it('asks the server for the next page of 10 items and never offers "Ver más"', async () => {
+    const requested = [];
+    mockRuns([run()], [item()], 60);
+    server.use(
+      http.get(`${API}/monthly-invoice-runs/:runId/items`, ({ request }) => {
+        const params = new URL(request.url).searchParams;
+        requested.push({ page: params.get('page'), size: params.get('size') });
+        const id = Number(params.get('page')) + 1;
+        return HttpResponse.json([item({ id, enrollmentId: 500 + id })], { headers: { 'X-Total-Count': '60' } });
+      }),
+    );
+    renderWithProviders(<MonthlyRunPage />);
+
+    expect(await screen.findByText('Mostrando 1–10 de 60')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Ver más' })).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: /Siguiente/ }));
+
+    expect(await screen.findByText('Inscripción #502')).toBeInTheDocument();
+    expect(requested).toEqual([
+      { page: '0', size: '10' },
+      { page: '1', size: '10' },
+    ]);
+    expect(screen.getByText('Mostrando 11–20 de 60')).toBeInTheDocument();
+  });
+
+  it('paginates the history of previous runs by 10 with the shown range', async () => {
+    const previous = Array.from({ length: 30 }, (_, index) => run({ id: 100 + index, period: `2025-${String((index % 12) + 1).padStart(2, '0')}-01` }));
+    mockRuns([run(), ...previous], [item()]);
+    renderWithProviders(<MonthlyRunPage />);
+
+    await userEvent.click(await screen.findByRole('tab', { name: 'Historial' }));
+
+    expect(await screen.findByText('Mostrando 1–10 de 30')).toBeInTheDocument();
+    expect(screen.getAllByRole('row')).toHaveLength(11);
   });
 
   it('shows the missed run banner when the current period has no real run', async () => {
@@ -137,7 +174,7 @@ describe('MonthlyRunPage', () => {
     renderWithProviders(<MonthlyRunPage />);
 
     await screen.findByText('Inscripción #501');
-    expect(screen.getByRole('button', { name: /Reintentar fallidos/ })).toBeDisabled();
+    expect(screen.getByRole('button', { name: /Reintentar fallidos de esta página/ })).toBeDisabled();
   });
 });
 

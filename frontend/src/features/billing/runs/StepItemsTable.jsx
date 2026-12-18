@@ -1,7 +1,9 @@
+import { CircleCheck } from 'lucide-react';
 import { useMemo } from 'react';
 import { StatusPill } from '@/components/StatusPill';
 import { EmptyState } from '@/components/EmptyState';
 import { DataTable } from '@/components/table/DataTable';
+import { STANDARD_PAGE_SIZE } from '@/lib/pagination';
 import { useNightlyRunStepItems } from '@/features/billing/hooks/useNightlyRuns';
 import { HELD_ACCOUNT_CODE, ITEM_STATUS_LABELS, ITEM_STATUS_TONES, SUBJECT_TYPE_LABELS } from './nightlyRunLabels';
 
@@ -56,8 +58,9 @@ export function StepItemsTable({ nightlyRunId, step }) {
       isError={items.isError}
       onRetry={items.refetch}
       errorMessage="No pudimos cargar los omitidos y con error de este paso."
-      emptyState={<EmptyState icon="✅" title="Nada omitido ni con error" />}
+      emptyState={<EmptyState icon={CircleCheck} title="Nada omitido ni con error" />}
       minWidth={520}
+      pageSize={STANDARD_PAGE_SIZE}
     />
   );
 }

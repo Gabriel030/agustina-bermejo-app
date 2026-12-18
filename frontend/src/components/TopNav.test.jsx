@@ -23,11 +23,11 @@ afterEach(() => {
   authState.roles = ['DIRECTOR'];
 });
 
-function renderTopNav({ role = 'director', route = '/director/inicio', filter = () => true } = {}) {
+function renderTopNav({ role = 'director', route = '/director/inicio', filter = () => true, approvalsTo } = {}) {
   const items = menuItemsFor(role).filter(filter);
   return renderWithProviders(
     <ThemeProvider>
-      <TopNav titulo="Director" items={items} groups={groupMenuItems(role, items)} />
+      <TopNav titulo="Director" items={items} groups={groupMenuItems(role, items)} approvalsTo={approvalsTo} />
     </ThemeProvider>,
     { route },
   );
@@ -52,6 +52,38 @@ describe('TopNav', () => {
     expect(screen.getByRole('link', { name: 'Inicio' })).toHaveAttribute('href', '/director/inicio');
     expect(screen.getByRole('link', { name: 'Aprobaciones' })).toHaveAttribute('href', '/director/aprobaciones');
     expect(screen.queryByRole('button', { name: 'Inicio' })).not.toBeInTheDocument();
+  });
+
+  it('showsApprovalsAsAnInboxShortcutOutsideTheMenuWhenRequested', async () => {
+    renderTopNav({ approvalsTo: '/director/aprobaciones' });
+
+    const bar = screen.getByRole('navigation', { name: 'Principal' });
+    expect(within(bar).queryByRole('link', { name: /Aprobaciones/ })).not.toBeInTheDocument();
+    expect(await screen.findByRole('link', { name: /^Aprobaciones/ })).toHaveAttribute('href', '/director/aprobaciones');
+  });
+
+  it('dropsTheCtrlKHintAndTheAvatarChevron', async () => {
+    renderTopNav();
+
+    const searchButtons = await screen.findAllByRole('button', { name: 'Buscar persona', hidden: true });
+    expect(screen.queryByText('Ctrl K')).not.toBeInTheDocument();
+    searchButtons.forEach((button) => expect(button).not.toHaveAttribute('aria-keyshortcuts'));
+    expect(trigger('Mi cuenta').querySelector('svg')).toBeNull();
+    expect(trigger('Mi cuenta')).not.toHaveTextContent('Ana');
+  });
+
+  it('keepsTheBarControlsInTheCanvasOrder', async () => {
+    renderTopNav({ approvalsTo: '/director/aprobaciones' });
+
+    const approvals = await screen.findByRole('link', { name: /^Aprobaciones/ });
+    const [search] = await screen.findAllByRole('button', { name: 'Buscar persona', hidden: true });
+    const theme = screen.getByRole('button', { name: 'Modo oscuro' });
+    const bell = screen.getByRole('button', { name: /^Notificaciones/ });
+    const account = trigger('Mi cuenta');
+    const inOrder = [approvals, search, theme, bell, account];
+    inOrder.slice(1).forEach((node, index) => {
+      expect(inOrder[index].compareDocumentPosition(node) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    });
   });
 
   it('opensAndClosesAGroupOnClick', async () => {
@@ -183,15 +215,15 @@ describe('TopNav', () => {
     expect(order).toEqual(['Inicio', 'Personas', 'Inscripciones', 'CRM', 'Académico', 'Facturación', 'Institución', 'Aprobaciones']);
   });
 
-  it('opensTheDirectorAcademicGridWithThreeSectionsAndFourteenItems', async () => {
+  it('opensTheDirectorAcademicGridWithFourSectionsAndFifteenItems', async () => {
     const user = userEvent.setup();
     renderTopNav();
 
     await user.click(trigger('Académico'));
     const panel = document.getElementById(trigger('Académico').getAttribute('aria-controls'));
     const rows = within(panel).getAllByRole('button', { pressed: false });
-    expect(rows.map((row) => row.textContent)).toEqual(['Oferta y períodos(4)', 'Cursada(5)', 'Egresos y certificados(5)']);
-    expect(rows.reduce((total, row) => total + Number(/\((\d+)\)/.exec(row.textContent)[1]), 0)).toBe(14);
+    expect(rows.map((row) => row.textContent)).toEqual(['Oferta y períodos(4)', 'Cursada(5)', 'Egresos y certificados(5)', 'Reportes(1)']);
+    expect(rows.reduce((total, row) => total + Number(/\((\d+)\)/.exec(row.textContent)[1]), 0)).toBe(15);
     await user.click(within(panel).getByRole('button', { name: /Egresos y certificados/ }));
     expect(within(panel).getAllByRole('link').map((link) => link.textContent)).toEqual([
       'Egresos', 'Plantilla de certificados', 'Firmantes', 'Constancias', 'Emitir por excepción',
@@ -204,7 +236,7 @@ describe('TopNav', () => {
 
     await user.click(trigger('Facturación'));
     expect(within(screen.getByRole('list', { name: 'Facturación' })).getAllByRole('link').map((node) => node.textContent)).toEqual([
-      'Facturación', 'Simulador de cuota', 'Emisión mensual', 'Recordatorios de pago', 'Medios de pago', 'Bloqueo por deuda', 'Términos del pago anual', 'Precios', 'Descuentos', 'Financiero',
+      'Estados de cuenta', 'Simulador de cuota', 'Emisión mensual', 'Recordatorios de pago', 'Medios de pago', 'Bloqueo por deuda', 'Términos del pago anual', 'Precios', 'Descuentos', 'Financiero',
     ]);
     await user.click(trigger('Institución'));
     expect(within(screen.getByRole('list', { name: 'Institución' })).getAllByRole('link')).toHaveLength(6);

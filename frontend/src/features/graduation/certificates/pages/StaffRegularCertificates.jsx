@@ -15,6 +15,7 @@ import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { DataTable } from '@/components/table/DataTable';
+import { STANDARD_PAGE_SIZE } from '@/lib/pagination';
 import { formatearFecha } from '@/lib/comisiones';
 import {
   useIssueRegularCertificate,
@@ -251,6 +252,7 @@ function PendingTab({ rows, query, role, canRequest, onAction }) {
         data={rows}
         getRowId={(row) => String(row.id)}
         initialSorting={[{ id: 'requestedAt', desc: false }]}
+        pageSize={STANDARD_PAGE_SIZE}
         isLoading={query.isLoading}
         isError={query.isError}
         onRetry={query.refetch}
@@ -283,6 +285,7 @@ function IssuedTab({ rows, query, isDirector, onAction, onDownload, onCopyLink }
         data={rows}
         getRowId={(row) => String(row.id)}
         initialSorting={[{ id: 'issuedAt', desc: true }]}
+        pageSize={STANDARD_PAGE_SIZE}
         isLoading={query.isLoading}
         isError={query.isError}
         onRetry={query.refetch}

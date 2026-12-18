@@ -1,3 +1,4 @@
+import { Lock } from 'lucide-react';
 import { PageContainer } from '@/components/PageContainer';
 import { Card } from '@/components/Card';
 import { EmptyState } from '@/components/EmptyState';
@@ -48,7 +49,7 @@ function SimulationOutcome({ form }) {
       return (
         <Card role="alert" className="p-6">
           <EmptyState
-            icon="🔒"
+            icon={Lock}
             title="No tenés permiso para ver esta pantalla"
             description="Pedile acceso de lectura a facturación a Dirección."
           />
