@@ -25,19 +25,10 @@ export function statusLabelOf(status) {
   return SUBJECT_STATUS_CONFIG[status]?.label ?? status;
 }
 
-export function buildSubjectBankRows({ subjects, programs, programSubjectsByProgramId, activeSectionCounts, schemes }) {
-  const programNameById = Object.fromEntries((programs ?? []).map((program) => [program.id, program.name]));
-  const programNamesBySubjectId = new Map();
-  Object.entries(programSubjectsByProgramId ?? {}).forEach(([programId, links]) => {
-    (links ?? []).forEach((link) => {
-      const names = programNamesBySubjectId.get(link.subjectId) ?? new Set();
-      if (programNameById[programId]) names.add(programNameById[programId]);
-      programNamesBySubjectId.set(link.subjectId, names);
-    });
-  });
+export function buildSubjectBankRows({ subjects, schemes }) {
   const schemeById = Object.fromEntries((schemes ?? []).map((scheme) => [scheme.id, scheme]));
   return (subjects ?? []).map((subject) => {
-    const programNames = [...(programNamesBySubjectId.get(subject.id) ?? [])].sort((a, b) => a.localeCompare(b));
+    const programNames = subject.programNames ?? [];
     const regime = regimeOf(subject.evaluationSchemeId == null ? null : schemeById[subject.evaluationSchemeId]);
     return {
       id: subject.id,
@@ -50,7 +41,7 @@ export function buildSubjectBankRows({ subjects, programs, programSubjectsByProg
       hasProgram: programNames.length > 0,
       regimeLabel: REGIME_LABELS[regime],
       hours: (subject.weeklyHours ?? 0) + (subject.weeklyHoursLab ?? 0),
-      sectionCount: activeSectionCounts?.[subject.id] ?? null,
+      sectionCount: subject.activeSectionCount ?? null,
     };
   });
 }
