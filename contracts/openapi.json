@@ -4385,6 +4385,69 @@
         "required" : [ "id", "name" ],
         "type" : "object"
       },
+      "CohortRetentionItemResponse" : {
+        "properties" : {
+          "active" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "averageMonthsToGraduation" : {
+            "description" : "Promedio de meses entre el alta y el egreso de quienes egresaron; se omite si nadie egresó",
+            "format" : "double",
+            "type" : "number"
+          },
+          "cohortCode" : {
+            "type" : "string"
+          },
+          "cohortId" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "droppedOut" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "enrolled" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "graduated" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "otherWithdrawn" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "programId" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "programName" : {
+            "type" : "string"
+          },
+          "retentionPercent" : {
+            "description" : "Porcentaje en puntos, de 0 a 100 (por ejemplo 12.5 es 12,5 %)",
+            "maximum" : 100,
+            "minimum" : 0,
+            "type" : "number"
+          }
+        },
+        "required" : [ "active", "cohortCode", "cohortId", "droppedOut", "enrolled", "graduated", "otherWithdrawn", "programId", "programName" ],
+        "type" : "object"
+      },
+      "CohortRetentionResponse" : {
+        "properties" : {
+          "cohorts" : {
+            "items" : {
+              "$ref" : "#/components/schemas/CohortRetentionItemResponse"
+            },
+            "type" : "array"
+          }
+        },
+        "required" : [ "cohorts" ],
+        "type" : "object"
+      },
       "CollectionReminderImpactRequest" : {
         "properties" : {
           "effectiveFrom" : {
@@ -16209,11 +16272,6 @@
           "elegibleParaCompletar" : {
             "type" : "boolean"
           },
-          "esRegular" : {
-            "deprecated" : true,
-            "description" : "Usar hasActiveCoursework",
-            "type" : "boolean"
-          },
           "gruposElectivos" : {
             "items" : {
               "$ref" : "#/components/schemas/ElectiveGroupProgressResponse"
@@ -16237,7 +16295,7 @@
             "type" : "number"
           }
         },
-        "required" : [ "creditosAcumulados", "creditosRequeridos", "elegibleParaCompletar", "esRegular", "gruposElectivos", "obligatoriasPendientes", "programEnrollmentId", "promedioGeneral" ],
+        "required" : [ "creditosAcumulados", "creditosRequeridos", "elegibleParaCompletar", "gruposElectivos", "obligatoriasPendientes", "programEnrollmentId", "promedioGeneral" ],
         "type" : "object"
       },
       "ProgramResponse" : {
@@ -18005,14 +18063,9 @@
               "type" : "string"
             },
             "type" : "array"
-          },
-          "regular" : {
-            "deprecated" : true,
-            "description" : "Usar institutionallyRegular",
-            "type" : "boolean"
           }
         },
-        "required" : [ "attendanceControlled", "billingMode", "enrollmentId", "kind", "reasons", "regular" ],
+        "required" : [ "attendanceControlled", "billingMode", "enrollmentId", "kind", "reasons" ],
         "type" : "object"
       },
       "ReissueGraduationCertificateRequest" : {
@@ -24504,6 +24557,144 @@
           }
         },
         "tags" : [ "attendance-risk-analytics-controller" ]
+      }
+    },
+    "/analytics/cohort-retention" : {
+      "get" : {
+        "description" : "Una fila por cohorte, de la más reciente a la más antigua. Cada inscripción a la carrera cae en un solo resultado: graduated (inscripción completada), droppedOut (baja del alumno con motivo ABANDONO, o inscripción activa sin cursar en los dos últimos períodos cerrados ni en uno vigente), otherWithdrawn (otra baja) o active. retentionPercent = (enrolled - droppedOut) / enrolled, en puntos; null si la cohorte no tiene inscripciones.",
+        "operationId" : "CohortRetentionAnalytics_readCohortRetention",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "programId",
+          "required" : false,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CohortRetentionResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "400" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Bad Request"
+          },
+          "401" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Unauthorized"
+          },
+          "403" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Forbidden"
+          },
+          "404" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Not Found"
+          },
+          "409" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Conflict"
+          },
+          "413" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Content Too Large"
+          },
+          "422" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Unprocessable Content"
+          },
+          "429" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Too Many Requests"
+          },
+          "500" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Internal Server Error"
+          },
+          "502" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Bad Gateway"
+          },
+          "503" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Service Unavailable"
+          }
+        },
+        "tags" : [ "cohort-retention-analytics-controller" ]
       }
     },
     "/announcements/{id}" : {
