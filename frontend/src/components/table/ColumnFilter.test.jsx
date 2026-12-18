@@ -9,6 +9,23 @@ const options = [
 ];
 
 describe('ColumnFilter', () => {
+  it('chooses a single option and clears it when it is chosen again in single mode', async () => {
+    const user = userEvent.setup();
+    const onChange = vi.fn();
+    const { rerender } = render(<ColumnFilter label="término" options={options} onChange={onChange} single />);
+
+    await user.click(screen.getByRole('button', { name: 'Filtrar por término' }));
+    expect(screen.queryByRole('checkbox', { name: 'Seleccionar todo' })).not.toBeInTheDocument();
+    await user.click(screen.getByRole('checkbox', { name: /Baja/ }));
+
+    expect(onChange).toHaveBeenLastCalledWith(['B']);
+
+    rerender(<ColumnFilter label="término" options={options} selected={['B']} onChange={onChange} single />);
+    await user.click(screen.getByRole('checkbox', { name: /Baja/ }));
+
+    expect(onChange).toHaveBeenLastCalledWith(undefined);
+  });
+
   it('shows the value counts next to each option', async () => {
     const user = userEvent.setup();
     render(<ColumnFilter label="estado" options={options} onChange={vi.fn()} />);
@@ -141,6 +158,32 @@ describe('ColumnFilter', () => {
       await user.type(screen.getByLabelText('fecha: hasta'), '2026-01-01');
 
       expect(await screen.findByRole('alert')).toHaveTextContent(/fecha/);
+    });
+  });
+
+  describe('single selection', () => {
+    it('starts with nothing checked and replaces the selection with the chosen option', async () => {
+      const user = userEvent.setup();
+      const onChange = vi.fn();
+      render(<ColumnFilter label="estado" options={options} onChange={onChange} single />);
+
+      await user.click(screen.getByRole('button', { name: 'Filtrar por estado' }));
+
+      expect(screen.queryByText('Seleccionar todo')).not.toBeInTheDocument();
+      expect(screen.getByRole('checkbox', { name: /Activo/ })).not.toBeChecked();
+      await user.click(screen.getByRole('checkbox', { name: /Baja/ }));
+      expect(onChange).toHaveBeenCalledWith(['B']);
+    });
+
+    it('clears the filter when the chosen option is pressed again', async () => {
+      const user = userEvent.setup();
+      const onChange = vi.fn();
+      render(<ColumnFilter label="estado" options={options} selected={['A']} onChange={onChange} single />);
+
+      await user.click(screen.getByRole('button', { name: 'Filtrar por estado (filtro activo)' }));
+      await user.click(screen.getByRole('checkbox', { name: /Activo/ }));
+
+      expect(onChange).toHaveBeenCalledWith(undefined);
     });
   });
 });

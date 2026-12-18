@@ -1,5 +1,6 @@
 import { Check, Clock, Minus, TriangleAlert } from 'lucide-react';
 import { Card } from '@/components/Card';
+import { StatusPill } from '@/components/StatusPill';
 import { cn } from '@/lib/utils';
 
 const TONES = {
@@ -9,7 +10,7 @@ const TONES = {
   neutral: { icon: Minus, tile: 'bg-neutral-bg text-pill-neutral', card: '', action: '' },
 };
 
-export function BackupSummaryCard({ tone, lead, text, needsSupport }) {
+export function BackupSummaryCard({ tone, title, pill, text, needsSupport }) {
   const config = TONES[tone];
   const Icon = config.icon;
   return (
@@ -18,9 +19,11 @@ export function BackupSummaryCard({ tone, lead, text, needsSupport }) {
         <Icon className="size-5.5" aria-hidden="true" />
       </span>
       <div className="flex min-w-0 flex-col gap-1">
-        <p className="font-heading text-size-17 leading-snug font-semibold text-pretty text-ink">
-          <b className="font-bold">{lead}</b> {text}
-        </p>
+        <div className="flex flex-wrap items-center gap-2">
+          <h2 className="font-heading text-size-17 leading-snug font-bold text-ink">{title}</h2>
+          <StatusPill tone={tone} icon={null}>{pill}</StatusPill>
+        </div>
+        <p className="text-size-14 text-pretty text-ink-soft">{text}</p>
         {needsSupport && <p className={cn('text-size-14 font-bold', config.action)}>Avisá a soporte técnico.</p>}
       </div>
     </Card>

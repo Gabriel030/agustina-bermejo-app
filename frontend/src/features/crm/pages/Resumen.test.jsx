@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { server } from '@/test/mocks/server';
 import { renderWithProviders } from '@/test/renderWithProviders';
@@ -55,6 +56,35 @@ describe('Resumen', () => {
     expect(screen.getByRole('link', { name: /Nadie los atiende/ })).toHaveAttribute('href', expect.stringContaining('f_assignee=none'));
     expect(await screen.findByRole('link', { name: /Mis tareas hoy/ })).toHaveTextContent('6');
     expect(screen.getByRole('link', { name: /Vencidas/ })).toHaveTextContent('2');
+    expect(screen.getByRole('link', { name: /Vencidas/ })).toHaveAttribute('href', expect.stringContaining('/crm/mis-tareas?f_dueDate=OVERDUE'));
+  });
+
+  it('flags the alert indicators with an icon only when they are above zero', async () => {
+    giveSummary({ ...summary, unassigned: 0 });
+    renderWithProviders(<Resumen />, { route: '/director/crm/resumen' });
+
+    const notContacted = await screen.findByRole('link', { name: /Sin contactar/ });
+    expect(within(notContacted).getByText('Requiere atención')).toBeInTheDocument();
+    expect(within(screen.getByRole('link', { name: /Nadie los atiende/ })).queryByText('Requiere atención')).not.toBeInTheDocument();
+    expect(screen.getByText('Sin inscriptos ni perdidos')).toBeInTheDocument();
+    expect(screen.getByText('Nuevos con más de 3 días sin contacto')).toBeInTheDocument();
+  });
+
+  it('keeps Ver como tabla visible on every chart, also when it is empty', async () => {
+    giveSummary({ ...summary, bySource: [], byAssignee: [], unassigned: 0, byStage: [], lossReasons: [], registeredByMonth: [] });
+    renderWithProviders(<Resumen />, { route: '/director/crm/resumen' });
+
+    await screen.findByText('Todavía no hay interesados asignados');
+    expect(screen.getAllByRole('button', { name: 'Ver como tabla' })).toHaveLength(5);
+    expect(screen.getAllByText('Todavía no hay interesados')).toHaveLength(2);
+  });
+
+  it('labels the monthly columns with a single capitalised abbreviation', async () => {
+    giveSummary({ ...summary, registeredByMonth: [{ month: '2026-09', total: 3 }] });
+    renderWithProviders(<Resumen />, { route: '/director/crm/resumen' });
+
+    await userEvent.click((await screen.findAllByRole('button', { name: 'Ver como tabla' }))[3]);
+    expect(await screen.findByRole('cell', { name: 'Sep' })).toBeInTheDocument();
   });
 
   it('describes every chart with its values and shows the first contact time in days', async () => {
@@ -72,7 +102,7 @@ describe('Resumen', () => {
     renderWithProviders(<Resumen />, { route: '/director/crm/resumen' });
 
     expect(await screen.findByText('Todavía no hay interesados perdidos')).toBeInTheDocument();
-    expect(screen.getByText('Todavía no hay contactos registrados.')).toBeInTheDocument();
+    expect(screen.getByText('Todavía no hay contactos registrados')).toBeInTheDocument();
   });
 
   it('shows the no-access state on 403', async () => {

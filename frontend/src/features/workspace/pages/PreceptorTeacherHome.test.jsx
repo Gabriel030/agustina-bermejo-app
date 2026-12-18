@@ -90,33 +90,37 @@ describe('PreceptorInicio', () => {
     renderWithAppCache(<PreceptorInicio />, { route: '/preceptor/inicio' });
     const justifications = await readyCard('Justificaciones');
     expect(within(justifications).getByText('1')).toBeInTheDocument();
-    expect(within(justifications).getByText('Más antiguo: hace 4 días')).toBeInTheDocument();
+    expect(within(justifications).getByText('1 con más de 3 días')).toBeInTheDocument();
     expect(within(justifications).getByRole('link', { name: 'Justificaciones' })).toHaveAttribute('href', '/preceptor/solicitudes-de-asistencia?tab=justificaciones');
-    const applications = await readyCard('Solicitudes de ingreso');
-    expect(within(applications).getByText('1')).toBeInTheDocument();
-    expect(within(applications).getByRole('link', { name: 'Solicitudes de ingreso' })).toHaveAttribute('href', '/preceptor/solicitudes-de-ingreso');
+    const applications = await screen.findByRole('link', { name: /Solicitudes de ingreso/ });
+    expect(applications).toHaveTextContent('1');
+    expect(applications).toHaveAttribute('href', '/preceptor/solicitudes-de-ingreso');
     expect(screen.getByRole('region', { name: 'Alumnos en riesgo' })).toBeInTheDocument();
     const documents = await readyCard('Documentación pendiente');
     expect(within(documents).getByText('4')).toBeInTheDocument();
+    expect(within(documents).getByText('Les falta al menos un documento')).toBeInTheDocument();
+    expect(within(documents).getByText('Ver en el padrón')).toBeInTheDocument();
     expect(within(documents).getByRole('link', { name: 'Documentación pendiente' })).toHaveAttribute('href', '/preceptor/alumnos?documentacion=pendiente');
-    const waitlists = await readyCard('Listas de espera con cupo libre');
-    expect(within(waitlists).getByText('1')).toBeInTheDocument();
-    expect(within(waitlists).getByRole('link', { name: 'Listas de espera con cupo libre' })).toHaveAttribute('href', '/preceptor/inscripciones/listas-de-espera?withFreeSeat=true');
+    const waitlists = await screen.findByRole('link', { name: /Listas de espera con cupo libre/ });
+    expect(waitlists).toHaveTextContent('1');
+    expect(waitlists).toHaveAttribute('href', '/preceptor/inscripciones/listas-de-espera?withFreeSeat=true');
+    expect(within(justifications).getByText('Ver solicitudes')).toBeInTheDocument();
+    expect(justifications.className).not.toContain('border-highlight');
   });
 
   it('starts with the oldest pending item', async () => {
     serve(PRECEPTOR_SOURCES);
     renderWithAppCache(<PreceptorInicio />, { route: '/preceptor/inicio' });
     await readyCard('Justificaciones');
-    await readyCard('Cambios de asistencia');
-    await readyCard('Solicitudes de ingreso');
+    await screen.findByRole('link', { name: /Solicitudes de ingreso/ });
     expect(await screen.findByRole('link', { name: 'Empezar por lo más urgente' })).toHaveAttribute('href', '/preceptor/solicitudes-de-ingreso');
   });
 
   it('links upcoming exam boards to the preceptor exam boards screen', async () => {
     serve(PRECEPTOR_SOURCES);
     renderWithAppCache(<PreceptorInicio />, { route: '/preceptor/inicio' });
-    expect(await screen.findByRole('link', { name: /Didáctica/ })).toHaveAttribute('href', '/preceptor/mesas-de-examen');
+    const links = await screen.findAllByRole('link', { name: /Didáctica/ });
+    links.forEach((link) => expect(link).toHaveAttribute('href', '/preceptor/mesas-de-examen'));
   });
 
   it('says everything is up to date when nothing is pending', async () => {
@@ -131,7 +135,16 @@ describe('PreceptorInicio', () => {
     renderWithAppCache(<PreceptorInicio />, { route: '/preceptor/inicio' });
     const alert = await screen.findByRole('alert');
     expect(within(alert.closest('article')).getByRole('button', { name: /Reintentar/ })).toBeInTheDocument();
-    expect(within(await readyCard('Solicitudes de ingreso')).getByText('1')).toBeInTheDocument();
+    expect(await screen.findByRole('link', { name: /Solicitudes de ingreso/ })).toHaveTextContent('1');
+  });
+
+  it('shows the strip with the pending types as buttons and the boards that need attention', async () => {
+    serve(PRECEPTOR_SOURCES);
+    renderWithAppCache(<PreceptorInicio />, { route: '/preceptor/inicio' });
+    const strip = await screen.findByRole('region', { name: 'Estado de los demás pendientes' });
+    expect(within(strip).getByText('Con pendientes')).toBeInTheDocument();
+    expect(within(strip).getByRole('link', { name: /Solicitudes de ingreso/ })).toBeInTheDocument();
+    expect(await screen.findByRole('region', { name: 'Mesas de examen que necesitan atención' })).toBeInTheDocument();
   });
 });
 

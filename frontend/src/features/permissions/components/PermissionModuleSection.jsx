@@ -1,8 +1,11 @@
+import { useState } from 'react';
 import { AlertTriangle, ChevronRight, Info } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { StatusPill } from '@/components/StatusPill';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { cn } from '@/lib/utils';
+import { Paginador } from '@/components/Paginador';
+import { DEFAULT_PAGE_SIZE } from '@/lib/pagination';
 import { PermissionCell } from '@/features/permissions/components/PermissionCell';
 import { SENSITIVE_TOOLTIP, moduleLabel, pluralize } from '@/features/permissions/lib/permissionGrid';
 
@@ -11,6 +14,10 @@ export const GRID_COLUMNS = 'md:grid md:grid-cols-[minmax(260px,1fr)_repeat(var(
 export function PermissionModuleSection({ module, roles, permissions, open, editable, onToggleOpen, draft, personRole }) {
   const total = module.permissions.length;
   const sensitiveCount = module.permissions.filter((permission) => permission.sensitive).length;
+  const [page, setPage] = useState(1);
+  const totalPages = Math.max(1, Math.ceil(permissions.length / DEFAULT_PAGE_SIZE));
+  const currentPage = Math.min(page, totalPages);
+  const pagePermissions = permissions.slice((currentPage - 1) * DEFAULT_PAGE_SIZE, currentPage * DEFAULT_PAGE_SIZE);
   const panelId = `permission-module-${module.module}`;
 
   return (
@@ -60,7 +67,7 @@ export function PermissionModuleSection({ module, roles, permissions, open, edit
               </p>
             </div>
           )}
-          {permissions.map((permission) => (
+          {pagePermissions.map((permission) => (
             <div key={permission.code} className={cn('border-t border-border px-3 py-2.5 hover:bg-row-hover md:px-0 md:py-0', GRID_COLUMNS)}>
               <div className="flex min-w-0 flex-col gap-0.5 pb-2 md:py-2 md:pl-11 md:pr-2">
                 <span className="flex flex-wrap items-center gap-2 text-size-13 font-semibold text-ink">
@@ -77,7 +84,6 @@ export function PermissionModuleSection({ module, roles, permissions, open, edit
                     </Tooltip>
                   )}
                 </span>
-                <code className="text-size-12 text-ink-faint">{permission.code}</code>
               </div>
               <div className="grid grid-cols-2 gap-1.5 md:contents">
                 {roles.map((role) => (
@@ -94,6 +100,13 @@ export function PermissionModuleSection({ module, roles, permissions, open, edit
               </div>
             </div>
           ))}
+          <Paginador
+            page={currentPage}
+            totalPages={totalPages}
+            onChange={setPage}
+            total={permissions.length}
+            pageSize={DEFAULT_PAGE_SIZE}
+          />
         </div>
       )}
     </section>

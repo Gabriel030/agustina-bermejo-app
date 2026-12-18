@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
@@ -12,6 +12,10 @@ vi.mock('@/context/AuthContext', () => ({
 }));
 
 const API = 'http://localhost:8080';
+
+beforeEach(() => {
+  server.use(http.get(`${API}/prospects`, () => HttpResponse.json({ items: [], page: 0, size: 10, totalElements: 0 })));
+});
 
 function student(overrides = {}) {
   return {
@@ -36,8 +40,9 @@ function mockStudents(items, requests = []) {
   server.use(
     http.get(`${API}/students/cohort-codes`, () => HttpResponse.json(['2020-1C', '2022-2C'])),
     http.get(`${API}/students`, ({ request }) => {
-      requests.push(new URL(request.url).searchParams);
-      return HttpResponse.json({ items, page: 0, size: 25, totalElements: items.length });
+      const params = new URL(request.url).searchParams;
+      if (params.get('size') === '10') requests.push(params);
+      return HttpResponse.json({ items, page: 0, size: 10, totalElements: items.length });
     }),
   );
   return requests;
@@ -53,11 +58,11 @@ describe('PadronAlumnos cohort', () => {
     ]);
     renderWithProviders(<PadronAlumnos />);
 
-    const lucia = (await screen.findByText('Acosta, Lucía')).closest('button');
+    const lucia = (await screen.findByText('Acosta, Lucía')).closest('tr');
     expect(within(lucia).getByText('2020-1C')).toBeInTheDocument();
-    const mateo = screen.getByText('Benítez, Mateo').closest('button');
-    expect(within(mateo).getAllByText('2024-1C').length).toBeGreaterThan(0);
-    const sofia = screen.getByText('Cabrera, Sofía').closest('button');
+    const mateo = screen.getByText('Benítez, Mateo').closest('tr');
+    expect(within(mateo).getByText('2022-2C, 2024-1C')).toBeInTheDocument();
+    const sofia = screen.getByText('Cabrera, Sofía').closest('tr');
     expect(within(sofia).getByText('Sin cohorte')).toBeInTheDocument();
   });
 
@@ -66,7 +71,7 @@ describe('PadronAlumnos cohort', () => {
     mockStudents([student({ cohortCodes: [] })]);
     renderWithProviders(<PadronAlumnos />);
 
-    const row = (await screen.findByText('Acosta, Lucía')).closest('button');
+    const row = (await screen.findByText('Acosta, Lucía')).closest('tr');
     expect(within(row).queryByText('Sin cohorte')).not.toBeInTheDocument();
   });
 
@@ -77,7 +82,8 @@ describe('PadronAlumnos cohort', () => {
     renderWithProviders(<PadronAlumnos />);
     await screen.findByText('Acosta, Lucía');
 
-    await user.selectOptions(await screen.findByRole('combobox'), '2020-1C');
+    await user.click(await screen.findByRole('button', { name: 'Filtrar por cohorte' }));
+    await user.click(await screen.findByRole('checkbox', { name: '2020-1C' }));
 
     await vi.waitFor(() => expect(requests.at(-1).get('cohort')).toBe('2020-1C'));
     expect(requests.at(-1).get('withoutCohort')).toBeNull();
@@ -91,7 +97,8 @@ describe('PadronAlumnos cohort', () => {
     renderWithProviders(<PadronAlumnos />);
     await screen.findByText('Acosta, Lucía');
 
-    await user.selectOptions(await screen.findByRole('combobox'), 'Sin cohorte');
+    await user.click(await screen.findByRole('button', { name: 'Filtrar por cohorte' }));
+    await user.click(await screen.findByRole('checkbox', { name: 'Sin cohorte' }));
 
     await vi.waitFor(() => expect(requests.at(-1).get('withoutCohort')).toBe('true'));
     expect(requests.at(-1).get('cohort')).toBeNull();
@@ -104,9 +111,9 @@ describe('PadronAlumnos cohort', () => {
     const user = userEvent.setup();
     renderWithProviders(<PadronAlumnos />);
 
-    await user.click(screen.getByRole('button', { name: 'Prospectos' }));
+    await user.click(screen.getByRole('button', { name: /Prospectos/ }));
 
-    expect(screen.queryByRole('combobox')).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Filtrar por/ })).not.toBeInTheDocument();
   });
 
   it('asks only for students with missing documents when the filter is pressed', async () => {
@@ -116,7 +123,8 @@ describe('PadronAlumnos cohort', () => {
     renderWithProviders(<PadronAlumnos />);
     await screen.findByText('Acosta, Lucía');
 
-    await user.click(screen.getByRole('button', { name: 'Falta documentación' }));
+    await user.click(await screen.findByRole('button', { name: 'Filtrar por alertas' }));
+    await user.click(await screen.findByRole('checkbox', { name: 'Documentación pendiente' }));
 
     await vi.waitFor(() => expect(requests.at(-1).get('missingDocuments')).toBe('true'));
     expect(requests.at(-1).get('page')).toBe('0');
@@ -130,6 +138,6 @@ describe('PadronAlumnos cohort', () => {
     await screen.findByText('Acosta, Lucía');
 
     expect(requests.at(-1).get('missingDocuments')).toBe('true');
-    expect(screen.getByRole('button', { name: 'Falta documentación' })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByRole('button', { name: 'Filtrar por alertas (filtro activo)' })).toBeInTheDocument();
   });
 });

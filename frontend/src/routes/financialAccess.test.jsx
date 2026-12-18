@@ -49,7 +49,7 @@ async function signInAs(role, path) {
 describe('Financiero access by role', () => {
   it('d2-01 lets the administrative role open Financiero from the menu and see the page', async () => {
     await signInAs('ADMINISTRATIVO', '/administrativo/alumnos');
-    await screen.findByRole('heading', { name: 'Padrón de alumnos' });
+    await screen.findByRole('heading', { name: 'Alumnos' });
 
     await userEvent.click(await screen.findByRole('button', { name: 'Facturación' }));
     await userEvent.click(await screen.findByRole('link', { name: 'Financiero' }));
@@ -61,7 +61,7 @@ describe('Financiero access by role', () => {
   it('d2-02 keeps the administrative menu with a single Estados de cuenta entry and no billing sub-menu (D-355)', async () => {
     await signInAs('ADMINISTRATIVO', '/administrativo/alumnos');
 
-    await screen.findByRole('heading', { name: 'Padrón de alumnos' });
+    await screen.findByRole('heading', { name: 'Alumnos' });
     const nav = (await screen.findAllByRole('navigation'))[0];
     await userEvent.click(await within(nav).findByRole('button', { name: 'Facturación' }));
     const labels = within(nav).getAllByRole('link').map((link) => link.textContent.trim());

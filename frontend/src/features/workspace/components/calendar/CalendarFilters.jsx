@@ -1,5 +1,3 @@
-import { StatusPill } from '@/components/StatusPill';
-import { Button } from '@/components/ui/button';
 import { ChoiceChip } from '@/components/ChoiceChip';
 import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select';
 
@@ -25,13 +23,6 @@ export function CalendarFilters({ activeTypes, counts, subject, subjects, onTogg
             {label} <span className="tabular-nums">{counts[type]}</span>
           </ChoiceChip>
         ))}
-        <Button variant="ghost" size="inline"
-          disabled
-          className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-neutral-bg/60 px-3 py-1 text-size-13 text-ink-faint opacity-70 sm:min-h-0"
-        >
-          Vencimientos
-          <StatusPill tone="neutral">Después</StatusPill>
-        </Button>
       </div>
       <div className="flex flex-col gap-1">
         <label htmlFor="calendar-subject-filter" className="text-size-12 font-semibold text-ink-soft">
