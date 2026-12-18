@@ -109,7 +109,8 @@ public class ExamBoardRegistrationManager {
         Long enrollmentSubjectId = enrollment.getSubjectSection().getSubject().getId();
         boolean lateExamRequired = !isRegistrationWindowOpen(examBoard);
         if (lateExamRequired) {
-            if (!lateExamApprovalChecker.hasApprovedLateExam(programEnrollmentId, enrollmentSubjectId)) {
+            if (!enrollment.getSubjectSection().getSubject().isLateExamAllowed()
+                    || !lateExamApprovalChecker.hasApprovedLateExam(programEnrollmentId, enrollmentSubjectId)) {
                 throw new ExamBoardRegistrationWindowClosedException(examBoard.getId());
             }
             requireBeforeExamDate(examBoard);

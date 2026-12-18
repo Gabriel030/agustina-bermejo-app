@@ -7,6 +7,7 @@ import com.red_escuela.backend.academicstructure.exception.SubjectInvalidTransit
 import com.red_escuela.backend.academicstructure.exception.SubjectNotAssignableToPlanException;
 import com.red_escuela.backend.academicstructure.exception.SubjectNotOpenableForSectionsException;
 import jakarta.persistence.*;
+import java.time.LocalDate;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
@@ -201,4 +202,20 @@ public class Subject {
     @Enumerated(EnumType.STRING)
     @Column(name = "grade_publication_circuit", nullable = false)
     private GradePublicationCircuit gradePublicationCircuit = GradePublicationCircuit.DIRECT;
+
+    @Column(name = "regularity_validity_years")
+    private Integer regularityValidityYears;
+
+    @Builder.Default
+    @Column(name = "late_exam_allowed", nullable = false)
+    private boolean lateExamAllowed = true;
+
+    public void changeRegularityValidityYears(Integer years) {
+        regularityValidityYears = years == null || years <= 0 ? null : years;
+    }
+
+    public boolean isRegularityExpired(LocalDate regularizedOn, LocalDate today) {
+        return regularityValidityYears != null && regularizedOn != null
+                && today.isAfter(regularizedOn.plusYears(regularityValidityYears));
+    }
 }
