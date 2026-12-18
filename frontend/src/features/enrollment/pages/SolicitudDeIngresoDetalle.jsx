@@ -38,6 +38,7 @@ import {
   isApplicationAlreadyResolved,
   missingDocumentsText,
   nextPendingId,
+  admissionInvoiceStanding,
 } from '@/features/enrollment/lib/applicationReview';
 import { formatMoney } from '@/lib/billing';
 import { formatearFecha } from '@/lib/comisiones';
@@ -240,7 +241,12 @@ function ResolutionCard({ application }) {
       )}
       {application.status === 'APPROVED' && invoice && (
         <Notice tone="success" role="note" className="text-size-13-5 text-success-ink">
-          Matrícula de ingreso · <b className="tabular-nums">{formatMoney(invoice.total)}</b>
+          Matrícula de ingreso ·{' '}
+          {invoice.total ? (
+            <b className="tabular-nums">{formatMoney(invoice.total)}</b>
+          ) : (
+            <b>{admissionInvoiceStanding(invoice).label}</b>
+          )}
           {invoice.dueDate ? ` · vence ${formatearFecha(invoice.dueDate)}` : ''}
         </Notice>
       )}

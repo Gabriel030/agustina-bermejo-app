@@ -26,6 +26,7 @@ class SchedulerLockCoverageTest {
     private static final Set<String> PER_INSTANCE_JOBS = Set.of(
             "com.red_escuela.backend.academicrecord.specialist.CalendarFeedRateLimiter#evictIdleEntries",
             "com.red_escuela.backend.identity.infrastructure.LoginRateLimiter#evictIdleClients",
+            "com.red_escuela.backend.identity.infrastructure.MfaRateLimiter#evictIdle",
             "com.red_escuela.backend.config.RequestRateLimitFilter#evictIdleClients");
 
     private static final Set<String> LOCK_SHORTER_THAN_PERIOD_ALLOWED = Set.of(

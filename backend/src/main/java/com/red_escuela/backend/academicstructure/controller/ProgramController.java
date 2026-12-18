@@ -11,6 +11,7 @@ import com.red_escuela.backend.academicstructure.dto.UpdateProgramRequest;
 import com.red_escuela.backend.academicstructure.service.ProgramService;
 import com.red_escuela.backend.academicstructure.usecase.SetProgramCatalogVisibilityUseCase;
 import com.red_escuela.backend.shared.module.HidesPricesWhenBillingOff;
+import com.red_escuela.backend.shared.module.HidesAmountsFromPreceptor;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import com.red_escuela.backend.shared.permission.RequiresPermission;
@@ -29,6 +30,7 @@ import com.red_escuela.backend.shared.domain.StatusType;
 import java.util.List;
 
 @RestController
+@HidesAmountsFromPreceptor
 @HidesPricesWhenBillingOff
 @RequestMapping("/programs")
 public class ProgramController {

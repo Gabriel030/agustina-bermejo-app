@@ -321,6 +321,6 @@ describe('role menu manifest', () => {
   });
 
   it('hides the platform admin home from the menu', () => {
-    expect(menuItemsFor('platform_admin').map((item) => item.label)).toEqual(['Módulos', 'Primer director', 'Auditoría', 'Backups']);
+    expect(menuItemsFor('platform_admin').map((item) => item.label)).toEqual(['Institutos', 'Módulos', 'Primer director', 'Auditoría', 'Backups']);
   });
 });

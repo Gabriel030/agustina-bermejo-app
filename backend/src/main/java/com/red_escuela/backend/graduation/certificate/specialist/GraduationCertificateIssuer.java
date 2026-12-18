@@ -71,18 +71,18 @@ public class GraduationCertificateIssuer {
 
     @Transactional
     public GraduationCertificateResponse issue(GraduationCertificateKind kind, Long enrollmentId) {
-        GraduationCertificate saved = create(kind, enrollmentId);
+        GraduationCertificate saved = create(kind, enrollmentId, true);
         eventPublisher.issued(saved);
         return toResponse(saved, verificationUrl.of(saved.certificateCode()));
     }
 
     @Transactional
     public GraduationCertificateResponse issueReplacement(GraduationCertificateKind kind, Long enrollmentId) {
-        GraduationCertificate saved = create(kind, enrollmentId);
+        GraduationCertificate saved = create(kind, enrollmentId, false);
         return toResponse(saved, verificationUrl.of(saved.certificateCode()));
     }
 
-    private GraduationCertificate create(GraduationCertificateKind kind, Long enrollmentId) {
+    private GraduationCertificate create(GraduationCertificateKind kind, Long enrollmentId, boolean firstIssuance) {
         GraduationSource source = sources.get(kind);
         source.lockForIssuance(enrollmentId);
         source.requireEligible(enrollmentId);
@@ -92,7 +92,7 @@ public class GraduationCertificateIssuer {
         CertificateCode code = newUniqueCode();
         CertificateTemplateVersion templateVersion = templateSource.currentPublished(kind);
         CertificateSnapshot snapshot = templateSource.snapshotWith(source.snapshotOf(enrollmentId), templateVersion);
-        String registryNumber = registryNumberAssigner.next(kind);
+        String registryNumber = registryNumberFor(kind, source, enrollmentId, firstIssuance);
         String url = verificationUrl.of(code);
         byte[] pdf = renderer.render(builtInTemplate.resolve(kind, null), snapshot, code, url,
                 templateSource.assetsOf(templateVersion, registryNumber));
@@ -110,6 +110,13 @@ public class GraduationCertificateIssuer {
             }
             throw e;
         }
+    }
+
+    private String registryNumberFor(GraduationCertificateKind kind, GraduationSource source, Long enrollmentId,
+                                     boolean firstIssuance) {
+        return source.importedRegistryNumberOf(enrollmentId)
+                .filter(imported -> firstIssuance && !repository.existsByKindAndRegistryNumber(kind, imported))
+                .orElseGet(() -> registryNumberAssigner.next(kind));
     }
 
     private boolean violatesValidCertificateUniqueness(DataIntegrityViolationException e) {

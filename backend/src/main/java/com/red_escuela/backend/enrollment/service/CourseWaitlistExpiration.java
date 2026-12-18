@@ -1,6 +1,8 @@
 package com.red_escuela.backend.enrollment.service;
 
 import com.red_escuela.backend.academicstructure.api.CourseCatalogFinder;
+import com.red_escuela.backend.enrollment.api.CourseWaitlistExpiryBillingPort;
+import com.red_escuela.backend.enrollment.api.ExpiredWaitlistEnrollmentFacts;
 import com.red_escuela.backend.enrollment.entity.CourseEnrollment;
 import com.red_escuela.backend.enrollment.entity.EnrollmentStatus;
 import com.red_escuela.backend.enrollment.repository.CourseEnrollmentRepository;
@@ -19,12 +21,15 @@ public class CourseWaitlistExpiration {
     private final CourseCatalogFinder courseCatalogFinder;
     private final ApplicationEventPublisher eventPublisher;
     private final AuditTrail auditTrail;
+    private final CourseWaitlistExpiryBillingPort billingPort;
 
     public CourseWaitlistExpiration(CourseEnrollmentRepository courseEnrollmentRepository,
                                     CourseEnrollmentService courseEnrollmentService,
                                     CourseCatalogFinder courseCatalogFinder,
-                                    ApplicationEventPublisher eventPublisher, AuditTrail auditTrail) {
+                                    ApplicationEventPublisher eventPublisher, AuditTrail auditTrail,
+                                    CourseWaitlistExpiryBillingPort billingPort) {
         this.auditTrail = auditTrail;
+        this.billingPort = billingPort;
         this.courseEnrollmentRepository = courseEnrollmentRepository;
         this.courseEnrollmentService = courseEnrollmentService;
         this.courseCatalogFinder = courseCatalogFinder;
@@ -41,6 +46,8 @@ public class CourseWaitlistExpiration {
             auditTrail.record(new AuditRecord(AuditAction.WAITLIST_EXPIRED, AuditEntityType.COURSE_ENROLLMENT, enrollment.getId(),
                     "WAITLISTED", "WAITLIST_EXPIRED", null));
             eventPublisher.publishEvent(EnrollmentNotificationEvents.waitlistExpiredOf(enrollment));
+            billingPort.requestRefundReviewForExpiredWaitlist(new ExpiredWaitlistEnrollmentFacts(enrollment.getStudent().getId(), enrollment.getId(),
+                    enrollment.getCourse().getName()));
         }
     }
 }

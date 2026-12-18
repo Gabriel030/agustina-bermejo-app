@@ -20,6 +20,7 @@ import { confirmationDeadlineLabel, sameEmail } from '@/features/identity/emailC
 import { InstallPrompt } from '@/pwa/InstallPrompt';
 import { RoleEntryPreference } from '@/features/identity/components/RoleEntryPreference';
 import { ContactConsentMatrix } from '@/features/identity/components/ContactConsentMatrix';
+import { MfaSettingsSection } from '@/features/identity/components/mfa/MfaSettingsSection';
 import { NotificationMatrix } from '@/features/identity/components/NotificationMatrix';
 import { LegalAcceptancesTab } from '@/features/identity/legal/LegalAcceptancesTab';
 import {
@@ -625,6 +626,10 @@ export function TabSeguridad() {
             </Button>
           </div>
         </form>
+      </div>
+
+      <div className="border-t border-border pt-6">
+        <MfaSettingsSection />
       </div>
 
       <div className="border-t border-border pt-6">

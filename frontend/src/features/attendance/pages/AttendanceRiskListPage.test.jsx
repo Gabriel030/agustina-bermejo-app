@@ -14,6 +14,11 @@ import { AttendanceRiskListPage } from './AttendanceRiskListPage';
 const API = 'http://localhost:8080';
 const LIST_URL = `${API}/analytics/attendance-risk`;
 const COUNT_URL = `${API}/analytics/attendance-risk/count`;
+const PROGRAMS_URL = `${API}/programs`;
+const PROGRAMS = [
+  { id: 7, name: 'Tecnicatura en Programación' },
+  { id: 8, name: 'Tecnicatura en Diseño' },
+];
 
 function LocationProbe() {
   const location = useLocation();
@@ -30,6 +35,7 @@ function mockListing({ items = [attendanceRiskItem()], totalElements, count = at
       return HttpResponse.json(attendanceRiskPage(items, totalElements === undefined ? {} : { totalElements }));
     }),
     http.get(COUNT_URL, () => HttpResponse.json(count)),
+    http.get(PROGRAMS_URL, () => HttpResponse.json(PROGRAMS)),
   );
   return listRequests;
 }
@@ -86,7 +92,7 @@ describe('AttendanceRiskListPage', () => {
 
     await userEvent.click(await screen.findByRole('button', { name: /^Superaron el máximo/ }));
 
-    await waitFor(() => expect(requests.at(-1)).toMatchObject({ status: 'FREE', page: '0', size: '100' }));
+    await waitFor(() => expect(requests.at(-1)).toMatchObject({ status: 'FREE', page: '0', size: '10' }));
     expect(screen.getByTestId('location')).toHaveTextContent('?status=FREE');
     expect(screen.getByRole('button', { name: /^Superaron el máximo/ })).toHaveAttribute('aria-pressed', 'true');
 
@@ -95,51 +101,57 @@ describe('AttendanceRiskListPage', () => {
     expect(screen.getByTestId('location')).not.toHaveTextContent('status=');
   });
 
-  it('fetchesEveryPageOfTheListingAndPaginatesTenRowsOnTheClient', async () => {
-    const requests = [];
-    server.use(
-      http.get(LIST_URL, ({ request }) => {
-        const params = Object.fromEntries(new URL(request.url).searchParams);
-        requests.push(params);
-        const first = Number(params.page) * 100;
-        const items = Array.from({ length: Math.min(100, 120 - first) }, (_, index) => attendanceRiskItem({ enrollmentId: first + index + 1, studentId: first + index + 1 }));
-        return HttpResponse.json(attendanceRiskPage(items, { totalElements: 120 }));
-      }),
-      http.get(COUNT_URL, () => HttpResponse.json(attendanceRiskCount({ total: 120 }))),
-    );
+  it('asksTheServerForOnePageOfTenAndPaginatesThroughTheBackendTotal', async () => {
+    const requests = mockListing({ totalElements: 120 });
     renderPage();
 
     expect(await screen.findByText('Mostrando 1–10 de 120')).toBeInTheDocument();
-    expect(requests.map((request) => request.page).sort()).toEqual(['0', '1']);
+    expect(requests[0]).toMatchObject({ page: '0', size: '10' });
     await userEvent.click(screen.getByRole('button', { name: 'Siguiente →' }));
-    expect(await screen.findByText('Mostrando 11–20 de 120')).toBeInTheDocument();
+    await waitFor(() => expect(requests.at(-1)).toMatchObject({ page: '1' }));
   });
 
-  it('warnsWhenThereAreMoreStudentsThanTheListingCanLoad', async () => {
-    server.use(
-      http.get(LIST_URL, () => HttpResponse.json(attendanceRiskPage([attendanceRiskItem()], { totalElements: 1200 }))),
-      http.get(COUNT_URL, () => HttpResponse.json(attendanceRiskCount({ total: 1200 }))),
-    );
-    renderPage();
-
-    expect(await screen.findByText(/Hay más alumnos en riesgo de los que se pueden mostrar juntos/)).toBeInTheDocument();
-  });
-
-  it('searchesByStudentOrSubjectOutsideTheTable', async () => {
-    mockListing({
-      items: [
-        attendanceRiskItem(),
-        attendanceRiskItem({ enrollmentId: 502, studentId: 32, firstName: 'Marcos', lastName: 'Ibarra', documentNumber: '38222333', subjectName: 'Álgebra' }),
-      ],
-    });
+  it('sendsTheSearchTextToTheServer', async () => {
+    const requests = mockListing();
     renderPage();
     await screen.findByRole('link', { name: 'Ver detalle de Gómez, Lucía, Matemática I' });
 
     await userEvent.type(screen.getByRole('searchbox', { name: 'Buscar por alumno o materia' }), 'álgebra');
 
-    await waitFor(() => expect(screen.queryByRole('link', { name: /Gómez, Lucía/ })).not.toBeInTheDocument());
-    expect(screen.getByRole('link', { name: 'Ver detalle de Ibarra, Marcos, Álgebra' })).toBeInTheDocument();
-    expect(screen.getByText('Mostrando 1–1 de 1')).toBeInTheDocument();
+    await waitFor(() => expect(requests.at(-1)).toMatchObject({ q: 'álgebra', page: '0' }));
+    expect(screen.getByTestId('location')).toHaveTextContent('q=');
+  });
+
+  it('readsTheSortAndTheProgramFromTheUrlAndSendsThem', async () => {
+    const requests = mockListing();
+    renderPage('director', '/director/asistencia/en-riesgo?sort=LAST_CLASS&descending=true&programId=7&page=2');
+
+    await screen.findByRole('link', { name: 'Ver detalle de Gómez, Lucía, Matemática I' });
+
+    expect(requests[0]).toEqual({ sort: 'LAST_CLASS', descending: 'true', programId: '7', page: '1', size: '10' });
+    expect(screen.getByRole('columnheader', { name: /Última clase/ })).toHaveAttribute('aria-sort', 'descending');
+  });
+
+  it('sortingAColumnHeaderSendsTheSortAndKeepsItInTheUrl', async () => {
+    const requests = mockListing();
+    renderPage();
+    await screen.findByRole('link', { name: 'Ver detalle de Gómez, Lucía, Matemática I' });
+
+    await userEvent.click(screen.getByRole('button', { name: /Alumno/ }));
+
+    await waitFor(() => expect(requests.at(-1)).toMatchObject({ sort: 'STUDENT', page: '0' }));
+    expect(screen.getByTestId('location')).toHaveTextContent('sort=STUDENT');
+  });
+
+  it('filtersByProgramFromTheProgramColumnHeader', async () => {
+    const requests = mockListing();
+    renderPage();
+    await screen.findByRole('link', { name: 'Ver detalle de Gómez, Lucía, Matemática I' });
+
+    await userEvent.click(await screen.findByRole('button', { name: /Filtrar por carrera/ }));
+    await userEvent.click(await screen.findByRole('checkbox', { name: /Tecnicatura en Diseño/ }));
+
+    await waitFor(() => expect(requests.at(-1)).toMatchObject({ programId: '8', page: '0' }));
   });
 
   it('hasNoLooseProgramOrTermSelectorsNorStudentCount', async () => {

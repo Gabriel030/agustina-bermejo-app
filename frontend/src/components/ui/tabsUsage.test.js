@@ -30,4 +30,11 @@ describe('tabs usage', () => {
   it('noTabsTriggerStretchesToTheFullWidth', () => {
     expect(offendingFiles(TABS_TRIGGER_TAG, (tag) => /\bflex-1\b/.test(tag))).toEqual([]);
   });
+
+  it('noScreenNestsASecondTabsList', () => {
+    const nested = screenFiles(SRC_DIR)
+      .filter((path) => (readFileSync(path, 'utf8').match(TABS_LIST_TAG) ?? []).length > 1)
+      .map((path) => relative(SRC_DIR, path).split('\\').join('/'));
+    expect(nested).toEqual([]);
+  });
 });

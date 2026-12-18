@@ -166,6 +166,14 @@ class CreditNoteIssuingPoliciesTest {
     }
 
     @Test
+    void waitlistExpiredIsAllowedOnlyOnAPaidInvoiceThatCreditsFreeBalance() {
+        Policy<CreditNoteIssuingContext> policy = new CreditNoteReasonAllowedPolicy();
+
+        assertThat(allows(policy, context(command(CreditNoteReason.WAITLIST_EXPIRED, "x", CreditNoteDestination.FREE_CREDIT, "1.00"), reducedByFortyThousandAndPaid()))).isTrue();
+        assertThat(allows(policy, context(command(CreditNoteReason.WAITLIST_EXPIRED, "x", CreditNoteDestination.DEBT_OFFSET, "1.00"), unpaid()))).isFalse();
+    }
+
+    @Test
     void coveringTheWholeUnpaidDebtRequiresCancellationInsteadOfACreditNote() {
         Policy<CreditNoteIssuingContext> policy = new CreditNoteFullDebtRequiresCancellationPolicy();
 

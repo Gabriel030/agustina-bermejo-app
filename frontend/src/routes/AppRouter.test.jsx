@@ -125,18 +125,18 @@ describe('AppRouter', () => {
     await user.click(screen.getByRole('button', { name: /ingresar/i }));
   }
 
-  it('sends a platform admin to the first director screen with the platform layout', async () => {
+  it('sends a platform admin to the institutes screen with the platform layout', async () => {
     server.use(
       http.get(`${API}/me`, () =>
         HttpResponse.json(profileFixture({ id: 9, nombre: 'Plataforma', apellido: 'Admin', email: 'platform@demo.test', roles: ['PLATFORM_ADMIN'] })),
       ),
-      http.get(`${API}/platform/provisioning/first-director/status`, () => HttpResponse.json({ directorExists: false, institutionName: null })),
+      http.get(`${API}/platform/institutes`, () => HttpResponse.json([])),
     );
     renderApp('/platform_admin/inicio');
 
     await signIn(userEvent.setup());
 
-    expect(await screen.findByRole('button', { name: 'Crear Director' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Institutos' })).toBeInTheDocument();
     expect(screen.getAllByText('Plataforma').length).toBeGreaterThan(0);
   });
 
