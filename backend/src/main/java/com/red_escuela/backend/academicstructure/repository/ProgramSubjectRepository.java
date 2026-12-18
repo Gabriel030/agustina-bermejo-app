@@ -36,6 +36,18 @@ public interface ProgramSubjectRepository extends JpaRepository<ProgramSubject, 
             """)
     List<PlanSubjectCount> countByPlanIds(@Param("planIds") Collection<Long> planIds);
 
+    @Query("""
+            select distinct ps.subject.id as subjectId, ps.program.name as programName from ProgramSubject ps
+            where ps.subject.id in :subjectIds
+            """)
+    List<SubjectProgramName> findProgramNamesBySubjectIds(@Param("subjectIds") Collection<Long> subjectIds);
+
+    interface SubjectProgramName {
+        Long getSubjectId();
+
+        String getProgramName();
+    }
+
     interface PlanSubjectCount {
         Long getPlanId();
 
