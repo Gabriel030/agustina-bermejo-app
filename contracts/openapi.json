@@ -20710,6 +20710,9 @@
             "format" : "int64",
             "type" : "integer"
           },
+          "legacyFile" : {
+            "type" : [ "string", "null" ]
+          },
           "legajo" : {
             "type" : "string"
           },
