@@ -42593,6 +42593,7 @@
     },
     "/commission-closures" : {
       "get" : {
+        "description" : "Sin sort: pendientes de revisión primero y luego por fecha de estado descendente. Con sort (COMMISSION, TERM, INSTRUCTOR, STUDENTS o STATUS) ordena por esa columna, ascendente salvo descending=true. La búsqueda q alcanza materia, comisión, código y nombre del docente.",
         "operationId" : "CommissionClosureList_listCommissionClosures",
         "parameters" : [ {
           "in" : "query",
@@ -42616,6 +42617,22 @@
           "required" : false,
           "schema" : {
             "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "sort",
+          "required" : false,
+          "schema" : {
+            "enum" : [ "COMMISSION", "TERM", "INSTRUCTOR", "STUDENTS", "STATUS" ],
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "descending",
+          "required" : false,
+          "schema" : {
+            "default" : false,
+            "type" : "boolean"
           }
         }, {
           "in" : "query",
