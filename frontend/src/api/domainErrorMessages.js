@@ -177,6 +177,8 @@ export const DOMAIN_ERROR_MESSAGES = {
   INVALID_SECTION_EVALUATION_CONFIG_TRANSITION: 'No se puede pasar la configuración de evaluación a ese estado.',
   INVALID_SECTION_OVERRIDES: 'Los ajustes de la comisión no son válidos.',
   INVALID_SHIFT_RANGES: 'Los horarios de los turnos no son válidos.',
+  SHIFT_CHANGE_LEAVES_SECTIONS_WITHOUT_SHIFT: 'El cambio deja comisiones sin turno. Ajustá los horarios para que sigan dentro de un turno.',
+  SHIFT_INACTIVE: 'El turno está apagado: no se pueden armar comisiones en esa franja.',
   INVALID_STAFF_ROLE: 'Ese rol no se puede asignar al personal.',
   DIRECTOR_ROLE_NOT_CHANGEABLE: 'El rol del Director no se puede cambiar.',
   STAFF_HAS_ACTIVE_TEACHING_ASSIGNMENTS: 'La persona tiene clases, actas o mesas asignadas: reasignalas antes de cambiar su rol.',

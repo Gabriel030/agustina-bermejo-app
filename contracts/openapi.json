@@ -19593,6 +19593,9 @@
       },
       "ShiftRangeRequest" : {
         "properties" : {
+          "active" : {
+            "type" : "boolean"
+          },
           "endTime" : {
             "format" : "time-local",
             "type" : "string"
@@ -19611,6 +19614,9 @@
       },
       "ShiftRangeResponse" : {
         "properties" : {
+          "active" : {
+            "type" : "boolean"
+          },
           "endTime" : {
             "format" : "time-local",
             "type" : "string"
@@ -19624,7 +19630,7 @@
             "type" : "string"
           }
         },
-        "required" : [ "endTime", "shift", "startTime" ],
+        "required" : [ "active", "endTime", "shift", "startTime" ],
         "type" : "object"
       },
       "Side" : {
