@@ -20,7 +20,6 @@ const MODULES_FULL = {
 const REGULAR_STUDENT = {
   kind: 'PROGRAM',
   enrollmentId: 5,
-  regular: true,
   reasons: [],
   attendanceControlled: true,
   billingMode: 'FULL',
@@ -44,7 +43,6 @@ describe('AlumnoMisCarreras', () => {
           obligatoriasPendientes: [],
           gruposElectivos: [],
           elegibleParaCompletar: false,
-          esRegular: true,
           promedioGeneral: 8,
         }),
       ),
@@ -94,7 +92,6 @@ describe('AlumnoMisCarreras', () => {
           obligatoriasPendientes: [],
           gruposElectivos: [],
           elegibleParaCompletar: true,
-          esRegular: false,
           promedioGeneral: 8.1,
         }),
       ),
@@ -112,7 +109,7 @@ describe('AlumnoMisCarreras', () => {
     expect(screen.queryByText('Todavía no estás matriculado en ninguna carrera')).not.toBeInTheDocument();
   });
 
-  function mockEnrollment(esRegular) {
+  function mockEnrollment(hasActiveCoursework) {
     server.use(
       http.get(`${API}/me/program-enrollments`, () =>
         HttpResponse.json([
@@ -135,8 +132,7 @@ describe('AlumnoMisCarreras', () => {
           obligatoriasPendientes: [],
           gruposElectivos: [],
           elegibleParaCompletar: false,
-          esRegular,
-          hasActiveCoursework: esRegular,
+          hasActiveCoursework,
           promedioGeneral: 8.1,
         }),
       ),
@@ -282,7 +278,6 @@ describe('AlumnoMisCarreras — regularity', () => {
         return HttpResponse.json({
           kind: 'PROGRAM',
           enrollmentId: 5,
-          regular: true,
           reasons: [],
           attendanceControlled: true,
           billingMode: 'FULL',
@@ -312,7 +307,6 @@ describe('AlumnoMisCarreras — regularity', () => {
           obligatoriasPendientes: [],
           gruposElectivos: [],
           elegibleParaCompletar: false,
-          esRegular: true,
           hasActiveCoursework: true,
           promedioGeneral: 8.1,
         }),
@@ -347,7 +341,6 @@ describe('AlumnoMisCarreras — regularity', () => {
   it('explains why the student is not regular', async () => {
     mockRegularity({
       institutionallyRegular: false,
-      regular: false,
       reasons: ['FREE_IN_ACTIVE_SECTION'],
       paymentStanding: 'OVERDUE',
     });
@@ -413,7 +406,7 @@ describe('AlumnoMisCarreras — regularity', () => {
       server.use(
         http.get(`${API}/me/program-enrollments`, () => HttpResponse.json(list)),
         http.get(`${API}/me/program-enrollments/:id/progress`, ({ params }) =>
-          HttpResponse.json({ programEnrollmentId: Number(params.id), creditosAcumulados: 0, creditosRequeridos: 0, obligatoriasPendientes: [], gruposElectivos: [], elegibleParaCompletar: false, esRegular: true, hasActiveCoursework: true, promedioGeneral: 8 }),
+          HttpResponse.json({ programEnrollmentId: Number(params.id), creditosAcumulados: 0, creditosRequeridos: 0, obligatoriasPendientes: [], gruposElectivos: [], elegibleParaCompletar: false, hasActiveCoursework: true, promedioGeneral: 8 }),
         ),
         http.get(`${API}/me/program-enrollments/:id/progress/subjects`, ({ params }) =>
           HttpResponse.json(curriculumFor(Number(params.id), Number(params.id) * 10, 100, Number(params.id))),

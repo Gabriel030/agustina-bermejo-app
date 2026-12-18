@@ -352,6 +352,16 @@ export const handlers = [
   http.get(`${API}/attendance/change-requests/resolved`, () =>
     HttpResponse.json({ items: [], page: 0, size: 20, totalElements: 0 }),
   ),
+  http.get(`${API}/analytics/cohort-retention`, ({ request }) => {
+    const programId = new URL(request.url).searchParams.get('programId')
+    const cohorts = [
+      { cohortId: 31, cohortCode: '2026-1C', programId: 7, programName: 'Tecnicatura en Programación', enrolled: 40, active: 33, graduated: 0, droppedOut: 5, otherWithdrawn: 2, retentionPercent: 87.5 },
+      { cohortId: 18, cohortCode: '2025-2C', programId: 8, programName: 'Tecnicatura en Gestión', enrolled: 25, active: 19, graduated: 0, droppedOut: 4, otherWithdrawn: 2, retentionPercent: 84 },
+      { cohortId: 22, cohortCode: '2025-1C', programId: 7, programName: 'Tecnicatura en Programación', enrolled: 36, active: 22, graduated: 0, droppedOut: 9, otherWithdrawn: 5, retentionPercent: 75 },
+      { cohortId: 14, cohortCode: '2024-1C', programId: 7, programName: 'Tecnicatura en Programación', enrolled: 32, active: 6, graduated: 14, droppedOut: 8, otherWithdrawn: 4, retentionPercent: 75 },
+    ]
+    return HttpResponse.json({ cohorts: programId ? cohorts.filter((cohort) => String(cohort.programId) === programId) : cohorts })
+  }),
   http.get(`${API}/analytics/attendance-risk/count`, ({ request }) => {
     const status = new URL(request.url).searchParams.get('status')
     if (status === 'FREE') return HttpResponse.json({ nearLimit: 0, free: 1, total: 1 })
@@ -728,7 +738,6 @@ export const handlers = [
     return HttpResponse.json({
       kind: url.searchParams.get('kind') ?? 'PROGRAM',
       enrollmentId: Number(url.searchParams.get('enrollmentId') ?? 1),
-      regular: true,
       reasons: [],
       attendanceControlled: true,
       billingMode: 'OFF',

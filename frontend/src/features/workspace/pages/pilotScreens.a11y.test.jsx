@@ -115,7 +115,7 @@ describe('pilot screens accessibility (jsdom does not measure color contrast, co
         ),
       ),
       http.get(`${API}/me/regular-certificates/eligibility`, () =>
-        HttpResponse.json({ kind: 'PROGRAM', enrollmentId: 5, regular: true, reasons: [], attendanceControlled: true, billingMode: 'FULL', institutionallyRegular: true, paymentStanding: 'VERIFIED' }),
+        HttpResponse.json({ kind: 'PROGRAM', enrollmentId: 5, reasons: [], attendanceControlled: true, billingMode: 'FULL', institutionallyRegular: true, paymentStanding: 'VERIFIED' }),
       ),
       ...curriculumProgressHandlers,
       http.get(`${API}/*`, () => HttpResponse.json([])),
