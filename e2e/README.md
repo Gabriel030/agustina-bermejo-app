@@ -9,6 +9,8 @@ Dos configuraciones, cada una con su propio backend de sistema (Postgres de Test
 
 `scripts/system-tests.sh` toma el semáforo de Maven, elige puertos libres, instala dependencias y corre Chromium. Para iterar con servidores ya levantados: `E2E_REUSE_SERVERS=1 npx playwright test --config playwright.demo.config.js` (backend en `E2E_BACKEND_PORT`, default 8090, y `vite preview` en `E2E_FRONTEND_PORT`, default 4173).
 
+`specs/demo/crm.spec.js` recorre el CRM con `administrativo.demo` y `director.demo` (Resumen, Tablero, Interesados, Mis tareas, Contactos y Presupuesto) sobre los interesados, tareas, contactos y topes que siembra `DemoCrmSeedStep`, y espera a que el seed termine antes de empezar. Las cuentas del seed no tienen aceptados los avisos institucionales: el spec los acepta por API antes de navegar.
+
 ## Datos y repetibilidad
 
 El seed demo es idempotente y los specs de `specs/demo` no dependen de su estado: cada test crea sus propios datos por API (por ejemplo `fixtures/attendance.js` registra una inasistencia nueva con una fecha de clase única) y puede correrse varias veces contra el mismo backend.
