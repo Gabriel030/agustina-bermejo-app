@@ -34,7 +34,7 @@ describe('PreceptorMesaExamen new board entry', () => {
   it('hidesTheNewBoardLinkFromTeachers', async () => {
     renderList('docente');
 
-    expect(await screen.findByText('Todavía no hay mesas agendadas')).toBeInTheDocument();
+    expect(await screen.findByText('Todavía no hay mesas de examen')).toBeInTheDocument();
     expect(screen.queryByRole('link', { name: 'Nuevo llamado' })).not.toBeInTheDocument();
   });
 });
