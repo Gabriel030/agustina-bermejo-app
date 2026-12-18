@@ -276,6 +276,15 @@ describe('CertificateSignatories', () => {
     expect(await screen.findByText('Firmante desactivado.')).toBeInTheDocument();
   });
 
+  it('shows the activate and deactivate row actions with the same outline button', async () => {
+    renderPage();
+    const deactivate = await screen.findByRole('button', { name: 'Desactivar a Dra. Lucía Fernández' });
+    const activate = await screen.findByRole('button', { name: 'Activar a Mg. Ricardo Paz' });
+
+    expect(deactivate).toHaveAttribute('data-variant', 'outline');
+    expect(activate).toHaveAttribute('data-variant', 'outline');
+  });
+
   it('does not deactivate when the confirmation is cancelled', async () => {
     const user = userEvent.setup();
     const calls = capture('post', '/certificate-signatories/:id/deactivate');

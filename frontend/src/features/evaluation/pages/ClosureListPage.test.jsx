@@ -65,13 +65,14 @@ describe('ClosureListPage', () => {
     renderList();
 
     const row = (await screen.findByRole('rowheader', { name: /Teorías Socioculturales/ })).closest('tr');
-    ['Comisión', 'Docente', 'Término', 'Alumnos', 'Estado'].forEach((name) => {
+    ['Comisión', 'Docente', 'Término', 'Alumnos', 'Notas cargadas', 'Estado'].forEach((name) => {
       expect(screen.getByRole('columnheader', { name: new RegExp(name) })).toBeInTheDocument();
     });
     expect(within(row).getAllByText('Lista para cerrar')).toHaveLength(1);
     expect(within(row).getByText('E. Staib')).toBeInTheDocument();
     expect(within(row).getByText('1.er cuatrimestre 2026')).toBeInTheDocument();
     expect(within(row).getByText('32')).toBeInTheDocument();
+    expect(within(row).getByText('24 de 32')).toBeInTheDocument();
   });
 
   it('showsTheRangeFooterWithTheBackendTotal', async () => {
