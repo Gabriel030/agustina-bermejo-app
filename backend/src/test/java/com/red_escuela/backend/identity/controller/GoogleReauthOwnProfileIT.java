@@ -25,6 +25,9 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Duration;
+import java.time.Instant;
+
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.doThrow;
@@ -95,7 +98,11 @@ class GoogleReauthOwnProfileIT extends AbstractIntegrationTest {
     }
 
     private void googleTokenIsValidFor(String idToken, String subject) {
-        doReturn(new GoogleIdTokenService.GoogleProfile(subject, "g@example.com", "Ana", "Perez"))
+        googleTokenIssuedAt(idToken, subject, ApplicationTime.instant());
+    }
+
+    private void googleTokenIssuedAt(String idToken, String subject, Instant issuedAt) {
+        doReturn(new GoogleIdTokenService.GoogleProfile(subject, "g@example.com", "Ana", "Perez", issuedAt))
                 .when(googleIdTokenService).verify(idToken);
     }
 
@@ -147,6 +154,25 @@ class GoogleReauthOwnProfileIT extends AbstractIntegrationTest {
         putMe(person, "{\"dni\":\"61000097\",\"googleIdToken\":\"foreign-token\"}", 400, "GOOGLE_REAUTHENTICATION_FAILED");
 
         assertThat(reload(person).getDni()).isEqualTo("61000004");
+    }
+
+    @Test
+    void googleAccountWithATokenOlderThanFiveMinutesCannotChangeItsEmail() throws Exception {
+        Person person = persistPerson("googlestale", "61000010", true);
+        googleTokenIssuedAt("stale-token", person.getGoogleSubjectId(), ApplicationTime.instant().minus(Duration.ofMinutes(6)));
+
+        putMe(person, "{\"email\":\"otro3@example.com\",\"googleIdToken\":\"stale-token\"}", 400, "GOOGLE_REAUTHENTICATION_FAILED");
+
+        assertThat(emailVerificationTokenRepository
+                .existsByPersonAndNewEmailIsNotNullAndExpiresAtAfter(reload(person), ApplicationTime.now())).isFalse();
+    }
+
+    @Test
+    void googleAccountWithATokenWithoutIssuedAtCannotChangeItsDni() throws Exception {
+        Person person = persistPerson("googlenoiat", "61000011", true);
+        googleTokenIssuedAt("noiat-token", person.getGoogleSubjectId(), null);
+
+        putMe(person, "{\"dni\":\"61000098\",\"googleIdToken\":\"noiat-token\"}", 400, "GOOGLE_REAUTHENTICATION_FAILED");
     }
 
     @Test
