@@ -40,9 +40,7 @@ function serve({ billing = 'FULL', approvals = 3, free = 2, debtors = 5, onTime 
 
 async function readyCard(title) {
   return waitFor(() => {
-    const element = screen.getByRole('link', { name: title }).closest('[data-slot="stat-card"]');
-    if (!element) throw new Error('card still loading');
-    return element;
+    return screen.getByRole('link', { name: new RegExp(title, 'i') });
   });
 }
 
@@ -68,16 +66,16 @@ describe('DirectorHome', () => {
     renderWithAppCache(<DirectorInicio />, { route: '/director/inicio' });
     const approvals = await readyCard('Aprobaciones');
     expect(within(approvals).getByText('3')).toBeInTheDocument();
-    expect(within(approvals).getByRole('link', { name: 'Aprobaciones' })).toHaveAttribute('href', '/director/aprobaciones');
+    expect(approvals).toHaveAttribute('href', '/director/aprobaciones');
     const debt = await readyCard('Alumnos con deuda vencida');
     expect(within(debt).getByText('5')).toBeInTheDocument();
-    expect(within(debt).getByRole('link', { name: 'Alumnos con deuda vencida' })).toHaveAttribute('href', '/director/financiero');
+    expect(debt).toHaveAttribute('href', '/director/financiero');
     const free = await readyCard('Libres por inasistencias');
     expect(within(free).getByText('2')).toBeInTheDocument();
-    expect(within(free).getByRole('link', { name: 'Libres por inasistencias' })).toHaveAttribute('href', '/director/asistencia/en-riesgo?status=FREE');
+    expect(free).toHaveAttribute('href', '/director/asistencia/en-riesgo?status=FREE');
     const onTime = await readyCard('Pago a término');
     expect(within(onTime).getByText(/87/)).toBeInTheDocument();
-    expect(within(onTime).getByRole('link', { name: 'Pago a término' })).toHaveAttribute('href', '/director/financiero');
+    expect(onTime).toHaveAttribute('href', '/director/financiero');
   });
 
   it('says how many procedures wait for a decision under the greeting', async () => {
@@ -109,8 +107,8 @@ describe('DirectorHome', () => {
     renderWithAppCache(<DirectorInicio />, { route: '/director/inicio' });
     await readyCard('Aprobaciones');
     await readyRow('Último backup');
-    expect(screen.queryByRole('link', { name: 'Alumnos con deuda vencida' })).not.toBeInTheDocument();
-    expect(screen.queryByRole('link', { name: 'Pago a término' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: /Alumnos con deuda vencida/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: /Pago a término/i })).not.toBeInTheDocument();
     expect(screen.queryByText('Bloqueo por deuda')).not.toBeInTheDocument();
     expect(screen.queryByText('Emisión mensual')).not.toBeInTheDocument();
   });
