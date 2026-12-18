@@ -48,6 +48,8 @@ function subject(extra = {}) {
     evaluationSchemeId: null,
     periodType: 'QUARTERLY',
     gradePublicationCircuit: 'DIRECT',
+    regularityValidityYears: null,
+    lateExamAllowed: true,
     enrollmentDebtBlock: { mode: 'GENERAL', cap: null },
     finalDebtBlock: { mode: 'GENERAL', cap: null },
     ...extra,
