@@ -196,4 +196,9 @@ public class Subject {
         finalDebtMode = override.mode();
         finalDebtCap = override.cap();
     }
+
+    @Builder.Default
+    @Enumerated(EnumType.STRING)
+    @Column(name = "grade_publication_circuit", nullable = false)
+    private GradePublicationCircuit gradePublicationCircuit = GradePublicationCircuit.DIRECT;
 }

@@ -74,6 +74,10 @@ class ForeignKeyIndexCoverageTest {
         accepted.put("attendance_change_request.requested_by_id", AUDIT_ACTOR);
         accepted.put("attendance_correction.corrected_by_id", AUDIT_ACTOR);
         accepted.put("audit_log.actor_person_id", AUDIT_ACTOR);
+        accepted.put("platform_institute.created_by_id", AUDIT_ACTOR);
+        accepted.put("platform_institute_credential.created_by_id", AUDIT_ACTOR);
+        accepted.put("platform_institute_credential.institute_id", PENDING_USAGE_REVIEW);
+        accepted.put("platform_institute_feature_change.requested_by_id", AUDIT_ACTOR);
         accepted.put("authorization_request.decided_by_id", AUDIT_ACTOR);
         accepted.put("authorization_request.requested_by_id", AUDIT_ACTOR);
         accepted.put("authorization_request_status_change.actor_person_id", AUDIT_ACTOR);
@@ -133,6 +137,8 @@ class ForeignKeyIndexCoverageTest {
         accepted.put("discount_definition_status_change.actor_person_id", AUDIT_ACTOR);
         accepted.put("document_debt_exception.issued_by_id", AUDIT_ACTOR);
         accepted.put("document_debt_exception.used_by_id", AUDIT_ACTOR);
+        accepted.put("enrollment_fee_exemption.granted_authorization_request_id", PENDING_USAGE_REVIEW);
+        accepted.put("enrollment_fee_exemption.revoked_authorization_request_id", PENDING_USAGE_REVIEW);
         accepted.put("enrollment_fee_exemption.granted_by_id", AUDIT_ACTOR);
         accepted.put("enrollment_fee_exemption.revoked_by_id", AUDIT_ACTOR);
         accepted.put("enrollment_fee_exemption.template_id", LEADING_COLUMN_SERVED);

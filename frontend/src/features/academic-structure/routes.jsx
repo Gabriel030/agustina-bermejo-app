@@ -1,5 +1,6 @@
 import { lazyPage } from '@/routes/lazyPage';
-import { HOOK_TRAIL, PAGE_TRAIL } from '@/routes/trails';
+import { ApprovalsTypeRedirect } from '@/features/workspace/components/ApprovalsTypeRedirect';
+import { PAGE_TRAIL } from '@/routes/trails';
 const AdministrativoSubjects = lazyPage(() => import('@/features/academic-structure/pages/AdministrativoSubjects'), 'AdministrativoSubjects');
 const AdministrativoSubjectWizard = lazyPage(() => import('@/features/academic-structure/pages/AdministrativoSubjectWizard'), 'AdministrativoSubjectWizard');
 const CarreraWizard = lazyPage(() => import('@/features/academic-structure/pages/CarreraWizard'), 'CarreraWizard');
@@ -9,7 +10,7 @@ const CarreraEditarDatos = lazyPage(() => import('@/features/academic-structure/
 const CursoWizard = lazyPage(() => import('@/features/academic-structure/pages/CursoWizard'), 'CursoWizard');
 const CursoDetalle = lazyPage(() => import('@/features/academic-structure/pages/CursoDetalle'), 'CursoDetalle');
 const CursoEditarDatos = lazyPage(() => import('@/features/academic-structure/pages/CursoEditarDatos'), 'CursoEditarDatos');
-const DirectorSubjectReview = lazyPage(() => import('@/features/academic-structure/pages/DirectorSubjectReview'), 'DirectorSubjectReview');
+const DirectorAcademicManagement = lazyPage(() => import('@/features/academic-structure/pages/DirectorAcademicManagement'), 'DirectorAcademicManagement');
 const PreceptorOfertaAcademica = lazyPage(() => import('@/features/academic-structure/pages/PreceptorOfertaAcademica'), 'PreceptorOfertaAcademica');
 const PreceptorDetalleCarrera = lazyPage(() => import('@/features/academic-structure/pages/PreceptorDetalleCarrera'), 'PreceptorDetalleCarrera');
 const PreceptorDetalleCurso = lazyPage(() => import('@/features/academic-structure/pages/PreceptorDetalleCurso'), 'PreceptorDetalleCurso');
@@ -18,7 +19,6 @@ const PreceptorPeriodos = lazyPage(() => import('@/features/academic-structure/p
 const PreceptorPeriodoForm = lazyPage(() => import('@/features/academic-structure/pages/PreceptorPeriodoForm'), 'PreceptorPeriodoForm');
 const AdministrativoHolidays = lazyPage(() => import('@/features/academic-structure/pages/AdministrativoHolidays'), 'AdministrativoHolidays');
 const PreceptorNuevoCiclo = lazyPage(() => import('@/features/academic-structure/pages/PreceptorNuevoCiclo'), 'PreceptorNuevoCiclo');
-const DirectorOfertaPorAprobar = lazyPage(() => import('@/features/academic-structure/pages/DirectorOfertaPorAprobar'), 'DirectorOfertaPorAprobar');
 const DirectorOfertaCicloDetalle = lazyPage(() => import('@/features/academic-structure/pages/DirectorOfertaCicloDetalle'), 'DirectorOfertaCicloDetalle');
 const PreceptorCoverage = lazyPage(() => import('@/features/academic-structure/pages/PreceptorCoverage'), 'PreceptorCoverage');
 
@@ -26,21 +26,21 @@ export const routes = {
   public: [],
   shared: [],
   role: [
-    { roles: ['director'], path: 'aprobaciones/oferta-academica', trail: PAGE_TRAIL, element: <DirectorOfertaPorAprobar /> },
+    { roles: ['director'], path: 'aprobaciones/oferta-academica', trail: PAGE_TRAIL, element: <ApprovalsTypeRedirect type="oferta-academica" /> },
     { roles: ['director'], path: 'aprobaciones/oferta-academica/:id', trail: PAGE_TRAIL, element: <DirectorOfertaCicloDetalle /> },
     { roles: ['administrativo'], path: 'gestion-academica', trail: [['Gestión académica']], element: <AdministrativoSubjects /> },
-    { roles: ['administrativo'], path: 'gestion-academica/nueva', trail: PAGE_TRAIL, element: <AdministrativoSubjectWizard /> },
+    { roles: ['administrativo', 'director'], path: 'gestion-academica/nueva', trail: PAGE_TRAIL, element: <AdministrativoSubjectWizard /> },
     { roles: ['administrativo'], path: 'gestion-academica/:id', trail: PAGE_TRAIL, element: <AdministrativoSubjectWizard /> },
-    { roles: ['administrativo'], path: 'gestion-academica/carreras/nueva', trail: PAGE_TRAIL, element: <CarreraWizard /> },
+    { roles: ['administrativo', 'director'], path: 'gestion-academica/carreras/nueva', trail: PAGE_TRAIL, element: <CarreraWizard /> },
     { roles: ['administrativo'], path: 'gestion-academica/carreras/:id', trail: PAGE_TRAIL, element: <CarreraDetalle /> },
     { roles: ['administrativo'], path: 'gestion-academica/carreras/:id/editar', trail: PAGE_TRAIL, element: <CarreraEditarDatos /> },
     { roles: ['administrativo'], path: 'gestion-academica/cursos/nueva', trail: PAGE_TRAIL, element: <CursoWizard /> },
     { roles: ['administrativo'], path: 'gestion-academica/cursos/:id', trail: PAGE_TRAIL, element: <CursoDetalle /> },
     { roles: ['administrativo'], path: 'gestion-academica/cursos/:id/editar', trail: PAGE_TRAIL, element: <CursoEditarDatos /> },
     { roles: ['administrativo'], path: 'feriados', trail: [['Feriados']], element: <AdministrativoHolidays /> },
-    { roles: ['director'], path: 'gestion-academica', trail: [['Gestión académica']], element: <DirectorSubjectReview /> },
-    { roles: ['director'], path: 'financiero/anios-lectivos', module: 'billing', trail: PAGE_TRAIL, element: <DirectorAniosLectivos /> },
-    { roles: ['director', 'administrativo'], path: 'preceptores', trail: HOOK_TRAIL, element: <PreceptorCoverage />, excludeSubdirector: true },
+    { roles: ['director'], path: 'gestion-academica', trail: [['Gestión académica']], element: <DirectorAcademicManagement /> },
+    { roles: ['director'], path: 'financiero/anios-lectivos', module: 'billing', trail: [['Financiero', 'financiero'], ['Años lectivos']], element: <DirectorAniosLectivos /> },
+    { roles: ['director', 'administrativo'], path: 'preceptores', trail: [['Preceptores']], element: <PreceptorCoverage />, excludeSubdirector: true },
     { roles: ['preceptor', 'director'], path: 'oferta-academica', trail: [['Oferta académica']], element: <PreceptorOfertaAcademica /> },
     { roles: ['preceptor', 'director'], path: 'oferta-academica/carreras/:programaId', trail: PAGE_TRAIL, element: <PreceptorDetalleCarrera /> },
     { roles: ['preceptor', 'director'], path: 'oferta-academica/cursos/:cursoId', trail: PAGE_TRAIL, element: <PreceptorDetalleCurso /> },

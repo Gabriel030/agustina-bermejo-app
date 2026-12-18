@@ -55,7 +55,7 @@ Todos los roles: Alumno, Docente, Preceptor, Administrativo, Subdirector, Direct
 - Preceptor: Inicio, Alumnos, Solicitudes de ingreso, Listas de espera, Oferta académica, Mesas de examen, Solicitudes de asistencia y Períodos.
 - Administrativo: Inicio, y los grupos Personas (Alumnos, Personal, Comunicaciones, Invitaciones), Inscripciones (Solicitudes de ingreso, Listas de espera), Académico, Facturación y Aprobaciones.
 - Subdirector: lo mismo que Administrativo, sin «Emitir por excepción», y con «Roles y permisos».
-- Director: Inicio, y los grupos Personas, Listas de espera, Académico, Facturación, Institución (Ajustes del instituto, Importación inicial, Auditoría, Roles y permisos, Backups) y Aprobaciones.
+- Director: Inicio, y los grupos Personas, Admisión, Académico, Facturación, Titulación, Instituto (Ajustes del instituto, WhatsApp, Importación inicial, Backups, Auditoría, Roles y permisos) y Aprobaciones.
 - Admin de plataforma: Módulos, Primer director, Auditoría y Backups.
 
 Las pantallas de Facturación aparecen solo si el módulo de facturación está activo. La cobranza está pendiente de rediseño y se explica aparte.

@@ -174,7 +174,7 @@ class ModulePatternRulesTest {
                 .hasMessageNotContaining("OwnInvoiceRecord");
     }
 
-    private static final int MAX_FOREIGN_DEBT_LINES = 44;
+    private static final int MAX_FOREIGN_DEBT_LINES = 23;
 
     private static final Pattern FROZEN_LINE_OWNER = Pattern.compile("^\\w+ <((?:[\\w$]+\\.)+[\\w$]+)\\.[\\w$<>]+[(>]");
 

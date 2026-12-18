@@ -19,6 +19,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Textarea } from '@/components/ui/textarea';
 import { Card } from '@/components/Card';
+import { EmptyState } from '@/components/EmptyState';
 import { ProgressBar } from '@/components/ProgressBar';
 import { Skeleton } from '@/components/Skeleton';
 import { StatCard } from '@/components/StatCard';
@@ -345,6 +346,33 @@ export function DesignCatalog() {
             Mostrar aviso
           </Button>
         </Row>
+      </Section>
+
+      <Section id="empty-states" title="Estados vacíos">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+          <Card>
+            <EmptyState
+              title="Todavía no hay nada acá"
+              description="Cuando haya algo para mostrar, lo vas a ver en este lugar."
+              action={<Button variant="primary">Crear el primero</Button>}
+            />
+          </Card>
+          <Card>
+            <EmptyState
+              variant="filtered"
+              title="Ningún resultado con estos filtros"
+              description="Probá con otros filtros o quitá los que aplicaste."
+              onClearFilters={() => {}}
+            />
+          </Card>
+          <Card>
+            <EmptyState
+              variant="forbidden"
+              title="No tenés acceso a esta pantalla"
+              description="Consultá con Administración si necesitás acceso."
+            />
+          </Card>
+        </div>
       </Section>
 
       <Section id="skeleton" title="Carga">

@@ -1,27 +1,29 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { apiFetch, apiFetchWithTotal } from '@/api/client';
 import { pollWhenOnline } from '@/api/cachePolicy';
+import { STANDARD_PAGE_SIZE } from '@/lib/pagination';
 
 const RETRYABLE_RESULTS = ['FAILED', 'RETRIES_EXHAUSTED'];
 const RECOVERED_RESULTS = ['ISSUED', 'ALREADY_ISSUED'];
 const RUNNING_REFETCH_MS = 5000;
 
-export function useMonthlyRuns({ period, size = 50 } = {}) {
+export function useMonthlyRuns({ period, size = 50, enabled = true } = {}) {
   const query = new URLSearchParams({ size: String(size) });
   if (period) query.set('period', period);
   return useQuery({
     queryKey: ['monthly-runs', 'list', period ?? null, size],
     queryFn: () => apiFetchWithTotal(`/monthly-invoice-runs?${query}`),
+    enabled,
     refetchInterval: (current) =>
       current.state.data?.items?.some((candidate) => candidate.status === 'RUNNING') ? pollWhenOnline(RUNNING_REFETCH_MS)() : false,
     refetchIntervalInBackground: false,
   });
 }
 
-export function useMonthlyRunItems(monthlyRunId, { size = 100 } = {}) {
+export function useMonthlyRunItems(monthlyRunId, { page = 0, size = STANDARD_PAGE_SIZE } = {}) {
   return useQuery({
-    queryKey: ['monthly-runs', 'items', monthlyRunId, size],
-    queryFn: () => apiFetchWithTotal(`/monthly-invoice-runs/${monthlyRunId}/items?size=${size}`),
+    queryKey: ['monthly-runs', 'items', monthlyRunId, page, size],
+    queryFn: () => apiFetchWithTotal(`/monthly-invoice-runs/${monthlyRunId}/items?page=${page}&size=${size}`),
     enabled: !!monthlyRunId,
     placeholderData: keepPreviousData,
   });

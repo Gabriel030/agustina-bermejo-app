@@ -241,7 +241,7 @@ class MonthlyInvoicePlannerClosingTest extends AbstractInvoiceSequenceTest {
         assertThatThrownBy(() -> enrollmentService.enroll(enrollment, new CreateSectionEnrollmentRequest(section)))
                 .isInstanceOf(EnrollmentFeeNotPaidForTermException.class);
 
-        approvePaymentReceiptUseCase.approve(receipt.getId(), director(career), PaymentVerification.none());
+        approvePaymentReceiptUseCase.approve(receipt.getId(), director(career).getId(), PaymentVerification.none());
         assertThat(feeStatus(enrollment, 1)).isEqualTo(EnrollmentFeeObligationStatus.PAID);
         assertThatCode(() -> enrollmentService.enroll(enrollment, new CreateSectionEnrollmentRequest(section))).doesNotThrowAnyException();
         assertInvariants(enrollment, y27);

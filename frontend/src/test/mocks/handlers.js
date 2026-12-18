@@ -20,6 +20,7 @@ import {
 import { sectionEnrollment } from '@/test/fixtures/studentHome';
 import { signatoryDetail, signatoryList } from '@/test/fixtures/signatories';
 import { constanciasHandlers } from '@/test/mocks/constanciasHandlers';
+import { reportHandlers } from '@/test/mocks/reportHandlers';
 import { subjectEquivalenceHandlers } from '@/test/mocks/subjectEquivalenceHandlers';
 import { termClosureHandlers } from '@/test/mocks/termClosureHandlers';
 import { invitationWaveHandlers } from '@/test/mocks/invitationWaveHandlers';
@@ -196,7 +197,10 @@ export const curriculumProgressHandlers = [
  * body (ver docs/context/backend.md) — acá se replica ese contrato a propósito.
  */
 export const handlers = [
+  http.get(`${API}/director-approval-requests`, () => HttpResponse.json([])),
+  http.get(`${API}/authorization-requests`, () => HttpResponse.json({ items: [], totalElements: 0, page: 0, size: 1 })),
   http.get(`${API}/me/people-search-access`, () => HttpResponse.json({ students: true, prospects: true, staff: true })),
+  http.get(`${API}/me/mfa`, () => HttpResponse.json({ available: true, required: false, enabled: false, remainingRecoveryCodes: 0, totalRecoveryCodes: 0 })),
   http.get(`${API}/people/search`, () =>
     HttpResponse.json({
       students: { items: [], total: 0 },
@@ -206,6 +210,10 @@ export const handlers = [
   ),
   ...curriculumProgressHandlers,
   ...preceptorCoverageHandlers,
+  http.get(`${API}/grade-publication/inbox/summary`, () => HttpResponse.json({ enabled: false, pendingCount: 0 })),
+  http.get(`${API}/approvals/pending-count`, () =>
+    HttpResponse.json({ total: 0, graduations: 0, offerings: 0, evaluationConfigs: 0, exceptions: 0, gradePublications: 0, billingAuthorizations: 0 }),
+  ),
   http.get(`${API}/regular-certificate-requests`, () => HttpResponse.json([])),
   http.get(`${API}/graduation-requests`, () => HttpResponse.json([])),
   http.get(`${API}/graduation-certificates/eligible`, () => HttpResponse.json(springPage([eligibleGraduate()]))),
@@ -345,6 +353,16 @@ export const handlers = [
   http.get(`${API}/attendance/change-requests/resolved`, () =>
     HttpResponse.json({ items: [], page: 0, size: 20, totalElements: 0 }),
   ),
+  http.get(`${API}/analytics/cohort-retention`, ({ request }) => {
+    const programId = new URL(request.url).searchParams.get('programId')
+    const cohorts = [
+      { cohortId: 31, cohortCode: '2026-1C', programId: 7, programName: 'Tecnicatura en Programación', enrolled: 40, active: 33, graduated: 0, droppedOut: 5, otherWithdrawn: 2, retentionPercent: 87.5 },
+      { cohortId: 18, cohortCode: '2025-2C', programId: 8, programName: 'Tecnicatura en Gestión', enrolled: 25, active: 19, graduated: 0, droppedOut: 4, otherWithdrawn: 2, retentionPercent: 84 },
+      { cohortId: 22, cohortCode: '2025-1C', programId: 7, programName: 'Tecnicatura en Programación', enrolled: 36, active: 22, graduated: 0, droppedOut: 9, otherWithdrawn: 5, retentionPercent: 75 },
+      { cohortId: 14, cohortCode: '2024-1C', programId: 7, programName: 'Tecnicatura en Programación', enrolled: 32, active: 6, graduated: 14, droppedOut: 8, otherWithdrawn: 4, retentionPercent: 75, averageMonthsToGraduation: 34.5 },
+    ]
+    return HttpResponse.json({ cohorts: programId ? cohorts.filter((cohort) => String(cohort.programId) === programId) : cohorts })
+  }),
   http.get(`${API}/analytics/attendance-risk/count`, ({ request }) => {
     const status = new URL(request.url).searchParams.get('status')
     if (status === 'FREE') return HttpResponse.json({ nearLimit: 0, free: 1, total: 1 })
@@ -721,7 +739,6 @@ export const handlers = [
     return HttpResponse.json({
       kind: url.searchParams.get('kind') ?? 'PROGRAM',
       enrollmentId: Number(url.searchParams.get('enrollmentId') ?? 1),
-      regular: true,
       reasons: [],
       attendanceControlled: true,
       billingMode: 'OFF',
@@ -784,6 +801,7 @@ export const handlers = [
     }),
   ),
   http.get(`${API}/students`, () => HttpResponse.json({ items: [], page: 0, size: 25, totalElements: 0 })),
+  http.get(`${API}/prospects`, () => HttpResponse.json({ items: [], page: 0, size: 10, totalElements: 0 })),
   http.get(`${API}/students/cohort-codes`, () => HttpResponse.json([])),
   http.get(`${API}/program-enrollments/:id/cohort-suggestion`, () =>
     HttpResponse.json({ cohortCode: null, enrollmentDate: '2023-03-14' }),
@@ -827,6 +845,7 @@ export const handlers = [
   http.get(`${API}/permissions/grid`, () => HttpResponse.json(permissionGrid())),
   http.put(`${API}/permissions/grid`, () => HttpResponse.json(permissionGrid())),
   ...constanciasHandlers,
+  ...reportHandlers,
   ...subjectEquivalenceHandlers,
   ...termClosureHandlers,
   ...invitationWaveHandlers,

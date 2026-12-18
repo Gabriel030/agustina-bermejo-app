@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { FlaskConical } from 'lucide-react';
+import { FlaskConical, CalendarDays } from 'lucide-react';
 import { EmptyState } from '@/components/EmptyState';
 import { Card } from '@/components/Card';
 import { PageContainer } from '@/components/PageContainer';
@@ -94,11 +94,11 @@ export function MonthlyRunPage() {
           {run && !isRunning && <RunCounterCards counters={run.counters} />}
           <Tabs defaultValue="items" className="gap-4">
             <TabsList variant="line">
-              <TabsTrigger value="items" className="flex-1">
+              <TabsTrigger value="items">
                 Ítems
                 <TabCount count={problemCount} />
               </TabsTrigger>
-              <TabsTrigger value="history" className="flex-1">
+              <TabsTrigger value="history">
                 Historial
               </TabsTrigger>
             </TabsList>
@@ -107,7 +107,7 @@ export function MonthlyRunPage() {
                 {run ? (
                   <MonthlyRunItemsTable key={run.id} monthlyRunId={run.id} />
                 ) : (
-                  <EmptyState icon="🗓️" title={`No hay corrida de ${formatPeriod(period)}`} description="Cuando corra, vas a ver acá cada inscripción y su resultado." />
+                  <EmptyState icon={CalendarDays} title={`No hay corrida de ${formatPeriod(period)}`} description="Cuando corra, vas a ver acá cada inscripción y su resultado." />
                 )}
               </Card>
             </TabsContent>
@@ -115,7 +115,6 @@ export function MonthlyRunPage() {
               <Card className="p-0">
                 <MonthlyRunHistoryTable
                   runs={history}
-                  total={history.length}
                   isLoading={allRuns.isLoading}
                   isError={allRuns.isError}
                   onRetry={allRuns.refetch}

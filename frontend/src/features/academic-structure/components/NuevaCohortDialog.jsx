@@ -181,7 +181,6 @@ export function NuevaCohortDialog({ open, onClose, programId }) {
 
           <PreceptorMultiSelect
             label="Responsable"
-            required
             value={responsiblePreceptorIds}
             onChange={(ids) => {
               setResponsiblePreceptorIds(ids);

@@ -1,0 +1,90 @@
+import { http, HttpResponse } from 'msw';
+
+const API = 'http://localhost:8080';
+
+const INSTITUTES = [
+  {
+    id: 1,
+    name: 'Instituto San Martín',
+    webAddress: 'https://sanmartin.example.org',
+    appVersion: '1.42.0',
+    lastSeenAt: '2026-12-18T10:02:00',
+    connectionState: 'CONNECTED',
+    modules: [
+      { code: 'BILLING', enabled: true, mode: 'FULL', version: 3 },
+      { code: 'PAYMENT_METHOD_GATEWAY', enabled: true, mode: 'OFF', version: 1 },
+    ],
+    pendingChanges: [],
+  },
+  {
+    id: 2,
+    name: 'Instituto Belgrano',
+    webAddress: 'https://belgrano.example.org',
+    appVersion: '1.42.0',
+    lastSeenAt: '2026-12-18T10:00:00',
+    connectionState: 'CONNECTED',
+    modules: [
+      { code: 'BILLING', enabled: true, mode: 'FULL', version: 3 },
+      { code: 'ANALYTICS', enabled: false, mode: 'OFF', version: 1 },
+    ],
+    pendingChanges: [{ changeId: 11, code: 'ANALYTICS', enabled: true, requestedAt: '2026-12-18T10:02:00' }],
+  },
+  {
+    id: 3,
+    name: 'Instituto Rivadavia',
+    webAddress: 'https://rivadavia.example.org',
+    appVersion: '1.41.2',
+    lastSeenAt: '2026-12-18T09:12:00',
+    connectionState: 'OFFLINE',
+    modules: [{ code: 'BILLING', enabled: true, mode: 'MIRROR', version: 2 }],
+    pendingChanges: [],
+  },
+];
+
+const CHANGES = {
+  content: [
+    {
+      id: 11,
+      code: 'ANALYTICS',
+      enabled: true,
+      reason: 'Pedido del instituto',
+      requestedBy: { id: 105, fullName: 'Pablo Plataforma' },
+      requestedAt: '2026-12-18T10:02:00',
+      status: 'PENDING',
+    },
+  ],
+  totalElements: 1,
+  totalPages: 1,
+  number: 0,
+  size: 10,
+  numberOfElements: 1,
+  first: true,
+  last: true,
+  empty: false,
+};
+
+const RECOVERY_CODES = ['AAAAA-BBBBB', 'CCCCC-DDDDD', 'EEEEE-FFFFF', 'GGGGG-HHHHH', 'JJJJJ-KKKKK', 'LLLLL-MMMMM', 'NNNNN-PPPPP', 'QQQQQ-RRRRR', 'SSSSS-TTTTT', 'UUUUU-VVVVV'];
+
+export function platformBrowserHandlers() {
+  return [
+    http.get(`${API}/me/mfa`, () =>
+      HttpResponse.json({ available: true, required: false, enabled: false, remainingRecoveryCodes: 0, totalRecoveryCodes: 0 }),
+    ),
+    http.post(`${API}/me/mfa/enrollment/start`, () =>
+      HttpResponse.json({ secret: 'JBSWY3DPEHPK3PXP', provisioningUri: 'otpauth://totp/Instituto:demo?secret=JBSWY3DPEHPK3PXP&issuer=Instituto' }),
+    ),
+    http.post(`${API}/me/mfa/enrollment/confirm`, () => HttpResponse.json({ recoveryCodes: RECOVERY_CODES })),
+    http.post(`${API}/me/mfa/disable`, () => new HttpResponse(null, { status: 204 })),
+    http.post(`${API}/me/mfa/recovery-codes/regenerate`, () => HttpResponse.json({ recoveryCodes: RECOVERY_CODES })),
+    http.get(`${API}/platform/institutes`, () => HttpResponse.json(INSTITUTES)),
+    http.get(`${API}/platform/institutes/:id/feature-changes`, () => HttpResponse.json(CHANGES)),
+    http.put(`${API}/platform/institutes/:id/features/:code`, () => HttpResponse.json(CHANGES.content[0], { status: 202 })),
+    http.post(`${API}/platform/institutes`, async ({ request }) => {
+      const body = await request.json();
+      return HttpResponse.json(
+        { institute: { ...INSTITUTES[0], id: 4, name: body.name, webAddress: body.webAddress, modules: [], pendingChanges: [], connectionState: 'NEVER_CONNECTED' }, credential: 'ic_ejemplo_de_credencial_de_demostracion' },
+        { status: 201 },
+      );
+    }),
+  ];
+}

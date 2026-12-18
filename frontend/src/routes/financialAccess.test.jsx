@@ -49,7 +49,7 @@ async function signInAs(role, path) {
 describe('Financiero access by role', () => {
   it('d2-01 lets the administrative role open Financiero from the menu and see the page', async () => {
     await signInAs('ADMINISTRATIVO', '/administrativo/alumnos');
-    await screen.findByRole('heading', { name: 'Padrón de alumnos' });
+    await screen.findByRole('heading', { name: 'Alumnos' });
 
     await userEvent.click(await screen.findByRole('button', { name: 'Facturación' }));
     await userEvent.click(await screen.findByRole('link', { name: 'Financiero' }));
@@ -58,17 +58,17 @@ describe('Financiero access by role', () => {
     expect(await screen.findByText('Pago a término', { selector: 'div' })).toBeInTheDocument();
   });
 
-  it('d2-02 keeps the administrative menu with a single Facturación entry and no billing sub-menu (D-355)', async () => {
+  it('d2-02 keeps the administrative menu with a single Estados de cuenta entry and no billing sub-menu (D-355)', async () => {
     await signInAs('ADMINISTRATIVO', '/administrativo/alumnos');
 
-    await screen.findByRole('heading', { name: 'Padrón de alumnos' });
+    await screen.findByRole('heading', { name: 'Alumnos' });
     const nav = (await screen.findAllByRole('navigation'))[0];
     await userEvent.click(await within(nav).findByRole('button', { name: 'Facturación' }));
     const labels = within(nav).getAllByRole('link').map((link) => link.textContent.trim());
-    expect(labels).toContain('Facturación');
+    expect(labels).toContain('Estados de cuenta');
     expect(labels).toContain('Financiero');
     expect(labels.filter((label) => /Cobranza|Corridas|Configuración/.test(label))).toEqual([]);
-    expect(labels.filter((label) => label === 'Facturación')).toHaveLength(1);
+    expect(labels.filter((label) => label === 'Estados de cuenta')).toHaveLength(1);
   });
 
   it('keeps the preceptor out of Financiero', async () => {

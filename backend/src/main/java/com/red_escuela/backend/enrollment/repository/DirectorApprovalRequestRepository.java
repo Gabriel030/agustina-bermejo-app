@@ -19,6 +19,8 @@ public interface DirectorApprovalRequestRepository extends JpaRepository<Directo
 
     List<DirectorApprovalRequest> findByStatus(DirectorApprovalRequestStatus status);
 
+    long countByStatus(DirectorApprovalRequestStatus status);
+
     List<DirectorApprovalRequest> findByProgramEnrollmentIdAndTypeAndStatus(
             Long programEnrollmentId, ExceptionType type, DirectorApprovalRequestStatus status);
 

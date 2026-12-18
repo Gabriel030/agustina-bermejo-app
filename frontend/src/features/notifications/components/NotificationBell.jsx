@@ -80,10 +80,9 @@ export function NotificationBell() {
           {!badgeFailed && noLeidas > 0 && (
             <span
               aria-hidden="true"
-              className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full border-2 border-bg1 bg-danger px-1 text-size-12 font-bold leading-none text-on-accent"
-            >
-              {noLeidas > 9 ? '9+' : noLeidas}
-            </span>
+              data-testid="bell-unread-indicator"
+              className="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full border-2 border-bg1 bg-danger"
+            />
           )}
         </Button>
       </PopoverTrigger>

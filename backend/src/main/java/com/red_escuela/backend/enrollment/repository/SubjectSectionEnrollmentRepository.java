@@ -25,6 +25,15 @@ public interface SubjectSectionEnrollmentRepository extends JpaRepository<Subjec
 
     long countBySubjectSectionIdAndStatusIn(Long sectionId, List<EnrollmentStatus> statuses);
 
+    @Query("""
+            select e.subjectSection.id as targetId, count(distinct e.student.id) as total
+            from SubjectSectionEnrollment e
+            where e.subjectSection.id in :sectionIds and e.status in :statuses
+            group by e.subjectSection.id
+            """)
+    List<TargetStudentCount> countStudentsBySectionIds(@Param("sectionIds") Collection<Long> sectionIds,
+                                                       @Param("statuses") Collection<EnrollmentStatus> statuses);
+
     List<SubjectSectionEnrollment> findByProgramEnrollmentIdAndStatusAndFinalGradeType(
             Long programEnrollmentId, EnrollmentStatus status, FinalGradeType finalGradeType);
 
@@ -130,6 +139,30 @@ public interface SubjectSectionEnrollmentRepository extends JpaRepository<Subjec
     List<PrerequisiteStatusRow> findPrerequisiteStatusRows(
             @Param("programEnrollmentIds") java.util.Collection<Long> programEnrollmentIds,
             @Param("subjectIds") java.util.Collection<Long> subjectIds,
+            @Param("statuses") java.util.Collection<EnrollmentStatus> statuses);
+
+    interface StatusMatrixCourseworkRow {
+        Long getProgramEnrollmentId();
+
+        Long getSubjectId();
+
+        Long getEnrollmentId();
+
+        EnrollmentStatus getStatus();
+
+        com.red_escuela.backend.shared.domain.Grade getFinalScore();
+
+        java.time.LocalDate getFinalScoreDate();
+    }
+
+    @Query("""
+            select e.programEnrollment.id as programEnrollmentId, e.subjectSection.subject.id as subjectId,
+                   e.id as enrollmentId, e.status as status, e.finalScore as finalScore,
+                   e.finalScoreDate as finalScoreDate
+            from SubjectSectionEnrollment e
+            where e.programEnrollment.plan.id = :planId and e.status in :statuses
+            """)
+    List<StatusMatrixCourseworkRow> findStatusMatrixCourseworkRows(@Param("planId") Long planId,
             @Param("statuses") java.util.Collection<EnrollmentStatus> statuses);
 
     interface CurriculumProgressRow {

@@ -1,52 +1,56 @@
-import { Link } from 'react-router-dom';
-import { ChevronRight } from 'lucide-react';
-import { PageContainer } from '@/components/PageContainer';
 import { StatusPill } from '@/components/StatusPill';
 import { BandejaTramites } from '@/components/BandejaTramites';
-import { useEgresosPendientes, useHistorialEgresos } from '@/features/graduation/hooks/useGraduation';
-import { formatearFecha } from '@/lib/comisiones';
-import { ageLabel, ESTADO_TRAMITE_LABEL } from '@/lib/aprobaciones';
+import { useEgresosEnBandejaDelDirector, useHistorialEgresos } from '@/features/graduation/hooks/useGraduation';
+import { ESTADO_TRAMITE_LABEL } from '@/lib/aprobaciones';
 
-function Fila({ g, esHistorial }) {
-  const pill = ESTADO_TRAMITE_LABEL[g.status] ?? { label: g.status, tone: 'neutral' };
-  return (
-    <Link
-      to={`/director/aprobaciones/egresos/${g.id}`}
-      className="flex items-center justify-between gap-4 rounded-control px-4 py-3 transition-colors hover:bg-neutral-bg/60"
-    >
-      <div>
-        <div className="font-heading text-size-14 font-semibold text-ink">{g.studentName} · {g.programName}</div>
-        <div className="mt-0.5 text-size-12 text-ink-faint">
-          {esHistorial ? `Decidido ${formatearFecha(g.decidedAt) ?? '—'}` : `Solicitado ${formatearFecha(g.requestedAt) ?? '—'} · ${ageLabel(g.requestedAt) ?? ''}`}
-        </div>
-        {g.status === 'REJECTED' && g.rejectionReason && (
-          <div className="mt-0.5 text-size-12 font-semibold text-danger">Motivo: &ldquo;{g.rejectionReason}&rdquo;</div>
-        )}
-      </div>
-      <div className="flex items-center gap-3">
-        <StatusPill tone={pill.tone}>{pill.label}</StatusPill>
-        <ChevronRight className="h-4 w-4 text-ink-faint" />
-      </div>
-    </Link>
-  );
+function getRowPath(graduation) {
+  return `/director/aprobaciones/egresos/${graduation.id}`;
 }
 
-export function DirectorAprobacionesEgresos() {
+function getRowTitle(graduation) {
+  return `${graduation.studentName} · ${graduation.programName}`;
+}
+
+function getRowDetail(graduation) {
+  if (graduation.status === 'REJECTED' && graduation.rejectionReason) {
+    return <span className="font-semibold text-danger">Motivo: “{graduation.rejectionReason}”</span>;
+  }
+  return null;
+}
+
+function renderStatus(graduation) {
+  if (graduation.status === 'REQUESTED') {
+    return <StatusPill tone="neutral">Esperando verificación de deuda</StatusPill>;
+  }
+  const pill = ESTADO_TRAMITE_LABEL[graduation.status] ?? { label: graduation.status, tone: 'neutral' };
+  return <StatusPill tone={pill.tone}>{pill.label}</StatusPill>;
+}
+
+function getSearchText(graduation) {
+  return `${graduation.studentName} ${graduation.programName}`;
+}
+
+function getDate(graduation, tab) {
+  const value = tab === 'historial' ? graduation.decidedAt : graduation.requestedAt;
+  return value ? new Date(value) : null;
+}
+
+export function DirectorAprobacionesEgresos({ embedded = false }) {
   return (
-    <PageContainer>
-      <BandejaTramites
-        titulo="Egresos"
-        useListaPendientes={useEgresosPendientes}
-        useListaHistorial={useHistorialEgresos}
-        renderFila={(g, { esHistorial }) => <Fila key={g.id} g={g} esHistorial={esHistorial} />}
-        extraerTextoBusqueda={(g) => `${g.studentName} ${g.programName}`}
-        extraerFecha={(g, tab) => {
-          const valor = tab === 'historial' ? g.decidedAt : g.requestedAt;
-          return valor ? new Date(valor) : null;
-        }}
-        tituloVacioPendientes="Ningún egreso esperando tu decisión"
-        tituloVacioHistorial="Todavía no decidiste ningún egreso"
-      />
-    </PageContainer>
+    <BandejaTramites
+      embedded={embedded}
+      title="Egresos"
+      description="Solicitudes de egreso. Las que esperan verificación de deuda todavía no se pueden aprobar."
+      usePendingList={useEgresosEnBandejaDelDirector}
+      useHistoryList={useHistorialEgresos}
+      getRowPath={getRowPath}
+      getRowTitle={getRowTitle}
+      getRowDetail={getRowDetail}
+      renderStatus={renderStatus}
+      getSearchText={getSearchText}
+      getDate={getDate}
+      emptyPendingTitle="Ningún egreso esperando tu decisión"
+      emptyHistoryTitle="Todavía no decidiste ningún egreso"
+    />
   );
 }

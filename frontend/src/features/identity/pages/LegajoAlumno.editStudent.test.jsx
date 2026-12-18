@@ -78,7 +78,7 @@ describe('LegajoAlumno — edit student data', () => {
     const user = userEvent.setup();
     renderAs('administrativo');
     await user.click(await screen.findByRole('button', { name: 'Editar datos' }));
-    const phone = screen.getByLabelText('Teléfono');
+    const phone = screen.getByLabelText(/^Teléfono/);
     await user.clear(phone);
     await user.type(phone, '3519999999');
     await user.click(screen.getByRole('button', { name: 'Guardar cambios' }));
@@ -147,7 +147,7 @@ describe('LegajoAlumno — edit student data', () => {
     const user = userEvent.setup();
     renderAs('administrativo');
     await user.click(await screen.findByRole('button', { name: 'Editar datos' }));
-    await user.type(screen.getByLabelText('Teléfono'), '1');
+    await user.type(screen.getByLabelText(/^Teléfono/), '1');
     await user.click(screen.getByRole('button', { name: 'Guardar cambios' }));
 
     await waitFor(() => expect(toasts.error).toHaveBeenCalled());
@@ -176,7 +176,7 @@ describe('LegajoAlumno — edit student data', () => {
 
     expect(screen.getByLabelText(/^Email/)).toBeDisabled();
     expect(screen.getByText('Esta cuenta inicia sesión con Google: el email no se edita por acá.')).toBeInTheDocument();
-    await user.type(screen.getByLabelText('Teléfono'), '1');
+    await user.type(screen.getByLabelText(/^Teléfono/), '1');
     await user.click(screen.getByRole('button', { name: 'Guardar cambios' }));
 
     await waitFor(() => expect(captured.body).toMatchObject({ email: 'lucia@demo.test' }));

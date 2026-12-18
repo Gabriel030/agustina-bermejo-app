@@ -5,6 +5,7 @@ import { http, HttpResponse } from 'msw';
 import { resetCircuits, setRetrySleep } from '@/api/client';
 import { createDeferred } from '@/test/deferred';
 import { server } from '@/test/mocks/server';
+import { myModulesFixture } from '@/test/fixtures/myModules';
 import { renderWithProviders } from '@/test/renderWithProviders';
 import { PaymentMethodsPage } from './PaymentMethodsPage';
 
@@ -53,8 +54,13 @@ function rejectWith(status, body) {
   return () => HttpResponse.json({ retryable: false, ...body }, { status });
 }
 
-async function openDialogFor(user, name) {
+async function toggle(user, name) {
   await user.click(await screen.findByRole('switch', { name }));
+}
+
+async function openDialogFor(user, name) {
+  await toggle(user, name);
+  await user.click(screen.getByRole('button', { name: 'Guardar' }));
   return screen.findByRole('alertdialog');
 }
 
@@ -67,14 +73,15 @@ describe('PaymentMethodsPage', () => {
     server.use(http.get(AUDIT_URL, () => HttpResponse.json(auditPage(AUDIT))));
   });
 
-  it('showsCashAndTransferWithSwitchesAndTheGatewayAsNotEnabledWithoutSwitch', async () => {
+  it('showsCashAndTransferWithSwitchesAndTheGatewayAsAnOffDisabledSwitch', async () => {
     serveSettings();
     renderWithProviders(<PaymentMethodsPage />);
 
     expect(await screen.findByRole('switch', { name: 'Efectivo' })).toBeChecked();
     expect(screen.getByRole('switch', { name: 'Transferencia' })).toBeChecked();
-    expect(screen.queryByRole('switch', { name: 'Pasarela online' })).not.toBeInTheDocument();
-    expect(screen.getByText('No habilitado')).toBeInTheDocument();
+    expect(screen.getByRole('switch', { name: 'Pasarela online' })).toBeDisabled();
+    expect(screen.getByRole('switch', { name: 'Pasarela online' })).not.toBeChecked();
+    expect(screen.getAllByText('Desactivado')).toHaveLength(1);
     expect(screen.getByRole('button', { name: 'Más información sobre pasarela online' })).toBeInTheDocument();
     expect(screen.getByRole('switch', { name: 'Avisos de facturación' })).toBeChecked();
   });
@@ -89,7 +96,51 @@ describe('PaymentMethodsPage', () => {
     expect(await screen.findByText(/no sale ningún aviso de cobranza a los alumnos/)).toBeInTheDocument();
   });
 
-  it('keepsTheSwitchUntouchedUntilTheChangeIsConfirmed', async () => {
+  it('showsTheChangesBarDisabledUntilASwitchMoves', async () => {
+    serveSettings();
+    const user = userEvent.setup();
+    renderWithProviders(<PaymentMethodsPage />);
+
+    const bar = await screen.findByRole('region', { name: 'Cambios por aplicar' });
+    expect(within(bar).getByText('Sin cambios por aplicar')).toBeInTheDocument();
+    expect(within(bar).getByRole('button', { name: 'Guardar' })).toHaveAttribute('aria-disabled', 'true');
+
+    await toggle(user, 'Efectivo');
+
+    expect(within(bar).getByText('1 cambio por aplicar')).toBeInTheDocument();
+    expect(within(bar).getByRole('button', { name: 'Guardar' })).not.toHaveAttribute('aria-disabled');
+    expect(screen.getByRole('switch', { name: 'Efectivo' })).not.toBeChecked();
+    expect(screen.getAllByText('Desactivado')).toHaveLength(2);
+  });
+
+  it('countsNoChangeWhenASwitchGoesBackToItsSavedValue', async () => {
+    serveSettings();
+    const user = userEvent.setup();
+    renderWithProviders(<PaymentMethodsPage />);
+
+    await toggle(user, 'Efectivo');
+    await toggle(user, 'Efectivo');
+
+    const bar = screen.getByRole('region', { name: 'Cambios por aplicar' });
+    expect(within(bar).getByText('Sin cambios por aplicar')).toBeInTheDocument();
+  });
+
+  it('discardsTheDraftWithoutCallingTheBackend', async () => {
+    serveSettings();
+    const puts = vi.fn();
+    server.use(http.put(`${SETTINGS_URL}/payment-methods/CASH`, () => puts() ?? HttpResponse.json({})));
+    const user = userEvent.setup();
+    renderWithProviders(<PaymentMethodsPage />);
+
+    await toggle(user, 'Efectivo');
+    await user.click(screen.getByRole('button', { name: 'Descartar' }));
+
+    expect(screen.getByRole('switch', { name: 'Efectivo' })).toBeChecked();
+    expect(screen.getByText('Sin cambios por aplicar')).toBeInTheDocument();
+    expect(puts).not.toHaveBeenCalled();
+  });
+
+  it('keepsTheDraftAndTheSwitchesUntouchedOnTheServerUntilTheChangeIsConfirmed', async () => {
     serveSettings();
     const user = userEvent.setup();
     renderWithProviders(<PaymentMethodsPage />);
@@ -101,7 +152,81 @@ describe('PaymentMethodsPage', () => {
     expect(within(dialog).getAllByText('Nuevo').length).toBeGreaterThan(0);
     expect(within(dialog).getByText('Diferencia')).toBeInTheDocument();
     expect(within(dialog).getByText('Se desactiva')).toBeInTheDocument();
-    expect(screen.getByRole('switch', { name: 'Efectivo', hidden: true })).toBeChecked();
+
+    await user.click(within(dialog).getByRole('button', { name: 'Cancelar' }));
+    await waitFor(() => expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument());
+    expect(screen.getByRole('switch', { name: 'Efectivo' })).not.toBeChecked();
+    expect(screen.getByText('1 cambio por aplicar')).toBeInTheDocument();
+  });
+
+  it('savesSeveralChangesWithASingleReasonOneCallPerSettingActivationsFirst', async () => {
+    let current = settings({ paymentMethods: settings().paymentMethods.map((m) => (m.code === 'BANK_TRANSFER' ? { ...m, enabled: false, effective: false } : m)) });
+    const seen = [];
+    server.use(
+      http.get(SETTINGS_URL, () => HttpResponse.json(current)),
+      http.put(`${SETTINGS_URL}/payment-methods/:code`, async ({ request, params }) => {
+        seen.push({ code: params.code, ifMatch: request.headers.get('If-Match'), body: await request.json() });
+        return HttpResponse.json({ code: params.code, enabled: true, effective: true, platformEnabled: true, version: 9 });
+      }),
+      http.put(`${SETTINGS_URL}/billing-notifications`, async ({ request }) => {
+        seen.push({ code: 'NOTIFICATIONS', ifMatch: request.headers.get('If-Match'), body: await request.json() });
+        current = settings();
+        return HttpResponse.json({ enabled: false, effective: false, platformEnabled: true, version: 5 });
+      }),
+    );
+    const user = userEvent.setup();
+    renderWithProviders(<PaymentMethodsPage />);
+
+    await toggle(user, 'Efectivo');
+    await toggle(user, 'Transferencia');
+    await toggle(user, 'Avisos de facturación');
+    expect(screen.getByText('3 cambios por aplicar')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Guardar' }));
+
+    const dialog = await screen.findByRole('alertdialog');
+    expect(within(dialog).getByText('Guardar 3 cambios')).toBeInTheDocument();
+    expect(within(dialog).getByRole('group', { name: 'Efectivo' })).toBeInTheDocument();
+    expect(within(dialog).getByRole('group', { name: 'Transferencia' })).toBeInTheDocument();
+    expect(within(dialog).getByRole('group', { name: 'Avisos de facturación' })).toBeInTheDocument();
+    await user.type(within(dialog).getByLabelText('Motivo'), 'Cambio de esquema de cobro');
+    await user.click(within(dialog).getByRole('button', { name: 'Confirmar' }));
+
+    await waitFor(() => expect(seen).toHaveLength(3));
+    expect(seen).toEqual([
+      { code: 'BANK_TRANSFER', ifMatch: '3', body: { enabled: true, reason: 'Cambio de esquema de cobro' } },
+      { code: 'CASH', ifMatch: '2', body: { enabled: false, reason: 'Cambio de esquema de cobro' } },
+      { code: 'NOTIFICATIONS', ifMatch: '4', body: { enabled: false, reason: 'Cambio de esquema de cobro' } },
+    ]);
+    await waitFor(() => expect(toast.success).toHaveBeenCalledWith('3 cambios guardados'));
+    expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
+    expect(screen.getByText('Sin cambios por aplicar')).toBeInTheDocument();
+  });
+
+  it('keepsTheUnsavedChangesAndNamesTheSettingThatFailedWhenOneCallFailsMidway', async () => {
+    let current = settings({ paymentMethods: settings().paymentMethods.map((m) => (m.code === 'CASH' ? { ...m, enabled: false, effective: false } : m)) });
+    server.use(
+      http.get(SETTINGS_URL, () => HttpResponse.json(current)),
+      http.put(`${SETTINGS_URL}/payment-methods/CASH`, () => {
+        current = settings();
+        return HttpResponse.json({ code: 'CASH', enabled: true, effective: true, platformEnabled: true, version: 9 });
+      }),
+      http.put(`${SETTINGS_URL}/payment-methods/BANK_TRANSFER`, rejectWith(409, { code: 'LAST_DIGITAL_PAYMENT_METHOD_REQUIRED', details: { openOnlineInvoices: 2 } })),
+    );
+    const user = userEvent.setup();
+    renderWithProviders(<PaymentMethodsPage />);
+
+    await toggle(user, 'Efectivo');
+    await toggle(user, 'Transferencia');
+    await user.click(screen.getByRole('button', { name: 'Guardar' }));
+    const dialog = await screen.findByRole('alertdialog');
+    await user.type(within(dialog).getByLabelText('Motivo'), 'Cambio de medios de cobro');
+    await user.click(within(dialog).getByRole('button', { name: 'Confirmar' }));
+
+    expect(await within(dialog).findByRole('alert')).toHaveTextContent('Transferencia: No se puede desactivar el último medio digital mientras hay 2 cobros online abiertos.');
+    await waitFor(() => expect(within(dialog).queryByRole('group', { name: 'Efectivo' })).not.toBeInTheDocument());
+    expect(within(dialog).getByRole('group', { name: 'Transferencia' })).toBeInTheDocument();
+    expect(within(dialog).getByText('Desactivar Transferencia')).toBeInTheDocument();
+    expect(toast.success).not.toHaveBeenCalled();
   });
 
   it('requiresAReasonOfFiveToFiveHundredCharactersWithACounter', async () => {
@@ -146,6 +271,7 @@ describe('PaymentMethodsPage', () => {
     expect(seen).toEqual([{ ifMatch: '2', body: { enabled: false, reason: 'Cierre de caja por inventario' } }]);
     await waitFor(() => expect(screen.getByRole('switch', { name: 'Efectivo' })).not.toBeChecked());
     expect(toast.success).toHaveBeenCalledWith('Efectivo desactivado');
+    expect(screen.getByText('Sin cambios por aplicar')).toBeInTheDocument();
   });
 
   it('changesBillingNotificationsThroughTheirOwnEndpoint', async () => {
@@ -185,7 +311,7 @@ describe('PaymentMethodsPage', () => {
 
     expect(await within(dialog).findByRole('alert')).toHaveTextContent('No se puede desactivar el último medio digital mientras hay 4 cobros online abiertos.');
     expect(within(dialog).getByRole('button', { name: 'Confirmar' })).toBeDisabled();
-    expect(screen.getByRole('switch', { name: 'Transferencia', hidden: true })).toBeChecked();
+    expect(screen.getByRole('switch', { name: 'Transferencia', hidden: true })).not.toBeChecked();
 
     await user.type(within(dialog).getByLabelText('Motivo'), '.');
     expect(within(dialog).queryByRole('alert')).not.toBeInTheDocument();
@@ -228,11 +354,22 @@ describe('PaymentMethodsPage', () => {
     serveSettings();
     renderWithProviders(<PaymentMethodsPage />);
 
-    expect(await screen.findByText('Solo lectura. Los cambios los hace el director.')).toBeInTheDocument();
-    expect(screen.getAllByText('Solo lectura. Los cambios los hace el director.')).toHaveLength(1);
+    expect(await screen.findByText('Los cambios los hace el director.')).toBeInTheDocument();
+    expect(screen.getAllByText('Solo lectura.')).toHaveLength(1);
     expect(screen.queryByRole('switch')).not.toBeInTheDocument();
-    expect(screen.getAllByText('Activo')).toHaveLength(3);
-    expect(screen.queryByRole('tab', { name: 'Auditoría' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: 'Cambios por aplicar' })).not.toBeInTheDocument();
+    expect(screen.getAllByText('Activado')).toHaveLength(3);
+    expect(screen.queryByRole('tab', { name: 'Historial de cambios' })).not.toBeInTheDocument();
+  });
+
+  it('listsTheRequirementsToChargeByCardWithTheBillingModeState', async () => {
+    serveSettings();
+    server.use(http.get('http://localhost:8080/me/modules', () => HttpResponse.json(myModulesFixture('FULL'))));
+    renderWithProviders(<PaymentMethodsPage />);
+
+    expect(await screen.findByText('Qué hace falta para cobrar con tarjeta')).toBeInTheDocument();
+    expect(screen.getByText('Facturación en modo completo')).toBeInTheDocument();
+    expect(await screen.findByText(/Cumplido/)).toBeInTheDocument();
   });
 
   it('showsSkeletonsWhileLoadingAndThenTheContent', async () => {
@@ -270,7 +407,7 @@ describe('PaymentMethodsPage', () => {
     const user = userEvent.setup();
     renderWithProviders(<PaymentMethodsPage />);
 
-    await user.click(await screen.findByRole('tab', { name: 'Auditoría' }));
+    await user.click(await screen.findByRole('tab', { name: 'Historial de cambios' }));
 
     expect(await screen.findByText('Reapertura de caja de secretaría')).toBeInTheDocument();
     expect(screen.getAllByText('Marcela Ferreyra')).toHaveLength(3);
@@ -289,7 +426,7 @@ describe('PaymentMethodsPage', () => {
     const user = userEvent.setup();
     renderWithProviders(<PaymentMethodsPage />);
 
-    await user.click(await screen.findByRole('tab', { name: 'Auditoría' }));
+    await user.click(await screen.findByRole('tab', { name: 'Historial de cambios' }));
 
     expect(await screen.findByText('No pudimos cargar el historial.')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Reintentar' })).toBeInTheDocument();

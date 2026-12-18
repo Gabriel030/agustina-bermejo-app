@@ -1,11 +1,10 @@
 import { lazyPage } from '@/routes/lazyPage';
+import { ApprovalsTypeRedirect } from '@/features/workspace/components/ApprovalsTypeRedirect';
 import { HOOK_TRAIL, PAGE_TRAIL } from '@/routes/trails';
-const DirectorAprobacionesEgresos = lazyPage(() => import('@/features/graduation/pages/DirectorAprobacionesEgresos'), 'DirectorAprobacionesEgresos');
 const DirectorEgresoDetalle = lazyPage(() => import('@/features/graduation/pages/DirectorEgresoDetalle'), 'DirectorEgresoDetalle');
 const AdministrativoEgresosPorVerificar = lazyPage(() => import('@/features/graduation/pages/AdministrativoEgresosPorVerificar'), 'AdministrativoEgresosPorVerificar');
 const AdministrativoEgresoDetalle = lazyPage(() => import('@/features/graduation/pages/AdministrativoEgresoDetalle'), 'AdministrativoEgresoDetalle');
 
-const DirectorCertificateExceptions = lazyPage(() => import('@/features/graduation/certificate-exceptions/pages/DirectorCertificateExceptions'), 'DirectorCertificateExceptions');
 const CertificateExceptionDetail = lazyPage(() => import('@/features/graduation/certificate-exceptions/pages/CertificateExceptionDetail'), 'CertificateExceptionDetail');
 const StaffRegularCertificates = lazyPage(() => import('@/features/graduation/certificates/pages/StaffRegularCertificates'), 'StaffRegularCertificates');
 const StaffGraduationCertificates = lazyPage(() => import('@/features/graduation/certificates/pages/StaffGraduationCertificates'), 'StaffGraduationCertificates');
@@ -20,9 +19,9 @@ export const routes = {
   shared: [],
   role: [
     { roles: ['alumno'], path: 'mis-certificados', trail: [['Mis certificados']], element: <MyCertificates /> },
-    { roles: ['director'], path: 'aprobaciones/egresos', trail: [['Aprobaciones', 'aprobaciones'], ['Egresos']], element: <DirectorAprobacionesEgresos /> },
+    { roles: ['director'], path: 'aprobaciones/egresos', trail: [['Aprobaciones', 'aprobaciones'], ['Egresos']], element: <ApprovalsTypeRedirect type="egresos" /> },
     { roles: ['director'], path: 'aprobaciones/egresos/:id', trail: PAGE_TRAIL, element: <DirectorEgresoDetalle /> },
-    { roles: ['director'], path: 'aprobaciones/excepciones-por-reclamo', trail: HOOK_TRAIL, element: <DirectorCertificateExceptions /> },
+    { roles: ['director'], path: 'aprobaciones/excepciones-por-reclamo', trail: HOOK_TRAIL, element: <ApprovalsTypeRedirect type="excepciones-por-reclamo" /> },
     { roles: ['director'], path: 'aprobaciones/excepciones-por-reclamo/:id', trail: HOOK_TRAIL, element: <CertificateExceptionDetail /> },
     { roles: ['administrativo', 'director'], path: 'constancias', trail: [['Constancias']], element: <StaffRegularCertificates /> },
     { roles: ['administrativo'], path: 'constancias/excepciones/:id', trail: HOOK_TRAIL, excludeSubdirector: true, element: <CertificateExceptionDetail /> },

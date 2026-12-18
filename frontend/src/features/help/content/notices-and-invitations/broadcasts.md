@@ -17,7 +17,7 @@ La pantalla «Comunicaciones» es el registro de todos los envíos y muestra có
 
 ## Quién puede
 
-Administrativo, Subdirector y Director. Se entra desde el menú Personas, en «Comunicaciones».
+Administrativo, Subdirector y Director. Se entra desde el menú Personas, en «Comunicaciones». El Director la encuentra en el menú Admisión, sección Comunicación.
 
 ## Pasos
 
@@ -40,7 +40,7 @@ Administrativo, Subdirector y Director. Se entra desde el menú Personas, en «C
 - Para avanzar de «Destinatarios» tiene que haber al menos una persona que reciba el mensaje.
 - El cuerpo del mensaje es obligatorio y admite hasta 5000 caracteres. El asunto admite hasta 300 y es obligatorio en los correos.
 - Si escribís una variable que no existe, el asistente lo marca.
-- La categoría «Promocional» está deshabilitada: hasta validar el marco legal solo salen avisos institucionales.
+- La categoría «Promocional» solo llega a quienes dieron su consentimiento promocional y no lo revocaron. Los textos legales son un modelo que falta validar con un abogado (C4).
 - La ventana de confirmación estima los días de envío calculando 200 correos por día: un grupo de 600 personas figura con 3 días.
 - Quedan fuera del envío las personas sin correo verificado, dadas de baja, sin consentimiento, sin teléfono válido o sin dirección para el canal.
 - Si a algunas personas les falta un dato del mensaje, aparece el botón «Excluir a esos» para dejarlas afuera.

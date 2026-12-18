@@ -19,7 +19,7 @@ const money = (amount) => ({ amount, currency: 'ARS' });
 describe('parseAmountInput', () => {
   it('readsArgentineFormattedAmounts', () => {
     expect(parseAmountInput('52.800,50')).toBe(52800.5);
-    expect(parseAmountInput('$ 105.600,00')).toBe(105600);
+    expect(parseAmountInput('$ 105.600')).toBe(105600);
   });
 
   it('readsPlainNumbersAndThousandsDots', () => {

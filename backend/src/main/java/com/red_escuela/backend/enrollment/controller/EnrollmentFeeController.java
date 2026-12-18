@@ -14,7 +14,16 @@ import com.red_escuela.backend.enrollment.usecase.enrollmentfee.RevokeEnrollment
 import com.red_escuela.backend.identity.entity.Student;
 import com.red_escuela.backend.identity.specialist.CurrentStudentService;
 import jakarta.validation.Valid;
+import com.red_escuela.backend.enrollment.dto.EnrollmentFeeExemptionPendingAuthorizationResponse;
+import com.red_escuela.backend.shared.module.BillingMode;
+import com.red_escuela.backend.shared.module.HidesAmountsFromPreceptor;
+import com.red_escuela.backend.shared.module.RequiresModule;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import com.red_escuela.backend.shared.permission.RequiresPermission;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -26,6 +35,7 @@ import org.springframework.web.bind.annotation.RestController;
 import java.util.List;
 
 @RestController
+@HidesAmountsFromPreceptor
 public class EnrollmentFeeController {
     private final GrantEnrollmentFeeExemptionUseCase grantUseCase;
     private final RevokeEnrollmentFeeExemptionUseCase revokeUseCase;
@@ -46,17 +56,31 @@ public class EnrollmentFeeController {
     }
 
     @PostMapping("/program-enrollments/{id}/enrollment-fee-exemptions")
-    @ResponseStatus(HttpStatus.CREATED)
+    @RequiresModule(value = RequiresModule.BILLING, minMode = BillingMode.FULL)
     @RequiresPermission(code = "enrollment.grant_enrollment_fee_exemption")
-    public EnrollmentFeeExemptionResponse grant(@PathVariable Long id, @Valid @RequestBody GrantEnrollmentFeeExemptionRequest request) {
-        return EnrollmentFeeExemptionResponse.from(grantUseCase.grant(id, request));
+    @ApiResponses({
+            @ApiResponse(responseCode = "201", description = "El director otorgó la exención", content = @Content(schema = @Schema(implementation = EnrollmentFeeExemptionResponse.class))),
+            @ApiResponse(responseCode = "202", description = "Un delegado dejó un pedido pendiente de aprobación del director", content = @Content(schema = @Schema(implementation = EnrollmentFeeExemptionPendingAuthorizationResponse.class)))})
+    public ResponseEntity<?> grant(@PathVariable Long id, @Valid @RequestBody GrantEnrollmentFeeExemptionRequest request) {
+        GrantEnrollmentFeeExemptionUseCase.GrantEnrollmentFeeExemptionResult result = grantUseCase.grant(id, request);
+        if (result.isAwaitingAuthorization()) {
+            return ResponseEntity.status(HttpStatus.ACCEPTED).body(new EnrollmentFeeExemptionPendingAuthorizationResponse(result.authorizationRequestId()));
+        }
+        return ResponseEntity.status(HttpStatus.CREATED).body(result.exemption());
     }
 
     @PostMapping("/enrollment-fee-exemptions/{id}/revoke")
-    @ResponseStatus(HttpStatus.NO_CONTENT)
+    @RequiresModule(value = RequiresModule.BILLING, minMode = BillingMode.FULL)
     @RequiresPermission(code = "enrollment.revoke_enrollment_fee_exemption")
-    public void revoke(@PathVariable Long id, @Valid @RequestBody RevokeEnrollmentFeeExemptionRequest request) {
-        revokeUseCase.revoke(id, request.notes());
+    @ApiResponses({
+            @ApiResponse(responseCode = "204", description = "El director revocó la exención"),
+            @ApiResponse(responseCode = "202", description = "Un delegado dejó un pedido de revocación pendiente de aprobación del director", content = @Content(schema = @Schema(implementation = EnrollmentFeeExemptionPendingAuthorizationResponse.class)))})
+    public ResponseEntity<?> revoke(@PathVariable Long id, @Valid @RequestBody RevokeEnrollmentFeeExemptionRequest request) {
+        Long authorizationRequestId = revokeUseCase.revoke(id, request.notes());
+        if (authorizationRequestId != null) {
+            return ResponseEntity.status(HttpStatus.ACCEPTED).body(new EnrollmentFeeExemptionPendingAuthorizationResponse(authorizationRequestId));
+        }
+        return ResponseEntity.noContent().build();
     }
 
     @GetMapping("/program-enrollments/{id}/enrollment-fee-exemptions")

@@ -1,53 +1,102 @@
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Plus } from 'lucide-react';
-import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
+import { Buscador } from '@/components/Buscador';
 import { EmptyState } from '@/components/EmptyState';
-import { Card } from '@/components/Card';
 import { PageContainer } from '@/components/PageContainer';
-import { Paginador } from '@/components/Paginador';
 import { DataTable } from '@/components/table/DataTable';
 import { Button } from '@/components/ui/button';
-import { formatInstantDate, totalPagesOf } from '../lib/invitationWaveMath';
+import { formatInstantDate, invitedCount } from '../lib/invitationWaveMath';
+import { WAVE_STATUS } from '../lib/invitationWaveLabels';
 import { NoAccessState } from '../components/NoAccessState';
-import { WaveProgress } from '../components/WaveProgress';
 import { WaveStatusPill } from '../components/WaveStatusPill';
 import { useInvitationsBasePath } from '../hooks/useInvitationsBasePath';
 import { useInvitationWaveAccess, useInvitationWaves } from '../hooks/useInvitationWaves';
 
-const PAGE_SIZE = 20;
+const LIST_SIZE = 200;
 const READ_PERMISSION = 'notification.read_invitation_waves';
+const NUMERIC_META = { align: 'right' };
+
+function matchesSearch(wave, search) {
+  const term = search.trim().toLowerCase();
+  if (!term) return true;
+  return `${wave.name} ${wave.importBatchName ?? ''}`.toLowerCase().includes(term);
+}
 
 function buildColumns(basePath) {
   return [
     {
       id: 'name',
-      header: 'Nombre',
+      header: 'Oleada',
+      accessorFn: (wave) => wave.name,
       cell: ({ row }) => (
-        <Link to={`${basePath}/${row.original.id}`} className="inline-flex min-h-11 items-center font-semibold text-ink hover:text-primary md:min-h-8">
+        <Link to={`${basePath}/${row.original.id}`} className="font-semibold text-ink underline-offset-2 hover:underline">
           {row.original.name}
         </Link>
       ),
-      meta: { cardTitle: true },
+      meta: { cardTitle: true, filterable: true, filterType: 'text', filterTitle: 'oleada' },
     },
-    { id: 'batch', header: 'Lote de importación', cell: ({ row }) => row.original.importBatchName ?? '—' },
-    { id: 'status', header: 'Estado', cell: ({ row }) => <WaveStatusPill status={row.original.status} /> },
-    { id: 'createdAt', header: 'Creada', cell: ({ row }) => formatInstantDate(row.original.createdAt) },
     {
-      id: 'progress',
-      header: 'Progreso',
-      cell: ({ row }) => <WaveProgress wave={row.original} label={`Avance de ${row.original.name}`} className="min-w-36" />,
-      meta: { cardBlock: true },
+      id: 'batch',
+      header: 'Lote',
+      accessorFn: (wave) => wave.importBatchName ?? '—',
+      meta: { filterable: true, filterTitle: 'lote' },
+    },
+    {
+      id: 'recipients',
+      header: 'Destinatarios',
+      accessorFn: (wave) => wave.invitableCount ?? 0,
+      cell: ({ row }) => <span className="tabular-nums">{row.original.invitableCount ?? 0}</span>,
+      meta: NUMERIC_META,
+    },
+    {
+      id: 'sent',
+      header: 'Enviados',
+      accessorFn: invitedCount,
+      cell: ({ row }) => <span className="tabular-nums">{invitedCount(row.original)}</span>,
+      meta: NUMERIC_META,
+    },
+    {
+      id: 'activated',
+      header: 'Activaron',
+      accessorFn: (wave) => wave.activatedTotal ?? 0,
+      cell: ({ row }) => <span className="tabular-nums">{row.original.activatedTotal ?? 0}</span>,
+      meta: NUMERIC_META,
+    },
+    {
+      id: 'createdAt',
+      header: 'Fecha',
+      accessorFn: (wave) => wave.createdAt?.slice(0, 10) ?? '',
+      cell: ({ row }) => formatInstantDate(row.original.createdAt),
+      meta: { filterable: true, filterType: 'range', rangeKind: 'date', filterTitle: 'fecha' },
+    },
+    {
+      id: 'status',
+      header: 'Estado',
+      accessorFn: (wave) => WAVE_STATUS[wave.status]?.label ?? wave.status,
+      cell: ({ row }) => <WaveStatusPill status={row.original.status} />,
+      meta: { filterable: true, filterTitle: 'estado' },
     },
   ];
+}
+
+function NewWaveButton({ basePath }) {
+  return (
+    <Button asChild variant="primary" className="h-11 w-full md:h-10 md:w-auto">
+      <Link to={`${basePath}/nueva`}>
+        <Plus aria-hidden="true" />
+        Nueva oleada
+      </Link>
+    </Button>
+  );
 }
 
 export function InvitationWaveListPage() {
   const navigate = useNavigate();
   const basePath = useInvitationsBasePath();
   const access = useInvitationWaveAccess();
-  const [params, setParams] = useSearchParams();
-  const page = Math.max(1, Number(params.get('page')) || 1);
-  const query = useInvitationWaves({ page, size: PAGE_SIZE, enabled: access.read });
+  const [search, setSearch] = useState('');
+  const query = useInvitationWaves({ page: 1, size: LIST_SIZE, enabled: access.read });
   const columns = useMemo(() => buildColumns(basePath), [basePath]);
   const forbidden = !access.read || query.error?.status === 403;
   const { deny, read } = access;
@@ -56,16 +105,7 @@ export function InvitationWaveListPage() {
     if (read && query.error?.status === 403) deny('read');
   }, [read, query.error, deny]);
 
-  const createAction = access.manage ? (
-    <Button asChild variant="primary" className="min-h-11 md:min-h-8">
-      <Link to={`${basePath}/nueva`}>
-        <Plus aria-hidden="true" />
-        Nueva oleada
-      </Link>
-    </Button>
-  ) : null;
-
-  const description = 'Armá oleadas para invitar por mail de activación a los alumnos importados que todavía no entraron al sistema.';
+  const description = 'Oleadas de invitaciones para que ingresantes y alumnos creen su cuenta.';
 
   if (forbidden) {
     return (
@@ -75,45 +115,36 @@ export function InvitationWaveListPage() {
     );
   }
 
-  function changePage(next) {
-    setParams(next > 1 ? { page: String(next) } : {});
-  }
+  const waves = query.data?.items ?? [];
+  const visible = waves.filter((wave) => matchesSearch(wave, search));
+  const searching = search.trim() !== '';
+  const emptyState = searching ? (
+    <EmptyState variant="filtered" title="Ninguna oleada coincide" description="Probá con otro nombre de oleada o de lote." />
+  ) : (
+    <EmptyState
+      title="Todavía no hay oleadas"
+      description="Una oleada invita por mail, de a tandas, a las personas de un lote importado. Creá la primera para empezar."
+      action={access.manage ? undefined : <p className="text-size-14 text-ink-faint">Un Director o Administrativo con permiso puede crearla.</p>}
+    />
+  );
 
   return (
-    <PageContainer title="Invitaciones" description={description} action={createAction}>
-      <Card className="p-2 sm:p-4">
-        <DataTable
-          columns={columns}
-          data={query.data?.items ?? []}
-          getRowId={(wave) => String(wave.id)}
-          isLoading={query.isLoading}
-          isError={query.isError}
-          onRetry={query.refetch}
-          errorMessage="No pudimos cargar las oleadas."
-          onRowClick={(wave) => navigate(`${basePath}/${wave.id}`)}
-          minWidth={720}
-          emptyState={
-            <EmptyState
-              icon="✉️"
-              title="Todavía no hay oleadas"
-              description="Una oleada invita por mail, de a tandas, a las personas de un lote importado. Creá la primera para empezar."
-              action={
-                access.manage ? (
-                  <Button asChild variant="primary" className="min-h-11 md:min-h-8">
-                    <Link to={`${basePath}/nueva`}>
-                      <Plus aria-hidden="true" />
-                      Nueva oleada
-                    </Link>
-                  </Button>
-                ) : (
-                  <p className="text-size-14 text-ink-faint">Un Director o Administrativo con permiso puede crearla.</p>
-                )
-              }
-            />
-          }
-        />
-        <Paginador page={page} totalPages={totalPagesOf(query.data)} onChange={changePage} />
-      </Card>
+    <PageContainer title="Invitaciones" description={description} action={access.manage ? <NewWaveButton basePath={basePath} /> : null}>
+      <Buscador value={search} onChange={setSearch} placeholder="Buscar oleada o lote" ariaLabel="Buscar oleada o lote" />
+      <DataTable
+        columns={columns}
+        data={visible}
+        getRowId={(wave) => String(wave.id)}
+        isLoading={query.isLoading}
+        isError={query.isError}
+        onRetry={query.refetch}
+        errorMessage="No pudimos cargar las oleadas."
+        initialSorting={[{ id: 'createdAt', desc: true }]}
+        onRowClick={(wave) => navigate(`${basePath}/${wave.id}`)}
+        minWidth={820}
+        caption="Oleadas de invitación"
+        emptyState={emptyState}
+      />
     </PageContainer>
   );
 }

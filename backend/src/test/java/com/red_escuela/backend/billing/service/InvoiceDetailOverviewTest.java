@@ -219,7 +219,7 @@ class InvoiceDetailOverviewTest extends AbstractIntegrationTest {
         Invoice invoice = persistInvoice(persistCourseEnrollment(student), ars(10000), 0);
         BankTransferReceipt receipt = uploadPaymentReceiptUseCase.upload(invoice.getId(), student.getId(), receiptFile());
 
-        BankTransferReceipt approved = approvePaymentReceiptUseCase.approve(receipt.getId(), reviewer, PaymentVerification.none());
+        BankTransferReceipt approved = approvePaymentReceiptUseCase.approve(receipt.getId(), reviewer.getId(), PaymentVerification.none());
 
         BankTransferReceipt reloaded = bankTransferReceiptRepository.findByInvoiceIdsWithPeople(List.of(invoice.getId())).get(0);
         assertThat(reloaded.getPaymentId()).isNotNull();
@@ -242,7 +242,7 @@ class InvoiceDetailOverviewTest extends AbstractIntegrationTest {
         Student student = persistStudent();
         Invoice invoice = persistInvoice(persistCourseEnrollment(student), ars(10000), 0);
         BankTransferReceipt rejected = uploadPaymentReceiptUseCase.upload(invoice.getId(), student.getId(), receiptFile());
-        rejectPaymentReceiptUseCase.reject(rejected.getId(), "Ilegible", reviewer);
+        rejectPaymentReceiptUseCase.reject(rejected.getId(), "Ilegible", reviewer.getId());
         uploadPaymentReceiptUseCase.upload(invoice.getId(), student.getId(), receiptFile());
 
         AdminInvoiceResponse response = adminInvoice(student, invoice.getId());
@@ -261,7 +261,7 @@ class InvoiceDetailOverviewTest extends AbstractIntegrationTest {
         CourseEnrollment enrollment = persistCourseEnrollment(student);
         Invoice invoice = persistInvoice(enrollment, ars(10000), 0);
         BankTransferReceipt receipt = uploadPaymentReceiptUseCase.upload(invoice.getId(), student.getId(), receiptFile());
-        approvePaymentReceiptUseCase.approve(receipt.getId(), recorder, PaymentVerification.none());
+        approvePaymentReceiptUseCase.approve(receipt.getId(), recorder.getId(), PaymentVerification.none());
 
         JsonNode admin = objectMapper.valueToTree(adminInvoice(student, invoice.getId()));
         MeEnrollmentBillingStatusResponse own = getOwnCourseEnrollmentBillingStatusUseCase.get(student.getId(), enrollment.getId());
@@ -301,7 +301,7 @@ class InvoiceDetailOverviewTest extends AbstractIntegrationTest {
                 BillingTestFixtures.payInvoiceInFull(invoice);
             } else {
                 BankTransferReceipt receipt = uploadPaymentReceiptUseCase.upload(invoice.getId(), student.getId(), receiptFile());
-                approvePaymentReceiptUseCase.approve(receipt.getId(), recorder, PaymentVerification.none());
+                approvePaymentReceiptUseCase.approve(receipt.getId(), recorder.getId(), PaymentVerification.none());
             }
         }
 

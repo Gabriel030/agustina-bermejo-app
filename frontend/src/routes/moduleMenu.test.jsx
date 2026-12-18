@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { http, HttpResponse } from 'msw';
 import { screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { server } from '@/test/mocks/server';
 import { renderWithProviders } from '@/test/renderWithProviders';
 import { ThemeProvider } from '@/context/ThemeContext';
@@ -26,9 +27,17 @@ const modulesWith = (mode) => ({
 });
 
 const BILLING_LABELS = {
-  ADMINISTRATIVO: ['Facturación', 'Descuentos', 'Recordatorios de pago', 'Emisión mensual', 'Aprobaciones', 'Financiero'],
-  DIRECTOR: ['Facturación', 'Descuentos', 'Recordatorios de pago', 'Emisión mensual', 'Financiero'],
+  ADMINISTRATIVO: ['Estados de cuenta', 'Descuentos', 'Recordatorios de pago', 'Emisión mensual', 'Aprobaciones', 'Financiero'],
+  DIRECTOR: ['Estados de cuenta', 'Descuentos', 'Recordatorios de pago', 'Emisión mensual', 'Financiero'],
   ALUMNO: ['Pagos'],
+};
+
+const BILLING_SECTIONS = {
+  DIRECTOR: [
+    ['Cobranza', ['Estados de cuenta', 'Recordatorios de pago']],
+    ['Precios', ['Descuentos']],
+    ['Emisión y balance', ['Emisión mensual', 'Financiero']],
+  ],
 };
 
 const LAYOUTS = {
@@ -61,6 +70,15 @@ describe('menu according to the institute modules', () => {
       server.use(http.get(`${API}/me/modules`, () => HttpResponse.json(modulesWith(mode))));
       renderMenu(role, Layout);
 
+      if (BILLING_SECTIONS[role]) {
+        const user = userEvent.setup();
+        await user.click(await screen.findByRole('button', { name: 'Facturación' }));
+        for (const [section, labels] of BILLING_SECTIONS[role]) {
+          await user.click(screen.getByRole('button', { name: new RegExp(section) }));
+          for (const label of labels) expect(await screen.findByRole('link', { name: label })).toBeInTheDocument();
+        }
+        return;
+      }
       for (const label of BILLING_LABELS[role]) {
         expect((await screen.findAllByRole('link', { name: label, hidden: true })).length).toBeGreaterThan(0);
       }

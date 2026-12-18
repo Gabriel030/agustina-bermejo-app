@@ -39,6 +39,7 @@ function mesa(extra = {}) {
     registrationStart: null,
     registrationEnd: null,
     classroom: 'Aula 8',
+    registeredCount: null,
     ...extra,
   };
 }
@@ -64,9 +65,8 @@ function anotado(id, status, finalScore = null) {
 
 async function abrirMesa(user, tab) {
   server.use(http.get(`${API}/instructors`, () => HttpResponse.json([])));
-  if (tab) await user.click(await screen.findByRole('tab', { name: tab }));
-  await user.click(await screen.findByRole('button', { name: /Buscar una mesa por materia/ }));
-  await user.click(await screen.findByRole('option', { name: /Didáctica General/ }));
+  if (tab) await user.click(await screen.findByRole('button', { name: new RegExp(`^${tab}`) }));
+  await user.click(await screen.findByRole('row', { name: /Didáctica General/ }));
 }
 
 installFixedClock();
@@ -75,9 +75,7 @@ describe('PreceptorMesaExamen', () => {
   it('una mesa cerrada cuenta a quienes rindieron, traduce el estado y muestra la nota de final', async () => {
     const cerrada = mesa({ status: 'CLOSED' });
     server.use(
-      http.get(`${API}/exam-boards`, ({ request }) =>
-        HttpResponse.json(new URL(request.url).searchParams.get('status') === 'CLOSED' ? [cerrada] : []),
-      ),
+      http.get(`${API}/exam-boards`, () => HttpResponse.json([cerrada])),
       http.get(`${API}/exam-boards/6`, () => HttpResponse.json(cerrada)),
       http.get(`${API}/exam-boards/6/registrations`, () =>
         HttpResponse.json([anotado(1, 'GRADED', 10), anotado(2, 'GRADED', 4), anotado(3, 'WITHDRAWN'), anotado(4, 'ABSENT')]),
@@ -186,58 +184,119 @@ describe('PreceptorMesaExamen', () => {
     expect(screen.queryByLabelText('Nota del final de Alumno 1')).not.toBeInTheDocument();
   });
 
-  it('keeps the new board button and the tabs apart from the board search', async () => {
-    server.use(http.get(`${API}/exam-boards`, () => HttpResponse.json([mesa()])));
-    renderWithProviders(<PreceptorMesaExamen />);
+  describe('list', () => {
+    const scheduled = mesa({ registeredCount: 4, classroom: 'Aula 8' });
+    const closed = mesa({ id: 7, status: 'CLOSED', subjectName: 'Historia', examDate: '2026-07-01T09:30:00', registeredCount: 12, classroom: null });
+    const canceled = mesa({ id: 8, status: 'CANCELED', subjectName: 'Pedagogía', registeredCount: 0 });
 
-    const search = await screen.findByRole('button', { name: /Buscar una mesa por materia/ });
-    const header = screen.getByRole('link', { name: 'Nuevo llamado' }).parentElement;
+    function serveList(boards) {
+      server.use(http.get(`${API}/exam-boards`, () => HttpResponse.json(boards)));
+    }
 
-    expect(header).toContainElement(screen.getByRole('tablist'));
-    expect(header).not.toContainElement(search);
-  });
+    it('shows the title, the subtitle and the new board button above the segmented filter', async () => {
+      serveList([scheduled, closed, canceled]);
+      renderWithProviders(<PreceptorMesaExamen />);
 
-  it('keeps the new board button and the tabs in the header when switching tabs', async () => {
-    const closed = mesa({ id: 7, status: 'CLOSED', subjectName: 'Historia' });
-    server.use(
-      http.get(`${API}/exam-boards`, ({ request }) =>
-        HttpResponse.json(new URL(request.url).searchParams.get('status') === 'CLOSED' ? [closed] : [mesa()]),
-      ),
-    );
-    const user = userEvent.setup();
-    renderWithProviders(<PreceptorMesaExamen />);
+      expect(await screen.findByRole('heading', { level: 1, name: 'Mesas de examen' })).toBeInTheDocument();
+      expect(screen.getByText('Llamados agendados, cerrados y cancelados.')).toBeInTheDocument();
+      expect(screen.getByRole('link', { name: 'Nuevo llamado' })).toBeInTheDocument();
+      expect(screen.getByRole('group', { name: 'Filtrar por estado' })).not.toContainElement(screen.getByRole('link', { name: 'Nuevo llamado' }));
+    });
 
-    await screen.findByRole('button', { name: /Buscar una mesa por materia/ });
-    const header = screen.getByRole('link', { name: 'Nuevo llamado' }).parentElement;
-    const tablist = screen.getByRole('tablist');
+    it('counts every state in the segmented filter and starts on all the boards', async () => {
+      serveList([scheduled, closed, canceled]);
+      renderWithProviders(<PreceptorMesaExamen />);
 
-    await user.click(screen.getByRole('tab', { name: 'Cerradas' }));
-    await screen.findByRole('button', { name: /Buscar una mesa por materia/ });
+      const filter = await screen.findByRole('group', { name: 'Filtrar por estado' });
+      await waitFor(() => expect(within(filter).getByRole('button', { name: /^Todas/ })).toHaveTextContent('3'));
+      expect(within(filter).getByRole('button', { name: /^Todas/ })).toHaveAttribute('aria-pressed', 'true');
+      expect(within(filter).getByRole('button', { name: /^Agendadas/ })).toHaveTextContent('1');
+      expect(within(filter).getByRole('button', { name: /^Cerradas/ })).toHaveTextContent('1');
+      expect(within(filter).getByRole('button', { name: /^Canceladas/ })).toHaveTextContent('1');
+    });
 
-    expect(screen.getByRole('link', { name: 'Nuevo llamado' }).parentElement).toBe(header);
-    expect(screen.getByRole('tablist')).toBe(tablist);
-    expect(header).toContainElement(tablist);
-    expect(header).not.toContainElement(screen.getByRole('button', { name: /Buscar una mesa por materia/ }));
-  });
+    it('lists the boards in a table with subject, date and time, classroom, registered count and state', async () => {
+      serveList([scheduled, closed]);
+      renderWithProviders(<PreceptorMesaExamen />);
 
-  it('keeps the new board button and the tabs when a tab has no boards', async () => {
-    server.use(
-      http.get(`${API}/exam-boards`, ({ request }) =>
-        HttpResponse.json(new URL(request.url).searchParams.get('status') === 'CANCELED' ? [] : [mesa()]),
-      ),
-    );
-    const user = userEvent.setup();
-    renderWithProviders(<PreceptorMesaExamen />);
+      const table = await screen.findByRole('table');
+      ['Materia', 'Fecha y hora', 'Aula', 'Inscriptos', 'Estado'].forEach((name) =>
+        expect(within(table).getByRole('columnheader', { name: new RegExp(name) })).toBeInTheDocument(),
+      );
+      const historia = within(table).getByRole('row', { name: /Historia/ });
+      expect(historia).toHaveTextContent('01/07/2026 09:30');
+      expect(historia).toHaveTextContent('12');
+      expect(historia).toHaveTextContent('Cerrada');
+      expect(within(table).getByRole('row', { name: /Didáctica General/ })).toHaveTextContent('Aula 8');
+      expect(screen.getByText(/Mostrando 1/)).toBeInTheDocument();
+    });
 
-    await screen.findByRole('button', { name: /Buscar una mesa por materia/ });
-    const header = screen.getByRole('link', { name: 'Nuevo llamado' }).parentElement;
+    it('narrows the table to the chosen state', async () => {
+      serveList([scheduled, closed, canceled]);
+      const user = userEvent.setup();
+      renderWithProviders(<PreceptorMesaExamen />);
 
-    await user.click(screen.getByRole('tab', { name: 'Canceladas' }));
-    await screen.findByText('Todavía no hay mesas canceladas');
+      await user.click(await screen.findByRole('button', { name: /^Cerradas/ }));
 
-    expect(screen.getByRole('link', { name: 'Nuevo llamado' }).parentElement).toBe(header);
-    expect(header).toContainElement(screen.getByRole('tablist'));
-    expect(screen.queryByRole('button', { name: /Buscar una mesa por materia/ })).not.toBeInTheDocument();
+      expect(await screen.findByRole('row', { name: /Historia/ })).toBeInTheDocument();
+      expect(screen.queryByRole('row', { name: /Didáctica General/ })).not.toBeInTheDocument();
+      expect(screen.queryByRole('row', { name: /Pedagogía/ })).not.toBeInTheDocument();
+    });
+
+    it('searches by subject outside of the table box', async () => {
+      serveList([scheduled, closed, canceled]);
+      const user = userEvent.setup();
+      renderWithProviders(<PreceptorMesaExamen />);
+
+      const search = await screen.findByRole('searchbox', { name: 'Buscar mesas' });
+      await user.type(search, 'pedagogia');
+
+      await waitFor(() => expect(screen.queryByRole('row', { name: /Historia/ })).not.toBeInTheDocument());
+      expect(screen.getByRole('row', { name: /Pedagogía/ })).toBeInTheDocument();
+      expect(screen.getByRole('table')).not.toContainElement(search);
+    });
+
+    it('shows a filtered empty state with a way back when the search matches nothing', async () => {
+      serveList([scheduled]);
+      const user = userEvent.setup();
+      renderWithProviders(<PreceptorMesaExamen />);
+
+      await user.type(await screen.findByRole('searchbox', { name: 'Buscar mesas' }), 'zzz');
+
+      expect(await screen.findByText('Ninguna mesa coincide')).toBeInTheDocument();
+      await user.click(screen.getByRole('button', { name: 'Limpiar filtros' }));
+      expect(await screen.findByRole('row', { name: /Didáctica General/ })).toBeInTheDocument();
+    });
+
+    it('keeps the new board button and the filter when a state has no boards', async () => {
+      serveList([scheduled]);
+      const user = userEvent.setup();
+      renderWithProviders(<PreceptorMesaExamen />);
+
+      await user.click(await screen.findByRole('button', { name: /^Canceladas/ }));
+
+      expect(await screen.findByText('Todavía no hay mesas canceladas')).toBeInTheDocument();
+      expect(screen.getByRole('link', { name: 'Nuevo llamado' })).toBeInTheDocument();
+      expect(screen.getByRole('group', { name: 'Filtrar por estado' })).toBeInTheDocument();
+    });
+
+    it('opens the board detail when the row is clicked and goes back to the list', async () => {
+      serveList([scheduled]);
+      server.use(
+        http.get(`${API}/instructors`, () => HttpResponse.json([])),
+        http.get(`${API}/exam-boards/6`, () => HttpResponse.json(scheduled)),
+        http.get(`${API}/exam-boards/6/registrations`, () => HttpResponse.json([anotado(1, 'REGISTERED')])),
+      );
+      const user = userEvent.setup();
+      renderWithProviders(<PreceptorMesaExamen />);
+
+      await user.click(await screen.findByRole('row', { name: /Didáctica General/ }));
+
+      expect(await screen.findByRole('heading', { name: /Mesa de examen · Didáctica General/ })).toBeInTheDocument();
+      expect(screen.queryByRole('table', { name: /Materia/ })).not.toBeInTheDocument();
+      await user.click(screen.getByRole('link', { name: /Volver a Mesas de examen/ }));
+      expect(await screen.findByRole('row', { name: /Didáctica General/ })).toBeInTheDocument();
+    });
   });
 
   it('no deja cerrar el acta antes de la fecha del examen', async () => {
@@ -428,9 +487,7 @@ describe('PreceptorMesaExamen', () => {
   it('en la pestaña Canceladas muestra la mesa como Cancelada, con su motivo y sin acciones', async () => {
     const cancelada = mesa({ status: 'CANCELED', cancelReason: 'Paro docente', canceledAt: '2026-08-20T10:00:00' });
     server.use(
-      http.get(`${API}/exam-boards`, ({ request }) =>
-        HttpResponse.json(new URL(request.url).searchParams.get('status') === 'CANCELED' ? [cancelada] : []),
-      ),
+      http.get(`${API}/exam-boards`, () => HttpResponse.json([cancelada])),
       http.get(`${API}/exam-boards/6`, () => HttpResponse.json(cancelada)),
       http.get(`${API}/exam-boards/6/registrations`, () => HttpResponse.json([anotado(1, 'WITHDRAWN')])),
     );

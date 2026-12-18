@@ -12,6 +12,7 @@ export const DOCUMENT_TYPE_OPTIONS = [
   { value: 'APPROVED_SUBJECTS_CERTIFICATE', label: 'Constancia de materias aprobadas' },
   { value: 'EXAM_REGISTRATION_CERTIFICATE', label: 'Constancia de inscripción a examen' },
   { value: 'EXAM_CERTIFICATE', label: 'Constancia de examen' },
+  { value: 'REPORT', label: 'Reportes' },
 ];
 
 const TEMPLATE_STATUS_LABEL = { PUBLISHED: 'Publicada', DRAFT: 'Borrador' };
@@ -86,4 +87,14 @@ export function deactivationDescriptionOf(signatory) {
     return 'No está elegido en ninguna plantilla. Deja de aparecer en los selectores y podés activarlo de nuevo cuando quieras.';
   }
   return 'Está elegido en plantillas. Al desactivarlo, esas plantillas quedan sin este firmante hasta que elijas otro. Los documentos ya emitidos no cambian.';
+}
+
+const SIGNATURE_GROUPS = [
+  { label: 'Certificados', types: ['GRADUATION_APPROVAL'] },
+  { label: 'Constancias', types: ['REGULAR_STUDENT_CERTIFICATE', 'APPROVED_SUBJECTS_CERTIFICATE', 'EXAM_REGISTRATION_CERTIFICATE', 'EXAM_CERTIFICATE'] },
+  { label: 'Reportes', types: ['REPORT'] },
+];
+
+export function signatureGroupsOf(signatory) {
+  return SIGNATURE_GROUPS.filter((group) => group.types.some((type) => signatory.allowedDocumentTypes.includes(type))).map((group) => group.label);
 }

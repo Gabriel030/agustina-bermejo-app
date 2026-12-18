@@ -57,6 +57,18 @@ export function useSaveGradeCells(sectionId, kind) {
   return saveGradeCells;
 }
 
+export function useSubmitGradeItem(sectionId, kind) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ gradeType, sequenceNumber }) =>
+      apiFetch(`/${SECTION_PATH[kind]}/${sectionId}/grade-items/submit`, {
+        method: 'POST',
+        body: JSON.stringify({ gradeType, sequenceNumber }),
+      }),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: gridKey(sectionId, kind) }),
+  });
+}
+
 export function usePublishGradeItem(sectionId, kind) {
   const queryClient = useQueryClient();
   return useMutation({

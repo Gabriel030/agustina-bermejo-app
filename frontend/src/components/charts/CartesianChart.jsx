@@ -6,6 +6,7 @@ import {
   BarChart,
   CartesianGrid,
   ComposedChart,
+  LabelList,
   Legend,
   Line,
   LineChart,
@@ -33,7 +34,7 @@ export function GoalLine({ value, label, axis = LEFT_AXIS }) {
       stroke={GOAL_COLOR}
       strokeDasharray="6 4"
       ifOverflow="extendDomain"
-      label={{ value: label, position: 'insideTopRight', fill: GOAL_COLOR, fontSize: 12 }}
+      label={{ value: label, position: 'insideTopRight', dy: -8, fill: GOAL_COLOR, fontSize: 12 }}
     />
   );
 }
@@ -68,7 +69,7 @@ const CHART_BY_VARIANT = {
   composed: ComposedChart,
 };
 
-function renderSeries(variant, item, index, animation) {
+function renderSeries(variant, item, index, animation, valueLabels, labelFormat) {
   const color = seriesColor(item, index);
   const yAxisId = item.axis === RIGHT_AXIS ? RIGHT_AXIS : LEFT_AXIS;
   const common = { dataKey: item.key, name: item.label, yAxisId, ...animation };
@@ -91,7 +92,18 @@ function renderSeries(variant, item, index, animation) {
     return <Area key={item.key} {...common} type="monotone" stackId="stack" stroke={color} fill={color} fillOpacity={0.35} />;
   }
   const stackId = item.stack ?? (variant === 'stackedBar' ? 'stack' : undefined);
-  return <Bar key={item.key} {...common} fill={color} stackId={stackId} radius={stackId ? 0 : [6, 6, 0, 0]} maxBarSize={48} />;
+  return (
+    <Bar key={item.key} {...common} fill={color} stackId={stackId} radius={stackId ? 0 : [6, 6, 0, 0]} maxBarSize={48}>
+      {valueLabels && <LabelList
+          dataKey={item.key}
+          position="top"
+          fill={AXIS_COLOR}
+          fontSize={12}
+          fontWeight={600}
+          formatter={(value) => formatChartValue(value, { unit: item.unit ?? labelFormat.unit, currency: labelFormat.currency })}
+        />}
+    </Bar>
+  );
 }
 
 export function CartesianChart({
@@ -118,6 +130,8 @@ export function CartesianChart({
   className,
   onCategoryClick,
   openLabel,
+  valueLabels = false,
+  toggleWhenEmpty,
 }) {
   const animation = useChartAnimation();
   const Chart = CHART_BY_VARIANT[variant];
@@ -156,13 +170,14 @@ export function CartesianChart({
       emptyTitle={emptyTitle}
       emptyDescription={emptyDescription}
       className={className}
+      toggleWhenEmpty={toggleWhenEmpty}
       onRowOpen={openRow}
       openLabel={openLabel}
     >
       <ResponsiveContainer width="100%" height="100%">
         <Chart
           data={rows}
-          margin={{ top: 8, right: 8, bottom: 0, left: 0 }}
+          margin={{ top: valueLabels ? 20 : 8, right: 8, bottom: 0, left: 0 }}
           accessibilityLayer={false}
           onClick={
             openRow
@@ -173,10 +188,11 @@ export function CartesianChart({
               : undefined
           }
         >
-          <CartesianGrid stroke={GRID_COLOR} strokeDasharray="3 3" vertical={false} />
+          {!valueLabels && <CartesianGrid stroke={GRID_COLOR} strokeDasharray="3 3" vertical={false} />}
           <XAxis dataKey="label" tick={AXIS_TICK} tickLine={false} axisLine={{ stroke: GRID_COLOR }} />
           <YAxis
             yAxisId={LEFT_AXIS}
+            hide={valueLabels}
             tick={AXIS_TICK}
             tickLine={false}
             axisLine={false}
@@ -199,7 +215,7 @@ export function CartesianChart({
             content={<ChartTooltip unit={leftUnit} currency={resolvedCurrency} unitBySeries={unitBySeries} />}
           />
           {showLegend && <Legend iconType="circle" wrapperStyle={{ fontSize: 12, color: AXIS_COLOR }} />}
-          {series.map((item, index) => renderSeries(variant, item, index, animation))}
+          {series.map((item, index) => renderSeries(variant, item, index, animation, valueLabels, { unit: leftUnit, currency: resolvedCurrency }))}
           {goal && <GoalLine value={goal.value} label={goal.label} axis={goalAxis} />}
         </Chart>
       </ResponsiveContainer>

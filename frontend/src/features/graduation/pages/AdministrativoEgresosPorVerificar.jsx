@@ -1,67 +1,77 @@
-import { Link } from 'react-router-dom';
-import { ChevronRight } from 'lucide-react';
+import { useMemo, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { PageContainer } from '@/components/PageContainer';
-import { StatusPill } from '@/components/StatusPill';
-import { BandejaTramites } from '@/components/BandejaTramites';
+import { KpiFilterChip } from '@/components/KpiFilterChip';
+import { KpiSegmentedGroup } from '@/components/KpiSegmentedGroup';
+import { TableToolbar } from '@/components/table/TableToolbar';
+import { countActiveFilters } from '@/components/table/filterState';
+import { VerificationTable } from '@/features/graduation/components/VerificationTable';
 import { useEgresosPorVerificar, useHistorialVerificacionEgresos } from '@/features/graduation/hooks/useGraduation';
-import { GRADUATION_VERIFICATION_TRAY, verificationStatusLabel } from '@/features/graduation/lib/graduationVerification';
-import { formatearFecha } from '@/lib/comisiones';
-import { ageLabel } from '@/lib/aprobaciones';
 
-function historySubtitle(graduation) {
-  const date = formatearFecha(graduation.decidedAt ?? graduation.requestedAt) ?? '—';
-  if (graduation.status === 'REJECTED' && graduation.rejectionReason) {
-    return `${date} · Motivo: “${graduation.rejectionReason}”`;
-  }
-  return date;
-}
-
-function Row({ graduation, isHistory }) {
-  const pill = verificationStatusLabel(graduation.status);
-  return (
-    <Link
-      to={`${GRADUATION_VERIFICATION_TRAY}/${graduation.id}`}
-      className="flex items-center justify-between gap-4 rounded-control px-4 py-3 transition-colors hover:bg-neutral-bg/60"
-    >
-      <div className="min-w-0">
-        <div className="font-heading text-size-14 font-semibold text-ink">
-          {graduation.studentName} · {graduation.programName}
-        </div>
-        <div className="mt-0.5 text-size-12 text-ink-faint">
-          {isHistory
-            ? historySubtitle(graduation)
-            : `Solicitado ${formatearFecha(graduation.requestedAt) ?? '—'} · ${ageLabel(graduation.requestedAt) ?? ''}`}
-        </div>
-      </div>
-      <div className="flex items-center gap-3">
-        <StatusPill tone={pill.tone}>{pill.label}</StatusPill>
-        <ChevronRight className="h-4 w-4 text-ink-faint" aria-hidden="true" />
-      </div>
-    </Link>
-  );
+function normalizeText(text) {
+  return text.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 }
 
 export function AdministrativoEgresosPorVerificar() {
+  const [searchParams, setSearchParams] = useSearchParams();
+  const isHistory = searchParams.get('tab') === 'historial';
+  const search = searchParams.get('q') ?? '';
+  const [columnFilters, setColumnFilters] = useState([]);
+
+  const pending = useEgresosPorVerificar();
+  const history = useHistorialVerificacionEgresos();
+  const active = isHistory ? history : pending;
+
+  const rows = useMemo(() => {
+    const term = normalizeText(search);
+    return (active.data ?? []).filter((item) => normalizeText(`${item.studentName} ${item.programName}`).includes(term));
+  }, [active.data, search]);
+
+  function updateParams(changes) {
+    setSearchParams(
+      (current) => {
+        const next = new URLSearchParams(current);
+        Object.entries(changes).forEach(([key, value]) => (value ? next.set(key, value) : next.delete(key)));
+        return next;
+      },
+      { replace: true },
+    );
+  }
+
+  function changeTab(historial) {
+    setColumnFilters([]);
+    updateParams({ tab: historial ? 'historial' : '' });
+  }
+
   return (
-    <PageContainer>
-      <BandejaTramites
-        titulo="Egresos por verificar"
-        volverA={null}
-        etiquetaPendientes="Por verificar"
-        contadorHistorial={false}
-        recurso="los egresos"
-        useListaPendientes={useEgresosPorVerificar}
-        useListaHistorial={useHistorialVerificacionEgresos}
-        renderFila={(graduation, { esHistorial }) => (
-          <Row key={graduation.id} graduation={graduation} isHistory={esHistorial} />
-        )}
-        extraerTextoBusqueda={(graduation) => `${graduation.studentName} ${graduation.programName}`}
-        extraerFecha={(graduation, tab) => {
-          const value = tab === 'historial' ? (graduation.decidedAt ?? graduation.requestedAt) : graduation.requestedAt;
-          return value ? new Date(value) : null;
-        }}
-        tituloVacioPendientes="Nada por verificar"
-        tituloVacioHistorial="Todavía no hay egresos en el historial"
+    <PageContainer
+      title="Egresos por verificar"
+      description="Egresados que piden su certificado: verificá que cumplan los requisitos antes de emitirlo."
+    >
+      <KpiSegmentedGroup label="Filtrar por estado">
+        <KpiFilterChip variant="segmented" label="Por verificar" count={pending.data?.length} pressed={!isHistory} onClick={() => changeTab(false)} />
+        <KpiFilterChip variant="segmented" label="Historial" count={history.isLoading ? undefined : history.data.length} pressed={isHistory} onClick={() => changeTab(true)} />
+      </KpiSegmentedGroup>
+
+      <TableToolbar
+        search={search}
+        onSearchChange={(value) => updateParams({ q: value })}
+        searchLabel="Buscar por alumno o carrera"
+        searchPlaceholder="Buscar por alumno o carrera"
+        activeFilters={countActiveFilters(columnFilters)}
+        onClearFilters={() => setColumnFilters([])}
+      />
+
+      <VerificationTable
+        key={isHistory ? 'historial' : 'pendientes'}
+        rows={rows}
+        isHistory={isHistory}
+        query={search}
+        isLoading={active.isLoading}
+        isError={active.isError}
+        onRetry={active.refetch}
+        columnFilters={columnFilters}
+        onColumnFiltersChange={setColumnFilters}
       />
     </PageContainer>
   );

@@ -1,20 +1,21 @@
 import { useState } from 'react';
-import { Undo2 } from 'lucide-react';
+import { Paperclip, TriangleAlert, Undo2 } from 'lucide-react';
 import { useSearchParams } from 'react-router-dom';
 import { toast } from '@/components/ui/toast-store';
 import { apiFetchBlob } from '@/api/client';
 import { describeError } from '@/api/describeError';
 import { PageContainer } from '@/components/PageContainer';
-import { Card } from '@/components/Card';
+import { Buscador } from '@/components/Buscador';
 import { EmptyState } from '@/components/EmptyState';
-import { Skeleton } from '@/components/Skeleton';
-import { LoadErrorState } from '@/components/LoadErrorState';
 import { StatusPill } from '@/components/StatusPill';
-import { TabCount } from '@/components/TabCount';
-import { ChoiceChip } from '@/components/ChoiceChip';
+import { KpiFilterChip } from '@/components/KpiFilterChip';
+import { KpiSegmentedGroup } from '@/components/KpiSegmentedGroup';
 import { ModalMotivo } from '@/components/ModalMotivo';
+import { DataTable } from '@/components/table/DataTable';
 import { Button } from '@/components/ui/button';
-import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { useMediaQuery } from '@/hooks/useMediaQuery';
+import { STANDARD_PAGE_SIZE, TALL_ROW_PAGE_SIZE } from '@/lib/pagination';
+import { cn } from '@/lib/utils';
 import { useAprobarSolicitud, useRechazarSolicitud, useSolicitudesPendientes } from '@/features/attendance/hooks/useSolicitudesAsistencia';
 import {
   JUSTIFICATIONS_PAGE_SIZE,
@@ -28,33 +29,27 @@ import {
   useRevertAttendanceDecision,
 } from '@/features/attendance/hooks/useResolvedAttendanceRequests';
 import { formatDayKey, revertDialogCopy } from '@/features/attendance/lib/attendanceDecisionRevert';
+import { requestAge } from '@/features/attendance/lib/requestAge';
 
 const ESTADO_LABEL = { PRESENT: 'Presente', LATE: 'Tarde', ABSENT: 'Ausente', JUSTIFICATION_PENDING: 'Justificación pendiente', JUSTIFIED: 'Justificada' };
 const MIN_REJECTION_REASON_LENGTH = 10;
-const PENDING_FILTERS = [
-  { value: 'all', label: 'Todas' },
-  { value: 'correction', label: 'Correcciones' },
-  { value: 'justification', label: 'Justificaciones' },
+const SECTIONS = [
+  { value: 'pending', label: 'Pendientes' },
+  { value: 'resolved', label: 'Resueltas' },
 ];
 
-const RESOLVED_FILTERS = [
-  { value: 'all', label: 'Todas', result: undefined },
-  { value: 'approved', label: 'Aprobadas', result: 'APPROVED' },
-  { value: 'rejected', label: 'Rechazadas', result: 'REJECTED' },
-];
+const KIND_LABEL = { correction: 'Corrección', justification: 'Justificación' };
+const TYPE_FILTER_BY_PARAM = { correcciones: KIND_LABEL.correction, justificaciones: KIND_LABEL.justification };
 
 const RESOLVED_EMPTY = {
-  all: { title: 'Todavía no hay solicitudes resueltas', description: 'Las solicitudes que apruebes o rechacen aparecen acá.' },
-  approved: { title: 'Ninguna solicitud aprobada', description: 'Probá con otro resultado.' },
-  rejected: { title: 'Ninguna solicitud rechazada', description: 'Probá con otro resultado.' },
+  title: 'Todavía no hay solicitudes resueltas',
+  description: 'Las solicitudes que apruebes o rechacen aparecen acá.',
 };
 
 const RESULT_PILL = {
   APPROVED: { tone: 'success', label: 'Aprobada', verb: 'Aprobada' },
   REJECTED: { tone: 'danger', label: 'Rechazada', verb: 'Rechazada' },
 };
-
-const TAB_PARAM_TO_VALUE = { todas: 'all', correcciones: 'correction', justificaciones: 'justification' };
 
 async function openJustificationAttachment(attendanceId) {
   const preview = window.open('', '_blank');
@@ -82,14 +77,12 @@ function toRequestItem(s) {
     key: `correction-${s.id}`,
     kind: 'correction',
     ref: s.id,
+    studentName: s.studentName,
     title: [s.subjectName, s.sectionName, s.code].filter(Boolean).join(' · '),
-    caption: `Solicitud #${s.id}`,
-    fields: [
-      { label: 'Docente', value: s.requestedByName },
-      { label: 'Alumno', value: s.studentName },
-      { label: 'Clase', value: s.classDate },
-      { label: 'Cambio pedido', value: `${ESTADO_LABEL[s.previousStatus] ?? s.previousStatus} → ${ESTADO_LABEL[s.requestedStatus] ?? s.requestedStatus}` },
-    ],
+    classDate: s.classDate,
+    requestedBy: s.requestedByName,
+    ageSource: s.createdAt,
+    change: `${ESTADO_LABEL[s.previousStatus] ?? s.previousStatus} → ${ESTADO_LABEL[s.requestedStatus] ?? s.requestedStatus}`,
     reason: s.reason,
     hasAttachment: false,
     reversal: s.revertedAt ? { byName: s.revertedByName, at: s.revertedAt, reason: s.revertReason } : null,
@@ -101,13 +94,12 @@ function toJustificationItem(j) {
     key: `justification-${j.attendanceId}`,
     kind: 'justification',
     ref: j.attendanceId,
+    studentName: j.studentName,
     title: [j.subjectName, j.sectionName, j.code].filter(Boolean).join(' · '),
-    caption: `Inasistencia #${j.attendanceId}`,
-    fields: [
-      { label: 'Alumno', value: j.studentName },
-      { label: 'Clase', value: j.classDate },
-      { label: 'Cambio pedido', value: 'Ausente → Justificada' },
-    ],
+    classDate: j.classDate,
+    requestedBy: null,
+    ageSource: j.classDate,
+    change: 'Ausente → Justificada',
     reason: j.reason,
     hasAttachment: Boolean(j.attachmentUrl),
   };
@@ -143,19 +135,84 @@ function ReversalLine({ reversal, prefix }) {
   );
 }
 
-function ResolutionFooter({ item, onRevert }) {
+function StudentCell({ item }) {
+  return (
+    <div className="min-w-0 whitespace-normal" data-testid={`attendance-request-${item.key}`}>
+      <div className="font-semibold text-ink">{item.studentName}</div>
+      <div className="text-size-12 text-ink-faint">{item.requestedBy ? `Docente: ${item.requestedBy}` : 'Alumno'}</div>
+    </div>
+  );
+}
+
+function SubjectCell({ item }) {
+  return (
+    <div className="min-w-0 whitespace-normal">
+      <div className="text-ink">{item.title}</div>
+      <div className="text-size-12 text-ink-faint">Clase del {formatDayKey(item.classDate)}</div>
+    </div>
+  );
+}
+
+function ChangeCell({ item }) {
+  return (
+    <div className="min-w-0 whitespace-normal">
+      <div className="font-medium text-ink">{item.change}</div>
+      <div className="flex flex-wrap items-center gap-x-1.5 text-size-12-5 text-ink-soft">
+        <span>{item.reason}</span>
+        {item.kind === 'justification' &&
+          (item.hasAttachment ? (
+            <Button
+              variant="link"
+              size="inline"
+              type="button"
+              onClick={() => openJustificationAttachment(item.ref)}
+              className="text-size-12-5 font-bold text-primary"
+            >
+              <Paperclip className="size-3.5" aria-hidden="true" />
+              Ver adjunto
+            </Button>
+          ) : (
+            <span className="text-ink-faint">Sin adjunto</span>
+          ))}
+      </div>
+      {item.reversal && !item.resolution && <ReversalLine reversal={item.reversal} prefix="Revertida por" />}
+    </div>
+  );
+}
+
+function AgeLine({ item }) {
+  const age = requestAge(item.ageSource);
+  if (!age) return null;
+  return (
+    <span className={cn('flex items-center gap-1 whitespace-nowrap text-size-12', age.delayed ? 'font-semibold text-warning' : 'text-ink-soft')}>
+      {age.delayed && <TriangleAlert className="size-3.5" aria-hidden="true" />}
+      {age.label}
+    </span>
+  );
+}
+
+function TypeCell({ item }) {
+  return (
+    <div className="flex flex-col items-start gap-1">
+      <div className="flex flex-wrap items-center gap-1.5">
+        <StatusPill tone={item.kind === 'justification' ? 'accent' : 'neutral'}>{KIND_LABEL[item.kind]}</StatusPill>
+        {item.reversal && !item.resolution && <StatusPill tone="warning">Revertida</StatusPill>}
+      </div>
+      {!item.resolution && <AgeLine item={item} />}
+    </div>
+  );
+}
+
+function ResolutionCell({ item, onRevert }) {
   const { resolution } = item;
   const pill = RESULT_PILL[resolution.result];
   const deadline = formatDayKey(resolution.revertibleUntil);
-  const canRevert = resolution.revertible;
   return (
-    <div className="flex flex-col gap-2 border-t border-border pt-3" data-testid="resolution-footer">
-      <div className="flex flex-wrap items-center gap-2 text-size-12-5 text-ink-soft">
-        {pill && <StatusPill tone={pill.tone}>{pill.label}</StatusPill>}
-        <span>
-          {pill?.verb} por {resolution.decidedByName ?? 'sistema'} · {formatDayKey(resolution.decidedAt)}
-        </span>
-      </div>
+    <div className="flex min-w-0 flex-col items-start gap-1.5 whitespace-normal" data-testid="resolution-footer">
+      {pill && <StatusPill tone={pill.tone}>{pill.label}</StatusPill>}
+      <span className="text-size-12-5 text-ink-soft">
+        {pill?.verb} por {resolution.decidedByName ?? 'sistema'} · {formatDayKey(resolution.decidedAt)}
+      </span>
       {item.reversal && <ReversalLine reversal={item.reversal} prefix="Revertida antes por" />}
       {resolution.result === 'REJECTED' && resolution.rejectionReason && (
         <div className="text-size-12-5">
@@ -163,7 +220,7 @@ function ResolutionFooter({ item, onRevert }) {
           <span className="text-ink">{resolution.rejectionReason}</span>
         </div>
       )}
-      {canRevert ? (
+      {resolution.revertible ? (
         <div className="flex flex-wrap items-center gap-2">
           <Button
             variant="outline"
@@ -184,59 +241,87 @@ function ResolutionFooter({ item, onRevert }) {
   );
 }
 
-function RequestCard({ item, busy, onApprove, onReject, onRevert }) {
+function RowActions({ item, busy, onApprove, onReject }) {
   return (
-    <Card className="flex flex-col gap-3 p-4" data-testid={`attendance-request-${item.key}`}>
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="font-heading text-size-14-5 font-semibold text-ink">{item.title}</div>
-        <div className="flex items-center gap-2">
-          <StatusPill tone={item.kind === 'justification' ? 'accent' : 'neutral'}>
-            {item.kind === 'justification' ? 'Justificación' : 'Corrección'}
-          </StatusPill>
-          {item.reversal && !item.resolution && <StatusPill tone="warning">Revertida</StatusPill>}
-          <span className="text-size-12-5 text-ink-faint">{item.caption}</span>
-        </div>
-      </div>
+    <div className="flex justify-end gap-2">
+      <Button variant="outline" size="sm" className="min-h-11 sm:min-h-0" onClick={() => onReject(item)} disabled={busy}>Rechazar</Button>
+      <Button variant="primary" size="sm" className="min-h-11 sm:min-h-0" onClick={() => onApprove(item)} disabled={busy}>Aprobar</Button>
+    </div>
+  );
+}
 
-      <div className="grid grid-cols-2 gap-x-4 gap-y-1.5 text-size-12-5 sm:grid-cols-4">
-        {item.fields.map((f) => (
-          <div key={f.label}>
-            <div className="text-ink-faint">{f.label}</div>
-            <div className="font-medium text-ink">{f.value}</div>
-          </div>
-        ))}
-      </div>
+const SHARED_COLUMNS = [
+  {
+    id: 'student',
+    header: 'Alumno',
+    accessorFn: (item) => item.studentName,
+    meta: { cardTitle: true, rowHeader: true, filterable: true, filterTitle: 'Alumno' },
+    cell: ({ row }) => <StudentCell item={row.original} />,
+  },
+  {
+    id: 'subject',
+    header: 'Materia y clase',
+    accessorFn: (item) => item.title,
+    meta: { cardBlock: true, filterable: true, filterTitle: 'Materia y clase' },
+    cell: ({ row }) => <SubjectCell item={row.original} />,
+  },
+  {
+    id: 'change',
+    header: 'Cambio pedido',
+    accessorFn: (item) => item.change,
+    meta: { cardBlock: true, filterable: true, filterTitle: 'Cambio pedido' },
+    cell: ({ row }) => <ChangeCell item={row.original} />,
+  },
+  {
+    id: 'type',
+    header: 'Tipo',
+    accessorFn: (item) => KIND_LABEL[item.kind],
+    meta: { filterable: true, filterTitle: 'Tipo' },
+    cell: ({ row }) => <TypeCell item={row.original} />,
+  },
+];
 
-      <div>
-        <div className="text-size-12-5 text-ink-faint">Motivo</div>
-        <div className="text-size-13 text-ink">{item.reason}</div>
-        {item.kind === 'justification' &&
-          (item.hasAttachment ? (
-            <Button
-              variant="link"
-              size="inline"
-              type="button"
-              onClick={() => openJustificationAttachment(item.ref)}
-              className="text-size-12-5 font-bold text-primary"
-              >
-              Ver adjunto
-            </Button>
-          ) : (
-            <div className="text-size-12-5 text-ink-faint">Sin adjunto</div>
-          ))}
-      </div>
+function pendingColumns({ busy, onApprove, onReject }) {
+  return [
+    ...SHARED_COLUMNS,
+    {
+      id: 'actions',
+      header: '',
+      enableSorting: false,
+      meta: { cardAction: true },
+      cell: ({ row }) => <RowActions item={row.original} busy={busy} onApprove={onApprove} onReject={onReject} />,
+    },
+  ];
+}
 
-      {item.reversal && !item.resolution && <ReversalLine reversal={item.reversal} prefix="Revertida por" />}
+function resolvedColumns({ onRevert }) {
+  return [
+    ...SHARED_COLUMNS,
+    {
+      id: 'result',
+      header: 'Resultado',
+      accessorFn: (item) => RESULT_PILL[item.resolution.result]?.label ?? item.resolution.result,
+      meta: { filterable: true, filterTitle: 'Resultado', cardBlock: true },
+      cell: ({ row }) => <ResolutionCell item={row.original} onRevert={onRevert} />,
+    },
+  ];
+}
 
-      {item.resolution ? (
-        <ResolutionFooter item={item} onRevert={onRevert} />
-      ) : (
-        <div className="flex justify-end gap-2">
-          <Button variant="outline" size="sm" className="min-h-11 flex-1 sm:min-h-0 sm:flex-none" onClick={() => onReject(item)} disabled={busy}>Rechazar</Button>
-          <Button variant="secondary" size="sm" className="min-h-11 flex-1 sm:min-h-0 sm:flex-none" onClick={() => onApprove(item)} disabled={busy}>Aprobar</Button>
-        </div>
-      )}
-    </Card>
+function matchesQuery(item, query) {
+  if (!query) return true;
+  const haystack = `${item.studentName} ${item.title}`.toLowerCase();
+  return haystack.includes(query);
+}
+
+function MoreRows({ testId, shown, total, noun, fetching, onMore }) {
+  if (total <= shown) return null;
+  return (
+    <div className="flex flex-col items-center gap-2 text-size-12-5 text-ink-soft" data-testid={testId}>
+      <span>Mostrando {shown} de {total} {noun}</span>
+      <Button variant="outline" size="sm" disabled={fetching} onClick={onMore}>
+        Ver más
+      </Button>
+    </div>
   );
 }
 
@@ -249,35 +334,36 @@ export function SolicitudesAsistencia() {
   const approveJustification = useAprobarJustificacion();
   const rejectJustification = useRechazarJustificacion();
   const revertDecision = useRevertAttendanceDecision();
+  const isCompactViewport = useMediaQuery('(max-width: 767px)');
   const [searchParams] = useSearchParams();
   const tabParam = searchParams.get('tab');
   const [section, setSection] = useState(tabParam === 'resueltas' ? 'resolved' : 'pending');
-  const [tab, setTab] = useState(TAB_PARAM_TO_VALUE[tabParam] ?? 'all');
-  const [resolvedFilter, setResolvedFilter] = useState('all');
+  const [pendingFilters, setPendingFilters] = useState(() =>
+    TYPE_FILTER_BY_PARAM[tabParam] ? [{ id: 'type', value: [TYPE_FILTER_BY_PARAM[tabParam]] }] : [],
+  );
+  const [resolvedFilters, setResolvedFilters] = useState([]);
+  const [query, setQuery] = useState('');
   const [resolvedSize, setResolvedSize] = useState(RESOLVED_PAGE_SIZE);
   const [rejecting, setRejecting] = useState(null);
   const [reverting, setReverting] = useState(null);
-  const resolvedResult = RESOLVED_FILTERS.find((filter) => filter.value === resolvedFilter).result;
-  const resolved = useResolvedAttendanceRequests({ result: resolvedResult, size: resolvedSize });
+  const resolved = useResolvedAttendanceRequests({ size: resolvedSize });
 
   const correctionItems = (corrections.data ?? []).map(toRequestItem);
   const justificationItems = (justifications.data?.items ?? []).map(toJustificationItem);
   const justificationTotal = justifications.data?.totalElements ?? justificationItems.length;
-  const hiddenJustifications = Math.max(0, justificationTotal - justificationItems.length);
   const pendingTotal = correctionItems.length + justificationTotal;
-  const visible = {
-    all: [...correctionItems, ...justificationItems],
-    correction: correctionItems,
-    justification: justificationItems,
-  }[tab];
   const resolvedItems = (resolved.data?.items ?? []).map(toResolvedItem);
   const resolvedTotal = resolved.data?.totalElements ?? resolvedItems.length;
-  const hiddenResolved = Math.max(0, resolvedTotal - resolvedItems.length);
   const showingResolved = section === 'resolved';
-  const isLoading = showingResolved ? resolved.isLoading : corrections.isLoading || justifications.isLoading;
-  const failed = (showingResolved ? [resolved] : [corrections, justifications]).find((query) => query.isError && query.data === undefined);
+  const activeQueries = showingResolved ? [resolved] : [corrections, justifications];
+  const isLoading = activeQueries.some((result) => result.isLoading);
+  const failed = activeQueries.find((result) => result.isError && result.data === undefined);
   const busy =
     approveCorrection.isPending || rejectCorrection.isPending || approveJustification.isPending || rejectJustification.isPending;
+  const needle = query.trim().toLowerCase();
+  const pendingItems = [...correctionItems, ...justificationItems].sort((a, b) => (requestAge(b.ageSource)?.days ?? 0) - (requestAge(a.ageSource)?.days ?? 0));
+  const rows = (showingResolved ? resolvedItems : pendingItems).filter((item) => matchesQuery(item, needle));
+  const counts = { pending: pendingTotal, resolved: resolvedTotal };
 
   async function approve(item) {
     try {
@@ -322,98 +408,78 @@ export function SolicitudesAsistencia() {
         previousStatusLabel: reverting.resolution.previousStatusLabel,
       })
     : null;
-  const resolvedEmpty = RESOLVED_EMPTY[resolvedFilter];
+  const columns = showingResolved
+    ? resolvedColumns({ onRevert: setReverting })
+    : pendingColumns({ busy, onApprove: approve, onReject: setRejecting });
+  const emptyState = needle ? (
+    <EmptyState variant="filtered" title="No hay solicitudes para mostrar" description="Probá con otra búsqueda." className="py-8" />
+  ) : showingResolved ? (
+    <EmptyState title={RESOLVED_EMPTY.title} description={RESOLVED_EMPTY.description} className="py-8" />
+  ) : (
+    <EmptyState title="Sin solicitudes pendientes" description="Cuando haya una corrección o una justificación, aparece acá." className="py-8" />
+  );
 
   return (
     <PageContainer
       title="Solicitudes de asistencia"
       description="Correcciones pedidas por docentes y justificaciones de inasistencia"
     >
-
-      <Tabs value={section} onValueChange={setSection}>
-        <TabsList variant="line">
-          <TabsTrigger value="pending" className="flex-1">
-            Pendientes
-            <TabCount count={pendingTotal} />
-          </TabsTrigger>
-          <TabsTrigger value="resolved" className="flex-1">Resueltas</TabsTrigger>
-        </TabsList>
-      </Tabs>
-
-      <div className="flex flex-wrap gap-2" role="group" aria-label={showingResolved ? 'Filtrar por resultado' : 'Filtrar por tipo'}>
-        {(showingResolved ? RESOLVED_FILTERS : PENDING_FILTERS).map((filter) => (
-          <ChoiceChip
-            key={filter.value}
-            selected={(showingResolved ? resolvedFilter : tab) === filter.value}
-            onClick={() => (showingResolved ? setResolvedFilter(filter.value) : setTab(filter.value))}
-          >
-            {filter.label}
-          </ChoiceChip>
-        ))}
-      </div>
-
-      {isLoading ? (
-        <div className="flex flex-col gap-2">
-          <Skeleton className="h-16" />
-          <Skeleton className="h-16" />
-        </div>
-      ) : failed ? (
-        <LoadErrorState error={failed.error} resource="las solicitudes" onRetry={() => failed.refetch()} />
-      ) : showingResolved ? (
-        resolvedItems.length === 0 ? (
-          <Card className="p-4">
-            <EmptyState title={resolvedEmpty.title} description={resolvedEmpty.description} />
-          </Card>
-        ) : (
-          <div className="flex flex-col gap-3">
-            {resolvedItems.map((item) => (
-              <RequestCard key={item.key} item={item} busy={false} onRevert={setReverting} />
-            ))}
-          </div>
-        )
-      ) : visible.length === 0 ? (
-        <Card className="p-4">
-          <EmptyState title="Sin solicitudes pendientes" description="Cuando haya una corrección o una justificación, aparece acá." />
-        </Card>
-      ) : (
-        <div className="flex flex-col gap-3">
-          {visible.map((item) => (
-            <RequestCard key={item.key} item={item} busy={busy} onApprove={approve} onReject={setRejecting} />
+      <div className="flex flex-col gap-3">
+        <KpiSegmentedGroup label="Estado de las solicitudes">
+          {SECTIONS.map((item) => (
+            <KpiFilterChip
+              key={item.value}
+              variant="segmented"
+              label={item.label}
+              count={counts[item.value]}
+              pressed={section === item.value}
+              onClick={() => setSection(item.value)}
+            />
           ))}
-        </div>
-      )}
-
-      {!isLoading && !showingResolved && tab !== 'correction' && justificationTotal > 0 && (
-        <div className="flex flex-col items-center gap-2 text-size-12-5 text-ink-soft" data-testid="justifications-pagination">
-          <span>Mostrando {justificationItems.length} de {justificationTotal} justificaciones</span>
-          {hiddenJustifications > 0 && (
-            <Button
-              variant="outline"
-              size="sm"
-              disabled={justifications.isFetching}
-              onClick={() => setJustificationSize((size) => size + JUSTIFICATIONS_PAGE_SIZE)}
-            >
-              Ver más
-            </Button>
-          )}
-        </div>
-      )}
-
-      {!isLoading && showingResolved && resolvedTotal > 0 && (
-        <div className="flex flex-col items-center gap-2 text-size-12-5 text-ink-soft" data-testid="resolved-pagination">
-          <span>Mostrando {resolvedItems.length} de {resolvedTotal} solicitudes</span>
-          {hiddenResolved > 0 && (
-            <Button
-              variant="outline"
-              size="sm"
-              disabled={resolved.isFetching}
-              onClick={() => setResolvedSize((size) => size + RESOLVED_PAGE_SIZE)}
-            >
-              Ver más
-            </Button>
-          )}
-        </div>
-      )}
+        </KpiSegmentedGroup>
+        <Buscador
+          ariaLabel="Buscar por alumno o materia"
+          placeholder="Buscar por alumno o materia"
+          value={query}
+          onChange={setQuery}
+        />
+        <DataTable
+          key={section}
+          columns={columns}
+          data={rows}
+          getRowId={(item) => item.key}
+          isLoading={isLoading}
+          isError={Boolean(failed)}
+          onRetry={() => failed?.refetch()}
+          errorMessage="No pudimos cargar las solicitudes"
+          caption={showingResolved ? 'Solicitudes resueltas' : 'Solicitudes pendientes'}
+          minWidth={980}
+          pageSize={isCompactViewport ? TALL_ROW_PAGE_SIZE : STANDARD_PAGE_SIZE}
+          columnFilters={showingResolved ? resolvedFilters : pendingFilters}
+          onColumnFiltersChange={showingResolved ? setResolvedFilters : setPendingFilters}
+                    emptyState={emptyState}
+        />
+        {!isLoading && !showingResolved && (
+          <MoreRows
+            testId="justifications-pagination"
+            shown={justificationItems.length}
+            total={justificationTotal}
+            noun="justificaciones"
+            fetching={justifications.isFetching}
+            onMore={() => setJustificationSize((size) => size + JUSTIFICATIONS_PAGE_SIZE)}
+          />
+        )}
+        {!isLoading && showingResolved && (
+          <MoreRows
+            testId="resolved-pagination"
+            shown={resolvedItems.length}
+            total={resolvedTotal}
+            noun="solicitudes"
+            fetching={resolved.isFetching}
+            onMore={() => setResolvedSize((size) => size + RESOLVED_PAGE_SIZE)}
+          />
+        )}
+      </div>
 
       <ModalMotivo
         open={rejecting !== null}

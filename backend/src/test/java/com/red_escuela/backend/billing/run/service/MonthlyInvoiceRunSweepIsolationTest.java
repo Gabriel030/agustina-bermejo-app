@@ -37,6 +37,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
@@ -44,6 +45,7 @@ import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+@org.junit.jupiter.api.extension.ExtendWith(org.springframework.boot.test.system.OutputCaptureExtension.class)
 class MonthlyInvoiceRunSweepIsolationTest {
 
     private static final YearMonth APRIL = YearMonth.of(2026, 4);
@@ -233,5 +235,67 @@ class MonthlyInvoiceRunSweepIsolationTest {
         assertThat(run.getStatus()).isEqualTo(MonthlyInvoiceRunStatus.FAILED);
         assertThat(run.getFailureCode()).isEqualTo("SWEEP_ABORTED");
         verify(itemProcessor, never()).issueAndRecordItem(any(), any(), any(), anyLong(), any(), any());
+    }
+
+    @Test
+    @Tag("D-555")
+    void aCompletedRunAlertsAboutEligibleEnrollmentsThatGotNoItem(org.springframework.boot.test.system.CapturedOutput output) {
+        stubSweepToFindOnlyProgramEnrollment(7L);
+        stubIssuedItems();
+        doAnswer(invocation -> {
+            java.util.function.BiConsumer<MonthlyInvoiceEnrollmentType, Long> consumer = invocation.getArgument(1);
+            consumer.accept(MonthlyInvoiceEnrollmentType.PROGRAM, 7L);
+            consumer.accept(MonthlyInvoiceEnrollmentType.PROGRAM, 9L);
+            consumer.accept(MonthlyInvoiceEnrollmentType.COURSE, 7L);
+            return null;
+        }).when(candidateFinder).forEachMonthlyCandidate(eq(APRIL), any());
+
+        MonthlyInvoiceRun run = executor.runMonthlyInvoicesOfPeriod(APRIL, FIRST, MonthlyInvoiceRunTrigger.SCHEDULED).orElseThrow();
+
+        assertThat(run.getStatus()).isEqualTo(MonthlyInvoiceRunStatus.COMPLETED);
+        assertThat(output.getAll()).contains("ALERTA_FACTURACION tipo=INSCRIPCION_SIN_ITEM periodo=2026-04").contains("cantidad=2");
+    }
+
+    @Test
+    @Tag("D-555")
+    void aCompletedRunWhoseEligibleEnrollmentsAllGotAnItemRaisesNoAlert(org.springframework.boot.test.system.CapturedOutput output) {
+        stubSweepToFindOnlyProgramEnrollment(7L);
+        stubIssuedItems();
+        doAnswer(invocation -> {
+            java.util.function.BiConsumer<MonthlyInvoiceEnrollmentType, Long> consumer = invocation.getArgument(1);
+            consumer.accept(MonthlyInvoiceEnrollmentType.PROGRAM, 7L);
+            return null;
+        }).when(candidateFinder).forEachMonthlyCandidate(eq(APRIL), any());
+
+        executor.runMonthlyInvoicesOfPeriod(APRIL, FIRST, MonthlyInvoiceRunTrigger.SCHEDULED).orElseThrow();
+
+        assertThat(output.getAll()).doesNotContain("INSCRIPCION_SIN_ITEM");
+    }
+
+    @Test
+    @Tag("D-555")
+    void aRunWithFailuresDoesNotCheckForEnrollmentsWithoutItem(org.springframework.boot.test.system.CapturedOutput output) {
+        stubSweepToFindOnlyProgramEnrollment(7L);
+        when(itemProcessor.issueAndRecordItem(any(), any(), eq(MonthlyInvoiceEnrollmentType.PROGRAM), anyLong(), any(), any()))
+                .thenAnswer(invocation -> itemWith(MonthlyInvoiceEnrollmentType.PROGRAM, invocation.getArgument(3), MonthlyInvoiceRunItemResult.FAILED));
+        doAnswer(invocation -> {
+            java.util.function.BiConsumer<MonthlyInvoiceEnrollmentType, Long> consumer = invocation.getArgument(1);
+            consumer.accept(MonthlyInvoiceEnrollmentType.PROGRAM, 9L);
+            return null;
+        }).when(candidateFinder).forEachMonthlyCandidate(eq(APRIL), any());
+
+        executor.runMonthlyInvoicesOfPeriod(APRIL, FIRST, MonthlyInvoiceRunTrigger.SCHEDULED).orElseThrow();
+
+        assertThat(output.getAll()).doesNotContain("INSCRIPCION_SIN_ITEM");
+    }
+
+    private void stubSweepToFindOnlyProgramEnrollment(Long enrollmentId) {
+        when(candidateFinder.findProgramEnrollmentIdsAfter(eq(APRIL), eq(0L), eq(false))).thenReturn(List.of(enrollmentId));
+        when(candidateFinder.findProgramEnrollmentIdsAfter(eq(APRIL), eq(enrollmentId), eq(false))).thenReturn(List.of());
+    }
+
+    private void stubIssuedItems() {
+        when(itemProcessor.issueAndRecordItem(any(), any(), eq(MonthlyInvoiceEnrollmentType.PROGRAM), anyLong(), any(), any()))
+                .thenAnswer(invocation -> itemWith(MonthlyInvoiceEnrollmentType.PROGRAM, invocation.getArgument(3), MonthlyInvoiceRunItemResult.ISSUED));
     }
 }

@@ -68,6 +68,7 @@ Carpetas en inglés (kebab-case) por regla de nombres de archivo. Equivalencia c
 | `institution/audit-log.md` | Consultar la auditoría | Director, Admin de plataforma | J |
 | `institution/backups.md` | Hacer y restaurar backups | Director, Admin de plataforma | J |
 | `institution/platform-modules.md` | Activar módulos de la plataforma | Admin de plataforma | J |
+| `institution/platform-institutes.md` | Ver y registrar institutos en el panel central | Admin de plataforma | J |
 | `institution/first-director.md` | Crear el primer director | Admin de plataforma | J |
 | `institution/whatsapp-api.md` | Encender o apagar WhatsApp | Director | J |
 | `billing/billing-pending-redesign.md` | Cobranza (pendiente de rediseño) | Alumno, Administrativo, Subdirector, Director | J |
@@ -167,6 +168,11 @@ Una fila por ruta. «En menú de» indica roles donde la ruta aparece como entra
 | `importacion-inicial/nueva` | director | — | data-import/import-initial-data | J |  |
 | `inicio` | alumno, docente, preceptor, administrativo, subdirector, director, platform_admin | alumno, docente, preceptor, administrativo, subdirector, director, platform_admin (oculto) | first-day/what-each-role-sees; first-day/director-home (Director); first-day/staff-home (Administrativo y Subdirector); first-day/preceptor-teacher-home (Preceptor y Docente) | E | Inicio por rol: pantalla propia en Director, Administrativo, Subdirector, Preceptor y Docente (E36-E, #1978) |
 | `inscripciones/listas-de-espera` | preceptor, administrativo, subdirector, director | preceptor, administrativo, subdirector, director | students/waitlists | H |  |
+| `crm/interesados` | preceptor, administrativo, subdirector, director | preceptor, administrativo, subdirector, director | students/crm-prospects | H |  |
+| `crm/mis-tareas` | preceptor, administrativo, subdirector, director | preceptor, administrativo, subdirector, director | students/crm-prospects | H |  |
+| `crm/contactos` | preceptor, administrativo, subdirector, director | preceptor, administrativo, subdirector, director | students/crm-prospects | H |  |
+| `crm/presupuesto` | preceptor, administrativo, subdirector, director | preceptor, administrativo, subdirector, director | students/crm-budget | H |  |
+| `crm/presupuesto/:budgetId` | preceptor, administrativo, subdirector, director | — | students/crm-budget | H |  |
 | `inscripciones/listas-de-espera/:kind/:id` | preceptor, administrativo, subdirector, director | — | students/waitlists | H |  |
 | `invitaciones` | administrativo, subdirector, director | administrativo, subdirector, director | notices-and-invitations/invitations | J |  |
 | `invitaciones/:waveId` | administrativo, subdirector, director | — | notices-and-invitations/invitations | J |  |
@@ -187,6 +193,7 @@ Una fila por ruta. «En menú de» indica roles donde la ruta aparece como entra
 | `mis-cursos` | alumno | alumno | students/student-courses-and-careers | H |  |
 | `mis-cursos/:id` | alumno | — | students/student-courses-and-careers | H |  |
 | `modulos` | platform_admin | platform_admin | institution/platform-modules | J | Solo plataforma |
+| `institutos` | platform_admin | platform_admin | institution/platform-institutes | J | Solo plataforma |
 | `oferta-academica` | preceptor, director | preceptor, director | set-up-school-year/review-academic-offer | F |  |
 | `oferta-academica/calendario` | preceptor, director | — | set-up-school-year/review-academic-offer | F |  |
 | `oferta-academica/carreras/:programaId` | preceptor, director | — | set-up-school-year/review-academic-offer | F |  |
@@ -222,7 +229,9 @@ Una fila por ruta. «En menú de» indica roles donde la ruta aparece como entra
 | `reuniones-informativas` | alumno, preceptor, director | alumno, preceptor, director | students/informative-sessions, students/manage-informative-sessions | H |  |
 | `revisar-configuracion/:sectionId` | director | — | students/grades-and-evaluation | H |  |
 | `solicitudes-de-asistencia` | preceptor, administrativo, subdirector, director | preceptor, administrativo, subdirector, director | students/attendance-requests | H |  |
+| `analitica/retencion-por-cohorte` | administrativo, subdirector, director | administrativo, subdirector, director | students/cohort-retention | H |  |
 | `asistencia/en-riesgo` | preceptor, administrativo, subdirector, director | preceptor, administrativo, subdirector, director | students/at-risk-students | H |  |
+| `reportes` | administrativo, subdirector, director | administrativo, subdirector, director | students/academic-reports | I |  |
 | `solicitudes-de-ingreso` | preceptor, administrativo, subdirector | preceptor, administrativo, subdirector | students/enrollment-applications | H |  |
 | `solicitudes-de-ingreso/:id` | preceptor, administrativo, subdirector | — | students/enrollment-applications | H |  |
 | `terminos-del-pago-anual` | director | director | billing/billing-pending-redesign | J |  |
@@ -441,6 +450,6 @@ Sin captura, con motivo:
 - `monthly-and-yearly/end-of-term`: sin captura: la pantalla es Períodos, ya capturada en `set-up-school-year/open-school-year`; no se encontró en la interfaz una acción de fin de término propia.
 - `monthly-and-yearly/monthly-and-yearly-checklist`: sin captura: es una lista de recordatorios sin pantalla propia.
 
-Las entradas en `borrador` (`director-home`, `staff-home`, `whatsapp-api`, `at-risk-students`, cobranza) siguen sin imagen.
+Las entradas en `borrador` (`director-home`, `staff-home`, `whatsapp-api`, `at-risk-students`, `cohort-retention`, cobranza) siguen sin imagen.
 
 Fuera de este lote: `first-day/director-home`, `first-day/staff-home` y `institution/whatsapp-api` (borrador; sin imagen hasta su publicación) y `billing/billing-pending-redesign` (cobranza en rediseño).

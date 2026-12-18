@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { FormField } from '@/features/academic-structure';
 import { Button } from '@/components/ui/button';
 import { DocumentField } from '@/components/DocumentField';
 import { validateDocument } from '@/lib/documentType';
@@ -50,35 +51,31 @@ export function AltaPersonalModal({ open, onClose, onConfirmar, isPending }) {
 
         <div className="flex flex-col gap-4">
           <div className="grid grid-cols-2 gap-3">
-            <div className="flex flex-col gap-1.5">
-              <label className="text-size-13 font-medium text-ink">Nombre *</label>
-              <Input value={form.nombre} onChange={set('nombre')} placeholder="Ej: María" />
-            </div>
-            <div className="flex flex-col gap-1.5">
-              <label className="text-size-13 font-medium text-ink">Apellido *</label>
-              <Input value={form.apellido} onChange={set('apellido')} placeholder="Ej: García" />
-            </div>
+            <FormField id="staff-first-name" label="Nombre">
+              <Input id="staff-first-name" aria-required="true" value={form.nombre} onChange={set('nombre')} placeholder="Ej: María" />
+            </FormField>
+            <FormField id="staff-last-name" label="Apellido">
+              <Input id="staff-last-name" aria-required="true" value={form.apellido} onChange={set('apellido')} placeholder="Ej: García" />
+            </FormField>
           </div>
 
-          <div className="flex flex-col gap-1.5">
-            <label className="text-size-13 font-medium text-ink">Email *</label>
-            <Input type="email" value={form.email} onChange={set('email')} placeholder="correo@ejemplo.com" />
-          </div>
+          <FormField id="staff-email" label="Email">
+            <Input id="staff-email" aria-required="true" type="email" value={form.email} onChange={set('email')} placeholder="correo@ejemplo.com" />
+          </FormField>
 
           <div className="grid grid-cols-2 gap-3">
-            <div className="flex flex-col gap-1.5">
-              <label className="text-size-13 font-medium text-ink">Documento *</label>
+            <FormField id="staff-document" label="Documento">
               <DocumentField
                 type={form.documentType}
                 number={form.dni}
+                inputId="staff-document"
                 onTypeChange={(v) => setForm((prev) => ({ ...prev, documentType: v }))}
                 onNumberChange={(v) => setForm((prev) => ({ ...prev, dni: v }))}
               />
-            </div>
-            <div className="flex flex-col gap-1.5">
-              <label className="text-size-13 font-medium text-ink">Rol *</label>
+            </FormField>
+            <FormField id="staff-role" label="Rol">
               <Select value={form.role} onValueChange={(v) => setForm((prev) => ({ ...prev, role: v }))}>
-                <SelectTrigger aria-label="Rol">
+                <SelectTrigger id="staff-role" aria-label="Rol" aria-required="true">
                   <SelectValue placeholder="Seleccioná un rol" />
                 </SelectTrigger>
                 <SelectContent>
@@ -87,33 +84,28 @@ export function AltaPersonalModal({ open, onClose, onConfirmar, isPending }) {
                   ))}
                 </SelectContent>
               </Select>
-            </div>
+            </FormField>
           </div>
 
           <div className="grid grid-cols-2 gap-3">
-            <div className="flex flex-col gap-1.5">
-              <label className="text-size-13 font-medium text-ink">Calle</label>
-              <Input value={form.street} onChange={set('street')} placeholder="Av. Corrientes" />
-            </div>
-            <div className="flex flex-col gap-1.5">
-              <label className="text-size-13 font-medium text-ink">Número</label>
-              <Input value={form.number} onChange={set('number')} placeholder="1234" />
-            </div>
+            <FormField id="staff-street" label="Calle" optional>
+              <Input id="staff-street" value={form.street} onChange={set('street')} placeholder="Av. Corrientes" />
+            </FormField>
+            <FormField id="staff-number" label="Número" optional>
+              <Input id="staff-number" value={form.number} onChange={set('number')} placeholder="1234" />
+            </FormField>
           </div>
 
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-            <div className="flex flex-col gap-1.5">
-              <label className="text-size-13 font-medium text-ink">Piso</label>
-              <Input value={form.floor} onChange={set('floor')} placeholder="2B" />
-            </div>
-            <div className="flex flex-col gap-1.5">
-              <label className="text-size-13 font-medium text-ink">Ciudad</label>
-              <Input value={form.city} onChange={set('city')} placeholder="Buenos Aires" />
-            </div>
-            <div className="flex flex-col gap-1.5">
-              <label className="text-size-13 font-medium text-ink">CP</label>
-              <Input value={form.postalCode} onChange={set('postalCode')} placeholder="1000" />
-            </div>
+            <FormField id="staff-floor" label="Piso" optional>
+              <Input id="staff-floor" value={form.floor} onChange={set('floor')} placeholder="2B" />
+            </FormField>
+            <FormField id="staff-city" label="Ciudad" optional>
+              <Input id="staff-city" value={form.city} onChange={set('city')} placeholder="Buenos Aires" />
+            </FormField>
+            <FormField id="staff-postal-code" label="CP" optional>
+              <Input id="staff-postal-code" value={form.postalCode} onChange={set('postalCode')} placeholder="1000" />
+            </FormField>
           </div>
         </div>
 

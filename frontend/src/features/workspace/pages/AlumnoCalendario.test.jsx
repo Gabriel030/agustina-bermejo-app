@@ -92,6 +92,18 @@ describe('AlumnoCalendario', () => {
       expect(within(block).getByText('Aula 12', { exact: false })).toBeInTheDocument();
     });
 
+    it('wrapsALongEventTitleInTheSelectedDayBlockInsteadOfTruncatingIt', async () => {
+      const title = 'Inmaculada Concepción de la Virgen María';
+      respondWith([classEvent({ id: 'class-long', date: '2026-11-21', title, subjectName: 'Programación II' })]);
+      setViewport(true);
+      renderWithProviders(<AlumnoCalendario />);
+
+      const block = await screen.findByRole('region', { name: /sábado 21 de noviembre/i });
+      const titleNode = within(block).getByText(title);
+      expect(titleNode).not.toHaveClass('truncate');
+      expect(titleNode).toHaveClass('whitespace-normal');
+    });
+
     it('marks each event type with its own shape in the compact grid', async () => {
       const user = userEvent.setup();
       setViewport(false);
@@ -133,6 +145,15 @@ describe('AlumnoCalendario', () => {
   });
 
   describe('week and agenda views', () => {
+    it('offersMonthWeekAndAgendaAsAFilledSegmentedControl', async () => {
+      await renderDesktop();
+
+      const group = screen.getByRole('group', { name: 'Vista del calendario' });
+      expect(within(group).getByRole('button', { name: 'Mes' })).toHaveAttribute('aria-pressed', 'true');
+      expect(within(group).getByRole('button', { name: 'Semana' })).toHaveAttribute('aria-pressed', 'false');
+      expect(within(group).getByRole('button', { name: 'Agenda' })).toHaveAttribute('aria-pressed', 'false');
+    });
+
     it('shows seven columns with "Sin eventos" on empty days in the week view', async () => {
       const user = userEvent.setup();
       await renderDesktop();
@@ -229,14 +250,14 @@ describe('AlumnoCalendario', () => {
   });
 
   describe('filters', () => {
-    it('shows per-type counters for the visible month and the disabled "Vencimientos" chip', async () => {
+    it('showsPerTypeCountersForTheVisibleMonthWithoutAPlaceholderChip', async () => {
       await renderDesktop();
 
       expect(screen.getByRole('button', { name: 'Clases 3' })).toHaveAttribute('aria-pressed', 'true');
       expect(screen.getByRole('button', { name: 'Feriados 1' })).toBeInTheDocument();
       expect(screen.getByRole('button', { name: 'Mesas 2' })).toBeInTheDocument();
-      expect(screen.getByRole('button', { name: /Vencimientos/ })).toBeDisabled();
-      expect(screen.getByText('Después')).toBeInTheDocument();
+      expect(screen.queryByRole('button', { name: /Vencimientos/ })).not.toBeInTheDocument();
+      expect(screen.queryByText('Después')).not.toBeInTheDocument();
     });
 
     it('hides a type when its chip is switched off', async () => {

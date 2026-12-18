@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
@@ -13,6 +13,13 @@ vi.mock('@/context/AuthContext', () => ({
 }));
 
 const API = 'http://localhost:8080';
+
+beforeEach(() => {
+  server.use(
+    http.get(`${API}/students/cohort-codes`, () => HttpResponse.json([])),
+    http.get(`${API}/prospects`, () => HttpResponse.json({ items: [], page: 0, size: 10, totalElements: 0 })),
+  );
+});
 
 function prospectsPage(items, overrides = {}) {
   return { items, page: 0, size: 25, totalElements: items.length, ...overrides };
@@ -29,12 +36,18 @@ function prospect(overrides = {}) {
     emailVerified: false,
     registeredAt: '2026-11-05T10:00:00',
     missingDocuments: ['ANALITICO_SECUNDARIO'],
+    stage: 'NEW',
+    source: null,
+    lossReason: null,
+    assignedPersonId: null,
+    assignedPersonName: null,
+    followUpVersion: 0,
     ...overrides,
   };
 }
 
 async function openProspectsTab(user) {
-  await user.click(screen.getByRole('button', { name: 'Prospectos' }));
+  await user.click(screen.getByRole('button', { name: /Prospectos/ }));
 }
 
 describe('PadronAlumnos prospects tab', () => {
@@ -60,7 +73,7 @@ describe('PadronAlumnos prospects tab', () => {
       http.get(`${API}/students`, () => HttpResponse.json({ items: [], page: 0, size: 25, totalElements: 0 })),
       http.get(`${API}/prospects`, ({ request }) => {
         const params = new URL(request.url).searchParams;
-        requests.push({ search: params.get('search'), page: params.get('page'), size: params.get('size') });
+        if (params.get('size') === '10') requests.push({ search: params.get('search'), page: params.get('page'), size: params.get('size') });
         return params.get('search') === 'gil'
           ? HttpResponse.json(prospectsPage([prospect({ id: 6, nombre: 'Beto', apellido: 'Gil', email: 'beto@demo.test' })]))
           : HttpResponse.json(prospectsPage([prospect()], { totalElements: 60 }));
@@ -70,16 +83,16 @@ describe('PadronAlumnos prospects tab', () => {
     renderWithProviders(<PadronAlumnos />);
     await openProspectsTab(user);
     await screen.findByText('Paz, Ana');
-    expect(requests[0]).toEqual({ search: null, page: '0', size: '25' });
+    expect(requests[0]).toEqual({ search: null, page: '0', size: '10' });
 
     await user.click(await screen.findByRole('button', { name: /siguiente/i }));
-    await waitFor(() => expect(requests).toContainEqual({ search: null, page: '1', size: '25' }));
+    await waitFor(() => expect(requests).toContainEqual({ search: null, page: '1', size: '10' }));
 
     await user.type(screen.getByPlaceholderText(/Buscar/), 'gil');
 
     expect(await screen.findByText('Gil, Beto')).toBeInTheDocument();
     expect(screen.queryByText('Paz, Ana')).not.toBeInTheDocument();
-    expect(requests).toContainEqual({ search: 'gil', page: '0', size: '25' });
+    expect(requests).toContainEqual({ search: 'gil', page: '0', size: '10' });
   });
 
   it('shows the search empty state when no prospect matches', async () => {
@@ -92,7 +105,7 @@ describe('PadronAlumnos prospects tab', () => {
     await openProspectsTab(user);
     await user.type(screen.getByPlaceholderText(/Buscar/), 'zzz');
 
-    expect(await screen.findByText('Ningún prospecto coincide con la búsqueda')).toBeInTheDocument();
+    expect(await screen.findByText('Ningún alumno coincide con la búsqueda')).toBeInTheDocument();
   });
 
   it('shows the empty state when there are no prospects', async () => {
@@ -111,7 +124,8 @@ describe('PadronAlumnos prospects tab', () => {
     let attempts = 0;
     server.use(
       http.get(`${API}/students`, () => HttpResponse.json({ items: [], page: 0, size: 25, totalElements: 0 })),
-      http.get(`${API}/prospects`, () => {
+      http.get(`${API}/prospects`, ({ request }) => {
+        if (new URL(request.url).searchParams.get('size') !== '10') return HttpResponse.json(prospectsPage([]));
         attempts += 1;
         return attempts === 1 ? new HttpResponse(null, { status: 500 }) : HttpResponse.json(prospectsPage([prospect()]));
       }),
@@ -120,7 +134,7 @@ describe('PadronAlumnos prospects tab', () => {
     renderWithProviders(<PadronAlumnos />);
     await openProspectsTab(user);
 
-    expect(await screen.findByText('No pudimos cargar los prospectos')).toBeInTheDocument();
+    expect(await screen.findByText('No pudimos cargar los alumnos')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Reintentar' }));
 
     expect(await screen.findByText('Paz, Ana')).toBeInTheDocument();
@@ -168,7 +182,7 @@ describe('PadronAlumnos active student signals', () => {
     });
   });
 
-  it('combines the signals up to three pills and exposes the missing documents text', async () => {
+  it('shows two alert pills and groups the rest in a counter that names them', async () => {
     authMock.roles = ['PRECEPTOR'];
     serveStudents([
       student({ attendanceRisk: 'NEAR_LIMIT', emailVerified: false, missingRequiredDocuments: ['ANALITICO_SECUNDARIO'] }),
@@ -176,9 +190,10 @@ describe('PadronAlumnos active student signals', () => {
     renderWithProviders(<PadronAlumnos />);
 
     expect(await screen.findByText('Asistencia en riesgo')).toBeInTheDocument();
-    expect(screen.getByText('Email sin verificar')).toBeInTheDocument();
     expect(screen.getByText('Documentación pendiente')).toBeInTheDocument();
     expect(screen.getByText(/Falta: Analítico secundario/)).toBeInTheDocument();
+    expect(screen.getByText('+1')).toBeInTheDocument();
+    expect(screen.getByText(/alerta más: Email sin verificar/)).toBeInTheDocument();
   });
 
   it('replaces the near limit pill with the free one when attendance is lost', async () => {
@@ -190,12 +205,13 @@ describe('PadronAlumnos active student signals', () => {
     expect(screen.queryByText('Asistencia en riesgo')).not.toBeInTheDocument();
   });
 
-  it('keeps the row without pills when the student has no signals', async () => {
+  it('shows Sin alertas when the student has no signals', async () => {
     authMock.roles = ['PRECEPTOR'];
     serveStudents([student()]);
     renderWithProviders(<PadronAlumnos />);
 
     await screen.findByText('Mena, Lola');
+    expect(screen.getByText('Sin alertas')).toBeInTheDocument();
     SIGNAL_TEXTS.forEach((text) => expect(screen.queryByText(text)).not.toBeInTheDocument());
   });
 
@@ -226,7 +242,7 @@ describe('PadronAlumnos withdrawn students', () => {
     serveStudents([student({ ...withdrawn, withdrawalReason: 'Cambio de ciudad' })]);
     const user = userEvent.setup();
     renderWithProviders(<PadronAlumnos />);
-    await user.click(screen.getByRole('button', { name: 'Bajas' }));
+    await user.click(screen.getByRole('button', { name: /Bajas/ }));
 
     expect(await screen.findByText('Baja el 05/10/2026')).toBeInTheDocument();
     expect(screen.getByText('Motivo: Cambio de ciudad')).toBeInTheDocument();
@@ -238,7 +254,7 @@ describe('PadronAlumnos withdrawn students', () => {
     serveStudents([student(withdrawn)]);
     const user = userEvent.setup();
     renderWithProviders(<PadronAlumnos />);
-    await user.click(screen.getByRole('button', { name: 'Bajas' }));
+    await user.click(screen.getByRole('button', { name: /Bajas/ }));
 
     expect(await screen.findByText('Baja el 05/10/2026')).toBeInTheDocument();
     expect(screen.queryByText(/Motivo:/)).not.toBeInTheDocument();
@@ -248,7 +264,7 @@ describe('PadronAlumnos withdrawn students', () => {
 describe('PadronAlumnos new student button', () => {
   it.each([['DIRECTOR'], ['PRECEPTOR'], ['ADMINISTRATIVO']])('is visible for %s', async (role) => {
     authMock.roles = [role];
-    server.use(http.get(`${API}/students`, () => HttpResponse.json({ items: [], page: 0, size: 25, totalElements: 0 })));
+    server.use(http.get(`${API}/students`, () => HttpResponse.json({ items: [], page: 0, size: 10, totalElements: 0 })));
     renderWithProviders(<PadronAlumnos />);
 
     expect(await screen.findByRole('button', { name: 'Nuevo alumno' })).toBeInTheDocument();
@@ -259,7 +275,7 @@ describe('PadronAlumnos new student button', () => {
     server.use(http.get(`${API}/students`, () => HttpResponse.json({ items: [], page: 0, size: 25, totalElements: 0 })));
     renderWithProviders(<PadronAlumnos />);
 
-    await screen.findByText('Padrón de alumnos');
+    await screen.findByText('Padrón de alumnos del instituto.');
     expect(screen.queryByRole('button', { name: 'Nuevo alumno' })).not.toBeInTheDocument();
   });
 });

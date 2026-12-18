@@ -61,3 +61,12 @@ export function buildRequest({ student, documentType, reason, validityDays }) {
     validityDays: parseValidityDays(validityDays),
   };
 }
+
+export function validityDaysBetween(issuedAt, expiresAt) {
+  const diff = new Date(expiresAt).getTime() - new Date(issuedAt).getTime();
+  return Number.isFinite(diff) ? Math.max(0, Math.round(diff / 86_400_000)) : null;
+}
+
+export function usageOf(exception) {
+  return exception.status === 'USED' || exception.usedAt ? 'Usada' : 'Sin usar';
+}

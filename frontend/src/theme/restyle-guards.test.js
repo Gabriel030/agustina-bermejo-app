@@ -8,12 +8,15 @@ const MONEY_MONO_ALLOWED = [
   '/src/features/enrollment/components/BankAccountDetails.jsx',
   '/src/features/identity/pages/PadronAlumnos.jsx',
   '/src/features/identity/pages/GestionPersonal.jsx',
+  '/src/features/academic-structure/pages/DirectorAcademicManagement.jsx',
+  '/src/features/enrollment/pages/SolicitudesDeIngreso.jsx',
   '/src/features/evaluation/components/ClosurePrerequisitesSheet.jsx',
   '/src/features/billing/pages/AlumnoPagarTransferencia.jsx',
   '/src/features/backups/components/BackupRestoreAndDisk.jsx',
   '/src/features/backups/components/BackupTiersTable.jsx',
   '/src/features/backups/components/BackupWhatIsBackedUp.jsx',
   '/src/features/backups/components/CopyableCommand.jsx',
+  '/src/features/institution/whatsapp/WhatsAppTemplatesPanel.jsx',
 ];
 
 const MONEY_MONO_PENDING = [

@@ -86,7 +86,7 @@ describe('StaffRegularCertificates', () => {
     expect(rows.length).toBe(3);
     expect(screen.getByText('Valentina Suárez')).toBeInTheDocument();
     expect(screen.getByText('Tecnicatura en Administración')).toBeInTheDocument();
-    expect(screen.getByRole('tab', { name: /Pedidos/ })).toHaveTextContent('2');
+    expect(screen.getByRole('button', { name: /^Pedidos/ })).toHaveTextContent('2');
   });
 
   it('shows a single primary button per pending row', async () => {
@@ -190,17 +190,31 @@ describe('StaffRegularCertificates', () => {
     expect(screen.getByRole('link', { name: /Ver pagos/ })).toHaveAttribute('href', '/director/alumnos/9?view=financiero');
   });
 
-  it('lists issued certificates with their status and expiry', async () => {
+  it('splits issued certificates into Emitidas and Revocadas with counters', async () => {
     mockLists({
       certificates: [certificate(), certificate({ id: 32, studentId: 10, studentName: 'Tomás Herrera', programName: 'Tecnicatura en Seguridad e Higiene', enrollmentId: 502, status: 'REVOKED', issuedAt: '2026-09-22T09:00:00' })],
     });
     renderScreen();
 
-    await userEvent.click(screen.getByRole('tab', { name: 'Emitidas' }));
-
+    await userEvent.click(screen.getByRole('button', { name: /^Emitidas/ }));
     expect(await screen.findByText('Vigente')).toBeInTheDocument();
-    expect(screen.getByText('Revocada')).toBeInTheDocument();
+    expect(screen.queryByText('Tomás Herrera')).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /^Revocadas/ })).toHaveTextContent('1');
+
+    await userEvent.click(screen.getByRole('button', { name: /^Revocadas/ }));
+    expect(await screen.findByText('Revocada')).toBeInTheDocument();
+    expect(screen.getByText('Tomás Herrera')).toBeInTheDocument();
+  });
+
+  it('filters the list with the search box and links to emitting by exception', async () => {
+    mockLists({ requests: [request(), request({ id: 72, studentName: 'Tomás Herrera' })] });
+    renderScreen();
+
     expect(await screen.findByText('Tomás Herrera')).toBeInTheDocument();
+    await userEvent.type(screen.getByRole('searchbox', { name: 'Buscar por alumno o carrera' }), 'Tomás');
+
+    await waitFor(() => expect(screen.queryByText('Valentina Suárez')).not.toBeInTheDocument());
+    expect(screen.getByRole('link', { name: 'Emitir por excepción' })).toHaveAttribute('href', '/director/constancias-por-excepcion');
   });
 
   it('lets the director revoke a valid certificate with a reason', async () => {
@@ -214,7 +228,7 @@ describe('StaffRegularCertificates', () => {
     );
     renderScreen();
 
-    await userEvent.click(screen.getByRole('tab', { name: 'Emitidas' }));
+    await userEvent.click(screen.getByRole('button', { name: /^Emitidas/ }));
     await openRowMenu('Acciones de Valentina Suárez');
     await userEvent.click(await screen.findByRole('menuitem', { name: 'Revocar' }));
     const dialog = await screen.findByRole('dialog');
@@ -229,7 +243,7 @@ describe('StaffRegularCertificates', () => {
     mockLists({ certificates: [certificate({ status: 'EXPIRED' })] });
     renderScreen();
 
-    await userEvent.click(screen.getByRole('tab', { name: 'Emitidas' }));
+    await userEvent.click(screen.getByRole('button', { name: /^Emitidas/ }));
     await openRowMenu('Acciones de Valentina Suárez');
 
     expect(await screen.findByRole('menuitem', { name: 'Descargar PDF' })).toBeInTheDocument();
@@ -241,7 +255,7 @@ describe('StaffRegularCertificates', () => {
     mockLists();
     renderScreen();
 
-    await userEvent.click(screen.getByRole('tab', { name: 'Emitidas' }));
+    await userEvent.click(screen.getByRole('button', { name: /^Emitidas/ }));
     await openRowMenu('Acciones de Valentina Suárez');
 
     expect(await screen.findByRole('menuitem', { name: 'Copiar enlace de verificación' })).toBeInTheDocument();
@@ -253,7 +267,7 @@ describe('StaffRegularCertificates', () => {
     renderScreen();
 
     expect(await screen.findByText('No hay pedidos pendientes')).toBeInTheDocument();
-    await userEvent.click(screen.getByRole('tab', { name: 'Emitidas' }));
+    await userEvent.click(screen.getByRole('button', { name: /^Emitidas/ }));
     expect(await screen.findByText('Todavía no se emitió ninguna constancia')).toBeInTheDocument();
   });
 
@@ -262,5 +276,26 @@ describe('StaffRegularCertificates', () => {
     renderScreen();
 
     expect(await screen.findByText('No pudimos cargar los pedidos')).toBeInTheDocument();
+  });
+});
+
+describe('StaffRegularCertificates pagination', () => {
+  it('paginates the pending requests by 10 with the shown range', async () => {
+    mockLists({ requests: Array.from({ length: 30 }, (_, index) => request({ id: index + 1, studentName: `Alumno ${index + 1}` })) });
+    renderScreen();
+
+    expect(await screen.findByText('Mostrando 1–10 de 30')).toBeInTheDocument();
+    expect(screen.queryByText('Alumno 30')).not.toBeInTheDocument();
+  });
+
+  it('paginates the issued certificates by 10 with the shown range', async () => {
+    mockLists({ certificates: Array.from({ length: 30 }, (_, index) => certificate({ id: index + 1, studentName: `Egresado ${index + 1}` })) });
+    renderScreen();
+
+    await userEvent.click(await screen.findByRole('button', { name: /^Emitidas/ }));
+
+    expect(await screen.findByText('Mostrando 1–10 de 30')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: /Siguiente/ }));
+    expect(await screen.findByText('Mostrando 11–20 de 30')).toBeInTheDocument();
   });
 });

@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQueries, useQuery, useQueryClient } from '@tanstack/react-query';
 import { apiFetch } from '@/api/client';
 import { offlineQuery } from '@/api/offlineQuery';
 
@@ -14,6 +14,13 @@ function attendanceRiskQueryOptions(sectionEnrollmentId) {
     queryKey: ['me', 'section-enrollments', sectionEnrollmentId, 'attendance', 'risk'],
     queryFn: () => apiFetch(`/me/section-enrollments/${sectionEnrollmentId}/attendance/risk`),
   };
+}
+
+export function useMyFreeSectionEnrollmentIds(sectionEnrollmentIds, enabled) {
+  return useQueries({
+    queries: sectionEnrollmentIds.map((id) => ({ ...attendanceRiskQueryOptions(id), enabled })),
+    combine: (results) => sectionEnrollmentIds.filter((_, index) => results[index].data?.libre === true),
+  });
 }
 
 export function useMiAsistencia(sectionEnrollmentId, { enabled = true } = {}) {

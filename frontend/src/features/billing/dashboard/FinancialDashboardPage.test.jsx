@@ -370,7 +370,8 @@ describe('FinancialDashboardPage', () => {
     expect(billingMetricRequests(requests).every((url) => url.searchParams.get('currency') === 'ARS')).toBe(true);
 
     requests.length = 0;
-    await userEvent.click(screen.getByRole('radio', { name: 'USD' }));
+    await userEvent.click(screen.getByRole('combobox', { name: 'Moneda' }));
+    await userEvent.click(await screen.findByRole('option', { name: 'USD' }));
 
     await waitFor(() => expect(billingMetricRequests(requests).length).toBeGreaterThanOrEqual(4));
     expect(billingMetricRequests(requests).every((url) => url.searchParams.get('currency') === 'USD')).toBe(true);
@@ -399,7 +400,6 @@ describe('FinancialDashboardPage', () => {
     expect(requests.every((url) => !url.searchParams.has('programId') && !url.searchParams.has('courseId'))).toBe(true);
     expect(screen.getByText('Todas las ofertas', { selector: 'p' })).toBeInTheDocument();
 
-    await userEvent.click(screen.getByRole('button', { name: 'Filtros' }));
     requests.length = 0;
     await pickOffer('Tecnicatura en Diseño');
 
@@ -423,7 +423,6 @@ describe('FinancialDashboardPage', () => {
     renderWithProviders(<FinancialDashboardPage />, { route: '/director/financiero' });
     await screen.findByText('Pago a término', { selector: 'h3' });
 
-    await userEvent.click(screen.getByRole('button', { name: 'Filtros' }));
     await pickOffer('Curso de Fotografía');
     await waitFor(() => expect(requests.some((url) => url.searchParams.get('courseId') === '9')).toBe(true));
     requests.length = 0;
@@ -440,7 +439,6 @@ describe('FinancialDashboardPage', () => {
     renderWithProviders(<FinancialDashboardPage />, { route: '/director/financiero' });
     await screen.findByText('Pago a término', { selector: 'h3' });
 
-    await userEvent.click(screen.getByRole('button', { name: 'Filtros' }));
     await pickOffer('Tecnicatura en Diseño');
     expect(await screen.findByText('Carrera: Tecnicatura en Diseño')).toBeInTheDocument();
     expect(screen.getByText('Tecnicatura en Diseño', { selector: 'p' })).toBeInTheDocument();
@@ -461,7 +459,6 @@ describe('FinancialDashboardPage', () => {
     renderWithProviders(<FinancialDashboardPage />, { route: '/director/financiero' });
     await screen.findByText('Pago a término', { selector: 'h3' });
 
-    await userEvent.click(screen.getByRole('button', { name: 'Filtros' }));
     await pickOffer('Tecnicatura en Diseño');
     await waitFor(() => expect(requests.some((url) => url.searchParams.get('programId') === '5')).toBe(true));
 
@@ -477,7 +474,6 @@ describe('FinancialDashboardPage', () => {
     renderWithProviders(<FinancialDashboardPage />, { route: '/director/financiero' });
     await screen.findByText('Pago a término', { selector: 'h3' });
 
-    await userEvent.click(screen.getByRole('button', { name: 'Filtros' }));
     await userEvent.click(await screen.findByRole('combobox', { name: /Oferta/ }));
 
     expect(await screen.findByText('No hay carreras ni cursos cargados')).toBeInTheDocument();
@@ -488,7 +484,6 @@ describe('FinancialDashboardPage', () => {
     installOffers();
     renderWithProviders(<FinancialDashboardPage />, { route: '/director/financiero' });
     await screen.findByText('Pago a término', { selector: 'h3' });
-    await userEvent.click(screen.getByRole('button', { name: 'Filtros' }));
     await userEvent.click(await screen.findByRole('combobox', { name: /Oferta/ }));
     const search = await screen.findByPlaceholderText('Buscar carrera o curso…');
 
@@ -512,7 +507,6 @@ describe('FinancialDashboardPage', () => {
     installOffers();
     renderWithProviders(<FinancialDashboardPage />, { route: '/director/financiero' });
     await screen.findByText('Pago a término', { selector: 'h3' });
-    await userEvent.click(screen.getByRole('button', { name: 'Filtros' }));
     await userEvent.click(await screen.findByRole('combobox', { name: /Oferta/ }));
 
     await userEvent.type(await screen.findByPlaceholderText('Buscar carrera o curso…'), 'zzz');
@@ -527,7 +521,6 @@ describe('FinancialDashboardPage', () => {
     installOffers();
     renderWithProviders(<FinancialDashboardPage />, { route: '/director/financiero' });
     await screen.findByText('Pago a término', { selector: 'h3' });
-    await userEvent.click(screen.getByRole('button', { name: 'Filtros' }));
     await userEvent.click(await screen.findByRole('combobox', { name: /Oferta/ }));
     await userEvent.type(await screen.findByPlaceholderText('Buscar carrera o curso…'), 'tecni');
     requests.length = 0;
@@ -545,7 +538,6 @@ describe('FinancialDashboardPage', () => {
     installOffers();
     renderWithProviders(<FinancialDashboardPage />, { route: '/director/financiero' });
     await screen.findByText('Pago a término', { selector: 'h3' });
-    await userEvent.click(screen.getByRole('button', { name: 'Filtros' }));
     await userEvent.click(await screen.findByRole('combobox', { name: /Oferta/ }));
     await screen.findByPlaceholderText('Buscar carrera o curso…');
 
@@ -616,7 +608,7 @@ describe('FinancialDashboardPage', () => {
 
     await waitFor(() => expect(screen.getByRole('button', { name: /^Mes, / })).toHaveAttribute('aria-disabled', 'true'));
     await userEvent.hover(screen.getByRole('button', { name: /^Mes, / }));
-    expect(await screen.findByRole('tooltip')).toHaveTextContent('Todavía no hay meses con datos');
+    expect(await screen.findByRole('tooltip')).toHaveTextContent('Todavía no hay facturación emitida');
   });
 
   it('labels the cards of today as independent from the offer filter', async () => {
@@ -651,7 +643,7 @@ describe('FinancialDashboardPage', () => {
     install();
     const { unmount } = renderWithProviders(<FinancialDashboardPage />, { route: '/director/financiero' });
 
-    expect(await screen.findByText(/1\.743\.500,00/)).toBeInTheDocument();
+    expect(await screen.findByText(/1\.743\.500/)).toBeInTheDocument();
     expect(screen.getByText(/de 152/)).toBeInTheDocument();
     expect(screen.getByText('Alumnos al día')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /Configurar el cobro/ })).toBeInTheDocument();
@@ -679,10 +671,9 @@ describe('FinancialDashboardPage', () => {
     install({ debtorRequests });
     renderWithProviders(<FinancialDashboardPage />, { route: '/director/financiero' });
 
-    const open = await screen.findByRole('button', { name: 'Ana Pérez' });
+    const row = (await screen.findByText('Ana Pérez')).closest('tr');
     expect(debtorRequests.length).toBeGreaterThan(0);
-    open.focus();
-    expect(open).toHaveFocus();
+    expect(row).toHaveClass('cursor-pointer');
   });
 
   it('asks for the next page of debtors when the director clicks "Siguiente"', async () => {
@@ -690,10 +681,10 @@ describe('FinancialDashboardPage', () => {
     install({ debtorRequests, debtorPages: 2 });
     renderWithProviders(<FinancialDashboardPage />, { route: '/director/financiero' });
 
-    await screen.findByRole('button', { name: 'Ana Pérez' });
+    await screen.findByText('Ana Pérez');
     await userEvent.click(screen.getByRole('button', { name: /Siguiente/ }));
 
-    expect(await screen.findByRole('button', { name: 'Beto Gómez' })).toBeInTheDocument();
+    expect(await screen.findByText('Beto Gómez')).toBeInTheDocument();
     expect(debtorRequests.at(-1).searchParams.get('page')).toBe('1');
   });
 
@@ -701,8 +692,7 @@ describe('FinancialDashboardPage', () => {
     install({ debtorsStatus: status });
     renderWithProviders(<FinancialDashboardPage />, { route: '/director/financiero' });
 
-    const sort = await screen.findByLabelText('Ordenar por');
-    const section = sort.parentElement.parentElement.parentElement;
+    const section = await screen.findByRole('region', { name: 'Alumnos con deuda vencida' });
     expect(await within(section).findByText('No se pudo cargar')).toBeInTheDocument();
     expect(within(section).getByRole('button', { name: 'Reintentar' })).toBeInTheDocument();
     expect(screen.queryByText('Sin alumnos con deuda vencida')).not.toBeInTheDocument();

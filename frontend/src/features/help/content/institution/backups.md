@@ -17,7 +17,7 @@ Esta pantalla solo muestra el estado. No hace backups ni restaura nada: restaura
 
 ## Quién puede
 
-Director y administrador de la plataforma. Se entra desde el menú Institución (Director) o desde «Backups» (plataforma).
+Director y administrador de la plataforma. Se entra desde el menú Instituto (Director) o desde «Backups» (plataforma).
 
 ## Pasos
 

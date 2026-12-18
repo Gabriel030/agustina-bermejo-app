@@ -203,14 +203,18 @@ describe('DocenteTomarAsistencia single tab level', () => {
     expect(calls).toBe(2);
   });
 
-  it('keeps Exportar disabled with a visible reason and does not open the menu', async () => {
+  it('keeps Exportar disabled with its reason in a tooltip and does not open the menu', async () => {
     const user = userEvent.setup();
     mockApi({ history: { classDates: [], rows: [] } });
     renderPage('/docente/tomar-asistencia');
 
     const exportButton = await screen.findByRole('button', { name: 'Exportar' });
     expect(exportButton).toHaveAttribute('aria-disabled', 'true');
-    expect(screen.getByText('Elegí una comisión para exportar')).toBeInTheDocument();
+    expect(exportButton).toHaveAccessibleDescription('Elegí una comisión para exportar');
+    await user.hover(exportButton);
+    expect(await screen.findByRole('tooltip')).toHaveTextContent('Elegí una comisión para exportar');
+    expect(screen.getAllByText(/pasar lista/)).toHaveLength(1);
+    expect(screen.getByText('Elegí una comisión para pasar lista')).toBeInTheDocument();
     await user.click(exportButton);
     expect(screen.queryByRole('menu')).not.toBeInTheDocument();
     exportButton.focus();
@@ -328,6 +332,7 @@ describe('DocenteTomarAsistencia page states', () => {
     expect(await screen.findByText(/No pudimos cargar tus comisiones/)).toBeInTheDocument();
     expect(screen.queryByText('Todavía no tenés comisiones')).not.toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Reintentar' }));
-    expect(await screen.findByRole('combobox')).toHaveTextContent('Elegí una comisión');
+    expect(await screen.findByRole('combobox', { name: 'Comisión' })).toHaveTextContent('Seleccionar');
+    expect(screen.getByText('Pasá lista en tus clases y consultá la asistencia acumulada.')).toBeInTheDocument();
   });
 });

@@ -20,6 +20,11 @@
         ]
       }
     },
+    "analitica/retencion-por-cohorte": {
+      "codes": [
+        "analytics.read_cohort_retention"
+      ]
+    },
     "asistencia/en-riesgo": {
       "codes": [
         "analytics.read_attendance_risk"
@@ -68,6 +73,36 @@
     "corridas-de-facturacion": {
       "codes": [
         "billing.read_billing_runs"
+      ]
+    },
+    "crm/resumen": {
+      "codes": [
+        "enrollment.read_prospects"
+      ]
+    },
+    "crm/tablero": {
+      "codes": [
+        "enrollment.read_prospects"
+      ]
+    },
+    "crm/interesados": {
+      "codes": [
+        "enrollment.read_prospects"
+      ]
+    },
+    "crm/mis-tareas": {
+      "codes": [
+        "enrollment.read_prospects"
+      ]
+    },
+    "crm/contactos": {
+      "codes": [
+        "enrollment.read_prospects"
+      ]
+    },
+    "crm/presupuesto": {
+      "codes": [
+        "crm.read_budget"
       ]
     },
     "descuentos": {
@@ -146,6 +181,16 @@
     "personal": {
       "codes": [
         "identity.read_staff"
+      ]
+    },
+    "reportes": {
+      "codes": [
+        "reports.read"
+      ]
+    },
+    "reportes/matriz-de-estados": {
+      "codes": [
+        "reports.read_status_matrix"
       ]
     },
     "plantilla-de-certificados": {

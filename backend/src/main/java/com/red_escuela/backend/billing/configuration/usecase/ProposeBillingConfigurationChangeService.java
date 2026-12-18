@@ -28,7 +28,7 @@ public class ProposeBillingConfigurationChangeService implements ProposeBillingC
     @Override
     public BillingOperationOutcome<ConfigurationVersion> proposeChange(ConfigurationTopic topic, ConfigurationValues values, LocalDate effectiveFrom, String changeReason) {
         ChangeBillingConfigurationCommand command = new ChangeBillingConfigurationCommand(topic, values, effectiveFrom, changeReason,
-                actorResolver.currentPersonId(), actorResolver.currentActorIsDirector());
+                actorResolver.currentPersonId(), actorResolver.currentActorIsDirectorOrSubdirector());
         return pipeline.runOperation(operation, command);
     }
 }

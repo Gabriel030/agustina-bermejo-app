@@ -5,6 +5,7 @@ import { Skeleton } from '@/components/Skeleton';
 import { EmptyState } from '@/components/EmptyState';
 import { LoadErrorState } from '@/components/LoadErrorState';
 import { StatusPill } from '@/components/StatusPill';
+import { ReadOnlyNotice } from '@/components/ReadOnlyNotice';
 import { Button } from '@/components/ui/button';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
@@ -201,9 +202,9 @@ export function EquivalencesSection({ programEnrollmentId, readOnlyNotice = fals
         <h2 id="equivalences-title" className="font-heading text-size-16 font-bold text-ink">
           Equivalencias
         </h2>
-        {readOnlyNotice && <StatusPill tone="neutral" icon={Eye}>Solo lectura</StatusPill>}
         {actions?.visible && !compact && <EquivalenceRecordButton actions={actions} />}
       </div>
+      {readOnlyNotice && <ReadOnlyNotice>Podés ver las equivalencias, pero no registrarlas.</ReadOnlyNotice>}
       {isLoading ? (
         <div role="status" className="flex flex-col gap-2" aria-busy="true" aria-label="Cargando equivalencias">
           <Skeleton className="h-12" />

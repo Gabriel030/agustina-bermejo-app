@@ -20,6 +20,7 @@ import { NewsCarousel } from '@/features/news';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { Bell } from 'lucide-react';
 import { StudentHomeIdentity } from '@/features/workspace/components/StudentHomeIdentity';
+import { StudentRegularityNotice } from '@/features/workspace/components/StudentRegularityNotice';
 import { StudentHomeKpis } from '@/features/workspace/components/StudentHomeKpis';
 import { StudentCurrentSubjects } from '@/features/workspace/components/StudentCurrentSubjects';
 import { UpcomingEventsCard } from '@/features/workspace/components/UpcomingEventsCard';
@@ -212,7 +213,14 @@ export function AlumnoInicio() {
           <LoadErrorState distinguishForbidden error={home.enrollments.error} resource="tus datos" onRetry={home.enrollments.refetch} />
         ) : (
           <>
-            <StudentHomeIdentity user={usuario} program={home.program} regularityView={home.regularityView} isLoading={identityLoading} />
+            <StudentHomeIdentity
+              user={usuario}
+              program={home.program}
+              regularityView={home.regularityView}
+              paymentsUpToDate={modules.billingEnabled && standing.data?.standing === 'AL_DIA'}
+              isLoading={identityLoading}
+            />
+            <StudentRegularityNotice notice={home.notRegularNotice} />
             <StudentHomeKpis
               activeCount={home.activeCount}
               progress={home.progress.data}
@@ -262,7 +270,7 @@ export function AlumnoInicio() {
               <LoadErrorState bare distinguishForbidden error={errorDeNovedades} resource="las novedades" onRetry={refetchNovedades} />
             ) : novedades.length === 0 ? (
               <EmptyState
-                icon="🔔"
+                icon={Bell}
                 title="Todavía no hay novedades"
                 description="Acá vas a ver avisos de tus docentes y recordatorios de tu institución."
               />

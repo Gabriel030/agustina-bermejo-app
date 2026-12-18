@@ -1,27 +1,31 @@
 import { useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { Search, Plus, ChevronRight, GlobeOff } from 'lucide-react';
+import { ChevronRight, GlobeOff, Plus } from 'lucide-react';
 import { toast } from '@/components/ui/toast-store';
 import ConfirmActionDialog from '@/components/ConfirmActionDialog';
 import { PageContainer } from '@/components/PageContainer';
 import { Card } from '@/components/Card';
-import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
-import { Input } from '@/components/ui/input';
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Button } from '@/components/ui/button';
+import { Buscador } from '@/components/Buscador';
+import { KpiFilterChip } from '@/components/KpiFilterChip';
+import { KpiSegmentedGroup } from '@/components/KpiSegmentedGroup';
 import { StatusPill } from '@/components/StatusPill';
 import { Skeleton } from '@/components/Skeleton';
 import { EmptyState } from '@/components/EmptyState';
 import { LoadErrorState } from '@/components/LoadErrorState';
 import { DataTable } from '@/components/table/DataTable';
+import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { matchesSearch } from '@/lib/catalog';
 import { TEACHING_MODE_LABELS } from '@/lib/teachingMode';
 import { AcademicManagementHome } from '@/features/academic-structure/components/AcademicManagementHome';
-import SubjectLifecycleAction from '@/features/academic-structure/components/SubjectLifecycleAction';
-import { useSubjects } from '@/features/academic-structure/hooks/useSubjects';
+import { useSubjects, useSubjectStatusCounts } from '@/features/academic-structure/hooks/useSubjects';
+import { NO_PROGRAM_LABEL } from '@/features/academic-structure/lib/subjectBank';
 import { usePrograms, useSetProgramCatalogVisibility } from '@/features/academic-structure/hooks/usePrograms';
 import { useCourses, useSetCourseCatalogVisibility } from '@/features/academic-structure/hooks/useCourses';
 
 const SUBJECTS_PAGE_SIZE = 10;
+const SUBJECTS_COMPACT_PAGE_SIZE = 5;
 
 const SUBJECT_TABS = [
   { id: 'ACTIVE', label: 'Activas' },
@@ -44,11 +48,6 @@ const PROGRAM_STATUS_CONFIG = {
   INACTIVE: { label: 'Inactiva', tone: 'neutral' },
 };
 
-const GRADE_MODE_LABELS = {
-  NUMERIC: 'Numérica',
-  PASS_FAIL: 'Aprobado / Desaprobado',
-};
-
 const LEVEL_LABELS = {
   UNDERGRADUATE: 'Pregrado',
   BACHELOR: 'De grado',
@@ -68,15 +67,16 @@ function buildSubjectColumns() {
       id: 'code',
       header: 'Código',
       accessorKey: 'code',
+      meta: { filterable: true, filterType: 'text', filterTitle: 'Código' },
       cell: ({ row }) => (
         <span className="text-size-12 font-bold uppercase tracking-widest text-ink-faint">{row.original.code}</span>
       ),
     },
     {
       id: 'name',
-      header: 'Nombre',
+      header: 'Materia',
       accessorKey: 'name',
-      meta: { cardTitle: true },
+      meta: { cardTitle: true, filterable: true, filterType: 'text', filterTitle: 'Materia' },
       cell: ({ row }) => (
         <div className="min-w-0">
           <Link
@@ -92,37 +92,37 @@ function buildSubjectColumns() {
       ),
     },
     {
-      id: 'weeklyHours',
-      header: 'Horas semanales',
-      accessorFn: (subject) => (subject.weeklyHours ?? 0) + (subject.weeklyHoursLab ?? 0),
-      meta: { align: 'right' },
+      id: 'program',
+      header: 'Carrera',
+      accessorFn: (subject) => (subject.programNames?.length ? subject.programNames.join(', ') : NO_PROGRAM_LABEL),
+      meta: { filterable: true, filterTitle: 'Carrera' },
+      cell: ({ row }) =>
+        row.original.programNames?.length ? (
+          <span className="text-ink-soft">{row.original.programNames.join(', ')}</span>
+        ) : (
+          <span className="text-ink-faint">{NO_PROGRAM_LABEL}</span>
+        ),
     },
     {
-      id: 'gradeMode',
-      header: 'Calificación',
-      accessorKey: 'gradeMode',
-      enableColumnFilter: true,
-      meta: {
-        filterable: true,
-        filterTitle: 'Calificación',
-        filterLabel: (value) => GRADE_MODE_LABELS[value] ?? value,
-      },
-      cell: ({ row }) => GRADE_MODE_LABELS[row.original.gradeMode] ?? '—',
+      id: 'weeklyHours',
+      header: 'Horas',
+      accessorFn: (subject) => (subject.weeklyHours ?? 0) + (subject.weeklyHoursLab ?? 0),
+      meta: { align: 'right', filterable: true, filterType: 'select', filterTitle: 'Horas', filterLabel: (value) => `${value} h` },
     },
     {
       id: 'status',
       header: 'Estado',
       accessorKey: 'status',
+      meta: {
+        filterable: true,
+        filterType: 'select',
+        filterTitle: 'Estado',
+        filterLabel: (value) => SUBJECT_STATUS_CONFIG[value]?.label ?? value,
+      },
       cell: ({ row }) => {
         const cfg = SUBJECT_STATUS_CONFIG[row.original.status] ?? { label: row.original.status, tone: 'neutral' };
         return <StatusPill tone={cfg.tone}>{cfg.label}</StatusPill>;
       },
-    },
-    {
-      id: 'actions',
-      header: '',
-      enableSorting: false,
-      cell: ({ row }) => <SubjectLifecycleAction subject={row.original} />,
     },
   ];
 }
@@ -131,6 +131,7 @@ const SUBJECT_COLUMNS = buildSubjectColumns();
 
 function SubjectList({ status, search, navigate }) {
   const { data, isLoading, isError, refetch } = useSubjects(status);
+  const isCompactViewport = useMediaQuery('(max-width: 767px)');
 
   const filtered = (data ?? []).filter(
     (s) => !search || matchesSearch(s.name, search) || matchesSearch(s.code, search),
@@ -146,7 +147,7 @@ function SubjectList({ status, search, navigate }) {
       isLoading={isLoading}
       onRowClick={(subject) => navigate(`/administrativo/gestion-academica/${subject.id}`)}
       initialSorting={[{ id: 'name', desc: false }]}
-      pageSize={SUBJECTS_PAGE_SIZE}
+      pageSize={isCompactViewport ? SUBJECTS_COMPACT_PAGE_SIZE : SUBJECTS_PAGE_SIZE}
       emptyState={
         <EmptyState
           title="Sin resultados"
@@ -154,6 +155,27 @@ function SubjectList({ status, search, navigate }) {
         />
       }
     />
+  );
+}
+
+function SubjectBank({ activeTab, search, onTabChange, navigate }) {
+  const statusCounts = useSubjectStatusCounts(SUBJECT_TABS.map((tab) => tab.id));
+  return (
+    <div className="flex flex-col gap-3">
+      <KpiSegmentedGroup label="Filtrar materias por estado">
+        {SUBJECT_TABS.map((tab) => (
+          <KpiFilterChip
+            key={tab.id}
+            variant="segmented"
+            label={tab.label}
+            count={statusCounts[tab.id]}
+            pressed={activeTab === tab.id}
+            onClick={() => onTabChange(tab.id)}
+          />
+        ))}
+      </KpiSegmentedGroup>
+      <SubjectList status={activeTab} search={search} navigate={navigate} />
+    </div>
   );
 }
 
@@ -448,16 +470,26 @@ function ProgramList({ search, navigate }) {
   );
 }
 
+const PUBLISHED_OFFER_KINDS = [
+  { id: 'carreras', label: 'Carreras publicadas' },
+  { id: 'cursos', label: 'Cursos publicados' },
+];
+
 function OfertaAcademica({ navigate }) {
   const [ofertaTab, setOfertaTab] = useState('carreras');
   return (
     <div className="flex flex-col gap-4">
-      <Tabs value={ofertaTab} onValueChange={setOfertaTab}>
-        <TabsList variant="line">
-          <TabsTrigger value="carreras">Carreras publicadas</TabsTrigger>
-          <TabsTrigger value="cursos">Cursos publicados</TabsTrigger>
-        </TabsList>
-      </Tabs>
+      <KpiSegmentedGroup label="Tipo de oferta publicada">
+        {PUBLISHED_OFFER_KINDS.map((kind) => (
+          <KpiFilterChip
+            key={kind.id}
+            variant="segmented"
+            label={kind.label}
+            pressed={ofertaTab === kind.id}
+            onClick={() => setOfertaTab(kind.id)}
+          />
+        ))}
+      </KpiSegmentedGroup>
       {ofertaTab === 'carreras' ? (
         <PublishedProgramList navigate={navigate} />
       ) : (
@@ -487,74 +519,40 @@ export function AdministrativoSubjects() {
     setSearch('');
   }
 
-  const accionBoton =
-    section === 'carreras' ? (
-      <Button variant="primary" onClick={() => navigate('/administrativo/gestion-academica/carreras/nueva')}>
-        <Plus className="mr-2 h-4 w-4" />
-        Nueva carrera
-      </Button>
-    ) : section === 'cursos' ? (
-      <Button variant="primary" onClick={() => navigate('/administrativo/gestion-academica/cursos/nueva')}>
-        <Plus className="mr-2 h-4 w-4" />
-        Nuevo curso
-      </Button>
-    ) : section === 'oferta' ? null : (
-      <Button variant="primary" onClick={() => navigate('/administrativo/gestion-academica/nueva')}>
-        <Plus className="mr-2 h-4 w-4" />
-        Nueva materia
-      </Button>
-    );
+  const searchPlaceholder = section === 'carreras' ? 'Buscar por nombre…' : 'Buscar por nombre o código…';
 
   return (
-    <PageContainer title="Gestión académica" action={accionBoton}>
+    <PageContainer
+      title="Gestión académica"
+      description="Materias, carreras, cursos y cohortes del instituto."
+    >
       <AcademicManagementHome onViewAllPublishedPrograms={() => handleSectionChange('oferta')} />
-      <Card className="p-4">
-        <div className="mb-4 flex flex-col gap-3">
-          <Tabs value={section} onValueChange={handleSectionChange}>
-            <TabsList variant="line">
-              <TabsTrigger value="materias">Banco de materias</TabsTrigger>
-              <TabsTrigger value="carreras">Carreras</TabsTrigger>
-              <TabsTrigger value="cursos">Cursos</TabsTrigger>
-              <TabsTrigger value="oferta">Oferta académica</TabsTrigger>
-            </TabsList>
-          </Tabs>
-          {section !== 'oferta' && (
-            <div className="relative">
-              <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-faint" />
-              <Input
-                aria-label="Buscar"
-                placeholder={section === 'carreras' ? 'Buscar por nombre…' : 'Buscar por nombre o código…'}
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                className="pl-9"
-              />
-            </div>
-          )}
-        </div>
-
-        {section === 'oferta' ? (
-          <OfertaAcademica navigate={navigate} />
-        ) : section === 'cursos' ? (
-          <CourseList search={search} navigate={navigate} />
-        ) : section === 'carreras' ? (
-          <ProgramList search={search} navigate={navigate} />
-        ) : (
-          <Tabs value={activeTab} onValueChange={handleTabChange}>
-            <TabsList variant="line" className="mb-4">
-              {SUBJECT_TABS.map((t) => (
-                <TabsTrigger key={t.id} value={t.id}>
-                  {t.label}
-                </TabsTrigger>
-              ))}
-            </TabsList>
-            {SUBJECT_TABS.map((t) => (
-              <TabsContent key={t.id} value={t.id}>
-                <SubjectList status={t.id} search={search} navigate={navigate} />
-              </TabsContent>
-            ))}
-          </Tabs>
+      <div className="flex flex-col gap-4">
+        <Tabs value={section} onValueChange={handleSectionChange}>
+          <TabsList variant="line">
+            <TabsTrigger value="materias">Banco de materias</TabsTrigger>
+            <TabsTrigger value="carreras">Carreras</TabsTrigger>
+            <TabsTrigger value="cursos">Cursos</TabsTrigger>
+            <TabsTrigger value="oferta">Oferta académica</TabsTrigger>
+          </TabsList>
+        </Tabs>
+        {section !== 'oferta' && (
+          <Buscador value={search} onChange={setSearch} placeholder={searchPlaceholder} ariaLabel="Buscar" />
         )}
-      </Card>
+        {section === 'materias' ? (
+          <SubjectBank activeTab={activeTab} search={search} onTabChange={handleTabChange} navigate={navigate} />
+        ) : (
+          <Card className="p-4">
+            {section === 'oferta' ? (
+              <OfertaAcademica navigate={navigate} />
+            ) : section === 'cursos' ? (
+              <CourseList search={search} navigate={navigate} />
+            ) : (
+              <ProgramList search={search} navigate={navigate} />
+            )}
+          </Card>
+        )}
+      </div>
     </PageContainer>
   );
 }

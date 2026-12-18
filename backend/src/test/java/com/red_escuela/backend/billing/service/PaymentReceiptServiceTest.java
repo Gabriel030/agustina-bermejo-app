@@ -216,7 +216,7 @@ class PaymentReceiptServiceTest extends AbstractIntegrationTest {
         assertThat(receipt.getStatus()).isEqualTo(BankTransferReceiptStatus.PENDING_REVIEW);
         assertThatInvoice(invoiceRepository.findById(invoice.getId()).orElseThrow()).isPending();
 
-        rejectPaymentReceiptUseCase.reject(receipt.getId(), "Limpieza de test", admin);
+        rejectPaymentReceiptUseCase.reject(receipt.getId(), "Limpieza de test", admin.getId());
     }
 
     @Test
@@ -230,7 +230,7 @@ class PaymentReceiptServiceTest extends AbstractIntegrationTest {
         assertThatThrownBy(() -> uploadPaymentReceiptUseCase.upload(invoice.getId(), student.getId(), receiptFile()))
                 .isInstanceOf(PaymentReceiptAlreadyPendingException.class);
 
-        rejectPaymentReceiptUseCase.reject(receipt.getId(), "Limpieza de test", admin);
+        rejectPaymentReceiptUseCase.reject(receipt.getId(), "Limpieza de test", admin.getId());
     }
 
     @Test
@@ -241,7 +241,7 @@ class PaymentReceiptServiceTest extends AbstractIntegrationTest {
         Invoice invoice = persistInvoice(enrollment, ars(10000), InvoicePaymentStatus.PENDING);
         BankTransferReceipt receipt = uploadPaymentReceiptUseCase.upload(invoice.getId(), student.getId(), receiptFile());
 
-        BankTransferReceipt approved = approvePaymentReceiptUseCase.approve(receipt.getId(), admin, PaymentVerification.none());
+        BankTransferReceipt approved = approvePaymentReceiptUseCase.approve(receipt.getId(), admin.getId(), PaymentVerification.none());
 
         assertThat(approved.getStatus()).isEqualTo(BankTransferReceiptStatus.APPROVED);
         assertThatInvoice(invoiceRepository.findById(invoice.getId()).orElseThrow()).isPaid();
@@ -256,7 +256,7 @@ class PaymentReceiptServiceTest extends AbstractIntegrationTest {
         Invoice invoice = persistInvoice(enrollment, ars(10000), InvoicePaymentStatus.PENDING);
         BankTransferReceipt receipt = uploadPaymentReceiptUseCase.upload(invoice.getId(), student.getId(), receiptFile());
 
-        BankTransferReceipt approved = approvePaymentReceiptUseCase.approve(receipt.getId(), admin, PaymentVerification.none());
+        BankTransferReceipt approved = approvePaymentReceiptUseCase.approve(receipt.getId(), admin.getId(), PaymentVerification.none());
 
         Long paymentId = approved.getPaymentId();
         assertThat(paymentId).isNotNull();
@@ -281,9 +281,9 @@ class PaymentReceiptServiceTest extends AbstractIntegrationTest {
         CourseEnrollment enrollment = persistCourseEnrollment(student);
         Invoice invoice = persistInvoice(enrollment, ars(10000), InvoicePaymentStatus.PENDING);
         BankTransferReceipt receipt = uploadPaymentReceiptUseCase.upload(invoice.getId(), student.getId(), receiptFile());
-        approvePaymentReceiptUseCase.approve(receipt.getId(), admin, PaymentVerification.none());
+        approvePaymentReceiptUseCase.approve(receipt.getId(), admin.getId(), PaymentVerification.none());
 
-        assertThatThrownBy(() -> approvePaymentReceiptUseCase.approve(receipt.getId(), admin, PaymentVerification.none())).isInstanceOf(com.red_escuela.backend.billing.payment.exception.PaymentReceiptAlreadyReviewedException.class);
+        assertThatThrownBy(() -> approvePaymentReceiptUseCase.approve(receipt.getId(), admin.getId(), PaymentVerification.none())).isInstanceOf(com.red_escuela.backend.billing.payment.exception.PaymentReceiptAlreadyReviewedException.class);
 
         Long accountId = invoiceRepository.findById(invoice.getId()).orElseThrow().getStudentCurrentAccountId();
         assertThat(jdbcTemplate.queryForObject("select count(*) from payment where student_current_account_id = ?", Long.class, accountId)).isEqualTo(1L);
@@ -306,11 +306,11 @@ class PaymentReceiptServiceTest extends AbstractIntegrationTest {
         List<Future<BankTransferReceipt>> attempts = List.of(
                 executor.submit(() -> {
                     start.await();
-                    return approvePaymentReceiptUseCase.approve(receipt.getId(), admin1, PaymentVerification.none());
+                    return approvePaymentReceiptUseCase.approve(receipt.getId(), admin1.getId(), PaymentVerification.none());
                 }),
                 executor.submit(() -> {
                     start.await();
-                    return approvePaymentReceiptUseCase.approve(receipt.getId(), admin2, PaymentVerification.none());
+                    return approvePaymentReceiptUseCase.approve(receipt.getId(), admin2.getId(), PaymentVerification.none());
                 }));
         start.countDown();
         int approvals = 0;
@@ -340,14 +340,14 @@ class PaymentReceiptServiceTest extends AbstractIntegrationTest {
         Invoice invoice = persistInvoice(enrollment, ars(10000), InvoicePaymentStatus.PENDING);
         BankTransferReceipt receipt = uploadPaymentReceiptUseCase.upload(invoice.getId(), student.getId(), receiptFile());
 
-        BankTransferReceipt rejected = rejectPaymentReceiptUseCase.reject(receipt.getId(), "Comprobante ilegible", admin);
+        BankTransferReceipt rejected = rejectPaymentReceiptUseCase.reject(receipt.getId(), "Comprobante ilegible", admin.getId());
         assertThat(rejected.getStatus()).isEqualTo(BankTransferReceiptStatus.REJECTED);
         assertThat(rejected.getRejectionReason()).isEqualTo("Comprobante ilegible");
 
         BankTransferReceipt retry = uploadPaymentReceiptUseCase.upload(invoice.getId(), student.getId(), receiptFile());
         assertThat(retry.getStatus()).isEqualTo(BankTransferReceiptStatus.PENDING_REVIEW);
 
-        rejectPaymentReceiptUseCase.reject(retry.getId(), "Limpieza de test", admin);
+        rejectPaymentReceiptUseCase.reject(retry.getId(), "Limpieza de test", admin.getId());
     }
 
     @Test
@@ -377,12 +377,12 @@ class PaymentReceiptServiceTest extends AbstractIntegrationTest {
         Callable<BankTransferReceipt> intentoAprobar = () -> {
             listos.countDown();
             arranca.await();
-            return approvePaymentReceiptUseCase.approve(receipt.getId(), admin1, PaymentVerification.none());
+            return approvePaymentReceiptUseCase.approve(receipt.getId(), admin1.getId(), PaymentVerification.none());
         };
         Callable<BankTransferReceipt> intentoRechazar = () -> {
             listos.countDown();
             arranca.await();
-            return rejectPaymentReceiptUseCase.reject(receipt.getId(), "Comprobante ilegible", admin2);
+            return rejectPaymentReceiptUseCase.reject(receipt.getId(), "Comprobante ilegible", admin2.getId());
         };
 
         Future<BankTransferReceipt> resultadoAprobar = executor.submit(intentoAprobar);
@@ -440,7 +440,7 @@ class PaymentReceiptServiceTest extends AbstractIntegrationTest {
 
         assertThat(ownReceipts).extracting(BankTransferReceipt::getId).contains(receipt.getId());
 
-        rejectPaymentReceiptUseCase.reject(receipt.getId(), "Limpieza de test", admin);
+        rejectPaymentReceiptUseCase.reject(receipt.getId(), "Limpieza de test", admin.getId());
     }
 
     private List<Notification> notificationsOf(Student student) {
@@ -455,7 +455,7 @@ class PaymentReceiptServiceTest extends AbstractIntegrationTest {
         Invoice invoice = persistInvoice(enrollment, ars(10000), InvoicePaymentStatus.PENDING);
         BankTransferReceipt receipt = uploadPaymentReceiptUseCase.upload(invoice.getId(), student.getId(), receiptFile());
 
-        rejectPaymentReceiptUseCase.reject(receipt.getId(), "El importe no coincide con la cuota", admin);
+        rejectPaymentReceiptUseCase.reject(receipt.getId(), "El importe no coincide con la cuota", admin.getId());
 
         AsyncNotifications.awaitAsserted(() -> assertThat(notificationsOf(student))
                 .filteredOn(notification -> notification.getType() == NotificationType.PAYMENT_RECEIPT_REJECTED)
@@ -471,7 +471,7 @@ class PaymentReceiptServiceTest extends AbstractIntegrationTest {
         Invoice invoice = persistInvoice(enrollment, ars(10000), InvoicePaymentStatus.PENDING);
         BankTransferReceipt receipt = uploadPaymentReceiptUseCase.upload(invoice.getId(), student.getId(), receiptFile());
 
-        approvePaymentReceiptUseCase.approve(receipt.getId(), admin, PaymentVerification.none());
+        approvePaymentReceiptUseCase.approve(receipt.getId(), admin.getId(), PaymentVerification.none());
 
         AsyncNotifications.awaitAsserted(() -> assertThat(notificationsOf(student))
                 .extracting(Notification::getType)
@@ -490,7 +490,7 @@ class PaymentReceiptServiceTest extends AbstractIntegrationTest {
         Invoice invoice = persistInvoice(enrollment, ars(10000), InvoicePaymentStatus.PENDING);
         BankTransferReceipt receipt = uploadPaymentReceiptUseCase.upload(invoice.getId(), student.getId(), receiptFile());
 
-        BankTransferReceipt approved = approvePaymentReceiptUseCase.approve(receipt.getId(), admin, PaymentVerification.none());
+        BankTransferReceipt approved = approvePaymentReceiptUseCase.approve(receipt.getId(), admin.getId(), PaymentVerification.none());
 
         assertThat(approved.getStatus()).isEqualTo(BankTransferReceiptStatus.APPLIED_TO_DEBT);
         assertThatInvoice(invoiceRepository.findById(older.getId()).orElseThrow()).isPaid();
@@ -500,7 +500,42 @@ class PaymentReceiptServiceTest extends AbstractIntegrationTest {
         assertThat(notificationsOf(student)).extracting(Notification::getType).doesNotContain(NotificationType.PAYMENT_RECEIPT_APPROVED);
         BankTransferReceipt second = uploadPaymentReceiptUseCase.upload(invoice.getId(), student.getId(), receiptFile());
         assertThat(second.getStatus()).isEqualTo(BankTransferReceiptStatus.PENDING_REVIEW);
-        rejectPaymentReceiptUseCase.reject(second.getId(), "Limpieza de test", admin);
+        rejectPaymentReceiptUseCase.reject(second.getId(), "Limpieza de test", admin.getId());
+    }
+
+    @Test
+    @Tag("D-081")
+    void approvingAReceiptRecordsTheReviewerPersonIdOnTheReceiptAndOnThePaymentItGenerates() {
+        Person admin = persistPerson("admin.reviewerid.a." + System.nanoTime());
+        Student student = persistStudent("97081001");
+        Invoice invoice = persistInvoice(persistCourseEnrollment(student), ars(10000), InvoicePaymentStatus.PENDING);
+        BankTransferReceipt receipt = uploadPaymentReceiptUseCase.upload(invoice.getId(), student.getId(), receiptFile());
+
+        BankTransferReceipt approved = approvePaymentReceiptUseCase.approve(receipt.getId(), admin.getId(), PaymentVerification.none());
+
+        BankTransferReceipt reloaded = bankTransferReceiptRepository.findById(approved.getId()).orElseThrow();
+        assertThat(reloaded.getReviewedByPersonId()).isEqualTo(admin.getId());
+        assertThat(reloaded.getReviewedAt()).isNotNull();
+        assertThat(reloaded.getStatus()).isEqualTo(BankTransferReceiptStatus.APPROVED);
+        assertThat(jdbcTemplate.queryForObject("select reviewed_by_person_id from payment where id = ?", Long.class, reloaded.getPaymentId())).isEqualTo(admin.getId());
+        assertThat(jdbcTemplate.queryForObject("select reviewed_by_id from bank_transfer_receipt where id = ?", Long.class, reloaded.getId())).isEqualTo(admin.getId());
+    }
+
+    @Test
+    @Tag("D-081")
+    void rejectingAReceiptRecordsTheReviewerPersonIdAndKeepsTheInvoicePending() {
+        Person admin = persistPerson("admin.reviewerid.r." + System.nanoTime());
+        Student student = persistStudent("97081002");
+        Invoice invoice = persistInvoice(persistCourseEnrollment(student), ars(10000), InvoicePaymentStatus.PENDING);
+        BankTransferReceipt receipt = uploadPaymentReceiptUseCase.upload(invoice.getId(), student.getId(), receiptFile());
+
+        BankTransferReceipt rejected = rejectPaymentReceiptUseCase.reject(receipt.getId(), "Comprobante ilegible", admin.getId());
+
+        BankTransferReceipt reloaded = bankTransferReceiptRepository.findById(rejected.getId()).orElseThrow();
+        assertThat(reloaded.getReviewedByPersonId()).isEqualTo(admin.getId());
+        assertThat(reloaded.getStatus()).isEqualTo(BankTransferReceiptStatus.REJECTED);
+        assertThat(reloaded.getRejectionReason()).isEqualTo("Comprobante ilegible");
+        assertThatInvoice(invoiceRepository.findById(invoice.getId()).orElseThrow()).isPending();
     }
 
     @Test
@@ -512,7 +547,7 @@ class PaymentReceiptServiceTest extends AbstractIntegrationTest {
         Invoice invoice = persistInvoice(enrollment, ars(10000), InvoicePaymentStatus.PENDING);
         BankTransferReceipt receipt = uploadPaymentReceiptUseCase.upload(invoice.getId(), student.getId(), receiptFile());
 
-        BankTransferReceipt approved = approvePaymentReceiptUseCase.approve(receipt.getId(), admin, PaymentVerification.none());
+        BankTransferReceipt approved = approvePaymentReceiptUseCase.approve(receipt.getId(), admin.getId(), PaymentVerification.none());
 
         assertThat(approved.getStatus()).isEqualTo(BankTransferReceiptStatus.APPROVED);
         assertThatInvoice(invoiceRepository.findById(invoice.getId()).orElseThrow()).isPaid();
@@ -530,12 +565,12 @@ class PaymentReceiptServiceTest extends AbstractIntegrationTest {
         BankTransferReceipt receipt = uploadPaymentReceiptUseCase.upload(invoice.getId(), student.getId(), receiptFile());
         BillingTestFixtures.payInvoiceInFull(invoice);
 
-        assertThatThrownBy(() -> approvePaymentReceiptUseCase.approve(receipt.getId(), admin, PaymentVerification.none()))
+        assertThatThrownBy(() -> approvePaymentReceiptUseCase.approve(receipt.getId(), admin.getId(), PaymentVerification.none()))
                 .isInstanceOf(InvoiceNotPayableException.class);
         assertThat(bankTransferReceiptRepository.findById(receipt.getId()).orElseThrow().getStatus())
                 .isEqualTo(BankTransferReceiptStatus.PENDING_REVIEW);
 
-        rejectPaymentReceiptUseCase.reject(receipt.getId(), "Limpieza de test", admin);
+        rejectPaymentReceiptUseCase.reject(receipt.getId(), "Limpieza de test", admin.getId());
     }
 
     @Test

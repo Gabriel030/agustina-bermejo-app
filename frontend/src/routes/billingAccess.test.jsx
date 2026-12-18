@@ -17,7 +17,7 @@ describe('billing screen access by role', () => {
 
   it('keeps the administrative menu order untouched', () => {
     expect(ROLE_CONFIG.administrativo.pages).toEqual([
-      'inicio', 'alumnos', 'personal', 'solicitudes-de-ingreso', 'inscripciones/listas-de-espera', 'mesas-de-examen', 'cierres-de-comision', 'facturacion', 'simulador-de-cuota', 'descuentos', 'precios', 'recordatorios-de-pago', 'medios-de-pago', 'corridas-de-facturacion', 'emision-mensual', 'aprobaciones', 'egresos-por-verificar', 'egresos', 'plantilla-de-certificados', 'firmantes', 'financiero', 'constancias', 'constancias-por-excepcion', 'solicitudes-de-asistencia', 'asistencia/en-riesgo', 'gestion-academica', 'preceptores', 'periodos', 'feriados', 'comunicaciones', 'invitaciones',
+      'inicio', 'alumnos', 'personal', 'solicitudes-de-ingreso', 'inscripciones/listas-de-espera', 'crm/resumen', 'crm/tablero', 'crm/interesados', 'crm/mis-tareas', 'crm/contactos', 'crm/presupuesto', 'mesas-de-examen', 'cierres-de-comision', 'facturacion', 'simulador-de-cuota', 'descuentos', 'precios', 'recordatorios-de-pago', 'medios-de-pago', 'corridas-de-facturacion', 'emision-mensual', 'aprobaciones', 'egresos-por-verificar', 'egresos', 'plantilla-de-certificados', 'firmantes', 'financiero', 'constancias', 'constancias-por-excepcion', 'reportes', 'solicitudes-de-asistencia', 'asistencia/en-riesgo', 'analitica/retencion-por-cohorte', 'gestion-academica', 'preceptores', 'periodos', 'feriados', 'comunicaciones', 'invitaciones',
     ]);
   });
 });

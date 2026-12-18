@@ -128,74 +128,8 @@ describe('AcademicManagementHome', () => {
     });
     renderHome();
 
-    await screen.findByText('Próximos eventos');
+    await screen.findByText('Acciones frecuentes');
     expect(screen.queryByRole('status')).not.toBeInTheDocument();
-  });
-
-  it('lists only events inside the next eight weeks in ascending order linking to the cohorts tab', async () => {
-    mockManagementData({
-      programs: [program({ id: 7, name: 'Licenciatura' }), program({ id: 8, name: 'Tecnicatura' })],
-      cohortsByProgram: {
-        7: [
-          cohort({ id: 1, admissionEnd: '2026-12-21', cursadaStart: '2027-03-02' }),
-          cohort({ id: 2, admissionEnd: '2026-11-04', cursadaStart: '2026-12-31' }),
-        ],
-        8: [
-          cohort({ id: 3, admissionEnd: '2026-11-16', cursadaStart: '2027-01-01' }),
-          cohort({ id: 4, admissionEnd: '2026-11-05', cursadaStart: '2027-06-01' }),
-        ],
-      },
-    });
-    renderHome();
-
-    const items = within(await screen.findByRole('list')).getAllByRole('listitem');
-    expect(items.map((item) => item.textContent)).toEqual([
-      expect.stringContaining('05NOV'),
-      expect.stringContaining('16NOV'),
-      expect.stringContaining('21DIC'),
-      expect.stringContaining('31DIC'),
-    ]);
-    expect(items[1]).toHaveTextContent('Cierre de admisión');
-    expect(items[1]).toHaveTextContent('Tecnicatura');
-    expect(items[3]).toHaveTextContent('Inicio de cursada');
-    expect(within(items[1]).getByRole('link')).toHaveAttribute('href', `${ROUTE}/carreras/8?tab=cohortes`);
-    expect(within(items[2]).getByRole('link')).toHaveAttribute('href', `${ROUTE}/carreras/7?tab=cohortes`);
-  });
-
-  it('shows at most eight events and reveals the rest with Ver todo', async () => {
-    const cohorts = Array.from({ length: 10 }, (_, index) =>
-      cohort({ id: index + 1, admissionEnd: `2026-11-${String(10 + index).padStart(2, '0')}`, cursadaStart: '2027-06-01' }),
-    );
-    mockManagementData({ programs: [program({ id: 1, name: 'Licenciatura' })], cohortsByProgram: { 1: cohorts } });
-    const user = userEvent.setup();
-    renderHome();
-
-    expect(await within(await screen.findByRole('list')).findAllByRole('listitem')).toHaveLength(8);
-    await user.click(screen.getByRole('button', { name: /Ver todo/ }));
-
-    expect(within(screen.getByRole('list')).getAllByRole('listitem')).toHaveLength(10);
-    expect(screen.queryByRole('button', { name: /Ver todo/ })).not.toBeInTheDocument();
-  });
-
-  it('does not offer Ver todo when all events fit', async () => {
-    mockManagementData({
-      programs: [program({ id: 1 })],
-      cohortsByProgram: { 1: [cohort({ admissionEnd: '2026-11-10', cursadaStart: '2026-12-01' })] },
-    });
-    renderHome();
-
-    await screen.findByRole('list');
-    expect(screen.queryByRole('button', { name: /Ver todo/ })).not.toBeInTheDocument();
-  });
-
-  it('shows a clear empty message when no events fall in the next two months', async () => {
-    mockManagementData({
-      programs: [program({ id: 1 })],
-      cohortsByProgram: { 1: [cohort({ admissionEnd: '2027-03-01', cursadaStart: '2027-04-01' })] },
-    });
-    renderHome();
-
-    expect(await screen.findByText('No hay eventos programados en los próximos 2 meses.')).toBeInTheDocument();
   });
 
   it('renders a complete screen with zeros and empty messages for a brand new institute', async () => {
@@ -206,7 +140,7 @@ describe('AcademicManagementHome', () => {
     expect(screen.getByText('Todavía no cargaste cursos')).toBeInTheDocument();
     expect(screen.getByText('El banco está vacío')).toBeInTheDocument();
     expect(screen.getByText('Sin cohortes')).toBeInTheDocument();
-    expect(screen.getByText('No hay eventos programados en los próximos 2 meses.')).toBeInTheDocument();
+    expect(screen.queryByText('Próximos eventos')).not.toBeInTheDocument();
     expect(screen.getByText('Todavía no hay carreras publicadas.')).toBeInTheDocument();
     expect(screen.queryByRole('status')).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Nueva cohorte' })).toBeDisabled();
@@ -292,7 +226,20 @@ describe('AcademicManagementHome', () => {
 
     await user.click(within(recentPanel).getByRole('button', { name: /Ver todas las carreras publicadas/ }));
 
-    expect(await screen.findByRole('tab', { name: 'Cursos publicados' })).toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: 'Cursos publicados' })).toBeInTheDocument();
+  });
+});
+
+describe('AcademicManagementHome — frequent actions', () => {
+  it('offers Nueva materia as the only primary action next to the other creators', async () => {
+    mockManagementData({ programs: [program({ id: 1, name: 'Licenciatura', visibleInCatalog: true })] });
+    renderHome();
+
+    const subjectButton = await screen.findByRole('button', { name: 'Nueva materia' });
+    expect(subjectButton).toHaveClass('bg-(--btn-primary-bg)');
+    expect(screen.getByRole('button', { name: 'Nueva carrera' })).not.toHaveClass('bg-(--btn-primary-bg)');
+    expect(screen.getByRole('button', { name: 'Nuevo curso' })).not.toHaveClass('bg-(--btn-primary-bg)');
+    expect(screen.getByRole('button', { name: 'Nueva cohorte' })).not.toHaveClass('bg-(--btn-primary-bg)');
   });
 });
 

@@ -8,7 +8,6 @@ const AlumnoMisCursos = lazyPage(() => import('@/features/enrollment/pages/Alumn
 const StudentCourseDetail = lazyPage(() => import('@/features/enrollment/pages/StudentCourseDetail'), 'StudentCourseDetail');
 const AlumnoMisCarreras = lazyPage(() => import('@/features/workspace/pages/AlumnoMisCarreras'), 'AlumnoMisCarreras');
 const AlumnoMateriaDetalle = lazyPage(() => import('@/features/workspace/pages/AlumnoMateriaDetalle'), 'AlumnoMateriaDetalle');
-const DirectorAprobacionesExcepciones = lazyPage(() => import('@/features/enrollment/pages/DirectorAprobacionesExcepciones'), 'DirectorAprobacionesExcepciones');
 const DirectorExcepcionDetalle = lazyPage(() => import('@/features/enrollment/pages/DirectorExcepcionDetalle'), 'DirectorExcepcionDetalle');
 const InscribirAlumno = lazyPage(() => import('@/features/enrollment/pages/InscribirAlumno'), 'InscribirAlumno');
 const SolicitudesDeIngreso = lazyPage(() => import('@/features/enrollment/pages/SolicitudesDeIngreso'), 'SolicitudesDeIngreso');
@@ -20,6 +19,7 @@ const PadronAlumnos = lazyPage(() => import('@/features/identity/pages/PadronAlu
 import { Navigate } from 'react-router-dom';
 import { LegacyWaitlistDetailRedirect } from '@/features/enrollment/components/LegacyWaitlistDetailRedirect';
 import { lazyPage } from '@/routes/lazyPage';
+import { ApprovalsTypeRedirect } from '@/features/workspace/components/ApprovalsTypeRedirect';
 import { HOOK_TRAIL, PAGE_TRAIL } from '@/routes/trails';
 
 export const routes = {
@@ -47,7 +47,7 @@ export const routes = {
     { roles: ['alumno'], path: 'reuniones-informativas', trail: [['Reuniones informativas']], element: <ReunionesInformativas /> },
     { roles: ['alumno'], path: 'mis-carreras', trail: HOOK_TRAIL, element: <AlumnoMisCarreras /> },
     { roles: ['alumno'], path: 'mis-carreras/materias/:id', trail: HOOK_TRAIL, element: <AlumnoMateriaDetalle /> },
-    { roles: ['director'], path: 'aprobaciones/excepciones', trail: [['Aprobaciones', 'aprobaciones'], ['Excepciones']], element: <DirectorAprobacionesExcepciones /> },
+    { roles: ['director'], path: 'aprobaciones/excepciones', trail: [['Aprobaciones', 'aprobaciones'], ['Excepciones']], element: <ApprovalsTypeRedirect type="excepciones" /> },
     { roles: ['director'], path: 'aprobaciones/excepciones/:id', trail: PAGE_TRAIL, element: <DirectorExcepcionDetalle /> },
   ],
 };

@@ -20,6 +20,12 @@ function renderPagos() {
 }
 
 describe('AlumnoPagos', () => {
+  it('renders the page title as the first heading', () => {
+    renderPagos();
+
+    expect(screen.getByRole('heading', { level: 1, name: 'Pagos' })).toBeInTheDocument();
+  });
+
   it('ofrece pagar la matrícula de ingreso de una solicitud aprobada sin inscripción todavía (D-227)', async () => {
     server.use(
       http.get(`${API}/me/program-enrollment-applications`, () =>
@@ -36,7 +42,7 @@ describe('AlumnoPagos', () => {
     renderPagos();
 
     expect(await screen.findByText('Pagá la matrícula de ingreso para confirmar tu inscripción')).toBeInTheDocument();
-    expect(screen.getByText(/Diseño Gráfico · \$\s50\.000,00\. Vencimiento:/)).toBeInTheDocument();
+    expect(screen.getByText(/Diseño Gráfico · \$\s50\.000\. Vencimiento:/)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Pagar matrícula' })).toBeInTheDocument();
   });
 
@@ -57,7 +63,7 @@ describe('AlumnoPagos', () => {
     );
     const { container } = renderPagos();
 
-    await screen.findByPlaceholderText('Buscar curso o carrera…');
+    await screen.findByPlaceholderText('Buscar concepto o carrera…');
     expect(container.querySelector('.skeleton-shimmer.h-28')).toBeInTheDocument();
     applications.resolve();
     await waitFor(() => expect(container.querySelector('.skeleton-shimmer.h-28')).not.toBeInTheDocument());
@@ -115,7 +121,7 @@ describe('AlumnoPagos', () => {
     expect(await screen.findByRole('heading', { name: 'Vigentes' })).toBeInTheDocument();
     expect(screen.getByText('15 %')).toBeInTheDocument();
     await user.click(screen.getByRole('tab', { name: 'Cuotas' }));
-    expect(await screen.findByPlaceholderText('Buscar curso o carrera…')).toBeInTheDocument();
+    expect(await screen.findByPlaceholderText('Buscar concepto o carrera…')).toBeInTheDocument();
   });
 
   it('muestra el saldo a favor con el enlace a las notas de crédito cuando hay crédito disponible', async () => {
@@ -132,7 +138,7 @@ describe('AlumnoPagos', () => {
     renderPagos();
 
     expect(await screen.findByText('Saldo a favor')).toBeInTheDocument();
-    expect(screen.getByText('$ 6.000,00')).toBeInTheDocument();
+    expect(screen.getByText('$ 6.000')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Ver mis notas de crédito' })).toBeInTheDocument();
   });
 });

@@ -26,7 +26,30 @@ describe('DebtBlockRulesPage', () => {
 
     expect(await screen.findByText('Anotarse a materias')).toBeInTheDocument();
     expect(screen.getByText('Rendir finales')).toBeInTheDocument();
-    expect(screen.getAllByText('Exige estar al día')).toHaveLength(2);
+    expect(screen.getAllByText('Activado')).toHaveLength(2);
+    expect(screen.getAllByText('Entre 0 y 120')).toHaveLength(2);
+    expect(screen.getAllByLabelText('Documentos vencidos permitidos')[0]).toHaveValue(0);
+  });
+
+  it('explains what happens when the block is off instead of showing the fields', async () => {
+    useRules([rule('SUBJECT_ENROLLMENT', { blocks: false }), rule('FINAL_EXAM')]);
+    renderWithProviders(<DebtBlockRulesPage />);
+
+    expect(await screen.findByText(/cualquier alumno puede anotarse a materias aunque tenga documentos vencidos/)).toBeInTheDocument();
+    expect(screen.getByText('Desactivado')).toBeInTheDocument();
+    expect(screen.getAllByLabelText('Documentos vencidos permitidos')).toHaveLength(1);
+  });
+
+  it('offers the two document scopes as options and lists the types only for some', async () => {
+    useRules();
+    const user = userEvent.setup();
+    renderWithProviders(<DebtBlockRulesPage />);
+
+    const some = (await screen.findAllByRole('radio', { name: /Solo algunos tipos/ }))[0];
+    expect(screen.queryByRole('checkbox', { name: 'Cuotas mensuales' })).not.toBeInTheDocument();
+    await user.click(some);
+
+    expect(screen.getByRole('checkbox', { name: 'Cuotas mensuales' })).toBeChecked();
   });
 
   it('warns that the rules do not block when billing is not in full mode', async () => {
@@ -40,7 +63,7 @@ describe('DebtBlockRulesPage', () => {
     useRules();
     renderWithProviders(<DebtBlockRulesPage />);
 
-    expect(await screen.findByRole('button', { name: 'Revisar cambios' })).toBeDisabled();
+    expect(await screen.findByRole('button', { name: 'Revisar cambios' })).toHaveAttribute('aria-disabled', 'true');
   });
 
   it('rejects a cap outside 0 to 120 before reviewing', async () => {
@@ -53,7 +76,7 @@ describe('DebtBlockRulesPage', () => {
     await user.type(caps[1], '121');
 
     expect(screen.getByRole('alert')).toHaveTextContent('entre 0 y 120');
-    expect(screen.getByRole('button', { name: 'Revisar cambios' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Revisar cambios' })).toHaveAttribute('aria-disabled', 'true');
   });
 
   it('asks for a reason in the confirmation step and sends only the changed context', async () => {

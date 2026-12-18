@@ -1,3 +1,4 @@
+import { TriangleAlert } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { Card } from '@/components/Card';
 import { EmptyState } from '@/components/EmptyState';
@@ -21,7 +22,7 @@ export function CalendarLoadError({ onRetry }) {
   return (
     <Card className="flex flex-1 flex-col p-8" role="alert">
       <EmptyState
-        icon="⚠️"
+        icon={TriangleAlert}
         title="No pudimos cargar tu calendario"
         description="Revisá tu conexión e intentá de nuevo. Si sigue fallando, avisale a Secretaría."
         action={<Button onClick={onRetry}>Reintentar</Button>}

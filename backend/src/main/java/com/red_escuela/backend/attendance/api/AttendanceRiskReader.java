@@ -4,11 +4,13 @@ import com.red_escuela.backend.attendance.repository.AttendanceRiskCounts;
 import com.red_escuela.backend.attendance.repository.AttendanceRiskRepository;
 import com.red_escuela.backend.attendance.repository.AttendanceRiskRow;
 import com.red_escuela.backend.enrollment.entity.EnrollmentStatus;
+import com.red_escuela.backend.shared.persistence.LikePatterns;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Collection;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 @Component
@@ -27,12 +29,17 @@ public class AttendanceRiskReader {
     }
 
     public AttendanceRiskPageView readProgramEnrollmentRiskPage(AttendanceRiskScope scope, int page, int size) {
+        return readProgramEnrollmentRiskPage(scope, null, null, false, page, size);
+    }
+
+    public AttendanceRiskPageView readProgramEnrollmentRiskPage(AttendanceRiskScope scope, String query, AttendanceRiskSort sort,
+                                                                boolean descending, int page, int size) {
         int boundedPage = Math.max(page, 0);
         int boundedSize = Math.min(Math.max(size, 1), MAX_PAGE_SIZE);
         List<AttendanceRiskRow> rows = attendanceRiskRepository.findRiskPage(absenceStatuses(), enrollmentStatuses(),
                 StudentAttendanceRiskPolicy.nearLimitShare(), scope.programId(), scope.termId(), scope.statusName(), scope.unrestricted(),
-                scope.subjectSectionIdsForQuery(), scope.programCohortIdsForQuery(), boundedSize,
-                (long) boundedPage * boundedSize);
+                scope.subjectSectionIdsForQuery(), scope.programCohortIdsForQuery(), patternOf(query),
+                sort == null ? null : sort.name(), descending, boundedSize, (long) boundedPage * boundedSize);
         if (rows.isEmpty()) {
             long total = boundedPage == 0 ? 0 : countProgramEnrollmentRisks(scope).total();
             return new AttendanceRiskPageView(List.of(), total);
@@ -50,6 +57,13 @@ public class AttendanceRiskReader {
                 StudentAttendanceRiskPolicy.nearLimitShare(), scope.programId(), scope.termId(), scope.statusName(),
                 scope.unrestricted(), scope.subjectSectionIdsForQuery(), scope.programCohortIdsForQuery());
         return new AttendanceRiskCountView(orZero(counts.getNearLimit()), orZero(counts.getFree()));
+    }
+
+    private static String patternOf(String query) {
+        if (query == null || query.isBlank()) {
+            return null;
+        }
+        return LikePatterns.contains(query.trim().toLowerCase(Locale.ROOT));
     }
 
     private AttendanceRiskRowView toView(AttendanceRiskRow row, AttendanceStanding standing) {

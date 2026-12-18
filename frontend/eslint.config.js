@@ -16,6 +16,7 @@ const FEATURES = [
   'evaluation',
   'billing',
   'graduation',
+  'reports',
   'announcements',
   'notifications',
   'workspace',

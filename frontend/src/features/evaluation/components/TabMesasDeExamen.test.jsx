@@ -92,6 +92,7 @@ describe('TabMesasDeExamen', () => {
       subjectName: 'Didáctica',
       examDate: '2026-12-01T09:00:00',
       classroom: 'Aula 1',
+      registeredCount: null,
       subjectId: 3,
       courseSubjectId: 4,
       courseSubjectName: 'Didáctica',

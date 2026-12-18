@@ -1,8 +1,9 @@
 import { lazyPage } from '@/routes/lazyPage';
+import { ApprovalsTypeRedirect } from '@/features/workspace/components/ApprovalsTypeRedirect';
 import { HOOK_TRAIL, PAGE_TRAIL } from '@/routes/trails';
 const PreceptorMesaExamen = lazyPage(() => import('@/features/evaluation/pages/PreceptorMesaExamen'), 'PreceptorMesaExamen');
 const NuevoLlamadoMesa = lazyPage(() => import('@/features/evaluation/pages/NuevoLlamadoMesa'), 'NuevoLlamadoMesa');
-const DirectorAprobacionesConfigEvaluacion = lazyPage(() => import('@/features/evaluation/pages/DirectorAprobacionesConfigEvaluacion'), 'DirectorAprobacionesConfigEvaluacion');
+const DirectorAprobacionesNotas = lazyPage(() => import('@/features/evaluation/pages/DirectorAprobacionesNotas'), 'DirectorAprobacionesNotas');
 const DirectorEsquemasEvaluacion = lazyPage(() => import('@/features/evaluation/pages/DirectorEsquemasEvaluacion'), 'DirectorEsquemasEvaluacion');
 const DirectorRevisarConfiguracion = lazyPage(() => import('@/features/evaluation/pages/DirectorRevisarConfiguracion'), 'DirectorRevisarConfiguracion');
 const DocenteClosureSheet = lazyPage(() => import('@/features/evaluation/pages/DocenteClosureSheet'), 'DocenteClosureSheet');
@@ -30,7 +31,9 @@ export const routes = {
     { roles: ['director'], path: 'cierres-de-comision', trail: [['Cierres de comisión']], element: <ClosureListPage role="director" /> },
     { roles: ['director'], path: 'esquemas-evaluacion', trail: [['Esquemas de evaluación']], element: <DirectorEsquemasEvaluacion /> },
     { roles: ['director'], path: 'revisar-configuracion/:sectionId', trail: HOOK_TRAIL, element: <DirectorRevisarConfiguracion /> },
-    { roles: ['director'], path: 'aprobaciones/configuracion-evaluacion', trail: [['Aprobaciones', 'aprobaciones'], ['Configuración de evaluación']], element: <DirectorAprobacionesConfigEvaluacion /> },
+    { roles: ['director'], path: 'aprobaciones/configuracion-evaluacion', trail: [['Aprobaciones', 'aprobaciones'], ['Configuración de evaluación']], element: <ApprovalsTypeRedirect type="configuracion-evaluacion" /> },
+    { roles: ['director'], path: 'aprobaciones/notas-por-publicar', trail: [['Aprobaciones', 'aprobaciones'], ['Notas por publicar']], element: <ApprovalsTypeRedirect type="notas-por-publicar" /> },
+    { roles: ['subdirector'], path: 'aprobaciones/notas-por-publicar', trail: [['Aprobaciones', 'aprobaciones'], ['Notas por publicar']], element: <DirectorAprobacionesNotas /> },
     { roles: ['director'], path: 'oferta-academica/ciclos/:cycleId/comisiones/:sectionId/notas', trail: PAGE_TRAIL, element: <DirectorSectionGrades /> },
   ],
 };

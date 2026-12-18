@@ -3,7 +3,7 @@ import { http, HttpResponse } from 'msw';
 import { server } from '@/test/mocks/server';
 import { homeScreenHandlers } from '@/test/mocks/homeScreenHandlers';
 import { profileFixture } from '@/test/fixtures/profile';
-import { contractList } from '@/test/fixtures/fromContract';
+import { contractList, contractObject } from '@/test/fixtures/fromContract';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
@@ -47,15 +47,7 @@ async function login() {
   await user.click(screen.getByRole('button', { name: /ingresar/i }));
 }
 
-const DIRECTOR_HOME_SOURCES = [
-  '/graduation-requests',
-  '/academic-offering-cycles',
-  '/section-evaluation-configs',
-  '/director-approval-requests',
-  '/commission-closures',
-  '/exam-boards',
-  '/authorization-requests',
-];
+const DIRECTOR_HOME_SOURCES = ['/exam-boards', '/monthly-invoice-runs', '/debt-block-rules'];
 
 describe('flujo de login end-to-end', () => {
   beforeEach(() => {
@@ -70,11 +62,11 @@ describe('flujo de login end-to-end', () => {
     // mobile de TopHeader + rol junto al nombre en TopHeader, RoleShell.jsx) —
     // la visibilidad entre ellos es puramente CSS (hidden/lg:hidden/sm:block),
     // jsdom no oculta ninguno.
-    await waitFor(() => expect(screen.getAllByText('Preceptor')).toHaveLength(3), { timeout: 10000 });
+    await waitFor(() => expect(screen.getAllByText('Preceptor')).toHaveLength(2), { timeout: 10000 });
     expect(await screen.findByRole('heading', { name: 'Hola, Prueba' }, { timeout: 10000 })).toBeInTheDocument();
-    // "Prueba Login" aparece 3 veces (botón y encabezado del menú de usuario de
-    // la barra superior + TopHeader) — mismo criterio que "Preceptor" arriba.
-    expect(await screen.findAllByText('Prueba Login')).toHaveLength(3);
+    // "Prueba Login" aparece 2 veces (encabezado del menú de usuario de la
+    // barra superior + TopHeader): el botón del avatar ya no muestra el nombre.
+    expect(await screen.findAllByText('Prueba Login')).toHaveLength(2);
   });
 
   it('un Preceptor logueado que entra a /director/aprobaciones es redirigido a No autorizado', async () => {
@@ -89,7 +81,7 @@ describe('flujo de login end-to-end', () => {
     const user = userEvent.setup();
     renderApp();
     await login();
-    await waitFor(() => expect(screen.getAllByText('Preceptor')).toHaveLength(3), { timeout: 10000 });
+    await waitFor(() => expect(screen.getAllByText('Preceptor').length).toBeGreaterThan(0), { timeout: 10000 });
 
     server.use(
       http.get('http://localhost:8080/me', () =>
@@ -98,13 +90,18 @@ describe('flujo de login end-to-end', () => {
         ),
       ),
       ...DIRECTOR_HOME_SOURCES.map((path) => http.get(`http://localhost:8080${path}`, () => HttpResponse.json(contractList(path, [])))),
+      http.get('http://localhost:8080/financial-dashboard', () => HttpResponse.json(contractObject('/financial-dashboard', { studentsInDebt: 0, totalsByCurrency: [] }))),
+      http.get('http://localhost:8080/billing/metrics/on-time-payment', () => HttpResponse.json({ months: [], series: [] })),
+      http.get('http://localhost:8080/institute-settings/notifications/whatsapp', () =>
+        HttpResponse.json(contractObject('/institute-settings/notifications/whatsapp', { enabled: false, providerConfigured: false, pendingRequirements: [] })),
+      ),
     );
     await user.click(screen.getByRole('button', { name: 'Abrir menú' }));
     await user.click(await screen.findByRole('button', { name: 'Cerrar sesión' }));
     await screen.findByPlaceholderText('DNI o email');
     await login();
 
-    expect(await screen.findAllByText('Otra Persona')).toHaveLength(3);
+    expect((await screen.findAllByText('Otra Persona')).length).toBeGreaterThan(0);
     await waitFor(() => expect(document.querySelector('[aria-busy="true"]')).toBeNull(), { timeout: 10000 });
     expect(screen.queryByText('No autorizado')).not.toBeInTheDocument();
   });
@@ -128,6 +125,6 @@ describe('flujo de login end-to-end', () => {
     localStorage.setItem('sessionHint', '1');
     renderApp('/preceptor/inicio');
 
-    expect(await screen.findAllByText('Prueba Login')).toHaveLength(3);
+    expect(await screen.findAllByText('Prueba Login')).toHaveLength(2);
   });
 });

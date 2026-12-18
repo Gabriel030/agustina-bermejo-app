@@ -84,7 +84,7 @@ class MeEndpointsIsolationTest extends AuthorizationMatrixSupport {
             "GET /me/annual-upfront-requests", "GET /me/bank-transfer-receipts", "GET /me/calendar",
             "GET /me/calendar/export.ics", "GET /me/calendar/feed", "DELETE /me/calendar/feed/token",
             "POST /me/calendar/feed/token", "GET /me/certificates", "PUT /me/contact-consents", "GET /me/payments",
-            "GET /me/procedures/approved", "GET /me/refunds", "GET /me/regular-certificates",
+            "GET /me/intermediate-title-certificate-requests", "GET /me/procedures/approved", "GET /me/refunds", "GET /me/regular-certificates",
             "POST /me/regular-certificates", "GET /me/regular-certificates/eligibility",
             "GET /me/student-discounts", "GET /me/waitlist-positions");
 
@@ -93,7 +93,7 @@ class MeEndpointsIsolationTest extends AuthorizationMatrixSupport {
             "DELETE /me/sessions");
 
     private static final Set<String> FUNCTIONAL_ONLY_WITHOUT_SECOND_USER = Set.of(
-            "GET /me", "PUT /me", "POST /me/approved-subjects-certificates", "GET /me/attendance-change-requests",
+            "GET /me", "PUT /me", "GET /me/mfa", "POST /me/mfa/disable", "POST /me/mfa/enrollment/confirm", "POST /me/mfa/enrollment/start", "POST /me/mfa/recovery-codes/regenerate", "POST /me/approved-subjects-certificates", "GET /me/attendance-change-requests",
             "GET /me/avatar", "POST /me/avatar", "POST /me/bank-transfer-receipts", "GET /me/contact-consents",
             "GET /me/course-enrollment-preview", "POST /me/course-enrollments", "GET /me/credit-balance",
             "GET /me/credit-notes", "GET /me/documents", "POST /me/exam-board-registrations",

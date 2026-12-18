@@ -8,5 +8,5 @@ import java.time.LocalDate;
 
 public record HistoricalSectionEnrollment(DocumentType documentType, String documentNumber, String programName,
         Long sectionId, int attemptNumber, EnrollmentStatus status, BigDecimal finalScore,
-        FinalGradeType finalGradeType, LocalDate finalDate) {
+        FinalGradeType finalGradeType, LocalDate finalDate, String observation) {
 }

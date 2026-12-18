@@ -98,7 +98,7 @@ class CashPaymentSkipsInvoicesUnderReviewIT extends AbstractPendingTransferBridg
         RegisterGatewayPaymentCommand command = new RegisterGatewayPaymentCommand(debtor.accountId(), march, java.util.Set.of(), ars("80000.00"),
                 com.red_escuela.backend.billing.payment.domain.PaymentGatewayCode.DLOCAL,
                 new com.red_escuela.backend.billing.payment.domain.CardPaymentDetails(com.red_escuela.backend.billing.operation.CardPaymentType.CREDIT, 1, null),
-                "gw-skip-1", new com.red_escuela.backend.billing.payment.domain.GatewayRawStatus("approved", "accredited"), actor);
+                "gw-skip-1", new com.red_escuela.backend.billing.payment.domain.GatewayRawStatus("approved", "accredited"), actor, actor.personId());
         pipeline.runOperation(gatewayOperation, command);
 
         assertThat(paymentStatusOfInvoice(march)).isEqualTo("PAYMENT_UNDER_REVIEW");

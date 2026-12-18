@@ -8,6 +8,26 @@ export function useEgresosPendientes() {
   });
 }
 
+export function useEgresosEnBandejaDelDirector() {
+  const verificados = useEgresosPendientes();
+  const porVerificar = useQuery({
+    queryKey: ['graduation-requests', 'REQUESTED'],
+    queryFn: () => apiFetch('/graduation-requests?status=REQUESTED'),
+  });
+  const cargando = verificados.isLoading || porVerificar.isLoading;
+  const data = cargando
+    ? undefined
+    : [...(verificados.data ?? []), ...(porVerificar.data ?? [])].sort(
+        (a, b) => new Date(a.requestedAt ?? 0) - new Date(b.requestedAt ?? 0),
+      );
+  return {
+    data,
+    isLoading: cargando,
+    isError: verificados.isError || porVerificar.isError,
+    refetch: () => Promise.all([verificados.refetch(), porVerificar.refetch()]),
+  };
+}
+
 export function useHistorialEgresos() {
   const aprobados = useQuery({
     queryKey: ['graduation-requests', 'APPROVED'],

@@ -1,17 +1,15 @@
 import { InfoTip } from '@/components/charts/InfoTip';
+import { cn } from '@/lib/utils';
+import { OptionalMark } from '@/components/OptionalMark';
 import { NativeSelect } from '@/components/ui/native-select'
 
-export function FormField({ id, label, required, error, hint, help, helpLabel, children }) {
+export function FormField({ id, label, optional, error, hint, help, helpLabel, plainLabel = false, children }) {
   return (
     <div className="flex flex-col gap-1.5">
       <div className="flex items-center gap-1.5">
-        <label htmlFor={id} className="text-size-12 font-medium uppercase tracking-wide text-ink-faint">
+        <label htmlFor={id} className={cn(plainLabel ? 'text-size-13 font-bold text-ink' : 'text-size-12 font-medium uppercase tracking-wide text-ink-faint')}>
           {label}
-          {required && (
-            <span aria-hidden="true" className="ml-1 text-danger">
-              *
-            </span>
-          )}
+          {optional && <OptionalMark />}
         </label>
         {help && <InfoTip label={helpLabel}>{help}</InfoTip>}
       </div>
@@ -26,9 +24,9 @@ export function FormField({ id, label, required, error, hint, help, helpLabel, c
   );
 }
 
-export function SelectField({ id, label, required, error, help, helpLabel, value, onChange, options, disabled }) {
+export function SelectField({ id, label, required, optional, error, help, helpLabel, plainLabel, value, onChange, options, disabled }) {
   return (
-    <FormField id={id} label={label} required={required} error={error} help={help} helpLabel={helpLabel}>
+    <FormField id={id} label={label} optional={optional} error={error} help={help} helpLabel={helpLabel} plainLabel={plainLabel}>
       <NativeSelect
         id={id}
         value={value}

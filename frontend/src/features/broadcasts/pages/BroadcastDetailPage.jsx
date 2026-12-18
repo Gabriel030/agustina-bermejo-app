@@ -10,7 +10,6 @@ import { Skeleton } from '@/components/Skeleton';
 import { EmptyState } from '@/components/EmptyState';
 import { LoadErrorState } from '@/components/LoadErrorState';
 import { ModalMotivo } from '@/components/ModalMotivo';
-import { Paginador } from '@/components/Paginador';
 import { Button } from '@/components/ui/button';
 import { DataTable } from '@/components/table/DataTable';
 import { describeError } from '@/api/describeError';
@@ -120,6 +119,8 @@ export function BroadcastDetailPage() {
       </Card>
       <Card className="p-2 sm:p-4">
         <DataTable
+          pagination={{ page: recipientsPage, totalPages: totalPages, totalCount: recipients.data?.totalElements ?? 0 }}
+          onPageChange={setRecipientsPage}
           columns={RECIPIENT_COLUMNS}
           data={recipients.data?.items ?? []}
           getRowId={(recipient) => String(recipient.personId)}
@@ -129,7 +130,6 @@ export function BroadcastDetailPage() {
           errorMessage="No pudimos cargar los destinatarios."
           emptyState={<EmptyState title="Sin destinatarios" description="Esta comunicación no tiene destinatarios congelados." />}
         />
-        <Paginador page={recipientsPage} totalPages={totalPages} onChange={setRecipientsPage} />
       </Card>
       <ModalMotivo
         open={cancelOpen}

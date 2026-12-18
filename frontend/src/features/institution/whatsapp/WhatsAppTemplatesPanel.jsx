@@ -1,94 +1,87 @@
+import { useMemo, useState } from 'react';
 import { FileCheck } from 'lucide-react';
 import { EmptyState } from '@/components/EmptyState';
-import { Card } from '@/components/Card';
 import { LoadErrorState } from '@/components/LoadErrorState';
 import { StatusPill } from '@/components/StatusPill';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { useMediaQuery } from '@/hooks/useMediaQuery';
+import { Card } from '@/components/Card';
+import { DataTable } from '@/components/table/DataTable';
+import { TableToolbar } from '@/components/table/TableToolbar';
 import { formatDate } from '@/lib/billing';
-import { languageLabel, templateStatus, templateTitle } from './whatsAppApi';
+import { templateStatus, templateUsage } from './whatsAppApi';
 
-function TemplateRow({ mapping, messageTemplates }) {
-  const status = templateStatus(mapping.status);
-  return (
-    <TableRow>
-      <TableCell>
-        <div className="truncate font-semibold text-ink">{mapping.providerTemplateName}</div>
-        <div className="truncate text-size-12 text-ink-faint">{templateTitle(mapping, messageTemplates)}</div>
-      </TableCell>
-      <TableCell>{languageLabel(mapping.languageCode)}</TableCell>
-      <TableCell>
-        <StatusPill tone={status.tone}>{status.label}</StatusPill>
-      </TableCell>
-      <TableCell className="tabular-nums">{formatDate(mapping.updatedAt)}</TableCell>
-    </TableRow>
-  );
-}
-
-function TemplateCard({ mapping, messageTemplates }) {
-  const status = templateStatus(mapping.status);
-  return (
-    <li className="flex flex-col gap-1 px-4 py-3">
-      <div className="flex items-center justify-between gap-2">
-        <span className="min-w-0 truncate font-semibold text-ink">{mapping.providerTemplateName}</span>
-        <StatusPill tone={status.tone}>{status.label}</StatusPill>
-      </div>
-      <span className="text-size-12 text-ink-faint">
-        {templateTitle(mapping, messageTemplates)} · {languageLabel(mapping.languageCode)} · <span className="tabular-nums">{formatDate(mapping.updatedAt)}</span>
-      </span>
-    </li>
-  );
+function buildColumns(messageTemplates) {
+  return [
+    {
+      id: 'name',
+      header: 'Plantilla',
+      accessorFn: (mapping) => mapping.providerTemplateName,
+      cell: ({ row }) => <span className="font-mono text-size-13 font-semibold break-all text-ink">{row.original.providerTemplateName}</span>,
+      meta: { cardTitle: true },
+    },
+    {
+      id: 'usage',
+      header: 'Uso',
+      accessorFn: (mapping) => templateUsage(mapping, messageTemplates),
+      cell: ({ getValue }) => <StatusPill tone="neutral">{getValue()}</StatusPill>,
+      meta: { filterable: true, filterTitle: 'uso' },
+    },
+    {
+      id: 'language',
+      header: 'Idioma',
+      accessorFn: (mapping) => mapping.languageCode,
+      meta: { filterable: true, filterAlways: true, filterTitle: 'idioma' },
+    },
+    {
+      id: 'status',
+      header: 'Estado en Meta',
+      accessorFn: (mapping) => templateStatus(mapping.status).label,
+      cell: ({ row }) => {
+        const status = templateStatus(row.original.status);
+        return <StatusPill tone={status.tone}>{status.label}</StatusPill>;
+      },
+      meta: { filterable: true, filterTitle: 'estado en Meta' },
+    },
+    {
+      id: 'updatedAt',
+      header: 'Modificada',
+      accessorFn: (mapping) => mapping.updatedAt,
+      cell: ({ row }) => <span className="tabular-nums">{formatDate(row.original.updatedAt)}</span>,
+      meta: { filterable: true, filterType: 'range', rangeKind: 'date', filterTitle: 'fecha de modificación' },
+    },
+  ];
 }
 
 export function WhatsAppTemplatesPanel({ query, messageTemplates }) {
-  const compact = useMediaQuery('(max-width: 767px)');
+  const [search, setSearch] = useState('');
+  const columns = useMemo(() => buildColumns(messageTemplates), [messageTemplates]);
+
   if (query.isError) return <Card><LoadErrorState bare error={query.error} onRetry={() => query.refetch()} resource="las plantillas" /></Card>;
   if (query.isPending) return <Card className="h-40" aria-busy="true" aria-label="Cargando plantillas" />;
-  if (query.data.length === 0) {
-    return (
-      <Card>
-        <EmptyState
-          icon={<FileCheck className="mx-auto size-6 text-ink-faint" aria-hidden="true" />}
-          title="Sin plantillas vinculadas"
-          description="Sin una plantilla aprobada, WhatsApp no puede enviar nada. Pedile a soporte que las vincule."
-        />
-      </Card>
-    );
-  }
-  if (compact) {
-    return (
-      <Card className="overflow-hidden p-0">
-        <ul className="divide-y divide-border">
-          {query.data.map((mapping) => (
-            <TemplateCard key={mapping.id} mapping={mapping} messageTemplates={messageTemplates} />
-          ))}
-        </ul>
-      </Card>
-    );
-  }
+
+  const text = search.trim().toLowerCase();
+  const visible = text ? query.data.filter((mapping) => mapping.providerTemplateName.toLowerCase().includes(text)) : query.data;
+  const emptyState = text ? (
+    <EmptyState variant="filtered" title="Ninguna plantilla coincide" description="Probá con otra búsqueda." />
+  ) : (
+    <EmptyState
+      icon={FileCheck}
+      title="Sin plantillas vinculadas"
+      description="Sin una plantilla aprobada, WhatsApp no puede enviar nada. Pedile a soporte que las vincule."
+    />
+  );
+
   return (
-    <Card className="overflow-hidden p-0">
-      <Table className="table-fixed">
-        <colgroup>
-          <col className="w-[38%]" />
-          <col className="w-[22%]" />
-          <col className="w-[20%]" />
-          <col className="w-[20%]" />
-        </colgroup>
-        <TableHeader>
-          <TableRow>
-            <TableHead>Plantilla</TableHead>
-            <TableHead>Idioma</TableHead>
-            <TableHead>Estado</TableHead>
-            <TableHead>Actualizada</TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {query.data.map((mapping) => (
-            <TemplateRow key={mapping.id} mapping={mapping} messageTemplates={messageTemplates} />
-          ))}
-        </TableBody>
-      </Table>
-    </Card>
+    <div className="flex flex-col gap-3">
+      <TableToolbar search={search} onSearchChange={setSearch} searchLabel="Buscar plantillas" searchPlaceholder="Buscar plantilla" />
+      <DataTable
+        caption="Plantillas de WhatsApp"
+        columns={columns}
+        data={visible}
+        getRowId={(mapping) => String(mapping.id)}
+        initialSorting={[{ id: 'updatedAt', desc: true }]}
+        minWidth={720}
+        emptyState={emptyState}
+      />
+    </div>
   );
 }

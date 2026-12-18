@@ -4,6 +4,7 @@ import com.red_escuela.backend.shared.audit.AuditAction;
 import com.red_escuela.backend.shared.audit.AuditRecord;
 import com.red_escuela.backend.shared.audit.service.AuditTrail;
 import com.red_escuela.backend.shared.export.ExportFileWriter;
+import com.red_escuela.backend.shared.export.ExportFormat;
 import com.red_escuela.backend.shared.export.ExportPage;
 import com.red_escuela.backend.shared.export.ExportRowLimitExceededException;
 import com.red_escuela.backend.shared.export.ExportTable;
@@ -49,7 +50,10 @@ public class ListingExporter {
         for (int page = 1; page < pageCount; page++) {
             rows.addAll(request.pageReader().apply(page, PageResponse.MAX_SIZE).rows());
         }
-        byte[] content = fileWriter.write(new ExportTable(request.title(), request.headers(), rows), request.format());
+        ExportTable table = new ExportTable(request.title(), request.headers(), rows, request.frame());
+        byte[] content = request.format() == ExportFormat.PDF && request.pdfRenderer() != null
+                ? request.pdfRenderer().apply(table)
+                : fileWriter.write(table, request.format());
         auditTrail.record(new AuditRecord(AuditAction.LISTING_EXPORTED, request.listing(), NO_AUDITED_ENTITY, null,
                 "filas=" + rows.size() + "; formato=" + request.format().extension()
                         + "; datos personales=" + (request.includesPersonalData() ? "sí" : "no"),

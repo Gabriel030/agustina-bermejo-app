@@ -99,7 +99,9 @@ public class InvoicePlanningContextLoader {
         List<YearCycle> cycleList = templateRepository.findAllByProgramId(enrollment.programId()).stream().map(t -> cycleFactory.cycleOf(t, month.getYear(), today)).toList();
         YearCycles cycles = new YearCycles(cycleList, hint);
 
-        List<Invoice> invoices = invoiceRepository.findByProgramEnrollmentIdOrderByPeriod(enrollmentId);
+        List<Invoice> invoices = programEnrollmentFinder.findIdsByStudentIdAndProgramId(enrollment.studentId(), enrollment.programId()).stream()
+                .flatMap(siblingId -> invoiceRepository.findByProgramEnrollmentId(siblingId).stream())
+                .sorted(InvoiceRepository.PERIOD_ORDER).toList();
         List<Invoice> enrollmentFeeInvoices = invoices.stream().filter(i -> i.getFeeType() == FeeType.ENROLLMENT_FEE).toList();
         Set<Long> cancelledByAdvanceExpiry = enrollmentFeeInvoices.isEmpty() ? Set.of()
                 : Set.copyOf(creditNoteRepository.findInvoiceIdsCancelledByAdvanceEnrollmentFeeExpiry(enrollmentFeeInvoices.stream().map(Invoice::getId).toList()));

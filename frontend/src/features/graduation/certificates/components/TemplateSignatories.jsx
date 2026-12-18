@@ -1,3 +1,4 @@
+import { Users } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { Card } from '@/components/Card';
 import { EmptyState } from '@/components/EmptyState';
@@ -29,7 +30,7 @@ export function TemplateSignatories({ documentName, form, readOnly, signatories,
     return (
       <Card className="p-4">
         <EmptyState
-          icon="👥"
+          icon={Users}
           title="Nadie puede firmar este documento"
           description={
             readOnly
@@ -49,38 +50,22 @@ export function TemplateSignatories({ documentName, form, readOnly, signatories,
   }
   const missingFirst = showRequired ? errors.signatory1Id : undefined;
   const unsigned = selectedSignatoriesOf(form, list).filter(({ signatory }) => signatory && !signatory.hasSignature);
+  const selectedIds = [form.signatory1Id, form.signatory2Id].filter((id) => id != null);
   return (
     <div className="flex flex-col gap-3">
-      <div className="grid gap-3 md:grid-cols-2">
-        <TemplateSignatoryField
-          id="template-signatory-1"
-          label="Primer firmante"
-          emptyLabel="Elegir firmante"
-          value={form.signatory1Id}
-          otherValue={form.signatory2Id}
-          signatories={list}
-          readOnly={readOnly}
-          error={missingFirst}
-          onChange={(id) => onChange({ ...form, signatory1Id: id })}
-        />
-        <TemplateSignatoryField
-          id="template-signatory-2"
-          label="Segundo firmante (opcional)"
-          emptyLabel="Sin segundo firmante"
-          value={form.signatory2Id}
-          otherValue={form.signatory1Id}
-          signatories={list}
-          readOnly={readOnly}
-          error={errors.signatory2Id}
-          onChange={(id) => onChange({ ...form, signatory2Id: id })}
-        />
-      </div>
+      <TemplateSignatoryField
+        selectedIds={selectedIds}
+        signatories={list}
+        readOnly={readOnly}
+        error={missingFirst ?? errors.signatory2Id}
+        onChange={(ids) => onChange({ ...form, signatory1Id: ids[0] ?? null, signatory2Id: ids[1] ?? null })}
+      />
       {unsigned.length > 0 ? (
         <p role="alert" className="text-size-12 font-medium text-danger">
           {unsigned.map(({ signatory }) => signatory.name).join(' y ')} {unsigned.length > 1 ? 'no tienen' : 'no tiene'} firma cargada. Cargala en Firmantes para poder publicar.
         </p>
       ) : (
-        <p className="text-size-12 text-ink-faint">Solo aparecen firmantes con permiso para este documento.</p>
+        <p className="text-size-12 text-ink-faint">Solo aparecen firmantes con permiso para este documento. Podés elegir hasta dos.</p>
       )}
     </div>
   );

@@ -167,7 +167,7 @@ class EnrollmentFeeExemptionP4CharacterizationTest extends EnrollmentFeeP4Suppor
         grantExemption(tokenWithRole("DIRECTOR"), world.enrollment(), world.year().templateId(), 0, REASON).andExpect(status().isBadRequest());
 
         assertThat(countExemptions(world.enrollment())).isZero();
-        grantExemption(tokenWithRole("ADMINISTRATIVO"), world.enrollment(), world.year().templateId(), 1, REASON).andExpect(status().isCreated());
+        grantExemption(tokenWithRole("ADMINISTRATIVO"), world.enrollment(), world.year().templateId(), 1, REASON).andExpect(status().isAccepted());
     }
 
     @Test

@@ -75,6 +75,15 @@ public class ProgramEnrollmentApplication {
         return idempotencyKey != null && idempotencyKey.equals(decisionIdempotencyKey);
     }
 
+    public boolean expireIfPending(LocalDateTime cutoff) {
+        if (status != ProgramEnrollmentApplicationStatus.PENDING || !requestedAt.isBefore(cutoff)) {
+            return false;
+        }
+        this.status = ProgramEnrollmentApplicationStatus.EXPIRED;
+        this.expiredAt = ApplicationTime.now();
+        return true;
+    }
+
     public boolean expireIfApproved() {
         if (status != ProgramEnrollmentApplicationStatus.APPROVED) {
             return false;

@@ -28,7 +28,7 @@ function event(id, overrides = {}) {
 }
 
 function pageOf(items, { number = 0, totalPages = 1 } = {}) {
-  return { items, page: number, size: 20, totalElements: totalPages > 1 ? 20 * (totalPages - 1) + items.length : items.length };
+  return { items, page: number, size: 10, totalElements: totalPages > 1 ? 10 * (totalPages - 1) + items.length : items.length };
 }
 
 function renderPage() {
@@ -51,7 +51,8 @@ describe('AuditLogPage', () => {
     );
     const user = userEvent.setup();
     renderPage();
-    const rows = await screen.findAllByRole('row');
+    await screen.findByText('Reciente');
+    const rows = screen.getAllByRole('row');
     expect(within(rows[1]).getByText('Reciente')).toBeInTheDocument();
     expect(within(rows[2]).getByText('Antiguo')).toBeInTheDocument();
     expect(screen.getAllByText('Marcela Quiroga').length).toBeGreaterThan(0);
@@ -89,8 +90,8 @@ describe('AuditLogPage', () => {
     const user = userEvent.setup();
     renderPage();
     await screen.findByText('Baja voluntaria');
-    await user.type(screen.getByRole('searchbox', { name: 'Actor: nombre o ID' }), 'M');
-    await user.type(screen.getByRole('searchbox', { name: 'Actor: nombre o ID' }), 'a');
+    await user.type(screen.getByRole('searchbox', { name: 'Buscar en la auditoría' }), 'M');
+    await user.type(screen.getByRole('searchbox', { name: 'Buscar en la auditoría' }), 'a');
     await waitFor(() => expect(names.at(-1)).toBe('Ma'));
     expect(names).not.toContain('M');
     expect(screen.queryByRole('searchbox', { name: 'ID de actor' })).not.toBeInTheDocument();
@@ -107,7 +108,7 @@ describe('AuditLogPage', () => {
     const user = userEvent.setup();
     renderPage();
     await screen.findByText('Baja voluntaria');
-    await user.type(screen.getByRole('searchbox', { name: 'Actor: nombre o ID' }), '12');
+    await user.type(screen.getByRole('searchbox', { name: 'Buscar en la auditoría' }), '12');
     await waitFor(() => expect(params.at(-1)).toMatchObject({ actorPersonId: '12' }));
     expect(params.at(-1)).not.toHaveProperty('actorName');
   });
@@ -123,13 +124,13 @@ describe('AuditLogPage', () => {
     const user = userEvent.setup();
     renderPage();
     await screen.findByText('Baja voluntaria');
-    await user.type(screen.getByRole('searchbox', { name: 'Actor: nombre o ID' }), 'Ma');
+    await user.type(screen.getByRole('searchbox', { name: 'Buscar en la auditoría' }), 'Ma');
     await waitFor(() => expect(names.at(-1)).toBe('Ma'));
     const countBeforeClear = names.length;
-    await user.click(screen.getByRole('button', { name: /Limpiar filtros/ }));
+    await user.click(screen.getByRole('button', { name: /Limpiar todos/ }));
     await waitFor(() => expect(names.length).toBeGreaterThan(countBeforeClear));
     expect(names.slice(countBeforeClear)).toEqual([null]);
-    expect(screen.getByRole('searchbox', { name: 'Actor: nombre o ID' })).toHaveValue('');
+    expect(screen.getByRole('searchbox', { name: 'Buscar en la auditoría' })).toHaveValue('');
   });
 
   it('actor column shows the name and the id below it', async () => {
@@ -138,6 +139,29 @@ describe('AuditLogPage', () => {
     const row = (await screen.findByText('Baja voluntaria')).closest('tr');
     expect(within(row).getByText('Marcela Quiroga')).toBeInTheDocument();
     expect(within(row).getByText('#7')).toBeInTheDocument();
+  });
+
+  it('every role pill in the list is neutral and has no alert icon', async () => {
+    const roles = ['DIRECTOR', 'PRECEPTOR', 'DOCENTE', 'PLATFORM_ADMIN'];
+    server.use(http.get(AUDIT_URL, () => HttpResponse.json(pageOf(roles.map((actorRole, index) => event(index + 1, { actorRole, reason: `Motivo ${actorRole}` }))))));
+    renderPage();
+    for (const actorRole of roles) {
+      const row = (await screen.findByText(`Motivo ${actorRole}`)).closest('tr');
+      const pill = within(row).getByText(actorRole === 'PLATFORM_ADMIN' ? 'Plataforma' : actorRole[0] + actorRole.slice(1).toLowerCase());
+      expect(pill).toHaveAttribute('data-tone', 'neutral');
+      expect(pill.querySelector('svg')).toBeNull();
+    }
+  });
+
+  it('the role pill in the detail is neutral and has no alert icon', async () => {
+    server.use(http.get(AUDIT_URL, () => HttpResponse.json(pageOf([event(1, { actorRole: 'DOCENTE' })]))));
+    const user = userEvent.setup();
+    renderPage();
+    await user.click(await screen.findByText('Baja voluntaria'));
+    const dialog = await screen.findByRole('dialog');
+    const pill = within(dialog).getByText('Docente');
+    expect(pill).toHaveAttribute('data-tone', 'neutral');
+    expect(pill.querySelector('svg')).toBeNull();
   });
 
   it('role filter narrows the list', async () => {
@@ -169,9 +193,10 @@ describe('AuditLogPage', () => {
     const user = userEvent.setup();
     renderPage();
     expect(await screen.findByText('Todavía no hay actividad registrada')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Filtros' }));
     await user.selectOptions(screen.getByLabelText('Tipo de entidad'), 'STUDENT');
     expect(await screen.findByText('Ningún evento coincide')).toBeInTheDocument();
-    await user.click(screen.getAllByRole('button', { name: 'Limpiar filtros' })[0]);
+    await user.click(screen.getAllByRole('button', { name: /Limpiar (filtros|todos)/ })[0]);
     expect(await screen.findByText('Todavía no hay actividad registrada')).toBeInTheDocument();
   });
 
@@ -185,7 +210,7 @@ describe('AuditLogPage', () => {
   it('shows loading skeletons while the request is pending', () => {
     server.use(http.get(AUDIT_URL, () => new Promise(() => {})));
     renderPage();
-    expect(screen.getByRole('status', { name: 'Cargando auditoría' })).toBeInTheDocument();
+    expect(screen.getByLabelText('Cargando')).toBeInTheDocument();
   });
 
   it('rejects an inverted date range without sending it', async () => {
@@ -199,8 +224,9 @@ describe('AuditLogPage', () => {
     const user = userEvent.setup();
     renderPage();
     await screen.findByText('Baja voluntaria');
-    await user.type(screen.getByLabelText('Hasta'), '2026-11-01');
-    await user.type(screen.getByLabelText('Desde'), '2026-11-10');
+    await user.click(screen.getByRole('button', { name: 'Filtros' }));
+    await user.type(screen.getByLabelText('fecha: hasta'), '2026-11-01');
+    await user.type(screen.getByLabelText('fecha: desde'), '2026-11-10');
     expect(await screen.findByRole('alert')).toHaveTextContent('no puede ser posterior');
     expect(calls.every((from) => from === null || from === '')).toBe(true);
   });
@@ -247,5 +273,46 @@ describe('AuditLogPage', () => {
     renderWithProviders(<AuditLogPage endpoint="/platform/audit-log" deniedAudience="el dueño de la plataforma" />);
     await screen.findByText('Baja voluntaria');
     expect(hit).toBe(true);
+  });
+
+  it('shows the subtitle and asks the server for ten events per page', async () => {
+    const sizes = [];
+    server.use(
+      http.get(AUDIT_URL, ({ request }) => {
+        sizes.push(new URL(request.url).searchParams.get('size'));
+        return HttpResponse.json(pageOf([event(1)]));
+      }),
+    );
+    renderPage();
+    await screen.findByText('Baja voluntaria');
+    expect(screen.getByText('Quién hizo qué y cuándo. El registro no se puede editar.')).toBeInTheDocument();
+    expect(sizes[0]).toBe('10');
+    expect(screen.getByText(/Mostrando 1/)).toBeInTheDocument();
+  });
+
+  it('shows consent reasons as readable text', async () => {
+    server.use(http.get(AUDIT_URL, () => HttpResponse.json(pageOf([event(1, { reason: 'EMAIL/INSTITUTIONAL via PROFILE' })]))));
+    renderPage();
+    expect(await screen.findByText('Correo · avisos institucionales · desde el perfil')).toBeInTheDocument();
+    expect(screen.queryByText('EMAIL/INSTITUTIONAL via PROFILE')).not.toBeInTheDocument();
+  });
+
+  it('entity and id filters live in the filters panel and are sent to the server', async () => {
+    const params = [];
+    server.use(
+      http.get(AUDIT_URL, ({ request }) => {
+        params.push(Object.fromEntries(new URL(request.url).searchParams));
+        return HttpResponse.json(pageOf([event(1)]));
+      }),
+    );
+    const user = userEvent.setup();
+    renderPage();
+    await screen.findByText('Baja voluntaria');
+    expect(screen.queryByLabelText('ID de entidad')).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Filtros' }));
+    await user.selectOptions(screen.getByLabelText('Tipo de entidad'), 'STUDENT');
+    await user.type(screen.getByLabelText('ID de entidad'), '1307');
+    await waitFor(() => expect(params.at(-1)).toMatchObject({ entityType: 'STUDENT', entityId: '1307' }));
+    expect(screen.getByRole('button', { name: 'Filtros, 1 activo' })).toBeInTheDocument();
   });
 });

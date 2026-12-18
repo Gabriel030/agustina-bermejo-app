@@ -46,7 +46,8 @@ public class CommissionClosureListReader {
         long totalElements = status == null ? counts.all() : totals.get(status);
         List<CommissionClosureListItemResponse> items = totalElements == 0 || (long) page * size >= totalElements
                 ? List.of()
-                : listRepository.findPage(now, termId, pattern, status == null ? null : status.name(), size, (long) page * size,
+                : listRepository.findPage(now, termId, pattern, status == null ? null : status.name(),
+                        filter.sort() == null ? null : filter.sort().name(), filter.descending(), size, (long) page * size,
                         EnrollmentStatus.occupyingOrGraded().stream().map(Enum::name).toList())
                         .stream().map(CommissionClosureListReader::itemOf).toList();
         return new CommissionClosurePageResponse(items, page, size, totalElements, counts);

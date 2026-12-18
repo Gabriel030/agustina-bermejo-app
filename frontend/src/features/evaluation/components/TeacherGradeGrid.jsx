@@ -1,3 +1,4 @@
+import { TriangleAlert, Users, ClipboardList } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { toast } from '@/components/ui/toast-store';
 import { Card } from '@/components/Card';
@@ -6,40 +7,49 @@ import { Skeleton } from '@/components/Skeleton';
 import ConfirmActionDialog from '@/components/ConfirmActionDialog';
 import { describeError } from '@/api/describeError';
 import { Button } from '@/components/ui/button';
+import { Notice } from '@/components/Notice';
 import { useUnsavedChangesGuard } from '@/features/evaluation/hooks/useUnsavedChangesGuard';
-import { usePublishGradeItem, useSaveGradeCells, useTeacherGradeGrid } from '../hooks/useTeacherGradeGrid';
+import { usePublishGradeItem, useSaveGradeCells, useSubmitGradeItem, useTeacherGradeGrid } from '../hooks/useTeacherGradeGrid';
 import {
   collectPendingJobs,
   columnLoadSummary,
   gradeColumnLabel,
   hasInvalidDraft,
+  isColumnPending,
+  isColumnReturned,
   patchDraft,
+  SECRETARIAT_AUTHORIZATION,
   pruneLockedDrafts,
   schemeSummary,
   settleDraft,
   summarizePublication,
+  summarizeSubmission,
   summarizeSave,
 } from '../lib/gradeGrid';
 import { GradeGridTable } from './GradeGridTable';
 import { GradeStudentSheet } from './GradeStudentSheet';
 
-function PublishDialog({ column, students, pending, onCancel, onConfirm }) {
+function PublishDialog({ column, students, pending, needsAuthorization, onCancel, onConfirm }) {
   const label = column ? gradeColumnLabel(column) : '';
   const { loaded, missing } = column ? columnLoadSummary(students, column) : { loaded: 0, missing: 0 };
   return (
     <ConfirmActionDialog
       open={Boolean(column)}
       onOpenChange={(open) => !open && onCancel()}
-      title={`Publicar ${label}`}
-      description={`Vas a publicar ${loaded === 1 ? '1 nota' : `${loaded} notas`}. Los alumnos las van a ver y la columna queda bloqueada: no se puede cargar ni editar. Esto no se puede deshacer desde acá.`}
-      confirmLabel="Publicar"
+      title={needsAuthorization ? `Enviar ${label} a autorización` : `Publicar ${label}`}
+      description={
+        needsAuthorization
+          ? `${loaded === 1 ? '1 nota' : `${loaded} notas`}. Mientras estén pendientes no podés editarlas.`
+          : `Vas a publicar ${loaded === 1 ? '1 nota' : `${loaded} notas`}. Los alumnos las van a ver y la columna queda bloqueada: no se puede cargar ni editar. Esto no se puede deshacer desde acá.`
+      }
+      confirmLabel={needsAuthorization ? 'Enviar' : 'Publicar'}
       confirmVariant="primary"
       pending={pending}
       onConfirm={onConfirm}
     >
       {missing > 0 && (
         <p className="text-size-12-5 text-warning">
-          {missing === 1 ? '1 alumno todavía no tiene nota' : `${missing} alumnos todavía no tienen nota`} en {label} y ya no podrás cargarla.
+          {missing === 1 ? '1 alumno todavía no tiene nota' : `${missing} alumnos todavía no tienen nota`} en {label}{needsAuthorization ? '.' : ' y ya no podrás cargarla.'}
         </p>
       )}
     </ConfirmActionDialog>
@@ -50,12 +60,14 @@ export function TeacherGradeGrid({ sectionId, kind, onDirtyChange }) {
   const { data: grid, isLoading, isError, refetch } = useTeacherGradeGrid(sectionId, kind);
   const saveGradeCells = useSaveGradeCells(sectionId, kind);
   const publishGradeItem = usePublishGradeItem(sectionId, kind);
+  const submitGradeItem = useSubmitGradeItem(sectionId, kind);
   const [publishing, setPublishing] = useState(null);
   const [rawDrafts, setDrafts] = useState({});
   const [statuses, setStatuses] = useState({});
   const [openEnrollmentId, setOpenEnrollmentId] = useState(null);
   const clearTimer = useRef(null);
 
+  const needsAuthorization = grid?.gradePublicationCircuit === SECRETARIAT_AUTHORIZATION;
   const students = useMemo(() => grid?.students ?? [], [grid]);
   const columns = useMemo(() => grid?.columns ?? [], [grid]);
   const drafts = useMemo(() => pruneLockedDrafts(rawDrafts, columns), [rawDrafts, columns]);
@@ -74,11 +86,11 @@ export function TeacherGradeGrid({ sectionId, kind, onDirtyChange }) {
 
   function confirmPublish() {
     const target = publishing;
-    publishGradeItem.mutate(
+    (needsAuthorization ? submitGradeItem : publishGradeItem).mutate(
       { gradeType: target.type, sequenceNumber: target.sequenceNumber },
       {
         onSuccess: (result) => {
-          toast.success(summarizePublication(result));
+          toast.success(needsAuthorization ? summarizeSubmission(result) : summarizePublication(result));
           setPublishing(null);
         },
         onError: (error) => {
@@ -136,7 +148,7 @@ export function TeacherGradeGrid({ sectionId, kind, onDirtyChange }) {
     return (
       <Card className="p-4">
         <EmptyState
-          icon="⚠️"
+          icon={TriangleAlert}
           title="No pudimos cargar las notas"
           description="Revisá tu conexión e intentá de nuevo."
           action={
@@ -152,7 +164,7 @@ export function TeacherGradeGrid({ sectionId, kind, onDirtyChange }) {
   if (!students.length) {
     return (
       <Card className="p-4">
-        <EmptyState icon="👥" title="Todavía no hay alumnos inscriptos" description="Cuando se inscriban alumnos a la comisión, vas a poder cargar sus notas acá." />
+        <EmptyState icon={Users} title="Todavía no hay alumnos inscriptos" description="Cuando se inscriban alumnos a la comisión, vas a poder cargar sus notas acá." />
       </Card>
     );
   }
@@ -161,7 +173,7 @@ export function TeacherGradeGrid({ sectionId, kind, onDirtyChange }) {
     return (
       <Card className="p-4">
         <EmptyState
-          icon="📋"
+          icon={ClipboardList}
           title="Esta comisión todavía no tiene un esquema de evaluación"
           description="Sin esquema no hay parciales, trabajos prácticos ni final para calificar. Pedile a Dirección que lo asigne."
         />
@@ -171,6 +183,8 @@ export function TeacherGradeGrid({ sectionId, kind, onDirtyChange }) {
 
   const openStudent = students.find((student) => student.enrollmentId === openEnrollmentId) ?? null;
   const count = jobs.length;
+  const hasPublished = columns.some((column) => column.type !== 'FINAL' && column.published === true);
+  const hasPending = columns.some(isColumnPending);
   const summary = schemeSummary(grid);
 
   return (
@@ -194,9 +208,15 @@ export function TeacherGradeGrid({ sectionId, kind, onDirtyChange }) {
           {count ? `Guardar ${count} ${count === 1 ? 'nota' : 'notas'}` : 'Guardar notas'}
         </Button>
       </div>
-      {columns.some((column) => column.type !== 'FINAL' && column.published === true) && (
+      {columns.filter(isColumnReturned).map((column) => (
+        <Notice key={`${column.type}-${column.sequenceNumber}`} tone="danger" role="alert" title={`${gradeColumnLabel(column)} fue devuelto:`}>
+          {column.returnReason ? `«${column.returnReason}»` : 'Sin motivo indicado.'}
+        </Notice>
+      ))}
+      {(hasPublished || hasPending) && (
         <p id="published-grade-note" className="text-size-12-5 text-ink-faint">
-          Las notas publicadas quedan bloqueadas. Si hay un error, pedíselo a Dirección.
+          {hasPublished && 'Las notas publicadas quedan bloqueadas. Si hay un error, pedíselo a Dirección. '}
+          {hasPending && 'Las notas pendientes de autorización se pueden editar si Dirección las devuelve.'}
         </p>
       )}
       <GradeGridTable
@@ -210,11 +230,13 @@ export function TeacherGradeGrid({ sectionId, kind, onDirtyChange }) {
         onOpenStudent={setOpenEnrollmentId}
         onPublish={setPublishing}
         finalBoardHref="/docente/mesas-de-examen"
+        circuit={needsAuthorization ? SECRETARIAT_AUTHORIZATION : undefined}
       />
       <PublishDialog
         column={publishing}
         students={students}
-        pending={publishGradeItem.isPending}
+        pending={publishGradeItem.isPending || submitGradeItem.isPending}
+        needsAuthorization={needsAuthorization}
         onCancel={() => setPublishing(null)}
         onConfirm={confirmPublish}
       />

@@ -106,7 +106,7 @@ function renderPage(route = '/administrativo/recordatorios-de-pago') {
 }
 
 async function addAfterDueNotice(user) {
-  await user.click(await screen.findByRole('button', { name: 'Agregar aviso' }));
+  await user.click(await screen.findByRole('button', { name: 'Nueva regla' }));
   const form = screen.getByRole('form', { name: 'Agregar aviso' });
   await user.click(within(form).getByLabelText('Tipo de aviso'));
   await user.click(await screen.findByRole('option', { name: 'Aviso de cuota vencida' }));
@@ -119,17 +119,17 @@ describe('ReminderSettingsPage', () => {
   it('shows the effective notices of the group grouped by milestone', async () => {
     renderPage();
 
-    expect(await screen.findByText('3 días antes del vencimiento · App y Mail')).toBeInTheDocument();
-    expect(screen.queryByText(/cambio sin publicar/)).not.toBeInTheDocument();
+    expect(await screen.findByText('3 días antes del vencimiento')).toBeInTheDocument();
+    expect(screen.queryByText(/cambio por aplicar/)).not.toBeInTheDocument();
   });
 
   it('shows the initial notices when the group has no effective version yet', async () => {
     server.use(http.get(`${SCHEDULES}/:group/versions`, () => HttpResponse.json([])));
     renderPage();
 
-    expect(await screen.findByText('El día de la emisión · App')).toBeInTheDocument();
-    expect(screen.getByText('10 días después del vencimiento · App y Mail')).toBeInTheDocument();
-    expect(screen.queryByText(/cambio sin publicar/)).not.toBeInTheDocument();
+    expect(await screen.findByText('El día de la emisión')).toBeInTheDocument();
+    expect(screen.getByText('10 días después del vencimiento')).toBeInTheDocument();
+    expect(screen.queryByText(/cambio por aplicar/)).not.toBeInTheDocument();
   });
 
   it('shows the initial sending settings when the general tab has no effective version yet', async () => {
@@ -138,7 +138,7 @@ describe('ReminderSettingsPage', () => {
 
     expect(await screen.findByLabelText('Tope diario de mails')).toHaveValue(250);
     expect(screen.getByLabelText('Resumen tras una baja (meses)')).toHaveValue(6);
-    expect(screen.queryByText(/cambio sin publicar/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/cambio por aplicar/)).not.toBeInTheDocument();
   });
 
   it('walks the two steps and sends a proposal when the user is an administrative', async () => {
@@ -146,7 +146,7 @@ describe('ReminderSettingsPage', () => {
     renderPage();
     await addAfterDueNotice(user);
 
-    expect(screen.getByText('1 cambio sin publicar')).toBeInTheDocument();
+    expect(screen.getByText('1 cambio por aplicar')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Revisar cambios' }));
 
     const row = await screen.findByRole('group', { name: 'Aviso de cuota vencida' });
@@ -191,7 +191,7 @@ describe('ReminderSettingsPage', () => {
 
     await user.click(screen.getByRole('button', { name: 'Descartar' }));
 
-    expect(screen.queryByText(/cambio sin publicar/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/cambio por aplicar/)).not.toBeInTheDocument();
     expect(screen.queryByText(/5 días después del vencimiento/)).not.toBeInTheDocument();
   });
 
@@ -213,7 +213,7 @@ describe('ReminderSettingsPage', () => {
     renderPage('/administrativo/recordatorios-de-pago?tab=MONTHLY_COURSES');
 
     expect(await screen.findByText(/Hay una propuesta pendiente de aprobación/)).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Agregar aviso' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Nueva regla' })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /^Editar/ })).not.toBeInTheDocument();
   });
 
@@ -245,7 +245,7 @@ describe('ReminderSettingsPage', () => {
     await user.click(screen.getByRole('button', { name: 'Continuar' }));
 
     expect(await screen.findByText('Carrera 6')).toBeInTheDocument();
-    expect(screen.getByText('3 días antes del vencimiento · App y Mail')).toBeInTheDocument();
-    expect(screen.getByText('1 cambio sin publicar')).toBeInTheDocument();
+    expect(screen.getByText('3 días antes del vencimiento')).toBeInTheDocument();
+    expect(screen.getByText('1 cambio por aplicar')).toBeInTheDocument();
   });
 });

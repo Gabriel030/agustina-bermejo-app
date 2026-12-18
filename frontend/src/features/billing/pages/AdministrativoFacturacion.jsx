@@ -1,7 +1,8 @@
 import { Fragment, useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
-import { Search, CheckCircle, XCircle, Receipt, ChevronDown, ChevronUp, CreditCard, ReceiptText } from 'lucide-react';
+import { CheckCircle, XCircle, Receipt, ChevronDown, ChevronUp, CreditCard, ReceiptText } from 'lucide-react';
 import { PageContainer } from '@/components/PageContainer';
+import { Buscador } from '@/components/Buscador';
 import { Card } from '@/components/Card';
 import { EmptyState } from '@/components/EmptyState';
 import { LoadErrorState } from '@/components/LoadErrorState';
@@ -52,7 +53,6 @@ import {
   useAprobarComprobante,
   useRechazarComprobante,
 } from '@/hooks/useBilling';
-import { Input } from '@/components/ui/input';
 import { useRoleBasePath } from '@/features/academic-structure';
 import { smoothScrollBehavior } from '@/lib/scrollBehavior';
 
@@ -394,20 +394,16 @@ function TabFacturacion() {
       ) : studentId && !legajoFailed ? (
         <Skeleton className="h-20 w-full rounded-control" />
       ) : (
-        <Card className="p-4">
-          <div className="relative">
-            <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-ink-faint" />
-            <Input
-              type="text"
-              placeholder="Buscar alumno por nombre o DNI…"
-              value={searchInput}
-              onChange={(e) => setSearchInput(e.target.value)}
-              className="pl-9 pr-3"
-            />
-          </div>
+        <div className="flex flex-col gap-3">
+          <Buscador
+            value={searchInput}
+            onChange={setSearchInput}
+            placeholder="Buscar alumno por nombre o DNI…"
+            ariaLabel="Buscar alumno por nombre o DNI"
+          />
 
           {showResults && (
-            <div className="mt-2 flex flex-col gap-1">
+            <Card className="flex flex-col gap-1 p-2">
               {loadingAlumnos && <Skeleton className="h-10 w-full rounded-card" />}
               {!loadingAlumnos && (!alumnos || alumnos.length === 0) && (
                 <p className="px-3 py-2 text-sm text-ink-faint">Sin resultados.</p>
@@ -427,9 +423,9 @@ function TabFacturacion() {
                     <span className="text-ink-faint">DNI {a.dni}</span>
                   </Button>
                 ))}
-            </div>
+            </Card>
           )}
-        </Card>
+        </div>
       )}
 
       {studentId && overviewFailed && (
@@ -717,7 +713,8 @@ export function AdministrativoFacturacion() {
 
   return (
     <PageContainer
-      title="Facturación"
+      title="Estados de cuenta"
+      description="Estado de cuenta de cada alumno, comprobantes emitidos y a quién hay que contactar."
       action={
         <Button variant="outline" onClick={() => navigate(`${accountBase}/corridas-de-facturacion`)}>
           Corridas

@@ -77,7 +77,7 @@ export function PermissionsByPersonTab({ editable, onChangeRole, onViewPermissio
               <span className="text-size-12 text-ink-faint">DNI {person.dni}</span>
             </div>
             <div className="flex flex-wrap items-center gap-3">
-              <StatusPill tone={person.role === DIRECTOR_ROLE ? 'accent' : 'neutral'}>{roleLabel(person.role)}</StatusPill>
+              <StatusPill tone="neutral">{roleLabel(person.role)}</StatusPill>
               <PersonRowActions person={person} editable={editable} onChangeRole={onChangeRole} onViewPermissions={onViewPermissions} />
             </div>
           </li>

@@ -1,16 +1,16 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { useActiveRole } from '@/hooks/useActiveRole';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { Search, ChevronRight } from 'lucide-react';
+import { UserPlus } from 'lucide-react';
 import { toast } from '@/components/ui/toast-store';
 import { PageContainer } from '@/components/PageContainer';
-import { Card } from '@/components/Card';
 import { KpiFilterChip } from '@/components/KpiFilterChip';
 import { KpiSegmentedGroup } from '@/components/KpiSegmentedGroup';
-import { Input } from '@/components/ui/input';
-import { Skeleton } from '@/components/Skeleton';
-import { LoadErrorState } from '@/components/LoadErrorState';
+import { EmptyState } from '@/components/EmptyState';
+import { StatusPill } from '@/components/StatusPill';
 import { Button } from '@/components/ui/button';
+import { DataTable } from '@/components/table/DataTable';
+import { TableToolbar } from '@/components/table/TableToolbar';
 import { usePersonal } from '@/features/identity/hooks/usePersonal';
 import { useCrearPersonal } from '@/features/identity/hooks/useAccionesPersonal';
 import { AltaPersonalModal } from '@/features/identity/components/AltaPersonalModal';
@@ -34,76 +34,52 @@ function createStaffErrorMessage(err) {
   return 'No se pudo dar de alta al personal. Intentá de nuevo.';
 }
 
-function useDebounce(value, delay) {
-  const [debounced, setDebounced] = useState(value);
-  useEffect(() => {
-    const timer = setTimeout(() => setDebounced(value), delay);
-    return () => clearTimeout(timer);
-  }, [value, delay]);
-  return debounced;
+function fullName(person) {
+  return `${person.apellido}, ${person.nombre}`;
 }
 
-function FilaPersonal({ persona, onClick }) {
-  return (
-    <Button
-      variant="row"
-      size="row"
-      type="button"
-      onClick={onClick}
-      >
-      <div className="flex min-w-0 flex-col">
-        <span className="truncate text-size-14 font-medium text-ink">
-          {persona.apellido}, {persona.nombre}
-        </span>
-        <span className="text-size-12 text-ink-faint">{persona.email}</span>
-      </div>
-      <div className="flex shrink-0 items-center gap-3">
-        <div className="flex flex-col items-end gap-0.5">
-          <span className="font-mono text-size-13 text-ink-soft">{persona.dni}</span>
-          <span className="text-size-12 text-ink-faint">
-            {ETIQUETA_ROL[persona.role] ?? persona.role}
-          </span>
+function normalizeText(value) {
+  return String(value ?? '').normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase();
+}
+
+function matchesNameOrEmail(person, term) {
+  const needle = normalizeText(term);
+  return normalizeText(`${person.nombre} ${person.apellido} ${person.apellido} ${person.nombre} ${person.email}`).includes(needle);
+}
+
+function buildColumns({ withDni }) {
+  return [
+    {
+      id: 'person',
+      header: 'Persona',
+      accessorFn: fullName,
+      meta: { cardTitle: true, headerClassName: 'min-w-[220px]', filterable: true, filterType: 'text', filterTitle: 'persona' },
+      cell: ({ row }) => (
+        <div className="flex min-w-0 flex-col whitespace-normal">
+          <span className="font-heading text-size-14 font-semibold leading-tight text-ink">{fullName(row.original)}</span>
+          <span className="break-all text-size-12 text-ink-faint">{row.original.email}</span>
         </div>
-        <ChevronRight className="h-4 w-4 shrink-0 text-ink-faint" />
-      </div>
-    </Button>
-  );
-}
-
-function ListaPersonal({ personal, isLoading, isError, error, onRetry, navigate, rolBase, tabActivo }) {
-  if (isLoading) {
-    return (
-      <div className="flex flex-col gap-1">
-        {Array.from({ length: 5 }).map((_, i) => (
-          <Skeleton key={i} className="h-[60px] w-full rounded-control" />
-        ))}
-      </div>
-    );
-  }
-
-  if (isError) {
-    return <LoadErrorState bare error={error} onRetry={onRetry} resource="el personal" />;
-  }
-
-  if (!personal?.length) {
-    return (
-      <div className="flex min-h-[160px] items-center justify-center text-size-13 text-ink-faint">
-        No se encontraron miembros del personal que coincidan.
-      </div>
-    );
-  }
-
-  return (
-    <div className="flex flex-col gap-1">
-      {personal.map((persona) => (
-        <FilaPersonal
-          key={persona.id}
-          persona={persona}
-          onClick={() => navigate(`/${rolBase}/personal/${persona.id}?tab=${tabActivo}`)}
-        />
-      ))}
-    </div>
-  );
+      ),
+    },
+    ...(withDni
+      ? [
+          {
+            id: 'dni',
+            header: 'DNI',
+            accessorFn: (person) => person.dni,
+            meta: { filterable: true, filterType: 'text', filterTitle: 'DNI' },
+            cell: ({ row }) => <span className="font-mono text-size-13 text-ink-soft">{row.original.dni}</span>,
+          },
+        ]
+      : []),
+    {
+      id: 'role',
+      header: 'Rol',
+      accessorFn: (person) => ETIQUETA_ROL[person.role] ?? person.role,
+      meta: { filterable: true, filterTitle: 'rol' },
+      cell: ({ row }) => <StatusPill tone="neutral">{ETIQUETA_ROL[row.original.role] ?? row.original.role}</StatusPill>,
+    },
+  ];
 }
 
 export function GestionPersonal() {
@@ -112,71 +88,93 @@ export function GestionPersonal() {
   const { roleBase: rolBase } = useActiveRole();
 
   const tabDesdeUrl = searchParams.get('tab');
-  const tabInicial = TABS.find((t) => t.id === tabDesdeUrl) ? tabDesdeUrl : 'activos';
-  const [tabActivo, setTabActivo] = useState(tabInicial);
-  const [searchInput, setSearchInput] = useState('');
-  const searchDebounced = useDebounce(searchInput, 300);
+  const tabActivo = TABS.find((t) => t.id === tabDesdeUrl) ? tabDesdeUrl : 'activos';
+  const [search, setSearch] = useState('');
   const [altaOpen, setAltaOpen] = useState(false);
   const [altaSession, setAltaSession] = useState(0);
 
-  function handleTabChange(tab) {
-    setTabActivo(tab);
-    setSearchParams((prev) => { prev.set('tab', tab); return prev; }, { replace: true });
-  }
+  const changeTab = useCallback(
+    (tab) => setSearchParams((prev) => { prev.set('tab', tab); return prev; }, { replace: true }),
+    [setSearchParams],
+  );
 
+  const isDirector = rolBase === 'director';
+  const searchTerm = search.trim();
   const tabParams = TABS.find((t) => t.id === tabActivo)?.params ?? {};
-  const { data: personal, isLoading, isError, error, refetch } = usePersonal({ ...tabParams, search: searchDebounced || undefined });
+  const { data: loaded, isLoading, isError, refetch } = usePersonal({
+    ...tabParams,
+    search: !isDirector && searchTerm ? searchTerm : undefined,
+  });
+  const personal = useMemo(
+    () => (isDirector && searchTerm ? (loaded ?? []).filter((person) => matchesNameOrEmail(person, searchTerm)) : loaded),
+    [isDirector, searchTerm, loaded],
+  );
+  const activeCount = usePersonal({ status: 'ACTIVE' });
+  const inactiveCount = usePersonal({ status: 'INACTIVE' });
+  const counts = { activos: activeCount.data?.length, bajas: inactiveCount.data?.length };
   const crearMutation = useCrearPersonal();
+  const columns = useMemo(() => buildColumns({ withDni: !isDirector }), [isDirector]);
 
   return (
     <PageContainer
-      title="Gestión de personal"
+      title="Personal"
+      description="Docentes, preceptores y administrativos del instituto."
       action={
         <Button
           variant="primary"
+          className="max-md:h-11 max-md:w-full"
           onClick={() => {
             setAltaSession((n) => n + 1);
             setAltaOpen(true);
           }}
         >
-          Nuevo personal
+          <UserPlus className="size-4" aria-hidden="true" />
+          {isDirector ? 'Nuevo integrante' : 'Nuevo personal'}
         </Button>
       }
     >
-      <KpiSegmentedGroup label="Filtrar por estado">
+      <KpiSegmentedGroup label="Filtrar por estado" className="max-sm:grid-cols-2">
         {TABS.map((tab) => (
           <KpiFilterChip
             key={tab.id}
             variant="segmented"
             label={tab.label}
+            count={counts[tab.id] ?? '–'}
             pressed={tabActivo === tab.id}
-            onClick={() => handleTabChange(tab.id)}
+            onClick={() => changeTab(tab.id)}
           />
         ))}
       </KpiSegmentedGroup>
 
-      <Card className="flex flex-col gap-3 p-4">
-        <div className="relative">
-          <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-ink-faint" />
-          <Input
-            placeholder="Buscar por nombre, apellido o DNI…"
-            value={searchInput}
-            onChange={(e) => setSearchInput(e.target.value)}
-            className="pl-9"
-          />
-        </div>
-
-        <ListaPersonal
-          personal={personal}
+      <div className="flex flex-col gap-3">
+        <TableToolbar
+          search={search}
+          onSearchChange={setSearch}
+          searchLabel="Buscar personal"
+          searchPlaceholder={isDirector ? 'Buscar por nombre o correo' : 'Buscar por nombre, apellido o DNI'}
+        />
+        <DataTable
+          key={tabActivo}
+          columns={columns}
+          data={personal}
+          getRowId={(persona) => String(persona.id)}
           isLoading={isLoading}
           isError={isError}
-          error={error}
           onRetry={refetch}
-          navigate={navigate}
-          rolBase={rolBase}
-          tabActivo={tabActivo}
+          errorMessage="No pudimos cargar el personal"
+          minWidth={720}
+          caption="Personal del instituto"
+          onRowClick={(persona) => navigate(`/${rolBase}/personal/${persona.id}?tab=${tabActivo}`)}
+          initialSorting={[{ id: 'person', desc: false }]}
+          emptyState={
+            <EmptyState
+              variant={searchTerm ? 'filtered' : 'initial'}
+              title={searchTerm ? 'Nadie coincide con la búsqueda' : tabActivo === 'bajas' ? 'No hay personal dado de baja' : 'Todavía no hay personal'}
+              description={searchTerm ? (isDirector ? 'Probá con otro nombre o correo.' : 'Probá con otro nombre, apellido o DNI.') : undefined}
+            />
+          }
         />
-      </Card>
+      </div>
 
       <AltaPersonalModal
         key={altaSession}

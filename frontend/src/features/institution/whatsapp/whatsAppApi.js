@@ -4,12 +4,9 @@ export { REASON_MAX, REASON_MIN };
 
 export const WHATSAPP_API_CODE = 'WHATSAPP_API';
 
-const LANGUAGE_LABELS = {
-  es_AR: 'Español (Argentina)',
-  es_ES: 'Español (España)',
-  es: 'Español',
-  en_US: 'Inglés (Estados Unidos)',
-  pt_BR: 'Portugués (Brasil)',
+const USAGE_LABELS = {
+  INSTITUTIONAL: 'Institucional',
+  PROMOTIONAL: 'Promocional',
 };
 
 const TEMPLATE_STATUS = {
@@ -18,8 +15,8 @@ const TEMPLATE_STATUS = {
   REJECTED: { tone: 'danger', label: 'Rechazada' },
 };
 
-export function languageLabel(code) {
-  return LANGUAGE_LABELS[code] ?? code;
+export function usageLabel(category) {
+  return USAGE_LABELS[category] ?? 'Sin dato';
 }
 
 export function templateStatus(status) {
@@ -27,7 +24,7 @@ export function templateStatus(status) {
 }
 
 export function stateLabel(enabled) {
-  return enabled ? 'Encendido' : 'Apagado';
+  return enabled ? 'Activado' : 'Desactivado';
 }
 
 export function isUnavailable(setting) {
@@ -38,9 +35,9 @@ export function approvedCount(mappings) {
   return mappings.filter((mapping) => mapping.status === 'APPROVED').length;
 }
 
-export function templateTitle(mapping, messageTemplates) {
+export function templateUsage(mapping, messageTemplates) {
   const template = messageTemplates?.find((candidate) => candidate.id === mapping.messageTemplateId);
-  return template?.name || `Mensaje #${mapping.messageTemplateId}`;
+  return usageLabel(template?.category);
 }
 
 export function whatsAppChanges(history) {

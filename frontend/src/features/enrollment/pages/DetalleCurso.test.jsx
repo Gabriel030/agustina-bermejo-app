@@ -51,12 +51,12 @@ async function fillReceiptData(user) {
 describe('DetalleCurso', () => {
   it('muestra nombre, cuota mensual y temario', async () => {
     server.use(
-      http.get(`${API}/courses/1/subjects`, () => HttpResponse.json([{ id: 1, courseId: 1, name: 'Módulo 1 — Fundamentos', sortOrder: 1, status: 'ACTIVE', weeklyWorkload: 1, evaluationSchemeId: null, periodType: null }])),
+      http.get(`${API}/courses/1/subjects`, () => HttpResponse.json([{ id: 1, courseId: 1, name: 'Módulo 1 — Fundamentos', sortOrder: 1, status: 'ACTIVE', weeklyWorkload: 1, evaluationSchemeId: null, periodType: null, gradePublicationCircuit: 'DIRECT' }])),
     );
     renderDetalle();
 
     expect(await screen.findByText('Curso de prueba')).toBeInTheDocument();
-    expect(await screen.findByText('$ 8.000,00')).toBeInTheDocument();
+    expect(await screen.findByText('$ 8.000')).toBeInTheDocument();
     expect(screen.getByText('Módulo 1 — Fundamentos')).toBeInTheDocument();
   });
 
@@ -89,7 +89,7 @@ describe('DetalleCurso', () => {
     await user.click(screen.getByRole('button', { name: 'Continuar →' }));
 
     // Sin paso de documentos: se va directo al monto a pagar.
-    expect(await screen.findByText('$ 8.000,00')).toBeInTheDocument();
+    expect(await screen.findByText('$ 8.000')).toBeInTheDocument();
 
     const file = new File(['contenido'], 'comprobante.pdf', { type: 'application/pdf' });
     const [fileInput] = document.querySelectorAll('input[type="file"]');
@@ -209,6 +209,6 @@ describe('DetalleCurso', () => {
 });
 
 async function waitForFileInput() {
-  await screen.findByText('$ 8.000,00');
+  await screen.findByText('$ 8.000');
   return document.querySelectorAll('input[type="file"]');
 }

@@ -1,11 +1,17 @@
+import { CircleAlert, Clock } from 'lucide-react';
 import { SectionCode } from '@/components/SectionCode';
+import { Button } from '@/components/ui/button';
 import { DataTable } from '@/components/table/DataTable';
 import { StatusPill } from '@/components/StatusPill';
 import { Checkbox } from '@/components/ui/checkbox';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import {
+  COVERAGE_KIND_OPTIONS,
+  coverageKindLabel,
   coverageTargetId,
+  formatWithdrawalDay,
   isSelectableTarget,
+  latestWithdrawalDate,
   previousHolderNames,
 } from '@/features/academic-structure/lib/preceptorCoverage';
 
@@ -56,25 +62,34 @@ function TargetNameCell({ target, selection, onToggleTarget }) {
   );
 }
 
-function PreviousHolderCell({ target }) {
-  if (target.status === 'WITH_ACTIVE_REPLACEMENT') {
-    return (
-      <div className="flex flex-col items-start gap-1">
-        <span className="text-size-14 text-ink">{previousHolderNames(target).join(', ')}</span>
-        <StatusPill tone="accent">Con reemplazo vigente</StatusPill>
-      </div>
-    );
-  }
+function PreceptorCell({ target }) {
   const names = previousHolderNames(target);
+  const withdrawnOn = latestWithdrawalDate(target);
+  const previous = names.length ? `Antes: ${names.join(', ')}${withdrawnOn ? ` · baja ${formatWithdrawalDay(withdrawnOn)}` : ''}` : null;
   return (
-    <div className="flex flex-col items-start gap-1">
-      <span className="text-size-14 text-ink">{names.length ? names.join(', ') : 'Sin preceptor anterior'}</span>
-      {names.length > 0 && <StatusPill tone="danger">Dado de baja</StatusPill>}
+    <div className="flex flex-col gap-0.5">
+      <span className="text-size-14 font-semibold text-danger">Sin asignar</span>
+      {previous && <span className="text-size-12 text-ink-soft">{previous}</span>}
     </div>
   );
 }
 
-export function CoverageTargetsTable({ targets, isLoading, selection, onToggleTarget, onToggleAllOnPage, emptyState }) {
+function CoveragePill({ target }) {
+  if (target.status === 'WITH_ACTIVE_REPLACEMENT') {
+    return (
+      <StatusPill tone="accent" icon={Clock}>
+        Con reemplazo vigente
+      </StatusPill>
+    );
+  }
+  return (
+    <StatusPill tone="danger" icon={CircleAlert}>
+      Sin preceptor activo
+    </StatusPill>
+  );
+}
+
+export function CoverageTargetsTable({ targets, isLoading, selection, onToggleTarget, onToggleAllOnPage, onAssign, emptyState, pagination, onPageChange, columnFilters, onColumnFiltersChange }) {
   const columns = [
     {
       id: 'select',
@@ -102,22 +117,60 @@ export function CoverageTargetsTable({ targets, isLoading, selection, onToggleTa
     },
     {
       id: 'name',
-      header: 'Comisión o cohorte',
+      header: 'Comisión',
       accessorKey: 'name',
       cell: ({ row }) => <TargetNameCell target={row.original} selection={selection} onToggleTarget={onToggleTarget} />,
-      enableSorting: false,
       meta: { cardTitle: true },
     },
     {
-      id: 'holder',
-      header: 'Preceptor anterior',
-      cell: ({ row }) => <PreviousHolderCell target={row.original} />,
+      id: 'kind',
+      header: 'Tipo',
+      accessorKey: 'kind',
       enableSorting: false,
+      cell: ({ row }) => <StatusPill tone="neutral">{coverageKindLabel(row.original.kind)}</StatusPill>,
+      meta: { filterable: true, filterOptions: COVERAGE_KIND_OPTIONS, cardBlock: true },
+    },
+    {
+      id: 'students',
+      header: 'Alumnos',
+      accessorKey: 'studentCount',
+      cell: ({ row }) => <span className="text-size-14 tabular-nums text-ink">{row.original.studentCount ?? '—'}</span>,
+      meta: { cardBlock: true },
+    },
+    {
+      id: 'holder',
+      header: 'Preceptor',
+      cell: ({ row }) => <PreceptorCell target={row.original} />,
+      enableSorting: false,
+      meta: { cardBlock: true },
+    },
+    {
+      id: 'coverage',
+      header: 'Cobertura',
+      cell: ({ row }) => <CoveragePill target={row.original} />,
+      enableSorting: false,
+      meta: { cardBlock: true },
+    },
+    {
+      id: 'assign',
+      header: '',
+      enableSorting: false,
+      cell: ({ row }) =>
+        isSelectableTarget(row.original) ? (
+          <Button type="button" variant="secondary" size="sm" className="max-md:min-h-11" onClick={() => onAssign(row.original)}>
+            Asignar preceptor
+          </Button>
+        ) : null,
+      meta: { cardAction: true },
     },
   ];
 
   return (
     <DataTable
+      pagination={pagination}
+      onPageChange={onPageChange}
+      columnFilters={columnFilters}
+      onColumnFiltersChange={onColumnFiltersChange}
       columns={columns}
       data={targets}
       getRowId={coverageTargetId}

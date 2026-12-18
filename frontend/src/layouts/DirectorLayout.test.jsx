@@ -13,8 +13,10 @@ describe('DirectorLayout', () => {
   it('offers the billing screen in the menu', async () => {
     renderWithProviders(<ThemeProvider><DirectorLayout /></ThemeProvider>, { route: '/director/inicio' });
 
-    const links = await screen.findAllByRole('link', { name: 'Facturación', hidden: true });
-    expect(links[0]).toHaveAttribute('href', '/director/facturacion');
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole('button', { name: 'Facturación' }));
+    await user.click(screen.getByRole('button', { name: /Cobranza/ }));
+    expect(screen.getByRole('link', { name: 'Estados de cuenta' })).toHaveAttribute('href', '/director/facturacion');
   });
 
   it('offers the terms screen in the menu', async () => {
@@ -22,14 +24,7 @@ describe('DirectorLayout', () => {
     renderWithProviders(<ThemeProvider><DirectorLayout /></ThemeProvider>, { route: '/director/inicio' });
 
     await user.click(screen.getByRole('button', { name: 'Académico' }));
-    await user.click(screen.getByRole('button', { name: /Oferta y períodos/ }));
+    await user.click(screen.getByRole('button', { name: /Oferta/ }));
     expect(screen.getByRole('link', { name: 'Períodos' })).toHaveAttribute('href', '/director/periodos');
-  });
-
-  it('shows the closure sheet title in the mobile header on the closure sheet route', async () => {
-    renderWithProviders(<ThemeProvider><DirectorLayout /></ThemeProvider>, { route: '/director/cierre-de-comision/abc' });
-
-    const title = await screen.findAllByText('Cierre de comisión');
-    expect(title.some((node) => node.className.includes('lg:hidden'))).toBe(true);
   });
 });

@@ -61,7 +61,7 @@ Tamaño estimado: 2 paquetes (backend + front), el segundo con migración transp
 
 - Producción: Caddy envía la CSP completa en `frontend/Caddyfile` (bloque `security_headers`); el build de Docker usa `VITE_CSP_IN_HEADER=true`, que quita la `<meta>` de `index.html` y saca el script del tema a `theme-init.js` (`frontend/vite.config.js`, `frontend/csp.js`).
 - Desarrollo y build sin Docker: `<meta http-equiv="Content-Security-Policy">` en `frontend/index.html` con el origen de la API como placeholder `__API_ORIGIN__`.
-- Política actual (Caddy): `default-src 'self'`; `script-src 'self' https://accounts.google.com/gsi/client`; `style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style`; `font-src 'self'`; `img-src 'self' data: blob:`; `connect-src 'self' https://accounts.google.com/gsi/`; `frame-src https://accounts.google.com/gsi/`; `manifest-src 'self'`; `worker-src 'self'`; `object-src 'none'`; `base-uri 'self'`; `form-action 'self'`; `frame-ancestors 'none'`.
+- Política actual (Caddy): `default-src 'self'`; `script-src 'self' https://accounts.google.com/gsi/client`; `style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style`; `font-src 'self'`; `img-src 'self' data: blob:`; `connect-src 'self' https://accounts.google.com/gsi/`; `frame-src https://accounts.google.com/gsi/ blob:`; `manifest-src 'self'`; `worker-src 'self'`; `object-src 'none'`; `base-uri 'self'`; `form-action 'self'`; `frame-ancestors 'none'`.
 - Conclusión: scripts ya están estrictos. **Lo único flojo es `'unsafe-inline'` en estilos.**
 
 ### Qué rompería quitar `unsafe-inline` de estilos

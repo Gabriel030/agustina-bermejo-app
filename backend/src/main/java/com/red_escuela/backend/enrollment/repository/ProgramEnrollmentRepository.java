@@ -52,6 +52,37 @@ public interface ProgramEnrollmentRepository extends JpaRepository<ProgramEnroll
             """)
     List<GraduationCandidateRow> findGraduationCandidates(@Param("pattern") String pattern);
 
+    interface StatusMatrixStudentRow {
+        Long getEnrollmentId();
+
+        Long getStudentId();
+
+        String getLastname();
+
+        String getName();
+
+        String getDocumentNumber();
+
+        ProgramEnrollmentStatus getStatus();
+
+        Long getCohortId();
+
+        String getCohortCode();
+
+        Integer getEntryYear();
+    }
+
+    @Query("""
+            select e.id as enrollmentId, e.student.id as studentId, p.lastname as lastname, p.name as name,
+                   p.dni as documentNumber, e.status as status, c.id as cohortId, c.code as cohortCode,
+                   e.entryYear as entryYear
+            from ProgramEnrollment e join e.student s join s.person p left join e.programCohort c
+            where e.plan.id = :planId and e.status in :statuses
+            order by p.lastname, p.name, e.id
+            """)
+    List<StatusMatrixStudentRow> findStatusMatrixStudents(@Param("planId") Long planId,
+            @Param("statuses") Collection<ProgramEnrollmentStatus> statuses);
+
     @Query("select e.id as enrollmentId, e.plan.id as planId from ProgramEnrollment e where e.id in :ids")
     List<PlanIdOfEnrollment> findPlanIdsByIdIn(@Param("ids") Collection<Long> ids);
 
@@ -64,6 +95,15 @@ public interface ProgramEnrollmentRepository extends JpaRepository<ProgramEnroll
     boolean existsByPlanIdAndStatusIn(Long planId, Collection<ProgramEnrollmentStatus> statuses);
 
     long countByPlanIdAndStatusIn(Long planId, Collection<ProgramEnrollmentStatus> statuses);
+
+    @Query("""
+            select e.programCohort.id as targetId, count(distinct e.student.id) as total
+            from ProgramEnrollment e
+            where e.programCohort.id in :cohortIds and e.status = :status
+            group by e.programCohort.id
+            """)
+    List<TargetStudentCount> countStudentsByCohortIds(@Param("cohortIds") Collection<Long> cohortIds,
+                                                      @Param("status") ProgramEnrollmentStatus status);
 
     boolean existsByStudentIdAndStatusIn(Long studentId, Collection<ProgramEnrollmentStatus> statuses);
 
@@ -102,6 +142,9 @@ public interface ProgramEnrollmentRepository extends JpaRepository<ProgramEnroll
 
     List<ProgramEnrollment> findByStudentIdAndProgramIdAndStatusIn(
             Long studentId, Long programId, List<ProgramEnrollmentStatus> statuses);
+
+    @Query("select e.id from ProgramEnrollment e where e.student.id = :studentId and e.program.id = :programId order by e.id")
+    List<Long> findIdsByStudentIdAndProgramId(@Param("studentId") Long studentId, @Param("programId") Long programId);
 
     @Query("select e.id from ProgramEnrollment e where e.admissionApplication.id = :applicationId")
     java.util.Optional<Long> findIdByAdmissionApplicationId(@Param("applicationId") Long applicationId);

@@ -64,15 +64,60 @@ afterEach(() => {
 });
 
 describe('PreceptorCoverage', () => {
-  it('lists only the targets without an active preceptor by default, with counts per status', async () => {
+  it('shows the student count and the withdrawal day of the previous preceptor', async () => {
+    overrideList([
+      uncoveredTarget({
+        targetId: 1,
+        name: 'Taller de Proyectos · 3º A',
+        studentCount: 27,
+        previousHolders: [
+          { personId: 41, personName: 'Hernán Vidal', withdrawnAt: '2026-11-03T10:00:00' },
+          { personId: 42, personName: 'Mario Pereyra', withdrawnAt: '2026-12-04T15:30:00' },
+        ],
+      }),
+      uncoveredTarget({ targetId: 2, name: 'Redacción · 1º B', studentCount: 0, previousHolders: [{ personId: 43, personName: 'Sofía Díaz' }] }),
+    ]);
+    renderScreen();
+
+    const withDate = (await screen.findByText('Taller de Proyectos · 3º A')).closest('tr');
+    expect(within(withDate).getByText('27')).toBeInTheDocument();
+    expect(within(withDate).getByText('Antes: Hernán Vidal, Mario Pereyra · baja 04/12')).toBeInTheDocument();
+    const withoutDate = screen.getByText('Redacción · 1º B').closest('tr');
+    expect(within(withoutDate).getByText('0')).toBeInTheDocument();
+    expect(within(withoutDate).getByText('Antes: Sofía Díaz')).toBeInTheDocument();
+    expect(within(withoutDate).getByText('Sin asignar')).toBeInTheDocument();
+    expect(screen.getByRole('columnheader', { name: 'Alumnos' })).toBeInTheDocument();
+  });
+
+  it('lists every target by default, with the count after the text of each status', async () => {
     renderScreen();
 
     expect(await screen.findByText('Taller de Proyectos · 3º A')).toBeInTheDocument();
-    expect(screen.queryByText('Práctica Profesional · 3º B')).not.toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /Sin preceptor activo/ })).toHaveAttribute('aria-pressed', 'true');
+    expect(await screen.findByText('Práctica Profesional · 3º B')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Todas/ })).toHaveAttribute('aria-pressed', 'true');
+    await waitFor(() => expect(screen.getByRole('button', { name: /Sin preceptor activo/ })).toHaveTextContent(/Sin preceptor activo\s*9/));
     expect(screen.getByRole('button', { name: /Con reemplazo vigente/ })).toHaveTextContent('2');
     expect(screen.getByRole('button', { name: /Todas/ })).toHaveTextContent('11');
-    expect(screen.getByText('9 resultados · 0 seleccionadas en total')).toBeInTheDocument();
+  });
+
+  it('warns how many commissions have no active preceptor and shows the screen description and the leave action', async () => {
+    renderScreen();
+
+    expect(await screen.findByText('9 comisiones sin preceptor activo: asignales uno para que haya quien cargue asistencia.')).toBeInTheDocument();
+    expect(screen.getByText('Qué comisiones tienen preceptor, licencias y reemplazos.')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Registrar licencia' })).toBeInTheDocument();
+    expect(screen.getByText('Cobertura', { selector: 'span.text-size-13' })).toBeInTheDocument();
+  });
+
+  it('assigns a preceptor to a single row from its Asignar preceptor button', async () => {
+    const user = userEvent.setup();
+    overrideList([uncoveredTarget({ targetId: 1, name: 'Taller de Proyectos · 3º A' })]);
+    renderScreen();
+
+    const row = (await screen.findByText('Taller de Proyectos · 3º A')).closest('tr');
+    await user.click(within(row).getByRole('button', { name: 'Asignar preceptor' }));
+
+    expect(await screen.findByRole('dialog')).toBeInTheDocument();
   });
 
   it('shows the same screen to Administrativo', async () => {
@@ -115,7 +160,7 @@ describe('PreceptorCoverage', () => {
     server.use(http.get(LIST_PATH, () => HttpResponse.json(uncoveredPage([]))));
     renderScreen();
 
-    expect(await screen.findByText('No hay comisiones sin preceptor activo')).toBeInTheDocument();
+    expect(await screen.findByText('Todavía no hay comisiones para mostrar')).toBeInTheDocument();
   });
 
   it('shows a load error with retry when the list fails', async () => {
@@ -139,9 +184,11 @@ describe('PreceptorCoverage', () => {
     renderScreen();
     await screen.findByText('Taller de Proyectos · 3º A');
 
-    await user.selectOptions(screen.getByRole('combobox', { name: 'Tipo' }), 'PROGRAM_COHORT');
+    await user.click(screen.getByRole('button', { name: 'Filtrar por Tipo' }));
+    await user.click(await screen.findByRole('checkbox', { name: /Materia/ }));
+    await user.click(screen.getByRole('checkbox', { name: /Curso sin comisiones/ }));
+    await user.click(screen.getByRole('checkbox', { name: /^Curso$/ }));
     await waitFor(() => expect(seen.some((params) => params.kind === 'PROGRAM_COHORT')).toBe(true));
-    await user.selectOptions(screen.getByRole('combobox', { name: 'Tipo' }), 'ALL');
 
     await user.type(screen.getByRole('searchbox', { name: 'Buscar comisión o preceptor' }), 'Inglés');
     await waitFor(() => expect(seen.some((params) => params.search === 'Inglés')).toBe(true));

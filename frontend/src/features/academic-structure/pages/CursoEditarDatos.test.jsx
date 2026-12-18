@@ -73,7 +73,7 @@ describe('CursoEditarDatos', () => {
     const user = userEvent.setup();
     renderPage();
 
-    expect(await screen.findByLabelText('Carga horaria (horas)')).toHaveValue(40);
+    expect(await screen.findByLabelText(/^Carga horaria \(horas\)/)).toHaveValue(40);
     await user.click(screen.getByRole('button', { name: 'Guardar cambios' }));
     await vi.waitFor(() => expect(body).not.toBeNull());
     expect(body.durationHours).toBe(40);
@@ -92,7 +92,7 @@ describe('CursoEditarDatos', () => {
     const user = userEvent.setup();
     renderPage();
 
-    const field = await screen.findByLabelText('Carga horaria (horas)');
+    const field = await screen.findByLabelText(/^Carga horaria \(horas\)/);
     await user.type(field, '0');
     await user.click(screen.getByRole('button', { name: 'Guardar cambios' }));
 

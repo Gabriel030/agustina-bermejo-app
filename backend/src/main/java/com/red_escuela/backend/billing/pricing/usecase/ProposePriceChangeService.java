@@ -27,7 +27,7 @@ public class ProposePriceChangeService implements ProposePriceChangeUseCase {
     @Override
     public BillingOperationOutcome<PriceVersion> proposeOrPublishPriceVersion(Long priceId, NonNegativeMoney baseAmount, MarketingDiscount marketingDiscount, LocalDate effectiveFrom, String changeReason, Integer appliesToLectiveYear) {
         ChangePriceCommand command = new ChangePriceCommand(priceId, baseAmount, marketingDiscount, effectiveFrom, changeReason, actorResolver.currentPersonId(),
-                actorResolver.currentActorIsDirector(), null, appliesToLectiveYear);
+                actorResolver.currentActorIsDirectorOrSubdirector(), null, appliesToLectiveYear);
         return pipeline.runOperation(operation, command);
     }
 }

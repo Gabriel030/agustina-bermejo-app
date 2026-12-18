@@ -1,14 +1,15 @@
 import { useQuery } from '@tanstack/react-query';
 import { apiFetch } from '@/api/client';
 
-export function useFinancialDashboard() {
+export function useFinancialDashboard({ enabled = true } = {}) {
   return useQuery({
     queryKey: ['financial-dashboard'],
     queryFn: () => apiFetch('/financial-dashboard'),
+    enabled,
   });
 }
 
-export const DEBTORS_PAGE_SIZE = 25;
+export const DEBTORS_PAGE_SIZE = 10;
 
 export function useDebtors({ sortBy = 'DEBT_AGE', page = 0, size = DEBTORS_PAGE_SIZE, enabled = true } = {}) {
   return useQuery({

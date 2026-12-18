@@ -60,6 +60,10 @@ const ACTIONS = {
   REGULAR_CERTIFICATE_REVOKED: ['Constancia de alumno regular revocada', 'danger'],
   APPROVED_SUBJECTS_CERT_ISSUED: ['Constancia de materias aprobadas emitida', 'success'],
   APPROVED_SUBJECTS_CERT_REVOKED: ['Constancia de materias aprobadas revocada', 'danger'],
+  INTERMEDIATE_TITLE_CERT_REQUESTED: ['Certificado de título intermedio pedido', 'neutral'],
+  INTERMEDIATE_TITLE_CERT_ISSUED: ['Certificado de título intermedio emitido', 'success'],
+  INTERMEDIATE_TITLE_CERT_REJECTED: ['Pedido de certificado de título intermedio rechazado', 'warning'],
+  INTERMEDIATE_TITLE_CERT_REVOKED: ['Certificado de título intermedio revocado', 'danger'],
   EXAM_CERTIFICATE_ISSUED: ['Constancia de examen emitida', 'success'],
   EXAM_CERTIFICATE_BATCH_ISSUED: ['Constancias de examen emitidas en lote', 'success'],
   EXAM_CERTIFICATE_REVOKED: ['Constancia de examen revocada', 'danger'],
@@ -82,6 +86,17 @@ const ACTIONS = {
   DEBT_BLOCK_EXCEPTION_REVOKED: ['Habilitación al bloqueo por deuda revocada', 'warning'],
   LISTING_EXPORTED: ['Listado exportado', 'neutral'],
   SUBJECT_DEBT_BLOCK_CHANGED: ['Bloqueo por deuda de una materia modificado', 'accent'],
+  PROSPECT_FOLLOW_UP_CHANGED: ['Seguimiento de un interesado modificado', 'accent'],
+  PROSPECT_CONTACT_REGISTERED: ['Contacto con un interesado registrado', 'accent'],
+  PROSPECT_TASK_CREATED: ['Tarea de un interesado creada', 'accent'],
+  PROSPECT_TASK_COMPLETED: ['Tarea de un interesado completada', 'success'],
+  PROSPECT_CLAIMED: ['Interesado tomado por un responsable', 'accent'],
+  PROSPECT_APPLICATION_STARTED: ['Solicitud de ingreso iniciada para un interesado', 'accent'],
+  DISCOUNT_BUDGET_CREATED: ['Presupuesto de descuentos creado', 'accent'],
+  DISCOUNT_BUDGET_LIMIT_CHANGED: ['Tope de un presupuesto de descuentos modificado', 'accent'],
+  DISCOUNT_BUDGET_ENTRY_RECORDED: ['Movimiento de un presupuesto de descuentos registrado', 'accent'],
+  DEBT_BLOCK_EXCEPTION_EXPIRED: ['Habilitación al bloqueo por deuda vencida', 'neutral'],
+  ENROLLMENT_BILLING_TEMPLATE_CHANGED: ['Plantilla de cobro de una inscripción cambiada', 'warning'],
 };
 
 const ENTITIES = {
@@ -103,6 +118,7 @@ const ENTITIES = {
   GRADUATION_CERTIFICATE: 'Certificado de egreso',
   GRADUATION_REQUEST: 'Trámite de egreso',
   CERTIFICATE_DOCUMENT: 'Documento verificable',
+  INTERMEDIATE_TITLE_CERTIFICATE_REQUEST: 'Pedido de certificado de título intermedio',
   CERTIFICATE_TEMPLATE: 'Plantilla de documento',
   EXAM_CERTIFICATE: 'Constancia de examen',
   DOCUMENT_DEBT_EXCEPTION: 'Excepción de deuda de documento',
@@ -114,19 +130,25 @@ const ENTITIES = {
   DEBT_BLOCK_EXCEPTION: 'Habilitación al bloqueo por deuda',
   STUDENT_LISTING: 'Padrón de alumnos',
   PROSPECT_LISTING: 'Listado de interesados',
+  DISCOUNT_BUDGET: 'Presupuesto de descuentos',
+  DISCOUNT_BUDGET_ENTRY: 'Movimiento de presupuesto de descuentos',
   PROGRAM_APPLICATION_LISTING: 'Solicitudes de ingreso',
   SUBJECT: 'Materia',
+  PROSPECT_FOLLOW_UP: 'Seguimiento de un interesado',
+  PROSPECT_CONTACT: 'Contacto con un interesado',
+  PROSPECT_TASK: 'Tarea de un interesado',
+  STATUS_MATRIX_LISTING: 'Matriz de estados',
 };
 
 const ROLES = {
-  DIRECTOR: ['Director', 'accent'],
-  SUBDIRECTOR: ['Subdirector', 'neutral'],
-  ADMINISTRATIVO: ['Administrativo', 'neutral'],
-  PRECEPTOR: ['Preceptor', 'success'],
-  DOCENTE: ['Docente', 'warning'],
-  ALUMNO: ['Alumno', 'neutral'],
-  PLATFORM_ADMIN: ['Plataforma', 'accent'],
-  SYSTEM: ['Sistema', 'neutral'],
+  DIRECTOR: 'Director',
+  SUBDIRECTOR: 'Subdirector',
+  ADMINISTRATIVO: 'Administrativo',
+  PRECEPTOR: 'Preceptor',
+  DOCENTE: 'Docente',
+  ALUMNO: 'Alumno',
+  PLATFORM_ADMIN: 'Plataforma',
+  SYSTEM: 'Sistema',
 };
 
 export const AUDIT_ACTION_CODES = Object.keys(ACTIONS);
@@ -136,5 +158,23 @@ export const AUDIT_ROLE_CODES = Object.keys(ROLES);
 export const auditActionLabel = (code) => ACTIONS[code]?.[0] ?? code;
 export const auditActionTone = (code) => ACTIONS[code]?.[1] ?? 'neutral';
 export const auditEntityLabel = (code) => ENTITIES[code] ?? code;
-export const auditRoleLabel = (code) => ROLES[code]?.[0] ?? code ?? '—';
-export const auditRoleTone = (code) => ROLES[code]?.[1] ?? 'neutral';
+export const auditRoleLabel = (code) => ROLES[code] ?? code ?? '—';
+
+const REASON_CHANNELS = { EMAIL: 'Correo', WHATSAPP_LINK: 'WhatsApp', WHATSAPP_API: 'WhatsApp' };
+const REASON_CATEGORIES = { INSTITUTIONAL: 'avisos institucionales', PROMOTIONAL: 'novedades y promociones' };
+const REASON_SOURCES = {
+  PROFILE: 'desde el perfil',
+  EMAIL_LINK: 'desde el enlace del correo',
+  STAFF_ON_BEHALF: 'cargado por el personal',
+  IMPORT: 'por importación',
+  ACCOUNT_CREATION: 'al crear la cuenta',
+};
+const CONSENT_REASON = /^([A-Z_]+)\/([A-Z_]+) via ([A-Z_]+)$/;
+
+export const auditReasonLabel = (reason) => {
+  const match = CONSENT_REASON.exec(reason ?? '');
+  if (!match) return reason;
+  const [, channel, category, source] = match;
+  if (!REASON_CHANNELS[channel] || !REASON_CATEGORIES[category] || !REASON_SOURCES[source]) return reason;
+  return `${REASON_CHANNELS[channel]} · ${REASON_CATEGORIES[category]} · ${REASON_SOURCES[source]}`;
+};

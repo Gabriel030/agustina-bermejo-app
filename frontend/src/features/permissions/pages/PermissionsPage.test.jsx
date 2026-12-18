@@ -16,13 +16,15 @@ const API = 'http://localhost:8080';
 const VALID_REASON = 'Necesitan revisar comprobantes';
 
 function bigCatalog(count) {
+  const modulesCount = Math.ceil(count / 10);
   return {
-    modules: [
-      {
-        module: 'announcement',
-        permissions: Array.from({ length: count }, (_, index) => ({ code: `announcement.perm${index}`, description: `Permiso ${index}`, fixedToDirector: false, directorIrrevocable: false, sensitive: false })),
-      },
-    ],
+    modules: Array.from({ length: modulesCount }, (_, moduleIndex) => ({
+      module: `announcement${moduleIndex}`,
+      permissions: Array.from({ length: Math.min(10, count - moduleIndex * 10) }, (_, index) => {
+        const number = moduleIndex * 10 + index;
+        return { code: `announcement${moduleIndex}.perm${number}`, description: `Permiso ${number}`, fixedToDirector: false, directorIrrevocable: false, sensitive: false };
+      }),
+    })),
   };
 }
 
@@ -43,7 +45,7 @@ async function openModule(user, name = /^Avisos/) {
 }
 
 async function openReview(user) {
-  await user.click(screen.getByRole('button', { name: 'Revisar y guardar' }));
+  await user.click(screen.getByRole('button', { name: 'Revisar cambios' }));
   return screen.findByRole('dialog');
 }
 
@@ -64,6 +66,76 @@ describe('PermissionsPage', () => {
     await user.click(avisos);
     expect(screen.getByText('Crear avisos')).toBeInTheDocument();
     expect(screen.getByRole('checkbox', { name: 'Crear avisos — Administrativo' })).toHaveAttribute('aria-checked', 'true');
+  });
+
+  it('offers no role filter and keeps every role column visible', async () => {
+    renderWithProviders(<PermissionsPage />);
+
+    await screen.findByRole('button', { name: /^Avisos/ });
+    expect(screen.queryByText('Mostrar solo:')).not.toBeInTheDocument();
+    expect(screen.queryByRole('group', { name: 'Filtrar por rol' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Limpiar' })).not.toBeInTheDocument();
+    ['Director', 'Administrativo'].forEach((role) => {
+      expect(screen.getAllByText(role).length).toBeGreaterThan(0);
+    });
+  });
+
+  it('shows the permission counter in the same row as the search box', async () => {
+    renderWithProviders(<PermissionsPage />);
+
+    const search = await screen.findByRole('searchbox', { name: 'Buscar permisos' });
+    const counter = screen.getByText('3 de 3 permisos');
+    const row = counter.parentElement;
+    expect(row).toContainElement(search);
+    expect(row).toContainElement(screen.getByRole('button', { name: 'Expandir todo' }));
+  });
+
+  it('does not show the technical permission code in the expanded rows', async () => {
+    const user = userEvent.setup();
+    renderWithProviders(<PermissionsPage />);
+    await openModule(user);
+
+    expect(screen.getByText('Crear avisos')).toBeInTheDocument();
+    expect(screen.queryByText('announcement.create')).not.toBeInTheDocument();
+  });
+
+  it('filters the permission list by whether a role has the permission', async () => {
+    const user = userEvent.setup();
+    renderWithProviders(<PermissionsPage />);
+    await openModule(user);
+
+    await user.click(screen.getAllByRole('button', { name: 'Filtrar por Administrativo' })[0]);
+    const popover = await screen.findByRole('dialog', { name: 'Filtro de Administrativo' });
+    await user.click(within(popover).getByRole('checkbox', { name: 'Con el permiso' }));
+
+    expect(screen.queryByText('Crear avisos')).not.toBeInTheDocument();
+    expect(screen.getByText('Eliminar avisos')).toBeInTheDocument();
+    expect(screen.getByText('2 de 3 permisos')).toBeInTheDocument();
+  });
+
+  it('shows the range summary and pages a module with more than ten permissions', async () => {
+    const user = userEvent.setup();
+    server.use(
+      http.get(`${API}/permissions/catalog`, () =>
+        HttpResponse.json({
+          modules: [
+            {
+              module: 'announcement',
+              permissions: Array.from({ length: 25 }, (_, index) => ({ code: `announcement.perm${index}`, description: `Permiso ${index}`, fixedToDirector: false, directorIrrevocable: false, sensitive: false })),
+            },
+          ],
+        }),
+      ),
+      http.get(`${API}/permissions/grid`, () => HttpResponse.json(permissionGrid())),
+    );
+    renderWithProviders(<PermissionsPage />);
+    await openModule(user);
+
+    expect(screen.getByText('Mostrando 1–10 de 25')).toBeInTheDocument();
+    expect(screen.queryByText('Permiso 10')).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /Siguiente/ }));
+    expect(screen.getByText('Mostrando 11–20 de 25')).toBeInTheDocument();
+    expect(screen.getByText('Permiso 10')).toBeInTheDocument();
   });
 
   it('shows only the by role and by person tabs to the Director', async () => {
@@ -113,19 +185,18 @@ describe('PermissionsPage', () => {
     await user.click(checkbox);
 
     expect(checkbox).toHaveAttribute('aria-checked', 'true');
-    const bar = screen.getByRole('region', { name: 'Cambios sin guardar' });
-    expect(within(bar).getByText(/1 cambio sin guardar/)).toBeInTheDocument();
-    expect(within(bar).getByText(/en 1 módulo/)).toBeInTheDocument();
+    const bar = screen.getByRole('region', { name: 'Cambios por aplicar' });
+    expect(within(bar).getByText(/1 cambio por aplicar/)).toBeInTheDocument();
 
     await user.click(within(bar).getByRole('button', { name: 'Descartar' }));
     expect(checkbox).toHaveAttribute('aria-checked', 'false');
-    expect(screen.queryByRole('region', { name: 'Cambios sin guardar' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: 'Cambios por aplicar' })).not.toBeInTheDocument();
   });
 
   describe('on a compact viewport', () => {
     afterEach(restoreViewport);
 
-    it('discards the pending change from the more menu', async () => {
+    it('shows both bar buttons and discards the pending change', async () => {
       useCompactViewport();
       const user = userEvent.setup();
       renderWithProviders(<PermissionsPage />);
@@ -133,15 +204,13 @@ describe('PermissionsPage', () => {
 
       const checkbox = screen.getByRole('checkbox', { name: 'Eliminar avisos — Preceptor' });
       await user.click(checkbox);
-      const bar = screen.getByRole('region', { name: 'Cambios sin guardar' });
-      expect(within(bar).getByText('1 cambio')).toBeInTheDocument();
-      expect(within(bar).queryByRole('button', { name: 'Descartar' })).not.toBeInTheDocument();
-      expect(within(bar).getByRole('button', { name: 'Revisar y guardar' })).toBeInTheDocument();
+      const bar = screen.getByRole('region', { name: 'Cambios por aplicar' });
+      expect(within(bar).getByText('1 cambio por aplicar')).toBeInTheDocument();
+      expect(within(bar).getByRole('button', { name: 'Revisar cambios' })).toBeInTheDocument();
 
-      await user.click(within(bar).getByRole('button', { name: 'Más acciones' }));
-      await user.click(await screen.findByRole('menuitem', { name: 'Descartar' }));
+      await user.click(within(bar).getByRole('button', { name: 'Descartar' }));
       expect(checkbox).toHaveAttribute('aria-checked', 'false');
-      expect(screen.queryByRole('region', { name: 'Cambios sin guardar' })).not.toBeInTheDocument();
+      expect(screen.queryByRole('region', { name: 'Cambios por aplicar' })).not.toBeInTheDocument();
     });
   });
 
@@ -154,7 +223,7 @@ describe('PermissionsPage', () => {
     await user.click(checkbox);
     await user.click(checkbox);
 
-    expect(screen.queryByRole('region', { name: 'Cambios sin guardar' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: 'Cambios por aplicar' })).not.toBeInTheDocument();
   });
 
   it('shows sensitive permissions with a keyboard reachable pill and keeps them editable', async () => {
@@ -225,7 +294,7 @@ describe('PermissionsPage', () => {
 
     expect(await within(dialog).findByRole('alert')).toHaveTextContent('Cambiar un permiso sensible exige una confirmación reforzada.');
     expect(screen.getByRole('dialog')).toBeInTheDocument();
-    expect(screen.getByRole('region', { name: 'Cambios sin guardar' })).toHaveTextContent('1 cambio sin guardar');
+    expect(screen.getByRole('region', { name: 'Cambios por aplicar' })).toHaveTextContent('1 cambio por aplicar');
   });
 
   it('shows the Subdirector column only when the backend returns that role', async () => {
@@ -233,7 +302,6 @@ describe('PermissionsPage', () => {
     const { unmount } = renderWithProviders(<PermissionsPage />);
     await openModule(user);
     expect(screen.queryByRole('checkbox', { name: /Subdirector/ })).not.toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Subdirector' })).not.toBeInTheDocument();
     unmount();
 
     const grid = permissionGrid();
@@ -242,7 +310,6 @@ describe('PermissionsPage', () => {
     renderWithProviders(<PermissionsPage />);
     await openModule(user);
     expect(screen.getByRole('checkbox', { name: 'Crear avisos — Subdirector' })).toHaveAttribute('aria-checked', 'true');
-    expect(screen.getByRole('button', { name: 'Subdirector' })).toBeInTheDocument();
   });
 
   it('shows the read-only mode without checkboxes or change bar when the grid is not editable', async () => {
@@ -255,7 +322,7 @@ describe('PermissionsPage', () => {
     expect(screen.queryByRole('checkbox')).not.toBeInTheDocument();
     expect(screen.getByRole('img', { name: 'Crear avisos — Administrativo: tiene el permiso' })).toBeInTheDocument();
     expect(screen.getByRole('img', { name: 'Eliminar avisos — Preceptor: no lo tiene' })).toBeInTheDocument();
-    expect(screen.queryByRole('region', { name: 'Cambios sin guardar' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: 'Cambios por aplicar' })).not.toBeInTheDocument();
   });
 
   it('requires a reason of at least 10 characters and sends the right body', async () => {
@@ -298,7 +365,7 @@ describe('PermissionsPage', () => {
     );
     const bodies = recordPuts();
     renderWithProviders(<PermissionsPage />);
-    await openModule(user);
+    await user.click(await screen.findByRole('button', { name: 'Expandir todo' }));
     const boxes = await screen.findAllByRole('checkbox', { name: /— Preceptor$/ });
     expect(boxes).toHaveLength(201);
     for (const box of boxes) await user.click(box);
@@ -310,8 +377,8 @@ describe('PermissionsPage', () => {
     await waitFor(() => expect(bodies).toHaveLength(2));
     expect(bodies[0].changes).toHaveLength(200);
     expect(bodies[1].changes).toHaveLength(1);
-    expect(bodies[0].changes[0].permissionCode).toBe('announcement.perm0');
-    expect(bodies[1].changes[0].permissionCode).toBe('announcement.perm200');
+    expect(bodies[0].changes[0].permissionCode).toBe('announcement0.perm0');
+    expect(bodies[1].changes[0].permissionCode).toBe('announcement20.perm200');
     await waitFor(() => expect(toastMock.success).toHaveBeenCalledWith('Guardamos 201 cambios. Quedaron en la auditoría.'));
   }, 30000);
 
@@ -332,7 +399,7 @@ describe('PermissionsPage', () => {
     expect(await within(dialog).findByRole('alert')).toHaveTextContent(message);
     expect(screen.getByRole('dialog')).toBeInTheDocument();
     expect(toastMock.success).not.toHaveBeenCalled();
-    expect(screen.getByRole('region', { name: 'Cambios sin guardar' })).toHaveTextContent('1 cambio sin guardar');
+    expect(screen.getByRole('region', { name: 'Cambios por aplicar' })).toHaveTextContent('1 cambio por aplicar');
   });
 
   it('keeps the unsaved chunk when a later call fails', async () => {
@@ -343,7 +410,7 @@ describe('PermissionsPage', () => {
     );
     recordPuts([HttpResponse.json(permissionGrid()), HttpResponse.json(errorBody('UNKNOWN_PERMISSION_CODE'), { status: 422 })]);
     renderWithProviders(<PermissionsPage />);
-    await openModule(user);
+    await user.click(await screen.findByRole('button', { name: 'Expandir todo' }));
     for (const box of await screen.findAllByRole('checkbox', { name: /— Preceptor$/ })) await user.click(box);
 
     const dialog = await openReview(user);
@@ -352,7 +419,7 @@ describe('PermissionsPage', () => {
 
     expect(await within(dialog).findByRole('alert')).toHaveTextContent('El permiso indicado no existe en el catálogo.');
     expect(within(dialog).getByRole('alert')).toHaveTextContent('Se guardaron 200 cambios; quedan 1.');
-    expect(screen.getByRole('region', { name: 'Cambios sin guardar' })).toHaveTextContent('1 cambio sin guardar');
+    expect(screen.getByRole('region', { name: 'Cambios por aplicar' })).toHaveTextContent('1 cambio por aplicar');
   }, 30000);
 
   it('shows the loading skeleton', () => {

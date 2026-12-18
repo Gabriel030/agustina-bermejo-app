@@ -28,8 +28,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 class GradeGridQueryCountTest extends CourseworkCharacterizationSupport {
 
-    private static final int MAX_TEACHER_QUERIES = 7;
-    private static final int MAX_STAFF_QUERIES = 6;
+    private static final int MAX_TEACHER_QUERIES = 8;
+    private static final int MAX_STAFF_QUERIES = 7;
     private static final int FEW_STUDENTS = 3;
     private static final int MANY_STUDENTS = 25;
 

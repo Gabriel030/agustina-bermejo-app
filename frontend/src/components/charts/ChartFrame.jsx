@@ -26,6 +26,7 @@ export function ChartFrame({
   height = 280,
   emptyTitle = 'Sin datos para mostrar',
   emptyDescription,
+  toggleWhenEmpty = false,
   className,
   onRowOpen,
   openLabel,
@@ -35,11 +36,12 @@ export function ChartFrame({
   const unavailable = !loading && !error && Boolean(unavailableText);
   const isEmpty = !loading && !error && !unavailable && (!data || data.length === 0);
   const hasContent = !loading && !error && !unavailable && !isEmpty;
+  const canToggle = hasContent || (isEmpty && toggleWhenEmpty);
   const toggleLabel = showTable ? 'Ver como gráfico' : 'Ver como tabla';
 
   return (
     <Card className={`flex min-w-0 flex-col gap-3 p-5 ${className ?? ''}`}>
-      <div className="flex items-start justify-between gap-3">
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between sm:gap-3">
         <div className="min-w-0">
           <div className="flex items-center gap-1.5">
             <h3 className="min-w-0 font-heading text-size-15 font-semibold text-ink">{title}</h3>
@@ -47,18 +49,19 @@ export function ChartFrame({
           </div>
           {subtitle && <p className="text-xs text-ink-soft">{subtitle}</p>}
         </div>
-        <div className="flex shrink-0 items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2 sm:shrink-0 sm:flex-nowrap">
           {hasContent && badge}
-          {hasContent && (
+          {canToggle && (
             <Button
               type="button"
               variant="ghost"
               size="sm"
+              className="text-accent-ink hover:text-accent-ink"
               aria-label={toggleLabel}
               onClick={() => setShowTable((current) => !current)}
             >
               {showTable ? <BarChart3 className="size-4" /> : <Table2 className="size-4" />}
-              <span className="hidden sm:inline">{toggleLabel}</span>
+              <span>{toggleLabel}</span>
             </Button>
           )}
         </div>
@@ -71,6 +74,7 @@ export function ChartFrame({
       )}
       {error && (
         <EmptyState
+          variant="error"
           title="No se pudo cargar"
           action={
             onRetry && (
@@ -82,6 +86,9 @@ export function ChartFrame({
         />
       )}
       {unavailable && <EmptyState title={unavailableText} />}
+      {isEmpty && showTable && toggleWhenEmpty && (
+        <ChartDataTable data={[]} series={tableSeries ?? series} unit={unit} currency={currency} categoryLabel={categoryLabel} />
+      )}
       {isEmpty && <EmptyState title={emptyTitle} description={emptyDescription} />}
       {hasContent && showTable && (
         <ChartDataTable

@@ -1,42 +1,40 @@
-import { useState } from 'react';
-import { Lock, Plus } from 'lucide-react';
+import { useCallback, useState } from 'react';
+import { Plus, Lock, PenLine } from 'lucide-react';
+import { ReadOnlyNotice } from '@/components/ReadOnlyNotice';
 import { PageContainer } from '@/components/PageContainer';
 import { Card } from '@/components/Card';
 import { EmptyState } from '@/components/EmptyState';
 import { LoadErrorState } from '@/components/LoadErrorState';
-import { Notice } from '@/components/Notice';
 import { Skeleton } from '@/components/Skeleton';
+import { Buscador } from '@/components/Buscador';
+import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/context/AuthContext';
-import { SignatoryAccordionItem } from '@/features/graduation/signatories/components/SignatoryAccordionItem';
+import { SignatoriesTable } from '@/features/graduation/signatories/components/SignatoriesTable';
 import { SignatoryForm } from '@/features/graduation/signatories/components/SignatoryForm';
 import { useCertificateSignatories } from '@/features/graduation/signatories/hooks/useCertificateSignatories';
-
-function ReadOnlyNotice() {
-  return (
-    <Notice>
-      <Lock aria-hidden="true" className="mr-1.5 inline size-3.5 align-text-bottom" />
-      <b className="font-bold">Solo lectura.</b> Los firmantes los administra el Director.
-    </Notice>
-  );
-}
 
 export function CertificateSignatories() {
   const { usuario } = useAuth();
   const isDirector = (usuario?.roles ?? []).includes('DIRECTOR');
-  const [openId, setOpenId] = useState(null);
+  const [editing, setEditing] = useState(null);
   const [creating, setCreating] = useState(false);
+  const [search, setSearch] = useState('');
   const signatories = useCertificateSignatories();
 
   const rows = signatories.data?.content ?? [];
   const forbidden = signatories.error?.status === 403;
 
+  const needle = search.trim().toLowerCase();
+  const visibleRows = rows.filter((row) => !needle || `${row.name} ${row.role}`.toLowerCase().includes(needle));
+  const openSignatory = useCallback((signatory) => setEditing(signatory), []);
+
   function startCreating() {
-    setOpenId(null);
+    setEditing(null);
     setCreating(true);
   }
 
-  const action = isDirector && !creating && !signatories.isError && (
+  const action = isDirector && !signatories.isError && (
     <Button type="button" variant="primary" onClick={startCreating}>
       <Plus aria-hidden="true" className="size-4" />
       Nuevo firmante
@@ -56,18 +54,18 @@ export function CertificateSignatories() {
     if (forbidden) {
       return (
         <Card className="flex flex-1 flex-col p-12" role="alert">
-          <EmptyState icon="🔒" title="No tenés permiso para ver los firmantes" description="Pedile acceso al Director del instituto." />
+          <EmptyState icon={Lock} title="No tenés permiso para ver los firmantes" description="Pedile acceso al Director del instituto." />
         </Card>
       );
     }
     if (signatories.isError) {
       return <LoadErrorState error={signatories.error} onRetry={signatories.refetch} resource="los firmantes" />;
     }
-    if (rows.length === 0 && !creating) {
+    if (rows.length === 0) {
       return (
         <Card className="flex flex-1 flex-col p-8">
           <EmptyState
-            icon="✍️"
+            icon={PenLine}
             title="Todavía no hay firmantes cargados"
             description={
               isDirector
@@ -86,26 +84,9 @@ export function CertificateSignatories() {
       );
     }
     return (
-      <div className="flex flex-col gap-4">
-        {creating && (
-          <Card className="flex flex-col gap-1 p-4">
-            <h2 className="font-heading text-size-16 font-semibold text-ink">Nuevo firmante</h2>
-            <SignatoryForm signatory={null} canEdit onClose={() => setCreating(false)} />
-          </Card>
-        )}
-        {rows.length > 0 && (
-          <Card className="flex flex-col gap-1 p-2">
-            {rows.map((signatory) => (
-              <SignatoryAccordionItem
-                key={signatory.id}
-                signatory={signatory}
-                canEdit={isDirector}
-                open={openId === signatory.id}
-                onOpenChange={(open) => setOpenId(open ? signatory.id : null)}
-              />
-            ))}
-          </Card>
-        )}
+      <div className="flex flex-col gap-3">
+        <Buscador ariaLabel="Buscar por nombre o cargo" placeholder="Buscar por nombre o cargo" value={search} onChange={setSearch} />
+        <SignatoriesTable rows={visibleRows} canEdit={isDirector} searching={needle !== ''} onOpen={openSignatory} />
       </div>
     );
   }
@@ -116,8 +97,35 @@ export function CertificateSignatories() {
       description="Quiénes firman los certificados y constancias y qué documentos puede firmar cada uno."
       action={action || undefined}
     >
-      {!isDirector && !signatories.isError && <ReadOnlyNotice />}
+      {!isDirector && !signatories.isError && <ReadOnlyNotice>Los firmantes los administra el Director.</ReadOnlyNotice>}
       {renderBody()}
+      <Sheet
+        open={creating || editing !== null}
+        onOpenChange={(open) => {
+          if (!open) {
+            setCreating(false);
+            setEditing(null);
+          }
+        }}
+      >
+        <SheetContent className="overflow-y-auto p-4 sm:max-w-xl">
+          <SheetHeader>
+            <SheetTitle>{creating ? 'Nuevo firmante' : (editing?.name ?? 'Firmante')}</SheetTitle>
+            <SheetDescription>{creating ? 'Cargá su cargo, su firma escaneada y los documentos que puede firmar.' : editing?.role}</SheetDescription>
+          </SheetHeader>
+          {(creating || editing) && (
+            <SignatoryForm
+              key={creating ? 'new' : editing.id}
+              signatory={creating ? null : editing}
+              canEdit={isDirector}
+              onClose={() => {
+                setCreating(false);
+                setEditing(null);
+              }}
+            />
+          )}
+        </SheetContent>
+      </Sheet>
     </PageContainer>
   );
 }

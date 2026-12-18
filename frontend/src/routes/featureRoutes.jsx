@@ -1,10 +1,13 @@
 import { routes as identity } from '@/features/identity/routes';
 import { routes as academicStructure } from '@/features/academic-structure/routes';
 import { routes as enrollment } from '@/features/enrollment/routes';
+import { routes as crm } from '@/features/crm/routes';
 import { routes as attendance } from '@/features/attendance/routes';
+import { routes as analytics } from '@/features/analytics/routes';
 import { routes as evaluation } from '@/features/evaluation/routes';
 import { routes as billing } from '@/features/billing/routes';
 import { routes as graduation } from '@/features/graduation/routes';
+import { routes as reports } from '@/features/reports/routes';
 import { routes as announcements } from '@/features/announcements/routes';
 import { routes as broadcasts } from '@/features/broadcasts/routes';
 import { routes as notifications } from '@/features/notifications/routes';
@@ -22,10 +25,13 @@ export const FEATURE_ROUTES = {
   identity,
   'academic-structure': academicStructure,
   enrollment,
+  crm,
   attendance,
+  analytics,
   evaluation,
   billing,
   graduation,
+  reports,
   announcements,
   broadcasts,
   notifications,

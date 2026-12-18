@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { screen, waitFor, within } from '@testing-library/react';
+import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { server } from '@/test/mocks/server';
@@ -39,8 +39,9 @@ describe('InvitationWaveListPage', () => {
     expect(screen.getByText('Cancelada')).toBeInTheDocument();
     expect(screen.getByText('Reinscriptos 2025')).toBeInTheDocument();
     const row = screen.getByRole('link', { name: 'Primer año 2026' }).closest('tr');
-    expect(within(row).getByRole('progressbar', { name: 'Avance de Primer año 2026' })).toHaveAttribute('aria-valuenow', '58');
-    expect(within(row).getByText('69 de 118 invitados')).toBeInTheDocument();
+    expect(within(row).getAllByText('118')).toHaveLength(1);
+    expect(within(row).getByText('69')).toBeInTheDocument();
+    expect(within(row).getByText('29')).toBeInTheDocument();
   });
 
   it('offersNewWaveOnlyWithManagePermission', async () => {
@@ -59,7 +60,9 @@ describe('InvitationWaveListPage', () => {
     renderList();
 
     expect(await screen.findByText('Todavía no hay oleadas')).toBeInTheDocument();
-    expect(screen.getAllByRole('link', { name: 'Nueva oleada' }).length).toBeGreaterThan(0);
+    expect(screen.getAllByRole('link', { name: 'Nueva oleada' })).toHaveLength(1);
+    expect(screen.getByRole('searchbox', { name: 'Buscar oleada o lote' })).toBeInTheDocument();
+    expect(screen.getByText('Oleadas de invitaciones para que ingresantes y alumnos creen su cuenta.')).toBeInTheDocument();
   });
 
   it('explainsWhoCanCreateTheFirstWaveToReadOnlyUsers', async () => {
@@ -103,22 +106,27 @@ describe('InvitationWaveListPage', () => {
     expect(await screen.findByText('No tenés acceso a esta pantalla')).toBeInTheDocument();
   });
 
-  it('pagesThroughTheWavesWithTheServerPagination', async () => {
-    const requested = [];
-    server.use(
-      http.get(`${API}/invitation-waves`, ({ request }) => {
-        const page = Number(new URL(request.url).searchParams.get('page'));
-        requested.push(page);
-        return HttpResponse.json(springPage([buildWave('DRAFT', { id: 10 + page, name: `Oleada página ${page + 1}` })], { page, size: 20, total: 45 }));
-      }),
-    );
+  it('searchesWavesByNameOrBatchAndShowsTheRange', async () => {
+    mockList();
     renderList();
 
-    expect(await screen.findByRole('link', { name: 'Oleada página 1' })).toBeInTheDocument();
-    expect(screen.getByText('Página 1 de 3')).toBeInTheDocument();
-    await userEvent.click(screen.getByRole('button', { name: /Siguiente/ }));
-    expect(await screen.findByRole('link', { name: 'Oleada página 2' })).toBeInTheDocument();
-    await waitFor(() => expect(requested).toEqual([0, 1]));
+    await screen.findByRole('link', { name: 'Primer año 2026' });
+    expect(screen.getByText('Mostrando 1–5 de 5')).toBeInTheDocument();
+    await userEvent.type(screen.getByRole('searchbox', { name: 'Buscar oleada o lote' }), 'Piloto');
+    expect(screen.queryByRole('link', { name: 'Primer año 2026' })).not.toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Prueba piloto' })).toBeInTheDocument();
+    await userEvent.clear(screen.getByRole('searchbox', { name: 'Buscar oleada o lote' }));
+    await userEvent.type(screen.getByRole('searchbox', { name: 'Buscar oleada o lote' }), 'zzz');
+    expect(await screen.findByText('Ninguna oleada coincide')).toBeInTheDocument();
+  });
+
+  it('showsTenWavesPerPageWithTheRangeFooter', async () => {
+    mockList(Array.from({ length: 12 }, (_, index) => buildWave('DRAFT', { id: index + 1, name: `Oleada ${index + 1}` })));
+    renderList();
+
+    await screen.findByRole('link', { name: 'Oleada 1' });
+    expect(screen.getByText('Mostrando 1–10 de 12')).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Oleada 11' })).not.toBeInTheDocument();
   });
 
   it('listsTheDefaultHandlersWithoutAnyOverride', async () => {

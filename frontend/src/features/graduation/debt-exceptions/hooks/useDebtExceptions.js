@@ -24,3 +24,10 @@ export function useIssueDebtException() {
     onSettled: () => queryClient.invalidateQueries({ queryKey: ['document-debt-exceptions'] }),
   });
 }
+
+export function useDebtExceptions() {
+  return useQuery({
+    queryKey: ['document-debt-exceptions', 'list'],
+    queryFn: () => apiFetch('/document-debt-exceptions?page=0&size=100&sort=issuedAt,desc'),
+  });
+}

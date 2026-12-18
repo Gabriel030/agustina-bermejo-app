@@ -152,9 +152,9 @@ describe('AlumnoPagarTransferencia', () => {
     renderTransfer();
 
     expect(await screen.findByText('Cuota mensual · sep 2026')).toBeInTheDocument();
-    expect(screen.getAllByText('$ 52.800,00').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('$ 52.800').length).toBeGreaterThan(0);
     expect(screen.getByText('Beca')).toBeInTheDocument();
-    expect(screen.getByText(/Transferí exactamente \$ 52\.800,00/)).toBeInTheDocument();
+    expect(screen.getByText(/Transferí exactamente \$ 52\.800/)).toBeInTheDocument();
   });
 
   it('opensOnFollowUpStepWhenTheInstallmentAlreadyHasAReceiptUnderReview', async () => {
@@ -368,7 +368,7 @@ describe('AlumnoPagarTransferencia', () => {
     await user.clear(amount);
     await user.type(amount, '60000');
 
-    expect(screen.getByText(/Transferiste \$ 7\.200,00 de más\. Queda a tu favor y se aplica a tu próxima cuota\./)).toBeInTheDocument();
+    expect(screen.getByText(/Transferiste \$ 7\.200 de más\. Queda a tu favor y se aplica a tu próxima cuota\./)).toBeInTheDocument();
   });
 
   it('explainsWhichInstallmentsStayPendingWhenTheAmountOnlyCoversTheFirstOnes', async () => {
@@ -380,7 +380,7 @@ describe('AlumnoPagarTransferencia', () => {
     await user.type(amount, '70000');
 
     expect(screen.getByText('1 de 2 cuotas quedan en revisión. Las demás siguen pendientes.')).toBeInTheDocument();
-    expect(screen.getByText('Faltan $ 35.600,00 para cubrirla')).toBeInTheDocument();
+    expect(screen.getByText('Faltan $ 35.600 para cubrirla')).toBeInTheDocument();
   });
 
   it('blocksTheSubmissionWhenTheAmountDoesNotCoverTheFirstInstallment', async () => {

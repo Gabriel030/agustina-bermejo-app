@@ -1,7 +1,7 @@
 import { generatePath, matchRoutes, useLocation, useParams, useSearchParams } from 'react-router-dom';
-import { useMiInscripcion, useMisCursos, useMisMatriculaciones, useMyCourseEnrollment } from '@/features/enrollment';
-import { useComisionesDictadas } from '@/features/academic-structure';
-import { useConfiguracionComision, useConfiguracionComisionStaff } from '@/features/evaluation';
+import { useMiInscripcion, useMisCursos, useMisMatriculaciones, useMyCourseEnrollment } from '@/features/enrollment/hooks/useStudentEnrollment';
+import { useComisionesDictadas } from '@/features/academic-structure/hooks/useTeachingSections';
+import { useConfiguracionComision, useConfiguracionComisionStaff } from '@/features/evaluation/hooks/useEvaluationConfig';
 import { useLegajoAlumno } from '@/features/identity/hooks/useLegajoAlumno';
 import { useLegajoPersonal } from '@/features/identity/hooks/useLegajoPersonal';
 import { Skeleton } from '@/components/Skeleton';
@@ -110,10 +110,6 @@ export function useBreadcrumb() {
     ];
   }
 
-  if (/^\/(director|administrativo)\/preceptores$/.test(location.pathname)) {
-    return [{ label: 'Académico' }, { label: 'Preceptores' }];
-  }
-
   if (location.pathname === '/director/aprobaciones/excepciones-por-reclamo') {
     return [{ label: 'Aprobaciones', to: '/director/aprobaciones' }, { label: 'Excepciones por reclamo' }];
   }
@@ -126,7 +122,7 @@ export function useBreadcrumb() {
     const rolBase = location.pathname.split('/')[1];
     const alumno = searchParams.get('alumno');
     return [
-      { label: 'Facturación', to: `/${rolBase}/facturacion${alumno ? `?alumno=${alumno}` : ''}` },
+      { label: 'Estados de cuenta', to: `/${rolBase}/facturacion${alumno ? `?alumno=${alumno}` : ''}` },
       { label: 'Nota de crédito' },
     ];
   }

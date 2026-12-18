@@ -119,6 +119,42 @@ class InformativeSessionControllerIT extends AbstractIntegrationTest {
     }
 
     @Test
+    void managersSeeOnlyNameEmailAndDateOfRegistrantsAndExportThemAsCsv() throws Exception {
+        String preceptor = fixtures.tokenOfNewPersonWithRole("PRECEPTOR");
+        long id = createSession(preceptor, "2045-07-10T18:00:00", 5);
+        register(id, fixtures.tokenOfNewPersonWithRole("ALUMNO")).andExpect(status().isOk());
+        register(id, fixtures.tokenOfNewPersonWithRole("ALUMNO")).andExpect(status().isOk());
+
+        mockMvc.perform(get("/informative-sessions/{id}/registrants", id).header("Authorization", "Bearer " + preceptor))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(2))
+                .andExpect(jsonPath("$[0].displayName").value("Persona Charla"))
+                .andExpect(jsonPath("$[0].email").exists())
+                .andExpect(jsonPath("$[0].registeredAt").exists())
+                .andExpect(jsonPath("$[0].dni").doesNotExist())
+                .andExpect(jsonPath("$[0].personId").doesNotExist());
+        String csv = mockMvc.perform(get("/informative-sessions/{id}/registrants.csv", id).header("Authorization", "Bearer " + preceptor))
+                .andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString(java.nio.charset.StandardCharsets.UTF_8);
+        assertThat(csv).contains("nombre,email,fechaInscripcion").contains("\"Persona Charla\"");
+        assertThat(csv.split("\r\n")).hasSize(3);
+    }
+
+    @Test
+    void registrantsAreHiddenFromStudentsAndMissingSessionsAreNotFound() throws Exception {
+        String preceptor = fixtures.tokenOfNewPersonWithRole("PRECEPTOR");
+        long id = createSession(preceptor, "2045-07-11T18:00:00", 5);
+        String student = fixtures.tokenOfNewPersonWithRole("ALUMNO");
+
+        mockMvc.perform(get("/informative-sessions/{id}/registrants", id).header("Authorization", "Bearer " + student))
+                .andExpect(status().isForbidden());
+        mockMvc.perform(get("/informative-sessions/{id}/registrants.csv", id).header("Authorization", "Bearer " + student))
+                .andExpect(status().isForbidden());
+        mockMvc.perform(get("/informative-sessions/{id}/registrants", 99999999L).header("Authorization", "Bearer " + preceptor))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
     void registeredPeopleAreToldAboutADateChangeAndTheCancellationButNotAboutACapacityChange() throws Exception {
         String preceptor = fixtures.tokenOfNewPersonWithRole("PRECEPTOR");
         long id = createSession(preceptor, "2045-06-10T18:00:00", 10);

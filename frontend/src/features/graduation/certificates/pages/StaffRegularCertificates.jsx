@@ -1,20 +1,22 @@
 import { useCallback, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { MoreHorizontal } from 'lucide-react';
+import { FilePlus2, MoreHorizontal } from 'lucide-react';
 import { toast } from '@/components/ui/toast-store';
 import { apiFetchBlob } from '@/api/client';
 import { describeError } from '@/api/describeError';
 import { useAuth } from '@/context/AuthContext';
 import { PageContainer } from '@/components/PageContainer';
-import { Card } from '@/components/Card';
+import { Buscador } from '@/components/Buscador';
+import { InfoTip } from '@/components/InfoTip';
+import { KpiFilterChip } from '@/components/KpiFilterChip';
+import { KpiSegmentedGroup } from '@/components/KpiSegmentedGroup';
 import { StatusPill } from '@/components/StatusPill';
 import { EmptyState } from '@/components/EmptyState';
-import { TabCount } from '@/components/TabCount';
 import { ModalMotivo } from '@/components/ModalMotivo';
 import { Button } from '@/components/ui/button';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { DataTable } from '@/components/table/DataTable';
+import { STANDARD_PAGE_SIZE } from '@/lib/pagination';
 import { formatearFecha } from '@/lib/comisiones';
 import {
   useIssueRegularCertificate,
@@ -36,6 +38,8 @@ import {
 } from '@/features/graduation/certificates/lib/staffRegularCertificates';
 
 const DASH = '—';
+const PENDING_INFO = 'Solo aparecen alumnos que ya cumplen la asistencia. Con facturación activa se emiten solas y no pasan por acá.';
+const PAGE_DESCRIPTION = 'Constancias de alumno regular pedidas por los alumnos.';
 const dialogCopy = {
   emit: {
     titulo: 'Confirmar y emitir',
@@ -94,31 +98,42 @@ function pendingColumns({ onAction, canRequest }) {
       id: 'student',
       header: 'Alumno',
       accessorFn: (row) => row.studentName ?? '',
-      enableSorting: false,
-      meta: { cardTitle: true },
+      enableColumnFilter: true,
+      meta: { cardTitle: true, filterable: true, filterTitle: 'alumno', filterType: 'text' },
       cell: ({ row }) => <HolderCell name={row.original.studentName} />,
     },
     {
       id: 'program',
-      header: 'Carrera o curso',
+      header: 'Carrera',
       accessorFn: (row) => row.programName ?? DASH,
-      enableSorting: false,
       enableColumnFilter: true,
-      meta: { filterable: true, filterTitle: 'carrera o curso' },
+      meta: { filterable: true, filterTitle: 'carrera' },
       cell: ({ row }) => <span className="text-size-13 text-ink">{row.original.programName ?? DASH}</span>,
     },
     {
       id: 'requestedAt',
-      header: 'Pedida',
+      header: 'Pedida el',
       accessorFn: (row) => row.requestedAt,
-      meta: { headerClassName: 'whitespace-nowrap' },
+      enableColumnFilter: true,
+      meta: { headerClassName: 'whitespace-nowrap', filterable: true, filterType: 'range', rangeKind: 'date', filterTitle: 'fecha del pedido' },
       cell: ({ row }) => <span className="text-size-13 text-ink">{formatearFecha(row.original.requestedAt) ?? DASH}</span>,
+    },
+    {
+      id: 'status',
+      header: 'Estado',
+      accessorFn: () => 'Pendiente',
+      enableSorting: false,
+      enableColumnFilter: true,
+      meta: { filterable: true, filterTitle: 'estado' },
+      cell: () => <StatusPill tone="warning">Pendiente</StatusPill>,
     },
     {
       id: 'debt',
       header: 'Deuda',
-      accessorFn: (row) => (row.hasDebt ? 'Con deuda' : ''),
+      accessorFn: (row) => (row.hasDebt ? 'Con deuda' : 'Al día'),
       enableSorting: false,
+      enableColumnFilter: true,
+      meta: { filterable: true, filterTitle: 'deuda' },
       cell: ({ row }) => <RequestDebtCell row={row.original} />,
     },
     {
@@ -147,7 +162,7 @@ function pendingColumns({ onAction, canRequest }) {
           <div className="flex items-center justify-end gap-2">
             {!row.original.hasDebt && (
               <Button size="sm" variant="primary" aria-label={`Confirmar y emitir la constancia de ${name}`} onClick={() => onAction('emit', row.original)}>
-                Confirmar y emitir
+                Emitir
               </Button>
             )}
             <DropdownMenu>
@@ -175,24 +190,24 @@ function issuedColumns({ isDirector, onAction, onDownload, onCopyLink }) {
       id: 'student',
       header: 'Alumno',
       accessorFn: (row) => row.studentName ?? '',
-      enableSorting: false,
-      meta: { cardTitle: true },
+      enableColumnFilter: true,
+      meta: { cardTitle: true, filterable: true, filterTitle: 'alumno', filterType: 'text' },
       cell: ({ row }) => <HolderCell name={row.original.studentName} />,
     },
     {
       id: 'program',
-      header: 'Carrera o curso',
+      header: 'Carrera',
       accessorFn: (row) => row.programName ?? DASH,
-      enableSorting: false,
       enableColumnFilter: true,
-      meta: { filterable: true, filterTitle: 'carrera o curso' },
+      meta: { filterable: true, filterTitle: 'carrera' },
       cell: ({ row }) => <span className="text-size-13 text-ink">{row.original.programName ?? DASH}</span>,
     },
     {
       id: 'issuedAt',
-      header: 'Emitida',
+      header: 'Emitida el',
       accessorFn: (row) => row.issuedAt,
-      meta: { headerClassName: 'whitespace-nowrap' },
+      enableColumnFilter: true,
+      meta: { headerClassName: 'whitespace-nowrap', filterable: true, filterType: 'range', rangeKind: 'date', filterTitle: 'fecha de emisión' },
       cell: ({ row }) => (
         <span className="text-size-13 text-ink">
           {formatearFecha(row.original.issuedAt) ?? DASH} · vence {formatearFecha(row.original.expiresAt) ?? DASH}
@@ -242,61 +257,57 @@ function issuedColumns({ isDirector, onAction, onDownload, onCopyLink }) {
   ];
 }
 
-function PendingTab({ rows, query, role, canRequest, onAction }) {
+function PendingTable({ rows, query, role, canRequest, onAction, emptyState }) {
   const columns = useMemo(() => pendingColumns({ onAction, canRequest }), [onAction, canRequest]);
   return (
-    <div className="flex flex-col gap-3">
-      <DataTable
-        columns={columns}
-        data={rows}
-        getRowId={(row) => String(row.id)}
-        initialSorting={[{ id: 'requestedAt', desc: false }]}
-        isLoading={query.isLoading}
-        isError={query.isError}
-        onRetry={query.refetch}
-        errorMessage="No pudimos cargar los pedidos"
-        renderExpanded={(tableRow) => <SummaryLinks row={tableRow.original} role={role} />}
-        expandLabel="Ver resumen"
-        emptyState={
-          <EmptyState
-            title="No hay pedidos pendientes"
-            description="Cuando un alumno pida su constancia y falte confirmar sus pagos, lo vas a ver acá."
-          />
-        }
-      />
-      <p className="text-size-12 text-ink-faint">
-        Solo aparecen alumnos que ya cumplen la asistencia. Con facturación activa se emiten solas y no pasan por acá.
-      </p>
-    </div>
+    <DataTable
+      columns={columns}
+      data={rows}
+      getRowId={(row) => String(row.id)}
+      initialSorting={[{ id: 'requestedAt', desc: false }]}
+      pageSize={STANDARD_PAGE_SIZE}
+      isLoading={query.isLoading}
+      isError={query.isError}
+      onRetry={query.refetch}
+      errorMessage="No pudimos cargar los pedidos"
+      renderExpanded={(tableRow) => <SummaryLinks row={tableRow.original} role={role} />}
+      expandLabel="Ver resumen"
+      emptyState={emptyState}
+    />
   );
 }
 
-function IssuedTab({ rows, query, isDirector, onAction, onDownload, onCopyLink }) {
+function IssuedTable({ rows, query, isDirector, onAction, onDownload, onCopyLink, emptyState }) {
   const columns = useMemo(
     () => issuedColumns({ isDirector, onAction, onDownload, onCopyLink }),
     [isDirector, onAction, onDownload, onCopyLink],
   );
   return (
-    <div className="flex flex-col gap-3">
-      <DataTable
-        columns={columns}
-        data={rows}
-        getRowId={(row) => String(row.id)}
-        initialSorting={[{ id: 'issuedAt', desc: true }]}
-        isLoading={query.isLoading}
-        isError={query.isError}
-        onRetry={query.refetch}
-        errorMessage="No pudimos cargar las constancias emitidas"
-        emptyState={<EmptyState title="Todavía no se emitió ninguna constancia" description="Las constancias emitidas quedan acá." />}
-      />
-      <p className="text-size-12 text-ink-faint">
-        {isDirector
-          ? 'Como Director podés revocar una constancia vigente.'
-          : 'Revocar una constancia es una acción del Director.'}
-      </p>
-    </div>
+    <DataTable
+      columns={columns}
+      data={rows}
+      getRowId={(row) => String(row.id)}
+      initialSorting={[{ id: 'issuedAt', desc: true }]}
+      pageSize={STANDARD_PAGE_SIZE}
+      isLoading={query.isLoading}
+      isError={query.isError}
+      onRetry={query.refetch}
+      errorMessage="No pudimos cargar las constancias"
+      emptyState={emptyState}
+    />
   );
 }
+
+function matchesSearch(row, needle) {
+  if (!needle) return true;
+  return `${row.studentName ?? ''} ${row.programName ?? ''}`.toLowerCase().includes(needle);
+}
+
+const SECTION_EMPTY = {
+  pedidos: { title: 'No hay pedidos pendientes', description: 'Cuando un alumno pida su constancia y falte confirmar sus pagos, lo vas a ver acá.' },
+  emitidas: { title: 'Todavía no se emitió ninguna constancia', description: 'Las constancias emitidas quedan acá.' },
+  revocadas: { title: 'No hay constancias revocadas', description: 'Las constancias que se revoquen quedan acá.' },
+};
 
 export function StaffRegularCertificates() {
   const { usuario } = useAuth();
@@ -317,10 +328,31 @@ export function StaffRegularCertificates() {
   ).length;
 
   const [tab, setTab] = useState('pedidos');
+  const [search, setSearch] = useState('');
   const [dialog, setDialog] = useState(null);
 
-  const pendingRows = pending.data;
-  const issuedRows = issued.data;
+  const needle = search.trim().toLowerCase();
+  const pendingRows = (pending.data ?? []).filter((row) => matchesSearch(row, needle));
+  const issuedRows = (issued.data ?? []).filter((row) => row.status !== 'REVOKED' && matchesSearch(row, needle));
+  const revokedRows = (issued.data ?? []).filter((row) => row.status === 'REVOKED' && matchesSearch(row, needle));
+  const counts = {
+    pedidos: pending.data?.length,
+    emitidas: (issued.data ?? []).filter((row) => row.status !== 'REVOKED').length,
+    revocadas: (issued.data ?? []).filter((row) => row.status === 'REVOKED').length,
+    excepciones: ownPendingCount,
+  };
+  const sections = [
+    { value: 'pedidos', label: 'Pedidos' },
+    { value: 'emitidas', label: 'Emitidas' },
+    { value: 'revocadas', label: 'Revocadas' },
+    ...(canRequestException ? [{ value: 'excepciones', label: 'Excepciones' }] : []),
+  ];
+  const emptyFor = (section) =>
+    needle ? (
+      <EmptyState variant="filtered" title="No hay constancias para mostrar" description="Probá con otra búsqueda." />
+    ) : (
+      <EmptyState title={SECTION_EMPTY[section].title} description={SECTION_EMPTY[section].description} />
+    );
 
   const onAction = useCallback((kind, row) => setDialog({ kind, row }), []);
 
@@ -373,46 +405,62 @@ export function StaffRegularCertificates() {
   const holderName = dialog?.row.studentName ?? 'el alumno';
 
   return (
-    <PageContainer title="Constancias" description="Alumno regular">
-      <Tabs className="gap-4" value={tab} onValueChange={setTab}>
-        <TabsList variant="line">
-          <TabsTrigger value="pedidos">
-            Pedidos
-            <TabCount count={pending.data?.length} />
-          </TabsTrigger>
-          <TabsTrigger value="emitidas">Emitidas</TabsTrigger>
-          {canRequestException && (
-            <TabsTrigger value="excepciones">
-              Excepciones
-              <TabCount count={ownPendingCount} />
-            </TabsTrigger>
-          )}
-        </TabsList>
-        <TabsContent value="pedidos" className="mt-0">
-          <Card className="p-3 md:p-4">
-            <PendingTab rows={pendingRows} query={pending} role={role} canRequest={canRequestException} onAction={onAction} />
-          </Card>
-        </TabsContent>
-        <TabsContent value="emitidas" className="mt-0">
-          <Card className="p-3 md:p-4">
-            <IssuedTab
-              rows={issuedRows}
-              query={issued}
-              isDirector={isDirector}
-              onAction={onAction}
-              onDownload={onDownload}
-              onCopyLink={onCopyLink}
+    <PageContainer
+      title="Constancias"
+      description={PAGE_DESCRIPTION}
+      titleHelp={<InfoTip label="Sobre los pedidos">{PENDING_INFO}</InfoTip>}
+      action={
+        <Button asChild variant="primary">
+          <Link to={`/${role}/constancias-por-excepcion`}>
+            <FilePlus2 aria-hidden="true" />
+            Emitir por excepción
+          </Link>
+        </Button>
+      }
+    >
+      <div className="flex flex-col gap-3">
+        <KpiSegmentedGroup label="Estado de las constancias">
+          {sections.map((item) => (
+            <KpiFilterChip
+              key={item.value}
+              variant="segmented"
+              label={item.label}
+              count={counts[item.value]}
+              pressed={tab === item.value}
+              onClick={() => setTab(item.value)}
             />
-          </Card>
-        </TabsContent>
-        {canRequestException && (
-          <TabsContent value="excepciones" className="mt-0">
-            <Card className="p-3 md:p-4">
-              <OwnExceptionsTab onGoToRequests={() => setTab('pedidos')} />
-            </Card>
-          </TabsContent>
+          ))}
+        </KpiSegmentedGroup>
+        {tab !== 'excepciones' && (
+          <Buscador ariaLabel="Buscar por alumno o carrera" placeholder="Buscar por alumno o carrera" value={search} onChange={setSearch} />
         )}
-      </Tabs>
+        {tab === 'pedidos' && (
+          <PendingTable rows={pendingRows} query={pending} role={role} canRequest={canRequestException} onAction={onAction} emptyState={emptyFor('pedidos')} />
+        )}
+        {tab === 'emitidas' && (
+          <IssuedTable
+            rows={issuedRows}
+            query={issued}
+            isDirector={isDirector}
+            onAction={onAction}
+            onDownload={onDownload}
+            onCopyLink={onCopyLink}
+            emptyState={emptyFor('emitidas')}
+          />
+        )}
+        {tab === 'revocadas' && (
+          <IssuedTable
+            rows={revokedRows}
+            query={issued}
+            isDirector={isDirector}
+            onAction={onAction}
+            onDownload={onDownload}
+            onCopyLink={onCopyLink}
+            emptyState={emptyFor('revocadas')}
+          />
+        )}
+        {tab === 'excepciones' && canRequestException && <OwnExceptionsTab onGoToRequests={() => setTab('pedidos')} />}
+      </div>
       {requestDialog && <RequestExceptionDialog row={requestDialog.row} onClose={() => setDialog(null)} />}
       {rejectionDialog && (
         <RejectionReasonDialog exceptionId={rejectionDialog.row.exceptionId} studentName={rejectionDialog.row.studentName} onClose={() => setDialog(null)} />

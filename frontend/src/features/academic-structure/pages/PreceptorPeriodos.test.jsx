@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { errorBody } from '@/test/fixtures/errors';
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -46,7 +46,30 @@ function renderApp(route) {
 }
 
 describe('PreceptorPeriodos', () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it('shows upcoming and closed phases derived from the dates', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date(2027, 8, 1));
+    server.use(
+      http.get(`${API}/terms`, () =>
+        HttpResponse.json([
+          aTerm({ id: 1, description: 'Pasado', startDate: '2027-03-01T00:00:00', endDate: '2027-07-02T23:59:59' }),
+          aTerm({ id: 2, description: 'Futuro', startDate: '2027-10-01T00:00:00', endDate: '2027-12-02T23:59:59' }),
+        ]),
+      ),
+    );
+    renderApp('/preceptor/periodos');
+
+    expect(await screen.findByText('Cerrado')).toBeInTheDocument();
+    expect(screen.getByText('Próximo')).toBeInTheDocument();
+  });
+
   it('lists terms with Spanish type labels and status pills', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date(2027, 3, 1));
     server.use(http.get(`${API}/terms`, () => HttpResponse.json(TERMS)));
     renderApp('/preceptor/periodos');
 
@@ -57,6 +80,46 @@ describe('PreceptorPeriodos', () => {
     expect(screen.getByText('01/03/2027 → 02/07/2027')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Filtrar por Tipo' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Filtrar por Estado' })).toBeInTheDocument();
+    expect(screen.getByText(/Mostrando 1–2 de 2/)).toBeInTheDocument();
+  });
+
+  it('has a filter on every filterable column and a short search outside the table', async () => {
+    server.use(http.get(`${API}/terms`, () => HttpResponse.json(TERMS)));
+    renderApp('/preceptor/periodos');
+
+    await screen.findAllByText('Primer cuatrimestre');
+    ['Período', 'Tipo', 'Fechas', 'Estado'].forEach((name) => {
+      expect(screen.getByRole('button', { name: `Filtrar por ${name}` })).toBeInTheDocument();
+    });
+    expect(screen.getByRole('searchbox', { name: 'Buscar por período' })).toBeInTheDocument();
+    expect(screen.getByText('Calendario de cursada e inscripción.')).toBeInTheDocument();
+  });
+
+  it('searches terms by description or year', async () => {
+    server.use(http.get(`${API}/terms`, () => HttpResponse.json(TERMS)));
+    renderApp('/preceptor/periodos');
+    await screen.findAllByText('Primer cuatrimestre');
+
+    await userEvent.type(screen.getByRole('searchbox', { name: 'Buscar por período' }), 'anual');
+
+    await waitFor(() => expect(screen.queryByText('Primer cuatrimestre')).not.toBeInTheDocument());
+    expect(screen.getByText('Anual 2026')).toBeInTheDocument();
+    expect(screen.getByText(/Mostrando 1–1 de 1/)).toBeInTheDocument();
+  });
+
+  it('shows the enrollment window under the enrollment pill', async () => {
+    server.use(http.get(`${API}/terms`, () => HttpResponse.json(TERMS)));
+    renderApp('/preceptor/periodos');
+
+    expect((await screen.findAllByText('Ventana 01/02/2027 → 28/02/2027')).length).toBe(2);
+  });
+
+  it('paginates ten terms per page', async () => {
+    const many = Array.from({ length: 12 }, (_, index) => aTerm({ id: index + 1, description: `Período ${index + 1}`, year: 2000 + index }));
+    server.use(http.get(`${API}/terms`, () => HttpResponse.json(many)));
+    renderApp('/preceptor/periodos');
+
+    expect(await screen.findByText(/Mostrando 1–10 de 12/)).toBeInTheDocument();
   });
 
   it('shows an empty state with a call to create the first term', async () => {
@@ -119,6 +182,7 @@ describe('PreceptorPeriodos', () => {
     expect(await screen.findByText('Abierta (manual)')).toBeInTheDocument();
     expect(screen.getByText('Cerrada')).toBeInTheDocument();
     expect(screen.getByText('Según ventana')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Filtrar por Inscripción' })).toBeInTheDocument();
   });
 
   it('offers to remove the manual opening only when the term has an enrollment override', async () => {
@@ -210,7 +274,7 @@ describe('PreceptorPeriodoForm', () => {
 
     expect(await screen.findByText(/Obligatorio: define desde cuándo/)).toBeInTheDocument();
     expect(screen.getByText(/Obligatorio: define hasta cuándo/)).toBeInTheDocument();
-    expect(screen.getAllByText('*')).toHaveLength(2);
+    expect(screen.queryByText('*')).not.toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: 'Crear período' }));
     expect(await screen.findByText('El inicio de la inscripción es obligatorio.')).toBeInTheDocument();

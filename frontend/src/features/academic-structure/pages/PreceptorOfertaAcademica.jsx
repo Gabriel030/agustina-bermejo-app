@@ -1,16 +1,15 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useRoleBasePath } from '@/features/academic-structure/hooks/useRoleBasePath';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { Search, ChevronRight, Plus } from 'lucide-react';
+import { Plus } from 'lucide-react';
 import { PageContainer } from '@/components/PageContainer';
-import { Card } from '@/components/Card';
-import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
-import { Input } from '@/components/ui/input';
+import { Buscador } from '@/components/Buscador';
 import { Button } from '@/components/ui/button';
 import { StatusPill } from '@/components/StatusPill';
-import { Skeleton } from '@/components/Skeleton';
 import { EmptyState } from '@/components/EmptyState';
-import { LoadErrorState } from '@/components/LoadErrorState';
+import { KpiFilterChip } from '@/components/KpiFilterChip';
+import { KpiSegmentedGroup } from '@/components/KpiSegmentedGroup';
+import { DataTable } from '@/components/table/DataTable';
 import { useProgramas, useCursos } from '@/hooks/useCatalogo';
 import { useCiclos } from '@/features/academic-structure/hooks/useCiclos';
 import { formatCourseDuration } from '@/lib/courseDuration';
@@ -36,72 +35,72 @@ function findActiveCycle(cycles, key, id) {
     .sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)))[0];
 }
 
-function BadgeCiclo({ ciclo, failed = false }) {
+const NO_CYCLE_LABEL = 'Sin ciclo';
+
+function OfferStatusPill({ cycle, failed }) {
   if (failed) return <StatusPill tone="neutral">Ciclo no disponible</StatusPill>;
-  if (!ciclo) return null;
-  const cfg = CICLO_STATUS_CONFIG[ciclo.status] ?? { label: ciclo.status, tone: 'neutral' };
-  return <StatusPill tone={cfg.tone}>{cfg.label}</StatusPill>;
+  if (!cycle) return <span className="text-ink-faint">—</span>;
+  const config = CICLO_STATUS_CONFIG[cycle.status] ?? { label: cycle.status, tone: 'neutral' };
+  return <StatusPill tone={config.tone}>{config.label}</StatusPill>;
 }
 
-function FilaPrograma({ programa, navigate, ciclos, ciclosFailed }) {
-  const basePath = useRoleBasePath();
-  const cicloActivo = findActiveCycle(ciclos, 'programId', programa.id);
-
-  return (
-    <Button
-      variant="row"
-      size="row"
-      type="button"
-      onClick={() => navigate(`${basePath}/oferta-academica/carreras/${programa.id}`)}
-      >
-      <div className="min-w-0">
-        <span className="block truncate text-size-14 font-medium text-ink">{programa.name}</span>
-        <span className="text-size-12 text-ink-faint">{programa.totalYears} {programa.totalYears === 1 ? 'año' : 'años'}</span>
-      </div>
-      <div className="flex shrink-0 items-center gap-3">
-        <BadgeCiclo ciclo={cicloActivo} failed={ciclosFailed} />
-        <ChevronRight className="h-4 w-4 text-ink-faint" />
-      </div>
-    </Button>
-  );
+function statusLabel(cycle, failed) {
+  if (failed) return 'Ciclo no disponible';
+  if (!cycle) return NO_CYCLE_LABEL;
+  return CICLO_STATUS_CONFIG[cycle.status]?.label ?? cycle.status;
 }
 
-function FilaCurso({ curso, navigate, ciclos, ciclosFailed }) {
-  const basePath = useRoleBasePath();
-  const cicloActivo = findActiveCycle(ciclos, 'courseId', curso.id);
-
-  return (
-    <Button
-      variant="row"
-      size="row"
-      type="button"
-      onClick={() => navigate(`${basePath}/oferta-academica/cursos/${curso.id}`)}
-      >
-      <div className="min-w-0">
-        <span className="block truncate text-size-14 font-medium text-ink">{curso.name}</span>
-        <span className="text-size-12 text-ink-faint">{formatCourseDuration(curso.durationMonths)}</span>
-      </div>
-      <div className="flex shrink-0 items-center gap-3">
-        <BadgeCiclo ciclo={cicloActivo} failed={ciclosFailed} />
-        <ChevronRight className="h-4 w-4 text-ink-faint" />
-      </div>
-    </Button>
-  );
+function buildColumns(nameHeader) {
+  return [
+    {
+      id: 'name',
+      header: nameHeader,
+      accessorFn: (row) => row.name,
+      meta: { cardTitle: true, rowHeader: true },
+      cell: ({ row }) => <span className="font-semibold text-ink">{row.original.name}</span>,
+    },
+    {
+      id: 'duration',
+      header: 'Duración',
+      accessorFn: (row) => row.durationLabel,
+      sortingFn: (a, b) => a.original.durationSort - b.original.durationSort,
+      meta: { filterable: true, filterTitle: 'Duración', cardBlock: true },
+      cell: ({ row }) => <span className="text-ink-soft">{row.original.durationLabel}</span>,
+    },
+    {
+      id: 'status',
+      header: 'Estado',
+      accessorFn: (row) => row.statusLabel,
+      meta: { filterable: true, filterTitle: 'Estado', cardBlock: true },
+      cell: ({ row }) => <OfferStatusPill cycle={row.original.cycle} failed={row.original.cycleFailed} />,
+    },
+  ];
 }
 
-function ListaFiltrada({ items, isLoading, isError, error, onRetry, resource, renderFila, emptyText }) {
-  if (isLoading) {
-    return (
-      <div className="flex flex-col gap-1">
-        {Array.from({ length: 4 }).map((_, i) => (
-          <Skeleton key={i} className="h-[60px] w-full rounded-control" />
-        ))}
-      </div>
-    );
-  }
-  if (isError) return <LoadErrorState error={error} onRetry={onRetry} resource={resource} bare />;
-  if (!items?.length) return <EmptyState title={emptyText} className="py-8" />;
-  return <div className="flex flex-col gap-1">{items.map(renderFila)}</div>;
+function programRow(program, cycles, cyclesFailed) {
+  const cycle = findActiveCycle(cycles, 'programId', program.id);
+  return {
+    id: program.id,
+    name: program.name,
+    durationSort: program.totalYears ?? 0,
+    durationLabel: `${program.totalYears} ${program.totalYears === 1 ? 'año' : 'años'}`,
+    cycle,
+    cycleFailed: cyclesFailed,
+    statusLabel: statusLabel(cycle, cyclesFailed),
+  };
+}
+
+function courseRow(course, cycles, cyclesFailed) {
+  const cycle = findActiveCycle(cycles, 'courseId', course.id);
+  return {
+    id: course.id,
+    name: course.name,
+    durationSort: course.durationMonths ?? 0,
+    durationLabel: formatCourseDuration(course.durationMonths),
+    cycle,
+    cycleFailed: cyclesFailed,
+    statusLabel: statusLabel(cycle, cyclesFailed),
+  };
 }
 
 export function PreceptorOfertaAcademica() {
@@ -119,78 +118,74 @@ export function PreceptorOfertaAcademica() {
     setSearchParams((prev) => { prev.set('tab', tab); return prev; }, { replace: true });
   }
 
-  const { data: programas, isLoading: loadingProgramas, isError: programasFailed, error: programasError, refetch: refetchProgramas } = useProgramas();
-  const { data: cursos, isLoading: loadingCursos, isError: cursosFailed, error: cursosError, refetch: refetchCursos } = useCursos();
-
+  const programas = useProgramas();
+  const cursos = useCursos();
   const { data: ciclos, isError: ciclosFailed } = useCiclos({});
 
-  const programasFiltrados = (programas ?? []).filter((p) =>
-    p.name.toLowerCase().includes(busqueda.toLowerCase())
+  const programRows = useMemo(() => (programas.data ?? []).map((p) => programRow(p, ciclos, ciclosFailed)), [programas.data, ciclos, ciclosFailed]);
+  const courseRows = useMemo(() => (cursos.data ?? []).map((c) => courseRow(c, ciclos, ciclosFailed)), [cursos.data, ciclos, ciclosFailed]);
+  const columns = useMemo(() => buildColumns(tabActivo === 'carreras' ? 'Carrera' : 'Curso'), [tabActivo]);
+
+  const showingPrograms = tabActivo === 'carreras';
+  const query = showingPrograms ? programas : cursos;
+  const rows = (showingPrograms ? programRows : courseRows).filter((row) =>
+    row.name.toLowerCase().includes(busqueda.trim().toLowerCase()),
   );
-  const cursosFiltrados = (cursos ?? []).filter((c) =>
-    c.name.toLowerCase().includes(busqueda.toLowerCase())
-  );
+  const counts = { carreras: programRows.length, cursos: courseRows.length };
+  const detailPath = showingPrograms ? 'carreras' : 'cursos';
+  const primaryAction = basePath === '/director'
+    ? { label: 'Nueva carrera', to: '/director/gestion-academica/carreras/nueva' }
+    : { label: 'Iniciar alta de ciclo', to: `${basePath}/oferta-academica/nuevo-ciclo` };
 
   return (
     <PageContainer
       title="Oferta académica"
+      description="Carreras y cursos que ofrece el instituto, y sus ciclos."
       action={
-        basePath !== '/director' && (
-          <Button variant="primary" onClick={() => navigate(`${basePath}/oferta-academica/nuevo-ciclo`)}>
-            <Plus className="mr-1.5 h-4 w-4" />
-            Iniciar alta de ciclo
-          </Button>
-        )
+        <Button variant="primary" className="max-sm:w-full" onClick={() => navigate(primaryAction.to)}>
+          <Plus className="mr-1.5 h-4 w-4" />
+          {primaryAction.label}
+        </Button>
       }
     >
-      <div className="flex flex-col gap-4">
-        <Card className="flex flex-col gap-3 p-4">
-          <div className="relative">
-            <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-ink-faint" />
-            <Input
-              placeholder={tabActivo === 'carreras' ? 'Buscar carrera…' : 'Buscar curso…'}
-              value={busqueda}
-              onChange={(e) => setBusqueda(e.target.value)}
-              className="pl-9"
+      <div className="flex flex-col gap-3">
+        <KpiSegmentedGroup label="Tipo de oferta">
+          {TABS.map((tab) => (
+            <KpiFilterChip
+              key={tab.id}
+              variant="segmented"
+              label={tab.label}
+              count={counts[tab.id]}
+              pressed={tabActivo === tab.id}
+              onClick={() => handleTabChange(tab.id)}
             />
-          </div>
-
-          <Tabs value={tabActivo} onValueChange={handleTabChange}>
-            <TabsList variant="line">
-              {TABS.map((tab) => (
-                <TabsTrigger key={tab.id} value={tab.id} className="flex-1">
-                  {tab.label}
-                </TabsTrigger>
-              ))}
-            </TabsList>
-
-            <TabsContent value="carreras" className="mt-2">
-              <ListaFiltrada
-                items={programasFiltrados}
-                isLoading={loadingProgramas}
-                isError={programasFailed}
-                error={programasError}
-                onRetry={refetchProgramas}
-                resource="las carreras"
-                emptyText="No se encontraron carreras."
-                renderFila={(p) => <FilaPrograma key={p.id} programa={p} navigate={navigate} ciclos={ciclos} ciclosFailed={ciclosFailed} />}
-              />
-            </TabsContent>
-
-            <TabsContent value="cursos" className="mt-2">
-              <ListaFiltrada
-                items={cursosFiltrados}
-                isLoading={loadingCursos}
-                isError={cursosFailed}
-                error={cursosError}
-                onRetry={refetchCursos}
-                resource="los cursos"
-                emptyText="No se encontraron cursos."
-                renderFila={(c) => <FilaCurso key={c.id} curso={c} navigate={navigate} ciclos={ciclos} ciclosFailed={ciclosFailed} />}
-              />
-            </TabsContent>
-          </Tabs>
-        </Card>
+          ))}
+        </KpiSegmentedGroup>
+        <Buscador
+          ariaLabel={showingPrograms ? 'Buscar carrera' : 'Buscar curso'}
+          placeholder={showingPrograms ? 'Buscar carrera…' : 'Buscar curso…'}
+          value={busqueda}
+          onChange={setBusqueda}
+        />
+        <DataTable
+          key={tabActivo}
+          columns={columns}
+          data={rows}
+          getRowId={(row) => String(row.id)}
+          isLoading={query.isLoading}
+          isError={query.isError}
+          onRetry={query.refetch}
+          errorMessage={showingPrograms ? 'No pudimos cargar las carreras' : 'No pudimos cargar los cursos'}
+          caption={showingPrograms ? 'Carreras' : 'Cursos'}
+          minWidth={640}
+          onRowClick={(row) => navigate(`${basePath}/oferta-academica/${detailPath}/${row.id}`)}
+          emptyState={
+            <EmptyState
+              title={showingPrograms ? 'No se encontraron carreras.' : 'No se encontraron cursos.'}
+              className="py-8"
+            />
+          }
+        />
       </div>
     </PageContainer>
   );

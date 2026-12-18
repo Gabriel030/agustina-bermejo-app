@@ -55,7 +55,7 @@ describe('catalog with billing off', () => {
 
     expect(await screen.findByText('Curso de prueba')).toBeInTheDocument();
     await waitFor(() => expect(screen.queryByText('Cuota mensual')).not.toBeInTheDocument());
-    expect(screen.queryByText('$ 8.000,00')).not.toBeInTheDocument();
+    expect(screen.queryByText('$ 8.000')).not.toBeInTheDocument();
     expect(pricingRequests).toBe(0);
   });
 
@@ -91,7 +91,7 @@ describe('catalog with billing on', () => {
     server.use(modulesWithBilling('FULL'));
     renderCourse();
 
-    expect(await screen.findByText('$ 8.000,00')).toBeInTheDocument();
+    expect(await screen.findByText('$ 8.000')).toBeInTheDocument();
   });
 
   it('renders the bank account details', async () => {

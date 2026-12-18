@@ -20,7 +20,7 @@ describe('SubdirectorLayout', () => {
     await screen.findByRole('link', { name: 'Aprobaciones' });
     const bar = screen.getByRole('navigation', { name: 'Principal' });
     expect(within(bar).getAllByRole('link').map((link) => link.textContent)).toEqual(['Inicio', 'Aprobaciones', 'Roles y permisos']);
-    expect(within(bar).getAllByRole('button').map((button) => button.textContent)).toEqual(['Personas', 'Inscripciones', 'Académico', 'Facturación']);
+    expect(within(bar).getAllByRole('button').map((button) => button.textContent)).toEqual(['Personas', 'Inscripciones', 'CRM', 'Académico', 'Facturación']);
   });
 
   it('shows the same home entry as the administrative role', () => {
@@ -35,7 +35,7 @@ describe('SubdirectorLayout', () => {
 
     await user.click(screen.getByRole('button', { name: 'Académico' }));
     const rows = screen.getAllByRole('button', { name: /\(\d+\)$/ });
-    expect(rows.map((row) => row.textContent)).toEqual(['Oferta y períodos(3)', 'Cursada(4)', 'Egresos y certificados(5)']);
+    expect(rows.map((row) => row.textContent)).toEqual(['Oferta y períodos(3)', 'Cursada(4)', 'Egresos y certificados(5)', 'Reportes(2)']);
     await user.click(rows[2]);
     expect(screen.queryByRole('link', { name: 'Emitir por excepción' })).not.toBeInTheDocument();
   });

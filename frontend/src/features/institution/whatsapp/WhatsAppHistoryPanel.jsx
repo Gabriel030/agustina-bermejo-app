@@ -29,7 +29,7 @@ export function WhatsAppHistoryPanel({ query }) {
         <EmptyState
           icon={<History className="mx-auto size-6 text-ink-faint" aria-hidden="true" />}
           title="Sin cambios todavía"
-          description="Acá queda quién encendió o apagó WhatsApp, y por qué."
+          description="Acá queda quién activó o desactivó WhatsApp, y por qué."
         />
       </Card>
     );

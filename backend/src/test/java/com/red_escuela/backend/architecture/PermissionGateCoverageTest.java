@@ -32,6 +32,7 @@ class PermissionGateCoverageTest {
     private static final Set<String> CONTROLLERS_FIXED_BY_ROLE = Set.of(
             ROOT + ".platform.controller.PlatformAuditLogController",
             ROOT + ".platform.controller.PlatformFeatureController",
+            ROOT + ".platform.controller.PlatformInstituteController",
             ROOT + ".platform.controller.PlatformProvisioningController",
             ROOT + ".evaluation.controller.MeSectionEvaluationConfigController",
             ROOT + ".evaluation.controller.MeTeachingSectionProgressController");
@@ -41,12 +42,14 @@ class PermissionGateCoverageTest {
             ROOT + ".announcement.controller.MeNewsItemController",
             ROOT + ".identity.controller.MePermissionController",
             ROOT + ".identity.controller.AuthController",
+            ROOT + ".identity.controller.MfaController",
             ROOT + ".identity.controller.CancelEmailChangeController",
             ROOT + ".identity.controller.InstitutionController",
             ROOT + ".identity.controller.OwnerEmailChangeApprovalController",
             ROOT + ".identity.controller.PersonController",
             ROOT + ".identity.controller.VerifyEmailController",
             ROOT + ".platform.controller.ModulesController",
+            ROOT + ".platform.controller.InstituteSyncController",
             ROOT + ".notification.controller.MeNotificationController",
             ROOT + ".notification.broadcast.controller.ContactConsentController",
             ROOT + ".notification.broadcast.controller.PublicUnsubscribeController",
@@ -55,6 +58,7 @@ class PermissionGateCoverageTest {
             ROOT + ".graduation.certificate.controller.MeGraduationCertificateController",
             ROOT + ".graduation.certificate.regular.controller.MeRegularCertificateController",
             ROOT + ".graduation.certificate.approvedsubjects.controller.MeApprovedSubjectsCertificateController",
+            ROOT + ".graduation.certificate.intermediatetitle.controller.MeIntermediateTitleCertificateController",
             ROOT + ".graduation.procedure.controller.MeProcedureController",
             ROOT + ".graduation.procedure.controller.MeOwnDocumentController",
             ROOT + ".evaluation.controller.MeExamBoardRegistrationController",
@@ -74,6 +78,7 @@ class PermissionGateCoverageTest {
 
     private static final Set<String> ENROLLMENT_ENDPOINTS_WITHOUT_ROLE_RULE = Set.of(
             "CurriculumProgressController#myCurriculumProgress", "CurriculumProgressController#myGraduationProjection",
+            "IntermediateTitleEligibilityController#getOwn",
             "EnrollmentFeeController#myStatus", "ProgramEnrollmentApplicationController#request",
             "ProgramEnrollmentApplicationController#mine", "ProgramEnrollmentApplicationController#addDocument",
             "ProgramEnrollmentApplicationController#myDocuments", "ProspectController#createProspect",

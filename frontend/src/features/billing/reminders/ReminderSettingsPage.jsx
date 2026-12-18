@@ -1,10 +1,14 @@
 import { useMemo, useState } from 'react';
 import { useActiveRole } from '@/hooks/useActiveRole';
 import { Link, useSearchParams } from 'react-router-dom';
-import { ChevronDown } from 'lucide-react';
+import { CircleCheck, Plus, Send } from 'lucide-react';
 import { toast } from '@/components/ui/toast-store';
 import { EmptyState } from '@/components/EmptyState';
-import { StickyActionBar } from '@/components/StickyActionBar';
+import { ChangesBar } from '@/components/ChangesBar';
+import { InfoTip } from '@/components/InfoTip';
+import { KpiFilterChip } from '@/components/KpiFilterChip';
+import { KpiSegmentedGroup } from '@/components/KpiSegmentedGroup';
+import { Notice } from '@/components/Notice';
 import { Card } from '@/components/Card';
 import { PageContainer } from '@/components/PageContainer';
 import { Skeleton } from '@/components/Skeleton';
@@ -46,12 +50,12 @@ function normalizeSchedule(schedule, fallback = EMPTY_SCHEDULE) {
 
 function PendingBanner({ roleBase }) {
   return (
-    <div role="status" className="flex flex-wrap items-center justify-between gap-3 rounded-control bg-warning-bg/70 px-4 py-3 text-sm text-ink">
-      <span>Hay una propuesta pendiente de aprobación. Hasta que se resuelva, esta política queda en solo lectura.</span>
+    <Notice tone="warning" role="status">
+      Hay una propuesta pendiente de aprobación. Hasta que se resuelva, esta política queda en solo lectura.{' '}
       <Link to={inboxPath(roleBase)} className="font-semibold text-primary hover:underline">
         Ver aprobaciones
       </Link>
-    </div>
+    </Notice>
   );
 }
 
@@ -59,7 +63,7 @@ function ResultView({ result, roleBase, onClose }) {
   return (
     <Card className="p-6">
       <EmptyState
-        icon={result.pending ? '📨' : '✅'}
+        icon={result.pending ? Send : CircleCheck}
         title={result.pending ? 'Propuesta enviada al director' : 'Cambio publicado'}
         description={
           result.pending
@@ -83,36 +87,36 @@ function ResultView({ result, roleBase, onClose }) {
   );
 }
 
-function ChangesBar({ count, onDiscard, onReview }) {
+const POLICY_VIEWS = [
+  { value: 'notices', label: 'Avisos' },
+  { value: 'history', label: 'Historial' },
+];
+const GENERAL_VIEWS = [
+  { value: 'settings', label: 'Ajustes' },
+  { value: 'history', label: 'Historial' },
+];
+
+function SubTabs({ items, value, onChange, label }) {
   return (
-    <StickyActionBar summary={`${count} ${count === 1 ? 'cambio sin publicar' : 'cambios sin publicar'}`}>
-      <Button variant="ghost" className="min-h-11" onClick={onDiscard}>
-        Descartar
-      </Button>
-      <Button variant="primary" className="min-h-11" onClick={onReview}>
-        Revisar cambios
-      </Button>
-    </StickyActionBar>
+    <KpiSegmentedGroup label={label}>
+      {items.map((item) => (
+        <KpiFilterChip key={item.value} variant="segmented" label={item.label} pressed={value === item.value} onClick={() => onChange(item.value)} />
+      ))}
+    </KpiSegmentedGroup>
   );
 }
 
 function SendingSettingsBlock({ overrides, general, readOnly, onChange }) {
-  const [open, setOpen] = useState(false);
   return (
-    <div className="flex flex-col gap-3">
-      <Button
-        type="button"
-        variant="ghost"
-        size="inline"
-        aria-expanded={open}
-        onClick={() => setOpen((value) => !value)}
-        className="min-h-11 gap-2 self-start font-heading text-base font-semibold text-ink hover:bg-transparent"
-      >
-        Ajustes de envío
-        <ChevronDown className={`size-4 transition-transform ${open ? 'rotate-180' : ''}`} />
-      </Button>
-      {open && <SendingOverrides overrides={overrides} general={general} disabled={readOnly} onChange={onChange} />}
-    </div>
+    <section aria-labelledby="sending-settings-heading" className="flex flex-col gap-3">
+      <div className="flex items-center gap-1">
+        <h3 id="sending-settings-heading" className="font-heading text-base font-semibold text-ink">
+          Ajustes de envío
+        </h3>
+        <InfoTip label="Ajustes de envío">Horario, tope diario y listas de contacto. Si no se personalizan, se heredan del general.</InfoTip>
+      </div>
+      <SendingOverrides overrides={overrides} general={general} disabled={readOnly} onChange={onChange} />
+    </section>
   );
 }
 
@@ -129,6 +133,9 @@ export function ReminderSettingsPage() {
   const [step, setStep] = useState('changes');
   const [removing, setRemoving] = useState(false);
   const [result, setResult] = useState(null);
+  const [subTab, setSubTab] = useState('notices');
+  const [generalTab, setGeneralTab] = useState('settings');
+  const [editingNotice, setEditingNotice] = useState(null);
 
   const policies = useReminderPolicies();
   const names = useOfferNames();
@@ -168,6 +175,7 @@ export function ReminderSettingsPage() {
       return rest;
     });
     setRemoving(false);
+    setEditingNotice(null);
     if (exception?.isNew) setException(null);
   }
 
@@ -175,6 +183,8 @@ export function ReminderSettingsPage() {
     setSearchParams(value === TABS[0] ? {} : { tab: value });
     setException(null);
     setRemoving(false);
+    setSubTab('notices');
+    setEditingNotice(null);
   }
 
   function finish(outcome) {
@@ -193,6 +203,8 @@ export function ReminderSettingsPage() {
   const groupExceptions = (policies.data?.exceptions ?? []).filter((item) => item.group === tab);
   const loading = policies.isLoading || settingsVersions.isLoading || (!isGeneral && (groupVersions.isLoading || exceptionVersions.isLoading));
   const failed = policies.isError || settingsVersions.isError || groupVersions.isError;
+
+  const canAddRule = !isGeneral && subTab === 'notices' && !readOnly && !loading && !failed;
 
   if (result) {
     return (
@@ -221,7 +233,8 @@ export function ReminderSettingsPage() {
   }
 
   return (
-    <PageContainer title="Recordatorios de pago" description="Cuándo y cómo le avisamos a cada alumno que tiene una cuota por pagar.">
+    <PageContainer title="Recordatorios de pago" description="Cuándo y por qué canal se avisa a los alumnos que una cuota vence."
+      action={canAddRule && <Button variant="primary" onClick={() => setEditingNotice('new')}><Plus className="size-4" /> Nueva regla</Button>}>
       {hasChanges && <Stepper pasos={STEPS} pasoActual="changes" pasosVisitados={['changes']} />}
       <Tabs value={tab} onValueChange={changeTab}>
         <TabsList variant="line">
@@ -246,22 +259,14 @@ export function ReminderSettingsPage() {
             </Card>
           ) : isGeneral ? (
             <TabsContent value={GENERAL} className="flex flex-col gap-5">
-              <Tabs defaultValue="settings">
-                <TabsList variant="line">
-                  <TabsTrigger value="settings">Ajustes</TabsTrigger>
-                  <TabsTrigger value="history">Historial</TabsTrigger>
-                </TabsList>
-                <TabsContent value="settings" className="mt-4">
-                  <Card className="p-5">
-                    <GeneralSettingsForm values={draft ?? {}} onChange={(key, value) => setDraft({ ...draft, [key]: value })} />
-                  </Card>
-                </TabsContent>
-                <TabsContent value="history" className="mt-4">
-                  <Card className="p-0">
-                    <VersionHistory versions={settingsVersions.data} />
-                  </Card>
-                </TabsContent>
-              </Tabs>
+              <SubTabs items={GENERAL_VIEWS} value={generalTab} onChange={setGeneralTab} label="Vista de la configuración general" />
+              {generalTab === 'settings' ? (
+                <Card className="p-5">
+                  <GeneralSettingsForm values={draft ?? {}} onChange={(key, value) => setDraft({ ...draft, [key]: value })} />
+                </Card>
+              ) : (
+                <VersionHistory versions={settingsVersions.data} />
+              )}
             </TabsContent>
           ) : (
             <TabsContent value={tab} className="flex flex-col gap-5">
@@ -279,49 +284,45 @@ export function ReminderSettingsPage() {
                 </div>
               )}
               {readOnly && <PendingBanner roleBase={roleBase} />}
-              <Tabs defaultValue="notices">
-                <div className="flex flex-wrap items-center gap-3">
-                  <TabsList variant="line">
-                    <TabsTrigger value="notices">Avisos</TabsTrigger>
-                    <TabsTrigger value="history">Historial</TabsTrigger>
-                  </TabsList>
-                  {readOnly && <StatusPill tone="warning">Pendiente de aprobación</StatusPill>}
-                </div>
-                <TabsContent value="notices" className="mt-4 flex flex-col gap-6">
-                  <Card className="flex flex-col gap-6 p-5">
-                    <ReminderTimeline notices={draft.notices} readOnly={readOnly} onChange={(notices) => setDraft({ ...draft, notices })} />
-                    <SendingSettingsBlock
-                      overrides={draft.sendingOverrides}
-                      general={settingsBase}
-                      readOnly={readOnly}
-                      onChange={(sendingOverrides) => setDraft({ ...draft, sendingOverrides })}
-                    />
-                  </Card>
+              <div className="flex flex-wrap items-center gap-3">
+                <SubTabs items={POLICY_VIEWS} value={subTab} onChange={setSubTab} label="Vista de la política" />
+                {readOnly && <StatusPill tone="warning">Pendiente de aprobación</StatusPill>}
+              </div>
+              {subTab === 'notices' ? (
+                <>
+                  <ReminderTimeline
+                    notices={draft.notices}
+                    readOnly={readOnly}
+                    editing={editingNotice}
+                    onEditingChange={setEditingNotice}
+                    onChange={(notices) => setDraft({ ...draft, notices })}
+                  />
+                  <SendingSettingsBlock
+                    overrides={draft.sendingOverrides}
+                    general={settingsBase}
+                    readOnly={readOnly}
+                    onChange={(sendingOverrides) => setDraft({ ...draft, sendingOverrides })}
+                  />
                   {!exception && (
-                    <Card className="p-5">
-                      <ExceptionsTable
-                        group={tab}
-                        exceptions={groupExceptions}
-                        names={names}
-                        canAdd={!names.isLoading}
-                        onSelect={(id) => setException({ id, isNew: false })}
-                        onAdd={startException}
-                      />
-                    </Card>
-                  )}
-                </TabsContent>
-                <TabsContent value="history" className="mt-4">
-                  <Card className="p-0">
-                    <VersionHistory
-                      versions={(exception ? exceptionVersions : groupVersions).data}
-                      isLoading={(exception ? exceptionVersions : groupVersions).isLoading}
+                    <ExceptionsTable
+                      group={tab}
+                      exceptions={groupExceptions}
+                      names={names}
+                      canAdd={!names.isLoading}
+                      onSelect={(id) => setException({ id, isNew: false })}
+                      onAdd={startException}
                     />
-                  </Card>
-                </TabsContent>
-              </Tabs>
+                  )}
+                </>
+              ) : (
+                <VersionHistory
+                  versions={(exception ? exceptionVersions : groupVersions).data}
+                  isLoading={(exception ? exceptionVersions : groupVersions).isLoading}
+                />
+              )}
             </TabsContent>
           )}
-          {hasChanges && !readOnly && <ChangesBar count={changeCount} onDiscard={discard} onReview={() => setStep('confirm')} />}
+          {!readOnly && !loading && !failed && <ChangesBar changeCount={changeCount + (removing ? 1 : 0)} onDiscard={discard} onReview={() => setStep('confirm')} />}
         </div>
       </Tabs>
       {showSimulatedMails && (

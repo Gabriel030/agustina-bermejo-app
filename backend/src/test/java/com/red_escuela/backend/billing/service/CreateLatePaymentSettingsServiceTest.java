@@ -10,6 +10,7 @@ import com.red_escuela.backend.shared.domain.StatusType;
 import com.red_escuela.backend.identity.repository.AddressRepository;
 import com.red_escuela.backend.identity.repository.PersonRepository;
 import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -23,6 +24,8 @@ import java.time.LocalDate;
 
 import com.red_escuela.backend.shared.domain.InvalidPercentageException;
 import com.red_escuela.backend.shared.domain.Percentage;
+
+import com.red_escuela.backend.billing.configuration.exception.InvalidLatePaymentSettingsException;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -113,5 +116,65 @@ class CreateLatePaymentSettingsServiceTest extends AbstractIntegrationTest {
         assertThatThrownBy(() -> new CreateLatePaymentSettingsRequest(
                 10, Percentage.ofPoints(BigDecimal.valueOf(-10)), 30, 2, LocalDate.now()))
                 .isInstanceOf(InvalidPercentageException.class);
+    }
+
+    private CreateLatePaymentSettingsRequest requestWithFlag(Percentage rate, LocalDate effectiveFrom, Boolean flag) {
+        return new CreateLatePaymentSettingsRequest(5, rate, 30, 2, effectiveFrom, flag);
+    }
+
+    private boolean chargingOf(ConfigurationVersion version) {
+        return ((LatePaymentTerms) version.values()).lateFeeChargingEnabled();
+    }
+
+    @Test
+    @Tag("D-561")
+    void lateFeeChargingCanBeTurnedOnAndOffThroughTheSettings() {
+        authenticateAs(persistPerson("director.flag1." + System.nanoTime()));
+        Percentage rate = Percentage.ofPoints(new BigDecimal("0.20"));
+
+        ConfigurationVersion on = createLatePaymentSettingsUseCase.create(requestWithFlag(rate, LocalDate.now(), true));
+        assertThat(chargingOf(on)).isTrue();
+        assertThat(chargingOf(findCurrentLatePaymentSettingsUseCase.findCurrent())).isTrue();
+
+        ConfigurationVersion off = createLatePaymentSettingsUseCase.create(requestWithFlag(rate, LocalDate.now().plusDays(1), false));
+        assertThat(chargingOf(off)).isFalse();
+    }
+
+    @Test
+    @Tag("D-561")
+    void aMissingFlagKeepsTheValueOfTheEffectiveVersion() {
+        authenticateAs(persistPerson("director.flag2." + System.nanoTime()));
+        Percentage rate = Percentage.ofPoints(new BigDecimal("0.20"));
+        createLatePaymentSettingsUseCase.create(requestWithFlag(rate, LocalDate.now(), true));
+
+        ConfigurationVersion kept = createLatePaymentSettingsUseCase.create(requestWithFlag(rate, LocalDate.now().plusDays(1), null));
+        assertThat(chargingOf(kept)).isTrue();
+    }
+
+    @Test
+    @Tag("D-561")
+    void aMissingFlagOnTheFirstVersionLeavesChargingOff() {
+        authenticateAs(persistPerson("director.flag3." + System.nanoTime()));
+
+        ConfigurationVersion first = createLatePaymentSettingsUseCase.create(requestWithFlag(Percentage.ofPoints(new BigDecimal("0.20")), LocalDate.now(), null));
+        assertThat(chargingOf(first)).isFalse();
+    }
+
+    @Test
+    @Tag("D-561")
+    void turningChargingOnWithoutAMinimumDailyRateIsRejected() {
+        authenticateAs(persistPerson("director.flag4." + System.nanoTime()));
+
+        assertThatThrownBy(() -> createLatePaymentSettingsUseCase.create(requestWithFlag(Percentage.ofPoints(BigDecimal.ZERO), LocalDate.now(), true)))
+                .isInstanceOf(InvalidLatePaymentSettingsException.class);
+    }
+
+    @Test
+    @Tag("D-561")
+    void aZeroRateIsAllowedWhileChargingIsOff() {
+        authenticateAs(persistPerson("director.flag5." + System.nanoTime()));
+
+        ConfigurationVersion version = createLatePaymentSettingsUseCase.create(requestWithFlag(Percentage.ofPoints(BigDecimal.ZERO), LocalDate.now(), false));
+        assertThat(chargingOf(version)).isFalse();
     }
 }

@@ -20,4 +20,15 @@ describe('ProgressBar', () => {
     expect(fill).toHaveClass('transition-[width]', 'duration-(--dur-slow)', 'ease-(--ease-out)');
     expect(fill.className).not.toMatch(/transition-all|duration-500/);
   });
+
+  it('draws a marker at the given value without changing the announced value', () => {
+    render(<ProgressBar value={42} markerValue={25} ariaLabel="Inasistencias" />);
+    expect(screen.getByTestId('progress-marker')).toHaveStyle({ left: '25%' });
+    expect(screen.getByRole('progressbar', { name: 'Inasistencias' })).toHaveAttribute('aria-valuenow', '42');
+  });
+
+  it('draws no marker by default', () => {
+    render(<ProgressBar value={42} />);
+    expect(screen.queryByTestId('progress-marker')).not.toBeInTheDocument();
+  });
 });

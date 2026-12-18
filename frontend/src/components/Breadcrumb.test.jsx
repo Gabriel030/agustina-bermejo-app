@@ -73,4 +73,11 @@ describe('Breadcrumb', () => {
     await user.click(screen.getByRole('button', { name: 'Mostrar niveles anteriores' }));
     expect(await screen.findByTestId('skeleton-a')).toBeInTheDocument();
   });
+  it('keeps one line and truncates only the last level', () => {
+    useCompactViewport();
+    renderBreadcrumb([{ label: 'Personas', to: '/a' }, { label: 'Alumnos', to: '/b' }, { label: 'Pérez, Ana' }]);
+    expect(screen.getByRole('navigation', { name: 'Ruta de navegación' })).toHaveClass('flex-nowrap');
+    expect(screen.getByText('Pérez, Ana')).toHaveClass('truncate');
+    expect(screen.getByText('Personas')).not.toHaveClass('truncate');
+  });
 });

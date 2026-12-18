@@ -59,6 +59,29 @@ public class DemoAcademicOfferSeedStep implements DemoSeedStep {
         for (DemoCatalog.CourseSpec course : dataset.courses()) {
             seedCourse(course);
         }
+        DemoCatalog.UNLINKED_SUBJECTS.forEach(this::seedUnlinkedSubject);
+    }
+
+    private void seedUnlinkedSubject(DemoCatalog.UnlinkedSubjectSpec spec) {
+        if (session.findIdByName(session.api().get(DemoPersona.ADMIN, "/subjects"), spec.name()) != null) {
+            return;
+        }
+        Map<String, Object> draft = new LinkedHashMap<>();
+        draft.put("name", spec.name());
+        draft.put("code", spec.code());
+        draft.put("weeklyHours", 3);
+        draft.put("gradeMode", "NUMERIC");
+        long subjectId = session.api().post(DemoPersona.ADMIN, "/subjects", draft).get("id").asLong();
+        if (spec.state() == DemoCatalog.UnlinkedSubjectState.DRAFT) {
+            return;
+        }
+        session.api().post(DemoPersona.ADMIN, "/subjects/" + subjectId + "/submit-for-approval", null);
+        switch (spec.state()) {
+            case ACTIVE -> session.api().post(DemoPersona.DIRECTOR, "/subjects/" + subjectId + "/approve", null);
+            case REJECTED -> session.api().post(DemoPersona.DIRECTOR, "/subjects/" + subjectId + "/reject",
+                    Map.of("reason", spec.rejectionReason()));
+            default -> { }
+        }
     }
 
     private long findPreceptorId() {

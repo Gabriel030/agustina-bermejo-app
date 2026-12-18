@@ -111,7 +111,7 @@ class PaymentOperationProperties extends AbstractRefundIT {
         try {
             PaymentVerification verification = random.nextInt(10) < 6 ? PaymentVerification.none()
                     : new PaymentVerification(ars((submitted.declaredAmount().value().amount().longValue() * (50 + random.nextInt(101)) / 100 + 1) + ".00"), null, null);
-            approveReceipt.approve(submitted.receiptId(), staff, verification);
+            approveReceipt.approve(submitted.receiptId(), staff.getId(), verification);
             approvedReceipts.incrementAndGet();
         } catch (BadRequestException | ConflictException | NotFoundException expectedRejection) {
             assertThat(expectedRejection).isNotNull();
@@ -121,7 +121,7 @@ class PaymentOperationProperties extends AbstractRefundIT {
     private void rejectRandomReceipt(Random random, Debtor debtor) {
         BankTransferReceiptSubmissionResult submitted = submitOldestInvoices(random, debtor);
         if (submitted != null) {
-            rejectReceipt.reject(submitted.receiptId(), "Rechazo aleatorio", staff);
+            rejectReceipt.reject(submitted.receiptId(), "Rechazo aleatorio", staff.getId());
             rejectedReceipts.incrementAndGet();
         }
     }

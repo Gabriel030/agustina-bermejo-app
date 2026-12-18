@@ -7,7 +7,7 @@ import { hasRealScreen } from '@/routes/menuAccess';
 
 const LEGACY_REDIRECT_PATHS = ['listas-de-espera', 'opciones'];
 const PENDING_SCREENS = { alumno: [], administrativo: [], director: [] };
-const MAX_BAR_ENTRIES = 7;
+const MAX_BAR_ENTRIES = 8;
 const MAX_BAR_LABEL_CHARACTERS = 80;
 
 describe('role menu manifest', () => {
@@ -66,7 +66,7 @@ describe('role menu manifest', () => {
 
   it('drops groups left without visible items', () => {
     const withoutAcademic = menuItemsFor('director').filter(
-      (item) => !['oferta-academica', 'gestion-academica', 'esquemas-evaluacion', 'mesas-de-examen', 'cierres-de-comision', 'solicitudes-de-asistencia', 'asistencia/en-riesgo', 'preceptores', 'periodos', 'constancias', 'constancias-por-excepcion', 'egresos', 'plantilla-de-certificados', 'firmantes'].some((slug) => item.to.endsWith(slug)),
+      (item) => !['oferta-academica', 'gestion-academica', 'esquemas-evaluacion', 'mesas-de-examen', 'cierres-de-comision', 'solicitudes-de-asistencia', 'asistencia/en-riesgo', 'preceptores', 'periodos', 'constancias', 'constancias-por-excepcion', 'egresos', 'plantilla-de-certificados', 'firmantes', 'reportes', 'analitica/retencion-por-cohorte'].some((slug) => item.to.endsWith(slug)),
     );
     expect(groupMenuItems('director', withoutAcademic).map((group) => group.id)).not.toContain('academic');
   });
@@ -119,31 +119,47 @@ describe('role menu manifest', () => {
 
   it('orders the director groups as defined with the approvals entry after the institution group', () => {
     const groups = groupMenuItems('director', menuItemsFor('director'));
-    expect(groups.map((group) => group.id)).toEqual(['main', 'people', 'enrollment', 'academic', 'billing', 'institution', 'approvals']);
-    expect(groups.find((group) => group.id === 'people').items.map((item) => item.label)).toEqual(['Alumnos', 'Personal', 'Comunicaciones', 'Invitaciones']);
+    expect(groups.map((group) => group.id)).toEqual(['main', 'people', 'admission', 'academic', 'billing', 'graduation', 'institute', 'approvals']);
+    expect(groups.map((group) => group.label)).toEqual([null, 'Personas', 'Admisión', 'Académico', 'Facturación', 'Titulación', 'Instituto', null]);
+    expect(groups.find((group) => group.id === 'people').items.map((item) => item.label)).toEqual(['Alumnos', 'Personal', 'Preceptores', 'Invitaciones']);
   });
 
-  it('builds the director academic grid with its three sections in order', () => {
+  it('builds the director admission grid with enrollment, communication and CRM sections in order', () => {
+    const admission = groupMenuItems('director', menuItemsFor('director')).find((group) => group.id === 'admission');
+    expect(admission.sections.map((section) => [section.label, section.items.map((item) => item.label)])).toEqual([
+      ['Inscripciones', ['Listas de espera', 'Reuniones informativas']],
+      ['Comunicación', ['Comunicaciones']],
+      ['CRM', ['Resumen', 'Tablero', 'Interesados', 'Mis tareas', 'Contactos', 'Presupuesto']],
+    ]);
+  });
+
+  it('builds the director academic grid with its sections in order and the at-risk students inside it', () => {
     const academic = groupMenuItems('director', menuItemsFor('director')).find((group) => group.id === 'academic');
     expect(academic.sections.map((section) => [section.label, section.items.map((item) => item.label)])).toEqual([
-      ['Oferta y períodos', ['Oferta académica', 'Gestión académica', 'Esquemas de evaluación', 'Períodos']],
-      ['Cursada', ['Mesas de examen', 'Cierres de comisión', 'Solicitudes de asistencia', 'Alumnos en riesgo', 'Preceptores']],
-      ['Egresos y certificados', ['Egresos', 'Plantilla de certificados', 'Firmantes', 'Constancias', 'Emitir por excepción']],
+      ['Oferta', ['Oferta académica', 'Gestión académica', 'Períodos']],
+      ['Evaluación', ['Esquemas de evaluación', 'Mesas de examen', 'Cierres de comisión', 'Solicitudes de asistencia']],
+      ['Seguimiento', ['Alumnos en riesgo', 'Retención por cohorte', 'Reportes']],
     ]);
-    expect(academic.items).toHaveLength(14);
   });
 
-  it('keeps the director billing and institution menus as plain ordered lists', () => {
-    const groups = groupMenuItems('director', menuItemsFor('director'));
-    const billing = groups.find((group) => group.id === 'billing');
-    expect(billing.sections).toBeUndefined();
-    expect(billing.items.map((item) => item.to.replace('/director/', ''))).toEqual([
-      'facturacion', 'simulador-de-cuota', 'emision-mensual', 'recordatorios-de-pago', 'medios-de-pago', 'bloqueo-por-deuda', 'terminos-del-pago-anual', 'precios', 'descuentos', 'financiero',
+  it('builds the director billing grid with collection, pricing and issuance sections in order', () => {
+    const billing = groupMenuItems('director', menuItemsFor('director')).find((group) => group.id === 'billing');
+    expect(billing.sections.map((section) => [section.label, section.items.map((item) => item.to.replace('/director/', ''))])).toEqual([
+      ['Cobranza', ['facturacion', 'recordatorios-de-pago', 'bloqueo-por-deuda', 'simulador-de-cuota', 'medios-de-pago']],
+      ['Precios', ['precios', 'descuentos', 'terminos-del-pago-anual']],
+      ['Emisión y balance', ['emision-mensual', 'financiero']],
     ]);
-    const institution = groups.find((group) => group.id === 'institution');
-    expect(institution.sections).toBeUndefined();
-    expect(institution.items.map((item) => item.to.replace('/director/', ''))).toEqual([
-      'ajustes-del-instituto', 'whatsapp', 'importacion-inicial', 'auditoria', 'permisos', 'backups',
+  });
+
+  it('keeps the director graduation and institute menus as plain ordered lists', () => {
+    const groups = groupMenuItems('director', menuItemsFor('director'));
+    const graduation = groups.find((group) => group.id === 'graduation');
+    expect(graduation.sections).toBeUndefined();
+    expect(graduation.items.map((item) => item.label)).toEqual(['Constancias', 'Emitir por excepción', 'Egresos', 'Plantilla de certificados', 'Firmantes']);
+    const institute = groups.find((group) => group.id === 'institute');
+    expect(institute.sections).toBeUndefined();
+    expect(institute.items.map((item) => item.to.replace('/director/', ''))).toEqual([
+      'ajustes-del-instituto', 'whatsapp', 'importacion-inicial', 'backups', 'auditoria', 'permisos',
     ]);
   });
 
@@ -188,8 +204,8 @@ describe('role menu manifest', () => {
     expect(academic.items.map((item) => item.to)).toContain('/director/solicitudes-de-asistencia');
   });
 
-  it('groups the waitlists and the informative sessions under Inscripciones for the director', () => {
-    const enrollment = groupMenuItems('director', menuItemsFor('director')).find((group) => group.id === 'enrollment');
+  it('groups the waitlists and the informative sessions under Admisión for the director', () => {
+    const enrollment = groupMenuItems('director', menuItemsFor('director')).find((group) => group.id === 'admission').sections.find((section) => section.id === 'enrollment');
     expect(enrollment.label).toBe('Inscripciones');
     expect(enrollment.items.map((item) => item.to)).toEqual(['/director/inscripciones/listas-de-espera', '/director/reuniones-informativas']);
     expect(roleRoutesFor('director').map((route) => route.path)).toContain('inscripciones/listas-de-espera');
@@ -206,8 +222,9 @@ describe('role menu manifest', () => {
 
   it('orders the administrative groups with the academic grid in the middle', () => {
     const groups = groupMenuItems('administrativo', menuItemsFor('administrativo'));
-    expect(groups.map((group) => group.id)).toEqual(['main', 'people', 'enrollment', 'academic', 'billing', 'approvals']);
-    expect(groups.find((group) => group.id === 'billing').items).toHaveLength(8);
+    expect(groups.map((group) => group.id)).toEqual(['main', 'people', 'enrollment', 'crm', 'academic', 'billing', 'graduation']);
+    expect(groups.find((group) => group.id === 'billing').items).toHaveLength(9);
+    expect(groups.find((group) => group.id === 'billing').items.at(-1).label).toBe('Aprobaciones');
     expect(groups.find((group) => group.id === 'billing').sections).toBeUndefined();
     expect(groups.find((group) => group.id === 'enrollment').items.map((item) => item.label)).toEqual(['Solicitudes de ingreso', 'Listas de espera']);
   });
@@ -216,29 +233,43 @@ describe('role menu manifest', () => {
     const academic = groupMenuItems('administrativo', menuItemsFor('administrativo')).find((group) => group.id === 'academic');
     expect(academic.sections.map((section) => [section.label, section.items.length])).toEqual([
       ['Oferta y períodos', 3],
-      ['Cursada', 5],
-      ['Egresos y certificados', 6],
+      ['Cursada', 4],
+      ['Reportes', 2],
     ]);
-    expect(academic.items).toHaveLength(14);
+    expect(academic.items).toHaveLength(9);
     expect(academic.items.map((item) => item.to)).toEqual(academic.sections.flatMap((section) => section.items.map((item) => item.to)));
+  });
+
+  it('groups the graduation screens under Titulaciones and the preceptors under Personas for the administrative role', () => {
+    const groups = groupMenuItems('administrativo', menuItemsFor('administrativo'));
+    expect(groups.find((group) => group.id === 'graduation').label).toBe('Titulaciones');
+    expect(groups.find((group) => group.id === 'graduation').items.map((item) => item.label)).toEqual([
+      'Egresos por verificar',
+      'Egresos',
+      'Constancias',
+      'Emitir por excepción',
+      'Plantilla de certificados',
+      'Firmantes',
+    ]);
+    expect(groups.find((group) => group.id === 'people').items.map((item) => item.label)).toEqual(['Alumnos', 'Personal', 'Preceptores', 'Invitaciones', 'Comunicaciones']);
   });
 
   it('keeps the exception certificates out of the subdirector and adds the permissions link last', () => {
     const groups = groupMenuItems('subdirector', menuItemsFor('subdirector'));
     const academic = groups.find((group) => group.id === 'academic');
-    expect(academic.items).toHaveLength(12);
+    expect(academic.items).toHaveLength(14);
     expect(academic.items.map((item) => item.to)).not.toContain('/subdirector/constancias-por-excepcion');
     expect(groups.at(-1).items.map((item) => item.to)).toEqual(['/subdirector/permisos']);
   });
 
   it('drops academic sections left without visible items and the group when none remain', () => {
     const without = (slugs) => menuItemsFor('administrativo').filter((item) => !slugs.some((slug) => item.to.endsWith(`/${slug}`)));
-    const noCoursework = groupMenuItems('administrativo', without(['mesas-de-examen', 'cierres-de-comision', 'solicitudes-de-asistencia', 'asistencia/en-riesgo', 'preceptores']));
-    expect(noCoursework.find((group) => group.id === 'academic').sections.map((section) => section.label)).toEqual(['Oferta y períodos', 'Egresos y certificados']);
+    const noCoursework = groupMenuItems('administrativo', without(['mesas-de-examen', 'cierres-de-comision', 'solicitudes-de-asistencia', 'asistencia/en-riesgo']));
+    expect(noCoursework.find((group) => group.id === 'academic').sections.map((section) => section.label)).toEqual(['Oferta y períodos', 'Reportes']);
 
     const allAcademic = menuGroupSlugs('administrativo').filter((slug) => !['inicio', 'aprobaciones'].includes(slug));
     const noAcademic = groupMenuItems('administrativo', without(allAcademic));
-    expect(noAcademic.map((group) => group.id)).toEqual(['main', 'approvals']);
+    expect(noAcademic.map((group) => group.id)).toEqual(['main', 'billing']);
   });
 
   it.each(['docente', 'platform_admin'])('keeps %s as a flat list without groups and with unique entries', (role) => {
@@ -254,6 +285,12 @@ describe('role menu manifest', () => {
       'Alumnos',
       'Solicitudes de ingreso',
       'Listas de espera',
+      'Resumen',
+      'Tablero',
+      'Interesados',
+      'Mis tareas',
+      'Contactos',
+      'Presupuesto',
       'Reuniones informativas',
       'Oferta académica',
       'Mesas de examen',
@@ -274,7 +311,7 @@ describe('role menu manifest', () => {
 
   it('groups the preceptor academic screens in two sections', () => {
     const groups = groupMenuItems('preceptor', menuItemsFor('preceptor'));
-    expect(groups.map((group) => group.id)).toEqual(['main', 'enrollment', 'academic']);
+    expect(groups.map((group) => group.id)).toEqual(['main', 'enrollment', 'crm', 'academic']);
     const academic = groups.find((group) => group.id === 'academic');
     expect(academic.label).toBe('Académico');
     expect(academic.sections.map((section) => [section.label, section.items.map((item) => item.label)])).toEqual([
@@ -284,6 +321,6 @@ describe('role menu manifest', () => {
   });
 
   it('hides the platform admin home from the menu', () => {
-    expect(menuItemsFor('platform_admin').map((item) => item.label)).toEqual(['Módulos', 'Primer director', 'Auditoría', 'Backups']);
+    expect(menuItemsFor('platform_admin').map((item) => item.label)).toEqual(['Institutos', 'Módulos', 'Primer director', 'Auditoría', 'Backups']);
   });
 });

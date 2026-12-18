@@ -393,7 +393,7 @@ Generado por `PolicyCatalogTest`; no se edita a mano. Para regenerarlo: `./mvnw 
 
 | Orden | Policy | Códigos de violación | Decisiones |
 |---|---|---|---|
-| 1 | LateFeeSettingsCoherencePolicy | INVALID_LATE_PAYMENT_SETTINGS | D-061, D-147, D-149, D-239, D-330 |
+| 1 | LateFeeSettingsCoherencePolicy | INVALID_LATE_PAYMENT_SETTINGS | D-061, D-147, D-149, D-239, D-330, D-561 |
 
 ## Momento MANUAL_ISSUANCE_REQUIRES_SIMULATION
 
@@ -986,14 +986,14 @@ Transiciones válidas: 7 de 30. Pares inválidos: (sin estado) × START; (sin es
 - Validaciones (momentos): INVOICE_CANCELLATION
 - Pre-procesamiento (en orden): DirectorAuthorizationHandler
 - Eventos que publica: CreditNoteIssuedEvent
-- Post-procesamiento de CreditNoteIssuedEvent: CreditNoteNotificationListener#notifyRequester, CreditNoteNotificationListener#notifyStudent
+- Post-procesamiento de CreditNoteIssuedEvent: CreditNoteNotificationListener#notifyRequester, CreditNoteNotificationListener#notifyStudent, WaitlistExpiryRefundListener#requestRefundOfWaitlistCreditNote
 
 ## Operación CANCEL_INVOICES_AFTER_WITHDRAWAL
 
 - Validaciones (momentos): WITHDRAWAL_LINE_REDUCTION, INVOICE_CANCELLATION
 - Pre-procesamiento (en orden): DirectorAuthorizationHandler
 - Eventos que publica: CreditNoteIssuedEvent
-- Post-procesamiento de CreditNoteIssuedEvent: CreditNoteNotificationListener#notifyRequester, CreditNoteNotificationListener#notifyStudent
+- Post-procesamiento de CreditNoteIssuedEvent: CreditNoteNotificationListener#notifyRequester, CreditNoteNotificationListener#notifyStudent, WaitlistExpiryRefundListener#requestRefundOfWaitlistCreditNote
 
 ## Operación CANCEL_PRICE_VERSION
 
@@ -1007,6 +1007,12 @@ Transiciones válidas: 7 de 30. Pares inválidos: (sin estado) × START; (sin es
 - Pre-procesamiento (en orden): DirectorAuthorizationHandler
 - Eventos que publica: ConfigurationChangeDecidedEvent
 - Post-procesamiento de ConfigurationChangeDecidedEvent: BillingOperationNotificationListener#notifyConfigurationChangeDecided
+
+## Operación CHANGE_ENROLLMENT_BILLING_TEMPLATE
+
+- Validaciones (momentos): —
+- Pre-procesamiento (en orden): DirectorAuthorizationHandler
+- Eventos que publica: —
 
 ## Operación CHANGE_PRICE
 
@@ -1054,6 +1060,18 @@ Transiciones válidas: 7 de 30. Pares inválidos: (sin estado) × START; (sin es
 - Pre-procesamiento (en orden): —
 - Eventos que publica: —
 
+## Operación GRANT_DEBT_BLOCK_EXCEPTION
+
+- Validaciones (momentos): —
+- Pre-procesamiento (en orden): DirectorAuthorizationHandler
+- Eventos que publica: —
+
+## Operación GRANT_ENROLLMENT_FEE_EXEMPTION
+
+- Validaciones (momentos): —
+- Pre-procesamiento (en orden): DirectorAuthorizationHandler
+- Eventos que publica: —
+
 ## Operación GRANT_STUDENT_DISCOUNT
 
 - Validaciones (momentos): STUDENT_DISCOUNT_GRANTING
@@ -1065,7 +1083,7 @@ Transiciones válidas: 7 de 30. Pares inválidos: (sin estado) × START; (sin es
 - Validaciones (momentos): CREDIT_NOTE_ISSUING
 - Pre-procesamiento (en orden): IdempotencyKeyHandler, DirectorAuthorizationHandler
 - Eventos que publica: CreditNoteIssuedEvent, InvoicePaidDomainEvent
-- Post-procesamiento de CreditNoteIssuedEvent: CreditNoteNotificationListener#notifyRequester, CreditNoteNotificationListener#notifyStudent
+- Post-procesamiento de CreditNoteIssuedEvent: CreditNoteNotificationListener#notifyRequester, CreditNoteNotificationListener#notifyStudent, WaitlistExpiryRefundListener#requestRefundOfWaitlistCreditNote
 - Post-procesamiento de InvoicePaidDomainEvent: EnrollmentPaymentStandingOnInvoicePaidListener#reevaluateStandingOfPaidInvoice, LateFeeCorrectionOnPaymentReviewDecidedListener#retryCorrectionOfDebitNoteWhoseReceiptWasApproved, LateFeeOnInvoiceSettledListener#reconcileLateFeesOfSettledInvoice
 
 ## Operación ISSUE_INVOICE
@@ -1081,7 +1099,7 @@ Transiciones válidas: 7 de 30. Pares inválidos: (sin estado) × START; (sin es
 - Validaciones (momentos): LATE_FEE_CORRECTION_ISSUING
 - Pre-procesamiento (en orden): —
 - Eventos que publica: CreditNoteIssuedEvent, LateFeeAnnulledByPaymentDateEvent, LateFeeCorrectionIssuedAfterFiscalWindowEvent
-- Post-procesamiento de CreditNoteIssuedEvent: CreditNoteNotificationListener#notifyRequester, CreditNoteNotificationListener#notifyStudent
+- Post-procesamiento de CreditNoteIssuedEvent: CreditNoteNotificationListener#notifyRequester, CreditNoteNotificationListener#notifyStudent, WaitlistExpiryRefundListener#requestRefundOfWaitlistCreditNote
 - Post-procesamiento de LateFeeAnnulledByPaymentDateEvent: LateFeeCorrectionNotificationListener#notifyStudentOfTheAnnulmentByPaymentDate
 - Post-procesamiento de LateFeeCorrectionIssuedAfterFiscalWindowEvent: LateFeeCorrectionNotificationListener#notifySecretariatWhenIssuedAfterFiscalWindow
 
@@ -1168,6 +1186,12 @@ Transiciones válidas: 7 de 30. Pares inválidos: (sin estado) × START; (sin es
 - Post-procesamiento de PaymentAllocationReversedEvent: LateFeeOnPaymentAllocationReversedListener#reconcileLateFeesOfInvoiceWithReversedPayment
 - Post-procesamiento de AccountCreditAllocatedEvent: —
 - Post-procesamiento de InvoicePaidDomainEvent: EnrollmentPaymentStandingOnInvoicePaidListener#reevaluateStandingOfPaidInvoice, LateFeeCorrectionOnPaymentReviewDecidedListener#retryCorrectionOfDebitNoteWhoseReceiptWasApproved, LateFeeOnInvoiceSettledListener#reconcileLateFeesOfSettledInvoice
+
+## Operación REVOKE_ENROLLMENT_FEE_EXEMPTION
+
+- Validaciones (momentos): —
+- Pre-procesamiento (en orden): DirectorAuthorizationHandler
+- Eventos que publica: —
 
 ## Operación REVOKE_STUDENT_DISCOUNT
 

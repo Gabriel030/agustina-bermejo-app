@@ -30,13 +30,21 @@ describe('DirectorInstitutionSettings', () => {
     expect(screen.getByText('Entre 0 y 60 · Hoy: 5')).toBeInTheDocument();
     expect(screen.getByText('Entre 1 y 120 · Hoy: 30')).toBeInTheDocument();
     expect(screen.getByText('Desactivado')).toBeInTheDocument();
-    expect(screen.getByText('Hoy: desactivado')).toBeInTheDocument();
+    expect(screen.queryByText('Hoy: desactivado')).not.toBeInTheDocument();
     expect(screen.getByText('Cambios')).toBeInTheDocument();
     expect(screen.getByText('Confirmar')).toBeInTheDocument();
     expect(screen.getByRole('switch', { name: 'Avisos no urgentes por email' })).not.toBeChecked();
-    expect(screen.getByRole('button', { name: 'Guardar cambios' })).toHaveAttribute('aria-disabled', 'true');
+    expect(screen.getByRole('button', { name: 'Revisar cambios' })).toHaveAttribute('aria-disabled', 'true');
     expect(screen.getByRole('button', { name: 'Descartar' })).toHaveAttribute('aria-disabled', 'true');
-    expect(screen.getByText('Cambiá un valor para habilitar Guardar')).toBeInTheDocument();
+    expect(screen.getByText('Cambiá un valor para habilitar «Revisar cambios»')).toBeInTheDocument();
+  });
+
+  it('shows the subtitle, the compact stepper and the note about the absence limit', async () => {
+    await openScreen();
+    expect(screen.getByText('Plazos y avisos que valen para todo el instituto.')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Cambios/ })).toHaveAttribute('aria-current', 'step');
+    expect(screen.getByText(/El máximo de inasistencias no se define acá/)).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Guardar cambios' })).not.toBeInTheDocument();
   });
 
   it('counts unsaved changes and discards them', async () => {
@@ -44,32 +52,32 @@ describe('DirectorInstitutionSettings', () => {
     await user.clear(justification);
     await user.type(justification, '7');
     await user.click(screen.getByRole('switch', { name: 'Avisos no urgentes por email' }));
-    expect(screen.getByText('2 cambios sin guardar')).toBeInTheDocument();
+    expect(screen.getByText('2 cambios por aplicar')).toBeInTheDocument();
     expect(screen.getAllByText('Modificado')).toHaveLength(2);
     expect(screen.getByText('Activado')).toBeInTheDocument();
+    expect(screen.getByText('Hoy: desactivado')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Descartar' }));
     expect(justification).toHaveValue('5');
     expect(screen.getByRole('switch', { name: 'Avisos no urgentes por email' })).not.toBeChecked();
-    expect(screen.getByText('Sin cambios por guardar')).toBeInTheDocument();
+    expect(screen.getByText('Sin cambios por aplicar')).toBeInTheDocument();
   });
 
   describe('on a compact viewport', () => {
     afterEach(restoreViewport);
 
-    it('keeps the discard action in the more menu and explains why saving is blocked', async () => {
+    it('keeps both bar buttons visible and explains why reviewing is blocked', async () => {
       useCompactViewport();
       const { user, justification } = await openScreen();
-      const bar = screen.getByRole('region', { name: 'Cambios sin guardar' });
-      expect(within(bar).getByRole('button', { name: 'Guardar cambios' })).toHaveAccessibleDescription('Cambiá un valor para habilitar Guardar');
-      expect(within(bar).queryByRole('button', { name: 'Descartar' })).not.toBeInTheDocument();
+      const bar = screen.getByRole('region', { name: 'Cambios por aplicar' });
+      expect(within(bar).getByText('Cambiá un valor para habilitar «Revisar cambios»')).toBeInTheDocument();
+      expect(within(bar).getByRole('button', { name: 'Revisar cambios' })).toHaveAttribute('aria-disabled', 'true');
 
       await user.clear(justification);
       await user.type(justification, '7');
-      expect(within(bar).getByText('1 cambio')).toBeInTheDocument();
-      await user.click(within(bar).getByRole('button', { name: 'Más acciones' }));
-      await user.click(await screen.findByRole('menuitem', { name: 'Descartar' }));
+      expect(within(bar).getByText('1 cambio por aplicar')).toBeInTheDocument();
+      await user.click(within(bar).getByRole('button', { name: 'Descartar' }));
       expect(justification).toHaveValue('5');
-      expect(screen.getByText('Sin cambios por guardar')).toBeInTheDocument();
+      expect(screen.getByText('Sin cambios por aplicar')).toBeInTheDocument();
     });
   });
 
@@ -81,9 +89,9 @@ describe('DirectorInstitutionSettings', () => {
     expect(screen.getByRole('alert')).toHaveTextContent('Entre 0 y 60');
     expect(justification).toHaveValue('99');
     expect(justification).toHaveAttribute('aria-invalid', 'true');
-    expect(screen.getByText('Corregí 1 campo para poder guardar')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Guardar cambios' })).toHaveAttribute('aria-disabled', 'true');
-    await user.click(screen.getByRole('button', { name: 'Guardar cambios' }));
+    expect(screen.getByText('Corregí 1 campo para poder revisar')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Revisar cambios' })).toHaveAttribute('aria-disabled', 'true');
+    await user.click(screen.getByRole('button', { name: 'Revisar cambios' }));
     expect(justification).toHaveFocus();
     expect(screen.queryByText('Qué cambia')).not.toBeInTheDocument();
   });
@@ -117,7 +125,7 @@ describe('DirectorInstitutionSettings', () => {
     await user.clear(justification);
     await user.type(justification, '8');
     await user.click(screen.getByRole('switch', { name: 'Avisos no urgentes por email' }));
-    await user.click(screen.getByRole('button', { name: 'Guardar cambios' }));
+    await user.click(screen.getByRole('button', { name: 'Revisar cambios' }));
 
     const deadline = screen.getByRole('group', { name: 'Plazo para justificar inasistencias' });
     expect(within(deadline).getByText('5 días hábiles')).toBeInTheDocument();
@@ -130,7 +138,7 @@ describe('DirectorInstitutionSettings', () => {
     await user.click(screen.getByRole('button', { name: 'Confirmar y guardar' }));
     await waitFor(() => expect(toast.success).toHaveBeenCalledWith('Ajustes guardados'));
     expect(sent).toEqual({ justificationDeadlineBusinessDays: 8, evaluationConfigDueDays: 30, announcementEmailEnabled: true, approvalPendingValidityYears: 5 });
-    expect(await screen.findByText('Sin cambios por guardar')).toBeInTheDocument();
+    expect(await screen.findByText('Sin cambios por aplicar')).toBeInTheDocument();
     expect(screen.getByLabelText('Plazo para justificar inasistencias')).toHaveValue('8');
     expect(screen.getByLabelText('Plazo para justificar inasistencias')).toHaveFocus();
   });
@@ -139,7 +147,7 @@ describe('DirectorInstitutionSettings', () => {
     const { user, justification } = await openScreen();
     await user.clear(justification);
     await user.type(justification, '9');
-    await user.click(screen.getByRole('button', { name: 'Guardar cambios' }));
+    await user.click(screen.getByRole('button', { name: 'Revisar cambios' }));
     await user.click(screen.getByRole('button', { name: 'Volver' }));
     expect(screen.getByLabelText('Plazo para justificar inasistencias')).toHaveValue('9');
   });
@@ -149,7 +157,7 @@ describe('DirectorInstitutionSettings', () => {
     server.use(http.put(URL, () => new HttpResponse(null, { status: 500 })));
     await user.clear(justification);
     await user.type(justification, '8');
-    await user.click(screen.getByRole('button', { name: 'Guardar cambios' }));
+    await user.click(screen.getByRole('button', { name: 'Revisar cambios' }));
     await user.click(screen.getByRole('button', { name: 'Confirmar y guardar' }));
     expect(await screen.findByRole('alert')).toHaveTextContent('Tus cambios siguen acá');
     expect(screen.getByRole('button', { name: 'Confirmar y guardar' })).toBeEnabled();
@@ -179,7 +187,7 @@ describe('DirectorInstitutionSettings', () => {
     expect(screen.getByRole('button', { name: 'Cambios' })).toHaveAttribute('aria-current', 'step');
     await user.clear(justification);
     await user.type(justification, '6');
-    await user.click(screen.getByRole('button', { name: 'Guardar cambios' }));
+    await user.click(screen.getByRole('button', { name: 'Revisar cambios' }));
     expect(screen.getByRole('button', { name: 'Confirmar' })).toHaveAttribute('aria-current', 'step');
     expect(screen.getByText('1 ajuste cambia')).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Qué cambia' })).toHaveFocus();
@@ -214,11 +222,11 @@ describe('DirectorInstitutionSettings', () => {
 
   it('announces the unsaved changes count in a polite live region', async () => {
     const { user, justification } = await openScreen();
-    const summary = screen.getByText('Sin cambios por guardar').closest('[aria-live="polite"]');
+    const summary = screen.getByText('Sin cambios por aplicar').closest('[aria-live="polite"]');
     expect(summary).not.toBeNull();
     await user.clear(justification);
     await user.type(justification, '6');
-    expect(summary).toHaveTextContent('1 cambio sin guardar');
+    expect(summary).toHaveTextContent('1 cambio por aplicar');
   });
 
   it('does not ask to leave after saving successfully', async () => {
@@ -237,7 +245,7 @@ describe('DirectorInstitutionSettings', () => {
     );
     await user.clear(justification);
     await user.type(justification, '6');
-    await user.click(screen.getByRole('button', { name: 'Guardar cambios' }));
+    await user.click(screen.getByRole('button', { name: 'Revisar cambios' }));
     await user.click(screen.getByRole('button', { name: 'Confirmar y guardar' }));
     await waitFor(() => expect(toast.success).toHaveBeenCalledWith('Ajustes guardados'));
     await waitFor(() => expect(screen.getByLabelText('Plazo para justificar inasistencias')).toHaveFocus());

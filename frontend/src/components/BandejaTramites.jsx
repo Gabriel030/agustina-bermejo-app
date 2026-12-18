@@ -1,59 +1,124 @@
-import { StablePageHeight } from '@/components/StablePageHeight';
-import { useMemo } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
-import { Card } from '@/components/Card';
+import { useMemo, useState } from 'react';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { EmptyState } from '@/components/EmptyState';
-import { Skeleton } from '@/components/Skeleton';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Buscador } from '@/components/Buscador';
-import { Paginador } from '@/components/Paginador';
-import { LoadErrorState } from '@/components/LoadErrorState';
-import { Input } from '@/components/ui/input';
+import { EmbeddablePage } from '@/components/EmbeddablePage';
+import { DataTable } from '@/components/table/DataTable';
+import { TableToolbar } from '@/components/table/TableToolbar';
+import { countActiveFilters } from '@/components/table/filterState';
+import { KpiFilterChip } from '@/components/KpiFilterChip';
+import { KpiSegmentedGroup } from '@/components/KpiSegmentedGroup';
+import { ageLabel } from '@/lib/aprobaciones';
+import { STANDARD_PAGE_SIZE } from '@/lib/pagination';
 
-const POR_PAGINA = 8;
+export const TRAY_PAGE_SIZE = STANDARD_PAGE_SIZE;
 
-function normalizar(texto) {
-  return texto.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+function normalizeText(text) {
+  return text.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+}
+
+function toLocalDay(date) {
+  if (!date) return null;
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${date.getFullYear()}-${month}-${day}`;
+}
+
+function buildColumns({ isHistory, getRowPath, getRowTitle, getRowDetail, renderStatus, getDate, dateLabel }) {
+  const tab = isHistory ? 'historial' : 'pendientes';
+  return [
+    {
+      id: 'title',
+      header: 'Trámite',
+      accessorFn: (item) => getRowTitle(item),
+      cell: ({ row }) => (
+        <Link to={getRowPath(row.original)} className="font-heading text-size-14 font-semibold whitespace-normal text-ink hover:underline">
+          {getRowTitle(row.original)}
+        </Link>
+      ),
+    },
+    {
+      id: 'detail',
+      header: 'Detalle',
+      enableSorting: false,
+      cell: ({ row }) => {
+        const detail = getRowDetail?.(row.original, { isHistory });
+        return detail ? <div className="text-size-12 whitespace-normal text-ink-faint">{detail}</div> : null;
+      },
+    },
+    {
+      id: 'date',
+      header: dateLabel,
+      accessorFn: (item) => toLocalDay(getDate(item, tab)),
+      sortUndefined: 'last',
+      meta: {
+        filterable: true,
+        filterType: 'range',
+        rangeKind: 'date',
+        filterTitle: dateLabel.toLowerCase(),
+      },
+      cell: ({ row }) => {
+        const date = getDate(row.original, tab);
+        if (!date) return <span className="text-size-13 text-ink-faint">—</span>;
+        return (
+          <div className="text-size-13 text-ink">
+            {date.toLocaleDateString('es-AR', {
+              day: 'numeric',
+              month: 'short',
+              year: 'numeric',
+            })}
+            {!isHistory && <div className="text-size-12 text-ink-faint">{ageLabel(date)}</div>}
+          </div>
+        );
+      },
+    },
+    {
+      id: 'status',
+      header: 'Estado',
+      enableSorting: false,
+      cell: ({ row }) => <div className="flex flex-wrap items-center gap-2">{renderStatus(row.original)}</div>,
+    },
+  ];
 }
 
 export function BandejaTramites({
-  titulo,
-  volverA = '/director/aprobaciones',
-  volverLabel = 'Aprobaciones',
-  useListaPendientes,
-  useListaHistorial,
-  renderFila,
-  extraerTextoBusqueda,
-  extraerFecha,
-  tituloVacioPendientes = 'Nada pendiente',
-  tituloVacioHistorial = 'Todavía no decidiste nada',
-  etiquetaPendientes = 'Pendientes',
-  contadorHistorial = true,
-  recurso = 'los trámites',
+  title,
+  description,
+  usePendingList,
+  useHistoryList,
+  getRowPath,
+  getRowTitle,
+  getRowDetail,
+  renderStatus,
+  getSearchText,
+  getDate,
+  emptyPendingTitle = 'Nada pendiente',
+  emptyHistoryTitle = 'Todavía no decidiste nada',
+  pendingLabel = 'Pendientes',
+  pendingDateLabel = 'Solicitado',
+  showHistoryCount = true,
+  resource = 'los trámites',
   pendingStatus,
+  embedded = false,
 }) {
+  const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const pendingRequested = pendingStatus !== undefined && searchParams.get('status') === pendingStatus;
   const tab = !pendingRequested && searchParams.get('tab') === 'historial' ? 'historial' : 'pendientes';
+  const isHistory = tab === 'historial';
   const search = searchParams.get('q') ?? '';
-  const orden = searchParams.get('orden') ?? (tab === 'pendientes' ? 'antiguos' : 'recientes');
-  const desde = searchParams.get('desde') ?? '';
-  const hasta = searchParams.get('hasta') ?? '';
-  const page = Math.max(1, Number.parseInt(searchParams.get('page') ?? '1', 10) || 1);
+  const [columnFilters, setColumnFilters] = useState([]);
 
   function tabChanges(value) {
-    if (pendingStatus === undefined) return { tab: value === 'historial' ? 'historial' : '', orden: '' };
-    if (value === 'historial') return { tab: 'historial', status: '', orden: '' };
-    return { tab: '', status: pendingStatus, orden: '' };
+    if (pendingStatus === undefined) return { tab: value === 'historial' ? 'historial' : '' };
+    if (value === 'historial') return { tab: 'historial', status: '' };
+    return { tab: '', status: pendingStatus };
   }
 
-  function updateParams(changes, { resetPage = true } = {}) {
+  function updateParams(changes) {
     setSearchParams(
       (current) => {
         const next = new URLSearchParams(current);
-        const entries = resetPage ? { ...changes, page: '' } : changes;
-        Object.entries(entries).forEach(([key, value]) => {
+        Object.entries(changes).forEach(([key, value]) => {
           if (value) {
             next.set(key, value);
           } else {
@@ -66,118 +131,72 @@ export function BandejaTramites({
     );
   }
 
-  const { data: pendientes, isLoading: cargandoPendientes, isError: pendingFailed, error: pendingError, refetch: refetchPendientes } = useListaPendientes();
-  const { data: historial, isLoading: cargandoHistorial, isError: historyFailed, error: historyError, refetch: refetchHistorial } = useListaHistorial();
+  function changeTab(value) {
+    setColumnFilters([]);
+    updateParams(tabChanges(value));
+  }
 
-  const cargando = tab === 'pendientes' ? cargandoPendientes : cargandoHistorial;
-  const failed = tab === 'pendientes' ? pendingFailed : historyFailed;
-  const failure = tab === 'pendientes' ? pendingError : historyError;
-  const refetch = tab === 'pendientes' ? refetchPendientes : refetchHistorial;
-  const lista = useMemo(
-    () => (tab === 'pendientes' ? (pendientes ?? []) : (historial ?? [])),
-    [tab, pendientes, historial],
+  const pendingQuery = usePendingList();
+  const historyQuery = useHistoryList();
+  const activeQuery = isHistory ? historyQuery : pendingQuery;
+  const list = useMemo(() => (isHistory ? historyQuery.data : pendingQuery.data) ?? [], [isHistory, historyQuery.data, pendingQuery.data]);
+
+  const filtered = useMemo(() => {
+    const term = normalizeText(search);
+    return list.filter((item) => normalizeText(getSearchText(item)).includes(term));
+  }, [list, search, getSearchText]);
+
+  const columns = useMemo(
+    () =>
+      buildColumns({
+        isHistory,
+        getRowPath,
+        getRowTitle,
+        getRowDetail,
+        renderStatus,
+        getDate,
+        dateLabel: isHistory ? 'Decidido' : pendingDateLabel,
+      }),
+    [isHistory, getRowPath, getRowTitle, getRowDetail, renderStatus, getDate, pendingDateLabel],
   );
 
-  const filtrada = useMemo(() => {
-    let resultado = lista.filter((item) => normalizar(extraerTextoBusqueda(item)).includes(normalizar(search)));
-    if (desde) {
-      resultado = resultado.filter((item) => {
-        const fecha = extraerFecha(item, tab);
-        return fecha && fecha >= new Date(`${desde}T00:00:00`);
-      });
-    }
-    if (hasta) {
-      resultado = resultado.filter((item) => {
-        const fecha = extraerFecha(item, tab);
-        return fecha && fecha <= new Date(`${hasta}T23:59:59`);
-      });
-    }
-    resultado = [...resultado].sort((a, b) => {
-      const fechaA = extraerFecha(a, tab) ?? new Date(0);
-      const fechaB = extraerFecha(b, tab) ?? new Date(0);
-      return orden === 'recientes' ? fechaB - fechaA : fechaA - fechaB;
-    });
-    return resultado;
-  }, [lista, search, desde, hasta, orden, tab, extraerTextoBusqueda, extraerFecha]);
-
-  const totalPages = Math.max(1, Math.ceil(filtrada.length / POR_PAGINA));
-  const pagina = filtrada.slice((page - 1) * POR_PAGINA, page * POR_PAGINA);
-
+  const emptyTitle = list.length === 0 ? (isHistory ? emptyHistoryTitle : emptyPendingTitle) : 'Nada coincide con la búsqueda';
+  const pendingCount = pendingQuery.data?.length;
+  const historyCount = showHistoryCount ? historyQuery.data?.length : undefined;
 
   return (
-    <div className="flex flex-1 flex-col gap-4">
-      {volverA && (
-        <Link
-          to={volverA}
-          className="flex w-fit items-center gap-1.5 text-size-13 font-semibold text-ink-soft hover:text-ink"
-        >
-          ← {volverLabel}
-        </Link>
-      )}
+    <EmbeddablePage embedded={embedded} title={title} description={description}>
+      <KpiSegmentedGroup label="Filtrar por estado">
+        <KpiFilterChip variant="segmented" label={pendingLabel} count={pendingCount} pressed={!isHistory} onClick={() => changeTab('pendientes')} />
+        <KpiFilterChip variant="segmented" label="Historial" count={historyCount} pressed={isHistory} onClick={() => changeTab('historial')} />
+      </KpiSegmentedGroup>
 
-      <h1 className="font-heading text-2xl font-bold text-ink">{titulo}</h1>
+      <TableToolbar
+        search={search}
+        onSearchChange={(value) => updateParams({ q: value })}
+        searchLabel="Buscar trámites"
+        searchPlaceholder="Buscar por nombre…"
+        activeFilters={countActiveFilters(columnFilters)}
+        onClearFilters={() => setColumnFilters([])}
+      />
 
-      <Tabs className="gap-4" value={tab} onValueChange={(value) => updateParams(tabChanges(value))}>
-        <TabsList variant="line">
-          <TabsTrigger value="pendientes">{etiquetaPendientes}{pendientes ? ` (${pendientes.length})` : ''}</TabsTrigger>
-          <TabsTrigger value="historial">Historial{contadorHistorial && historial ? ` (${historial.length})` : ''}</TabsTrigger>
-        </TabsList>
-
-      <div className="flex flex-wrap items-center gap-3">
-        <Buscador value={search} onChange={(valor) => updateParams({ q: valor })} placeholder="Buscar por nombre…" />
-        <Select value={orden} onValueChange={(value) => updateParams({ orden: value })}>
-          <SelectTrigger className="w-[220px]" aria-label="Ordenar"><SelectValue /></SelectTrigger>
-          <SelectContent>
-            <SelectItem value="recientes">Más recientes primero</SelectItem>
-            <SelectItem value="antiguos">Más antiguos primero</SelectItem>
-          </SelectContent>
-        </Select>
-        <div className="flex min-w-0 flex-wrap items-center gap-2 text-size-12-5 text-ink-faint">
-          <label className="flex items-center gap-2">
-            Desde
-            <Input
-              type="date"
-              value={desde}
-              onChange={(e) => updateParams({ desde: e.target.value })}
-              className="w-auto"
-            />
-          </label>
-          <label className="flex items-center gap-2">
-            Hasta
-            <Input
-              type="date"
-              value={hasta}
-              onChange={(e) => updateParams({ hasta: e.target.value })}
-              className="w-auto"
-            />
-          </label>
-        </div>
-      </div>
-
-      <TabsContent value={tab} className="mt-0">
-      <StablePageHeight resetKey={`${tab}-${search}-${desde}-${hasta}`}>
-      <Card className="flex flex-col gap-1 p-4">
-        {cargando ? (
-          <div className="flex flex-col gap-2 p-2">
-            <Skeleton className="h-12" />
-            <Skeleton className="h-12" />
-          </div>
-        ) : failed ? (
-          <LoadErrorState bare error={failure} onRetry={refetch} resource={recurso} />
-        ) : filtrada.length === 0 ? (
-          <EmptyState
-            title={lista.length === 0 ? (tab === 'pendientes' ? tituloVacioPendientes : tituloVacioHistorial) : 'Nada coincide con la búsqueda'}
-            className="py-6"
-          />
-        ) : (
-          pagina.map((item) => renderFila(item, { esHistorial: tab === 'historial' }))
-        )}
-      </Card>
-      </StablePageHeight>
-      </TabsContent>
-      </Tabs>
-
-      <Paginador page={page} totalPages={totalPages} onChange={(value) => updateParams({ page: value > 1 ? String(value) : '' }, { resetPage: false })} />
-    </div>
+      <DataTable
+        key={tab}
+        columns={columns}
+        data={filtered}
+        getRowId={(item) => String(item.id)}
+        isLoading={activeQuery.isLoading}
+        isError={activeQuery.isError}
+        onRetry={activeQuery.refetch}
+        errorMessage={`No pudimos cargar ${resource}.`}
+        onRowClick={(item) => navigate(getRowPath(item))}
+        initialSorting={[{ id: 'date', desc: isHistory }]}
+        columnFilters={columnFilters}
+        onColumnFiltersChange={setColumnFilters}
+        pageSize={TRAY_PAGE_SIZE}
+        minWidth={720}
+        emptyState={<EmptyState title={emptyTitle} className="py-6" />}
+      />
+    </EmbeddablePage>
   );
 }

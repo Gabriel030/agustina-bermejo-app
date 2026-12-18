@@ -36,7 +36,7 @@ function rejectWith(path, code, status = 409) {
 }
 
 async function openReviewTab(user) {
-  await user.click(await screen.findByRole('tab', { name: /Revisión de importados/ }));
+  await user.click(await screen.findByRole('button', { name: /Revisión de importados/ }));
 }
 
 function renderPage() {
@@ -54,8 +54,8 @@ describe('StaffGraduationCertificates · Revisión de importados', () => {
     const requests = reviewList([tomas]);
     renderPage();
 
-    expect(await screen.findByRole('tab', { name: 'Emitidos' })).toBeInTheDocument();
-    expect(screen.queryByRole('tab', { name: /Revisión de importados/ })).not.toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: /^Emitidos/ })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Revisión de importados/ })).not.toBeInTheDocument();
     expect(requests).toHaveLength(0);
   });
 
@@ -64,7 +64,7 @@ describe('StaffGraduationCertificates · Revisión de importados', () => {
     const requests = reviewList([tomas, lucia], { totalElements: 7 });
     renderPage();
 
-    expect(await screen.findByRole('tab', { name: 'Revisión de importados, 7 pendientes' })).toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: 'Revisión de importados, 7 pendientes' })).toBeInTheDocument();
     await openReviewTab(user);
 
     expect(await screen.findByText('Gómez, Tomás')).toBeInTheDocument();

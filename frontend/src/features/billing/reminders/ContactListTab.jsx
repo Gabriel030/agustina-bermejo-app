@@ -1,9 +1,9 @@
+import { CircleCheck } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Buscador } from '@/components/Buscador';
 import { EmptyState } from '@/components/EmptyState';
 import { Card } from '@/components/Card';
-import { Paginador } from '@/components/Paginador';
 import { StatusPill } from '@/components/StatusPill';
 import { DataTable } from '@/components/table/DataTable';
 import { Button } from '@/components/ui/button';
@@ -152,7 +152,7 @@ export function ContactListTab({ accountBase }) {
 
   const emptyState =
     items.length === 0 && !hasServerFilters ? (
-      <EmptyState icon="✅" title="Nadie para contactar hoy" description="Ningún alumno cumple el criterio de contacto." />
+      <EmptyState icon={CircleCheck} title="Nadie para contactar hoy" description="Ningún alumno cumple el criterio de contacto." />
     ) : (
       <EmptyState
         title="Ningún resultado con estos filtros"
@@ -199,6 +199,8 @@ export function ContactListTab({ accountBase }) {
       </div>
       <Card className="p-0">
         <DataTable
+          pagination={{ page: page, totalPages: Math.ceil(total / PAGE_SIZE), totalCount: total }}
+          onPageChange={setPage}
           columns={columns}
           data={visible}
           getRowId={(item) => String(item.studentId)}
@@ -216,7 +218,6 @@ export function ContactListTab({ accountBase }) {
           Mostrando {items.length} de {total} alumnos. Los filtros de las columnas se aplican sobre esta página.
         </p>
       )}
-      <Paginador page={page} totalPages={Math.ceil(total / PAGE_SIZE)} onChange={setPage} />
     </div>
   );
 }

@@ -116,9 +116,9 @@ class DebtBlockCharacterizationTest extends EnrollmentFeeP4Support {
                 .header("Authorization", "Bearer " + tokenWithRole("DIRECTOR")).content(body));
     }
 
-    private ResultActions grantException(String token, Long studentId, String context) throws Exception {
+    private ResultActions grantException(String token, Long studentId, String context, Long termId) throws Exception {
         return mockMvc.perform(post("/students/{id}/debt-block-exceptions", studentId).contentType(MediaType.APPLICATION_JSON)
-                .header("Authorization", "Bearer " + token).content("{\"context\":\"" + context + "\",\"reason\":\"Plan de pago acordado\"}"));
+                .header("Authorization", "Bearer " + token).content("{\"context\":\"" + context + "\",\"termId\":" + termId + ",\"reason\":\"Plan de pago acordado\"}"));
     }
 
     private void setSubjectDebtBlock(Long subjectId, String column, String mode, Integer cap) {
@@ -247,22 +247,31 @@ class DebtBlockCharacterizationTest extends EnrollmentFeeP4Support {
 
     @Test
     @Tag("D-550")
-    void exceptionGrantedByAdministrativeUnblocksIsAuditedAndRevokingItBlocksAgain() throws Exception {
+    @Tag("D-559")
+    void administrativeRequestIsPendingWhileDirectorExceptionUnblocksAndOnlyTheDirectorRevokesIt() throws Exception {
         Scenario scenario = finalExamScenario();
         overdueDocuments(scenario.world().enrollment(), 1);
         Long studentId = studentIdOf(scenario.world().enrollment());
+        Long termId = scenario.world().firstTerm().getId();
         finalAsStaff(scenario).andExpect(status().isConflict());
         String administrative = tokenWithRole("ADMINISTRATIVO");
+        String director = tokenWithRole("DIRECTOR");
 
-        grantException(administrative, studentId, "FINAL_EXAM").andExpect(status().isCreated()).andExpect(jsonPath("$.active").value(true));
+        grantException(administrative, studentId, "FINAL_EXAM", termId).andExpect(status().isAccepted()).andExpect(jsonPath("$.authorizationRequestId").isNumber());
+        finalAsStaff(scenario).andExpect(status().isConflict());
+        grantException(director, studentId, "FINAL_EXAM", termId).andExpect(status().isCreated()).andExpect(jsonPath("$.active").value(true))
+                .andExpect(jsonPath("$.termId").value(termId)).andExpect(jsonPath("$.expiresAt").isNotEmpty());
         Long exceptionId = jdbc.queryForObject("select id from debt_block_exception where student_id = ? and revoked_at is null", Long.class, studentId);
         mockMvc.perform(post("/debt-block-exceptions/{id}/revoke", exceptionId).contentType(MediaType.APPLICATION_JSON)
-                .header("Authorization", "Bearer " + administrative).content("{\"reason\":\"Ya no corresponde\"}")).andExpect(status().isOk());
+                .header("Authorization", "Bearer " + administrative).content("{\"reason\":\"Ya no corresponde\"}")).andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.code").value("DEBT_BLOCK_EXCEPTION_GRANTED_BY_DIRECTOR"));
+        mockMvc.perform(post("/debt-block-exceptions/{id}/revoke", exceptionId).contentType(MediaType.APPLICATION_JSON)
+                .header("Authorization", "Bearer " + director).content("{\"reason\":\"Ya no corresponde\"}")).andExpect(status().isOk());
 
         finalAsStaff(scenario).andExpect(status().isConflict()).andExpect(jsonPath("$.code").value(FINAL_BLOCKED));
         assertThat(jdbc.queryForObject("select count(*) from audit_log where entity_type = 'DEBT_BLOCK_EXCEPTION' and entity_id = ?", Long.class, exceptionId)).isEqualTo(2);
         mockMvc.perform(post("/debt-block-exceptions/{id}/revoke", exceptionId).contentType(MediaType.APPLICATION_JSON)
-                .header("Authorization", "Bearer " + administrative).content("{\"reason\":\"Otra vez\"}")).andExpect(status().isConflict());
+                .header("Authorization", "Bearer " + director).content("{\"reason\":\"Otra vez\"}")).andExpect(status().isConflict());
     }
 
     @Test
@@ -271,7 +280,7 @@ class DebtBlockCharacterizationTest extends EnrollmentFeeP4Support {
         Scenario scenario = finalExamScenario();
         Long studentId = studentIdOf(scenario.world().enrollment());
         String director = tokenWithRole("DIRECTOR");
-        grantException(director, studentId, "FINAL_EXAM").andExpect(status().isCreated()).andExpect(jsonPath("$.grantedByName").isNotEmpty());
+        grantException(director, studentId, "FINAL_EXAM", scenario.world().firstTerm().getId()).andExpect(status().isCreated()).andExpect(jsonPath("$.grantedByName").isNotEmpty());
         Long exceptionId = jdbc.queryForObject("select id from debt_block_exception where student_id = ? and revoked_at is null", Long.class, studentId);
         mockMvc.perform(post("/debt-block-exceptions/{id}/revoke", exceptionId).contentType(MediaType.APPLICATION_JSON)
                 .header("Authorization", "Bearer " + director).content("{\"reason\":\"Ya no corresponde\"}")).andExpect(status().isOk());
@@ -285,7 +294,7 @@ class DebtBlockCharacterizationTest extends EnrollmentFeeP4Support {
     void activeExceptionLetsStudentAndStaffRegister() throws Exception {
         Scenario scenario = finalExamScenario();
         overdueDocuments(scenario.world().enrollment(), 1);
-        grantException(tokenWithRole("DIRECTOR"), studentIdOf(scenario.world().enrollment()), "FINAL_EXAM").andExpect(status().isCreated());
+        grantException(tokenWithRole("DIRECTOR"), studentIdOf(scenario.world().enrollment()), "FINAL_EXAM", scenario.world().firstTerm().getId()).andExpect(status().isCreated());
 
         finalAsStudent(scenario).andExpect(status().isCreated());
     }
@@ -309,8 +318,8 @@ class DebtBlockCharacterizationTest extends EnrollmentFeeP4Support {
     @Test
     @Tag("D-550")
     void exceptionsRequireAnExistingStudentAndAreForbiddenToTeachingStaff() throws Exception {
-        grantException(tokenWithRole("DIRECTOR"), 999999L, "FINAL_EXAM").andExpect(status().isNotFound());
-        grantException(tokenWithRole("PRECEPTOR"), 1L, "FINAL_EXAM").andExpect(status().isForbidden());
+        grantException(tokenWithRole("DIRECTOR"), 999999L, "FINAL_EXAM", 1L).andExpect(status().isNotFound());
+        grantException(tokenWithRole("PRECEPTOR"), 1L, "FINAL_EXAM", 1L).andExpect(status().isForbidden());
     }
 
     @Test
@@ -320,12 +329,12 @@ class DebtBlockCharacterizationTest extends EnrollmentFeeP4Support {
         overdueDocuments(scenario.world().enrollment(), 1);
         Long studentId = studentIdOf(scenario.world().enrollment());
         String director = tokenWithRole("DIRECTOR");
-        grantException(director, studentId, "SUBJECT_ENROLLMENT").andExpect(status().isCreated());
+        grantException(director, studentId, "SUBJECT_ENROLLMENT", scenario.world().firstTerm().getId()).andExpect(status().isCreated());
 
         finalAsStudent(scenario).andExpect(status().isConflict()).andExpect(jsonPath("$.code").value(FINAL_BLOCKED));
         mockMvc.perform(post("/students/{id}/debt-block-exceptions", studentId).contentType(MediaType.APPLICATION_JSON)
-                .header("Authorization", "Bearer " + director).content("{\"context\":\"FINAL_EXAM\",\"reason\":\" \"}")).andExpect(status().isBadRequest());
-        grantException(director, studentId, "SUBJECT_ENROLLMENT").andExpect(status().isConflict());
+                .header("Authorization", "Bearer " + director).content("{\"context\":\"FINAL_EXAM\",\"termId\":" + scenario.world().firstTerm().getId() + ",\"reason\":\" \"}")).andExpect(status().isBadRequest());
+        grantException(director, studentId, "SUBJECT_ENROLLMENT", scenario.world().firstTerm().getId()).andExpect(status().isConflict());
     }
 
     @Test
@@ -364,7 +373,7 @@ class DebtBlockCharacterizationTest extends EnrollmentFeeP4Support {
         stopLatePaymentFromBlockingEnrollments(studentId);
 
         courseAsStaff(studentId).andExpect(status().isConflict()).andExpect(jsonPath("$.code").value(ENROLLMENT_BLOCKED));
-        grantException(tokenWithRole("DIRECTOR"), studentId, "SUBJECT_ENROLLMENT").andExpect(status().isCreated());
+        grantException(tokenWithRole("DIRECTOR"), studentId, "SUBJECT_ENROLLMENT", world.firstTerm().getId()).andExpect(status().isCreated());
 
         courseAsStaff(studentId).andExpect(status().isNotFound());
     }

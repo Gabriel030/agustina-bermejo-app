@@ -101,10 +101,10 @@ class PreceptorWithdrawnNotificationIT extends AbstractIntegrationTest {
 
         awaitAsserted(() -> {
             assertThat(withdrawalNotificationsOf(director)).singleElement().satisfies(this::mentionsThePreceptorAndTwoAssignments);
+            assertThat(withdrawalNotificationsOf(subdirector)).hasSize(1);
             assertThat(withdrawalNotificationsOf(administrative)).hasSize(1);
             assertThat(withdrawalNotificationsOf(actor)).hasSize(1);
         });
-        assertThat(withdrawalNotificationsOf(subdirector)).isEmpty();
         assertThat(withdrawalNotificationsOf(inactiveAdministrative)).isEmpty();
         assertThat(withdrawalNotificationsOf(preceptor)).isEmpty();
         assertThat(withdrawalNotificationsOf(bystander)).isEmpty();

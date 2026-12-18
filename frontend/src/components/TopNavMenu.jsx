@@ -25,7 +25,7 @@ export function MenuLink({ item, menus }) {
   );
 }
 
-export function TopNavMenu({ id, active, open, menus, wide = false, align = 'start', placement = 'anchored', trigger, children }) {
+export function TopNavMenu({ id, active, open, menus, wide = false, align = 'start', placement = 'anchored', trigger, chevron = true, children }) {
   const containerRef = useRef(null);
   const triggerRef = useRef(null);
   const panelRef = useRef(null);
@@ -127,10 +127,12 @@ export function TopNavMenu({ id, active, open, menus, wide = false, align = 'sta
         className={cn(TOP_NAV_BUTTON, active && TOP_NAV_BUTTON_ACTIVE, open && 'bg-neutral-bg text-ink')}
       >
         {trigger}
-        <ChevronDown
-          aria-hidden="true"
-          className={cn('h-3.5 w-3.5 shrink-0 transition-transform', open && 'rotate-180')}
-        />
+        {chevron && (
+          <ChevronDown
+            aria-hidden="true"
+            className={cn('h-3.5 w-3.5 shrink-0 transition-transform', open && 'rotate-180')}
+          />
+        )}
       </Button>
       <div
         ref={panelRef}

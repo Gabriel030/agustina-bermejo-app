@@ -7,6 +7,8 @@ import { Card } from '@/components/Card';
 import { Skeleton } from '@/components/Skeleton';
 import { EmptyState } from '@/components/EmptyState';
 import { Stepper } from '@/components/Stepper';
+import { GradePublicationCircuitField } from '../components/GradePublicationCircuitField';
+import { FormField } from '@/features/academic-structure/components/FormField';
 import { RejectionReasonNotice } from '@/features/academic-structure/components/RejectionReasonNotice';
 import { useUnsavedChangesGuard } from '@/features/academic-structure/components/UnsavedChangesGuard';
 import { Button } from '@/components/ui/button';
@@ -15,6 +17,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { useAuth } from '@/context/AuthContext';
 import { SubjectDebtBlockFields } from '@/features/academic-structure/components/SubjectDebtBlockFields';
 import { useMyModules } from '@/hooks/useMyModules';
+import { useRoleBasePath } from '@/features/academic-structure/hooks/useRoleBasePath';
 import SubjectLifecycleAction from '@/features/academic-structure/components/SubjectLifecycleAction';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { ChoiceChip } from '@/components/ChoiceChip';
@@ -43,7 +46,6 @@ const STEPS = [
   { key: 'approval', label: 'Aprobación' },
 ];
 
-const SUBJECT_BANK = '/administrativo/gestion-academica';
 
 const CODE_EDITABLE_STATUSES = ['DRAFT', 'REJECTED'];
 
@@ -90,6 +92,7 @@ function initialState(subject) {
     visitedSteps: subject ? STEPS.map((step) => step.key) : ['identification'],
     savedSubjectId: subject?.id ?? null,
     savedStatus: subject?.status ?? null,
+    gradePublicationCircuit: subject?.gradePublicationCircuit ?? 'DIRECT',
     approvalStatus: mapApprovalStatus(subject),
     rejectionReason: subject?.rejectionReason ?? null,
     code: subject?.code ?? '',
@@ -149,6 +152,12 @@ function useCanChangeDebtBlock() {
   return (usuario?.roles ?? []).includes('DIRECTOR');
 }
 
+function useCanChangeGradeCircuit() {
+  const { usuario } = useAuth();
+  const roles = usuario?.roles ?? [];
+  return roles.includes('DIRECTOR') || roles.includes('SUBDIRECTOR');
+}
+
 function debtBlockOf(mode, cap) {
   return { mode, cap: mode === 'OWN_CAP' ? Number(cap || 0) : undefined };
 }
@@ -193,19 +202,6 @@ function stepperApprovalStatus(approvalStatus) {
   return null;
 }
 
-function FieldGroup({ label, required, children, hint, htmlFor }) {
-  return (
-    <div className="flex flex-col gap-1.5">
-      <label htmlFor={htmlFor} className="text-size-13 font-semibold text-ink">
-        {label}
-        {required && <span className="ml-1 text-danger">*</span>}
-      </label>
-      {children}
-      {hint && <p className="text-size-12 text-ink-faint">{hint}</p>}
-    </div>
-  );
-}
-
 function Step1Identificacion({ state, dispatch }) {
   const codeLocked = state.savedStatus !== null && !CODE_EDITABLE_STATUSES.includes(state.savedStatus);
   return (
@@ -216,10 +212,8 @@ function Step1Identificacion({ state, dispatch }) {
           hint="Corregí los datos, guardá los cambios y volvé a enviarla a aprobación."
         />}
       <div className="grid grid-cols-2 gap-4">
-        <FieldGroup
-          label="Código"
-          htmlFor="subject-code"
-          required
+        <FormField
+          label="Código" id="subject-code"
           hint={codeLocked ? 'El código no se puede cambiar una vez aprobada la materia' : 'Máximo 4 caracteres'}
         >
           <Input
@@ -230,19 +224,19 @@ function Step1Identificacion({ state, dispatch }) {
             placeholder="MAT1"
             maxLength={4}
           />
-        </FieldGroup>
+        </FormField>
         <div />
       </div>
-      <FieldGroup label="Nombre" htmlFor="subject-name" required>
+      <FormField label="Nombre" id="subject-name">
         <Input
           id="subject-name"
           value={state.name}
           onChange={(e) => dispatch({ type: 'UPDATE_FIELD', field: 'name', value: e.target.value })}
           placeholder="Matemática I"
         />
-      </FieldGroup>
+      </FormField>
       <div className="grid grid-cols-2 gap-4">
-        <FieldGroup label="Horas semanales teóricas" htmlFor="subject-weekly-hours" required hint="Al menos un tipo de horas es obligatorio">
+        <FormField label="Horas semanales teóricas" id="subject-weekly-hours" hint="Al menos un tipo de horas es obligatorio">
           <Input
             id="subject-weekly-hours"
             type="number"
@@ -251,8 +245,8 @@ function Step1Identificacion({ state, dispatch }) {
             onChange={(e) => dispatch({ type: 'UPDATE_FIELD', field: 'weeklyHours', value: e.target.value })}
             placeholder="3"
           />
-        </FieldGroup>
-        <FieldGroup label="Horas semanales prácticas" htmlFor="subject-weekly-hours-lab">
+        </FormField>
+        <FormField label="Horas semanales prácticas" id="subject-weekly-hours-lab">
           <Input
             id="subject-weekly-hours-lab"
             type="number"
@@ -261,7 +255,7 @@ function Step1Identificacion({ state, dispatch }) {
             onChange={(e) => dispatch({ type: 'UPDATE_FIELD', field: 'weeklyHoursLab', value: e.target.value })}
             placeholder="2"
           />
-        </FieldGroup>
+        </FormField>
       </div>
     </div>
   );
@@ -270,7 +264,7 @@ function Step1Identificacion({ state, dispatch }) {
 function Step2DetalleProgramatico({ state, dispatch }) {
   return (
     <div className="flex flex-col gap-5">
-      <FieldGroup label="Descripción" htmlFor="subject-description" hint="Breve descripción del contenido y objetivos de la materia">
+      <FormField label="Descripción" optional id="subject-description" hint="Breve descripción del contenido y objetivos de la materia">
         <Textarea
           id="subject-description"
           value={state.description}
@@ -278,7 +272,7 @@ function Step2DetalleProgramatico({ state, dispatch }) {
           placeholder="Esta materia introduce los conceptos fundamentales de…"
           rows={5}
         />
-      </FieldGroup>
+      </FormField>
     </div>
   );
 }
@@ -286,12 +280,13 @@ function Step2DetalleProgramatico({ state, dispatch }) {
 function Step3DictadoEvaluacion({ state, dispatch, evaluation, schemes }) {
   const { billingMode } = useMyModules();
   const canChangeDebtBlock = useCanChangeDebtBlock();
+  const canChangeGradeCircuit = useCanChangeGradeCircuit();
   const pending = state.approvalStatus === 'pending';
   return (
     <div className="flex flex-col gap-5">
       <div className="flex flex-col gap-1.5">
         <span id="subject-period-type-label" className="text-size-13 font-semibold text-ink">
-          Tipo de materia<span className="ml-1 text-danger">*</span>
+          Tipo de materia
         </span>
         <div role="group" aria-labelledby="subject-period-type-label" className="flex flex-wrap gap-2">
           {PERIOD_TYPE_OPTIONS.map((option) => (
@@ -307,7 +302,7 @@ function Step3DictadoEvaluacion({ state, dispatch, evaluation, schemes }) {
           ))}
         </div>
       </div>
-      <FieldGroup label="Modalidad de calificación" htmlFor="subject-grade-mode" required>
+      <FormField label="Modalidad de calificación" id="subject-grade-mode">
         <Select
           value={state.gradeMode}
           onValueChange={(v) => dispatch({ type: 'UPDATE_FIELD', field: 'gradeMode', value: v })}
@@ -320,8 +315,8 @@ function Step3DictadoEvaluacion({ state, dispatch, evaluation, schemes }) {
             <SelectItem value="PASS_FAIL">Aprobado / Desaprobado</SelectItem>
           </SelectContent>
         </Select>
-      </FieldGroup>
-      <FieldGroup label="Intentos máximos de examen final" htmlFor="subject-max-attempts" hint="Si lo dejás vacío, el final regular tiene un solo intento.">
+      </FormField>
+      <FormField label="Intentos máximos de examen final" optional id="subject-max-attempts" hint="Si lo dejás vacío, el final regular tiene un solo intento.">
         <Input
           id="subject-max-attempts"
           type="number"
@@ -330,7 +325,7 @@ function Step3DictadoEvaluacion({ state, dispatch, evaluation, schemes }) {
           onChange={(e) => dispatch({ type: 'UPDATE_FIELD', field: 'maxFinalExamAttempts', value: e.target.value })}
           placeholder="1"
         />
-      </FieldGroup>
+      </FormField>
       <div className="flex flex-col gap-4 border-t border-neutral-bg pt-5">
         <h3 className="text-size-14 font-semibold text-ink">Evaluación</h3>
         {evaluation ? (
@@ -345,6 +340,9 @@ function Step3DictadoEvaluacion({ state, dispatch, evaluation, schemes }) {
           <p className="text-size-13 text-ink-faint">Cargando la evaluación…</p>
         )}
       </div>
+      {canChangeGradeCircuit && state.savedSubjectId && (
+        <GradePublicationCircuitField subjectId={state.savedSubjectId} initial={state.gradePublicationCircuit} />
+      )}
       {billingMode === 'FULL' && (
         <SubjectDebtBlockFields
           state={state}
@@ -501,7 +499,8 @@ function WizardForm({ isEdit, existingSubject }) {
   const evaluation = effectiveEvaluation(state, schemes);
   const validity = computeValidity(state, evaluation);
   const { requestNavigation, guardDialog } = useUnsavedChangesGuard(isDirty(state));
-  const bankPath = state.savedStatus ? `${SUBJECT_BANK}?section=materias&tab=${state.savedStatus}` : SUBJECT_BANK;
+  const subjectBank = `${useRoleBasePath()}/gestion-academica`;
+  const bankPath = state.savedStatus && subjectBank.startsWith('/administrativo') ? `${subjectBank}?section=materias&tab=${state.savedStatus}` : subjectBank;
   const allValid = validity.identification && validity.teachingEvaluation;
 
   const currentIndex = STEPS.findIndex((s) => s.key === state.step);
@@ -659,6 +658,7 @@ function WizardForm({ isEdit, existingSubject }) {
 }
 
 function SubjectLoadFailure({ notFound, onRetry }) {
+  const subjectBank = `${useRoleBasePath()}/gestion-academica`;
   return (
     <PageContainer title="Editar materia">
       <Card className="flex flex-1 flex-col p-12">
@@ -677,7 +677,7 @@ function SubjectLoadFailure({ notFound, onRetry }) {
                 </Button>
               )}
               <Button asChild variant="outline">
-                <Link to={SUBJECT_BANK}>Volver al banco de materias</Link>
+                <Link to={subjectBank}>Volver al banco de materias</Link>
               </Button>
             </div>
           }

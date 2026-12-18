@@ -15,6 +15,10 @@ import java.util.List;
 public interface AuthorizationRequestRepository extends JpaRepository<AuthorizationRequest, Long>, JpaSpecificationExecutor<AuthorizationRequest> {
     List<AuthorizationRequest> findByStatusAndExpiresOnLessThanEqual(AuthorizationRequestStatus status, LocalDate date);
 
+    long countByStatus(AuthorizationRequestStatus status);
+
+    long countByStatusAndRequestedByPersonId(AuthorizationRequestStatus status, Long requestedByPersonId);
+
     interface InvoiceRequestLink {
         Long getInvoiceId();
 

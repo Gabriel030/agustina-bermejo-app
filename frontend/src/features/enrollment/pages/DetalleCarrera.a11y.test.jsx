@@ -83,7 +83,7 @@ describe('DetalleCarrera accessibility and block errors', () => {
 
     await user.click(screen.getByRole('button', { name: 'Reintentar' }));
 
-    expect(await screen.findByText('$ 50.000,00')).toBeInTheDocument();
+    expect(await screen.findByText('$ 50.000')).toBeInTheDocument();
     expect(screen.queryByText('No pudimos cargar los precios')).not.toBeInTheDocument();
   });
 

@@ -1,3 +1,4 @@
+import { formatAmount } from '@/lib/utils';
 const decimalFormat = new Intl.NumberFormat('es-AR', { minimumFractionDigits: 0, maximumFractionDigits: 1 });
 const integerFormat = new Intl.NumberFormat('es-AR', { maximumFractionDigits: 0 });
 
@@ -37,15 +38,11 @@ export function formatChartValue(value, { unit = 'count', currency = 'ARS' } = {
   if (number === null) return EMPTY_VALUE;
   if (isMoney(value)) return formatChartValue(number, { unit: 'money', currency: value.currency });
   if (unit === 'money') {
-    return new Intl.NumberFormat('es-AR', {
-      style: 'currency',
-      currency,
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 2,
-    }).format(number);
+    return formatAmount(number, currency);
   }
   if (unit === 'percent') return `${decimalFormat.format(number)} %`;
   if (unit === 'days') return `${decimalFormat.format(number)} ${number === 1 ? 'día' : 'días'}`;
+  if (unit === 'months') return `${decimalFormat.format(number)} ${number === 1 ? 'mes' : 'meses'}`;
   return integerFormat.format(number);
 }
 
