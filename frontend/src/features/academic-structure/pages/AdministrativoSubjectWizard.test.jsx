@@ -59,6 +59,7 @@ function mount(route) {
     <Routes>
       <Route path="/administrativo/gestion-academica/nueva" element={<AdministrativoSubjectWizard />} />
       <Route path="/administrativo/gestion-academica/:id" element={<AdministrativoSubjectWizard />} />
+      <Route path="/director/gestion-academica/nueva" element={<AdministrativoSubjectWizard />} />
     </Routes>,
     { route },
   );
@@ -87,6 +88,12 @@ describe('AdministrativoSubjectWizard', () => {
 
     expect(screen.getByLabelText('Intentos máximos de examen final')).toHaveValue(1);
     expect(screen.getByText('Si lo dejás vacío, el final regular tiene un solo intento.')).toBeInTheDocument();
+  });
+
+  it('a director returns to the director subject bank', async () => {
+    mount('/director/gestion-academica/nueva');
+
+    expect(await screen.findByRole('link', { name: /Volver al banco de materias/ })).toHaveAttribute('href', '/director/gestion-academica');
   });
 
   it('shows the debt block options only with full billing', async () => {

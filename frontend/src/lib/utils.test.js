@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatMoney, moneyValue } from '@/lib/utils';
+import { formatMoney, formatMoneyTrimmed, moneyValue } from '@/lib/utils';
 
 const normalize = (text) => text.replace(/\s/g, ' ');
 
@@ -25,5 +25,17 @@ describe('moneyValue', () => {
   it('convierte el monto a número y trata null como cero', () => {
     expect(moneyValue({ amount: '48000.00', currency: 'ARS' })).toBe(48000);
     expect(moneyValue(null)).toBe(0);
+  });
+});
+
+describe('formatMoneyTrimmed', () => {
+  it('omits the decimals when they are zero and keeps the cents otherwise', () => {
+    expect(normalize(formatMoneyTrimmed({ amount: '46000.00', currency: 'ARS' }))).toBe('$ 46.000');
+    expect(normalize(formatMoneyTrimmed({ amount: '1500.5', currency: 'ARS' }))).toBe('$ 1.500,50');
+    expect(normalize(formatMoneyTrimmed({ amount: '0', currency: 'ARS' }))).toBe('$ 0');
+  });
+
+  it('returns an empty string without a value', () => {
+    expect(formatMoneyTrimmed(null)).toBe('');
   });
 });

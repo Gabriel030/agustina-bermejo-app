@@ -40,9 +40,7 @@ function serve({ billing = 'FULL', approvals = 3, free = 2, debtors = 5, onTime 
 
 async function readyCard(title) {
   return waitFor(() => {
-    const element = screen.getByRole('article', { name: title });
-    if (element.querySelector('[aria-busy]')) throw new Error('card still loading');
-    return element;
+    return screen.getByRole('link', { name: new RegExp(title, 'i') });
   });
 }
 
@@ -68,30 +66,34 @@ describe('DirectorHome', () => {
     renderWithAppCache(<DirectorInicio />, { route: '/director/inicio' });
     const approvals = await readyCard('Aprobaciones');
     expect(within(approvals).getByText('3')).toBeInTheDocument();
-    expect(within(approvals).getByRole('link', { name: 'Aprobaciones' })).toHaveAttribute('href', '/director/aprobaciones');
+    expect(approvals).toHaveAttribute('href', '/director/aprobaciones');
     const debt = await readyCard('Alumnos con deuda vencida');
     expect(within(debt).getByText('5')).toBeInTheDocument();
-    expect(within(debt).getByRole('link', { name: 'Alumnos con deuda vencida' })).toHaveAttribute('href', '/director/financiero');
+    expect(debt).toHaveAttribute('href', '/director/financiero');
     const free = await readyCard('Libres por inasistencias');
     expect(within(free).getByText('2')).toBeInTheDocument();
-    expect(within(free).getByRole('link', { name: 'Libres por inasistencias' })).toHaveAttribute('href', '/director/asistencia/en-riesgo?status=FREE');
+    expect(free).toHaveAttribute('href', '/director/asistencia/en-riesgo?status=FREE');
     const onTime = await readyCard('Pago a término');
     expect(within(onTime).getByText(/87/)).toBeInTheDocument();
-    expect(within(onTime).getByRole('link', { name: 'Pago a término' })).toHaveAttribute('href', '/director/financiero');
+    expect(onTime).toHaveAttribute('href', '/director/financiero');
   });
 
-  it('uses singular units when the count is one', async () => {
-    serve({ approvals: 1, free: 1, debtors: 1 });
+  it('says how many procedures wait for a decision under the greeting', async () => {
+    serve({ approvals: 3 });
     renderWithAppCache(<DirectorInicio />, { route: '/director/inicio' });
-    expect(within(await readyCard('Aprobaciones')).getByText('pendiente')).toBeInTheDocument();
-    expect(within(await readyCard('Libres por inasistencias')).getByText('alumno')).toBeInTheDocument();
-    expect(within(await readyCard('Alumnos con deuda vencida')).getByText('alumno')).toBeInTheDocument();
+    expect(await screen.findByText('Tenés 3 trámites esperando tu decisión.')).toBeInTheDocument();
   });
 
-  it('says a card is up to date when its count is zero', async () => {
+  it('uses the singular in the sentence when one procedure waits', async () => {
+    serve({ approvals: 1 });
+    renderWithAppCache(<DirectorInicio />, { route: '/director/inicio' });
+    expect(await screen.findByText('Tenés 1 trámite esperando tu decisión.')).toBeInTheDocument();
+  });
+
+  it('says nothing waits when the approvals count is zero', async () => {
     serve({ approvals: 0 });
     renderWithAppCache(<DirectorInicio />, { route: '/director/inicio' });
-    expect(within(await readyCard('Aprobaciones')).getByText('Al día')).toBeInTheDocument();
+    expect(await screen.findByText('No tenés trámites esperando tu decisión.')).toBeInTheDocument();
   });
 
   it('shows a dash when the on time payment has no data', async () => {
@@ -105,8 +107,8 @@ describe('DirectorHome', () => {
     renderWithAppCache(<DirectorInicio />, { route: '/director/inicio' });
     await readyCard('Aprobaciones');
     await readyRow('Último backup');
-    expect(screen.queryByRole('article', { name: 'Alumnos con deuda vencida' })).not.toBeInTheDocument();
-    expect(screen.queryByRole('article', { name: 'Pago a término' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: /Alumnos con deuda vencida/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: /Pago a término/i })).not.toBeInTheDocument();
     expect(screen.queryByText('Bloqueo por deuda')).not.toBeInTheDocument();
     expect(screen.queryByText('Emisión mensual')).not.toBeInTheDocument();
   });

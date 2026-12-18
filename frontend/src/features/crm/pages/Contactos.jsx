@@ -2,7 +2,6 @@ import { useCallback, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { MapPin, MessageCircle, Phone, StickyNote, MessageSquare } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Card } from '@/components/Card';
 import { EmptyState } from '@/components/EmptyState';
 import { LoadErrorState } from '@/components/LoadErrorState';
 import { PageContainer } from '@/components/PageContainer';
@@ -40,7 +39,7 @@ function TypeCell({ type }) {
   );
 }
 
-function buildColumns({ onOpen }) {
+function buildColumns() {
   return [
     {
       id: 'prospectName',
@@ -67,7 +66,7 @@ function buildColumns({ onOpen }) {
       id: 'author',
       header: 'Atendió',
       accessorFn: (contact) => contact.authorName ?? 'Sistema',
-      meta: { filterable: true, filterTitle: 'quién atendió' },
+      meta: { filterable: true, filterAlways: true, filterTitle: 'quién atendió' },
       cell: ({ row }) => <span className="text-size-13 text-ink-soft">{row.original.authorName ?? 'Sistema'}</span>,
     },
     {
@@ -76,24 +75,6 @@ function buildColumns({ onOpen }) {
       accessorFn: (contact) => contact.createdAt,
       meta: { filterable: true, filterType: 'range', rangeKind: 'date', filterTitle: 'fecha' },
       cell: ({ row }) => <span className="text-size-13 text-ink">{formatearFecha(row.original.createdAt)}</span>,
-    },
-    {
-      id: 'open',
-      header: '',
-      enableSorting: false,
-      meta: { cardAction: true },
-      cell: ({ row }) => (
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          className="max-md:h-11"
-          aria-label={`Abrir a ${row.original.prospectName}`}
-          onClick={() => onOpen(row.original)}
-        >
-          Abrir
-        </Button>
-      ),
     },
   ];
 }
@@ -110,7 +91,7 @@ export function Contactos() {
     [navigate, basePath],
   );
 
-  const columns = useMemo(() => buildColumns({ onOpen: open }), [open]);
+  const columns = useMemo(() => buildColumns(), []);
   const gridFacets = useMemo(() => toContactFacets(facets.data), [facets.data]);
   const activeFilters = countActiveFilters(grid.columnFilters);
   const changeSearch = useCallback((value) => update({ search: value, page: 1 }), [update]);
@@ -129,51 +110,51 @@ export function Contactos() {
 
   return (
     <PageContainer title="Contactos" description="Lo último que se habló con cada interesado">
-      <Card className="flex flex-col gap-3 p-3 md:p-4">
-        {forbidden ? (
+      {forbidden ? (
+        <div className="rounded-card border border-border bg-surface">
           <CrmNoAccess />
-        ) : (
-          <>
-            <TableToolbar
-              search={grid.search}
-              onSearchChange={changeSearch}
-              searchLabel="Buscar contactos"
-              searchPlaceholder="Buscar por interesado o nota"
-              activeFilters={activeFilters}
-              onClearFilters={clearFilters}
+        </div>
+      ) : (
+        <div className="flex flex-col gap-3">
+          <TableToolbar
+            search={grid.search}
+            onSearchChange={changeSearch}
+            searchLabel="Buscar contactos"
+            searchPlaceholder="Buscar por interesado o nota"
+            activeFilters={activeFilters}
+            onClearFilters={clearFilters}
+          />
+          {contacts.isError && !contacts.data ? (
+            <LoadErrorState error={contacts.error} onRetry={contacts.refetch} resource="los contactos" />
+          ) : (
+            <DataTable
+              manual
+              compact
+              className="w-full"
+              caption="Contactos"
+              columns={columns}
+              data={contacts.data?.items}
+              getRowId={(contact) => String(contact.id)}
+              minWidth={860}
+              isLoading={contacts.isLoading}
+              isFetching={contacts.isFetching && !contacts.isLoading}
+              isError={contacts.isError}
+              onRetry={contacts.refetch}
+              errorMessage="No pudimos cargar los contactos"
+              columnFilters={grid.columnFilters}
+              onColumnFiltersChange={(columnFilters) => update({ columnFilters })}
+              sorting={grid.sorting}
+              onSortingChange={(sorting) => update({ sorting })}
+              facets={gridFacets}
+              pagination={{ page: grid.page, totalPages: totalPagesOf(contacts.data), totalCount: contacts.data?.totalElements }}
+              onPageChange={(page) => update({ page })}
+              onRowClick={open}
+              emptyState={emptyNode}
+              filteredEmptyState={emptyNode}
             />
-            {contacts.isError && !contacts.data ? (
-              <LoadErrorState bare error={contacts.error} onRetry={contacts.refetch} resource="los contactos" />
-            ) : (
-              <DataTable
-                manual
-                compact
-                className="w-full"
-                caption="Contactos"
-                columns={columns}
-                data={contacts.data?.items}
-                getRowId={(contact) => String(contact.id)}
-                minWidth={860}
-                isLoading={contacts.isLoading}
-                isFetching={contacts.isFetching && !contacts.isLoading}
-                isError={contacts.isError}
-                onRetry={contacts.refetch}
-                errorMessage="No pudimos cargar los contactos"
-                columnFilters={grid.columnFilters}
-                onColumnFiltersChange={(columnFilters) => update({ columnFilters })}
-                sorting={grid.sorting}
-                onSortingChange={(sorting) => update({ sorting })}
-                facets={gridFacets}
-                pagination={{ page: grid.page, totalPages: totalPagesOf(contacts.data), totalCount: contacts.data?.totalElements }}
-                onPageChange={(page) => update({ page })}
-                onRowClick={open}
-                emptyState={emptyNode}
-                filteredEmptyState={emptyNode}
-              />
-            )}
-          </>
-        )}
-      </Card>
+          )}
+        </div>
+      )}
     </PageContainer>
   );
 }
