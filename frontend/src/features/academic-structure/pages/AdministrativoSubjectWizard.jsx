@@ -16,6 +16,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { useAuth } from '@/context/AuthContext';
 import { SubjectDebtBlockFields } from '@/features/academic-structure/components/SubjectDebtBlockFields';
 import { useMyModules } from '@/hooks/useMyModules';
+import { useRoleBasePath } from '@/features/academic-structure/hooks/useRoleBasePath';
 import SubjectLifecycleAction from '@/features/academic-structure/components/SubjectLifecycleAction';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { ChoiceChip } from '@/components/ChoiceChip';
@@ -44,7 +45,6 @@ const STEPS = [
   { key: 'approval', label: 'Aprobación' },
 ];
 
-const SUBJECT_BANK = '/administrativo/gestion-academica';
 
 const CODE_EDITABLE_STATUSES = ['DRAFT', 'REJECTED'];
 
@@ -513,7 +513,8 @@ function WizardForm({ isEdit, existingSubject }) {
   const evaluation = effectiveEvaluation(state, schemes);
   const validity = computeValidity(state, evaluation);
   const { requestNavigation, guardDialog } = useUnsavedChangesGuard(isDirty(state));
-  const bankPath = state.savedStatus ? `${SUBJECT_BANK}?section=materias&tab=${state.savedStatus}` : SUBJECT_BANK;
+  const subjectBank = `${useRoleBasePath()}/gestion-academica`;
+  const bankPath = state.savedStatus && subjectBank.startsWith('/administrativo') ? `${subjectBank}?section=materias&tab=${state.savedStatus}` : subjectBank;
   const allValid = validity.identification && validity.teachingEvaluation;
 
   const currentIndex = STEPS.findIndex((s) => s.key === state.step);
@@ -671,6 +672,7 @@ function WizardForm({ isEdit, existingSubject }) {
 }
 
 function SubjectLoadFailure({ notFound, onRetry }) {
+  const subjectBank = `${useRoleBasePath()}/gestion-academica`;
   return (
     <PageContainer title="Editar materia">
       <Card className="flex flex-1 flex-col p-12">
@@ -689,7 +691,7 @@ function SubjectLoadFailure({ notFound, onRetry }) {
                 </Button>
               )}
               <Button asChild variant="outline">
-                <Link to={SUBJECT_BANK}>Volver al banco de materias</Link>
+                <Link to={subjectBank}>Volver al banco de materias</Link>
               </Button>
             </div>
           }
