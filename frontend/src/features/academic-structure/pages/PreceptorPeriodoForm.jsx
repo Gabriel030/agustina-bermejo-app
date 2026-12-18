@@ -9,9 +9,9 @@ import { LoadErrorState } from '@/components/LoadErrorState';
 import { Skeleton } from '@/components/Skeleton';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Notice } from '@/components/Notice';
+import { FormField } from '@/features/academic-structure/components/FormField';
 import { TermDiffTable } from '@/features/academic-structure/components/TermDiffTable';
 import { useRoleBasePath } from '@/features/academic-structure/hooks/useRoleBasePath';
 import { useAllTerms, useCreateTerm, useUpdateTerm } from '@/features/academic-structure/hooks/useTerms';
@@ -27,24 +27,6 @@ import {
   validateTermForm,
 } from '@/features/academic-structure/lib/terms';
 
-
-function Field({ id, label, error, hint, required, children }) {
-  return (
-    <div className="flex flex-col gap-1.5">
-      <Label htmlFor={id} className="text-size-12 font-semibold uppercase tracking-wide text-ink-faint">
-        {label}
-        {required && <span aria-hidden="true" className="ml-0.5 text-danger">*</span>}
-      </Label>
-      {children}
-      {hint && !error && <p className="text-size-12 text-ink-faint">{hint}</p>}
-      {error && (
-        <p role="alert" className="text-size-12 text-danger">
-          {error}
-        </p>
-      )}
-    </div>
-  );
-}
 
 function BackLink() {
   const backPath = `${useRoleBasePath()}/periodos`;
@@ -152,7 +134,7 @@ function TermForm({ initial, term }) {
     <Card className="p-6">
       <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-4">
         <div className="grid gap-4 sm:grid-cols-2">
-          <Field id="term-year" label="Año" error={errors.year}>
+          <FormField id="term-year" label="Año" error={errors.year}>
             <Input
               id="term-year"
               type="number"
@@ -161,8 +143,8 @@ function TermForm({ initial, term }) {
               onChange={(event) => setField('year', event.target.value)}
               aria-invalid={Boolean(errors.year) || undefined}
             />
-          </Field>
-          <Field id="term-type" label="Tipo" error={errors.type}>
+          </FormField>
+          <FormField id="term-type" label="Tipo" error={errors.type}>
             {editing ? (
               <Input id="term-type" readOnly value={termTypeLabel(form.type)} />
             ) : (
@@ -179,9 +161,9 @@ function TermForm({ initial, term }) {
                 </SelectContent>
               </Select>
             )}
-          </Field>
+          </FormField>
         </div>
-        <Field id="term-description" label="Descripción" error={errors.description}>
+        <FormField id="term-description" label="Descripción" error={errors.description}>
           <Input
             id="term-description"
             value={form.description}
@@ -189,22 +171,22 @@ function TermForm({ initial, term }) {
             onChange={(event) => setField('description', event.target.value)}
             aria-invalid={Boolean(errors.description) || undefined}
           />
-        </Field>
+        </FormField>
         <div className="grid gap-4 sm:grid-cols-2">
-          <Field id="term-start" label="Inicio de cursada" error={errors.startDate}>
+          <FormField id="term-start" label="Inicio de cursada" error={errors.startDate}>
             <Input id="term-start" type="date" value={form.startDate} onChange={(event) => setField('startDate', event.target.value)} />
-          </Field>
-          <Field id="term-end" label="Fin de cursada" error={errors.endDate}>
+          </FormField>
+          <FormField id="term-end" label="Fin de cursada" error={errors.endDate}>
             <Input id="term-end" type="date" value={form.endDate} onChange={(event) => setField('endDate', event.target.value)} />
-          </Field>
+          </FormField>
         </div>
         <div className="grid gap-4 sm:grid-cols-2">
-          <Field id="term-enrollment-start" label="Inicio de inscripción" required hint="Obligatorio: define desde cuándo se puede inscribir." error={errors.enrollmentStart}>
+          <FormField id="term-enrollment-start" label="Inicio de inscripción" hint="Obligatorio: define desde cuándo se puede inscribir." error={errors.enrollmentStart}>
             <Input id="term-enrollment-start" type="date" value={form.enrollmentStart} onChange={(event) => setField('enrollmentStart', event.target.value)} />
-          </Field>
-          <Field id="term-enrollment-end" label="Fin de inscripción" required hint="Obligatorio: define hasta cuándo se puede inscribir." error={errors.enrollmentEnd}>
+          </FormField>
+          <FormField id="term-enrollment-end" label="Fin de inscripción" hint="Obligatorio: define hasta cuándo se puede inscribir." error={errors.enrollmentEnd}>
             <Input id="term-enrollment-end" type="date" value={form.enrollmentEnd} onChange={(event) => setField('enrollmentEnd', event.target.value)} />
-          </Field>
+          </FormField>
         </div>
         <SubmitError message={submitError} />
         <div className="flex flex-wrap justify-between gap-2">

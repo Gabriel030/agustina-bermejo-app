@@ -7,12 +7,13 @@ const RETRYABLE_RESULTS = ['FAILED', 'RETRIES_EXHAUSTED'];
 const RECOVERED_RESULTS = ['ISSUED', 'ALREADY_ISSUED'];
 const RUNNING_REFETCH_MS = 5000;
 
-export function useMonthlyRuns({ period, size = 50 } = {}) {
+export function useMonthlyRuns({ period, size = 50, enabled = true } = {}) {
   const query = new URLSearchParams({ size: String(size) });
   if (period) query.set('period', period);
   return useQuery({
     queryKey: ['monthly-runs', 'list', period ?? null, size],
     queryFn: () => apiFetchWithTotal(`/monthly-invoice-runs?${query}`),
+    enabled,
     refetchInterval: (current) =>
       current.state.data?.items?.some((candidate) => candidate.status === 'RUNNING') ? pollWhenOnline(RUNNING_REFETCH_MS)() : false,
     refetchIntervalInBackground: false,

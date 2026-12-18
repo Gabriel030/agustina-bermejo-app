@@ -1,13 +1,12 @@
 import { useState } from 'react';
-import { Lock } from 'lucide-react';
 import { EmptyState } from '@/components/EmptyState';
 import { Card } from '@/components/Card';
+import { ChangesBar } from '@/components/ChangesBar';
 import { LoadErrorState } from '@/components/LoadErrorState';
 import { PageContainer } from '@/components/PageContainer';
 import { Skeleton } from '@/components/Skeleton';
 import { TabCount } from '@/components/TabCount';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { TooltipProvider } from '@/components/ui/tooltip';
 import { useAuth } from '@/context/AuthContext';
 import { WhatsAppApiSettingDialog } from './WhatsAppApiSettingDialog';
 import { WhatsAppHistoryPanel } from './WhatsAppHistoryPanel';
@@ -48,7 +47,7 @@ function LoadingWhatsApp() {
 function ForbiddenWhatsApp() {
   return (
     <Card role="alert" className="py-10">
-      <EmptyState icon={<Lock className="mx-auto size-6 text-ink-faint" aria-hidden="true" />} title="No tenés permiso para ver esto." description="Si lo necesitás, pedí que te habiliten el permiso." />
+      <EmptyState variant="forbidden" title="No tenés permiso para ver esto." description="Si lo necesitás, pedí que te habiliten el permiso." />
     </Card>
   );
 }
@@ -56,15 +55,18 @@ function ForbiddenWhatsApp() {
 function WhatsAppContent({ setting, readOnly, onRefresh }) {
   const [tab, setTab] = useState('templates');
   const [changing, setChanging] = useState(false);
+  const [toggled, setToggled] = useState(false);
   const mappings = useWhatsAppTemplateMappings();
   const messageTemplates = useWhatsAppMessageTemplates();
   const audit = useWhatsAppAudit();
   const approvedTemplates = mappings.data ? approvedCount(mappings.data) : null;
   const historyCount = audit.data ? whatsAppChanges(audit.data.content).length : null;
 
+  const enabled = setting.enabled !== toggled;
+
   return (
-    <TooltipProvider>
-      <WhatsAppStatusCard setting={setting} readOnly={readOnly} approvedTemplates={approvedTemplates} onToggle={() => setChanging(true)} />
+    <>
+      <WhatsAppStatusCard setting={setting} enabled={enabled} readOnly={readOnly} approvedTemplates={approvedTemplates} onToggle={() => setToggled((value) => !value)} />
       <WhatsAppStats dailyLimit={setting.dailyLimit} approvedTemplates={approvedTemplates} totalTemplates={mappings.data?.length ?? 0} />
       <Tabs value={tab} onValueChange={setTab} className="gap-4">
         <TabsList variant="line">
@@ -84,10 +86,24 @@ function WhatsAppContent({ setting, readOnly, onRefresh }) {
           <WhatsAppHistoryPanel query={audit} />
         </TabsContent>
       </Tabs>
-      {changing && (
-        <WhatsAppApiSettingDialog setting={setting} approvedTemplates={approvedTemplates} onClose={() => setChanging(false)} onRefresh={onRefresh} />
+      {!readOnly && (
+        <ChangesBar
+          changeCount={toggled ? 1 : 0}
+          info="El envío por WhatsApp se aplica al revisar los cambios y dejar el motivo. Queda en el historial."
+          onDiscard={() => setToggled(false)}
+          onReview={() => setChanging(true)}
+        />
       )}
-    </TooltipProvider>
+      {changing && (
+        <WhatsAppApiSettingDialog
+          setting={setting}
+          approvedTemplates={approvedTemplates}
+          onClose={() => setChanging(false)}
+          onSaved={() => setToggled(false)}
+          onRefresh={onRefresh}
+        />
+      )}
+    </>
   );
 }
 
@@ -98,7 +114,7 @@ export function WhatsAppApiPage() {
   const forbidden = query.isError && query.error?.status === 403;
 
   return (
-    <PageContainer title="WhatsApp por API">
+    <PageContainer title="WhatsApp" description="Envío de avisos por WhatsApp Business.">
       {query.isPending && <LoadingWhatsApp />}
       {forbidden && <ForbiddenWhatsApp />}
       {query.isError && !forbidden && <LoadErrorState error={query.error} onRetry={() => query.refetch()} resource="WhatsApp" />}

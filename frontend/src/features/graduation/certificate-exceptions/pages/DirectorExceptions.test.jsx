@@ -142,7 +142,7 @@ describe('DirectorExceptionsCard', () => {
     const dialog = await screen.findByRole('dialog', { name: 'Crear excepción' });
     expect(dialog).toHaveTextContent('Nace aprobada, sin pedir autorización.');
     const options = within(await within(dialog).findByLabelText('Alumno con deuda')).getAllByRole('option');
-    expect(options.map((option) => option.textContent)).toEqual(['Elegí un alumno', expect.stringMatching(/^Lucía Fernández · .*45\.000,00/)]);
+    expect(options.map((option) => option.textContent)).toEqual(['Elegí un alumno', expect.stringMatching(/^Lucía Fernández · .*45\.000/)]);
     const submit = within(dialog).getByRole('button', { name: 'Crear y aprobar' });
     expect(submit).toBeDisabled();
     expect(within(dialog).getByLabelText('Alumno con deuda')).toBeRequired();

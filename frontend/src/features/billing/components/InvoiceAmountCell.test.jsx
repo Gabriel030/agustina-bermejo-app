@@ -6,7 +6,7 @@ import { invoiceFixture } from '@/test/fixtures/invoices';
 describe('InvoiceAmountCell', () => {
   it('shows the outstanding balance on every unpaid invoice', () => {
     render(<InvoiceAmountCell invoice={invoiceFixture({ total: '48000.00' })} />);
-    expect(screen.getByText('Saldo $ 48.000,00')).toBeInTheDocument();
+    expect(screen.getByText('Saldo $ 48.000')).toBeInTheDocument();
   });
 
   it('does not show a balance on a paid invoice', () => {

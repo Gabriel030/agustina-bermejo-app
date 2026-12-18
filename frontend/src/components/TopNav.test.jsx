@@ -194,7 +194,7 @@ describe('TopNav', () => {
     expect(trigger('Personas')).not.toHaveClass('border-b-(--accent)');
 
     await user.click(trigger('Académico'));
-    await user.click(screen.getByRole('button', { name: /Oferta y períodos/ }));
+    await user.click(screen.getByRole('button', { name: /Oferta/ }));
     expect(screen.getByRole('link', { name: 'Gestión académica' })).toHaveAttribute('aria-current', 'page');
     expect(screen.getByRole('link', { name: 'Gestión académica' })).toHaveClass('bg-accent-soft');
     expect(screen.getByRole('link', { name: 'Oferta académica' })).not.toHaveAttribute('aria-current');
@@ -212,34 +212,51 @@ describe('TopNav', () => {
 
     const nav = screen.getByRole('navigation', { name: 'Principal' });
     const order = [...nav.children].map((node) => (node.matches('a') ? node : node.querySelector('button')).textContent);
-    expect(order).toEqual(['Inicio', 'Personas', 'Inscripciones', 'CRM', 'Académico', 'Facturación', 'Institución', 'Aprobaciones']);
+    expect(order).toEqual(['Inicio', 'Personas', 'Admisión', 'Académico', 'Facturación', 'Titulación', 'Instituto', 'Aprobaciones']);
   });
 
-  it('opensTheDirectorAcademicGridWithFourSectionsAndFifteenItems', async () => {
+  it('opensTheDirectorAcademicGridWithThreeSectionsAndNineItems', async () => {
     const user = userEvent.setup();
     renderTopNav();
 
     await user.click(trigger('Académico'));
     const panel = document.getElementById(trigger('Académico').getAttribute('aria-controls'));
     const rows = within(panel).getAllByRole('button', { pressed: false });
-    expect(rows.map((row) => row.textContent)).toEqual(['Oferta y períodos(4)', 'Cursada(5)', 'Egresos y certificados(5)', 'Reportes(1)']);
-    expect(rows.reduce((total, row) => total + Number(/\((\d+)\)/.exec(row.textContent)[1]), 0)).toBe(15);
-    await user.click(within(panel).getByRole('button', { name: /Egresos y certificados/ }));
-    expect(within(panel).getAllByRole('link').map((link) => link.textContent)).toEqual([
-      'Egresos', 'Plantilla de certificados', 'Firmantes', 'Constancias', 'Emitir por excepción',
-    ]);
+    expect(rows.map((row) => row.textContent)).toEqual(['Oferta(3)', 'Evaluación(4)', 'Seguimiento(2)']);
+    await user.click(within(panel).getByRole('button', { name: /Seguimiento/ }));
+    expect(within(panel).getAllByRole('link').map((link) => link.textContent)).toEqual(['Alumnos en riesgo', 'Reportes']);
   });
 
-  it('opensTheDirectorBillingAndInstitutionAsPlainLists', async () => {
+  it('opensTheDirectorAdmissionGridWithEnrollmentCommunicationAndCrm', async () => {
+    const user = userEvent.setup();
+    renderTopNav();
+
+    await user.click(trigger('Admisión'));
+    const panel = document.getElementById(trigger('Admisión').getAttribute('aria-controls'));
+    const rows = within(panel).getAllByRole('button', { pressed: false });
+    expect(rows.map((row) => row.textContent)).toEqual(['Inscripciones(2)', 'Comunicación(1)', 'CRM(6)']);
+  });
+
+  it('opensTheDirectorBillingGridWithCollectionPricingAndIssuance', async () => {
     const user = userEvent.setup();
     renderTopNav();
 
     await user.click(trigger('Facturación'));
-    expect(within(screen.getByRole('list', { name: 'Facturación' })).getAllByRole('link').map((node) => node.textContent)).toEqual([
-      'Estados de cuenta', 'Simulador de cuota', 'Emisión mensual', 'Recordatorios de pago', 'Medios de pago', 'Bloqueo por deuda', 'Términos del pago anual', 'Precios', 'Descuentos', 'Financiero',
+    const panel = document.getElementById(trigger('Facturación').getAttribute('aria-controls'));
+    const rows = within(panel).getAllByRole('button', { pressed: false });
+    expect(rows.map((row) => row.textContent)).toEqual(['Cobranza(5)', 'Precios(3)', 'Emisión y balance(2)']);
+  });
+
+  it('opensTheDirectorGraduationAndInstituteAsPlainLists', async () => {
+    const user = userEvent.setup();
+    renderTopNav();
+
+    await user.click(trigger('Titulación'));
+    expect(within(screen.getByRole('list', { name: 'Titulación' })).getAllByRole('link').map((node) => node.textContent)).toEqual([
+      'Constancias', 'Emitir por excepción', 'Egresos', 'Plantilla de certificados', 'Firmantes',
     ]);
-    await user.click(trigger('Institución'));
-    expect(within(screen.getByRole('list', { name: 'Institución' })).getAllByRole('link')).toHaveLength(6);
+    await user.click(trigger('Instituto'));
+    expect(within(screen.getByRole('list', { name: 'Instituto' })).getAllByRole('link')).toHaveLength(6);
   });
 
   it('closesTheMenuWhenAnItemIsChosen', async () => {
@@ -257,9 +274,12 @@ describe('TopNav', () => {
     renderTopNav({ filter: (item) => !item.to.endsWith('/facturacion') && !item.to.endsWith('/descuentos') });
 
     await user.click(trigger('Facturación'));
+    expect(screen.queryByRole('button', { name: /Cobranza/ })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /Precios/ }));
     expect(screen.queryByRole('link', { name: 'Descuentos' })).not.toBeInTheDocument();
-    expect(screen.queryByRole('link', { name: 'Facturación' })).not.toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Precios' })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /Cobranza/ }));
+    expect(screen.queryByRole('link', { name: 'Estados de cuenta' })).not.toBeInTheDocument();
   });
 
   it('dropsAGroupWhoseItemsWereAllHidden', () => {

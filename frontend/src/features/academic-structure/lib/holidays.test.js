@@ -7,6 +7,7 @@ import {
   holidayCountLabel,
   holidaysOfYear,
   holidayTypeInfo,
+  isNextYearAlertSeason,
 } from './holidays';
 
 const HOLIDAYS = [
@@ -52,5 +53,12 @@ describe('holidays lib', () => {
     expect(holidayCountLabel(0, 2027)).toBe('Sin feriados cargados en 2027');
     expect(holidayCountLabel(1, 2027)).toBe('1 feriado en 2027');
     expect(holidayCountLabel(12, 2027)).toBe('12 feriados en 2027');
+  });
+
+  it('shows the next year alert only from the first of September', () => {
+    expect(isNextYearAlertSeason(new Date(2026, 7, 31))).toBe(false);
+    expect(isNextYearAlertSeason(new Date(2026, 8, 1))).toBe(true);
+    expect(isNextYearAlertSeason(new Date(2026, 11, 18))).toBe(true);
+    expect(isNextYearAlertSeason(new Date(2026, 0, 5))).toBe(false);
   });
 });

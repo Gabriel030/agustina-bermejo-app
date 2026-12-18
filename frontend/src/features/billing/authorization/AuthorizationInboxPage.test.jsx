@@ -65,26 +65,26 @@ describe('AuthorizationInboxPage as director', () => {
   it('shows the pending requests when the URL asks for status PENDING', async () => {
     let params;
     mockList((searchParams) => {
-      params = searchParams;
+      if (searchParams.getAll('status').length === 1) params = searchParams;
       return HttpResponse.json(page([refund]));
     });
     renderInbox('director', '/director/aprobaciones/facturacion?status=PENDING');
 
     expect(await screen.findByText('Ledesma, Florencia')).toBeInTheDocument();
-    expect(screen.getByRole('tab', { name: /Pendientes/ })).toHaveAttribute('aria-selected', 'true');
+    expect(screen.getByRole('button', { name: /Pendientes/ })).toHaveAttribute('aria-pressed', 'true');
     expect(params.getAll('status')).toEqual(['PENDING']);
   });
 
   it('ignores an unknown status and falls back to pending', async () => {
     let params;
     mockList((searchParams) => {
-      params = searchParams;
+      if (searchParams.getAll('status').length === 1) params = searchParams;
       return HttpResponse.json(page([refund]));
     });
     renderInbox('director', '/director/aprobaciones/facturacion?status=DESCONOCIDO');
 
     expect(await screen.findByText('Ledesma, Florencia')).toBeInTheDocument();
-    expect(screen.getByRole('tab', { name: /Pendientes/ })).toHaveAttribute('aria-selected', 'true');
+    expect(screen.getByRole('button', { name: /Pendientes/ })).toHaveAttribute('aria-pressed', 'true');
     expect(params.getAll('status')).toEqual(['PENDING']);
   });
 
@@ -97,10 +97,9 @@ describe('AuthorizationInboxPage as director', () => {
     renderInbox('director', '/director/aprobaciones/facturacion?tab=history&status=PENDING');
 
     expect(await screen.findByText('Ledesma, Florencia')).toBeInTheDocument();
-    expect(screen.getByRole('tab', { name: /Pendientes/ })).toHaveAttribute('aria-selected', 'true');
-    expect(screen.getByRole('tab', { name: 'Historial' })).toHaveAttribute('aria-selected', 'false');
+    expect(screen.getByRole('button', { name: /Pendientes/ })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByRole('button', { name: /^Historial/ })).toHaveAttribute('aria-pressed', 'false');
     expect(requestedStatuses).toContainEqual(['PENDING']);
-    expect(requestedStatuses).not.toContainEqual(HISTORY_STATUSES);
   });
 
   it('opens the history from the URL and keeps the URL in sync with the tab', async () => {
@@ -113,14 +112,14 @@ describe('AuthorizationInboxPage as director', () => {
     renderInbox('director', '/director/aprobaciones/facturacion?tab=history');
 
     await waitFor(() => expect(requestedStatuses).toContainEqual(HISTORY_STATUSES));
-    expect(screen.getByRole('tab', { name: 'Historial' })).toHaveAttribute('aria-selected', 'true');
+    expect(screen.getByRole('button', { name: /^Historial/ })).toHaveAttribute('aria-pressed', 'true');
 
-    await user.click(screen.getByRole('tab', { name: /Pendientes/ }));
+    await user.click(screen.getByRole('button', { name: /Pendientes/ }));
     expect(screen.getByTestId('search')).toHaveTextContent('status=PENDING');
     expect(screen.getByTestId('search')).not.toHaveTextContent('tab=history');
     await waitFor(() => expect(requestedStatuses).toContainEqual(['PENDING']));
 
-    await user.click(screen.getByRole('tab', { name: 'Historial' }));
+    await user.click(screen.getByRole('button', { name: /^Historial/ }));
     expect(screen.getByTestId('search')).toHaveTextContent('tab=history');
     expect(screen.getByTestId('search')).not.toHaveTextContent('status=');
     await waitFor(() => expect(requestedStatuses.at(-1)).toEqual(HISTORY_STATUSES));
@@ -129,7 +128,7 @@ describe('AuthorizationInboxPage as director', () => {
   it('lists the pending requests asking the server for pending only, by due date', async () => {
     let params;
     mockList((searchParams) => {
-      params = searchParams;
+      if (searchParams.getAll('status').length === 1) params = searchParams;
       return HttpResponse.json(page([refund, invoice]));
     });
     renderInbox('director');
@@ -138,10 +137,10 @@ describe('AuthorizationInboxPage as director', () => {
     expect(screen.getByText('Benítez, Joaquín')).toBeInTheDocument();
     expect(params.getAll('status')).toEqual(['PENDING']);
     expect(params.get('sort')).toBe('EXPIRES_ON');
-    expect(screen.getByRole('tab', { name: 'Pendientes (2)' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /^Pendientes\s*2/ })).toBeInTheDocument();
     expect(screen.getByText('En 5 días')).toBeInTheDocument();
     expect(screen.getByText('No vence')).toBeInTheDocument();
-    expect(within(screen.getByRole('table')).getByText(/120\.000,00/)).toBeInTheDocument();
+    expect(within(screen.getByRole('table')).getByText(/120\.000/)).toBeInTheDocument();
   });
 
   it('summarizes what expires in 7 days and the amount to return', async () => {
@@ -152,7 +151,7 @@ describe('AuthorizationInboxPage as director', () => {
     const expiring = screen.getByText('Vencen en 7 días').closest('div').parentElement;
     expect(within(expiring).getByText('1')).toBeInTheDocument();
     const toReturn = screen.getByText('A devolver').closest('div').parentElement;
-    expect(within(toReturn).getByText(/240\.000,00/)).toBeInTheDocument();
+    expect(within(toReturn).getByText(/240\.000/)).toBeInTheDocument();
   });
 
   it('filters by type family from the column header', async () => {
@@ -198,7 +197,7 @@ describe('AuthorizationInboxPage as director', () => {
     renderInbox('director');
 
     await screen.findByText('Ledesma, Florencia');
-    await user.click(screen.getByRole('tab', { name: 'Historial' }));
+    await user.click(screen.getByRole('button', { name: /^Historial/ }));
 
     expect(await screen.findByText('Suárez, Valentina')).toBeInTheDocument();
     expect(screen.getByText('Aprobada')).toBeInTheDocument();
@@ -215,7 +214,7 @@ describe('AuthorizationInboxPage as director', () => {
     const user = userEvent.setup();
     renderInbox('director');
 
-    await user.click(await screen.findByRole('tab', { name: 'Historial' }));
+    await user.click(await screen.findByRole('button', { name: /^Historial/ }));
     await screen.findByText('Suárez, Valentina');
     await user.type(screen.getByPlaceholderText('Buscar por alumno'), 'suarez');
 
@@ -266,8 +265,8 @@ describe('AuthorizationInboxPage as administrative', () => {
     renderInbox('administrativo');
 
     expect(await screen.findByText('Ledesma, Florencia')).toBeInTheDocument();
-    expect(screen.getByRole('tab', { name: 'Mis pedidos (1)' })).toBeInTheDocument();
-    expect(screen.queryByRole('tab', { name: /Por decidir/ })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /^Abiertos\s*1/ })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Por decidir/ })).not.toBeInTheDocument();
     expect(screen.queryByText('Pedido por')).not.toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Ledesma, Florencia' })).toHaveAttribute('href', '/administrativo/aprobaciones/11');
   });

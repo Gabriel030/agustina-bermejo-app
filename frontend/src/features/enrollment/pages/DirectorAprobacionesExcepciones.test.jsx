@@ -68,7 +68,7 @@ describe('DirectorAprobacionesExcepciones', () => {
     renderWithProviders(<DirectorAprobacionesExcepciones />, { route: '/director/aprobaciones/excepciones?status=PENDING' });
 
     expect(await screen.findByText(/Pedido pendiente/)).toBeInTheDocument();
-    expect(screen.getByRole('tab', { name: /Pendientes/ })).toHaveAttribute('aria-selected', 'true');
+    expect(screen.getByRole('button', { name: /Pendientes/ })).toHaveAttribute('aria-pressed', 'true');
   });
 
   it('shows an error instead of "no pending exceptions" when the list fails to load', async () => {

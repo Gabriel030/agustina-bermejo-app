@@ -8,6 +8,7 @@ export function examBoardFixture(overrides = {}) {
     termId: 1,
     examDate: '2026-12-01T09:00:00',
     classroom: null,
+    registeredCount: null,
     status: 'SCHEDULED',
     registrationStart: '2026-11-01T09:00:00',
     registrationEnd: '2026-11-20T09:00:00',

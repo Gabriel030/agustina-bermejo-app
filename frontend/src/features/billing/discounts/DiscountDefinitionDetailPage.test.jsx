@@ -59,8 +59,8 @@ describe('DiscountDefinitionDetailPage', () => {
     expect(screen.getByLabelText('Cálculo')).toHaveValue('20 % · 3 cuotas');
     expect(screen.getByLabelText('Ventana de inscripción')).toHaveValue('01/08/2026 – 30/09/2026');
     expect(screen.getByLabelText('Cupo')).toHaveValue('18 de 20 usados');
-    expect(screen.getByLabelText('Tope por factura').value).toMatch(/120\.000,00/);
-    expect(screen.getByLabelText('Costo estimado del cupo completo').value).toMatch(/3\.300\.000,00/);
+    expect(screen.getByLabelText('Tope por factura').value).toMatch(/120\.000/);
+    expect(screen.getByLabelText('Costo estimado del cupo completo').value).toMatch(/3\.300\.000/);
     await waitFor(() => expect(screen.getByLabelText('Alcance')).toHaveValue('Enfermería · Febrero 2027'));
     expect(screen.getByLabelText('Aplica a')).toHaveAttribute('readonly');
   });

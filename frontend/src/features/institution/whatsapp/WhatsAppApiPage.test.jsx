@@ -76,6 +76,7 @@ function rejectWith(status, body) {
 
 async function openDialog(user) {
   await user.click(await screen.findByRole('switch', { name: 'Envío por WhatsApp' }));
+  await user.click(screen.getByRole('button', { name: 'Revisar cambios' }));
   return screen.findByRole('alertdialog');
 }
 
@@ -98,9 +99,10 @@ describe('WhatsAppApiPage', () => {
     expect(toggle).toBeEnabled();
     expect(screen.getByText('Los envíos masivos por WhatsApp están detenidos. El correo sigue igual.')).toBeInTheDocument();
     expect(screen.getByText('Tope diario')).toBeInTheDocument();
-    expect(screen.getByText('250')).toBeInTheDocument();
+    expect(screen.getByText('250', { selector: 'span' })).toBeInTheDocument();
+    expect(screen.getByLabelText('Cambiar tope')).toBeDisabled();
     expect(await screen.findByText('2 de 4')).toBeInTheDocument();
-    expect(screen.getByText('listas para enviar')).toBeInTheDocument();
+    expect(screen.getByText('Listas para enviar')).toBeInTheDocument();
   });
 
   it('disablesTheSwitchAndListsTheMissingRequirementsWhileTheyArePending', async () => {
@@ -109,19 +111,24 @@ describe('WhatsAppApiPage', () => {
 
     const toggle = await screen.findByRole('switch', { name: 'Envío por WhatsApp' });
     expect(toggle).toBeDisabled();
-    expect(screen.getByText('No se puede encender todavía.')).toBeInTheDocument();
+    expect(screen.getByText('Todavía no se puede activar.')).toBeInTheDocument();
     PENDING.forEach((requirement) => expect(screen.getByText(requirement)).toBeInTheDocument());
+    expect(screen.getByText('Para activarlo falta')).toBeInTheDocument();
+    expect(screen.getByText('Pedile a soporte técnico que complete estos requisitos.')).toBeInTheDocument();
   });
 
-  it('showsTemplateNamesWithTheHumanNameAndTheFallbackForUnknownMessages', async () => {
+  it('showsTemplatesInADataTableWithUsageLanguageStatusAndDate', async () => {
     serve();
     renderWithProviders(<WhatsAppApiPage />);
 
     const table = await screen.findByRole('table');
     expect(within(table).getByText('aviso_mora_v2')).toBeInTheDocument();
-    expect(within(table).getByText('Aviso de mora')).toBeInTheDocument();
-    expect(within(table).getByText('Mensaje #41')).toBeInTheDocument();
-    expect(within(table).getAllByText('Español (Argentina)')).toHaveLength(4);
+    expect(within(table).getAllByText('Institucional')).toHaveLength(3);
+    expect(within(table).getByText('Sin dato')).toBeInTheDocument();
+    expect(within(table).getAllByText('es_AR')).toHaveLength(4);
+    expect(within(table).getByText('Estado en Meta')).toBeInTheDocument();
+    expect(within(table).getByText('Modificada')).toBeInTheDocument();
+    expect(screen.getByText(/Mostrando 1–4 de 4/)).toBeInTheDocument();
     expect(within(table).getByText('En revisión')).toBeInTheDocument();
     expect(within(table).getByText('Rechazada')).toBeInTheDocument();
   });
@@ -133,7 +140,7 @@ describe('WhatsAppApiPage', () => {
 
     expect(await screen.findByText('aviso_mora_v2')).toBeInTheDocument();
     expect(screen.queryByRole('table')).not.toBeInTheDocument();
-    expect(screen.getByText(/Mensaje #41/)).toBeInTheDocument();
+    expect(screen.getByText('promo_inscripcion')).toBeInTheDocument();
   });
 
   it('showsOnlyTheWhatsAppChangesInTheHistoryTab', async () => {
@@ -175,7 +182,7 @@ describe('WhatsAppApiPage', () => {
     renderWithProviders(<WhatsAppApiPage />);
 
     expect(await screen.findByText('Ninguna plantilla aprobada.')).toBeInTheDocument();
-    expect(screen.getByText('ninguna lista para enviar')).toBeInTheDocument();
+    expect(screen.getByText('Ninguna lista para enviar')).toBeInTheDocument();
   });
 
   it('keepsTheSwitchOperableWhenOnlyTheTemplatesPanelFails', async () => {
@@ -185,7 +192,7 @@ describe('WhatsAppApiPage', () => {
 
     expect(await screen.findByRole('switch', { name: 'Envío por WhatsApp' })).toBeEnabled();
     expect(await screen.findByText('No pudimos cargar las plantillas')).toBeInTheDocument();
-    expect(screen.getByText('no se pudo cargar')).toBeInTheDocument();
+    expect(screen.getByText('No se pudo cargar')).toBeInTheDocument();
     expect(screen.queryByText('Ninguna plantilla aprobada.')).not.toBeInTheDocument();
   });
 
@@ -201,6 +208,33 @@ describe('WhatsAppApiPage', () => {
     await user.click(screen.getByRole('button', { name: 'Reintentar' }));
 
     expect(await screen.findByText('aviso_mora_v2')).toBeInTheDocument();
+  });
+
+  it('keepsTheChangesBarDisabledUntilTheSwitchIsToggledAndDiscardsTheDraft', async () => {
+    serve();
+    const user = userEvent.setup();
+    renderWithProviders(<WhatsAppApiPage />);
+
+    expect(await screen.findByText('Sin cambios por aplicar')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Revisar cambios' })).toHaveAttribute('aria-disabled', 'true');
+    const toggle = screen.getByRole('switch', { name: 'Envío por WhatsApp' });
+    await user.click(toggle);
+    expect(toggle).toBeChecked();
+    expect(screen.getByText('1 cambio por aplicar')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Descartar' }));
+    expect(toggle).not.toBeChecked();
+    expect(screen.getByText('Sin cambios por aplicar')).toBeInTheDocument();
+  });
+
+  it('filtersTemplatesBySearch', async () => {
+    serve();
+    const user = userEvent.setup();
+    renderWithProviders(<WhatsAppApiPage />);
+
+    await user.type(await screen.findByRole('searchbox', { name: 'Buscar plantillas' }), 'mora');
+
+    await waitFor(() => expect(screen.queryByText('promo_inscripcion')).not.toBeInTheDocument());
+    expect(screen.getByText('aviso_mora_v2')).toBeInTheDocument();
   });
 
   it('showsTheForbiddenMessageOnA403', async () => {
@@ -227,7 +261,8 @@ describe('WhatsAppApiPage', () => {
 
     expect(await screen.findByText('Los cambios los hace el director.')).toBeInTheDocument();
     expect(screen.queryByRole('switch')).not.toBeInTheDocument();
-    expect(screen.getByText('Encendido')).toBeInTheDocument();
+    expect(screen.getByText('Activado')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Revisar cambios' })).not.toBeInTheDocument();
   });
 
   it('keepsTheSwitchOperableToTurnItOffWhenTheProviderIsDownWhileOn', async () => {
@@ -237,8 +272,8 @@ describe('WhatsAppApiPage', () => {
     const toggle = await screen.findByRole('switch', { name: 'Envío por WhatsApp' });
     expect(toggle).toBeChecked();
     expect(toggle).toBeEnabled();
-    expect(screen.getByText(/podés apagarlo/)).toBeInTheDocument();
-    expect(screen.queryByText('Para encenderlo falta')).not.toBeInTheDocument();
+    expect(screen.getByText(/podés desactivarlo/)).toBeInTheDocument();
+    expect(screen.queryByText('Para activarlo falta')).not.toBeInTheDocument();
   });
 
   it('doesNotClaimThereAreNoChangesWhenTheHistoryWasTruncated', async () => {
@@ -261,14 +296,14 @@ describe('WhatsAppApiPage', () => {
 
       const dialog = await openDialog(user);
 
-      expect(within(dialog).getByText('Encender WhatsApp')).toBeInTheDocument();
+      expect(within(dialog).getByText('Activar WhatsApp')).toBeInTheDocument();
       expect(within(dialog).getByText('Se activa')).toBeInTheDocument();
       expect(within(dialog).getByText('Sin cambio')).toBeInTheDocument();
       expect(within(dialog).getByText(/Les llega a quienes aceptaron recibir WhatsApp/)).toBeInTheDocument();
       expect(within(dialog).getByText(/Cada mensaje enviado tiene costo con el proveedor/)).toBeInTheDocument();
       expect(within(dialog).getByRole('button', { name: 'Cancelar' })).toHaveFocus();
-      expect(within(dialog).getByRole('button', { name: 'Encender' })).toBeDisabled();
-      expect(screen.getByRole('switch', { name: 'Envío por WhatsApp', hidden: true })).not.toBeChecked();
+      expect(within(dialog).getByRole('button', { name: 'Activar' })).toBeDisabled();
+      expect(screen.getByRole('switch', { name: 'Envío por WhatsApp', hidden: true })).toBeChecked();
     });
 
     it('requiresAReasonOfFiveToFiveHundredCharacters', async () => {
@@ -277,7 +312,7 @@ describe('WhatsAppApiPage', () => {
       renderWithProviders(<WhatsAppApiPage />);
 
       const dialog = await openDialog(user);
-      const confirm = within(dialog).getByRole('button', { name: 'Encender' });
+      const confirm = within(dialog).getByRole('button', { name: 'Activar' });
       await user.type(within(dialog).getByLabelText('Motivo'), 'abcd');
       expect(confirm).toBeDisabled();
       expect(within(dialog).getByText('Mínimo 5 caracteres')).toBeInTheDocument();
@@ -297,7 +332,7 @@ describe('WhatsAppApiPage', () => {
 
       expect(within(dialog).getByText(/No hay plantillas aprobadas:/)).toBeInTheDocument();
       await user.type(within(dialog).getByLabelText('Motivo'), 'Prueba controlada');
-      expect(within(dialog).getByRole('button', { name: 'Encender' })).toBeEnabled();
+      expect(within(dialog).getByRole('button', { name: 'Activar' })).toBeEnabled();
     });
 
     it('turnsItOnSendingTheTrimmedReasonThenShowsTheNewStateAndTheHistory', async () => {
@@ -321,11 +356,11 @@ describe('WhatsAppApiPage', () => {
 
       const dialog = await openDialog(user);
       await user.type(within(dialog).getByLabelText('Motivo'), '  Arranque con plantillas aprobadas  ');
-      await user.click(within(dialog).getByRole('button', { name: 'Encender' }));
+      await user.click(within(dialog).getByRole('button', { name: 'Activar' }));
 
       await waitFor(() => expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument());
       expect(seen).toEqual([{ enabled: true, reason: 'Arranque con plantillas aprobadas' }]);
-      expect(toast.success).toHaveBeenCalledWith('WhatsApp encendido');
+      expect(toast.success).toHaveBeenCalledWith('WhatsApp activado');
       await waitFor(() => expect(screen.getByRole('switch', { name: 'Envío por WhatsApp' })).toBeChecked());
       await user.click(screen.getByRole('tab', { name: /Historial/ }));
       expect(await screen.findByText(/Arranque con plantillas aprobadas/)).toBeInTheDocument();
@@ -338,10 +373,10 @@ describe('WhatsAppApiPage', () => {
 
       const dialog = await openDialog(user);
 
-      expect(within(dialog).getByText('Apagar WhatsApp')).toBeInTheDocument();
+      expect(within(dialog).getByText('Desactivar WhatsApp')).toBeInTheDocument();
       expect(within(dialog).getByText('Se detienen')).toBeInTheDocument();
-      expect(within(dialog).getByText(/quedan retenidos y salen si lo volvés a encender/)).toBeInTheDocument();
-      expect(within(dialog).getByRole('button', { name: 'Apagar' })).toBeInTheDocument();
+      expect(within(dialog).getByText(/quedan retenidos y salen si lo volvés a activar/)).toBeInTheDocument();
+      expect(within(dialog).getByRole('button', { name: 'Desactivar' })).toBeInTheDocument();
     });
 
     it('locksTheDialogWhileTheChangeIsPending', async () => {
@@ -358,7 +393,7 @@ describe('WhatsAppApiPage', () => {
 
       const dialog = await openDialog(user);
       await user.type(within(dialog).getByLabelText('Motivo'), 'Prueba controlada');
-      await user.click(within(dialog).getByRole('button', { name: 'Encender' }));
+      await user.click(within(dialog).getByRole('button', { name: 'Activar' }));
 
       await waitFor(() => expect(within(dialog).getByRole('button', { name: 'Cancelar' })).toBeDisabled());
       expect(within(dialog).getByLabelText('Motivo')).toBeDisabled();
@@ -383,12 +418,12 @@ describe('WhatsAppApiPage', () => {
 
       const dialog = await openDialog(user);
       await user.type(within(dialog).getByLabelText('Motivo'), 'Prueba controlada');
-      await user.click(within(dialog).getByRole('button', { name: 'Encender' }));
+      await user.click(within(dialog).getByRole('button', { name: 'Activar' }));
 
       expect(await within(dialog).findByText(/Ya estaba en ese estado/)).toBeInTheDocument();
       await user.click(within(dialog).getByRole('button', { name: 'Recargar y reintentar' }));
 
-      expect(await within(dialog).findByText('Apagar WhatsApp')).toBeInTheDocument();
+      expect(await within(dialog).findByText('Desactivar WhatsApp')).toBeInTheDocument();
       expect(within(dialog).queryByText(/Ya estaba en ese estado/)).not.toBeInTheDocument();
       expect(within(dialog).getByLabelText('Motivo')).toHaveValue('Prueba controlada');
     });
@@ -401,12 +436,12 @@ describe('WhatsAppApiPage', () => {
 
       const dialog = await openDialog(user);
       await user.type(within(dialog).getByLabelText('Motivo'), 'Prueba controlada');
-      await user.click(within(dialog).getByRole('button', { name: 'Encender' }));
+      await user.click(within(dialog).getByRole('button', { name: 'Activar' }));
 
       expect(await within(dialog).findByText(/El proveedor de WhatsApp todavía no está configurado/)).toBeInTheDocument();
-      expect(within(dialog).getByRole('button', { name: 'Encender' })).toBeDisabled();
+      expect(within(dialog).getByRole('button', { name: 'Activar' })).toBeDisabled();
       await user.type(within(dialog).getByLabelText('Motivo'), ' más');
-      expect(within(dialog).getByRole('button', { name: 'Encender' })).toBeDisabled();
+      expect(within(dialog).getByRole('button', { name: 'Activar' })).toBeDisabled();
     });
 
     it('blocksTheConfirmationOnA403', async () => {
@@ -417,10 +452,10 @@ describe('WhatsAppApiPage', () => {
 
       const dialog = await openDialog(user);
       await user.type(within(dialog).getByLabelText('Motivo'), 'Prueba controlada');
-      await user.click(within(dialog).getByRole('button', { name: 'Encender' }));
+      await user.click(within(dialog).getByRole('button', { name: 'Activar' }));
 
       expect(await within(dialog).findByText(/No tenés permiso para cambiar esta configuración/)).toBeInTheDocument();
-      expect(within(dialog).getByRole('button', { name: 'Encender' })).toBeDisabled();
+      expect(within(dialog).getByRole('button', { name: 'Activar' })).toBeDisabled();
     });
 
     it('explainsTheReasonRangeWhenTheBackendRejectsTheReason', async () => {
@@ -431,7 +466,7 @@ describe('WhatsAppApiPage', () => {
 
       const dialog = await openDialog(user);
       await user.type(within(dialog).getByLabelText('Motivo'), 'Prueba controlada');
-      await user.click(within(dialog).getByRole('button', { name: 'Encender' }));
+      await user.click(within(dialog).getByRole('button', { name: 'Activar' }));
 
       expect(await within(dialog).findByText('El motivo debe tener entre 5 y 500 caracteres.')).toBeInTheDocument();
     });
@@ -451,7 +486,7 @@ describe('WhatsAppApiPage', () => {
 
       const dialog = await openDialog(user);
       await user.type(within(dialog).getByLabelText('Motivo'), 'Prueba controlada');
-      await user.click(within(dialog).getByRole('button', { name: 'Encender' }));
+      await user.click(within(dialog).getByRole('button', { name: 'Activar' }));
 
       expect(await within(dialog).findByText(/El proveedor de WhatsApp todavía no está configurado/)).toBeInTheDocument();
       expect(toast.error).not.toHaveBeenCalled();

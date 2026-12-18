@@ -18,7 +18,7 @@ export function CertificateTemplateEditor() {
   }
 
   return (
-    <PageContainer title="Plantillas de certificados" description="Logo, textos y firmantes de cada documento">
+    <PageContainer title="Plantilla de certificados" description="Texto y firmas de las constancias y certificados. El Administrativo la ve en solo lectura.">
       <Tabs value={templateKey} onValueChange={setTemplateKey} className="gap-4">
         <TabsList variant="line" aria-label="Documentos" className="hidden max-w-full md:inline-flex">
           {TEMPLATE_TABS.map((tab) => (

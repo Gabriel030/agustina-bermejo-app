@@ -38,6 +38,9 @@ class DemoFullSeedVolumesAndProfilesIT extends AbstractFullDemoSeedIT {
         int rosterTotal = 0;
 
         for (Long sectionId : session.enrolledSectionIdsOf(dataset)) {
+            if (!demoTeacherLeads(sectionId)) {
+                continue;
+            }
             JsonNode roster = api.get(DemoPersona.TEACHER, "/program-sections/" + sectionId + "/roster");
             assertThat(roster).isNotEmpty();
             rosterTotal += roster.size();
@@ -84,5 +87,10 @@ class DemoFullSeedVolumesAndProfilesIT extends AbstractFullDemoSeedIT {
             }
         }
         return true;
+    }
+
+    private boolean demoTeacherLeads(long sectionId) {
+        return jdbcTemplate.queryForObject("select count(*) from subject_section_instructor ssi join instructor i on i.id = ssi.instructor_id join person p on p.id = i.person_id "
+                + "where p.username = 'docente.demo' and ssi.program_section_id = ?", Integer.class, sectionId) > 0;
     }
 }

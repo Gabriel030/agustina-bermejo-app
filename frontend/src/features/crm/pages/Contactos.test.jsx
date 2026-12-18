@@ -143,7 +143,7 @@ describe('Contactos', () => {
     expect(await screen.findByText('Ningún contacto coincide')).toBeInTheDocument();
   });
 
-  it('opens the prospect from the Abrir button', async () => {
+  it('opens the prospect when clicking the row', async () => {
     respondWith([callContact]);
     renderWithProviders(
       <Routes>
@@ -153,9 +153,33 @@ describe('Contactos', () => {
       { route: '/preceptor/crm/contactos' },
     );
 
-    await userEvent.click(await screen.findByRole('button', { name: 'Abrir a Gómez, Ana' }));
+    await userEvent.click((await screen.findByText('Pidió el programa de la carrera')).closest('tr'));
 
     expect(await screen.findByText(/open=11/)).toBeInTheDocument();
+  });
+
+  it('offers a filter on every column and no per-row button', async () => {
+    respondWith([callContact]);
+    renderPage();
+
+    await screen.findByText('Pidió el programa de la carrera');
+
+    ['interesado', 'tipo', 'nota', 'quién atendió', 'fecha'].forEach((title) => {
+      expect(screen.getByRole('button', { name: `Filtrar por ${title}` })).toBeInTheDocument();
+    });
+    expect(screen.queryByRole('button', { name: /^Abrir/ })).not.toBeInTheDocument();
+  });
+
+  it('keeps the search outside the table box and the table as the only box', async () => {
+    respondWith([callContact]);
+    renderPage();
+
+    const search = await screen.findByRole('searchbox', { name: 'Buscar contactos' });
+    const table = await screen.findByRole('table', { name: 'Contactos' });
+
+    expect(table.contains(search)).toBe(false);
+    expect(search.closest('[data-slot="card"]')).toBeNull();
+    expect(table.closest('[data-slot="card"]')).toBeNull();
   });
 
   it('shows the error state with a retry button', async () => {

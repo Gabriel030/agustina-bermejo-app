@@ -1,15 +1,17 @@
 import { ExamBoardsAttentionCard } from '@/features/workspace/components/ExamBoardsAttentionCard';
 import { RoleHome } from '@/features/workspace/pages/RoleHome';
-import { useAdministrativeHomeCards, useDirectorHomeCards, usePreceptorExamBoardsAttention, usePreceptorHomeCards } from '@/features/workspace/hooks/useStaffHomeCards';
+import { DirectorHome } from '@/features/workspace/pages/DirectorHome';
+import { AdministrativoHome } from '@/features/workspace/pages/AdministrativoHome';
+import { useAdministrativeHomeCards, usePreceptorExamBoardsAttention, usePreceptorHomeCards } from '@/features/workspace/hooks/useStaffHomeCards';
 import { useTeacherHomeCards } from '@/features/workspace/hooks/useTeacherHomeCards';
 import { useUpcomingEvents } from '@/features/workspace/hooks/useUpcomingEvents';
 
 export function DirectorInicio() {
-  return <RoleHome roleLabel="Director" riskRole="director" cards={useDirectorHomeCards()} upcoming={useUpcomingEvents('director')} />;
+  return <DirectorHome />;
 }
 
 export function AdministrativoInicio() {
-  return <RoleHome roleLabel="Administrativo" riskRole="administrativo" cards={useAdministrativeHomeCards('administrativo')} upcoming={useUpcomingEvents('administrativo')} />;
+  return <AdministrativoHome />;
 }
 
 export function SubdirectorInicio() {

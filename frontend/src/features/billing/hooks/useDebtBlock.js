@@ -7,8 +7,8 @@ function exceptionsKey(studentId) {
   return ['students', studentId, 'debt-block-exceptions'];
 }
 
-export function useDebtBlockRules() {
-  return useQuery({ queryKey: RULES_KEY, queryFn: () => apiFetch('/debt-block-rules') });
+export function useDebtBlockRules({ enabled = true } = {}) {
+  return useQuery({ queryKey: RULES_KEY, queryFn: () => apiFetch('/debt-block-rules'), enabled });
 }
 
 export function useChangeDebtBlockRule() {

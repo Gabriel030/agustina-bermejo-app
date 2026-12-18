@@ -1,3 +1,4 @@
+import { signatorySummary } from '@/test/fixtures/signatories';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -229,13 +230,11 @@ describe('CertificateTemplateEditor', () => {
     server.events.on('request:start', ({ request }) => requests.push(request.url));
     renderPage();
 
-    const first = await screen.findByLabelText('Primer firmante');
-    const names = within(first).getAllByRole('option').map((option) => option.textContent);
+    await screen.findByText('Firmas que aparecen');
 
-    expect(names).toEqual([
-      'Elegir firmante',
-      'Dra. Lucía Fernández · Secretaria Legal',
-      'Lic. Marcos Ledesma · Director Académico',
+    expect(screen.getAllByRole('checkbox').map((box) => box.closest('li').textContent)).toEqual([
+      expect.stringContaining('Dra. Lucía Fernández · Secretaria Legal'),
+      expect.stringContaining('Lic. Marcos Ledesma · Director Académico'),
     ]);
     expect(requests.some((url) => url.includes('documentType=GRADUATION_APPROVAL') && url.includes('active=true'))).toBe(true);
   });
@@ -249,9 +248,9 @@ describe('CertificateTemplateEditor', () => {
     );
     renderPage();
 
-    const first = await screen.findByLabelText('Primer firmante');
+    await screen.findByText('Firmas que aparecen');
     expect(screen.queryByText('Firma cargada')).not.toBeInTheDocument();
-    await user.selectOptions(first, '2');
+    await user.click(screen.getByRole('checkbox', { name: /Lic. Marcos Ledesma/ }));
 
     expect(screen.getByText('Firma cargada')).toBeInTheDocument();
   });
@@ -261,7 +260,7 @@ describe('CertificateTemplateEditor', () => {
     const saved = captureDraftSave();
     renderPage();
 
-    await user.selectOptions(await screen.findByLabelText('Segundo firmante (opcional)'), '');
+    await user.click(await screen.findByRole('checkbox', { name: /Lic. Marcos Ledesma/ }));
     await user.click(screen.getByRole('button', { name: 'Guardar borrador' }));
 
     await waitFor(() => expect(saved.bodies).toHaveLength(1));
@@ -272,7 +271,8 @@ describe('CertificateTemplateEditor', () => {
     const user = userEvent.setup({ delay: null });
     renderPage();
 
-    await user.selectOptions(await screen.findByLabelText('Primer firmante'), '');
+    await user.click(await screen.findByRole('checkbox', { name: /Dra. Lucía Fernández/ }));
+    await user.click(screen.getByRole('checkbox', { name: /Lic. Marcos Ledesma/ }));
 
     expect(screen.getByText('Elegí al menos un firmante.')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Guardar borrador' })).toBeDisabled();
@@ -289,14 +289,22 @@ describe('CertificateTemplateEditor', () => {
     expect(screen.getByRole('button', { name: 'Guardar borrador' })).toBeDisabled();
   });
 
-  it('blocks choosing the same signatory twice', async () => {
+  it('lets the director choose at most two signatories', async () => {
+    server.use(
+      http.get(`${API}/certificate-signatories`, () =>
+        HttpResponse.json({
+          content: [
+            signatorySummary({ id: 1, name: 'Dra. Lucía Fernández', role: 'Secretaria Legal' }),
+            signatorySummary({ id: 2, name: 'Lic. Marcos Ledesma', role: 'Director Académico' }),
+            signatorySummary({ id: 3, name: 'Prof. Elena Quiroga', role: 'Coordinadora' }),
+          ],
+        }),
+      ),
+    );
     renderPage();
 
-    const second = await screen.findByLabelText('Segundo firmante (opcional)');
-    const first = screen.getByLabelText('Primer firmante');
-
-    expect(within(second).getByRole('option', { name: /Dra. Lucía Fernández/ })).toBeDisabled();
-    expect(within(first).getByRole('option', { name: /Lic. Marcos Ledesma/ })).toBeDisabled();
+    expect(await screen.findByRole('checkbox', { name: /Prof. Elena Quiroga/ })).toBeDisabled();
+    expect(screen.getByRole('checkbox', { name: /Dra. Lucía Fernández/ })).toBeEnabled();
   });
 
   it('flags a duplicated saved pair and blocks saving', async () => {
@@ -514,8 +522,7 @@ describe('CertificateTemplateEditor', () => {
 
       const title = await findTitleField();
       expect(title).toHaveAttribute('readonly');
-      expect(screen.getByLabelText('Primer firmante')).toBeDisabled();
-      expect(screen.getByLabelText('Segundo firmante (opcional)')).toBeDisabled();
+      screen.getAllByRole('checkbox').forEach((box) => expect(box).toBeDisabled());
       expect(screen.getByText('Solo lectura.')).toBeInTheDocument();
       expect(screen.queryByRole('button', { name: 'Guardar borrador' })).not.toBeInTheDocument();
       expect(screen.queryByRole('button', { name: 'Descartar borrador' })).not.toBeInTheDocument();
@@ -540,7 +547,7 @@ describe('CertificateTemplateEditor', () => {
     const { container } = renderPage();
 
     await findTitleField();
-    await screen.findByLabelText('Primer firmante');
+    await screen.findByText('Firmas que aparecen');
 
     expect(await axe(container)).toHaveNoViolations();
   });

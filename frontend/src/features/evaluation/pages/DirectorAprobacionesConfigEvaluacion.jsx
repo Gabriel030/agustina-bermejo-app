@@ -48,9 +48,10 @@ function getDate(config, tab) {
   return value ? new Date(value) : null;
 }
 
-export function DirectorAprobacionesConfigEvaluacion() {
+export function DirectorAprobacionesConfigEvaluacion({ embedded = false }) {
   return (
     <BandejaTramites
+      embedded={embedded}
       title="Configuración de evaluación"
       description="Configuraciones de evaluación que los docentes enviaron para tu aprobación."
       pendingDateLabel="Enviada"

@@ -3,6 +3,7 @@ import { handlers } from '@/test/mocks/handlers';
 import { mockProfileFor } from '@/mocks/mockRoles';
 import { informativeSession } from '@/test/mocks/informativeSessionHandlers';
 import { buildCurriculumPlanBrowserHandlers } from '@/mocks/curriculumPlanBrowserHandlers';
+import { billingRunsBrowserHandlers } from '@/mocks/billingRunsBrowserHandlers';
 
 const API = 'http://localhost:8080';
 
@@ -95,7 +96,14 @@ export function buildBrowserHandlers(roleKey) {
     http.get(`${API}/me`, () => HttpResponse.json(mockProfileFor(roleKey))),
     ...buildCurriculumPlanBrowserHandlers(),
     ...courseCycleHandlers(),
+    http.get(`${API}/debt-block-rules`, () =>
+      HttpResponse.json([
+        { context: 'SUBJECT_ENROLLMENT', blocks: true, maxOverdueDocuments: 1, countedInvoiceTypes: [], version: 3, billingMode: 'FULL', effective: true },
+        { context: 'FINAL_EXAM', blocks: false, maxOverdueDocuments: 0, countedInvoiceTypes: [], version: 1, billingMode: 'FULL', effective: true },
+      ]),
+    ),
     ...informativeSessionBrowserHandlers(),
+    ...billingRunsBrowserHandlers(),
     ...handlers,
     http.get(`${API}/*`, ({ request }) => {
       console.warn(`[msw] GET sin handler, responde []: ${new URL(request.url).pathname}`);

@@ -119,6 +119,14 @@ describe('BroadcastListPage new broadcast button', () => {
     expect(links[0]).toHaveAttribute('href', '/director/comunicaciones/nuevo');
   });
 
+  it('keeps the search box and the page description visible with an empty list', async () => {
+    server.use(http.get(`${API}/broadcasts`, () => HttpResponse.json({ items: [], page: 0, size: 20, totalElements: 0 })));
+    renderList();
+    expect(await screen.findByText('Todavía no hay comunicaciones')).toBeInTheDocument();
+    expect(screen.getByRole('searchbox', { name: 'Buscar por asunto' })).toBeInTheDocument();
+    expect(screen.getByText('Envíos masivos a alumnos y personal.')).toBeInTheDocument();
+  });
+
   it('keeps the button while loading and after an error', async () => {
     server.use(http.get(`${API}/broadcasts`, () => HttpResponse.json(errorBody('INTERNAL_ERROR'), { status: 500 })));
     renderList();

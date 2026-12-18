@@ -5,3 +5,4 @@ export { EquivalenceActionsProvider } from './components/EquivalenceActionsProvi
 export { EquivalenceMobileBar } from './components/EquivalenceMobileBar';
 export { EQUIVALENCES_SECTION_ID } from './lib/subjectEquivalences';
 export { usePendingApprovalsCount } from './hooks/usePendingApprovalsCount';
+export { ApprovalsTypeRedirect } from './components/ApprovalsTypeRedirect';

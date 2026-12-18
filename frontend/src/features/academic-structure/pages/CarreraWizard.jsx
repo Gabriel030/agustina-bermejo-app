@@ -1,5 +1,6 @@
 import { useReducer, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useRoleBasePath } from '@/features/academic-structure/hooks/useRoleBasePath';
 import { toast } from '@/components/ui/toast-store';
 import { PageContainer } from '@/components/PageContainer';
 import { Card } from '@/components/Card';
@@ -145,6 +146,7 @@ function Paso2Contenido({ state, dispatch }) {
   const [errors, setErrors] = useState({});
   const [submitError, setSubmitError] = useState(null);
   const navigate = useNavigate();
+  const basePath = useRoleBasePath();
 
   async function handleCrear() {
     const found = validateProgramFields(state, { requireCredits: true, requirePrices: true });
@@ -166,7 +168,7 @@ function Paso2Contenido({ state, dispatch }) {
       };
       const result = await createProgram.mutateAsync(body);
       toast.success('Carrera creada');
-      navigate(`/administrativo/gestion-academica/carreras/${result.id}`);
+      navigate(basePath === '/director' ? `/director/oferta-academica/carreras/${result.id}` : `/administrativo/gestion-academica/carreras/${result.id}`);
     } catch (err) {
       setSubmitError(describeSaveError(err, 'No se pudo crear la carrera. Intentá de nuevo.').message);
     }
@@ -280,6 +282,7 @@ export function CarreraWizard() {
   const initial = estadoInicial();
   const dirty = FIELD_KEYS.some((key) => state[key] !== initial[key]);
   const { guardDialog } = useUnsavedChangesGuard(dirty);
+  const isDirector = useRoleBasePath() === '/director';
 
   function handleStepClick(paso) {
     if (paso !== 'datos' && countErrors(visibleBasicErrors(state)) > 0) {
@@ -292,7 +295,9 @@ export function CarreraWizard() {
 
   return (
     <PageContainer
-      back={{ to: '/administrativo/gestion-academica?section=carreras', label: 'Carreras' }}
+      back={isDirector
+        ? { to: '/director/oferta-academica', label: 'Oferta académica' }
+        : { to: '/administrativo/gestion-academica?section=carreras', label: 'Carreras' }}
       title="Nueva carrera"
     >
       <div className="flex flex-col gap-4">

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Paperclip, Undo2 } from 'lucide-react';
+import { Paperclip, TriangleAlert, Undo2 } from 'lucide-react';
 import { useSearchParams } from 'react-router-dom';
 import { toast } from '@/components/ui/toast-store';
 import { apiFetchBlob } from '@/api/client';
@@ -139,7 +139,7 @@ function StudentCell({ item }) {
   return (
     <div className="min-w-0 whitespace-normal" data-testid={`attendance-request-${item.key}`}>
       <div className="font-semibold text-ink">{item.studentName}</div>
-      {item.requestedBy && <div className="text-size-12 text-ink-faint">Pedido por {item.requestedBy}</div>}
+      <div className="text-size-12 text-ink-faint">{item.requestedBy ? `Docente: ${item.requestedBy}` : 'Alumno'}</div>
     </div>
   );
 }
@@ -157,40 +157,50 @@ function ChangeCell({ item }) {
   return (
     <div className="min-w-0 whitespace-normal">
       <div className="font-medium text-ink">{item.change}</div>
-      <div className="text-size-12-5 text-ink-soft">{item.reason}</div>
-      {item.kind === 'justification' &&
-        (item.hasAttachment ? (
-          <Button
-            variant="link"
-            size="inline"
-            type="button"
-            onClick={() => openJustificationAttachment(item.ref)}
-            className="mt-0.5 text-size-12-5 font-bold text-primary"
-          >
-            <Paperclip className="size-3.5" aria-hidden="true" />
-            Ver adjunto
-          </Button>
-        ) : (
-          <div className="text-size-12-5 text-ink-faint">Sin adjunto</div>
-        ))}
+      <div className="flex flex-wrap items-center gap-x-1.5 text-size-12-5 text-ink-soft">
+        <span>{item.reason}</span>
+        {item.kind === 'justification' &&
+          (item.hasAttachment ? (
+            <Button
+              variant="link"
+              size="inline"
+              type="button"
+              onClick={() => openJustificationAttachment(item.ref)}
+              className="text-size-12-5 font-bold text-primary"
+            >
+              <Paperclip className="size-3.5" aria-hidden="true" />
+              Ver adjunto
+            </Button>
+          ) : (
+            <span className="text-ink-faint">Sin adjunto</span>
+          ))}
+      </div>
       {item.reversal && !item.resolution && <ReversalLine reversal={item.reversal} prefix="Revertida por" />}
     </div>
   );
 }
 
-function TypeCell({ item }) {
+function AgeLine({ item }) {
+  const age = requestAge(item.ageSource);
+  if (!age) return null;
   return (
-    <div className="flex flex-wrap items-center gap-1.5">
-      <StatusPill tone={item.kind === 'justification' ? 'accent' : 'neutral'}>{KIND_LABEL[item.kind]}</StatusPill>
-      {item.reversal && !item.resolution && <StatusPill tone="warning">Revertida</StatusPill>}
-    </div>
+    <span className={cn('flex items-center gap-1 whitespace-nowrap text-size-12', age.delayed ? 'font-semibold text-warning' : 'text-ink-soft')}>
+      {age.delayed && <TriangleAlert className="size-3.5" aria-hidden="true" />}
+      {age.label}
+    </span>
   );
 }
 
-function AgeCell({ item }) {
-  const age = requestAge(item.ageSource);
-  if (!age) return <span className="text-ink-faint">—</span>;
-  return <span className={cn('whitespace-nowrap text-size-13', age.delayed ? 'font-semibold text-warning' : 'text-ink-soft')}>{age.label}</span>;
+function TypeCell({ item }) {
+  return (
+    <div className="flex flex-col items-start gap-1">
+      <div className="flex flex-wrap items-center gap-1.5">
+        <StatusPill tone={item.kind === 'justification' ? 'accent' : 'neutral'}>{KIND_LABEL[item.kind]}</StatusPill>
+        {item.reversal && !item.resolution && <StatusPill tone="warning">Revertida</StatusPill>}
+      </div>
+      {!item.resolution && <AgeLine item={item} />}
+    </div>
+  );
 }
 
 function ResolutionCell({ item, onRevert }) {
@@ -275,14 +285,6 @@ function pendingColumns({ busy, onApprove, onReject }) {
   return [
     ...SHARED_COLUMNS,
     {
-      id: 'age',
-      header: 'Antigüedad',
-      accessorFn: (item) => requestAge(item.ageSource)?.days ?? 0,
-      sortDescFirst: true,
-      meta: { cardLabel: 'Antigüedad' },
-      cell: ({ row }) => <AgeCell item={row.original} />,
-    },
-    {
       id: 'actions',
       header: '',
       enableSorting: false,
@@ -359,7 +361,8 @@ export function SolicitudesAsistencia() {
   const busy =
     approveCorrection.isPending || rejectCorrection.isPending || approveJustification.isPending || rejectJustification.isPending;
   const needle = query.trim().toLowerCase();
-  const rows = (showingResolved ? resolvedItems : [...correctionItems, ...justificationItems]).filter((item) => matchesQuery(item, needle));
+  const pendingItems = [...correctionItems, ...justificationItems].sort((a, b) => (requestAge(b.ageSource)?.days ?? 0) - (requestAge(a.ageSource)?.days ?? 0));
+  const rows = (showingResolved ? resolvedItems : pendingItems).filter((item) => matchesQuery(item, needle));
   const counts = { pending: pendingTotal, resolved: resolvedTotal };
 
   async function approve(item) {
@@ -454,8 +457,7 @@ export function SolicitudesAsistencia() {
           pageSize={isCompactViewport ? TALL_ROW_PAGE_SIZE : STANDARD_PAGE_SIZE}
           columnFilters={showingResolved ? resolvedFilters : pendingFilters}
           onColumnFiltersChange={showingResolved ? setResolvedFilters : setPendingFilters}
-          initialSorting={showingResolved ? [] : [{ id: 'age', desc: true }]}
-          emptyState={emptyState}
+                    emptyState={emptyState}
         />
         {!isLoading && !showingResolved && (
           <MoreRows

@@ -140,6 +140,21 @@ class AcademicStructureControllerTest extends AbstractIntegrationTest {
     }
 
     @Test
+    void directorCanCreateProgramAndItStartsActive() throws Exception {
+        String token = tokenWithRole("director-academico1", "DIRECTOR");
+        CreateProgramRequest request = new CreateProgramRequest(
+                "Licenciatura del Director", 4, com.red_escuela.backend.shared.domain.TestMoney.ars("1000"), com.red_escuela.backend.shared.domain.TestMoney.ars("1000"), 240, null, null, null, null, null);
+
+        mockMvc.perform(post("/programs")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .header("Authorization", "Bearer " + token)
+                        .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.name").value("Licenciatura del Director"))
+                .andExpect(jsonPath("$.status").value("ACTIVE"));
+    }
+
+    @Test
     void creatingProgramWithCreditsPersistsAllFields() throws Exception {
         String token = tokenWithRole("admin-academico3", "ADMINISTRATIVO");
         CreateProgramRequest request = new CreateProgramRequest(

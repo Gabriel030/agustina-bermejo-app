@@ -29,6 +29,7 @@ public class LocalSeedRunner implements ApplicationRunner {
             new CuentaDemo("preceptor.demo", "Preceptor", "Demo", "PRECEPTOR"),
             new CuentaDemo("preceptor2.demo", "Preceptor Dos", "Demo", "PRECEPTOR"),
             new CuentaDemo("administrativo.demo", "Administrativo", "Demo", "ADMINISTRATIVO"),
+            new CuentaDemo("subdirector.demo", "Subdirector", "Demo", "SUBDIRECTOR"),
             new CuentaDemo("director.demo", "Director", "Demo", "DIRECTOR"));
 
     private final PersonRepository personRepository;

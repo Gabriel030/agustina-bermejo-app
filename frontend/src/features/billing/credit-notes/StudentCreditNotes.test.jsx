@@ -18,7 +18,7 @@ describe('Saldo a favor del alumno', () => {
     server.use(http.get(`${API}/me/credit-balance`, () => HttpResponse.json(creditBalanceFixture('6000.00'))));
     renderWithProviders(<CreditBalanceCard />);
 
-    expect(await screen.findByText('$ 6.000,00')).toBeInTheDocument();
+    expect(await screen.findByText('$ 6.000')).toBeInTheDocument();
     expect(screen.getByText('Saldo a favor')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Ver mis notas de crédito' })).toHaveAttribute('href', '/alumno/pagos/notas-de-credito');
   });
@@ -87,7 +87,7 @@ describe('Mis notas de crédito', () => {
     renderWithProviders(<MyCreditNotesPage />);
 
     const row = (await screen.findByText('NC-0000098')).closest('tr');
-    expect(within(row).getByText('$ 6.000,00')).toBeInTheDocument();
+    expect(within(row).getByText('$ 6.000')).toBeInTheDocument();
     expect(within(row).getByText('F-00000061')).toBeInTheDocument();
   });
 

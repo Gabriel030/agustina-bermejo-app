@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { screen } from '@testing-library/react';
+import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { axe } from '@/test/axe';
@@ -40,8 +40,13 @@ describe('AdministrativoEgresosPorVerificar', () => {
     mockTray({ requested: [graduation(41, 'Valentina Suárez', 'REQUESTED'), graduation(43, 'Joaquín Benítez', 'REQUESTED')] });
     const { container } = renderWithProviders(<AdministrativoEgresosPorVerificar />, { route: '/administrativo/egresos-por-verificar' });
 
-    expect(await screen.findByRole('tab', { name: 'Por verificar (2)' })).toBeInTheDocument();
-    expect(screen.getByRole('tab', { name: 'Historial' })).toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: /^Por verificar\s?2$/ })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /^Historial\s?0$/ })).toBeInTheDocument();
+    expect(screen.getByText('Egresados que piden su certificado: verificá que cumplan los requisitos antes de emitirlo.')).toBeInTheDocument();
+    expect(screen.getByRole('searchbox', { name: 'Buscar por alumno o carrera' })).toBeInTheDocument();
+    ['Alumno', 'Carrera o curso', 'Tipo', 'Solicitado', 'Estado'].forEach((name) => expect(screen.getByRole('columnheader', { name: new RegExp(name, 'i') })).toBeInTheDocument());
+    expect(screen.queryByRole('columnheader', { name: /Trámite|Detalle/i })).not.toBeInTheDocument();
+    expect(screen.getAllByText('Carrera').length).toBeGreaterThan(0);
     expect(screen.getByRole('link', { name: /Valentina Suárez/ })).toHaveAttribute('href', '/administrativo/egresos-por-verificar/41');
     expect(screen.queryByText(/Con deuda/)).not.toBeInTheDocument();
     expect(screen.queryByText(/Aprobaciones/)).not.toBeInTheDocument();
@@ -68,6 +73,17 @@ describe('AdministrativoEgresosPorVerificar', () => {
     expect(screen.getByText(/Camila Ibarra/)).toBeInTheDocument();
     expect(screen.getByText('En el Director')).toBeInTheDocument();
     expect(screen.getByText(/Motivo: “Documentación incompleta”/)).toBeInTheDocument();
+  });
+
+  it('filters the list by student or program from the search box', async () => {
+    mockTray({ requested: [graduation(41, 'Valentina Suárez', 'REQUESTED'), graduation(43, 'Joaquín Benítez', 'REQUESTED', { programName: 'Licenciatura en Artes' })] });
+    renderWithProviders(<AdministrativoEgresosPorVerificar />, { route: '/administrativo/egresos-por-verificar' });
+
+    await screen.findByText('Valentina Suárez');
+    await userEvent.type(screen.getByRole('searchbox', { name: 'Buscar por alumno o carrera' }), 'artes');
+
+    await waitFor(() => expect(screen.queryByText('Valentina Suárez')).not.toBeInTheDocument());
+    expect(screen.getByText('Joaquín Benítez')).toBeInTheDocument();
   });
 
   it('offers a retry when the list fails to load', async () => {

@@ -138,7 +138,7 @@ describe('StudentPaymentsCard', () => {
 
     expect(await screen.findByText('Pago #502')).toBeInTheDocument();
     expect(screen.getByText('Transferencia')).toBeInTheDocument();
-    expect(screen.getByText(/Devuelto .*10\.000,00/)).toBeInTheDocument();
+    expect(screen.getByText(/Devuelto .*10\.000/)).toBeInTheDocument();
     expect(screen.getByText('Con devolución parcial')).toBeInTheDocument();
   });
 
@@ -260,7 +260,7 @@ describe('StudentPaymentsCard', () => {
       expect(await within(dialog).findByText('Cuota mensual · oct 2026')).toBeInTheDocument();
       expect(within(dialog).getByText('Qué va a pasar')).toBeInTheDocument();
       expect(within(dialog).getByText(/Esta acción no se puede deshacer/)).toBeInTheDocument();
-      expect(within(dialog).getByLabelText('Monto').value).toMatch(/85\.000,00/);
+      expect(within(dialog).getByLabelText('Monto').value).toMatch(/85\.000/);
       const confirm = within(dialog).getByRole('button', { name: 'Registrar contracargo' });
 
       await user.click(confirm);
@@ -305,7 +305,7 @@ describe('StudentPaymentsCard', () => {
       expect(within(dialog).getByText('Pagada')).toBeInTheDocument();
       expect(within(dialog).getByText('Vencida')).toBeInTheDocument();
       expect(within(dialog).getByText('Cuota mensual · oct 2026 · 12 días')).toBeInTheDocument();
-      expect(within(dialog).getByText(/4\.200,00/)).toBeInTheDocument();
+      expect(within(dialog).getByText(/4\.200/)).toBeInTheDocument();
       expect(within(dialog).queryByText(/se informa al confirmar/)).not.toBeInTheDocument();
     });
 
