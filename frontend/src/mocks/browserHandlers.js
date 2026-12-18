@@ -4,6 +4,7 @@ import { mockProfileFor } from '@/mocks/mockRoles';
 import { informativeSession } from '@/test/mocks/informativeSessionHandlers';
 import { buildCurriculumPlanBrowserHandlers } from '@/mocks/curriculumPlanBrowserHandlers';
 import { billingRunsBrowserHandlers } from '@/mocks/billingRunsBrowserHandlers';
+import { platformBrowserHandlers } from '@/mocks/platformBrowserHandlers';
 
 const API = 'http://localhost:8080';
 
@@ -104,6 +105,7 @@ export function buildBrowserHandlers(roleKey) {
     ),
     ...informativeSessionBrowserHandlers(),
     ...billingRunsBrowserHandlers(),
+    ...platformBrowserHandlers(),
     ...handlers,
     http.get(`${API}/*`, ({ request }) => {
       console.warn(`[msw] GET sin handler, responde []: ${new URL(request.url).pathname}`);

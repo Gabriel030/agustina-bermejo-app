@@ -7,6 +7,12 @@ import com.red_escuela.backend.identity.dto.ForgotPasswordRequest;
 import com.red_escuela.backend.identity.dto.GoogleLoginRequest;
 import com.red_escuela.backend.identity.dto.GoogleRegisterRequest;
 import com.red_escuela.backend.identity.dto.LoginRequest;
+import com.red_escuela.backend.identity.dto.MfaChallengeResponse;
+import com.red_escuela.backend.identity.exception.MfaChallengeRequiredException;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import com.red_escuela.backend.identity.dto.LogoutRequest;
 import com.red_escuela.backend.identity.dto.RefreshRequest;
 import com.red_escuela.backend.identity.dto.RegisterRequest;
@@ -101,22 +107,38 @@ public class AuthController {
     }
 
     @PostMapping("/login")
-    public ResponseEntity<AuthResponse> login(@Valid @RequestBody LoginRequest request, HttpServletRequest httpRequest) {
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", content = @Content(schema = @Schema(implementation = AuthResponse.class))),
+            @ApiResponse(responseCode = "202", content = @Content(schema = @Schema(implementation = MfaChallengeResponse.class)))
+    })
+    public ResponseEntity<?> login(@Valid @RequestBody LoginRequest request, HttpServletRequest httpRequest) {
         String ip = httpRequest.getRemoteAddr();
         if (!rateLimiter.tryConsumeLogin(ip)) {
             throw new RateLimitExceededException("Demasiados intentos de login, esperá un momento antes de reintentar");
         }
-        AuthTokens tokens = loginUseCase.login(new LoginCommand(request.username(), request.password(), ip));
-        return withRefreshCookie(HttpStatus.OK, tokens);
+        try {
+            AuthTokens tokens = loginUseCase.login(new LoginCommand(request.username(), request.password(), ip));
+            return withRefreshCookie(HttpStatus.OK, tokens);
+        } catch (MfaChallengeRequiredException required) {
+            return mfaChallenge(required);
+        }
     }
 
     @PostMapping("/google")
-    public ResponseEntity<AuthResponse> loginWithGoogle(@Valid @RequestBody GoogleLoginRequest request, HttpServletRequest httpRequest) {
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", content = @Content(schema = @Schema(implementation = AuthResponse.class))),
+            @ApiResponse(responseCode = "202", content = @Content(schema = @Schema(implementation = MfaChallengeResponse.class)))
+    })
+    public ResponseEntity<?> loginWithGoogle(@Valid @RequestBody GoogleLoginRequest request, HttpServletRequest httpRequest) {
         if (!rateLimiter.tryConsumeLogin(httpRequest.getRemoteAddr())) {
             throw new RateLimitExceededException("Demasiados intentos de login, esperá un momento antes de reintentar");
         }
-        AuthTokens tokens = loginWithGoogleUseCase.login(request.idToken());
-        return withRefreshCookie(HttpStatus.OK, tokens);
+        try {
+            AuthTokens tokens = loginWithGoogleUseCase.login(request.idToken());
+            return withRefreshCookie(HttpStatus.OK, tokens);
+        } catch (MfaChallengeRequiredException required) {
+            return mfaChallenge(required);
+        }
     }
 
     @PostMapping("/google/register")
@@ -181,6 +203,11 @@ public class AuthController {
     @PostMapping("/activation-token/status")
     public ActivationTokenStatusResponse checkActivationTokenStatus(@Valid @RequestBody(required = false) ActivationTokenStatusRequest request) {
         return checkActivationTokenStatusUseCase.checkActivationTokenStatus(request == null ? null : request.token());
+    }
+
+    private ResponseEntity<MfaChallengeResponse> mfaChallenge(MfaChallengeRequiredException required) {
+        return ResponseEntity.status(HttpStatus.ACCEPTED)
+                .body(new MfaChallengeResponse(required.challenge(), required.enrollmentRequired(), required.expiresIn()));
     }
 
     private ResponseEntity<AuthResponse> withRefreshCookie(HttpStatus status, AuthTokens tokens) {

@@ -9,6 +9,7 @@ import com.red_escuela.backend.identity.infrastructure.GoogleIdTokenService;
 import com.red_escuela.backend.identity.repository.PersonRepository;
 import com.red_escuela.backend.identity.service.GoogleLoginTransaction;
 import com.red_escuela.backend.identity.specialist.AuthTokenIssuer;
+import com.red_escuela.backend.identity.specialist.MfaChallengeIssuer;
 import com.red_escuela.backend.identity.specialist.PublicPasswordResetBlockPolicy;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -37,7 +38,7 @@ class LoginWithGoogleServiceTest {
     private final PublicPasswordResetBlockPolicy blockPolicy = mock(PublicPasswordResetBlockPolicy.class);
     private final LoginWithGoogleService service =
             new LoginWithGoogleService(
-                    new GoogleLoginTransaction(googleIdTokenService, personRepository, authTokenIssuer, blockPolicy));
+                    new GoogleLoginTransaction(googleIdTokenService, personRepository, authTokenIssuer, mock(MfaChallengeIssuer.class), blockPolicy));
 
     private Person personWithStatus(StatusType status) {
         Person person = new Person();

@@ -156,8 +156,24 @@ export function AuthProvider({ children }) {
       method: 'POST',
       body: JSON.stringify({ username, password }),
     });
+    if (tokens.challenge) return { mfaChallenge: tokens };
     return beginSession(tokens);
   }, [beginSession]);
+
+  const verifyMfa = useCallback((challenge, code) => apiFetch('/auth/mfa/verify', {
+    method: 'POST',
+    body: JSON.stringify({ challenge, code }),
+  }), []);
+
+  const startMfaEnrollment = useCallback((challenge) => apiFetch('/auth/mfa/enrollment/start', {
+    method: 'POST',
+    body: JSON.stringify({ challenge }),
+  }), []);
+
+  const confirmMfaEnrollment = useCallback((challenge, code) => apiFetch('/auth/mfa/enrollment/confirm', {
+    method: 'POST',
+    body: JSON.stringify({ challenge, code }),
+  }), []);
 
   // Mismo patrón que login(): guarda tokens y le pide el perfil a /me. A
   // diferencia de login, la persona queda sin roles hasta su primera
@@ -177,6 +193,7 @@ export function AuthProvider({ children }) {
       method: 'POST',
       body: JSON.stringify({ idToken }),
     });
+    if (tokens.challenge) return { mfaChallenge: tokens };
     return beginSession(tokens);
   }, [beginSession]);
 
@@ -221,8 +238,8 @@ export function AuthProvider({ children }) {
   const shownUser = usuario ?? (sessionPending ? offlineProfile : null);
 
   const value = useMemo(
-    () => ({ usuario: shownUser, roles: shownUser?.roles ?? [], offlineProfile, login, register, loginWithGoogle, registerWithGoogle, refrescarPerfil, logout, cargando, loggedOut, sessionExpired, sessionPending, retrySession: resumeRestore }),
-    [shownUser, offlineProfile, login, register, loginWithGoogle, registerWithGoogle, refrescarPerfil, logout, cargando, loggedOut, sessionExpired, sessionPending, resumeRestore],
+    () => ({ usuario: shownUser, roles: shownUser?.roles ?? [], offlineProfile, login, verifyMfa, startMfaEnrollment, confirmMfaEnrollment, beginSession, register, loginWithGoogle, registerWithGoogle, refrescarPerfil, logout, cargando, loggedOut, sessionExpired, sessionPending, retrySession: resumeRestore }),
+    [shownUser, offlineProfile, login, verifyMfa, startMfaEnrollment, confirmMfaEnrollment, beginSession, register, loginWithGoogle, registerWithGoogle, refrescarPerfil, logout, cargando, loggedOut, sessionExpired, sessionPending, resumeRestore],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
