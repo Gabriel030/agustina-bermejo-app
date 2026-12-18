@@ -197,6 +197,20 @@ class CollectionReminderNotificationListenerIT extends AbstractIntegrationTest {
     }
 
     @Test
+    @Tag("D-353")
+    void aPlannedReminderEnqueuesExactlyOneInAppOneEmailAndNoWhatsapp() {
+        Person student = persistPerson(true);
+
+        deliver(eventFor(student, 15L, List.of(mixedDigest()), List.of(mixedDigest())));
+
+        assertThat(deliveriesOf(student, "IN_APP")).hasSize(1);
+        assertThat(deliveriesOf(student, "EMAIL")).hasSize(1);
+        assertThat(deliveriesOf(student, "WHATSAPP_API")).isEmpty();
+        assertThat(jdbc.queryForList("select channel from notification_delivery where recipient_person_id = ? order by channel", String.class, student.getId()))
+                .containsExactly("EMAIL", "IN_APP");
+    }
+
+    @Test
     @Tag("D-412")
     @Tag("D-340")
     @Tag("D-372")
