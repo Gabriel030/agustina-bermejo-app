@@ -1,6 +1,7 @@
 import { formatDecimal } from '@/lib/formatNumber';
 
-export const ATTENDANCE_RISK_PAGE_SIZE = 20;
+export const ATTENDANCE_RISK_REQUEST_SIZE = 100;
+export const ATTENDANCE_RISK_MAX_REQUESTS = 10;
 
 export const ATTENDANCE_RISK_STATUS = {
   FREE: { label: 'Superaron el máximo', pillLabel: 'Superó el máximo', tone: 'danger', progressTone: 'danger' },
@@ -9,27 +10,21 @@ export const ATTENDANCE_RISK_STATUS = {
 
 export function readAttendanceRiskFilters(searchParams) {
   const status = searchParams.get('status');
-  const page = Number(searchParams.get('page'));
-  return {
-    programId: searchParams.get('programId') ?? '',
-    termId: searchParams.get('termId') ?? '',
-    status: status in ATTENDANCE_RISK_STATUS ? status : null,
-    page: Number.isInteger(page) && page > 0 ? page : 1,
-  };
+  return { status: status in ATTENDANCE_RISK_STATUS ? status : null };
 }
 
-export function attendanceRiskScopeQuery({ programId, termId }) {
+export function attendanceRiskScopeQuery({ programId, termId } = {}) {
   const params = new URLSearchParams();
   if (programId) params.set('programId', programId);
   if (termId) params.set('termId', termId);
   return params.toString();
 }
 
-export function attendanceRiskListQuery({ status, page, ...scope }) {
-  const params = new URLSearchParams(attendanceRiskScopeQuery(scope));
+export function attendanceRiskListQuery({ status, page }) {
+  const params = new URLSearchParams();
   if (status) params.set('status', status);
-  params.set('page', String(page - 1));
-  params.set('size', String(ATTENDANCE_RISK_PAGE_SIZE));
+  params.set('page', String(page));
+  params.set('size', String(ATTENDANCE_RISK_REQUEST_SIZE));
   return params.toString();
 }
 
@@ -56,5 +51,13 @@ export function exceededMaximumCount(count) {
 }
 
 export function attendanceRiskStudentLabel(item) {
-  return `${item.firstName} ${item.lastName}`;
+  return `${item.lastName}, ${item.firstName}`;
+}
+
+export function attendanceRiskSubjectLabel(item) {
+  return `${item.subjectName} · ${item.sectionName}`;
+}
+
+export function attendanceRiskAbsenceSummary(item) {
+  return `${item.countableAbsences} de ${item.classesHeld} clases · ${formatAbsencePercent(item.absencePercent)} · máx. ${formatAbsencePercent(item.maxAbsencePercent)}`;
 }
