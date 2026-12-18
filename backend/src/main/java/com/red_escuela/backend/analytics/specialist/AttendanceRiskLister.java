@@ -5,6 +5,7 @@ import com.red_escuela.backend.attendance.api.AttendanceRiskPageView;
 import com.red_escuela.backend.attendance.api.AttendanceRiskReader;
 import com.red_escuela.backend.attendance.api.AttendanceRiskRowView;
 import com.red_escuela.backend.attendance.api.AttendanceRiskScopeResolver;
+import com.red_escuela.backend.attendance.api.AttendanceRiskSort;
 import com.red_escuela.backend.attendance.api.AttendanceRiskStatus;
 import com.red_escuela.backend.shared.pagination.PageResponse;
 import org.springframework.stereotype.Service;
@@ -20,11 +21,13 @@ public class AttendanceRiskLister {
         this.attendanceRiskScopeResolver = attendanceRiskScopeResolver;
     }
 
-    public PageResponse<AttendanceRiskItemResponse> list(Long programId, Long termId, AttendanceRiskStatus status, int page, int size) {
+    public PageResponse<AttendanceRiskItemResponse> list(Long programId, Long termId, AttendanceRiskStatus status, String query,
+                                                         AttendanceRiskSort sort, boolean descending, int page, int size) {
         int boundedPage = Math.max(page, 0);
         int boundedSize = Math.min(Math.max(size, 1), AttendanceRiskReader.MAX_PAGE_SIZE);
         AttendanceRiskPageView view = attendanceRiskReader.readProgramEnrollmentRiskPage(
-                attendanceRiskScopeResolver.scopeForCurrentUser(programId, termId, status), boundedPage, boundedSize);
+                attendanceRiskScopeResolver.scopeForCurrentUser(programId, termId, status), query, sort, descending, boundedPage,
+                boundedSize);
         return new PageResponse<>(view.rows().stream().map(this::toResponse).toList(), boundedPage, boundedSize,
                 view.totalElements());
     }
