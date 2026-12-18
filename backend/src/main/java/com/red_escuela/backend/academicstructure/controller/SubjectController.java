@@ -78,7 +78,7 @@ public class SubjectController {
 
     @GetMapping
     public List<SubjectResponse> list(@RequestParam(required = false) SubjectStatus status) {
-        return subjectService.list(status).stream().map(SubjectResponse::from).toList();
+        return subjectService.listWithUsage(status);
     }
 
     @GetMapping("/{id}")
