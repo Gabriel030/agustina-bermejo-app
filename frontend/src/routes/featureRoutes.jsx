@@ -3,6 +3,7 @@ import { routes as academicStructure } from '@/features/academic-structure/route
 import { routes as enrollment } from '@/features/enrollment/routes';
 import { routes as crm } from '@/features/crm/routes';
 import { routes as attendance } from '@/features/attendance/routes';
+import { routes as analytics } from '@/features/analytics/routes';
 import { routes as evaluation } from '@/features/evaluation/routes';
 import { routes as billing } from '@/features/billing/routes';
 import { routes as graduation } from '@/features/graduation/routes';
@@ -26,6 +27,7 @@ export const FEATURE_ROUTES = {
   enrollment,
   crm,
   attendance,
+  analytics,
   evaluation,
   billing,
   graduation,

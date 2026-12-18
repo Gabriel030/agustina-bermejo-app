@@ -1,9 +1,10 @@
-import { Calculator, UserRoundCheck, PenLine, Megaphone, History, BadgeDollarSign, BellRing, BookMarked, BookOpen, CalendarCheck, CalendarClock, CalendarDays, CalendarRange, CheckCircle2, ClipboardCheck, ClipboardList, CreditCard, FileCheck2, FileChartColumn, FileSignature, FileText, GraduationCap, Home, LayoutGrid, Receipt, ShieldAlert, ShieldCheck, Tag, UserCog, UserPlus, Users, BarChart2, Puzzle, SlidersHorizontal, Wallet, ScrollText, Upload, ListOrdered, DatabaseBackup, KeyRound, Award, FileKey, MailPlus, MessageCircle, TriangleAlert, Contact, ListChecks, HandCoins, MessageSquareText, Building2 } from 'lucide-react';
+import { UsersRound, Calculator, UserRoundCheck, PenLine, Megaphone, History, BadgeDollarSign, BellRing, BookMarked, BookOpen, CalendarCheck, CalendarClock, CalendarDays, CalendarRange, CheckCircle2, ClipboardCheck, ClipboardList, CreditCard, FileCheck2, FileChartColumn, FileSignature, FileText, GraduationCap, Home, LayoutGrid, Receipt, ShieldAlert, ShieldCheck, Tag, UserCog, UserPlus, Users, BarChart2, Puzzle, SlidersHorizontal, Wallet, ScrollText, Upload, ListOrdered, DatabaseBackup, KeyRound, Award, FileKey, MailPlus, MessageCircle, TriangleAlert, Contact, ListChecks, HandCoins, MessageSquareText, Building2 } from 'lucide-react';
 
 const inicio = { slug: 'inicio', label: 'Inicio', icon: Home };
 const alumnos = { slug: 'alumnos', label: 'Alumnos', icon: Users };
 const personal = { slug: 'personal', label: 'Personal', icon: UserCog };
 const solicitudes = { slug: 'solicitudes-de-asistencia', label: 'Solicitudes de asistencia', icon: CalendarCheck };
+const cohortRetention = { slug: 'analitica/retencion-por-cohorte', label: 'Retención por cohorte', icon: UsersRound };
 const atRiskAttendance = { slug: 'asistencia/en-riesgo', label: 'Alumnos en riesgo', icon: TriangleAlert };
 const periodos = { slug: 'periodos', label: 'Períodos', icon: CalendarRange };
 const academicManagement = { slug: 'gestion-academica', label: 'Gestión académica', icon: BookOpen };
@@ -80,6 +81,7 @@ const administrativeMenu = [
   reports,
   solicitudes,
   atRiskAttendance,
+  cohortRetention,
   academicManagement,
   preceptorCoverage,
   periodos,
@@ -150,6 +152,7 @@ export const ROLE_MENU = {
     closures,
     solicitudes,
     atRiskAttendance,
+    cohortRetention,
     preceptorCoverage,
     { slug: 'ajustes-del-instituto', label: 'Ajustes del instituto', icon: SlidersHorizontal },
     { slug: 'whatsapp', label: 'WhatsApp', icon: MessageCircle },
@@ -205,7 +208,7 @@ const administrativeGroups = [
     sections: [
       { id: 'offering', label: 'Oferta y períodos', slugs: ['gestion-academica', 'periodos', 'feriados'] },
       { id: 'coursework', label: 'Cursada', slugs: ['mesas-de-examen', 'cierres-de-comision', 'solicitudes-de-asistencia', 'asistencia/en-riesgo'] },
-      { id: 'reports', label: 'Reportes', slugs: ['reportes'] },
+      { id: 'reports', label: 'Reportes', slugs: ['reportes', 'analitica/retencion-por-cohorte'] },
     ],
   },
   {
@@ -300,7 +303,7 @@ const MENU_GROUPS = {
       sections: [
         { id: 'offering', label: 'Oferta', slugs: ['oferta-academica', 'gestion-academica', 'periodos'] },
         { id: 'evaluation', label: 'Evaluación', slugs: ['esquemas-evaluacion', 'mesas-de-examen', 'cierres-de-comision', 'solicitudes-de-asistencia'] },
-        { id: 'follow-up', label: 'Seguimiento', slugs: ['asistencia/en-riesgo', 'reportes'] },
+        { id: 'follow-up', label: 'Seguimiento', slugs: ['asistencia/en-riesgo', 'analitica/retencion-por-cohorte', 'reportes'] },
       ],
     },
     {

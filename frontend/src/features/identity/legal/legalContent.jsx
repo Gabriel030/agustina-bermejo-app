@@ -96,6 +96,17 @@ export const LEGAL_CONTENT = {
         ),
       },
       {
+        id: 'p3b',
+        title: '3 bis. Novedades y promociones',
+        body: (
+          <p>
+            Solo te enviamos novedades y promociones del Instituto por correo o WhatsApp si lo activás vos en Mi perfil.
+            Podés retirar tu consentimiento cuando quieras, desde el mismo lugar o desde el enlace de baja de cada
+            correo, y dejamos de enviártelas. La cobranza y los avisos obligatorios no dependen de este consentimiento.
+          </p>
+        ),
+      },
+      {
         id: 'p4',
         title: '4. Con quién los compartimos',
         body: (
