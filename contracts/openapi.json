@@ -2859,6 +2859,16 @@
         "required" : [ "reason" ],
         "type" : "object"
       },
+      "CancelInformativeSessionRequest" : {
+        "properties" : {
+          "reason" : {
+            "maxLength" : 500,
+            "minLength" : 0,
+            "type" : [ "string", "null" ]
+          }
+        },
+        "type" : "object"
+      },
       "CancelInvoiceRequest" : {
         "properties" : {
           "justification" : {
@@ -10821,6 +10831,9 @@
       },
       "InformativeSessionResponse" : {
         "properties" : {
+          "cancellationReason" : {
+            "type" : [ "string", "null" ]
+          },
           "capacity" : {
             "format" : "int32",
             "type" : [ "integer", "null" ]
@@ -71082,6 +71095,15 @@
             "type" : "integer"
           }
         } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CancelInformativeSessionRequest"
+              }
+            }
+          }
+        },
         "responses" : {
           "200" : {
             "content" : {
