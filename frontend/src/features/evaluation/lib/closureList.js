@@ -32,11 +32,27 @@ export function firstInstructorLabel(names) {
   return names.length === 1 ? names[0] : `${names[0]} +${names.length - 1}`;
 }
 
-export function closureListQuery({ status, termId, q, page }) {
+export const CLOSURE_SORT_BY_COLUMN = {
+  section: 'COMMISSION',
+  term: 'TERM',
+  instructor: 'INSTRUCTOR',
+  students: 'STUDENTS',
+  status: 'STATUS',
+};
+
+export function closureColumnOfSort(sort) {
+  return Object.keys(CLOSURE_SORT_BY_COLUMN).find((column) => CLOSURE_SORT_BY_COLUMN[column] === sort) ?? null;
+}
+
+export function closureListQuery({ status, termId, q, sort, descending, page }) {
   const params = new URLSearchParams();
   if (status) params.set('status', status);
   if (termId) params.set('termId', termId);
   if (q) params.set('q', q);
+  if (sort) {
+    params.set('sort', sort);
+    if (descending) params.set('descending', 'true');
+  }
   params.set('page', String(Math.max(0, page - 1)));
   params.set('size', String(CLOSURE_LIST_PAGE_SIZE));
   return params.toString();

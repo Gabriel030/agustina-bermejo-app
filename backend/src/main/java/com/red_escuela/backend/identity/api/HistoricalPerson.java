@@ -19,6 +19,7 @@ public record HistoricalPerson(
         String city,
         String state,
         String postalCode,
+        String legacyFile,
         LocalDate registeredOn,
         boolean active,
         LocalDate withdrawnOn,

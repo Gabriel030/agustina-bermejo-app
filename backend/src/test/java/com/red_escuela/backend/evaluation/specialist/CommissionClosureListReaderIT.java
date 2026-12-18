@@ -20,6 +20,7 @@ import com.red_escuela.backend.enrollment.entity.SubjectSectionEnrollment;
 import com.red_escuela.backend.evaluation.domain.ClosureSectionKind;
 import com.red_escuela.backend.evaluation.domain.ClosureStatusFact;
 import com.red_escuela.backend.evaluation.domain.CommissionClosureListFilter;
+import com.red_escuela.backend.evaluation.domain.CommissionClosureSort;
 import com.red_escuela.backend.evaluation.dto.CommissionClosureListItemResponse;
 import com.red_escuela.backend.evaluation.dto.CommissionClosurePageResponse;
 import com.red_escuela.backend.evaluation.entity.ClosureAuditAction;
@@ -319,6 +320,83 @@ class CommissionClosureListReaderIT extends AbstractIntegrationTest {
         assertThat(list(null, term, "comision manana", 0, 10).items()).extracting(CommissionClosureListItemResponse::subjectName)
                 .containsExactly("Otra materia");
         assertThat(list(null, term, "100%", 0, 10).items()).isEmpty();
+    }
+
+    private CommissionClosurePageResponse sorted(Term term, CommissionClosureSort sort, boolean descending, int page, int size) {
+        entityManager.flush();
+        entityManager.clear();
+        return listReader.readPage(new CommissionClosureListFilter(null, term.getId(), null, sort, descending), page, size);
+    }
+
+    @Test
+    void searchMatchesTheInstructorName() {
+        Term term = persistTerm("instructor-search", PAST);
+        SubjectSection taught = persistProgramSection(term, "Taught", "A");
+        persistProgramSection(term, "Untaught", "B");
+        assign(taught, persistPerson("Zacarias"), InstructorRole.LEAD);
+
+        assertThat(list(null, term, "zacarias", 0, 10).items()).extracting(CommissionClosureListItemResponse::subjectName)
+                .containsExactly("Taught");
+        assertThat(list(null, term, "ZACARÍAS", 0, 10).items()).hasSize(1);
+        assertThat(list(null, term, "nobody", 0, 10).items()).isEmpty();
+    }
+
+    @Test
+    void sortByCommissionOrdersBySubjectAndSectionInBothDirections() {
+        Term term = persistTerm("sort-commission", PAST);
+        persistProgramSection(term, "Bioquimica", "A");
+        persistProgramSection(term, "Cirugia", "A");
+        persistProgramSection(term, "Anatomia", "A");
+
+        assertThat(sorted(term, CommissionClosureSort.COMMISSION, false, 0, 10).items())
+                .extracting(item -> item.subjectName() + "/" + item.sectionName())
+                .containsExactly("Anatomia/A", "Bioquimica/A", "Cirugia/A");
+        assertThat(sorted(term, CommissionClosureSort.COMMISSION, true, 0, 10).items())
+                .extracting(item -> item.subjectName() + "/" + item.sectionName())
+                .containsExactly("Cirugia/A", "Bioquimica/A", "Anatomia/A");
+    }
+
+    @Test
+    void sortByStudentsOrdersByTheCountedEnrollments() {
+        Term term = persistTerm("sort-students", PAST);
+        SubjectSection few = persistProgramSection(term, "Few", "A");
+        SubjectSection many = persistProgramSection(term, "Many", "A");
+        persistEnrollment(few, EnrollmentStatus.ENROLLED);
+        persistEnrollment(many, EnrollmentStatus.ENROLLED);
+        persistEnrollment(many, EnrollmentStatus.ENROLLED);
+
+        assertThat(sorted(term, CommissionClosureSort.STUDENTS, false, 0, 10).items())
+                .extracting(CommissionClosureListItemResponse::subjectName).containsExactly("Few", "Many");
+        assertThat(sorted(term, CommissionClosureSort.STUDENTS, true, 0, 10).items())
+                .extracting(CommissionClosureListItemResponse::subjectName).containsExactly("Many", "Few");
+    }
+
+    @Test
+    void sortByInstructorOrdersByTheJoinedNames() {
+        Term term = persistTerm("sort-instructor", PAST);
+        SubjectSection second = persistProgramSection(term, "Second", "A");
+        SubjectSection first = persistProgramSection(term, "First", "A");
+        assign(second, persistPerson("Zeta"), InstructorRole.LEAD);
+        assign(first, persistPerson("Alfa"), InstructorRole.LEAD);
+
+        assertThat(sorted(term, CommissionClosureSort.INSTRUCTOR, false, 0, 10).items())
+                .extracting(CommissionClosureListItemResponse::subjectName).containsExactly("First", "Second");
+        assertThat(sorted(term, CommissionClosureSort.INSTRUCTOR, true, 0, 10).items())
+                .extracting(CommissionClosureListItemResponse::subjectName).containsExactly("Second", "First");
+    }
+
+    @Test
+    void sortByStatusOrdersByTheStatusRankAndPagesKeepTheOrder() {
+        Term term = persistTerm("sort-status", PAST);
+        persistProgramSection(term, "Pending", "A");
+        SubjectSection confirmedSection = persistProgramSection(term, "Confirmed", "A");
+        confirmed(confirmedSection, PAST.minusDays(1));
+        closed(persistProgramSection(term, "Closed", "A"), PAST.minusDays(2));
+
+        assertThat(sorted(term, CommissionClosureSort.STATUS, true, 0, 10).items())
+                .extracting(CommissionClosureListItemResponse::subjectName).containsExactly("Closed", "Pending", "Confirmed");
+        assertThat(sorted(term, CommissionClosureSort.STATUS, false, 1, 1).items())
+                .extracting(CommissionClosureListItemResponse::subjectName).containsExactly("Pending");
     }
 
     @Test

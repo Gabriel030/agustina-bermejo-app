@@ -9,6 +9,21 @@ export const TERM_TYPE_OPTIONS = Object.entries(TERM_TYPE_LABELS).map(([value, l
 
 export const TERM_STATUS_LABELS = { ACTIVE: 'Activo', INACTIVE: 'Inactivo' };
 
+export const TERM_PHASE_LABELS = { current: 'Activo', upcoming: 'Próximo', closed: 'Cerrado', inactive: 'Inactivo' };
+
+export function todayDateOnly(now = new Date()) {
+  const month = String(now.getMonth() + 1).padStart(2, '0');
+  const day = String(now.getDate()).padStart(2, '0');
+  return `${now.getFullYear()}-${month}-${day}`;
+}
+
+export function termPhaseOf(term, today = todayDateOnly()) {
+  if (term.status !== 'ACTIVE') return 'inactive';
+  if (term.startDate && today < dateOnly(term.startDate)) return 'upcoming';
+  if (term.endDate && today > dateOnly(term.endDate)) return 'closed';
+  return 'current';
+}
+
 export const TERM_ACTIONS = {
   toggle: {
     title: (term) => (term.status === 'ACTIVE' ? 'Desactivar período' : 'Activar período'),
@@ -39,6 +54,17 @@ export const TERM_ACTIONS = {
     success: () => 'La inscripción vuelve a regirse por su ventana.',
   },
 };
+
+export function enrollmentModeOf(term) {
+  if (term.enrollmentOverride === 'OPEN') return 'manualOpen';
+  if (term.enrollmentOverride === 'CLOSED') return 'manualClosed';
+  return 'window';
+}
+
+export function enrollmentWindowLabel(term) {
+  if (!term.enrollmentStart || !term.enrollmentEnd) return null;
+  return `Ventana ${formatTermDate(term.enrollmentStart)} → ${formatTermDate(term.enrollmentEnd)}`;
+}
 
 export function termTypeLabel(type) {
   return TERM_TYPE_LABELS[type] ?? type;

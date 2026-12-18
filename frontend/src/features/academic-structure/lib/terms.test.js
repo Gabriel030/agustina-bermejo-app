@@ -9,6 +9,7 @@ import {
   TERM_DATES_REQUIRED_MESSAGE,
   termErrorMessage,
   termFieldErrors,
+  termPhaseOf,
   validateTermForm,
 } from './terms';
 
@@ -111,5 +112,20 @@ describe('terms error messages', () => {
 
   it('falls back for unknown errors', () => {
     expect(termErrorMessage({ status: 500 }, 'Falló')).toBe('Falló');
+  });
+});
+
+describe('termPhaseOf', () => {
+  const term = { status: 'ACTIVE', startDate: '2027-03-01T00:00:00', endDate: '2027-07-02T23:59:59' };
+
+  it('derives the phase from the dates of an active term', () => {
+    expect(termPhaseOf(term, '2027-02-28')).toBe('upcoming');
+    expect(termPhaseOf(term, '2027-03-01')).toBe('current');
+    expect(termPhaseOf(term, '2027-07-02')).toBe('current');
+    expect(termPhaseOf(term, '2027-07-03')).toBe('closed');
+  });
+
+  it('keeps a manually deactivated term inactive whatever the dates', () => {
+    expect(termPhaseOf({ ...term, status: 'INACTIVE' }, '2027-04-01')).toBe('inactive');
   });
 });

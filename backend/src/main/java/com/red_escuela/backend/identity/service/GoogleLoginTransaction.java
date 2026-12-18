@@ -8,7 +8,9 @@ import com.red_escuela.backend.identity.exception.GoogleAccountNotLinkedExceptio
 import com.red_escuela.backend.identity.exception.InvalidCredentialsException;
 import com.red_escuela.backend.identity.policy.GoogleLinkByEmailPolicy;
 import com.red_escuela.backend.identity.repository.PersonRepository;
+import com.red_escuela.backend.identity.exception.MfaChallengeRequiredException;
 import com.red_escuela.backend.identity.specialist.AuthTokenIssuer;
+import com.red_escuela.backend.identity.specialist.MfaChallengeIssuer;
 import com.red_escuela.backend.identity.specialist.PublicPasswordResetBlockPolicy;
 import com.red_escuela.backend.identity.infrastructure.GoogleIdTokenService;
 import org.springframework.stereotype.Service;
@@ -21,24 +23,27 @@ public class GoogleLoginTransaction {
     private final GoogleIdTokenService googleIdTokenService;
     private final PersonRepository personRepository;
     private final AuthTokenIssuer authTokenIssuer;
+    private final MfaChallengeIssuer mfaChallengeIssuer;
     private final PublicPasswordResetBlockPolicy publicPasswordResetBlockPolicy;
 
     public GoogleLoginTransaction(GoogleIdTokenService googleIdTokenService, PersonRepository personRepository,
-                                   AuthTokenIssuer authTokenIssuer,
+                                   AuthTokenIssuer authTokenIssuer, MfaChallengeIssuer mfaChallengeIssuer,
                                    PublicPasswordResetBlockPolicy publicPasswordResetBlockPolicy) {
         this.googleIdTokenService = googleIdTokenService;
         this.personRepository = personRepository;
         this.authTokenIssuer = authTokenIssuer;
+        this.mfaChallengeIssuer = mfaChallengeIssuer;
         this.publicPasswordResetBlockPolicy = publicPasswordResetBlockPolicy;
     }
 
-    @Transactional
+    @Transactional(noRollbackFor = MfaChallengeRequiredException.class)
     public AuthTokens login(String idToken) {
         GoogleIdTokenService.GoogleProfile profile = googleIdTokenService.verify(idToken);
 
         var byGoogleId = personRepository.findByGoogleSubjectId(profile.subject());
         if (byGoogleId.isPresent()) {
             requireAllowedToLogIn(byGoogleId.get());
+            mfaChallengeIssuer.requireNoChallenge(byGoogleId.get());
             return authTokenIssuer.issueTokens(byGoogleId.get());
         }
 
@@ -49,6 +54,7 @@ public class GoogleLoginTransaction {
 
         person.setGoogleSubjectId(profile.subject());
         personRepository.save(person);
+        mfaChallengeIssuer.requireNoChallenge(person);
         return authTokenIssuer.issueTokens(person);
     }
 

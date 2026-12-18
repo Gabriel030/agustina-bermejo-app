@@ -26,7 +26,7 @@ import org.springframework.stereotype.Component;
 @Component
 public class PersonImportDefinition implements ImportEntityDefinition {
     public static final List<String> COLUMNS = List.of("documentType", "dni", "firstName", "lastName", "role", "sex",
-            "birthDate", "email", "phone", "nationality", "street", "city", "province", "postalCode", "legajo",
+            "birthDate", "email", "phone", "nationality", "street", "city", "province", "postalCode", "legacyFile",
             "registeredAt", "status", "withdrawalDate", "guardianFirstName", "guardianLastName",
             "guardianDocumentType", "guardianDni", "guardianRelationship", "guardianPhone", "guardianEmail",
             "emergencyContactFirstName", "emergencyContactLastName", "emergencyContactRelationship",
@@ -150,7 +150,7 @@ public class PersonImportDefinition implements ImportEntityDefinition {
                 blankToNull(text(payload, "sex")), dateOf(payload, "birthDate"), blankToNull(text(payload, "phone")),
                 blankToNull(text(payload, "nationality")), blankToNull(text(payload, "street")),
                 blankToNull(text(payload, "city")), blankToNull(text(payload, "province")),
-                blankToNull(text(payload, "postalCode")), registeredOn, !"INACTIVE".equals(statusOf(payload)),
+                blankToNull(text(payload, "postalCode")), blankToNull(text(payload, "legacyFile")), registeredOn, !"INACTIVE".equals(statusOf(payload)),
                 withdrawnOn, student ? guardianOf(payload) : null, student ? emergencyContactOf(payload) : null);
         return recorder.record(person);
     }

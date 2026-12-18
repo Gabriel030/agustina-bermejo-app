@@ -8,13 +8,17 @@ import { server } from '@/test/mocks/server';
 import { renderWithProviders } from '@/test/renderWithProviders';
 import { useCompactViewport, restoreViewport } from '@/test/compactViewport';
 import { errorBody } from '@/test/fixtures/errors';
-import { termFixture } from '@/test/fixtures/terms';
 import { attendanceRiskCount, attendanceRiskItem, attendanceRiskPage } from '@/test/fixtures/attendanceRisk';
 import { AttendanceRiskListPage } from './AttendanceRiskListPage';
 
 const API = 'http://localhost:8080';
 const LIST_URL = `${API}/analytics/attendance-risk`;
 const COUNT_URL = `${API}/analytics/attendance-risk/count`;
+const PROGRAMS_URL = `${API}/programs`;
+const PROGRAMS = [
+  { id: 7, name: 'Tecnicatura en Programación' },
+  { id: 8, name: 'Tecnicatura en Diseño' },
+];
 
 function LocationProbe() {
   const location = useLocation();
@@ -31,8 +35,7 @@ function mockListing({ items = [attendanceRiskItem()], totalElements, count = at
       return HttpResponse.json(attendanceRiskPage(items, totalElements === undefined ? {} : { totalElements }));
     }),
     http.get(COUNT_URL, () => HttpResponse.json(count)),
-    http.get(`${API}/programs`, () => HttpResponse.json([{ id: 7, name: 'Tecnicatura en Programación' }])),
-    http.get(`${API}/terms`, () => HttpResponse.json([termFixture({ id: 5, description: '1.er cuatrimestre 2026' })])),
+    http.get(PROGRAMS_URL, () => HttpResponse.json(PROGRAMS)),
   );
   return listRequests;
 }
@@ -58,7 +61,7 @@ describe('AttendanceRiskListPage', () => {
     mockListing();
     renderPage(role, `/${role}/asistencia/en-riesgo`);
 
-    const link = await screen.findByRole('link', { name: 'Ver detalle de Lucía Gómez, Matemática I' });
+    const link = await screen.findByRole('link', { name: 'Ver detalle de Gómez, Lucía, Matemática I' });
     expect(link).toHaveAttribute('href', `/${role}/alumnos/31`);
   });
 
@@ -66,9 +69,10 @@ describe('AttendanceRiskListPage', () => {
     mockListing();
     renderPage();
 
-    const row = (await screen.findByRole('link', { name: /Ver detalle de Lucía Gómez/ })).closest('tr');
-    expect(within(row).getByText('38 %')).toBeInTheDocument();
-    expect(within(row).getByText('3 de 8 clases · máx. 25 %')).toBeInTheDocument();
+    const row = (await screen.findByRole('link', { name: /Ver detalle de Gómez, Lucía/ })).closest('tr');
+    expect(within(row).getByText('3 de 8 clases · 38 % · máx. 25 %')).toBeInTheDocument();
+    expect(within(row).getByText('DNI 40.111.222')).toBeInTheDocument();
+    expect(within(row).getByText('Tecnicatura en Programación')).toBeInTheDocument();
     expect(within(row).getByText('08/09/2025')).toBeInTheDocument();
     expect(within(row).queryByText('Inasistencias')).not.toBeInTheDocument();
   });
@@ -88,7 +92,7 @@ describe('AttendanceRiskListPage', () => {
 
     await userEvent.click(await screen.findByRole('button', { name: /^Superaron el máximo/ }));
 
-    await waitFor(() => expect(requests.at(-1)).toMatchObject({ status: 'FREE', page: '0', size: '20' }));
+    await waitFor(() => expect(requests.at(-1)).toMatchObject({ status: 'FREE', page: '0', size: '10' }));
     expect(screen.getByTestId('location')).toHaveTextContent('?status=FREE');
     expect(screen.getByRole('button', { name: /^Superaron el máximo/ })).toHaveAttribute('aria-pressed', 'true');
 
@@ -97,15 +101,76 @@ describe('AttendanceRiskListPage', () => {
     expect(screen.getByTestId('location')).not.toHaveTextContent('status=');
   });
 
-  it('paginatesOnTheServerWithThePageInTheUrl', async () => {
-    const requests = mockListing({ totalElements: 45 });
+  it('asksTheServerForOnePageOfTenAndPaginatesThroughTheBackendTotal', async () => {
+    const requests = mockListing({ totalElements: 120 });
     renderPage();
 
-    await userEvent.click(await screen.findByRole('button', { name: 'Siguiente →' }));
+    expect(await screen.findByText('Mostrando 1–10 de 120')).toBeInTheDocument();
+    expect(requests[0]).toMatchObject({ page: '0', size: '10' });
+    await userEvent.click(screen.getByRole('button', { name: 'Siguiente →' }));
+    await waitFor(() => expect(requests.at(-1)).toMatchObject({ page: '1' }));
+  });
 
-    await waitFor(() => expect(requests.at(-1)).toMatchObject({ page: '1', size: '20' }));
-    expect(screen.getByTestId('location')).toHaveTextContent('?page=2');
-    expect(screen.getByText('Página 2 de 3')).toBeInTheDocument();
+  it('sendsTheSearchTextToTheServer', async () => {
+    const requests = mockListing();
+    renderPage();
+    await screen.findByRole('link', { name: 'Ver detalle de Gómez, Lucía, Matemática I' });
+
+    await userEvent.type(screen.getByRole('searchbox', { name: 'Buscar por alumno o materia' }), 'álgebra');
+
+    await waitFor(() => expect(requests.at(-1)).toMatchObject({ q: 'álgebra', page: '0' }));
+    expect(screen.getByTestId('location')).toHaveTextContent('q=');
+  });
+
+  it('readsTheSortAndTheProgramFromTheUrlAndSendsThem', async () => {
+    const requests = mockListing();
+    renderPage('director', '/director/asistencia/en-riesgo?sort=LAST_CLASS&descending=true&programId=7&page=2');
+
+    await screen.findByRole('link', { name: 'Ver detalle de Gómez, Lucía, Matemática I' });
+
+    expect(requests[0]).toEqual({ sort: 'LAST_CLASS', descending: 'true', programId: '7', page: '1', size: '10' });
+    expect(screen.getByRole('columnheader', { name: /Última clase/ })).toHaveAttribute('aria-sort', 'descending');
+  });
+
+  it('sortingAColumnHeaderSendsTheSortAndKeepsItInTheUrl', async () => {
+    const requests = mockListing();
+    renderPage();
+    await screen.findByRole('link', { name: 'Ver detalle de Gómez, Lucía, Matemática I' });
+
+    await userEvent.click(screen.getByRole('button', { name: /Alumno/ }));
+
+    await waitFor(() => expect(requests.at(-1)).toMatchObject({ sort: 'STUDENT', page: '0' }));
+    expect(screen.getByTestId('location')).toHaveTextContent('sort=STUDENT');
+  });
+
+  it('filtersByProgramFromTheProgramColumnHeader', async () => {
+    const requests = mockListing();
+    renderPage();
+    await screen.findByRole('link', { name: 'Ver detalle de Gómez, Lucía, Matemática I' });
+
+    await userEvent.click(await screen.findByRole('button', { name: /Filtrar por carrera/ }));
+    await userEvent.click(await screen.findByRole('checkbox', { name: /Tecnicatura en Diseño/ }));
+
+    await waitFor(() => expect(requests.at(-1)).toMatchObject({ programId: '8', page: '0' }));
+  });
+
+  it('hasNoLooseProgramOrTermSelectorsNorStudentCount', async () => {
+    mockListing();
+    renderPage();
+    await screen.findByRole('link', { name: 'Ver detalle de Gómez, Lucía, Matemática I' });
+
+    expect(screen.queryByRole('combobox')).not.toBeInTheDocument();
+    expect(screen.queryByText('1 alumno')).not.toBeInTheDocument();
+    expect(screen.getByRole('columnheader', { name: /Carrera/ })).toBeInTheDocument();
+  });
+
+  it('opensTheStudentDetailFromTheRow', async () => {
+    mockListing();
+    renderPage();
+
+    await userEvent.click(await screen.findByText('Matemática I'));
+
+    await waitFor(() => expect(screen.getByTestId('location')).toHaveTextContent('/director/alumnos/31'));
   });
 
   it('saysNobodyIsAtRiskWhenTheListingIsEmptyWithoutFilters', async () => {
@@ -143,8 +208,6 @@ describe('AttendanceRiskListPage', () => {
         return HttpResponse.json(attendanceRiskPage([attendanceRiskItem()]));
       }),
       http.get(COUNT_URL, () => HttpResponse.json(attendanceRiskCount())),
-      http.get(`${API}/programs`, () => HttpResponse.json([])),
-      http.get(`${API}/terms`, () => HttpResponse.json([])),
     );
     renderPage();
 
@@ -153,7 +216,7 @@ describe('AttendanceRiskListPage', () => {
     failing = false;
     await userEvent.click(screen.getByRole('button', { name: 'Reintentar' }));
 
-    expect(await screen.findByRole('link', { name: 'Ver detalle de Lucía Gómez, Matemática I' })).toBeInTheDocument();
+    expect(await screen.findByRole('link', { name: 'Ver detalle de Gómez, Lucía, Matemática I' })).toBeInTheDocument();
     expect(requests.length).toBeGreaterThan(1);
   });
 
@@ -162,7 +225,7 @@ describe('AttendanceRiskListPage', () => {
     server.use(http.get(COUNT_URL, () => HttpResponse.json(errorBody('INTERNAL_ERROR'), { status: 500 })));
     renderPage();
 
-    expect(await screen.findByRole('link', { name: 'Ver detalle de Lucía Gómez, Matemática I' })).toBeInTheDocument();
+    expect(await screen.findByRole('link', { name: 'Ver detalle de Gómez, Lucía, Matemática I' })).toBeInTheDocument();
     expect(screen.getByText('No pudimos cargar los contadores. Los números aparecen cuando se recupere la conexión.')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /^Superaron el máximo/ })).toHaveTextContent('–');
   });
@@ -172,32 +235,19 @@ describe('AttendanceRiskListPage', () => {
     mockListing();
     renderPage();
 
-    const name = await screen.findByRole('link', { name: 'Ver detalle de Lucía Gómez, Matemática I' });
+    const name = await screen.findByRole('link', { name: 'Ver detalle de Gómez, Lucía, Matemática I' });
     const card = name.closest('.rounded-control');
     expect(card).not.toBeNull();
-    expect(within(card).getByText('3 de 8 clases · máx. 25 %')).toBeInTheDocument();
+    expect(within(card).getByText('3 de 8 clases · 38 % · máx. 25 %')).toBeInTheDocument();
     expect(within(card).getByText('08/09/2025')).toBeInTheDocument();
-    expect(within(card).queryByText('Inasistencias')).not.toBeInTheDocument();
-    expect(within(card).queryByText('Restantes')).not.toBeInTheDocument();
-  });
-
-  it('disablesTheSelectorsAndOffersRetryWhenTheCatalogsFail', async () => {
-    mockListing();
-    server.use(http.get(`${API}/programs`, () => HttpResponse.json(errorBody('INTERNAL_ERROR'), { status: 500 })));
-    renderPage();
-
-    expect(await screen.findByText('No pudimos cargar las carreras. Podés filtrar por período y estado.')).toBeInTheDocument();
-    expect(screen.getByRole('combobox', { name: 'Carrera' })).toBeDisabled();
-    expect(screen.getByRole('combobox', { name: 'Carrera' })).toHaveDisplayValue('No disponible');
-    expect(screen.getByRole('combobox', { name: 'Período' })).toBeEnabled();
-    expect(screen.getByRole('button', { name: 'Reintentar' })).toBeInTheDocument();
+    expect(within(card).getByText('Restantes')).toBeInTheDocument();
   });
 
   it('hasNoAccessibilityViolationsWithRows', async () => {
     mockListing();
     const { container } = renderPage();
 
-    await screen.findByRole('link', { name: 'Ver detalle de Lucía Gómez, Matemática I' });
+    await screen.findByRole('link', { name: 'Ver detalle de Gómez, Lucía, Matemática I' });
     expect(await axe(container)).toHaveNoViolations();
   });
 });

@@ -102,6 +102,7 @@ public class HistoricalPersonRecorder {
         person.setBirthDate(historical.birthDate());
         person.setPhoneNumber(historical.phone());
         person.setNationality(historical.nationality());
+        person.setLegacyFile(historical.legacyFile());
         person.setGrantSystemAccess(false);
         person.setEmailVerified(false);
         person.setPassword(null);
