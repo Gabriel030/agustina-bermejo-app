@@ -12,5 +12,6 @@ public enum ImportEntityType {
     SECTION_ENROLLMENTS,
     GRADE_ITEMS,
     ATTENDANCES,
-    GRADUATIONS
+    GRADUATIONS,
+    MIRROR_PAYERS
 }
