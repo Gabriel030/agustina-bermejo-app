@@ -1,5 +1,5 @@
 import { lazyPage } from '@/routes/lazyPage';
-import { ApprovalsTypeRedirect } from '@/features/workspace';
+import { ApprovalsTypeRedirect } from '@/features/workspace/components/ApprovalsTypeRedirect';
 import { HOOK_TRAIL, PAGE_TRAIL } from '@/routes/trails';
 const DirectorEgresoDetalle = lazyPage(() => import('@/features/graduation/pages/DirectorEgresoDetalle'), 'DirectorEgresoDetalle');
 const AdministrativoEgresosPorVerificar = lazyPage(() => import('@/features/graduation/pages/AdministrativoEgresosPorVerificar'), 'AdministrativoEgresosPorVerificar');

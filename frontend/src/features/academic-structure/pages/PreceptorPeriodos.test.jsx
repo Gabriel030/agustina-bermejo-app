@@ -57,6 +57,46 @@ describe('PreceptorPeriodos', () => {
     expect(screen.getByText('01/03/2027 → 02/07/2027')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Filtrar por Tipo' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Filtrar por Estado' })).toBeInTheDocument();
+    expect(screen.getByText(/Mostrando 1–2 de 2/)).toBeInTheDocument();
+  });
+
+  it('has a filter on every filterable column and a short search outside the table', async () => {
+    server.use(http.get(`${API}/terms`, () => HttpResponse.json(TERMS)));
+    renderApp('/preceptor/periodos');
+
+    await screen.findAllByText('Primer cuatrimestre');
+    ['Período', 'Tipo', 'Fechas', 'Estado'].forEach((name) => {
+      expect(screen.getByRole('button', { name: `Filtrar por ${name}` })).toBeInTheDocument();
+    });
+    expect(screen.getByRole('searchbox', { name: 'Buscar por período' })).toBeInTheDocument();
+    expect(screen.getByText('Calendario de cursada e inscripción.')).toBeInTheDocument();
+  });
+
+  it('searches terms by description or year', async () => {
+    server.use(http.get(`${API}/terms`, () => HttpResponse.json(TERMS)));
+    renderApp('/preceptor/periodos');
+    await screen.findAllByText('Primer cuatrimestre');
+
+    await userEvent.type(screen.getByRole('searchbox', { name: 'Buscar por período' }), 'anual');
+
+    await waitFor(() => expect(screen.queryByText('Primer cuatrimestre')).not.toBeInTheDocument());
+    expect(screen.getByText('Anual 2026')).toBeInTheDocument();
+    expect(screen.getByText(/Mostrando 1–1 de 1/)).toBeInTheDocument();
+  });
+
+  it('shows the enrollment window under the enrollment pill', async () => {
+    server.use(http.get(`${API}/terms`, () => HttpResponse.json(TERMS)));
+    renderApp('/preceptor/periodos');
+
+    expect((await screen.findAllByText('Ventana 01/02/2027 → 28/02/2027')).length).toBe(2);
+  });
+
+  it('paginates ten terms per page', async () => {
+    const many = Array.from({ length: 12 }, (_, index) => aTerm({ id: index + 1, description: `Período ${index + 1}`, year: 2000 + index }));
+    server.use(http.get(`${API}/terms`, () => HttpResponse.json(many)));
+    renderApp('/preceptor/periodos');
+
+    expect(await screen.findByText(/Mostrando 1–10 de 12/)).toBeInTheDocument();
   });
 
   it('shows an empty state with a call to create the first term', async () => {
@@ -119,6 +159,7 @@ describe('PreceptorPeriodos', () => {
     expect(await screen.findByText('Abierta (manual)')).toBeInTheDocument();
     expect(screen.getByText('Cerrada')).toBeInTheDocument();
     expect(screen.getByText('Según ventana')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Filtrar por Inscripción' })).toBeInTheDocument();
   });
 
   it('offers to remove the manual opening only when the term has an enrollment override', async () => {

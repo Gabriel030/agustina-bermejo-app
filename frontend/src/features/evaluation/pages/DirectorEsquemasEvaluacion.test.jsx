@@ -17,6 +17,10 @@ function mockearEsquemas() {
   server.use(http.get(`${API}/evaluation-schemes`, () => HttpResponse.json(ESQUEMAS)));
 }
 
+async function openNewScheme(user) {
+  await user.click(await screen.findByRole('button', { name: 'Nuevo esquema' }));
+}
+
 function mockCreateScheme(capture) {
   server.use(
     http.post(`${API}/evaluation-schemes`, async ({ request }) => {
@@ -34,6 +38,7 @@ describe('DirectorEsquemasEvaluacion', () => {
     const user = userEvent.setup();
     renderWithProviders(<DirectorEsquemasEvaluacion />);
 
+    await openNewScheme(user);
     await user.type(await screen.findByLabelText('Nombre (opcional)'), 'Reglamento 2027');
     const courseworkGroup = screen.getByText('Cantidad de TPs').parentElement;
     await user.click(within(courseworkGroup).getByRole('button', { name: '2' }));
@@ -59,6 +64,7 @@ describe('DirectorEsquemasEvaluacion', () => {
     const user = userEvent.setup();
     renderWithProviders(<DirectorEsquemasEvaluacion />);
 
+    await openNewScheme(user);
     const approval = await screen.findByLabelText('Nota mínima para aprobar el final');
     await user.clear(approval);
     await user.type(approval, '15');
@@ -72,6 +78,7 @@ describe('DirectorEsquemasEvaluacion', () => {
     const user = userEvent.setup();
     renderWithProviders(<DirectorEsquemasEvaluacion />);
 
+    await openNewScheme(user);
     const promotion = await screen.findByLabelText('Nota mínima de parcial para promocionar');
     await user.clear(promotion);
     await user.type(promotion, '3');
@@ -87,6 +94,7 @@ describe('DirectorEsquemasEvaluacion', () => {
     const user = userEvent.setup();
     renderWithProviders(<DirectorEsquemasEvaluacion />);
 
+    await openNewScheme(user);
     await user.click(await screen.findByRole('button', { name: 'Sin final' }));
     expect(screen.queryByLabelText('Nota mínima de parcial para promocionar')).not.toBeInTheDocument();
     expect(screen.getByLabelText('Nota mínima de parcial para aprobar')).toBeInTheDocument();
@@ -105,6 +113,7 @@ describe('DirectorEsquemasEvaluacion', () => {
     const user = userEvent.setup();
     renderWithProviders(<DirectorEsquemasEvaluacion />);
 
+    await openNewScheme(user);
     await user.click(await screen.findByRole('button', { name: 'Final obligatorio' }));
     expect(screen.getByText('Con final obligatorio la materia no puede ser promocional.')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Crear esquema' }));
@@ -119,19 +128,20 @@ describe('DirectorEsquemasEvaluacion', () => {
     const user = userEvent.setup();
     renderWithProviders(<DirectorEsquemasEvaluacion />);
 
+    await openNewScheme(user);
     await user.click(await screen.findByLabelText('Partir de un esquema existente (opcional)'));
     await user.click(await screen.findByRole('option', { name: 'Promocional' }));
 
     expect(screen.getByLabelText('Nota mínima de parcial para promocionar')).toHaveValue(8);
   });
 
-  it('un esquema editable se puede editar y se guarda con PUT', async () => {
+  it('editsAnUnusedSchemeAndSavesItWithPut', async () => {
     mockearEsquemas();
-    let enviado;
+    let sent;
     server.use(
       http.put(`${API}/evaluation-schemes/5`, async ({ request }) => {
-        enviado = await request.json();
-        return HttpResponse.json({ id: 5, ...enviado, inUse: false });
+        sent = await request.json();
+        return HttpResponse.json({ id: 5, ...sent, inUse: false });
       }),
     );
     const user = userEvent.setup();
@@ -139,15 +149,63 @@ describe('DirectorEsquemasEvaluacion', () => {
 
     await user.click(await screen.findByRole('button', { name: 'Editar Reglamento borrador' }));
     expect(screen.getByText('Editar esquema')).toBeInTheDocument();
-    const nombre = screen.getByLabelText('Nombre (opcional)');
-    await user.clear(nombre);
-    await user.type(nombre, 'Reglamento 2027');
+    const name = screen.getByLabelText('Nombre (opcional)');
+    await user.clear(name);
+    await user.type(name, 'Reglamento 2027');
     await user.click(screen.getByRole('button', { name: 'Guardar cambios' }));
 
-    await screen.findByText('Nuevo esquema');
-    expect(enviado.name).toBe('Reglamento 2027');
-    expect(enviado.examCountExpected).toBe(3);
+    await waitFor(() => expect(screen.queryByText('Editar esquema')).not.toBeInTheDocument());
+    expect(sent.name).toBe('Reglamento 2027');
+    expect(sent.examCountExpected).toBe(3);
     expect(screen.queryByRole('button', { name: 'Editar Promocional' })).not.toBeInTheDocument();
+  });
+
+  it('showsNoFormUntilNewSchemeIsPressedAndClosesItAfterSaving', async () => {
+    mockearEsquemas();
+    mockCreateScheme({});
+    const user = userEvent.setup();
+    renderWithProviders(<DirectorEsquemasEvaluacion />);
+
+    await screen.findByText('Reglamento borrador');
+    expect(screen.queryByLabelText('Nombre (opcional)')).not.toBeInTheDocument();
+    await openNewScheme(user);
+    expect(await screen.findByLabelText('Nombre (opcional)')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Crear esquema' }));
+
+    await waitFor(() => expect(screen.queryByLabelText('Nombre (opcional)')).not.toBeInTheDocument());
+  });
+
+  it('duplicatesAnInUseSchemeIntoThePreloadedPanelAndCreatesANewOne', async () => {
+    mockearEsquemas();
+    const sent = {};
+    mockCreateScheme(sent);
+    const user = userEvent.setup();
+    renderWithProviders(<DirectorEsquemasEvaluacion />);
+
+    await user.click(await screen.findByRole('button', { name: 'Duplicar Promocional' }));
+
+    expect(screen.getByRole('heading', { name: 'Nuevo esquema' })).toBeInTheDocument();
+    expect(screen.getByLabelText('Nombre (opcional)')).toHaveValue('Promocional (copia)');
+    expect(screen.getByLabelText('Nota mínima de parcial para promocionar')).toHaveValue(8);
+    await user.click(screen.getByRole('button', { name: 'Crear esquema' }));
+
+    await waitFor(() => expect(sent.body).toBeDefined());
+    expect(sent.body.name).toBe('Promocional (copia)');
+    expect(sent.body.promotionMinGrade).toBe(8);
+  });
+
+  it('listsSchemesInATableWithRangeFooterAndSearch', async () => {
+    mockearEsquemas();
+    const user = userEvent.setup();
+    renderWithProviders(<DirectorEsquemasEvaluacion />);
+
+    expect(await screen.findByText(/Mostrando 1–2 de 2/)).toBeInTheDocument();
+    expect(screen.getByText('En uso')).toBeInTheDocument();
+    expect(screen.getByText('Sin uso')).toBeInTheDocument();
+    await user.type(screen.getByRole('searchbox', { name: 'Buscar esquema' }), 'borrador');
+
+    await waitFor(() => expect(screen.queryByText('Promocional')).not.toBeInTheDocument());
+    expect(screen.getByText('Reglamento borrador')).toBeInTheDocument();
   });
 });
 

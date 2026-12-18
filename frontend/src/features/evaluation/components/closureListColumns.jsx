@@ -27,6 +27,14 @@ export function buildClosureListColumns(role, from) {
       ),
     },
     {
+      id: 'term',
+      header: 'Término',
+      enableSorting: false,
+      accessorFn: (item) => String(item.termId),
+      meta: { filterable: true, filterSingle: true, filterTitle: 'término', keepOrder: true, headerClassName: 'w-[16%]' },
+      cell: ({ row }) => <span className="text-ink-soft">{row.original.termLabel ?? '—'}</span>,
+    },
+    {
       id: 'instructor',
       header: 'Docente',
       enableSorting: false,
@@ -37,14 +45,6 @@ export function buildClosureListColumns(role, from) {
           {firstInstructorLabel(row.original.instructorNames)}
         </span>
       ),
-    },
-    {
-      id: 'term',
-      header: 'Término',
-      enableSorting: false,
-      accessorFn: (item) => String(item.termId),
-      meta: { filterable: true, filterSingle: true, filterTitle: 'término', keepOrder: true, headerClassName: 'w-[16%]' },
-      cell: ({ row }) => <span className="text-ink-soft">{row.original.termLabel ?? '—'}</span>,
     },
     {
       id: 'students',

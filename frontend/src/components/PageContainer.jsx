@@ -12,7 +12,7 @@ export function PageContainer({ children, className, title, titleHelp, descripti
       {back && <BackLink to={back.to} label={back.label} />}
       {breadcrumb?.length > 1 && <Breadcrumb items={breadcrumb} />}
       {(title || description || action) && (
-        <div className="flex flex-wrap items-start justify-between gap-3 sm:items-center">
+        <div className="flex flex-wrap items-start justify-between gap-3">
           {(title || description) && (
             <div className="flex min-w-0 flex-col gap-0.5">
               {title && titleHelp ? (

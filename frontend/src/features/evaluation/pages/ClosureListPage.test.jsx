@@ -45,7 +45,7 @@ describe('ClosureListPage', () => {
     mockClosureList(server, () => closureListPage(threeItems()));
     renderList();
 
-    expect(await screen.findByText('Comisiones listas para cerrar y las que todavía tienen notas pendientes.')).toBeInTheDocument();
+    expect(await screen.findByText('Notas finales de cada comisión: revisalas y aprobá el cierre.')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Qué es esta pantalla' })).not.toBeInTheDocument();
   });
 

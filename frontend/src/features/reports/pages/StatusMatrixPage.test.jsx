@@ -67,6 +67,18 @@ describe('StatusMatrixPage', () => {
     expect(screen.queryByRole('table')).not.toBeInTheDocument();
   });
 
+  it('groups the filters under a Parámetros card and keeps the search outside of it', async () => {
+    renderPage();
+    await screen.findByText('Acosta, Lucía');
+
+    const parameters = screen.getByRole('heading', { name: 'Parámetros' }).closest('div[class*="rounded"]');
+    expect(within(parameters).getByLabelText('Carrera')).toBeInTheDocument();
+    expect(within(parameters).getByLabelText('Año de ingreso')).toBeInTheDocument();
+    expect(within(parameters).queryByRole('searchbox')).not.toBeInTheDocument();
+    expect(screen.getByRole('searchbox', { name: 'Buscar alumno' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Firmantes del reporte|Ver firmantes del reporte/ })).toBeInTheDocument();
+  });
+
   it('draws one column per subject and a text status pill in every cell', async () => {
     renderPage();
 
@@ -92,7 +104,7 @@ describe('StatusMatrixPage', () => {
     renderPage();
     await screen.findByText('Acosta, Lucía');
 
-    await user.click(screen.getByRole('checkbox', { name: 'Finales pendientes' }));
+    await user.click(screen.getByRole('button', { name: 'Finales pendientes' }));
 
     await waitFor(() => expect(requested.searchParams.get('pendingFinals')).toBe('true'));
     expect(requested.searchParams.get('planId')).toBe('12');
@@ -128,7 +140,7 @@ describe('StatusMatrixPage', () => {
     renderPage();
     await screen.findByText('Acosta, Lucía');
 
-    await user.click(screen.getByRole('checkbox', { name: 'Finales pendientes' }));
+    await user.click(screen.getByRole('button', { name: 'Finales pendientes' }));
     await user.click(await screen.findByRole('button', { name: 'Limpiar filtros' }));
 
     expect(await screen.findByText('Acosta, Lucía')).toBeInTheDocument();

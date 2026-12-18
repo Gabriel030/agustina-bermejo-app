@@ -1,39 +1,45 @@
 import { describe, expect, it } from 'vitest';
 import {
+  attendanceRiskAbsenceSummary,
   attendanceRiskListQuery,
+  attendanceRiskStudentLabel,
   formatAbsencePercent,
   formatDocumentNumber,
   readAttendanceRiskFilters,
 } from './attendanceRiskList';
 
 describe('attendanceRiskList', () => {
-  it('readsEmptyFiltersAsTheFirstUnfilteredPage', () => {
-    expect(readAttendanceRiskFilters(new URLSearchParams())).toEqual({ programId: '', termId: '', status: null, page: 1 });
+  it('readsNoStatusWhenTheUrlHasNone', () => {
+    expect(readAttendanceRiskFilters(new URLSearchParams())).toEqual({ status: null });
   });
 
-  it('ignoresAnUnknownStatusAndAnInvalidPage', () => {
-    expect(readAttendanceRiskFilters(new URLSearchParams('status=ANY&page=-3'))).toMatchObject({ status: null, page: 1 });
+  it('ignoresAnUnknownStatus', () => {
+    expect(readAttendanceRiskFilters(new URLSearchParams('status=ANY'))).toEqual({ status: null });
   });
 
-  it('readsTheStatusAndThePageFromTheUrl', () => {
-    expect(readAttendanceRiskFilters(new URLSearchParams('status=NEAR_LIMIT&page=3&termId=5'))).toMatchObject({
-      status: 'NEAR_LIMIT',
-      page: 3,
-      termId: '5',
-    });
+  it('readsTheStatusFromTheUrl', () => {
+    expect(readAttendanceRiskFilters(new URLSearchParams('status=NEAR_LIMIT&termId=5'))).toEqual({ status: 'NEAR_LIMIT' });
   });
 
-  it('sendsZeroBasedPagesWithTheServerPageSize', () => {
-    const query = new URLSearchParams(attendanceRiskListQuery({ programId: '7', termId: '', status: 'FREE', page: 3 }));
+  it('asksForTheMaximumPageSizeWithZeroBasedPages', () => {
+    const query = new URLSearchParams(attendanceRiskListQuery({ status: 'FREE', page: 2 }));
     expect(query.get('page')).toBe('2');
-    expect(query.get('size')).toBe('20');
+    expect(query.get('size')).toBe('100');
     expect(query.get('status')).toBe('FREE');
-    expect(query.get('programId')).toBe('7');
-    expect(query.has('termId')).toBe(false);
   });
 
   it('leavesTheStatusOutWhenNoChipIsPressed', () => {
-    expect(new URLSearchParams(attendanceRiskListQuery({ status: null, page: 1 })).has('status')).toBe(false);
+    expect(new URLSearchParams(attendanceRiskListQuery({ status: null, page: 0 })).has('status')).toBe(false);
+  });
+
+  it('writesTheStudentAsLastNameCommaFirstName', () => {
+    expect(attendanceRiskStudentLabel({ firstName: 'Lucía', lastName: 'Gómez' })).toBe('Gómez, Lucía');
+  });
+
+  it('summarizesTheAbsencesWithClassesPercentAndMaximum', () => {
+    expect(attendanceRiskAbsenceSummary({ countableAbsences: 5, classesHeld: 12, absencePercent: 41.7, maxAbsencePercent: 25 })).toBe(
+      '5 de 12 clases · 42 % · máx. 25 %',
+    );
   });
 
   it('showsAbsencePercentagesWithoutDecimals', () => {
