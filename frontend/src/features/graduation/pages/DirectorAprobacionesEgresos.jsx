@@ -1,6 +1,6 @@
 import { StatusPill } from '@/components/StatusPill';
 import { BandejaTramites } from '@/components/BandejaTramites';
-import { useEgresosPendientes, useHistorialEgresos } from '@/features/graduation/hooks/useGraduation';
+import { useEgresosEnBandejaDelDirector, useHistorialEgresos } from '@/features/graduation/hooks/useGraduation';
 import { ESTADO_TRAMITE_LABEL } from '@/lib/aprobaciones';
 
 function getRowPath(graduation) {
@@ -19,6 +19,9 @@ function getRowDetail(graduation) {
 }
 
 function renderStatus(graduation) {
+  if (graduation.status === 'REQUESTED') {
+    return <StatusPill tone="neutral">Esperando verificación de deuda</StatusPill>;
+  }
   const pill = ESTADO_TRAMITE_LABEL[graduation.status] ?? { label: graduation.status, tone: 'neutral' };
   return <StatusPill tone={pill.tone}>{pill.label}</StatusPill>;
 }
@@ -37,8 +40,8 @@ export function DirectorAprobacionesEgresos({ embedded = false }) {
     <BandejaTramites
       embedded={embedded}
       title="Egresos"
-      description="Solicitudes de egreso que esperan tu decisión."
-      usePendingList={useEgresosPendientes}
+      description="Solicitudes de egreso. Las que esperan verificación de deuda todavía no se pueden aprobar."
+      usePendingList={useEgresosEnBandejaDelDirector}
       useHistoryList={useHistorialEgresos}
       getRowPath={getRowPath}
       getRowTitle={getRowTitle}

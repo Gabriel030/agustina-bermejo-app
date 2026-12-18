@@ -149,6 +149,7 @@ describe('DataImportListPage', () => {
     ]);
     renderList();
     await screen.findByText('personas.csv');
+    expect(screen.getByPlaceholderText('Buscar por plantilla o archivo')).toBeInTheDocument();
 
     await userEvent.type(screen.getByRole('searchbox'), 'carreras');
 

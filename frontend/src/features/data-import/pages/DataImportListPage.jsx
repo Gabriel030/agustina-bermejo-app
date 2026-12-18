@@ -131,7 +131,7 @@ export function DataImportListPage() {
           search={search}
           onSearchChange={setSearch}
           searchLabel="Buscar importaciones"
-          searchPlaceholder="Buscar plantilla o archivo"
+          searchPlaceholder="Buscar por plantilla o archivo"
         />
         <DataTable
           columns={COLUMNS}
