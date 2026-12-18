@@ -47,7 +47,7 @@ function capture(method, path, response) {
 }
 
 async function openSignatory(user, name) {
-  await user.click(await screen.findByRole('button', { name: new RegExp(name) }));
+  await user.click(await screen.findByRole('button', { name }));
 }
 
 function pngFile(overrides = {}) {
@@ -69,6 +69,17 @@ describe('CertificateSignatories', () => {
     expect(screen.getByText('Mg. Ricardo Paz')).toBeInTheDocument();
     expect(screen.getAllByText('Activo')).toHaveLength(3);
     expect(screen.getAllByText('Inactivo')).toHaveLength(1);
+  });
+
+  it('filters the table with the search box by name or role', async () => {
+    const user = userEvent.setup();
+    renderPage();
+
+    await screen.findByText('Dra. Lucía Fernández');
+    await user.type(screen.getByRole('searchbox', { name: 'Buscar por nombre o cargo' }), 'Ricardo');
+
+    await waitFor(() => expect(screen.queryByText('Dra. Lucía Fernández')).not.toBeInTheDocument());
+    expect(screen.getByText('Mg. Ricardo Paz')).toBeInTheDocument();
   });
 
   it('requests the signature only when a signatory is opened', async () => {
@@ -254,9 +265,7 @@ describe('CertificateSignatories', () => {
       HttpResponse.json(signatoryDetail({ id: Number(params.id), active: false })),
     );
     renderPage();
-    await openSignatory(user, 'Dra. Lucía Fernández');
-
-    await user.click(await screen.findByRole('button', { name: 'Desactivar' }));
+    await user.click(await screen.findByRole('button', { name: 'Desactivar a Dra. Lucía Fernández' }));
     const dialog = await screen.findByRole('alertdialog');
     expect(within(dialog).getByText(/Está elegido en plantillas/)).toBeInTheDocument();
     expect(calls).toHaveLength(0);
@@ -271,9 +280,7 @@ describe('CertificateSignatories', () => {
     const user = userEvent.setup();
     const calls = capture('post', '/certificate-signatories/:id/deactivate');
     renderPage();
-    await openSignatory(user, 'Dra. Lucía Fernández');
-
-    await user.click(await screen.findByRole('button', { name: 'Desactivar' }));
+    await user.click(await screen.findByRole('button', { name: 'Desactivar a Dra. Lucía Fernández' }));
     await user.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Cancelar' }));
 
     await waitFor(() => expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument());
@@ -286,9 +293,7 @@ describe('CertificateSignatories', () => {
       HttpResponse.json(signatoryDetail({ id: Number(params.id), active: true })),
     );
     renderPage();
-    await openSignatory(user, 'Mg. Ricardo Paz');
-
-    await user.click(await screen.findByRole('button', { name: 'Activar' }));
+    await user.click(await screen.findByRole('button', { name: 'Activar a Mg. Ricardo Paz' }));
 
     await waitFor(() => expect(calls).toHaveLength(1));
     expect(calls[0].params.id).toBe('4');
@@ -355,11 +360,12 @@ describe('CertificateSignatories', () => {
 
     expect(await screen.findByText(/Solo lectura/)).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Nuevo firmante' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /^(Desactivar|Activar) a / })).not.toBeInTheDocument();
     await openSignatory(user, 'Dra. Lucía Fernández');
     expect(await screen.findByAltText('Firma de Dra. Lucía Fernández')).toBeInTheDocument();
     expect(screen.getByLabelText('Nombre y apellido')).toHaveAttribute('readonly');
     screen.getAllByRole('checkbox').forEach((box) => expect(box).toBeDisabled());
-    ['Guardar cambios', 'Desactivar', 'Activar', 'Subir firma', 'Reemplazar firma', 'Quitar firma', 'Cancelar'].forEach((name) =>
+    ['Guardar cambios', 'Subir firma', 'Reemplazar firma', 'Quitar firma', 'Cancelar'].forEach((name) =>
       expect(screen.queryByRole('button', { name })).not.toBeInTheDocument(),
     );
     expect(screen.queryByLabelText('Archivo de firma')).not.toBeInTheDocument();
@@ -371,9 +377,9 @@ describe('CertificateSignatories', () => {
 
     expect(await screen.findByRole('button', { name: 'Nuevo firmante' })).toBeInTheDocument();
     expect(screen.queryByText(/Solo lectura/)).not.toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: 'Desactivar a Dra. Lucía Fernández' })).toBeInTheDocument();
     await openSignatory(user, 'Dra. Lucía Fernández');
     expect(await screen.findByRole('button', { name: 'Guardar cambios' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Desactivar' })).toBeInTheDocument();
   });
 
   it('shows the domain message when saving a change returns 404', async () => {
@@ -392,8 +398,7 @@ describe('CertificateSignatories', () => {
     const user = userEvent.setup();
     server.use(http.post(`${API}/certificate-signatories/:id/deactivate`, () => HttpResponse.json(errorBody('SIGNATORY_INACTIVE'), { status: 409 })));
     renderPage();
-    await openSignatory(user, 'Dra. Lucía Fernández');
-    await user.click(await screen.findByRole('button', { name: 'Desactivar' }));
+    await user.click(await screen.findByRole('button', { name: 'Desactivar a Dra. Lucía Fernández' }));
     await user.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Desactivar firmante' }));
 
     expect(await screen.findByText('El firmante está inactivo: activalo o elegí otro.')).toBeInTheDocument();
