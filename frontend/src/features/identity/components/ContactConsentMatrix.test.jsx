@@ -106,11 +106,13 @@ describe('ContactConsentMatrix', () => {
     expect(await screen.findByText(/La cobranza y los avisos obligatorios siguen llegando/)).toBeInTheDocument();
   });
 
-  it('promotional switch is disabled', async () => {
+  it('promotional switch is enabled and starts off without consent', async () => {
     mockConsents();
     renderWithProviders(<ContactConsentMatrix />);
 
-    expect(await screen.findByRole('switch', { name: /Correo — Promocional/ })).toBeDisabled();
-    expect(screen.getByRole('switch', { name: /WhatsApp — Promocional/ })).toBeDisabled();
+    const email = await screen.findByRole('switch', { name: /Correo — Promocional/ });
+    expect(email).toBeEnabled();
+    expect(email).not.toBeChecked();
+    expect(screen.getByRole('switch', { name: /WhatsApp — Promocional/ })).toBeEnabled();
   });
 });

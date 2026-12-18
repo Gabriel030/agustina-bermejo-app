@@ -568,7 +568,7 @@ el enlace `/baja`, el cupo diario y que el correo no caiga en spam. Antes de est
 ningún masivo a personas reales.
 
 Alcance: solo correo masivo institucional. No prueba WhatsApp, no prueba avisos promocionales
-(con `app.consent.promotional-enabled=false` no hay consentimiento promocional) y no prueba el
+(el consentimiento promocional se habilita con `app.consent.promotional-enabled`, activo por defecto) y no prueba el
 tratamiento automático de rebotes y quejas (no existe; los rebotes se miran en el panel de Brevo).
 
 ### Antes de empezar (lo prepara Gabriel, en Brevo)

@@ -21038,6 +21038,10 @@
       },
       "SubjectResponse" : {
         "properties" : {
+          "activeSectionCount" : {
+            "format" : "int64",
+            "type" : [ "integer", "null" ]
+          },
           "code" : {
             "type" : "string"
           },
@@ -21073,6 +21077,12 @@
           },
           "periodType" : {
             "type" : [ "string", "null" ]
+          },
+          "programNames" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : [ "array", "null" ]
           },
           "rejectionReason" : {
             "type" : [ "string", "null" ]
