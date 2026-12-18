@@ -126,7 +126,6 @@ export const PROCEDURE_ELIGIBILITY_BY_TYPE = {
 export const REGULAR_CERTIFICATE_ELIGIBILITY = {
   kind: 'PROGRAM',
   enrollmentId: 41,
-  regular: true,
   institutionallyRegular: true,
   attendanceControlled: false,
   billingMode: 'COMPLETE',

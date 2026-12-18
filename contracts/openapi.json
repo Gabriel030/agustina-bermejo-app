@@ -16267,11 +16267,6 @@
           "elegibleParaCompletar" : {
             "type" : "boolean"
           },
-          "esRegular" : {
-            "deprecated" : true,
-            "description" : "Usar hasActiveCoursework",
-            "type" : "boolean"
-          },
           "gruposElectivos" : {
             "items" : {
               "$ref" : "#/components/schemas/ElectiveGroupProgressResponse"
@@ -16295,7 +16290,7 @@
             "type" : "number"
           }
         },
-        "required" : [ "creditosAcumulados", "creditosRequeridos", "elegibleParaCompletar", "esRegular", "gruposElectivos", "obligatoriasPendientes", "programEnrollmentId", "promedioGeneral" ],
+        "required" : [ "creditosAcumulados", "creditosRequeridos", "elegibleParaCompletar", "gruposElectivos", "obligatoriasPendientes", "programEnrollmentId", "promedioGeneral" ],
         "type" : "object"
       },
       "ProgramResponse" : {
@@ -18063,14 +18058,9 @@
               "type" : "string"
             },
             "type" : "array"
-          },
-          "regular" : {
-            "deprecated" : true,
-            "description" : "Usar institutionallyRegular",
-            "type" : "boolean"
           }
         },
-        "required" : [ "attendanceControlled", "billingMode", "enrollmentId", "kind", "reasons", "regular" ],
+        "required" : [ "attendanceControlled", "billingMode", "enrollmentId", "kind", "reasons" ],
         "type" : "object"
       },
       "ReissueGraduationCertificateRequest" : {

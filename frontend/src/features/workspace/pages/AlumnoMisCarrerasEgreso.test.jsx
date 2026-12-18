@@ -14,7 +14,6 @@ const API = 'http://localhost:8080';
 const REGULAR_STUDENT = {
   kind: 'PROGRAM',
   enrollmentId: 5,
-  regular: true,
   reasons: [],
   attendanceControlled: true,
   billingMode: 'FULL',
@@ -57,7 +56,6 @@ function mockEgreso({ own = ownRequest(), post } = {}) {
         obligatoriasPendientes: [],
         gruposElectivos: [],
         elegibleParaCompletar: false,
-        esRegular: true,
         promedioGeneral: 8.1,
       }),
     ),
