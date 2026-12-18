@@ -4419,6 +4419,14 @@
             "format" : "int64",
             "type" : "integer"
           },
+          "includesImportedData" : {
+            "description" : "La cohorte incluye inscripciones de alumnos importados del legajo anterior",
+            "type" : "boolean"
+          },
+          "insufficientData" : {
+            "description" : "La cohorte tiene menos inscripciones que el mínimo para mostrar tasas confiables",
+            "type" : "boolean"
+          },
           "otherWithdrawn" : {
             "format" : "int64",
             "type" : "integer"
@@ -4437,7 +4445,7 @@
             "type" : "number"
           }
         },
-        "required" : [ "active", "cohortCode", "cohortId", "droppedOut", "enrolled", "graduated", "otherWithdrawn", "programId", "programName" ],
+        "required" : [ "active", "cohortCode", "cohortId", "droppedOut", "enrolled", "graduated", "includesImportedData", "insufficientData", "otherWithdrawn", "programId", "programName" ],
         "type" : "object"
       },
       "CohortRetentionResponse" : {
@@ -4650,6 +4658,10 @@
           "folio" : {
             "type" : [ "string", "null" ]
           },
+          "gradedCount" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
           "instructorNames" : {
             "items" : {
               "type" : "string"
@@ -4709,7 +4721,7 @@
             "type" : [ "integer", "null" ]
           }
         },
-        "required" : [ "instructorNames", "sectionId", "sectionKind", "sectionName", "status", "statusFact", "studentCount", "subjectName", "termId" ],
+        "required" : [ "gradedCount", "instructorNames", "sectionId", "sectionKind", "sectionName", "status", "statusFact", "studentCount", "subjectName", "termId" ],
         "type" : "object"
       },
       "CommissionClosurePageResponse" : {
@@ -25088,7 +25100,7 @@
     },
     "/analytics/cohort-retention" : {
       "get" : {
-        "description" : "Una fila por cohorte, de la más reciente a la más antigua. Cada inscripción a la carrera cae en un solo resultado: graduated (inscripción completada), droppedOut (baja del alumno con motivo ABANDONO, o inscripción activa sin cursar en los dos últimos períodos cerrados ni en uno vigente), otherWithdrawn (otra baja) o active. retentionPercent = (enrolled - droppedOut) / enrolled, en puntos; null si la cohorte no tiene inscripciones.",
+        "description" : "Una fila por cohorte, de la más reciente a la más antigua. Cada inscripción a la carrera cae en un solo resultado: graduated (inscripción completada), droppedOut (baja del alumno con motivo ABANDONO, o inscripción activa sin cursar en los dos últimos períodos cerrados ni en uno vigente), otherWithdrawn (otra baja) o active. retentionPercent = (enrolled - droppedOut) / enrolled, en puntos; null si la cohorte no tiene inscripciones. includesImportedData indica que alguna inscripción pertenece a un alumno importado del legajo anterior; insufficientData, que la cohorte tiene menos de 10 inscripciones y sus tasas no son confiables.",
         "operationId" : "CohortRetentionAnalytics_readCohortRetention",
         "parameters" : [ {
           "in" : "query",
