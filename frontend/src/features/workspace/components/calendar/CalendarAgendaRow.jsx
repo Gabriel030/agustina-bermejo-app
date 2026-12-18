@@ -33,13 +33,13 @@ export function CalendarAgendaRow({ event, onSelectEvent, stacked = false }) {
         )}
       </span>
       <span className="flex min-w-0 flex-col">
-        <span className="flex min-w-0 items-center gap-1.5 text-size-14 font-medium text-ink">
+        <span className="flex min-w-0 items-start gap-1.5 text-size-14 font-medium text-ink">
           <span aria-hidden="true" className={cn('shrink-0', meta.tone)}>
             {meta.glyph}
           </span>
-          <span className={cn('truncate', isCanceled(event) && 'line-through')}>{event.title}</span>
+          <span className={cn('min-w-0 whitespace-normal wrap-break-word', isCanceled(event) && 'line-through')}>{event.title}</span>
         </span>
-        {place && <span className="truncate text-size-12 text-ink-soft">{place}</span>}
+        {place && <span className="whitespace-normal wrap-break-word text-size-12 text-ink-soft">{place}</span>}
       </span>
       <StatusPill tone={pill.tone} className={cn('col-start-2', !stacked && 'sm:col-start-3')}>
         {pill.label}

@@ -45,7 +45,7 @@ describe('AlumnoPagarSeleccion', () => {
 
     expect(await screen.findByText('Cuota mensual · sep 2026')).toBeInTheDocument();
     expect(screen.getByText('Beca')).toBeInTheDocument();
-    expect(screen.getByText('− $ 24.000,00')).toBeInTheDocument();
+    expect(screen.getByText('− $ 24.000')).toBeInTheDocument();
     expect(screen.getByText('Transferencia bancaria')).toBeInTheDocument();
   });
 

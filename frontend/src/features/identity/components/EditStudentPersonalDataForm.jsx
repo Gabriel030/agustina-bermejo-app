@@ -95,20 +95,20 @@ export function EditStudentPersonalDataForm({ legajo, readOnlyFields, onClose })
     <form noValidate onSubmit={handleSubmit(submit)} className="flex flex-col gap-4">
       <h3 className="text-size-11 font-semibold uppercase tracking-wider text-ink-faint">Información personal</h3>
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        <FormField id="edit-first-name" label="Nombre" required error={errors.firstName?.message}>
+        <FormField id="edit-first-name" label="Nombre" error={errors.firstName?.message}>
           <Input {...register('firstName')} {...fieldProps('edit-first-name', errors.firstName, true)} />
         </FormField>
-        <FormField id="edit-last-name" label="Apellido" required error={errors.lastName?.message}>
+        <FormField id="edit-last-name" label="Apellido" error={errors.lastName?.message}>
           <Input {...register('lastName')} {...fieldProps('edit-last-name', errors.lastName, true)} />
         </FormField>
         <ReadOnlyField label="Legajo" value={readOnlyFields.legajo} />
-        <FormField id="edit-document-number" label="DNI" required error={errors.documentNumber?.message}>
+        <FormField id="edit-document-number" label="DNI" error={errors.documentNumber?.message}>
           <Input {...register('documentNumber')} {...fieldProps('edit-document-number', errors.documentNumber, true)} />
         </FormField>
-        <FormField id="edit-birth-date" label="Fecha de nacimiento" error={errors.birthDate?.message}>
+        <FormField id="edit-birth-date" label="Fecha de nacimiento" optional error={errors.birthDate?.message}>
           <Input type="date" {...register('birthDate')} {...fieldProps('edit-birth-date', errors.birthDate, false)} />
         </FormField>
-        <FormField id="edit-sex" label="Sexo / Género" error={errors.sex?.message}>
+        <FormField id="edit-sex" label="Sexo / Género" optional error={errors.sex?.message}>
           <NativeSelect {...register('sex')} id="edit-sex">
             <option value="">Sin especificar</option>
             {Object.entries(SEX_LABEL).map(([value, label]) => (
@@ -118,16 +118,15 @@ export function EditStudentPersonalDataForm({ legajo, readOnlyFields, onClose })
             ))}
           </NativeSelect>
         </FormField>
-        <FormField id="edit-nationality" label="Nacionalidad" error={errors.nationality?.message}>
+        <FormField id="edit-nationality" label="Nacionalidad" optional error={errors.nationality?.message}>
           <Input {...register('nationality')} {...fieldProps('edit-nationality', errors.nationality, false)} />
         </FormField>
-        <FormField id="edit-phone" label="Teléfono" error={errors.phone?.message}>
+        <FormField id="edit-phone" label="Teléfono" optional error={errors.phone?.message}>
           <Input type="tel" {...register('phone')} {...fieldProps('edit-phone', errors.phone, false)} />
         </FormField>
         <FormField
           id="edit-email"
           label="Email"
-          required
           error={errors.email?.message}
           hint={emailLocked ? 'Esta cuenta inicia sesión con Google: el email no se edita por acá.' : undefined}
         >

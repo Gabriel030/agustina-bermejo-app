@@ -43,8 +43,8 @@ describe('fee simulator labels', () => {
   });
 
   it('marksPositiveDiscountAmountsWithAMinusSignAndKeepsZeroPlain', () => {
-    expect(formatDiscountAmount({ amount: '8000.00', currency: 'ARS' })).toMatch(/^− \$\s8\.000,00$/);
-    expect(formatDiscountAmount({ amount: '0.00', currency: 'ARS' })).toMatch(/^\$\s0,00$/);
+    expect(formatDiscountAmount({ amount: '8000.00', currency: 'ARS' })).toMatch(/^− \$\s8\.000$/);
+    expect(formatDiscountAmount({ amount: '0.00', currency: 'ARS' })).toMatch(/^\$\s0$/);
   });
 
   it('titlesTheResultWithThePeriodAndTheStudentName', () => {

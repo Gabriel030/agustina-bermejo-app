@@ -115,7 +115,7 @@ function CarreraEditarDatosForm({ id, program }) {
     >
       <div className="flex flex-col gap-4">
         <Card className="flex flex-col gap-5 p-6">
-          <FormField id="program-name" label="Nombre" required error={errors.name}>
+          <FormField id="program-name" label="Nombre" error={errors.name}>
             <Input
               {...fieldProps('program-name', errors.name, true)}
               value={name}
@@ -124,7 +124,7 @@ function CarreraEditarDatosForm({ id, program }) {
           </FormField>
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <FormField id="program-years" label="Duración (años)" required error={errors.totalYears}>
+            <FormField id="program-years" label="Duración (años)" error={errors.totalYears}>
               <Input
                 {...fieldProps('program-years', errors.totalYears, true)}
                 type="number"
@@ -134,7 +134,7 @@ function CarreraEditarDatosForm({ id, program }) {
                 onChange={(e) => setTotalYears(e.target.value)}
               />
             </FormField>
-            <FormField id="program-credits" label="Créditos requeridos" error={errors.totalCreditsRequired}>
+            <FormField id="program-credits" label="Créditos requeridos" optional error={errors.totalCreditsRequired}>
               <Input
                 {...fieldProps('program-credits', errors.totalCreditsRequired)}
                 type="number"
@@ -156,7 +156,7 @@ function CarreraEditarDatosForm({ id, program }) {
             />
           </div>
 
-          <FormField id="program-hours" label="Horas requeridas" error={errors.totalHoursRequired}>
+          <FormField id="program-hours" label="Horas requeridas" optional error={errors.totalHoursRequired}>
             <Input
               {...fieldProps('program-hours', errors.totalHoursRequired)}
               type="number"
@@ -166,7 +166,7 @@ function CarreraEditarDatosForm({ id, program }) {
             />
           </FormField>
 
-          <FormField id="program-profile" label="Perfil del egresado">
+          <FormField id="program-profile" label="Perfil del egresado" optional>
             <Textarea
               id="program-profile"
               rows={4}
@@ -175,7 +175,7 @@ function CarreraEditarDatosForm({ id, program }) {
             />
           </FormField>
 
-          <FormField id="program-admission" label="Requisitos de admisión">
+          <FormField id="program-admission" label="Requisitos de admisión" optional>
             <Textarea
               id="program-admission"
               rows={3}

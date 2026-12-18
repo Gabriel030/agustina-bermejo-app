@@ -132,7 +132,7 @@ describe('AlumnoPagoDetalle', () => {
 
     await user.click(await screen.findByRole('button', { name: /Ver detalle de/ }));
     expect(screen.getByText('Beca 50 % (cuota 1 de 3)')).toBeInTheDocument();
-    expect(screen.getByText('− $ 24.000,00')).toBeInTheDocument();
+    expect(screen.getByText('− $ 24.000')).toBeInTheDocument();
     expect(screen.getByText('Total')).toBeInTheDocument();
     expect(screen.queryByText('Recargo por mora')).not.toBeInTheDocument();
   });
@@ -164,7 +164,7 @@ describe('AlumnoPagoDetalle', () => {
     expect(screen.getByText('10/03/2026')).toBeInTheDocument();
     expect(screen.getByText('12/03/2026')).toBeInTheDocument();
     expect(screen.getByText('2 pagos')).toBeInTheDocument();
-    expect(screen.getByText('Saldo $ 20.000,00')).toBeInTheDocument();
+    expect(screen.getByText('Saldo $ 20.000')).toBeInTheDocument();
   });
 
   it('expands the installment to show each payment with its card type and installments but not who registered it', async () => {

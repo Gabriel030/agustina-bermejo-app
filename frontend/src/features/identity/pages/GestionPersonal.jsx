@@ -38,7 +38,16 @@ function fullName(person) {
   return `${person.apellido}, ${person.nombre}`;
 }
 
-function buildColumns() {
+function normalizeText(value) {
+  return String(value ?? '').normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase();
+}
+
+function matchesNameOrEmail(person, term) {
+  const needle = normalizeText(term);
+  return normalizeText(`${person.nombre} ${person.apellido} ${person.apellido} ${person.nombre} ${person.email}`).includes(needle);
+}
+
+function buildColumns({ withDni }) {
   return [
     {
       id: 'person',
@@ -52,13 +61,17 @@ function buildColumns() {
         </div>
       ),
     },
-    {
-      id: 'dni',
-      header: 'DNI',
-      accessorFn: (person) => person.dni,
-      meta: { filterable: true, filterType: 'text', filterTitle: 'DNI' },
-      cell: ({ row }) => <span className="font-mono text-size-13 text-ink-soft">{row.original.dni}</span>,
-    },
+    ...(withDni
+      ? [
+          {
+            id: 'dni',
+            header: 'DNI',
+            accessorFn: (person) => person.dni,
+            meta: { filterable: true, filterType: 'text', filterTitle: 'DNI' },
+            cell: ({ row }) => <span className="font-mono text-size-13 text-ink-soft">{row.original.dni}</span>,
+          },
+        ]
+      : []),
     {
       id: 'role',
       header: 'Rol',
@@ -85,13 +98,22 @@ export function GestionPersonal() {
     [setSearchParams],
   );
 
+  const isDirector = rolBase === 'director';
+  const searchTerm = search.trim();
   const tabParams = TABS.find((t) => t.id === tabActivo)?.params ?? {};
-  const { data: personal, isLoading, isError, refetch } = usePersonal({ ...tabParams, search: search.trim() || undefined });
+  const { data: loaded, isLoading, isError, refetch } = usePersonal({
+    ...tabParams,
+    search: !isDirector && searchTerm ? searchTerm : undefined,
+  });
+  const personal = useMemo(
+    () => (isDirector && searchTerm ? (loaded ?? []).filter((person) => matchesNameOrEmail(person, searchTerm)) : loaded),
+    [isDirector, searchTerm, loaded],
+  );
   const activeCount = usePersonal({ status: 'ACTIVE' });
   const inactiveCount = usePersonal({ status: 'INACTIVE' });
   const counts = { activos: activeCount.data?.length, bajas: inactiveCount.data?.length };
   const crearMutation = useCrearPersonal();
-  const columns = useMemo(() => buildColumns(), []);
+  const columns = useMemo(() => buildColumns({ withDni: !isDirector }), [isDirector]);
 
   return (
     <PageContainer
@@ -107,7 +129,7 @@ export function GestionPersonal() {
           }}
         >
           <UserPlus className="size-4" aria-hidden="true" />
-          Nuevo personal
+          {isDirector ? 'Nuevo integrante' : 'Nuevo personal'}
         </Button>
       }
     >
@@ -129,7 +151,7 @@ export function GestionPersonal() {
           search={search}
           onSearchChange={setSearch}
           searchLabel="Buscar personal"
-          searchPlaceholder="Buscar por nombre, apellido o DNI"
+          searchPlaceholder={isDirector ? 'Buscar por nombre o correo' : 'Buscar por nombre, apellido o DNI'}
         />
         <DataTable
           key={tabActivo}
@@ -146,9 +168,9 @@ export function GestionPersonal() {
           initialSorting={[{ id: 'person', desc: false }]}
           emptyState={
             <EmptyState
-              variant={search.trim() ? 'filtered' : 'initial'}
-              title={search.trim() ? 'Nadie coincide con la búsqueda' : tabActivo === 'bajas' ? 'No hay personal dado de baja' : 'Todavía no hay personal'}
-              description={search.trim() ? 'Probá con otro nombre, apellido o DNI.' : undefined}
+              variant={searchTerm ? 'filtered' : 'initial'}
+              title={searchTerm ? 'Nadie coincide con la búsqueda' : tabActivo === 'bajas' ? 'No hay personal dado de baja' : 'Todavía no hay personal'}
+              description={searchTerm ? (isDirector ? 'Probá con otro nombre o correo.' : 'Probá con otro nombre, apellido o DNI.') : undefined}
             />
           }
         />

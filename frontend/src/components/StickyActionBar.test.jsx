@@ -30,8 +30,8 @@ function renderMenuBar(overrides = {}) {
 
 describe('StickyActionBar', () => {
   it('is a labelled region by default', () => {
-    render(<StickyActionBar summary="$ 10,00">contenido</StickyActionBar>);
-    expect(screen.getByRole('region', { name: 'Acciones de la página' })).toHaveTextContent('$ 10,00');
+    render(<StickyActionBar summary="$ 10">contenido</StickyActionBar>);
+    expect(screen.getByRole('region', { name: 'Acciones de la página' })).toHaveTextContent('$ 10');
   });
 
   it('accepts a custom label', () => {

@@ -56,7 +56,7 @@ function ReplacementConflictNotice({ replacementName }) {
 function PeriodFields({ draft, today, errors, onChange }) {
   return (
     <div className="grid gap-4 sm:grid-cols-2">
-      <FormField id="replacement-starts-on" label="Fecha de inicio" required error={errors.startsOn}>
+      <FormField id="replacement-starts-on" label="Fecha de inicio" error={errors.startsOn}>
         <Input
           id="replacement-starts-on"
           type="date"
@@ -70,7 +70,6 @@ function PeriodFields({ draft, today, errors, onChange }) {
       <FormField
         id="replacement-ends-on"
         label="Fecha de fin"
-        required
         error={errors.endsOn}
         helpLabel="Ayuda de la fecha de fin"
         help="Obligatoria. El reemplazo temporal no tiene tope de duración."

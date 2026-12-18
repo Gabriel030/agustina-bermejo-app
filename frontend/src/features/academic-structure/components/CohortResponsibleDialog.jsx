@@ -35,7 +35,6 @@ export function CohortResponsibleDialog({ open, onClose, cohortId, cohortTitle, 
         <div className="flex flex-col gap-3">
           <PreceptorMultiSelect
             label="Responsable"
-            required
             value={selected}
             onChange={setSelected}
             disabled={replace.isPending}

@@ -78,7 +78,7 @@ describe('DetalleSolicitud', () => {
     renderDetalle('3');
 
     expect(await screen.findByText('Matrícula de ingreso')).toBeInTheDocument();
-    expect(screen.getByText('$ 50.000,00')).toBeInTheDocument();
+    expect(screen.getByText('$ 50.000')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Pagar matrícula' })).toBeInTheDocument();
   });
 

@@ -23,14 +23,19 @@ export function formatFecha(isoString) {
   return new Intl.DateTimeFormat('es-AR', { day: 'numeric', month: 'short', year: 'numeric' }).format(date);
 }
 
-export function formatMoney(money) {
-  if (money == null) return '';
+export function formatAmount(value, currency) {
+  const hasCents = Math.round(Math.abs(value) * 100) % 100 !== 0;
   return new Intl.NumberFormat('es-AR', {
     style: 'currency',
-    currency: money.currency,
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  }).format(Number(money.amount));
+    currency,
+    minimumFractionDigits: hasCents ? 2 : 0,
+    maximumFractionDigits: hasCents ? 2 : 0,
+  }).format(value);
+}
+
+export function formatMoney(money) {
+  if (money == null) return '';
+  return formatAmount(Number(money.amount), money.currency);
 }
 
 export function formatMoneyTrimmed(money) {

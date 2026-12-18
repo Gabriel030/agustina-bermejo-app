@@ -42,7 +42,7 @@ describe('AlumnoPagos', () => {
     renderPagos();
 
     expect(await screen.findByText('Pagá la matrícula de ingreso para confirmar tu inscripción')).toBeInTheDocument();
-    expect(screen.getByText(/Diseño Gráfico · \$\s50\.000,00\. Vencimiento:/)).toBeInTheDocument();
+    expect(screen.getByText(/Diseño Gráfico · \$\s50\.000\. Vencimiento:/)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Pagar matrícula' })).toBeInTheDocument();
   });
 
@@ -138,7 +138,7 @@ describe('AlumnoPagos', () => {
     renderPagos();
 
     expect(await screen.findByText('Saldo a favor')).toBeInTheDocument();
-    expect(screen.getByText('$ 6.000,00')).toBeInTheDocument();
+    expect(screen.getByText('$ 6.000')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Ver mis notas de crédito' })).toBeInTheDocument();
   });
 });

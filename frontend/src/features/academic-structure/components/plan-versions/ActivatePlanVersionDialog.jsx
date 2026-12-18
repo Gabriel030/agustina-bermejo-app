@@ -87,7 +87,8 @@ export function ActivatePlanVersionDialog({ programId, plan, plans, today, onClo
           </FormField>
           <FormField
             id="activate-previous-deadline"
-            label={`Fecha límite de egreso de v${previous.versionNumber} (opcional)`}
+            label={`Fecha límite de egreso de v${previous.versionNumber}`}
+            optional
             error={touched ? deadlineError : null}
             hint="Sin fecha, sus alumnos siguen hasta egresar."
           >

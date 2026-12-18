@@ -68,7 +68,7 @@ describe('AdmissionInvoicePendingCard', () => {
     montar([solicitud(3, 'Diseño Gráfico', {})]);
 
     expect(await screen.findByText('Pagá la matrícula de ingreso para confirmar tu inscripción')).toBeInTheDocument();
-    expect(screen.getByText(/Diseño Gráfico · \$\s50\.000,00\. Vencimiento: .* \(te quedan 5 días\)\./)).toBeInTheDocument();
+    expect(screen.getByText(/Diseño Gráfico · \$\s50\.000\. Vencimiento: .* \(te quedan 5 días\)\./)).toBeInTheDocument();
   });
 
   it('avisa que la matrícula venció pero todavía se puede pagar (D-229)', async () => {
@@ -114,7 +114,7 @@ describe('AdmissionInvoicePendingCard', () => {
   it('la fila vencida antepone la carrera y el monto', async () => {
     montar([solicitud(3, 'Diseño Gráfico', { paymentStatus: 'OVERDUE', dueDate: enDias(-3) })]);
 
-    expect(await screen.findByText(/^Diseño Gráfico · \$\s50\.000,00\. La matrícula venció el /)).toBeInTheDocument();
+    expect(await screen.findByText(/^Diseño Gráfico · \$\s50\.000\. La matrícula venció el /)).toBeInTheDocument();
   });
 
   it('el botón lleva a elegir cómo pagar la factura de la matrícula', async () => {

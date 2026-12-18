@@ -167,7 +167,7 @@ describe('AdministrativoFacturacion — comprobantes', () => {
     renderPage();
     await openReceiptsTab(user);
 
-    expect(screen.getByText(/Monto declarado .*45\.000,00/)).toBeInTheDocument();
+    expect(screen.getByText(/Monto declarado .*45\.000/)).toBeInTheDocument();
     expect(screen.getByText('Operación OP-889')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: /Aprobar/ }));
     const dialog = await screen.findByRole('alertdialog');
@@ -193,8 +193,8 @@ describe('AdministrativoFacturacion — comprobantes', () => {
     const list = screen.getByRole('list', { name: 'Cuotas que cubre el comprobante' });
     const items = within(list).getAllByRole('listitem');
     expect(items).toHaveLength(2);
-    expect(items[0]).toHaveTextContent(/45\.000,00.*pendiente al enviar.*45\.000,00/);
-    expect(items[1]).toHaveTextContent(/pendiente al enviar.*30\.000,00/);
+    expect(items[0]).toHaveTextContent(/45\.000.*pendiente al enviar.*45\.000/);
+    expect(items[1]).toHaveTextContent(/pendiente al enviar.*30\.000/);
   });
 
   it('does not render an installments list when the receipt has none', async () => {
@@ -358,7 +358,7 @@ describe('AdministrativoFacturacion — cobro en efectivo', () => {
       previewFingerprint: 'fp-1',
     });
     expect(registerKey).toMatch(/\S{8,}/);
-    expect(await screen.findByText('Cobro registrado por $ 54.000,00')).toBeInTheDocument();
+    expect(await screen.findByText('Cobro registrado por $ 54.000')).toBeInTheDocument();
   });
 
   it('shows the invoices paid by the remaining credit apart from the ones paid by the cash', async () => {
@@ -903,6 +903,14 @@ describe('AdministrativoFacturacion — pestañas', () => {
     expect(await screen.findByRole('tab', { name: 'Comprobantes 1' })).toBeInTheDocument();
   });
 
+  it('shows the subtitle and a short search outside any card', async () => {
+    renderPage();
+
+    expect(screen.getByText('Estado de cuenta de cada alumno, comprobantes emitidos y a quién hay que contactar.')).toBeInTheDocument();
+    const search = await screen.findByRole('searchbox', { name: 'Buscar alumno por nombre o DNI' });
+    expect(search.closest('div')).toHaveClass('md:max-w-xs');
+  });
+
   it('hides the counter when there are no pending receipts', async () => {
     renderPage('/', []);
 
@@ -951,8 +959,8 @@ describe('AdministrativoFacturacion — estado de cuenta', () => {
     expect(screen.getByText('10/03/2026')).toBeInTheDocument();
     expect(screen.getByText('12/03/2026')).toBeInTheDocument();
     expect(screen.getByText('10/04/2026')).toBeInTheDocument();
-    expect(screen.getByText('Saldo $ 20.000,00')).toBeInTheDocument();
-    expect(screen.getAllByText('$ 52.000,00').length).toBeGreaterThan(0);
+    expect(screen.getByText('Saldo $ 20.000')).toBeInTheDocument();
+    expect(screen.getAllByText('$ 52.000').length).toBeGreaterThan(0);
   });
 
   it('expands an installment by click and by keyboard and shows each payment with its details', async () => {
@@ -1025,7 +1033,7 @@ describe('AdministrativoFacturacion — estado de cuenta', () => {
 
     await user.click(screen.getByRole('button', { name: 'Ver detalle de Cuota mensual · jul 2026' }));
 
-    expect(screen.getByText(/Aplicado a esta cuota \$ 12\.000,00 de un pago de \$ 30\.000,00/)).toBeInTheDocument();
+    expect(screen.getByText(/Aplicado a esta cuota \$ 12\.000 de un pago de \$ 30\.000/)).toBeInTheDocument();
     expect(screen.getByText('Transferencia bancaria')).toBeInTheDocument();
   });
 

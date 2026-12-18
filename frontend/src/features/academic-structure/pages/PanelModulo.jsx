@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useAddCourseSubject } from '@/features/academic-structure/hooks/useCourses';
 import { NativeSelect } from '@/components/ui/native-select';
+import { FormField } from '@/features/academic-structure/components/FormField';
 
 const RECURRENCE_OPTIONS = [
   { value: '', label: 'Sin especificar' },
@@ -60,49 +61,42 @@ export function PanelModulo({ open, onClose, courseId }) {
         </SheetHeader>
 
         <div className="flex flex-col gap-4">
-          <div className="flex flex-col gap-1.5">
-            <label className="text-size-12 font-medium uppercase tracking-wide text-ink-faint">
-              Nombre <span className="text-danger">*</span>
-            </label>
+          <FormField id="module-name" label="Nombre">
             <Input
+              id="module-name"
+              aria-required="true"
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="Ej. Introducción al tema"
             />
-          </div>
+          </FormField>
 
           <div className="grid grid-cols-2 gap-3">
-            <div className="flex flex-col gap-1.5">
-              <label className="text-size-12 font-medium uppercase tracking-wide text-ink-faint">
-                Hs. semanales
-              </label>
+            <FormField id="module-weekly-workload" label="Hs. semanales" optional>
               <Input
+                id="module-weekly-workload"
                 type="number"
                 min={1}
                 value={weeklyWorkload}
                 onChange={(e) => setWeeklyWorkload(e.target.value)}
                 placeholder="Ej. 2"
               />
-            </div>
-            <div className="flex flex-col gap-1.5">
-              <label className="text-size-12 font-medium uppercase tracking-wide text-ink-faint">
-                Orden
-              </label>
+            </FormField>
+            <FormField id="module-sort-order" label="Orden" optional>
               <Input
+                id="module-sort-order"
                 type="number"
                 min={1}
                 value={sortOrder}
                 onChange={(e) => setSortOrder(e.target.value)}
                 placeholder="Ej. 1"
               />
-            </div>
+            </FormField>
           </div>
 
-          <div className="flex flex-col gap-1.5">
-            <label className="text-size-12 font-medium uppercase tracking-wide text-ink-faint">
-              Recurrencia
-            </label>
+          <FormField id="module-recurrence" label="Recurrencia" optional>
             <NativeSelect
+              id="module-recurrence"
               value={subjectRecurrence}
               onChange={(e) => setSubjectRecurrence(e.target.value)}
             >
@@ -112,18 +106,16 @@ export function PanelModulo({ open, onClose, courseId }) {
                 </option>
               ))}
             </NativeSelect>
-          </div>
+          </FormField>
 
-          <div className="flex flex-col gap-1.5">
-            <label className="text-size-12 font-medium uppercase tracking-wide text-ink-faint">
-              Tipo de calificación
-            </label>
+          <FormField id="module-qualification-type" label="Tipo de calificación" optional>
             <Input
+              id="module-qualification-type"
               value={qualificationType}
               onChange={(e) => setQualificationType(e.target.value)}
               placeholder="Ej. Numérica"
             />
-          </div>
+          </FormField>
 
           {error && <p className="text-size-13 text-danger">{error}</p>}
 

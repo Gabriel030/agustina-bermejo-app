@@ -74,11 +74,11 @@ describe('InformativeSessionsManagement list', () => {
     expect(screen.queryByRole('button', { name: 'Puertas abiertas de noviembre' })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Charla de Finanzas' })).not.toBeInTheDocument();
 
-    await user.click(screen.getByRole('tab', { name: 'Realizadas' }));
+    await user.click(screen.getByRole('button', { name: new RegExp('^Realizadas') }));
     expect(await screen.findByRole('button', { name: 'Puertas abiertas de noviembre' })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Charla de Administración' })).not.toBeInTheDocument();
 
-    await user.click(screen.getByRole('tab', { name: 'Canceladas' }));
+    await user.click(screen.getByRole('button', { name: new RegExp('^Canceladas') }));
     expect(await screen.findByRole('button', { name: 'Charla de Finanzas' })).toBeInTheDocument();
   });
 
@@ -88,9 +88,9 @@ describe('InformativeSessionsManagement list', () => {
     renderWithProviders(<InformativeSessionsManagement />);
 
     expect(await screen.findByRole('table', { name: 'Reuniones próximas' })).toBeInTheDocument();
-    await user.click(screen.getByRole('tab', { name: 'Realizadas' }));
+    await user.click(screen.getByRole('button', { name: new RegExp('^Realizadas') }));
     expect(await screen.findByRole('table', { name: 'Reuniones realizadas' })).toBeInTheDocument();
-    await user.click(screen.getByRole('tab', { name: 'Canceladas' }));
+    await user.click(screen.getByRole('button', { name: new RegExp('^Canceladas') }));
     expect(await screen.findByRole('table', { name: 'Reuniones canceladas' })).toBeInTheDocument();
   });
 
@@ -100,7 +100,8 @@ describe('InformativeSessionsManagement list', () => {
 
     const row = (await screen.findByRole('button', { name: 'Charla de Administración' })).closest('tr');
     expect(within(row).getByText('Tecnicatura en Administración')).toBeInTheDocument();
-    expect(within(row).getByRole('progressbar', { name: '18 de 30' })).toHaveAttribute('aria-valuenow', '60');
+    expect(within(row).getByText('18')).toBeInTheDocument();
+    expect(within(row).getByText('de 30')).toBeInTheDocument();
     expect(within(row).queryByText('Completa')).not.toBeInTheDocument();
     const fullRow = screen.getByRole('button', { name: 'Conocé las diplomaturas' }).closest('tr');
     expect(within(fullRow).getByText('Completa')).toBeInTheDocument();
@@ -111,10 +112,9 @@ describe('InformativeSessionsManagement list', () => {
     stubSessions();
     renderWithProviders(<InformativeSessionsManagement />);
 
-    await user.click(await screen.findByRole('tab', { name: 'Canceladas' }));
+    await user.click(await screen.findByRole('button', { name: new RegExp('^Canceladas') }));
     const row = (await screen.findByRole('button', { name: 'Charla de Finanzas' })).closest('tr');
     expect(within(row).getByText('sin tope')).toBeInTheDocument();
-    expect(within(row).queryByRole('progressbar')).not.toBeInTheDocument();
   });
 
   it('showsAnEmptyStateWithTheCreateActionWhenThereAreNoUpcomingSessions', async () => {
@@ -123,10 +123,11 @@ describe('InformativeSessionsManagement list', () => {
     renderWithProviders(<InformativeSessionsManagement />);
 
     expect(await screen.findByText('No hay reuniones próximas')).toBeInTheDocument();
-    await user.click(screen.getAllByRole('button', { name: 'Nueva reunión' })[1]);
+    expect(screen.getAllByRole('button', { name: 'Nueva reunión' })).toHaveLength(1);
+    await user.click(screen.getByRole('button', { name: 'Nueva reunión' }));
     expect(await screen.findByRole('dialog', { name: 'Nueva reunión' })).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Volver' }));
-    await user.click(screen.getByRole('tab', { name: 'Realizadas' }));
+    await user.click(screen.getByRole('button', { name: new RegExp('^Realizadas') }));
     expect(await screen.findByText('Todavía no hay reuniones realizadas')).toBeInTheDocument();
   });
 
@@ -161,7 +162,7 @@ describe('InformativeSessionsManagement list', () => {
     stubSessions();
     renderWithProviders(<InformativeSessionsManagement />);
 
-    await user.click(await screen.findByRole('tab', { name: 'Realizadas' }));
+    await user.click(await screen.findByRole('button', { name: new RegExp('^Realizadas') }));
     await user.click(await screen.findByRole('button', { name: 'Puertas abiertas de noviembre' }));
 
     const dialog = await screen.findByRole('dialog', { name: 'Puertas abiertas de noviembre' });
