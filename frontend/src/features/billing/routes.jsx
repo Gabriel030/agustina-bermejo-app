@@ -29,6 +29,7 @@ const NewPriceVersionPage = lazyPage(() => import('@/features/billing/pricing/Ne
 const MonthlyRunPage = lazyPage(() => import('@/features/billing/monthly-run/MonthlyRunPage'), 'MonthlyRunPage');
 const DraftInvoicesPage = lazyPage(() => import('@/features/billing/monthly-run/DraftInvoicesPage'), 'DraftInvoicesPage');
 const BillingRunsPage =lazyPage(() => import('@/features/billing/runs/BillingRunsPage'), 'BillingRunsPage');
+const BillingRunDetailPage = lazyPage(() => import('@/features/billing/runs/BillingRunDetailPage'), 'BillingRunDetailPage');
 const SimulatedMailsPage = lazyPage(() => import('@/features/billing/reminders/SimulatedMailsPage'), 'SimulatedMailsPage');
 const ReminderSettingsPage = lazyPage(() => import('@/features/billing/reminders/ReminderSettingsPage'), 'ReminderSettingsPage');
 const PaymentMethodsPage = lazyPage(() => import('@/features/billing/payment-methods/PaymentMethodsPage'), 'PaymentMethodsPage');
@@ -65,7 +66,8 @@ export const routes = {
     { roles: ['administrativo', 'director'], path: 'precios', trail: [['Precios']], element: <PricesPage /> },
     { roles: ['administrativo', 'director'], path: 'precios/:priceId', trail: PAGE_TRAIL, element: <PriceDetailPage /> },
     { roles: ['administrativo', 'director'], path: 'precios/:priceId/nueva-version', trail: [['Precios', 'precios'], ['Nueva versión']], element: <NewPriceVersionPage /> },
-    { roles: ['administrativo', 'director'], path: 'corridas-de-facturacion', trail: [['Corridas de facturación']], element: <BillingRunsPage /> },
+    { roles: ['administrativo', 'director'], path: 'corridas-de-facturacion', trail: [['Facturación', 'facturacion'], ['Corridas de facturación']], element: <BillingRunsPage /> },
+    { roles: ['administrativo', 'director'], path: 'corridas-de-facturacion/:nightlyRunId', trail: [['Facturación', 'facturacion'], ['Corridas de facturación', 'corridas-de-facturacion'], ['Detalle de la corrida']], element: <BillingRunDetailPage /> },
     { roles: ['administrativo', 'director'], path: 'emision-mensual', trail: [['Emisión mensual']], element: <MonthlyRunPage /> },
     { roles: ['administrativo', 'director'], path: 'emision-mensual/:runId/borradores', trail: PAGE_TRAIL, element: <DraftInvoicesPage /> },
     { roles: ['administrativo', 'director'], path: 'recordatorios-de-pago', trail: [['Recordatorios de pago']], element: <ReminderSettingsPage /> },

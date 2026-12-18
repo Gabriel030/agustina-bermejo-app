@@ -119,32 +119,47 @@ describe('role menu manifest', () => {
 
   it('orders the director groups as defined with the approvals entry after the institution group', () => {
     const groups = groupMenuItems('director', menuItemsFor('director'));
-    expect(groups.map((group) => group.id)).toEqual(['main', 'people', 'enrollment', 'crm', 'academic', 'billing', 'institution', 'approvals']);
-    expect(groups.find((group) => group.id === 'people').items.map((item) => item.label)).toEqual(['Alumnos', 'Personal', 'Comunicaciones', 'Invitaciones']);
+    expect(groups.map((group) => group.id)).toEqual(['main', 'people', 'admission', 'academic', 'billing', 'graduation', 'institute', 'approvals']);
+    expect(groups.map((group) => group.label)).toEqual([null, 'Personas', 'Admisión', 'Académico', 'Facturación', 'Titulación', 'Instituto', null]);
+    expect(groups.find((group) => group.id === 'people').items.map((item) => item.label)).toEqual(['Alumnos', 'Personal', 'Preceptores', 'Invitaciones']);
   });
 
-  it('builds the director academic grid with its three sections in order', () => {
+  it('builds the director admission grid with enrollment, communication and CRM sections in order', () => {
+    const admission = groupMenuItems('director', menuItemsFor('director')).find((group) => group.id === 'admission');
+    expect(admission.sections.map((section) => [section.label, section.items.map((item) => item.label)])).toEqual([
+      ['Inscripciones', ['Listas de espera', 'Reuniones informativas']],
+      ['Comunicación', ['Comunicaciones']],
+      ['CRM', ['Resumen', 'Tablero', 'Interesados', 'Mis tareas', 'Contactos', 'Presupuesto']],
+    ]);
+  });
+
+  it('builds the director academic grid with its sections in order and the at-risk students inside it', () => {
     const academic = groupMenuItems('director', menuItemsFor('director')).find((group) => group.id === 'academic');
     expect(academic.sections.map((section) => [section.label, section.items.map((item) => item.label)])).toEqual([
-      ['Oferta y períodos', ['Oferta académica', 'Gestión académica', 'Esquemas de evaluación', 'Períodos']],
-      ['Cursada', ['Mesas de examen', 'Cierres de comisión', 'Solicitudes de asistencia', 'Alumnos en riesgo', 'Preceptores']],
-      ['Egresos y certificados', ['Egresos', 'Plantilla de certificados', 'Firmantes', 'Constancias', 'Emitir por excepción']],
-      ['Reportes', ['Reportes']],
+      ['Oferta', ['Oferta académica', 'Gestión académica', 'Períodos']],
+      ['Evaluación', ['Esquemas de evaluación', 'Mesas de examen', 'Cierres de comisión', 'Solicitudes de asistencia']],
+      ['Seguimiento', ['Alumnos en riesgo', 'Reportes']],
     ]);
-    expect(academic.items).toHaveLength(15);
   });
 
-  it('keeps the director billing and institution menus as plain ordered lists', () => {
-    const groups = groupMenuItems('director', menuItemsFor('director'));
-    const billing = groups.find((group) => group.id === 'billing');
-    expect(billing.sections).toBeUndefined();
-    expect(billing.items.map((item) => item.to.replace('/director/', ''))).toEqual([
-      'facturacion', 'simulador-de-cuota', 'emision-mensual', 'recordatorios-de-pago', 'medios-de-pago', 'bloqueo-por-deuda', 'terminos-del-pago-anual', 'precios', 'descuentos', 'financiero',
+  it('builds the director billing grid with collection, pricing and issuance sections in order', () => {
+    const billing = groupMenuItems('director', menuItemsFor('director')).find((group) => group.id === 'billing');
+    expect(billing.sections.map((section) => [section.label, section.items.map((item) => item.to.replace('/director/', ''))])).toEqual([
+      ['Cobranza', ['facturacion', 'recordatorios-de-pago', 'bloqueo-por-deuda', 'simulador-de-cuota', 'medios-de-pago']],
+      ['Precios', ['precios', 'descuentos', 'terminos-del-pago-anual']],
+      ['Emisión y balance', ['emision-mensual', 'financiero']],
     ]);
-    const institution = groups.find((group) => group.id === 'institution');
-    expect(institution.sections).toBeUndefined();
-    expect(institution.items.map((item) => item.to.replace('/director/', ''))).toEqual([
-      'ajustes-del-instituto', 'whatsapp', 'importacion-inicial', 'auditoria', 'permisos', 'backups',
+  });
+
+  it('keeps the director graduation and institute menus as plain ordered lists', () => {
+    const groups = groupMenuItems('director', menuItemsFor('director'));
+    const graduation = groups.find((group) => group.id === 'graduation');
+    expect(graduation.sections).toBeUndefined();
+    expect(graduation.items.map((item) => item.label)).toEqual(['Constancias', 'Emitir por excepción', 'Egresos', 'Plantilla de certificados', 'Firmantes']);
+    const institute = groups.find((group) => group.id === 'institute');
+    expect(institute.sections).toBeUndefined();
+    expect(institute.items.map((item) => item.to.replace('/director/', ''))).toEqual([
+      'ajustes-del-instituto', 'whatsapp', 'importacion-inicial', 'backups', 'auditoria', 'permisos',
     ]);
   });
 
@@ -189,8 +204,8 @@ describe('role menu manifest', () => {
     expect(academic.items.map((item) => item.to)).toContain('/director/solicitudes-de-asistencia');
   });
 
-  it('groups the waitlists and the informative sessions under Inscripciones for the director', () => {
-    const enrollment = groupMenuItems('director', menuItemsFor('director')).find((group) => group.id === 'enrollment');
+  it('groups the waitlists and the informative sessions under Admisión for the director', () => {
+    const enrollment = groupMenuItems('director', menuItemsFor('director')).find((group) => group.id === 'admission').sections.find((section) => section.id === 'enrollment');
     expect(enrollment.label).toBe('Inscripciones');
     expect(enrollment.items.map((item) => item.to)).toEqual(['/director/inscripciones/listas-de-espera', '/director/reuniones-informativas']);
     expect(roleRoutesFor('director').map((route) => route.path)).toContain('inscripciones/listas-de-espera');

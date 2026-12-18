@@ -2,10 +2,10 @@ import { useMyModules } from '@/hooks/useMyModules';
 import { useConfigsPendientes, useClosureList, useGradePublicationSummary, useMesas } from '@/features/evaluation';
 import { useEgresosPendientes, useEgresosPorVerificar, usePendingRegularRequests } from '@/features/graduation';
 import { useExcepcionesPendientes, usePendingApplications, useWaitlists } from '@/features/enrollment';
-import { useAuthorizationRequests } from '@/features/billing';
+import { useAuthorizationRequests, useFinancialDashboard } from '@/features/billing';
 import { usePendingOfferCycles } from '@/features/academic-structure';
 import { useAlumnos } from '@/features/identity';
-import { useJustificacionesPendientes, useSolicitudesPendientes } from '@/features/attendance';
+import { exceededMaximumCount, useAttendanceRiskCount, useJustificacionesPendientes, useSolicitudesPendientes } from '@/features/attendance';
 import { formatearFecha } from '@/lib/comisiones';
 import { oldestAgeDays, toCard, upcomingBoards } from '@/features/workspace/lib/homeCards';
 import { ATTENTION_LIMIT, boardsNeedingAttention } from '@/features/workspace/lib/examBoardAttention';
@@ -15,6 +15,12 @@ const DELAYED_DAYS = 3;
 
 const BILLING_PENDING_SEARCH = { statuses: ['PENDING'], sort: 'EXPIRES_ON', descending: false, page: 0, size: 50 };
 const CLOSURES_WAITING = { status: 'TEACHER_CONFIRMED', termId: '', q: '', page: 1 };
+const ATTENDANCE_RISK_TIP = 'Alumnos con inasistencias por encima del 80 % del máximo permitido en su materia. Se calcula al consultar, no se guarda.';
+const STUDENTS_IN_DEBT_TIP = 'Alumnos con cuotas vencidas sin pagar. Se ven con su antigüedad en Financiero.';
+
+function plural(count, singular, pluralForm) {
+  return `${count} ${count === 1 ? singular : pluralForm}`;
+}
 
 function listCard(definition, query, dateField) {
   return toCard(definition, [query], () => {
@@ -148,6 +154,72 @@ export function usePreceptorHomeCards() {
       [waitlists],
       () => ({ count: waitlists.data?.totalElements ?? waitlists.data?.items?.length ?? 0, ageDays: null }),
     ),
+  ];
+}
+
+function attendanceRequestsCard(justifications, attendanceChanges) {
+  return toCard(
+    { id: 'attendanceRequests', title: 'Solicitudes de asistencia', icon: 'clip', to: '/administrativo/solicitudes-de-asistencia', unit: 'pendientes', chevron: true, tip: 'Justificaciones de inasistencia y cambios de asistencia que pidieron los docentes y esperan revisión.' },
+    [justifications, attendanceChanges],
+    () => {
+      const justificationItems = justifications.data?.items ?? [];
+      const justificationCount = justifications.data?.totalElements ?? justificationItems.length;
+      const changeItems = attendanceChanges.data ?? [];
+      const count = justificationCount + changeItems.length;
+      return {
+        count,
+        ageDays: oldestAgeDays([...justificationItems.map((item) => item.classDate), ...changeItems.map((item) => item.createdAt)], count),
+        support: `${plural(justificationCount, 'justificación', 'justificaciones')} y ${plural(changeItems.length, 'corrección', 'correcciones')}`,
+      };
+    },
+  );
+}
+
+function attendanceRiskCard(risk) {
+  return toCard(
+    { id: 'attendanceRisk', title: 'Alumnos en riesgo', icon: 'alert', to: '/administrativo/asistencia/en-riesgo', unit: 'alumnos', chevron: true, tip: ATTENDANCE_RISK_TIP },
+    [risk],
+    () => ({
+      count: risk.data.total,
+      ageDays: null,
+      tone: risk.data.total > 0 ? 'warning' : 'neutral',
+      support: `${exceededMaximumCount(risk.data.free)} · ${risk.data.nearLimit} cerca del límite`,
+    }),
+  );
+}
+
+function studentsInDebtCard(dashboard) {
+  return toCard(
+    { id: 'studentsInDebt', title: 'Alumnos con cuota vencida', icon: 'wallet', to: '/administrativo/financiero', unit: 'alumnos', chevron: true, tip: STUDENTS_IN_DEBT_TIP },
+    [dashboard],
+    () => ({ count: dashboard.data.studentsInDebt, ageDays: null, tone: dashboard.data.studentsInDebt > 0 ? 'danger' : 'neutral' }),
+  );
+}
+
+export function useAdministrativoSummaryCards({ billingEnabled }) {
+  const graduations = useEgresosPorVerificar();
+  const justifications = useJustificacionesPendientes();
+  const attendanceChanges = useSolicitudesPendientes();
+  const risk = useAttendanceRiskCount();
+  const dashboard = useFinancialDashboard({ enabled: billingEnabled });
+
+  return [
+    attendanceRequestsCard(justifications, attendanceChanges),
+    listCard({ id: 'graduations', title: 'Egresos por verificar', icon: 'cap', to: '/administrativo/egresos-por-verificar', unit: 'pendientes', chevron: true, tip: 'Solicitudes de egreso a las que les falta verificar la documentación antes de elevarlas a Dirección.' }, graduations, 'requestedAt'),
+    ...(billingEnabled ? [studentsInDebtCard(dashboard)] : []),
+    attendanceRiskCard(risk),
+  ];
+}
+
+export function useAdministrativoPendingCards() {
+  const applications = usePendingApplications();
+  const certificates = usePendingRegularRequests();
+  const closures = useClosureList(CLOSURES_WAITING);
+
+  return [
+    listCard({ id: 'applications', title: 'Solicitudes de ingreso', icon: 'userPlus', to: '/administrativo/solicitudes-de-ingreso', unit: 'pendientes', tip: 'Postulantes con solicitud de ingreso sin resolver.' }, applications, 'requestedAt'),
+    listCard({ id: 'certificates', title: 'Constancias pedidas', icon: 'file', to: '/administrativo/constancias', unit: 'pendientes', tip: 'Constancias que pidieron los alumnos y todavía no se emitieron.' }, certificates, 'requestedAt'),
+    closuresCard({ id: 'closures', title: 'Cierres a aprobar', icon: 'lock', to: '/administrativo/cierres-de-comision?status=TEACHER_CONFIRMED', unit: 'pendientes', tip: 'Cierres de comisión que esperan la aprobación administrativa.' }, closures),
   ];
 }
 
