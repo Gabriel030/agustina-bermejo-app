@@ -17283,7 +17283,7 @@
         "properties" : {
           "reason" : {
             "maxLength" : 500,
-            "minLength" : 5,
+            "minLength" : 10,
             "type" : "string"
           }
         },
