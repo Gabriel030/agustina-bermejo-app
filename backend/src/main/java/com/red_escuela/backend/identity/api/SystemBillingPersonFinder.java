@@ -19,6 +19,6 @@ public class SystemBillingPersonFinder {
     @Transactional(readOnly = true)
     public Long systemBillingPersonId() {
         return personRepository.findByDocumentTypeAndDni(DocumentType.OTHER, SYSTEM_BILLING_DOCUMENT_NUMBER).map(Person::getId)
-                .orElseThrow(() -> new IllegalStateException("The system billing person is missing: run the V575 migration"));
+                .orElseThrow(() -> new IllegalStateException("The system billing person is missing: run the V576 migration"));
     }
 }
