@@ -3,7 +3,7 @@ import { http, HttpResponse } from 'msw';
 import { server } from '@/test/mocks/server';
 import { homeScreenHandlers } from '@/test/mocks/homeScreenHandlers';
 import { profileFixture } from '@/test/fixtures/profile';
-import { contractList } from '@/test/fixtures/fromContract';
+import { contractList, contractObject } from '@/test/fixtures/fromContract';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
@@ -47,15 +47,7 @@ async function login() {
   await user.click(screen.getByRole('button', { name: /ingresar/i }));
 }
 
-const DIRECTOR_HOME_SOURCES = [
-  '/graduation-requests',
-  '/academic-offering-cycles',
-  '/section-evaluation-configs',
-  '/director-approval-requests',
-  '/commission-closures',
-  '/exam-boards',
-  '/authorization-requests',
-];
+const DIRECTOR_HOME_SOURCES = ['/exam-boards', '/monthly-invoice-runs', '/debt-block-rules'];
 
 describe('flujo de login end-to-end', () => {
   beforeEach(() => {
@@ -98,6 +90,11 @@ describe('flujo de login end-to-end', () => {
         ),
       ),
       ...DIRECTOR_HOME_SOURCES.map((path) => http.get(`http://localhost:8080${path}`, () => HttpResponse.json(contractList(path, [])))),
+      http.get('http://localhost:8080/financial-dashboard', () => HttpResponse.json(contractObject('/financial-dashboard', { studentsInDebt: 0, totalsByCurrency: [] }))),
+      http.get('http://localhost:8080/billing/metrics/on-time-payment', () => HttpResponse.json({ months: [], series: [] })),
+      http.get('http://localhost:8080/institute-settings/notifications/whatsapp', () =>
+        HttpResponse.json(contractObject('/institute-settings/notifications/whatsapp', { enabled: false, providerConfigured: false, pendingRequirements: [] })),
+      ),
     );
     await user.click(screen.getByRole('button', { name: 'Abrir menú' }));
     await user.click(await screen.findByRole('button', { name: 'Cerrar sesión' }));

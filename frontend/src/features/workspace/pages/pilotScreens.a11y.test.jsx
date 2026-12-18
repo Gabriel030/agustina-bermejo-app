@@ -26,21 +26,7 @@ const API = 'http://localhost:8080';
 
 installFixedClock({ now: '2026-11-21T12:00:00-03:00' });
 
-const DIRECTOR_SOURCES = [
-  '/holidays',
-  '/terms',
-  '/graduation-requests',
-  '/academic-offering-cycles',
-  '/section-evaluation-configs',
-  '/director-approval-requests',
-  '/commission-closures',
-  '/exam-boards',
-  '/authorization-requests',
-  '/regular-certificate-requests',
-  '/program-enrollment-applications/pending',
-  '/attendance/justifications',
-  '/attendance/change-requests',
-];
+const DIRECTOR_SOURCES = ['/holidays', '/terms', '/exam-boards'];
 
 const originalMatchMedia = window.matchMedia;
 
@@ -67,6 +53,10 @@ describe('pilot screens accessibility (jsdom does not measure color contrast, co
   it('staffHomeHasNoAxeViolations', async () => {
     server.use(
       http.get(`${API}/me/modules`, () => HttpResponse.json(contractObject('/me/modules', { billing: { mode: 'OFF' } }))),
+      http.get(`${API}/approvals/pending-count`, () => HttpResponse.json(contractObject('/approvals/pending-count', { total: 2 }))),
+      http.get(`${API}/analytics/attendance-risk/count`, () => HttpResponse.json({ total: 2, free: 1, nearLimit: 1 })),
+      http.get(`${API}/backups/status`, () => HttpResponse.json(contractObject('/backups/status', { state: 'OK', tiers: [], alerts: [], disk: null, lastRestoreTest: null }))),
+      http.get(`${API}/institute-settings/notifications/whatsapp`, () => HttpResponse.json(contractObject('/institute-settings/notifications/whatsapp', { enabled: true, providerConfigured: true, pendingRequirements: [] }))),
       ...DIRECTOR_SOURCES.map((path) => http.get(`${API}${path}`, () => HttpResponse.json(contractList(path, [])))),
     );
     const { container } = renderWithAppCache(<DirectorInicio />, { route: '/director/inicio' });

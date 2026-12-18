@@ -14,3 +14,7 @@ export { countProblemItems, currentPeriod, findRealRun, formatPeriod, RUN_STATUS
 export { REASON_MAX, REASON_MIN } from './payment-methods/paymentMethods';
 export { AUDIT_FETCH_SIZE, INSTITUTE_SETTINGS_AUDIT_KEY } from './payment-methods/useInstituteSettings';
 export { DebtBlockExceptionsSection } from './debt-block/DebtBlockExceptionsSection';
+export { useMonthlyMetric } from './hooks/useMonthlyMetric';
+export { useDebtBlockRules } from './hooks/useDebtBlock';
+export { currentMonth, valueAt } from './dashboard/dashboardMetrics';
+export { DEBT_BLOCK_CONTEXT_LABELS } from './debt-block/debtBlockLabels';
