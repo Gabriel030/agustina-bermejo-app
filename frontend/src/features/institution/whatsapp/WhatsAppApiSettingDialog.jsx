@@ -22,7 +22,7 @@ function Consequences({ turningOn, dailyLimit }) {
       <ul className="flex flex-col gap-2 text-size-13 text-ink">
         <li className="flex items-start gap-2.5">
           <Inbox className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" />
-          <span>Los envíos por WhatsApp se detienen. Los que ya estaban en cola quedan retenidos y salen si lo volvés a encender. No hay reenvío automático por correo.</span>
+          <span>Los envíos por WhatsApp se detienen. Los que ya estaban en cola quedan retenidos y salen si lo volvés a activar. No hay reenvío automático por correo.</span>
         </li>
       </ul>
     );
@@ -31,7 +31,7 @@ function Consequences({ turningOn, dailyLimit }) {
     <ul className="flex flex-col gap-2 text-size-13 text-ink">
       <li className="flex items-start gap-2.5">
         <UserRound className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" />
-        <span>Les llega a quienes aceptaron recibir WhatsApp. Lo que quedó retenido sale al encender.</span>
+        <span>Les llega a quienes aceptaron recibir WhatsApp. Lo que quedó retenido sale al activar.</span>
       </li>
       <li className="flex items-start gap-2.5">
         <Wallet className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" />
@@ -52,7 +52,7 @@ function DialogAlert({ children }) {
   );
 }
 
-export function WhatsAppApiSettingDialog({ setting, approvedTemplates, onClose, onRefresh }) {
+export function WhatsAppApiSettingDialog({ setting, approvedTemplates, onClose, onSaved, onRefresh }) {
   const [reason, setReason] = useState('');
   const mutation = useChangeWhatsAppSetting();
   const turningOn = !setting.enabled;
@@ -81,7 +81,8 @@ export function WhatsAppApiSettingDialog({ setting, approvedTemplates, onClose, 
     }
     mutation.mutate(toWhatsAppChangeRequest(setting, reason), {
       onSuccess: () => {
-        toast.success(turningOn ? 'WhatsApp encendido' : 'WhatsApp apagado');
+        toast.success(turningOn ? 'WhatsApp activado' : 'WhatsApp desactivado');
+        onSaved();
         onClose();
       },
     });
@@ -91,9 +92,9 @@ export function WhatsAppApiSettingDialog({ setting, approvedTemplates, onClose, 
     <ConfirmActionDialog
       open
       onOpenChange={(open) => !open && close()}
-      title={turningOn ? 'Encender WhatsApp' : 'Apagar WhatsApp'}
+      title={turningOn ? 'Activar WhatsApp' : 'Desactivar WhatsApp'}
       description="Revisá qué cambia. Queda en el historial con tu motivo."
-      confirmLabel={alreadyInState ? 'Recargar y reintentar' : turningOn ? 'Encender' : 'Apagar'}
+      confirmLabel={alreadyInState ? 'Recargar y reintentar' : turningOn ? 'Activar' : 'Desactivar'}
       confirmVariant="primary"
       buttonClassName="min-h-11"
       pending={mutation.isPending}
@@ -105,7 +106,7 @@ export function WhatsAppApiSettingDialog({ setting, approvedTemplates, onClose, 
         <Consequences turningOn={turningOn} dailyLimit={setting.dailyLimit} />
         {noApprovedTemplates && (
           <DialogAlert>
-            <b>No hay plantillas aprobadas:</b> encenderlo cuesta y no va a salir ningún mensaje. Dejá el motivo.
+            <b>No hay plantillas aprobadas:</b> activarlo cuesta y no va a salir ningún mensaje. Dejá el motivo.
           </DialogAlert>
         )}
         {failure && <DialogAlert>{failure}</DialogAlert>}
