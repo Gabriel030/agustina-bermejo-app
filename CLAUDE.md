@@ -81,6 +81,7 @@ y `~/.claude/instructions/workflow-git.md`):
 | Escribir una **spec técnica/funcional nueva** antes de implementar | Skill `spec-writing` — no leas un doc, disparala directamente |
 | Trabajar en la **célula de agentes** (líder, backend, frontend, revisores, mecánico; sesiones locales o en la nube) | [docs/context/cell.md](docs/context/cell.md) |
 | **Trabajar sin supervisión** (agente o sesión en la nube): qué se decide solo, cuándo y cómo se pregunta, qué se informa | [docs/context/criterio-agentes.md](docs/context/criterio-agentes.md) — leerlo ANTES de preguntar algo |
+| **Tocaste una pantalla** (cambió layout, componentes o tokens): el diseño vive en el repo privado `Gabriel030/agustina-bermejo-design` | Abrí un PR allí con la skill `actualizar-diseno-tras-cambio-de-pantalla` (tokens: `sincronizar-tokens`) y enlazá el PR del app; ver su `CLAUDE.md` |
 | Elegir un **patrón de diseño** (GoF o táctico DDD) para una feature o refactor | Skill `design-patterns` |
 
 Si la tarea no encaja en ninguna fila, seguí con el juicio normal — este índice
