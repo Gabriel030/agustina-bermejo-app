@@ -1,8 +1,9 @@
 import { useId, useState } from 'react';
-import { Search, SlidersHorizontal } from 'lucide-react';
+import { SlidersHorizontal } from 'lucide-react';
 import { Card } from '@/components/Card';
+import { ChoiceChip } from '@/components/ChoiceChip';
+import { InfoTip } from '@/components/InfoTip';
 import { Button } from '@/components/ui/button';
-import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select';
@@ -26,7 +27,7 @@ function FilterField({ label, children }) {
   );
 }
 
-export function StatusMatrixFilters({ filters, search, activeCount, programs, plans, cohorts, onFiltersChange, onSearchChange, onClearFilters }) {
+export function StatusMatrixFilters({ filters, activeCount, programs, plans, cohorts, onFiltersChange, onClearFilters }) {
   const [open, setOpen] = useState(false);
   const panelId = useId();
   const hasPlan = Boolean(filters.planId);
@@ -34,15 +35,23 @@ export function StatusMatrixFilters({ filters, search, activeCount, programs, pl
   return (
     <Card className="flex flex-col gap-4 p-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center gap-1">
+          <h2 className="font-heading text-size-15 font-bold">Parámetros</h2>
+          <InfoTip label="Cómo funcionan los parámetros">
+            Elegí la carrera y el plan para ver la matriz. Los demás parámetros acotan los alumnos que ves y lo que se exporta.
+          </InfoTip>
+        </div>
         <Button type="button" variant="outline" className="md:hidden" aria-expanded={open} aria-controls={panelId} onClick={() => setOpen((value) => !value)}>
           <SlidersHorizontal className="size-4" aria-hidden="true" />
           Filtros{activeCount > 0 ? ` (${activeCount})` : ''}
         </Button>
-        {activeCount > 0 && (
-          <Button type="button" variant="link" onClick={onClearFilters}>
-            Limpiar todos
-          </Button>
-        )}
+        <div className="flex items-center gap-2">
+          {activeCount > 0 && (
+            <Button type="button" variant="link" onClick={onClearFilters}>
+              Limpiar todos
+            </Button>
+          )}
+        </div>
       </div>
       <div id={panelId} className={open ? 'flex flex-col gap-4 md:flex' : 'hidden flex-col gap-4 md:flex'}>
         <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-4">
@@ -99,22 +108,6 @@ export function StatusMatrixFilters({ filters, search, activeCount, programs, pl
           </FilterField>
         </div>
         <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-4">
-          <FilterField label="Buscar alumno">
-            {(id) => (
-              <div className="relative">
-                <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-ink-faint" aria-hidden="true" />
-                <Input
-                  id={id}
-                  type="search"
-                  className="pl-9"
-                  placeholder="Apellido o nombre"
-                  value={search}
-                  disabled={!hasPlan}
-                  onChange={(event) => onSearchChange(event.target.value)}
-                />
-              </div>
-            )}
-          </FilterField>
           <FilterField label="Estado en una materia">
             {(id) => (
               <NativeSelect id={id} value={filters.cell} disabled={!hasPlan} onChange={(event) => onFiltersChange({ cell: event.target.value })}>
@@ -137,15 +130,21 @@ export function StatusMatrixFilters({ filters, search, activeCount, programs, pl
               </NativeSelect>
             )}
           </FilterField>
-          <fieldset className="flex flex-col gap-1">
-            <legend className="text-size-13 font-semibold text-ink-soft">Alumnos con</legend>
-            {FLAG_OPTIONS.map((flag) => (
-              <label key={flag.key} className="flex min-h-11 items-center gap-2 text-size-14 md:min-h-8">
-                <Checkbox checked={filters[flag.key]} disabled={!hasPlan} onCheckedChange={(checked) => onFiltersChange({ [flag.key]: checked === true })} />
-                {flag.label}
-              </label>
-            ))}
-          </fieldset>
+        </div>
+        <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Alumnos con">
+          {FLAG_OPTIONS.map((flag) => (
+            <ChoiceChip
+              key={flag.key}
+              shape="rounded"
+              size="md"
+              selected={filters[flag.key]}
+              disabled={!hasPlan}
+              onClick={() => onFiltersChange({ [flag.key]: !filters[flag.key] })}
+              className="border border-border max-md:min-h-11 disabled:cursor-not-allowed disabled:bg-(--disabled-bg) disabled:text-(--disabled-fg)"
+            >
+              {flag.label}
+            </ChoiceChip>
+          ))}
         </div>
       </div>
     </Card>

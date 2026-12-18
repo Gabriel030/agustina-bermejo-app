@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { ClipboardList, PenLine, Lock } from 'lucide-react';
 import { PageContainer } from '@/components/PageContainer';
+import { Buscador } from '@/components/Buscador';
 import { Card } from '@/components/Card';
 import { EmptyState } from '@/components/EmptyState';
 import { DataTable } from '@/components/table/DataTable';
@@ -64,12 +65,6 @@ export function StatusMatrixPage() {
   const subjects = matrix.data?.subjects ?? EMPTY_SUBJECTS;
   const total = matrix.data?.totalElements ?? 0;
   const totalPages = Math.max(1, Math.ceil(total / STATUS_MATRIX_PAGE_SIZE));
-  const program = (programs.data ?? []).find((item) => String(item.id) === filters.programId);
-  const plan = (plans.data ?? []).find((item) => String(item.id) === filters.planId);
-  const description = matrix.data
-    ? [program?.name, plan?.name, `${subjects.length} materias`, `${total} alumnos`].filter(Boolean).join(' · ')
-    : 'Estado de cada alumno en cada materia del plan';
-
   function changeFilters(changes) {
     setPage(1);
     setSearchParams((previous) => applyStatusMatrixFilterChanges(previous, changes), { replace: true });
@@ -134,12 +129,12 @@ export function StatusMatrixPage() {
   return (
     <PageContainer
       title="Matriz de estados por materia"
-      description={description}
+      description="Cada alumno del plan, materia por materia. Exportala en PDF con membrete o en planilla."
       action={
         <div className="flex flex-wrap items-start justify-end gap-2">
           <Button type="button" variant="outline" onClick={() => setSignersOpen(true)}>
             <PenLine className="size-4" aria-hidden="true" />
-            {canConfigureSignatories ? 'Firmantes' : 'Ver firmantes'}
+            {canConfigureSignatories ? 'Firmantes del reporte' : 'Ver firmantes del reporte'}
           </Button>
           <StatusMatrixExportMenu
             canExport={canExport}
@@ -159,15 +154,14 @@ export function StatusMatrixPage() {
       />
       <StatusMatrixFilters
         filters={filters}
-        search={searchText}
         activeCount={activeCount}
         programs={programs.data}
         plans={plans.data}
         cohorts={cohortsOfPlan(cohorts.data, filters.planId)}
         onFiltersChange={changeFilters}
-        onSearchChange={changeSearch}
         onClearFilters={clearFilters}
       />
+      <Buscador value={searchText} onChange={changeSearch} placeholder="Buscar alumno" ariaLabel="Buscar alumno" />
       {renderMatrix()}
       {signersOpen && <ReportSignatoriesDialog canConfigure={canConfigureSignatories} onClose={() => setSignersOpen(false)} />}
     </PageContainer>

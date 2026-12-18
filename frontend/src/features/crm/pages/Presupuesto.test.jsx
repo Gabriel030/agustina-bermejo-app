@@ -85,7 +85,7 @@ describe('Presupuesto', () => {
     expect(within(table).getByText('Cuotas (beca)')).toBeInTheDocument();
     expect(await screen.findByText('Tope total')).toBeInTheDocument();
     expect(screen.getByText('Fuera del tope, aprobado por Dirección')).toBeInTheDocument();
-    expect(screen.getByText(/Trimestre octubre a diciembre 2026/)).toBeInTheDocument();
+    expect(screen.getByText(/Trimestre oct a dic 2026/)).toBeInTheDocument();
   });
 
   it('writes the exact use of each budget in text and not only with color', async () => {
@@ -95,7 +95,34 @@ describe('Presupuesto', () => {
     const bar = await screen.findByRole('img', { name: /Matrícula: consumido/ });
     expect(bar).toHaveAccessibleName(/por excepción/);
     expect(screen.getAllByText('Consumido').length).toBeGreaterThan(0);
-    expect(screen.getByText('67 %')).toBeInTheDocument();
+    expect(screen.getByText('67 % usado')).toBeInTheDocument();
+  });
+
+  it('turns the use amber above ninety percent and keeps it neutral below', async () => {
+    useBudgets();
+    renderPage();
+
+    expect(await screen.findByText('100 % usado')).toHaveClass('text-warning-ink');
+    expect(screen.getByText('67 % usado')).not.toHaveClass('text-warning-ink');
+  });
+
+  it('shows the amounts without cents when they are zero and keeps them when they exist', async () => {
+    useBudgets({ items: [budget({ limit: money('1020000.00'), reserved: money('0.00'), consumed: money('652800.50'), remaining: money('367199.50') })] });
+    renderPage();
+
+    expect((await screen.findAllByText('$ 1.020.000')).length).toBeGreaterThan(0);
+    expect(screen.getAllByText('$ 652.800,50').length).toBeGreaterThan(0);
+    expect(screen.queryByText(/,00/)).not.toBeInTheDocument();
+  });
+
+  it('does not paint the reserved total amber when nothing is reserved', async () => {
+    useBudgets({ items: [budget({ reserved: money('0.00') })] });
+    renderPage();
+
+    const reserved = await screen.findByText('En ofertas aprobadas');
+    const amount = reserved.previousElementSibling;
+    expect(amount).toHaveTextContent(/^\$\s0$/);
+    expect(amount).not.toHaveClass('text-warning-ink');
   });
 
   it('asks the API for the chosen period and sorts from the header', async () => {
@@ -127,8 +154,12 @@ describe('Presupuesto', () => {
     renderPage();
 
     await screen.findByText('Cuotas (beca)');
-    expect(screen.getByText(/Los botones de acción están deshabilitados/)).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Cargar presupuesto' })).toBeDisabled();
+    expect(screen.getByText('Tu rol puede ver el presupuesto pero no cargarlo: los topes los carga Dirección.')).toBeInTheDocument();
+    const create = screen.getByRole('button', { name: 'Cargar presupuesto' });
+    expect(create).toHaveAttribute('aria-disabled', 'true');
+    expect(create).toHaveAccessibleDescription('Los topes los carga Dirección.');
+    await userEvent.click(create);
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     screen.getAllByRole('button', { name: /Editar tope/ }).forEach((button) => expect(button).toBeDisabled());
     expect(screen.getAllByRole('link', { name: /Ver movimientos de/ })).toHaveLength(2);
   });
@@ -143,7 +174,7 @@ describe('Presupuesto', () => {
 
     expect(await screen.findByRole('button', { name: /Reintentar/ })).toBeInTheDocument();
     expect(screen.getAllByText('—').length).toBeGreaterThanOrEqual(4);
-    expect(screen.queryByText('$ 0')).not.toBeInTheDocument();
+    expect(screen.queryByText(/^\$\s0(,00)?$/)).not.toBeInTheDocument();
     expect(screen.queryByText('0 categorías')).not.toBeInTheDocument();
   });
 

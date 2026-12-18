@@ -37,22 +37,37 @@ export function switchStateLabel(enabled) {
   return enabled ? 'Activado' : 'Desactivado';
 }
 
-export function buildChangeRows(entry) {
-  const next = !entry.enabled;
-  return [
-    {
-      key: entry.key,
-      label: SETTING_CATALOG[entry.key].label,
-      today: stateLabel(entry.enabled),
-      next: stateLabel(next),
-      difference: next ? 'Se activa' : 'Se desactiva',
-      unchanged: false,
-    },
-  ];
+export function pendingChanges(entries, drafts) {
+  return [...entries.methods, entries.notifications]
+    .filter((entry) => entry.platformEnabled && drafts[entry.key] !== undefined && drafts[entry.key] !== entry.enabled)
+    .map((entry) => ({ ...entry, next: drafts[entry.key] }));
 }
 
-export function dialogTitle(entry) {
-  return `${entry.enabled ? 'Desactivar' : 'Activar'} ${SETTING_CATALOG[entry.key].label}`;
+export function inApplyOrder(changes) {
+  return [...changes.filter((change) => change.next), ...changes.filter((change) => !change.next)];
+}
+
+export function buildChangeRows(changes) {
+  return changes.map((change) => ({
+    key: change.key,
+    label: SETTING_CATALOG[change.key].label,
+    today: stateLabel(change.enabled),
+    next: stateLabel(change.next),
+    difference: change.next ? 'Se activa' : 'Se desactiva',
+    unchanged: false,
+  }));
+}
+
+export function dialogTitle(changes) {
+  if (changes.length > 1) return `Guardar ${changes.length} cambios`;
+  const [change] = changes;
+  return `${change.next ? 'Activar' : 'Desactivar'} ${SETTING_CATALOG[change.key].label}`;
+}
+
+export function savedMessage(changes) {
+  if (changes.length !== 1) return `${changes.length} cambios guardados`;
+  const [change] = changes;
+  return `${SETTING_CATALOG[change.key].label} ${change.next ? 'activado' : 'desactivado'}`;
 }
 
 export function isStaleSetting(error) {
@@ -86,6 +101,6 @@ export function settingErrorMessage(error) {
   return error?.message || 'No pudimos guardar el cambio. Probá de nuevo.';
 }
 
-export function toChangeRequest(entry, reason) {
-  return { enabled: !entry.enabled, reason: reason.trim() };
+export function toChangeRequest(change, reason) {
+  return { enabled: change.next, reason: reason.trim() };
 }

@@ -128,6 +128,17 @@ describe('SolicitudesAsistencia', () => {
 
     const age = await screen.findByText('Hace 5 días');
     expect(age).toHaveClass('text-warning');
+    expect(age.closest('td')).toContainElement(screen.getByText('Corrección'));
+    expect(screen.queryByRole('columnheader', { name: /Antigüedad/ })).not.toBeInTheDocument();
+  });
+
+  it('labels the requester under the student and keeps the attachment next to the reason', async () => {
+    mockInbox();
+    renderWithProviders(<SolicitudesAsistencia />);
+
+    const row = (await screen.findByText('Mateo Giménez')).closest('tr');
+    expect(within(row).getByText('Docente: Lucía Ferreyra')).toBeInTheDocument();
+    expect(within(row).queryByText(/Pedido por/)).not.toBeInTheDocument();
   });
 
   it('lists each request on a row with its type, change and reason', async () => {
@@ -138,7 +149,7 @@ describe('SolicitudesAsistencia', () => {
     expect(within(row).getByText('Ausente → Presente')).toBeInTheDocument();
     expect(within(row).getByText('El alumno llegó y quedó sin marcar.')).toBeInTheDocument();
     expect(within(row).getByText('Corrección')).toBeInTheDocument();
-    expect(within(row).getByText('Pedido por Lucía Ferreyra')).toBeInTheDocument();
+    expect(within(row).getByText('Docente: Lucía Ferreyra')).toBeInTheDocument();
     expect(within(row).getByRole('button', { name: 'Rechazar' })).toBeInTheDocument();
     expect(within(row).getByRole('button', { name: 'Aprobar' })).toBeInTheDocument();
   });

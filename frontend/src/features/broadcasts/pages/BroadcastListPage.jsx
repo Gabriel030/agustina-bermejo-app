@@ -14,6 +14,7 @@ import { useBroadcastList } from '../hooks/useBroadcasts';
 import { BROADCAST_STATUS, CATEGORY_LABEL, CHANNEL_LABEL, STATUS_FILTERS } from '../lib/broadcastLabels';
 
 const ALL_STATUSES = 'ALL';
+const PAGE_DESCRIPTION = 'Envíos masivos a alumnos y personal.';
 const NUMERIC_META = { align: 'right' };
 
 function totalRecipients(broadcast) {
@@ -133,7 +134,7 @@ export function BroadcastListPage() {
 
   if (error?.status === 403) {
     return (
-      <PageContainer title="Comunicaciones" description="Registro de envíos masivos.">
+      <PageContainer title="Comunicaciones" description={PAGE_DESCRIPTION}>
         <EmptyState
           variant="forbidden"
           title="No tenés acceso a Comunicaciones"
@@ -146,7 +147,7 @@ export function BroadcastListPage() {
   const countLabel = (value) => (isLoading || isError ? '–' : counts[value]);
 
   return (
-    <PageContainer title="Comunicaciones" description="Registro de envíos masivos." action={<NewBroadcastButton />}>
+    <PageContainer title="Comunicaciones" description={PAGE_DESCRIPTION} action={<NewBroadcastButton />}>
       <KpiSegmentedGroup label="Filtrar por estado">
         <KpiFilterChip
           variant="segmented"
@@ -166,9 +167,7 @@ export function BroadcastListPage() {
           />
         ))}
       </KpiSegmentedGroup>
-      {(broadcasts.length > 0 || isFiltered) && (
-        <Buscador value={search} onChange={setSearch} placeholder="Buscar por asunto" ariaLabel="Buscar por asunto" />
-      )}
+      <Buscador value={search} onChange={setSearch} placeholder="Buscar por asunto" ariaLabel="Buscar por asunto" />
       <DataTable
         columns={COLUMNS}
         data={visible}
