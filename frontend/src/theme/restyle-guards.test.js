@@ -16,6 +16,7 @@ const MONEY_MONO_ALLOWED = [
   '/src/features/backups/components/BackupTiersTable.jsx',
   '/src/features/backups/components/BackupWhatIsBackedUp.jsx',
   '/src/features/backups/components/CopyableCommand.jsx',
+  '/src/features/institution/whatsapp/WhatsAppTemplatesPanel.jsx',
 ];
 
 const MONEY_MONO_PENDING = [
