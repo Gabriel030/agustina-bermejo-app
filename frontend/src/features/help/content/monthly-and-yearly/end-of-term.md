@@ -17,7 +17,7 @@ Preceptor, Administrativo, Subdirector y Director. Los cierres de las comisiones
 
 ## Pasos
 
-1. Entrá a **Períodos** en el menú. La pantalla se llama «Períodos lectivos».
+1. Entrá a **Períodos** en el menú. La pantalla se llama «Períodos».
 2. Buscá el período en la tabla. Cada fila muestra el período, el tipo, las fechas, el estado (Activo o Inactivo) y la inscripción.
 3. Antes de desactivarlo, revisá en **Cierres de comisión** que no queden comisiones del período sin cerrar (Administrativo, Subdirector y Director).
 4. Volvé a **Períodos**, abrí el menú de acciones de la fila (los tres puntos) y elegí **Desactivar período**.
