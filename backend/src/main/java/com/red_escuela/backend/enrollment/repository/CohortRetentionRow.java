@@ -20,4 +20,6 @@ public interface CohortRetentionRow {
     Long getOtherWithdrawn();
 
     Double getAverageMonthsToGraduation();
+
+    Boolean getIncludesImportedData();
 }
