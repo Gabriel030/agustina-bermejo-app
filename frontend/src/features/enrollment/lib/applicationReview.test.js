@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  admissionInvoiceStanding,
   approvalBlockReason,
   blockingReasonMessages,
   cohortLabel,
@@ -110,5 +111,20 @@ describe('pending filters', () => {
         { value: 'Incompleta', label: 'Incompleta', count: 1 },
       ],
     });
+  });
+});
+
+describe('admissionInvoiceStanding', () => {
+  it('is null without an invoice', () => {
+    expect(admissionInvoiceStanding(null)).toBeNull();
+  });
+
+  it('is En mora only when the invoice is overdue', () => {
+    expect(admissionInvoiceStanding({ paymentStatus: 'OVERDUE' })).toEqual({ label: 'En mora', tone: 'danger' });
+  });
+
+  it('is Al día for a paid or not yet overdue invoice', () => {
+    expect(admissionInvoiceStanding({ paymentStatus: 'PAID' })).toEqual({ label: 'Al día', tone: 'success' });
+    expect(admissionInvoiceStanding({ paymentStatus: 'PENDING' })).toEqual({ label: 'Al día', tone: 'success' });
   });
 });
