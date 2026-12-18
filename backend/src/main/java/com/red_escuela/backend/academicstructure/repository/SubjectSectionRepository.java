@@ -51,6 +51,15 @@ public interface SubjectSectionRepository extends JpaRepository<SubjectSection, 
             + "left join fetch s.academicOfferingCycle c left join fetch c.term where s.id = :id")
     Optional<SubjectSection> findByIdWithSchemeAndTerms(@Param("id") Long id);
 
+    @Query("select s.subject.id as subjectId, count(s) as sectionCount from SubjectSection s where s.subject.id in :subjectIds and s.status = :status group by s.subject.id")
+    List<SubjectSectionCount> countBySubjectIdsAndStatus(@Param("subjectIds") Collection<Long> subjectIds, @Param("status") StatusType status);
+
+    interface SubjectSectionCount {
+        Long getSubjectId();
+
+        long getSectionCount();
+    }
+
     java.util.Optional<SubjectSection> findByCode(String code);
 
     @Query("select new com.red_escuela.backend.academicstructure.repository.NamedId(s.code, s.id) from SubjectSection s where s.code in :codes")

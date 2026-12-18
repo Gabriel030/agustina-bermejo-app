@@ -20,6 +20,7 @@ import { matchesSearch } from '@/lib/catalog';
 import { TEACHING_MODE_LABELS } from '@/lib/teachingMode';
 import { AcademicManagementHome } from '@/features/academic-structure/components/AcademicManagementHome';
 import { useSubjects, useSubjectStatusCounts } from '@/features/academic-structure/hooks/useSubjects';
+import { NO_PROGRAM_LABEL } from '@/features/academic-structure/lib/subjectBank';
 import { usePrograms, useSetProgramCatalogVisibility } from '@/features/academic-structure/hooks/usePrograms';
 import { useCourses, useSetCourseCatalogVisibility } from '@/features/academic-structure/hooks/useCourses';
 
@@ -89,6 +90,18 @@ function buildSubjectColumns() {
           )}
         </div>
       ),
+    },
+    {
+      id: 'program',
+      header: 'Carrera',
+      accessorFn: (subject) => (subject.programNames?.length ? subject.programNames.join(', ') : NO_PROGRAM_LABEL),
+      meta: { filterable: true, filterTitle: 'Carrera' },
+      cell: ({ row }) =>
+        row.original.programNames?.length ? (
+          <span className="text-ink-soft">{row.original.programNames.join(', ')}</span>
+        ) : (
+          <span className="text-ink-faint">{NO_PROGRAM_LABEL}</span>
+        ),
     },
     {
       id: 'weeklyHours',

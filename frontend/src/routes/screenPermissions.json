@@ -20,6 +20,11 @@
         ]
       }
     },
+    "analitica/retencion-por-cohorte": {
+      "codes": [
+        "analytics.read_cohort_retention"
+      ]
+    },
     "asistencia/en-riesgo": {
       "codes": [
         "analytics.read_attendance_risk"
