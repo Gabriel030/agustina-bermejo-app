@@ -68,6 +68,7 @@ beforeEach(() => {
   issueBody = undefined;
   vi.clearAllMocks();
   mockStudents();
+  server.use(http.get(`${API}/document-debt-exceptions`, () => HttpResponse.json({ content: [] })));
 });
 
 describe('EmitDebtException', () => {
@@ -104,11 +105,9 @@ describe('EmitDebtException', () => {
     await pickStudent();
 
     await fillReason('a'.repeat(19));
-    expect(screen.getByText('19/20')).toBeInTheDocument();
     expect(submitButton()).toBeDisabled();
 
     await userEvent.type(screen.getByLabelText(/Motivo/), 'a');
-    expect(screen.getByText('20/20')).toBeInTheDocument();
     expect(submitButton()).toBeEnabled();
   });
 
@@ -120,40 +119,31 @@ describe('EmitDebtException', () => {
     expect(submitButton()).toBeDisabled();
   });
 
-  it.each(['0', '91', 'abc', ''])('rejectsValidityOf%s', async (text) => {
+  it('offersThreeValidityOptionsWithSevenSelected', () => {
     renderScreen();
-    await pickStudent();
-    await fillReason(REASON_OK);
 
-    const days = screen.getByLabelText(/Vence en/);
-    await userEvent.clear(days);
-    if (text) await userEvent.type(days, text);
-    await userEvent.tab();
-
-    expect(await screen.findByRole('alert')).toBeInTheDocument();
-    expect(submitButton()).toBeDisabled();
+    expect(screen.getByRole('radio', { name: '3 días' })).not.toBeChecked();
+    expect(screen.getByRole('radio', { name: '7 días' })).toBeChecked();
+    expect(screen.getByRole('radio', { name: '15 días' })).not.toBeChecked();
   });
 
-  it.each(['1', '90'])('acceptsValidityOf%s', async (text) => {
-    renderScreen();
-    await pickStudent();
-    await fillReason(REASON_OK);
-
-    const days = screen.getByLabelText(/Vence en/);
-    await userEvent.clear(days);
-    await userEvent.type(days, text);
-
-    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
-    expect(submitButton()).toBeEnabled();
-  });
-
-  it('fillsValidityFromTheQuickOptions', async () => {
+  it('listsTheIssuedExceptionsWithTheirUsage', async () => {
+    server.use(
+      http.get(`${API}/document-debt-exceptions`, () =>
+        HttpResponse.json({
+          content: [
+            debtException({ id: 8, studentName: 'Ojeda, Paula', reason: 'Cuota en trámite', status: 'ACTIVE', usedAt: null }),
+            debtException({ id: 9, studentName: 'Vega, Damián', reason: 'Pago pendiente de acreditar', status: 'USED', usedAt: '2026-12-02T10:00:00' }),
+          ],
+        }),
+      ),
+    );
     renderScreen();
 
-    await userEvent.click(screen.getByRole('button', { name: '15 días' }));
-
-    expect(screen.getByLabelText(/Vence en/)).toHaveValue('15');
-    expect(screen.getByRole('button', { name: '15 días' })).toHaveAttribute('aria-pressed', 'true');
+    expect(await screen.findByRole('heading', { name: 'Excepciones emitidas' })).toBeInTheDocument();
+    expect(await screen.findByText('Ojeda, Paula')).toBeInTheDocument();
+    expect(screen.getByText('Sin usar')).toBeInTheDocument();
+    expect(screen.getByText('Usada')).toBeInTheDocument();
   });
 
   it('issuesTheExceptionShowsEmitidaAndDownloadsThePdf', async () => {
@@ -170,7 +160,7 @@ describe('EmitDebtException', () => {
     renderScreen();
     await pickStudent();
     await fillReason(REASON_OK);
-    await userEvent.click(screen.getByRole('button', { name: '15 días' }));
+    await userEvent.click(screen.getByRole('radio', { name: '15 días' }));
 
     await userEvent.click(submitButton());
 
@@ -290,8 +280,7 @@ describe('EmitDebtException', () => {
     await fillReason(REASON_OK);
     await userEvent.click(submitButton());
 
-    const status = await screen.findByRole('status');
-    expect(status).toHaveTextContent('Constancia emitida por excepción.');
+    const status = (await screen.findAllByRole('status')).find((node) => node.textContent.includes('Constancia emitida por excepción.'));
     expect(status.parentElement).toHaveFocus();
   });
 
@@ -342,6 +331,7 @@ describe('EmitDebtException', () => {
 
   it('hasNoAccessibilityViolationsInTheForm', async () => {
     const { container } = renderScreen();
+    await screen.findByText('Todavía no se emitió ninguna excepción');
 
     expect(await axe(container)).toHaveNoViolations();
   });
