@@ -16,6 +16,7 @@ export function closureListItem(overrides = {}) {
     termLabel: '1.er cuatrimestre 2026',
     instructorNames: ['E. Staib'],
     studentCount: 32,
+    gradedCount: 24,
     promoteCount: 24,
     toReviewCount: 3,
     status: 'TEACHER_CONFIRMED',

@@ -105,6 +105,22 @@ function Totals({ cohorts, loading }) {
   );
 }
 
+function DataNotes({ cohorts }) {
+  const importedCodes = cohorts.filter((cohort) => cohort.includesImportedData).map((cohort) => cohort.cohortCode);
+  const insufficientCodes = cohorts.filter((cohort) => cohort.insufficientData).map((cohort) => cohort.cohortCode);
+  if (importedCodes.length === 0 && insufficientCodes.length === 0) return null;
+  return (
+    <div className="flex flex-col gap-1">
+      {importedCodes.length > 0 && (
+        <p className="text-size-13 text-ink-faint">Incluyen alumnos importados del legajo anterior: {importedCodes.join(', ')}.</p>
+      )}
+      {insufficientCodes.length > 0 && (
+        <p className="text-size-13 text-ink-faint">Con pocos alumnos, sus tasas no son confiables: {insufficientCodes.join(', ')}.</p>
+      )}
+    </div>
+  );
+}
+
 export function CohortRetentionPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const programId = searchParams.get('programId');
@@ -125,6 +141,7 @@ export function CohortRetentionPage() {
     <PageContainer title={PAGE_TITLE} description={PAGE_DESCRIPTION} titleHelp={PAGE_HELP}>
       <ProgramFilter value={programId ?? ALL_PROGRAMS} onChange={setProgram} />
       <Totals cohorts={cohorts} loading={retention.isLoading} />
+      <DataNotes cohorts={cohorts} />
       <h2 className="sr-only">Gráficos por cohorte</h2>
       <div className="grid items-start gap-4 lg:grid-cols-2">
         <TrendBarChart

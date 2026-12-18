@@ -8,5 +8,7 @@ public record CohortRetentionItemResponse(long cohortId, String cohortCode, long
                                           long active, long graduated, long droppedOut, long otherWithdrawn,
                                           @Schema(requiredMode = Schema.RequiredMode.NOT_REQUIRED) @JsonInclude(JsonInclude.Include.NON_NULL) Percentage retentionPercent,
                                           @Schema(requiredMode = Schema.RequiredMode.NOT_REQUIRED, description = "Promedio de meses entre el alta y el egreso de quienes egresaron; se omite si nadie egresó")
-                                          @JsonInclude(JsonInclude.Include.NON_NULL) Double averageMonthsToGraduation) {
+                                          @JsonInclude(JsonInclude.Include.NON_NULL) Double averageMonthsToGraduation,
+                                          @Schema(description = "La cohorte incluye inscripciones de alumnos importados del legajo anterior") boolean includesImportedData,
+                                          @Schema(description = "La cohorte tiene menos inscripciones que el mínimo para mostrar tasas confiables") boolean insufficientData) {
 }
