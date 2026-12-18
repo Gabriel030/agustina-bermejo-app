@@ -102,3 +102,4 @@ Sembradas el 2-dic-2026 desde los docs del repo, sin inventar. Su vigencia se co
 | DC-60 | 12 a 14-dic-2026 | Barra superior: CRM queda como entrada propia, con 8 entradas (`MAX_BAR_ENTRIES = 8`) | Gabriel | Confirmación de Gabriel del 12 a 14-dic |
 | DC-61 | 12 a 14-dic-2026 | Preceptor (CRM): se resuelve con un endpoint chico de responsables asignables (`GET /prospects/assignable-staff`) en lugar de abrir `/staff` | Gabriel | Confirmación de Gabriel del 12 a 14-dic |
 | DC-62 | 12 a 14-dic-2026 | Contactos globales del CRM: se hacen como rebanada propia | Gabriel | Confirmación de Gabriel del 12 a 14-dic |
+| DC-63 | 18-dic-2026 | D-L4-03 (E28): el motivo de rechazo mínimo es de 10 caracteres en todo el hub; reactivación de alumno y legajo pasan de 5 a 10. Quedan fuera los motivos que no son de rechazo (corrección de nota publicada y cambio de módulos de plataforma, 5) | Gabriel | Decisión del 18-dic sobre #1607 |
