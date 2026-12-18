@@ -6,13 +6,11 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { ChoiceChip } from '@/components/ChoiceChip';
 import { Notice } from '@/components/Notice';
-import ConfirmActionDialog from '@/components/ConfirmActionDialog';
 import { describeError } from '@/api/describeError';
 import { SignatureField } from '@/features/graduation/signatories/components/SignatureField';
 import {
   useCreateSignatory,
   useDeleteSignature,
-  useSetSignatoryActive,
   useSignatorySignature,
   useUpdateSignatory,
   useUploadSignature,
@@ -23,7 +21,6 @@ import {
   OTHER_ROLE,
   ROLE_MAX_LENGTH,
   ROLE_SUGGESTIONS,
-  deactivationDescriptionOf,
   draftOf,
   emptyDraft,
   isDraftChanged,
@@ -38,7 +35,7 @@ function reportFailure(error) {
   toast.error(describeError(error).message);
 }
 
-function UsageList({ usages }) {
+export function UsageList({ usages }) {
   if (usages.length === 0) return <span className="text-size-13 text-ink">Ninguna plantilla por ahora.</span>;
   return (
     <ul className="flex list-disc flex-col gap-1 pl-5 text-size-13 text-ink">
@@ -53,14 +50,12 @@ export function SignatoryForm({ signatory, canEdit, onClose }) {
   const isNew = signatory == null;
   const [draft, setDraft] = useState(() => (isNew ? emptyDraft() : draftOf(signatory)));
   const [stagedFile, setStagedFile] = useState(null);
-  const [confirmingDeactivation, setConfirmingDeactivation] = useState(false);
   const roleInputRef = useRef(null);
   const fieldId = `signatory-${signatory?.id ?? 'new'}`;
 
   const signature = useSignatorySignature(signatory ?? { id: 0, hasSignature: false }, !isNew);
   const create = useCreateSignatory();
   const update = useUpdateSignatory();
-  const setActive = useSetSignatoryActive();
   const upload = useUploadSignature();
   const removeSignature = useDeleteSignature();
 
@@ -129,17 +124,6 @@ export function SignatoryForm({ signatory, canEdit, onClose }) {
       await removeSignature.mutateAsync(signatory.id);
       toast.success('Firma quitada.');
     } catch (error) {
-      reportFailure(error);
-    }
-  }
-
-  async function changeActivity(active) {
-    try {
-      await setActive.mutateAsync({ id: signatory.id, active });
-      toast.success(active ? 'Firmante activado.' : 'Firmante desactivado.');
-      setConfirmingDeactivation(false);
-    } catch (error) {
-      setConfirmingDeactivation(false);
       reportFailure(error);
     }
   }
@@ -246,31 +230,7 @@ export function SignatoryForm({ signatory, canEdit, onClose }) {
               Cancelar
             </Button>
           </div>
-          {!isNew &&
-            (signatory.active ? (
-              <Button type="button" variant="ghost-destructive" onClick={() => setConfirmingDeactivation(true)}>
-                Desactivar
-              </Button>
-            ) : (
-              <Button type="button" variant="outline" loading={setActive.isPending} onClick={() => changeActivity(true)}>
-                Activar
-              </Button>
-            ))}
         </div>
-      )}
-
-      {!isNew && (
-        <ConfirmActionDialog
-          open={confirmingDeactivation}
-          onOpenChange={setConfirmingDeactivation}
-          title={`Desactivar a ${signatory.name}`}
-          description={deactivationDescriptionOf(signatory)}
-          confirmLabel="Desactivar firmante"
-          pending={setActive.isPending}
-          onConfirm={() => changeActivity(false)}
-        >
-          {signatory.usedInTemplates.length > 0 && <UsageList usages={signatory.usedInTemplates} />}
-        </ConfirmActionDialog>
       )}
     </div>
   );
