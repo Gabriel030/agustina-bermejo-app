@@ -20,7 +20,7 @@ describe('PreceptorMesaExamen load error', () => {
     const board = {
       id: 6, subjectId: 1, courseSubjectId: 2, courseSubjectName: 'Curso', termId: 1, tribunalInstructorIds: [],
       canceledAt: null, cancelReason: null, rescheduledFrom: null, subjectName: 'Didáctica General',
-      examDate: '2099-11-20T18:00:00', status: 'SCHEDULED', tribunal: [], registrationStart: null, registrationEnd: null, classroom: 'Aula 8',
+      examDate: '2099-11-20T18:00:00', status: 'SCHEDULED', tribunal: [], registrationStart: null, registrationEnd: null, classroom: 'Aula 8', registeredCount: null,
     };
     server.use(
       http.get(`${API}/instructors`, () => HttpResponse.json([])),
@@ -31,8 +31,7 @@ describe('PreceptorMesaExamen load error', () => {
     const user = userEvent.setup();
     renderWithProviders(<PreceptorMesaExamen />);
 
-    await user.click(await screen.findByRole('button', { name: /Buscar una mesa por materia/ }));
-    await user.click(await screen.findByRole('option', { name: /Didáctica General/ }));
+    await user.click(await screen.findByRole('row', { name: /Didáctica General/ }));
 
     expect(await screen.findByRole('button', { name: 'Reintentar' })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Cerrar acta' })).not.toBeInTheDocument();
