@@ -557,7 +557,11 @@
             "type" : "string"
           },
           "total" : {
-            "$ref" : "#/components/schemas/Money"
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/Money"
+            }, {
+              "type" : "null"
+            } ]
           }
         },
         "required" : [ "dueDate", "id", "paymentStatus", "receiptStatus", "receiptUploadedAt", "total" ],
@@ -8480,7 +8484,11 @@
             "type" : "string"
           },
           "remainingBalance" : {
-            "$ref" : "#/components/schemas/Money"
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/Money"
+            }, {
+              "type" : "null"
+            } ]
           },
           "satisfied" : {
             "type" : "boolean"
