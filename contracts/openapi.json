@@ -3917,7 +3917,7 @@
           },
           "minimumCapacity" : {
             "format" : "int32",
-            "type" : "integer"
+            "type" : [ "integer", "null" ]
           },
           "name" : {
             "type" : "string"
@@ -3926,7 +3926,7 @@
             "type" : "string"
           }
         },
-        "required" : [ "activeSectionCount", "capacity", "id", "minimumCapacity", "name", "status" ],
+        "required" : [ "activeSectionCount", "capacity", "id", "name", "status" ],
         "type" : "object"
       },
       "ClassroomSlotOccupancyResponse" : {
