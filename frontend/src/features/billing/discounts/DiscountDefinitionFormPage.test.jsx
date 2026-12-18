@@ -166,7 +166,7 @@ describe('DiscountDefinitionFormPage', () => {
     await user.type(screen.getByLabelText('Tope por factura (opcional)'), '1000000');
 
     expect(await screen.findByText('Descuento (con tope)')).toBeInTheDocument();
-    expect(screen.getByText(/−\s*\$\s*1\.000\.000,00/)).toBeInTheDocument();
+    expect(screen.getByText(/−\s*\$\s*1\.000\.000/)).toBeInTheDocument();
   });
 
   it('shows the violations that the server rejects on submit', async () => {

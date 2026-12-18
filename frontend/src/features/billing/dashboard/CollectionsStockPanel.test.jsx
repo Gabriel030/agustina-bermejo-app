@@ -150,7 +150,6 @@ describe('collections stock panel', () => {
     renderFinancial();
     await screen.findByText('Deuda vencida por antigüedad', { selector: 'h3' });
 
-    await userEvent.click(screen.getByRole('button', { name: 'Filtros' }));
     await userEvent.click(await screen.findByRole('combobox', { name: /Oferta/ }));
     await userEvent.click(await screen.findByRole('option', { name: 'Tecnicatura en Diseño' }));
 

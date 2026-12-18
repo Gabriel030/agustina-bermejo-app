@@ -140,7 +140,7 @@ describe('AuthorizationInboxPage as director', () => {
     expect(screen.getByRole('button', { name: /^Pendientes\s*2/ })).toBeInTheDocument();
     expect(screen.getByText('En 5 días')).toBeInTheDocument();
     expect(screen.getByText('No vence')).toBeInTheDocument();
-    expect(within(screen.getByRole('table')).getByText(/120\.000,00/)).toBeInTheDocument();
+    expect(within(screen.getByRole('table')).getByText(/120\.000/)).toBeInTheDocument();
   });
 
   it('summarizes what expires in 7 days and the amount to return', async () => {
@@ -151,7 +151,7 @@ describe('AuthorizationInboxPage as director', () => {
     const expiring = screen.getByText('Vencen en 7 días').closest('div').parentElement;
     expect(within(expiring).getByText('1')).toBeInTheDocument();
     const toReturn = screen.getByText('A devolver').closest('div').parentElement;
-    expect(within(toReturn).getByText(/240\.000,00/)).toBeInTheDocument();
+    expect(within(toReturn).getByText(/240\.000/)).toBeInTheDocument();
   });
 
   it('filters by type family from the column header', async () => {

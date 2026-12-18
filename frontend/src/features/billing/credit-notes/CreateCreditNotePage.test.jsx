@@ -121,8 +121,8 @@ describe('Nota de crédito — paso 1 (importes)', () => {
 
     expect(await screen.findByLabelText('Motivo')).toHaveValue('Error de facturación');
     expect(screen.getByLabelText('Motivo')).toHaveAttribute('readonly');
-    expect(screen.getAllByText('$ 45.000,00').length).toBeGreaterThanOrEqual(2);
-    expect(screen.getAllByText('$ 3.000,00').length).toBeGreaterThanOrEqual(2);
+    expect(screen.getAllByText('$ 45.000').length).toBeGreaterThanOrEqual(2);
+    expect(screen.getAllByText('$ 3.000').length).toBeGreaterThanOrEqual(2);
   });
 
   it('keeps the next step blocked and says why until there is an amount and a justification', async () => {
@@ -149,7 +149,7 @@ describe('Nota de crédito — paso 1 (importes)', () => {
 
     await typeAmount(user, 'Seguro escolar', '3500');
 
-    expect(await screen.findByText(/Supera el máximo de \$ 3\.000,00/)).toBeInTheDocument();
+    expect(await screen.findByText(/Supera el máximo de \$ 3\.000/)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Revisar la nota' })).toBeDisabled();
   });
 
@@ -190,8 +190,8 @@ describe('Nota de crédito — paso 1 (importes)', () => {
     await typeAmount(user, 'Seguro escolar', '3000');
 
     expect(await screen.findByText('Crédito a favor hoy')).toBeInTheDocument();
-    expect(screen.getByText('$ 1.000,00')).toBeInTheDocument();
-    expect(screen.getByText('$ 4.000,00')).toBeInTheDocument();
+    expect(screen.getByText('$ 1.000')).toBeInTheDocument();
+    expect(screen.getByText('$ 4.000')).toBeInTheDocument();
   });
 });
 
@@ -210,7 +210,7 @@ describe('Nota de crédito — saldo a favor sin dato', () => {
 
     expect(await screen.findByText('No pudimos cargar el crédito a favor')).toBeInTheDocument();
     expect(screen.queryByText('Crédito a favor hoy')).not.toBeInTheDocument();
-    expect(screen.queryByText('$ 0,00')).not.toBeInTheDocument();
+    expect(screen.queryByText('$ 0')).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Revisar la nota' })).toBeDisabled();
   });
 
@@ -226,7 +226,7 @@ describe('Nota de crédito — saldo a favor sin dato', () => {
     balanceFails = false;
     await user.click(screen.getByRole('button', { name: 'Reintentar' }));
 
-    expect(await screen.findByText('$ 1.000,00')).toBeInTheDocument();
+    expect(await screen.findByText('$ 1.000')).toBeInTheDocument();
     await user.type(screen.getByLabelText(/Justificación/), 'Se cobró de más el seguro escolar.');
     expect(screen.getByRole('button', { name: 'Revisar la nota' })).toBeEnabled();
   });
@@ -265,9 +265,9 @@ describe('Nota de crédito — paso 2 (confirmar)', () => {
     await goToConfirm(user);
 
     const row = await screen.findByRole('group', { name: 'Deuda de la cuota' });
-    expect(within(row).getByText('$ 48.000,00')).toBeInTheDocument();
-    expect(within(row).getByText('$ 45.000,00')).toBeInTheDocument();
-    expect(within(row).getByText('− $ 3.000,00')).toBeInTheDocument();
+    expect(within(row).getByText('$ 48.000')).toBeInTheDocument();
+    expect(within(row).getByText('$ 45.000')).toBeInTheDocument();
+    expect(within(row).getByText('− $ 3.000')).toBeInTheDocument();
     expect(screen.getByText('Se cobró de más el seguro escolar.')).toBeInTheDocument();
     expect(screen.getByText(/La nota de crédito no se puede deshacer/)).toBeInTheDocument();
   });
@@ -294,7 +294,7 @@ describe('Nota de crédito — paso 2 (confirmar)', () => {
     await user.click(await screen.findByRole('button', { name: 'Emitir nota de crédito' }));
 
     expect(await screen.findByText('Nota de crédito NC-0000142 emitida.')).toBeInTheDocument();
-    expect(screen.getByText('La deuda de la cuota bajó a $ 45.000,00.')).toBeInTheDocument();
+    expect(screen.getByText('La deuda de la cuota bajó a $ 45.000.')).toBeInTheDocument();
     expect(issueBodies).toEqual([
       {
         id: '62',
@@ -331,7 +331,7 @@ describe('Nota de crédito — paso 2 (confirmar)', () => {
 
     await user.click(screen.getByRole('button', { name: 'Emitir nota de crédito' }));
 
-    expect(await screen.findByText('$ 3.000,00 quedaron como crédito a favor del alumno.')).toBeInTheDocument();
+    expect(await screen.findByText('$ 3.000 quedaron como crédito a favor del alumno.')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Pedir reembolso' })).toBeInTheDocument();
   });
 

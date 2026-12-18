@@ -55,14 +55,16 @@ function SettingRow({ field, saved, value, error, changed, onChange, onBlur }) {
         {field.boolean ? (
           <>
             <label htmlFor={inputId} className="flex min-h-11 cursor-pointer items-center gap-3">
-              <Switch id={inputId} checked={value} onCheckedChange={onChange} aria-labelledby={`${inputId}-label`} aria-describedby={hintId} />
+              <Switch id={inputId} checked={value} onCheckedChange={onChange} aria-labelledby={`${inputId}-label`} aria-describedby={changed ? hintId : undefined} />
               <span className="min-w-24 text-size-14 font-semibold text-ink" aria-hidden="true">
                 {value ? 'Activado' : 'Desactivado'}
               </span>
             </label>
-            <span id={hintId} className="text-size-12 text-ink-faint">
-              Hoy: {saved ? 'activado' : 'desactivado'}
-            </span>
+            {changed && (
+              <span id={hintId} className="text-size-12 text-ink-faint">
+                Hoy: {saved ? 'activado' : 'desactivado'}
+              </span>
+            )}
           </>
         ) : (
           <>

@@ -2,7 +2,6 @@ import { useMemo, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { EmptyState } from '@/components/EmptyState';
 import { EmbeddablePage } from '@/components/EmbeddablePage';
-import { Card } from '@/components/Card';
 import { DataTable } from '@/components/table/DataTable';
 import { TableToolbar } from '@/components/table/TableToolbar';
 import { countActiveFilters } from '@/components/table/filterState';
@@ -181,25 +180,23 @@ export function BandejaTramites({
         onClearFilters={() => setColumnFilters([])}
       />
 
-      <Card className="overflow-hidden">
-        <DataTable
-          key={tab}
-          columns={columns}
-          data={filtered}
-          getRowId={(item) => String(item.id)}
-          isLoading={activeQuery.isLoading}
-          isError={activeQuery.isError}
-          onRetry={activeQuery.refetch}
-          errorMessage={`No pudimos cargar ${resource}.`}
-          onRowClick={(item) => navigate(getRowPath(item))}
-          initialSorting={[{ id: 'date', desc: isHistory }]}
-          columnFilters={columnFilters}
-          onColumnFiltersChange={setColumnFilters}
-          pageSize={TRAY_PAGE_SIZE}
-          minWidth={720}
-          emptyState={<EmptyState title={emptyTitle} className="py-6" />}
-        />
-      </Card>
+      <DataTable
+        key={tab}
+        columns={columns}
+        data={filtered}
+        getRowId={(item) => String(item.id)}
+        isLoading={activeQuery.isLoading}
+        isError={activeQuery.isError}
+        onRetry={activeQuery.refetch}
+        errorMessage={`No pudimos cargar ${resource}.`}
+        onRowClick={(item) => navigate(getRowPath(item))}
+        initialSorting={[{ id: 'date', desc: isHistory }]}
+        columnFilters={columnFilters}
+        onColumnFiltersChange={setColumnFilters}
+        pageSize={TRAY_PAGE_SIZE}
+        minWidth={720}
+        emptyState={<EmptyState title={emptyTitle} className="py-6" />}
+      />
     </EmbeddablePage>
   );
 }

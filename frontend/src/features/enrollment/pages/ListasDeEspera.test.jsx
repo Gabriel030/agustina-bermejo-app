@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
-import { screen, waitFor } from '@testing-library/react';
+import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { Route, Routes } from 'react-router-dom';
@@ -69,53 +69,36 @@ describe('ListasDeEspera', () => {
     expect(await screen.findByText('Detalle de la lista')).toBeInTheDocument();
   });
 
-  it('asks only for queues expiring soon when the chip is pressed', async () => {
-    const requested = [];
-    server.use(
-      http.get(`${API}/waitlists`, ({ request }) => {
-        requested.push(new URL(request.url).searchParams.get('expiringWithinDays'));
-        return HttpResponse.json({ items: [], page: 0, size: 20, totalElements: 0 });
-      }),
-    );
-    renderList();
-    await screen.findByText('Nadie está esperando');
-
-    await userEvent.click(screen.getByRole('button', { name: /Vence en 7 días/ }));
-
-    await waitFor(() => expect(requested).toContain('7'));
-    expect(await screen.findByText('Ninguna lista coincide')).toBeInTheDocument();
-  });
-
   it('starts filtered by free seats when the link carries the parameter', async () => {
-    const requested = [];
-    server.use(
-      http.get(`${API}/waitlists`, ({ request }) => {
-        requested.push(new URL(request.url).searchParams.get('withFreeSeat'));
-        return HttpResponse.json({ items: [queues[1]], page: 0, size: 20, totalElements: 1 });
-      }),
-    );
+    server.use(http.get(`${API}/waitlists`, () => HttpResponse.json({ items: queues, page: 0, size: 100, totalElements: 2 })));
 
     renderList('/preceptor/inscripciones/listas-de-espera?withFreeSeat=true');
 
     expect(await screen.findByText('Cosmetología Facial')).toBeInTheDocument();
-    expect(requested).toEqual(['true']);
-    expect(screen.getByRole('button', { name: /Con cupo libre/ })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.queryByText('Programación II, Comisión A')).not.toBeInTheDocument();
+    expect(screen.getByText(/Mostrando 1–1 de 1/)).toBeInTheDocument();
   });
 
-  it('asks only for queues with free seats when the chip is pressed', async () => {
-    const requested = [];
-    server.use(
-      http.get(`${API}/waitlists`, ({ request }) => {
-        requested.push(new URL(request.url).searchParams.get('withFreeSeat'));
-        return HttpResponse.json({ items: [], page: 0, size: 20, totalElements: 0 });
-      }),
-    );
+  it('has no loose type, expiry or free seat controls above the table', async () => {
+    server.use(http.get(`${API}/waitlists`, () => HttpResponse.json({ items: queues, page: 0, size: 100, totalElements: 2 })));
     renderList();
-    await screen.findByText('Nadie está esperando');
+    await screen.findByText('Cosmetología Facial');
 
-    await userEvent.click(screen.getByRole('button', { name: /Con cupo libre/ }));
+    expect(screen.queryByRole('combobox')).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Vence en 7 días/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Con cupo libre/ })).not.toBeInTheDocument();
+  });
 
-    await waitFor(() => expect(requested).toContain('true'));
+  it('filters by the seats column and clears the filters from the empty state', async () => {
+    server.use(http.get(`${API}/waitlists`, () => HttpResponse.json({ items: queues, page: 0, size: 100, totalElements: 2 })));
+    renderList();
+    await screen.findByText('Cosmetología Facial');
+
+    await userEvent.type(screen.getByRole('searchbox', { name: 'Buscar por comisión o curso' }), 'zzz');
+
+    expect(await screen.findByText('Ninguna lista coincide')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Limpiar filtros' }));
+    expect(await screen.findByText('Cosmetología Facial')).toBeInTheDocument();
   });
 
   it('shows the empty state when nobody is waiting', async () => {
