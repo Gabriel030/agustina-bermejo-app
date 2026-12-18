@@ -31,11 +31,6 @@ Sembradas el 2-dic-2026 desde los docs del repo, sin inventar. Su vigencia se co
 - Opciones: A) `true` en este release y `false` en el siguiente, como dice el README (Recomendado) · B) `false` ya, aceptando desloguear a todos unos 15 minutos
 - Contexto: `docs/cell/handoffs/2026-11-28/release-32-dossier.md` (riesgos de despliegue). El despliegue es de Gabriel; confirmar si el release 32 ya se desplegó antes de preguntar.
 
-### P-15 · Reuniones informativas: listado de inscriptos, exportación y motivo de cancelación (S6b)
-- Pregunta: ¿se hacen en un backend aparte (S6b) el listado de inscriptos, la exportación CSV y el motivo de cancelación con aviso a los inscriptos, dado que implican datos personales (posibles menores) y el permiso `manage` quizá no baste?
-- Opciones: A) Hacerlos aparte como S6b, tras definir la privacidad (Recomendado) · B) No hacerlos
-- Contexto: Issue de S6b (refs #1570). Pantalla de Reuniones informativas aprobada el 4-dic-2026 (DC-24).
-
 ## Resueltas
 
 | id | fecha | decisión | quién | fuente |
@@ -106,3 +101,5 @@ Sembradas el 2-dic-2026 desde los docs del repo, sin inventar. Su vigencia se co
 | DC-68 | 18-dic-2026 | E29, legales (C3) y consentimiento promocional (#936): Gabriel decidió salir con los textos modelo del repo (términos, privacidad) y revisarlos después con un abogado. Se habilita el consentimiento promocional (`PROMOTIONAL_CONSENT_ENABLED` del front y `app.consent.promotional-enabled` del back, ambos en true) con opt-in explícito en Mi perfil y baja en cada correo; sin consentimiento vigente nadie recibe promociones (`NO_CONSENT`, `RecipientEligibilityConsentIT`). **Falta la validación legal (C4)**: las pantallas `/legal/terminos` y `/legal/privacidad` llevan la marca «BORRADOR: texto modelo, falta la validación legal (C4)» hasta que el abogado entregue el texto; los datos `[Razón social]`, CUIT y domicilio siguen siendo huecos a completar | Gabriel | Encargo E29 del 18-dic; Issues #936 y C3 |
 | DC-64 | 18-dic-2026 | D-L4-02 (L4C-03): el Director ve en Aprobaciones de egresos las solicitudes en REQUESTED marcadas «Esperando verificación de deuda» y sin botones de aprobar ni rechazar hasta que el Administrativo verifique la deuda (el backend ya exige ADMIN_VERIFIED) | Gabriel | Decisión del 18-dic sobre #1607 |
 | DC-65 | 18-dic-2026 | D-L4-01: aprobar pide confirmación con `ModalAprobacion`. Ya aplicada antes de este registro (egresos, excepciones y configuración de evaluación); solo se registra | Gabriel | Decisión del 18-dic sobre #1607 |
+| DC-69 | 18-dic-2026 | Resuelve P-15 (S6b, #1845): se hace el listado de inscriptos de reuniones informativas con exportación CSV; lo ven y exportan Director y Preceptor con el permiso `informative_session.manage` (sin permiso nuevo); salen solo nombre, email y fecha de inscripción. El motivo de cancelación y el aviso a inscriptos siguen como rebanada aparte | Gabriel | Cuestionario del 18-dic (Épica 7, #2363) |
+| DC-70 | 18-dic-2026 | Autoservicio de alta (E7): se exige email verificado antes de reservar reuniones informativas o pedir una carrera. Pendiente de implementar | Gabriel | Cuestionario del 18-dic (Épica 7, #2363) |
