@@ -1,0 +1,234 @@
+import { useCallback, useMemo, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { CheckCircle2, ClipboardList, GraduationCap, Layers, Plus, School, Users, XCircle } from 'lucide-react';
+import { toast } from '@/components/ui/toast-store';
+import { PageContainer } from '@/components/PageContainer';
+import { StatCard } from '@/components/StatCard';
+import { StatusPill } from '@/components/StatusPill';
+import { EmptyState } from '@/components/EmptyState';
+import { LoadErrorState } from '@/components/LoadErrorState';
+import { ModalMotivo } from '@/components/ModalMotivo';
+import { Button } from '@/components/ui/button';
+import { DataTable } from '@/components/table/DataTable';
+import { TableToolbar } from '@/components/table/TableToolbar';
+import { countActiveFilters } from '@/components/table/filterState';
+import { matchesSearch } from '@/lib/catalog';
+import { useSubjectBank } from '@/features/academic-structure/hooks/useSubjectBank';
+import { useApproveSubject, useRejectSubject } from '@/features/academic-structure/hooks/useSubjects';
+import { SUBJECT_STATUS_CONFIG } from '@/features/academic-structure/lib/subjectBank';
+
+const NEW_SUBJECT_PATH = '/director/gestion-academica/nueva';
+const APPROVALS_PATH = '/director/aprobaciones';
+
+function SummaryValue({ value, legend }) {
+  return (
+    <>
+      <div className="font-heading text-size-26 font-bold leading-tight text-ink">{value}</div>
+      <div className="text-size-12 text-ink-soft">{legend}</div>
+    </>
+  );
+}
+
+function SummaryCards({ bank }) {
+  const activeSubjects = bank.rows.filter((row) => row.status === 'ACTIVE').length;
+  const { cohorts } = bank;
+  return (
+    <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
+      <StatCard label="Carreras" icon={GraduationCap} className="max-md:p-3">
+        <SummaryValue value={bank.activeProgramsCount} legend="En la oferta" />
+      </StatCard>
+      <StatCard label="Materias" icon={Layers} className="max-md:p-3">
+        <SummaryValue value={activeSubjects} legend="En el banco" />
+      </StatCard>
+      <StatCard label="Para aprobar" icon={ClipboardList} to={APPROVALS_PATH} className="max-md:p-3">
+        <SummaryValue value={bank.pendingCount} legend="Pendientes de decisión" />
+      </StatCard>
+      <StatCard label="Comisiones activas" icon={Users} className="max-md:p-3">
+        <SummaryValue value={bank.activeSectionsCount ?? '—'} legend={`Ciclo ${new Date().getFullYear()}`} />
+      </StatCard>
+      <StatCard label="Cohortes" icon={School} className="max-md:p-3">
+        <SummaryValue value={cohorts.count} legend={cohorts.sinceYear ? `Desde ${cohorts.sinceYear}` : 'Sin cohortes'} />
+      </StatCard>
+    </div>
+  );
+}
+
+function buildColumns({ onApprove, onReject }) {
+  return [
+    {
+      id: 'name',
+      header: 'Materia',
+      accessorFn: (row) => row.name,
+      meta: { cardTitle: true, filterable: true, filterType: 'text', filterTitle: 'Materia' },
+      cell: ({ row }) => (
+        <div className="min-w-0">
+          <span className="block truncate text-size-14 font-semibold text-ink">{row.original.name}</span>
+          <span className="block font-mono text-size-12 text-ink-faint">{row.original.code}</span>
+          {row.original.status === 'REJECTED' && row.original.rejectionReason && (
+            <span className="block truncate text-size-12 text-danger">Motivo: {row.original.rejectionReason}</span>
+          )}
+        </div>
+      ),
+    },
+    {
+      id: 'status',
+      header: 'Estado',
+      accessorFn: (row) => row.statusLabel,
+      meta: { filterable: true, filterTitle: 'Estado', cardBlock: true },
+      cell: ({ row }) => {
+        const config = SUBJECT_STATUS_CONFIG[row.original.status] ?? { label: row.original.statusLabel, tone: 'neutral' };
+        return <StatusPill tone={config.tone}>{config.label}</StatusPill>;
+      },
+    },
+    {
+      id: 'program',
+      header: 'Carrera',
+      accessorFn: (row) => row.programLabel,
+      meta: { filterable: true, filterTitle: 'Carrera', cardBlock: true },
+      cell: ({ row }) => (
+        <span className={row.original.hasProgram ? 'text-ink-soft' : 'text-ink-faint'}>{row.original.programLabel}</span>
+      ),
+    },
+    {
+      id: 'regime',
+      header: 'Régimen',
+      accessorFn: (row) => row.regimeLabel,
+      meta: { filterable: true, filterTitle: 'Régimen', cardBlock: true },
+      cell: ({ row }) => <span className="text-ink-soft">{row.original.regimeLabel}</span>,
+    },
+    {
+      id: 'hours',
+      header: 'Carga horaria',
+      accessorFn: (row) => row.hours,
+      meta: { align: 'right', cardBlock: true },
+      cell: ({ row }) => <span className="tabular-nums text-ink-soft">{row.original.hours} h</span>,
+    },
+    {
+      id: 'sections',
+      header: 'Comisiones',
+      accessorFn: (row) => row.sectionCount ?? 0,
+      meta: { align: 'right', cardBlock: true },
+      cell: ({ row }) => (
+        <span className="tabular-nums text-ink-soft">{row.original.sectionCount ?? '—'}</span>
+      ),
+    },
+    {
+      id: 'actions',
+      header: '',
+      enableSorting: false,
+      meta: { cardAction: true },
+      cell: ({ row }) =>
+        row.original.status === 'PENDING_APPROVAL' ? (
+          <div className="flex items-center justify-end gap-2">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => onReject(row.original.id)}
+              className="text-danger hover:border-danger/50 hover:text-danger"
+            >
+              <XCircle className="mr-1.5 h-3.5 w-3.5" />
+              Rechazar
+            </Button>
+            <Button variant="primary" size="sm" onClick={() => onApprove(row.original.id)}>
+              <CheckCircle2 className="mr-1.5 h-3.5 w-3.5" />
+              Aprobar
+            </Button>
+          </div>
+        ) : null,
+    },
+  ];
+}
+
+export function DirectorAcademicManagement() {
+  const navigate = useNavigate();
+  const bank = useSubjectBank();
+  const approveSubject = useApproveSubject();
+  const rejectSubject = useRejectSubject();
+  const [search, setSearch] = useState('');
+  const [columnFilters, setColumnFilters] = useState([]);
+  const [subjectToReject, setSubjectToReject] = useState(null);
+
+  const { mutateAsync: approve } = approveSubject;
+  const handleApprove = useCallback(
+    async (id) => {
+      try {
+        await approve(id);
+        toast.success('Materia aprobada');
+      } catch {
+        toast.error('No se pudo aprobar la materia. Intentá de nuevo.');
+      }
+    },
+    [approve],
+  );
+
+  async function handleReject(reason) {
+    try {
+      await rejectSubject.mutateAsync({ id: subjectToReject, reason });
+      setSubjectToReject(null);
+      toast.success('Materia rechazada');
+    } catch {
+      toast.error('No se pudo rechazar la materia. Intentá de nuevo.');
+    }
+  }
+
+  const columns = useMemo(() => buildColumns({ onApprove: handleApprove, onReject: setSubjectToReject }), [handleApprove]);
+  const rows = bank.rows.filter((row) => !search || matchesSearch(row.name, search) || matchesSearch(row.code, search));
+
+  return (
+    <PageContainer
+      title="Gestión académica"
+      description="Banco de materias de todas las carreras."
+      action={
+        <Button variant="primary" className="max-sm:w-full" onClick={() => navigate(NEW_SUBJECT_PATH)}>
+          <Plus className="mr-1.5 h-4 w-4" />
+          Nueva materia
+        </Button>
+      }
+    >
+      <SummaryCards bank={bank} />
+      <section className="flex flex-col gap-3" aria-labelledby="subject-bank-heading">
+        <h2 id="subject-bank-heading" className="font-heading text-size-15 font-semibold text-ink">
+          Banco de materias
+        </h2>
+        <TableToolbar
+          search={search}
+          onSearchChange={setSearch}
+          searchLabel="Buscar materia"
+          searchPlaceholder="Buscar materia o código"
+          activeFilters={countActiveFilters(columnFilters)}
+          onClearFilters={() => setColumnFilters([])}
+        />
+        {bank.isError ? (
+          <LoadErrorState onRetry={bank.refetch} resource="las materias" bare />
+        ) : (
+          <DataTable
+            columns={columns}
+            data={rows}
+            getRowId={(row) => String(row.id)}
+            isLoading={bank.isLoading}
+            caption="Materias"
+            minWidth={880}
+            initialSorting={[{ id: 'name', desc: false }]}
+            columnFilters={columnFilters}
+            onColumnFiltersChange={setColumnFilters}
+            emptyState={
+              <EmptyState
+                variant={search || columnFilters.length ? 'filtered' : 'initial'}
+                title={search || columnFilters.length ? 'Ninguna materia coincide' : 'Todavía no hay materias'}
+                description={search || columnFilters.length ? undefined : 'Creá la primera con «Nueva materia».'}
+                className="py-8"
+              />
+            }
+          />
+        )}
+      </section>
+      <ModalMotivo
+        open={subjectToReject !== null}
+        onClose={() => setSubjectToReject(null)}
+        onConfirmar={handleReject}
+        confirmando={rejectSubject.isPending}
+        requerido
+      />
+    </PageContainer>
+  );
+}
