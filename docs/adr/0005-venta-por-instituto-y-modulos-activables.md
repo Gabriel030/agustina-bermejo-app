@@ -2,7 +2,7 @@
 
 > Verificado: 2026-10-31, commit `cd1ede80`.
 
-- **Estado:** aceptado (decisiones de Gabriel del 3-oct-2026; el módulo `platform` y el rol `PLATFORM_ADMIN` como diseño aceptado el 31-oct-2026). El módulo `platform` y el panel central (E56, #1986: registro de institutos, latido y pedido de cambio de módulo) están implementados y apagados por defecto; faltan la pantalla «Institutos» y el MFA del administrador (ver #2370).
+- **Estado:** aceptado (decisiones de Gabriel del 3-oct-2026; el módulo `platform` y el rol `PLATFORM_ADMIN` como diseño aceptado el 31-oct-2026). El módulo `platform` y el panel central (E56, #1986: registro de institutos, latido y pedido de cambio de módulo) están implementados y apagados por defecto, con la pantalla «Institutos» y el segundo factor TOTP del administrador de plataforma (#2372). Faltan el botón de revocar y regenerar la credencial en pantalla y los módulos nuevos de chat y CRM (seguimiento en #2370).
 - **Fuentes:** Épica 19 del vault, `Decisiones del apagado de billing (31-oct)` y `Auditoría del apagado de billing y plan de la consola (31-oct)`.
 
 ## Decisión
@@ -26,5 +26,5 @@
 - ~~Consola central o pantalla dentro de cada instituto~~ Resuelto el 11-dic-2026: el panel es central, uno para todos los institutos, y cada instituto sigue con su instalación y su base (épica E56, Issue #1986). El instituto consulta al panel (sin puertos abiertos en el instituto) y el panel ve solo estado, versión y módulos.
 - ~~Política de MFA de `PLATFORM_ADMIN`~~ Resuelto el 18-dic-2026: el administrador de plataforma exige segundo factor (TOTP con códigos de recuperación de un solo uso) antes de producción. Sigue siendo una cuenta única.
 - Resueltas el 18-dic-2026 (#1986): el panel vive en esta misma app en «modo plataforma»; la instalación consulta cada 5 minutos y figura «Sin conexión» a los 15; el panel no cambia el modo de BILLING (`FEATURE_CHANGE_NOT_SUPPORTED_FROM_PANEL`); el director se da de alta en la instalación del instituto, sin pasar sus datos por el panel.
-- Protocolo del latido: `POST /platform-sync/heartbeat` con la credencial del instituto en el encabezado `X-Institute-Credential`, con tope por IP.
+- ~~Protocolo del latido~~ Resuelto: `POST /platform-sync/heartbeat` autentica con la credencial del instituto en el encabezado `X-Institute-Credential` (no `Authorization: Bearer`, que queda para las sesiones de usuario), con tope por IP. La credencial se muestra una sola vez al registrar el instituto, en base queda su hash y se revoca con `revoked_at`; revocarla y emitir otra queda en el log de auditoría de plataforma.
 - Número de migración y estado real de las olas 1A/1B al momento de leer este ADR.
