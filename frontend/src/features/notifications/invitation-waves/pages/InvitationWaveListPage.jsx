@@ -105,7 +105,7 @@ export function InvitationWaveListPage() {
     if (read && query.error?.status === 403) deny('read');
   }, [read, query.error, deny]);
 
-  const description = 'Armá oleadas para invitar por mail de activación a los alumnos importados que todavía no entraron al sistema.';
+  const description = 'Oleadas de invitaciones para que ingresantes y alumnos creen su cuenta.';
 
   if (forbidden) {
     return (
@@ -130,9 +130,7 @@ export function InvitationWaveListPage() {
 
   return (
     <PageContainer title="Invitaciones" description={description} action={access.manage ? <NewWaveButton basePath={basePath} /> : null}>
-      {(waves.length > 0 || searching) && (
-        <Buscador value={search} onChange={setSearch} placeholder="Buscar oleada o lote" ariaLabel="Buscar oleada o lote" />
-      )}
+      <Buscador value={search} onChange={setSearch} placeholder="Buscar oleada o lote" ariaLabel="Buscar oleada o lote" />
       <DataTable
         columns={columns}
         data={visible}
