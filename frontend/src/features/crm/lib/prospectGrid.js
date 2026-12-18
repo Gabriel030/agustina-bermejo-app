@@ -28,7 +28,7 @@ export const CONTACT_GRID_COLUMNS = {
 
 export const CONTACT_GRID_DEFAULTS = {};
 
-export const TASK_GRID_DEFAULTS = { dueDate: ['OVERDUE'] };
+export const TASK_GRID_DEFAULTS = {};
 
 function splitNone(values) {
   const list = values ?? [];

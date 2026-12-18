@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { AlertCircle, Check } from 'lucide-react';
+import { AlertCircle, Check, Info } from 'lucide-react';
 import { toast } from '@/components/ui/toast-store';
 import { ChangesTable } from '@/components/ChangesTable';
 import { Card } from '@/components/Card';
@@ -19,6 +19,8 @@ import { useUnsavedChangesGuard } from '@/features/academic-structure';
 import { useInstitutionSettings, useSaveInstitutionSettings } from '../hooks/useInstitutionSettings';
 import { SETTING_FIELDS, SETTING_GROUPS, buildChangeRows, isChanged, toDraft, toPayload, validateField } from '../institutionSettings';
 
+const ABSENCE_LIMIT_NOTE = 'El máximo de inasistencias no se define acá: se fija comisión por comisión, al crearla en el alta de ciclo. Lo ves al revisar un ciclo en Aprobaciones.';
+
 const STEPS = [
   { key: 'changes', label: 'Cambios' },
   { key: 'confirm', label: 'Confirmar' },
@@ -30,24 +32,26 @@ function SettingRow({ field, saved, value, error, changed, onChange, onBlur }) {
   const hintId = `${inputId}-hint`;
   const errorId = `${inputId}-error`;
   return (
-    <div className="flex flex-col gap-3 py-4 sm:flex-row sm:items-start sm:justify-between">
-      <div className="flex min-w-0 items-start gap-3">
-        <span className="flex size-10 shrink-0 items-center justify-center rounded-card bg-accent-soft text-primary">
-          <Icon className="size-5" aria-hidden="true" />
+    <div className="flex flex-col gap-2 py-3 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex min-w-0 items-center gap-3">
+        <span className="flex size-8 shrink-0 items-center justify-center rounded-card bg-accent-soft text-primary">
+          <Icon className="size-4" aria-hidden="true" />
         </span>
-        <div className="flex min-w-0 flex-wrap items-center gap-2 pt-2">
+        <div className="min-w-0 text-size-14">
           <label htmlFor={inputId} id={`${inputId}-label`} className="font-medium text-ink">
             {field.label}
           </label>
-          <InfoTip label={`Más información sobre ${field.label.toLowerCase()}`}>{field.tip}</InfoTip>
+          <InfoTip label={`Más información sobre ${field.label.toLowerCase()}`} className="ml-1.5 inline-flex align-middle">
+            {field.tip}
+          </InfoTip>
           {changed && (
-            <StatusPill tone="accent" icon={Check}>
+            <StatusPill tone="accent" icon={Check} className="ml-2 align-middle">
               Modificado
             </StatusPill>
           )}
         </div>
       </div>
-      <div className="flex flex-col gap-1 pl-[3.25rem] sm:items-end sm:pl-0">
+      <div className="flex flex-col gap-1 pl-11 sm:items-end sm:pl-0">
         {field.boolean ? (
           <>
             <label htmlFor={inputId} className="flex min-h-11 cursor-pointer items-center gap-3">
@@ -68,7 +72,7 @@ function SettingRow({ field, saved, value, error, changed, onChange, onBlur }) {
                 type="text"
                 inputMode="numeric"
                 autoComplete="off"
-                className="h-11 w-24 text-right tabular-nums"
+                className="h-10 w-24 text-right tabular-nums"
                 value={value}
                 aria-invalid={error ? 'true' : 'false'}
                 aria-describedby={error ? `${hintId} ${errorId}` : hintId}
@@ -199,6 +203,7 @@ function SettingsEditor({ settings }) {
       pasoActual={step}
       pasosVisitados={step === 'confirm' ? ['changes', 'confirm'] : ['changes']}
       onStepClick={(key) => key === 'changes' && !save.isPending && backToChanges()}
+      compact
     />
   );
 
@@ -259,6 +264,9 @@ function SettingsEditor({ settings }) {
           </section>
         ))}
       </Card>
+      <Notice tone="neutral" icon={Info} className="px-4 py-3">
+        <p>{ABSENCE_LIMIT_NOTE}</p>
+      </Notice>
       <SettingsChangesBar count={changedCount} invalidCount={invalidFields.length} onDiscard={discard} onReview={review} />
       {guardDialog}
     </>
@@ -269,7 +277,7 @@ export function DirectorInstitutionSettings() {
   const query = useInstitutionSettings();
 
   return (
-    <PageContainer title="Ajustes del instituto">
+    <PageContainer title="Ajustes del instituto" description="Plazos y avisos que valen para todo el instituto.">
       {query.isPending && <LoadingSettings />}
       {query.isError && (
         <LoadErrorState error={query.error} onRetry={() => query.refetch()} resource="los ajustes" distinguishForbidden backTo="/director/inicio" backLabel="el inicio" />

@@ -1,7 +1,8 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
+import { DEFAULT_PAGE_SIZE } from '@/lib/pagination';
 import { apiFetch } from '@/api/client';
 
-export const AUDIT_LOG_PAGE_SIZE = 20;
+export const AUDIT_LOG_PAGE_SIZE = DEFAULT_PAGE_SIZE;
 
 export function useAuditLog(endpoint, filters, page) {
   return useQuery({

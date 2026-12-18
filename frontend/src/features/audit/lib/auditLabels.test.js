@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { AUDIT_ACTION_CODES, AUDIT_ROLE_CODES, auditActionLabel, auditActionTone, auditRoleLabel } from './auditLabels';
+import { AUDIT_ACTION_CODES, AUDIT_ROLE_CODES, auditActionLabel, auditActionTone, auditReasonLabel, auditRoleLabel } from './auditLabels';
 
 const AUDIT_ACTION_JAVA_FILE = join(import.meta.dirname, '..', '..', '..', '..', '..', 'backend', 'src', 'main', 'java', 'com', 'red_escuela', 'backend', 'shared', 'audit', 'AuditAction.java');
 
@@ -36,5 +36,16 @@ describe('auditLabels', () => {
     expect(actions.length).toBeGreaterThan(0);
     const unlabeled = actions.filter((code) => !AUDIT_ACTION_CODES.includes(code) || auditActionLabel(code) === code);
     expect(unlabeled).toEqual([]);
+  });
+
+  it('consent reason codes become readable text', () => {
+    expect(auditReasonLabel('EMAIL/INSTITUTIONAL via PROFILE')).toBe('Correo · avisos institucionales · desde el perfil');
+    expect(auditReasonLabel('WHATSAPP_API/PROMOTIONAL via IMPORT')).toBe('WhatsApp · novedades y promociones · por importación');
+  });
+
+  it('free text and unknown codes are left as they come', () => {
+    expect(auditReasonLabel('Baja voluntaria')).toBe('Baja voluntaria');
+    expect(auditReasonLabel('FAX/INSTITUTIONAL via PROFILE')).toBe('FAX/INSTITUTIONAL via PROFILE');
+    expect(auditReasonLabel(null)).toBeNull();
   });
 });

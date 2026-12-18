@@ -3,24 +3,17 @@ import { Link, useNavigate } from 'react-router-dom';
 import { AlertTriangle, BookOpen, CalendarDays, ChevronRight, GraduationCap, Layers, Plus } from 'lucide-react';
 import { Card } from '@/components/Card';
 import { StatCard } from '@/components/StatCard';
-import { StatusPill } from '@/components/StatusPill';
 import { Notice } from '@/components/Notice';
 import { Skeleton } from '@/components/Skeleton';
 import { LoadErrorState } from '@/components/LoadErrorState';
 import { Button } from '@/components/ui/button';
 import { useAcademicManagementSummary } from '@/features/academic-structure/hooks/useAcademicManagementSummary';
-import { MAX_VISIBLE_EVENTS, describeEventDate } from '@/features/academic-structure/lib/academicManagementSummary';
 import { useMyModules } from '@/hooks/useMyModules';
 import { NuevaCohortDialog } from './NuevaCohortDialog';
 import { CohortProgramPickerDialog } from './CohortProgramPickerDialog';
 
 const BASE_PATH = '/administrativo/gestion-academica';
 const MAX_VISIBLE_ALERTS = 3;
-
-const EVENT_PRESENTATION = {
-  ADMISSION_CLOSE: { label: 'Cierre de admisión', tone: 'warning' },
-  CLASSES_START: { label: 'Inicio de cursada', tone: 'accent' },
-};
 
 function SectionHeading({ id, className = '', children }) {
   return (
@@ -143,65 +136,6 @@ function PublishedWithoutCohortsAlerts({ programs, onAddCohort }) {
   );
 }
 
-function UpcomingEventRow({ event }) {
-  const { day, month } = describeEventDate(event.date);
-  const presentation = EVENT_PRESENTATION[event.kind];
-  return (
-    <li className="border-t border-border first:border-t-0">
-      <Link
-        to={`${BASE_PATH}/carreras/${event.programId}?tab=cohortes`}
-        className="flex min-h-11 items-start gap-3 rounded-control px-1.5 py-2.5 hover:bg-row-hover"
-      >
-        <span className="flex w-13 shrink-0 flex-col items-center rounded-control border border-border py-1 leading-tight">
-          <b className="font-heading text-size-17 font-bold tabular-nums text-ink">{day}</b>
-          <span className="text-size-12 font-bold uppercase tracking-widest text-ink-faint">{month}</span>
-        </span>
-        <span className="flex min-w-0 flex-col gap-1">
-          <StatusPill tone={presentation.tone} icon={null}>
-            {presentation.label}
-          </StatusPill>
-          <span className="text-size-13 text-ink-soft">
-            {event.cohortLabel} · {event.programName}
-          </span>
-        </span>
-      </Link>
-    </li>
-  );
-}
-
-function UpcomingEventsPanel({ events }) {
-  const [showAll, setShowAll] = useState(false);
-  const hasMore = events.length > MAX_VISIBLE_EVENTS;
-  const visible = showAll ? events : events.slice(0, MAX_VISIBLE_EVENTS);
-  return (
-    <Card className="flex min-w-0 flex-col gap-3 p-4" aria-labelledby="management-home-events" role="region">
-      <SectionHeading id="management-home-events">Próximos eventos</SectionHeading>
-      {events.length === 0 ? (
-        <div className="flex flex-col items-center gap-1 py-6 text-center">
-          <span className="font-heading text-size-14 font-semibold text-ink">No hay eventos próximos</span>
-          <span className="max-w-xs text-size-13 text-ink-faint">No hay eventos programados en los próximos 2 meses.</span>
-        </div>
-      ) : (
-        <>
-          <ul className="flex flex-col">
-            {visible.map((event) => (
-              <UpcomingEventRow key={event.id} event={event} />
-            ))}
-          </ul>
-          {hasMore && !showAll && (
-            <div>
-              <Button variant="text" className="min-h-11 md:min-h-0" onClick={() => setShowAll(true)}>
-                Ver todo
-                <ChevronRight className="ml-1 h-4 w-4" aria-hidden="true" />
-              </Button>
-            </div>
-          )}
-        </>
-      )}
-    </Card>
-  );
-}
-
 function RecentPublishedPrograms({ programs, onViewAll }) {
   if (programs.length === 0) {
     return <p className="py-3 text-size-13 text-ink-faint">Todavía no hay carreras publicadas.</p>;
@@ -231,18 +165,16 @@ function RecentPublishedPrograms({ programs, onViewAll }) {
   );
 }
 
-function QuickActionsPanel({ summary, onNewCohort, onViewAllPublished, showNewSubject }) {
+function QuickActionsPanel({ summary, onNewCohort, onViewAllPublished }) {
   const navigate = useNavigate();
   return (
     <Card className="flex min-w-0 flex-col gap-3 p-4" aria-labelledby="management-home-actions" role="region">
       <SectionHeading id="management-home-actions">Acciones frecuentes</SectionHeading>
-      <div className="grid grid-cols-2 gap-2">
-        {showNewSubject && (
-          <Button variant="primary" className="min-h-11 justify-start md:min-h-8" onClick={() => navigate(`${BASE_PATH}/nueva`)}>
-            <Plus className="mr-1.5 h-3.5 w-3.5" />
-            Nueva materia
-          </Button>
-        )}
+      <div className="grid grid-cols-2 gap-2 md:grid-cols-4">
+        <Button variant="primary" className="min-h-11 justify-start md:min-h-8" onClick={() => navigate(`${BASE_PATH}/nueva`)}>
+          <Plus className="mr-1.5 h-3.5 w-3.5" />
+          Nueva materia
+        </Button>
         <Button variant="outline" className="min-h-11 justify-start md:min-h-8" onClick={() => navigate(`${BASE_PATH}/carreras/nueva`)}>
           <Plus className="mr-1.5 h-3.5 w-3.5" />
           Nueva carrera
@@ -269,7 +201,7 @@ function QuickActionsPanel({ summary, onNewCohort, onViewAllPublished, showNewSu
   );
 }
 
-export function AcademicManagementHome({ onViewAllPublishedPrograms, showNewSubject = false }) {
+export function AcademicManagementHome({ onViewAllPublishedPrograms }) {
   const { summary, isLoading, isError, refetch } = useAcademicManagementSummary();
   const [pickerOpen, setPickerOpen] = useState(false);
   const [cohortProgramId, setCohortProgramId] = useState(null);
@@ -280,10 +212,7 @@ export function AcademicManagementHome({ onViewAllPublishedPrograms, showNewSubj
     return (
       <div className="flex flex-col gap-4">
         <KpiGridSkeleton />
-        <div className="grid gap-4 lg:grid-cols-[55fr_45fr]">
-          <PanelSkeleton />
-          <PanelSkeleton />
-        </div>
+        <PanelSkeleton />
       </div>
     );
   }
@@ -300,15 +229,11 @@ export function AcademicManagementHome({ onViewAllPublishedPrograms, showNewSubj
     <div className="flex flex-col gap-4">
       <KpiGrid summary={summary} />
       <PublishedWithoutCohortsAlerts programs={summary.publishedWithoutOpenCohorts} onAddCohort={canCreateCohort ? setCohortProgramId : undefined} />
-      <div className="grid gap-4 lg:grid-cols-[55fr_45fr]">
-        <UpcomingEventsPanel events={summary.upcomingEvents} />
-        <QuickActionsPanel
-          summary={summary}
-          onNewCohort={canCreateCohort ? () => setPickerOpen(true) : undefined}
-          onViewAllPublished={onViewAllPublishedPrograms}
-          showNewSubject={showNewSubject}
-        />
-      </div>
+      <QuickActionsPanel
+        summary={summary}
+        onNewCohort={canCreateCohort ? () => setPickerOpen(true) : undefined}
+        onViewAllPublished={onViewAllPublishedPrograms}
+      />
       <CohortProgramPickerDialog
         open={pickerOpen}
         programs={summary.activePrograms}

@@ -159,3 +159,22 @@ export const auditActionLabel = (code) => ACTIONS[code]?.[0] ?? code;
 export const auditActionTone = (code) => ACTIONS[code]?.[1] ?? 'neutral';
 export const auditEntityLabel = (code) => ENTITIES[code] ?? code;
 export const auditRoleLabel = (code) => ROLES[code] ?? code ?? '—';
+
+const REASON_CHANNELS = { EMAIL: 'Correo', WHATSAPP_LINK: 'WhatsApp', WHATSAPP_API: 'WhatsApp' };
+const REASON_CATEGORIES = { INSTITUTIONAL: 'avisos institucionales', PROMOTIONAL: 'novedades y promociones' };
+const REASON_SOURCES = {
+  PROFILE: 'desde el perfil',
+  EMAIL_LINK: 'desde el enlace del correo',
+  STAFF_ON_BEHALF: 'cargado por el personal',
+  IMPORT: 'por importación',
+  ACCOUNT_CREATION: 'al crear la cuenta',
+};
+const CONSENT_REASON = /^([A-Z_]+)\/([A-Z_]+) via ([A-Z_]+)$/;
+
+export const auditReasonLabel = (reason) => {
+  const match = CONSENT_REASON.exec(reason ?? '');
+  if (!match) return reason;
+  const [, channel, category, source] = match;
+  if (!REASON_CHANNELS[channel] || !REASON_CATEGORIES[category] || !REASON_SOURCES[source]) return reason;
+  return `${REASON_CHANNELS[channel]} · ${REASON_CATEGORIES[category]} · ${REASON_SOURCES[source]}`;
+};

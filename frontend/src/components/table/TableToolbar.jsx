@@ -22,7 +22,7 @@ function SearchBox({ value, onChange, label, placeholder }) {
       placeholder={placeholder}
       value={draft ?? value ?? ''}
       onChange={(event) => setDraft(event.target.value)}
-      className="md:max-w-none"
+      className="md:w-full md:max-w-none"
     />
   );
 }

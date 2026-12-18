@@ -1,13 +1,12 @@
-export const ISSUED_KIND_TABS = [
-  { value: 'PROGRAM', label: 'Carrera' },
-  { value: 'COURSE', label: 'Curso' },
+export const ISSUED_STATUS_OPTIONS = [
+  { value: 'VALID', label: 'Emitido' },
+  { value: 'REVOKED', label: 'Revocado' },
 ];
 
-export const ISSUED_STATUS_OPTIONS = [
-  { value: 'ALL', label: 'Todos los estados' },
-  { value: 'VALID', label: 'Emitidos' },
-  { value: 'REVOKED', label: 'Revocados' },
-];
+export function singleStatusOf(filters) {
+  const selected = filters.find((filter) => filter.id === 'status')?.value ?? [];
+  return selected.length === 1 ? selected[0] : 'ALL';
+}
 
 export const REASON_MIN_LENGTH = 10;
 export const REASON_MAX_LENGTH = 500;

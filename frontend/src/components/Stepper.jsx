@@ -9,6 +9,7 @@ export function Stepper({
   stepValidity,
   approvalStepKey,
   approvalStepStatus,
+  compact = false,
 }) {
   const indiceActual = pasos.findIndex((p) => p.key === pasoActual);
 
@@ -38,6 +39,45 @@ export function Stepper({
   function connectorFilled(paso, i) {
     if (stepValidity) return stepValidity[paso.key] === true;
     return i < indiceActual;
+  }
+
+  function stateTone(state) {
+    return cn(
+      state === 'valid' && 'bg-success text-on-accent',
+      state === 'active' && 'bg-primary text-on-accent',
+      state === 'invalid' && 'bg-danger text-on-accent',
+      state === 'visitedNeutral' && 'bg-neutral-bg text-ink',
+      (state === 'future' || state === 'locked') && 'bg-neutral-bg text-ink-faint',
+      state === 'approvalPending' && 'bg-warning text-on-accent',
+    );
+  }
+
+  if (compact) {
+    return (
+      <div className="flex items-center gap-2">
+        {pasos.map((paso, i) => {
+          const state = resolveState(paso, i);
+          const navegable = onStepClick && pasosVisitados?.includes(paso.key) && i !== indiceActual;
+          return (
+            <div key={paso.key} className="flex items-center gap-2">
+              <button
+                type="button"
+                disabled={!navegable}
+                aria-current={i === indiceActual ? 'step' : undefined}
+                onClick={() => navegable && onStepClick(paso.key)}
+                className={cn('flex items-center gap-2 rounded-control', navegable ? 'cursor-pointer' : 'cursor-default')}
+              >
+                <span aria-hidden="true" className={cn('flex size-6 shrink-0 items-center justify-center rounded-full text-size-12 font-bold', stateTone(state))}>
+                  {state === 'valid' ? <Check className="size-3.5" /> : state === 'invalid' ? <X className="size-3.5" /> : i + 1}
+                </span>
+                <span className={cn('text-size-13 font-semibold', state === 'future' || state === 'locked' ? 'text-ink-faint' : 'text-ink')}>{paso.label}</span>
+              </button>
+              {i < pasos.length - 1 && <span aria-hidden="true" className="h-px w-8 bg-border" />}
+            </div>
+          );
+        })}
+      </div>
+    );
   }
 
   return (

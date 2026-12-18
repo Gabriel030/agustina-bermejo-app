@@ -1,3 +1,5 @@
+import { parsearFecha } from '@/lib/comisiones';
+
 export const WAITLIST_BASE_SLUG = 'inscripciones/listas-de-espera';
 export const WAITLIST_REASON_MIN_LENGTH = 10;
 export const WAITLIST_REASON_MAX_LENGTH = 500;
@@ -16,6 +18,18 @@ export const WAITLIST_KIND_OPTIONS = [
 ];
 
 export const EXPIRING_WITHIN_DAYS = 7;
+export const URGENT_EXPIRY_DAYS = 3;
+
+const MS_PER_DAY = 24 * 60 * 60 * 1000;
+
+export function expiryUrgency(nextExpiry, now = new Date()) {
+  if (!nextExpiry) return null;
+  const expiry = parsearFecha(nextExpiry);
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const days = Math.round((expiry - today) / MS_PER_DAY);
+  if (days > EXPIRING_WITHIN_DAYS) return null;
+  return { days, tone: days < URGENT_EXPIRY_DAYS ? 'danger' : 'warning' };
+}
 
 export const VERDICT_REASON = {
   ALREADY_PASSED: {
