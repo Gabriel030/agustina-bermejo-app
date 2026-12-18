@@ -107,7 +107,8 @@ describe('CertificateTemplateEditor document tabs', () => {
     expect(screen.getByLabelText('Leyenda al pie')).toBeInTheDocument();
     expect(screen.queryByLabelText('Texto principal')).not.toBeInTheDocument();
     expect(screen.queryByLabelText('Rótulo del QR')).not.toBeInTheDocument();
-    expect(screen.getByText('{issuedOn}')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Marcadores permitidos' }));
+    expect(await screen.findByText(/\{issuedOn\}/)).toBeInTheDocument();
 
     await user.clear(title);
     await user.type(title, 'REPORTE ANUAL');
@@ -137,7 +138,9 @@ describe('CertificateTemplateEditor document tabs', () => {
 
     await waitFor(() => expect(requests).toContain(`GET /certificate-templates/documents/${type}`));
     expect(requests.some((request) => request.includes(`documentType=${type}`) && request.includes('active=true'))).toBe(true);
-    markers.forEach((marker) => expect(screen.getByText(`{${marker}}`)).toBeInTheDocument());
+    await user.click(screen.getByRole('button', { name: 'Marcadores permitidos' }));
+    const markersText = await screen.findByText(/Podés usar estos marcadores/);
+    markers.forEach((marker) => expect(markersText).toHaveTextContent(`{${marker}}`));
     expect(screen.getByText('Publicada v3')).toBeInTheDocument();
     expect(screen.getByLabelText('Texto principal')).toHaveValue('Se certifica que');
     expect(screen.queryByLabelText('Texto de dictado y evaluación')).not.toBeInTheDocument();
@@ -193,20 +196,17 @@ describe('CertificateTemplateEditor document tabs', () => {
     expect(await screen.findByLabelText('Título del documento')).toHaveValue('Certificado de aprobación X');
   });
 
-  it('offers only the signatories allowed for the document and lets the second one be empty', async () => {
+  it('offers only the signatories allowed for the document as checkboxes', async () => {
     const user = userEvent.setup({ delay: null });
     renderPage();
 
     await openTab(user, 'Examen rendido');
-    const first = await screen.findByLabelText('Primer firmante');
-    const second = screen.getByLabelText('Segundo firmante (opcional)');
+    await screen.findByText('Firmas que aparecen');
 
-    expect(within(first).getAllByRole('option').map((option) => option.textContent)).toEqual([
-      'Elegir firmante',
-      'Lic. Marcos Ledesma · Director Académico',
-      'Prof. Elena Quiroga · Coordinadora de Exámenes',
+    expect(screen.getAllByRole('checkbox').map((box) => box.closest('li').textContent)).toEqual([
+      expect.stringContaining('Lic. Marcos Ledesma · Director Académico'),
+      expect.stringContaining('Prof. Elena Quiroga · Coordinadora de Exámenes'),
     ]);
-    expect(within(second).getAllByRole('option')[0]).toHaveTextContent('Sin segundo firmante');
   });
 
   it('blocks publishing when a chosen signatory has no signature and says why', async () => {
@@ -458,8 +458,7 @@ describe('CertificateTemplateEditor document tabs', () => {
 
       expect(title).toHaveAttribute('readonly');
       expect(screen.getByLabelText('Texto principal')).toHaveAttribute('readonly');
-      expect(screen.getByLabelText('Primer firmante')).toBeDisabled();
-      expect(screen.getByLabelText('Segundo firmante (opcional)')).toBeDisabled();
+      screen.getAllByRole('checkbox').forEach((box) => expect(box).toBeDisabled());
       expect(screen.getByText('Solo lectura.')).toBeInTheDocument();
       expect(screen.queryByRole('button', { name: 'Guardar borrador' })).not.toBeInTheDocument();
       expect(screen.queryByRole('button', { name: 'Publicar' })).not.toBeInTheDocument();
@@ -488,7 +487,7 @@ describe('CertificateTemplateEditor document tabs', () => {
     const { container } = renderPage();
 
     await openTab(user, 'Alumno regular');
-    await screen.findByLabelText('Primer firmante');
+    await screen.findByText('Firmas que aparecen');
 
     expect(await axe(container)).toHaveNoViolations();
   });

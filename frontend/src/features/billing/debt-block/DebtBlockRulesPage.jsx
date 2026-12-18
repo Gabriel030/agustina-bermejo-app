@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { BookOpen, FileCheck2 } from 'lucide-react';
 import { toast } from '@/components/ui/toast-store';
 import { Card } from '@/components/Card';
 import { ChangesBar } from '@/components/ChangesBar';
@@ -7,7 +8,7 @@ import { LoadErrorState } from '@/components/LoadErrorState';
 import { Notice } from '@/components/Notice';
 import { PageContainer } from '@/components/PageContainer';
 import { Skeleton } from '@/components/Skeleton';
-import { StatusPill } from '@/components/StatusPill';
+import { InfoTip } from '@/components/InfoTip';
 import { Stepper } from '@/components/Stepper';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -25,6 +26,12 @@ const STEPS = [
 ];
 
 const MAX_CAP = 120;
+
+const TITLE_HELP = (
+  <InfoTip label="Qué es el bloqueo por deuda">
+    Define cuántos documentos vencidos puede tener un alumno antes de que se le bloquee anotarse a materias o rendir finales. Cada materia puede tener su propia regla.
+  </InfoTip>
+);
 
 function draftOf(rule) {
   return {
@@ -61,47 +68,70 @@ function isChanged(rule, draft) {
   );
 }
 
-function ContextCard({ context, rule, draft, onChange }) {
+const CONTEXT_ICONS = { SUBJECT_ENROLLMENT: BookOpen, FINAL_EXAM: FileCheck2 };
+
+const DISABLED_EXPLANATIONS = {
+  SUBJECT_ENROLLMENT: 'Con el bloqueo desactivado, cualquier alumno puede anotarse a materias aunque tenga documentos vencidos.',
+  FINAL_EXAM: 'Con el bloqueo desactivado, cualquier alumno puede inscribirse a una mesa de examen final aunque tenga documentos vencidos.',
+};
+
+const SCOPE_OPTIONS = [
+  { value: 'ALL', title: 'Todo documento vencido', description: 'Cuenta cualquier documento impago que ya venció.' },
+  { value: 'SOME', title: 'Solo algunos tipos', description: 'Cuenta únicamente los tipos que elijas.' },
+];
+
+function ContextCard({ context, draft, onChange }) {
   const idBase = `debt-block-${context.key}`;
   const error = capError(draft);
   const scope = draft.types.length === 0 ? 'ALL' : 'SOME';
+  const ContextIcon = CONTEXT_ICONS[context.key];
 
   function toggleType(type, checked) {
     onChange({ types: checked ? [...draft.types, type] : draft.types.filter((item) => item !== type) });
   }
 
   return (
-    <Card className="flex flex-col gap-4 p-5">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h2 className="text-size-16 font-semibold text-ink">{context.label}</h2>
-          <p className="text-size-13 text-ink-faint">{context.subtitle}</p>
+    <Card className="flex flex-col gap-5 p-5">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex min-w-0 items-center gap-3">
+          <span className="flex size-10 shrink-0 items-center justify-center rounded-control bg-accent-soft text-primary" aria-hidden="true">
+            <ContextIcon className="size-5" />
+          </span>
+          <div className="min-w-0">
+            <h2 className="text-size-16 font-semibold text-ink">{context.label}</h2>
+            <p className="text-size-13 text-ink-faint">{context.subtitle}</p>
+          </div>
         </div>
-        <StatusPill tone={rule.blocks ? 'warning' : 'neutral'}>{describeRule(rule)}</StatusPill>
+        <label htmlFor={`${idBase}-blocks`} className="flex min-h-11 cursor-pointer items-center gap-3">
+          <Switch id={`${idBase}-blocks`} checked={draft.blocks} onCheckedChange={(blocks) => onChange({ blocks })} />
+          <span className="min-w-24 text-size-14 font-semibold text-ink">{draft.blocks ? 'Activado' : 'Desactivado'}</span>
+          <span className="sr-only">Bloquear la inscripción cuando hay documentos vencidos</span>
+        </label>
       </div>
-      <div className="flex min-h-11 items-center gap-3">
-        <Switch id={`${idBase}-blocks`} checked={draft.blocks} onCheckedChange={(blocks) => onChange({ blocks })} />
-        <Label htmlFor={`${idBase}-blocks`} className="font-semibold">Bloquear la inscripción cuando hay documentos vencidos</Label>
-      </div>
-      {draft.blocks && (
+      {draft.blocks ? (
         <>
           <div className="flex flex-col gap-1.5">
             <Label htmlFor={`${idBase}-cap`} className="font-semibold">Documentos vencidos permitidos</Label>
-            <Input
-              id={`${idBase}-cap`}
-              type="number"
-              inputMode="numeric"
-              min="0"
-              max={MAX_CAP}
-              className="w-32"
-              aria-invalid={error ? 'true' : undefined}
-              value={draft.cap}
-              onChange={(event) => onChange({ cap: event.target.value })}
-            />
+            <div className="flex items-center gap-2">
+              <Input
+                id={`${idBase}-cap`}
+                type="number"
+                inputMode="numeric"
+                min="0"
+                max={MAX_CAP}
+                className="w-24"
+                aria-invalid={error ? 'true' : undefined}
+                aria-describedby={`${idBase}-cap-hint`}
+                value={draft.cap}
+                onChange={(event) => onChange({ cap: event.target.value })}
+              />
+              <span className="text-size-13 text-ink-soft">documentos</span>
+              <InfoTip label="Cómo se cuenta el tope">Con 0 hay que estar al día. Con exactamente el tope se permite; con más, se rechaza.</InfoTip>
+            </div>
             {error ? (
-              <p role="alert" className="text-size-12 font-semibold text-danger">{error}</p>
+              <p id={`${idBase}-cap-hint`} role="alert" className="text-size-12 font-semibold text-danger">{error}</p>
             ) : (
-              <p className="text-size-12 text-ink-faint">Con 0 hay que estar al día. Con exactamente el tope se permite; con más, se rechaza.</p>
+              <p id={`${idBase}-cap-hint`} className="text-size-12 text-ink-faint">Entre 0 y {MAX_CAP}</p>
             )}
           </div>
           <fieldset className="flex flex-col gap-2">
@@ -110,18 +140,24 @@ function ContextCard({ context, rule, draft, onChange }) {
               value={scope}
               onValueChange={(value) => onChange({ types: value === 'ALL' ? [] : ['MONTHLY_INSTALLMENT'] })}
               aria-label="Qué documentos cuentan"
+              className="grid gap-3 sm:grid-cols-2"
             >
-              <Label htmlFor={`${idBase}-all`} className="flex min-h-11 items-center gap-3 font-normal">
-                <RadioGroupItem id={`${idBase}-all`} value="ALL" />
-                Todo documento vencido
-              </Label>
-              <Label htmlFor={`${idBase}-some`} className="flex min-h-11 items-center gap-3 font-normal">
-                <RadioGroupItem id={`${idBase}-some`} value="SOME" />
-                Solo algunos tipos
-              </Label>
+              {SCOPE_OPTIONS.map((option) => (
+                <Label
+                  key={option.value}
+                  htmlFor={`${idBase}-${option.value.toLowerCase()}`}
+                  className="flex min-h-11 cursor-pointer items-start gap-3 rounded-card border border-border px-3 py-3 has-data-[state=checked]:border-primary has-data-[state=checked]:bg-accent-soft"
+                >
+                  <RadioGroupItem id={`${idBase}-${option.value.toLowerCase()}`} value={option.value} className="mt-0.5" />
+                  <span className="flex flex-col gap-0.5">
+                    <span className="text-size-14 font-semibold text-ink">{option.title}</span>
+                    <span className="text-size-12 font-normal text-ink-faint">{option.description}</span>
+                  </span>
+                </Label>
+              ))}
             </RadioGroup>
             {scope === 'SOME' && (
-              <div className="ml-7 grid gap-1 sm:grid-cols-2">
+              <div className="grid gap-1 sm:grid-cols-2">
                 {COUNTABLE_INVOICE_TYPES.map((type) => (
                   <Label key={type.key} htmlFor={`${idBase}-${type.key}`} className="flex min-h-11 items-center gap-3 font-normal">
                     <Checkbox
@@ -136,6 +172,8 @@ function ContextCard({ context, rule, draft, onChange }) {
             )}
           </fieldset>
         </>
+      ) : (
+        <p className="text-size-13 text-ink-soft">{DISABLED_EXPLANATIONS[context.key]}</p>
       )}
     </Card>
   );
@@ -231,6 +269,7 @@ export function DebtBlockRulesPage() {
   return (
     <PageContainer
       title="Bloqueo por deuda"
+      titleHelp={TITLE_HELP}
       description="Regla general para anotarse a materias y rendir finales. Cada materia puede tener su propia regla. Solo rige con facturación completa."
     >
       {notEffective && (
@@ -253,7 +292,7 @@ export function DebtBlockRulesPage() {
         <div className="flex flex-col gap-4">
           {changedKeys.length > 0 && <Stepper pasos={STEPS} pasoActual="changes" pasosVisitados={['changes']} />}
           {DEBT_BLOCK_CONTEXTS.map((context) => (
-            <ContextCard key={context.key} context={context} rule={rules[context.key]} draft={drafts[context.key]} onChange={(patch) => update(context.key, patch)} />
+            <ContextCard key={context.key} context={context} draft={drafts[context.key]} onChange={(patch) => update(context.key, patch)} />
           ))}
           <ChangesBar
             changeCount={changedKeys.length}

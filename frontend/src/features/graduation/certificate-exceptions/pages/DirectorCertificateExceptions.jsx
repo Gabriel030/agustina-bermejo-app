@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { FilePlus2 } from 'lucide-react';
-import { PageContainer } from '@/components/PageContainer';
+import { EmbeddablePage } from '@/components/EmbeddablePage';
 import { Card } from '@/components/Card';
 import { EmptyState } from '@/components/EmptyState';
 import { Skeleton } from '@/components/Skeleton';
@@ -39,7 +39,7 @@ function PendingList({ query, rows, onApprove, onReject }) {
   );
 }
 
-export function DirectorCertificateExceptions() {
+export function DirectorCertificateExceptions({ embedded = false }) {
   const all = useCertificateExceptions();
   const { rows, requests } = useDescribedExceptions(all.data);
   const [tab, setTab] = useState('pendientes');
@@ -48,7 +48,7 @@ export function DirectorCertificateExceptions() {
   const historyRows = useMemo(() => rows?.filter((exception) => exception.status !== 'PENDING'), [rows]);
 
   return (
-    <PageContainer
+    <EmbeddablePage embedded={embedded}
       title="Excepciones por reclamo"
       description="Alumnos con deuda que reclamaron ante un organismo"
       action={
@@ -92,6 +92,6 @@ export function DirectorCertificateExceptions() {
       {(dialog?.kind === 'approve' || dialog?.kind === 'reject') && (
         <DecideExceptionDialog mode={dialog.kind} exception={dialog.exception} onClose={() => setDialog(null)} />
       )}
-    </PageContainer>
+    </EmbeddablePage>
   );
 }

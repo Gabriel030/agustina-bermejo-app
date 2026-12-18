@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { useActiveRole } from '@/hooks/useActiveRole';
 import { CheckCircle2, Clock, ListChecks, Undo2 } from 'lucide-react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { PageContainer } from '@/components/PageContainer';
+import { EmbeddablePage } from '@/components/EmbeddablePage';
 import { Card } from '@/components/Card';
 import { EmptyState } from '@/components/EmptyState';
 import { InfoTip } from '@/components/charts/InfoTip';
@@ -62,7 +62,7 @@ function emptyStateFor({ isDirector, history, searching }) {
   return { title: 'No tenés pedidos pendientes', description: 'Los pedidos que mandes a Dirección se ven acá hasta que se decidan.' };
 }
 
-export function AuthorizationInboxPage() {
+export function AuthorizationInboxPage({ embedded = false }) {
   const { usuario } = useAuth();
   const navigate = useNavigate();
   const { roleBase } = useActiveRole();
@@ -127,7 +127,7 @@ export function AuthorizationInboxPage() {
   }
 
   return (
-    <PageContainer
+    <EmbeddablePage embedded={embedded}
       title={isDirector ? 'Operaciones de facturación' : 'Aprobaciones'}
       titleHelp={
         isDirector ? undefined : (
@@ -202,6 +202,6 @@ export function AuthorizationInboxPage() {
       />
 
       {withdrawing && <WithdrawRequestDialog request={withdrawing} onClose={() => setWithdrawing(null)} />}
-    </PageContainer>
+    </EmbeddablePage>
   );
 }

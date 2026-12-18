@@ -1,15 +1,17 @@
 import { useMemo, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { EmptyState } from '@/components/EmptyState';
-import { PageContainer } from '@/components/PageContainer';
+import { EmbeddablePage } from '@/components/EmbeddablePage';
 import { Card } from '@/components/Card';
 import { DataTable } from '@/components/table/DataTable';
 import { TableToolbar } from '@/components/table/TableToolbar';
 import { countActiveFilters } from '@/components/table/filterState';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { KpiFilterChip } from '@/components/KpiFilterChip';
+import { KpiSegmentedGroup } from '@/components/KpiSegmentedGroup';
 import { ageLabel } from '@/lib/aprobaciones';
+import { STANDARD_PAGE_SIZE } from '@/lib/pagination';
 
-export const TRAY_PAGE_SIZE = 25;
+export const TRAY_PAGE_SIZE = STANDARD_PAGE_SIZE;
 
 function normalizeText(text) {
   return text.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
@@ -97,6 +99,7 @@ export function BandejaTramites({
   showHistoryCount = true,
   resource = 'los trámites',
   pendingStatus,
+  embedded = false,
 }) {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -159,51 +162,44 @@ export function BandejaTramites({
   );
 
   const emptyTitle = list.length === 0 ? (isHistory ? emptyHistoryTitle : emptyPendingTitle) : 'Nada coincide con la búsqueda';
-  const pendingCount = pendingQuery.data ? ` (${pendingQuery.data.length})` : '';
-  const historyCount = showHistoryCount && historyQuery.data ? ` (${historyQuery.data.length})` : '';
+  const pendingCount = pendingQuery.data?.length;
+  const historyCount = showHistoryCount ? historyQuery.data?.length : undefined;
 
   return (
-    <PageContainer title={title} description={description}>
-      <Tabs value={tab} onValueChange={changeTab} className="gap-4">
-        <TabsList variant="line" className="self-start">
-          <TabsTrigger value="pendientes">
-            {pendingLabel}
-            {pendingCount}
-          </TabsTrigger>
-          <TabsTrigger value="historial">Historial{historyCount}</TabsTrigger>
-        </TabsList>
+    <EmbeddablePage embedded={embedded} title={title} description={description}>
+      <KpiSegmentedGroup label="Filtrar por estado">
+        <KpiFilterChip variant="segmented" label={pendingLabel} count={pendingCount} pressed={!isHistory} onClick={() => changeTab('pendientes')} />
+        <KpiFilterChip variant="segmented" label="Historial" count={historyCount} pressed={isHistory} onClick={() => changeTab('historial')} />
+      </KpiSegmentedGroup>
 
-        <TabsContent value={tab} className="mt-0 flex flex-col gap-4">
-          <TableToolbar
-            search={search}
-            onSearchChange={(value) => updateParams({ q: value })}
-            searchLabel="Buscar trámites"
-            searchPlaceholder="Buscar por nombre…"
-            activeFilters={countActiveFilters(columnFilters)}
-            onClearFilters={() => setColumnFilters([])}
-          />
+      <TableToolbar
+        search={search}
+        onSearchChange={(value) => updateParams({ q: value })}
+        searchLabel="Buscar trámites"
+        searchPlaceholder="Buscar por nombre…"
+        activeFilters={countActiveFilters(columnFilters)}
+        onClearFilters={() => setColumnFilters([])}
+      />
 
-          <Card className="overflow-hidden">
-            <DataTable
-              key={tab}
-              columns={columns}
-              data={filtered}
-              getRowId={(item) => String(item.id)}
-              isLoading={activeQuery.isLoading}
-              isError={activeQuery.isError}
-              onRetry={activeQuery.refetch}
-              errorMessage={`No pudimos cargar ${resource}.`}
-              onRowClick={(item) => navigate(getRowPath(item))}
-              initialSorting={[{ id: 'date', desc: isHistory }]}
-              columnFilters={columnFilters}
-              onColumnFiltersChange={setColumnFilters}
-              pageSize={TRAY_PAGE_SIZE}
-              minWidth={720}
-              emptyState={<EmptyState title={emptyTitle} className="py-6" />}
-            />
-          </Card>
-        </TabsContent>
-      </Tabs>
-    </PageContainer>
+      <Card className="overflow-hidden">
+        <DataTable
+          key={tab}
+          columns={columns}
+          data={filtered}
+          getRowId={(item) => String(item.id)}
+          isLoading={activeQuery.isLoading}
+          isError={activeQuery.isError}
+          onRetry={activeQuery.refetch}
+          errorMessage={`No pudimos cargar ${resource}.`}
+          onRowClick={(item) => navigate(getRowPath(item))}
+          initialSorting={[{ id: 'date', desc: isHistory }]}
+          columnFilters={columnFilters}
+          onColumnFiltersChange={setColumnFilters}
+          pageSize={TRAY_PAGE_SIZE}
+          minWidth={720}
+          emptyState={<EmptyState title={emptyTitle} className="py-6" />}
+        />
+      </Card>
+    </EmbeddablePage>
   );
 }

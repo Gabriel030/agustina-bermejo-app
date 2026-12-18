@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Card } from '@/components/Card';
-import { PageContainer } from '@/components/PageContainer';
+import { EmbeddablePage } from '@/components/EmbeddablePage';
 import { EmptyState } from '@/components/EmptyState';
 import { LoadErrorState } from '@/components/LoadErrorState';
 import { Skeleton } from '@/components/Skeleton';
@@ -107,7 +107,7 @@ function buildColumns({ selected, onToggle, onOpen }) {
   ];
 }
 
-export function DirectorAprobacionesNotas() {
+export function DirectorAprobacionesNotas({ embedded = false }) {
   const [filters, setFilters] = useState(NO_FILTERS);
   const all = useGradePublicationInbox(NO_FILTERS);
   const list = useGradePublicationInbox(filters);
@@ -175,7 +175,7 @@ export function DirectorAprobacionesNotas() {
   const filtered = Object.values(filters).some(Boolean);
 
   return (
-    <PageContainer title="Notas por publicar" description="Evaluaciones que los docentes enviaron a autorización" back={{ to: '/director/aprobaciones', label: 'Aprobaciones' }}>
+    <EmbeddablePage embedded={embedded} title="Notas por publicar" description="Evaluaciones que los docentes enviaron a autorización" back={{ to: '/director/aprobaciones', label: 'Aprobaciones' }}>
       {list.isLoading ? (
         <Card className="flex flex-col gap-3 p-4" aria-busy="true" aria-label="Cargando la bandeja">
           <Skeleton className="h-10 w-full" />
@@ -259,6 +259,6 @@ export function DirectorAprobacionesNotas() {
         maxLength={500}
         showCounter
       />
-    </PageContainer>
+    </EmbeddablePage>
   );
 }

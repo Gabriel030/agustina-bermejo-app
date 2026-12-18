@@ -5,6 +5,7 @@ import { http, HttpResponse } from 'msw';
 import { resetCircuits, setRetrySleep } from '@/api/client';
 import { createDeferred } from '@/test/deferred';
 import { server } from '@/test/mocks/server';
+import { myModulesFixture } from '@/test/fixtures/myModules';
 import { renderWithProviders } from '@/test/renderWithProviders';
 import { PaymentMethodsPage } from './PaymentMethodsPage';
 
@@ -67,14 +68,15 @@ describe('PaymentMethodsPage', () => {
     server.use(http.get(AUDIT_URL, () => HttpResponse.json(auditPage(AUDIT))));
   });
 
-  it('showsCashAndTransferWithSwitchesAndTheGatewayAsNotEnabledWithoutSwitch', async () => {
+  it('showsCashAndTransferWithSwitchesAndTheGatewayAsAnOffDisabledSwitch', async () => {
     serveSettings();
     renderWithProviders(<PaymentMethodsPage />);
 
     expect(await screen.findByRole('switch', { name: 'Efectivo' })).toBeChecked();
     expect(screen.getByRole('switch', { name: 'Transferencia' })).toBeChecked();
-    expect(screen.queryByRole('switch', { name: 'Pasarela online' })).not.toBeInTheDocument();
-    expect(screen.getByText('No habilitado')).toBeInTheDocument();
+    expect(screen.getByRole('switch', { name: 'Pasarela online' })).toBeDisabled();
+    expect(screen.getByRole('switch', { name: 'Pasarela online' })).not.toBeChecked();
+    expect(screen.getAllByText('Desactivado')).toHaveLength(1);
     expect(screen.getByRole('button', { name: 'Más información sobre pasarela online' })).toBeInTheDocument();
     expect(screen.getByRole('switch', { name: 'Avisos de facturación' })).toBeChecked();
   });
@@ -231,8 +233,18 @@ describe('PaymentMethodsPage', () => {
     expect(await screen.findByText('Los cambios los hace el director.')).toBeInTheDocument();
     expect(screen.getAllByText('Solo lectura.')).toHaveLength(1);
     expect(screen.queryByRole('switch')).not.toBeInTheDocument();
-    expect(screen.getAllByText('Activo')).toHaveLength(3);
-    expect(screen.queryByRole('tab', { name: 'Auditoría' })).not.toBeInTheDocument();
+    expect(screen.getAllByText('Activado')).toHaveLength(3);
+    expect(screen.queryByRole('tab', { name: 'Historial de cambios' })).not.toBeInTheDocument();
+  });
+
+  it('listsTheRequirementsToChargeByCardWithTheBillingModeState', async () => {
+    serveSettings();
+    server.use(http.get('http://localhost:8080/me/modules', () => HttpResponse.json(myModulesFixture('FULL'))));
+    renderWithProviders(<PaymentMethodsPage />);
+
+    expect(await screen.findByText('Qué hace falta para cobrar con tarjeta')).toBeInTheDocument();
+    expect(screen.getByText('Facturación en modo completo')).toBeInTheDocument();
+    expect(await screen.findByText(/Cumplido/)).toBeInTheDocument();
   });
 
   it('showsSkeletonsWhileLoadingAndThenTheContent', async () => {
@@ -270,7 +282,7 @@ describe('PaymentMethodsPage', () => {
     const user = userEvent.setup();
     renderWithProviders(<PaymentMethodsPage />);
 
-    await user.click(await screen.findByRole('tab', { name: 'Auditoría' }));
+    await user.click(await screen.findByRole('tab', { name: 'Historial de cambios' }));
 
     expect(await screen.findByText('Reapertura de caja de secretaría')).toBeInTheDocument();
     expect(screen.getAllByText('Marcela Ferreyra')).toHaveLength(3);
@@ -289,7 +301,7 @@ describe('PaymentMethodsPage', () => {
     const user = userEvent.setup();
     renderWithProviders(<PaymentMethodsPage />);
 
-    await user.click(await screen.findByRole('tab', { name: 'Auditoría' }));
+    await user.click(await screen.findByRole('tab', { name: 'Historial de cambios' }));
 
     expect(await screen.findByText('No pudimos cargar el historial.')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Reintentar' })).toBeInTheDocument();

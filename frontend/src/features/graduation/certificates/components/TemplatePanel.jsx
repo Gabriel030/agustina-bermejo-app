@@ -208,7 +208,7 @@ export function TemplatePanel({ templateKey, readOnly, edit, onEdit, onSettled }
         )}
 
         <Card className="flex flex-col gap-4 p-4 md:p-5">
-          <h2 className="font-heading text-size-15 font-semibold text-ink">Instituto y textos</h2>
+          <h2 className="font-heading text-size-15 font-semibold text-ink">Contenido</h2>
           <TemplateLogoField
             templateKey={templateKey}
             logoImageId={form.logoImageId}
@@ -216,10 +216,6 @@ export function TemplatePanel({ templateKey, readOnly, edit, onEdit, onSettled }
             onChange={(logoImageId) => change({ ...form, logoImageId })}
           />
           <TemplateTextFields templateKey={templateKey} allowedMarkers={data.allowedMarkers} form={form} readOnly={readOnly} showRequired={showRequired} onChange={change} />
-        </Card>
-
-        <Card className="flex flex-col gap-3 p-4 md:p-5">
-          <h2 className="font-heading text-size-15 font-semibold text-ink">Firmantes</h2>
           <TemplateSignatories
             documentName={tab.documentName}
             form={form}
