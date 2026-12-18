@@ -5,6 +5,11 @@ import com.red_escuela.backend.enrollment.entity.EnrollmentStatus;
 import com.red_escuela.backend.enrollment.entity.SubjectSectionEnrollment;
 import org.junit.jupiter.api.Test;
 
+import java.time.Clock;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.ZoneOffset;
+
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
@@ -13,8 +18,9 @@ import static org.mockito.Mockito.when;
 
 class FinalExamEligibilityResolverTest {
 
+    private static final Clock CLOCK = Clock.fixed(Instant.parse("2026-12-18T12:00:00Z"), ZoneOffset.UTC);
     private final SectionAbsenceLimitPort reader = mock(SectionAbsenceLimitPort.class);
-    private final FinalExamEligibilityResolver resolver = new FinalExamEligibilityResolver(reader);
+    private final FinalExamEligibilityResolver resolver = new FinalExamEligibilityResolver(reader, CLOCK);
 
     @Test
     void regularCourseworkWithinTheAbsenceLimitIsAllowed() {
@@ -44,6 +50,18 @@ class FinalExamEligibilityResolverTest {
         assertThat(response.eligible()).isFalse();
         assertThat(response.reason()).isEqualTo(FinalExamIneligibilityReason.COURSEWORK_NOT_REGULAR);
         verify(reader, never()).exceedsAbsenceLimit(2L);
+    }
+
+    @Test
+    void expiredRegularityBlocksTheFinalAsNotRegularWithoutReadingAttendance() {
+        SubjectSectionEnrollment enrollment = enrollment(3L, EnrollmentStatus.REGULAR);
+        when(enrollment.isRegularityExpiredOn(LocalDate.of(2026, 12, 18))).thenReturn(true);
+
+        FinalExamEligibilityResponse response = resolver.resolve(enrollment);
+
+        assertThat(response.eligible()).isFalse();
+        assertThat(response.reason()).isEqualTo(FinalExamIneligibilityReason.COURSEWORK_NOT_REGULAR);
+        verify(reader, never()).exceedsAbsenceLimit(3L);
     }
 
     @Test
