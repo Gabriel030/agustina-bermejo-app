@@ -13,6 +13,6 @@ public class MfaTemporarilyLockedException extends TooManyRequestsException {
 
     @Override
     public Duration retryAfter() {
-        return retryAfter;
+        return retryAfter != null ? retryAfter : super.retryAfter();
     }
 }
