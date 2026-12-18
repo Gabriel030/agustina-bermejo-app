@@ -22,6 +22,24 @@ async function findByName(api, path, name) {
   return match;
 }
 
+const createdProgramIds = new Set();
+
+export async function deactivateCreatedPrograms(request) {
+  const administrative = await BackendApi.as(request, 'administrativo');
+  const failures = [];
+  for (const programId of [...createdProgramIds]) {
+    const { status } = await administrative.attempt('POST', `/programs/${programId}/deactivate`);
+    if (status === 204 || status === 200) {
+      createdProgramIds.delete(programId);
+    } else {
+      failures.push(`${programId}:${status}`);
+    }
+  }
+  if (failures.length > 0) {
+    throw new Error(`Could not deactivate E2E programs: ${failures.join(', ')}`);
+  }
+}
+
 export async function createProgramWithSubject(request, suffix) {
   const administrative = await BackendApi.as(request, 'administrativo');
   const director = await BackendApi.as(request, 'director');
@@ -30,6 +48,7 @@ export async function createProgramWithSubject(request, suffix) {
     totalYears: 3,
     totalCreditsRequired: 5,
   });
+  createdProgramIds.add(program.id);
   const subject = await administrative.post('/subjects', {
     name: `Materia E2E ${suffix}`,
     code: uniqueSubjectCode(),
