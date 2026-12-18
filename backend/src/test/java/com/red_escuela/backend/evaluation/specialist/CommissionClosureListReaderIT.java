@@ -416,6 +416,22 @@ class CommissionClosureListReaderIT extends AbstractIntegrationTest {
     }
 
     @Test
+    void gradedCountIncludesOnlyCountedEnrollmentsWithAFinalScore() {
+        Term term = persistTerm("graded", PAST);
+        SubjectSection section = persistProgramSection(term, "Graded", "A");
+        persistEnrollment(section, EnrollmentStatus.IN_PROGRESS).setFinalScore(Grade.of(new BigDecimal("7.50")));
+        persistEnrollment(section, EnrollmentStatus.IN_PROGRESS).setFinalScore(Grade.of(new BigDecimal("4.00")));
+        persistEnrollment(section, EnrollmentStatus.IN_PROGRESS);
+        persistEnrollment(section, EnrollmentStatus.WITHDRAWN).setFinalScore(Grade.of(new BigDecimal("9.00")));
+        entityManager.flush();
+
+        CommissionClosureListItemResponse item = list(null, term, null, 0, 10).items().get(0);
+
+        assertThat(item.studentCount()).isEqualTo(3);
+        assertThat(item.gradedCount()).isEqualTo(2);
+    }
+
+    @Test
     void studentCountIncludesExactlyTheOccupyingOrGradedStatuses() {
         Term term = persistTerm("counted statuses", PAST);
         SubjectSection section = persistProgramSection(term, "Counted statuses", "A");

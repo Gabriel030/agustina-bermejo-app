@@ -4650,6 +4650,10 @@
           "folio" : {
             "type" : [ "string", "null" ]
           },
+          "gradedCount" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
           "instructorNames" : {
             "items" : {
               "type" : "string"
@@ -4709,7 +4713,7 @@
             "type" : [ "integer", "null" ]
           }
         },
-        "required" : [ "instructorNames", "sectionId", "sectionKind", "sectionName", "status", "statusFact", "studentCount", "subjectName", "termId" ],
+        "required" : [ "gradedCount", "instructorNames", "sectionId", "sectionKind", "sectionName", "status", "statusFact", "studentCount", "subjectName", "termId" ],
         "type" : "object"
       },
       "CommissionClosurePageResponse" : {
