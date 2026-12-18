@@ -1,6 +1,7 @@
 package com.red_escuela.backend.demo;
 
 import com.red_escuela.backend.identity.api.DemoStudentIdentityCompleter;
+import com.red_escuela.backend.shared.time.ApplicationTime;
 import org.springframework.context.annotation.Profile;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Component;
@@ -106,7 +107,7 @@ public class DemoCommunicationsSeedStep implements DemoSeedStep {
         request.put("body", body);
         request.put("category", category);
         request.put("urgent", urgent);
-        request.put("expiresAt", LocalDate.now().plusDays(30).toString());
+        request.put("expiresAt", ApplicationTime.today().plusDays(30).toString());
         session.api().post(DemoPersona.TEACHER, "/subject-sections/" + sectionId + "/announcements", request);
     }
 

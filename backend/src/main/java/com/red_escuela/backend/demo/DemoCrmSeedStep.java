@@ -1,5 +1,6 @@
 package com.red_escuela.backend.demo;
 
+import com.red_escuela.backend.shared.time.ApplicationTime;
 import org.springframework.context.annotation.Profile;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Component;
@@ -62,7 +63,7 @@ public class DemoCrmSeedStep implements DemoSeedStep {
     }
 
     private void seedInformativeSessions() {
-        LocalDateTime base = LocalDate.now().atTime(18, 30);
+        LocalDateTime base = ApplicationTime.today().atTime(18, 30);
         long onlineId = createSession("Charla informativa online: carreras de Educación", base.plusDays(7), "ONLINE", 80);
         long inPersonId = createSession("Jornada de puertas abiertas en sede central", base.plusDays(12), "IN_PERSON", 40);
         long cancelledId = createSession("Charla informativa: Tecnicaturas Superiores", base.plusDays(3), "ONLINE", 60);
@@ -105,7 +106,7 @@ public class DemoCrmSeedStep implements DemoSeedStep {
                 Map.of("type", lead.contactType(), "note", "Primer contacto: consulta por la carrera y los horarios de cursada."));
         session.api().post(actor, "/prospects/" + prospectId + "/contacts",
                 Map.of("type", "NOTE", "note", "Se le envió el plan de estudios y el detalle de aranceles."));
-        LocalDate today = LocalDate.now();
+        LocalDate today = ApplicationTime.today();
         session.api().post(actor, "/prospects/" + prospectId + "/tasks",
                 Map.of("description", "Llamar para confirmar interés en la inscripción", "dueDate", today.plusDays(lead.index()).toString()));
         long overdueTaskId = session.api().post(actor, "/prospects/" + prospectId + "/tasks",
