@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { screen } from '@testing-library/react';
+import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { Route, Routes } from 'react-router-dom';
@@ -69,10 +69,10 @@ describe('ListasDeEspera table', () => {
     renderList([queue(), queue({ id: 2, name: 'Álgebra' })]);
     await screen.findByText('Programación II');
 
-    await userEvent.type(screen.getByRole('searchbox', { name: 'Buscar por comisión' }), 'Álge');
+    await userEvent.type(screen.getByRole('searchbox', { name: 'Buscar por comisión o curso' }), 'Álge');
 
+    await waitFor(() => expect(screen.queryByText('Programación II')).not.toBeInTheDocument());
     expect(screen.getByText('Álgebra')).toBeInTheDocument();
-    expect(screen.queryByText('Programación II')).not.toBeInTheDocument();
   });
 
   it('shows the range footer and a chevron to open each queue', async () => {

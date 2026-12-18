@@ -30,6 +30,7 @@ const examBoard = (overrides) => ({
   cancelReason: null,
   canceledAt: null,
   classroom: null,
+  registeredCount: null,
   courseSubjectId: 1,
   courseSubjectName: 'Anatomía II',
   registrationEnd: null,

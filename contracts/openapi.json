@@ -8816,6 +8816,10 @@
             "format" : "int64",
             "type" : "integer"
           },
+          "registeredCount" : {
+            "format" : "int32",
+            "type" : [ "integer", "null" ]
+          },
           "registrationEnd" : {
             "format" : "date-time",
             "type" : [ "string", "null" ]
@@ -8856,7 +8860,7 @@
             "type" : "array"
           }
         },
-        "required" : [ "cancelReason", "canceledAt", "classroom", "courseSubjectId", "courseSubjectName", "examDate", "id", "registrationEnd", "registrationStart", "rescheduledFrom", "status", "subjectId", "subjectName", "termId", "tribunal", "tribunalInstructorIds" ],
+        "required" : [ "cancelReason", "canceledAt", "classroom", "courseSubjectId", "courseSubjectName", "examDate", "id", "registeredCount", "registrationEnd", "registrationStart", "rescheduledFrom", "status", "subjectId", "subjectName", "termId", "tribunal", "tribunalInstructorIds" ],
         "type" : "object"
       },
       "ExamCertificateBatchItemResponse" : {

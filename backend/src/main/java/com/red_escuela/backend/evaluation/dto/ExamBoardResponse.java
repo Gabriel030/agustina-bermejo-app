@@ -12,7 +12,8 @@ public record ExamBoardResponse(
         Long id, Long subjectId, String subjectName, Long courseSubjectId, String courseSubjectName, Long termId,
         LocalDateTime examDate, @Schema(nullable = true) LocalDateTime registrationStart, @Schema(nullable = true) LocalDateTime registrationEnd,
         @Schema(nullable = true) String classroom, String status, List<Long> tribunalInstructorIds, List<InstructorSummaryResponse> tribunal,
-        @Schema(nullable = true) LocalDateTime canceledAt, @Schema(nullable = true) String cancelReason, @Schema(nullable = true) LocalDateTime rescheduledFrom) {
+        @Schema(nullable = true) LocalDateTime canceledAt, @Schema(nullable = true) String cancelReason, @Schema(nullable = true) LocalDateTime rescheduledFrom,
+        @Schema(nullable = true) Integer registeredCount) {
 
     public static ExamBoardResponse from(ExamBoard examBoard) {
         List<ExamBoardInstructor> asignaciones = examBoard.getTribunal() == null ? List.of() : examBoard.getTribunal();
@@ -35,6 +36,12 @@ public record ExamBoardResponse(
                 tribunal,
                 examBoard.getCanceledAt(),
                 examBoard.getCancelReason(),
-                examBoard.getRescheduledFrom());
+                examBoard.getRescheduledFrom(),
+                null);
+    }
+
+    public ExamBoardResponse withRegisteredCount(int count) {
+        return new ExamBoardResponse(id, subjectId, subjectName, courseSubjectId, courseSubjectName, termId, examDate, registrationStart,
+                registrationEnd, classroom, status, tribunalInstructorIds, tribunal, canceledAt, cancelReason, rescheduledFrom, count);
     }
 }

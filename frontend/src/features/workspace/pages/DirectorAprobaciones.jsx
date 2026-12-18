@@ -1,5 +1,6 @@
 import { useSearchParams } from 'react-router-dom';
 import { PageContainer } from '@/components/PageContainer';
+import { TabCount } from '@/components/TabCount';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useGradePublicationSummary } from '@/features/evaluation';
 import { SectionScheduleApprovalsPanel } from '@/features/academic-structure';
@@ -27,15 +28,6 @@ const BODIES = {
   horarios: <SectionScheduleApprovalsPanel />,
 };
 
-function TabCount({ value }) {
-  if (value === undefined) return null;
-  return (
-    <span data-slot="tab-count" className="grid min-w-5 place-items-center rounded-full bg-neutral-bg px-1.5 text-size-12 font-bold tabular-nums text-ink-soft">
-      {value}
-    </span>
-  );
-}
-
 export function DirectorAprobaciones() {
   const [searchParams, setSearchParams] = useSearchParams();
   const { billingEnabled } = useMyModules();
@@ -56,7 +48,7 @@ export function DirectorAprobaciones() {
           {tabs.map((tab) => (
             <TabsTrigger key={tab.id} value={tab.id}>
               {tab.label}
-              <TabCount value={tab.countKey ? approvals.data?.[tab.countKey] : undefined} />
+              <TabCount count={tab.countKey ? approvals.data?.[tab.countKey] : undefined} />
             </TabsTrigger>
           ))}
         </TabsList>

@@ -168,4 +168,13 @@ describe('ReunionesInformativas', () => {
     expect(await screen.findByText('No tenés acceso a esta pantalla')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Reintentar' })).not.toBeInTheDocument();
   });
+
+  it('emptyStateShowsTheVideoIconAndALinkToTheCatalog', async () => {
+    listSessions([]);
+    renderWithProviders(<ReunionesInformativas />);
+
+    expect(await screen.findByText('Todavía no hay reuniones programadas')).toBeInTheDocument();
+    expect(screen.getByTestId('empty-state-tile').querySelector('svg.lucide-video')).not.toBeNull();
+    expect(screen.getByRole('link', { name: 'Ver oferta académica' })).toHaveAttribute('href', '/catalogo');
+  });
 });

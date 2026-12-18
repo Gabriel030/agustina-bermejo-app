@@ -903,6 +903,14 @@ describe('AdministrativoFacturacion — pestañas', () => {
     expect(await screen.findByRole('tab', { name: 'Comprobantes 1' })).toBeInTheDocument();
   });
 
+  it('shows the subtitle and a short search outside any card', async () => {
+    renderPage();
+
+    expect(screen.getByText('Estado de cuenta de cada alumno, comprobantes emitidos y a quién hay que contactar.')).toBeInTheDocument();
+    const search = await screen.findByRole('searchbox', { name: 'Buscar alumno por nombre o DNI' });
+    expect(search.closest('div')).toHaveClass('md:max-w-xs');
+  });
+
   it('hides the counter when there are no pending receipts', async () => {
     renderPage('/', []);
 

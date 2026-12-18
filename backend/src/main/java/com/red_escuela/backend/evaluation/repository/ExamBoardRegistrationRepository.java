@@ -19,6 +19,12 @@ public interface ExamBoardRegistrationRepository extends JpaRepository<ExamBoard
 
     List<ExamBoardRegistration> findByExamBoardId(Long examBoardId);
 
+    @Query("""
+            select r.examBoard.id, count(r) from ExamBoardRegistration r
+            where r.examBoard.id in :examBoardIds and r.status <> com.red_escuela.backend.evaluation.entity.ExamBoardRegistrationStatus.WITHDRAWN
+            group by r.examBoard.id""")
+    List<Object[]> countActiveByExamBoardIds(@Param("examBoardIds") Collection<Long> examBoardIds);
+
     long countByExamBoardIdAndStatus(Long examBoardId, ExamBoardRegistrationStatus status);
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
