@@ -35,7 +35,8 @@ class FinalExamEligibilityEvaluatorTest {
     private final AttendanceStandingReader standingReader =
             new AttendanceStandingReader(attendanceRepository, sectionEnrollmentFinder);
     private final FinalExamEligibilityEvaluator evaluator = new FinalExamEligibilityEvaluator(
-            new FinalExamEligibilityResolver(new ProgramSectionAbsenceLimitChecker(standingReader)));
+            new FinalExamEligibilityResolver(new ProgramSectionAbsenceLimitChecker(standingReader),
+                    java.time.Clock.systemUTC()));
     private final Percentage maxTwentyFive = Percentage.ofPoints(BigDecimal.valueOf(25));
 
     @Test
