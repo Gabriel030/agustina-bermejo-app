@@ -1,4 +1,5 @@
 import { lazyPage } from '@/routes/lazyPage';
+import { ApprovalsTypeRedirect } from '@/features/workspace';
 import { RequiresConnection } from '@/components/offline/RequiresConnection';
 import { HOOK_TRAIL, PAGE_TRAIL } from '@/routes/trails';
 const AlumnoPagos = lazyPage(() => import('@/features/billing/pages/AlumnoPagos'), 'AlumnoPagos');
@@ -75,7 +76,7 @@ export const routes = {
     { roles: ['administrativo', 'director'], path: 'medios-de-pago', trail: [['Medios de pago']], element: <PaymentMethodsPage /> },
     { roles: ['director'], path: 'bloqueo-por-deuda', trail: [['Bloqueo por deuda']], element: <DebtBlockRulesPage /> },
     { roles: ['director'], path: 'terminos-del-pago-anual', trail: [['Términos del pago anual']], element: <AnnualTermsAdminPage /> },
-    { roles: ['director'], path: 'aprobaciones/facturacion', trail: HOOK_TRAIL, element: <AuthorizationInboxPage /> },
+    { roles: ['director'], path: 'aprobaciones/facturacion', trail: HOOK_TRAIL, element: <ApprovalsTypeRedirect type="facturacion" /> },
     { roles: ['director'], path: 'aprobaciones/facturacion/:id', trail: HOOK_TRAIL, element: <AuthorizationRequestDetailPage /> },
     { roles: ['administrativo'], path: 'aprobaciones', trail: [['Aprobaciones']], element: <AuthorizationInboxPage /> },
     { roles: ['administrativo'], path: 'aprobaciones/:id', trail: HOOK_TRAIL, element: <AuthorizationRequestDetailPage /> },

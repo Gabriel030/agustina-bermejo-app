@@ -76,8 +76,8 @@ describe('BandejaTramites', () => {
     mount();
 
     expect(rowNames()).toEqual(['Antigua', 'Reciente']);
-    expect(screen.getByRole('tab', { name: 'Pendientes (2)' })).toBeInTheDocument();
-    expect(screen.getByRole('tab', { name: 'Historial (1)' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /^Pendientes\s?2$/ })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /^Historial\s?1$/ })).toBeInTheDocument();
   });
 
   it('has a single page heading with its description and no loose back link', () => {
@@ -93,7 +93,7 @@ describe('BandejaTramites', () => {
     const user = userEvent.setup();
     mount();
 
-    await user.click(screen.getByRole('tab', { name: 'Historial (1)' }));
+    await user.click(screen.getByRole('button', { name: /^Historial\s?1$/ }));
     expect(screen.getByTestId('search')).toHaveTextContent('tab=historial');
     expect(screen.getByText('Decidida')).toBeInTheDocument();
 
@@ -158,12 +158,12 @@ describe('BandejaTramites', () => {
     expect(screen.getByRole('columnheader', { name: /Decidido/ })).toBeInTheDocument();
   });
 
-  it('paginates by 25 with the shown range of the total', () => {
+  it('paginates by 10 with the shown range of the total', () => {
     const many = Array.from({ length: 30 }, (_, index) => ({ id: index + 1, name: `Trámite ${index + 1}`, at: '2026-09-01T10:00:00' }));
     mount('/tray', { usePendingList: loaded(many) });
 
-    expect(screen.getByText('Mostrando 1–25 de 30')).toBeInTheDocument();
-    expect(screen.getAllByRole('row')).toHaveLength(26);
+    expect(screen.getByText('Mostrando 1–10 de 30')).toBeInTheDocument();
+    expect(screen.getAllByRole('row')).toHaveLength(11);
     expect(screen.getByRole('button', { name: /Siguiente/ })).toBeEnabled();
   });
 });
@@ -189,8 +189,8 @@ describe('BandejaTramites — load failure', () => {
   it('relabels the tabs when configured', () => {
     renderWithProviders(<BandejaTramites {...trayProps({ pendingLabel: 'Por verificar', showHistoryCount: false })} />);
 
-    expect(screen.getByRole('tab', { name: 'Por verificar (2)' })).toBeInTheDocument();
-    expect(screen.getByRole('tab', { name: 'Historial' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /^Por verificar\s?2$/ })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Historial' })).toBeInTheDocument();
   });
 });
 
@@ -198,14 +198,14 @@ describe('BandejaTramites with a pending status in the URL', () => {
   it('shows the pending list when the URL asks for PENDING', () => {
     mount('/tray?status=PENDING', { pendingStatus: 'PENDING' });
 
-    expect(screen.getByRole('tab', { name: 'Pendientes (2)' })).toHaveAttribute('aria-selected', 'true');
+    expect(screen.getByRole('button', { name: /^Pendientes\s?2$/ })).toHaveAttribute('aria-pressed', 'true');
     expect(screen.getAllByText(/Reciente|Antigua/)).toHaveLength(2);
   });
 
   it('ignores an unknown status and keeps the tab from the URL', () => {
     mount('/tray?status=DESCONOCIDO&tab=historial', { pendingStatus: 'PENDING' });
 
-    expect(screen.getByRole('tab', { name: 'Historial (1)' })).toHaveAttribute('aria-selected', 'true');
+    expect(screen.getByRole('button', { name: /^Historial\s?1$/ })).toHaveAttribute('aria-pressed', 'true');
     expect(screen.getByText('Decidida')).toBeInTheDocument();
   });
 
@@ -213,12 +213,12 @@ describe('BandejaTramites with a pending status in the URL', () => {
     const user = userEvent.setup();
     mount('/tray?status=PENDING', { pendingStatus: 'PENDING' });
 
-    await user.click(screen.getByRole('tab', { name: 'Historial (1)' }));
+    await user.click(screen.getByRole('button', { name: /^Historial\s?1$/ }));
     expect(screen.getByTestId('search')).toHaveTextContent('tab=historial');
     expect(screen.getByTestId('search')).not.toHaveTextContent('status=');
     expect(screen.getByText('Decidida')).toBeInTheDocument();
 
-    await user.click(screen.getByRole('tab', { name: 'Pendientes (2)' }));
+    await user.click(screen.getByRole('button', { name: /^Pendientes\s?2$/ }));
     expect(screen.getByTestId('search')).toHaveTextContent('status=PENDING');
     expect(screen.getByTestId('search')).not.toHaveTextContent('tab=historial');
     expect(screen.getAllByText(/Reciente|Antigua/)).toHaveLength(2);
@@ -227,7 +227,7 @@ describe('BandejaTramites with a pending status in the URL', () => {
   it('prefers the pending status over the history tab in the URL', () => {
     mount('/tray?tab=historial&status=PENDING', { pendingStatus: 'PENDING' });
 
-    expect(screen.getByRole('tab', { name: 'Pendientes (2)' })).toHaveAttribute('aria-selected', 'true');
+    expect(screen.getByRole('button', { name: /^Pendientes\s?2$/ })).toHaveAttribute('aria-pressed', 'true');
   });
 
   it('keeps the status when the user searches', async () => {
@@ -244,9 +244,9 @@ describe('BandejaTramites with a pending status in the URL', () => {
     const user = userEvent.setup();
     mount('/tray?tab=historial&status=PENDING');
 
-    expect(screen.getByRole('tab', { name: 'Historial (1)' })).toHaveAttribute('aria-selected', 'true');
+    expect(screen.getByRole('button', { name: /^Historial\s?1$/ })).toHaveAttribute('aria-pressed', 'true');
 
-    await user.click(screen.getByRole('tab', { name: 'Pendientes (2)' }));
+    await user.click(screen.getByRole('button', { name: /^Pendientes\s?2$/ }));
     expect(screen.getByTestId('search')).toHaveTextContent('status=PENDING');
     expect(screen.getByTestId('search')).not.toHaveTextContent('tab=historial');
     expect(screen.getAllByText(/Reciente|Antigua/)).toHaveLength(2);
