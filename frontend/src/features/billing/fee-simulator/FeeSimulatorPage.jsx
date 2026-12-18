@@ -1,4 +1,4 @@
-import { Lock } from 'lucide-react';
+import { Calculator, Lock } from 'lucide-react';
 import { PageContainer } from '@/components/PageContainer';
 import { Card } from '@/components/Card';
 import { EmptyState } from '@/components/EmptyState';
@@ -6,6 +6,7 @@ import { LoadErrorState } from '@/components/LoadErrorState';
 import { Skeleton } from '@/components/Skeleton';
 import { Button } from '@/components/ui/button';
 import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { MonthPicker } from '@/features/billing/components/MonthPicker';
 import { FormField } from '@/features/billing/discounts/FormField';
 import { currentMonth } from '@/features/billing/discounts/grantForm';
@@ -71,10 +72,34 @@ function SimulationOutcome({ form }) {
   return (
     <Card className="p-2">
       <EmptyState
-        title={form.student ? 'Listo para simular' : 'Elegí un alumno y una inscripción'}
-        description={form.student ? 'Tocá «Simular» para ver los descuentos.' : 'Buscá por apellido o DNI y después tocá «Simular».'}
+        icon={Calculator}
+        title={form.student ? 'Listo para simular' : 'Elegí un alumno para simular'}
+        description={form.student ? 'Tocá «Simular» para ver los descuentos.' : 'El resultado muestra el descuento que gana y cuánto paga, sin emitir ni cobrar.'}
       />
     </Card>
+  );
+}
+
+function SimulateButton({ form }) {
+  const blocked = !form.canSimulate && form.blockedReason;
+  const button = (
+    <Button type="submit" variant="primary" disabled={!form.canSimulate} loading={form.simulation.isPending} className="min-h-11 md:min-h-0">
+      {blocked ? <Lock /> : <Calculator />}
+      Simular
+    </Button>
+  );
+  if (!blocked) return button;
+  return (
+    <TooltipProvider>
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <span tabIndex={0} className="inline-flex">
+            {button}
+          </span>
+        </TooltipTrigger>
+        <TooltipContent>{form.blockedReason}</TooltipContent>
+      </Tooltip>
+    </TooltipProvider>
   );
 }
 
@@ -88,9 +113,9 @@ export function FeeSimulatorPage() {
 
   return (
     <PageContainer title="Simulador de cuota" description="Mirá qué descuento gana y cuánto paga el alumno, sin emitir ni cobrar.">
-      <Card className="p-4 md:p-5">
+      <Card className="w-full max-w-2xl p-4 md:p-5">
         <form onSubmit={handleSubmit} noValidate className="grid gap-4 sm:grid-cols-2">
-          <FormField id="fee-student" label="Alumno" className="sm:col-span-2">
+          <FormField id="fee-student" label="Alumno" hint="Escribí al menos 2 letras y elegí una opción de la lista." className="sm:col-span-2">
             <StudentSearchCombobox
               id="fee-student"
               value={form.query}
@@ -108,9 +133,7 @@ export function FeeSimulatorPage() {
             <MonthPicker value={form.period} onChange={form.changePeriod} currentMonth={currentMonth()} />
           </FormField>
           <div className="flex justify-end sm:col-span-2">
-            <Button type="submit" variant="primary" disabled={!form.canSimulate} loading={form.simulation.isPending} className="min-h-11 md:min-h-0">
-              Simular
-            </Button>
+            <SimulateButton form={form} />
           </div>
         </form>
       </Card>
