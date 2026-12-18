@@ -1,9 +1,10 @@
-import { Wallet } from 'lucide-react';
+import { Info, Lock, Wallet } from 'lucide-react';
 import { useCallback, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { ReadOnlyNotice } from '@/components/ReadOnlyNotice';
+import { Notice } from '@/components/Notice';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select';
 import { Card } from '@/components/Card';
 import { EmptyState } from '@/components/EmptyState';
@@ -14,7 +15,6 @@ import { InfoTip } from '@/components/charts/InfoTip';
 import { DataTable } from '@/components/table/DataTable';
 import { TableToolbar } from '@/components/table/TableToolbar';
 import { countActiveFilters } from '@/components/table/filterState';
-import { formatMoney } from '@/lib/utils';
 import { useMyPermissions } from '@/hooks/useMyPermissions';
 import { BudgetUsageBar, BudgetUsageLegend } from '@/features/crm/components/BudgetUsageBar';
 import { CreateBudgetDialog, EditLimitDialog } from '@/features/crm/components/BudgetDialogs';
@@ -28,10 +28,11 @@ import {
   buildBudgetListParams,
   buildBudgetParams,
   currentPeriod,
+  formatBudgetMoney,
   periodKey,
   periodLabel,
   periodOptions,
-  QUARTER_FULL_LABEL,
+  periodSubtitle,
   readPeriod,
   sumBudgets,
   toBudgetFacets,
@@ -42,6 +43,8 @@ import { useReviewBasePath } from '@/features/enrollment/hooks/useReviewBasePath
 const READ_PERMISSION = 'crm.read_budget';
 const MANAGE_PERMISSION = 'crm.manage_budget';
 const NO_PARAMS = {};
+const CREATE_LOCKED_REASON = 'Los topes los carga Dirección.';
+const READ_ONLY_NOTICE = 'Tu rol puede ver el presupuesto pero no cargarlo: los topes los carga Dirección.';
 
 function numberColumn(id, header, accessor, extra = {}) {
   return {
@@ -49,7 +52,7 @@ function numberColumn(id, header, accessor, extra = {}) {
     header,
     accessorFn: accessor,
     meta: { align: 'right', ...extra },
-    cell: ({ row }) => <span className="text-size-13 tabular-nums text-ink">{formatMoney(accessor(row.original))}</span>,
+    cell: ({ row }) => <span className="text-size-13 tabular-nums text-ink">{formatBudgetMoney(accessor(row.original))}</span>,
   };
 }
 
@@ -77,7 +80,7 @@ function buildColumns({ canManage, basePath, onEdit }) {
       meta: { align: 'right' },
       cell: ({ row }) =>
         Number(row.original.exceeded.amount) > 0 ? (
-          <span className="text-size-13 font-bold tabular-nums text-danger">{formatMoney(row.original.exceeded)}</span>
+          <span className="text-size-13 font-bold tabular-nums text-danger">{formatBudgetMoney(row.original.exceeded)}</span>
         ) : (
           <span className="text-size-13 text-ink-faint">—</span>
         ),
@@ -87,7 +90,7 @@ function buildColumns({ canManage, basePath, onEdit }) {
       header: 'Saldo',
       accessorFn: (budget) => budget.remaining,
       meta: { align: 'right' },
-      cell: ({ row }) => <span className="text-size-13 font-bold tabular-nums text-ink">{formatMoney(row.original.remaining)}</span>,
+      cell: ({ row }) => <span className="text-size-13 font-bold tabular-nums text-ink">{formatBudgetMoney(row.original.remaining)}</span>,
     },
     {
       id: 'usage',
@@ -125,11 +128,44 @@ function buildColumns({ canManage, basePath, onEdit }) {
   ];
 }
 
+function CreateBudgetButton({ canManage, className, onClick }) {
+  return (
+    <TooltipProvider>
+      <Tooltip open={canManage ? false : undefined}>
+        <TooltipTrigger asChild>
+          <Button
+            type="button"
+            className={className}
+            aria-disabled={!canManage || undefined}
+            aria-describedby={canManage ? undefined : 'create-budget-locked-reason'}
+            onClick={(event) => {
+              if (!canManage) {
+                event.preventDefault();
+                return;
+              }
+              onClick(event);
+            }}
+          >
+            {!canManage && <Lock aria-hidden="true" />}
+            Cargar presupuesto
+          </Button>
+        </TooltipTrigger>
+        {!canManage && <TooltipContent>{CREATE_LOCKED_REASON}</TooltipContent>}
+      </Tooltip>
+      {!canManage && (
+        <span id="create-budget-locked-reason" className="sr-only">
+          {CREATE_LOCKED_REASON}
+        </span>
+      )}
+    </TooltipProvider>
+  );
+}
+
 function Kpis({ totals, ready, isFetching }) {
   const cards = [
     { label: 'Tope total', value: totals.limit, hint: `${totals.count} ${totals.count === 1 ? 'categoría' : 'categorías'}` },
     { label: 'Consumido', value: totals.consumed, hint: `${totals.consumedPercent} % del tope` },
-    { label: 'Reservado', value: totals.reserved, hint: 'En ofertas aprobadas', tone: 'text-warning-ink' },
+    { label: 'Reservado', value: totals.reserved, hint: 'En ofertas aprobadas', tone: totals.reserved > 0 ? 'text-warning-ink' : 'text-ink' },
     { label: 'Por excepción', value: totals.exceeded, hint: 'Fuera del tope, aprobado por Dirección', tone: totals.exceeded > 0 ? 'text-danger' : 'text-ink' },
   ];
   return (
@@ -137,7 +173,7 @@ function Kpis({ totals, ready, isFetching }) {
       {cards.map((card) => (
         <StatCard key={card.label} label={card.label} className="max-md:p-3">
           <div className={`font-heading text-size-14 font-bold leading-tight md:text-size-22 ${ready ? (card.tone ?? 'text-ink') : 'text-ink-faint'}`}>
-            {ready ? formatMoney({ amount: card.value.toFixed(2), currency: 'ARS' }) : '—'}
+            {ready ? formatBudgetMoney({ amount: card.value.toFixed(2), currency: 'ARS' }) : '—'}
           </div>
           <div className="text-size-12 text-ink-soft">{ready ? card.hint : 'Cargando…'}</div>
         </StatCard>
@@ -215,7 +251,7 @@ export function Presupuesto() {
       title="Presupuesto"
       description={
         <>
-          Trimestre {QUARTER_FULL_LABEL[period.quarter]} {period.year}{' '}
+          {periodSubtitle(period)}{' '}
           <InfoTip label="Cómo funciona el presupuesto">
             Dirección fija un tope por categoría y trimestre. Al aprobar una oferta se reserva su costo estimado; al inscribirse la persona, pasa a consumido. El saldo que sobra no se arrastra al trimestre siguiente.
           </InfoTip>
@@ -223,8 +259,8 @@ export function Presupuesto() {
       }
       action={
         !forbidden && (
-          <div className="flex flex-wrap items-end gap-3">
-            <div className="flex flex-col gap-1">
+          <div className="flex flex-wrap items-center gap-3 max-md:w-full">
+            <div className="flex items-center gap-2">
               <Label htmlFor="budget-period">Período</Label>
               <NativeSelect id="budget-period" className="max-md:[&_select]:h-11" value={periodKey(period)} onChange={changePeriod}>
                 {options.map((option) => (
@@ -232,14 +268,11 @@ export function Presupuesto() {
                 ))}
               </NativeSelect>
             </div>
-            <Button
-              type="button"
-              className="max-md:h-11"
-              disabled={!canManage}
+            <CreateBudgetButton
+              canManage={canManage}
+              className="h-11 max-md:w-full md:h-10"
               onClick={(event) => setCreating({ trigger: event.currentTarget })}
-            >
-              Cargar presupuesto
-            </Button>
+            />
           </div>
         )
       }
@@ -249,12 +282,12 @@ export function Presupuesto() {
       ) : (
         <>
           {!canManage && (
-            <ReadOnlyNotice>Tu rol puede ver esta pantalla pero no gestionarla. Los botones de acción están deshabilitados; pedí acceso a un Director.</ReadOnlyNotice>
+            <Notice tone="accent" icon={Info}>{READ_ONLY_NOTICE}</Notice>
           )}
           <Kpis totals={totals} ready={Boolean(scope.data)} isFetching={scope.isFetching} />
-          <Card className="flex flex-col gap-3 p-3 md:p-4">
+          <section aria-labelledby="budget-by-category" className="flex flex-col gap-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <h2 className="font-heading text-size-15 font-bold text-ink">Por categoría</h2>
+              <h2 id="budget-by-category" className="font-heading text-size-15 font-bold text-ink">Por categoría</h2>
               <BudgetUsageLegend />
             </div>
             <TableToolbar activeFilters={activeFilters} onClearFilters={clearFilters} />
@@ -286,7 +319,7 @@ export function Presupuesto() {
                 filteredEmptyState={emptyNode}
               />
             )}
-          </Card>
+          </section>
         </>
       )}
       {creating && (

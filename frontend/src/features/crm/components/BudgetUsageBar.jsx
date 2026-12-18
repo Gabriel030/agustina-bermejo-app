@@ -1,17 +1,16 @@
-import { budgetUsage, BUDGET_CATEGORY_LABEL } from '@/features/crm/lib/budget';
-import { formatMoney } from '@/lib/utils';
+import { budgetUsage, formatBudgetMoney, BUDGET_CATEGORY_LABEL, USAGE_WARNING_PERCENT } from '@/features/crm/lib/budget';
 
 export function BudgetUsageBar({ budget }) {
   const usage = budgetUsage(budget);
-  const label = `${BUDGET_CATEGORY_LABEL[budget.category] ?? budget.category}: consumido ${formatMoney(budget.consumed)}, reservado ${formatMoney(budget.reserved)}, por excepción ${formatMoney(budget.exceeded)} de un tope de ${formatMoney(budget.limit)}`;
+  const label = `${BUDGET_CATEGORY_LABEL[budget.category] ?? budget.category}: consumido ${formatBudgetMoney(budget.consumed)}, reservado ${formatBudgetMoney(budget.reserved)}, por excepción ${formatBudgetMoney(budget.exceeded)} de un tope de ${formatBudgetMoney(budget.limit)}`;
   return (
-    <div className="flex min-w-36 items-center gap-2">
-      <div role="img" aria-label={label} className="flex h-2.5 min-w-20 flex-1 overflow-hidden rounded-full bg-neutral-bg">
-        <span className="h-full bg-primary" style={{ width: `${usage.consumedShare}%` }} />
+    <div className="flex min-w-36 flex-col gap-1">
+      <div role="img" aria-label={label} className="flex h-2.5 min-w-20 overflow-hidden rounded-full bg-neutral-bg">
+        <span className={`h-full ${usage.percent > USAGE_WARNING_PERCENT ? 'bg-warning' : 'bg-primary'}`} style={{ width: `${usage.consumedShare}%` }} />
         <span className="h-full bg-ink-faint" style={{ width: `${usage.reservedShare}%` }} />
         <span className="h-full bg-danger" style={{ width: `${usage.exceededShare}%` }} />
       </div>
-      <span className="w-10 text-right text-size-13 font-semibold tabular-nums text-ink">{usage.percent} %</span>
+      <span className={`text-size-12 font-semibold tabular-nums ${usage.percent > USAGE_WARNING_PERCENT ? 'text-warning-ink' : 'text-ink-soft'}`}>{usage.percent} % usado</span>
     </div>
   );
 }

@@ -30,13 +30,6 @@ export const QUARTER_LABEL = {
   4: 'Oct a dic',
 };
 
-export const QUARTER_FULL_LABEL = {
-  1: 'enero a marzo',
-  2: 'abril a junio',
-  3: 'julio a septiembre',
-  4: 'octubre a diciembre',
-};
-
 export const BUDGET_GRID_COLUMNS = { category: 'select', limit: 'range' };
 
 export const ENTRY_GRID_COLUMNS = { type: 'select', exception: 'select', reason: 'text', createdAt: 'range' };
@@ -53,6 +46,10 @@ export function currentPeriod(now = new Date()) {
 
 export function periodLabel({ year, quarter }) {
   return `${QUARTER_LABEL[quarter]} ${year}`;
+}
+
+export function periodSubtitle({ year, quarter }) {
+  return `Trimestre ${QUARTER_LABEL[quarter].toLowerCase()} ${year}`;
 }
 
 export function periodKey({ year, quarter }) {
@@ -83,6 +80,20 @@ export function parseAmount(raw) {
 
 export function toLimitInput(money) {
   return money ? String(Number(money.amount)).replace('.', ',') : '';
+}
+
+export const USAGE_WARNING_PERCENT = 90;
+
+export function formatBudgetMoney(money) {
+  if (money == null) return '';
+  const amount = Number(money.amount);
+  const fractionDigits = Math.round(amount * 100) % 100 === 0 ? 0 : 2;
+  return new Intl.NumberFormat('es-AR', {
+    style: 'currency',
+    currency: money.currency,
+    minimumFractionDigits: fractionDigits,
+    maximumFractionDigits: fractionDigits,
+  }).format(amount);
 }
 
 export function budgetUsage(budget) {
