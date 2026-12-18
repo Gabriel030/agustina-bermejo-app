@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { useParams } from 'react-router-dom';
-import { Info } from 'lucide-react';
+import { Info, Users, Clock } from 'lucide-react';
 import { ReadOnlyNotice } from '@/components/ReadOnlyNotice';
 import { PageContainer } from '@/components/PageContainer';
 import { Card } from '@/components/Card';
@@ -125,7 +125,7 @@ function QueueTab({ queue, canAct }) {
         data={queue.entries}
         getRowId={(entry) => String(entry.enrollmentId)}
         minWidth={760}
-        emptyState={<EmptyState icon="👥" title="La cola está vacía" description="No hay personas esperando en esta lista." />}
+        emptyState={<EmptyState icon={Users} title="La cola está vacía" description="No hay personas esperando en esta lista." />}
       />
     </Card>
   );
@@ -149,7 +149,7 @@ function HistoryTab({ kind, id, active }) {
   if (items.length === 0) {
     return (
       <Card className="p-4">
-        <EmptyState icon="🕘" title="Todavía no hay movimientos" description="Las bajas y los cambios de esta lista quedan registrados acá." />
+        <EmptyState icon={Clock} title="Todavía no hay movimientos" description="Las bajas y los cambios de esta lista quedan registrados acá." />
       </Card>
     );
   }

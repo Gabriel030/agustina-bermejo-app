@@ -1,8 +1,11 @@
+import { useState } from 'react';
 import { DataTable } from '@/components/table/DataTable';
+import { TableToolbar } from '@/components/table/TableToolbar';
 import { EmptyState } from '@/components/EmptyState';
-import { Card } from '@/components/Card';
 import { StatusPill } from '@/components/StatusPill';
 import { VERIFICATION_PILLS, formatBackupMoment, formatBytes, pillFor, tierLabel } from '@/features/backups/lib/backupFormat';
+
+const verificationLabel = (code) => pillFor(VERIFICATION_PILLS, code).label;
 
 function buildColumns(showFileNames) {
   return [
@@ -16,8 +19,7 @@ function buildColumns(showFileNames) {
           {row.original.label && <span className="block text-size-12 text-ink-soft">{row.original.label}</span>}
         </span>
       ),
-      meta: { cardTitle: true },
-      enableSorting: false,
+      meta: { cardTitle: true, filterable: true, filterTitle: 'nivel' },
     },
     {
       id: 'takenAt',
@@ -34,7 +36,6 @@ function buildColumns(showFileNames) {
             ))}
         </span>
       ),
-      enableSorting: false,
     },
     {
       id: 'size',
@@ -42,7 +43,6 @@ function buildColumns(showFileNames) {
       accessorFn: (tier) => tier.dumpSizeBytes + tier.filesSizeBytes,
       cell: ({ row }) => <span className="tabular-nums">{`${formatBytes(row.original.dumpSizeBytes)} + ${formatBytes(row.original.filesSizeBytes)}`}</span>,
       meta: { align: 'right' },
-      enableSorting: false,
     },
     {
       id: 'verification',
@@ -52,7 +52,7 @@ function buildColumns(showFileNames) {
         const pill = pillFor(VERIFICATION_PILLS, row.original.verification);
         return <StatusPill tone={pill.tone}>{pill.label}</StatusPill>;
       },
-      enableSorting: false,
+      meta: { filterable: true, filterTitle: 'verificación', filterLabel: verificationLabel },
     },
     {
       id: 'kept',
@@ -60,32 +60,45 @@ function buildColumns(showFileNames) {
       accessorFn: (tier) => tier.kept,
       cell: ({ row }) => <span className="tabular-nums">{row.original.kept}</span>,
       meta: { align: 'right' },
-      enableSorting: false,
     },
   ];
 }
 
+function matchesSearch(tier, query) {
+  return [tierLabel(tier.tier), tier.label, verificationLabel(tier.verification)]
+    .filter(Boolean)
+    .some((text) => text.toLowerCase().includes(query));
+}
+
 export function BackupTiersTable({ tiers, isPlatformAdmin }) {
+  const [search, setSearch] = useState('');
+  const query = search.trim().toLowerCase();
+  const visibleTiers = query ? tiers.filter((tier) => matchesSearch(tier, query)) : tiers;
   const hasUnverified = tiers.some((tier) => tier.verification === 'UNVERIFIED');
+  const emptyState = query ? (
+    <EmptyState variant="filtered" title="Ningún nivel coincide" description="Probá con otra búsqueda." />
+  ) : (
+    <EmptyState title="Todavía no hay backups" />
+  );
   return (
-    <section aria-labelledby="backup-tiers-heading">
-      <Card className="p-0">
-        <h2 id="backup-tiers-heading" className="px-5 pt-4 pb-2 font-heading text-size-16 font-bold text-ink">
-          Último backup por nivel
-        </h2>
-        <DataTable
-          columns={buildColumns(isPlatformAdmin)}
-          data={tiers}
-          getRowId={(tier) => `${tier.tier}-${tier.takenAt}`}
-          minWidth={720}
-          emptyState={<EmptyState icon="💾" title="Todavía no hay backups" />}
-        />
-        {hasUnverified && (
-          <p className="px-5 pt-1 pb-3 text-size-12-5 text-ink-soft">
-            <b className="text-ink">Sin verificar:</b> la copia existe, pero todavía no se comprobó que esté completa.
-          </p>
-        )}
-      </Card>
+    <section aria-labelledby="backup-tiers-heading" className="flex flex-col gap-3">
+      <h2 id="backup-tiers-heading" className="font-heading text-size-16 font-bold text-ink">
+        Último backup por nivel
+      </h2>
+      <TableToolbar search={search} onSearchChange={setSearch} searchLabel="Buscar en los niveles" searchPlaceholder="Buscar por nivel o estado" />
+      <DataTable
+        caption="Último backup por nivel"
+        columns={buildColumns(isPlatformAdmin)}
+        data={visibleTiers}
+        getRowId={(tier) => `${tier.tier}-${tier.takenAt}`}
+        minWidth={720}
+        emptyState={emptyState}
+      />
+      {hasUnverified && (
+        <p className="text-size-12-5 text-ink-soft">
+          <b className="text-ink">Sin verificar:</b> la copia existe, pero todavía no se comprobó que esté completa.
+        </p>
+      )}
     </section>
   );
 }

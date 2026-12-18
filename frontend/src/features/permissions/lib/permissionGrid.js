@@ -64,6 +64,19 @@ export function permissionMatches(module, permission, query) {
   return [permission.description, permission.code, moduleLabel(module.module)].some((text) => text.toLowerCase().includes(needle));
 }
 
+export const ROLE_FILTER_OPTIONS = [
+  { value: 'granted', label: 'Con el permiso' },
+  { value: 'denied', label: 'Sin el permiso' },
+];
+
+export function matchesRoleFilters(permission, roleFilters, grantedRoles) {
+  return Object.entries(roleFilters).every(([roleId, selected]) => {
+    if (!selected?.length) return true;
+    const state = grantedRoles.get(roleId)?.has(permission.code) ? 'granted' : 'denied';
+    return selected.includes(state);
+  });
+}
+
 export function chunkChanges(changes, size = MAX_CHANGES_PER_CALL) {
   const chunks = [];
   for (let start = 0; start < changes.length; start += size) chunks.push(changes.slice(start, start + size));

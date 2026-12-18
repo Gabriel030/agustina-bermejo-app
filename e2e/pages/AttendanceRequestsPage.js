@@ -13,7 +13,7 @@ export class AttendanceRequestsPage {
   }
 
   justificationCard(attendanceId) {
-    return this.page.getByTestId(`attendance-request-justification-${attendanceId}`);
+    return this.page.getByRole('row').filter({ has: this.page.getByTestId(`attendance-request-justification-${attendanceId}`) });
   }
 
   async approveJustification(attendanceId) {

@@ -120,6 +120,20 @@ describe('DataTable', () => {
     expect(bodyNames()).toEqual(['Beta', 'Gamma']);
   });
 
+  it('offers fixed filter options even when the data holds a single value', async () => {
+    const user = userEvent.setup();
+    const fixedColumns = [
+      columns[0],
+      { ...columns[1], meta: { filterable: true, filterTitle: 'estado', filterOptions: [{ value: 'A', label: 'Activo' }, { value: 'B', label: 'Baja' }] } },
+    ];
+    render(<DataTable columns={fixedColumns} data={[data[0]]} getRowId={(row) => String(row.id)} />);
+
+    await user.click(screen.getByRole('button', { name: 'Filtrar por estado' }));
+
+    expect(screen.getByRole('checkbox', { name: /Activo/ })).toBeInTheDocument();
+    expect(screen.getByRole('checkbox', { name: /Baja/ })).toBeInTheDocument();
+  });
+
   it('shows a distinct empty state when filters leave no rows and clears them', async () => {
     const user = userEvent.setup();
     renderTable();

@@ -74,13 +74,10 @@ export function useRenderPreview({ channel, subject, bodyText, personId }) {
   });
 }
 
-export function useBroadcastList(status, page) {
-  const params = new URLSearchParams({ page: String(page - 1), size: '20' });
-  if (status) params.set('status', status);
+export function useBroadcastList() {
   return useQuery({
-    queryKey: ['broadcasts', { status: status ?? null, page }],
-    queryFn: () => apiFetch(`/broadcasts?${params}`),
-    placeholderData: (previous) => previous,
+    queryKey: ['broadcasts', 'all'],
+    queryFn: () => apiFetch('/broadcasts?page=0&size=200'),
   });
 }
 

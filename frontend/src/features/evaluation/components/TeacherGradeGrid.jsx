@@ -1,3 +1,4 @@
+import { TriangleAlert, Users, ClipboardList } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { toast } from '@/components/ui/toast-store';
 import { Card } from '@/components/Card';
@@ -147,7 +148,7 @@ export function TeacherGradeGrid({ sectionId, kind, onDirtyChange }) {
     return (
       <Card className="p-4">
         <EmptyState
-          icon="⚠️"
+          icon={TriangleAlert}
           title="No pudimos cargar las notas"
           description="Revisá tu conexión e intentá de nuevo."
           action={
@@ -163,7 +164,7 @@ export function TeacherGradeGrid({ sectionId, kind, onDirtyChange }) {
   if (!students.length) {
     return (
       <Card className="p-4">
-        <EmptyState icon="👥" title="Todavía no hay alumnos inscriptos" description="Cuando se inscriban alumnos a la comisión, vas a poder cargar sus notas acá." />
+        <EmptyState icon={Users} title="Todavía no hay alumnos inscriptos" description="Cuando se inscriban alumnos a la comisión, vas a poder cargar sus notas acá." />
       </Card>
     );
   }
@@ -172,7 +173,7 @@ export function TeacherGradeGrid({ sectionId, kind, onDirtyChange }) {
     return (
       <Card className="p-4">
         <EmptyState
-          icon="📋"
+          icon={ClipboardList}
           title="Esta comisión todavía no tiene un esquema de evaluación"
           description="Sin esquema no hay parciales, trabajos prácticos ni final para calificar. Pedile a Dirección que lo asigne."
         />

@@ -75,4 +75,19 @@ describe('KpiFilterChip segmented', () => {
     expect(chip).toHaveAttribute('data-state', 'off');
     expect(chip.className).not.toMatch(/transition-all/);
   });
+
+  it('drawsTheCountInACircleAfterTheLabel', () => {
+    render(<KpiFilterChip variant="segmented" label="Cerradas" count={4} pressed onClick={() => {}} />);
+
+    const count = screen.getByText('4');
+    expect(count).toHaveAttribute('data-slot', 'segment-count');
+    expect(count).toHaveClass('rounded-full');
+    expect(screen.getByText('Cerradas').compareDocumentPosition(count) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it('omitsTheCircleWhenThereIsNoCount', () => {
+    render(<KpiFilterChip variant="segmented" label="Todos" pressed onClick={() => {}} />);
+
+    expect(screen.getByRole('button', { name: 'Todos' }).querySelector('[data-slot="segment-count"]')).toBeNull();
+  });
 });

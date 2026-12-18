@@ -1,3 +1,4 @@
+import { Megaphone } from 'lucide-react';
 import { useMemo } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { PageContainer } from '@/components/PageContainer';
@@ -119,7 +120,7 @@ export function StaffSectionAnnouncements() {
         </Card>
       ) : !announcements?.length ? (
         <Card className="p-6">
-          <EmptyState icon="📣" title="Esta comisión todavía no tiene avisos" description="Los avisos los crea el docente de la comisión." />
+          <EmptyState icon={Megaphone} title="Esta comisión todavía no tiene avisos" description="Los avisos los crea el docente de la comisión." />
         </Card>
       ) : (
         <Card className="flex flex-col gap-3 p-3 md:p-5">
@@ -130,7 +131,7 @@ export function StaffSectionAnnouncements() {
             data={announcements}
             getRowId={(announcement) => String(announcement.id)}
             minWidth={720}
-            emptyState={<EmptyState icon="📣" title="Esta comisión todavía no tiene avisos" />}
+            emptyState={<EmptyState icon={Megaphone} title="Esta comisión todavía no tiene avisos" />}
             onRowClick={(announcement) => canInspectReaders(announcement) && navigate(`${announcementsPath}/${announcement.id}`)}
           />
         </Card>

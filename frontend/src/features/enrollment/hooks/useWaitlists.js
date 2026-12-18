@@ -4,15 +4,16 @@ import { STANDARD_PAGE_SIZE } from '@/lib/pagination';
 
 const ROOT = 'waitlists';
 export const WAITLIST_PAGE_SIZE = STANDARD_PAGE_SIZE;
+export const WAITLIST_FULL_LIST_SIZE = 100;
 export const WAITLIST_HISTORY_PAGE_SIZE = 20;
 
-export function useWaitlists({ kind, expiringWithinDays, withFreeSeat = false, page }) {
-  const params = new URLSearchParams({ page: String(page), size: String(WAITLIST_PAGE_SIZE) });
+export function useWaitlists({ kind, expiringWithinDays, withFreeSeat = false, page, size = WAITLIST_PAGE_SIZE }) {
+  const params = new URLSearchParams({ page: String(page), size: String(size) });
   if (kind && kind !== 'ALL') params.set('kind', kind);
   if (expiringWithinDays) params.set('expiringWithinDays', String(expiringWithinDays));
   if (withFreeSeat) params.set('withFreeSeat', 'true');
   return useQuery({
-    queryKey: [ROOT, 'list', { kind: kind ?? 'ALL', expiringWithinDays: expiringWithinDays ?? null, withFreeSeat, page }],
+    queryKey: [ROOT, 'list', { kind: kind ?? 'ALL', expiringWithinDays: expiringWithinDays ?? null, withFreeSeat, page, size }],
     queryFn: () => apiFetch(`/waitlists?${params.toString()}`),
     placeholderData: keepPreviousData,
   });

@@ -1,18 +1,14 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { Info } from 'lucide-react';
 import { PageContainer } from '@/components/PageContainer';
-import { Card } from '@/components/Card';
 import { StatusPill } from '@/components/StatusPill';
 import { EmptyState } from '@/components/EmptyState';
-import { Buscador } from '@/components/Buscador';
-import { TabCount } from '@/components/TabCount';
 import { Button } from '@/components/ui/button';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { KpiFilterChip } from '@/components/KpiFilterChip';
 import { KpiSegmentedGroup } from '@/components/KpiSegmentedGroup';
 import { DataTable } from '@/components/table/DataTable';
-import { ColumnFilter } from '@/components/table/ColumnFilter';
+import { TableToolbar } from '@/components/table/TableToolbar';
 import { LoadErrorState } from '@/components/LoadErrorState';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { useReviewBasePath } from '@/features/enrollment/hooks/useReviewBasePath';
@@ -28,13 +24,9 @@ import {
   cohortLabel,
   documentationFilterValue,
   documentationLabel,
-  filterPendingApplications,
-  pendingFilterOptions,
 } from '@/features/enrollment/lib/applicationReview';
 import { formatearFecha } from '@/lib/comisiones';
 import { ageLabel } from '@/lib/aprobaciones';
-
-const SEARCH_DEBOUNCE_MS = 300;
 
 function StudentCell({ application }) {
   return (
@@ -79,26 +71,35 @@ function ReviewCell({ application, basePath }) {
 }
 
 function buildColumns({ basePath, history }) {
+  const sortable = !history;
   const student = {
     id: 'student',
-    header: 'Alumno',
+    header: 'Persona',
     accessorFn: (application) => application.studentFullName ?? '',
-    enableSorting: false,
-    meta: { stickyStart: true, cardTitle: true, headerClassName: 'min-w-[180px]' },
+    enableSorting: sortable,
+    meta: { stickyStart: true, cardTitle: true, headerClassName: 'min-w-[200px]', filterable: !history, filterType: 'text', filterTitle: 'persona' },
     cell: ({ row }) => <StudentCell application={row.original} />,
+  };
+  const dni = {
+    id: 'dni',
+    header: 'DNI',
+    accessorFn: (application) => application.studentDni ?? '',
+    enableSorting: sortable,
+    cell: ({ row }) => <span className="font-mono text-size-13 text-ink-soft">{row.original.studentDni ?? '—'}</span>,
   };
   const program = {
     id: 'program',
     header: 'Carrera',
     accessorFn: (application) => application.programName,
-    enableSorting: false,
+    enableSorting: sortable,
+    meta: { filterable: !history, filterTitle: 'carrera' },
     cell: ({ row }) => <ProgramCell application={row.original} />,
   };
   const requested = {
     id: 'requestedAt',
-    header: 'Solicitada',
+    header: 'Presentada',
     accessorFn: (application) => application.requestedAt,
-    enableSorting: !history,
+    enableSorting: sortable,
     meta: { headerClassName: 'whitespace-nowrap' },
     cell: ({ row }) => <RequestedCell application={row.original} />,
   };
@@ -106,11 +107,13 @@ function buildColumns({ basePath, history }) {
     id: 'review',
     header: '',
     enableSorting: false,
+    meta: { cardAction: true },
     cell: ({ row }) => <ReviewCell application={row.original} basePath={basePath} />,
   };
   if (history) {
     return [
       student,
+      dni,
       program,
       requested,
       {
@@ -118,6 +121,7 @@ function buildColumns({ basePath, history }) {
         header: 'Estado',
         accessorFn: (application) => application.status,
         enableSorting: false,
+        meta: { filterable: true, filterAlways: true, filterSingle: true, filterTitle: 'estado' },
         cell: ({ row }) => {
           const status = APPLICATION_STATUS[row.original.status] ?? { label: row.original.status, tone: 'neutral' };
           return <StatusPill tone={status.tone}>{status.label}</StatusPill>;
@@ -142,13 +146,15 @@ function buildColumns({ basePath, history }) {
   }
   return [
     student,
+    dni,
     program,
     requested,
     {
       id: 'documentation',
       header: 'Documentación',
       accessorFn: (application) => documentationFilterValue(application.documentation),
-      enableSorting: false,
+      enableSorting: true,
+      meta: { filterable: true, filterTitle: 'documentación' },
       cell: ({ row }) => (
         <StatusPill tone={row.original.documentation?.complete ? 'success' : 'warning'}>
           {documentationLabel(row.original.documentation)}
@@ -159,35 +165,30 @@ function buildColumns({ basePath, history }) {
   ];
 }
 
-function keepAvailable(selected, options) {
-  if (!Array.isArray(selected)) return undefined;
-  const available = selected.filter((value) => options.some((option) => option.value === value));
-  return available.length === options.length ? undefined : available;
+const REVIEW_TABS = [
+  { id: 'pendientes', label: 'Pendientes' },
+  { id: 'historial', label: 'Historial' },
+];
+
+const HISTORY_STATUS_FACETS = {
+  status: HISTORY_STATUS_OPTIONS.filter((option) => option.value !== 'ALL').map((option) => ({ value: option.value, label: option.label })),
+};
+
+function matchesSearch(application, term) {
+  const needle = term.trim().toLowerCase();
+  if (!needle) return true;
+  return [application.studentFullName, application.studentDni, application.studentEmail]
+    .filter(Boolean)
+    .some((value) => String(value).toLowerCase().includes(needle));
 }
 
 function PendingList({ basePath }) {
   const navigate = useNavigate();
   const pending = usePendingApplications();
-  const [storedPrograms, setPrograms] = useState();
-  const [storedDocumentations, setDocumentations] = useState();
+  const [search, setSearch] = useState('');
   const columns = useMemo(() => buildColumns({ basePath, history: false }), [basePath]);
   const all = useMemo(() => pending.data ?? [], [pending.data]);
-  const options = useMemo(() => pendingFilterOptions(all), [all]);
-  const programs = useMemo(() => keepAvailable(storedPrograms, options.programs), [storedPrograms, options.programs]);
-  const documentations = useMemo(
-    () => keepAvailable(storedDocumentations, options.documentations),
-    [storedDocumentations, options.documentations],
-  );
-  const visible = useMemo(
-    () => filterPendingApplications(all, { programs, documentations }),
-    [all, programs, documentations],
-  );
-  const isFiltered = Array.isArray(programs) || Array.isArray(documentations);
-
-  function clearFilters() {
-    setPrograms(undefined);
-    setDocumentations(undefined);
-  }
+  const visible = useMemo(() => all.filter((application) => matchesSearch(application, search)), [all, search]);
 
   if (pending.isError && pending.error?.status === 403) {
     return <LoadErrorState bare distinguishForbidden error={pending.error} resource="las solicitudes" />;
@@ -195,57 +196,38 @@ function PendingList({ basePath }) {
 
   return (
     <div className="flex flex-col gap-3">
-      {all.length > 0 && (
-        <div className="flex flex-wrap items-center gap-2">
-          <ColumnFilter
-            label="carrera"
-            triggerLabel="Carrera"
-            options={options.programs}
-            selected={programs}
-            onChange={setPrograms}
-          />
-          <ColumnFilter
-            label="documentación"
-            triggerLabel="Documentación"
-            options={options.documentations}
-            selected={documentations}
-            onChange={setDocumentations}
-          />
-          {isFiltered && (
-            <Button type="button" variant="link" className="min-h-11 font-bold" onClick={clearFilters}>
-              Quitar filtros
-            </Button>
-          )}
-          <span className="ml-auto text-size-12-5 tabular-nums text-ink-faint" aria-live="polite">
-            {visible.length} de {all.length} pendientes
-          </span>
-        </div>
-      )}
+      <TableToolbar
+        search={search}
+        onSearchChange={setSearch}
+        searchLabel="Buscar solicitudes"
+        searchPlaceholder="Buscar por nombre o DNI"
+      />
       <DataTable
         columns={columns}
         data={pending.isLoading || pending.isError ? pending.data : visible}
         getRowId={(application) => String(application.id)}
         initialSorting={[{ id: 'requestedAt', desc: false }]}
-        minWidth={720}
+        minWidth={860}
+        caption="Solicitudes de ingreso pendientes"
         isLoading={pending.isLoading}
         isError={pending.isError}
         onRetry={pending.refetch}
         errorMessage="No pudimos cargar las solicitudes"
         onRowClick={(application) => navigate(`${basePath}/${APPLICATION_REVIEW_PATH}/${application.id}`)}
         emptyState={
-          all.length > 0 ? (
+          search.trim() ? (
             <EmptyState
+              variant="filtered"
               title="Ninguna solicitud coincide"
-              description="Probá con otra carrera o estado de documentación."
+              description="Probá con otro nombre o DNI."
               action={
-                <Button type="button" variant="outline" className="min-h-11" onClick={clearFilters}>
-                  Quitar filtros
+                <Button type="button" variant="outline" className="min-h-11" onClick={() => setSearch('')}>
+                  Limpiar búsqueda
                 </Button>
               }
             />
           ) : (
             <EmptyState
-              icon="📥"
               title="No hay solicitudes por revisar"
               description="Cuando alguien pida inscribirse a una carrera, la vas a ver acá y en tus notificaciones."
             />
@@ -258,29 +240,35 @@ function PendingList({ basePath }) {
 
 function HistoryList({ basePath }) {
   const navigate = useNavigate();
-  const [searchInput, setSearchInput] = useState('');
   const [search, setSearch] = useState('');
   const [status, setStatus] = useState('ALL');
   const [page, setPage] = useState(1);
-  const history = useApplicationHistory({ status, search, page: page - 1 });
+  const history = useApplicationHistory({ status, search: search.trim(), page: page - 1 });
   const columns = useMemo(() => buildColumns({ basePath, history: true }), [basePath]);
 
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      setSearch(searchInput.trim());
-      setPage(1);
-    }, SEARCH_DEBOUNCE_MS);
-    return () => clearTimeout(timer);
-  }, [searchInput]);
-
   function clearHistoryFilters() {
-    setSearchInput('');
+    setSearch('');
     setStatus('ALL');
+    setPage(1);
   }
 
   const items = history.data?.items;
   const totalPages = Math.max(1, Math.ceil((history.data?.totalElements ?? 0) / HISTORY_PAGE_SIZE));
-  const isFiltered = Boolean(search) || status !== 'ALL';
+  const isFiltered = Boolean(search.trim()) || status !== 'ALL';
+  const emptyState = isFiltered ? (
+    <EmptyState
+      variant="filtered"
+      title="Ninguna solicitud coincide"
+      description="Probá con otro nombre, DNI o estado."
+      action={
+        <Button type="button" variant="outline" className="min-h-11" onClick={clearHistoryFilters}>
+          Quitar filtros
+        </Button>
+      }
+    />
+  ) : (
+    <EmptyState title="Todavía no hay solicitudes resueltas" description="Las aprobadas, rechazadas y vencidas quedan acá." />
+  );
 
   if (history.isError && history.error?.status === 403) {
     return <LoadErrorState bare distinguishForbidden error={history.error} resource="el historial" />;
@@ -288,53 +276,37 @@ function HistoryList({ basePath }) {
 
   return (
     <div className="flex flex-col gap-3">
-      <div className="flex flex-wrap items-center gap-3">
-        <KpiSegmentedGroup label="Filtrar por estado">
-          {HISTORY_STATUS_OPTIONS.map((option) => (
-            <KpiFilterChip
-              key={option.value}
-              variant="segmented"
-              label={option.label}
-              pressed={status === option.value}
-              onClick={() => {
-                setStatus(option.value);
-                setPage(1);
-              }}
-            />
-          ))}
-        </KpiSegmentedGroup>
-        <Buscador value={searchInput} onChange={setSearchInput} placeholder="Buscar por alumno o DNI" ariaLabel="Buscar por alumno o DNI" className="min-h-11 flex-1 md:flex-none" />
-      </div>
+      <TableToolbar
+        search={search}
+        onSearchChange={(value) => {
+          setSearch(value);
+          setPage(1);
+        }}
+        searchLabel="Buscar en el historial"
+        searchPlaceholder="Buscar por nombre o DNI"
+      />
       <DataTable
-        pagination={{ page, totalPages, totalCount: history.data?.totalElements ?? 0 }}
-        onPageChange={setPage}
+        manual
         columns={columns}
         data={items}
         getRowId={(application) => String(application.id)}
-        minWidth={860}
+        minWidth={940}
+        caption="Historial de solicitudes de ingreso"
         isLoading={history.isLoading}
+        isFetching={history.isFetching && !history.isLoading}
         isError={history.isError}
         onRetry={history.refetch}
         errorMessage="No pudimos cargar el historial"
+        columnFilters={status === 'ALL' ? [] : [{ id: 'status', value: [status] }]}
+        onColumnFiltersChange={(filters) => setStatus(filters.find((filter) => filter.id === 'status')?.value?.[0] ?? 'ALL')}
+        sorting={[]}
+        onSortingChange={() => {}}
+        facets={HISTORY_STATUS_FACETS}
+        pagination={{ page, totalPages, totalCount: history.data?.totalElements ?? 0 }}
+        onPageChange={setPage}
         onRowClick={(application) => navigate(`${basePath}/${APPLICATION_REVIEW_PATH}/${application.id}`)}
-        emptyState={
-          isFiltered ? (
-            <EmptyState
-              title="Ninguna solicitud coincide"
-              description="Probá con otro nombre, DNI o estado."
-              action={
-                <Button type="button" variant="outline" className="min-h-11" onClick={clearHistoryFilters}>
-                  Quitar filtros
-                </Button>
-              }
-            />
-          ) : (
-            <EmptyState
-              title="Todavía no hay solicitudes resueltas"
-              description="Las aprobadas, rechazadas y vencidas quedan acá."
-            />
-          )
-        }
+        emptyState={emptyState}
+        filteredEmptyState={emptyState}
       />
     </div>
   );
@@ -365,32 +337,24 @@ export function SolicitudesDeIngreso() {
   const [params, setParams] = useSearchParams();
   const tab = params.get('tab') === 'historial' ? 'historial' : 'pendientes';
   const pending = usePendingApplications();
+  const resolved = useApplicationHistory({ status: 'ALL', search: '', page: 0 });
+  const counts = { pendientes: pending.data?.length, historial: resolved.data?.totalElements };
 
   return (
     <PageContainer title="Solicitudes de ingreso" description={<ReviewSubtitle />}>
-      <Tabs
-        className="gap-4"
-        value={tab}
-        onValueChange={(value) => setParams(value === 'historial' ? { tab: 'historial' } : {}, { replace: true })}
-      >
-        <TabsList variant="line">
-          <TabsTrigger value="pendientes">
-            Pendientes
-            <TabCount count={pending.data?.length} />
-          </TabsTrigger>
-          <TabsTrigger value="historial">Historial</TabsTrigger>
-        </TabsList>
-        <TabsContent value="pendientes" className="mt-0">
-          <Card className="p-3 md:p-4">
-            <PendingList basePath={basePath} />
-          </Card>
-        </TabsContent>
-        <TabsContent value="historial" className="mt-0">
-          <Card className="p-3 md:p-4">
-            <HistoryList basePath={basePath} />
-          </Card>
-        </TabsContent>
-      </Tabs>
+      <KpiSegmentedGroup label="Ver solicitudes" className="max-sm:grid-cols-2">
+        {REVIEW_TABS.map((option) => (
+          <KpiFilterChip
+            key={option.id}
+            variant="segmented"
+            label={option.label}
+            count={counts[option.id] ?? '–'}
+            pressed={tab === option.id}
+            onClick={() => setParams(option.id === 'historial' ? { tab: 'historial' } : {}, { replace: true })}
+          />
+        ))}
+      </KpiSegmentedGroup>
+      {tab === 'pendientes' ? <PendingList basePath={basePath} /> : <HistoryList basePath={basePath} />}
     </PageContainer>
   );
 }

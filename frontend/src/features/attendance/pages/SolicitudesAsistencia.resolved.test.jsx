@@ -91,7 +91,7 @@ describe('SolicitudesAsistencia resolved tab', () => {
     renderWithProviders(<SolicitudesAsistencia />, { route: '/?tab=resueltas' });
 
     expect(await screen.findByText('Mateo Giménez')).toBeInTheDocument();
-    expect(screen.getByRole('tab', { name: 'Resueltas' })).toHaveAttribute('data-state', 'active');
+    expect(screen.getByRole('button', { name: /Resueltas/ })).toHaveAttribute('aria-pressed', 'true');
     expect(screen.getByText('Aprobada por Paula Ríos · 24/11/2026')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Aprobar' })).not.toBeInTheDocument();
   });
@@ -104,39 +104,45 @@ describe('SolicitudesAsistencia resolved tab', () => {
     expect(screen.getByText('La clase ya estaba firmada.')).toBeInTheDocument();
   });
 
-  it('switches between pending and resolved and filters by result', async () => {
-    const calls = mockResolved([APPROVED_CORRECTION]);
+  it('switches between pending and resolved and filters by the Resultado column', async () => {
+    mockResolved([APPROVED_CORRECTION, REJECTED_CORRECTION]);
     renderWithProviders(<SolicitudesAsistencia />);
 
     await screen.findByText('Sin solicitudes pendientes');
-    await userEvent.click(screen.getByRole('tab', { name: 'Resueltas' }));
+    await userEvent.click(screen.getByRole('button', { name: /Resueltas/ }));
     await screen.findByText('Mateo Giménez');
+    expect(screen.getByText('Camila Duarte')).toBeInTheDocument();
 
-    await userEvent.click(screen.getByRole('button', { name: 'Rechazadas' }));
-    await waitFor(() => expect(calls.resultParams).toContain('REJECTED'));
-    expect(screen.getByRole('button', { name: 'Rechazadas' })).toHaveAttribute('aria-pressed', 'true');
-    expect(calls.resultParams[0]).toBeNull();
+    await userEvent.click(screen.getByRole('button', { name: /Filtrar por resultado/i }));
+    await userEvent.click(screen.getByRole('checkbox', { name: /Aprobada/ }));
+
+    expect(screen.queryByText('Mateo Giménez')).not.toBeInTheDocument();
+    expect(screen.getByText('Camila Duarte')).toBeInTheDocument();
   });
 
-  it('shows the empty state of the resolved tab and of a filtered result', async () => {
+  it('asks the backend once for every result and filters in the table', async () => {
+    const calls = mockResolved([APPROVED_CORRECTION]);
+    renderWithProviders(<SolicitudesAsistencia />, { route: '/?tab=resueltas' });
+
+    await screen.findByText('Mateo Giménez');
+    expect(calls.resultParams.every((result) => result === null)).toBe(true);
+  });
+
+  it('shows the empty state of the resolved tab', async () => {
     mockResolved([]);
     renderWithProviders(<SolicitudesAsistencia />, { route: '/?tab=resueltas' });
 
     expect(await screen.findByText('Todavía no hay solicitudes resueltas')).toBeInTheDocument();
     expect(screen.getByText('Las solicitudes que apruebes o rechacen aparecen acá.')).toBeInTheDocument();
-
-    await userEvent.click(screen.getByRole('button', { name: 'Aprobadas' }));
-    expect(await screen.findByText('Ninguna solicitud aprobada')).toBeInTheDocument();
-    expect(screen.getByText('Probá con otro resultado.')).toBeInTheDocument();
   });
 
   it('shows how many resolved requests are displayed and loads more', async () => {
-    const calls = mockResolved([APPROVED_CORRECTION], 35);
+    const calls = mockResolved([APPROVED_CORRECTION], 135);
     renderWithProviders(<SolicitudesAsistencia />, { route: '/?tab=resueltas' });
 
-    expect(await screen.findByText('Mostrando 1 de 35 solicitudes')).toBeInTheDocument();
+    expect(await screen.findByText('Mostrando 1 de 135 solicitudes')).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'Ver más' }));
-    await waitFor(() => expect(calls.sizes).toContain(40));
+    await waitFor(() => expect(calls.sizes).toContain(200));
   });
 
   it('shows who reverted a request earlier on a resolved row', async () => {
@@ -146,8 +152,8 @@ describe('SolicitudesAsistencia resolved tab', () => {
     ]);
     renderWithProviders(<SolicitudesAsistencia />, { route: '/?tab=resueltas' });
 
-    const reverted = (await screen.findByText('Con reversión')).closest('[data-testid]');
-    const plain = screen.getByText('Sin reversión').closest('[data-testid]');
+    const reverted = (await screen.findByText('Con reversión')).closest('tr');
+    const plain = screen.getByText('Sin reversión').closest('tr');
 
     expect(within(reverted).getByText('Revertida antes por Marcela Quiroga · 22/11/2026: Faltaba el parte médico.')).toBeInTheDocument();
     expect(within(plain).queryByTestId('reversal-line')).not.toBeInTheDocument();
@@ -164,7 +170,7 @@ describe('SolicitudesAsistencia resolved tab', () => {
     );
     renderWithProviders(<SolicitudesAsistencia />);
 
-    const card = (await screen.findByText('Reabierta')).closest('[data-testid]');
+    const card = (await screen.findByText('Reabierta')).closest('tr');
 
     expect(within(card).getByText('Revertida')).toBeInTheDocument();
     expect(within(card).getByText('Revertida por Paula Ríos · 25/11/2026: Se aprobó con el alumno equivocado.')).toBeInTheDocument();
@@ -178,8 +184,8 @@ describe('SolicitudesAsistencia resolved tab', () => {
     ]);
     renderWithProviders(<SolicitudesAsistencia />, { route: '/?tab=resueltas' });
 
-    const inTime = (await screen.findByText('En plazo')).closest('[data-testid]');
-    const expired = screen.getByText('Vencida').closest('[data-testid]');
+    const inTime = (await screen.findByText('En plazo')).closest('tr');
+    const expired = screen.getByText('Vencida').closest('tr');
 
     expect(within(inTime).getByRole('button', { name: 'Revertir, hasta el fin del día 03/12/2026' })).toBeInTheDocument();
     expect(within(inTime).getByText('Revertible hasta el fin del día 03/12/2026')).toBeInTheDocument();
