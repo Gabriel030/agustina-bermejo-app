@@ -13,7 +13,7 @@ Para decidir si los avisos masivos también salen por WhatsApp, además del corr
 
 ## Quién puede
 
-Solo el Director. Se entra desde el menú Institución, en «WhatsApp».
+Solo el Director. Se entra desde el menú Instituto, en «WhatsApp».
 
 ## Pasos
 

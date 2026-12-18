@@ -17,7 +17,7 @@ La pantalla «Comunicaciones» es el registro de todos los envíos y muestra có
 
 ## Quién puede
 
-Administrativo, Subdirector y Director. Se entra desde el menú Personas, en «Comunicaciones».
+Administrativo, Subdirector y Director. Se entra desde el menú Personas, en «Comunicaciones». El Director la encuentra en el menú Admisión, sección Comunicación.
 
 ## Pasos
 

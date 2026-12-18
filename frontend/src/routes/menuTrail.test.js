@@ -65,6 +65,20 @@ describe('composeMenuTrail', () => {
     expect(composeMenuTrail(groupsOf('docente'), '/docente/mis-comisiones/3', detail)).toEqual(detail);
   });
 
+  it.each([
+    ['/director/preceptores', ['Personas', 'Preceptores']],
+    ['/director/inscripciones/listas-de-espera', ['Admisión', 'Listas de espera']],
+    ['/director/comunicaciones', ['Admisión', 'Comunicaciones']],
+    ['/director/crm/presupuesto', ['Admisión', 'Presupuesto']],
+    ['/director/asistencia/en-riesgo', ['Académico', 'Alumnos en riesgo']],
+    ['/director/bloqueo-por-deuda', ['Facturación', 'Bloqueo por deuda']],
+    ['/director/egresos', ['Titulación', 'Egresos']],
+    ['/director/constancias-por-excepcion', ['Titulación', 'Emitir por excepción']],
+    ['/director/backups', ['Instituto', 'Backups']],
+  ])('puts the director screen %s under its new group', (path, labels) => {
+    expect(composeMenuTrail(groupsOf('director'), path, []).map((crumb) => crumb.label)).toEqual(labels);
+  });
+
   it('names the renamed screens', () => {
     const billing = composeMenuTrail(groupsOf('administrativo'), '/administrativo/facturacion', []);
     expect(billing.map((crumb) => crumb.label)).toEqual(['Facturación', 'Estados de cuenta']);

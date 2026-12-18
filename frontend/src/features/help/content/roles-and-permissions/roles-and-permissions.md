@@ -24,7 +24,7 @@ También permite cambiar el rol de una persona, desde la pestaña «Por persona�
 
 **Mirar la grilla**
 
-1. Entrá a «Roles y permisos». El Director la encuentra en el grupo «Institución». El Subdirector la ve como una entrada del menú.
+1. Entrá a «Roles y permisos». El Director la encuentra en el grupo «Instituto». El Subdirector la ve como una entrada del menú.
 2. En la grilla (en la solapa «Por rol» si sos Director), tocá un módulo para abrirlo. Con «Expandir todo» abrís todos y con «Contraer todo» los cerrás.
 3. Para buscar, escribí en «Buscar un permiso» (por ejemplo, «reembolsos»).
 4. Para ver un solo módulo, usá «Todos los módulos». El contador «N de N permisos», junto al buscador, te dice cuántos se muestran.
