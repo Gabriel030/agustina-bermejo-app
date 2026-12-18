@@ -227,6 +227,7 @@ Una fila por ruta. «En menú de» indica roles donde la ruta aparece como entra
 | `reuniones-informativas` | alumno, preceptor, director | alumno, preceptor, director | students/informative-sessions, students/manage-informative-sessions | H |  |
 | `revisar-configuracion/:sectionId` | director | — | students/grades-and-evaluation | H |  |
 | `solicitudes-de-asistencia` | preceptor, administrativo, subdirector, director | preceptor, administrativo, subdirector, director | students/attendance-requests | H |  |
+| `analitica/retencion-por-cohorte` | administrativo, subdirector, director | administrativo, subdirector, director | students/cohort-retention | H |  |
 | `asistencia/en-riesgo` | preceptor, administrativo, subdirector, director | preceptor, administrativo, subdirector, director | students/at-risk-students | H |  |
 | `reportes` | administrativo, subdirector, director | administrativo, subdirector, director | students/academic-reports | I |  |
 | `solicitudes-de-ingreso` | preceptor, administrativo, subdirector | preceptor, administrativo, subdirector | students/enrollment-applications | H |  |
@@ -447,6 +448,6 @@ Sin captura, con motivo:
 - `monthly-and-yearly/end-of-term`: sin captura: la pantalla es Períodos, ya capturada en `set-up-school-year/open-school-year`; no se encontró en la interfaz una acción de fin de término propia.
 - `monthly-and-yearly/monthly-and-yearly-checklist`: sin captura: es una lista de recordatorios sin pantalla propia.
 
-Las entradas en `borrador` (`director-home`, `staff-home`, `whatsapp-api`, `at-risk-students`, cobranza) siguen sin imagen.
+Las entradas en `borrador` (`director-home`, `staff-home`, `whatsapp-api`, `at-risk-students`, `cohort-retention`, cobranza) siguen sin imagen.
 
 Fuera de este lote: `first-day/director-home`, `first-day/staff-home` y `institution/whatsapp-api` (borrador; sin imagen hasta su publicación) y `billing/billing-pending-redesign` (cobranza en rediseño).
