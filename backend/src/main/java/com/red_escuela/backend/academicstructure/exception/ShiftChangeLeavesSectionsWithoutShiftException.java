@@ -16,6 +16,6 @@ public class ShiftChangeLeavesSectionsWithoutShiftException extends ConflictExce
 
     @Override
     public Map<String, Object> details() {
-        return Map.of("sectionNames", sectionNames);
+        return sectionNames == null ? Map.of() : Map.of("sectionNames", sectionNames);
     }
 }
