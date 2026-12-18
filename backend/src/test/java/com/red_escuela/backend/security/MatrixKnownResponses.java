@@ -29,6 +29,7 @@ final class MatrixKnownResponses {
             Map.entry("GET /me/exam-board-registrations", NO_PROFILE),
             Map.entry("GET /me/payments", NO_PROFILE),
             Map.entry("GET /me/waitlist-positions", NO_PROFILE),
+            Map.entry("GET /me/intermediate-title-certificate-requests", NO_PROFILE),
             Map.entry("GET /me/certificates", NO_PROFILE),
             Map.entry("GET /me/certificates/{id}/pdf", NO_PROFILE),
             Map.entry("GET /me/regular-certificates", NO_PROFILE),

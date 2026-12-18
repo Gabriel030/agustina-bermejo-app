@@ -84,7 +84,7 @@ class MeEndpointsIsolationTest extends AuthorizationMatrixSupport {
             "GET /me/annual-upfront-requests", "GET /me/bank-transfer-receipts", "GET /me/calendar",
             "GET /me/calendar/export.ics", "GET /me/calendar/feed", "DELETE /me/calendar/feed/token",
             "POST /me/calendar/feed/token", "GET /me/certificates", "PUT /me/contact-consents", "GET /me/payments",
-            "GET /me/procedures/approved", "GET /me/refunds", "GET /me/regular-certificates",
+            "GET /me/intermediate-title-certificate-requests", "GET /me/procedures/approved", "GET /me/refunds", "GET /me/regular-certificates",
             "POST /me/regular-certificates", "GET /me/regular-certificates/eligibility",
             "GET /me/student-discounts", "GET /me/waitlist-positions");
 

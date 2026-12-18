@@ -81,7 +81,7 @@ class IntermediateTitleEligibilityControllerTest extends AbstractIntegrationTest
         entityManager.flush();
         CurriculumPlan plan = TestCurriculumPlans.planOf(program);
         entries = programSubjectRepository.findByPlanIdOrderById(plan.getId());
-        titleRepository.save(CurriculumPlanIntermediateTitle.define(plan, "Técnico", LocalDate.of(2026, 1, 1), null, 8,
+        titleRepository.save(CurriculumPlanIntermediateTitle.define(plan, "Técnico", LocalDate.of(2026, 1, 1), null, 8, null,
                 new LinkedHashSet<>(List.of(entries.get(0).getId(), entries.get(1).getId())), LocalDateTime.now()));
         enrollment = fixtures.programEnrollment(program);
         entityManager.flush();

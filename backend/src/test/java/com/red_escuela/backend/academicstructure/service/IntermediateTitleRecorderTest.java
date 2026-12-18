@@ -65,7 +65,7 @@ class IntermediateTitleRecorderTest {
     }
 
     private SaveIntermediateTitleRequest request(LocalDate validTo, Integer minCredits, Long... subjectIds) {
-        return new SaveIntermediateTitleRequest("Técnico", LocalDate.of(2026, 3, 1), validTo, minCredits,
+        return new SaveIntermediateTitleRequest("Técnico", LocalDate.of(2026, 3, 1), validTo, minCredits, null,
                 List.of(subjectIds));
     }
 
@@ -122,7 +122,7 @@ class IntermediateTitleRecorderTest {
     @Test
     void updateRedefinesTheTitleAndDeactivateRetiresIt() {
         CurriculumPlanIntermediateTitle title = CurriculumPlanIntermediateTitle.define(plan, "Viejo",
-                LocalDate.of(2025, 1, 1), null, null, java.util.Set.of(10L), java.time.LocalDateTime.of(2026, 1, 1, 0, 0));
+                LocalDate.of(2025, 1, 1), null, null, null, java.util.Set.of(10L), java.time.LocalDateTime.of(2026, 1, 1, 0, 0));
         when(titleRepository.findByIdAndPlanIdAndActiveTrue(1L, 5L)).thenReturn(Optional.of(title));
 
         recorder.update(5L, 1L, request(null, 8, 11L));
