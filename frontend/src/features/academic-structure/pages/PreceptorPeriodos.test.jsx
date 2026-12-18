@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { errorBody } from '@/test/fixtures/errors';
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -46,7 +46,30 @@ function renderApp(route) {
 }
 
 describe('PreceptorPeriodos', () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it('shows upcoming and closed phases derived from the dates', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date(2027, 8, 1));
+    server.use(
+      http.get(`${API}/terms`, () =>
+        HttpResponse.json([
+          aTerm({ id: 1, description: 'Pasado', startDate: '2027-03-01T00:00:00', endDate: '2027-07-02T23:59:59' }),
+          aTerm({ id: 2, description: 'Futuro', startDate: '2027-10-01T00:00:00', endDate: '2027-12-02T23:59:59' }),
+        ]),
+      ),
+    );
+    renderApp('/preceptor/periodos');
+
+    expect(await screen.findByText('Cerrado')).toBeInTheDocument();
+    expect(screen.getByText('Próximo')).toBeInTheDocument();
+  });
+
   it('lists terms with Spanish type labels and status pills', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date(2027, 3, 1));
     server.use(http.get(`${API}/terms`, () => HttpResponse.json(TERMS)));
     renderApp('/preceptor/periodos');
 

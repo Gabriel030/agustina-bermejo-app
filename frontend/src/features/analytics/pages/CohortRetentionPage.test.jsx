@@ -45,10 +45,24 @@ describe('CohortRetentionPage', () => {
   });
 
   it('offersTheTableViewOfEachChart', async () => {
+    mockRetention({ cohorts: [cohortRetentionItem({ graduated: 5, averageMonthsToGraduation: 34.5 })] });
+    renderPage();
+
+    expect(await screen.findAllByRole('button', { name: 'Ver como tabla' })).toHaveLength(3);
+  });
+
+  it('showsTheAverageTimeToGraduation', async () => {
+    mockRetention({ cohorts: [cohortRetentionItem({ graduated: 5, averageMonthsToGraduation: 34.5 })] });
+    renderPage();
+
+    expect(await screen.findByText('34,5 meses')).toBeInTheDocument();
+  });
+
+  it('explainsThatThereAreNoGraduatesYet', async () => {
     mockRetention();
     renderPage();
 
-    expect(await screen.findAllByRole('button', { name: 'Ver como tabla' })).toHaveLength(2);
+    expect(await screen.findByText('Todavía no hay egresados')).toBeInTheDocument();
   });
 
   it('filtersByProgramThroughTheUrl', async () => {

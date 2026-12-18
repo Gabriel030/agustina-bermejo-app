@@ -31,6 +31,25 @@ export function cohortOutcomeRows(cohorts) {
   }));
 }
 
+export function cohortGraduationTimeRows(cohorts) {
+  return [...cohorts]
+    .reverse()
+    .filter((cohort) => cohort.averageMonthsToGraduation != null)
+    .map((cohort) => ({ label: cohortLabel(cohort), months: cohort.averageMonthsToGraduation }));
+}
+
+export function averageMonthsToGraduation(cohorts) {
+  const graduatedCohorts = cohorts.filter((cohort) => cohort.averageMonthsToGraduation != null && cohort.graduated > 0);
+  const graduated = graduatedCohorts.reduce((sum, cohort) => sum + cohort.graduated, 0);
+  if (graduated === 0) return null;
+  const months = graduatedCohorts.reduce((sum, cohort) => sum + cohort.averageMonthsToGraduation * cohort.graduated, 0);
+  return Math.round((months / graduated) * 10) / 10;
+}
+
+export function formatMonths(months) {
+  return months == null ? '–' : `${formatDecimal(months)} ${months === 1 ? 'mes' : 'meses'}`;
+}
+
 export function cohortRetentionTotals(cohorts) {
   const enrolled = cohorts.reduce((sum, cohort) => sum + cohort.enrolled, 0);
   const droppedOut = cohorts.reduce((sum, cohort) => sum + cohort.droppedOut, 0);
