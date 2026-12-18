@@ -133,18 +133,19 @@ export function PreceptorOfertaAcademica() {
   );
   const counts = { carreras: programRows.length, cursos: courseRows.length };
   const detailPath = showingPrograms ? 'carreras' : 'cursos';
+  const primaryAction = basePath === '/director'
+    ? { label: 'Nueva carrera', to: '/director/gestion-academica/carreras/nueva' }
+    : { label: 'Iniciar alta de ciclo', to: `${basePath}/oferta-academica/nuevo-ciclo` };
 
   return (
     <PageContainer
       title="Oferta académica"
       description="Carreras y cursos que ofrece el instituto, y sus ciclos."
       action={
-        basePath !== '/director' && (
-          <Button variant="primary" className="max-sm:w-full" onClick={() => navigate(`${basePath}/oferta-academica/nuevo-ciclo`)}>
-            <Plus className="mr-1.5 h-4 w-4" />
-            Iniciar alta de ciclo
-          </Button>
-        )
+        <Button variant="primary" className="max-sm:w-full" onClick={() => navigate(primaryAction.to)}>
+          <Plus className="mr-1.5 h-4 w-4" />
+          {primaryAction.label}
+        </Button>
       }
     >
       <div className="flex flex-col gap-3">
