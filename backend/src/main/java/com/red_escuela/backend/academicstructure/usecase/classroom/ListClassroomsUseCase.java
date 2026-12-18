@@ -5,5 +5,5 @@ import com.red_escuela.backend.academicstructure.dto.ClassroomResponse;
 import java.util.List;
 
 public interface ListClassroomsUseCase {
-    List<ClassroomResponse> list();
+    List<ClassroomResponse> list(boolean includeInactive);
 }

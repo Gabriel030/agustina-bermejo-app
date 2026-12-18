@@ -6,9 +6,15 @@ public record ClassroomResponse(
         Long id,
         String name,
         Integer capacity,
-        String status
+        String status,
+        Integer activeSectionCount,
+        Integer minimumCapacity
 ) {
     public static ClassroomResponse from(Classroom c) {
-        return new ClassroomResponse(c.getId(), c.getName(), c.getCapacity(), c.getStatus().name());
+        return from(c, 0, null);
+    }
+
+    public static ClassroomResponse from(Classroom c, int activeSectionCount, Integer minimumCapacity) {
+        return new ClassroomResponse(c.getId(), c.getName(), c.getCapacity(), c.getStatus().name(), activeSectionCount, minimumCapacity);
     }
 }
