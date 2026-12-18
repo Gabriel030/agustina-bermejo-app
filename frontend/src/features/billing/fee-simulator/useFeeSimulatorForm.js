@@ -47,6 +47,10 @@ export function useFeeSimulatorForm() {
   const enrollmentsError = programsQuery.error ?? coursesQuery.error;
   const enrollmentsEmpty = !!student && !enrollmentsLoading && !enrollmentsError && enrollmentOptions.length === 0;
   const canSimulate = !!student && !!enrollment && !!period && !simulation.isPending;
+  let blockedReason = null;
+  if (!student) blockedReason = 'Elegí un alumno para simular.';
+  else if (!enrollment) blockedReason = 'Elegí la inscripción para simular.';
+  else if (!period) blockedReason = 'Elegí el período para simular.';
 
   function markChanged() {
     setStale(true);
@@ -120,6 +124,7 @@ export function useFeeSimulatorForm() {
     period,
     changePeriod,
     canSimulate,
+    blockedReason,
     simulate,
     simulation,
     stale,

@@ -62,8 +62,19 @@ describe('FeeSimulatorPage', () => {
     mockStudents();
     renderSimulator();
 
-    expect(await screen.findByText('Elegí un alumno y una inscripción')).toBeInTheDocument();
+    expect(await screen.findByText('Elegí un alumno para simular')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Simular' })).toBeDisabled();
+  });
+
+  it('explainsHowToSearchAndWhySimulateIsLocked', async () => {
+    mockStudents();
+    const user = userEvent.setup();
+    renderSimulator();
+
+    expect(await screen.findByText('Escribí al menos 2 letras y elegí una opción de la lista.')).toBeInTheDocument();
+    expect(screen.getByText('El resultado muestra el descuento que gana y cuánto paga, sin emitir ni cobrar.')).toBeInTheDocument();
+    await user.hover(screen.getByRole('button', { name: 'Simular' }).parentElement);
+    expect((await screen.findAllByText('Elegí un alumno para simular.')).length).toBeGreaterThan(0);
   });
 
   it('keepsSimulateDisabledUntilStudentEnrollmentAndPeriodAreChosen', async () => {
