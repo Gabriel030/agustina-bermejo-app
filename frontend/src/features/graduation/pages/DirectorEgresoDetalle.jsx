@@ -52,6 +52,7 @@ export function DirectorEgresoDetalle() {
   }
 
   const soloLectura = egreso.status === 'APPROVED' || egreso.status === 'REJECTED';
+  const esperandoVerificacion = egreso.status === 'REQUESTED';
   const pillEstadoTramite = ESTADO_TRAMITE_LABEL[egreso.status] ?? { label: egreso.status, tone: 'warning' };
   const pillPago = pago ? (ESTADO_PAGO_LABEL[pago.standing] ?? { label: pago.standing, tone: 'neutral' }) : null;
   const missingMandatorySubjects = progreso?.obligatoriasPendientes ?? [];
@@ -103,6 +104,7 @@ export function DirectorEgresoDetalle() {
         <span className="flex flex-col items-start gap-1.5">
           <span>{egreso.programName} · Solicitado {formatearFecha(egreso.requestedAt) ?? '—'}</span>
           {soloLectura && <StatusPill tone={pillEstadoTramite.tone}>{pillEstadoTramite.label}</StatusPill>}
+          {esperandoVerificacion && <StatusPill tone="neutral">Esperando verificación de deuda</StatusPill>}
         </span>
       }
     >
@@ -160,7 +162,13 @@ export function DirectorEgresoDetalle() {
         )}
       </Card>
 
-      {!soloLectura && (
+      {esperandoVerificacion && (
+        <div role="status" className="text-size-13 font-semibold text-ink-faint">
+          El Administrativo todavía tiene que verificar la deuda del alumno. Cuando lo haga, vas a poder aprobar o rechazar el egreso.
+        </div>
+      )}
+
+      {!soloLectura && !esperandoVerificacion && (
         <div className="flex flex-col items-end gap-2">
           {progresoFailed && (
             <div role="alert" className="flex items-center gap-2 text-size-13 font-semibold text-danger">
