@@ -24,6 +24,8 @@ public interface CommissionClosureListRow {
 
     Long getStudentCount();
 
+    Long getGradedCount();
+
     Long getPromoteCount();
 
     Long getToReviewCount();

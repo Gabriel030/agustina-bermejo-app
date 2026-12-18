@@ -169,6 +169,23 @@ class CohortRetentionReaderIT extends AbstractIntegrationTest {
     }
 
     @Test
+    void aCohortWithAStudentFromTheLegacyFileIncludesImportedData() {
+        ProgramCohort cohort = cohortStarting(LocalDate.of(FIRST_CLOSED_YEAR - 1, 3, 1));
+        enroll(cohort, ProgramEnrollmentStatus.ENROLLED, null).getStudent().getPerson().setLegacyFile("L-100");
+        enroll(cohort, ProgramEnrollmentStatus.ENROLLED, null);
+
+        assertThat(onlyRow(cohort).includesImportedData()).isTrue();
+    }
+
+    @Test
+    void aCohortWithoutStudentsFromTheLegacyFileDoesNotIncludeImportedData() {
+        ProgramCohort cohort = cohortStarting(LocalDate.of(FIRST_CLOSED_YEAR - 1, 3, 1));
+        enroll(cohort, ProgramEnrollmentStatus.ENROLLED, null);
+
+        assertThat(onlyRow(cohort).includesImportedData()).isFalse();
+    }
+
+    @Test
     void programFilterKeepsOtherProgramsOut() {
         ProgramCohort cohort = cohortStarting(LocalDate.of(FIRST_CLOSED_YEAR - 1, 3, 1));
         enroll(cohort, ProgramEnrollmentStatus.ENROLLED, null);
