@@ -208,7 +208,7 @@ export function LegajoAlumno() {
         onConfirmar={confirmarReactivar}
         confirmando={reactivateMutation.isPending}
         requerido
-        minLength={5}
+        minLength={10}
         showCounter
         titulo="Reactivar alumno"
         descripcion="El alumno vuelve a poder ingresar y conserva su historia académica. Las inscripciones a carreras finalizadas o dadas de baja no se reactivan. Dejá el motivo: queda registrado."
