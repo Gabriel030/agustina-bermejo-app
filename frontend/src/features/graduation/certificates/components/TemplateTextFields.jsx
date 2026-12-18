@@ -1,3 +1,4 @@
+import { InfoTip } from '@/components/InfoTip';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
@@ -6,21 +7,11 @@ import { REQUIRED_MESSAGE, fieldError, markersOf, textFieldsOf } from '@/feature
 
 export function TemplateTextFields({ templateKey, allowedMarkers, form, readOnly, showRequired, onChange }) {
   const markers = markersOf(templateKey, allowedMarkers);
+  const fields = textFieldsOf(templateKey);
+  const markerHost = (fields.find((field) => field.multiline) ?? fields[0]).name;
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-center gap-1.5">
-        <span id="template-markers-label" className="text-size-12-5 text-ink-faint">
-          Marcadores permitidos:
-        </span>
-        <ul aria-labelledby="template-markers-label" className="flex flex-wrap gap-1.5">
-          {markers.map((marker) => (
-            <li key={marker}>
-              <code className="rounded-control bg-accent-soft px-1.5 py-0.5 text-size-12 text-primary">{`{${marker}}`}</code>
-            </li>
-          ))}
-        </ul>
-      </div>
-      {textFieldsOf(templateKey).map((field) => {
+      {fields.map((field) => {
         const value = form[field.name];
         const trimmed = value.trim();
         const requiredMissing = field.required && trimmed === '';
@@ -29,7 +20,14 @@ export function TemplateTextFields({ templateKey, allowedMarkers, form, readOnly
         const Control = field.multiline ? Textarea : Input;
         return (
           <div key={field.name} className="flex flex-col gap-1.5">
-            <Label htmlFor={`template-${field.name}`}>{field.label}</Label>
+            <div className="flex items-center gap-1">
+              <Label htmlFor={`template-${field.name}`}>{field.label}</Label>
+              {field.name === markerHost && (
+                <InfoTip label="Marcadores permitidos">
+                  Podés usar estos marcadores: se reemplazan al emitir. {markers.map((marker) => `{${marker}}`).join(' ')}
+                </InfoTip>
+              )}
+            </div>
             <Control
               id={`template-${field.name}`}
               value={value}

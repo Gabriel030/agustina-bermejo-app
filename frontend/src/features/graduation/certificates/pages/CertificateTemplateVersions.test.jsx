@@ -450,7 +450,7 @@ describe('CertificateTemplateEditor history, publish and preview', () => {
     renderPage();
 
     await user.click(await screen.findByRole('button', { name: 'Vista previa' }));
-    const dialog = await screen.findByRole('dialog', { name: 'Vista previa del PDF' });
+    const dialog = await screen.findByRole('dialog', { name: 'Vista previa' });
     await waitFor(() => expect(dialog.querySelector('iframe')).toHaveAttribute('src', 'blob:preview'));
     expect(calls).toEqual([{ kind: 'PROGRAM', body: { source: 'PUBLISHED' } }]);
 
@@ -562,7 +562,7 @@ describe('CertificateTemplateEditor history, publish and preview', () => {
     withDraft();
     const { container } = renderPage();
 
-    await screen.findByLabelText('Primer firmante');
+    await screen.findByText('Firmas que aparecen');
     expect(await axe(container)).toHaveNoViolations();
     const sheet = await openHistory(user);
     await within(sheet).findByText('Versión 3');
