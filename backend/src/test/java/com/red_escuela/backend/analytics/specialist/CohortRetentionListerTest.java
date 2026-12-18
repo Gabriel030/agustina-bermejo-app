@@ -26,7 +26,7 @@ class CohortRetentionListerTest {
     @Test
     void retentionIsTheShareOfTheCohortThatDidNotDropOut() {
         when(reader.readCohortRetention(eq(7L), any(LocalDateTime.class)))
-                .thenReturn(List.of(new CohortRetentionRowView(1, "2025-1C", 7, "Programación", 40, 30, 0, 4, 6)));
+                .thenReturn(List.of(new CohortRetentionRowView(1, "2025-1C", 7, "Programación", 40, 30, 0, 4, 6, null)));
 
         CohortRetentionItemResponse item = lister.list(7L).cohorts().get(0);
 
@@ -37,7 +37,7 @@ class CohortRetentionListerTest {
     @Test
     void aCohortWithoutEnrollmentsHasNoRetention() {
         when(reader.readCohortRetention(eq(null), any(LocalDateTime.class)))
-                .thenReturn(List.of(new CohortRetentionRowView(1, "2025-1C", 7, "Programación", 0, 0, 0, 0, 0)));
+                .thenReturn(List.of(new CohortRetentionRowView(1, "2025-1C", 7, "Programación", 0, 0, 0, 0, 0, null)));
 
         assertThat(lister.list(null).cohorts().get(0).retentionPercent()).isNull();
     }
@@ -51,7 +51,7 @@ class CohortRetentionListerTest {
 
     @Test
     void aMissingRetentionIsOmittedFromTheJsonInsteadOfSentAsNull() throws Exception {
-        CohortRetentionItemResponse item = new CohortRetentionItemResponse(1, "2025-1C", 7, "Programación", 0, 0, 0, 0, 0, null);
+        CohortRetentionItemResponse item = new CohortRetentionItemResponse(1, "2025-1C", 7, "Programación", 0, 0, 0, 0, 0, null, null);
 
         assertThat(new com.fasterxml.jackson.databind.ObjectMapper().writeValueAsString(item)).doesNotContain("retentionPercent");
     }
