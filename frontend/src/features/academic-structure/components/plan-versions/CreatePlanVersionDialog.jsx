@@ -51,7 +51,7 @@ export function CreatePlanVersionDialog({ programId, plans, today, initialSource
 
   return (
     <PlanVersionDialogShell title="Crear versión" description="Se crea como borrador: no cambia nada hasta que la actives." busy={createPlan.isPending} onClose={onClose} footer={footer}>
-      <FormField id="plan-version-name" label="Nombre" required error={nameError}>
+      <FormField id="plan-version-name" label="Nombre" error={nameError}>
         <Input
           id="plan-version-name"
           value={name}
@@ -61,7 +61,7 @@ export function CreatePlanVersionDialog({ programId, plans, today, initialSource
           autoComplete="off"
         />
       </FormField>
-      <FormField id="plan-version-valid-from" label="Inicio de vigencia" required error={validFromError} hint="Las cohortes que empiecen desde esta fecha toman esta versión.">
+      <FormField id="plan-version-valid-from" label="Inicio de vigencia" error={validFromError} hint="Las cohortes que empiecen desde esta fecha toman esta versión.">
         <Input
           id="plan-version-valid-from"
           type="date"

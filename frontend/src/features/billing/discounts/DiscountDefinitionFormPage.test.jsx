@@ -208,13 +208,13 @@ describe('DiscountDefinitionFormPage', () => {
       await user.keyboard('{Escape}');
 
       await fillBasics(user, 'Cohorte febrero 2027', '25');
-      await user.type(screen.getByLabelText('Cantidad de cuotas'), '3');
+      await user.type(screen.getByLabelText(/^Cantidad de cuotas/), '3');
       await pick(user, 'Carrera', 'Enfermería');
       expect(screen.queryByRole('option', { name: 'Programa viejo' })).not.toBeInTheDocument();
       await pick(user, 'Cohorte (opcional)', 'Febrero 2027');
       await user.type(screen.getByLabelText('Cupo'), '30');
-      await user.type(screen.getByLabelText('Inscripción desde'), '2026-12-01');
-      await user.type(screen.getByLabelText('Inscripción hasta'), '2027-02-28');
+      await user.type(screen.getByLabelText(/^Inscripción desde/), '2026-12-01');
+      await user.type(screen.getByLabelText(/^Inscripción hasta/), '2027-02-28');
       await user.click(screen.getByRole('button', { name: 'Crear promoción' }));
 
       await waitFor(() => expect(created).toBeDefined());
@@ -238,9 +238,9 @@ describe('DiscountDefinitionFormPage', () => {
       const user = userEvent.setup();
       renderForm('promotion');
 
-      expect(screen.getByLabelText('Cantidad de cuotas')).toBeInTheDocument();
+      expect(screen.getByLabelText(/^Cantidad de cuotas/)).toBeInTheDocument();
       await pick(user, 'Aplica a', 'Matrícula');
-      expect(screen.queryByLabelText('Cantidad de cuotas')).not.toBeInTheDocument();
+      expect(screen.queryByLabelText(/^Cantidad de cuotas/)).not.toBeInTheDocument();
       await user.click(screen.getByRole('radio', { name: 'Curso' }));
       await pick(user, 'Curso', 'Primeros Auxilios');
       expect(screen.queryByLabelText('Cohorte (opcional)')).not.toBeInTheDocument();
@@ -253,9 +253,9 @@ describe('DiscountDefinitionFormPage', () => {
       await fillBasics(user, 'Cohorte', '10');
       await pick(user, 'Carrera', 'Enfermería');
       await user.type(screen.getByLabelText('Cupo'), '5');
-      await user.type(screen.getByLabelText('Disponible hasta'), '2026-11-15');
-      await user.type(screen.getByLabelText('Inscripción desde'), '2026-11-01');
-      await user.type(screen.getByLabelText('Inscripción hasta'), '2026-11-20');
+      await user.type(screen.getByLabelText(/^Disponible hasta/), '2026-11-15');
+      await user.type(screen.getByLabelText(/^Inscripción desde/), '2026-11-01');
+      await user.type(screen.getByLabelText(/^Inscripción hasta/), '2026-11-20');
 
       expect(await screen.findByText(/termina después de la disponibilidad de la promoción/)).toBeInTheDocument();
     });

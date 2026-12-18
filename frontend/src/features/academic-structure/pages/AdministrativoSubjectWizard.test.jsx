@@ -85,7 +85,7 @@ describe('AdministrativoSubjectWizard', () => {
 
     await goToTeachingStep(user);
 
-    expect(screen.getByLabelText('Intentos máximos de examen final')).toHaveValue(1);
+    expect(screen.getByLabelText(/^Intentos máximos de examen final/)).toHaveValue(1);
     expect(screen.getByText('Si lo dejás vacío, el final regular tiene un solo intento.')).toBeInTheDocument();
   });
 

@@ -111,7 +111,7 @@ describe('CarreraDetalle — plan de estudios', () => {
     await screen.findByText('Anatomía');
 
     await openAddPanelFor(user, '1.° año');
-    await user.type(screen.getByLabelText('Créditos *'), '6');
+    await user.type(screen.getByLabelText('Créditos'), '6');
     await user.click(screen.getByRole('button', { name: 'Agregar' }));
 
     expect(await screen.findByText('Elegí el cuatrimestre de la materia obligatoria.')).toBeInTheDocument();
@@ -131,9 +131,9 @@ describe('CarreraDetalle — plan de estudios', () => {
     await screen.findByText('Anatomía');
 
     await openAddPanelFor(user, '1.° año');
-    await user.selectOptions(screen.getByLabelText('Categoría *'), 'ADDITIONAL_MANDATORY');
+    await user.selectOptions(screen.getByLabelText('Categoría'), 'ADDITIONAL_MANDATORY');
     expect(screen.queryByLabelText('Año curricular')).not.toBeInTheDocument();
-    await user.type(screen.getByLabelText('Créditos *'), '4');
+    await user.type(screen.getByLabelText('Créditos'), '4');
     await user.click(screen.getByRole('button', { name: 'Agregar' }));
 
     await waitFor(() => expect(bodies).toHaveLength(1));
@@ -147,7 +147,7 @@ describe('CarreraDetalle — plan de estudios', () => {
     await screen.findByText('Anatomía');
 
     await openAddPanelFor(user, '1.° año');
-    await user.selectOptions(screen.getByLabelText('Categoría *'), 'ELECTIVE');
+    await user.selectOptions(screen.getByLabelText('Categoría'), 'ELECTIVE');
 
     expect(screen.getByText(/no tiene grupos electivos asignados/)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Agregar' })).toBeDisabled();
@@ -167,10 +167,10 @@ describe('CarreraDetalle — plan de estudios', () => {
     await screen.findByText('Anatomía');
 
     await openAddPanelFor(user, '1.° año');
-    await user.selectOptions(screen.getByLabelText('Categoría *'), 'ELECTIVE');
-    await user.selectOptions(screen.getByLabelText('Grupo electivo *'), '3');
-    await user.selectOptions(screen.getByLabelText('Cuatrimestre'), 'FIRST');
-    await user.type(screen.getByLabelText('Créditos *'), '3');
+    await user.selectOptions(screen.getByLabelText('Categoría'), 'ELECTIVE');
+    await user.selectOptions(screen.getByLabelText('Grupo electivo'), '3');
+    await user.selectOptions(screen.getByLabelText(/^Cuatrimestre/), 'FIRST');
+    await user.type(screen.getByLabelText('Créditos'), '3');
     await user.click(screen.getByRole('button', { name: 'Agregar' }));
 
     await waitFor(() => expect(bodies).toHaveLength(1));
@@ -193,8 +193,8 @@ describe('CarreraDetalle — plan de estudios', () => {
     await screen.findByText('Anatomía');
 
     await openAddPanelFor(user, '1.° año');
-    await user.selectOptions(screen.getByLabelText('Cuatrimestre'), 'FIRST');
-    await user.type(screen.getByLabelText('Créditos *'), '6');
+    await user.selectOptions(screen.getByLabelText(/^Cuatrimestre/), 'FIRST');
+    await user.type(screen.getByLabelText('Créditos'), '6');
     await user.click(screen.getByRole('button', { name: 'Agregar' }));
 
     expect(await screen.findByText('El año tiene que estar entre 1 y la duración de la carrera.')).toBeInTheDocument();

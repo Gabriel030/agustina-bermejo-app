@@ -206,7 +206,7 @@ export function DiscountDefinitionFormPage({ mode }) {
               )}
 
               {supportsInstallments(values) && (
-                <FormField id="definition-installments" label="Cantidad de cuotas" error={fieldError('installmentsTotal')} hint="Vacío: sin límite de cuotas.">
+                <FormField id="definition-installments" label="Cantidad de cuotas" optional error={fieldError('installmentsTotal')} hint="Vacío: sin límite de cuotas.">
                   <Input
                     id="definition-installments"
                     type="number"
@@ -222,7 +222,7 @@ export function DiscountDefinitionFormPage({ mode }) {
               <FormField id="definition-from" label="Disponible desde" error={fieldError('availableFrom')}>
                 <Input id="definition-from" type="date" aria-invalid={!!fieldError('availableFrom')} {...bind('availableFrom')} />
               </FormField>
-              <FormField id="definition-until" label="Disponible hasta" error={fieldError('availableUntil')} hint="Las cuotas sin usar vencen ese día.">
+              <FormField id="definition-until" label="Disponible hasta" optional error={fieldError('availableUntil')} hint="Las cuotas sin usar vencen ese día.">
                 <Input id="definition-until" type="date" aria-invalid={!!fieldError('availableUntil')} {...bind('availableUntil')} />
               </FormField>
               <FormField
@@ -233,7 +233,7 @@ export function DiscountDefinitionFormPage({ mode }) {
               >
                 <Input id="definition-priority" type="number" min="1" aria-invalid={!!fieldError('priority')} {...bind('priority')} />
               </FormField>
-              <FormField id="definition-cap" label="Tope por factura (opcional)" error={fieldError('capPerInvoice')}>
+              <FormField id="definition-cap" label="Tope por factura" optional error={fieldError('capPerInvoice')}>
                 <Input
                   id="definition-cap"
                   type="number"
@@ -264,7 +264,7 @@ export function DiscountDefinitionFormPage({ mode }) {
                     />
                   </FormField>
                   {values.scopeKind === 'PROGRAM' && (
-                    <FormField id="definition-cohort" label="Cohorte (opcional)" hint="Solo muestra cohortes de la carrera elegida.">
+                    <FormField id="definition-cohort" label="Cohorte" optional hint="Solo muestra cohortes de la carrera elegida.">
                       <OptionSelect
                         id="definition-cohort"
                         value={values.cohortId || ALL_COHORTS}

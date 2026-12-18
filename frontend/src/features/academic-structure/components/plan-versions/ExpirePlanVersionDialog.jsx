@@ -53,7 +53,7 @@ export function ExpirePlanVersionDialog({ programId, plan, plans, today, onClose
 
   const changesStep = (
     <>
-      <FormField id="expire-expires-on" label="Vence el" required error={touched ? expiryError : null} hint="Hoy o una fecha futura. Desde ese día no entran alumnos nuevos.">
+      <FormField id="expire-expires-on" label="Vence el" error={touched ? expiryError : null} hint="Hoy o una fecha futura. Desde ese día no entran alumnos nuevos.">
         <Input
           id="expire-expires-on"
           type="date"
@@ -64,7 +64,7 @@ export function ExpirePlanVersionDialog({ programId, plan, plans, today, onClose
           aria-describedby={touched && expiryError ? 'expire-expires-on-error' : undefined}
         />
       </FormField>
-      <FormField id="expire-deadline" label="Fecha límite de egreso (opcional)" error={touched ? deadlineError : null} hint="Sin fecha, sus alumnos siguen hasta egresar.">
+      <FormField id="expire-deadline" label="Fecha límite de egreso" optional error={touched ? deadlineError : null} hint="Sin fecha, sus alumnos siguen hasta egresar.">
         <Input
           id="expire-deadline"
           type="date"

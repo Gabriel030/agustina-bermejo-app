@@ -3,11 +3,11 @@ import { Input } from '@/components/ui/input';
 import { FormField, SelectField, fieldProps } from '@/features/academic-structure';
 import { EMERGENCY_RELATIONSHIPS, GUARDIAN_RELATIONSHIPS, ageOn } from '@/features/identity/lib/studentRegistration';
 
-function TextField({ id, label, required, register, errors, placeholder, type, disabled, hint }) {
+function TextField({ id, label, optional, register, errors, placeholder, type, disabled, hint }) {
   const error = errors?.[id]?.message;
   return (
-    <FormField id={id} label={label} required={required} error={error} hint={hint}>
-      <Input type={type} {...register(id)} {...fieldProps(id, error, required)} placeholder={placeholder} disabled={disabled} />
+    <FormField id={id} label={label} optional={optional} error={error} hint={hint}>
+      <Input type={type} {...register(id)} {...fieldProps(id, error, !optional)} placeholder={placeholder} disabled={disabled} />
     </FormField>
   );
 }
@@ -48,19 +48,19 @@ export function GuardianStep({ register, control, errors, isLoading, fullName, b
       <fieldset className="flex flex-col gap-3">
         <legend className="mb-1 text-size-12 font-semibold uppercase tracking-wide text-ink-faint">Tutor</legend>
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          <TextField id="guardianName" label="Nombre y apellido" required register={register} errors={errors} disabled={isLoading} />
-          <TextField id="guardianDni" label="DNI" required register={register} errors={errors} placeholder="12345678" disabled={isLoading} />
+          <TextField id="guardianName" label="Nombre y apellido" register={register} errors={errors} disabled={isLoading} />
+          <TextField id="guardianDni" label="DNI" register={register} errors={errors} placeholder="12345678" disabled={isLoading} />
           <RelationshipField id="guardianRelationship" control={control} errors={errors} options={GUARDIAN_RELATIONSHIPS} disabled={isLoading} />
-          <TextField id="guardianPhone" label="Teléfono" required type="tel" register={register} errors={errors} disabled={isLoading} />
-          <TextField id="guardianEmail" label="Email (opcional)" type="email" register={register} errors={errors} disabled={isLoading} />
+          <TextField id="guardianPhone" label="Teléfono" type="tel" register={register} errors={errors} disabled={isLoading} />
+          <TextField id="guardianEmail" label="Email" optional type="email" register={register} errors={errors} disabled={isLoading} />
         </div>
       </fieldset>
       <fieldset className="flex flex-col gap-3">
         <legend className="mb-1 text-size-12 font-semibold uppercase tracking-wide text-ink-faint">Contacto de emergencia</legend>
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          <TextField id="emergencyName" label="Nombre y apellido" required register={register} errors={errors} disabled={isLoading} />
+          <TextField id="emergencyName" label="Nombre y apellido" register={register} errors={errors} disabled={isLoading} />
           <RelationshipField id="emergencyRelationship" control={control} errors={errors} options={EMERGENCY_RELATIONSHIPS} disabled={isLoading} />
-          <TextField id="emergencyPhone" label="Teléfono" required type="tel" register={register} errors={errors} disabled={isLoading} />
+          <TextField id="emergencyPhone" label="Teléfono" type="tel" register={register} errors={errors} disabled={isLoading} />
         </div>
       </fieldset>
     </div>

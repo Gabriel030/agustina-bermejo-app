@@ -4,6 +4,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Notice } from '@/components/Notice';
+import { FormField } from '@/features/academic-structure';
 
 const MOTIVOS = {
   ABANDONO: 'Abandono',
@@ -37,10 +38,9 @@ export function DarDeBajaModal({ open, onClose, onConfirmar, isPending, error })
         </DialogHeader>
 
         <div className="flex flex-col gap-3">
-          <div className="flex flex-col gap-1.5">
-            <label className="text-size-13 font-medium text-ink">Motivo *</label>
+          <FormField id="withdraw-reason" label="Motivo">
             <Select value={reason} onValueChange={setReason}>
-              <SelectTrigger>
+              <SelectTrigger id="withdraw-reason" aria-required="true">
                 <SelectValue placeholder="Seleccioná un motivo" />
               </SelectTrigger>
               <SelectContent>
@@ -49,17 +49,17 @@ export function DarDeBajaModal({ open, onClose, onConfirmar, isPending, error })
                 ))}
               </SelectContent>
             </Select>
-          </div>
+          </FormField>
 
-          <div className="flex flex-col gap-1.5">
-            <label className="text-size-13 font-medium text-ink">Detalle (opcional)</label>
+          <FormField id="withdraw-detail" label="Detalle" optional>
             <Textarea
+              id="withdraw-detail"
               value={detail}
               onChange={(e) => setDetail(e.target.value)}
               placeholder="Información adicional sobre la baja..."
               rows={3}
             />
-          </div>
+          </FormField>
         </div>
 
         {error && (
