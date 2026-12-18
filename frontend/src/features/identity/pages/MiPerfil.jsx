@@ -37,6 +37,7 @@ const AVATAR_TYPES = ['image/jpeg', 'image/png'];
 const AVATAR_MAX_BYTES = 5 * 1024 * 1024;
 const AVATAR_RULE_MESSAGE = 'La foto tiene que ser JPG o PNG de hasta 5 MB.';
 
+const GOOGLE_REAUTH_EXPIRED_MESSAGE = 'La confirmación con Google venció. Volvé a confirmar con Google para guardar el cambio.';
 const GOOGLE_REAUTH_FAILED_MESSAGE = 'No pudimos confirmar tu identidad con Google. Probá de nuevo con la cuenta con la que ingresás.';
 
 const PASSWORD_ERROR_MESSAGES = {
@@ -256,6 +257,8 @@ function TabDatosPropiosForm({ perfil }) {
     } catch (err) {
       if (err.code === 'INVALID_CURRENT_PASSWORD') {
         setPasswordError(PASSWORD_ERROR_MESSAGES.INVALID_CURRENT_PASSWORD);
+      } else if (err.code === 'GOOGLE_REAUTHENTICATION_EXPIRED') {
+        setPasswordError(GOOGLE_REAUTH_EXPIRED_MESSAGE);
       } else if (err.code === 'GOOGLE_REAUTHENTICATION_FAILED') {
         setPasswordError(GOOGLE_REAUTH_FAILED_MESSAGE);
       } else {
@@ -302,6 +305,8 @@ function TabDatosPropiosForm({ perfil }) {
     } catch (err) {
       if (err.code === 'INVALID_CURRENT_PASSWORD') {
         setResendError(PASSWORD_ERROR_MESSAGES.INVALID_CURRENT_PASSWORD);
+      } else if (err.code === 'GOOGLE_REAUTHENTICATION_EXPIRED') {
+        setResendError(GOOGLE_REAUTH_EXPIRED_MESSAGE);
       } else if (err.code === 'GOOGLE_REAUTHENTICATION_FAILED') {
         setResendError(GOOGLE_REAUTH_FAILED_MESSAGE);
       } else {

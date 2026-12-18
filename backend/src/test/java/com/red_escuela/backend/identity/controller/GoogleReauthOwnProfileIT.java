@@ -161,7 +161,7 @@ class GoogleReauthOwnProfileIT extends AbstractIntegrationTest {
         Person person = persistPerson("googlestale", "61000010", true);
         googleTokenIssuedAt("stale-token", person.getGoogleSubjectId(), ApplicationTime.instant().minus(Duration.ofMinutes(6)));
 
-        putMe(person, "{\"email\":\"otro3@example.com\",\"googleIdToken\":\"stale-token\"}", 400, "GOOGLE_REAUTHENTICATION_FAILED");
+        putMe(person, "{\"email\":\"otro3@example.com\",\"googleIdToken\":\"stale-token\"}", 400, "GOOGLE_REAUTHENTICATION_EXPIRED");
 
         assertThat(emailVerificationTokenRepository
                 .existsByPersonAndNewEmailIsNotNullAndExpiresAtAfter(reload(person), ApplicationTime.now())).isFalse();
@@ -172,7 +172,7 @@ class GoogleReauthOwnProfileIT extends AbstractIntegrationTest {
         Person person = persistPerson("googlenoiat", "61000011", true);
         googleTokenIssuedAt("noiat-token", person.getGoogleSubjectId(), null);
 
-        putMe(person, "{\"dni\":\"61000098\",\"googleIdToken\":\"noiat-token\"}", 400, "GOOGLE_REAUTHENTICATION_FAILED");
+        putMe(person, "{\"dni\":\"61000098\",\"googleIdToken\":\"noiat-token\"}", 400, "GOOGLE_REAUTHENTICATION_EXPIRED");
     }
 
     @Test

@@ -1,6 +1,7 @@
 package com.red_escuela.backend.identity.specialist;
 
 import com.red_escuela.backend.identity.entity.Person;
+import com.red_escuela.backend.identity.exception.GoogleReauthenticationExpiredException;
 import com.red_escuela.backend.identity.exception.GoogleReauthenticationFailedException;
 import com.red_escuela.backend.identity.exception.InvalidGoogleTokenException;
 import com.red_escuela.backend.identity.infrastructure.GoogleIdTokenService;
@@ -42,7 +43,7 @@ public class OwnReauthenticator {
         }
         Instant issuedAt = profile.issuedAt();
         if (issuedAt == null || issuedAt.plus(MAX_TOKEN_AGE).isBefore(ApplicationTime.instant())) {
-            throw new GoogleReauthenticationFailedException();
+            throw new GoogleReauthenticationExpiredException();
         }
     }
 }

@@ -346,6 +346,19 @@ describe('MiPerfil — cambio con reautenticación de Google', () => {
     expect(screen.getByRole('button', { name: 'Confirmar con Google' })).toBeInTheDocument();
   });
 
+  it('asks to confirm with Google again when the confirmation expired', async () => {
+    mockProfile(GOOGLE_PROFILE, () => HttpResponse.json(errorBody('GOOGLE_REAUTHENTICATION_EXPIRED'), { status: 400 }));
+    const user = userEvent.setup();
+    renderProfile();
+
+    await replaceField(user, '30123456', '30999888');
+    await user.click(screen.getByRole('button', { name: 'Guardar cambios' }));
+    await user.click(screen.getByRole('button', { name: 'Confirmar con Google' }));
+
+    expect(await screen.findByText(/La confirmación con Google venció/)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Confirmar con Google' })).toBeInTheDocument();
+  });
+
   it('shows an error without sending anything when the Google popup fails', async () => {
     const bodies = mockProfile(GOOGLE_PROFILE);
     const user = userEvent.setup();
