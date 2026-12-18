@@ -40,8 +40,8 @@ function serve({ billing = 'FULL', approvals = 3, free = 2, debtors = 5, onTime 
 
 async function readyCard(title) {
   return waitFor(() => {
-    const element = screen.getByRole('article', { name: title });
-    if (element.querySelector('[aria-busy]')) throw new Error('card still loading');
+    const element = screen.getByRole('link', { name: title }).closest('[data-slot="stat-card"]');
+    if (!element) throw new Error('card still loading');
     return element;
   });
 }
@@ -80,18 +80,22 @@ describe('DirectorHome', () => {
     expect(within(onTime).getByRole('link', { name: 'Pago a término' })).toHaveAttribute('href', '/director/financiero');
   });
 
-  it('uses singular units when the count is one', async () => {
-    serve({ approvals: 1, free: 1, debtors: 1 });
+  it('says how many procedures wait for a decision under the greeting', async () => {
+    serve({ approvals: 3 });
     renderWithAppCache(<DirectorInicio />, { route: '/director/inicio' });
-    expect(within(await readyCard('Aprobaciones')).getByText('pendiente')).toBeInTheDocument();
-    expect(within(await readyCard('Libres por inasistencias')).getByText('alumno')).toBeInTheDocument();
-    expect(within(await readyCard('Alumnos con deuda vencida')).getByText('alumno')).toBeInTheDocument();
+    expect(await screen.findByText('Tenés 3 trámites esperando tu decisión.')).toBeInTheDocument();
   });
 
-  it('says a card is up to date when its count is zero', async () => {
+  it('uses the singular in the sentence when one procedure waits', async () => {
+    serve({ approvals: 1 });
+    renderWithAppCache(<DirectorInicio />, { route: '/director/inicio' });
+    expect(await screen.findByText('Tenés 1 trámite esperando tu decisión.')).toBeInTheDocument();
+  });
+
+  it('says nothing waits when the approvals count is zero', async () => {
     serve({ approvals: 0 });
     renderWithAppCache(<DirectorInicio />, { route: '/director/inicio' });
-    expect(within(await readyCard('Aprobaciones')).getByText('Al día')).toBeInTheDocument();
+    expect(await screen.findByText('No tenés trámites esperando tu decisión.')).toBeInTheDocument();
   });
 
   it('shows a dash when the on time payment has no data', async () => {
@@ -105,8 +109,8 @@ describe('DirectorHome', () => {
     renderWithAppCache(<DirectorInicio />, { route: '/director/inicio' });
     await readyCard('Aprobaciones');
     await readyRow('Último backup');
-    expect(screen.queryByRole('article', { name: 'Alumnos con deuda vencida' })).not.toBeInTheDocument();
-    expect(screen.queryByRole('article', { name: 'Pago a término' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Alumnos con deuda vencida' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Pago a término' })).not.toBeInTheDocument();
     expect(screen.queryByText('Bloqueo por deuda')).not.toBeInTheDocument();
     expect(screen.queryByText('Emisión mensual')).not.toBeInTheDocument();
   });
