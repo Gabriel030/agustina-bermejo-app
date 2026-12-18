@@ -42,7 +42,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 @NightlyTest(reason = "Seeds the demo dataset through the real HTTP API; guards demo data only, not product behavior")
 @SlowTest(reason = "Seeds the demo academic base through the real HTTP API of a started application")
 class DemoSeedIT extends AbstractIntegrationTest {
-    private static final List<String> DEMO_USERS = List.of("alumno.demo", "docente.demo", "preceptor.demo", "preceptor2.demo", "administrativo.demo", "director.demo");
+    private static final List<String> DEMO_USERS = List.of("alumno.demo", "docente.demo", "preceptor.demo", "preceptor2.demo", "administrativo.demo", "subdirector.demo", "director.demo");
 
     @LocalServerPort
     private int port;
@@ -122,7 +122,7 @@ class DemoSeedIT extends AbstractIntegrationTest {
     }
 
     @Test
-    void seedCreatesAllSixDemoUsersWithKnownPassword() {
+    void seedCreatesAllSevenDemoUsersWithKnownPassword() {
         for (String username : DEMO_USERS) {
             assertThat(api.get(username, "/me").path("roles")).isNotEmpty();
         }
@@ -144,7 +144,7 @@ class DemoSeedIT extends AbstractIntegrationTest {
         for (String username : DEMO_USERS) {
             assertThat(jdbcTemplate.queryForObject("select count(*) from person where username = ?", Integer.class, username)).isEqualTo(1);
         }
-        assertThat(jdbcTemplate.queryForList("select username from person group by username having count(*) > 1")).isEmpty();
+        assertThat(jdbcTemplate.queryForList("select username from person where username is not null group by username having count(*) > 1")).isEmpty();
     }
 
     @Test
@@ -249,7 +249,8 @@ class DemoSeedIT extends AbstractIntegrationTest {
     private Long attendanceIdOfSection(boolean assignedToPreceptorDemo) {
         String condition = assignedToPreceptorDemo ? "in" : "not in";
         return jdbcTemplate.queryForObject("select a.id from attendance a join subject_section_enrollment e on e.id = a.program_section_enrollment_id "
-                + "where a.status = 'ABSENT' and e.program_section_id " + condition + " (select pa.subject_section_id from preceptor_assignment pa join person p on p.id = pa.person_id "
+                + "where a.status = 'ABSENT' and e.program_section_id in (select ssi.program_section_id from subject_section_instructor ssi join instructor i on i.id = ssi.instructor_id "
+                + "join person t on t.id = i.person_id where t.username = 'docente.demo') and e.program_section_id " + condition + " (select pa.subject_section_id from preceptor_assignment pa join person p on p.id = pa.person_id "
                 + "where p.username = 'preceptor.demo' and pa.subject_section_id is not null) order by a.id limit 1", Long.class);
     }
 
