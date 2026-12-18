@@ -17,6 +17,7 @@ exports[`route table > keeps every path, role and page unchanged 1`] = `
   "public|-|/verificar/:code|VerifyCertificate",
   "role|administrativo,director,subdirector|alumnos/:id/descuentos/nuevo|GrantDiscountPage",
   "role|administrativo,director,subdirector|alumnos/:id/reembolsos/nuevo|RequestRefundPage",
+  "role|administrativo,director,subdirector|analitica/retencion-por-cohorte|CohortRetentionPage",
   "role|administrativo,director,subdirector|comunicaciones/nuevo|BroadcastWizard",
   "role|administrativo,director,subdirector|constancias|StaffRegularCertificates",
   "role|administrativo,director,subdirector|corridas-de-facturacion/:nightlyRunId|BillingRunDetailPage",
