@@ -110,6 +110,49 @@ class BillingDecisionCoverageRulesTest {
     }
 
     @Test
+    void r6FailsWhenAPendingDecisionAlreadyHasAnActiveTaggedTest() {
+        List<TaggedTestUse> uses = scan("""
+                class FixtureTest {
+                    @Tag("D-061")
+                    @Test
+                    void case1() {
+                    }
+                }
+                """);
+
+        assertThat(DecisionCoverageRules.findViolations(registry(row("D-061", "vigente", "pendiente (V2-09)")), uses))
+                .hasSize(1).first().asString().startsWith("R6 D-061");
+    }
+
+    @Test
+    void r6DoesNotFailWhenThePendingDecisionOnlyHasDisabledOrNightlyTests() {
+        List<TaggedTestUse> uses = scan("""
+                class FixtureTest {
+                    @Disabled
+                    @Tag("D-061")
+                    @Test
+                    void disabledCase() {
+                    }
+
+                    @NightlyTest
+                    @Tag("D-061")
+                    @Test
+                    void nightlyCase() {
+                    }
+                }
+                """);
+
+        assertThat(DecisionCoverageRules.findViolations(registry(row("D-061", "vigente", "pendiente (V2-09)")), uses))
+                .isEmpty();
+    }
+
+    @Test
+    void r6DoesNotFailWhenThePendingDecisionHasNoTests() {
+        assertThat(DecisionCoverageRules.findViolations(registry(row("D-061", "vigente", "pendiente (V2-09)")), List.of()))
+                .isEmpty();
+    }
+
+    @Test
     void r3FailsWhenContradictsTargetsAnImplementedDecision() {
         List<TaggedTestUse> uses = scan("""
                 class FixtureTest {
