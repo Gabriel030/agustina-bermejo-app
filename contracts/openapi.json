@@ -4391,6 +4391,11 @@
             "format" : "int64",
             "type" : "integer"
           },
+          "averageMonthsToGraduation" : {
+            "description" : "Promedio de meses entre el alta y el egreso de quienes egresaron; se omite si nadie egresó",
+            "format" : "double",
+            "type" : "number"
+          },
           "cohortCode" : {
             "type" : "string"
           },
