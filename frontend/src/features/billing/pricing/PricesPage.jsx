@@ -1,76 +1,159 @@
+import { useMemo, useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import { CalendarClock, FileClock, TriangleAlert } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useActiveRole } from '@/hooks/useActiveRole';
-import { useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
-import { ChevronRight } from 'lucide-react';
-import { Buscador } from '@/components/Buscador';
 import { EmptyState } from '@/components/EmptyState';
-import { Card } from '@/components/Card';
 import { LoadErrorState } from '@/components/LoadErrorState';
 import { PageContainer } from '@/components/PageContainer';
-import { Skeleton } from '@/components/Skeleton';
 import { StatCard } from '@/components/StatCard';
 import { StatusPill } from '@/components/StatusPill';
-import { FEE_TYPE_LABELS, formatDate, formatMoney } from '@/lib/billing';
+import { DataTable } from '@/components/table/DataTable';
+import { TableToolbar } from '@/components/table/TableToolbar';
+import { FEE_TYPE_LABELS, formatDate } from '@/lib/billing';
+import { formatMoneyTrimmed } from '@/lib/utils';
+import { inboxPath } from '../authorization/authorizationRequests';
 import { useOfferNames } from '../hooks/useOfferNames';
-import { PRICE_STATUS, advanceVersionOf, countByPresence, offerKind, offerName, priceStatusKey, priceStatusKeys } from './pricing';
+import { PRICE_STATUS, amountOf, countByPresence, offerKind, offerName, priceStatusKey, priceStatusKeys } from './pricing';
 import { usePrices } from './usePrices';
 
 const FILTERS = [
-  { key: 'PROPOSAL', label: 'Propuestas pendientes' },
-  { key: 'SCHEDULED', label: 'Aumentos programados' },
-  { key: 'NONE', label: 'Conceptos sin precio' },
+  { key: 'PROPOSAL', label: 'Propuestas pendientes', icon: FileClock },
+  { key: 'SCHEDULED', label: 'Aumentos programados', icon: CalendarClock },
+  { key: 'NONE', label: 'Conceptos sin precio', icon: TriangleAlert },
 ];
 
-const STATUS_NOTES = {
-  NONE: 'No se factura y la oferta no aparece en el catálogo',
-  PROPOSAL: 'La decide el director',
-};
+function hintFor(key, count, roleBase) {
+  if (key === 'PROPOSAL') return roleBase === 'director' ? 'Para aprobar' : 'Esperan la decisión de Dirección';
+  if (key === 'SCHEDULED') return 'Todavía no vigentes';
+  return count === 0 ? 'Todos tienen precio vigente' : 'No se pueden facturar';
+}
+
+const KIND_TONE = { Carrera: 'accent', Curso: 'neutral' };
 
 function conceptOf(price) {
   return FEE_TYPE_LABELS[price.feeType] ?? price.description;
 }
 
-function PriceRow({ price, to }) {
-  const statusKey = priceStatusKey(price);
-  const status = PRICE_STATUS[statusKey];
-  const advance = advanceVersionOf(price);
-  const scheduled = price.nextScheduledVersion;
-  const note = statusKey === 'SCHEDULED' ? `Rige desde el ${formatDate(scheduled.effectiveFrom)}` : STATUS_NOTES[statusKey];
-  return (
-    <Link
-      to={to}
-      className="grid grid-cols-[1fr_auto] items-center gap-x-3 gap-y-1 rounded-control px-4 py-3 transition-colors hover:bg-neutral-bg/60 md:grid-cols-[1.4fr_1fr_1.2fr_auto]"
-    >
-      <div className="min-w-0">
-        <p className="text-size-14 font-semibold text-ink">{conceptOf(price)}</p>
-        {advance && (
-          <p className="text-size-12 text-ink-faint">
-            Anticipada {advance.appliesToLectiveYear} · {formatMoney(advance.finalAmount)} desde {formatDate(advance.effectiveFrom)}
-          </p>
-        )}
-      </div>
-      <div className="col-start-1 text-size-13 text-ink md:col-start-auto">
-        {price.currentVersion ? (
-          <>
-            <span className="font-semibold tabular-nums">{formatMoney(price.currentVersion.finalAmount)}</span>
-            <span className="ml-2 text-size-12 text-ink-faint">desde {formatDate(price.currentVersion.effectiveFrom)}</span>
-          </>
-        ) : (
-          <span className="text-ink-faint">—</span>
-        )}
-      </div>
-      <div className="col-start-1 flex flex-col gap-0.5 md:col-start-auto">
-        <StatusPill tone={status.tone}>{status.label}</StatusPill>
-        {note && <span className="text-size-12 text-ink-faint">{note}</span>}
-      </div>
-      <ChevronRight className="col-start-2 row-span-3 row-start-1 h-4 w-4 text-ink-faint md:col-start-auto md:row-span-1 md:row-start-auto" aria-hidden="true" />
-    </Link>
-  );
+function nextChangeOf(price) {
+  const next = price.nextScheduledVersion;
+  return next ? `${formatDate(next.effectiveFrom)} · ${formatMoneyTrimmed(next.finalAmount)}` : null;
+}
+
+function rowActionOf(price, roleBase) {
+  const listPath = `/${roleBase}/precios`;
+  if (price.openProposal) return { label: 'Revisar propuesta', to: inboxPath(roleBase) };
+  if (!price.currentVersion) return { label: 'Cargar precio', to: `${listPath}/${price.priceId}/nueva-version` };
+  return { label: roleBase === 'director' ? 'Programar cambio' : 'Proponer cambio', to: `${listPath}/${price.priceId}/nueva-version` };
+}
+
+function buildColumns(roleBase) {
+  return [
+    {
+      id: 'concept',
+      header: 'Concepto',
+      accessorFn: (row) => row.concept,
+      meta: { cardTitle: true, headerClassName: 'min-w-[200px]', filterable: true, filterType: 'text', filterTitle: 'concepto' },
+      cell: ({ row }) => (
+        <div className="flex min-w-0 flex-col whitespace-normal">
+          <span className="font-heading text-size-14 font-semibold leading-tight text-ink">{row.original.concept}</span>
+          <span className="text-size-12 text-ink-faint">{row.original.offer}</span>
+        </div>
+      ),
+    },
+    {
+      id: 'offer',
+      header: 'Oferta',
+      accessorFn: (row) => row.offer,
+      meta: { filterable: true, filterType: 'text', filterTitle: 'oferta' },
+      cell: ({ row }) => <span className="whitespace-normal text-size-13 text-ink">{row.original.offer}</span>,
+    },
+    {
+      id: 'kind',
+      header: 'Tipo',
+      accessorFn: (row) => row.kind,
+      meta: { filterable: true, filterTitle: 'tipo' },
+      cell: ({ row }) => <StatusPill tone={KIND_TONE[row.original.kind]}>{row.original.kind}</StatusPill>,
+    },
+    {
+      id: 'amount',
+      header: 'Importe',
+      accessorFn: (row) => row.amount,
+      meta: { align: 'right', filterable: true, filterType: 'range', rangeKind: 'amount', filterTitle: 'importe' },
+      cell: ({ row }) => (
+        <span className="font-semibold tabular-nums text-ink">
+          {row.original.price.currentVersion ? formatMoneyTrimmed(row.original.price.currentVersion.finalAmount) : '—'}
+        </span>
+      ),
+    },
+    {
+      id: 'since',
+      header: 'Vigente desde',
+      accessorFn: (row) => row.since,
+      meta: { filterable: true, filterType: 'range', rangeKind: 'date', filterTitle: 'vigencia' },
+      cell: ({ row }) => <span className="text-size-13 text-ink-soft">{row.original.since ? formatDate(row.original.since) : '—'}</span>,
+    },
+    {
+      id: 'nextChange',
+      header: 'Próximo cambio',
+      accessorFn: (row) => row.nextChangeFrom,
+      meta: { filterable: true, filterType: 'range', rangeKind: 'date', filterTitle: 'próximo cambio' },
+      cell: ({ row }) => {
+        const next = row.original.nextChange;
+        const year = row.original.price.nextScheduledVersion?.appliesToLectiveYear;
+        if (!next) return <span className="text-ink-faint">—</span>;
+        return (
+          <div className="flex flex-col whitespace-normal">
+            <span className="text-size-13 tabular-nums text-ink">{next}</span>
+            {year != null && <span className="text-size-12 text-ink-faint">Matrícula anticipada {year}</span>}
+          </div>
+        );
+      },
+    },
+    {
+      id: 'status',
+      header: 'Estado',
+      accessorFn: (row) => row.statusLabel,
+      meta: { filterable: true, filterTitle: 'estado' },
+      cell: ({ row }) => <StatusPill tone={row.original.statusTone}>{row.original.statusLabel}</StatusPill>,
+    },
+    {
+      id: 'action',
+      header: '',
+      enableSorting: false,
+      meta: { cardAction: true },
+      cell: ({ row }) => {
+        const action = rowActionOf(row.original.price, roleBase);
+        return (
+          <Button asChild variant="outline" size="sm" className="pointer-coarse:min-h-11">
+            <Link to={action.to}>{action.label}</Link>
+          </Button>
+        );
+      },
+    },
+  ];
+}
+
+function toRow(price, names) {
+  const status = PRICE_STATUS[priceStatusKey(price)];
+  return {
+    id: price.priceId,
+    price,
+    concept: conceptOf(price),
+    offer: offerName(price, names),
+    kind: offerKind(price),
+    amount: price.currentVersion ? amountOf(price.currentVersion.finalAmount) : null,
+    since: price.currentVersion?.effectiveFrom ?? null,
+    nextChange: nextChangeOf(price),
+    nextChangeFrom: price.nextScheduledVersion?.effectiveFrom ?? null,
+    statusLabel: status.label,
+    statusTone: status.tone,
+  };
 }
 
 export function PricesPage() {
   const { roleBase } = useActiveRole();
+  const navigate = useNavigate();
   const prices = usePrices();
   const names = useOfferNames();
   const [filter, setFilter] = useState(null);
@@ -78,35 +161,25 @@ export function PricesPage() {
 
   const list = useMemo(() => prices.data ?? [], [prices.data]);
   const counts = useMemo(() => countByPresence(list), [list]);
+  const columns = useMemo(() => buildColumns(roleBase), [roleBase]);
 
-  const groups = useMemo(() => {
+  const rows = useMemo(() => {
     const term = search.trim().toLowerCase();
-    const filtered = list.filter((price) => {
-      if (filter && !priceStatusKeys(price).includes(filter)) return false;
-      return !term || offerName(price, names).toLowerCase().includes(term);
-    });
-    const byOffer = new Map();
-    filtered.forEach((price) => {
-      const key = `${offerKind(price)}-${price.programId ?? price.courseId}`;
-      if (!byOffer.has(key)) byOffer.set(key, { key, name: offerName(price, names), kind: offerKind(price), prices: [] });
-      byOffer.get(key).prices.push(price);
-    });
-    return [...byOffer.values()].sort((a, b) => a.name.localeCompare(b.name, 'es'));
+    return list
+      .filter((price) => !filter || priceStatusKeys(price).includes(filter))
+      .map((price) => toRow(price, names))
+      .filter((row) => !term || row.offer.toLowerCase().includes(term) || row.concept.toLowerCase().includes(term));
   }, [list, filter, search, names]);
+
+  const hasNarrowing = Boolean(filter) || search.trim() !== '';
 
   return (
     <PageContainer title="Precios" description="El precio de cada concepto de cada carrera y curso, con sus cambios programados.">
-      {prices.isLoading ? (
-        <Skeleton className="h-64 w-full rounded-3xl" aria-label="Cargando precios" />
-      ) : prices.isError ? (
+      {prices.isError ? (
         <LoadErrorState error={prices.error} onRetry={prices.refetch} resource="los precios" bare />
-      ) : list.length === 0 ? (
-        <Card className="p-6">
-          <EmptyState title="Todavía no hay precios" description="Los precios nacen junto con cada carrera o curso." />
-        </Card>
       ) : (
         <>
-          <div className="grid gap-3 sm:grid-cols-3">
+          <div className="grid grid-cols-1 items-stretch gap-4 sm:grid-cols-3">
             {FILTERS.map((item) => (
               <Button
                 key={item.key}
@@ -115,39 +188,50 @@ export function PricesPage() {
                 size="inline"
                 aria-pressed={filter === item.key}
                 onClick={() => setFilter(filter === item.key ? null : item.key)}
-                className="min-h-11 w-full justify-start rounded-3xl text-left font-normal hover:bg-transparent focus-visible:ring-0 focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-(--focus-ring)"
+                className="h-auto min-h-11 w-full min-w-0 items-stretch justify-start rounded-card p-0 text-left font-normal hover:bg-transparent focus-visible:ring-0 focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-(--focus-ring)"
               >
-                <StatCard label={item.label} className={filter === item.key ? 'ring-2 ring-primary/50' : ''}>
-                  <span className="font-heading text-3xl font-bold text-ink">{counts[item.key]}</span>
+                <StatCard
+                  label={item.label}
+                  icon={item.icon}
+                  hint={prices.isLoading ? undefined : hintFor(item.key, counts[item.key], roleBase)}
+                  className={`w-full ${filter === item.key ? 'ring-2 ring-primary/50' : ''}`}
+                >
+                  <span className="font-heading text-3xl font-bold text-ink">{prices.isLoading ? '—' : counts[item.key]}</span>
                 </StatCard>
               </Button>
             ))}
           </div>
-          <div className="flex flex-wrap items-center gap-3">
-            <Buscador value={search} onChange={setSearch} placeholder="Buscar por carrera o curso" />
-            {filter && (
-              <Button variant="link" size="inline" type="button" onClick={() => setFilter(null)} className="text-sm font-semibold">
-                Quitar filtro: {FILTERS.find((item) => item.key === filter).label}
-              </Button>
-            )}
+          <div className="flex flex-col gap-3">
+            <TableToolbar
+              search={search}
+              onSearchChange={setSearch}
+              searchLabel="Buscar precios"
+              searchPlaceholder="Buscar por carrera, curso o concepto"
+            >
+              {filter && (
+                <Button variant="link" size="inline" type="button" onClick={() => setFilter(null)} className="text-sm font-semibold">
+                  Quitar filtro: {FILTERS.find((item) => item.key === filter).label}
+                </Button>
+              )}
+            </TableToolbar>
+            <DataTable
+              columns={columns}
+              data={rows}
+              getRowId={(row) => String(row.id)}
+              isLoading={prices.isLoading}
+              caption="Precios por concepto"
+              minWidth={960}
+              initialSorting={[{ id: 'offer', desc: false }]}
+              onRowClick={(row) => navigate(`/${roleBase}/precios/${row.price.priceId}`)}
+              emptyState={
+                <EmptyState
+                  variant={hasNarrowing ? 'filtered' : 'initial'}
+                  title={hasNarrowing ? 'Ningún precio coincide con el filtro' : 'Todavía no hay precios'}
+                  description={hasNarrowing ? undefined : 'Los precios nacen junto con cada carrera o curso.'}
+                />
+              }
+            />
           </div>
-          {groups.length === 0 ? (
-            <Card className="p-6">
-              <EmptyState title="Ningún precio coincide con el filtro" />
-            </Card>
-          ) : (
-            groups.map((group) => (
-              <Card key={group.key} className="flex flex-col gap-1 p-3">
-                <div className="flex items-center gap-2 px-4 pb-1 pt-2">
-                  <h2 className="font-heading text-size-15 font-semibold text-ink">{group.name}</h2>
-                  <StatusPill>{group.kind}</StatusPill>
-                </div>
-                {group.prices.map((price) => (
-                  <PriceRow key={price.priceId} price={price} to={`/${roleBase}/precios/${price.priceId}`} />
-                ))}
-              </Card>
-            ))
-          )}
         </>
       )}
     </PageContainer>

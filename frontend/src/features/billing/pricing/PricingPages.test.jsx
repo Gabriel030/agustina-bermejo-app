@@ -70,31 +70,67 @@ function useBackend(prices) {
 }
 
 describe('PricesPage', () => {
-  it('groups concepts by offer and shows the advance line', async () => {
+  it('shows one row per concept with the trimmed amount and the next change', async () => {
     useBackend([withPrice, otherPrice]);
     renderWithProviders(<PricesPage />);
-    expect(await screen.findByText('Carrera 10')).toBeInTheDocument();
-    expect(screen.getAllByText(/Anticipada 2027/).length).toBeGreaterThan(0);
+    expect((await screen.findAllByText('Carrera 10')).length).toBeGreaterThan(0);
+    expect(screen.getAllByText('Matrícula').length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/\$\s45\.000$/).length).toBeGreaterThan(0);
+    expect(screen.queryByText(/45\.000,00/)).not.toBeInTheDocument();
+    expect(screen.getAllByText(/\$\s52\.000/).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/Matrícula anticipada 2027/).length).toBeGreaterThan(0);
     expect(screen.getAllByText('Propuesta pendiente').length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/Mostrando 1–2 de 2/).length).toBeGreaterThan(0);
+  });
+
+  it('renders the three summary cards with their support text', async () => {
+    useBackend([withPrice, otherPrice]);
+    renderWithProviders(<PricesPage />);
+    await screen.findAllByText('Carrera 10');
+    expect(screen.getByRole('button', { name: /Propuestas pendientes/ })).toHaveTextContent('Para aprobar');
+    expect(screen.getByRole('button', { name: /Aumentos programados/ })).toHaveTextContent('Todavía no vigentes');
+    expect(screen.getByRole('button', { name: /Conceptos sin precio/ })).toHaveTextContent('Todos tienen precio vigente');
   });
 
   it('filters offers with the search box', async () => {
     useBackend([withPrice, otherPrice]);
     renderWithProviders(<PricesPage />);
-    await screen.findByText('Carrera 10');
-    await userEvent.type(screen.getByPlaceholderText('Buscar por carrera o curso'), '20');
-    expect(screen.queryByText('Carrera 10')).not.toBeInTheDocument();
-    expect(screen.getByText('Carrera 20')).toBeInTheDocument();
+    await screen.findAllByText('Carrera 10');
+    await userEvent.type(screen.getByPlaceholderText('Buscar por carrera, curso o concepto'), '20');
+    await waitFor(() => expect(screen.queryByText('Carrera 10')).not.toBeInTheDocument());
+    expect(screen.getAllByText('Carrera 20').length).toBeGreaterThan(0);
   });
 
   it('keeps a pressed card as the active filter and clears it', async () => {
     useBackend([withPrice, otherPrice]);
     renderWithProviders(<PricesPage />);
-    await screen.findByText('Carrera 10');
+    await screen.findAllByText('Carrera 10');
     await userEvent.click(screen.getByRole('button', { name: /Propuestas pendientes/ }));
     expect(screen.getByRole('button', { name: /Quitar filtro/ })).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: /Quitar filtro/ }));
     expect(screen.queryByRole('button', { name: /Quitar filtro/ })).not.toBeInTheDocument();
+  });
+
+  it('offers the review of the proposal instead of a new change on proposal rows', async () => {
+    useBackend([withPrice]);
+    renderWithProviders(<PricesPage />);
+    const link = await screen.findByRole('link', { name: 'Revisar propuesta' });
+    expect(link).toHaveAttribute('href', '/director/aprobaciones/facturacion');
+  });
+
+  it('offers to schedule a change on rows without a proposal', async () => {
+    const withoutProposal = { ...otherPrice };
+    delete withoutProposal.openProposal;
+    useBackend([withoutProposal]);
+    renderWithProviders(<PricesPage />);
+    const link = await screen.findByRole('link', { name: 'Programar cambio' });
+    expect(link).toHaveAttribute('href', '/director/precios/2/nueva-version');
+  });
+
+  it('shows the empty state when there are no prices', async () => {
+    useBackend([]);
+    renderWithProviders(<PricesPage />);
+    expect(await screen.findByText('Todavía no hay precios')).toBeInTheDocument();
   });
 })
 
