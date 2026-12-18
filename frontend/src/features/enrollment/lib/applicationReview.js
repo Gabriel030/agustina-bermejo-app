@@ -130,3 +130,10 @@ export function pendingFilterOptions(applications) {
     Array.from(counts, ([value, count]) => ({ value, label: value, count })).sort((a, b) => a.label.localeCompare(b.label, 'es'));
   return { programs: toOptions(programCounts), documentations: toOptions(documentationCounts) };
 }
+
+export function admissionInvoiceStanding(invoice) {
+  if (!invoice) return null;
+  return invoice.paymentStatus === 'OVERDUE'
+    ? { label: 'En mora', tone: 'danger' }
+    : { label: 'Al día', tone: 'success' };
+}

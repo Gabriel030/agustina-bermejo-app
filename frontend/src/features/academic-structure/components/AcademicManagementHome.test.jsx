@@ -226,7 +226,7 @@ describe('AcademicManagementHome', () => {
 
     await user.click(within(recentPanel).getByRole('button', { name: /Ver todas las carreras publicadas/ }));
 
-    expect(await screen.findByRole('tab', { name: 'Cursos publicados' })).toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: 'Cursos publicados' })).toBeInTheDocument();
   });
 });
 
