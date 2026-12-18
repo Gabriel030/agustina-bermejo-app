@@ -9,6 +9,11 @@ describe('index.html CSP', () => {
     expect(html).toContain('Content-Security-Policy');
   });
 
+  it('allows framing blob URLs for PDF previews without opening other origins', () => {
+    const frameSrc = html.match(/frame-src ([^;]*);/)[1];
+    expect(frameSrc).toBe('https://accounts.google.com/gsi/ blob:');
+  });
+
   it('forbids plugins and eval', () => {
     expect(html).toContain("object-src 'none'");
     expect(html).not.toContain('unsafe-eval');
