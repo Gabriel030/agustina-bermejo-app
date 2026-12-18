@@ -197,23 +197,39 @@ class PlatformAdminMfaIT extends AbstractIntegrationTest {
                 .andExpect(status().isOk()).andReturn();
         String bearer = "Bearer " + JsonPath.read(confirmed.getResponse().getContentAsString(), "$.accessToken");
 
-        mockMvc.perform(get("/platform/mfa").header("Authorization", bearer))
+        mockMvc.perform(get("/me/mfa").header("Authorization", bearer))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.enabled").value(true))
+                .andExpect(jsonPath("$.required").value(true))
                 .andExpect(jsonPath("$.remainingRecoveryCodes").value(10));
-        mockMvc.perform(post("/platform/mfa/recovery-codes/regenerate").header("Authorization", bearer)
+        mockMvc.perform(post("/me/mfa/recovery-codes/regenerate").header("Authorization", bearer)
                         .contentType(MediaType.APPLICATION_JSON).content("{\"code\":\"000000\"}"))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.code").value("MFA_CODE_REJECTED"));
-        mockMvc.perform(post("/platform/mfa/recovery-codes/regenerate").header("Authorization", bearer)
+        mockMvc.perform(post("/me/mfa/recovery-codes/regenerate").header("Authorization", bearer)
                         .contentType(MediaType.APPLICATION_JSON).content("{\"code\":\"" + codeFor(secret, 1) + "\"}"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.recoveryCodes.length()").value(10));
     }
 
     @Test
+    void thePlatformAdminCannotDisableTheSecondFactor() throws Exception {
+        String challenge = challengeOf(login());
+        String secret = startEnrollment(challenge);
+        MvcResult confirmed = mockMvc.perform(post("/auth/mfa/enrollment/confirm").contentType(MediaType.APPLICATION_JSON)
+                        .content(json(challenge, codeFor(secret, 0))))
+                .andExpect(status().isOk()).andReturn();
+        String bearer = "Bearer " + JsonPath.read(confirmed.getResponse().getContentAsString(), "$.accessToken");
+
+        mockMvc.perform(post("/me/mfa/disable").header("Authorization", bearer).contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"currentPassword\":\"" + PASSWORD + "\",\"code\":\"" + codeFor(secret, 1) + "\"}"))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("MFA_REQUIRED_BY_ROLE"));
+    }
+
+    @Test
     void theMfaEndpointsOfTheAdminRequireAnAuthenticatedPlatformAdmin() throws Exception {
-        mockMvc.perform(get("/platform/mfa")).andExpect(status().isUnauthorized());
+        mockMvc.perform(get("/me/mfa")).andExpect(status().isUnauthorized());
     }
 
     private String enroll() throws Exception {

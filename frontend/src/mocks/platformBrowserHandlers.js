@@ -63,12 +63,19 @@ const CHANGES = {
   empty: false,
 };
 
+const RECOVERY_CODES = ['AAAAA-BBBBB', 'CCCCC-DDDDD', 'EEEEE-FFFFF', 'GGGGG-HHHHH', 'JJJJJ-KKKKK', 'LLLLL-MMMMM', 'NNNNN-PPPPP', 'QQQQQ-RRRRR', 'SSSSS-TTTTT', 'UUUUU-VVVVV'];
+
 export function platformBrowserHandlers() {
   return [
-    http.get(`${API}/platform/mfa`, () => HttpResponse.json({ enabled: true, remainingRecoveryCodes: 8, totalRecoveryCodes: 10 })),
-    http.post(`${API}/platform/mfa/recovery-codes/regenerate`, () =>
-      HttpResponse.json({ recoveryCodes: ['AAAAA-BBBBB', 'CCCCC-DDDDD', 'EEEEE-FFFFF', 'GGGGG-HHHHH', 'JJJJJ-KKKKK', 'LLLLL-MMMMM', 'NNNNN-PPPPP', 'QQQQQ-RRRRR', 'SSSSS-TTTTT', 'UUUUU-VVVVV'] }),
+    http.get(`${API}/me/mfa`, () =>
+      HttpResponse.json({ available: true, required: false, enabled: false, remainingRecoveryCodes: 0, totalRecoveryCodes: 0 }),
     ),
+    http.post(`${API}/me/mfa/enrollment/start`, () =>
+      HttpResponse.json({ secret: 'JBSWY3DPEHPK3PXP', provisioningUri: 'otpauth://totp/Instituto:demo?secret=JBSWY3DPEHPK3PXP&issuer=Instituto' }),
+    ),
+    http.post(`${API}/me/mfa/enrollment/confirm`, () => HttpResponse.json({ recoveryCodes: RECOVERY_CODES })),
+    http.post(`${API}/me/mfa/disable`, () => new HttpResponse(null, { status: 204 })),
+    http.post(`${API}/me/mfa/recovery-codes/regenerate`, () => HttpResponse.json({ recoveryCodes: RECOVERY_CODES })),
     http.get(`${API}/platform/institutes`, () => HttpResponse.json(INSTITUTES)),
     http.get(`${API}/platform/institutes/:id/feature-changes`, () => HttpResponse.json(CHANGES)),
     http.put(`${API}/platform/institutes/:id/features/:code`, () => HttpResponse.json(CHANGES.content[0], { status: 202 })),

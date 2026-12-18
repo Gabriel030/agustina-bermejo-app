@@ -59,7 +59,6 @@ const EXPECTED_TOP_ENTRIES = {
     "link|/platform_admin/primer-director|Primer director|/platform_admin/primer-director",
     "link|/platform_admin/auditoria|Auditoría|/platform_admin/auditoria",
     "link|/platform_admin/backups|Backups|/platform_admin/backups",
-    "link|/platform_admin/seguridad|Seguridad|/platform_admin/seguridad",
   ],
 };
 
@@ -119,7 +118,6 @@ const EXPECTED_DRAWER_ENTRIES = {
     "link|/platform_admin/primer-director|Primer director",
     "link|/platform_admin/auditoria|Auditoría",
     "link|/platform_admin/backups|Backups",
-    "link|/platform_admin/seguridad|Seguridad",
   ],
 };
 

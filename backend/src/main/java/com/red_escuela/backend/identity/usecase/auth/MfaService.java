@@ -41,4 +41,19 @@ public class MfaService implements MfaUseCase {
     public MfaStatusResponse status(Long personId) {
         return mfaTransaction.status(personId);
     }
+
+    @Override
+    public MfaEnrollmentStartResponse startSelfEnrollment(Long personId, String currentPassword) {
+        return mfaTransaction.startSelfEnrollment(personId, currentPassword);
+    }
+
+    @Override
+    public List<String> confirmSelfEnrollment(Long personId, String code) {
+        return mfaTransaction.confirmSelfEnrollment(personId, code);
+    }
+
+    @Override
+    public void disable(Long personId, String currentPassword, String code) {
+        mfaTransaction.disable(personId, currentPassword, code);
+    }
 }

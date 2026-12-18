@@ -2,15 +2,17 @@ package com.red_escuela.backend.identity.controller;
 
 import com.red_escuela.backend.identity.api.CurrentActorFinder;
 import com.red_escuela.backend.identity.dto.MfaEnrollment;
+import com.red_escuela.backend.identity.dto.MfaCodeRequest;
+import com.red_escuela.backend.identity.dto.MfaDisableRequest;
 import com.red_escuela.backend.identity.dto.MfaEnrollmentConfirmResponse;
 import com.red_escuela.backend.identity.dto.MfaEnrollmentStartRequest;
 import com.red_escuela.backend.identity.dto.MfaEnrollmentStartResponse;
+import com.red_escuela.backend.identity.dto.MfaSelfEnrollmentStartRequest;
 import com.red_escuela.backend.identity.dto.MfaStatusResponse;
 import com.red_escuela.backend.identity.dto.MfaVerification;
 import com.red_escuela.backend.identity.dto.MfaVerifyRequest;
 import com.red_escuela.backend.identity.dto.MfaVerifyResponse;
 import com.red_escuela.backend.identity.dto.RecoveryCodesResponse;
-import com.red_escuela.backend.identity.dto.RegenerateRecoveryCodesRequest;
 import com.red_escuela.backend.identity.exception.RateLimitExceededException;
 import com.red_escuela.backend.identity.infrastructure.MfaRateLimiter;
 import com.red_escuela.backend.identity.infrastructure.RefreshCookieSession;
@@ -18,10 +20,12 @@ import com.red_escuela.backend.identity.usecase.auth.MfaUseCase;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
@@ -63,13 +67,32 @@ public class MfaController {
                 .body(new MfaEnrollmentConfirmResponse(enrollment.tokens().accessToken(), enrollment.tokens().expiresIn(), enrollment.recoveryCodes()));
     }
 
-    @GetMapping("/platform/mfa")
+    @GetMapping("/me/mfa")
     public MfaStatusResponse status() {
         return mfaUseCase.status(currentActorFinder.currentPersonId());
     }
 
-    @PostMapping("/platform/mfa/recovery-codes/regenerate")
-    public RecoveryCodesResponse regenerateRecoveryCodes(@Valid @RequestBody RegenerateRecoveryCodesRequest request, HttpServletRequest httpRequest) {
+    @PostMapping("/me/mfa/enrollment/start")
+    public MfaEnrollmentStartResponse startSelfEnrollment(@Valid @RequestBody MfaSelfEnrollmentStartRequest request, HttpServletRequest httpRequest) {
+        consumeIpBudget(httpRequest);
+        return mfaUseCase.startSelfEnrollment(currentActorFinder.currentPersonId(), request.currentPassword());
+    }
+
+    @PostMapping("/me/mfa/enrollment/confirm")
+    public RecoveryCodesResponse confirmSelfEnrollment(@Valid @RequestBody MfaCodeRequest request, HttpServletRequest httpRequest) {
+        consumeIpBudget(httpRequest);
+        return new RecoveryCodesResponse(mfaUseCase.confirmSelfEnrollment(currentActorFinder.currentPersonId(), request.code()));
+    }
+
+    @PostMapping("/me/mfa/disable")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void disable(@Valid @RequestBody MfaDisableRequest request, HttpServletRequest httpRequest) {
+        consumeIpBudget(httpRequest);
+        mfaUseCase.disable(currentActorFinder.currentPersonId(), request.currentPassword(), request.code());
+    }
+
+    @PostMapping("/me/mfa/recovery-codes/regenerate")
+    public RecoveryCodesResponse regenerateRecoveryCodes(@Valid @RequestBody MfaCodeRequest request, HttpServletRequest httpRequest) {
         consumeIpBudget(httpRequest);
         return new RecoveryCodesResponse(mfaUseCase.regenerateRecoveryCodes(currentActorFinder.currentPersonId(), request.code()));
     }

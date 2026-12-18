@@ -17,4 +17,10 @@ public interface MfaUseCase {
     List<String> regenerateRecoveryCodes(Long personId, String code);
 
     MfaStatusResponse status(Long personId);
+
+    MfaEnrollmentStartResponse startSelfEnrollment(Long personId, String currentPassword);
+
+    List<String> confirmSelfEnrollment(Long personId, String code);
+
+    void disable(Long personId, String currentPassword, String code);
 }
