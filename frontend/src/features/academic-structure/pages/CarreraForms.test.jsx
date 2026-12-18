@@ -48,7 +48,7 @@ describe('CarreraWizard form', () => {
     renderWithProviders(<CarreraWizard />);
 
     await user.type(screen.getByLabelText(/Duración \(años\)/), '2.5');
-    await user.click(screen.getByRole('button', { name: 'Continuar' }));
+    await user.click(screen.getByRole('button', { name: 'Siguiente' }));
 
     expect(screen.getByLabelText(/Nombre de la carrera/)).toHaveAttribute('aria-invalid', 'true');
     expect(screen.getByLabelText(/Duración \(años\)/)).toHaveAccessibleDescription(
