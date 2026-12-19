@@ -26,7 +26,7 @@ Con una sola moneda no hay 400, pero las mismas 5 métricas igual se piden dos v
 
 ## Presupuestos
 
-`perf/budget.json` ya está en lo medido por `frontend-screen-budget` (`directorScreenRequests.integration.test.jsx`) más 3 de holgura para las 20 pantallas del Director, y `PERF_SCOPE=screen python3 perf/check_budget.py` pasa. No hay valores para bajar, por eso no se modifica.
+`perf/budget.json` ya está en lo medido por `frontend-checks` (paso de presupuesto de pantallas) (`directorScreenRequests.integration.test.jsx`) más 3 de holgura para las 20 pantallas del Director, y `PERF_SCOPE=screen python3 perf/check_budget.py` pasa. No hay valores para bajar, por eso no se modifica.
 
 Los 20 conteos reales de `perf/e31` quedan por encima de los del test porque incluyen la carcasa (`/auth/refresh`, `/me`, módulos, avisos legales, consentimientos), que el test no cuenta; no se usan para fijar presupuestos.
 

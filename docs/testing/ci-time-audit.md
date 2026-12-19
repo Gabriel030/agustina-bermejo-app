@@ -19,7 +19,7 @@ Medición del 19-dic-2026 sobre las últimas 28 corridas terminadas de `ci.yml` 
 | `frontend-tests` (3 shards) | 57 | 4,9 min | 6,2 | 6,6 | 8,8 min | 286 | 17,3 % |
 | `frontend-lighthouse` | 19 | 3,7 min | 4,0 | 4,1 | 7,3 min | 70 | 4,2 % |
 | `demo-seed` (solo si cambia el seed) | 7 | 6,5 min | 6,7 | 7,0 | 10,4 min | 45 | 2,7 % |
-| `frontend-screen-budget` | 19 | 2,3 min | 2,4 | 2,5 | 7,1 min | 44 | 2,7 % |
+| `frontend-screen-budget` (unido a `frontend-checks` en E60 B4) | 19 | 2,3 min | 2,4 | 2,5 | 7,1 min | 44 | 2,7 % |
 | `frontend-checks` (lint + build) | 19 | 1,6 min | 2,1 | 2,2 | 6,2 min | 32 | 1,9 % |
 | `deploy-images` (solo si toca deploy) | 2 | 3,4 min | | 3,6 | | 7 | |
 | `deploy-checks` (solo si toca deploy) | 2 | 1,1 min | | 1,1 | | 2 | |
@@ -111,7 +111,7 @@ Ahorro: **M** = medido en esta auditoría, **E** = estimado. Riesgo y esfuerzo: 
 | 1 | **Más capacidad de jobs simultáneos** (plan, o runners más grandes con concurrencia propia) | hasta ~19 min de pared por corrida (M, es la cola) | B | B (decisión del dueño) | Es lo único que ataca la causa principal. Sin esto el resto mejora poco la pared. |
 | 2 | Compilar una vez y compartir `target/` entre shards (artefacto) | ~7 runner-min por corrida (E, 60 s × 7 shards); ~1 min de pared | M (tamaño del artefacto, orden de jobs, paso extra en la ruta crítica) | M | Hay que medir el tamaño y el tiempo de subida y bajada antes: puede no compensar. |
 | 3 | Bajar de 8 a 6 shards | ~3 runner-min (E, 2 costos fijos de ~1,5 min) y 2 jobs menos por corrida | B | B (un número en dos lugares) | Si sobra capacidad, la pared sube ~2 min; si falta, baja. Depende de 1. |
-| 4 | Frontend: unir `frontend-checks` y `frontend-screen-budget` en un job | ~1 runner-min y 1 job (E) | B | B | Pierde paralelismo entre ellos (+1,6 min de pared si hay runners libres). |
+| 4 (hecho en E60 B4, PR abierto) | Frontend: unir `frontend-checks` y `frontend-screen-budget` en un job | ~1 runner-min y 1 job (E) | B | B | Pierde paralelismo entre ellos (+1,6 min de pared si hay runners libres). |
 | 5 | Frontend: 3 shards a 2 | ~0,5 runner-min y 1 job (E) | B | B | Marginal. |
 | 6 | Mover `ModularityTest` y `AuthorizationMatrixTest` a nightly | hasta ~7 runner-min (E) | **A** | B | Son controles de arquitectura y de seguridad: **decisión del dueño**, no se toca solo (sección 4). |
 | 7 | Reducir contextos de Spring (30 de 32) con `@SharedMockBeans` | no medido | M | A | Se paga por clase nueva; hay que medirlo por contexto. |
