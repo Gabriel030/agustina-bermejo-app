@@ -97,6 +97,9 @@ La diferencia entre el más lento y el más rápido es 3 min (el 6 es el peor), 
 ### 2.5 Lo que ya está hecho (no repetir)
 `concurrency` con `cancel-in-progress` en PRs; caché de `~/.m2/repository` y `~/.m2/wrapper` (clave por hash de `pom.xml`, con `restore-keys`); `prefetch-maven-wrapper` con 4 intentos y backoff; reparto por tiempo medido (`test-shards.py`, promedio móvil de las últimas 8 corridas de develop); reuso de un árbol ya verificado por otro PR (`reuse_backend`/`reuse_frontend`); `changes` por rutas (backend, frontend, deploy, migraciones, docs); `paths-ignore` de docs en pushes; `docker pull` de Postgres en segundo plano; `npm ci` con caché de npm.
 
+### 2.6 Un PR solo de docs corre todo el backend
+`detect-changes.sh` define `docs_backend_scope='^(docs/|perf/seed-large\.sql$)|^[^.].*\.md$'` y, en pull requests, fuerza `relevant=true` si cambia cualquier archivo que lo cumpla. Evidencia: este mismo PR (solo `docs/testing/ci-time-audit.md`) mostró `RELEVANT: true` en el job `backend` y lanzó los 8 shards de `backend-tests` y `backend-contract`. Hay una razón: varios tests del backend leen `docs/` (`ErrorCatalogTest`, `BillingDecisionRegistryTest`, `BillingDecisionCoverageTest`, `PolicyCatalogTest`, `ModularityTest`, `ModuleDocumentationTest`, entre otros). Pero la regla es más ancha que esa lista: **cualquier** cambio en `docs/` o `*.md` cuesta una corrida de ~73 runner-min. No medí cuántos de los 28 PRs fueron solo de docs.
+
 ## 3. Mejoras ordenadas
 
 Ahorro: **M** = medido en esta auditoría, **E** = estimado. Riesgo y esfuerzo: B/M/A.
@@ -104,6 +107,7 @@ Ahorro: **M** = medido en esta auditoría, **E** = estimado. Riesgo y esfuerzo: 
 | # | Mejora | Ahorro | Riesgo | Esfuerzo | Notas |
 |---|---|---|---|---|---|
 | 0 | Guardar la caché de `~/.m2` también en push a `master` (condición de `Save the Maven repository`) | evita bajar todo y el 429 en PRs `release/*` (M: 8 de 8 shards sin caché en 50412941381); ~1 a 2 min por shard (E) | B | B | PR abierto aparte, sin mergear: el efecto solo se ve tras el siguiente push a `master`. |
+| 0b | Acotar `docs_backend_scope` a las carpetas de `docs/` que leen los tests del backend, para que un PR de otro doc (por ejemplo `docs/testing/`) no corra los 8 shards | hasta ~73 runner-min por PR solo de docs (E; solo en esos PRs) | M (hay que listar bien las rutas que leen los tests o se deja pasar un doc roto) | M | Decisión D-5. `detect-changes.sh` tiene su propio test: `.github/scripts/test_detect_changes.py`. |
 | 1 | **Más capacidad de jobs simultáneos** (plan, o runners más grandes con concurrencia propia) | hasta ~19 min de pared por corrida (M, es la cola) | B | B (decisión del dueño) | Es lo único que ataca la causa principal. Sin esto el resto mejora poco la pared. |
 | 2 | Compilar una vez y compartir `target/` entre shards (artefacto) | ~7 runner-min por corrida (E, 60 s × 7 shards); ~1 min de pared | M (tamaño del artefacto, orden de jobs, paso extra en la ruta crítica) | M | Hay que medir el tamaño y el tiempo de subida y bajada antes: puede no compensar. |
 | 3 | Bajar de 8 a 6 shards | ~3 runner-min (E, 2 costos fijos de ~1,5 min) y 2 jobs menos por corrida | B | B (un número en dos lugares) | Si sobra capacidad, la pared sube ~2 min; si falta, baja. Depende de 1. |
@@ -160,6 +164,13 @@ Ahorro: **M** = medido en esta auditoría, **E** = estimado. Riesgo y esfuerzo: 
 - Opciones: (a) sí, con rutas; (b) sí, solo nightly; (c) no, siguen en todos los PRs.
 - Recomiendo (c) hasta tener la medición de B4, porque el ahorro es ~7 runner-min y el riesgo es dejar pasar una violación de arquitectura o de permisos que recién se vería después del merge.
 - Mientras tanto: (c).
+
+**D-5. Qué docs disparan el backend completo**
+- Contexto: cualquier cambio en `docs/` o `*.md` de un PR corre los 8 shards (sección 2.6), aunque solo algunos docs los leen los tests.
+- Pregunta: ¿se acota `docs_backend_scope` a las rutas de `docs/` que leen los tests?
+- Opciones: (a) sí, con una lista explícita de rutas y un test que falle si un test nuevo lee un doc fuera de la lista; (b) no, se acepta el costo.
+- Recomiendo (a) porque los PRs de docs son frecuentes en este repo y cada uno gasta una corrida completa sin cambiar código.
+- Mientras tanto: (b).
 
 **D-4. Caché de Maven en `master`**
 - Contexto: los PRs `release/*` contra `master` no tienen caché y bajan todo de Maven Central (429 en 1 de 8 shards de 50412941381).
