@@ -128,6 +128,7 @@ exports[`route table > keeps every path, role and page unchanged 1`] = `
   "role|director|terminos-del-pago-anual|AnnualTermsAdminPage",
   "role|director|turnos|Shifts",
   "role|director|whatsapp|WhatsAppApiPage",
+  "role|docente,preceptor,administrativo,director,subdirector|libro-de-temas/:sectionId|ClassBookPage",
   "role|docente|inicio|DocenteInicio",
   "role|docente|mesas-de-examen/nuevo|NuevoLlamadoMesa",
   "role|docente|mesas-de-examen|PreceptorMesaExamen",
