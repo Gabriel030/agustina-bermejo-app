@@ -146,6 +146,7 @@ function RangeFilterBody({ label, rangeKind, selected, onChange }) {
   const value = draft ?? selected ?? EMPTY_RANGE;
   const error = rangeError(rangeKind, value);
   const isDate = rangeKind === 'date';
+  const isMoney = rangeKind === 'amount';
 
   useEffect(() => {
     if (draft === null || rangeError(rangeKind, draft)) return undefined;
@@ -167,10 +168,10 @@ function RangeFilterBody({ label, rangeKind, selected, onChange }) {
 
   const fieldProps = {
     type: isDate ? 'date' : 'number',
-    ...(isDate ? {} : { step: 'any', inputMode: 'decimal' }),
+    ...(isDate ? {} : isMoney ? { step: 'any', inputMode: 'decimal' } : { min: 0, step: 1, inputMode: 'numeric' }),
     'aria-invalid': error ? true : undefined,
     'aria-describedby': error ? errorId : undefined,
-    className: cn('pointer-coarse:h-11', !isDate && 'pl-6'),
+    className: cn('pointer-coarse:h-11', isMoney && 'pl-6'),
   };
 
   const fields = [
@@ -184,7 +185,7 @@ function RangeFilterBody({ label, rangeKind, selected, onChange }) {
         <label key={bound} className="flex flex-col gap-1 text-xs font-semibold text-ink-soft">
           {text}
           <span className="relative block">
-            {!isDate && (
+            {isMoney && (
               <span aria-hidden="true" className="pointer-events-none absolute top-1/2 left-2.5 -translate-y-1/2 text-sm text-ink-faint">
                 $
               </span>
