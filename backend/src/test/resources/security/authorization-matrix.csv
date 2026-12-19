@@ -16,6 +16,7 @@ GET,/analytics/attendance-risk/count,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,ALLOW,DENY
 GET,/analytics/attendance-risk/export,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,
 GET,/analytics/cohort-retention,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
 GET,/analytics/cohort-retention/export,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
+GET,/analytics/combined-risk,DENY,DENY,DENY,DENY,DENY,ALLOW,ALLOW,DENY,,
 GET,/announcements/{id}/recipients,DENY,DENY,OWNER,ALLOW,DENY,DENY,ALLOW,DENY,announcement-instructor,
 GET,/approvals/pending-count,DENY,DENY,DENY,DENY,DENY,ALLOW,ALLOW,DENY,,
 GET,/attendance/change-requests,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,

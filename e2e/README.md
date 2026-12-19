@@ -11,6 +11,10 @@ Dos configuraciones, cada una con su propio backend de sistema (Postgres de Test
 
 `specs/demo/crm.spec.js` recorre el CRM con `administrativo.demo` y `director.demo` (Resumen, Tablero, Interesados, Mis tareas, Contactos y Presupuesto) sobre los interesados, tareas, contactos y topes que siembra `DemoCrmSeedStep`, y espera a que el seed termine antes de empezar. Las cuentas del seed no tienen aceptados los avisos institucionales: el spec los acepta por API antes de navegar.
 
+## Verificación de correo del autoservicio
+
+`specs/flows/self-service-email-verification.spec.js` recorre registro, enlace de verificación, reserva (DC-70) y el «Reenviar enlace» del personal con su espera de 10 minutos. El backend de sistema reemplaza el envío de correo por un buzón en archivo (`E2E_MAIL_OUTBOX`) y publica la conexión a Postgres en `E2E_DATABASE_FILE`; el escenario del personal deja sin verificar a un inscripto con `psql`, que tiene que estar en el PATH. Con un Chromium ya instalado: `E2E_CHROMIUM_PATH=/ruta/chromium`.
+
 ## Datos y repetibilidad
 
 El seed demo es idempotente y los specs de `specs/demo` no dependen de su estado: cada test crea sus propios datos por API (por ejemplo `fixtures/attendance.js` registra una inasistencia nueva con una fecha de clase única) y puede correrse varias veces contra el mismo backend.
