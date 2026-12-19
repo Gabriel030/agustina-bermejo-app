@@ -7,14 +7,12 @@ import { Label } from '@/components/ui/label';
 import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select';
 import { toast } from '@/components/ui/toast-store';
 import { describeError } from '@/api/describeError';
-import { useCreateProspectTask } from '@/features/crm/hooks/useProspectCrm';
 
-export function TaskDialog({ prospectId, prospectName, assignees, defaultAssigneeId, open, onOpenChange }) {
+export function TaskDialog({ subjectName, assignees, defaultAssigneeId, open, onOpenChange, onSubmit, pending = false }) {
   const [description, setDescription] = useState('');
   const [dueDate, setDueDate] = useState('');
   const [assigneeId, setAssigneeId] = useState(defaultAssigneeId ?? '');
   const [error, setError] = useState(null);
-  const create = useCreateProspectTask(prospectId);
 
   function close(next) {
     if (!next) {
@@ -29,7 +27,7 @@ export function TaskDialog({ prospectId, prospectName, assignees, defaultAssigne
     event.preventDefault();
     setError(null);
     try {
-      await create.mutateAsync({ assignedPersonId: Number(assigneeId), description: description.trim(), dueDate });
+      await onSubmit({ assignedPersonId: Number(assigneeId), description: description.trim(), dueDate });
       toast.success('Tarea creada');
       close(false);
     } catch (e) {
@@ -45,7 +43,7 @@ export function TaskDialog({ prospectId, prospectName, assignees, defaultAssigne
         <form onSubmit={submit} className="flex flex-col gap-4">
           <DialogHeader>
             <DialogTitle>Nueva tarea</DialogTitle>
-            <DialogDescription>{prospectName}</DialogDescription>
+            <DialogDescription>{subjectName}</DialogDescription>
           </DialogHeader>
           <div className="flex flex-col gap-1.5">
             <Label htmlFor="task-description">Qué hay que hacer</Label>
@@ -69,7 +67,7 @@ export function TaskDialog({ prospectId, prospectName, assignees, defaultAssigne
           {error && <FieldError className="text-size-13">{error}</FieldError>}
           <DialogFooter>
             <Button type="button" variant="outline" className="max-md:h-11" onClick={() => close(false)}>Cancelar</Button>
-            <Button type="submit" className="max-md:h-11" disabled={create.isPending || !ready}>Guardar</Button>
+            <Button type="submit" className="max-md:h-11" disabled={pending || !ready}>Guardar</Button>
           </DialogFooter>
         </form>
       </DialogContent>
