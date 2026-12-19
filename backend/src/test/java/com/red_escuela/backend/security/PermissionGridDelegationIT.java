@@ -52,15 +52,18 @@ class PermissionGridDelegationIT extends AuthorizationMatrixSupport {
                 new Grant("GET /program-enrollments/{id}/payment-standing/history", MatrixRole.PRECEPTOR, "billing.read_payment_standing_history"),
                 new Grant("GET /financial-dashboard/debtors/page", MatrixRole.ADMINISTRATIVO, "billing.read_debtors"),
                 new Grant("GET /discount-definitions", MatrixRole.PRECEPTOR, "billing.read_discounts"),
-                new Grant("GET /annual-upfront-requests", MatrixRole.DOCENTE, "billing.read_annual_upfront"),
-                new Grant("POST /invoices/{invoiceId}/cancellations/preview", MatrixRole.DOCENTE, "billing.preview_invoice_cancellation"),
-                new Grant("GET /students/{studentId}/refunds", MatrixRole.DOCENTE, "billing.read_student_billing"),
-                new Grant("POST /students/{studentId}/cash-payments/preview", MatrixRole.DOCENTE, "billing.preview_cash_payment"),
-                new Grant("GET /prices", MatrixRole.DOCENTE, "billing.read_prices"),
+                new Grant("GET /annual-upfront-requests", MatrixRole.PRECEPTOR, "billing.read_annual_upfront"),
+                new Grant("POST /invoices/{invoiceId}/cancellations/preview", MatrixRole.PRECEPTOR, "billing.preview_invoice_cancellation"),
+                new Grant("POST /students/{studentId}/cash-payments/preview", MatrixRole.PRECEPTOR, "billing.preview_cash_payment"),
+                new Grant("GET /prices", MatrixRole.PRECEPTOR, "billing.read_prices"),
                 new Grant("POST /payments/{paymentId}/approval-revocation/preview", MatrixRole.ADMINISTRATIVO, "billing.preview_approval_revocation"),
                 new Grant("GET /annual-upfront-terms/versions", MatrixRole.ADMINISTRATIVO, "billing.read_annual_upfront_terms_versions"),
                 new Grant("POST /program-enrollments/{id}/student-discounts", MatrixRole.PRECEPTOR, "billing.grant_student_discount"),
                 new Grant("POST /program-enrollments/{id}/advance-enrollment-fee", MatrixRole.PRECEPTOR, "billing.request_advance_enrollment_fee"));
+    }
+
+    static Stream<Grant> billingGrantsThatOpenAnEndpoint() {
+        return grantsThatOpenAnEndpoint().filter(grant -> grant.permissionCode().startsWith("billing."));
     }
 
     static Stream<Grant> seededGrantsThatCloseAnEndpointOnceRemoved() {
@@ -143,5 +146,28 @@ class PermissionGridDelegationIT extends AuthorizationMatrixSupport {
 
         assertThat(isRefusedByTheGate(grant.endpointKey(), grant.role())).as("after").isTrue();
         assertThat(isRefusedByTheGate(grant.endpointKey(), MatrixRole.DIRECTOR)).as("director").isFalse();
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("billingGrantsThatOpenAnEndpoint")
+    void theGridRejectsBillingPermissionsForDocenteAndAlumnoAndLeavesTheEndpointClosedToThem(Grant grant) throws Exception {
+        assertThat(tryToDelegateThroughTheGrid("DOCENTE", grant.permissionCode())).as(lastResponseBody).isEqualTo(422);
+        assertThat(tryToDelegateThroughTheGrid("ALUMNO", grant.permissionCode())).as(lastResponseBody).isEqualTo(422);
+
+        assertThat(isRefusedByTheGate(grant.endpointKey(), MatrixRole.DOCENTE)).as("docente").isTrue();
+        assertThat(isRefusedByTheGate(grant.endpointKey(), MatrixRole.ALUMNO)).as("alumno").isTrue();
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("billingGrantsThatOpenAnEndpoint")
+    void theGridAcceptsTheBillingPermissionForAnEligibleRoleAndOnlyThatRoleGetsIn(Grant grant) throws Exception {
+        assertThat(isRefusedByTheGate(grant.endpointKey(), grant.role())).as("before").isTrue();
+
+        assertThat(tryToDelegateThroughTheGrid(grant.role().name(), grant.permissionCode())).as(lastResponseBody).isEqualTo(200);
+        insertedGrants.add(grant);
+
+        assertThat(isRefusedByTheGate(grant.endpointKey(), grant.role())).as("after " + lastResponseBody).isFalse();
+        assertThat(isRefusedByTheGate(grant.endpointKey(), MatrixRole.DOCENTE)).as("docente").isTrue();
+        assertThat(isRefusedByTheGate(grant.endpointKey(), MatrixRole.ALUMNO)).as("alumno").isTrue();
     }
 }

@@ -8,6 +8,7 @@ import com.red_escuela.backend.identity.exception.DirectorFixedPermissionNotRevo
 import com.red_escuela.backend.identity.exception.DuplicatePermissionGridChangeException;
 import com.red_escuela.backend.identity.exception.FixedToDirectorPermissionNotEditableException;
 import com.red_escuela.backend.identity.exception.PermissionGridForbiddenException;
+import com.red_escuela.backend.identity.exception.PermissionRoleNotEligibleException;
 import com.red_escuela.backend.identity.exception.SensitivePermissionConfirmationRequiredException;
 import com.red_escuela.backend.identity.exception.UnknownPermissionCodeException;
 import com.red_escuela.backend.identity.exception.UnknownPermissionRoleException;
@@ -79,6 +80,9 @@ public class PermissionGridEditor {
             }
             if (!targetsDirector && permission.isFixedToDirector() && change.granted()) {
                 throw new FixedToDirectorPermissionNotEditableException(permission.getCode());
+            }
+            if (change.granted() && !PermissionRoleEligibility.isEligible(permission, change.role())) {
+                throw new PermissionRoleNotEligibleException(permission.getCode(), change.role());
             }
             if (permission.isSensitive() && !sensitiveConfirmed) {
                 throw new SensitivePermissionConfirmationRequiredException(permission.getCode());
