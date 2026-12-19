@@ -32,7 +32,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-@SlowTest(reason = "Runs sixteen full reversal scenarios over HTTP, one with two real threads, on a shared Spring context that may boot cold")
+@SlowTest(reason = "Runs twenty-one full reversal scenarios over HTTP, one with two real threads, on a shared Spring context that may boot cold")
 class PaymentReversalIT extends AbstractBankTransferReceiptHttpIT {
 
     @Autowired
@@ -48,6 +48,18 @@ class PaymentReversalIT extends AbstractBankTransferReceiptHttpIT {
 
     private BankTransferReceiptSubmissionResult submitOn(Debtor debtor, List<Long> invoiceIds, String amount) {
         return submit(command(debtor, invoiceIds, amount, TODAY, nextOperationNumber()));
+    }
+
+    private long registeredCashPayment(Debtor debtor, String amount) throws Exception {
+        String token = staffToken("ADMINISTRATIVO");
+        String money = "{\"amount\":" + amount + ",\"currency\":\"ARS\"}";
+        MvcResult preview = mockMvc.perform(post("/students/{id}/cash-payments/preview", debtor.studentId()).header("Authorization", "Bearer " + token)
+                .contentType(MediaType.APPLICATION_JSON).content("{\"amount\":" + money + "}")).andExpect(status().isOk()).andReturn();
+        String fingerprint = bodyOf(preview).get("previewFingerprint").asString("");
+        MvcResult registered = mockMvc.perform(post("/students/{id}/cash-payments", debtor.studentId()).header("Authorization", "Bearer " + token)
+                .header("Idempotency-Key", nextKey()).contentType(MediaType.APPLICATION_JSON)
+                .content("{\"amount\":" + money + ",\"previewFingerprint\":\"" + fingerprint + "\"}")).andExpect(status().isCreated()).andReturn();
+        return bodyOf(registered).get("paymentId").asLong();
     }
 
     private MockHttpServletRequestBuilder revocation(long paymentId, String token, String reason) {
@@ -136,6 +148,103 @@ class PaymentReversalIT extends AbstractBankTransferReceiptHttpIT {
         assertThat(jdbc.queryForObject("select unallocated_credit_amount from student_current_account where id = ?", java.math.BigDecimal.class, debtor.accountId()))
                 .isEqualByComparingTo("0");
         invariants.assertAllBillingInvariantsHold();
+    }
+
+    @ParameterizedTest
+    @CsvSource({"ALUMNO,403", "PRECEPTOR,403", "ADMINISTRATIVO,403", "DIRECTOR,200"})
+    @Tag("D-094")
+    @Tag("D-206")
+    void aCashPaymentLoadedByMistakeIsRevokedOnlyByTheDirectorWithAReason(String role, int expectedStatus) throws Exception {
+        BillingInvariantChecker invariants = BillingInvariantChecker.startingNow(jdbc);
+        Debtor debtor = debtor();
+        Long march = invoiceOf(debtor, "80000.00", MARCH_DUE);
+        long paymentId = registeredCashPayment(debtor, "80000.00");
+        assertThat(paymentStatus(paymentId)).isEqualTo("APPROVED");
+        assertThat(paymentStatusOfInvoice(march)).isEqualTo("PAID");
+        String token = role.equals("ALUMNO") ? studentTokenOf(debtor) : staffToken(role);
+
+        mockMvc.perform(revocation(paymentId, token, "Cobro cargado por error")).andExpect(status().is(expectedStatus));
+
+        boolean revoked = expectedStatus == 200;
+        assertThat(paymentStatus(paymentId)).isEqualTo(revoked ? "REJECTED" : "APPROVED");
+        assertThat(paymentStatusOfInvoice(march)).isEqualTo(revoked ? "PENDING" : "PAID");
+        assertThat(countOf("select count(*) from current_account_entry where payment_id = ? and entry_type = 'PAYMENT_REVERSED'", paymentId)).isEqualTo(revoked ? 1L : 0L);
+        invariants.assertAllBillingInvariantsHold();
+    }
+
+    @Test
+    @Tag("D-206")
+    void aCashPaymentCannotBeRevokedWithoutAReason() throws Exception {
+        Debtor debtor = debtor();
+        Long march = invoiceOf(debtor, "80000.00", MARCH_DUE);
+        long paymentId = registeredCashPayment(debtor, "80000.00");
+
+        MvcResult result = mockMvc.perform(revocation(paymentId, staffToken("DIRECTOR"), " ")).andExpect(status().isBadRequest()).andReturn();
+
+        assertThat(codeOf(result)).isEqualTo("PAYMENT_REJECTION_REASON_REQUIRED");
+        assertThat(paymentStatus(paymentId)).isEqualTo("APPROVED");
+        assertThat(paymentStatusOfInvoice(march)).isEqualTo("PAID");
+    }
+
+    @Test
+    @Tag("D-094")
+    @Tag("D-206")
+    void revokingTheSameApprovalTwiceReversesTheCreditOnlyOnce() throws Exception {
+        BillingInvariantChecker invariants = BillingInvariantChecker.startingNow(jdbc);
+        Debtor debtor = debtor();
+        Long march = invoiceOf(debtor, "80000.00", MARCH_DUE);
+        long paymentId = approvedTransfer(debtor, List.of(march), "80000.00");
+        String director = staffToken("DIRECTOR");
+        mockMvc.perform(revocation(paymentId, director, "Aprobada por error")).andExpect(status().isOk());
+        List<Map<String, Object>> ledgerAfterFirst = ledger(debtor.accountId());
+
+        MvcResult second = mockMvc.perform(revocation(paymentId, director, "Aprobada por error")).andExpect(status().isConflict()).andReturn();
+
+        assertThat(codeOf(second)).isEqualTo("ILLEGAL_PAYMENT_STATUS_TRANSITION");
+        assertThat(ledger(debtor.accountId())).isEqualTo(ledgerAfterFirst);
+        assertThat(countOf("select count(*) from payment_allocation where student_current_account_id = ? and reverses_allocation_id is not null", debtor.accountId())).isEqualTo(1L);
+        invariants.assertAllBillingInvariantsHold();
+    }
+
+    @Test
+    @Tag("D-094")
+    @Tag("D-262")
+    void aSecondChargebackOfAnAlreadyChargedBackPaymentIsRejectedAndReversesNothingMore() throws Exception {
+        BillingInvariantChecker invariants = BillingInvariantChecker.startingNow(jdbc);
+        Debtor debtor = debtor();
+        Long march = invoiceOf(debtor, "80000.00", MARCH_DUE);
+        long paymentId = approvedTransfer(debtor, List.of(march), "80000.00");
+        String director = staffToken("DIRECTOR");
+        mockMvc.perform(chargeback(paymentId, director, "80000.00", "2027-03-09", "A")).andExpect(status().isCreated());
+        List<Map<String, Object>> ledgerAfterFirst = ledger(debtor.accountId());
+
+        mockMvc.perform(chargeback(paymentId, director, "80000.00", "2027-03-09", "B")).andExpect(status().isConflict());
+
+        assertThat(countOf("select count(*) from chargeback where payment_id = ?", paymentId)).isEqualTo(1L);
+        assertThat(ledger(debtor.accountId())).isEqualTo(ledgerAfterFirst);
+        invariants.assertAllBillingInvariantsHold();
+    }
+
+    @Test
+    @Tag("D-094")
+    @Tag("D-206")
+    void aRevokedPaymentCannotBeChargedBackNorRevokedAgainAndAChargedBackOneCannotBeRevoked() throws Exception {
+        Debtor debtor = debtor();
+        Long march = invoiceOf(debtor, "80000.00", MARCH_DUE);
+        Long april = invoiceOf(debtor, "80000.00", APRIL_DUE);
+        long revokedPayment = approvedTransfer(debtor, List.of(march), "80000.00");
+        long chargedBackPayment = approvedTransfer(debtor, List.of(april), "80000.00");
+        String director = staffToken("DIRECTOR");
+        mockMvc.perform(revocation(revokedPayment, director, "Error")).andExpect(status().isOk());
+        mockMvc.perform(chargeback(chargedBackPayment, director, "80000.00", "2027-03-09", "A")).andExpect(status().isCreated());
+        long entriesBefore = ledger(debtor.accountId()).size();
+
+        mockMvc.perform(chargeback(revokedPayment, director, "80000.00", "2027-03-09", "B")).andExpect(status().isConflict());
+        mockMvc.perform(revocation(chargedBackPayment, director, "Error")).andExpect(status().isConflict());
+
+        assertThat(ledger(debtor.accountId())).hasSize((int) entriesBefore);
+        assertThat(paymentStatus(revokedPayment)).isEqualTo("REJECTED");
+        assertThat(paymentStatus(chargedBackPayment)).isEqualTo("CHARGED_BACK");
     }
 
     @Test
