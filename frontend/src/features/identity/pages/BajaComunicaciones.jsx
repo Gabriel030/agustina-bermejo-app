@@ -1,4 +1,5 @@
 import { useSearchParams, Link } from 'react-router-dom';
+import { FieldError } from '@/components/FieldError';
 import { m } from 'motion/react';
 import { CheckCircle2, XCircle, Loader2, AlertTriangle } from 'lucide-react';
 import { AuthCardTitle } from '@/components/AuthCardTitle';
@@ -52,9 +53,9 @@ export function BajaComunicaciones() {
                 </Notice>
               )}
               {confirm.isError && (
-                <p role="alert" className="text-size-13 text-danger">
+                <FieldError className="text-size-13">
                   No pudimos procesar la baja. Intentá de nuevo.
-                </p>
+                </FieldError>
               )}
               <Button variant="primary" onClick={() => confirm.mutate()} loading={confirm.isPending}>
                 Confirmar baja

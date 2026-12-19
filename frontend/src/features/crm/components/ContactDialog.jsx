@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { FieldError } from '@/components/FieldError';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Label } from '@/components/ui/label';
@@ -56,7 +57,7 @@ export function ContactDialog({ prospectId, prospectName, open, onOpenChange }) 
             <Label htmlFor="contact-note">Qué se habló</Label>
             <Textarea id="contact-note" value={note} maxLength={2000} required rows={4} onChange={(e) => setNote(e.target.value)} />
           </div>
-          {error && <p role="alert" className="text-size-13 text-danger">{error}</p>}
+          {error && <FieldError className="text-size-13">{error}</FieldError>}
           <DialogFooter>
             <Button type="button" variant="outline" className="max-md:h-11" onClick={() => close(false)}>Cancelar</Button>
             <Button type="submit" className="max-md:h-11" disabled={register.isPending || !note.trim()}>Guardar</Button>

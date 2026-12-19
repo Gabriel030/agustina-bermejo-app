@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { FieldError } from '@/components/FieldError';
 import ConfirmActionDialog from '@/components/ConfirmActionDialog';
 import { Skeleton } from '@/components/Skeleton';
 import { Button } from '@/components/ui/button';
@@ -73,9 +74,9 @@ export function CompleteCohortDialog({ open, onOpenChange, studentId, programEnr
         </Button>
       )}
       {errorMessage && (
-        <p role="alert" className="text-size-13 text-danger">
+        <FieldError className="text-size-13">
           {errorMessage}
-        </p>
+        </FieldError>
       )}
     </ConfirmActionDialog>
   );
