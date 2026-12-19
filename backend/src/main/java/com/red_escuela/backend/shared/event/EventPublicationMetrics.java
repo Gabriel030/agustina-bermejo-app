@@ -26,6 +26,14 @@ public class EventPublicationMetrics {
                 .baseUnit("seconds")
                 .description("Age of the oldest incomplete event publication")
                 .register(meterRegistry);
+        Gauge.builder("modulith.events.dead.letter", this, EventPublicationMetrics::countDeadLetter)
+                .description("Event publications moved to the dead letter table and not replayed")
+                .register(meterRegistry);
+    }
+
+    long countDeadLetter() {
+        Long count = jdbcTemplate.queryForObject("select count(*) from event_publication_dead_letter", Long.class);
+        return count == null ? 0 : count;
     }
 
     long countIncomplete() {

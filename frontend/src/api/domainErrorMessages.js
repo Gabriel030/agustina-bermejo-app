@@ -552,6 +552,8 @@ export const DOMAIN_ERROR_MESSAGES = {
   INVALID_INSTITUTE_CREDENTIAL: 'La credencial del instituto no es válida o fue revocada.',
   FEATURE_CHANGE_NOT_SUPPORTED_FROM_PANEL: 'Ese módulo no se puede cambiar desde el panel central. Hay que hacerlo en la instalación del instituto.',
   INSTITUTE_NOT_FOUND: 'No encontramos ese instituto.',
+  EVENT_DEAD_LETTER_NOT_FOUND: 'Ese evento ya no está en el dead-letter: puede que otra persona lo haya reenviado.',
+  EVENT_DEAD_LETTER_REASON_INVALID: 'El motivo del reenvío debe tener entre 5 y 500 caracteres.',
   INVALID_MFA_CODE: 'No pudimos verificar el código. Revisá el código y la hora de tu teléfono.',
   MFA_CODE_REJECTED: 'No pudimos verificar el código. Revisá el código y la hora de tu teléfono.',
   INVALID_MFA_CHALLENGE: 'La verificación venció. Volvé a ingresar con tu usuario y contraseña.',

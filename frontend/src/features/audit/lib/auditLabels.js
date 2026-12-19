@@ -97,6 +97,7 @@ const ACTIONS = {
   DISCOUNT_BUDGET_ENTRY_RECORDED: ['Movimiento de un presupuesto de descuentos registrado', 'accent'],
   DEBT_BLOCK_EXCEPTION_EXPIRED: ['Habilitación al bloqueo por deuda vencida', 'neutral'],
   INSTITUTE_CREDENTIAL_REGENERATED: ['Credencial de un instituto regenerada', 'warning'],
+  EVENT_DEAD_LETTER_REPLAYED: ['Evento del dead-letter reenviado', 'warning'],
   ENROLLMENT_BILLING_TEMPLATE_CHANGED: ['Plantilla de cobro de una inscripción cambiada', 'warning'],
 };
 
@@ -134,6 +135,7 @@ const ENTITIES = {
   DISCOUNT_BUDGET: 'Presupuesto de descuentos',
   DISCOUNT_BUDGET_ENTRY: 'Movimiento de presupuesto de descuentos',
   PLATFORM_INSTITUTE: 'Instituto del panel',
+  EVENT_PUBLICATION: 'Evento interno',
   PROGRAM_APPLICATION_LISTING: 'Solicitudes de ingreso',
   SUBJECT: 'Materia',
   PROSPECT_FOLLOW_UP: 'Seguimiento de un interesado',
