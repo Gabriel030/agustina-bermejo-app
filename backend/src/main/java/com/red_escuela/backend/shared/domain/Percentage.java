@@ -35,6 +35,13 @@ public record Percentage(BigDecimal fraction) {
         return Optional.of(new Percentage(fraction));
     }
 
+    public static Optional<Percentage> ratio(BigDecimal part, long total) {
+        if (total == 0) {
+            return Optional.empty();
+        }
+        return Optional.of(new Percentage(part.divide(BigDecimal.valueOf(total), SCALE, RoundingMode.HALF_UP)));
+    }
+
     public BigDecimal points() {
         return fraction.movePointRight(2).setScale(POINTS_SCALE, RoundingMode.HALF_UP);
     }

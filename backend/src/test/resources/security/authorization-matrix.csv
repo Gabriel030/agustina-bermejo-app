@@ -834,3 +834,8 @@ POST,/program-section-enrollments/{id}/reinstatement,DENY,DENY,DENY,DENY,DENY,AL
 GET,/program-section-enrollments/{id}/reinstatement,DENY,DENY,DENY,DENY,DENY,ALLOW,ALLOW,DENY,,
 GET,/attendance/reinstatement-settings,DENY,DENY,DENY,DENY,DENY,DENY,ALLOW,DENY,,
 PUT,/attendance/reinstatement-settings,DENY,DENY,DENY,DENY,DENY,DENY,ALLOW,DENY,,"{""maxPerStudentAndCycle"":1}"
+GET,/attendance/absence-types,DENY,DENY,DENY,ALLOW,DENY,ALLOW,ALLOW,DENY,,
+POST,/attendance/absence-types,DENY,DENY,DENY,DENY,DENY,DENY,ALLOW,DENY,,"{""name"":""Tipo"",""weight"":1}"
+PUT,/attendance/absence-types/{id},DENY,DENY,DENY,DENY,DENY,DENY,ALLOW,DENY,,"{""name"":""Tipo"",""weight"":1}"
+PUT,/attendance/absence-types/{id}/active,DENY,DENY,DENY,DENY,DENY,DENY,ALLOW,DENY,,"{""active"":true}"
+PUT,/attendance/{id}/absence-type,DENY,DENY,DENY,ALLOW,DENY,ALLOW,ALLOW,DENY,,"{""absenceTypeId"":null}"
