@@ -98,6 +98,19 @@
           }
         ]
       }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "statusMessage": "Recordatorio del tablero",
+            "timeout": 10,
+            "command": "input=$(cat); echo \"$input\" | grep -qE 'gh pr (create|merge)' || exit 0; printf '%s' '{\"hookSpecificOutput\":{\"hookEventName\":\"PostToolUse\",\"additionalContext\":\"Recordatorio del tablero: el título del PR lleva la etiqueta de épica, por ejemplo (E15 ...), y en el issue de tu épica tenés que editar tu comentario REPORTE-TABLERO (gh issue comment <n> --edit-last) con estado, avance, hecho, falta, prs y bloqueo. Hacelo ahora si abriste o mergeaste un PR.\"}}'"
+          }
+        ]
+      }
     ]
   }
 }
