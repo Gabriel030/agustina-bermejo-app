@@ -33,7 +33,7 @@ export function NewsPreviewDialog({ item, open, onOpenChange }) {
             </ToggleGroupItem>
           ))}
         </ToggleGroup>
-        <div className="flex justify-center rounded-card bg-neutral-bg p-3">
+        <div className="flex justify-center rounded-card border border-border bg-surface p-3">
           <div className={cn('w-full min-w-0', device === 'phone' && 'max-w-[340px]')} inert>
             <HeroSlider label="Vista previa de la novedad" slides={[{ key: 'preview', tone: 'accent', content: <NewsSlide item={item} /> }]} />
           </div>
