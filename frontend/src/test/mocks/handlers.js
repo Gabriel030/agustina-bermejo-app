@@ -353,6 +353,14 @@ export const handlers = [
   http.get(`${API}/attendance/change-requests/resolved`, () =>
     HttpResponse.json({ items: [], page: 0, size: 20, totalElements: 0 }),
   ),
+  http.get(`${API}/analytics/combined-risk`, ({ request }) => {
+    const programId = new URL(request.url).searchParams.get('programId')
+    const items = [
+      { studentId: 501, firstName: 'Ana', lastName: 'Pérez', documentNumber: '30111222', programId: 7, programName: 'Tecnicatura en Programación', signals: ['ATTENDANCE', 'FAILED_SUBJECTS'] },
+      { studentId: 502, firstName: 'Luis', lastName: 'Gómez', documentNumber: '31222333', programId: 8, programName: 'Tecnicatura en Gestión', signals: ['FAILED_SUBJECTS', 'NO_ACTIVITY'] },
+    ].filter((item) => !programId || String(item.programId) === programId)
+    return HttpResponse.json({ items, total: items.length, page: 0, size: 20, overdueSignalEvaluated: false, includesImportedData: false, insufficientData: true })
+  }),
   http.get(`${API}/analytics/cohort-retention/export`, () => new HttpResponse('\uFEFF"Cohorte","Carrera"\r\n"2026-1C","Tecnicatura en Programación"\r\n', { headers: { 'Content-Type': 'text/csv;charset=UTF-8' } })),
   http.get(`${API}/analytics/attendance-risk/export`, () => new HttpResponse('\uFEFF"Apellido","Nombre"\r\n"Pérez","Ana"\r\n', { headers: { 'Content-Type': 'text/csv;charset=UTF-8' } })),
   http.get(`${API}/analytics/cohort-retention`, ({ request }) => {

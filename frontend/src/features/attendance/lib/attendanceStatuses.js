@@ -29,7 +29,7 @@ export function isOfflineError(err) {
 export function saveErrorMessage(err) {
   if (SAVE_ERROR_MESSAGES[err.code]) return SAVE_ERROR_MESSAGES[err.code];
   const retry = 'Tus cambios siguen acá: probá de nuevo.';
-  if (err.name === 'NetworkError' || err.name === 'CircuitOpenError' || err.name === 'RateLimitedError') return `${err.message} ${retry}`;
+  if (err.name === 'NetworkError' || err.name === 'CircuitOpenError' || err.name === 'RateLimitedError' || err.name === 'MaintenanceError') return `${err.message} ${retry}`;
   if (err.status === 400) return `Hay datos de la asistencia que no son válidos. Revisalos y probá de nuevo.`;
   if (err.status === 403) return 'No tenés permiso para tomar asistencia en esta comisión.';
   if (err.status === 404) return 'No encontramos la comisión o la fecha. Recargá la página; tus cambios quedan guardados en este dispositivo.';

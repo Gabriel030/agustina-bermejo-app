@@ -766,6 +766,7 @@ with seeded_grid(role, permission_code) as (
         ('PRECEPTOR', 'analytics.read_attendance_risk'),
         ('ADMINISTRATIVO', 'analytics.read_cohort_retention'),
         ('DIRECTOR', 'analytics.read_cohort_retention'),
+        ('DIRECTOR', 'analytics.read_combined_risk'),
         ('DIRECTOR', 'announcement.create'),
         ('DOCENTE', 'announcement.create'),
         ('DIRECTOR', 'announcement.delete'),

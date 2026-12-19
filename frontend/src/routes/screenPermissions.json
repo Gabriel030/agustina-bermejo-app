@@ -25,6 +25,11 @@
         "analytics.read_cohort_retention"
       ]
     },
+    "analitica/riesgo-combinado": {
+      "codes": [
+        "analytics.read_combined_risk"
+      ]
+    },
     "asistencia/en-riesgo": {
       "codes": [
         "analytics.read_attendance_risk"

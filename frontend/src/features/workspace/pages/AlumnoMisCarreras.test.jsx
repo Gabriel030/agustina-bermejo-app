@@ -151,6 +151,13 @@ describe('AlumnoMisCarreras', () => {
     expect(screen.queryByText('Sin cursada activa')).not.toBeInTheDocument();
   });
 
+  it('shows a single icon in the active coursework pill', async () => {
+    mockEnrollment(true);
+    renderWithProviders(<AlumnoMisCarreras />);
+    const pill = (await screen.findByText('Con cursada activa')).closest('span');
+    expect(pill.querySelectorAll('svg')).toHaveLength(1);
+  });
+
   it('labels a program without active coursework without claiming the student is not attending', async () => {
     mockEnrollment(false);
     renderWithProviders(<AlumnoMisCarreras />);
