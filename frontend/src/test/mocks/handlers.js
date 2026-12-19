@@ -558,6 +558,7 @@ export const handlers = [
     }),
   ),
   http.post(`${API}/me/legal-acceptances/guardian-confirmation/resend`, () => new HttpResponse(null, { status: 204 })),
+  http.post(`${API}/me/email-verification/resend`, () => new HttpResponse(null, { status: 204 })),
   http.post(`${API}/auth/legal/guardian-confirmation`, () => new HttpResponse(null, { status: 204 })),
   http.get(`${API}/me/newsletter-preference`, () =>
     HttpResponse.json({ optedIn: false, updatedAt: '2026-11-01T12:00:00Z' }),
