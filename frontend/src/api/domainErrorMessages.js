@@ -151,6 +151,7 @@ export const DOMAIN_ERROR_MESSAGES = {
   INVALID_DOCUMENT_NUMBER: 'El número de documento no es válido.',
   INVALID_ELECTIVE_RANGE: 'El rango de optativas no es válido.',
   INVALID_EMAIL_ADDRESS: 'El correo electrónico no es válido.',
+  EMAIL_NOT_VERIFIED: 'Verificá tu correo para continuar. Te enviamos un enlace; si no lo encontrás, pedí uno nuevo.',
   INVALID_EMAIL_VERIFICATION_TOKEN: 'El enlace de verificación venció o no es válido. Pedí uno nuevo.',
   INVALID_EVALUATION_DATE: 'La fecha de la evaluación no es válida.',
   INVALID_EXAM_BOARD_FINAL_GRADE_ENTRY: 'Cada fila lleva una nota o la marca de ausente, y no se puede repetir un alumno.',
@@ -571,4 +572,8 @@ export const DOMAIN_ERROR_MESSAGES = {
   DISCOUNT_BUDGET_EXCEPTION_REASON_REQUIRED: 'Indicá el motivo de la excepción.',
   DISCOUNT_BUDGET_ENTRY_EXCEEDS_HELD: 'El monto supera lo que está retenido en el presupuesto.',
   DISCOUNT_BUDGET_ENTRY_AMOUNT_INVALID: 'El monto debe ser mayor a cero.',
+  MIRROR_MARKING_UNAVAILABLE: 'La marca de pago por fuera no está disponible con la facturación completa.',
+  MIRROR_PAYER_ENROLLMENT_NOT_FOUND: 'No encontramos esa carrera para el alumno.',
+  MIRROR_PAYER_NOT_FOUND: 'No encontramos la marca de pago por fuera.',
+  MIRROR_PAYER_STUDENT_NOT_FOUND: 'No encontramos al alumno con ese documento.',
 };
