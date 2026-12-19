@@ -33,8 +33,9 @@ class AccountConsistencyBillingRunStepTest {
 
     private final AccountConsistencyScanner scanner = mock(AccountConsistencyScanner.class);
     private final InconsistentAccountAlerter alerter = mock(InconsistentAccountAlerter.class);
+    private final BillingInvariantReconciler reconciler = mock(BillingInvariantReconciler.class);
     private final AccountConsistencyBillingRunStep step = new AccountConsistencyBillingRunStep(scanner,
-            PolicySet.named("ACCOUNT_INCONSISTENCY_SCOPE", List.of(new InconsistencyStaysLocalPolicy())), alerter);
+            PolicySet.named("ACCOUNT_INCONSISTENCY_SCOPE", List.of(new InconsistencyStaysLocalPolicy())), alerter, reconciler);
 
     private static AccountConsistencyFinding balanceFinding(long accountId) {
         return new AccountConsistencyFinding(accountId, "INCONSISTENT_ACCOUNT", "account " + accountId + " difference 35000.00");
