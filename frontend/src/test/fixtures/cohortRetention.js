@@ -11,6 +11,8 @@ export function cohortRetentionItem(overrides = {}) {
     otherWithdrawn: 2,
     retentionPercent: 87.5,
     includesImportedData: false,
+    startedCoursework: 0,
+    reachedHalfway: 0,
     insufficientData: false,
     ...overrides,
   };
