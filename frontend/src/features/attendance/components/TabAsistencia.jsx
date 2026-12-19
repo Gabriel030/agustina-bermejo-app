@@ -1,4 +1,5 @@
 import { Button } from '@/components/ui/button';
+import { Card } from '@/components/Card';
 import { useState } from 'react';
 import { ChevronDown, ChevronRight } from 'lucide-react';
 import { Skeleton } from '@/components/Skeleton';
@@ -79,7 +80,7 @@ export function TabAsistencia({ carreraId }) {
       ) : isError ? (
         <LoadErrorState error={error} onRetry={refetch} resource="tus materias" bare />
       ) : lista.length === 0 ? (
-        <div className="rounded-card border border-border bg-surface p-8">
+        <Card className="p-8">
           <EmptyState
             title={subTab === 'en-curso' ? 'No tenés materias en curso' : 'Todavía no cursaste ninguna materia'}
             description={
@@ -88,7 +89,7 @@ export function TabAsistencia({ carreraId }) {
                 : 'Las materias que termines de cursar van a aparecer acá con su historial de asistencia.'
             }
           />
-        </div>
+        </Card>
       ) : (
         <div className="flex flex-col gap-2">
           {lista.map((inscripcion) => {
