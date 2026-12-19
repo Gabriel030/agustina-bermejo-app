@@ -2,14 +2,18 @@ package com.red_escuela.backend.billing.api;
 
 import com.red_escuela.backend.billing.mirror.domain.MirrorExternalPayer;
 import com.red_escuela.backend.billing.mirror.exception.MirrorMarkingUnavailableException;
+import com.red_escuela.backend.billing.mirror.exception.MirrorPayerAlreadyEndedException;
+import com.red_escuela.backend.billing.mirror.exception.MirrorPayerAlreadyMarkedException;
 import com.red_escuela.backend.billing.mirror.exception.MirrorPayerEnrollmentNotFoundException;
 import com.red_escuela.backend.billing.mirror.exception.MirrorPayerNotFoundException;
 import com.red_escuela.backend.billing.mirror.exception.MirrorPayerStudentNotFoundException;
 import com.red_escuela.backend.billing.mirror.repository.MirrorExternalPayerRepository;
 import com.red_escuela.backend.enrollment.api.HistoricalEnrollmentRecorder;
+import com.red_escuela.backend.enrollment.api.ProgramEnrollmentFinder;
 import com.red_escuela.backend.identity.api.CurrentActorFinder;
 import com.red_escuela.backend.identity.api.DocumentKey;
 import com.red_escuela.backend.identity.api.HistoricalPersonRecorder;
+import com.red_escuela.backend.identity.api.StudentExistenceChecker;
 import com.red_escuela.backend.shared.audit.AuditAction;
 import com.red_escuela.backend.shared.audit.AuditEntityType;
 import com.red_escuela.backend.shared.audit.AuditRecord;
@@ -33,17 +37,22 @@ public class MirrorExternalPayerRecorder {
     private final MirrorExternalPayerRepository repository;
     private final HistoricalPersonRecorder personRecorder;
     private final HistoricalEnrollmentRecorder enrollmentRecorder;
+    private final ProgramEnrollmentFinder programEnrollmentFinder;
+    private final StudentExistenceChecker studentExistenceChecker;
     private final CurrentBillingModePort billingMode;
     private final CurrentActorFinder actorFinder;
     private final AuditTrail auditTrail;
     private final Clock clock;
 
     public MirrorExternalPayerRecorder(MirrorExternalPayerRepository repository, HistoricalPersonRecorder personRecorder,
-            HistoricalEnrollmentRecorder enrollmentRecorder, CurrentBillingModePort billingMode, CurrentActorFinder actorFinder,
+            HistoricalEnrollmentRecorder enrollmentRecorder, ProgramEnrollmentFinder programEnrollmentFinder,
+            StudentExistenceChecker studentExistenceChecker, CurrentBillingModePort billingMode, CurrentActorFinder actorFinder,
             AuditTrail auditTrail, Clock clock) {
         this.repository = repository;
         this.personRecorder = personRecorder;
         this.enrollmentRecorder = enrollmentRecorder;
+        this.programEnrollmentFinder = programEnrollmentFinder;
+        this.studentExistenceChecker = studentExistenceChecker;
         this.billingMode = billingMode;
         this.actorFinder = actorFinder;
         this.auditTrail = auditTrail;
@@ -77,11 +86,50 @@ public class MirrorExternalPayerRecorder {
         Long enrollmentId = mark.programName().isEmpty() ? null
                 : enrollmentRecorder.findProgramEnrollmentId(mark.documentType(), mark.documentNumber(), mark.programName())
                         .orElseThrow(() -> new MirrorPayerEnrollmentNotFoundException(mark.programName()));
-        MirrorExternalPayer payer = repository.saveAndFlush(MirrorExternalPayer.mark(studentId, enrollmentId, mark.reason(),
+        return saveMark(studentId, enrollmentId, mark.reason());
+    }
+
+    @Transactional
+    public Long markStudent(Long studentId, Long programEnrollmentId, String reason) {
+        if (!markingAvailable()) {
+            throw new MirrorMarkingUnavailableException();
+        }
+        studentExistenceChecker.requireExistingStudent(studentId);
+        if (programEnrollmentId != null) {
+            programEnrollmentFinder.requireOwnedBy(programEnrollmentId, studentId);
+        }
+        if (repository.existsActive(studentId, programEnrollmentId)) {
+            throw new MirrorPayerAlreadyMarkedException();
+        }
+        return saveMark(studentId, programEnrollmentId, reason);
+    }
+
+    @Transactional
+    public void endStudentMark(Long studentId, Long markId, String reason) {
+        if (!markingAvailable()) {
+            throw new MirrorMarkingUnavailableException();
+        }
+        MirrorExternalPayer payer = repository.findById(markId).filter(found -> found.getStudentId().equals(studentId))
+                .orElseThrow(() -> new MirrorPayerNotFoundException(markId));
+        if (!payer.isActive()) {
+            throw new MirrorPayerAlreadyEndedException(markId);
+        }
+        saveEnd(payer, reason);
+    }
+
+    private Long saveMark(Long studentId, Long enrollmentId, String reason) {
+        MirrorExternalPayer payer = repository.saveAndFlush(MirrorExternalPayer.mark(studentId, enrollmentId, reason,
                 LocalDateTime.now(clock), actorFinder.currentPersonId()));
         auditTrail.record(new AuditRecord(AuditAction.MIRROR_EXTERNAL_PAYER_MARKED, AuditEntityType.MIRROR_EXTERNAL_PAYER, payer.getId(),
-                NOT_MARKED, MARKED, scopeOf(studentId, enrollmentId) + "; " + mark.reason()));
+                NOT_MARKED, MARKED, scopeOf(studentId, enrollmentId) + "; " + reason));
         return payer.getId();
+    }
+
+    private void saveEnd(MirrorExternalPayer payer, String reason) {
+        payer.end(reason, LocalDateTime.now(clock), actorFinder.currentPersonId());
+        repository.saveAndFlush(payer);
+        auditTrail.record(new AuditRecord(AuditAction.MIRROR_EXTERNAL_PAYER_UNMARKED, AuditEntityType.MIRROR_EXTERNAL_PAYER, payer.getId(),
+                MARKED, NOT_MARKED, scopeOf(payer.getStudentId(), payer.getProgramEnrollmentId()) + "; " + reason));
     }
 
     @Transactional
@@ -90,10 +138,7 @@ public class MirrorExternalPayerRecorder {
         if (!payer.isActive()) {
             return;
         }
-        payer.end(UNDONE_REASON, LocalDateTime.now(clock), actorFinder.currentPersonId());
-        repository.saveAndFlush(payer);
-        auditTrail.record(new AuditRecord(AuditAction.MIRROR_EXTERNAL_PAYER_UNMARKED, AuditEntityType.MIRROR_EXTERNAL_PAYER, payer.getId(),
-                MARKED, NOT_MARKED, scopeOf(payer.getStudentId(), payer.getProgramEnrollmentId()) + "; " + UNDONE_REASON));
+        saveEnd(payer, UNDONE_REASON);
     }
 
     private Optional<Long> findStudentId(DocumentType type, String number) {

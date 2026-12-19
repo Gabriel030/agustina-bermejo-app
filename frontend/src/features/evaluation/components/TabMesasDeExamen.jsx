@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Card } from '@/components/Card';
 import { ChevronDown, ChevronRight, MapPin } from 'lucide-react';
 import { EmptyState } from '@/components/EmptyState';
 import { Skeleton } from '@/components/Skeleton';
@@ -193,12 +194,12 @@ export function TabMesasDeExamen({ carreraId }) {
         ) : inscripcionesFallaron || mesasFallaron ? (
           <LoadErrorState onRetry={recargarTodo} resource="tus mesas de examen" bare />
         ) : regulares.length === 0 ? (
-          <div className="rounded-card border border-border bg-surface p-8">
+          <Card className="p-8">
             <EmptyState
               title="No tenés materias pendientes de final"
               description="Cuando termines de cursar una materia y quedes con la cursada regular, la vas a ver acá para inscribirte a un llamado."
             />
-          </div>
+          </Card>
         ) : (
           <div className="flex flex-col gap-2">
             {regulares.map((inscripcion) => {
@@ -247,13 +248,13 @@ export function TabMesasDeExamen({ carreraId }) {
       ) : mesasFallaron ? (
         <LoadErrorState onRetry={recargarMesas} resource="tus inscripciones a mesas" bare />
       ) : !misMesas || misMesas.length === 0 ? (
-        <div className="rounded-card border border-border bg-surface p-8">
+        <Card className="p-8">
           <EmptyState title="Todavía no te inscribiste a ninguna mesa" description="Cuando te inscribas a un llamado, lo vas a ver acá." />
-        </div>
+        </Card>
       ) : (
         <div className="flex flex-col gap-2">
           {misMesas.map((mia) => (
-            <div key={mia.id} className="flex flex-col gap-2 rounded-card border border-border bg-surface px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+            <Card key={mia.id} className="flex flex-col gap-2 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
               <div>
                 <div className="text-size-13-5 font-semibold text-ink">{mia.examBoard.subjectName}</div>
                 <div className="text-size-12 text-ink-faint">
@@ -277,7 +278,7 @@ export function TabMesasDeExamen({ carreraId }) {
                   </Button>
                 )}
               </div>
-            </div>
+            </Card>
           ))}
         </div>
       )}

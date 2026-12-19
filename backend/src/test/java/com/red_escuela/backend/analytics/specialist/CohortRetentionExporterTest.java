@@ -28,7 +28,7 @@ class CohortRetentionExporterTest {
     @Test
     void theExportIsAuditedAsACsvListingWithTheProgramFilter() {
         when(lister.list(7L)).thenReturn(new CohortRetentionResponse(List.of(new CohortRetentionItemResponse(1, "2025-1C", 7,
-                "Programación", 40, 30, 0, 4, 6, Percentage.ofPoints(new BigDecimal("90")), 34.5, true, false))));
+                "Programación", 40, 30, 0, 4, Percentage.ofPoints(new BigDecimal("90")), 34.5, 33.0, 30.0, 36.0, 3, 35, 20, true, false))));
 
         exporter.export(7L);
 
@@ -38,7 +38,7 @@ class CohortRetentionExporterTest {
         assertThat(request.filtersDescription()).isEqualTo("carrera=7");
         ExportPage page = request.pageReader().apply(0, 100);
         assertThat(page.totalElements()).isEqualTo(1);
-        assertThat(page.rows().get(0)).containsExactly("2025-1C", "Programación", "40", "30", "0", "4", "6", "90", "34.5", "Sí", "No");
+        assertThat(page.rows().get(0)).containsExactly("2025-1C", "Programación", "40", "30", "0", "4", "90", "34.5", "Sí", "No");
     }
 
     @Test

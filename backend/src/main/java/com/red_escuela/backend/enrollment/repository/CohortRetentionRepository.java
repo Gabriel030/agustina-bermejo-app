@@ -25,12 +25,28 @@ public interface CohortRetentionRepository extends JpaRepository<ProgramEnrollme
                 select pe.id,
                        pe.program_cohort_id,
                        person.legacy_file is not null as imported,
+                       plan.total_years as planned_years,
+                       pe.status = 'COMPLETED' or exists (
+                           select 1 from subject_section_enrollment sse
+                           where sse.program_enrollment_id = pe.id
+                             and sse.status in ('ENROLLED', 'IN_PROGRESS', 'REGULAR', 'APPROVAL_PENDING', 'APPROVED', 'FAILED')
+                       ) as started_coursework,
+                       pe.status = 'COMPLETED' or (
+                           select count(distinct ss_done.subject_id)
+                           from subject_section_enrollment sse_done
+                           join subject_section ss_done on ss_done.id = sse_done.program_section_id
+                           where sse_done.program_enrollment_id = pe.id and sse_done.status = 'APPROVED'
+                       ) * 2 >= (
+                           select count(*) from program_subject ps
+                           where ps.plan_id = pe.plan_id and ps.category in ('MANDATORY', 'ADDITIONAL_MANDATORY')
+                       ) and exists (
+                           select 1 from program_subject ps where ps.plan_id = pe.plan_id and ps.category in ('MANDATORY', 'ADDITIONAL_MANDATORY')
+                       ) as reached_halfway,
                        case when pe.status = 'COMPLETED' and pe.enrollment_date is not null and pe.completion_date is not null
                             then extract(epoch from (pe.completion_date - pe.enrollment_date)) / 2629746.0 end as months_to_graduation,
                        case
                            when pe.status = 'COMPLETED' then 'GRADUATED'
-                           when s.withdrawal_reason = 'ABANDONO' then 'DROPPED_OUT'
-                           when pe.status = 'WITHDRAWN' then 'OTHER_WITHDRAWN'
+                           when pe.status = 'WITHDRAWN' or s.withdrawal_reason = 'ABANDONO' then 'DROPPED_OUT'
                            when pe.status = 'ENROLLED'
                                 and window_start.started_at is not null
                                 and cohort.cursada_start <= cast(window_start.started_at as date)
@@ -49,6 +65,7 @@ public interface CohortRetentionRepository extends JpaRepository<ProgramEnrollme
                 join program_cohort cohort on cohort.id = pe.program_cohort_id
                 join student s on s.id = pe.student_id
                 join person on person.id = s.person_id
+                join curriculum_plan plan on plan.id = pe.plan_id
                 cross join window_start
                 where (cast(:programId as bigint) is null or pe.program_id = :programId)
             )
@@ -60,8 +77,13 @@ public interface CohortRetentionRepository extends JpaRepository<ProgramEnrollme
                    count(*) filter (where classified.outcome = 'ACTIVE') as active,
                    count(*) filter (where classified.outcome = 'GRADUATED') as graduated,
                    count(*) filter (where classified.outcome = 'DROPPED_OUT') as droppedOut,
-                   count(*) filter (where classified.outcome = 'OTHER_WITHDRAWN') as otherWithdrawn,
                    cast(round(cast(avg(classified.months_to_graduation) as numeric), 1) as double precision) as averageMonthsToGraduation,
+                   cast(round(cast(percentile_cont(0.5) within group (order by classified.months_to_graduation) as numeric), 1) as double precision) as medianMonthsToGraduation,
+                   cast(round(cast(percentile_cont(0.25) within group (order by classified.months_to_graduation) as numeric), 1) as double precision) as p25MonthsToGraduation,
+                   cast(round(cast(percentile_cont(0.75) within group (order by classified.months_to_graduation) as numeric), 1) as double precision) as p75MonthsToGraduation,
+                   max(classified.planned_years) as plannedYears,
+                   count(*) filter (where classified.started_coursework) as startedCoursework,
+                   count(*) filter (where classified.reached_halfway) as reachedHalfway,
                    bool_or(classified.imported) as includesImportedData
             from classified
             join program_cohort cohort on cohort.id = classified.program_cohort_id

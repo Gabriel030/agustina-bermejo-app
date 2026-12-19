@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { Card } from '@/components/Card';
 import { ArrowLeft, SearchX, BookOpen, Lock } from 'lucide-react';
 import { EmptyState } from '@/components/EmptyState';
 import { LoadErrorState } from '@/components/LoadErrorState';
@@ -47,11 +48,11 @@ function SectionBlock({ section, results, onOpenTask }) {
       <h2 id={`help-results-${section.id}`} className="px-3 text-size-11 font-bold uppercase tracking-[0.08em] text-ink-faint">
         {section.label}
       </h2>
-      <div className="rounded-card border border-border bg-surface p-1">
+      <Card className="p-1">
         {results.map(({ task, snippet }) => (
           <HelpResultItem key={task.id} title={task.title} snippet={snippet} draft={isDraft(task)} onOpen={() => onOpenTask(task.id)} />
         ))}
-      </div>
+      </Card>
     </section>
   );
 }
@@ -77,11 +78,11 @@ function SectionTasks({ section, onBack, onOpenTask, headingRef }) {
     <div className="flex flex-col gap-3">
       <BackButton onClick={onBack}>Todas las secciones</BackButton>
       <h2 ref={headingRef} tabIndex={-1} className="font-heading text-size-18 font-semibold text-ink focus:outline-none">{section.label}</h2>
-      <div className="rounded-card border border-border bg-surface p-1">
+      <Card className="p-1">
         {section.tasks.map((task) => (
           <HelpResultItem key={task.id} title={task.title} draft={isDraft(task)} onOpen={() => onOpenTask(task.id)} />
         ))}
-      </div>
+      </Card>
     </div>
   );
 }

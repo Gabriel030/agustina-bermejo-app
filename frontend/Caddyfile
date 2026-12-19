@@ -29,6 +29,44 @@
 	import security_headers
 	encode zstd gzip
 
+	@maintenance_api {
+		path /api/*
+		file {
+			root /srv/maintenance
+			try_files ON
+		}
+		not path /api/actuator/health /api/actuator/health/*
+		not client_ip {$MAINTENANCE_BYPASS_IPS:100.64.0.0/10 127.0.0.1 172.16.0.0/12}
+	}
+	handle @maintenance_api {
+		header Cache-Control "no-store"
+		header Retry-After "{$MAINTENANCE_RETRY_AFTER:600}"
+		header Content-Type "application/json; charset=utf-8"
+		respond `{"code":"MAINTENANCE_MODE","retryable":false,"message":"El sistema está en mantenimiento. Volvé a intentar en unos minutos."}` 503
+	}
+
+	@maintenance_page {
+		file {
+			root /srv/maintenance
+			try_files ON
+		}
+		not path /healthz /api/actuator/health /api/actuator/health/*
+		not client_ip {$MAINTENANCE_BYPASS_IPS:100.64.0.0/10 127.0.0.1 172.16.0.0/12}
+	}
+	handle @maintenance_page {
+		header Cache-Control "no-store"
+		header Retry-After "{$MAINTENANCE_RETRY_AFTER:600}"
+		root * /etc/caddy
+		rewrite * /maintenance.html
+		templates {
+			root /srv
+			mime text/html
+		}
+		file_server {
+			status 503
+		}
+	}
+
 	@internal_actuator {
 		path /api/actuator/*
 		not path /api/actuator/health /api/actuator/health/*

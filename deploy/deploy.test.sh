@@ -31,7 +31,8 @@ case "$1" in
   rev-parse)
     case "$*" in
       *--git-dir*) echo .git ;;
-      *--verify*) [ "$STUB_TAG_EXISTS" = 1 ] && exit 0 || exit 1 ;;
+      *--verify*refs/tags/*) [ "$STUB_TAG_EXISTS" = 1 ] && exit 0 || exit 1 ;;
+      *--verify*) [ "$STUB_SHA_EXISTS" = 1 ] && exit 0 || exit 1 ;;
       *--short*) echo abc1234 ;;
       *) echo 0123456789abcdef ;;
     esac ;;
@@ -82,6 +83,7 @@ STUB
   cat > "$bin/smoke" <<'STUB'
 #!/usr/bin/env bash
 echo "smoke $*" >> "$STUB_DIR/calls.log"
+[ -f "$MAINTENANCE_DIR/ON" ] && echo "smoke-saw-maintenance-on" >> "$STUB_DIR/calls.log"
 exit "$STUB_SMOKE_RC"
 STUB
   chmod +x "$bin"/*
@@ -103,8 +105,9 @@ new_scenario() {
   export DEPLOY_HEALTH_TIMEOUT=2
   export DEPLOY_POLL_SECONDS=0
   export DEPLOY_SMOKE_CMD="$scenario/bin/smoke"
+  export MAINTENANCE_DIR="$scenario/flag"
   export SMOKE_BASE_URL=""
-  export STUB_TAG_EXISTS=1 STUB_TREE_DIRTY=0 STUB_DB_VERSION=5 STUB_NEW_VERSION=6
+  export STUB_SHA_EXISTS=0 STUB_TAG_EXISTS=1 STUB_TREE_DIRTY=0 STUB_DB_VERSION=5 STUB_NEW_VERSION=6
   export STUB_DUMP_CONTENT="dump-bytes" STUB_DUMP_RC=0 STUB_HEALTH=healthy
   export STUB_SMOKE_RC=0 STUB_MIGRATE=0
   export STUB_RUNNING_IMAGE="agustina-bermejo-backend:v1.0.0" STUB_MISSING_IMAGE="" STUB_FAIL_CHECKOUT_REF=""
@@ -159,6 +162,16 @@ expect "happy path leaves a non-empty backup" '[ -s "$(ls "$BACKUP_DIR"/*.dump |
 expect "happy path saves the pre-migration diagnostic next to the backup" 'ls "$BACKUP_DIR"/*.pre-migration-checks.txt >/dev/null 2>&1'
 expect "happy path never prints secrets" '! grep -q never-printed "$output"'
 
+new_scenario deploy-by-sha
+sed -i 's/^APP_VERSION=.*/APP_VERSION=e99d7d7b5/' "$scenario/repo/deploy/.env"
+STUB_TAG_EXISTS=0 STUB_SHA_EXISTS=1 run_deploy e99d7d7b5 --yes
+expect "a commit SHA is accepted in place of a tag and is the one checked out" '[ "$status" -eq 0 ] && calls | grep -q "checkout --quiet e99d7d7b5" && calls | grep -q "ls-tree -r --name-only e99d7d7b5"'
+new_scenario deploy-by-unknown-sha
+STUB_TAG_EXISTS=0 STUB_SHA_EXISTS=0 run_deploy e99d7d7b5 --yes
+expect "an unknown SHA is rejected before touching anything" '[ "$status" -ne 0 ] && grep -q "tampoco es el SHA" "$output" && ! calls | grep -qE "pg_dump|checkout"'
+new_scenario deploy-by-non-hex-name
+STUB_TAG_EXISTS=0 STUB_SHA_EXISTS=1 run_deploy produccion-1 --yes
+expect "a name that is neither a tag nor hexadecimal is rejected" '[ "$status" -ne 0 ] && grep -q "tampoco es el SHA" "$output"'
 new_scenario missing-tag
 STUB_TAG_EXISTS=0 run_deploy v9.9.9 --yes
 expect "missing tag fails" '[ "$status" -ne 0 ]'
@@ -270,6 +283,40 @@ expect "dry-run exits 0" '[ "$status" -eq 0 ]'
 expect "dry-run prints what it would do" 'grep -q "\[dry-run\] git fetch --tags" "$output" && grep -q "\[dry-run\] .*up -d --no-build" "$output" && grep -q "\[dry-run\] .*smoke --require-migrations" "$output"'
 expect "dry-run changes nothing" '! calls | grep -qE "checkout|up -d|build|pg_dump" && [ -z "$(ls "$BACKUP_DIR")" ] && grep -q "^APP_VERSION=v1.1.0$" "$scenario/repo/deploy/.env"'
 
+new_scenario maintenance-happy
+run_deploy v1.1.0 --yes
+expect "deploy turns maintenance on before the backup and the smoke sees it on" '[ "$status" -eq 0 ] && calls | grep -q smoke-saw-maintenance-on'
+expect "deploy turns maintenance off when everything went well" '[ ! -e "$MAINTENANCE_DIR/ON" ] && grep -q "Modo mantenimiento apagado" "$output"'
+
+new_scenario maintenance-left-on-after-smoke-failure
+STUB_SMOKE_RC=1 run_deploy v1.1.0 --yes
+expect "deploy leaves maintenance on when the smoke fails" '[ "$status" -ne 0 ] && [ -f "$MAINTENANCE_DIR/ON" ]'
+expect "deploy tells how to turn maintenance off" 'grep -q "quedó PRENDIDO" "$output" && grep -q "maintenance.sh off" "$output"'
+
+new_scenario maintenance-left-on-after-backup-failure
+STUB_DUMP_CONTENT="" run_deploy v1.1.0 --yes
+expect "deploy leaves maintenance on when it fails after turning it on" '[ "$status" -ne 0 ] && [ -f "$MAINTENANCE_DIR/ON" ] && grep -q "maintenance.sh off" "$output"'
+
+new_scenario maintenance-owned-by-operator
+mkdir -p "$MAINTENANCE_DIR"
+: > "$MAINTENANCE_DIR/ON"
+printf 'Volvemos pronto' > "$MAINTENANCE_DIR/MESSAGE"
+run_deploy v1.1.0 --yes
+expect "deploy respects maintenance already turned on by the operator and does not turn it off" '[ "$status" -eq 0 ] && [ -f "$MAINTENANCE_DIR/ON" ] && [ "$(cat "$MAINTENANCE_DIR/MESSAGE")" = "Volvemos pronto" ] && grep -q "lo prendió el operador" "$output"'
+new_scenario maintenance-owned-by-operator-failure
+mkdir -p "$MAINTENANCE_DIR"
+: > "$MAINTENANCE_DIR/ON"
+STUB_SMOKE_RC=1 run_deploy v1.1.0 --yes
+expect "a failed deploy does not claim maintenance that the operator turned on" '[ "$status" -ne 0 ] && [ -f "$MAINTENANCE_DIR/ON" ] && ! grep -q "quedó PRENDIDO" "$output"'
+
+new_scenario maintenance-not-touched-on-precheck-failure
+STUB_TAG_EXISTS=0 run_deploy v9.9.9 --yes
+expect "a deploy that fails its prechecks never turns maintenance on" '[ "$status" -ne 0 ] && [ ! -e "$MAINTENANCE_DIR/ON" ]'
+
+new_scenario maintenance-dry-run
+run_deploy v1.1.0 --dry-run
+expect "dry-run does not create the maintenance flag and says it would" '[ ! -e "$MAINTENANCE_DIR/ON" ] && grep -q "\[dry-run\] prender el modo mantenimiento" "$output"'
+
 run_rollback() {
   (cd "$scenario/repo" && bash deploy/rollback.sh "$@") > "$output" 2>&1
   status=$?
@@ -322,6 +369,27 @@ expect "rollback with an empty backup fails" '[ "$status" -ne 0 ] && grep -q "va
 new_scenario rollback-dry-run
 run_rollback v1.0.0 --dry-run
 expect "rollback dry-run changes nothing" '[ "$status" -eq 0 ] && grep -q "\[dry-run\]" "$output" && ! calls | grep -qE "checkout|up -d" && grep -q "^APP_VERSION=v1.1.0$" "$scenario/repo/deploy/.env"'
+
+new_scenario rollback-maintenance-happy
+run_rollback v1.0.0 --yes
+expect "rollback turns maintenance on, the smoke sees it, and it is turned off at the end" '[ "$status" -eq 0 ] && calls | grep -q smoke-saw-maintenance-on && [ ! -e "$MAINTENANCE_DIR/ON" ]'
+expect "rollback runs the smoke without requiring migrations" 'calls | grep -q "smoke https://escuela.example.com" && ! calls | grep -q "require-migrations"'
+new_scenario rollback-maintenance-smoke-fails
+STUB_SMOKE_RC=1 run_rollback v1.0.0 --yes
+expect "rollback leaves maintenance on when the smoke fails and says how to turn it off" '[ "$status" -ne 0 ] && [ -f "$MAINTENANCE_DIR/ON" ] && grep -q "maintenance.sh off" "$output"'
+new_scenario rollback-maintenance-owned-by-operator
+mkdir -p "$MAINTENANCE_DIR"
+: > "$MAINTENANCE_DIR/ON"
+run_rollback v1.0.0 --yes
+expect "rollback respects maintenance turned on by the operator" '[ "$status" -eq 0 ] && [ -f "$MAINTENANCE_DIR/ON" ]'
+new_scenario rollback-restore-maintenance
+echo data > "$scenario/backup.dump"
+run_rollback v1.0.0 --restore "$scenario/backup.dump" --accept-drop-database
+expect "rollback with restore turns maintenance on before dropping the database" '[ "$status" -eq 0 ] && [ ! -e "$MAINTENANCE_DIR/ON" ] && grep -q "Modo mantenimiento prendido" "$output"'
+new_scenario rollback-cancelled-restore
+echo data > "$scenario/backup.dump"
+run_rollback v1.0.0 --restore "$scenario/backup.dump" --yes
+expect "a cancelled restore never turns maintenance on" '[ "$status" -ne 0 ] && [ ! -e "$MAINTENANCE_DIR/ON" ]'
 
 echo
 echo "RESULTADO: $passed OK, $failed fallidos"

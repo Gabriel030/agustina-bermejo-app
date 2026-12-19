@@ -22,7 +22,7 @@ class ScheduledJobFailureAspectTest {
 
     private FailingJob proxied(FailingJob target) {
         AspectJProxyFactory factory = new AspectJProxyFactory(target);
-        factory.addAspect(new ScheduledJobFailureAspect(registry, CLOCK));
+        factory.addAspect(new ScheduledJobFailureAspect(new ScheduledJobFailureCounter(registry), new ScheduledJobRunRecorder(registry, CLOCK)));
         return factory.getProxy();
     }
 

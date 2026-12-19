@@ -6,7 +6,6 @@ export { AUDIT_FETCH_SIZE };
 
 export const WHATSAPP_SETTING_KEY = ['whatsapp-api', 'setting'];
 export const WHATSAPP_TEMPLATES_KEY = ['whatsapp-api', 'templates'];
-export const WHATSAPP_MESSAGE_TEMPLATES_KEY = ['message-templates', 'WHATSAPP_API'];
 const WHATSAPP_URL = '/institute-settings/notifications/whatsapp';
 
 export function useWhatsAppSetting() {
@@ -15,14 +14,6 @@ export function useWhatsAppSetting() {
 
 export function useWhatsAppTemplateMappings() {
   return useQuery({ queryKey: WHATSAPP_TEMPLATES_KEY, queryFn: () => apiFetch(`${WHATSAPP_URL}/templates`), retry: false });
-}
-
-export function useWhatsAppMessageTemplates() {
-  return useQuery({
-    queryKey: WHATSAPP_MESSAGE_TEMPLATES_KEY,
-    queryFn: () => apiFetch('/message-templates?channel=WHATSAPP_API'),
-    retry: false,
-  });
 }
 
 export function useWhatsAppAudit() {
@@ -42,6 +33,17 @@ export function useChangeWhatsAppSetting() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: WHATSAPP_SETTING_KEY });
       queryClient.invalidateQueries({ queryKey: INSTITUTE_SETTINGS_AUDIT_KEY });
+    },
+  });
+}
+
+export function useChangeWhatsAppDailyLimit() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    meta: { handlesOwnError: true },
+    mutationFn: (request) => apiFetch(`${WHATSAPP_URL}/daily-limit`, { method: 'PUT', body: JSON.stringify(request) }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: WHATSAPP_SETTING_KEY });
     },
   });
 }

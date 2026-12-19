@@ -20,6 +20,7 @@ Punto de entrada: [README.md](../README.md) (qué es, cómo levantarlo) y [CLAUD
 | [overload-protection.md](context/overload-protection.md) | Rate limit, IP real detrás de proxy, timeouts, pool, circuit breakers, bulkhead, límites de entrada y dead letter de la cola de eventos | vigente |
 | [testing.md](context/testing.md) | Mapa de herramientas de test y criterio de qué test escribir | vigente |
 | [debugging.md](context/debugging.md) | Correr todo local y resolver arranques fallidos | vigente |
+| [ci-costos.md](context/ci-costos.md) | Minutos facturables del CI por job, fórmula mensual y tope de gasto | vigente |
 | [workflow.md](context/workflow.md) | Git, CI local, commits, PRs, migraciones y backport | vigente |
 | [test-users.md](context/test-users.md) | Usuarios de prueba y con cuál probar cada flujo | vigente |
 | [specs.md](context/specs.md) | Dónde viven las specs y el roadmap (Obsidian) | vigente |
@@ -134,6 +135,7 @@ El resto de la carpeta son artefactos generados, sin documento `.md`: `component
 | [billing/decision-registry.md](billing/decision-registry.md) | Registro de decisiones D-xxx; entrada obligatoria de specs y tests de billing | vigente (lo valida `BillingDecisionRegistryTest`) |
 | [billing/policy-catalog.md](billing/policy-catalog.md) | Catálogo de validaciones de facturación | generado (`PolicyCatalogTest`) |
 | [billing/mutation-exclusions.md](billing/mutation-exclusions.md) | Mutantes equivalentes excluidos de PIT | vigente |
+| [billing/e3-phase6-ui-corrections.md](billing/e3-phase6-ui-corrections.md) | Inventario, paquetes y mockups de las correcciones de UI de facturación (E3 Fase 6) | vigente |
 | [billing/saga-and-reversibility-audit.md](billing/saga-and-reversibility-audit.md) | Auditoría de sagas y reversibilidad de billing: inventario, matriz de reversas, brechas, plan y decisiones del dueño (E58 A) | vigente |
 | [billing/mirror-mode-endpoint-classification.md](billing/mirror-mode-endpoint-classification.md) | Qué endpoints de billing sirven en MIRROR (lecturas) y cuáles solo en FULL (escrituras) | vigente (lo valida `BillingEndpointModeClassificationTest`) |
 | [billing/reversal-ui-verification.md](billing/reversal-ui-verification.md) | Verificación por pantalla de las reversas de billing: botón, rol y efecto por operación, y brechas (E58 V) | vigente |
@@ -149,6 +151,7 @@ El resto de la carpeta son artefactos generados, sin documento `.md`: `component
 | Documento | Para qué | Estado |
 |---|---|---|
 | [testing/local-test-log.md](testing/local-test-log.md) | Bitácora de herramientas pesadas que corren solo en local | vigente |
+| [testing/ci-time-audit.md](testing/ci-time-audit.md) | Auditoría de tiempos del CI (E60): dónde se va el tiempo, causas, mejoras y decisiones | vigente |
 
 ## Otros archivos
 

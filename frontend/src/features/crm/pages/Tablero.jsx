@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { Card } from '@/components/Card';
 import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/Skeleton';
@@ -51,7 +52,7 @@ function BoardColumn({ stage, onOpen, basePath }) {
   const headingId = `board-${stage}`;
 
   return (
-    <section aria-labelledby={headingId} className="flex min-w-0 flex-col gap-3 rounded-card border border-border bg-surface p-3">
+    <Card as="section" aria-labelledby={headingId} className="flex min-w-0 flex-col gap-3 p-3">
       <header className="flex items-center justify-between gap-2">
         <h2 id={headingId} className="font-heading text-size-14 font-semibold text-ink">{STAGE_LABEL[stage]}</h2>
         <CountBadge>{list.data ? total : '—'}</CountBadge>
@@ -75,7 +76,7 @@ function BoardColumn({ stage, onOpen, basePath }) {
           <Link to={`${basePath}/crm/interesados?f_stage=${stage}`}>Ver más ({total - items.length})</Link>
         </Button>
       )}
-    </section>
+    </Card>
   );
 }
 

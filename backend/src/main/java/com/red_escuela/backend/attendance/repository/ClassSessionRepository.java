@@ -32,6 +32,8 @@ public interface ClassSessionRepository extends JpaRepository<ClassSession, Long
 
     List<ClassSession> findBySubjectSectionId(Long subjectSectionId);
 
+    List<ClassSession> findBySubjectSectionIdIn(java.util.Collection<Long> subjectSectionIds);
+
     List<ClassSession> findByCourseSubjectSectionId(Long courseSubjectSectionId);
 
     @EntityGraph(attributePaths = {"createdBy", "createdBy.person"})

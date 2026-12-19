@@ -31,6 +31,7 @@ class PermissionGateCoverageTest {
 
     private static final Set<String> CONTROLLERS_FIXED_BY_ROLE = Set.of(
             ROOT + ".platform.controller.PlatformAuditLogController",
+            ROOT + ".platform.controller.PlatformEventDeadLetterController",
             ROOT + ".platform.controller.PlatformFeatureController",
             ROOT + ".platform.controller.PlatformInstituteController",
             ROOT + ".platform.controller.PlatformProvisioningController",

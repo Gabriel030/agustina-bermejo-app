@@ -5,6 +5,7 @@ import { describeError } from '@/api/describeError';
 import { Button } from '@/components/ui/button';
 import { useAcceptLegalDocuments, usePendingLegalAcceptances } from '@/features/identity/hooks/useLegal';
 import { formatLegalDate, LEGAL_DOCUMENT_LABEL } from '@/features/identity/lib/legalDocuments';
+import { FieldError } from '@/components/FieldError';
 
 export function LegalNoticeBanner() {
   const { usuario } = useAuth();
@@ -47,9 +48,9 @@ export function LegalNoticeBanner() {
           .
         </p>
         {accept.isError && (
-          <p role="alert" className="mt-1 text-size-12-5 font-medium text-danger">
+          <FieldError className="mt-1 font-medium">
             {describeError(accept.error).message}
-          </p>
+          </FieldError>
         )}
       </div>
       <div className="flex flex-wrap gap-2">

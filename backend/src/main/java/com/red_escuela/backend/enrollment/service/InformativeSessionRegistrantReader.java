@@ -12,6 +12,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.nio.charset.StandardCharsets;
+import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Map;
@@ -27,13 +28,16 @@ public class InformativeSessionRegistrantReader {
     private final InformativeSessionFinder informativeSessionFinder;
     private final InformativeSessionRegistrationRepository registrationRepository;
     private final PersonContactFinder personContactFinder;
+    private final RegistrantEmailResendCooldown resendCooldown;
 
     public InformativeSessionRegistrantReader(InformativeSessionFinder informativeSessionFinder,
                                               InformativeSessionRegistrationRepository registrationRepository,
-                                              PersonContactFinder personContactFinder) {
+                                              PersonContactFinder personContactFinder,
+                                              RegistrantEmailResendCooldown resendCooldown) {
         this.informativeSessionFinder = informativeSessionFinder;
         this.registrationRepository = registrationRepository;
         this.personContactFinder = personContactFinder;
+        this.resendCooldown = resendCooldown;
     }
 
     public List<InformativeSessionRegistrantResponse> list(Long sessionId) {
@@ -41,7 +45,11 @@ public class InformativeSessionRegistrantReader {
         List<InformativeSessionRegistration> registrations = registrationRepository.findBySessionIdOrderByCreatedAtAscIdAsc(sessionId);
         Map<Long, PersonContactSummary> contacts = personContactFinder.findContactSummariesByPersonIdIn(
                 registrations.stream().map(InformativeSessionRegistration::getPersonId).toList());
-        return registrations.stream().map(registration -> toResponse(registration, contacts.get(registration.getPersonId()))).toList();
+        Map<Long, LocalDateTime> pendingResends = resendCooldown.pendingByPersonId(
+                registrations.stream().map(InformativeSessionRegistration::getPersonId).toList());
+        return registrations.stream()
+                .map(registration -> toResponse(registration, contacts.get(registration.getPersonId()), pendingResends))
+                .toList();
     }
 
     public InformativeSessionRegistrantsExport export(Long sessionId) {
@@ -52,9 +60,12 @@ public class InformativeSessionRegistrantReader {
         return new InformativeSessionRegistrantsExport(filename, csv.toString().getBytes(StandardCharsets.UTF_8));
     }
 
-    private InformativeSessionRegistrantResponse toResponse(InformativeSessionRegistration registration, PersonContactSummary contact) {
-        return new InformativeSessionRegistrantResponse(contact == null ? "" : contact.displayName(),
-                contact == null || contact.email() == null ? "" : contact.email(), registration.getCreatedAt());
+    private InformativeSessionRegistrantResponse toResponse(InformativeSessionRegistration registration, PersonContactSummary contact,
+                                                            Map<Long, LocalDateTime> pendingResends) {
+        boolean emailVerified = contact == null || contact.emailVerified();
+        return new InformativeSessionRegistrantResponse(registration.getId(), contact == null ? "" : contact.displayName(),
+                contact == null || contact.email() == null ? "" : contact.email(), registration.getCreatedAt(), emailVerified,
+                emailVerified ? null : pendingResends.get(registration.getPersonId()));
     }
 
     private String cell(String value) {

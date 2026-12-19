@@ -1,6 +1,7 @@
 import { CircleAlert, Eye, EyeOff } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { FieldError } from '@/components/FieldError';
 
 export function ActivationPasswordField({ id, label, value, onChange, onBlur, error, hint, disabled, visible, onToggleVisible, inputRef }) {
   const describedBy = [hint ? `${id}-hint` : null, error ? `${id}-error` : null].filter(Boolean).join(' ') || undefined;
@@ -44,10 +45,10 @@ export function ActivationPasswordField({ id, label, value, onChange, onBlur, er
         </span>
       )}
       {error && (
-        <p id={`${id}-error`} role="alert" className="flex items-start gap-1.5 text-size-12-5 font-semibold text-danger">
+        <FieldError id={`${id}-error`} className="flex items-start gap-1.5 font-semibold">
           <CircleAlert size={14} className="mt-px shrink-0" aria-hidden="true" />
           {error}
-        </p>
+        </FieldError>
       )}
     </div>
   );

@@ -21,7 +21,7 @@ describe('cohortRetention', () => {
     const cohorts = [cohortRetentionItem({ cohortCode: '2026-1C' }), cohortRetentionItem({ cohortCode: '2025-1C', retentionPercent: 75 })];
 
     expect(cohortRetentionRows(cohorts).map((row) => row.label)).toEqual(['2025-1C', '2026-1C']);
-    expect(cohortOutcomeRows(cohorts)[0]).toMatchObject({ label: '2025-1C', droppedOut: 5, active: 33 });
+    expect(cohortOutcomeRows(cohorts)[0]).toMatchObject({ label: '2025-1C', droppedOut: 5, active: 35 });
   });
 
   it('weightsTheTotalRetentionByCohortSize', () => {

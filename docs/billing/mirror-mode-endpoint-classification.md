@@ -13,7 +13,7 @@ Billing tiene tres modos (`BillingMode`): `OFF`, `MIRROR` y `FULL`. Con `OFF` to
 
 - Lectura (`READ`): todo `GET`, y los `POST` de vista previa, validación o simulación que no persisten (verificado en el servicio: transacción de solo lectura o ninguna escritura).
 - Escritura (`WRITE`): todo `POST`/`PUT`/`PATCH`/`DELETE` que factura, cobra, emite, aprueba, descarta, corrige, reembolsa, genera corridas, otorga descuentos, registra pagos o modifica configuración.
-- Excepción (`EXCEPTION_OFF`): el webhook de Mercado Pago, disponible siempre.
+- Excepción (`EXCEPTION_OFF`): el webhook de Mercado Pago, disponible siempre, y la marca «Paga por fuera» (D-564), que se lee, se marca y se quita con la facturación apagada o en espejo; con `FULL` marcar y quitar responden 404 por la regla del propio caso de uso.
 
 `BillingEndpointModeClassificationTest` falla si un endpoint de billing no figura en esta tabla, si la tabla tiene filas de endpoints que no existen, o si la anotación del método no coincide con la clasificación.
 
@@ -110,6 +110,10 @@ Billing tiene tres modos (`BillingMode`): `OFF`, `MIRROR` y `FULL`. Con `OFF` to
 | MonthlyInvoiceRunController | discardDraftInvoices | POST | `/monthly-invoice-runs/{monthlyRunId}/draft-invoices/discards` | WRITE | Descarta borradores de una corrida en revisión |
 | MonthlyInvoiceSimulationController | simulateMonthlyInvoices | POST | `/monthly-invoice-runs/simulations` | WRITE | Persiste una corrida de simulación (borra la anterior del período) aunque no emite facturas; igual que MonthlyInvoiceSimulationJob, que es FULL |
 | MpWebhookController | webhook | POST | `/payments/mp-webhook` | EXCEPTION_OFF | Webhook de Mercado Pago: disponible en cualquier modo, guarda el evento crudo (PR 468) |
+| MirrorExternalPayerController | overview | GET | `/students/{studentId}/mirror-external-payer` | EXCEPTION_OFF | Historial de la marca: solo Director, Subdirector y Administrativo, disponible con facturación apagada o en espejo (D-564) |
+| MirrorExternalPayerController | status | GET | `/students/{studentId}/mirror-external-payer/status` | EXCEPTION_OFF | Píldora «Paga por fuera» que ve también el Preceptor, sin motivo ni historial (D-564) |
+| MirrorExternalPayerController | mark | PUT | `/students/{studentId}/mirror-external-payer` | EXCEPTION_OFF | Marcar al alumno: se acepta en OFF y MIRROR, nunca en FULL (D-564) |
+| MirrorExternalPayerController | unmark | DELETE | `/students/{studentId}/mirror-external-payer/{markId}` | EXCEPTION_OFF | Quitar la marca: se acepta en OFF y MIRROR, nunca en FULL (D-564) |
 | OverdueContactListController | list | GET | `/collection-reminders/contact-list` | READ | Lectura |
 | PaymentGatewayConfigController | getConfig | GET | `/payment-config` | READ | Lectura |
 | PaymentGatewayConfigController | updateConfig | PUT | `/payment-config` | WRITE | Configuración: actualiza la pasarela de cobro o su QR |

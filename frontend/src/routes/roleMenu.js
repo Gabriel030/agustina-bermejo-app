@@ -1,11 +1,13 @@
-import { UsersRound, Calculator, UserRoundCheck, PenLine, Megaphone, History, BadgeDollarSign, BellRing, BookMarked, BookOpen, CalendarCheck, CalendarClock, CalendarDays, CalendarRange, CheckCircle2, ClipboardCheck, ClipboardList, CreditCard, FileCheck2, FileChartColumn, FileSignature, FileText, GraduationCap, Home, LayoutGrid, Receipt, ShieldAlert, ShieldCheck, Tag, UserCog, UserPlus, Users, BarChart2, Puzzle, SlidersHorizontal, Wallet, ScrollText, Upload, ListOrdered, DatabaseBackup, KeyRound, Award, FileKey, MailPlus, MessageCircle, TriangleAlert, Contact, ListChecks, HandCoins, MessageSquareText, Building2, Newspaper } from 'lucide-react';
+import { DoorOpen, Siren, UsersRound, Calculator, UserRoundCheck, PenLine, Megaphone, History, BadgeDollarSign, BellRing, BookMarked, BookOpen, CalendarCheck, CalendarClock, CalendarDays, CalendarRange, CheckCircle2, ClipboardCheck, ClipboardList, CreditCard, FileCheck2, FileChartColumn, FileSignature, FileText, GraduationCap, Home, LayoutGrid, Receipt, ShieldAlert, ShieldCheck, Tag, UserCog, UserPlus, Users, BarChart2, Puzzle, SlidersHorizontal, Wallet, ScrollText, Upload, ListOrdered, DatabaseBackup, KeyRound, Award, FileKey, MailPlus, MessageCircle, TriangleAlert, Contact, ListChecks, HandCoins, MessageSquareText, Building2, Newspaper, Clock } from 'lucide-react';
 
 const inicio = { slug: 'inicio', label: 'Inicio', icon: Home };
 const alumnos = { slug: 'alumnos', label: 'Alumnos', icon: Users };
 const personal = { slug: 'personal', label: 'Personal', icon: UserCog };
 const solicitudes = { slug: 'solicitudes-de-asistencia', label: 'Solicitudes de asistencia', icon: CalendarCheck };
 const cohortRetention = { slug: 'analitica/retencion-por-cohorte', label: 'Retención por cohorte', icon: UsersRound };
+const combinedRisk = { slug: 'analitica/riesgo-combinado', label: 'Riesgo combinado', icon: Siren };
 const atRiskAttendance = { slug: 'asistencia/en-riesgo', label: 'Alumnos en riesgo', icon: TriangleAlert };
+const aulas = { slug: 'aulas', label: 'Aulas', icon: DoorOpen };
 const periodos = { slug: 'periodos', label: 'Períodos', icon: CalendarRange };
 const academicManagement = { slug: 'gestion-academica', label: 'Gestión académica', icon: BookOpen };
 const billingItems = [
@@ -25,6 +27,7 @@ const financial ={ slug: 'financiero', label: 'Financiero', icon: BarChart2 };
 const certificates = { slug: 'constancias', label: 'Constancias', icon: FileText };
 const debtExceptionCertificates = { slug: 'constancias-por-excepcion', label: 'Emitir por excepción', icon: FileKey };
 const enrollmentApplications = { slug: 'solicitudes-de-ingreso', label: 'Solicitudes de ingreso', icon: UserPlus };
+const shifts = { slug: 'turnos', label: 'Turnos', icon: Clock };
 const informativeSessionsManagement = { slug: 'reuniones-informativas', label: 'Reuniones informativas', icon: CalendarClock };
 const crmSummary = { slug: 'crm/resumen', label: 'Resumen', icon: BarChart2 };
 const crmBoard = { slug: 'crm/tablero', label: 'Tablero', icon: LayoutGrid };
@@ -85,6 +88,7 @@ const administrativeMenu = [
   cohortRetention,
   academicManagement,
   preceptorCoverage,
+  aulas,
   periodos,
   { slug: 'feriados', label: 'Feriados', icon: CalendarDays },
   broadcasts,
@@ -125,10 +129,16 @@ export const ROLE_MENU = {
     { slug: 'mesas-de-examen', label: 'Mesas de examen', icon: FileCheck2 },
     solicitudes,
     atRiskAttendance,
+    aulas,
     periodos,
   ],
   administrativo: administrativeMenu,
-  subdirector: [...administrativeMenu.filter((entry) => entry !== debtExceptionCertificates && entry !== preceptorCoverage), permissions],
+  subdirector: [
+    ...administrativeMenu
+      .filter((entry) => entry !== debtExceptionCertificates && entry !== preceptorCoverage)
+      .flatMap((entry) => (entry === cohortRetention ? [entry, combinedRisk] : [entry])),
+    permissions,
+  ],
   director: [
     inicio,
     alumnos,
@@ -155,6 +165,7 @@ export const ROLE_MENU = {
     solicitudes,
     atRiskAttendance,
     cohortRetention,
+    combinedRisk,
     preceptorCoverage,
     { slug: 'ajustes-del-instituto', label: 'Ajustes del instituto', icon: SlidersHorizontal },
     { slug: 'whatsapp', label: 'WhatsApp', icon: MessageCircle },
@@ -177,7 +188,9 @@ export const ROLE_MENU = {
     certificates,
     debtExceptionCertificates,
     reports,
+    aulas,
     periodos,
+    shifts,
   ],
   platform_admin: [{ ...inicio, hidden: true }, { slug: 'institutos', label: 'Institutos', icon: Building2 }, { slug: 'modulos', label: 'Módulos', icon: Puzzle }, { slug: 'primer-director', label: 'Primer director', icon: UserPlus }, audit, backups],
 };
@@ -209,7 +222,7 @@ const administrativeGroups = [
     id: 'academic',
     label: 'Académico',
     sections: [
-      { id: 'offering', label: 'Oferta y períodos', slugs: ['gestion-academica', 'periodos', 'feriados'] },
+      { id: 'offering', label: 'Oferta y períodos', slugs: ['gestion-academica', 'aulas', 'periodos', 'feriados'] },
       { id: 'coursework', label: 'Cursada', slugs: ['mesas-de-examen', 'cierres-de-comision', 'solicitudes-de-asistencia', 'asistencia/en-riesgo'] },
       { id: 'reports', label: 'Reportes', slugs: ['reportes', 'analitica/retencion-por-cohorte'] },
     ],
@@ -226,6 +239,7 @@ const administrativeGroups = [
   },
 ];
 
+const subdirectorReportsExtra = combinedRisk.slug;
 const subdirectorExcluded = [debtExceptionCertificates.slug, preceptorCoverage.slug];
 
 const subdirectorGraduationSection = {
@@ -239,7 +253,10 @@ const subdirectorGroups = [
     .filter((group) => group.id !== 'graduation')
     .map((group) => {
       if (group.sections) {
-        const sections = group.sections.map((section) => ({ ...section, slugs: section.slugs.filter((slug) => !subdirectorExcluded.includes(slug)) }));
+        const sections = group.sections.map((section) => ({
+          ...section,
+          slugs: section.slugs.filter((slug) => !subdirectorExcluded.includes(slug)).flatMap((slug) => (slug === cohortRetention.slug ? [slug, subdirectorReportsExtra] : [slug])),
+        }));
         if (group.id !== 'academic') return { ...group, sections };
         const reportsIndex = sections.findIndex((section) => section.id === 'reports');
         return { ...group, sections: [...sections.slice(0, reportsIndex), subdirectorGraduationSection, ...sections.slice(reportsIndex)] };
@@ -271,7 +288,7 @@ const preceptorGroups = [
     id: 'academic',
     label: 'Académico',
     sections: [
-      { id: 'offering', label: 'Oferta y períodos', slugs: ['oferta-academica', 'periodos'] },
+      { id: 'offering', label: 'Oferta y períodos', slugs: ['oferta-academica', 'aulas', 'periodos'] },
       { id: 'coursework', label: 'Cursada', slugs: ['mesas-de-examen', 'solicitudes-de-asistencia', 'asistencia/en-riesgo'] },
     ],
   },
@@ -304,9 +321,9 @@ const MENU_GROUPS = {
       id: 'academic',
       label: 'Académico',
       sections: [
-        { id: 'offering', label: 'Oferta', slugs: ['oferta-academica', 'gestion-academica', 'periodos'] },
+        { id: 'offering', label: 'Oferta', slugs: ['oferta-academica', 'gestion-academica', 'aulas', 'periodos', 'turnos'] },
         { id: 'evaluation', label: 'Evaluación', slugs: ['esquemas-evaluacion', 'mesas-de-examen', 'cierres-de-comision', 'solicitudes-de-asistencia'] },
-        { id: 'follow-up', label: 'Seguimiento', slugs: ['asistencia/en-riesgo', 'analitica/retencion-por-cohorte', 'reportes'] },
+        { id: 'follow-up', label: 'Seguimiento', slugs: ['asistencia/en-riesgo', 'analitica/retencion-por-cohorte', 'analitica/riesgo-combinado', 'reportes'] },
       ],
     },
     {

@@ -1,4 +1,4 @@
-import { CircuitOpenError, NetworkError, RateLimitedError } from '@/api/client';
+import { CircuitOpenError, MaintenanceError, NetworkError, RateLimitedError } from '@/api/client';
 
 export const GENERIC_ERROR_MESSAGE = 'Algo salió mal. Probá de nuevo.';
 export const INVALID_CREDENTIALS_MESSAGE = 'Usuario o contraseña incorrectos.';
@@ -24,6 +24,7 @@ export function isGoogleUnavailable(err) {
 
 export function messageForAuthError(err, { fallback = GENERIC_ERROR_MESSAGE, google = false } = {}) {
   if (err instanceof RateLimitedError) return RATE_LIMITED_MESSAGE;
+  if (err instanceof MaintenanceError) return err.message;
   if (google && isGoogleUnavailable(err)) return GOOGLE_UNAVAILABLE_MESSAGE;
   if (err instanceof CircuitOpenError) return SERVICE_UNAVAILABLE_MESSAGE;
   if (err instanceof NetworkError) return NETWORK_MESSAGE;

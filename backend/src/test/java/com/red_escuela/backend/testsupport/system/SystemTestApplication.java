@@ -26,7 +26,7 @@ public final class SystemTestApplication {
         PostgreSQLContainer postgres = startPostgres();
         Runtime.getRuntime().addShutdownHook(new Thread(postgres::stop));
         SpringApplication.from(BackendApplication::main)
-                .with(SystemTestSeedConfiguration.class)
+                .with(SystemTestSeedConfiguration.class, SystemTestE2eSupportConfiguration.class)
                 .run(systemTestArguments(postgres, args));
     }
 

@@ -1,4 +1,12 @@
 groups:
+  - name: agustina-bermejo-heartbeat
+    rules:
+      - alert: Watchdog
+        expr: vector(1)
+        labels: {severity: none}
+        annotations:
+          summary: "Latido: esta alerta siempre esta activa. Si el monitor externo deja de recibirla, Prometheus o Alertmanager o el servidor estan caidos"
+
   - name: agustina-bermejo
     rules:
       - alert: BackendDown
@@ -70,6 +78,13 @@ groups:
         annotations:
           summary: "No hay metricas de backup (el contenedor backup no esta corriendo o nunca hizo un backup)"
 
+      - alert: EventDeadLetterNotEmpty
+        expr: modulith_events_dead_letter{job="backend"} > 0
+        for: 5m
+        labels: {severity: critical}
+        annotations:
+          summary: "Hay eventos en dead-letter: agotaron los reintentos y no se reenvian solos. Revisar GET /platform/event-dead-letters y reenviar con motivo (ADR 0003)"
+
       - alert: BillingInvariantViolated
         expr: billing_invariant_violations > 0
         for: 5m
@@ -83,3 +98,70 @@ groups:
         labels: {severity: warning}
         annotations:
           summary: "No se pudo evaluar la invariante {{ $labels.invariant }} de facturacion en la corrida nocturna"
+
+  - name: agustina-bermejo-jobs
+    rules:
+      - alert: ScheduledJobsMetricsAbsent
+        expr: (up{job="backend"} == 1) unless on() count(scheduled_job_expected_interval_seconds{job="backend"})
+        for: 30m
+        labels: {severity: warning}
+        annotations:
+          summary: "El backend responde pero no publica las metricas de jobs programados (¿version anterior a E59 C1?): las reglas de jobs no pueden evaluar nada"
+
+      - alert: CriticalScheduledJobStale
+        expr: |
+          (time() - scheduled_job_last_success_epoch_seconds{job="backend",exported_job=~"ActivateDueConfigurationVersionsJob|ActivateDuePriceVersionsJob|EmailDeliveryDispatchJob|EventPublicationResubmissionJob|FailedInvoiceRetryJob|MissedBillingRunAlertJob|MissedMonthlyInvoiceRunAlertJob|MonthlyInvoiceIssuanceJob|MpWebhookReceivedEventReprocessingJob|NightlyBillingJob"})
+            > on(exported_job, instance) (1.25 * scheduled_job_expected_interval_seconds{job="backend"} + 900)
+        for: 10m
+        labels: {severity: critical}
+        annotations:
+          summary: "El job critico {{ $labels.exported_job }} no termina bien hace mas de 1,25 veces su intervalo esperado"
+          description: "Tiempo desde la ultima corrida exitosa: {{ $value | humanizeDuration }}. Plata o envios sin procesar: ver docs/deploy/monitoring.md, seccion Jobs."
+
+      - alert: ScheduledJobStale
+        expr: |
+          (time() - scheduled_job_last_success_epoch_seconds{job="backend",exported_job!~"ActivateDueConfigurationVersionsJob|ActivateDuePriceVersionsJob|EmailDeliveryDispatchJob|EventPublicationResubmissionJob|FailedInvoiceRetryJob|MissedBillingRunAlertJob|MissedMonthlyInvoiceRunAlertJob|MonthlyInvoiceIssuanceJob|MpWebhookReceivedEventReprocessingJob|NightlyBillingJob"})
+            > on(exported_job, instance) (1.25 * scheduled_job_expected_interval_seconds{job="backend"} + 900)
+        for: 10m
+        labels: {severity: warning}
+        annotations:
+          summary: "El job {{ $labels.exported_job }} no termina bien hace mas de 1,25 veces su intervalo esperado"
+
+      - alert: CriticalScheduledJobFailing
+        expr: |
+          (increase(scheduled_job_failures_total{job="backend",exported_job=~"ActivateDueConfigurationVersionsJob|ActivateDuePriceVersionsJob|EmailDeliveryDispatchJob|EventPublicationResubmissionJob|FailedInvoiceRetryJob|MissedBillingRunAlertJob|MissedMonthlyInvoiceRunAlertJob|MonthlyInvoiceIssuanceJob|MpWebhookReceivedEventReprocessingJob|NightlyBillingJob"}[10m]) > 0)
+            or (scheduled_job_failures_total{job="backend",exported_job=~"ActivateDueConfigurationVersionsJob|ActivateDuePriceVersionsJob|EmailDeliveryDispatchJob|EventPublicationResubmissionJob|FailedInvoiceRetryJob|MissedBillingRunAlertJob|MissedMonthlyInvoiceRunAlertJob|MonthlyInvoiceIssuanceJob|MpWebhookReceivedEventReprocessingJob|NightlyBillingJob"} unless scheduled_job_failures_total{job="backend",exported_job=~"ActivateDueConfigurationVersionsJob|ActivateDuePriceVersionsJob|EmailDeliveryDispatchJob|EventPublicationResubmissionJob|FailedInvoiceRetryJob|MissedBillingRunAlertJob|MissedMonthlyInvoiceRunAlertJob|MonthlyInvoiceIssuanceJob|MpWebhookReceivedEventReprocessingJob|NightlyBillingJob"} offset 10m)
+        labels: {severity: critical}
+        annotations:
+          summary: "El job critico {{ $labels.exported_job }} fallo ({{ $labels.cause }}) en los ultimos 10 minutos"
+
+      - alert: ScheduledJobFailing
+        expr: |
+          (increase(scheduled_job_failures_total{job="backend",exported_job!~"ActivateDueConfigurationVersionsJob|ActivateDuePriceVersionsJob|EmailDeliveryDispatchJob|EventPublicationResubmissionJob|FailedInvoiceRetryJob|MissedBillingRunAlertJob|MissedMonthlyInvoiceRunAlertJob|MonthlyInvoiceIssuanceJob|MpWebhookReceivedEventReprocessingJob|NightlyBillingJob"}[1h]) > 0)
+            or (scheduled_job_failures_total{job="backend",exported_job!~"ActivateDueConfigurationVersionsJob|ActivateDuePriceVersionsJob|EmailDeliveryDispatchJob|EventPublicationResubmissionJob|FailedInvoiceRetryJob|MissedBillingRunAlertJob|MissedMonthlyInvoiceRunAlertJob|MonthlyInvoiceIssuanceJob|MpWebhookReceivedEventReprocessingJob|NightlyBillingJob"} unless scheduled_job_failures_total{job="backend",exported_job!~"ActivateDueConfigurationVersionsJob|ActivateDuePriceVersionsJob|EmailDeliveryDispatchJob|EventPublicationResubmissionJob|FailedInvoiceRetryJob|MissedBillingRunAlertJob|MissedMonthlyInvoiceRunAlertJob|MonthlyInvoiceIssuanceJob|MpWebhookReceivedEventReprocessingJob|NightlyBillingJob"} offset 1h)
+        labels: {severity: warning}
+        annotations:
+          summary: "El job {{ $labels.exported_job }} fallo ({{ $labels.cause }}) en la ultima hora"
+
+      - alert: ScheduledJobItemsFailing
+        expr: |
+          (increase(scheduled_job_items_total{job="backend",result="failure"}[1h]) > 0)
+            or (scheduled_job_items_total{job="backend",result="failure"} unless scheduled_job_items_total{job="backend",result="failure"} offset 1h)
+        labels: {severity: warning}
+        annotations:
+          summary: "El job {{ $labels.exported_job }} fallo en algunos items en la ultima hora (el job termino bien pero salteo registros)"
+
+      - alert: OutboxOldestPublicationStuck
+        expr: modulith_events_oldest_incomplete_seconds{job="backend"} > 3600
+        for: 15m
+        labels: {severity: warning}
+        annotations:
+          summary: "Hay una publicacion de eventos (outbox) sin completar hace mas de 1 hora: algun consumidor no se recupera"
+          description: "Antiguedad de la mas vieja: {{ $value | humanizeDuration }}. Si pasa a dead-letter avisa EventDeadLetterNotEmpty. Ver el log del backend (publicaciones incompletas) y EventPublicationResubmissionJob."
+
+      - alert: CircuitBreakerOpen
+        expr: resilience_circuitbreaker_state{job="backend"} == 1
+        for: 15m
+        labels: {severity: warning}
+        annotations:
+          summary: "El circuito {{ $labels.name }} esta abierto hace mas de 15 minutos (el proveedor externo no responde: con name=mail no salen mails)"
