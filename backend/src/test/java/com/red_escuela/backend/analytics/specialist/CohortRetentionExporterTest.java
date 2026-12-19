@@ -28,7 +28,7 @@ class CohortRetentionExporterTest {
     @Test
     void theExportIsAuditedAsACsvListingWithTheProgramFilter() {
         when(lister.list(7L)).thenReturn(new CohortRetentionResponse(List.of(new CohortRetentionItemResponse(1, "2025-1C", 7,
-                "Programación", 40, 30, 0, 4, 6, Percentage.ofPoints(new BigDecimal("90")), 34.5, true, false))));
+                "Programación", 40, 30, 0, 4, 6, Percentage.ofPoints(new BigDecimal("90")), 34.5, 33.0, 30.0, 36.0, 3, true, false))));
 
         exporter.export(7L);
 
