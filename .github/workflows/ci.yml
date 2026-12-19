@@ -7,6 +7,8 @@ on:
   pull_request:
     branches: [develop, master]
     types: [opened, synchronize, reopened, ready_for_review]
+  merge_group:
+    types: [checks_requested]
 
 concurrency:
   group: ci-${{ github.ref }}
@@ -31,6 +33,7 @@ jobs:
       run_migration: ${{ steps.changes.outputs.run_migration }}
       run_demo_seed: ${{ steps.changes.outputs.run_demo_seed }}
       run_docs: ${{ steps.changes.outputs.run_docs }}
+      docs_guard: ${{ steps.changes.outputs.docs_guard }}
       deploy: ${{ steps.changes.outputs.deploy }}
       deploy_ops: ${{ steps.changes.outputs.deploy_ops }}
       extra_groups: ${{ steps.changes.outputs.extra_groups }}
@@ -208,7 +211,7 @@ jobs:
           [ "$COVERAGE" = "true" ] && coverage_profile=coverage
           excluded=()
           [ "$RUN_MIGRATION" = "true" ] || excluded+=(migration)
-          [ "$RUN_DOCS" = "true" ] || excluded+=(docs)
+          [ "$RUN_DOCS" = "true" ] || excluded+=(docs architecture)
           if [ "${#excluded[@]}" -eq 0 ]; then
             groups=none
           else
@@ -353,6 +356,39 @@ jobs:
       - name: Run the tests the verifying pull request skipped
         working-directory: backend
         run: ./mvnw -B test "-Dgroups=${{ matrix.group }}" -Dtest.excludedGroups=none -Dsurefire.failIfNoSpecifiedTests=false -Darchunit.freeze.store.default.allowStoreUpdate=false
+
+  docs-guard:
+    runs-on: ubuntu-latest
+    needs: changes
+    if: needs.changes.outputs.docs_guard == 'true'
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Pull the Postgres image in the background
+        run: nohup docker pull -q postgres:16-alpine > "$RUNNER_TEMP/prepull.log" 2>&1 &
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: |
+            21
+
+      - name: Restore the Maven repository
+        uses: actions/cache/restore@v6
+        with:
+          path: |
+            ~/.m2/repository
+            ~/.m2/wrapper
+          key: maven-${{ runner.os }}-${{ hashFiles('backend/pom.xml') }}
+          restore-keys: |
+            maven-${{ runner.os }}-
+
+      - uses: ./.github/actions/prefetch-maven-wrapper
+
+      - name: Run the tests that read the documents
+        working-directory: backend
+        run: ./mvnw -B test -Dtest='DocsIndexTest,ErrorCatalogTest,PolicyCatalogTest,BillingDecisionCoverageTest,BillingDecisionRegistryTest,MutationTestingConfigurationTest,ModuleDocumentationTest,BillingEndpointModeClassificationTest,BillingMirrorEndpointsIT' -Dtest.excludedGroups=none -Dsurefire.failIfNoSpecifiedTests=false -Darchunit.freeze.store.default.allowStoreUpdate=false
 
   test-report:
     runs-on: ubuntu-latest
@@ -521,7 +557,7 @@ jobs:
 
   backend:
     runs-on: ubuntu-latest
-    needs: [changes, backend-tests, backend-extra-tests, backend-contract, test-report, demo-seed]
+    needs: [changes, backend-tests, backend-extra-tests, backend-contract, test-report, demo-seed, docs-guard]
     if: always() && (github.event_name != 'pull_request' || github.event.pull_request.draft == false)
     steps:
       - name: Aggregate the backend results
@@ -533,6 +569,8 @@ jobs:
           CONTRACT: ${{ needs.backend-contract.result }}
           REPORT: ${{ needs.test-report.result }}
           DEMO_SEED: ${{ needs.demo-seed.result }}
+          DOCS_GUARD: ${{ needs.docs-guard.result }}
+          RUN_DOCS_GUARD: ${{ needs.changes.outputs.docs_guard }}
           RUN_DEMO_SEED: ${{ needs.changes.outputs.run_demo_seed }}
           RELEVANT: ${{ needs.changes.outputs.relevant }}
           REUSE: ${{ needs.changes.outputs.reuse_backend }}
@@ -545,6 +583,11 @@ jobs:
           if [ "$RUN_DEMO_SEED" = "true" ] && [ "$DEMO_SEED" != "success" ] && [ "$DEMO_SEED" != "skipped" ]; then
             echo "The demo seed tests (DemoSeedIT, DemoEducationalSeedIT, DemoFullSeedIT) failed: the demo data is broken." | tee -a "$GITHUB_STEP_SUMMARY"
             exit 1
+          fi
+          if [ "$RUN_DOCS_GUARD" = "true" ]; then
+            echo "docs-guard=$DOCS_GUARD"
+            [ "$DOCS_GUARD" = "success" ]
+            exit $?
           fi
           if [ "$RELEVANT" != "true" ]; then
             echo "no backend changes"

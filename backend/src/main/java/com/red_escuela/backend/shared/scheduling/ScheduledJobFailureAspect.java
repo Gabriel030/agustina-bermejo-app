@@ -1,6 +1,5 @@
 package com.red_escuela.backend.shared.scheduling;
 
-import io.micrometer.core.instrument.MeterRegistry;
 import org.aspectj.lang.ProceedingJoinPoint;
 import org.aspectj.lang.annotation.Around;
 import org.aspectj.lang.annotation.Aspect;
@@ -11,7 +10,6 @@ import org.springframework.core.Ordered;
 import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 
-import java.time.Clock;
 import java.time.Duration;
 
 @Aspect
@@ -25,9 +23,9 @@ public class ScheduledJobFailureAspect {
 
     private final ScheduledJobRunRecorder runRecorder;
 
-    public ScheduledJobFailureAspect(MeterRegistry meterRegistry, Clock clock) {
-        this.failureCounter = new ScheduledJobFailureCounter(meterRegistry);
-        this.runRecorder = new ScheduledJobRunRecorder(meterRegistry, clock);
+    public ScheduledJobFailureAspect(ScheduledJobFailureCounter failureCounter, ScheduledJobRunRecorder runRecorder) {
+        this.failureCounter = failureCounter;
+        this.runRecorder = runRecorder;
     }
 
     @Around("@annotation(org.springframework.scheduling.annotation.Scheduled) && @annotation(net.javacrumbs.shedlock.spring.annotation.SchedulerLock)")
