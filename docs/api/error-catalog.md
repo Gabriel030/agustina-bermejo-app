@@ -371,6 +371,10 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `INVITATION_WAVE_NOT_FOUND` | no | `InvitationWaveNotFoundException` | notification |
 | `INVOICE_NOT_FOUND` | no | `InvoiceNotFoundException` | billing |
 | `MESSAGE_TEMPLATE_NOT_FOUND` | no | `MessageTemplateNotFoundException` | notification |
+| `MIRROR_MARKING_UNAVAILABLE` | no | `MirrorMarkingUnavailableException` | billing |
+| `MIRROR_PAYER_ENROLLMENT_NOT_FOUND` | no | `MirrorPayerEnrollmentNotFoundException` | billing |
+| `MIRROR_PAYER_NOT_FOUND` | no | `MirrorPayerNotFoundException` | billing |
+| `MIRROR_PAYER_STUDENT_NOT_FOUND` | no | `MirrorPayerStudentNotFoundException` | billing |
 | `MONTHLY_INVOICE_RUN_ITEM_NOT_FOUND` | no | `MonthlyInvoiceRunItemNotFoundException` | billing |
 | `MONTHLY_INVOICE_RUN_NOT_FOUND` | no | `MonthlyInvoiceRunNotFoundException` | billing |
 | `NEWS_ITEM_NOT_FOUND` | no | `NewsItemNotFoundException` | announcement |
