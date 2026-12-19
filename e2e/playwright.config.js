@@ -1,9 +1,15 @@
 import { defineConfig } from '@playwright/test';
+import os from 'node:os';
+import path from 'node:path';
 
 const backendPort = process.env.E2E_BACKEND_PORT ?? '8090';
 const frontendPort = process.env.E2E_FRONTEND_PORT ?? '4173';
 const backendUrl = `http://localhost:${backendPort}`;
 const frontendUrl = `http://localhost:${frontendPort}`;
+const mailOutbox = process.env.E2E_MAIL_OUTBOX ?? path.join(os.tmpdir(), `ab-e2e-mail-outbox-${backendPort}.jsonl`);
+const databaseFile = process.env.E2E_DATABASE_FILE ?? path.join(os.tmpdir(), `ab-e2e-database-${backendPort}.txt`);
+process.env.E2E_MAIL_OUTBOX = mailOutbox;
+process.env.E2E_DATABASE_FILE = databaseFile;
 
 export default defineConfig({
   testDir: './specs',
@@ -19,6 +25,7 @@ export default defineConfig({
     video: 'retain-on-failure',
     screenshot: 'only-on-failure',
     locale: 'es-AR',
+    launchOptions: process.env.E2E_CHROMIUM_PATH ? { executablePath: process.env.E2E_CHROMIUM_PATH } : {},
   },
   projects: [{ name: 'chromium', use: { browserName: 'chromium' } }],
   webServer: [
@@ -33,6 +40,8 @@ export default defineConfig({
       env: {
         SYSTEM_TEST_BACKEND_PORT: backendPort,
         SYSTEM_TEST_FRONTEND_ORIGIN: frontendUrl,
+        SYSTEM_TEST_MAIL_OUTBOX: mailOutbox,
+        SYSTEM_TEST_DATABASE_FILE: databaseFile,
       },
     },
     {

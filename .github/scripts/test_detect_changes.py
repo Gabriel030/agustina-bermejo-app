@@ -94,6 +94,16 @@ class DetectChangesTest(unittest.TestCase):
         commit_files(self.repo, files, 'change')
         return self.run_script(GITHUB_EVENT_NAME='pull_request', GITHUB_REF='refs/pull/1/merge', PR_BASE_SHA=self.base, PR_BASE_REF='develop')
 
+    def test_pull_request_with_the_ci_full_label_runs_everything_even_if_only_the_frontend_changed(self):
+        self.start_pull_request_branch()
+        commit_files(self.repo, {'frontend/src/App.jsx': 'x'}, 'change')
+        result = self.run_script(GITHUB_EVENT_NAME='pull_request', GITHUB_REF='refs/pull/1/merge', PR_BASE_SHA=self.base, PR_BASE_REF='develop', CI_FULL='true')
+        self.assertEqual(('true', 'true', 'true', 'true', 'true'), (result['relevant'], result['frontend'], result['run_demo_seed'], result['deploy_ops'], result['docs_guard']))
+
+    def test_manual_dispatch_with_ci_full_runs_everything_and_reuses_nothing(self):
+        result = self.run_script(GITHUB_EVENT_NAME='workflow_dispatch', GITHUB_REF='refs/heads/feature', CI_FULL='true')
+        self.assertEqual(('true', 'true', 'true', 'false', 'false'), (result['relevant'], result['frontend'], result['run_demo_seed'], result['reuse_backend'], result['reuse_frontend']))
+
     def test_pull_request_touching_the_demo_catalog_runs_the_demo_seed_job(self):
         result = self.pull_request_changing({'backend/src/main/java/com/red_escuela/backend/demo/DemoCatalog.java': 'x'})
         self.assertEqual('true', result['run_demo_seed'])

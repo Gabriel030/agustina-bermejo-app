@@ -13,7 +13,7 @@ let collecting = null;
 export function describeMutationFailure(error) {
   const { kind, message, requestId } = describeError(error, { fallback: GENERIC_MESSAGE });
   const translated = Boolean(error?.code && ERROR_MESSAGES[error.code]);
-  const known = translated || kind === 'network' || kind === 'circuit' || kind === 'rate-limit';
+  const known = translated || kind === 'network' || kind === 'circuit' || kind === 'rate-limit' || kind === 'maintenance';
   const base = known ? message : GENERIC_MESSAGE;
   return requestId && !translated ? `${base} Código de seguimiento: ${requestId}` : base;
 }
