@@ -19,11 +19,11 @@ public class RegistrantEmailResendTooSoonException extends TooManyRequestsExcept
 
     @Override
     public Duration retryAfter() {
-        return retryAfter;
+        return retryAfter == null ? super.retryAfter() : retryAfter;
     }
 
     @Override
     public Map<String, Object> details() {
-        return Map.of("nextResendAt", nextResendAt.toString());
+        return nextResendAt == null ? Map.of() : Map.of("nextResendAt", nextResendAt.toString());
     }
 }
