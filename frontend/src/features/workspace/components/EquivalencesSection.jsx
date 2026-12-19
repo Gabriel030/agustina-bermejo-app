@@ -152,14 +152,14 @@ function EquivalenceCards({ equivalences, onOpen }) {
   return (
     <ul className="flex flex-col gap-2.5">
       {equivalences.map((equivalence) => (
-        <li key={equivalence.id} className="flex flex-col gap-2 rounded-card border border-border bg-surface p-3 text-size-13">
+        <Card as="li" key={equivalence.id} className="flex flex-col gap-2 p-3 text-size-13">
           <SubjectLabel equivalence={equivalence} />
           <div className="text-ink-soft">
             {equivalence.originSubjectName} · <span className="tabular-nums">{equivalence.resolutionNumber}</span>
           </div>
           <EquivalenceTrail equivalence={equivalence} />
           <DetailButton equivalence={equivalence} onOpen={onOpen} />
-        </li>
+        </Card>
       ))}
     </ul>
   );

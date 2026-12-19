@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { Card } from '@/components/Card';
 import { ArrowRight } from 'lucide-react';
 import { PageContainer } from '@/components/PageContainer';
 import { PageTitle } from '@/components/PageTitle';
@@ -32,12 +33,12 @@ function PendingStrip({ cards }) {
   const visible = cards.filter((card) => card.state === 'ready' || card.state === 'loading');
   if (visible.length === 0) return null;
   return (
-    <section aria-label="Con pendientes" className="flex flex-wrap items-center gap-2 rounded-card border border-border bg-surface p-3">
+    <Card as="section" aria-label="Con pendientes" className="flex flex-wrap items-center gap-2 p-3">
       <h2 className="mr-1 text-size-12 font-bold uppercase tracking-wide text-ink-faint">Con pendientes</h2>
       {visible.map((card) => (
         <PendingChip key={card.id} card={card} />
       ))}
-    </section>
+    </Card>
   );
 }
 

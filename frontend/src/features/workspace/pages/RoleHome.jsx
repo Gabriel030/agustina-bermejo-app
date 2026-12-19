@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { Card } from '@/components/Card';
 import { ArrowRight, Check, CircleCheck } from 'lucide-react';
 import { PageContainer } from '@/components/PageContainer';
 import { Stagger } from '@/components/Stagger';
@@ -18,13 +19,13 @@ function gridItemClass(child) {
 
 function AllClearState() {
   return (
-    <div className="flex flex-col items-center gap-2 rounded-card border border-border bg-surface px-6 py-12 text-center">
+    <Card className="flex flex-col items-center gap-2 px-6 py-12 text-center">
       <span className="grid size-14 place-items-center rounded-full bg-success-bg text-success-ink">
         <Check className="size-7" aria-hidden="true" />
       </span>
       <h2 className="font-heading text-size-16 font-semibold text-ink">Todo al día</h2>
       <p className="text-size-14 text-ink-faint">No tenés nada pendiente hoy.</p>
-    </div>
+    </Card>
   );
 }
 
