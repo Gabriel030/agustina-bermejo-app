@@ -25,6 +25,7 @@ Punto de entrada: [README.md](../README.md) (qué es, cómo levantarlo) y [CLAUD
 | [specs.md](context/specs.md) | Dónde viven las specs y el roadmap (Obsidian) | vigente |
 | [cell.md](context/cell.md) | Célula de agentes: roles, arranque de sesiones, flujo de un ticket, local vs nube | vigente |
 | [criterio-agentes.md](context/criterio-agentes.md) | Trabajo autónomo de agentes y sesiones en la nube: qué se decide solo, cuándo y cómo se pregunta | vigente |
+| [epic-closure-2026-12-19.md](context/epic-closure-2026-12-19.md) | Cierre de épicas viejas (E2, E3, E5, E17, E19, E21 a E24, E26, E27, E52): evidencia, faltantes por tipo y paquetes lanzables | vigente |
 | [cell/decisions.md](cell/decisions.md) | Registro de decisiones de la célula: pendientes para Gabriel y resueltas (lo lee el hook de inicio de sesión) | vigente |
 | [plans/TEMPLATE.md](cell/plans/TEMPLATE.md) | Plantilla de plan de la célula (`docs/cell/plans/<ticket>.md`) | vigente |
 | [handoffs/1643-P7.md](cell/handoffs/1643-P7.md) | Handoff de E34-B P7: hallazgos pendientes de la revisión independiente | vigente |
@@ -134,6 +135,7 @@ El resto de la carpeta son artefactos generados, sin documento `.md`: `component
 | [billing/mutation-exclusions.md](billing/mutation-exclusions.md) | Mutantes equivalentes excluidos de PIT | vigente |
 | [billing/saga-and-reversibility-audit.md](billing/saga-and-reversibility-audit.md) | Auditoría de sagas y reversibilidad de billing: inventario, matriz de reversas, brechas, plan y decisiones del dueño (E58 A) | vigente |
 | [billing/mirror-mode-endpoint-classification.md](billing/mirror-mode-endpoint-classification.md) | Qué endpoints de billing sirven en MIRROR (lecturas) y cuáles solo en FULL (escrituras) | vigente (lo valida `BillingEndpointModeClassificationTest`) |
+| [billing/reversal-ui-verification.md](billing/reversal-ui-verification.md) | Verificación por pantalla de las reversas de billing: botón, rol y efecto por operación, y brechas (E58 V) | vigente |
 
 ## API (`docs/api/`)
 
