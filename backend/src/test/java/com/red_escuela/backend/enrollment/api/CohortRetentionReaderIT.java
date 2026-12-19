@@ -84,8 +84,8 @@ class CohortRetentionReaderIT extends AbstractIntegrationTest {
 
         assertThat(row.enrolled()).isEqualTo(4);
         assertThat(row.graduated()).isEqualTo(1);
-        assertThat(row.droppedOut()).isEqualTo(1);
-        assertThat(row.otherWithdrawn()).isEqualTo(1);
+        assertThat(row.droppedOut()).isEqualTo(2);
+        assertThat(row.otherWithdrawn()).isZero();
         assertThat(row.active()).isEqualTo(1);
         assertThat(row.programId()).isEqualTo(program.getId());
     }
@@ -172,6 +172,20 @@ class CohortRetentionReaderIT extends AbstractIntegrationTest {
         assertThat(row.medianMonthsToGraduation()).isCloseTo(30.0, org.assertj.core.data.Offset.offset(0.3));
         assertThat(row.p25MonthsToGraduation()).isCloseTo(27.0, org.assertj.core.data.Offset.offset(0.3));
         assertThat(row.p75MonthsToGraduation()).isCloseTo(36.0, org.assertj.core.data.Offset.offset(0.3));
+    }
+
+    @Test
+    void funnelCountsEnrollmentsThatStartedCourseworkAndGraduatesCountAsHavingReachedEveryStep() {
+        ProgramCohort cohort = cohortStarting(LocalDate.of(FIRST_CLOSED_YEAR - 1, 3, 1));
+        enroll(cohort, ProgramEnrollmentStatus.ENROLLED, null);
+        attend(enroll(cohort, ProgramEnrollmentStatus.ENROLLED, null), openSection);
+        graduateAfterMonths(cohort, 30);
+
+        CohortRetentionRowView row = onlyRow(cohort);
+
+        assertThat(row.enrolled()).isEqualTo(3);
+        assertThat(row.startedCoursework()).isEqualTo(2);
+        assertThat(row.reachedHalfway()).isEqualTo(1);
     }
 
     @Test

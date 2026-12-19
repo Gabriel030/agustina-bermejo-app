@@ -20,6 +20,7 @@ import { DatosPersonalesTab } from './tabs/DatosPersonalesTab';
 import { AcademicoTab } from './tabs/AcademicoTab';
 import { EvaluacionTab } from './tabs/EvaluacionTab';
 import { FinancieroTab } from './tabs/FinancieroTab';
+import { PaidExternallyPill } from '@/features/identity/components/MirrorExternalPayerCard';
 import { useMyModules } from '@/hooks/useMyModules';
 import { PlanDeEstudioTab } from './tabs/PlanDeEstudioTab';
 
@@ -40,7 +41,11 @@ export function LegajoAlumno() {
   const [activeTab, setActiveTab] = useState(['financiero', 'academico', 'plan-de-estudio'].includes(searchParams.get('view')) ? searchParams.get('view') : 'datos-personales');
   const [enrollmentKey, setEnrollmentKey] = useState(null);
   const { billingEnabled } = useMyModules();
-  const shownTab = activeTab === 'financiero' && !billingEnabled ? 'datos-personales' : activeTab;
+  const { roleBase: activeRoleBase } = useActiveRole();
+  const managesMirrorPayer = ['director', 'subdirector', 'administrativo'].includes(activeRoleBase);
+  const financialTabVisible = billingEnabled || managesMirrorPayer;
+  const markStatusVisible = managesMirrorPayer || activeRoleBase === 'preceptor';
+  const shownTab = activeTab === 'financiero' && !financialTabVisible ? 'datos-personales' : activeTab;
   const [sectionEnrollmentId, setSectionEnrollmentId] = useState(null);
 
   function handleEnrollmentChange(key) {
@@ -97,6 +102,7 @@ export function LegajoAlumno() {
             {legajo.legacyFile && <span>Legajo anterior {legajo.legacyFile}</span>}
             {badge && <StatusPill tone={badge.tone}>{badge.label}</StatusPill>}
             {legajo.minor && <StatusPill tone="accent">Menor de edad</StatusPill>}
+            <PaidExternallyPill studentId={id} enabled={markStatusVisible} />
           </span>
         ) : undefined
       }
@@ -131,7 +137,7 @@ export function LegajoAlumno() {
               <TabsTrigger value="plan-de-estudio">
                 Plan de estudio
               </TabsTrigger>
-              {billingEnabled && (
+              {financialTabVisible && (
                 <TabsTrigger value="financiero">
                   Financiero
                 </TabsTrigger>
@@ -176,7 +182,7 @@ export function LegajoAlumno() {
                 onViewGrades={handleViewGrades}
               />
             </TabsContent>
-            {billingEnabled && (
+            {financialTabVisible && (
               <TabsContent value="financiero" className="mt-4">
                 <FinancieroTab studentId={id} puedeHabilitar={['director', 'administrativo', 'subdirector'].includes(rolBase)} roleBase={rolBase} />
               </TabsContent>

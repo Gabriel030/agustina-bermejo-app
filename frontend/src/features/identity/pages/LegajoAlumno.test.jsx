@@ -36,7 +36,7 @@ describe('LegajoAlumno — load failure', () => {
         return calls === 1 ? new HttpResponse(null, { status: 500 }) : HttpResponse.json(STUDENT);
       }),
       http.get(`${API}/me/modules`, () => HttpResponse.json(myModulesFixture('FULL'))),
-      http.get(`${API}/*`, () => HttpResponse.json([])),
+      http.get(`${API}/students/:id/mirror-external-payer/status`, () => HttpResponse.json({ paidExternally: false })), http.get(`${API}/*`, () => HttpResponse.json([])),
     );
     const user = userEvent.setup();
     renderWithProviders(
@@ -57,7 +57,7 @@ describe('LegajoAlumno — load failure', () => {
   });
 
   it('showsTheStudentNameAsThePageTitleWithDniAndStatusAndTheEnrollAction', async () => {
-    server.use(http.get(`${API}/me/modules`, () => HttpResponse.json(myModulesFixture('FULL'))), http.get(`${API}/students/9`, () => HttpResponse.json(STUDENT)), http.get(`${API}/*`, () => HttpResponse.json([])));
+    server.use(http.get(`${API}/me/modules`, () => HttpResponse.json(myModulesFixture('FULL'))), http.get(`${API}/students/9`, () => HttpResponse.json(STUDENT)), http.get(`${API}/students/:id/mirror-external-payer/status`, () => HttpResponse.json({ paidExternally: false })), http.get(`${API}/*`, () => HttpResponse.json([])));
     renderWithProviders(
       <Routes>
         <Route path="/:rol/alumnos/:id" element={<LegajoAlumno />} />
@@ -73,7 +73,7 @@ describe('LegajoAlumno — load failure', () => {
   });
 
   it('showsNoTitleAndNoEnrollActionForAWithdrawnStudent', async () => {
-    server.use(http.get(`${API}/me/modules`, () => HttpResponse.json(myModulesFixture('FULL'))), http.get(`${API}/students/9`, () => HttpResponse.json({ ...STUDENT, status: 'DELETED' })), http.get(`${API}/*`, () => HttpResponse.json([])));
+    server.use(http.get(`${API}/me/modules`, () => HttpResponse.json(myModulesFixture('FULL'))), http.get(`${API}/students/9`, () => HttpResponse.json({ ...STUDENT, status: 'DELETED' })), http.get(`${API}/students/:id/mirror-external-payer/status`, () => HttpResponse.json({ paidExternally: false })), http.get(`${API}/*`, () => HttpResponse.json([])));
     renderWithProviders(
       <Routes>
         <Route path="/:rol/alumnos/:id" element={<LegajoAlumno />} />
@@ -98,7 +98,7 @@ describe('LegajoAlumno — load failure', () => {
         }),
       ),
       http.get(`${API}/me/modules`, () => HttpResponse.json(myModulesFixture('FULL'))),
-      http.get(`${API}/*`, () => HttpResponse.json([])),
+      http.get(`${API}/students/:id/mirror-external-payer/status`, () => HttpResponse.json({ paidExternally: false })), http.get(`${API}/*`, () => HttpResponse.json([])),
     );
     renderWithProviders(
       <Routes>
@@ -120,7 +120,7 @@ describe('LegajoAlumno — load failure', () => {
     server.use(
       http.get(`${API}/students/9`, () => HttpResponse.json({ ...STUDENT, minor: false })),
       http.get(`${API}/me/modules`, () => HttpResponse.json(myModulesFixture('FULL'))),
-      http.get(`${API}/*`, () => HttpResponse.json([])),
+      http.get(`${API}/students/:id/mirror-external-payer/status`, () => HttpResponse.json({ paidExternally: false })), http.get(`${API}/*`, () => HttpResponse.json([])),
     );
     renderWithProviders(
       <Routes>
@@ -143,7 +143,7 @@ describe('LegajoAlumno — deep links to a tab', () => {
     server.use(
       http.get(`${API}/students/9`, () => HttpResponse.json(STUDENT)),
       http.get(`${API}/me/modules`, () => HttpResponse.json(myModulesFixture('FULL'))),
-      http.get(`${API}/*`, () => HttpResponse.json([])),
+      http.get(`${API}/students/:id/mirror-external-payer/status`, () => HttpResponse.json({ paidExternally: false })), http.get(`${API}/*`, () => HttpResponse.json([])),
     );
     renderWithProviders(
       <Routes>
@@ -159,7 +159,7 @@ describe('LegajoAlumno — deep links to a tab', () => {
     server.use(
       http.get(`${API}/students/9`, () => HttpResponse.json(STUDENT)),
       http.get(`${API}/me/modules`, () => HttpResponse.json(myModulesFixture('OFF'))),
-      http.get(`${API}/*`, () => HttpResponse.json([])),
+      http.get(`${API}/students/:id/mirror-external-payer/status`, () => HttpResponse.json({ paidExternally: false })), http.get(`${API}/*`, () => HttpResponse.json([])),
     );
     renderWithProviders(
       <Routes>
@@ -184,7 +184,7 @@ describe('LegajoAlumno — failed actions', () => {
     server.use(
       http.get(`${API}/students/9`, () => HttpResponse.json(STUDENT)),
       http.get(`${API}/me/modules`, () => HttpResponse.json(myModulesFixture('FULL'))),
-      http.get(`${API}/*`, () => HttpResponse.json([])),
+      http.get(`${API}/students/:id/mirror-external-payer/status`, () => HttpResponse.json({ paidExternally: false })), http.get(`${API}/*`, () => HttpResponse.json([])),
     );
     renderWithProviders(
       <Routes>
@@ -234,7 +234,7 @@ describe('LegajoAlumno — failed actions', () => {
     server.use(
       http.get(`${API}/students/9`, () => HttpResponse.json({ ...STUDENT, status })),
       http.get(`${API}/me/modules`, () => HttpResponse.json(myModulesFixture('FULL'))),
-      http.get(`${API}/*`, () => HttpResponse.json([])),
+      http.get(`${API}/students/:id/mirror-external-payer/status`, () => HttpResponse.json({ paidExternally: false })), http.get(`${API}/*`, () => HttpResponse.json([])),
       http.post(`${API}/students/9/reactivate`, async ({ request }) => {
         body = await request.json();
         status = 'ACTIVE';
@@ -264,7 +264,7 @@ describe('LegajoAlumno — failed actions', () => {
     server.use(
       http.get(`${API}/students/9`, () => HttpResponse.json({ ...STUDENT, status: 'DELETED' })),
       http.get(`${API}/me/modules`, () => HttpResponse.json(myModulesFixture('FULL'))),
-      http.get(`${API}/*`, () => HttpResponse.json([])),
+      http.get(`${API}/students/:id/mirror-external-payer/status`, () => HttpResponse.json({ paidExternally: false })), http.get(`${API}/*`, () => HttpResponse.json([])),
       http.post(`${API}/students/9/reactivate`, () => {
         called = true;
         return new HttpResponse(null, { status: 204 });
@@ -298,7 +298,7 @@ describe('LegajoAlumno — legacy file', () => {
     server.use(
       http.get(`${API}/students/9`, () => HttpResponse.json({ ...STUDENT, legacyFile: 'L-4471' })),
       http.get(`${API}/me/modules`, () => HttpResponse.json(myModulesFixture('FULL'))),
-      http.get(`${API}/*`, () => HttpResponse.json([])),
+      http.get(`${API}/students/:id/mirror-external-payer/status`, () => HttpResponse.json({ paidExternally: false })), http.get(`${API}/*`, () => HttpResponse.json([])),
     );
     renderWithProviders(
       <Routes>
@@ -314,7 +314,7 @@ describe('LegajoAlumno — legacy file', () => {
     server.use(
       http.get(`${API}/students/9`, () => HttpResponse.json(STUDENT)),
       http.get(`${API}/me/modules`, () => HttpResponse.json(myModulesFixture('FULL'))),
-      http.get(`${API}/*`, () => HttpResponse.json([])),
+      http.get(`${API}/students/:id/mirror-external-payer/status`, () => HttpResponse.json({ paidExternally: false })), http.get(`${API}/*`, () => HttpResponse.json([])),
     );
     renderWithProviders(
       <Routes>

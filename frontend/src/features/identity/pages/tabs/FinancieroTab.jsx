@@ -21,6 +21,7 @@ import {
 } from '@/features/identity/hooks/useMatriculaAlumno';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Textarea } from '@/components/ui/textarea';
+import { MirrorExternalPayerCard, PaidExternallyPill } from '@/features/identity/components/MirrorExternalPayerCard';
 
 const ESTADO_MATRICULA = {
   NOT_ISSUED: { label: 'Todavía no emitida', tone: 'neutral' },
@@ -277,15 +278,33 @@ function DebtBlockExceptionsPanel({ studentId }) {
 }
 
 export function FinancieroTab({ studentId, puedeHabilitar = false, roleBase }) {
+  const { billingMode, isLoading } = useMyModules();
+  if (isLoading) {
+    return <Skeleton rows={3} />;
+  }
   if (!puedeHabilitar) {
     return (
-      <div className="flex min-h-[200px] items-center justify-center text-size-13 text-ink-faint">
-        Disponible próximamente
+      <div className="flex flex-col gap-4">
+        <section aria-label="Situación de pago" className="flex flex-col gap-1.5 rounded-card border border-border p-4">
+          <h3 className="text-size-12 font-bold uppercase tracking-widest text-ink-faint">Situación de pago</h3>
+          <div className="flex flex-wrap items-center gap-2">
+            <PaidExternallyPill studentId={studentId} />
+          </div>
+        </section>
+        <div className="flex min-h-[120px] items-center justify-center text-size-13 text-ink-faint">Disponible próximamente</div>
+      </div>
+    );
+  }
+  if (billingMode === 'OFF') {
+    return (
+      <div className="flex flex-col gap-4">
+        <MirrorExternalPayerCard studentId={studentId} />
       </div>
     );
   }
   return (
     <div className="flex flex-col gap-6">
+      <MirrorExternalPayerCard studentId={studentId} />
       <EnrollmentFinance studentId={studentId} roleBase={roleBase} />
       <DebtBlockExceptionsPanel studentId={studentId} />
       <RefundsSection studentId={studentId} />

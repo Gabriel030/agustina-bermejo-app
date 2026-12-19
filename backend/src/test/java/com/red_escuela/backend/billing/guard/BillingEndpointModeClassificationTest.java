@@ -24,6 +24,11 @@ import static org.assertj.core.api.Assertions.assertThat;
 class BillingEndpointModeClassificationTest {
 
     private static final String WEBHOOK_KEY = "MpWebhookController.webhook POST /payments/mp-webhook";
+    private static final List<String> MIRROR_MARKING_KEYS = List.of(
+            "MirrorExternalPayerController.overview GET /students/{studentId}/mirror-external-payer",
+            "MirrorExternalPayerController.status GET /students/{studentId}/mirror-external-payer/status",
+            "MirrorExternalPayerController.mark PUT /students/{studentId}/mirror-external-payer",
+            "MirrorExternalPayerController.unmark DELETE /students/{studentId}/mirror-external-payer/{markId}");
 
     private record Endpoint(String controller, String method, String verb, String route, boolean classAnnotatedForBilling,
                             RequiresModule methodRequirement) {
@@ -76,10 +81,11 @@ class BillingEndpointModeClassificationTest {
     }
 
     @Test
-    void getEndpointsAreAlwaysReadsAndTheWebhookIsTheOnlyException() throws IOException {
+    void getEndpointsAreAlwaysReadsAndOnlyTheWebhookAndTheMirrorMarkingAreExceptions() throws IOException {
         Map<String, BillingEndpointClassificationFile.Classification> classified = BillingEndpointClassificationFile.read();
         List<String> getsNotRead = classified.entrySet().stream()
                 .filter(entry -> entry.getKey().contains(" GET "))
+                .filter(entry -> !MIRROR_MARKING_KEYS.contains(entry.getKey()))
                 .filter(entry -> entry.getValue() != BillingEndpointClassificationFile.Classification.READ)
                 .map(Map.Entry::getKey)
                 .toList();
@@ -89,7 +95,8 @@ class BillingEndpointModeClassificationTest {
                 .toList();
 
         assertThat(getsNotRead).isEmpty();
-        assertThat(exceptions).containsExactly(WEBHOOK_KEY);
+        assertThat(exceptions).containsExactlyInAnyOrder(WEBHOOK_KEY, MIRROR_MARKING_KEYS.get(0), MIRROR_MARKING_KEYS.get(1),
+                MIRROR_MARKING_KEYS.get(2), MIRROR_MARKING_KEYS.get(3));
     }
 
     @Test

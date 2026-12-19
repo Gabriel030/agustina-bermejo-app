@@ -27,7 +27,7 @@ function renderAs(role, record = STUDENT) {
   server.use(
     http.get(`${API}/students/9`, () => HttpResponse.json(record)),
     http.get(`${API}/me/modules`, () => HttpResponse.json(myModulesFixture('FULL'))),
-    http.get(`${API}/*`, () => HttpResponse.json([])),
+    http.get(`${API}/students/:id/mirror-external-payer/status`, () => HttpResponse.json({ paidExternally: false })), http.get(`${API}/*`, () => HttpResponse.json([])),
   );
   renderWithProviders(
     <Routes>
