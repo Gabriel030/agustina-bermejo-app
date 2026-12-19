@@ -177,6 +177,33 @@ class InvoiceCancellationIT extends AbstractInvoiceCancellationIT {
     }
 
     @Test
+    @Tag("D-165")
+    @Tag("D-253")
+    void aDecidedCancellationRequestCannotBeDecidedAgainAndTheInvoiceIsNotCancelledTwice() throws Exception {
+        BillingInvariantChecker invariants = BillingInvariantChecker.startingNow(jdbc);
+        Scenario approved = unpaidInvoice("80000.00");
+        Scenario rejected = unpaidInvoice("80000.00");
+        Staff administrative = newStaff("ADMINISTRATIVO");
+        Staff director = newStaff("DIRECTOR");
+        long approvedId = pendingRequestId(requestCancellation(approved.invoiceId(), administrative, cancellationBody("CANCELLATION", "Baja"), 202));
+        long rejectedId = pendingRequestId(requestCancellation(rejected.invoiceId(), administrative, cancellationBody("CANCELLATION", "Baja"), 202));
+        decide("approve", approvedId, director, 200);
+        decide("reject", rejectedId, director, 200);
+
+        decide("reject", approvedId, director, 409);
+        decide("withdraw", approvedId, administrative, 409);
+        decide("approve", rejectedId, director, 409);
+        decide("reject", rejectedId, director, 409);
+        requestCancellation(approved.invoiceId(), director, cancellationBody("CANCELLATION", "Baja"), 409);
+
+        assertThat(creditNoteCountOf(approved.invoiceId())).isEqualTo(1L);
+        assertThat(paymentStatusOf(approved.invoiceId())).isEqualTo("CANCELLED");
+        assertThat(creditNoteCountOf(rejected.invoiceId())).isZero();
+        assertThat(paymentStatusOf(rejected.invoiceId())).isEqualTo("PENDING");
+        invariants.assertAllBillingInvariantsHold();
+    }
+
+    @Test
     @Tag("B2-09")
     void approvalCancelsAndRejectionOrWithdrawalLeaveNoTrace() throws Exception {
         BillingInvariantChecker invariants = BillingInvariantChecker.startingNow(jdbc);
