@@ -9,7 +9,7 @@ last_review: 2026-12-05
 
 ## Para qué sirve
 
-Para decidir si los avisos masivos también salen por WhatsApp, además del correo. Desde la misma pantalla ves el tope diario, las plantillas y el historial de cambios.
+Para decidir si los avisos masivos también salen por WhatsApp, además del correo. Desde la misma pantalla ves y, si sos director, cambiás el tope diario (de 1 a 1000, con motivo), y ves las plantillas con su uso y el historial de cambios.
 
 ## Quién puede
 

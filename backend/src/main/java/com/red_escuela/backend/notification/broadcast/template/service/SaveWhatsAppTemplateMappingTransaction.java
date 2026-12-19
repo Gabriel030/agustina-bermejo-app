@@ -1,6 +1,7 @@
 package com.red_escuela.backend.notification.broadcast.template.service;
 
 import com.red_escuela.backend.notification.broadcast.template.domain.TemplateVariableCatalog;
+import com.red_escuela.backend.notification.broadcast.template.domain.WhatsAppTemplateUsage;
 import com.red_escuela.backend.notification.broadcast.template.dto.WhatsAppTemplateMappingRequest;
 import com.red_escuela.backend.notification.broadcast.template.dto.WhatsAppTemplateMappingResponse;
 import com.red_escuela.backend.notification.broadcast.template.entity.WhatsAppTemplateMapping;
@@ -43,6 +44,7 @@ public class SaveWhatsAppTemplateMappingTransaction {
                 .providerTemplateName(request.providerTemplateName())
                 .languageCode(request.languageCode())
                 .status(request.status())
+                .usage(request.usage() == null ? WhatsAppTemplateUsage.INSTITUTIONAL : request.usage())
                 .variableOrder(List.copyOf(request.variableOrder()))
                 .updatedBy(actorPersonId)
                 .updatedAt(clock.instant())
@@ -57,6 +59,9 @@ public class SaveWhatsAppTemplateMappingTransaction {
         mapping.setProviderTemplateName(request.providerTemplateName());
         mapping.setLanguageCode(request.languageCode());
         mapping.setStatus(request.status());
+        if (request.usage() != null) {
+            mapping.setUsage(request.usage());
+        }
         mapping.setVariableOrder(List.copyOf(request.variableOrder()));
         mapping.setUpdatedBy(actorPersonId);
         mapping.setUpdatedAt(clock.instant());

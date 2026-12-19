@@ -16,8 +16,8 @@ import { WhatsAppApiPage } from './WhatsAppApiPage';
 
 const API = 'http://localhost:8080';
 const SETTING_URL = `${API}/institute-settings/notifications/whatsapp`;
+const LIMIT_URL = `${SETTING_URL}/daily-limit`;
 const TEMPLATES_URL = `${SETTING_URL}/templates`;
-const MESSAGE_TEMPLATES_URL = `${API}/message-templates`;
 const AUDIT_URL = `${API}/institute-settings/audit`;
 
 const auth = vi.hoisted(() => ({ usuario: { roles: ['DIRECTOR'] } }));
@@ -32,21 +32,16 @@ function setting(overrides = {}) {
   return { enabled: false, providerConfigured: true, dailyLimit: 250, pendingRequirements: [], version: 3, ...overrides };
 }
 
-function mapping(id, providerTemplateName, status, messageTemplateId = id) {
-  return { id, providerTemplateName, status, messageTemplateId, languageCode: 'es_AR', variableOrder: [], updatedAt: '2026-12-01T10:00:00', updatedBy: 1 };
+function mapping(id, providerTemplateName, status, usage) {
+  return { id, providerTemplateName, status, usage, messageTemplateId: id, languageCode: 'es_AR', variableOrder: [], updatedAt: '2026-12-01T10:00:00', updatedBy: 1 };
 }
 
 const MAPPINGS = [
-  mapping(1, 'aviso_mora_v2', 'APPROVED'),
-  mapping(2, 'recordatorio_cuota', 'APPROVED'),
-  mapping(3, 'convocatoria_reunion', 'PENDING'),
-  mapping(41, 'promo_inscripcion', 'REJECTED'),
-];
-
-const MESSAGE_TEMPLATES = [
-  { id: 1, name: 'Aviso de mora', active: true, bodyText: 'x', category: 'INSTITUTIONAL', channel: 'WHATSAPP_API', subject: '', updatedAt: '2026-12-01T10:00:00' },
-  { id: 2, name: 'Recordatorio de cuota', active: true, bodyText: 'x', category: 'INSTITUTIONAL', channel: 'WHATSAPP_API', subject: '', updatedAt: '2026-12-01T10:00:00' },
-  { id: 3, name: 'Convocatoria a reunión', active: true, bodyText: 'x', category: 'INSTITUTIONAL', channel: 'WHATSAPP_API', subject: '', updatedAt: '2026-12-01T10:00:00' },
+  mapping(1, 'aviso_mora_v2', 'APPROVED', 'COLLECTIONS'),
+  mapping(2, 'recordatorio_cuota', 'APPROVED', 'COLLECTIONS'),
+  mapping(3, 'convocatoria_reunion', 'PENDING', 'ADMISSION'),
+  mapping(41, 'promo_inscripcion', 'REJECTED', 'INSTITUTIONAL'),
+  mapping(42, 'plan_de_estudios', 'APPROVED', 'ACADEMIC'),
 ];
 
 const actor = { id: 1, fullName: 'Marta Gómez' };
@@ -65,7 +60,6 @@ function serve({ current = setting(), mappings = MAPPINGS, audit = AUDIT } = {})
   server.use(
     http.get(SETTING_URL, () => HttpResponse.json(current)),
     http.get(TEMPLATES_URL, () => HttpResponse.json(mappings)),
-    http.get(MESSAGE_TEMPLATES_URL, () => HttpResponse.json(MESSAGE_TEMPLATES)),
     http.get(AUDIT_URL, () => HttpResponse.json(auditPage(audit))),
   );
 }
@@ -100,8 +94,9 @@ describe('WhatsAppApiPage', () => {
     expect(screen.getByText('Los envíos masivos por WhatsApp están detenidos. El correo sigue igual.')).toBeInTheDocument();
     expect(screen.getByText('Tope diario')).toBeInTheDocument();
     expect(screen.getByText('250', { selector: 'div' })).toBeInTheDocument();
-    expect(screen.getByLabelText('Cambiar tope')).toBeDisabled();
-    expect(await screen.findByText('2 de 4')).toBeInTheDocument();
+    expect(screen.getByLabelText('Cambiar tope')).toBeEnabled();
+    expect(screen.getByLabelText('Cambiar tope')).toHaveValue('250');
+    expect(await screen.findByText('3 de 5')).toBeInTheDocument();
     expect(screen.getByText('Listas para enviar')).toBeInTheDocument();
   });
 
@@ -123,12 +118,14 @@ describe('WhatsAppApiPage', () => {
 
     const table = await screen.findByRole('table');
     expect(within(table).getByText('aviso_mora_v2')).toBeInTheDocument();
-    expect(within(table).getAllByText('Institucional')).toHaveLength(3);
-    expect(within(table).getByText('Sin dato')).toBeInTheDocument();
-    expect(within(table).getAllByText('es_AR')).toHaveLength(4);
+    expect(within(table).getAllByText('Cobranza')).toHaveLength(2);
+    expect(within(table).getByText('Admisión')).toBeInTheDocument();
+    expect(within(table).getByText('Académico')).toBeInTheDocument();
+    expect(within(table).getByText('Institucional')).toBeInTheDocument();
+    expect(within(table).getAllByText('es_AR')).toHaveLength(5);
     expect(within(table).getByText('Estado en Meta')).toBeInTheDocument();
     expect(within(table).getByText('Modificada')).toBeInTheDocument();
-    expect(screen.getByText(/Mostrando 1–4 de 4/)).toBeInTheDocument();
+    expect(screen.getByText(/Mostrando 1–5 de 5/)).toBeInTheDocument();
     expect(within(table).getByText('En revisión')).toBeInTheDocument();
     expect(within(table).getByText('Rechazada')).toBeInTheDocument();
   });
@@ -178,7 +175,7 @@ describe('WhatsAppApiPage', () => {
   });
 
   it('warnsWhenItIsOnWithoutApprovedTemplates', async () => {
-    serve({ current: setting({ enabled: true }), mappings: [mapping(3, 'convocatoria_reunion', 'PENDING')] });
+    serve({ current: setting({ enabled: true }), mappings: [mapping(3, 'convocatoria_reunion', 'PENDING', 'ADMISSION')] });
     renderWithProviders(<WhatsAppApiPage />);
 
     expect(await screen.findByText('Ninguna plantilla aprobada.')).toBeInTheDocument();
@@ -288,6 +285,145 @@ describe('WhatsAppApiPage', () => {
     expect(screen.queryByText('Sin cambios todavía')).not.toBeInTheDocument();
   });
 
+  describe('daily limit', () => {
+    function serveLimit(seen, { failWith } = {}) {
+      let current = setting();
+      server.use(
+        http.get(SETTING_URL, () => HttpResponse.json(current)),
+        http.get(TEMPLATES_URL, () => HttpResponse.json(MAPPINGS)),
+        http.get(AUDIT_URL, () => HttpResponse.json(auditPage(AUDIT))),
+        http.put(LIMIT_URL, async ({ request }) => {
+          if (failWith) return failWith();
+          const body = await request.json();
+          seen.push(body);
+          current = setting({ dailyLimit: body.dailyLimit });
+          return HttpResponse.json(current);
+        }),
+        http.put(SETTING_URL, async ({ request }) => {
+          seen.push(await request.json());
+          current = setting({ ...current, enabled: true });
+          return HttpResponse.json(current);
+        }),
+      );
+    }
+
+    async function typeLimit(user, value) {
+      const field = await screen.findByLabelText('Cambiar tope');
+      await user.clear(field);
+      await user.type(field, value);
+      return field;
+    }
+
+    it('changesTheLimitWithTheTrimmedReasonAndShowsTheNewValue', async () => {
+      const seen = [];
+      serveLimit(seen);
+      const user = userEvent.setup();
+      renderWithProviders(<WhatsAppApiPage />);
+
+      await typeLimit(user, '400');
+      expect(screen.getByText('1 cambio por aplicar')).toBeInTheDocument();
+      await user.click(screen.getByRole('button', { name: 'Revisar cambios' }));
+      const dialog = await screen.findByRole('alertdialog');
+
+      expect(within(dialog).getByText('Cambiar el tope diario')).toBeInTheDocument();
+      expect(within(dialog).getByText('Sube')).toBeInTheDocument();
+      await user.type(within(dialog).getByLabelText('Motivo'), '  Más avisos por la inscripción  ');
+      await user.click(within(dialog).getByRole('button', { name: 'Cambiar tope' }));
+
+      await waitFor(() => expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument());
+      expect(seen).toEqual([{ dailyLimit: 400, reason: 'Más avisos por la inscripción' }]);
+      expect(toast.success).toHaveBeenCalledWith('Tope diario actualizado');
+      await waitFor(() => expect(screen.getByLabelText('Cambiar tope')).toHaveValue('400'));
+      expect(screen.getByText('Sin cambios por aplicar')).toBeInTheDocument();
+    });
+
+    it.each(['0', '1001', '12,5', 'abc', ''])('rejectsTheValue%sAndKeepsTheBarWithoutChanges', async (value) => {
+      serveLimit([]);
+      const user = userEvent.setup();
+      renderWithProviders(<WhatsAppApiPage />);
+
+      const field = await screen.findByLabelText('Cambiar tope');
+      await user.clear(field);
+      if (value) await user.type(field, value);
+
+      expect(screen.getByText('Ingresá un número entero entre 1 y 1000.')).toBeInTheDocument();
+      expect(field).toHaveAttribute('aria-invalid', 'true');
+      expect(screen.getByText('Sin cambios por aplicar')).toBeInTheDocument();
+      await user.click(screen.getByRole('button', { name: 'Revisar cambios' }));
+      expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
+    });
+
+    it('acceptsTheBoundariesOneAndOneThousand', async () => {
+      serveLimit([]);
+      const user = userEvent.setup();
+      renderWithProviders(<WhatsAppApiPage />);
+
+      await typeLimit(user, '1');
+      expect(screen.getByText('1 cambio por aplicar')).toBeInTheDocument();
+      await typeLimit(user, '1000');
+      expect(screen.getByText('1 cambio por aplicar')).toBeInTheDocument();
+      expect(screen.queryByText('Ingresá un número entero entre 1 y 1000.')).not.toBeInTheDocument();
+    });
+
+    it('discardsTheLimitDraft', async () => {
+      serveLimit([]);
+      const user = userEvent.setup();
+      renderWithProviders(<WhatsAppApiPage />);
+
+      const field = await typeLimit(user, '300');
+      await user.click(screen.getByRole('button', { name: 'Descartar' }));
+
+      expect(field).toHaveValue('250');
+      expect(screen.getByText('Sin cambios por aplicar')).toBeInTheDocument();
+    });
+
+    it('appliesTheSwitchAndTheLimitWithOneReason', async () => {
+      const seen = [];
+      serveLimit(seen);
+      const user = userEvent.setup();
+      renderWithProviders(<WhatsAppApiPage />);
+
+      await typeLimit(user, '500');
+      await user.click(screen.getByRole('switch', { name: 'Envío por WhatsApp' }));
+      expect(screen.getByText('2 cambios por aplicar')).toBeInTheDocument();
+      await user.click(screen.getByRole('button', { name: 'Revisar cambios' }));
+      const dialog = await screen.findByRole('alertdialog');
+
+      expect(within(dialog).getByText('Aplicar cambios de WhatsApp')).toBeInTheDocument();
+      await user.type(within(dialog).getByLabelText('Motivo'), 'Arranque del envío');
+      await user.click(within(dialog).getByRole('button', { name: 'Aplicar' }));
+
+      await waitFor(() => expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument());
+      expect(seen).toEqual([{ enabled: true, reason: 'Arranque del envío' }, { dailyLimit: 500, reason: 'Arranque del envío' }]);
+      expect(toast.success).toHaveBeenCalledWith('Cambios de WhatsApp aplicados');
+    });
+
+    it('keepsTheDialogOpenWithTheBackendFailureAndNoGlobalToast', async () => {
+      serveLimit([], { failWith: rejectWith(403, { code: 'FORBIDDEN' }) });
+      const user = userEvent.setup();
+      renderWithProviders(<WhatsAppApiPage />);
+
+      await typeLimit(user, '300');
+      await user.click(screen.getByRole('button', { name: 'Revisar cambios' }));
+      const dialog = await screen.findByRole('alertdialog');
+      await user.type(within(dialog).getByLabelText('Motivo'), 'Motivo válido');
+      await user.click(within(dialog).getByRole('button', { name: 'Cambiar tope' }));
+
+      expect(await within(dialog).findByText('No tenés permiso para cambiar esta configuración. Consultá con Administración.')).toBeInTheDocument();
+      expect(toast.error).not.toHaveBeenCalled();
+      expect(toast.success).not.toHaveBeenCalled();
+    });
+
+    it('showsTheLimitLockedForUsersWhoCannotChangeIt', async () => {
+      auth.usuario = { roles: ['SUBDIRECTOR'] };
+      serve();
+      renderWithProviders(<WhatsAppApiPage />);
+
+      expect(await screen.findByLabelText('Cambiar tope')).toBeDisabled();
+      expect(screen.queryByRole('button', { name: 'Revisar cambios' })).not.toBeInTheDocument();
+    });
+  });
+
   describe('change dialog', () => {
     it('opensWithTheComparisonTheConsequencesAndFocusOnCancel', async () => {
       serve();
@@ -342,7 +478,6 @@ describe('WhatsAppApiPage', () => {
       server.use(
         http.get(SETTING_URL, () => HttpResponse.json(current)),
         http.get(TEMPLATES_URL, () => HttpResponse.json(MAPPINGS)),
-        http.get(MESSAGE_TEMPLATES_URL, () => HttpResponse.json(MESSAGE_TEMPLATES)),
         http.get(AUDIT_URL, () => HttpResponse.json(auditPage(history))),
         http.put(SETTING_URL, async ({ request }) => {
           seen.push(await request.json());
@@ -406,7 +541,6 @@ describe('WhatsAppApiPage', () => {
       server.use(
         http.get(SETTING_URL, () => HttpResponse.json(current)),
         http.get(TEMPLATES_URL, () => HttpResponse.json(MAPPINGS)),
-        http.get(MESSAGE_TEMPLATES_URL, () => HttpResponse.json(MESSAGE_TEMPLATES)),
         http.get(AUDIT_URL, () => HttpResponse.json(auditPage(AUDIT))),
         http.put(SETTING_URL, () => {
           current = setting({ enabled: true, version: 4 });
