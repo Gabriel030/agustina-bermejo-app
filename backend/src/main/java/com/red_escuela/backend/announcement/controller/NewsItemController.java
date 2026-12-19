@@ -1,11 +1,13 @@
 package com.red_escuela.backend.announcement.controller;
 
 import com.red_escuela.backend.announcement.dto.NewsItemResponse;
+import com.red_escuela.backend.announcement.dto.ReorderNewsItemsRequest;
 import com.red_escuela.backend.announcement.dto.SaveNewsItemRequest;
 import com.red_escuela.backend.announcement.usecase.newsitem.CreateNewsItemUseCase;
 import com.red_escuela.backend.announcement.usecase.newsitem.DeleteNewsItemUseCase;
 import com.red_escuela.backend.announcement.usecase.newsitem.ListNewsItemsUseCase;
 import com.red_escuela.backend.announcement.usecase.newsitem.PublishNewsItemUseCase;
+import com.red_escuela.backend.announcement.usecase.newsitem.ReorderNewsItemsUseCase;
 import com.red_escuela.backend.announcement.usecase.newsitem.UpdateNewsItemCommand;
 import com.red_escuela.backend.announcement.usecase.newsitem.UpdateNewsItemUseCase;
 import com.red_escuela.backend.announcement.usecase.newsitem.WithdrawNewsItemUseCase;
@@ -32,16 +34,19 @@ public class NewsItemController {
     private final WithdrawNewsItemUseCase withdrawNewsItem;
     private final DeleteNewsItemUseCase deleteNewsItem;
     private final ListNewsItemsUseCase listNewsItems;
+    private final ReorderNewsItemsUseCase reorderNewsItems;
 
     public NewsItemController(CreateNewsItemUseCase createNewsItem, UpdateNewsItemUseCase updateNewsItem,
                               PublishNewsItemUseCase publishNewsItem, WithdrawNewsItemUseCase withdrawNewsItem,
-                              DeleteNewsItemUseCase deleteNewsItem, ListNewsItemsUseCase listNewsItems) {
+                              DeleteNewsItemUseCase deleteNewsItem, ListNewsItemsUseCase listNewsItems,
+                              ReorderNewsItemsUseCase reorderNewsItems) {
         this.createNewsItem = createNewsItem;
         this.updateNewsItem = updateNewsItem;
         this.publishNewsItem = publishNewsItem;
         this.withdrawNewsItem = withdrawNewsItem;
         this.deleteNewsItem = deleteNewsItem;
         this.listNewsItems = listNewsItems;
+        this.reorderNewsItems = reorderNewsItems;
     }
 
     @GetMapping("/news-items")
@@ -55,6 +60,12 @@ public class NewsItemController {
     @RequiresPermission(code = "news.manage")
     public NewsItemResponse create(@Valid @RequestBody SaveNewsItemRequest request) {
         return createNewsItem.create(request);
+    }
+
+    @PutMapping("/news-items/order")
+    @RequiresPermission(code = "news.manage")
+    public List<NewsItemResponse> reorder(@Valid @RequestBody ReorderNewsItemsRequest request) {
+        return reorderNewsItems.reorder(request);
     }
 
     @PutMapping("/news-items/{id}")

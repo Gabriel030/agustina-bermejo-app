@@ -110,7 +110,7 @@ describe('NewsManagement', () => {
 
     await user.click(screen.getByRole('button', { name: 'Nueva novedad' }));
     const sheet = await screen.findByRole('dialog', { name: 'Nueva novedad' });
-    expect(within(sheet).getByText(/\(opcional\)/)).toBeInTheDocument();
+    expect(within(sheet).getAllByText(/\(opcional\)/).length).toBeGreaterThan(0);
     expect(sheet.textContent).not.toContain('*');
     await user.type(within(sheet).getByLabelText('Enlace (opcional)'), 'http://inseguro.example');
     await user.click(within(sheet).getByRole('button', { name: 'Guardar borrador' }));
@@ -128,8 +128,80 @@ describe('NewsManagement', () => {
     await user.click(within(sheet).getByRole('button', { name: 'Guardar borrador' }));
 
     await waitFor(() => expect(calls).toHaveLength(1));
-    expect(calls[0].body).toEqual({ title: 'Feria de ciencias', body: 'Sábado a las 10.', linkUrl: '/alumno/calendario' });
+    expect(calls[0].body).toEqual({
+      title: 'Feria de ciencias',
+      body: 'Sábado a las 10.',
+      linkUrl: '/alumno/calendario',
+      visibleFrom: null,
+      visibleUntil: null,
+      audience: ['ALUMNO'],
+    });
     expect(await screen.findByText('Novedad guardada como borrador.')).toBeInTheDocument();
+  });
+
+  it('sends validity dates and the chosen audience, and rejects an end before the start', async () => {
+    const user = userEvent.setup();
+    await loaded();
+    const calls = capture('post', '/news-items', () => HttpResponse.json(newsItem({ id: 9 }), { status: 201 }));
+
+    await user.click(screen.getByRole('button', { name: 'Nueva novedad' }));
+    const sheet = await screen.findByRole('dialog', { name: 'Nueva novedad' });
+    await user.type(within(sheet).getByLabelText('Título'), 'Receso');
+    await user.type(within(sheet).getByLabelText('Texto'), 'Hay receso.');
+    await user.type(within(sheet).getByLabelText(/Visible desde/), '2030-02-01');
+    await user.type(within(sheet).getByLabelText(/Visible hasta/), '2030-01-01');
+    await user.click(within(sheet).getByRole('button', { name: 'Guardar borrador' }));
+    expect(await within(sheet).findByText('La fecha «hasta» no puede ser anterior a «desde».')).toBeInTheDocument();
+    expect(calls).toHaveLength(0);
+
+    await user.clear(within(sheet).getByLabelText(/Visible hasta/));
+    await user.type(within(sheet).getByLabelText(/Visible hasta/), '2030-03-01');
+    await user.click(within(sheet).getByRole('button', { name: 'Docentes' }));
+    await user.click(within(sheet).getByRole('button', { name: 'Guardar borrador' }));
+
+    await waitFor(() => expect(calls).toHaveLength(1));
+    expect(calls[0].body).toMatchObject({ visibleFrom: '2030-02-01', visibleUntil: '2030-03-01', audience: ['ALUMNO', 'DOCENTE'] });
+  });
+
+  it('asks for at least one role before publishing', async () => {
+    const user = userEvent.setup();
+    await loaded();
+    const calls = capture('post', '/news-items', () => HttpResponse.json(newsItem({ id: 9 }), { status: 201 }));
+
+    await user.click(screen.getByRole('button', { name: 'Nueva novedad' }));
+    const sheet = await screen.findByRole('dialog', { name: 'Nueva novedad' });
+    await user.type(within(sheet).getByLabelText('Título'), 'Aviso');
+    await user.type(within(sheet).getByLabelText('Texto'), 'Texto.');
+    await user.click(within(sheet).getByRole('button', { name: 'Alumnos' }));
+    await user.click(within(sheet).getByRole('button', { name: 'Guardar y publicar' }));
+
+    expect(await within(sheet).findByText('Elegí al menos un rol para publicar.')).toBeInTheDocument();
+    expect(calls).toHaveLength(0);
+  });
+
+  it('moves an item down and sends the new order', async () => {
+    const user = userEvent.setup();
+    await loaded();
+    const calls = capture('put', '/news-items/order', () => HttpResponse.json(managedNewsItems));
+
+    await user.click(screen.getByRole('button', { name: 'Bajar Muestra anual de producciones' }));
+
+    await waitFor(() => expect(calls).toHaveLength(1));
+    expect(calls[0].body).toEqual({ ids: [2, 1, 3] });
+    expect(await screen.findByText('Orden guardado: el Inicio lo respeta.')).toBeInTheDocument();
+  });
+
+  it('blocks reordering while searching and marks scheduled and expired items', async () => {
+    const user = userEvent.setup();
+    await loaded([
+      newsItem({ id: 1, displayOrder: 1, title: 'Futura', status: 'PUBLISHED', publishedAt: '2026-12-11T08:00:00', visibleFrom: '2999-01-01' }),
+      newsItem({ id: 2, displayOrder: 2, title: 'Pasada', status: 'PUBLISHED', publishedAt: '2026-12-11T08:00:00', visibleUntil: '2000-01-01' }),
+    ]);
+
+    expect(screen.getByText('Programada')).toBeInTheDocument();
+    expect(screen.getByText('Vencida')).toBeInTheDocument();
+    await user.type(screen.getByRole('searchbox', { name: 'Buscar novedades' }), 'Fut');
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Bajar Futura' })).toBeDisabled());
   });
 
   it('edits an item and sends a null link when it is cleared', async () => {

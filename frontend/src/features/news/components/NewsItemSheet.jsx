@@ -7,12 +7,14 @@ import { Textarea } from '@/components/ui/textarea';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import ConfirmActionDialog from '@/components/ConfirmActionDialog';
 import { HeroSlider } from '@/components/HeroSlider';
+import { ChoiceChip } from '@/components/ChoiceChip';
 import { Notice } from '@/components/Notice';
 import { FormField } from '@/features/academic-structure/components/FormField';
 import { describeError } from '@/api/describeError';
 import { NewsSlide } from '@/features/news/components/NewsCarousel';
 import { useCreateNewsItem, useDeleteNewsItem, usePublishNewsItem, useUpdateNewsItem } from '@/features/news/hooks/useNewsItems';
 import {
+  AUDIENCE_OPTIONS,
   BODY_MAX_LENGTH,
   LINK_MAX_LENGTH,
   TITLE_MAX_LENGTH,
@@ -44,7 +46,8 @@ function NewsItemForm({ item, onClose }) {
   const remove = useDeleteNewsItem();
   const publish = usePublishNewsItem();
   const [saveError, setSaveError] = useState(null);
-  const errors = submitted ? validateDraft(draft) : {};
+  const [publishing, setPublishing] = useState(false);
+  const errors = submitted ? validateDraft(draft, { publishing }) : {};
   const fieldId = `news-item-${item?.id ?? 'new'}`;
   const saving = create.isPending || update.isPending || publish.isPending;
   const canPublish = item?.status !== 'PUBLISHED';
@@ -55,8 +58,9 @@ function NewsItemForm({ item, onClose }) {
 
   async function save(andPublish = false) {
     setSubmitted(true);
+    setPublishing(andPublish);
     setSaveError(null);
-    if (Object.keys(validateDraft(draft)).length > 0) return;
+    if (Object.keys(validateDraft(draft, { publishing: andPublish })).length > 0) return;
     let saved;
     try {
       saved = isNew ? await create.mutateAsync(saveBodyOf(draft)) : await update.mutateAsync({ id: item.id, body: saveBodyOf(draft) });
@@ -148,6 +152,46 @@ function NewsItemForm({ item, onClose }) {
           onChange={(event) => patch({ linkUrl: event.target.value })}
         />
       </FormField>
+
+      <div className="grid gap-4 sm:grid-cols-2">
+        <FormField id={`${fieldId}-from`} label="Visible desde" plainLabel optional error={errors.visibleFrom}>
+          <Input id={`${fieldId}-from`} type="date" value={draft.visibleFrom} onChange={(event) => patch({ visibleFrom: event.target.value })} />
+        </FormField>
+        <FormField id={`${fieldId}-until`} label="Visible hasta" plainLabel optional error={errors.visibleUntil} hint="Se muestra todo ese día.">
+          <Input
+            id={`${fieldId}-until`}
+            type="date"
+            value={draft.visibleUntil}
+            aria-invalid={errors.visibleUntil ? 'true' : undefined}
+            aria-describedby={errors.visibleUntil ? `${fieldId}-until-error` : undefined}
+            onChange={(event) => patch({ visibleUntil: event.target.value })}
+          />
+        </FormField>
+      </div>
+      <div role="group" aria-labelledby={`${fieldId}-audience`} className="flex flex-col gap-2">
+        <span id={`${fieldId}-audience`} className="text-size-13 font-bold text-ink">
+          Quién la ve
+        </span>
+        <div className="flex flex-wrap gap-2">
+          {AUDIENCE_OPTIONS.map(({ value, label }) => (
+            <ChoiceChip
+              key={value}
+              selected={draft.audience.includes(value)}
+              className="max-md:min-h-11"
+              onClick={() =>
+                patch({ audience: draft.audience.includes(value) ? draft.audience.filter((role) => role !== value) : [...draft.audience, value] })
+              }
+            >
+              {label}
+            </ChoiceChip>
+          ))}
+        </div>
+        {errors.audience && (
+          <p role="alert" className="m-0 text-size-13 font-medium text-danger">
+            {errors.audience}
+          </p>
+        )}
+      </div>
 
       <section aria-labelledby={`${fieldId}-preview`} className="flex flex-col gap-2">
         <h3 id={`${fieldId}-preview`} className="text-size-13 font-bold text-ink">
