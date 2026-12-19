@@ -128,7 +128,7 @@ export function EditStudentPersonalDataForm({ legajo, readOnlyFields, onClose })
           id="edit-email"
           label="Email"
           error={errors.email?.message}
-          hint={emailLocked ? 'Esta cuenta inicia sesión con Google: el email no se edita por acá.' : undefined}
+          hint={emailLocked ? 'Esta cuenta inicia sesión con Google: el email lo cambia el propio alumno desde Mi perfil.' : undefined}
         >
           <Input type="email" {...register('email')} {...fieldProps('edit-email', errors.email, true)} disabled={emailLocked} />
         </FormField>

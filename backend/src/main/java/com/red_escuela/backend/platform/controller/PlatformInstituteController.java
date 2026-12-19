@@ -1,15 +1,19 @@
 package com.red_escuela.backend.platform.controller;
 
+import com.red_escuela.backend.platform.domain.RegenerateInstituteCredentialCommand;
 import com.red_escuela.backend.platform.domain.RegisterInstituteCommand;
 import com.red_escuela.backend.platform.domain.RequestInstituteFeatureChangeCommand;
 import com.red_escuela.backend.platform.dto.InstituteFeatureChangeResponse;
 import com.red_escuela.backend.platform.dto.InstituteOverviewResponse;
+import com.red_escuela.backend.platform.dto.RegenerateInstituteCredentialRequest;
+import com.red_escuela.backend.platform.dto.RegeneratedInstituteCredentialResponse;
 import com.red_escuela.backend.platform.dto.RegisterInstituteRequest;
 import com.red_escuela.backend.platform.dto.RegisteredInstituteResponse;
 import com.red_escuela.backend.platform.dto.RequestInstituteFeatureChangeRequest;
 import com.red_escuela.backend.platform.model.FeatureCode;
 import com.red_escuela.backend.platform.usecase.ListInstituteFeatureChangesUseCase;
 import com.red_escuela.backend.platform.usecase.ListInstitutesUseCase;
+import com.red_escuela.backend.platform.usecase.RegenerateInstituteCredentialUseCase;
 import com.red_escuela.backend.platform.usecase.RegisterInstituteUseCase;
 import com.red_escuela.backend.platform.usecase.RequestInstituteFeatureChangeUseCase;
 import jakarta.validation.Valid;
@@ -36,16 +40,19 @@ public class PlatformInstituteController {
     private final RegisterInstituteUseCase registerInstitute;
     private final RequestInstituteFeatureChangeUseCase requestFeatureChange;
     private final ListInstituteFeatureChangesUseCase listFeatureChanges;
+    private final RegenerateInstituteCredentialUseCase regenerateCredential;
 
     public PlatformInstituteController(
             ListInstitutesUseCase listInstitutes,
             RegisterInstituteUseCase registerInstitute,
             RequestInstituteFeatureChangeUseCase requestFeatureChange,
-            ListInstituteFeatureChangesUseCase listFeatureChanges) {
+            ListInstituteFeatureChangesUseCase listFeatureChanges,
+            RegenerateInstituteCredentialUseCase regenerateCredential) {
         this.listInstitutes = listInstitutes;
         this.registerInstitute = registerInstitute;
         this.requestFeatureChange = requestFeatureChange;
         this.listFeatureChanges = listFeatureChanges;
+        this.regenerateCredential = regenerateCredential;
     }
 
     @GetMapping("/platform/institutes")
@@ -70,5 +77,13 @@ public class PlatformInstituteController {
     @GetMapping("/platform/institutes/{instituteId}/feature-changes")
     public Page<InstituteFeatureChangeResponse> listFeatureChanges(@PathVariable Long instituteId, @PageableDefault(size = 25) Pageable pageable) {
         return listFeatureChanges.listInstituteFeatureChanges(instituteId, pageable).map(InstituteFeatureChangeResponse::of);
+    }
+
+    @PostMapping("/platform/institutes/{instituteId}/credential/regeneration")
+    @ResponseStatus(HttpStatus.CREATED)
+    public RegeneratedInstituteCredentialResponse regenerateCredential(
+            @PathVariable Long instituteId, @Valid @RequestBody RegenerateInstituteCredentialRequest request) {
+        return RegeneratedInstituteCredentialResponse.of(regenerateCredential.regenerateInstituteCredential(
+                new RegenerateInstituteCredentialCommand(instituteId, request.reason())));
     }
 }
