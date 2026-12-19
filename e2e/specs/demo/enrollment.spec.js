@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from '../../fixtures/careerTest.js';
 import { BackendApi } from '../../fixtures/api.js';
 import { enrollStudentInProgram, withdrawFromActiveSections } from '../../fixtures/academic.js';
 import { enrollAsStudent, prepareCareerWithSection } from '../../fixtures/enrollment.js';

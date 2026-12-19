@@ -30,7 +30,7 @@ export function SignatoryActivityButton({ signatory }) {
   }
   return (
     <>
-      <Button type="button" variant="ghost-destructive" size="sm" aria-label={`Desactivar a ${signatory.name}`} onClick={() => setConfirming(true)}>
+      <Button type="button" variant="outline" size="sm" aria-label={`Desactivar a ${signatory.name}`} onClick={() => setConfirming(true)}>
         Desactivar
       </Button>
       <ConfirmActionDialog
