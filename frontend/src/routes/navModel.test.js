@@ -26,7 +26,7 @@ const EXPECTED_TOP_ENTRIES = {
   ],
   administrativo: [
     "link|/administrativo/inicio|Inicio|/administrativo/inicio",
-    "group|people|Personas|/administrativo/alumnos,/administrativo/personal,/administrativo/preceptores,/administrativo/invitaciones,/administrativo/comunicaciones",
+    "group|people|Personas|/administrativo/alumnos,/administrativo/personal,/administrativo/preceptores,/administrativo/invitaciones,/administrativo/comunicaciones,/administrativo/novedades",
     "group|enrollment|Inscripciones|/administrativo/solicitudes-de-ingreso,/administrativo/inscripciones/listas-de-espera",
     "group|crm|CRM|wide|follow-up=/administrativo/crm/resumen,/administrativo/crm/tablero,/administrativo/crm/interesados;daily=/administrativo/crm/mis-tareas,/administrativo/crm/contactos;discounts=/administrativo/crm/presupuesto",
     "group|academic|Académico|wide|offering=/administrativo/gestion-academica,/administrativo/periodos,/administrativo/feriados;coursework=/administrativo/mesas-de-examen,/administrativo/cierres-de-comision,/administrativo/solicitudes-de-asistencia,/administrativo/asistencia/en-riesgo;reports=/administrativo/reportes,/administrativo/analitica/retencion-por-cohorte",
@@ -35,7 +35,7 @@ const EXPECTED_TOP_ENTRIES = {
   ],
   subdirector: [
     "link|/subdirector/inicio|Inicio|/subdirector/inicio",
-    "group|people|Personas|/subdirector/alumnos,/subdirector/personal,/subdirector/invitaciones,/subdirector/comunicaciones",
+    "group|people|Personas|/subdirector/alumnos,/subdirector/personal,/subdirector/invitaciones,/subdirector/comunicaciones,/subdirector/novedades",
     "group|enrollment|Inscripciones|/subdirector/solicitudes-de-ingreso,/subdirector/inscripciones/listas-de-espera",
     "group|crm|CRM|wide|follow-up=/subdirector/crm/resumen,/subdirector/crm/tablero,/subdirector/crm/interesados;daily=/subdirector/crm/mis-tareas,/subdirector/crm/contactos;discounts=/subdirector/crm/presupuesto",
     "group|academic|Académico|wide|offering=/subdirector/gestion-academica,/subdirector/periodos,/subdirector/feriados;coursework=/subdirector/mesas-de-examen,/subdirector/cierres-de-comision,/subdirector/solicitudes-de-asistencia,/subdirector/asistencia/en-riesgo;graduation=/subdirector/egresos-por-verificar,/subdirector/egresos,/subdirector/plantilla-de-certificados,/subdirector/firmantes,/subdirector/constancias;reports=/subdirector/reportes,/subdirector/analitica/retencion-por-cohorte",
@@ -50,7 +50,7 @@ const EXPECTED_TOP_ENTRIES = {
     "group|academic|Académico|wide|offering=/director/oferta-academica,/director/gestion-academica,/director/periodos;evaluation=/director/esquemas-evaluacion,/director/mesas-de-examen,/director/cierres-de-comision,/director/solicitudes-de-asistencia;follow-up=/director/asistencia/en-riesgo,/director/analitica/retencion-por-cohorte,/director/reportes",
     "group|billing|Facturación|wide|collection=/director/facturacion,/director/recordatorios-de-pago,/director/bloqueo-por-deuda,/director/simulador-de-cuota,/director/medios-de-pago;pricing=/director/precios,/director/descuentos,/director/terminos-del-pago-anual;issuance=/director/emision-mensual,/director/financiero",
     "group|graduation|Titulación|/director/constancias,/director/constancias-por-excepcion,/director/egresos,/director/plantilla-de-certificados,/director/firmantes",
-    "group|institute|Instituto|/director/ajustes-del-instituto,/director/whatsapp,/director/importacion-inicial,/director/backups,/director/auditoria,/director/permisos",
+    "group|institute|Instituto|/director/ajustes-del-instituto,/director/whatsapp,/director/novedades,/director/importacion-inicial,/director/backups,/director/auditoria,/director/permisos",
     "link|/director/aprobaciones|Aprobaciones|/director/aprobaciones",
   ],
   platform_admin: [
@@ -85,7 +85,7 @@ const EXPECTED_DRAWER_ENTRIES = {
   ],
   administrativo: [
     "link|/administrativo/inicio|Inicio",
-    "group|people|Personas{link|/administrativo/alumnos|Alumnos;link|/administrativo/personal|Personal;link|/administrativo/preceptores|Preceptores;link|/administrativo/invitaciones|Invitaciones;link|/administrativo/comunicaciones|Comunicaciones}",
+    "group|people|Personas{link|/administrativo/alumnos|Alumnos;link|/administrativo/personal|Personal;link|/administrativo/preceptores|Preceptores;link|/administrativo/invitaciones|Invitaciones;link|/administrativo/comunicaciones|Comunicaciones;link|/administrativo/novedades|Novedades}",
     "group|enrollment|Inscripciones{link|/administrativo/solicitudes-de-ingreso|Solicitudes de ingreso;link|/administrativo/inscripciones/listas-de-espera|Listas de espera}",
     "group|crm|CRM{group|crm/follow-up|Seguimiento|count{link|/administrativo/crm/resumen|Resumen;link|/administrativo/crm/tablero|Tablero;link|/administrativo/crm/interesados|Interesados};group|crm/daily|Trabajo diario|count{link|/administrativo/crm/mis-tareas|Mis tareas;link|/administrativo/crm/contactos|Contactos};group|crm/discounts|Descuentos|count{link|/administrativo/crm/presupuesto|Presupuesto}}",
     "group|academic|Académico{group|academic/offering|Oferta y períodos|count{link|/administrativo/gestion-academica|Gestión académica;link|/administrativo/periodos|Períodos;link|/administrativo/feriados|Feriados};group|academic/coursework|Cursada|count{link|/administrativo/mesas-de-examen|Mesas de examen;link|/administrativo/cierres-de-comision|Cierres de comisión;link|/administrativo/solicitudes-de-asistencia|Solicitudes de asistencia;link|/administrativo/asistencia/en-riesgo|Alumnos en riesgo};group|academic/reports|Reportes|count{link|/administrativo/reportes|Reportes;link|/administrativo/analitica/retencion-por-cohorte|Retención por cohorte}}",
@@ -94,7 +94,7 @@ const EXPECTED_DRAWER_ENTRIES = {
   ],
   subdirector: [
     "link|/subdirector/inicio|Inicio",
-    "group|people|Personas{link|/subdirector/alumnos|Alumnos;link|/subdirector/personal|Personal;link|/subdirector/invitaciones|Invitaciones;link|/subdirector/comunicaciones|Comunicaciones}",
+    "group|people|Personas{link|/subdirector/alumnos|Alumnos;link|/subdirector/personal|Personal;link|/subdirector/invitaciones|Invitaciones;link|/subdirector/comunicaciones|Comunicaciones;link|/subdirector/novedades|Novedades}",
     "group|enrollment|Inscripciones{link|/subdirector/solicitudes-de-ingreso|Solicitudes de ingreso;link|/subdirector/inscripciones/listas-de-espera|Listas de espera}",
     "group|crm|CRM{group|crm/follow-up|Seguimiento|count{link|/subdirector/crm/resumen|Resumen;link|/subdirector/crm/tablero|Tablero;link|/subdirector/crm/interesados|Interesados};group|crm/daily|Trabajo diario|count{link|/subdirector/crm/mis-tareas|Mis tareas;link|/subdirector/crm/contactos|Contactos};group|crm/discounts|Descuentos|count{link|/subdirector/crm/presupuesto|Presupuesto}}",
     "group|academic|Académico{group|academic/offering|Oferta y períodos|count{link|/subdirector/gestion-academica|Gestión académica;link|/subdirector/periodos|Períodos;link|/subdirector/feriados|Feriados};group|academic/coursework|Cursada|count{link|/subdirector/mesas-de-examen|Mesas de examen;link|/subdirector/cierres-de-comision|Cierres de comisión;link|/subdirector/solicitudes-de-asistencia|Solicitudes de asistencia;link|/subdirector/asistencia/en-riesgo|Alumnos en riesgo};group|academic/graduation|Egresos y certificados|count{link|/subdirector/egresos-por-verificar|Egresos por verificar;link|/subdirector/egresos|Egresos;link|/subdirector/plantilla-de-certificados|Plantilla de certificados;link|/subdirector/firmantes|Firmantes;link|/subdirector/constancias|Constancias};group|academic/reports|Reportes|count{link|/subdirector/reportes|Reportes;link|/subdirector/analitica/retencion-por-cohorte|Retención por cohorte}}",
@@ -109,7 +109,7 @@ const EXPECTED_DRAWER_ENTRIES = {
     "group|academic|Académico{group|academic/offering|Oferta|count{link|/director/oferta-academica|Oferta académica;link|/director/gestion-academica|Gestión académica;link|/director/periodos|Períodos};group|academic/evaluation|Evaluación|count{link|/director/esquemas-evaluacion|Esquemas de evaluación;link|/director/mesas-de-examen|Mesas de examen;link|/director/cierres-de-comision|Cierres de comisión;link|/director/solicitudes-de-asistencia|Solicitudes de asistencia};group|academic/follow-up|Seguimiento|count{link|/director/asistencia/en-riesgo|Alumnos en riesgo;link|/director/analitica/retencion-por-cohorte|Retención por cohorte;link|/director/reportes|Reportes}}",
     "group|billing|Facturación{group|billing/collection|Cobranza|count{link|/director/facturacion|Estados de cuenta;link|/director/recordatorios-de-pago|Recordatorios de pago;link|/director/bloqueo-por-deuda|Bloqueo por deuda;link|/director/simulador-de-cuota|Simulador de cuota;link|/director/medios-de-pago|Medios de pago};group|billing/pricing|Precios|count{link|/director/precios|Precios;link|/director/descuentos|Descuentos;link|/director/terminos-del-pago-anual|Términos del pago anual};group|billing/issuance|Emisión y balance|count{link|/director/emision-mensual|Emisión mensual;link|/director/financiero|Financiero}}",
     "group|graduation|Titulación{link|/director/constancias|Constancias;link|/director/constancias-por-excepcion|Emitir por excepción;link|/director/egresos|Egresos;link|/director/plantilla-de-certificados|Plantilla de certificados;link|/director/firmantes|Firmantes}",
-    "group|institute|Instituto{link|/director/ajustes-del-instituto|Ajustes del instituto;link|/director/whatsapp|WhatsApp;link|/director/importacion-inicial|Importación inicial;link|/director/backups|Backups;link|/director/auditoria|Auditoría;link|/director/permisos|Roles y permisos}",
+    "group|institute|Instituto{link|/director/ajustes-del-instituto|Ajustes del instituto;link|/director/whatsapp|WhatsApp;link|/director/novedades|Novedades;link|/director/importacion-inicial|Importación inicial;link|/director/backups|Backups;link|/director/auditoria|Auditoría;link|/director/permisos|Roles y permisos}",
     "link|/director/aprobaciones|Aprobaciones",
   ],
   platform_admin: [

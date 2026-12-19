@@ -73,7 +73,7 @@ describe('AlumnoInicio balance notice by billing mode', () => {
         return new HttpResponse(null, { status: 404 });
       }),
     );
-    await screen.findByText('Todavía no hay novedades');
+    await screen.findByText('Todavía no hay avisos');
     expect(screen.queryByText('Saldo pendiente')).not.toBeInTheDocument();
     expect(screen.queryByText('Pagos al día')).not.toBeInTheDocument();
     expect(balanceCalls).not.toHaveBeenCalled();
@@ -112,7 +112,7 @@ describe('AlumnoInicio balance notice by billing mode', () => {
 describe('AlumnoInicio admission fee card by billing mode', () => {
   it('hides the admission fee payment card when billing is off', async () => {
     mountWith(modulesWith('OFF'), pendingAdmission());
-    await screen.findByText('Todavía no hay novedades');
+    await screen.findByText('Todavía no hay avisos');
     expect(screen.queryByText('Pagá la matrícula de ingreso para confirmar tu inscripción')).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Pagar matrícula' })).not.toBeInTheDocument();
   });

@@ -7,7 +7,7 @@
  *
  * <p><b>No hacer</b>: acceder a repositorios o entidades de otro módulo; llamar a casos de uso vivos de otro módulo
  * ni publicar eventos al cargar historia (cada módulo expone un especialista {@code Historical*Recorder} en su
- * {@code api}); importar de facturación algo que no sea su {@code api} (solo {@code HistoricalProgramCohortRecorder}, que asigna la cohorte inactiva sin reglas de cobro); disparar el egreso automático ni emitir certificados al cargar egresos (solo se guarda el dato con {@code HistoricalGraduationRecorder}); dar acceso o enviar correos a las personas cargadas.
+ * {@code api}); importar de facturación algo que no sea su {@code api} (solo {@code HistoricalProgramCohortRecorder}, que asigna la cohorte inactiva sin reglas de cobro, y {@code MirrorExternalPayerRecorder}, que guarda la marca de quien ya paga por fuera sin facturas, pagos ni asientos); disparar el egreso automático ni emitir certificados al cargar egresos (solo se guarda el dato con {@code HistoricalGraduationRecorder}); dar acceso o enviar correos a las personas cargadas.
  *
  * <p><b>Ejemplo</b>: {@code DataImportController} llama a {@code CommitImportBatchUseCase}, que reparte las filas
  * válidas en tandas de 200 a {@code CommitImportChunkTransaction}; esta abre la transacción y llama a la definición

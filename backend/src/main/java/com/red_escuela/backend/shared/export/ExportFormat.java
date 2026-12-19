@@ -4,7 +4,8 @@ import java.util.Locale;
 
 public enum ExportFormat {
     XLSX("xlsx", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"),
-    PDF("pdf", "application/pdf");
+    PDF("pdf", "application/pdf"),
+    CSV("csv", "text/csv;charset=UTF-8");
 
     private final String extension;
     private final String contentType;

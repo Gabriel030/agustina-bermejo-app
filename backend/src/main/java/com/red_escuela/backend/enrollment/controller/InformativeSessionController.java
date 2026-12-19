@@ -1,9 +1,11 @@
 package com.red_escuela.backend.enrollment.controller;
 
 import com.red_escuela.backend.enrollment.dto.InformativeSessionRegistrantResponse;
+import com.red_escuela.backend.enrollment.dto.CancelInformativeSessionRequest;
 import com.red_escuela.backend.enrollment.dto.InformativeSessionRegistrantsExport;
 import com.red_escuela.backend.enrollment.dto.InformativeSessionResponse;
 import com.red_escuela.backend.enrollment.dto.SaveInformativeSessionRequest;
+import com.red_escuela.backend.enrollment.usecase.informativesession.CancelInformativeSessionCommand;
 import com.red_escuela.backend.enrollment.usecase.informativesession.CancelInformativeSessionUseCase;
 import com.red_escuela.backend.enrollment.usecase.informativesession.CreateInformativeSessionUseCase;
 import com.red_escuela.backend.enrollment.usecase.informativesession.ListInformativeSessionRegistrantsUseCase;
@@ -64,8 +66,9 @@ public class InformativeSessionController {
 
     @PostMapping("/{id}/cancel")
     @RequiresPermission(code = "informative_session.manage")
-    public InformativeSessionResponse cancel(@PathVariable Long id) {
-        return cancelInformativeSessionUseCase.cancel(id);
+    public InformativeSessionResponse cancel(@PathVariable Long id,
+                                             @Valid @RequestBody(required = false) CancelInformativeSessionRequest request) {
+        return cancelInformativeSessionUseCase.cancel(new CancelInformativeSessionCommand(id, request == null ? null : request.reason()));
     }
 
     @GetMapping("/{id}/registrants")

@@ -175,7 +175,7 @@ describe('LegajoAlumno — edit student data', () => {
     await user.click(await screen.findByRole('button', { name: 'Editar datos' }));
 
     expect(screen.getByLabelText(/^Email/)).toBeDisabled();
-    expect(screen.getByText('Esta cuenta inicia sesión con Google: el email no se edita por acá.')).toBeInTheDocument();
+    expect(screen.getByText('Esta cuenta inicia sesión con Google: el email lo cambia el propio alumno desde Mi perfil.')).toBeInTheDocument();
     await user.type(screen.getByLabelText(/^Teléfono/), '1');
     await user.click(screen.getByRole('button', { name: 'Guardar cambios' }));
 

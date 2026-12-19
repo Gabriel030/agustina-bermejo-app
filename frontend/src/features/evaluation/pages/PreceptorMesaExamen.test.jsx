@@ -193,6 +193,14 @@ describe('PreceptorMesaExamen', () => {
       server.use(http.get(`${API}/exam-boards`, () => HttpResponse.json(boards)));
     }
 
+    it('shows the tribunal subtitle to the teacher', async () => {
+      serveList([scheduled]);
+      renderWithProviders(<PreceptorMesaExamen role="docente" />);
+
+      expect(await screen.findByText('Mesas en las que sos parte del tribunal.')).toBeInTheDocument();
+      expect(screen.queryByText('Llamados agendados, cerrados y cancelados.')).not.toBeInTheDocument();
+    });
+
     it('shows the title, the subtitle and the new board button above the segmented filter', async () => {
       serveList([scheduled, closed, canceled]);
       renderWithProviders(<PreceptorMesaExamen />);

@@ -364,7 +364,7 @@ export function PreceptorMesaExamen({ role = 'preceptor' }) {
   return (
     <PageContainer
       title="Mesas de examen"
-      description="Llamados agendados, cerrados y cancelados."
+      description={role === 'docente' ? 'Mesas en las que sos parte del tribunal.' : 'Llamados agendados, cerrados y cancelados.'}
       action={
         canCreateExamBoard(role) && (
           <Button asChild variant="primary" className="min-h-11 w-full md:min-h-8 md:w-auto">

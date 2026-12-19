@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { errorBody } from '@/test/fixtures/errors';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -10,6 +10,15 @@ import { Toaster } from '@/components/ui/toaster';
 import { server } from '@/test/mocks/server';
 import { AuthProvider } from '@/context/AuthContext';
 import { MiPerfil } from '@/features/identity/pages/MiPerfil';
+
+vi.mock('@react-oauth/google', () => ({
+  GoogleLogin: ({ onSuccess, onError }) => (
+    <>
+      <button type="button" onClick={() => onSuccess({ credential: 'google-id-token' })}>Confirmar con Google</button>
+      <button type="button" onClick={() => onError()}>Google falló</button>
+    </>
+  ),
+}));
 
 const API = 'http://localhost:8080';
 
@@ -189,6 +198,7 @@ const PROFILE = {
   country: 'Argentina',
   hasAvatar: false,
   roles: ['ALUMNO'],
+  reauthenticatesWithGoogle: false,
 };
 
 function mockProfile(profile = PROFILE, onPut = () => HttpResponse.json(profile)) {
@@ -286,6 +296,95 @@ describe('MiPerfil — cambio seguro de email y documento', () => {
 
     await waitFor(() => expect(bodies).toHaveLength(2));
     expect(bodies[1]).toMatchObject({ email: 'nuevo@demo.test', currentPassword: 'Test1234' });
+  });
+});
+
+describe('MiPerfil — cambio con reautenticación de Google', () => {
+  const GOOGLE_PROFILE = { ...PROFILE, reauthenticatesWithGoogle: true };
+
+  it('asks to confirm with Google instead of a password and sends the Google token when the email changes', async () => {
+    const bodies = mockProfile(GOOGLE_PROFILE);
+    const user = userEvent.setup();
+    renderProfile();
+
+    await replaceField(user, 'valentina@demo.test', 'nuevo@demo.test');
+    await user.click(screen.getByRole('button', { name: 'Guardar cambios' }));
+
+    expect(bodies).toHaveLength(0);
+    expect(document.getElementById('current-password')).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Confirmar cambios' })).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Confirmar con Google' }));
+
+    expect(await screen.findByText(/Te enviamos un enlace a nuevo@demo.test;/)).toBeInTheDocument();
+    expect(bodies[0]).toMatchObject({ email: 'nuevo@demo.test', googleIdToken: 'google-id-token' });
+    expect(bodies[0].currentPassword).toBeUndefined();
+  });
+
+  it('sends the Google token when the document changes', async () => {
+    const bodies = mockProfile(GOOGLE_PROFILE);
+    const user = userEvent.setup();
+    renderProfile();
+
+    await replaceField(user, '30123456', '30999888');
+    await user.click(screen.getByRole('button', { name: 'Guardar cambios' }));
+    await user.click(screen.getByRole('button', { name: 'Confirmar con Google' }));
+
+    await screen.findByText('Datos guardados.');
+    expect(bodies[0]).toMatchObject({ dni: '30999888', googleIdToken: 'google-id-token' });
+  });
+
+  it('shows an inline error and keeps the step open when Google does not confirm the identity', async () => {
+    mockProfile(GOOGLE_PROFILE, () => HttpResponse.json(errorBody('GOOGLE_REAUTHENTICATION_FAILED'), { status: 400 }));
+    const user = userEvent.setup();
+    renderProfile();
+
+    await replaceField(user, '30123456', '30999888');
+    await user.click(screen.getByRole('button', { name: 'Guardar cambios' }));
+    await user.click(screen.getByRole('button', { name: 'Confirmar con Google' }));
+
+    expect(await screen.findByText(/No pudimos confirmar tu identidad con Google/)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Confirmar con Google' })).toBeInTheDocument();
+  });
+
+  it('asks to confirm with Google again when the confirmation expired', async () => {
+    mockProfile(GOOGLE_PROFILE, () => HttpResponse.json(errorBody('GOOGLE_REAUTHENTICATION_EXPIRED'), { status: 400 }));
+    const user = userEvent.setup();
+    renderProfile();
+
+    await replaceField(user, '30123456', '30999888');
+    await user.click(screen.getByRole('button', { name: 'Guardar cambios' }));
+    await user.click(screen.getByRole('button', { name: 'Confirmar con Google' }));
+
+    expect(await screen.findByText(/La confirmación con Google venció/)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Confirmar con Google' })).toBeInTheDocument();
+  });
+
+  it('shows an error without sending anything when the Google popup fails', async () => {
+    const bodies = mockProfile(GOOGLE_PROFILE);
+    const user = userEvent.setup();
+    renderProfile();
+
+    await replaceField(user, '30123456', '30999888');
+    await user.click(screen.getByRole('button', { name: 'Guardar cambios' }));
+    await user.click(screen.getByRole('button', { name: 'Google falló' }));
+
+    expect(await screen.findByText(/No pudimos confirmar tu identidad con Google/)).toBeInTheDocument();
+    expect(bodies).toHaveLength(0);
+  });
+
+  it('resends the link confirming with Google again', async () => {
+    const bodies = mockProfile(GOOGLE_PROFILE);
+    const user = userEvent.setup();
+    renderProfile();
+
+    await replaceField(user, 'valentina@demo.test', 'nuevo@demo.test');
+    await user.click(screen.getByRole('button', { name: 'Guardar cambios' }));
+    await user.click(screen.getByRole('button', { name: 'Confirmar con Google' }));
+    await user.click(await screen.findByRole('button', { name: 'Reenviar enlace' }));
+    await user.click(screen.getByRole('button', { name: 'Confirmar con Google' }));
+
+    await waitFor(() => expect(bodies).toHaveLength(2));
+    expect(bodies[1]).toMatchObject({ email: 'nuevo@demo.test', googleIdToken: 'google-id-token' });
   });
 });
 

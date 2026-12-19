@@ -49,6 +49,7 @@ class SelfServiceSignUpJourneyIT extends AbstractIntegrationTest {
                 .tokenOfNewPersonWithRole("PRECEPTOR");
         long sessionId = createSession(preceptor);
         String visitor = signUp("journey.visitor");
+        markEmailAsVerified("journey.visitor");
 
         mockMvc.perform(get("/informative-sessions").header("Authorization", "Bearer " + visitor))
                 .andExpect(status().isOk())
@@ -68,6 +69,45 @@ class SelfServiceSignUpJourneyIT extends AbstractIntegrationTest {
     }
 
     @Test
+    void anUnverifiedVisitorCannotReserveUntilTheEmailIsVerified() throws Exception {
+        String preceptor = new InformativeSessionFixtures(transactionTemplate, entityManager, roleRepository, jwtService)
+                .tokenOfNewPersonWithRole("PRECEPTOR");
+        long sessionId = createSession(preceptor);
+        String visitor = signUp("journey.unverified");
+
+        mockMvc.perform(post("/informative-sessions/{id}/register", sessionId).header("Authorization", "Bearer " + visitor))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.code").value("EMAIL_NOT_VERIFIED"));
+        assertThat(jdbc.queryForObject("select count(*) from informative_session_registration where session_id = ?",
+                Integer.class, sessionId)).isZero();
+
+        markEmailAsVerified("journey.unverified");
+        mockMvc.perform(post("/informative-sessions/{id}/register", sessionId).header("Authorization", "Bearer " + visitor))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.registeredByMe").value(true));
+    }
+
+    @Test
+    void anUnverifiedVisitorCannotRequestAProgram() throws Exception {
+        String visitor = signUp("journey.noprogram");
+
+        mockMvc.perform(post("/me/program-enrollment-applications").param("programId", "1").param("cohortId", "1")
+                        .header("Authorization", "Bearer " + visitor))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.code").value("EMAIL_NOT_VERIFIED"));
+    }
+
+    @Test
+    void registrationSendsAVerificationLinkAndTheVisitorCanAskForAnotherOne() throws Exception {
+        String visitor = signUp("journey.resend");
+
+        assertThat(verificationTokenCount("journey.resend")).isEqualTo(1);
+        mockMvc.perform(post("/me/email-verification/resend").header("Authorization", "Bearer " + visitor))
+                .andExpect(status().isNoContent());
+        assertThat(verificationTokenCount("journey.resend")).isEqualTo(1);
+    }
+
+    @Test
     void aSelfRegisteredVisitorCannotManageSessions() throws Exception {
         String visitor = signUp("journey.noadmin");
 
@@ -84,6 +124,15 @@ class SelfServiceSignUpJourneyIT extends AbstractIntegrationTest {
         mockMvc.perform(get("/me").header("Authorization", "Bearer " + visitor))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.roles").isEmpty());
+    }
+
+    private void markEmailAsVerified(String username) {
+        jdbc.update("update person set email_verified = true where username = ?", username);
+    }
+
+    private Integer verificationTokenCount(String username) {
+        return jdbc.queryForObject("select count(*) from email_verification_token t join person p on p.id = t.person_id where p.username = ?",
+                Integer.class, username);
     }
 
     private String signUp(String suffix) throws Exception {

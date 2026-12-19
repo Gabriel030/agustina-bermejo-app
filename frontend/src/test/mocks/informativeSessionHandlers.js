@@ -27,6 +27,7 @@ export const informativeSession = (overrides = {}) => ({
   status: 'SCHEDULED',
   registrationCount: 12,
   registeredByMe: false,
+  cancellationReason: null,
   ...overrides,
 });
 
