@@ -99,6 +99,8 @@ const ACTIONS = {
   INSTITUTE_CREDENTIAL_REGENERATED: ['Credencial de un instituto regenerada', 'warning'],
   WHATSAPP_DAILY_LIMIT_CHANGED: ['Tope diario de WhatsApp modificado', 'warning'],
   ENROLLMENT_BILLING_TEMPLATE_CHANGED: ['Plantilla de cobro de una inscripción cambiada', 'warning'],
+  MIRROR_EXTERNAL_PAYER_MARKED: ['Alumno marcado como que paga por fuera', 'accent'],
+  MIRROR_EXTERNAL_PAYER_UNMARKED: ['Marca de pago por fuera retirada', 'neutral'],
 };
 
 const ENTITIES = {
@@ -134,6 +136,7 @@ const ENTITIES = {
   PROSPECT_LISTING: 'Listado de interesados',
   DISCOUNT_BUDGET: 'Presupuesto de descuentos',
   DISCOUNT_BUDGET_ENTRY: 'Movimiento de presupuesto de descuentos',
+  MIRROR_EXTERNAL_PAYER: 'Alumno que paga por fuera',
   PLATFORM_INSTITUTE: 'Instituto del panel',
   PROGRAM_APPLICATION_LISTING: 'Solicitudes de ingreso',
   SUBJECT: 'Materia',

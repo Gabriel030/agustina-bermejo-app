@@ -11,6 +11,7 @@ export const IMPORT_BLOCKS = [
   { entityType: 'GRADE_ITEMS', label: 'Notas por examen y parcial', description: 'Las notas de cada examen y parcial de las cursadas.' },
   { entityType: 'ATTENDANCES', label: 'Asistencia por clase', description: 'La asistencia de cada alumno en cada clase.' },
   { entityType: 'GRADUATIONS', label: 'Egresos', description: 'Quién egresó de qué carrera, con su fecha y número de registro. La inscripción debe estar cargada como completada.' },
+  { entityType: 'MIRROR_PAYERS', label: 'Alumnos que pagan por fuera', description: 'Qué alumnos ya pagan por fuera del sistema (columna pagaPorFuera: SI o NO). No genera deuda ni mueve plata, y se deshace con el lote.' },
 ];
 
 export function blockLabel(entityType) {
