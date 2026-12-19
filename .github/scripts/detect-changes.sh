@@ -2,7 +2,7 @@
 # Decide que partes del CI corren y si el arbol de un push a develop (merge commit o squash) ya fue verificado por un PR verde.
 # Entradas (env): GITHUB_EVENT_NAME, GITHUB_REF, GITHUB_OUTPUT, GITHUB_REPOSITORY, GH_TOKEN,
 #   PR_BASE_SHA (pull_request), PR_BASE_REF (pull_request), PR_NUMBER (pull_request), TESTED_TREE_DIR (salida para PR)
-# Salidas: relevant, frontend, lockfile, run_migration, run_demo_seed, run_docs, deploy, deploy_ops, extra_groups,
+# Salidas: relevant, frontend, lockfile, run_migration, run_demo_seed, run_docs, docs_guard, deploy, deploy_ops, extra_groups,
 #   reuse_backend, reuse_frontend, reuse_run, reuse_pr
 set -uo pipefail
 
@@ -16,6 +16,7 @@ lockfile=true
 run_migration=true
 run_demo_seed=false
 run_docs=false
+docs_guard=false
 deploy=true
 deploy_ops=true
 extra_groups='[]'
@@ -101,6 +102,11 @@ if [ -n "$base" ]; then
       if grep -qE "$frontend_read_scope" <<< "$changed"; then
         frontend=true
       fi
+      if [ "${PR_BASE_REF:-}" != master ] && ! grep -qvE '^(docs/.*|[^/.][^/]*)\.md$' <<< "$changed"; then
+        relevant=false
+        docs_guard=true
+        echo "pull request touches only markdown documents: the document guard tests run instead of the backend shards"
+      fi
     fi
   fi
 fi
@@ -182,6 +188,7 @@ fi
   echo "run_migration=$run_migration"
   echo "run_demo_seed=$run_demo_seed"
   echo "run_docs=$run_docs"
+  echo "docs_guard=$docs_guard"
   echo "deploy=$deploy"
   echo "deploy_ops=$deploy_ops"
   echo "extra_groups=$extra_groups"
