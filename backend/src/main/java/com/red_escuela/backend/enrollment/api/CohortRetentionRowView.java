@@ -4,5 +4,6 @@ public record CohortRetentionRowView(long cohortId, String cohortCode, long prog
                                      long active, long graduated, long droppedOut, long otherWithdrawn,
                                      Double averageMonthsToGraduation, Double medianMonthsToGraduation,
                                      Double p25MonthsToGraduation, Double p75MonthsToGraduation, Integer plannedYears,
+                                     long startedCoursework, long reachedHalfway,
                                      boolean includesImportedData) {
 }

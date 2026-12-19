@@ -26,6 +26,22 @@ public interface CohortRetentionRepository extends JpaRepository<ProgramEnrollme
                        pe.program_cohort_id,
                        person.legacy_file is not null as imported,
                        plan.total_years as planned_years,
+                       pe.status = 'COMPLETED' or exists (
+                           select 1 from subject_section_enrollment sse
+                           where sse.program_enrollment_id = pe.id
+                             and sse.status in ('ENROLLED', 'IN_PROGRESS', 'REGULAR', 'APPROVAL_PENDING', 'APPROVED', 'FAILED')
+                       ) as started_coursework,
+                       pe.status = 'COMPLETED' or (
+                           select count(distinct ss_done.subject_id)
+                           from subject_section_enrollment sse_done
+                           join subject_section ss_done on ss_done.id = sse_done.program_section_id
+                           where sse_done.program_enrollment_id = pe.id and sse_done.status = 'APPROVED'
+                       ) * 2 >= (
+                           select count(*) from program_subject ps
+                           where ps.plan_id = pe.plan_id and ps.category in ('MANDATORY', 'ADDITIONAL_MANDATORY')
+                       ) and exists (
+                           select 1 from program_subject ps where ps.plan_id = pe.plan_id and ps.category in ('MANDATORY', 'ADDITIONAL_MANDATORY')
+                       ) as reached_halfway,
                        case when pe.status = 'COMPLETED' and pe.enrollment_date is not null and pe.completion_date is not null
                             then extract(epoch from (pe.completion_date - pe.enrollment_date)) / 2629746.0 end as months_to_graduation,
                        case
@@ -68,6 +84,8 @@ public interface CohortRetentionRepository extends JpaRepository<ProgramEnrollme
                    cast(round(cast(percentile_cont(0.25) within group (order by classified.months_to_graduation) as numeric), 1) as double precision) as p25MonthsToGraduation,
                    cast(round(cast(percentile_cont(0.75) within group (order by classified.months_to_graduation) as numeric), 1) as double precision) as p75MonthsToGraduation,
                    max(classified.planned_years) as plannedYears,
+                   count(*) filter (where classified.started_coursework) as startedCoursework,
+                   count(*) filter (where classified.reached_halfway) as reachedHalfway,
                    bool_or(classified.imported) as includesImportedData
             from classified
             join program_cohort cohort on cohort.id = classified.program_cohort_id

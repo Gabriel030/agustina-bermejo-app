@@ -29,5 +29,9 @@ public interface CohortRetentionRow {
 
     Integer getPlannedYears();
 
+    Long getStartedCoursework();
+
+    Long getReachedHalfway();
+
     Boolean getIncludesImportedData();
 }

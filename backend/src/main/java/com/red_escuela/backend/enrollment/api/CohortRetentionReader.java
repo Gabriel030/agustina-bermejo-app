@@ -29,10 +29,15 @@ public class CohortRetentionReader {
                 .toList();
     }
 
+    private static long valueOrZero(Long value) {
+        return value == null ? 0 : value;
+    }
+
     private static CohortRetentionRowView toView(CohortRetentionRow row) {
         return new CohortRetentionRowView(row.getCohortId(), row.getCohortCode(), row.getProgramId(), row.getProgramName(),
                 row.getEnrolled(), row.getActive(), row.getGraduated(), row.getDroppedOut(), row.getOtherWithdrawn(),
                 row.getAverageMonthsToGraduation(), row.getMedianMonthsToGraduation(), row.getP25MonthsToGraduation(),
-                row.getP75MonthsToGraduation(), row.getPlannedYears(), Boolean.TRUE.equals(row.getIncludesImportedData()));
+                row.getP75MonthsToGraduation(), row.getPlannedYears(),
+                valueOrZero(row.getStartedCoursework()), valueOrZero(row.getReachedHalfway()), Boolean.TRUE.equals(row.getIncludesImportedData()));
     }
 }
