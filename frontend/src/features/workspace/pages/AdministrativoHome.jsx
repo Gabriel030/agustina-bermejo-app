@@ -8,7 +8,7 @@ import { Button } from '@/components/ui/button';
 import { useAuth } from '@/context/AuthContext';
 import { useMyModules } from '@/hooks/useMyModules';
 import { HomeSummary } from '@/features/workspace/components/HomeSummary';
-import { HomeTaskCard } from '@/features/workspace/components/HomeTaskCard';
+import { SummaryStatCard } from '@/features/workspace/components/SummaryStatCard';
 import { MonthlyBillingRunCard } from '@/features/workspace/components/MonthlyBillingRunCard';
 import { UpcomingEventsCard } from '@/features/workspace/components/UpcomingEventsCard';
 import { splitCards, summarizePending, urgentCard } from '@/features/workspace/lib/homeCards';
@@ -80,9 +80,9 @@ export function AdministrativoHome() {
         )}
       </div>
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4 *:h-full">
         {summaryCards.map((card) => (
-          <HomeTaskCard key={card.id} card={card} />
+          <SummaryStatCard key={card.id} card={card} withAge />
         ))}
       </div>
 

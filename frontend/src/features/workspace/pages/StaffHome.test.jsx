@@ -82,6 +82,10 @@ async function readyCard(title) {
   });
 }
 
+async function summaryLink(title) {
+  return screen.findByRole('link', { name: new RegExp(`^${title}`) });
+}
+
 describe('StaffHome', () => {
   it('forbidden upcoming events keeps the page', async () => {
     serve();
@@ -138,8 +142,7 @@ describe('StaffHome', () => {
   it('administrativo does not see director cards', async () => {
     serve();
     renderWithAppCache(<AdministrativoInicio />, { route: '/administrativo/inicio' });
-    const graduations = await readyCard('Egresos por verificar');
-    expect(within(graduations).getByRole('link', { name: 'Egresos por verificar' })).toHaveAttribute('href', '/administrativo/egresos-por-verificar');
+    expect(await summaryLink('Egresos por verificar')).toHaveAttribute('href', '/administrativo/egresos-por-verificar');
     expect(screen.queryByRole('article', { name: 'Otras aprobaciones' })).not.toBeInTheDocument();
     expect(screen.queryByRole('article', { name: 'Excepciones elevadas' })).not.toBeInTheDocument();
     expect(screen.queryByRole('article', { name: 'Mesas de examen' })).not.toBeInTheDocument();
@@ -158,7 +161,7 @@ describe('StaffHome', () => {
     );
     const recorder = recordApiRequests();
     renderWithAppCache(<AdministrativoInicio />, { route: '/administrativo/inicio' });
-    await readyCard('Egresos por verificar');
+    await summaryLink('Egresos por verificar');
     await screen.findByRole('link', { name: /Cierres a aprobar/ });
     await settledRequests(recorder);
     recorder.stop();
@@ -172,7 +175,7 @@ describe('StaffHome', () => {
     serve();
     const recorder = recordApiRequests();
     renderWithAppCache(<AdministrativoInicio />, { route: '/administrativo/inicio' });
-    await readyCard('Egresos por verificar');
+    await summaryLink('Egresos por verificar');
     const requests = await settledRequests(recorder);
     recorder.stop();
     expect(recorder.duplicates()).toEqual([]);
@@ -189,7 +192,7 @@ describe('StaffHome', () => {
       'Alumnos en riesgo': '/administrativo/asistencia/en-riesgo',
     };
     for (const [title, href] of Object.entries(summaryDestinations)) {
-      expect(within(await readyCard(title)).getByRole('link', { name: title })).toHaveAttribute('href', href);
+      expect(await summaryLink(title)).toHaveAttribute('href', href);
     }
     const pendingDestinations = {
       'Solicitudes de ingreso': '/administrativo/solicitudes-de-ingreso',
@@ -210,7 +213,7 @@ describe('StaffHome', () => {
     expect(alert).toHaveTextContent('No pudimos cargar esta tarjeta');
     serve();
     await userEvent.click(within(failed).getByRole('button', { name: 'Reintentar' }));
-    expect(await within(await readyCard('Solicitudes de asistencia')).findByText('1 justificación y 1 corrección')).toBeInTheDocument();
+    expect(await summaryLink('Solicitudes de asistencia')).toHaveTextContent('1 justificación y 1 corrección');
   });
 
   it('subdirector home shows its role and the administrative cards', async () => {
@@ -258,13 +261,13 @@ describe('AdministrativoHome', () => {
     serve();
     renderWithAppCache(<AdministrativoInicio />, { route: '/administrativo/inicio' });
     for (const title of ['Solicitudes de asistencia', 'Egresos por verificar', 'Alumnos con cuota vencida', 'Alumnos en riesgo']) {
-      expect(await readyCard(title)).toBeInTheDocument();
+      expect(await summaryLink(title)).toBeInTheDocument();
     }
     cleanup();
     serve({ billing: 'OFF' });
     renderWithAppCache(<AdministrativoInicio />, { route: '/administrativo/inicio' });
-    await readyCard('Alumnos en riesgo');
-    expect(screen.queryByRole('article', { name: 'Alumnos con cuota vencida' })).not.toBeInTheDocument();
+    await summaryLink('Alumnos en riesgo');
+    expect(screen.queryByRole('link', { name: /^Alumnos con cuota vencida/ })).not.toBeInTheDocument();
     expect(screen.queryByRole('article', { name: 'Facturación del mes' })).not.toBeInTheDocument();
   });
 
@@ -272,7 +275,7 @@ describe('AdministrativoHome', () => {
     serve();
     renderWithAppCache(<AdministrativoInicio />, { route: '/administrativo/inicio' });
     for (const title of ['Solicitudes de asistencia', 'Egresos por verificar', 'Alumnos con cuota vencida', 'Alumnos en riesgo']) {
-      const card = await readyCard(title);
+      const card = await summaryLink(title);
       expect(card.querySelector('svg.lucide-chevron-right')).not.toBeNull();
     }
   });
@@ -280,9 +283,9 @@ describe('AdministrativoHome', () => {
   it('counts students in debt and links the card to Financiero', async () => {
     serve();
     renderWithAppCache(<AdministrativoInicio />, { route: '/administrativo/inicio' });
-    const debt = await readyCard('Alumnos con cuota vencida');
-    expect(within(debt).getByText('7')).toBeInTheDocument();
-    expect(within(debt).getByRole('link', { name: 'Alumnos con cuota vencida' })).toHaveAttribute('href', '/administrativo/financiero');
+    const debt = await summaryLink('Alumnos con cuota vencida');
+    expect(debt).toHaveTextContent('7');
+    expect(debt).toHaveAttribute('href', '/administrativo/financiero');
   });
 
   it('pending strip shows each pending source as a button with its count', async () => {
