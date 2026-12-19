@@ -12,6 +12,9 @@ create table mirror_external_payer (
 );
 
 create index idx_mirror_external_payer_student on mirror_external_payer (student_id);
+create index idx_mirror_external_payer_enrollment on mirror_external_payer (program_enrollment_id);
+create index idx_mirror_external_payer_marked_by on mirror_external_payer (marked_by_id);
+create index idx_mirror_external_payer_ended_by on mirror_external_payer (ended_by_id);
 
 create unique index uq_mirror_external_payer_active on mirror_external_payer (student_id, coalesce(program_enrollment_id, 0)) where ended_at is null;
 
