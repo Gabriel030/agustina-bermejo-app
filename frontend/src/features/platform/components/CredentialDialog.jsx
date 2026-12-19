@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/button';
 import { Notice } from '@/components/Notice';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 
-export function CredentialDialog({ registered, onClose }) {
+export function CredentialDialog({ registered, onClose, title = 'Instituto registrado', warning = 'Este cuadro no se cierra hasta que la copies y no se vuelve a mostrar: si se pierde, hay que generar otra.' }) {
   const [copied, setCopied] = useState(false);
   const [copyFailed, setCopyFailed] = useState(false);
 
@@ -33,11 +33,11 @@ export function CredentialDialog({ registered, onClose }) {
         onInteractOutside={(event) => event.preventDefault()}
       >
         <DialogHeader>
-          <DialogTitle>Instituto registrado</DialogTitle>
+          <DialogTitle>{title}</DialogTitle>
           <DialogDescription>{registered?.institute.name}</DialogDescription>
         </DialogHeader>
         <Notice tone="warning" role="note">
-          <strong>Copiá la credencial ahora.</strong> Este cuadro no se cierra hasta que la copies y no se vuelve a mostrar: si se pierde, hay que generar otra.
+          <strong>Copiá la credencial ahora.</strong> {warning}
         </Notice>
         <div className="flex flex-col gap-2 sm:flex-row">
           <p data-testid="institute-credential" className="min-w-0 flex-1 select-all break-all rounded-control border border-border px-3 py-3 text-size-14 text-ink">

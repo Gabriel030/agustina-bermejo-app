@@ -18,6 +18,7 @@ export function profileFixture(overrides = {}) {
     postalCode: '5000',
     hasAvatar: false,
     roles: ['ALUMNO'],
+    reauthenticatesWithGoogle: false,
     ...overrides,
   };
 }

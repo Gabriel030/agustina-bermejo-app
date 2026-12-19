@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
@@ -114,6 +114,59 @@ describe('InstitutoDetalle', () => {
     await user.click(await screen.findByRole('tab', { name: 'Historial' }));
     expect(await screen.findByText('Rechazado por el instituto')).toBeInTheDocument();
     expect(screen.getAllByText('Pablo Plataforma')).toHaveLength(2);
+  });
+
+  it('regeneratesTheCredentialWithAReasonAndShowsTheNewOneOnce', async () => {
+    let body;
+    server.use(
+      http.post(`${INSTITUTES_URL}/2/credential/regeneration`, async ({ request }) => {
+        body = await request.json();
+        return HttpResponse.json({ instituteId: 2, credential: 'nueva-credencial-123' }, { status: 201 });
+      }),
+    );
+    const writeText = vi.fn().mockResolvedValue();
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
+    const user = userEvent.setup();
+    renderPage();
+
+    await user.click(await screen.findByRole('tab', { name: 'Credencial' }));
+    expect(screen.getByText(/Qué se invalida/)).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Revocar y generar otra' }));
+    const dialog = await screen.findByRole('dialog', { name: /Revocar y generar otra credencial/ });
+    await user.type(within(dialog).getByPlaceholderText('Motivo de la revocación'), 'corto');
+    await user.click(within(dialog).getByRole('button', { name: 'Revocar y generar otra' }));
+    expect(await within(dialog).findByText('El motivo debe tener al menos 10 caracteres.')).toBeInTheDocument();
+    expect(body).toBeUndefined();
+
+    await user.type(within(dialog).getByPlaceholderText('Motivo de la revocación'), ' filtrada en un chat');
+    await user.click(within(dialog).getByRole('button', { name: 'Revocar y generar otra' }));
+
+    const result = await screen.findByRole('dialog', { name: 'Credencial nueva' });
+    expect(body).toEqual({ reason: 'corto filtrada en un chat' });
+    expect(within(result).getByTestId('institute-credential')).toHaveTextContent('nueva-credencial-123');
+    expect(within(result).getByRole('button', { name: 'Ya la copié' })).toBeDisabled();
+    await user.click(within(result).getByRole('button', { name: 'Copiar' }));
+    expect(await within(result).findByText('Copiada')).toBeInTheDocument();
+    await user.click(within(result).getByRole('button', { name: 'Ya la copié' }));
+    expect(screen.queryByText('nueva-credencial-123')).not.toBeInTheDocument();
+  });
+
+  it.each([
+    [403, 'No tenés permiso para revocar esta credencial. Verificá tu sesión y la verificación en dos pasos.'],
+    [409, 'Otra persona ya cambió la credencial de este instituto. Recargá la pantalla para ver el estado actual.'],
+  ])('showsAClearMessageWhenRegenerationFailsWith%i', async (status, message) => {
+    server.use(http.post(`${INSTITUTES_URL}/2/credential/regeneration`, () => HttpResponse.json({ code: status === 403 ? 'ACCESS_DENIED_TEST' : 'CONFLICT_TEST', retryable: false }, { status })));
+    const user = userEvent.setup();
+    renderPage();
+
+    await user.click(await screen.findByRole('tab', { name: 'Credencial' }));
+    await user.click(screen.getByRole('button', { name: 'Revocar y generar otra' }));
+    const dialog = await screen.findByRole('dialog', { name: /Revocar y generar otra credencial/ });
+    await user.type(within(dialog).getByPlaceholderText('Motivo de la revocación'), 'Rotación preventiva');
+    await user.click(within(dialog).getByRole('button', { name: 'Revocar y generar otra' }));
+
+    expect(await within(dialog).findByText(message)).toBeInTheDocument();
+    expect(screen.queryByRole('dialog', { name: 'Credencial nueva' })).not.toBeInTheDocument();
   });
 
   it('saysSoWhenTheInstituteDoesNotExist', async () => {

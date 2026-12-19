@@ -18,11 +18,12 @@ public record InformativeSessionResponse(
         @Schema(nullable = true, requiredMode = Schema.RequiredMode.NOT_REQUIRED) Long relatedProgramId,
         InformativeSessionStatus status,
         long registrationCount,
-        boolean registeredByMe) {
+        boolean registeredByMe,
+        @Schema(nullable = true, requiredMode = Schema.RequiredMode.NOT_REQUIRED) String cancellationReason) {
 
     public static InformativeSessionResponse from(InformativeSession session, long registrationCount, boolean registeredByMe) {
         return new InformativeSessionResponse(session.getId(), session.getTitle(), session.getScheduledAt(), session.getModality(),
                 session.getMeetingUrl(), session.getLocation(), session.getCapacity(), session.getRelatedProgramId(),
-                session.getStatus(), registrationCount, registeredByMe);
+                session.getStatus(), registrationCount, registeredByMe, session.getCancellationReason());
     }
 }

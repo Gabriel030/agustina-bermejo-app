@@ -25,12 +25,12 @@ public class CancelInformativeSessionTransaction {
     }
 
     @Transactional
-    public InformativeSessionResponse cancel(Long sessionId) {
+    public InformativeSessionResponse cancel(Long sessionId, String reason) {
         InformativeSession session = informativeSessionFinder.findForUpdateOrThrow(sessionId);
         informativeSessionFinder.requireScheduled(session);
-        session.markAsCancelled();
+        session.markAsCancelled(reason);
         eventPublisher.publishEvent(InformativeSessionCancelledEvent.cancelled(session.getId(), session.getTitle(), session.getScheduledAt(),
-                registrationRepository.findPersonIdsBySessionId(sessionId)));
+                session.getCancellationReason(), registrationRepository.findPersonIdsBySessionId(sessionId)));
         return InformativeSessionResponse.from(session, registrationRepository.countBySessionId(sessionId), false);
     }
 }

@@ -57,6 +57,8 @@ y `~/.claude/instructions/workflow-git.md`):
   para que develop y master no se alejen. Un push a `master` que no venga de `release/*`
   dispara un PR automático "Backport" (rama `backport/*`, cherry-pick) hacia `develop`, salvo que venga de una rama `release/*`. No existe un PR
   automático develop → master.
+- **Diseño versionado**: el diseño vive en el repo privado `Gabriel030/agustina-bermejo-design` (tokens, especificación por rol, prototipos, lienzos, relevamiento). Si tu PR cambia una pantalla, abrí también un PR allá con la skill `actualizar-diseno-tras-cambio-de-pantalla` de ese repo; los tokens se leen siempre de `origin/develop`.
+- **Tablero**: todo PR lleva la etiqueta de épica en el título y quien lo abre mantiene su comentario `REPORTE-TABLERO` en el issue de la épica (un hook de este repo lo recuerda al hacer `gh pr create` o `gh pr merge`).
 - **Mockups: siempre como Artifact** (skill `mockup-direccion-b`), nunca un `.html` suelto.
 - **Evento de GitHub o PR mergeado** (wake `external-event`, reporte de un subagente): skill `cell-on-pr-event`.
 - **Decisiones y autorizaciones de Gabriel**: skill `cell-decisions` (cuestionario con AskUserQuestion); antes de preguntar, buscar en `docs/cell/decisions.md`.

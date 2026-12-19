@@ -226,6 +226,19 @@ describe('DataTable', () => {
     expect(screen.getAllByText('Nombre')).toHaveLength(3);
   });
 
+  it('renders mobile rows flat, separated by lines inside a single frame', () => {
+    vi.spyOn(window, 'matchMedia').mockImplementation(() => ({ matches: true, addEventListener() {}, removeEventListener() {} }));
+    renderTable({ caption: 'Lista' });
+
+    const frame = screen.getByRole('group', { name: 'Lista' });
+    const rows = screen.getAllByText('Gamma').map((node) => node.closest('div[class*="border-b"]'));
+    expect(rows[0]).not.toBeNull();
+    expect(rows[0].className).toContain('border-b');
+    expect(rows[0].className).toContain('last:border-b-0');
+    expect(rows[0].className).not.toMatch(/\brounded-control\b/);
+    expect(frame).toContainElement(rows[0]);
+  });
+
   it('keeps the table with horizontal scroll on mobile when the layout is scroll', () => {
     vi.spyOn(window, 'matchMedia').mockImplementation(() => ({ matches: true, addEventListener() {}, removeEventListener() {} }));
     renderTable({ mobileLayout: 'scroll' });
@@ -255,6 +268,18 @@ describe('DataTable', () => {
 
     expect(screen.queryByText('Alfa')).not.toBeInTheDocument();
     expect(screen.getByText('Beta')).toBeInTheDocument();
+  });
+
+  it('places the sort and filter button outside the card frame aligned to the right on mobile', () => {
+    vi.spyOn(window, 'matchMedia').mockImplementation(() => ({ matches: true, addEventListener() {}, removeEventListener() {} }));
+    renderTable();
+
+    const button = screen.getByRole('button', { name: 'Ordenar y filtrar' });
+    const frame = screen.getByText('Alfa').closest('.rounded-card');
+
+    expect(button).toHaveClass('self-end');
+    expect(frame).not.toContainElement(button);
+    expect(button.parentElement).toBe(frame.parentElement);
   });
 
   it('raises the sort and filter button and the expand toggle to a 44px touch target on mobile', () => {
