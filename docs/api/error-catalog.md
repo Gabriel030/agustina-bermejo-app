@@ -769,6 +769,8 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `SECTION_WITHDRAWAL_TERM_ENDED` | no | `SectionWithdrawalTermEndedException` | enrollment |
 | `SEGMENT_NOT_AVAILABLE` | no | `SegmentNotAvailableException` | notification |
 | `SESSION_FULL` | no | `SessionFullException` | enrollment |
+| `SHIFT_CHANGE_LEAVES_SECTIONS_WITHOUT_SHIFT` | no | `ShiftChangeLeavesSectionsWithoutShiftException` | academicstructure |
+| `SHIFT_INACTIVE` | no | `ShiftInactiveException` | academicstructure |
 | `SIGNATORY_INACTIVE` | no | `SignatoryInactiveException` | graduation |
 | `SIGNATORY_NOT_ALLOWED_FOR_DOCUMENT_TYPE` | no | `SignatoryNotAllowedForDocumentTypeException` | graduation |
 | `STAFF_HAS_ACTIVE_TEACHING_ASSIGNMENTS` | no | `StaffHasActiveTeachingAssignmentsException` | identity |
