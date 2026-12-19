@@ -6,8 +6,8 @@ import { CANCEL_FAILED_MESSAGE, describeMutationFailure } from '@/features/infor
 export function SessionCancelPrompt({ session, onClose }) {
   const cancel = useCancelInformativeSession(session.id);
 
-  function confirm() {
-    cancel.mutate(undefined, {
+  function confirm(reason) {
+    cancel.mutate(reason, {
       onSuccess: () => {
         toast.success('Reunión cancelada');
         onClose();

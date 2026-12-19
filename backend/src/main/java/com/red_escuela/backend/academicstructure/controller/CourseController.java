@@ -19,6 +19,7 @@ import com.red_escuela.backend.academicstructure.usecase.ReactivateCourseUseCase
 import com.red_escuela.backend.academicstructure.usecase.SetCourseCatalogVisibilityUseCase;
 import com.red_escuela.backend.academicstructure.usecase.UpdateCourseUseCase;
 import com.red_escuela.backend.shared.module.HidesPricesWhenBillingOff;
+import com.red_escuela.backend.shared.module.HidesAmountsFromPreceptor;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import com.red_escuela.backend.shared.permission.RequiresPermission;
@@ -35,6 +36,7 @@ import org.springframework.web.bind.annotation.RestController;
 import java.util.List;
 
 @RestController
+@HidesAmountsFromPreceptor
 @HidesPricesWhenBillingOff
 @RequestMapping("/courses")
 public class CourseController {

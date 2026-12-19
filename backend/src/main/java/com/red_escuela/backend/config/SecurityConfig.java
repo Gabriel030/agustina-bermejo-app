@@ -118,6 +118,7 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.POST, "/platform-sync/heartbeat").permitAll()
                 .requestMatchers("/platform/**").hasRole(PLATFORM_ADMIN_ROLE)
                 .requestMatchers("/me/modules").authenticated()
+                .requestMatchers("/me/mfa/**").authenticated()
                 .requestMatchers(HttpMethod.GET, "/backups/status").authenticated()
                 .requestMatchers(HttpMethod.GET, "/me").authenticated()
                 .anyRequest().access(SecurityConfig::authenticatedExceptPlatformAdmin))

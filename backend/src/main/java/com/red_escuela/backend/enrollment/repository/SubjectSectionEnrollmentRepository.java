@@ -25,6 +25,9 @@ public interface SubjectSectionEnrollmentRepository extends JpaRepository<Subjec
 
     long countBySubjectSectionIdAndStatusIn(Long sectionId, List<EnrollmentStatus> statuses);
 
+    boolean existsByProgramEnrollmentIdAndSubjectSectionIdInAndStatusIn(Long programEnrollmentId, Collection<Long> subjectSectionIds,
+                                                                        Collection<EnrollmentStatus> statuses);
+
     @Query("""
             select e.subjectSection.id as targetId, count(distinct e.student.id) as total
             from SubjectSectionEnrollment e

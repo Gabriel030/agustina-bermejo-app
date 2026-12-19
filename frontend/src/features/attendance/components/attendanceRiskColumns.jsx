@@ -17,7 +17,7 @@ export function buildAttendanceRiskColumns(basePath) {
       id: 'student',
       header: 'Alumno',
       accessorFn: attendanceRiskStudentLabel,
-      meta: { rowHeader: true, cardTitle: true, filterable: true, filterType: 'text', filterTitle: 'Alumno', headerClassName: 'w-[20%]' },
+      meta: { rowHeader: true, cardTitle: true, headerClassName: 'w-[20%]' },
       cell: ({ row }) => {
         const item = row.original;
         return (
@@ -38,7 +38,7 @@ export function buildAttendanceRiskColumns(basePath) {
       id: 'subject',
       header: 'Materia y comisión',
       accessorFn: attendanceRiskSubjectLabel,
-      meta: { cardBlock: true, filterable: true, filterType: 'text', filterTitle: 'Materia y comisión', headerClassName: 'w-[18%]' },
+      meta: { cardBlock: true, headerClassName: 'w-[18%]' },
       cell: ({ row }) => (
         <div className="flex min-w-0 flex-col whitespace-normal">
           <span className="font-semibold text-ink">{row.original.subjectName}</span>
@@ -49,8 +49,8 @@ export function buildAttendanceRiskColumns(basePath) {
     {
       id: 'program',
       header: 'Carrera',
-      accessorFn: (item) => item.programName,
-      meta: { cardBlock: true, filterable: true, filterTitle: 'Carrera', headerClassName: 'w-[14%]' },
+      accessorFn: (item) => String(item.programId),
+      meta: { cardBlock: true, filterable: true, filterSingle: true, filterTitle: 'carrera', keepOrder: true, headerClassName: 'w-[14%]' },
       cell: ({ row }) => <span className="whitespace-normal text-ink-soft">{row.original.programName}</span>,
     },
     {
@@ -78,14 +78,15 @@ export function buildAttendanceRiskColumns(basePath) {
       id: 'remaining',
       header: 'Restantes',
       accessorFn: (item) => item.remainingAbsences,
-      meta: { align: 'right', filterable: true, filterTitle: 'Restantes', headerClassName: 'w-[9%]' },
+      enableSorting: false,
+      meta: { align: 'right', headerClassName: 'w-[9%]' },
       cell: ({ row }) => <span className="tabular-nums">{row.original.remainingAbsences}</span>,
     },
     {
       id: 'lastClass',
       header: 'Última clase',
       accessorFn: (item) => item.lastClassDate ?? '',
-      meta: { filterable: true, filterType: 'range', rangeKind: 'date', filterTitle: 'Última clase', headerClassName: 'w-[10%]' },
+      meta: { headerClassName: 'w-[10%]' },
       cell: ({ row }) => (
         <time dateTime={row.original.lastClassDate} className="tabular-nums">
           {formatClassDate(row.original.lastClassDate)}

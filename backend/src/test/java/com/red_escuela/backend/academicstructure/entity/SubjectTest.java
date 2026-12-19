@@ -8,6 +8,8 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
 
+import java.time.LocalDate;
+
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -144,5 +146,44 @@ class SubjectTest {
         subject.approve();
 
         assertThatCode(subject::requireOpenableForSections).doesNotThrowAnyException();
+    }
+
+    @Test
+    void regularityNeverExpiresByDefault() {
+        Subject subject = completeDraft();
+
+        assertThat(subject.getRegularityValidityYears()).isNull();
+        assertThat(subject.isRegularityExpired(LocalDate.of(2000, 1, 1), LocalDate.of(2026, 12, 18))).isFalse();
+    }
+
+    @Test
+    void regularityExpiresOnlyAfterTheConfiguredYears() {
+        Subject subject = completeDraft();
+        subject.changeRegularityValidityYears(2);
+
+        assertThat(subject.isRegularityExpired(LocalDate.of(2024, 12, 18), LocalDate.of(2026, 12, 18))).isFalse();
+        assertThat(subject.isRegularityExpired(LocalDate.of(2024, 12, 18), LocalDate.of(2026, 12, 19))).isTrue();
+    }
+
+    @Test
+    void regularityWithoutKnownDateDoesNotExpire() {
+        Subject subject = completeDraft();
+        subject.changeRegularityValidityYears(1);
+
+        assertThat(subject.isRegularityExpired(null, LocalDate.of(2026, 12, 18))).isFalse();
+    }
+
+    @Test
+    void zeroYearsRemovesTheExpiry() {
+        Subject subject = completeDraft();
+        subject.changeRegularityValidityYears(3);
+        subject.changeRegularityValidityYears(0);
+
+        assertThat(subject.getRegularityValidityYears()).isNull();
+    }
+
+    @Test
+    void lateExamIsAllowedByDefault() {
+        assertThat(completeDraft().isLateExamAllowed()).isTrue();
     }
 }

@@ -200,6 +200,7 @@ export const handlers = [
   http.get(`${API}/director-approval-requests`, () => HttpResponse.json([])),
   http.get(`${API}/authorization-requests`, () => HttpResponse.json({ items: [], totalElements: 0, page: 0, size: 1 })),
   http.get(`${API}/me/people-search-access`, () => HttpResponse.json({ students: true, prospects: true, staff: true })),
+  http.get(`${API}/me/mfa`, () => HttpResponse.json({ available: true, required: false, enabled: false, remainingRecoveryCodes: 0, totalRecoveryCodes: 0 })),
   http.get(`${API}/people/search`, () =>
     HttpResponse.json({
       students: { items: [], total: 0 },
@@ -352,13 +353,15 @@ export const handlers = [
   http.get(`${API}/attendance/change-requests/resolved`, () =>
     HttpResponse.json({ items: [], page: 0, size: 20, totalElements: 0 }),
   ),
+  http.get(`${API}/analytics/cohort-retention/export`, () => new HttpResponse('\uFEFF"Cohorte","Carrera"\r\n"2026-1C","Tecnicatura en Programación"\r\n', { headers: { 'Content-Type': 'text/csv;charset=UTF-8' } })),
+  http.get(`${API}/analytics/attendance-risk/export`, () => new HttpResponse('\uFEFF"Apellido","Nombre"\r\n"Pérez","Ana"\r\n', { headers: { 'Content-Type': 'text/csv;charset=UTF-8' } })),
   http.get(`${API}/analytics/cohort-retention`, ({ request }) => {
     const programId = new URL(request.url).searchParams.get('programId')
     const cohorts = [
-      { cohortId: 31, cohortCode: '2026-1C', programId: 7, programName: 'Tecnicatura en Programación', enrolled: 40, active: 33, graduated: 0, droppedOut: 5, otherWithdrawn: 2, retentionPercent: 87.5 },
-      { cohortId: 18, cohortCode: '2025-2C', programId: 8, programName: 'Tecnicatura en Gestión', enrolled: 25, active: 19, graduated: 0, droppedOut: 4, otherWithdrawn: 2, retentionPercent: 84 },
-      { cohortId: 22, cohortCode: '2025-1C', programId: 7, programName: 'Tecnicatura en Programación', enrolled: 36, active: 22, graduated: 0, droppedOut: 9, otherWithdrawn: 5, retentionPercent: 75 },
-      { cohortId: 14, cohortCode: '2024-1C', programId: 7, programName: 'Tecnicatura en Programación', enrolled: 32, active: 6, graduated: 14, droppedOut: 8, otherWithdrawn: 4, retentionPercent: 75 },
+      { cohortId: 31, cohortCode: '2026-1C', programId: 7, programName: 'Tecnicatura en Programación', enrolled: 40, active: 33, graduated: 0, droppedOut: 5, otherWithdrawn: 2, retentionPercent: 87.5, includesImportedData: false, insufficientData: false },
+      { cohortId: 18, cohortCode: '2025-2C', programId: 8, programName: 'Tecnicatura en Gestión', enrolled: 25, active: 19, graduated: 0, droppedOut: 4, otherWithdrawn: 2, retentionPercent: 84, includesImportedData: false, insufficientData: false },
+      { cohortId: 22, cohortCode: '2025-1C', programId: 7, programName: 'Tecnicatura en Programación', enrolled: 36, active: 22, graduated: 0, droppedOut: 9, otherWithdrawn: 5, retentionPercent: 75, includesImportedData: false, insufficientData: false },
+      { cohortId: 14, cohortCode: '2024-1C', programId: 7, programName: 'Tecnicatura en Programación', enrolled: 32, active: 6, graduated: 14, droppedOut: 8, otherWithdrawn: 4, retentionPercent: 75, averageMonthsToGraduation: 34.5, includesImportedData: true, insufficientData: false },
     ]
     return HttpResponse.json({ cohorts: programId ? cohorts.filter((cohort) => String(cohort.programId) === programId) : cohorts })
   }),
@@ -555,6 +558,7 @@ export const handlers = [
     }),
   ),
   http.post(`${API}/me/legal-acceptances/guardian-confirmation/resend`, () => new HttpResponse(null, { status: 204 })),
+  http.post(`${API}/me/email-verification/resend`, () => new HttpResponse(null, { status: 204 })),
   http.post(`${API}/auth/legal/guardian-confirmation`, () => new HttpResponse(null, { status: 204 })),
   http.get(`${API}/me/newsletter-preference`, () =>
     HttpResponse.json({ optedIn: false, updatedAt: '2026-11-01T12:00:00Z' }),
@@ -738,7 +742,6 @@ export const handlers = [
     return HttpResponse.json({
       kind: url.searchParams.get('kind') ?? 'PROGRAM',
       enrollmentId: Number(url.searchParams.get('enrollmentId') ?? 1),
-      regular: true,
       reasons: [],
       attendanceControlled: true,
       billingMode: 'OFF',

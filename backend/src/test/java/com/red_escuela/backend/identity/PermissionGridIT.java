@@ -3,6 +3,7 @@ package com.red_escuela.backend.identity;
 import com.red_escuela.backend.config.AbstractIntegrationTest;
 import com.red_escuela.backend.shared.permission.PermissionSnapshotCache;
 import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import com.red_escuela.backend.testsupport.GatePermissionProbeConfiguration;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -37,6 +38,7 @@ class PermissionGridIT extends AbstractIntegrationTest {
     @AfterEach
     void restoreGrid() {
         jdbcTemplate.update("delete from role_permission where role = 'ADMINISTRATIVO' and permission_id in (select id from permission where code in ('audit.read', 'announcement.create'))");
+        jdbcTemplate.update("delete from role_permission where role in ('DOCENTE', 'ALUMNO', 'PRECEPTOR') and permission_id in (select id from permission where code = 'billing.read_billing_metrics')");
         jdbcTemplate.update("delete from audit_log where action in ('PERMISSION_GRID_CHANGED', 'PERMISSION_SENSITIVE_CHANGED')");
         jdbcTemplate.update("delete from role_permission where permission_id in (select id from permission where code = 'announcement.fixed_probe')");
         jdbcTemplate.update("delete from permission where code = 'announcement.fixed_probe'");
@@ -284,7 +286,7 @@ void anIrrevocableReadPermissionCanStillBeDelegatedToAnotherRole() throws Except
         mockMvc.perform(get("/permissions/grid").with(user("8").roles("SUBDIRECTOR")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.editable").value(false))
-                .andExpect(jsonPath("$.roles[?(@.role=='SUBDIRECTOR')].permissionCodes").value(org.hamcrest.Matchers.contains(org.hamcrest.Matchers.containsInAnyOrder("evaluation.authorize_grade_publication", "identity.read_permission_grid", "academicstructure.manage_intermediate_titles", "graduation.issue_intermediate_title_certificates"))));
+                .andExpect(jsonPath("$.roles[?(@.role=='SUBDIRECTOR')].permissionCodes").value(org.hamcrest.Matchers.contains(org.hamcrest.Matchers.containsInAnyOrder("evaluation.authorize_grade_publication", "identity.read_permission_grid", "academicstructure.manage_intermediate_titles", "graduation.issue_intermediate_title_certificates", "attendance.record_teacher", "attendance.read_teacher"))));
         mockMvc.perform(put("/permissions/grid").with(user("8").roles("SUBDIRECTOR")).contentType(APPLICATION_JSON)
                 .content(body("DOCENTE", true, "announcement.read", "Intento"))).andExpect(status().isForbidden());
     }
@@ -302,5 +304,70 @@ void anIrrevocableReadPermissionCanStillBeDelegatedToAnotherRole() throws Except
 
     private int callAsAuthorities(String... roles) throws Exception {
         return mockMvc.perform(get("/grid-probe/create").with(user("8").roles(roles))).andReturn().getResponse().getStatus();
+    }
+
+    private int grantedRolesOf(String permissionCode, String role) {
+        return jdbcTemplate.queryForObject("select count(*) from role_permission where role = ? and permission_id = (select id from permission where code = ?)",
+                Integer.class, role, permissionCode);
+    }
+
+    private void assertGrantIsRejectedAsNotEligible(String role, String permissionCode) throws Exception {
+        mockMvc.perform(put("/permissions/grid").with(user("director-it").roles("DIRECTOR")).contentType(APPLICATION_JSON)
+                        .content(body(role, true, permissionCode, "Delegar facturacion de prueba")))
+                .andExpect(status().isUnprocessableEntity())
+                .andExpect(jsonPath("$.code").value("PERMISSION_ROLE_NOT_ELIGIBLE"));
+        assertThat(grantedRolesOf(permissionCode, role)).isZero();
+    }
+
+    @Test
+    @Tag("D-563")
+    void aBillingPermissionCannotBeGrantedToDocente() throws Exception {
+        assertGrantIsRejectedAsNotEligible("DOCENTE", "billing.read_billing_metrics");
+    }
+
+    @Test
+    @Tag("D-563")
+    void aBillingPermissionCannotBeGrantedToAlumno() throws Exception {
+        assertGrantIsRejectedAsNotEligible("ALUMNO", "billing.read_billing_metrics");
+    }
+
+    @Test
+    @Tag("D-563")
+    void theReadOfAnyStudentBillingCannotBeGrantedToDocenteAlumnoOrPreceptor() throws Exception {
+        assertGrantIsRejectedAsNotEligible("DOCENTE", "billing.read_student_billing");
+        assertGrantIsRejectedAsNotEligible("ALUMNO", "billing.read_student_billing");
+        assertGrantIsRejectedAsNotEligible("PRECEPTOR", "billing.read_student_billing");
+    }
+
+    @Test
+    void aRejectedBillingGrantRejectsTheWholeRequestAndChangesNothing() throws Exception {
+        String json = "{\"reason\":\"Delegar facturacion de prueba\",\"changes\":["
+                + "{\"role\":\"PRECEPTOR\",\"permissionCode\":\"billing.read_billing_metrics\",\"granted\":true},"
+                + "{\"role\":\"DOCENTE\",\"permissionCode\":\"billing.read_billing_metrics\",\"granted\":true}]}";
+
+        assertThat(updateGrid(json)).isEqualTo(422);
+        assertThat(grantedRolesOf("billing.read_billing_metrics", "PRECEPTOR")).isZero();
+    }
+
+    @Test
+    void aBillingPermissionCanBeGrantedToPreceptorAndRevokedFromDocente() throws Exception {
+        assertThat(updateGrid(body("PRECEPTOR", true, "billing.read_billing_metrics", "Delegar metricas al preceptor"))).isEqualTo(200);
+        assertThat(grantedRolesOf("billing.read_billing_metrics", "PRECEPTOR")).isEqualTo(1);
+
+        assertThat(updateGrid(body("DOCENTE", false, "billing.read_billing_metrics", "Quitar metricas al docente"))).isEqualTo(200);
+    }
+
+    @Test
+    void aBillingPermissionAlreadyOfAnIneligibleRoleCanStillBeRevoked() throws Exception {
+        jdbcTemplate.update("insert into role_permission (role, permission_id) select 'DOCENTE', id from permission where code = 'billing.read_billing_metrics'");
+        cache.invalidate();
+
+        assertThat(updateGrid(body("DOCENTE", false, "billing.read_billing_metrics", "Quitar metricas al docente"))).isEqualTo(200);
+        assertThat(grantedRolesOf("billing.read_billing_metrics", "DOCENTE")).isZero();
+    }
+
+    @Test
+    void aNonBillingPermissionIsStillGrantableToDocente() throws Exception {
+        assertThat(updateGrid(body("DOCENTE", true, "announcement.create", "Delegar anuncios al docente"))).isEqualTo(200);
     }
 }

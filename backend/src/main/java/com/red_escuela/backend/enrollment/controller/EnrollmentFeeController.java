@@ -16,6 +16,7 @@ import com.red_escuela.backend.identity.specialist.CurrentStudentService;
 import jakarta.validation.Valid;
 import com.red_escuela.backend.enrollment.dto.EnrollmentFeeExemptionPendingAuthorizationResponse;
 import com.red_escuela.backend.shared.module.BillingMode;
+import com.red_escuela.backend.shared.module.HidesAmountsFromPreceptor;
 import com.red_escuela.backend.shared.module.RequiresModule;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -34,6 +35,7 @@ import org.springframework.web.bind.annotation.RestController;
 import java.util.List;
 
 @RestController
+@HidesAmountsFromPreceptor
 public class EnrollmentFeeController {
     private final GrantEnrollmentFeeExemptionUseCase grantUseCase;
     private final RevokeEnrollmentFeeExemptionUseCase revokeUseCase;

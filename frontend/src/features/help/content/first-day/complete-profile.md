@@ -37,7 +37,9 @@ Todos los roles: Alumno, Docente, Preceptor, Administrativo, Subdirector, Direct
 
 1. En «Cambiar contraseña», escribí «Contraseña actual», «Nueva contraseña» y «Confirmar nueva contraseña».
 2. Tocá «Cambiar contraseña». Por seguridad se cierran todas tus sesiones y tenés que ingresar de nuevo.
-3. En «Sesiones activas» ves las sesiones abiertas. «Cerrar todas las sesiones» las cierra.
+3. En «Verificación en dos pasos» tocá «Activar verificación en dos pasos», escribí tu «Contraseña actual» y tocá «Continuar». Escaneá el código QR con tu aplicación de verificación, escribí el código de 6 dígitos y tocá «Activar». Guardá los códigos de recuperación que aparecen: no se vuelven a mostrar.
+4. Para desactivarla, tocá «Desactivar», escribí tu «Contraseña actual» y un código de la aplicación o de recuperación. «Generar códigos nuevos» invalida los anteriores.
+5. En «Sesiones activas» ves las sesiones abiertas. «Cerrar todas las sesiones» las cierra.
 
 **Solapa «Notificaciones»**
 
@@ -50,9 +52,11 @@ Muestra los documentos legales que aceptaste y las «Novedades por correo».
 ## Reglas
 
 - «Nombre» y «Apellido» no se pueden cambiar desde Mi perfil.
-- Cambiar el documento o el email pide tu contraseña actual.
+- Cambiar el documento o el email pide tu contraseña actual. Si tu cuenta ingresa con Google y no tiene contraseña, pide volver a ingresar con Google.
 - El documento nuevo se actualiza en el momento. El email nuevo no rige hasta que lo confirmes (ver «Cambiar el email de la cuenta»).
 - La foto tiene que ser JPG o PNG y no pasar los 5 MB.
+- Con la verificación en dos pasos activa, al ingresar te pedimos además un código de tu aplicación. Cada código de recuperación sirve una sola vez.
+- Para el administrador de plataforma la verificación en dos pasos es obligatoria y no se puede desactivar.
 - La contraseña nueva tiene al menos 8 caracteres, una mayúscula y un número.
 - Si tenés más de un rol, abajo de todo aparece «Preguntarme el rol al entrar» (ver «Cambiar de rol»).
 - Si tenés número de legajo, aparece arriba de los datos.
@@ -67,6 +71,7 @@ Los datos quedan guardados en tu perfil. Si cambiás la contraseña, se cierran 
 ## Errores comunes
 
 - «La foto tiene que ser JPG o PNG de hasta 5 MB.» Elegí otra imagen.
+- «No pudimos verificar el código. Revisá el código y la hora de tu teléfono.» Revisá que la hora del teléfono sea automática o usá un código de recuperación.
 - «Ingresá tu contraseña actual.» Falta completar ese campo al confirmar cambios.
 - «La contraseña actual no es correcta.» Escribila de nuevo.
 - «La nueva contraseña tiene que tener al menos 8 caracteres, una mayúscula y un número.» Corregí la contraseña.

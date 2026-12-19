@@ -14,6 +14,7 @@ export function studentFixture(overrides = {}) {
     sexo: 'F',
     telefono: '3511234567',
     nacionalidad: 'Argentina',
+    legacyFile: null,
     motivoBaja: '',
     detalleBaja: '',
     domicilio: {

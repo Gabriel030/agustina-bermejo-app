@@ -359,8 +359,22 @@ class StudentControllerTest extends AbstractIntegrationTest {
         mockMvc.perform(post("/students/{id}/reactivate", student.getId())
                         .contentType(MediaType.APPLICATION_JSON)
                         .header("Authorization", "Bearer " + token)
-                        .content(objectMapper.writeValueAsString(new ReactivateStudentRequest("abcd"))))
+                        .content(objectMapper.writeValueAsString(new ReactivateStudentRequest("abcdefghi"))))
                 .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void reactivateWithReasonOfExactlyTenCharactersIsAccepted() throws Exception {
+        Student student = persistStudent("40999104", "40999104", "correcta123", StudentOnboardingStatus.CONFIRMADO, persistInstitution());
+        student.getPerson().setStatus(StatusType.DELETED);
+        entityManager.flush();
+        String token = tokenWithRole("director-reactivate-ten", "DIRECTOR");
+
+        mockMvc.perform(post("/students/{id}/reactivate", student.getId())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .header("Authorization", "Bearer " + token)
+                        .content(objectMapper.writeValueAsString(new ReactivateStudentRequest("abcdefghij"))))
+                .andExpect(status().isNoContent());
     }
 
     private ProgramEnrollment persistProgramEnrollment(Student student, CycleTestFixtures fixtures, ProgramEnrollmentStatus enrollmentStatus) {

@@ -62,7 +62,7 @@ function mockStudent() {
     http.get(`${API}/students/9/course-enrollments`, () => HttpResponse.json([])),
     http.get(`${API}/program-enrollments/4/progress`, () =>
       HttpResponse.json({ programEnrollmentId: 4, creditosAcumulados: 0, creditosRequeridos: 120, promedioGeneral: 0, hasActiveCoursework: true, elegibleParaCompletar: false, obligatoriasPendientes: [], gruposElectivos: [] })),
-    http.get(`${API}/regular-certificates/eligibility`, () => HttpResponse.json({ enrollmentId: 4, kind: 'PROGRAM', billingMode: 'OFF', attendanceControlled: true, regular: true, institutionallyRegular: true, paymentStanding: 'VERIFIED', reasons: [] })),
+    http.get(`${API}/regular-certificates/eligibility`, () => HttpResponse.json({ enrollmentId: 4, kind: 'PROGRAM', billingMode: 'OFF', attendanceControlled: true, institutionallyRegular: true, paymentStanding: 'VERIFIED', reasons: [] })),
     http.get(`${API}/program-enrollments/4/section-enrollments`, () => HttpResponse.json([SECTION])),
     http.get(`${API}/program-enrollments/4/attendance-summary`, () => HttpResponse.json([])),
   );

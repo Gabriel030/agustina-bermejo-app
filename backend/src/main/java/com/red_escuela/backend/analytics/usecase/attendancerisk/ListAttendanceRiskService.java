@@ -16,6 +16,7 @@ public class ListAttendanceRiskService implements ListAttendanceRiskUseCase {
 
     @Override
     public PageResponse<AttendanceRiskItemResponse> list(ListAttendanceRiskCommand command) {
-        return attendanceRiskLister.list(command.programId(), command.termId(), command.status(), command.page(), command.size());
+        return attendanceRiskLister.list(command.programId(), command.termId(), command.status(), command.query(), command.sort(),
+                command.descending(), command.page(), command.size());
     }
 }

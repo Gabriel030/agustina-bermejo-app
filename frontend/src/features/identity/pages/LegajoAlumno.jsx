@@ -94,6 +94,7 @@ export function LegajoAlumno() {
         isReady ? (
           <span className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
             {legajo.dni && <span>DNI {legajo.dni}</span>}
+            {legajo.legacyFile && <span>Legajo anterior {legajo.legacyFile}</span>}
             {badge && <StatusPill tone={badge.tone}>{badge.label}</StatusPill>}
             {legajo.minor && <StatusPill tone="accent">Menor de edad</StatusPill>}
           </span>
@@ -208,7 +209,7 @@ export function LegajoAlumno() {
         onConfirmar={confirmarReactivar}
         confirmando={reactivateMutation.isPending}
         requerido
-        minLength={5}
+        minLength={10}
         showCounter
         titulo="Reactivar alumno"
         descripcion="El alumno vuelve a poder ingresar y conserva su historia académica. Las inscripciones a carreras finalizadas o dadas de baja no se reactivan. Dejá el motivo: queda registrado."

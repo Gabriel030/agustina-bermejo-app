@@ -15,6 +15,7 @@ import org.springframework.stereotype.Service;
 
 import java.io.IOException;
 import java.time.Duration;
+import java.time.Instant;
 import java.security.GeneralSecurityException;
 import java.util.Collections;
 
@@ -58,11 +59,16 @@ public class GoogleIdTokenService {
         if (!Boolean.TRUE.equals(payload.getEmailVerified())) {
             throw new InvalidGoogleTokenException();
         }
+        Long issuedAtSeconds = payload.getIssuedAtTimeSeconds();
         return new GoogleProfile(
                 payload.getSubject(), payload.getEmail(),
-                (String) payload.get("given_name"), (String) payload.get("family_name"));
+                (String) payload.get("given_name"), (String) payload.get("family_name"),
+                issuedAtSeconds == null ? null : Instant.ofEpochSecond(issuedAtSeconds));
     }
 
-    public record GoogleProfile(String subject, String email, String givenName, String familyName) {
+    public record GoogleProfile(String subject, String email, String givenName, String familyName, Instant issuedAt) {
+        public GoogleProfile(String subject, String email, String givenName, String familyName) {
+            this(subject, email, givenName, familyName, null);
+        }
     }
 }
