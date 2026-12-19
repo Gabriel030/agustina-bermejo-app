@@ -1,5 +1,8 @@
 package com.red_escuela.backend.config;
 
+import org.springframework.security.authentication.TestingAuthenticationToken;
+import org.springframework.security.core.context.SecurityContextHolder;
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.Callable;
@@ -19,6 +22,21 @@ public final class ConcurrentRace {
     }
 
     private ConcurrentRace() {
+    }
+
+    public static <T> Callable<T> asActor(Long personId, Callable<T> contender) {
+        return asActor(personId, new String[0], contender);
+    }
+
+    public static <T> Callable<T> asActor(Long personId, String[] authorities, Callable<T> contender) {
+        return () -> {
+            SecurityContextHolder.getContext().setAuthentication(new TestingAuthenticationToken(personId.toString(), null, authorities));
+            try {
+                return contender.call();
+            } finally {
+                SecurityContextHolder.clearContext();
+            }
+        };
     }
 
     public static <T> List<Outcome<T>> run(List<Callable<T>> contenders) throws Exception {
