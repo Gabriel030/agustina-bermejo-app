@@ -129,7 +129,7 @@
       "total": 6,
       "done_at_baseline": 3,
       "done_at_seed": 3,
-      "next_step": "Cerrada con diferidos (decisión 8-dic): lo diferido (3 paquetes sin hacer) no está identificado en el repo ni en #1603; pasa a Issues sueltos o a #1603"
+      "next_step": "Cerrada con diferidos (decisión 8-dic): lo diferido (3 paquetes sin hacer) no está identificado en el repo ni en #1603; GlitchTip en el servidor: #1462; propuesta: absorber el resto en E59 (#2444); ver docs/context/epic-closure-2026-12-19.md"
     },
     {
       "id": "E18",
@@ -145,7 +145,7 @@
       "total": 11,
       "done_at_baseline": 6,
       "done_at_seed": 11,
-      "next_step": "S9 y S10 mergeados (#1780); el corte E19-10 (S1 a S8) espera instituto y contador"
+      "next_step": "S9 y S10 mergeados (#1780); el corte E19-10 (S1 a S8) espera instituto y contador. Falta real: avisos de facturación por permiso (#2066); ver docs/context/epic-closure-2026-12-19.md"
     },
     {
       "id": "E20",

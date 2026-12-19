@@ -20,21 +20,28 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 class PaymentBehaviorTest {
 
+    private static Payment approvedCard() {
+        Payment card = pendingGatewayPayment(PaymentGatewayCode.MERCADO_PAGO);
+        card.changeStatus(PaymentEvent.PAYMENT_APPROVED, ACTOR, null, new GatewayRawStatus("approved", "accredited"));
+        return card;
+    }
+
     @Test
     @Tag("D-082")
     @Tag("D-206")
-    void onlyAnApprovedManualBankTransferCanHaveItsApprovalRevoked() {
+    void onlyAnApprovedManualCashOrBankTransferCanHaveItsApprovalRevoked() {
         Payment cash = cashPayment();
         Payment card = pendingGatewayPayment(PaymentGatewayCode.MERCADO_PAGO);
         card.changeStatus(PaymentEvent.PAYMENT_APPROVED, ACTOR, null, new GatewayRawStatus("approved", "accredited"));
         Payment transfer = pendingBankTransfer();
         transfer.approvePayment(ars("80000.00"), PAID_ON, ACTOR, null);
 
-        assertThatThrownBy(() -> cash.revokeBankTransferApproval("error", ACTOR)).isInstanceOf(IllegalPaymentStatusTransitionException.class);
         assertThatThrownBy(() -> card.revokeBankTransferApproval("error", ACTOR)).isInstanceOf(IllegalPaymentStatusTransitionException.class);
+        cash.revokeBankTransferApproval("cobro cargado por error", ACTOR);
         transfer.revokeBankTransferApproval("aprobada por error", ACTOR);
 
-        assertThat(cash.getStatus()).isEqualTo(PaymentStatus.APPROVED);
+        assertThat(cash.getStatus()).isEqualTo(PaymentStatus.REJECTED);
+        assertThat(cash.getRejectionReason()).isEqualTo("cobro cargado por error");
         assertThat(card.getStatus()).isEqualTo(PaymentStatus.APPROVED);
         assertThat(transfer.getStatus()).isEqualTo(PaymentStatus.REJECTED);
         assertThat(transfer.getRejectionReason()).isEqualTo("aprobada por error");
@@ -44,26 +51,26 @@ class PaymentBehaviorTest {
     @Test
     @Tag("D-082")
     @Tag("D-206")
-    void theStatusChangeItselfRefusesARevocationOfAnythingButAManualBankTransfer() {
-        Payment cash = cashPayment();
+    void theStatusChangeItselfRefusesARevocationOfAnythingButAManualCashOrBankTransfer() {
+        Payment card = approvedCard();
 
-        assertThatThrownBy(() -> cash.changeStatus(PaymentEvent.BANK_TRANSFER_APPROVAL_REVOKED, ACTOR, "x", GatewayRawStatus.none()))
+        assertThatThrownBy(() -> card.changeStatus(PaymentEvent.BANK_TRANSFER_APPROVAL_REVOKED, ACTOR, "x", GatewayRawStatus.none()))
                 .isInstanceOf(IllegalPaymentStatusTransitionException.class);
 
-        assertThat(cash.getStatus()).isEqualTo(PaymentStatus.APPROVED);
-        assertThat(cash.statusChanges()).hasSize(1);
+        assertThat(card.getStatus()).isEqualTo(PaymentStatus.APPROVED);
+        assertThat(card.statusChanges()).hasSize(2);
     }
 
     @Test
     @Tag("D-082")
     void aRejectedRevocationLeavesThePaymentUntouched() {
-        Payment cash = cashPayment();
+        Payment card = approvedCard();
 
-        assertThatThrownBy(() -> cash.revokeBankTransferApproval("error", ACTOR)).isInstanceOf(IllegalPaymentStatusTransitionException.class);
+        assertThatThrownBy(() -> card.revokeBankTransferApproval("error", ACTOR)).isInstanceOf(IllegalPaymentStatusTransitionException.class);
 
-        assertThat(cash.getRejectionReason()).isNull();
-        assertThat(cash.getReviewedByPersonId()).isNull();
-        assertThat(cash.statusChanges()).hasSize(1);
+        assertThat(card.getRejectionReason()).isNull();
+        assertThat(card.getReviewedByPersonId()).isNull();
+        assertThat(card.statusChanges()).hasSize(2);
     }
 
     @Test
