@@ -221,7 +221,15 @@ class RegistrationFlowTest extends AbstractIntegrationTest {
         }
     }
 
+    private void verifyEmail(String suffix) {
+        entityManager.flush();
+        entityManager.createQuery("update Person p set p.emailVerified = true where p.username = :username")
+                .setParameter("username", "sofia.ramirez." + suffix).executeUpdate();
+        entityManager.clear();
+    }
+
     private void giveDni(String suffix) {
+        verifyEmail(suffix);
         entityManager.flush();
         entityManager.createQuery("update Person p set p.dni = :dni where p.username = :username")
                 .setParameter("dni", "9" + Math.abs(suffix.hashCode())).setParameter("username", "sofia.ramirez." + suffix).executeUpdate();
@@ -406,6 +414,7 @@ class RegistrationFlowTest extends AbstractIntegrationTest {
                         .content(objectMapper.writeValueAsString(validRegistration("sindni", institutionId))))
                 .andReturn().getResponse().getContentAsString();
         String accessToken = objectMapper.readTree(registerResponse).get("accessToken").asString("");
+        verifyEmail("sindni");
 
         mockMvc.perform(post("/me/program-enrollment-applications")
                         .param("programId", program.getId().toString())
@@ -434,6 +443,7 @@ class RegistrationFlowTest extends AbstractIntegrationTest {
                         .content(objectMapper.writeValueAsString(validRegistration("pasaporte", institutionId))))
                 .andReturn().getResponse().getContentAsString();
         String accessToken = objectMapper.readTree(registerResponse).get("accessToken").asString("");
+        verifyEmail("pasaporte");
 
         mockMvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put("/me")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -464,6 +474,7 @@ class RegistrationFlowTest extends AbstractIntegrationTest {
                         .content(objectMapper.writeValueAsString(validRegistration("dnibad", institutionId))))
                 .andReturn().getResponse().getContentAsString();
         String accessToken = objectMapper.readTree(registerResponse).get("accessToken").asString("");
+        verifyEmail("dnibad");
 
         mockMvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put("/me")
                         .contentType(MediaType.APPLICATION_JSON)

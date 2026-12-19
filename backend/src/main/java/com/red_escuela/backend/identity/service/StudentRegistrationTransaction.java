@@ -11,6 +11,7 @@ import com.red_escuela.backend.identity.exception.UsernameAlreadyExistsException
 import com.red_escuela.backend.identity.repository.InstitutionRepository;
 import com.red_escuela.backend.identity.repository.PersonRepository;
 import com.red_escuela.backend.identity.repository.StudentRepository;
+import com.red_escuela.backend.identity.api.EmailVerificationSender;
 import com.red_escuela.backend.identity.specialist.AuthTokenIssuer;
 import com.red_escuela.backend.identity.specialist.LegalRegistrationCompleter;
 import com.red_escuela.backend.identity.specialist.PersonFactory;
@@ -28,11 +29,13 @@ public class StudentRegistrationTransaction {
     private final PasswordEncoder passwordEncoder;
     private final AuthTokenIssuer authTokenIssuer;
     private final LegalRegistrationCompleter legalRegistrationCompleter;
+    private final EmailVerificationSender emailVerificationSender;
 
     public StudentRegistrationTransaction(PersonRepository personRepository, StudentRepository studentRepository,
                                           InstitutionRepository institutionRepository, PersonFactory personFactory,
                                           PasswordEncoder passwordEncoder, AuthTokenIssuer authTokenIssuer,
-                                          LegalRegistrationCompleter legalRegistrationCompleter) {
+                                          LegalRegistrationCompleter legalRegistrationCompleter,
+                                          EmailVerificationSender emailVerificationSender) {
         this.personRepository = personRepository;
         this.studentRepository = studentRepository;
         this.institutionRepository = institutionRepository;
@@ -40,6 +43,7 @@ public class StudentRegistrationTransaction {
         this.passwordEncoder = passwordEncoder;
         this.authTokenIssuer = authTokenIssuer;
         this.legalRegistrationCompleter = legalRegistrationCompleter;
+        this.emailVerificationSender = emailVerificationSender;
     }
 
     @Transactional
@@ -56,6 +60,7 @@ public class StudentRegistrationTransaction {
                     request.nombre(), request.apellido(), request.email(),
                     request.username(), passwordEncoder.encode(request.password()));
 
+            person.setEmailVerified(false);
             Student student = new Student();
             student.setPerson(person);
             student.setInstitution(institution);
@@ -63,6 +68,7 @@ public class StudentRegistrationTransaction {
             studentRepository.saveAndFlush(student);
 
             legalRegistrationCompleter.complete(person, request);
+            emailVerificationSender.sendVerificationToStudent(student.getId());
 
             return authTokenIssuer.issueTokens(person);
         } catch (DataIntegrityViolationException e) {
