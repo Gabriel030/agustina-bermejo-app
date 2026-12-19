@@ -286,7 +286,7 @@ export function FinancieroTab({ studentId, puedeHabilitar = false, roleBase }) {
     return (
       <div className="flex flex-col gap-4">
         <section aria-label="Situación de pago" className="flex flex-col gap-1.5 rounded-card border border-border p-4">
-          <h3 className="text-size-11 font-bold uppercase tracking-widest text-ink-faint">Situación de pago</h3>
+          <h3 className="text-size-12 font-bold uppercase tracking-widest text-ink-faint">Situación de pago</h3>
           <div className="flex flex-wrap items-center gap-2">
             <PaidExternallyPill studentId={studentId} />
           </div>

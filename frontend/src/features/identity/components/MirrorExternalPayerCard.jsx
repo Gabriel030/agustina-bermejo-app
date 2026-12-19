@@ -13,7 +13,7 @@ import { Switch } from '@/components/ui/switch';
 import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { DataTable } from '@/components/table/DataTable';
 import { describeError } from '@/api/describeError';
 import {
   useMirrorExternalPayer,
@@ -81,7 +81,7 @@ function MarkDialog({ studentId, mode, activeMarks, programs, onClose }) {
           </p>
           {showMarkScope && (
             <div className="flex flex-col gap-1">
-              <label htmlFor="mirror-scope" className="text-size-11 font-bold uppercase tracking-widest text-ink-faint">Alcance</label>
+              <label htmlFor="mirror-scope" className="text-size-12 font-bold uppercase tracking-widest text-ink-faint">Alcance</label>
               <Select value={scope} onValueChange={setScope}>
                 <SelectTrigger id="mirror-scope" className="h-10"><SelectValue /></SelectTrigger>
                 <SelectContent>
@@ -95,7 +95,7 @@ function MarkDialog({ studentId, mode, activeMarks, programs, onClose }) {
           )}
           {showUnmarkScope && (
             <div className="flex flex-col gap-1">
-              <label htmlFor="mirror-scope" className="text-size-11 font-bold uppercase tracking-widest text-ink-faint">Marca a quitar</label>
+              <label htmlFor="mirror-scope" className="text-size-12 font-bold uppercase tracking-widest text-ink-faint">Marca a quitar</label>
               <Select value={scope} onValueChange={setScope}>
                 <SelectTrigger id="mirror-scope" className="h-10"><SelectValue /></SelectTrigger>
                 <SelectContent>
@@ -107,7 +107,7 @@ function MarkDialog({ studentId, mode, activeMarks, programs, onClose }) {
             </div>
           )}
           <div className="flex flex-col gap-1">
-            <label htmlFor="mirror-reason" className="text-size-11 font-bold uppercase tracking-widest text-ink-faint">Motivo</label>
+            <label htmlFor="mirror-reason" className="text-size-12 font-bold uppercase tracking-widest text-ink-faint">Motivo</label>
             <Textarea
               id="mirror-reason"
               value={reason}
@@ -129,60 +129,55 @@ function MarkDialog({ studentId, mode, activeMarks, programs, onClose }) {
   );
 }
 
+const HISTORY_COLUMNS = [
+  {
+    id: 'status',
+    header: 'Estado',
+    enableSorting: false,
+    meta: { cardTitle: true },
+    cell: ({ row }) => (
+      <StatusPill tone={row.original.active ? 'success' : 'neutral'} dot>{row.original.active ? 'Vigente' : 'Terminada'}</StatusPill>
+    ),
+  },
+  {
+    id: 'scope',
+    header: 'Alcance',
+    enableSorting: false,
+    cell: ({ row }) => scopeLabel(row.original),
+  },
+  {
+    id: 'marked',
+    header: 'Marcada',
+    enableSorting: false,
+    cell: ({ row }) => `${formatDate(row.original.markedAt)} · ${row.original.markedByName ?? ''}`,
+  },
+  {
+    id: 'reason',
+    header: 'Motivo',
+    enableSorting: false,
+    cell: ({ row }) => <span className="text-pretty">{row.original.reason}</span>,
+  },
+  {
+    id: 'ended',
+    header: 'Quitada',
+    enableSorting: false,
+    cell: ({ row }) => {
+      const mark = row.original;
+      if (mark.active) return '—';
+      return `${formatDate(mark.endedAt)} · ${mark.endedByName ?? ''}. ${mark.endReason ?? ''}`;
+    },
+  },
+];
+
 function History({ marks }) {
-  if (!marks.length) {
-    return <EmptyState title="Sin marcas" description="Cuando se marque o se quite, queda acá." />;
-  }
   return (
-    <>
-      <div className="hidden overflow-x-auto md:block">
-        <Table className="w-full min-w-[720px] text-left text-size-13">
-          <TableHeader>
-            <TableRow className="text-size-11 uppercase tracking-widest text-ink-faint">
-              <TableHead className="font-bold">Estado</TableHead>
-              <TableHead className="font-bold">Alcance</TableHead>
-              <TableHead className="font-bold">Marcada</TableHead>
-              <TableHead className="font-bold">Motivo</TableHead>
-              <TableHead className="font-bold">Quitada</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {marks.map((mark) => (
-              <TableRow key={mark.id}>
-                <TableCell><StatusPill tone={mark.active ? 'success' : 'neutral'} dot>{mark.active ? 'Vigente' : 'Terminada'}</StatusPill></TableCell>
-                <TableCell>{scopeLabel(mark)}</TableCell>
-                <TableCell>{formatDate(mark.markedAt)}<span className="block text-size-12 text-ink-faint">{mark.markedByName}</span></TableCell>
-                <TableCell className="max-w-[34ch] text-pretty">{mark.reason}</TableCell>
-                <TableCell>
-                  {mark.active ? '—' : (
-                    <>
-                      {formatDate(mark.endedAt)}
-                      <span className="block text-size-12 text-ink-faint">{mark.endedByName}</span>
-                      <span className="block text-size-12 text-ink-faint">{mark.endReason}</span>
-                    </>
-                  )}
-                </TableCell>
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
-      </div>
-      <ul className="flex flex-col gap-2.5 md:hidden">
-        {marks.map((mark) => (
-          <li key={mark.id} className="flex flex-col gap-1.5 rounded-control border border-border p-3">
-            <div className="flex items-center justify-between gap-2">
-              <StatusPill tone={mark.active ? 'success' : 'neutral'} dot>{mark.active ? 'Vigente' : 'Terminada'}</StatusPill>
-              <small className="text-ink-faint">{scopeLabel(mark)}</small>
-            </div>
-            <p className="text-size-13">{mark.reason}</p>
-            <small className="text-ink-faint">Marcada {formatDate(mark.markedAt)} · {mark.markedByName}</small>
-            {!mark.active && (
-              <small className="text-ink-faint">Quitada {formatDate(mark.endedAt)} · {mark.endedByName}. {mark.endReason}</small>
-            )}
-          </li>
-        ))}
-      </ul>
-    </>
+    <DataTable
+      columns={HISTORY_COLUMNS}
+      data={marks}
+      getRowId={(mark) => String(mark.id)}
+      minWidth={720}
+      emptyState={<EmptyState title="Sin marcas" description="Cuando se marque o se quite, queda acá." />}
+    />
   );
 }
 
@@ -209,7 +204,7 @@ export function MirrorExternalPayerCard({ studentId }) {
       <Card className="flex flex-col gap-3 p-4" aria-label="Paga por fuera">
         <div className="flex items-start justify-between gap-4">
           <div className="flex min-w-0 flex-col gap-1.5">
-            <h3 className="flex items-center gap-1 text-size-11 font-bold uppercase tracking-widest text-ink-faint">
+            <h3 className="flex items-center gap-1 text-size-12 font-bold uppercase tracking-widest text-ink-faint">
               Paga por fuera
               <InfoTip>{MIRROR_EXTERNAL_PAYER_HELP}</InfoTip>
             </h3>
@@ -244,7 +239,7 @@ export function MirrorExternalPayerCard({ studentId }) {
       </Card>
       {(marks.length > 0 || markingAvailable) && (
         <Card className="flex flex-col gap-3 p-4" aria-label="Historial de marcas">
-          <h3 className="text-size-11 font-bold uppercase tracking-widest text-ink-faint">Historial de marcas</h3>
+          <h3 className="text-size-12 font-bold uppercase tracking-widest text-ink-faint">Historial de marcas</h3>
           <History marks={marks} />
         </Card>
       )}
