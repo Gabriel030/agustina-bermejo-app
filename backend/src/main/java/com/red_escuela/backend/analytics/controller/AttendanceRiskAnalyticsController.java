@@ -6,12 +6,19 @@ import com.red_escuela.backend.attendance.api.AttendanceRiskSort;
 import com.red_escuela.backend.attendance.api.AttendanceRiskStatus;
 import com.red_escuela.backend.analytics.usecase.attendancerisk.CountAttendanceRiskCommand;
 import com.red_escuela.backend.analytics.usecase.attendancerisk.CountAttendanceRiskUseCase;
+import com.red_escuela.backend.analytics.usecase.attendancerisk.ExportAttendanceRiskCommand;
+import com.red_escuela.backend.analytics.usecase.attendancerisk.ExportAttendanceRiskUseCase;
 import com.red_escuela.backend.analytics.usecase.attendancerisk.ListAttendanceRiskCommand;
 import com.red_escuela.backend.analytics.usecase.attendancerisk.ListAttendanceRiskUseCase;
 import com.red_escuela.backend.shared.module.RequiresModule;
 import com.red_escuela.backend.shared.pagination.PageResponse;
 import com.red_escuela.backend.shared.permission.RequiresPermission;
+import com.red_escuela.backend.shared.export.ExportedFileResponse;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -24,11 +31,28 @@ public class AttendanceRiskAnalyticsController {
 
     private final ListAttendanceRiskUseCase listAttendanceRiskUseCase;
     private final CountAttendanceRiskUseCase countAttendanceRiskUseCase;
+    private final ExportAttendanceRiskUseCase exportAttendanceRiskUseCase;
 
     public AttendanceRiskAnalyticsController(ListAttendanceRiskUseCase listAttendanceRiskUseCase,
-                                             CountAttendanceRiskUseCase countAttendanceRiskUseCase) {
+                                             CountAttendanceRiskUseCase countAttendanceRiskUseCase,
+                                             ExportAttendanceRiskUseCase exportAttendanceRiskUseCase) {
         this.listAttendanceRiskUseCase = listAttendanceRiskUseCase;
         this.countAttendanceRiskUseCase = countAttendanceRiskUseCase;
+        this.exportAttendanceRiskUseCase = exportAttendanceRiskUseCase;
+    }
+
+    @GetMapping("/export")
+    @Operation(description = "CSV con los mismos filtros, orden, alcance y permiso que el listado, sin paginar. Deja una fila en el registro de auditoría con quién exportó, cuándo y con qué filtros.")
+    @ApiResponse(responseCode = "200", content = @Content(mediaType = "text/csv", schema = @Schema(type = "string")))
+    @RequiresPermission(code = "analytics.read_attendance_risk")
+    public ResponseEntity<byte[]> exportAttendanceRisk(@RequestParam(required = false) Long programId,
+                                                       @RequestParam(required = false) Long termId,
+                                                       @RequestParam(required = false) AttendanceRiskStatus status,
+                                                       @RequestParam(required = false) String q,
+                                                       @RequestParam(required = false) AttendanceRiskSort sort,
+                                                       @RequestParam(defaultValue = "false") boolean descending) {
+        return ExportedFileResponse.of(exportAttendanceRiskUseCase.export(
+                new ExportAttendanceRiskCommand(programId, termId, status, q, sort, descending)));
     }
 
     @GetMapping

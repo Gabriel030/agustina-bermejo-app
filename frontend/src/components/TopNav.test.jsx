@@ -256,7 +256,7 @@ describe('TopNav', () => {
       'Constancias', 'Emitir por excepción', 'Egresos', 'Plantilla de certificados', 'Firmantes',
     ]);
     await user.click(trigger('Instituto'));
-    expect(within(screen.getByRole('list', { name: 'Instituto' })).getAllByRole('link')).toHaveLength(6);
+    expect(within(screen.getByRole('list', { name: 'Instituto' })).getAllByRole('link')).toHaveLength(7);
   });
 
   it('closesTheMenuWhenAnItemIsChosen', async () => {
