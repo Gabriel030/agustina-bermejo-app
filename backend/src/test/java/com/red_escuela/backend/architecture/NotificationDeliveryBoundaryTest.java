@@ -35,7 +35,7 @@ class NotificationDeliveryBoundaryTest {
 
     @Test
     void theSimulatedGatewayDoesNotTouchTheRealMailers() {
-        noClasses().that().haveSimpleNameContaining("TransactionalEmail")
+        noClasses().that().haveSimpleNameContaining("TransactionalEmail").and().doNotHaveSimpleName("SmtpTransactionalEmailGateway")
                 .or().haveSimpleName("MaskedEmailAddress")
                 .should().dependOnClassesThat().resideInAnyPackage("org.springframework.mail..", "jakarta.mail..")
                 .orShould().dependOnClassesThat().haveFullyQualifiedName(ROOT + ".shared.mail.BrevoEmailService")

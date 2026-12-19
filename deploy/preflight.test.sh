@@ -136,6 +136,16 @@ sed -i 's/^TRANSACTIONAL_MAIL_PROVIDER=.*/TRANSACTIONAL_MAIL_PROVIDER=brevo/' "$
 run_preflight
 expect "provider brevo requires the Brevo keys" '[ "$status" -eq 1 ] && grep -q "BREVO_SMTP_KEY" "$output"'
 
+new_scenario smtp-needs-smtp-settings
+sed -i 's/^TRANSACTIONAL_MAIL_PROVIDER=.*/TRANSACTIONAL_MAIL_PROVIDER=smtp/' "$scenario/repo/deploy/.env"
+run_preflight
+expect "provider smtp requires the SMTP settings and not the Brevo API key" '[ "$status" -eq 1 ] && grep -q "MAIL_SMTP_HOST" "$output" && grep -q "MAIL_HOURLY_LIMIT" "$output" && ! grep -q "BREVO_API_KEY" "$output"'
+new_scenario smtp-complete
+sed -i 's/^TRANSACTIONAL_MAIL_PROVIDER=.*/TRANSACTIONAL_MAIL_PROVIDER=smtp/' "$scenario/repo/deploy/.env"
+printf '%s\n' MAIL_SMTP_HOST=smtp.example.com MAIL_SMTP_PORT=587 MAIL_SMTP_ENCRYPTION=starttls MAIL_SMTP_USERNAME=a@example.com MAIL_SMTP_PASSWORD=never-printed-smtp MAIL_HOURLY_LIMIT=100 >> "$scenario/repo/deploy/.env"
+run_preflight
+expect "provider smtp with its settings loaded passes the variable check" 'grep -q "OK .*Variables obligatorias presentes" "$output" && ! grep -q "never-printed" "$output"'
+
 new_scenario postgres-published
 STUB_PS="postgres|0.0.0.0:5432->5432/tcp
 backend|8080/tcp" run_preflight

@@ -80,6 +80,9 @@ check_required_variables() {
   if [ "$(read_env_value TRANSACTIONAL_MAIL_PROVIDER)" = brevo ]; then
     required="$required BREVO_SMTP_USERNAME BREVO_SMTP_KEY BREVO_API_KEY"
   fi
+  if [ "$(read_env_value TRANSACTIONAL_MAIL_PROVIDER)" = smtp ]; then
+    required="$required MAIL_SMTP_HOST MAIL_SMTP_PORT MAIL_SMTP_ENCRYPTION MAIL_SMTP_USERNAME MAIL_SMTP_PASSWORD MAIL_HOURLY_LIMIT"
+  fi
   for name in $required; do
     [ -n "$(read_env_value "$name")" ] || missing="$missing $name"
   done
@@ -89,7 +92,7 @@ check_required_variables() {
     ok "Variables obligatorias presentes (solo se verifica que no estén vacías; no se imprimen valores)"
   fi
   if [ "$(read_env_value TRANSACTIONAL_MAIL_PROVIDER)" = mock ]; then
-    aviso "TRANSACTIONAL_MAIL_PROVIDER=mock: no se envían mails reales (pasar a brevo cuando estén cargadas las claves)"
+    aviso "TRANSACTIONAL_MAIL_PROVIDER=mock: no se envían mails reales (pasar a smtp o brevo cuando estén cargadas las claves)"
   fi
 }
 
