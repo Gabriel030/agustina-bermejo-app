@@ -84,6 +84,7 @@ public class CommissionClosureListReader {
         return new CommissionClosureListItemResponse(ClosureSectionKind.valueOf(row.getSectionKind()), row.getSectionId(),
                 row.getClosureId(), row.getSubjectName(), row.getSectionName(), row.getTermId(), row.getTermLabel(),
                 instructorNamesOf(row.getInstructorNames()), row.getStudentCount(),
+                row.getGradedCount() == null ? 0 : row.getGradedCount(),
                 hasSnapshot && status != ClosureStatus.DRAFT_AVAILABLE ? row.getPromoteCount() : null,
                 hasSnapshot ? row.getToReviewCount() : null, status, row.getStatusDate(), ClosureStatusFact.of(status),
                 closureExists ? row.getReportNumber() : null, closureExists ? row.getReportVersion() : null,

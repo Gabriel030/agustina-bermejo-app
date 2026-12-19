@@ -32,7 +32,7 @@ describe('GradePublicationCircuitField', () => {
         return HttpResponse.json({
           id: 5, code: 'ALG', name: 'Algoritmos', description: null, weeklyHours: 4, weeklyHoursLab: null, gradeMode: 'NUMERIC',
           maxFinalExamAttempts: 1, status: 'ACTIVE', rejectionReason: null, evaluationSchemeId: null, periodType: null,
-          enrollmentDebtBlock: { mode: 'GENERAL', cap: null }, finalDebtBlock: { mode: 'GENERAL', cap: null }, gradePublicationCircuit: 'SECRETARIAT_AUTHORIZATION',
+          enrollmentDebtBlock: { mode: 'GENERAL', cap: null }, finalDebtBlock: { mode: 'GENERAL', cap: null }, gradePublicationCircuit: 'SECRETARIAT_AUTHORIZATION', regularityValidityYears: null, lateExamAllowed: true,
         });
       }),
     );

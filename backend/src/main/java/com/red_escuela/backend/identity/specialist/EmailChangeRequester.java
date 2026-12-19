@@ -28,7 +28,7 @@ public class EmailChangeRequester {
     private final EmailVerificationTokenRepository tokenRepository;
     private final ContactChangeRecorder contactChangeRecorder;
     private final ApplicationEventPublisher eventPublisher;
-    private final CurrentPasswordVerifier currentPasswordVerifier;
+    private final OwnReauthenticator ownReauthenticator;
     private final CurrentPersonService currentPersonService;
     private final PublicPasswordResetBlockPolicy publicPasswordResetBlockPolicy;
     private final String frontendBaseUrl;
@@ -36,22 +36,22 @@ public class EmailChangeRequester {
 
     public EmailChangeRequester(PersonRepository personRepository, EmailVerificationTokenRepository tokenRepository,
                                 ContactChangeRecorder contactChangeRecorder, ApplicationEventPublisher eventPublisher,
-                                CurrentPasswordVerifier currentPasswordVerifier, CurrentPersonService currentPersonService,
+                                OwnReauthenticator ownReauthenticator, CurrentPersonService currentPersonService,
                                 PublicPasswordResetBlockPolicy publicPasswordResetBlockPolicy,
                                 @Value("${app.frontend.base-url}") String frontendBaseUrl) {
         this.personRepository = personRepository;
         this.tokenRepository = tokenRepository;
         this.contactChangeRecorder = contactChangeRecorder;
         this.eventPublisher = eventPublisher;
-        this.currentPasswordVerifier = currentPasswordVerifier;
+        this.ownReauthenticator = ownReauthenticator;
         this.currentPersonService = currentPersonService;
         this.publicPasswordResetBlockPolicy = publicPasswordResetBlockPolicy;
         this.frontendBaseUrl = frontendBaseUrl;
     }
 
-    public void requestOwnChange(Person person, String requestedEmail, String currentPassword) {
+    public void requestOwnChange(Person person, String requestedEmail, String currentPassword, String googleIdToken) {
         if (isDifferentFromCurrent(person, requestedEmail)) {
-            currentPasswordVerifier.requireMatches(person, currentPassword);
+            ownReauthenticator.requireReauthenticated(person, currentPassword, googleIdToken);
             requestChange(person, person.getId(), requestedEmail);
         }
     }

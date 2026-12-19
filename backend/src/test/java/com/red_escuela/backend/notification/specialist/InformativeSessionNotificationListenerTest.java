@@ -48,13 +48,22 @@ class InformativeSessionNotificationListenerTest {
 
     @Test
     void cancellationReachesEveryRegisteredPersonWithTheDateInSpanish() {
-        listener.notifyRegisteredOfCancellation(InformativeSessionCancelledEvent.cancelled(5L, "Charla de ingreso", scheduledAt, List.of(1L, 2L)));
+        listener.notifyRegisteredOfCancellation(InformativeSessionCancelledEvent.cancelled(5L, "Charla de ingreso", scheduledAt, null, List.of(1L, 2L)));
 
         DomainNotificationEvent notification = publishedNotification();
         assertThat(notification.type()).isEqualTo(NotificationType.INFORMATIVE_SESSION_CANCELLED);
         assertThat(notification.recipients()).hasSize(2);
         assertThat(notification.relatedEntityId()).isEqualTo(5L);
         assertThat(notification.message()).isEqualTo("Se canceló la reunión informativa \"Charla de ingreso\" del 12/06/2045 a las 20:05.");
+    }
+
+    @Test
+    void cancellationMessageIncludesTheReasonWhenThereIsOne() {
+        listener.notifyRegisteredOfCancellation(InformativeSessionCancelledEvent.cancelled(5L, "Charla de ingreso", scheduledAt,
+                "Se suspende por feriado", List.of(1L)));
+
+        assertThat(publishedNotification().message()).isEqualTo(
+                "Se canceló la reunión informativa \"Charla de ingreso\" del 12/06/2045 a las 20:05. Motivo: Se suspende por feriado");
     }
 
     @Test
@@ -69,7 +78,7 @@ class InformativeSessionNotificationListenerTest {
 
     @Test
     void sessionsWithoutRegistrationsNotifyNobody() {
-        listener.notifyRegisteredOfCancellation(InformativeSessionCancelledEvent.cancelled(5L, "Charla", scheduledAt, List.of()));
+        listener.notifyRegisteredOfCancellation(InformativeSessionCancelledEvent.cancelled(5L, "Charla", scheduledAt, null, List.of()));
         listener.notifyRegisteredOfChange(InformativeSessionChangedEvent.changed(5L, "Charla", scheduledAt, List.of()));
 
         verify(eventPublisher, never()).publishEvent(any(Object.class));

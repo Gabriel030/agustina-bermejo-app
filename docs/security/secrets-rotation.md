@@ -84,6 +84,7 @@ institucional.
 | `BREVO_SMTP_KEY` / `BREVO_API_KEY` | Opcionales (con proveedor `mock` no se usan; `BREVO_API_KEY` es obligatoria con `TRANSACTIONAL_MAIL_PROVIDER=brevo`) | `spring.mail.password` y cliente HTTP de Brevo | 6 meses o ante fuga |
 | `MP_ACCESS_TOKEN`, `MP_WEBHOOK_SECRET` | No mientras billing y la pasarela estén apagados (D-226) | Pasarela de Mercado Pago | Solo documentado |
 | `ACTUATOR_PASSWORD` | Opcional para el backend; **obligatoria para el perfil de monitoreo** (Prometheus falla sin ella) | `/actuator` y el scraping de Prometheus | 12 meses |
+| `MFA_ENCRYPTION_KEY` | Sí en perfil `prod` mientras el segundo factor del administrador de plataforma sea obligatorio (el arranque falla sin ella o si no mide exactamente 32 bytes en base64) | `MfaCrypto`: cifra el secreto TOTP y firma los códigos de recuperación | Solo ante fuga; rotarla deja sin efecto todos los segundos factores enrolados |
 | `app.platform-admin.username` / `.email` / `.password` | Opcionales (`@ConditionalOnProperty`) | `PlatformAdminProvisioner` | Ver su sección |
 | `ALERT_WEBHOOK_URL`, `ALERT_TELEGRAM_BOT_TOKEN` | Opcionales | Servicio `backup`, `uptime-check`, `alertmanager` | 12 meses o ante fuga |
 | `BACKUP_HEARTBEAT_URL`, `UPTIME_HEARTBEAT_URL` | Opcionales | `backup` y `uptime-check` (ping a healthchecks.io o similar) | Ante fuga (la URL es el secreto) |
@@ -160,6 +161,14 @@ enciendan: rotar primero en el panel de Mercado Pago, editar `.env`, `dc up -d b
 recepción de su webhook firmado. Los webhooks entre el cambio en el panel y el reinicio fallan la verificación de firma
 (reintento por parte de Mercado Pago: no verificado). Rollback: valores viejos en `.env` y en el panel. Ensayar antes en
 staging con cuentas de prueba (B4 del estado de auditoría).
+
+## MFA_ENCRYPTION_KEY (segundo factor)
+
+Cifra con AES-GCM el secreto TOTP de cada persona con segundo factor y firma (HMAC-SHA256) sus códigos de recuperación. Se genera con `openssl rand -base64 32 | tr -d '\n'` y vive en `deploy/.env`; `provision-institute.sh` la crea sola al aprovisionar un instituto.
+
+- **Rotarla invalida todos los segundos factores enrolados**: nadie puede verificar un código ni usar un código de recuperación. Antes de rotar, avisar a quienes lo tengan activo y, después, borrar sus filas de `person_mfa` para que se enrolen de nuevo (ver «Segundo factor: recuperar el acceso» en `docs/deploy/README.md`).
+- El administrador de plataforma queda sin poder entrar hasta enrolarse otra vez: la recuperación es la misma operación en el servidor.
+- Sin respaldo de la clave no hay forma de leer los secretos ya guardados; guardarla donde se guardan los demás secretos de `deploy/.env`.
 
 ## app.platform-admin (usuario, email y contraseña)
 

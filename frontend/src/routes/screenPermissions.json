@@ -173,6 +173,11 @@
         "evaluation.read_exam_boards"
       ]
     },
+    "novedades": {
+      "codes": [
+        "news.manage"
+      ]
+    },
     "permisos": {
       "codes": [
         "identity.read_permission_grid"

@@ -79,6 +79,9 @@ export function platformBrowserHandlers() {
     http.get(`${API}/platform/institutes`, () => HttpResponse.json(INSTITUTES)),
     http.get(`${API}/platform/institutes/:id/feature-changes`, () => HttpResponse.json(CHANGES)),
     http.put(`${API}/platform/institutes/:id/features/:code`, () => HttpResponse.json(CHANGES.content[0], { status: 202 })),
+    http.post(`${API}/platform/institutes/:id/credential/regeneration`, ({ params }) =>
+      HttpResponse.json({ instituteId: Number(params.id), credential: 'ic_credencial_regenerada_de_demostracion' }, { status: 201 }),
+    ),
     http.post(`${API}/platform/institutes`, async ({ request }) => {
       const body = await request.json();
       return HttpResponse.json(
