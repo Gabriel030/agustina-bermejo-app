@@ -290,7 +290,7 @@ public class Payment {
 
     void changeStatus(PaymentEvent event, StatusChangeActor actor, String reason, GatewayRawStatus rawStatus) {
         PaymentStatus nextStatus = PaymentStatusStateMachine.resolveNextStatus(status, event);
-        requireRevocationOnlyOfManualBankTransfer(event);
+        requireRevocationOnlyOfManualCashOrBankTransfer(event);
         PaymentStatus previousStatus = status;
         this.status = nextStatus;
         if (!rawStatus.equals(GatewayRawStatus.none())) {
@@ -302,7 +302,7 @@ public class Payment {
 
     private void resolveNextStatusFor(PaymentEvent event) {
         PaymentStatusStateMachine.resolveNextStatus(status, event);
-        requireRevocationOnlyOfManualBankTransfer(event);
+        requireRevocationOnlyOfManualCashOrBankTransfer(event);
     }
 
     private void requireManualGateway(PaymentEvent event) {
@@ -311,9 +311,9 @@ public class Payment {
         }
     }
 
-    private void requireRevocationOnlyOfManualBankTransfer(PaymentEvent event) {
-        boolean manualBankTransfer = gateway == PaymentGatewayCode.MANUAL && methodType == PaymentMethodType.BANK_TRANSFER;
-        if (event == PaymentEvent.BANK_TRANSFER_APPROVAL_REVOKED && !manualBankTransfer) {
+    private void requireRevocationOnlyOfManualCashOrBankTransfer(PaymentEvent event) {
+        boolean manualCashOrBankTransfer = gateway == PaymentGatewayCode.MANUAL && (methodType == PaymentMethodType.BANK_TRANSFER || methodType == PaymentMethodType.CASH);
+        if (event == PaymentEvent.BANK_TRANSFER_APPROVAL_REVOKED && !manualCashOrBankTransfer) {
             throw new IllegalPaymentStatusTransitionException(status, event);
         }
     }

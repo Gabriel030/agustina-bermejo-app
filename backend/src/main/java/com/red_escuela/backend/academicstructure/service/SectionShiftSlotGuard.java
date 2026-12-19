@@ -1,6 +1,7 @@
 package com.red_escuela.backend.academicstructure.service;
 
 import com.red_escuela.backend.academicstructure.domain.SectionShift;
+import com.red_escuela.backend.academicstructure.exception.ShiftInactiveException;
 import com.red_escuela.backend.academicstructure.exception.SlotOutsideShiftException;
 import com.red_escuela.backend.academicstructure.repository.ShiftRangeRepository;
 import org.springframework.stereotype.Service;
@@ -18,6 +19,11 @@ public class SectionShiftSlotGuard {
     }
 
     public void ensureInsideShift(SectionShift shift, LocalTime start, LocalTime end) {
+        if (shift != null) {
+            shiftRangeRepository.findById(shift).filter(range -> !range.isActive()).ifPresent(range -> {
+                throw new ShiftInactiveException(shift);
+            });
+        }
         findViolation(shift, start, end).ifPresent(violation -> {
             throw violation;
         });
