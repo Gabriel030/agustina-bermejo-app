@@ -26,6 +26,21 @@ class ExportFileWriterTest {
     }
 
     @Test
+    void csvStartsWithTheByteOrderMarkAndQuotesEveryCell() {
+        byte[] content = writer.write(table(List.of(List.of("Pérez, Ana", "dice \"hola\""))), ExportFormat.CSV);
+
+        assertThat(new String(content, java.nio.charset.StandardCharsets.UTF_8))
+                .isEqualTo("\uFEFF\"Apellido\",\"Nombre\"\r\n\"Pérez, Ana\",\"dice \"\"hola\"\"\"\r\n");
+    }
+
+    @Test
+    void csvNeutralizesCellsThatWouldRunAsFormulas() {
+        byte[] content = writer.write(table(List.of(List.of("=1+1", "Ana"))), ExportFormat.CSV);
+
+        assertThat(new String(content, java.nio.charset.StandardCharsets.UTF_8)).contains("\"'=1+1\"");
+    }
+
+    @Test
     void spreadsheetHasTheHeaderRowAndEveryDataRow() throws Exception {
         byte[] content = writer.write(table(List.of(List.of("Pérez", "Ana"), List.of("Gómez", "Luis"))), ExportFormat.XLSX);
 
