@@ -42,6 +42,15 @@ public enum DemoAcademicProfile {
         return courseworkScores.subList(0, Math.min(courseworkCount, courseworkScores.size())).stream().map(BigDecimal::valueOf).toList();
     }
 
+    public boolean mayTakeExams(int courseworkCount, BigDecimal minRegularGrade) {
+        List<BigDecimal> scores = courseworkScores(courseworkCount);
+        return scores.size() == courseworkCount && scores.stream().allMatch(score -> score.compareTo(minRegularGrade) >= 0);
+    }
+
+    public List<BigDecimal> expectedExamScores(int examCount, int courseworkCount, BigDecimal minRegularGrade) {
+        return mayTakeExams(courseworkCount, minRegularGrade) ? scoresAfterRecovery(examCount) : List.of();
+    }
+
     public List<BigDecimal> scoresAfterRecovery(int examCount) {
         List<BigDecimal> scores = new ArrayList<>(examScores(examCount));
         if (recoveredExamIndex != null && recoveredExamIndex < scores.size()) {
