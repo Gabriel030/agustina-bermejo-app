@@ -36,19 +36,17 @@ class CheckRegularityServiceTest {
         RegularityResponse response = service.check(RegularityKind.PROGRAM, ENROLLMENT_ID);
 
         assertThat(response.institutionallyRegular()).isTrue();
-        assertThat(response.regular()).isTrue();
         assertThat(response.paymentStanding()).isEqualTo(PaymentStanding.TO_CONFIRM);
     }
 
     @Test
-    void overduePaymentsMakeTheStudentNotInstitutionallyRegularWhileTheLegacyFieldKeepsItsMeaning() {
+    void overduePaymentsMakeTheStudentNotInstitutionallyRegular() {
         givenVerdict(true, List.of());
         givenPayments(PaymentStanding.OVERDUE);
 
         RegularityResponse response = service.check(RegularityKind.PROGRAM, ENROLLMENT_ID);
 
         assertThat(response.institutionallyRegular()).isFalse();
-        assertThat(response.regular()).isTrue();
         assertThat(response.paymentStanding()).isEqualTo(PaymentStanding.OVERDUE);
     }
 
@@ -60,7 +58,6 @@ class CheckRegularityServiceTest {
         RegularityResponse response = service.check(RegularityKind.PROGRAM, ENROLLMENT_ID);
 
         assertThat(response.institutionallyRegular()).isFalse();
-        assertThat(response.regular()).isFalse();
         assertThat(response.reasons()).containsExactly(RegularityReason.FREE_IN_ACTIVE_SECTION);
     }
 

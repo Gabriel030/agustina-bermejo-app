@@ -84,6 +84,7 @@ build_env_file() {
   set_variable "$staging" POSTGRES_PASSWORD "$(generate_password)"
   set_variable "$staging" JWT_SECRET "$(generate_key)"
   set_variable "$staging" BROADCAST_UNSUBSCRIBE_SECRET "$(generate_key)"
+  set_variable "$staging" MFA_ENCRYPTION_KEY "$(openssl rand -base64 32 | tr -d '\n')"
   set_variable "$staging" ACTUATOR_USER "actuator"
   set_variable "$staging" ACTUATOR_PASSWORD "$(generate_password)"
   set_variable "$staging" GLITCHTIP_SECRET_KEY "$(generate_key)"

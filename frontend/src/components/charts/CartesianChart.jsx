@@ -69,7 +69,7 @@ const CHART_BY_VARIANT = {
   composed: ComposedChart,
 };
 
-function renderSeries(variant, item, index, animation, valueLabels) {
+function renderSeries(variant, item, index, animation, valueLabels, labelFormat) {
   const color = seriesColor(item, index);
   const yAxisId = item.axis === RIGHT_AXIS ? RIGHT_AXIS : LEFT_AXIS;
   const common = { dataKey: item.key, name: item.label, yAxisId, ...animation };
@@ -94,7 +94,14 @@ function renderSeries(variant, item, index, animation, valueLabels) {
   const stackId = item.stack ?? (variant === 'stackedBar' ? 'stack' : undefined);
   return (
     <Bar key={item.key} {...common} fill={color} stackId={stackId} radius={stackId ? 0 : [6, 6, 0, 0]} maxBarSize={48}>
-      {valueLabels && <LabelList dataKey={item.key} position="top" fill={AXIS_COLOR} fontSize={12} fontWeight={600} />}
+      {valueLabels && <LabelList
+          dataKey={item.key}
+          position="top"
+          fill={AXIS_COLOR}
+          fontSize={12}
+          fontWeight={600}
+          formatter={(value) => formatChartValue(value, { unit: item.unit ?? labelFormat.unit, currency: labelFormat.currency })}
+        />}
     </Bar>
   );
 }
@@ -208,7 +215,7 @@ export function CartesianChart({
             content={<ChartTooltip unit={leftUnit} currency={resolvedCurrency} unitBySeries={unitBySeries} />}
           />
           {showLegend && <Legend iconType="circle" wrapperStyle={{ fontSize: 12, color: AXIS_COLOR }} />}
-          {series.map((item, index) => renderSeries(variant, item, index, animation, valueLabels))}
+          {series.map((item, index) => renderSeries(variant, item, index, animation, valueLabels, { unit: leftUnit, currency: resolvedCurrency }))}
           {goal && <GoalLine value={goal.value} label={goal.label} axis={goalAxis} />}
         </Chart>
       </ResponsiveContainer>

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { closureBackTarget, closureSheetLinkLabel } from './closureList';
+import { closureBackTarget, closureColumnOfSort, closureListQuery, closureSheetLinkLabel } from './closureList';
 
 describe('closureSheetLinkLabel', () => {
   it('opensTheReportForClosedClosuresAndTheSheetOtherwise', () => {
@@ -28,5 +28,18 @@ describe('closureBackTarget', () => {
 
   it('fallsBackToTheOfferForPreceptorWithoutOrigin', () => {
     expect(closureBackTarget('preceptor')).toEqual({ to: '/preceptor/oferta-academica', label: 'Volver a Oferta académica' });
+  });
+});
+
+describe('closureListQuery sort', () => {
+  it('adds the sort and the direction only when a sort is chosen', () => {
+    expect(closureListQuery({ page: 1 })).toBe('page=0&size=10');
+    expect(closureListQuery({ sort: 'TERM', descending: false, page: 1 })).toBe('sort=TERM&page=0&size=10');
+    expect(closureListQuery({ sort: 'STATUS', descending: true, page: 2 })).toBe('sort=STATUS&descending=true&page=1&size=10');
+  });
+
+  it('maps each sortable column to its backend sort and back', () => {
+    expect(closureColumnOfSort('INSTRUCTOR')).toBe('instructor');
+    expect(closureColumnOfSort('NOPE')).toBeNull();
   });
 });

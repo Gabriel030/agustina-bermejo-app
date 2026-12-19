@@ -215,16 +215,16 @@ describe('TopNav', () => {
     expect(order).toEqual(['Inicio', 'Personas', 'Admisión', 'Académico', 'Facturación', 'Titulación', 'Instituto', 'Aprobaciones']);
   });
 
-  it('opensTheDirectorAcademicGridWithThreeSectionsAndNineItems', async () => {
+  it('opensTheDirectorAcademicGridWithThreeSectionsAndTenItems', async () => {
     const user = userEvent.setup();
     renderTopNav();
 
     await user.click(trigger('Académico'));
     const panel = document.getElementById(trigger('Académico').getAttribute('aria-controls'));
     const rows = within(panel).getAllByRole('button', { pressed: false });
-    expect(rows.map((row) => row.textContent)).toEqual(['Oferta(3)', 'Evaluación(4)', 'Seguimiento(2)']);
+    expect(rows.map((row) => row.textContent)).toEqual(['Oferta(3)', 'Evaluación(4)', 'Seguimiento(3)']);
     await user.click(within(panel).getByRole('button', { name: /Seguimiento/ }));
-    expect(within(panel).getAllByRole('link').map((link) => link.textContent)).toEqual(['Alumnos en riesgo', 'Reportes']);
+    expect(within(panel).getAllByRole('link').map((link) => link.textContent)).toEqual(['Alumnos en riesgo', 'Retención por cohorte', 'Reportes']);
   });
 
   it('opensTheDirectorAdmissionGridWithEnrollmentCommunicationAndCrm', async () => {

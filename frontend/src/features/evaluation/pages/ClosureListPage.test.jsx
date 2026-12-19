@@ -45,7 +45,7 @@ describe('ClosureListPage', () => {
     mockClosureList(server, () => closureListPage(threeItems()));
     renderList();
 
-    expect(await screen.findByText('Comisiones listas para cerrar y las que todavía tienen notas pendientes.')).toBeInTheDocument();
+    expect(await screen.findByText('Notas finales de cada comisión: revisalas y aprobá el cierre.')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Qué es esta pantalla' })).not.toBeInTheDocument();
   });
 
@@ -65,13 +65,14 @@ describe('ClosureListPage', () => {
     renderList();
 
     const row = (await screen.findByRole('rowheader', { name: /Teorías Socioculturales/ })).closest('tr');
-    ['Comisión', 'Docente', 'Término', 'Alumnos', 'Estado'].forEach((name) => {
+    ['Comisión', 'Docente', 'Término', 'Alumnos', 'Notas cargadas', 'Estado'].forEach((name) => {
       expect(screen.getByRole('columnheader', { name: new RegExp(name) })).toBeInTheDocument();
     });
     expect(within(row).getAllByText('Lista para cerrar')).toHaveLength(1);
     expect(within(row).getByText('E. Staib')).toBeInTheDocument();
     expect(within(row).getByText('1.er cuatrimestre 2026')).toBeInTheDocument();
     expect(within(row).getByText('32')).toBeInTheDocument();
+    expect(within(row).getByText('24 de 32')).toBeInTheDocument();
   });
 
   it('showsTheRangeFooterWithTheBackendTotal', async () => {
@@ -121,6 +122,36 @@ describe('ClosureListPage', () => {
     await waitFor(() => expect(requests.at(-1)).toMatchObject({ termId: '5', page: '0' }));
   });
 
+  it('readsTheSortFromTheUrlAndMarksTheHeader', async () => {
+    const requests = mockClosureList(server, () => closureListPage(threeItems()));
+    renderList('/administrativo/cierres-de-comision?sort=STUDENTS&descending=true');
+
+    await screen.findByRole('button', { name: 'Para cerrar 1' });
+
+    expect(requests[0]).toMatchObject({ sort: 'STUDENTS', descending: 'true' });
+    expect(screen.getByRole('columnheader', { name: /Alumnos/ })).toHaveAttribute('aria-sort', 'descending');
+  });
+
+  it('sortingAColumnHeaderSendsTheSortAndKeepsItInTheUrl', async () => {
+    const requests = mockClosureList(server, () => closureListPage(threeItems()));
+    renderList();
+    await screen.findByRole('button', { name: 'Para cerrar 1' });
+
+    await userEvent.click(screen.getByRole('button', { name: /Docente/ }));
+
+    await waitFor(() => expect(requests.at(-1)).toMatchObject({ sort: 'INSTRUCTOR', page: '0' }));
+    expect(requests.at(-1).descending).toBeUndefined();
+    expect(screen.getByTestId('location')).toHaveTextContent('sort=INSTRUCTOR');
+  });
+
+  it('searchPlaceholderMentionsTheInstructor', async () => {
+    mockClosureList(server, () => closureListPage(threeItems()));
+    renderList();
+    await screen.findByRole('button', { name: 'Para cerrar 1' });
+
+    expect(screen.getByPlaceholderText('Buscar por comisión o docente')).toBeInTheDocument();
+  });
+
   it('showsTheSectionCodeInEachRow', async () => {
     mockClosureList(server, () => closureListPage([closureListItem({ code: 'DM01-2026A-01' })]));
     renderList();
@@ -166,7 +197,7 @@ describe('ClosureListPage', () => {
 
     expect(await screen.findByRole('button', { name: 'Ordenar y filtrar' })).toBeInTheDocument();
     expect(screen.queryByRole('table')).not.toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Cerrar comisión' })).toBeInTheDocument();
+    expect(await screen.findByRole('link', { name: 'Cerrar comisión' })).toBeInTheDocument();
     expect(screen.getByText('Pendiente del docente')).toBeInTheDocument();
   });
 

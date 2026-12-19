@@ -1,5 +1,6 @@
 package com.red_escuela.backend.enrollment.controller;
 
+import com.red_escuela.backend.shared.module.HidesAmountsFromPreceptor;
 import com.red_escuela.backend.enrollment.dto.ProgramApplicationDocumentFile;
 import com.red_escuela.backend.enrollment.dto.ProgramEnrollmentApplicationApprovalCheckResponse;
 import com.red_escuela.backend.enrollment.dto.ProgramEnrollmentApplicationPage;
@@ -28,6 +29,7 @@ import org.springframework.web.bind.annotation.RestController;
 import java.util.List;
 
 @RestController
+@HidesAmountsFromPreceptor
 public class ProgramEnrollmentApplicationReviewController {
 
     private final ListPendingProgramEnrollmentApplicationsForReviewUseCase listPendingUseCase;

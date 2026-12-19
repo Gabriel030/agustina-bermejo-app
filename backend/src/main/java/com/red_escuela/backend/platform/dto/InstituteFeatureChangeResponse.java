@@ -1,5 +1,6 @@
 package com.red_escuela.backend.platform.dto;
 
+import org.springframework.lang.Nullable;
 import com.red_escuela.backend.platform.domain.InstituteFeatureChangeEntry;
 import com.red_escuela.backend.platform.domain.InstituteFeatureChangeStatus;
 
@@ -13,8 +14,8 @@ public record InstituteFeatureChangeResponse(
         ActorSummaryResponse requestedBy,
         LocalDateTime requestedAt,
         InstituteFeatureChangeStatus status,
-        LocalDateTime resolvedAt,
-        String rejectionCode) {
+        @Nullable LocalDateTime resolvedAt,
+        @Nullable String rejectionCode) {
 
     public static InstituteFeatureChangeResponse of(InstituteFeatureChangeEntry entry) {
         return new InstituteFeatureChangeResponse(

@@ -21,6 +21,10 @@ public record DecisionRegistryRow(
         return implementation.equals("implementada") || implementation.startsWith("parcial (");
     }
 
+    public boolean isPending() {
+        return implementation.startsWith("pendiente (");
+    }
+
     public boolean isViolated() {
         return implementation.startsWith("violada (");
     }

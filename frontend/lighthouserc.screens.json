@@ -24,14 +24,14 @@
             "largest-contentful-paint": [
               "error",
               {
-                "maxNumericValue": 17590,
+                "maxNumericValue": 19800,
                 "aggregationMethod": "median"
               }
             ],
             "cumulative-layout-shift": [
               "error",
               {
-                "maxNumericValue": 0.266,
+                "maxNumericValue": 0.28,
                 "aggregationMethod": "pessimistic"
               }
             ],

@@ -4,19 +4,24 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import com.red_escuela.backend.academicstructure.entity.Subject;
 import com.red_escuela.backend.shared.module.DebtBlockOverride;
 
+import java.util.List;
+
 public record SubjectResponse(
         Long id, String code, String name, @Schema(nullable = true) String description,
         Integer weeklyHours, @Schema(nullable = true) Integer weeklyHoursLab, String gradeMode,
         Integer maxFinalExamAttempts, String status, @Schema(nullable = true) String rejectionReason,
         DebtBlockSettingResponse enrollmentDebtBlock, DebtBlockSettingResponse finalDebtBlock,
         @Schema(nullable = true) Long evaluationSchemeId, @Schema(nullable = true) String periodType,
-        String gradePublicationCircuit) {
+        String gradePublicationCircuit,
+        @Schema(nullable = true) Integer regularityValidityYears, boolean lateExamAllowed,
+        @Schema(nullable = true, requiredMode = Schema.RequiredMode.NOT_REQUIRED) List<String> programNames,
+        @Schema(nullable = true, requiredMode = Schema.RequiredMode.NOT_REQUIRED) Long activeSectionCount) {
 
     public SubjectResponse(Long id, String code, String name, String description, Integer weeklyHours, Integer weeklyHoursLab, String gradeMode,
                            Integer maxFinalExamAttempts, String status, String rejectionReason,
                            DebtBlockSettingResponse enrollmentDebtBlock, DebtBlockSettingResponse finalDebtBlock) {
         this(id, code, name, description, weeklyHours, weeklyHoursLab, gradeMode, maxFinalExamAttempts, status, rejectionReason,
-                enrollmentDebtBlock, finalDebtBlock, null, null, "DIRECT");
+                enrollmentDebtBlock, finalDebtBlock, null, null, "DIRECT", null, true, null, null);
     }
 
     public SubjectResponse(Long id, String code, String name, String description, Integer weeklyHours, Integer weeklyHoursLab, String gradeMode,
@@ -37,6 +42,12 @@ public record SubjectResponse(
                 DebtBlockSettingResponse.from(subject.enrollmentDebtBlock()), DebtBlockSettingResponse.from(subject.finalDebtBlock()),
                 subject.getEvaluationSchemeId(),
                 subject.getPeriodType() == null ? null : subject.getPeriodType().name(),
-                subject.getGradePublicationCircuit().name());
+                subject.getGradePublicationCircuit().name(), subject.getRegularityValidityYears(), subject.isLateExamAllowed(), null, null);
+    }
+
+    public SubjectResponse withUsage(List<String> programNames, long activeSectionCount) {
+        return new SubjectResponse(id, code, name, description, weeklyHours, weeklyHoursLab, gradeMode, maxFinalExamAttempts, status,
+                rejectionReason, enrollmentDebtBlock, finalDebtBlock, evaluationSchemeId, periodType, gradePublicationCircuit,
+                regularityValidityYears, lateExamAllowed, programNames, activeSectionCount);
     }
 }

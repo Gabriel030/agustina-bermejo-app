@@ -20,6 +20,7 @@ import { matchesSearch } from '@/lib/catalog';
 import { TEACHING_MODE_LABELS } from '@/lib/teachingMode';
 import { AcademicManagementHome } from '@/features/academic-structure/components/AcademicManagementHome';
 import { useSubjects, useSubjectStatusCounts } from '@/features/academic-structure/hooks/useSubjects';
+import { NO_PROGRAM_LABEL } from '@/features/academic-structure/lib/subjectBank';
 import { usePrograms, useSetProgramCatalogVisibility } from '@/features/academic-structure/hooks/usePrograms';
 import { useCourses, useSetCourseCatalogVisibility } from '@/features/academic-structure/hooks/useCourses';
 
@@ -89,6 +90,18 @@ function buildSubjectColumns() {
           )}
         </div>
       ),
+    },
+    {
+      id: 'program',
+      header: 'Carrera',
+      accessorFn: (subject) => (subject.programNames?.length ? subject.programNames.join(', ') : NO_PROGRAM_LABEL),
+      meta: { filterable: true, filterTitle: 'Carrera' },
+      cell: ({ row }) =>
+        row.original.programNames?.length ? (
+          <span className="text-ink-soft">{row.original.programNames.join(', ')}</span>
+        ) : (
+          <span className="text-ink-faint">{NO_PROGRAM_LABEL}</span>
+        ),
     },
     {
       id: 'weeklyHours',
@@ -457,16 +470,26 @@ function ProgramList({ search, navigate }) {
   );
 }
 
+const PUBLISHED_OFFER_KINDS = [
+  { id: 'carreras', label: 'Carreras publicadas' },
+  { id: 'cursos', label: 'Cursos publicados' },
+];
+
 function OfertaAcademica({ navigate }) {
   const [ofertaTab, setOfertaTab] = useState('carreras');
   return (
     <div className="flex flex-col gap-4">
-      <Tabs value={ofertaTab} onValueChange={setOfertaTab}>
-        <TabsList variant="line">
-          <TabsTrigger value="carreras">Carreras publicadas</TabsTrigger>
-          <TabsTrigger value="cursos">Cursos publicados</TabsTrigger>
-        </TabsList>
-      </Tabs>
+      <KpiSegmentedGroup label="Tipo de oferta publicada">
+        {PUBLISHED_OFFER_KINDS.map((kind) => (
+          <KpiFilterChip
+            key={kind.id}
+            variant="segmented"
+            label={kind.label}
+            pressed={ofertaTab === kind.id}
+            onClick={() => setOfertaTab(kind.id)}
+          />
+        ))}
+      </KpiSegmentedGroup>
       {ofertaTab === 'carreras' ? (
         <PublishedProgramList navigate={navigate} />
       ) : (

@@ -42,6 +42,7 @@ export function formatChartValue(value, { unit = 'count', currency = 'ARS' } = {
   }
   if (unit === 'percent') return `${decimalFormat.format(number)} %`;
   if (unit === 'days') return `${decimalFormat.format(number)} ${number === 1 ? 'día' : 'días'}`;
+  if (unit === 'months') return `${decimalFormat.format(number)} ${number === 1 ? 'mes' : 'meses'}`;
   return integerFormat.format(number);
 }
 

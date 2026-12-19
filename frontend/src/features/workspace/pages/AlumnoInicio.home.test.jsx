@@ -42,7 +42,7 @@ describe('AlumnoInicio — identidad y KPIs', () => {
           sectionEnrollment({ id: 1, subjectName: 'Álgebra', status: 'IN_PROGRESS' }),
           sectionEnrollment({ id: 2, subjectName: 'Sistemas Operativos', status: 'IN_PROGRESS' }),
         ],
-        regularity: { institutionallyRegular: false, regular: false, paymentStanding: 'VERIFIED', reasons: ['FREE_IN_ACTIVE_SECTION'], kind: 'PROGRAM', enrollmentId: 1, attendanceControlled: true, billingMode: 'MONTHLY' },
+        regularity: { institutionallyRegular: false, paymentStanding: 'VERIFIED', reasons: ['FREE_IN_ACTIVE_SECTION'], kind: 'PROGRAM', enrollmentId: 1, attendanceControlled: true, billingMode: 'MONTHLY' },
       }),
       http.get(`${API}/me/section-enrollments/:id/attendance/risk`, ({ params }) =>
         HttpResponse.json({ calculable: true, libre: params.id === '1', absencePercent: 40, maxAbsencePercent: 25 }),

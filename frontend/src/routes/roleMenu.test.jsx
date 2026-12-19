@@ -66,7 +66,7 @@ describe('role menu manifest', () => {
 
   it('drops groups left without visible items', () => {
     const withoutAcademic = menuItemsFor('director').filter(
-      (item) => !['oferta-academica', 'gestion-academica', 'esquemas-evaluacion', 'mesas-de-examen', 'cierres-de-comision', 'solicitudes-de-asistencia', 'asistencia/en-riesgo', 'preceptores', 'periodos', 'constancias', 'constancias-por-excepcion', 'egresos', 'plantilla-de-certificados', 'firmantes', 'reportes'].some((slug) => item.to.endsWith(slug)),
+      (item) => !['oferta-academica', 'gestion-academica', 'esquemas-evaluacion', 'mesas-de-examen', 'cierres-de-comision', 'solicitudes-de-asistencia', 'asistencia/en-riesgo', 'preceptores', 'periodos', 'constancias', 'constancias-por-excepcion', 'egresos', 'plantilla-de-certificados', 'firmantes', 'reportes', 'analitica/retencion-por-cohorte'].some((slug) => item.to.endsWith(slug)),
     );
     expect(groupMenuItems('director', withoutAcademic).map((group) => group.id)).not.toContain('academic');
   });
@@ -138,7 +138,7 @@ describe('role menu manifest', () => {
     expect(academic.sections.map((section) => [section.label, section.items.map((item) => item.label)])).toEqual([
       ['Oferta', ['Oferta académica', 'Gestión académica', 'Períodos']],
       ['Evaluación', ['Esquemas de evaluación', 'Mesas de examen', 'Cierres de comisión', 'Solicitudes de asistencia']],
-      ['Seguimiento', ['Alumnos en riesgo', 'Reportes']],
+      ['Seguimiento', ['Alumnos en riesgo', 'Retención por cohorte', 'Reportes']],
     ]);
   });
 
@@ -234,9 +234,9 @@ describe('role menu manifest', () => {
     expect(academic.sections.map((section) => [section.label, section.items.length])).toEqual([
       ['Oferta y períodos', 3],
       ['Cursada', 4],
-      ['Reportes', 1],
+      ['Reportes', 2],
     ]);
-    expect(academic.items).toHaveLength(8);
+    expect(academic.items).toHaveLength(9);
     expect(academic.items.map((item) => item.to)).toEqual(academic.sections.flatMap((section) => section.items.map((item) => item.to)));
   });
 
@@ -257,7 +257,7 @@ describe('role menu manifest', () => {
   it('keeps the exception certificates out of the subdirector and adds the permissions link last', () => {
     const groups = groupMenuItems('subdirector', menuItemsFor('subdirector'));
     const academic = groups.find((group) => group.id === 'academic');
-    expect(academic.items).toHaveLength(13);
+    expect(academic.items).toHaveLength(14);
     expect(academic.items.map((item) => item.to)).not.toContain('/subdirector/constancias-por-excepcion');
     expect(groups.at(-1).items.map((item) => item.to)).toEqual(['/subdirector/permisos']);
   });
@@ -321,6 +321,6 @@ describe('role menu manifest', () => {
   });
 
   it('hides the platform admin home from the menu', () => {
-    expect(menuItemsFor('platform_admin').map((item) => item.label)).toEqual(['Módulos', 'Primer director', 'Auditoría', 'Backups']);
+    expect(menuItemsFor('platform_admin').map((item) => item.label)).toEqual(['Institutos', 'Módulos', 'Primer director', 'Auditoría', 'Backups']);
   });
 });

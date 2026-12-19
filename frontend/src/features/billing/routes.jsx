@@ -1,5 +1,5 @@
 import { lazyPage } from '@/routes/lazyPage';
-import { ApprovalsTypeRedirect } from '@/features/workspace';
+import { ApprovalsTypeRedirect } from '@/features/workspace/components/ApprovalsTypeRedirect';
 import { RequiresConnection } from '@/components/offline/RequiresConnection';
 import { HOOK_TRAIL, PAGE_TRAIL } from '@/routes/trails';
 const AlumnoPagos = lazyPage(() => import('@/features/billing/pages/AlumnoPagos'), 'AlumnoPagos');

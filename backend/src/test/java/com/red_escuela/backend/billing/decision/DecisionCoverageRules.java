@@ -16,6 +16,9 @@ public final class DecisionCoverageRules {
             if (row.isCurrent() && row.isImplementedOrPartial()) {
                 checkCoverage(row, uses, violations);
             }
+            if (row.isCurrent() && row.isPending() && hasPrTierTest(uses, row.id())) {
+                violations.add("R6 " + row.id() + " (" + row.area() + ") is marked pendiente but already has active tagged tests: update its Implementación");
+            }
         }
         for (TaggedTestUse use : uses) {
             checkUse(registry, use, violations);

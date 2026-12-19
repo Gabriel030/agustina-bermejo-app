@@ -13,8 +13,12 @@ export function subjectFixture(overrides = {}) {
     evaluationSchemeId: null,
     periodType: null,
     gradePublicationCircuit: 'DIRECT',
+    regularityValidityYears: null,
+    lateExamAllowed: true,
     enrollmentDebtBlock: { mode: 'GENERAL', cap: null },
     finalDebtBlock: { mode: 'GENERAL', cap: null },
+    programNames: [],
+    activeSectionCount: 0,
     ...overrides,
   };
 }

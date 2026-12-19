@@ -70,6 +70,17 @@ describe('DirectorEgresoDetalle', () => {
     expect(screen.getByRole('link', { name: 'Volver a Egresos' })).toBeInTheDocument();
   });
 
+  it('doesNotOfferApprovingOrRejectingWhileWaitingForDebtVerification', async () => {
+    mockGraduation({ graduationBody: () => graduation({ status: 'REQUESTED' }) });
+
+    renderDetail();
+
+    expect(await screen.findAllByText('Esperando verificación de deuda')).not.toHaveLength(0);
+    expect(screen.getByText(/todavía tiene que verificar la deuda del alumno/)).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Aprobar egreso' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Rechazar' })).not.toBeInTheDocument();
+  });
+
   it('lists which mandatory subjects are still missing', async () => {
     mockGraduation({
       progressBody: progress({

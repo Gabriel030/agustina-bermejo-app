@@ -1,8 +1,6 @@
 package com.red_escuela.backend.shared.module;
 
-import java.util.Collection;
 import org.springframework.core.MethodParameter;
-import org.springframework.data.domain.Page;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
 import org.springframework.http.converter.HttpMessageConverter;
@@ -34,19 +32,6 @@ public class CatalogPriceVisibilityAdvice implements ResponseBodyAdvice<Object> 
         if (!policy.hidesPrices(method, SecurityContextHolder.getContext().getAuthentication())) {
             return body;
         }
-        return withoutPrices(body);
-    }
-
-    private static Object withoutPrices(Object body) {
-        if (body instanceof CatalogPriced<?> priced) {
-            return priced.withoutPrices();
-        }
-        if (body instanceof Page<?> page) {
-            return page.map(CatalogPriceVisibilityAdvice::withoutPrices);
-        }
-        if (body instanceof Collection<?> items) {
-            return items.stream().map(CatalogPriceVisibilityAdvice::withoutPrices).toList();
-        }
-        return body;
+        return CatalogPricedBodies.withoutPrices(body);
     }
 }
