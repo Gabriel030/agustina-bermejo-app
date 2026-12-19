@@ -223,7 +223,7 @@ jobs:
           ./mvnw -B "-P$coverage_profile" test "-Dtest=$(python3 ../.github/scripts/test-shards.py select ${{ matrix.shard }} 8)" -Dsurefire.rerunFailingTestsCount=$rerun -Dsurefire.failIfNoSpecifiedTests=false -Darchunit.freeze.store.default.allowStoreUpdate=false "-Dtest.excludedGroups=$groups"
 
       - name: Save the Maven repository
-        if: success() && github.event_name == 'push' && github.ref == 'refs/heads/develop' && matrix.shard == 0 && steps.maven-cache.outputs.cache-hit != 'true'
+        if: success() && github.event_name == 'push' && (github.ref == 'refs/heads/develop' || github.ref == 'refs/heads/master') && matrix.shard == 0 && steps.maven-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@v6
         with:
           path: |
