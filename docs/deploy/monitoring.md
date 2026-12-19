@@ -54,8 +54,12 @@ El backend publica, por cada `@Scheduled` con `@SchedulerLock` (47 jobs), tres s
 | `ScheduledJobFailing` | `warning` | el resto, en la última hora |
 | `ScheduledJobItemsFailing` | `warning` | un job que atrapa por ítem salteó registros en la última hora |
 | `ScheduledJobsMetricsAbsent` | `warning` | el backend responde pero no publica las series de jobs |
+| `OutboxOldestPublicationStuck` | `warning` | la publicación de eventos incompleta más vieja (`modulith_events_oldest_incomplete_seconds`) supera 1 h durante 15 min |
+| `CircuitBreakerOpen` | `warning` | un circuito (`mail`, Mercado Pago) lleva más de 15 min abierto |
 
 **Los 10 jobs críticos** (D3, plata y envíos): `ActivateDueConfigurationVersionsJob`, `ActivateDuePriceVersionsJob`, `EmailDeliveryDispatchJob`, `EventPublicationResubmissionJob`, `FailedInvoiceRetryJob`, `MissedBillingRunAlertJob`, `MissedMonthlyInvoiceRunAlertJob`, `MonthlyInvoiceIssuanceJob`, `MpWebhookReceivedEventReprocessingJob`, `NightlyBillingJob`. La lista está escrita como expresión regular en las reglas `Critical*` (críticas, con `=~`) y en las `!~` de las otras: al sumar un job crítico se cambia en las cuatro. Todo lo demás es `warning`.
+
+Las publicaciones que agotan reintentos y pasan a dead-letter las avisa `EventDeadLetterNotEmpty` (E58, `critical`); `OutboxOldestPublicationStuck` es el aviso previo, mientras todavía se reintentan.
 
 Limitaciones conocidas: un job que corre una vez por mes se detecta tarde por la regla de atraso (31 d × 1,25); para facturación mensual lo vigila además `MissedMonthlyInvoiceRunAlertJob`. Un contador de Micrometer nace en el primer fallo y `increase()` no lo ve; por eso las reglas de fallos agregan «la serie es nueva en la ventana».
 

@@ -135,3 +135,18 @@ groups:
         labels: {severity: warning}
         annotations:
           summary: "El job {{ $labels.exported_job }} fallo en algunos items en la ultima hora (el job termino bien pero salteo registros)"
+
+      - alert: OutboxOldestPublicationStuck
+        expr: modulith_events_oldest_incomplete_seconds{job="backend"} > 3600
+        for: 15m
+        labels: {severity: warning}
+        annotations:
+          summary: "Hay una publicacion de eventos (outbox) sin completar hace mas de 1 hora: algun consumidor no se recupera"
+          description: "Antiguedad de la mas vieja: {{ $value | humanizeDuration }}. Si pasa a dead-letter avisa EventDeadLetterNotEmpty. Ver el log del backend (publicaciones incompletas) y EventPublicationResubmissionJob."
+
+      - alert: CircuitBreakerOpen
+        expr: resilience_circuitbreaker_state{job="backend"} == 1
+        for: 15m
+        labels: {severity: warning}
+        annotations:
+          summary: "El circuito {{ $labels.name }} esta abierto hace mas de 15 minutos (el proveedor externo no responde: con name=mail no salen mails)"

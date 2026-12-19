@@ -87,3 +87,39 @@ tests:
               cause: IllegalStateException
             exp_annotations:
               summary: "El job IdempotencyRecordCleanupJob fallo (IllegalStateException) en la ultima hora"
+
+  - interval: 1m
+    input_series:
+      - series: 'modulith_events_oldest_incomplete_seconds{job="backend",instance="b:8080"}'
+        values: '0x30 4000x60'
+      - series: 'resilience_circuitbreaker_state{job="backend",instance="b:8080",name="mail"}'
+        values: '0x30 1x60'
+      - series: 'resilience_circuitbreaker_state{job="backend",instance="b:8080",name="other"}'
+        values: '0x90'
+    alert_rule_test:
+      - eval_time: 40m
+        alertname: OutboxOldestPublicationStuck
+        exp_alerts: []
+      - eval_time: 50m
+        alertname: OutboxOldestPublicationStuck
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+              job: backend
+              instance: "b:8080"
+            exp_annotations:
+              summary: "Hay una publicacion de eventos (outbox) sin completar hace mas de 1 hora: algun consumidor no se recupera"
+              description: "Antiguedad de la mas vieja: 1h 6m 40s. Si pasa a dead-letter avisa EventDeadLetterNotEmpty. Ver el log del backend (publicaciones incompletas) y EventPublicationResubmissionJob."
+      - eval_time: 40m
+        alertname: CircuitBreakerOpen
+        exp_alerts: []
+      - eval_time: 50m
+        alertname: CircuitBreakerOpen
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+              job: backend
+              instance: "b:8080"
+              name: mail
+            exp_annotations:
+              summary: "El circuito mail esta abierto hace mas de 15 minutos (el proveedor externo no responde: con name=mail no salen mails)"
