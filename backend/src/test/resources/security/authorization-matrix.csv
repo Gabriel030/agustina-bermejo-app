@@ -698,6 +698,7 @@ GET,/data-imports/templates/{entityType},DENY,DENY,DENY,DENY,DENY,DENY,ALLOW,DEN
 GET,/audit-log,DENY,DENY,DENY,DENY,DENY,DENY,ALLOW,DENY,,
 GET,/platform/audit-log,DENY,DENY,DENY,DENY,DENY,DENY,DENY,ALLOW,,
 GET,/platform/event-dead-letters,DENY,DENY,DENY,DENY,DENY,DENY,DENY,ALLOW,,
+POST,/platform/event-dead-letters/{publicationId}/replay,DENY,DENY,DENY,DENY,DENY,DENY,DENY,ALLOW,,"{""reason"":""Motivo de prueba""}"
 GET,/waitlists,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,
 GET,/waitlists/{kind}/{id},DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,
 GET,/waitlists/{kind}/{id}/history,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,
