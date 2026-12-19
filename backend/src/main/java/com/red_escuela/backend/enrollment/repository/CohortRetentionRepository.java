@@ -46,8 +46,7 @@ public interface CohortRetentionRepository extends JpaRepository<ProgramEnrollme
                             then extract(epoch from (pe.completion_date - pe.enrollment_date)) / 2629746.0 end as months_to_graduation,
                        case
                            when pe.status = 'COMPLETED' then 'GRADUATED'
-                           when s.withdrawal_reason = 'ABANDONO' then 'DROPPED_OUT'
-                           when pe.status = 'WITHDRAWN' then 'OTHER_WITHDRAWN'
+                           when pe.status = 'WITHDRAWN' or s.withdrawal_reason = 'ABANDONO' then 'DROPPED_OUT'
                            when pe.status = 'ENROLLED'
                                 and window_start.started_at is not null
                                 and cohort.cursada_start <= cast(window_start.started_at as date)
