@@ -47,22 +47,11 @@ Es un recorrido lineal; el detalle de cada tema está en [README.md](README.md) 
 - [ ] IP local fija; reloj sincronizado (`timedatectl` debe decir `System clock synchronized: yes`).
 - [ ] Acceso a internet de salida (Maven Central, npm, Docker Hub para el build; Let's Encrypt para el certificado).
 
-## 2. Red: ¿LAN sin dominio o dominio con HTTPS?
+## 2. Red
 
-El dueño todavía no decidió. Primero hay que saber **si el router tiene IP pública o está detrás de CGNAT**.
+**Decisión del dueño (18-dic):** la instalación del 19-dic arranca en **red local, sin dominio ni HTTPS**. El dominio con HTTPS se ve después, cuando se confirme si hay IP pública o CGNAT.
 
-### Cómo saber si tengo IP pública o CGNAT (en llano)
-
-CGNAT significa que el proveedor de internet comparte una misma IP pública entre muchos clientes: desde afuera nadie puede llegar a tu PC, aunque abras puertos.
-
-1. Entrar a la página del router (suele ser `192.168.0.1` o `192.168.1.1`) y buscar «IP WAN», «IP de internet» o «Estado». Anotar esa dirección.
-2. Desde la PC (o el celular con datos móviles, sin wifi) abrir una página del tipo «cuál es mi IP» y anotar la que muestra. Por terminal: `curl -4 -s https://ifconfig.me` (**no verificado**).
-3. Comparar:
-   - **Son iguales** y no empiezan con `10.`, `192.168.` ni `172.16.` a `172.31.` → **IP pública**: se puede publicar con dominio y HTTPS.
-   - **Son distintas**, o la del router empieza con `100.64.` a `100.127.`, `10.`, `192.168.` o `172.16.`–`172.31.` → **CGNAT**: desde internet no se llega. Hay que pedirle al proveedor una IP pública (a veces es gratis o tiene un costo chico) o usar la opción LAN.
-4. Aunque sea pública, puede cambiar (IP dinámica): para eso está el servicio `ddns` con deSEC (README, «DNS dinámico»).
-
-### Opción A: LAN sin dominio (HTTP plano)
+### Camino principal: red local sin dominio ni HTTPS (HTTP plano)
 
 Solo se entra desde la misma red del local, con la IP de la PC (por ejemplo `http://192.168.1.50`). No necesita IP pública ni abrir puertos.
 
@@ -79,7 +68,30 @@ Solo se entra desde la misma red del local, con la IP de la PC (por ejemplo `htt
   funcionen sin HTTPS (los navegadores los limitan a contextos seguros). Probar en la PC: iniciar sesión, esperar 16 minutos y navegar de nuevo.
 - Pasar luego a la opción B es cambiar esas variables y reconstruir (la imagen del front hornea `VITE_*` al construir).
 
-### Opción B: dominio con HTTPS (deSEC)
+**Verificación del login por HTTP (hacer en la PC servidor, con el Director ya creado; ninguno está verificado todavía):**
+
+1. Desde otra computadora de la misma red abrir `http://<ip-de-la-pc>` y entrar con el Director.
+2. En las herramientas del navegador (Aplicación → Cookies) tiene que existir la cookie del refresh token. Si no aparece, `REFRESH_COOKIE_SECURE` sigue en `true`.
+3. Dejar la sesión abierta 16 minutos y navegar: tiene que seguir adentro. Si pide iniciar sesión otra vez, la renovación falló: revisar `CORS_ALLOWED_ORIGINS` (exacto `http://<ip-de-la-pc>`) y la cookie.
+4. Cerrar sesión y volver a entrar.
+5. Probar desde el celular en el mismo wifi (la PWA puede no instalarse sin HTTPS).
+
+### Más adelante: dominio con HTTPS
+
+Se pasa de LAN a dominio cambiando las variables y reconstruyendo el front (hornea `VITE_*`). No hace falta reinstalar ni tocar la base.
+
+### Cómo saber si tengo IP pública o CGNAT (en llano)
+
+CGNAT significa que el proveedor de internet comparte una misma IP pública entre muchos clientes: desde afuera nadie puede llegar a tu PC, aunque abras puertos.
+
+1. Entrar a la página del router (suele ser `192.168.0.1` o `192.168.1.1`) y buscar «IP WAN», «IP de internet» o «Estado». Anotar esa dirección.
+2. Desde la PC (o el celular con datos móviles, sin wifi) abrir una página del tipo «cuál es mi IP» y anotar la que muestra. Por terminal: `curl -4 -s https://ifconfig.me` (**no verificado**).
+3. Comparar:
+   - **Son iguales** y no empiezan con `10.`, `192.168.` ni `172.16.` a `172.31.` → **IP pública**: se puede publicar con dominio y HTTPS.
+   - **Son distintas**, o la del router empieza con `100.64.` a `100.127.`, `10.`, `192.168.` o `172.16.`–`172.31.` → **CGNAT**: desde internet no se llega. Hay que pedirle al proveedor una IP pública (a veces es gratis o tiene un costo chico) o usar la opción LAN.
+4. Aunque sea pública, puede cambiar (IP dinámica): para eso está el servicio `ddns` con deSEC (README, «DNS dinámico»).
+
+### Pasos para el dominio con HTTPS (deSEC)
 
 Requiere IP pública (ver arriba), los puertos **80 y 443** del router reenviados a la PC (el 80 es necesario aunque se use HTTPS: el certificado se pide con el desafío HTTP-01)
 y el firewall del sistema abierto para ambos.
@@ -107,9 +119,10 @@ Editar `deploy/.env`. Qué poner en cada variable obligatoria:
 | Variable | Valor |
 |---|---|
 | `APP_VERSION` | El tag exacto del `git checkout` (descomentar la línea). Sin ella las imágenes quedan como `local` y no hay rollback |
-| `SITE_ADDRESS` | El dominio, sin `https://` |
-| `CORS_ALLOWED_ORIGINS`, `FRONTEND_BASE_URL` | `https://<dominio>` |
-| `BACKEND_BASE_URL` | `https://<dominio>/api` |
+| `SITE_ADDRESS` | LAN: `:80`. Con dominio (más adelante): el dominio, sin `https://` |
+| `CORS_ALLOWED_ORIGINS`, `FRONTEND_BASE_URL` | LAN: `http://<ip-de-la-pc>`. Con dominio: `https://<dominio>` |
+| `BACKEND_BASE_URL` | LAN: `http://<ip-de-la-pc>/api`. Con dominio: `https://<dominio>/api` |
+| `HTTP_PORT`, `REFRESH_COOKIE_SECURE` | Solo LAN: `80` y `false` (ver paso 2) |
 | `POSTGRES_PASSWORD` | `openssl rand -base64 32 \| tr -d '/+='` (se fija al crear el volumen: cambiarla después no la cambia en la base) |
 | `JWT_SECRET` | `openssl rand -base64 48 \| tr -d '\n'` (mínimo 32 caracteres y 10 distintos) |
 | `BROADCAST_UNSUBSCRIBE_SECRET` | `openssl rand -base64 48 \| tr -d '\n'`, distinta de `JWT_SECRET`. Vacía, el backend no arranca en prod |
@@ -245,15 +258,15 @@ Postgres distinta a la del volumen, o migraciones duplicadas.
 ### Verificar `/actuator/health` (**no verificado**)
 
 ```bash
-curl -fsS https://<dominio>/api/actuator/health          # {"status":"UP",...}
-curl -sI https://<dominio>/ | grep -i "content-security\|strict-transport"
+curl -fsS http://<ip-de-la-pc>/api/actuator/health          # LAN; con dominio: https://<dominio>/api/...  → {"status":"UP",...}
+curl -sI http://<ip-de-la-pc>/ | grep -i "content-security\|strict-transport"
 ```
 
 Y la prueba completa del repo:
 
 ```bash
 SMOKE_DB_VERSION_CMD="docker compose --env-file deploy/.env -f docker-compose.prod.yml exec -T postgres sh -c 'psql -U \"\$POSTGRES_USER\" -d \"\$POSTGRES_DB\" -Atc \"select max(version::int) from flyway_schema_history where success and version is not null\"'" \
-  deploy/smoke.sh --require-migrations https://<dominio>
+  deploy/smoke.sh --require-migrations http://<ip-de-la-pc>
 ```
 
 Sale con código 0 si todo pasa. Si falla algo, no se sigue: ver el rollback.
