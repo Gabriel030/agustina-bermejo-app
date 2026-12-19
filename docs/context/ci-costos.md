@@ -60,7 +60,9 @@ gh api "repos/Gabriel030/agustina-bermejo-app/actions/runs/<id>/jobs?per_page=10
 | PR | Cambio | Ahorro medido |
 |---|---|---|
 | costo 1 | `workflow_dispatch` y etiqueta `ci-full`: fuerzan todos los jobs | Ninguno; es la salida de emergencia para los demás recortes |
-| costo 2 | Lighthouse fuera de los PR comunes | 4 min por corrida de PR de frontend; ~8 min por PR (3 corridas por PR de promedio el 19-dic: 48 corridas de PR, ~15 merges) |
+| costo 2 | Lighthouse fuera de los PR comunes | Medido en corridas reales de un PR que toca workflows: 91 min con Lighthouse (50482471667, Lighthouse 5 min) contra 86 min sin él (50482500995, omitido): -5 min por corrida de PR con frontend relevante; ~8 a 12 min por PR con 3 corridas (48 corridas de PR, ~15 merges el 19-dic) |
+
+`ci-full` por `workflow_dispatch` (50482507236) cuesta 113 min: es el techo de una corrida que lo fuerza todo.
 
 Cómo forzar todo: poner la etiqueta `ci-full` al PR (aplica desde el siguiente push) o correr `gh workflow run ci.yml --ref <rama>`.
 
