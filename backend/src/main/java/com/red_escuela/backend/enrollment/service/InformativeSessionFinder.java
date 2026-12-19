@@ -23,6 +23,11 @@ public class InformativeSessionFinder {
                 .orElseThrow(() -> new InformativeSessionNotFoundException(id));
     }
 
+    public InformativeSession findOrThrow(Long id) {
+        return informativeSessionRepository.findById(id)
+                .orElseThrow(() -> new InformativeSessionNotFoundException(id));
+    }
+
     public void requireScheduled(InformativeSession session) {
         if (!session.isScheduled()) {
             throw new InformativeSessionNotScheduledException(session.getId());

@@ -89,8 +89,17 @@ public class SubjectSectionEnrollment {
     @Column(name = "promotion_expired_on")
     private LocalDate promotionExpiredOn;
 
+    @Column(name = "observation")
+    private String observation;
+
     public boolean isPromotionExpired() {
         return promotionExpiredOn != null;
+    }
+
+    public boolean isRegularityExpiredOn(java.time.LocalDate today) {
+        var term = subjectSection.getTerm();
+        java.time.LocalDate regularizedOn = term == null || term.getEndDate() == null ? null : term.getEndDate().toLocalDate();
+        return subjectSection.getSubject().isRegularityExpired(regularizedOn, today);
     }
 
     public boolean hasRegularCoursework() {

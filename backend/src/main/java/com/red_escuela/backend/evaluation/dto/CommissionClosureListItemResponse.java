@@ -18,6 +18,7 @@ public record CommissionClosureListItemResponse(
         @Schema(requiredMode = Schema.RequiredMode.NOT_REQUIRED, nullable = true) String termLabel,
         List<String> instructorNames,
         long studentCount,
+        long gradedCount,
         @Schema(requiredMode = Schema.RequiredMode.NOT_REQUIRED, nullable = true) Long promoteCount,
         @Schema(requiredMode = Schema.RequiredMode.NOT_REQUIRED, nullable = true) Long toReviewCount,
         ClosureStatus status,

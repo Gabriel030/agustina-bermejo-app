@@ -131,6 +131,8 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `FINAL_EXAM_REQUIRES_REGULAR_STUDENT` | no | `FinalExamRequiresRegularStudentException` | evaluation |
 | `FINAL_GRADE_REQUIRES_EXAM_BOARD` | no | `FinalGradeRequiresExamBoardException` | evaluation |
 | `GATEWAY_CURRENCY_NOT_SUPPORTED` | no | `GatewayCurrencyNotSupportedException` | billing |
+| `GOOGLE_REAUTHENTICATION_EXPIRED` | no | `GoogleReauthenticationExpiredException` | identity |
+| `GOOGLE_REAUTHENTICATION_FAILED` | no | `GoogleReauthenticationFailedException` | identity |
 | `GRADE_ITEM_OUTSIDE_CONFIGURED_SLOTS` | no | `GradeItemOutsideConfiguredSlotsException` | evaluation |
 | `GRADE_ITEM_TYPE_NOT_PUBLISHABLE` | no | `GradeItemTypeNotPublishableException` | evaluation |
 | `GRADE_PUBLICATION_SLOT_INCOMPLETE` | no | `GradePublicationSlotIncompleteException` | evaluation |
@@ -196,6 +198,7 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `INVALID_SHIFT_RANGES` | no | `InvalidShiftRangesException` | academicstructure |
 | `INVALID_STAFF_ROLE` | no | `InvalidStaffRoleException` | identity |
 | `INVALID_STUDENT_DISCOUNT` | no | `InvalidStudentDiscountException` | billing |
+| `INVALID_TEACHER_REPORT_PERIOD` | no | `InvalidTeacherReportPeriodException` | attendance |
 | `INVALID_TERM_DATES` | no | `InvalidTermDatesException` | academicstructure |
 | `INVALID_WINDOW_CONFIGURATION` | no | `InvalidWindowConfigurationException` | enrollment |
 | `INVALID_YEAR_BILLING_CONFIGURATION` | no | `InvalidYearBillingConfigurationException` | billing |
@@ -203,6 +206,7 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `LEGACY_RECEIPT_HAS_NO_VERIFIABLE_PAYMENT` | no | `LegacyReceiptHasNoVerifiablePaymentException` | billing |
 | `LEGAL_ACCEPTANCE_REQUIRED` | no | `LegalAcceptanceRequiredException` | identity |
 | `MAX_EXAM_ATTEMPTS_EXCEEDED` | no | `MaxExamAttemptsExceededException` | evaluation |
+| `MFA_CODE_REJECTED` | no | `MfaCodeRejectedException` | identity |
 | `MINOR_GUARDIAN_REQUIRED` | no | `MinorGuardianRequiredException` | identity |
 | `NEGATIVE_ADJUSTMENT_AMOUNT` | no | `NegativeAdjustmentAmountException` | shared |
 | `NEGATIVE_MONEY_AMOUNT` | no | `NegativeMoneyAmountException` | shared |
@@ -258,6 +262,7 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `STUDENT_NOT_CONFIRMED` | no | `StudentNotConfirmedException` | identity |
 | `STUDENT_NOT_REGULAR` | no | `StudentNotRegularException` | evaluation |
 | `SUBJECT_NOT_IN_PROGRAM_PLAN` | no | `SubjectNotInProgramPlanException` | enrollment |
+| `TEACHER_REPORT_INSTRUCTOR_REQUIRED` | no | `TeacherReportInstructorRequiredException` | attendance |
 | `TEMPLATE_SUBJECT_REQUIRED` | no | `TemplateSubjectRequiredException` | notification |
 | `TERM_DATES_REQUIRED` | no | `TermDatesRequiredException` | shared |
 | `TERM_ENROLLMENT_WINDOW_OUTSIDE_TERM` | no | `TermEnrollmentWindowOutsideTermException` | academicstructure |
@@ -278,6 +283,8 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `INVALID_CREDENTIALS` | no | `InvalidCredentialsException` | identity |
 | `INVALID_GOOGLE_TOKEN` | no | `InvalidGoogleTokenException` | identity |
 | `INVALID_INSTITUTE_CREDENTIAL` | no | `InvalidInstituteCredentialException` | platform |
+| `INVALID_MFA_CHALLENGE` | no | `InvalidMfaChallengeException` | identity |
+| `INVALID_MFA_CODE` | no | `InvalidMfaCodeException` | identity |
 | `INVALID_MP_WEBHOOK_SIGNATURE` | no | `InvalidMpWebhookSignatureException` | billing |
 | `INVALID_PASSWORD_RESET_TOKEN` | no | `InvalidPasswordResetTokenException` | identity |
 | `INVALID_REFRESH_TOKEN` | no | `InvalidRefreshTokenException` | identity |
@@ -289,6 +296,7 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `AUTHORIZATION_INBOX_ACCESS_DENIED` | no | `AuthorizationInboxAccessDeniedException` | billing |
 | `AUTHORIZATION_REQUEST_ACCESS_DENIED` | no | `AuthorizationRequestAccessDeniedException` | billing |
 | `DEBT_BLOCK_EXCEPTION_GRANTED_BY_DIRECTOR` | no | `DebtBlockExceptionGrantedByDirectorException` | billing |
+| `EMAIL_NOT_VERIFIED` | no | `EmailNotVerifiedException` | identity |
 | `EXCEPTION_WITHDRAW_NOT_ALLOWED` | no | `ExceptionWithdrawNotAllowedException` | graduation |
 | `NOT_SECTION_LEAD_INSTRUCTOR` | no | `NotSectionLeadInstructorException` | evaluation |
 | `OWN_AUTHORIZATION_REQUEST_DECISION` | no | `OwnAuthorizationRequestDecisionException` | billing |
@@ -364,6 +372,10 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `INVITATION_WAVE_NOT_FOUND` | no | `InvitationWaveNotFoundException` | notification |
 | `INVOICE_NOT_FOUND` | no | `InvoiceNotFoundException` | billing |
 | `MESSAGE_TEMPLATE_NOT_FOUND` | no | `MessageTemplateNotFoundException` | notification |
+| `MIRROR_MARKING_UNAVAILABLE` | no | `MirrorMarkingUnavailableException` | billing |
+| `MIRROR_PAYER_ENROLLMENT_NOT_FOUND` | no | `MirrorPayerEnrollmentNotFoundException` | billing |
+| `MIRROR_PAYER_NOT_FOUND` | no | `MirrorPayerNotFoundException` | billing |
+| `MIRROR_PAYER_STUDENT_NOT_FOUND` | no | `MirrorPayerStudentNotFoundException` | billing |
 | `MONTHLY_INVOICE_RUN_ITEM_NOT_FOUND` | no | `MonthlyInvoiceRunItemNotFoundException` | billing |
 | `MONTHLY_INVOICE_RUN_NOT_FOUND` | no | `MonthlyInvoiceRunNotFoundException` | billing |
 | `NEWS_ITEM_NOT_FOUND` | no | `NewsItemNotFoundException` | announcement |
@@ -658,6 +670,9 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `LEGACY_RECEIPT_PENDING_ON_INVOICE` | no | `LegacyReceiptPendingOnInvoiceException` | billing |
 | `MANUAL_ISSUANCE_OUTSIDE_CURRENT_MONTH` | no | `ManualIssuanceOutsideCurrentMonthException` | billing |
 | `MANUAL_ISSUANCE_REQUIRES_SIMULATION` | no | `ManualIssuanceRequiresSimulationException` | billing |
+| `MFA_ALREADY_ENABLED` | no | `MfaAlreadyEnabledException` | identity |
+| `MFA_NOT_AVAILABLE` | no | `MfaNotAvailableException` | identity |
+| `MFA_REQUIRED_BY_ROLE` | no | `MfaRequiredByRoleException` | identity |
 | `MONTHLY_INVOICE_RUN_ALREADY_EXISTS` | no | `MonthlyInvoiceRunAlreadyExistsException` | billing |
 | `MONTHLY_INVOICE_RUN_NOT_AWAITING_REVIEW` | no | `MonthlyInvoiceRunNotAwaitingReviewException` | billing |
 | `NIGHTLY_BILLING_NOT_COMPLETED` | no | `NightlyBillingNotCompletedException` | billing |
@@ -847,6 +862,7 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `INVALID_SCORE` | no | `InvalidScoreException` | enrollment |
 | `MISSING_REQUIRED_VARIABLE` | no | `MissingRequiredVariableException` | notification |
 | `NOTHING_TO_EXPORT` | no | `NothingToExportException` | shared |
+| `PERMISSION_ROLE_NOT_ELIGIBLE` | no | `PermissionRoleNotEligibleException` | identity |
 | `PROCEDURE_NOT_ELIGIBLE` | no | `ProcedureNotEligibleException` | graduation |
 | `REPORT_SIGNATORIES_DUPLICATED` | no | `ReportSignatoriesDuplicatedException` | reports |
 | `REPORT_SIGNATORY_NOT_AVAILABLE` | no | `ReportSignatoryNotAvailableException` | reports |
@@ -856,6 +872,8 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `SIGNATORY_SIGNATURE_INVALID` | no | `SignatorySignatureInvalidException` | graduation |
 | `STUDENT_EMAIL_CHANGE_GOOGLE_ACCOUNT` | no | `StudentEmailChangeGoogleAccountException` | identity |
 | `SUBJECT_NOT_IN_PLAN` | no | `SubjectNotInPlanException` | enrollment |
+| `TEACHER_JUSTIFICATION_REASON_REQUIRED` | no | `TeacherJustificationReasonRequiredException` | attendance |
+| `TEACHER_JUSTIFICATION_REASON_TOO_LONG` | no | `TeacherJustificationReasonTooLongException` | attendance |
 | `TEMPLATE_IMAGE_INVALID` | no | `TemplateImageInvalidException` | graduation |
 | `TEMPLATE_INCOMPLETE` | no | `TemplateIncompleteException` | graduation |
 | `TEMPLATE_PERSON_NOT_FOUND` | no | `TemplatePersonNotFoundException` | notification |
@@ -872,6 +890,7 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 |---|---|---|---|
 | `GUARDIAN_CONFIRMATION_RESEND_LIMIT` | sí | `GuardianConfirmationResendLimitException` | identity |
 | `ISSUANCE_LIMIT_REACHED` | sí | `IssuanceLimitReachedException` | graduation |
+| `MFA_TEMPORARILY_LOCKED` | sí | `MfaTemporarilyLockedException` | identity |
 | `RATE_LIMIT_EXCEEDED` | sí | `RateLimitExceededException` | identity |
 | `REQUEST_RATE_LIMIT_EXCEEDED` | sí | `RequestRateLimitExceededException` | shared |
 
@@ -887,6 +906,7 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `INTERNAL_ERROR` | no | `InvalidBackupStatusFileException` | platform |
 | `INTERNAL_ERROR` | no | `InvalidInvoiceAmountsException` | billing |
 | `INTERNAL_ERROR` | no | `InvoiceStatusInconsistentWithAmountsException` | billing |
+| `INTERNAL_ERROR` | no | `MfaChallengeRequiredException` | identity |
 | `INTERNAL_ERROR` | no | `PaymentSourceIntegrityException` | billing |
 | `INTERNAL_ERROR` | no | `UnsupportedGatewayOperationException` | billing |
 | `INTERNAL_ERROR` | no | `WhatsAppProviderCredentialsRejectedException` | notification |
@@ -967,6 +987,9 @@ Se asume idempotentes por contrato HTTP los PUT y DELETE. Los POST y PATCH de ab
 | POST | `/auth/legal/guardian-confirmation` | `LegalDocumentController#confirmGuardianAcceptance` |
 | POST | `/auth/login` | `AuthController#login` |
 | POST | `/auth/logout` | `AuthController#logout` |
+| POST | `/auth/mfa/enrollment/confirm` | `MfaController#confirmEnrollment` |
+| POST | `/auth/mfa/enrollment/start` | `MfaController#startEnrollment` |
+| POST | `/auth/mfa/verify` | `MfaController#verify` |
 | POST | `/auth/refresh` | `AuthController#refresh` |
 | POST | `/auth/register` | `AuthController#register` |
 | POST | `/auth/reset-password` | `AuthController#resetPassword` |
@@ -1120,12 +1143,17 @@ Se asume idempotentes por contrato HTTP los PUT y DELETE. Los POST y PATCH de ab
 | POST | `/me/calendar/feed/token` | `MeCalendarFeedController#rotateMyCalendarFeedToken` |
 | POST | `/me/course-section-evaluation-configs/{courseSectionId}/submit` | `MeSectionEvaluationConfigController#submitCourseSectionForApproval` |
 | POST | `/me/documents/{type}` | `MeOwnDocumentController#generate` |
+| POST | `/me/email-verification/resend` | `OwnEmailVerificationController#resend` |
 | POST | `/me/exam-board-registrations` | `MeExamBoardRegistrationController#register` |
 | POST | `/me/exam-board-registrations/{id}/withdraw` | `MeExamBoardRegistrationController#withdraw` |
 | POST | `/me/invoices/{id}/bank-transfer-receipts` | `MeInvoiceController#uploadReceipt` |
 | POST | `/me/invoices/{id}/mp-preference` | `MeInvoiceController#createMpPreference` |
 | POST | `/me/legal-acceptances` | `LegalDocumentController#acceptCurrentDocuments` |
 | POST | `/me/legal-acceptances/guardian-confirmation/resend` | `LegalDocumentController#resendGuardianConfirmation` |
+| POST | `/me/mfa/disable` | `MfaController#disable` |
+| POST | `/me/mfa/enrollment/confirm` | `MfaController#confirmSelfEnrollment` |
+| POST | `/me/mfa/enrollment/start` | `MfaController#startSelfEnrollment` |
+| POST | `/me/mfa/recovery-codes/regenerate` | `MfaController#regenerateRecoveryCodes` |
 | POST | `/me/notifications/{id}/read` | `MeNotificationController#markAsRead` |
 | POST | `/me/program-enrollment-applications` | `ProgramEnrollmentApplicationController#request` |
 | POST | `/me/program-enrollment-applications/with-documents` | `ProgramEnrollmentApplicationWithDocumentsController#requestWithDocuments` |

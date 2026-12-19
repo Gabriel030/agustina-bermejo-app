@@ -31,6 +31,9 @@ public class Person {
     @Column(name = "file", insertable = false, updatable = false)
     private String file;
 
+    @Column(name = "legacy_file")
+    private String legacyFile;
+
     @Column(name = "name")
     private String name;
 
@@ -114,6 +117,10 @@ public class Person {
 
     public void setEmail(String email) {
         this.email = email == null ? null : EmailAddress.of(email);
+    }
+
+    public boolean reauthenticatesWithGoogle() {
+        return googleSubjectId != null && (password == null || password.isBlank());
     }
 
     public boolean isEmailEditableByStaff() {

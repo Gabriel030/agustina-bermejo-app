@@ -75,9 +75,7 @@ public class DemoEvaluationSeedStep implements DemoSeedStep {
                 loadGrade("TP", sectionEnrollmentId, coursework + 1, today.minusDays(courseworkDaysAgo(coursework)), courseworkScores.get(coursework));
             }
             loadedCoursework = Math.max(loadedCoursework, courseworkScores.size());
-            boolean mayTakeExams = courseworkScores.size() == courseworkCount
-                    && courseworkScores.stream().allMatch(score -> score.compareTo(minRegularGrade) >= 0);
-            if (!mayTakeExams) {
+            if (!profile.mayTakeExams(courseworkCount, minRegularGrade)) {
                 continue;
             }
             List<BigDecimal> scores = profile.examScores(examCount);

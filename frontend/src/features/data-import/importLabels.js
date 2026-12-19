@@ -128,6 +128,7 @@ export const ENTITY_TYPE_LABELS = {
   GRADE_ITEMS: 'Notas por examen y parcial',
   ATTENDANCES: 'Asistencia por clase',
   GRADUATIONS: 'Egresos',
+  MIRROR_PAYERS: 'Alumnos que pagan por fuera',
 };
 
 export function entityTypeLabel(entityType) {

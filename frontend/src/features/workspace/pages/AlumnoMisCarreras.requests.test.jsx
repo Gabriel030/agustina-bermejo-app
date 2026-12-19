@@ -26,7 +26,6 @@ const MODULES_FULL = {
 const REGULAR_STUDENT = {
   kind: 'PROGRAM',
   enrollmentId: 5,
-  regular: true,
   reasons: [],
   attendanceControlled: true,
   billingMode: 'FULL',
@@ -56,7 +55,6 @@ function mockStudent() {
         obligatoriasPendientes: [],
         gruposElectivos: [],
         elegibleParaCompletar: false,
-        esRegular: true,
         promedioGeneral: 8.1,
       }),
     ),

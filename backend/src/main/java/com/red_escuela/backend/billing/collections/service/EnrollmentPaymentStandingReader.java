@@ -16,16 +16,20 @@ import java.util.Optional;
 public class EnrollmentPaymentStandingReader {
 
     private final EnrollmentPaymentStandingQuery standingQuery;
+    private final PreceptorEnrollmentScopeGuard scopeGuard;
 
-    public EnrollmentPaymentStandingReader(EnrollmentPaymentStandingQuery standingQuery) {
+    public EnrollmentPaymentStandingReader(EnrollmentPaymentStandingQuery standingQuery, PreceptorEnrollmentScopeGuard scopeGuard) {
         this.standingQuery = standingQuery;
+        this.scopeGuard = scopeGuard;
     }
 
     public EnrollmentPaymentStandingResponse readStanding(EnrollmentKind kind, Long enrollmentId) {
+        scopeGuard.requireEnrollmentInScopeOfCurrentUser(kind, enrollmentId);
         return findStanding(kind, enrollmentId).map(EnrollmentPaymentStandingResponse::from).orElseThrow(EnrollmentPaymentStandingNotFoundException::new);
     }
 
     public List<EnrollmentPaymentStatusChangeResponse> readHistory(EnrollmentKind kind, Long enrollmentId) {
+        scopeGuard.requireEnrollmentInScopeOfCurrentUser(kind, enrollmentId);
         if (findStanding(kind, enrollmentId).isEmpty()) {
             throw new EnrollmentPaymentStandingNotFoundException();
         }

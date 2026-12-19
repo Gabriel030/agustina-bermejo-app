@@ -26,7 +26,7 @@ async function mountOffer(kind, tab, onRetire) {
   );
   const user = userEvent.setup();
   renderWithProviders(<AdministrativoSubjects />, { route: '/administrativo/gestion-academica?section=oferta' });
-  if (tab) await user.click(await screen.findByRole('tab', { name: tab }));
+  if (tab) await user.click(await screen.findByRole('button', { name: tab }));
   return user;
 }
 
@@ -62,5 +62,27 @@ describe.each([
 
     await waitFor(() => expect(toast.error).toHaveBeenCalledWith(failure));
     expect(screen.getByRole('alertdialog')).toBeInTheDocument();
+  });
+});
+
+describe('AdministrativoSubjects published offer second level', () => {
+  it('usesAFilledSegmentedControlInsteadOfASecondUnderlinedRow', async () => {
+    server.use(
+      http.get(`${API}/subjects`, () => HttpResponse.json([])),
+      http.get(`${API}/programs`, () => HttpResponse.json(PUBLISHED)),
+      http.get(`${API}/courses`, () => HttpResponse.json([])),
+    );
+    const user = userEvent.setup();
+    renderWithProviders(<AdministrativoSubjects />, { route: '/administrativo/gestion-academica?section=oferta' });
+
+    expect(await screen.findAllByRole('tab')).toHaveLength(4);
+    const programs = await screen.findByRole('button', { name: 'Carreras publicadas' });
+    const courses = screen.getByRole('button', { name: 'Cursos publicados' });
+    expect(programs).toHaveAttribute('aria-pressed', 'true');
+    expect(courses).toHaveAttribute('aria-pressed', 'false');
+
+    await user.click(courses);
+    expect(courses).toHaveAttribute('aria-pressed', 'true');
+    expect(programs).toHaveAttribute('aria-pressed', 'false');
   });
 });

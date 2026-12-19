@@ -169,4 +169,30 @@ class GraduationSourceTest {
 
         assertThatCode(() -> programSource.requireEligible(1L)).doesNotThrowAnyException();
     }
+
+    @Test
+    void importedRegistryNumberIsReadTrimmedFromTheApprovedRequest() {
+        GraduationRequest request = new GraduationRequest();
+        request.setRegistryNumber("  REG-2024-0317 ");
+        when(graduationRequestRepository.findFirstByProgramEnrollmentIdAndStatusOrderByIdDesc(5L, GraduationRequestStatus.APPROVED))
+                .thenReturn(Optional.of(request));
+
+        assertThat(programSource.importedRegistryNumberOf(5L)).contains("REG-2024-0317");
+    }
+
+    @Test
+    void blankOrMissingImportedRegistryNumberIsEmpty() {
+        GraduationRequest request = new GraduationRequest();
+        request.setRegistryNumber("   ");
+        when(graduationRequestRepository.findFirstByProgramEnrollmentIdAndStatusOrderByIdDesc(5L, GraduationRequestStatus.APPROVED))
+                .thenReturn(Optional.of(request));
+
+        assertThat(programSource.importedRegistryNumberOf(5L)).isEmpty();
+        assertThat(programSource.importedRegistryNumberOf(6L)).isEmpty();
+    }
+
+    @Test
+    void courseSourceHasNoImportedRegistryNumber() {
+        assertThat(courseSource.importedRegistryNumberOf(5L)).isEmpty();
+    }
 }

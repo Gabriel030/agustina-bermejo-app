@@ -13,6 +13,8 @@ import com.red_escuela.backend.graduation.exception.GraduationCertificateReviewR
 import com.red_escuela.backend.graduation.repository.GraduationRequestRepository;
 import org.springframework.stereotype.Component;
 
+import java.util.Optional;
+
 @Component
 public class ProgramGraduationSource implements GraduationSource {
 
@@ -58,6 +60,14 @@ public class ProgramGraduationSource implements GraduationSource {
                 .ifPresent(request -> {
                     throw new GraduationCertificateReviewRequiredException(request.getId(), request.getCertificateReviewStatus().name());
                 });
+    }
+
+    @Override
+    public Optional<String> importedRegistryNumberOf(Long enrollmentId) {
+        return graduationRequestRepository.findFirstByProgramEnrollmentIdAndStatusOrderByIdDesc(enrollmentId, GraduationRequestStatus.APPROVED)
+                .map(request -> request.getRegistryNumber())
+                .map(String::strip)
+                .filter(number -> !number.isEmpty());
     }
 
     @Override

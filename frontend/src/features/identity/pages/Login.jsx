@@ -19,6 +19,7 @@ import {
   messageForAuthError,
 } from '@/features/identity/lib/loginErrors';
 import { useCooldown } from '@/features/identity/lib/useCooldown';
+import { MfaLoginFlow } from '@/features/identity/components/mfa/MfaLoginFlow';
 
 // Épica 1 Fase 2: el botón de Google ya no es decorativo (era un <div
 // aria-disabled> con tooltip "Próximamente"). Cuenta no encontrada (404 de
@@ -33,6 +34,7 @@ export function Login() {
   const [enviando, setEnviando] = useState(false);
   const [googleIdTokenPendiente, setGoogleIdTokenPendiente] = useState(null);
   const [institutionId, setInstitutionId] = useState(null);
+  const [mfaChallenge, setMfaChallenge] = useState(null);
   const [registrandoConGoogle, setRegistrandoConGoogle] = useState(false);
   const cooldown = useCooldown();
   const { usuario, login, loginWithGoogle, registerWithGoogle } = useAuth();
@@ -72,7 +74,8 @@ export function Login() {
     }
     setEnviando(true);
     try {
-      await login(username, password);
+      const result = await login(username, password);
+      if (result?.mfaChallenge) setMfaChallenge(result.mfaChallenge);
     } catch (err) {
       setError(messageForAuthError(err, { fallback: INVALID_CREDENTIALS_MESSAGE }));
       cooldown.start(cooldownSecondsFor(err));
@@ -86,7 +89,8 @@ export function Login() {
     setGoogleIdTokenPendiente(null);
     const idToken = credentialResponse.credential;
     try {
-      await loginWithGoogle(idToken);
+      const result = await loginWithGoogle(idToken);
+      if (result?.mfaChallenge) setMfaChallenge(result.mfaChallenge);
     } catch (err) {
       if (err.status === 404) {
         setGoogleIdTokenPendiente(idToken);
@@ -107,6 +111,22 @@ export function Login() {
     } finally {
       setRegistrandoConGoogle(false);
     }
+  }
+
+  function leaveMfa(message) {
+    setMfaChallenge(null);
+    setPassword('');
+    setError(message ?? null);
+  }
+
+  if (mfaChallenge) {
+    return (
+      <div className="flex min-h-screen items-center justify-center px-4">
+        <Card className="w-full max-w-[436px] p-10 pb-9">
+          <MfaLoginFlow challenge={mfaChallenge} onExpired={leaveMfa} onCancel={() => leaveMfa(null)} />
+        </Card>
+      </div>
+    );
   }
 
   return (

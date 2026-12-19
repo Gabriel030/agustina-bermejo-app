@@ -46,7 +46,8 @@ public class CommissionClosureListReader {
         long totalElements = status == null ? counts.all() : totals.get(status);
         List<CommissionClosureListItemResponse> items = totalElements == 0 || (long) page * size >= totalElements
                 ? List.of()
-                : listRepository.findPage(now, termId, pattern, status == null ? null : status.name(), size, (long) page * size,
+                : listRepository.findPage(now, termId, pattern, status == null ? null : status.name(),
+                        filter.sort() == null ? null : filter.sort().name(), filter.descending(), size, (long) page * size,
                         EnrollmentStatus.occupyingOrGraded().stream().map(Enum::name).toList())
                         .stream().map(CommissionClosureListReader::itemOf).toList();
         return new CommissionClosurePageResponse(items, page, size, totalElements, counts);
@@ -83,6 +84,7 @@ public class CommissionClosureListReader {
         return new CommissionClosureListItemResponse(ClosureSectionKind.valueOf(row.getSectionKind()), row.getSectionId(),
                 row.getClosureId(), row.getSubjectName(), row.getSectionName(), row.getTermId(), row.getTermLabel(),
                 instructorNamesOf(row.getInstructorNames()), row.getStudentCount(),
+                row.getGradedCount() == null ? 0 : row.getGradedCount(),
                 hasSnapshot && status != ClosureStatus.DRAFT_AVAILABLE ? row.getPromoteCount() : null,
                 hasSnapshot ? row.getToReviewCount() : null, status, row.getStatusDate(), ClosureStatusFact.of(status),
                 closureExists ? row.getReportNumber() : null, closureExists ? row.getReportVersion() : null,

@@ -50,7 +50,6 @@ export const CAREER_PROGRESS = {
   creditosAcumulados: 12,
   creditosRequeridos: 42,
   elegibleParaCompletar: false,
-  esRegular: true,
   gruposElectivos: [],
   hasActiveCoursework: true,
   obligatoriasPendientes: [],

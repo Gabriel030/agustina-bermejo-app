@@ -38,6 +38,7 @@ public class RequestRateLimitFilter extends OncePerRequestFilter {
     private static final String UNSUBSCRIBE_LIMITER_KEY = "/public/unsubscribe";
     private static final String MONITORING_TUNNEL_PATH = "/public/monitoring/tunnel";
     private static final String MONITORING_TUNNEL_GLOBAL_KEY = "monitoring-tunnel-global";
+    private static final String PLATFORM_HEARTBEAT_PATH = "/platform-sync/heartbeat";
 
     private final Map<String, KeyedRateLimiter> publicLimiters;
     private final KeyedRateLimiter staffProspectsLimiter;
@@ -83,17 +84,18 @@ public class RequestRateLimitFilter extends OncePerRequestFilter {
         this.monitoringTunnelActive = monitoringTunnelActive;
         this.monitoringTunnelGlobalLimiter = new KeyedRateLimiter(monitoringTunnelGlobalCapacity,
                 monitoringTunnelGlobalRefill, 1, IDLE_WINDOW, clock);
-        this.publicLimiters = Map.of(
-                "/auth/refresh", new KeyedRateLimiter(refreshCapacity, refreshRefill, maxTrackedKeys, IDLE_WINDOW, clock),
-                "/auth/reset-password", new KeyedRateLimiter(resetPasswordCapacity, resetPasswordRefill, maxTrackedKeys, IDLE_WINDOW, clock),
-                "/auth/activate", new KeyedRateLimiter(resetPasswordCapacity, resetPasswordRefill, maxTrackedKeys, IDLE_WINDOW, clock),
-                "/auth/activation-token/status", new KeyedRateLimiter(resetPasswordCapacity, resetPasswordRefill, maxTrackedKeys, IDLE_WINDOW, clock),
-                "/prospects", new KeyedRateLimiter(prospectsCapacity, prospectsRefill, maxTrackedKeys, IDLE_WINDOW, clock),
-                "/email-change-preview", new KeyedRateLimiter(resetPasswordCapacity, resetPasswordRefill, maxTrackedKeys, IDLE_WINDOW, clock),
-                "/approve-email-change", new KeyedRateLimiter(resetPasswordCapacity, resetPasswordRefill, maxTrackedKeys, IDLE_WINDOW, clock),
-                "/cancel-email-change", new KeyedRateLimiter(resetPasswordCapacity, resetPasswordRefill, maxTrackedKeys, IDLE_WINDOW, clock),
-                UNSUBSCRIBE_LIMITER_KEY, new KeyedRateLimiter(resetPasswordCapacity, resetPasswordRefill, maxTrackedKeys, IDLE_WINDOW, clock),
-                MONITORING_TUNNEL_PATH, new KeyedRateLimiter(refreshCapacity, refreshRefill, maxTrackedKeys, IDLE_WINDOW, clock));
+        this.publicLimiters = Map.ofEntries(
+                Map.entry("/auth/refresh", new KeyedRateLimiter(refreshCapacity, refreshRefill, maxTrackedKeys, IDLE_WINDOW, clock)),
+                Map.entry("/auth/reset-password", new KeyedRateLimiter(resetPasswordCapacity, resetPasswordRefill, maxTrackedKeys, IDLE_WINDOW, clock)),
+                Map.entry("/auth/activate", new KeyedRateLimiter(resetPasswordCapacity, resetPasswordRefill, maxTrackedKeys, IDLE_WINDOW, clock)),
+                Map.entry("/auth/activation-token/status", new KeyedRateLimiter(resetPasswordCapacity, resetPasswordRefill, maxTrackedKeys, IDLE_WINDOW, clock)),
+                Map.entry("/prospects", new KeyedRateLimiter(prospectsCapacity, prospectsRefill, maxTrackedKeys, IDLE_WINDOW, clock)),
+                Map.entry("/email-change-preview", new KeyedRateLimiter(resetPasswordCapacity, resetPasswordRefill, maxTrackedKeys, IDLE_WINDOW, clock)),
+                Map.entry("/approve-email-change", new KeyedRateLimiter(resetPasswordCapacity, resetPasswordRefill, maxTrackedKeys, IDLE_WINDOW, clock)),
+                Map.entry("/cancel-email-change", new KeyedRateLimiter(resetPasswordCapacity, resetPasswordRefill, maxTrackedKeys, IDLE_WINDOW, clock)),
+                Map.entry(UNSUBSCRIBE_LIMITER_KEY, new KeyedRateLimiter(resetPasswordCapacity, resetPasswordRefill, maxTrackedKeys, IDLE_WINDOW, clock)),
+                Map.entry(MONITORING_TUNNEL_PATH, new KeyedRateLimiter(refreshCapacity, refreshRefill, maxTrackedKeys, IDLE_WINDOW, clock)),
+                Map.entry(PLATFORM_HEARTBEAT_PATH, new KeyedRateLimiter(refreshCapacity, refreshRefill, maxTrackedKeys, IDLE_WINDOW, clock)));
         this.staffProspectsLimiter = new KeyedRateLimiter(staffProspectsCapacity, staffProspectsRefill, maxTrackedKeys, IDLE_WINDOW, clock);
         this.userReadLimiter = new KeyedRateLimiter(userReadCapacity, userReadRefill, maxTrackedKeys, IDLE_WINDOW, clock);
         this.userWriteLimiter = new KeyedRateLimiter(userWriteCapacity, userWriteRefill, maxTrackedKeys, IDLE_WINDOW, clock);

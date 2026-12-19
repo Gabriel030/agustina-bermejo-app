@@ -4,6 +4,7 @@ import { CheckCircle2, ClipboardList, GraduationCap, Layers, Plus, School, Users
 import { toast } from '@/components/ui/toast-store';
 import { PageContainer } from '@/components/PageContainer';
 import { StatCard } from '@/components/StatCard';
+import { cn } from '@/lib/utils';
 import { StatusPill } from '@/components/StatusPill';
 import { EmptyState } from '@/components/EmptyState';
 import { LoadErrorState } from '@/components/LoadErrorState';
@@ -33,7 +34,7 @@ function SummaryCards({ bank }) {
   const activeSubjects = bank.rows.filter((row) => row.status === 'ACTIVE').length;
   const { cohorts } = bank;
   return (
-    <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
+    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
       <StatCard label="Carreras" icon={GraduationCap} className="max-md:p-3">
         <SummaryValue value={bank.activeProgramsCount} legend="En la oferta" />
       </StatCard>
@@ -86,7 +87,7 @@ function buildColumns({ onApprove, onReject }) {
       accessorFn: (row) => row.programLabel,
       meta: { filterable: true, filterTitle: 'Carrera', cardBlock: true },
       cell: ({ row }) => (
-        <span className={row.original.hasProgram ? 'text-ink-soft' : 'text-ink-faint'}>{row.original.programLabel}</span>
+        <span className={cn('block min-w-40 max-w-72 whitespace-normal', row.original.hasProgram ? 'text-ink-soft' : 'text-ink-faint')}>{row.original.programLabel}</span>
       ),
     },
     {
