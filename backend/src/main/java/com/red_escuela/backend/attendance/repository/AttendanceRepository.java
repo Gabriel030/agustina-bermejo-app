@@ -22,6 +22,26 @@ public interface AttendanceRepository extends JpaRepository<Attendance, Long> {
 
     boolean existsByProgramSubjectSectionEnrollmentId(Long enrollmentId);
 
+    @Query("""
+            select new com.red_escuela.backend.attendance.repository.AttendanceDayRow(
+                   a.programSubjectSectionEnrollment.id, a.programSubjectSectionEnrollment.subjectSection.id, a.classDate, a.status)
+            from Attendance a
+            where a.programSubjectSectionEnrollment.id in :enrollmentIds
+              and not exists (select 1 from ClassSession cs where cs.subjectSection = a.programSubjectSectionEnrollment.subjectSection
+                              and cs.classDate = a.classDate and cs.status = com.red_escuela.backend.attendance.entity.ClassSessionStatus.CANCELED)
+            """)
+    List<AttendanceDayRow> dayRowsByProgramEnrollmentIds(@Param("enrollmentIds") Collection<Long> enrollmentIds);
+
+    @Query("""
+            select new com.red_escuela.backend.attendance.repository.AttendanceDayRow(
+                   a.programSubjectSectionEnrollment.id, a.programSubjectSectionEnrollment.subjectSection.id, a.classDate, a.status)
+            from Attendance a
+            where a.programSubjectSectionEnrollment.subjectSection.id = :sectionId
+              and not exists (select 1 from ClassSession cs where cs.subjectSection = a.programSubjectSectionEnrollment.subjectSection
+                              and cs.classDate = a.classDate and cs.status = com.red_escuela.backend.attendance.entity.ClassSessionStatus.CANCELED)
+            """)
+    List<AttendanceDayRow> dayRowsByProgramSection(@Param("sectionId") Long sectionId);
+
     @Query("select distinct a.classDate from Attendance a where a.classDate in :dates order by a.classDate")
     List<LocalDate> findDistinctClassDatesIn(@Param("dates") Collection<LocalDate> dates);
 

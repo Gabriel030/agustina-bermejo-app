@@ -10,6 +10,14 @@ import org.springframework.stereotype.Repository;
 
 @Repository
 public interface ProgramRepository extends JpaRepository<Program, Long> {
+
+    @Query("""
+            select new com.red_escuela.backend.academicstructure.repository.SectionClassHour(s.id, p.classHourMinutes)
+            from SubjectSection s join s.academicOfferingCycle c join c.program p
+            where s.id in :sectionIds and p.attendanceRegime = com.red_escuela.backend.academicstructure.domain.AttendanceRegime.PER_HOUR
+            """)
+    java.util.List<com.red_escuela.backend.academicstructure.repository.SectionClassHour> findPerHourSections(
+            @org.springframework.data.repository.query.Param("sectionIds") java.util.Collection<Long> sectionIds);
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select p from Program p where p.id = :id")
     java.util.Optional<Program> findByIdForUpdate(@Param("id") Long id);

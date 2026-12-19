@@ -1,6 +1,11 @@
 package com.red_escuela.backend.academicstructure.controller;
 
+import com.red_escuela.backend.academicstructure.dto.AttendanceRegimeResponse;
 import com.red_escuela.backend.academicstructure.dto.CreateProgramRequest;
+import com.red_escuela.backend.academicstructure.dto.UpdateAttendanceRegimeRequest;
+import com.red_escuela.backend.academicstructure.usecase.GetProgramAttendanceRegimeUseCase;
+import com.red_escuela.backend.academicstructure.usecase.UpdateProgramAttendanceRegimeCommand;
+import com.red_escuela.backend.academicstructure.usecase.UpdateProgramAttendanceRegimeUseCase;
 import com.red_escuela.backend.academicstructure.dto.ProgramPricingResponse;
 import com.red_escuela.backend.academicstructure.dto.ProgramResponse;
 import com.red_escuela.backend.academicstructure.dto.SetCatalogVisibilityRequest;
@@ -37,11 +42,31 @@ public class ProgramController {
 
     private final ProgramService programService;
     private final SetProgramCatalogVisibilityUseCase setCatalogVisibility;
+    private final GetProgramAttendanceRegimeUseCase getAttendanceRegime;
+    private final UpdateProgramAttendanceRegimeUseCase updateAttendanceRegime;
 
     public ProgramController(ProgramService programService,
-            SetProgramCatalogVisibilityUseCase setCatalogVisibility) {
+            SetProgramCatalogVisibilityUseCase setCatalogVisibility,
+            GetProgramAttendanceRegimeUseCase getAttendanceRegime,
+            UpdateProgramAttendanceRegimeUseCase updateAttendanceRegime) {
         this.programService = programService;
         this.setCatalogVisibility = setCatalogVisibility;
+        this.getAttendanceRegime = getAttendanceRegime;
+        this.updateAttendanceRegime = updateAttendanceRegime;
+    }
+
+    @GetMapping("/{id}/attendance-regime")
+    @RequiresPermission(code = "attendance.configure_regime")
+    public AttendanceRegimeResponse getAttendanceRegime(@PathVariable Long id) {
+        return getAttendanceRegime.execute(id);
+    }
+
+    @PutMapping("/{id}/attendance-regime")
+    @RequiresPermission(code = "attendance.configure_regime")
+    public AttendanceRegimeResponse updateAttendanceRegime(@PathVariable Long id,
+            @Valid @RequestBody UpdateAttendanceRegimeRequest request) {
+        return updateAttendanceRegime.execute(
+                new UpdateProgramAttendanceRegimeCommand(id, request.regime(), request.classHourMinutes()));
     }
 
     @PostMapping

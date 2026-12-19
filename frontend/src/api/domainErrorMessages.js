@@ -265,6 +265,8 @@ export const DOMAIN_ERROR_MESSAGES = {
   CERTIFICATE_NOT_FOUND: 'No encontramos el certificado.',
   CLASSROOM_NOT_FOUND: 'No encontramos el aula.',
   CLASS_SESSION_NOT_FOUND: 'No encontramos la clase.',
+  CLASS_HOUR_MINUTES_REQUIRED: 'Indicá cuántos minutos dura una hora cátedra para llevar la asistencia por hora.',
+  INVALID_CLASS_HOUR_MINUTES: 'La hora cátedra debe durar entre 1 y 240 minutos.',
   CLASS_SESSION_TOPIC_TOO_LONG: 'El tema no puede superar los 1000 caracteres.',
   TEACHER_JUSTIFICATION_REASON_REQUIRED: 'Indicá el motivo para justificar la inasistencia del docente.',
   TEACHER_JUSTIFICATION_REASON_TOO_LONG: 'El motivo no puede superar los 500 caracteres.',
