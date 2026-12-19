@@ -7,7 +7,6 @@ import com.red_escuela.backend.billing.mirror.repository.MirrorExternalPayerRepo
 import com.red_escuela.backend.billing.mirror.service.MirrorExternalPayerAssembler;
 import com.red_escuela.backend.identity.api.StudentExistenceChecker;
 import com.red_escuela.backend.shared.UseCase;
-import org.springframework.transaction.annotation.Transactional;
 
 @UseCase
 public class GetMirrorExternalPayerService implements GetMirrorExternalPayerUseCase {
@@ -26,14 +25,12 @@ public class GetMirrorExternalPayerService implements GetMirrorExternalPayerUseC
     }
 
     @Override
-    @Transactional(readOnly = true)
     public MirrorExternalPayerOverviewResponse getMirrorExternalPayerOverview(Long studentId) {
         studentExistenceChecker.requireExistingStudent(studentId);
         return new MirrorExternalPayerOverviewResponse(recorder.markingAvailable(), assembler.assembleAll(studentId));
     }
 
     @Override
-    @Transactional(readOnly = true)
     public MirrorExternalPayerStatusResponse getMirrorExternalPayerStatus(Long studentId) {
         studentExistenceChecker.requireExistingStudent(studentId);
         return new MirrorExternalPayerStatusResponse(recorder.markingAvailable() && repository.existsByStudentIdAndEndedAtIsNull(studentId));
