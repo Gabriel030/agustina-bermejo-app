@@ -4713,6 +4713,76 @@
         "required" : [ "changeReason", "decidedById", "decisionReason", "directPublication", "effectiveFrom", "id", "proposedById", "status", "values" ],
         "type" : "object"
       },
+      "CombinedRiskItemResponse" : {
+        "properties" : {
+          "documentNumber" : {
+            "type" : "string"
+          },
+          "firstName" : {
+            "type" : "string"
+          },
+          "lastName" : {
+            "type" : "string"
+          },
+          "programId" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "programName" : {
+            "type" : "string"
+          },
+          "signals" : {
+            "description" : "Señales activas del alumno en el período; siempre dos o más",
+            "items" : {
+              "enum" : [ "ATTENDANCE", "FAILED_SUBJECTS", "NO_ACTIVITY", "OVERDUE_DEBT" ],
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "studentId" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "documentNumber", "firstName", "lastName", "programId", "programName", "signals", "studentId" ],
+        "type" : "object"
+      },
+      "CombinedRiskResponse" : {
+        "properties" : {
+          "includesImportedData" : {
+            "description" : "Alguno de los alumnos del período fue importado del legajo anterior",
+            "type" : "boolean"
+          },
+          "insufficientData" : {
+            "description" : "Hay menos alumnos cursando en el período que el mínimo para sacar conclusiones confiables",
+            "type" : "boolean"
+          },
+          "items" : {
+            "items" : {
+              "$ref" : "#/components/schemas/CombinedRiskItemResponse"
+            },
+            "type" : "array"
+          },
+          "overdueSignalEvaluated" : {
+            "description" : "Falso cuando la facturación está apagada o en espejo: la señal OVERDUE_DEBT no se evalúa ni se cuenta",
+            "type" : "boolean"
+          },
+          "page" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "size" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "total" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "includesImportedData", "insufficientData", "items", "overdueSignalEvaluated", "page", "size", "total" ],
+        "type" : "object"
+      },
       "CommissionClosureCountsResponse" : {
         "properties" : {
           "all" : {
@@ -26029,6 +26099,170 @@
           }
         },
         "tags" : [ "cohort-retention-analytics-controller" ]
+      }
+    },
+    "/analytics/combined-risk" : {
+      "get" : {
+        "description" : "Alumnos con dos o más señales de riesgo en el período: ATTENDANCE (asistencia en riesgo, libre o cerca del límite), FAILED_SUBJECTS (dos o más materias desaprobadas en el período), NO_ACTIVITY (con clases dictadas en los últimos 30 días y sin asistencia ni nota cargada) y OVERDUE_DEBT (cuota vencida impaga; solo se evalúa con la facturación en modo completo, y nunca devuelve montos). Sin termId usa el período más reciente ya iniciado. Ordenado por cantidad de señales descendente y luego por apellido y nombre. No avisa al tutor de menores.",
+        "operationId" : "CombinedRiskAnalytics_listCombinedRisk",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "programId",
+          "required" : false,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        }, {
+          "in" : "query",
+          "name" : "termId",
+          "required" : false,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        }, {
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "default" : 0,
+            "format" : "int32",
+            "type" : "integer"
+          }
+        }, {
+          "in" : "query",
+          "name" : "size",
+          "required" : false,
+          "schema" : {
+            "default" : 20,
+            "format" : "int32",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CombinedRiskResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "400" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Bad Request"
+          },
+          "401" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Unauthorized"
+          },
+          "403" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Forbidden"
+          },
+          "404" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Not Found"
+          },
+          "409" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Conflict"
+          },
+          "413" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Content Too Large"
+          },
+          "422" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Unprocessable Content"
+          },
+          "429" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Too Many Requests"
+          },
+          "500" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Internal Server Error"
+          },
+          "502" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Bad Gateway"
+          },
+          "503" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Service Unavailable"
+          }
+        },
+        "tags" : [ "combined-risk-analytics-controller" ]
       }
     },
     "/announcements/{id}" : {

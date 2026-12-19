@@ -181,6 +181,7 @@ exports[`route table > keeps every path, role and page unchanged 1`] = `
   "role|preceptor|mesas-de-examen/nuevo|NuevoLlamadoMesa",
   "role|preceptor|mesas-de-examen|PreceptorMesaExamen",
   "role|preceptor|oferta-academica/nuevo-ciclo|PreceptorNuevoCiclo",
+  "role|subdirector,director|analitica/riesgo-combinado|CombinedRiskPage",
   "role|subdirector|aprobaciones/notas-por-publicar|DirectorAprobacionesNotas",
   "role|subdirector|inicio|SubdirectorInicio",
   "shared|-|/ayuda|HelpPage",
