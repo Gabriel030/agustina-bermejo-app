@@ -509,7 +509,7 @@ export function DataTable({
 
   if (isCardMode) {
     return (
-      <div className="flex flex-col gap-2">
+      <div role={caption ? 'group' : undefined} aria-label={caption || undefined} className={cn(FRAME_CLASS, 'gap-2 py-3', className)}>
         {!(stateKind === 'empty' && activeCount === 0) && (
           <MobileFilterPanel
             table={table}
@@ -519,23 +519,21 @@ export function DataTable({
             totalCount={manual ? pagination?.totalCount : filteredCount}
           />
         )}
-        <div role={caption ? 'group' : undefined} aria-label={caption || undefined} className={cn(FRAME_CLASS, 'gap-2 py-3', className)}>
-          {stateNode && <div aria-busy={stateKind === 'loading' ? 'true' : undefined}>{stateNode}</div>}
-          <div className={cn('flex flex-col', isFetching && 'opacity-60')} aria-busy={isFetching ? 'true' : undefined}>
-            {rows.map((row) => (
-              <RowCard
-                key={row.id}
-                row={row}
-                renderExpanded={renderExpanded}
-                expandLabel={expandLabel}
-                onRowClick={onRowClick}
-                expandOnRowClick={expandOnRowClick}
-              />
-            ))}
-          </div>
-          {pager}
-          {footer}
+        {stateNode && <div aria-busy={stateKind === 'loading' ? 'true' : undefined}>{stateNode}</div>}
+        <div className={cn('flex flex-col', isFetching && 'opacity-60')} aria-busy={isFetching ? 'true' : undefined}>
+          {rows.map((row) => (
+            <RowCard
+              key={row.id}
+              row={row}
+              renderExpanded={renderExpanded}
+              expandLabel={expandLabel}
+              onRowClick={onRowClick}
+              expandOnRowClick={expandOnRowClick}
+            />
+          ))}
         </div>
+        {pager}
+        {footer}
       </div>
     );
   }

@@ -57,7 +57,7 @@ export function MobileFilterPanel({ table, facets, activeCount, onClearAll, tota
   return (
     <Sheet>
       <SheetTrigger asChild>
-        <Button type="button" variant="outline" className="min-h-11 gap-2 self-end px-3 font-semibold" data-filtering={activeCount > 0}>
+        <Button type="button" variant="outline" className="min-h-11 gap-2 self-start px-3 font-semibold" data-filtering={activeCount > 0}>
           <SlidersHorizontal className="size-4" />
           {activeCount > 0 ? `Ordenar y filtrar (${activeCount})` : 'Ordenar y filtrar'}
         </Button>

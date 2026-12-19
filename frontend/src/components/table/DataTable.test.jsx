@@ -270,18 +270,6 @@ describe('DataTable', () => {
     expect(screen.getByText('Beta')).toBeInTheDocument();
   });
 
-  it('places the sort and filter button outside the card frame aligned to the right on mobile', () => {
-    vi.spyOn(window, 'matchMedia').mockImplementation(() => ({ matches: true, addEventListener() {}, removeEventListener() {} }));
-    renderTable();
-
-    const button = screen.getByRole('button', { name: 'Ordenar y filtrar' });
-    const frame = screen.getByText('Alfa').closest('.rounded-card');
-
-    expect(button).toHaveClass('self-end');
-    expect(frame).not.toContainElement(button);
-    expect(button.parentElement).toBe(frame.parentElement);
-  });
-
   it('raises the sort and filter button and the expand toggle to a 44px touch target on mobile', () => {
     vi.spyOn(window, 'matchMedia').mockImplementation(() => ({ matches: true, addEventListener() {}, removeEventListener() {} }));
     renderTable({ renderExpanded: () => <p>Detalle</p>, expandLabel: 'Ver partes' });
