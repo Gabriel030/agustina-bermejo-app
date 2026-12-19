@@ -174,7 +174,7 @@ function RowCard({ row, renderExpanded, expandLabel, onRowClick, expandOnRowClic
   const actionCells = cells.filter(isActionCell);
   return (
     <div
-      className={cn('flex flex-col gap-2 rounded-control border border-border bg-surface p-4', (onRowClick || expandOnRowClick) && 'cursor-pointer')}
+      className={cn('flex flex-col gap-2 border-b border-border py-3 last:border-b-0', (onRowClick || expandOnRowClick) && 'cursor-pointer')}
       onClick={rowClickHandler(row, onRowClick, expandOnRowClick && renderExpanded)}
     >
       {titleCells.map((cell, index) => (
@@ -521,7 +521,7 @@ export function DataTable({
         )}
         <div role={caption ? 'group' : undefined} aria-label={caption || undefined} className={cn(FRAME_CLASS, 'gap-2 py-3', className)}>
           {stateNode && <div aria-busy={stateKind === 'loading' ? 'true' : undefined}>{stateNode}</div>}
-          <div className={cn('flex flex-col gap-2', isFetching && 'opacity-60')} aria-busy={isFetching ? 'true' : undefined}>
+          <div className={cn('flex flex-col', isFetching && 'opacity-60')} aria-busy={isFetching ? 'true' : undefined}>
             {rows.map((row) => (
               <RowCard
                 key={row.id}

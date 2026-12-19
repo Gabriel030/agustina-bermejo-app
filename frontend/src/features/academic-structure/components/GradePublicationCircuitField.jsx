@@ -8,6 +8,7 @@ import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { toast } from '@/components/ui/toast-store';
 import { useChangeGradePublicationCircuit } from '../hooks/useSubjects';
 import { CIRCUIT_OPTIONS, circuitLabel } from '../lib/gradePublicationCircuit';
+import { FieldError } from '@/components/FieldError';
 
 export function GradePublicationCircuitField({ subjectId, initial, kind = 'subjects', idPrefix = 'subject-circuit' }) {
   const changeCircuit = useChangeGradePublicationCircuit(kind);
@@ -78,9 +79,9 @@ export function GradePublicationCircuitField({ subjectId, initial, kind = 'subje
       >
         <ChangesTable rows={[{ key: 'circuit', label: 'Publicación', today: circuitLabel(saved), next: circuitLabel(selected), difference: 'Cambia' }]} />
         {error && (
-          <p role="alert" className="text-size-12-5 text-danger">
+          <FieldError>
             {error}
-          </p>
+          </FieldError>
         )}
       </ConfirmActionDialog>
     </div>

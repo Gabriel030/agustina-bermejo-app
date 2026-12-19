@@ -23,10 +23,11 @@ describe('ReportCatalogPage', () => {
     renderPage();
 
     expect(await screen.findByRole('heading', { name: 'Alumnos' })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: 'Estadísticas / Cantidades' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Estadísticas' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Inasistencias' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Situación académica' })).toBeInTheDocument();
-    expect(screen.getByText('1 de 4 disponibles')).toBeInTheDocument();
+    expect(screen.getAllByText('Disponible')).toHaveLength(1);
+    expect(screen.getByText('4')).toBeInTheDocument();
     expect(screen.getByText('Nómina de alumnos')).toBeInTheDocument();
     expect(screen.getAllByText('Próximamente')).toHaveLength(8);
   });

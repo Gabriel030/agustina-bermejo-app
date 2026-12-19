@@ -273,6 +273,9 @@ class IntermediateTitleCertificateHttpIT extends AbstractIntegrationTest {
                         .contentType(MediaType.APPLICATION_JSON).content("{\"reason\":\" \"}"))
                 .andExpect(status().isBadRequest());
         mockMvc.perform(post("/intermediate-title-certificate-requests/{id}/reject", requestId).header("Authorization", director)
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"reason\":\"Falta doc\"}"))
+                .andExpect(status().isBadRequest());
+        mockMvc.perform(post("/intermediate-title-certificate-requests/{id}/reject", requestId).header("Authorization", director)
                         .contentType(MediaType.APPLICATION_JSON).content("{\"reason\":\"Falta documentación\"}"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value("REJECTED"))

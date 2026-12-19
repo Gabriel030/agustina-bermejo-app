@@ -133,7 +133,7 @@ export function GestionPersonal() {
         </Button>
       }
     >
-      <KpiSegmentedGroup label="Filtrar por estado" className="max-sm:grid-cols-2">
+      <KpiSegmentedGroup label="Filtrar por estado">
         {TABS.map((tab) => (
           <KpiFilterChip
             key={tab.id}

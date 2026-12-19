@@ -8,7 +8,14 @@ export function KpiSegmentedGroup({ label, children, className }) {
       ref={containerRef}
       role="group"
       aria-label={label}
-      className={cn("relative grid w-full grid-cols-2 gap-0.5 rounded-(--r-seg) bg-neutral-bg p-1 max-sm:[&>button:last-of-type:nth-of-type(odd)]:col-span-2 sm:flex sm:w-fit sm:max-w-full sm:flex-wrap", className)}
+      className={cn(
+        "relative grid w-full auto-cols-[minmax(min-content,1fr)] grid-flow-col gap-0.5 rounded-(--r-seg) bg-neutral-bg p-1",
+        "max-sm:overflow-x-auto max-sm:[&>button>span]:whitespace-normal max-sm:[&>button]:justify-center max-sm:[&>button]:gap-1.5 max-sm:[&>button]:px-2",
+        "max-sm:has-[>button:nth-of-type(4)]:grid-flow-row max-sm:has-[>button:nth-of-type(4)]:grid-cols-2 max-sm:has-[>button:nth-of-type(4)]:[&>button]:justify-between max-sm:has-[>button:nth-of-type(4)]:[&>button]:gap-2 max-sm:has-[>button:nth-of-type(4)]:[&>button]:px-3",
+        "max-sm:has-[>button:nth-of-type(4)]:[&>button:last-of-type:nth-of-type(odd)]:col-span-2",
+        "sm:flex sm:w-fit sm:max-w-full sm:flex-wrap",
+        className,
+      )}
     >
       {rect && (
         <span

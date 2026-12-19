@@ -1,6 +1,7 @@
 package com.red_escuela.backend.billing.invariant;
 
 import com.red_escuela.backend.billing.run.domain.AccountConsistencyCheck;
+import com.red_escuela.backend.billing.run.domain.BillingInvariantCheck;
 import org.springframework.jdbc.core.JdbcTemplate;
 
 import java.time.LocalDate;
@@ -184,25 +185,9 @@ public final class BillingInvariantChecker {
 
     public List<String> theLatestStatusChangeMatchesTheCurrentStatus() {
         List<String> found = new ArrayList<>();
-        found.addAll(violations("I-17 document history does not end in the current document status", """
-                select 'invoice ' || i.id
-                from invoice i
-                where @INVOICES@ and coalesce((select c.to_status from invoice_status_change c
-                        where c.invoice_id = i.id and c.status_kind = 'DOCUMENT' order by c.id desc limit 1), '') <> i.document_status
-                """, baselineInvoiceId, baselineAccountId, baselineEntryId));
-        found.addAll(violations("I-17 payment history does not end in the current payment status", """
-                select 'invoice ' || i.id
-                from invoice i
-                where @INVOICES@ and coalesce((select c.to_status from invoice_status_change c
-                        where c.invoice_id = i.id and c.status_kind = 'PAYMENT' order by c.id desc limit 1), '')
-                      <> coalesce(i.payment_status, '')
-                """, baselineInvoiceId, baselineAccountId, baselineEntryId));
-        found.addAll(violations("I-17 invoice without its initial history row", """
-                select 'invoice ' || i.id
-                from invoice i
-                where @INVOICES@ and not exists (select 1 from invoice_status_change c
-                        where c.invoice_id = i.id and c.status_kind = 'DOCUMENT' and c.from_status is null and c.to_status = 'DRAFT')
-                """, baselineInvoiceId, baselineAccountId, baselineEntryId));
+        found.addAll(violationsOf(BillingInvariantCheck.DOCUMENT_HISTORY_DOES_NOT_END_IN_CURRENT_STATUS, baselineInvoiceId, baselineAccountId, baselineEntryId));
+        found.addAll(violationsOf(BillingInvariantCheck.PAYMENT_HISTORY_DOES_NOT_END_IN_CURRENT_STATUS, baselineInvoiceId, baselineAccountId, baselineEntryId));
+        found.addAll(violationsOf(BillingInvariantCheck.INVOICE_WITHOUT_ITS_INITIAL_HISTORY_ROW, baselineInvoiceId, baselineAccountId, baselineEntryId));
         return found;
     }
 
@@ -279,25 +264,12 @@ public final class BillingInvariantChecker {
         return found;
     }
 
-    private static final String NET_ALLOCATED_OF_INVOICE = """
-            (select coalesce(sum(case when a.reverses_allocation_id is null then a.amount else -a.amount end), 0)
-             from payment_allocation a where a.invoice_id = i.id)""";
-
     public List<String> invoicesAreNeverPartiallyAllocated() {
-        return violations("I-03 invoice allocated in part or beyond its total", """
-                select 'invoice ' || i.id
-                from invoice i
-                where @INVOICES@ and i.document_status = 'ISSUED' and %s not in (0, i.total - i.credited_amount)
-                """.formatted(NET_ALLOCATED_OF_INVOICE), baselineInvoiceId, baselineAccountId, baselineEntryId);
+        return violationsOf(BillingInvariantCheck.INVOICE_ALLOCATED_IN_PART_OR_BEYOND_ITS_TOTAL, baselineInvoiceId, baselineAccountId, baselineEntryId);
     }
 
     public List<String> paidInvoicesAreCoveredByAllocationsOrCreditNotes() {
-        return violations("I-04 paid invoice not covered by allocations or credit notes", """
-                select 'invoice ' || i.id
-                from invoice i
-                where @INVOICES@ and i.payment_status = 'PAID' and i.total > 0
-                  and %s + i.credited_amount <> i.total
-                """.formatted(NET_ALLOCATED_OF_INVOICE), baselineInvoiceId, baselineAccountId, baselineEntryId);
+        return violationsOf(BillingInvariantCheck.PAID_INVOICE_WITHOUT_COVERAGE, baselineInvoiceId, baselineAccountId, baselineEntryId);
     }
 
     public List<String> everyAllocationIsFundedByItsSources() {
@@ -327,12 +299,7 @@ public final class BillingInvariantChecker {
     }
 
     public List<String> noDebtDisappearsWithoutADocument() {
-        return violations("I-09 total differs from outstanding plus allocations plus credit notes", """
-                select 'invoice ' || i.id
-                from invoice i
-                where @INVOICES@ and i.document_status = 'ISSUED'
-                  and i.total <> i.outstanding_amount + %s + i.credited_amount
-                """.formatted(NET_ALLOCATED_OF_INVOICE), baselineInvoiceId, baselineAccountId, baselineEntryId);
+        return violationsOf(BillingInvariantCheck.TOTAL_DIFFERS_FROM_OUTSTANDING_ALLOCATIONS_AND_CREDIT_NOTES, baselineInvoiceId, baselineAccountId, baselineEntryId);
     }
 
     private static final String ENROLLMENT_END_OF_ORIGIN = """
@@ -700,6 +667,11 @@ public final class BillingInvariantChecker {
     private List<String> violationsOf(AccountConsistencyCheck check, Object... args) {
         String resolved = check.sql().replace("@INVOICES@", INVOICE_IS_NEW_OR_ITS_ACCOUNT_HAS_NEW_ENTRIES).replace("@ACCOUNTS@", ACCOUNT_IS_NEW_OR_HAS_NEW_ENTRIES);
         return jdbc.query(resolved, (rs, rowNum) -> check.invariant() + ": " + rs.getString(2), args);
+    }
+
+    private List<String> violationsOf(BillingInvariantCheck check, Object... args) {
+        String resolved = check.sql().replace("@INVOICES@", INVOICE_IS_NEW_OR_ITS_ACCOUNT_HAS_NEW_ENTRIES).replace("@ACCOUNTS@", ACCOUNT_IS_NEW_OR_HAS_NEW_ENTRIES);
+        return jdbc.query(resolved, (rs, rowNum) -> check.invariant() + ": " + rs.getString(1), args);
     }
 
     private List<String> violations(String invariant, String sql, Object... args) {
