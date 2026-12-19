@@ -815,6 +815,7 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `WAITLIST_ENTRY_NOT_WAITING` | no | `WaitlistEntryNotWaitingException` | enrollment |
 | `WAITLIST_NO_FREE_SEAT` | no | `WaitlistNoFreeSeatException` | enrollment |
 | `WAITLIST_REMOVAL_BLOCKED_BY_PENDING_RECEIPT` | no | `WaitlistRemovalBlockedByPendingReceiptException` | enrollment |
+| `WHATSAPP_DAILY_LIMIT_UNCHANGED` | no | `WhatsappDailyLimitUnchangedException` | platform |
 | `WHATSAPP_PROVIDER_NOT_CONFIGURED` | no | `WhatsappProviderNotConfiguredException` | platform |
 | `WHATSAPP_TEMPLATE_MAPPING_ALREADY_EXISTS` | no | `WhatsappTemplateMappingAlreadyExistsException` | notification |
 | `WHATSAPP_TEMPLATE_NOT_APPROVED` | no | `WhatsappTemplateNotApprovedException` | notification |
