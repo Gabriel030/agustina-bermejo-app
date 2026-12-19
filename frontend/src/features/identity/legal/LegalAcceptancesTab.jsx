@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { FieldError } from '@/components/FieldError';
 import { describeError } from '@/api/describeError';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -65,9 +66,9 @@ function DocumentsSection() {
         <p className="text-size-13 text-ink-soft">Aceptaste las versiones vigentes de los dos documentos.</p>
       )}
       {accept.isError && (
-        <p role="alert" className="text-size-13 text-danger">
+        <FieldError className="text-size-13">
           {describeError(accept.error).message}
-        </p>
+        </FieldError>
       )}
     </div>
   );
@@ -98,9 +99,9 @@ function NewsletterSection() {
         </label>
       </div>
       {update.isError && (
-        <p role="alert" className="text-size-13 text-danger">
+        <FieldError className="text-size-13">
           {describeError(update.error).message}
-        </p>
+        </FieldError>
       )}
     </div>
   );

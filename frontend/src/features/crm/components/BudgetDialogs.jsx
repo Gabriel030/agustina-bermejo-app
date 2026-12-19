@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { FieldError } from '@/components/FieldError';
 import { TriangleAlert } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
@@ -113,7 +114,7 @@ export function CreateBudgetDialog({ open, onOpenChange, defaultPeriod, years, r
             </div>
           </div>
           <LimitField id="budget-limit" value={limit} onChange={setLimit} />
-          {error && <p role="alert" className="text-size-13 text-danger">{error}</p>}
+          {error && <FieldError className="text-size-13">{error}</FieldError>}
           <DialogFooter>
             <Button type="button" variant="outline" className="max-md:h-11" onClick={() => close(false)}>Cancelar</Button>
             <Button type="submit" className="max-md:h-11" disabled={create.isPending || !ready}>Guardar</Button>
@@ -182,7 +183,7 @@ export function EditLimitDialog({ budget, open, onOpenChange, returnFocusTo }) {
             </div>
           )}
           <LimitField id="budget-new-limit" value={limit} onChange={setLimit} />
-          {error && <p role="alert" className="text-size-13 text-danger">{error}</p>}
+          {error && <FieldError className="text-size-13">{error}</FieldError>}
           <DialogFooter>
             <Button type="button" variant="outline" className="max-md:h-11" onClick={() => close(false)}>Cancelar</Button>
             <Button type="submit" className="max-md:h-11" disabled={change.isPending || !amount || conflict}>Guardar</Button>
