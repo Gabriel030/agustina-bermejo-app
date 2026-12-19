@@ -64,6 +64,14 @@ elif [ "$develop_push" = true ]; then
   echo "push diff base: ${base:-none (everything runs)}"
 fi
 
+if [ "${CI_FULL:-false}" = true ]; then
+  base=""
+  run_demo_seed=true
+  run_docs=true
+  docs_guard=true
+  echo "ci-full requested: every job runs and no tree is reused"
+fi
+
 if [ -n "$base" ]; then
   if changed=$(git -c core.quotePath=false diff --no-renames --name-only "$base" HEAD 2>/dev/null); then
     if ! grep -qE '^(backend/|contracts/|scripts/|\.github/workflows/|\.github/scripts/)' <<< "$changed"; then
