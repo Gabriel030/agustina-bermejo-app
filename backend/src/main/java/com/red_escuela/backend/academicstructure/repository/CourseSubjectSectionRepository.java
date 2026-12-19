@@ -16,6 +16,9 @@ import java.util.Optional;
 @Repository
 public interface CourseSubjectSectionRepository extends JpaRepository<CourseSubjectSection, Long> {
 
+    @Query("select s from CourseSubjectSection s where s.status = com.red_escuela.backend.shared.domain.StatusType.ACTIVE and s.shift is not null")
+    List<CourseSubjectSection> findActiveWithShift();
+
     @Query("select new com.red_escuela.backend.academicstructure.repository.EndedSection(s.id, s.term.endDate) from CourseSubjectSection s where s.status = :status and s.term.endDate >= :from and s.term.endDate < :until")
     List<EndedSection> findEndedByStatus(@Param("status") StatusType status, @Param("from") java.time.LocalDateTime from, @Param("until") java.time.LocalDateTime until);
 

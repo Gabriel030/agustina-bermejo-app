@@ -123,6 +123,26 @@ class BankTransferReceiptReviewEndpointIT extends AbstractBankTransferReceiptHtt
     }
 
     @Test
+    @Tag("D-082")
+    void rejectingAReceiptTwiceOrApprovingItAfterTheRejectionChangesNothing() throws Exception {
+        Debtor debtor = debtor();
+        Long march = invoiceOf(debtor, "80000.00", MARCH_DUE);
+        BankTransferReceiptSubmissionResult submitted = pendingReceipt(debtor, march, nextOperationNumber());
+        String token = staffToken("ADMINISTRATIVO");
+        mockMvc.perform(review("reject", submitted.receiptId(), token, "{\"rejectionReason\":\"Ilegible\"}")).andExpect(status().isOk());
+        long entriesAfterFirst = jdbc.queryForObject("select count(*) from current_account_entry where student_current_account_id = ?", Long.class, debtor.accountId());
+
+        MvcResult rejectAgain = mockMvc.perform(review("reject", submitted.receiptId(), token, "{\"rejectionReason\":\"Ilegible\"}")).andExpect(status().isConflict()).andReturn();
+        MvcResult approveAfter = mockMvc.perform(review("approve", submitted.receiptId(), token, null)).andExpect(status().isConflict()).andReturn();
+
+        assertThat(codeOf(rejectAgain)).isEqualTo("PAYMENT_RECEIPT_ALREADY_REVIEWED");
+        assertThat(codeOf(approveAfter)).isEqualTo("PAYMENT_RECEIPT_ALREADY_REVIEWED");
+        assertThat(receiptStatusOf(submitted.receiptId())).isEqualTo("REJECTED");
+        assertThat(paymentStatusOfInvoice(march)).isEqualTo("PENDING");
+        assertThat(jdbc.queryForObject("select count(*) from current_account_entry where student_current_account_id = ?", Long.class, debtor.accountId())).isEqualTo(entriesAfterFirst);
+    }
+
+    @Test
     @Tag("D-139")
     void rejectingWithNoBodyAtAllAlsoAnswersWithTheReasonCode() throws Exception {
         Debtor debtor = debtor();

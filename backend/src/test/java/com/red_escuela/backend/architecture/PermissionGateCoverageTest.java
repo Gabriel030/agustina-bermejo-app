@@ -49,6 +49,7 @@ class PermissionGateCoverageTest {
             ROOT + ".identity.controller.OwnerEmailChangeApprovalController",
             ROOT + ".identity.controller.PersonController",
             ROOT + ".identity.controller.VerifyEmailController",
+            ROOT + ".identity.controller.OwnEmailVerificationController",
             ROOT + ".platform.controller.ModulesController",
             ROOT + ".platform.controller.InstituteSyncController",
             ROOT + ".notification.controller.MeNotificationController",
