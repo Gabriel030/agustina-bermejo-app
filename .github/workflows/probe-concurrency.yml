@@ -1,0 +1,12 @@
+name: probe-concurrency
+on:
+  push:
+    branches: [e60-probe-concurrency]
+concurrency:
+  group: probe-global
+  cancel-in-progress: false
+jobs:
+  hold:
+    runs-on: ubuntu-latest
+    steps:
+      - run: sleep 90
