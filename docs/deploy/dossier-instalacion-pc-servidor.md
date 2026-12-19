@@ -14,9 +14,13 @@ Es un recorrido lineal; el detalle de cada tema está en [README.md](README.md) 
 
 > **Bloqueo conocido en `develop` al escribir esto:** hay dos migraciones con el mismo número
 > (`V576__...` y `V577__...` duplicadas, hasta el PR #2412). Con ese estado Flyway rechaza el arranque
-> del backend. **Instalar solo desde un tag que ya incluya el arreglo del #2412.** Verificado:
+> del backend. **Instalar solo desde un commit (o tag) que ya incluya el arreglo del #2412** (mergeado el 18-dic). Verificado:
 > `ls backend/src/main/resources/db/migration | sed -E 's/^V([0-9]+)__.*/\1/' | sort | uniq -d` imprimió `576` y `577`.
-> Antes de elegir el tag, correr ese comando sobre el tag: tiene que imprimir nada.
+> Antes de elegir el commit, correr ese comando sobre él: tiene que imprimir nada.
+
+> **Decisión del dueño (18-dic): la PC servidor es PRODUCCIÓN REAL, con base vacía.** No hay perfil `demo`, ni seed, ni usuarios `.demo`:
+> el compose de producción fija `SPRING_PROFILES_ACTIVE: prod` y no hay forma de sembrar datos de prueba desde ahí. No usar `docs/context/test-users.md`,
+> ni el entorno de ensayo (`deploy/staging/`), ni variables `STAGING_*`. Todo dato que se cargue es real: la copia de seguridad del paso 4 va **antes**.
 
 ## 0. Qué se valida antes de ir (lo hace quien prepara la instalación)
 
@@ -43,19 +47,47 @@ Es un recorrido lineal; el detalle de cada tema está en [README.md](README.md) 
 - [ ] IP local fija; reloj sincronizado (`timedatectl` debe decir `System clock synchronized: yes`).
 - [ ] Acceso a internet de salida (Maven Central, npm, Docker Hub para el build; Let's Encrypt para el certificado).
 
-## 2. Puertos y dominio
+## 2. Red: ¿LAN sin dominio o dominio con HTTPS?
 
-- [ ] Los puertos **80 y 443** del router reenvían a la PC servidor. El 80 es necesario aunque se use HTTPS:
-  el certificado se pide con el desafío HTTP-01. Si el proveedor de internet usa CGNAT (la IP del router no es
-  pública), HTTP-01 no llega: pedir una IP pública.
-- [ ] Un dominio que resuelva a la IP pública de la PC (el runbook usa un subdominio gratis de deSEC más el servicio
-  `ddns`, sección «DNS dinámico (deSEC)» del README). Comprobar:
-  ```bash
-  dig +short <dominio>        # tiene que devolver la IP pública
-  ```
-  **No verificado.**
-- [ ] El firewall del sistema deja pasar 80 y 443.
-- Para un ensayo sin dominio: `SITE_ADDRESS=:80` y `HTTP_PORT=8088` (HTTP plano; el login con Google no funciona).
+El dueño todavía no decidió. Primero hay que saber **si el router tiene IP pública o está detrás de CGNAT**.
+
+### Cómo saber si tengo IP pública o CGNAT (en llano)
+
+CGNAT significa que el proveedor de internet comparte una misma IP pública entre muchos clientes: desde afuera nadie puede llegar a tu PC, aunque abras puertos.
+
+1. Entrar a la página del router (suele ser `192.168.0.1` o `192.168.1.1`) y buscar «IP WAN», «IP de internet» o «Estado». Anotar esa dirección.
+2. Desde la PC (o el celular con datos móviles, sin wifi) abrir una página del tipo «cuál es mi IP» y anotar la que muestra. Por terminal: `curl -4 -s https://ifconfig.me` (**no verificado**).
+3. Comparar:
+   - **Son iguales** y no empiezan con `10.`, `192.168.` ni `172.16.` a `172.31.` → **IP pública**: se puede publicar con dominio y HTTPS.
+   - **Son distintas**, o la del router empieza con `100.64.` a `100.127.`, `10.`, `192.168.` o `172.16.`–`172.31.` → **CGNAT**: desde internet no se llega. Hay que pedirle al proveedor una IP pública (a veces es gratis o tiene un costo chico) o usar la opción LAN.
+4. Aunque sea pública, puede cambiar (IP dinámica): para eso está el servicio `ddns` con deSEC (README, «DNS dinámico»).
+
+### Opción A: LAN sin dominio (HTTP plano)
+
+Solo se entra desde la misma red del local, con la IP de la PC (por ejemplo `http://192.168.1.50`). No necesita IP pública ni abrir puertos.
+
+- [ ] IP fija para la PC (reserva en el router).
+- [ ] En `deploy/.env`: `SITE_ADDRESS=:80`, `HTTP_PORT=80`, `CORS_ALLOWED_ORIGINS=http://<ip-de-la-pc>`, `FRONTEND_BASE_URL=http://<ip-de-la-pc>`,
+  `BACKEND_BASE_URL=http://<ip-de-la-pc>/api` y **`REFRESH_COOKIE_SECURE=false`**.
+- **Por qué `REFRESH_COOKIE_SECURE=false` (leído en el código):** la sesión se renueva con una cookie que por defecto es `Secure` (`app.auth.refresh-cookie-secure=true`).
+  El navegador no guarda una cookie `Secure` que llega por HTTP plano (salvo en `localhost`), así que el login entra pero **la sesión no se renueva** al vencer el
+  token de acceso (15 min). `SameSite=Strict` no molesta: el front y la API son del mismo origen. El backend exige además que el `Origin` del pedido de renovación
+  esté en `CORS_ALLOWED_ORIGINS`, por eso tiene que ser exactamente `http://<ip-de-la-pc>` (con esquema, sin barra final).
+- **No funciona en LAN por HTTP:** el login con Google, el cobro online (Mercado Pago, que además está apagado) y los enlaces de los mails para quien esté fuera de la red.
+  Los enlaces de los mails se arman con `FRONTEND_BASE_URL`, o sea con la IP de la LAN.
+- **No verificado:** que el login y la renovación de sesión anden de punta a punta por HTTP en un navegador (se probó solo leyendo el código), y que la PWA/service worker
+  funcionen sin HTTPS (los navegadores los limitan a contextos seguros). Probar en la PC: iniciar sesión, esperar 16 minutos y navegar de nuevo.
+- Pasar luego a la opción B es cambiar esas variables y reconstruir (la imagen del front hornea `VITE_*` al construir).
+
+### Opción B: dominio con HTTPS (deSEC)
+
+Requiere IP pública (ver arriba), los puertos **80 y 443** del router reenviados a la PC (el 80 es necesario aunque se use HTTPS: el certificado se pide con el desafío HTTP-01)
+y el firewall del sistema abierto para ambos.
+
+- [ ] Un subdominio de deSEC (`<nombre>.dedyn.io`) y el servicio `ddns` corriendo (README, «DNS dinámico (deSEC)»).
+- [ ] Comprobar que el dominio resuelve a la IP pública: `dig +short <dominio>` (**no verificado**).
+- [ ] En `deploy/.env`: `SITE_ADDRESS=<dominio>` y `https://<dominio>` en `CORS_ALLOWED_ORIGINS`/`FRONTEND_BASE_URL`; `BACKEND_BASE_URL=https://<dominio>/api`. `REFRESH_COOKIE_SECURE` queda en su valor (`true`).
+- Para no agotar los límites de Let's Encrypt, no reiniciar Caddy en bucle: arreglar el DNS y esperar.
 
 ## 3. Código y variables
 
@@ -63,12 +95,12 @@ Es un recorrido lineal; el detalle de cada tema está en [README.md](README.md) 
 git clone https://github.com/Gabriel030/agustina-bermejo-app.git && cd agustina-bermejo-app
 git fetch --tags
 git tag --sort=-creatordate | head      # los tags tienen el formato release-NN
-git checkout <tag>                      # siempre un tag, no una rama
+git checkout <sha-o-tag>                # un commit fijo (o un tag si existe), no una rama que se mueva
 cp deploy/.env.example deploy/.env
 chmod 600 deploy/.env
 ```
 
-**No verificado** (necesita el servidor). Los tags de este repo se llaman `release-NN` (por ejemplo `release-40`).
+**No verificado** (necesita el servidor). Los tags de release se llaman `release-NN` (por ejemplo `release-40`); la instalación del 19-dic va sin tag de release (ver el paso 7).
 
 Editar `deploy/.env`. Qué poner en cada variable obligatoria:
 
@@ -82,8 +114,10 @@ Editar `deploy/.env`. Qué poner en cada variable obligatoria:
 | `JWT_SECRET` | `openssl rand -base64 48 \| tr -d '\n'` (mínimo 32 caracteres y 10 distintos) |
 | `BROADCAST_UNSUBSCRIBE_SECRET` | `openssl rand -base64 48 \| tr -d '\n'`, distinta de `JWT_SECRET`. Vacía, el backend no arranca en prod |
 | `MFA_ENCRYPTION_KEY` | `openssl rand -base64 32 \| tr -d '\n'` (exactamente 32 bytes en base64). Vacía, el backend no arranca en prod |
-| `MAIL_FROM_ADDRESS` | Un remitente del dominio |
-| `BREVO_SMTP_USERNAME`, `BREVO_SMTP_KEY` | Los de Brevo; ver el paso 8, son necesarios para dar de alta al primer Director |
+| `BREVO_SMTP_USERNAME` | El «login SMTP» que muestra Brevo en *SMTP y API → SMTP* (no el mail de la cuenta). Servidor `smtp-relay.brevo.com`, puerto 587 con STARTTLS: ya fijados en `application.properties` |
+| `BREVO_SMTP_KEY` | La «clave SMTP» generada en esa misma pantalla de Brevo (no es la clave de la API v3). **El primer Director depende de este mail** (paso 8) |
+| `MAIL_FROM_ADDRESS` | El remitente verificado en Brevo. Con un dominio propio, además SPF y DKIM (README, «Autenticación del dominio») |
+| `BREVO_API_KEY` | No hace falta mientras `TRANSACTIONAL_MAIL_PROVIDER=mock` |
 
 Estado por defecto del resto, **leído en el código y en `deploy/.env.example`** (no hace falta tocarlo):
 
@@ -149,18 +183,44 @@ Hasta que los pasos 3 y 4 hayan funcionado una vez, **no se cargan datos reales*
 
 ## 7. Arranque (primer despliegue)
 
-### Por qué no se usa `deploy/deploy.sh` la primera vez
+### Instalar sin tag de git (decisión del dueño)
 
-**Leído en el código** (`deploy/deploy.sh`, paso 2): el script busca la imagen del backend en marcha para saber a qué versión volver.
-Si no hay ninguna (primer despliegue) o es `local`, **se niega a seguir** con el mensaje
-`No se pudo determinar una versión anterior válida ... para un primer despliegue ... seguir el runbook manual`.
-Con `--dry-run` solo avisa y sigue. **Verificado** con `--dry-run` sobre `release-40`:
-`AVISO: No se pudo determinar la versión anterior (imagen '<ninguna>'): el despliegue real se negaría.`
-Desde el segundo despliegue en adelante se usa `deploy/deploy.sh` (ver «Actualizar»).
+**Leído en el código** (`deploy/deploy.sh` y `deploy/rollback.sh`): ambos exigen un **tag de git que exista** (`git rev-parse refs/tags/<tag>^{commit}`), un árbol limpio
+(`check_clean_tree`) y `APP_VERSION` igual al tag. Además `deploy.sh` se niega a seguir sin una imagen del backend anterior ya en marcha (paso 2). Por eso:
 
-### Camino manual (**no verificado**: necesita Docker y el tiempo del build)
+| Validación | En el primer despliegue sin tag |
+|---|---|
+| Tag existente | Se salta usando el camino manual, o se cumple con un **tag local** (ver abajo) |
+| Versión anterior válida | No existe en el primer despliegue: se salta (camino manual) |
+| Árbol limpio | Se cumple igual: no tocar archivos versionados (el `.env` está ignorado por git) |
+| Copia previa, diagnóstico de migraciones, smoke | No aplican al primer arranque (la base está vacía); el smoke se corre a mano (paso siguiente) |
 
-Con `APP_VERSION=<tag>` ya puesto en `deploy/.env`:
+**Camino recomendado: un tag local (no se sube al repo) y el camino manual para el primer despliegue.** **Verificado** con `--dry-run`: `deploy.sh` acepta un tag local
+creado en la PC (`git tag install-AAAAMMDD <sha>`; la prueba se hizo con uno descartable y se borró), por lo que desde el **segundo** despliegue el script y `rollback.sh` funcionan completos.
+
+```bash
+SHA=$(git rev-parse HEAD)
+git tag install-$(date +%Y%m%d) "$SHA"            # tag local, no se sube; es la versión instalada
+echo "$SHA install-$(date +%Y%m%d)" >> ~/instalaciones.txt   # guardar el SHA instalado
+```
+
+Poner `APP_VERSION=install-AAAAMMDD` en `deploy/.env` (mismo valor que el tag local). Si el dueño no quiere ni siquiera un tag local, usar un `APP_VERSION` fijo
+a mano (por ejemplo `produccion-1`); el camino manual de abajo funciona igual, y se pierde el uso de `deploy.sh`/`rollback.sh` (que exigen tag).
+
+**Cómo se vuelve atrás sin tag de release:**
+
+1. Antes de actualizar, anotar el SHA instalado (`git rev-parse HEAD`) y el nombre de la imagen en marcha:
+   ```bash
+   docker image ls 'agustina-bermejo-*'      # tienen que existir los tags de la versión anterior
+   ```
+2. Cada versión nueva se construye con un `APP_VERSION` distinto (por ejemplo `install-AAAAMMDD`, `install-AAAAMMDD-2`); las imágenes viejas quedan en el servidor, así que volver es:
+   `git checkout <SHA-anterior>`, poner `APP_VERSION=<versión-anterior>` en `deploy/.env` y `docker compose --env-file deploy/.env up -d --no-build` (**no verificado**).
+3. Nunca usar `APP_VERSION=local`: un build con ese valor pisa la imagen anterior y no hay a dónde volver.
+4. Si hubo migraciones, hay que restaurar además la copia previa (paso 10).
+
+### Camino manual del primer despliegue (**no verificado**: necesita Docker y el tiempo del build)
+
+Con `APP_VERSION` ya puesto en `deploy/.env`:
 
 ```bash
 export COMPOSE_FILE=docker-compose.prod.yml
@@ -171,6 +231,7 @@ GIT_SHA=$(git rev-parse --short HEAD) BUILD_TIME=$(date -u +%Y-%m-%dT%H:%M:%SZ) 
 docker compose --env-file deploy/.env ps
 ```
 
+**Verificado** con `--dry-run` que sin versión anterior el script solo avisa (`AVISO: No se pudo determinar la versión anterior ... el despliegue real se negaría`); sin `--dry-run` se niega.
 El build tarda varios minutos. Los servicios llevan `pull_policy: never`, así que `build` y `up --no-build` van separados a propósito.
 Esperar a que `ps` muestre `postgres`, `backend` y `caddy` en `healthy`. Si el backend queda `unhealthy`:
 
@@ -223,16 +284,12 @@ Sale con código 0 si todo pasa. Si falla algo, no se sigue: ver el rollback.
 
 Lo que **no** se pudo averiguar leyendo el código ni verificar: qué hace el alta si el SMTP no está configurado (no se corrió).
 
-### Pregunta al dueño
+### Decisión del dueño (18-dic): Brevo
 
-- **Contexto:** el primer Director se da de alta sin perfil `local`, y recibe su clave por un mail que sale por SMTP de Brevo. Hoy la
-  cuenta de Brevo no figura como lista (el dominio, el remitente verificado y SPF/DKIM están pendientes en el README, «Pendiente de A2»).
-- **Pregunta:** ¿cómo recibe el primer Director su clave el 19-dic?
-- **Opciones:** (A) tener Brevo SMTP configurado con un remitente verificado para ese día; (B) sin Brevo, que quien instala lea el código en el
-  log del backend y se lo pase en persona (**no verificado**: no se confirmó que el código aparezca en el log); (C) posponer el alta del Director
-  hasta tener Brevo.
-- **Recomiendo A** porque es el único camino que el código implementa como flujo normal.
-- **Mientras tanto:** se instala hasta el paso 7 y el alta del Director queda pendiente.
+El dueño crea hoy la cuenta de Brevo. Para que el alta del primer Director funcione hacen falta, ya cargadas en `deploy/.env` **antes** del paso 3 del primer Director:
+`BREVO_SMTP_USERNAME`, `BREVO_SMTP_KEY` y `MAIL_FROM_ADDRESS` con un remitente **verificado** en Brevo (ver la tabla del paso 3).
+**Sin esos tres, el primer Director no recibe su clave y no puede entrar.** Si Brevo no está listo ese día, el alta del Director queda pendiente; se instala igual hasta el paso 7.
+Alternativa solo de emergencia (**no verificado**): leer el código en el log del backend y pasárselo en persona; no se confirmó que el código aparezca en el log.
 
 ## 9. Smoke manual por rol
 
@@ -246,7 +303,7 @@ Con el Director ya creado (todo **no verificado**; es la primera vez que se corr
 - [ ] Un mail de los que salen por SMTP llega (recuperación de clave); uno transaccional queda solo en el log (`Mail simulado ...`).
 - [ ] Una copia manual nueva (paso 4.3) después de crear los usuarios, y se lista.
 
-No se usan los usuarios de `docs/context/test-users.md`: son del perfil `local` y no existen en prod.
+No se usan los usuarios de `docs/context/test-users.md` ni los `.demo`: son de los perfiles `local`/`demo` y no existen en producción.
 
 ## 10. Rollback
 
