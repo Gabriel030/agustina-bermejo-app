@@ -7,6 +7,7 @@ import com.red_escuela.backend.enrollment.exception.AlreadyRegisteredForInformat
 import com.red_escuela.backend.enrollment.exception.SessionFullException;
 import com.red_escuela.backend.enrollment.repository.InformativeSessionRegistrationRepository;
 import com.red_escuela.backend.identity.api.CurrentActorFinder;
+import com.red_escuela.backend.identity.api.VerifiedEmailRequirement;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -19,19 +20,23 @@ public class RegisterForInformativeSessionTransaction {
     private final InformativeSessionFinder informativeSessionFinder;
     private final InformativeSessionRegistrationRepository registrationRepository;
     private final CurrentActorFinder currentActorFinder;
+    private final VerifiedEmailRequirement verifiedEmailRequirement;
     private final Clock clock;
 
     public RegisterForInformativeSessionTransaction(InformativeSessionFinder informativeSessionFinder,
                                                     InformativeSessionRegistrationRepository registrationRepository,
-                                                    CurrentActorFinder currentActorFinder, Clock clock) {
+                                                    CurrentActorFinder currentActorFinder,
+                                                    VerifiedEmailRequirement verifiedEmailRequirement, Clock clock) {
         this.informativeSessionFinder = informativeSessionFinder;
         this.registrationRepository = registrationRepository;
         this.currentActorFinder = currentActorFinder;
+        this.verifiedEmailRequirement = verifiedEmailRequirement;
         this.clock = clock;
     }
 
     @Transactional
     public InformativeSessionResponse register(Long sessionId) {
+        verifiedEmailRequirement.requireForCurrentPerson();
         Long personId = currentActorFinder.currentPersonId();
         LocalDateTime now = LocalDateTime.now(clock);
         InformativeSession session = informativeSessionFinder.findForUpdateOrThrow(sessionId);
