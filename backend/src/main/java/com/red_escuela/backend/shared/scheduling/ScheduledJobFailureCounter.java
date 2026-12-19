@@ -1,7 +1,9 @@
 package com.red_escuela.backend.shared.scheduling;
 
 import io.micrometer.core.instrument.MeterRegistry;
+import org.springframework.stereotype.Component;
 
+@Component
 public class ScheduledJobFailureCounter {
 
     public static final String METER_NAME = "scheduled.job.failures";
