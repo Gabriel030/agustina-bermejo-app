@@ -175,6 +175,20 @@ class CohortRetentionReaderIT extends AbstractIntegrationTest {
     }
 
     @Test
+    void funnelCountsEnrollmentsThatStartedCourseworkAndGraduatesCountAsHavingReachedEveryStep() {
+        ProgramCohort cohort = cohortStarting(LocalDate.of(FIRST_CLOSED_YEAR - 1, 3, 1));
+        enroll(cohort, ProgramEnrollmentStatus.ENROLLED, null);
+        attend(enroll(cohort, ProgramEnrollmentStatus.ENROLLED, null), openSection);
+        graduateAfterMonths(cohort, 30);
+
+        CohortRetentionRowView row = onlyRow(cohort);
+
+        assertThat(row.enrolled()).isEqualTo(3);
+        assertThat(row.startedCoursework()).isEqualTo(2);
+        assertThat(row.reachedHalfway()).isEqualTo(1);
+    }
+
+    @Test
     void aCohortWithoutGraduatesHasNoGraduationTimePercentiles() {
         ProgramCohort cohort = cohortStarting(LocalDate.of(FIRST_CLOSED_YEAR - 1, 3, 1));
         enroll(cohort, ProgramEnrollmentStatus.ENROLLED, null);

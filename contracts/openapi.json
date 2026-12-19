@@ -4528,14 +4528,24 @@
           "programName" : {
             "type" : "string"
           },
+          "reachedHalfway" : {
+            "description" : "Inscriptos con al menos la mitad de las materias obligatorias del plan aprobadas (los egresados cuentan); tercer escalón del embudo",
+            "format" : "int64",
+            "type" : "integer"
+          },
           "retentionPercent" : {
             "description" : "Porcentaje en puntos, de 0 a 100 (por ejemplo 12.5 es 12,5 %)",
             "maximum" : 100,
             "minimum" : 0,
             "type" : "number"
+          },
+          "startedCoursework" : {
+            "description" : "Inscriptos que cursaron al menos una comisión (los egresados cuentan); segundo escalón del embudo",
+            "format" : "int64",
+            "type" : "integer"
           }
         },
-        "required" : [ "active", "cohortCode", "cohortId", "droppedOut", "enrolled", "graduated", "includesImportedData", "insufficientData", "otherWithdrawn", "programId", "programName" ],
+        "required" : [ "active", "cohortCode", "cohortId", "droppedOut", "enrolled", "graduated", "includesImportedData", "insufficientData", "otherWithdrawn", "programId", "programName", "reachedHalfway", "startedCoursework" ],
         "type" : "object"
       },
       "CohortRetentionResponse" : {
