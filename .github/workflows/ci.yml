@@ -209,7 +209,7 @@ jobs:
           [ "$COVERAGE" = "true" ] && coverage_profile=coverage
           excluded=()
           [ "$RUN_MIGRATION" = "true" ] || excluded+=(migration)
-          [ "$RUN_DOCS" = "true" ] || excluded+=(docs)
+          [ "$RUN_DOCS" = "true" ] || excluded+=(docs architecture)
           if [ "${#excluded[@]}" -eq 0 ]; then
             groups=none
           else
