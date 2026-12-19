@@ -123,7 +123,7 @@ class SubjectApprovalAndPlanCharacterizationTest extends AcademicOrgCharacteriza
         postEmpty(admin, "/subjects/" + pendingId + "/submit-for-approval").andExpect(status().isOk());
         long rejectedId = idOf(postJson(admin, "/subjects", completeSubjectRequest("Rechazada")).andExpect(status().isCreated()));
         postEmpty(admin, "/subjects/" + rejectedId + "/submit-for-approval").andExpect(status().isOk());
-        postJson(director, "/subjects/" + rejectedId + "/reject", new RejectSubjectRequest("No")).andExpect(status().isOk());
+        postJson(director, "/subjects/" + rejectedId + "/reject", new RejectSubjectRequest("No cumple el plan")).andExpect(status().isOk());
 
         postJson(admin, "/programs/" + programId + "/subjects", mandatoryEntry(pendingId))
                 .andExpect(status().is4xxClientError())

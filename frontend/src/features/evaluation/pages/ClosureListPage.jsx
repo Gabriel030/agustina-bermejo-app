@@ -117,7 +117,7 @@ export function ClosureListPage({ role }) {
 
   return (
     <PageContainer title="Cierres de comisión" description={PAGE_DESCRIPTION}>
-      <KpiSegmentedGroup label="Filtrar por estado del cierre" className="max-sm:flex max-sm:overflow-x-auto">
+      <KpiSegmentedGroup label="Filtrar por estado del cierre">
         {CLOSURE_KPIS.map((kpi) => (
           <KpiFilterChip
             key={kpi.countKey}
@@ -125,7 +125,6 @@ export function ClosureListPage({ role }) {
             label={kpi.label}
             count={data ? data.counts[kpi.countKey] : '–'}
             pressed={filters.status === kpi.status}
-            className="max-sm:shrink-0"
             onClick={() => update({ status: filters.status === kpi.status ? null : kpi.status })}
           />
         ))}

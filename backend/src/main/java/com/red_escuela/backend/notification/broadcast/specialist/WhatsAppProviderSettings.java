@@ -1,21 +1,29 @@
 package com.red_escuela.backend.notification.broadcast.specialist;
 
-import org.springframework.beans.factory.annotation.Value;
+import com.red_escuela.backend.platform.api.WhatsAppDailyLimitResolver;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
+
+import java.util.function.IntSupplier;
 
 @Component
 public class WhatsAppProviderSettings {
 
-    private final int dailyLimit;
+    private final IntSupplier dailyLimit;
 
-    public WhatsAppProviderSettings(@Value("${app.broadcast.providers.whatsapp.daily-limit}") int dailyLimit) {
+    @Autowired
+    public WhatsAppProviderSettings(WhatsAppDailyLimitResolver dailyLimitResolver) {
+        this.dailyLimit = dailyLimitResolver::current;
+    }
+
+    public WhatsAppProviderSettings(int dailyLimit) {
         if (dailyLimit < 0) {
             throw new IllegalArgumentException("The WhatsApp daily limit cannot be negative");
         }
-        this.dailyLimit = dailyLimit;
+        this.dailyLimit = () -> dailyLimit;
     }
 
     public int dailyLimit() {
-        return dailyLimit;
+        return dailyLimit.getAsInt();
     }
 }

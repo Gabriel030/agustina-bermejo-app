@@ -245,7 +245,7 @@ export function ReminderSettingsPage() {
 
         <div className="mt-5 flex flex-col gap-5">
           {loading ? (
-            <Skeleton className="h-64 w-full rounded-3xl" aria-label="Cargando" />
+            <Skeleton className="h-64 w-full rounded-card" aria-label="Cargando" />
           ) : failed ? (
             <Card className="p-6">
               <EmptyState

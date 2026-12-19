@@ -92,6 +92,24 @@ Fuera del almacén de R12 y también declarado: el JPQL que nombra entidades aje
 
 Ya existentes y sin cambios: R1 (un caso de uso depende solo de su subdominio), R8 (línea base de `ModularityTest`) y R9 (`subdomainsDoNotUseOtherSubdomainRepositories`). Límite: ArchUnit no ve SQL/JPQL nativo que lea tablas de otro módulo.
 
+## Estado de la modularización (frente MOD, 19-dic-2026)
+
+Medida: líneas del almacén de ArchUnit (`backend/src/test/resources/archunit-frozen/`), `cat <archivos> | grep -c .` sin `stored.rules`. Punto de partida: 2.161. Con #2470 (identity) y #2472 (enrollment): **781**, baja de 63,9 % (790 y 63,4 % antes de esos dos PR).
+
+`ModularityTest` corrido en local el 19-dic-2026: 3 de 3 en verde, cero violaciones de módulo; `modulith-baseline/` solo contiene `cycles.txt`, vacío, y no hay entradas sobrantes. Los almacenes solo bajan: se editan borrando las líneas arregladas y siempre se corre con `-Darchunit.freeze.store.default.allowStoreUpdate=false`.
+
+| Regla (almacén) | Líneas | Siguiente paso |
+|---|---:|---|
+| R4 controllers que llaman a servicio o repositorio | 187 | academicstructure 77, enrollment 48, evaluation 29, billing 29 (plata, al final), identity 0. Orden: lecturas de módulos chicos, luego escrituras sin plata ni notas |
+| Ciclos de subpaquetes de billing | 147 | plata, último |
+| R1 casos de uso billing | 75 | plata |
+| R1 casos de uso announcement, identity, enrollment, attendance, graduation, academicstructure, evaluation | 65, 38, 38, 34, 16, 15, 3 | un PR por módulo |
+| Ciclos de subpaquetes (academicstructure, evaluation, enrollment, attendance, announcement) | 25, 12, 12, 8, 8 | un PR por módulo |
+| R12 billing hacia entidades ajenas | 23 | deuda declarada, ver arriba |
+| Resto (money como número, R2, `*Port`, ROLE_, tests) | 17, 16, 11, 10, 13, 6, 5 | clases legacy, sin urgencia |
+
+Los controllers que escriben notas o importes (`GradeItemController`, `MeExamBoardRegistrationController`, billing) no se tocan sin revisión del dueño.
+
 ## Línea base y `ModularityTest`
 
 `ModularityTest` corre `ApplicationModules.detectViolations()` y compara contra `backend/src/test/resources/modulith-baseline/`:
