@@ -13,7 +13,11 @@ public class PreceptorAmountsVisibilityPolicy {
     private static final List<String> AMOUNT_VIEWERS = List.of("DIRECTOR", "SUBDIRECTOR", "ADMINISTRATIVO", "PLATFORM_ADMIN");
 
     public boolean hidesAmounts(HttpMethod method, Authentication authentication) {
-        if (!HttpMethod.GET.equals(method) || authentication == null) {
+        return HttpMethod.GET.equals(method) && isScopedPreceptor(authentication);
+    }
+
+    public boolean isScopedPreceptor(Authentication authentication) {
+        if (authentication == null) {
             return false;
         }
         List<String> roles = AuthenticatedRoles.namesOf(authentication);

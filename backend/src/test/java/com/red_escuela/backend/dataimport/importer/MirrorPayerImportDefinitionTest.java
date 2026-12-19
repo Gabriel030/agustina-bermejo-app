@@ -13,7 +13,7 @@ import java.util.Map;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
-@Tag("D-563")
+@Tag("D-564")
 class MirrorPayerImportDefinitionTest {
     private final MirrorExternalPayerRecorder recorder = mock(MirrorExternalPayerRecorder.class);
     private final MirrorPayerImportDefinition definition = new MirrorPayerImportDefinition(recorder);
