@@ -17,6 +17,8 @@ import java.util.Optional;
 
 @Repository
 public interface ProgramEnrollmentRepository extends JpaRepository<ProgramEnrollment, Long> {
+    boolean existsByIdAndProgramCohortIdIn(Long id, Collection<Long> programCohortIds);
+
     interface PlanIdOfEnrollment {
         Long getEnrollmentId();
 

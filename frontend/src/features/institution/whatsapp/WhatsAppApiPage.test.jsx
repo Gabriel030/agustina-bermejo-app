@@ -99,7 +99,7 @@ describe('WhatsAppApiPage', () => {
     expect(toggle).toBeEnabled();
     expect(screen.getByText('Los envíos masivos por WhatsApp están detenidos. El correo sigue igual.')).toBeInTheDocument();
     expect(screen.getByText('Tope diario')).toBeInTheDocument();
-    expect(screen.getByText('250', { selector: 'span' })).toBeInTheDocument();
+    expect(screen.getByText('250', { selector: 'div' })).toBeInTheDocument();
     expect(screen.getByLabelText('Cambiar tope')).toBeDisabled();
     expect(await screen.findByText('2 de 4')).toBeInTheDocument();
     expect(screen.getByText('Listas para enviar')).toBeInTheDocument();

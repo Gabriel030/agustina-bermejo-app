@@ -31,6 +31,8 @@ Para cambiar el correo con el que se identifica una cuenta. El cambio no se hace
 
 Si no te llegó el enlace, en el aviso tocá «Reenviar enlace», escribí tu contraseña actual y tocá «Reenviar».
 
+Si tu cuenta ingresa con Google y no tiene contraseña, en el paso 4 no se pide contraseña: tocá el botón de Google y volvé a ingresar con la misma cuenta. Para reenviar el enlace también se confirma con Google.
+
 **Pedir el cambio del email de un integrante del personal**
 
 1. Entrá a «Personal» y abrí el legajo de la persona.
@@ -56,7 +58,8 @@ Otro enlace de los correos abre «¿No pediste cambiar tu email?». Ahí, «Canc
 - Al verificar el email nuevo se cierran las sesiones abiertas. Hay que ingresar de nuevo.
 - Un email que ya usa otra persona no se puede cargar.
 - Mientras hay un cambio de email pendiente o reciente, no se puede resetear la contraseña de esa persona desde «Personal». Se vuelve a poder pasadas 24 horas.
-- Para cambiar el documento o el email, Mi perfil pide la contraseña actual.
+- Para cambiar el documento o el email, Mi perfil pide la contraseña actual. Si la cuenta ingresa con Google y no tiene contraseña, pide volver a ingresar con Google.
+- El Administrativo o el Director no pueden cambiar el email de una cuenta de Google desde el legajo: lo cambia el propio alumno desde Mi perfil.
 
 > Pendiente de verificar: a qué casilla le llega cada correo (el actual o el nuevo) en cada tipo de cambio, y si el personal puede cambiar el email de un alumno desde su legajo.
 
@@ -73,4 +76,5 @@ Cuando el email nuevo queda confirmado, es el que se usa para ingresar. Las sesi
 - «No pudimos completar la acción.» Probá de nuevo más tarde.
 - «Sin conexión.» Revisá la conexión y tocá «Reintentar».
 - «La contraseña actual no es correcta.» Escribila de nuevo al confirmar los cambios.
+- «No pudimos confirmar tu identidad con Google.» Volvé a tocar el botón de Google y elegí la misma cuenta con la que ingresás.
 - «No se puede resetear la contraseña: hay un cambio de email pendiente o reciente.» Esperá 24 horas.
