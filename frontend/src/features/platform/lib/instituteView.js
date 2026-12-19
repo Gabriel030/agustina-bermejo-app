@@ -62,3 +62,9 @@ export const CHANGE_STATUS = {
 export function instituteErrorMessage(error) {
   return describeError(error, { fallback: 'No pudimos completar la operación. Probá de nuevo.' }).message;
 }
+
+export function credentialErrorMessage(error) {
+  if (error?.status === 403) return 'No tenés permiso para revocar esta credencial. Verificá tu sesión y la verificación en dos pasos.';
+  if (error?.status === 409) return 'Otra persona ya cambió la credencial de este instituto. Recargá la pantalla para ver el estado actual.';
+  return instituteErrorMessage(error);
+}

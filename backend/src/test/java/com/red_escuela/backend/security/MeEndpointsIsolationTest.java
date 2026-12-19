@@ -97,7 +97,7 @@ class MeEndpointsIsolationTest extends AuthorizationMatrixSupport {
             "GET /me/avatar", "POST /me/avatar", "POST /me/bank-transfer-receipts", "GET /me/contact-consents",
             "GET /me/course-enrollment-preview", "POST /me/course-enrollments", "GET /me/credit-balance",
             "GET /me/credit-notes", "GET /me/documents", "POST /me/exam-board-registrations",
-            "POST /me/legal-acceptances", "POST /me/legal-acceptances/guardian-confirmation/resend",
+            "POST /me/legal-acceptances", "POST /me/legal-acceptances/guardian-confirmation/resend", "POST /me/email-verification/resend",
             "GET /me/legal-acceptances/pending", "GET /me/modules", "GET /me/permissions", "GET /me/news-items", "GET /me/newsletter-preference",
             "PUT /me/newsletter-preference", "PUT /me/password", "GET /me/payment-methods",
             "GET /me/program-enrollment-applications", "POST /me/program-enrollment-applications",
