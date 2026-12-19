@@ -15592,6 +15592,9 @@
           "postalCode" : {
             "type" : [ "string", "null" ]
           },
+          "reauthenticatesWithGoogle" : {
+            "type" : "boolean"
+          },
           "roles" : {
             "items" : {
               "type" : "string"
@@ -22495,6 +22498,9 @@
             "type" : "string"
           },
           "floor" : {
+            "type" : "string"
+          },
+          "googleIdToken" : {
             "type" : "string"
           },
           "number" : {
