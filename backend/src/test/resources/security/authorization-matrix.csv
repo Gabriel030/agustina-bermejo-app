@@ -354,6 +354,7 @@ GET,/me/teaching-sections/progress,DENY,DENY,ALLOW,DENY,DENY,DENY,DENY,DENY,,
 GET,/news-items,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
 POST,/news-items,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,"{""title"":""x"",""body"":""x""}"
 DELETE,/news-items/{id},DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
+PUT,/news-items/order,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,"{""ids"":[1]}"
 PUT,/news-items/{id},DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,"{""title"":""x"",""body"":""x""}"
 POST,/news-items/{id}/publish,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
 POST,/news-items/{id}/withdraw,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,

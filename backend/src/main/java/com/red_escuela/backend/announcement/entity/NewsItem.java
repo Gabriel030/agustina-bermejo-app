@@ -1,6 +1,10 @@
 package com.red_escuela.backend.announcement.entity;
 
+import jakarta.persistence.CollectionTable;
 import jakarta.persistence.Column;
+import jakarta.persistence.ElementCollection;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.JoinColumn;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
@@ -15,7 +19,10 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.AllArgsConstructor;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.HashSet;
+import java.util.Set;
 
 @Entity
 @Table(name = "news_item")
@@ -53,6 +60,21 @@ public class NewsItem {
     @Column(name = "published_by_id")
     private Long publishedById;
 
+    @Column(name = "display_order", nullable = false)
+    private int displayOrder;
+
+    @Column(name = "visible_from")
+    private LocalDate visibleFrom;
+
+    @Column(name = "visible_until")
+    private LocalDate visibleUntil;
+
+    @ElementCollection(fetch = FetchType.EAGER)
+    @CollectionTable(name = "news_item_audience", joinColumns = @JoinColumn(name = "news_item_id"))
+    @Column(name = "role", nullable = false, length = 20)
+    @Builder.Default
+    private Set<String> audience = new HashSet<>();
+
     @Column(name = "created_by_id", nullable = false)
     private Long createdById;
 
@@ -66,11 +88,20 @@ public class NewsItem {
         return status == NewsItemStatus.PUBLISHED;
     }
 
-    public void rewrite(String title, String body, String linkUrl, LocalDateTime now) {
+    public void rewrite(String title, String body, String linkUrl, LocalDate visibleFrom, LocalDate visibleUntil,
+                        Set<String> audience, LocalDateTime now) {
         this.title = title;
         this.body = body;
         this.linkUrl = linkUrl;
+        this.visibleFrom = visibleFrom;
+        this.visibleUntil = visibleUntil;
+        this.audience.clear();
+        this.audience.addAll(audience);
         this.updatedAt = now;
+    }
+
+    public void moveTo(int displayOrder) {
+        this.displayOrder = displayOrder;
     }
 
     public void publish(Long publisherId, LocalDateTime now) {

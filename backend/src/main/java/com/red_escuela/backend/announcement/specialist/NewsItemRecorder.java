@@ -1,8 +1,11 @@
 package com.red_escuela.backend.announcement.specialist;
 
+import com.red_escuela.backend.announcement.dto.SaveNewsItemRequest;
 import com.red_escuela.backend.announcement.entity.NewsItem;
 import com.red_escuela.backend.announcement.entity.NewsItemStatus;
+import com.red_escuela.backend.announcement.exception.NewsItemAudienceRequiredException;
 import com.red_escuela.backend.announcement.exception.NewsItemNotFoundException;
+import com.red_escuela.backend.announcement.exception.NewsItemVisibilityRangeInvalidException;
 import com.red_escuela.backend.announcement.exception.PublishedNewsItemLimitReachedException;
 import com.red_escuela.backend.announcement.repository.NewsItemRepository;
 import com.red_escuela.backend.identity.api.CurrentActorFinder;
@@ -11,7 +14,13 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Clock;
 import java.time.LocalDateTime;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 @Service
 public class NewsItemRecorder {
@@ -29,29 +38,52 @@ public class NewsItemRecorder {
     }
 
     @Transactional
-    public NewsItem create(String title, String body, String linkUrl) {
+    public NewsItem create(SaveNewsItemRequest request) {
+        requireValidRange(request);
         LocalDateTime now = LocalDateTime.now(clock);
-        return newsItemRepository.save(NewsItem.builder()
-                .title(title.trim())
-                .body(body.trim())
-                .linkUrl(blankToNull(linkUrl))
+        NewsItem item = NewsItem.builder()
+                .title(request.title().trim())
+                .body(request.body().trim())
+                .linkUrl(blankToNull(request.linkUrl()))
+                .visibleFrom(request.visibleFrom())
+                .visibleUntil(request.visibleUntil())
+                .displayOrder(newsItemRepository.nextFirstDisplayOrder())
                 .createdById(currentActorFinder.currentPersonId())
                 .createdAt(now)
                 .updatedAt(now)
-                .build());
+                .build();
+        item.getAudience().addAll(audienceOf(request));
+        return newsItemRepository.save(item);
     }
 
     @Transactional
-    public NewsItem update(Long id, String title, String body, String linkUrl) {
+    public NewsItem update(Long id, SaveNewsItemRequest request) {
+        requireValidRange(request);
         NewsItem item = find(id);
-        item.rewrite(title.trim(), body.trim(), blankToNull(linkUrl), LocalDateTime.now(clock));
+        item.rewrite(request.title().trim(), request.body().trim(), blankToNull(request.linkUrl()), request.visibleFrom(),
+                request.visibleUntil(), request.audience() == null ? new HashSet<>(item.getAudience()) : audienceOf(request),
+                LocalDateTime.now(clock));
         return item;
+    }
+
+    @Transactional
+    public List<NewsItem> reorder(List<Long> ids) {
+        Map<Long, NewsItem> byId = newsItemRepository.findAllById(ids).stream()
+                .collect(Collectors.toMap(NewsItem::getId, Function.identity()));
+        int position = 1;
+        for (Long id : ids.stream().distinct().filter(byId::containsKey).toList()) {
+            byId.get(id).moveTo(position++);
+        }
+        return newsItemRepository.findAllByOrderByDisplayOrderAscIdAsc();
     }
 
     @Transactional
     public NewsItem publish(Long id) {
         NewsItem item = find(id);
         if (!item.isPublished()) {
+            if (item.getAudience().isEmpty()) {
+                throw new NewsItemAudienceRequiredException();
+            }
             requireRoomToPublish();
             item.publish(currentActorFinder.currentPersonId(), LocalDateTime.now(clock));
         }
@@ -76,6 +108,16 @@ public class NewsItemRecorder {
         if (newsItemRepository.countByStatus(NewsItemStatus.PUBLISHED) >= MAX_PUBLISHED) {
             throw new PublishedNewsItemLimitReachedException(MAX_PUBLISHED);
         }
+    }
+
+    private void requireValidRange(SaveNewsItemRequest request) {
+        if (request.visibleFrom() != null && request.visibleUntil() != null && request.visibleUntil().isBefore(request.visibleFrom())) {
+            throw new NewsItemVisibilityRangeInvalidException();
+        }
+    }
+
+    private Set<String> audienceOf(SaveNewsItemRequest request) {
+        return request.audience() == null ? new HashSet<>(Set.of("ALUMNO")) : new HashSet<>(request.audience());
     }
 
     private NewsItem find(Long id) {

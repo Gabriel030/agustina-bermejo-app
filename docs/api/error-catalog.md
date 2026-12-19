@@ -211,6 +211,8 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `MINOR_GUARDIAN_REQUIRED` | no | `MinorGuardianRequiredException` | identity |
 | `NEGATIVE_ADJUSTMENT_AMOUNT` | no | `NegativeAdjustmentAmountException` | shared |
 | `NEGATIVE_MONEY_AMOUNT` | no | `NegativeMoneyAmountException` | shared |
+| `NEWS_ITEM_AUDIENCE_REQUIRED` | no | `NewsItemAudienceRequiredException` | announcement |
+| `NEWS_ITEM_VISIBILITY_RANGE_INVALID` | no | `NewsItemVisibilityRangeInvalidException` | announcement |
 | `NOT_ELIGIBLE_FOR_GRADUATION` | no | `NotEligibleForGraduationException` | graduation |
 | `NO_EVALUATION_SCHEME` | no | `NoEvaluationSchemeException` | evaluation |
 | `OFFERING_LIST_PRICE_NOT_POSITIVE` | no | `OfferingListPriceNotPositiveException` | academicstructure |

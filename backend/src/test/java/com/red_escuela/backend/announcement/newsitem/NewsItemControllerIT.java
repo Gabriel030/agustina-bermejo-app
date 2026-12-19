@@ -169,17 +169,18 @@ class NewsItemControllerIT extends AbstractIntegrationTest {
     @Test
     void publishedItemsComeNewestFirstAndDeleteRemovesTheItem() throws Exception {
         String director = tokenWithRole("DIRECTOR");
+        String student = tokenWithRole("ALUMNO");
         long first = create(director, "Primera", "Texto", null).andReturn().getResponse().getContentAsString().transform(NewsItemControllerIT::idOf);
         long second = create(director, "Segunda", "Texto", null).andReturn().getResponse().getContentAsString().transform(NewsItemControllerIT::idOf);
         mockMvc.perform(post("/news-items/{id}/publish", first).header("Authorization", bearer(director))).andExpect(status().isOk());
         mockMvc.perform(post("/news-items/{id}/publish", second).header("Authorization", bearer(director))).andExpect(status().isOk());
-        mockMvc.perform(get("/me/news-items").header("Authorization", bearer(director)))
+        mockMvc.perform(get("/me/news-items").header("Authorization", bearer(student)))
                 .andExpect(jsonPath("$[0].title").value("Segunda"))
                 .andExpect(jsonPath("$[1].title").value("Primera"));
 
         mockMvc.perform(delete("/news-items/{id}", second).header("Authorization", bearer(director))).andExpect(status().isNoContent());
         mockMvc.perform(delete("/news-items/{id}", second).header("Authorization", bearer(director))).andExpect(status().isNotFound());
-        mockMvc.perform(get("/me/news-items").header("Authorization", bearer(director)))
+        mockMvc.perform(get("/me/news-items").header("Authorization", bearer(student)))
                 .andExpect(jsonPath("$.length()").value(1)).andExpect(jsonPath("$[0].title").value("Primera"));
     }
 
@@ -192,6 +193,80 @@ class NewsItemControllerIT extends AbstractIntegrationTest {
         org.assertj.core.api.Assertions.assertThatThrownBy(() -> jdbc.update(
                 "insert into news_item (title, body, link_url, status, created_by_id, created_at, updated_at) values ('t', 'b', 'http://x.com', 'DRAFT', ?, now(), now())", personId))
                 .isInstanceOf(org.springframework.dao.DataIntegrityViolationException.class);
+    }
+
+    @Test
+    void audienceDecidesWhichRolesSeeThePublishedItem() throws Exception {
+        String director = tokenWithRole("DIRECTOR");
+        long id = createRaw(director, "{\"title\":\"x\",\"body\":\"x\",\"audience\":[\"DOCENTE\"]}");
+        publish(director, id);
+        assertThat(visibleCount(tokenWithRole("DOCENTE"))).isEqualTo(1);
+        assertThat(visibleCount(tokenWithRole("ALUMNO"))).isZero();
+        assertThat(visibleCount(tokenWithRole("PRECEPTOR"))).isZero();
+    }
+
+    @Test
+    void publishingWithoutAudienceIsRejected() throws Exception {
+        String director = tokenWithRole("DIRECTOR");
+        long id = createRaw(director, "{\"title\":\"x\",\"body\":\"x\",\"audience\":[]}");
+        mockMvc.perform(post("/news-items/{id}/publish", id).header("Authorization", bearer(director)))
+                .andExpect(status().isBadRequest()).andExpect(jsonPath("$.code").value("NEWS_ITEM_AUDIENCE_REQUIRED"));
+    }
+
+    @Test
+    void scheduledAndExpiredItemsAreHiddenFromStudents() throws Exception {
+        String director = tokenWithRole("DIRECTOR");
+        String student = tokenWithRole("ALUMNO");
+        publish(director, createRaw(director, "{\"title\":\"future\",\"body\":\"x\",\"visibleFrom\":\"2099-01-01\"}"));
+        publish(director, createRaw(director, "{\"title\":\"past\",\"body\":\"x\",\"visibleUntil\":\"2000-01-01\"}"));
+        publish(director, createRaw(director, "{\"title\":\"open\",\"body\":\"x\",\"visibleFrom\":\"2000-01-01\",\"visibleUntil\":\"2099-01-01\"}"));
+        mockMvc.perform(get("/me/news-items").header("Authorization", bearer(student)))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.length()").value(1)).andExpect(jsonPath("$[0].title").value("open"));
+    }
+
+    @Test
+    void rangeEndingBeforeItStartsIsRejected() throws Exception {
+        mockMvc.perform(post("/news-items").header("Authorization", bearer(tokenWithRole("DIRECTOR")))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"title\":\"x\",\"body\":\"x\",\"visibleFrom\":\"2030-02-01\",\"visibleUntil\":\"2030-01-01\"}"))
+                .andExpect(status().isBadRequest()).andExpect(jsonPath("$.code").value("NEWS_ITEM_VISIBILITY_RANGE_INVALID"));
+    }
+
+    @Test
+    void manualOrderIsPersistedAndShownToStudents() throws Exception {
+        String director = tokenWithRole("DIRECTOR");
+        long first = createRaw(director, "{\"title\":\"first\",\"body\":\"x\"}");
+        long second = createRaw(director, "{\"title\":\"second\",\"body\":\"x\"}");
+        publish(director, first);
+        publish(director, second);
+        mockMvc.perform(put("/news-items/order").header("Authorization", bearer(director))
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"ids\":[" + second + "," + first + "]}"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$[0].id").value(second)).andExpect(jsonPath("$[0].displayOrder").value(1));
+        mockMvc.perform(get("/me/news-items").header("Authorization", bearer(tokenWithRole("ALUMNO"))))
+                .andExpect(jsonPath("$[0].title").value("second")).andExpect(jsonPath("$[1].title").value("first"));
+    }
+
+    @Test
+    void reorderingIgnoresUnknownItems() throws Exception {
+        mockMvc.perform(put("/news-items/order").header("Authorization", bearer(tokenWithRole("DIRECTOR")))
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"ids\":[999999999]}"))
+                .andExpect(status().isOk());
+    }
+
+    private long createRaw(String token, String json) throws Exception {
+        return idOf(mockMvc.perform(post("/news-items").header("Authorization", bearer(token))
+                .contentType(MediaType.APPLICATION_JSON).content(json)).andExpect(status().isCreated())
+                .andReturn().getResponse().getContentAsString());
+    }
+
+    private void publish(String token, long id) throws Exception {
+        mockMvc.perform(post("/news-items/{id}/publish", id).header("Authorization", bearer(token))).andExpect(status().isOk());
+    }
+
+    private int visibleCount(String token) throws Exception {
+        return Integer.parseInt(String.valueOf(com.jayway.jsonpath.JsonPath.<java.util.List<Object>>read(
+                mockMvc.perform(get("/me/news-items").header("Authorization", bearer(token))).andExpect(status().isOk())
+                        .andReturn().getResponse().getContentAsString(), "$").size()));
     }
 
     private ResultActions create(String token, String title, String text, String link) throws Exception {
