@@ -8,6 +8,7 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sh
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { usePreceptors } from '@/hooks/usePreceptors';
 import { cn } from '@/lib/utils';
+import { FieldError } from '@/components/FieldError';
 
 const COMPACT_VIEWPORT_QUERY = '(width < 48rem)';
 const MAX_VISIBLE_CHIPS = 4;
@@ -225,9 +226,9 @@ export function PreceptorMultiSelect({ label = 'Responsable', value, onChange, o
         )}
       </div>
       {error && (
-        <p id={`${fieldId}-error`} role="alert" className="text-size-12-5 text-danger">
+        <FieldError id={`${fieldId}-error`}>
           {error}
-        </p>
+        </FieldError>
       )}
       {hint && !error && <p className="text-size-11 text-ink-faint">{hint}</p>}
     </div>

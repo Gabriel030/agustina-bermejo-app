@@ -22,12 +22,14 @@ public class AccountConsistencyBillingRunStep extends AbstractBillingRunStep {
     private final AccountConsistencyScanner scanner;
     private final PolicySet<InconsistencyStaysLocalContext> scopePolicySet;
     private final InconsistentAccountAlerter alerter;
+    private final BillingInvariantReconciler invariantReconciler;
 
     public AccountConsistencyBillingRunStep(AccountConsistencyScanner scanner, PolicySet<InconsistencyStaysLocalContext> accountInconsistencyScopePolicySet,
-                                            InconsistentAccountAlerter alerter) {
+                                            InconsistentAccountAlerter alerter, BillingInvariantReconciler invariantReconciler) {
         this.scanner = scanner;
         this.scopePolicySet = accountInconsistencyScopePolicySet;
         this.alerter = alerter;
+        this.invariantReconciler = invariantReconciler;
     }
 
     @Override
@@ -43,6 +45,7 @@ public class AccountConsistencyBillingRunStep extends AbstractBillingRunStep {
         }
         scan.findings().forEach(finding -> log.warn("Cuenta inconsistente omitida: cuenta={}, codigo={}, detalle={}", finding.accountId(), finding.findingCode(), finding.detail()));
         alerter.alertDirectorOfInconsistentAccounts(scan.findings(), businessDate);
+        invariantReconciler.reconcile();
         return BillingRunStepOutcome.ofCandidates(scan.totalAccounts(), scan.findings().stream().map(AccountConsistencyBillingRunStep::skippedItemOf).toList());
     }
 

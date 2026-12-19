@@ -155,7 +155,7 @@ export function NewPriceVersionPage() {
   if (prices.isLoading) {
     return (
       <PageContainer title="Nueva versión de precio">
-        <Skeleton className="h-64 w-full rounded-3xl" aria-label="Cargando precio" />
+        <Skeleton className="h-64 w-full rounded-card" aria-label="Cargando precio" />
       </PageContainer>
     );
   }

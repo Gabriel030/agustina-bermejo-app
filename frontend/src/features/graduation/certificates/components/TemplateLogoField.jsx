@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import { describeError } from '@/api/describeError';
 import { validateLogoFile } from '@/features/graduation/certificates/lib/certificateTemplate';
 import { useTemplateImageUrl, useUploadTemplateLogo } from '@/features/graduation/certificates/hooks/useCertificateTemplate';
+import { FieldError } from '@/components/FieldError';
 
 export function TemplateLogoField({ templateKey, logoImageId, readOnly, onChange }) {
   const inputRef = useRef(null);
@@ -78,9 +79,9 @@ export function TemplateLogoField({ templateKey, logoImageId, readOnly, onChange
         </div>
       </div>
       {error && (
-        <p role="alert" className="text-size-12-5 font-medium text-danger">
+        <FieldError className="font-medium">
           {error}
-        </p>
+        </FieldError>
       )}
     </div>
   );

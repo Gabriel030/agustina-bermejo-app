@@ -69,3 +69,17 @@ groups:
         labels: {severity: warning}
         annotations:
           summary: "No hay metricas de backup (el contenedor backup no esta corriendo o nunca hizo un backup)"
+
+      - alert: BillingInvariantViolated
+        expr: billing_invariant_violations > 0
+        for: 5m
+        labels: {severity: critical}
+        annotations:
+          summary: "La reconciliacion nocturna detecto casos que violan la invariante {{ $labels.invariant }} de facturacion"
+          description: "Solo avisa: no corrige nada (D-076, D-091). Los detalles estan en el log del backend (Invariante de facturacion violada)."
+
+      - alert: BillingInvariantCheckFailing
+        expr: increase(billing_invariant_check_failures_total[1d]) > 0
+        labels: {severity: warning}
+        annotations:
+          summary: "No se pudo evaluar la invariante {{ $labels.invariant }} de facturacion en la corrida nocturna"

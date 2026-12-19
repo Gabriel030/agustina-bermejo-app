@@ -97,6 +97,7 @@ const ACTIONS = {
   DISCOUNT_BUDGET_ENTRY_RECORDED: ['Movimiento de un presupuesto de descuentos registrado', 'accent'],
   DEBT_BLOCK_EXCEPTION_EXPIRED: ['Habilitación al bloqueo por deuda vencida', 'neutral'],
   INSTITUTE_CREDENTIAL_REGENERATED: ['Credencial de un instituto regenerada', 'warning'],
+  WHATSAPP_DAILY_LIMIT_CHANGED: ['Tope diario de WhatsApp modificado', 'warning'],
   ENROLLMENT_BILLING_TEMPLATE_CHANGED: ['Plantilla de cobro de una inscripción cambiada', 'warning'],
   MIRROR_EXTERNAL_PAYER_MARKED: ['Alumno marcado como que paga por fuera', 'accent'],
   MIRROR_EXTERNAL_PAYER_UNMARKED: ['Marca de pago por fuera retirada', 'neutral'],

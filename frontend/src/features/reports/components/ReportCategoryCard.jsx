@@ -1,15 +1,16 @@
 import { Card } from '@/components/Card';
+import { TabCount } from '@/components/TabCount';
 import { ReportEntryRow } from '@/features/reports/components/ReportEntryRow';
-import { categorySummaryOf, sortedReportsOf } from '@/features/reports/lib/reportCatalog';
+import { sortedReportsOf } from '@/features/reports/lib/reportCatalog';
 
 export function ReportCategoryCard({ category }) {
   return (
-    <Card className="flex min-w-0 flex-col gap-2 p-4">
-      <div className="flex items-baseline justify-between gap-3">
+    <Card className="flex min-w-0 flex-col gap-3 p-4">
+      <div className="flex items-center gap-2">
         <h2 className="font-heading text-size-15 font-bold">{category.label}</h2>
-        <span className="shrink-0 text-size-12-5 text-ink-faint">{categorySummaryOf(category)}</span>
+        <TabCount count={category.reports.length} />
       </div>
-      <ul className="flex flex-col">
+      <ul className="flex flex-col gap-2">
         {sortedReportsOf(category).map((entry) => (
           <ReportEntryRow key={entry.type} entry={entry} />
         ))}
