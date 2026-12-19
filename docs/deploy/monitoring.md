@@ -61,7 +61,7 @@ Un `warning` que aparece y se resuelve entre ventanas **no llega al resumen** (A
 
 **Lo que D5 dejó sin cubrir.** No hay monitor externo del sitio ni del certificado: si Caddy no renueva el certificado de Let's Encrypt o el DDNS (`deploy/ddns/update.sh`) falla y el dominio apunta a una IP vieja, el sitio queda inaccesible desde afuera y **nadie recibe aviso** (el `uptime-check` interno y el latido solo ven que el servidor está vivo). Riesgo aceptado hasta que el dueño decida otra cosa; `docker compose logs caddy` y el log del contenedor `ddns` son lo único que lo muestra.
 
-**Recursos de los 3 contenedores** (medidos con `docker stats` en un sandbox, 75 s después de arrancar, con 1 solo target falso y las 19 reglas cargadas; **sin carga real ni el backend**, así que son un piso, no una cifra de producción): Prometheus 18 MiB, Alertmanager 15,5 MiB, Grafana 57 MiB; CPU menor a 0,2 % cada uno. Con la retención de 30 d de `PROMETHEUS_RETENTION` Prometheus crece con la cantidad de series (47 jobs × 3 series de jobs más las HTTP): medirlo en el servidor tras una semana.
+**Recursos de los 3 contenedores** (medidos con `docker stats` en un sandbox, 75 s después de arrancar, con 1 solo target falso y las 12 reglas de esta rama cargadas; **sin carga real ni el backend**, así que son un piso, no una cifra de producción): Prometheus 18 MiB, Alertmanager 15,5 MiB, Grafana 57 MiB; CPU menor a 0,2 % cada uno. Con la retención de 30 d de `PROMETHEUS_RETENTION` Prometheus crece con la cantidad de series (47 jobs × 3 series de jobs más las HTTP): medirlo en el servidor tras una semana.
 
 ## Healthchecks de los servicios
 
