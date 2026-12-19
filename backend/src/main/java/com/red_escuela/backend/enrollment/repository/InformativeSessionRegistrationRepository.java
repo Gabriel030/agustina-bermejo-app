@@ -7,12 +7,15 @@ import org.springframework.data.repository.query.Param;
 
 import java.util.Collection;
 import java.util.List;
+import java.util.Optional;
 
 public interface InformativeSessionRegistrationRepository extends JpaRepository<InformativeSessionRegistration, Long> {
 
     long countBySessionId(Long sessionId);
 
     List<InformativeSessionRegistration> findBySessionIdOrderByCreatedAtAscIdAsc(Long sessionId);
+
+    Optional<InformativeSessionRegistration> findByIdAndSessionId(Long id, Long sessionId);
 
     boolean existsBySessionIdAndPersonId(Long sessionId, Long personId);
 

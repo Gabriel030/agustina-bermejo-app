@@ -33,7 +33,8 @@ public class PersonContactFinder {
         }
         return personRepository.findAllById(personIds).stream()
                 .collect(Collectors.toMap(Person::getId, person -> new PersonContactSummary(person.getId(),
-                        person.getName() + " " + person.getLastname(), person.getEmail() == null ? null : person.getEmail().value())));
+                        person.getName() + " " + person.getLastname(), person.getEmail() == null ? null : person.getEmail().value(),
+                        !Boolean.FALSE.equals(person.getEmailVerified()))));
     }
 
     @Transactional(readOnly = true)
