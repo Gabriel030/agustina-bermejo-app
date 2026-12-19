@@ -21,6 +21,22 @@ function mountCarousel(response) {
 }
 
 describe('NewsCarousel', () => {
+  it('reservesSpaceWhileTheRequestIsPending', async () => {
+    let release;
+    const gate = new Promise((resolve) => {
+      release = resolve;
+    });
+    server.use(http.get(`${API}/me/news-items`, async () => {
+      await gate;
+      return HttpResponse.json([]);
+    }));
+    const { container } = renderWithProviders(<NewsCarousel />);
+    expect(container.querySelector('.skeleton-shimmer')).toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: 'Novedades del instituto' })).not.toBeInTheDocument();
+    release();
+    await waitFor(() => expect(container.querySelector('.skeleton-shimmer')).not.toBeInTheDocument());
+  });
+
   it('rendersNothingWhenThereAreNoPublishedItems', async () => {
     mountCarousel(HttpResponse.json([]));
     expect(await screen.findByText('Resto del panel')).toBeInTheDocument();

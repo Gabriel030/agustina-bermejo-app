@@ -1,0 +1,46 @@
+name: Architecture tests on develop
+
+on:
+  push:
+    branches: [develop]
+    paths: ['backend/**', 'contracts/**', '.github/workflows/architecture-develop.yml']
+  workflow_dispatch:
+
+concurrency:
+  group: architecture-develop
+  cancel-in-progress: true
+
+env:
+  TESTCONTAINERS_RYUK_DISABLED: "true"
+
+jobs:
+  architecture-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Pull the Postgres image in the background
+        run: nohup docker pull -q postgres:16-alpine > "$RUNNER_TEMP/prepull.log" 2>&1 &
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: |
+            21
+
+      - name: Restore the Maven repository
+        uses: actions/cache/restore@v6
+        with:
+          path: |
+            ~/.m2/repository
+            ~/.m2/wrapper
+          key: maven-${{ runner.os }}-${{ hashFiles('backend/pom.xml') }}
+          restore-keys: |
+            maven-${{ runner.os }}-
+
+      - uses: ./.github/actions/prefetch-maven-wrapper
+
+      - name: Run the module boundary and authorization matrix tests
+        working-directory: backend
+        run: ./mvnw -B test -Dgroups=architecture -Dtest.excludedGroups=none -Dsurefire.failIfNoSpecifiedTests=false -Darchunit.freeze.store.default.allowStoreUpdate=false
