@@ -26,7 +26,7 @@ class CohortRetentionListerTest {
     @Test
     void retentionIsTheShareOfTheCohortThatDidNotDropOut() {
         when(reader.readCohortRetention(eq(7L), any(LocalDateTime.class)))
-                .thenReturn(List.of(new CohortRetentionRowView(1, "2025-1C", 7, "Programación", 40, 30, 0, 4, 6, null, false)));
+                .thenReturn(List.of(new CohortRetentionRowView(1, "2025-1C", 7, "Programación", 40, 30, 0, 4, 6, null, null, null, null, null, false)));
 
         CohortRetentionItemResponse item = lister.list(7L).cohorts().get(0);
 
@@ -37,7 +37,7 @@ class CohortRetentionListerTest {
     @Test
     void aCohortWithoutEnrollmentsHasNoRetention() {
         when(reader.readCohortRetention(eq(null), any(LocalDateTime.class)))
-                .thenReturn(List.of(new CohortRetentionRowView(1, "2025-1C", 7, "Programación", 0, 0, 0, 0, 0, null, false)));
+                .thenReturn(List.of(new CohortRetentionRowView(1, "2025-1C", 7, "Programación", 0, 0, 0, 0, 0, null, null, null, null, null, false)));
 
         assertThat(lister.list(null).cohorts().get(0).retentionPercent()).isNull();
     }
@@ -45,8 +45,8 @@ class CohortRetentionListerTest {
     @Test
     void aCohortBelowTheMinimumSizeHasInsufficientData() {
         when(reader.readCohortRetention(eq(null), any(LocalDateTime.class))).thenReturn(List.of(
-                new CohortRetentionRowView(1, "2025-1C", 7, "Programación", CohortRetentionLister.MINIMUM_ENROLLED_FOR_RATES - 1, 0, 0, 0, 0, null, false),
-                new CohortRetentionRowView(2, "2025-2C", 7, "Programación", CohortRetentionLister.MINIMUM_ENROLLED_FOR_RATES, 0, 0, 0, 0, null, false)));
+                new CohortRetentionRowView(1, "2025-1C", 7, "Programación", CohortRetentionLister.MINIMUM_ENROLLED_FOR_RATES - 1, 0, 0, 0, 0, null, null, null, null, null, false),
+                new CohortRetentionRowView(2, "2025-2C", 7, "Programación", CohortRetentionLister.MINIMUM_ENROLLED_FOR_RATES, 0, 0, 0, 0, null, null, null, null, null, false)));
 
         assertThat(lister.list(null).cohorts()).extracting(CohortRetentionItemResponse::insufficientData).containsExactly(true, false);
     }
@@ -54,7 +54,7 @@ class CohortRetentionListerTest {
     @Test
     void theImportedDataFlagTravelsFromTheReaderToTheResponse() {
         when(reader.readCohortRetention(eq(null), any(LocalDateTime.class)))
-                .thenReturn(List.of(new CohortRetentionRowView(1, "2025-1C", 7, "Programación", 40, 40, 0, 0, 0, null, true)));
+                .thenReturn(List.of(new CohortRetentionRowView(1, "2025-1C", 7, "Programación", 40, 40, 0, 0, 0, null, null, null, null, null, true)));
 
         assertThat(lister.list(null).cohorts().get(0).includesImportedData()).isTrue();
     }
@@ -68,7 +68,7 @@ class CohortRetentionListerTest {
 
     @Test
     void aMissingRetentionIsOmittedFromTheJsonInsteadOfSentAsNull() throws Exception {
-        CohortRetentionItemResponse item = new CohortRetentionItemResponse(1, "2025-1C", 7, "Programación", 0, 0, 0, 0, 0, null, null, false, false);
+        CohortRetentionItemResponse item = new CohortRetentionItemResponse(1, "2025-1C", 7, "Programación", 0, 0, 0, 0, 0, null, null, null, null, null, null, false, false);
 
         assertThat(new com.fasterxml.jackson.databind.ObjectMapper().writeValueAsString(item)).doesNotContain("retentionPercent");
     }

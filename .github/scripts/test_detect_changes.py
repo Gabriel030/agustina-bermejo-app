@@ -168,10 +168,32 @@ class DetectChangesTest(unittest.TestCase):
             with self.subTest(path=path):
                 self.assert_areas({path: 'x'}, 'false', 'false')
 
-    def test_pull_request_touching_documents_read_by_backend_tests_runs_the_backend(self):
-        for path in ['docs/api/error-catalog.md', 'docs/billing/policy-catalog.md', 'docs/billing/decision-registry.md',
-                     'docs/release/pre-migration-checks.sql', 'docs/architecture/modules.puml', 'docs/README.md',
-                     'docs/context/new-doc.md', 'README.md', 'CLAUDE.md', 'perf/seed-large.sql', 'notes.md']:
+    def test_pull_request_touching_only_markdown_documents_runs_the_document_guard_instead_of_the_backend(self):
+        for path in ['docs/context/new-doc.md', 'docs/README.md', 'README.md', 'CLAUDE.md', 'docs/api/error-catalog.md']:
+            with self.subTest(path=path):
+                result = self.pull_request_changing({path: 'x'})
+                self.assertEqual(('false', 'true'), (result['relevant'], result['docs_guard']))
+
+    def test_pull_request_touching_documents_that_are_not_markdown_keeps_the_full_backend(self):
+        for path in ['docs/release/pre-migration-checks.sql', 'docs/architecture/modules.puml', 'perf/seed-large.sql']:
+            with self.subTest(path=path):
+                result = self.pull_request_changing({path: 'x'})
+                self.assertEqual(('true', 'false'), (result['relevant'], result['docs_guard']))
+
+    def test_pull_request_touching_markdown_and_code_keeps_the_full_backend(self):
+        result = self.pull_request_changing({'docs/x.md': 'x', 'backend/B.java': 'x'})
+        self.assertEqual(('true', 'false'), (result['relevant'], result['docs_guard']))
+
+    def test_pull_request_against_master_touching_only_markdown_keeps_the_full_backend(self):
+        result = self.pull_request({'docs/x.md': 'x'}, base_ref='master')
+        self.assertEqual(('true', 'false'), (result['relevant'], result['docs_guard']))
+
+    def test_pull_request_touching_the_error_catalog_still_runs_the_frontend(self):
+        result = self.pull_request_changing({'docs/api/error-catalog.md': 'x'})
+        self.assertEqual('true', result['frontend'])
+
+    def test_pull_request_touching_documents_read_by_backend_tests_runs_the_backend_or_its_guard(self):
+        for path in ['docs/release/pre-migration-checks.sql', 'docs/architecture/modules.puml', 'perf/seed-large.sql']:
             with self.subTest(path=path):
                 result = self.pull_request_changing({path: 'x'})
                 self.assertEqual('true', result['relevant'])
@@ -189,7 +211,7 @@ class DetectChangesTest(unittest.TestCase):
         self.assert_areas({'backend/src/main/java/com/red_escuela/backend/shared/audit/AuditLog.java': 'x'}, 'true', 'false')
 
     def test_pull_request_touching_other_documents_skips_the_frontend(self):
-        self.assert_areas({'docs/billing/policy-catalog.md': 'x'}, 'true', 'false')
+        self.assert_areas({'docs/billing/policy-catalog.md': 'x'}, 'false', 'false')
 
     def test_pull_request_touching_docs_and_the_frontend_runs_both(self):
         self.assert_areas({'docs/x.md': 'x', 'frontend/b.js': 'x'}, 'true', 'true')
