@@ -1,35 +1,31 @@
 import { Link } from 'react-router-dom';
-import { ChevronRight } from 'lucide-react';
-import { StatusPill } from '@/components/StatusPill';
 import { cn } from '@/lib/utils';
-import { isReportReady, reportStatusOf } from '@/features/reports/lib/reportCatalog';
+import { StatusPill } from '@/components/StatusPill';
+import { isReportReady } from '@/features/reports/lib/reportCatalog';
 import { reportScreenSlugOf } from '@/features/reports/lib/reportScreens';
 
+const ROW_CLASS = 'flex min-h-11 items-center justify-between gap-3 rounded-control border border-border px-3 py-2';
+
 export function ReportEntryRow({ entry }) {
-  const status = reportStatusOf(entry);
   const screenSlug = reportScreenSlugOf(entry.type);
-  const content = (
-    <>
-      <span className={cn('min-w-0', !isReportReady(entry) && 'text-ink-faint')}>{entry.label}</span>
-      <span className="flex shrink-0 items-center gap-2">
-        <StatusPill tone={status.tone}>{status.label}</StatusPill>
-        {screenSlug && <ChevronRight aria-hidden="true" className="size-4 text-primary" />}
-      </span>
-    </>
-  );
+
+  if (isReportReady(entry) && screenSlug) {
+    return (
+      <li>
+        <Link to={screenSlug} className={cn(ROW_CLASS, 'transition-colors hover:bg-row-hover')}>
+          <span className="min-w-0">{entry.label}</span>
+          <StatusPill tone="success" className="shrink-0">
+            Disponible
+          </StatusPill>
+        </Link>
+      </li>
+    );
+  }
 
   return (
-    <li className="border-t border-border first:border-t-0">
-      {screenSlug ? (
-        <Link
-          to={screenSlug}
-          className="flex min-h-11 items-center justify-between gap-3 rounded-control px-2 py-2 transition-colors hover:bg-row-hover"
-        >
-          {content}
-        </Link>
-      ) : (
-        <div className="flex min-h-11 items-center justify-between gap-3 px-2 py-2">{content}</div>
-      )}
+    <li className={ROW_CLASS}>
+      <span className="min-w-0 text-ink-faint">{entry.label}</span>
+      <span className="shrink-0 text-size-12-5 text-ink-faint">Próximamente</span>
     </li>
   );
 }

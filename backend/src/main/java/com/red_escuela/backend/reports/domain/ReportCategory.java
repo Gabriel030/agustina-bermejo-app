@@ -2,7 +2,7 @@ package com.red_escuela.backend.reports.domain;
 
 public enum ReportCategory {
     STUDENTS("Alumnos"),
-    STATISTICS("Estadísticas / Cantidades"),
+    STATISTICS("Estadísticas"),
     ABSENCES("Inasistencias"),
     ACADEMIC_STANDING("Situación académica");
 

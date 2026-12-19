@@ -13,7 +13,7 @@ export function reportCatalog(overrides = {}) {
       },
       {
         category: 'STATISTICS',
-        label: 'Estadísticas / Cantidades',
+        label: 'Estadísticas',
         reports: [
           { type: 'COUNT_BY_PROGRAM', label: 'Cantidad de alumnos por carrera', available: false },
           { type: 'COUNT_BY_NATIONALITY', label: 'Cantidad de alumnos por nacionalidad', available: false },
