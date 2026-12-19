@@ -376,7 +376,7 @@ export function PreceptorMesaExamen({ role = 'preceptor' }) {
         )
       }
     >
-      <KpiSegmentedGroup label="Filtrar por estado" className="max-sm:flex max-sm:overflow-x-auto">
+      <KpiSegmentedGroup label="Filtrar por estado">
         {EXAM_BOARD_SEGMENTS.map(({ value, label }) => (
           <KpiFilterChip
             key={value}
@@ -384,7 +384,6 @@ export function PreceptorMesaExamen({ role = 'preceptor' }) {
             label={label}
             count={boards ? counts[value] : '–'}
             pressed={segment === value}
-            className="max-sm:shrink-0"
             onClick={() => updateParams({ status: value === 'ALL' ? null : value })}
           />
         ))}

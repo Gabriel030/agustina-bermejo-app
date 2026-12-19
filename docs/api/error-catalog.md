@@ -478,7 +478,10 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `CHARGEBACK_ALREADY_REVERSED` | no | `ChargebackAlreadyReversedException` | billing |
 | `CHARGEBACK_MUST_BE_FOR_THE_FULL_AMOUNT` | no | `ChargebackMustBeForTheFullAmountException` | billing |
 | `CHARGE_REJECTED` | no | `ChargeRejectedException` | billing |
+| `CLASSROOM_CAPACITY_BELOW_SECTIONS` | no | `ClassroomCapacityBelowSectionsException` | academicstructure |
+| `CLASSROOM_INACTIVE` | no | `ClassroomInactiveException` | academicstructure |
 | `CLASSROOM_IN_USE` | no | `ClassroomInUseException` | academicstructure |
+| `CLASSROOM_NAME_TAKEN` | no | `ClassroomNameTakenException` | academicstructure |
 | `CLASS_SESSION_ALREADY_CANCELED` | no | `ClassSessionAlreadyCanceledException` | attendance |
 | `CLASS_SESSION_CANCELED` | no | `ClassSessionCanceledException` | attendance |
 | `CLOSURE_ALREADY_CLOSED` | no | `ClosureAlreadyClosedException` | evaluation |
@@ -817,6 +820,7 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `WAITLIST_ENTRY_NOT_WAITING` | no | `WaitlistEntryNotWaitingException` | enrollment |
 | `WAITLIST_NO_FREE_SEAT` | no | `WaitlistNoFreeSeatException` | enrollment |
 | `WAITLIST_REMOVAL_BLOCKED_BY_PENDING_RECEIPT` | no | `WaitlistRemovalBlockedByPendingReceiptException` | enrollment |
+| `WHATSAPP_DAILY_LIMIT_UNCHANGED` | no | `WhatsappDailyLimitUnchangedException` | platform |
 | `WHATSAPP_PROVIDER_NOT_CONFIGURED` | no | `WhatsappProviderNotConfiguredException` | platform |
 | `WHATSAPP_TEMPLATE_MAPPING_ALREADY_EXISTS` | no | `WhatsappTemplateMappingAlreadyExistsException` | notification |
 | `WHATSAPP_TEMPLATE_NOT_APPROVED` | no | `WhatsappTemplateNotApprovedException` | notification |
@@ -1029,6 +1033,7 @@ Se asume idempotentes por contrato HTTP los PUT y DELETE. Los POST y PATCH de ab
 | POST | `/chargebacks/{chargebackId}/reversal/preview` | `PaymentReversalPreviewController#previewChargebackReversal` |
 | POST | `/classrooms` | `ClassroomController#create` |
 | POST | `/classrooms/{id}/deactivate` | `ClassroomController#deactivate` |
+| POST | `/classrooms/{id}/reactivate` | `ClassroomController#reactivate` |
 | PATCH | `/cohorts/{id}/entry-fee-discount` | `ProgramYearBillingTemplateController#updateEntryFeeDiscount` |
 | POST | `/cohorts/{id}/open` | `ProgramCohortController#openProgramCohort` |
 | POST | `/collection-reminders/impact` | `CollectionReminderImpactController#getImpact` |

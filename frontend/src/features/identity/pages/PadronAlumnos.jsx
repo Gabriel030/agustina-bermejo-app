@@ -301,7 +301,7 @@ export function PadronAlumnos() {
         ) : null
       }
     >
-      <KpiSegmentedGroup label="Filtrar por estado" className="max-sm:grid-cols-3 max-sm:[&>button:last-of-type:nth-of-type(odd)]:col-span-1">
+      <KpiSegmentedGroup label="Filtrar por estado">
         {TABS.map((tab) => (
           <KpiFilterChip
             key={tab.id}

@@ -18,6 +18,7 @@ import { StatusPill } from '@/components/StatusPill';
 import { ChangeDiffTable } from '@/features/identity/components/ChangeDiffTable';
 import { confirmationDeadlineLabel, sameEmail } from '@/features/identity/emailChange';
 import { InstallPrompt } from '@/pwa/InstallPrompt';
+import { FieldError } from '@/components/FieldError';
 import { RoleEntryPreference } from '@/features/identity/components/RoleEntryPreference';
 import { ContactConsentMatrix } from '@/features/identity/components/ContactConsentMatrix';
 import { MfaSettingsSection } from '@/features/identity/components/mfa/MfaSettingsSection';
@@ -334,9 +335,9 @@ function TabDatosPropiosForm({ perfil }) {
               <p className="text-size-13 text-ink-soft">Confirmá que sos vos con tu cuenta de Google para reenviar el enlace.</p>
               <GoogleLogin onSuccess={resendLink} onError={() => setResendError(GOOGLE_REAUTH_FAILED_MESSAGE)} />
               {resendError && (
-                <p role="alert" className="text-size-12-5 text-danger">
+                <FieldError>
                   {resendError}
-                </p>
+                </FieldError>
               )}
             </div>
           )}
@@ -355,9 +356,9 @@ function TabDatosPropiosForm({ perfil }) {
                   aria-describedby={resendError ? 'resend-password-error' : undefined}
                 />
                 {resendError && (
-                  <p id="resend-password-error" role="alert" className="mt-1 text-size-12-5 text-danger">
+                  <FieldError id="resend-password-error" className="mt-1">
                     {resendError}
-                  </p>
+                  </FieldError>
                 )}
               </div>
               <Button type="button" onClick={resendLink} disabled={actualizar.isPending}>
@@ -497,9 +498,9 @@ function TabDatosPropiosForm({ perfil }) {
               </p>
               <GoogleLogin onSuccess={confirmWithGoogle} onError={() => setPasswordError(GOOGLE_REAUTH_FAILED_MESSAGE)} />
               {passwordError && (
-                <p role="alert" className="text-size-12-5 text-danger">
+                <FieldError>
                   {passwordError}
-                </p>
+                </FieldError>
               )}
             </div>
           ) : (
@@ -519,9 +520,9 @@ function TabDatosPropiosForm({ perfil }) {
                 aria-describedby={passwordError ? 'current-password-error' : undefined}
               />
               {passwordError && (
-                <p id="current-password-error" role="alert" className="mt-1 text-size-12-5 text-danger">
+                <FieldError id="current-password-error" className="mt-1">
                   {passwordError}
-                </p>
+                </FieldError>
               )}
             </div>
           )}

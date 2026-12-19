@@ -79,6 +79,21 @@ export function previewItemOf(draft) {
   };
 }
 
+export function slideItemOf(item) {
+  return { id: item.id, title: item.title, body: item.body, linkUrl: item.linkUrl ?? null };
+}
+
+export function deleteImpactOf(item) {
+  return item.status === 'PUBLISHED'
+    ? `«${item.title}» está publicada: el alumnado deja de verla en su Inicio. No se puede deshacer; si solo querés que deje de verse, usá Retirar.`
+    : `«${item.title}» se elimina para siempre. No se puede deshacer.`;
+}
+
+export function savedErrorOf(error, describe) {
+  const violations = Array.isArray(error?.violations) ? error.violations.map((violation) => violation.message).filter(Boolean) : [];
+  return { message: describe(error).message, details: violations };
+}
+
 export function formatEditedAt(value) {
   if (!value) return '—';
   return new Date(value).toLocaleDateString('es-AR', { day: '2-digit', month: '2-digit', year: 'numeric' });

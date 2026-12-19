@@ -6,7 +6,6 @@ import com.red_escuela.backend.enrollment.dto.StudentDocumentResponse;
 import com.red_escuela.backend.enrollment.entity.DocumentType;
 import com.red_escuela.backend.enrollment.entity.ProgramEnrollmentApplication;
 import com.red_escuela.backend.enrollment.exception.ProgramEnrollmentApplicationNotFoundException;
-import com.red_escuela.backend.enrollment.repository.StudentDocumentRepository;
 import com.red_escuela.backend.enrollment.usecase.programenrollmentapplication.AddProgramEnrollmentApplicationDocumentCommand;
 import com.red_escuela.backend.enrollment.usecase.programenrollmentapplication.AddProgramEnrollmentApplicationDocumentUseCase;
 import com.red_escuela.backend.enrollment.usecase.programenrollmentapplication.ApproveProgramEnrollmentApplicationCommand;
@@ -15,6 +14,7 @@ import com.red_escuela.backend.enrollment.usecase.programenrollmentapplication.G
 import com.red_escuela.backend.enrollment.usecase.programenrollmentapplication.GetProgramEnrollmentApplicationViewUseCase;
 import com.red_escuela.backend.enrollment.usecase.programenrollmentapplication.ListMyProgramEnrollmentApplicationViewsUseCase;
 import com.red_escuela.backend.enrollment.usecase.programenrollmentapplication.ListPendingProgramEnrollmentApplicationsUseCase;
+import com.red_escuela.backend.enrollment.usecase.programenrollmentapplication.ListStudentDocumentsUseCase;
 import com.red_escuela.backend.enrollment.usecase.programenrollmentapplication.RejectProgramEnrollmentApplicationCommand;
 import com.red_escuela.backend.enrollment.usecase.programenrollmentapplication.RejectProgramEnrollmentApplicationUseCase;
 import com.red_escuela.backend.enrollment.usecase.programenrollmentapplication.RequestProgramEnrollmentApplicationCommand;
@@ -51,7 +51,7 @@ public class ProgramEnrollmentApplicationController {
     private final AddProgramEnrollmentApplicationDocumentUseCase addProgramEnrollmentApplicationDocumentUseCase;
     private final ApproveProgramEnrollmentApplicationUseCase approveProgramEnrollmentApplicationUseCase;
     private final RejectProgramEnrollmentApplicationUseCase rejectProgramEnrollmentApplicationUseCase;
-    private final StudentDocumentRepository studentDocumentRepository;
+    private final ListStudentDocumentsUseCase listStudentDocumentsUseCase;
     private final GetProgramEnrollmentApplicationViewUseCase getProgramEnrollmentApplicationViewUseCase;
 
     public ProgramEnrollmentApplicationController(
@@ -64,7 +64,7 @@ public class ProgramEnrollmentApplicationController {
             AddProgramEnrollmentApplicationDocumentUseCase addProgramEnrollmentApplicationDocumentUseCase,
             ApproveProgramEnrollmentApplicationUseCase approveProgramEnrollmentApplicationUseCase,
             RejectProgramEnrollmentApplicationUseCase rejectProgramEnrollmentApplicationUseCase,
-            StudentDocumentRepository studentDocumentRepository,
+            ListStudentDocumentsUseCase listStudentDocumentsUseCase,
             GetProgramEnrollmentApplicationViewUseCase getProgramEnrollmentApplicationViewUseCase) {
         this.getProgramEnrollmentApplicationViewUseCase = getProgramEnrollmentApplicationViewUseCase;
         this.currentStudentService = currentStudentService;
@@ -76,7 +76,7 @@ public class ProgramEnrollmentApplicationController {
         this.addProgramEnrollmentApplicationDocumentUseCase = addProgramEnrollmentApplicationDocumentUseCase;
         this.approveProgramEnrollmentApplicationUseCase = approveProgramEnrollmentApplicationUseCase;
         this.rejectProgramEnrollmentApplicationUseCase = rejectProgramEnrollmentApplicationUseCase;
-        this.studentDocumentRepository = studentDocumentRepository;
+        this.listStudentDocumentsUseCase = listStudentDocumentsUseCase;
     }
 
     @PostMapping("/me/program-enrollment-applications")
@@ -107,8 +107,7 @@ public class ProgramEnrollmentApplicationController {
     @GetMapping("/me/documents")
     public List<StudentDocumentResponse> myDocuments() {
         Student student = currentStudentService.resolveCurrentStudent();
-        return studentDocumentRepository.findByStudentId(student.getId()).stream()
-                .map(StudentDocumentResponse::from).toList();
+        return listStudentDocumentsUseCase.list(student.getId());
     }
 
     @GetMapping("/program-enrollment-applications")

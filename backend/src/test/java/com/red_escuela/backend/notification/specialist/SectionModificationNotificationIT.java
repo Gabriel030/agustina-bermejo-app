@@ -134,7 +134,7 @@ class SectionModificationNotificationIT extends AbstractIntegrationTest {
     @Test
     void rejectingAnUnknownRequestOrRequestingTwiceDoesNotEmitExtraNotifications() throws Exception {
         mockMvc.perform(post("/subject-sections/{id}/modification-request/reject", sectionId).header("Authorization", bearer(director))
-                        .contentType(MediaType.APPLICATION_JSON).content("{\"reason\":\"nada\"}"))
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"reason\":\"motivo inexistente\"}"))
                 .andExpect(status().isConflict());
         requestModification(sectionId).andExpect(status().isNoContent());
         awaitAsserted(() -> assertThat(of(director, NotificationType.SECTION_MODIFICATION_REQUESTED)).hasSize(1));

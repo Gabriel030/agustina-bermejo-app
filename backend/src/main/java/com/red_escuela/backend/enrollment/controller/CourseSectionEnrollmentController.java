@@ -1,7 +1,7 @@
 package com.red_escuela.backend.enrollment.controller;
 
 import com.red_escuela.backend.enrollment.dto.CourseSectionEnrollmentResponse;
-import com.red_escuela.backend.enrollment.service.CourseSectionEnrollmentService;
+import com.red_escuela.backend.enrollment.usecase.coursesectionenrollment.ListCourseSectionEnrollmentsUseCase;
 import org.springframework.http.HttpStatus;
 import com.red_escuela.backend.shared.permission.RequiresPermission;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -14,16 +14,15 @@ import java.util.List;
 
 @RestController
 public class CourseSectionEnrollmentController {
-    private final CourseSectionEnrollmentService courseSectionEnrollmentService;
+    private final ListCourseSectionEnrollmentsUseCase listCourseSectionEnrollments;
 
-    public CourseSectionEnrollmentController(CourseSectionEnrollmentService courseSectionEnrollmentService) {
-        this.courseSectionEnrollmentService = courseSectionEnrollmentService;
+    public CourseSectionEnrollmentController(ListCourseSectionEnrollmentsUseCase listCourseSectionEnrollments) {
+        this.listCourseSectionEnrollments = listCourseSectionEnrollments;
     }
 
     @GetMapping("/course-enrollments/{id}/section-enrollments")
     @RequiresPermission(code = "enrollment.read_course_enrollments")
     public List<CourseSectionEnrollmentResponse> listByEnrollment(@PathVariable Long id) {
-        return courseSectionEnrollmentService.listByEnrollment(id).stream()
-                .map(CourseSectionEnrollmentResponse::from).toList();
+        return listCourseSectionEnrollments.list(id);
     }
 }
