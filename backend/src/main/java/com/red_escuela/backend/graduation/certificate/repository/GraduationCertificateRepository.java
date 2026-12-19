@@ -1,6 +1,7 @@
 package com.red_escuela.backend.graduation.certificate.repository;
 
 import com.red_escuela.backend.graduation.certificate.entity.GraduationCertificate;
+import com.red_escuela.backend.graduation.certificate.entity.GraduationCertificateKind;
 import com.red_escuela.backend.graduation.certificate.entity.GraduationCertificateStatus;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -28,6 +29,8 @@ public interface GraduationCertificateRepository extends JpaRepository<Graduatio
     List<GraduationCertificate> findByStudentIdOrderByIssuedAtDescIdDesc(Long studentId);
 
     boolean existsByCode(String code);
+
+    boolean existsByKindAndRegistryNumber(GraduationCertificateKind kind, String registryNumber);
 
     boolean existsByProgramEnrollmentIdAndStatus(Long programEnrollmentId, GraduationCertificateStatus status);
 

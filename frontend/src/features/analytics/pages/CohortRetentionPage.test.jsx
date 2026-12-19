@@ -44,11 +44,44 @@ describe('CohortRetentionPage', () => {
     expect(screen.getByText('Egresaron', { selector: 'div' })).toBeInTheDocument();
   });
 
-  it('offersTheTableViewOfEachChart', async () => {
+  it('flagsTheCohortsWithImportedDataOrTooFewStudents', async () => {
+    mockRetention({ cohorts: [
+      cohortRetentionItem({ cohortCode: '2024-1C', includesImportedData: true }),
+      cohortRetentionItem({ cohortId: 32, cohortCode: '2026-1C', enrolled: 4, insufficientData: true }),
+    ] });
+    renderPage();
+
+    expect(await screen.findByText('Incluyen alumnos importados del legajo anterior: 2024-1C.')).toBeInTheDocument();
+    expect(screen.getByText('Con pocos alumnos, sus tasas no son confiables: 2026-1C.')).toBeInTheDocument();
+  });
+
+  it('showsNoDataNotesWhenNoCohortIsFlagged', async () => {
     mockRetention();
     renderPage();
 
-    expect(await screen.findAllByRole('button', { name: 'Ver como tabla' })).toHaveLength(2);
+    expect(await screen.findByText('Desertaron')).toBeInTheDocument();
+    expect(screen.queryByText(/importados del legajo anterior/)).not.toBeInTheDocument();
+  });
+
+  it('offersTheTableViewOfEachChart', async () => {
+    mockRetention({ cohorts: [cohortRetentionItem({ graduated: 5, averageMonthsToGraduation: 34.5 })] });
+    renderPage();
+
+    expect(await screen.findAllByRole('button', { name: 'Ver como tabla' })).toHaveLength(3);
+  });
+
+  it('showsTheAverageTimeToGraduation', async () => {
+    mockRetention({ cohorts: [cohortRetentionItem({ graduated: 5, averageMonthsToGraduation: 34.5 })] });
+    renderPage();
+
+    expect(await screen.findByText('34,5 meses')).toBeInTheDocument();
+  });
+
+  it('explainsThatThereAreNoGraduatesYet', async () => {
+    mockRetention();
+    renderPage();
+
+    expect(await screen.findByText('Todavía no hay egresados')).toBeInTheDocument();
   });
 
   it('filtersByProgramThroughTheUrl', async () => {

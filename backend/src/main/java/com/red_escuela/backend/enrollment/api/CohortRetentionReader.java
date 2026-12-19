@@ -31,6 +31,7 @@ public class CohortRetentionReader {
 
     private static CohortRetentionRowView toView(CohortRetentionRow row) {
         return new CohortRetentionRowView(row.getCohortId(), row.getCohortCode(), row.getProgramId(), row.getProgramName(),
-                row.getEnrolled(), row.getActive(), row.getGraduated(), row.getDroppedOut(), row.getOtherWithdrawn());
+                row.getEnrolled(), row.getActive(), row.getGraduated(), row.getDroppedOut(), row.getOtherWithdrawn(),
+                row.getAverageMonthsToGraduation(), Boolean.TRUE.equals(row.getIncludesImportedData()));
     }
 }

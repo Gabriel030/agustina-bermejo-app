@@ -1,4 +1,4 @@
-import { DoorOpen, UsersRound, Calculator, UserRoundCheck, PenLine, Megaphone, History, BadgeDollarSign, BellRing, BookMarked, BookOpen, CalendarCheck, CalendarClock, CalendarDays, CalendarRange, CheckCircle2, ClipboardCheck, ClipboardList, CreditCard, FileCheck2, FileChartColumn, FileSignature, FileText, GraduationCap, Home, LayoutGrid, Receipt, ShieldAlert, ShieldCheck, Tag, UserCog, UserPlus, Users, BarChart2, Puzzle, SlidersHorizontal, Wallet, ScrollText, Upload, ListOrdered, DatabaseBackup, KeyRound, Award, FileKey, MailPlus, MessageCircle, TriangleAlert, Contact, ListChecks, HandCoins, MessageSquareText } from 'lucide-react';
+import { DoorOpen, UsersRound, Calculator, UserRoundCheck, PenLine, Megaphone, History, BadgeDollarSign, BellRing, BookMarked, BookOpen, CalendarCheck, CalendarClock, CalendarDays, CalendarRange, CheckCircle2, ClipboardCheck, ClipboardList, CreditCard, FileCheck2, FileChartColumn, FileSignature, FileText, GraduationCap, Home, LayoutGrid, Receipt, ShieldAlert, ShieldCheck, Tag, UserCog, UserPlus, Users, BarChart2, Puzzle, SlidersHorizontal, Wallet, ScrollText, Upload, ListOrdered, DatabaseBackup, KeyRound, Award, FileKey, MailPlus, MessageCircle, TriangleAlert, Contact, ListChecks, HandCoins, MessageSquareText, Building2, Newspaper } from 'lucide-react';
 
 const inicio = { slug: 'inicio', label: 'Inicio', icon: Home };
 const alumnos = { slug: 'alumnos', label: 'Alumnos', icon: Users };
@@ -47,6 +47,7 @@ const invitations = { slug: 'invitaciones', label: 'Invitaciones', icon: MailPlu
 const audit = { slug: 'auditoria', label: 'Auditoría', icon: History };
 const permissions = { slug: 'permisos', label: 'Roles y permisos', icon: KeyRound };
 const backups = { slug: 'backups', label: 'Backups', icon: DatabaseBackup };
+const news = { slug: 'novedades', label: 'Novedades', icon: Newspaper };
 const approvals = { slug: 'aprobaciones', label: 'Aprobaciones', icon: CheckCircle2 };
 
 const administrativeMenu = [
@@ -90,6 +91,7 @@ const administrativeMenu = [
   { slug: 'feriados', label: 'Feriados', icon: CalendarDays },
   broadcasts,
   invitations,
+  news,
 ];
 
 export const ROLE_MENU = {
@@ -159,6 +161,7 @@ export const ROLE_MENU = {
     preceptorCoverage,
     { slug: 'ajustes-del-instituto', label: 'Ajustes del instituto', icon: SlidersHorizontal },
     { slug: 'whatsapp', label: 'WhatsApp', icon: MessageCircle },
+    news,
     { slug: 'importacion-inicial', label: 'Importación inicial', icon: Upload },
     audit,
     permissions,
@@ -180,7 +183,7 @@ export const ROLE_MENU = {
     aulas,
     periodos,
   ],
-  platform_admin: [{ ...inicio, hidden: true }, { slug: 'modulos', label: 'Módulos', icon: Puzzle }, { slug: 'primer-director', label: 'Primer director', icon: UserPlus }, audit, backups],
+  platform_admin: [{ ...inicio, hidden: true }, { slug: 'institutos', label: 'Institutos', icon: Building2 }, { slug: 'modulos', label: 'Módulos', icon: Puzzle }, { slug: 'primer-director', label: 'Primer director', icon: UserPlus }, audit, backups],
 };
 
 export function pagesFor(role) {
@@ -195,7 +198,7 @@ export function menuItemsFor(role) {
 
 const administrativeGroups = [
   { id: 'main', label: null, slugs: ['inicio'] },
-  { id: 'people', label: 'Personas', slugs: ['alumnos', 'personal', 'preceptores', 'invitaciones', 'comunicaciones'] },
+  { id: 'people', label: 'Personas', slugs: ['alumnos', 'personal', 'preceptores', 'invitaciones', 'comunicaciones', 'novedades'] },
   { id: 'enrollment', label: 'Inscripciones', slugs: ['solicitudes-de-ingreso', 'inscripciones/listas-de-espera'] },
   {
     id: 'crm',
@@ -320,7 +323,7 @@ const MENU_GROUPS = {
       ],
     },
     { id: 'graduation', label: 'Titulación', slugs: ['constancias', 'constancias-por-excepcion', 'egresos', 'plantilla-de-certificados', 'firmantes'] },
-    { id: 'institute', label: 'Instituto', slugs: ['ajustes-del-instituto', 'whatsapp', 'importacion-inicial', 'backups', 'auditoria', 'permisos'] },
+    { id: 'institute', label: 'Instituto', slugs: ['ajustes-del-instituto', 'whatsapp', 'novedades', 'importacion-inicial', 'backups', 'auditoria', 'permisos'] },
     { id: 'approvals', label: null, slugs: ['aprobaciones'] },
   ],
 };

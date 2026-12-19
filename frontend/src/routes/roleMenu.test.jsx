@@ -159,7 +159,7 @@ describe('role menu manifest', () => {
     const institute = groups.find((group) => group.id === 'institute');
     expect(institute.sections).toBeUndefined();
     expect(institute.items.map((item) => item.to.replace('/director/', ''))).toEqual([
-      'ajustes-del-instituto', 'whatsapp', 'importacion-inicial', 'backups', 'auditoria', 'permisos',
+      'ajustes-del-instituto', 'whatsapp', 'novedades', 'importacion-inicial', 'backups', 'auditoria', 'permisos',
     ]);
   });
 
@@ -251,7 +251,7 @@ describe('role menu manifest', () => {
       'Plantilla de certificados',
       'Firmantes',
     ]);
-    expect(groups.find((group) => group.id === 'people').items.map((item) => item.label)).toEqual(['Alumnos', 'Personal', 'Preceptores', 'Invitaciones', 'Comunicaciones']);
+    expect(groups.find((group) => group.id === 'people').items.map((item) => item.label)).toEqual(['Alumnos', 'Personal', 'Preceptores', 'Invitaciones', 'Comunicaciones', 'Novedades']);
   });
 
   it('keeps the exception certificates out of the subdirector and adds the permissions link last', () => {
@@ -322,6 +322,6 @@ describe('role menu manifest', () => {
   });
 
   it('hides the platform admin home from the menu', () => {
-    expect(menuItemsFor('platform_admin').map((item) => item.label)).toEqual(['Módulos', 'Primer director', 'Auditoría', 'Backups']);
+    expect(menuItemsFor('platform_admin').map((item) => item.label)).toEqual(['Institutos', 'Módulos', 'Primer director', 'Auditoría', 'Backups']);
   });
 });

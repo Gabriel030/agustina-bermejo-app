@@ -1,5 +1,6 @@
 package com.red_escuela.backend.platform.dto;
 
+import org.springframework.lang.Nullable;
 import com.red_escuela.backend.platform.domain.InstituteConnectionState;
 import com.red_escuela.backend.platform.domain.InstituteOverview;
 
@@ -10,8 +11,8 @@ public record InstituteOverviewResponse(
         Long id,
         String name,
         String webAddress,
-        String appVersion,
-        LocalDateTime lastSeenAt,
+        @Nullable String appVersion,
+        @Nullable LocalDateTime lastSeenAt,
         InstituteConnectionState connectionState,
         List<ReportedModuleResponse> modules,
         List<PendingFeatureChangeResponse> pendingChanges) {

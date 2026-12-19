@@ -1,5 +1,5 @@
 import { useSearchParams } from 'react-router-dom';
-import { GraduationCap, Lock, TriangleAlert, UserMinus, UsersRound } from 'lucide-react';
+import { GraduationCap, Hourglass, Lock, TriangleAlert, UserMinus, UsersRound } from 'lucide-react';
 import { PageContainer } from '@/components/PageContainer';
 import { Card } from '@/components/Card';
 import { EmptyState } from '@/components/EmptyState';
@@ -13,9 +13,12 @@ import { usePrograms } from '@/features/academic-structure';
 import { useCohortRetention } from '@/features/analytics/hooks/useCohortRetention';
 import {
   COHORT_RETENTION_OUTCOMES,
+  averageMonthsToGraduation,
+  cohortGraduationTimeRows,
   cohortOutcomeRows,
   cohortRetentionRows,
   cohortRetentionTotals,
+  formatMonths,
   formatRetention,
 } from '@/features/analytics/lib/cohortRetention';
 import { formatDecimal } from '@/lib/formatNumber';
@@ -85,7 +88,7 @@ function Totals({ cohorts, loading }) {
   const totals = cohortRetentionTotals(cohorts);
   const value = (content) => (loading ? <Skeleton className="h-8 w-20" /> : <span className="font-heading text-size-30 font-bold text-ink">{content}</span>);
   return (
-    <div className="grid gap-4 sm:grid-cols-3">
+    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
       <StatCard label="Retención" icon={UsersRound} hint="De todas las cohortes">
         {value(formatRetention(totals.retention))}
       </StatCard>
@@ -95,6 +98,25 @@ function Totals({ cohorts, loading }) {
       <StatCard label="Egresaron" icon={GraduationCap} hint="Inscripción completada">
         {value(formatDecimal(totals.graduated))}
       </StatCard>
+      <StatCard label="Tiempo a egreso" icon={Hourglass} hint="Promedio entre el alta y el egreso">
+        {value(formatMonths(averageMonthsToGraduation(cohorts)))}
+      </StatCard>
+    </div>
+  );
+}
+
+function DataNotes({ cohorts }) {
+  const importedCodes = cohorts.filter((cohort) => cohort.includesImportedData).map((cohort) => cohort.cohortCode);
+  const insufficientCodes = cohorts.filter((cohort) => cohort.insufficientData).map((cohort) => cohort.cohortCode);
+  if (importedCodes.length === 0 && insufficientCodes.length === 0) return null;
+  return (
+    <div className="flex flex-col gap-1">
+      {importedCodes.length > 0 && (
+        <p className="text-size-13 text-ink-faint">Incluyen alumnos importados del legajo anterior: {importedCodes.join(', ')}.</p>
+      )}
+      {insufficientCodes.length > 0 && (
+        <p className="text-size-13 text-ink-faint">Con pocos alumnos, sus tasas no son confiables: {insufficientCodes.join(', ')}.</p>
+      )}
     </div>
   );
 }
@@ -119,6 +141,7 @@ export function CohortRetentionPage() {
     <PageContainer title={PAGE_TITLE} description={PAGE_DESCRIPTION} titleHelp={PAGE_HELP}>
       <ProgramFilter value={programId ?? ALL_PROGRAMS} onChange={setProgram} />
       <Totals cohorts={cohorts} loading={retention.isLoading} />
+      <DataNotes cohorts={cohorts} />
       <h2 className="sr-only">Gráficos por cohorte</h2>
       <div className="grid items-start gap-4 lg:grid-cols-2">
         <TrendBarChart
@@ -146,6 +169,20 @@ export function CohortRetentionPage() {
           categoryLabel="Cohorte"
           loading={retention.isLoading}
           emptyTitle="Todavía no hay cohortes con alumnos"
+          height={260}
+        />
+        <TrendBarChart
+          title="Tiempo a egreso"
+          subtitle="Meses promedio entre el alta y el egreso"
+          info="Promedio de meses entre el alta en la carrera y el egreso de quienes egresaron. Solo aparecen las cohortes con egresados."
+          ariaLabel="Tiempo a egreso por cohorte"
+          data={cohortGraduationTimeRows(cohorts)}
+          series={[{ key: 'months', label: 'Meses promedio' }]}
+          unit="months"
+          categoryLabel="Cohorte"
+          valueLabels
+          loading={retention.isLoading}
+          emptyTitle="Todavía no hay egresados"
           height={260}
         />
       </div>

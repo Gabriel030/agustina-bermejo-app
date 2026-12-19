@@ -142,7 +142,7 @@ class PersonTransactionBoundaryIT extends AbstractIntegrationTest {
         Long personId = persistPersonAndAuthenticate();
         doAnswer(invocation -> {
             throw new IllegalStateException("document change failed");
-        }).when(ownDocumentChanger).changeDocument(any(), any(), any(), any());
+        }).when(ownDocumentChanger).changeDocument(any(), any(), any(), any(), any());
 
         UpdateOwnProfileRequest request = new UpdateOwnProfileRequest("otro.correo@example.com", "2222222", null,
                 "79990003", DocumentType.DNI, null, null, null, null, null, null, null, PASSWORD);

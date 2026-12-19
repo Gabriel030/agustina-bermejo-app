@@ -38,7 +38,7 @@ import org.springframework.transaction.support.TransactionTemplate;
 @SpringBootTest
 @ActiveProfiles("test")
 class DataImportGraduationsIT extends AbstractIntegrationTest {
-    private static final String PERSON_HEADER = "documentType,dni,firstName,lastName,role,sex,birthDate,email,phone,nationality,street,city,province,postalCode,legajo,registeredAt,status,withdrawalDate,guardianFirstName,guardianLastName,guardianDocumentType,guardianDni,guardianRelationship,guardianPhone,guardianEmail,emergencyContactFirstName,emergencyContactLastName,emergencyContactRelationship,emergencyContactPhone\n";
+    private static final String PERSON_HEADER = "documentType,dni,firstName,lastName,role,sex,birthDate,email,phone,nationality,street,city,province,postalCode,legacyFile,registeredAt,status,withdrawalDate,guardianFirstName,guardianLastName,guardianDocumentType,guardianDni,guardianRelationship,guardianPhone,guardianEmail,emergencyContactFirstName,emergencyContactLastName,emergencyContactRelationship,emergencyContactPhone\n";
     private static final String ENROLLMENT_HEADER = "documentType,dni,programName,enrollmentDate,status,completionDate,withdrawalDate,cohortYear,intake\n";
     private static final String GRADUATION_HEADER = "documentType,dni,programName,graduationDate,registryNumber,legacyTitleNumber\n";
     private static final List<String> SIDE_EFFECT_TABLES = List.of("notification", "notification_delivery",
