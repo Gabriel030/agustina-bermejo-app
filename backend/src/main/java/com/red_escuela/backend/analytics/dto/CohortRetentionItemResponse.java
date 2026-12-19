@@ -5,7 +5,7 @@ import com.red_escuela.backend.shared.domain.Percentage;
 import io.swagger.v3.oas.annotations.media.Schema;
 
 public record CohortRetentionItemResponse(long cohortId, String cohortCode, long programId, String programName, long enrolled,
-                                          long active, long graduated, long droppedOut, @Schema(description = "En desuso: siempre 0, toda baja registrada cuenta como deserción en droppedOut", deprecated = true) long otherWithdrawn,
+                                          long active, long graduated, long droppedOut,
                                           @Schema(requiredMode = Schema.RequiredMode.NOT_REQUIRED) @JsonInclude(JsonInclude.Include.NON_NULL) Percentage retentionPercent,
                                           @Schema(requiredMode = Schema.RequiredMode.NOT_REQUIRED, description = "Promedio de meses entre el alta y el egreso de quienes egresaron; se omite si nadie egresó")
                                           @JsonInclude(JsonInclude.Include.NON_NULL) Double averageMonthsToGraduation,

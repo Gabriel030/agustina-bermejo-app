@@ -4502,12 +4502,6 @@
             "format" : "double",
             "type" : "number"
           },
-          "otherWithdrawn" : {
-            "deprecated" : true,
-            "description" : "En desuso: siempre 0, toda baja registrada cuenta como deserción en droppedOut",
-            "format" : "int64",
-            "type" : "integer"
-          },
           "p25MonthsToGraduation" : {
             "description" : "Percentil 25 de meses entre el alta y el egreso; se omite si nadie egresó",
             "format" : "double",
@@ -4547,7 +4541,7 @@
             "type" : "integer"
           }
         },
-        "required" : [ "active", "cohortCode", "cohortId", "droppedOut", "enrolled", "graduated", "includesImportedData", "insufficientData", "otherWithdrawn", "programId", "programName", "reachedHalfway", "startedCoursework" ],
+        "required" : [ "active", "cohortCode", "cohortId", "droppedOut", "enrolled", "graduated", "includesImportedData", "insufficientData", "programId", "programName", "reachedHalfway", "startedCoursework" ],
         "type" : "object"
       },
       "CohortRetentionResponse" : {
@@ -25763,7 +25757,7 @@
     },
     "/analytics/cohort-retention" : {
       "get" : {
-        "description" : "Una fila por cohorte, de la más reciente a la más antigua. Cada inscripción a la carrera cae en un solo resultado: graduated (inscripción completada), droppedOut (deserción: baja registrada de la inscripción o del alumno por abandono, o inscripción activa sin cursar en los dos últimos períodos cerrados ni en uno vigente) o active. otherWithdrawn quedó en desuso y siempre vale 0: toda baja registrada cuenta como deserción. retentionPercent = (enrolled - droppedOut) / enrolled, en puntos; null si la cohorte no tiene inscripciones. includesImportedData indica que alguna inscripción pertenece a un alumno importado del legajo anterior; insufficientData, que la cohorte tiene menos de 10 inscripciones y sus tasas no son confiables.",
+        "description" : "Una fila por cohorte, de la más reciente a la más antigua. Cada inscripción a la carrera cae en un solo resultado: graduated (inscripción completada), droppedOut (deserción: baja registrada de la inscripción o del alumno por abandono, o inscripción activa sin cursar en los dos últimos períodos cerrados ni en uno vigente) o active. retentionPercent = (enrolled - droppedOut) / enrolled, en puntos; null si la cohorte no tiene inscripciones. includesImportedData indica que alguna inscripción pertenece a un alumno importado del legajo anterior; insufficientData, que la cohorte tiene menos de 10 inscripciones y sus tasas no son confiables.",
         "operationId" : "CohortRetentionAnalytics_readCohortRetention",
         "parameters" : [ {
           "in" : "query",

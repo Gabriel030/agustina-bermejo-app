@@ -77,7 +77,6 @@ public interface CohortRetentionRepository extends JpaRepository<ProgramEnrollme
                    count(*) filter (where classified.outcome = 'ACTIVE') as active,
                    count(*) filter (where classified.outcome = 'GRADUATED') as graduated,
                    count(*) filter (where classified.outcome = 'DROPPED_OUT') as droppedOut,
-                   count(*) filter (where classified.outcome = 'OTHER_WITHDRAWN') as otherWithdrawn,
                    cast(round(cast(avg(classified.months_to_graduation) as numeric), 1) as double precision) as averageMonthsToGraduation,
                    cast(round(cast(percentile_cont(0.5) within group (order by classified.months_to_graduation) as numeric), 1) as double precision) as medianMonthsToGraduation,
                    cast(round(cast(percentile_cont(0.25) within group (order by classified.months_to_graduation) as numeric), 1) as double precision) as p25MonthsToGraduation,
