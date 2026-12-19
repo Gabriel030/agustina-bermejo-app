@@ -25,6 +25,7 @@ public interface CohortRetentionRepository extends JpaRepository<ProgramEnrollme
                 select pe.id,
                        pe.program_cohort_id,
                        person.legacy_file is not null as imported,
+                       plan.total_years as planned_years,
                        case when pe.status = 'COMPLETED' and pe.enrollment_date is not null and pe.completion_date is not null
                             then extract(epoch from (pe.completion_date - pe.enrollment_date)) / 2629746.0 end as months_to_graduation,
                        case
@@ -49,6 +50,7 @@ public interface CohortRetentionRepository extends JpaRepository<ProgramEnrollme
                 join program_cohort cohort on cohort.id = pe.program_cohort_id
                 join student s on s.id = pe.student_id
                 join person on person.id = s.person_id
+                join curriculum_plan plan on plan.id = pe.plan_id
                 cross join window_start
                 where (cast(:programId as bigint) is null or pe.program_id = :programId)
             )
@@ -62,6 +64,10 @@ public interface CohortRetentionRepository extends JpaRepository<ProgramEnrollme
                    count(*) filter (where classified.outcome = 'DROPPED_OUT') as droppedOut,
                    count(*) filter (where classified.outcome = 'OTHER_WITHDRAWN') as otherWithdrawn,
                    cast(round(cast(avg(classified.months_to_graduation) as numeric), 1) as double precision) as averageMonthsToGraduation,
+                   cast(round(cast(percentile_cont(0.5) within group (order by classified.months_to_graduation) as numeric), 1) as double precision) as medianMonthsToGraduation,
+                   cast(round(cast(percentile_cont(0.25) within group (order by classified.months_to_graduation) as numeric), 1) as double precision) as p25MonthsToGraduation,
+                   cast(round(cast(percentile_cont(0.75) within group (order by classified.months_to_graduation) as numeric), 1) as double precision) as p75MonthsToGraduation,
+                   max(classified.planned_years) as plannedYears,
                    bool_or(classified.imported) as includesImportedData
             from classified
             join program_cohort cohort on cohort.id = classified.program_cohort_id

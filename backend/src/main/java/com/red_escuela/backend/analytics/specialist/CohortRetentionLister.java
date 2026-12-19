@@ -32,7 +32,8 @@ public class CohortRetentionLister {
     private static CohortRetentionItemResponse toItem(CohortRetentionRowView row) {
         return new CohortRetentionItemResponse(row.cohortId(), row.cohortCode(), row.programId(), row.programName(), row.enrolled(),
                 row.active(), row.graduated(), row.droppedOut(), row.otherWithdrawn(), retentionPercent(row),
-                row.averageMonthsToGraduation(), row.includesImportedData(), row.enrolled() < MINIMUM_ENROLLED_FOR_RATES);
+                row.averageMonthsToGraduation(), row.medianMonthsToGraduation(), row.p25MonthsToGraduation(),
+                row.p75MonthsToGraduation(), row.plannedYears(), row.includesImportedData(), row.enrolled() < MINIMUM_ENROLLED_FOR_RATES);
     }
 
     private static Percentage retentionPercent(CohortRetentionRowView row) {
