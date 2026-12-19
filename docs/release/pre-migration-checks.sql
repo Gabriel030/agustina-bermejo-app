@@ -372,7 +372,8 @@ begin
       ('term', 'enrollment_override', array['CLOSED', 'OPEN']),
       ('term', 'status', array['ACTIVE', 'DELETED', 'INACTIVE']),
       ('verifiable_document', 'document_type', array['APPROVED_SUBJECTS_CERTIFICATE', 'EXAM_CERTIFICATE', 'EXAM_REGISTRATION_CERTIFICATE', 'GRADUATION_CERTIFICATE', 'INTERMEDIATE_TITLE_CERTIFICATE', 'REGULAR_STUDENT_CERTIFICATE']),
-      ('whatsapp_template_mapping', 'status', array['APPROVED', 'PENDING', 'REJECTED'])
+      ('whatsapp_template_mapping', 'status', array['APPROVED', 'PENDING', 'REJECTED']),
+      ('whatsapp_template_mapping', 'template_usage', array['ACADEMIC', 'ADMISSION', 'COLLECTIONS', 'INSTITUTIONAL'])
     ) as t(tbl, col, allowed)
   loop
     if to_regclass(spec.tbl) is null or not exists (

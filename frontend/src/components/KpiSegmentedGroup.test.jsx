@@ -49,11 +49,32 @@ describe('KpiSegmentedGroup', () => {
     expect(indicator.className).not.toMatch(/transition-all/);
   });
 
-  it('spans the last odd chip across both mobile columns so it is not orphaned', () => {
+  it('keeps up to three segments in a single row on mobile', () => {
+    render(<Harness />);
+
+    const className = screen.getByRole('group', { name: 'Filtrar por estado' }).className;
+    expect(className).toContain('grid-flow-col');
+    expect(className).toContain('max-sm:has-[>button:nth-of-type(4)]:grid-flow-row');
+    expect(className).toContain('max-sm:has-[>button:nth-of-type(4)]:grid-cols-2');
+  });
+
+  it('spans the last odd chip across both columns only when there are four or more segments', () => {
     render(<Harness />);
 
     expect(screen.getByRole('group', { name: 'Filtrar por estado' }).className).toContain(
-      'max-sm:[&>button:last-of-type:nth-of-type(odd)]:col-span-2',
+      'max-sm:has-[>button:nth-of-type(4)]:[&>button:last-of-type:nth-of-type(odd)]:col-span-2',
     );
+  });
+
+  it('lets the labels wrap so three long segments still fit in one row', () => {
+    render(<Harness />);
+
+    expect(screen.getByRole('group', { name: 'Filtrar por estado' }).className).toContain('max-sm:[&>button>span]:whitespace-normal');
+  });
+
+  it('lets the row scroll sideways instead of overlapping segments when the labels do not fit', () => {
+    render(<Harness />);
+
+    expect(screen.getByRole('group', { name: 'Filtrar por estado' }).className).toContain('max-sm:overflow-x-auto');
   });
 });

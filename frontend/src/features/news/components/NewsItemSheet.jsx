@@ -7,19 +7,22 @@ import { Textarea } from '@/components/ui/textarea';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import ConfirmActionDialog from '@/components/ConfirmActionDialog';
 import { HeroSlider } from '@/components/HeroSlider';
+import { Notice } from '@/components/Notice';
 import { FormField } from '@/features/academic-structure/components/FormField';
 import { describeError } from '@/api/describeError';
 import { NewsSlide } from '@/features/news/components/NewsCarousel';
-import { useCreateNewsItem, useDeleteNewsItem, useUpdateNewsItem } from '@/features/news/hooks/useNewsItems';
+import { useCreateNewsItem, useDeleteNewsItem, usePublishNewsItem, useUpdateNewsItem } from '@/features/news/hooks/useNewsItems';
 import {
   BODY_MAX_LENGTH,
   LINK_MAX_LENGTH,
   TITLE_MAX_LENGTH,
   draftOf,
   emptyDraft,
+  deleteImpactOf,
   isDraftChanged,
   previewItemOf,
   saveBodyOf,
+  savedErrorOf,
   validateDraft,
 } from '@/features/news/lib/newsItems';
 
@@ -39,28 +42,40 @@ function NewsItemForm({ item, onClose }) {
   const create = useCreateNewsItem();
   const update = useUpdateNewsItem();
   const remove = useDeleteNewsItem();
+  const publish = usePublishNewsItem();
+  const [saveError, setSaveError] = useState(null);
   const errors = submitted ? validateDraft(draft) : {};
   const fieldId = `news-item-${item?.id ?? 'new'}`;
-  const saving = create.isPending || update.isPending;
+  const saving = create.isPending || update.isPending || publish.isPending;
+  const canPublish = item?.status !== 'PUBLISHED';
 
   function patch(change) {
     setDraft((current) => ({ ...current, ...change }));
   }
 
-  async function save() {
+  async function save(andPublish = false) {
     setSubmitted(true);
+    setSaveError(null);
     if (Object.keys(validateDraft(draft)).length > 0) return;
+    let saved;
     try {
-      if (isNew) {
-        await create.mutateAsync(saveBodyOf(draft));
-        toast.success('Novedad guardada como borrador.');
-      } else {
-        await update.mutateAsync({ id: item.id, body: saveBodyOf(draft) });
-        toast.success('Cambios guardados.');
-      }
+      saved = isNew ? await create.mutateAsync(saveBodyOf(draft)) : await update.mutateAsync({ id: item.id, body: saveBodyOf(draft) });
+    } catch (error) {
+      setSaveError(savedErrorOf(error, describeError));
+      return;
+    }
+    if (!andPublish) {
+      toast.success(isNew ? 'Novedad guardada como borrador.' : 'Cambios guardados.');
+      onClose();
+      return;
+    }
+    try {
+      await publish.mutateAsync(saved?.id ?? item.id);
+      toast.success('Novedad publicada.');
       onClose();
     } catch (error) {
-      toast.error(describeError(error).message);
+      toast.error(`Se guardó como borrador, pero no se pudo publicar. ${describeError(error).message}`);
+      onClose();
     }
   }
 
@@ -77,6 +92,18 @@ function NewsItemForm({ item, onClose }) {
 
   return (
     <div className="flex flex-col gap-5 px-1 pb-2 pt-3">
+      {saveError && (
+        <Notice tone="danger" role="alert" title="No se pudo guardar. Tu texto sigue acá.">
+          {saveError.message}
+          {saveError.details.length > 0 && (
+            <ul className="mt-1 list-disc pl-5">
+              {saveError.details.map((detail) => (
+                <li key={detail}>{detail}</li>
+              ))}
+            </ul>
+          )}
+        </Notice>
+      )}
       <FormField id={`${fieldId}-title`} label="Título" plainLabel error={errors.title}>
         <Input
           id={`${fieldId}-title`}
@@ -133,9 +160,14 @@ function NewsItemForm({ item, onClose }) {
 
       <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
         <div className="flex flex-wrap gap-2">
-          <Button type="button" variant="primary" loading={saving} disabled={!isDraftChanged(draft, item)} onClick={save}>
+          <Button type="button" variant={canPublish ? 'outline' : 'primary'} loading={saving} disabled={!isDraftChanged(draft, item)} onClick={() => save(false)}>
             {isNew ? 'Guardar borrador' : 'Guardar cambios'}
           </Button>
+          {canPublish && (
+            <Button type="button" variant="primary" disabled={saving} onClick={() => save(true)}>
+              Guardar y publicar
+            </Button>
+          )}
           <Button type="button" variant="outline" disabled={saving} onClick={onClose}>
             Cancelar
           </Button>
@@ -153,11 +185,7 @@ function NewsItemForm({ item, onClose }) {
           open={deleting}
           onOpenChange={setDeleting}
           title="Eliminar novedad"
-          description={
-            item.status === 'PUBLISHED'
-              ? `«${item.title}» está publicada: el alumnado deja de verla. Esta acción no se puede deshacer.`
-              : `«${item.title}» se elimina para siempre. Esta acción no se puede deshacer.`
-          }
+          description={deleteImpactOf(item)}
           confirmLabel="Eliminar novedad"
           pending={remove.isPending}
           onConfirm={confirmDelete}
