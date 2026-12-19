@@ -1,4 +1,12 @@
 groups:
+  - name: agustina-bermejo-heartbeat
+    rules:
+      - alert: Watchdog
+        expr: vector(1)
+        labels: {severity: none}
+        annotations:
+          summary: "Latido: esta alerta siempre esta activa. Si el monitor externo deja de recibirla, Prometheus o Alertmanager o el servidor estan caidos"
+
   - name: agustina-bermejo
     rules:
       - alert: BackendDown
