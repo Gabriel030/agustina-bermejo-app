@@ -573,4 +573,8 @@ export const DOMAIN_ERROR_MESSAGES = {
   DISCOUNT_BUDGET_EXCEPTION_REASON_REQUIRED: 'Indicá el motivo de la excepción.',
   DISCOUNT_BUDGET_ENTRY_EXCEEDS_HELD: 'El monto supera lo que está retenido en el presupuesto.',
   DISCOUNT_BUDGET_ENTRY_AMOUNT_INVALID: 'El monto debe ser mayor a cero.',
+  MIRROR_MARKING_UNAVAILABLE: 'La marca de pago por fuera no está disponible con la facturación completa.',
+  MIRROR_PAYER_ENROLLMENT_NOT_FOUND: 'No encontramos esa carrera para el alumno.',
+  MIRROR_PAYER_NOT_FOUND: 'No encontramos la marca de pago por fuera.',
+  MIRROR_PAYER_STUDENT_NOT_FOUND: 'No encontramos al alumno con ese documento.',
 };
