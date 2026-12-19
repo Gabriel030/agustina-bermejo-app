@@ -19,7 +19,7 @@ public class RequestProgramEnrollmentApplicationService implements RequestProgra
 
     @Override
     public ProgramEnrollmentApplication request(RequestProgramEnrollmentApplicationCommand command) {
-        verifiedEmailRequirement.requireForCurrentPerson();
+        verifiedEmailRequirement.requireForPerson(command.student().getPerson());
         return applicationRegistrar.register(command.student(), command.programId(), command.cohortId());
     }
 }
