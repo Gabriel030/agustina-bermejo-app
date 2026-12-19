@@ -46,7 +46,7 @@ describe('pilot screens accessibility (jsdom does not measure color contrast, co
       </Routes>,
       { route: '/alumno/inicio' },
     );
-    expect(await screen.findByText('Todavía no hay novedades')).toBeInTheDocument();
+    expect(await screen.findByText('Todavía no hay avisos')).toBeInTheDocument();
     expect(await axe(container)).toHaveNoViolations();
   });
 

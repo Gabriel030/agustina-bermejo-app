@@ -30,6 +30,7 @@ describe('feature routes', () => {
         'identity',
         'informative-sessions',
         'institution',
+        'news',
         'notifications',
         'permissions',
         'platform',
