@@ -11,6 +11,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useInstitutes } from '@/features/platform/hooks/useInstitutes';
 import { InstituteModulesTab } from '@/features/platform/components/InstituteModulesTab';
 import { InstituteHistoryTab } from '@/features/platform/components/InstituteHistoryTab';
+import { InstituteCredentialTab } from '@/features/platform/components/InstituteCredentialTab';
 import { InstituteFeatureDialog } from '@/features/platform/components/InstituteFeatureDialog';
 import { connectionOf, lastSeenText, moduleRowsOf } from '@/features/platform/lib/instituteView';
 
@@ -53,12 +54,16 @@ export function InstitutoDetalle() {
         <TabsList variant="line">
           <TabsTrigger value="modules">Módulos</TabsTrigger>
           <TabsTrigger value="history">Historial</TabsTrigger>
+          <TabsTrigger value="credential">Credencial</TabsTrigger>
         </TabsList>
         <TabsContent value="modules" className="pt-4">
           <InstituteModulesTab rows={moduleRowsOf(institute)} onToggle={(code, enabled) => setChange({ code, enabled })} />
         </TabsContent>
         <TabsContent value="history" className="pt-4">
           <InstituteHistoryTab instituteId={institute.id} />
+        </TabsContent>
+        <TabsContent value="credential" className="pt-4">
+          <InstituteCredentialTab institute={institute} />
         </TabsContent>
       </Tabs>
       <InstituteFeatureDialog instituteId={institute.id} change={change} onClose={() => setChange(null)} />

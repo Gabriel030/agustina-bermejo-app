@@ -285,7 +285,7 @@ export function Registrarse() {
           </Button>
 
           <div className="-mt-1 text-center text-size-12 text-ink-faint">
-            Al crear tu cuenta entrás directo — todavía no hay verificación de email.
+            Al crear tu cuenta entrás directo. Te enviamos un enlace para verificar tu email: lo necesitás para reservar charlas o pedir una carrera.
           </div>
         </form>
 
