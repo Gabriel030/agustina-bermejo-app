@@ -22,10 +22,10 @@ function mockStudent({ obligations, exemptions = [], courses = [], discounts = [
 }
 
 describe('FinancieroTab', () => {
-  it('stays as coming soon for roles that cannot grant exemptions', () => {
+  it('stays as coming soon for roles that cannot grant exemptions', async () => {
     renderWithProviders(<FinancieroTab studentId={9} />);
 
-    expect(screen.getByText('Disponible próximamente')).toBeInTheDocument();
+    expect(await screen.findByText('Disponible próximamente')).toBeInTheDocument();
   });
 
   it('requires a reason of at least 10 characters and posts the exemption with the fee identity', async () => {
