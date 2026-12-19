@@ -249,7 +249,7 @@ export function AlumnoInicio() {
               <div className="flex items-center gap-2">
                 <h2 id="student-news-title" className="flex items-center gap-2 font-heading text-size-15 font-semibold text-ink">
                   <Bell className="h-4 w-4" aria-hidden="true" />
-                  Novedades
+                  Avisos
                 </h2>
                 <StaleStamp dataUpdatedAt={novedadesActualizadas} isFetching={actualizandoNovedades} isError={errorNovedades} hasData={novedadesRaw !== undefined} />
               </div>
@@ -262,16 +262,16 @@ export function AlumnoInicio() {
             )}
             {cargandoNovedades ? (
               <div className="flex flex-col gap-2" role="status" aria-busy="true">
-                <span className="sr-only">Cargando novedades</span>
+                <span className="sr-only">Cargando avisos</span>
                 <Skeleton className="h-16 w-full" />
                 <Skeleton className="h-16 w-full" />
               </div>
             ) : errorNovedades ? (
-              <LoadErrorState bare distinguishForbidden error={errorDeNovedades} resource="las novedades" onRetry={refetchNovedades} />
+              <LoadErrorState bare distinguishForbidden error={errorDeNovedades} resource="los avisos" onRetry={refetchNovedades} />
             ) : novedades.length === 0 ? (
               <EmptyState
                 icon={Bell}
-                title="Todavía no hay novedades"
+                title="Todavía no hay avisos"
                 description="Acá vas a ver avisos de tus docentes y recordatorios de tu institución."
               />
             ) : (

@@ -25,6 +25,7 @@ Punto de entrada: [README.md](../README.md) (qué es, cómo levantarlo) y [CLAUD
 | [specs.md](context/specs.md) | Dónde viven las specs y el roadmap (Obsidian) | vigente |
 | [cell.md](context/cell.md) | Célula de agentes: roles, arranque de sesiones, flujo de un ticket, local vs nube | vigente |
 | [criterio-agentes.md](context/criterio-agentes.md) | Trabajo autónomo de agentes y sesiones en la nube: qué se decide solo, cuándo y cómo se pregunta | vigente |
+| [epic-closure-2026-12-19.md](context/epic-closure-2026-12-19.md) | Cierre de épicas viejas (E2, E3, E5, E17, E19, E21 a E24, E26, E27, E52): evidencia, faltantes por tipo y paquetes lanzables | vigente |
 | [cell/decisions.md](cell/decisions.md) | Registro de decisiones de la célula: pendientes para Gabriel y resueltas (lo lee el hook de inicio de sesión) | vigente |
 | [plans/TEMPLATE.md](cell/plans/TEMPLATE.md) | Plantilla de plan de la célula (`docs/cell/plans/<ticket>.md`) | vigente |
 | [handoffs/1643-P7.md](cell/handoffs/1643-P7.md) | Handoff de E34-B P7: hallazgos pendientes de la revisión independiente | vigente |
@@ -74,6 +75,7 @@ Punto de entrada: [README.md](../README.md) (qué es, cómo levantarlo) y [CLAUD
 | [release/institution-sms-credential.md](release/institution-sms-credential.md) | Qué hacer si `institution.sms_password` tenía una credencial cargada antes de V214 | vigente |
 | [release/permission-modes-runbook.md](release/permission-modes-runbook.md) | La grilla de permisos como única fuente: fin de los modos LEGACY/SHADOW/ENFORCE, migraciones irreversibles V528 y V536 y notas por módulo | vigente |
 | [deploy/README.md](deploy/README.md) | Runbook de despliegue de producción: primer despliegue, actualización con migraciones, rollback, secretos y logs | vigente |
+| [deploy/dossier-instalacion-pc-servidor.md](deploy/dossier-instalacion-pc-servidor.md) | Checklist de instalación en la PC servidor (producción real, red local o dominio, Brevo, instalación sin tag, primer Director, copia y restauración de prueba, rollback), con cada comando marcado verificado o no verificado | vigente |
 | [deploy/local-con-dominio-y-seed.md](deploy/local-con-dominio-y-seed.md) | Runbook para levantar local con dominio (`escuela.localhost`) y datos demo sembrados: variables, Flyway V1 a V484, seed, qué se ejecutó y qué no, y qué depende de Gabriel | vigente |
 | [security/plan-produccion.md](security/plan-produccion.md) | Seguridad de producción (Épica 29, bloque G): diagnóstico de sesión, CSP, auditoría y matriz de autorización; planes de cookie HttpOnly, CSP con nonce y audit log | vigente |
 | [security/csp-estilos-inventario.md](security/csp-estilos-inventario.md) | Inventario de estilos inline para una CSP estricta (#919): política actual del Caddyfile, orígenes de `style` con conteos reproducibles, qué librerías inyectan `<style>` y propuesta de etapas | vigente |
@@ -131,6 +133,7 @@ El resto de la carpeta son artefactos generados, sin documento `.md`: `component
 | [billing/decision-registry.md](billing/decision-registry.md) | Registro de decisiones D-xxx; entrada obligatoria de specs y tests de billing | vigente (lo valida `BillingDecisionRegistryTest`) |
 | [billing/policy-catalog.md](billing/policy-catalog.md) | Catálogo de validaciones de facturación | generado (`PolicyCatalogTest`) |
 | [billing/mutation-exclusions.md](billing/mutation-exclusions.md) | Mutantes equivalentes excluidos de PIT | vigente |
+| [billing/saga-and-reversibility-audit.md](billing/saga-and-reversibility-audit.md) | Auditoría de sagas y reversibilidad de billing: inventario, matriz de reversas, brechas, plan y decisiones del dueño (E58 A) | vigente |
 | [billing/mirror-mode-endpoint-classification.md](billing/mirror-mode-endpoint-classification.md) | Qué endpoints de billing sirven en MIRROR (lecturas) y cuáles solo en FULL (escrituras) | vigente (lo valida `BillingEndpointModeClassificationTest`) |
 
 ## API (`docs/api/`)

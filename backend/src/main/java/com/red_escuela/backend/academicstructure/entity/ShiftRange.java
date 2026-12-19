@@ -30,10 +30,18 @@ public class ShiftRange {
     @Column(name = "end_time", nullable = false)
     private LocalTime endTime;
 
+    @Column(name = "active", nullable = false)
+    private boolean active = true;
+
     public ShiftRange(SectionShift shift, LocalTime startTime, LocalTime endTime) {
+        this(shift, startTime, endTime, true);
+    }
+
+    public ShiftRange(SectionShift shift, LocalTime startTime, LocalTime endTime, boolean active) {
         this.shift = shift;
         this.startTime = startTime;
         this.endTime = endTime;
+        this.active = active;
     }
 
     public boolean contains(LocalTime start, LocalTime end) {

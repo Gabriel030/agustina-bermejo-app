@@ -19,11 +19,14 @@ import org.springframework.stereotype.Component;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.UncheckedIOException;
+import java.nio.charset.StandardCharsets;
 import java.util.List;
+import java.util.stream.Collectors;
 
 @Component
 public class ExportFileWriter {
 
+    private static final String CSV_BOM = "\uFEFF";
     private static final float PDF_MARGIN = 30;
     private static final float PDF_ROW_HEIGHT = 13;
     private static final float PDF_CELL_PADDING = 3;
@@ -37,7 +40,26 @@ public class ExportFileWriter {
     private static final float PDF_SIGNATURE_IMAGE_HEIGHT = 40;
 
     public byte[] write(ExportTable table, ExportFormat format) {
-        return format == ExportFormat.XLSX ? writeXlsx(table) : writePdf(table);
+        return switch (format) {
+            case XLSX -> writeXlsx(table);
+            case PDF -> writePdf(table);
+            case CSV -> writeCsv(table);
+        };
+    }
+
+    private byte[] writeCsv(ExportTable table) {
+        StringBuilder csv = new StringBuilder(CSV_BOM);
+        appendCsvRow(csv, table.headers());
+        table.rows().forEach(row -> appendCsvRow(csv, row));
+        return csv.toString().getBytes(StandardCharsets.UTF_8);
+    }
+
+    private void appendCsvRow(StringBuilder csv, List<String> values) {
+        csv.append(values.stream().map(ExportFileWriter::csvCell).collect(Collectors.joining(","))).append("\r\n");
+    }
+
+    private static String csvCell(String value) {
+        return "\"" + FormulaNeutralizer.neutralize(value).replace("\"", "\"\"") + "\"";
     }
 
     private byte[] writeXlsx(ExportTable table) {

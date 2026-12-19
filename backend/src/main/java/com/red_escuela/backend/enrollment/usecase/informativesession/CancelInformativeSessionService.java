@@ -14,7 +14,7 @@ public class CancelInformativeSessionService implements CancelInformativeSession
     }
 
     @Override
-    public InformativeSessionResponse cancel(Long sessionId) {
-        return cancelInformativeSessionTransaction.cancel(sessionId);
+    public InformativeSessionResponse cancel(CancelInformativeSessionCommand command) {
+        return cancelInformativeSessionTransaction.cancel(command.sessionId(), command.reason());
     }
 }

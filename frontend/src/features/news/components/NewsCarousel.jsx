@@ -26,7 +26,7 @@ function NewsLink({ item }) {
   );
 }
 
-function NewsSlide({ item }) {
+export function NewsSlide({ item }) {
   return (
     <div className="flex min-w-0 flex-col items-start gap-2.5">
       <span className="inline-flex items-center gap-1.5 text-size-12 font-bold tracking-wider text-accent-ink uppercase">

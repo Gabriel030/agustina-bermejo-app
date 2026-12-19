@@ -54,11 +54,11 @@ function montar(route = '/alumno/inicio') {
   );
 }
 
-describe('AlumnoInicio — Novedades', () => {
+describe('AlumnoInicio — Avisos', () => {
   it('muestra EmptyState cuando no hay avisos', async () => {
     mockearBase([]);
     montar();
-    expect(await screen.findByText('Todavía no hay novedades')).toBeInTheDocument();
+    expect(await screen.findByText('Todavía no hay avisos')).toBeInTheDocument();
   });
 
   it('renderiza los avisos ordenados por fecha descendente', async () => {
