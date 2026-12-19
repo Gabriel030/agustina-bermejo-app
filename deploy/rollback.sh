@@ -8,7 +8,7 @@ repo_root="$(cd "$script_dir/.." && pwd)"
 
 usage() {
   cat <<'USAGE'
-Uso: deploy/rollback.sh <tag-anterior> [--restore <copia.dump> [--accept-drop-database]] [--env-file deploy/.env] [--dry-run]
+Uso: deploy/rollback.sh <tag-o-sha-anterior> [--restore <copia.dump> [--accept-drop-database]] [--env-file deploy/.env] [--dry-run]
 
 Sin --restore: vuelve solo el código a la imagen del tag anterior, sin reconstruir (las imágenes
 de cada versión siguen en el servidor).
@@ -53,7 +53,7 @@ umask 077
 say "== Prechequeos =="
 check_docker
 check_env_file
-git rev-parse -q --verify "refs/tags/${tag}^{commit}" >/dev/null || die "El tag $tag no existe en git."
+release_ref="$(resolve_release_ref "$tag")" || die "El tag $tag no existe en git (tampoco es el SHA de un commit)."
 check_clean_tree
 if [ -n "$restore_file" ]; then
   [ -f "$restore_file" ] || die "No existe la copia $restore_file."
@@ -114,7 +114,7 @@ if [ -n "$restore_file" ]; then
 fi
 
 say "== Vuelta del código a $tag =="
-switch_to_version "refs/tags/$tag" "$tag" || die "No se pudo volver el código a $tag (ver los mensajes de arriba)."
+switch_to_version "$release_ref" "$tag" || die "No se pudo volver el código a $tag (ver los mensajes de arriba)."
 if [ "$DRY_RUN" = false ]; then
   wait_until_healthy || die "Se volvió a $tag pero los servicios no quedaron sanos: mirar 'docker compose logs --tail=100 backend caddy'."
 fi

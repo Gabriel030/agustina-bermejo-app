@@ -271,6 +271,26 @@ irreversibles hacia atrás, por eso se hace copia antes.
 Las imágenes se construyen siempre en el servidor (arquitectura `amd64` probable), nunca se copian
 de otra máquina; en una Mac con Apple Silicon saldrían `arm64`.
 
+## Modo mantenimiento
+
+Para que los usuarios vean un aviso (y no errores) mientras se despliega o se repara algo:
+
+```bash
+deploy/maintenance.sh on --message "Volvemos a las 18:00"   # prende; el mensaje es opcional
+deploy/maintenance.sh status                                  # PRENDIDO/APAGADO y mensaje
+deploy/maintenance.sh off                                     # apaga
+```
+
+- **No reinicia nada**: Caddy mira en cada pedido si existe el archivo `ON` en `MAINTENANCE_DIR` (por defecto `deploy/maintenance/`, montada solo-lectura en el contenedor de Caddy).
+- **Qué ve el usuario**: una página «Estamos actualizando el sistema» (HTTP 503, con `Retry-After` y sin caché) y, en la app ya abierta, el aviso «El sistema está en mantenimiento» en lugar de errores. La API responde 503 con `{"code":"MAINTENANCE_MODE"}`.
+- **Siempre pasan**: `/healthz`, `/api/actuator/health*` (smoke y monitoreo) y las IP de `MAINTENANCE_BYPASS_IPS` (VPN `100.64.0.0/10`, el propio servidor y la red de Docker), para que quien administra pruebe mientras los demás ven el aviso.
+- `deploy.sh` y `rollback.sh` lo prenden al empezar, lo apagan **solo** si todo terminó bien con el smoke en verde, respetan un mantenimiento que ya prendió el operador y, si fallan, lo dejan **prendido** e imprimen cómo apagarlo.
+- Si la PC está caída no hay página que mostrar: ver el [dossier, sección 14](dossier-instalacion-pc-servidor.md#14-mantenimiento-y-qué-pasa-si-la-pc-cae).
+
+## Operación remota, SHA instalado y monitoreo
+
+El flujo remoto (Tailscale + SSH, Claude Code en el servidor, cómo no quedar afuera), la instalación **sin tag** (desplegar por SHA: `deploy/deploy.sh <sha>`, que ahora acepta un SHA además de un tag), el monitoreo solo por la VPN y el checklist de variables de la primera instalación están en el [dossier de instalación](dossier-instalacion-pc-servidor.md), secciones 7 y 12 a 17. Este runbook no los repite.
+
 ## Prueba posterior al despliegue
 
 `deploy/smoke.sh` confirma, contra la URL pública, que la app responde y que las migraciones

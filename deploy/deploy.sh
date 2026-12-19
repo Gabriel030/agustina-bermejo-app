@@ -8,9 +8,9 @@ repo_root="$(cd "$script_dir/.." && pwd)"
 
 usage() {
   cat <<'USAGE'
-Uso: deploy/deploy.sh <tag> [--env-file deploy/.env] [--accept-destructive] [--yes] [--dry-run]
+Uso: deploy/deploy.sh <tag-o-sha> [--env-file deploy/.env] [--accept-destructive] [--yes] [--dry-run]
 
-Despliega el tag indicado en ESTE servidor (se corre en el servidor, desde el checkout del repo).
+Despliega el tag (o el SHA de un commit, de 7 a 40 caracteres hexadecimales) en ESTE servidor; APP_VERSION en el .env debe ser igual al valor pasado (se corre en el servidor, desde el checkout del repo).
 Variables:
   BACKUP_DIR              obligatoria: directorio existente, fuera del volumen de Docker
   SMOKE_BASE_URL          URL pública para la prueba posterior (por defecto https://<SITE_ADDRESS>)
@@ -124,7 +124,7 @@ if [ "$DRY_RUN" = true ]; then
 else
   git fetch --tags --quiet || die "No se pudieron traer los tags de git (git fetch --tags)."
 fi
-git rev-parse -q --verify "refs/tags/${tag}^{commit}" >/dev/null || die "El tag $tag no existe en git."
+release_ref="$(resolve_release_ref "$tag")" || die "El tag $tag no existe en git (tampoco es el SHA de un commit)."
 check_clean_tree
 env_version="$(read_env_value APP_VERSION)"
 if [ "$env_version" != "$tag" ]; then
@@ -169,7 +169,7 @@ else
         pending="$pending $file"
       fi
     fi
-  done < <(git ls-tree -r --name-only "refs/tags/$tag" -- "$MIGRATIONS_PATH" | sort -V)
+  done < <(git ls-tree -r --name-only "$release_ref" -- "$MIGRATIONS_PATH" | sort -V)
   if [ "$version_before" -gt "$tag_max_version" ]; then
     die "El tag $tag es más viejo que la base: la base está en V$version_before y el tag trae hasta V$tag_max_version. Para volver atrás usar deploy/rollback.sh."
   fi
@@ -204,7 +204,7 @@ else
   say "Migraciones nuevas que correrán al arrancar:"
   for file in $pending; do say "  - $file"; done
   checks_failed=false
-  git show "refs/tags/$tag:$CHECKS_PATH" \
+  git show "$release_ref:$CHECKS_PATH" \
     | compose exec -T postgres sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -X -q' > "$checks_output" 2>&1 \
     || checks_failed=true
   say "Salida del diagnóstico guardada en $checks_output (guardarla antes del release; V528 es IRREVERSIBLE)."
@@ -226,7 +226,7 @@ fi
 
 say "== 5/6 Cambio de versión =="
 phase="switching"
-run_step git checkout --quiet "refs/tags/$tag"
+run_step git checkout --quiet "$release_ref"
 git_sha="$(git rev-parse --short HEAD)"
 build_time="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
 APP_VERSION="$tag" GIT_SHA="$git_sha" BUILD_TIME="$build_time" run_step compose build

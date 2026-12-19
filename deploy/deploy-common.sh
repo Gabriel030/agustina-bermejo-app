@@ -101,6 +101,17 @@ image_for() {
   fi
 }
 
+resolve_release_ref() {
+  local name="$1"
+  if git rev-parse -q --verify "refs/tags/${name}^{commit}" >/dev/null; then
+    printf 'refs/tags/%s' "$name"
+  elif [[ "$name" =~ ^[0-9a-f]{7,40}$ ]] && git rev-parse -q --verify "${name}^{commit}" >/dev/null; then
+    printf '%s' "$name"
+  else
+    return 1
+  fi
+}
+
 check_images_exist() {
   local version="$1" service image missing=""
   for service in backend frontend; do

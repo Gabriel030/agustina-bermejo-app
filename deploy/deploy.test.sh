@@ -31,7 +31,8 @@ case "$1" in
   rev-parse)
     case "$*" in
       *--git-dir*) echo .git ;;
-      *--verify*) [ "$STUB_TAG_EXISTS" = 1 ] && exit 0 || exit 1 ;;
+      *--verify*refs/tags/*) [ "$STUB_TAG_EXISTS" = 1 ] && exit 0 || exit 1 ;;
+      *--verify*) [ "$STUB_SHA_EXISTS" = 1 ] && exit 0 || exit 1 ;;
       *--short*) echo abc1234 ;;
       *) echo 0123456789abcdef ;;
     esac ;;
@@ -104,7 +105,7 @@ new_scenario() {
   export DEPLOY_POLL_SECONDS=0
   export DEPLOY_SMOKE_CMD="$scenario/bin/smoke"
   export SMOKE_BASE_URL=""
-  export STUB_TAG_EXISTS=1 STUB_TREE_DIRTY=0 STUB_DB_VERSION=5 STUB_NEW_VERSION=6
+  export STUB_SHA_EXISTS=0 STUB_TAG_EXISTS=1 STUB_TREE_DIRTY=0 STUB_DB_VERSION=5 STUB_NEW_VERSION=6
   export STUB_DUMP_CONTENT="dump-bytes" STUB_DUMP_RC=0 STUB_HEALTH=healthy
   export STUB_SMOKE_RC=0 STUB_MIGRATE=0
   export STUB_RUNNING_IMAGE="agustina-bermejo-backend:v1.0.0" STUB_MISSING_IMAGE="" STUB_FAIL_CHECKOUT_REF=""
@@ -159,6 +160,16 @@ expect "happy path leaves a non-empty backup" '[ -s "$(ls "$BACKUP_DIR"/*.dump |
 expect "happy path saves the pre-migration diagnostic next to the backup" 'ls "$BACKUP_DIR"/*.pre-migration-checks.txt >/dev/null 2>&1'
 expect "happy path never prints secrets" '! grep -q never-printed "$output"'
 
+new_scenario deploy-by-sha
+sed -i 's/^APP_VERSION=.*/APP_VERSION=e99d7d7b5/' "$scenario/repo/deploy/.env"
+STUB_TAG_EXISTS=0 STUB_SHA_EXISTS=1 run_deploy e99d7d7b5 --yes
+expect "a commit SHA is accepted in place of a tag and is the one checked out" '[ "$status" -eq 0 ] && calls | grep -q "checkout --quiet e99d7d7b5" && calls | grep -q "ls-tree -r --name-only e99d7d7b5"'
+new_scenario deploy-by-unknown-sha
+STUB_TAG_EXISTS=0 STUB_SHA_EXISTS=0 run_deploy e99d7d7b5 --yes
+expect "an unknown SHA is rejected before touching anything" '[ "$status" -ne 0 ] && grep -q "tampoco es el SHA" "$output" && ! calls | grep -qE "pg_dump|checkout"'
+new_scenario deploy-by-non-hex-name
+STUB_TAG_EXISTS=0 STUB_SHA_EXISTS=1 run_deploy produccion-1 --yes
+expect "a name that is neither a tag nor hexadecimal is rejected" '[ "$status" -ne 0 ] && grep -q "tampoco es el SHA" "$output"'
 new_scenario missing-tag
 STUB_TAG_EXISTS=0 run_deploy v9.9.9 --yes
 expect "missing tag fails" '[ "$status" -ne 0 ]'
