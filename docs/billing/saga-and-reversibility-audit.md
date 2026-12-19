@@ -92,7 +92,7 @@ Leyenda: ✅ existe y está probada · 🟡 existe, falta verificar o probar · 
 | Cambio de precio | director | versión de precio | ✅ `CANCEL_PRICE_VERSION` antes de la vigencia | Después de la vigencia, solo versión nueva | Medio | **NO VERIFICADO** |
 | Cambio de plan de pago / plantilla | alumno, director | plan | 🟡 Nuevo cambio por el flujo de autorización (D-556) | Facturas emitidas con el plan viejo | Medio | **NO VERIFICADO** |
 | Excepción de bloqueo por deuda | director | excepción con vencimiento | ✅ `POST /debt-block-exceptions/{id}/revoke`, vence sola (`ExpireDueDebtBlockExceptionsJob`) | — | Bajo | **NO VERIFICADO** |
-| Marca «paga por fuera» | **#2407, abierto, no está en develop** | marca por alumno | **NO VERIFICADO**: depende de ese PR | — | Medio | — |
+| Marca «paga por fuera» (D-563, #2407, ya en develop) | importación inicial (`MirrorPayerImportDefinition`) | fila `mirror_external_payer` (V584) con motivo, autor y fecha, más auditoría `MIRROR_EXTERNAL_PAYER_MARKED` | ✅ `MirrorExternalPayerRecorder.endMark` (`:87-96`) cierra la marca con `ended_at` y `end_reason` y audita `MIRROR_EXTERNAL_PAYER_UNMARKED`; la fila nunca se borra. **NO VERIFICADO** qué endpoint o pantalla la invoca y quién puede | La marca no genera deuda ni cobro, así que no hay plata que deshacer | Bajo | `DataImportMirrorPayersIT`, `MirrorPayerImportDefinitionTest`. **NO VERIFICADO** un test de `endMark` |
 | Importación inicial | administrativo | cursadas, notas, saldos | ✅ Rollback de lote con previsualización | Rollback bloqueado en ciertos casos (`ImportRollbackBlockedException`, **NO VERIFICADO** cuáles) | Alto | `dataimport` (**NO VERIFICADO** nombres) |
 | Importación en espejo | — | No existe (ADR 0006) | — | — | — | — |
 
@@ -112,7 +112,7 @@ Leyenda: ✅ existe y está probada · 🟡 existe, falta verificar o probar · 
 | ❌ **G3** | **Cobro en caja cargado por error: la reversa se llama `REVOKE_BANK_TRANSFER_APPROVAL`.** La máquina de estados permite revocar desde `APPROVED` sin mirar el medio (`PaymentStatusStateMachine.java:27`) y la operación no filtra por método en lo que leí (`RevokeBankTransferApprovalOperation.java:64`), pero **NO VERIFICADO** que un pago en caja efectivamente se revoque ni que haya un test | `PaymentReversalEvaluator.java:52-62` | Un test de `PaymentReversalIT` con pago en caja. Si falla, ampliar la operación; si pasa, renombrar a algo neutro (identificador en inglés) |
 | ❌ **G4** | **No hay reversa por lote de una corrida errónea.** Un error de código en la emisión mensual o de recargos se corrige factura por factura, cada una con su NC y, si corresponde, aprobación del director. No existe "anular la corrida X" para facturas ya emitidas | `InvoiceCancellationController.java:41`; solo los borradores tienen descarte por lote (`MonthlyInvoiceRunController.java:107`) | Anulación por lote de una corrida con una sola aprobación del director, con previsualización, reutilizando `CANCEL_INVOICE`. Requiere decisión del dueño (Q1) |
 | ❌ **G5** | **Idempotencia sin clave en las reversas.** Aprobar o rechazar comprobante, revocar, contracargo, completar o fallar reembolso, aprobar solicitudes de autorización y cancelar facturas no llevan `Idempotency-Key`. Hoy los frena la máquina de estados (409 al segundo intento), lo que es seguro pero depende de cada guarda | Solo 11 handlers lo declaran (1.1) | Test por operación que pruebe que el segundo intento no duplica efecto. Agregar la clave solo donde el test falle |
-| 🟡 **G6** | La importación en espejo no existe y la marca «paga por fuera» (#2407) está abierta. Cuando entren deben nacer con rollback y reversa | ADR 0006, `ImportBatchCreator.java:50` | Exigirlo en el diseño; no hay código que tocar hoy |
+| 🟡 **G6** | La importación en espejo de facturas y pagos no existe (ADR 0006). La marca «paga por fuera» sí está en develop y es reversible (`MirrorExternalPayerRecorder.java:87-96`), pero no verifiqué quién puede cerrarla ni que `endMark` tenga test | ADR 0006, `ImportBatchCreator.java:50`, V584 | Exigir rollback desde el diseño cuando se implemente la importación; verificar el permiso y agregar test de `endMark` |
 | 🟡 **G7** | **El webhook consulta a Mercado Pago dentro de una transacción con advisory lock**, así que un MP lento retiene la conexión y el lock. Es riesgo de disponibilidad, no de consistencia: el job de reproceso cada 10 min lo cubre | `MercadoPagoWebhookRegistration.java:36-49` | Medir antes de tocar (regla de caché del proyecto: solo con medición). Si hace falta, consultar a MP antes de abrir la transacción |
 | 🟡 **G8** | Dos operaciones con paso externo o cruce sin verificar: reembolso por lista de espera (fila 7) y baja con efecto en cuenta (fila 10) | ver tabla 1.2 | Test de doble entrega del evento y de corte a mitad |
 
@@ -157,12 +157,12 @@ Leyenda: ✅ existe y está probada · 🟡 existe, falta verificar o probar · 
 - **Recomiendo (a)** porque coincide con D-094 y D-206 y no abre un camino nuevo con plata.
 - **Mientras tanto:** se asume (a) y se verifica con un test.
 
-### Q5. Marca «paga por fuera» (#2407)
-- **Contexto:** PR abierto, sin reversa verificada.
-- **Pregunta:** ¿quién puede quitar la marca y con qué registro?
-- **Opciones:** (a) director con motivo y auditoría; (b) administrativo y director; (c) sin reversa.
-- **Recomiendo (a)** por consistencia con D-165.
-- **Mientras tanto:** no se mergea #2407 sin una reversa auditada.
+### Q5. Quién puede cerrar la marca «paga por fuera»
+- **Contexto:** la marca ya está en `develop` (#2407, D-563) y `endMark` existe con auditoría (`MirrorExternalPayerRecorder.java:87-96`). No verifiqué qué rol puede invocarlo.
+- **Pregunta:** ¿quién puede cerrar una marca puesta por error?
+- **Opciones:** (a) solo el director, con motivo; (b) administrativo y director; (c) solo por rollback del lote de importación.
+- **Recomiendo (a)** por consistencia con D-165 y D-206: es el rol que ya decide las correcciones con efecto en la cuenta.
+- **Mientras tanto:** queda como está; se verifica el permiso actual en P6.
 
 ---
 
@@ -177,7 +177,7 @@ Cada paquete ≤ 100k tokens y toca archivos distintos. Los paquetes P1 a P3 no 
 | 3 | **P3** Test de reversa del cobro en caja y de doble disparo de cada reversa (G3, G5) | `src/test/.../billing/payment/operation/*` (y `payment/operation` solo si falla) | Bajo | Q4 |
 | 4 | **P4** Anulación por lote de una corrida (G4) | `billing/note/*`, `billing/run/controller/*`, contrato OpenAPI | **Alto** (plata, contrato) | Q1 |
 | 5 | **P5** Tests de doble entrega de eventos y corte a mitad (G8) | `src/test/.../enrollment/*`, `billing/note/*` | Medio | P1 |
-| 6 | **P6** Reversa de la marca «paga por fuera» (G6) | `billing/*` de #2407 | Medio | Q5 y merge de #2407 |
+| 6 | **P6** Verificar el permiso de cierre de la marca «paga por fuera» y probar `endMark` (G6) | `billing/api/MirrorExternalPayerRecorder.java`, tests de `dataimport` | Bajo | Q5 |
 | 7 | **P7** Diseño con rollback de la importación en espejo | docs y `dataimport/*` | Alto | ADR 0006 desbloqueado |
 
 Fase D (tests de escenarios de error): se reparte dentro de P3 y P5; no hace falta un paquete aparte.
@@ -185,6 +185,7 @@ Fase D (tests de escenarios de error): se reparte dentro de P3 y P5; no hace fal
 ## 5. Qué no pude verificar
 
 - Filas 7, 10 y 12 de 1.2: idempotencia y corte a mitad (listados como G8).
+- Qué rol puede cerrar la marca «paga por fuera» y si `endMark` tiene test.
 - Nombres exactos de los tests de cancelación, descuentos, precios, planes y excepciones de bloqueo (marcados NO VERIFICADO en la matriz).
 - Cuáles son los casos que bloquean el rollback de una importación.
 - Si existe deshacer una imputación suelta sin revocar el pago.
