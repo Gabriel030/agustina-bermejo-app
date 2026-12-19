@@ -358,10 +358,10 @@ export const handlers = [
   http.get(`${API}/analytics/cohort-retention`, ({ request }) => {
     const programId = new URL(request.url).searchParams.get('programId')
     const cohorts = [
-      { cohortId: 31, cohortCode: '2026-1C', programId: 7, programName: 'Tecnicatura en Programación', enrolled: 40, active: 33, graduated: 0, droppedOut: 5, otherWithdrawn: 2, retentionPercent: 87.5, startedCoursework: 30, reachedHalfway: 10, includesImportedData: false, insufficientData: false },
-      { cohortId: 18, cohortCode: '2025-2C', programId: 8, programName: 'Tecnicatura en Gestión', enrolled: 25, active: 19, graduated: 0, droppedOut: 4, otherWithdrawn: 2, retentionPercent: 84, startedCoursework: 30, reachedHalfway: 10, includesImportedData: false, insufficientData: false },
-      { cohortId: 22, cohortCode: '2025-1C', programId: 7, programName: 'Tecnicatura en Programación', enrolled: 36, active: 22, graduated: 0, droppedOut: 9, otherWithdrawn: 5, retentionPercent: 75, startedCoursework: 30, reachedHalfway: 10, includesImportedData: false, insufficientData: false },
-      { cohortId: 14, cohortCode: '2024-1C', programId: 7, programName: 'Tecnicatura en Programación', enrolled: 32, active: 6, graduated: 14, droppedOut: 8, otherWithdrawn: 4, retentionPercent: 75, averageMonthsToGraduation: 34.5, startedCoursework: 30, reachedHalfway: 10, includesImportedData: true, insufficientData: false },
+      { cohortId: 31, cohortCode: '2026-1C', programId: 7, programName: 'Tecnicatura en Programación', enrolled: 40, active: 35, graduated: 0, droppedOut: 5, retentionPercent: 87.5, startedCoursework: 30, reachedHalfway: 10, includesImportedData: false, insufficientData: false },
+      { cohortId: 18, cohortCode: '2025-2C', programId: 8, programName: 'Tecnicatura en Gestión', enrolled: 25, active: 21, graduated: 0, droppedOut: 4, retentionPercent: 84, startedCoursework: 30, reachedHalfway: 10, includesImportedData: false, insufficientData: false },
+      { cohortId: 22, cohortCode: '2025-1C', programId: 7, programName: 'Tecnicatura en Programación', enrolled: 36, active: 27, graduated: 0, droppedOut: 9, retentionPercent: 75, startedCoursework: 30, reachedHalfway: 10, includesImportedData: false, insufficientData: false },
+      { cohortId: 14, cohortCode: '2024-1C', programId: 7, programName: 'Tecnicatura en Programación', enrolled: 32, active: 10, graduated: 14, droppedOut: 8, retentionPercent: 75, averageMonthsToGraduation: 34.5, startedCoursework: 30, reachedHalfway: 10, includesImportedData: true, insufficientData: false },
     ]
     return HttpResponse.json({ cohorts: programId ? cohorts.filter((cohort) => String(cohort.programId) === programId) : cohorts })
   }),

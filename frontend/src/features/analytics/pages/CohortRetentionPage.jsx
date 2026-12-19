@@ -36,7 +36,7 @@ const PAGE_HELP = (
 const OUTCOME_SERIES = COHORT_RETENTION_OUTCOMES.map((outcome) => ({
   ...outcome,
   stack: 'outcome',
-  color: { graduated: 'var(--success)', active: 'var(--accent)', otherWithdrawn: 'var(--warning)', droppedOut: 'var(--danger)' }[outcome.key],
+  color: { graduated: 'var(--success)', active: 'var(--accent)', droppedOut: 'var(--danger)' }[outcome.key],
 }));
 
 function Forbidden() {

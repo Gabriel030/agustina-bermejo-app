@@ -85,7 +85,6 @@ class CohortRetentionReaderIT extends AbstractIntegrationTest {
         assertThat(row.enrolled()).isEqualTo(4);
         assertThat(row.graduated()).isEqualTo(1);
         assertThat(row.droppedOut()).isEqualTo(2);
-        assertThat(row.otherWithdrawn()).isZero();
         assertThat(row.active()).isEqualTo(1);
         assertThat(row.programId()).isEqualTo(program.getId());
     }
