@@ -131,6 +131,8 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `FINAL_EXAM_REQUIRES_REGULAR_STUDENT` | no | `FinalExamRequiresRegularStudentException` | evaluation |
 | `FINAL_GRADE_REQUIRES_EXAM_BOARD` | no | `FinalGradeRequiresExamBoardException` | evaluation |
 | `GATEWAY_CURRENCY_NOT_SUPPORTED` | no | `GatewayCurrencyNotSupportedException` | billing |
+| `GOOGLE_REAUTHENTICATION_EXPIRED` | no | `GoogleReauthenticationExpiredException` | identity |
+| `GOOGLE_REAUTHENTICATION_FAILED` | no | `GoogleReauthenticationFailedException` | identity |
 | `GRADE_ITEM_OUTSIDE_CONFIGURED_SLOTS` | no | `GradeItemOutsideConfiguredSlotsException` | evaluation |
 | `GRADE_ITEM_TYPE_NOT_PUBLISHABLE` | no | `GradeItemTypeNotPublishableException` | evaluation |
 | `GRADE_PUBLICATION_SLOT_INCOMPLETE` | no | `GradePublicationSlotIncompleteException` | evaluation |

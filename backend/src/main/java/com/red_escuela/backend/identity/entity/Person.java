@@ -119,6 +119,10 @@ public class Person {
         this.email = email == null ? null : EmailAddress.of(email);
     }
 
+    public boolean reauthenticatesWithGoogle() {
+        return googleSubjectId != null && (password == null || password.isBlank());
+    }
+
     public boolean isEmailEditableByStaff() {
         return googleSubjectId == null || (password != null && !password.isBlank());
     }
