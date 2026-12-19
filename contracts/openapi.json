@@ -117074,7 +117074,7 @@
     },
     "/programs/{id}/attendance-regime" : {
       "get" : {
-        "operationId" : "Program_getAttendanceRegime",
+        "operationId" : "ProgramAttendanceRegime_getAttendanceRegime",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -117206,10 +117206,10 @@
             "description" : "Service Unavailable"
           }
         },
-        "tags" : [ "program-controller" ]
+        "tags" : [ "program-attendance-regime-controller" ]
       },
       "put" : {
-        "operationId" : "Program_updateAttendanceRegime",
+        "operationId" : "ProgramAttendanceRegime_updateAttendanceRegime",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -117351,7 +117351,7 @@
             "description" : "Service Unavailable"
           }
         },
-        "tags" : [ "program-controller" ]
+        "tags" : [ "program-attendance-regime-controller" ]
       }
     },
     "/programs/{id}/catalog-visibility" : {
