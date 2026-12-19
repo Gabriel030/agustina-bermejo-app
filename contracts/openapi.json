@@ -18650,7 +18650,7 @@
         "properties" : {
           "motivo" : {
             "maxLength" : 500,
-            "minLength" : 0,
+            "minLength" : 10,
             "type" : "string"
           }
         },
@@ -18661,7 +18661,7 @@
         "properties" : {
           "reason" : {
             "maxLength" : 500,
-            "minLength" : 0,
+            "minLength" : 10,
             "type" : "string"
           }
         },
@@ -18701,7 +18701,8 @@
       "RejectSectionEvaluationConfigRequest" : {
         "properties" : {
           "reason" : {
-            "minLength" : 1,
+            "maxLength" : 2147483647,
+            "minLength" : 10,
             "type" : "string"
           }
         },
