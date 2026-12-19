@@ -31,9 +31,9 @@ Las épicas no tienen un issue «épica» propio abierto salvo E52 y E21: el ín
 | **E3** Paneles operativos de staff | **100 % hecho + diferido** | DC-37 (8-dic) la cierra con diferidos; #1906; `epic-board.json` | (b) Fase 6, correcciones de UI de facturación, hasta encender billing: #1603 | sin issue abierto; diferido en #1603 |
 | **E24** Resiliencia, errores y seguridad | **100 % de lo activo (hecho + diferido)** | 26 PRs con «E24» en el título (#1352 Sentry inerte, #1573 audiencia del JWT, #1577 y #1587 ownership, #1698 y #1700 cobertura `/me/**`); #1126, #1146, #1152 y #1697 cerrados | (b) H13 (refresh token en `localStorage`) y H19 (CSRF) hasta el pentest 24.6b: #1603. (c) pruebas contra staging: no hay un staging, depende del servidor del dueño | sin issue abierto; diferidos en #1603 |
 | **E5** Integraciones institucionales | **~87 % (7/8, falta)** | Código de WhatsApp por Brevo mergeado: #1774 (cliente), #1785 (estados de entrega), #1849 (pantalla del Director); E5-A (#1610, #1617) cerrado | (c) verificación real contra Brevo y estimación de costo: faltan plan de Brevo con WhatsApp, precio por mensaje y número de WhatsApp Business verificado con Meta (lo dice #995). Ninguno es código | **#995 queda abierto** |
-| **E19** Venta multi-instituto | **~90 % (11/11 paquetes, falta)** | #1780 (versión desplegada y alta de instituto), #2000, #2001, #2040, #2042; #1606 y #1173 cerrados | (a) #2066: los avisos de facturación se resuelven por rol y no por la grilla de permisos (`NotificationTopic.java:9-11`, `notificationDestination.js:112-123`). (c) E19-10 (S1 a S8) espera instituto y contador | **#2066 abierto**; **abrí «E19: qué falta para el 100 %»** (ver abajo) |
+| **E19** Venta multi-instituto | **~90 % (11/11 paquetes, falta)** | #1780 (versión desplegada y alta de instituto), #2000, #2001, #2040, #2042; #1606 y #1173 cerrados | (a) #2066: los avisos de facturación se resuelven por rol y no por la grilla de permisos (`NotificationTopic.java:9-11`, `notificationDestination.js:112-123`). (c) E19-10 (S1 a S8) espera instituto y contador | **#2066 abierto**; **abrí #2463 «E19: qué falta para el 100 %»** |
 | **E17** Observabilidad | **50 % (3/6, falta sin identificar)** | Existe el stack: `deploy/monitoring/{prometheus,alertmanager,grafana}`, `deploy/glitchtip/`, `docs/deploy/glitchtip.md`, SDK `frontend/src/lib/monitoring/` | DC-37 la cerró «con diferidos» pero **los 3 paquetes que faltan no están identificados en el repo ni en #1603**: no pude verificarlos. (c) GlitchTip en el servidor: #1462. Propuesta: absorber el resto en E59 (#2444, métricas y alertas de jobs) | **no se cierra**; #1462 abierto |
-| **E52** Buscador global de personas | **100 % hecho (con una pregunta al dueño)** | Ver auditoría abajo | (c) pregunta sobre el Preceptor (decisión del dueño, issue aparte) | **#1966 cerrado** |
+| **E52** Buscador global de personas | **100 % hecho (con una pregunta al dueño)** | Ver auditoría abajo | (c) pregunta sobre el Preceptor: decisión del dueño en #2464 | **#1966 cerrado** |
 
 Resumen: se cierran **#2360 (E21)** y **#1966 (E52)**. No hay issue de seguimiento abierto que cerrar para
 E2, E22, E26, E27, E23, E3 y E24 (sus issues ya estaban cerrados o la épica vive solo en Obsidian y en
@@ -60,7 +60,7 @@ y personal por tipo y por permiso).
 
 No verificado: que los tests hoy pasen (no los ejecuté) y el comportamiento real en pantalla.
 
-**Pregunta al dueño (abierta en un issue aparte).**
+**Pregunta al dueño (abierta en #2464).**
 Contexto: el pedido de esta tarea decía que el Preceptor no debía ver el buscador; el código y #1966 se lo dan.
 Pregunta: ¿el Preceptor ve el buscador global de personas?
 Opciones: (1) sí, como está hoy (sin cambio); (2) no: se le quita `identity.read_students` solo para esta búsqueda o se agrega un permiso propio, y se cambian la matriz y el test.
@@ -71,7 +71,7 @@ Mientras tanto: queda como está, que es lo reversible.
 
 | Paquete | Qué | Archivos | Tamaño | Dependencias |
 |---|---|---|---|---|
-| **E19-N1** (#2066) | Avisos de facturación por permiso de la grilla y por solicitante, y destino del clic con `isScreenGranted` | `notification/domain/NotificationTopic.java`, `PersonRecipientFinder`, `notification/specialist/BillingOperationNotificationListener.java:61-75`, `frontend/src/features/notifications/lib/notificationDestination.js:112-123`, tests | M | Billing está congelado (DC-01); DC-42 deja pasar lo de seguridad y permisos, así que entra, pero conviene confirmarlo antes de lanzar |
+| **E19-N1** (#2066, listado en #2463) | Avisos de facturación por permiso de la grilla y por solicitante, y destino del clic con `isScreenGranted` | `notification/domain/NotificationTopic.java`, `PersonRecipientFinder`, `notification/specialist/BillingOperationNotificationListener.java:61-75`, `frontend/src/features/notifications/lib/notificationDestination.js:112-123`, tests | M | Billing está congelado (DC-01); DC-42 deja pasar lo de seguridad y permisos, así que entra, pero conviene confirmarlo antes de lanzar |
 | **E17-ID** | Identificar los 3 paquetes faltantes de E17 o absorberlos en E59 (#2444) | solo docs e issue | S | Los 3 no figuran en el repo: hace falta el índice de la épica en Obsidian (coordinador) |
 
 No hay paquetes (a) para E5, E24, E22, E26, E23, E3, E2, E21 ni E52.
