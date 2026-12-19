@@ -401,12 +401,44 @@ Todos viven en `deploy/.env`. Después de cambiar uno: `dc up -d` (recrea solo l
 | `POSTGRES_PASSWORD` | Hay que cambiarla también dentro de Postgres; `dc up -d` recrea `postgres` y las conexiones nuevas fallan entre el cambio y el reinicio del backend. El servicio `backup` se recrea aparte | `\password` interactivo dentro de `psql` (no pasar la clave en `-c`), editar `.env` y `dcb up -d`; pasos completos en el documento de rotación |
 | `BREVO_SMTP_KEY` | Sin efecto si se cambia a la vez en Brevo | Crear la clave nueva en Brevo, editar `.env`, `dc up -d backend`, revocar la vieja |
 | `MP_ACCESS_TOKEN`, `MP_WEBHOOK_SECRET` | Los cobros online usan el nuevo apenas reinicia | Cambiarlos en el panel de Mercado Pago y en `.env`, `dc up -d backend` |
+| `MFA_ENCRYPTION_KEY` | Deja sin efecto todos los segundos factores enrolados: hay que enrolarlos de nuevo | Solo ante fuga; ver «Segundo factor: recuperar el acceso» y `docs/security/secrets-rotation.md` |
 | `ACTUATOR_PASSWORD` | Solo afecta al monitoreo | Cambiar en `.env` y en el monitoreo |
 | Token de deSEC (`deploy/ddns/token`) | Sin efecto hasta que expire el viejo; si se pierde, el dominio queda con la última IP | Crear un token nuevo en deSEC, reemplazar el archivo, `dcd up -d --force-recreate ddns`, borrar el viejo en deSEC |
 | `GLITCHTIP_SECRET_KEY` | Cierra las sesiones de la interfaz de GlitchTip; no afecta los DSN | Cambiar en `.env` y recrear `glitchtip` con el overlay (`docs/deploy/glitchtip.md`) |
 
 `GOOGLE_OAUTH_CLIENT_ID` / `VITE_GOOGLE_CLIENT_ID` no son secretos, pero el segundo se fija al
 construir: si cambia, `dc build` y `dc up -d --no-build`.
+
+## Segundo factor: recuperar el acceso
+
+El administrador de plataforma entra con contraseña y un código de 6 dígitos de una aplicación de verificación (Google Authenticator, Authy u otra). En producción es obligatorio (`MFA_PLATFORM_ADMIN_REQUIRED=true` por defecto) y el arranque falla si falta `MFA_ENCRYPTION_KEY`. Cualquier persona puede activarlo además desde Mi perfil, solapa «Seguridad».
+
+**Antes del primer despliegue**
+
+1. Generar la clave: `openssl rand -base64 32 | tr -d '\n'` y cargarla como `MFA_ENCRYPTION_KEY` en `deploy/.env` (el script de aprovisionamiento ya lo hace).
+2. El primer ingreso del administrador de plataforma pide enrolarse. Hasta que lo haga, **quien tenga la contraseña puede enrolar primero su propio segundo factor**: enrolarlo apenas se aprovisiona la cuenta, antes de compartirla.
+3. Guardar los 10 códigos de recuperación (sirven una sola vez cada uno).
+
+**Qué hacer si se perdió la aplicación y los códigos**
+
+No hay recuperación por email: es una operación en el servidor, a cargo de quien administra la instalación.
+
+1. Verificar por otro canal que quien lo pide es la persona. Anotar quién lo autorizó y cuándo.
+2. Borrar su segundo factor (esto fuerza un nuevo enrolamiento en el próximo ingreso; reemplazar `<email>`):
+
+   ```bash
+   dc exec -T postgres sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -v ON_ERROR_STOP=1' <<'SQL'
+   begin;
+   delete from person_mfa_recovery_code where person_id = (select id from person where email = '<email>');
+   delete from person_mfa where person_id = (select id from person where email = '<email>');
+   commit;
+   SQL
+   ```
+
+3. La persona entra con su contraseña y el sistema le pide enrolar de nuevo.
+4. Si el motivo fue un robo del teléfono o de los códigos, además cambiar la contraseña y cerrar sus sesiones.
+
+**Bloqueos**: tras 10 intentos fallidos (cuentan también los códigos de recuperación) la persona queda bloqueada 15 minutos; el desafío de ingreso vence a los 5 minutos o a los 5 intentos. Si hace falta levantar el bloqueo antes: `update person_mfa set failed_attempts = 0, locked_until = null where person_id = (select id from person where email = '<email>');`
 
 ## Ver logs y estado
 
