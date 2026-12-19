@@ -163,7 +163,6 @@ export function AlumnoMisCarreras() {
             )}
             {progreso && !graduated && (
               <StatusPill tone={progreso.hasActiveCoursework ? 'success' : 'neutral'}>
-                {progreso.hasActiveCoursework && <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />}
                 {progreso.hasActiveCoursework ? 'Con cursada activa' : 'Sin cursada activa'}
               </StatusPill>
             )}
