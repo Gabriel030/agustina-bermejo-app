@@ -461,7 +461,7 @@ Se cargan en `deploy/.env` (copiado de `deploy/.env.example`). **Nunca con valor
 - [ ] Facturación **apagada** (`OFF`; ver sección 5). No activar sin decisión del dueño.
 - [ ] `ALERT_TELEGRAM_BOT_TOKEN` y `ALERT_TELEGRAM_CHAT_ID`: **vacías** hasta que el dueño las cargue.
 - [ ] `APP_VERSION` = el SHA a instalar (sección 7), `SITE_ADDRESS` y `BACKUP_DIR` definidos.
-- [ ] `MAINTENANCE_BYPASS_IPS` revisado: por defecto incluye `172.16.0.0/12`; si la red del local usa ese rango, quitarlo.
+- [ ] `MAINTENANCE_BYPASS_IPS`: por defecto incluye `172.16.0.0/12` (red de Docker, para el smoke local). **Verificarlo en la PC real** con un celular de la red local, siguiendo el [runbook, «Modo mantenimiento»](README.md#modo-mantenimiento); si los usuarios no ven el aviso, sacar esa red de la lista. **NO VERIFICADO.**
 
 ## 17. Qué NO está verificado (resumen)
 

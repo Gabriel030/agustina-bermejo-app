@@ -284,6 +284,14 @@ deploy/maintenance.sh off                                     # apaga
 - **No reinicia nada**: Caddy mira en cada pedido si existe el archivo `ON` en `MAINTENANCE_DIR` (por defecto `deploy/maintenance/`, montada solo-lectura en el contenedor de Caddy).
 - **Qué ve el usuario**: una página «Estamos actualizando el sistema» (HTTP 503, con `Retry-After` y sin caché) y, en la app ya abierta, el aviso «El sistema está en mantenimiento» en lugar de errores. La API responde 503 con `{"code":"MAINTENANCE_MODE"}`.
 - **Siempre pasan**: `/healthz`, `/api/actuator/health*` (smoke y monitoreo) y las IP de `MAINTENANCE_BYPASS_IPS` (VPN `100.64.0.0/10`, el propio servidor y la red de Docker), para que quien administra pruebe mientras los demás ven el aviso.
+- **Por qué `172.16.0.0/12` (la red de Docker) está en esa lista:** el smoke de `deploy.sh` corre en la propia PC y llega a Caddy a través de Docker, que le pone como origen la dirección del «puente» de Docker (una IP `172.x`), no `127.0.0.1`. Sin esa red en la lista, el smoke vería el aviso 503 y el despliegue fallaría aunque todo estuviera bien.
+- **El riesgo de ese atajo:** si Docker también «enmascara» a los usuarios de la red local con esa misma IP de puente, ellos entrarían por el bypass y **nunca verían la página de mantenimiento**. Por eso hay que comprobarlo (siguiente paso). **NO VERIFICADO** hasta correrlo en la PC real.
+- **Verificación obligatoria en la PC real (primera instalación y tras cambiar la red o Docker):**
+  1. `deploy/maintenance.sh on --message "Prueba"`.
+  2. Desde **otro equipo de la red local** (por ejemplo un celular con wifi, sin VPN) abrir `http://<ip-del-servidor>/`: tiene que mostrar la página de mantenimiento (HTTP 503).
+  3. Si en cambio abre la app normal, el bypass está dejando pasar a los usuarios: sacar `172.16.0.0/12` de `MAINTENANCE_BYPASS_IPS` en `deploy/.env` (por ejemplo `MAINTENANCE_BYPASS_IPS=100.64.0.0/10 127.0.0.1`), recrear Caddy (`docker compose --env-file deploy/.env -f docker-compose.prod.yml up -d caddy`) y repetir el paso 2.
+  4. Con la red de Docker fuera de la lista, el smoke del deploy ve el 503: probarlo entonces con la IP real del servidor dentro de la lista (`MAINTENANCE_BYPASS_IPS=100.64.0.0/10 127.0.0.1 <ip-del-servidor>`) o apagar el mantenimiento antes del smoke a mano. Anotar en el dossier cuál quedó.
+  5. `deploy/maintenance.sh off`.
 - `deploy.sh` y `rollback.sh` lo prenden al empezar, lo apagan **solo** si todo terminó bien con el smoke en verde, respetan un mantenimiento que ya prendió el operador y, si fallan, lo dejan **prendido** e imprimen cómo apagarlo.
 - Si la PC está caída no hay página que mostrar: ver el [dossier, sección 14](dossier-instalacion-pc-servidor.md#14-mantenimiento-y-qué-pasa-si-la-pc-cae).
 
