@@ -1,0 +1,89 @@
+rule_files:
+  - alerts.yml
+
+evaluation_interval: 1m
+
+tests:
+  - interval: 1m
+    input_series:
+      - series: 'scheduled_job_last_success_epoch_seconds{job="backend",instance="b:8080",exported_job="NightlyBillingJob"}'
+        values: '0x2000'
+      - series: 'scheduled_job_expected_interval_seconds{job="backend",instance="b:8080",exported_job="NightlyBillingJob"}'
+        values: '86400x2000'
+      - series: 'scheduled_job_last_success_epoch_seconds{job="backend",instance="b:8080",exported_job="IdempotencyRecordCleanupJob"}'
+        values: '0x2000'
+      - series: 'scheduled_job_expected_interval_seconds{job="backend",instance="b:8080",exported_job="IdempotencyRecordCleanupJob"}'
+        values: '86400x2000'
+    alert_rule_test:
+      - eval_time: 29h
+        alertname: CriticalScheduledJobStale
+        exp_alerts: []
+      - eval_time: 30h
+        alertname: CriticalScheduledJobStale
+        exp_alerts: []
+      - eval_time: 31h
+        alertname: CriticalScheduledJobStale
+        exp_alerts:
+          - exp_labels:
+              severity: critical
+              instance: "b:8080"
+              exported_job: NightlyBillingJob
+            exp_annotations:
+              summary: "El job critico NightlyBillingJob no termina bien hace mas de 1,25 veces su intervalo esperado"
+              description: "Tiempo desde la ultima corrida exitosa: 1d 7h 0m 0s. Plata o envios sin procesar: ver docs/deploy/monitoring.md, seccion Jobs."
+      - eval_time: 31h
+        alertname: ScheduledJobStale
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+              instance: "b:8080"
+              exported_job: IdempotencyRecordCleanupJob
+            exp_annotations:
+              summary: "El job IdempotencyRecordCleanupJob no termina bien hace mas de 1,25 veces su intervalo esperado"
+
+  - interval: 1m
+    input_series:
+      - series: 'scheduled_job_last_success_epoch_seconds{job="backend",instance="b:8080",exported_job="NightlyBillingJob"}'
+        values: '0+60x600'
+      - series: 'scheduled_job_expected_interval_seconds{job="backend",instance="b:8080",exported_job="NightlyBillingJob"}'
+        values: '86400x600'
+    alert_rule_test:
+      - eval_time: 9h
+        alertname: CriticalScheduledJobStale
+        exp_alerts: []
+
+  - interval: 1m
+    input_series:
+      - series: 'scheduled_job_failures_total{job="backend",instance="b:8080",exported_job="NightlyBillingJob",cause="IllegalStateException"}'
+        values: '_x20 1x40'
+      - series: 'scheduled_job_failures_total{job="backend",instance="b:8080",exported_job="IdempotencyRecordCleanupJob",cause="IllegalStateException"}'
+        values: '_x20 1x120'
+    alert_rule_test:
+      - eval_time: 10m
+        alertname: CriticalScheduledJobFailing
+        exp_alerts: []
+      - eval_time: 25m
+        alertname: CriticalScheduledJobFailing
+        exp_alerts:
+          - exp_labels:
+              severity: critical
+              job: backend
+              instance: "b:8080"
+              exported_job: NightlyBillingJob
+              cause: IllegalStateException
+            exp_annotations:
+              summary: "El job critico NightlyBillingJob fallo (IllegalStateException) en los ultimos 10 minutos"
+      - eval_time: 45m
+        alertname: CriticalScheduledJobFailing
+        exp_alerts: []
+      - eval_time: 25m
+        alertname: ScheduledJobFailing
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+              job: backend
+              instance: "b:8080"
+              exported_job: IdempotencyRecordCleanupJob
+              cause: IllegalStateException
+            exp_annotations:
+              summary: "El job IdempotencyRecordCleanupJob fallo (IllegalStateException) en la ultima hora"
