@@ -10,9 +10,9 @@ public record HourlyAttendanceTotals(
         return new HourlyAttendanceTotals(BigDecimal.ZERO, BigDecimal.ZERO, BigDecimal.ZERO, BigDecimal.ZERO, 0);
     }
 
-    public static HourlyAttendanceTotals ofClass(BigDecimal weight, boolean present, boolean absent, boolean pending,
+    public static HourlyAttendanceTotals ofClass(BigDecimal weight, boolean present, BigDecimal absentWeight, boolean pending,
                                                  boolean withoutSchedule) {
-        return new HourlyAttendanceTotals(weight, present ? weight : BigDecimal.ZERO, absent ? weight : BigDecimal.ZERO,
+        return new HourlyAttendanceTotals(weight, present ? weight : BigDecimal.ZERO, absentWeight,
                 pending ? weight : BigDecimal.ZERO, withoutSchedule ? 1 : 0);
     }
 
