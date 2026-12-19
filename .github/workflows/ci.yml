@@ -228,7 +228,7 @@ jobs:
           echo "excluded groups: $groups"
           rerun=0
           [ "${{ github.event_name }}" = "pull_request" ] && rerun=1
-          ./mvnw -B "-P$coverage_profile" test "-Dtest=$(python3 ../.github/scripts/test-shards.py select ${{ matrix.shard }} 8)" -Dsurefire.rerunFailingTestsCount=$rerun -Dsurefire.failIfNoSpecifiedTests=false -Darchunit.freeze.store.default.allowStoreUpdate=false "-Dtest.excludedGroups=$groups"
+          ./mvnw -B "-P$coverage_profile" test "-Dtest=$(python3 ../.github/scripts/test-shards.py select ${{ matrix.shard }} 8)" -Dsurefire.rerunFailingTestsCount=$rerun -Dsurefire.failIfNoSpecifiedTests=false -Darchunit.freeze.store.default.allowStoreUpdate=false -Dtest.forkCount=3 "-Dtest.excludedGroups=$groups"
 
       - name: Save the Maven repository
         if: success() && github.event_name == 'push' && (github.ref == 'refs/heads/develop' || github.ref == 'refs/heads/master') && matrix.shard == 0 && steps.maven-cache.outputs.cache-hit != 'true'
