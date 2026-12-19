@@ -16,7 +16,7 @@ import java.util.List;
 public class CohortRetentionExporter {
 
     private static final List<String> HEADERS = List.of("Cohorte", "Carrera", "Inscriptos", "Activos", "Egresados",
-            "Abandono", "Otras bajas", "Retención (%)", "Meses promedio a egreso");
+            "Abandono", "Otras bajas", "Retención (%)", "Meses promedio a egreso", "Incluye datos importados", "Datos insuficientes");
 
     private final CohortRetentionLister cohortRetentionLister;
     private final ListingExporter listingExporter;
@@ -46,6 +46,7 @@ public class CohortRetentionExporter {
         return List.of(item.cohortCode(), item.programName(), String.valueOf(item.enrolled()), String.valueOf(item.active()),
                 String.valueOf(item.graduated()), String.valueOf(item.droppedOut()), String.valueOf(item.otherWithdrawn()),
                 item.retentionPercent() == null ? "" : item.retentionPercent().points().stripTrailingZeros().toPlainString(),
-                item.averageMonthsToGraduation() == null ? "" : String.valueOf(item.averageMonthsToGraduation()));
+                item.averageMonthsToGraduation() == null ? "" : String.valueOf(item.averageMonthsToGraduation()),
+                item.includesImportedData() ? "Sí" : "No", item.insufficientData() ? "Sí" : "No");
     }
 }
