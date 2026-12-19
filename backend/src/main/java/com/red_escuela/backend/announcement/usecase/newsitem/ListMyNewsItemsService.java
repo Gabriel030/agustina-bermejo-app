@@ -3,6 +3,9 @@ package com.red_escuela.backend.announcement.usecase.newsitem;
 import com.red_escuela.backend.announcement.dto.MyNewsItemResponse;
 import com.red_escuela.backend.announcement.specialist.NewsItemReader;
 import com.red_escuela.backend.shared.UseCase;
+import com.red_escuela.backend.shared.permission.AuthenticatedRoles;
+
+import org.springframework.security.core.context.SecurityContextHolder;
 
 import java.util.List;
 
@@ -17,6 +20,7 @@ public class ListMyNewsItemsService implements ListMyNewsItemsUseCase {
 
     @Override
     public List<MyNewsItemResponse> listForMe() {
-        return newsItemReader.listPublished().stream().map(MyNewsItemResponse::from).toList();
+        List<String> roles = AuthenticatedRoles.namesOf(SecurityContextHolder.getContext().getAuthentication());
+        return newsItemReader.listVisibleTo(roles).stream().map(MyNewsItemResponse::from).toList();
     }
 }
