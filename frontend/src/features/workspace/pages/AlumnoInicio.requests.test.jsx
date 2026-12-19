@@ -33,7 +33,7 @@ describe('AlumnoInicio requests', () => {
     );
     const recorder = recordApiRequests();
     renderWithAppCache(<AlumnoInicio />, { route: '/alumno/inicio' });
-    await screen.findByText('Todavía no hay novedades');
+    await screen.findByText('Todavía no hay avisos');
     const requests = await settledRequests(recorder);
     expect(requests).toContain('GET /me/program-enrollment-applications');
     expect(requests.filter((request, index) => requests.indexOf(request) !== index)).toEqual([]);
