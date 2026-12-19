@@ -81,6 +81,7 @@ institucional.
 | `JWT_SECRET` | Sí (sin default; el arranque falla si falta o tiene menos de 32 caracteres) | `JwtService`; fallback de `FeatureTransitionConfirmationSigner` y, fuera de prod, de `UnsubscribeTokenSigner` | 12 meses y ante fuga o baja de un administrador |
 | `BROADCAST_UNSUBSCRIBE_SECRET` | Sí en perfil `prod` (el arranque falla sin él) | `UnsubscribeTokenSigner` | 24 meses o ante fuga; rotarlo rompe los enlaces ya enviados |
 | `POSTGRES_PASSWORD` (= `DB_PASSWORD` en el backend, `PGPASSWORD` en el backup) | Sí (`docker-compose.prod.yml` falla sin ella) | Contenedor `postgres`, backend y servicio `backup` | 12 meses y ante baja de quien la conocía |
+| `MAIL_SMTP_PASSWORD` | Sí con `TRANSACTIONAL_MAIL_PROVIDER=smtp` (también envía recuperación de clave) | `spring.mail.password` | 6 meses o ante fuga; ver «MAIL_SMTP_PASSWORD» |
 | `BREVO_SMTP_KEY` / `BREVO_API_KEY` | Opcionales (con proveedor `mock` no se usan; `BREVO_API_KEY` es obligatoria con `TRANSACTIONAL_MAIL_PROVIDER=brevo`) | `spring.mail.password` y cliente HTTP de Brevo | 6 meses o ante fuga |
 | `MP_ACCESS_TOKEN`, `MP_WEBHOOK_SECRET` | No mientras billing y la pasarela estén apagados (D-226) | Pasarela de Mercado Pago | Solo documentado |
 | `ACTUATOR_PASSWORD` | Opcional para el backend; **obligatoria para el perfil de monitoreo** (Prometheus falla sin ella) | `/actuator` y el scraping de Prometheus | 12 meses |
@@ -144,6 +145,13 @@ institucional.
 - **Rollback**: `\password` con el valor viejo, restaurar `.env`, `dcb up -d`.
 - **Prueba automática**: ninguna posible sin infraestructura; el compose falla con `POSTGRES_PASSWORD es obligatoria` y se
   verifica en el ensayo de staging.
+
+## MAIL_SMTP_PASSWORD
+
+- **Qué lo usa**: todos los mails con `TRANSACTIONAL_MAIL_PROVIDER=smtp` (`spring.mail.password`).
+- **Impacto**: entre el reinicio y la clave válida los envíos fallan; los avisos se reintentan, los códigos de clave no.
+- **Pasos**: cambiar la contraseña de la casilla en el panel de DonWeb, editar `.env`, `dc up -d backend` y probar con una recuperación de contraseña a una casilla propia. Con una sola contraseña por casilla no hay solapamiento: hacerlo en horario de poco uso.
+- **Rollback**: volver a poner la contraseña anterior en DonWeb y en `.env`.
 
 ## BREVO_SMTP_KEY y BREVO_API_KEY
 

@@ -954,6 +954,7 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `EXTERNAL_SERVICE_UNAVAILABLE` | sí | `BulkheadFullException` | shared |
 | `EXTERNAL_SERVICE_UNAVAILABLE` | sí | `CalendarProviderUnavailableException` | academicrecord |
 | `EXTERNAL_SERVICE_UNAVAILABLE` | sí | `CircuitOpenException` | shared |
+| `EXTERNAL_SERVICE_UNAVAILABLE` | sí | `MailHourlyLimitExceededException` | shared |
 
 ## Idempotencia de las escrituras
 
