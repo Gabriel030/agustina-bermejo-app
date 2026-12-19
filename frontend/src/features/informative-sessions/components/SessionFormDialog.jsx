@@ -63,8 +63,8 @@ export function SessionFormDialog({ session, programs, onClose }) {
     });
   }
 
-  function confirmCancel() {
-    cancel.mutate(undefined, {
+  function confirmCancel(reason) {
+    cancel.mutate(reason, {
       onSuccess: () => {
         toast.success('Reunión cancelada');
         onClose();
