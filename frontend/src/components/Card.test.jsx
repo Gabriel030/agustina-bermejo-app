@@ -18,4 +18,16 @@ describe('Card', () => {
     render(<Card data-testid="card" />);
     expect(screen.getByTestId('card').style.boxShadow).toBe('');
   });
+
+  it('renders a div by default', () => {
+    render(<Card data-testid="card" />);
+    expect(screen.getByTestId('card').tagName).toBe('DIV');
+  });
+
+  it('renders the element given in as and keeps the surface classes', () => {
+    render(<Card as="section" aria-label="Resumen" className="p-4" />);
+    const section = screen.getByRole('region', { name: 'Resumen' });
+    expect(section.tagName).toBe('SECTION');
+    expect(section).toHaveClass('rounded-card', 'bg-surface', 'p-4');
+  });
 });

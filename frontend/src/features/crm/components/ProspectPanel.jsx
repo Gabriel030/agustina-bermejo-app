@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { FieldError } from '@/components/FieldError';
 import { ClipboardPlus, FileInput, Info, MessageSquarePlus, TriangleAlert } from 'lucide-react';
 import { ReadOnlyNotice } from '@/components/ReadOnlyNotice';
 import { Button } from '@/components/ui/button';
@@ -207,7 +208,7 @@ function PanelContent({ prospectId, prospectName, followUp, reload, assignees, c
             <span>Tiene una solicitud de ingreso en revisión. Si se aprueba pasa a Inscripto; si se rechaza o vence vuelve a Contactado.</span>
           </CrmNotice>
         )}
-        {error && <p role="alert" className="text-size-13 text-danger">{error}</p>}
+        {error && <FieldError className="text-size-13">{error}</FieldError>}
         <div className="grid gap-3 sm:grid-cols-2">
           <div className="flex flex-col gap-1.5">
             <Label htmlFor="follow-up-stage">Etapa</Label>

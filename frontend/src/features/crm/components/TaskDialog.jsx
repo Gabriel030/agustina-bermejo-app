@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { FieldError } from '@/components/FieldError';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
@@ -65,7 +66,7 @@ export function TaskDialog({ prospectId, prospectName, assignees, defaultAssigne
               </NativeSelect>
             </div>
           </div>
-          {error && <p role="alert" className="text-size-13 text-danger">{error}</p>}
+          {error && <FieldError className="text-size-13">{error}</FieldError>}
           <DialogFooter>
             <Button type="button" variant="outline" className="max-md:h-11" onClick={() => close(false)}>Cancelar</Button>
             <Button type="submit" className="max-md:h-11" disabled={create.isPending || !ready}>Guardar</Button>
