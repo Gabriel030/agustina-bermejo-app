@@ -10,6 +10,7 @@ import com.red_escuela.backend.enrollment.exception.DniRequiredException;
 import com.red_escuela.backend.enrollment.exception.ProgramEnrollmentCohortProgramMismatchException;
 import com.red_escuela.backend.enrollment.exception.ProgramEnrollmentCohortRequiredException;
 import com.red_escuela.backend.enrollment.repository.ProgramEnrollmentApplicationRepository;
+import com.red_escuela.backend.identity.api.VerifiedEmailRequirement;
 import com.red_escuela.backend.identity.entity.Student;
 import com.red_escuela.backend.enrollment.events.ProgramApplicationReceivedEvent;
 import com.red_escuela.backend.identity.entity.Person;
@@ -29,6 +30,7 @@ public class ProgramApplicationRegistrar {
     private final ProgramCohortFinder programCohortFinder;
     private final CatalogAvailabilityGuard catalogAvailabilityGuard;
     private final ProgramApplicationAdmissionFeeGuard admissionFeeGuard;
+    private final VerifiedEmailRequirement verifiedEmailRequirement;
     private final Clock clock;
     private final ApplicationEventPublisher eventPublisher;
 
@@ -38,6 +40,7 @@ public class ProgramApplicationRegistrar {
                                        ProgramCohortFinder programCohortFinder,
                                        CatalogAvailabilityGuard catalogAvailabilityGuard,
                                        ProgramApplicationAdmissionFeeGuard admissionFeeGuard,
+                                       VerifiedEmailRequirement verifiedEmailRequirement,
                                        Clock clock,
                                        ApplicationEventPublisher eventPublisher) {
         this.applicationRepository = applicationRepository;
@@ -46,12 +49,14 @@ public class ProgramApplicationRegistrar {
         this.programCohortFinder = programCohortFinder;
         this.catalogAvailabilityGuard = catalogAvailabilityGuard;
         this.admissionFeeGuard = admissionFeeGuard;
+        this.verifiedEmailRequirement = verifiedEmailRequirement;
         this.clock = clock;
         this.eventPublisher = eventPublisher;
     }
 
     @Transactional
     public ProgramEnrollmentApplication register(Student student, Long programId, Long cohortId) {
+        verifiedEmailRequirement.requireForPerson(student.getPerson());
         if (cohortId == null) {
             throw new ProgramEnrollmentCohortRequiredException(programId);
         }
