@@ -164,7 +164,9 @@ public class AttendanceStandingReader {
         long present = counts == null ? 0L : orZero(counts.getPresent());
         long absences = counts == null ? 0L : orZero(counts.getAbsences());
         long pending = counts == null ? 0L : orZero(counts.getPending());
-        return build(maxAbsenceRate, total, present, absences, pending);
+        BigDecimal load = counts == null || counts.getAbsenceLoad() == null
+                ? BigDecimal.valueOf(absences) : counts.getAbsenceLoad();
+        return build(maxAbsenceRate, total, present, absences, pending, load);
     }
 
     private Map<Long, AttendanceStanding> standingsOf(Percentage max, List<EnrollmentAttendanceCounts> rows) {
@@ -216,18 +218,16 @@ public class AttendanceStandingReader {
         return Optional.of(Percentage.ofFraction(part.divide(whole, 6, RoundingMode.HALF_UP)));
     }
 
-    private AttendanceStanding build(Percentage max, long total, long present, long absences, long pending) {
-        Optional<Percentage> absencePercent = Percentage.ratio(absences, total);
+    private AttendanceStanding build(Percentage max, long total, long present, long absences, long pending, BigDecimal load) {
+        Optional<Percentage> absencePercent = Percentage.ratio(load, total);
         Optional<Percentage> presencePercent = Percentage.ratio(present, total);
         boolean exceeds = max != null && absencePercent.map(percent -> percent.exceeds(max)).orElse(false);
-        Integer allowed = max == null || total == 0 ? null : allowedAbsences(max, total);
-        Integer remaining = allowed == null ? null : (int) Math.max(0, allowed - absences);
+        BigDecimal allowedExact = max == null || total == 0 ? null : max.fraction().multiply(BigDecimal.valueOf(total));
+        Integer allowed = allowedExact == null ? null : allowedExact.setScale(0, RoundingMode.FLOOR).intValue();
+        Integer remaining = allowedExact == null ? null
+                : allowedExact.subtract(load).max(BigDecimal.ZERO).setScale(0, RoundingMode.FLOOR).intValue();
         return new AttendanceStanding(total, present, absences, pending, absencePercent.orElse(null),
                 presencePercent.orElse(null), max, exceeds, allowed, remaining);
-    }
-
-    private int allowedAbsences(Percentage max, long total) {
-        return max.fraction().multiply(BigDecimal.valueOf(total)).setScale(0, RoundingMode.FLOOR).intValue();
     }
 
     private List<EnrollmentAttendanceCounts> queryProgramEnrollments(Collection<Long> ids) {
@@ -289,9 +289,11 @@ public class AttendanceStandingReader {
             var scheduled = session == null ? java.util.Optional.<BigDecimal>empty()
                     : weightPolicy.weightOf(session.getStartTime(), session.getEndTime(), minutes);
             BigDecimal weight = scheduled.orElse(weightPolicy.unscheduledWeight());
+            BigDecimal typeWeight = row.absenceWeight() == null ? BigDecimal.ONE : row.absenceWeight();
+            boolean absence = AttendanceStatus.absenceStatuses().contains(row.status());
             totals.merge(row.enrollmentId(), HourlyAttendanceTotals.ofClass(weight,
                     AttendanceStatus.presenceStatuses().contains(row.status()),
-                    AttendanceStatus.absenceStatuses().contains(row.status()),
+                    absence ? weight.multiply(typeWeight) : BigDecimal.ZERO,
                     row.status() == AttendanceStatus.JUSTIFICATION_PENDING, scheduled.isEmpty()), HourlyAttendanceTotals::plus);
         }
         return totals;
