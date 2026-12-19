@@ -183,7 +183,7 @@ class PaymentReversalPreviewIT extends AbstractRefundIT {
 
         assertThat(payload(revocationPreview(transfer, director, "Aprobada por error")).get("allowed").asBoolean()).isTrue();
         assertThat(blockedCode(payload(revocationPreview(transfer, director, "  ")))).isEqualTo("PAYMENT_REJECTION_REASON_REQUIRED");
-        assertThat(blockedCode(payload(revocationPreview(cash, director, "Aprobada por error")))).isEqualTo("ILLEGAL_PAYMENT_STATUS_TRANSITION");
+        assertThat(payload(revocationPreview(cash, director, "Aprobada por error")).get("allowed").asBoolean()).isTrue();
         assertThat(blockedCode(payload(revocationPreview(online, director, "Aprobada por error")))).isEqualTo("ILLEGAL_PAYMENT_STATUS_TRANSITION");
         mockMvc.perform(revocation(transfer, director)).andExpect(status().isOk());
         assertThat(blockedCode(payload(revocationPreview(transfer, director, "Aprobada por error")))).isEqualTo("ILLEGAL_PAYMENT_STATUS_TRANSITION");
@@ -254,7 +254,7 @@ class PaymentReversalPreviewIT extends AbstractRefundIT {
         JsonNode cashRow = paymentRow(list, plainCash);
         assertThat(cashRow.get("pendingRefunds").get("count").asInt()).isZero();
         assertThat(cashRow.get("actions").get("registerChargeback").get("allowed").asBoolean()).isTrue();
-        assertThat(cashRow.get("actions").get("revokeApproval").get("blockedBy").get("code").asString("")).isEqualTo("ILLEGAL_PAYMENT_STATUS_TRANSITION");
+        assertThat(cashRow.get("actions").get("revokeApproval").get("allowed").asBoolean()).isTrue();
     }
 
     @Test

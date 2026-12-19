@@ -1,4 +1,5 @@
 import { Checkbox } from '@/components/ui/checkbox';
+import { FieldError } from '@/components/FieldError';
 
 const ERROR_ID = 'replacement-assignments-error';
 
@@ -35,9 +36,9 @@ export function ReplacementAssignmentsPicker({ groups, selectedKeys, error, onTo
         </div>
       ))}
       {error && (
-        <p id={ERROR_ID} role="alert" className="text-size-12-5 text-danger">
+        <FieldError id={ERROR_ID}>
           {error}
-        </p>
+        </FieldError>
       )}
     </fieldset>
   );

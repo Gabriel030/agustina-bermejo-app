@@ -32,6 +32,7 @@ export const DOMAIN_ERROR_MESSAGES = {
   WHATSAPP_TEMPLATE_MAPPING_NOT_FOUND: 'No se encontró la correspondencia de plantilla de WhatsApp.',
   WHATSAPP_TEMPLATE_MAPPING_ALREADY_EXISTS: 'Esa plantilla ya tiene una correspondencia de WhatsApp. Editala en lugar de crear otra.',
   WHATSAPP_PROVIDER_NOT_CONFIGURED: 'El proveedor de WhatsApp todavía no está configurado, por eso no se puede habilitar el canal.',
+  WHATSAPP_DAILY_LIMIT_UNCHANGED: 'El tope diario de WhatsApp ya tiene ese valor. Recargá para ver cómo quedó.',
   CONSENT_CATEGORY_NOT_OPTIONAL: 'Esa categoría de avisos no se elige al registrarse: no admite consentimiento.',
   CONSENT_CATEGORY_REPEATED: 'Elegiste dos veces la misma categoría de avisos.',
   CONSENT_SOURCE_NOT_ACCEPTED: 'Ese origen de consentimiento no se puede registrar desde acá.',

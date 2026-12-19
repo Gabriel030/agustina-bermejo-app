@@ -98,6 +98,7 @@ Punto de entrada: [README.md](../README.md) (qué es, cómo levantarlo) y [CLAUD
 | [deploy/backup-and-restore.md](deploy/backup-and-restore.md) | Backups de Postgres, runbook de restauración, prueba automática de restauración, RPO/RTO y variables | vigente |
 | [deploy/monitoring.md](deploy/monitoring.md) | Alerta de caída (uptime-check), perfil Prometheus/Alertmanager/Grafana y qué hacer ante una caída | vigente |
 | [deploy/glitchtip.md](deploy/glitchtip.md) | Overlay de GlitchTip autoalojado: versión y fuente de los nombres, acceso solo por loopback, primer arranque, retención, actualización, privacidad y recursos (no medidos) | vigente |
+| [deploy/jobs-observability-audit.md](deploy/jobs-observability-audit.md) | Auditoría E59 fase A: inventario de los 51 `@Scheduled`, outbox, mails, backups y certificado; brecha de métricas y alertas, opciones de canal de aviso, plan por paquetes y decisiones del dueño | vigente |
 | [deploy/sentry.md](deploy/sentry.md) | Reporte de errores 5xx del backend a Sentry: cómo activarlo, qué se depura y advertencia de privacidad | vigente |
 | [deploy/backup-status.schema.json](deploy/backup-status.schema.json) | JSON Schema (draft 2020-12, `schemaVersion` 1) del archivo de estado que escriben los scripts de backup y lee `GET /backups/status` | vigente |
 | [deploy/backup-and-restore.md](deploy/backup-and-restore.md) | Backups de Postgres, runbook de restauración, prueba automática de restauración, RPO/RTO y variables | vigente |
@@ -135,6 +136,7 @@ El resto de la carpeta son artefactos generados, sin documento `.md`: `component
 | [billing/mutation-exclusions.md](billing/mutation-exclusions.md) | Mutantes equivalentes excluidos de PIT | vigente |
 | [billing/saga-and-reversibility-audit.md](billing/saga-and-reversibility-audit.md) | Auditoría de sagas y reversibilidad de billing: inventario, matriz de reversas, brechas, plan y decisiones del dueño (E58 A) | vigente |
 | [billing/mirror-mode-endpoint-classification.md](billing/mirror-mode-endpoint-classification.md) | Qué endpoints de billing sirven en MIRROR (lecturas) y cuáles solo en FULL (escrituras) | vigente (lo valida `BillingEndpointModeClassificationTest`) |
+| [billing/reversal-ui-verification.md](billing/reversal-ui-verification.md) | Verificación por pantalla de las reversas de billing: botón, rol y efecto por operación, y brechas (E58 V) | vigente |
 
 ## API (`docs/api/`)
 
@@ -147,6 +149,7 @@ El resto de la carpeta son artefactos generados, sin documento `.md`: `component
 | Documento | Para qué | Estado |
 |---|---|---|
 | [testing/local-test-log.md](testing/local-test-log.md) | Bitácora de herramientas pesadas que corren solo en local | vigente |
+| [testing/ci-time-audit.md](testing/ci-time-audit.md) | Auditoría de tiempos del CI (E60): dónde se va el tiempo, causas, mejoras y decisiones | vigente |
 
 ## Otros archivos
 

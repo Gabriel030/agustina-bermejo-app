@@ -44,8 +44,6 @@ class AnnualUpfrontCashPaymentIT extends AbstractAnnualUpfrontRequestIT {
     private ApprovePaymentReceiptUseCase approveReceipt;
     @Autowired
     private AnnualUpfrontDeadlineExpirer expirer;
-    @Autowired
-    private com.red_escuela.backend.billing.payment.usecase.RevokeBankTransferApprovalUseCase revokeApproval;
 
     private JsonNode requestTheYear() throws Exception {
         return objectMapper.readTree(request(true, "v1", UUID.randomUUID().toString(), studentToken(), 201).getResponse().getContentAsString());
@@ -197,25 +195,24 @@ class AnnualUpfrontCashPaymentIT extends AbstractAnnualUpfrontRequestIT {
     }
 
     @Test
-    void theCashOfTheAnnualCannotBeRevokedAndLeavesEverythingAsItWas() throws Exception {
+    void revokingTheCashOfTheAnnualReopensTheIssuedInvoiceWithoutDiscardingIt() throws Exception {
+        BillingInvariantChecker invariants = BillingInvariantChecker.startingNow(jdbc);
         JsonNode requested = requestTheYear();
         Long invoiceId = requested.get("invoiceId").asLong();
         MutableClock.INSTANCE.setDateTime(LocalDateTime.of(2027, 3, 3, 11, 0));
         payInCash(requested, totalOf(requested), directorToken(), "cash-" + System.nanoTime()).andExpect(status().isCreated());
         Long paymentId = jdbc.queryForObject("select id from payment where gateway = 'MANUAL' and student_current_account_id = (select student_current_account_id from invoice where id = ?)",
                 Long.class, invoiceId);
-        org.springframework.security.core.context.SecurityContextHolder.getContext().setAuthentication(
-                new org.springframework.security.authentication.UsernamePasswordAuthenticationToken(String.valueOf(director.getId()), "n/a",
-                        List.of(new org.springframework.security.core.authority.SimpleGrantedAuthority("ROLE_DIRECTOR"))));
-        try {
-            org.assertj.core.api.Assertions.assertThatThrownBy(() -> revokeApproval.revokeBankTransferApproval(paymentId, "Cargado por error"))
-                    .isInstanceOf(com.red_escuela.backend.billing.payment.exception.IllegalPaymentStatusTransitionException.class);
-        } finally {
-            org.springframework.security.core.context.SecurityContextHolder.clearContext();
-        }
 
-        assertThat(count("select count(*) from invoice where id = " + invoiceId + " and payment_status = 'PAID'")).isEqualTo(1);
+        mockMvc.perform(post("/payments/" + paymentId + "/approval-revocation").header("Authorization", "Bearer " + directorToken())
+                .contentType("application/json").content("{\"reason\":\"Cargado por error\"}")).andExpect(status().is2xxSuccessful());
+
+        assertThat(count("select count(*) from invoice where id = " + invoiceId + " and document_status = 'ISSUED' and payment_status in ('PENDING','OVERDUE')")).isEqualTo(1);
         assertThat(requestStatus(requested)).isEqualTo("CONFIRMED");
+        assertThat(jdbc.queryForObject("select status from payment where id = ?", String.class, paymentId)).isEqualTo("REJECTED");
+        assertThat(jdbc.queryForObject("select unallocated_credit_amount from student_current_account where id = (select student_current_account_id from invoice where id = ?)",
+                BigDecimal.class, invoiceId)).isEqualByComparingTo("0");
+        invariants.assertAllBillingInvariantsHold();
     }
 
     @Test

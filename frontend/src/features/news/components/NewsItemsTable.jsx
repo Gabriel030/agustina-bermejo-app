@@ -4,6 +4,7 @@ import { StatusPill } from '@/components/StatusPill';
 import { Button } from '@/components/ui/button';
 import { DataTable } from '@/components/table/DataTable';
 import { STANDARD_PAGE_SIZE } from '@/lib/pagination';
+import { NewsItemActionsMenu } from '@/features/news/components/NewsItemActionsMenu';
 import { NewsItemStatusButton } from '@/features/news/components/NewsItemStatusButton';
 import { formatEditedAt, linkLabelOf, statusPillOf } from '@/features/news/lib/newsItems';
 
@@ -55,8 +56,9 @@ function buildColumns({ onOpen }) {
       header: '',
       enableSorting: false,
       cell: ({ row }) => (
-        <div className="flex justify-end">
+        <div className="flex items-center justify-end gap-1">
           <NewsItemStatusButton item={row.original} />
+          <NewsItemActionsMenu item={row.original} onEdit={onOpen} />
         </div>
       ),
     },
