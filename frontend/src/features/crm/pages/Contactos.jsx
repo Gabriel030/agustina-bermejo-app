@@ -1,4 +1,5 @@
 import { useCallback, useMemo } from 'react';
+import { Card } from '@/components/Card';
 import { useNavigate } from 'react-router-dom';
 import { MapPin, MessageCircle, Phone, StickyNote, MessageSquare } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -111,9 +112,9 @@ export function Contactos() {
   return (
     <PageContainer title="Contactos" description="Lo último que se habló con cada interesado">
       {forbidden ? (
-        <div className="rounded-card border border-border bg-surface">
+        <Card>
           <CrmNoAccess />
-        </div>
+        </Card>
       ) : (
         <div className="flex flex-col gap-3">
           <TableToolbar

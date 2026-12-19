@@ -268,9 +268,9 @@ begin
       ('identity_contact_change_log', 'change_type', array['DOCUMENT_CHANGED', 'EMAIL_CHANGE_CONFIRMED', 'EMAIL_CHANGE_REQUESTED']),
       ('import_batch', 'status', array['COMMITTED', 'COMMITTING', 'DRAFT', 'FAILED', 'FILES_UPLOADED', 'PARTIAL', 'ROLLED_BACK', 'ROLLING_BACK', 'SEALED', 'VALIDATED', 'VALIDATING', 'VALIDATION_FAILED']),
       ('import_batch_event', 'type', array['COMMITTED', 'CREATED', 'FILE_UPLOADED', 'RETRIED', 'ROLLBACK_BLOCKED', 'ROLLED_BACK', 'SEALED', 'VALIDATED']),
-      ('import_created_entity', 'entity_type', array['ATTENDANCES', 'CURRICULUM', 'GRADE_ITEMS', 'GRADUATIONS', 'PERSONS', 'PREREQUISITES', 'PROGRAM_ENROLLMENTS', 'PROGRAMS', 'SECTION_ENROLLMENTS', 'SECTIONS', 'SUBJECTS', 'TERMS']),
-      ('import_file', 'entity_type', array['ATTENDANCES', 'CURRICULUM', 'GRADE_ITEMS', 'GRADUATIONS', 'PERSONS', 'PREREQUISITES', 'PROGRAM_ENROLLMENTS', 'PROGRAMS', 'SECTION_ENROLLMENTS', 'SECTIONS', 'SUBJECTS', 'TERMS']),
-      ('import_row', 'entity_type', array['ATTENDANCES', 'CURRICULUM', 'GRADE_ITEMS', 'GRADUATIONS', 'PERSONS', 'PREREQUISITES', 'PROGRAM_ENROLLMENTS', 'PROGRAMS', 'SECTION_ENROLLMENTS', 'SECTIONS', 'SUBJECTS', 'TERMS']),
+      ('import_created_entity', 'entity_type', array['ATTENDANCES', 'CURRICULUM', 'GRADE_ITEMS', 'GRADUATIONS', 'MIRROR_PAYERS', 'PERSONS', 'PREREQUISITES', 'PROGRAM_ENROLLMENTS', 'PROGRAMS', 'SECTION_ENROLLMENTS', 'SECTIONS', 'SUBJECTS', 'TERMS']),
+      ('import_file', 'entity_type', array['ATTENDANCES', 'CURRICULUM', 'GRADE_ITEMS', 'GRADUATIONS', 'MIRROR_PAYERS', 'PERSONS', 'PREREQUISITES', 'PROGRAM_ENROLLMENTS', 'PROGRAMS', 'SECTION_ENROLLMENTS', 'SECTIONS', 'SUBJECTS', 'TERMS']),
+      ('import_row', 'entity_type', array['ATTENDANCES', 'CURRICULUM', 'GRADE_ITEMS', 'GRADUATIONS', 'MIRROR_PAYERS', 'PERSONS', 'PREREQUISITES', 'PROGRAM_ENROLLMENTS', 'PROGRAMS', 'SECTION_ENROLLMENTS', 'SECTIONS', 'SUBJECTS', 'TERMS']),
       ('import_row', 'status', array['COMMITTED', 'CONFLICT', 'ERROR', 'FAILED', 'PENDING', 'UNCHANGED', 'VALID']),
       ('institute_setting', 'code', array['BILLING_NOTIFICATIONS', 'PAYMENT_METHOD_BANK_TRANSFER', 'PAYMENT_METHOD_CASH', 'PAYMENT_METHOD_GATEWAY', 'WHATSAPP_API']),
       ('institute_setting_change_log', 'code', array['BILLING_NOTIFICATIONS', 'PAYMENT_METHOD_BANK_TRANSFER', 'PAYMENT_METHOD_CASH', 'PAYMENT_METHOD_GATEWAY', 'WHATSAPP_API']),
@@ -372,7 +372,8 @@ begin
       ('term', 'enrollment_override', array['CLOSED', 'OPEN']),
       ('term', 'status', array['ACTIVE', 'DELETED', 'INACTIVE']),
       ('verifiable_document', 'document_type', array['APPROVED_SUBJECTS_CERTIFICATE', 'EXAM_CERTIFICATE', 'EXAM_REGISTRATION_CERTIFICATE', 'GRADUATION_CERTIFICATE', 'INTERMEDIATE_TITLE_CERTIFICATE', 'REGULAR_STUDENT_CERTIFICATE']),
-      ('whatsapp_template_mapping', 'status', array['APPROVED', 'PENDING', 'REJECTED'])
+      ('whatsapp_template_mapping', 'status', array['APPROVED', 'PENDING', 'REJECTED']),
+      ('whatsapp_template_mapping', 'template_usage', array['ACADEMIC', 'ADMISSION', 'COLLECTIONS', 'INSTITUTIONAL'])
     ) as t(tbl, col, allowed)
   loop
     if to_regclass(spec.tbl) is null or not exists (

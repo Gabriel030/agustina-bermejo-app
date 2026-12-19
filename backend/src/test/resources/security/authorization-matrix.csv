@@ -13,7 +13,9 @@ DELETE,/announcements/{id},DENY,DENY,OWNER,DENY,DENY,DENY,ALLOW,DENY,announcemen
 PUT,/announcements/{id},DENY,DENY,OWNER,DENY,DENY,DENY,ALLOW,DENY,announcement-instructor,"{""title"":""x"",""body"":""x"",""category"":""REMINDER"",""urgent"":false}"
 GET,/analytics/attendance-risk,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,
 GET,/analytics/attendance-risk/count,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,
+GET,/analytics/attendance-risk/export,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,
 GET,/analytics/cohort-retention,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
+GET,/analytics/cohort-retention/export,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
 GET,/announcements/{id}/recipients,DENY,DENY,OWNER,ALLOW,DENY,DENY,ALLOW,DENY,announcement-instructor,
 GET,/approvals/pending-count,DENY,DENY,DENY,DENY,DENY,ALLOW,ALLOW,DENY,,
 GET,/attendance/change-requests,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,
@@ -84,6 +86,8 @@ POST,/chargebacks/{chargebackId}/reversal/preview,DENY,DENY,DENY,DENY,ALLOW,ALLO
 GET,/classrooms,DENY,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,
 POST,/classrooms,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,
 POST,/classrooms/{id}/deactivate,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,
+POST,/classrooms/{id}/reactivate,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,
+PUT,/classrooms/{id},DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,"{""name"":""Aula 1"",""capacity"":30}"
 PATCH,/cohorts/{id}/entry-fee-discount,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,"{""discountPoints"":10}"
 GET,/collection-reminders/contact-list,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
 POST,/collection-reminders/impact,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,"{""effectiveFrom"":""2026-01-15"",""globalSettings"":{""contactListDaysOverdue"":1,""contactListOverdueInstallments"":1,""dailyEmailCap"":1,""emailWindowEnd"":""18:00"",""emailWindowStart"":""09:00"",""postWithdrawalSummaryMonths"":1,""suspensionNoticeEnabled"":true}}"
@@ -247,6 +251,7 @@ POST,/message-templates/render-preview,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DEN
 GET,/me/announcements,DENY,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,
 POST,/me/legal-acceptances,DENY,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,
 POST,/me/legal-acceptances/guardian-confirmation/resend,DENY,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,
+POST,/me/email-verification/resend,DENY,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,
 POST,/me/announcements/{id}/read,DENY,OWNER,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,DENY,announcement-recipient,
 GET,/me/attendance-change-requests,DENY,DENY,ALLOW,DENY,DENY,DENY,ALLOW,DENY,,
 POST,/me/attendance/{id}/justify,DENY,OWNER,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,DENY,attendance-student,
@@ -701,6 +706,7 @@ GET,/waitlists/{kind}/{id}/history,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,
 POST,/waitlists/{kind}/entries/{enrollmentId}/promote,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
 POST,/waitlists/{kind}/entries/{enrollmentId}/prioritize,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,"{""reason"":""Motivo suficiente""}"
 POST,/waitlists/{kind}/entries/{enrollmentId}/remove,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,"{""reason"":""Motivo suficiente""}"
+PUT,/institute-settings/notifications/whatsapp/daily-limit,DENY,DENY,DENY,DENY,DENY,DENY,ALLOW,DENY,,"{""dailyLimit"":300,""reason"":""Motivo de prueba""}"
 GET,/institute-settings/notifications/whatsapp/templates,DENY,DENY,DENY,DENY,DENY,DENY,ALLOW,DENY,,
 POST,/institute-settings/notifications/whatsapp/templates,DENY,DENY,DENY,DENY,DENY,DENY,ALLOW,DENY,,"{""messageTemplateId"":1,""providerTemplateName"":""aviso_general"",""languageCode"":""es_AR"",""status"":""PENDING"",""variableOrder"":[""desconocida""]}"
 PUT,/institute-settings/notifications/whatsapp/templates/{id},DENY,DENY,DENY,DENY,DENY,DENY,ALLOW,DENY,,"{""messageTemplateId"":1,""providerTemplateName"":""aviso_general"",""languageCode"":""es_AR"",""status"":""PENDING"",""variableOrder"":[]}"

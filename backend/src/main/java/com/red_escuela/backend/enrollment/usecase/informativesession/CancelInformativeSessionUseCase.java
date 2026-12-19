@@ -3,5 +3,5 @@ package com.red_escuela.backend.enrollment.usecase.informativesession;
 import com.red_escuela.backend.enrollment.dto.InformativeSessionResponse;
 
 public interface CancelInformativeSessionUseCase {
-    InformativeSessionResponse cancel(Long sessionId);
+    InformativeSessionResponse cancel(CancelInformativeSessionCommand command);
 }

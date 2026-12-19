@@ -53,7 +53,7 @@ class RoleSmokeIT extends AuthorizationMatrixSupport {
         }
         String body = response.getContentAsString();
         boolean jsonExpected = status >= 200 && status < 300 && status != 204 && !body.isEmpty();
-        if (!jsonExpected) {
+        if (!jsonExpected || isAttachment(response)) {
             return null;
         }
         String contentType = response.getContentType();
@@ -66,5 +66,10 @@ class RoleSmokeIT extends AuthorizationMatrixSupport {
             return "cuerpo JSON invalido";
         }
         return null;
+    }
+
+    private boolean isAttachment(MockHttpServletResponse response) {
+        String disposition = response.getHeader("Content-Disposition");
+        return disposition != null && disposition.startsWith("attachment");
     }
 }

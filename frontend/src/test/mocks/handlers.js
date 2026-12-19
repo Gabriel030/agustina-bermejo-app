@@ -353,6 +353,8 @@ export const handlers = [
   http.get(`${API}/attendance/change-requests/resolved`, () =>
     HttpResponse.json({ items: [], page: 0, size: 20, totalElements: 0 }),
   ),
+  http.get(`${API}/analytics/cohort-retention/export`, () => new HttpResponse('\uFEFF"Cohorte","Carrera"\r\n"2026-1C","Tecnicatura en Programación"\r\n', { headers: { 'Content-Type': 'text/csv;charset=UTF-8' } })),
+  http.get(`${API}/analytics/attendance-risk/export`, () => new HttpResponse('\uFEFF"Apellido","Nombre"\r\n"Pérez","Ana"\r\n', { headers: { 'Content-Type': 'text/csv;charset=UTF-8' } })),
   http.get(`${API}/analytics/cohort-retention`, ({ request }) => {
     const programId = new URL(request.url).searchParams.get('programId')
     const cohorts = [
@@ -556,6 +558,7 @@ export const handlers = [
     }),
   ),
   http.post(`${API}/me/legal-acceptances/guardian-confirmation/resend`, () => new HttpResponse(null, { status: 204 })),
+  http.post(`${API}/me/email-verification/resend`, () => new HttpResponse(null, { status: 204 })),
   http.post(`${API}/auth/legal/guardian-confirmation`, () => new HttpResponse(null, { status: 204 })),
   http.get(`${API}/me/newsletter-preference`, () =>
     HttpResponse.json({ optedIn: false, updatedAt: '2026-11-01T12:00:00Z' }),

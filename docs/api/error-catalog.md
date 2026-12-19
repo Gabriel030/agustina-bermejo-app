@@ -296,6 +296,7 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `AUTHORIZATION_INBOX_ACCESS_DENIED` | no | `AuthorizationInboxAccessDeniedException` | billing |
 | `AUTHORIZATION_REQUEST_ACCESS_DENIED` | no | `AuthorizationRequestAccessDeniedException` | billing |
 | `DEBT_BLOCK_EXCEPTION_GRANTED_BY_DIRECTOR` | no | `DebtBlockExceptionGrantedByDirectorException` | billing |
+| `EMAIL_NOT_VERIFIED` | no | `EmailNotVerifiedException` | identity |
 | `EXCEPTION_WITHDRAW_NOT_ALLOWED` | no | `ExceptionWithdrawNotAllowedException` | graduation |
 | `NOT_SECTION_LEAD_INSTRUCTOR` | no | `NotSectionLeadInstructorException` | evaluation |
 | `OWN_AUTHORIZATION_REQUEST_DECISION` | no | `OwnAuthorizationRequestDecisionException` | billing |
@@ -371,6 +372,10 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `INVITATION_WAVE_NOT_FOUND` | no | `InvitationWaveNotFoundException` | notification |
 | `INVOICE_NOT_FOUND` | no | `InvoiceNotFoundException` | billing |
 | `MESSAGE_TEMPLATE_NOT_FOUND` | no | `MessageTemplateNotFoundException` | notification |
+| `MIRROR_MARKING_UNAVAILABLE` | no | `MirrorMarkingUnavailableException` | billing |
+| `MIRROR_PAYER_ENROLLMENT_NOT_FOUND` | no | `MirrorPayerEnrollmentNotFoundException` | billing |
+| `MIRROR_PAYER_NOT_FOUND` | no | `MirrorPayerNotFoundException` | billing |
+| `MIRROR_PAYER_STUDENT_NOT_FOUND` | no | `MirrorPayerStudentNotFoundException` | billing |
 | `MONTHLY_INVOICE_RUN_ITEM_NOT_FOUND` | no | `MonthlyInvoiceRunItemNotFoundException` | billing |
 | `MONTHLY_INVOICE_RUN_NOT_FOUND` | no | `MonthlyInvoiceRunNotFoundException` | billing |
 | `NEWS_ITEM_NOT_FOUND` | no | `NewsItemNotFoundException` | announcement |
@@ -473,7 +478,10 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `CHARGEBACK_ALREADY_REVERSED` | no | `ChargebackAlreadyReversedException` | billing |
 | `CHARGEBACK_MUST_BE_FOR_THE_FULL_AMOUNT` | no | `ChargebackMustBeForTheFullAmountException` | billing |
 | `CHARGE_REJECTED` | no | `ChargeRejectedException` | billing |
+| `CLASSROOM_CAPACITY_BELOW_SECTIONS` | no | `ClassroomCapacityBelowSectionsException` | academicstructure |
+| `CLASSROOM_INACTIVE` | no | `ClassroomInactiveException` | academicstructure |
 | `CLASSROOM_IN_USE` | no | `ClassroomInUseException` | academicstructure |
+| `CLASSROOM_NAME_TAKEN` | no | `ClassroomNameTakenException` | academicstructure |
 | `CLASS_SESSION_ALREADY_CANCELED` | no | `ClassSessionAlreadyCanceledException` | attendance |
 | `CLASS_SESSION_CANCELED` | no | `ClassSessionCanceledException` | attendance |
 | `CLOSURE_ALREADY_CLOSED` | no | `ClosureAlreadyClosedException` | evaluation |
@@ -764,6 +772,8 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `SECTION_WITHDRAWAL_TERM_ENDED` | no | `SectionWithdrawalTermEndedException` | enrollment |
 | `SEGMENT_NOT_AVAILABLE` | no | `SegmentNotAvailableException` | notification |
 | `SESSION_FULL` | no | `SessionFullException` | enrollment |
+| `SHIFT_CHANGE_LEAVES_SECTIONS_WITHOUT_SHIFT` | no | `ShiftChangeLeavesSectionsWithoutShiftException` | academicstructure |
+| `SHIFT_INACTIVE` | no | `ShiftInactiveException` | academicstructure |
 | `SIGNATORY_INACTIVE` | no | `SignatoryInactiveException` | graduation |
 | `SIGNATORY_NOT_ALLOWED_FOR_DOCUMENT_TYPE` | no | `SignatoryNotAllowedForDocumentTypeException` | graduation |
 | `STAFF_HAS_ACTIVE_TEACHING_ASSIGNMENTS` | no | `StaffHasActiveTeachingAssignmentsException` | identity |
@@ -810,6 +820,7 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `WAITLIST_ENTRY_NOT_WAITING` | no | `WaitlistEntryNotWaitingException` | enrollment |
 | `WAITLIST_NO_FREE_SEAT` | no | `WaitlistNoFreeSeatException` | enrollment |
 | `WAITLIST_REMOVAL_BLOCKED_BY_PENDING_RECEIPT` | no | `WaitlistRemovalBlockedByPendingReceiptException` | enrollment |
+| `WHATSAPP_DAILY_LIMIT_UNCHANGED` | no | `WhatsappDailyLimitUnchangedException` | platform |
 | `WHATSAPP_PROVIDER_NOT_CONFIGURED` | no | `WhatsappProviderNotConfiguredException` | platform |
 | `WHATSAPP_TEMPLATE_MAPPING_ALREADY_EXISTS` | no | `WhatsappTemplateMappingAlreadyExistsException` | notification |
 | `WHATSAPP_TEMPLATE_NOT_APPROVED` | no | `WhatsappTemplateNotApprovedException` | notification |
@@ -1022,6 +1033,7 @@ Se asume idempotentes por contrato HTTP los PUT y DELETE. Los POST y PATCH de ab
 | POST | `/chargebacks/{chargebackId}/reversal/preview` | `PaymentReversalPreviewController#previewChargebackReversal` |
 | POST | `/classrooms` | `ClassroomController#create` |
 | POST | `/classrooms/{id}/deactivate` | `ClassroomController#deactivate` |
+| POST | `/classrooms/{id}/reactivate` | `ClassroomController#reactivate` |
 | PATCH | `/cohorts/{id}/entry-fee-discount` | `ProgramYearBillingTemplateController#updateEntryFeeDiscount` |
 | POST | `/cohorts/{id}/open` | `ProgramCohortController#openProgramCohort` |
 | POST | `/collection-reminders/impact` | `CollectionReminderImpactController#getImpact` |
@@ -1134,6 +1146,7 @@ Se asume idempotentes por contrato HTTP los PUT y DELETE. Los POST y PATCH de ab
 | POST | `/me/calendar/feed/token` | `MeCalendarFeedController#rotateMyCalendarFeedToken` |
 | POST | `/me/course-section-evaluation-configs/{courseSectionId}/submit` | `MeSectionEvaluationConfigController#submitCourseSectionForApproval` |
 | POST | `/me/documents/{type}` | `MeOwnDocumentController#generate` |
+| POST | `/me/email-verification/resend` | `OwnEmailVerificationController#resend` |
 | POST | `/me/exam-board-registrations` | `MeExamBoardRegistrationController#register` |
 | POST | `/me/exam-board-registrations/{id}/withdraw` | `MeExamBoardRegistrationController#withdraw` |
 | POST | `/me/invoices/{id}/bank-transfer-receipts` | `MeInvoiceController#uploadReceipt` |

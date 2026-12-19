@@ -14,18 +14,19 @@ import { formatDate } from '@/lib/billing';
 import { formatDecimal } from '@/lib/formatNumber';
 import { MAX_INTERVAL_MINUTES, MIN_INTERVAL_MINUTES, NAME_MAX_LENGTH, buildWaveSchema, defaultFormValues, toCreatePayload } from '../lib/invitationWaveForm';
 import { windowLabel } from '../lib/invitationWaveMath';
+import { FieldError } from '@/components/FieldError';
 
 const BATCH_FIELD_ERRORS = ['INVITATION_WAVE_IMPORT_BATCH_NOT_FOUND', 'INVITATION_WAVE_TOO_MANY_RECIPIENTS'];
 const INPUT_CLASS = 'h-11 md:h-8';
 const FORM_ID = 'invitation-wave-form';
 
-function FieldError({ id, error }) {
+function WaveFieldError({ id, error }) {
   if (!error) return null;
   return (
-    <p id={id} role="alert" className="flex items-start gap-1.5 text-size-12-5 font-semibold text-danger">
+    <FieldError id={id} className="flex items-start gap-1.5 font-semibold">
       <AlertCircle className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
       <span>{error.message}</span>
-    </p>
+    </FieldError>
   );
 }
 
@@ -41,7 +42,7 @@ function Field({ id, label, hint, error, children }) {
           {hint}
         </span>
       )}
-      <FieldError id={`${id}-error`} error={error} />
+      <WaveFieldError id={`${id}-error`} error={error} />
     </div>
   );
 }

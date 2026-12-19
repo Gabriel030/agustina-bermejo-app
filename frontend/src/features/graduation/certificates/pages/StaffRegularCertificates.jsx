@@ -419,7 +419,7 @@ export function StaffRegularCertificates() {
       }
     >
       <div className="flex flex-col gap-3">
-        <KpiSegmentedGroup label="Estado de las constancias" className="max-sm:flex max-sm:[&>button]:flex-1 max-sm:[&>button]:justify-center">
+        <KpiSegmentedGroup label="Estado de las constancias">
           {sections.map((item) => (
             <KpiFilterChip
               key={item.value}

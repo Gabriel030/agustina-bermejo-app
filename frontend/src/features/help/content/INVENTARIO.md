@@ -63,6 +63,7 @@ Carpetas en inglés (kebab-case) por regla de nombres de archivo. Equivalencia c
 | `data-import/undo-import.md` | Deshacer una importación | Director | J |
 | `notices-and-invitations/broadcasts.md` | Enviar una comunicación | Administrativo, Subdirector, Director | J |
 | `notices-and-invitations/section-announcements.md` | Publicar avisos de comisión | Docente, Preceptor, Director | J |
+| `notices-and-invitations/institute-news.md` | Publicar novedades en el Inicio del alumnado | Administrativo, Subdirector, Director | J |
 | `notices-and-invitations/invitations.md` | Enviar invitaciones por oleadas | Administrativo, Subdirector, Director | J |
 | `institution/institution-settings.md` | Configurar el instituto | Director | J |
 | `institution/audit-log.md` | Consultar la auditoría | Director, Admin de plataforma | J |
@@ -129,6 +130,7 @@ Una fila por ruta. «En menú de» indica roles donde la ruta aparece como entra
 | `cierre-de-comision/:sectionId` | preceptor, administrativo, subdirector, director | — | monthly-and-yearly/close-section | G |  |
 | `cierres-de-comision` | administrativo, subdirector, director | administrativo, subdirector, director | monthly-and-yearly/close-section | G |  |
 | `comunicaciones` | administrativo, subdirector, director | administrativo, subdirector, director | notices-and-invitations/broadcasts | J |  |
+| `novedades` | administrativo, subdirector, director | administrativo, subdirector, director | notices-and-invitations/institute-news | J |  |
 | `comunicaciones/:broadcastId` | administrativo, subdirector, director | — | notices-and-invitations/broadcasts | J |  |
 | `comunicaciones/nuevo` | administrativo, subdirector, director | — | notices-and-invitations/broadcasts | J |  |
 | `constancias` | administrativo, subdirector, director | administrativo, subdirector, director | exams-and-graduation/staff-certificates | I |  |

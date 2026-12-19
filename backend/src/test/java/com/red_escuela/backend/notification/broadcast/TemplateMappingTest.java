@@ -104,6 +104,32 @@ class TemplateMappingTest extends AbstractIntegrationTest {
     }
 
     @Test
+    void usageDefaultsToInstitutionalAndIsKeptWhenOmittedOnUpdate() throws Exception {
+        mockMvc.perform(post(URL).header("Authorization", directorToken).contentType(MediaType.APPLICATION_JSON)
+                        .content(body("aviso_general", "es_AR", "APPROVED", "[]")))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.usage").value("INSTITUTIONAL"));
+        Long id = jdbc.queryForObject("select id from whatsapp_template_mapping", Long.class);
+
+        mockMvc.perform(put(URL + "/" + id).header("Authorization", directorToken).contentType(MediaType.APPLICATION_JSON)
+                        .content(body("aviso_general", "es_AR", "APPROVED", "[]").replace("}", ",\"usage\":\"COLLECTIONS\"}")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.usage").value("COLLECTIONS"));
+        mockMvc.perform(put(URL + "/" + id).header("Authorization", directorToken).contentType(MediaType.APPLICATION_JSON)
+                        .content(body("aviso_general", "es_AR", "PENDING", "[]")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.usage").value("COLLECTIONS"));
+        assertThat(jdbc.queryForObject("select template_usage from whatsapp_template_mapping where id = ?", String.class, id)).isEqualTo("COLLECTIONS");
+    }
+
+    @Test
+    void unknownUsageIsRejected() throws Exception {
+        mockMvc.perform(post(URL).header("Authorization", directorToken).contentType(MediaType.APPLICATION_JSON)
+                        .content(body("aviso_general", "es_AR", "APPROVED", "[]").replace("}", ",\"usage\":\"PROMOTIONAL\"}")))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
     void onlyDirectorCanManageMappings() throws Exception {
         mockMvc.perform(get(URL).header("Authorization", administrativeToken)).andExpect(status().isForbidden());
         mockMvc.perform(post(URL).header("Authorization", administrativeToken).contentType(MediaType.APPLICATION_JSON)

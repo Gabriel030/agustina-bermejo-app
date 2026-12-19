@@ -2,6 +2,7 @@ import { InfoTip } from '@/components/charts/InfoTip';
 import { cn } from '@/lib/utils';
 import { OptionalMark } from '@/components/OptionalMark';
 import { NativeSelect } from '@/components/ui/native-select'
+import { FieldError } from '@/components/FieldError';
 
 export function FormField({ id, label, optional, error, hint, help, helpLabel, plainLabel = false, children }) {
   return (
@@ -16,9 +17,9 @@ export function FormField({ id, label, optional, error, hint, help, helpLabel, p
       {children}
       {hint && !error && <p className="text-size-12 text-ink-faint">{hint}</p>}
       {error && (
-        <p id={`${id}-error`} role="alert" className="text-size-12-5 text-danger">
+        <FieldError id={`${id}-error`}>
           {error}
-        </p>
+        </FieldError>
       )}
     </div>
   );

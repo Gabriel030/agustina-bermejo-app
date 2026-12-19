@@ -2,6 +2,7 @@ package com.red_escuela.backend.architecture.modulith;
 
 import com.red_escuela.backend.testsupport.ImportedApplicationClasses;
 import com.red_escuela.backend.testsupport.SlowTest;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.modulith.core.ApplicationModules;
 import org.springframework.modulith.core.DependencyType;
@@ -16,6 +17,7 @@ import java.util.stream.Collectors;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+@Tag("architecture")
 @SlowTest(reason = "Analyzes the dependencies of every class of every module of the application, so its time grows with the code base")
 class ModularityTest {
 

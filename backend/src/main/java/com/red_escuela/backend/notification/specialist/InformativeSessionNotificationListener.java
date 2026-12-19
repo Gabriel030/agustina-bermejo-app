@@ -38,7 +38,7 @@ public class InformativeSessionNotificationListener {
     @ApplicationModuleListener
     public void notifyRegisteredOfCancellation(InformativeSessionCancelledEvent event) {
         effectGuard.runEffectOnce(event, CANCELLED_HANDLER, () -> publish(NotificationType.INFORMATIVE_SESSION_CANCELLED,
-                cancellationMessageOf(event.title(), event.scheduledAt()), event.registeredPersonIds(), event.sessionId()));
+                cancellationMessageOf(event.title(), event.scheduledAt(), event.reason()), event.registeredPersonIds(), event.sessionId()));
     }
 
     @ApplicationModuleListener
@@ -47,8 +47,9 @@ public class InformativeSessionNotificationListener {
                 changeMessageOf(event.title(), event.scheduledAt()), event.registeredPersonIds(), event.sessionId()));
     }
 
-    static String cancellationMessageOf(String title, LocalDateTime scheduledAt) {
-        return "Se canceló la reunión informativa \"" + title + "\" del " + DATE_TIME.format(scheduledAt) + ".";
+    static String cancellationMessageOf(String title, LocalDateTime scheduledAt, String reason) {
+        String message = "Se canceló la reunión informativa \"" + title + "\" del " + DATE_TIME.format(scheduledAt) + ".";
+        return reason == null ? message : message + " Motivo: " + reason;
     }
 
     static String changeMessageOf(String title, LocalDateTime scheduledAt) {
