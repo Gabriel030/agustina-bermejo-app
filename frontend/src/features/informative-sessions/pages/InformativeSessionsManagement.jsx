@@ -113,7 +113,7 @@ export function InformativeSessionsManagement() {
       }
     >
       {!forbidden && (
-        <KpiSegmentedGroup label="Estado de las reuniones" className="max-sm:grid-cols-3 max-sm:[&>button:last-of-type:nth-of-type(odd)]:col-span-1">
+        <KpiSegmentedGroup label="Estado de las reuniones">
           {TABS.map(({ value, label }) => (
             <KpiFilterChip
               key={value}
