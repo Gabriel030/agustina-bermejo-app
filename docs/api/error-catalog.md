@@ -312,6 +312,7 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 
 | Código | Reintentable | Excepción | Módulo |
 |---|---|---|---|
+| `ABSENCE_TYPE_NOT_FOUND` | no | `AbsenceTypeNotFoundException` | attendance |
 | `ANNOUNCEMENT_NOT_FOUND` | no | `AnnouncementNotFoundException` | announcement |
 | `ANNUAL_UPFRONT_ENROLLMENT_NOT_FOUND` | no | `AnnualUpfrontEnrollmentNotFoundException` | billing |
 | `ANNUAL_UPFRONT_REQUEST_NOT_FOUND` | no | `AnnualUpfrontRequestNotFoundException` | billing |
@@ -443,6 +444,9 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 
 | Código | Reintentable | Excepción | Módulo |
 |---|---|---|---|
+| `ABSENCE_TYPE_INACTIVE` | no | `AbsenceTypeInactiveException` | attendance |
+| `ABSENCE_TYPE_IN_USE` | no | `AbsenceTypeInUseException` | attendance |
+| `ABSENCE_TYPE_NAME_TAKEN` | no | `AbsenceTypeNameTakenException` | attendance |
 | `ACTIVE_TERM_ALREADY_EXISTS` | no | `ActiveTermAlreadyExistsException` | academicstructure |
 | `ADMISSION_FEE_AWAITING_PAYMENT` | no | `AdmissionFeeAwaitingPaymentException` | enrollment |
 | `ADVANCE_ENROLLMENT_FEE_NOT_AVAILABLE` | no | `AdvanceEnrollmentFeeNotAvailableException` | billing |
@@ -850,6 +854,7 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | Código | Reintentable | Excepción | Módulo |
 |---|---|---|---|
 | `APPROVED_SUBJECTS_GRADE_UNAVAILABLE` | no | `ApprovedSubjectsGradeUnavailableException` | graduation |
+| `ATTENDANCE_NOT_ABSENCE` | no | `AttendanceNotAbsenceException` | attendance |
 | `CLASS_HOUR_MINUTES_REQUIRED` | no | `ClassHourMinutesRequiredException` | academicstructure |
 | `CLASS_SESSION_OBSERVATIONS_TOO_LONG` | no | `ClassSessionObservationsTooLongException` | attendance |
 | `CLASS_SESSION_TOPIC_TOO_LONG` | no | `ClassSessionTopicTooLongException` | attendance |
@@ -993,6 +998,7 @@ Se asume idempotentes por contrato HTTP los PUT y DELETE. Los POST y PATCH de ab
 | POST | `/annual-upfront-terms/versions` | `AnnualUpfrontTermsController#publishNewTermsVersion` |
 | POST | `/approve-email-change` | `OwnerEmailChangeApprovalController#approveEmailChange` |
 | POST | `/approved-subjects-certificates/{id}/revoke` | `ApprovedSubjectsCertificateController#revoke` |
+| POST | `/attendance/absence-types` | `AbsenceTypeController#create` |
 | POST | `/attendance/change-requests/{id}/approve` | `AttendanceChangeRequestController#approve` |
 | POST | `/attendance/change-requests/{id}/reject` | `AttendanceChangeRequestController#reject` |
 | POST | `/attendance/change-requests/{id}/revert` | `AttendanceChangeRequestController#revert` |

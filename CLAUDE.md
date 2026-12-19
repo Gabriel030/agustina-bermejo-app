@@ -74,6 +74,7 @@ y `~/.claude/instructions/workflow-git.md`):
 | Escribir o revisar **tests** (unitarios, integración, frontend) | [docs/context/testing.md](docs/context/testing.md) — empezá por "Mapa de herramientas: qué pregunta responde cada una" |
 | Agregar un **diseño nuevo**, restilizar por tokens o entender qué se centraliza | [docs/context/design-system.md](docs/context/design-system.md) |
 | **Desplegar** a un servidor (Docker, Caddy, variables, runbook) | [docs/deploy/README.md](docs/deploy/README.md) |
+| **Costo del CI**: minutos facturables por job, qué corre en un PR, `ci-full`, tope de gasto | [docs/context/ci-costos.md](docs/context/ci-costos.md) |
 | **Debuggear** algo que no arranca o falla localmente | [docs/context/debugging.md](docs/context/debugging.md) |
 | **Git / commits / PRs / ramas / CI local / migraciones / Backport** | [docs/context/workflow.md](docs/context/workflow.md) |
 | Elegir **qué componente usar** / listar componentes en una spec | [docs/context/components.md](docs/context/components.md) |
