@@ -10,4 +10,6 @@ public interface EnrollmentAttendanceCounts {
     Long getAbsences();
 
     Long getPending();
+
+    Integer getClassHourMinutes();
 }

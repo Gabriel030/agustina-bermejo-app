@@ -839,6 +839,7 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | Código | Reintentable | Excepción | Módulo |
 |---|---|---|---|
 | `APPROVED_SUBJECTS_GRADE_UNAVAILABLE` | no | `ApprovedSubjectsGradeUnavailableException` | graduation |
+| `CLASS_HOUR_MINUTES_REQUIRED` | no | `ClassHourMinutesRequiredException` | academicstructure |
 | `CLASS_SESSION_OBSERVATIONS_TOO_LONG` | no | `ClassSessionObservationsTooLongException` | attendance |
 | `CLASS_SESSION_TOPIC_TOO_LONG` | no | `ClassSessionTopicTooLongException` | attendance |
 | `DISCOUNT_BUDGET_CURRENCY_MISMATCH` | no | `DiscountBudgetCurrencyMismatchException` | crm |
@@ -863,6 +864,7 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `INTERMEDIATE_TITLE_NOT_IN_PLAN` | no | `IntermediateTitleNotInPlanException` | graduation |
 | `INTERMEDIATE_TITLE_SUBJECT_OUTSIDE_PLAN` | no | `IntermediateTitleSubjectOutsidePlanException` | academicstructure |
 | `INTERMEDIATE_TITLE_WITHOUT_REQUIREMENTS` | no | `IntermediateTitleWithoutRequirementsException` | academicstructure |
+| `INVALID_CLASS_HOUR_MINUTES` | no | `InvalidClassHourMinutesException` | academicstructure |
 | `INVALID_INTERMEDIATE_TITLE_VALIDITY` | no | `InvalidIntermediateTitleValidityException` | academicstructure |
 | `INVALID_SCORE` | no | `InvalidScoreException` | enrollment |
 | `MISSING_REQUIRED_VARIABLE` | no | `MissingRequiredVariableException` | notification |

@@ -1383,6 +1383,24 @@
         "required" : [ "attendanceId", "classDate", "reason", "sectionName", "status", "studentName", "subjectName" ],
         "type" : "object"
       },
+      "AttendanceRegimeResponse" : {
+        "properties" : {
+          "classHourMinutes" : {
+            "format" : "int32",
+            "type" : [ "integer", "null" ]
+          },
+          "programId" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "regime" : {
+            "enum" : [ "PER_CLASS", "PER_HOUR" ],
+            "type" : "string"
+          }
+        },
+        "required" : [ "programId", "regime" ],
+        "type" : "object"
+      },
       "AttendanceResponse" : {
         "properties" : {
           "classDate" : {
@@ -1546,6 +1564,9 @@
               "type" : "null"
             } ]
           },
+          "absentHours" : {
+            "type" : [ "number", "null" ]
+          },
           "allowedAbsences" : {
             "format" : "int32",
             "type" : [ "integer", "null" ]
@@ -1554,12 +1575,19 @@
             "format" : "int64",
             "type" : "integer"
           },
+          "classesWithoutSchedule" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
           "countableAbsences" : {
             "format" : "int64",
             "type" : "integer"
           },
           "exceedsAbsenceLimit" : {
             "type" : "boolean"
+          },
+          "heldHours" : {
+            "type" : [ "number", "null" ]
           },
           "maxAbsencePercent" : {
             "oneOf" : [ {
@@ -1580,7 +1608,7 @@
             "type" : [ "integer", "null" ]
           }
         },
-        "required" : [ "absencePercent", "allowedAbsences", "classesHeld", "countableAbsences", "exceedsAbsenceLimit", "maxAbsencePercent", "pendingJustificationAbsences", "remainingAbsences" ],
+        "required" : [ "absencePercent", "allowedAbsences", "classesHeld", "classesWithoutSchedule", "countableAbsences", "exceedsAbsenceLimit", "maxAbsencePercent", "pendingJustificationAbsences", "remainingAbsences" ],
         "type" : "object"
       },
       "AudiencePreviewRequest" : {
@@ -22334,6 +22362,20 @@
           }
         },
         "required" : [ "audience", "body", "category", "expiresAt", "scheduledFor", "title", "urgent" ],
+        "type" : "object"
+      },
+      "UpdateAttendanceRegimeRequest" : {
+        "properties" : {
+          "classHourMinutes" : {
+            "format" : "int32",
+            "type" : [ "integer", "null" ]
+          },
+          "regime" : {
+            "enum" : [ "PER_CLASS", "PER_HOUR" ],
+            "type" : "string"
+          }
+        },
+        "required" : [ "regime" ],
         "type" : "object"
       },
       "UpdateClassSessionNotesRequest" : {
@@ -117694,6 +117736,288 @@
           }
         },
         "tags" : [ "program-controller" ]
+      }
+    },
+    "/programs/{id}/attendance-regime" : {
+      "get" : {
+        "operationId" : "ProgramAttendanceRegime_getAttendanceRegime",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AttendanceRegimeResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "400" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Bad Request"
+          },
+          "401" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Unauthorized"
+          },
+          "403" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Forbidden"
+          },
+          "404" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Not Found"
+          },
+          "409" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Conflict"
+          },
+          "413" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Content Too Large"
+          },
+          "422" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Unprocessable Content"
+          },
+          "429" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Too Many Requests"
+          },
+          "500" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Internal Server Error"
+          },
+          "502" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Bad Gateway"
+          },
+          "503" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Service Unavailable"
+          }
+        },
+        "tags" : [ "program-attendance-regime-controller" ]
+      },
+      "put" : {
+        "operationId" : "ProgramAttendanceRegime_updateAttendanceRegime",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/UpdateAttendanceRegimeRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AttendanceRegimeResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "400" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Bad Request"
+          },
+          "401" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Unauthorized"
+          },
+          "403" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Forbidden"
+          },
+          "404" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Not Found"
+          },
+          "409" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Conflict"
+          },
+          "413" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Content Too Large"
+          },
+          "422" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Unprocessable Content"
+          },
+          "429" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Too Many Requests"
+          },
+          "500" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Internal Server Error"
+          },
+          "502" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Bad Gateway"
+          },
+          "503" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Service Unavailable"
+          }
+        },
+        "tags" : [ "program-attendance-regime-controller" ]
       }
     },
     "/programs/{id}/catalog-visibility" : {

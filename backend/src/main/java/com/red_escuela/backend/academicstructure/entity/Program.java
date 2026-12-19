@@ -1,6 +1,7 @@
 package com.red_escuela.backend.academicstructure.entity;
 
 import java.util.Objects;
+import com.red_escuela.backend.academicstructure.domain.AttendanceRegime;
 import com.red_escuela.backend.academicstructure.domain.CatalogArea;
 import org.springframework.modulith.NamedInterface;
 import jakarta.persistence.*;
@@ -55,6 +56,14 @@ public class Program {
     @Builder.Default
     @Column(name = "total_credits_required", nullable = false)
     private Integer totalCreditsRequired = 0;
+
+    @Builder.Default
+    @Enumerated(EnumType.STRING)
+    @Column(name = "attendance_regime", nullable = false)
+    private AttendanceRegime attendanceRegime = AttendanceRegime.PER_CLASS;
+
+    @Column(name = "class_hour_minutes")
+    private Integer classHourMinutes;
 
     @Column(name = "total_hours_required")
     private Integer totalHoursRequired;
@@ -116,6 +125,11 @@ public class Program {
     public void showListPrices(Money tuition, Money enrollmentFee) {
         listPrice = tuition;
         listEnrollmentFee = enrollmentFee;
+    }
+
+    public void changeAttendanceRegime(AttendanceRegime regime, Integer minutes) {
+        attendanceRegime = regime;
+        classHourMinutes = minutes;
     }
 
     public void requireProgramCurrency(Money money) {

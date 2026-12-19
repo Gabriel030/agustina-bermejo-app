@@ -22,6 +22,26 @@ public interface AttendanceRepository extends JpaRepository<Attendance, Long> {
 
     boolean existsByProgramSubjectSectionEnrollmentId(Long enrollmentId);
 
+    @Query("""
+            select new com.red_escuela.backend.attendance.repository.AttendanceDayRow(
+                   a.programSubjectSectionEnrollment.id, a.programSubjectSectionEnrollment.subjectSection.id, a.classDate, a.status)
+            from Attendance a
+            where a.programSubjectSectionEnrollment.id in :enrollmentIds
+              and not exists (select 1 from ClassSession cs where cs.subjectSection = a.programSubjectSectionEnrollment.subjectSection
+                              and cs.classDate = a.classDate and cs.status = com.red_escuela.backend.attendance.entity.ClassSessionStatus.CANCELED)
+            """)
+    List<AttendanceDayRow> dayRowsByProgramEnrollmentIds(@Param("enrollmentIds") Collection<Long> enrollmentIds);
+
+    @Query("""
+            select new com.red_escuela.backend.attendance.repository.AttendanceDayRow(
+                   a.programSubjectSectionEnrollment.id, a.programSubjectSectionEnrollment.subjectSection.id, a.classDate, a.status)
+            from Attendance a
+            where a.programSubjectSectionEnrollment.subjectSection.id = :sectionId
+              and not exists (select 1 from ClassSession cs where cs.subjectSection = a.programSubjectSectionEnrollment.subjectSection
+                              and cs.classDate = a.classDate and cs.status = com.red_escuela.backend.attendance.entity.ClassSessionStatus.CANCELED)
+            """)
+    List<AttendanceDayRow> dayRowsByProgramSection(@Param("sectionId") Long sectionId);
+
     @Query("select distinct a.classDate from Attendance a where a.classDate in :dates order by a.classDate")
     List<LocalDate> findDistinctClassDatesIn(@Param("dates") Collection<LocalDate> dates);
 
@@ -35,15 +55,17 @@ public interface AttendanceRepository extends JpaRepository<Attendance, Long> {
     Page<Attendance> findByStatusAndJustificationRejectionReasonIsNotNull(AttendanceStatus status, Pageable pageable);
 
     @Query("""
-            select a.programSubjectSectionEnrollment.id as enrollmentId, count(a) as total,
+            select e.id as enrollmentId, count(a) as total,
                    sum(case when a.status in :presenceStatuses then 1 else 0 end) as present,
                    sum(case when a.status in :absenceStatuses then 1 else 0 end) as absences,
-                   sum(case when a.status = :pendingStatus then 1 else 0 end) as pending
-            from Attendance a
-            where a.programSubjectSectionEnrollment.id in :enrollmentIds
-              and not exists (select 1 from ClassSession cs where cs.subjectSection = a.programSubjectSectionEnrollment.subjectSection
+                   sum(case when a.status = :pendingStatus then 1 else 0 end) as pending,
+                   max(case when p.attendanceRegime = com.red_escuela.backend.academicstructure.domain.AttendanceRegime.PER_HOUR then p.classHourMinutes end) as classHourMinutes
+            from Attendance a join a.programSubjectSectionEnrollment e join e.subjectSection s
+                 left join s.academicOfferingCycle c left join c.program p
+            where e.id in :enrollmentIds
+              and not exists (select 1 from ClassSession cs where cs.subjectSection = s
                               and cs.classDate = a.classDate and cs.status = com.red_escuela.backend.attendance.entity.ClassSessionStatus.CANCELED)
-            group by a.programSubjectSectionEnrollment.id
+            group by e.id
             """)
     List<EnrollmentAttendanceCounts> countsByProgramEnrollmentIds(@Param("enrollmentIds") java.util.Collection<Long> enrollmentIds,
                                            @Param("presenceStatuses") List<AttendanceStatus> presenceStatuses,
@@ -67,15 +89,17 @@ public interface AttendanceRepository extends JpaRepository<Attendance, Long> {
                                            @Param("pendingStatus") AttendanceStatus pendingStatus);
 
     @Query("""
-            select a.programSubjectSectionEnrollment.id as enrollmentId, count(a) as total,
+            select e.id as enrollmentId, count(a) as total,
                    sum(case when a.status in :presenceStatuses then 1 else 0 end) as present,
                    sum(case when a.status in :absenceStatuses then 1 else 0 end) as absences,
-                   sum(case when a.status = :pendingStatus then 1 else 0 end) as pending
-            from Attendance a
-            where a.programSubjectSectionEnrollment.subjectSection.id = :sectionId
-              and not exists (select 1 from ClassSession cs where cs.subjectSection = a.programSubjectSectionEnrollment.subjectSection
+                   sum(case when a.status = :pendingStatus then 1 else 0 end) as pending,
+                   max(case when p.attendanceRegime = com.red_escuela.backend.academicstructure.domain.AttendanceRegime.PER_HOUR then p.classHourMinutes end) as classHourMinutes
+            from Attendance a join a.programSubjectSectionEnrollment e join e.subjectSection s
+                 left join s.academicOfferingCycle c left join c.program p
+            where s.id = :sectionId
+              and not exists (select 1 from ClassSession cs where cs.subjectSection = s
                               and cs.classDate = a.classDate and cs.status = com.red_escuela.backend.attendance.entity.ClassSessionStatus.CANCELED)
-            group by a.programSubjectSectionEnrollment.id
+            group by e.id
             """)
     List<EnrollmentAttendanceCounts> countsByProgramSection(@Param("sectionId") Long sectionId,
                                            @Param("presenceStatuses") List<AttendanceStatus> presenceStatuses,
