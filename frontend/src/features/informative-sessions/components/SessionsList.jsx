@@ -1,10 +1,12 @@
 import { useMemo } from 'react';
+import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { StatusPill } from '@/components/StatusPill';
 import { DataTable } from '@/components/table/DataTable';
 import { SessionCard } from '@/features/informative-sessions/components/SessionCard';
 import { describeSchedule, toDateField, toInstant } from '@/features/informative-sessions/lib/sessionSchedule';
 import { isSessionFull } from '@/features/enrollment';
+import { useRegistrantsPath } from '@/features/informative-sessions/hooks/useRegistrantsPath';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 
 const NO_PROGRAM = '—';
@@ -15,12 +17,20 @@ function programOf(session, programNames) {
 }
 
 function SeatsCell({ session, showFullPill }) {
+  const registrantsPath = useRegistrantsPath();
   const limited = session.capacity != null;
   return (
     <div className="flex items-center justify-end gap-2 tabular-nums">
       {showFullPill && isSessionFull(session) && <StatusPill tone="warning">Completa</StatusPill>}
-      <span className="font-semibold text-ink">{session.registrationCount}</span>
-      <span className="text-size-13 text-ink-soft">{limited ? `de ${session.capacity}` : 'sin tope'}</span>
+      <Link
+        to={registrantsPath(session.id)}
+        aria-label={`Ver inscriptos de ${session.title}`}
+        className="flex items-center gap-2 rounded-control font-semibold text-ink underline-offset-4 hover:underline max-md:min-h-11"
+        onClick={(event) => event.stopPropagation()}
+      >
+        {session.registrationCount}
+        <span className="text-size-13 font-normal text-ink-soft">{limited ? `de ${session.capacity}` : 'sin tope'}</span>
+      </Link>
     </div>
   );
 }
