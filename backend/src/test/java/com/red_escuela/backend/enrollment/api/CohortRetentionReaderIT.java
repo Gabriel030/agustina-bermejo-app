@@ -161,6 +161,32 @@ class CohortRetentionReaderIT extends AbstractIntegrationTest {
     }
 
     @Test
+    void timeToGraduationPercentilesSplitTheGraduatesByMonths() {
+        ProgramCohort cohort = cohortStarting(LocalDate.of(FIRST_CLOSED_YEAR - 1, 3, 1));
+        graduateAfterMonths(cohort, 24);
+        graduateAfterMonths(cohort, 30);
+        graduateAfterMonths(cohort, 42);
+
+        CohortRetentionRowView row = onlyRow(cohort);
+
+        assertThat(row.medianMonthsToGraduation()).isCloseTo(30.0, org.assertj.core.data.Offset.offset(0.3));
+        assertThat(row.p25MonthsToGraduation()).isCloseTo(27.0, org.assertj.core.data.Offset.offset(0.3));
+        assertThat(row.p75MonthsToGraduation()).isCloseTo(36.0, org.assertj.core.data.Offset.offset(0.3));
+    }
+
+    @Test
+    void aCohortWithoutGraduatesHasNoGraduationTimePercentiles() {
+        ProgramCohort cohort = cohortStarting(LocalDate.of(FIRST_CLOSED_YEAR - 1, 3, 1));
+        enroll(cohort, ProgramEnrollmentStatus.ENROLLED, null);
+
+        CohortRetentionRowView row = onlyRow(cohort);
+
+        assertThat(row.medianMonthsToGraduation()).isNull();
+        assertThat(row.p25MonthsToGraduation()).isNull();
+        assertThat(row.p75MonthsToGraduation()).isNull();
+    }
+
+    @Test
     void aCohortWithoutGraduatesHasNoAverageTimeToGraduation() {
         ProgramCohort cohort = cohortStarting(LocalDate.of(FIRST_CLOSED_YEAR - 1, 3, 1));
         enroll(cohort, ProgramEnrollmentStatus.ENROLLED, null);

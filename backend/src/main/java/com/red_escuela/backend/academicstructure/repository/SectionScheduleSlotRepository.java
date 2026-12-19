@@ -191,6 +191,26 @@ public interface SectionScheduleSlotRepository extends JpaRepository<SectionSche
     @Query("""
             select s from SectionScheduleSlot s
             left join fetch s.subjectSection ss
+            left join ss.academicOfferingCycle ssc
+            left join fetch s.courseSection cs
+            left join cs.academicOfferingCycle csc
+            where s.classroom.id in :classroomIds
+            and (
+                ss.status = com.red_escuela.backend.shared.domain.StatusType.ACTIVE
+                or cs.status = com.red_escuela.backend.shared.domain.StatusType.ACTIVE
+                or ssc.status in (
+                    com.red_escuela.backend.academicstructure.entity.AcademicOfferingCycleStatus.DRAFT,
+                    com.red_escuela.backend.academicstructure.entity.AcademicOfferingCycleStatus.PENDING_APPROVAL)
+                or csc.status in (
+                    com.red_escuela.backend.academicstructure.entity.AcademicOfferingCycleStatus.DRAFT,
+                    com.red_escuela.backend.academicstructure.entity.AcademicOfferingCycleStatus.PENDING_APPROVAL)
+            )
+            """)
+    List<SectionScheduleSlot> findSlotsOfActiveSectionsInClassrooms(@Param("classroomIds") Collection<Long> classroomIds);
+
+    @Query("""
+            select s from SectionScheduleSlot s
+            left join fetch s.subjectSection ss
             left join fetch s.courseSection cs
             where ss.status = com.red_escuela.backend.shared.domain.StatusType.ACTIVE
             or cs.status = com.red_escuela.backend.shared.domain.StatusType.ACTIVE

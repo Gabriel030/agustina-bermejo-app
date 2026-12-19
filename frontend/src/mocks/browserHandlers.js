@@ -4,6 +4,8 @@ import { mockProfileFor } from '@/mocks/mockRoles';
 import { informativeSession } from '@/test/mocks/informativeSessionHandlers';
 import { buildCurriculumPlanBrowserHandlers } from '@/mocks/curriculumPlanBrowserHandlers';
 import { billingRunsBrowserHandlers } from '@/mocks/billingRunsBrowserHandlers';
+import { buildClassroomBrowserHandlers } from '@/mocks/classroomBrowserHandlers';
+import { shiftBrowserHandlers } from '@/mocks/shiftBrowserHandlers';
 import { platformBrowserHandlers } from '@/mocks/platformBrowserHandlers';
 import { newsItemBrowserHandlers } from '@/mocks/newsItemBrowserHandlers';
 
@@ -106,6 +108,8 @@ export function buildBrowserHandlers(roleKey) {
     ),
     ...informativeSessionBrowserHandlers(),
     ...billingRunsBrowserHandlers(),
+    ...buildClassroomBrowserHandlers(),
+    ...shiftBrowserHandlers,
     ...platformBrowserHandlers(),
     ...newsItemBrowserHandlers(),
     ...handlers,

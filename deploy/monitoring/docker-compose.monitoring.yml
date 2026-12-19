@@ -62,6 +62,10 @@ services:
       ALERT_WEBHOOK_URL: ${ALERT_WEBHOOK_URL:-}
       ALERT_TELEGRAM_BOT_TOKEN: ${ALERT_TELEGRAM_BOT_TOKEN:-}
       ALERT_TELEGRAM_CHAT_ID: ${ALERT_TELEGRAM_CHAT_ID:-}
+      ALERT_WATCHDOG_URL: ${ALERT_WATCHDOG_URL:-}
+      ALERT_DIGEST_START: ${ALERT_DIGEST_START:-08:00}
+      ALERT_DIGEST_END: ${ALERT_DIGEST_END:-09:00}
+      ALERT_DIGEST_TIMEZONE: ${ALERT_DIGEST_TIMEZONE:-America/Argentina/Buenos_Aires}
     volumes:
       - ./alertmanager/entrypoint.sh:/entrypoint.sh:ro
       - alertmanager_data:/alertmanager
