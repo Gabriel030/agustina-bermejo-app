@@ -18622,7 +18622,8 @@
       "RejectCycleRequest" : {
         "properties" : {
           "reason" : {
-            "minLength" : 1,
+            "maxLength" : 500,
+            "minLength" : 10,
             "type" : "string"
           }
         },
@@ -18663,7 +18664,8 @@
       "RejectProgramEnrollmentApplicationRequest" : {
         "properties" : {
           "reason" : {
-            "minLength" : 1,
+            "maxLength" : 500,
+            "minLength" : 10,
             "type" : "string"
           }
         },
@@ -18695,7 +18697,7 @@
         "properties" : {
           "reason" : {
             "maxLength" : 500,
-            "minLength" : 0,
+            "minLength" : 10,
             "type" : "string"
           }
         },
