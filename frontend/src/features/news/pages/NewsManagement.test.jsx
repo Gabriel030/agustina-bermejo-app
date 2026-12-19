@@ -212,6 +212,73 @@ describe('NewsManagement', () => {
     expect(await screen.findByText('Novedad eliminada.')).toBeInTheDocument();
   });
 
+  it('shows how many items are visible in the Inicio out of five', async () => {
+    await loaded();
+
+    expect(screen.getByTestId('news-visible-cap')).toHaveTextContent('Visibles en el Inicio: 2 de 5');
+  });
+
+  it('deletes a published item from the row menu and warns about the impact', async () => {
+    const user = userEvent.setup();
+    await loaded();
+    const calls = capture('delete', '/news-items/:id', () => new HttpResponse(null, { status: 204 }));
+
+    await user.click(screen.getByRole('button', { name: 'Acciones de Muestra anual de producciones' }));
+    await user.click(await screen.findByRole('menuitem', { name: 'Eliminar' }));
+    const confirm = await screen.findByRole('alertdialog', { name: 'Eliminar novedad' });
+    expect(confirm).toHaveTextContent('el alumnado deja de verla en su Inicio');
+    await user.click(within(confirm).getByRole('button', { name: 'Eliminar novedad' }));
+
+    await waitFor(() => expect(calls).toHaveLength(1));
+    expect(calls[0].params.id).toBe('1');
+    expect(await screen.findByText('Novedad eliminada.')).toBeInTheDocument();
+  });
+
+  it('previews an item as the student sees it, on desktop and phone', async () => {
+    const user = userEvent.setup();
+    await loaded();
+
+    await user.click(screen.getByRole('button', { name: 'Acciones de Cierre de oficinas por fiestas' }));
+    await user.click(await screen.findByRole('menuitem', { name: 'Vista previa' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Así lo ve el alumnado' });
+    expect(within(dialog).getByRole('region', { name: 'Vista previa de la novedad' })).toHaveTextContent('Cierre de oficinas por fiestas');
+    await user.click(within(dialog).getByRole('radio', { name: 'Celular' }));
+    expect(within(dialog).getByRole('radio', { name: 'Celular' })).toBeChecked();
+  });
+
+  it('keeps the text and explains the failure when saving fails', async () => {
+    const user = userEvent.setup();
+    await loaded();
+    capture('post', '/news-items', () => HttpResponse.json(errorBody('INTERNAL_ERROR'), { status: 500 }));
+
+    await user.click(screen.getByRole('button', { name: 'Nueva novedad' }));
+    const sheet = await screen.findByRole('dialog', { name: 'Nueva novedad' });
+    await user.type(within(sheet).getByLabelText('Título'), 'Feria de ciencias');
+    await user.type(within(sheet).getByLabelText('Texto'), 'Sábado a las 10.');
+    await user.click(within(sheet).getByRole('button', { name: 'Guardar borrador' }));
+
+    expect(await within(sheet).findByText('No se pudo guardar. Tu texto sigue acá.')).toBeInTheDocument();
+    expect(within(sheet).getByLabelText('Título')).toHaveValue('Feria de ciencias');
+  });
+
+  it('saves and publishes a new item in one step', async () => {
+    const user = userEvent.setup();
+    await loaded();
+    const created = capture('post', '/news-items', () => HttpResponse.json(newsItem({ id: 9 }), { status: 201 }));
+    const published = capture('post', '/news-items/:id/publish');
+
+    await user.click(screen.getByRole('button', { name: 'Nueva novedad' }));
+    const sheet = await screen.findByRole('dialog', { name: 'Nueva novedad' });
+    await user.type(within(sheet).getByLabelText('Título'), 'Feria de ciencias');
+    await user.type(within(sheet).getByLabelText('Texto'), 'Sábado a las 10.');
+    await user.click(within(sheet).getByRole('button', { name: 'Guardar y publicar' }));
+
+    await waitFor(() => expect(published).toHaveLength(1));
+    expect(created).toHaveLength(1);
+    expect(published[0].params.id).toBe('9');
+    expect(await screen.findByText('Novedad publicada.')).toBeInTheDocument();
+  });
+
   it('has no accessibility violations', async () => {
     const { container } = await loaded();
 
