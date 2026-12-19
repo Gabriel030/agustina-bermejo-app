@@ -10872,14 +10872,14 @@
           },
           "nextResendAt" : {
             "format" : "date-time",
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "registeredAt" : {
             "format" : "date-time",
             "type" : "string"
           }
         },
-        "required" : [ "displayName", "email", "emailVerified", "id", "nextResendAt", "registeredAt" ],
+        "required" : [ "displayName", "email", "emailVerified", "id", "registeredAt" ],
         "type" : "object"
       },
       "InformativeSessionResponse" : {
