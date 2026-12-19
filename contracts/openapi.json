@@ -4490,17 +4490,17 @@
             "format" : "int32",
             "type" : "integer"
           },
-          "reachedHalfway" : {
-            "description" : "Inscriptos con al menos la mitad de las materias obligatorias del plan aprobadas (los egresados cuentan); tercer escalón del embudo",
-            "format" : "int64",
-            "type" : "integer"
-          },
           "programId" : {
             "format" : "int64",
             "type" : "integer"
           },
           "programName" : {
             "type" : "string"
+          },
+          "reachedHalfway" : {
+            "description" : "Inscriptos con al menos la mitad de las materias obligatorias del plan aprobadas (los egresados cuentan); tercer escalón del embudo",
+            "format" : "int64",
+            "type" : "integer"
           },
           "retentionPercent" : {
             "description" : "Porcentaje en puntos, de 0 a 100 (por ejemplo 12.5 es 12,5 %)",
