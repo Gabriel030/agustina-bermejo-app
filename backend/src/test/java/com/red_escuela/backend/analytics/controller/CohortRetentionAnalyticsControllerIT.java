@@ -91,6 +91,19 @@ class CohortRetentionAnalyticsControllerIT extends AbstractIntegrationTest {
     }
 
     @Test
+    void preceptorTeacherAndStudentCannotExportCohortRetention() throws Exception {
+        for (String role : new String[] {"PRECEPTOR", "DOCENTE", "ALUMNO"}) {
+            mockMvc.perform(get(PATH + "/export").header("Authorization", "Bearer " + tokensByRole.get(role)))
+                    .andExpect(status().isForbidden());
+        }
+    }
+
+    @Test
+    void cohortRetentionExportRequiresASession() throws Exception {
+        mockMvc.perform(get(PATH + "/export")).andExpect(status().isUnauthorized());
+    }
+
+    @Test
     void cohortRetentionRequiresASession() throws Exception {
         mockMvc.perform(get(PATH)).andExpect(status().isUnauthorized());
     }
