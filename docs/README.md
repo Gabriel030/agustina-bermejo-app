@@ -134,6 +134,7 @@ El resto de la carpeta son artefactos generados, sin documento `.md`: `component
 | [billing/decision-registry.md](billing/decision-registry.md) | Registro de decisiones D-xxx; entrada obligatoria de specs y tests de billing | vigente (lo valida `BillingDecisionRegistryTest`) |
 | [billing/policy-catalog.md](billing/policy-catalog.md) | Catálogo de validaciones de facturación | generado (`PolicyCatalogTest`) |
 | [billing/mutation-exclusions.md](billing/mutation-exclusions.md) | Mutantes equivalentes excluidos de PIT | vigente |
+| [billing/e3-phase6-ui-corrections.md](billing/e3-phase6-ui-corrections.md) | Inventario, paquetes y mockups de las correcciones de UI de facturación (E3 Fase 6) | vigente |
 | [billing/saga-and-reversibility-audit.md](billing/saga-and-reversibility-audit.md) | Auditoría de sagas y reversibilidad de billing: inventario, matriz de reversas, brechas, plan y decisiones del dueño (E58 A) | vigente |
 | [billing/mirror-mode-endpoint-classification.md](billing/mirror-mode-endpoint-classification.md) | Qué endpoints de billing sirven en MIRROR (lecturas) y cuáles solo en FULL (escrituras) | vigente (lo valida `BillingEndpointModeClassificationTest`) |
 | [billing/reversal-ui-verification.md](billing/reversal-ui-verification.md) | Verificación por pantalla de las reversas de billing: botón, rol y efecto por operación, y brechas (E58 V) | vigente |
