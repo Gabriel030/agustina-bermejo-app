@@ -363,6 +363,7 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `IMPORT_BATCH_NOT_FOUND` | no | `ImportBatchNotFoundException` | dataimport |
 | `IMPORT_INSTITUTION_NOT_FOUND` | no | `ImportInstitutionNotFoundException` | dataimport |
 | `INFORMATIVE_SESSION_NOT_FOUND` | no | `InformativeSessionNotFoundException` | enrollment |
+| `INFORMATIVE_SESSION_REGISTRANT_NOT_FOUND` | no | `InformativeSessionRegistrantNotFoundException` | enrollment |
 | `INSTITUTE_NOT_FOUND` | no | `InstituteNotFoundException` | platform |
 | `INSTITUTION_NOT_FOUND` | no | `InstitutionNotFoundException` | identity |
 | `INSTRUCTOR_NOT_FOUND` | no | `InstructorNotFoundException` | academicstructure |
@@ -757,6 +758,7 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `REFUND_EXCEEDS_AVAILABLE_AMOUNT` | no | `RefundExceedsAvailableAmountException` | billing |
 | `REFUND_METHOD_MISMATCH` | no | `RefundMethodMismatchException` | billing |
 | `REFUND_REQUEST_NOT_PENDING` | no | `RefundRequestNotPendingException` | billing |
+| `REGISTRANT_EMAIL_ALREADY_VERIFIED` | no | `RegistrantEmailAlreadyVerifiedException` | enrollment |
 | `REGULAR_CERTIFICATE_ALREADY_ISSUED` | no | `RegularCertificateAlreadyIssuedException` | graduation |
 | `REGULAR_CERTIFICATE_NOT_REVOCABLE` | no | `RegularCertificateNotRevocableException` | graduation |
 | `REGULAR_CERTIFICATE_REQUEST_NOT_PENDING` | no | `RegularCertificateRequestNotPendingException` | graduation |
@@ -878,6 +880,7 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `NOTHING_TO_EXPORT` | no | `NothingToExportException` | shared |
 | `PERMISSION_ROLE_NOT_ELIGIBLE` | no | `PermissionRoleNotEligibleException` | identity |
 | `PROCEDURE_NOT_ELIGIBLE` | no | `ProcedureNotEligibleException` | graduation |
+| `REGISTRANT_WITHOUT_STUDENT_RECORD` | no | `RegistrantWithoutStudentRecordException` | enrollment |
 | `REINSTATEMENT_REASON_REQUIRED` | no | `ReinstatementReasonRequiredException` | attendance |
 | `REINSTATEMENT_REASON_TOO_LONG` | no | `ReinstatementReasonTooLongException` | attendance |
 | `REPORT_SIGNATORIES_DUPLICATED` | no | `ReportSignatoriesDuplicatedException` | reports |
@@ -908,6 +911,7 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `ISSUANCE_LIMIT_REACHED` | sí | `IssuanceLimitReachedException` | graduation |
 | `MFA_TEMPORARILY_LOCKED` | sí | `MfaTemporarilyLockedException` | identity |
 | `RATE_LIMIT_EXCEEDED` | sí | `RateLimitExceededException` | identity |
+| `REGISTRANT_EMAIL_RESEND_TOO_SOON` | sí | `RegistrantEmailResendTooSoonException` | enrollment |
 | `REQUEST_RATE_LIMIT_EXCEEDED` | sí | `RequestRateLimitExceededException` | shared |
 
 ### HTTP 500
@@ -1138,6 +1142,7 @@ Se asume idempotentes por contrato HTTP los PUT y DELETE. Los POST y PATCH de ab
 | POST | `/informative-sessions` | `InformativeSessionController#create` |
 | POST | `/informative-sessions/{id}/cancel` | `InformativeSessionController#cancel` |
 | POST | `/informative-sessions/{id}/register` | `MeInformativeSessionController#register` |
+| POST | `/informative-sessions/{id}/registrants/{registrantId}/email-verification/resend` | `InformativeSessionController#resendEmailVerification` |
 | POST | `/institute-settings/notifications/whatsapp/templates` | `WhatsAppTemplateMappingController#createMapping` |
 | POST | `/intermediate-title-certificate-requests/{id}/approve` | `IntermediateTitleCertificateController#approve` |
 | POST | `/intermediate-title-certificate-requests/{id}/reject` | `IntermediateTitleCertificateController#reject` |

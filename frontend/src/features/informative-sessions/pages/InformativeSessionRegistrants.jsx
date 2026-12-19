@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { useParams } from 'react-router-dom';
-import { Download, TriangleAlert, Users } from 'lucide-react';
+import { Download, Info, Mail, TriangleAlert, Users } from 'lucide-react';
 import { EmptyState } from '@/components/EmptyState';
 import { InfoTip } from '@/components/InfoTip';
 import { LoadErrorState } from '@/components/LoadErrorState';
@@ -43,6 +43,24 @@ function CancelledNotice({ session }) {
   );
 }
 
+function EmailNotice({ session, canResend, list }) {
+  if (session.status === 'CANCELLED') return null;
+  if (!canResend) {
+    return (
+      <Notice tone="neutral" icon={Info} role="status" title="La reunión ya se realizó">
+        El reenvío del enlace está disponible solo en reuniones próximas.
+      </Notice>
+    );
+  }
+  const unverified = list.filter((registrant) => !registrant.emailVerified).length;
+  if (unverified === 0) return null;
+  return (
+    <Notice tone="accent" icon={Mail} role="status">
+      {unverified} de {list.length} inscriptos no verificaron su correo.
+    </Notice>
+  );
+}
+
 export function InformativeSessionRegistrants() {
   const { sessionId } = useParams();
   const id = Number(sessionId);
@@ -56,6 +74,7 @@ export function InformativeSessionRegistrants() {
     () => [...sessions.upcoming, ...sessions.past, ...sessions.cancelled].find((candidate) => candidate.id === id),
     [sessions.upcoming, sessions.past, sessions.cancelled, id],
   );
+  const canResend = useMemo(() => sessions.upcoming.some((candidate) => candidate.id === id), [sessions.upcoming, id]);
   const programName = programs?.find((program) => program.id === session?.relatedProgramId)?.name;
   const list = useMemo(() => registrants.data ?? [], [registrants.data]);
   const searchTerm = search.trim();
@@ -101,10 +120,11 @@ export function InformativeSessionRegistrants() {
       <>
         {session.status === 'CANCELLED' && <CancelledNotice session={session} />}
         <SessionSummary session={session} programName={programName} />
+        <EmailNotice session={session} canResend={canResend} list={list} />
         {list.length > 0 && (
           <TableToolbar search={search} onSearchChange={setSearch} searchLabel="Buscar inscriptos" searchPlaceholder="Buscar por nombre o correo" />
         )}
-        <RegistrantsList key={searchTerm} registrants={visible} emptyState={emptyState} />
+        <RegistrantsList key={searchTerm} sessionId={id} registrants={visible} canResend={canResend} emptyState={emptyState} />
       </>
     );
   }
