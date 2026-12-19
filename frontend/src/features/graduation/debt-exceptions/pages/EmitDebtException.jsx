@@ -65,7 +65,7 @@ function ValidityField({ value, onChange, disabled }) {
       </span>
       <RadioGroup
         aria-labelledby="debt-exception-days-label"
-        className="flex flex-wrap gap-2"
+        className="grid grid-cols-3 gap-2"
         value={value}
         disabled={disabled}
         onValueChange={onChange}
