@@ -342,7 +342,7 @@ export function SolicitudesDeIngreso() {
 
   return (
     <PageContainer title="Solicitudes de ingreso" description={<ReviewSubtitle />}>
-      <KpiSegmentedGroup label="Ver solicitudes" className="max-sm:grid-cols-2">
+      <KpiSegmentedGroup label="Ver solicitudes">
         {REVIEW_TABS.map((option) => (
           <KpiFilterChip
             key={option.id}

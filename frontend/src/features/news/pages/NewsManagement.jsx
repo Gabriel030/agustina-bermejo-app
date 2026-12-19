@@ -107,6 +107,16 @@ export function NewsManagement() {
           ))}
         </KpiSegmentedGroup>
       )}
+      {loaded && (
+        <p className="m-0 flex items-center gap-2 text-size-13 text-ink-soft" data-testid="news-visible-cap">
+          <span aria-hidden="true" className="inline-flex gap-1">
+            {Array.from({ length: PUBLISHED_LIMIT }, (_, index) => (
+              <i key={index} className={`h-1.5 w-3.5 rounded-full ${index < counts.PUBLISHED ? 'bg-primary' : 'bg-border'}`} />
+            ))}
+          </span>
+          Visibles en el Inicio: <b className="text-ink">{counts.PUBLISHED} de {PUBLISHED_LIMIT}</b>
+        </p>
+      )}
       <div className="flex flex-col gap-3" aria-live="polite">
         {!forbidden && (
           <TableToolbar search={search} onSearchChange={setSearch} searchLabel="Buscar novedades" searchPlaceholder="Buscar por título o texto" />

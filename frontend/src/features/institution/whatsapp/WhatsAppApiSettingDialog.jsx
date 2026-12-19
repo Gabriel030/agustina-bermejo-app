@@ -10,14 +10,15 @@ import {
   buildChangeRows,
   isAlreadyInRequestedState,
   isPermanentFailure,
+  toDailyLimitRequest,
   toWhatsAppChangeRequest,
   whatsAppErrorMessage,
 } from './whatsAppApi';
-import { useChangeWhatsAppSetting } from './useWhatsApp';
+import { useChangeWhatsAppDailyLimit, useChangeWhatsAppSetting } from './useWhatsApp';
 import { Notice } from '@/components/Notice';
 
-function Consequences({ turningOn, dailyLimit }) {
-  if (!turningOn) {
+function Consequences({ toggled, turningOn, dailyLimit, limitChanged }) {
+  if (toggled && !turningOn) {
     return (
       <ul className="flex flex-col gap-2 text-size-13 text-ink">
         <li className="flex items-start gap-2.5">
@@ -29,16 +30,18 @@ function Consequences({ turningOn, dailyLimit }) {
   }
   return (
     <ul className="flex flex-col gap-2 text-size-13 text-ink">
-      <li className="flex items-start gap-2.5">
-        <UserRound className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" />
-        <span>Les llega a quienes aceptaron recibir WhatsApp. Lo que quedó retenido sale al activar.</span>
-      </li>
-      <li className="flex items-start gap-2.5">
+      {turningOn && (
+        <li className="flex items-start gap-2.5">
+          <UserRound className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" />
+          <span>Les llega a quienes aceptaron recibir WhatsApp. Lo que quedó retenido sale al activar.</span>
+        </li>
+      )}
+      {(turningOn || limitChanged) && <li className="flex items-start gap-2.5">
         <Wallet className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" />
         <span>
           Cada mensaje enviado tiene costo con el proveedor. Tope: <b className="tabular-nums">{dailyLimit}</b> por día.
         </span>
-      </li>
+      </li>}
     </ul>
   );
 }
@@ -52,58 +55,93 @@ function DialogAlert({ children }) {
   );
 }
 
-export function WhatsAppApiSettingDialog({ setting, approvedTemplates, onClose, onSaved, onRefresh }) {
+function dialogTitle(toggled, limitChanged, turningOn) {
+  if (toggled && limitChanged) return 'Aplicar cambios de WhatsApp';
+  if (limitChanged) return 'Cambiar el tope diario';
+  return turningOn ? 'Activar WhatsApp' : 'Desactivar WhatsApp';
+}
+
+function confirmLabel(toggled, limitChanged, turningOn) {
+  if (toggled && limitChanged) return 'Aplicar';
+  if (limitChanged) return 'Cambiar tope';
+  return turningOn ? 'Activar' : 'Desactivar';
+}
+
+function successMessage(toggled, limitChanged, turningOn) {
+  if (toggled && limitChanged) return 'Cambios de WhatsApp aplicados';
+  if (limitChanged) return 'Tope diario actualizado';
+  return turningOn ? 'WhatsApp activado' : 'WhatsApp desactivado';
+}
+
+export function WhatsAppApiSettingDialog({ setting, toggled, nextDailyLimit, approvedTemplates, onClose, onToggleSaved, onLimitSaved, onRefresh }) {
   const [reason, setReason] = useState('');
-  const mutation = useChangeWhatsAppSetting();
-  const turningOn = !setting.enabled;
-  const alreadyInState = mutation.isError && isAlreadyInRequestedState(mutation.error);
-  const blockedFailure = mutation.isError && !alreadyInState;
-  const failure = mutation.isError ? whatsAppErrorMessage(mutation.error) : null;
+  const toggleMutation = useChangeWhatsAppSetting();
+  const limitMutation = useChangeWhatsAppDailyLimit();
+  const turningOn = toggled && !setting.enabled;
+  const limitChanged = nextDailyLimit !== null;
+  const failedMutation = [toggleMutation, limitMutation].find((mutation) => mutation.isError) ?? null;
+  const error = failedMutation?.error;
+  const alreadyInState = failedMutation !== null && (isAlreadyInRequestedState(error) || error?.code === 'WHATSAPP_DAILY_LIMIT_UNCHANGED');
+  const blockedFailure = failedMutation !== null && !alreadyInState;
+  const failure = failedMutation ? whatsAppErrorMessage(error) : null;
+  const pending = toggleMutation.isPending || limitMutation.isPending;
   const reasonLength = reason.trim().length;
   const reasonValid = reasonLength >= REASON_MIN && reason.length <= REASON_MAX;
   const noApprovedTemplates = turningOn && approvedTemplates === 0;
 
+  function resetMutations() {
+    toggleMutation.reset();
+    limitMutation.reset();
+  }
+
   function close() {
-    mutation.reset();
+    resetMutations();
     onClose();
   }
 
   function changeReason(value) {
-    if (blockedFailure && !isPermanentFailure(mutation.error)) mutation.reset();
+    if (blockedFailure && !isPermanentFailure(error)) resetMutations();
     setReason(value);
   }
 
-  function confirm() {
+  async function attempt(mutation, request, onDone) {
+    try {
+      await mutation.mutateAsync(request);
+      onDone();
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  async function confirm() {
     if (alreadyInState) {
-      mutation.reset();
+      resetMutations();
       onRefresh();
       return;
     }
-    mutation.mutate(toWhatsAppChangeRequest(setting, reason), {
-      onSuccess: () => {
-        toast.success(turningOn ? 'WhatsApp activado' : 'WhatsApp desactivado');
-        onSaved();
-        onClose();
-      },
-    });
+    if (toggled && !(await attempt(toggleMutation, toWhatsAppChangeRequest(setting, reason), onToggleSaved))) return;
+    if (limitChanged && !(await attempt(limitMutation, toDailyLimitRequest(nextDailyLimit, reason), onLimitSaved))) return;
+    toast.success(successMessage(toggled, limitChanged, turningOn));
+    onClose();
   }
 
   return (
     <ConfirmActionDialog
       open
       onOpenChange={(open) => !open && close()}
-      title={turningOn ? 'Activar WhatsApp' : 'Desactivar WhatsApp'}
-      description="Revisá qué cambia. Queda en el historial con tu motivo."
-      confirmLabel={alreadyInState ? 'Recargar y reintentar' : turningOn ? 'Activar' : 'Desactivar'}
+      title={dialogTitle(toggled, limitChanged, turningOn)}
+      description="Revisá qué cambia. Queda registrado con tu motivo."
+      confirmLabel={alreadyInState ? 'Recargar y reintentar' : confirmLabel(toggled, limitChanged, turningOn)}
       confirmVariant="primary"
       buttonClassName="min-h-11"
-      pending={mutation.isPending}
+      pending={pending}
       confirmDisabled={alreadyInState ? false : blockedFailure || !reasonValid}
       onConfirm={confirm}
     >
       <div className="flex flex-col gap-4">
-        <ChangesTable rows={buildChangeRows(setting)} />
-        <Consequences turningOn={turningOn} dailyLimit={setting.dailyLimit} />
+        <ChangesTable rows={buildChangeRows(setting, { toggled, nextDailyLimit })} />
+        <Consequences toggled={toggled} turningOn={turningOn} dailyLimit={nextDailyLimit ?? setting.dailyLimit} limitChanged={limitChanged} />
         {noApprovedTemplates && (
           <DialogAlert>
             <b>No hay plantillas aprobadas:</b> activarlo cuesta y no va a salir ningún mensaje. Dejá el motivo.
@@ -120,7 +158,7 @@ export function WhatsAppApiSettingDialog({ setting, approvedTemplates, onClose, 
             onChange={(event) => changeReason(event.target.value)}
             maxLength={REASON_MAX}
             rows={3}
-            disabled={mutation.isPending}
+            disabled={pending}
             placeholder="Por qué hacés este cambio"
             aria-describedby="whatsapp-change-reason-help"
           />
