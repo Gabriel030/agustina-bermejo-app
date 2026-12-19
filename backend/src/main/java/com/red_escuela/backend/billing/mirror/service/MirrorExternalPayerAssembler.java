@@ -5,7 +5,6 @@ import com.red_escuela.backend.billing.mirror.dto.MirrorExternalPayerMarkRespons
 import com.red_escuela.backend.billing.mirror.exception.MirrorPayerNotFoundException;
 import com.red_escuela.backend.billing.mirror.repository.MirrorExternalPayerRepository;
 import com.red_escuela.backend.enrollment.api.ProgramEnrollmentFinder;
-import com.red_escuela.backend.enrollment.entity.ProgramEnrollment;
 import com.red_escuela.backend.identity.api.PersonNameFinder;
 import java.util.HashSet;
 import java.util.List;
@@ -43,8 +42,7 @@ public class MirrorExternalPayerAssembler {
     }
 
     private List<MirrorExternalPayerMarkResponse> assemble(Long studentId, List<MirrorExternalPayer> payers) {
-        Map<Long, String> programNames = programEnrollmentFinder.findByStudent(studentId).stream()
-                .collect(Collectors.toMap(ProgramEnrollment::getId, enrollment -> enrollment.getProgram().getName()));
+        Map<Long, String> programNames = programEnrollmentFinder.findProgramNamesByEnrollmentId(studentId);
         Set<Long> personIds = new HashSet<>();
         payers.forEach(payer -> {
             if (payer.getMarkedById() != null) {
