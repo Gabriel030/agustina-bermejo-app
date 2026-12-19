@@ -6,6 +6,7 @@ import com.red_escuela.backend.attendance.entity.ClassSession;
 import com.red_escuela.backend.attendance.policy.ClassHourWeightPolicy;
 import com.red_escuela.backend.attendance.policy.HourlyAttendanceTotals;
 import com.red_escuela.backend.attendance.repository.AttendanceDayRow;
+import com.red_escuela.backend.attendance.repository.AttendanceReinstatementRepository;
 import com.red_escuela.backend.attendance.repository.ClassSessionRepository;
 import com.red_escuela.backend.attendance.repository.AttendanceRepository;
 import com.red_escuela.backend.attendance.repository.EnrollmentAttendanceCounts;
@@ -22,9 +23,11 @@ import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.util.Collection;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 
 @Component
 @Transactional(readOnly = true)
@@ -34,25 +37,53 @@ public class AttendanceStandingReader {
     private final SectionEnrollmentFinder sectionEnrollmentFinder;
     private final AttendanceRegimeFinder attendanceRegimeFinder;
     private final ClassSessionRepository classSessionRepository;
+    private final AttendanceReinstatementRepository reinstatementRepository;
     private final ClassHourWeightPolicy weightPolicy = new ClassHourWeightPolicy();
 
     public AttendanceStandingReader(AttendanceRepository attendanceRepository,
                                     SectionEnrollmentFinder sectionEnrollmentFinder) {
-        this(attendanceRepository, sectionEnrollmentFinder, null, null);
+        this(attendanceRepository, sectionEnrollmentFinder, null, null, null);
     }
 
     @Autowired
     public AttendanceStandingReader(AttendanceRepository attendanceRepository,
                                     SectionEnrollmentFinder sectionEnrollmentFinder,
                                     AttendanceRegimeFinder attendanceRegimeFinder,
-                                    ClassSessionRepository classSessionRepository) {
+                                    ClassSessionRepository classSessionRepository,
+                                    AttendanceReinstatementRepository reinstatementRepository) {
         this.attendanceRepository = attendanceRepository;
         this.sectionEnrollmentFinder = sectionEnrollmentFinder;
         this.attendanceRegimeFinder = attendanceRegimeFinder;
         this.classSessionRepository = classSessionRepository;
+        this.reinstatementRepository = reinstatementRepository;
     }
 
     public AttendanceStanding readProgramEnrollmentStanding(Long enrollmentId) {
+        return withReinstatements(Map.of(enrollmentId, computeProgramEnrollmentStanding(enrollmentId))).get(enrollmentId);
+    }
+
+    public Map<Long, AttendanceStanding> readProgramEnrollmentStandings(Collection<Long> enrollmentIds) {
+        return withReinstatements(computeProgramEnrollmentStandings(enrollmentIds));
+    }
+
+    public Map<Long, AttendanceStanding> readProgramSectionStandings(Long sectionId, Percentage maxAbsenceRate) {
+        return withReinstatements(computeProgramSectionStandings(sectionId, maxAbsenceRate));
+    }
+
+    private Map<Long, AttendanceStanding> withReinstatements(Map<Long, AttendanceStanding> standings) {
+        if (reinstatementRepository == null || standings.isEmpty()) {
+            return standings;
+        }
+        Set<Long> reinstated = new HashSet<>(reinstatementRepository.findReinstatedEnrollmentIds(standings.keySet()));
+        if (reinstated.isEmpty()) {
+            return standings;
+        }
+        Map<Long, AttendanceStanding> adjusted = new HashMap<>(standings);
+        reinstated.forEach(id -> adjusted.computeIfPresent(id, (key, standing) -> standing.reinstatedStanding()));
+        return adjusted;
+    }
+
+    private AttendanceStanding computeProgramEnrollmentStanding(Long enrollmentId) {
         SubjectSectionEnrollment enrollment = sectionEnrollmentFinder.findProgramEnrollment(enrollmentId);
         Percentage max = enrollment.getSubjectSection().getMaxAbsenceRate();
         Map<Long, Integer> minutes = perHourMinutes(List.of(enrollment.getSubjectSection().getId()));
@@ -69,7 +100,7 @@ public class AttendanceStandingReader {
         return standingOf(max, indexByEnrollment(queryCourseEnrollments(List.of(enrollmentId))).get(enrollmentId));
     }
 
-    public Map<Long, AttendanceStanding> readProgramEnrollmentStandings(Collection<Long> enrollmentIds) {
+    private Map<Long, AttendanceStanding> computeProgramEnrollmentStandings(Collection<Long> enrollmentIds) {
         Map<Long, AttendanceStanding> standings = new HashMap<>();
         if (enrollmentIds.isEmpty()) {
             return standings;
@@ -88,7 +119,7 @@ public class AttendanceStandingReader {
         return standings;
     }
 
-    public Map<Long, AttendanceStanding> readProgramSectionStandings(Long sectionId, Percentage maxAbsenceRate) {
+    private Map<Long, AttendanceStanding> computeProgramSectionStandings(Long sectionId, Percentage maxAbsenceRate) {
         Map<Long, Integer> minutes = perHourMinutes(List.of(sectionId));
         if (minutes.isEmpty()) {
             return standingsOf(maxAbsenceRate, queryProgramSection(sectionId));
@@ -170,7 +201,7 @@ public class AttendanceStandingReader {
                 : allowedExact.subtract(totals.absentHours()).max(BigDecimal.ZERO).setScale(0, RoundingMode.FLOOR).intValue();
         return new AttendanceStanding(orZero(counts.getTotal()), orZero(counts.getPresent()), orZero(counts.getAbsences()),
                 orZero(counts.getPending()), absencePercent.orElse(null), presencePercent.orElse(null), max, exceeds,
-                allowed, remaining, held, totals.absentHours(), totals.classesWithoutSchedule());
+                allowed, remaining, held, totals.absentHours(), totals.classesWithoutSchedule(), false);
     }
 
     private Optional<Percentage> ratio(BigDecimal part, BigDecimal whole) {

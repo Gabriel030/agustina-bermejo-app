@@ -17,14 +17,21 @@ public record AttendanceStanding(
         Integer remainingAbsences,
         BigDecimal heldHours,
         BigDecimal absentHours,
-        int classesWithoutSchedule) {
+        int classesWithoutSchedule,
+        boolean reinstated) {
 
     public AttendanceStanding(long classesHeld, long presentClasses, long countableAbsences,
                               long pendingJustificationAbsences, Percentage absencePercent, Percentage presencePercent,
                               Percentage maxAbsencePercent, boolean exceedsAbsenceLimit, Integer allowedAbsences,
                               Integer remainingAbsences) {
         this(classesHeld, presentClasses, countableAbsences, pendingJustificationAbsences, absencePercent,
-                presencePercent, maxAbsencePercent, exceedsAbsenceLimit, allowedAbsences, remainingAbsences, null, null, 0);
+                presencePercent, maxAbsencePercent, exceedsAbsenceLimit, allowedAbsences, remainingAbsences, null, null, 0, false);
+    }
+
+    public AttendanceStanding reinstatedStanding() {
+        return new AttendanceStanding(classesHeld, presentClasses, countableAbsences, pendingJustificationAbsences,
+                absencePercent, presencePercent, maxAbsencePercent, false, allowedAbsences, remainingAbsences,
+                heldHours, absentHours, classesWithoutSchedule, true);
     }
 
     public boolean calculable() {

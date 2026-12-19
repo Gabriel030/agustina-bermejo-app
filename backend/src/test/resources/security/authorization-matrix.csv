@@ -819,3 +819,7 @@ PUT,/class-sessions/{id}/teacher-attendance/{instructorId},DENY,DENY,DENY,ALLOW,
 GET,/teacher-attendance/report,DENY,DENY,ALLOW,ALLOW,DENY,ALLOW,ALLOW,DENY,,
 GET,/programs/{id}/attendance-regime,DENY,DENY,DENY,DENY,DENY,DENY,ALLOW,DENY,,
 PUT,/programs/{id}/attendance-regime,DENY,DENY,DENY,DENY,DENY,DENY,ALLOW,DENY,,"{""regime"":""PER_CLASS""}"
+POST,/program-section-enrollments/{id}/reinstatement,DENY,DENY,DENY,DENY,DENY,ALLOW,ALLOW,DENY,,"{""reason"":""Motivo""}"
+GET,/program-section-enrollments/{id}/reinstatement,DENY,DENY,DENY,DENY,DENY,ALLOW,ALLOW,DENY,,
+GET,/attendance/reinstatement-settings,DENY,DENY,DENY,DENY,DENY,DENY,ALLOW,DENY,,
+PUT,/attendance/reinstatement-settings,DENY,DENY,DENY,DENY,DENY,DENY,ALLOW,DENY,,"{""maxPerStudentAndCycle"":1}"
