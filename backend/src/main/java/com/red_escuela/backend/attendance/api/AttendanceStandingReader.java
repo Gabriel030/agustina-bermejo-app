@@ -21,8 +21,10 @@ import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.util.Collection;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.Optional;
 
 @Component
@@ -49,6 +51,18 @@ public class AttendanceStandingReader {
     }
 
     public AttendanceStanding readProgramEnrollmentStanding(Long enrollmentId) {
+        return computeProgramEnrollmentStanding(enrollmentId);
+    }
+
+    public Map<Long, AttendanceStanding> readProgramEnrollmentStandings(Collection<Long> enrollmentIds) {
+        return computeProgramEnrollmentStandings(enrollmentIds);
+    }
+
+    public Map<Long, AttendanceStanding> readProgramSectionStandings(Long sectionId, Percentage maxAbsenceRate) {
+        return computeProgramSectionStandings(sectionId, maxAbsenceRate);
+    }
+
+    private AttendanceStanding computeProgramEnrollmentStanding(Long enrollmentId) {
         SubjectSectionEnrollment enrollment = sectionEnrollmentFinder.findProgramEnrollment(enrollmentId);
         Percentage max = enrollment.getSubjectSection().getMaxAbsenceRate();
         EnrollmentAttendanceCounts counts = indexByEnrollment(queryProgramEnrollments(List.of(enrollmentId))).get(enrollmentId);
@@ -66,7 +80,7 @@ public class AttendanceStandingReader {
         return standingOf(max, indexByEnrollment(queryCourseEnrollments(List.of(enrollmentId))).get(enrollmentId));
     }
 
-    public Map<Long, AttendanceStanding> readProgramEnrollmentStandings(Collection<Long> enrollmentIds) {
+    private Map<Long, AttendanceStanding> computeProgramEnrollmentStandings(Collection<Long> enrollmentIds) {
         Map<Long, AttendanceStanding> standings = new HashMap<>();
         if (enrollmentIds.isEmpty()) {
             return standings;
@@ -86,7 +100,7 @@ public class AttendanceStandingReader {
         return standings;
     }
 
-    public Map<Long, AttendanceStanding> readProgramSectionStandings(Long sectionId, Percentage maxAbsenceRate) {
+    private Map<Long, AttendanceStanding> computeProgramSectionStandings(Long sectionId, Percentage maxAbsenceRate) {
         List<EnrollmentAttendanceCounts> rows = queryProgramSection(sectionId);
         Map<Long, Integer> minutes = new HashMap<>();
         rows.stream().map(EnrollmentAttendanceCounts::getClassHourMinutes).filter(value -> value != null && value > 0)
@@ -137,6 +151,15 @@ public class AttendanceStandingReader {
     }
 
     private AttendanceStanding standingOf(Percentage maxAbsenceRate, EnrollmentAttendanceCounts counts) {
+        return withReinstatement(rawStandingOf(maxAbsenceRate, counts), counts);
+    }
+
+    private AttendanceStanding withReinstatement(AttendanceStanding standing, EnrollmentAttendanceCounts counts) {
+        boolean reinstated = counts != null && counts.getReinstated() != null && counts.getReinstated() > 0;
+        return reinstated && standing.exceedsAbsenceLimit() ? standing.reinstatedStanding() : standing;
+    }
+
+    private AttendanceStanding rawStandingOf(Percentage maxAbsenceRate, EnrollmentAttendanceCounts counts) {
         long total = counts == null ? 0L : orZero(counts.getTotal());
         long present = counts == null ? 0L : orZero(counts.getPresent());
         long absences = counts == null ? 0L : orZero(counts.getAbsences());
@@ -166,6 +189,10 @@ public class AttendanceStandingReader {
     }
 
     private AttendanceStanding hourlyStandingOf(Percentage max, EnrollmentAttendanceCounts counts, HourlyAttendanceTotals totals) {
+        return withReinstatement(rawHourlyStandingOf(max, counts, totals), counts);
+    }
+
+    private AttendanceStanding rawHourlyStandingOf(Percentage max, EnrollmentAttendanceCounts counts, HourlyAttendanceTotals totals) {
         if (totals == null) {
             return standingOf(max, counts);
         }
@@ -179,7 +206,7 @@ public class AttendanceStandingReader {
                 : allowedExact.subtract(totals.absentHours()).max(BigDecimal.ZERO).setScale(0, RoundingMode.FLOOR).intValue();
         return new AttendanceStanding(orZero(counts.getTotal()), orZero(counts.getPresent()), orZero(counts.getAbsences()),
                 orZero(counts.getPending()), absencePercent.orElse(null), presencePercent.orElse(null), max, exceeds,
-                allowed, remaining, held, totals.absentHours(), totals.classesWithoutSchedule());
+                allowed, remaining, held, totals.absentHours(), totals.classesWithoutSchedule(), false);
     }
 
     private Optional<Percentage> ratio(BigDecimal part, BigDecimal whole) {

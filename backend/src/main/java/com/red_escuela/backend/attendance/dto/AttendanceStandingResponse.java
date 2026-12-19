@@ -17,13 +17,14 @@ public record AttendanceStandingResponse(
         boolean exceedsAbsenceLimit,
         @Schema(nullable = true, requiredMode = Schema.RequiredMode.NOT_REQUIRED) BigDecimal heldHours,
         @Schema(nullable = true, requiredMode = Schema.RequiredMode.NOT_REQUIRED) BigDecimal absentHours,
-        int classesWithoutSchedule) {
+        int classesWithoutSchedule,
+        boolean reinstated) {
 
     public AttendanceStandingResponse(long classesHeld, long countableAbsences, long pendingJustificationAbsences,
                                       Percentage absencePercent, Percentage maxAbsencePercent, Integer allowedAbsences,
                                       Integer remainingAbsences, boolean exceedsAbsenceLimit) {
         this(classesHeld, countableAbsences, pendingJustificationAbsences, absencePercent, maxAbsencePercent,
-                allowedAbsences, remainingAbsences, exceedsAbsenceLimit, null, null, 0);
+                allowedAbsences, remainingAbsences, exceedsAbsenceLimit, null, null, 0, false);
     }
 
     public static AttendanceStandingResponse from(AttendanceStanding standing) {
@@ -31,6 +32,6 @@ public record AttendanceStandingResponse(
                 standing.classesHeld(), standing.countableAbsences(), standing.pendingJustificationAbsences(),
                 standing.absencePercent(), standing.maxAbsencePercent(), standing.allowedAbsences(),
                 standing.remainingAbsences(), standing.exceedsAbsenceLimit(), standing.heldHours(), standing.absentHours(),
-                standing.classesWithoutSchedule());
+                standing.classesWithoutSchedule(), standing.reinstated());
     }
 }

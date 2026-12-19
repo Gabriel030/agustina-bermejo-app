@@ -59,9 +59,11 @@ public interface AttendanceRepository extends JpaRepository<Attendance, Long> {
                    sum(case when a.status in :presenceStatuses then 1 else 0 end) as present,
                    sum(case when a.status in :absenceStatuses then 1 else 0 end) as absences,
                    sum(case when a.status = :pendingStatus then 1 else 0 end) as pending,
-                   max(case when p.attendanceRegime = com.red_escuela.backend.academicstructure.domain.AttendanceRegime.PER_HOUR then p.classHourMinutes end) as classHourMinutes
+                   max(case when p.attendanceRegime = com.red_escuela.backend.academicstructure.domain.AttendanceRegime.PER_HOUR then p.classHourMinutes end) as classHourMinutes,
+                   max(case when ri.id is not null then 1 else 0 end) as reinstated
             from Attendance a join a.programSubjectSectionEnrollment e join e.subjectSection s
                  left join s.academicOfferingCycle c left join c.program p
+                 left join AttendanceReinstatement ri on ri.programEnrollmentId = e.id
             where e.id in :enrollmentIds
               and not exists (select 1 from ClassSession cs where cs.subjectSection = s
                               and cs.classDate = a.classDate and cs.status = com.red_escuela.backend.attendance.entity.ClassSessionStatus.CANCELED)
@@ -93,9 +95,11 @@ public interface AttendanceRepository extends JpaRepository<Attendance, Long> {
                    sum(case when a.status in :presenceStatuses then 1 else 0 end) as present,
                    sum(case when a.status in :absenceStatuses then 1 else 0 end) as absences,
                    sum(case when a.status = :pendingStatus then 1 else 0 end) as pending,
-                   max(case when p.attendanceRegime = com.red_escuela.backend.academicstructure.domain.AttendanceRegime.PER_HOUR then p.classHourMinutes end) as classHourMinutes
+                   max(case when p.attendanceRegime = com.red_escuela.backend.academicstructure.domain.AttendanceRegime.PER_HOUR then p.classHourMinutes end) as classHourMinutes,
+                   max(case when ri.id is not null then 1 else 0 end) as reinstated
             from Attendance a join a.programSubjectSectionEnrollment e join e.subjectSection s
                  left join s.academicOfferingCycle c left join c.program p
+                 left join AttendanceReinstatement ri on ri.programEnrollmentId = e.id
             where s.id = :sectionId
               and not exists (select 1 from ClassSession cs where cs.subjectSection = s
                               and cs.classDate = a.classDate and cs.status = com.red_escuela.backend.attendance.entity.ClassSessionStatus.CANCELED)

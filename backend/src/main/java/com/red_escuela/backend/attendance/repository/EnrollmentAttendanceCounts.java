@@ -12,4 +12,6 @@ public interface EnrollmentAttendanceCounts {
     Long getPending();
 
     Integer getClassHourMinutes();
+
+    Integer getReinstated();
 }
