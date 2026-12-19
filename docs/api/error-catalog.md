@@ -675,6 +675,8 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `MFA_ALREADY_ENABLED` | no | `MfaAlreadyEnabledException` | identity |
 | `MFA_NOT_AVAILABLE` | no | `MfaNotAvailableException` | identity |
 | `MFA_REQUIRED_BY_ROLE` | no | `MfaRequiredByRoleException` | identity |
+| `MIRROR_PAYER_ALREADY_ENDED` | no | `MirrorPayerAlreadyEndedException` | billing |
+| `MIRROR_PAYER_ALREADY_MARKED` | no | `MirrorPayerAlreadyMarkedException` | billing |
 | `MONTHLY_INVOICE_RUN_ALREADY_EXISTS` | no | `MonthlyInvoiceRunAlreadyExistsException` | billing |
 | `MONTHLY_INVOICE_RUN_NOT_AWAITING_REVIEW` | no | `MonthlyInvoiceRunNotAwaitingReviewException` | billing |
 | `NIGHTLY_BILLING_NOT_COMPLETED` | no | `NightlyBillingNotCompletedException` | billing |
