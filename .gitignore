@@ -26,3 +26,6 @@ __pycache__/
 .claude/worktrees/
 
 deploy/ddns/token*
+
+# modo mantenimiento (archivos ON/MESSAGE del servidor)
+deploy/maintenance/

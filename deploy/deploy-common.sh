@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 
 DRY_RUN=false
+MAINTENANCE_OWNED=false
 ENV_FILE="deploy/.env"
 COMPOSE_FILE="${DEPLOY_COMPOSE_FILE:-docker-compose.prod.yml}"
 export MIGRATIONS_PATH="backend/src/main/resources/db/migration"
@@ -218,4 +219,94 @@ o, a mano (runbook «Rollback», con migraciones nuevas):
   git checkout $previous && APP_VERSION=$previous docker compose --env-file $ENV_FILE -f $COMPOSE_FILE up -d --no-build
 
 STEPS
+}
+
+maintenance_dir() {
+  local dir="${MAINTENANCE_DIR:-$(read_env_value MAINTENANCE_DIR)}"
+  if [ -z "$dir" ]; then
+    dir="${repo_root:-$(pwd)}/deploy/maintenance"
+  fi
+  absolute_path "$dir"
+}
+
+maintenance_is_on() {
+  [ -f "$(maintenance_dir)/ON" ]
+}
+
+sanitize_maintenance_message() {
+  local text
+  text="$(printf '%s' "$1" | tr '\r\n\t' '   ' | tr -d '\000-\037\177')"
+  text="${text:0:300}"
+  text="${text//&/"&amp;"}"
+  text="${text//</"&lt;"}"
+  text="${text//>/"&gt;"}"
+  text="${text//\"/"&quot;"}"
+  text="${text//\'/"&#39;"}"
+  printf '%s' "$text"
+}
+
+write_atomically() {
+  local target="$1" content="$2" tmp
+  tmp="$(mktemp "${target}.XXXXXX")"
+  printf '%s' "$content" > "$tmp"
+  chmod 644 "$tmp"
+  mv -f "$tmp" "$target"
+}
+
+maintenance_on() {
+  local dir message="${1-}" has_message=false
+  [ "$#" -ge 1 ] && has_message=true
+  dir="$(maintenance_dir)"
+  mkdir -p "$dir"
+  chmod 755 "$dir"
+  if [ "$has_message" = true ] || [ ! -f "$dir/MESSAGE" ]; then
+    write_atomically "$dir/MESSAGE" "$(sanitize_maintenance_message "$message")"
+  fi
+  write_atomically "$dir/ON" ""
+}
+
+maintenance_off() {
+  local dir
+  dir="$(maintenance_dir)"
+  rm -f "$dir/ON" "$dir/MESSAGE"
+}
+
+maintenance_begin() {
+  [ "$MAINTENANCE_OWNED" = true ] && return 0
+  if [ "$DRY_RUN" = true ]; then
+    echo "[dry-run] prender el modo mantenimiento en $(maintenance_dir)"
+    return 0
+  fi
+  if maintenance_is_on; then
+    say "El modo mantenimiento ya estaba prendido por el operador: se respeta y no se apaga al terminar."
+    return 0
+  fi
+  maintenance_on "${1-}"
+  MAINTENANCE_OWNED=true
+  say "Modo mantenimiento prendido: los usuarios ven el aviso hasta que termine."
+}
+
+maintenance_finish_ok() {
+  if [ "$DRY_RUN" = true ]; then
+    echo "[dry-run] apagar el modo mantenimiento si lo prendió este script y la prueba posterior pasó"
+    return 0
+  fi
+  if [ "$MAINTENANCE_OWNED" = true ]; then
+    maintenance_off
+    MAINTENANCE_OWNED=false
+    say "Modo mantenimiento apagado: el sistema vuelve a estar disponible."
+  elif maintenance_is_on; then
+    say "El modo mantenimiento sigue prendido porque lo prendió el operador. Para apagarlo: deploy/maintenance.sh off"
+  fi
+}
+
+maintenance_report_failure() {
+  if [ "$MAINTENANCE_OWNED" = true ]; then
+    {
+      echo
+      echo "El modo mantenimiento quedó PRENDIDO: los usuarios siguen viendo el aviso."
+      echo "Cuando el sistema esté verificado, apagarlo con:"
+      echo "  deploy/maintenance.sh off --env-file $ENV_FILE"
+    } >&2
+  fi
 }

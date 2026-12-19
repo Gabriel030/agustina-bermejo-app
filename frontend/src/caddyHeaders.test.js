@@ -113,3 +113,76 @@ describe('Caddyfile security headers', () => {
     expect(policy).not.toContain('unsafe-eval');
   });
 });
+
+describe('Caddyfile maintenance mode', () => {
+  const siteBlock = caddyfile.slice(caddyfile.indexOf('{$SITE_ADDRESS'));
+  const maintenancePage = readFileSync('maintenance.html', 'utf8');
+
+  function blockOf(name) {
+    const start = siteBlock.indexOf(`@${name} {`);
+    return siteBlock.slice(start, siteBlock.indexOf('\n\t}', start));
+  }
+
+  function handleOf(name) {
+    const start = siteBlock.indexOf(`handle @${name} {`);
+    return siteBlock.slice(start, siteBlock.indexOf('\n\t}', start));
+  }
+
+  it('readsTheOnFlagFromTheMountedFolderOnEveryRequest', () => {
+    ['maintenance_api', 'maintenance_page'].forEach((name) => {
+      expect(blockOf(name)).toContain('root /srv/maintenance');
+      expect(blockOf(name)).toContain('try_files ON');
+    });
+  });
+
+  it('decidesMaintenanceBeforeAnyOtherRoute', () => {
+    const maintenance = siteBlock.indexOf('handle @maintenance_page');
+    ['@internal_actuator', 'handle_path /api/*', 'handle /assets/*', '\n\thandle {'].forEach((route) => {
+      expect(siteBlock.indexOf(route)).toBeGreaterThan(maintenance);
+    });
+    expect(siteBlock.indexOf('handle @maintenance_api')).toBeLessThan(maintenance);
+  });
+
+  it('alwaysLetsTheHealthChecksThrough', () => {
+    expect(blockOf('maintenance_api')).toContain('not path /api/actuator/health /api/actuator/health/*');
+    expect(blockOf('maintenance_page')).toContain('not path /healthz /api/actuator/health /api/actuator/health/*');
+  });
+
+  it('letsTheVpnAndTheServerThroughByDefaultAndIsConfigurable', () => {
+    ['maintenance_api', 'maintenance_page'].forEach((name) => {
+      const line = blockOf(name).split('\n').find((entry) => entry.includes('client_ip'));
+      expect(line).toContain('{$MAINTENANCE_BYPASS_IPS:100.64.0.0/10 127.0.0.1');
+    });
+  });
+
+  it('answersTheApiWithA503JsonCarryingTheDomainCode', () => {
+    const handle = handleOf('maintenance_api');
+    expect(handle).toContain('respond `{"code":"MAINTENANCE_MODE"');
+    expect(handle).toMatch(/` 503$/);
+    expect(handle).toContain('Content-Type "application/json');
+    expect(handle).toContain('Retry-After');
+    expect(handle).toContain('Cache-Control "no-store"');
+  });
+
+  it('answersThePagesWithANeverCached503StaticPage', () => {
+    const handle = handleOf('maintenance_page');
+    expect(handle).toContain('status 503');
+    expect(handle).toContain('rewrite * /maintenance.html');
+    expect(handle).toContain('Retry-After');
+    expect(handle).toContain('Cache-Control "no-store"');
+  });
+
+  it('keepsTheMaintenancePageFreeOfExternalResourcesAndScripts', () => {
+    expect(maintenancePage).not.toMatch(/<script/i);
+    expect(maintenancePage).not.toMatch(/https?:\/\//i);
+    expect(maintenancePage).not.toMatch(/(src|href)=/i);
+    expect(maintenancePage).not.toMatch(/@import|url\(/i);
+    expect(maintenancePage).toContain('{{readFile "maintenance/MESSAGE"}}');
+  });
+
+  it('shipsThePageOutsideTheDistFolderSoTheServiceWorkerNeverPrecachesIt', () => {
+    const dockerfile = readFileSync('Dockerfile', 'utf8');
+    expect(dockerfile).toContain('COPY maintenance.html /etc/caddy/maintenance.html');
+    expect(maintenancePage).toContain('<html lang="es">');
+  });
+});

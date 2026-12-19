@@ -21,6 +21,9 @@ Opciones:
                           o con errores (sin esta opción siempre se pide confirmación a mano)
   --yes                   no pregunta lo que no es destructivo; NO acepta lo destructivo
   --dry-run               imprime lo que haría y no cambia nada
+Modo mantenimiento: lo prende al empezar (si el operador ya lo había prendido lo respeta y no lo
+apaga), lo apaga solo si todo terminó bien con la prueba posterior en verde; si algo falla lo deja
+prendido e imprime cómo apagarlo (deploy/maintenance.sh off).
 Pasos: prechequeos, copia de la base, diagnóstico previo a las migraciones, checkout y build,
 arranque, espera a healthy y deploy/smoke.sh --require-migrations. Si falla antes de que corran
 migraciones vuelve solo a la versión anterior; si ya corrieron, imprime los pasos de restauración.
@@ -99,6 +102,7 @@ on_signal() {
     echo "  deploy/rollback.sh ${previous_version:-<tag-anterior>} --env-file $ENV_FILE"
     echo "Si ya corrieron migraciones, ver los pasos de restauración de la sección «Rollback» del runbook."
   } >&2
+  maintenance_report_failure
   exit 130
 }
 trap on_signal INT TERM
@@ -108,6 +112,7 @@ on_exit() {
   trap - EXIT
   if [ "$rc" -ne 0 ]; then
     recover "$rc" || true
+    maintenance_report_failure
   fi
   exit "$rc"
 }
@@ -174,6 +179,8 @@ else
     die "El tag $tag es más viejo que la base: la base está en V$version_before y el tag trae hasta V$tag_max_version. Para volver atrás usar deploy/rollback.sh."
   fi
 fi
+
+maintenance_begin "Estamos actualizando el sistema a la versión $tag."
 
 say "== 3/6 Copia de la base =="
 timestamp="$(date +%Y%m%d-%H%M%S)"
@@ -246,6 +253,7 @@ export SMOKE_DB_VERSION_CMD
 run_step "$smoke_cmd" --require-migrations "$smoke_url"
 
 phase="done"
+maintenance_finish_ok
 say
 say "Despliegue de $tag terminado. Copia previa: ${backup_file}"
 say "Podar imágenes viejas a mano conservando las 3 últimas versiones (runbook, «Actualizar a una versión nueva», paso 7)."
