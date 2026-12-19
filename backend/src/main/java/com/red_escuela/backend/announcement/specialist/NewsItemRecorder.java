@@ -1,6 +1,5 @@
 package com.red_escuela.backend.announcement.specialist;
 
-import com.red_escuela.backend.announcement.dto.SaveNewsItemRequest;
 import com.red_escuela.backend.announcement.entity.NewsItem;
 import com.red_escuela.backend.announcement.entity.NewsItemStatus;
 import com.red_escuela.backend.announcement.exception.NewsItemAudienceRequiredException;
@@ -13,6 +12,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Clock;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.HashSet;
 import java.util.List;
@@ -38,31 +38,32 @@ public class NewsItemRecorder {
     }
 
     @Transactional
-    public NewsItem create(SaveNewsItemRequest request) {
-        requireValidRange(request);
+    public NewsItem create(String title, String body, String linkUrl, LocalDate visibleFrom, LocalDate visibleUntil,
+                           Set<String> audience) {
+        requireValidRange(visibleFrom, visibleUntil);
         LocalDateTime now = LocalDateTime.now(clock);
         NewsItem item = NewsItem.builder()
-                .title(request.title().trim())
-                .body(request.body().trim())
-                .linkUrl(blankToNull(request.linkUrl()))
-                .visibleFrom(request.visibleFrom())
-                .visibleUntil(request.visibleUntil())
+                .title(title.trim())
+                .body(body.trim())
+                .linkUrl(blankToNull(linkUrl))
+                .visibleFrom(visibleFrom)
+                .visibleUntil(visibleUntil)
                 .displayOrder(newsItemRepository.nextFirstDisplayOrder())
                 .createdById(currentActorFinder.currentPersonId())
                 .createdAt(now)
                 .updatedAt(now)
                 .build();
-        item.getAudience().addAll(audienceOf(request));
+        item.getAudience().addAll(audienceOf(audience));
         return newsItemRepository.save(item);
     }
 
     @Transactional
-    public NewsItem update(Long id, SaveNewsItemRequest request) {
-        requireValidRange(request);
+    public NewsItem update(Long id, String title, String body, String linkUrl, LocalDate visibleFrom,
+                           LocalDate visibleUntil, Set<String> audience) {
+        requireValidRange(visibleFrom, visibleUntil);
         NewsItem item = find(id);
-        item.rewrite(request.title().trim(), request.body().trim(), blankToNull(request.linkUrl()), request.visibleFrom(),
-                request.visibleUntil(), request.audience() == null ? new HashSet<>(item.getAudience()) : audienceOf(request),
-                LocalDateTime.now(clock));
+        item.rewrite(title.trim(), body.trim(), blankToNull(linkUrl), visibleFrom, visibleUntil,
+                audience == null ? new HashSet<>(item.getAudience()) : audienceOf(audience), LocalDateTime.now(clock));
         return item;
     }
 
@@ -110,14 +111,14 @@ public class NewsItemRecorder {
         }
     }
 
-    private void requireValidRange(SaveNewsItemRequest request) {
-        if (request.visibleFrom() != null && request.visibleUntil() != null && request.visibleUntil().isBefore(request.visibleFrom())) {
+    private void requireValidRange(LocalDate visibleFrom, LocalDate visibleUntil) {
+        if (visibleFrom != null && visibleUntil != null && visibleUntil.isBefore(visibleFrom)) {
             throw new NewsItemVisibilityRangeInvalidException();
         }
     }
 
-    private Set<String> audienceOf(SaveNewsItemRequest request) {
-        return request.audience() == null ? new HashSet<>(Set.of("ALUMNO")) : new HashSet<>(request.audience());
+    private Set<String> audienceOf(Set<String> audience) {
+        return audience == null ? new HashSet<>(Set.of("ALUMNO")) : new HashSet<>(audience);
     }
 
     private NewsItem find(Long id) {
