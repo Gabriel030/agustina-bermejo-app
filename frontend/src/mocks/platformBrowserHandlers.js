@@ -65,6 +65,17 @@ const CHANGES = {
 
 const RECOVERY_CODES = ['AAAAA-BBBBB', 'CCCCC-DDDDD', 'EEEEE-FFFFF', 'GGGGG-HHHHH', 'JJJJJ-KKKKK', 'LLLLL-MMMMM', 'NNNNN-PPPPP', 'QQQQQ-RRRRR', 'SSSSS-TTTTT', 'UUUUU-VVVVV'];
 
+const DEAD_LETTERS = [
+  {
+    publicationId: '3f1c2a52-6d1e-4c63-9a34-5b0d9a7e1f10',
+    listenerId: 'com.red_escuela.backend.notification.SomeListener.handle(java.lang.Object)',
+    eventType: 'com.red_escuela.backend.billing.events.InvoiceIssuedEvent',
+    attempts: 100,
+    publicationDate: '2026-12-17T10:00:00Z',
+    deadLetteredAt: '2026-12-18T10:00:00Z',
+  },
+];
+
 export function platformBrowserHandlers() {
   return [
     http.get(`${API}/me/mfa`, () =>
@@ -81,6 +92,10 @@ export function platformBrowserHandlers() {
     http.put(`${API}/platform/institutes/:id/features/:code`, () => HttpResponse.json(CHANGES.content[0], { status: 202 })),
     http.post(`${API}/platform/institutes/:id/credential/regeneration`, ({ params }) =>
       HttpResponse.json({ instituteId: Number(params.id), credential: 'ic_credencial_regenerada_de_demostracion' }, { status: 201 }),
+    ),
+    http.get(`${API}/platform/event-dead-letters`, () => HttpResponse.json(DEAD_LETTERS)),
+    http.post(`${API}/platform/event-dead-letters/:id/replay`, ({ params }) =>
+      HttpResponse.json(DEAD_LETTERS.find((entry) => entry.publicationId === params.id) ?? DEAD_LETTERS[0]),
     ),
     http.post(`${API}/platform/institutes`, async ({ request }) => {
       const body = await request.json();

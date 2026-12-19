@@ -28,7 +28,7 @@ Consulta `UPTIME_URL` (default `http://backend:8080/actuator/health`, ver más a
 | node-exporter | Disco del host y lee las métricas del backup | Monta `/` del host solo lectura |
 | grafana | Dashboard "Agustina Bermejo - Resumen" ya cargado | Solo en `127.0.0.1:3001` (`GRAFANA_BIND`); exponerlo públicamente requiere ponerlo detrás del proxy con HTTPS |
 
-Reglas de alerta: caída del backend, latencia, errores 5xx (> 5 % durante 5 min), pool de conexiones al 90 %, disco libre < 15 %, backup con más de 13 h, última corrida de backup fallida y ausencia de métricas de backup.
+Reglas de alerta: caída del backend, latencia, errores 5xx (> 5 % durante 5 min), pool de conexiones al 90 %, disco libre < 15 %, backup con más de 13 h, última corrida de backup fallida ausencia de métricas de backup y eventos en dead-letter (`EventDeadLetterNotEmpty`: reenviarlos con `POST /platform/event-dead-letters/{publicationId}/replay`, ver ADR 0003).
 
 Nota de latencia: en producción el backend no publica histogramas (`percentiles-histogram.all=false`, por cardinalidad), así que no se puede calcular un p95 real. La alerta `HighLatency` usa el promedio (> 1 s durante 10 min); `HighLatencyP95` queda lista y se activa sola si algún día se habilita el histograma de `http.server.requests` (como ya hace el perfil `perf`).
 
