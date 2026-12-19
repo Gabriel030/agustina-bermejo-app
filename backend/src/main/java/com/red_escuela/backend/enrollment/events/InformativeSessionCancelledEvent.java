@@ -10,10 +10,11 @@ import java.util.List;
 import java.util.UUID;
 
 public record InformativeSessionCancelledEvent(UUID eventId, String correlationId, Instant occurredAt, Long sessionId, String title,
-                                               LocalDateTime scheduledAt, List<Long> registeredPersonIds) implements DeduplicableDomainEvent {
+                                               LocalDateTime scheduledAt, String reason, List<Long> registeredPersonIds) implements DeduplicableDomainEvent {
 
-    public static InformativeSessionCancelledEvent cancelled(Long sessionId, String title, LocalDateTime scheduledAt, List<Long> registeredPersonIds) {
+    public static InformativeSessionCancelledEvent cancelled(Long sessionId, String title, LocalDateTime scheduledAt, String reason,
+                                                         List<Long> registeredPersonIds) {
         return new InformativeSessionCancelledEvent(UUID.randomUUID(), CorrelationIds.current(), ApplicationTime.instant(),
-                sessionId, title, scheduledAt, List.copyOf(registeredPersonIds));
+                sessionId, title, scheduledAt, reason, List.copyOf(registeredPersonIds));
     }
 }

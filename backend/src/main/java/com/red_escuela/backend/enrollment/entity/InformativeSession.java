@@ -61,6 +61,9 @@ public class InformativeSession {
     @Builder.Default
     private InformativeSessionStatus status = InformativeSessionStatus.SCHEDULED;
 
+    @Column(name = "cancellation_reason", length = 500)
+    private String cancellationReason;
+
     @Column(name = "created_by_id", nullable = false)
     private Long createdById;
 
@@ -79,7 +82,8 @@ public class InformativeSession {
         return capacity == null || registrations < capacity;
     }
 
-    public void markAsCancelled() {
+    public void markAsCancelled(String reason) {
         status = InformativeSessionStatus.CANCELLED;
+        cancellationReason = reason == null || reason.isBlank() ? null : reason.strip();
     }
 }
