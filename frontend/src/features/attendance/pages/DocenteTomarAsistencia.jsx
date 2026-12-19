@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { AlertTriangle, Ban, Check, ChevronDown, ChevronLeft, Download, Info, Minus, RefreshCw, Search, Undo2, WifiOff } from 'lucide-react';
+import { AlertTriangle, Ban, Check, ChevronDown, ChevronLeft, ClipboardCheck, Download, Info, Minus, RefreshCw, Search, Undo2, WifiOff } from 'lucide-react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { PageContainer } from '@/components/PageContainer';
 import { Card } from '@/components/Card';
@@ -919,7 +919,7 @@ export function DocenteTomarAsistencia() {
 
           {!seccion ? (
             <Card className="p-4">
-              <EmptyState title="Elegí una comisión para pasar lista" description="Seleccionala arriba para tomar asistencia." />
+              <EmptyState icon={ClipboardCheck} title="Elegí una comisión para pasar lista" description="Vas a ver los alumnos de la comisión y su asistencia en cada clase." />
             </Card>
           ) : (
             <Tabs value={activeView} onValueChange={(value) => updateParams({ tab: value, pedido: null, fecha: null })}>

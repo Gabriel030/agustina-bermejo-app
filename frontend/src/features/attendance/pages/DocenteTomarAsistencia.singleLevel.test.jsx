@@ -215,6 +215,7 @@ describe('DocenteTomarAsistencia single tab level', () => {
     expect(await screen.findByRole('tooltip')).toHaveTextContent('Elegí una comisión para exportar');
     expect(screen.getAllByText(/pasar lista/)).toHaveLength(1);
     expect(screen.getByText('Elegí una comisión para pasar lista')).toBeInTheDocument();
+    expect(screen.getByText('Vas a ver los alumnos de la comisión y su asistencia en cada clase.')).toBeInTheDocument();
     await user.click(exportButton);
     expect(screen.queryByRole('menu')).not.toBeInTheDocument();
     exportButton.focus();
