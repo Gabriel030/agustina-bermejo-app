@@ -6,7 +6,7 @@ Medición del 19-dic-2026 sobre las últimas 28 corridas terminadas de `ci.yml` 
 
 1. **El tiempo de pared lo domina la espera de un runner libre, no la ejecución.** Mediana de pared de una corrida con backend: **43,6 min**. El shard más lento tarda **9,5 min** en ejecutarse, pero el último shard espera **19,4 min** (mediana) para que lo asignen. La espera máxima llegó a 41 min.
 2. **El costo real es el tiempo de runner sumado**: mediana de **73,5 min por corrida con backend** (54 min contando las que no corren backend). `backend-tests` es el 68,5 % de todo; `frontend-tests`, el 17,3 %.
-3. Varios datos de partida **no se reproducen** (sección 2.4): el 429 de Maven Central no aparece en la muestra, el reparto de shards está bastante parejo y casi todas las mejoras clásicas (caché de `~/.m2`, `concurrency`, reparto por tiempo, reuso de árbol verificado, reintento del wrapper) **ya existen**.
+3. Varios datos de partida **no se reproducen** (sección 2.4): el 429 de Maven Central existe pero solo en PRs contra `master` (sin caché), el reparto de shards está bastante parejo y casi todas las mejoras clásicas (caché de `~/.m2`, `concurrency`, reparto por tiempo, reuso de árbol verificado, reintento del wrapper) **ya existen**.
 4. Lo que queda es: bajar la cantidad de jobs y de runner-minutos por PR (estimado 10 a 15 %), y una decisión del dueño sobre la capacidad de runners, que es lo que más pesa y que no puedo medir desde acá.
 
 ## 1. Dónde se va el tiempo
@@ -92,7 +92,7 @@ La diferencia entre el más lento y el más rápido es 3 min (el 6 es el peor), 
 |---|---|
 | 24 min de pared | Es el mejor caso: mediana 43,6 min con backend (mín 18,8, máx 81,9). El comentario de #2428 hoy dice 52:05. |
 | Shard 2 de 11 min contra shard 6 de 1 min | Medianas de 5,3 a 8,3 min. Un shard de 1 min no aparece. Los extremos son excepciones puntuales. |
-| 429 de Maven Central que falla shards enteros | **No aparece** en el log de ningún job fallido que revisé (9 `backend-tests` rojos en la muestra). El fallo masivo de la corrida 50411515632 (8 de 8 shards en ~2 min) fue `FlywayException: Found more than one migration with version 576`, una migración duplicada (corregida en #2412). Los shards sanos tienen 0 líneas `Downloading from`: el caché funciona. El relanzamiento con `gh run rerun --failed` de hoy es consistente con ese fallo y con tests inestables, no con un 429. **Lo que no pude ver**: los logs de las corridas relanzadas que ya no están en la muestra. |
+| 429 de Maven Central que falla shards enteros | **Existe, pero solo en PRs contra `master`** (los `release/*`). Corrida 50412941381 (#2428, base `master`): los **8 shards** tuvieron `Cache not found for input keys: maven-Linux-<hash>, maven-Linux-` (ni siquiera el prefijo) y bajaron todo de Maven Central; el shard 6 (job 155547645648) recibió `status 429` en `prefixes.txt` con los 4 intentos de Maven agotados (5, 10 y 15 s) y falló; los otros 7 bajaron bien. Causa: `Save the Maven repository` solo corre en `push` a `develop`, y la caché de un ref solo la leen ese ref, su rama base y la rama por defecto (`master`). Un PR a `master` nunca ve la caché de `develop`. En PRs contra `develop` la caché se restaura y hay 0 líneas `Downloading from`. El fallo masivo de la corrida 50411515632 (8 de 8 shards) fue otra cosa: una migración V576 duplicada (#2412). Dato aportado por otra sesión y verificado en los logs. |
 
 ### 2.5 Lo que ya está hecho (no repetir)
 `concurrency` con `cancel-in-progress` en PRs; caché de `~/.m2/repository` y `~/.m2/wrapper` (clave por hash de `pom.xml`, con `restore-keys`); `prefetch-maven-wrapper` con 4 intentos y backoff; reparto por tiempo medido (`test-shards.py`, promedio móvil de las últimas 8 corridas de develop); reuso de un árbol ya verificado por otro PR (`reuse_backend`/`reuse_frontend`); `changes` por rutas (backend, frontend, deploy, migraciones, docs); `paths-ignore` de docs en pushes; `docker pull` de Postgres en segundo plano; `npm ci` con caché de npm.
@@ -103,6 +103,7 @@ Ahorro: **M** = medido en esta auditoría, **E** = estimado. Riesgo y esfuerzo: 
 
 | # | Mejora | Ahorro | Riesgo | Esfuerzo | Notas |
 |---|---|---|---|---|---|
+| 0 | Guardar la caché de `~/.m2` también en push a `master` (condición de `Save the Maven repository`) | evita bajar todo y el 429 en PRs `release/*` (M: 8 de 8 shards sin caché en 50412941381); ~1 a 2 min por shard (E) | B | B | PR abierto aparte, sin mergear: el efecto solo se ve tras el siguiente push a `master`. |
 | 1 | **Más capacidad de jobs simultáneos** (plan, o runners más grandes con concurrencia propia) | hasta ~19 min de pared por corrida (M, es la cola) | B | B (decisión del dueño) | Es lo único que ataca la causa principal. Sin esto el resto mejora poco la pared. |
 | 2 | Compilar una vez y compartir `target/` entre shards (artefacto) | ~7 runner-min por corrida (E, 60 s × 7 shards); ~1 min de pared | M (tamaño del artefacto, orden de jobs, paso extra en la ruta crítica) | M | Hay que medir el tamaño y el tiempo de subida y bajada antes: puede no compensar. |
 | 3 | Bajar de 8 a 6 shards | ~3 runner-min (E, 2 costos fijos de ~1,5 min) y 2 jobs menos por corrida | B | B (un número en dos lugares) | Si sobra capacidad, la pared sube ~2 min; si falta, baja. Depende de 1. |
@@ -113,7 +114,7 @@ Ahorro: **M** = medido en esta auditoría, **E** = estimado. Riesgo y esfuerzo: 
 | 8 | Paralelismo de clases en surefire | no medido | A | M | Hoy `forkCount=2` + `reuseForks`; paralelizar dentro de un fork choca con la base compartida de los IT. No recomendado sin una prueba aparte. |
 | 9 | Cola de merge o limitar PRs con CI simultáneo | M (la cola es el problema) | B | M | Alternativa a 1 si no hay presupuesto. |
 
-**Ya existen, no son mejoras nuevas**: caché de `~/.m2`, `concurrency`, reintento con backoff, reparto por tiempo histórico, reuso de árbol, `changes` por rutas. Un mirror o proxy de Maven solo tendría sentido si aparece un 429 real (hoy no hay evidencia).
+**Ya existen, no son mejoras nuevas**: caché de `~/.m2`, `concurrency`, reintento con backoff, reparto por tiempo histórico, reuso de árbol, `changes` por rutas. Un mirror o proxy de Maven solo tendría sentido si el 429 reaparece con la caché restaurada.
 
 ## 4. Qué NO tocar sin decisión del dueño
 
@@ -130,6 +131,7 @@ Ahorro: **M** = medido en esta auditoría, **E** = estimado. Riesgo y esfuerzo: 
 
 | Paquete | Contenido | Archivos | Depende de |
 |---|---|---|---|
+| E60-B0 | Guardar también la caché de Maven en pushes a `master` (1 línea en la condición de `Save the Maven repository`) | `ci.yml` | ninguna (ver sección 3, mejora 0) |
 | E60-B1 | Medir en una corrida de prueba el costo de compartir `target/` (tamaño, subida, bajada) y, si compensa, implementar la mejora 2 | `ci.yml` (jobs `backend-tests` y uno nuevo de build), `test-shards.py` si cambia el nombre de shard | D-2 |
 | E60-B2 | Cantidad de shards (mejora 3) | `ci.yml` (matriz y `verify`/`select`), `test-shards.py`, `docs/context/testing.md` | D-1 (y B1 si se hace) |
 | E60-B3 | Unir jobs de frontend (mejoras 4 y 5) | `ci.yml` (jobs `frontend-*`) | ninguna; sí toca `ci.yml`, así que **no en paralelo con B1 y B2** |
@@ -159,17 +161,17 @@ Ahorro: **M** = medido en esta auditoría, **E** = estimado. Riesgo y esfuerzo: 
 - Recomiendo (c) hasta tener la medición de B4, porque el ahorro es ~7 runner-min y el riesgo es dejar pasar una violación de arquitectura o de permisos que recién se vería después del merge.
 - Mientras tanto: (c).
 
-**D-4. Quién corrige el dato del 429**
-- Contexto: no encontré 429 en los logs de la muestra y el fallo masivo fue una migración duplicada.
-- Pregunta: ¿tenés el log de una corrida con 429 para analizarla?
-- Opciones: (a) pasar el enlace al log; (b) cerrar el tema.
-- Recomiendo (a) porque sin el log no se puede decidir mirror o proxy.
-- Mientras tanto: (b); el reintento con backoff del wrapper ya existe.
+**D-4. Caché de Maven en `master`**
+- Contexto: los PRs `release/*` contra `master` no tienen caché y bajan todo de Maven Central (429 en 1 de 8 shards de 50412941381).
+- Pregunta: ¿se aprueba guardar la caché también en pushes a `master`? (el PR del paquete E60-B0 está abierto, sin mergear)
+- Opciones: (a) sí; (b) no, y se acepta el relanzamiento.
+- Recomiendo (a) porque el cambio es de una línea y no altera qué se prueba.
+- Mientras tanto: (b).
 
 ## 6. Qué no pude medir
 
 - El plan y el límite de concurrencia de runners (decisivo para D-1) y el uso de la caché de `~/.m2` (el endpoint de `actions/caches` está bloqueado por el proxy de esta sesión; la evidencia es indirecta: 0 descargas en el log de un shard sano y 4 s de restauración mediana).
-- Los logs de las corridas relanzadas hoy con `gh run rerun --failed` y cualquier 429.
+- Si hubo otros 429 en las corridas relanzadas hoy (solo verifiqué la 50412941381).
 - El tiempo de Vitest por archivo y el uso de la caché de Vitest (no hay `cacheDir` en CI).
 - La muestra cubre ~2 h (28 corridas de la tarde del 18 al 19 de dic), con muchos PRs a la vez; la cola de una hora tranquila puede ser mucho menor.
 - La pared de la corrida con PIT: no encontré ningún job de PIT en `ci.yml`.
