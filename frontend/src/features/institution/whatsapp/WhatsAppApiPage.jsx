@@ -13,8 +13,8 @@ import { WhatsAppHistoryPanel } from './WhatsAppHistoryPanel';
 import { WhatsAppStatusCard } from './WhatsAppStatusCard';
 import { WhatsAppStats } from './WhatsAppStats';
 import { WhatsAppTemplatesPanel } from './WhatsAppTemplatesPanel';
-import { useWhatsAppAudit, useWhatsAppMessageTemplates, useWhatsAppSetting, useWhatsAppTemplateMappings } from './useWhatsApp';
-import { approvedCount, whatsAppChanges } from './whatsAppApi';
+import { useWhatsAppAudit, useWhatsAppSetting, useWhatsAppTemplateMappings } from './useWhatsApp';
+import { approvedCount, dailyLimitProblem, pendingDailyLimit, whatsAppChanges } from './whatsAppApi';
 
 function LoadingWhatsApp() {
   return (
@@ -56,18 +56,20 @@ function WhatsAppContent({ setting, readOnly, onRefresh }) {
   const [tab, setTab] = useState('templates');
   const [changing, setChanging] = useState(false);
   const [toggled, setToggled] = useState(false);
+  const [limitDraft, setLimitDraft] = useState(null);
   const mappings = useWhatsAppTemplateMappings();
-  const messageTemplates = useWhatsAppMessageTemplates();
   const audit = useWhatsAppAudit();
   const approvedTemplates = mappings.data ? approvedCount(mappings.data) : null;
   const historyCount = audit.data ? whatsAppChanges(audit.data.content).length : null;
 
   const enabled = setting.enabled !== toggled;
+  const nextDailyLimit = pendingDailyLimit(setting, limitDraft);
+  const limitInvalid = dailyLimitProblem(limitDraft) !== null;
 
   return (
     <>
       <WhatsAppStatusCard setting={setting} enabled={enabled} readOnly={readOnly} approvedTemplates={approvedTemplates} onToggle={() => setToggled((value) => !value)} />
-      <WhatsAppStats dailyLimit={setting.dailyLimit} approvedTemplates={approvedTemplates} totalTemplates={mappings.data?.length ?? 0} />
+      <WhatsAppStats dailyLimit={setting.dailyLimit} draft={limitDraft} onDraftChange={setLimitDraft} readOnly={readOnly} approvedTemplates={approvedTemplates} totalTemplates={mappings.data?.length ?? 0} />
       <Tabs value={tab} onValueChange={setTab} className="gap-4">
         <TabsList variant="line">
           <TabsTrigger value="templates">
@@ -80,7 +82,7 @@ function WhatsAppContent({ setting, readOnly, onRefresh }) {
           </TabsTrigger>
         </TabsList>
         <TabsContent value="templates">
-          <WhatsAppTemplatesPanel query={mappings} messageTemplates={messageTemplates.data} />
+          <WhatsAppTemplatesPanel query={mappings} />
         </TabsContent>
         <TabsContent value="history">
           <WhatsAppHistoryPanel query={audit} />
@@ -88,18 +90,24 @@ function WhatsAppContent({ setting, readOnly, onRefresh }) {
       </Tabs>
       {!readOnly && (
         <ChangesBar
-          changeCount={toggled ? 1 : 0}
-          info="El envío por WhatsApp se aplica al revisar los cambios y dejar el motivo. Queda en el historial."
-          onDiscard={() => setToggled(false)}
-          onReview={() => setChanging(true)}
+          changeCount={(toggled ? 1 : 0) + (nextDailyLimit === null ? 0 : 1)}
+          info="Los cambios de WhatsApp se aplican al revisarlos y dejar el motivo. Quedan registrados."
+          onDiscard={() => {
+            setToggled(false);
+            setLimitDraft(null);
+          }}
+          onReview={() => !limitInvalid && setChanging(true)}
         />
       )}
       {changing && (
         <WhatsAppApiSettingDialog
           setting={setting}
+          toggled={toggled}
+          nextDailyLimit={nextDailyLimit}
           approvedTemplates={approvedTemplates}
           onClose={() => setChanging(false)}
-          onSaved={() => setToggled(false)}
+          onToggleSaved={() => setToggled(false)}
+          onLimitSaved={() => setLimitDraft(null)}
           onRefresh={onRefresh}
         />
       )}

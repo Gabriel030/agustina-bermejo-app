@@ -1,6 +1,7 @@
 package com.red_escuela.backend.notification.broadcast.template.entity;
 
 import com.red_escuela.backend.notification.broadcast.template.domain.WhatsAppTemplateStatus;
+import com.red_escuela.backend.notification.broadcast.template.domain.WhatsAppTemplateUsage;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -45,6 +46,11 @@ public class WhatsAppTemplateMapping {
     @Enumerated(EnumType.STRING)
     @Column(name = "status", nullable = false, length = 20)
     private WhatsAppTemplateStatus status;
+
+    @Builder.Default
+    @Enumerated(EnumType.STRING)
+    @Column(name = "template_usage", nullable = false, length = 20)
+    private WhatsAppTemplateUsage usage = WhatsAppTemplateUsage.INSTITUTIONAL;
 
     @JdbcTypeCode(SqlTypes.JSON)
     @Column(name = "variable_order", nullable = false, columnDefinition = "jsonb")
