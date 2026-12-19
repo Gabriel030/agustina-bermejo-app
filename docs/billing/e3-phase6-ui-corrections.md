@@ -63,4 +63,4 @@ Revisión de `ux-advisor` (19-dic): sin bloqueantes. Se incorporó el selector d
 
 ### Decisiones del dueño
 1. **Botón primario de Emisión mensual.** Contexto: P55 deja la elección a la sesión. Pregunta: ¿«Simular emisión» o «Ejecutar emisión ahora» como primario? Recomiendo «Simular» primario porque no mueve plata y la ejecución real pide diálogo con cantidad y total. Mientras tanto: el mockup se hizo así.
-2. **Aprobación de A y B.** Sin aprobación explícita no se codifica F6-A ni F6-B.
+2. **Aprobación de A y B.** Aprobados por el dueño el 19-dic-2026, con «Simular emisión» como botón primario. F6-A y F6-B quedan habilitados para codificar.
