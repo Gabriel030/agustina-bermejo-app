@@ -66,7 +66,7 @@ describe('role menu manifest', () => {
 
   it('drops groups left without visible items', () => {
     const withoutAcademic = menuItemsFor('director').filter(
-      (item) => !['oferta-academica', 'gestion-academica', 'esquemas-evaluacion', 'mesas-de-examen', 'cierres-de-comision', 'solicitudes-de-asistencia', 'asistencia/en-riesgo', 'preceptores', 'aulas', 'periodos', 'turnos', 'constancias', 'constancias-por-excepcion', 'egresos', 'plantilla-de-certificados', 'firmantes', 'reportes', 'analitica/retencion-por-cohorte'].some((slug) => item.to.endsWith(slug)),
+      (item) => !['oferta-academica', 'gestion-academica', 'esquemas-evaluacion', 'mesas-de-examen', 'cierres-de-comision', 'solicitudes-de-asistencia', 'asistencia/en-riesgo', 'preceptores', 'aulas', 'periodos', 'turnos', 'constancias', 'constancias-por-excepcion', 'egresos', 'plantilla-de-certificados', 'firmantes', 'reportes', 'analitica/retencion-por-cohorte', 'analitica/riesgo-combinado'].some((slug) => item.to.endsWith(slug)),
     );
     expect(groupMenuItems('director', withoutAcademic).map((group) => group.id)).not.toContain('academic');
   });
@@ -138,7 +138,7 @@ describe('role menu manifest', () => {
     expect(academic.sections.map((section) => [section.label, section.items.map((item) => item.label)])).toEqual([
       ['Oferta', ['Oferta académica', 'Gestión académica', 'Aulas', 'Períodos', 'Turnos']],
       ['Evaluación', ['Esquemas de evaluación', 'Mesas de examen', 'Cierres de comisión', 'Solicitudes de asistencia']],
-      ['Seguimiento', ['Alumnos en riesgo', 'Retención por cohorte', 'Reportes']],
+      ['Seguimiento', ['Alumnos en riesgo', 'Retención por cohorte', 'Riesgo combinado', 'Reportes']],
     ]);
   });
 
@@ -257,7 +257,7 @@ describe('role menu manifest', () => {
   it('keeps the exception certificates out of the subdirector and adds the permissions link last', () => {
     const groups = groupMenuItems('subdirector', menuItemsFor('subdirector'));
     const academic = groups.find((group) => group.id === 'academic');
-    expect(academic.items).toHaveLength(15);
+    expect(academic.items).toHaveLength(16);
     expect(academic.items.map((item) => item.to)).not.toContain('/subdirector/constancias-por-excepcion');
     expect(groups.at(-1).items.map((item) => item.to)).toEqual(['/subdirector/permisos']);
   });
