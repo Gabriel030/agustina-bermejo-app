@@ -3767,6 +3767,10 @@
             "format" : "date",
             "type" : "string"
           },
+          "classSessionId" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
           "classroom" : {
             "type" : "string"
           },
@@ -3794,7 +3798,7 @@
             "type" : "boolean"
           }
         },
-        "required" : [ "canceled", "classDate", "classroom", "endTime", "instructorName", "observations", "startTime", "status", "topic", "withoutTopic" ],
+        "required" : [ "canceled", "classDate", "classSessionId", "classroom", "endTime", "instructorName", "observations", "startTime", "status", "topic", "withoutTopic" ],
         "type" : "object"
       },
       "ClassBookPageResponse" : {
@@ -4419,6 +4423,14 @@
             "format" : "int64",
             "type" : "integer"
           },
+          "includesImportedData" : {
+            "description" : "La cohorte incluye inscripciones de alumnos importados del legajo anterior",
+            "type" : "boolean"
+          },
+          "insufficientData" : {
+            "description" : "La cohorte tiene menos inscripciones que el mínimo para mostrar tasas confiables",
+            "type" : "boolean"
+          },
           "otherWithdrawn" : {
             "format" : "int64",
             "type" : "integer"
@@ -4437,7 +4449,7 @@
             "type" : "number"
           }
         },
-        "required" : [ "active", "cohortCode", "cohortId", "droppedOut", "enrolled", "graduated", "otherWithdrawn", "programId", "programName" ],
+        "required" : [ "active", "cohortCode", "cohortId", "droppedOut", "enrolled", "graduated", "includesImportedData", "insufficientData", "otherWithdrawn", "programId", "programName" ],
         "type" : "object"
       },
       "CohortRetentionResponse" : {
@@ -4650,6 +4662,10 @@
           "folio" : {
             "type" : [ "string", "null" ]
           },
+          "gradedCount" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
           "instructorNames" : {
             "items" : {
               "type" : "string"
@@ -4709,7 +4725,7 @@
             "type" : [ "integer", "null" ]
           }
         },
-        "required" : [ "instructorNames", "sectionId", "sectionKind", "sectionName", "status", "statusFact", "studentCount", "subjectName", "termId" ],
+        "required" : [ "gradedCount", "instructorNames", "sectionId", "sectionKind", "sectionName", "status", "statusFact", "studentCount", "subjectName", "termId" ],
         "type" : "object"
       },
       "CommissionClosurePageResponse" : {
@@ -6536,6 +6552,9 @@
             "enum" : [ "NUMERIC", "PASS_FAIL" ],
             "type" : "string"
           },
+          "lateExamAllowed" : {
+            "type" : "boolean"
+          },
           "maxFinalExamAttempts" : {
             "exclusiveMinimum" : 0,
             "format" : "int32",
@@ -6548,6 +6567,12 @@
           "periodType" : {
             "enum" : [ "QUARTERLY", "BIMONTHLY", "ANNUAL" ],
             "type" : "string"
+          },
+          "regularityValidityYears" : {
+            "format" : "int32",
+            "maximum" : 20,
+            "minimum" : 0,
+            "type" : "integer"
           },
           "weeklyHours" : {
             "format" : "int32",
@@ -17843,6 +17868,23 @@
         "required" : [ "originInstitution", "originSubjectName", "recognizedOn", "resolutionNumber", "subjectId" ],
         "type" : "object"
       },
+      "RecordTeacherAttendanceRequest" : {
+        "properties" : {
+          "arrivalTime" : {
+            "format" : "time-local",
+            "type" : "string"
+          },
+          "justificationReason" : {
+            "type" : "string"
+          },
+          "status" : {
+            "enum" : [ "PRESENT", "LATE", "ABSENT", "JUSTIFIED" ],
+            "type" : "string"
+          }
+        },
+        "required" : [ "arrivalTime", "justificationReason", "status" ],
+        "type" : "object"
+      },
       "RecoveryCodesResponse" : {
         "properties" : {
           "recoveryCodes" : {
@@ -21554,6 +21596,9 @@
             "format" : "int64",
             "type" : "integer"
           },
+          "lateExamAllowed" : {
+            "type" : "boolean"
+          },
           "maxFinalExamAttempts" : {
             "format" : "int32",
             "type" : "integer"
@@ -21570,6 +21615,10 @@
             },
             "type" : [ "array", "null" ]
           },
+          "regularityValidityYears" : {
+            "format" : "int32",
+            "type" : [ "integer", "null" ]
+          },
           "rejectionReason" : {
             "type" : [ "string", "null" ]
           },
@@ -21585,7 +21634,7 @@
             "type" : [ "integer", "null" ]
           }
         },
-        "required" : [ "code", "description", "enrollmentDebtBlock", "evaluationSchemeId", "finalDebtBlock", "gradeMode", "gradePublicationCircuit", "id", "maxFinalExamAttempts", "name", "periodType", "rejectionReason", "status", "weeklyHours", "weeklyHoursLab" ],
+        "required" : [ "code", "description", "enrollmentDebtBlock", "evaluationSchemeId", "finalDebtBlock", "gradeMode", "gradePublicationCircuit", "id", "lateExamAllowed", "maxFinalExamAttempts", "name", "periodType", "regularityValidityYears", "rejectionReason", "status", "weeklyHours", "weeklyHoursLab" ],
         "type" : "object"
       },
       "SubjectSectionResponse" : {
@@ -21660,6 +21709,102 @@
           }
         },
         "required" : [ "enrollmentId", "kind" ],
+        "type" : "object"
+      },
+      "TeacherAttendanceReportResponse" : {
+        "properties" : {
+          "absentHours" : {
+            "type" : "number"
+          },
+          "attendancePercent" : {
+            "oneOf" : [ {
+              "description" : "Porcentaje en puntos, de 0 a 100 (por ejemplo 12.5 es 12,5 %)",
+              "maximum" : 100,
+              "minimum" : 0,
+              "type" : "number"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "classesWithoutSchedule" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "from" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "instructorId" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "justifiedHours" : {
+            "type" : "number"
+          },
+          "lateHours" : {
+            "type" : "number"
+          },
+          "presentHours" : {
+            "type" : "number"
+          },
+          "punctualityPercent" : {
+            "oneOf" : [ {
+              "description" : "Porcentaje en puntos, de 0 a 100 (por ejemplo 12.5 es 12,5 %)",
+              "maximum" : 100,
+              "minimum" : 0,
+              "type" : "number"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "recordedClasses" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "scheduledHours" : {
+            "type" : "number"
+          },
+          "to" : {
+            "format" : "date",
+            "type" : "string"
+          }
+        },
+        "required" : [ "absentHours", "classesWithoutSchedule", "from", "instructorId", "justifiedHours", "lateHours", "presentHours", "recordedClasses", "scheduledHours", "to" ],
+        "type" : "object"
+      },
+      "TeacherAttendanceResponse" : {
+        "properties" : {
+          "arrivalTime" : {
+            "format" : "time-local",
+            "type" : "string"
+          },
+          "classSessionId" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "instructorId" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "instructorName" : {
+            "type" : "string"
+          },
+          "justificationReason" : {
+            "type" : "string"
+          },
+          "recordedAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "status" : {
+            "type" : "string"
+          },
+          "updatedAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          }
+        },
+        "required" : [ "arrivalTime", "classSessionId", "instructorId", "instructorName", "justificationReason", "recordedAt", "status", "updatedAt" ],
         "type" : "object"
       },
       "TeacherGradeGridResponse" : {
@@ -22698,6 +22843,9 @@
             "enum" : [ "NUMERIC", "PASS_FAIL" ],
             "type" : "string"
           },
+          "lateExamAllowed" : {
+            "type" : "boolean"
+          },
           "maxFinalExamAttempts" : {
             "exclusiveMinimum" : 0,
             "format" : "int32",
@@ -22709,6 +22857,12 @@
           "periodType" : {
             "enum" : [ "QUARTERLY", "BIMONTHLY", "ANNUAL" ],
             "type" : "string"
+          },
+          "regularityValidityYears" : {
+            "format" : "int32",
+            "maximum" : 20,
+            "minimum" : 0,
+            "type" : "integer"
           },
           "weeklyHours" : {
             "format" : "int32",
@@ -25234,7 +25388,7 @@
     },
     "/analytics/cohort-retention" : {
       "get" : {
-        "description" : "Una fila por cohorte, de la más reciente a la más antigua. Cada inscripción a la carrera cae en un solo resultado: graduated (inscripción completada), droppedOut (baja del alumno con motivo ABANDONO, o inscripción activa sin cursar en los dos últimos períodos cerrados ni en uno vigente), otherWithdrawn (otra baja) o active. retentionPercent = (enrolled - droppedOut) / enrolled, en puntos; null si la cohorte no tiene inscripciones.",
+        "description" : "Una fila por cohorte, de la más reciente a la más antigua. Cada inscripción a la carrera cae en un solo resultado: graduated (inscripción completada), droppedOut (baja del alumno con motivo ABANDONO, o inscripción activa sin cursar en los dos últimos períodos cerrados ni en uno vigente), otherWithdrawn (otra baja) o active. retentionPercent = (enrolled - droppedOut) / enrolled, en puntos; null si la cohorte no tiene inscripciones. includesImportedData indica que alguna inscripción pertenece a un alumno importado del legajo anterior; insufficientData, que la cohorte tiene menos de 10 inscripciones y sus tasas no son confiables.",
         "operationId" : "CohortRetentionAnalytics_readCohortRetention",
         "parameters" : [ {
           "in" : "query",
@@ -42594,6 +42748,301 @@
           }
         },
         "tags" : [ "payment-reversal-preview-controller" ]
+      }
+    },
+    "/class-sessions/{id}/teacher-attendance" : {
+      "get" : {
+        "operationId" : "TeacherAttendance_listClassSessionTeacherAttendance",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/TeacherAttendanceResponse"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "400" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Bad Request"
+          },
+          "401" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Unauthorized"
+          },
+          "403" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Forbidden"
+          },
+          "404" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Not Found"
+          },
+          "409" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Conflict"
+          },
+          "413" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Content Too Large"
+          },
+          "422" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Unprocessable Content"
+          },
+          "429" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Too Many Requests"
+          },
+          "500" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Internal Server Error"
+          },
+          "502" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Bad Gateway"
+          },
+          "503" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Service Unavailable"
+          }
+        },
+        "tags" : [ "teacher-attendance-controller" ]
+      }
+    },
+    "/class-sessions/{id}/teacher-attendance/{instructorId}" : {
+      "put" : {
+        "operationId" : "TeacherAttendance_recordTeacherAttendance",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        }, {
+          "in" : "path",
+          "name" : "instructorId",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/RecordTeacherAttendanceRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TeacherAttendanceResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "400" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Bad Request"
+          },
+          "401" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Unauthorized"
+          },
+          "403" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Forbidden"
+          },
+          "404" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Not Found"
+          },
+          "409" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Conflict"
+          },
+          "413" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Content Too Large"
+          },
+          "422" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Unprocessable Content"
+          },
+          "429" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Too Many Requests"
+          },
+          "500" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Internal Server Error"
+          },
+          "502" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Bad Gateway"
+          },
+          "503" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Service Unavailable"
+          }
+        },
+        "tags" : [ "teacher-attendance-controller" ]
       }
     },
     "/classrooms" : {
@@ -137246,6 +137695,159 @@
           }
         },
         "tags" : [ "subject-controller" ]
+      }
+    },
+    "/teacher-attendance/report" : {
+      "get" : {
+        "operationId" : "TeacherAttendance_getTeacherAttendanceReport",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "instructorId",
+          "required" : false,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        }, {
+          "in" : "query",
+          "name" : "from",
+          "required" : true,
+          "schema" : {
+            "format" : "date",
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "to",
+          "required" : true,
+          "schema" : {
+            "format" : "date",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TeacherAttendanceReportResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "400" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Bad Request"
+          },
+          "401" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Unauthorized"
+          },
+          "403" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Forbidden"
+          },
+          "404" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Not Found"
+          },
+          "409" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Conflict"
+          },
+          "413" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Content Too Large"
+          },
+          "422" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Unprocessable Content"
+          },
+          "429" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Too Many Requests"
+          },
+          "500" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Internal Server Error"
+          },
+          "502" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Bad Gateway"
+          },
+          "503" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Service Unavailable"
+          }
+        },
+        "tags" : [ "teacher-attendance-controller" ]
       }
     },
     "/terms" : {

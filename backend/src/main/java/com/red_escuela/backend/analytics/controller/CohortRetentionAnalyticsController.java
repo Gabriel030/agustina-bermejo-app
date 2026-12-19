@@ -41,7 +41,7 @@ public class CohortRetentionAnalyticsController {
     }
 
     @GetMapping
-    @Operation(description = "Una fila por cohorte, de la más reciente a la más antigua. Cada inscripción a la carrera cae en un solo resultado: graduated (inscripción completada), droppedOut (baja del alumno con motivo ABANDONO, o inscripción activa sin cursar en los dos últimos períodos cerrados ni en uno vigente), otherWithdrawn (otra baja) o active. retentionPercent = (enrolled - droppedOut) / enrolled, en puntos; null si la cohorte no tiene inscripciones.")
+    @Operation(description = "Una fila por cohorte, de la más reciente a la más antigua. Cada inscripción a la carrera cae en un solo resultado: graduated (inscripción completada), droppedOut (baja del alumno con motivo ABANDONO, o inscripción activa sin cursar en los dos últimos períodos cerrados ni en uno vigente), otherWithdrawn (otra baja) o active. retentionPercent = (enrolled - droppedOut) / enrolled, en puntos; null si la cohorte no tiene inscripciones. includesImportedData indica que alguna inscripción pertenece a un alumno importado del legajo anterior; insufficientData, que la cohorte tiene menos de 10 inscripciones y sus tasas no son confiables.")
     @RequiresPermission(code = "analytics.read_cohort_retention")
     public CohortRetentionResponse readCohortRetention(@RequestParam(required = false) Long programId) {
         return readCohortRetentionUseCase.read(new ReadCohortRetentionCommand(programId));
