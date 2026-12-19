@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { Card } from '@/components/Card';
 import { ChevronRight, Lock, RefreshCw, ShieldCheck, TriangleAlert } from 'lucide-react';
 import { Skeleton } from '@/components/Skeleton';
 import { StatusPill } from '@/components/StatusPill';
@@ -72,7 +73,7 @@ const ROW_BY_STATE = { loading: LoadingRow, forbidden: ForbiddenRow, error: Erro
 
 export function InstituteStatusCard({ rows }) {
   return (
-    <section aria-label={TITLE} className="flex min-w-0 flex-col gap-3 rounded-card border border-border bg-surface p-4">
+    <Card as="section" aria-label={TITLE} className="flex min-w-0 flex-col gap-3 p-4">
       <div className="flex min-h-9 items-center gap-3">
         <span
           className={cn(
@@ -95,6 +96,6 @@ export function InstituteStatusCard({ rows }) {
           );
         })}
       </ul>
-    </section>
+    </Card>
   );
 }

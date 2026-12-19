@@ -1,8 +1,8 @@
 import { cn } from '@/lib/utils';
 
-export function Card({ className, interactive = false, ...props }) {
+export function Card({ as: Component = 'div', className, interactive = false, ...props }) {
   return (
-    <div
+    <Component
       className={cn(
         'rounded-card border border-border bg-surface shadow-card',
         interactive &&

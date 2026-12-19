@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { Card } from '@/components/Card';
 import { ChevronRight, CircleCheck, TriangleAlert } from 'lucide-react';
 import { Skeleton } from '@/components/Skeleton';
 import { StatusPill } from '@/components/StatusPill';
@@ -34,7 +35,7 @@ function Row({ item, to }) {
 export function ExamBoardsAttentionCard({ boards, to }) {
   if (boards.state === 'forbidden') return null;
   return (
-    <section aria-label={TITLE} className="flex min-w-0 flex-col gap-3 rounded-card border border-border bg-surface p-4">
+    <Card as="section" aria-label={TITLE} className="flex min-w-0 flex-col gap-3 p-4">
       <div className="flex items-center gap-1">
         <h3 className="font-heading text-size-16 font-semibold leading-tight text-ink">{TITLE}</h3>
         <InfoTip label={`Qué significa ${TITLE}`}>{TIP}</InfoTip>
@@ -54,6 +55,6 @@ export function ExamBoardsAttentionCard({ boards, to }) {
           ))}
         </ol>
       )}
-    </section>
+    </Card>
   );
 }
