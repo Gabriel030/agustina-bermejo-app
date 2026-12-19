@@ -1,6 +1,7 @@
 package com.red_escuela.backend.security;
 
 import com.red_escuela.backend.testsupport.SlowTest;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
 
@@ -13,6 +14,7 @@ import java.util.stream.Stream;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+@Tag("architecture")
 @SlowTest(reason = "2256 requests MockMvc, una por celda de la matriz, contra el contexto completo")
 class AuthorizationMatrixTest extends AuthorizationMatrixSupport {
 
