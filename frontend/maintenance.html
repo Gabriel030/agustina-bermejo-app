@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Sistema en mantenimiento</title>
+<style>
+:root{color-scheme:light dark;--bg1:oklch(94.8% 0.007 265);--surface:oklch(100% 0 0);--border:oklch(83.5% 0.016 265);--ink:oklch(20.6% 0.024 274);--ink-soft:oklch(42.8% 0.034 270);--accent:oklch(41.8% 0.071 211);--warning-bg:oklch(95.8% 0.038 85);--warning-ink:oklch(43.4% 0.096 68)}
+@media (prefers-color-scheme:dark){:root{--bg1:oklch(19.2% 0.015 272);--surface:oklch(23.2% 0.020 272);--border:oklch(32.6% 0.026 270);--ink:oklch(94.9% 0.008 271);--ink-soft:oklch(78.7% 0.023 272);--accent:oklch(75.8% 0.094 204);--warning-bg:oklch(29.1% 0.041 85);--warning-ink:oklch(79.4% 0.134 81)}}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;background:var(--bg1);color:var(--ink);font-family:'Manrope Variable',system-ui,sans-serif;line-height:1.5}
+main{width:100%;max-width:30rem;padding:32px;background:var(--surface);border:1px solid var(--border);border-radius:16px}
+.badge{display:inline-block;padding:4px 12px;border-radius:999px;background:var(--warning-bg);color:var(--warning-ink);font-size:13px;font-weight:600}
+h1{margin:16px 0 8px;font-family:'Sora Variable',system-ui,sans-serif;font-size:24px;line-height:1.25;color:var(--ink)}
+p{margin:0 0 12px;color:var(--ink-soft);font-size:15px}
+.note{margin-top:16px;padding:12px 16px;border-left:3px solid var(--accent);color:var(--ink);font-size:15px;white-space:pre-line}
+.note:empty{display:none}
+</style>
+</head>
+<body>
+<main role="main">
+<span class="badge">Mantenimiento</span>
+<h1>Estamos actualizando el sistema</h1>
+<p>El sistema no está disponible por unos minutos. Tus datos están a salvo.</p>
+<p>Volvé a intentar más tarde: esta página no se actualiza sola.</p>
+<div class="note">{{readFile "maintenance/MESSAGE"}}</div>
+</main>
+</body>
+</html>
