@@ -12,17 +12,18 @@ import org.springframework.stereotype.Service;
 public class OwnDocumentChanger {
 
     private final PersonRepository personRepository;
-    private final CurrentPasswordVerifier currentPasswordVerifier;
+    private final OwnReauthenticator ownReauthenticator;
     private final ContactChangeRecorder contactChangeRecorder;
 
-    public OwnDocumentChanger(PersonRepository personRepository, CurrentPasswordVerifier currentPasswordVerifier,
+    public OwnDocumentChanger(PersonRepository personRepository, OwnReauthenticator ownReauthenticator,
                               ContactChangeRecorder contactChangeRecorder) {
         this.personRepository = personRepository;
-        this.currentPasswordVerifier = currentPasswordVerifier;
+        this.ownReauthenticator = ownReauthenticator;
         this.contactChangeRecorder = contactChangeRecorder;
     }
 
-    public void changeDocument(Person person, DocumentType requestedType, String requestedNumber, String currentPassword) {
+    public void changeDocument(Person person, DocumentType requestedType, String requestedNumber, String currentPassword,
+                               String googleIdToken) {
         DocumentNumber document = DocumentNumber.of(requestedType == null ? DocumentType.DNI : requestedType, requestedNumber);
         boolean unchanged = document.type() == person.getDocumentType() && document.value().equals(person.getDni());
         if (unchanged) {
@@ -30,7 +31,7 @@ public class OwnDocumentChanger {
         }
         boolean documentAlreadyLoaded = person.getDni() != null && !person.getDni().isBlank();
         if (documentAlreadyLoaded) {
-            currentPasswordVerifier.requireMatches(person, currentPassword);
+            ownReauthenticator.requireReauthenticated(person, currentPassword, googleIdToken);
         }
         personRepository.findByDocumentTypeAndDni(document.type(), document.value())
                 .filter(owner -> !owner.getId().equals(person.getId()))

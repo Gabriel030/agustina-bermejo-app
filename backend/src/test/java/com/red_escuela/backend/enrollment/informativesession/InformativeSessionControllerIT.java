@@ -69,6 +69,45 @@ class InformativeSessionControllerIT extends AbstractIntegrationTest {
     }
 
     @Test
+    void cancellationStoresTheReasonAndTrimsIt() throws Exception {
+        String preceptor = fixtures.tokenOfNewPersonWithRole("PRECEPTOR");
+        long id = createSession(preceptor, "2045-03-10T18:00:00", 10);
+
+        mockMvc.perform(post("/informative-sessions/{id}/cancel", id).header("Authorization", "Bearer " + preceptor)
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"reason\":\"  Se suspende por feriado  \"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("CANCELLED"))
+                .andExpect(jsonPath("$.cancellationReason").value("Se suspende por feriado"));
+        assertThat(jdbc.queryForObject("select cancellation_reason from informative_session where id = ?", String.class, id))
+                .isEqualTo("Se suspende por feriado");
+    }
+
+    @Test
+    void cancellationWithABlankReasonOrNoBodyLeavesTheReasonEmpty() throws Exception {
+        String preceptor = fixtures.tokenOfNewPersonWithRole("PRECEPTOR");
+        long blank = createSession(preceptor, "2045-03-10T18:00:00", 10);
+        long withoutBody = createSession(preceptor, "2045-03-11T18:00:00", 10);
+
+        mockMvc.perform(post("/informative-sessions/{id}/cancel", blank).header("Authorization", "Bearer " + preceptor)
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"reason\":\"   \"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.cancellationReason").doesNotExist());
+        mockMvc.perform(post("/informative-sessions/{id}/cancel", withoutBody).header("Authorization", "Bearer " + preceptor))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.cancellationReason").doesNotExist());
+    }
+
+    @Test
+    void aReasonLongerThanFiveHundredCharactersIsRejected() throws Exception {
+        String preceptor = fixtures.tokenOfNewPersonWithRole("PRECEPTOR");
+        long id = createSession(preceptor, "2045-03-10T18:00:00", 10);
+
+        mockMvc.perform(post("/informative-sessions/{id}/cancel", id).header("Authorization", "Bearer " + preceptor)
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"reason\":\"" + "x".repeat(501) + "\"}"))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
     void directorCanManageSessions() throws Exception {
         String director = fixtures.tokenOfNewPersonWithRole("DIRECTOR");
         createSession(director, "2045-03-10T18:00:00", null);
@@ -116,6 +155,42 @@ class InformativeSessionControllerIT extends AbstractIntegrationTest {
                 .andExpect(jsonPath("$[?(@.id==" + id + ")].registeredByMe").value(true));
         mockMvc.perform(get("/informative-sessions").header("Authorization", "Bearer " + preceptor))
                 .andExpect(jsonPath("$[?(@.id==" + id + ")].registeredByMe").value(false));
+    }
+
+    @Test
+    void managersSeeOnlyNameEmailAndDateOfRegistrantsAndExportThemAsCsv() throws Exception {
+        String preceptor = fixtures.tokenOfNewPersonWithRole("PRECEPTOR");
+        long id = createSession(preceptor, "2045-07-10T18:00:00", 5);
+        register(id, fixtures.tokenOfNewPersonWithRole("ALUMNO")).andExpect(status().isOk());
+        register(id, fixtures.tokenOfNewPersonWithRole("ALUMNO")).andExpect(status().isOk());
+
+        mockMvc.perform(get("/informative-sessions/{id}/registrants", id).header("Authorization", "Bearer " + preceptor))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(2))
+                .andExpect(jsonPath("$[0].displayName").value("Persona Charla"))
+                .andExpect(jsonPath("$[0].email").exists())
+                .andExpect(jsonPath("$[0].registeredAt").exists())
+                .andExpect(jsonPath("$[0].dni").doesNotExist())
+                .andExpect(jsonPath("$[0].personId").doesNotExist());
+        String csv = mockMvc.perform(get("/informative-sessions/{id}/registrants.csv", id).header("Authorization", "Bearer " + preceptor))
+                .andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString(java.nio.charset.StandardCharsets.UTF_8);
+        assertThat(csv).contains("nombre,email,fechaInscripcion").contains("\"Persona Charla\"");
+        assertThat(csv.split("\r\n")).hasSize(3);
+    }
+
+    @Test
+    void registrantsAreHiddenFromStudentsAndMissingSessionsAreNotFound() throws Exception {
+        String preceptor = fixtures.tokenOfNewPersonWithRole("PRECEPTOR");
+        long id = createSession(preceptor, "2045-07-11T18:00:00", 5);
+        String student = fixtures.tokenOfNewPersonWithRole("ALUMNO");
+
+        mockMvc.perform(get("/informative-sessions/{id}/registrants", id).header("Authorization", "Bearer " + student))
+                .andExpect(status().isForbidden());
+        mockMvc.perform(get("/informative-sessions/{id}/registrants.csv", id).header("Authorization", "Bearer " + student))
+                .andExpect(status().isForbidden());
+        mockMvc.perform(get("/informative-sessions/{id}/registrants", 99999999L).header("Authorization", "Bearer " + preceptor))
+                .andExpect(status().isNotFound());
     }
 
     @Test

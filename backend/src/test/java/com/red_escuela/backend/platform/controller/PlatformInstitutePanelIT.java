@@ -362,6 +362,81 @@ class PlatformInstitutePanelIT extends AbstractIntegrationTest {
         mockMvc.perform(get("/platform/institutes/" + instituteId + "/feature-changes")).andExpect(status().isUnauthorized());
     }
 
+    @Test
+    void regeneratingTheCredentialRevokesTheOldOneAndTheNewOneAuthenticatesTheHeartbeat() throws Exception {
+        String oldCredential = register("Instituto Norte", "https://norte.example.org");
+        Long instituteId = instituteId("Instituto Norte");
+
+        String newCredential = regenerate(instituteId, "Se filtró la credencial anterior");
+
+        assertThat(newCredential).startsWith("ic_").isNotEqualTo(oldCredential);
+        mockMvc.perform(post("/platform-sync/heartbeat").header(CREDENTIAL_HEADER, oldCredential)
+                        .contentType(MediaType.APPLICATION_JSON).content(HEARTBEAT_BODY))
+                .andExpect(status().isUnauthorized());
+        heartbeat(newCredential, HEARTBEAT_BODY);
+        assertThat(jdbc.queryForObject("select count(*) from platform_institute_credential where institute_id = ? and revoked_at is null", Integer.class, instituteId)).isEqualTo(1);
+        assertThat(jdbc.queryForObject("select count(*) from platform_institute_credential where institute_id = ? and revoked_at is not null", Integer.class, instituteId)).isEqualTo(1);
+        assertThat(jdbc.queryForObject("select token_hash from platform_institute_credential where revoked_at is null", String.class)).isNotEqualTo(newCredential).hasSize(64);
+    }
+
+    @Test
+    void regeneratingTheCredentialIsRecordedInTheAuditLogWithoutTheCredential() throws Exception {
+        register("Instituto Norte", "https://norte.example.org");
+        Long instituteId = instituteId("Instituto Norte");
+
+        String newCredential = regenerate(instituteId, "Rotación semestral de credenciales");
+
+        assertThat(jdbc.queryForObject(
+                "select count(*) from audit_log where action = 'INSTITUTE_CREDENTIAL_REGENERATED' and entity_type = 'PLATFORM_INSTITUTE' and entity_id = ? and reason = ?",
+                Integer.class, instituteId, "Rotación semestral de credenciales")).isEqualTo(1);
+        assertThat(jdbc.queryForList("select coalesce(before_value, '') || coalesce(after_value, '') || coalesce(reason, '') from audit_log", String.class))
+                .noneMatch(row -> row.contains(newCredential));
+        mockMvc.perform(get("/platform/audit-log").param("entityType", "PLATFORM_INSTITUTE").header("Authorization", "Bearer " + adminToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.items[0].action").value("INSTITUTE_CREDENTIAL_REGENERATED"));
+    }
+
+    @Test
+    void regeneratingTheCredentialOfAnUnknownInstituteIsNotFound() throws Exception {
+        mockMvc.perform(post("/platform/institutes/999999/credential/regeneration").header("Authorization", "Bearer " + adminToken)
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"reason\":\"Motivo suficientemente largo\"}"))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void regeneratingTheCredentialRequiresAReasonOfAtLeastTenCharacters() throws Exception {
+        String credential = register("Instituto Norte", "https://norte.example.org");
+        Long instituteId = instituteId("Instituto Norte");
+
+        mockMvc.perform(post("/platform/institutes/" + instituteId + "/credential/regeneration").header("Authorization", "Bearer " + adminToken)
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"reason\":\"corto\"}"))
+                .andExpect(status().isBadRequest());
+        heartbeat(credential, HEARTBEAT_BODY);
+    }
+
+    @Test
+    void onlyThePlatformAdministratorCanRegenerateTheCredential() throws Exception {
+        String credential = register("Instituto Norte", "https://norte.example.org");
+        Long instituteId = instituteId("Instituto Norte");
+
+        mockMvc.perform(post("/platform/institutes/" + instituteId + "/credential/regeneration").header("Authorization", "Bearer " + directorToken)
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"reason\":\"Motivo suficientemente largo\"}"))
+                .andExpect(status().isForbidden());
+        mockMvc.perform(post("/platform/institutes/" + instituteId + "/credential/regeneration")
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"reason\":\"Motivo suficientemente largo\"}"))
+                .andExpect(status().isUnauthorized());
+        heartbeat(credential, HEARTBEAT_BODY);
+    }
+
+    private String regenerate(Long instituteId, String reason) throws Exception {
+        String body = mockMvc.perform(post("/platform/institutes/" + instituteId + "/credential/regeneration").header("Authorization", "Bearer " + adminToken)
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"reason\":\"" + reason + "\"}"))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.instituteId").value(instituteId))
+                .andReturn().getResponse().getContentAsString();
+        return JsonPath.read(body, "$.credential");
+    }
+
     private org.springframework.test.web.servlet.ResultActions requestChange(Long instituteId, String code, boolean enabled, String reason) throws Exception {
         return mockMvc.perform(put("/platform/institutes/" + instituteId + "/features/" + code).header("Authorization", "Bearer " + adminToken)
                 .contentType(MediaType.APPLICATION_JSON)

@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
 import { Camera, Eye, EyeOff } from 'lucide-react';
+import { GoogleLogin } from '@react-oauth/google';
 import { toast } from '@/components/ui/toast-store';
 import { useAuth } from '@/context/AuthContext';
 import { SEX_LABEL } from '@/features/identity/lib/person';
@@ -19,6 +20,7 @@ import { confirmationDeadlineLabel, sameEmail } from '@/features/identity/emailC
 import { InstallPrompt } from '@/pwa/InstallPrompt';
 import { RoleEntryPreference } from '@/features/identity/components/RoleEntryPreference';
 import { ContactConsentMatrix } from '@/features/identity/components/ContactConsentMatrix';
+import { MfaSettingsSection } from '@/features/identity/components/mfa/MfaSettingsSection';
 import { NotificationMatrix } from '@/features/identity/components/NotificationMatrix';
 import { LegalAcceptancesTab } from '@/features/identity/legal/LegalAcceptancesTab';
 import {
@@ -34,6 +36,9 @@ import {
 const AVATAR_TYPES = ['image/jpeg', 'image/png'];
 const AVATAR_MAX_BYTES = 5 * 1024 * 1024;
 const AVATAR_RULE_MESSAGE = 'La foto tiene que ser JPG o PNG de hasta 5 MB.';
+
+const GOOGLE_REAUTH_EXPIRED_MESSAGE = 'La confirmación con Google venció. Volvé a confirmar con Google para guardar el cambio.';
+const GOOGLE_REAUTH_FAILED_MESSAGE = 'No pudimos confirmar tu identidad con Google. Probá de nuevo con la cuenta con la que ingresás.';
 
 const PASSWORD_ERROR_MESSAGES = {
   INVALID_CURRENT_PASSWORD: 'La contraseña actual no es correcta.',
@@ -143,7 +148,7 @@ function AvatarUpload() {
   );
 }
 
-function buildProfilePayload(valores, currentPassword) {
+function buildProfilePayload(valores, reauth) {
   return {
     email: valores.email,
     telefono: valores.telefono,
@@ -157,7 +162,8 @@ function buildProfilePayload(valores, currentPassword) {
     state: valores.state,
     postalCode: valores.postalCode,
     country: valores.country,
-    ...(currentPassword ? { currentPassword } : {}),
+    ...(reauth?.currentPassword ? { currentPassword: reauth.currentPassword } : {}),
+    ...(reauth?.googleIdToken ? { googleIdToken: reauth.googleIdToken } : {}),
   };
 }
 
@@ -212,6 +218,7 @@ function TabDatosPropiosForm({ perfil }) {
   const [resendError, setResendError] = useState('');
 
   const valores = form ?? perfil ?? {};
+  const reauthWithGoogle = perfil?.reauthenticatesWithGoogle === true;
 
   function set(campo, valor) {
     setGuardado(false);
@@ -236,9 +243,9 @@ function TabDatosPropiosForm({ perfil }) {
     submit(null);
   }
 
-  async function submit(password) {
+  async function submit(reauth) {
     try {
-      await actualizar.mutateAsync(buildProfilePayload(valores, password));
+      await actualizar.mutateAsync(buildProfilePayload(valores, reauth));
       const sentTo = confirmRows?.find((row) => row.key === 'email')?.next ?? null;
       if (sentTo) {
         setPendingEmail({ email: sentTo, deadline: confirmationDeadlineLabel() });
@@ -250,6 +257,10 @@ function TabDatosPropiosForm({ perfil }) {
     } catch (err) {
       if (err.code === 'INVALID_CURRENT_PASSWORD') {
         setPasswordError(PASSWORD_ERROR_MESSAGES.INVALID_CURRENT_PASSWORD);
+      } else if (err.code === 'GOOGLE_REAUTHENTICATION_EXPIRED') {
+        setPasswordError(GOOGLE_REAUTH_EXPIRED_MESSAGE);
+      } else if (err.code === 'GOOGLE_REAUTHENTICATION_FAILED') {
+        setPasswordError(GOOGLE_REAUTH_FAILED_MESSAGE);
       } else {
         setError(err.message ?? 'No se pudo guardar.');
         closeConfirm();
@@ -264,29 +275,43 @@ function TabDatosPropiosForm({ perfil }) {
       return;
     }
     setPasswordError('');
-    await submit(currentPassword);
+    await submit({ currentPassword });
   }
 
-  async function resendLink() {
-    if (!resendPassword) {
-      setResendError('Ingresá tu contraseña actual.');
+  async function confirmWithGoogle(credentialResponse) {
+    if (!credentialResponse?.credential) {
+      setPasswordError(GOOGLE_REAUTH_FAILED_MESSAGE);
+      return;
+    }
+    setPasswordError('');
+    await submit({ googleIdToken: credentialResponse.credential });
+  }
+
+  async function resendLink(googleCredentialResponse) {
+    const googleIdToken = googleCredentialResponse?.credential;
+    if (reauthWithGoogle ? !googleIdToken : !resendPassword) {
+      setResendError(reauthWithGoogle ? GOOGLE_REAUTH_FAILED_MESSAGE : 'Ingresá tu contraseña actual.');
       return;
     }
     setResendError('');
     try {
       await actualizar.mutateAsync(
-        buildProfilePayload({ ...perfil, email: pendingEmail.email }, resendPassword),
+        buildProfilePayload({ ...perfil, email: pendingEmail.email }, reauthWithGoogle ? { googleIdToken } : { currentPassword: resendPassword }),
       );
       setPendingEmail({ email: pendingEmail.email, deadline: confirmationDeadlineLabel() });
       setResendOpen(false);
       setResendPassword('');
       toast.success(`Enlace reenviado a ${pendingEmail.email}`);
     } catch (err) {
-      setResendError(
-        err.code === 'INVALID_CURRENT_PASSWORD'
-          ? PASSWORD_ERROR_MESSAGES.INVALID_CURRENT_PASSWORD
-          : (err.message ?? 'No se pudo reenviar el enlace.'),
-      );
+      if (err.code === 'INVALID_CURRENT_PASSWORD') {
+        setResendError(PASSWORD_ERROR_MESSAGES.INVALID_CURRENT_PASSWORD);
+      } else if (err.code === 'GOOGLE_REAUTHENTICATION_EXPIRED') {
+        setResendError(GOOGLE_REAUTH_EXPIRED_MESSAGE);
+      } else if (err.code === 'GOOGLE_REAUTHENTICATION_FAILED') {
+        setResendError(GOOGLE_REAUTH_FAILED_MESSAGE);
+      } else {
+        setResendError(err.message ?? 'No se pudo reenviar el enlace.');
+      }
     }
   }
 
@@ -304,7 +329,18 @@ function TabDatosPropiosForm({ perfil }) {
               </Button>
             </div>
           )}
-          {resendOpen && (
+          {resendOpen && reauthWithGoogle && (
+            <div className="flex flex-col items-start gap-2">
+              <p className="text-size-13 text-ink-soft">Confirmá que sos vos con tu cuenta de Google para reenviar el enlace.</p>
+              <GoogleLogin onSuccess={resendLink} onError={() => setResendError(GOOGLE_REAUTH_FAILED_MESSAGE)} />
+              {resendError && (
+                <p role="alert" className="text-size-12-5 text-danger">
+                  {resendError}
+                </p>
+              )}
+            </div>
+          )}
+          {resendOpen && !reauthWithGoogle && (
             <div className="flex flex-wrap items-end gap-2">
               <div className="min-w-[200px] flex-1">
                 <label htmlFor="resend-password" className="mb-1 block text-size-12 font-semibold uppercase tracking-wider text-ink-faint">
@@ -454,27 +490,41 @@ function TabDatosPropiosForm({ perfil }) {
         <Card className="flex flex-col gap-3 bg-neutral-bg/30 p-4 shadow-none">
           <h3 className="font-heading text-size-15 font-semibold text-ink">Confirmá los cambios sensibles</h3>
           <ChangeDiffTable rows={confirmRows} />
-          <div>
-            <label htmlFor="current-password" className="mb-1 block text-size-12 font-semibold uppercase tracking-wider text-ink-faint">
-              Contraseña actual
-            </label>
-            <InputContrasena
-              id="current-password"
-              autoComplete="current-password"
-              value={currentPassword}
-              onChange={(e) => {
-                setCurrentPassword(e.target.value);
-                setPasswordError('');
-              }}
-              aria-invalid={passwordError ? 'true' : undefined}
-              aria-describedby={passwordError ? 'current-password-error' : undefined}
-            />
-            {passwordError && (
-              <p id="current-password-error" role="alert" className="mt-1 text-size-12-5 text-danger">
-                {passwordError}
+          {reauthWithGoogle ? (
+            <div className="flex flex-col items-start gap-2">
+              <p className="text-size-13 text-ink-soft">
+                Tu cuenta ingresa con Google y no tiene contraseña: para confirmar los cambios, volvé a ingresar con Google.
               </p>
-            )}
-          </div>
+              <GoogleLogin onSuccess={confirmWithGoogle} onError={() => setPasswordError(GOOGLE_REAUTH_FAILED_MESSAGE)} />
+              {passwordError && (
+                <p role="alert" className="text-size-12-5 text-danger">
+                  {passwordError}
+                </p>
+              )}
+            </div>
+          ) : (
+            <div>
+              <label htmlFor="current-password" className="mb-1 block text-size-12 font-semibold uppercase tracking-wider text-ink-faint">
+                Contraseña actual
+              </label>
+              <InputContrasena
+                id="current-password"
+                autoComplete="current-password"
+                value={currentPassword}
+                onChange={(e) => {
+                  setCurrentPassword(e.target.value);
+                  setPasswordError('');
+                }}
+                aria-invalid={passwordError ? 'true' : undefined}
+                aria-describedby={passwordError ? 'current-password-error' : undefined}
+              />
+              {passwordError && (
+                <p id="current-password-error" role="alert" className="mt-1 text-size-12-5 text-danger">
+                  {passwordError}
+                </p>
+              )}
+            </div>
+          )}
           <p className="text-size-13 text-ink-soft">
             {confirmRows.some((row) => row.key === 'email')
               ? 'El email nuevo no rige hasta que lo confirmes con el enlace que te enviamos. Mientras tanto seguís ingresando con el actual.'
@@ -484,9 +534,11 @@ function TabDatosPropiosForm({ perfil }) {
             <Button type="button" variant="outline" onClick={closeConfirm}>
               Volver a editar
             </Button>
-            <Button type="button" onClick={confirmChanges} disabled={actualizar.isPending}>
-              {actualizar.isPending ? 'Guardando...' : 'Confirmar cambios'}
-            </Button>
+            {!reauthWithGoogle && (
+              <Button type="button" onClick={confirmChanges} disabled={actualizar.isPending}>
+                {actualizar.isPending ? 'Guardando...' : 'Confirmar cambios'}
+              </Button>
+            )}
           </div>
         </Card>
       ) : (
@@ -579,6 +631,10 @@ export function TabSeguridad() {
             </Button>
           </div>
         </form>
+      </div>
+
+      <div className="border-t border-border pt-6">
+        <MfaSettingsSection />
       </div>
 
       <div className="border-t border-border pt-6">

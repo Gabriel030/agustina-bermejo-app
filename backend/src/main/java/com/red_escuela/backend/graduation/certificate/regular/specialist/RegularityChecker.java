@@ -25,7 +25,7 @@ public class RegularityChecker {
         RegularityVerdict verdict = regularityEvaluator.evaluate(kind, enrollmentId);
         PaymentStanding paymentStanding = paymentStandingResolver.resolve(kind, enrollmentId);
         boolean institutionallyRegular = verdict.institutionallyRegular() && paymentStanding != PaymentStanding.OVERDUE;
-        return new RegularityResponse(verdict.kind(), enrollmentId, verdict.institutionallyRegular(), verdict.reasons(),
+        return new RegularityResponse(verdict.kind(), enrollmentId, verdict.reasons(),
                 verdict.attendanceControlled(), billingModeGate.currentMode().name(), institutionallyRegular, paymentStanding);
     }
 }

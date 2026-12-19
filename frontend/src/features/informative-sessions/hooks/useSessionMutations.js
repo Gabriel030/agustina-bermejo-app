@@ -17,7 +17,11 @@ export function useSaveInformativeSession(sessionId) {
 export function useCancelInformativeSession(sessionId) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: () => apiFetch(`/informative-sessions/${sessionId}/cancel`, { method: 'POST' }),
+    mutationFn: (reason) =>
+      apiFetch(`/informative-sessions/${sessionId}/cancel`, {
+        method: 'POST',
+        ...(reason ? { body: JSON.stringify({ reason }) } : {}),
+      }),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: INFORMATIVE_SESSIONS_KEY }),
   });
 }

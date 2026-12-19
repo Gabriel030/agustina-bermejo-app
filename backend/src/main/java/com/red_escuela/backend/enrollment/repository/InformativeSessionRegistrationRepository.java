@@ -12,6 +12,8 @@ public interface InformativeSessionRegistrationRepository extends JpaRepository<
 
     long countBySessionId(Long sessionId);
 
+    List<InformativeSessionRegistration> findBySessionIdOrderByCreatedAtAscIdAsc(Long sessionId);
+
     boolean existsBySessionIdAndPersonId(Long sessionId, Long personId);
 
     @Query("select r.sessionId as sessionId, count(r) as total from InformativeSessionRegistration r where r.sessionId in :sessionIds group by r.sessionId")

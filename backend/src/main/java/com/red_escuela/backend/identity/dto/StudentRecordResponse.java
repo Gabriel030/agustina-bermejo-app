@@ -35,7 +35,8 @@ public record StudentRecordResponse(
         @Schema(requiredMode = Schema.RequiredMode.NOT_REQUIRED) LocalDateTime withdrawnAt,
         @Schema(requiredMode = Schema.RequiredMode.NOT_REQUIRED) Boolean minor,
         @Schema(requiredMode = Schema.RequiredMode.NOT_REQUIRED) GuardianResponse guardian,
-        @Schema(requiredMode = Schema.RequiredMode.NOT_REQUIRED) EmergencyContactResponse emergencyContact) {
+        @Schema(requiredMode = Schema.RequiredMode.NOT_REQUIRED) EmergencyContactResponse emergencyContact,
+        @Schema(requiredMode = Schema.RequiredMode.NOT_REQUIRED, nullable = true) String legacyFile) {
 
     public static StudentRecordResponse from(Student student, boolean includeWithdrawalReason) {
         var p = student.getPerson();
@@ -65,6 +66,7 @@ public record StudentRecordResponse(
                 student.getWithdrawnAt(),
                 p.getBirthDate() != null && LegalAge.isMinor(p.getBirthDate(), ApplicationTime.today()),
                 GuardianResponse.from(student),
-                EmergencyContactResponse.from(student));
+                EmergencyContactResponse.from(student),
+                p.getLegacyFile());
     }
 }

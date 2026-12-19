@@ -258,6 +258,54 @@ describe('SolicitudDeIngresoDetalle', () => {
     expect(screen.queryByText('Antes de aprobar')).not.toBeInTheDocument();
   });
 
+  it('shows the admission fee amount when the server sends it', async () => {
+    mockReview({
+      application: reviewApplication({
+        status: 'APPROVED',
+        decidedByName: 'Marcela Díaz',
+        decidedAt: '2026-11-07T10:00:00',
+        admissionInvoice: { id: 9, total: { amount: '15000.00', currency: 'ARS' }, dueDate: '2026-11-20', paymentStatus: 'PENDING', receiptStatus: 'PENDING_REVIEW', receiptUploadedAt: '2026-11-08T10:00:00' },
+      }),
+    });
+    renderDetail();
+
+    const notice = (await screen.findByText(/Matrícula de ingreso/)).closest('[role="note"]');
+    expect(notice).toHaveTextContent(/15\.000/);
+    expect(notice).not.toHaveTextContent('Al día');
+  });
+
+  it('shows only Al día when the server hides the admission fee amount', async () => {
+    mockReview({
+      application: reviewApplication({
+        status: 'APPROVED',
+        decidedByName: 'Marcela Díaz',
+        decidedAt: '2026-11-07T10:00:00',
+        admissionInvoice: { id: 9, total: null, dueDate: '2026-11-20', paymentStatus: 'PENDING', receiptStatus: 'PENDING_REVIEW', receiptUploadedAt: '2026-11-08T10:00:00' },
+      }),
+    });
+    renderDetail();
+
+    const notice = (await screen.findByText(/Matrícula de ingreso/)).closest('[role="note"]');
+    expect(notice).toHaveTextContent('Al día');
+    expect(notice).not.toHaveTextContent('$');
+  });
+
+  it('shows only En mora when the server hides the amount of an overdue admission fee', async () => {
+    mockReview({
+      application: reviewApplication({
+        status: 'APPROVED',
+        decidedByName: 'Marcela Díaz',
+        decidedAt: '2026-11-07T10:00:00',
+        admissionInvoice: { id: 9, total: null, dueDate: '2026-11-01', paymentStatus: 'OVERDUE', receiptStatus: 'PENDING_REVIEW', receiptUploadedAt: '2026-11-08T10:00:00' },
+      }),
+    });
+    renderDetail();
+
+    const notice = (await screen.findByText(/Matrícula de ingreso/)).closest('[role="note"]');
+    expect(notice).toHaveTextContent('En mora');
+    expect(notice).not.toHaveTextContent('$');
+  });
+
   it('offers a retry when the approval check cannot be loaded', async () => {
     mockReview();
     server.use(http.get(`${BASE}/51/approval-check`, () => HttpResponse.json(errorBody('INTERNAL_ERROR'), { status: 500 })));

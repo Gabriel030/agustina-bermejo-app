@@ -10,7 +10,7 @@ Primer paso obligatorio del Issue #919 (espera levantada por Gabriel el 24-nov-2
 default-src 'self'; script-src 'self' https://accounts.google.com/gsi/client;
 style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style; font-src 'self';
 img-src 'self' data: blob:; connect-src 'self' https://accounts.google.com/gsi/;
-frame-src https://accounts.google.com/gsi/; manifest-src 'self'; worker-src 'self';
+frame-src https://accounts.google.com/gsi/ blob:; manifest-src 'self'; worker-src 'self';
 object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
 ```
 
