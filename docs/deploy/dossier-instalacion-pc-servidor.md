@@ -335,3 +335,69 @@ Detalle en el README, sección «Rollback». Resumen:
   automática si falla antes de las migraciones). Antes: `APP_VERSION=<tag>` en `deploy/.env`.
 - Copias automáticas cada 4 horas y prueba de restauración semanal (backup-and-restore.md); monitoreo opcional (monitoring.md).
 - Cualquier diferencia entre este dossier y lo que pasó en la PC se corrige en este archivo, y las marcas «no verificado» pasan a «verificado» con la fecha.
+
+## 12. Acceso remoto para desplegar y administrar (sin abrir SSH ni Postgres a internet)
+
+### Qué hay hoy (verificado)
+
+- `deploy/deploy.sh` y `deploy/rollback.sh` **no usan SSH**: se corren **en la propia PC servidor**, desde el checkout del repo (no hay ninguna llamada a `ssh` en `deploy/`).
+  Para correrlos desde casa hace falta primero poder abrir una terminal en la PC.
+- **Verificado** con `docker compose config` sobre `docker-compose.prod.yml`: lo único que se publica al exterior es Caddy (puertos 80, 443 y 443/udp).
+  **Postgres y el backend no publican ningún puerto**; Postgres está en una red interna de Docker. Por eso la base se mira entrando al contenedor, no desde afuera:
+  ```bash
+  docker compose --env-file deploy/.env -f docker-compose.prod.yml exec postgres sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB"'   # no verificado
+  docker compose --env-file deploy/.env -f docker-compose.prod.yml logs --tail=100 backend caddy                                      # no verificado
+  ```
+- Regla: **no se agrega nunca `ports:` a Postgres** para «poder conectarse desde casa». Se llega a la PC primero y se entra al contenedor desde adentro.
+
+### Qué se necesita: una terminal en la PC servidor, desde casa, sin abrir puertos
+
+La app ya es pública (o de la LAN) por Caddy; lo que no debe quedar a la vista es el **administrador** (SSH). La idea de las tres opciones es la misma:
+la PC y la computadora del dueño se «encuentran» por un canal cifrado y privado, y SSH escucha solo ahí.
+
+| | 1. Tailscale (VPN privada) | 2. WireGuard propio | 3. Cloudflare Tunnel + Access |
+|---|---|---|---|
+| Costo | Gratis para uso personal (hasta unos pocos usuarios y 100 dispositivos; **confirmar el plan vigente** en su sitio) | Gratis (software libre); hay que tener o alquilar un punto de entrada | El túnel es gratis; Access es gratis hasta 50 usuarios (**confirmar**); hace falta un dominio en Cloudflare |
+| Funciona con CGNAT (sin IP pública) | **Sí**: no abre puertos, la PC sale a internet y se conecta sola | **No** si la PC está detrás de CGNAT: necesita un puerto UDP abierto en una IP pública (o un servidor intermedio) | **Sí**: la PC sale a internet |
+| Puertos que abrir en el router | **Ninguno** | 1 puerto UDP (por ejemplo 51820) | **Ninguno** |
+| Dificultad | Baja: un instalador en cada equipo y un inicio de sesión | Media: claves, archivos de configuración, IP fija o dominio | Media/alta: dominio, túnel, política de acceso y cliente en la compu para SSH |
+| Riesgo principal | Depende de un tercero (la cuenta con la que se inicia sesión es la llave de todo: usar doble factor) | Un puerto UDP expuesto (poco ruido, pero hay que mantener el software al día) | Depende de un tercero y de una política de acceso bien puesta; es la que más piezas tiene |
+| Para qué sirve acá | Terminal remota de la PC, `deploy.sh`, logs, base | Lo mismo | Lo mismo; pensado más para publicar páginas web que para administrar |
+
+**FortiClient:** el dueño lo usa en su empresa, pero eso es **solo el cliente** de una VPN. Para que sirva hace falta un **servidor FortiGate** (equipo o licencia paga) en la PC servidor o en el local. No aplica acá.
+
+### Recomendación: Tailscale + SSH solo con clave escuchando únicamente en la VPN
+
+**Por qué:** es la única que cumple a la vez (a) no abrir ningún puerto, (b) funcionar aunque el proveedor use CGNAT (todavía no se sabe, ver la sección 2), (c) costo cero y (d) pocas piezas que mantener.
+WireGuard propio queda descartado hasta confirmar que hay IP pública; Cloudflare agrega un dominio y una política de acceso que no hacen falta para un solo administrador.
+
+**Pasos (todo no verificado: no se pudo probar sin la PC servidor ni las cuentas):**
+
+1. Crear la cuenta en Tailscale con un correo del dueño y **activar el doble factor** en ese correo. Esa cuenta controla el acceso.
+2. En la PC servidor (Linux): instalar Tailscale siguiendo la guía oficial para la distribución (en Ubuntu/Debian, la que da el sitio de Tailscale) y ejecutar `sudo tailscale up`; abrir el enlace que imprime e iniciar sesión.
+3. En la computadora del dueño (y en el celular si quiere): instalar Tailscale e iniciar sesión **con la misma cuenta**. Anotar la IP de la PC servidor dentro de la VPN: empieza con `100.` (`tailscale ip -4` en la PC).
+4. Instalar el servidor SSH en la PC si no está (`sudo apt install openssh-server` en Ubuntu/Debian).
+5. **Hacer una clave SSH en la computadora del dueño** (`ssh-keygen -t ed25519`) y copiar la clave pública a la PC (`ssh-copy-id <usuario>@<ip-100.x>` mientras la PC esté en la LAN o por la VPN).
+6. **Dejar SSH solo con clave y solo en la VPN.** En `/etc/ssh/sshd_config.d/99-remoto.conf` de la PC:
+   ```
+   PasswordAuthentication no
+   PermitRootLogin no
+   KbdInteractiveAuthentication no
+   ListenAddress <ip-100.x-de-la-pc>
+   ```
+   Con `ListenAddress` en la IP de la VPN, SSH no escucha en la red del local. Si al reiniciar la PC SSH arranca antes que Tailscale, esa dirección todavía no existe y SSH no levanta:
+   en ese caso sacar `ListenAddress` y cerrar el puerto 22 con el firewall, dejándolo abierto solo en la interfaz de la VPN:
+   ```bash
+   sudo ufw default deny incoming
+   sudo ufw allow in on tailscale0 to any port 22 proto tcp
+   sudo ufw allow 80/tcp
+   sudo ufw allow 443/tcp
+   sudo ufw enable
+   ```
+   (Mantener esta sesión abierta mientras se prueba, para no quedar afuera.) Recargar: `sudo systemctl reload ssh`.
+7. No tocar el router: **no se reenvía el 22 ni el 5432**. Comprobar desde afuera de casa que no responden.
+8. Desde casa, con Tailscale encendido: `ssh <usuario>@<ip-100.x>` y de ahí, en la PC, `cd agustina-bermejo-app && BACKUP_DIR=<carpeta> deploy/deploy.sh <tag>`, los `logs` y el `psql` de arriba.
+9. Probar una vez el camino completo **antes** de necesitarlo, y anotar en este dossier lo que difiera.
+
+**Qué no hacer:** exponer el 22 a internet, publicar Postgres, dejar `PasswordAuthentication yes`, compartir la clave privada o dejar la cuenta de Tailscale sin doble factor.
+
