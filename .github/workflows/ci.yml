@@ -9,6 +9,7 @@ on:
     types: [opened, synchronize, reopened, ready_for_review]
   merge_group:
     types: [checks_requested]
+  workflow_dispatch:
 
 concurrency:
   group: ci-${{ github.ref }}
@@ -55,6 +56,7 @@ jobs:
           PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
           PR_BASE_REF: ${{ github.event.pull_request.base.ref }}
           PR_NUMBER: ${{ github.event.number }}
+          CI_FULL: ${{ github.event_name == 'workflow_dispatch' || contains(github.event.pull_request.labels.*.name, 'ci-full') }}
           TESTED_TREE_DIR: ${{ runner.temp }}/tested-tree-out
         run: bash .github/scripts/detect-changes.sh
 
