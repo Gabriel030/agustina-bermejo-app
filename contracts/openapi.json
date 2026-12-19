@@ -4466,8 +4466,28 @@
             "description" : "La cohorte tiene menos inscripciones que el mínimo para mostrar tasas confiables",
             "type" : "boolean"
           },
+          "medianMonthsToGraduation" : {
+            "description" : "Mediana de meses entre el alta y el egreso de quienes egresaron; se omite si nadie egresó",
+            "format" : "double",
+            "type" : "number"
+          },
           "otherWithdrawn" : {
             "format" : "int64",
+            "type" : "integer"
+          },
+          "p25MonthsToGraduation" : {
+            "description" : "Percentil 25 de meses entre el alta y el egreso; se omite si nadie egresó",
+            "format" : "double",
+            "type" : "number"
+          },
+          "p75MonthsToGraduation" : {
+            "description" : "Percentil 75 de meses entre el alta y el egreso; se omite si nadie egresó",
+            "format" : "double",
+            "type" : "number"
+          },
+          "plannedYears" : {
+            "description" : "Duración teórica en años del plan de la cohorte; se omite si el plan no la define",
+            "format" : "int32",
             "type" : "integer"
           },
           "programId" : {
