@@ -145,6 +145,7 @@ El resto de la carpeta son artefactos generados, sin documento `.md`: `component
 | Documento | Para qué | Estado |
 |---|---|---|
 | [testing/local-test-log.md](testing/local-test-log.md) | Bitácora de herramientas pesadas que corren solo en local | vigente |
+| [testing/ci-time-audit.md](testing/ci-time-audit.md) | Auditoría de tiempos del CI (E60): dónde se va el tiempo, causas, mejoras y decisiones | vigente |
 
 ## Otros archivos
 
