@@ -121,4 +121,78 @@ final class HistoricalDatasetCsv {
         }
         return csv.toString();
     }
+    enum Outcome {
+        APPROVED, REGULAR, FAILED, WITHDRAWN, FREE;
+
+        boolean attended() {
+            return this == APPROVED || this == REGULAR || this == FAILED;
+        }
+    }
+
+    Outcome outcomeOf(int student, int section) {
+        int bucket = (student * 31 + section * 17) % 100;
+        if (bucket < 68) {
+            return Outcome.APPROVED;
+        }
+        if (bucket < 78) {
+            return Outcome.REGULAR;
+        }
+        if (bucket < 90) {
+            return Outcome.FAILED;
+        }
+        return bucket < 96 ? Outcome.WITHDRAWN : Outcome.FREE;
+    }
+
+    String mixedSectionEnrollments(int firstStudent, int studentsInSlice) {
+        StringBuilder csv = new StringBuilder(SECTION_ENROLLMENT_HEADER);
+        for (int i = firstStudent; i < firstStudent + studentsInSlice; i++) {
+            for (int s = 0; s < sectionCount; s++) {
+                csv.append("DNI,").append(studentDni(i)).append(',').append(program()).append(',').append(sectionCode(s)).append(",1,");
+                Outcome outcome = outcomeOf(i, s);
+                switch (outcome) {
+                    case APPROVED -> csv.append("APPROVED,\"").append(6 + (i + s) % 4).append(",").append((i + s) % 2 == 0 ? "50" : "00")
+                            .append("\",PROMOTION,").append(year).append("-07-20\n");
+                    case FAILED -> csv.append("FAILED,\"").append(2 + (i + s) % 3).append("\",FINAL_EXAM,").append(year).append("-07-20\n");
+                    case REGULAR -> csv.append("REGULAR,,,\n");
+                    case WITHDRAWN -> csv.append("WITHDRAWN,,,\n");
+                    case FREE -> csv.append("FREE,,,\n");
+                }
+            }
+        }
+        return csv.toString();
+    }
+
+    String gradeItems(int firstStudent, int studentsInSlice, int sectionsPerStudent) {
+        StringBuilder csv = new StringBuilder(GRADE_HEADER);
+        for (int i = firstStudent; i < firstStudent + studentsInSlice; i++) {
+            for (int s = 0; s < sectionsPerStudent; s++) {
+                if (!outcomeOf(i, s).attended()) {
+                    continue;
+                }
+                String prefix = "DNI," + studentDni(i) + "," + sectionCode(s) + ",";
+                csv.append(prefix).append("EXAM,1,").append(year).append("-05-12,").append(5 + (i + s) % 6).append('\n');
+                csv.append(prefix).append("EXAM,2,").append(year).append("-06-23,").append(4 + (i + s) % 7).append('\n');
+                csv.append(prefix).append("TP,1,").append(year).append("-06-02,\"7,50\"\n");
+            }
+        }
+        return csv.toString();
+    }
+
+    String attendances(int firstStudent, int studentsInSlice, int sectionsPerStudent, int classesPerSection) {
+        StringBuilder csv = new StringBuilder(ATTENDANCE_HEADER);
+        String[] statuses = {"PRESENT", "PRESENT", "PRESENT", "ABSENT", "LATE", "JUSTIFIED"};
+        for (int i = firstStudent; i < firstStudent + studentsInSlice; i++) {
+            for (int s = 0; s < sectionsPerStudent; s++) {
+                if (!outcomeOf(i, s).attended()) {
+                    continue;
+                }
+                for (int c = 0; c < classesPerSection; c++) {
+                    csv.append("DNI,").append(studentDni(i)).append(',').append(sectionCode(s)).append(',').append(year)
+                            .append('-').append(String.format("%02d", 3 + c / 4)).append('-').append(String.format("%02d", 4 + (c % 4) * 7))
+                            .append(',').append(statuses[(i + s + c) % statuses.length]).append('\n');
+                }
+            }
+        }
+        return csv.toString();
+    }
 }
