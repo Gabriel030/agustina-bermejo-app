@@ -1,11 +1,35 @@
-import { useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { apiFetch } from '@/api/client';
 
-export function useClassrooms() {
+export function useClassrooms({ includeInactive = false } = {}) {
   return useQuery({
-    queryKey: ['classrooms'],
-    queryFn: () => apiFetch('/classrooms'),
+    queryKey: ['classrooms', { includeInactive }],
+    queryFn: () => apiFetch(includeInactive ? '/classrooms?includeInactive=true' : '/classrooms'),
   });
+}
+
+function useClassroomMutation(mutationFn) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn,
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['classrooms'] }),
+  });
+}
+
+export function useCreateClassroom() {
+  return useClassroomMutation((body) => apiFetch('/classrooms', { method: 'POST', body: JSON.stringify(body) }));
+}
+
+export function useUpdateClassroom() {
+  return useClassroomMutation(({ id, ...body }) => apiFetch(`/classrooms/${id}`, { method: 'PUT', body: JSON.stringify(body) }));
+}
+
+export function useDeactivateClassroom() {
+  return useClassroomMutation((id) => apiFetch(`/classrooms/${id}/deactivate`, { method: 'POST' }));
+}
+
+export function useReactivateClassroom() {
+  return useClassroomMutation((id) => apiFetch(`/classrooms/${id}/reactivate`, { method: 'POST' }));
 }
 
 export function useClassroomsAvailability({ termId, dayOfWeek, startTime, endTime, seats }) {
