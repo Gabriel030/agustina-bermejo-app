@@ -21,6 +21,7 @@ const AdministrativoHolidays = lazyPage(() => import('@/features/academic-struct
 const PreceptorNuevoCiclo = lazyPage(() => import('@/features/academic-structure/pages/PreceptorNuevoCiclo'), 'PreceptorNuevoCiclo');
 const DirectorOfertaCicloDetalle = lazyPage(() => import('@/features/academic-structure/pages/DirectorOfertaCicloDetalle'), 'DirectorOfertaCicloDetalle');
 const Classrooms = lazyPage(() => import('@/features/academic-structure/pages/Classrooms'), 'Classrooms');
+const Shifts = lazyPage(() => import('@/features/academic-structure/pages/Shifts'), 'Shifts');
 const PreceptorCoverage = lazyPage(() => import('@/features/academic-structure/pages/PreceptorCoverage'), 'PreceptorCoverage');
 
 export const routes = {
@@ -48,6 +49,7 @@ export const routes = {
     { roles: ['preceptor', 'director'], path: 'oferta-academica/calendario', trail: PAGE_TRAIL, element: <PreceptorCalendario /> },
     { roles: ['preceptor'], path: 'oferta-academica/nuevo-ciclo', trail: PAGE_TRAIL, element: <PreceptorNuevoCiclo /> },
     { roles: ['preceptor', 'administrativo', 'director'], path: 'aulas', trail: [['Aulas']], element: <Classrooms /> },
+    { roles: ['director'], path: 'turnos', trail: [['Turnos']], element: <Shifts /> },
     { roles: ['preceptor', 'administrativo', 'director'], path: 'periodos', trail: [['Períodos']], element: <PreceptorPeriodos /> },
     { roles: ['preceptor', 'administrativo', 'director'], path: 'periodos/nuevo', trail: PAGE_TRAIL, element: <PreceptorPeriodoForm /> },
     { roles: ['preceptor', 'administrativo', 'director'], path: 'periodos/:termId/editar', trail: PAGE_TRAIL, element: <PreceptorPeriodoForm /> },
