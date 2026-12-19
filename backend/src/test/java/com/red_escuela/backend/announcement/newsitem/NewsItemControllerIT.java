@@ -91,6 +91,19 @@ class NewsItemControllerIT extends AbstractIntegrationTest {
     }
 
     @Test
+    void deputyDirectorCanManageNewsItems() throws Exception {
+        String deputyDirector = tokenWithRole("SUBDIRECTOR");
+        long id = create(deputyDirector, "Título", "Texto", null).andExpect(status().isCreated()).andReturn().getResponse()
+                .getContentAsString().transform(NewsItemControllerIT::idOf);
+        mockMvc.perform(post("/news-items/" + id + "/publish").header("Authorization", bearer(deputyDirector)))
+                .andExpect(status().isOk());
+        mockMvc.perform(post("/news-items/" + id + "/withdraw").header("Authorization", bearer(deputyDirector)))
+                .andExpect(status().isOk());
+        mockMvc.perform(delete("/news-items/" + id).header("Authorization", bearer(deputyDirector)))
+                .andExpect(status().isNoContent());
+    }
+
+    @Test
     void studentTeacherAndPreceptorCannotManageNewsItems() throws Exception {
         long id = create(tokenWithRole("DIRECTOR"), "Título", "Texto", null).andReturn().getResponse().getContentAsString()
                 .transform(NewsItemControllerIT::idOf);
