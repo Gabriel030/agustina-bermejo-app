@@ -298,7 +298,15 @@ Sale con código 0 si todo pasa. Si falla algo, no se sigue: ver el rollback.
 
 Lo que **no** se pudo averiguar leyendo el código ni verificar: qué hace el alta si el SMTP no está configurado (no se corrió).
 
-### Decisión del dueño (18-dic): Brevo
+### Decisión del dueño (19-dic): correo de DonWeb por SMTP, en lugar de Brevo
+
+El dueño resolvió usar la casilla `no-responder` del hosting DonWeb (dominio `agustinabermejo.edu.ar`). Se carga
+`TRANSACTIONAL_MAIL_PROVIDER=smtp` y las `MAIL_SMTP_*` (host, puerto, cifrado, usuario, contraseña) más `MAIL_FROM_ADDRESS` y
+`MAIL_HOURLY_LIMIT=100`; no hace falta ninguna variable de Brevo. Tabla completa, límites y lo no verificado en
+[README.md](README.md), sección «Correo por SMTP propio (DonWeb), sin Brevo». El alta del primer Director depende de que esas
+variables sean reales, igual que con Brevo.
+
+### Decisión anterior (18-dic): Brevo
 
 El dueño crea hoy la cuenta de Brevo. Para que el alta del primer Director funcione hacen falta, ya cargadas en `deploy/.env` **antes** del paso 3 del primer Director:
 `BREVO_SMTP_USERNAME`, `BREVO_SMTP_KEY` y `MAIL_FROM_ADDRESS` con un remitente **verificado** en Brevo (ver la tabla del paso 3).

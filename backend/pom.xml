@@ -123,6 +123,10 @@
 			<artifactId>spring-boot-starter-mail</artifactId>
 		</dependency>
 		<dependency>
+			<groupId>org.eclipse.angus</groupId>
+			<artifactId>angus-mail</artifactId>
+		</dependency>
+		<dependency>
 			<groupId>io.sentry</groupId>
 			<artifactId>sentry</artifactId>
 			<version>${sentry.version}</version>

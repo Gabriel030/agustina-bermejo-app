@@ -68,7 +68,7 @@ Editar `deploy/.env`. Las que no se pueden dejar con el valor de ejemplo:
 | `JWT_SECRET` (paso previo al release 24.4) | Antes de desplegar, verificar que el valor actual tenga al menos 32 caracteres y al menos 10 distintos (`printf %s "$JWT_SECRET" \| fold -w1 \| sort -u \| wc -l`). Si no, el backend no arranca y el log dice `jwt.secret debe tener al menos 10 caracteres distintos`; rotarlo con el procedimiento de `docs/security/secrets-rotation.md` |
 | `JWT_ACCEPT_MISSING_AUDIENCE` | Opcional, `true` por defecto. Acepta los access tokens emitidos antes de que existiera `aud` (duran 15 min). Dejarlo en `true` en el release 24.4 y pasarlo a `false` en el siguiente |
 | `BROADCAST_UNSUBSCRIBE_SECRET` | `openssl rand -base64 48 \| tr -d '\n'`, distinta de `JWT_SECRET`; sin ella el backend no arranca en prod ni en staging |
-| `BREVO_SMTP_USERNAME`, `BREVO_SMTP_KEY`, `MAIL_FROM_ADDRESS` | Los de Brevo |
+| `MAIL_SMTP_*`, `MAIL_HOURLY_LIMIT`, `MAIL_FROM_ADDRESS` | Los de la casilla SMTP (DonWeb u otra); ver «Correo por SMTP propio». Con Brevo siguen valiendo `BREVO_SMTP_USERNAME` y `BREVO_SMTP_KEY` |
 | `RESILIENCE_ENABLED` | Opcional. Circuit breakers y bulkheads de las integraciones externas; en `prod` y staging es `true` por defecto. Poner `false` solo para apagarlos ante un incidente. Límites en `docs/context/overload-protection.md` |
 | `GOOGLE_OAUTH_CLIENT_ID` y `VITE_GOOGLE_CLIENT_ID` | El mismo Client ID en las dos |
 
@@ -521,7 +521,7 @@ cambia el perfil de Spring, el modo inicial de facturación y la cookie de sesi�
 | Dominio | `SITE_ADDRESS` de producción | otro dominio o subdominio |
 | Archivo de variables | `deploy/.env` | `deploy/.env.staging` |
 | Secretos | los reales | nuevos, nunca reutilizados |
-| Correo | Brevo | `TRANSACTIONAL_MAIL_PROVIDER=mock`: no sale ningún mail |
+| Correo | SMTP propio o Brevo | `TRANSACTIONAL_MAIL_PROVIDER=mock`: no sale ningún mail transaccional |
 
 Atajo (el resto de la sección usa `sc`):
 
@@ -618,6 +618,65 @@ nombre es el de staging.
 Parametrizado y sin definir: `SITE_ADDRESS` y las URLs del front y del backend de staging, el
 servidor donde corre (y si comparte máquina con producción), y el registro DNS. Mientras A2 no se
 resuelva el ejemplo usa `staging.escuela.example.com`.
+
+## Correo por SMTP propio (DonWeb), sin Brevo
+
+Con `TRANSACTIONAL_MAIL_PROVIDER=smtp` **todos** los mails salen por un servidor SMTP estándar y ninguno necesita
+`BREVO_API_KEY`: invitaciones, avisos, recordatorios y masivos (gateway `SmtpTransactionalEmailGateway`) y, como siempre,
+recuperación de clave, verificación y cambio de email y confirmación del tutor (por `spring.mail`).
+
+### Variables a cargar en `deploy/.env`
+
+| Variable | Valor para DonWeb | Notas |
+|---|---|---|
+| `TRANSACTIONAL_MAIL_PROVIDER` | `smtp` | Sin esto, invitaciones, avisos y masivos no salen (`mock`) o van por Brevo |
+| `MAIL_SMTP_HOST` | El servidor SMTP que muestra el panel de DonWeb para la casilla | Sin verificar desde el repo; si queda vacía el arranque no falla pero el envío sí |
+| `MAIL_SMTP_PORT` | `587` (STARTTLS) o `465` (SSL) | |
+| `MAIL_SMTP_ENCRYPTION` | `starttls` con 587, `ssl` con 465, `none` solo para un relay interno | Con `starttls` y `ssl` se exige TLS y se valida el certificado del servidor |
+| `MAIL_SMTP_USERNAME` | `no-responder@agustinabermejo.edu.ar` | En DonWeb el usuario es la dirección completa (sin verificar) |
+| `MAIL_SMTP_PASSWORD` | La contraseña de la casilla (secreta) | Reemplaza a `BREVO_SMTP_KEY` |
+| `MAIL_FROM_ADDRESS` | `no-responder@agustinabermejo.edu.ar` | Tiene que ser la misma casilla autenticada, si no el servidor puede rechazarlo |
+| `MAIL_SENDER_NAME` | Nombre visible, opcional | |
+| `MAIL_HOURLY_LIMIT` | `100` | Tope por hora de la casilla, compartido por todos los envíos. `0` lo apaga |
+| `MAIL_HOURLY_RESERVED_FOR_IDENTITY` | `20` | Parte del tope que avisos y masivos no pueden usar |
+| `BROADCAST_BREVO_DAILY_LIMIT` | A elección (por defecto 300) | Tope diario; el nombre es heredado y rige con cualquier proveedor. DonWeb permite hasta 2.400 por día por casilla |
+
+`MAIL_SMTP_USERNAME` y `MAIL_SMTP_PASSWORD` tienen prioridad sobre `BREVO_SMTP_USERNAME` y `BREVO_SMTP_KEY`: si quedan
+**vacías** en el `.env`, el envío falla aunque las de Brevo estén cargadas. `deploy/preflight.sh` exige las `MAIL_SMTP_*` y
+`MAIL_HOURLY_LIMIT` con `smtp`. `docker-compose.prod.yml` no cambia: el backend ya recibe todo `deploy/.env` por `env_file`.
+El servidor tiene que poder salir al puerto 587 o 465 del host SMTP (el firewall de la red local no debe bloquearlo).
+
+### Límites de DonWeb y cómo se respetan
+
+| Límite de DonWeb | Qué hace la app |
+|---|---|
+| 100 mails por hora por casilla | `MAIL_HOURLY_LIMIT`: ventana deslizante de 60 minutos en memoria, compartida por todos los envíos |
+| 200 mails por hora por dominio | Si otras casillas del dominio mandan mail, bajar `MAIL_HOURLY_LIMIT` para dejarles lugar; la app no ve esos envíos |
+| 20 destinatarios por mail | La app manda cada mail a **un** destinatario, nunca se acerca al límite |
+
+Cómo se reparte el tope: los mails de identidad (claves, verificaciones, cambio de email, tutor) **nunca se demoran**: se envían
+siempre y cuentan en la hora. Avisos, recordatorios, invitaciones y masivos se frenan cuando se llega a
+`MAIL_HOURLY_LIMIT − MAIL_HOURLY_RESERVED_FOR_IDENTITY`; no gastan intentos ni quedan fallidos: el despacho los retoma
+en la corrida siguiente, cuando sale de la hora el envío más viejo, y las invitaciones quedan diferidas. Si un pico de mails de
+identidad supera la reserva, DonWeb rechazará los excedentes: la reserva existe para que eso no pase.
+
+Límites de este diseño: el contador vive en memoria (un solo backend; al reiniciar vuelve a cero, así que tras un reinicio
+puede haber hasta una hora de envíos que la app no recuerda) y no incluye otros programas que usen la misma casilla.
+
+### Estado y eventos de entrega
+
+Con `smtp` **no hay seguimiento de entrega**: `EmailDeliveryStatusJob` y `BrevoEmailDeliveryEventFeed` solo existen con
+`brevo`, así que no se consulta ninguna API y no falla ni aparece nada inventado. Un mail aceptado por el servidor SMTP
+queda en `SENT` y **no pasa nunca a `DELIVERED`**; los rebotes que DonWeb avise después por mail a la casilla remitente no
+llegan a la app. Lo que sí se registra: rechazo inmediato del servidor (5xx, p. ej. casilla inexistente) como `PROVIDER_REJECTED`
+sin reintento, y fallo temporal (4xx, sin conexión, credenciales) como `PROVIDER_ERROR` con reintentos. Si la casilla remitente
+es una `no-responder`, alguien debería mirar su bandeja de rebotes.
+
+### Qué no se verificó
+
+No hubo envío real contra DonWeb: nombre del servidor SMTP, puerto y cifrado que acepta la casilla, usuario, que
+`MAIL_FROM_ADDRESS` coincida con lo autenticado, SPF/DKIM del dominio y los límites de DonWeb (tomados de lo informado por el dueño).
+Probar con la secuencia del ensayo de más abajo, cambiando `brevo` por `smtp`.
 
 ## Prueba de envío masivo con Brevo (punta a punta)
 

@@ -466,6 +466,13 @@ proveedor real. `EmailDeliveryDispatchJob` despacha solo en días hábiles
 nunca espera a otro. El buzón `GET /notification-deliveries/simulated` existe solo con
 los perfiles `local` o `demo`.
 
+**Proveedor `smtp`:** `SmtpTransactionalEmailGateway` envía por el mismo `JavaMailSender` de identidad (su delegado, para no entrar dos veces al circuito `mail`). `MailHourlyBudget`
+(`app.mail.hourly-limit`, `app.mail.hourly-reserved-for-identity`) cuenta en una ventana de 60 minutos todo envío por SMTP; los de identidad
+nunca se frenan y los del gateway lanzan `MailHourlyLimitExceededException` (un `CircuitOpenException`: difiere sin gastar
+intentos ni abrir el circuito). Un 5xx del servidor es `TransactionalEmailRejectedException`; el resto, `TransactionalEmailDeliveryException`.
+`SmtpEncryptionBeanPostProcessor` traduce `app.mail.smtp.encryption` (`starttls`/`ssl`/`none`) a las propiedades de Jakarta Mail.
+Con `smtp` no hay seguimiento de entrega: los envíos quedan en `SENT`.
+
 **Seguimiento de entrega de correo (E41-C):** con `app.mail.transactional.provider=brevo`,
 `EmailDeliveryStatusScheduler` (cada 5 min, `@SchedulerLock`) corre `EmailDeliveryStatusJob`, que consulta
 `GET /v3/smtp/statistics/events` de Brevo (consulta periódica, no webhook: la instalación objetivo es un servidor
