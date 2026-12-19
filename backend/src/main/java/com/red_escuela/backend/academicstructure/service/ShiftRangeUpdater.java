@@ -4,6 +4,7 @@ import com.red_escuela.backend.academicstructure.domain.SectionShift;
 import com.red_escuela.backend.academicstructure.dto.ShiftRangeRequest;
 import com.red_escuela.backend.academicstructure.entity.ShiftRange;
 import com.red_escuela.backend.academicstructure.exception.InvalidShiftRangesException;
+import com.red_escuela.backend.academicstructure.exception.ShiftChangeLeavesSectionsWithoutShiftException;
 import com.red_escuela.backend.academicstructure.repository.ShiftRangeRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -16,18 +17,24 @@ import java.util.List;
 public class ShiftRangeUpdater {
 
     private final ShiftRangeRepository shiftRangeRepository;
+    private final ShiftImpactReader impactReader;
 
-    public ShiftRangeUpdater(ShiftRangeRepository shiftRangeRepository) {
+    public ShiftRangeUpdater(ShiftRangeRepository shiftRangeRepository, ShiftImpactReader impactReader) {
         this.shiftRangeRepository = shiftRangeRepository;
+        this.impactReader = impactReader;
     }
 
     @Transactional
     public List<ShiftRange> replaceRanges(List<ShiftRangeRequest> requests) {
         var proposed = requests.stream()
-                .map(r -> new ShiftRange(r.shift(), r.startTime(), r.endTime()))
+                .map(r -> new ShiftRange(r.shift(), r.startTime(), r.endTime(), r.isActive()))
                 .toList();
         ensureAllShiftsOnce(proposed);
         ensureCoherent(proposed);
+        var affected = impactReader.sectionsLeftWithoutShift(proposed);
+        if (!affected.isEmpty()) {
+            throw new ShiftChangeLeavesSectionsWithoutShiftException(affected);
+        }
         shiftRangeRepository.saveAll(proposed);
         return shiftRangeRepository.findAllByOrderByStartTimeAsc();
     }
@@ -46,7 +53,11 @@ public class ShiftRangeUpdater {
                 throw new InvalidShiftRangesException("el inicio de " + range.getShift() + " debe ser anterior a su fin");
             }
         }
-        var ordered = proposed.stream().sorted(Comparator.comparing(ShiftRange::getStartTime)).toList();
+        var active = proposed.stream().filter(ShiftRange::isActive).toList();
+        if (active.isEmpty()) {
+            throw new InvalidShiftRangesException("tiene que haber al menos un turno activado");
+        }
+        var ordered = active.stream().sorted(Comparator.comparing(ShiftRange::getStartTime)).toList();
         for (int index = 1; index < ordered.size(); index++) {
             var previous = ordered.get(index - 1);
             var current = ordered.get(index);
@@ -55,7 +66,10 @@ public class ShiftRangeUpdater {
             }
         }
         var sequence = ordered.stream().map(ShiftRange::getShift).toList();
-        if (!sequence.equals(List.of(SectionShift.MORNING, SectionShift.AFTERNOON, SectionShift.EVENING))) {
+        var expected = List.of(SectionShift.MORNING, SectionShift.AFTERNOON, SectionShift.EVENING).stream()
+                .filter(sequence::contains)
+                .toList();
+        if (!sequence.equals(expected)) {
             throw new InvalidShiftRangesException("el orden debe ser mañana, tarde, noche");
         }
     }

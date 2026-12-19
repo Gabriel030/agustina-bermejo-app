@@ -28,7 +28,7 @@ class ShiftRangeUseCasesIT extends AbstractIntegrationTest {
     private UpdateShiftRangesUseCase updateShiftRanges;
 
     private static ShiftRangeRequest range(SectionShift shift, LocalTime start, LocalTime end) {
-        return new ShiftRangeRequest(shift, start, end);
+        return new ShiftRangeRequest(shift, start, end, null);
     }
 
     @Test
