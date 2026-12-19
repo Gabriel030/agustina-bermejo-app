@@ -10,6 +10,7 @@ import java.util.Arrays;
 import java.util.Comparator;
 import java.util.EnumSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -44,12 +45,20 @@ class DemoFullSeedVolumesAndProfilesIT extends AbstractFullDemoSeedIT {
             JsonNode roster = api.get(DemoPersona.TEACHER, "/program-sections/" + sectionId + "/roster");
             assertThat(roster).isNotEmpty();
             rosterTotal += roster.size();
+            Map<String, Object> scheme = jdbcTemplate.queryForMap("""
+                    select es.name, es.min_regular_grade from subject_section ss
+                    join subject s on s.id = ss.subject_id
+                    join evaluation_scheme es on es.id = s.evaluation_scheme_id
+                    where ss.id = ?""", sectionId);
+            DemoEvaluationRegime regime = DemoEvaluationRegime.ofSchemeName((String) scheme.get("name"));
+            int courseworkCount = regime == null ? 0 : regime.courseworkCount();
+            BigDecimal minRegularGrade = (BigDecimal) scheme.get("min_regular_grade");
             for (JsonNode entry : roster) {
                 long enrollmentId = entry.get("enrollmentId").asLong();
                 List<BigDecimal> scores = examScoresOf(enrollmentId);
                 int absences = absencesOf(enrollmentId);
                 DemoAcademicProfile profile = Arrays.stream(DemoAcademicProfile.values())
-                        .filter(candidate -> candidate.absences() == absences && java.util.stream.IntStream.rangeClosed(1, 4).anyMatch(examCount -> sameScores(candidate.scoresAfterRecovery(examCount), scores)))
+                        .filter(candidate -> candidate.absences() == absences && java.util.stream.IntStream.rangeClosed(1, 4).anyMatch(examCount -> sameScores(candidate.expectedExamScores(examCount, courseworkCount, minRegularGrade), scores)))
                         .findFirst()
                         .orElseThrow(() -> new AssertionError("Enrollment " + enrollmentId + " matches no academic profile: scores=" + scores + " absences=" + absences));
                 profilesSeen.add(profile);
