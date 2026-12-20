@@ -68,6 +68,12 @@ Punto de entrada: [README.md](../README.md) (qué es, cómo levantarlo) y [CLAUD
 | [progress/22-9d2.md](cell/progress/22-9d2.md) | Estado de T22.9d-2 (attendance: cargar asistencia y cancelar clase al compositor) | vigente |
 | [progress/22-9d1.md](cell/progress/22-9d1.md) | Estado de la subtarea T22.9d-1 (attendance: pedidos de cambio y justificaciones al compositor) | vigente |
 
+## Specs (`docs/specs/`)
+
+| Documento | Para qué | Estado |
+|---|---|---|
+| [e64-cohortes-resoluciones.md](specs/e64-cohortes-resoluciones.md) | E64: resoluciones, cohortes con egreso esperado, mapeo de materias entre planes y pase automático de alumnos (spec, sin código) | borrador |
+
 ## Release (`docs/release/`)
 
 | Documento | Para qué | Estado |
