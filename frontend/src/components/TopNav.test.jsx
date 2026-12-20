@@ -234,7 +234,7 @@ describe('TopNav', () => {
     await user.click(trigger('Admisión'));
     const panel = document.getElementById(trigger('Admisión').getAttribute('aria-controls'));
     const rows = within(panel).getAllByRole('button', { pressed: false });
-    expect(rows.map((row) => row.textContent)).toEqual(['Inscripciones(2)', 'Comunicación(1)', 'CRM(6)']);
+    expect(rows.map((row) => row.textContent)).toEqual(['Inscripciones(2)', 'Comunicación(1)', 'CRM(7)']);
   });
 
   it('opensTheDirectorBillingGridWithCollectionPricingAndIssuance', async () => {

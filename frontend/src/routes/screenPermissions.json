@@ -110,6 +110,11 @@
         "crm.read_budget"
       ]
     },
+    "crm/cobranza": {
+      "codes": [
+        "billing.read_overdue_contacts"
+      ]
+    },
     "descuentos": {
       "codes": [
         "billing.read_discounts"

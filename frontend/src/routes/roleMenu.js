@@ -1,4 +1,4 @@
-import { DoorOpen, Siren, UsersRound, Calculator, UserRoundCheck, PenLine, Megaphone, History, BadgeDollarSign, BellRing, BookMarked, BookOpen, CalendarCheck, CalendarClock, CalendarDays, CalendarRange, CheckCircle2, ClipboardCheck, ClipboardList, CreditCard, FileCheck2, FileChartColumn, FileSignature, FileText, GraduationCap, Home, LayoutGrid, Receipt, ShieldAlert, ShieldCheck, Tag, UserCog, UserPlus, Users, BarChart2, Puzzle, SlidersHorizontal, Wallet, ScrollText, Upload, ListOrdered, DatabaseBackup, KeyRound, Award, FileKey, MailPlus, MessageCircle, TriangleAlert, Contact, ListChecks, HandCoins, MessageSquareText, Building2, Newspaper, Clock } from 'lucide-react';
+import { DoorOpen, Siren, UsersRound, Calculator, UserRoundCheck, PenLine, Megaphone, History, BadgeDollarSign, BellRing, BookMarked, BookOpen, CalendarCheck, CalendarClock, CalendarDays, CalendarRange, CheckCircle2, ClipboardCheck, ClipboardList, CreditCard, FileCheck2, FileChartColumn, FileSignature, FileText, GraduationCap, Home, LayoutGrid, Receipt, ShieldAlert, ShieldCheck, Tag, UserCog, UserPlus, Users, BarChart2, Puzzle, SlidersHorizontal, Wallet, ScrollText, Upload, ListOrdered, DatabaseBackup, KeyRound, Award, FileKey, MailPlus, MessageCircle, TriangleAlert, Contact, ListChecks, HandCoins, MessageSquareText, Building2, Newspaper, Clock, CircleDollarSign } from 'lucide-react';
 
 const inicio = { slug: 'inicio', label: 'Inicio', icon: Home };
 const alumnos = { slug: 'alumnos', label: 'Alumnos', icon: Users };
@@ -35,6 +35,7 @@ const crmProspects = { slug: 'crm/interesados', label: 'Interesados', icon: Cont
 const crmMyTasks = { slug: 'crm/mis-tareas', label: 'Mis tareas', icon: ListChecks };
 const crmContacts = { slug: 'crm/contactos', label: 'Contactos', icon: MessageSquareText };
 const crmBudget = { slug: 'crm/presupuesto', label: 'Presupuesto', icon: HandCoins };
+const crmCollection = { slug: 'crm/cobranza', label: 'Cobranza', icon: CircleDollarSign };
 const waitlists = { slug: 'inscripciones/listas-de-espera', label: 'Listas de espera', icon: ListOrdered };
 const graduationVerification = { slug: 'egresos-por-verificar', label: 'Egresos por verificar', icon: ShieldCheck };
 const graduationCertificates = { slug: 'egresos', label: 'Egresos', icon: GraduationCap };
@@ -64,6 +65,7 @@ const administrativeMenu = [
   crmMyTasks,
   crmContacts,
   crmBudget,
+  crmCollection,
   { slug: 'mesas-de-examen', label: 'Mesas de examen', icon: FileCheck2 },
   closures,
   invoicing,
@@ -149,6 +151,7 @@ export const ROLE_MENU = {
     crmMyTasks,
     crmContacts,
     crmBudget,
+    crmCollection,
     informativeSessionsManagement,
     broadcasts,
     invitations,
@@ -216,6 +219,7 @@ const administrativeGroups = [
       { id: 'follow-up', label: 'Seguimiento', slugs: ['crm/resumen', 'crm/tablero', 'crm/interesados'] },
       { id: 'daily', label: 'Trabajo diario', slugs: ['crm/mis-tareas', 'crm/contactos'] },
       { id: 'discounts', label: 'Descuentos', slugs: ['crm/presupuesto'] },
+      { id: 'students', label: 'Alumnos', slugs: ['crm/cobranza'] },
     ],
   },
   {
@@ -314,7 +318,7 @@ const MENU_GROUPS = {
       sections: [
         { id: 'enrollment', label: 'Inscripciones', slugs: ['inscripciones/listas-de-espera', 'reuniones-informativas'] },
         { id: 'communication', label: 'Comunicación', slugs: ['comunicaciones'] },
-        { id: 'crm', label: 'CRM', slugs: ['crm/resumen', 'crm/tablero', 'crm/interesados', 'crm/mis-tareas', 'crm/contactos', 'crm/presupuesto'] },
+        { id: 'crm', label: 'CRM', slugs: ['crm/resumen', 'crm/tablero', 'crm/interesados', 'crm/mis-tareas', 'crm/contactos', 'crm/presupuesto', 'crm/cobranza'] },
       ],
     },
     {
