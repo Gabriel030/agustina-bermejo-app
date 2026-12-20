@@ -88,7 +88,7 @@ export function ForgotPassword() {
   }
 
   const titulo = resetToken ? 'Elegí tu nueva contraseña' : 'Recuperar contraseña';
-  const subtitulo = resetToken ? undefined : codigoPedido ? `Te mandamos un código a ${email}` : 'Solo si olvidaste tu contraseña: te mandamos un código para elegir una nueva. Si es tu primer ingreso, usá la contraseña temporal del email.';
+  const subtitulo = resetToken ? undefined : codigoPedido ? `Te mandamos un código a ${email}` : 'Solo si olvidaste tu contraseña: te mandamos un código para elegir una nueva.';
 
   return (
     <div className="flex min-h-screen items-center justify-center px-4 py-8">

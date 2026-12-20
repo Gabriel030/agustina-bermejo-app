@@ -1,4 +1,5 @@
 alter table person add column must_change_password boolean not null default false;
+alter table person add column temporary_password_expires_at timestamp;
 
 do $$
 declare

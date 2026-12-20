@@ -11,6 +11,8 @@ import com.red_escuela.backend.shared.audit.AuditAction;
 import com.red_escuela.backend.shared.audit.AuditEntityType;
 import com.red_escuela.backend.shared.audit.AuditRecord;
 import com.red_escuela.backend.shared.audit.service.AuditTrail;
+import com.red_escuela.backend.shared.time.ApplicationTime;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
@@ -26,11 +28,13 @@ public class TemporaryCredentialsIssuer {
     private final TemporaryPasswordGenerator temporaryPasswordGenerator;
     private final TemporaryCredentialsMailer temporaryCredentialsMailer;
     private final AuditTrail auditTrail;
+    private final long validityHours;
 
     public TemporaryCredentialsIssuer(PersonRepository personRepository, RefreshTokenRepository refreshTokenRepository,
                                       AccountAccessStateCache accountAccessStateCache, PasswordEncoder passwordEncoder,
                                       TemporaryPasswordGenerator temporaryPasswordGenerator,
-                                      TemporaryCredentialsMailer temporaryCredentialsMailer, AuditTrail auditTrail) {
+                                      TemporaryCredentialsMailer temporaryCredentialsMailer, AuditTrail auditTrail,
+                                      @Value("${auth.temporary-password.validity-hours}") long validityHours) {
         this.personRepository = personRepository;
         this.refreshTokenRepository = refreshTokenRepository;
         this.accountAccessStateCache = accountAccessStateCache;
@@ -38,6 +42,7 @@ public class TemporaryCredentialsIssuer {
         this.temporaryPasswordGenerator = temporaryPasswordGenerator;
         this.temporaryCredentialsMailer = temporaryCredentialsMailer;
         this.auditTrail = auditTrail;
+        this.validityHours = validityHours;
     }
 
     @Transactional
@@ -51,13 +56,14 @@ public class TemporaryCredentialsIssuer {
         String temporaryPassword = temporaryPasswordGenerator.generate();
         person.setPassword(passwordEncoder.encode(temporaryPassword));
         person.setMustChangePassword(true);
+        person.setTemporaryPasswordExpiresAt(ApplicationTime.now().plusHours(validityHours));
         person.setFailedLoginAttempts(0);
         person.setLockedUntil(null);
         personRepository.save(person);
         revokeSessions(person);
         auditTrail.record(new AuditRecord(AuditAction.TEMPORARY_CREDENTIALS_ISSUED, AuditEntityType.PERSON, personId,
                 null, null, null));
-        temporaryCredentialsMailer.sendAfterCommit(personId, person.getName(), email, temporaryPassword);
+        temporaryCredentialsMailer.sendAfterCommit(personId, person.getName(), email, temporaryPassword, validityHours);
         return new IssuedTemporaryCredentials(personId, email);
     }
 

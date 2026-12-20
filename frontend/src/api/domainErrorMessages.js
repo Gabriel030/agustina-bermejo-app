@@ -150,6 +150,7 @@ export const DOMAIN_ERROR_MESSAGES = {
   INVALID_CURRENT_PASSWORD: 'La contraseña actual no es correcta.',
   NEW_PASSWORD_SAME_AS_CURRENT: 'La contraseña nueva tiene que ser distinta de la actual.',
   PASSWORD_CHANGE_REQUIRED: 'Antes de seguir tenés que cambiar tu contraseña temporal.',
+  TEMPORARY_PASSWORD_EXPIRED: 'La contraseña temporal venció. Pedí que te envíen una nueva o usá «¿Olvidaste tu contraseña?».',
   TEMPORARY_CREDENTIALS_EMAIL_MISSING: 'La persona no tiene email cargado, así que no podemos mandarle su contraseña temporal.',
   INVALID_DATE_RANGE: 'El rango de fechas no es válido.',
   INVALID_DOCUMENT_NUMBER: 'El número de documento no es válido.',

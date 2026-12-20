@@ -37,7 +37,7 @@ Todo el personal: Docente, Preceptor, Administrativo, Subdirector, Director y Ad
 4. Tocá «Guardar contraseña». Volvés a la pantalla de ingreso con el aviso «Contraseña actualizada. Ingresá con la nueva.»
 5. Ingresá con la contraseña nueva. La temporal ya no sirve.
 
-Hasta que cambies la contraseña no podés usar el resto del sistema. «¿Olvidaste tu contraseña?» es solo para cuando ya tenías una contraseña propia y no te acordás de ella.
+La contraseña temporal vence a las 24 horas. Si no entraste a tiempo, el sistema te avisa que venció: pedí que te envíen una nueva, o usá «¿Olvidaste tu contraseña?» para elegir una propia. Hasta que cambies la contraseña no podés usar el resto del sistema.
 
 **Ingresar**
 

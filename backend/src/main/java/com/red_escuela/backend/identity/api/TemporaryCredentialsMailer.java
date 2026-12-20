@@ -28,27 +28,29 @@ class TemporaryCredentialsMailer {
         this.loginLink = frontendBaseUrl.replaceAll("/+$", "") + LOGIN_PATH;
     }
 
-    void sendAfterCommit(Long personId, String recipientName, String email, String temporaryPassword) {
+    void sendAfterCommit(Long personId, String recipientName, String email, String temporaryPassword,
+                         long validityHours) {
         if (TransactionSynchronizationManager.isSynchronizationActive()) {
             TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
                 @Override
                 public void afterCommit() {
-                    send(personId, recipientName, email, temporaryPassword);
+                    send(personId, recipientName, email, temporaryPassword, validityHours);
                 }
             });
             return;
         }
-        send(personId, recipientName, email, temporaryPassword);
+        send(personId, recipientName, email, temporaryPassword, validityHours);
     }
 
     private String institutionName() {
         return institutionRepository.findAll().stream().findFirst().map(Institution::getName).orElse(DEFAULT_INSTITUTION_NAME);
     }
 
-    private void send(Long personId, String recipientName, String email, String temporaryPassword) {
+    private void send(Long personId, String recipientName, String email, String temporaryPassword,
+                      long validityHours) {
         try {
             emailService.sendTemporaryCredentials(new MailRecipient(personId, recipientName, email),
-                    institutionName(), loginLink, temporaryPassword);
+                    institutionName(), loginLink, temporaryPassword, validityHours);
         } catch (RuntimeException e) {
             log.warn("Temporary credentials email not delivered: personId={}, errorType={}", personId, e.getClass().getSimpleName());
         }

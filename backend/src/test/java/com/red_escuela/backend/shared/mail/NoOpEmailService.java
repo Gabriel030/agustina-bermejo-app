@@ -12,7 +12,7 @@ public class NoOpEmailService implements EmailService {
     }
 
     @Override
-    public void sendTemporaryCredentials(MailRecipient recipient, String institutionName, String loginLink, String temporaryPassword) {
+    public void sendTemporaryCredentials(MailRecipient recipient, String institutionName, String loginLink, String temporaryPassword, long validityHours) {
     }
 
     @Override

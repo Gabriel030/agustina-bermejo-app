@@ -43,14 +43,14 @@ public class BrevoEmailService implements EmailService {
     }
 
     @Override
-    public void sendTemporaryCredentials(MailRecipient recipient, String institutionName, String loginLink, String temporaryPassword) {
+    public void sendTemporaryCredentials(MailRecipient recipient, String institutionName, String loginLink, String temporaryPassword, long validityHours) {
         String body = "<p>Hola " + HtmlUtils.htmlEscape(recipient.name()) + ",</p>"
                 + "<p>Te creamos un acceso a " + HtmlUtils.htmlEscape(institutionName) + ".</p>"
                 + "<p>Tu usuario es este mismo email y tu contraseña temporal es:</p>"
                 + "<p style=\"font-size:22px;font-weight:bold;letter-spacing:2px;font-family:monospace;\">"
                 + HtmlUtils.htmlEscape(temporaryPassword) + "</p>"
                 + "<p><a href=\"" + HtmlUtils.htmlEscape(loginLink) + "\">Ingresar al sistema</a></p>"
-                + "<p>Al entrar por primera vez te vamos a pedir que elijas una contraseña propia. La temporal deja de servir en ese momento.</p>"
+                + "<p>Al entrar te vamos a pedir que elijas una contraseña propia. La temporal deja de servir en ese momento y vence en " + validityHours + " horas: si no la usás a tiempo, pedile al instituto que te envíe una nueva.</p>"
                 + "<p>Si no esperabas este mensaje, ignoralo y avisale al instituto.</p>";
         sendChangeMessage(recipient.email(), "Tu acceso al sistema", body);
     }

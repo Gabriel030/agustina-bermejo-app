@@ -627,7 +627,14 @@ Mientras el flag esté activo, `PasswordChangeRequiredFilter` responde `403 PASS
 a todo salvo `GET /me`, `PUT /me/password` y `/auth/**`. `PUT /me/password` (actual + nueva, con la
 política vigente, nueva distinta de la actual) baja el flag, marca el email como verificado y
 revoca las sesiones: el front lleva a `/login`. `/auth/forgot-password` sigue siendo solo para quien
-olvidó una contraseña propia.
+olvidó una contraseña propia; al completarla con el código también baja el flag.
+
+La temporal vence a las 24 h (`auth.temporary-password.validity-hours`, columna
+`person.temporary_password_expires_at`). Vencida, el login con ella responde `401
+TEMPORARY_PASSWORD_EXPIRED` (solo si la contraseña coincide) y la cuenta sigue pendiente
+(`must_change_password` queda activo): se reemite con un reset o con «Olvidé mi contraseña». Los
+resets pedidos por la institución (personal, alumno) y la confirmación de preinscripción usan la
+misma emisión (`TemporaryCredentialsReissuer` para los casos de uso), no el flujo por código.
 
 `JWT_SECRET` no tiene default en `application.properties` a propósito — el boot
 falla explícito si falta. Para correr local ver

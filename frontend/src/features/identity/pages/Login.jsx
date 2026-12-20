@@ -156,8 +156,7 @@ export function Login() {
             />
           </div>
 
-          <div className="-mt-1 flex items-start justify-between gap-3">
-            <span className="text-size-12 text-ink-faint">Si es tu primer ingreso, usá la contraseña temporal que te mandamos por email.</span>
+          <div className="-mt-1 flex items-start justify-end gap-3">
             <Link to="/olvide-mi-contrasena" className="shrink-0 text-size-12 font-semibold text-primary">
               ¿Olvidaste tu contraseña?
             </Link>

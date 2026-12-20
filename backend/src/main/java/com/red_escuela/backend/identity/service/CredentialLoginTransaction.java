@@ -4,6 +4,7 @@ import com.red_escuela.backend.identity.dto.AuthTokens;
 import com.red_escuela.backend.identity.entity.LoginAttempt;
 import com.red_escuela.backend.identity.entity.Person;
 import com.red_escuela.backend.identity.exception.InvalidCredentialsException;
+import com.red_escuela.backend.identity.exception.TemporaryPasswordExpiredException;
 import com.red_escuela.backend.identity.repository.LoginAttemptRepository;
 import com.red_escuela.backend.identity.repository.PersonRepository;
 import com.red_escuela.backend.identity.specialist.AuthTokenIssuer;
@@ -48,7 +49,7 @@ public class CredentialLoginTransaction {
         this.lockoutDurationMinutes = lockoutDurationMinutes;
     }
 
-    @Transactional(noRollbackFor = {InvalidCredentialsException.class, MfaChallengeRequiredException.class})
+    @Transactional(noRollbackFor = {InvalidCredentialsException.class, TemporaryPasswordExpiredException.class, MfaChallengeRequiredException.class})
     public AuthTokens login(String username, String password, String ipAddress) {
         Optional<Person> personOpt = personRepository.findByUsername(username)
                 .or(() -> findByEmailIfValid(username))
@@ -70,7 +71,12 @@ public class CredentialLoginTransaction {
         }
 
         boolean matches = passwordEncoder.matches(password, person.getPassword());
-        recordAttempt(username, person, matches, ipAddress);
+        boolean expiredTemporaryPassword = matches && person.hasExpiredTemporaryPassword(ApplicationTime.now());
+        recordAttempt(username, person, matches && !expiredTemporaryPassword, ipAddress);
+
+        if (expiredTemporaryPassword) {
+            throw new TemporaryPasswordExpiredException();
+        }
 
         if (!matches) {
             registerFailedAttempt(person);

@@ -58,7 +58,7 @@ public class SystemTestE2eSupportConfiguration {
         }
 
         @Override
-        public void sendTemporaryCredentials(MailRecipient recipient, String institutionName, String loginLink, String temporaryPassword) {
+        public void sendTemporaryCredentials(MailRecipient recipient, String institutionName, String loginLink, String temporaryPassword, long validityHours) {
         }
 
         @Override

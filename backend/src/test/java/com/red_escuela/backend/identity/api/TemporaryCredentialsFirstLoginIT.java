@@ -30,6 +30,7 @@ import org.springframework.transaction.support.TransactionTemplate;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.never;
@@ -147,7 +148,7 @@ class TemporaryCredentialsFirstLoginIT extends AbstractIntegrationTest {
 
         ArgumentCaptor<MailRecipient> recipient = ArgumentCaptor.forClass(MailRecipient.class);
         ArgumentCaptor<String> loginLink = ArgumentCaptor.forClass(String.class);
-        verify(emailService, times(1)).sendTemporaryCredentials(recipient.capture(), anyString(), loginLink.capture(), anyString());
+        verify(emailService, times(1)).sendTemporaryCredentials(recipient.capture(), anyString(), loginLink.capture(), anyString(), anyLong());
         verify(emailService, never()).sendPasswordResetCode(any(), anyString(), anyString());
         verify(emailService, never()).sendEmailVerification(any(), anyString(), anyString());
         assertThat(recipient.getValue().email()).isEqualTo(EMAIL);
@@ -197,8 +198,53 @@ class TemporaryCredentialsFirstLoginIT extends AbstractIntegrationTest {
 
         assertThatThrownBy(() -> temporaryCredentialsIssuer.issueTemporaryCredentials(personId))
                 .isInstanceOf(TemporaryCredentialsEmailMissingException.class);
-        verify(emailService, never()).sendTemporaryCredentials(any(), anyString(), anyString(), anyString());
+        verify(emailService, never()).sendTemporaryCredentials(any(), anyString(), anyString(), anyString(), anyLong());
         assertThat(jdbcTemplate.queryForObject("select password from person where id = ?", String.class, personId)).isNull();
+    }
+
+    @Test
+    void temporaryPasswordExpiresAfterTwentyFourHours() {
+        temporaryCredentialsIssuer.issueTemporaryCredentials(personId);
+
+        java.time.LocalDateTime expiresAt = jdbcTemplate.queryForObject(
+                "select temporary_password_expires_at from person where id = ?", java.time.LocalDateTime.class, personId);
+        assertThat(expiresAt).isBetween(java.time.LocalDateTime.now().plusHours(23), java.time.LocalDateTime.now().plusHours(25));
+    }
+
+    @Test
+    void expiredTemporaryPasswordCannotLogInAndTheAccessStaysPending() throws Exception {
+        String temporaryPassword = issueAndCapturePassword();
+        jdbcTemplate.update("update person set temporary_password_expires_at = ? where id = ?",
+                java.time.LocalDateTime.now().minusMinutes(1), personId);
+
+        MvcResult expired = login(USERNAME, temporaryPassword);
+
+        assertThat(expired.getResponse().getStatus()).isEqualTo(401);
+        assertThat((String) JsonPath.read(expired.getResponse().getContentAsString(), "$.code")).isEqualTo("TEMPORARY_PASSWORD_EXPIRED");
+        assertThat(mustChangePasswordInDatabase()).isTrue();
+    }
+
+    @Test
+    void reissuingAfterExpiryGivesAWorkingTemporaryPassword() throws Exception {
+        temporaryCredentialsIssuer.issueTemporaryCredentials(personId);
+        jdbcTemplate.update("update person set temporary_password_expires_at = ? where id = ?",
+                java.time.LocalDateTime.now().minusMinutes(1), personId);
+
+        org.mockito.Mockito.clearInvocations(emailService);
+        String reissued = issueAndCapturePassword();
+
+        assertThat(login(USERNAME, reissued).getResponse().getStatus()).isEqualTo(200);
+    }
+
+    @Test
+    void changingThePasswordClearsTheExpiry() throws Exception {
+        String temporaryPassword = issueAndCapturePassword();
+        String bearer = bearerOf(login(USERNAME, temporaryPassword));
+
+        changePassword(bearer, temporaryPassword, NEW_PASSWORD).andExpect(status().isNoContent());
+
+        assertThat(jdbcTemplate.queryForObject("select temporary_password_expires_at from person where id = ?",
+                java.time.LocalDateTime.class, personId)).isNull();
     }
 
     @Test
@@ -209,7 +255,7 @@ class TemporaryCredentialsFirstLoginIT extends AbstractIntegrationTest {
     private String issueAndCapturePassword() {
         temporaryCredentialsIssuer.issueTemporaryCredentials(personId);
         ArgumentCaptor<String> password = ArgumentCaptor.forClass(String.class);
-        verify(emailService).sendTemporaryCredentials(any(MailRecipient.class), anyString(), anyString(), password.capture());
+        verify(emailService).sendTemporaryCredentials(any(MailRecipient.class), anyString(), anyString(), password.capture(), anyLong());
         return password.getValue();
     }
 
