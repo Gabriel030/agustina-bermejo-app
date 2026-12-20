@@ -108,6 +108,8 @@ Billing tiene tres modos (`BillingMode`): `OFF`, `MIRROR` y `FULL`. Con `OFF` to
 | MonthlyInvoiceRunController | retryItem | POST | `/monthly-invoice-runs/{monthlyRunId}/items/{itemId}/retries` | WRITE | Reintenta un ítem de una corrida de facturación mensual |
 | MonthlyInvoiceRunController | approveDraftInvoices | POST | `/monthly-invoice-runs/{monthlyRunId}/draft-invoices/approvals` | WRITE | Aprueba y emite borradores de una corrida en revisión |
 | MonthlyInvoiceRunController | discardDraftInvoices | POST | `/monthly-invoice-runs/{monthlyRunId}/draft-invoices/discards` | WRITE | Descarta borradores de una corrida en revisión |
+| MonthlyRunCancellationController | cancel | POST | `/monthly-invoice-runs/{monthlyRunId}/cancellations` | WRITE | Anula por lote las facturas impagas de una corrida con notas de crédito |
+| MonthlyRunCancellationController | preview | POST | `/monthly-invoice-runs/{monthlyRunId}/cancellation-previews` | WRITE | Guarda la vista previa de la anulación por lote con la huella de las facturas |
 | MonthlyInvoiceSimulationController | simulateMonthlyInvoices | POST | `/monthly-invoice-runs/simulations` | WRITE | Persiste una corrida de simulación (borra la anterior del período) aunque no emite facturas; igual que MonthlyInvoiceSimulationJob, que es FULL |
 | MpWebhookController | webhook | POST | `/payments/mp-webhook` | EXCEPTION_OFF | Webhook de Mercado Pago: disponible en cualquier modo, guarda el evento crudo (PR 468) |
 | MirrorExternalPayerController | overview | GET | `/students/{studentId}/mirror-external-payer` | EXCEPTION_OFF | Historial de la marca: solo Director, Subdirector y Administrativo, disponible con facturación apagada o en espejo (D-564) |

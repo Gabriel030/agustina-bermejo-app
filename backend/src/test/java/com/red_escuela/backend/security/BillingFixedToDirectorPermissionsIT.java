@@ -33,7 +33,8 @@ class BillingFixedToDirectorPermissionsIT extends AuthorizationMatrixSupport {
     private static final List<String> DIRECTOR_ONLY_CODES = List.of(
             "billing.run_billing", "billing.issue_monthly_invoices_manually", "billing.manage_promotion", "billing.cancel_price_version",
             "billing.manage_payment_plan_options", "billing.manage_year_billing_template", "billing.set_late_payment_settings",
-            "billing.manage_payment_gateway", "billing.decide_authorization_request", "billing.publish_annual_upfront_terms");
+            "billing.manage_payment_gateway", "billing.decide_authorization_request", "billing.publish_annual_upfront_terms",
+            "billing.preview_monthly_run_cancellation", "billing.cancel_monthly_run_invoices");
 
     @Autowired
     private JdbcTemplate jdbcTemplate;
