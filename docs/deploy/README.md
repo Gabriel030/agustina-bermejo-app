@@ -505,10 +505,35 @@ dc stats --no-stream                    # memoria y CPU por contenedor
 
 ## Entorno de ensayo (staging)
 
-Un segundo despliegue igual al de producción, con datos de prueba, para ensayar importaciones,
-actualizaciones con migraciones y restauraciones antes de tocar producción. Usa el mismo
+Decisión del dueño (20-dic-2026, #2527): el entorno de ensayo es un **DEV permanente en la misma PC servidor**, con datos de prueba (institución demo) y **visible solo desde la VPN** (Tailscale). Análisis y alternativas: [analisis-entorno-dev.md](analisis-entorno-dev.md). Es un segundo despliegue igual al de producción, para probar los desarrollos, importaciones y actualizaciones con migraciones antes de tocar producción. Usa el mismo
 `docker-compose.prod.yml` y las mismas imágenes; `deploy/staging/docker-compose.staging.yml` solo
 cambia el perfil de Spring, el modo inicial de facturación y la cookie de sesión.
+
+### DEV por VPN: puesta en marcha (una sola vez)
+
+Requisito: la PC servidor con 8 GB de RAM o más (DEV suma 2,25 GB de tope a los de producción) y Tailscale ya instalado (ver el dossier). **No verificado en la PC real.**
+
+1. **Carpeta de código propia.** `deploy.sh` hace `git checkout` en el repo donde corre; con la carpeta de producción cambiaría su código. Crear otra:
+   ```bash
+   git worktree add ../agustina-bermejo-dev origin/develop
+   cd ../agustina-bermejo-dev
+   ```
+2. **Variables.** `cp deploy/.env.example deploy/.env.staging`, pegar al final lo de `deploy/staging/.env.staging.example`, cambiar `TS_IP` por la salida de `tailscale ip -4` y `TS_NAME` por el nombre de la PC en la VPN, y completar los secretos con valores **nuevos**. Dejar vacías `ALERT_TELEGRAM_*`, `BREVO_SMTP_*`, `MP_*` y las de Google: `chmod 600 deploy/.env.staging`.
+3. **Primer arranque** (sin versión anterior, `deploy.sh` no sirve todavía): `sc up -d --build` y esperar `Seed demo listo` en `sc logs backend` (unos 9 minutos).
+4. **Probar desde la compu del dueño con Tailscale encendido:** `http://<TS_NAME>:8080`. Desde la red del local no tiene que responder.
+
+### Desplegar una versión nueva en DEV
+
+Desde la carpeta de DEV, con las dos variables que hacen que `deploy.sh` use el overlay y el archivo de DEV:
+
+```bash
+export DEPLOY_COMPOSE_FILE="docker-compose.prod.yml deploy/staging/docker-compose.staging.yml"
+export BACKUP_DIR=<carpeta de copias de DEV, distinta de la de producción>
+export SMOKE_BASE_URL=http://<TS_NAME>:8080
+deploy/deploy.sh <tag-o-sha> --env-file deploy/.env.staging
+```
+
+Con `APP_VERSION=<tag-o-sha>` en `deploy/.env.staging`. Lo que pasó en DEV es lo que después se despliega en producción (la misma etiqueta o commit).
 
 **Qué lo separa de producción** (todo sale de `COMPOSE_PROJECT_NAME`, que en staging es
 `agustina-bermejo-staging`):
@@ -517,7 +542,7 @@ cambia el perfil de Spring, el modo inicial de facturación y la cookie de sesi�
 |---|---|---|
 | Volúmenes (base, `/data`, Caddy) | `agustina-bermejo_*` | `agustina-bermejo-staging_*` |
 | Contenedores y redes | `agustina-bermejo-*` | `agustina-bermejo-staging-*` |
-| Puertos publicados | 80 / 443 | `HTTP_PORT` / `HTTPS_PORT` (por defecto 8080 / 8443) |
+| Puertos publicados | 80 / 443 en todas las interfaces | `HTTP_PORT` / `HTTPS_PORT` (8080 / 8443) solo en la IP de Tailscale (`BIND_IP`) |
 | Dominio | `SITE_ADDRESS` de producción | otro dominio o subdominio |
 | Archivo de variables | `deploy/.env` | `deploy/.env.staging` |
 | Secretos | los reales | nuevos, nunca reutilizados |

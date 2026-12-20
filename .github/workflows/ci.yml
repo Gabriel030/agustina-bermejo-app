@@ -132,6 +132,7 @@ jobs:
           DDNS_DOMAIN=ci.dedyn.io DDNS_TOKEN_FILE=deploy/ddns/update.sh docker compose --env-file deploy/.env.example -f deploy/ddns/docker-compose.ddns.yml --profile ddns config -q
           cp deploy/.env.example deploy/.env
           docker compose --env-file deploy/.env -f docker-compose.prod.yml -f deploy/backup/docker-compose.backup.yml -f deploy/monitoring/docker-compose.monitoring.yml --profile monitoring config -q
+          COMPOSE_PROJECT_NAME=ci-dev BIND_IP=100.64.0.1 docker compose --env-file deploy/.env -f docker-compose.prod.yml -f deploy/staging/docker-compose.staging.yml config -q
 
       - name: Validate the Grafana dashboard JSON
         run: python3 -m json.tool deploy/monitoring/grafana/dashboards/overview.json > /dev/null
