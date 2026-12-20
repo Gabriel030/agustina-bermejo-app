@@ -29,7 +29,7 @@ Administrativo, Subdirector y Director. Cada uno gestiona roles distintos:
 3. Completá «Nombre», «Apellido», «Email», «Documento» (el tipo y el número) y «Rol». Son obligatorios.
 4. Si querés, completá el domicilio: «Calle», «Número», «Piso», «Ciudad» y «CP».
 5. Tocá «Crear personal».
-6. Aparece «…quedó dado de alta. Le enviamos un email para que elija su contraseña.» La persona activa su cuenta desde ese correo (ver «Ingresar y activar la cuenta»).
+6. Aparece «…quedó dado de alta. Le enviamos un email con su contraseña temporal.» La persona entra con esa contraseña temporal y el sistema le pide elegir una propia (ver «Ingresar y activar la cuenta»).
 
 **Buscar a una persona**
 
@@ -47,7 +47,7 @@ Administrativo, Subdirector y Director. Cada uno gestiona roles distintos:
 **Resetear la contraseña**
 
 1. En el legajo, en «Acciones», tocá «Resetear contraseña».
-2. Confirmá con «Enviar link». El link de recuperación llega al email de la persona.
+2. Confirmá con «Enviar contraseña temporal». La persona recibe por email una contraseña temporal que vence a las 24 horas; la contraseña anterior deja de servir. Al ingresar con ella, el sistema le pide elegir una propia. Si no entra a tiempo, volvé a resetearla.
 
 **Dar de baja**
 
@@ -75,10 +75,10 @@ Administrativo, Subdirector y Director. Cada uno gestiona roles distintos:
 
 ## Qué pasa después
 
-- Alta: la persona recibe un correo para elegir su contraseña.
+- Alta: la persona recibe un solo correo con el enlace de ingreso y una contraseña temporal; al entrar tiene que cambiarla.
 - Baja: la persona queda inactiva. Aparece en la solapa «Bajas».
 - Reactivación: vuelve a estado activo y puede acceder al sistema.
-- Resetear contraseña: la persona recibe un link para elegir una nueva.
+- Resetear contraseña: la persona recibe una contraseña temporal (vence a las 24 horas) y al entrar tiene que cambiarla.
 
 ## Errores comunes
 

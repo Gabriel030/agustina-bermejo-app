@@ -4,6 +4,7 @@ exports[`route table > keeps every path, role and page unchanged 1`] = `
 [
   "public|-|/activar|ActivateAccount",
   "public|-|/baja|BajaComunicaciones",
+  "public|-|/cambiar-contrasena|ForcedPasswordChange",
   "public|-|/cancelar-cambio-email|ReviewEmailChangePage",
   "public|-|/confirmar-responsable|ConfirmarResponsable",
   "public|-|/legal/privacidad|PrivacyPage",

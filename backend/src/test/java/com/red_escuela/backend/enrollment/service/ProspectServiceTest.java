@@ -14,7 +14,7 @@ import com.red_escuela.backend.enrollment.repository.StudentDocumentRepository;
 import com.red_escuela.backend.identity.api.ConfirmedProspect;
 import com.red_escuela.backend.identity.api.EmailVerificationSender;
 import com.red_escuela.backend.identity.api.NewProspect;
-import com.red_escuela.backend.identity.api.PasswordResetCodeIssuer;
+import com.red_escuela.backend.identity.api.TemporaryCredentialsIssuer;
 import com.red_escuela.backend.identity.api.StudentFinder;
 import com.red_escuela.backend.identity.api.StudentOnboarding;
 import com.red_escuela.backend.identity.api.StudentOnboardingSummary;
@@ -39,7 +39,7 @@ import static org.mockito.Mockito.when;
 class ProspectServiceTest {
 
     private final StudentOnboarding studentOnboarding = mock(StudentOnboarding.class);
-    private final PasswordResetCodeIssuer passwordResetCodeIssuer = mock(PasswordResetCodeIssuer.class);
+    private final TemporaryCredentialsIssuer temporaryCredentialsIssuer = mock(TemporaryCredentialsIssuer.class);
     private final EmailVerificationSender emailVerificationSender = mock(EmailVerificationSender.class);
     private final StudentFinder studentFinder = mock(StudentFinder.class);
     private final StudentDocumentRepository studentDocumentRepository = mock(StudentDocumentRepository.class);
@@ -48,7 +48,7 @@ class ProspectServiceTest {
     private final ProspectFollowUpReader prospectFollowUpReader = mock(ProspectFollowUpReader.class);
     private final ProspectService service = new ProspectService(studentFinder, studentOnboarding,
             registerProspectTransaction, prospectFollowUpReader, studentDocumentRepository, mock(FileStorageService.class),
-            mock(TransactionBoundFileCleanup.class), passwordResetCodeIssuer, emailVerificationSender,
+            mock(TransactionBoundFileCleanup.class), temporaryCredentialsIssuer, emailVerificationSender,
             currentActorFinder, Clock.systemUTC());
 
     @Test
@@ -174,13 +174,13 @@ class ProspectServiceTest {
     }
 
     @Test
-    void confirmRequestsPasswordResetCodeThroughTheIdentityApi() {
+    void confirmIssuesTemporaryCredentialsThroughTheIdentityApi() {
         StudentOnboardingSummary summary = mock(StudentOnboardingSummary.class);
-        when(summary.email()).thenReturn("ana@test.com");
+        when(summary.personId()).thenReturn(9L);
         when(studentOnboarding.confirmProspect(any(Long.class), any(ConfirmedProspect.class))).thenReturn(summary);
 
         service.confirm(5L, new ConfirmProspectRequest("123", null, "Calle", null, null, "Ciudad", null, null, null, java.time.LocalDate.of(2000, 1, 1), null, null, null, null));
 
-        verify(passwordResetCodeIssuer).issuePasswordResetCode("ana@test.com");
+        verify(temporaryCredentialsIssuer).issueTemporaryCredentials(9L);
     }
 }

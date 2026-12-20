@@ -39,6 +39,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 class EmailChangeReverificationCharacterizationTest extends AccessCharacterizationSupport {
 
     @Autowired
+    private org.springframework.jdbc.core.JdbcTemplate jdbcTemplate;
+    @Autowired
     private ApplicationEvents applicationEvents;
     @Autowired
     private EmailVerificationTokenRepository emailVerificationTokenRepository;
@@ -404,8 +406,8 @@ class EmailChangeReverificationCharacterizationTest extends AccessCharacterizati
         } finally {
             ApplicationTime.useClock(Clock.systemDefaultZone());
         }
-        assertThat(applicationEvents.stream(PasswordResetCodeIssuedEvent.class)
-                .filter(issued -> issued.personId().equals(teacher.getId())).count()).isEqualTo(1);
+        assertThat(jdbcTemplate.queryForObject("select must_change_password from person where id = ?", Boolean.class,
+                teacher.getId())).isTrue();
     }
 
     @Test

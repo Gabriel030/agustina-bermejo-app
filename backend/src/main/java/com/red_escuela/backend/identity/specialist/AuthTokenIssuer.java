@@ -36,7 +36,7 @@ public class AuthTokenIssuer {
         String accessToken = jwtService.generateAccessToken(person);
         String refreshToken = issueRefreshToken(person, parentTokenId);
         long expiresIn = Duration.ofMinutes(jwtService.getAccessTokenExpirationMinutes()).toSeconds();
-        return new AuthTokens(accessToken, refreshToken, expiresIn);
+        return new AuthTokens(accessToken, refreshToken, expiresIn, person.isMustChangePassword());
     }
 
     private String issueRefreshToken(Person person, Long parentTokenId) {

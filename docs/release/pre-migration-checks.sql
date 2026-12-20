@@ -1300,4 +1300,6 @@ join instructor_slots b on a.slot_id < b.slot_id and a.instructor_id = b.instruc
     and a.term_period && b.term_period
 order by a.instructor_id, a.slot_id;
 
+\echo [V600] person.must_change_password nace en false para todas las cuentas existentes (nadie queda forzado a cambiar la contrasena) y se agrega TEMPORARY_CREDENTIALS_ISSUED al CHECK ck_audit_log_action (solo lo amplia): no hay filas que puedan hacer fallar la migracion, no requiere chequeo previo.
+
 \echo ===== fin =====
