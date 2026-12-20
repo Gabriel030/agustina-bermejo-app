@@ -1,6 +1,8 @@
 # Análisis: ¿un entorno DEV en el mismo servidor? (E63, issue #2527)
 
-Análisis y recomendación pedidos por el dueño el 20-dic-2026. **No se implementó nada**: este documento es el insumo para decidir.
+Análisis y recomendación pedidos por el dueño el 20-dic-2026. Este documento fue el insumo de la decisión.
+
+> **Decisión del dueño (20-dic-2026): opción (a), DEV permanente en el mismo servidor, visible solo por la VPN (Tailscale), con datos de prueba.** La puesta en marcha está en `README.md`, «Entorno de ensayo (staging)». La recomendación original de este análisis era la opción (b); lo que sigue se conserva como estaba escrito.
 
 Cada dato dice de dónde sale: **leído** (código o doc del repo, con su ruta), **ejecutado** (lo corrí en esta sesión), **estimado** (cuenta mía a partir de lo leído) o **no verificado** (hace falta la PC servidor real).
 

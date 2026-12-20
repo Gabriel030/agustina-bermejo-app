@@ -20,7 +20,7 @@ Es un recorrido lineal; el detalle de cada tema está en [README.md](README.md) 
 
 > **Decisión del dueño (18-dic): la PC servidor es PRODUCCIÓN REAL, con base vacía.** No hay perfil `demo`, ni seed, ni usuarios `.demo`:
 > el compose de producción fija `SPRING_PROFILES_ACTIVE: prod` y no hay forma de sembrar datos de prueba desde ahí. No usar `docs/context/test-users.md`,
-> ni el entorno de ensayo (`deploy/staging/`), ni variables `STAGING_*`. Todo dato que se cargue es real: la copia de seguridad del paso 4 va **antes**.
+> ni el entorno de ensayo (`deploy/staging/`), ni variables `STAGING_*` **en el despliegue de producción**. El DEV (20-dic, #2527) es un despliegue aparte, con su carpeta, su `.env.staging` y visible solo por la VPN: ver el runbook, «Entorno de ensayo (staging)». Todo dato que se cargue es real: la copia de seguridad del paso 4 va **antes**.
 
 ## 0. Qué se valida antes de ir (lo hace quien prepara la instalación)
 
