@@ -262,6 +262,11 @@ public class PersonImportDefinition implements ImportEntityDefinition {
                 EmailAddress.of(guardianEmail);
             } catch (RuntimeException e) {
                 errors.add(error("guardianEmail", "GUARDIAN_EMAIL_INVALID", "El correo del responsable no es válido"));
+                return;
+            }
+            if (guardianEmail.equalsIgnoreCase(text(payload, "email"))) {
+                errors.add(error("email", "STUDENT_EMAIL_SAME_AS_GUARDIAN",
+                        "El correo del alumno no puede ser el mismo que el de su responsable"));
             }
         }
     }
