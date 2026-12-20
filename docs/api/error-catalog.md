@@ -210,6 +210,8 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `MAX_EXAM_ATTEMPTS_EXCEEDED` | no | `MaxExamAttemptsExceededException` | evaluation |
 | `MFA_CODE_REJECTED` | no | `MfaCodeRejectedException` | identity |
 | `MINOR_GUARDIAN_REQUIRED` | no | `MinorGuardianRequiredException` | identity |
+| `MONTHLY_RUN_CANCELLATION_NOT_CONFIRMED` | no | `MonthlyRunCancellationNotConfirmedException` | billing |
+| `MONTHLY_RUN_CANCELLATION_REASON_INVALID` | no | `MonthlyRunCancellationReasonInvalidException` | billing |
 | `NEGATIVE_ADJUSTMENT_AMOUNT` | no | `NegativeAdjustmentAmountException` | shared |
 | `NEGATIVE_MONEY_AMOUNT` | no | `NegativeMoneyAmountException` | shared |
 | `NOT_ELIGIBLE_FOR_GRADUATION` | no | `NotEligibleForGraduationException` | graduation |
@@ -386,6 +388,7 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `MIRROR_PAYER_STUDENT_NOT_FOUND` | no | `MirrorPayerStudentNotFoundException` | billing |
 | `MONTHLY_INVOICE_RUN_ITEM_NOT_FOUND` | no | `MonthlyInvoiceRunItemNotFoundException` | billing |
 | `MONTHLY_INVOICE_RUN_NOT_FOUND` | no | `MonthlyInvoiceRunNotFoundException` | billing |
+| `MONTHLY_RUN_CANCELLATION_PREVIEW_NOT_FOUND` | no | `MonthlyRunCancellationPreviewNotFoundException` | billing |
 | `NEWS_ITEM_NOT_FOUND` | no | `NewsItemNotFoundException` | announcement |
 | `NIGHTLY_BILLING_RUN_NOT_FOUND` | no | `NightlyBillingRunNotFoundException` | billing |
 | `NOTIFICATION_DELIVERY_NOT_FOUND` | no | `NotificationDeliveryNotFoundException` | notification |
@@ -693,6 +696,9 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `MIRROR_PAYER_ALREADY_MARKED` | no | `MirrorPayerAlreadyMarkedException` | billing |
 | `MONTHLY_INVOICE_RUN_ALREADY_EXISTS` | no | `MonthlyInvoiceRunAlreadyExistsException` | billing |
 | `MONTHLY_INVOICE_RUN_NOT_AWAITING_REVIEW` | no | `MonthlyInvoiceRunNotAwaitingReviewException` | billing |
+| `MONTHLY_RUN_CANCELLATION_NOT_ALLOWED` | no | `MonthlyRunCancellationNotAllowedException` | billing |
+| `MONTHLY_RUN_CANCELLATION_PREVIEW_EXPIRED` | no | `MonthlyRunCancellationPreviewExpiredException` | billing |
+| `MONTHLY_RUN_CANCELLATION_PREVIEW_STALE` | no | `MonthlyRunCancellationPreviewStaleException` | billing |
 | `NIGHTLY_BILLING_NOT_COMPLETED` | no | `NightlyBillingNotCompletedException` | billing |
 | `NOT_REGULAR` | no | `NotRegularException` | graduation |
 | `NO_ACTIVE_PAYMENT_PLAN` | no | `NoActivePaymentPlanException` | billing |
@@ -1210,6 +1216,8 @@ Se asume idempotentes por contrato HTTP los PUT y DELETE. Los POST y PATCH de ab
 | POST | `/message-templates/render-preview` | `MessageTemplateController#renderTemplatePreview` |
 | POST | `/monthly-invoice-runs/manual-issuances` | `ManualMonthlyInvoiceIssuanceController#issueMonthlyInvoicesManually` |
 | POST | `/monthly-invoice-runs/simulations` | `MonthlyInvoiceSimulationController#simulateMonthlyInvoices` |
+| POST | `/monthly-invoice-runs/{monthlyRunId}/cancellation-previews` | `MonthlyRunCancellationController#preview` |
+| POST | `/monthly-invoice-runs/{monthlyRunId}/cancellations` | `MonthlyRunCancellationController#cancel` |
 | POST | `/monthly-invoice-runs/{monthlyRunId}/draft-invoices/discards` | `MonthlyInvoiceRunController#discardDraftInvoices` |
 | POST | `/monthly-invoice-runs/{monthlyRunId}/items/{itemId}/retries` | `MonthlyInvoiceRunController#retryItem` |
 | POST | `/news-items` | `NewsItemController#create` |
