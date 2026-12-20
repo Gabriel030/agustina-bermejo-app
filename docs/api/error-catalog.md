@@ -86,6 +86,7 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `CLASS_ON_HOLIDAY` | no | `ClassOnHolidayException` | attendance |
 | `CLASS_ON_WEEKEND` | no | `ClassOnWeekendException` | attendance |
 | `COHORT_RESPONSIBLE_REQUIRED` | no | `CohortResponsibleRequiredException` | identity |
+| `COLLECTION_SORT_INVALID` | no | `CollectionSortInvalidException` | crm |
 | `CONSENT_CATEGORY_NOT_OPTIONAL` | no | `ConsentCategoryNotOptionalException` | notification |
 | `CONSENT_CATEGORY_REPEATED` | no | `ConsentCategoryRepeatedException` | notification |
 | `CONSENT_SOURCE_NOT_ACCEPTED` | no | `ConsentSourceNotAcceptedException` | notification |
@@ -219,6 +220,8 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `ORGANISM_KIND_REQUIRED` | no | `OrganismKindRequiredException` | graduation |
 | `ORGANISM_REFERENCE_INVALID` | no | `OrganismReferenceInvalidException` | graduation |
 | `PAYMENT_DATE_IN_FUTURE` | no | `PaymentDateInFutureException` | billing |
+| `PAYMENT_PROMISE_AMOUNT_INVALID` | no | `PaymentPromiseAmountInvalidException` | crm |
+| `PAYMENT_PROMISE_DATE_IN_PAST` | no | `PaymentPromiseDateInPastException` | crm |
 | `PAYMENT_REJECTION_REASON_REQUIRED` | no | `PaymentRejectionReasonRequiredException` | billing |
 | `PAYMENT_REJECTION_REASON_TOO_LONG` | no | `PaymentRejectionReasonTooLongException` | billing |
 | `PAYMENT_REVIEW_NOTE_TOO_LONG` | no | `PaymentReviewNoteTooLongException` | billing |
@@ -333,6 +336,7 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `CLOSURE_EXCEPTION_NOT_FOUND` | no | `ClosureExceptionNotFoundException` | evaluation |
 | `CLOSURE_NOT_FOUND` | no | `ClosureNotFoundException` | evaluation |
 | `CLOSURE_STUDENT_NOT_FOUND` | no | `ClosureStudentNotFoundException` | evaluation |
+| `COLLECTION_TASK_NOT_FOUND` | no | `CollectionTaskNotFoundException` | enrollment |
 | `CONFIGURATION_VERSION_NOT_FOUND` | no | `ConfigurationVersionNotFoundException` | billing |
 | `COREQUISITE_NOT_FOUND` | no | `CorequisiteNotFoundException` | academicstructure |
 | `COURSE_ENROLLMENT_NOT_FOUND` | no | `CourseEnrollmentNotFoundException` | enrollment |
@@ -505,6 +509,8 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `CLOSURE_SNAPSHOT_NOT_RECALCULABLE` | no | `ClosureSnapshotNotRecalculableException` | evaluation |
 | `COHORT_ADMISSION_WINDOW_CLOSED` | no | `CohortAdmissionWindowClosedException` | enrollment |
 | `COHORT_PROMOTION_ALREADY_ACQUIRED` | no | `CohortPromotionAlreadyAcquiredException` | billing |
+| `COLLECTION_CASE_ALREADY_ASSIGNED` | no | `CollectionCaseAlreadyAssignedException` | crm |
+| `COLLECTION_CASE_STALE` | no | `CollectionCaseStaleException` | crm |
 | `CONCURRENT_REGULAR_CERTIFICATE_ISSUE` | no | `ConcurrentRegularCertificateIssueException` | graduation |
 | `COREQUISITE_ALREADY_EXISTS` | no | `CorequisiteAlreadyExistsException` | academicstructure |
 | `COURSE_ADMISSION_ALREADY_CHARGED` | no | `CourseAdmissionAlreadyChargedException` | enrollment |
@@ -858,6 +864,7 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `CLASS_HOUR_MINUTES_REQUIRED` | no | `ClassHourMinutesRequiredException` | academicstructure |
 | `CLASS_SESSION_OBSERVATIONS_TOO_LONG` | no | `ClassSessionObservationsTooLongException` | attendance |
 | `CLASS_SESSION_TOPIC_TOO_LONG` | no | `ClassSessionTopicTooLongException` | attendance |
+| `COLLECTION_ASSIGNEE_NOT_ELIGIBLE` | no | `CollectionAssigneeNotEligibleException` | crm |
 | `DISCOUNT_BUDGET_CURRENCY_MISMATCH` | no | `DiscountBudgetCurrencyMismatchException` | crm |
 | `DISCOUNT_BUDGET_ENTRY_AMOUNT_INVALID` | no | `DiscountBudgetEntryAmountInvalidException` | crm |
 | `DISCOUNT_BUDGET_LIMIT_INVALID` | no | `DiscountBudgetLimitInvalidException` | crm |
@@ -956,6 +963,7 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `EXTERNAL_SERVICE_UNAVAILABLE` | sí | `BulkheadFullException` | shared |
 | `EXTERNAL_SERVICE_UNAVAILABLE` | sí | `CalendarProviderUnavailableException` | academicrecord |
 | `EXTERNAL_SERVICE_UNAVAILABLE` | sí | `CircuitOpenException` | shared |
+| `EXTERNAL_SERVICE_UNAVAILABLE` | sí | `MailHourlyLimitExceededException` | shared |
 
 ## Idempotencia de las escrituras
 
@@ -1061,6 +1069,10 @@ Se asume idempotentes por contrato HTTP los PUT y DELETE. Los POST y PATCH de ab
 | POST | `/classrooms/{id}/reactivate` | `ClassroomController#reactivate` |
 | PATCH | `/cohorts/{id}/entry-fee-discount` | `ProgramYearBillingTemplateController#updateEntryFeeDiscount` |
 | POST | `/cohorts/{id}/open` | `ProgramCohortController#openProgramCohort` |
+| POST | `/collection-cases/{studentId}/contacts` | `CollectionCaseController#registerCollectionContact` |
+| POST | `/collection-cases/{studentId}/take` | `CollectionCaseController#takeCollectionCase` |
+| POST | `/collection-cases/{studentId}/tasks` | `CollectionCaseController#createCollectionTask` |
+| POST | `/collection-cases/{studentId}/tasks/{taskId}/complete` | `CollectionCaseController#completeCollectionTask` |
 | POST | `/collection-reminders/impact` | `CollectionReminderImpactController#getImpact` |
 | POST | `/course-enrollments/{id}/payment-plan` | `PaymentPlanSelectionController#selectForCourse` |
 | POST | `/course-enrollments/{id}/student-discounts` | `StudentDiscountController#grantForCourseEnrollment` |
