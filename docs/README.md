@@ -21,6 +21,7 @@ Punto de entrada: [README.md](../README.md) (qué es, cómo levantarlo) y [CLAUD
 | [testing.md](context/testing.md) | Mapa de herramientas de test y criterio de qué test escribir | vigente |
 | [debugging.md](context/debugging.md) | Correr todo local y resolver arranques fallidos | vigente |
 | [ci-costos.md](context/ci-costos.md) | Minutos facturables del CI por job, fórmula mensual y tope de gasto | vigente |
+| [runner-propio.md](context/runner-propio.md) | Runner propio de Actions con la variable `CI_RUNNER`: requisitos, instalación y seguridad | vigente |
 | [workflow.md](context/workflow.md) | Git, CI local, commits, PRs, migraciones y backport | vigente |
 | [test-users.md](context/test-users.md) | Usuarios de prueba y con cuál probar cada flujo | vigente |
 | [specs.md](context/specs.md) | Dónde viven las specs y el roadmap (Obsidian) | vigente |
@@ -68,6 +69,12 @@ Punto de entrada: [README.md](../README.md) (qué es, cómo levantarlo) y [CLAUD
 | [progress/22-9d2.md](cell/progress/22-9d2.md) | Estado de T22.9d-2 (attendance: cargar asistencia y cancelar clase al compositor) | vigente |
 | [progress/22-9d1.md](cell/progress/22-9d1.md) | Estado de la subtarea T22.9d-1 (attendance: pedidos de cambio y justificaciones al compositor) | vigente |
 
+## Specs (`docs/specs/`)
+
+| Documento | Para qué | Estado |
+|---|---|---|
+| [e64-cohortes-resoluciones.md](specs/e64-cohortes-resoluciones.md) | E64: resoluciones, cohortes con egreso esperado, mapeo de materias entre planes y pase automático de alumnos (spec, sin código) | borrador |
+
 ## Release (`docs/release/`)
 
 | Documento | Para qué | Estado |
@@ -78,6 +85,8 @@ Punto de entrada: [README.md](../README.md) (qué es, cómo levantarlo) y [CLAUD
 | [deploy/README.md](deploy/README.md) | Runbook de despliegue de producción: primer despliegue, actualización con migraciones, rollback, secretos y logs | vigente |
 | [deploy/dossier-instalacion-pc-servidor.md](deploy/dossier-instalacion-pc-servidor.md) | Checklist de instalación en la PC servidor (producción real, red local o dominio, Brevo, instalación sin tag, primer Director, copia y restauración de prueba, rollback), con cada comando marcado verificado o no verificado | vigente |
 | [deploy/local-con-dominio-y-seed.md](deploy/local-con-dominio-y-seed.md) | Runbook para levantar local con dominio (`escuela.localhost`) y datos demo sembrados: variables, Flyway V1 a V484, seed, qué se ejecutó y qué no, y qué depende de Gabriel | vigente |
+| [deploy/analisis-entorno-dev.md](deploy/analisis-entorno-dev.md) | Análisis de un entorno DEV/staging en el mismo servidor (E63): qué se prueba hoy, recursos y aislamiento, comparación de cuatro opciones, recomendación y plan; pendiente de decisión del dueño | vigente |
+| [importacion/datos-alumno-csv.md](importacion/datos-alumno-csv.md) | Datos de alumno para importar por CSV (E63-A): columnas, validaciones, login, alumnos sin mail, límites, hoja para la secretaría, brecha con E61 y plan de carga | vigente |
 | [security/plan-produccion.md](security/plan-produccion.md) | Seguridad de producción (Épica 29, bloque G): diagnóstico de sesión, CSP, auditoría y matriz de autorización; planes de cookie HttpOnly, CSP con nonce y audit log | vigente |
 | [security/csp-estilos-inventario.md](security/csp-estilos-inventario.md) | Inventario de estilos inline para una CSP estricta (#919): política actual del Caddyfile, orígenes de `style` con conteos reproducibles, qué librerías inyectan `<style>` y propuesta de etapas | vigente |
 | [security/audit-2026-11-03-status.md](security/audit-2026-11-03-status.md) | Estado de los hallazgos de la auditoría del 3-nov-2026: 12 cerrados y 4 abiertos (parciales) | vigente |
