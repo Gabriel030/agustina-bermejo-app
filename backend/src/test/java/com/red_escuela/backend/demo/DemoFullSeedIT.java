@@ -34,7 +34,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @ActiveProfiles({"test", "demo"})
-@TestPropertySource(properties = {"demo.dataset=full", "demo.seed.enabled=false"})
+@TestPropertySource(properties = {"demo.dataset=full", "demo.seed.enabled=false", "demo.clock.anchor-date=2026-12-10"})
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 @NightlyTest(reason = "Seeds the full demo dataset (the default of the demo profile) through the real HTTP API; guards demo data only, not product behavior")
 @SlowTest(reason = "Seeds the full demo academic base through the real HTTP API of a started application")

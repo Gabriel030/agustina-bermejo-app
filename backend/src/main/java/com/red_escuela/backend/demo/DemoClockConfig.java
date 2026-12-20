@@ -7,6 +7,7 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Primary;
 import org.springframework.context.annotation.Profile;
 
+import java.time.LocalDate;
 import java.time.ZoneId;
 
 @Configuration
@@ -15,8 +16,11 @@ class DemoClockConfig {
 
     @Bean
     @Primary
-    DemoClock demoClock(@Value("${app.timezone}") String timezone) {
+    DemoClock demoClock(@Value("${app.timezone}") String timezone, @Value("${demo.clock.anchor-date:}") String anchorDate) {
         DemoClock clock = new DemoClock(ZoneId.of(timezone));
+        if (!anchorDate.isBlank()) {
+            clock.anchorTo(LocalDate.parse(anchorDate));
+        }
         ApplicationTime.useClock(clock);
         return clock;
     }

@@ -10,6 +10,7 @@ public class DemoClock extends Clock {
 
     private final ZoneId zone;
     private volatile Instant fixedInstant;
+    private volatile Instant anchorInstant;
 
     public DemoClock(ZoneId zone) {
         this.zone = zone;
@@ -23,8 +24,13 @@ public class DemoClock extends Clock {
         this.fixedInstant = dateTime.atZone(zone).toInstant();
     }
 
+    public void anchorTo(LocalDate date) {
+        this.anchorInstant = date.atTime(12, 0).atZone(zone).toInstant();
+        this.fixedInstant = anchorInstant;
+    }
+
     public void backToPresent() {
-        this.fixedInstant = null;
+        this.fixedInstant = anchorInstant;
     }
 
     @Override
@@ -36,6 +42,7 @@ public class DemoClock extends Clock {
     public Clock withZone(ZoneId newZone) {
         DemoClock copy = new DemoClock(newZone);
         copy.fixedInstant = fixedInstant;
+        copy.anchorInstant = anchorInstant;
         return copy;
     }
 
