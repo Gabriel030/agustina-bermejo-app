@@ -32,8 +32,8 @@ public class DemoEducationalSeedRunner implements ApplicationRunner {
     public static final String PROGRAM_NAME = "Tecnicatura en Gestión Cultural (Demo)";
     public static final String GRADUATING_PROGRAM_NAME = "Tecnicatura en Producción Escénica (Demo)";
     public static final String COURSE_NAME = "Taller de Fotografía Digital (Demo)";
-    private static final int TERM_YEAR = 2026;
-    public static final String TERM_DESCRIPTION = "Ciclo lectivo 2026 (Demo)";
+    public static final String TERM_DESCRIPTION_PREFIX = "Ciclo lectivo ";
+    public static final String TERM_DESCRIPTION_SUFFIX = " (Demo)";
 
     private static final Logger log = LoggerFactory.getLogger(DemoEducationalSeedRunner.class);
     private static final String ADMIN = "administrativo.demo";
@@ -96,7 +96,7 @@ public class DemoEducationalSeedRunner implements ApplicationRunner {
         limitAbsencesOfSection(sectionIds.get(1));
         enrollGraduatingStudent(api, termId, schemeId, instructorId);
         seedLooseCourse(api, termId, schemeId, instructorId);
-        log.info("Seed demo educativo creado: carrera={}, ciclo={}, curso={}", PROGRAM_NAME, TERM_DESCRIPTION, COURSE_NAME);
+        log.info("Seed demo educativo creado: carrera={}, ciclo={}, curso={}", PROGRAM_NAME, termDescription(), COURSE_NAME);
     }
 
     private boolean alreadySeeded(DemoApiClient api) {
@@ -158,22 +158,39 @@ public class DemoEducationalSeedRunner implements ApplicationRunner {
         return api.post(DIRECTOR, "/evaluation-schemes", scheme).get("id").asLong();
     }
 
+    private static int termYear() {
+        return ApplicationTime.today().getYear();
+    }
+
+    public static String termDescription() {
+        return TERM_DESCRIPTION_PREFIX + termYear() + TERM_DESCRIPTION_SUFFIX;
+    }
+
+    private static String termDate(int month, int day) {
+        return termDay(month, day) + "T00:00:00";
+    }
+
+    private static String termDay(int month, int day) {
+        return LocalDate.of(termYear(), month, day).toString();
+    }
+
     long createOpenTerm(DemoApiClient api) {
+        int termYear = termYear();
         for (JsonNode existing : api.get(ADMIN, "/terms")) {
-            if (TERM_YEAR == existing.path("year").asInt(0) && "ANNUAL".equals(existing.path("type").asString(""))
+            if (termYear == existing.path("year").asInt(0) && "ANNUAL".equals(existing.path("type").asString(""))
                     && "ACTIVE".equals(existing.path("status").asString(""))) {
-                log.info("Seed demo educativo reutiliza el ciclo activo {} {} existente (id={})", TERM_YEAR, "ANNUAL", existing.get("id").asLong());
+                log.info("Seed demo educativo reutiliza el ciclo activo {} {} existente (id={})", termYear, "ANNUAL", existing.get("id").asLong());
                 return existing.get("id").asLong();
             }
         }
         Map<String, Object> term = new LinkedHashMap<>();
-        term.put("year", TERM_YEAR);
-        term.put("description", TERM_DESCRIPTION);
+        term.put("year", termYear);
+        term.put("description", termDescription());
         term.put("type", "ANNUAL");
-        term.put("startDate", "2026-03-01T00:00:00");
-        term.put("endDate", "2026-12-20T00:00:00");
-        term.put("enrollmentStart", "2026-01-01T00:00:00");
-        term.put("enrollmentEnd", "2026-12-20T00:00:00");
+        term.put("startDate", termDate(3, 1));
+        term.put("endDate", termDate(12, 31));
+        term.put("enrollmentStart", termDate(1, 1));
+        term.put("enrollmentEnd", termDate(12, 31));
         long termId = api.post(ADMIN, "/terms", term).get("id").asLong();
         api.post(ADMIN, "/terms/" + termId + "/enrollment/open", null);
         return termId;
@@ -235,7 +252,7 @@ public class DemoEducationalSeedRunner implements ApplicationRunner {
         long templateId = api.post(DIRECTOR, "/programs/" + programId + "/year-billing-templates", Map.of("termId", termId)).get("id").asLong();
         long preceptorId = jdbcTemplate.queryForObject("select id from person where username = 'preceptor.demo'", Long.class);
         long cohortId = api.post(ADMIN, "/year-billing-templates/" + templateId + "/cohorts",
-                Map.of("intake", "FIRST", "admissionStart", "2020-01-01", "admissionEnd", "2099-12-31", "cursadaStart", "2026-03-01",
+                Map.of("intake", "FIRST", "admissionStart", "2020-01-01", "admissionEnd", "2099-12-31", "cursadaStart", termDay(3, 1),
                         "responsiblePreceptorIds", List.of(preceptorId))).get("id").asLong();
         jdbcTemplate.update("update program_cohort set opened_at = now() where id = ?", cohortId);
         return cohortId;
@@ -251,7 +268,7 @@ public class DemoEducationalSeedRunner implements ApplicationRunner {
         for (int index = 0; index < sectionEnrollmentIds.size(); index++) {
             recordAttendance(api, sectionIds.get(index), sectionEnrollmentIds.get(index));
         }
-        api.post(TEACHER, "/section-enrollments/" + sectionEnrollmentIds.get(0) + "/grade-items", Map.of("type", "EXAM", "sequenceNumber", 1, "date", "2026-04-15T00:00:00", "score", 7));
+        api.post(TEACHER, "/section-enrollments/" + sectionEnrollmentIds.get(0) + "/grade-items", Map.of("type", "EXAM", "sequenceNumber", 1, "date", termDate(4, 15), "score", 7));
         justifyFirstAbsence(api, sectionEnrollmentIds.get(0));
     }
 
@@ -305,8 +322,8 @@ public class DemoEducationalSeedRunner implements ApplicationRunner {
     }
 
     private void loadApprovingGrades(DemoApiClient api, String gradeItemsPath, String publishPath, FinalExamBoard board) {
-        api.post(TEACHER, gradeItemsPath, Map.of("type", "EXAM", "sequenceNumber", 1, "date", "2026-06-10T00:00:00", "score", 7));
-        api.post(TEACHER, gradeItemsPath, Map.of("type", "EXAM", "sequenceNumber", 2, "date", "2026-08-12T00:00:00", "score", 8));
+        api.post(TEACHER, gradeItemsPath, Map.of("type", "EXAM", "sequenceNumber", 1, "date", termDate(6, 10), "score", 7));
+        api.post(TEACHER, gradeItemsPath, Map.of("type", "EXAM", "sequenceNumber", 2, "date", termDate(8, 12), "score", 8));
         api.post(TEACHER, publishPath, Map.of("gradeType", "EXAM", "sequenceNumber", 1));
         api.post(TEACHER, publishPath, Map.of("gradeType", "EXAM", "sequenceNumber", 2));
         api.post(TEACHER, gradeItemsPath, Map.of("type", "FINAL", "date", finalExamDate(api), "score", 8,
