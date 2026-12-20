@@ -9,7 +9,7 @@ Estado del código: `origin/develop` @ `83bddc67` (20-dic-2026). Todo lo que sig
 - **El login hoy sale de una «oleada de invitaciones»** (módulo `notification/invitation`): un paso aparte, manual, que manda un mail con un link de activación de un solo uso que vence a los 7 días (`identity/api/ActivationTokenIssuer.java:59`, `application.properties:65`); la persona elige su contraseña. **No es** el flujo de E61 (contraseña temporal + cambio obligatorio): eso es lo que implementa la sesión `e61-credenciales` (issue #2525) y todavía está en 0 % (comentario `REPORTE-TABLERO` del #2525).
 - **El mail es el dato crítico**: es obligatorio, único y es la única llave de contacto para el login. Un alumno sin mail **no entra al lote** (§4).
 - **Importar no se puede si facturación no está en `OFF`** (`dataimport/specialist/ImportBatchProgressRecorder.java:58`). El valor por defecto al aprovisionar es `OFF` (`application.properties:261`), pero hay que **confirmarlo en el servidor** antes de la carga (§9.2).
-- **No abrí PR de código**: el único hueco real está en la oleada de invitaciones y depende del contrato de E61 (§9.1). Este documento va como PR de documentación.
+- **Único cambio de código (20-dic):** se rechaza al importar el mail del alumno igual al de su responsable (§10). La entrega de credenciales queda para E61 (§9.1).
 
 ## 2. Qué acepta hoy el importador de personas
 
@@ -38,7 +38,7 @@ Fuente: `dataimport/importer/PersonImportDefinition.java` (PID en adelante). La 
 | `withdrawalDate` | No (alumnos) | `2023-12-01` | Fecha real, no futura, no anterior a `registeredAt` (PID:225-235). Con baja la persona queda `INACTIVE` (`HistoricalPersonRecorder.java:109-111`) | `student.withdrawn_at` |
 | `guardianFirstName`, `guardianLastName`, `guardianDni`, `guardianRelationship`, `guardianPhone` | **Sí si el alumno es menor de 18** | `Claudia`, `Gómez`, `18765432`, `Madre`, `3514445566` | Falta cualquiera → `GUARDIAN_REQUIRED_FOR_MINOR` (PID:238-243). Mayoría de edad = 18 (`identity/policy/LegalAge.java:7`) | responsable en `student` |
 | `guardianDocumentType` | No | `DNI` | Solo se acepta `DNI` (PID:251-254) | — |
-| `guardianEmail` | No | `claudia.gomez@ejemplo.com` | Si viene, formato válido (PID:259-266). **Ojo**: si es igual al mail del alumno, a ese alumno **no se le manda la invitación** (`SHARED_EMAIL`, §3) | responsable en `student` |
+| `guardianEmail` | No | `claudia.gomez@ejemplo.com` | Si viene, formato válido (PID:259-266). **Ojo**: si es igual al mail del alumno, la fila se rechaza (`STUDENT_EMAIL_SAME_AS_GUARDIAN`, §10) | responsable en `student` |
 | `emergencyContactFirstName`, `emergencyContactLastName`, `emergencyContactRelationship`, `emergencyContactPhone` | **Sí si el alumno es menor de 18** | `Marcos`, `Fernández`, `Hermano`, `3519876543` | Falta cualquiera → `EMERGENCY_CONTACT_REQUIRED_FOR_MINOR` (PID:244-247) | contacto de emergencia |
 
 Reglas generales de texto: se recortan espacios y se colapsan los espacios repetidos (`ImportValueParser.java:16-21`); todo texto de 255 caracteres como máximo y teléfonos de 30 (PID:209-215).
@@ -93,7 +93,7 @@ Opciones, con mi recomendación:
 
 | Opción | Consecuencia |
 |---|---|
-| **A. La secretaría consigue un mail para cada alumno antes de cargar** (recomendada) | El login y la recuperación de contraseña funcionan. Se cargan todos de una sola vez. El mail puede ser de un familiar **si no es el mismo que el del responsable** (sino queda `SHARED_EMAIL`). |
+| **A. La secretaría consigue un mail para cada alumno antes de cargar** (recomendada) | El login y la recuperación de contraseña funcionan. Se cargan todos de una sola vez. El mail puede ser de un familiar **si no es el mismo que el del responsable** (sino la fila se rechaza). |
 | B. Cargar primero a los que tienen mail y dejar la lista de pendientes en un Excel aparte | Es lo que hace el sistema hoy sin cambios. Los pendientes se dan de alta de a uno con «Nuevo alumno» cuando consigan mail. |
 | C. Inventar mails (`dni@instituto…`) | **No recomendado**: mandaría credenciales a una casilla que nadie lee, y es una regla de privacidad y de seguridad del dueño (no la tomo yo). |
 
@@ -200,10 +200,10 @@ El importador **no necesita cambios de columnas** para E61: ya trae mail, DNI, r
 |---|---|---|
 | Ninguno en columnas ni validaciones del CSV | `dataimport` | 0 |
 | Cambiar la fuente del acceso de la oleada: `InvitationActivationTokenRequester` y `ActivationInvitationEmailFactory` pasan a usar el emisor de E61 en vez de `ActivationTokenIssuer` (mantener el link `/activar` para quienes ya tienen invitación) | `notification/invitation` | ~0,5-1 día (S): 2 clases y los tests de la oleada |
-| Opcional (decisión del dueño): validar al **importar** que `email` ≠ `guardianEmail` para no descubrir el `SHARED_EMAIL` recién al enviar. Endurece lo que hoy pasa | `PersonImportDefinition.validateGuardianDocument` | ~2 h (XS); no lo hice porque cambia qué filas se aceptan |
+| Validar al **importar** que `email` ≠ `guardianEmail` (decidido el 20-dic, ver §10) | `PersonImportDefinition.validateGuardianDocument` | Hecho (XS) |
 | Opcional: subir `BROADCAST_BREVO_DAILY_LIMIT` si el proveedor lo permite | variable de entorno | 0 de código |
 
-Decisión que tomé: **no abrí PR de código**. El hueco depende de un contrato que todavía no existe (E61 en 0 %), y un PR mío sobre `notification/invitation` chocaría con el suyo.
+Decisión: no se toca `notification/invitation` desde E63; eso lo resuelve E61.
 
 ### 9.2 Plan de carga real
 
@@ -250,20 +250,7 @@ Carreras, materias, plan y correlativas son estructura y **se conservan aunque s
 - Antes de invitar: la oleada informa cuántos quedan excluidos por `NO_EMAIL`, `SHARED_EMAIL` o `NOT_ELIGIBLE`: **revisar esa lista** (descargable con `GET /invitation-waves/{id}/report.csv`).
 - Después de invitar: seguir la oleada (enviados, fallidos, rebotes), reintentar fallidos y repartir en días según el tope de 300 mails.
 
-## 10. Preguntas abiertas (para el dueño)
+## 10. Decisiones del dueño (20-dic-2026)
 
-```text
-Contexto: ~N alumnos sin mail no pueden entrar al lote ni al alta manual.
-Pregunta: ¿qué se hace con los alumnos sin mail?
-Opciones: A) la secretaría consigue un mail propio de cada alumno antes de cargar; B) cargar solo los que tienen y dar de alta el resto a mano después.
-Recomiendo: A, porque el login y la recuperación de contraseña dependen del mail (PersonImportDefinition.java:199, ActivationTokenIssuer.java:46-49) y inventar mails mandaría credenciales a casillas ajenas.
-Mientras tanto: documenté ambas rutas y la hoja de la secretaría pide el mail como dato obligatorio.
-```
-
-```text
-Contexto: si el mail del alumno es igual al del responsable, la invitación se excluye (SHARED_EMAIL).
-Pregunta: ¿se rechaza esa fila al importar o se acepta y se descubre al invitar?
-Opciones: A) rechazar al importar (cambio XS en PersonImportDefinition); B) dejarlo como está.
-Recomiendo: A, porque evita descubrir el problema el día del envío; pero endurece la validación y es decisión del dueño.
-Mientras tanto: no lo implementé; la hoja de la secretaría ya lo advierte.
-```
+- **Alumnos sin mail: no se cargan.** El mail es obligatorio y único (opción A); la secretaría tiene que conseguirlo antes de cargar. No se inventan mails.
+- **Mail del alumno igual al de su responsable: se rechaza al importar** con el código `STUDENT_EMAIL_SAME_AS_GUARDIAN` (columna `email`), en vez de descubrirlo recién al enviar la invitación (`SHARED_EMAIL`). Está implementado en `PersonImportDefinition.validateGuardianDocument`.
