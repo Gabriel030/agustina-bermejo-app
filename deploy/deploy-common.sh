@@ -12,8 +12,20 @@ say() { echo "$*"; }
 warn() { echo "AVISO: $*" >&2; }
 die() { echo "ERROR: $*" >&2; exit 1; }
 
+compose_flags() {
+  local file out=""
+  for file in $COMPOSE_FILE; do
+    out="${out:+$out }-f $(printf '%q' "$file")"
+  done
+  printf '%s' "$out"
+}
+
 compose() {
-  docker compose --env-file "$ENV_FILE" -f "$COMPOSE_FILE" "$@"
+  local args=() file
+  for file in $COMPOSE_FILE; do
+    args+=(-f "$file")
+  done
+  docker compose --env-file "$ENV_FILE" "${args[@]}" "$@"
 }
 
 run_step() {
@@ -51,8 +63,8 @@ set_env_version() {
 }
 
 db_version_command() {
-  printf 'echo %q | docker compose --env-file %q -f %q exec -T postgres sh -c %q' \
-    "$DB_VERSION_SQL" "$ENV_FILE" "$COMPOSE_FILE" \
+  printf 'echo %q | docker compose --env-file %q %s exec -T postgres sh -c %q' \
+    "$DB_VERSION_SQL" "$ENV_FILE" "$(compose_flags)" \
     'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -Atq'
 }
 
@@ -73,7 +85,10 @@ check_docker() {
 
 check_env_file() {
   [ -f "$ENV_FILE" ] || die "No existe el archivo de entorno $ENV_FILE."
-  [ -f "$COMPOSE_FILE" ] || die "No existe $COMPOSE_FILE (correr el script desde el checkout del repo)."
+  local file
+  for file in $COMPOSE_FILE; do
+    [ -f "$file" ] || die "No existe $file (correr el script desde el checkout del repo)."
+  done
 }
 
 absolute_path() {
@@ -224,10 +239,10 @@ Para volver atrás (se pierde lo cargado desde la copia), ejecutar:
 
 o, a mano (runbook «Rollback», con migraciones nuevas):
 
-  docker compose --env-file $ENV_FILE -f $COMPOSE_FILE stop caddy backend
-  docker compose --env-file $ENV_FILE -f $COMPOSE_FILE exec -T postgres sh -c 'dropdb -U "\$POSTGRES_USER" --force "\$POSTGRES_DB" && createdb -U "\$POSTGRES_USER" "\$POSTGRES_DB"'
-  docker compose --env-file $ENV_FILE -f $COMPOSE_FILE exec -T postgres sh -c 'pg_restore -U "\$POSTGRES_USER" -d "\$POSTGRES_DB" --no-owner' < $backup
-  git checkout $previous && APP_VERSION=$previous docker compose --env-file $ENV_FILE -f $COMPOSE_FILE up -d --no-build
+  docker compose --env-file $ENV_FILE $(compose_flags) stop caddy backend
+  docker compose --env-file $ENV_FILE $(compose_flags) exec -T postgres sh -c 'dropdb -U "\$POSTGRES_USER" --force "\$POSTGRES_DB" && createdb -U "\$POSTGRES_USER" "\$POSTGRES_DB"'
+  docker compose --env-file $ENV_FILE $(compose_flags) exec -T postgres sh -c 'pg_restore -U "\$POSTGRES_USER" -d "\$POSTGRES_DB" --no-owner' < $backup
+  git checkout $previous && APP_VERSION=$previous docker compose --env-file $ENV_FILE $(compose_flags) up -d --no-build
 
 STEPS
 }
