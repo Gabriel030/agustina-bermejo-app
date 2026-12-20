@@ -3,7 +3,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 
 const THIRD_PARTIES = [
   { name: 'Mercado Pago', purpose: 'Cobrar cuotas', data: 'Nombre, correo, importe' },
-  { name: 'Brevo', purpose: 'Enviar correos', data: 'Nombre, correo' },
+  { name: 'DonWeb (hosting del correo institucional)', purpose: 'Enviar correos', data: 'Nombre, correo' },
   { name: 'Google', purpose: 'Ingresar con tu cuenta de Google', data: 'Correo, identificador' },
 ];
 
