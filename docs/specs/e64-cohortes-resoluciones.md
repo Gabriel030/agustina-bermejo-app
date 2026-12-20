@@ -69,7 +69,7 @@ Supuestos míos (reversibles):
 
 ## 3. Modelo de datos propuesto
 
-Migraciones nuevas: `scripts/next-migration.sh` hoy da **598**; el número se revalida con `--check` justo antes de mergear cada rebanada. Todas son aditivas (columnas nuevas nulables → backfill → `not null` con `not valid` + `validate`, como hizo `V490/V491/V495`).
+Migraciones nuevas: usan el bloque **V610–V619** reservado en el issue #2535 (tabla en 9.1); el número se revalida con `scripts/next-migration.sh --check` justo antes de mergear cada rebanada. Todas son aditivas (columnas nuevas nulables → backfill → `not null` con `not valid` + `validate`, como hizo `V490/V491/V495`).
 
 ### 3.1 `academic_resolution` (nueva)
 
@@ -325,6 +325,25 @@ Migraciones (todas con script de verificación previo en `pre-migration-checks.s
 4. **Mapeo para planes ya existentes.** Si en producción ya hay dos planes de una carrera (EXPIRED + ACTIVE), se generan los borradores de mapeo asistidos y quedan en `DRAFT`: no se publica ninguno ni se crea lote hasta que Preparación lo decida. No hay pase masivo sorpresa el día del deploy porque nada se aplica solo.
 5. **Historial inicial.** Cada inscripción activa recibe una fila `IMPORT_BACKFILL` con su plan actual (sin items), para tener «desde cuándo está en este plan».
 6. **Primer deploy sin pases.** El deploy no cambia el plan de nadie. La función de aplicar lotes sale detrás de una bandera (`app.plan-transition.apply-enabled=false`) que se prende cuando Preparación y el Director revisaron un lote de prueba en modo vista previa.
+
+### 9.1 Migraciones Flyway reservadas (bloque V610–V619, issue #2535)
+
+El bloque V610–V619 está reservado para E64 en la tabla viva del issue #2535 (`origin/develop` llega a V597 y `origin/master` a V596 al 20-dic). Los números son estrictamente crecientes y no se reutilizan; un número ya mergeado no se edita. Antes de crear cada archivo se revalida con `scripts/next-migration.sh --check <n>` y se actualiza la tabla del issue. Todas son aditivas (columna nulable → backfill → `not null`/`validate` en migración aparte, como `V490/V491/V495`).
+
+| Número | Rebanada | Contenido | Notas |
+|---|---|---|---|
+| V610 | S1 | `academic_resolution`, `curriculum_plan.resolution_id` (nulable) y backfill con resolución «sin datos» por plan | |
+| V611 | S1 | `validate`/`not null` de `resolution_id` y acciones de auditoría `RESOLUTION_CREATED`, `RESOLUTION_UPDATED` (check `ck_audit_log_action`) | |
+| V612 | S2 | `curriculum_plan_mapping` y `curriculum_plan_mapping_item`, índice único parcial de un `PUBLISHED` por par, acción `PLAN_MAPPING_PUBLISHED` | |
+| V613 | S4 | `plan_transition_batch` y `plan_transition_candidate` (estados con `SUBMITTED`/`APPROVED`, firmas) y acción `PLAN_TRANSITION_BATCH_PREVIEWED` | |
+| V614 | S5 | `enrollment_plan_transition` y `enrollment_plan_transition_item`, índice de idempotencia, backfill `IMPORT_BACKFILL` de inscripciones activas, acciones `PLAN_TRANSITION_BATCH_APPLIED`, `ENROLLMENT_PLAN_TRANSITIONED`, `PLAN_TRANSITION_POSTPONED` | |
+| V615 | S6 | Marca de exclusión posterior a una reversión en `program_enrollment` y acción `ENROLLMENT_PLAN_TRANSITION_REVERTED` | |
+| V616 | S7 | `total_months` nulable en `program` y `curriculum_plan`, backfill `total_years * 12` | |
+| V617 | S7 | `expected_graduation_on` en `program_cohort` y `program_enrollment`, backfill con R3 y P14, `validate` y acción `COHORT_EXPECTED_GRADUATION_CHANGED` | |
+| V618 | S8 | Marca de reingreso/reactivación de la inscripción (si el flujo de P1 la necesita) y su acción de auditoría | Se confirma al implementar S8; si no hace falta, se libera sin usar |
+| V619 | — | Reserva de contingencia (corrección de una migración ya mergeada, que va como migración nueva) | Sin uso previsto |
+
+**Sin migración:** S3 (lectura que conserva: `ApprovalSource.PLAN_TRANSFER` es un enum de código, no una columna), S9 (el seed es código del perfil `demo`, no Flyway) y S10 (bandera de configuración). Si hicieran falta más de 10 números, se piden comentando en #2535 antes de crear el archivo. Los PRs de otras épicas que entren a `develop` antes no cambian este bloque; si una migración de E64 llegara a `develop` con un número menor que uno ya usado, se renumera dentro del bloque.
 
 ## 10. Casos de test (con reloj controlable)
 
