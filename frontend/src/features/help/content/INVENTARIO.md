@@ -175,6 +175,7 @@ Una fila por ruta. «En menú de» indica roles donde la ruta aparece como entra
 | `crm/contactos` | preceptor, administrativo, subdirector, director | preceptor, administrativo, subdirector, director | students/crm-prospects | H |  |
 | `crm/presupuesto` | preceptor, administrativo, subdirector, director | preceptor, administrativo, subdirector, director | students/crm-budget | H |  |
 | `crm/presupuesto/:budgetId` | preceptor, administrativo, subdirector, director | — | students/crm-budget | H |  |
+| `crm/cobranza` | preceptor, administrativo, subdirector, director | administrativo, subdirector, director | students/crm-collection | E57-F | Grupo Alumnos del CRM; lista con `billing.read_overdue_contacts` |
 | `inscripciones/listas-de-espera/:kind/:id` | preceptor, administrativo, subdirector, director | — | students/waitlists | H |  |
 | `invitaciones` | administrativo, subdirector, director | administrativo, subdirector, director | notices-and-invitations/invitations | J |  |
 | `invitaciones/:waveId` | administrativo, subdirector, director | — | notices-and-invitations/invitations | J |  |

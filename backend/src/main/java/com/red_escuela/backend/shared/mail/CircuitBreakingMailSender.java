@@ -14,11 +14,17 @@ public class CircuitBreakingMailSender implements JavaMailSender {
     private final JavaMailSender delegate;
     private final CircuitBreaker breaker;
     private final Bulkhead bulkhead;
+    private final MailHourlyBudget hourlyBudget;
 
     public CircuitBreakingMailSender(JavaMailSender delegate, CircuitBreaker breaker, Bulkhead bulkhead) {
+        this(delegate, breaker, bulkhead, null);
+    }
+
+    public CircuitBreakingMailSender(JavaMailSender delegate, CircuitBreaker breaker, Bulkhead bulkhead, MailHourlyBudget hourlyBudget) {
         this.delegate = delegate;
         this.breaker = breaker;
         this.bulkhead = bulkhead;
+        this.hourlyBudget = hourlyBudget;
     }
 
     public JavaMailSender delegate() {
@@ -68,6 +74,9 @@ public class CircuitBreakingMailSender implements JavaMailSender {
     private void guarded(Runnable send) {
         Bulkhead.executeProtected(bulkhead, breaker, () -> {
             send.run();
+            if (hourlyBudget != null) {
+                hourlyBudget.recordSent();
+            }
             return null;
         }, MailCircuit::countsAsProviderFailure);
     }

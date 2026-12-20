@@ -320,6 +320,8 @@ describe('legal documents pages', () => {
     expect(screen.getByRole('heading', { level: 1, name: 'Política de privacidad' })).toBeInTheDocument();
     expect(screen.getByRole('columnheader', { name: 'Tercero' })).toBeInTheDocument();
     expect(screen.getByRole('cell', { name: 'Mercado Pago' })).toBeInTheDocument();
+    expect(screen.getByRole('cell', { name: 'DonWeb (hosting del correo institucional)' })).toBeInTheDocument();
+    expect(screen.queryByRole('cell', { name: 'Brevo' })).not.toBeInTheDocument();
     expect(await screen.findByText('Ley 25.326')).toBeInTheDocument();
   });
 });

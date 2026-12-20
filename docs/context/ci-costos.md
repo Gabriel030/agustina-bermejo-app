@@ -86,6 +86,22 @@ Con la mezcla medida (supuesto: 40 % backend 54 min, 35 % frontend 31 min, 25 % 
 
 La mezcla real hay que medirla con los primeros 15 días de facturación; el supuesto es solo para dimensionar.
 
-## Tope de gasto recomendado
+## Decisión del dueño: cero gasto en GitHub (19-dic-2026)
 
-En GitHub, Settings de la cuenta, Billing and licensing, Budgets and alerts: un presupuesto de Actions de **USD 150/mes** con alertas al 50 %, 75 % y 90 %, **sin** cortar el uso al llegar al tope durante el primer mes. Razón: USD 150 es ~1,6 veces lo esperado a 10 corridas por día con la mezcla medida (~91) y cubre 20 por día con corridas completas hasta ~USD 330 solo con aviso. Cortar el uso frena el CI del que depende master. Pasado el primer mes, bajarlo a 1,3 veces el gasto real y evaluar el corte duro. Los valores son una recomendación: el dueño del repo decide.
+El dueño descartó pagar minutos de Actions. Con el repo privado y el límite de gasto en USD 0, el techo es el plan gratis: **2.000 min/mes**, y al agotarlos el CI se detiene. No hay presupuesto ni tope que configurar.
+
+| Escenario con 2.000 min/mes | Corridas completas posibles |
+|---|---|
+| Corridas completas de 95 min | ~21 al mes (menos de 1 por día) |
+| Mezcla medida de ~57 min | ~35 al mes (~1 por día) |
+| 10 corridas por día de la mezcla medida (~17.100 min/mes) | Se agotan en ~3,5 días |
+
+Con el flujo actual (decenas de corridas completas por día) el cupo no alcanza ni de cerca. Hay que elegir una de estas salidas antes de pasar el repo a privado:
+
+| Opción | Costo en GitHub | Consecuencia |
+|---|---|---|
+| Mantener el repo público hasta que haya otra salida | 0 (en repos públicos Actions es gratis) | El código queda visible; los secretos nunca van en el repo |
+| Runner propio (self-hosted) para los jobs pesados | 0 (los minutos de runners propios no se cobran) | Hay que tener una máquina, mantenerla y aislar los PR (riesgo de ejecutar código ajeno en esa máquina) |
+| PR livianos y suite completa solo al mergear a master y en release | 0 mientras entre en 2.000 min | Menos cobertura en el PR; el CI local antes del PR pasa a ser el filtro principal |
+
+Presupuesto para la tercera opción: 2.000 min = ~20 corridas completas de 95 min al mes, así que la suite completa solo puede correr en los releases (a lo sumo unas pocas por mes) y no por PR.
