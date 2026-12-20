@@ -47,6 +47,7 @@ Rutas relativas a `backend/src/main/java/com/red_escuela/backend/` salvo que se 
 | Reingreso de un alumno que se fue y vuelve | **No encontrado** | `ProgramEnrollmentStatus` tiene `ENROLLED/PAUSED/COMPLETED/WITHDRAWN`, pero no hay flujo de pausar/reactivar una inscripción de carrera (grep). El caso hoy se resuelve con baja y nueva inscripción en otra cohorte (`docs/context/test-users.md:71`, `esteban.rojas`). Ver pregunta P1. |
 
 | Regularidad y finales (reglas vigentes que usa el pase) | **Sí** | Regularidad: estado `REGULAR` de la cursada (`enrollment/entity/EnrollmentStatus.java`), se alcanza con los parciales aprobados (`evaluation/policy/RegularityPolicy.java:36-62`). Vence según la materia: `Subject.regularity_validity_years` (nulo = no vence), contado desde el fin del período de la cursada (`Subject.java:206-217`, `SubjectSectionEnrollment.java:99-103`); con la regularidad vencida no se puede rendir (`FinalExamEligibilityResolver.java:23`). Intentos de final: `Subject.max_final_exam_attempts` por materia, **default 1** (`Subject.java:26,48`); agotados sin aprobar, la cursada pasa a `FAILED` (`RegularityPolicy.java:55-62`) y no se puede anotar a otra mesa (`ExamBoardRegistrationManager.java:143-148`). **No existe** una regla «más de un año sin rendir»: solo vence por `regularity_validity_years`. |
+| **Detalle programático por materia** (unidades, temas, objetivos, bibliografía) | **No existe** | `Subject` solo tiene `name`, `code` y un texto libre `description` (`entity/Subject.java:32-39`) más horas, régimen y regularidad. El «Temario» que muestra la pantalla de un **curso** (`frontend/.../CursoDetalle.jsx:244`) es la lista de sus módulos: `CourseSubject` con nombre, año, período y carga semanal (`entity/CourseSubject.java:29-47`, `api/CourseModuleView.java`), **sin temas ni unidades**. Lo que se recordaba como «ya lo teníamos» es eso, y es de cursos, no de materias. |
 | Dispensa de correlativas | **Sí** | `PrerequisiteOutcome.WAIVED` (`enrollment/api/PrerequisiteOutcome.java`) y `CurriculumProgressView.prerequisitesWaived`: ya hay un mecanismo para eximir una correlativa a un alumno puntual. |
 
 Conclusión: la base (plan versionado + `plan_id` por inscripción + materias compartidas entre planes) **ya resuelve** la mitad difícil — las aprobaciones por `Subject` sobreviven a cambiar de plan. Falta: la resolución como dato, el egreso esperado (ahora solo informativo), el **mapeo publicado**, el **flujo de pase controlado** con vista previa de afectados, el motor de «qué falta» sobre aprobadas de planes anteriores y la lectura histórica que no filtre por el plan actual.
@@ -59,7 +60,10 @@ Del dueño (no se reabren):
 - **P6:** `graduation_deadline` es **solo un dato**, sin corte duro.
 - **P7:** el fin de una cohorte **no es fijo por cuatrimestre**: depende de la **duración de la carrera** definida al crearla (puede ser de 2 años y medio y terminar a mitad de año). Egreso esperado = inicio de la cohorte + duración (R3).
 - **P11:** alcanzan las reglas vigentes de regularidad y llamados; **no** se crea la regla «un año sin rendir».
-- **P10:** queda con su default (sección 13).
+- **P10:** si el alumno reingresa y su carrera **ya no está vigente**, se inscribe de nuevo en la carrera nueva; puede ver el historial de lo que hizo, pero **no se solapa** con la nueva (R17).
+- **P12:** las materias deben tener **detalle programático** (los cursos son texto más libre); estructura propuesta en 3.7, a refinar con las dos resoluciones reales que el dueño descargó.
+- **P13:** el chequeo previo **advierte** (no bloquea); la resolución o carrera puede modificarse hasta el final; **bloquea solo la cantidad de créditos** si faltan materias para alcanzar los créditos requeridos.
+- **P14:** toda inscripción importada **debe traer año de cohorte y resolución**, sin supuestos.
 - Respuestas anteriores: **P1** reingreso = reactivar la original mientras la carrera siga vigente; **P2** quien cumplió todas las cursadas y solo le falta un final **no se pasa**, quien no aplicó para recibirse y venció el plazo **sí se pasa** (siempre por el flujo), con aviso y reversión; **P3** decide el director por reemplazo; **P4** una aprobada fuera del plan no suma créditos; **P5** el pase no toca promociones.
 - No hay años de gracia fijos.
 
@@ -129,7 +133,7 @@ El mapeo es una **entidad versionada** entre dos planes consecutivos de una mism
 2. **Ninguna materia aprobada queda sin destino definido:** se cruza el mapeo con las aprobaciones reales de los alumnos asignados al plan viejo; toda materia con al menos una aprobación debe tener tipo explícito (no «propuesto»). Una aprobada con destino `REMOVED` exige una confirmación explícita («se conserva en el historial, no cuenta»).
 3. `SAME` exige `from_subject_id = to_subject_id`; `EQUIVALENT`/`REPLACED` exigen origen y destino.
 4. **Correlatividades coherentes:** el plan nuevo no tiene ciclos (ya lo valida `CircularPrerequisiteException`); toda correlativa del plan nuevo apunta a materias del plan nuevo; se **lista** cada diferencia de correlativas entre materias `SAME`/`EQUIVALENT` (agregada, quitada, nota mínima distinta) para que Preparación la reconozca; las correlativas que apuntan a materias `ADDED` se marcan como advertencia.
-5. Totales (créditos, años) del plan nuevo definidos.
+5. Totales (créditos, años) del plan nuevo definidos, y **créditos suficientes**: las materias del plan nuevo deben poder alcanzar `total_credits_required` (3.6). Es el único bloqueo del chequeo previo; el resto son advertencias.
 Si falla algo bloqueante, `CURRICULUM_PLAN_MAPPING_INVALID` con la lista; sin mapeo `PUBLISHED`, cualquier intento de pase responde `PLAN_MAPPING_NOT_PUBLISHED`.
 
 **Publicar el mapeo no mueve a nadie.** Habilita únicamente la vista previa y el pase.
@@ -182,12 +186,37 @@ Acciones nuevas en `shared/audit/AuditAction.java` (+ migración del check `ck_a
 
 ### 3.6 Preparación de la resolución: chequeo previo de materias
 
-Antes de mapear, la resolución (plan en borrador) pasa un **chequeo previo** que evita empezar el workflow y tener que cancelarlo:
+Antes de mapear, la resolución (plan en borrador) pasa un **chequeo previo** que **advierte** (P13) y evita empezar el workflow para tener que cancelarlo. El plan y la resolución **se pueden seguir modificando** (agregar materias, cambiar créditos) hasta activarlos; el borrador se guarda y se retoma.
 
-1. **Materias nuevas.** Toda materia del plan nuevo que no exista en el catálogo se lista como «hay que crearla». La materia nueva se crea desde ahí, pasa por su aprobación (`SubjectStatus` `DRAFT` → `PENDING_APPROVAL` → `ACTIVE`) y se vuelve al **mismo borrador**: el plan en borrador y el mapeo en borrador **se conservan** mientras tanto.
-2. **Materias que se repiten con datos distintos.** Para cada materia que el plan nuevo reutiliza, se compara con lo que el plan viejo usaba. La materia guarda horas semanales, régimen de evaluación, intentos de final y vigencia de regularidad (`Subject.java:47-54,206-217`) y es **compartida por todos los planes que la usan**; cambiar esos datos cambiaría también el plan viejo, y el sistema ya **bloquea** cambiar horas, modo de nota o intentos de una materia activa que tuvo comisiones (`Subject.isCriticalFieldsChangeBlocked`, `Subject.java:155-161`). Si el plan nuevo necesita otras horas u otro régimen, hay que crear una materia nueva (nombre y código únicos: `Subject.java:32-36`) y mapearla como `EQUIVALENT` o `REPLACED`. El chequeo avisa «esto cambia horas/evaluación: ¿es la misma materia o una nueva?».
-3. **Temario.** La materia no tiene campo de temario (solo `description`): un cambio de temario sin cambio de horas ni régimen no se detecta solo; se declara en el chequeo («cambió el programa») y se trata como materia nueva si se quiere distinguirla. Ver P12.
-4. **Resultado.** Lista de pendientes con estado (resuelta / hay que crear / hay que decidir). Mientras haya pendientes **no se puede publicar el mapeo** (default de P13: bloquear; el borrador se guarda y se retoma).
+**Advertencias (no bloquean):**
+1. **Materias nuevas.** Toda materia del plan nuevo que no exista en el catálogo se lista como «hay que crearla», con acceso directo para crearla (pasa por su aprobación: `SubjectStatus` `DRAFT` → `PENDING_APPROVAL` → `ACTIVE`) y volver al **mismo borrador**.
+2. **Materias que se repiten con datos distintos.** La materia guarda horas semanales, régimen de evaluación, intentos de final y vigencia de regularidad (`Subject.java:47-54,206-217`) y es **compartida por todos los planes que la usan**; cambiar esos datos cambiaría también el plan viejo, y el sistema ya **bloquea** cambiar horas, modo de nota o intentos de una materia activa que tuvo comisiones (`Subject.isCriticalFieldsChangeBlocked`, `Subject.java:155-161`). Si el plan nuevo necesita otras horas u otro régimen, hace falta una materia nueva (nombre y código únicos: `Subject.java:32-36`), mapeada como `EQUIVALENT` o `REPLACED`. El chequeo avisa «esto cambia horas/evaluación: ¿es la misma materia o una nueva?».
+3. **Temario o programa distinto.** El detalle programático vive **por plan** (3.7), así que un temario nuevo **no obliga a crear una materia nueva**: se carga el programa de la materia dentro de la resolución nueva. Si además cambian horas o régimen, vale el punto 2.
+4. **Materias sin detalle programático** en el plan nuevo (aviso, hasta que se cargue).
+
+**Bloqueo (único): créditos.** La suma de créditos de las materias obligatorias y de los grupos electivos del plan debe poder alcanzar `total_credits_required`; si **faltan materias** para llegar, **no se puede publicar el mapeo ni activar el plan** (`CURRICULUM_PLAN_CREDITS_INSUFFICIENT`, con el detalle de cuántos créditos faltan). Es el mismo criterio que usa `ProgramProgressReader.java:59` para el egreso.
+
+### 3.7 Detalle programático por materia (estructura propuesta)
+
+**Estado:** propuesta **provisoria**. El dueño descargó dos resoluciones reales con el detalle de cada materia para usar de ejemplo; **este entorno no las ve** (no están en el repo ni en las carpetas compartidas), así que la estructura se **valida contra esas dos resoluciones** antes de implementar S11 (pregunta P15). Lo que sigue sale de lo que normalmente trae una resolución de plan de estudios.
+
+**Dónde vive.** Por **materia dentro de un plan** (`program_subject`, plan + materia), **no** en `Subject`: el programa cambia con la resolución y `Subject` es compartida entre planes. Así cada resolución trae su propio programa sin duplicar la materia.
+
+`program_subject_syllabus` (uno por `program_subject`):
+
+| Campo | Nota |
+|---|---|
+| `program_subject_id` | Único. |
+| `rationale` | Fundamentación (texto). |
+| `objectives` | Objetivos o expectativas de logro (texto). |
+| `methodology`, `evaluation_criteria` | Texto. |
+| `theory_hours`, `practice_hours`, `total_hours` | Carga horaria de la resolución (informativa; las horas operativas siguen en `Subject`, ver advertencia 2). |
+| `bibliography` | Texto, o lista (`program_subject_reference`: tipo básica/complementaria, cita). |
+| `version`, `updated_by_id`, `updated_at` | Cambios auditados. |
+
+`program_subject_unit` (N por syllabus): `ordinal`, `title`, `hours` (opcional), `description` y `topics` como **lista ordenada** (`program_subject_topic`: `ordinal`, `text`). Eso da una estructura **unidad → tema** consultable y comparable entre planes (para mostrar «qué cambió de temario» en la vista de mapeo), no un campo de texto libre.
+
+**Reglas.** Cada materia obligatoria de un plan que se activa debe tener syllabus (advertencia en el chequeo previo, no bloqueo; P13). El programa del plan activo es de solo lectura salvo versión nueva. La copia de plan (`createDraftFrom`) copia también el syllabus. Los cursos mantienen su temario más libre (módulos de `course_subject`); no entran en E64.
 
 ## 4. Reglas de dominio (R1…R18)
 
@@ -225,9 +254,11 @@ Antes de mapear, la resolución (plan en borrador) pasa un **chequeo previo** qu
 
 **R16 — `graduation_deadline`.** El campo y `allowsExistingStudentsToContinue` no se aplican hoy en producción (sección 1). Hasta aclarar P6 no se usan como corte en ningún cálculo de E64.
 
-**R17 — Reingreso.** El alumno que vuelve se reactiva en su inscripción original **mientras la carrera siga vigente** (decisión del dueño, P1; hoy no existe esa acción, ver sección 1). Al reactivarse queda marcado «reingreso» y aparece en la próxima vista previa, o en una vista previa individual, para que Preparación lo proponga y el Director decida su pase. Si su carrera ya no está vigente, el reingreso va por otra vía (caso borde, a definir con dirección: P10).
+**R17 — Reingreso.** Dos caminos según la carrera:
+- **Carrera vigente:** el alumno se reactiva en su inscripción original (P1). Queda marcado «reingreso» y aparece en la próxima vista previa, o en una individual, para que Preparación lo proponga y el Director decida su pase.
+- **Carrera ya no vigente (P10):** **no se reactiva**; el alumno se inscribe de nuevo en la carrera nueva (su resolución vigente, como cualquier ingresante, R2). La inscripción vieja queda cerrada y **visible como historial de solo lectura** (qué cursó, qué aprobó) en su trayectoria, pero **no se solapa** con la nueva: no cuenta para el progreso, los créditos ni la matriz de la carrera nueva, y nunca es candidata a un lote de pase. Si dirección quiere reconocerle materias, se hace por el mecanismo existente de equivalencias (`SubjectEquivalence`, `V460`) con resolución y motivo.
 
-**R18 — Datos faltantes.** Un candidato sin datos para evaluarse (sin `expected_graduation_on`, sin cursadas legibles, mapeo sin cubrirlo) se lista como `DATOS_FALTANTES` y **no se puede aplicar** hasta corregirlo.
+**R18 — Datos faltantes e importaciones.** Toda inscripción **importada debe traer año de cohorte y resolución** (P14): la importación rechaza la fila (con motivo) si faltan, y no se asume ninguna fecha. Una inscripción ya existente sin cohorte o sin resolución (anterior a esta regla) se lista como `DATOS_FALTANTES` hasta que dirección la complete. Un candidato sin datos para evaluarse (sin `expected_graduation_on`, sin cursadas legibles, mapeo sin cubrirlo) se lista como `DATOS_FALTANTES` y **no se puede aplicar** hasta corregirlo.
 
 ### 4.1 Cómo se evalúa a cada alumno después del pase
 
@@ -279,7 +310,7 @@ Todo ocurre por pantallas y acciones de personas con permiso; **no hay proceso a
 
 | Paso | Qué pasa | Quién | Qué queda |
 |---|---|---|---|
-| (a) **Cargar la resolución** | Se crea la resolución y su plan en borrador (copia del anterior). Se completan materias y correlativas. Corre el **chequeo previo** (3.6): materias nuevas por crear y materias con datos distintos. El borrador se guarda y se retoma. | Preparación | `academic_resolution`, plan DRAFT, lista de pendientes |
+| (a) **Cargar la resolución** | Se crea la resolución y su plan en borrador (copia del anterior). Se completan materias y correlativas. Corre el **chequeo previo** (3.6): advierte de materias nuevas por crear, materias con datos distintos y programas sin cargar (3.7); solo bloquea si los créditos no alcanzan. El borrador se guarda y se retoma. | Preparación | `academic_resolution`, plan DRAFT, lista de pendientes |
 | (b) **Mapear** | Se completa el mapeo (tipos, `approval_transfer`, `carry_regularity`), se valida (3.3) y se **publica** la versión. Se puede activar el plan para ingresantes (R2) sin pasar a nadie. | Preparación | Mapeo `PUBLISHED` v1, auditoría |
 | (c) **Vista previa de afectados** | Se crea el lote; cada candidato se evalúa en simulación y se detectan los casos de 4.2. Listado y conteo por categoría, con el efecto en cada alumno. Recalculable. | Preparación (el Director puede mirar) | Lote `PREVIEWED` |
 | (d) **Revisión** | Se revisa por categoría y por alumno; se acepta o cambia la recomendación (`APPLY`/`POSTPONE`/`EXCLUDE`) con motivo. Exportable. | Preparación, con dirección | Decisiones registradas |
@@ -321,7 +352,7 @@ Migraciones (todas con script de verificación previo en `pre-migration-checks.s
 
 1. **Resoluciones iniciales.** `V490` creó un plan v1 por carrera con `valid_from = current_date` (la fecha de ese deploy, **no** la histórica: `V490:17-20`). Backfill: una `academic_resolution` por plan existente con `number = 'SIN-DATOS-<programId>-v<version>'` (marcada «pendiente de carga») y `effective_from = valid_from`. **Acción de dirección** (no automática): cargar el número y la fecha real; hasta entonces el sistema funciona, solo muestra «Resolución sin cargar».
 2. **Planes históricos con `valid_from` incorrecta.** Si la fecha de v1 es la del deploy, los alumnos ingresados antes parecen haber entrado «antes de la vigencia». El flujo de pase **no usa** `valid_from` del plan de origen, solo el mapeo y el plan destino, así que no los afecta; se corrige igual desde pantalla (R2/R9 usan `valid_from` para cohortes **nuevas**).
-3. **`expected_graduation_on` de cohortes e inscripciones existentes.** Cohorte: R3 con `cursada_start` y `total_months` de su plan (backfill `total_years * 12`). Inscripción: copia de la cohorte; sin cohorte, `entry_year` (1 de marzo como inicio supuesto, editable) + `total_months`; sin ninguno de los dos, nulo (R18). Se genera un **reporte previo** (hoja de dirección) con cuántos alumnos quedarían pasables **si** hubiera un plan más nuevo, antes de activar cualquier plan.
+3. **`expected_graduation_on` de cohortes e inscripciones existentes.** Cohorte: R3 con `cursada_start` y `total_months` de su plan (backfill `total_years * 12`). Inscripción: copia de la cohorte; **sin cohorte no se calcula ni se supone nada** (R18): queda `DATOS_FALTANTES` para que dirección cargue cohorte y resolución. Las importaciones nuevas exigen ambos datos (coordinar con el formato de importación de E63). Se genera un **reporte previo** (hoja de dirección) con cuántos alumnos quedarían pasables **si** hubiera un plan más nuevo, antes de activar cualquier plan.
 4. **Mapeo para planes ya existentes.** Si en producción ya hay dos planes de una carrera (EXPIRED + ACTIVE), se generan los borradores de mapeo asistidos y quedan en `DRAFT`: no se publica ninguno ni se crea lote hasta que Preparación lo decida. No hay pase masivo sorpresa el día del deploy porque nada se aplica solo.
 5. **Historial inicial.** Cada inscripción activa recibe una fila `IMPORT_BACKFILL` con su plan actual (sin items), para tener «desde cuándo está en este plan».
 6. **Primer deploy sin pases.** El deploy no cambia el plan de nadie. La función de aplicar lotes sale detrás de una bandera (`app.plan-transition.apply-enabled=false`) que se prende cuando Preparación y el Director revisaron un lote de prueba en modo vista previa.
@@ -340,10 +371,10 @@ El bloque V610–V619 está reservado para E64 en la tabla viva del issue #2535 
 | V615 | S6 | Marca de exclusión posterior a una reversión en `program_enrollment` y acción `ENROLLMENT_PLAN_TRANSITION_REVERTED` | |
 | V616 | S7 | `total_months` nulable en `program` y `curriculum_plan`, backfill `total_years * 12` | |
 | V617 | S7 | `expected_graduation_on` en `program_cohort` y `program_enrollment`, backfill con R3 y P14, `validate` y acción `COHORT_EXPECTED_GRADUATION_CHANGED` | |
-| V618 | S8 | Marca de reingreso/reactivación de la inscripción (si el flujo de P1 la necesita) y su acción de auditoría | Se confirma al implementar S8; si no hace falta, se libera sin usar |
-| V619 | — | Reserva de contingencia (corrección de una migración ya mergeada, que va como migración nueva) | Sin uso previsto |
+| V618 | S11 | `program_subject_syllabus`, `program_subject_unit`, `program_subject_topic` y `program_subject_reference` (3.7), con auditoría de cambios | Estructura a validar con las dos resoluciones (P15) |
+| V619 | S11/S8 | Reserva: ajuste de la estructura de programa tras validarla, o la marca de reingreso de S8 si hiciera falta | Si se necesita más de un número, se pide en #2535 |
 
-**Sin migración:** S3 (lectura que conserva: `ApprovalSource.PLAN_TRANSFER` es un enum de código, no una columna), S9 (el seed es código del perfil `demo`, no Flyway) y S10 (bandera de configuración). Si hicieran falta más de 10 números, se piden comentando en #2535 antes de crear el archivo. Los PRs de otras épicas que entren a `develop` antes no cambian este bloque; si una migración de E64 llegara a `develop` con un número menor que uno ya usado, se renumera dentro del bloque.
+**Sin migración:** S8 (el reingreso reutiliza los estados existentes; ver V619), S3 (lectura que conserva: `ApprovalSource.PLAN_TRANSFER` es un enum de código, no una columna), S9 (el seed es código del perfil `demo`, no Flyway) y S10 (bandera de configuración). Si hicieran falta más de 10 números, se piden comentando en #2535 antes de crear el archivo. Los PRs de otras épicas que entren a `develop` antes no cambian este bloque; si una migración de E64 llegara a `develop` con un número menor que uno ya usado, se renumera dentro del bloque.
 
 ## 10. Casos de test (con reloj controlable)
 
@@ -399,7 +430,8 @@ El bloque V610–V619 está reservado para E64 en la tabla viva del issue #2535 
 
 El diseño va **después**, con `ux-advisor` y mockups como Artifact (`mockup-direccion-b`); no se codifica ninguna sin mockup aprobado. Antes: revisar pantallas hermanas y `docs/context/ui-criterios.md`.
 
-0. **Chequeo previo de la resolución** (Preparación): lista de materias nuevas por crear y materias con datos distintos, con acceso directo a crear la materia y volver al mismo borrador.
+0. **Chequeo previo de la resolución** (Preparación): advertencias (materias nuevas por crear, datos distintos, sin programa) y el bloqueo por créditos insuficientes, con acceso directo a crear la materia y volver al mismo borrador.
+0b. **Programa de la materia en la resolución** (Preparación): unidades y temas ordenados, carga horaria, objetivos y bibliografía (3.7).
 1. **Resoluciones** (Preparación): lista, alta/edición, documento adjunto, planes asociados.
 2. **Mapeo entre resoluciones** (Preparación): tabla materia vieja ↔ nueva con tipo, `approval_transfer`, `carry_regularity`, estado de validación (errores y advertencias), versiones y publicar.
 3. **Vista previa de afectados** (Preparación; lectura Director): conteo por categoría, listado filtrable (cohorte, año de ingreso, categoría), detalle por alumno (conservadas / nuevas obligatorias / ya no exigidas / casos 4.2) y exportación.
@@ -425,41 +457,23 @@ Estimación en días de una sesión con revisión; `D` = dependencia. Orden de m
 | S7 | **Duración de carrera y cohortes** | `total_months` en carrera y plan (backfill), alta/edición de carrera en meses, R3, columnas en cohorte e inscripción, R2 ajustado, reubicación (R15); pantalla 6; seed: carrera de 30 meses y nuevos ingresantes | 4–5 | S1 |
 | S8 | **Trayectoria, alertas y reingreso** | pantallas 7 y 9, señal «fuera de plazo», acción de reingreso (R17, P1/P10) | 4–5 | S5 |
 | S9 | **Seed completo y E2E de punta a punta** | `DemoPlanTransitionSeedStep` terminado con fechas relativas, spec Playwright del flujo completo (10.1), pruebas negativas, ITs con reloj controlable que faltan | 4–5 | S5, S6 |
+| S11 | **Detalle programático por materia** | tablas de syllabus/unidades/temas, pantalla de carga por materia y plan, copia con `createDraftFrom`, lectura en el catálogo; seed: programa de las materias de la demo; **se diseña tras revisar las dos resoluciones reales** | 6–8 | S1 (antes de S2 conviene tener la estructura validada) |
 | S10 | **Encendido** | bandera `apply-enabled`, lote de prueba en vista previa en el ambiente real, runbook | 1–2 | S9 |
 
-Camino crítico: S1 → S2 → S4 → S5 → S9 (≈ 27–32 días). Paralelizable: S3, S7. La de mayor riesgo es S5 (cambia `plan_id` de alumnos reales): sale con la bandera apagada y se prende en S10 tras el E2E verde. Cada rebanada pasa por el flujo de la célula (plan, contrato OpenAPI si hay endpoints, revisión independiente) y lleva `(E64 …)` en el PR. El seed no debe depender del reloj real: hay otra sesión arreglando el seed actual por fechas fijas; S1 se coordina con ese arreglo antes de agregar pasos.
+Camino crítico: S1 → S2 → S4 → S5 → S9 (≈ 27–32 días). Paralelizable: S3, S7 y S11. La de mayor riesgo es S5 (cambia `plan_id` de alumnos reales): sale con la bandera apagada y se prende en S10 tras el E2E verde. Cada rebanada pasa por el flujo de la célula (plan, contrato OpenAPI si hay endpoints, revisión independiente) y lleva `(E64 …)` en el PR. El seed no debe depender del reloj real: hay otra sesión arreglando el seed actual por fechas fijas; S1 se coordina con ese arreglo antes de agregar pasos.
 
 ## 13. Preguntas abiertas para el dueño
 
 **Ya respondidas (20-dic) e integradas:** P1 reingreso, P2 (no pasar a quien solo le falta un final), P3 (decide el director por reemplazo), P4 (no suma créditos), P5 (no toca promociones), **P6** (solo dato, sin corte), **P7** (egreso = inicio + duración de la carrera), **P8** (ningún pase automático), **P9** (dos firmas: preparación y aprobación del Director; el rótulo «ADMIN» de la UI no cambia los permisos), **P11** (alcanzan las reglas vigentes).
 
-**P10 — Reingreso con carrera ya no vigente (default).**
-- *Contexto:* P1 cubre «mientras siga vigente la carrera»; no está dicho qué pasa si ya no se dicta.
-- *Pregunta:* ¿qué se hace en ese caso borde?
-- *Opciones:* (A) se reactiva igual y Preparación propone el pase para que el Director decida; (B) se inscribe en una carrera sucesora importando lo aprobado.
-- *Recomiendo:* A, porque no inventa una carrera sucesora que hoy no existe en el sistema.
-- *Mientras tanto:* A; queda fuera de S1–S7 y se diseña con dirección.
+**Ya respondidas en la última ronda (20-dic) e integradas:** **P10** (reingreso con carrera no vigente: nueva inscripción en la carrera nueva, historial sin solape; R17), **P12** (las materias llevan detalle programático; estructura en 3.7, rebanada S11), **P13** (el chequeo advierte; bloquea solo la falta de créditos; 3.6), **P14** (toda inscripción importada trae cohorte y resolución; R18).
 
-**P12 — Temario sin campo propio.**
-- *Contexto:* la materia guarda horas, régimen, intentos y regularidad, pero el temario es solo un texto libre (`description`); un cambio de temario no se puede detectar solo.
-- *Pregunta:* ¿se declara «cambió el programa» en el chequeo previo y alcanza, o se quiere guardar el temario/versión del programa por materia?
-- *Opciones:* (A) declaración manual en el chequeo; (B) campo de versión de programa por materia.
-- *Recomiendo:* A, porque B toca el modelo de materia y es una épica aparte.
-- *Mientras tanto:* A.
-
-**P13 — ¿El chequeo previo bloquea o solo advierte?**
-- *Contexto:* para no tener que cancelar un workflow empezado, el chequeo detecta materias nuevas por crear y materias con datos distintos.
-- *Pregunta:* ¿bloquea publicar el mapeo mientras haya pendientes, o solo advierte?
-- *Opciones:* (A) bloquea, con el borrador guardado para retomar; (B) solo advierte y deja seguir.
-- *Recomiendo:* A, porque un mapeo con una materia mal definida es justo lo que después obliga a cancelar.
-- *Mientras tanto:* A.
-
-**P14 — Inicio supuesto para inscripciones sin cohorte.**
-- *Contexto:* las inscripciones importadas solo tienen año de ingreso (`entry_year`); el egreso esperado necesita una fecha de inicio.
-- *Pregunta:* ¿se toma 1 de marzo del año de ingreso o una fecha cargada a mano por alumno?
-- *Opciones:* (A) 1 de marzo por defecto, editable por Preparación; (B) no calcular hasta que se cargue.
-- *Recomiendo:* A, porque el dato es informativo y editable.
-- *Mientras tanto:* A.
+**P15 — Estructura del detalle programático (vigente).**
+- *Contexto:* el dueño descargó dos resoluciones con el detalle de cada materia, pero este entorno no las ve; la estructura de 3.7 (fundamentación, objetivos, unidades con temas, metodología, evaluación, carga horaria, bibliografía) es provisoria.
+- *Pregunta:* ¿la estructura de 3.7 cubre lo que traen esas resoluciones? Hace falta que alguien las suba a la sesión o al repo (por ejemplo a `docs/`), o confirmar los rubros.
+- *Opciones:* (A) validar 3.7 con las dos resoluciones antes de S11; (B) arrancar con 3.7 y ajustar después.
+- *Recomiendo:* A, porque el modelo es difícil de cambiar una vez cargados los programas.
+- *Mientras tanto:* 3.7 como borrador; S11 no empieza.
 
 ## 14. Decisiones que tomé (criterio propio, con su porqué)
 
@@ -467,12 +481,14 @@ Camino crítico: S1 → S2 → S4 → S5 → S9 (≈ 27–32 días). Paralelizab
 2. **Permisos, no roles:** `academic.resolution.view/manage/map/apply`. Evita la ambigüedad del rótulo «ADMIN» (E61) y permite cambiar quién hace qué sin tocar el flujo.
 3. **Dos firmas con separación de funciones:** el que prepara no puede aprobar su lote, aunque tenga ambos permisos.
 4. **Mapeo versionado y publicado**, con validación bloqueante; cinco tipos (`SAME`, `EQUIVALENT`, `REPLACED`, `REMOVED`, `ADDED`).
-5. **Chequeo previo de materias** antes de mapear (3.6), bloqueante por default, con el borrador guardado. Se apoya en reglas reales: la materia es compartida entre planes y el sistema ya bloquea cambiar horas/intentos de una materia activa con comisiones.
+5. **Chequeo previo de materias** antes de mapear (3.6): **advierte**, y solo bloquea la falta de créditos (P13), con el borrador guardado. Se apoya en reglas reales: la materia es compartida entre planes y el sistema ya bloquea cambiar horas/intentos de una materia activa con comisiones.
 6. **Egreso esperado = inicio + duración en meses − 1 día**, con `total_months` aditivo (backfill `total_years*12`): hoy la carrera solo guarda años enteros. Cambia el ejemplo anterior (2020-1C, 3 años da feb-2023, no dic-2023).
 7. **Reglas de regularidad y finales tomadas del repo** (sección 1); no se agrega «un año sin rendir» (P11).
 8. **Lote con revalidación al aplicar**; postergar antes que forzar; derecho adquirido para lo en curso (R12).
 9. **Seed y E2E por rebanada** y no al final; el seed usa el reloj de demo y fechas relativas, solo en perfil `demo`.
 10. **Facturación sin tocar**; el flujo no lee deuda.
 11. Las equivalencias externas (`SubjectEquivalence`) no se reutilizan para el pase interno; se agrega `PLAN_TRANSFER`.
+12. **Programa por materia dentro del plan**, no en `Subject` (compartida entre planes): cada resolución trae su programa sin duplicar la materia (3.7).
+13. **Reingreso a carrera no vigente = inscripción nueva**; la vieja queda como historial que no suma a la nueva (R17).
 
 Revertir cualquiera de estas decisiones se resuelve en esta spec antes de implementar.
