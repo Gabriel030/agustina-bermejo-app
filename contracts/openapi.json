@@ -2991,6 +2991,26 @@
         "required" : [ "reason" ],
         "type" : "object"
       },
+      "CancellationLineResponse" : {
+        "properties" : {
+          "invoiceId" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "invoiceNumber" : {
+            "type" : "string"
+          },
+          "outstandingAmount" : {
+            "$ref" : "#/components/schemas/Money"
+          },
+          "skipReason" : {
+            "enum" : [ "ALREADY_CANCELLED", "NOT_ISSUED", "PAID", "WITH_CREDIT_NOTE", "GATEWAY_COLLECTION", "UNDER_REVIEW", "NOT_CANCELLABLE" ],
+            "type" : "string"
+          }
+        },
+        "required" : [ "invoiceId", "invoiceNumber", "outstandingAmount", "skipReason" ],
+        "type" : "object"
+      },
       "CargarAsistenciaRequest" : {
         "properties" : {
           "classDate" : {
@@ -12591,22 +12611,24 @@
       },
       "Line" : {
         "properties" : {
-          "invoiceId" : {
-            "format" : "int64",
-            "type" : "integer"
-          },
-          "invoiceNumber" : {
-            "type" : "string"
-          },
-          "outstandingAmount" : {
+          "baseAmount" : {
             "$ref" : "#/components/schemas/Money"
           },
-          "skipReason" : {
-            "enum" : [ "ALREADY_CANCELLED", "NOT_ISSUED", "PAID", "WITH_CREDIT_NOTE", "GATEWAY_COLLECTION", "UNDER_REVIEW", "NOT_CANCELLABLE" ],
+          "discountAmount" : {
+            "$ref" : "#/components/schemas/Money"
+          },
+          "finalAmount" : {
+            "$ref" : "#/components/schemas/Money"
+          },
+          "lineNumber" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "period" : {
             "type" : "string"
           }
         },
-        "required" : [ "invoiceId", "invoiceNumber", "outstandingAmount", "skipReason" ],
+        "required" : [ "baseAmount", "discountAmount", "finalAmount", "lineNumber", "period" ],
         "type" : "object"
       },
       "LoginRequest" : {
@@ -13636,7 +13658,7 @@
         "properties" : {
           "cancellable" : {
             "items" : {
-              "$ref" : "#/components/schemas/Line"
+              "$ref" : "#/components/schemas/CancellationLineResponse"
             },
             "type" : "array"
           },
@@ -13661,7 +13683,7 @@
           },
           "skipped" : {
             "items" : {
-              "$ref" : "#/components/schemas/Line"
+              "$ref" : "#/components/schemas/CancellationLineResponse"
             },
             "type" : "array"
           },
