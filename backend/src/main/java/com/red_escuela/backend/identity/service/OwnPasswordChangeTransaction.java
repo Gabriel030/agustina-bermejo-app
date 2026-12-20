@@ -2,6 +2,7 @@ package com.red_escuela.backend.identity.service;
 
 import com.red_escuela.backend.identity.entity.Person;
 import com.red_escuela.backend.identity.exception.InvalidCurrentPasswordException;
+import com.red_escuela.backend.identity.exception.NewPasswordSameAsCurrentException;
 import com.red_escuela.backend.identity.repository.PersonRepository;
 import com.red_escuela.backend.identity.specialist.CurrentPersonService;
 import com.red_escuela.backend.identity.specialist.IdentityAuditRecorder;
@@ -42,8 +43,16 @@ public class OwnPasswordChangeTransaction {
             throw new InvalidCurrentPasswordException();
         }
 
+        if (passwordEncoder.matches(newPassword, person.getPassword())) {
+            throw new NewPasswordSameAsCurrentException();
+        }
+
         passwordPolicyValidator.validate(newPassword);
 
+        if (person.isMustChangePassword()) {
+            person.setMustChangePassword(false);
+            person.setEmailVerified(true);
+        }
         person.setPassword(passwordEncoder.encode(newPassword));
         personRepository.save(person);
 

@@ -108,6 +108,9 @@ public class Person {
     @Column(name = "birth_date")
     private LocalDate birthDate;
 
+    @Column(name = "must_change_password", nullable = false)
+    private boolean mustChangePassword = false;
+
     @Column(name = "email_verified")
     private Boolean emailVerified;
 

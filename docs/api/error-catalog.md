@@ -35,6 +35,7 @@ Regla del front (decisión del 3-nov-2026): GET, PUT y DELETE reintentables; POS
 | `TOKEN_EXPIRED` | 401 | no | Token vencido o inválido (filtro de seguridad) | Hay que renovar el token con el refresh; el mismo pedido sin renovar falla igual |
 | `UNAUTHENTICATED` | 401 | no | Falta el token (filtro de seguridad) | Hay que autenticarse; el cliente decide si renueva sesión |
 | `FORBIDDEN` | 403 | no | Rol insuficiente (filtro de seguridad) | Los permisos no cambian por esperar |
+| `PASSWORD_CHANGE_REQUIRED` | 403 | no | La cuenta tiene contraseña temporal y no la cambió (filtro de seguridad) | Hay que cambiar la contraseña en PUT /me/password; hasta entonces el resto de la API responde igual |
 | `CONCURRENT_MODIFICATION` | 409 | no | Otro usuario modificó el mismo registro | Hay que releer el registro antes de reintentar; repetir a ciegas pisa cambios ajenos |
 | `DATA_INTEGRITY_VIOLATION` | 409 | no | Restricción de base de datos violada | Choca con el estado persistido; hay que releer y decidir |
 | `ILLEGAL_STATE` | 409 | no | Estado ilegal no previsto por el dominio | Choca con el estado persistido; hay que releer y decidir |
@@ -212,6 +213,7 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `MINOR_GUARDIAN_REQUIRED` | no | `MinorGuardianRequiredException` | identity |
 | `NEGATIVE_ADJUSTMENT_AMOUNT` | no | `NegativeAdjustmentAmountException` | shared |
 | `NEGATIVE_MONEY_AMOUNT` | no | `NegativeMoneyAmountException` | shared |
+| `NEW_PASSWORD_SAME_AS_CURRENT` | no | `NewPasswordSameAsCurrentException` | identity |
 | `NOT_ELIGIBLE_FOR_GRADUATION` | no | `NotEligibleForGraduationException` | graduation |
 | `NO_EVALUATION_SCHEME` | no | `NoEvaluationSchemeException` | evaluation |
 | `OFFERING_LIST_PRICE_NOT_POSITIVE` | no | `OfferingListPriceNotPositiveException` | academicstructure |
@@ -268,6 +270,7 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `SUBJECT_NOT_IN_PROGRAM_PLAN` | no | `SubjectNotInProgramPlanException` | enrollment |
 | `TEACHER_REPORT_INSTRUCTOR_REQUIRED` | no | `TeacherReportInstructorRequiredException` | attendance |
 | `TEMPLATE_SUBJECT_REQUIRED` | no | `TemplateSubjectRequiredException` | notification |
+| `TEMPORARY_CREDENTIALS_EMAIL_MISSING` | no | `TemporaryCredentialsEmailMissingException` | identity |
 | `TERM_DATES_REQUIRED` | no | `TermDatesRequiredException` | shared |
 | `TERM_ENROLLMENT_WINDOW_OUTSIDE_TERM` | no | `TermEnrollmentWindowOutsideTermException` | academicstructure |
 | `TERM_ENROLLMENT_WINDOW_REQUIRED` | no | `TermEnrollmentWindowRequiredException` | shared |

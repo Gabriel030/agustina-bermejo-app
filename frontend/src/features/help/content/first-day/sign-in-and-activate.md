@@ -3,8 +3,8 @@ title: Ingresar y activar la cuenta
 section: first-day
 roles: [alumno, docente, preceptor, administrativo, subdirector, director, platform_admin]
 status: publicado
-screens: ["/login", "/registrarse", "/activar", "/verificar-email", "/no-autorizado"]
-last_review: 2026-12-02
+screens: ["/login", "/registrarse", "/activar", "/verificar-email", "/no-autorizado", "/cambiar-contrasena"]
+last_review: 2026-12-20
 ---
 
 ## Para qué sirve
@@ -28,6 +28,16 @@ Todo el personal: Docente, Preceptor, Administrativo, Subdirector, Director y Ad
 5. En «Repetir contraseña» escribila de nuevo.
 6. Tocá «Activar cuenta».
 7. Cuando aparezca «Cuenta activada», tocá «Ir a iniciar sesión».
+
+**Primer ingreso con contraseña temporal (alta de personal)**
+
+1. Abrí el correo «Tu acceso al sistema». Trae el enlace de ingreso y una contraseña temporal.
+2. Entrá a «Ingresá a tu cuenta» con tu DNI o tu email y la contraseña temporal.
+3. Se abre «Elegí tu contraseña». Completá «Contraseña temporal» (la del correo), «Nueva contraseña» y «Repetir contraseña».
+4. Tocá «Guardar contraseña». Volvés a la pantalla de ingreso con el aviso «Contraseña actualizada. Ingresá con la nueva.»
+5. Ingresá con la contraseña nueva. La temporal ya no sirve.
+
+Hasta que cambies la contraseña no podés usar el resto del sistema. «¿Olvidaste tu contraseña?» es solo para cuando ya tenías una contraseña propia y no te acordás de ella.
 
 **Ingresar**
 

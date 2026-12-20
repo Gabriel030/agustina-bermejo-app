@@ -8,7 +8,7 @@ import com.red_escuela.backend.identity.repository.PersonRepository;
 import com.red_escuela.backend.identity.repository.RoleRepository;
 import com.red_escuela.backend.identity.service.CreateStaffTransaction;
 import com.red_escuela.backend.identity.specialist.IdentityAuditRecorder;
-import com.red_escuela.backend.identity.specialist.PasswordResetCodeRequester;
+import com.red_escuela.backend.identity.api.TemporaryCredentialsIssuer;
 import com.red_escuela.backend.identity.specialist.PersonFactory;
 import com.red_escuela.backend.identity.specialist.StaffInstructorProfileCreator;
 import com.red_escuela.backend.shared.audit.AuditAction;
@@ -52,7 +52,7 @@ class CreateStaffServiceAuditTest {
             when(roleRepository.findByName(roleName)).thenReturn(Optional.of(role));
         }
         return new CreateStaffService(new CreateStaffTransaction(personRepository, mock(StaffInstructorProfileCreator.class),
-                roleRepository, personFactory, policyActingAs(actorRole), mock(PasswordResetCodeRequester.class),
+                roleRepository, personFactory, policyActingAs(actorRole), mock(TemporaryCredentialsIssuer.class),
                 new IdentityAuditRecorder(auditTrail)));
     }
 
