@@ -257,23 +257,27 @@ La mejora de hallazgo es una hipótesis: se confirma con una prueba de árbol de
 | (suelto) |  | Auditoría | `/platform_admin/auditoria` | Instituto › Seguridad y datos › Auditoría |
 | (suelto) |  | Backups | `/platform_admin/backups` | Instituto › Seguridad y datos › Backups |
 
-## 6. Primeros pasos: orden real de dependencias (verificado en el backend)
+## 6. Primeros pasos: orden real de dependencias (verificado dos veces contra el backend)
 
-Feriados → Período. Materias aprobadas + Carrera → Plan de estudios (activado, con al menos una materia) → Cohorte (carrera + período + plan vigente). Ciclo (período + carrera) → Comisiones (materia activa y del plan vigente) → docente titular → enviar → aprobar → preceptor por comisión → abrir la cohorte.
+Cadena: **Equipo** (el Director crea un Administrativo) → Feriados → Período. Materias aprobadas + Carrera (nace con plan v1 activo) → materias agregadas al plan. Docentes y al menos un preceptor → Cohorte (carrera + período + preceptor responsable). Aulas + Período + materias del plan → Ciclo y comisiones → docente titular → enviar → Director aprueba → evaluación de cada comisión aprobada → preceptor por comisión → abrir la cohorte.
 
 | Paso | Lo exige | Fuente |
 |---|---|---|
-| Feriados | nada; mínimo 5 por año | `HolidayYearGuard.java:14,37` |
-| Materias | nada; solo las activas entran a un plan | `Subject.java:125` |
-| Plan | carrera y al menos una materia activa | `CurriculumPlanService.java:177` |
+| Equipo | el Director solo crea Administrativo y Subdirector; docentes y preceptores los crea Administrativo o Subdirector | `StaffRoleAssignmentPolicy.java:18-21` |
+| Feriados | nada; mínimo 5 por año actual o futuro; los años pasados no se exigen | `HolidayYearGuard.java:14,27-39` |
+| Materias | solo las activas (aprobadas por el Director) admiten comisiones | `Subject.java:131-135` |
+| Carrera y plan | la carrera crea su plan inicial activo; las materias de 1.er año necesitan año curricular 1 | `ProgramService.java:70`, `CurriculumPlan.java:76-87` |
 | Período | feriados del año de inicio | `TermCreation.java:37` |
-| Cohorte | carrera, período y plan vigente; con facturación activa, plantilla | `ProgramTermCohortCreation.java:42-45` |
-| Ciclo y comisiones | período activo, feriados, materia del plan vigente | `TermOfferingGuard.java:23`, `SubjectOfferingGuard.java:45` |
+| Cohorte | carrera, período y al menos un preceptor responsable; con facturación activa, plantilla | `ProgramTermCohortCreation.java:42-60`, `CohortResponsibleAssigner.java:68-74` |
+| Ciclo y comisiones | período activo, feriados, materia del plan vigente, aulas | `TermOfferingGuard.java:23`, `SubjectOfferingGuard.java:45` |
 | Enviar ciclo | docente titular en todas las comisiones | `CycleSubmission.java:54-66` |
+| Evaluación | esquema enviado por el docente y aprobado por el Director en cada comisión de 1.er año | `CohortReadinessChecker.java:127-129` |
 | Abrir cohorte | checklist `readiness` completo | `CohortReadinessChecker.java`, `ProgramCohortOpening.java:35` |
-| Importación | facturación apagada; camino aparte | `ImportBatchCreator.java:50` |
+| Importación | camino aparte, solo Director, facturación apagada; importa datos históricos, no feriados ni accesos | `ImportBatchCreator.java:49` |
 
-**Correcciones al manual** (`from-zero-to-open-year.md`), a hacer cuando se apruebe: la cohorte **no** se crea sin carrera, período y plan; las ramas materias-carrera-plan y feriados-período son independientes; el mínimo es 5 feriados por año y se exigen hasta dentro de dos años para ciclos; al aprobar un ciclo de carrera no se valida el preceptor (se pide al abrir la cohorte); con facturación activa la cohorte se crea desde una plantilla; el permiso de asignar preceptores es de Administrativo, no del Director.
+Esta tabla corrige la primera versión de esta sección, que ponía la cohorte después del plan y no mencionaba el equipo, las aulas ni la evaluación.
+
+**Correcciones al manual** (`from-zero-to-open-year.md`), a hacer cuando se apruebe: falta el paso previo «armar el equipo»; la cohorte pide un preceptor responsable al crearse y toma el plan solo (el plan vigente se exige al abrirla); la carrera ya nace con plan activo; faltan aulas y evaluación aprobada entre los requisitos para abrir; el mínimo es 5 feriados por año y se exigen hasta dentro de dos años para ciclos; al aprobar un ciclo de carrera no se valida el preceptor; con facturación activa la cohorte se crea desde una plantilla.
 
 ## 7. Revisión de ux-advisor
 
@@ -285,3 +289,18 @@ Veredicto de las dos propuestas: **APROBADO CON AJUSTES**. Ajustes ya incorporad
 
 Quedan sin verificar y se hacen con la pantalla real: teclado y lector de pantalla, contraste de las ilustraciones, y la prueba de árbol con usuarios. El `ux-advisor` no verificó contra el backend las dependencias; eso se hizo aparte (sección 6).
 
+
+## 8. Validación por rol (seis revisores independientes, 20-dic-2026)
+
+Cada revisor se puso en el lugar de un rol (Director nuevo, Administrativo, Preceptor y Docente, Alumno y Subdirector), uno revisó el orden por frecuencia de uso y otro verificó el orden de la configuración inicial contra el código. Todos dieron «con ajustes» o «con errores» y todo lo siguiente se incorporó a los Artifacts:
+
+- **Configuración inicial:** faltaba el paso «Armá tu equipo» (un Director solo no puede cargar feriados, carrera ni cohorte), las aulas, la evaluación aprobada por comisión y el alta de preceptores antes de la cohorte. «Docentes» no lo hace el Director.
+- **Botones del modal:** la ruta se arma con el rol de quien mira; si el rol no tiene la pantalla, dice a quién pedírselo.
+- **Orden de la barra:** lo diario primero (Personas, Ingreso, Cursada, Cobranza) y lo anual después (Oferta y calendario, Títulos, Instituto). «Emisión mensual» pasa a Cobrar y en Cursada va primero Asistencia. En Ingreso, «Mis tareas» e «Interesados» van antes que Resumen.
+- **Errores míos corregidos:** el Inicio del Docente sí existe; el enlace a Mesas de examen del alumno usa `?tab=mesas-de-examen`; «atajo» no se muestra en pantalla.
+- **Nombres:** «Novedades para alumnos», «Balance financiero», «Turnos de cursada», «Mis carreras y notas», «Mis comisiones y notas», «Mesas de examen (finales)». «Importar datos históricos» en lugar de «Importar alumnos» dentro de Primeros pasos.
+- **Preceptor y Subdirector:** los grupos de hasta 4 pantallas se muestran sin subtítulos; el Subdirector ve «Roles y permisos» como enlace suelto.
+
+**Sin resolver y a decidir por el dueño:** Feriados para el Director (D2/P1), si el Administrativo puede armar ciclos (hoy solo Preceptor), guía de 3 cards para el alumno nuevo (P5), qué roles abren Primeros pasos solos (P6), y si existe una pantalla donde el alumno pida su constancia de alumno regular.
+
+**Límite de la validación:** son lecturas de código y de los mockups por agentes; no hay datos de uso medidos (el frontend no tiene analítica) ni prueba con personas. Falta la prueba de árbol de 5 personas por rol y, si se quiere ordenar por frecuencia real, 2 a 4 semanas de clics por ruta.
