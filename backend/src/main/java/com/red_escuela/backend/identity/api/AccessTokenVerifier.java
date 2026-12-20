@@ -2,6 +2,7 @@ package com.red_escuela.backend.identity.api;
 
 import com.red_escuela.backend.identity.infrastructure.JwtService;
 import com.red_escuela.backend.identity.infrastructure.AccountAccessStateCache;
+import com.red_escuela.backend.identity.repository.AccountAccessState;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.JwtException;
 import org.springframework.stereotype.Component;
@@ -25,13 +26,13 @@ public class AccessTokenVerifier {
             List<String> roles = claims.get("roles", List.class);
             Integer claimedTokenVersion = claims.get(JwtService.TOKEN_VERSION_CLAIM, Integer.class);
             int tokenVersion = claimedTokenVersion == null ? 0 : claimedTokenVersion;
-            boolean admitted = accountAccessStateCache.find(Long.parseLong(claims.getSubject()))
-                    .map(state -> state.admits(tokenVersion))
-                    .orElse(false);
-            if (!admitted) {
+            Optional<AccountAccessState> admittedState = accountAccessStateCache.find(Long.parseLong(claims.getSubject()))
+                    .filter(state -> state.admits(tokenVersion));
+            if (admittedState.isEmpty()) {
                 return Optional.empty();
             }
-            return Optional.of(new AuthenticatedPrincipal(claims.getSubject(), roles == null ? List.of() : roles));
+            return Optional.of(new AuthenticatedPrincipal(claims.getSubject(), roles == null ? List.of() : roles,
+                    admittedState.get().mustChangePassword()));
         } catch (JwtException | IllegalArgumentException e) {
             return Optional.empty();
         }

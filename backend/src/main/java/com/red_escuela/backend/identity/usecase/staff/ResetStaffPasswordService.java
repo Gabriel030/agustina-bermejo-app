@@ -4,7 +4,7 @@ import com.red_escuela.backend.identity.exception.PersonNotFoundException;
 import com.red_escuela.backend.identity.entity.Person;
 import com.red_escuela.backend.identity.repository.PersonRepository;
 import com.red_escuela.backend.identity.specialist.StaffRoleAssignmentPolicy;
-import com.red_escuela.backend.identity.specialist.PasswordResetCodeRequester;
+import com.red_escuela.backend.identity.service.TemporaryCredentialsReissuer;
 import com.red_escuela.backend.shared.UseCase;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -16,14 +16,14 @@ public class ResetStaffPasswordService implements ResetStaffPasswordUseCase {
 
     private final PersonRepository personRepository;
     private final StaffRoleAssignmentPolicy staffRoleAssignmentPolicy;
-    private final PasswordResetCodeRequester passwordResetCodeRequester;
+    private final TemporaryCredentialsReissuer temporaryCredentialsReissuer;
 
     public ResetStaffPasswordService(PersonRepository personRepository,
                                      StaffRoleAssignmentPolicy staffRoleAssignmentPolicy,
-                                     PasswordResetCodeRequester passwordResetCodeRequester) {
+                                     TemporaryCredentialsReissuer temporaryCredentialsReissuer) {
         this.personRepository = personRepository;
         this.staffRoleAssignmentPolicy = staffRoleAssignmentPolicy;
-        this.passwordResetCodeRequester = passwordResetCodeRequester;
+        this.temporaryCredentialsReissuer = temporaryCredentialsReissuer;
     }
 
     @Override
@@ -36,7 +36,7 @@ public class ResetStaffPasswordService implements ResetStaffPasswordUseCase {
         }
         staffRoleAssignmentPolicy.requireCanAssign(staffRole);
         staffRoleAssignmentPolicy.requireNoEmailChangeInFlight(person);
-        passwordResetCodeRequester.requestPasswordResetCode(person.emailValue());
-        log.info("Reset de contraseña solicitado: personId={}", personId);
+        temporaryCredentialsReissuer.reissue(personId);
+        log.info("Contraseña temporal emitida por reset: personId={}", personId);
     }
 }

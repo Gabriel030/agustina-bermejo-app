@@ -442,11 +442,12 @@ export const handlers = [
   ),
   http.post(`${API}/approve-email-change`, () => new HttpResponse(null, { status: 200 })),
   http.post(`${API}/auth/login`, () =>
-    HttpResponse.json({ accessToken: 'access-1', expiresIn: 900 }),
+    HttpResponse.json({ accessToken: 'access-1', expiresIn: 900, mustChangePassword: false }),
   ),
   http.post(`${API}/auth/refresh`, () =>
     HttpResponse.json({ accessToken: 'access-2', expiresIn: 900 }),
   ),
+  http.put(`${API}/me/password`, () => new HttpResponse(null, { status: 204 })),
   http.post(`${API}/auth/logout`, () => new HttpResponse(null, { status: 204 })),
   http.post(`${API}/auth/forgot-password`, () => new HttpResponse(null, { status: 202 })),
   http.post(`${API}/auth/verify-reset-code`, () => HttpResponse.json({ resetToken: 'reset-token-1' })),

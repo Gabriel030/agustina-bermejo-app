@@ -995,6 +995,13 @@ Transiciones válidas: 7 de 30. Pares inválidos: (sin estado) × START; (sin es
 - Eventos que publica: CreditNoteIssuedEvent
 - Post-procesamiento de CreditNoteIssuedEvent: CreditNoteNotificationListener#notifyRequester, CreditNoteNotificationListener#notifyStudent, WaitlistExpiryRefundListener#requestRefundOfWaitlistCreditNote
 
+## Operación CANCEL_MONTHLY_RUN_INVOICES
+
+- Validaciones (momentos): INVOICE_CANCELLATION
+- Pre-procesamiento (en orden): —
+- Eventos que publica: CreditNoteIssuedEvent
+- Post-procesamiento de CreditNoteIssuedEvent: CreditNoteNotificationListener#notifyRequester, CreditNoteNotificationListener#notifyStudent, WaitlistExpiryRefundListener#requestRefundOfWaitlistCreditNote
+
 ## Operación CANCEL_PRICE_VERSION
 
 - Validaciones (momentos): PRICE_VERSION_CANCELLATION

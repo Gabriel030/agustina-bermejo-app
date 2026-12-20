@@ -612,6 +612,30 @@ producción (la corrección de datos violadores es decisión de producto). `Cour
 solo en `/auth/login` y `/auth/forgot-password` — no hay rate limiting genérico de
 API, el resto de los endpoints ya exige JWT válido como barrera.
 
+### Alta de acceso con contraseña temporal (E61-A)
+
+Todo acceso creado por el sistema (personal, primer ADMIN, importación de alumnos) pasa por
+`identity.api.TemporaryCredentialsIssuer.issueTemporaryCredentials(personId)`: genera una
+contraseña aleatoria (`TemporaryPasswordGenerator`, 14 caracteres sin look-alikes), la guarda
+hasheada con `person.must_change_password = true`, revoca las sesiones previas, audita
+`TEMPORARY_CREDENTIALS_ISSUED` y manda UN mail (`EmailService.sendTemporaryCredentials`) con el
+link `app.frontend.base-url` + `/login` y la contraseña, después del commit y sin persistirla en
+ningún evento ni log. Devuelve `IssuedTemporaryCredentials(personId, email)`, nunca la contraseña.
+Volver a llamarla sobre la misma persona sirve de reenvío: invalida la contraseña anterior.
+
+Mientras el flag esté activo, `PasswordChangeRequiredFilter` responde `403 PASSWORD_CHANGE_REQUIRED`
+a todo salvo `GET /me`, `PUT /me/password` y `/auth/**`. `PUT /me/password` (actual + nueva, con la
+política vigente, nueva distinta de la actual) baja el flag, marca el email como verificado y
+revoca las sesiones: el front lleva a `/login`. `/auth/forgot-password` sigue siendo solo para quien
+olvidó una contraseña propia; al completarla con el código también baja el flag.
+
+La temporal vence a las 24 h (`auth.temporary-password.validity-hours`, columna
+`person.temporary_password_expires_at`). Vencida, el login con ella responde `401
+TEMPORARY_PASSWORD_EXPIRED` (solo si la contraseña coincide) y la cuenta sigue pendiente
+(`must_change_password` queda activo): se reemite con un reset o con «Olvidé mi contraseña». Los
+resets pedidos por la institución (personal, alumno) y la confirmación de preinscripción usan la
+misma emisión (`TemporaryCredentialsReissuer` para los casos de uso), no el flujo por código.
+
 `JWT_SECRET` no tiene default en `application.properties` a propósito — el boot
 falla explícito si falta. Para correr local ver
 [docs/context/debugging.md](debugging.md).

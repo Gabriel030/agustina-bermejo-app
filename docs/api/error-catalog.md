@@ -35,6 +35,7 @@ Regla del front (decisión del 3-nov-2026): GET, PUT y DELETE reintentables; POS
 | `TOKEN_EXPIRED` | 401 | no | Token vencido o inválido (filtro de seguridad) | Hay que renovar el token con el refresh; el mismo pedido sin renovar falla igual |
 | `UNAUTHENTICATED` | 401 | no | Falta el token (filtro de seguridad) | Hay que autenticarse; el cliente decide si renueva sesión |
 | `FORBIDDEN` | 403 | no | Rol insuficiente (filtro de seguridad) | Los permisos no cambian por esperar |
+| `PASSWORD_CHANGE_REQUIRED` | 403 | no | La cuenta tiene contraseña temporal y no la cambió (filtro de seguridad) | Hay que cambiar la contraseña en PUT /me/password; hasta entonces el resto de la API responde igual |
 | `CONCURRENT_MODIFICATION` | 409 | no | Otro usuario modificó el mismo registro | Hay que releer el registro antes de reintentar; repetir a ciegas pisa cambios ajenos |
 | `DATA_INTEGRITY_VIOLATION` | 409 | no | Restricción de base de datos violada | Choca con el estado persistido; hay que releer y decidir |
 | `ILLEGAL_STATE` | 409 | no | Estado ilegal no previsto por el dominio | Choca con el estado persistido; hay que releer y decidir |
@@ -210,10 +211,13 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `MAX_EXAM_ATTEMPTS_EXCEEDED` | no | `MaxExamAttemptsExceededException` | evaluation |
 | `MFA_CODE_REJECTED` | no | `MfaCodeRejectedException` | identity |
 | `MINOR_GUARDIAN_REQUIRED` | no | `MinorGuardianRequiredException` | identity |
+| `MONTHLY_RUN_CANCELLATION_NOT_CONFIRMED` | no | `MonthlyRunCancellationNotConfirmedException` | billing |
+| `MONTHLY_RUN_CANCELLATION_REASON_INVALID` | no | `MonthlyRunCancellationReasonInvalidException` | billing |
 | `NEGATIVE_ADJUSTMENT_AMOUNT` | no | `NegativeAdjustmentAmountException` | shared |
 | `NEGATIVE_MONEY_AMOUNT` | no | `NegativeMoneyAmountException` | shared |
 | `NEWS_ITEM_AUDIENCE_REQUIRED` | no | `NewsItemAudienceRequiredException` | announcement |
 | `NEWS_ITEM_VISIBILITY_RANGE_INVALID` | no | `NewsItemVisibilityRangeInvalidException` | announcement |
+| `NEW_PASSWORD_SAME_AS_CURRENT` | no | `NewPasswordSameAsCurrentException` | identity |
 | `NOT_ELIGIBLE_FOR_GRADUATION` | no | `NotEligibleForGraduationException` | graduation |
 | `NO_EVALUATION_SCHEME` | no | `NoEvaluationSchemeException` | evaluation |
 | `OFFERING_LIST_PRICE_NOT_POSITIVE` | no | `OfferingListPriceNotPositiveException` | academicstructure |
@@ -270,6 +274,7 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `SUBJECT_NOT_IN_PROGRAM_PLAN` | no | `SubjectNotInProgramPlanException` | enrollment |
 | `TEACHER_REPORT_INSTRUCTOR_REQUIRED` | no | `TeacherReportInstructorRequiredException` | attendance |
 | `TEMPLATE_SUBJECT_REQUIRED` | no | `TemplateSubjectRequiredException` | notification |
+| `TEMPORARY_CREDENTIALS_EMAIL_MISSING` | no | `TemporaryCredentialsEmailMissingException` | identity |
 | `TERM_DATES_REQUIRED` | no | `TermDatesRequiredException` | shared |
 | `TERM_ENROLLMENT_WINDOW_OUTSIDE_TERM` | no | `TermEnrollmentWindowOutsideTermException` | academicstructure |
 | `TERM_ENROLLMENT_WINDOW_REQUIRED` | no | `TermEnrollmentWindowRequiredException` | shared |
@@ -294,6 +299,7 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `INVALID_MP_WEBHOOK_SIGNATURE` | no | `InvalidMpWebhookSignatureException` | billing |
 | `INVALID_PASSWORD_RESET_TOKEN` | no | `InvalidPasswordResetTokenException` | identity |
 | `INVALID_REFRESH_TOKEN` | no | `InvalidRefreshTokenException` | identity |
+| `TEMPORARY_PASSWORD_EXPIRED` | no | `TemporaryPasswordExpiredException` | identity |
 
 ### HTTP 403
 
@@ -388,6 +394,7 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `MIRROR_PAYER_STUDENT_NOT_FOUND` | no | `MirrorPayerStudentNotFoundException` | billing |
 | `MONTHLY_INVOICE_RUN_ITEM_NOT_FOUND` | no | `MonthlyInvoiceRunItemNotFoundException` | billing |
 | `MONTHLY_INVOICE_RUN_NOT_FOUND` | no | `MonthlyInvoiceRunNotFoundException` | billing |
+| `MONTHLY_RUN_CANCELLATION_PREVIEW_NOT_FOUND` | no | `MonthlyRunCancellationPreviewNotFoundException` | billing |
 | `NEWS_ITEM_NOT_FOUND` | no | `NewsItemNotFoundException` | announcement |
 | `NIGHTLY_BILLING_RUN_NOT_FOUND` | no | `NightlyBillingRunNotFoundException` | billing |
 | `NOTIFICATION_DELIVERY_NOT_FOUND` | no | `NotificationDeliveryNotFoundException` | notification |
@@ -695,6 +702,9 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `MIRROR_PAYER_ALREADY_MARKED` | no | `MirrorPayerAlreadyMarkedException` | billing |
 | `MONTHLY_INVOICE_RUN_ALREADY_EXISTS` | no | `MonthlyInvoiceRunAlreadyExistsException` | billing |
 | `MONTHLY_INVOICE_RUN_NOT_AWAITING_REVIEW` | no | `MonthlyInvoiceRunNotAwaitingReviewException` | billing |
+| `MONTHLY_RUN_CANCELLATION_NOT_ALLOWED` | no | `MonthlyRunCancellationNotAllowedException` | billing |
+| `MONTHLY_RUN_CANCELLATION_PREVIEW_EXPIRED` | no | `MonthlyRunCancellationPreviewExpiredException` | billing |
+| `MONTHLY_RUN_CANCELLATION_PREVIEW_STALE` | no | `MonthlyRunCancellationPreviewStaleException` | billing |
 | `NIGHTLY_BILLING_NOT_COMPLETED` | no | `NightlyBillingNotCompletedException` | billing |
 | `NOT_REGULAR` | no | `NotRegularException` | graduation |
 | `NO_ACTIVE_PAYMENT_PLAN` | no | `NoActivePaymentPlanException` | billing |
@@ -1212,6 +1222,8 @@ Se asume idempotentes por contrato HTTP los PUT y DELETE. Los POST y PATCH de ab
 | POST | `/message-templates/render-preview` | `MessageTemplateController#renderTemplatePreview` |
 | POST | `/monthly-invoice-runs/manual-issuances` | `ManualMonthlyInvoiceIssuanceController#issueMonthlyInvoicesManually` |
 | POST | `/monthly-invoice-runs/simulations` | `MonthlyInvoiceSimulationController#simulateMonthlyInvoices` |
+| POST | `/monthly-invoice-runs/{monthlyRunId}/cancellation-previews` | `MonthlyRunCancellationController#preview` |
+| POST | `/monthly-invoice-runs/{monthlyRunId}/cancellations` | `MonthlyRunCancellationController#cancel` |
 | POST | `/monthly-invoice-runs/{monthlyRunId}/draft-invoices/discards` | `MonthlyInvoiceRunController#discardDraftInvoices` |
 | POST | `/monthly-invoice-runs/{monthlyRunId}/items/{itemId}/retries` | `MonthlyInvoiceRunController#retryItem` |
 | POST | `/news-items` | `NewsItemController#create` |
