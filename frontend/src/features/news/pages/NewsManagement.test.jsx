@@ -204,6 +204,23 @@ describe('NewsManagement', () => {
     await waitFor(() => expect(screen.getByRole('button', { name: 'Bajar Futura' })).toBeDisabled());
   });
 
+  it('filters by scheduled and expired and keeps the visible counter on the live ones', async () => {
+    const user = userEvent.setup();
+    await loaded([
+      newsItem({ id: 1, displayOrder: 1, title: 'Futura', status: 'PUBLISHED', publishedAt: '2026-12-11T08:00:00', visibleFrom: '2999-01-01' }),
+      newsItem({ id: 2, displayOrder: 2, title: 'Pasada', status: 'PUBLISHED', publishedAt: '2026-12-11T08:00:00', visibleUntil: '2000-01-01' }),
+      newsItem({ id: 3, displayOrder: 3, title: 'Vigente', status: 'PUBLISHED', publishedAt: '2026-12-11T08:00:00' }),
+    ]);
+
+    expect(screen.getByTestId('news-visible-cap')).toHaveTextContent('1 de 5');
+    await user.click(screen.getByRole('button', { name: /Programadas/ }));
+    expect(screen.getByRole('button', { name: 'Futura' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Pasada' })).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /Vencidas/ }));
+    expect(screen.getByRole('button', { name: 'Pasada' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Vigente' })).not.toBeInTheDocument();
+  });
+
   it('edits an item and sends a null link when it is cleared', async () => {
     const user = userEvent.setup();
     await loaded();

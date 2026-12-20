@@ -8,7 +8,9 @@ const LINK_PATTERN = /^(https:\/\/\S+|\/(?!\/)\S*)$/;
 export const STATUS_FILTERS = [
   { value: 'ALL', label: 'Todas' },
   { value: 'PUBLISHED', label: 'Publicadas' },
+  { value: 'SCHEDULED', label: 'Programadas' },
   { value: 'DRAFT', label: 'Borradores' },
+  { value: 'EXPIRED', label: 'Vencidas' },
 ];
 
 export const AUDIENCE_OPTIONS = [
@@ -30,11 +32,15 @@ export function todayIso(now = new Date()) {
   return `${now.getFullYear()}-${month}-${day}`;
 }
 
+export function statusKeyOf(item, today = todayIso()) {
+  if (item.status !== 'PUBLISHED') return 'DRAFT';
+  if (item.visibleFrom && item.visibleFrom > today) return 'SCHEDULED';
+  if (item.visibleUntil && item.visibleUntil < today) return 'EXPIRED';
+  return 'PUBLISHED';
+}
+
 export function statusPillOf(item, today = todayIso()) {
-  if (item.status !== 'PUBLISHED') return STATUS_PILLS.DRAFT;
-  if (item.visibleFrom && item.visibleFrom > today) return STATUS_PILLS.SCHEDULED;
-  if (item.visibleUntil && item.visibleUntil < today) return STATUS_PILLS.EXPIRED;
-  return STATUS_PILLS.PUBLISHED;
+  return STATUS_PILLS[statusKeyOf(item, today)];
 }
 
 export function audienceLabelOf(item) {
@@ -70,12 +76,16 @@ export function movedIds(items, id, delta) {
 }
 
 export function countsOf(items) {
-  const published = items.filter((item) => item.status === 'PUBLISHED').length;
-  return { ALL: items.length, PUBLISHED: published, DRAFT: items.length - published };
+  const counts = { ALL: items.length, PUBLISHED: 0, SCHEDULED: 0, DRAFT: 0, EXPIRED: 0, OCCUPIED: 0 };
+  items.forEach((item) => {
+    counts[statusKeyOf(item)] += 1;
+    if (item.status === 'PUBLISHED') counts.OCCUPIED += 1;
+  });
+  return counts;
 }
 
 export function filterByStatus(items, status) {
-  return status === 'ALL' ? items : items.filter((item) => item.status === status);
+  return status === 'ALL' ? items : items.filter((item) => statusKeyOf(item) === status);
 }
 
 function normalize(value) {

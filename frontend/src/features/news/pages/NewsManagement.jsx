@@ -19,6 +19,8 @@ import { PUBLISHED_LIMIT, STATUS_FILTERS, countsOf, filterByStatus, matchesSearc
 const EMPTY_COPY = {
   ALL: { title: 'Todavía no hay novedades', description: 'Creá la primera: aparece en el carrusel del Inicio del alumnado cuando la publiques.' },
   PUBLISHED: { title: 'No hay novedades publicadas', description: 'Publicá un borrador para que el alumnado la vea en su Inicio.' },
+  SCHEDULED: { title: 'No hay novedades programadas', description: 'Las que tienen una fecha «desde» futura aparecen acá hasta que empiezan.' },
+  EXPIRED: { title: 'No hay novedades vencidas', description: 'Las que superan su fecha «hasta» aparecen acá; podés editarlas para volver a mostrarlas.' },
   DRAFT: { title: 'No hay borradores', description: 'Las novedades que retirás vuelven acá como borrador.' },
 };
 
@@ -105,11 +107,11 @@ export function NewsManagement() {
         )
       }
     >
-      {loaded && counts.PUBLISHED >= PUBLISHED_LIMIT && (
+      {loaded && counts.OCCUPIED >= PUBLISHED_LIMIT && (
         <Notice tone="warning">Ya hay {PUBLISHED_LIMIT} novedades publicadas. Retirá una para poder publicar otra.</Notice>
       )}
       {!forbidden && (
-        <KpiSegmentedGroup label="Estado de las novedades" className="max-sm:grid-cols-3 max-sm:[&>button:last-of-type:nth-of-type(odd)]:col-span-1">
+        <KpiSegmentedGroup label="Estado de las novedades" className="max-sm:grid-cols-3">
           {STATUS_FILTERS.map(({ value, label }) => (
             <KpiFilterChip
               key={value}
