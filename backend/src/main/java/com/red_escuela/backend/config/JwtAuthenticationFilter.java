@@ -53,6 +53,8 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                 .<GrantedAuthority>map(role -> new SimpleGrantedAuthority("ROLE_" + role))
                 .toList();
 
-        return new UsernamePasswordAuthenticationToken(principal.personId(), null, authorities);
+        UsernamePasswordAuthenticationToken authentication = new UsernamePasswordAuthenticationToken(principal.personId(), null, authorities);
+        authentication.setDetails(new PasswordChangeRequirement(principal.mustChangePassword()));
+        return authentication;
     }
 }

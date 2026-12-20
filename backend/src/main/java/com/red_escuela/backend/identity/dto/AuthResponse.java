@@ -1,10 +1,17 @@
 package com.red_escuela.backend.identity.dto;
 
-import com.red_escuela.backend.identity.dto.AuthTokens;
+import io.swagger.v3.oas.annotations.media.Schema;
 
-public record AuthResponse(String accessToken, long expiresIn) {
+public record AuthResponse(
+        String accessToken,
+        long expiresIn,
+        @Schema(requiredMode = Schema.RequiredMode.NOT_REQUIRED) boolean mustChangePassword) {
+
+    public AuthResponse(String accessToken, long expiresIn) {
+        this(accessToken, expiresIn, false);
+    }
 
     public static AuthResponse from(AuthTokens tokens) {
-        return new AuthResponse(tokens.accessToken(), tokens.expiresIn());
+        return new AuthResponse(tokens.accessToken(), tokens.expiresIn(), tokens.mustChangePassword());
     }
 }

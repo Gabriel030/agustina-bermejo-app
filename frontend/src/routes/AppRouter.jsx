@@ -22,6 +22,7 @@ import { PublicLayout } from '@/layouts/PublicLayout';
 import { useStartupPrefetch } from '@/routes/useStartupPrefetch';
 import { DesignCatalog } from '@/pages/DesignCatalog';
 import { GuardianGate } from '@/features/identity/legal/GuardianGate';
+import { PasswordChangeGate } from '@/features/identity/components/PasswordChangeGate';
 import { FirstLoginConsentGate } from '@/features/identity/consent/FirstLoginConsentGate';
 
 const showCatalog = import.meta.env.DEV || import.meta.env.VITE_ENABLE_CATALOG === 'true';
@@ -96,6 +97,7 @@ export function AppRouter() {
   return (
     <>
     <RoleSync />
+    <PasswordChangeGate>
     <GuardianGate>
     <FirstLoginConsentGate>
     <Routes>
@@ -151,6 +153,7 @@ export function AppRouter() {
     </Routes>
     </FirstLoginConsentGate>
     </GuardianGate>
+    </PasswordChangeGate>
     </>
   );
 }

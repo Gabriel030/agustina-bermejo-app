@@ -19,6 +19,7 @@ public record ErrorCodeResponse(
     public static final String UNAUTHENTICATED_CODE = "UNAUTHENTICATED";
     public static final String TOKEN_EXPIRED_CODE = "TOKEN_EXPIRED";
     public static final String FORBIDDEN_CODE = "FORBIDDEN";
+    public static final String PASSWORD_CHANGE_REQUIRED_CODE = "PASSWORD_CHANGE_REQUIRED";
     public static final String VALIDATION_FAILED_CODE = "VALIDATION_FAILED";
     public static final String MALFORMED_REQUEST_BODY_CODE = "MALFORMED_REQUEST_BODY";
     public static final String INVALID_PARAMETER_TYPE_CODE = "INVALID_PARAMETER_TYPE";
