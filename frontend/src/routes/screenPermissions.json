@@ -64,6 +64,11 @@
         "notification.read_broadcasts"
       ]
     },
+    "configuracion-de-asistencia": {
+      "codes": [
+        "attendance.manage_absence_types"
+      ]
+    },
     "constancias": {
       "codes": [
         "certificate.regular_requests_view",

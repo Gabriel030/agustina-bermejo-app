@@ -13,11 +13,11 @@ export function RunCounterCards({ counters, issuedTotal }) {
           </span>
         </div>
       </StatCard>
-      <StatCard label="Con error" hint={`Reintentos agotados: ${counters?.retriesExhausted ?? 0}`}>
+      <StatCard label="Con error" hint={`Pendientes de reintento: ${counters?.failed ?? 0}`}>
         <div className="flex items-center gap-2">
           <AlertTriangle className="size-5 shrink-0 text-danger" aria-hidden="true" />
           <span className="font-heading text-3xl font-bold text-ink" data-testid="counter-failed">
-            {(counters?.failed ?? 0) + (counters?.retriesExhausted ?? 0)}
+            {counters?.retriesExhausted ?? 0}
           </span>
         </div>
       </StatCard>

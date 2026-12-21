@@ -29,6 +29,7 @@ const modulesWith = (mode) =>
       paymentMethods: [],
       billingNotifications: { enabled: false },
       externalBilling: { enabled: false },
+      crm: { enabled: true },
     }),
   );
 

@@ -37,6 +37,7 @@ Punto de entrada: [README.md](../README.md) (qué es, cómo levantarlo) y [CLAUD
 | [plans/921.md](cell/plans/921.md) | Residual de la lista de espera: vencimiento de colas de materias y auditoría de promoción automática | vigente |
 | [plans/932.md](cell/plans/932.md) | Residual de la Fase 2: variables faltantes en la vista previa, contrato y OR por clave | vigente |
 | [plans/933.md](cell/plans/933.md) | Residual de la Fase 3: render por destinatario, baja y retención definitiva | vigente |
+| [plans/1953.md](cell/plans/1953.md) | E42: rebanadas de frontend del libro de temas y del régimen de asistencia | vigente |
 | [plans/949.md](cell/plans/949.md) | Residual del consentimiento al crear la cuenta: contrato y decisiones | vigente |
 | [plans/951.md](cell/plans/951.md) | Cierre de 24-A: tabla final de los hallazgos de la auditoría del 3-nov | vigente |
 | [plans/954.md](cell/plans/954.md) | Cierre de 33.4: conteo de consultas en /me y asistencia, con N>50 | vigente |
@@ -91,6 +92,7 @@ Punto de entrada: [README.md](../README.md) (qué es, cómo levantarlo) y [CLAUD
 | [deploy/dossier-instalacion-pc-servidor.md](deploy/dossier-instalacion-pc-servidor.md) | Checklist de instalación en la PC servidor (producción real, red local o dominio, Brevo, instalación sin tag, primer Director, copia y restauración de prueba, rollback), con cada comando marcado verificado o no verificado | vigente |
 | [deploy/local-con-dominio-y-seed.md](deploy/local-con-dominio-y-seed.md) | Runbook para levantar local con dominio (`escuela.localhost`) y datos demo sembrados: variables, Flyway V1 a V484, seed, qué se ejecutó y qué no, y qué depende de Gabriel | vigente |
 | [deploy/analisis-entorno-dev.md](deploy/analisis-entorno-dev.md) | Análisis de un entorno DEV/staging en el mismo servidor (E63): qué se prueba hoy, recursos y aislamiento, comparación de cuatro opciones, recomendación y plan; pendiente de decisión del dueño | vigente |
+| [deploy/mapa-infraestructura.md](deploy/mapa-infraestructura.md) | Mapa del servidor del instituto (E63): internet, puente, PROD, DEV y el panel futuro; quién entra por dónde, qué hay medido y qué no se verificó | vigente |
 | [importacion/datos-alumno-csv.md](importacion/datos-alumno-csv.md) | Datos de alumno para importar por CSV (E63-A): columnas, validaciones, login, alumnos sin mail, límites, hoja para la secretaría, brecha con E61 y plan de carga | vigente |
 | [security/plan-produccion.md](security/plan-produccion.md) | Seguridad de producción (Épica 29, bloque G): diagnóstico de sesión, CSP, auditoría y matriz de autorización; planes de cookie HttpOnly, CSP con nonce y audit log | vigente |
 | [security/csp-estilos-inventario.md](security/csp-estilos-inventario.md) | Inventario de estilos inline para una CSP estricta (#919): política actual del Caddyfile, orígenes de `style` con conteos reproducibles, qué librerías inyectan `<style>` y propuesta de etapas | vigente |
@@ -151,6 +153,7 @@ El resto de la carpeta son artefactos generados, sin documento `.md`: `component
 | [billing/mutation-exclusions.md](billing/mutation-exclusions.md) | Mutantes equivalentes excluidos de PIT | vigente |
 | [billing/e3-phase6-ui-corrections.md](billing/e3-phase6-ui-corrections.md) | Inventario, paquetes y mockups de las correcciones de UI de facturación (E3 Fase 6) | vigente |
 | [billing/e3-phase6-mockups-c-f.md](billing/e3-phase6-mockups-c-f.md) | Mockups, spec del endpoint de forecast y rebanadas de Financiero (Proyección, barras de Cobranza) y del selector de fecha (E3 F6-C y F6-F) | vigente |
+| [billing/e3-phase6-handoff.md](billing/e3-phase6-handoff.md) | Estado y relevo de la Fase 6 de E3 al 21-dic-2026 | vigente |
 | [billing/saga-and-reversibility-audit.md](billing/saga-and-reversibility-audit.md) | Auditoría de sagas y reversibilidad de billing: inventario, matriz de reversas, brechas, plan y decisiones del dueño (E58 A) | vigente |
 | [billing/mirror-mode-endpoint-classification.md](billing/mirror-mode-endpoint-classification.md) | Qué endpoints de billing sirven en MIRROR (lecturas) y cuáles solo en FULL (escrituras) | vigente (lo valida `BillingEndpointModeClassificationTest`) |
 | [billing/reversal-ui-verification.md](billing/reversal-ui-verification.md) | Verificación por pantalla de las reversas de billing: botón, rol y efecto por operación, y brechas (E58 V) | vigente |

@@ -27,6 +27,7 @@ import { termClosureHandlers } from '@/test/mocks/termClosureHandlers';
 import { invitationWaveHandlers } from '@/test/mocks/invitationWaveHandlers';
 import { informativeSessionHandlers } from '@/test/mocks/informativeSessionHandlers';
 import { newsItemHandlers } from '@/test/mocks/newsItemHandlers';
+import { accountStatementHandlers } from '@/test/mocks/accountStatementHandlers';
 import { recipientsPageResponse } from '@/test/mocks/announcementRecipientsHandler';
 
 import { staffMember, staffRoleChangeImpact } from '@/test/fixtures/staffRoleChange';
@@ -356,6 +357,14 @@ export const handlers = [
   http.get(`${API}/certificate-templates/:kind/images/:id`, () => pngResponse()),
   http.post(`${API}/certificate-templates/:kind/preview`, () => pdfResponse()),
   http.get(`${API}/regular-certificates`, () => HttpResponse.json([])),
+  http.get(`${API}/attendance/absence-types`, () =>
+    HttpResponse.json([
+      { id: 1, name: 'Injustificada', weight: 1, countsAsAbsence: true, active: true },
+      { id: 2, name: 'Enfermedad con certificado', weight: 0.5, countsAsAbsence: true, active: true },
+      { id: 3, name: 'Examen en otra institución', weight: 0, countsAsAbsence: false, active: false },
+    ]),
+  ),
+  http.get(`${API}/attendance/reinstatement-settings`, () => HttpResponse.json({ enabled: false })),
   http.get(`${API}/me/attendance-change-requests`, () => HttpResponse.json([])),
   http.get(`${API}/attendance/change-requests/resolved`, () =>
     HttpResponse.json({ items: [], page: 0, size: 20, totalElements: 0 }),
@@ -674,6 +683,7 @@ export const handlers = [
       id: Number(params.id), programId: 1, versionNumber: 1, name: 'Plan v1', status: 'ACTIVE',
       validFrom: '2026-03-01', validUntil: null, graduationDeadline: null,
       totalYears: 3, totalCreditsRequired: 0, totalHoursRequired: null, locked: false, enrolledStudentCount: 0, subjectCount: 0,
+      resolution: { id: 1, number: 'SIN-DATOS', issuer: 'SIN DATOS', dataPending: true },
     }),
   ),
   http.get(`${API}/curriculum-plans/:id/subjects`, () => HttpResponse.json([])),
@@ -802,6 +812,7 @@ export const handlers = [
       ],
       billingNotifications: { enabled: false },
       externalBilling: { enabled: false },
+      crm: { enabled: true },
     }),
   ),
   http.get(`${API}/students/:id/debt-block-exceptions`, () => HttpResponse.json([])),
@@ -874,5 +885,6 @@ export const handlers = [
   ...invitationWaveHandlers,
   ...informativeSessionHandlers,
   ...newsItemHandlers,
+  ...accountStatementHandlers,
   ...onboardingHandlers,
 ];

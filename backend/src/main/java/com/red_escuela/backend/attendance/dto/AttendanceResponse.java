@@ -12,7 +12,9 @@ public record AttendanceResponse(
         @Schema(nullable = true, requiredMode = Schema.RequiredMode.NOT_REQUIRED) String justificationReason, @Schema(nullable = true, requiredMode = Schema.RequiredMode.NOT_REQUIRED) String justificationAttachmentUrl, @Schema(nullable = true, requiredMode = Schema.RequiredMode.NOT_REQUIRED) LocalDateTime justifiedAt,
         @Schema(nullable = true, requiredMode = Schema.RequiredMode.NOT_REQUIRED) String justificationRejectionReason,
         @Schema(nullable = true, requiredMode = Schema.RequiredMode.NOT_REQUIRED) LocalDate justificationDeadline,
-        @Schema(nullable = true, requiredMode = Schema.RequiredMode.NOT_REQUIRED) Boolean justifiable) {
+        @Schema(nullable = true, requiredMode = Schema.RequiredMode.NOT_REQUIRED) Boolean justifiable,
+        @Schema(nullable = true, requiredMode = Schema.RequiredMode.NOT_REQUIRED) Long absenceTypeId,
+        @Schema(nullable = true, requiredMode = Schema.RequiredMode.NOT_REQUIRED) String absenceTypeName) {
 
     public static AttendanceResponse from(Attendance attendance) {
         return from(attendance, null, null);
@@ -32,6 +34,8 @@ public record AttendanceResponse(
                 attendance.getJustifiedAt(),
                 attendance.getJustificationRejectionReason(),
                 justificationDeadline,
-                justifiable);
+                justifiable,
+                attendance.getAbsenceType() == null ? null : attendance.getAbsenceType().getId(),
+                attendance.getAbsenceType() == null ? null : attendance.getAbsenceType().getName());
     }
 }

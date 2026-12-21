@@ -69,7 +69,8 @@ export function segmentCounts(counters) {
 }
 
 export function nextAutomaticIssuance(now = new Date()) {
-  const next = new Date(now.getFullYear(), now.getMonth() + 1, 1, 4, 0, 0);
+  const thisMonthRun = new Date(now.getFullYear(), now.getMonth(), 1, 4, 0, 0);
+  const next = now < thisMonthRun ? thisMonthRun : new Date(now.getFullYear(), now.getMonth() + 1, 1, 4, 0, 0);
   const date = new Intl.DateTimeFormat('es-AR', { day: 'numeric', month: 'long', year: 'numeric' }).format(next);
   return `${date}, 04:00`;
 }

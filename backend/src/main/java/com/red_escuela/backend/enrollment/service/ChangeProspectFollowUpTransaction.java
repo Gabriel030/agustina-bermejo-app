@@ -3,6 +3,7 @@ package com.red_escuela.backend.enrollment.service;
 import com.red_escuela.backend.enrollment.dto.ChangeProspectFollowUpRequest;
 import com.red_escuela.backend.enrollment.dto.ProspectFollowUpResponse;
 import com.red_escuela.backend.enrollment.entity.ProspectFollowUp;
+import com.red_escuela.backend.enrollment.events.ProspectLostEvent;
 import com.red_escuela.backend.enrollment.entity.ProspectLossReason;
 import com.red_escuela.backend.enrollment.entity.ProspectStage;
 import com.red_escuela.backend.enrollment.exception.ProspectEnrolledStageLockedException;
@@ -18,6 +19,7 @@ import com.red_escuela.backend.shared.audit.AuditAction;
 import com.red_escuela.backend.shared.audit.AuditEntityType;
 import com.red_escuela.backend.shared.audit.AuditRecord;
 import com.red_escuela.backend.shared.audit.service.AuditTrail;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -37,16 +39,19 @@ public class ChangeProspectFollowUpTransaction {
     private final PersonNameFinder personNameFinder;
     private final AuditTrail auditTrail;
     private final Clock clock;
+    private final ApplicationEventPublisher eventPublisher;
 
     public ChangeProspectFollowUpTransaction(ProspectAccess prospectAccess, ProspectFollowUpRepository followUpRepository,
                                              PersonRoleNamesFinder personRoleNamesFinder, PersonNameFinder personNameFinder,
-                                             AuditTrail auditTrail, Clock clock) {
+                                             AuditTrail auditTrail, Clock clock,
+                                             ApplicationEventPublisher eventPublisher) {
         this.prospectAccess = prospectAccess;
         this.followUpRepository = followUpRepository;
         this.personRoleNamesFinder = personRoleNamesFinder;
         this.personNameFinder = personNameFinder;
         this.auditTrail = auditTrail;
         this.clock = clock;
+        this.eventPublisher = eventPublisher;
     }
 
     @Transactional
@@ -70,6 +75,9 @@ public class ChangeProspectFollowUpTransaction {
         followUpRepository.saveAndFlush(followUp);
         auditTrail.record(new AuditRecord(AuditAction.PROSPECT_FOLLOW_UP_CHANGED, AuditEntityType.PROSPECT_FOLLOW_UP,
                 studentId, before, followUp.auditSnapshot(), null));
+        if (request.stage() == ProspectStage.LOST) {
+            eventPublisher.publishEvent(ProspectLostEvent.lost(studentId));
+        }
         return ProspectFollowUpResponse.from(followUp, assigneeName(followUp.getAssignedPersonId()));
     }
 
