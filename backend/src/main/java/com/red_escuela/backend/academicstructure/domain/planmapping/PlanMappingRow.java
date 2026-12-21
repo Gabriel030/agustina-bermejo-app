@@ -24,6 +24,9 @@ public record PlanMappingRow(Long fromSubjectId, Long toSubjectId, PlanMappingKi
         if (approvalTransfer != null && kind != PlanMappingKind.REPLACED) {
             throw new InvalidPlanMappingRowException("solo una materia reemplazada indica si pasa la aprobación");
         }
+        if (mergeRule != null && !kind.hasOriginAndDestination()) {
+            throw new InvalidPlanMappingRowException("solo una fila con origen y destino puede indicar la regla de fusión");
+        }
         return switch (kind) {
             case SAME, EQUIVALENT -> carryingApproval(fromSubjectId, toSubjectId, kind, proposed, carryRegularity, mergeRule,
                     notes);
