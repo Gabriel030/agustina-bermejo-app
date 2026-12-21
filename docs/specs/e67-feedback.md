@@ -262,7 +262,7 @@ Se propone una sola interfaz, compatible con lo que ya hay (mismo sentido, misma
 ```http
 POST /platform-sync/feedback
 X-Institute-Credential: <credencial del instituto>
-Idempotency-Key: 8f1d2c3e-0b7a-4c41-9d52-6a3b8e0c4f11
+Idempotency-Key: <externalId>
 Content-Type: multipart/form-data
 
 meta (application/json)
@@ -271,11 +271,11 @@ image1, image2, image3 (image/jpeg | image/png, opcionales)
 
 ```json
 {
-  "externalId": "8f1d2c3e-0b7a-4c41-9d52-6a3b8e0c4f11",
+  "externalId": "<uuid>",
   "submittedAt": "2026-12-21T14:03:11Z",
   "environment": "prod",
   "activeRole": "docente",
-  "reporterRef": "a91c07d2e44b8f10",
+  "reporterRef": "<16 hex>",
   "title": "No puedo cargar la nota",
   "detail": "Al tocar Guardar se queda cargando.",
   "aboutScreen": true,
@@ -284,7 +284,7 @@ image1, image2, image3 (image/jpeg | image/png, opcionales)
   "appVersion": "53.0.1",
   "backendVersion": "53.0.1",
   "clientContext": { "viewport": "390x840", "dpr": 3, "pwa": true, "theme": "dark", "online": true, "browser": "Chrome 131" },
-  "recentErrors": [{ "at": "2026-12-21T14:02:50Z", "scope": "screen", "name": "ApiError", "message": "ApiError status=500 code=GRADE_SAVE_FAILED", "requestId": "…" }]
+  "recentErrors": [{ "at": "2026-12-21T14:02:50Z", "scope": "screen", "name": "ApiError", "message": "ApiError status=500 code=GRADE_SAVE_FAILED", "requestId": "<uuid>" }]
 }
 ```
 
