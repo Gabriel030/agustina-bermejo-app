@@ -6,7 +6,7 @@ import { ApprovalsShortcut } from '@/components/ApprovalsShortcut';
 
 const pending = { count: 0 };
 
-vi.mock('@/features/workspace', () => ({
+vi.mock('@/features/workspace/hooks/usePendingApprovalsCount', () => ({
   usePendingApprovalsCount: () => pending.count,
 }));
 

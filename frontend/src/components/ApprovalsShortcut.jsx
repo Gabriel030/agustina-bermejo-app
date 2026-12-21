@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import { StatusPill } from '@/components/StatusPill';
 import { TOP_NAV_BUTTON } from '@/components/TopNavMenu';
-import { usePendingApprovalsCount } from '@/features/workspace';
+import { usePendingApprovalsCount } from '@/features/workspace/hooks/usePendingApprovalsCount';
 
 export function ApprovalsShortcut({ to }) {
   const pending = usePendingApprovalsCount();

@@ -10,7 +10,7 @@ vi.mock('@/context/AuthContext', () => ({
   useAuth: () => ({ usuario: { id: 7, nombre: 'Ana', apellido: 'Pérez', roles: ['DIRECTOR'] }, roles: ['DIRECTOR'], logout: vi.fn() }),
 }));
 
-vi.mock('@/features/workspace', () => ({
+vi.mock('@/features/workspace/hooks/usePendingApprovalsCount', () => ({
   usePendingApprovalsCount: () => 4,
 }));
 
