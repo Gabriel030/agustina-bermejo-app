@@ -92,6 +92,8 @@ Las publicaciones que agotan reintentos y pasan a dead-letter las avisa `EventDe
 
 Limitaciones conocidas: un job que corre una vez por mes se detecta tarde por la regla de atraso (31 d × 1,25); para facturación mensual lo vigila además `MissedMonthlyInvoiceRunAlertJob`. Un contador de Micrometer nace en el primer fallo y `increase()` no lo ve; por eso las reglas de fallos agregan «la serie es nueva en la ventana».
 
+Para probar cada alerta con el servidor delante (simulando la falla y viendo llegar el aviso): [runbook-prueba-de-alertas.md](runbook-prueba-de-alertas.md).
+
 Probar las reglas sin servidor (hay tests con series simuladas en `deploy/monitoring/prometheus/alerts_test.yml`):
 
 ```bash
