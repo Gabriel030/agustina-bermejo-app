@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   canRecordTeacherAttendance,
+  isTeacherAttendanceChanged,
   isTeacherAttendanceReady,
   teacherAttendanceRequest,
   teachersToRecord,
@@ -9,9 +10,9 @@ import {
 const both = new Set(['attendance.read_teacher', 'attendance.record_teacher']);
 
 describe('teacherAttendance', () => {
-  it('givenRecordPermission_whenRoleIsPreceptorOrSubdirector_thenCanRecord', () => {
+  it('givenRecordPermission_whenRoleIsPreceptor_thenOnlyPreceptorCanRecord', () => {
     expect(canRecordTeacherAttendance(both, 'preceptor')).toBe(true);
-    expect(canRecordTeacherAttendance(both, 'subdirector')).toBe(true);
+    expect(canRecordTeacherAttendance(both, 'subdirector')).toBe(false);
     expect(canRecordTeacherAttendance(both, 'director')).toBe(false);
     expect(canRecordTeacherAttendance(new Set(['attendance.read_teacher']), 'preceptor')).toBe(false);
     expect(canRecordTeacherAttendance(null, 'preceptor')).toBe(false);
@@ -39,5 +40,13 @@ describe('teacherAttendance', () => {
     const records = [{ instructorId: 7, instructorName: 'Paula Ríos', status: 'PRESENT' }];
     const teachers = teachersToRecord(instructors, records, '2026-12-14');
     expect(teachers.map((teacher) => [teacher.instructorId, teacher.record?.status ?? null])).toEqual([[7, 'PRESENT'], [8, null]]);
+  });
+
+  it('givenARecord_whenTheDraftDiffers_thenIsChanged', () => {
+    const record = { status: 'LATE', arrivalTime: '19:20:00', justificationReason: '' };
+    expect(isTeacherAttendanceChanged({ status: 'LATE', arrivalTime: '19:20', reason: '' }, record)).toBe(false);
+    expect(isTeacherAttendanceChanged({ status: 'LATE', arrivalTime: '19:25', reason: '' }, record)).toBe(true);
+    expect(isTeacherAttendanceChanged({ status: '', arrivalTime: '', reason: '' }, null)).toBe(false);
+    expect(isTeacherAttendanceChanged({ status: 'PRESENT', arrivalTime: '', reason: '' }, null)).toBe(true);
   });
 });
