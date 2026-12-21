@@ -10,6 +10,7 @@ import com.red_escuela.backend.billing.configuration.domain.ReminderSchedule;
 import com.red_escuela.backend.enrollment.entity.CourseEnrollment;
 import com.red_escuela.backend.identity.entity.Student;
 import com.red_escuela.backend.testsupport.ExplorationTier;
+import com.red_escuela.backend.testsupport.NightlyTest;
 import com.red_escuela.backend.testsupport.SlowTest;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
@@ -24,6 +25,7 @@ import java.util.TreeMap;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+@NightlyTest(reason = "Sixty day property test of the reminder jobs; the nightly run covers it")
 @SlowTest(reason = "Property test that runs 60 days of the reminder jobs with random issues, payments, receipts, reversals and configuration changes")
 class ReminderTimelinePropertyIT extends AbstractReminderTimelineIT {
     private static final int STUDENTS = ExplorationTier.sequences(4, 12);
