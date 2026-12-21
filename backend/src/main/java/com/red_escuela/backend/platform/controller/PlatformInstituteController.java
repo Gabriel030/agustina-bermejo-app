@@ -1,6 +1,8 @@
 package com.red_escuela.backend.platform.controller;
 
 import com.red_escuela.backend.platform.domain.RegenerateInstituteCredentialCommand;
+import com.red_escuela.backend.platform.domain.InstituteEnvironment;
+import com.red_escuela.backend.platform.domain.InstituteOverview;
 import com.red_escuela.backend.platform.domain.RegisterInstituteCommand;
 import com.red_escuela.backend.platform.domain.RequestInstituteFeatureChangeCommand;
 import com.red_escuela.backend.platform.dto.InstituteFeatureChangeResponse;
@@ -27,6 +29,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -56,14 +59,18 @@ public class PlatformInstituteController {
     }
 
     @GetMapping("/platform/institutes")
-    public List<InstituteOverviewResponse> listInstitutes() {
-        return listInstitutes.listInstitutes().stream().map(InstituteOverviewResponse::of).toList();
+    public List<InstituteOverviewResponse> listInstitutes(@RequestParam(required = false) InstituteEnvironment environment) {
+        List<InstituteOverview> institutes = environment == null
+                ? listInstitutes.listInstitutes()
+                : listInstitutes.listInstitutesIn(environment);
+        return institutes.stream().map(InstituteOverviewResponse::of).toList();
     }
 
     @PostMapping("/platform/institutes")
     @ResponseStatus(HttpStatus.CREATED)
     public RegisteredInstituteResponse registerInstitute(@Valid @RequestBody RegisterInstituteRequest request) {
-        return RegisteredInstituteResponse.of(registerInstitute.registerInstitute(new RegisterInstituteCommand(request.name(), request.webAddress())));
+        return RegisteredInstituteResponse.of(registerInstitute.registerInstitute(
+                new RegisterInstituteCommand(request.name(), request.webAddress(), request.environment(), request.hostLabel())));
     }
 
     @PutMapping("/platform/institutes/{instituteId}/features/{code}")

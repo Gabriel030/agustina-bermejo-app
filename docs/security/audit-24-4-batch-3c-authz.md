@@ -31,7 +31,7 @@ Doble rol: el único rol que la API puede sumar a una persona existente es `ALUM
 | Endpoint | Resultado | Evidencia |
 |---|---|---|
 | `/certificate-templates/{kind}/images/{id}` | Verificado, sin cambio | `CertificateTemplateReader.imageOf` usa `findByIdAndTemplateId`: una imagen de otro tipo de plantilla es 404 |
-| `/certificate-exceptions/{id}/approve|reject` | Verificado, sin cambio | solo DIRECTOR (`certificate.exceptions_approve|reject`); `withdraw` solo de quien lo pidió |
+| `/certificate-exceptions/{id}/approve|reject` | Verificado, sin cambio | DIRECTOR y SUBDIRECTOR desde V655 (`certificate.exceptions_approve|reject`); `withdraw` solo de quien lo pidió |
 | `/regular-certificates/{id}`, `/revoke`, `/pdf`, `/graduation-certificates/{id}/**`, `/exam-certificates/{id}/**`, `/approved-subjects-certificates/{id}/revoke`, `/certificate-signatories/{id}/**`, `/graduation-certificate-reviews/{graduationRequestId}/**` | Verificado, sin cambio | recursos de la institución, sin alcance por persona; permiso por código en cada ruta |
 | Cuerpos con `enrollmentId`/`registrationIds` | Verificado, sin cambio | son operaciones de personal sobre cualquier matrícula; no hay un segundo id contra el cual cruzar |
 

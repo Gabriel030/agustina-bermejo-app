@@ -10,6 +10,38 @@ export const CONNECTION_STATES = {
 
 export const CONNECTION_FILTER_OPTIONS = Object.values(CONNECTION_STATES).map((state) => state.label);
 
+export const PLATFORM_BASE_PATH = '/platform_admin';
+
+export const ENVIRONMENT_LABELS = { PROD: 'Producción', DEV: 'Desarrollo' };
+
+const WEB_ADDRESS_PATTERN = /^https?:\/\/\S+$/;
+const HOST_LABEL_PATTERN = /^[A-Za-z0-9._-]+$/;
+
+export const HOST_LABEL_MAX_LENGTH = 60;
+
+export function webAddressLine(institute) {
+  return institute.hostLabel ? `${institute.webAddress} · ${institute.hostLabel}` : institute.webAddress;
+}
+
+export function siblingInstitute(institutes, institute) {
+  const name = institute.name.toLowerCase();
+  return institutes.find((item) => item.name.toLowerCase() === name && item.environment !== institute.environment) ?? null;
+}
+
+export function instituteFormErrors({ name, webAddress, hostLabel }) {
+  const errors = {};
+  if (!name.trim()) errors.name = 'Ingresá el nombre del instituto.';
+  if (!WEB_ADDRESS_PATTERN.test(webAddress.trim())) errors.webAddress = 'Ingresá una dirección que empiece con http:// o https://';
+  if (hostLabel.trim() && !HOST_LABEL_PATTERN.test(hostLabel.trim())) errors.hostLabel = 'El servidor solo puede tener letras, números, puntos, guiones y guiones bajos.';
+  return errors;
+}
+
+export function instituteRequestOf({ name, webAddress, environment, hostLabel }) {
+  const request = { name: name.trim(), webAddress: webAddress.trim(), environment };
+  const trimmedHostLabel = hostLabel.trim();
+  return trimmedHostLabel ? { ...request, hostLabel: trimmedHostLabel } : request;
+}
+
 export function connectionOf(institute) {
   return CONNECTION_STATES[institute.connectionState] ?? CONNECTION_STATES.NEVER_CONNECTED;
 }
