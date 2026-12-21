@@ -121,9 +121,10 @@ GET,/course-sections/{id}/attendance/export,DENY,DENY,OWNER,ALLOW,ALLOW,ALLOW,AL
 GET,/course-sections/{id}/attendance/history,DENY,DENY,OWNER,ALLOW,ALLOW,ALLOW,ALLOW,DENY,course-section-instructor,
 GET,/course-sections/{id}/class-book,DENY,DENY,OWNER,ALLOW,ALLOW,ALLOW,ALLOW,DENY,course-section-instructor,
 GET,/course-sections/{id}/class-book/export,DENY,DENY,OWNER,ALLOW,ALLOW,ALLOW,ALLOW,DENY,course-section-instructor,
-PATCH,/course-sections/{id}/class-sessions/{date},DENY,DENY,OWNER,DENY,DENY,DENY,ALLOW,DENY,course-section-instructor,"{""topic"":""Tema"",""observations"":""Obs""}"
+PATCH,/course-sections/{id}/class-sessions/{date},DENY,DENY,OWNER,DENY,DENY,DENY,ALLOW,DENY,course-section-instructor,"{""topic"":""Tema"",""observations"":""Obs"",""reason"":""Correccion del tema dictado""}"
 GET,/course-sections/{id}/class-sessions/{date},DENY,DENY,OWNER,DENY,DENY,DENY,ALLOW,DENY,course-section-instructor,
 POST,/course-sections/{id}/class-sessions/{date}/cancel,DENY,DENY,OWNER,DENY,DENY,DENY,ALLOW,DENY,course-section-instructor,
+GET,/course-sections/{id}/class-sessions/{date}/revisions,DENY,DENY,OWNER,ALLOW,ALLOW,ALLOW,ALLOW,DENY,course-section-instructor,
 POST,/course-sections/{id}/deactivate,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,
 GET,/course-sections/{id}/instructors,DENY,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,
 POST,/course-sections/{id}/instructors,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,
@@ -466,9 +467,10 @@ GET,/program-sections/{id}/attendance/export,DENY,DENY,OWNER,ALLOW,ALLOW,ALLOW,A
 GET,/program-sections/{id}/attendance/history,DENY,DENY,OWNER,ALLOW,ALLOW,ALLOW,ALLOW,DENY,section-instructor,
 GET,/program-sections/{id}/class-book,DENY,DENY,OWNER,ALLOW,ALLOW,ALLOW,ALLOW,DENY,section-instructor,
 GET,/program-sections/{id}/class-book/export,DENY,DENY,OWNER,ALLOW,ALLOW,ALLOW,ALLOW,DENY,section-instructor,
-PATCH,/program-sections/{id}/class-sessions/{date},DENY,DENY,OWNER,DENY,DENY,DENY,ALLOW,DENY,section-instructor,"{""topic"":""Tema"",""observations"":""Obs""}"
+PATCH,/program-sections/{id}/class-sessions/{date},DENY,DENY,OWNER,DENY,DENY,DENY,ALLOW,DENY,section-instructor,"{""topic"":""Tema"",""observations"":""Obs"",""reason"":""Correccion del tema dictado""}"
 GET,/program-sections/{id}/class-sessions/{date},DENY,DENY,OWNER,DENY,DENY,DENY,ALLOW,DENY,section-instructor,
 POST,/program-sections/{id}/class-sessions/{date}/cancel,DENY,DENY,OWNER,DENY,DENY,DENY,ALLOW,DENY,section-instructor,
+GET,/program-sections/{id}/class-sessions/{date}/revisions,DENY,DENY,OWNER,ALLOW,ALLOW,ALLOW,ALLOW,DENY,section-instructor,
 POST,/program-sections/{id}/deactivate,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,
 GET,/program-sections/{id}/instructors,DENY,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,
 POST,/program-sections/{id}/instructors,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,
