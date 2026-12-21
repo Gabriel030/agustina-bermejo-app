@@ -1,5 +1,6 @@
 package com.red_escuela.backend.identity.service;
 
+import com.red_escuela.backend.identity.api.TemporaryCredentialsIssuer;
 import com.red_escuela.backend.identity.dto.CreateStaffRequest;
 import com.red_escuela.backend.identity.entity.Person;
 import com.red_escuela.backend.identity.entity.Role;
@@ -9,7 +10,6 @@ import com.red_escuela.backend.identity.exception.RoleNotFoundException;
 import com.red_escuela.backend.identity.repository.PersonRepository;
 import com.red_escuela.backend.identity.repository.RoleRepository;
 import com.red_escuela.backend.identity.specialist.IdentityAuditRecorder;
-import com.red_escuela.backend.identity.specialist.PasswordResetCodeRequester;
 import com.red_escuela.backend.identity.specialist.PersonFactory;
 import com.red_escuela.backend.identity.specialist.StaffInstructorProfileCreator;
 import com.red_escuela.backend.identity.specialist.StaffRoleAssignmentPolicy;
@@ -24,20 +24,20 @@ public class CreateStaffTransaction {
     private final RoleRepository roleRepository;
     private final PersonFactory personFactory;
     private final StaffRoleAssignmentPolicy staffRoleAssignmentPolicy;
-    private final PasswordResetCodeRequester passwordResetCodeRequester;
+    private final TemporaryCredentialsIssuer temporaryCredentialsIssuer;
     private final IdentityAuditRecorder identityAuditRecorder;
 
     public CreateStaffTransaction(PersonRepository personRepository, StaffInstructorProfileCreator staffInstructorProfileCreator,
                                   RoleRepository roleRepository, PersonFactory personFactory,
                                   StaffRoleAssignmentPolicy staffRoleAssignmentPolicy,
-                                  PasswordResetCodeRequester passwordResetCodeRequester,
+                                  TemporaryCredentialsIssuer temporaryCredentialsIssuer,
                                   IdentityAuditRecorder identityAuditRecorder) {
         this.personRepository = personRepository;
         this.staffInstructorProfileCreator = staffInstructorProfileCreator;
         this.roleRepository = roleRepository;
         this.personFactory = personFactory;
         this.staffRoleAssignmentPolicy = staffRoleAssignmentPolicy;
-        this.passwordResetCodeRequester = passwordResetCodeRequester;
+        this.temporaryCredentialsIssuer = temporaryCredentialsIssuer;
         this.identityAuditRecorder = identityAuditRecorder;
     }
 
@@ -76,7 +76,7 @@ public class CreateStaffTransaction {
             staffInstructorProfileCreator.createInstructorProfileFor(person);
         }
 
-        passwordResetCodeRequester.requestPasswordResetCode(person.emailValue());
+        temporaryCredentialsIssuer.issueTemporaryCredentials(person.getId());
 
         identityAuditRecorder.recordStaffCreated(person, requestedRole);
 

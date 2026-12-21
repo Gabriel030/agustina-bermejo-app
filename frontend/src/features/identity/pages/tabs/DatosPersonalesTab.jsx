@@ -175,7 +175,7 @@ export function DatosPersonalesTab({ legajo, puedeAccionar, puedeDarDeBaja, pued
               <div className="flex items-center justify-between gap-4 px-4 py-3">
                 <div className="flex flex-col gap-0.5">
                   <span className="text-size-14 font-medium text-ink">Resetear contraseña</span>
-                  <span className="text-size-12 text-ink-faint">Envía un link de recuperación al email del alumno.</span>
+                  <span className="text-size-12 text-ink-faint">Envía una contraseña temporal al email del alumno; al ingresar tiene que elegir una propia.</span>
                 </div>
                 <Button variant="primary" size="sm" onClick={onReset}>
                   Resetear contraseña

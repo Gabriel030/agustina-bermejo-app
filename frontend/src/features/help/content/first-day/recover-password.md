@@ -44,7 +44,7 @@ Si todavía te acordás de tu contraseña y solo querés cambiarla, entrá a Mi 
 
 A los 2 segundos de ver «Contraseña actualizada», te lleva a la pantalla de ingreso. Entrás con el usuario de siempre y la contraseña nueva.
 
-Si sos personal y no podés recuperarla por tu cuenta, quien gestiona tu rol puede enviarte un enlace de recuperación desde «Personal», con el botón «Resetear contraseña» (ver «Dar de alta y gestionar al personal»).
+Si sos personal y no podés recuperarla por tu cuenta, quien gestiona tu rol puede enviarte una contraseña temporal desde «Personal», con el botón «Resetear contraseña» (ver «Dar de alta y gestionar al personal»).
 
 ## Errores comunes
 

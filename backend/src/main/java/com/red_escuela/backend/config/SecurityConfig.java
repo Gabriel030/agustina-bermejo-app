@@ -33,6 +33,7 @@ public class SecurityConfig {
 
     private final JwtAuthenticationFilter jwtAuthenticationFilter;
     private final RequestRateLimitFilter requestRateLimitFilter;
+    private final PasswordChangeRequiredFilter passwordChangeRequiredFilter;
     private final NoStoreResponseFilter noStoreResponseFilter;
     private final UnauthenticatedEntryPoint unauthenticatedEntryPoint;
     private final InsufficientPermissionsHandler insufficientPermissionsHandler;
@@ -41,12 +42,14 @@ public class SecurityConfig {
     public SecurityConfig(
             JwtAuthenticationFilter jwtAuthenticationFilter,
             RequestRateLimitFilter requestRateLimitFilter,
+            PasswordChangeRequiredFilter passwordChangeRequiredFilter,
             NoStoreResponseFilter noStoreResponseFilter,
             UnauthenticatedEntryPoint unauthenticatedEntryPoint,
             InsufficientPermissionsHandler insufficientPermissionsHandler,
             @Value("${app.cors.allowed-origins}") List<String> corsAllowedOrigins) {
         this.jwtAuthenticationFilter = jwtAuthenticationFilter;
         this.requestRateLimitFilter = requestRateLimitFilter;
+        this.passwordChangeRequiredFilter = passwordChangeRequiredFilter;
         this.noStoreResponseFilter = noStoreResponseFilter;
         this.unauthenticatedEntryPoint = unauthenticatedEntryPoint;
         this.insufficientPermissionsHandler = insufficientPermissionsHandler;
@@ -124,6 +127,7 @@ public class SecurityConfig {
                 .anyRequest().access(SecurityConfig::authenticatedExceptPlatformAdmin))
             .addFilterBefore(noStoreResponseFilter, UsernamePasswordAuthenticationFilter.class)
             .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class)
+            .addFilterAfter(passwordChangeRequiredFilter, JwtAuthenticationFilter.class)
             .addFilterAfter(requestRateLimitFilter, JwtAuthenticationFilter.class);
         return http.build();
     }

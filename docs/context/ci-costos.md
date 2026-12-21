@@ -104,4 +104,6 @@ Con el flujo actual (decenas de corridas completas por día) el cupo no alcanza 
 | Runner propio (self-hosted) para los jobs pesados | 0 (los minutos de runners propios no se cobran) | Hay que tener una máquina, mantenerla y aislar los PR (riesgo de ejecutar código ajeno en esa máquina) |
 | PR livianos y suite completa solo al mergear a master y en release | 0 mientras entre en 2.000 min | Menos cobertura en el PR; el CI local antes del PR pasa a ser el filtro principal |
 
+La segunda opción está implementada como interruptor: ver [runner-propio.md](runner-propio.md).
+
 Presupuesto para la tercera opción: 2.000 min = ~20 corridas completas de 95 min al mes, así que la suite completa solo puede correr en los releases (a lo sumo unas pocas por mes) y no por PR.

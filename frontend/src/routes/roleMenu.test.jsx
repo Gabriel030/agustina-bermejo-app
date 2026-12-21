@@ -129,7 +129,7 @@ describe('role menu manifest', () => {
     expect(admission.sections.map((section) => [section.label, section.items.map((item) => item.label)])).toEqual([
       ['Inscripciones', ['Listas de espera', 'Reuniones informativas']],
       ['Comunicación', ['Comunicaciones']],
-      ['CRM', ['Resumen', 'Tablero', 'Interesados', 'Mis tareas', 'Contactos', 'Presupuesto']],
+      ['CRM', ['Resumen', 'Tablero', 'Interesados', 'Mis tareas', 'Contactos', 'Presupuesto', 'Cobranza']],
     ]);
   });
 

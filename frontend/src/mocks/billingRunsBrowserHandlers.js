@@ -43,9 +43,44 @@ function buildBillingRuns() {
   });
 }
 
+function cancellationPreviewOf(runId) {
+  const cancellable = [
+    { invoiceId: 9001, invoiceNumber: 'FA-0001-00009001', outstandingAmount: { amount: 45000, currency: 'ARS' }, skipReason: null },
+    { invoiceId: 9002, invoiceNumber: 'FA-0001-00009002', outstandingAmount: { amount: 45000, currency: 'ARS' }, skipReason: null },
+  ];
+  const skipped = [
+    { invoiceId: 9003, invoiceNumber: 'FA-0001-00009003', outstandingAmount: { amount: 0, currency: 'ARS' }, skipReason: 'PAID' },
+    { invoiceId: 9004, invoiceNumber: 'FA-0001-00009004', outstandingAmount: { amount: 45000, currency: 'ARS' }, skipReason: 'GATEWAY_COLLECTION' },
+  ];
+  return {
+    previewId: 501,
+    monthlyInvoiceRunId: Number(runId),
+    expiresAt: '2026-12-20T12:15:00',
+    cancellableCount: cancellable.length,
+    skippedCount: skipped.length,
+    cancellableTotal: { amount: 90000, currency: 'ARS' },
+    cancellable,
+    skipped,
+  };
+}
+
 export function billingRunsBrowserHandlers() {
   const runs = buildBillingRuns();
   return [
+    http.post(`${API}/monthly-invoice-runs/:runId/cancellation-previews`, ({ params }) => HttpResponse.json(cancellationPreviewOf(params.runId), { status: 201 })),
+    http.post(`${API}/monthly-invoice-runs/:runId/cancellations`, async ({ params, request }) => {
+      const body = await request.json();
+      return HttpResponse.json({
+        previewId: body.previewId,
+        monthlyInvoiceRunId: Number(params.runId),
+        executedAt: '2026-12-20T12:05:00',
+        cancelledCount: 2,
+        cancelledInvoiceIds: [9001, 9002],
+        creditNoteIds: [7001, 7002],
+        skippedCount: 2,
+        replayed: false,
+      });
+    }),
     http.get(`${API}/billing-runs`, () => HttpResponse.json(runs)),
     http.get(`${API}/billing-runs/:nightlyRunId/steps/:step/items`, () => HttpResponse.json([])),
   ];

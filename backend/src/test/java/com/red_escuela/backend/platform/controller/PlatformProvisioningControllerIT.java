@@ -7,7 +7,10 @@ import com.red_escuela.backend.identity.entity.Person;
 import com.red_escuela.backend.identity.entity.Role;
 import com.red_escuela.backend.identity.infrastructure.JwtService;
 import com.red_escuela.backend.identity.repository.RoleRepository;
-import com.red_escuela.backend.identity.events.PasswordResetCodeIssuedEvent;
+import com.red_escuela.backend.shared.mail.EmailService;
+import com.red_escuela.backend.shared.mail.MailRecipient;
+import com.red_escuela.backend.testsupport.SharedMockBeans;
+import org.mockito.ArgumentCaptor;
 import com.red_escuela.backend.shared.domain.Address;
 import com.red_escuela.backend.shared.domain.StatusType;
 import jakarta.persistence.EntityManager;
@@ -22,8 +25,6 @@ import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.ActiveProfiles;
-import org.springframework.test.context.event.ApplicationEvents;
-import org.springframework.test.context.event.RecordApplicationEvents;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.transaction.support.TransactionTemplate;
@@ -40,13 +41,19 @@ import java.util.concurrent.TimeUnit;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyLong;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @SpringBootTest
 @ActiveProfiles("test")
-@RecordApplicationEvents
+@SharedMockBeans
 @ExtendWith(OutputCaptureExtension.class)
 class PlatformProvisioningControllerIT extends AbstractIntegrationTest {
 
@@ -76,7 +83,7 @@ class PlatformProvisioningControllerIT extends AbstractIntegrationTest {
     private JdbcTemplate jdbc;
 
     @Autowired
-    private ApplicationEvents applicationEvents;
+    private EmailService emailService;
 
     private Map<String, String> tokensByRole;
 
@@ -111,7 +118,7 @@ class PlatformProvisioningControllerIT extends AbstractIntegrationTest {
     }
 
     @Test
-    void provisioningCreatesTheInstitutionAndADirectorWithoutUsablePasswordAndAuditsIt() throws Exception {
+    void provisioningCreatesTheInstitutionAndADirectorWithATemporaryPasswordAndAuditsIt() throws Exception {
         String response = provision(platformAdminToken(), null, "dir@example.com", "30111222")
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.institutionCreated").value(true))
@@ -123,7 +130,7 @@ class PlatformProvisioningControllerIT extends AbstractIntegrationTest {
         Long directorId = json.get("directorPersonId").asLong();
         assertThat(count("institution")).isEqualTo(1);
         assertThat(jdbc.queryForObject("select name from institution", String.class)).isEqualTo("Instituto Demo");
-        assertThat(jdbc.queryForObject("select password from person where id = ?", String.class, directorId)).isNull();
+        assertThat(jdbc.queryForObject("select must_change_password from person where id = ?", Boolean.class, directorId)).isTrue();
         assertThat(count("person_role pr join role r on r.id = pr.role_id where r.name = 'DIRECTOR' and pr.person_id = " + directorId)).isEqualTo(1);
         Map<String, Object> log = jdbc.queryForMap("select * from platform_provisioning_log");
         assertThat(log.get("reason")).isEqualTo("Alta del primer instituto");
@@ -134,28 +141,27 @@ class PlatformProvisioningControllerIT extends AbstractIntegrationTest {
     }
 
     @Test
-    void theCreatedDirectorCanSetAPasswordWithTheEmailedCodeAndLogIn(CapturedOutput output) throws Exception {
-        String response = provision(platformAdminToken(), null, "dir@example.com", "30111222")
-                .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString();
-        Long directorId = objectMapper.readTree(response).get("directorPersonId").asLong();
-        String code = applicationEvents.stream(PasswordResetCodeIssuedEvent.class)
-                .filter(event -> event.personId().equals(directorId))
-                .findFirst().orElseThrow().code();
+    void theCreatedDirectorLogsInWithTheEmailedTemporaryPasswordAndMustChangeIt(CapturedOutput output) throws Exception {
+        provision(platformAdminToken(), null, "dir@example.com", "30111222").andExpect(status().isCreated());
+        ArgumentCaptor<String> temporaryPassword = ArgumentCaptor.forClass(String.class);
+        verify(emailService, times(1)).sendTemporaryCredentials(any(MailRecipient.class), anyString(), anyString(),
+                temporaryPassword.capture(), anyLong());
 
-        mockMvc.perform(post("/auth/login").contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"username\":\"30111222\",\"password\":\"" + NEW_PASSWORD + "\"}"))
-                .andExpect(status().isUnauthorized());
-        String verified = mockMvc.perform(post("/auth/verify-reset-code").contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"email\":\"dir@example.com\",\"code\":\"" + code + "\"}"))
-                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
-        String resetToken = objectMapper.readTree(verified).get("resetToken").asString("");
-        mockMvc.perform(post("/auth/reset-password").contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"resetToken\":\"" + resetToken + "\",\"newPassword\":\"" + NEW_PASSWORD + "\"}"))
+        String login = mockMvc.perform(post("/auth/login").contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"username\":\"30111222\",\"password\":\"" + temporaryPassword.getValue() + "\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.mustChangePassword").value(true))
+                .andReturn().getResponse().getContentAsString();
+        String bearer = "Bearer " + objectMapper.readTree(login).get("accessToken").asString("");
+        mockMvc.perform(put("/me/password").header("Authorization", bearer).contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"currentPassword\":\"" + temporaryPassword.getValue() + "\",\"newPassword\":\"" + NEW_PASSWORD + "\"}"))
                 .andExpect(status().isNoContent());
         mockMvc.perform(post("/auth/login").contentType(MediaType.APPLICATION_JSON)
                         .content("{\"username\":\"30111222\",\"password\":\"" + NEW_PASSWORD + "\"}"))
-                .andExpect(status().isOk());
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.mustChangePassword").value(false));
 
+        assertThat(output.getAll()).doesNotContain(temporaryPassword.getValue());
         assertThat(output.getAll()).doesNotContain(NEW_PASSWORD);
     }
 
@@ -182,7 +188,7 @@ class PlatformProvisioningControllerIT extends AbstractIntegrationTest {
         assertThat(count("person_role pr join role r on r.id = pr.role_id where r.name = 'DIRECTOR'")).isEqualTo(1);
         assertThat(count("institution")).isEqualTo(1);
         assertThat(count("platform_provisioning_log")).isEqualTo(1);
-        assertThat(applicationEvents.stream(PasswordResetCodeIssuedEvent.class).count()).isEqualTo(1);
+        verify(emailService, times(1)).sendTemporaryCredentials(any(MailRecipient.class), anyString(), anyString(), anyString(), anyLong());
     }
 
     @Test
@@ -248,7 +254,7 @@ class PlatformProvisioningControllerIT extends AbstractIntegrationTest {
         assertThat(count("person_role pr join role r on r.id = pr.role_id where r.name = 'DIRECTOR'")).isEqualTo(1);
         assertThat(count("institution")).isEqualTo(1);
         assertThat(count("platform_provisioning_log")).isEqualTo(1);
-        assertThat(applicationEvents.stream(PasswordResetCodeIssuedEvent.class).count()).isEqualTo(1);
+        verify(emailService, times(1)).sendTemporaryCredentials(any(MailRecipient.class), anyString(), anyString(), anyString(), anyLong());
     }
 
     @Test

@@ -2,6 +2,7 @@ import { CircuitOpenError, MaintenanceError, NetworkError, RateLimitedError } fr
 
 export const GENERIC_ERROR_MESSAGE = 'Algo salió mal. Probá de nuevo.';
 export const INVALID_CREDENTIALS_MESSAGE = 'Usuario o contraseña incorrectos.';
+export const TEMPORARY_PASSWORD_EXPIRED_MESSAGE = 'La contraseña temporal venció. Pedí que te envíen una nueva o usá «¿Olvidaste tu contraseña?».';
 export const SESSION_EXPIRED_MESSAGE = 'Tu sesión venció. Ingresá de nuevo para continuar.';
 export const RATE_LIMITED_MESSAGE = 'Demasiados intentos. Esperá para volver a probar.';
 export const SERVICE_UNAVAILABLE_MESSAGE = 'El servicio no está disponible. Probá en unos minutos.';
@@ -12,6 +13,7 @@ export const DEFAULT_COOLDOWN_SECONDS = 10;
 
 const CODE_MESSAGES = {
   INVALID_CREDENTIALS: INVALID_CREDENTIALS_MESSAGE,
+  TEMPORARY_PASSWORD_EXPIRED: TEMPORARY_PASSWORD_EXPIRED_MESSAGE,
   INVALID_GOOGLE_TOKEN: GOOGLE_REJECTED_MESSAGE,
   RATE_LIMIT_EXCEEDED: RATE_LIMITED_MESSAGE,
   REQUEST_RATE_LIMIT_EXCEEDED: RATE_LIMITED_MESSAGE,

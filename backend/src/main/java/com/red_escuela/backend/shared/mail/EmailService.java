@@ -4,6 +4,8 @@ public interface EmailService {
 
     void sendPasswordResetCode(MailRecipient recipient, String institutionName, String code);
 
+    void sendTemporaryCredentials(MailRecipient recipient, String institutionName, String loginLink, String temporaryPassword, long validityHours);
+
     void sendEmailVerification(MailRecipient recipient, String institutionName, String verificationLink);
 
     void sendEmailChangeVerification(String recipientName, String newEmail, String verificationLink);

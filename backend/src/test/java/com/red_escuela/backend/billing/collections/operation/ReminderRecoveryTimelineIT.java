@@ -9,6 +9,7 @@ import com.red_escuela.backend.billing.invoice.domain.Invoice;
 import com.red_escuela.backend.enrollment.entity.CourseEnrollment;
 import com.red_escuela.backend.identity.entity.Student;
 import com.red_escuela.backend.shared.time.MutableClock;
+import com.red_escuela.backend.testsupport.NightlyTest;
 import com.red_escuela.backend.testsupport.SlowTest;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Tag;
@@ -27,6 +28,7 @@ import java.util.List;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.awaitility.Awaitility.await;
 
+@NightlyTest(reason = "Day by day recovery scenarios of the planning job; the nightly run covers them")
 @SlowTest(reason = "Runs the full planning job day by day over the shared database in thirteen recovery scenarios")
 class ReminderRecoveryTimelineIT extends AbstractReminderTimelineIT {
 

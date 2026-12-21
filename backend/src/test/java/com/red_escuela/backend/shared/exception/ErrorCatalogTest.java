@@ -92,6 +92,8 @@ class ErrorCatalogTest {
                         "Hay que autenticarse; el cliente decide si renueva sesión"),
                 new TransversalError(ErrorCodeResponse.TOKEN_EXPIRED_CODE, 401, false, "Token vencido o inválido (filtro de seguridad)",
                         "Hay que renovar el token con el refresh; el mismo pedido sin renovar falla igual"),
+                new TransversalError(ErrorCodeResponse.PASSWORD_CHANGE_REQUIRED_CODE, 403, false, "La cuenta tiene contraseña temporal y no la cambió (filtro de seguridad)",
+                        "Hay que cambiar la contraseña en PUT /me/password; hasta entonces el resto de la API responde igual"),
                 new TransversalError(ErrorCodeResponse.FORBIDDEN_CODE, 403, false, "Rol insuficiente (filtro de seguridad)",
                         "Los permisos no cambian por esperar"));
     }

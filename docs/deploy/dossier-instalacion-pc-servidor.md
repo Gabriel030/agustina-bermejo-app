@@ -20,7 +20,7 @@ Es un recorrido lineal; el detalle de cada tema está en [README.md](README.md) 
 
 > **Decisión del dueño (18-dic): la PC servidor es PRODUCCIÓN REAL, con base vacía.** No hay perfil `demo`, ni seed, ni usuarios `.demo`:
 > el compose de producción fija `SPRING_PROFILES_ACTIVE: prod` y no hay forma de sembrar datos de prueba desde ahí. No usar `docs/context/test-users.md`,
-> ni el entorno de ensayo (`deploy/staging/`), ni variables `STAGING_*`. Todo dato que se cargue es real: la copia de seguridad del paso 4 va **antes**.
+> ni el entorno de ensayo (`deploy/staging/`), ni variables `STAGING_*` **en el despliegue de producción**. El DEV (20-dic, #2527) es un despliegue aparte, con su carpeta, su `.env.staging` y visible solo por la VPN: ver el runbook, «Entorno de ensayo (staging)». Todo dato que se cargue es real: la copia de seguridad del paso 4 va **antes**.
 
 ## 0. Qué se valida antes de ir (lo hace quien prepara la instalación)
 
@@ -291,9 +291,10 @@ Sale con código 0 si todo pasa. Si falla algo, no se sigue: ver el rollback.
 3. **Dar de alta la institución y al primer Director** desde la pantalla «Primer director» (ruta `/platform_admin/primer-director`), que llama a
    `POST /platform/provisioning/first-director` (institución, nombre, apellido, mail, documento y motivo). La pantalla consulta antes
    `GET /platform/provisioning/first-director/status`. Queda registrado en el log de aprovisionamiento.
-4. **El Director define su clave con un código que le llega por mail**: el alta emite un código de recuperación de clave
-   (`PasswordResetCodeIssuer`). Ese mail sale por **SMTP de Brevo** (`BREVO_SMTP_*`), no por el proveedor transaccional; por eso sigue funcionando
-   con `TRANSACTIONAL_MAIL_PROVIDER=mock`, pero **solo si `BREVO_SMTP_USERNAME`/`BREVO_SMTP_KEY` son reales**.
+4. **El Director recibe una contraseña temporal por mail**: el alta emite una contraseña temporal (`TemporaryCredentialsIssuer`) y manda un solo mail
+   con el enlace de ingreso (`FRONTEND_BASE_URL` + `/login`) y esa contraseña. Vence a las 24 horas; al ingresar el sistema le obliga a elegir una propia.
+   Si vence sin usarla, se vuelve a emitir desde Personal con «Resetear contraseña». El mail sale por **SMTP de Brevo** (`BREVO_SMTP_*`), no por el
+   proveedor transaccional; por eso sigue funcionando con `TRANSACTIONAL_MAIL_PROVIDER=mock`, pero **solo si `BREVO_SMTP_USERNAME`/`BREVO_SMTP_KEY` son reales**.
 5. Terminado el alta, **borrar las tres variables `APP_PLATFORM_ADMIN_*` de `deploy/.env`** y reiniciar el backend.
 
 Lo que **no** se pudo averiguar leyendo el código ni verificar: qué hace el alta si el SMTP no está configurado (no se corrió).
