@@ -127,7 +127,7 @@ Son **dos mecanismos distintos que conviven**. Una passkey con `userVerification
 - La opción vive en la sección «Ingreso con huella» del Perfil y solo aparece si la persona tiene el código activado. `PUT /me/passkeys/settings` `{ requireMfaCode }`: encenderla no pide nada más; **apagarla pide la contraseña actual** (baja la seguridad). Sin código activado responde `409 MFA_NOT_ENABLED`.
 - Si la persona desactiva su código de dos pasos, la opción se apaga sola; si su rol lo exige, el código no se puede desactivar (ya es así hoy).
 - Los permisos y el rol activo no cambian: la sesión emitida es idéntica a la del login por contraseña.
-- Configuración: `app.passkey.satisfies-mfa` (por defecto `true`) permite exigir el código a todos si el dueño lo decide; `app.passkey.satisfies-mfa-platform-admin` queda reemplazada por la regla de rol exigido.
+- Configuración: `app.passkey.satisfies-mfa` (por defecto `true`) permite exigir el código a todos si el dueño lo decide. Decidido el 21-dic: por defecto la huella entra directo y la persona elige si pide también el código.
 
 ### 5.6 Pérdida del celular y revocación
 
