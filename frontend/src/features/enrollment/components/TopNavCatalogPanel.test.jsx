@@ -53,7 +53,7 @@ function renderBar() {
   );
 }
 
-const trigger = () => screen.getByRole('button', { name: 'Oferta académica' });
+const trigger = () => screen.getByRole('button', { name: 'Carreras y cursos disponibles' });
 const row = (name) => screen.getByRole('button', { name: new RegExp(`^${name}`) });
 
 async function openPanel(user) {
