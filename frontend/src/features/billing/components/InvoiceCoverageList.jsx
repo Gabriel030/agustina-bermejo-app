@@ -1,6 +1,6 @@
 import { Check, Info } from 'lucide-react';
 import { StatusPill } from '@/components/StatusPill';
-import { cn } from '@/lib/utils';
+import { cn, formatAmount } from '@/lib/utils';
 import { formatDate, formatMoney } from '@/lib/billing';
 import { coverageOf, selectedTotal } from '@/lib/bankTransferReceipt';
 
@@ -54,7 +54,7 @@ export function InvoiceCoverageList({ invoices, underReview = [], count, amount,
                   <span className="text-sm font-semibold text-ink sm:truncate">{invoice.title}</span>
                   <span id={noteId} className={cn('text-xs', short ? 'font-semibold text-warning' : 'text-ink-faint')}>
                     {short
-                      ? `Faltan ${formatMoney({ amount: entry.missing.toFixed(2), currency: invoice.outstanding.currency })} para cubrirla`
+                      ? `Faltan ${formatAmount(entry.missing, invoice.outstanding.currency)} para cubrirla`
                       : dueNote(invoice)}
                   </span>
                 </span>
