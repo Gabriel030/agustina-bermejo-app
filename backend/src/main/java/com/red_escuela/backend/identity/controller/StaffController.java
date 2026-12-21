@@ -1,6 +1,8 @@
 package com.red_escuela.backend.identity.controller;
 
 import com.red_escuela.backend.shared.domain.StatusType;
+import com.red_escuela.backend.identity.dto.PersonPasskeyListResponse;
+import com.red_escuela.backend.identity.dto.RevokePasskeysRequest;
 import com.red_escuela.backend.identity.dto.ChangeStaffRoleRequest;
 import com.red_escuela.backend.identity.dto.CreateStaffRequest;
 import com.red_escuela.backend.identity.dto.StaffRoleChangeImpactResponse;
@@ -15,7 +17,9 @@ import com.red_escuela.backend.identity.usecase.staff.GetStaffRecordUseCase;
 import com.red_escuela.backend.identity.usecase.staff.ListStaffCommand;
 import com.red_escuela.backend.identity.usecase.staff.ListStaffUseCase;
 import com.red_escuela.backend.identity.usecase.staff.ReactivateStaffUseCase;
+import com.red_escuela.backend.identity.usecase.staff.ListStaffPasskeysUseCase;
 import com.red_escuela.backend.identity.usecase.staff.ResetStaffPasswordUseCase;
+import com.red_escuela.backend.identity.usecase.staff.RevokeStaffPasskeysUseCase;
 import com.red_escuela.backend.identity.usecase.staff.StaffUseCaseResult;
 import com.red_escuela.backend.identity.usecase.staff.UpdateStaffCommand;
 import com.red_escuela.backend.identity.usecase.staff.UpdateStaffUseCase;
@@ -25,6 +29,7 @@ import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import com.red_escuela.backend.shared.permission.RequiresPermission;
 import com.red_escuela.backend.identity.infrastructure.SensitiveFieldVisibility;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -48,6 +53,8 @@ public class StaffController {
     private final WithdrawStaffUseCase withdrawStaffUseCase;
     private final ReactivateStaffUseCase reactivateStaffUseCase;
     private final ResetStaffPasswordUseCase resetStaffPasswordUseCase;
+    private final ListStaffPasskeysUseCase listStaffPasskeysUseCase;
+    private final RevokeStaffPasskeysUseCase revokeStaffPasskeysUseCase;
     private final ChangeStaffRoleUseCase changeStaffRoleUseCase;
     private final GetStaffRoleChangeImpactUseCase getStaffRoleChangeImpactUseCase;
     private final SensitiveFieldVisibility sensitiveFieldVisibility;
@@ -59,6 +66,8 @@ public class StaffController {
                            WithdrawStaffUseCase withdrawStaffUseCase,
                            ReactivateStaffUseCase reactivateStaffUseCase,
                            ResetStaffPasswordUseCase resetStaffPasswordUseCase,
+                           ListStaffPasskeysUseCase listStaffPasskeysUseCase,
+                           RevokeStaffPasskeysUseCase revokeStaffPasskeysUseCase,
                            ChangeStaffRoleUseCase changeStaffRoleUseCase,
                            GetStaffRoleChangeImpactUseCase getStaffRoleChangeImpactUseCase,
                            SensitiveFieldVisibility sensitiveFieldVisibility) {
@@ -71,6 +80,8 @@ public class StaffController {
         this.withdrawStaffUseCase = withdrawStaffUseCase;
         this.reactivateStaffUseCase = reactivateStaffUseCase;
         this.resetStaffPasswordUseCase = resetStaffPasswordUseCase;
+        this.listStaffPasskeysUseCase = listStaffPasskeysUseCase;
+        this.revokeStaffPasskeysUseCase = revokeStaffPasskeysUseCase;
         this.sensitiveFieldVisibility = sensitiveFieldVisibility;
     }
 
@@ -142,5 +153,18 @@ public class StaffController {
     @RequiresPermission(code = "identity.reset_staff_password")
     public void resetPassword(@PathVariable Long id) {
         resetStaffPasswordUseCase.resetPassword(id);
+    }
+
+    @GetMapping("/{id}/passkeys")
+    @RequiresPermission(code = "identity.passkeys.revoke")
+    public PersonPasskeyListResponse listPasskeys(@PathVariable Long id) {
+        return listStaffPasskeysUseCase.listPasskeys(id);
+    }
+
+    @DeleteMapping("/{id}/passkeys")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    @RequiresPermission(code = "identity.passkeys.revoke")
+    public void revokePasskeys(@PathVariable Long id, @Valid @RequestBody RevokePasskeysRequest request) {
+        revokeStaffPasskeysUseCase.revokePasskeys(id, request.reason());
     }
 }
