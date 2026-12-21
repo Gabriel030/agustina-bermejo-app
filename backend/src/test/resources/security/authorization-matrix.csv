@@ -70,6 +70,8 @@ POST,/billing-configuration/collection-reminder-schedules/{group}/validation,DEN
 GET,/billing-configuration/collection-reminder-schedules/{group}/versions,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
 GET,/billing/configuration-alerts,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
 GET,/billing/forecast,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
+GET,/billing/forecast/snapshots,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
+POST,/billing/forecast/snapshots,DENY,DENY,DENY,DENY,ALLOW,DENY,ALLOW,DENY,,"{""programId"":1,""courseId"":1}"
 GET,/billing/metrics/first-month,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
 GET,/billing/metrics/{panel},DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
 POST,/cancel-email-change,PUBLIC,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,,
