@@ -29,46 +29,52 @@ describe('OfferRanking', () => {
     server.events.removeAllListeners();
   });
 
-  it('given the forecast, when the tab loads, then the offers are ranked by projected income with their share and type', async () => {
+  it('given the forecast, when the tab loads, then the programs are ranked by projected income with their share', async () => {
     renderWithProviders(<ProjectionTab filters={FILTERS} />);
 
     await screen.findByRole('heading', { name: 'Qué más aporta' });
-    const names = await waitFor(() => {
-      const current = offerNames();
-      expect(current).toHaveLength(5);
-      return current;
-    });
-    expect(names[0]).toContain('Tecnicatura en Programación');
-    expect(names[4]).toContain('Excel avanzado');
+    await waitFor(() => expect(offerNames()).toEqual(['Tecnicatura en Programación', 'Logística y Transporte', 'Seguridad e Higiene']));
     const firstRow = within(rankingTable()).getAllByRole('row')[1];
-    expect(within(firstRow).getByText('Carrera')).toBeInTheDocument();
     expect(within(firstRow).getByText(/ %$/)).toBeInTheDocument();
+    expect(screen.getByText('Tocá una fila para ver su proyección mensual en el gráfico de arriba.')).toBeInTheDocument();
+  });
+
+  it('given the ranking, when switching to courses, then only the courses are listed', async () => {
+    const user = userEvent.setup();
+    renderWithProviders(<ProjectionTab filters={FILTERS} />);
+    await waitFor(() => expect(offerNames()).toHaveLength(3));
+
+    await user.click(screen.getByRole('button', { name: /Cursos/ }));
+
+    await waitFor(() => expect(offerNames()).toEqual(['Inglés', 'Excel avanzado']));
   });
 
   it('given the ranking, when searching an offer, then only the matching offers remain', async () => {
     const user = userEvent.setup();
     renderWithProviders(<ProjectionTab filters={FILTERS} />);
-    await waitFor(() => expect(offerNames()).toHaveLength(5));
+    await waitFor(() => expect(offerNames()).toHaveLength(3));
 
-    await user.type(screen.getByRole('searchbox', { name: 'Buscar carrera o curso' }), 'ingl');
+    await user.type(screen.getByRole('searchbox', { name: 'Buscar carrera' }), 'logís');
 
-    await waitFor(() => expect(offerNames()).toEqual(['Inglés']));
+    await waitFor(() => expect(offerNames()).toEqual(['Logística y Transporte']));
   });
 
-  it('given an offer in the ranking, when it is opened, then its detail asks for the forecast of that offer only', async () => {
+  it('given an offer in the ranking, when it is chosen, then the main chart shows that offer until going back to the total', async () => {
     const user = userEvent.setup();
     const queries = [];
     server.events.on('request:start', ({ request }) => {
       if (request.url.includes('/billing/forecast')) queries.push(new URL(request.url).search);
     });
     renderWithProviders(<ProjectionTab filters={FILTERS} />);
-    await waitFor(() => expect(offerNames()).toHaveLength(5));
+    await waitFor(() => expect(offerNames()).toHaveLength(3));
 
     await user.click(within(rankingTable()).getByText('Logística y Transporte'));
 
-    const sheet = await screen.findByRole('dialog', { name: 'Logística y Transporte' });
-    expect(within(sheet).getByText('Carrera')).toBeInTheDocument();
-    await waitFor(() => expect(queries.some((query) => query.includes('programId=14'))).toBe(true));
-    expect(await within(sheet).findByRole('heading', { name: 'Ingresos por mes' })).toBeInTheDocument();
+    const back = await screen.findByRole('button', { name: 'Viendo: Logística y Transporte. Volver al total' });
+    await waitFor(() => expect(queries.at(-1)).toContain('programId=14'));
+    expect(await screen.findByLabelText(/^Ingresos por mes de Logística y Transporte/)).toBeInTheDocument();
+    await user.click(back);
+    expect(await screen.findByLabelText(/^Ingresos por mes: cobrado/)).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Volver al total/ })).not.toBeInTheDocument();
   });
 });
