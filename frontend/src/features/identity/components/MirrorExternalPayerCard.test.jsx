@@ -7,7 +7,7 @@ import { renderWithProviders } from '@/test/renderWithProviders';
 import { myModulesFixture } from '@/test/fixtures/myModules';
 import { errorBody } from '@/test/fixtures/errors';
 import { FinancieroTab } from '@/features/identity/pages/tabs/FinancieroTab';
-import { MirrorExternalPayerCard, PaidExternallyPill } from './MirrorExternalPayerCard';
+import { MIRROR_EXTERNAL_PAYER_HELP, MirrorExternalPayerCard, PaidExternallyPill } from './MirrorExternalPayerCard';
 
 const API = 'http://localhost:8080';
 
@@ -103,6 +103,39 @@ describe('MirrorExternalPayerCard', () => {
 
     expect(await screen.findByRole('alert')).toHaveTextContent('El alumno ya está marcado con ese alcance.');
     expect(screen.getByLabelText('Motivo')).toHaveValue('Paga por transferencia');
+  });
+});
+
+describe('MirrorExternalPayerCard help', () => {
+  it('opens the effects explanation from the card help button with the keyboard', async () => {
+    mockOverview([]);
+    const user = userEvent.setup();
+    renderWithProviders(<MirrorExternalPayerCard studentId={9} />);
+
+    const help = await screen.findByRole('button', { name: 'Más información' });
+    await user.tab();
+    while (document.activeElement !== help && document.activeElement !== document.body) await user.tab();
+    expect(help).toHaveFocus();
+    await user.keyboard('{Enter}');
+
+    expect(await screen.findByText(MIRROR_EXTERNAL_PAYER_HELP)).toBeVisible();
+    expect(MIRROR_EXTERNAL_PAYER_HELP).toContain('no genera ni bloquea deuda');
+    await user.keyboard('{Escape}');
+    await waitFor(() => expect(screen.queryByText(MIRROR_EXTERNAL_PAYER_HELP)).not.toBeInTheDocument());
+  });
+
+  it('opens the same explanation from the dialog help button with the keyboard', async () => {
+    mockOverview([]);
+    const user = userEvent.setup();
+    renderWithProviders(<MirrorExternalPayerCard studentId={9} />);
+
+    await user.click(await screen.findByRole('switch', { name: 'Marcar como «Paga por fuera»' }));
+    const dialog = await screen.findByRole('dialog');
+    const help = within(dialog).getByRole('button', { name: 'Más información' });
+    help.focus();
+    await user.keyboard('{Enter}');
+
+    expect(await screen.findByText(MIRROR_EXTERNAL_PAYER_HELP)).toBeVisible();
   });
 });
 
