@@ -137,4 +137,26 @@ class CollectionsStockCalculatorTest {
         assertThat(invoice.bucketOn(END_OF_MARCH.plusDays(1))).isEqualTo(OverdueAgeBucket.FROM_31_TO_60);
         assertThatThrownBy(() -> invoice.bucketOn(END_OF_MARCH.minusDays(30))).isInstanceOf(IllegalArgumentException.class);
     }
+
+    @Test
+    void eachStudentIsCountedOnceInTheBucketOfTheirOldestOverdueInvoice() {
+        Map<OverdueAgeBucket, Long> students = CollectionsStockCalculator.countStudentsByOldestDebtBucket(END_OF_MARCH, List.of(
+                fact(1, 1, 10, ars("1000.00"), Set.of(), Set.of()), fact(2, 1, 100, ars("1000.00"), Set.of(), Set.of()),
+                fact(3, 2, 10, ars("1000.00"), Set.of(), Set.of()), fact(4, 3, 45, ars("1000.00"), Set.of(), Set.of()),
+                fact(5, 3, 20, ars("1000.00"), Set.of(), Set.of())));
+
+        assertThat(students.get(OverdueAgeBucket.FROM_1_TO_30)).isEqualTo(1);
+        assertThat(students.get(OverdueAgeBucket.FROM_31_TO_60)).isEqualTo(1);
+        assertThat(students.get(OverdueAgeBucket.FROM_61_TO_90)).isZero();
+        assertThat(students.get(OverdueAgeBucket.OVER_90)).isEqualTo(1);
+    }
+
+    @Test
+    void studentsWithoutOutstandingDebtAreNotCountedInAnyBucket() {
+        Map<OverdueAgeBucket, Long> students = CollectionsStockCalculator.countStudentsByOldestDebtBucket(END_OF_MARCH, List.of(
+                fact(1, 1, 10, ars("0.00"), Set.of(), Set.of())));
+
+        assertThat(students.values()).containsOnly(0L);
+        assertThat(students).hasSize(OverdueAgeBucket.values().length);
+    }
 }
