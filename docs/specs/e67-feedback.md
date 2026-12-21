@@ -106,11 +106,11 @@ Privacidad de la ruta: al ser el *patrón* (no la URL real) no hay ids, DNI ni n
 | Últimos 5 errores del cliente | buffer nuevo (3.4) | Solo forma depurada |
 | Navegador y SO | `navigator.userAgentData` si existe, si no `userAgent` recortado a familia y versión mayor | Sin huella detallada |
 
-**NO se captura:** nombre, mail, DNI, teléfono, id de persona, `location` real, query string, valores de campos de formularios, contenido del DOM, `localStorage`/`sessionStorage`, tokens, cookies, notas, datos de otros alumnos, el historial de navegación.
+**NO se captura en el cliente:** DNI, teléfono, id de persona, `location` real, query string, valores de campos de formularios, contenido del DOM, `localStorage`/`sessionStorage`, tokens, cookies, notas, datos de otros alumnos, el historial de navegación.
 
 ### 3.3 Qué se le avisa al usuario (privacidad)
 
-Dentro del formulario, un bloque plegado «Qué se envía» (abierto la primera vez) con la lista del 3.2 en lenguaje llano, y una línea fija arriba del botón Enviar: «Lo ve solo el equipo de la plataforma, no la dirección de tu instituto». Junto al adjunto: «Si la imagen muestra datos de alumnos o de otras personas, taparlos antes de enviar o no la adjuntes». El usuario puede ver exactamente el contexto que se mandará (lectura, sin editar).
+Dentro del formulario, un bloque plegado «Qué se envía» (abierto la primera vez) con la lista del 3.2 en lenguaje llano, y una línea fija arriba del botón Enviar: «Lo ve solo el equipo de la plataforma, no la dirección de tu instituto, y puede escribirte al mail de tu cuenta». Junto al adjunto: «Si la imagen muestra datos de alumnos o de otras personas, no la adjuntes» (solo aviso; el riesgo está aceptado por el dueño, P3). El usuario puede ver exactamente el contexto que se mandará (lectura, sin editar).
 
 ### 3.4 Buffer de errores recientes
 
@@ -123,7 +123,7 @@ Dentro del formulario, un bloque plegado «Qué se envía» (abierto la primera 
 - **Compresión y limpieza:** se redibuja en un `canvas` (lado mayor ≤ 2048 px) y se exporta JPEG (calidad 0,8) o PNG si tiene transparencia; el redibujado **elimina EXIF** (ubicación, dispositivo).
 - Reusa `ReceiptDropzone` para elegir/quitar (con `accept=".jpg,.jpeg,.png"`, `title`, `hint` propios) y la utilidad de tamaño de `bankTransferReceipt.js`; se agrega `lib/feedbackImages.js` (firma + canvas).
 - WebP, HEIC, GIF y SVG se rechazan con mensaje claro (el SVG por ejecutable; el resto porque el servidor solo valida firma de JPEG/PNG). iOS entrega HEIC desde la galería: el canvas lo convierte si el navegador lo decodifica; si no, error «Formato no admitido».
-- **Captura de pantalla opcional** (rebanada 7): «Sacar captura» dibuja la pantalla con `html-to-image` (carga diferida, solo al tocarla), **oculta la propia etiqueta y el diálogo**, y abre una vista previa con herramienta «Tapar» (rectángulos opacos) antes de adjuntarla. No se saca ninguna captura automática. En móvil, donde no se puede capturar fielmente, queda «Adjuntar desde la galería».
+- **Captura de pantalla opcional** (rebanada S7): «Sacar captura» dibuja la pantalla con `html-to-image` (carga diferida, solo al tocarla), **oculta la propia etiqueta y el diálogo**, y abre una vista previa antes de adjuntarla (sin herramienta de tapar: riesgo aceptado, P3). No se saca ninguna captura automática. En móvil, donde no se puede capturar fielmente, queda «Adjuntar desde la galería».
 
 ### 3.6 Estados del formulario
 
@@ -159,8 +159,6 @@ create table feedback_submission (
     last_error_code varchar(40),
     created_at timestamptz not null,
     sent_at timestamptz,
-    resolved_at timestamptz,
-    resolution_notified_at timestamptz,
     purged_at timestamptz,
     constraint feedback_submission_status check (status in ('PENDING', 'SENT', 'REJECTED', 'EXPIRED'))
 );
@@ -181,7 +179,7 @@ create table feedback_attachment (
 
 Migraciones: **V630** `feedback_submission`, **V631** `feedback_attachment`. Los archivos van bajo `uploads/feedback/{submissionId}/` con nombre UUID y extensión derivada del tipo real. Se agrega a `FileStorageService` un `storeFeedbackImage` que reusa la validación de firma (la clase `UploadedFileSignature` sigue privada: el método público es el único punto de entrada).
 
-El usuario que envía **no puede leerlo después** (v1). La única lectura propia es la notificación de resuelto (6.2), que no incluye texto del dueño.
+El usuario que envía **no puede leerlo después** y **no recibe respuesta** por la aplicación (decisión del dueño, P1): si el dueño quiere seguir el caso, escribe al mail del remitente.
 
 ### 4.3 Permiso exclusivo de `PLATFORM_ADMIN`
 
@@ -205,7 +203,8 @@ create table platform_feedback (
     external_id uuid not null,
     environment varchar(10) not null,
     active_role varchar(30) not null,
-    reporter_ref char(16) not null,
+    reporter_name varchar(120) not null,
+    reporter_email varchar(254) not null,
     title varchar(120) not null,
     detail varchar(4000) not null,
     about_screen boolean not null,
@@ -249,8 +248,8 @@ Migraciones: **V632** `platform_feedback`, **V633** `platform_feedback_attachmen
 
 - `institute_id` sale de la **credencial**, nunca del cuerpo.
 - `environment` (`dev`/`prod`) lo informa la instalación desde una propiedad nueva `app.environment` (variable `APP_ENVIRONMENT`, default `prod`). **[dep. E68]**: E68 muestra métricas «eligiendo ambiente (dev o prod) e instituto»; si E68 ya define la identidad del ambiente (por ejemplo un campo en `platform_institute` o en el latido), se usa esa y esta propiedad se descarta.
-- `reporter_ref` = primeros 16 hex de `HMAC-SHA256(personId, sal-de-la-instalación)`: permite ver «tres reportes del mismo usuario» sin saber quién es. La sal es una propiedad de la instalación (`FEEDBACK_REPORTER_SALT`), no sale de ella.
-- La central **no** guarda `person_id` ni nombre ni mail del remitente (ver pregunta 2).
+- `reporter_name` y `reporter_email` (decisión del dueño, P2) los lee el **servidor del instituto** del usuario autenticado al armar la entrega (nunca del cuerpo del navegador) y viajan solo hacia la central por el canal autenticado. La central **no** guarda `person_id` ni id de persona: el contacto es el mail.
+- Se muestran solo en el detalle y en la exportación de la bandeja del `PLATFORM_ADMIN`; no aparecen en el log de auditoría ni en métricas. Al cumplirse la retención (6.3) se borran con el resto.
 - La instancia central también tiene la tabla `feedback_submission` (vacía): no hay envío desde el `PlatformLayout` (ver 7).
 
 ## 5. Entrega, reintentos y antispam
@@ -275,7 +274,8 @@ image1, image2, image3 (image/jpeg | image/png, opcionales)
   "submittedAt": "2026-12-21T14:03:11Z",
   "environment": "prod",
   "activeRole": "docente",
-  "reporterRef": "<16 hex>",
+  "reporterName": "Nombre Apellido",
+  "reporterEmail": "persona@ejemplo.org",
   "title": "No puedo cargar la nota",
   "detail": "Al tocar Guardar se queda cargando.",
   "aboutScreen": true,
@@ -310,7 +310,7 @@ Métricas Prometheus: `feedback_outbox_pending`, `feedback_outbox_oldest_pending
 
 ### 5.4 Antispam
 
-- **Por usuario:** nuevo limitador en `RequestRateLimitFilter` para `POST /feedback`: `app.rate-limit.feedback.capacity=5`, `refill` de 5 por hora por usuario (más estricto que el genérico de escritura); `429` con `Retry-After` y `code=FEEDBACK_RATE_LIMITED`. Tope diario de 20 por usuario contado en base (`feedback_submission`).
+- **Por persona (límite pedido por el dueño):** nuevo limitador en `RequestRateLimitFilter` para `POST /feedback`: `app.rate-limit.feedback.capacity=5`, `refill` de 5 por hora por usuario (más estricto que el genérico de escritura); `429` con `Retry-After` y `code=FEEDBACK_RATE_LIMITED`. Tope diario de 20 por persona contado en base (`feedback_submission`). Si lo supera, el formulario muestra «Llegaste al límite de envíos por hoy; probá mañana» (el borrador se conserva en memoria). Los números son configurables (`app.rate-limit.feedback.*`, `app.feedback.daily-limit`).
 - **Por instalación:** tope de 20 pendientes por persona (`FEEDBACK_BACKLOG_FULL`, 429) para que una central caída no llene el disco, y tope global de 500 pendientes.
 - **En la central:** `/platform-sync/feedback` con tope por IP (como el latido) y por instituto (`app.rate-limit.feedback-ingest.*`, 60 por hora).
 - **Contenido:** título y detalle se recortan y se normalizan (sin caracteres de control); se rechaza un envío idéntico (mismo hash de título+detalle del mismo usuario) en las últimas 24 h con `200` e id existente (no duplica); sin links activos en la bandeja (se muestran como texto).
@@ -320,21 +320,21 @@ Métricas Prometheus: `feedback_outbox_pending`, `feedback_outbox_oldest_pending
 
 ### 6.1 Bandeja (central, `PlatformLayout`) **[dep. E68: ubicación en el backoffice]**
 
-Ruta `/platform_admin/feedback`, entrada «Feedback» del menú del `platform_admin` (`roleMenu.js`), con contador de «Nuevo». Reusa `DataTable` en modo servidor, `KpiSegmentedGroup`/`KpiFilterChip` (`segmented`) para estado (Nuevo / Visto / Resuelto, con contadores del backend), `TableToolbar` con buscador (título y detalle), y los filtros de columna `ColumnFilter`: **pantalla** (select por `screen_name`), **instituto**, **ambiente** (dev/prod), **rol** y **fecha** (rango). Fila clickeable con chevron (P1) → detalle en `Sheet` lateral (escritorio) / página (móvil) con: título, detalle, imágenes (visor ampliable), pantalla (nombre + patrón), contexto, errores recientes, estado, notas y acciones.
+Ruta `/platform_admin/feedback`, entrada «Feedback» del menú del `platform_admin` (`roleMenu.js`), con contador de «Nuevo». Reusa `DataTable` en modo servidor, `KpiSegmentedGroup`/`KpiFilterChip` (`segmented`) para estado (Nuevo / Visto / Resuelto, con contadores del backend), `TableToolbar` con buscador (título y detalle), y los filtros de columna `ColumnFilter`: **pantalla** (select por `screen_name`), **instituto**, **ambiente** (dev/prod), **rol** y **fecha** (rango). Fila clickeable con chevron (P1 del catálogo de criterios de UI) → detalle en `Sheet` lateral (escritorio) / página (móvil) con: título, detalle, **remitente (nombre y mail, con «Copiar mail»)**, imágenes (visor ampliable), pantalla (nombre + patrón), contexto, errores recientes, estado, notas y acciones.
 
 - **Estados:** `NEW` → `SEEN` → `RESOLVED`. Abrir el detalle pasa `NEW` a `SEEN` solo (reversible con «Marcar como nuevo»). `RESOLVED` se puede reabrir a `SEEN`.
 - **Notas internas** del dueño (hasta 1000 caracteres, varias): nunca viajan al instituto.
 - **Exportar:** CSV de lo filtrado (sin imágenes, máximo 5000 filas), UTF-8 con BOM, y neutralización de fórmulas (celdas que empiezan con `=`, `+`, `-`, `@` llevan `'` adelante).
 - Cada cambio de estado, nota y exportación se registra en el log de auditoría de plataforma (`PlatformAuditLogController`), con el id y sin el texto.
 
-### 6.2 Respuesta al usuario (pregunta abierta, ver 10)
+### 6.2 Respuesta al usuario: no hay (decisión del dueño, P1)
 
-Opción simple propuesta: al pasar a `RESOLVED`, la central lo marca; en el **siguiente latido** la respuesta (`InstituteHeartbeatReply`) trae `feedbackResolutions: [{externalId}]` (solo ids; sin notas ni texto); la instalación guarda `resolved_at` y le crea al autor **una notificación interna fija** «El feedback que enviaste («{título}») fue resuelto. ¡Gracias!» con el tipo nuevo `FEEDBACK_RESOLVED` (hay que actualizarlo también en el test de contrato de tipos, `notificationTypes.contract.test.js`). Nada de mail ni WhatsApp. Detrás de `app.feedback.notify-resolution` (default `false`). Mientras no se decida, el estado se guarda igual y no se notifica.
+La aplicación **no avisa** al usuario cuando el feedback se resuelve. Quien quiera hacer seguimiento lo hace el dueño por fuera, escribiendo al mail del remitente que ve en el detalle (botón «Copiar mail»). No hay notificación `FEEDBACK_RESOLVED`, ni cambios en la respuesta del latido, ni flag `notify-resolution`. El estado `RESOLVED` y `resolved_at` se guardan solo para la bandeja y la retención.
 
 ### 6.3 Retención
 
 - **Instituto:** a los **30 días de `SENT`** (o de `REJECTED`/`EXPIRED`) un job nocturno (`FeedbackDataRetentionJob`, 03:55, ShedLock) borra adjuntos del disco y vacía `title`/`detail`/`client_context`/`recent_errors` dejando la fila mínima (`purged_at`). Se documenta en `docs/context/data-retention.md`.
-- **Central:** se propone 12 meses desde `RESOLVED` (pregunta 4). Mientras tanto no se borra nada.
+- **Central:** **12 meses** desde `RESOLVED` (decisión del dueño, P4). Un feedback que nunca se resuelve se borra a los 12 meses de recibido. El job (`PlatformFeedbackRetentionJob`) borra fila, notas y adjuntos.
 
 ## 7. Dónde se muestra y dónde no
 
@@ -392,7 +392,7 @@ Escritorio: `Dialog` centrado (no `Sheet`, para no cubrir toda la pantalla que s
 
 ### 9.3 Revisión de `ux-advisor` (21-dic) y qué se hizo
 
-Veredicto: sin bloqueantes; 9 importantes. Incorporado en el mockup: estado minimizado como un solo ícono de 44 px (minimizar no devuelve el ancho del riel en v1: sirve para quitar ruido visual); la revisión de safe-area y de franja inferior quedó superada al pasar la etiqueta al borde derecho; se quitó «Si lo resuelven, te avisamos» (depende de P1); éxito = solo toast (el diálogo se cierra); validación al enviar con error por campo (`aria-invalid`, `aria-describedby`, `role="alert"`) en lugar de botón deshabilitado; avisos de privacidad reducidos (queda «Qué se envía», que ahora contiene «lo ve solo el equipo de la plataforma», y una advertencia solo cuando hay imagen adjunta); región llamada «Feedback»; «Producción»/«Desarrollo» en la bandeja; rol «Administrador de plataforma».
+Veredicto: sin bloqueantes; 9 importantes. Incorporado en el mockup: estado minimizado como un solo ícono de 44 px (minimizar no devuelve el ancho del riel en v1: sirve para quitar ruido visual); la revisión de safe-area y de franja inferior quedó superada al pasar la etiqueta al borde derecho; no hay «Si lo resuelven, te avisamos» (P1: sin respuesta al usuario); éxito = solo toast (el diálogo se cierra); validación al enviar con error por campo (`aria-invalid`, `aria-describedby`, `role="alert"`) en lugar de botón deshabilitado; avisos de privacidad reducidos (queda «Qué se envía», que ahora contiene «lo ve solo el equipo de la plataforma», y una advertencia solo cuando hay imagen adjunta); región llamada «Feedback»; «Producción»/«Desarrollo» en la bandeja; rol «Administrador de plataforma».
 
 **Decisión sobre el borrador sin conexión:** el texto vive solo en memoria mientras el formulario siga abierto; no se guarda en el dispositivo (puede ser compartido). Cambia 3.6 y el test `keepsTextWhileOffline`.
 
@@ -411,35 +411,19 @@ Pendiente para la implementación (el mockup es una maqueta y no usa estos compo
 - Contraste con tokens (`--accent`, `--ink`), objetivos táctiles ≥ 44 px bajo `pointer: coarse`, `prefers-reduced-motion` sin animación de apertura.
 - Orden de tabulación: el riel está después de `<main>`; `SkipToContent` no cambia. No se agrega atajo de teclado global (choca con lectores de pantalla).
 
-## 10. Preguntas al dueño
+## 10. Decisiones del dueño (22-dic)
 
-**P1 — Respuesta al usuario**
-- **Contexto:** el dueño recibe feedback de usuarios de varios institutos; hoy no hay forma de avisarles que se resolvió.
-- **Pregunta:** ¿se les avisa cuando el feedback pasa a Resuelto?
-- **Opciones:** (A) Sí, notificación interna fija sin texto del dueño, en el próximo latido (≤ 5 min). Costo: una rebanada (≈2 d) y un tipo de notificación nuevo. (B) No, el usuario nunca se entera. Costo: 0, pero no hay cierre de ciclo. (C) Sí, con un mensaje escrito por el dueño. Costo: moderar texto que llega a un instituto y filtrar datos personales.
-- **Recomiendo:** A, porque reusa el latido existente (`PanelHeartbeatClient`, ADR 0005) sin abrir puertos y no expone las notas internas.
-- **Mientras tanto:** el estado `RESOLVED` y `resolved_at` se guardan; la notificación queda tras `app.feedback.notify-resolution=false` (reversible: activar el flag).
+Respondidas todas las preguntas de la primera versión de esta spec:
 
-**P2 — Quién figura como remitente**
-- **Contexto:** el feedback es de personas de un instituto; D-484 dice que `PLATFORM_ADMIN` no accede a datos de alumnos.
-- **Pregunta:** ¿el dueño ve quién escribió?
-- **Opciones:** (A) Anónimo: rol + instituto + referencia seudónima (`reporter_ref`). (B) A + casilla opcional «Autorizo que me contacten» que comparte nombre y mail de esa persona. (C) Siempre con nombre y mail.
-- **Recomiendo:** A para v1, porque no contradice D-484 y alcanza para agrupar reportes del mismo usuario; B se agrega después sin cambiar lo ya guardado.
-- **Mientras tanto:** se implementa A; el modelo no guarda `person_id` en la central.
+| # | Tema | Decisión |
+|---|---|---|
+| P1 | Respuesta al usuario | **Ninguna.** El usuario reporta; el dueño decide si lo resuelve o se contacta con la persona por mail. No hay notificación de «resuelto». |
+| P2 | Remitente | **Nombre y mail** de la persona (más rol, instituto y ambiente). Reemplaza la referencia seudónima. |
+| P3 | Imágenes con datos de alumnos | **Riesgo aceptado.** Se permite adjuntar; hay solo un aviso. No hay herramienta de tapar. |
+| P4 | Conservación en la central | **12 meses** desde Resuelto. |
+| — | Límite por persona | **Sí:** 5 por hora y 20 por día por persona, y 20 pendientes de entrega (ver 5.4). |
 
-**P3 — Imágenes con datos de alumnos**
-- **Contexto:** una captura de pantalla puede mostrar nombres, notas o DNI de alumnos, que el dueño no debería ver (D-484).
-- **Pregunta:** ¿se permite adjuntar imágenes de pantallas con datos personales?
-- **Opciones:** (A) Se permite con aviso explícito y herramienta de tapar antes de enviar. (B) Se permite sin herramienta, solo aviso. (C) Solo capturas de pantallas sin datos personales (no se puede verificar automáticamente).
-- **Recomiendo:** A, porque el pedido original es el adjunto y la herramienta reduce el riesgo sin bloquear el uso; es la única opción que contradice D-484 lo mínimo.
-- **Mientras tanto:** la captura automática queda para la rebanada 7; el adjunto manual lleva siempre el aviso.
-
-**P4 — Cuánto se conserva en la central**
-- **Contexto:** el feedback es texto e imágenes que se acumulan; no hay una política definida.
-- **Pregunta:** ¿cuánto tiempo se guarda un feedback resuelto?
-- **Opciones:** (A) 12 meses desde Resuelto, luego se borra todo. (B) 24 meses. (C) Indefinido.
-- **Recomiendo:** A, porque es el plazo de `notification` y de las bitácoras operativas (`docs/context/data-retention.md`) y limita imágenes que pueden contener datos personales.
-- **Mientras tanto:** no se borra nada en la central y el job se deja sin habilitar.
+Nota para el dueño: guardar nombre y mail en la central convierte a la plataforma en receptora de datos personales de los usuarios de todos los institutos. Conviene reflejarlo en la política de privacidad y en el aviso del formulario (ya incluye «puede escribirte al mail de tu cuenta»).
 
 ## 11. Casos de test
 
@@ -474,7 +458,8 @@ Pendiente para la implementación (el mockup es una maqueta y no usa estos compo
 - `attachmentIsServedWithRealContentTypeNoSniffAndNoStore`
 - `auditLogDoesNotContainFeedbackText`
 - `retentionJobDeletesFilesAndBlanksTextAfterThirtyDays` (instituto)
-- `heartbeatReplyCarriesResolvedIdsOnly` y `resolvedFeedbackCreatesSingleNotificationForAuthor` (con el flag)
+- `reporterNameAndEmailComeFromAuthenticatedUserNotFromBody` / `reporterContactIsDeletedWithRetention` / `reporterContactIsNotInAuditLogNorMetrics`
+- `dailyLimitPerPersonReturnsTooManyRequests` / `centralRetentionDeletesAfterTwelveMonthsFromResolved` / `unresolvedFeedbackIsDeletedTwelveMonthsAfterReceived`
 - ArchUnit/Modulith: el módulo nuevo `feedback` no depende hacia arriba; la base de violaciones no crece (`docs/context/modules.md`).
 
 **Frontend (Vitest + Testing Library + MSW, nombres en inglés)**
@@ -499,13 +484,12 @@ Estimación en días de un agente de la célula (incluye tests y documentación)
 | S3 | **FE: etiqueta + formulario** (sin captura), estados, accesibilidad, privacidad, montaje en `RoleShell`; con MSW. Requiere mockup aprobado | S1, S2 | 4 d | — |
 | S4 | **Entrega a la central.** Job con outbox, backoff, métricas y alerta; `POST /platform-sync/feedback`; tope por IP/instituto; `app.environment` | S1, **E68** (contrato de latido, ambiente) | 4 d | V632, V633 |
 | S5 | **Bandeja del dueño.** Lista, filtros, detalle, estados, notas, exportar, auditoría; pantalla en `PlatformLayout`. Requiere mockup aprobado | S4, **E68** (shell del backoffice) | 5 d | V634 |
-| S6 | **Retención y limpieza** (instituto; central tras P4) + docs de retención | S4 | 1,5 d | — |
-| S7 | **Respuesta al usuario** (según P1): `feedbackResolutions` en el latido, notificación `FEEDBACK_RESOLVED` | S5, P1 | 2 d | — |
-| S8 | **Captura de pantalla con «Tapar»** (según P3) | S3 | 3 d | — |
+| S6 | **Retención y limpieza** (instituto 30 días; central 12 meses) + docs de retención | S4 | 1,5 d | — |
+| S7 | **Captura de pantalla opcional** (sin herramienta de tapar) | S3 | 2 d | — |
 
-**Orden:** S1 ‖ S2 → S3 → S4 → S5 → S6 → S7 → S8. Total ≈ 25,5 d de agente; camino crítico S1 → S3 → S4 → S5 ≈ 16,5 d. S1–S3 no dependen de E68; sin S4 la etiqueta queda apagada (`app.feedback.enabled=false`) en todas las instalaciones, para no acumular feedback sin destino. Antes de S4: alinear 4.4 y 5.1 con `docs/specs/e68-backoffice-plataforma.md` cuando exista (credencial, latido, identidad del ambiente, ubicación de la pantalla).
+**Orden:** S1 ‖ S2 → S3 → S4 → S5 → S6 → S7. Total ≈ 22,5 d de agente; camino crítico S1 → S3 → S4 → S5 ≈ 16,5 d. S1–S3 no dependen de E68; sin S4 la etiqueta queda apagada (`app.feedback.enabled=false`) en todas las instalaciones, para no acumular feedback sin destino. Antes de S4: alinear 4.4 y 5.1 con `docs/specs/e68-backoffice-plataforma.md` cuando exista (credencial, latido, identidad del ambiente, ubicación de la pantalla).
 
-**Riesgos:** (1) el desajuste 5 MB × 3 vs 10 MB multipart se resolvió con tope total (2.4); (2) imágenes con datos de alumnos (P3); (3) `html-to-image` es una dependencia nueva (S8, opcional: decidir al llegar); (4) si E68 cambia el contrato de latido, S4 y S7 se rehacen en la parte de transporte; (5) los 5 números de migración quedan agotados.
+**Riesgos:** (1) el desajuste 5 MB × 3 vs 10 MB multipart se resolvió con tope total (2.4); (2) imágenes con datos de alumnos: riesgo aceptado por el dueño (P3); nombre y mail de usuarios de todos los institutos quedan en la central (P2): reflejarlo en la política de privacidad; (3) `html-to-image` es una dependencia nueva (S7, opcional: decidir al llegar); (4) si E68 cambia el contrato de latido, S4 se rehace en la parte de transporte; (5) los 5 números de migración quedan agotados.
 
 ## 13. Documentación a actualizar al implementar
 
