@@ -37,6 +37,7 @@ export const registrant = (overrides = {}) => ({
   email: 'lucia.fernandez@correo.ar',
   registeredAt: '2045-02-14T10:12:00',
   emailVerified: true,
+  attended: false,
   nextResendAt: null,
   ...overrides,
 });
@@ -100,6 +101,12 @@ export const informativeSessionHandlers = [
       }),
     ]),
   ),
+  http.put(`${API}/informative-sessions/:id/registrants/:registrantId/attendance`, ({ params }) => {
+    const sessionId = Number(params.id);
+    if (sessionId === INFORMATIVE_SESSION_IDS.cancelled) return failure(422, 'INFORMATIVE_SESSION_NOT_SCHEDULED');
+    if (sessionId === INFORMATIVE_SESSION_IDS.open) return failure(422, 'INFORMATIVE_SESSION_NOT_STARTED');
+    return new HttpResponse(null, { status: 204 });
+  }),
   http.post(`${API}/informative-sessions/:id/registrants/:registrantId/email-verification/resend`, () => new HttpResponse(null, { status: 204 })),
   http.post(`${API}/informative-sessions/:id/register`, ({ params }) => {
     const sessionId = Number(params.id);

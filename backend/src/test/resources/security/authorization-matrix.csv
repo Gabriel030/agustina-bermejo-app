@@ -217,6 +217,7 @@ POST,/informative-sessions/{id}/cancel,DENY,DENY,DENY,ALLOW,DENY,DENY,ALLOW,DENY
 GET,/informative-sessions/{id}/registrants,DENY,DENY,DENY,ALLOW,DENY,DENY,ALLOW,DENY,,
 GET,/informative-sessions/{id}/registrants.csv,DENY,DENY,DENY,ALLOW,DENY,DENY,ALLOW,DENY,,
 POST,/informative-sessions/{id}/registrants/{registrantId}/email-verification/resend,DENY,DENY,DENY,ALLOW,DENY,DENY,ALLOW,DENY,,
+PUT,/informative-sessions/{id}/registrants/{registrantId}/attendance,DENY,DENY,DENY,ALLOW,DENY,DENY,ALLOW,DENY,,"{""attended"":true}"
 POST,/informative-sessions/{id}/register,DENY,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,
 GET,/institutions,PUBLIC,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,,
 GET,/instructors,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,
