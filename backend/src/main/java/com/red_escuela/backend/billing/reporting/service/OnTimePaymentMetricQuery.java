@@ -25,7 +25,7 @@ public class OnTimePaymentMetricQuery implements MetricQuery {
 
     static final String ON_TIME_PERCENT = "onTimePercent";
 
-    private static final String CURRENT_ALLOCATION = "select a.invoice_id, a.effective_date, a.amount from payment_allocation a "
+    static final String CURRENT_ALLOCATION = "select a.invoice_id, a.effective_date, a.amount from payment_allocation a "
             + "where a.reverses_allocation_id is null and not exists (select 1 from payment_allocation r where r.reverses_allocation_id = a.id)";
 
     private final NamedParameterJdbcTemplate jdbc;
