@@ -170,7 +170,7 @@ describe('role menu manifest', () => {
   it('builds the director offering grid with the curriculum and the calendar', () => {
     expect(sectionView(sectionsOf('director', 'offering'))).toEqual([
       ['Qué se dicta', ['Ciclos y comisiones', 'Carreras y materias', 'Aulas', 'Esquemas de evaluación']],
-      ['Calendario', ['Períodos', 'Turnos de cursada']],
+      ['Calendario', ['Períodos', 'Feriados', 'Turnos de cursada']],
     ]);
   });
 
