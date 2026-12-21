@@ -1,5 +1,6 @@
 package com.red_escuela.backend.academicstructure.service;
 
+import com.red_escuela.backend.academicstructure.api.HolidayYearCoverage;
 import com.red_escuela.backend.academicstructure.entity.Term;
 import com.red_escuela.backend.academicstructure.exception.HolidaysNotLoadedForYearException;
 import com.red_escuela.backend.academicstructure.repository.HolidayRepository;
@@ -11,14 +12,14 @@ import java.time.LocalDate;
 @Component
 public class HolidayYearGuard {
 
-    public static final int MINIMUM_HOLIDAYS_PER_YEAR = 5;
+    public static final int MINIMUM_HOLIDAYS_PER_YEAR = HolidayYearCoverage.MINIMUM_HOLIDAYS_PER_YEAR;
     public static final int YEARS_AHEAD_REQUIRED = 2;
 
-    private final HolidayRepository holidayRepository;
+    private final HolidayYearCoverage holidayYearCoverage;
     private final Clock clock;
 
     public HolidayYearGuard(HolidayRepository holidayRepository, Clock clock) {
-        this.holidayRepository = holidayRepository;
+        this.holidayYearCoverage = new HolidayYearCoverage(holidayRepository);
         this.clock = clock;
     }
 
@@ -38,9 +39,9 @@ public class HolidayYearGuard {
         if (year < LocalDate.now(clock).getYear()) {
             return;
         }
-        long loaded = holidayRepository.countByDateBetween(LocalDate.of(year, 1, 1), LocalDate.of(year, 12, 31));
-        if (loaded < MINIMUM_HOLIDAYS_PER_YEAR) {
+        if (!holidayYearCoverage.hasMinimumHolidays(year)) {
             throw new HolidaysNotLoadedForYearException(year);
         }
     }
+
 }

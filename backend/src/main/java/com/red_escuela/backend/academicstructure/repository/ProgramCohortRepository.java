@@ -12,6 +12,8 @@ import java.util.Optional;
 
 public interface ProgramCohortRepository extends JpaRepository<ProgramCohort, Long> {
 
+    long countByOpenedAtIsNotNull();
+
     List<ProgramCohort> findByTemplateId(Long templateId);
 
     List<ProgramCohort> findByProgramId(Long programId);

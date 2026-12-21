@@ -852,7 +852,7 @@ POST,/attendance/absence-types,DENY,DENY,DENY,DENY,DENY,DENY,ALLOW,DENY,,"{""nam
 PUT,/attendance/absence-types/{id},DENY,DENY,DENY,DENY,DENY,DENY,ALLOW,DENY,,"{""name"":""Tipo"",""weight"":1}"
 PUT,/attendance/absence-types/{id}/active,DENY,DENY,DENY,DENY,DENY,DENY,ALLOW,DENY,,"{""active"":true}"
 PUT,/attendance/{id}/absence-type,DENY,DENY,DENY,ALLOW,DENY,ALLOW,ALLOW,DENY,,"{""absenceTypeId"":null}"
-GET,/onboarding/setup-status,DENY,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,
+GET,/onboarding/setup-status,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,
 GET,/collection-cases,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
 GET,/collection-cases/facets,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
 GET,/collection-cases/{studentId},DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,
