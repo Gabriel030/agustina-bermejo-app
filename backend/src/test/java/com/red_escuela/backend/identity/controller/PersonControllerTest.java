@@ -22,6 +22,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
@@ -228,7 +229,10 @@ class PersonControllerTest extends AbstractIntegrationTest {
     void rejectedAvatarUploadKeepsThePreviousPhoto() throws Exception {
         Person owner = persistPersonWithRole("avatar1", "60121212", "ALUMNO");
         String token = jwtService.generateAccessToken(owner);
-        byte[] previousPhoto = new byte[] {(byte) 0x89, 'P', 'N', 'G', 0x0D, 0x0A, 0x1A, 0x0A, 1};
+        java.awt.image.BufferedImage picture = new java.awt.image.BufferedImage(64, 64, java.awt.image.BufferedImage.TYPE_INT_RGB);
+        java.io.ByteArrayOutputStream encoded = new java.io.ByteArrayOutputStream();
+        javax.imageio.ImageIO.write(picture, "png", encoded);
+        byte[] previousPhoto = encoded.toByteArray();
 
         mockMvc.perform(multipart("/me/avatar")
                         .file(new MockMultipartFile("file", "foto.png", "image/png", previousPhoto))
@@ -245,6 +249,40 @@ class PersonControllerTest extends AbstractIntegrationTest {
                         .header("Authorization", "Bearer " + token))
                 .andExpect(status().isOk())
                 .andExpect(content().bytes(previousPhoto));
+    }
+
+    @Test
+    void removingTheAvatarLeavesThePersonWithoutPhotoAndIsIdempotent() throws Exception {
+        Person owner = persistPersonWithRole("avatar5", "60161616", "ALUMNO");
+        String token = jwtService.generateAccessToken(owner);
+        java.awt.image.BufferedImage picture = new java.awt.image.BufferedImage(64, 64, java.awt.image.BufferedImage.TYPE_INT_RGB);
+        java.io.ByteArrayOutputStream encoded = new java.io.ByteArrayOutputStream();
+        javax.imageio.ImageIO.write(picture, "png", encoded);
+        mockMvc.perform(multipart("/me/avatar")
+                        .file(new MockMultipartFile("file", "foto.png", "image/png", encoded.toByteArray()))
+                        .header("Authorization", "Bearer " + token))
+                .andExpect(status().isNoContent());
+
+        mockMvc.perform(delete("/me/avatar").header("Authorization", "Bearer " + token))
+                .andExpect(status().isNoContent());
+        mockMvc.perform(delete("/me/avatar").header("Authorization", "Bearer " + token))
+                .andExpect(status().isNoContent());
+
+        mockMvc.perform(get("/me/avatar").header("Authorization", "Bearer " + token))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void avatarWithOnlyTheMagicBytesIsRejectedAsInvalidImage() throws Exception {
+        Person owner = persistPersonWithRole("avatar4", "60151515", "ALUMNO");
+        String token = jwtService.generateAccessToken(owner);
+        byte[] fake = new byte[] {(byte) 0x89, 'P', 'N', 'G', 0x0D, 0x0A, 0x1A, 0x0A, 1};
+
+        mockMvc.perform(multipart("/me/avatar")
+                        .file(new MockMultipartFile("file", "foto.png", "image/png", fake))
+                        .header("Authorization", "Bearer " + token))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("INVALID_IMAGE"));
     }
 
     @Test

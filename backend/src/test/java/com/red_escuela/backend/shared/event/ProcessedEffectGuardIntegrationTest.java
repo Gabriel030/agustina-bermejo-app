@@ -1,6 +1,7 @@
 package com.red_escuela.backend.shared.event;
 
 import com.red_escuela.backend.shared.event.service.ProcessedEffectGuard;
+import com.red_escuela.backend.testsupport.NightlyTest;
 import com.red_escuela.backend.testsupport.SlowTest;
 import com.red_escuela.backend.config.AbstractIntegrationTest;
 import org.junit.jupiter.api.Tag;
@@ -27,6 +28,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 @Tag("D-178")
 @Tag("D-183")
 @Tag("D-184")
+@NightlyTest(reason = "Claim retries and concurrent handlers with real waits; the nightly run covers it")
 @SlowTest(reason = "Exercises claim retries and concurrent handlers with real waits between attempts")
 class ProcessedEffectGuardIntegrationTest extends AbstractIntegrationTest {
 

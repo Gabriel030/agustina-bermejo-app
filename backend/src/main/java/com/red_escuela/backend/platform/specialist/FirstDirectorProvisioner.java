@@ -4,7 +4,7 @@ import com.red_escuela.backend.identity.api.CreatedFirstDirector;
 import com.red_escuela.backend.identity.api.CurrentActorFinder;
 import com.red_escuela.backend.identity.api.FirstDirectorCreator;
 import com.red_escuela.backend.identity.api.InstitutionProvisioner;
-import com.red_escuela.backend.identity.api.PasswordResetCodeIssuer;
+import com.red_escuela.backend.identity.api.TemporaryCredentialsIssuer;
 import com.red_escuela.backend.identity.api.ProvisionedInstitution;
 import com.red_escuela.backend.platform.domain.FirstDirectorProvisioning;
 import com.red_escuela.backend.platform.domain.FirstDirectorProvisioningCommand;
@@ -30,7 +30,7 @@ public class FirstDirectorProvisioner {
     private final CurrentActorFinder currentActorFinder;
     private final FirstDirectorCreator firstDirectorCreator;
     private final InstitutionProvisioner institutionProvisioner;
-    private final PasswordResetCodeIssuer passwordResetCodeIssuer;
+    private final TemporaryCredentialsIssuer temporaryCredentialsIssuer;
     private final Clock clock;
 
     public FirstDirectorProvisioner(
@@ -40,7 +40,7 @@ public class FirstDirectorProvisioner {
             CurrentActorFinder currentActorFinder,
             FirstDirectorCreator firstDirectorCreator,
             InstitutionProvisioner institutionProvisioner,
-            PasswordResetCodeIssuer passwordResetCodeIssuer,
+            TemporaryCredentialsIssuer temporaryCredentialsIssuer,
             Clock clock) {
         this.provisioningLogRepository = provisioningLogRepository;
         this.reasonValidator = reasonValidator;
@@ -48,7 +48,7 @@ public class FirstDirectorProvisioner {
         this.currentActorFinder = currentActorFinder;
         this.firstDirectorCreator = firstDirectorCreator;
         this.institutionProvisioner = institutionProvisioner;
-        this.passwordResetCodeIssuer = passwordResetCodeIssuer;
+        this.temporaryCredentialsIssuer = temporaryCredentialsIssuer;
         this.clock = clock;
     }
 
@@ -64,7 +64,7 @@ public class FirstDirectorProvisioner {
         CreatedFirstDirector director = firstDirectorCreator.createFirstDirector(
                 command.firstName().trim(), command.lastName().trim(), command.email().trim(), command.documentType(), command.documentNumber().trim());
         ProvisionedInstitution institution = institutionProvisioner.provisionSingleInstitution(command.institutionName().trim());
-        passwordResetCodeIssuer.issuePasswordResetCode(director.email());
+        temporaryCredentialsIssuer.issueTemporaryCredentials(director.personId());
         provisioningLogRepository.save(PlatformProvisioningLog.builder()
                 .actorPersonId(currentActorFinder.currentPersonId())
                 .occurredAt(LocalDateTime.now(clock))
