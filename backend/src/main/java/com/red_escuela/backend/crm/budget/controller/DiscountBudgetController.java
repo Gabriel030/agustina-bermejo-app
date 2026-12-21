@@ -1,5 +1,6 @@
 package com.red_escuela.backend.crm.budget.controller;
 
+import com.red_escuela.backend.shared.module.RequiresModule;
 import com.red_escuela.backend.crm.budget.domain.DiscountBudgetCategory;
 import com.red_escuela.backend.crm.budget.domain.DiscountBudgetEntryFilter;
 import com.red_escuela.backend.crm.budget.domain.DiscountBudgetEntrySort;
@@ -43,6 +44,7 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 
+@RequiresModule(RequiresModule.CRM)
 @RestController
 @RequestMapping("/discount-budgets")
 public class DiscountBudgetController {

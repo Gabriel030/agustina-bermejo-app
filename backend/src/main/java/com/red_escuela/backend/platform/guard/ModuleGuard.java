@@ -26,6 +26,12 @@ public class ModuleGuard {
         if (RequiresModule.ANALYTICS.equals(requirement.value())) {
             return featureQuery.isEnabled(FeatureCode.ANALYTICS);
         }
+        if (RequiresModule.CRM.equals(requirement.value())) {
+            return featureQuery.isEnabled(FeatureCode.CRM);
+        }
+        if (RequiresModule.CRM_COLLECTION.equals(requirement.value())) {
+            return featureQuery.isEnabled(FeatureCode.CRM) && billingModeGate.allows(requirement.minMode());
+        }
         throw new UnknownGuardedModuleException(requirement.value());
     }
 }

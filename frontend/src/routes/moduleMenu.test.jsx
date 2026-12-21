@@ -24,6 +24,7 @@ const modulesWith = (mode) => ({
   paymentMethods: [{ code: 'CASH', available: false }],
   billingNotifications: { enabled: false },
   externalBilling: { enabled: false },
+  crm: { enabled: true },
 });
 
 const BILLING_LABELS = {
