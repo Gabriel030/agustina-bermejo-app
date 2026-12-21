@@ -15,6 +15,7 @@ import com.red_escuela.backend.identity.usecase.person.RevokeAllSessionsUseCase;
 import com.red_escuela.backend.identity.usecase.person.RevokeSessionByIdUseCase;
 import com.red_escuela.backend.identity.usecase.person.UpdateNotificationPreferencesUseCase;
 import com.red_escuela.backend.identity.usecase.person.UpdateOwnProfileUseCase;
+import com.red_escuela.backend.identity.usecase.person.RemoveAvatarUseCase;
 import com.red_escuela.backend.identity.usecase.person.UploadAvatarUseCase;
 import com.red_escuela.backend.identity.specialist.CurrentPersonService;
 import com.red_escuela.backend.shared.storage.FileStorageService;
@@ -49,6 +50,7 @@ public class PersonController {
     private final GetNotificationPreferencesUseCase getNotificationPreferencesUseCase;
     private final UpdateNotificationPreferencesUseCase updateNotificationPreferencesUseCase;
     private final UploadAvatarUseCase uploadAvatarUseCase;
+    private final RemoveAvatarUseCase removeAvatarUseCase;
     private final CurrentPersonService currentPersonService;
     private final FileStorageService fileStorageService;
 
@@ -61,6 +63,7 @@ public class PersonController {
                             GetNotificationPreferencesUseCase getNotificationPreferencesUseCase,
                             UpdateNotificationPreferencesUseCase updateNotificationPreferencesUseCase,
                             UploadAvatarUseCase uploadAvatarUseCase,
+                            RemoveAvatarUseCase removeAvatarUseCase,
                             CurrentPersonService currentPersonService,
                             FileStorageService fileStorageService) {
         this.getOwnProfileUseCase = getOwnProfileUseCase;
@@ -72,6 +75,7 @@ public class PersonController {
         this.getNotificationPreferencesUseCase = getNotificationPreferencesUseCase;
         this.updateNotificationPreferencesUseCase = updateNotificationPreferencesUseCase;
         this.uploadAvatarUseCase = uploadAvatarUseCase;
+        this.removeAvatarUseCase = removeAvatarUseCase;
         this.currentPersonService = currentPersonService;
         this.fileStorageService = fileStorageService;
     }
@@ -128,6 +132,12 @@ public class PersonController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void uploadAvatar(@RequestParam("file") MultipartFile file) {
         uploadAvatarUseCase.upload(file);
+    }
+
+    @DeleteMapping("/avatar")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void removeAvatar() {
+        removeAvatarUseCase.remove();
     }
 
     @GetMapping("/avatar")

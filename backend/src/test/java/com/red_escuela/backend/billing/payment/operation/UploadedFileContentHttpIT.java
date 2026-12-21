@@ -1,6 +1,7 @@
 package com.red_escuela.backend.billing.payment.operation;
 
 import com.red_escuela.backend.billing.repository.BankTransferReceiptRepository;
+import com.red_escuela.backend.shared.storage.TestImages;
 import com.red_escuela.backend.shared.exception.ErrorCodeResponse;
 import com.red_escuela.backend.shared.exception.GlobalExceptionHandler;
 import com.red_escuela.backend.shared.storage.UnsupportedFileTypeException;
@@ -182,7 +183,7 @@ class UploadedFileContentHttpIT extends AbstractBankTransferReceiptHttpIT {
         String token = studentTokenOf(debtor);
         Long personId = personOf(debtor).getId();
         mockMvc.perform(multipart("/me/avatar")
-                        .file(new MockMultipartFile("file", "avatar.png", "image/png", pngBytes("current")))
+                        .file(new MockMultipartFile("file", "avatar.png", "image/png", TestImages.png(64, 64)))
                         .header("Authorization", "Bearer " + token))
                 .andExpect(status().isNoContent());
         String avatarBefore = avatarPathOf(personId);
@@ -231,9 +232,9 @@ class UploadedFileContentHttpIT extends AbstractBankTransferReceiptHttpIT {
 
     static Stream<Arguments> acceptedAvatars() {
         return Stream.of(
-                Arguments.of("real png", "avatar.png", "image/png", pngBytes("real"), "png"),
-                Arguments.of("real jpeg", "avatar.jpg", "image/jpeg", withSignature(JPEG_SIGNATURE), "jpg"),
-                Arguments.of("real png with path traversal name", "../../evil.png", "image/png", pngBytes("real"), "png")
+                Arguments.of("real png", "avatar.png", "image/png", TestImages.png(64, 64), "png"),
+                Arguments.of("real jpeg", "avatar.jpg", "image/jpeg", TestImages.jpeg(64, 64), "jpg"),
+                Arguments.of("real png with path traversal name", "../../evil.png", "image/png", TestImages.png(64, 64), "png")
         );
     }
 
