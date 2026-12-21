@@ -32,57 +32,114 @@ function renderCard(canEdit = true) {
 
 async function switchToPerHour(user, minutes) {
   await user.click(await screen.findByRole('radio', { name: /Por hora cátedra/ }));
-  const input = screen.getByLabelText(/Duración de la hora cátedra/);
-  await user.clear(input);
-  await user.type(input, minutes);
+  await user.type(screen.getByLabelText(/Duración de la hora cátedra/), minutes);
 }
 
 describe('ProgramAttendanceRegimeCard', () => {
-  it('directorChangesRegimeAndConfirmsInTwoSteps', async () => {
+  it('directorChangesRegimeAndConfirmsInTwoDialogSteps', async () => {
+    mockRegime({ regime: 'PER_CLASS', classHourMinutes: null });
+    const received = recordPuts();
+    const user = userEvent.setup();
+    renderCard();
+
+    await switchToPerHour(user, '40');
+    expect(screen.getByText('Cambiar el régimen recalcula las inasistencias')).toBeInTheDocument();
+    expect(screen.getByText('1 cambio por aplicar')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Revisar cambios' }));
+
+    const changesDialog = await screen.findByRole('dialog', { name: 'Cambios del régimen' });
+    const regimeRow = within(changesDialog).getByRole('group', { name: 'Régimen' });
+    expect(within(regimeRow).getByText('Por clase')).toBeInTheDocument();
+    expect(within(regimeRow).getByText('Por hora cátedra')).toBeInTheDocument();
+    expect(within(regimeRow).getByText('Cambia')).toBeInTheDocument();
+    const minutesRow = within(changesDialog).getByRole('group', { name: 'Hora cátedra (min)' });
+    expect(within(minutesRow).getByText('—')).toBeInTheDocument();
+    expect(within(minutesRow).getByText('40')).toBeInTheDocument();
+    expect(within(minutesRow).getAllByText('Nuevo')).toHaveLength(2);
+    expect(within(changesDialog).queryByRole('button', { name: 'Aplicar régimen' })).not.toBeInTheDocument();
+
+    await user.click(within(changesDialog).getByRole('button', { name: 'Siguiente' }));
+
+    const confirmDialog = await screen.findByRole('dialog', { name: '¿Aplicar el régimen por hora cátedra?' });
+    expect(within(confirmDialog).getByText(/Se recalculan las inasistencias y el riesgo de los alumnos/)).toBeInTheDocument();
+    expect(received).toHaveLength(0);
+
+    await user.click(within(confirmDialog).getByRole('button', { name: 'Aplicar régimen' }));
+
+    expect(await screen.findByText('Régimen aplicado')).toBeInTheDocument();
+    expect(screen.getByText('Las inasistencias de la carrera se recalcularon.')).toBeInTheDocument();
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(screen.getByText('Sin cambios por aplicar')).toBeInTheDocument();
+    expect(received).toEqual([{ regime: 'PER_HOUR', classHourMinutes: 40 }]);
+    expect(screen.getByRole('radio', { name: /Por hora cátedra/ })).toBeChecked();
+  });
+
+  it('goingBackFromConfirmStepReturnsToChangesStep', async () => {
+    mockRegime({ regime: 'PER_HOUR', classHourMinutes: 40 });
+    const user = userEvent.setup();
+    renderCard();
+
+    await user.click(await screen.findByRole('radio', { name: /Por clase/ }));
+    await user.click(screen.getByRole('button', { name: 'Revisar cambios' }));
+    const changesDialog = await screen.findByRole('dialog', { name: 'Cambios del régimen' });
+    const minutesRow = within(changesDialog).getByRole('group', { name: 'Hora cátedra (min)' });
+    expect(within(minutesRow).getByText('Se quita')).toBeInTheDocument();
+    await user.click(within(changesDialog).getByRole('button', { name: 'Siguiente' }));
+
+    await user.click(await screen.findByRole('button', { name: 'Volver' }));
+
+    expect(await screen.findByRole('dialog', { name: 'Cambios del régimen' })).toBeInTheDocument();
+  });
+
+  it('cancellingOnConfirmStepClosesTheDialogKeepsTheDraftAndSavesNothing', async () => {
     mockRegime({ regime: 'PER_CLASS', classHourMinutes: null });
     const received = recordPuts();
     const user = userEvent.setup();
     renderCard();
 
     await switchToPerHour(user, '45');
-    expect(screen.getByText('1 cambio por aplicar')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Revisar cambios' }));
+    await user.click(await screen.findByRole('button', { name: 'Siguiente' }));
+    await screen.findByRole('dialog', { name: '¿Aplicar el régimen por hora cátedra?' });
 
-    expect(await screen.findByRole('heading', { name: 'Qué cambia' })).toHaveFocus();
-    const regimeRow = screen.getByRole('group', { name: 'Régimen de asistencia' });
-    expect(within(regimeRow).getByText('Por clase')).toBeInTheDocument();
-    expect(within(regimeRow).getByText('Por hora cátedra')).toBeInTheDocument();
-    expect(within(regimeRow).getByText('Cambia')).toBeInTheDocument();
-    const minutesRow = screen.getByRole('group', { name: 'Duración de la hora cátedra' });
-    expect(within(minutesRow).getByText('45 min')).toBeInTheDocument();
-    expect(within(minutesRow).getByText('Se agrega')).toBeInTheDocument();
-    expect(screen.getByText('Afecta a las inasistencias ya registradas')).toBeInTheDocument();
-    expect(received).toHaveLength(0);
+    await user.keyboard('{Escape}');
 
-    await user.click(screen.getByRole('button', { name: 'Confirmar y guardar' }));
-
-    expect(await screen.findByText('Sin cambios por aplicar')).toBeInTheDocument();
-    expect(received).toEqual([{ regime: 'PER_HOUR', classHourMinutes: 45 }]);
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     expect(screen.getByRole('radio', { name: /Por hora cátedra/ })).toBeChecked();
+    expect(screen.getByLabelText(/Duración de la hora cátedra/)).toHaveValue('45');
+    expect(screen.getByText('1 cambio por aplicar')).toBeInTheDocument();
+    expect(received).toHaveLength(0);
   });
 
-  it('goingBackFromConfirmStepKeepsTheDraftAndSavesNothing', async () => {
-    mockRegime({ regime: 'PER_HOUR', classHourMinutes: 40 });
-    const received = recordPuts();
+  it('cancellingOnChangesStepClosesTheDialog', async () => {
+    mockRegime({ regime: 'PER_CLASS', classHourMinutes: null });
     const user = userEvent.setup();
     renderCard();
 
-    await user.click(await screen.findByRole('radio', { name: /Por clase/ }));
+    await switchToPerHour(user, '45');
     await user.click(screen.getByRole('button', { name: 'Revisar cambios' }));
-    const minutesRow = await screen.findByRole('group', { name: 'Duración de la hora cátedra' });
-    expect(within(minutesRow).getByText('Se quita')).toBeInTheDocument();
+    await user.click(await screen.findByRole('button', { name: 'Cancelar' }));
 
-    await user.click(screen.getByRole('button', { name: 'Volver' }));
-
-    expect(screen.queryByRole('heading', { name: 'Qué cambia' })).not.toBeInTheDocument();
-    expect(screen.getByRole('radio', { name: /Por clase/ })).toBeChecked();
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     expect(screen.getByText('1 cambio por aplicar')).toBeInTheDocument();
-    expect(received).toHaveLength(0);
+  });
+
+  it('emptyClassHourHasNoDefaultAndBlocksReview', async () => {
+    mockRegime({ regime: 'PER_CLASS', classHourMinutes: null });
+    const user = userEvent.setup();
+    renderCard();
+
+    await user.click(await screen.findByRole('radio', { name: /Por hora cátedra/ }));
+    const input = screen.getByLabelText(/Duración de la hora cátedra/);
+    expect(input).toHaveValue('');
+    expect(input).toHaveAttribute('placeholder', 'Ej.: 40');
+    expect(screen.getByText('Cargá la duración de la hora cátedra para poder revisar')).toBeInTheDocument();
+    const reviewButton = screen.getByRole('button', { name: 'Revisar cambios' });
+    expect(reviewButton).toHaveAttribute('aria-disabled', 'true');
+
+    await user.click(reviewButton);
+
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 
   it('discardRestoresTheSavedRegime', async () => {
@@ -106,7 +163,7 @@ describe('ProgramAttendanceRegimeCard', () => {
     await user.click(screen.getByRole('button', { name: 'Revisar cambios' }));
 
     expect(screen.getByText('La hora cátedra tiene que durar entre 1 y 240 minutos.')).toBeInTheDocument();
-    expect(screen.queryByRole('heading', { name: 'Qué cambia' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 
   it('showsSaveErrorAndStaysOnConfirmStep', async () => {
@@ -117,20 +174,29 @@ describe('ProgramAttendanceRegimeCard', () => {
 
     await switchToPerHour(user, '45');
     await user.click(screen.getByRole('button', { name: 'Revisar cambios' }));
-    await user.click(await screen.findByRole('button', { name: 'Confirmar y guardar' }));
+    await user.click(await screen.findByRole('button', { name: 'Siguiente' }));
+    await user.click(await screen.findByRole('button', { name: 'Aplicar régimen' }));
 
-    expect(await screen.findByText('No pudimos guardar el régimen')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Confirmar y guardar' })).toBeInTheDocument();
+    expect(await screen.findByText('No pudimos aplicar el régimen')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Aplicar régimen' })).toBeInTheDocument();
   });
 
-  it('nonDirectorSeesCurrentRegimeReadOnly', async () => {
+  it('nonDirectorSeesTheSameFormDisabledWithTheCurrentOptionMarked', async () => {
     mockRegime({ regime: 'PER_HOUR', classHourMinutes: 40 });
     renderCard(false);
 
-    expect(await screen.findByText('Por hora cátedra (hora cátedra de 40 min)')).toBeInTheDocument();
+    const perHour = await screen.findByRole('radio', { name: /Por hora cátedra/ });
+    expect(perHour).toBeChecked();
+    expect(perHour).toBeDisabled();
+    expect(screen.getByRole('radio', { name: /Por clase/ })).toBeDisabled();
+    expect(within(perHour.closest('label')).getByText('Vigente')).toBeInTheDocument();
+    expect(screen.getByLabelText(/Duración de la hora cátedra/)).toHaveValue('40');
+    expect(screen.getByLabelText(/Duración de la hora cátedra/)).toBeDisabled();
     expect(screen.getByText('Solo lectura.')).toBeInTheDocument();
-    expect(screen.queryByRole('radio')).not.toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Revisar cambios' })).not.toBeInTheDocument();
+    expect(screen.getByText(/El régimen lo define la Dirección/)).toBeInTheDocument();
+    expect(screen.getByText('Solo lectura')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Revisar cambios' })).toHaveAttribute('aria-disabled', 'true');
+    expect(screen.queryByText('Cambiar el régimen recalcula las inasistencias')).not.toBeInTheDocument();
   });
 
   it('showsNoAccessWhenTheServerAnswersForbidden', async () => {
@@ -139,6 +205,7 @@ describe('ProgramAttendanceRegimeCard', () => {
 
     expect(await screen.findByText(/No tenés permiso para ver el régimen de asistencia de esta carrera/)).toBeInTheDocument();
     expect(screen.queryByRole('radio')).not.toBeInTheDocument();
+    expect(screen.queryByText('Solo lectura.')).not.toBeInTheDocument();
   });
 
   it('offersRetryWhenTheRegimeFailsToLoad', async () => {

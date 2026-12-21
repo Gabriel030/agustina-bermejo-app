@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState } from 'react';
+import { useId, useState } from 'react';
 import { AlertCircle, Lock, TriangleAlert } from 'lucide-react';
 import { Card } from '@/components/Card';
 import { ChangesBar } from '@/components/ChangesBar';
@@ -8,6 +8,7 @@ import { LoadErrorState } from '@/components/LoadErrorState';
 import { Notice } from '@/components/Notice';
 import { ReadOnlyNotice } from '@/components/ReadOnlyNotice';
 import { Skeleton } from '@/components/Skeleton';
+import { StatusPill } from '@/components/StatusPill';
 import { Stepper } from '@/components/Stepper';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -15,6 +16,7 @@ import { Label } from '@/components/ui/label';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { toast } from '@/components/ui/toast-store';
 import { describeError } from '@/api/describeError';
+import { PlanVersionDialogShell } from '@/features/academic-structure/components/plan-versions/PlanVersionDialogShell';
 import {
   useProgramAttendanceRegime,
   useSaveProgramAttendanceRegime,
@@ -23,12 +25,15 @@ import {
   PER_CLASS,
   PER_HOUR,
   REGIME_LABELS,
+  applyRegimeQuestion,
   buildRegimeChangeRows,
+  isMinutesMissing,
   regimeChangeCount,
   toRegimeDraft,
   toRegimePayload,
   validateRegimeDraft,
 } from '@/features/academic-structure/lib/programAttendanceRegime';
+import { cn } from '@/lib/utils';
 
 const STEPS = [
   { key: 'changes', label: 'Cambios' },
@@ -36,42 +41,56 @@ const STEPS = [
 ];
 
 const REGIME_OPTIONS = [
-  { value: PER_CLASS, hint: 'Cada clase con inasistencia suma una, dure lo que dure.' },
-  { value: PER_HOUR, hint: 'Cada inasistencia pesa según cuántas horas cátedra dura la clase.' },
+  { value: PER_CLASS, hint: 'Cada inasistencia pesa 1, sin importar cuánto dure la clase.' },
+  { value: PER_HOUR, hint: 'Cada inasistencia pesa las horas cátedra de la clase: faltar a una de 2 h pesa el doble que a una de 1 h.' },
 ];
 
-const READ_ONLY_TEXT = 'El régimen de asistencia lo define el Director.';
+const ACTION_BUTTON = 'min-h-11 md:min-h-8';
+const READ_ONLY_TEXT = 'El régimen lo define la Dirección.';
+const MINUTES_HINT = 'Sin valor por defecto: hasta cargarla, la carrera sigue por clase. Ejemplo: con 40, una clase de 19:00 a 20:20 pesa 2.';
 
-function describeCurrent(saved) {
-  return saved.regime === PER_HOUR
-    ? `${REGIME_LABELS[PER_HOUR]} (hora cátedra de ${saved.classHourMinutes} min)`
-    : REGIME_LABELS[PER_CLASS];
-}
-
-function RegimeOptions({ draft, minutesError, onChange }) {
+function RegimeOptions({ draft, savedRegime, minutesError, readOnly, onChange }) {
   const fieldId = useId();
+  const legendId = `${fieldId}-legend`;
   return (
     <div className="flex flex-col gap-3">
-      <RadioGroup value={draft.regime} onValueChange={(regime) => onChange({ regime })} aria-label="Régimen de asistencia" className="gap-3">
+      <p id={legendId} className="font-heading text-size-14 font-bold text-ink">
+        Cómo se cuentan las inasistencias
+      </p>
+      <RadioGroup value={draft.regime} onValueChange={(regime) => onChange({ regime })} aria-labelledby={legendId} disabled={readOnly} className="gap-2.5">
         {REGIME_OPTIONS.map((option) => (
-          <Label key={option.value} htmlFor={`${fieldId}-${option.value}`} className="w-auto cursor-pointer items-start gap-2.5">
+          <Label
+            key={option.value}
+            htmlFor={`${fieldId}-${option.value}`}
+            className={cn(
+              'w-auto items-start gap-2.5 rounded-control border border-border p-3',
+              readOnly ? 'cursor-not-allowed' : 'cursor-pointer',
+              draft.regime === option.value && 'border-primary bg-accent-soft',
+            )}
+          >
             <RadioGroupItem id={`${fieldId}-${option.value}`} value={option.value} className="mt-0.5" />
-            <span className="flex flex-col">
-              <b className="text-size-13-5">{REGIME_LABELS[option.value]}</b>
+            <span className="flex flex-col gap-1">
+              <span className="flex flex-wrap items-center gap-2">
+                <b className="text-size-13-5">{REGIME_LABELS[option.value]}</b>
+                {savedRegime === option.value && <StatusPill tone="neutral" icon={null}>Vigente</StatusPill>}
+              </span>
               <span className="text-size-12-5 font-normal text-ink-soft">{option.hint}</span>
             </span>
           </Label>
         ))}
       </RadioGroup>
       {draft.regime === PER_HOUR && (
-        <div className="flex max-w-xs flex-col gap-1.5 pl-6">
+        <div className="flex max-w-xs flex-col gap-1.5">
           <Label htmlFor={`${fieldId}-minutes`}>Duración de la hora cátedra (minutos)</Label>
           <Input
             id={`${fieldId}-minutes`}
             inputMode="numeric"
             autoComplete="off"
             className="w-28"
+            placeholder="Ej.: 40"
             value={draft.minutes}
+            readOnly={readOnly}
+            disabled={readOnly}
             aria-invalid={minutesError ? 'true' : undefined}
             aria-describedby={minutesError ? `${fieldId}-minutes-error` : `${fieldId}-minutes-hint`}
             onChange={(event) => onChange({ minutes: event.target.value })}
@@ -79,27 +98,98 @@ function RegimeOptions({ draft, minutesError, onChange }) {
           {minutesError ? (
             <FieldError id={`${fieldId}-minutes-error`}>{minutesError}</FieldError>
           ) : (
-            <p id={`${fieldId}-minutes-hint`} className="text-size-12 text-ink-faint">Entre 1 y 240 minutos.</p>
+            <p id={`${fieldId}-minutes-hint`} className="text-size-12 text-ink-faint">{MINUTES_HINT}</p>
           )}
         </div>
+      )}
+      {draft.regime === PER_HOUR && !readOnly && (
+        <Notice tone="warning" icon={TriangleAlert} title="Cambiar el régimen recalcula las inasistencias" role="note">
+          Cambia el porcentaje y el riesgo de los alumnos de todas las comisiones de la carrera. El historial de asistencia no se modifica.
+        </Notice>
       )}
     </div>
   );
 }
 
+function RegimeConfirmDialog({ saved, draft, onClose, onApplied, save }) {
+  const [step, setStep] = useState('changes');
+  const [saveError, setSaveError] = useState(null);
+
+  async function apply() {
+    setSaveError(null);
+    try {
+      const updated = await save.mutateAsync(toRegimePayload(draft));
+      onApplied(updated);
+    } catch (error) {
+      setSaveError(describeError(error, { fallback: 'No pudimos aplicar el régimen de asistencia. Probá de nuevo.' }).message);
+    }
+  }
+
+  function goBack() {
+    setSaveError(null);
+    setStep('changes');
+  }
+
+  const footer =
+    step === 'changes' ? (
+      <>
+        <Button type="button" variant="outline" className={ACTION_BUTTON} onClick={onClose}>
+          Cancelar
+        </Button>
+        <Button type="button" variant="primary" className={ACTION_BUTTON} onClick={() => setStep('confirm')}>
+          Siguiente
+        </Button>
+      </>
+    ) : (
+      <>
+        <Button type="button" variant="outline" className={ACTION_BUTTON} disabled={save.isPending} onClick={goBack}>
+          Volver
+        </Button>
+        <Button type="button" variant="primary" className={ACTION_BUTTON} loading={save.isPending} onClick={apply}>
+          Aplicar régimen
+        </Button>
+      </>
+    );
+
+  return (
+    <PlanVersionDialogShell
+      title={step === 'changes' ? 'Cambios del régimen' : applyRegimeQuestion(draft)}
+      description={`Paso ${step === 'changes' ? 1 : 2} de 2`}
+      busy={save.isPending}
+      onClose={onClose}
+      footer={footer}
+    >
+      <Stepper pasos={STEPS} pasoActual={step} />
+      {step === 'changes' ? (
+        <ChangesTable rows={buildRegimeChangeRows(saved, draft)} />
+      ) : (
+        <p className="text-size-13 text-ink-soft">
+          Se recalculan las inasistencias y el riesgo de los alumnos de todas las comisiones de la carrera. El historial de asistencia no se modifica.
+        </p>
+      )}
+      {saveError && (
+        <Notice tone="danger" icon={AlertCircle} title="No pudimos aplicar el régimen" role="alert">
+          {saveError} Tus cambios siguen acá.
+        </Notice>
+      )}
+    </PlanVersionDialogShell>
+  );
+}
+
+function reviewBlockedReason(draft, minutesError) {
+  if (minutesError) return 'Corregí la duración de la hora cátedra para poder revisar';
+  if (isMinutesMissing(draft)) return 'Cargá la duración de la hora cátedra para poder revisar';
+  return undefined;
+}
+
 function RegimeEditor({ programId, saved }) {
   const save = useSaveProgramAttendanceRegime(programId);
   const [draft, setDraft] = useState(() => toRegimeDraft(saved));
-  const [step, setStep] = useState('changes');
-  const [saveError, setSaveError] = useState(null);
-  const confirmHeadingRef = useRef(null);
+  const [confirming, setConfirming] = useState(false);
 
   const changeCount = regimeChangeCount(saved, draft);
   const minutesError = validateRegimeDraft(draft);
-
-  useEffect(() => {
-    if (step === 'confirm') confirmHeadingRef.current?.focus();
-  }, [step]);
+  const blockedReason = reviewBlockedReason(draft, minutesError);
 
   function edit(patch) {
     setDraft((current) => ({ ...current, ...patch }));
@@ -111,72 +201,36 @@ function RegimeEditor({ programId, saved }) {
   }
 
   function review() {
-    if (minutesError || changeCount === 0) return;
-    setSaveError(null);
-    setStep('confirm');
+    if (blockedReason || changeCount === 0) return;
+    setConfirming(true);
   }
 
-  async function confirm() {
-    setSaveError(null);
-    try {
-      const updated = await save.mutateAsync(toRegimePayload(draft));
-      setDraft(toRegimeDraft(updated));
-      setStep('changes');
-      toast.success('Régimen de asistencia guardado');
-    } catch (error) {
-      setSaveError(describeError(error, { fallback: 'No pudimos guardar el régimen de asistencia. Probá de nuevo.' }).message);
-    }
-  }
-
-  const stepper = (
-    <Stepper
-      pasos={STEPS}
-      pasoActual={step}
-      pasosVisitados={step === 'confirm' ? ['changes', 'confirm'] : ['changes']}
-      onStepClick={(key) => key === 'changes' && !save.isPending && setStep('changes')}
-      compact
-    />
-  );
-
-  if (step === 'confirm') {
-    return (
-      <>
-        {stepper}
-        <h3 ref={confirmHeadingRef} tabIndex={-1} className="font-heading text-size-15 font-semibold text-ink outline-none">
-          Qué cambia
-        </h3>
-        <ChangesTable rows={buildRegimeChangeRows(saved, draft)} />
-        <Notice tone="warning" icon={TriangleAlert} title="Afecta a las inasistencias ya registradas" role="note">
-          Las inasistencias ya cargadas en esta carrera se vuelven a calcular con el régimen nuevo. El porcentaje de inasistencias de cada alumno puede cambiar, y con él quién queda libre.
-        </Notice>
-        {saveError && (
-          <Notice tone="danger" icon={AlertCircle} title="No pudimos guardar el régimen" role="alert">
-            {saveError} Tus cambios siguen acá.
-          </Notice>
-        )}
-        <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-          <Button type="button" variant="outline" className="min-h-11 md:min-h-9" disabled={save.isPending} onClick={() => setStep('changes')}>
-            Volver
-          </Button>
-          <Button type="button" className="min-h-11 md:min-h-9" loading={save.isPending} onClick={confirm}>
-            Confirmar y guardar
-          </Button>
-        </div>
-      </>
-    );
+  function applied(updated) {
+    setDraft(toRegimeDraft(updated));
+    setConfirming(false);
+    toast.success('Régimen aplicado', { description: 'Las inasistencias de la carrera se recalcularon.' });
   }
 
   return (
     <>
-      {stepper}
-      <RegimeOptions draft={draft} minutesError={minutesError} onChange={edit} />
+      <RegimeOptions draft={draft} savedRegime={saved.regime} minutesError={minutesError} onChange={edit} />
       <ChangesBar
         changeCount={changeCount}
-        blockedReason={minutesError ? 'Corregí la duración de la hora cátedra para poder revisar' : undefined}
-        info="Primero revisás qué cambia y después confirmás. El régimen nuevo se aplica también a las inasistencias ya registradas."
+        blockedReason={blockedReason}
+        info="Los cambios no se aplican hasta que los confirmás."
         onDiscard={discard}
         onReview={review}
       />
+      {confirming && <RegimeConfirmDialog saved={saved} draft={draft} save={save} onClose={() => setConfirming(false)} onApplied={applied} />}
+    </>
+  );
+}
+
+function RegimeReadOnly({ saved }) {
+  return (
+    <>
+      <RegimeOptions draft={toRegimeDraft(saved)} savedRegime={saved.regime} readOnly onChange={() => {}} />
+      <ChangesBar readOnly changeCount={0} />
     </>
   );
 }
@@ -184,7 +238,7 @@ function RegimeEditor({ programId, saved }) {
 function ForbiddenRegime() {
   return (
     <Notice tone="neutral" icon={Lock} title="Sin acceso" role="status">
-      No tenés permiso para ver el régimen de asistencia de esta carrera. Lo define el Director.
+      No tenés permiso para ver el régimen de asistencia de esta carrera. Lo define la Dirección.
     </Notice>
   );
 }
@@ -203,7 +257,7 @@ function RegimeContent({ programId, canEdit, query }) {
     return <LoadErrorState bare error={query.error} onRetry={() => query.refetch()} resource="el régimen de asistencia" />;
   }
   if (!canEdit) {
-    return <p className="text-size-14 font-semibold text-ink">{describeCurrent(query.data)}</p>;
+    return <RegimeReadOnly saved={query.data} />;
   }
   return <RegimeEditor programId={programId} saved={query.data} />;
 }
@@ -218,10 +272,10 @@ export function ProgramAttendanceRegimeCard({ programId, canEdit }) {
         <h2 id={headingId} className="font-heading text-size-15 font-semibold text-ink">
           Régimen de asistencia
         </h2>
-        <p className="text-size-12-5 text-ink-soft">Cómo se cuentan las inasistencias de los alumnos de esta carrera.</p>
+        <p className="text-size-12-5 text-ink-soft">Cómo cuentan las inasistencias de los alumnos de toda la carrera.</p>
       </div>
-      <RegimeContent programId={programId} canEdit={canEdit} query={query} />
       {!canEdit && !forbidden && <ReadOnlyNotice role="status">{READ_ONLY_TEXT}</ReadOnlyNotice>}
+      <RegimeContent programId={programId} canEdit={canEdit} query={query} />
     </Card>
   );
 }

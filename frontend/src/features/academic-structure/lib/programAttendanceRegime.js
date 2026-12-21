@@ -1,6 +1,5 @@
 export const PER_CLASS = 'PER_CLASS';
 export const PER_HOUR = 'PER_HOUR';
-export const DEFAULT_CLASS_HOUR_MINUTES = 40;
 const MIN_MINUTES = 1;
 const MAX_MINUTES = 240;
 
@@ -12,7 +11,7 @@ export const REGIME_LABELS = {
 export function toRegimeDraft(saved) {
   return {
     regime: saved.regime,
-    minutes: saved.classHourMinutes == null ? String(DEFAULT_CLASS_HOUR_MINUTES) : String(saved.classHourMinutes),
+    minutes: saved.classHourMinutes == null ? '' : String(saved.classHourMinutes),
   };
 }
 
@@ -24,11 +23,14 @@ function savedMinutes(saved) {
   return saved.regime === PER_HOUR ? saved.classHourMinutes : null;
 }
 
+export function isMinutesMissing(draft) {
+  return draft.regime === PER_HOUR && draft.minutes.trim() === '';
+}
+
 export function validateRegimeDraft(draft) {
-  if (draft.regime !== PER_HOUR) return null;
-  const raw = draft.minutes.trim();
-  const minutes = Number(raw);
-  if (raw === '' || !Number.isInteger(minutes) || minutes < MIN_MINUTES || minutes > MAX_MINUTES) {
+  if (draft.regime !== PER_HOUR || isMinutesMissing(draft)) return null;
+  const minutes = Number(draft.minutes.trim());
+  if (!Number.isInteger(minutes) || minutes < MIN_MINUTES || minutes > MAX_MINUTES) {
     return `La hora cátedra tiene que durar entre ${MIN_MINUTES} y ${MAX_MINUTES} minutos.`;
   }
   return null;
@@ -40,16 +42,12 @@ export function regimeChangeCount(saved, draft) {
   return regimeChanged + minutesChanged;
 }
 
-function formatMinutes(minutes) {
-  return minutes == null ? 'No aplica' : `${minutes} min`;
-}
-
 function minutesDifference(today, next) {
   if (today === next) return 'Sin cambio';
-  if (today == null) return 'Se agrega';
+  if (today == null) return 'Nuevo';
   if (next == null) return 'Se quita';
   const delta = next - today;
-  return `${delta > 0 ? '+' : ''}${delta} min`;
+  return `${delta > 0 ? '+' : ''}${delta}`;
 }
 
 export function buildRegimeChangeRows(saved, draft) {
@@ -59,7 +57,7 @@ export function buildRegimeChangeRows(saved, draft) {
   return [
     {
       key: 'regime',
-      label: 'Régimen de asistencia',
+      label: 'Régimen',
       today: REGIME_LABELS[saved.regime],
       next: REGIME_LABELS[draft.regime],
       difference: regimeUnchanged ? 'Sin cambio' : 'Cambia',
@@ -67,13 +65,17 @@ export function buildRegimeChangeRows(saved, draft) {
     },
     {
       key: 'minutes',
-      label: 'Duración de la hora cátedra',
-      today: formatMinutes(today),
-      next: formatMinutes(next),
+      label: 'Hora cátedra (min)',
+      today: today == null ? null : String(today),
+      next: next == null ? null : String(next),
       difference: minutesDifference(today, next),
       unchanged: today === next,
     },
   ];
+}
+
+export function applyRegimeQuestion(draft) {
+  return `¿Aplicar el régimen ${REGIME_LABELS[draft.regime].toLowerCase()}?`;
 }
 
 export function toRegimePayload(draft) {
