@@ -1304,5 +1304,6 @@ order by a.instructor_id, a.slot_id;
 \echo [V600] person.must_change_password nace en false para todas las cuentas existentes (nadie queda forzado a cambiar la contrasena) y se agrega TEMPORARY_CREDENTIALS_ISSUED al CHECK ck_audit_log_action (solo lo amplia): no hay filas que puedan hacer fallar la migracion, no requiere chequeo previo.
 
 \echo [V601] informative_session_registration.attended_at nace nula para todas las inscripciones existentes (nadie figura como asistente): columna nullable nueva, no hay filas que puedan hacer fallar la migracion, no requiere chequeo previo.
+\echo [V602] se agrega PROSPECT_OPENED_FROM_INFORMATIVE_SESSION al CHECK ck_audit_log_action (solo lo amplia): no hay filas que puedan hacer fallar la migracion, no requiere chequeo previo.
 
 \echo ===== fin =====
