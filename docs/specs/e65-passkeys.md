@@ -79,6 +79,7 @@ app.passkey.allowed-origins=${PASSKEY_ALLOWED_ORIGINS:}
 app.passkey.max-per-person=${PASSKEY_MAX_PER_PERSON:10}
 app.passkey.challenge-seconds=${PASSKEY_CHALLENGE_SECONDS:120}
 app.passkey.satisfies-mfa=${PASSKEY_SATISFIES_MFA:true}
+app.passkey.max-days-without-password=${PASSKEY_MAX_DAYS_WITHOUT_PASSWORD:30}
 auth.rate-limit.passkey.capacity=10
 auth.rate-limit.passkey.refill-per-minute=10
 ```
@@ -107,6 +108,10 @@ Pantalla: sección «Ingreso con huella» (mockup, pantalla «Mi perfil»).
 - `POST /auth/passkey/login/verify` `{ challengeId, credential }` → `200 AuthResponse` + cookie de refresh (**mismo contrato y mismo `withRefreshCookie`** que `/auth/login`), o `202 MfaChallengeResponse` en el caso 5.5. Si algo falla: `401 INVALID_PASSKEY` **genérico** (no revela si la cuenta existe, está bloqueada o inactiva).
 - Pasos del servidor: consumir el desafío (UPDATE atómico `consumed_at is null` → 1 fila; si no, error); localizar la credencial por `credentialId`; verificar firma, origen, RP ID, `userHandle` coincide con el dueño; **contador de firmas**: si el contador del dispositivo es > 0 y no supera el guardado → se rechaza y se marca la passkey `suspect` (posible clon) + auditoría; si ambos son 0 (iCloud/Google Password Manager suelen devolver 0) no se aplica la regla; actualizar `sign_count` y `last_used_at`; verificar `person.status == ACTIVE`, no bloqueada (`lockedUntil`), no `mustChangePassword`; recién ahí `AuthTokenIssuer.issueTokens`.
 - Registro de intentos: éxito y fallo en `login_attempt` con `attempted_username = 'passkey'` (sin tabla nueva). El bloqueo por intentos de la **contraseña** no se dispara por fallos de passkey (no hay secreto que adivinar), pero el rate limit por IP sí.
+
+### 5.3.1 Vencimiento por falta de ingreso con contraseña (pedido del dueño, 21-dic)
+
+La passkey deja de servir si pasaron más de `app.passkey.max-days-without-password` días (30 por defecto; `0` = sin vencimiento) desde el último ingreso de esa persona con usuario y contraseña. La fecha vive en `person_passkey_handle.last_password_login_at` (una por persona, no por dispositivo; nace al crear el identificador de la persona, es decir al registrar la primera huella, que ya exige la contraseña). Se reinicia al ingresar con contraseña cuando no hay segundo factor, o con contraseña y código aceptado (el desafío de dos pasos guarda `password_verified` para distinguirlo del que nace de una huella: huella más código **no** reinicia el plazo, ni Google). Al vencer, `POST /auth/passkey/login/verify` responde `401 PASSKEY_PASSWORD_REQUIRED` (el front muestra «Por seguridad, ingresá con tu contraseña.»); la passkey no se borra ni se marca. Las cuentas sin contraseña (solo Google) no vencen. `GET /me/passkeys` expone `expiresAt` (nulo si no hay vencimiento o no hay dispositivos) para mostrar «Vence el …» en Mi perfil.
 
 ### 5.4 Varios dispositivos por persona
 
@@ -194,7 +199,8 @@ create index ix_passkey_challenge_expires on passkey_challenge (expires_at);
 | V620 | `person_passkey_handle`, `person_passkey` |
 | V621 | `passkey_challenge` |
 | V622 | Código de permiso `identity.passkeys.revoke` y su asignación por defecto (si la grilla lo requiere en migración) |
-| V623–V624 | Libres; si no se usan, se informa en #2535 para liberarlas |
+| V623 | Reservada para el permiso de revocación (S4) |
+| V624 | `person_passkey_handle.last_password_login_at`, `mfa_challenge.password_verified` y la acción de auditoría `PASSKEY_SUSPECT_COUNTER` en el CHECK de `audit_log` (S3) |
 
 - `purpose` ∈ `REGISTER`, `LOGIN`. `token_hash` es el SHA-256 del `challengeId` opaco (mismo patrón que `mfa_challenge`); `options_json` guarda las opciones emitidas (incluido el desafío aleatorio de 32 bytes) para validar la respuesta. `person_id` es nulo en el login descubrible.
 - Baja de una passkey por la propia persona: borrado físico (no hay dato que auditar más allá del registro de auditoría). Revocación por administración: `revoked_at` (queda trazada) y deja de aceptarse.

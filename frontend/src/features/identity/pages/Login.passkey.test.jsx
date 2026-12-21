@@ -1,0 +1,199 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { render, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { http, HttpResponse } from 'msw';
+import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
+import { GoogleOAuthProvider } from '@react-oauth/google';
+import { errorBody } from '@/test/fixtures/errors';
+import { server } from '@/test/mocks/server';
+import { AuthProvider } from '@/context/AuthContext';
+import { Login } from '@/features/identity/pages/Login';
+
+const API = 'http://localhost:8080';
+
+function CurrentLocation() {
+  const location = useLocation();
+  return <div data-testid="current-location">{location.pathname}</div>;
+}
+
+function renderLogin() {
+  return render(
+    <GoogleOAuthProvider clientId="test-client-id">
+      <MemoryRouter initialEntries={['/login']}>
+        <AuthProvider>
+          <Routes>
+            <Route path="/login" element={<Login />} />
+            <Route path="*" element={<CurrentLocation />} />
+          </Routes>
+        </AuthProvider>
+      </MemoryRouter>
+    </GoogleOAuthProvider>,
+  );
+}
+
+function assertion() {
+  return {
+    id: 'abc',
+    rawId: new Uint8Array([1, 2]).buffer,
+    type: 'public-key',
+    getClientExtensionResults: () => ({}),
+    response: {
+      clientDataJSON: new Uint8Array([3]).buffer,
+      authenticatorData: new Uint8Array([4]).buffer,
+      signature: new Uint8Array([5]).buffer,
+      userHandle: new Uint8Array([6]).buffer,
+    },
+  };
+}
+
+function stubBrowser({ secure = true, supported = true, conditional = false, get = vi.fn().mockResolvedValue(assertion()) } = {}) {
+  vi.stubGlobal('isSecureContext', secure);
+  if (supported) {
+    const PublicKeyCredential = function PublicKeyCredential() {};
+    PublicKeyCredential.isConditionalMediationAvailable = vi.fn().mockResolvedValue(conditional);
+    vi.stubGlobal('PublicKeyCredential', PublicKeyCredential);
+  } else {
+    vi.stubGlobal('PublicKeyCredential', undefined);
+  }
+  Object.defineProperty(navigator, 'credentials', { value: { get }, configurable: true });
+  return get;
+}
+
+function serveLogin({ available = true, verify } = {}) {
+  const calls = { verify: [] };
+  server.use(
+    http.get(`${API}/auth/passkey/availability`, () => HttpResponse.json({ available })),
+    http.post(`${API}/auth/passkey/login/options`, () => HttpResponse.json({ challengeId: 'c1', publicKey: { challenge: 'AQID', rpId: 'example.edu.ar', userVerification: 'required' } })),
+    http.post(`${API}/auth/passkey/login/verify`, async ({ request }) => {
+      calls.verify.push(await request.json());
+      return verify ? verify() : HttpResponse.json({ accessToken: 'access-passkey', expiresIn: 900 });
+    }),
+  );
+  return calls;
+}
+
+beforeEach(() => stubBrowser());
+afterEach(() => vi.unstubAllGlobals());
+
+describe('Login with passkey', () => {
+  it('hidesTheButtonOutsideASecureContext', async () => {
+    stubBrowser({ secure: false });
+    serveLogin();
+    renderLogin();
+    await screen.findByRole('button', { name: 'Ingresar' });
+    expect(screen.queryByRole('button', { name: 'Ingresar con huella' })).not.toBeInTheDocument();
+  });
+
+  it('hidesTheButtonWhenTheBrowserHasNoWebAuthn', async () => {
+    stubBrowser({ supported: false });
+    serveLogin();
+    renderLogin();
+    await screen.findByRole('button', { name: 'Ingresar' });
+    expect(screen.queryByRole('button', { name: 'Ingresar con huella' })).not.toBeInTheDocument();
+  });
+
+  it('hidesTheButtonWhenTheServerHasPasskeysOff', async () => {
+    serveLogin({ available: false });
+    renderLogin();
+    await screen.findByRole('button', { name: 'Ingresar' });
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(screen.queryByRole('button', { name: 'Ingresar con huella' })).not.toBeInTheDocument();
+  });
+
+  it('marksTheUsernameFieldForConditionalAutofill', async () => {
+    serveLogin();
+    renderLogin();
+    expect(screen.getByPlaceholderText('DNI o email')).toHaveAttribute('autocomplete', 'username webauthn');
+  });
+
+  it('signsInWithTheButtonAndSendsTheAssertion', async () => {
+    const get = stubBrowser();
+    const calls = serveLogin();
+    const user = userEvent.setup();
+    renderLogin();
+
+    await user.click(await screen.findByRole('button', { name: 'Ingresar con huella' }));
+
+    expect(await screen.findByTestId('current-location')).toBeInTheDocument();
+    expect(get).toHaveBeenCalledTimes(1);
+    expect(get.mock.calls[0][0].publicKey.challenge).toBeInstanceOf(ArrayBuffer);
+    expect(calls.verify[0]).toMatchObject({
+      challengeId: 'c1',
+      credential: { id: 'abc', rawId: 'AQI', response: { clientDataJSON: 'Aw', authenticatorData: 'BA', signature: 'BQ', userHandle: 'Bg' } },
+    });
+  });
+
+  it('showsTheNeutralNoticeWhenTheDialogIsCancelled', async () => {
+    stubBrowser({ get: vi.fn().mockRejectedValue(new DOMException('cancelled', 'NotAllowedError')) });
+    serveLogin();
+    const user = userEvent.setup();
+    renderLogin();
+
+    await user.click(await screen.findByRole('button', { name: 'Ingresar con huella' }));
+
+    const notice = await screen.findByText('Cancelaste el ingreso con huella. Podés reintentar o usar tu contraseña.');
+    expect(notice.closest('[role="status"]')).not.toBeNull();
+    expect(screen.queryByText('Usuario o contraseña incorrectos.')).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Ingresar con huella' })).toBeEnabled();
+  });
+
+  it.each([
+    ['INVALID_PASSKEY', 401, 'No encontramos una huella activada para este dispositivo. Ingresá con tu contraseña y activala en Mi perfil.'],
+    ['PASSKEY_PASSWORD_REQUIRED', 401, 'Por seguridad, ingresá con tu contraseña.'],
+    ['RATE_LIMIT_EXCEEDED', 429, 'Demasiados intentos. Esperá un momento antes de reintentar.'],
+  ])('showsTheMessageOf%s', async (code, status, message) => {
+    serveLogin({ verify: () => HttpResponse.json(errorBody(code, { retryable: status === 429 }), { status }) });
+    const user = userEvent.setup();
+    renderLogin();
+
+    await user.click(await screen.findByRole('button', { name: 'Ingresar con huella' }));
+
+    expect(await screen.findByText(message)).toBeInTheDocument();
+    expect(screen.queryByText('Usuario o contraseña incorrectos.')).not.toBeInTheDocument();
+  });
+
+  it('continuesWithTheCodeStepWhenTheServerAsksForMfa', async () => {
+    serveLogin({ verify: () => HttpResponse.json({ challenge: 'challenge-1', enrollmentRequired: false, expiresIn: 300 }, { status: 202 }) });
+    const user = userEvent.setup();
+    renderLogin();
+
+    await user.click(await screen.findByRole('button', { name: 'Ingresar con huella' }));
+
+    expect(await screen.findByRole('heading', { name: 'Verificá que sos vos' })).toBeInTheDocument();
+  });
+
+  it('startsTheConditionalRequestAndAbortsItWhenThePasswordFormIsSubmitted', async () => {
+    let conditionalSignal;
+    const get = vi.fn().mockImplementation(
+      (options) =>
+        new Promise((_, reject) => {
+          conditionalSignal = options.signal;
+          options.signal.addEventListener('abort', () => reject(new DOMException('aborted', 'AbortError')));
+        }),
+    );
+    stubBrowser({ conditional: true, get });
+    serveLogin();
+    server.use(http.post(`${API}/auth/login`, () => HttpResponse.json(errorBody('INVALID_CREDENTIALS'), { status: 401 })));
+    const user = userEvent.setup();
+    renderLogin();
+
+    await waitFor(() => expect(get).toHaveBeenCalledTimes(1));
+    expect(get.mock.calls[0][0].mediation).toBe('conditional');
+    await user.type(screen.getByPlaceholderText('DNI o email'), 'prueba.login');
+    await user.type(screen.getByPlaceholderText('••••••••'), 'Test1234');
+    await user.click(screen.getByRole('button', { name: 'Ingresar' }));
+
+    expect(conditionalSignal.aborted).toBe(true);
+    expect(await screen.findByText('Usuario o contraseña incorrectos.')).toBeInTheDocument();
+  });
+
+  it('doesNotShowAnErrorWhenTheConditionalRequestIsDismissed', async () => {
+    stubBrowser({ conditional: true, get: vi.fn().mockRejectedValue(new DOMException('dismissed', 'NotAllowedError')) });
+    serveLogin();
+    renderLogin();
+
+    await screen.findByRole('button', { name: 'Ingresar con huella' });
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(screen.queryByText(/Cancelaste el ingreso/)).not.toBeInTheDocument();
+  });
+});

@@ -1,0 +1,1 @@
+alter table informative_session_registration add column attended_at timestamp;

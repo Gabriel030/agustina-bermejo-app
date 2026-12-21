@@ -1,3 +1,5 @@
+import { Button } from '@/components/ui/button';
+import { StatusPill } from '@/components/StatusPill';
 import { scopeLabel } from '../hooks/useOfferNames';
 import { DefinitionNameCell } from './DefinitionNameCell';
 import { DiscountStatusPill, PromotionStatusPill } from './StatusPills';
@@ -13,52 +15,78 @@ import {
   typeLabel,
 } from './discountLabels';
 
-export function buildCatalogColumns({ basePath }) {
+const TYPE_TONE = { SCHOLARSHIP: 'accent', ANNUAL_UPFRONT: 'neutral' };
+
+function closeActionColumn({ isDirector, onClose }) {
+  return {
+    id: 'action',
+    header: '',
+    enableSorting: false,
+    meta: { cardAction: true },
+    cell: ({ row }) =>
+      row.original.status === 'CLOSED' ? null : (
+        <Button type="button" variant="outline" size="sm" className="pointer-coarse:min-h-11" onClick={() => onClose(row.original)}>
+          {isDirector ? 'Cerrar' : 'Proponer cierre'}
+        </Button>
+      ),
+  };
+}
+
+export function buildCatalogColumns({ basePath, isDirector, onClose }) {
   return [
     {
       id: 'name',
       header: 'Descuento',
       accessorFn: (entry) => entry.name,
-      cell: ({ row }) => <DefinitionNameCell entry={row.original} basePath={basePath} subtitle={typeLabel(row.original.discountType)} />,
+      meta: { filterable: true, filterType: 'text', filterTitle: 'descuento' },
+      cell: ({ row }) => <DefinitionNameCell entry={row.original} basePath={basePath} />,
+    },
+    {
+      id: 'type',
+      header: 'Tipo',
+      accessorFn: (entry) => entry.discountType,
+      meta: { filterable: true, filterTitle: 'tipo', filterLabel: typeLabel },
+      cell: ({ row }) => <StatusPill tone={TYPE_TONE[row.original.discountType]}>{typeLabel(row.original.discountType)}</StatusPill>,
+    },
+    {
+      id: 'value',
+      header: 'Valor',
+      accessorFn: (entry) => formatCalculation(entry.calculation),
+      meta: { filterable: true, filterTitle: 'valor' },
+      cell: ({ row }) => formatCalculation(row.original.calculation),
     },
     {
       id: 'appliesTo',
       header: 'Aplica a',
-      enableSorting: false,
       accessorFn: (entry) => entry.applicableInvoiceType,
+      meta: { filterable: true, filterTitle: 'aplica a', filterLabel: appliesToLabel },
       cell: ({ row }) => appliesToLabel(row.original.applicableInvoiceType),
-    },
-    {
-      id: 'calculation',
-      header: 'Cálculo',
-      enableSorting: false,
-      accessorFn: (entry) => formatCalculation(entry.calculation),
-      cell: ({ row }) => formatCalculation(row.original.calculation),
     },
     {
       id: 'validity',
       header: 'Vigencia',
-      enableSorting: false,
       accessorFn: (entry) => entry.availableFrom,
+      meta: { filterable: true, filterType: 'range', rangeKind: 'date', filterTitle: 'vigencia' },
       cell: ({ row }) => formatRange(row.original.availableFrom, row.original.availableUntil),
     },
     {
       id: 'status',
       header: 'Estado',
-      enableSorting: false,
       accessorFn: (entry) => definitionStatusKey(entry),
-      cell: ({ row }) => <DiscountStatusPill entry={row.original} />,
       meta: { filterable: true, filterTitle: 'estado', filterLabel: (key) => DEFINITION_STATUS[key]?.label ?? key },
+      cell: ({ row }) => <DiscountStatusPill entry={row.original} />,
     },
+    closeActionColumn({ isDirector, onClose }),
   ];
 }
 
-export function buildPromotionColumns({ basePath, names }) {
+export function buildPromotionColumns({ basePath, names, isDirector, onClose }) {
   return [
     {
       id: 'name',
       header: 'Promoción',
       accessorFn: (entry) => entry.name,
+      meta: { filterable: true, filterType: 'text', filterTitle: 'promoción' },
       cell: ({ row }) => <DefinitionNameCell entry={row.original} basePath={basePath} subtitle={scopeLabel(row.original, names)} />,
     },
     {
@@ -99,5 +127,6 @@ export function buildPromotionColumns({ basePath, names }) {
       cell: ({ row }) => <PromotionStatusPill status={row.original.cohortPromotionStatus} />,
       meta: { filterable: true, filterTitle: 'estado', filterLabel: (key) => COHORT_PROMOTION_STATUS[key]?.label ?? key },
     },
+    closeActionColumn({ isDirector, onClose }),
   ];
 }
