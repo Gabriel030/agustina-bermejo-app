@@ -1,10 +1,18 @@
 import { ChevronRight } from 'lucide-react';
 import { ClassBookTopicCell } from '@/features/attendance/components/ClassBookTopicCell';
+import { TeacherAttendanceCell } from '@/features/attendance/components/TeacherAttendanceCell';
 import { Button } from '@/components/ui/button';
 import { formatClassDate, formatClassTime } from '@/features/attendance/lib/classBook';
 
-export function buildClassBookColumns(onOpen) {
-  return [
+const TEACHER_ATTENDANCE_COLUMN = {
+  id: 'teacherAttendance',
+  header: 'Asistencia docente',
+  enableSorting: false,
+  cell: ({ row }) => <TeacherAttendanceCell entry={row.original} />,
+};
+
+export function buildClassBookColumns(onOpen, { showTeacherAttendance = false } = {}) {
+  const columns = [
     {
       id: 'classDate',
       header: 'Fecha',
@@ -40,6 +48,7 @@ export function buildClassBookColumns(onOpen) {
       accessorFn: (entry) => entry.instructorName,
       cell: ({ row }) => <span>{row.original.instructorName}</span>,
     },
+    TEACHER_ATTENDANCE_COLUMN,
     {
       id: 'topic',
       header: 'Tema y observaciones',
@@ -55,4 +64,5 @@ export function buildClassBookColumns(onOpen) {
       cell: () => <ChevronRight aria-hidden="true" className="size-4 text-ink-faint" />,
     },
   ];
+  return showTeacherAttendance ? columns : columns.filter((column) => column !== TEACHER_ATTENDANCE_COLUMN);
 }
