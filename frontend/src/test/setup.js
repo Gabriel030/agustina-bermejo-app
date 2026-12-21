@@ -1,5 +1,5 @@
 import '@testing-library/jest-dom/vitest';
-import { afterAll, afterEach, beforeAll, expect, vi } from 'vitest';
+import { afterAll, afterEach, beforeAll, beforeEach, expect, vi } from 'vitest';
 import * as axeMatchers from 'vitest-axe/matchers';
 import { cleanup, configure } from '@testing-library/react';
 import { toast } from '../components/ui/toast-store';
@@ -75,6 +75,9 @@ beforeAll(() => {
   });
   setRetrySleep(() => Promise.resolve());
   setCircuitOptions({ threshold: Number.POSITIVE_INFINITY });
+});
+beforeEach(() => {
+  sessionStorage.setItem('primeros-pasos.shown', '1');
 });
 afterEach(() => {
   cleanup();
