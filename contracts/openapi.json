@@ -23719,6 +23719,11 @@
           "apellido" : {
             "type" : "string"
           },
+          "createdAt" : {
+            "description" : "Fecha de alta de la cuenta; null en cuentas anteriores a que se registrara",
+            "format" : "date-time",
+            "type" : [ "string", "null" ]
+          },
           "dni" : {
             "type" : "string"
           },
@@ -23728,6 +23733,11 @@
           "id" : {
             "format" : "int64",
             "type" : "integer"
+          },
+          "lastAccessAt" : {
+            "description" : "Aproximado: creación de la sesión más reciente (renovación de sesión, no cada visita); solo se informa en GET /staff; null si nunca inició sesión",
+            "format" : "date-time",
+            "type" : [ "string", "null" ]
           },
           "nombre" : {
             "type" : "string"
@@ -23745,7 +23755,7 @@
             "type" : "string"
           }
         },
-        "required" : [ "apellido", "dni", "email", "id", "nombre", "role", "status", "telefono", "username" ],
+        "required" : [ "apellido", "createdAt", "dni", "email", "id", "lastAccessAt", "nombre", "role", "status", "telefono", "username" ],
         "type" : "object"
       },
       "StaffRoleChangeImpactResponse" : {

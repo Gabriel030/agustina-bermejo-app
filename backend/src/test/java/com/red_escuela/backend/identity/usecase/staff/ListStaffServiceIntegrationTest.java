@@ -2,6 +2,7 @@ package com.red_escuela.backend.identity.usecase.staff;
 
 import com.red_escuela.backend.config.AbstractIntegrationTest;
 import com.red_escuela.backend.identity.entity.Person;
+import com.red_escuela.backend.identity.entity.RefreshToken;
 import com.red_escuela.backend.identity.entity.Role;
 import com.red_escuela.backend.identity.repository.RoleRepository;
 import com.red_escuela.backend.shared.domain.Address;
@@ -17,6 +18,7 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -154,5 +156,65 @@ class ListStaffServiceIntegrationTest extends AbstractIntegrationTest {
         actAs("DIRECTOR");
 
         assertThat(lastnames(new ListStaffCommand(null, null, "lstcova2"))).containsExactly(MARK + "A2");
+    }
+
+    private void persistSession(Person person, String hash, LocalDateTime createdAt) {
+        RefreshToken token = new RefreshToken();
+        token.setPerson(person);
+        token.setTokenHash(hash);
+        token.setExpiresAt(createdAt.plusDays(7));
+        token.setRevoked(false);
+        token.setCreatedAt(createdAt);
+        entityManager.persist(token);
+        entityManager.flush();
+    }
+
+    private StaffUseCaseResult resultFor(String lastname) {
+        return listStaffUseCase.list(new ListStaffCommand(null, null, null)).stream()
+                .filter(result -> lastname.equals(result.person().getLastname()))
+                .findFirst()
+                .orElseThrow();
+    }
+
+    private Person personWithLastname(String lastname) {
+        return entityManager.createQuery("select p from Person p where p.lastname = :lastname", Person.class)
+                .setParameter("lastname", lastname)
+                .getSingleResult();
+    }
+
+    @Test
+    void lastAccessAtIsTheMostRecentSessionCreationOfThePerson() {
+        actAs("DIRECTOR");
+        Person teacher = personWithLastname(MARK + "A1");
+        LocalDateTime latest = LocalDateTime.of(2026, 12, 1, 10, 30);
+        persistSession(teacher, "lst-h1", latest.minusDays(20));
+        persistSession(teacher, "lst-h2", latest);
+        persistSession(teacher, "lst-h3", latest.minusDays(3));
+
+        assertThat(resultFor(MARK + "A1").lastAccessAt()).isEqualTo(latest);
+    }
+
+    @Test
+    void lastAccessAtIsNullWhenThePersonNeverStartedASession() {
+        actAs("DIRECTOR");
+        persistSession(personWithLastname(MARK + "A1"), "lst-h4", LocalDateTime.of(2026, 12, 1, 10, 30));
+
+        assertThat(resultFor(MARK + "A2").lastAccessAt()).isNull();
+    }
+
+    @Test
+    void lastAccessAtIgnoresSessionsOfOtherPeople() {
+        actAs("DIRECTOR");
+        persistSession(personWithLastname(MARK + "A1"), "lst-h5", LocalDateTime.of(2026, 12, 1, 10, 30));
+        persistSession(personWithLastname(MARK + "A2"), "lst-h6", LocalDateTime.of(2026, 11, 1, 8, 0));
+
+        assertThat(resultFor(MARK + "A2").lastAccessAt()).isEqualTo(LocalDateTime.of(2026, 11, 1, 8, 0));
+    }
+
+    @Test
+    void createdAtIsStampedWhenThePersonIsPersisted() {
+        actAs("DIRECTOR");
+
+        assertThat(resultFor(MARK + "A1").person().getCreatedAt()).isNotNull();
     }
 }

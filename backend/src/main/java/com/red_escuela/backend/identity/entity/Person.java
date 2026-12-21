@@ -121,6 +121,16 @@ public class Person {
     @Column(name = "email_verified")
     private Boolean emailVerified;
 
+    @Column(name = "created_at", updatable = false)
+    private LocalDateTime createdAt;
+
+    @PrePersist
+    void stampCreatedAt() {
+        if (createdAt == null) {
+            createdAt = LocalDateTime.now();
+        }
+    }
+
     public void setEmail(EmailAddress email) {
         this.email = email;
     }
