@@ -16,7 +16,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 class DemoCrmSeedIT extends AbstractFullDemoSeedIT {
 
     private static final String LEAD_EMAIL_FILTER = "p.email like '%@interesados.demo.local'";
-    private static final int SEEDED_LEADS = 7;
+    private static final int SEEDED_LEADS = 16;
 
     @Test
     void leadsAreSeededInSeveralFunnelStages() {
@@ -28,11 +28,33 @@ class DemoCrmSeedIT extends AbstractFullDemoSeedIT {
     }
 
     @Test
-    void lostLeadKeepsItsLossReason() {
+    void funnelMatchesTheCanvasWithThirteenActiveAndThreeLostLeads() {
+        List<String> stages = jdbcTemplate.queryForList("select f.stage from prospect_follow_up f join student s on s.id = f.student_id "
+                + "join person p on p.id = s.person_id where " + LEAD_EMAIL_FILTER, String.class);
+        Map<String, Long> leadsByStage = stages.stream().collect(Collectors.groupingBy(stage -> stage, Collectors.counting()));
+
+        assertThat(leadsByStage).containsExactlyInAnyOrderEntriesOf(Map.of(
+                "NEW", 3L, "CONTACTED", 3L, "MEETING", 3L, "DOCUMENTATION", 2L, "APPLICATION_SUBMITTED", 2L, "LOST", 3L));
+    }
+
+    @Test
+    void activeLeadsAreSplitBetweenStaffOwnersAndUnassigned() {
+        List<Map<String, Object>> rows = jdbcTemplate.queryForList("select coalesce(a.username, 'unassigned') as owner, count(*) as leads "
+                + "from prospect_follow_up f join student s on s.id = f.student_id join person p on p.id = s.person_id "
+                + "left join person a on a.id = f.assigned_person_id where " + LEAD_EMAIL_FILTER + " and f.stage <> 'LOST' "
+                + "group by coalesce(a.username, 'unassigned')");
+        Map<String, Long> leadsByOwner = rows.stream()
+                .collect(Collectors.toMap(row -> (String) row.get("owner"), row -> ((Number) row.get("leads")).longValue()));
+
+        assertThat(leadsByOwner).containsExactlyInAnyOrderEntriesOf(Map.of(DemoPersona.ADMIN, 6L, "preceptor.demo", 3L, "unassigned", 4L));
+    }
+
+    @Test
+    void lostLeadsKeepTheirLossReasons() {
         List<String> reasons = jdbcTemplate.queryForList("select f.loss_reason from prospect_follow_up f join student s on s.id = f.student_id "
                 + "join person p on p.id = s.person_id where " + LEAD_EMAIL_FILTER + " and f.stage = 'LOST'", String.class);
 
-        assertThat(reasons).containsExactly("COST");
+        assertThat(reasons).containsExactlyInAnyOrder("COST", "NO_RESPONSE", "OTHER_INSTITUTION");
     }
 
     @Test
