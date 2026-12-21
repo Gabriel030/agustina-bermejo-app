@@ -4,12 +4,16 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
+import javax.imageio.ImageIO;
+import javax.imageio.ImageReader;
+import javax.imageio.stream.ImageInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
+import java.util.Iterator;
 import java.util.Map;
 import java.util.UUID;
 
@@ -20,6 +24,9 @@ public class FileStorageService {
             "image/jpeg", "jpg",
             "image/png", "png"
     );
+
+    private static final int AVATAR_MIN_SIDE_PIXELS = 64;
+    private static final int AVATAR_MAX_SIDE_PIXELS = 4096;
 
     private final Path uploadsDirectory;
 
@@ -53,6 +60,7 @@ public class FileStorageService {
             default -> throw new UnsupportedFileTypeException(declaredContentType(file));
         };
         requireSignatureOf(extension, file);
+        requireDecodableAvatarImage(extension, file);
         Path dir = uploadsDirectory.resolve("avatars");
         try (InputStream content = file.getInputStream()) {
             Files.createDirectories(dir);
@@ -62,6 +70,43 @@ public class FileStorageService {
         } catch (IOException e) {
             throw new UncheckedIOException(e);
         }
+    }
+
+    private static void requireDecodableAvatarImage(String extension, MultipartFile file) {
+        if (!isDecodableAvatarImage(extension, file)) {
+            throw new InvalidImageException();
+        }
+    }
+
+    private static boolean isDecodableAvatarImage(String extension, MultipartFile file) {
+        String expectedFormat = "jpg".equals(extension) ? "jpeg" : extension;
+        try (InputStream content = file.getInputStream(); ImageInputStream stream = ImageIO.createImageInputStream(content)) {
+            Iterator<ImageReader> readers = ImageIO.getImageReaders(stream);
+            if (!readers.hasNext()) {
+                return false;
+            }
+            ImageReader reader = readers.next();
+            try {
+                reader.setInput(stream, true, true);
+                if (!expectedFormat.equalsIgnoreCase(reader.getFormatName())) {
+                    return false;
+                }
+                int width = reader.getWidth(0);
+                int height = reader.getHeight(0);
+                if (!isAvatarSide(width) || !isAvatarSide(height)) {
+                    return false;
+                }
+                return reader.read(0) != null;
+            } finally {
+                reader.dispose();
+            }
+        } catch (IOException | RuntimeException e) {
+            return false;
+        }
+    }
+
+    private static boolean isAvatarSide(int side) {
+        return side >= AVATAR_MIN_SIDE_PIXELS && side <= AVATAR_MAX_SIDE_PIXELS;
     }
 
     private static void requireSignatureOf(String extension, MultipartFile file) {

@@ -363,6 +363,7 @@ begin
       ('intermediate_title_certificate_request', 'status', array['APPROVED', 'PENDING', 'REJECTED']),
       ('news_item', 'status', array['DRAFT', 'PUBLISHED']),
       ('news_item_audience', 'role', array['ALUMNO', 'DOCENTE', 'PRECEPTOR']),
+      ('passkey_challenge', 'purpose', array['LOGIN', 'REGISTER']),
       ('person_contact_note', 'context', array['ADMISSION', 'COLLECTION', 'RETENTION']),
       ('person_contact_note', 'type', array['CALL', 'MESSAGE', 'NOTE', 'VISIT']),
       ('person_follow_up_task', 'context', array['ADMISSION', 'COLLECTION', 'RETENTION']),
@@ -1302,5 +1303,7 @@ join instructor_slots b on a.slot_id < b.slot_id and a.instructor_id = b.instruc
 order by a.instructor_id, a.slot_id;
 
 \echo [V600] person.must_change_password nace en false para todas las cuentas existentes (nadie queda forzado a cambiar la contrasena) y se agrega TEMPORARY_CREDENTIALS_ISSUED al CHECK ck_audit_log_action (solo lo amplia): no hay filas que puedan hacer fallar la migracion, no requiere chequeo previo.
+
+\echo [V620/V621] person_passkey_handle, person_passkey y passkey_challenge son tablas nuevas: no hay filas previas que puedan hacer fallar la migracion, no requiere chequeo previo. El CHECK de passkey_challenge.purpose esta en la lista de enums de arriba.
 
 \echo ===== fin =====

@@ -68,9 +68,18 @@ Editar `deploy/.env`. Las que no se pueden dejar con el valor de ejemplo:
 | `JWT_SECRET` (paso previo al release 24.4) | Antes de desplegar, verificar que el valor actual tenga al menos 32 caracteres y al menos 10 distintos (`printf %s "$JWT_SECRET" \| fold -w1 \| sort -u \| wc -l`). Si no, el backend no arranca y el log dice `jwt.secret debe tener al menos 10 caracteres distintos`; rotarlo con el procedimiento de `docs/security/secrets-rotation.md` |
 | `JWT_ACCEPT_MISSING_AUDIENCE` | Opcional, `true` por defecto. Acepta los access tokens emitidos antes de que existiera `aud` (duran 15 min). Dejarlo en `true` en el release 24.4 y pasarlo a `false` en el siguiente |
 | `BROADCAST_UNSUBSCRIBE_SECRET` | `openssl rand -base64 48 \| tr -d '\n'`, distinta de `JWT_SECRET`; sin ella el backend no arranca en prod ni en staging |
+| `PASSKEY_ENABLED` | Opcional, `false` por defecto. Con `true` se activa el ingreso con huella (passkeys). Con `true` el arranque falla si `PASSKEY_RP_ID` o `PASSKEY_ALLOWED_ORIGINS` no son válidos |
+| `PASSKEY_RP_ID` | El dominio sin esquema ni puerto, en minúsculas (por ejemplo `plataforma.agustinabermejo.edu.ar`). No puede ser una IP. **Cambiar el dominio deja huérfanas las passkeys ya registradas**: la contraseña sigue funcionando, pero cada persona tiene que volver a activar la huella |
+| `PASSKEY_RP_NAME` | Opcional. Nombre que muestra el dispositivo al registrar la huella (`Red Escuela` por defecto) |
+| `PASSKEY_ALLOWED_ORIGINS` | Orígenes `https://...` separados por coma, sin barra final, cuyo host sea `PASSKEY_RP_ID` o un subdominio |
+| `PASSKEY_MAX_PER_PERSON` | Opcional, `10` por defecto. Tope de passkeys activas por persona |
+| `PASSKEY_CHALLENGE_SECONDS` | Opcional, `120` por defecto. Vigencia del desafío de registro o ingreso |
+| `PASSKEY_SATISFIES_MFA` | Opcional, `true` por defecto. Con `true` entrar con huella no pide el código de dos pasos (salvo opción de la persona o rol que lo exige); con `false` se pide siempre |
 | `MAIL_SMTP_*`, `MAIL_HOURLY_LIMIT`, `MAIL_FROM_ADDRESS` | Los de la casilla SMTP (DonWeb u otra); ver «Correo por SMTP propio». Con Brevo siguen valiendo `BREVO_SMTP_USERNAME` y `BREVO_SMTP_KEY` |
 | `RESILIENCE_ENABLED` | Opcional. Circuit breakers y bulkheads de las integraciones externas; en `prod` y staging es `true` por defecto. Poner `false` solo para apagarlos ante un incidente. Límites en `docs/context/overload-protection.md` |
 | `GOOGLE_OAUTH_CLIENT_ID` y `VITE_GOOGLE_CLIENT_ID` | El mismo Client ID en las dos |
+
+**Passkeys y HTTPS (nota de la coordinación, no verificada desde el repositorio ni desde esta sesión).** Las passkeys solo funcionan en un contexto seguro con un dominio como RP ID. Según informó la coordinación, la entrada HTTPS `https://plataforma.agustinabermejo.edu.ar` las soporta; la entrada de la LAN por IP y `http` (por ejemplo `http://192.168.10.1`) no las soporta ni con configuración. Mientras no haya HTTPS con dominio, dejar `PASSKEY_ENABLED=false`. Verificar el dominio y el DNS del instituto antes de activarlas.
 
 Después:
 
@@ -519,7 +528,8 @@ Requisito: la PC servidor con 8 GB de RAM o más (DEV suma 2,25 GB de tope a los
    cd ../agustina-bermejo-dev
    ```
 2. **Variables.** `cp deploy/.env.example deploy/.env.staging`, pegar al final lo de `deploy/staging/.env.staging.example`, cambiar `TS_IP` por la salida de `tailscale ip -4` y `TS_NAME` por el nombre de la PC en la VPN, y completar los secretos con valores **nuevos**. Dejar vacías `ALERT_TELEGRAM_*`, `BREVO_SMTP_*`, `MP_*` y las de Google: `chmod 600 deploy/.env.staging`.
-3. **Primer arranque** (sin versión anterior, `deploy.sh` no sirve todavía): `sc up -d --build` y esperar `Seed demo listo` en `sc logs backend` (unos 9 minutos).
+3. **Primer arranque** (sin versión anterior, `deploy.sh` no sirve todavía): `sc up -d --build` y esperar `Seed demo listo` en `sc logs backend` (unos 9 a 15 minutos).
+   El backend no queda `healthy` hasta que termina el seed, así que `sc up -d --build` termina con `dependency failed to start: container ... is unhealthy` y el Caddy queda creado sin arrancar. No es un error del DEV: cuando aparezca `Seed demo listo`, correr `sc up -d --no-deps caddy`. (Medido el 21-dic-2026 en la PC servidor: build de unos 6 minutos, backend arriba a los 90 s y seed completo en 867 s.)
 4. **Probar desde la compu del dueño con Tailscale encendido:** `http://<TS_NAME>:8080`. Desde la red del local no tiene que responder.
 
 ### Desplegar una versión nueva en DEV

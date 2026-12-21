@@ -19,7 +19,8 @@ class ScheduledJobCoverageTest {
             "com.red_escuela.backend.academicrecord.specialist.CalendarFeedRateLimiter.evictIdleEntries",
             "com.red_escuela.backend.config.RequestRateLimitFilter.evictIdleClients",
             "com.red_escuela.backend.identity.infrastructure.LoginRateLimiter.evictIdleClients",
-            "com.red_escuela.backend.identity.infrastructure.MfaRateLimiter.evictIdle");
+            "com.red_escuela.backend.identity.infrastructure.MfaRateLimiter.evictIdle",
+            "com.red_escuela.backend.identity.infrastructure.PasskeyRateLimiter.evictIdle");
 
     private final JavaClasses classes = new ClassFileImporter()
             .withImportOption(ImportOption.Predefined.DO_NOT_INCLUDE_TESTS)
