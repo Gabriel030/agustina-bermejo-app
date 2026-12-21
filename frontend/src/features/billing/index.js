@@ -18,3 +18,4 @@ export { useMonthlyMetric } from './hooks/useMonthlyMetric';
 export { useDebtBlockRules } from './hooks/useDebtBlock';
 export { currentMonth, valueAt } from './dashboard/dashboardMetrics';
 export { DEBT_BLOCK_CONTEXT_LABELS } from './debt-block/debtBlockLabels';
+export { PAYMENT_STANDING_CONFIG } from './paymentStanding';
