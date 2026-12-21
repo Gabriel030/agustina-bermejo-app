@@ -1,5 +1,6 @@
 package com.red_escuela.backend.enrollment.api;
 
+import com.red_escuela.backend.academicstructure.api.AcademicOfferingFinder;
 import com.red_escuela.backend.academicstructure.api.PrerequisiteView;
 import com.red_escuela.backend.academicstructure.api.ProgramCurriculumFinder;
 import com.red_escuela.backend.academicstructure.api.ProgramSubjectView;
@@ -201,7 +202,8 @@ class SubjectApprovalPortTest {
 
     @Test
     void progressReaderCountsEquivalenceCreditsAndScoreAndListsItWithItsSource() {
-        ProgramProgressReader reader = new ProgramProgressReader(enrollmentRepository, sectionRepository, curriculumFinder, lookup);
+        ProgramProgressReader reader = new ProgramProgressReader(enrollmentRepository, sectionRepository, curriculumFinder, lookup,
+                mock(AcademicOfferingFinder.class));
         ProgramEnrollment enrollment = mock(ProgramEnrollment.class);
         Program program = mock(Program.class);
         CurriculumPlan plan = mock(CurriculumPlan.class);
@@ -235,7 +237,8 @@ class SubjectApprovalPortTest {
 
     @Test
     void onlyHasFinalExamsLeftCountsAnEquivalenceAsCoursed() {
-        ProgramProgressReader reader = new ProgramProgressReader(enrollmentRepository, sectionRepository, curriculumFinder, lookup);
+        ProgramProgressReader reader = new ProgramProgressReader(enrollmentRepository, sectionRepository, curriculumFinder, lookup,
+                mock(AcademicOfferingFinder.class));
         ProgramEnrollment enrollment = mock(ProgramEnrollment.class);
         Program program = mock(Program.class);
         CurriculumPlan plan = mock(CurriculumPlan.class);
@@ -265,7 +268,8 @@ class SubjectApprovalPortTest {
 
     @Test
     void averageDoesNotCountTheEquivalenceScoreOfASubjectAlsoApprovedByCoursework() {
-        ProgramProgressReader reader = new ProgramProgressReader(enrollmentRepository, sectionRepository, curriculumFinder, lookup);
+        ProgramProgressReader reader = new ProgramProgressReader(enrollmentRepository, sectionRepository, curriculumFinder, lookup,
+                mock(AcademicOfferingFinder.class));
         ProgramEnrollment enrollment = mock(ProgramEnrollment.class);
         Program program = mock(Program.class);
         CurriculumPlan plan = mock(CurriculumPlan.class);
