@@ -17,6 +17,7 @@ import { LegalNoticeBanner } from '@/features/identity';
 import { useAuth } from '@/context/AuthContext';
 import { readLastRole } from '@/lib/activeRole';
 import { VersionLabel } from '@/components/VersionLabel';
+import { PrimerosPasosProvider } from '@/features/onboarding';
 
 const HEADING_WAIT_MS = 2000;
 
@@ -84,6 +85,7 @@ export function RoleShell({ titulo, items, groups, approvalsTo, topNav = false }
     // flex-col en base/md, flex-row recién en lg: — el Sidebar fijo (hidden lg:flex)
     // colapsa a un menú hamburguesa (MobileMenu, drawer lateral) en pantallas chicas,
     // no a una bottom tab bar — decisión revisada con el usuario (ver docs/context/frontend.md).
+    <PrimerosPasosProvider>
     <div className={cn('flex h-screen flex-col gap-(--shell-gap) overflow-hidden p-(--shell-pad)', !topNav && 'lg:flex-row')}>
       <SkipToContent />
       {topNav ? <TopNav titulo={titulo} items={items} groups={groups} approvalsTo={approvalsTo} breakpoint={breakpoint} /> : <Sidebar titulo={titulo} items={items} groups={groups} />}
@@ -93,7 +95,7 @@ export function RoleShell({ titulo, items, groups, approvalsTo, topNav = false }
           persistiendo en desktop, colapsarlo lo deja como columna angosta
           suelta en el flex-row de arriba en vez de ocupar el resto del ancho. */}
       <div className="flex min-w-0 flex-1 flex-col gap-(--shell-gap) overflow-hidden">
-        <TopHeader titulo={titulo} items={items} groups={groups} approvalsTo={approvalsTo} showName={!topNav} breakpoint={breakpoint} className={topNav ? breakpoint.mobileHidden : undefined} />
+        <TopHeader titulo={titulo} items={items} groups={groups} showName={!topNav} breakpoint={breakpoint} className={topNav ? breakpoint.mobileHidden : undefined} />
         <SystemBar />
         <LegalNoticeBanner />
         {/* min-w-0: sin esto, un flex item no se achica más allá del ancho
@@ -150,5 +152,6 @@ export function RoleShell({ titulo, items, groups, approvalsTo, topNav = false }
         {isDirector && <VersionLabel />}
       </div>
     </div>
+    </PrimerosPasosProvider>
   );
 }

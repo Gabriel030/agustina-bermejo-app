@@ -37,4 +37,17 @@ describe('ChangesBar', () => {
     expect(screen.getByRole('button', { name: 'Revisar cambios' })).toHaveAttribute('aria-disabled', 'true');
     expect(onReview).toHaveBeenCalledTimes(1);
   });
+
+  it('shows the read-only title and keeps both buttons disabled', async () => {
+    const onReview = vi.fn();
+    const onDiscard = vi.fn();
+    renderWithProviders(<ChangesBar readOnly changeCount={1} onReview={onReview} onDiscard={onDiscard} />);
+    expect(screen.getByText('Solo lectura')).toBeInTheDocument();
+    expect(screen.queryByText('Cambiá un valor para habilitar «Revisar cambios»')).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Revisar cambios' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Descartar' }));
+    expect(onReview).not.toHaveBeenCalled();
+    expect(onDiscard).not.toHaveBeenCalled();
+    expect(screen.getByRole('button', { name: 'Descartar' })).toHaveAttribute('aria-disabled', 'true');
+  });
 });

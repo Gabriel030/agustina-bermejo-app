@@ -143,6 +143,18 @@ describe('Institutos', () => {
     expect(await screen.findByText('No pudimos cargar los institutos.')).toBeInTheDocument();
   });
 
+  it('explainsTheEnvironmentAndTheServerFieldsInTheRegistrationDialog', async () => {
+    server.use(http.get(INSTITUTES_URL, () => HttpResponse.json([institute(1)])));
+    const user = userEvent.setup();
+    renderPage();
+
+    await user.click(await screen.findByRole('button', { name: /Registrar instituto/ }));
+    const dialog = await screen.findByRole('dialog', { name: 'Registrar instituto' });
+
+    expect(within(dialog).getByLabelText('Ambiente')).toHaveAccessibleDescription(/cada uno tiene su propia credencial/);
+    expect(within(dialog).getByLabelText(/Servidor/)).toHaveAccessibleDescription(/comparten máquina/);
+  });
+
   it('registersAnInstituteInProductionByDefaultAndShowsTheCredentialUntilItIsCopied', async () => {
     let body;
     server.use(
@@ -162,12 +174,22 @@ describe('Institutos', () => {
     expect(within(dialog).getByText('Ingresá el nombre del instituto.')).toBeInTheDocument();
     expect(within(dialog).getByText('Ingresá una dirección que empiece con http:// o https://')).toBeInTheDocument();
 
-    await user.type(within(dialog).getByLabelText('Nombre'), 'Instituto Nuevo');
+    expect(within(dialog).getByText('Ingresá el nombre.')).toBeInTheDocument();
+    await user.type(within(dialog).getByLabelText('Nombre del instituto'), 'Instituto Nuevo');
     await user.type(within(dialog).getByLabelText('Dirección web'), 'https://nuevo.example.org');
+    await user.type(within(dialog).getByLabelText('Nombre', { exact: true }), 'Ana');
+    await user.type(within(dialog).getByLabelText('Apellido'), 'Paz');
+    await user.type(within(dialog).getByLabelText('Mail'), 'ana@example.org');
+    await user.type(within(dialog).getByLabelText('Número de documento'), '30111222');
     await user.click(within(dialog).getByRole('button', { name: 'Registrar' }));
 
     const credentialDialog = await screen.findByRole('dialog', { name: 'Instituto registrado' });
-    expect(body).toEqual({ name: 'Instituto Nuevo', webAddress: 'https://nuevo.example.org', environment: 'PROD' });
+    expect(body).toEqual({
+      name: 'Instituto Nuevo',
+      webAddress: 'https://nuevo.example.org',
+      environment: 'PROD',
+      firstAdmin: { firstName: 'Ana', lastName: 'Paz', email: 'ana@example.org', documentType: 'DNI', documentNumber: '30111222' },
+    });
     expect(within(credentialDialog).getByTestId('institute-credential')).toHaveTextContent('ic_secret_value');
     const done = within(credentialDialog).getByRole('button', { name: 'Ya la copié' });
     expect(done).toBeDisabled();
@@ -194,14 +216,24 @@ describe('Institutos', () => {
 
     await user.click(await screen.findByRole('button', { name: /Registrar instituto/ }));
     const dialog = await screen.findByRole('dialog', { name: 'Registrar instituto' });
-    await user.type(within(dialog).getByLabelText('Nombre'), 'Instituto Dev');
+    await user.type(within(dialog).getByLabelText('Nombre del instituto'), 'Instituto Dev');
     await user.selectOptions(within(dialog).getByLabelText('Ambiente'), 'Desarrollo');
     await user.type(within(dialog).getByLabelText('Dirección web'), 'http://100.120.176.45:8081');
     await user.type(within(dialog).getByLabelText(/Servidor/), 'pc-servidor');
+    await user.type(within(dialog).getByLabelText('Nombre', { exact: true }), 'Ana');
+    await user.type(within(dialog).getByLabelText('Apellido'), 'Paz');
+    await user.type(within(dialog).getByLabelText('Mail'), 'ana@example.org');
+    await user.type(within(dialog).getByLabelText('Número de documento'), '30111222');
     await user.click(within(dialog).getByRole('button', { name: 'Registrar' }));
 
     expect(await screen.findByRole('dialog', { name: 'Instituto registrado' })).toBeInTheDocument();
-    expect(body).toEqual({ name: 'Instituto Dev', webAddress: 'http://100.120.176.45:8081', environment: 'DEV', hostLabel: 'pc-servidor' });
+    expect(body).toEqual({
+      name: 'Instituto Dev',
+      webAddress: 'http://100.120.176.45:8081',
+      environment: 'DEV',
+      hostLabel: 'pc-servidor',
+      firstAdmin: { firstName: 'Ana', lastName: 'Paz', email: 'ana@example.org', documentType: 'DNI', documentNumber: '30111222' },
+    });
   });
 
   it('rejectsAServerLabelWithSpacesWithoutRegistering', async () => {
@@ -218,7 +250,7 @@ describe('Institutos', () => {
 
     await user.click(await screen.findByRole('button', { name: /Registrar instituto/ }));
     const dialog = await screen.findByRole('dialog', { name: 'Registrar instituto' });
-    await user.type(within(dialog).getByLabelText('Nombre'), 'Instituto Dev');
+    await user.type(within(dialog).getByLabelText('Nombre del instituto'), 'Instituto Dev');
     await user.type(within(dialog).getByLabelText('Dirección web'), 'http://100.120.176.45:8081');
     await user.type(within(dialog).getByLabelText(/Servidor/), 'pc servidor');
     await user.click(within(dialog).getByRole('button', { name: 'Registrar' }));
@@ -238,8 +270,12 @@ describe('Institutos', () => {
 
     await user.click(await screen.findByRole('button', { name: /Registrar instituto/ }));
     const dialog = await screen.findByRole('dialog', { name: 'Registrar instituto' });
-    await user.type(within(dialog).getByLabelText('Nombre'), 'Instituto 1');
+    await user.type(within(dialog).getByLabelText('Nombre del instituto'), 'Instituto 1');
     await user.type(within(dialog).getByLabelText('Dirección web'), 'https://otro.example.org');
+    await user.type(within(dialog).getByLabelText('Nombre', { exact: true }), 'Ana');
+    await user.type(within(dialog).getByLabelText('Apellido'), 'Paz');
+    await user.type(within(dialog).getByLabelText('Mail'), 'ana@example.org');
+    await user.type(within(dialog).getByLabelText('Número de documento'), '30111222');
     await user.click(within(dialog).getByRole('button', { name: 'Registrar' }));
 
     expect(await within(dialog).findByText('Ya hay un instituto con ese nombre en este ambiente.')).toBeInTheDocument();

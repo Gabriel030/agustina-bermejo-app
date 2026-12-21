@@ -134,7 +134,7 @@ describe('upcomingEvents', () => {
     expect(events).toEqual([expect.objectContaining({ type: 'holiday', to: null })]);
   });
 
-  it('routes exam and closure events to the director screens', () => {
+  it('routes exam and closure events to the ADMIN screens', () => {
     const events = upcomingEvents({ boards: [board(1, '2026-11-10')], terms: [term(2, { endDate: '2026-11-12T00:00:00' })], role: 'director' }, NOW);
     expect(events.map((event) => [event.type, event.to])).toEqual([
       ['exam', '/director/mesas-de-examen'],

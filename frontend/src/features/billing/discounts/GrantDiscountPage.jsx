@@ -119,7 +119,7 @@ export function GrantDiscountPage() {
     try {
       const result = await mutation.mutateAsync(buildGrantPayload(values));
       if (isAwaitingAuthorization(result)) {
-        toast.success('Enviado al director para aprobación.', {
+        toast.success('Enviado al ADMIN para aprobación.', {
           action: { label: 'Ver mis pedidos', onClick: () => navigate(inboxPath(roleBase)) },
         });
       } else {
@@ -247,7 +247,7 @@ export function GrantDiscountPage() {
                 <Link to={studentPath}>Cancelar</Link>
               </Button>
               <Button type="submit" variant="primary" loading={mutation.isPending}>
-                {isDirector ? 'Otorgar descuento' : 'Enviar al director'}
+                {isDirector ? 'Otorgar descuento' : 'Enviar al ADMIN'}
               </Button>
             </div>
           </form>
@@ -257,7 +257,7 @@ export function GrantDiscountPage() {
           <GrantEffectPanel preview={preview} values={values} isLoading={previewQuery.isFetching || !settled} isReady={ready} isError={previewQuery.isError} error={previewQuery.error} onRetry={previewQuery.refetch} />
           {!isDirector && (
             <p className="rounded-card bg-neutral-bg px-4 py-3 text-sm text-ink-soft">
-              Queda pendiente hasta que el director lo apruebe. Si nadie decide antes del primer día del período de inicio, la propuesta vence.
+              Queda pendiente hasta que el ADMIN lo apruebe. Si nadie decide antes del primer día del período de inicio, la propuesta vence.
             </p>
           )}
         </aside>

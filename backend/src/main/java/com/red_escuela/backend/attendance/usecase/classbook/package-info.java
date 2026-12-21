@@ -1,5 +1,5 @@
 /**
- * <b>Qué es</b>: los casos de uso del libro de temas de una comisión: listarlo, corregir el tema y las observaciones de una clase y exportarlo.
+ * <b>Qué es</b>: los casos de uso del libro de temas de una comisión: listarlo, corregir el tema y las observaciones de una clase, consultar el historial de correcciones de una clase y exportarlo.
  *
  * <p><b>Expone</b>: nada. Lo llaman los controllers del módulo.
  *

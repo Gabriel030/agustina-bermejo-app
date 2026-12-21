@@ -19,6 +19,7 @@ import com.red_escuela.backend.academicstructure.entity.ProgramSubject;
 import com.red_escuela.backend.academicstructure.entity.ProgramSubjectCategory;
 import com.red_escuela.backend.academicstructure.entity.Subject;
 import com.red_escuela.backend.academicstructure.entity.SubjectStatus;
+import com.red_escuela.backend.academicstructure.domain.CurriculumPlanCreditsInsufficientException;
 import com.red_escuela.backend.academicstructure.domain.InvalidCurriculumPlanTransitionException;
 import com.red_escuela.backend.academicstructure.repository.CurriculumPlanRepository;
 import com.red_escuela.backend.academicstructure.repository.ProgramSubjectRepository;
@@ -94,7 +95,7 @@ class CurriculumPlanVersioningIT extends AbstractIntegrationTest {
 
     private ProgramSubject addSubject(Program program, Subject subject, int year) {
         return programSubjectService.addSubject(program.getId(), new CreateProgramSubjectRequest(
-                subject.getId(), ProgramSubjectCategory.MANDATORY, year, CurricularTerm.FIRST, 10, null, null, null));
+                subject.getId(), ProgramSubjectCategory.MANDATORY, year, CurricularTerm.FIRST, 300, null, null, null));
     }
 
     private CreateCurriculumPlanRequest draftRequest(Long copyFrom) {
@@ -164,6 +165,45 @@ class CurriculumPlanVersioningIT extends AbstractIntegrationTest {
         assertThat(previous.getStatus()).isEqualTo(CurriculumPlanStatus.EXPIRED);
         assertThat(previous.getValidUntil()).isNotNull();
         assertThat(entityManager.find(Program.class, program.getId()).getTotalCreditsRequired()).isEqualTo(150);
+    }
+
+    @Test
+    void activationIsRejectedWhenTheSubjectsDoNotReachTheRequiredCredits() {
+        Program program = persistProgram("Tecnicatura Créditos");
+        ProgramSubject entry = addSubject(program, persistSubject("Histología"), 1);
+        CurriculumPlanResponse draft = createCurriculumPlanUseCase.createDraftVersion(program.getId(), draftRequest(entry.getPlan().getId()));
+        updateCurriculumPlanUseCase.update(draft.id(), new UpdateCurriculumPlanRequest(null, null, null, null, 500, null));
+
+        assertThatThrownBy(() -> activateCurriculumPlanUseCase.activate(draft.id(), ActivateCurriculumPlanRequest.empty()))
+                .isInstanceOf(CurriculumPlanCreditsInsufficientException.class)
+                .hasMessageContaining("suman 300 créditos").hasMessageContaining("faltan 200");
+        assertThat(curriculumPlanRepository.findById(draft.id()).orElseThrow().getStatus()).isEqualTo(CurriculumPlanStatus.DRAFT);
+    }
+
+    @Test
+    void activationIsAllowedWhenTheRequiredCreditsAreExactlyCovered() {
+        Program program = persistProgram("Tecnicatura Créditos Justos");
+        ProgramSubject entry = addSubject(program, persistSubject("Embriología"), 1);
+        CurriculumPlanResponse draft = createCurriculumPlanUseCase.createDraftVersion(program.getId(), draftRequest(entry.getPlan().getId()));
+        updateCurriculumPlanUseCase.update(draft.id(), new UpdateCurriculumPlanRequest(null, null, null, null, 300, null));
+
+        activateCurriculumPlanUseCase.activate(draft.id(), ActivateCurriculumPlanRequest.empty());
+
+        assertThat(curriculumPlanRepository.findById(draft.id()).orElseThrow().getStatus()).isEqualTo(CurriculumPlanStatus.ACTIVE);
+    }
+
+    @Test
+    void activationIsAllowedWhenThePlanHasNoRequiredCreditsDefined() {
+        Program program = new Program();
+        program.setName("Tecnicatura Sin Totales");
+        entityManager.persist(program);
+        entityManager.flush();
+        ProgramSubject entry = addSubject(program, persistSubject("Genética"), 1);
+        CurriculumPlanResponse draft = createCurriculumPlanUseCase.createDraftVersion(program.getId(), draftRequest(entry.getPlan().getId()));
+
+        activateCurriculumPlanUseCase.activate(draft.id(), ActivateCurriculumPlanRequest.empty());
+
+        assertThat(curriculumPlanRepository.findById(draft.id()).orElseThrow().getStatus()).isEqualTo(CurriculumPlanStatus.ACTIVE);
     }
 
     @Test

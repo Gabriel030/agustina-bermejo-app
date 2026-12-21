@@ -52,7 +52,7 @@ function StatusBanner({ exception }) {
   if (exception.status === 'APPROVED') {
     return (
       <Notice tone="success" title={`Aprobada hasta el ${formatFullDate(exception.validUntil)}.`}>
-        {exception.createdByDirector ? 'Creada por el Director, sin pedido previo.' : 'Se usa una sola vez.'}
+        {exception.createdByDirector ? 'Creada por el ADMIN, sin pedido previo.' : 'Se usa una sola vez.'}
       </Notice>
     );
   }
@@ -191,7 +191,7 @@ export function CertificateExceptionDetail() {
           open
           onOpenChange={(open) => !open && setDialog(null)}
           title="Retirar pedido"
-          description="El pedido deja de esperar la decisión del Director. No se puede deshacer."
+          description="El pedido deja de esperar la decisión del ADMIN. No se puede deshacer."
           confirmLabel="Retirar pedido"
           pending={withdraw.isPending}
           onConfirm={confirmWithdraw}

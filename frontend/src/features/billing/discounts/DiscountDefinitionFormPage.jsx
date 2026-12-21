@@ -96,7 +96,7 @@ export function DiscountDefinitionFormPage({ mode }) {
   const typeHint = values.discountType === 'SCHOLARSHIP' ? SCHOLARSHIP_TYPE_HINT : ANNUAL_TYPE_HINT;
   const noun = promotionMode ? 'promoción' : 'descuento';
   const title = promotionMode ? 'Nueva promoción de cohorte' : 'Nuevo descuento';
-  const submitLabel = isDirector ? `Crear ${noun}` : 'Enviar al director';
+  const submitLabel = isDirector ? `Crear ${noun}` : 'Enviar al ADMIN';
 
   function update(field, value) {
     setValues((current) => applyFieldChange(current, field, value));
@@ -122,7 +122,7 @@ export function DiscountDefinitionFormPage({ mode }) {
     try {
       const result = await mutation.mutateAsync(buildDefinitionPayload(values));
       if (isAwaitingAuthorization(result)) {
-        toast.success('Enviado al director para aprobación.', {
+        toast.success('Enviado al ADMIN para aprobación.', {
           action: { label: 'Ver mis pedidos', onClick: () => navigate(inboxPath(roleBase)) },
         });
       } else {
@@ -310,7 +310,7 @@ export function DiscountDefinitionFormPage({ mode }) {
           <ExamplePanel values={values} />
           {!isDirector && (
             <p className="rounded-card bg-neutral-bg px-4 py-3 text-sm text-ink-soft">
-              Tu propuesta queda pendiente hasta que el director la apruebe. No se publica antes.
+              Tu propuesta queda pendiente hasta que el ADMIN la apruebe. No se publica antes.
             </p>
           )}
         </aside>

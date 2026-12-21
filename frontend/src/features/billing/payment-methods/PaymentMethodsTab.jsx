@@ -93,7 +93,7 @@ export function PaymentMethodsTab({ entries, drafts, readOnly, onToggle }) {
   const modules = useMyModules();
   return (
     <>
-      {readOnly && <ReadOnlyNotice role="status">Los cambios los hace el director.</ReadOnlyNotice>}
+      {readOnly && <ReadOnlyNotice role="status">Los cambios los hace el ADMIN.</ReadOnlyNotice>}
       <Card className="flex flex-col pb-2">
         <Section id="payment-methods-heading" title="Medios de pago">
           {entries.methods.map((entry) => (

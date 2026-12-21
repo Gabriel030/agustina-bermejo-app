@@ -140,10 +140,10 @@ export function Cobranza() {
           onClearFilters={clearFilters}
         />
         {!access.canManage && (
-          <ReadOnlyNotice>Tu rol puede ver la cobranza pero no registrar contactos ni promesas. Para cambiarlo pedile acceso a un Director.</ReadOnlyNotice>
+          <ReadOnlyNotice>Tu rol puede ver la cobranza pero no registrar contactos ni promesas. Para cambiarlo pedile acceso a un ADMIN.</ReadOnlyNotice>
         )}
         {forbidden && (
-          <EmptyState variant="forbidden" title="No tenés acceso a la cobranza" description="Pedile a un Director que te habilite la lista de morosos." />
+          <EmptyState variant="forbidden" title="No tenés acceso a la cobranza" description="Pedile a un ADMIN que te habilite la lista de morosos." />
         )}
         {failed && <LoadErrorState bare error={cases.error} onRetry={cases.refetch} resource="la cobranza" />}
         {!forbidden && !failed && (

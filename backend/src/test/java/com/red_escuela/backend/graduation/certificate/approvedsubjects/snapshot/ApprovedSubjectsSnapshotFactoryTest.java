@@ -43,6 +43,17 @@ class ApprovedSubjectsSnapshotFactoryTest {
     }
 
     @Test
+    void subjectsKeptOutOfPlanAreListedButDoNotCountForProgress() {
+        ApprovedSubjectLine kept = new ApprovedSubjectLine("Química", 1, new BigDecimal("8"), LocalDate.of(2026, 7, 1), true);
+
+        ApprovedSubjectsSnapshot snapshot = factory.create(input(List.of(line("Anatomía", 1, "8"), kept), 4, null));
+
+        assertThat(snapshot.subjects()).contains(kept);
+        assertThat(snapshot.approvedCount()).isEqualTo(1);
+        assertThat(snapshot.progressPercentage()).isEqualByComparingTo("25.00");
+    }
+
+    @Test
     void ignoresSubjectsWithoutGradeInTheAverage() {
         ApprovedSubjectsSnapshot snapshot = factory.create(input(List.of(line("Anatomía", 1, "8"), line("Ética", 1, null)), 2, null));
 

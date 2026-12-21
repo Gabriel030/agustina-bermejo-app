@@ -13,6 +13,9 @@ import java.net.URI;
 import java.net.http.HttpClient;
 import java.time.Duration;
 import java.util.Set;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+import java.util.stream.IntStream;
 
 @Component
 @ConditionalOnProperty(prefix = "app.platform.panel-client", name = "enabled", havingValue = "true")
@@ -20,6 +23,7 @@ public class PanelHeartbeatClient {
 
     private static final String HEARTBEAT_PATH = "/platform-sync/heartbeat";
     private static final String CREDENTIAL_HEADER = "X-Institute-Credential";
+    private static final Pattern IPV4_LITERAL = Pattern.compile("^(\\d{1,3})\\.(\\d{1,3})\\.(\\d{1,3})\\.(\\d{1,3})$");
     private static final Set<String> LOCAL_HOSTS = Set.of("localhost", "127.0.0.1", "::1", "[::1]");
 
     private final RestClient restClient;
@@ -63,10 +67,23 @@ public class PanelHeartbeatClient {
         }
         URI uri = URI.create(url.strip());
         boolean secure = "https".equalsIgnoreCase(uri.getScheme());
-        boolean localHttp = "http".equalsIgnoreCase(uri.getScheme()) && uri.getHost() != null && LOCAL_HOSTS.contains(uri.getHost().toLowerCase());
-        if (!secure && !localHttp) {
-            throw new IllegalStateException("app.platform.panel-client.url debe ser https (la credencial viaja en cada pedido)");
+        boolean plainHttp = "http".equalsIgnoreCase(uri.getScheme()) && uri.getHost() != null;
+        boolean localHttp = plainHttp && LOCAL_HOSTS.contains(uri.getHost().toLowerCase());
+        boolean tailnetHttp = plainHttp && isTailnetAddress(uri.getHost());
+        if (!secure && !localHttp && !tailnetHttp) {
+            throw new IllegalStateException("app.platform.panel-client.url debe ser https, o http hacia una IP de la tailnet (100.64.0.0/10): la credencial viaja en cada pedido");
         }
         return uri;
+    }
+
+    private static boolean isTailnetAddress(String host) {
+        Matcher octets = IPV4_LITERAL.matcher(host);
+        if (!octets.matches()) {
+            return false;
+        }
+        boolean validOctets = IntStream.rangeClosed(1, 4).allMatch(group -> Integer.parseInt(octets.group(group)) <= 255);
+        int first = Integer.parseInt(octets.group(1));
+        int second = Integer.parseInt(octets.group(2));
+        return validOctets && first == 100 && second >= 64 && second <= 127;
     }
 }

@@ -1,10 +1,10 @@
 ---
 title: Cargar los feriados
 section: set-up-school-year
-roles: [administrativo, subdirector]
+roles: [administrativo, subdirector, director]
 status: publicado
 screens: ["feriados"]
-last_review: 2026-12-02
+last_review: 2026-12-21
 ---
 
 ## Para qué sirve
@@ -15,7 +15,7 @@ Los feriados del año bloquean clases y evaluaciones. Además son el primer requ
 
 ## Quién puede
 
-Administrativo y Subdirector. En el menú aparece como «Feriados».
+Administrativo, Subdirector y Director. En el menú aparece como «Feriados», dentro de «Oferta y calendario». Un Director solo, en un instituto recién creado, puede cargarlos sin esperar a su equipo.
 
 ## Pasos
 

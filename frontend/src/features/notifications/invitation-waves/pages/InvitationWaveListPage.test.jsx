@@ -70,7 +70,7 @@ describe('InvitationWaveListPage', () => {
     renderList({ read: true, manage: false, send: false });
 
     expect(await screen.findByText('Todavía no hay oleadas')).toBeInTheDocument();
-    expect(screen.getByText('Un Director o Administrativo con permiso puede crearla.')).toBeInTheDocument();
+    expect(screen.getByText('Un ADMIN o Administrativo con permiso puede crearla.')).toBeInTheDocument();
     expect(screen.queryByRole('link', { name: 'Nueva oleada' })).not.toBeInTheDocument();
   });
 

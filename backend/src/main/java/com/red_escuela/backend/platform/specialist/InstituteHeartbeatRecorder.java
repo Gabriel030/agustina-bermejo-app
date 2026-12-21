@@ -14,6 +14,7 @@ import java.time.Clock;
 import java.time.LocalDateTime;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Optional;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
@@ -23,16 +24,25 @@ public class InstituteHeartbeatRecorder {
     private final PlatformInstituteRepository instituteRepository;
     private final PlatformInstituteModuleRepository moduleRepository;
     private final InstituteFeatureChangeResolver changeResolver;
+    private final InstituteAdminRosterRecorder rosterRecorder;
+    private final InstituteAdminCommandResolver adminCommandResolver;
+    private final InstanceSampleRecorder sampleRecorder;
     private final Clock clock;
 
     public InstituteHeartbeatRecorder(
             PlatformInstituteRepository instituteRepository,
             PlatformInstituteModuleRepository moduleRepository,
             InstituteFeatureChangeResolver changeResolver,
+            InstituteAdminRosterRecorder rosterRecorder,
+            InstituteAdminCommandResolver adminCommandResolver,
+            InstanceSampleRecorder sampleRecorder,
             Clock clock) {
         this.instituteRepository = instituteRepository;
         this.moduleRepository = moduleRepository;
         this.changeResolver = changeResolver;
+        this.rosterRecorder = rosterRecorder;
+        this.adminCommandResolver = adminCommandResolver;
+        this.sampleRecorder = sampleRecorder;
         this.clock = clock;
     }
 
@@ -42,6 +52,7 @@ public class InstituteHeartbeatRecorder {
                 .orElseThrow(InvalidInstituteCredentialException::new);
         LocalDateTime now = LocalDateTime.now(clock);
         institute.recordContact(heartbeat.appVersion(), now);
+        institute.recordReportInterval(heartbeat.intervalSeconds());
         Map<String, PlatformInstituteModule> known = new HashMap<>(moduleRepository.findByInstituteId(instituteId).stream()
                 .collect(Collectors.toMap(PlatformInstituteModule::getCode, Function.identity())));
         for (ReportedModule reported : heartbeat.modules()) {
@@ -54,5 +65,9 @@ public class InstituteHeartbeatRecorder {
             }
         }
         changeResolver.resolve(instituteId, heartbeat.modules(), heartbeat.results(), now);
+        rosterRecorder.record(instituteId, heartbeat.admins(), now);
+        adminCommandResolver.resolve(instituteId, heartbeat.adminResults(), now);
+        Optional.ofNullable(heartbeat.metrics())
+                .ifPresent(metrics -> sampleRecorder.recordSampleOnce(instituteId, heartbeat.appVersion(), metrics));
     }
 }

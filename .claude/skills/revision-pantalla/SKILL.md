@@ -25,7 +25,7 @@ Archivo: `.claude/skills/revision-pantalla/criterios-revision-por-pantalla.md` (
 ## 4. Registrar
 - Toda decisión nueva va PRIMERO al archivo de criterios y después al issue (no solo al issue).
 - Si la pantalla se desvía del criterio, abrir o actualizar su issue `ui-alignment` con imágenes lienzo vs app. TODA tarea de alineación adjunta las imágenes comparativas «lienzo | app» (1280 y 390, claro y oscuro; en la rama `ui-evidence`) como registro, y un bloque «Contra qué comparar y cómo testear»: lienzo del rol y estado (#hash), criterios Pxx, comando `visual-diff.mjs` de esa pantalla, y aceptación (comparación posterior en las 4 vistas + PWA).
-- Mockups: siempre como Artifact (skill `vidrio-liquido-mockup`) y pasan por `ux-advisor`.
+- Mockups: siempre como Artifact (skill `mockup-direccion-b`) y pasan por `ux-advisor`.
 
 ## Checklist de salida (responder sí/no antes de cerrar)
 Pantallas hermanas vistas · componentes existentes usados · P1-P20 revisados · claro/oscuro/1280/390/PWA · decisiones en el archivo de criterios · issue actualizado.

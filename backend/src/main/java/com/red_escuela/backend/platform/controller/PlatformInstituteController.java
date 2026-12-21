@@ -1,10 +1,22 @@
 package com.red_escuela.backend.platform.controller;
 
+import com.red_escuela.backend.platform.domain.AdminCommandType;
 import com.red_escuela.backend.platform.domain.RegenerateInstituteCredentialCommand;
 import com.red_escuela.backend.platform.domain.InstituteEnvironment;
 import com.red_escuela.backend.platform.domain.InstituteOverview;
+import com.red_escuela.backend.platform.domain.RequestInstituteAdminCommand;
+import com.red_escuela.backend.platform.dto.CreateInstituteAdminRequest;
+import com.red_escuela.backend.platform.dto.InstituteAdminCommandResponse;
+import com.red_escuela.backend.platform.dto.InstituteAdminTargetRequest;
+import com.red_escuela.backend.platform.dto.InstituteAdminsResponse;
+import com.red_escuela.backend.platform.usecase.ListInstituteAdminsUseCase;
+import com.red_escuela.backend.platform.usecase.RequestInstituteAdminChangeUseCase;
 import com.red_escuela.backend.platform.domain.RegisterInstituteCommand;
 import com.red_escuela.backend.platform.domain.RequestInstituteFeatureChangeCommand;
+import com.red_escuela.backend.platform.domain.UpdateInstituteCommand;
+import com.red_escuela.backend.platform.dto.InstituteDataResponse;
+import com.red_escuela.backend.platform.dto.UpdateInstituteRequest;
+import com.red_escuela.backend.platform.usecase.UpdateInstituteUseCase;
 import com.red_escuela.backend.platform.dto.InstituteFeatureChangeResponse;
 import com.red_escuela.backend.platform.dto.InstituteOverviewResponse;
 import com.red_escuela.backend.platform.dto.RegenerateInstituteCredentialRequest;
@@ -44,18 +56,27 @@ public class PlatformInstituteController {
     private final RequestInstituteFeatureChangeUseCase requestFeatureChange;
     private final ListInstituteFeatureChangesUseCase listFeatureChanges;
     private final RegenerateInstituteCredentialUseCase regenerateCredential;
+    private final UpdateInstituteUseCase updateInstitute;
+    private final ListInstituteAdminsUseCase listAdmins;
+    private final RequestInstituteAdminChangeUseCase requestAdminChange;
 
     public PlatformInstituteController(
             ListInstitutesUseCase listInstitutes,
             RegisterInstituteUseCase registerInstitute,
             RequestInstituteFeatureChangeUseCase requestFeatureChange,
             ListInstituteFeatureChangesUseCase listFeatureChanges,
-            RegenerateInstituteCredentialUseCase regenerateCredential) {
+            RegenerateInstituteCredentialUseCase regenerateCredential,
+            UpdateInstituteUseCase updateInstitute,
+            ListInstituteAdminsUseCase listAdmins,
+            RequestInstituteAdminChangeUseCase requestAdminChange) {
         this.listInstitutes = listInstitutes;
         this.registerInstitute = registerInstitute;
         this.requestFeatureChange = requestFeatureChange;
         this.listFeatureChanges = listFeatureChanges;
         this.regenerateCredential = regenerateCredential;
+        this.updateInstitute = updateInstitute;
+        this.listAdmins = listAdmins;
+        this.requestAdminChange = requestAdminChange;
     }
 
     @GetMapping("/platform/institutes")
@@ -69,8 +90,14 @@ public class PlatformInstituteController {
     @PostMapping("/platform/institutes")
     @ResponseStatus(HttpStatus.CREATED)
     public RegisteredInstituteResponse registerInstitute(@Valid @RequestBody RegisterInstituteRequest request) {
-        return RegisteredInstituteResponse.of(registerInstitute.registerInstitute(
-                new RegisterInstituteCommand(request.name(), request.webAddress(), request.environment(), request.hostLabel())));
+        RequestInstituteAdminCommand firstAdmin = request.firstAdmin() == null ? null : request.firstAdmin().toCommand(null);
+        return RegisteredInstituteResponse.of(registerInstitute.registerInstitute(new RegisterInstituteCommand(
+                request.name(), request.webAddress(), request.environment(), request.hostLabel(), firstAdmin)));
+    }
+
+    @PutMapping("/platform/institutes/{instituteId}")
+    public InstituteDataResponse updateInstitute(@PathVariable Long instituteId, @Valid @RequestBody UpdateInstituteRequest request) {
+        return InstituteDataResponse.of(updateInstitute.updateInstitute(new UpdateInstituteCommand(instituteId, request.name(), request.webAddress())));
     }
 
     @PutMapping("/platform/institutes/{instituteId}/features/{code}")
@@ -92,5 +119,30 @@ public class PlatformInstituteController {
             @PathVariable Long instituteId, @Valid @RequestBody RegenerateInstituteCredentialRequest request) {
         return RegeneratedInstituteCredentialResponse.of(regenerateCredential.regenerateInstituteCredential(
                 new RegenerateInstituteCredentialCommand(instituteId, request.reason())));
+    }
+
+    @GetMapping("/platform/institutes/{instituteId}/admins")
+    public InstituteAdminsResponse listAdmins(@PathVariable Long instituteId) {
+        return InstituteAdminsResponse.of(listAdmins.listInstituteAdmins(instituteId));
+    }
+
+    @PostMapping("/platform/institutes/{instituteId}/admins")
+    @ResponseStatus(HttpStatus.ACCEPTED)
+    public InstituteAdminCommandResponse requestAdminCreation(@PathVariable Long instituteId, @Valid @RequestBody CreateInstituteAdminRequest request) {
+        return new InstituteAdminCommandResponse(requestAdminChange.requestInstituteAdminChange(request.toCommand(instituteId)));
+    }
+
+    @PostMapping("/platform/institutes/{instituteId}/admins/deactivation")
+    @ResponseStatus(HttpStatus.ACCEPTED)
+    public InstituteAdminCommandResponse requestAdminDeactivation(@PathVariable Long instituteId, @Valid @RequestBody InstituteAdminTargetRequest request) {
+        return new InstituteAdminCommandResponse(requestAdminChange.requestInstituteAdminChange(
+                new RequestInstituteAdminCommand(instituteId, AdminCommandType.DEACTIVATE, null, null, request.email(), null, null)));
+    }
+
+    @PostMapping("/platform/institutes/{instituteId}/admins/access-resend")
+    @ResponseStatus(HttpStatus.ACCEPTED)
+    public InstituteAdminCommandResponse requestAdminAccessResend(@PathVariable Long instituteId, @Valid @RequestBody InstituteAdminTargetRequest request) {
+        return new InstituteAdminCommandResponse(requestAdminChange.requestInstituteAdminChange(
+                new RequestInstituteAdminCommand(instituteId, AdminCommandType.RESEND_ACCESS, null, null, request.email(), null, null)));
     }
 }

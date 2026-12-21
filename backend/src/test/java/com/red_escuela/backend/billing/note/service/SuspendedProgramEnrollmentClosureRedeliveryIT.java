@@ -23,7 +23,6 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 import org.springframework.test.util.AopTestUtils;
 
 import java.sql.Timestamp;
@@ -54,7 +53,7 @@ class SuspendedProgramEnrollmentClosureRedeliveryIT extends AbstractInvoiceCance
     private ProgramRepository programRepository;
     @Autowired
     private ProgramEnrollmentRepository programEnrollmentRepository;
-    @MockitoSpyBean
+    @Autowired
     private ProgramEnrollmentNonpaymentWithdrawalPort withdrawalPort;
 
     @AfterEach

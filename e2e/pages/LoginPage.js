@@ -5,7 +5,7 @@ export class LoginPage {
     this.page = page;
     this.identifierInput = page.getByPlaceholder('DNI o email');
     this.passwordInput = page.getByPlaceholder('••••••••');
-    this.submitButton = page.getByRole('button', { name: 'Ingresar' });
+    this.submitButton = page.getByRole('button', { name: 'Ingresar', exact: true });
   }
 
   async open() {

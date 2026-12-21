@@ -15,6 +15,12 @@ import com.red_escuela.backend.billing.run.operation.MonthlyInvoiceIssuanceJob;
 import com.red_escuela.backend.enrollment.api.EnrollmentWithdrawalBillingPort;
 import com.red_escuela.backend.enrollment.service.ProgramEnrollmentService;
 import com.red_escuela.backend.platform.specialist.WhatsAppProviderConfiguration;
+import com.red_escuela.backend.billing.discount.service.StudentDiscountEnrollmentEndService;
+import com.red_escuela.backend.billing.payment.service.WaitlistExpiryRefundRequester;
+import com.red_escuela.backend.enrollment.api.AdmissionApplicationExpiryPort;
+import com.red_escuela.backend.shared.module.CourseEnrollmentNonpaymentWithdrawalPort;
+import com.red_escuela.backend.shared.module.DiscountCatalogPort;
+import com.red_escuela.backend.shared.module.ProgramEnrollmentNonpaymentWithdrawalPort;
 import org.springframework.test.context.bean.override.mockito.MockReset;
 import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 
@@ -42,7 +48,13 @@ import java.lang.annotation.Target;
         ConfigurationVersionActivator.class,
         DirectConfigurationPublisher.class,
         BillingOperationPipeline.class,
-        WhatsAppProviderConfiguration.class
+        WhatsAppProviderConfiguration.class,
+        AdmissionApplicationExpiryPort.class,
+        StudentDiscountEnrollmentEndService.class,
+        ProgramEnrollmentNonpaymentWithdrawalPort.class,
+        WaitlistExpiryRefundRequester.class,
+        CourseEnrollmentNonpaymentWithdrawalPort.class,
+        DiscountCatalogPort.class
 }, reset = MockReset.AFTER)
 public @interface SharedSpyBeans {
 }

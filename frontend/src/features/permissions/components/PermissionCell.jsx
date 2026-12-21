@@ -8,13 +8,13 @@ export function PermissionCell({ permission, role, granted, changed, editable, o
   let control;
   if (role === DIRECTOR_ROLE && (permission.fixedToDirector || permission.directorIrrevocable)) {
     control = (
-      <span role="img" aria-label={`${label}: no se le puede quitar al Director`} title="No se le puede quitar al Director: evita que quede sin acceso" className="grid min-h-11 min-w-11 place-items-center text-ink-soft">
+      <span role="img" aria-label={`${label}: no se le puede quitar al ADMIN`} title="No se le puede quitar al ADMIN: evita que quede sin acceso" className="grid min-h-11 min-w-11 place-items-center text-ink-soft">
         <Lock className="size-4" aria-hidden="true" />
       </span>
     );
   } else if (permission.fixedToDirector) {
     control = (
-      <span role="img" aria-label={`${label}: exclusivo del Director, no se puede delegar`} title="Exclusivo del Director: no se puede delegar" className="grid min-h-11 min-w-11 place-items-center text-ink-faint">
+      <span role="img" aria-label={`${label}: exclusivo del ADMIN, no se puede delegar`} title="Exclusivo del ADMIN: no se puede delegar" className="grid min-h-11 min-w-11 place-items-center text-ink-faint">
         <Minus className="size-4" aria-hidden="true" />
       </span>
     );

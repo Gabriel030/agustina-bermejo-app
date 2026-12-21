@@ -71,7 +71,7 @@ export function AniosLectivosSection({ programId, canEdit: roleAllowsEdit = fals
       )}
 
       {!roleAllowsEdit && (
-        <p className="text-size-13 text-ink-faint">Solo el director puede modificar la configuración de cobro.</p>
+        <p className="text-size-13 text-ink-faint">Solo el ADMIN puede modificar la configuración de cobro.</p>
       )}
 
       {roleAllowsEdit && billingMode === 'MIRROR' && (

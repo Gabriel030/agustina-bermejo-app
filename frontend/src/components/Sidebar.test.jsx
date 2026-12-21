@@ -7,6 +7,8 @@ import { Sidebar } from '@/components/Sidebar';
 
 const logout = vi.fn();
 
+vi.mock('@/components/UserAvatar', () => ({ UserAvatar: () => null }));
+
 vi.mock('@/context/AuthContext', () => ({
   useAuth: () => ({ usuario: { nombre: 'Ana', apellido: 'Perez' }, logout }),
 }));
@@ -24,7 +26,7 @@ const GROUPS = [
 function renderSidebar(props = {}) {
   return render(
     <MemoryRouter initialEntries={['/director/inicio']}>
-      <Sidebar titulo="Director" items={ITEMS} {...props} />
+      <Sidebar titulo="ADMIN" items={ITEMS} {...props} />
     </MemoryRouter>,
   );
 }

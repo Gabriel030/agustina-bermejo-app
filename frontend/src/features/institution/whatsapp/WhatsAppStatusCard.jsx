@@ -50,7 +50,7 @@ export function WhatsAppStatusCard({ setting, enabled, readOnly, approvedTemplat
           </div>
         )}
       </div>
-      {readOnly && <ReadOnlyNotice role="status">Los cambios los hace el director.</ReadOnlyNotice>}
+      {readOnly && <ReadOnlyNotice role="status">Los cambios los hace el ADMIN.</ReadOnlyNotice>}
       {unavailable && !setting.enabled && (
         <>
           <Notice tone="warning" role="status" icon={TriangleAlert} title="Para activarlo falta">

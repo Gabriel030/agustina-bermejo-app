@@ -14,6 +14,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 
 import java.time.LocalDateTime;
+import java.util.Optional;
 
 @Getter
 @Entity
@@ -50,6 +51,9 @@ public class PlatformInstitute {
     @Column(name = "app_version", length = 60)
     private String appVersion;
 
+    @Column(name = "report_interval_seconds")
+    private Integer reportIntervalSeconds;
+
     public static PlatformInstitute register(
             String name, String webAddress, InstituteEnvironment environment, String hostLabel, LocalDateTime createdAt, Long createdById) {
         PlatformInstitute institute = new PlatformInstitute();
@@ -62,8 +66,17 @@ public class PlatformInstitute {
         return institute;
     }
 
+    public void rename(String newName, String newWebAddress) {
+        this.name = newName;
+        this.webAddress = newWebAddress;
+    }
+
     public void recordContact(String reportedAppVersion, LocalDateTime seenAt) {
         this.appVersion = reportedAppVersion;
         this.lastSeenAt = seenAt;
+    }
+
+    public void recordReportInterval(Integer intervalSeconds) {
+        Optional.ofNullable(intervalSeconds).ifPresent(seconds -> this.reportIntervalSeconds = seconds);
     }
 }

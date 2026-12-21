@@ -4,7 +4,7 @@ section: notices-and-invitations
 roles: [docente, preceptor, director]
 status: publicado
 screens: ["mis-comisiones/:sectionId/avisos/nuevo", "mis-comisiones/:sectionId/avisos/:avisoId/editar", "oferta-academica/ciclos/:cycleId/comisiones/:sectionId/avisos", "oferta-academica/ciclos/:cycleId/comisiones/:sectionId/avisos/:announcementId"]
-last_review: 2026-12-02
+last_review: 2026-12-21
 ---
 
 ## Para qué sirve
@@ -41,7 +41,7 @@ Para editar o eliminar un aviso (Docente):
 
 Para ver quién abrió un aviso (Preceptor o Director):
 
-1. Entrá a «Oferta académica», abrí la carrera o el curso y entrá a «Inscriptos y asistencia» de la comisión.
+1. Entrá a «Ciclos y comisiones», abrí la carrera o el curso y entrá a «Inscriptos y asistencia» de la comisión.
 2. Tocá «Avisos y lectura».
 3. En «Avisos de la comisión» ves el estado, la fecha de envío y cuántos lo abrieron.
 4. Tocá «Quién lo abrió ›» en un aviso. Ves dos pestañas: «Sin abrir» y «Lo abrieron». Podés buscar por nombre o legajo.

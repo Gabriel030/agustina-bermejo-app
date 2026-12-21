@@ -467,7 +467,7 @@ describe('CertificateTemplateEditor document tabs', () => {
       expect(writes).not.toHaveBeenCalled();
     });
 
-    it('shows the read-only empty state when the Director never configured the document', async () => {
+    it('shows the read-only empty state when the ADMIN never configured the document', async () => {
       const user = userEvent.setup({ delay: null });
       server.use(
         http.get(`${API}/certificate-templates/documents/:documentType`, ({ params }) =>
@@ -478,7 +478,7 @@ describe('CertificateTemplateEditor document tabs', () => {
 
       await user.click(screen.getByRole('tab', { name: 'Alumno regular' }));
 
-      expect(await screen.findByText('El Director todavía no configuró este documento.')).toBeInTheDocument();
+      expect(await screen.findByText('El ADMIN todavía no configuró este documento.')).toBeInTheDocument();
     });
   });
 
