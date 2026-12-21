@@ -98,6 +98,28 @@ Para asignar ese docente a una comisión hace falta el id de `Instructor`, que
 `select i.id from instructor i join person p on p.id = i.person_id where
 p.username = '90001';`.
 
+## Seed demo con rate limit (perfil `local,demo`)
+
+Con `SPRING_PROFILES_ACTIVE=local,demo` el seed educativo llama a la API HTTP real, así
+que le pega al rate limit: recibe 429 y el arranque tarda varios minutos esperando
+reintentos. Se resuelve subiendo `auth.rate-limit.*` y `app.rate-limit.*` por argumentos
+de arranque, sin tocar el repo. Con eso el seed completo tarda unos 95 s.
+
+Hay que subir la capacidad y el refill de cada propiedad de `application.properties`
+(no `app.rate-limit.max-tracked-keys`). Armar los argumentos desde el propio archivo
+evita olvidar alguna cuando se agregan nuevas:
+
+```bash
+ARGS=$(grep -E '^(auth|app)\.rate-limit\..*\.(capacity|refill-per-minute)=' backend/src/main/resources/application.properties \
+  | cut -d= -f1 | sed 's/$/=1000000/; s/^/--/' | tr '\n' ' ')
+SPRING_PROFILES_ACTIVE=local,demo ./mvnw -f backend/pom.xml spring-boot:run -Dspring-boot.run.arguments="$ARGS"
+```
+
+Equivale a escribir a mano `--auth.rate-limit.login.capacity=1000000
+--auth.rate-limit.login.refill-per-minute=1000000` y lo mismo para cada propiedad
+`auth.rate-limit.*` y `app.rate-limit.*`. Es solo para desarrollo local: nunca en un
+entorno compartido.
+
 ## Duplicados " 2.ext" sueltos en el árbol de archivos
 
 Si `./mvnw compile` falla con `duplicate class` en archivos con nombre

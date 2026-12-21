@@ -203,6 +203,26 @@ class DataRetentionIT extends AbstractIntegrationTest {
         assertThat(resetFailureCount()).isZero();
     }
 
+    private void insertPasskeyChallenge(String suffix, LocalDateTime expiresAt, LocalDateTime consumedAt) {
+        jdbc.update("insert into passkey_challenge (token_hash, purpose, options_json, expires_at, consumed_at, created_at) values (?, 'LOGIN', '{}', ?, ?, ?)",
+                "pk" + suffix + System.nanoTime(), expiresAt, consumedAt, NOW.minusDays(3));
+    }
+
+    @Test
+    void expiredAndLongConsumedPasskeyChallengesAreDeletedAndLiveOnesStay() {
+        insertPasskeyChallenge("expired", NOW.minusSeconds(1), null);
+        insertPasskeyChallenge("consumedlong", NOW.plusMinutes(5), NOW.minusDays(1).minusSeconds(1));
+        insertPasskeyChallenge("consumedrecent", NOW.plusMinutes(5), NOW.minusHours(1));
+        insertPasskeyChallenge("live", NOW.plusMinutes(5), null);
+
+        identityJob.deleteExpiredIdentityData();
+
+        assertThat(jdbc.queryForList("select token_hash from passkey_challenge order by token_hash", String.class))
+                .hasSize(2)
+                .allMatch(hash -> hash.startsWith("pkconsumedrecent") || hash.startsWith("pklive"));
+        jdbc.update("delete from passkey_challenge");
+    }
+
     @Test
     void expiredTokensAreDeletedAndAValidRotatedChildSurvivesItsDeletedParent() {
         long expiredParent = insertRefreshToken(NOW.minusMinutes(1), null);
