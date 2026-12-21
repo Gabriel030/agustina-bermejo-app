@@ -1,6 +1,7 @@
 package com.red_escuela.backend.billing.payment.operation;
 
 import com.red_escuela.backend.billing.repository.BankTransferReceiptRepository;
+import com.red_escuela.backend.shared.storage.TestImages;
 import com.red_escuela.backend.shared.exception.ErrorCodeResponse;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -75,7 +76,7 @@ class UploadedFileSizeLimitHttpIT extends AbstractBankTransferReceiptHttpIT {
         Long personId = personOf(debtor).getId();
 
         HttpResponse<String> response = upload("/me/avatar", "file", "avatar.png", "image/png",
-                paddedTo(PNG_SIGNATURE, limitInBytes()), studentTokenOf(debtor));
+                TestImages.pngPaddedTo(64, 64, limitInBytes()), studentTokenOf(debtor));
 
         assertThat(response.statusCode()).isEqualTo(204);
         assertThat(avatarPathOf(personId)).endsWith(".png");
