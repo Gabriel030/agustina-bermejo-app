@@ -393,10 +393,19 @@ Cada una es un PR contra `develop` con la etiqueta `(E68 …)`, backend + fronte
 | S6 | **Mensajería instancia→centro** (contrato E67): buzón de salida con reintentos, `POST /platform-sync/messages`, buzón de entrada, métrica de pendientes | E67 puede enviar su feedback | V638, V639 | 3 | S1 (en paralelo con S2) |
 | S3 | **Tablero de salud y semáforo**: motor de reglas, `platform_instance_health`, franja de resumen, columna «Estado» en la lista, historial de estados | Tablero con semáforo por ambiente | V637 | 3 | S2 |
 | S5 | **Instancia caída y avisos**: estados `STALE`/`OFFLINE`, «último dato conocido», gauges y reglas `PlatformInstanceOffline`/`Degraded`, runbook | Se ve y se avisa una instancia caída | — | 1,5 | S3 |
+| S7 | **Interruptor de mantenimiento por instituto** (sección 9b) | Botón «Poner en mantenimiento» en el detalle | V640 (a reservar) | 3 | S1 |
 | S4 | **Detalle de métricas con rango**: `metrics` y `routes`, gráficos Recharts con «Ver como tabla», rango 1 h/24 h/7 d/30 d, tabla de rutas | Gráficos y top de rutas | — | 3,5 | S2, S3 |
 
 Total **~17 días**. Orden recomendado de merge: S1 → S2 ‖ S6 → S3 → S5 → S4. **Entrega mínima útil: S1+S2+S3** (~9 días): ya hay semáforo con cifras. S6 se adelanta si E67 la espera.
 Cada rebanada deja la cadena de migraciones consistente y es desplegable sola: sin S2 el panel muestra «sin reporte de métricas».
+
+## 9b. Interruptor de mantenimiento por instituto (S7, pedido del dueño 21-dic)
+
+**Qué existe**: `deploy/maintenance.sh on|off|status` prende un archivo `ON` que Caddy lee en cada pedido (página 503 «Estamos actualizando el sistema», API con `MAINTENANCE_MODE`, bypass para VPN/servidor); `deploy.sh` y `rollback.sh` ya lo usan (`docs/deploy/README.md` «Modo mantenimiento», `frontend/Caddyfile:30-60`). Hoy solo se prende por SSH en cada servidor.
+**Diseño**: el panel no puede llamar a la instancia (sin puertos entrantes), así que el interruptor viaja como el pedido de cambio de módulo: el panel guarda `desired_maintenance` (`on`/`off` + mensaje ≤ 300 caracteres + quién y cuándo) y la instancia lo recibe en la respuesta del siguiente latido (≤ 60 s), lo aplica escribiendo el archivo `ON` en una carpeta montada **lectura-escritura solo para esa carpeta** y lo informa en el latido siguiente (`maintenance.applied`). La pantalla muestra «Pidiendo… / Aplicado» y la auditoría registra el cambio con motivo.
+**Reglas**: no pisa el mantenimiento que prendió `deploy.sh` (el archivo guarda quién lo puso: `OPERATOR` o `PANEL`; el panel solo apaga el suyo salvo «forzar»); si la instancia está caída el interruptor queda pendiente y se avisa; el panel en mantenimiento debe dejar pasar `/platform-sync/**`. Un interruptor, un lugar: en el detalle del instituto, junto al estado, con confirmación y mensaje opcional.
+**Migración**: ninguna del bloque V635–V639 queda libre; piden **V640** (pedir reserva en #2535) para `platform_instance_maintenance` (`institute_id`, `desired`, `message`, `requested_by_id`, `requested_at`, `applied_at`, `source`).
+**Esfuerzo**: ~3 días (backend 1,5, volumen/permiso y Caddy 0,5, pantalla 1). Depende de S1. **No verificado**: que el contenedor backend pueda escribir la carpeta sin romper el montaje de solo lectura que usa Caddy.
 
 ## 10. Fuera de alcance y límites conocidos
 
