@@ -50,11 +50,11 @@ function MobileHelpButton({ hiddenFrom }) {
       <DialogTrigger asChild>
         <button
           type="button"
+          aria-label="Ayuda"
           aria-haspopup="dialog"
           className={cn('flex h-11 w-11 shrink-0 items-center justify-center rounded-card border border-border bg-surface text-ink', hiddenFrom)}
         >
           <CircleHelp aria-hidden="true" className="h-5 w-5" />
-          <span className="sr-only">Ayuda</span>
         </button>
       </DialogTrigger>
       <DialogContent>
