@@ -68,9 +68,19 @@ Editar `deploy/.env`. Las que no se pueden dejar con el valor de ejemplo:
 | `JWT_SECRET` (paso previo al release 24.4) | Antes de desplegar, verificar que el valor actual tenga al menos 32 caracteres y al menos 10 distintos (`printf %s "$JWT_SECRET" \| fold -w1 \| sort -u \| wc -l`). Si no, el backend no arranca y el log dice `jwt.secret debe tener al menos 10 caracteres distintos`; rotarlo con el procedimiento de `docs/security/secrets-rotation.md` |
 | `JWT_ACCEPT_MISSING_AUDIENCE` | Opcional, `true` por defecto. Acepta los access tokens emitidos antes de que existiera `aud` (duran 15 min). Dejarlo en `true` en el release 24.4 y pasarlo a `false` en el siguiente |
 | `BROADCAST_UNSUBSCRIBE_SECRET` | `openssl rand -base64 48 \| tr -d '\n'`, distinta de `JWT_SECRET`; sin ella el backend no arranca en prod ni en staging |
+| `PASSKEY_ENABLED` | Opcional, `false` por defecto. Con `true` se activa el ingreso con huella (passkeys). Con `true` el arranque falla si `PASSKEY_RP_ID` o `PASSKEY_ALLOWED_ORIGINS` no son válidos |
+| `PASSKEY_RP_ID` | El dominio sin esquema ni puerto, en minúsculas (por ejemplo `plataforma.agustinabermejo.edu.ar`). No puede ser una IP. **Cambiar el dominio deja huérfanas las passkeys ya registradas**: la contraseña sigue funcionando, pero cada persona tiene que volver a activar la huella |
+| `PASSKEY_RP_NAME` | Opcional. Nombre que muestra el dispositivo al registrar la huella (`Red Escuela` por defecto) |
+| `PASSKEY_ALLOWED_ORIGINS` | Orígenes `https://...` separados por coma, sin barra final, cuyo host sea `PASSKEY_RP_ID` o un subdominio |
+| `PASSKEY_MAX_PER_PERSON` | Opcional, `10` por defecto. Tope de passkeys activas por persona |
+| `PASSKEY_CHALLENGE_SECONDS` | Opcional, `120` por defecto. Vigencia del desafío de registro o ingreso |
+| `PASSKEY_SATISFIES_MFA` | Opcional, `true` por defecto. Con `true` entrar con huella no pide el código de dos pasos (salvo opción de la persona o rol que lo exige); con `false` se pide siempre |
+| `PASSKEY_MAX_DAYS_WITHOUT_PASSWORD` | Opcional, `30` por defecto, `0` = sin vencimiento. Días desde el último ingreso con usuario y contraseña a partir de los cuales la huella deja de servir y se pide la contraseña (la huella no se borra; el contador se reinicia al ingresar con contraseña) |
 | `MAIL_SMTP_*`, `MAIL_HOURLY_LIMIT`, `MAIL_FROM_ADDRESS` | Los de la casilla SMTP (DonWeb u otra); ver «Correo por SMTP propio». Con Brevo siguen valiendo `BREVO_SMTP_USERNAME` y `BREVO_SMTP_KEY` |
 | `RESILIENCE_ENABLED` | Opcional. Circuit breakers y bulkheads de las integraciones externas; en `prod` y staging es `true` por defecto. Poner `false` solo para apagarlos ante un incidente. Límites en `docs/context/overload-protection.md` |
 | `GOOGLE_OAUTH_CLIENT_ID` y `VITE_GOOGLE_CLIENT_ID` | El mismo Client ID en las dos |
+
+**Passkeys y HTTPS (nota de la coordinación, no verificada desde el repositorio ni desde esta sesión).** Las passkeys solo funcionan en un contexto seguro con un dominio como RP ID. Según informó la coordinación, la entrada HTTPS `https://plataforma.agustinabermejo.edu.ar` las soporta; la entrada de la LAN por IP y `http` (por ejemplo `http://192.168.10.1`) no las soporta ni con configuración. Mientras no haya HTTPS con dominio, dejar `PASSKEY_ENABLED=false`. Verificar el dominio y el DNS del instituto antes de activarlas.
 
 Después:
 

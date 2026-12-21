@@ -33,6 +33,20 @@ describe('breadcrumb trails', () => {
     expect(trailAt('/alumno/pagos/4/online')).toEqual([{ label: 'Mis pagos', to: '/alumno/pagos' }, { label: 'Pago online' }]);
   });
 
+  it('places billing runs under the Facturación group and the account statements screen', () => {
+    expect(trailAt('/administrativo/corridas-de-facturacion')).toEqual([
+      { label: 'Facturación', to: '/administrativo/facturacion' },
+      { label: 'Estados de cuenta', to: '/administrativo/facturacion' },
+      { label: 'Corridas de facturación' },
+    ]);
+    expect(trailAt('/director/corridas-de-facturacion/9').map((item) => item.label)).toEqual([
+      'Facturación',
+      'Estados de cuenta',
+      'Corridas de facturación',
+      'Detalle de la corrida',
+    ]);
+  });
+
   it('keeps the enrollment params in a nested trail', () => {
     expect(trailAt('/director/alumnos/7/inscribir')[1]).toEqual({ label: 'Legajo', to: '/director/alumnos/7' });
   });

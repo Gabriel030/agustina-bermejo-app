@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { FieldError } from '@/components/FieldError';
 import { useReturnFocus } from '@/features/graduation/certificates/hooks/useReturnFocus';
 import { describeError } from '@/api/describeError';
 import ConfirmActionDialog from '@/components/ConfirmActionDialog';
@@ -176,9 +177,9 @@ export function TemplateHistorySheet({ open, onOpenChange, templateKey, template
           </SheetHeader>
           <div className="flex flex-col gap-3 px-4 pb-4">
             {error && (
-              <p role="alert" className="text-size-13 font-medium text-danger">
+              <FieldError className="text-size-13 font-medium">
                 {error}
-              </p>
+              </FieldError>
             )}
             {body}
           </div>

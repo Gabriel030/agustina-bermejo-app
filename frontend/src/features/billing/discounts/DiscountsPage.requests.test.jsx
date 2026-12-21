@@ -30,7 +30,7 @@ describe.each([['DIRECTOR'], ['ADMINISTRATIVO']])('DiscountsPage requests as %s'
   it(`e31 does not request programs or courses on the default tab`, async () => {
     auth.roles = [role];
     const recorder = mountDiscounts(`/${roleBase}/descuentos`);
-    await screen.findByRole('heading', { name: 'Becas y pago anual' });
+    await screen.findByRole('searchbox', { name: 'Buscar descuento' });
     const requests = await settledRequests(recorder);
     expect(countOf(requests, 'GET /discount-definitions')).toBe(1);
     expect(requests.some((request) => request.startsWith('GET /programs'))).toBe(false);
@@ -42,7 +42,7 @@ describe.each([['DIRECTOR'], ['ADMINISTRATIVO']])('DiscountsPage requests as %s'
     auth.roles = [role];
     const recorder = mountDiscounts(`/${roleBase}/descuentos`);
     await userEvent.click(await screen.findByRole('tab', { name: 'Promociones de cohorte' }));
-    await screen.findByRole('heading', { name: 'Promociones de cohorte' });
+    await screen.findByText('Todavía no hay promociones');
     const requests = await settledRequests(recorder);
     expect(requests.filter((request) => request.startsWith('GET /programs'))).toHaveLength(1);
     expect(requests.filter((request) => request.startsWith('GET /courses'))).toHaveLength(1);

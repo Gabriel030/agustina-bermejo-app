@@ -38,18 +38,6 @@ export function formatMoney(money) {
   return formatAmount(Number(money.amount), money.currency);
 }
 
-export function formatMoneyTrimmed(money) {
-  if (money == null) return '';
-  const amount = Number(money.amount);
-  const fractionDigits = Math.round(amount * 100) % 100 === 0 ? 0 : 2;
-  return new Intl.NumberFormat('es-AR', {
-    style: 'currency',
-    currency: money.currency,
-    minimumFractionDigits: fractionDigits,
-    maximumFractionDigits: fractionDigits,
-  }).format(amount);
-}
-
 export function moneyValue(money) {
   return money == null ? 0 : Number(money.amount);
 }

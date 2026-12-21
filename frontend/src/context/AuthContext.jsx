@@ -197,6 +197,15 @@ export function AuthProvider({ children }) {
     return beginSession(tokens);
   }, [beginSession]);
 
+  const loginWithPasskey = useCallback(async (challengeId, credential) => {
+    const tokens = await apiFetch('/auth/passkey/login/verify', {
+      method: 'POST',
+      body: JSON.stringify({ challengeId, credential }),
+    });
+    if (tokens.challenge) return { mfaChallenge: tokens };
+    return beginSession(tokens);
+  }, [beginSession]);
+
   const registerWithGoogle = useCallback(async (idToken, institutionId) => {
     const tokens = await apiFetch('/auth/google/register', {
       method: 'POST',
@@ -238,8 +247,8 @@ export function AuthProvider({ children }) {
   const shownUser = usuario ?? (sessionPending ? offlineProfile : null);
 
   const value = useMemo(
-    () => ({ usuario: shownUser, roles: shownUser?.roles ?? [], offlineProfile, login, verifyMfa, startMfaEnrollment, confirmMfaEnrollment, beginSession, register, loginWithGoogle, registerWithGoogle, refrescarPerfil, logout, cargando, loggedOut, sessionExpired, sessionPending, retrySession: resumeRestore }),
-    [shownUser, offlineProfile, login, verifyMfa, startMfaEnrollment, confirmMfaEnrollment, beginSession, register, loginWithGoogle, registerWithGoogle, refrescarPerfil, logout, cargando, loggedOut, sessionExpired, sessionPending, resumeRestore],
+    () => ({ usuario: shownUser, roles: shownUser?.roles ?? [], offlineProfile, login, verifyMfa, startMfaEnrollment, confirmMfaEnrollment, beginSession, register, loginWithGoogle, loginWithPasskey, registerWithGoogle, refrescarPerfil, logout, cargando, loggedOut, sessionExpired, sessionPending, retrySession: resumeRestore }),
+    [shownUser, offlineProfile, login, verifyMfa, startMfaEnrollment, confirmMfaEnrollment, beginSession, register, loginWithGoogle, loginWithPasskey, registerWithGoogle, refrescarPerfil, logout, cargando, loggedOut, sessionExpired, sessionPending, resumeRestore],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
