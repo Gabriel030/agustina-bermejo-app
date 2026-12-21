@@ -3,6 +3,7 @@ package com.red_escuela.backend.shared.event;
 import com.red_escuela.backend.testsupport.RecordingProbeListenerConfiguration.ProbeEvent;
 import com.red_escuela.backend.testsupport.RecordingProbeListenerConfiguration.RecordingListener;
 import com.red_escuela.backend.testsupport.SharedMockBeans;
+import com.red_escuela.backend.testsupport.NightlyTest;
 import com.red_escuela.backend.testsupport.SlowTest;
 import com.red_escuela.backend.config.AbstractIntegrationTest;
 import com.red_escuela.backend.identity.entity.AuthProvider;
@@ -47,6 +48,7 @@ import static org.mockito.Mockito.verify;
 @SpringBootTest
 @ActiveProfiles("test")
 @SharedMockBeans
+@NightlyTest(reason = "Redelivery of failed event publications waits for real timers; the nightly run covers it")
 @SlowTest(reason = "Boots its own Spring context and waits for the registry to redeliver failed publications")
 class EventPublicationRegistryTest extends AbstractIntegrationTest {
 
