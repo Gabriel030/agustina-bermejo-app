@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { describeError } from '@/api/describeError';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
@@ -6,8 +7,24 @@ import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '
 import { StatusPill } from '@/components/StatusPill';
 import { ReadOnlyNotice } from '@/components/ReadOnlyNotice';
 import { toast } from '@/components/ui/toast-store';
+import { useMediaQuery } from '@/hooks/useMediaQuery';
+import { cn } from '@/lib/utils';
+import { ClassSessionRevisions } from '@/features/attendance/components/ClassSessionRevisions';
 import { useUpdateClassSessionNotes } from '@/features/attendance/hooks/useClassBook';
-import { OBSERVATIONS_MAX_LENGTH, TOPIC_MAX_LENGTH, canEditTopic, formatClassDate, formatClassTime } from '@/features/attendance/lib/classBook';
+import {
+  CORRECTION_REASON_MAX_LENGTH,
+  CORRECTION_REASON_MIN_LENGTH,
+  OBSERVATIONS_MAX_LENGTH,
+  TOPIC_MAX_LENGTH,
+  canEditTopic,
+  correctionReasonError,
+  formatClassDate,
+  formatClassTime,
+  hasNotesChanges,
+  isTopicCorrection,
+} from '@/features/attendance/lib/classBook';
+
+const REASON_ERROR_CODES = ['CLASS_SESSION_CORRECTION_REASON_REQUIRED', 'CLASS_SESSION_CORRECTION_REASON_INVALID'];
 
 function ReadOnlyField({ label, value, emptyText }) {
   return (
@@ -18,27 +35,79 @@ function ReadOnlyField({ label, value, emptyText }) {
   );
 }
 
-function EditForm({ entry, type, sectionId, onDone }) {
+function readOnlyReason(entry, isTeacher, forbidden) {
+  if (forbidden) return 'No tenés permiso para editar el tema de esta clase.';
+  if (isTeacher && entry.canceled) return 'La clase fue cancelada.';
+  return 'El tema lo carga el docente de la comisión.';
+}
+
+function ReasonField({ reason, error, onChange }) {
+  return (
+    <div className="flex flex-col gap-1.5">
+      <Label htmlFor="class-book-reason" className="font-heading text-size-14 font-bold">Motivo de la corrección</Label>
+      <Textarea
+        id="class-book-reason"
+        rows={3}
+        placeholder="Ej.: el tema cargado estaba incompleto"
+        value={reason}
+        aria-invalid={error ? true : undefined}
+        aria-describedby={error ? 'class-book-reason-error' : 'class-book-reason-hint'}
+        onChange={(event) => onChange(event.target.value.slice(0, CORRECTION_REASON_MAX_LENGTH))}
+      />
+      <div className="flex items-start justify-between gap-3 text-size-12">
+        {error ? (
+          <p id="class-book-reason-error" className="text-danger">{error}</p>
+        ) : (
+          <p id="class-book-reason-hint" className="text-ink-faint">Queda en el historial de correcciones.</p>
+        )}
+        <span className={cn('shrink-0 tabular-nums', error ? 'text-danger' : 'text-ink-faint')}>
+          {`${reason.length}/${CORRECTION_REASON_MAX_LENGTH} · mínimo ${CORRECTION_REASON_MIN_LENGTH}`}
+        </span>
+      </div>
+    </div>
+  );
+}
+
+function EditForm({ entry, type, sectionId, onDone, onForbidden }) {
+  const correction = isTopicCorrection(entry);
   const [topic, setTopic] = useState(entry.topic ?? '');
   const [observations, setObservations] = useState(entry.observations ?? '');
+  const [reason, setReason] = useState('');
+  const [submitted, setSubmitted] = useState(false);
+  const [serverReasonError, setServerReasonError] = useState(null);
   const mutation = useUpdateClassSessionNotes(type, sectionId);
-  const unchanged = topic.trim() === '' && observations === (entry.observations ?? '');
+  const topicMissing = topic.trim() === '';
+  const unchanged = correction ? topicMissing || !hasNotesChanges(entry, topic, observations) : topicMissing && observations === (entry.observations ?? '');
+  const localReasonError = correction && submitted ? correctionReasonError(reason) : null;
+  const reasonError = localReasonError ?? serverReasonError;
+
+  function changeReason(value) {
+    setReason(value);
+    setServerReasonError(null);
+  }
+
+  function handleError(error) {
+    const { message } = describeError(error, { fallback: 'No pudimos guardar los cambios. Probá de nuevo.' });
+    toast.error(message);
+    if (REASON_ERROR_CODES.includes(error?.code)) setServerReasonError(message);
+    if (error?.status === 403) onForbidden();
+  }
 
   function save() {
-    mutation.mutate(
-      { classDate: entry.classDate, topic: topic.trim(), observations },
-      {
-        onSuccess: () => {
-          toast.success('Tema guardado.');
-          onDone();
-        },
-        onError: (error) => toast.error(error.message || 'No pudimos guardar los cambios. Probá de nuevo.'),
+    setSubmitted(true);
+    if (correction && correctionReasonError(reason)) return;
+    const notes = { classDate: entry.classDate, topic: topic.trim(), observations };
+    mutation.mutate(correction ? { ...notes, reason: reason.trim() } : notes, {
+      onSuccess: () => {
+        toast.success(correction ? 'Corrección guardada.' : 'Tema guardado.');
+        onDone();
       },
-    );
+      onError: handleError,
+    });
   }
 
   return (
-    <div className="flex flex-1 flex-col gap-4">
+    <div className="flex flex-col gap-4">
       <div className="flex flex-col gap-1.5">
         <Label htmlFor="class-book-topic" className="font-heading text-size-14 font-bold">Tema dictado</Label>
         <Textarea id="class-book-topic" value={topic} onChange={(event) => setTopic(event.target.value.slice(0, TOPIC_MAX_LENGTH))} />
@@ -49,42 +118,57 @@ function EditForm({ entry, type, sectionId, onDone }) {
         <Textarea id="class-book-observations" value={observations} onChange={(event) => setObservations(event.target.value.slice(0, OBSERVATIONS_MAX_LENGTH))} />
         <div className="text-right text-size-12 tabular-nums text-ink-faint">{observations.length} / {OBSERVATIONS_MAX_LENGTH}</div>
       </div>
-      <div className="mt-auto flex justify-end gap-2">
-        <Button type="button" variant="outline" className="max-md:h-11" onClick={onDone}>Cancelar</Button>
-        <Button type="button" className="max-md:h-11" disabled={unchanged || mutation.isPending} onClick={save}>
-          {mutation.isPending ? 'Guardando…' : 'Guardar cambios'}
+      {correction && <ReasonField reason={reason} error={reasonError} onChange={changeReason} />}
+      <div className="flex justify-end gap-2">
+        <Button type="button" variant="outline" className="max-md:h-11" disabled={mutation.isPending} onClick={onDone}>Cancelar</Button>
+        <Button type="button" className="max-md:h-11" disabled={unchanged} loading={mutation.isPending} onClick={save}>
+          {mutation.isPending ? 'Guardando…' : correction ? 'Guardar corrección' : 'Guardar cambios'}
         </Button>
       </div>
     </div>
   );
 }
 
+function ReadOnlyView({ entry, isTeacher, forbidden, onClose }) {
+  return (
+    <div className="flex flex-col gap-4">
+      <ReadOnlyNotice>{readOnlyReason(entry, isTeacher, forbidden)}</ReadOnlyNotice>
+      <ReadOnlyField label="Tema dictado" value={entry.topic} emptyText="Sin tema cargado" />
+      <ReadOnlyField label="Observaciones" value={entry.observations} emptyText="Sin observaciones" />
+      <Button type="button" variant="outline" className="self-end max-md:h-11" onClick={onClose}>Cerrar</Button>
+    </div>
+  );
+}
+
+function SessionDetail({ entry, type, sectionId, isTeacher, onClose }) {
+  const [forbidden, setForbidden] = useState(false);
+  const editable = canEditTopic(entry, isTeacher) && !forbidden;
+  return (
+    <>
+      <SheetHeader className="p-0">
+        <SheetTitle>Clase del {formatClassDate(entry.classDate)}</SheetTitle>
+        <SheetDescription>{formatClassTime(entry)} · {entry.classroom} · {entry.instructorName}</SheetDescription>
+      </SheetHeader>
+      {entry.canceled && <StatusPill tone="warning">Clase cancelada</StatusPill>}
+      {editable ? (
+        <EditForm entry={entry} type={type} sectionId={sectionId} onDone={onClose} onForbidden={() => setForbidden(true)} />
+      ) : (
+        <ReadOnlyView entry={entry} isTeacher={isTeacher} forbidden={forbidden} onClose={onClose} />
+      )}
+      <ClassSessionRevisions type={type} sectionId={sectionId} classDate={entry.classDate} />
+    </>
+  );
+}
+
 export function ClassSessionSheet({ entry, type, sectionId, isTeacher, onClose }) {
-  const editable = entry ? canEditTopic(entry, isTeacher) : false;
+  const compact = useMediaQuery('(max-width: 767px)');
   return (
     <Sheet open={!!entry} onOpenChange={(open) => !open && onClose()}>
-      <SheetContent className="w-full overflow-y-auto p-5 sm:max-w-[440px] max-md:h-[85vh] max-md:rounded-t-dialog" side="right">
-        {entry && (
-          <>
-            <SheetHeader className="p-0">
-              <SheetTitle>Clase del {formatClassDate(entry.classDate)}</SheetTitle>
-              <SheetDescription>{formatClassTime(entry)} · {entry.classroom} · {entry.instructorName}</SheetDescription>
-            </SheetHeader>
-            {entry.canceled && <StatusPill tone="warning">Clase cancelada</StatusPill>}
-            {editable ? (
-              <EditForm entry={entry} type={type} sectionId={sectionId} onDone={onClose} />
-            ) : (
-              <div className="flex flex-col gap-4">
-                <ReadOnlyNotice>
-                  {isTeacher && !entry.canceled ? 'Corregir un tema ya cargado se habilita próximamente.' : 'El tema lo carga el docente de la comisión.'}
-                </ReadOnlyNotice>
-                <ReadOnlyField label="Tema dictado" value={entry.topic} emptyText="Sin tema cargado" />
-                <ReadOnlyField label="Observaciones" value={entry.observations} emptyText="Sin observaciones" />
-                <Button type="button" variant="outline" className="self-end max-md:h-11" onClick={onClose}>Cerrar</Button>
-              </div>
-            )}
-          </>
-        )}
+      <SheetContent
+        side={compact ? 'bottom' : 'right'}
+        className="gap-4 overflow-y-auto p-5 data-[side=right]:w-full data-[side=right]:sm:max-w-[440px] data-[side=bottom]:max-h-[85dvh] data-[side=bottom]:rounded-t-dialog"
+      >
+        {entry && <SessionDetail key={entry.classSessionId} entry={entry} type={type} sectionId={sectionId} isTeacher={isTeacher} onClose={onClose} />}
       </SheetContent>
     </Sheet>
   );
