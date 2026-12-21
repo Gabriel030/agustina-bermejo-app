@@ -23,7 +23,7 @@ public class CombinedRiskAnalyticsController {
     }
 
     @GetMapping
-    @Operation(description = "Alumnos con dos o más señales de riesgo en el período: ATTENDANCE (asistencia en riesgo, libre o cerca del límite), FAILED_SUBJECTS (dos o más materias desaprobadas en el período), NO_ACTIVITY (con clases dictadas en los últimos 30 días y sin asistencia ni nota cargada) y OVERDUE_DEBT (cuota vencida impaga; solo se evalúa con la facturación en modo completo, y nunca devuelve montos). Sin termId usa el período más reciente ya iniciado. Ordenado por cantidad de señales descendente y luego por apellido y nombre. No avisa al tutor de menores.")
+    @Operation(description = "Alumnos con dos o más señales de riesgo en el período: ATTENDANCE (asistencia en riesgo, libre o cerca del límite), FAILED_SUBJECTS (una o más materias desaprobadas en el período), NO_ACTIVITY (con clases dictadas en los últimos 30 días y sin asistencia ni nota cargada) y OVERDUE_DEBT (cuota vencida impaga; solo se evalúa con la facturación en modo completo, y nunca devuelve montos). Sin termId usa el período más reciente ya iniciado. Ordenado por cantidad de señales descendente y luego por apellido y nombre. No avisa al tutor de menores.")
     @RequiresPermission(code = "analytics.read_combined_risk")
     public CombinedRiskResponse listCombinedRisk(@RequestParam(required = false) Long programId,
                                                  @RequestParam(required = false) Long termId,

@@ -54,15 +54,16 @@ describe('TopHeader', () => {
     await screen.findByRole('link', { name: 'Aprobaciones, 4 pendientes' });
 
     const focused = [];
-    for (let step = 0; step < 6; step += 1) {
+    for (let step = 0; step < 7; step += 1) {
       await user.tab();
       focused.push(document.activeElement.getAttribute('aria-label') ?? (within(document.activeElement).queryByText('Mi cuenta') ? 'Mi cuenta' : null));
     }
     expect(focused[0]).toBe('Abrir menú');
-    expect(focused[1]).toBe('Aprobaciones, 4 pendientes');
-    expect(focused[2]).toBe('Buscar persona');
-    expect(focused[3]).toBe('Modo oscuro');
-    expect(focused[4]).toMatch(/^Notificaciones/);
-    expect(focused[5]).toBe('Mi cuenta');
+    expect(focused[1]).toBe('Ayuda');
+    expect(focused[2]).toBe('Aprobaciones, 4 pendientes');
+    expect(focused[3]).toBe('Buscar persona');
+    expect(focused[4]).toBe('Modo oscuro');
+    expect(focused[5]).toMatch(/^Notificaciones/);
+    expect(focused[6]).toBe('Mi cuenta');
   });
 });

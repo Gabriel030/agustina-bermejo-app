@@ -24,7 +24,7 @@ const PAGE_DESCRIPTION = 'Alumnos con dos o más señales de riesgo al mismo tie
 
 const PAGE_HELP = (
   <InfoTip label="Qué es esta pantalla">
-    Un alumno aparece cuando suma dos o más señales: inasistencias cerca del límite, dos o más materias desaprobadas en el período, sin actividad en los últimos 30 días o cuotas vencidas. Las cuotas vencidas solo cuentan si el cobro está activado. Se calcula al consultar, no se guarda.
+    Un alumno aparece cuando suma dos o más señales: inasistencias cerca del límite, una o más materias desaprobadas en el período, sin actividad en los últimos 30 días o cuotas vencidas. Las cuotas vencidas solo cuentan si el cobro está activado. Se calcula al consultar, no se guarda.
   </InfoTip>
 );
 

@@ -36,7 +36,8 @@ public class InstituteOverviewAssembler {
                 .map(module -> new ReportedModule(module.getCode(), module.isEnabled(), module.getMode(), module.getVersion()))
                 .toList();
         return new InstituteOverview(
-                institute.getId(), institute.getName(), institute.getWebAddress(), institute.getAppVersion(),
+                institute.getId(), institute.getName(), institute.getWebAddress(), institute.getEnvironment(), institute.getHostLabel(),
+                institute.getAppVersion(),
                 institute.getLastSeenAt(), connectionPolicy.stateOf(institute.getLastSeenAt(), now), reported,
                 pendingChanges.stream()
                         .map(change -> new PendingFeatureChange(change.getId(), change.getCode(), change.isEnabled(), change.getRequestedAt()))
