@@ -6,6 +6,7 @@ import org.springframework.data.repository.Repository;
 import org.springframework.data.repository.query.Param;
 
 import java.time.YearMonth;
+import java.util.Collection;
 import java.util.List;
 
 public interface DraftInvoiceLineRepository extends Repository<InvoiceLine, Long> {
@@ -29,4 +30,10 @@ public interface DraftInvoiceLineRepository extends Repository<InvoiceLine, Long
             where i.monthlyInvoiceRunId = :runId and i.documentStatus = com.red_escuela.backend.billing.invoice.domain.InvoiceDocumentStatus.DRAFT
             """)
     long countDraftInvoicesOfRun(@Param("runId") Long runId);
+
+    @Query("""
+            select l from InvoiceLine l join fetch l.invoice i
+            where i.id in :invoiceIds and (l.programEnrollmentId is not null or l.courseEnrollmentId is not null)
+            """)
+    List<InvoiceLine> findEnrollmentLinesOfInvoices(@Param("invoiceIds") Collection<Long> invoiceIds);
 }

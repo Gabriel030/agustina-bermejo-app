@@ -3,6 +3,7 @@ package com.red_escuela.backend.billing.run.service;
 import com.red_escuela.backend.billing.run.domain.MonthlyInvoiceRun;
 import com.red_escuela.backend.billing.run.domain.MonthlyInvoiceRunItem;
 import com.red_escuela.backend.billing.run.domain.MonthlyInvoiceRunItemResult;
+import com.red_escuela.backend.billing.run.dto.MonthlyInvoiceRunItemDetails;
 import com.red_escuela.backend.billing.run.dto.MonthlyInvoiceRunItemResponse;
 import com.red_escuela.backend.billing.run.dto.MonthlyInvoiceRunResponse;
 import com.red_escuela.backend.billing.run.dto.RunPage;
@@ -32,9 +33,12 @@ public class MonthlyInvoiceRunReader {
     private final MonthlyInvoiceRunRepository runRepository;
     private final MonthlyInvoiceRunItemRepository itemRepository;
 
-    public MonthlyInvoiceRunReader(MonthlyInvoiceRunRepository runRepository, MonthlyInvoiceRunItemRepository itemRepository) {
+    private final MonthlyInvoiceRunItemDetailsResolver detailsResolver;
+
+    public MonthlyInvoiceRunReader(MonthlyInvoiceRunRepository runRepository, MonthlyInvoiceRunItemRepository itemRepository, MonthlyInvoiceRunItemDetailsResolver detailsResolver) {
         this.runRepository = runRepository;
         this.itemRepository = itemRepository;
+        this.detailsResolver = detailsResolver;
     }
     public RunPage<MonthlyInvoiceRunResponse> listMonthlyInvoiceRuns(YearMonth period, Integer page, Integer size) {
         Pageable pageable = boundedPage(page, size, Sort.by(Sort.Direction.DESC, "id"));
@@ -56,7 +60,9 @@ public class MonthlyInvoiceRunReader {
         Page<MonthlyInvoiceRunItem> items = Optional.ofNullable(result)
                 .map(wanted -> itemRepository.findByMonthlyInvoiceRunIdAndResult(monthlyRunId, wanted, pageable))
                 .orElseGet(() -> itemRepository.findByMonthlyInvoiceRunId(monthlyRunId, pageable));
-        return new RunPage<>(items.getContent().stream().map(MonthlyInvoiceRunItemResponse::of).toList(), items.getTotalElements());
+        Map<Long, MonthlyInvoiceRunItemDetails> details = detailsResolver.resolveByItemId(items.getContent());
+        return new RunPage<>(items.getContent().stream().map(item -> MonthlyInvoiceRunItemResponse.of(item, details.getOrDefault(item.getId(), MonthlyInvoiceRunItemDetails.EMPTY))).toList(),
+                items.getTotalElements());
     }
 
     private Map<Long, Map<MonthlyInvoiceRunItemResult, Long>> countResultsByRun(List<MonthlyInvoiceRun> runs) {
