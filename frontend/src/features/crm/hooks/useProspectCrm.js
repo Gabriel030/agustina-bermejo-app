@@ -103,7 +103,7 @@ export function useAssignableStaff() {
   });
 }
 
-function useInvalidatingMutation(mutationFn) {
+export function useInvalidatingMutation(mutationFn) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn,

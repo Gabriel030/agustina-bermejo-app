@@ -355,6 +355,7 @@ GET,/me/teaching-sections/progress,DENY,DENY,ALLOW,DENY,DENY,DENY,DENY,DENY,,
 GET,/news-items,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
 POST,/news-items,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,"{""title"":""x"",""body"":""x""}"
 DELETE,/news-items/{id},DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
+PUT,/news-items/order,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,"{""ids"":[1]}"
 PUT,/news-items/{id},DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,"{""title"":""x"",""body"":""x""}"
 POST,/news-items/{id}/publish,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
 POST,/news-items/{id}/withdraw,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
@@ -636,6 +637,8 @@ GET,/monthly-invoice-runs/{monthlyRunId}/draft-invoices,DENY,DENY,DENY,DENY,ALLO
 POST,/monthly-invoice-runs/{monthlyRunId}/items/{itemId}/retries,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
 POST,/monthly-invoice-runs/{monthlyRunId}/draft-invoices/approvals,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,"{""invoiceIds"":[1]}"
 POST,/monthly-invoice-runs/{monthlyRunId}/draft-invoices/discards,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,"{""invoiceIds"":[1],""reason"":""Cargo duplicado""}"
+POST,/monthly-invoice-runs/{monthlyRunId}/cancellation-previews,DENY,DENY,DENY,DENY,DENY,DENY,ALLOW,DENY,,
+POST,/monthly-invoice-runs/{monthlyRunId}/cancellations,DENY,DENY,DENY,DENY,DENY,DENY,ALLOW,DENY,,"{""previewId"":1,""reason"":""Corrida con precio equivocado"",""confirmed"":true}"
 GET,/me/program-enrollments/{id}/annual-upfront/quote,DENY,OWNER,DENY,DENY,DENY,DENY,DENY,DENY,program-enrollment,
 GET,/program-enrollments/{id}/annual-upfront/quote,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
 POST,/me/program-enrollments/{id}/advance-enrollment-fee,DENY,OWNER,DENY,DENY,DENY,DENY,DENY,DENY,program-enrollment,
@@ -839,3 +842,14 @@ POST,/attendance/absence-types,DENY,DENY,DENY,DENY,DENY,DENY,ALLOW,DENY,,"{""nam
 PUT,/attendance/absence-types/{id},DENY,DENY,DENY,DENY,DENY,DENY,ALLOW,DENY,,"{""name"":""Tipo"",""weight"":1}"
 PUT,/attendance/absence-types/{id}/active,DENY,DENY,DENY,DENY,DENY,DENY,ALLOW,DENY,,"{""active"":true}"
 PUT,/attendance/{id}/absence-type,DENY,DENY,DENY,ALLOW,DENY,ALLOW,ALLOW,DENY,,"{""absenceTypeId"":null}"
+GET,/collection-cases,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
+GET,/collection-cases/facets,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
+GET,/collection-cases/{studentId},DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,
+POST,/collection-cases/{studentId}/take,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,
+PUT,/collection-cases/{studentId}/assignee,DENY,DENY,DENY,DENY,DENY,DENY,ALLOW,DENY,,"{""assigneePersonId"":1,""version"":0}"
+GET,/collection-cases/{studentId}/contacts,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,
+POST,/collection-cases/{studentId}/contacts,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,"{""type"":""CALL"",""note"":""Nota"",""promise"":null}"
+GET,/collection-cases/{studentId}/promises,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,
+GET,/collection-cases/{studentId}/tasks,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,
+POST,/collection-cases/{studentId}/tasks,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,"{""description"":""Tarea"",""dueDate"":""2030-01-01""}"
+POST,/collection-cases/{studentId}/tasks/{taskId}/complete,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,

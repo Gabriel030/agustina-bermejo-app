@@ -165,6 +165,22 @@ class PersonImportDefinitionTest {
     }
 
     @Test
+    void studentEmailEqualToGuardianEmailIsRejected() {
+        Map<String, String> row = adult();
+        row.put("guardianEmail", "LUCIA@example.com");
+
+        assertThat(codes(row)).containsExactly("STUDENT_EMAIL_SAME_AS_GUARDIAN");
+    }
+
+    @Test
+    void differentGuardianEmailIsAccepted() {
+        Map<String, String> row = adult();
+        row.put("guardianEmail", "madre@example.com");
+
+        assertThat(codes(row)).isEmpty();
+    }
+
+    @Test
     void withdrawalBeforeRegistrationIsRejected() {
         Map<String, String> row = adult();
         row.put("withdrawalDate", "2020-01-01");

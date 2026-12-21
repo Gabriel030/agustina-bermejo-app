@@ -29,6 +29,10 @@ export function useUpdateNewsItem() {
   return useNewsItemMutation(({ id, body }) => apiFetch(`/news-items/${id}`, { method: 'PUT', body: JSON.stringify(body) }));
 }
 
+export function useReorderNewsItems() {
+  return useNewsItemMutation((ids) => apiFetch('/news-items/order', { method: 'PUT', body: JSON.stringify({ ids }) }));
+}
+
 export function usePublishNewsItem() {
   return useNewsItemMutation((id) => apiFetch(`/news-items/${id}/publish`, { method: 'POST' }));
 }

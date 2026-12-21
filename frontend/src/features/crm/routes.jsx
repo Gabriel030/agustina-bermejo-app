@@ -7,6 +7,7 @@ const MisTareas = lazyPage(() => import('@/features/crm/pages/MisTareas'), 'MisT
 const Contactos = lazyPage(() => import('@/features/crm/pages/Contactos'), 'Contactos');
 const Presupuesto = lazyPage(() => import('@/features/crm/pages/Presupuesto'), 'Presupuesto');
 const PresupuestoDetalle = lazyPage(() => import('@/features/crm/pages/PresupuestoDetalle'), 'PresupuestoDetalle');
+const Cobranza = lazyPage(() => import('@/features/crm/pages/Cobranza'), 'Cobranza');
 
 const CRM_ROLES = ['preceptor', 'administrativo', 'director', 'subdirector'];
 
@@ -21,5 +22,6 @@ export const routes = {
     { roles: CRM_ROLES, path: 'crm/contactos', trail: [['Contactos']], element: <Contactos /> },
     { roles: CRM_ROLES, path: 'crm/presupuesto', trail: [['Presupuesto']], element: <Presupuesto /> },
     { roles: CRM_ROLES, path: 'crm/presupuesto/:budgetId', trail: [['Presupuesto', 'crm/presupuesto'], ['Movimientos']], element: <PresupuestoDetalle /> },
+    { roles: CRM_ROLES, path: 'crm/cobranza', trail: [['Cobranza']], element: <Cobranza /> },
   ],
 };

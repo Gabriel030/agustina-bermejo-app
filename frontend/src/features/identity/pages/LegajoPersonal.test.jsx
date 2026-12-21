@@ -191,7 +191,7 @@ it('does not offer the permissions link to an administrative user', async () => 
     mount();
 
     await user.click(await screen.findByRole('button', { name: 'Resetear contraseña' }));
-    await user.click(await screen.findByRole('button', { name: 'Enviar link' }));
+    await user.click(await screen.findByRole('button', { name: 'Enviar contraseña temporal' }));
 
     expect(await screen.findByRole('alert')).toHaveTextContent('pasadas 24 horas');
     expect(toastMock.error).not.toHaveBeenCalled();

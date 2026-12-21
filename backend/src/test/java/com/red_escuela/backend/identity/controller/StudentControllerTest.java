@@ -73,6 +73,8 @@ class StudentControllerTest extends AbstractIntegrationTest {
 
     @Autowired
     private PasswordResetTokenRepository passwordResetTokenRepository;
+    @Autowired
+    private com.red_escuela.backend.identity.repository.PersonRepository personRepository;
 
     private Institution persistInstitution() {
         Institution institution = new Institution();
@@ -477,7 +479,7 @@ class StudentControllerTest extends AbstractIntegrationTest {
     }
 
     @Test
-    void resetPasswordGeneratesTokenWithoutExposingThePassword() throws Exception {
+    void resetPasswordIssuesTemporaryCredentialsWithoutExposingThePassword() throws Exception {
         Institution institution = persistInstitution();
         Student student = persistStudent(
                 "41000111", "41000111", "correcta123", StudentOnboardingStatus.CONFIRMADO, institution);
@@ -487,8 +489,9 @@ class StudentControllerTest extends AbstractIntegrationTest {
                         .header("Authorization", "Bearer " + token))
                 .andExpect(status().isAccepted());
 
-        List<PasswordResetToken> tokens = passwordResetTokenRepository.findAll();
-        assertThat(tokens).hasSize(1);
-        assertThat(tokens.get(0).getPerson().getId()).isEqualTo(student.getPerson().getId());
+        assertThat(passwordResetTokenRepository.findAll()).isEmpty();
+        Person person = personRepository.findById(student.getPerson().getId()).orElseThrow();
+        assertThat(person.isMustChangePassword()).isTrue();
+        assertThat(person.getPassword()).isNotEqualTo("correcta123");
     }
 }

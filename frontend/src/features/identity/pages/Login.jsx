@@ -31,6 +31,7 @@ export function Login() {
   const [password, setPassword] = useState('');
   const [error, setError] = useState(null);
   const sessionExpired = useLocation().state?.expired === true;
+  const passwordChanged = useLocation().state?.passwordChanged === true;
   const [enviando, setEnviando] = useState(false);
   const [googleIdTokenPendiente, setGoogleIdTokenPendiente] = useState(null);
   const [institutionId, setInstitutionId] = useState(null);
@@ -155,12 +156,17 @@ export function Login() {
             />
           </div>
 
-          <div className="-mt-1 flex justify-end">
-            <Link to="/olvide-mi-contrasena" className="text-size-12 font-semibold text-primary">
+          <div className="-mt-1 flex items-start justify-end gap-3">
+            <Link to="/olvide-mi-contrasena" className="shrink-0 text-size-12 font-semibold text-primary">
               ¿Olvidaste tu contraseña?
             </Link>
           </div>
 
+          {passwordChanged && !error && (
+            <Notice tone="success" role="status">
+              Contraseña actualizada. Ingresá con la nueva.
+            </Notice>
+          )}
           {sessionExpired && !error && (
             <Notice tone="warning" role="status">
               {SESSION_EXPIRED_MESSAGE}

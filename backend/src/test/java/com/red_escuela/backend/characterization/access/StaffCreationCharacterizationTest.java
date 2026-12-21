@@ -31,7 +31,7 @@ class StaffCreationCharacterizationTest extends AccessCharacterizationSupport {
     }
 
     @Test
-    void administrativeCreatesATeacherWithDniAsUsernameNoPasswordAndAResetCodeEvent() throws Exception {
+    void administrativeCreatesATeacherWithDniAsUsernameAndATemporaryPasswordPendingChange() throws Exception {
         Person admin = persistPerson("access.admin1", "70000021", "ADMINISTRATIVO");
 
         createStaff(admin, "70000101", "DOCENTE")
@@ -43,11 +43,12 @@ class StaffCreationCharacterizationTest extends AccessCharacterizationSupport {
 
         Person created = entityManager.createQuery("select p from Person p where p.dni = '70000101'", Person.class)
                 .getSingleResult();
-        assertThat(created.getPassword()).isNull();
+        assertThat(created.getPassword()).isNotBlank().startsWith("$2");
+        assertThat(created.isMustChangePassword()).isTrue();
         assertThat(created.getRoles()).extracting("name").containsExactly("DOCENTE");
         assertThat(countRows("Instructor", "e.person.id = " + created.getId())).isEqualTo(1);
         assertThat(applicationEvents.stream(PasswordResetCodeIssuedEvent.class)
-                .filter(event -> event.personId().equals(created.getId())).count()).isEqualTo(1);
+                .filter(event -> event.personId().equals(created.getId())).count()).isZero();
         login("70000101", PASSWORD).andExpect(status().isUnauthorized());
     }
 
@@ -119,23 +120,15 @@ class StaffCreationCharacterizationTest extends AccessCharacterizationSupport {
     }
 
     @Test
-    void createdStaffCompletesTheFirstAccessThroughTheResetCodeFlow() throws Exception {
+    void createdStaffGetsNoResetCodeAndMustChangeTheTemporaryPasswordOnFirstLogin() throws Exception {
         Person admin = persistPerson("access.admin5", "70000031", "ADMINISTRATIVO");
         createStaff(admin, "70000112", "PRECEPTOR").andExpect(status().isCreated());
         Person created = entityManager.createQuery("select p from Person p where p.dni = '70000112'", Person.class)
                 .getSingleResult();
-        String code = applicationEvents.stream(PasswordResetCodeIssuedEvent.class)
-                .filter(event -> event.personId().equals(created.getId()))
-                .findFirst().orElseThrow().code();
 
-        String body = postJson("/auth/verify-reset-code",
-                new com.red_escuela.backend.identity.dto.VerifyResetCodeRequest(created.emailValue(), code))
-                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
-        String resetToken = objectMapper.readTree(body).get("resetToken").asString("");
-        postJson("/auth/reset-password",
-                new com.red_escuela.backend.identity.dto.ResetPasswordRequest(resetToken, "PrimerClave123"))
-                .andExpect(status().isNoContent());
-
-        login("70000112", "PrimerClave123").andExpect(status().isOk());
+        assertThat(applicationEvents.stream(PasswordResetCodeIssuedEvent.class)
+                .filter(event -> event.personId().equals(created.getId())).count()).isZero();
+        assertThat(created.isMustChangePassword()).isTrue();
+        login("70000112", "PrimerClave123").andExpect(status().isUnauthorized());
     }
 }

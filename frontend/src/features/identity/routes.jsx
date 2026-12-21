@@ -2,6 +2,7 @@ import { Navigate } from 'react-router-dom';
 import { Login } from '@/features/identity/pages/Login';
 import { Registrarse } from '@/features/identity/pages/Registrarse';
 import { ForgotPassword } from '@/features/identity/pages/ForgotPassword';
+import { ForcedPasswordChange } from '@/features/identity/pages/ForcedPasswordChange';
 import { ActivateAccount } from '@/features/identity/pages/ActivateAccount';
 import { VerificacionEmail } from '@/features/identity/pages/VerificacionEmail';
 import { ReviewEmailChangePage } from '@/features/identity/pages/ReviewEmailChangePage';
@@ -22,6 +23,7 @@ export const routes = {
     { path: '/login', element: <Login /> },
     { path: '/registrarse', element: <Registrarse /> },
     { path: '/olvide-mi-contrasena', element: <ForgotPassword /> },
+    { path: '/cambiar-contrasena', element: <ForcedPasswordChange /> },
     { path: '/activar', element: <ActivateAccount /> },
     { path: '/verificar-email', element: <VerificacionEmail /> },
     { path: '/revisar-cambio-email', element: <ReviewEmailChangePage /> },

@@ -21,10 +21,16 @@ export function activeFilterBadge(value) {
 
 export function rangeError(kind, range) {
   if (!isBound(range?.from) || !isBound(range?.to)) return null;
-  const from = kind === 'amount' ? Number(range.from) : range.from;
-  const to = kind === 'amount' ? Number(range.to) : range.to;
+  const numeric = kind === 'amount' || kind === 'days';
+  const from = numeric ? Number(range.from) : range.from;
+  const to = numeric ? Number(range.to) : range.to;
   if (kind === 'amount' && (Number.isNaN(from) || Number.isNaN(to))) return 'Ingresá importes válidos.';
-  if (from > to) return kind === 'amount' ? 'El importe «Desde» no puede superar al «Hasta».' : 'La fecha «Desde» no puede ser posterior a la «Hasta».';
+  if (kind === 'days' && (Number.isNaN(from) || Number.isNaN(to))) return 'Ingresá cantidades válidas.';
+  if (from > to) {
+    if (kind === 'amount') return 'El importe «Desde» no puede superar al «Hasta».';
+    if (kind === 'days') return 'La cantidad «Desde» no puede superar a la «Hasta».';
+    return 'La fecha «Desde» no puede ser posterior a la «Hasta».';
+  }
   return null;
 }
 

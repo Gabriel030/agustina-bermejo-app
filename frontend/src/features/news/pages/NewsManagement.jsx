@@ -1,4 +1,6 @@
 import { useCallback, useMemo, useState } from 'react';
+import { toast } from '@/components/ui/toast-store';
+import { describeError } from '@/api/describeError';
 import { Megaphone, Plus } from 'lucide-react';
 import { EmptyState } from '@/components/EmptyState';
 import { KpiFilterChip } from '@/components/KpiFilterChip';
@@ -11,12 +13,14 @@ import { Button } from '@/components/ui/button';
 import { TableToolbar } from '@/components/table/TableToolbar';
 import { NewsItemSheet } from '@/features/news/components/NewsItemSheet';
 import { NewsItemsTable } from '@/features/news/components/NewsItemsTable';
-import { useNewsItems } from '@/features/news/hooks/useNewsItems';
-import { PUBLISHED_LIMIT, STATUS_FILTERS, countsOf, filterByStatus, matchesSearch } from '@/features/news/lib/newsItems';
+import { useNewsItems, useReorderNewsItems } from '@/features/news/hooks/useNewsItems';
+import { PUBLISHED_LIMIT, STATUS_FILTERS, countsOf, filterByStatus, matchesSearch, movedIds } from '@/features/news/lib/newsItems';
 
 const EMPTY_COPY = {
   ALL: { title: 'Todavía no hay novedades', description: 'Creá la primera: aparece en el carrusel del Inicio del alumnado cuando la publiques.' },
   PUBLISHED: { title: 'No hay novedades publicadas', description: 'Publicá un borrador para que el alumnado la vea en su Inicio.' },
+  SCHEDULED: { title: 'No hay novedades programadas', description: 'Las que tienen una fecha «desde» futura aparecen acá hasta que empiezan.' },
+  EXPIRED: { title: 'No hay novedades vencidas', description: 'Las que superan su fecha «hasta» aparecen acá; podés editarlas para volver a mostrarlas.' },
   DRAFT: { title: 'No hay borradores', description: 'Las novedades que retirás vuelven acá como borrador.' },
 };
 
@@ -33,6 +37,7 @@ function LoadingState() {
 
 export function NewsManagement() {
   const news = useNewsItems();
+  const reorder = useReorderNewsItems();
   const [status, setStatus] = useState('ALL');
   const [search, setSearch] = useState('');
   const [sheet, setSheet] = useState({ mode: null, item: null });
@@ -43,6 +48,18 @@ export function NewsManagement() {
   const counts = countsOf(items);
   const searching = search.trim() !== '';
   const visible = useMemo(() => filterByStatus(items, status).filter((item) => matchesSearch(item, search)), [items, status, search]);
+  const canReorder = status === 'ALL' && !searching && !reorder.isPending;
+  const moveItem = useCallback(
+    (item, delta) => {
+      const ids = movedIds(items, item.id, delta);
+      if (!ids) return;
+      reorder.mutate(ids, {
+        onSuccess: () => toast.success('Orden guardado: el Inicio lo respeta.'),
+        onError: (error) => toast.error(describeError(error).message),
+      });
+    },
+    [items, reorder],
+  );
   const forbidden = news.isError && news.error?.status === 403;
   const loaded = !news.isPending && !news.isError;
 
@@ -74,7 +91,7 @@ export function NewsManagement() {
   function renderBody() {
     if (news.isPending) return <LoadingState />;
     if (news.isError) return <LoadErrorState error={news.error} onRetry={news.refetch} resource="las novedades" distinguishForbidden />;
-    return <NewsItemsTable key={status} items={visible} emptyState={emptyState} onOpen={openItem} />;
+    return <NewsItemsTable key={status} items={visible} emptyState={emptyState} onOpen={openItem} onMove={moveItem} canReorder={canReorder} />;
   }
 
   return (
@@ -90,11 +107,11 @@ export function NewsManagement() {
         )
       }
     >
-      {loaded && counts.PUBLISHED >= PUBLISHED_LIMIT && (
+      {loaded && counts.OCCUPIED >= PUBLISHED_LIMIT && (
         <Notice tone="warning">Ya hay {PUBLISHED_LIMIT} novedades publicadas. Retirá una para poder publicar otra.</Notice>
       )}
       {!forbidden && (
-        <KpiSegmentedGroup label="Estado de las novedades" className="max-sm:grid-cols-3 max-sm:[&>button:last-of-type:nth-of-type(odd)]:col-span-1">
+        <KpiSegmentedGroup label="Estado de las novedades" className="max-sm:grid-cols-3">
           {STATUS_FILTERS.map(({ value, label }) => (
             <KpiFilterChip
               key={value}

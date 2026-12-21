@@ -89,8 +89,8 @@ FALLÓ la restauración de la base. Puede haber quedado vacía o a medias y back
 Copia de la base anterior a la restauración: $pre_rollback_file
 Para reintentar con la copia elegida:
 
-  docker compose --env-file $ENV_FILE -f $COMPOSE_FILE exec -T postgres sh -c 'dropdb -U "\$POSTGRES_USER" --force "\$POSTGRES_DB" && createdb -U "\$POSTGRES_USER" "\$POSTGRES_DB"'
-  docker compose --env-file $ENV_FILE -f $COMPOSE_FILE exec -T postgres sh -c 'pg_restore -U "\$POSTGRES_USER" -d "\$POSTGRES_DB" --no-owner' < $restore_file
+  docker compose --env-file $ENV_FILE $(compose_flags) exec -T postgres sh -c 'dropdb -U "\$POSTGRES_USER" --force "\$POSTGRES_DB" && createdb -U "\$POSTGRES_USER" "\$POSTGRES_DB"'
+  docker compose --env-file $ENV_FILE $(compose_flags) exec -T postgres sh -c 'pg_restore -U "\$POSTGRES_USER" -d "\$POSTGRES_DB" --no-owner' < $restore_file
 
 Si eso también falla, volver al estado de antes con la misma secuencia usando $pre_rollback_file.
 STEPS

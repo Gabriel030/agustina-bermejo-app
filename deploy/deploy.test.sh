@@ -391,6 +391,18 @@ echo data > "$scenario/backup.dump"
 run_rollback v1.0.0 --restore "$scenario/backup.dump" --yes
 expect "a cancelled restore never turns maintenance on" '[ "$status" -ne 0 ] && [ ! -e "$MAINTENANCE_DIR/ON" ]'
 
+new_scenario multiple-compose-files
+mkdir -p "$scenario/repo/deploy/staging"
+: > "$scenario/repo/deploy/staging/docker-compose.staging.yml"
+DEPLOY_COMPOSE_FILE="docker-compose.prod.yml deploy/staging/docker-compose.staging.yml" run_deploy v1.1.0 --yes
+expect "a list of compose files is accepted and the deploy finishes" '[ "$status" -eq 0 ]'
+expect "every compose call carries each file with its own -f" 'calls | grep "docker compose" | grep -q -- "-f docker-compose.prod.yml -f deploy/staging/docker-compose.staging.yml up -d --no-build"'
+expect "the Flyway version command carries each file with its own -f" '[ "$(DEPLOY_COMPOSE_FILE="docker-compose.prod.yml deploy/staging/docker-compose.staging.yml" bash -c ". $script_dir/deploy-common.sh; db_version_command")" != "" ] && DEPLOY_COMPOSE_FILE="docker-compose.prod.yml deploy/staging/docker-compose.staging.yml" bash -c ". $script_dir/deploy-common.sh; db_version_command" | grep -q -- "-f docker-compose.prod.yml -f deploy/staging/docker-compose.staging.yml exec"'
+
+new_scenario multiple-compose-files-one-missing
+DEPLOY_COMPOSE_FILE="docker-compose.prod.yml deploy/staging/docker-compose.staging.yml" run_deploy v1.1.0 --yes
+expect "a missing overlay file stops the deploy before touching anything" '[ "$status" -ne 0 ] && grep -q "No existe deploy/staging/docker-compose.staging.yml" "$output" && ! calls | grep -qE "pg_dump|checkout|up -d"'
+
 echo
 echo "RESULTADO: $passed OK, $failed fallidos"
 [ "$failed" -eq 0 ]
