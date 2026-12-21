@@ -12,6 +12,8 @@ import java.util.List;
 @Repository
 public interface HolidayRepository extends JpaRepository<Holiday, Long> {
 
+    long countByDateGreaterThanEqual(LocalDate date);
+
     boolean existsByDate(LocalDate date);
 
     boolean existsByDateAndScopeIn(LocalDate date, Collection<HolidayScope> scopes);

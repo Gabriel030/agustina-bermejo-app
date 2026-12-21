@@ -80,7 +80,7 @@ Editar `deploy/.env`. Las que no se pueden dejar con el valor de ejemplo:
 | `RESILIENCE_ENABLED` | Opcional. Circuit breakers y bulkheads de las integraciones externas; en `prod` y staging es `true` por defecto. Poner `false` solo para apagarlos ante un incidente. Límites en `docs/context/overload-protection.md` |
 | `GOOGLE_OAUTH_CLIENT_ID` y `VITE_GOOGLE_CLIENT_ID` | El mismo Client ID en las dos |
 
-**Passkeys y HTTPS (nota de la coordinación, no verificada desde el repositorio ni desde esta sesión).** Las passkeys solo funcionan en un contexto seguro con un dominio como RP ID. Según informó la coordinación, la entrada HTTPS `https://plataforma.agustinabermejo.edu.ar` las soporta; la entrada de la LAN por IP y `http` (por ejemplo `http://192.168.10.1`) no las soporta ni con configuración. Mientras no haya HTTPS con dominio, dejar `PASSKEY_ENABLED=false`. Verificar el dominio y el DNS del instituto antes de activarlas.
+**Passkeys y HTTPS (nota de la coordinación, no verificada desde el repositorio ni desde esta sesión).** Las passkeys solo funcionan en un contexto seguro con un dominio como RP ID. Según informó la coordinación, la entrada HTTPS `https://plataforma.agustinabermejo.edu.ar` las soporta; la entrada de la LAN por IP y `http` (por ejemplo `http://192.168.10.1`) no las soporta ni con configuración. Mientras no haya HTTPS con dominio, dejar `PASSKEY_ENABLED=false`. Verificar el dominio y el DNS del instituto antes de activarlas. Cómo prenderlas, apagarlas, cambiar de dominio y revocarlas: [passkeys.md](passkeys.md).
 
 Después:
 

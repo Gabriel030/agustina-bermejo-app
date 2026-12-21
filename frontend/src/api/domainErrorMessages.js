@@ -654,4 +654,6 @@ export const DOMAIN_ERROR_MESSAGES = {
   MIRROR_PAYER_NOT_FOUND: 'No encontramos la marca de pago por fuera.',
   MIRROR_PAYER_STUDENT_NOT_FOUND: 'No encontramos al alumno con ese documento.',
   UI_STATE_NOT_FOUND: 'Todavía no hay un estado guardado para esta pantalla.',
+  INVALID_UI_STATE_KEY: 'La clave del estado de pantalla no es válida.',
+  UI_STATE_VALUE_TOO_LARGE: 'El estado de pantalla es demasiado grande para guardarse.',
 };

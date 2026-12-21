@@ -9640,10 +9640,10 @@
           },
           "suspendedSince" : {
             "format" : "date",
-            "type" : "string"
+            "type" : [ "string", "null" ]
           }
         },
-        "required" : [ "enrollmentId", "status", "studentId", "suspendedSince" ],
+        "required" : [ "enrollmentId", "status", "studentId" ],
         "type" : "object"
       },
       "EnrollmentPaymentStatusChangeResponse" : {
