@@ -97,7 +97,7 @@ class ProgramEnrollmentPlanIT extends AbstractIntegrationTest {
 
     private void addSubject(Program program, Subject subject) {
         programSubjectService.addSubject(program.getId(), new CreateProgramSubjectRequest(
-                subject.getId(), ProgramSubjectCategory.MANDATORY, 1, CurricularTerm.FIRST, 10, null, null, null));
+                subject.getId(), ProgramSubjectCategory.MANDATORY, 1, CurricularTerm.FIRST, 300, null, null, null));
     }
 
     private Student persistStudent(String dni) {
@@ -274,7 +274,7 @@ class ProgramEnrollmentPlanIT extends AbstractIntegrationTest {
         Subject onlyInSecondPlan = persistSubject("Genética");
         CurriculumPlanResponse secondPlan = activateNewPlanVersion(program, cohort.getPlan().getId());
         programSubjectService.addSubjectToPlan(secondPlan.id(), new CreateProgramSubjectRequest(
-                onlyInSecondPlan.getId(), ProgramSubjectCategory.MANDATORY, 1, CurricularTerm.FIRST, 10, null, null, null));
+                onlyInSecondPlan.getId(), ProgramSubjectCategory.MANDATORY, 1, CurricularTerm.FIRST, 300, null, null, null));
         entityManager.flush();
 
         assertThatThrownBy(() -> programPlanSubjectGuard.requireSubjectInEnrollmentPlan(enrollment, onlyInSecondPlan.getId()))
