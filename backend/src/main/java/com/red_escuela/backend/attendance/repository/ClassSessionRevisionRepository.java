@@ -10,4 +10,6 @@ import java.util.List;
 public interface ClassSessionRevisionRepository extends JpaRepository<ClassSessionRevision, Long> {
 
     List<ClassSessionRevision> findByClassSessionIdOrderByEditedAtAsc(Long classSessionId);
+
+    List<ClassSessionRevision> findByClassSessionIdAndPreviousTopicIsNotNullOrderByEditedAtDescIdDesc(Long classSessionId);
 }

@@ -19,9 +19,14 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.transaction.support.TransactionTemplate;
 
+import java.math.BigDecimal;
+import java.util.Map;
 import java.util.UUID;
+import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -69,6 +74,7 @@ class PlatformInstitutePanelIT extends AbstractIntegrationTest {
 
     @AfterEach
     void clearRegistry() {
+        jdbc.update("delete from platform_instance_sample");
         jdbc.update("delete from platform_institute_feature_change");
         jdbc.update("delete from platform_institute_module");
         jdbc.update("delete from platform_institute_credential");
@@ -505,6 +511,111 @@ class PlatformInstitutePanelIT extends AbstractIntegrationTest {
 
     private Long instituteId(String name) {
         return jdbc.queryForObject("select id from platform_institute where name = ?", Long.class, name);
+    }
+
+    @Test
+    void heartbeatWithMetricsStoresTheSampleWithItsValuesAndTheReportInterval() throws Exception {
+        String credential = register("Instituto Norte", "https://norte.example.org");
+
+        heartbeat(credential, heartbeatBodyWithMetrics("2026-12-21T10:00:00", routesJson(1)));
+
+        Map<String, Object> sample = jdbc.queryForMap("select * from platform_instance_sample");
+        assertThat(sample.get("window_seconds")).isEqualTo(60);
+        assertThat(sample.get("partial")).isEqualTo(false);
+        assertThat(sample.get("sampled_at").toString()).startsWith("2026-12-21 10:00:00");
+        assertThat(((BigDecimal) sample.get("host_cpu_percent")).doubleValue()).isEqualTo(23.4);
+        assertThat(sample.get("host_mem_total_bytes")).isEqualTo(17179869184L);
+        assertThat(sample.get("jvm_heap_used_bytes")).isEqualTo(402653184L);
+        assertThat(sample.get("requests_total")).isEqualTo(412);
+        assertThat(sample.get("requests_5xx")).isEqualTo(2);
+        assertThat(sample.get("latency_p95_ms")).isEqualTo(240);
+        assertThat(sample.get("pool_active")).isEqualTo(3);
+        assertThat(sample.get("db_size_bytes")).isEqualTo(734003200L);
+        assertThat(sample.get("backup_last_run_ok")).isEqualTo(true);
+        assertThat(sample.get("last_migration")).isEqualTo(635);
+        assertThat(sample.get("jobs_failing")).isEqualTo(1);
+        assertThat(sample.get("app_version")).isEqualTo("2026.12.1");
+        assertThat(sample.get("top_routes").toString()).contains("/students/{id}").contains("GET");
+        assertThat(sample.get("top_error_codes").toString()).contains("STUDENT_NOT_FOUND");
+        assertThat(jdbc.queryForObject("select report_interval_seconds from platform_institute", Integer.class)).isEqualTo(60);
+    }
+
+    @Test
+    void heartbeatRepeatingTheSameSampledAtKeepsASingleRowAndStillAnswersOk() throws Exception {
+        String credential = register("Instituto Norte", "https://norte.example.org");
+
+        heartbeat(credential, heartbeatBodyWithMetrics("2026-12-21T10:00:00", routesJson(1)));
+        heartbeat(credential, heartbeatBodyWithMetrics("2026-12-21T10:00:00", routesJson(1)));
+        heartbeat(credential, heartbeatBodyWithMetrics("2026-12-21T10:01:00", routesJson(1)));
+
+        assertThat(jdbc.queryForObject("select count(*) from platform_instance_sample", Long.class)).isEqualTo(2L);
+    }
+
+    @Test
+    void heartbeatWithoutMetricsStoresNoSampleAndKeepsTheReportIntervalEmpty() throws Exception {
+        String credential = register("Instituto Norte", "https://norte.example.org");
+
+        heartbeat(credential, HEARTBEAT_BODY);
+
+        assertThat(jdbc.queryForObject("select count(*) from platform_instance_sample", Long.class)).isZero();
+        assertThat(jdbc.queryForObject("select report_interval_seconds from platform_institute", Integer.class)).isNull();
+        assertThat(jdbc.queryForObject("select count(*) from platform_institute_module", Long.class)).isEqualTo(2L);
+    }
+
+    @Test
+    void heartbeatWithARouteOutsideTheAllowedCharactersIsRejectedAndStoresNothing() throws Exception {
+        String credential = register("Instituto Norte", "https://norte.example.org");
+        String route = "{\"method\":\"GET\",\"route\":\"/students?name=Ana\",\"count\":1}";
+
+        postHeartbeat(credential, heartbeatBodyWithMetrics("2026-12-21T10:00:00", "[" + route + "]")).andExpect(status().isBadRequest());
+
+        assertThat(jdbc.queryForObject("select count(*) from platform_instance_sample", Long.class)).isZero();
+    }
+
+    @Test
+    void heartbeatWithMoreThanTwentyRoutesIsRejected() throws Exception {
+        String credential = register("Instituto Norte", "https://norte.example.org");
+
+        postHeartbeat(credential, heartbeatBodyWithMetrics("2026-12-21T10:00:00", routesJson(21))).andExpect(status().isBadRequest());
+        postHeartbeat(credential, heartbeatBodyWithMetrics("2026-12-21T10:00:00", routesJson(20))).andExpect(status().isOk());
+    }
+
+    @Test
+    void heartbeatWithAnUnknownHttpMethodOrAnOutOfRangeIntervalOrPercentIsRejected() throws Exception {
+        String credential = register("Instituto Norte", "https://norte.example.org");
+        String badMethod = "[{\"method\":\"TRACE\",\"route\":\"/a\",\"count\":1}]";
+
+        postHeartbeat(credential, heartbeatBodyWithMetrics("2026-12-21T10:00:00", badMethod)).andExpect(status().isBadRequest());
+        postHeartbeat(credential, heartbeatBodyWithMetrics("2026-12-21T10:00:00", routesJson(1)).replace("\"intervalSeconds\":60", "\"intervalSeconds\":5"))
+                .andExpect(status().isBadRequest());
+        postHeartbeat(credential, heartbeatBodyWithMetrics("2026-12-21T10:00:00", routesJson(1)).replace("\"cpuPercent\":23.4", "\"cpuPercent\":101"))
+                .andExpect(status().isBadRequest());
+        postHeartbeat(credential, heartbeatBodyWithMetrics("2026-12-21T10:00:00", routesJson(1)).replace("\"status5xx\":2", "\"status5xx\":-1"))
+                .andExpect(status().isBadRequest());
+    }
+
+    private String routesJson(int routes) {
+        return IntStream.rangeClosed(1, routes)
+                .mapToObj(index -> "{\"method\":\"GET\",\"route\":\"/students/{id}/" + index + "\",\"count\":96,\"errors4xx\":3,\"errors5xx\":0,\"p95Ms\":180}")
+                .collect(Collectors.joining(",", "[", "]"));
+    }
+
+    private String heartbeatBodyWithMetrics(String sampledAt, String topRoutes) {
+        return """
+                {"appVersion":"2026.12.1","intervalSeconds":60,"modules":[],"metrics":{"sampledAt":"%s","windowSeconds":60,"partial":false,
+                "host":{"cpuPercent":23.4,"load1":0.7,"memTotalBytes":17179869184,"memAvailableBytes":9663676416,"diskTotalBytes":512110190592,"diskFreeBytes":301989888000,"uptimeSeconds":1209600},
+                "jvm":{"heapUsedBytes":402653184,"heapMaxBytes":805306368,"processCpuPercent":4.1,"uptimeSeconds":86400},
+                "http":{"total":412,"status2xx":380,"status3xx":6,"status4xx":24,"status5xx":2,"p50Ms":18,"p95Ms":240,"p99Ms":610,
+                  "topRoutes":%s,"topErrorCodes":[{"status":404,"code":"STUDENT_NOT_FOUND","count":7}]},
+                "database":{"poolActive":3,"poolMax":20,"poolPending":0,"sizeBytes":734003200,"connections":9,"maxConnections":100,"longestQueryMs":120,
+                  "backup":{"lastSuccessAt":"2026-12-21T03:12:00","lastRunOk":true},"lastMigration":635},
+                "app":{"outboxOldestSeconds":0,"deadLetters":0,"jobsStale":0,"jobsStaleCritical":0,"jobsFailing":1,"circuitsOpen":0}}}
+                """.formatted(sampledAt, topRoutes);
+    }
+
+    private ResultActions postHeartbeat(String credential, String body) throws Exception {
+        return mockMvc.perform(post("/platform-sync/heartbeat").header(CREDENTIAL_HEADER, credential)
+                .contentType(MediaType.APPLICATION_JSON).content(body));
     }
 
     private String register(String name, String webAddress) throws Exception {

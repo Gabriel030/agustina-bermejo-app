@@ -4,7 +4,7 @@ section: first-day
 roles: [alumno, docente, preceptor, administrativo, subdirector, director, platform_admin]
 status: publicado
 screens: ["inicio"]
-last_review: 2026-12-11
+last_review: 2026-12-21
 ---
 
 ## Para qué sirve
@@ -50,15 +50,15 @@ Todos los roles: Alumno, Docente, Preceptor, Administrativo, Subdirector, Direct
 
 **Menú por rol**
 
-- Alumno: Inicio, Calendario, Mis cursos, Mis carreras, Mis certificados, Pagos, Oferta académica y Reuniones informativas.
-- Docente: Inicio, Mis comisiones, Tomar asistencia y Mesas de examen.
-- Preceptor: Inicio, Alumnos, Solicitudes de ingreso, Listas de espera, Oferta académica, Mesas de examen, Solicitudes de asistencia y Períodos.
-- Administrativo: Inicio, y los grupos Personas (Alumnos, Personal, Comunicaciones, Invitaciones), Inscripciones (Solicitudes de ingreso, Listas de espera), Académico, Facturación y Aprobaciones.
-- Subdirector: lo mismo que Administrativo, sin «Emitir por excepción», y con «Roles y permisos».
-- Director: Inicio, y los grupos Personas, Admisión, Académico, Facturación, Titulación, Instituto (Ajustes del instituto, WhatsApp, Importación inicial, Backups, Auditoría, Roles y permisos) y Aprobaciones.
+- Alumno: Inicio; «Mis estudios» con Calendario, Mis comisiones y notas, Mis carreras y notas, Mesas de examen (finales) y Mis certificados; Pagos, Carreras y cursos disponibles y Reuniones informativas.
+- Docente: Inicio, Mis comisiones, Tomar asistencia y Mesas de examen (finales).
+- Preceptor: Inicio, Alumnos, y los grupos Ingreso (solicitudes, listas de espera, reuniones informativas e interesados), Cursada (Solicitudes de asistencia, Alumnos en riesgo, Mesas de examen (finales)) y Oferta y calendario (Ciclos y comisiones, Aulas, Períodos).
+- Administrativo: Inicio, y los grupos Personas, Ingreso, Cursada, Cobranza, Oferta y calendario (Carreras y materias, Aulas, Períodos, Feriados) y Títulos, más Aprobaciones.
+- Subdirector: lo mismo que Administrativo, sin «Cobertura de preceptores» ni «Constancia por excepción de deuda», con «Riesgo combinado» y con «Roles y permisos» como enlace suelto.
+- Director: Inicio, y los grupos Personas (con «Importar alumnos»), Ingreso, Cursada, Cobranza, Oferta y calendario, Títulos e Instituto (Ajustes del instituto, WhatsApp, Configuración de asistencia, Roles y permisos, Backups y Auditoría), más Aprobaciones.
 - Admin de plataforma: Módulos, Primer director, Auditoría y Backups.
 
-Las pantallas de Facturación aparecen solo si el módulo de facturación está activo. La cobranza está pendiente de rediseño y se explica aparte.
+Las pantallas de Cobranza aparecen solo si el módulo de facturación está activo. La cobranza está pendiente de rediseño y se explica aparte.
 
 ## Qué pasa después
 
