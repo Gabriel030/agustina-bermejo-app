@@ -13484,7 +13484,7 @@
             "x-extensible-enum" : [ "DIRECT", "REVIEW" ]
           },
           "issuedTotal" : {
-            "description" : "Suma de los comprobantes emitidos por la corrida; null si no emitió o si emitió en más de una moneda",
+            "description" : "Suma bruta (sin notas de crédito) de los comprobantes emitidos por los ítems de la corrida; null si no emitió o si emitió en más de una moneda",
             "oneOf" : [ {
               "$ref" : "#/components/schemas/Money"
             }, {

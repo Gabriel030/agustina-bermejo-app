@@ -115,7 +115,6 @@ class MonthlyInvoiceRunApiTest extends AbstractInvoiceSequenceScenarioTest {
         Long itemId = insertItem(runId, enrollment, "FAILED", 1);
         today(date(2026, 10, 4));
         manualRetryUseCase.retryMonthlyInvoiceRunItemManually(runId, itemId);
-        jdbcTemplate.update("update invoice set monthly_invoice_run_id = ? where id in (select unnest(invoice_ids) from monthly_invoice_run_item where id = ?)", runId, itemId);
 
         MonthlyInvoiceRunResponse run = queryUseCase.findMonthlyInvoiceRun(runId);
 

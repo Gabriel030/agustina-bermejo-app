@@ -11,10 +11,12 @@ import java.util.List;
 public interface MonthlyInvoiceRunIssuedTotalRepository extends Repository<Invoice, Long> {
 
     @Query(value = """
-            select monthly_invoice_run_id as runId, total_currency as currency, sum(total) as total
-            from invoice
-            where monthly_invoice_run_id in (:runIds) and document_status = 'ISSUED'
-            group by monthly_invoice_run_id, total_currency
+            select item.run_id as runId, invoice.total_currency as currency, sum(invoice.total) as total
+            from (select distinct monthly_invoice_run_id as run_id, unnest(invoice_ids) as invoice_id
+                  from monthly_invoice_run_item where monthly_invoice_run_id in (:runIds)) item
+            join invoice on invoice.id = item.invoice_id
+            where invoice.document_status = 'ISSUED' and invoice.document_type = 'INVOICE'
+            group by item.run_id, invoice.total_currency
             """, nativeQuery = true)
     List<MonthlyInvoiceRunIssuedTotalRow> sumIssuedTotalsByRunIds(@Param("runIds") Collection<Long> runIds);
 }

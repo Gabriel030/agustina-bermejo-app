@@ -6,7 +6,6 @@ import com.red_escuela.backend.billing.run.domain.MonthlyInvoiceRunItemResult;
 import com.red_escuela.backend.billing.run.domain.MonthlyInvoiceRunMode;
 import com.red_escuela.backend.billing.run.domain.MonthlyInvoiceRunStatus;
 import com.red_escuela.backend.billing.run.domain.MonthlyInvoiceRunTrigger;
-
 import com.red_escuela.backend.shared.domain.Money;
 import io.swagger.v3.oas.annotations.media.Schema;
 
@@ -17,7 +16,7 @@ import java.util.Map;
 public record MonthlyInvoiceRunResponse(Long id, LocalDate period, MonthlyInvoiceRunMode mode, MonthlyInvoiceIssuanceMode issuanceMode, LocalDate businessDate,
                                         LocalDate pricingDate, MonthlyInvoiceRunStatus status, MonthlyInvoiceRunTrigger trigger, String failureCode, LocalDateTime startedAt,
                                         LocalDateTime finishedAt, MonthlyInvoiceRunItemCountersResponse counters,
-                                        @Schema(description = "Suma de los comprobantes emitidos por la corrida; null si no emitió o si emitió en más de una moneda", nullable = true, requiredMode = Schema.RequiredMode.NOT_REQUIRED) Money issuedTotal) {
+                                        @Schema(description = "Suma bruta (sin notas de crédito) de los comprobantes emitidos por los ítems de la corrida; null si no emitió o si emitió en más de una moneda", nullable = true, requiredMode = Schema.RequiredMode.NOT_REQUIRED) Money issuedTotal) {
 
     public static MonthlyInvoiceRunResponse of(MonthlyInvoiceRun run, Map<MonthlyInvoiceRunItemResult, Long> countByResult) {
         return of(run, countByResult, null);

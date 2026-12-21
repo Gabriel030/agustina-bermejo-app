@@ -12,11 +12,12 @@ import com.red_escuela.backend.billing.run.repository.MonthlyInvoiceRunItemRepos
 import com.red_escuela.backend.billing.run.repository.MonthlyInvoiceRunIssuedTotalRepository;
 import com.red_escuela.backend.billing.run.repository.MonthlyInvoiceRunIssuedTotalRow;
 import com.red_escuela.backend.billing.run.repository.MonthlyInvoiceRunItemResultCount;
+import com.red_escuela.backend.billing.run.repository.MonthlyInvoiceRunRepository;
 import com.red_escuela.backend.shared.domain.Currency;
 import com.red_escuela.backend.shared.domain.Money;
-import com.red_escuela.backend.billing.run.repository.MonthlyInvoiceRunRepository;
 import java.time.YearMonth;
 import java.util.EnumMap;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -78,7 +79,7 @@ public class MonthlyInvoiceRunReader {
         }
         Map<Long, List<MonthlyInvoiceRunIssuedTotalRow>> rowsByRun = issuedTotalRepository.sumIssuedTotalsByRunIds(runs.stream().map(MonthlyInvoiceRun::getId).toList()).stream()
                 .collect(Collectors.groupingBy(MonthlyInvoiceRunIssuedTotalRow::getRunId));
-        Map<Long, Money> totals = new java.util.HashMap<>();
+        Map<Long, Money> totals = new HashMap<>();
         rowsByRun.forEach((runId, rows) -> {
             if (rows.size() == 1) {
                 totals.put(runId, Money.of(rows.get(0).getTotal(), Currency.valueOf(rows.get(0).getCurrency())));
