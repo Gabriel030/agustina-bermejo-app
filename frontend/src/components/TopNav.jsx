@@ -9,6 +9,7 @@ import { MENU_ROW, MenuLink, TOP_NAV_BUTTON, TOP_NAV_BUTTON_ACTIVE, TopNavMenu }
 import { TopNavGridPanel } from '@/components/TopNavGridPanel';
 import { TopNavCatalogPanel } from '@/features/enrollment';
 import { NotificationBell } from '@/features/notifications';
+import { usePrimerosPasos } from '@/features/onboarding';
 import { PeopleSearch } from '@/features/people-search';
 import { CircleHelp } from 'lucide-react';
 import { canReadHelp } from '@/lib/helpAccess';
@@ -72,6 +73,7 @@ function CatalogMenu({ entry, pathname, menus }) {
 
 function HelpMenu({ menus }) {
   const { roleBase } = useActiveRole();
+  const primerosPasos = usePrimerosPasos();
   if (!canReadHelp(roleBase)) return null;
   return (
     <TopNavMenu
@@ -88,6 +90,19 @@ function HelpMenu({ menus }) {
         </>
       }
     >
+      {primerosPasos.canOpen && (
+        <Button
+          type="button"
+          variant="ghost"
+          onClick={() => {
+            menus.close();
+            primerosPasos.open();
+          }}
+          className={cn(MENU_ROW, 'h-auto w-full justify-start')}
+        >
+          Primeros pasos
+        </Button>
+      )}
       <Link to="/ayuda" onClick={menus.close} className={MENU_ROW}>
         Manual de ayuda
       </Link>
