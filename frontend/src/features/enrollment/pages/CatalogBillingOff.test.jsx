@@ -19,6 +19,7 @@ function modulesWithBilling(mode) {
       paymentMethods: [],
       billingNotifications: { enabled: false },
       externalBilling: { enabled: false },
+      crm: { enabled: true },
     }),
   );
 }

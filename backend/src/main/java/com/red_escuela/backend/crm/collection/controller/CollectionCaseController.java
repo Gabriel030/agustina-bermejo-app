@@ -43,7 +43,7 @@ import org.springframework.web.bind.annotation.RestController;
 import java.util.List;
 
 @RestController
-@RequiresModule(RequiresModule.BILLING)
+@RequiresModule(RequiresModule.CRM_COLLECTION)
 @RequestMapping("/collection-cases")
 public class CollectionCaseController {
 
