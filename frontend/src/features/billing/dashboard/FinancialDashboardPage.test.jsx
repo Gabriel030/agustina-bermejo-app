@@ -211,6 +211,22 @@ async function openIssuingTab() {
 }
 
 describe('FinancialDashboardPage', () => {
+  it('opens the Proyección tab with the forecast of the chosen currency and leaves the metric panels out', async () => {
+    install();
+    let forecastQuery = '';
+    server.events.on('request:start', ({ request }) => {
+      if (request.url.includes('/billing/forecast')) forecastQuery = new URL(request.url).search;
+    });
+    renderWithProviders(<FinancialDashboardPage />, { route: '/director/financiero' });
+
+    await userEvent.click(await screen.findByRole('tab', { name: 'Proyección' }));
+
+    expect(await screen.findByText('Es un techo.')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Ingresos por mes' })).toBeInTheDocument();
+    expect(forecastQuery).toContain('currency=ARS');
+    server.events.removeAllListeners();
+  });
+
   it('e31 requests the financial dashboard only once on mount', async () => {
     install();
     let dashboardRequests = 0;

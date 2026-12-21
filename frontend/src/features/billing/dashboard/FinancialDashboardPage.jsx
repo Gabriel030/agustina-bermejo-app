@@ -23,6 +23,7 @@ import { CollectionsBarPanel } from './CollectionsBarPanel';
 import { MonthKpis, TodayKpis } from './KpiBlocks';
 import { ALL_SCOPE, OfferCombobox } from './OfferCombobox';
 import { MetricPanel } from './MetricPanel';
+import { ProjectionTab } from './projection/ProjectionTab';
 
 const ALL_TYPES = 'ALL';
 const INVOICE_TYPE_OPTIONS = [
@@ -266,6 +267,7 @@ export function FinancialDashboardPage() {
         </TabsList>
         {DASHBOARD_TABS.map((tab) => (
           <TabsContent key={tab.value} value={tab.value} className="mt-6">
+            {tab.value === 'PROJECTION' && <ProjectionTab filters={filters} />}
             {tab.value === 'COLLECTIONS' && (
               <div className="mb-6 grid grid-cols-1 gap-6 xl:grid-cols-2">
                 {COLLECTIONS_BAR_PANELS.map((panel) => (
@@ -273,11 +275,13 @@ export function FinancialDashboardPage() {
                 ))}
               </div>
             )}
-            <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
-              {FINANCIAL_PANELS.filter((panel) => panel.tab === tab.value).map((panel) => (
-                <MetricPanel key={panel.id} panel={panel} filters={filters} month={month} />
-              ))}
-            </div>
+            {tab.value !== 'PROJECTION' && (
+              <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
+                {FINANCIAL_PANELS.filter((panel) => panel.tab === tab.value).map((panel) => (
+                  <MetricPanel key={panel.id} panel={panel} filters={filters} month={month} />
+                ))}
+              </div>
+            )}
           </TabsContent>
         ))}
       </Tabs>
