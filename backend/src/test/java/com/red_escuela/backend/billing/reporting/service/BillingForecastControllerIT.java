@@ -68,6 +68,27 @@ class BillingForecastControllerIT extends AbstractMonthlyMetricsIT {
     }
 
     @Test
+    void courseScopeLeavesOutThePendingInvoicesOfOtherOffers() throws Exception {
+        LocalDate today = ApplicationTime.today();
+        YearMonth currentMonth = YearMonth.from(today);
+        LocalDate nextMonthDue = currentMonth.plusMonths(1).atDay(10);
+        Long courseInvoice = seedInvoice(arsAccountId, Currency.ARS, InvoiceType.MONTHLY_INSTALLMENT, InvoiceIssuingReason.MONTHLY_RUN, today,
+                nextMonthDue, "PENDING", "400.00", "0.00", null);
+        Long courseId = seedCourseEnrollmentOn(courseInvoice, Currency.ARS);
+        Long programInvoice = seedInvoice(arsAccountId, Currency.ARS, InvoiceType.MONTHLY_INSTALLMENT, InvoiceIssuingReason.MONTHLY_RUN, today,
+                nextMonthDue, "PENDING", "700.00", "0.00", null);
+        Long programId = seedProgramEnrollmentOn(programInvoice, Currency.ARS);
+        jdbc.update("update course_enrollment set status = 'APPROVED' where course_id = ?", courseId);
+        jdbc.update("update program_enrollment set status = 'COMPLETED', completion_date = current_date where program_id = ?", programId);
+
+        mockMvc.perform(get("/billing/forecast?months=2&currency=ARS&courseId=" + courseId).header("Authorization", "Bearer " + directorToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.layers.issued[0].amount.amount").value("0.00"))
+                .andExpect(jsonPath("$.layers.issued[1].amount.amount").value("400.00"))
+                .andExpect(jsonPath("$.total.amount").value("400.00"));
+    }
+
+    @Test
     void invalidHorizonsScopesAndAssumptionsAreRejectedWithTheirCodes() throws Exception {
         for (String query : List.of("months=0&currency=ARS", "months=25&currency=ARS", "programId=1&courseId=1&currency=ARS")) {
             mockMvc.perform(get("/billing/forecast?" + query).header("Authorization", "Bearer " + directorToken))
