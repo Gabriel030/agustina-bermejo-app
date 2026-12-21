@@ -38,7 +38,7 @@ describe('short role layouts', () => {
   it('shows the teacher entries with the home as plain links in the top bar', () => {
     renderLayout(DocenteLayout, 'DOCENTE', '/docente/inicio');
 
-    expect(barLinks()).toEqual(['Inicio', 'Mis comisiones', 'Tomar asistencia', 'Mesas de examen']);
+    expect(barLinks()).toEqual(['Inicio', 'Calendario', 'Mis comisiones', 'Tomar asistencia', 'Mesas de examen']);
   });
 
   it('shows the preceptor enrollment entries under one Inscripciones group in the top bar', async () => {
@@ -47,13 +47,13 @@ describe('short role layouts', () => {
     await screen.findByRole('button', { name: 'CRM' });
     const bar = screen.getByRole('navigation', { name: 'Principal' });
     const labels = [...bar.children].map((node) => (node.matches('a') ? node : node.querySelector('button')).textContent);
-    expect(labels).toEqual(['Inicio', 'Alumnos', 'Inscripciones', 'CRM', 'Académico']);
+    expect(labels).toEqual(['Inicio', 'Calendario', 'Alumnos', 'Inscripciones', 'CRM', 'Académico']);
   });
 
   it('shows the platform admin entries as plain links in the top bar without home', () => {
     renderLayout(PlatformLayout, 'PLATFORM_ADMIN', '/platform_admin/modulos');
 
-    expect(barLinks()).toEqual(['Institutos', 'Módulos', 'Primer director', 'Auditoría', 'Backups']);
+    expect(barLinks()).toEqual(['Institutos', 'Módulos', 'Auditoría', 'Backups']);
   });
 
   it.each([

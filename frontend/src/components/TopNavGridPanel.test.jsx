@@ -37,7 +37,7 @@ describe('TopNavGridPanel', () => {
 
     await openPanel(user);
 
-    expect(row('Oferta y períodos')).toHaveTextContent('(4)');
+    expect(row('Oferta y períodos')).toHaveTextContent('(5)');
     expect(row('Cursada')).toHaveTextContent('(4)');
     expect(screen.queryByRole('button', { name: /Egresos y certificados/ })).not.toBeInTheDocument();
     expect(screen.getByText('Elegí un grupo para ver sus pantallas.')).toBeInTheDocument();

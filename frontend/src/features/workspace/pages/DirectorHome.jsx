@@ -2,7 +2,7 @@ import { PageContainer } from '@/components/PageContainer';
 import { PageTitle } from '@/components/PageTitle';
 import { Stagger } from '@/components/Stagger';
 import { LoadErrorState } from '@/components/LoadErrorState';
-import { MissingHolidaysNotice } from '@/features/academic-structure/components/MissingHolidaysNotice';
+import { MissingHolidaysNotice } from '@/features/academic-structure';
 import { useAuth } from '@/context/AuthContext';
 import { SummaryStatCard } from '@/features/workspace/components/SummaryStatCard';
 import { InstituteStatusCard } from '@/features/workspace/components/InstituteStatusCard';
