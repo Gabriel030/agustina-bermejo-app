@@ -103,6 +103,66 @@ class PlatformInstitutePanelIT extends AbstractIntegrationTest {
     }
 
     @Test
+    void registrationWithoutEnvironmentIsListedAsProductionWithoutHostLabel() throws Exception {
+        register("Instituto Norte", "https://norte.example.org");
+
+        mockMvc.perform(get("/platform/institutes").header("Authorization", "Bearer " + adminToken))
+                .andExpect(jsonPath("$[0].environment").value("PROD"))
+                .andExpect(jsonPath("$[0].hostLabel").doesNotExist());
+    }
+
+    @Test
+    void sameNameInAnotherEnvironmentIsRegisteredAsASeparateInstallationWithItsOwnCredential() throws Exception {
+        String productionCredential = register("Instituto Norte", "https://norte.example.org");
+
+        String developmentCredential = registerIn("Instituto Norte", "http://100.120.176.45:8081", "DEV", "pc-servidor");
+
+        assertThat(developmentCredential).isNotEqualTo(productionCredential);
+        mockMvc.perform(get("/platform/institutes").header("Authorization", "Bearer " + adminToken))
+                .andExpect(jsonPath("$.length()").value(2))
+                .andExpect(jsonPath("$[?(@.environment == \"DEV\")].hostLabel").value("pc-servidor"))
+                .andExpect(jsonPath("$[?(@.environment == \"DEV\")].webAddress").value("http://100.120.176.45:8081"));
+    }
+
+    @Test
+    void duplicatedNameInTheSameEnvironmentIsRejectedIgnoringCase() throws Exception {
+        registerIn("Instituto Norte", "http://100.120.176.45:8081", "DEV", null);
+
+        mockMvc.perform(post("/platform/institutes").header("Authorization", "Bearer " + adminToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"name\":\"INSTITUTO NORTE\",\"webAddress\":\"https://otro.example.org\",\"environment\":\"DEV\"}"))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("INSTITUTE_ALREADY_REGISTERED"));
+    }
+
+    @Test
+    void listFilteredByEnvironmentReturnsOnlyThatEnvironment() throws Exception {
+        register("Instituto Norte", "https://norte.example.org");
+        registerIn("Instituto Norte", "http://100.120.176.45:8081", "DEV", "pc-servidor");
+
+        mockMvc.perform(get("/platform/institutes").param("environment", "DEV").header("Authorization", "Bearer " + adminToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(1))
+                .andExpect(jsonPath("$[0].environment").value("DEV"));
+    }
+
+    @Test
+    void registrationRejectsAnUnknownEnvironment() throws Exception {
+        mockMvc.perform(post("/platform/institutes").header("Authorization", "Bearer " + adminToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"name\":\"Instituto Sur\",\"webAddress\":\"https://sur.example.org\",\"environment\":\"QA\"}"))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void registrationRejectsAHostLabelWithSpacesOrSymbols() throws Exception {
+        mockMvc.perform(post("/platform/institutes").header("Authorization", "Bearer " + adminToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"name\":\"Instituto Sur\",\"webAddress\":\"https://sur.example.org\",\"hostLabel\":\"pc servidor!\"}"))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
     void registrationRejectsAnAddressThatIsNotHttp() throws Exception {
         mockMvc.perform(post("/platform/institutes").header("Authorization", "Bearer " + adminToken)
                         .contentType(MediaType.APPLICATION_JSON)
@@ -451,6 +511,16 @@ class PlatformInstitutePanelIT extends AbstractIntegrationTest {
         String body = mockMvc.perform(post("/platform/institutes").header("Authorization", "Bearer " + adminToken)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"name\":\"" + name + "\",\"webAddress\":\"" + webAddress + "\"}"))
+                .andExpect(status().isCreated())
+                .andReturn().getResponse().getContentAsString();
+        return JsonPath.read(body, "$.credential");
+    }
+
+    private String registerIn(String name, String webAddress, String environment, String hostLabel) throws Exception {
+        String hostLabelField = hostLabel == null ? "" : ",\"hostLabel\":\"" + hostLabel + "\"";
+        String body = mockMvc.perform(post("/platform/institutes").header("Authorization", "Bearer " + adminToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"name\":\"" + name + "\",\"webAddress\":\"" + webAddress + "\",\"environment\":\"" + environment + "\"" + hostLabelField + "}"))
                 .andExpect(status().isCreated())
                 .andReturn().getResponse().getContentAsString();
         return JsonPath.read(body, "$.credential");

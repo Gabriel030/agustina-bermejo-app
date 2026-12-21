@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { StatusPill } from '@/components/StatusPill';
-import { CONNECTION_FILTER_OPTIONS, activeModulesText, connectionOf, lastSeenText, pendingText } from '@/features/platform/lib/instituteView';
+import { CONNECTION_FILTER_OPTIONS, activeModulesText, connectionOf, lastSeenText, pendingText, webAddressLine } from '@/features/platform/lib/instituteView';
 
 export function buildInstituteColumns(basePath) {
   return [
@@ -14,7 +14,7 @@ export function buildInstituteColumns(basePath) {
           <Link to={`${basePath}/institutos/${row.original.id}`} className="font-bold text-ink hover:underline">
             {row.original.name}
           </Link>
-          <span className="break-all text-size-12 text-ink-faint">{row.original.webAddress}</span>
+          <span className="break-all text-size-12 text-ink-faint">{webAddressLine(row.original)}</span>
         </div>
       ),
     },

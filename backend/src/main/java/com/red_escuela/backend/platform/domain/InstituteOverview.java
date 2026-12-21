@@ -7,6 +7,8 @@ public record InstituteOverview(
         Long id,
         String name,
         String webAddress,
+        InstituteEnvironment environment,
+        String hostLabel,
         String appVersion,
         LocalDateTime lastSeenAt,
         InstituteConnectionState connectionState,
