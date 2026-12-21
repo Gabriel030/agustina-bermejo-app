@@ -792,6 +792,7 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `REFUND_METHOD_MISMATCH` | no | `RefundMethodMismatchException` | billing |
 | `REFUND_REQUEST_NOT_PENDING` | no | `RefundRequestNotPendingException` | billing |
 | `REGISTRANT_EMAIL_ALREADY_VERIFIED` | no | `RegistrantEmailAlreadyVerifiedException` | enrollment |
+| `REGISTRANT_NOT_PROSPECT` | no | `RegistrantNotProspectException` | enrollment |
 | `REGULAR_CERTIFICATE_ALREADY_ISSUED` | no | `RegularCertificateAlreadyIssuedException` | graduation |
 | `REGULAR_CERTIFICATE_NOT_REVOCABLE` | no | `RegularCertificateNotRevocableException` | graduation |
 | `REGULAR_CERTIFICATE_REQUEST_NOT_PENDING` | no | `RegularCertificateRequestNotPendingException` | graduation |
@@ -1187,6 +1188,7 @@ Se asume idempotentes por contrato HTTP los PUT y DELETE. Los POST y PATCH de ab
 | POST | `/informative-sessions/{id}/cancel` | `InformativeSessionController#cancel` |
 | POST | `/informative-sessions/{id}/register` | `MeInformativeSessionController#register` |
 | POST | `/informative-sessions/{id}/registrants/{registrantId}/email-verification/resend` | `InformativeSessionController#resendEmailVerification` |
+| POST | `/informative-sessions/{id}/registrants/{registrantId}/prospect` | `InformativeSessionController#passToFunnel` |
 | POST | `/institute-settings/notifications/whatsapp/templates` | `WhatsAppTemplateMappingController#createMapping` |
 | POST | `/intermediate-title-certificate-requests/{id}/approve` | `IntermediateTitleCertificateController#approve` |
 | POST | `/intermediate-title-certificate-requests/{id}/reject` | `IntermediateTitleCertificateController#reject` |
