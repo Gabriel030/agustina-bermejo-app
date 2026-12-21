@@ -12293,7 +12293,7 @@
             },
             "maxItems" : 50,
             "minItems" : 0,
-            "type" : "array"
+            "type" : [ "array", "null" ]
           },
           "admins" : {
             "items" : {
@@ -12301,7 +12301,7 @@
             },
             "maxItems" : 100,
             "minItems" : 0,
-            "type" : "array"
+            "type" : [ "array", "null" ]
           },
           "appVersion" : {
             "maxLength" : 60,
@@ -12325,7 +12325,7 @@
             "type" : "array"
           }
         },
-        "required" : [ "adminResults", "admins", "appVersion", "modules", "results" ],
+        "required" : [ "appVersion", "modules", "results" ],
         "type" : "object"
       },
       "InstituteHeartbeatResponse" : {
@@ -20213,7 +20213,11 @@
       "RegisterInstituteRequest" : {
         "properties" : {
           "firstAdmin" : {
-            "$ref" : "#/components/schemas/CreateInstituteAdminRequest"
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/CreateInstituteAdminRequest"
+            }, {
+              "type" : "null"
+            } ]
           },
           "name" : {
             "maxLength" : 150,
@@ -20227,7 +20231,7 @@
             "type" : "string"
           }
         },
-        "required" : [ "firstAdmin", "name", "webAddress" ],
+        "required" : [ "name", "webAddress" ],
         "type" : "object"
       },
       "RegisterProspectContactRequest" : {

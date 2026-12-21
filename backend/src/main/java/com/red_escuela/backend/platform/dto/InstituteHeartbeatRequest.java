@@ -1,6 +1,7 @@
 package com.red_escuela.backend.platform.dto;
 
 import com.red_escuela.backend.platform.domain.InstituteHeartbeat;
+import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
@@ -11,8 +12,8 @@ public record InstituteHeartbeatRequest(
         @Size(max = 60) String appVersion,
         @NotNull @Size(max = 50) List<@Valid @NotNull ReportedModuleRequest> modules,
         @Size(max = 50) List<@Valid @NotNull FeatureChangeOutcomeRequest> results,
-        @Size(max = 100) List<@Valid @NotNull ReportedAdminRequest> admins,
-        @Size(max = 50) List<@Valid @NotNull AdminCommandOutcomeRequest> adminResults) {
+        @Schema(nullable = true, requiredMode = Schema.RequiredMode.NOT_REQUIRED) @Size(max = 100) List<@Valid @NotNull ReportedAdminRequest> admins,
+        @Schema(nullable = true, requiredMode = Schema.RequiredMode.NOT_REQUIRED) @Size(max = 50) List<@Valid @NotNull AdminCommandOutcomeRequest> adminResults) {
 
     public InstituteHeartbeat toDomain() {
         return new InstituteHeartbeat(
