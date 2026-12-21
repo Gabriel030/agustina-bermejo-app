@@ -7,11 +7,11 @@ const solicitudes = { slug: 'solicitudes-de-asistencia', label: 'Solicitudes de 
 const cohortRetention = { slug: 'analitica/retencion-por-cohorte', label: 'Retención por cohorte', icon: UsersRound };
 const combinedRisk = { slug: 'analitica/riesgo-combinado', label: 'Riesgo combinado', icon: Siren };
 const atRiskAttendance = { slug: 'asistencia/en-riesgo', label: 'Alumnos en riesgo', icon: TriangleAlert };
-const aulas = { slug: 'aulas', label: 'Aulas', icon: DoorOpen };
-const periodos = { slug: 'periodos', label: 'Períodos', icon: CalendarRange };
 const calendar = { slug: 'calendario', label: 'Calendario', icon: CalendarDays };
 const holidays = { slug: 'feriados', label: 'Feriados', icon: CalendarDays };
-const academicManagement = { slug: 'gestion-academica', label: 'Gestión académica', icon: BookOpen };
+const aulas = { slug: 'aulas', label: 'Aulas', icon: DoorOpen };
+const periodos = { slug: 'periodos', label: 'Períodos', icon: CalendarRange };
+const academicManagement = { slug: 'gestion-academica', label: 'Carreras y materias', icon: BookOpen };
 const billingItems = [
   { slug: 'facturacion', label: 'Estados de cuenta', icon: Receipt },
   { slug: 'descuentos', label: 'Descuentos', icon: Tag },
@@ -25,18 +25,18 @@ const debtBlock = { slug: 'bloqueo-por-deuda', label: 'Bloqueo por deuda', icon:
 const feeSimulator = { slug: 'simulador-de-cuota', label: 'Simulador de cuota', icon: Calculator };
 const paymentMethods = { slug: 'medios-de-pago', label: 'Medios de pago', icon: Wallet };
 const annualTerms = { slug: 'terminos-del-pago-anual', label: 'Términos del pago anual', icon: ScrollText };
-const financial ={ slug: 'financiero', label: 'Financiero', icon: BarChart2 };
+const financial = { slug: 'financiero', label: 'Balance financiero', icon: BarChart2 };
 const certificates = { slug: 'constancias', label: 'Constancias', icon: FileText };
-const debtExceptionCertificates = { slug: 'constancias-por-excepcion', label: 'Emitir por excepción', icon: FileKey };
+const debtExceptionCertificates = { slug: 'constancias-por-excepcion', label: 'Constancia por excepción de deuda', icon: FileKey };
 const enrollmentApplications = { slug: 'solicitudes-de-ingreso', label: 'Solicitudes de ingreso', icon: UserPlus };
-const shifts = { slug: 'turnos', label: 'Turnos', icon: Clock };
+const shifts = { slug: 'turnos', label: 'Turnos de cursada', icon: Clock };
 const informativeSessionsManagement = { slug: 'reuniones-informativas', label: 'Reuniones informativas', icon: CalendarClock };
 const crmSummary = { slug: 'crm/resumen', label: 'Resumen', icon: BarChart2 };
 const crmBoard = { slug: 'crm/tablero', label: 'Tablero', icon: LayoutGrid };
 const crmProspects = { slug: 'crm/interesados', label: 'Interesados', icon: Contact };
 const crmMyTasks = { slug: 'crm/mis-tareas', label: 'Mis tareas', icon: ListChecks };
 const crmContacts = { slug: 'crm/contactos', label: 'Contactos', icon: MessageSquareText };
-const crmBudget = { slug: 'crm/presupuesto', label: 'Presupuesto', icon: HandCoins };
+const crmBudget = { slug: 'crm/presupuesto', label: 'Presupuesto de descuentos', icon: HandCoins };
 const crmCollection = { slug: 'crm/cobranza', label: 'Cobranza', icon: CircleDollarSign };
 const waitlists = { slug: 'inscripciones/listas-de-espera', label: 'Listas de espera', icon: ListOrdered };
 const graduationVerification = { slug: 'egresos-por-verificar', label: 'Egresos por verificar', icon: ShieldCheck };
@@ -44,15 +44,16 @@ const graduationCertificates = { slug: 'egresos', label: 'Egresos', icon: Gradua
 const certificateTemplate = { slug: 'plantilla-de-certificados', label: 'Plantilla de certificados', icon: FileSignature };
 const graduationSignatories = { slug: 'firmantes', label: 'Firmantes', icon: PenLine };
 const reports = { slug: 'reportes', label: 'Reportes', icon: FileChartColumn };
-const academicOffering = { slug: 'oferta-academica', label: 'Oferta académica', icon: BookMarked };
+const academicOffering = { slug: 'oferta-academica', label: 'Ciclos y comisiones', icon: BookMarked };
 const closures = { slug: 'cierres-de-comision', label: 'Cierres de comisión', icon: FileSignature };
-const preceptorCoverage = { slug: 'preceptores', label: 'Preceptores', icon: UserRoundCheck };
+const examBoards = { slug: 'mesas-de-examen', label: 'Mesas de examen (finales)', icon: FileCheck2 };
+const preceptorCoverage = { slug: 'preceptores', label: 'Cobertura de preceptores', icon: UserRoundCheck };
 const broadcasts = { slug: 'comunicaciones', label: 'Comunicaciones', icon: Megaphone };
-const invitations = { slug: 'invitaciones', label: 'Invitaciones', icon: MailPlus };
+const invitations = { slug: 'invitaciones', label: 'Invitaciones para activar la cuenta', icon: MailPlus };
 const audit = { slug: 'auditoria', label: 'Auditoría', icon: History };
 const permissions = { slug: 'permisos', label: 'Roles y permisos', icon: KeyRound };
 const backups = { slug: 'backups', label: 'Backups', icon: DatabaseBackup };
-const news = { slug: 'novedades', label: 'Novedades', icon: Newspaper };
+const news = { slug: 'novedades', label: 'Novedades para alumnos', icon: Newspaper };
 const approvals = { slug: 'aprobaciones', label: 'Aprobaciones', icon: CheckCircle2 };
 
 const administrativeMenu = [
@@ -69,7 +70,7 @@ const administrativeMenu = [
   crmContacts,
   crmBudget,
   crmCollection,
-  { slug: 'mesas-de-examen', label: 'Mesas de examen', icon: FileCheck2 },
+  examBoards,
   closures,
   invoicing,
   feeSimulator,
@@ -105,11 +106,12 @@ export const ROLE_MENU = {
   alumno: [
     inicio,
     calendar,
-    { slug: 'mis-cursos', label: 'Mis cursos', icon: BookOpen },
-    { slug: 'mis-carreras', label: 'Mis carreras', icon: GraduationCap },
+    { slug: 'mis-cursos', label: 'Mis comisiones y notas', icon: BookOpen },
+    { slug: 'mis-carreras', label: 'Mis carreras y notas', icon: GraduationCap },
+    { to: '/alumno/mis-carreras?tab=mesas-de-examen', label: 'Mesas de examen (finales)', icon: FileCheck2 },
     { slug: 'mis-certificados', label: 'Mis certificados', icon: Award },
     { slug: 'pagos', label: 'Pagos', icon: CreditCard },
-    { to: '/catalogo', label: 'Oferta académica', icon: LayoutGrid },
+    { to: '/catalogo', label: 'Carreras y cursos disponibles', icon: LayoutGrid },
     { slug: 'reuniones-informativas', label: 'Reuniones informativas', icon: Megaphone },
   ],
   docente: [
@@ -117,7 +119,7 @@ export const ROLE_MENU = {
     calendar,
     { slug: 'mis-comisiones', label: 'Mis comisiones', icon: ClipboardList },
     { slug: 'tomar-asistencia', label: 'Tomar asistencia', icon: CalendarCheck },
-    { slug: 'mesas-de-examen', label: 'Mesas de examen', icon: FileCheck2 },
+    examBoards,
   ],
   preceptor: [
     inicio,
@@ -133,7 +135,7 @@ export const ROLE_MENU = {
     crmBudget,
     informativeSessionsManagement,
     academicOffering,
-    { slug: 'mesas-de-examen', label: 'Mesas de examen', icon: FileCheck2 },
+    examBoards,
     solicitudes,
     atRiskAttendance,
     aulas,
@@ -169,7 +171,7 @@ export const ROLE_MENU = {
     graduationSignatories,
     academicManagement,
     { slug: 'esquemas-evaluacion', label: 'Esquemas de evaluación', icon: ClipboardCheck },
-    { slug: 'mesas-de-examen', label: 'Mesas de examen', icon: FileCheck2 },
+    examBoards,
     closures,
     solicitudes,
     atRiskAttendance,
@@ -180,7 +182,7 @@ export const ROLE_MENU = {
     { slug: 'configuracion-de-asistencia', label: 'Configuración de asistencia', icon: ListChecks },
     { slug: 'whatsapp', label: 'WhatsApp', icon: MessageCircle },
     news,
-    { slug: 'importacion-inicial', label: 'Importación inicial', icon: Upload },
+    { slug: 'importacion-inicial', label: 'Importar alumnos', icon: Upload },
     audit,
     permissions,
     backups,
@@ -216,145 +218,202 @@ export function menuItemsFor(role) {
     .map(({ slug, to, label, icon }) => ({ to: to ?? `/${role}/${slug}`, label, icon }));
 }
 
-const administrativeGroups = [
-  { id: 'main', label: null, slugs: ['inicio'] },
-  { id: 'people', label: 'Personas', slugs: ['alumnos', 'personal', 'preceptores', 'invitaciones', 'comunicaciones', 'novedades'] },
-  { id: 'enrollment', label: 'Inscripciones', slugs: ['solicitudes-de-ingreso', 'inscripciones/listas-de-espera'] },
-  {
-    id: 'crm',
-    label: 'CRM',
-    sections: [
-      { id: 'follow-up', label: 'Seguimiento', slugs: ['crm/resumen', 'crm/tablero', 'crm/interesados'] },
-      { id: 'daily', label: 'Trabajo diario', slugs: ['crm/mis-tareas', 'crm/contactos'] },
-      { id: 'discounts', label: 'Descuentos', slugs: ['crm/presupuesto'] },
-      { id: 'students', label: 'Alumnos', slugs: ['crm/cobranza'] },
-    ],
-  },
-  {
-    id: 'academic',
-    label: 'Académico',
-    sections: [
-      { id: 'offering', label: 'Oferta y períodos', slugs: ['gestion-academica', 'aulas', 'periodos', 'feriados', 'calendario'] },
-      { id: 'coursework', label: 'Cursada', slugs: ['mesas-de-examen', 'cierres-de-comision', 'solicitudes-de-asistencia', 'asistencia/en-riesgo'] },
-      { id: 'reports', label: 'Reportes', slugs: ['reportes', 'analitica/retencion-por-cohorte'] },
-    ],
-  },
-  {
-    id: 'billing',
-    label: 'Facturación',
-    slugs: ['facturacion', 'simulador-de-cuota', 'emision-mensual', 'recordatorios-de-pago', 'medios-de-pago', 'precios', 'descuentos', 'financiero', 'aprobaciones'],
-  },
-  {
-    id: 'graduation',
-    label: 'Titulaciones',
-    slugs: ['egresos-por-verificar', 'egresos', 'constancias', 'constancias-por-excepcion', 'plantilla-de-certificados', 'firmantes'],
-  },
+const SECTION_LABELS_MIN_ITEMS = 5;
+
+const administrativeBillingSections = [
+  { id: 'collection', label: 'Cobrar', slugs: ['facturacion', 'emision-mensual', 'recordatorios-de-pago', 'medios-de-pago'] },
+  { id: 'pricing', label: 'Precios y descuentos', slugs: ['simulador-de-cuota', 'precios', 'descuentos'] },
+  { id: 'balance', label: 'Balance', slugs: ['financiero'] },
 ];
 
-const subdirectorReportsExtra = combinedRisk.slug;
-const subdirectorExcluded = [debtExceptionCertificates.slug, preceptorCoverage.slug];
-
-const subdirectorGraduationSection = {
-  id: 'graduation',
-  label: 'Egresos y certificados',
-  slugs: ['egresos-por-verificar', 'egresos', 'plantilla-de-certificados', 'firmantes', 'constancias'],
-};
-
-const subdirectorGroups = [
-  ...administrativeGroups
-    .filter((group) => group.id !== 'graduation')
-    .map((group) => {
-      if (group.sections) {
-        const sections = group.sections.map((section) => ({
-          ...section,
-          slugs: section.slugs.filter((slug) => !subdirectorExcluded.includes(slug)).flatMap((slug) => (slug === cohortRetention.slug ? [slug, subdirectorReportsExtra] : [slug])),
-        }));
-        if (group.id !== 'academic') return { ...group, sections };
-        const reportsIndex = sections.findIndex((section) => section.id === 'reports');
-        return { ...group, sections: [...sections.slice(0, reportsIndex), subdirectorGraduationSection, ...sections.slice(reportsIndex)] };
-      }
-      const slugs = group.slugs.filter((slug) => !subdirectorExcluded.includes(slug) && (group.id !== 'billing' || slug !== approvals.slug));
-      return { ...group, slugs };
-    }),
-  { id: 'approvals', label: null, slugs: ['aprobaciones'] },
-  { id: 'permissions', label: null, slugs: ['permisos'] },
+const administrativeCourseworkSections = [
+  { id: 'attendance', label: 'Asistencia', slugs: ['solicitudes-de-asistencia', 'asistencia/en-riesgo'] },
+  { id: 'exams', label: 'Exámenes y cierres', slugs: ['mesas-de-examen', 'cierres-de-comision'] },
+  { id: 'follow-up', label: 'Seguimiento', slugs: ['reportes', 'analitica/retencion-por-cohorte'] },
 ];
 
-const preceptorGroups = [
-  { id: 'main', label: null, slugs: ['inicio', 'calendario', 'alumnos'] },
-  {
-    id: 'enrollment',
-    label: 'Inscripciones',
-    slugs: ['solicitudes-de-ingreso', 'inscripciones/listas-de-espera', 'reuniones-informativas'],
-  },
-  {
-    id: 'crm',
-    label: 'CRM',
-    sections: [
-      { id: 'follow-up', label: 'Seguimiento', slugs: ['crm/resumen', 'crm/tablero', 'crm/interesados'] },
-      { id: 'daily', label: 'Trabajo diario', slugs: ['crm/mis-tareas', 'crm/contactos'] },
-      { id: 'discounts', label: 'Descuentos', slugs: ['crm/presupuesto'] },
-    ],
-  },
-  {
-    id: 'academic',
-    label: 'Académico',
-    sections: [
-      { id: 'offering', label: 'Oferta y períodos', slugs: ['oferta-academica', 'aulas', 'periodos'] },
-      { id: 'coursework', label: 'Cursada', slugs: ['mesas-de-examen', 'solicitudes-de-asistencia', 'asistencia/en-riesgo'] },
-    ],
-  },
+const administrativeIntakeSections = [
+  { id: 'requests', label: 'Solicitudes y espera', slugs: ['solicitudes-de-ingreso', 'inscripciones/listas-de-espera'] },
+  { id: 'crm', label: 'Interesados (CRM)', slugs: ['crm/mis-tareas', 'crm/interesados', 'crm/resumen', 'crm/tablero', 'crm/contactos', 'crm/presupuesto', 'crm/cobranza'] },
+];
+
+const administrativeOfferingSections = [
+  { id: 'curriculum', label: 'Qué se dicta', slugs: ['gestion-academica', 'aulas'] },
+  { id: 'calendar', label: 'Calendario', slugs: ['periodos', 'feriados', 'calendario'] },
+];
+
+const administrativeGraduationSections = [
+  { id: 'certificates', label: 'Constancias', slugs: ['constancias', 'constancias-por-excepcion'] },
+  { id: 'graduations', label: 'Egresos', slugs: ['egresos-por-verificar', 'egresos', 'plantilla-de-certificados', 'firmantes'] },
 ];
 
 const MENU_GROUPS = {
-  preceptor: preceptorGroups,
-  administrativo: administrativeGroups,
-  subdirector: subdirectorGroups,
+  preceptor: [
+    { id: 'main', label: null, slugs: ['inicio'] },
+    { id: 'people', label: 'Personas', slugs: ['alumnos'] },
+    {
+      id: 'intake',
+      label: 'Ingreso',
+      sections: [
+        { id: 'requests', label: 'Solicitudes y espera', slugs: ['solicitudes-de-ingreso', 'inscripciones/listas-de-espera', 'reuniones-informativas'] },
+        { id: 'crm', label: 'Interesados (CRM)', slugs: ['crm/mis-tareas', 'crm/interesados', 'crm/resumen', 'crm/tablero', 'crm/contactos', 'crm/presupuesto'] },
+      ],
+    },
+    {
+      id: 'coursework',
+      label: 'Cursada',
+      sections: [
+        { id: 'attendance', label: 'Asistencia', slugs: ['solicitudes-de-asistencia', 'asistencia/en-riesgo'] },
+        { id: 'exams', label: 'Exámenes y cierres', slugs: ['mesas-de-examen'] },
+      ],
+    },
+    {
+      id: 'offering',
+      label: 'Oferta y calendario',
+      sections: [
+        { id: 'curriculum', label: 'Qué se dicta', slugs: ['oferta-academica', 'aulas'] },
+        { id: 'calendar', label: 'Calendario', slugs: ['periodos', 'calendario'] },
+      ],
+    },
+  ],
+  administrativo: [
+    { id: 'main', label: null, slugs: ['inicio'] },
+    {
+      id: 'people',
+      label: 'Personas',
+      sections: [
+        { id: 'roster', label: 'Padrón', slugs: ['alumnos', 'invitaciones'] },
+        { id: 'team', label: 'Equipo', slugs: ['personal', 'preceptores'] },
+        { id: 'communication', label: 'Comunicación', slugs: ['comunicaciones', 'novedades'] },
+      ],
+    },
+    { id: 'intake', label: 'Ingreso', sections: administrativeIntakeSections },
+    { id: 'coursework', label: 'Cursada', sections: administrativeCourseworkSections },
+    { id: 'billing', label: 'Cobranza', sections: administrativeBillingSections },
+    { id: 'offering', label: 'Oferta y calendario', sections: administrativeOfferingSections },
+    { id: 'graduation', label: 'Títulos', sections: administrativeGraduationSections },
+    { id: 'approvals', label: null, slugs: ['aprobaciones'] },
+  ],
+  subdirector: [
+    { id: 'main', label: null, slugs: ['inicio'] },
+    {
+      id: 'people',
+      label: 'Personas',
+      sections: [
+        { id: 'roster', label: 'Padrón', slugs: ['alumnos', 'invitaciones'] },
+        { id: 'team', label: 'Equipo', slugs: ['personal'] },
+        { id: 'communication', label: 'Comunicación', slugs: ['comunicaciones', 'novedades'] },
+      ],
+    },
+    { id: 'intake', label: 'Ingreso', sections: administrativeIntakeSections },
+    {
+      id: 'coursework',
+      label: 'Cursada',
+      sections: [
+        ...administrativeCourseworkSections.slice(0, 2),
+        { id: 'follow-up', label: 'Seguimiento', slugs: ['reportes', 'analitica/retencion-por-cohorte', 'analitica/riesgo-combinado'] },
+      ],
+    },
+    { id: 'billing', label: 'Cobranza', sections: administrativeBillingSections },
+    { id: 'offering', label: 'Oferta y calendario', sections: administrativeOfferingSections },
+    {
+      id: 'graduation',
+      label: 'Títulos',
+      sections: [
+        { id: 'certificates', label: 'Constancias', slugs: ['constancias'] },
+        administrativeGraduationSections[1],
+      ],
+    },
+    { id: 'approvals', label: null, slugs: ['aprobaciones'] },
+    { id: 'institute', label: 'Instituto', slugs: ['permisos'] },
+  ],
   alumno: [
     { id: 'main', label: null, slugs: ['inicio'] },
-    { id: 'studies', label: 'Estudios', slugs: ['calendario', 'mis-cursos', 'mis-carreras', 'mis-certificados'] },
+    { id: 'studies', label: 'Mis estudios', slugs: ['calendario', 'mis-cursos', 'mis-carreras', 'mis-carreras?tab=mesas-de-examen', 'mis-certificados'] },
     { id: 'payments', label: null, slugs: ['pagos'] },
     { id: 'catalog', label: null, slugs: ['catalogo'], panel: 'catalog' },
     { id: 'informative-sessions', label: null, slugs: ['reuniones-informativas'] },
   ],
   director: [
     { id: 'main', label: null, slugs: ['inicio'] },
-    { id: 'people', label: 'Personas', slugs: ['alumnos', 'personal', 'preceptores', 'invitaciones'] },
     {
-      id: 'admission',
-      label: 'Admisión',
+      id: 'people',
+      label: 'Personas',
       sections: [
-        { id: 'enrollment', label: 'Inscripciones', slugs: ['inscripciones/listas-de-espera', 'reuniones-informativas'] },
-        { id: 'communication', label: 'Comunicación', slugs: ['comunicaciones'] },
-        { id: 'crm', label: 'CRM', slugs: ['crm/resumen', 'crm/tablero', 'crm/interesados', 'crm/mis-tareas', 'crm/contactos', 'crm/presupuesto', 'crm/cobranza'] },
+        { id: 'roster', label: 'Padrón', slugs: ['alumnos', 'invitaciones', 'importacion-inicial'] },
+        { id: 'team', label: 'Equipo', slugs: ['personal', 'preceptores'] },
+        { id: 'communication', label: 'Comunicación', slugs: ['comunicaciones', 'novedades'] },
       ],
     },
     {
-      id: 'academic',
-      label: 'Académico',
+      id: 'intake',
+      label: 'Ingreso',
       sections: [
-        { id: 'offering', label: 'Oferta', slugs: ['oferta-academica', 'gestion-academica', 'aulas', 'periodos', 'turnos', 'feriados', 'calendario'] },
-        { id: 'evaluation', label: 'Evaluación', slugs: ['esquemas-evaluacion', 'mesas-de-examen', 'cierres-de-comision', 'solicitudes-de-asistencia'] },
-        { id: 'follow-up', label: 'Seguimiento', slugs: ['asistencia/en-riesgo', 'analitica/retencion-por-cohorte', 'analitica/riesgo-combinado', 'reportes'] },
+        { id: 'requests', label: 'Solicitudes y espera', slugs: ['inscripciones/listas-de-espera', 'reuniones-informativas'] },
+        { id: 'crm', label: 'Interesados (CRM)', slugs: ['crm/mis-tareas', 'crm/interesados', 'crm/resumen', 'crm/tablero', 'crm/contactos', 'crm/presupuesto', 'crm/cobranza'] },
+      ],
+    },
+    {
+      id: 'coursework',
+      label: 'Cursada',
+      sections: [
+        { id: 'attendance', label: 'Asistencia', slugs: ['solicitudes-de-asistencia', 'asistencia/en-riesgo'] },
+        { id: 'exams', label: 'Exámenes y cierres', slugs: ['mesas-de-examen', 'cierres-de-comision'] },
+        { id: 'follow-up', label: 'Seguimiento', slugs: ['analitica/retencion-por-cohorte', 'analitica/riesgo-combinado', 'reportes'] },
       ],
     },
     {
       id: 'billing',
-      label: 'Facturación',
+      label: 'Cobranza',
       sections: [
-        { id: 'collection', label: 'Cobranza', slugs: ['facturacion', 'recordatorios-de-pago', 'bloqueo-por-deuda', 'simulador-de-cuota', 'medios-de-pago'] },
-        { id: 'pricing', label: 'Precios', slugs: ['precios', 'descuentos', 'terminos-del-pago-anual'] },
-        { id: 'issuance', label: 'Emisión y balance', slugs: ['emision-mensual', 'financiero'] },
+        { id: 'collection', label: 'Cobrar', slugs: ['facturacion', 'emision-mensual', 'recordatorios-de-pago', 'bloqueo-por-deuda', 'medios-de-pago'] },
+        { id: 'pricing', label: 'Precios y descuentos', slugs: ['simulador-de-cuota', 'precios', 'descuentos', 'terminos-del-pago-anual'] },
+        { id: 'balance', label: 'Balance', slugs: ['financiero'] },
       ],
     },
-    { id: 'graduation', label: 'Titulación', slugs: ['constancias', 'constancias-por-excepcion', 'egresos', 'plantilla-de-certificados', 'firmantes'] },
-    { id: 'institute', label: 'Instituto', slugs: ['ajustes-del-instituto', 'configuracion-de-asistencia', 'whatsapp', 'novedades', 'importacion-inicial', 'backups', 'auditoria', 'permisos'] },
+    {
+      id: 'offering',
+      label: 'Oferta y calendario',
+      sections: [
+        { id: 'curriculum', label: 'Qué se dicta', slugs: ['oferta-academica', 'gestion-academica', 'aulas', 'esquemas-evaluacion'] },
+        { id: 'calendar', label: 'Calendario', slugs: ['periodos', 'turnos', 'feriados', 'calendario'] },
+      ],
+    },
+    {
+      id: 'graduation',
+      label: 'Títulos',
+      sections: [
+        { id: 'certificates', label: 'Constancias', slugs: ['constancias', 'constancias-por-excepcion'] },
+        { id: 'graduations', label: 'Egresos', slugs: ['egresos', 'plantilla-de-certificados', 'firmantes'] },
+      ],
+    },
+    {
+      id: 'institute',
+      label: 'Instituto',
+      sections: [
+        { id: 'settings', label: 'Ajustes', slugs: ['ajustes-del-instituto', 'whatsapp', 'configuracion-de-asistencia', 'permisos'] },
+        { id: 'security', label: 'Seguridad y datos', slugs: ['backups', 'auditoria'] },
+      ],
+    },
     { id: 'approvals', label: null, slugs: ['aprobaciones'] },
   ],
 };
 
 export function menuGroupSlugs(role) {
   return (MENU_GROUPS[role] ?? []).flatMap((group) => group.sections?.flatMap((section) => section.slugs) ?? group.slugs);
+}
+
+function labelOfGroup(group, itemCount) {
+  return itemCount === 1 ? null : group.label;
+}
+
+function groupWithSections(group, pick) {
+  const sections = group.sections
+    .map((section) => ({ id: section.id, label: section.label, items: pick(section.slugs) }))
+    .filter((section) => section.items.length > 0);
+  const items = sections.flatMap((section) => section.items);
+  if (items.length < SECTION_LABELS_MIN_ITEMS) return { id: group.id, label: labelOfGroup(group, items.length), items };
+  return { id: group.id, label: group.label, sections, items };
 }
 
 export function groupMenuItems(role, items) {
@@ -366,14 +425,10 @@ export function groupMenuItems(role, items) {
   return definitions
     .map((group, index) => {
       const pick = (slugs) => slugs.flatMap((slug) => items.filter((item) => slugOf(item) === slug));
+      if (group.sections) return groupWithSections(group, pick);
       const unmapped = index === 0 ? items.filter((item) => !known.has(slugOf(item))) : [];
-      if (group.sections) {
-        const sections = group.sections
-          .map((section) => ({ id: section.id, label: section.label, items: pick(section.slugs) }))
-          .filter((section) => section.items.length > 0);
-        return { id: group.id, label: group.label, sections, items: sections.flatMap((section) => section.items) };
-      }
-      return { id: group.id, label: group.label, panel: group.panel, items: [...pick(group.slugs), ...unmapped] };
+      const groupItems = [...pick(group.slugs), ...unmapped];
+      return { id: group.id, label: labelOfGroup(group, groupItems.length), panel: group.panel, items: groupItems };
     })
     .filter((group) => group.items.length > 0);
 }

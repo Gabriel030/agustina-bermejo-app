@@ -271,28 +271,7 @@ describe('MobileMenu help', () => {
     return user;
   }
 
-  it('rendersAHelpButtonNextToTheHamburgerForStaff', () => {
-    renderHeader();
-
-    const help = screen.getByRole('button', { name: 'Ayuda' });
-    expect(help).toHaveAttribute('aria-haspopup', 'dialog');
-    expect(help).toHaveClass('h-11', 'w-11');
-  });
-
-  it('opensTheHelpDialogWithTheManualAndClosesWithEscapeReturningFocus', async () => {
-    const user = renderHeader();
-
-    await user.click(screen.getByRole('button', { name: 'Ayuda' }));
-    const helpDialog = await screen.findByRole('dialog', { name: 'Ayuda' });
-    expect(within(helpDialog).getByRole('link', { name: 'Manual de ayuda' })).toHaveAttribute('href', '/ayuda');
-
-    await user.keyboard('{Escape}');
-    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
-    expect(screen.getByRole('button', { name: 'Ayuda' })).toHaveFocus();
-  });
-
-  it('hidesTheHelpButtonForStudents', () => {
-    currentUser = { id: 1, nombre: 'Ana', apellido: 'Perez', roles: ['ALUMNO'] };
+  it('keepsTheHamburgerFreeOfTheHelpButton', () => {
     renderHeader();
 
     expect(screen.queryByRole('button', { name: 'Ayuda' })).not.toBeInTheDocument();

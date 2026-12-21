@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { cn } from '@/lib/utils';
 import { Card } from '@/components/Card';
 import { MobileMenu } from '@/components/MobileMenu';
+import { MobileHelpButton } from '@/components/MobileHelpButton';
 import { NotificationBell } from '@/features/notifications';
 import { PeopleSearch } from '@/features/people-search';
 import { ThemeToggle } from '@/components/ThemeToggle';
@@ -30,6 +31,7 @@ export function TopHeader({ titulo, items, groups, className, approvalsTo, showN
             <PeopleSearch iconOnly />
             <ThemeToggle />
             <NotificationBell />
+            <MobileHelpButton hiddenFrom={breakpoint.mobileHidden} />
             {usuario && (
               <Link to="/perfil" className="flex min-h-11 items-center gap-2.5 rounded-control transition-opacity hover:opacity-80">
                 <UserAvatar usuario={usuario} className="h-9 w-9" />

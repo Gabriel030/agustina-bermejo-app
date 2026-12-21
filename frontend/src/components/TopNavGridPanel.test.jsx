@@ -23,7 +23,7 @@ function renderBar({ route = '/administrativo/inicio' } = {}) {
   );
 }
 
-const trigger = () => screen.getByRole('button', { name: 'Académico' });
+const trigger = () => screen.getByRole('button', { name: 'Cursada' });
 const row = (name) => screen.getByRole('button', { name: new RegExp(name) });
 
 async function openPanel(user) {
@@ -37,8 +37,9 @@ describe('TopNavGridPanel', () => {
 
     await openPanel(user);
 
-    expect(row('Oferta y períodos')).toHaveTextContent('(5)');
-    expect(row('Cursada')).toHaveTextContent('(4)');
+    expect(row('Asistencia')).toHaveTextContent('(2)');
+    expect(row('Exámenes y cierres')).toHaveTextContent('(2)');
+    expect(row('Seguimiento')).toHaveTextContent('(2)');
     expect(screen.queryByRole('button', { name: /Egresos y certificados/ })).not.toBeInTheDocument();
     expect(screen.getByText('Elegí un grupo para ver sus pantallas.')).toBeInTheDocument();
   });
@@ -49,13 +50,13 @@ describe('TopNavGridPanel', () => {
     renderBar();
     await openPanel(user);
 
-    await user.hover(row('Cursada'));
+    await user.hover(row('Exámenes y cierres'));
     act(() => vi.advanceTimersByTime(100));
-    expect(screen.queryByRole('link', { name: 'Mesas de examen' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Mesas de examen (finales)' })).not.toBeInTheDocument();
     act(() => vi.advanceTimersByTime(100));
 
-    expect(screen.getByRole('link', { name: 'Mesas de examen' })).toHaveAttribute('href', '/administrativo/mesas-de-examen');
-    expect(screen.queryByRole('link', { name: 'Feriados' })).not.toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Mesas de examen (finales)' })).toHaveAttribute('href', '/administrativo/mesas-de-examen');
+    expect(screen.queryByRole('link', { name: 'Reportes' })).not.toBeInTheDocument();
   });
 
   it('pinsASectionOnClickAndReleasesItOnTheSecondClick', async () => {
@@ -63,13 +64,13 @@ describe('TopNavGridPanel', () => {
     renderBar();
     await openPanel(user);
 
-    await user.click(row('Cursada'));
-    expect(row('Cursada')).toHaveAttribute('aria-pressed', 'true');
+    await user.click(row('Exámenes y cierres'));
+    expect(row('Exámenes y cierres')).toHaveAttribute('aria-pressed', 'true');
     expect(screen.getByText('Fijado')).toBeInTheDocument();
-    expect(screen.getByRole('status')).toHaveTextContent('Pantallas de Cursada. Fijado');
+    expect(screen.getByRole('status')).toHaveTextContent('Pantallas de Exámenes y cierres. Fijado');
 
-    await user.click(row('Cursada'));
-    expect(row('Cursada')).toHaveAttribute('aria-pressed', 'false');
+    await user.click(row('Exámenes y cierres'));
+    expect(row('Exámenes y cierres')).toHaveAttribute('aria-pressed', 'false');
     expect(screen.queryByText('Fijado')).not.toBeInTheDocument();
   });
 
@@ -78,13 +79,13 @@ describe('TopNavGridPanel', () => {
     const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
     renderBar();
     await openPanel(user);
-    await user.click(row('Cursada'));
+    await user.click(row('Exámenes y cierres'));
 
-    await user.hover(row('Oferta y períodos'));
+    await user.hover(row('Seguimiento'));
     act(() => vi.advanceTimersByTime(400));
 
-    expect(screen.getByRole('link', { name: 'Mesas de examen' })).toBeInTheDocument();
-    expect(screen.queryByRole('link', { name: 'Feriados' })).not.toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Mesas de examen (finales)' })).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Reportes' })).not.toBeInTheDocument();
   });
 
   it('movesBetweenRowsAndIntoTheListWithTheKeyboard', async () => {
@@ -93,36 +94,34 @@ describe('TopNavGridPanel', () => {
     trigger().focus();
 
     await user.keyboard('{ArrowDown}');
-    expect(row('Oferta y períodos')).toHaveFocus();
-    expect(screen.getByRole('link', { name: 'Feriados' })).toBeInTheDocument();
+    expect(row('Asistencia')).toHaveFocus();
+    expect(screen.getByRole('link', { name: 'Solicitudes de asistencia' })).toBeInTheDocument();
 
     await user.keyboard('{ArrowDown}');
-    expect(row('Cursada')).toHaveFocus();
+    expect(row('Exámenes y cierres')).toHaveFocus();
     await user.keyboard('{End}');
-    expect(row('Reportes')).toHaveFocus();
+    expect(row('Seguimiento')).toHaveFocus();
     await user.keyboard('{Home}');
-    expect(row('Oferta y períodos')).toHaveFocus();
+    expect(row('Asistencia')).toHaveFocus();
 
     await user.keyboard('{ArrowRight}');
-    expect(screen.getByRole('link', { name: 'Gestión académica' })).toHaveFocus();
+    expect(screen.getByRole('link', { name: 'Solicitudes de asistencia' })).toHaveFocus();
     await user.keyboard('{ArrowDown}');
-    expect(screen.getByRole('link', { name: 'Aulas' })).toHaveFocus();
-    await user.keyboard('{ArrowDown}');
-    expect(screen.getByRole('link', { name: 'Períodos' })).toHaveFocus();
+    expect(screen.getByRole('link', { name: 'Alumnos en riesgo' })).toHaveFocus();
     await user.keyboard('{ArrowLeft}');
-    expect(row('Oferta y períodos')).toHaveFocus();
+    expect(row('Asistencia')).toHaveFocus();
   });
 
   it('returnsFromTheListToThePinnedRow', async () => {
     const user = userEvent.setup();
     renderBar();
     await openPanel(user);
-    await user.click(row('Cursada'));
+    await user.click(row('Exámenes y cierres'));
 
-    screen.getByRole('link', { name: 'Mesas de examen' }).focus();
+    screen.getByRole('link', { name: 'Mesas de examen (finales)' }).focus();
     await user.keyboard('{ArrowLeft}');
 
-    expect(row('Cursada')).toHaveFocus();
+    expect(row('Exámenes y cierres')).toHaveFocus();
   });
 
   it('closesWithEscapeAndReturnsFocusToTheTrigger', async () => {
@@ -141,32 +140,32 @@ describe('TopNavGridPanel', () => {
     const user = userEvent.setup();
     renderBar();
     await openPanel(user);
-    await user.click(row('Cursada'));
+    await user.click(row('Exámenes y cierres'));
     await user.keyboard('{Escape}');
 
     await openPanel(user);
 
-    expect(row('Cursada')).toHaveAttribute('aria-pressed', 'false');
+    expect(row('Exámenes y cierres')).toHaveAttribute('aria-pressed', 'false');
   });
 
   it('marksTheCurrentScreenInsideItsSectionAndTheTrigger', async () => {
     const user = userEvent.setup();
-    renderBar({ route: '/administrativo/feriados' });
+    renderBar({ route: '/administrativo/mesas-de-examen' });
 
     expect(trigger()).toHaveClass('border-b-(--accent)');
     await openPanel(user);
-    await user.click(row('Oferta y períodos'));
+    await user.click(row('Exámenes y cierres'));
 
-    const holidays = within(screen.getByRole('list', { name: 'Oferta y períodos' })).getByRole('link', { name: 'Feriados' });
-    expect(holidays).toHaveAttribute('aria-current', 'page');
-    expect(holidays).toHaveClass('bg-accent-soft');
+    const exams = within(screen.getByRole('list', { name: 'Exámenes y cierres' })).getByRole('link', { name: 'Mesas de examen (finales)' });
+    expect(exams).toHaveAttribute('aria-current', 'page');
+    expect(exams).toHaveClass('bg-accent-soft');
   });
 
   it('hasNoAxeViolationsWithThePanelOpenAndASectionPinned', async () => {
     const user = userEvent.setup();
     const { container } = renderBar();
     await openPanel(user);
-    await user.click(row('Cursada'));
+    await user.click(row('Exámenes y cierres'));
 
     expect(await axe(container)).toHaveNoViolations();
   });

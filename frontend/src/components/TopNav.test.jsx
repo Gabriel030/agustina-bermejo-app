@@ -7,10 +7,10 @@ import { ThemeProvider } from '@/context/ThemeContext';
 import { TopNav } from '@/components/TopNav';
 import { groupMenuItems, menuItemsFor } from '@/routes/roleMenu';
 
+vi.mock('@/components/UserAvatar', () => ({ UserAvatar: () => null }));
+
 const logout = vi.fn();
 const authState = { roles: ['DIRECTOR'] };
-
-vi.mock('@/components/UserAvatar', () => ({ UserAvatar: () => null }));
 
 vi.mock('@/context/AuthContext', () => ({
   useAuth: () => ({
@@ -35,17 +35,21 @@ function renderTopNav({ role = 'director', route = '/director/inicio', filter = 
   );
 }
 
+function renderPreceptorTopNav() {
+  return renderTopNav({ role: 'preceptor', route: '/preceptor/inicio' });
+}
+
 const trigger = (name) => screen.getByRole('button', { name });
 
 describe('TopNav', () => {
   it('exposesGroupTriggersAsCollapsedPopupButtonsLinkedToTheirPanel', () => {
     renderTopNav();
 
-    const academic = trigger('Académico');
-    expect(academic).toHaveAttribute('aria-expanded', 'false');
-    expect(academic).toHaveAttribute('aria-haspopup', 'true');
-    expect(document.getElementById(academic.getAttribute('aria-controls'))).toBeInTheDocument();
-    expect(screen.queryByRole('link', { name: 'Gestión académica' })).not.toBeInTheDocument();
+    const coursework = trigger('Cursada');
+    expect(coursework).toHaveAttribute('aria-expanded', 'false');
+    expect(coursework).toHaveAttribute('aria-haspopup', 'true');
+    expect(document.getElementById(coursework.getAttribute('aria-controls'))).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Alumnos en riesgo' })).not.toBeInTheDocument();
   });
 
   it('keepsSingleItemsAsPlainLinksOutsideAnyMenu', () => {
@@ -90,50 +94,50 @@ describe('TopNav', () => {
 
   it('opensAndClosesAGroupOnClick', async () => {
     const user = userEvent.setup();
-    renderTopNav();
+    renderPreceptorTopNav();
 
-    await user.click(trigger('Personas'));
-    expect(trigger('Personas')).toHaveAttribute('aria-expanded', 'true');
-    expect(screen.getByRole('link', { name: 'Alumnos' })).toHaveAttribute('href', '/director/alumnos');
+    await user.click(trigger('Cursada'));
+    await waitFor(() => expect(trigger('Cursada')).toHaveAttribute('aria-expanded', 'true'));
+    expect(screen.getByRole('link', { name: 'Solicitudes de asistencia' })).toHaveAttribute('href', '/preceptor/solicitudes-de-asistencia');
 
-    await user.click(trigger('Personas'));
-    await waitFor(() => expect(trigger('Personas')).toHaveAttribute('aria-expanded', 'false'));
+    await user.click(trigger('Cursada'));
+    await waitFor(() => expect(trigger('Cursada')).toHaveAttribute('aria-expanded', 'false'));
   });
 
   it('opensOnHoverAndClosesAfterTheGracePeriod', async () => {
     const user = userEvent.setup();
-    renderTopNav();
+    renderPreceptorTopNav();
 
-    await user.hover(trigger('Personas'));
-    await waitFor(() => expect(trigger('Personas')).toHaveAttribute('aria-expanded', 'true'));
+    await user.hover(trigger('Cursada'));
+    await waitFor(() => expect(trigger('Cursada')).toHaveAttribute('aria-expanded', 'true'));
 
-    await user.unhover(trigger('Personas'));
-    expect(trigger('Personas')).toHaveAttribute('aria-expanded', 'true');
-    await waitFor(() => expect(trigger('Personas')).toHaveAttribute('aria-expanded', 'false'), { timeout: 1500 });
+    await user.unhover(trigger('Cursada'));
+    expect(trigger('Cursada')).toHaveAttribute('aria-expanded', 'true');
+    await waitFor(() => expect(trigger('Cursada')).toHaveAttribute('aria-expanded', 'false'), { timeout: 1500 });
   });
 
   it('staysOpenWhenTheMouseComesBackWithinTheGracePeriod', async () => {
     const user = userEvent.setup();
-    renderTopNav();
+    renderPreceptorTopNav();
 
-    await user.hover(trigger('Personas'));
-    await waitFor(() => expect(trigger('Personas')).toHaveAttribute('aria-expanded', 'true'));
-    await user.unhover(trigger('Personas'));
-    await user.hover(trigger('Personas'));
+    await user.hover(trigger('Cursada'));
+    await waitFor(() => expect(trigger('Cursada')).toHaveAttribute('aria-expanded', 'true'));
+    await user.unhover(trigger('Cursada'));
+    await user.hover(trigger('Cursada'));
     await new Promise((resolve) => setTimeout(resolve, 350));
 
-    expect(trigger('Personas')).toHaveAttribute('aria-expanded', 'true');
+    expect(trigger('Cursada')).toHaveAttribute('aria-expanded', 'true');
   });
 
   it('keepsTheMenuOpenWhenClickingAfterOpeningItWithHover', async () => {
     const user = userEvent.setup();
-    renderTopNav();
+    renderPreceptorTopNav();
 
-    await user.hover(trigger('Personas'));
-    await waitFor(() => expect(trigger('Personas')).toHaveAttribute('aria-expanded', 'true'));
-    await user.click(trigger('Personas'));
+    await user.hover(trigger('Cursada'));
+    await waitFor(() => expect(trigger('Cursada')).toHaveAttribute('aria-expanded', 'true'));
+    await user.click(trigger('Cursada'));
 
-    expect(trigger('Personas')).toHaveAttribute('aria-expanded', 'true');
+    expect(trigger('Cursada')).toHaveAttribute('aria-expanded', 'true');
   });
 
   it.each([
@@ -142,71 +146,71 @@ describe('TopNav', () => {
     ['ArrowDown', '{ArrowDown}'],
   ])('opensWithTheKeyboardUsing%sAndFocusesTheFirstItem', async (_name, keys) => {
     const user = userEvent.setup();
-    renderTopNav();
+    renderPreceptorTopNav();
 
-    trigger('Personas').focus();
+    trigger('Cursada').focus();
     await user.keyboard(keys);
 
-    expect(trigger('Personas')).toHaveAttribute('aria-expanded', 'true');
-    await waitFor(() => expect(screen.getByRole('link', { name: 'Alumnos' })).toHaveFocus());
+    expect(trigger('Cursada')).toHaveAttribute('aria-expanded', 'true');
+    await waitFor(() => expect(screen.getByRole('link', { name: 'Solicitudes de asistencia' })).toHaveFocus());
   });
 
   it('movesFocusBetweenMenuItemsWithArrowKeys', async () => {
     const user = userEvent.setup();
-    renderTopNav();
+    renderPreceptorTopNav();
 
-    trigger('Personas').focus();
+    trigger('Cursada').focus();
     await user.keyboard('{ArrowDown}');
-    await waitFor(() => expect(screen.getByRole('link', { name: 'Alumnos' })).toHaveFocus());
+    await waitFor(() => expect(screen.getByRole('link', { name: 'Solicitudes de asistencia' })).toHaveFocus());
     await user.keyboard('{ArrowDown}');
-    expect(screen.getByRole('link', { name: 'Personal' })).toHaveFocus();
+    expect(screen.getByRole('link', { name: 'Alumnos en riesgo' })).toHaveFocus();
     await user.keyboard('{ArrowUp}{ArrowUp}');
-    expect(screen.getByRole('link', { name: 'Invitaciones' })).toHaveFocus();
+    expect(screen.getByRole('link', { name: 'Mesas de examen (finales)' })).toHaveFocus();
   });
 
   it('closesWithEscapeAndReturnsFocusToTheTrigger', async () => {
     const user = userEvent.setup();
-    renderTopNav();
+    renderPreceptorTopNav();
 
-    trigger('Personas').focus();
+    trigger('Cursada').focus();
     await user.keyboard('{ArrowDown}');
-    await waitFor(() => expect(screen.getByRole('link', { name: 'Alumnos' })).toHaveFocus());
+    await waitFor(() => expect(screen.getByRole('link', { name: 'Solicitudes de asistencia' })).toHaveFocus());
     await user.keyboard('{Escape}');
 
-    expect(trigger('Personas')).toHaveAttribute('aria-expanded', 'false');
-    expect(trigger('Personas')).toHaveFocus();
+    expect(trigger('Cursada')).toHaveAttribute('aria-expanded', 'false');
+    expect(trigger('Cursada')).toHaveFocus();
   });
 
   it('opensOnlyOneMenuAtATime', async () => {
     const user = userEvent.setup();
-    renderTopNav();
+    renderPreceptorTopNav();
 
-    await user.click(trigger('Personas'));
-    await user.click(trigger('Académico'));
+    await user.click(trigger('Cursada'));
+    await user.click(trigger('Oferta y calendario'));
 
-    expect(trigger('Personas')).toHaveAttribute('aria-expanded', 'false');
-    expect(trigger('Académico')).toHaveAttribute('aria-expanded', 'true');
+    expect(trigger('Cursada')).toHaveAttribute('aria-expanded', 'false');
+    expect(trigger('Oferta y calendario')).toHaveAttribute('aria-expanded', 'true');
   });
 
   it('marksTheGroupHoldingTheCurrentRouteAndItsItemInsideTheMenu', async () => {
     const user = userEvent.setup();
     renderTopNav({ route: '/director/gestion-academica' });
 
-    expect(trigger('Académico')).toHaveClass('border-b-(--accent)');
+    expect(trigger('Oferta y calendario')).toHaveClass('border-b-(--accent)');
     expect(trigger('Personas')).not.toHaveClass('border-b-(--accent)');
 
-    await user.click(trigger('Académico'));
-    await user.click(screen.getByRole('button', { name: /Oferta/ }));
-    expect(screen.getByRole('link', { name: 'Gestión académica' })).toHaveAttribute('aria-current', 'page');
-    expect(screen.getByRole('link', { name: 'Gestión académica' })).toHaveClass('bg-accent-soft');
-    expect(screen.getByRole('link', { name: 'Oferta académica' })).not.toHaveAttribute('aria-current');
+    await user.click(trigger('Oferta y calendario'));
+    await user.click(screen.getByRole('button', { name: /Qué se dicta/ }));
+    expect(screen.getByRole('link', { name: 'Carreras y materias' })).toHaveAttribute('aria-current', 'page');
+    expect(screen.getByRole('link', { name: 'Carreras y materias' })).toHaveClass('bg-accent-soft');
+    expect(screen.getByRole('link', { name: 'Ciclos y comisiones' })).not.toHaveAttribute('aria-current');
   });
 
   it('marksASingleLinkAsCurrentWithoutOpeningAnything', () => {
     renderTopNav({ route: '/director/aprobaciones' });
 
     expect(screen.getByRole('link', { name: 'Aprobaciones' })).toHaveAttribute('aria-current', 'page');
-    expect(trigger('Académico')).not.toHaveClass('border-b-(--accent)');
+    expect(trigger('Oferta y calendario')).not.toHaveClass('border-b-(--accent)');
   });
 
   it('showsTheDirectorBarEntriesInOrder', () => {
@@ -214,69 +218,69 @@ describe('TopNav', () => {
 
     const nav = screen.getByRole('navigation', { name: 'Principal' });
     const order = [...nav.children].map((node) => (node.matches('a') ? node : node.querySelector('button')).textContent);
-    expect(order).toEqual(['Inicio', 'Personas', 'Admisión', 'Académico', 'Facturación', 'Titulación', 'Instituto', 'Aprobaciones']);
+    expect(order).toEqual(['Inicio', 'Personas', 'Ingreso', 'Cursada', 'Cobranza', 'Oferta y calendario', 'Títulos', 'Instituto', 'Aprobaciones']);
   });
 
-  it('opensTheDirectorAcademicGridWithThreeSectionsAndFifteenItems', async () => {
+  it('opensTheDirectorCourseworkGridWithThreeSections', async () => {
     const user = userEvent.setup();
     renderTopNav();
 
-    await user.click(trigger('Académico'));
-    const panel = document.getElementById(trigger('Académico').getAttribute('aria-controls'));
+    await user.click(trigger('Cursada'));
+    const panel = document.getElementById(trigger('Cursada').getAttribute('aria-controls'));
     const rows = within(panel).getAllByRole('button', { pressed: false });
-    expect(rows.map((row) => row.textContent)).toEqual(['Oferta(7)', 'Evaluación(4)', 'Seguimiento(4)']);
+    expect(rows.map((row) => row.textContent)).toEqual(['Asistencia(2)', 'Exámenes y cierres(2)', 'Seguimiento(3)']);
     await user.click(within(panel).getByRole('button', { name: /Seguimiento/ }));
-    expect(within(panel).getAllByRole('link').map((link) => link.textContent)).toEqual(['Alumnos en riesgo', 'Retención por cohorte', 'Riesgo combinado', 'Reportes']);
+    expect(within(panel).getAllByRole('link').map((link) => link.textContent)).toEqual(['Retención por cohorte', 'Riesgo combinado', 'Reportes']);
   });
 
-  it('opensTheDirectorAdmissionGridWithEnrollmentCommunicationAndCrm', async () => {
+  it('opensTheDirectorIntakeGridWithRequestsAndCrm', async () => {
     const user = userEvent.setup();
     renderTopNav();
 
-    await user.click(trigger('Admisión'));
-    const panel = document.getElementById(trigger('Admisión').getAttribute('aria-controls'));
+    await user.click(trigger('Ingreso'));
+    const panel = document.getElementById(trigger('Ingreso').getAttribute('aria-controls'));
     const rows = within(panel).getAllByRole('button', { pressed: false });
-    expect(rows.map((row) => row.textContent)).toEqual(['Inscripciones(2)', 'Comunicación(1)', 'CRM(7)']);
+    expect(rows.map((row) => row.textContent)).toEqual(['Solicitudes y espera(2)', 'Interesados (CRM)(7)']);
   });
 
-  it('opensTheDirectorBillingGridWithCollectionPricingAndIssuance', async () => {
+  it('opensTheDirectorBillingGridWithCollectionPricingAndBalance', async () => {
     const user = userEvent.setup();
     renderTopNav();
 
-    await user.click(trigger('Facturación'));
-    const panel = document.getElementById(trigger('Facturación').getAttribute('aria-controls'));
+    await user.click(trigger('Cobranza'));
+    const panel = document.getElementById(trigger('Cobranza').getAttribute('aria-controls'));
     const rows = within(panel).getAllByRole('button', { pressed: false });
-    expect(rows.map((row) => row.textContent)).toEqual(['Cobranza(5)', 'Precios(3)', 'Emisión y balance(2)']);
+    expect(rows.map((row) => row.textContent)).toEqual(['Cobrar(5)', 'Precios y descuentos(4)', 'Balance(1)']);
   });
 
-  it('opensTheDirectorGraduationAndInstituteAsPlainLists', async () => {
+  it('opensTheDirectorTitlesAndInstituteGridsWithTheirSections', async () => {
     const user = userEvent.setup();
     renderTopNav();
 
-    await user.click(trigger('Titulación'));
-    expect(within(screen.getByRole('list', { name: 'Titulación' })).getAllByRole('link').map((node) => node.textContent)).toEqual([
-      'Constancias', 'Emitir por excepción', 'Egresos', 'Plantilla de certificados', 'Firmantes',
-    ]);
+    await user.click(trigger('Títulos'));
+    const titles = document.getElementById(trigger('Títulos').getAttribute('aria-controls'));
+    expect(within(titles).getAllByRole('button', { pressed: false }).map((row) => row.textContent)).toEqual(['Constancias(2)', 'Egresos(3)']);
     await user.click(trigger('Instituto'));
-    expect(within(screen.getByRole('list', { name: 'Instituto' })).getAllByRole('link')).toHaveLength(8);
+    const institute = document.getElementById(trigger('Instituto').getAttribute('aria-controls'));
+    expect(within(institute).getAllByRole('button', { pressed: false }).map((row) => row.textContent)).toEqual(['Ajustes(4)', 'Seguridad y datos(2)']);
   });
 
   it('closesTheMenuWhenAnItemIsChosen', async () => {
     const user = userEvent.setup();
-    renderTopNav();
+    renderPreceptorTopNav();
 
-    await user.click(trigger('Personas'));
-    await user.click(screen.getByRole('link', { name: 'Personal' }));
+    await user.click(trigger('Cursada'));
+    await user.click(screen.getByRole('link', { name: 'Alumnos en riesgo' }));
 
-    expect(trigger('Personas')).toHaveAttribute('aria-expanded', 'false');
+    expect(trigger('Cursada')).toHaveAttribute('aria-expanded', 'false');
   });
 
   it('doesNotRenderItemsTheMenuAccessFilterHid', async () => {
     const user = userEvent.setup();
     renderTopNav({ filter: (item) => !item.to.endsWith('/facturacion') && !item.to.endsWith('/descuentos') });
 
-    await user.click(trigger('Facturación'));
-    expect(screen.queryByRole('button', { name: /Cobranza/ })).toBeInTheDocument();
+    await user.click(trigger('Cobranza'));
+    expect(screen.queryByRole('button', { name: /Cobrar/ })).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: /Precios/ }));
     expect(screen.queryByRole('link', { name: 'Descuentos' })).not.toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Precios' })).toBeInTheDocument();
@@ -297,14 +301,15 @@ describe('TopNav', () => {
 
     const bar = screen.getByRole('navigation', { name: 'Principal' });
     expect(within(bar).getAllByRole('link').map((link) => link.textContent)).toEqual(['Inicio', 'Pagos', 'Reuniones informativas']);
-    expect(within(bar).getAllByRole('button').map((button) => button.textContent)).toEqual(['Estudios', 'Oferta académica']);
+    expect(within(bar).getAllByRole('button').map((button) => button.textContent)).toEqual(['Mis estudios', 'Carreras y cursos disponibles']);
     expect(within(bar).queryByRole('link', { name: 'Catálogo' })).not.toBeInTheDocument();
-    expect(trigger('Oferta académica')).toHaveAttribute('aria-haspopup', 'true');
-    await user.click(trigger('Estudios'));
-    expect(within(screen.getByRole('list', { name: 'Estudios' })).getAllByRole('link').map((link) => link.textContent)).toEqual([
+    expect(trigger('Carreras y cursos disponibles')).toHaveAttribute('aria-haspopup', 'true');
+    await user.click(trigger('Mis estudios'));
+    expect(within(screen.getByRole('list', { name: 'Mis estudios' })).getAllByRole('link').map((link) => link.textContent)).toEqual([
       'Calendario',
-      'Mis cursos',
-      'Mis carreras',
+      'Mis comisiones y notas',
+      'Mis carreras y notas',
+      'Mesas de examen (finales)',
       'Mis certificados',
     ]);
   });
@@ -376,7 +381,7 @@ describe('TopNav', () => {
     const user = userEvent.setup();
     const { container } = renderTopNav({ route: '/director/gestion-academica' });
 
-    await user.click(trigger('Académico'));
+    await user.click(trigger('Oferta y calendario'));
 
     expect(await axe(container)).toHaveNoViolations();
   });
@@ -447,32 +452,32 @@ describe('TopNav', () => {
     it('opensAfter90msOfHoverAndClosesAfter220msOfGrace', async () => {
       vi.useFakeTimers({ shouldAdvanceTime: true });
       const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
-      renderTopNav();
+      renderPreceptorTopNav();
 
-      await user.hover(trigger('Personas'));
+      await user.hover(trigger('Cursada'));
       act(() => vi.advanceTimersByTime(60));
-      expect(trigger('Personas')).toHaveAttribute('aria-expanded', 'false');
+      expect(trigger('Cursada')).toHaveAttribute('aria-expanded', 'false');
       act(() => vi.advanceTimersByTime(60));
-      expect(trigger('Personas')).toHaveAttribute('aria-expanded', 'true');
+      expect(trigger('Cursada')).toHaveAttribute('aria-expanded', 'true');
 
-      await user.unhover(trigger('Personas'));
+      await user.unhover(trigger('Cursada'));
       act(() => vi.advanceTimersByTime(180));
-      expect(trigger('Personas')).toHaveAttribute('aria-expanded', 'true');
+      expect(trigger('Cursada')).toHaveAttribute('aria-expanded', 'true');
       act(() => vi.advanceTimersByTime(80));
-      expect(trigger('Personas')).toHaveAttribute('aria-expanded', 'false');
+      expect(trigger('Cursada')).toHaveAttribute('aria-expanded', 'false');
     });
 
     it('doesNotOpenWhenThePointerLeavesBeforeTheOpenDelay', async () => {
       vi.useFakeTimers({ shouldAdvanceTime: true });
       const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
-      renderTopNav();
+      renderPreceptorTopNav();
 
-      await user.hover(trigger('Personas'));
+      await user.hover(trigger('Cursada'));
       act(() => vi.advanceTimersByTime(20));
-      await user.unhover(trigger('Personas'));
+      await user.unhover(trigger('Cursada'));
       act(() => vi.advanceTimersByTime(500));
 
-      expect(trigger('Personas')).toHaveAttribute('aria-expanded', 'false');
+      expect(trigger('Cursada')).toHaveAttribute('aria-expanded', 'false');
     });
   });
 });

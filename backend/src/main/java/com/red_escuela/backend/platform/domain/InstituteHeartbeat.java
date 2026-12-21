@@ -7,7 +7,9 @@ public record InstituteHeartbeat(
         List<ReportedModule> modules,
         List<FeatureChangeOutcome> results,
         List<ReportedAdmin> admins,
-        List<AdminCommandOutcome> adminResults) {
+        List<AdminCommandOutcome> adminResults,
+        Integer intervalSeconds,
+        InstanceMetricsReport metrics) {
 
     public InstituteHeartbeat {
         modules = List.copyOf(modules);
@@ -17,6 +19,6 @@ public record InstituteHeartbeat(
     }
 
     public InstituteHeartbeat(String appVersion, List<ReportedModule> modules, List<FeatureChangeOutcome> results) {
-        this(appVersion, modules, results, List.of(), List.of());
+        this(appVersion, modules, results, List.of(), List.of(), null, null);
     }
 }

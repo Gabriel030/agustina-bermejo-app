@@ -38,7 +38,7 @@ public class PanelHeartbeatReportBuilder {
         List<ReportedAdmin> admins = directorAdministrator.list().stream()
                 .map(director -> new ReportedAdmin(director.email(), director.fullName(), director.active()))
                 .toList();
-        return new InstituteHeartbeat(appVersion, modules, results, admins, adminResults);
+        return new InstituteHeartbeat(appVersion, modules, results, admins, adminResults, null, null);
     }
 
     private static ReportedModule reportedModule(FeatureCode code, FeatureState state) {
