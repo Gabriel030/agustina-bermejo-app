@@ -11,6 +11,8 @@ import { formatDate } from '@/lib/billing';
 import { formatMoney, moneyValue } from '@/lib/utils';
 import { formatLongMonth } from '../dashboardMetrics';
 import { AssumptionsSheet } from './AssumptionsSheet';
+import { OfferDetailSheet } from './OfferDetailSheet';
+import { OfferRanking } from './OfferRanking';
 import { LAYER_SERIES, POSSIBLE_SERIES, hasAnyAmount, layerRowsOf, layerTotal, possibleRowsOf, scenarioLabel } from './forecastView';
 
 const GRID = 'grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4';
@@ -62,6 +64,7 @@ function ForecastCards({ forecast, loading }) {
 export function ProjectionTab({ filters }) {
   const [assumptions, setAssumptions] = useState(CEILING_ASSUMPTIONS);
   const [editing, setEditing] = useState(false);
+  const [selectedOffer, setSelectedOffer] = useState(null);
   const compact = useMediaQuery('(max-width: 639px)');
   const forecastQuery = useForecast(
     { currency: filters.currency, programId: filters.programId, courseId: filters.courseId, enabled: !filters.currencyPending },
@@ -108,6 +111,13 @@ export function ProjectionTab({ filters }) {
         emptyTitle="No hay ingresos para proyectar"
         emptyDescription="No hay cobros, facturas pendientes ni cuotas por emitir en este alcance."
       />
+      <OfferRanking
+        offers={forecast?.byOffer ?? []}
+        loading={loading}
+        error={forecastQuery.isError}
+        onRetry={() => forecastQuery.refetch()}
+        onSelect={setSelectedOffer}
+      />
       <TrendBarChart
         title="Posibles"
         subtitle="Solicitudes que todavía no pagaron la matrícula. No suman al total."
@@ -127,6 +137,7 @@ export function ProjectionTab({ filters }) {
         emptyDescription="No hay solicitudes con la matrícula sin pagar."
         tableSeries={[{ key: 'people', label: 'Personas', unit: 'count' }]}
       />
+      <OfferDetailSheet offer={selectedOffer} currency={filters.currency} assumptions={assumptions} onClose={() => setSelectedOffer(null)} />
       <AssumptionsSheet open={editing} onOpenChange={setEditing} assumptions={assumptions} onApply={apply} />
     </div>
   );
