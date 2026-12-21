@@ -13,18 +13,23 @@ import { CalendarLegend } from '@/features/workspace/components/calendar/Calenda
 import { CalendarMonthAgenda } from '@/features/workspace/components/calendar/CalendarMonthAgenda';
 import { CalendarLoadError, CalendarNoEnrollmentsBanner, CalendarSkeleton } from '@/features/workspace/components/calendar/CalendarStates';
 import { CalendarToolbar } from '@/features/workspace/components/calendar/CalendarToolbar';
+import { useLocation } from 'react-router-dom';
 import { useReturnFocus } from '@/features/workspace/hooks/useReturnFocus';
 import { useStudentCalendarState } from '@/features/workspace/hooks/useStudentCalendarState';
 import { formatDayLong, formatMonthTitle, formatUpdatedAt, formatWeekTitle } from '@/features/workspace/lib/studentCalendar';
 
-function CalendarHeaderAction({ updatedLabel, onOpenExport }) {
+const STAFF_SEGMENTS = ['docente', 'preceptor', 'administrativo', 'subdirector', 'director'];
+
+function CalendarHeaderAction({ updatedLabel, canExport, onOpenExport }) {
   return (
     <div className="flex flex-wrap items-center gap-3">
       {updatedLabel && <span className="text-size-12 text-ink-soft tabular-nums">{updatedLabel}</span>}
-      <Button variant="primary" onClick={onOpenExport} className="max-md:min-h-11">
-        <CalendarPlus aria-hidden="true" />
-        Agregar a mi calendario
-      </Button>
+      {canExport && (
+        <Button variant="primary" onClick={onOpenExport} className="max-md:min-h-11">
+          <CalendarPlus aria-hidden="true" />
+          Agregar a mi calendario
+        </Button>
+      )}
     </div>
   );
 }
@@ -70,6 +75,7 @@ function FiltersBlock({ state }) {
 }
 
 export function AlumnoCalendario() {
+  const isStudent = !STAFF_SEGMENTS.includes(useLocation().pathname.split('/')[1]);
   const state = useStudentCalendarState();
   const [filtersOpen, setFiltersOpen] = useState(false);
   const { query, view, isDesktop } = state;
@@ -83,7 +89,7 @@ export function AlumnoCalendario() {
     setDetailEvent(event);
   };
   const showDayBlock = view !== 'agenda';
-  const title = view === 'week' ? formatWeekTitle(state.selectedDate) : formatMonthTitle(state.selectedDate);
+  const title = view === 'week' ? formatWeekTitle(state.selectedDate, state.weekStart) : formatMonthTitle(state.selectedDate);
 
   let content;
   if (query.isPending) content = <CalendarSkeleton />;
@@ -91,7 +97,7 @@ export function AlumnoCalendario() {
   else {
     content = (
       <div className="flex flex-col gap-4">
-        {state.hasNoEnrollments && <CalendarNoEnrollmentsBanner />}
+        {isStudent && state.hasNoEnrollments && <CalendarNoEnrollmentsBanner />}
         <div className="grid items-start gap-4 md:grid-cols-[minmax(0,1fr)_300px]">
           <div className="flex min-w-0 flex-col gap-3">
             <Card className="flex flex-col gap-3 p-3 sm:p-4">
@@ -124,11 +130,11 @@ export function AlumnoCalendario() {
   }
 
   return (
-    <PageContainer title="Calendario" action={<CalendarHeaderAction updatedLabel={formatUpdatedAt(state.generatedAt, state.todayKey)} onOpenExport={() => {
+    <PageContainer title="Calendario" action={<CalendarHeaderAction updatedLabel={formatUpdatedAt(state.generatedAt, state.todayKey)} canExport={isStudent} onOpenExport={() => {
           exportFocus.remember();
           setExportOpen(true);
         }} />}>
-      <CalendarToolbar view={view} title={title} onChangeView={state.setView} onToday={state.goToToday} onShift={state.shift} />
+      <CalendarToolbar view={view} title={title} onChangeView={state.setView} onToday={state.goToToday} onShift={state.shift} weekStart={state.weekStart} onChangeWeekStart={state.setWeekStart} />
       {!isDesktop && (
         <div className="flex flex-col gap-3">
           <Button

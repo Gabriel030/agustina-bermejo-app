@@ -294,12 +294,17 @@ class MeCalendarIntegrationTest extends CourseworkCharacterizationSupport {
     }
 
     @Test
-    void nonStudentGetsEmptyCalendar() throws Exception {
+    void nonStudentSeesOnlyTheInstitutionHolidays() throws Exception {
+        clearHolidays(LocalDate.of(2026, 3, 1), LocalDate.of(2026, 4, 30));
+        addHoliday(LocalDate.of(2026, 4, 2), "Día del Veterano");
         Person teacher = persistPerson("calt.teacher", "7710007", "DOCENTE");
+        entityManager.flush();
 
         JsonNode body = bodyOf(getAs(teacher, "/me/calendar" + MARCH_APRIL).andExpect(status().isOk()));
 
-        assertThat(body.get("events")).isEmpty();
+        assertThat(body.get("events")).hasSize(1);
+        assertThat(body.get("events").get(0).get("type").asText()).isEqualTo("HOLIDAY");
+        assertThat(body.get("events").get(0).get("title").asText()).isEqualTo("Día del Veterano");
         assertThat(body.get("hasActiveEnrollments").asBoolean()).isFalse();
         assertThat(body.get("generatedAt").isNull()).isFalse();
     }

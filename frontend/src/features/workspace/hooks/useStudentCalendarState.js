@@ -14,9 +14,15 @@ import {
   shiftSelection,
   subjectNamesOf,
   weekDayKeys,
+  WEEK_STARTS,
 } from '@/features/workspace/lib/studentCalendar';
 
 const TODAY_REFRESH_MS = 60_000;
+const WEEK_START_STORAGE_KEY = 'calendar.weekStart';
+
+function storedWeekStart() {
+  return localStorage.getItem(WEEK_START_STORAGE_KEY) === String(WEEK_STARTS.SUNDAY) ? WEEK_STARTS.SUNDAY : WEEK_STARTS.MONDAY;
+}
 
 export function useStudentCalendarState() {
   const isDesktop = useMediaQuery('(min-width: 768px)');
@@ -25,6 +31,7 @@ export function useStudentCalendarState() {
   const [selectedDate, setSelectedDate] = useState(today);
   const [activeTypes, setActiveTypes] = useState(() => new Set(CALENDAR_EVENT_TYPES));
   const [subject, setSubject] = useState('');
+  const [weekStart, setWeekStartState] = useState(storedWeekStart);
 
   useEffect(() => {
     function refreshToday() {
@@ -42,7 +49,7 @@ export function useStudentCalendarState() {
   }, []);
 
   const monthKey = monthKeyOf(selectedDate);
-  const range = useMemo(() => monthRange(parseDateKey(`${monthKey}-01`)), [monthKey]);
+  const range = useMemo(() => monthRange(parseDateKey(`${monthKey}-01`), weekStart), [monthKey, weekStart]);
   const query = useMyCalendar(range.from, range.to);
   const isRangeLoading = query.isPlaceholderData;
   const isRangeReady = query.isSuccess && !isRangeLoading;
@@ -81,7 +88,12 @@ export function useStudentCalendarState() {
     monthKey,
     monthDays: range.days.filter((key) => key.startsWith(monthKey)),
     gridDays: range.days,
-    weekDays: weekDayKeys(selectedDate),
+    weekDays: weekDayKeys(selectedDate, weekStart),
+    weekStart,
+    setWeekStart: (value) => {
+      localStorage.setItem(WEEK_START_STORAGE_KEY, String(value));
+      setWeekStartState(value);
+    },
     query,
     isRangeLoading,
     generatedAt: isRangeReady ? (query.data?.generatedAt ?? null) : null,

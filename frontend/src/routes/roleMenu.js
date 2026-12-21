@@ -9,6 +9,7 @@ const combinedRisk = { slug: 'analitica/riesgo-combinado', label: 'Riesgo combin
 const atRiskAttendance = { slug: 'asistencia/en-riesgo', label: 'Alumnos en riesgo', icon: TriangleAlert };
 const aulas = { slug: 'aulas', label: 'Aulas', icon: DoorOpen };
 const periodos = { slug: 'periodos', label: 'Períodos', icon: CalendarRange };
+const calendar = { slug: 'calendario', label: 'Calendario', icon: CalendarDays };
 const holidays = { slug: 'feriados', label: 'Feriados', icon: CalendarDays };
 const academicManagement = { slug: 'gestion-academica', label: 'Gestión académica', icon: BookOpen };
 const billingItems = [
@@ -56,6 +57,7 @@ const approvals = { slug: 'aprobaciones', label: 'Aprobaciones', icon: CheckCirc
 
 const administrativeMenu = [
   inicio,
+  calendar,
   alumnos,
   personal,
   enrollmentApplications,
@@ -102,7 +104,7 @@ const administrativeMenu = [
 export const ROLE_MENU = {
   alumno: [
     inicio,
-    { slug: 'calendario', label: 'Calendario', icon: CalendarDays },
+    calendar,
     { slug: 'mis-cursos', label: 'Mis cursos', icon: BookOpen },
     { slug: 'mis-carreras', label: 'Mis carreras', icon: GraduationCap },
     { slug: 'mis-certificados', label: 'Mis certificados', icon: Award },
@@ -112,12 +114,14 @@ export const ROLE_MENU = {
   ],
   docente: [
     inicio,
+    calendar,
     { slug: 'mis-comisiones', label: 'Mis comisiones', icon: ClipboardList },
     { slug: 'tomar-asistencia', label: 'Tomar asistencia', icon: CalendarCheck },
     { slug: 'mesas-de-examen', label: 'Mesas de examen', icon: FileCheck2 },
   ],
   preceptor: [
     inicio,
+    calendar,
     alumnos,
     enrollmentApplications,
     waitlists,
@@ -144,6 +148,7 @@ export const ROLE_MENU = {
   ],
   director: [
     inicio,
+    calendar,
     alumnos,
     waitlists,
     crmSummary,
@@ -228,7 +233,7 @@ const administrativeGroups = [
     id: 'academic',
     label: 'Académico',
     sections: [
-      { id: 'offering', label: 'Oferta y períodos', slugs: ['gestion-academica', 'aulas', 'periodos', 'feriados'] },
+      { id: 'offering', label: 'Oferta y períodos', slugs: ['gestion-academica', 'aulas', 'periodos', 'feriados', 'calendario'] },
       { id: 'coursework', label: 'Cursada', slugs: ['mesas-de-examen', 'cierres-de-comision', 'solicitudes-de-asistencia', 'asistencia/en-riesgo'] },
       { id: 'reports', label: 'Reportes', slugs: ['reportes', 'analitica/retencion-por-cohorte'] },
     ],
@@ -275,7 +280,7 @@ const subdirectorGroups = [
 ];
 
 const preceptorGroups = [
-  { id: 'main', label: null, slugs: ['inicio', 'alumnos'] },
+  { id: 'main', label: null, slugs: ['inicio', 'calendario', 'alumnos'] },
   {
     id: 'enrollment',
     label: 'Inscripciones',
@@ -327,7 +332,7 @@ const MENU_GROUPS = {
       id: 'academic',
       label: 'Académico',
       sections: [
-        { id: 'offering', label: 'Oferta', slugs: ['oferta-academica', 'gestion-academica', 'aulas', 'periodos', 'turnos', 'feriados'] },
+        { id: 'offering', label: 'Oferta', slugs: ['oferta-academica', 'gestion-academica', 'aulas', 'periodos', 'turnos', 'feriados', 'calendario'] },
         { id: 'evaluation', label: 'Evaluación', slugs: ['esquemas-evaluacion', 'mesas-de-examen', 'cierres-de-comision', 'solicitudes-de-asistencia'] },
         { id: 'follow-up', label: 'Seguimiento', slugs: ['asistencia/en-riesgo', 'analitica/retencion-por-cohorte', 'analitica/riesgo-combinado', 'reportes'] },
       ],
