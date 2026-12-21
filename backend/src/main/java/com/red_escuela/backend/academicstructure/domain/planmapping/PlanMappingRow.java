@@ -17,16 +17,62 @@ public record PlanMappingRow(Long fromSubjectId, Long toSubjectId, PlanMappingKi
         }
     }
 
+    public static PlanMappingRow declared(Long fromSubjectId, Long toSubjectId, PlanMappingKind kind, boolean proposed,
+                                          Boolean approvalTransfer, Boolean carryRegularity, PlanMappingMergeRule mergeRule,
+                                          String notes) {
+        Objects.requireNonNull(kind, "kind");
+        if (approvalTransfer != null && kind != PlanMappingKind.REPLACED) {
+            throw new InvalidPlanMappingRowException("solo una materia reemplazada indica si pasa la aprobación");
+        }
+        return switch (kind) {
+            case SAME, EQUIVALENT -> carryingApproval(fromSubjectId, toSubjectId, kind, proposed, carryRegularity, mergeRule,
+                    notes);
+            case REPLACED -> replaced(fromSubjectId, toSubjectId, proposed, approvalTransfer, carryRegularity, mergeRule,
+                    notes);
+            case REMOVED -> removed(fromSubjectId, proposed, notes, carryRegularity);
+            case ADDED -> added(toSubjectId, proposed, notes, carryRegularity);
+        };
+    }
+
     public static PlanMappingRow same(Long subjectId) {
-        return new PlanMappingRow(subjectId, subjectId, PlanMappingKind.SAME, false, null, true, null, null);
+        return carryingApproval(subjectId, subjectId, PlanMappingKind.SAME, false, null, null, null);
+    }
+
+    public static PlanMappingRow equivalent(Long fromSubjectId, Long toSubjectId, boolean proposed, Boolean carryRegularity,
+                                            PlanMappingMergeRule mergeRule, String notes) {
+        return carryingApproval(fromSubjectId, toSubjectId, PlanMappingKind.EQUIVALENT, proposed, carryRegularity, mergeRule,
+                notes);
+    }
+
+    public static PlanMappingRow replaced(Long fromSubjectId, Long toSubjectId, boolean proposed, Boolean approvalTransfer,
+                                          Boolean carryRegularity, PlanMappingMergeRule mergeRule, String notes) {
+        return new PlanMappingRow(fromSubjectId, toSubjectId, PlanMappingKind.REPLACED, proposed,
+                approvalTransfer == null ? Boolean.TRUE : approvalTransfer,
+                carryRegularity != null && carryRegularity, mergeRule, notes);
     }
 
     public static PlanMappingRow proposedRemoval(Long fromSubjectId) {
-        return new PlanMappingRow(fromSubjectId, null, PlanMappingKind.REMOVED, true, null, false, null, null);
+        return removed(fromSubjectId, true, null, null);
     }
 
     public static PlanMappingRow proposedAddition(Long toSubjectId) {
-        return new PlanMappingRow(null, toSubjectId, PlanMappingKind.ADDED, true, null, false, null, null);
+        return added(toSubjectId, true, null, null);
+    }
+
+    private static PlanMappingRow removed(Long fromSubjectId, boolean proposed, String notes, Boolean carryRegularity) {
+        return new PlanMappingRow(fromSubjectId, null, PlanMappingKind.REMOVED, proposed, null,
+                carryRegularity != null && carryRegularity, null, notes);
+    }
+
+    private static PlanMappingRow added(Long toSubjectId, boolean proposed, String notes, Boolean carryRegularity) {
+        return new PlanMappingRow(null, toSubjectId, PlanMappingKind.ADDED, proposed, null,
+                carryRegularity != null && carryRegularity, null, notes);
+    }
+
+    private static PlanMappingRow carryingApproval(Long fromSubjectId, Long toSubjectId, PlanMappingKind kind, boolean proposed,
+                                                   Boolean carryRegularity, PlanMappingMergeRule mergeRule, String notes) {
+        return new PlanMappingRow(fromSubjectId, toSubjectId, kind, proposed, null,
+                carryRegularity == null || carryRegularity, mergeRule, notes);
     }
 
     public boolean hasOrigin() {

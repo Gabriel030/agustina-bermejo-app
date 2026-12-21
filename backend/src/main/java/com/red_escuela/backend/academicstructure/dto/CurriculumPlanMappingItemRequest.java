@@ -13,11 +13,12 @@ public record CurriculumPlanMappingItemRequest(
         @NotNull PlanMappingKind kind,
         boolean proposed,
         @Schema(nullable = true) Boolean approvalTransfer,
-        boolean carryRegularity,
+        @Schema(nullable = true) Boolean carryRegularity,
         @Schema(nullable = true) PlanMappingMergeRule mergeRule,
         @Schema(nullable = true) @Size(max = 500) String notes) {
 
     public PlanMappingRow toRow() {
-        return new PlanMappingRow(fromSubjectId, toSubjectId, kind, proposed, approvalTransfer, carryRegularity, mergeRule, notes);
+        return PlanMappingRow.declared(fromSubjectId, toSubjectId, kind, proposed, approvalTransfer, carryRegularity, mergeRule,
+                notes);
     }
 }
