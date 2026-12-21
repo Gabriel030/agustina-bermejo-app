@@ -39,26 +39,26 @@ public class AcademicResolutionController {
     }
 
     @GetMapping
-    @RequiresPermission(code = "academic.resolution.view")
+    @RequiresPermission(code = "academicstructure.resolution_view")
     public List<AcademicResolutionResponse> list() {
         return listAcademicResolutionsUseCase.listAcademicResolutions();
     }
 
     @GetMapping("/{id}")
-    @RequiresPermission(code = "academic.resolution.view")
+    @RequiresPermission(code = "academicstructure.resolution_view")
     public AcademicResolutionResponse get(@PathVariable Long id) {
         return getAcademicResolutionUseCase.getAcademicResolution(id);
     }
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    @RequiresPermission(code = "academic.resolution.manage")
+    @RequiresPermission(code = "academicstructure.resolution_manage")
     public AcademicResolutionResponse create(@Valid @RequestBody AcademicResolutionRequest request) {
         return createAcademicResolutionUseCase.createAcademicResolution(request);
     }
 
     @PutMapping("/{id}")
-    @RequiresPermission(code = "academic.resolution.manage")
+    @RequiresPermission(code = "academicstructure.resolution_manage")
     public AcademicResolutionResponse update(@PathVariable Long id, @Valid @RequestBody AcademicResolutionRequest request) {
         return updateAcademicResolutionUseCase.updateAcademicResolution(id, request);
     }

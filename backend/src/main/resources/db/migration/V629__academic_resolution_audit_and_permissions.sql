@@ -22,15 +22,15 @@ alter table audit_log validate constraint ck_audit_log_action;
 alter table audit_log validate constraint ck_audit_log_entity_type;
 
 insert into permission (code, module, description, fixed_to_director, sensitive) values
-    ('academic.resolution.view', 'academic', 'Ver las resoluciones académicas y los planes que cada una respalda', false, false),
-    ('academic.resolution.manage', 'academic', 'Cargar y editar resoluciones académicas', false, false);
+    ('academicstructure.resolution_view', 'academicstructure', 'Ver las resoluciones académicas y los planes que cada una respalda', false, false),
+    ('academicstructure.resolution_manage', 'academicstructure', 'Cargar y editar resoluciones académicas', false, false);
 
 insert into role_permission (role, permission_id)
 select grants.role, permission.id
 from (values
-    ('ADMINISTRATIVO', 'academic.resolution.view'),
-    ('ADMINISTRATIVO', 'academic.resolution.manage'),
-    ('DIRECTOR', 'academic.resolution.view'),
-    ('DIRECTOR', 'academic.resolution.manage')
+    ('ADMINISTRATIVO', 'academicstructure.resolution_view'),
+    ('ADMINISTRATIVO', 'academicstructure.resolution_manage'),
+    ('DIRECTOR', 'academicstructure.resolution_view'),
+    ('DIRECTOR', 'academicstructure.resolution_manage')
 ) as grants (role, code)
 join permission on permission.code = grants.code;

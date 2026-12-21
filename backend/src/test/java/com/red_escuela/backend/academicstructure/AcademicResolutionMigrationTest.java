@@ -35,7 +35,7 @@ class AcademicResolutionMigrationTest {
             long expired = insertPlan(jdbc, programId, 1, "EXPIRED", "2020-03-01");
             long active = insertPlan(jdbc, programId, 2, "ACTIVE", "2024-03-01");
 
-            migrateUpTo(dataSource, "628");
+            migrateUpTo(dataSource, "629");
 
             assertThat(jdbc.queryForObject("select count(*) from academic_resolution", Integer.class)).isEqualTo(2);
             assertThat(jdbc.queryForObject("select r.number from curriculum_plan p join academic_resolution r on r.id = p.resolution_id"
@@ -49,7 +49,7 @@ class AcademicResolutionMigrationTest {
 
     @Test
     void thePlansOfADatabaseWithoutPlansMigrateWithoutCreatingResolutions() {
-        try (MigrationTestDatabase dataSource = MigrationTestDatabase.migratedTo("628")) {
+        try (MigrationTestDatabase dataSource = MigrationTestDatabase.migratedTo("629")) {
             JdbcTemplate jdbc = new JdbcTemplate(dataSource);
 
             assertThat(jdbc.queryForObject("select count(*) from academic_resolution", Integer.class)).isZero();
@@ -58,7 +58,7 @@ class AcademicResolutionMigrationTest {
 
     @Test
     void theSameIssuerAndNumberCannotBeLoadedTwiceAndAResolutionCannotPointToItself() {
-        try (MigrationTestDatabase dataSource = MigrationTestDatabase.migratedTo("628")) {
+        try (MigrationTestDatabase dataSource = MigrationTestDatabase.migratedTo("629")) {
             JdbcTemplate jdbc = new JdbcTemplate(dataSource);
             long id = jdbc.queryForObject("insert into academic_resolution (number, issuer, issued_on, effective_from)"
                     + " values ('854/16', 'DGCyE', date '2016-11-22', date '2017-03-01') returning id", Long.class);
@@ -75,7 +75,7 @@ class AcademicResolutionMigrationTest {
 
     @Test
     void theAuditConstraintsAcceptTheNewActionAndEntityType() {
-        try (MigrationTestDatabase dataSource = MigrationTestDatabase.migratedTo("628")) {
+        try (MigrationTestDatabase dataSource = MigrationTestDatabase.migratedTo("629")) {
             JdbcTemplate jdbc = new JdbcTemplate(dataSource);
 
             assertThat(jdbc.queryForObject("select pg_get_constraintdef(oid) from pg_constraint where conname = 'ck_audit_log_action'",
@@ -87,13 +87,13 @@ class AcademicResolutionMigrationTest {
 
     @Test
     void administrativeStaffGetsBothResolutionPermissionsAndTeachersGetNone() {
-        try (MigrationTestDatabase dataSource = MigrationTestDatabase.migratedTo("628")) {
+        try (MigrationTestDatabase dataSource = MigrationTestDatabase.migratedTo("629")) {
             JdbcTemplate jdbc = new JdbcTemplate(dataSource);
 
             assertThat(jdbc.queryForObject("select count(*) from role_permission rp join permission p on p.id = rp.permission_id"
-                    + " where rp.role = 'ADMINISTRATIVO' and p.code like 'academic.resolution.%'", Integer.class)).isEqualTo(2);
+                    + " where rp.role = 'ADMINISTRATIVO' and p.code like 'academicstructure.resolution_%'", Integer.class)).isEqualTo(2);
             assertThat(jdbc.queryForObject("select count(*) from role_permission rp join permission p on p.id = rp.permission_id"
-                    + " where rp.role = 'DOCENTE' and p.code like 'academic.resolution.%'", Integer.class)).isZero();
+                    + " where rp.role = 'DOCENTE' and p.code like 'academicstructure.resolution_%'", Integer.class)).isZero();
         }
     }
 }
