@@ -4,6 +4,7 @@ exports[`route table > keeps every path, role and page unchanged 1`] = `
 [
   "public|-|/activar|ActivateAccount",
   "public|-|/baja|BajaComunicaciones",
+  "public|-|/cambiar-contrasena|ForcedPasswordChange",
   "public|-|/cancelar-cambio-email|ReviewEmailChangePage",
   "public|-|/confirmar-responsable|ConfirmarResponsable",
   "public|-|/legal/privacidad|PrivacyPage",
@@ -151,6 +152,7 @@ exports[`route table > keeps every path, role and page unchanged 1`] = `
   "role|preceptor,administrativo,director,subdirector|alumnos|PadronAlumnos",
   "role|preceptor,administrativo,director,subdirector|asistencia/en-riesgo|AttendanceRiskListPage",
   "role|preceptor,administrativo,director,subdirector|aulas|Classrooms",
+  "role|preceptor,administrativo,director,subdirector|crm/cobranza|Cobranza",
   "role|preceptor,administrativo,director,subdirector|crm/contactos|Contactos",
   "role|preceptor,administrativo,director,subdirector|crm/interesados|Interesados",
   "role|preceptor,administrativo,director,subdirector|crm/mis-tareas|MisTareas",
@@ -182,6 +184,7 @@ exports[`route table > keeps every path, role and page unchanged 1`] = `
   "role|preceptor|mesas-de-examen/nuevo|NuevoLlamadoMesa",
   "role|preceptor|mesas-de-examen|PreceptorMesaExamen",
   "role|preceptor|oferta-academica/nuevo-ciclo|PreceptorNuevoCiclo",
+  "role|subdirector,director|analitica/riesgo-combinado|CombinedRiskPage",
   "role|subdirector|aprobaciones/notas-por-publicar|DirectorAprobacionesNotas",
   "role|subdirector|inicio|SubdirectorInicio",
   "shared|-|/ayuda|HelpPage",

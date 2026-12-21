@@ -21,7 +21,7 @@ import com.red_escuela.backend.identity.api.ConfirmedProspect;
 import com.red_escuela.backend.identity.api.CurrentActorFinder;
 import com.red_escuela.backend.identity.api.EmailVerificationSender;
 import com.red_escuela.backend.identity.api.NewProspect;
-import com.red_escuela.backend.identity.api.PasswordResetCodeIssuer;
+import com.red_escuela.backend.identity.api.TemporaryCredentialsIssuer;
 import com.red_escuela.backend.identity.api.ProspectDraft;
 import com.red_escuela.backend.identity.api.StudentFinder;
 import com.red_escuela.backend.identity.api.StudentOnboarding;
@@ -54,7 +54,7 @@ public class ProspectService {
     private final StudentDocumentRepository studentDocumentRepository;
     private final FileStorageService fileStorageService;
     private final TransactionBoundFileCleanup transactionBoundFileCleanup;
-    private final PasswordResetCodeIssuer passwordResetCodeIssuer;
+    private final TemporaryCredentialsIssuer temporaryCredentialsIssuer;
     private final EmailVerificationSender emailVerificationSender;
     private final CurrentActorFinder currentActorFinder;
     private final Clock clock;
@@ -63,7 +63,7 @@ public class ProspectService {
             RegisterProspectTransaction registerProspectTransaction, ProspectFollowUpReader prospectFollowUpReader,
             StudentDocumentRepository studentDocumentRepository,
             FileStorageService fileStorageService, TransactionBoundFileCleanup transactionBoundFileCleanup,
-            PasswordResetCodeIssuer passwordResetCodeIssuer,
+            TemporaryCredentialsIssuer temporaryCredentialsIssuer,
             EmailVerificationSender emailVerificationSender,
             CurrentActorFinder currentActorFinder,
             Clock clock) {
@@ -74,7 +74,7 @@ public class ProspectService {
         this.studentDocumentRepository = studentDocumentRepository;
         this.fileStorageService = fileStorageService;
         this.transactionBoundFileCleanup = transactionBoundFileCleanup;
-        this.passwordResetCodeIssuer = passwordResetCodeIssuer;
+        this.temporaryCredentialsIssuer = temporaryCredentialsIssuer;
         this.emailVerificationSender = emailVerificationSender;
         this.currentActorFinder = currentActorFinder;
         this.clock = clock;
@@ -196,7 +196,7 @@ public class ProspectService {
                 request.birthDate(), request.sex(), request.nationality(),
                 toGuardian(request.guardian()), toEmergencyContact(request.emergencyContact())));
 
-        passwordResetCodeIssuer.issuePasswordResetCode(confirmed.email());
+        temporaryCredentialsIssuer.issueTemporaryCredentials(confirmed.personId());
 
         return confirmed;
     }

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { FieldError } from '@/components/FieldError';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
@@ -96,9 +97,9 @@ export function RevokeReissueDialog({ action, certificate, pending, onClose, onC
               <span className="text-size-12 text-ink-faint">{reasonLengthOf(reason)} caracteres</span>
             </div>
             {error && (
-              <p role="alert" className="text-size-14 font-medium text-danger">
+              <FieldError className="text-size-14 font-medium">
                 {error}
-              </p>
+              </FieldError>
             )}
             <DialogFooter>
               <Button variant="outline" disabled={pending} onClick={() => setStep(STEP_REASON)}>

@@ -199,6 +199,8 @@ export const curriculumProgressHandlers = [
 export const handlers = [
   http.get(`${API}/director-approval-requests`, () => HttpResponse.json([])),
   http.get(`${API}/authorization-requests`, () => HttpResponse.json({ items: [], totalElements: 0, page: 0, size: 1 })),
+  http.post(`${API}/me/avatar`, () => new HttpResponse(null, { status: 204 })),
+  http.delete(`${API}/me/avatar`, () => new HttpResponse(null, { status: 204 })),
   http.get(`${API}/me/people-search-access`, () => HttpResponse.json({ students: true, prospects: true, staff: true })),
   http.get(`${API}/me/mfa`, () => HttpResponse.json({ available: true, required: false, enabled: false, remainingRecoveryCodes: 0, totalRecoveryCodes: 0 })),
   http.get(`${API}/people/search`, () =>
@@ -353,6 +355,14 @@ export const handlers = [
   http.get(`${API}/attendance/change-requests/resolved`, () =>
     HttpResponse.json({ items: [], page: 0, size: 20, totalElements: 0 }),
   ),
+  http.get(`${API}/analytics/combined-risk`, ({ request }) => {
+    const programId = new URL(request.url).searchParams.get('programId')
+    const items = [
+      { studentId: 501, firstName: 'Ana', lastName: 'Pérez', documentNumber: '30111222', programId: 7, programName: 'Tecnicatura en Programación', signals: ['ATTENDANCE', 'FAILED_SUBJECTS'] },
+      { studentId: 502, firstName: 'Luis', lastName: 'Gómez', documentNumber: '31222333', programId: 8, programName: 'Tecnicatura en Gestión', signals: ['FAILED_SUBJECTS', 'NO_ACTIVITY'] },
+    ].filter((item) => !programId || String(item.programId) === programId)
+    return HttpResponse.json({ items, total: items.length, page: 0, size: 20, overdueSignalEvaluated: false, includesImportedData: false, insufficientData: true })
+  }),
   http.get(`${API}/analytics/cohort-retention/export`, () => new HttpResponse('\uFEFF"Cohorte","Carrera"\r\n"2026-1C","Tecnicatura en Programación"\r\n', { headers: { 'Content-Type': 'text/csv;charset=UTF-8' } })),
   http.get(`${API}/analytics/attendance-risk/export`, () => new HttpResponse('\uFEFF"Apellido","Nombre"\r\n"Pérez","Ana"\r\n', { headers: { 'Content-Type': 'text/csv;charset=UTF-8' } })),
   http.get(`${API}/analytics/cohort-retention`, ({ request }) => {
@@ -434,11 +444,12 @@ export const handlers = [
   ),
   http.post(`${API}/approve-email-change`, () => new HttpResponse(null, { status: 200 })),
   http.post(`${API}/auth/login`, () =>
-    HttpResponse.json({ accessToken: 'access-1', expiresIn: 900 }),
+    HttpResponse.json({ accessToken: 'access-1', expiresIn: 900, mustChangePassword: false }),
   ),
   http.post(`${API}/auth/refresh`, () =>
     HttpResponse.json({ accessToken: 'access-2', expiresIn: 900 }),
   ),
+  http.put(`${API}/me/password`, () => new HttpResponse(null, { status: 204 })),
   http.post(`${API}/auth/logout`, () => new HttpResponse(null, { status: 204 })),
   http.post(`${API}/auth/forgot-password`, () => new HttpResponse(null, { status: 202 })),
   http.post(`${API}/auth/verify-reset-code`, () => HttpResponse.json({ resetToken: 'reset-token-1' })),

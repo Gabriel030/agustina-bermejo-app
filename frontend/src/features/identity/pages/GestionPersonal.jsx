@@ -185,7 +185,7 @@ export function GestionPersonal() {
             onSuccess: (created) => {
               setAltaOpen(false);
               toast.success(
-                `${created?.apellido ?? data.apellido}, ${created?.nombre ?? data.nombre} quedó dado de alta. Le enviamos un email para que elija su contraseña.`,
+                `${created?.apellido ?? data.apellido}, ${created?.nombre ?? data.nombre} quedó dado de alta. Le enviamos un email con su contraseña temporal.`,
               );
             },
             onError: (err) => toast.error(createStaffErrorMessage(err)),

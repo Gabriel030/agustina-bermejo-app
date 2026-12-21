@@ -5,6 +5,7 @@ import { render, screen, waitFor } from '@testing-library/react';
 import { server } from '@/test/mocks/server';
 import {
   CircuitOpenError,
+  MaintenanceError,
   RateLimitedError,
   apiFetch,
   setAccessToken,
@@ -12,6 +13,7 @@ import {
   setRetrySleep,
 } from '@/api/client';
 import { createQueryClient } from '@/api/queryClient';
+import { describeError } from '@/api/describeError';
 
 const API = 'http://localhost:8080';
 
@@ -253,5 +255,69 @@ describe('React Query does not multiply the client retries', () => {
     const client = createQueryClient();
     expect(client.getDefaultOptions().queries.retry).toBe(false);
     expect(client.getDefaultOptions().mutations.retry).toBe(false);
+  });
+});
+
+describe('apiFetch maintenance mode', () => {
+  beforeEach(() => {
+    setAccessToken(null);
+    localStorage.clear();
+    setCircuitOptions({});
+    setRetrySleep(async () => {});
+  });
+
+  afterEach(() => {
+    setRetrySleep(undefined);
+  });
+
+  it('raisesMaintenanceErrorOnAMaintenanceResponseWithoutRetrying', async () => {
+    let hits = 0;
+    server.use(
+      http.get(`${API}/academic-offering-cycles`, () => {
+        hits += 1;
+        return HttpResponse.json({ code: 'MAINTENANCE_MODE', retryable: false }, { status: 503, headers: { 'Retry-After': '600' } });
+      }),
+    );
+
+    await expect(apiFetch('/academic-offering-cycles')).rejects.toMatchObject({
+      name: 'MaintenanceError',
+      retryAfterSeconds: 600,
+      message: 'El sistema está en mantenimiento. Volvé a intentar en unos minutos.',
+    });
+    expect(hits).toBe(1);
+  });
+
+  it('doesNotOpenTheCircuitBreakerDuringMaintenance', async () => {
+    server.use(
+      http.get(`${API}/academic-offering-cycles`, () =>
+        HttpResponse.json({ code: 'MAINTENANCE_MODE', retryable: false }, { status: 503 }),
+      ),
+    );
+
+    for (let i = 0; i < 7; i += 1) {
+      await expect(apiFetch('/academic-offering-cycles')).rejects.toMatchObject({ name: 'MaintenanceError' });
+    }
+  });
+
+  it('keepsRetryingAnOrdinary503', async () => {
+    let hits = 0;
+    server.use(
+      http.get(`${API}/academic-offering-cycles`, () => {
+        hits += 1;
+        return HttpResponse.json({ code: 'EXTERNAL_SERVICE_UNAVAILABLE', retryable: true }, { status: 503 });
+      }),
+    );
+
+    await expect(apiFetch('/academic-offering-cycles')).rejects.toMatchObject({ status: 503 });
+    expect(hits).toBe(3);
+  });
+
+  it('describesMaintenanceInSpanishAsRetryable', () => {
+    expect(describeError(new MaintenanceError(600))).toEqual({
+      kind: 'maintenance',
+      message: 'El sistema está en mantenimiento. Volvé a intentar en unos minutos.',
+      retryable: true,
+      requestId: null,
+    });
   });
 });

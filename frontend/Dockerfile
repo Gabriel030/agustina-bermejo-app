@@ -21,6 +21,7 @@ RUN npm run build
 
 FROM caddy:2-alpine
 COPY Caddyfile /etc/caddy/Caddyfile
+COPY maintenance.html /etc/caddy/maintenance.html
 COPY --from=build /workspace/dist /srv
 RUN caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile
 EXPOSE 80 443 443/udp

@@ -13,6 +13,7 @@ import com.red_escuela.backend.enrollment.entity.CourseEnrollment;
 import com.red_escuela.backend.enrollment.entity.ProgramEnrollment;
 import com.red_escuela.backend.academicstructure.entity.Course;
 import com.red_escuela.backend.identity.entity.Student;
+import com.red_escuela.backend.testsupport.NightlyTest;
 import com.red_escuela.backend.testsupport.SlowTest;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
@@ -26,6 +27,7 @@ import java.util.TimeZone;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+@NightlyTest(reason = "Thirty-one day reminder timelines; the nightly run covers them")
 @SlowTest(reason = "Runs 31-day timelines of the reminder jobs day by day, twelve scenarios in one class")
 class ReminderTimelineIT extends AbstractReminderTimelineIT {
 

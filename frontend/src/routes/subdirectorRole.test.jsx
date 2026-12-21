@@ -45,7 +45,9 @@ beforeEach(() => {
 describe('SUBDIRECTOR inherits ADMINISTRATIVO', () => {
   it('shows the same menu as administrativo plus Roles y permisos', () => {
     expect(labelsOf('subdirector')).toEqual([
-      ...labelsOf('administrativo').filter((label) => label !== DENIED_LABEL && label !== 'Preceptores'),
+      ...labelsOf('administrativo')
+        .filter((label) => label !== DENIED_LABEL && label !== 'Preceptores')
+        .flatMap((label) => (label === 'Retención por cohorte' ? [label, 'Riesgo combinado'] : [label])),
       'Roles y permisos',
     ]);
   });

@@ -221,10 +221,10 @@ describe('LegajoAlumno — failed actions', () => {
     const user = userEvent.setup();
     renderAs('preceptor');
     await user.click(await screen.findByRole('button', { name: 'Resetear contraseña' }));
-    await user.click(screen.getByRole('button', { name: 'Enviar link' }));
+    await user.click(screen.getByRole('button', { name: 'Enviar contraseña temporal' }));
 
     expect(await screen.findByRole('alert')).toHaveTextContent('Tuvimos un problema de nuestro lado');
-    expect(screen.getByRole('button', { name: 'Enviar link' })).toBeEnabled();
+    expect(screen.getByRole('button', { name: 'Enviar contraseña temporal' })).toBeEnabled();
   });
 
   it('reactivatesAWithdrawnStudentWithAReasonAndRefreshesTheRecord', async () => {

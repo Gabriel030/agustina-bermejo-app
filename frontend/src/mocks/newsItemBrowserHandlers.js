@@ -21,9 +21,15 @@ export function newsItemBrowserHandlers() {
     ),
     http.post(`${API}/news-items`, async ({ request }) => {
       const body = await request.json();
-      const created = newsItem({ ...body, id: nextId++, createdAt: now(), updatedAt: now() });
+      const created = newsItem({ audience: ['ALUMNO'], ...body, id: nextId++, displayOrder: Math.min(0, ...items.map((item) => item.displayOrder)) - 1, createdAt: now(), updatedAt: now() });
       items = [...items, created];
       return HttpResponse.json(created, { status: 201 });
+    }),
+    http.put(`${API}/news-items/order`, async ({ request }) => {
+      const { ids } = await request.json();
+      const position = (item) => (ids.includes(item.id) ? ids.indexOf(item.id) + 1 : ids.length + item.displayOrder);
+      items = items.map((item) => ({ ...item, displayOrder: position(item) })).sort((a, b) => a.displayOrder - b.displayOrder);
+      return HttpResponse.json(items);
     }),
     http.put(`${API}/news-items/:id`, async ({ request, params }) => {
       const body = await request.json();

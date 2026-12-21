@@ -15,7 +15,7 @@ public final class AuthorizationOperationCatalog {
     public static AuthorizationOperationFamily familyOf(BillingOperationType type) {
         return switch (type) {
             case ISSUE_REFUND, COMPLETE_REFUND, FAIL_REFUND -> AuthorizationOperationFamily.REFUNDS;
-            case REQUEST_ANNUAL_UPFRONT, DISCARD_ANNUAL_UPFRONT_REQUEST, ISSUE_INVOICE, APPROVE_DRAFT_INVOICES, ISSUE_CREDIT_NOTE, ISSUE_LATE_FEE_DEBIT_NOTE, ISSUE_LATE_FEE_CORRECTION_CREDIT_NOTE, CANCEL_INVOICE, CANCEL_INVOICES_AFTER_WITHDRAWAL ->
+            case REQUEST_ANNUAL_UPFRONT, DISCARD_ANNUAL_UPFRONT_REQUEST, ISSUE_INVOICE, APPROVE_DRAFT_INVOICES, ISSUE_CREDIT_NOTE, ISSUE_LATE_FEE_DEBIT_NOTE, ISSUE_LATE_FEE_CORRECTION_CREDIT_NOTE, CANCEL_INVOICE, CANCEL_INVOICES_AFTER_WITHDRAWAL, CANCEL_MONTHLY_RUN_INVOICES ->
                     AuthorizationOperationFamily.INVOICES_AND_NOTES;
             case ALLOCATE_ACCOUNT_CREDIT, REGISTER_PAYMENT, REGISTER_ANNUAL_UPFRONT_CASH_PAYMENT, REGISTER_GATEWAY_PAYMENT, APPROVE_BANK_TRANSFER_RECEIPT_PAYMENT, SUBMIT_BANK_TRANSFER_RECEIPT,
                  APPROVE_PENDING_BANK_TRANSFER_PAYMENT, REJECT_PENDING_BANK_TRANSFER_PAYMENT, REVOKE_BANK_TRANSFER_APPROVAL, REGISTER_CHARGEBACK, REVERSE_CHARGEBACK ->
@@ -39,6 +39,7 @@ public final class AuthorizationOperationCatalog {
             case ISSUE_LATE_FEE_CORRECTION_CREDIT_NOTE -> "Nota de crédito por corrección de recargo";
             case CANCEL_INVOICE -> "Cancelación de factura";
             case CANCEL_INVOICES_AFTER_WITHDRAWAL -> "Cancelación de facturas por baja";
+            case CANCEL_MONTHLY_RUN_INVOICES -> "Anulación por lote de una corrida mensual";
             case REGISTER_PAYMENT -> "Registro de pago";
             case CREATE_DISCOUNT_DEFINITION -> "Alta de promoción";
             case CLOSE_DISCOUNT_DEFINITION -> "Cierre de promoción";

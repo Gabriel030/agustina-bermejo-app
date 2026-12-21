@@ -68,9 +68,18 @@ Editar `deploy/.env`. Las que no se pueden dejar con el valor de ejemplo:
 | `JWT_SECRET` (paso previo al release 24.4) | Antes de desplegar, verificar que el valor actual tenga al menos 32 caracteres y al menos 10 distintos (`printf %s "$JWT_SECRET" \| fold -w1 \| sort -u \| wc -l`). Si no, el backend no arranca y el log dice `jwt.secret debe tener al menos 10 caracteres distintos`; rotarlo con el procedimiento de `docs/security/secrets-rotation.md` |
 | `JWT_ACCEPT_MISSING_AUDIENCE` | Opcional, `true` por defecto. Acepta los access tokens emitidos antes de que existiera `aud` (duran 15 min). Dejarlo en `true` en el release 24.4 y pasarlo a `false` en el siguiente |
 | `BROADCAST_UNSUBSCRIBE_SECRET` | `openssl rand -base64 48 \| tr -d '\n'`, distinta de `JWT_SECRET`; sin ella el backend no arranca en prod ni en staging |
-| `BREVO_SMTP_USERNAME`, `BREVO_SMTP_KEY`, `MAIL_FROM_ADDRESS` | Los de Brevo |
+| `PASSKEY_ENABLED` | Opcional, `false` por defecto. Con `true` se activa el ingreso con huella (passkeys). Con `true` el arranque falla si `PASSKEY_RP_ID` o `PASSKEY_ALLOWED_ORIGINS` no son válidos |
+| `PASSKEY_RP_ID` | El dominio sin esquema ni puerto, en minúsculas (por ejemplo `plataforma.agustinabermejo.edu.ar`). No puede ser una IP. **Cambiar el dominio deja huérfanas las passkeys ya registradas**: la contraseña sigue funcionando, pero cada persona tiene que volver a activar la huella |
+| `PASSKEY_RP_NAME` | Opcional. Nombre que muestra el dispositivo al registrar la huella (`Red Escuela` por defecto) |
+| `PASSKEY_ALLOWED_ORIGINS` | Orígenes `https://...` separados por coma, sin barra final, cuyo host sea `PASSKEY_RP_ID` o un subdominio |
+| `PASSKEY_MAX_PER_PERSON` | Opcional, `10` por defecto. Tope de passkeys activas por persona |
+| `PASSKEY_CHALLENGE_SECONDS` | Opcional, `120` por defecto. Vigencia del desafío de registro o ingreso |
+| `PASSKEY_SATISFIES_MFA` | Opcional, `true` por defecto. Con `true` entrar con huella no pide el código de dos pasos (salvo opción de la persona o rol que lo exige); con `false` se pide siempre |
+| `MAIL_SMTP_*`, `MAIL_HOURLY_LIMIT`, `MAIL_FROM_ADDRESS` | Los de la casilla SMTP (DonWeb u otra); ver «Correo por SMTP propio». Con Brevo siguen valiendo `BREVO_SMTP_USERNAME` y `BREVO_SMTP_KEY` |
 | `RESILIENCE_ENABLED` | Opcional. Circuit breakers y bulkheads de las integraciones externas; en `prod` y staging es `true` por defecto. Poner `false` solo para apagarlos ante un incidente. Límites en `docs/context/overload-protection.md` |
 | `GOOGLE_OAUTH_CLIENT_ID` y `VITE_GOOGLE_CLIENT_ID` | El mismo Client ID en las dos |
+
+**Passkeys y HTTPS (nota de la coordinación, no verificada desde el repositorio ni desde esta sesión).** Las passkeys solo funcionan en un contexto seguro con un dominio como RP ID. Según informó la coordinación, la entrada HTTPS `https://plataforma.agustinabermejo.edu.ar` las soporta; la entrada de la LAN por IP y `http` (por ejemplo `http://192.168.10.1`) no las soporta ni con configuración. Mientras no haya HTTPS con dominio, dejar `PASSKEY_ENABLED=false`. Verificar el dominio y el DNS del instituto antes de activarlas.
 
 Después:
 
@@ -270,6 +279,34 @@ irreversibles hacia atrás, por eso se hace copia antes.
 
 Las imágenes se construyen siempre en el servidor (arquitectura `amd64` probable), nunca se copian
 de otra máquina; en una Mac con Apple Silicon saldrían `arm64`.
+
+## Modo mantenimiento
+
+Para que los usuarios vean un aviso (y no errores) mientras se despliega o se repara algo:
+
+```bash
+deploy/maintenance.sh on --message "Volvemos a las 18:00"   # prende; el mensaje es opcional
+deploy/maintenance.sh status                                  # PRENDIDO/APAGADO y mensaje
+deploy/maintenance.sh off                                     # apaga
+```
+
+- **No reinicia nada**: Caddy mira en cada pedido si existe el archivo `ON` en `MAINTENANCE_DIR` (por defecto `deploy/maintenance/`, montada solo-lectura en el contenedor de Caddy).
+- **Qué ve el usuario**: una página «Estamos actualizando el sistema» (HTTP 503, con `Retry-After` y sin caché) y, en la app ya abierta, el aviso «El sistema está en mantenimiento» en lugar de errores. La API responde 503 con `{"code":"MAINTENANCE_MODE"}`.
+- **Siempre pasan**: `/healthz`, `/api/actuator/health*` (smoke y monitoreo) y las IP de `MAINTENANCE_BYPASS_IPS` (VPN `100.64.0.0/10`, el propio servidor y la red de Docker), para que quien administra pruebe mientras los demás ven el aviso.
+- **Por qué `172.16.0.0/12` (la red de Docker) está en esa lista:** el smoke de `deploy.sh` corre en la propia PC y llega a Caddy a través de Docker, que le pone como origen la dirección del «puente» de Docker (una IP `172.x`), no `127.0.0.1`. Sin esa red en la lista, el smoke vería el aviso 503 y el despliegue fallaría aunque todo estuviera bien.
+- **El riesgo de ese atajo:** si Docker también «enmascara» a los usuarios de la red local con esa misma IP de puente, ellos entrarían por el bypass y **nunca verían la página de mantenimiento**. Por eso hay que comprobarlo (siguiente paso). **NO VERIFICADO** hasta correrlo en la PC real.
+- **Verificación obligatoria en la PC real (primera instalación y tras cambiar la red o Docker):**
+  1. `deploy/maintenance.sh on --message "Prueba"`.
+  2. Desde **otro equipo de la red local** (por ejemplo un celular con wifi, sin VPN) abrir `http://<ip-del-servidor>/`: tiene que mostrar la página de mantenimiento (HTTP 503).
+  3. Si en cambio abre la app normal, el bypass está dejando pasar a los usuarios: sacar `172.16.0.0/12` de `MAINTENANCE_BYPASS_IPS` en `deploy/.env` (por ejemplo `MAINTENANCE_BYPASS_IPS=100.64.0.0/10 127.0.0.1`), recrear Caddy (`docker compose --env-file deploy/.env -f docker-compose.prod.yml up -d caddy`) y repetir el paso 2.
+  4. Con la red de Docker fuera de la lista, el smoke del deploy ve el 503: probarlo entonces con la IP real del servidor dentro de la lista (`MAINTENANCE_BYPASS_IPS=100.64.0.0/10 127.0.0.1 <ip-del-servidor>`) o apagar el mantenimiento antes del smoke a mano. Anotar en el dossier cuál quedó.
+  5. `deploy/maintenance.sh off`.
+- `deploy.sh` y `rollback.sh` lo prenden al empezar, lo apagan **solo** si todo terminó bien con el smoke en verde, respetan un mantenimiento que ya prendió el operador y, si fallan, lo dejan **prendido** e imprimen cómo apagarlo.
+- Si la PC está caída no hay página que mostrar: ver el [dossier, sección 14](dossier-instalacion-pc-servidor.md#14-mantenimiento-y-qué-pasa-si-la-pc-cae).
+
+## Operación remota, SHA instalado y monitoreo
+
+El flujo remoto (Tailscale + SSH, Claude Code en el servidor, cómo no quedar afuera), la instalación **sin tag** (desplegar por SHA: `deploy/deploy.sh <sha>`, que ahora acepta un SHA además de un tag), el monitoreo solo por la VPN y el checklist de variables de la primera instalación están en el [dossier de instalación](dossier-instalacion-pc-servidor.md), secciones 7 y 12 a 17. Este runbook no los repite.
 
 ## Prueba posterior al despliegue
 
@@ -477,10 +514,36 @@ dc stats --no-stream                    # memoria y CPU por contenedor
 
 ## Entorno de ensayo (staging)
 
-Un segundo despliegue igual al de producción, con datos de prueba, para ensayar importaciones,
-actualizaciones con migraciones y restauraciones antes de tocar producción. Usa el mismo
+Decisión del dueño (20-dic-2026, #2527): el entorno de ensayo es un **DEV permanente en la misma PC servidor**, con datos de prueba (institución demo) y **visible solo desde la VPN** (Tailscale). Análisis y alternativas: [analisis-entorno-dev.md](analisis-entorno-dev.md). Es un segundo despliegue igual al de producción, para probar los desarrollos, importaciones y actualizaciones con migraciones antes de tocar producción. Usa el mismo
 `docker-compose.prod.yml` y las mismas imágenes; `deploy/staging/docker-compose.staging.yml` solo
 cambia el perfil de Spring, el modo inicial de facturación y la cookie de sesión.
+
+### DEV por VPN: puesta en marcha (una sola vez)
+
+Requisito: la PC servidor con 8 GB de RAM o más (DEV suma 2,25 GB de tope a los de producción) y Tailscale ya instalado (ver el dossier). **No verificado en la PC real.**
+
+1. **Carpeta de código propia.** `deploy.sh` hace `git checkout` en el repo donde corre; con la carpeta de producción cambiaría su código. Crear otra:
+   ```bash
+   git worktree add ../agustina-bermejo-dev origin/develop
+   cd ../agustina-bermejo-dev
+   ```
+2. **Variables.** `cp deploy/.env.example deploy/.env.staging`, pegar al final lo de `deploy/staging/.env.staging.example`, cambiar `TS_IP` por la salida de `tailscale ip -4` y `TS_NAME` por el nombre de la PC en la VPN, y completar los secretos con valores **nuevos**. Dejar vacías `ALERT_TELEGRAM_*`, `BREVO_SMTP_*`, `MP_*` y las de Google: `chmod 600 deploy/.env.staging`.
+3. **Primer arranque** (sin versión anterior, `deploy.sh` no sirve todavía): `sc up -d --build` y esperar `Seed demo listo` en `sc logs backend` (unos 9 a 15 minutos).
+   El backend no queda `healthy` hasta que termina el seed, así que `sc up -d --build` termina con `dependency failed to start: container ... is unhealthy` y el Caddy queda creado sin arrancar. No es un error del DEV: cuando aparezca `Seed demo listo`, correr `sc up -d --no-deps caddy`. (Medido el 21-dic-2026 en la PC servidor: build de unos 6 minutos, backend arriba a los 90 s y seed completo en 867 s.)
+4. **Probar desde la compu del dueño con Tailscale encendido:** `http://<TS_NAME>:8080`. Desde la red del local no tiene que responder.
+
+### Desplegar una versión nueva en DEV
+
+Desde la carpeta de DEV, con las dos variables que hacen que `deploy.sh` use el overlay y el archivo de DEV:
+
+```bash
+export DEPLOY_COMPOSE_FILE="docker-compose.prod.yml deploy/staging/docker-compose.staging.yml"
+export BACKUP_DIR=<carpeta de copias de DEV, distinta de la de producción>
+export SMOKE_BASE_URL=http://<TS_NAME>:8080
+deploy/deploy.sh <tag-o-sha> --env-file deploy/.env.staging
+```
+
+Con `APP_VERSION=<tag-o-sha>` en `deploy/.env.staging`. Lo que pasó en DEV es lo que después se despliega en producción (la misma etiqueta o commit).
 
 **Qué lo separa de producción** (todo sale de `COMPOSE_PROJECT_NAME`, que en staging es
 `agustina-bermejo-staging`):
@@ -489,11 +552,11 @@ cambia el perfil de Spring, el modo inicial de facturación y la cookie de sesi�
 |---|---|---|
 | Volúmenes (base, `/data`, Caddy) | `agustina-bermejo_*` | `agustina-bermejo-staging_*` |
 | Contenedores y redes | `agustina-bermejo-*` | `agustina-bermejo-staging-*` |
-| Puertos publicados | 80 / 443 | `HTTP_PORT` / `HTTPS_PORT` (por defecto 8080 / 8443) |
+| Puertos publicados | 80 / 443 en todas las interfaces | `HTTP_PORT` / `HTTPS_PORT` (8080 / 8443) solo en la IP de Tailscale (`BIND_IP`) |
 | Dominio | `SITE_ADDRESS` de producción | otro dominio o subdominio |
 | Archivo de variables | `deploy/.env` | `deploy/.env.staging` |
 | Secretos | los reales | nuevos, nunca reutilizados |
-| Correo | Brevo | `TRANSACTIONAL_MAIL_PROVIDER=mock`: no sale ningún mail |
+| Correo | SMTP propio o Brevo | `TRANSACTIONAL_MAIL_PROVIDER=mock`: no sale ningún mail transaccional |
 
 Atajo (el resto de la sección usa `sc`):
 
@@ -590,6 +653,65 @@ nombre es el de staging.
 Parametrizado y sin definir: `SITE_ADDRESS` y las URLs del front y del backend de staging, el
 servidor donde corre (y si comparte máquina con producción), y el registro DNS. Mientras A2 no se
 resuelva el ejemplo usa `staging.escuela.example.com`.
+
+## Correo por SMTP propio (DonWeb), sin Brevo
+
+Con `TRANSACTIONAL_MAIL_PROVIDER=smtp` **todos** los mails salen por un servidor SMTP estándar y ninguno necesita
+`BREVO_API_KEY`: invitaciones, avisos, recordatorios y masivos (gateway `SmtpTransactionalEmailGateway`) y, como siempre,
+recuperación de clave, verificación y cambio de email y confirmación del tutor (por `spring.mail`).
+
+### Variables a cargar en `deploy/.env`
+
+| Variable | Valor para DonWeb | Notas |
+|---|---|---|
+| `TRANSACTIONAL_MAIL_PROVIDER` | `smtp` | Sin esto, invitaciones, avisos y masivos no salen (`mock`) o van por Brevo |
+| `MAIL_SMTP_HOST` | El servidor SMTP que muestra el panel de DonWeb para la casilla | Sin verificar desde el repo; si queda vacía el arranque no falla pero el envío sí |
+| `MAIL_SMTP_PORT` | `587` (STARTTLS) o `465` (SSL) | |
+| `MAIL_SMTP_ENCRYPTION` | `starttls` con 587, `ssl` con 465, `none` solo para un relay interno | Con `starttls` y `ssl` se exige TLS y se valida el certificado del servidor |
+| `MAIL_SMTP_USERNAME` | `no-responder@agustinabermejo.edu.ar` | En DonWeb el usuario es la dirección completa (sin verificar) |
+| `MAIL_SMTP_PASSWORD` | La contraseña de la casilla (secreta) | Reemplaza a `BREVO_SMTP_KEY` |
+| `MAIL_FROM_ADDRESS` | `no-responder@agustinabermejo.edu.ar` | Tiene que ser la misma casilla autenticada, si no el servidor puede rechazarlo |
+| `MAIL_SENDER_NAME` | Nombre visible, opcional | |
+| `MAIL_HOURLY_LIMIT` | `100` | Tope por hora de la casilla, compartido por todos los envíos. `0` lo apaga |
+| `MAIL_HOURLY_RESERVED_FOR_IDENTITY` | `20` | Parte del tope que avisos y masivos no pueden usar |
+| `BROADCAST_BREVO_DAILY_LIMIT` | A elección (por defecto 300) | Tope diario; el nombre es heredado y rige con cualquier proveedor. DonWeb permite hasta 2.400 por día por casilla |
+
+`MAIL_SMTP_USERNAME` y `MAIL_SMTP_PASSWORD` tienen prioridad sobre `BREVO_SMTP_USERNAME` y `BREVO_SMTP_KEY`: si quedan
+**vacías** en el `.env`, el envío falla aunque las de Brevo estén cargadas. `deploy/preflight.sh` exige las `MAIL_SMTP_*` y
+`MAIL_HOURLY_LIMIT` con `smtp`. `docker-compose.prod.yml` no cambia: el backend ya recibe todo `deploy/.env` por `env_file`.
+El servidor tiene que poder salir al puerto 587 o 465 del host SMTP (el firewall de la red local no debe bloquearlo).
+
+### Límites de DonWeb y cómo se respetan
+
+| Límite de DonWeb | Qué hace la app |
+|---|---|
+| 100 mails por hora por casilla | `MAIL_HOURLY_LIMIT`: ventana deslizante de 60 minutos en memoria, compartida por todos los envíos |
+| 200 mails por hora por dominio | Si otras casillas del dominio mandan mail, bajar `MAIL_HOURLY_LIMIT` para dejarles lugar; la app no ve esos envíos |
+| 20 destinatarios por mail | La app manda cada mail a **un** destinatario, nunca se acerca al límite |
+
+Cómo se reparte el tope: los mails de identidad (claves, verificaciones, cambio de email, tutor) **nunca se demoran**: se envían
+siempre y cuentan en la hora. Avisos, recordatorios, invitaciones y masivos se frenan cuando se llega a
+`MAIL_HOURLY_LIMIT − MAIL_HOURLY_RESERVED_FOR_IDENTITY`; no gastan intentos ni quedan fallidos: el despacho los retoma
+en la corrida siguiente, cuando sale de la hora el envío más viejo, y las invitaciones quedan diferidas. Si un pico de mails de
+identidad supera la reserva, DonWeb rechazará los excedentes: la reserva existe para que eso no pase.
+
+Límites de este diseño: el contador vive en memoria (un solo backend; al reiniciar vuelve a cero, así que tras un reinicio
+puede haber hasta una hora de envíos que la app no recuerda) y no incluye otros programas que usen la misma casilla.
+
+### Estado y eventos de entrega
+
+Con `smtp` **no hay seguimiento de entrega**: `EmailDeliveryStatusJob` y `BrevoEmailDeliveryEventFeed` solo existen con
+`brevo`, así que no se consulta ninguna API y no falla ni aparece nada inventado. Un mail aceptado por el servidor SMTP
+queda en `SENT` y **no pasa nunca a `DELIVERED`**; los rebotes que DonWeb avise después por mail a la casilla remitente no
+llegan a la app. Lo que sí se registra: rechazo inmediato del servidor (5xx, p. ej. casilla inexistente) como `PROVIDER_REJECTED`
+sin reintento, y fallo temporal (4xx, sin conexión, credenciales) como `PROVIDER_ERROR` con reintentos. Si la casilla remitente
+es una `no-responder`, alguien debería mirar su bandeja de rebotes.
+
+### Qué no se verificó
+
+No hubo envío real contra DonWeb: nombre del servidor SMTP, puerto y cifrado que acepta la casilla, usuario, que
+`MAIL_FROM_ADDRESS` coincida con lo autenticado, SPF/DKIM del dominio y los límites de DonWeb (tomados de lo informado por el dueño).
+Probar con la secuencia del ensayo de más abajo, cambiando `brevo` por `smtp`.
 
 ## Prueba de envío masivo con Brevo (punta a punta)
 

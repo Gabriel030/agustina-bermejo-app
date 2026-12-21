@@ -8,25 +8,84 @@ const LINK_PATTERN = /^(https:\/\/\S+|\/(?!\/)\S*)$/;
 export const STATUS_FILTERS = [
   { value: 'ALL', label: 'Todas' },
   { value: 'PUBLISHED', label: 'Publicadas' },
+  { value: 'SCHEDULED', label: 'Programadas' },
   { value: 'DRAFT', label: 'Borradores' },
+  { value: 'EXPIRED', label: 'Vencidas' },
+];
+
+export const AUDIENCE_OPTIONS = [
+  { value: 'ALUMNO', label: 'Alumnos' },
+  { value: 'DOCENTE', label: 'Docentes' },
+  { value: 'PRECEPTOR', label: 'Preceptores' },
 ];
 
 const STATUS_PILLS = {
   PUBLISHED: { label: 'Publicada', tone: 'success' },
+  SCHEDULED: { label: 'Programada', tone: 'info' },
+  EXPIRED: { label: 'Vencida', tone: 'warning' },
   DRAFT: { label: 'Borrador', tone: 'neutral' },
 };
 
-export function statusPillOf(item) {
-  return STATUS_PILLS[item.status] ?? STATUS_PILLS.DRAFT;
+export function todayIso(now = new Date()) {
+  const month = String(now.getMonth() + 1).padStart(2, '0');
+  const day = String(now.getDate()).padStart(2, '0');
+  return `${now.getFullYear()}-${month}-${day}`;
+}
+
+export function statusKeyOf(item, today = todayIso()) {
+  if (item.status !== 'PUBLISHED') return 'DRAFT';
+  if (item.visibleFrom && item.visibleFrom > today) return 'SCHEDULED';
+  if (item.visibleUntil && item.visibleUntil < today) return 'EXPIRED';
+  return 'PUBLISHED';
+}
+
+export function statusPillOf(item, today = todayIso()) {
+  return STATUS_PILLS[statusKeyOf(item, today)];
+}
+
+export function audienceLabelOf(item) {
+  const audience = item.audience ?? [];
+  if (audience.length === 0) return 'Sin elegir';
+  if (audience.length === AUDIENCE_OPTIONS.length) return 'Todos los roles';
+  return AUDIENCE_OPTIONS.filter((option) => audience.includes(option.value)).map((option) => option.label).join(', ');
+}
+
+export function validityLabelOf(item) {
+  if (!item.visibleFrom && !item.visibleUntil) return 'Sin fechas';
+  const from = item.visibleFrom ? formatIsoDate(item.visibleFrom) : 'ya';
+  const until = item.visibleUntil ? formatIsoDate(item.visibleUntil) : 'sin fin';
+  return `${from} → ${until}`;
+}
+
+export function formatIsoDate(value) {
+  const [year, month, day] = value.split('-');
+  return `${day}/${month}/${year}`;
+}
+
+export function orderedByDisplay(items) {
+  return [...items].sort((a, b) => a.displayOrder - b.displayOrder || a.id - b.id);
+}
+
+export function movedIds(items, id, delta) {
+  const ids = orderedByDisplay(items).map((item) => item.id);
+  const from = ids.indexOf(id);
+  const to = from + delta;
+  if (from < 0 || to < 0 || to >= ids.length) return null;
+  ids.splice(to, 0, ...ids.splice(from, 1));
+  return ids;
 }
 
 export function countsOf(items) {
-  const published = items.filter((item) => item.status === 'PUBLISHED').length;
-  return { ALL: items.length, PUBLISHED: published, DRAFT: items.length - published };
+  const counts = { ALL: items.length, PUBLISHED: 0, SCHEDULED: 0, DRAFT: 0, EXPIRED: 0, OCCUPIED: 0 };
+  items.forEach((item) => {
+    counts[statusKeyOf(item)] += 1;
+    if (item.status === 'PUBLISHED') counts.OCCUPIED += 1;
+  });
+  return counts;
 }
 
 export function filterByStatus(items, status) {
-  return status === 'ALL' ? items : items.filter((item) => item.status === status);
+  return status === 'ALL' ? items : items.filter((item) => statusKeyOf(item) === status);
 }
 
 function normalize(value) {
@@ -39,14 +98,21 @@ export function matchesSearch(item, search) {
 }
 
 export function emptyDraft() {
-  return { title: '', body: '', linkUrl: '' };
+  return { title: '', body: '', linkUrl: '', visibleFrom: '', visibleUntil: '', audience: ['ALUMNO'] };
 }
 
 export function draftOf(item) {
-  return { title: item.title, body: item.body, linkUrl: item.linkUrl ?? '' };
+  return {
+    title: item.title,
+    body: item.body,
+    linkUrl: item.linkUrl ?? '',
+    visibleFrom: item.visibleFrom ?? '',
+    visibleUntil: item.visibleUntil ?? '',
+    audience: [...(item.audience ?? [])],
+  };
 }
 
-export function validateDraft(draft) {
+export function validateDraft(draft, { publishing = false } = {}) {
   const errors = {};
   if (draft.title.trim() === '') errors.title = 'Escribí un título.';
   else if (draft.title.length > TITLE_MAX_LENGTH) errors.title = `El título admite hasta ${TITLE_MAX_LENGTH} caracteres.`;
@@ -56,17 +122,35 @@ export function validateDraft(draft) {
   if (link !== '' && (link.length > LINK_MAX_LENGTH || !LINK_PATTERN.test(link))) {
     errors.linkUrl = 'Usá una dirección que empiece con https:// o una ruta interna como /alumno/calendario.';
   }
+  if (draft.visibleFrom && draft.visibleUntil && draft.visibleUntil < draft.visibleFrom) {
+    errors.visibleUntil = 'La fecha «hasta» no puede ser anterior a «desde».';
+  }
+  if (publishing && draft.audience.length === 0) errors.audience = 'Elegí al menos un rol para publicar.';
   return errors;
 }
 
 export function isDraftChanged(draft, item) {
   const original = item ? draftOf(item) : emptyDraft();
-  return draft.title !== original.title || draft.body !== original.body || draft.linkUrl.trim() !== original.linkUrl;
+  return (
+    draft.title !== original.title ||
+    draft.body !== original.body ||
+    draft.linkUrl.trim() !== original.linkUrl ||
+    draft.visibleFrom !== original.visibleFrom ||
+    draft.visibleUntil !== original.visibleUntil ||
+    [...draft.audience].sort().join() !== [...original.audience].sort().join()
+  );
 }
 
 export function saveBodyOf(draft) {
   const link = draft.linkUrl.trim();
-  return { title: draft.title.trim(), body: draft.body.trim(), linkUrl: link === '' ? null : link };
+  return {
+    title: draft.title.trim(),
+    body: draft.body.trim(),
+    linkUrl: link === '' ? null : link,
+    visibleFrom: draft.visibleFrom || null,
+    visibleUntil: draft.visibleUntil || null,
+    audience: draft.audience,
+  };
 }
 
 export function previewItemOf(draft) {

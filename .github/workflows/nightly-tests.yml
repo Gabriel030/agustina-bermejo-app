@@ -23,7 +23,7 @@ env:
 
 jobs:
   decide:
-    runs-on: ubuntu-latest
+    runs-on: ${{ (vars.CI_RUNNER != '' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)) && fromJSON(vars.CI_RUNNER) || 'ubuntu-latest' }}
     outputs:
       run: ${{ steps.decide.outputs.run }}
       sha: ${{ steps.decide.outputs.sha }}
@@ -55,7 +55,7 @@ jobs:
           echo "develop is at $sha: nightly run needed = $run"
 
   nightly-tests:
-    runs-on: ubuntu-latest
+    runs-on: ${{ (vars.CI_RUNNER != '' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)) && fromJSON(vars.CI_RUNNER) || 'ubuntu-latest' }}
     needs: decide
     if: needs.decide.outputs.run == 'true'
     timeout-minutes: 60
@@ -114,7 +114,7 @@ jobs:
           if-no-files-found: ignore
 
   demo-seed:
-    runs-on: ubuntu-latest
+    runs-on: ${{ (vars.CI_RUNNER != '' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)) && fromJSON(vars.CI_RUNNER) || 'ubuntu-latest' }}
     needs: decide
     if: needs.decide.outputs.run == 'true'
     timeout-minutes: 30
@@ -154,7 +154,7 @@ jobs:
         run: python3 .github/scripts/verify-tests-ran.py backend/target/surefire-reports DemoSeedIT DemoEducationalSeedIT DemoFullSeedIT
 
   complexity-benchmarks:
-    runs-on: ubuntu-latest
+    runs-on: ${{ (vars.CI_RUNNER != '' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)) && fromJSON(vars.CI_RUNNER) || 'ubuntu-latest' }}
     needs: decide
     if: needs.decide.outputs.run == 'true'
     timeout-minutes: 30
@@ -341,7 +341,7 @@ jobs:
           if-no-files-found: ignore
 
   record:
-    runs-on: ubuntu-latest
+    runs-on: ${{ (vars.CI_RUNNER != '' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)) && fromJSON(vars.CI_RUNNER) || 'ubuntu-latest' }}
     needs: [decide, nightly-tests, demo-seed, complexity-benchmarks, pwa-offline-e2e, visual-regression]
     if: needs.decide.outputs.run == 'true' && needs.nightly-tests.result == 'success' && needs.demo-seed.result == 'success' && (needs.complexity-benchmarks.outputs.enforced != 'true' || needs.complexity-benchmarks.result == 'success') && needs.pwa-offline-e2e.result == 'success' && needs.visual-regression.result == 'success'
     steps:

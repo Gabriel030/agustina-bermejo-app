@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { Card } from '@/components/Card';
 import { ArrowRight, Check, CircleCheck } from 'lucide-react';
 import { PageContainer } from '@/components/PageContainer';
 import { Stagger } from '@/components/Stagger';
@@ -6,6 +7,7 @@ import { LoadErrorState } from '@/components/LoadErrorState';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/context/AuthContext';
 import { AttendanceRiskCard } from '@/features/attendance';
+import { NewsCarousel } from '@/features/news';
 import { HomeTaskCard } from '@/features/workspace/components/HomeTaskCard';
 import { HomeSummary } from '@/features/workspace/components/HomeSummary';
 import { HomeStatusStrip } from '@/features/workspace/components/HomeStatusStrip';
@@ -18,17 +20,17 @@ function gridItemClass(child) {
 
 function AllClearState() {
   return (
-    <div className="flex flex-col items-center gap-2 rounded-card border border-border bg-surface px-6 py-12 text-center">
+    <Card className="flex flex-col items-center gap-2 px-6 py-12 text-center">
       <span className="grid size-14 place-items-center rounded-full bg-success-bg text-success-ink">
         <Check className="size-7" aria-hidden="true" />
       </span>
       <h2 className="font-heading text-size-16 font-semibold text-ink">Todo al día</h2>
       <p className="text-size-14 text-ink-faint">No tenés nada pendiente hoy.</p>
-    </div>
+    </Card>
   );
 }
 
-export function RoleHome({ roleLabel, riskRole, cards, upcoming, highlightUrgent = true, showAllCards = false, attention = null }) {
+export function RoleHome({ roleLabel, riskRole, cards, upcoming, highlightUrgent = true, showAllCards = false, attention = null, showNews = false }) {
   const { usuario } = useAuth();
   const firstName = usuario?.nombre ?? '';
   const everyCardForbidden = cards.length > 0 && cards.every((card) => card.forbidden);
@@ -49,6 +51,7 @@ export function RoleHome({ roleLabel, riskRole, cards, upcoming, highlightUrgent
 
   return (
     <PageContainer>
+      {showNews && <NewsCarousel />}
       <div className="flex flex-wrap items-end justify-between gap-4 max-sm:items-stretch">
         <div className="flex min-w-0 flex-col gap-1.5">
           <span className="text-size-13 font-semibold text-ink-faint">{roleLabel}</span>

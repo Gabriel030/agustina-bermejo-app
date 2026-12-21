@@ -108,6 +108,16 @@ public class Person {
     @Column(name = "birth_date")
     private LocalDate birthDate;
 
+    @Column(name = "must_change_password", nullable = false)
+    private boolean mustChangePassword = false;
+
+    @Column(name = "temporary_password_expires_at")
+    private LocalDateTime temporaryPasswordExpiresAt;
+
+    public boolean hasExpiredTemporaryPassword(LocalDateTime now) {
+        return mustChangePassword && temporaryPasswordExpiresAt != null && !temporaryPasswordExpiresAt.isAfter(now);
+    }
+
     @Column(name = "email_verified")
     private Boolean emailVerified;
 

@@ -254,7 +254,7 @@ export function TabMesasDeExamen({ carreraId }) {
       ) : (
         <div className="flex flex-col gap-2">
           {misMesas.map((mia) => (
-            <div key={mia.id} className="flex flex-col gap-2 rounded-card border border-border bg-surface px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+            <Card key={mia.id} className="flex flex-col gap-2 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
               <div>
                 <div className="text-size-13-5 font-semibold text-ink">{mia.examBoard.subjectName}</div>
                 <div className="text-size-12 text-ink-faint">
@@ -278,7 +278,7 @@ export function TabMesasDeExamen({ carreraId }) {
                   </Button>
                 )}
               </div>
-            </div>
+            </Card>
           ))}
         </div>
       )}

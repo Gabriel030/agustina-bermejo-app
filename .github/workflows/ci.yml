@@ -9,6 +9,7 @@ on:
     types: [opened, synchronize, reopened, ready_for_review]
   merge_group:
     types: [checks_requested]
+  workflow_dispatch:
 
 concurrency:
   group: ci-${{ github.ref }}
@@ -19,7 +20,7 @@ env:
 
 jobs:
   changes:
-    runs-on: ubuntu-latest
+    runs-on: ${{ (vars.CI_RUNNER != '' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)) && fromJSON(vars.CI_RUNNER) || 'ubuntu-latest' }}
     if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
     permissions:
       contents: read
@@ -55,6 +56,7 @@ jobs:
           PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
           PR_BASE_REF: ${{ github.event.pull_request.base.ref }}
           PR_NUMBER: ${{ github.event.number }}
+          CI_FULL: ${{ github.event_name == 'workflow_dispatch' || contains(github.event.pull_request.labels.*.name, 'ci-full') }}
           TESTED_TREE_DIR: ${{ runner.temp }}/tested-tree-out
         run: bash .github/scripts/detect-changes.sh
 
@@ -84,20 +86,26 @@ jobs:
           echo "baseline run: ${run_id:-none (the versioned timings.txt is used)}"
 
   deploy-checks:
-    runs-on: ubuntu-latest
+    runs-on: ${{ (vars.CI_RUNNER != '' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)) && fromJSON(vars.CI_RUNNER) || 'ubuntu-latest' }}
     needs: changes
     if: needs.changes.outputs.deploy_ops == 'true' && (github.event_name != 'pull_request' || github.event.pull_request.draft == false)
     steps:
       - uses: actions/checkout@v7
 
       - name: Shellcheck the backup and monitoring scripts
-        run: shellcheck -x -S warning -e SC1091 deploy/backup/verify-restore.sh deploy/backup/scripts/*.sh deploy/backup/tests/*.sh deploy/monitoring/uptime-check/check.sh deploy/monitoring/alertmanager/entrypoint.sh deploy/ddns/update.sh deploy/smoke.sh deploy/smoke.test.sh deploy/deploy.sh deploy/rollback.sh deploy/deploy-common.sh deploy/deploy.test.sh
+        run: shellcheck -x -S warning -e SC1091 deploy/backup/verify-restore.sh deploy/backup/scripts/*.sh deploy/backup/tests/*.sh deploy/monitoring/uptime-check/check.sh deploy/monitoring/alertmanager/entrypoint.sh deploy/ddns/update.sh deploy/smoke.sh deploy/smoke.test.sh deploy/deploy.sh deploy/rollback.sh deploy/deploy-common.sh deploy/deploy.test.sh deploy/maintenance.sh deploy/maintenance.test.sh deploy/preflight.sh deploy/preflight.test.sh
 
       - name: Test the post-deploy smoke script against a fake server
         run: bash deploy/smoke.test.sh
 
       - name: Test the deploy and rollback scripts against fake docker and git
         run: bash deploy/deploy.test.sh
+
+      - name: Test the maintenance mode script
+        run: bash deploy/maintenance.test.sh
+
+      - name: Test the installation preflight script
+        run: bash deploy/preflight.test.sh
 
       - name: Test the backup rotation
         run: bash deploy/backup/tests/rotation-test.sh
@@ -124,12 +132,13 @@ jobs:
           DDNS_DOMAIN=ci.dedyn.io DDNS_TOKEN_FILE=deploy/ddns/update.sh docker compose --env-file deploy/.env.example -f deploy/ddns/docker-compose.ddns.yml --profile ddns config -q
           cp deploy/.env.example deploy/.env
           docker compose --env-file deploy/.env -f docker-compose.prod.yml -f deploy/backup/docker-compose.backup.yml -f deploy/monitoring/docker-compose.monitoring.yml --profile monitoring config -q
+          COMPOSE_PROJECT_NAME=ci-dev BIND_IP=100.64.0.1 docker compose --env-file deploy/.env -f docker-compose.prod.yml -f deploy/staging/docker-compose.staging.yml config -q
 
       - name: Validate the Grafana dashboard JSON
         run: python3 -m json.tool deploy/monitoring/grafana/dashboards/overview.json > /dev/null
 
   backend-contract:
-    runs-on: ubuntu-latest
+    runs-on: ${{ (vars.CI_RUNNER != '' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)) && fromJSON(vars.CI_RUNNER) || 'ubuntu-latest' }}
     needs: changes
     if: needs.changes.outputs.relevant == 'true' && github.event_name == 'pull_request'
     steps:
@@ -148,7 +157,7 @@ jobs:
           scripts/oasdiff-breaking.sh "$RUNNER_TEMP/openapi-base.json" contracts/openapi.json
 
   backend-tests:
-    runs-on: ubuntu-latest
+    runs-on: ${{ (vars.CI_RUNNER != '' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)) && fromJSON(vars.CI_RUNNER) || 'ubuntu-latest' }}
     needs: changes
     if: needs.changes.outputs.relevant == 'true' && needs.changes.outputs.reuse_backend != 'true'
     strategy:
@@ -266,7 +275,7 @@ jobs:
           if-no-files-found: ignore
 
   coverage-report:
-    runs-on: ubuntu-latest
+    runs-on: ${{ (vars.CI_RUNNER != '' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)) && fromJSON(vars.CI_RUNNER) || 'ubuntu-latest' }}
     needs: [changes, backend-tests]
     if: always() && needs.backend-tests.result != 'skipped' && (github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'coverage'))
     permissions:
@@ -320,7 +329,7 @@ jobs:
           retention-days: 14
 
   backend-extra-tests:
-    runs-on: ubuntu-latest
+    runs-on: ${{ (vars.CI_RUNNER != '' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)) && fromJSON(vars.CI_RUNNER) || 'ubuntu-latest' }}
     needs: changes
     if: needs.changes.outputs.relevant == 'true' && needs.changes.outputs.reuse_backend == 'true' && needs.changes.outputs.extra_groups != '[]'
     strategy:
@@ -358,7 +367,7 @@ jobs:
         run: ./mvnw -B test "-Dgroups=${{ matrix.group }}" -Dtest.excludedGroups=none -Dsurefire.failIfNoSpecifiedTests=false -Darchunit.freeze.store.default.allowStoreUpdate=false
 
   docs-guard:
-    runs-on: ubuntu-latest
+    runs-on: ${{ (vars.CI_RUNNER != '' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)) && fromJSON(vars.CI_RUNNER) || 'ubuntu-latest' }}
     needs: changes
     if: needs.changes.outputs.docs_guard == 'true'
     steps:
@@ -391,7 +400,7 @@ jobs:
         run: ./mvnw -B test -Dtest='DocsIndexTest,ErrorCatalogTest,PolicyCatalogTest,BillingDecisionCoverageTest,BillingDecisionRegistryTest,MutationTestingConfigurationTest,ModuleDocumentationTest,BillingEndpointModeClassificationTest,BillingMirrorEndpointsIT' -Dtest.excludedGroups=none -Dsurefire.failIfNoSpecifiedTests=false -Darchunit.freeze.store.default.allowStoreUpdate=false
 
   test-report:
-    runs-on: ubuntu-latest
+    runs-on: ${{ (vars.CI_RUNNER != '' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)) && fromJSON(vars.CI_RUNNER) || 'ubuntu-latest' }}
     needs: [changes, backend-tests]
     if: always() && needs.changes.outputs.relevant == 'true' && (needs.backend-tests.result != 'skipped' || needs.changes.outputs.reuse_backend == 'true')
     permissions:
@@ -491,7 +500,7 @@ jobs:
         run: exit 1
 
   test-report-comment:
-    runs-on: ubuntu-latest
+    runs-on: ${{ (vars.CI_RUNNER != '' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)) && fromJSON(vars.CI_RUNNER) || 'ubuntu-latest' }}
     needs: [test-report]
     if: always() && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && needs.test-report.result != 'skipped'
     permissions:
@@ -522,7 +531,7 @@ jobs:
           fi
 
   demo-seed:
-    runs-on: ubuntu-latest
+    runs-on: ${{ (vars.CI_RUNNER != '' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)) && fromJSON(vars.CI_RUNNER) || 'ubuntu-latest' }}
     needs: changes
     if: needs.changes.outputs.run_demo_seed == 'true' && needs.changes.outputs.reuse_backend != 'true'
     timeout-minutes: 20
@@ -556,7 +565,7 @@ jobs:
         run: ./mvnw -B test -Dtest=DemoSeedIT,DemoEducationalSeedIT,DemoFullSeedIT,DemoCourseBillingSeedIT,DemoCrmSeedIT -Dtest.exploration=nightly -Dtest.excludedGroups=none -Dsurefire.failIfNoSpecifiedTests=false -Darchunit.freeze.store.default.allowStoreUpdate=false
 
   backend:
-    runs-on: ubuntu-latest
+    runs-on: ${{ (vars.CI_RUNNER != '' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)) && fromJSON(vars.CI_RUNNER) || 'ubuntu-latest' }}
     needs: [changes, backend-tests, backend-extra-tests, backend-contract, test-report, demo-seed, docs-guard]
     if: always() && (github.event_name != 'pull_request' || github.event.pull_request.draft == false)
     steps:
@@ -601,7 +610,7 @@ jobs:
           [ "$TESTS" = "success" ] && [ "$REPORT" = "success" ] && { [ "$CONTRACT" = "success" ] || [ "$CONTRACT" = "skipped" ]; }
 
   frontend-tests:
-    runs-on: ubuntu-latest
+    runs-on: ${{ (vars.CI_RUNNER != '' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)) && fromJSON(vars.CI_RUNNER) || 'ubuntu-latest' }}
     needs: changes
     if: needs.changes.outputs.frontend == 'true' && needs.changes.outputs.reuse_frontend != 'true'
     strategy:
@@ -635,7 +644,7 @@ jobs:
         run: npx vitest run src/test/unhandledBaseline.test.js
 
   frontend-checks:
-    runs-on: ubuntu-latest
+    runs-on: ${{ (vars.CI_RUNNER != '' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)) && fromJSON(vars.CI_RUNNER) || 'ubuntu-latest' }}
     needs: changes
     if: needs.changes.outputs.frontend == 'true' && needs.changes.outputs.reuse_frontend != 'true'
     steps:
@@ -665,24 +674,6 @@ jobs:
         working-directory: frontend
         run: npm run build
 
-  frontend-screen-budget:
-    runs-on: ubuntu-latest
-    needs: changes
-    if: needs.changes.outputs.frontend == 'true' && needs.changes.outputs.reuse_frontend != 'true'
-    steps:
-      - uses: actions/checkout@v7
-
-      - name: Set up Node
-        uses: actions/setup-node@v7
-        with:
-          node-version: 22
-          cache: npm
-          cache-dependency-path: frontend/package-lock.json
-
-      - name: Install dependencies
-        working-directory: frontend
-        run: npm ci --no-audit --no-fund --prefer-offline
-
       - name: Measure the requests of every Director screen
         working-directory: frontend
         env:
@@ -697,9 +688,9 @@ jobs:
           python3 perf/check_budget.py
 
   frontend-lighthouse:
-    runs-on: ubuntu-latest
+    runs-on: ${{ (vars.CI_RUNNER != '' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)) && fromJSON(vars.CI_RUNNER) || 'ubuntu-latest' }}
     needs: changes
-    if: needs.changes.outputs.frontend == 'true' && needs.changes.outputs.reuse_frontend != 'true' && (github.event_name != 'pull_request' || github.event.pull_request.draft == false)
+    if: needs.changes.outputs.frontend == 'true' && (github.event_name != 'pull_request' || (github.event.pull_request.draft == false && contains(github.event.pull_request.labels.*.name, 'ci-full')))
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
@@ -731,7 +722,7 @@ jobs:
           if-no-files-found: ignore
 
   secret-scan-pr:
-    runs-on: ubuntu-latest
+    runs-on: ${{ (vars.CI_RUNNER != '' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)) && fromJSON(vars.CI_RUNNER) || 'ubuntu-latest' }}
     if: github.event_name == 'pull_request' && github.event.pull_request.draft == false
     timeout-minutes: 10
     permissions:
@@ -749,8 +740,8 @@ jobs:
           GITLEAKS_CONFIG: .gitleaks.toml
 
   frontend:
-    runs-on: ubuntu-latest
-    needs: [changes, frontend-checks, frontend-tests, frontend-screen-budget]
+    runs-on: ${{ (vars.CI_RUNNER != '' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)) && fromJSON(vars.CI_RUNNER) || 'ubuntu-latest' }}
+    needs: [changes, frontend-checks, frontend-tests]
     if: always() && (github.event_name != 'pull_request' || github.event.pull_request.draft == false)
     steps:
       - name: Aggregate the frontend results
@@ -759,14 +750,13 @@ jobs:
           CHANGES: ${{ needs.changes.result }}
           CHECKS: ${{ needs.frontend-checks.result }}
           TESTS: ${{ needs.frontend-tests.result }}
-          BUDGET: ${{ needs.frontend-screen-budget.result }}
           RELEVANT: ${{ needs.changes.outputs.frontend }}
           REUSE: ${{ needs.changes.outputs.reuse_frontend }}
           REUSE_PR: ${{ needs.changes.outputs.reuse_pr }}
           REUSE_RUN: ${{ needs.changes.outputs.reuse_run }}
         run: |
           set -uo pipefail
-          echo "changes=$CHANGES frontend=$RELEVANT reuse=$REUSE checks=$CHECKS tests=$TESTS budget=$BUDGET"
+          echo "changes=$CHANGES frontend=$RELEVANT reuse=$REUSE checks=$CHECKS tests=$TESTS"
           if [ "$CHANGES" != "success" ]; then exit 1; fi
           if [ "$RELEVANT" != "true" ]; then
             echo "no frontend changes"
@@ -776,10 +766,10 @@ jobs:
             echo "Frontend reused from PR #$REUSE_PR (run $REUSE_RUN): the merged tree is identical to the tree that PR verified." | tee -a "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
-          [ "$CHECKS" = "success" ] && [ "$TESTS" = "success" ] && [ "$BUDGET" = "success" ]
+          [ "$CHECKS" = "success" ] && [ "$TESTS" = "success" ]
 
   deploy-images:
-    runs-on: ubuntu-latest
+    runs-on: ${{ (vars.CI_RUNNER != '' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)) && fromJSON(vars.CI_RUNNER) || 'ubuntu-latest' }}
     needs: changes
     if: needs.changes.outputs.deploy == 'true' && (github.event_name != 'pull_request' || github.event.pull_request.draft == false)
     timeout-minutes: 25

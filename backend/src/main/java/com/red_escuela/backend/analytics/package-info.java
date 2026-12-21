@@ -11,7 +11,7 @@
  * {@code AttendanceRiskLister}, que lee con {@code AttendanceRiskReader} de {@code attendance.api}.
  * Spec: Analítica académica y de deserción, entrega R1.
  */
-@ApplicationModule(displayName = "Analytics", allowedDependencies = {"shared", "identity :: *", "attendance :: api", "enrollment :: api"})
+@ApplicationModule(displayName = "Analytics", allowedDependencies = {"shared", "identity :: *", "attendance :: api", "enrollment :: api", "billing :: api"})
 package com.red_escuela.backend.analytics;
 
 import org.springframework.modulith.ApplicationModule;

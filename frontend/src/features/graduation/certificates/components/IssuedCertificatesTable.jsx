@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { FieldError } from '@/components/FieldError';
 import { Download, Eye } from 'lucide-react';
 import { toast } from '@/components/ui/toast-store';
 import { describeError } from '@/api/describeError';
@@ -117,9 +118,9 @@ function IssuedCertificateDetail({ certificateId, isDirector, onClose, onOpenCer
       <DialogContent>
         {detail.isPending && <p className="text-size-14 text-ink-faint">Cargando el certificado…</p>}
         {detail.isError && (
-          <p role="alert" className="text-size-14 font-medium text-danger">
+          <FieldError className="text-size-14 font-medium">
             No pudimos cargar el certificado
-          </p>
+          </FieldError>
         )}
         {certificate && (
           <>
